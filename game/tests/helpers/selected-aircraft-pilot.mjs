@@ -1,0 +1,13 @@
+import{advanceFlight,setDetent,KT}from'../../src/flight.js';
+import{aircraftDefinition}from'../../src/aircraft/registry.js';
+import{pilotInput}from'../pilot.mjs';import{groundPilot}from'../ground-pilot.mjs';import{a380PilotInput}from'./a380-pilot.mjs';
+// Observational control driver. Flight motion and successful assessments are
+// produced by the shared integrator, never by fixture poses or result setters.
+export function selectedAircraftPilot(s,{skip=true,taxiSkip=true}={}){
+ const ground=groundPilot(s,{skip:taxiSkip});if(ground)return ground;
+ const d=aircraftDefinition(s);
+ if(!s.airborne&&!s.landed){setDetent(s,'TOGA');return{pitch:s.speed*KT>=d.operations.rotationSpeedKt&&s.pitch<(d.operations.rotationPitchRad??.20)?1:0};}
+ if(d.id==='a380'&&s.mission.kind!=='airline')return a380PilotInput(s);
+ return pilotInput(s,{skip});
+}
+export function flySelectedAircraft(s,{max=2400,onStep=()=>{},...options}={}){for(let i=0;i<max*50&&!s.result;i++){advanceFlight(s,selectedAircraftPilot(s,options),.02);onStep(s);}return s;}

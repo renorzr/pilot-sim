@@ -20,6 +20,19 @@ def publish(p,ident):
 def silence(p):
  r=subprocess.run(['ffmpeg','-nostdin','-v','info','-i',str(p),'-af','silencedetect=noise=-33dB:d=0.10','-f','null','-'],capture_output=True,text=True,check=True)
  return [float(x) for x in re.findall(r'silence_start: ([0-9.]+)',r.stderr)]
+def history_call_ranges(path,duration):
+ # Measure the two sentence gaps again after a new callsign take. Absolute
+ # offsets from the old recording can truncate digits or splice city words.
+ r=subprocess.run(['ffmpeg','-nostdin','-v','info','-i',str(path),'-af','silencedetect=noise=-33dB:d=0.06','-f','null','-'],capture_output=True,text=True,check=True)
+ pairs=[];start=None
+ for kind,value in re.findall(r'silence_(start|end): ([0-9.]+)',r.stderr):
+  if kind=='start':start=float(value)
+  elif start is not None:pairs.append((start,float(value)));start=None
+ calls=[(a,b) for a,b in pairs if 1.0<a<2.5]
+ reports=[(a,b) for a,b in pairs if a>2.5 and b<duration-.35]
+ if not calls or not reports:raise RuntimeError('Review historical callsign sentence boundaries: '+str(path))
+ return [[0,calls[0][0]+.025],[reports[-1][1]-.02,duration]]
+
 def excerpt(m,lang,voice,ident,source,source_item,text,ranges):
  identity=digest({'source':source_item['sha256'],'ranges':ranges,'normalization':'loudnorm-18-v1'});out=STAGE/(identity+'.mp3')
  if not out.exists():
@@ -31,12 +44,15 @@ def excerpt(m,lang,voice,ident,source,source_item,text,ranges):
 def build_excerpts(m):
  historical=json.loads((ROOT/'game/src/history/voice-assets.json').read_text())['clips'];normal=json.loads((ROOT/'game/src/comms/pilot-voices.json').read_text())['voices'];clean=json.loads((ROOT/'game/src/comms/english-pilot-clean.json').read_text())['clips']
  for voice in CAST:
-  h=historical['zh'][voice]['us1549-lga-0'];src=ROOT/'public'/h['path'];pauses=silence(src);cut=next((p for p in pauses if 1.5<p<2.1),1.60);tail={'e':4.26,'g':5.22,'h':5.21,'j':5.33,'xiaoxiao':4.61}[voice]
-  excerpt(m,'zh',voice,'history-call',src,h,'Cactus 1549，……报告意图。',[[0,cut+.025],[tail,h['duration']]])
+  h=historical['zh'][voice]['us1549-lga-0'];src=ROOT/'public'/h['path'];ranges=history_call_ranges(src,h['duration'])
+  excerpt(m,'zh',voice,'history-call',src,h,'Cactus 1549，……报告意图。',ranges)
   for ident,key,text in [('call','engine-1','云际320，……'),('ack','crosswind-1','……收到……')]:
    item=normal[voice]['clips'][key];src=ROOT/'public/assets/radio/pilots'/voice/item['file'];pauses=silence(src);lower,upper=(.7,1.7) if ident=='call' else (.23,.9);end=next((p for p in pauses if lower<p<upper),1.15 if ident=='call' else .55)
    excerpt(m,'zh',voice,ident,src,item,text,[[0,min(item['duration'],end+.025)]])
   item=historical['zh'][voice]['us1549-teb-1'];src=ROOT/'public'/item['path'];end=next((p for p in silence(src) if .25<p<1.0),.58);excerpt(m,'zh',voice,'understood',src,item,'……明白……',[[0,end+.025]])
+ qf32=json.loads((ROOT/'game/src/history/qf32/voice-assets.json').read_text())
+ for lang,voice in [('zh','e'),('en','aria')]:
+  item=qf32['clips'][lang]['search-tower'];src=ROOT/'public'/item['path'];excerpt(m,lang,voice,'qf32-call',src,item,item['text'],[[0,item['duration']]])
  h=historical['en']['aria']['us1549-lga-0'];src=ROOT/'public'/h['path'];pauses=silence(src);cut=next((p for p in pauses if 1.0<p<2.2),1.65);tail=max(0,h['duration']-1.05);excerpt(m,'en','aria','history-call',src,h,'Cactus 1549… report intentions.',[[0,cut+.025],[tail,h['duration']]])
  for ident,key,text,max_end in [('call','engine-1','Skyline 320…',1.25),('ack','crosswind-1','…Roger…',.65)]:
   src=ROOT/'public/assets/radio/en'/(key+'.mp3');item=info(src);end=next((p for p in silence(src) if .25<p<max_end),max_end);excerpt(m,'en','aria',ident,src,item,text,[[0,end+.025]])

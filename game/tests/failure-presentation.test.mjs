@@ -17,7 +17,7 @@ test('every approved controller, language and real accident category resolves a 
  for(const language of['zh','en'])for(const voice of['e','g','h','j','xiaoxiao'])for(const kind of['land','water','runway'])for(const repeat of[0,1]){
   const s=failed(kind,language,voice),before=structuredClone(s),p=createFailurePrelude(s,{repeat,seed:127});assert(p);assert.equal(p.asset.kind,kind);assert.equal(p.asset.events[0].voice,language==='en'?'aria':voice);assert(p.asset.events.some(e=>e.profile==='confirmation'));assert(p.asset.voices.length>=2);assert.deepEqual(s,before);
  }
- assert.equal(Object.keys(assets.mixes.zh).length+Object.keys(assets.mixes.en).length,148);
+ assert.equal(Object.keys(assets.mixes.zh).length+Object.keys(assets.mixes.en).length,172);
 });
 test('normal-paced overlapping voices lead into a final confirmation and shorten on repeat',()=>{
  for(const kind of['land','water','runway']){

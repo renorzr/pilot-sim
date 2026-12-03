@@ -66,3 +66,30 @@ durations and all source/audio hashes. It runs before normal tests/builds;
 `game/tests/radio-phrases.test.mjs` covers PCM, cache lifetime, failure, playback
 continuity and replay metadata. Keep original source files and historical hashed
 assets while open sessions or fallback recipes still reference them.
+
+## Manual review rounds
+
+The self-hosted authoring tool lives at `flight.awsdev.renorzr.top/radio-review/`;
+see [manual review and production](RADIO-MANUAL-REVIEW.md). It keeps immutable
+source identities and exact 24 kHz PCM cut ranges in local SQLite. Approved
+records are frozen in `ops/assets/radio-reviewed/round-1.json` and materialized
+by `ops/import-reviewed-radio-phrases.mjs snapshot.json --apply`. Each cut keeps
+its actor, role, explicit intonation and review provenance. New identities retain
+the reviewed performance without replacing an existing shared donor. Source
+identity, complete text, whole callsigns, approval checks and exact PCM hashes
+are checked before any catalogue change; identical re-imports are a no-op.
+
+The first round accepted 23 takes (77 exact cuts). Their recipes and matching
+complete cold fallbacks are integrated in source. All other recipes and existing
+shared phrase assets retain their earlier identities. The three rejected takes (Xiaoshan E pilot holding, G pilot cruise-climb
+readback and J controller arrival briefing) were replaced after a second
+approved review: `round-2.json` adds eight cuts, for 85 reviewed cuts across
+26 transmissions. Their ordinary source and complete cold fallback both use
+the accepted replacement; the rejected source is retained only as provenance.
+
+`ops/prepare-radio-retakes.py` generates only those three replacement candidates
+with the established actors and the free Fish profile, retaining their clean
+sources and model/request fingerprints. The replacements were reviewed separately at `/radio-review/retakes/`;
+approval records and exact cuts are preserved in the round snapshots.
+Neither generation nor saving a draft automatically approves a take. `ops/compile-radio-phrase-fallbacks.mjs --only '<JSON clip-key array>'`
+limits fallback regeneration to the changed recipes.

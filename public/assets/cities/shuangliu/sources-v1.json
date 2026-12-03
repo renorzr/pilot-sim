@@ -1,0 +1,553 @@
+{
+  "airportId": "shuangliu",
+  "provenance": {
+    "footprints": {
+      "title": "A first high-quality vector data of buildings in East Asian countries based on a comprehensive large-scale mapping framework",
+      "doi": "10.5281/zenodo.8174931",
+      "url": "https://zenodo.org/records/8174931",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Qian Shi, Jiajun Zhu, Zhengyu Liu, Haonan Guo, Mengxi Liu, Zihong Liu and Xiaoping Liu (2023), East Asian building footprints",
+      "sourceDate": "2023-07-22",
+      "archiveMd5": "md5:d356f487b19eaa13c6e12eb42ac3ca53",
+      "files": [
+        {
+          "member": "China/Sichuan/Chengdu.cpg",
+          "bytes": 5,
+          "compressedBytes": 5,
+          "crc32": "0e813c50",
+          "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+        },
+        {
+          "member": "China/Sichuan/Chengdu.prj",
+          "bytes": 402,
+          "compressedBytes": 256,
+          "crc32": "91353ff9",
+          "sha256": "f091cc5695962ce8d7807e3c43aa152ee62e419212c0fab878c56782910f2080"
+        },
+        {
+          "member": "China/Sichuan/Chengdu.shp",
+          "bytes": 339133860,
+          "compressedBytes": 169555433,
+          "crc32": "218ccaf3",
+          "sha256": "a5419ee782f4702c22ef2a852e9808df9ccef20b1ddc8ada4079e43fe044b527"
+        },
+        {
+          "member": "China/Sichuan/Chengdu.shx",
+          "bytes": 18211404,
+          "compressedBytes": 5455414,
+          "crc32": "b0965844",
+          "sha256": "a5583fad59e2bcd0fe40b8c0c6ca615b63be85403de6e71e2369408fa277d7fe"
+        }
+      ]
+    },
+    "imagery": {
+      "collection": "sentinel-2-l2a",
+      "catalog": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-2-l2a",
+      "itemIds": [
+        "S2A_MSIL2A_20260505T035201_R104_T48RVV_20260505T085111",
+        "S2A_MSIL2A_20260505T035201_R104_T48RVU_20260505T085111",
+        "S2A_MSIL2A_20260505T035201_R104_T48RUV_20260505T085111",
+        "S2A_MSIL2A_20260505T035201_R104_T48RUU_20260505T085111",
+        "S2B_MSIL2A_20260505T033529_R061_T48RVV_20260505T072722",
+        "S2B_MSIL2A_20260505T033529_R061_T48RVU_20260505T072722",
+        "S2B_MSIL2A_20260505T033529_R061_T48RUV_20260505T072722",
+        "S2B_MSIL2A_20260505T033529_R061_T48RUU_20260505T072722"
+      ],
+      "datetime": "2026-05-05T03:52:01.024000Z",
+      "sourceNativeGsdM": 10,
+      "items": [
+        {
+          "id": "S2A_MSIL2A_20260505T035201_R104_T48RVV_20260505T085111",
+          "datetime": "2026-05-05T03:52:01.024000Z",
+          "cloudCoverPercent": 0.048782,
+          "href": "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/48/R/VV/2026/05/05/S2A_MSIL2A_20260505T035201_N0512_R104_T48RVV_20260505T085111.SAFE/GRANULE/L2A_T48RVV_A056758_20260505T035939/IMG_DATA/R10m/T48RVV_20260505T035201_TCI_10m.tif",
+          "stacSha256": "bd1d3d3bae255489417984266b1129d8d633cccdd9fedd0cf46d48dc4ae3be3b"
+        },
+        {
+          "id": "S2A_MSIL2A_20260505T035201_R104_T48RVU_20260505T085111",
+          "datetime": "2026-05-05T03:52:01.024000Z",
+          "cloudCoverPercent": 0.010037,
+          "href": "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/48/R/VU/2026/05/05/S2A_MSIL2A_20260505T035201_N0512_R104_T48RVU_20260505T085111.SAFE/GRANULE/L2A_T48RVU_A056758_20260505T035939/IMG_DATA/R10m/T48RVU_20260505T035201_TCI_10m.tif",
+          "stacSha256": "dca18fddf6aeaf61111ad159429b13e687546754bbc5773e3ade8134d0ad7568"
+        },
+        {
+          "id": "S2A_MSIL2A_20260505T035201_R104_T48RUV_20260505T085111",
+          "datetime": "2026-05-05T03:52:01.024000Z",
+          "cloudCoverPercent": 4.460525,
+          "href": "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/48/R/UV/2026/05/05/S2A_MSIL2A_20260505T035201_N0512_R104_T48RUV_20260505T085111.SAFE/GRANULE/L2A_T48RUV_A056758_20260505T035939/IMG_DATA/R10m/T48RUV_20260505T035201_TCI_10m.tif",
+          "stacSha256": "fd7a3d6c4b75c42cd4a9206250005c75745ab8cf5221851b824c3514e094d5ab"
+        },
+        {
+          "id": "S2A_MSIL2A_20260505T035201_R104_T48RUU_20260505T085111",
+          "datetime": "2026-05-05T03:52:01.024000Z",
+          "cloudCoverPercent": 1.420851,
+          "href": "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/48/R/UU/2026/05/05/S2A_MSIL2A_20260505T035201_N0512_R104_T48RUU_20260505T085111.SAFE/GRANULE/L2A_T48RUU_A056758_20260505T035939/IMG_DATA/R10m/T48RUU_20260505T035201_TCI_10m.tif",
+          "stacSha256": "8170815bbfd72e73c1b1455eb4c4edf2c9d5d512c8003900ec41d3b51b779753"
+        },
+        {
+          "id": "S2B_MSIL2A_20260505T033529_R061_T48RVV_20260505T072722",
+          "datetime": "2026-05-05T03:35:29.024000Z",
+          "cloudCoverPercent": 1.841125,
+          "href": "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/48/R/VV/2026/05/05/S2B_MSIL2A_20260505T033529_N0512_R061_T48RVV_20260505T072722.SAFE/GRANULE/L2A_T48RVV_A047849_20260505T034656/IMG_DATA/R10m/T48RVV_20260505T033529_TCI_10m.tif",
+          "stacSha256": "eb94ac3b596d72a3d509fb2851b6e5e70b5e6be4410981c6d7914e7437b8a98a"
+        },
+        {
+          "id": "S2B_MSIL2A_20260505T033529_R061_T48RVU_20260505T072722",
+          "datetime": "2026-05-05T03:35:29.024000Z",
+          "cloudCoverPercent": 0.010378,
+          "href": "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/48/R/VU/2026/05/05/S2B_MSIL2A_20260505T033529_N0512_R061_T48RVU_20260505T072722.SAFE/GRANULE/L2A_T48RVU_A047849_20260505T034656/IMG_DATA/R10m/T48RVU_20260505T033529_TCI_10m.tif",
+          "stacSha256": "c852b2cd4e54c6b9091cc9e290170e2ceae1ab9d98c336945518f76182ba4302"
+        },
+        {
+          "id": "S2B_MSIL2A_20260505T033529_R061_T48RUV_20260505T072722",
+          "datetime": "2026-05-05T03:35:29.024000Z",
+          "cloudCoverPercent": 6.171787,
+          "href": "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/48/R/UV/2026/05/05/S2B_MSIL2A_20260505T033529_N0512_R061_T48RUV_20260505T072722.SAFE/GRANULE/L2A_T48RUV_A047849_20260505T034656/IMG_DATA/R10m/T48RUV_20260505T033529_TCI_10m.tif",
+          "stacSha256": "8a92dbf25ddff3fbee9f77f977762de7f5b240d37c9bebd54820318f7c84ce1e"
+        },
+        {
+          "id": "S2B_MSIL2A_20260505T033529_R061_T48RUU_20260505T072722",
+          "datetime": "2026-05-05T03:35:29.024000Z",
+          "cloudCoverPercent": 0.011265,
+          "href": "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/48/R/UU/2026/05/05/S2B_MSIL2A_20260505T033529_N0512_R061_T48RUU_20260505T072722.SAFE/GRANULE/L2A_T48RUU_A047849_20260505T034656/IMG_DATA/R10m/T48RUU_20260505T033529_TCI_10m.tif",
+          "stacSha256": "e7ef898ab460abbb6bce0245dfc9c2c9cc7fbcb86e9198ecf47d023112b1ab7d"
+        }
+      ],
+      "license": "Copernicus Sentinel Data Legal Notice",
+      "licenseUrl": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice",
+      "attribution": "Contains modified Copernicus Sentinel data, processed by ESA / Microsoft Planetary Computer; local derivatives",
+      "bytes": 167762296,
+      "sha256": "0b6a878ce4c69c9a75c90ebb7ca24f06a8c2bdc19103ee29a957046e4a80fd0c",
+      "processing": "Native 10 m RGB same-date true-colour crop; no Esri or runtime network map service."
+    },
+    "osm": {
+      "source": "https://download.geofabrik.de/asia/china/sichuan.html",
+      "sha256": "cb733a88c9249121c882a149dbdc581e31f4a9a7e510e89a220c8f90eba038b1",
+      "snapshot": "2026-11-30",
+      "license": "ODbL-1.0",
+      "attribution": "© OpenStreetMap contributors / ODbL"
+    }
+  },
+  "buildingManifest": "assets/cities/shuangliu/buildings-v1.json",
+  "buildingDatabase": "assets/cities/shuangliu/buildings-v1.bin.gz",
+  "imageryManifest": "assets/cities/shuangliu/imagery-v1.json",
+  "airportSource": "assets/maps/shuangliu-source.json",
+  "notes": "Source footprint/contact geometry is retained. Repeated houses use shared estimated architectural templates, other ordinary buildings use shared mid-distance boxes and source-derived district proxies in the far distance. Heights/colours are source fields or deterministic estimates, not guaranteed surveys.",
+  "appearance": {
+    "version": 1,
+    "heightPriorVersion": 2,
+    "coordinatePolicy": "Original source coordinates, heights and topology remain unchanged for every retained building; no global translation or GCJ02 adjustment.",
+    "roofSampling": "Footprint-weighted native 10 m Sentinel-2 RGB, courtyard exclusion, blue/red panel preservation, shadow/vegetation rejection.",
+    "stalePolicy": "EAB-only estimate exclusion when footprint vegetation >= 92% and its 50 m native-raster context >= 88%. OSM footprints are retained. This is visual evidence, not verified demolition.",
+    "candidateBuildings": 754015,
+    "vegetationExcluded": 11877,
+    "excludedExamples": [
+      {
+        "id": "eab/10004665",
+        "x": -27147.1,
+        "z": 2978.02,
+        "evidence": {
+          "vegetation": 1,
+          "context": 1,
+          "pixels": 1
+        }
+      },
+      {
+        "id": "eab/10004666",
+        "x": -27075.14,
+        "z": 2947.24,
+        "evidence": {
+          "vegetation": 1,
+          "context": 0.96,
+          "pixels": 1
+        }
+      },
+      {
+        "id": "eab/10004674",
+        "x": -27083.71,
+        "z": 2950.48,
+        "evidence": {
+          "vegetation": 1,
+          "context": 0.92,
+          "pixels": 2
+        }
+      },
+      {
+        "id": "eab/10004679",
+        "x": -27091.6,
+        "z": 2945.8,
+        "evidence": {
+          "vegetation": 1,
+          "context": 0.88,
+          "pixels": 2
+        }
+      },
+      {
+        "id": "eab/10004715",
+        "x": -27191.81,
+        "z": 2971.19,
+        "evidence": {
+          "vegetation": 1,
+          "context": 0.96,
+          "pixels": 1
+        }
+      },
+      {
+        "id": "eab/10004716",
+        "x": -27047.14,
+        "z": 2928.3,
+        "evidence": {
+          "vegetation": 1,
+          "context": 0.92,
+          "pixels": 14
+        }
+      },
+      {
+        "id": "eab/10004719",
+        "x": -27176.73,
+        "z": 2970.97,
+        "evidence": {
+          "vegetation": 1,
+          "context": 1,
+          "pixels": 10
+        }
+      },
+      {
+        "id": "eab/10004729",
+        "x": -27052.83,
+        "z": 2909.76,
+        "evidence": {
+          "vegetation": 1,
+          "context": 0.92,
+          "pixels": 5
+        }
+      },
+      {
+        "id": "eab/10004747",
+        "x": -27106.02,
+        "z": 2923.23,
+        "evidence": {
+          "vegetation": 1,
+          "context": 0.88,
+          "pixels": 6
+        }
+      },
+      {
+        "id": "eab/10004750",
+        "x": -27150.89,
+        "z": 2948.8,
+        "evidence": {
+          "vegetation": 0.9268,
+          "context": 0.96,
+          "pixels": 13
+        }
+      },
+      {
+        "id": "eab/10004763",
+        "x": -27068.02,
+        "z": 2888.96,
+        "evidence": {
+          "vegetation": 1,
+          "context": 0.88,
+          "pixels": 1
+        }
+      },
+      {
+        "id": "eab/10004785",
+        "x": -27082.67,
+        "z": 2885.19,
+        "evidence": {
+          "vegetation": 1,
+          "context": 0.92,
+          "pixels": 1
+        }
+      },
+      {
+        "id": "eab/10004786",
+        "x": -27193.98,
+        "z": 2939.74,
+        "evidence": {
+          "vegetation": 1,
+          "context": 0.96,
+          "pixels": 5
+        }
+      },
+      {
+        "id": "eab/10004794",
+        "x": -27090.87,
+        "z": 2883.67,
+        "evidence": {
+          "vegetation": 1,
+          "context": 0.92,
+          "pixels": 1
+        }
+      },
+      {
+        "id": "eab/10004798",
+        "x": -27117.78,
+        "z": 2896.99,
+        "evidence": {
+          "vegetation": 1,
+          "context": 0.92,
+          "pixels": 3
+        }
+      },
+      {
+        "id": "eab/10004811",
+        "x": -27124.96,
+        "z": 2895.74,
+        "evidence": {
+          "vegetation": 1,
+          "context": 1,
+          "pixels": 1
+        }
+      },
+      {
+        "id": "eab/10004821",
+        "x": -27133,
+        "z": 2896.76,
+        "evidence": {
+          "vegetation": 1,
+          "context": 1,
+          "pixels": 2
+        }
+      },
+      {
+        "id": "eab/10004825",
+        "x": -27183.96,
+        "z": 2914.94,
+        "evidence": {
+          "vegetation": 1,
+          "context": 0.92,
+          "pixels": 1
+        }
+      },
+      {
+        "id": "eab/10004827",
+        "x": -27140.12,
+        "z": 2896.03,
+        "evidence": {
+          "vegetation": 1,
+          "context": 0.88,
+          "pixels": 1
+        }
+      },
+      {
+        "id": "eab/10004830",
+        "x": -27191.38,
+        "z": 2913.25,
+        "evidence": {
+          "vegetation": 1,
+          "context": 0.92,
+          "pixels": 3
+        }
+      },
+      {
+        "id": "eab/10004835",
+        "x": -27111.67,
+        "z": 2877.08,
+        "evidence": {
+          "vegetation": 1,
+          "context": 0.96,
+          "pixels": 2
+        }
+      },
+      {
+        "id": "eab/10004836",
+        "x": -27199.3,
+        "z": 2910.6,
+        "evidence": {
+          "vegetation": 1,
+          "context": 1,
+          "pixels": 1
+        }
+      },
+      {
+        "id": "eab/10004841",
+        "x": -27119.71,
+        "z": 2876.17,
+        "evidence": {
+          "vegetation": 1,
+          "context": 0.96,
+          "pixels": 2
+        }
+      },
+      {
+        "id": "eab/10004849",
+        "x": -27127.23,
+        "z": 2875.19,
+        "evidence": {
+          "vegetation": 1,
+          "context": 1,
+          "pixels": 2
+        }
+      }
+    ],
+    "blueRoofExamples": [
+      {
+        "id": "eab/10005336",
+        "rgb": [
+          136,
+          141,
+          192
+        ],
+        "x": -25161.25,
+        "z": 1414.24
+      },
+      {
+        "id": "eab/10005400",
+        "rgb": [
+          142,
+          162,
+          238
+        ],
+        "x": -25208.26,
+        "z": 1388.6
+      },
+      {
+        "id": "eab/10005427",
+        "rgb": [
+          124,
+          138,
+          206
+        ],
+        "x": -26392.74,
+        "z": 1763.51
+      },
+      {
+        "id": "eab/10005443",
+        "rgb": [
+          155,
+          172,
+          235
+        ],
+        "x": -25263.5,
+        "z": 1329.41
+      },
+      {
+        "id": "eab/10005458",
+        "rgb": [
+          110,
+          108,
+          162
+        ],
+        "x": -26378.15,
+        "z": 1688.53
+      },
+      {
+        "id": "eab/10005500",
+        "rgb": [
+          109,
+          120,
+          164
+        ],
+        "x": -27060.74,
+        "z": 1888.36
+      },
+      {
+        "id": "eab/10006028",
+        "rgb": [
+          88,
+          109,
+          191
+        ],
+        "x": -25475.63,
+        "z": 615.91
+      },
+      {
+        "id": "eab/10007556",
+        "rgb": [
+          148,
+          152,
+          212
+        ],
+        "x": -26992.06,
+        "z": -942.5
+      },
+      {
+        "id": "eab/10007834",
+        "rgb": [
+          132,
+          152,
+          204
+        ],
+        "x": -27722.63,
+        "z": -981.92
+      },
+      {
+        "id": "eab/10009770",
+        "rgb": [
+          104,
+          121,
+          216
+        ],
+        "x": -23259.82,
+        "z": 1156.08
+      },
+      {
+        "id": "eab/10009922",
+        "rgb": [
+          157,
+          172,
+          247
+        ],
+        "x": -23367.75,
+        "z": 1027.03
+      },
+      {
+        "id": "eab/10009952",
+        "rgb": [
+          139,
+          158,
+          248
+        ],
+        "x": -24698.08,
+        "z": 1469.78
+      }
+    ]
+  },
+  "architecture": {
+    "region": "Chengdu / Shuangliu",
+    "flatTemplateMaxHeight": 140,
+    "homeRoofStyles": [
+      "gable",
+      "flat",
+      "gable",
+      "flat"
+    ],
+    "facadePalette": [
+      [
+        193,
+        190,
+        181
+      ],
+      [
+        185,
+        188,
+        187
+      ],
+      [
+        204,
+        200,
+        189
+      ],
+      [
+        180,
+        182,
+        178
+      ],
+      [
+        198,
+        190,
+        181
+      ],
+      [
+        189,
+        191,
+        185
+      ]
+    ],
+    "heightInference": "OSM height/floors first; otherwise stable neighbourhood/type/area estimates. Near-airport village/logistics prior applies only to missing heights. Apartment-like outlines without local mapped height hints use coherent 5–9-storey low-rise estimates rather than independent tall-building guesses. Not surveyed heights."
+  }
+}

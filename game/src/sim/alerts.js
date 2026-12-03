@@ -1,6 +1,14 @@
 // Aural acknowledgement never changes engine status or system capability.
 // Electronic cues are a game abstraction, not an aircraft-type ECAM trainer.
 export const ALERT_REPEAT_SECONDS=5.7;
+const permanentDamageKeys=new Set(['damage-structure','damage-flaps','damage-gear']);
+// Known, irreversible damage remains visible/audible. Consumers deciding whether
+// a transition is safe must distinguish it from an ongoing flight hazard.
+export const isPermanentDamageAlert=alert=>permanentDamageKeys.has(alert?.key);
+export function hasImmediateFlightHazard(s){
+ const immediate=alert=>!isPermanentDamageAlert(alert);
+ return !!(s.stallWarning?.active||s.terrain?.level||s.flightEnvelope?.damageIncreasing||s.flightEnvelope?.conditions?.some(immediate)||s.alerts?.items?.some(a=>!a.acknowledged&&immediate(a)));
+}
 export function updateFlightAlerts(s){
  const a=s.alerts??={sequence:0,revision:0,items:[]},wanted=[];
  const failed=(s.engines||[]).filter(e=>e.status==='failed');
@@ -8,9 +16,13 @@ export function updateFlightAlerts(s){
  else for(const e of failed)wanted.push({key:'engine-'+e.id,label:`ENG ${e.id+1} FAIL`,level:'caution',repeat:0});
  const f=s.mission?.fault;
  if(f?.active&&!['engine','dual'].includes(f.type))wanted.push({key:'system-'+f.type,label:s.mission.alert?.split(' · ')[0]||f.type.toUpperCase(),level:'caution',repeat:0});
+ wanted.push(...(s.flightEnvelope?.conditions||[]));
  const keys=new Set(wanted.map(v=>v.key));
  const retained=a.items.filter(v=>keys.has(v.key));if(retained.length!==a.items.length){a.items=retained;a.revision++;}
- for(const v of wanted)if(!a.items.some(p=>p.key===v.key)){a.items.push({...v,id:++a.sequence,started:s.time,acknowledged:false});a.revision++;}
+ for(const v of wanted){const previous=a.items.find(p=>p.key===v.key);if(!previous){a.items.push({...v,id:++a.sequence,started:s.time,acknowledged:false});a.revision++;}else if(previous.label!==v.label||previous.level!==v.level){Object.assign(previous,v,{id:++a.sequence,started:s.time,acknowledged:false});a.revision++;}}
+ // Persistent envelope violations re-arm after a short acknowledgement. A
+ // system-failure acknowledgement retains the established one-shot semantics.
+ for(const v of a.items)if(v.acknowledged&&v.rearm&&s.time-v.acknowledgedAt>=v.rearm){v.acknowledged=false;v.started=s.time;v.id=++a.sequence;a.revision++;}
  return a;
 }
 export function acknowledgeAlerts(s){

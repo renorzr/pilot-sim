@@ -5,11 +5,15 @@ import{execFileSync}from'node:child_process';
 import{createHash}from'node:crypto';
 import{tmpdir}from'node:os';
 import path from'node:path';
+import assert from'node:assert/strict';
 import{phrasePCM,joinPhrasePCM}from'../game/src/comms/phrase-audio.js';
 const root=new URL('../',import.meta.url),file=new URL('game/src/comms/phrase-catalogue.json',root),pack=JSON.parse(await readFile(file,'utf8')),hash=data=>createHash('sha256').update(data).digest('hex'),cache=new Map(),pcm=new Map(),temp=await mkdtemp(path.join(tmpdir(),'phrase-fallback-'));let count=0;
+let onlyKeys=null;
+if(process.argv.length>2){assert.equal(process.argv[2],'--only');const keys=JSON.parse(process.argv[3]);assert(Array.isArray(keys)&&keys.length);onlyKeys=new Set(keys);for(const key of onlyKeys)assert(pack.clips[key],`Unknown clip: ${key}`);}
 await mkdir(new URL('public/assets/radio/phrases/fallback/',root),{recursive:true});
 try{
- for(const plan of Object.values(pack.clips)){
+ for(const[key,plan]of Object.entries(pack.clips)){
+  if(onlyKeys&&!onlyKeys.has(key))continue;
   if(!plan.parts.length)continue;
   const recipe=hash(JSON.stringify([plan.parts.map(id=>pack.phrases[id].sha256),plan.gapMs]));let record=cache.get(recipe);
   if(!record&&plan.fallback?.recipe===recipe){const data=await readFile(new URL('public/'+plan.fallback.file,root));if(hash(data)===plan.fallback.sha256)record=plan.fallback;}

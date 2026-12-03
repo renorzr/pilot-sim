@@ -37,7 +37,7 @@ function validPrepared(arrays,metadata){
  return metadata.obstacles.every(o=>o.kind==='bridge'&&['cx','cz','angle','width','depth','baseY','topY'].every(k=>Number.isFinite(o[k]))&&o.width>0&&o.depth>0&&o.topY>=o.baseY);
 }
 export async function loadRoadWorld({root,airport,path,cache,sourceCache=cache,isCurrent=()=>true,onProgress=()=>{},onChange=()=>{},camera=null}){
- const{source,manifest}=await loadRoadSource({airport,path,cache:sourceCache,isCurrent}),terrainKey=trafficHash(JSON.stringify([airport.data.dem,airport.grading,airport.elevationM,...(airport.region?[airport.region.revision]:[])]));
+ const{source,manifest}=await loadRoadSource({airport,path,cache:sourceCache,isCurrent}),terrainKey=trafficHash(JSON.stringify([airport.data.dem,airport.grading,airport.elevationM,...(airport.id==='shuangliu'?['ctu-terrarium-250m-v1']:[]),...(airport.region?[airport.region.revision]:[])]));
  const namespace=`${airport.id}:roads:${ROAD_DATA_REVISION}:${manifest.sha256}:${terrainKey}`;
  let arrays=await cache.getArrays(namespace,'prepared',{isCurrent}),metadata=await cache.get(namespace,'metadata');
  if(!validPrepared(arrays,metadata)){arrays=null;metadata=null;}

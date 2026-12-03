@@ -47,3 +47,9 @@ credentials.json
 
 # Assembled from verified repository parts before test/build.
 /public/assets/cities/daxing/buildings-v1.bin.gz
+
+/public/assets/cities/shuangliu/buildings-v1.bin.gz
+
+/public/assets/shanghai-city-*.js
+/public/assets/runway-city-*.js
+/public/assets/background-clock-*.js

@@ -33,7 +33,7 @@ function waterFixture({speed=125,sink=3.8,roll=.4,pitch=9.5,gear=0}={}){
 test('source-derived start has one stable NYC frame and an explicit AGL to MSL conversion',()=>{
  const s=start(),p=eventUnproject(s.x,s.z);near(p.latitude,P.initial.latitude);near(p.longitude,P.initial.longitude);
  near((s.y-eventGroundMSL(s.x,s.z))*FT,2818);near(s.speed*KT,219);assert.equal(s.weight,68.5);
- assert.equal(s.airportId,'us1549');assert.equal(airportOf(s).event,true);assert.equal(AIRPORTS.length,7);assert(!onRunway(0,-200,s));
+ assert.equal(s.airportId,'us1549');assert.equal(airportOf(s).event,true);assert.equal(AIRPORTS.length,10);assert(!onRunway(0,-200,s));
  assert(s.engines.every(e=>e.status==='failed'&&e.irrecoverable));assert(!s.gear&&s.flapPosition===0);assert(!s.water);
 });
 test('Hudson qualification is narrower than source water contact and preserves land',()=>{

@@ -15,8 +15,8 @@ buildings/procedures. It is not a certified simulator or an aircraft operating g
 ## Three stages
 
 - **Flight Training**: 13 A320 lessons and 3 A380 exercises, with aircraft labels and saved scores.
-- **Airline Operations**: Seven airports — Beijing Daxing, Hangzhou Xiaoshan, Singapore Changi, Osaka Kansai, New York Kennedy, Los Angeles and New York LaGuardia — connected by 42 directional flights on an offline world map, plus 14 standalone airport practices.
-- **Historical Scenarios**: US Airways 1549 — make crew decisions after a bird strike, take control for a continuous Hudson River ditching, then maintain flotation for evacuation. Guided/challenge modes and unscored final-approach practice have separate records. Includes original bilingual crew recordings and marked opening/rescue presentations.
+- **Airline Operations**: Ten airports — Beijing Daxing, Hangzhou Xiaoshan, Singapore Changi, Osaka Kansai, New York Kennedy, Los Angeles, New York LaGuardia Chengdu Shuangliu, Shanghai Hongqiao and Shanghai Pudong — connected by 90 directional flights on an offline world map, plus 20 standalone airport practices. Select A319, A320 or A380 with separate best scores per model. A380 is currently unavailable at LaGuardia; training and historical missions retain their authored aircraft.
+- **Historical Scenarios**: US Airways 1549 — manage a bird strike, fly a continuous Hudson River ditching and organize evacuation. Qantas 32 — assess engine and system damage, return to Changi 20C, stop on the runway and coordinate safe disembarkation. QF32 offers fixed historical damage and seeded random challenges with separate records; stage retries preserve damage. Both scenarios include guided/challenge modes, unscored final-approach practice and original bilingual crew recordings. Sichuan 8633 adds an A319 windshield-loss scenario with immediate buffeting, a retrieve/drag/hold oxygen-mask task, separate hypoxia and cold exposure, snow-covered terrain and a manual diversion to Shuangliu; see [scope and sources](docs/HISTORICAL-SICHUAN8633.md). See [QF32 scope and sources](docs/HISTORICAL-QF32.md).
 
 Flights and airport practices share one Pacific-centred world map. Select a
 city, then choose an airport from a dropdown if several are available; a city
@@ -25,18 +25,23 @@ pair starts a new route. The airport card opens takeoff/approach practice.
 Selection keeps the map view fixed. Great-circle
 routes cross the date line correctly; route focus includes polar arcs. Flights
 start at a real stand with an airport aerial view and automatic crew preparation.
+Select departure and arrival runways independently; see [multi-runway coverage and exit signs](docs/MULTI-RUNWAY.md) for route limitations.
+
 Taxi manually or skip to the runway-external holding point; entry, lineup and
 takeoff still require separate clearances and manual control.
 
 | Airport | Code | Playable runway |
 | --- | --- | --- |
-| Beijing Daxing | ZBAD / PKX | 17L |
-| Hangzhou Xiaoshan | ZSHC / HGH | 07 |
-| Singapore Changi | WSSS / SIN | 02L |
-| Osaka Kansai | RJBB / KIX | 06R |
-| New York Kennedy | KJFK / JFK | 22R |
-| New York LaGuardia | KLGA / LGA | 04 |
-| Los Angeles | KLAX / LAX | 25R |
+| BEIJING DAXING | ZBAD / PKX | 01L、11L、17L、17R、19R、29R、35L、35R |
+| HANGZHOU XIAOSHAN | ZSHC / HGH | 06、07、24、25 |
+| SINGAPORE CHANGI | WSSS / SIN | 02C、02L、02R、20C、20L、20R |
+| OSAKA KANSAI | RJBB / KIX | 06L、06R、24L、24R |
+| NEW YORK KENNEDY | KJFK / JFK | 04L、04R、13L、13R、22L、22R、31L、31R |
+| LOS ANGELES LAX | KLAX / LAX | 06L、06R、07L、07R、24L、24R、25L、25R |
+| NEW YORK LAGUARDIA | KLGA / LGA | 04、13、22、31 |
+| CHENGDU SHUANGLIU | ZUUU / CTU | 02L、02R、20L、20R |
+| SHANGHAI HONGQIAO | ZSSS / SHA | 18L、18R、36L、36R |
+| SHANGHAI PUDONG | ZSPD / PVG | 15、16L、16R、17L、17R、33、34L、34R、35L、35R |
 
 In a positive climb, retract the gear; above 500 ft select CL with L. Follow
 ND/FD along runway heading, then turn onto the destination route at the safe
@@ -58,7 +63,7 @@ Airport showcases play in both cockpit and exterior views. Standalone airport
 landing practice starts with a 10-second preview while flight physics stays
 paused. Pause or skip the preview, then return to your selected camera view.
 
-All seven airports use real runway endpoints, OSM footprints and Mapzen/USGS terrain.
+All ten airports use real runway endpoints, OSM footprints and Mapzen/USGS terrain.
 Building detail and navigation procedures are simplified. Headings are true and
 altitudes are heights above the airport. Data keep their own licenses; see the
 [pack notes](game/src/airports/data/README.md) and
@@ -144,6 +149,9 @@ Play in landscape. Portrait orientation pauses flight and shows a rotation promp
 
 Releasing the arrows centers the **stick**, not the aircraft attitude. Use
 opposite input to reduce bank. Pause, help and loss of focus clear held controls.
+Switching windows or tabs keeps normal flight running while releasing controls
+and restoring 1x. Manual pause still stops flight. Holding the acceleration
+control displays the 2x/4x/8x drag stops and highlights the selected rate.
 
 ## Aircraft views, weather and sound
 
@@ -346,7 +354,7 @@ the airport introduction resumes with the player's selected view preserved.
 
 ## Source-mapped woodlands
 
-All seven mapped airports now include volumetric woodland scenery from OSM
+All eight mapped airports now include volumetric woodland scenery from OSM
 forest boundaries. Original shared tree models use stable estimated placement,
 heights and image-derived colours, with spatial LOD and processed-data caching.
 Airport surfaces, roads, water and building envelopes stay clear; tree contact

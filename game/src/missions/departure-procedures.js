@@ -6,6 +6,9 @@ const fix=(id,latitude,longitude,extra={})=>({kind:'fix',id,name:id,latitude,lon
 const altitude=(headingMag,variation,altitudeMSL,extra={})=>({kind:'altitude',name:'按航向爬升',headingMag,headingTrue:headingMag+variation,altitudeMSL,...extra});
 const vector=(headingMag,variation,distance,extra={})=>({kind:'vector',name:'雷达引导',headingMag,headingTrue:headingMag+variation,distance,simulated:true,...extra});
 export const DEPARTURE_SOURCES=Object.freeze({
+ hongqiao:{edition:'CAAC AIP 2024-08-01 EFF2409041600 archived original, initial segment',url:'https://yinlei.org/x-plane10/web/doc/ZSSS.pdf'},
+ pudong:{edition:'CAAC AIP archived original, RWY17R transition PD301',url:'https://yinlei.org/x-plane10/web/doc/ZSPD.pdf'},
+ shuangliu:{edition:'CAAC AIP effective 2026-04-15 1600Z (archived original)',url:'https://chart.wuhanqing.cn/Terminal/ZUUU-成都双流/ZUUU-0C-1-DATABASE%20CODING%20TABLE.pdf'},
  lga:{edition:'FAA AIRAC 2612',url:'https://aeronav.faa.gov/d-tpp/2612/00289LAGUARDIA_C.PDF'},
  lax:{edition:'FAA AIRAC 2611',url:'https://aeronav.faa.gov/d-tpp/2611/00237ORCKA_C.PDF',coordinates:'https://aeronav.faa.gov/upload_313-d/cifp/CIFP_261029.zip'},
  jfk:{edition:'FAA AIRAC 2611',url:'https://aeronav.faa.gov/d-tpp/2611/00610KENNEDY_C.PDF'},
@@ -15,8 +18,17 @@ export const DEPARTURE_SOURCES=Object.freeze({
  xiaoshan:{edition:'CAAC AIP effective 2025-10-29 1600Z (archived original)',url:'https://chart.wuhanqing.cn/Terminal/ZSHC-杭州萧山/ZSHC-0C-2-DATABASE%20CODING%20TABLE.pdf'},
 });
 export function initialDeparture(airport,destinationCourse){
+ if(airport.baseAirportId){const altitudeMSL=airport.elevationM/0.3048+3000;return{id:`runway-${airport.runway.id}-vector`,name:`${airport.runway.id} · 跑道方向雷达引导`,simulated:true,clearanceMSL:altitudeMSL,speedLimit:250,source:{edition:'Simulator runway-heading clearance; not a published SID'},legs:[altitude(airport.runway.heading,0,altitudeMSL),vector(airport.runway.heading,0,9000),vector(destinationCourse,0,12000)]};}
  const common={source:DEPARTURE_SOURCES[airport.id],clearanceMSL:3000,speedLimit:250};
  switch(airport.id){
+  case 'hongqiao':return{...common,id:'SS301-initial',name:'18R · SS301 初始离场',clearanceMSL:m(900),legs:[fix('SS301',31+1/60+52/3600,121+20/60+29/3600),fix('SS211',30+55/60+19/3600,121+21/60+42/3600,{minMSL:m(900),turn:'left'})]};
+  case 'pudong':return{...common,id:'PD301-initial',name:'17R · PD301 初始离场',clearanceMSL:m(900),legs:[fix('PD301',30+59/60+44/3600,121+50/60+36/3600),fix('XSY',30+55.9/60,121+52.4/60,{minMSL:m(900)})]};
+  case 'shuangliu':return{...common,id:'BOKR9W-initial',name:'02R · UU463 初始离场',clearanceMSL:m(1500),legs:[
+   fix('UU463',30+33/60+7.7/3600,103+57/60+6.7/3600,{flyOver:true}),
+   altitude(39,-2.2,m(750)),
+   fix('UU412',30+38/60+24/3600,104+12/60+13.6/3600,{flyOver:true,turn:'right'}),
+   fix('UU413',30+55/60+53.8/3600,104+17/60+27.9/3600,{turn:'left',handoffDistance:6000}),
+  ]};
   case 'lax':return{...common,id:'DOCKR',name:'25R · DOCKR 初始离场',legs:[
    altitude(251,12,640),
    fix('DOCKR',33+55/60+54.64/3600,-(118+27/60+29.17/3600),{maxMSL:3000,flyOver:true}),

@@ -1,0 +1,1954 @@
+{
+  "schema": 1,
+  "datasetVersion": "a19d6b31f99aac94c37a0925",
+  "catalogueFingerprint": "b6f78590178986b9e5bf043cebcdfaf563e9d95da8518aa3d219fa75c087cd6f",
+  "items": [
+    {
+      "item": {
+        "id": "1691b65d7024af49396e",
+        "clipKey": "en:guy:hongqiao-taxi-1",
+        "clip": "hongqiao-taxi-1",
+        "group": "hongqiao",
+        "airport": "上海虹桥",
+        "language": "en",
+        "actor": "guy",
+        "voice": "Guy",
+        "role": "pilot",
+        "text": "Taxi via the marked route. Hold short of one eight right, Skyline three two zero.",
+        "reason": "single whole phrase",
+        "runway": "18R",
+        "runwaySpeech": "one eight right",
+        "callsign": "Skyline three two zero",
+        "source": {
+          "file": "assets/radio/phrases/v1/131caef367c443831d756b7e-8aa3750b37ca.wav",
+          "sha256": "8aa3750b37ca05f99c938ad4d7e6e7c815d611231848ccfa39cd5dd0e8f0b284",
+          "catalogueSourceSHA256": "3644e56e4d9871f992817cb21e94a8dcb92eb6e154217853642fc800e2a6a7f4"
+        },
+        "sampleRate": 24000,
+        "frames": 110924,
+        "duration": 4.621833333333333,
+        "pcmSHA256": "ed38ce1b1dc14dc56f414b425eb13945849d3266145c41cb9771447be266e63d",
+        "suggestedGapMs": 70
+      },
+      "review": {
+        "schema": 1,
+        "datasetVersion": "a19d6b31f99aac94c37a0925",
+        "id": "1691b65d7024af49396e",
+        "clipKey": "en:guy:hongqiao-taxi-1",
+        "sourceSHA256": "8aa3750b37ca05f99c938ad4d7e6e7c815d611231848ccfa39cd5dd0e8f0b284",
+        "pcmSHA256": "ed38ce1b1dc14dc56f414b425eb13945849d3266145c41cb9771447be266e63d",
+        "sampleRate": 24000,
+        "frames": 110924,
+        "language": "en",
+        "actor": "guy",
+        "role": "pilot",
+        "status": "approved",
+        "notes": "",
+        "checks": {
+          "complete": true,
+          "edges": true,
+          "joined": true
+        },
+        "segments": [
+          {
+            "startFrame": 0,
+            "endFrame": 36841,
+            "text": "Taxi via the marked route.",
+            "tag": "phrase",
+            "intonation": "end"
+          },
+          {
+            "startFrame": 36841,
+            "endFrame": 78629,
+            "text": "Hold short of one eight right,",
+            "tag": "phrase",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 78629,
+            "endFrame": 110924,
+            "text": "Skyline three two zero.",
+            "tag": "callsign",
+            "intonation": "end"
+          }
+        ],
+        "revision": 4,
+        "updatedAt": "2026-12-03T13:32:33.255Z"
+      }
+    },
+    {
+      "item": {
+        "id": "26192511968e7abb963f",
+        "clipKey": "en:guy:pudong-taxi-1",
+        "clip": "pudong-taxi-1",
+        "group": "pudong",
+        "airport": "上海浦东",
+        "language": "en",
+        "actor": "guy",
+        "voice": "Guy",
+        "role": "pilot",
+        "text": "Taxi via the marked route. Hold short of one seven right, Skyline three two zero.",
+        "reason": "single whole phrase",
+        "runway": "17R",
+        "runwaySpeech": "one seven right",
+        "callsign": "Skyline three two zero",
+        "source": {
+          "file": "assets/radio/phrases/v1/903f2f63e76b4922c072ca9b-4c51535a0304.wav",
+          "sha256": "4c51535a0304d0e07101045bf91c91973ca30cdf611794be6993b85eed97c637",
+          "catalogueSourceSHA256": "6438a9c8c5ab17e1216de37172a62a4282b7e10b4266405fbdff9073eeac7a9a"
+        },
+        "sampleRate": 24000,
+        "frames": 115640,
+        "duration": 4.818333333333333,
+        "pcmSHA256": "33ba777fc507a032cd771397184969d2bc6b0da4dc4fb8e4f4a679deb22d6876",
+        "suggestedGapMs": 70
+      },
+      "review": {
+        "schema": 1,
+        "datasetVersion": "a19d6b31f99aac94c37a0925",
+        "id": "26192511968e7abb963f",
+        "clipKey": "en:guy:pudong-taxi-1",
+        "sourceSHA256": "4c51535a0304d0e07101045bf91c91973ca30cdf611794be6993b85eed97c637",
+        "pcmSHA256": "33ba777fc507a032cd771397184969d2bc6b0da4dc4fb8e4f4a679deb22d6876",
+        "sampleRate": 24000,
+        "frames": 115640,
+        "language": "en",
+        "actor": "guy",
+        "role": "pilot",
+        "status": "approved",
+        "notes": "",
+        "checks": {
+          "complete": true,
+          "edges": true,
+          "joined": true
+        },
+        "segments": [
+          {
+            "startFrame": 0,
+            "endFrame": 38316,
+            "text": "Taxi via the marked route.",
+            "tag": "phrase",
+            "intonation": "end"
+          },
+          {
+            "startFrame": 38316,
+            "endFrame": 85206,
+            "text": "Hold short of one seven right,",
+            "tag": "phrase",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 85206,
+            "endFrame": 115640,
+            "text": "Skyline three two zero.",
+            "tag": "callsign",
+            "intonation": "end"
+          }
+        ],
+        "revision": 3,
+        "updatedAt": "2026-12-03T13:33:33.367Z"
+      }
+    },
+    {
+      "item": {
+        "id": "03560fbdf560c130b4e3",
+        "clipKey": "en:guy:shuangliu-taxi-1",
+        "clip": "shuangliu-taxi-1",
+        "group": "shuangliu",
+        "airport": "成都双流",
+        "language": "en",
+        "actor": "guy",
+        "voice": "Guy",
+        "role": "pilot",
+        "text": "Taxi via the marked route. Hold short of zero two right, Skyline three two zero.",
+        "reason": "single whole phrase",
+        "runway": "02R",
+        "runwaySpeech": "zero two right",
+        "callsign": "Skyline three two zero",
+        "source": {
+          "file": "assets/radio/phrases/v1/b5772f4fbefc712c87fc2fdc-629d3c7899a8.wav",
+          "sha256": "629d3c7899a884faecb65ed003363b207bac6dbc9a82a64308082e835405ff92",
+          "catalogueSourceSHA256": "4c412190a351734281c4fc2e6f97a371b98f766d404cc323887df50244bfe952"
+        },
+        "sampleRate": 24000,
+        "frames": 114507,
+        "duration": 4.771125,
+        "pcmSHA256": "27a586a852fc9088b2aff2d7f88c2f043ee5a71f3e82465e462a3e59f20588bf",
+        "suggestedGapMs": 70
+      },
+      "review": {
+        "schema": 1,
+        "datasetVersion": "a19d6b31f99aac94c37a0925",
+        "id": "03560fbdf560c130b4e3",
+        "clipKey": "en:guy:shuangliu-taxi-1",
+        "sourceSHA256": "629d3c7899a884faecb65ed003363b207bac6dbc9a82a64308082e835405ff92",
+        "pcmSHA256": "27a586a852fc9088b2aff2d7f88c2f043ee5a71f3e82465e462a3e59f20588bf",
+        "sampleRate": 24000,
+        "frames": 114507,
+        "language": "en",
+        "actor": "guy",
+        "role": "pilot",
+        "status": "approved",
+        "notes": "",
+        "checks": {
+          "complete": true,
+          "edges": true,
+          "joined": true
+        },
+        "segments": [
+          {
+            "startFrame": 0,
+            "endFrame": 37989,
+            "text": "Taxi via the marked route.",
+            "tag": "phrase",
+            "intonation": "end"
+          },
+          {
+            "startFrame": 37989,
+            "endFrame": 83767,
+            "text": "Hold short of zero two right,",
+            "tag": "phrase",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 83767,
+            "endFrame": 114507,
+            "text": "Skyline three two zero.",
+            "tag": "callsign",
+            "intonation": "end"
+          }
+        ],
+        "revision": 5,
+        "updatedAt": "2026-12-03T13:34:28.295Z"
+      }
+    },
+    {
+      "item": {
+        "id": "a41b1f565a84648b39e4",
+        "clipKey": "zh:e:changi-final-0",
+        "clip": "changi-final-0",
+        "group": "changi",
+        "airport": "新加坡樟宜",
+        "language": "zh",
+        "actor": "e",
+        "voice": "E",
+        "role": "pilot",
+        "text": "樟宜塔台，云际三二零，零二左五边。",
+        "reason": "word coverage",
+        "runway": "02L",
+        "runwaySpeech": "零二左",
+        "callsign": "云际三二零",
+        "source": {
+          "file": "assets/radio/pilots/e/changi-final-0-clean-f5c57cbedeed85dc.mp3",
+          "sha256": "f5c57cbedeed85dc971ddef8ed6beeda02aa453533a0f944eee9041af8ff871d",
+          "catalogueSourceSHA256": "f5c57cbedeed85dc971ddef8ed6beeda02aa453533a0f944eee9041af8ff871d"
+        },
+        "sampleRate": 24000,
+        "frames": 57444,
+        "duration": 2.3935,
+        "pcmSHA256": "f47fe475221453035f369cdff04591bbaf3ee1289349fcb1f322045957dc41c0",
+        "suggestedGapMs": 90
+      },
+      "review": {
+        "schema": 1,
+        "datasetVersion": "a19d6b31f99aac94c37a0925",
+        "id": "a41b1f565a84648b39e4",
+        "clipKey": "zh:e:changi-final-0",
+        "sourceSHA256": "f5c57cbedeed85dc971ddef8ed6beeda02aa453533a0f944eee9041af8ff871d",
+        "pcmSHA256": "f47fe475221453035f369cdff04591bbaf3ee1289349fcb1f322045957dc41c0",
+        "sampleRate": 24000,
+        "frames": 57444,
+        "language": "zh",
+        "actor": "e",
+        "role": "pilot",
+        "status": "approved",
+        "notes": "",
+        "checks": {
+          "complete": true,
+          "edges": true,
+          "joined": true
+        },
+        "segments": [
+          {
+            "startFrame": 0,
+            "endFrame": 19560,
+            "text": "樟宜塔台，",
+            "tag": "phrase",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 19560,
+            "endFrame": 39499,
+            "text": "云际三二零，",
+            "tag": "callsign",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 39499,
+            "endFrame": 57444,
+            "text": "零二左五边。",
+            "tag": "phrase",
+            "intonation": "end"
+          }
+        ],
+        "revision": 4,
+        "updatedAt": "2026-12-03T13:35:48.230Z"
+      }
+    },
+    {
+      "item": {
+        "id": "06703d92e2aeaf4863fb",
+        "clipKey": "zh:g:daxing-approach-1",
+        "clip": "daxing-approach-1",
+        "group": "daxing",
+        "airport": "北京大兴",
+        "language": "zh",
+        "actor": "g",
+        "voice": "G",
+        "role": "tower",
+        "text": "云际三二零，大兴塔台，继续进近一七左，检查速度和构型。",
+        "reason": "word coverage",
+        "runway": "17L",
+        "runwaySpeech": "一七左",
+        "callsign": "云际三二零",
+        "source": {
+          "file": "assets/radio/pilots/g/daxing-approach-1-fe6f59be173197ba.mp3",
+          "sha256": "fe6f59be173197bab7bfcb263be0e581c143a2dc53aab00b3420e88587b48e02",
+          "catalogueSourceSHA256": "fe6f59be173197bab7bfcb263be0e581c143a2dc53aab00b3420e88587b48e02"
+        },
+        "sampleRate": 24000,
+        "frames": 129246,
+        "duration": 5.38525,
+        "pcmSHA256": "6af786b997c87591e0b5c33b4a6de82f8332af141627313d49f1b653b1a956c3",
+        "suggestedGapMs": 90
+      },
+      "review": {
+        "schema": 1,
+        "datasetVersion": "a19d6b31f99aac94c37a0925",
+        "id": "06703d92e2aeaf4863fb",
+        "clipKey": "zh:g:daxing-approach-1",
+        "sourceSHA256": "fe6f59be173197bab7bfcb263be0e581c143a2dc53aab00b3420e88587b48e02",
+        "pcmSHA256": "6af786b997c87591e0b5c33b4a6de82f8332af141627313d49f1b653b1a956c3",
+        "sampleRate": 24000,
+        "frames": 129246,
+        "language": "zh",
+        "actor": "g",
+        "role": "tower",
+        "status": "approved",
+        "notes": "",
+        "checks": {
+          "complete": true,
+          "edges": true,
+          "joined": true
+        },
+        "segments": [
+          {
+            "startFrame": 0,
+            "endFrame": 27557,
+            "text": "云际三二零，",
+            "tag": "callsign",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 27557,
+            "endFrame": 51960,
+            "text": "大兴塔台，",
+            "tag": "phrase",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 51960,
+            "endFrame": 99228,
+            "text": "继续进近一七左，",
+            "tag": "phrase",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 99228,
+            "endFrame": 129246,
+            "text": "检查速度和构型。",
+            "tag": "phrase",
+            "intonation": "end"
+          }
+        ],
+        "revision": 3,
+        "updatedAt": "2026-12-03T13:36:37.420Z"
+      }
+    },
+    {
+      "item": {
+        "id": "fd6a27c8b044d4b5fee2",
+        "clipKey": "en:guy:kansai-taxi-1",
+        "clip": "kansai-taxi-1",
+        "group": "kansai",
+        "airport": "大阪关西",
+        "language": "en",
+        "actor": "guy",
+        "voice": "Guy",
+        "role": "pilot",
+        "text": "Taxi via the marked route. Hold short of zero six right, Skyline three two zero.",
+        "reason": "word coverage",
+        "runway": "06R",
+        "runwaySpeech": "zero six right",
+        "callsign": "Skyline three two zero",
+        "source": {
+          "file": "assets/radio/en/pilots/kansai-taxi-1-clean-7d582ebae72a622e.mp3",
+          "sha256": "7d582ebae72a622e65a9ea1beb6173826e78407b7b550f543ca6f70749d470de",
+          "catalogueSourceSHA256": "7d582ebae72a622e65a9ea1beb6173826e78407b7b550f543ca6f70749d470de"
+        },
+        "sampleRate": 24000,
+        "frames": 103678,
+        "duration": 4.319916666666667,
+        "pcmSHA256": "d9ac2f0a188fb172546891dbf8694d414984102aac2aea8892f1d7d34cf5d9f7",
+        "suggestedGapMs": 70
+      },
+      "review": {
+        "schema": 1,
+        "datasetVersion": "a19d6b31f99aac94c37a0925",
+        "id": "fd6a27c8b044d4b5fee2",
+        "clipKey": "en:guy:kansai-taxi-1",
+        "sourceSHA256": "7d582ebae72a622e65a9ea1beb6173826e78407b7b550f543ca6f70749d470de",
+        "pcmSHA256": "d9ac2f0a188fb172546891dbf8694d414984102aac2aea8892f1d7d34cf5d9f7",
+        "sampleRate": 24000,
+        "frames": 103678,
+        "language": "en",
+        "actor": "guy",
+        "role": "pilot",
+        "status": "approved",
+        "notes": "",
+        "checks": {
+          "complete": true,
+          "edges": true,
+          "joined": true
+        },
+        "segments": [
+          {
+            "startFrame": 0,
+            "endFrame": 35027,
+            "text": "Taxi via the marked route.",
+            "tag": "phrase",
+            "intonation": "end"
+          },
+          {
+            "startFrame": 35027,
+            "endFrame": 75845,
+            "text": "Hold short of zero six right,",
+            "tag": "phrase",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 75845,
+            "endFrame": 103678,
+            "text": "Skyline three two zero.",
+            "tag": "callsign",
+            "intonation": "end"
+          }
+        ],
+        "revision": 3,
+        "updatedAt": "2026-12-03T13:37:09.862Z"
+      }
+    },
+    {
+      "item": {
+        "id": "a9d4e9d61727a5fe588e",
+        "clipKey": "zh:h:kansai-holding-0",
+        "clip": "kansai-holding-0",
+        "group": "kansai",
+        "airport": "大阪关西",
+        "language": "zh",
+        "actor": "h",
+        "voice": "H",
+        "role": "pilot",
+        "text": "云际三二零，零六右跑道外等待点，已停稳。",
+        "reason": "voiced boundary",
+        "runway": "06R",
+        "runwaySpeech": "零六右",
+        "callsign": "云际三二零",
+        "source": {
+          "file": "assets/radio/pilots/h/kansai-holding-0-clean-9c98d66fe286bc2e.mp3",
+          "sha256": "9c98d66fe286bc2eb59703bbe428c8b8404991d8f6734fa87207e14bbb7fc39d",
+          "catalogueSourceSHA256": "9c98d66fe286bc2eb59703bbe428c8b8404991d8f6734fa87207e14bbb7fc39d"
+        },
+        "sampleRate": 24000,
+        "frames": 69661,
+        "duration": 2.9025416666666666,
+        "pcmSHA256": "6c9dc5c17e4fdc84eef76cc431b6c8bb07a146047a411f8c9b06f15b5b317c88",
+        "suggestedGapMs": 90
+      },
+      "review": {
+        "schema": 1,
+        "datasetVersion": "a19d6b31f99aac94c37a0925",
+        "id": "a9d4e9d61727a5fe588e",
+        "clipKey": "zh:h:kansai-holding-0",
+        "sourceSHA256": "9c98d66fe286bc2eb59703bbe428c8b8404991d8f6734fa87207e14bbb7fc39d",
+        "pcmSHA256": "6c9dc5c17e4fdc84eef76cc431b6c8bb07a146047a411f8c9b06f15b5b317c88",
+        "sampleRate": 24000,
+        "frames": 69661,
+        "language": "zh",
+        "actor": "h",
+        "role": "pilot",
+        "status": "approved",
+        "notes": "",
+        "checks": {
+          "complete": true,
+          "edges": true,
+          "joined": true
+        },
+        "segments": [
+          {
+            "startFrame": 0,
+            "endFrame": 20292,
+            "text": "云际三二零，",
+            "tag": "callsign",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 20292,
+            "endFrame": 58428,
+            "text": "零六右跑道外等待点，",
+            "tag": "phrase",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 58428,
+            "endFrame": 69661,
+            "text": "已停稳。",
+            "tag": "phrase",
+            "intonation": "end"
+          }
+        ],
+        "revision": 3,
+        "updatedAt": "2026-12-03T13:37:39.217Z"
+      }
+    },
+    {
+      "item": {
+        "id": "c63d15c53bab899c7fbe",
+        "clipKey": "zh:xiaoxiao:kansai-lineup-0",
+        "clip": "kansai-lineup-0",
+        "group": "kansai",
+        "airport": "大阪关西",
+        "language": "zh",
+        "actor": "xiaoxiao",
+        "voice": "晓晓",
+        "role": "tower",
+        "text": "云际三二零，零六右，进跑道等待。",
+        "reason": "word coverage",
+        "runway": "06R",
+        "runwaySpeech": "零六右",
+        "callsign": "云际三二零",
+        "source": {
+          "file": "assets/radio/pilots/xiaoxiao/kansai-lineup-0-50d753fb3f6c4602.mp3",
+          "sha256": "50d753fb3f6c4602363f3bcf30710fb6b4e4543f89d32ce9a85a3adfa7469437",
+          "catalogueSourceSHA256": "50d753fb3f6c4602363f3bcf30710fb6b4e4543f89d32ce9a85a3adfa7469437"
+        },
+        "sampleRate": 24000,
+        "frames": 75456,
+        "duration": 3.144,
+        "pcmSHA256": "ca29d25bb2b7d37613ce88e1d61d06e551b6ac04c43bb6ade8897a39a5329a91",
+        "suggestedGapMs": 90
+      },
+      "review": {
+        "schema": 1,
+        "datasetVersion": "a19d6b31f99aac94c37a0925",
+        "id": "c63d15c53bab899c7fbe",
+        "clipKey": "zh:xiaoxiao:kansai-lineup-0",
+        "sourceSHA256": "50d753fb3f6c4602363f3bcf30710fb6b4e4543f89d32ce9a85a3adfa7469437",
+        "pcmSHA256": "ca29d25bb2b7d37613ce88e1d61d06e551b6ac04c43bb6ade8897a39a5329a91",
+        "sampleRate": 24000,
+        "frames": 75456,
+        "language": "zh",
+        "actor": "xiaoxiao",
+        "role": "tower",
+        "status": "approved",
+        "notes": "",
+        "checks": {
+          "complete": true,
+          "edges": true,
+          "joined": true
+        },
+        "segments": [
+          {
+            "startFrame": 0,
+            "endFrame": 25561,
+            "text": "云际三二零，",
+            "tag": "callsign",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 25561,
+            "endFrame": 45036,
+            "text": "零六右，",
+            "tag": "phrase",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 45036,
+            "endFrame": 75456,
+            "text": "进跑道等待。",
+            "tag": "phrase",
+            "intonation": "end"
+          }
+        ],
+        "revision": 3,
+        "updatedAt": "2026-12-03T13:37:56.668Z"
+      }
+    },
+    {
+      "item": {
+        "id": "5d2f51f6c1e36cc57ab8",
+        "clipKey": "zh:h:lax-approach-1",
+        "clip": "lax-approach-1",
+        "group": "lax",
+        "airport": "洛杉矶",
+        "language": "zh",
+        "actor": "h",
+        "voice": "H",
+        "role": "tower",
+        "text": "云际三二零，洛杉矶塔台，继续进近二五右，检查速度和构型。",
+        "reason": "word coverage",
+        "runway": "25R",
+        "runwaySpeech": "二五右",
+        "callsign": "云际三二零",
+        "source": {
+          "file": "assets/radio/pilots/h/lax-approach-1-862fc5eb032112cb.mp3",
+          "sha256": "862fc5eb032112cbad8985a76fe645adc368fcae34c483c343369c58fa3f27fc",
+          "catalogueSourceSHA256": "862fc5eb032112cbad8985a76fe645adc368fcae34c483c343369c58fa3f27fc"
+        },
+        "sampleRate": 24000,
+        "frames": 104303,
+        "duration": 4.345958333333333,
+        "pcmSHA256": "77037dc3df8de4c02854087c01b94fa9fcb79659504f147a4431992a8f2d82b0",
+        "suggestedGapMs": 90
+      },
+      "review": {
+        "schema": 1,
+        "datasetVersion": "a19d6b31f99aac94c37a0925",
+        "id": "5d2f51f6c1e36cc57ab8",
+        "clipKey": "zh:h:lax-approach-1",
+        "sourceSHA256": "862fc5eb032112cbad8985a76fe645adc368fcae34c483c343369c58fa3f27fc",
+        "pcmSHA256": "77037dc3df8de4c02854087c01b94fa9fcb79659504f147a4431992a8f2d82b0",
+        "sampleRate": 24000,
+        "frames": 104303,
+        "language": "zh",
+        "actor": "h",
+        "role": "tower",
+        "status": "approved",
+        "notes": "",
+        "checks": {
+          "complete": true,
+          "edges": true,
+          "joined": true
+        },
+        "segments": [
+          {
+            "startFrame": 0,
+            "endFrame": 21190,
+            "text": "云际三二零，",
+            "tag": "callsign",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 21190,
+            "endFrame": 44096,
+            "text": "洛杉矶塔台，",
+            "tag": "phrase",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 44096,
+            "endFrame": 77268,
+            "text": "继续进近二五右，",
+            "tag": "phrase",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 77268,
+            "endFrame": 104303,
+            "text": "检查速度和构型。",
+            "tag": "phrase",
+            "intonation": "end"
+          }
+        ],
+        "revision": 2,
+        "updatedAt": "2026-12-03T13:38:32.968Z"
+      }
+    },
+    {
+      "item": {
+        "id": "b2b77d7d5bfc521a7a08",
+        "clipKey": "zh:xiaoxiao:lax-approach-1",
+        "clip": "lax-approach-1",
+        "group": "lax",
+        "airport": "洛杉矶",
+        "language": "zh",
+        "actor": "xiaoxiao",
+        "voice": "晓晓",
+        "role": "tower",
+        "text": "云际三二零，洛杉矶塔台，继续进近二五右，检查速度和构型。",
+        "reason": "word coverage",
+        "runway": "25R",
+        "runwaySpeech": "二五右",
+        "callsign": "云际三二零",
+        "source": {
+          "file": "assets/radio/pilots/xiaoxiao/lax-approach-1-81a422982d42c8e1.mp3",
+          "sha256": "81a422982d42c8e1337f34faf801afae7c30e49d005dedff3bc61a9eac3fb084",
+          "catalogueSourceSHA256": "81a422982d42c8e1337f34faf801afae7c30e49d005dedff3bc61a9eac3fb084"
+        },
+        "sampleRate": 24000,
+        "frames": 127872,
+        "duration": 5.328,
+        "pcmSHA256": "9bac5d5a7a56e587f6985c994f52fd25cb22e95e7bcb4aa90f818920d5c5c4e5",
+        "suggestedGapMs": 90
+      },
+      "review": {
+        "schema": 1,
+        "datasetVersion": "a19d6b31f99aac94c37a0925",
+        "id": "b2b77d7d5bfc521a7a08",
+        "clipKey": "zh:xiaoxiao:lax-approach-1",
+        "sourceSHA256": "81a422982d42c8e1337f34faf801afae7c30e49d005dedff3bc61a9eac3fb084",
+        "pcmSHA256": "9bac5d5a7a56e587f6985c994f52fd25cb22e95e7bcb4aa90f818920d5c5c4e5",
+        "sampleRate": 24000,
+        "frames": 127872,
+        "language": "zh",
+        "actor": "xiaoxiao",
+        "role": "tower",
+        "status": "approved",
+        "notes": "",
+        "checks": {
+          "complete": true,
+          "edges": true,
+          "joined": true
+        },
+        "segments": [
+          {
+            "startFrame": 0,
+            "endFrame": 25788,
+            "text": "云际三二零，",
+            "tag": "callsign",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 25788,
+            "endFrame": 55115,
+            "text": "洛杉矶塔台，",
+            "tag": "phrase",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 55115,
+            "endFrame": 86796,
+            "text": "继续进近二五右，",
+            "tag": "phrase",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 86796,
+            "endFrame": 127872,
+            "text": "检查速度和构型。",
+            "tag": "phrase",
+            "intonation": "end"
+          }
+        ],
+        "revision": 4,
+        "updatedAt": "2026-12-03T13:39:24.188Z"
+      }
+    },
+    {
+      "item": {
+        "id": "d60427a17afea008654f",
+        "clipKey": "en:guy:lga-taxi-1",
+        "clip": "lga-taxi-1",
+        "group": "lga",
+        "airport": "拉瓜迪亚",
+        "language": "en",
+        "actor": "guy",
+        "voice": "Guy",
+        "role": "pilot",
+        "text": "Taxi via the marked route. Hold short of zero four, Skyline three two zero.",
+        "reason": "word coverage",
+        "runway": "04",
+        "runwaySpeech": "zero four",
+        "callsign": "Skyline three two zero",
+        "source": {
+          "file": "assets/radio/en/pilots/lga-taxi-1-clean-6424bd01449312df.mp3",
+          "sha256": "6424bd01449312dfd81bc76270f719f6b7ecb0722048ce32cf317c57385970aa",
+          "catalogueSourceSHA256": "6424bd01449312dfd81bc76270f719f6b7ecb0722048ce32cf317c57385970aa"
+        },
+        "sampleRate": 24000,
+        "frames": 98711,
+        "duration": 4.112958333333333,
+        "pcmSHA256": "b16276bb25a1e26e3f32bd86b4eb346fc383136fc4f230ef5677faff6d0d03f4",
+        "suggestedGapMs": 70
+      },
+      "review": {
+        "schema": 1,
+        "datasetVersion": "a19d6b31f99aac94c37a0925",
+        "id": "d60427a17afea008654f",
+        "clipKey": "en:guy:lga-taxi-1",
+        "sourceSHA256": "6424bd01449312dfd81bc76270f719f6b7ecb0722048ce32cf317c57385970aa",
+        "pcmSHA256": "b16276bb25a1e26e3f32bd86b4eb346fc383136fc4f230ef5677faff6d0d03f4",
+        "sampleRate": 24000,
+        "frames": 98711,
+        "language": "en",
+        "actor": "guy",
+        "role": "pilot",
+        "status": "approved",
+        "notes": "",
+        "checks": {
+          "complete": true,
+          "edges": true,
+          "joined": true
+        },
+        "segments": [
+          {
+            "startFrame": 0,
+            "endFrame": 35026,
+            "text": "Taxi via the marked route.",
+            "tag": "phrase",
+            "intonation": "end"
+          },
+          {
+            "startFrame": 35026,
+            "endFrame": 71605,
+            "text": "Hold short of zero four,",
+            "tag": "phrase",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 71605,
+            "endFrame": 98711,
+            "text": "Skyline three two zero.",
+            "tag": "callsign",
+            "intonation": "end"
+          }
+        ],
+        "revision": 3,
+        "updatedAt": "2026-12-03T13:40:24.876Z"
+      }
+    },
+    {
+      "item": {
+        "id": "9bea7b8249d8b8bec385",
+        "clipKey": "zh:e:xiaoshan-holding-0",
+        "clip": "xiaoshan-holding-0",
+        "group": "xiaoshan",
+        "airport": "杭州萧山",
+        "language": "zh",
+        "actor": "e",
+        "voice": "E",
+        "role": "pilot",
+        "text": "云际三二零，零七跑道外等待点，已停稳。",
+        "reason": "word coverage",
+        "runway": "07",
+        "runwaySpeech": "零七",
+        "callsign": "云际三二零",
+        "source": {
+          "file": "assets/radio/pilots/e/xiaoshan-holding-0-clean-85c1d33c50d10baf.mp3",
+          "sha256": "85c1d33c50d10bafca9e5e6add89b5167d857e9e0513508018adb1ea20e4b1a4",
+          "catalogueSourceSHA256": "85c1d33c50d10bafca9e5e6add89b5167d857e9e0513508018adb1ea20e4b1a4"
+        },
+        "sampleRate": 24000,
+        "frames": 63983,
+        "duration": 2.665958333333333,
+        "pcmSHA256": "917a71d85aa34e001ea0d8f38aee7ab124d03f6a351e70b88a89e82bb58dd49f",
+        "suggestedGapMs": 90
+      },
+      "review": {
+        "schema": 1,
+        "datasetVersion": "a19d6b31f99aac94c37a0925",
+        "id": "9bea7b8249d8b8bec385",
+        "clipKey": "zh:e:xiaoshan-holding-0",
+        "sourceSHA256": "85c1d33c50d10bafca9e5e6add89b5167d857e9e0513508018adb1ea20e4b1a4",
+        "pcmSHA256": "917a71d85aa34e001ea0d8f38aee7ab124d03f6a351e70b88a89e82bb58dd49f",
+        "sampleRate": 24000,
+        "frames": 63983,
+        "language": "zh",
+        "actor": "e",
+        "role": "pilot",
+        "status": "needs-record",
+        "notes": "结尾没有录全",
+        "checks": {
+          "complete": false,
+          "edges": false,
+          "joined": false
+        },
+        "segments": [
+          {
+            "startFrame": 0,
+            "endFrame": 20631,
+            "text": "云际三二零，",
+            "tag": "callsign",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 20631,
+            "endFrame": 52574,
+            "text": "零七跑道外等待点，",
+            "tag": "phrase",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 52574,
+            "endFrame": 63983,
+            "text": "已停稳。",
+            "tag": "phrase",
+            "intonation": "end"
+          }
+        ],
+        "revision": 6,
+        "updatedAt": "2026-12-03T13:41:02.992Z"
+      }
+    },
+    {
+      "item": {
+        "id": "88df4292239b5ed0fbb6",
+        "clipKey": "zh:xiaoxiao:xiaoshan-lineup-0",
+        "clip": "xiaoshan-lineup-0",
+        "group": "xiaoshan",
+        "airport": "杭州萧山",
+        "language": "zh",
+        "actor": "xiaoxiao",
+        "voice": "晓晓",
+        "role": "tower",
+        "text": "云际三二零，零七，进跑道等待。",
+        "reason": "word coverage",
+        "runway": "07",
+        "runwaySpeech": "零七",
+        "callsign": "云际三二零",
+        "source": {
+          "file": "assets/radio/pilots/xiaoxiao/xiaoshan-lineup-0-5803b3ccc288d4b4.mp3",
+          "sha256": "5803b3ccc288d4b4e7f7a0203fbb1cd9680a6ce804d4f7b51786c840ac9aff31",
+          "catalogueSourceSHA256": "5803b3ccc288d4b4e7f7a0203fbb1cd9680a6ce804d4f7b51786c840ac9aff31"
+        },
+        "sampleRate": 24000,
+        "frames": 73152,
+        "duration": 3.048,
+        "pcmSHA256": "8ecbf291984c7f817e85abf9ee346a38b5d5d8557cffa11f80d3d5af39077d21",
+        "suggestedGapMs": 90
+      },
+      "review": {
+        "schema": 1,
+        "datasetVersion": "a19d6b31f99aac94c37a0925",
+        "id": "88df4292239b5ed0fbb6",
+        "clipKey": "zh:xiaoxiao:xiaoshan-lineup-0",
+        "sourceSHA256": "5803b3ccc288d4b4e7f7a0203fbb1cd9680a6ce804d4f7b51786c840ac9aff31",
+        "pcmSHA256": "8ecbf291984c7f817e85abf9ee346a38b5d5d8557cffa11f80d3d5af39077d21",
+        "sampleRate": 24000,
+        "frames": 73152,
+        "language": "zh",
+        "actor": "xiaoxiao",
+        "role": "tower",
+        "status": "approved",
+        "notes": "",
+        "checks": {
+          "complete": true,
+          "edges": true,
+          "joined": true
+        },
+        "segments": [
+          {
+            "startFrame": 0,
+            "endFrame": 26880,
+            "text": "云际三二零，",
+            "tag": "callsign",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 26880,
+            "endFrame": 42204,
+            "text": "零七，",
+            "tag": "phrase",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 42204,
+            "endFrame": 73152,
+            "text": "进跑道等待。",
+            "tag": "phrase",
+            "intonation": "end"
+          }
+        ],
+        "revision": 6,
+        "updatedAt": "2026-12-03T13:42:31.842Z"
+      }
+    },
+    {
+      "item": {
+        "id": "fd4dec39a16983f5d5c2",
+        "clipKey": "zh:g:final-1",
+        "clip": "final-1",
+        "group": "training",
+        "airport": "海岸训练",
+        "language": "zh",
+        "actor": "g",
+        "voice": "G",
+        "role": "tower",
+        "text": "云际三二零，二七，继续着陆。",
+        "reason": "word coverage",
+        "runway": "27",
+        "runwaySpeech": "二七",
+        "callsign": "云际三二零",
+        "source": {
+          "file": "assets/radio/pilots/g/final-1-012b627455be96bf.mp3",
+          "sha256": "012b627455be96bf932e930be936d8e39671e59d4c5017411408779cbb8bb859",
+          "catalogueSourceSHA256": "012b627455be96bf932e930be936d8e39671e59d4c5017411408779cbb8bb859"
+        },
+        "sampleRate": 24000,
+        "frames": 55582,
+        "duration": 2.315916666666667,
+        "pcmSHA256": "0fa6b5ea8963daf13304f75c673693d47e3ecfe6bc1b55899ea4da24ca631053",
+        "suggestedGapMs": 90
+      },
+      "review": {
+        "schema": 1,
+        "datasetVersion": "a19d6b31f99aac94c37a0925",
+        "id": "fd4dec39a16983f5d5c2",
+        "clipKey": "zh:g:final-1",
+        "sourceSHA256": "012b627455be96bf932e930be936d8e39671e59d4c5017411408779cbb8bb859",
+        "pcmSHA256": "0fa6b5ea8963daf13304f75c673693d47e3ecfe6bc1b55899ea4da24ca631053",
+        "sampleRate": 24000,
+        "frames": 55582,
+        "language": "zh",
+        "actor": "g",
+        "role": "tower",
+        "status": "approved",
+        "notes": "",
+        "checks": {
+          "complete": true,
+          "edges": true,
+          "joined": true
+        },
+        "segments": [
+          {
+            "startFrame": 0,
+            "endFrame": 25666,
+            "text": "云际三二零，",
+            "tag": "callsign",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 25666,
+            "endFrame": 39733,
+            "text": "二七，",
+            "tag": "phrase",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 39733,
+            "endFrame": 55582,
+            "text": "继续着陆。",
+            "tag": "phrase",
+            "intonation": "end"
+          }
+        ],
+        "revision": 4,
+        "updatedAt": "2026-12-03T13:43:27.074Z"
+      }
+    },
+    {
+      "item": {
+        "id": "50fd5bf4693e239b5f4a",
+        "clipKey": "zh:h:circuit-takeoff-0",
+        "clip": "circuit-takeoff-0",
+        "group": "training",
+        "airport": "海岸训练",
+        "language": "zh",
+        "actor": "h",
+        "voice": "H",
+        "role": "tower",
+        "text": "云际三二零，二七，可以起飞。一千五百英尺，一千一百以上左转海侧，避开高地。",
+        "reason": "uncertain phrase boundary",
+        "runway": "27",
+        "runwaySpeech": "二七",
+        "callsign": "云际三二零",
+        "source": {
+          "file": "assets/radio/pilots/h/circuit-takeoff-0-bffe11153ea7cf09.mp3",
+          "sha256": "bffe11153ea7cf0968d5c7adabae6256094529e2e4c6a9e45867955b77d09c61",
+          "catalogueSourceSHA256": "bffe11153ea7cf0968d5c7adabae6256094529e2e4c6a9e45867955b77d09c61"
+        },
+        "sampleRate": 24000,
+        "frames": 145883,
+        "duration": 6.078458333333334,
+        "pcmSHA256": "f709c8b48db7ff2e8acd93476e197e4e45bb07da154b5262b299b5df4e052fe0",
+        "suggestedGapMs": 90
+      },
+      "review": {
+        "schema": 1,
+        "datasetVersion": "a19d6b31f99aac94c37a0925",
+        "id": "50fd5bf4693e239b5f4a",
+        "clipKey": "zh:h:circuit-takeoff-0",
+        "sourceSHA256": "bffe11153ea7cf0968d5c7adabae6256094529e2e4c6a9e45867955b77d09c61",
+        "pcmSHA256": "f709c8b48db7ff2e8acd93476e197e4e45bb07da154b5262b299b5df4e052fe0",
+        "sampleRate": 24000,
+        "frames": 145883,
+        "language": "zh",
+        "actor": "h",
+        "role": "tower",
+        "status": "approved",
+        "notes": "",
+        "checks": {
+          "complete": true,
+          "edges": true,
+          "joined": true
+        },
+        "segments": [
+          {
+            "startFrame": 0,
+            "endFrame": 21088,
+            "text": "云际三二零，",
+            "tag": "callsign",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 21088,
+            "endFrame": 33010,
+            "text": "二七，",
+            "tag": "phrase",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 33010,
+            "endFrame": 55308,
+            "text": "可以起飞。",
+            "tag": "phrase",
+            "intonation": "end"
+          },
+          {
+            "startFrame": 55308,
+            "endFrame": 90228,
+            "text": "一千五百英尺，",
+            "tag": "phrase",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 90228,
+            "endFrame": 129132,
+            "text": "一千一百以上左转海侧，",
+            "tag": "phrase",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 129132,
+            "endFrame": 145883,
+            "text": "避开高地。",
+            "tag": "phrase",
+            "intonation": "end"
+          }
+        ],
+        "revision": 11,
+        "updatedAt": "2026-12-03T13:44:25.521Z"
+      }
+    },
+    {
+      "item": {
+        "id": "20cbb1dd8f93ccb36eed",
+        "clipKey": "zh:h:circuit-takeoff-1",
+        "clip": "circuit-takeoff-1",
+        "group": "training",
+        "airport": "海岸训练",
+        "language": "zh",
+        "actor": "h",
+        "voice": "H",
+        "role": "pilot",
+        "text": "二七起飞，一千五百，一千一百以上左转海侧，云际三二零。",
+        "reason": "voiced boundary",
+        "runway": "27",
+        "runwaySpeech": "二七",
+        "callsign": "云际三二零",
+        "source": {
+          "file": "assets/radio/pilots/h/circuit-takeoff-1-clean-9c21852fd97ae5fd.mp3",
+          "sha256": "9c21852fd97ae5fd39e1b6d834921ca992901cbc36689d049651835eefa53c53",
+          "catalogueSourceSHA256": "9c21852fd97ae5fd39e1b6d834921ca992901cbc36689d049651835eefa53c53"
+        },
+        "sampleRate": 24000,
+        "frames": 105003,
+        "duration": 4.375125,
+        "pcmSHA256": "9a4d6de6aef45296a38631ba0452b9774d33bf4ad02486c70f744537497b4560",
+        "suggestedGapMs": 90
+      },
+      "review": {
+        "schema": 1,
+        "datasetVersion": "a19d6b31f99aac94c37a0925",
+        "id": "20cbb1dd8f93ccb36eed",
+        "clipKey": "zh:h:circuit-takeoff-1",
+        "sourceSHA256": "9c21852fd97ae5fd39e1b6d834921ca992901cbc36689d049651835eefa53c53",
+        "pcmSHA256": "9a4d6de6aef45296a38631ba0452b9774d33bf4ad02486c70f744537497b4560",
+        "sampleRate": 24000,
+        "frames": 105003,
+        "language": "zh",
+        "actor": "h",
+        "role": "pilot",
+        "status": "approved",
+        "notes": "",
+        "checks": {
+          "complete": true,
+          "edges": true,
+          "joined": true
+        },
+        "segments": [
+          {
+            "startFrame": 0,
+            "endFrame": 16009,
+            "text": "二七起飞，",
+            "tag": "phrase",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 16009,
+            "endFrame": 34548,
+            "text": "一千五百，",
+            "tag": "phrase",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 34548,
+            "endFrame": 80652,
+            "text": "一千一百以上左转海侧，",
+            "tag": "phrase",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 80652,
+            "endFrame": 105003,
+            "text": "云际三二零。",
+            "tag": "callsign",
+            "intonation": "end"
+          }
+        ],
+        "revision": 4,
+        "updatedAt": "2026-12-03T13:44:59.242Z"
+      }
+    },
+    {
+      "item": {
+        "id": "daa3dcad16c4020c2b53",
+        "clipKey": "zh:xiaoxiao:final-1",
+        "clip": "final-1",
+        "group": "training",
+        "airport": "海岸训练",
+        "language": "zh",
+        "actor": "xiaoxiao",
+        "voice": "晓晓",
+        "role": "tower",
+        "text": "云际三二零，二七，继续着陆。",
+        "reason": "word coverage",
+        "runway": "27",
+        "runwaySpeech": "二七",
+        "callsign": "云际三二零",
+        "source": {
+          "file": "assets/radio/pilots/xiaoxiao/final-1-4c80cdabb13cce7d.mp3",
+          "sha256": "4c80cdabb13cce7d30de54c97ee13eef413cea35cc2ca301896c043431e0c078",
+          "catalogueSourceSHA256": "4c80cdabb13cce7d30de54c97ee13eef413cea35cc2ca301896c043431e0c078"
+        },
+        "sampleRate": 24000,
+        "frames": 69120,
+        "duration": 2.88,
+        "pcmSHA256": "8a690aa0e71bd875c736a81a8f500085e3171c89cf44ba87a681cd35769d3d37",
+        "suggestedGapMs": 90
+      },
+      "review": {
+        "schema": 1,
+        "datasetVersion": "a19d6b31f99aac94c37a0925",
+        "id": "daa3dcad16c4020c2b53",
+        "clipKey": "zh:xiaoxiao:final-1",
+        "sourceSHA256": "4c80cdabb13cce7d30de54c97ee13eef413cea35cc2ca301896c043431e0c078",
+        "pcmSHA256": "8a690aa0e71bd875c736a81a8f500085e3171c89cf44ba87a681cd35769d3d37",
+        "sampleRate": 24000,
+        "frames": 69120,
+        "language": "zh",
+        "actor": "xiaoxiao",
+        "role": "tower",
+        "status": "approved",
+        "notes": "",
+        "checks": {
+          "complete": true,
+          "edges": true,
+          "joined": true
+        },
+        "segments": [
+          {
+            "startFrame": 0,
+            "endFrame": 28260,
+            "text": "云际三二零，",
+            "tag": "callsign",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 28260,
+            "endFrame": 41029,
+            "text": "二七，",
+            "tag": "phrase",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 41029,
+            "endFrame": 69120,
+            "text": "继续着陆。",
+            "tag": "phrase",
+            "intonation": "end"
+          }
+        ],
+        "revision": 3,
+        "updatedAt": "2026-12-03T13:45:28.165Z"
+      }
+    },
+    {
+      "item": {
+        "id": "45eba89355c4f66bc636",
+        "clipKey": "zh:g:airline-cruise-climb-2",
+        "clip": "airline-cruise-climb-2",
+        "group": "airline",
+        "airport": "航线通话",
+        "language": "zh",
+        "actor": "g",
+        "voice": "G",
+        "role": "pilot",
+        "text": "爬升至三万三千英尺，云际三二零。",
+        "reason": "word coverage",
+        "runway": null,
+        "runwaySpeech": null,
+        "callsign": "云际三二零",
+        "source": {
+          "file": "assets/radio/pilots/g/airline-cruise-climb-2-clean-a75d20d80332bf47.mp3",
+          "sha256": "a75d20d80332bf47fcee37523d18a16d4954648b89af0017a8cae310ad065c3a",
+          "catalogueSourceSHA256": "a75d20d80332bf47fcee37523d18a16d4954648b89af0017a8cae310ad065c3a"
+        },
+        "sampleRate": 24000,
+        "frames": 16784,
+        "duration": 0.6993333333333334,
+        "pcmSHA256": "67d92dfb249955afed584900994d7ee6f940d91571ae2d1bbdc4fccb57559135",
+        "suggestedGapMs": 90
+      },
+      "review": {
+        "schema": 1,
+        "datasetVersion": "a19d6b31f99aac94c37a0925",
+        "id": "45eba89355c4f66bc636",
+        "clipKey": "zh:g:airline-cruise-climb-2",
+        "sourceSHA256": "a75d20d80332bf47fcee37523d18a16d4954648b89af0017a8cae310ad065c3a",
+        "pcmSHA256": "67d92dfb249955afed584900994d7ee6f940d91571ae2d1bbdc4fccb57559135",
+        "sampleRate": 24000,
+        "frames": 16784,
+        "language": "zh",
+        "actor": "g",
+        "role": "pilot",
+        "status": "needs-record",
+        "notes": "没录全 只录了 “爬升至”",
+        "checks": {
+          "complete": false,
+          "edges": false,
+          "joined": false
+        },
+        "segments": [
+          {
+            "startFrame": 0,
+            "endFrame": 11234,
+            "text": "爬升至三万三千英尺，",
+            "tag": "phrase",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 11234,
+            "endFrame": 16784,
+            "text": "云际三二零。",
+            "tag": "callsign",
+            "intonation": "end"
+          }
+        ],
+        "revision": 6,
+        "updatedAt": "2026-12-03T13:46:01.078Z"
+      }
+    },
+    {
+      "item": {
+        "id": "3aabb58477832c137d6c",
+        "clipKey": "zh:j:airline-arrival-brief-1",
+        "clip": "airline-arrival-brief-1",
+        "group": "airline",
+        "airport": "航线通话",
+        "language": "zh",
+        "actor": "j",
+        "voice": "J",
+        "role": "tower",
+        "text": "云际三二零，按引导进入进近区域，检查高度和速度。",
+        "reason": "word coverage",
+        "runway": null,
+        "runwaySpeech": null,
+        "callsign": "云际三二零",
+        "source": {
+          "file": "assets/radio/pilots/j/airline-arrival-brief-1-86d300a40838ce50.mp3",
+          "sha256": "86d300a40838ce5006665d2fcc2bafcf2e2655c6c234b3ab2433fc3bf3563660",
+          "catalogueSourceSHA256": "86d300a40838ce5006665d2fcc2bafcf2e2655c6c234b3ab2433fc3bf3563660"
+        },
+        "sampleRate": 24000,
+        "frames": 100767,
+        "duration": 4.198625,
+        "pcmSHA256": "ba908e9f61276a17050ac1bdefc6c9a20ed7d78c6b0523521c409641a2642db4",
+        "suggestedGapMs": 90
+      },
+      "review": {
+        "schema": 1,
+        "datasetVersion": "a19d6b31f99aac94c37a0925",
+        "id": "3aabb58477832c137d6c",
+        "clipKey": "zh:j:airline-arrival-brief-1",
+        "sourceSHA256": "86d300a40838ce5006665d2fcc2bafcf2e2655c6c234b3ab2433fc3bf3563660",
+        "pcmSHA256": "ba908e9f61276a17050ac1bdefc6c9a20ed7d78c6b0523521c409641a2642db4",
+        "sampleRate": 24000,
+        "frames": 100767,
+        "language": "zh",
+        "actor": "j",
+        "role": "tower",
+        "status": "needs-record",
+        "notes": "按引导进入进近区域的”域“字没了",
+        "checks": {
+          "complete": false,
+          "edges": false,
+          "joined": false
+        },
+        "segments": [
+          {
+            "startFrame": 0,
+            "endFrame": 27636,
+            "text": "云际三二零，",
+            "tag": "callsign",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 27636,
+            "endFrame": 73893,
+            "text": "按引导进入进近区域，",
+            "tag": "phrase",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 73893,
+            "endFrame": 100767,
+            "text": "检查高度和速度。",
+            "tag": "phrase",
+            "intonation": "end"
+          }
+        ],
+        "revision": 10,
+        "updatedAt": "2026-12-03T13:47:02.287Z"
+      }
+    },
+    {
+      "item": {
+        "id": "d446634efd9104de8bd7",
+        "clipKey": "zh:h:ground-preparation-0",
+        "clip": "ground-preparation-0",
+        "group": "ground",
+        "airport": "大兴地面",
+        "language": "zh",
+        "actor": "h",
+        "voice": "H",
+        "role": "pilot",
+        "text": "大兴地面，云际三二零，一零七机位，请求推出开车。",
+        "reason": "uncertain phrase boundary",
+        "runway": null,
+        "runwaySpeech": null,
+        "callsign": "云际三二零",
+        "source": {
+          "file": "assets/radio/pilots/h/ground-preparation-0-clean-5a5796ca13ea2025.mp3",
+          "sha256": "5a5796ca13ea20255a2f22e4db6af12787b07ee9952916937e0ee4ea3ae977da",
+          "catalogueSourceSHA256": "5a5796ca13ea20255a2f22e4db6af12787b07ee9952916937e0ee4ea3ae977da"
+        },
+        "sampleRate": 24000,
+        "frames": 82762,
+        "duration": 3.4484166666666667,
+        "pcmSHA256": "bbf08563aea0700c534cdf755683833c20aaebe7494f71e22bf1d5cd0fc508b6",
+        "suggestedGapMs": 90
+      },
+      "review": {
+        "schema": 1,
+        "datasetVersion": "a19d6b31f99aac94c37a0925",
+        "id": "d446634efd9104de8bd7",
+        "clipKey": "zh:h:ground-preparation-0",
+        "sourceSHA256": "5a5796ca13ea20255a2f22e4db6af12787b07ee9952916937e0ee4ea3ae977da",
+        "pcmSHA256": "bbf08563aea0700c534cdf755683833c20aaebe7494f71e22bf1d5cd0fc508b6",
+        "sampleRate": 24000,
+        "frames": 82762,
+        "language": "zh",
+        "actor": "h",
+        "role": "pilot",
+        "status": "approved",
+        "notes": "",
+        "checks": {
+          "complete": true,
+          "edges": true,
+          "joined": true
+        },
+        "segments": [
+          {
+            "startFrame": 0,
+            "endFrame": 14509,
+            "text": "大兴地面，",
+            "tag": "phrase",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 14509,
+            "endFrame": 37519,
+            "text": "云际三二零，",
+            "tag": "callsign",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 37519,
+            "endFrame": 57199,
+            "text": "一零七机位，",
+            "tag": "phrase",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 57199,
+            "endFrame": 82762,
+            "text": "请求推出开车。",
+            "tag": "phrase",
+            "intonation": "end"
+          }
+        ],
+        "revision": 4,
+        "updatedAt": "2026-12-03T13:47:38.401Z"
+      }
+    },
+    {
+      "item": {
+        "id": "61c0bf0d9f12c07d548b",
+        "clipKey": "zh:g:base-0",
+        "clip": "base-0",
+        "group": "training",
+        "airport": "海岸训练",
+        "language": "zh",
+        "actor": "g",
+        "voice": "G",
+        "role": "pilot",
+        "text": "云际三二零，四边。",
+        "reason": "word coverage",
+        "runway": null,
+        "runwaySpeech": null,
+        "callsign": "云际三二零",
+        "source": {
+          "file": "assets/radio/pilots/g/base-0-clean-c17203dabf7bb8a5.mp3",
+          "sha256": "c17203dabf7bb8a5247db12879b89a1f4cb88bcdf28e483153f1988aa1b0743c",
+          "catalogueSourceSHA256": "c17203dabf7bb8a5247db12879b89a1f4cb88bcdf28e483153f1988aa1b0743c"
+        },
+        "sampleRate": 24000,
+        "frames": 39333,
+        "duration": 1.638875,
+        "pcmSHA256": "2213816b38848a7139790b6c2584bb7af9c1fcc10a3efef1fc551e00c69dccfa",
+        "suggestedGapMs": 90
+      },
+      "review": {
+        "schema": 1,
+        "datasetVersion": "a19d6b31f99aac94c37a0925",
+        "id": "61c0bf0d9f12c07d548b",
+        "clipKey": "zh:g:base-0",
+        "sourceSHA256": "c17203dabf7bb8a5247db12879b89a1f4cb88bcdf28e483153f1988aa1b0743c",
+        "pcmSHA256": "2213816b38848a7139790b6c2584bb7af9c1fcc10a3efef1fc551e00c69dccfa",
+        "sampleRate": 24000,
+        "frames": 39333,
+        "language": "zh",
+        "actor": "g",
+        "role": "pilot",
+        "status": "approved",
+        "notes": "",
+        "checks": {
+          "complete": true,
+          "edges": true,
+          "joined": true
+        },
+        "segments": [
+          {
+            "startFrame": 0,
+            "endFrame": 28428,
+            "text": "云际三二零，",
+            "tag": "callsign",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 28428,
+            "endFrame": 39333,
+            "text": "四边。",
+            "tag": "phrase",
+            "intonation": "end"
+          }
+        ],
+        "revision": 3,
+        "updatedAt": "2026-12-03T13:48:02.617Z"
+      }
+    },
+    {
+      "item": {
+        "id": "312e21220518ccf17b8f",
+        "clipKey": "zh:h:wind-0",
+        "clip": "wind-0",
+        "group": "training",
+        "airport": "海岸训练",
+        "language": "zh",
+        "actor": "h",
+        "voice": "H",
+        "role": "pilot",
+        "text": "云际三二零，风切变，脱离。",
+        "reason": "word coverage",
+        "runway": null,
+        "runwaySpeech": null,
+        "callsign": "云际三二零",
+        "source": {
+          "file": "assets/radio/pilots/h/wind-0-clean-156f8e045a5119b3.mp3",
+          "sha256": "156f8e045a5119b387455567172e48e11a14c1d22a4398af070e0f5a808e65c8",
+          "catalogueSourceSHA256": "156f8e045a5119b387455567172e48e11a14c1d22a4398af070e0f5a808e65c8"
+        },
+        "sampleRate": 24000,
+        "frames": 46409,
+        "duration": 1.9337083333333334,
+        "pcmSHA256": "efb7bf0a6791f10c5d0380468fe33a11d95197297e8d422313de5262770d167f",
+        "suggestedGapMs": 90
+      },
+      "review": {
+        "schema": 1,
+        "datasetVersion": "a19d6b31f99aac94c37a0925",
+        "id": "312e21220518ccf17b8f",
+        "clipKey": "zh:h:wind-0",
+        "sourceSHA256": "156f8e045a5119b387455567172e48e11a14c1d22a4398af070e0f5a808e65c8",
+        "pcmSHA256": "efb7bf0a6791f10c5d0380468fe33a11d95197297e8d422313de5262770d167f",
+        "sampleRate": 24000,
+        "frames": 46409,
+        "language": "zh",
+        "actor": "h",
+        "role": "pilot",
+        "status": "approved",
+        "notes": "",
+        "checks": {
+          "complete": true,
+          "edges": true,
+          "joined": true
+        },
+        "segments": [
+          {
+            "startFrame": 0,
+            "endFrame": 21396,
+            "text": "云际三二零，",
+            "tag": "callsign",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 21396,
+            "endFrame": 37571,
+            "text": "风切变，",
+            "tag": "phrase",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 37571,
+            "endFrame": 46409,
+            "text": "脱离。",
+            "tag": "phrase",
+            "intonation": "end"
+          }
+        ],
+        "revision": 2,
+        "updatedAt": "2026-12-03T13:48:23.299Z"
+      }
+    },
+    {
+      "item": {
+        "id": "fbfab27d0efee0f15c66",
+        "clipKey": "zh:xiaoxiao:atc-recovered-0",
+        "clip": "atc-recovered-0",
+        "group": "training",
+        "airport": "海岸训练",
+        "language": "zh",
+        "actor": "xiaoxiao",
+        "voice": "晓晓",
+        "role": "tower",
+        "text": "云际三二零，已回许可范围，继续。",
+        "reason": "word coverage",
+        "runway": null,
+        "runwaySpeech": null,
+        "callsign": "云际三二零",
+        "source": {
+          "file": "assets/radio/pilots/xiaoxiao/atc-recovered-0-67032caf86f12ac4.mp3",
+          "sha256": "67032caf86f12ac42eb8057ce25833c2f301827cab1a1c932b3b0385408d34d1",
+          "catalogueSourceSHA256": "67032caf86f12ac42eb8057ce25833c2f301827cab1a1c932b3b0385408d34d1"
+        },
+        "sampleRate": 24000,
+        "frames": 74880,
+        "duration": 3.12,
+        "pcmSHA256": "6a011927581d1edd653fe21ddff149a702919a669755a4a604800b1bdbb151cd",
+        "suggestedGapMs": 90
+      },
+      "review": {
+        "schema": 1,
+        "datasetVersion": "a19d6b31f99aac94c37a0925",
+        "id": "fbfab27d0efee0f15c66",
+        "clipKey": "zh:xiaoxiao:atc-recovered-0",
+        "sourceSHA256": "67032caf86f12ac42eb8057ce25833c2f301827cab1a1c932b3b0385408d34d1",
+        "pcmSHA256": "6a011927581d1edd653fe21ddff149a702919a669755a4a604800b1bdbb151cd",
+        "sampleRate": 24000,
+        "frames": 74880,
+        "language": "zh",
+        "actor": "xiaoxiao",
+        "role": "tower",
+        "status": "approved",
+        "notes": "",
+        "checks": {
+          "complete": true,
+          "edges": true,
+          "joined": true
+        },
+        "segments": [
+          {
+            "startFrame": 0,
+            "endFrame": 26148,
+            "text": "云际三二零，",
+            "tag": "callsign",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 26148,
+            "endFrame": 54318,
+            "text": "已回许可范围，",
+            "tag": "phrase",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 54318,
+            "endFrame": 74880,
+            "text": "继续。",
+            "tag": "phrase",
+            "intonation": "end"
+          }
+        ],
+        "revision": 3,
+        "updatedAt": "2026-12-03T13:48:51.534Z"
+      }
+    },
+    {
+      "item": {
+        "id": "76e28f272f4c422ac7fa",
+        "clipKey": "zh:xiaoxiao:final-0",
+        "clip": "final-0",
+        "group": "training",
+        "airport": "海岸训练",
+        "language": "zh",
+        "actor": "xiaoxiao",
+        "voice": "晓晓",
+        "role": "pilot",
+        "text": "云际三二零，五边。",
+        "reason": "word coverage",
+        "runway": null,
+        "runwaySpeech": null,
+        "callsign": "云际三二零",
+        "source": {
+          "file": "assets/radio/pilots/xiaoxiao/final-0-clean-5db76be9ee4cd288.mp3",
+          "sha256": "5db76be9ee4cd28802511ce4e1a1e888b06960968f260b51af4fc894ce4144c0",
+          "catalogueSourceSHA256": "5db76be9ee4cd28802511ce4e1a1e888b06960968f260b51af4fc894ce4144c0"
+        },
+        "sampleRate": 24000,
+        "frames": 33087,
+        "duration": 1.378625,
+        "pcmSHA256": "87013eb0ee13ef2e0dda75e5f371dd5869346ff578bf45f7ce515e64dc192b92",
+        "suggestedGapMs": 90
+      },
+      "review": {
+        "schema": 1,
+        "datasetVersion": "a19d6b31f99aac94c37a0925",
+        "id": "76e28f272f4c422ac7fa",
+        "clipKey": "zh:xiaoxiao:final-0",
+        "sourceSHA256": "5db76be9ee4cd28802511ce4e1a1e888b06960968f260b51af4fc894ce4144c0",
+        "pcmSHA256": "87013eb0ee13ef2e0dda75e5f371dd5869346ff578bf45f7ce515e64dc192b92",
+        "sampleRate": 24000,
+        "frames": 33087,
+        "language": "zh",
+        "actor": "xiaoxiao",
+        "role": "pilot",
+        "status": "approved",
+        "notes": "",
+        "checks": {
+          "complete": true,
+          "edges": true,
+          "joined": true
+        },
+        "segments": [
+          {
+            "startFrame": 0,
+            "endFrame": 24084,
+            "text": "云际三二零，",
+            "tag": "callsign",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 24084,
+            "endFrame": 33087,
+            "text": "五边。",
+            "tag": "phrase",
+            "intonation": "end"
+          }
+        ],
+        "revision": 2,
+        "updatedAt": "2026-12-03T13:49:06.780Z"
+      }
+    },
+    {
+      "item": {
+        "id": "2e21502732095f6f9b50",
+        "clipKey": "zh:h:xiaoshan-preparation-0",
+        "clip": "xiaoshan-preparation-0",
+        "group": "xiaoshan",
+        "airport": "杭州萧山",
+        "language": "zh",
+        "actor": "h",
+        "voice": "H",
+        "role": "pilot",
+        "text": "萧山地面，云际三二零，二五一机位，请求推出开车。",
+        "reason": "word coverage",
+        "runway": null,
+        "runwaySpeech": null,
+        "callsign": "云际三二零",
+        "source": {
+          "file": "assets/radio/pilots/h/xiaoshan-preparation-0-clean-47a93fde05602db4.mp3",
+          "sha256": "47a93fde05602db4eda83c9da8127b634794cdaeae396abcaba19cdde6a0e159",
+          "catalogueSourceSHA256": "47a93fde05602db4eda83c9da8127b634794cdaeae396abcaba19cdde6a0e159"
+        },
+        "sampleRate": 24000,
+        "frames": 90134,
+        "duration": 3.7555833333333335,
+        "pcmSHA256": "849c1fbee37f03e41da2db0da79bdc67fc6cc94d6ccd00f2583b1a2c2799e246",
+        "suggestedGapMs": 90
+      },
+      "review": {
+        "schema": 1,
+        "datasetVersion": "a19d6b31f99aac94c37a0925",
+        "id": "2e21502732095f6f9b50",
+        "clipKey": "zh:h:xiaoshan-preparation-0",
+        "sourceSHA256": "47a93fde05602db4eda83c9da8127b634794cdaeae396abcaba19cdde6a0e159",
+        "pcmSHA256": "849c1fbee37f03e41da2db0da79bdc67fc6cc94d6ccd00f2583b1a2c2799e246",
+        "sampleRate": 24000,
+        "frames": 90134,
+        "language": "zh",
+        "actor": "h",
+        "role": "pilot",
+        "status": "approved",
+        "notes": "",
+        "checks": {
+          "complete": true,
+          "edges": true,
+          "joined": true
+        },
+        "segments": [
+          {
+            "startFrame": 0,
+            "endFrame": 18063,
+            "text": "萧山地面，",
+            "tag": "phrase",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 18063,
+            "endFrame": 41172,
+            "text": "云际三二零，",
+            "tag": "callsign",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 41172,
+            "endFrame": 63720,
+            "text": "二五一机位，",
+            "tag": "phrase",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 63720,
+            "endFrame": 90134,
+            "text": "请求推出开车。",
+            "tag": "phrase",
+            "intonation": "end"
+          }
+        ],
+        "revision": 4,
+        "updatedAt": "2026-12-03T13:49:40.172Z"
+      }
+    },
+    {
+      "item": {
+        "id": "d9418bba38e1e0ab07e1",
+        "clipKey": "zh:xiaoxiao:xiaoshan-preparation-0",
+        "clip": "xiaoshan-preparation-0",
+        "group": "xiaoshan",
+        "airport": "杭州萧山",
+        "language": "zh",
+        "actor": "xiaoxiao",
+        "voice": "晓晓",
+        "role": "pilot",
+        "text": "萧山地面，云际三二零，二五一机位，请求推出开车。",
+        "reason": "word coverage",
+        "runway": null,
+        "runwaySpeech": null,
+        "callsign": "云际三二零",
+        "source": {
+          "file": "assets/radio/pilots/xiaoxiao/xiaoshan-preparation-0-clean-87fa3f40201e7909.mp3",
+          "sha256": "87fa3f40201e79090fb5f85ae771a80951c3d948ab13352a6445b14933069f9b",
+          "catalogueSourceSHA256": "87fa3f40201e79090fb5f85ae771a80951c3d948ab13352a6445b14933069f9b"
+        },
+        "sampleRate": 24000,
+        "frames": 94101,
+        "duration": 3.920875,
+        "pcmSHA256": "6f42220551e85d0a2ac28c13b84e741a2652999ee83ae7af4c07c9fdba7fec15",
+        "suggestedGapMs": 90
+      },
+      "review": {
+        "schema": 1,
+        "datasetVersion": "a19d6b31f99aac94c37a0925",
+        "id": "d9418bba38e1e0ab07e1",
+        "clipKey": "zh:xiaoxiao:xiaoshan-preparation-0",
+        "sourceSHA256": "87fa3f40201e79090fb5f85ae771a80951c3d948ab13352a6445b14933069f9b",
+        "pcmSHA256": "6f42220551e85d0a2ac28c13b84e741a2652999ee83ae7af4c07c9fdba7fec15",
+        "sampleRate": 24000,
+        "frames": 94101,
+        "language": "zh",
+        "actor": "xiaoxiao",
+        "role": "pilot",
+        "status": "approved",
+        "notes": "",
+        "checks": {
+          "complete": true,
+          "edges": true,
+          "joined": true
+        },
+        "segments": [
+          {
+            "startFrame": 0,
+            "endFrame": 18376,
+            "text": "萧山地面，",
+            "tag": "phrase",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 18376,
+            "endFrame": 42981,
+            "text": "云际三二零，",
+            "tag": "callsign",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 42981,
+            "endFrame": 67668,
+            "text": "二五一机位，",
+            "tag": "phrase",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 67668,
+            "endFrame": 94101,
+            "text": "请求推出开车。",
+            "tag": "phrase",
+            "intonation": "end"
+          }
+        ],
+        "revision": 2,
+        "updatedAt": "2026-12-03T13:50:09.641Z"
+      }
+    }
+  ]
+}

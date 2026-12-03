@@ -1,0 +1,4100 @@
+{
+  "schema": 1,
+  "airportId": "shuangliu",
+  "bounds": [
+    -30000,
+    -30000,
+    30000,
+    30000
+  ],
+  "tileSize": 4000,
+  "innerRadiusM": 6000,
+  "center": [
+    -772.7083285830694,
+    -4330.84372071422
+  ],
+  "frame": {
+    "threshold": [
+      103.93699645996094,
+      30.519500732421875
+    ],
+    "heading": 21.391516342197995
+  },
+  "drivingSide": "right",
+  "bridgeDeckReference": "terrain",
+  "tiles": [
+    {
+      "id": "-8:-8",
+      "bounds": [
+        -30000,
+        -30000,
+        -28000,
+        -28000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-8_-8-0b1a7022d142.json.gz",
+      "bytes": 4796,
+      "decodedBytes": 20146,
+      "sha256": "0b1a7022d14243d888133c108bbd1af0fd36ae020af166c1c488eaa04e7b37ca",
+      "decodedSha256": "bb8aeedf99cfe3cda0189f99509965475f5bc1e65208ae8ef85d44862c837f23",
+      "routes": 35,
+      "pieces": 36
+    },
+    {
+      "id": "-8:-7",
+      "bounds": [
+        -30000,
+        -28000,
+        -28000,
+        -24000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-8_-7-3d9f6a78ba07.json.gz",
+      "bytes": 13622,
+      "decodedBytes": 55867,
+      "sha256": "3d9f6a78ba079e4875cb80b5dd4d55a259753562ee972634b7fa5761e1f7f2c1",
+      "decodedSha256": "19a1ddb900b62075363549a72fdc1fcdbc3181dd3837c9363440b8df01772d4b",
+      "routes": 88,
+      "pieces": 89
+    },
+    {
+      "id": "-8:-6",
+      "bounds": [
+        -30000,
+        -24000,
+        -28000,
+        -20000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-8_-6-bcd7da74a9f8.json.gz",
+      "bytes": 12612,
+      "decodedBytes": 53417,
+      "sha256": "bcd7da74a9f87daf681eaed71c352c4b605b910b7169076e470b4822816e80ce",
+      "decodedSha256": "88b4c0fe25fe9bb823e207f52384e2319921f59f72aeb4744ea29ebac484379a",
+      "routes": 87,
+      "pieces": 89
+    },
+    {
+      "id": "-8:-5",
+      "bounds": [
+        -30000,
+        -20000,
+        -28000,
+        -16000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-8_-5-7b96e9bddb5a.json.gz",
+      "bytes": 9979,
+      "decodedBytes": 37131,
+      "sha256": "7b96e9bddb5ad77006c41b2b29ba3e5fb930e98e8f98fc4c9c2c58b661caf08b",
+      "decodedSha256": "be5030f04c210fc24b7b47d4df7d556aa0b66bab6c3db1a12b0b0e62abe03cbf",
+      "routes": 40,
+      "pieces": 40
+    },
+    {
+      "id": "-8:-4",
+      "bounds": [
+        -30000,
+        -16000,
+        -28000,
+        -12000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-8_-4-1f2f3e9c7031.json.gz",
+      "bytes": 9318,
+      "decodedBytes": 39091,
+      "sha256": "1f2f3e9c703130f7b6c158ab81c35ee9d2699a80f6b58927dda523ce47a2ed19",
+      "decodedSha256": "8596cf604093074eb2babef1c2be29a2aa15eb208373b8e86eb63e5d9fcf9785",
+      "routes": 68,
+      "pieces": 69
+    },
+    {
+      "id": "-8:-3",
+      "bounds": [
+        -30000,
+        -12000,
+        -28000,
+        -8000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-8_-3-0a5237f1a1d9.json.gz",
+      "bytes": 9698,
+      "decodedBytes": 43605,
+      "sha256": "0a5237f1a1d978d169e2838b5eeed14a36bb38db365de2e1ce9181f7aad275ff",
+      "decodedSha256": "4a91bffc37dcb03d3e4d79b774710c82f24a8077c2636542d3a8da49101030e0",
+      "routes": 87,
+      "pieces": 89
+    },
+    {
+      "id": "-8:-2",
+      "bounds": [
+        -30000,
+        -8000,
+        -28000,
+        -4000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-8_-2-a5e2d5ec6fd2.json.gz",
+      "bytes": 13662,
+      "decodedBytes": 56743,
+      "sha256": "a5e2d5ec6fd2f339a9900c4696a056da418e1c850f64f133123cfcd04847371b",
+      "decodedSha256": "f4494f7ca9a62688666b305429b983da6e6f1f47a67019a321e72916eacf5b74",
+      "routes": 85,
+      "pieces": 87
+    },
+    {
+      "id": "-8:-1",
+      "bounds": [
+        -30000,
+        -4000,
+        -28000,
+        0
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-8_-1-52dd819e84a8.json.gz",
+      "bytes": 12080,
+      "decodedBytes": 54380,
+      "sha256": "52dd819e84a8203769016f93a7d033f2613959b0d59512da5b1b185a57aa5181",
+      "decodedSha256": "d18a45a656735d69ca786d7b4f2bc449ec19dae032a1b0f67d3daf8b09125129",
+      "routes": 102,
+      "pieces": 105
+    },
+    {
+      "id": "-8:0",
+      "bounds": [
+        -30000,
+        0,
+        -28000,
+        4000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-8_0-b4e0124b4fb8.json.gz",
+      "bytes": 8529,
+      "decodedBytes": 35492,
+      "sha256": "b4e0124b4fb86b1f96af39488b0ace4fed525b5e13941365cd01df8865607d06",
+      "decodedSha256": "eeac9f93192c4551934abab254565049ed0d0200c796d92150a1baca78ea9edb",
+      "routes": 61,
+      "pieces": 62
+    },
+    {
+      "id": "-8:1",
+      "bounds": [
+        -30000,
+        4000,
+        -28000,
+        8000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-8_1-8b8b365cbb01.json.gz",
+      "bytes": 7262,
+      "decodedBytes": 29665,
+      "sha256": "8b8b365cbb018aa26175de5c4d86c3bd44803966509d74a683269e63b3ec5d14",
+      "decodedSha256": "fc7102ce22008675318e24aa6eecc3de7325bf1055cb805b45905332fa97fa18",
+      "routes": 48,
+      "pieces": 49
+    },
+    {
+      "id": "-8:2",
+      "bounds": [
+        -30000,
+        8000,
+        -28000,
+        12000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-8_2-979e855136f3.json.gz",
+      "bytes": 11568,
+      "decodedBytes": 54586,
+      "sha256": "979e855136f380dfa750bd1e83e7fc7f513ddd00270427376eea009b082ddd94",
+      "decodedSha256": "300c7fa2178e1ed5463e74c2c8a74958172637df78914550da0f8ca243008522",
+      "routes": 117,
+      "pieces": 119
+    },
+    {
+      "id": "-8:3",
+      "bounds": [
+        -30000,
+        12000,
+        -28000,
+        16000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-8_3-2b9b24c7ea64.json.gz",
+      "bytes": 9787,
+      "decodedBytes": 48146,
+      "sha256": "2b9b24c7ea64cac49daad9fa61aa4aa03b1ec50ed9dc89a23618d48a905dbf70",
+      "decodedSha256": "7822634286208a9f0e3988f75bba8524c62f4910cce98ba1e20e659d733831b3",
+      "routes": 114,
+      "pieces": 115
+    },
+    {
+      "id": "-8:4",
+      "bounds": [
+        -30000,
+        16000,
+        -28000,
+        20000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-8_4-3eecb09a1275.json.gz",
+      "bytes": 7377,
+      "decodedBytes": 31365,
+      "sha256": "3eecb09a12751a9832df76e2f4499a6233a90520d186334d6ee4de3eb07bbb97",
+      "decodedSha256": "0034cd08ff955281d6b946ee1862a5f9cef6a528351f5b304f2d5b15c1c008a9",
+      "routes": 53,
+      "pieces": 55
+    },
+    {
+      "id": "-8:5",
+      "bounds": [
+        -30000,
+        20000,
+        -28000,
+        24000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-8_5-3b64bdd9a128.json.gz",
+      "bytes": 7666,
+      "decodedBytes": 29090,
+      "sha256": "3b64bdd9a128c572d4b8d34db788417e71fc526637898309a341d9663ed0b9b0",
+      "decodedSha256": "395fd0d71645a8cb4aba0b6e1c258df9a989ee3195dc7ebef10c888181c90a4a",
+      "routes": 30,
+      "pieces": 31
+    },
+    {
+      "id": "-8:6",
+      "bounds": [
+        -30000,
+        24000,
+        -28000,
+        28000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-8_6-0f0a22b9390b.json.gz",
+      "bytes": 10114,
+      "decodedBytes": 39847,
+      "sha256": "0f0a22b9390b925627a5db59b112f08ed5f8461290a706b07098eb15b89128dc",
+      "decodedSha256": "35ca9a58cdbe4754a11db9969fd963f3fa179fa29ed23faa7f185bfadec1eab8",
+      "routes": 46,
+      "pieces": 48
+    },
+    {
+      "id": "-8:7",
+      "bounds": [
+        -30000,
+        28000,
+        -28000,
+        30000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-8_7-f5af2602135d.json.gz",
+      "bytes": 3178,
+      "decodedBytes": 10363,
+      "sha256": "f5af2602135dfdfe724cdb2e1b5a651a11a01b4498b51be04d038def0f2893c5",
+      "decodedSha256": "4435d176eba0f5cdfff21252b6f6dbfe914b9ecce2daf31e4abb6cf5b74452f1",
+      "routes": 3,
+      "pieces": 4
+    },
+    {
+      "id": "-7:-8",
+      "bounds": [
+        -28000,
+        -30000,
+        -24000,
+        -28000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-7_-8-3552af7641e6.json.gz",
+      "bytes": 9541,
+      "decodedBytes": 39067,
+      "sha256": "3552af7641e60b9fbb8079eb665937d52f0d0f55a150cbbd37fab68cea8df0dc",
+      "decodedSha256": "f9bf1fe14b8bea742a93b7590850a9c5c0af0778e62d40ded69b46b8e3c609a0",
+      "routes": 66,
+      "pieces": 67
+    },
+    {
+      "id": "-7:-7",
+      "bounds": [
+        -28000,
+        -28000,
+        -24000,
+        -24000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-7_-7-9002d6e2c75c.json.gz",
+      "bytes": 18668,
+      "decodedBytes": 82326,
+      "sha256": "9002d6e2c75cbc410a536890dd794dc42d4f6d96d3074292a7fbf08c4709cb5f",
+      "decodedSha256": "b4be7f76f73dd3025467e9c39e3cd9e7c6eb53dbe6c77138ec2e501f43ded747",
+      "routes": 159,
+      "pieces": 160
+    },
+    {
+      "id": "-7:-6",
+      "bounds": [
+        -28000,
+        -24000,
+        -24000,
+        -20000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-7_-6-61cd67fef09e.json.gz",
+      "bytes": 18182,
+      "decodedBytes": 85763,
+      "sha256": "61cd67fef09e4f78cca0f2e1d4a6c9a9e9d7c016abd1d85b5582cb925e44fc90",
+      "decodedSha256": "b5050a55f8328f943e3ab023b113d6f7f9a0236703b532bb516d1a813e80d756",
+      "routes": 187,
+      "pieces": 187
+    },
+    {
+      "id": "-7:-5",
+      "bounds": [
+        -28000,
+        -20000,
+        -24000,
+        -16000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-7_-5-04c9f4623f6b.json.gz",
+      "bytes": 19616,
+      "decodedBytes": 90000,
+      "sha256": "04c9f4623f6be3fcc7c62e72f9019a720282aace405925b618fc459ea01d883c",
+      "decodedSha256": "4d9de74e1d5f3ce46d33afb33bbb6356be5d9e0c734c7f91b788d78a9c6d4fec",
+      "routes": 183,
+      "pieces": 184
+    },
+    {
+      "id": "-7:-4",
+      "bounds": [
+        -28000,
+        -16000,
+        -24000,
+        -12000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-7_-4-a7d6fed544e0.json.gz",
+      "bytes": 15484,
+      "decodedBytes": 64765,
+      "sha256": "a7d6fed544e0c5e6c347628fdb6952b4df930ee905e05ace88b3a4ca507be0f8",
+      "decodedSha256": "1ec88faa287f2ca390cae01a1da088f844f62229d00df4913a042ee67001aab1",
+      "routes": 105,
+      "pieces": 108
+    },
+    {
+      "id": "-7:-3",
+      "bounds": [
+        -28000,
+        -12000,
+        -24000,
+        -8000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-7_-3-e66fc7f2c73a.json.gz",
+      "bytes": 14097,
+      "decodedBytes": 59961,
+      "sha256": "e66fc7f2c73a0bcbc4e728b4498d59c0aa23edf449561c155653bf1dc6b073bc",
+      "decodedSha256": "15aa78672efc8d588d50ba9164d349d7adb318bed363ee53ab776db7d3d7f768",
+      "routes": 104,
+      "pieces": 105
+    },
+    {
+      "id": "-7:-2",
+      "bounds": [
+        -28000,
+        -8000,
+        -24000,
+        -4000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-7_-2-35730e413bcc.json.gz",
+      "bytes": 18897,
+      "decodedBytes": 86858,
+      "sha256": "35730e413bccedfc3bc9a7a8fdce9bdeed850215b7911b24c466e295f9d60833",
+      "decodedSha256": "63e41c026abeca8d8020ee40c601821df00e24ed0f66e6abbf9f0b59bcf3f8c8",
+      "routes": 184,
+      "pieces": 186
+    },
+    {
+      "id": "-7:-1",
+      "bounds": [
+        -28000,
+        -4000,
+        -24000,
+        0
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-7_-1-35b9ac483f34.json.gz",
+      "bytes": 13301,
+      "decodedBytes": 72072,
+      "sha256": "35b9ac483f3417a53d83f11c8442dde7fd45950af69c5c1ae6d4a9240525a206",
+      "decodedSha256": "fa0ab3ac1135754ce30b12883f12cd5338d695ec1388d22263d7a6a2aac549f2",
+      "routes": 173,
+      "pieces": 176
+    },
+    {
+      "id": "-7:0",
+      "bounds": [
+        -28000,
+        0,
+        -24000,
+        4000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-7_0-3a940244dfd2.json.gz",
+      "bytes": 14310,
+      "decodedBytes": 63189,
+      "sha256": "3a940244dfd22ef76ce0135c527bc2d2841ec16c2fc18c73cb40d8b472550d60",
+      "decodedSha256": "d7e503145a926d795e346d3d055c94cdc97b18b56a1b27250ff548ca4ae5dfb6",
+      "routes": 122,
+      "pieces": 124
+    },
+    {
+      "id": "-7:1",
+      "bounds": [
+        -28000,
+        4000,
+        -24000,
+        8000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-7_1-5d9ef5097710.json.gz",
+      "bytes": 20505,
+      "decodedBytes": 99565,
+      "sha256": "5d9ef5097710bfb9a99db90ed27325b8fd89c097d59eff92205976810afb8727",
+      "decodedSha256": "b8b360ab8fdbd7969e413e89ba537fbfdccd81ed044a3777b964fbaa549f1f07",
+      "routes": 233,
+      "pieces": 238
+    },
+    {
+      "id": "-7:2",
+      "bounds": [
+        -28000,
+        8000,
+        -24000,
+        12000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-7_2-0b40aff1db4d.json.gz",
+      "bytes": 16186,
+      "decodedBytes": 69810,
+      "sha256": "0b40aff1db4d01f4acb28c3ec176d5a2273bba60594cf2f03fcff38d1780acee",
+      "decodedSha256": "607268858ee21590e88d1904eb996cbf50bc52feba92d78c3d298debbf6c17a5",
+      "routes": 130,
+      "pieces": 130
+    },
+    {
+      "id": "-7:3",
+      "bounds": [
+        -28000,
+        12000,
+        -24000,
+        16000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-7_3-54a593415621.json.gz",
+      "bytes": 16978,
+      "decodedBytes": 82658,
+      "sha256": "54a5934156215a20aeb2dd427f1d75f3517db4ca108b2747b8d74424ea28819b",
+      "decodedSha256": "d6782a8acd35754a19c84945543f1d0ed9955445b4b5a73886ceeabd273fc522",
+      "routes": 189,
+      "pieces": 189
+    },
+    {
+      "id": "-7:4",
+      "bounds": [
+        -28000,
+        16000,
+        -24000,
+        20000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-7_4-51dd57affa84.json.gz",
+      "bytes": 11403,
+      "decodedBytes": 51048,
+      "sha256": "51dd57affa84109b41ba577b2ebf8f8c8c2ad401028cf8481db194a18bc5d55e",
+      "decodedSha256": "f0a0cef519a06ec796f001648c9143bb3addc4f5baafb6edcf4961c1a6e50ca4",
+      "routes": 91,
+      "pieces": 93
+    },
+    {
+      "id": "-7:5",
+      "bounds": [
+        -28000,
+        20000,
+        -24000,
+        24000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-7_5-edbb5cc33d2d.json.gz",
+      "bytes": 14387,
+      "decodedBytes": 62147,
+      "sha256": "edbb5cc33d2dc179cad586f218b51786661b6b643615316d01189c3da728d349",
+      "decodedSha256": "7c1cf321236f2a131fb93e35d46a4a5a66be25a669a6c360a43c753122ac4985",
+      "routes": 102,
+      "pieces": 103
+    },
+    {
+      "id": "-7:6",
+      "bounds": [
+        -28000,
+        24000,
+        -24000,
+        28000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-7_6-ff8061b23f10.json.gz",
+      "bytes": 17472,
+      "decodedBytes": 74066,
+      "sha256": "ff8061b23f10e3fb07c34874094d1412077eb44074dc5551023daf2b5f1b219d",
+      "decodedSha256": "3078693a35ab8ac2502fafcf0dae855b661aa0579a435d7733ebb2fb80dbb708",
+      "routes": 108,
+      "pieces": 108
+    },
+    {
+      "id": "-7:7",
+      "bounds": [
+        -28000,
+        28000,
+        -24000,
+        30000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-7_7-f2b35ef14954.json.gz",
+      "bytes": 7295,
+      "decodedBytes": 26551,
+      "sha256": "f2b35ef1495420ee66984ea0e1ed16865d07fc79a41d8adf2413a5c871b981a4",
+      "decodedSha256": "cca1a569caee90eb18a36b57704540f1347bf5b68427acb20d0992e6f1fd0ece",
+      "routes": 21,
+      "pieces": 22
+    },
+    {
+      "id": "-6:-8",
+      "bounds": [
+        -24000,
+        -30000,
+        -20000,
+        -28000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-6_-8-1d6f87701c3d.json.gz",
+      "bytes": 9082,
+      "decodedBytes": 39977,
+      "sha256": "1d6f87701c3d771ef1927bbb8d6e45868c654984e6b0f814e95a6e2b27d282a7",
+      "decodedSha256": "9a76e2ec5f03c1edf2cd74cd9f3da5e44103f2f3e2130674d16cfef86a396e68",
+      "routes": 81,
+      "pieces": 81
+    },
+    {
+      "id": "-6:-7",
+      "bounds": [
+        -24000,
+        -28000,
+        -20000,
+        -24000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-6_-7-eddb3ae1c7c0.json.gz",
+      "bytes": 20435,
+      "decodedBytes": 96325,
+      "sha256": "eddb3ae1c7c04f3f2309cf61b9a53a575abe804a590d5b6a331f51744f703c54",
+      "decodedSha256": "3f39ad21cd64653cd83721c2bafec22cce37cf92c4f994b155517e05d948ddd4",
+      "routes": 213,
+      "pieces": 213
+    },
+    {
+      "id": "-6:-6",
+      "bounds": [
+        -24000,
+        -24000,
+        -20000,
+        -20000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-6_-6-52632e7e9d1d.json.gz",
+      "bytes": 21274,
+      "decodedBytes": 93057,
+      "sha256": "52632e7e9d1dcb7923e42c523764f15cc12edca0cb78c9ec14a97b1072a932c8",
+      "decodedSha256": "86e5506ee49d8758111392678635fd5755104145ac6839f25107dbcede96da3b",
+      "routes": 170,
+      "pieces": 173
+    },
+    {
+      "id": "-6:-5",
+      "bounds": [
+        -24000,
+        -20000,
+        -20000,
+        -16000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-6_-5-fe6a2488f915.json.gz",
+      "bytes": 17950,
+      "decodedBytes": 79828,
+      "sha256": "fe6a2488f915e8469ded26aff4794512c62f2b70a61cbaed796342d375edd949",
+      "decodedSha256": "2bc86dce81475b70e2449566fecd0b2d9a3df26021a7dba0e73caddc79df217f",
+      "routes": 158,
+      "pieces": 160
+    },
+    {
+      "id": "-6:-4",
+      "bounds": [
+        -24000,
+        -16000,
+        -20000,
+        -12000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-6_-4-b0bc27e5c459.json.gz",
+      "bytes": 12277,
+      "decodedBytes": 53234,
+      "sha256": "b0bc27e5c459d6e25e420dad42de0db8ada38768e123ea6c2629043436fbe0c8",
+      "decodedSha256": "9f9e20e0a7afbdaf76334bab0eedb16af139946c262c4ce1d030503e152e10e2",
+      "routes": 102,
+      "pieces": 102
+    },
+    {
+      "id": "-6:-3",
+      "bounds": [
+        -24000,
+        -12000,
+        -20000,
+        -8000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-6_-3-d0b65bbf114b.json.gz",
+      "bytes": 16451,
+      "decodedBytes": 70527,
+      "sha256": "d0b65bbf114b00ca0b5abb40227b71dae5234b35f4e9444a2fc53a2bd31cbccf",
+      "decodedSha256": "8563b61279acd165e3e23a95241d703843b62dd57311d874e354422b8a7e1099",
+      "routes": 128,
+      "pieces": 128
+    },
+    {
+      "id": "-6:-2",
+      "bounds": [
+        -24000,
+        -8000,
+        -20000,
+        -4000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-6_-2-372471c57b85.json.gz",
+      "bytes": 8680,
+      "decodedBytes": 39479,
+      "sha256": "372471c57b85c6210bb4354fdf253ed2514efb3b2f72dfb0843f1a6f015ab536",
+      "decodedSha256": "38cbc9580bc22026ad0edf7878dc270551f7cedd8aca3a1b5395117e89cfa499",
+      "routes": 82,
+      "pieces": 82
+    },
+    {
+      "id": "-6:-1",
+      "bounds": [
+        -24000,
+        -4000,
+        -20000,
+        0
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-6_-1-c1f2bcb41a43.json.gz",
+      "bytes": 18871,
+      "decodedBytes": 87258,
+      "sha256": "c1f2bcb41a43b97b2fac96e47e51a081bc6f0975fc35adfa70d0c54c862a16c0",
+      "decodedSha256": "9dcba136e22480a2b1b5d0b766dd00356dc4536d9ba193ac70df78503e35af69",
+      "routes": 182,
+      "pieces": 184
+    },
+    {
+      "id": "-6:0",
+      "bounds": [
+        -24000,
+        0,
+        -20000,
+        4000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-6_0-14f59e2399c4.json.gz",
+      "bytes": 16250,
+      "decodedBytes": 74801,
+      "sha256": "14f59e2399c42c103b60eb7dcc278da62ceeb576aca417026313ba2a0475cea2",
+      "decodedSha256": "78b6d1823edbfabdf165cfa8fc4f21b0484d29d943ada290034781849b35b879",
+      "routes": 164,
+      "pieces": 165
+    },
+    {
+      "id": "-6:1",
+      "bounds": [
+        -24000,
+        4000,
+        -20000,
+        8000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-6_1-3a3d81ff3c28.json.gz",
+      "bytes": 19032,
+      "decodedBytes": 85411,
+      "sha256": "3a3d81ff3c288de28dea66fc50724385e33e65e631ca6342bbe23906851c6e26",
+      "decodedSha256": "63390efdfc3675eaf1f878f69792623ec485fcce7940273cfebd9e0d3bd573cd",
+      "routes": 156,
+      "pieces": 158
+    },
+    {
+      "id": "-6:2",
+      "bounds": [
+        -24000,
+        8000,
+        -20000,
+        12000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-6_2-e84c56b105e3.json.gz",
+      "bytes": 18178,
+      "decodedBytes": 89145,
+      "sha256": "e84c56b105e309926b279bec54bb785f47f8866df6b10cee71bdaa3f69a208af",
+      "decodedSha256": "06fa2bc4343f00452c9c35499a36dfc9b8e5550031d47a51e4f151e3d80aca3d",
+      "routes": 204,
+      "pieces": 207
+    },
+    {
+      "id": "-6:3",
+      "bounds": [
+        -24000,
+        12000,
+        -20000,
+        16000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-6_3-bbb2e6e4d5b0.json.gz",
+      "bytes": 17049,
+      "decodedBytes": 80310,
+      "sha256": "bbb2e6e4d5b0cd592c6b415193bb4f2b69f02700ad0d17096262cac53c933f9e",
+      "decodedSha256": "57d790b52fbc0144feaf678546cc1db75d01cc69ea5b0371df89f81d43f2eaee",
+      "routes": 171,
+      "pieces": 173
+    },
+    {
+      "id": "-6:4",
+      "bounds": [
+        -24000,
+        16000,
+        -20000,
+        20000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-6_4-f19a1e10ba3c.json.gz",
+      "bytes": 13489,
+      "decodedBytes": 70496,
+      "sha256": "f19a1e10ba3c782be42b7d729a47882bacaba245b26896d3ad1e7c27d1103ea3",
+      "decodedSha256": "2a57b453ac2dbd4d3e0740448a91314916f2ad77b94730a27a08a2998ffd5714",
+      "routes": 171,
+      "pieces": 173
+    },
+    {
+      "id": "-6:5",
+      "bounds": [
+        -24000,
+        20000,
+        -20000,
+        24000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-6_5-fb89f5f45fed.json.gz",
+      "bytes": 19704,
+      "decodedBytes": 90178,
+      "sha256": "fb89f5f45fedd083ed0abddc0b2dd5a3b697730708b2efe1b4115d7a0ce1e8ea",
+      "decodedSha256": "04ff84c739266c661690d4f44f7522544a9c1a31b3d82e691a15fb158ad83bd1",
+      "routes": 178,
+      "pieces": 178
+    },
+    {
+      "id": "-6:6",
+      "bounds": [
+        -24000,
+        24000,
+        -20000,
+        28000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-6_6-04e1b2ef5290.json.gz",
+      "bytes": 10091,
+      "decodedBytes": 43811,
+      "sha256": "04e1b2ef5290bad19cd112e9708d2630e823ae871054406806c69a35f4491f6c",
+      "decodedSha256": "ed160c7488992df7268e5531f2f3f4fd9fc798cd2efe000e77430f8bddb0b1f8",
+      "routes": 74,
+      "pieces": 76
+    },
+    {
+      "id": "-6:7",
+      "bounds": [
+        -24000,
+        28000,
+        -20000,
+        30000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-6_7-9b442799a02a.json.gz",
+      "bytes": 1651,
+      "decodedBytes": 5760,
+      "sha256": "9b442799a02ae504f381602c0ce6cc536dac0f4587ef2ed260efd8ff0094b597",
+      "decodedSha256": "bd835ec5a0e5a6aefc4fb6d35c80b003f4162b43839ecc13f62a017448928a2f",
+      "routes": 9,
+      "pieces": 10
+    },
+    {
+      "id": "-5:-8",
+      "bounds": [
+        -20000,
+        -30000,
+        -16000,
+        -28000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-5_-8-e3eb0460e526.json.gz",
+      "bytes": 13523,
+      "decodedBytes": 66191,
+      "sha256": "e3eb0460e526032e181a3b98d5405e194fb6faef09938a4904a549cffe70bf21",
+      "decodedSha256": "8155d0cf288de8e341295f23dd362676d19e16300ab8a5388052904853c8d3e6",
+      "routes": 160,
+      "pieces": 162
+    },
+    {
+      "id": "-5:-7",
+      "bounds": [
+        -20000,
+        -28000,
+        -16000,
+        -24000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-5_-7-aab684818734.json.gz",
+      "bytes": 27631,
+      "decodedBytes": 131024,
+      "sha256": "aab684818734a25a89a3417bb4c5e1cb58336d4492725716ed8cbafd2a93bda1",
+      "decodedSha256": "b8aed27f3cf93012c75c9f95a42c5cb14f95e55917a18848086bd67e6e45276d",
+      "routes": 289,
+      "pieces": 290
+    },
+    {
+      "id": "-5:-6",
+      "bounds": [
+        -20000,
+        -24000,
+        -16000,
+        -20000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-5_-6-5497998553a6.json.gz",
+      "bytes": 22702,
+      "decodedBytes": 101687,
+      "sha256": "5497998553a681ec41ae7ba5e2d066bb722f5dd4b2ece20fc10abcb2f2556a05",
+      "decodedSha256": "4121b28bd44ef9d36b9bd75847f8152f4ca0135e9168f0915e058ff20052de1b",
+      "routes": 189,
+      "pieces": 191
+    },
+    {
+      "id": "-5:-5",
+      "bounds": [
+        -20000,
+        -20000,
+        -16000,
+        -16000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-5_-5-47250187e4e3.json.gz",
+      "bytes": 30355,
+      "decodedBytes": 144081,
+      "sha256": "47250187e4e3c98a9e9bdfcc1193976c50e116a355ea901b0ac9ae9a65a4d84e",
+      "decodedSha256": "1fe97cc3ddcfb01321fa036e252f6d7911fd6dd7f4fe0df844fd6684518d2a98",
+      "routes": 311,
+      "pieces": 313
+    },
+    {
+      "id": "-5:-4",
+      "bounds": [
+        -20000,
+        -16000,
+        -16000,
+        -12000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-5_-4-d026b933559d.json.gz",
+      "bytes": 28965,
+      "decodedBytes": 156951,
+      "sha256": "d026b933559d38e478b0a0c16af2ed6b3d21c8ed8781ebfc1e5114a07a4f1f76",
+      "decodedSha256": "5418c9b6645062360d562e6bf668bed9af3af487fbc16df39b9f3105d1b00d08",
+      "routes": 436,
+      "pieces": 437
+    },
+    {
+      "id": "-5:-3",
+      "bounds": [
+        -20000,
+        -12000,
+        -16000,
+        -8000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-5_-3-ed418a73bc82.json.gz",
+      "bytes": 11955,
+      "decodedBytes": 53822,
+      "sha256": "ed418a73bc82de9b0514b115bcc478a77e8deff03282a2f1593b9024af09f303",
+      "decodedSha256": "0f4b969f6eac20e37a5ca9bb8f3852c9dcb0b3b3e0f3bb282adcf5212a6167df",
+      "routes": 103,
+      "pieces": 105
+    },
+    {
+      "id": "-5:-2",
+      "bounds": [
+        -20000,
+        -8000,
+        -16000,
+        -4000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-5_-2-8dc508ef2445.json.gz",
+      "bytes": 11806,
+      "decodedBytes": 50897,
+      "sha256": "8dc508ef2445c2c853f6a3579f954c4166311e4d4834a17adcf6b1d9fb827505",
+      "decodedSha256": "b6c0a3d69846e9cb4cbc1833f909ae3634d578886c7880d880d7ece23ab559c7",
+      "routes": 95,
+      "pieces": 95
+    },
+    {
+      "id": "-5:-1",
+      "bounds": [
+        -20000,
+        -4000,
+        -16000,
+        0
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-5_-1-d2a5bff60f99.json.gz",
+      "bytes": 20225,
+      "decodedBytes": 91762,
+      "sha256": "d2a5bff60f996a28a6ed8d6f3d268adb1bf6802fd9fd3defe0bbddfe8a85f24a",
+      "decodedSha256": "168f3e8cd55eac8b17d690b2d78893befcbe793984bbe392735e8baae9c557ac",
+      "routes": 181,
+      "pieces": 182
+    },
+    {
+      "id": "-5:0",
+      "bounds": [
+        -20000,
+        0,
+        -16000,
+        4000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-5_0-269953c33070.json.gz",
+      "bytes": 12533,
+      "decodedBytes": 55614,
+      "sha256": "269953c330709bb96fd2bf36e6d031c65e647ce38960b87f34e38f34da4f6ca1",
+      "decodedSha256": "def624059cf967428b5aa3aefd76f6cb9299ab1a98e44cf5e42f2f63c635c44c",
+      "routes": 110,
+      "pieces": 112
+    },
+    {
+      "id": "-5:1",
+      "bounds": [
+        -20000,
+        4000,
+        -16000,
+        8000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-5_1-4073f93d6118.json.gz",
+      "bytes": 18174,
+      "decodedBytes": 85343,
+      "sha256": "4073f93d61184fac95bbab550702f5986b5aecf9f87f23718ecef1060b2544dc",
+      "decodedSha256": "b91d83d4129f8334aac5e8457419b790135ba31549ba2b55d82d167f2c3e60c2",
+      "routes": 173,
+      "pieces": 175
+    },
+    {
+      "id": "-5:2",
+      "bounds": [
+        -20000,
+        8000,
+        -16000,
+        12000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-5_2-16632b6aa873.json.gz",
+      "bytes": 14399,
+      "decodedBytes": 63939,
+      "sha256": "16632b6aa873112ed554af1f473e76a0a412f0e9bbe7e972ba1329f9d516ad26",
+      "decodedSha256": "e4704efa82fb8248ddb41edce74d77db9f9e2f8afbd96b8ab1688bfb75dd8fc1",
+      "routes": 124,
+      "pieces": 124
+    },
+    {
+      "id": "-5:3",
+      "bounds": [
+        -20000,
+        12000,
+        -16000,
+        16000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-5_3-a135f3e3ab2d.json.gz",
+      "bytes": 12819,
+      "decodedBytes": 59313,
+      "sha256": "a135f3e3ab2dd03a042e10037391bff541a4bb8ea1356e9dea67053cbe2f5c1e",
+      "decodedSha256": "f59dc5a9aafbee35b7068753c644a7f5b5222fde20f40a93264b4c8fae5de82b",
+      "routes": 120,
+      "pieces": 121
+    },
+    {
+      "id": "-5:4",
+      "bounds": [
+        -20000,
+        16000,
+        -16000,
+        20000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-5_4-a6800b824d63.json.gz",
+      "bytes": 12865,
+      "decodedBytes": 61150,
+      "sha256": "a6800b824d633906f17e7e7fe2c4f48a4cd0a9410cc7d86cd6b0a737602868ce",
+      "decodedSha256": "8eeeb9770bdc289e746deec92b8696dcbb5c9525bfc7569e462533f7f6302538",
+      "routes": 138,
+      "pieces": 139
+    },
+    {
+      "id": "-5:5",
+      "bounds": [
+        -20000,
+        20000,
+        -16000,
+        24000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-5_5-21763ceb7171.json.gz",
+      "bytes": 15009,
+      "decodedBytes": 64416,
+      "sha256": "21763ceb7171ce4c1feb640c4a273749eaed417d125d86dba60bc0fd554af45d",
+      "decodedSha256": "c9f3805fe8f764e336a14007421ee495e8e71a848faa8bf0410a9d0f8cadf54f",
+      "routes": 106,
+      "pieces": 106
+    },
+    {
+      "id": "-5:6",
+      "bounds": [
+        -20000,
+        24000,
+        -16000,
+        28000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-5_6-74e6ac0eff40.json.gz",
+      "bytes": 15543,
+      "decodedBytes": 69271,
+      "sha256": "74e6ac0eff40d346eb08c182753817a29961e803d65e57d37fed7fb44242e2ad",
+      "decodedSha256": "7c7ba80c5f61c4a2c4d7fd2fb80691491408003f88061af782cc2a1440b72737",
+      "routes": 129,
+      "pieces": 129
+    },
+    {
+      "id": "-5:7",
+      "bounds": [
+        -20000,
+        28000,
+        -16000,
+        30000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-5_7-83b139ed48e8.json.gz",
+      "bytes": 6794,
+      "decodedBytes": 26056,
+      "sha256": "83b139ed48e8143f770d963547c7d062c10f44de1b65efda4a17b7df8ab33b5e",
+      "decodedSha256": "8faac49139acf97aa46339ad6edc72c2fd71b699b8b63f3aab566f6aef0efe46",
+      "routes": 34,
+      "pieces": 34
+    },
+    {
+      "id": "-4:-8",
+      "bounds": [
+        -16000,
+        -30000,
+        -12000,
+        -28000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-4_-8-71dbd209607e.json.gz",
+      "bytes": 10950,
+      "decodedBytes": 52579,
+      "sha256": "71dbd209607ec6579c61e3d2784a80a05b707e03eee8ea1ce804075e5a2d9abe",
+      "decodedSha256": "c013ed91dba8e64223938cb10454ecc48973aecb58a38496c2f527ef42806d0d",
+      "routes": 123,
+      "pieces": 123
+    },
+    {
+      "id": "-4:-7",
+      "bounds": [
+        -16000,
+        -28000,
+        -12000,
+        -24000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-4_-7-da7389640a33.json.gz",
+      "bytes": 36722,
+      "decodedBytes": 178035,
+      "sha256": "da7389640a337b09a9a1746b54ef934a7e79455ede446e1706ef0b46d9a93a71",
+      "decodedSha256": "a184b459187e78c334201fd82ecd13f959a5886e12be4117c016b2e0807b97a1",
+      "routes": 402,
+      "pieces": 402
+    },
+    {
+      "id": "-4:-6",
+      "bounds": [
+        -16000,
+        -24000,
+        -12000,
+        -20000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-4_-6-417ab41026cc.json.gz",
+      "bytes": 24363,
+      "decodedBytes": 109047,
+      "sha256": "417ab41026cc33f90475f81cdf4f03f17b58c04060b7d6ace372c9d605af89e0",
+      "decodedSha256": "7513abe25cdf3bfdd2a66bb60bf1b932a48408d9ef4d3af861ccbf649653f1de",
+      "routes": 215,
+      "pieces": 217
+    },
+    {
+      "id": "-4:-5",
+      "bounds": [
+        -16000,
+        -20000,
+        -12000,
+        -16000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-4_-5-46a1ae9ab1f0.json.gz",
+      "bytes": 22792,
+      "decodedBytes": 114378,
+      "sha256": "46a1ae9ab1f0ba5446dce01beb1d5c08f534a6eefb78005b16556a012aca9110",
+      "decodedSha256": "ef715a120bd8d48eed63d8219250a3eeeaa33f1e0ee0c2972651a40e09ba212a",
+      "routes": 280,
+      "pieces": 280
+    },
+    {
+      "id": "-4:-4",
+      "bounds": [
+        -16000,
+        -16000,
+        -12000,
+        -12000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-4_-4-26b2ab97d30b.json.gz",
+      "bytes": 26052,
+      "decodedBytes": 124671,
+      "sha256": "26b2ab97d30b0f4edafd896f862ab50c87a63d72d6cffd39e84a4412c28496db",
+      "decodedSha256": "62a021e55708d31852fd1749a8caef146c691334824a922e6c27cd42cc462a4b",
+      "routes": 284,
+      "pieces": 287
+    },
+    {
+      "id": "-4:-3",
+      "bounds": [
+        -16000,
+        -12000,
+        -12000,
+        -8000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-4_-3-b55eb4ea9b32.json.gz",
+      "bytes": 12476,
+      "decodedBytes": 58006,
+      "sha256": "b55eb4ea9b32d6dfc4e262cb3f6b978068b85d6fe1ef8efddbaf875b16e3e537",
+      "decodedSha256": "869aac20125bf7d44ae61a0f029a14f229382c955632a01715453f38b1bc6df0",
+      "routes": 127,
+      "pieces": 128
+    },
+    {
+      "id": "-4:-2",
+      "bounds": [
+        -16000,
+        -8000,
+        -12000,
+        -4000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-4_-2-55a651fc4425.json.gz",
+      "bytes": 19736,
+      "decodedBytes": 92808,
+      "sha256": "55a651fc4425f8960fb8339e49df4025098604f40c0d82251909140eaed504a3",
+      "decodedSha256": "25cfe3bded9f131a89a545ed720e7595525bb5a2f397bd8b8eae995836314db6",
+      "routes": 212,
+      "pieces": 213
+    },
+    {
+      "id": "-4:-1",
+      "bounds": [
+        -16000,
+        -4000,
+        -12000,
+        0
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-4_-1-ddb23ad33d0d.json.gz",
+      "bytes": 11832,
+      "decodedBytes": 54685,
+      "sha256": "ddb23ad33d0dd6e1e155a123dfe272f3916a3697c2cdf218ce6cd6f6470bdc58",
+      "decodedSha256": "c7056f783d5890e8d385cea3850920221788e44e0a25e5e80c8c9e03f1c10a7a",
+      "routes": 122,
+      "pieces": 122
+    },
+    {
+      "id": "-4:0",
+      "bounds": [
+        -16000,
+        0,
+        -12000,
+        4000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-4_0-62b6337cf0b3.json.gz",
+      "bytes": 17369,
+      "decodedBytes": 81555,
+      "sha256": "62b6337cf0b38999286c20dbfdc05959d0757b6d6d2f9f6cd7a4f1b969fb2642",
+      "decodedSha256": "9be0650220498cce6a2094d34de2dfa42da0146dc1f9348ddae51df8d1c17a4d",
+      "routes": 171,
+      "pieces": 171
+    },
+    {
+      "id": "-4:1",
+      "bounds": [
+        -16000,
+        4000,
+        -12000,
+        8000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-4_1-2b8236b2bf36.json.gz",
+      "bytes": 12933,
+      "decodedBytes": 57164,
+      "sha256": "2b8236b2bf364efc30edb853cd6d9915466fa17556a493e69ab7ea2a9814bfc2",
+      "decodedSha256": "b3c7335b9fcc658b5e8baa6ae7141943e5852438f68037f1862e51f96861a89e",
+      "routes": 107,
+      "pieces": 110
+    },
+    {
+      "id": "-4:2",
+      "bounds": [
+        -16000,
+        8000,
+        -12000,
+        12000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-4_2-9dc951174686.json.gz",
+      "bytes": 15825,
+      "decodedBytes": 69615,
+      "sha256": "9dc9511746863357f43c577ae35db355075112761afb56961a8335208af75da2",
+      "decodedSha256": "f1b47256c2597a23b4d2ba5d78731de3ba5e665af9c9101bf61a4ad6cdce2342",
+      "routes": 120,
+      "pieces": 120
+    },
+    {
+      "id": "-4:3",
+      "bounds": [
+        -16000,
+        12000,
+        -12000,
+        16000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-4_3-4e25878b9742.json.gz",
+      "bytes": 11135,
+      "decodedBytes": 49028,
+      "sha256": "4e25878b97429b8706348a9d608b9408e8989d028280cf2ec1506627e7a34b16",
+      "decodedSha256": "97be949f73cc0a8cd0e5c595ddebaf1d7d9176030ce1fe0b12db5a799503fc4c",
+      "routes": 89,
+      "pieces": 90
+    },
+    {
+      "id": "-4:4",
+      "bounds": [
+        -16000,
+        16000,
+        -12000,
+        20000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-4_4-957c1b67065a.json.gz",
+      "bytes": 12351,
+      "decodedBytes": 57560,
+      "sha256": "957c1b67065a2797e2232af8918db065150bae5be797e39e2b2f53fe18e4fe14",
+      "decodedSha256": "77d0c4a435b2e63f6915e28d5a094d9f79cba5e789c7d2a2000e642804e35754",
+      "routes": 119,
+      "pieces": 119
+    },
+    {
+      "id": "-4:5",
+      "bounds": [
+        -16000,
+        20000,
+        -12000,
+        24000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-4_5-b32ceb2a27c4.json.gz",
+      "bytes": 9387,
+      "decodedBytes": 39241,
+      "sha256": "b32ceb2a27c4a15e942ffb6dfcfd721085d2cc3e4f30b03a8ddd71401bb5af1c",
+      "decodedSha256": "d1f30560e9f96fa2941cdde465d013ef99d84f65e3e9f6bdc4e382fc8cd2581f",
+      "routes": 61,
+      "pieces": 61
+    },
+    {
+      "id": "-4:6",
+      "bounds": [
+        -16000,
+        24000,
+        -12000,
+        28000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-4_6-9fc553882213.json.gz",
+      "bytes": 13223,
+      "decodedBytes": 56227,
+      "sha256": "9fc553882213343668d747e944bb2ba3e580bd6da078a88b718af8941b82b8c9",
+      "decodedSha256": "4a58773a70676e1f9fadd5cca64f81cbd52472685c4691b7fa70889f61e064b4",
+      "routes": 95,
+      "pieces": 95
+    },
+    {
+      "id": "-4:7",
+      "bounds": [
+        -16000,
+        28000,
+        -12000,
+        30000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-4_7-966a9fb2a747.json.gz",
+      "bytes": 7770,
+      "decodedBytes": 29664,
+      "sha256": "966a9fb2a747bd8cca21c3da6da7e65edd3969f3438d623dc50141b99d6ad490",
+      "decodedSha256": "4333299df339763c195f05d18b2978cc27479f1c75a9da308b5c8e31236dc014",
+      "routes": 35,
+      "pieces": 36
+    },
+    {
+      "id": "-3:-8",
+      "bounds": [
+        -12000,
+        -30000,
+        -8000,
+        -28000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-3_-8-6c5731bb9229.json.gz",
+      "bytes": 12029,
+      "decodedBytes": 56390,
+      "sha256": "6c5731bb9229146b6a2ac3be5bc47a1ef3e343d479deffe4c9e899c605e05fd6",
+      "decodedSha256": "d69b422527f49ab86ff2cc0629abff46adae1690257668d09c2633072ae83bf7",
+      "routes": 118,
+      "pieces": 119
+    },
+    {
+      "id": "-3:-7",
+      "bounds": [
+        -12000,
+        -28000,
+        -8000,
+        -24000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-3_-7-5ce5e79f88b2.json.gz",
+      "bytes": 54338,
+      "decodedBytes": 279500,
+      "sha256": "5ce5e79f88b26104cdaf9295e8ee071ab9fe9249704fe6375dcac9d93ed84c20",
+      "decodedSha256": "bcd3ae550791497e4540a36de67c6aa5aa181bcb23b289eed31820aef55f435a",
+      "routes": 727,
+      "pieces": 730
+    },
+    {
+      "id": "-3:-6",
+      "bounds": [
+        -12000,
+        -24000,
+        -8000,
+        -20000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-3_-6-b6b75fdcdc4d.json.gz",
+      "bytes": 31017,
+      "decodedBytes": 150021,
+      "sha256": "b6b75fdcdc4d8e2b99889de10724c7701ada90fbd103e582af47fb2a6e55940d",
+      "decodedSha256": "f37473eade9b5546c03c1be5cd02fd7ed0e5c5b6c04470e2e3d303a517f6b1ee",
+      "routes": 356,
+      "pieces": 356
+    },
+    {
+      "id": "-3:-5",
+      "bounds": [
+        -12000,
+        -20000,
+        -8000,
+        -16000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-3_-5-1ce9601e94a8.json.gz",
+      "bytes": 18862,
+      "decodedBytes": 94611,
+      "sha256": "1ce9601e94a801a5588df95c5a586d536d180c4cec3f5bf26e1fe4c2509a4681",
+      "decodedSha256": "491315840f6dd410502a4e645e75924e705413172dfe42ab61657eea0f6897ff",
+      "routes": 241,
+      "pieces": 241
+    },
+    {
+      "id": "-3:-4",
+      "bounds": [
+        -12000,
+        -16000,
+        -8000,
+        -12000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-3_-4-a92d875b2085.json.gz",
+      "bytes": 16215,
+      "decodedBytes": 78663,
+      "sha256": "a92d875b20856eac85a831ff0cd691cdb7ac3ebe5876f473a4c751f762ff4bde",
+      "decodedSha256": "f61260c2b281077e1cb29cc4b50f3e0b009b930712913e1ac778dfad8856936a",
+      "routes": 183,
+      "pieces": 183
+    },
+    {
+      "id": "-3:-3",
+      "bounds": [
+        -12000,
+        -12000,
+        -8000,
+        -8000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-3_-3-32d510be7981.json.gz",
+      "bytes": 14967,
+      "decodedBytes": 71771,
+      "sha256": "32d510be7981a3e5932b5ea392932165605bf36e3d835f7abbe199003aacd18c",
+      "decodedSha256": "dfbb009b0b273fea012bb6f55e24e179f761394d6860a86edbd35e3d1938b1c4",
+      "routes": 169,
+      "pieces": 169
+    },
+    {
+      "id": "-3:-2",
+      "bounds": [
+        -12000,
+        -8000,
+        -8000,
+        -4000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-3_-2-998ff2f1e92c.json.gz",
+      "bytes": 19408,
+      "decodedBytes": 92890,
+      "sha256": "998ff2f1e92ca6bb175b4d0f16dc722ea856b4cd2f161d0f1b34d1002f36a773",
+      "decodedSha256": "3a86283ab0f2c1c0a3cbdd1bbe7dc0be8c08bc7628ddb06b3bd41e5527bac773",
+      "routes": 209,
+      "pieces": 211
+    },
+    {
+      "id": "-3:-1",
+      "bounds": [
+        -12000,
+        -4000,
+        -8000,
+        0
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-3_-1-cb59253c304a.json.gz",
+      "bytes": 13735,
+      "decodedBytes": 60939,
+      "sha256": "cb59253c304a0b25942c3e545f62ee6646f91d5f89307a9dbdcf70555042e61b",
+      "decodedSha256": "498a4af0ddd57d9a2fc80b14a7ba12c047bc40a6abc8420ea7cc8a91b6d57a93",
+      "routes": 118,
+      "pieces": 118
+    },
+    {
+      "id": "-3:0",
+      "bounds": [
+        -12000,
+        0,
+        -8000,
+        4000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-3_0-b605a394593b.json.gz",
+      "bytes": 16903,
+      "decodedBytes": 75344,
+      "sha256": "b605a394593bc32f0ba1b12bfd6c7bb5ebdb29a886df232e1be693a752d802ce",
+      "decodedSha256": "1b3026c9e17c272c7d7ee7ec566c014eafec8724334612402d1c1c0cfa668562",
+      "routes": 136,
+      "pieces": 137
+    },
+    {
+      "id": "-3:1",
+      "bounds": [
+        -12000,
+        4000,
+        -8000,
+        8000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-3_1-35edb7e5dc7c.json.gz",
+      "bytes": 21892,
+      "decodedBytes": 100542,
+      "sha256": "35edb7e5dc7cadd9a41095d8e30560e6ec17a99d5dcce3ff890d9b53256d8e71",
+      "decodedSha256": "4f3d3e78c91ca667808828dabdf7a908b70120889e5f94ae197cd09138652281",
+      "routes": 203,
+      "pieces": 205
+    },
+    {
+      "id": "-3:2",
+      "bounds": [
+        -12000,
+        8000,
+        -8000,
+        12000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-3_2-3d2c4d72fa17.json.gz",
+      "bytes": 20399,
+      "decodedBytes": 95568,
+      "sha256": "3d2c4d72fa17f17c3de970eaaec5ff3c59af2dbb473532b4bf6282ae2abcb5c6",
+      "decodedSha256": "bc68c0fcc5e73f3f3affbf9a0eb02e0eeb5d5239258d5b34a568d669f975e446",
+      "routes": 193,
+      "pieces": 194
+    },
+    {
+      "id": "-3:3",
+      "bounds": [
+        -12000,
+        12000,
+        -8000,
+        16000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-3_3-027a73b771be.json.gz",
+      "bytes": 18149,
+      "decodedBytes": 94239,
+      "sha256": "027a73b771be0f6504693cf379176edb538e8280ec5197d1b8c784635bf8ac39",
+      "decodedSha256": "03b0113e8c832bfe861b76cc21c5bd3921bb629f435a38f5703f67dfc4fbea50",
+      "routes": 244,
+      "pieces": 244
+    },
+    {
+      "id": "-3:4",
+      "bounds": [
+        -12000,
+        16000,
+        -8000,
+        20000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-3_4-cef1e4f12cec.json.gz",
+      "bytes": 16239,
+      "decodedBytes": 71038,
+      "sha256": "cef1e4f12cecb4215b0526f66c99680e2fabde671c5214e563c8cae7cb38c9ca",
+      "decodedSha256": "a983e3f8d2b0134f30c9d6a3524d06e2fe31abd295ceb4e319a12093664f4c60",
+      "routes": 140,
+      "pieces": 140
+    },
+    {
+      "id": "-3:5",
+      "bounds": [
+        -12000,
+        20000,
+        -8000,
+        24000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-3_5-a42a8179d752.json.gz",
+      "bytes": 14355,
+      "decodedBytes": 59013,
+      "sha256": "a42a8179d752a9f812e6496b3ff5ac9f56e4e650851928d17b40e2b12b8fb879",
+      "decodedSha256": "be321bc840577a2815c87e44325b43acb1961d031b2e9f6f6289a02994999b97",
+      "routes": 86,
+      "pieces": 90
+    },
+    {
+      "id": "-3:6",
+      "bounds": [
+        -12000,
+        24000,
+        -8000,
+        28000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-3_6-9e2be20d9565.json.gz",
+      "bytes": 10129,
+      "decodedBytes": 37822,
+      "sha256": "9e2be20d9565b512c866ac60b656bcf61f32403c3e15bb7fbc2f86bbe502e15f",
+      "decodedSha256": "be11a12534cc7191d9ece6f92500054e122f65ed6259539615e548b840cd0a53",
+      "routes": 39,
+      "pieces": 39
+    },
+    {
+      "id": "-3:7",
+      "bounds": [
+        -12000,
+        28000,
+        -8000,
+        30000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-3_7-bfd15cd5f634.json.gz",
+      "bytes": 953,
+      "decodedBytes": 2844,
+      "sha256": "bfd15cd5f634e4c01f856801a64494d71c22ecdbfd7dc390dbd1c52e881ccebe",
+      "decodedSha256": "ca53945ad6e49bc12196fa21c68ebfd1ee34e87d8a6cb9c28a418d73d35d1769",
+      "routes": 2,
+      "pieces": 2
+    },
+    {
+      "id": "-2:-8",
+      "bounds": [
+        -8000,
+        -30000,
+        -4000,
+        -28000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-2_-8-05c79bdaab36.json.gz",
+      "bytes": 15521,
+      "decodedBytes": 71365,
+      "sha256": "05c79bdaab36b2921a0be8f6d86f7ba033f059c50119c9cadc6a9673cd87df07",
+      "decodedSha256": "9520ec01f745fb74a82da2cefe086478e6c6cf66f794c15d74ea4bb1430e50a9",
+      "routes": 158,
+      "pieces": 159
+    },
+    {
+      "id": "-2:-7",
+      "bounds": [
+        -8000,
+        -28000,
+        -4000,
+        -24000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-2_-7-d942dfda35bf.json.gz",
+      "bytes": 37032,
+      "decodedBytes": 185787,
+      "sha256": "d942dfda35bf4cf6ec796ba585706e8f790f54b8dc7313262625ba65adc76c9a",
+      "decodedSha256": "140ebb4439d6f73de29770fac65b78a7b27f08f8c3602d4c0fdfcb504cf0b614",
+      "routes": 457,
+      "pieces": 461
+    },
+    {
+      "id": "-2:-6",
+      "bounds": [
+        -8000,
+        -24000,
+        -4000,
+        -20000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-2_-6-da78859ba6c2.json.gz",
+      "bytes": 32643,
+      "decodedBytes": 166729,
+      "sha256": "da78859ba6c224113090436547272c890429b3c98a4f37f5df794b322d03715e",
+      "decodedSha256": "43b38768e10bf782f8b3d809e76dd3bbed92a3bb93d140fd0e0f587f0722c89d",
+      "routes": 438,
+      "pieces": 442
+    },
+    {
+      "id": "-2:-5",
+      "bounds": [
+        -8000,
+        -20000,
+        -4000,
+        -16000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-2_-5-f7f4bc6bc313.json.gz",
+      "bytes": 23190,
+      "decodedBytes": 120124,
+      "sha256": "f7f4bc6bc313818c42778b7bc60159dc91f9f58fe0f42411270b1266eef7ec26",
+      "decodedSha256": "126be50633a522f38fdbcf4530f716acf44d1b189d6fd2079454cc4e4f7db809",
+      "routes": 324,
+      "pieces": 325
+    },
+    {
+      "id": "-2:-4",
+      "bounds": [
+        -8000,
+        -16000,
+        -4000,
+        -12000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-2_-4-e25afbdcec7f.json.gz",
+      "bytes": 20785,
+      "decodedBytes": 102750,
+      "sha256": "e25afbdcec7f4ccc837ad80669ee4e0529852835e1c74dbc9a66eb9e7b6f2060",
+      "decodedSha256": "d515041796815d92b46af44a2d940b8e94b4b22e3945f4072e74ed57b792e56f",
+      "routes": 255,
+      "pieces": 257
+    },
+    {
+      "id": "-2:-3",
+      "bounds": [
+        -8000,
+        -12000,
+        -4000,
+        -8000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-2_-3-fa5262492b0a.json.gz",
+      "bytes": 19105,
+      "decodedBytes": 102431,
+      "sha256": "fa5262492b0a05426f85e1a86cc354ebdb35bc60bb96fbe30353f4d7f5c7beba",
+      "decodedSha256": "05858c93a00bd6915966864a00c0fb824fbc3a7731c95e9f49ae9476e9358867",
+      "routes": 275,
+      "pieces": 276
+    },
+    {
+      "id": "-2:-2",
+      "bounds": [
+        -8000,
+        -8000,
+        -4000,
+        -4000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-2_-2-3d4d545eb363.json.gz",
+      "bytes": 11101,
+      "decodedBytes": 55350,
+      "sha256": "3d4d545eb363531448a835ff87b2d91f90faf66afe57a1976a8590daa7e49390",
+      "decodedSha256": "cf363d05543cec4b8eb8c65477c9035433f07d92e6ed99af0a42246e375f485b",
+      "routes": 133,
+      "pieces": 133
+    },
+    {
+      "id": "-2:-1",
+      "bounds": [
+        -8000,
+        -4000,
+        -4000,
+        0
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-2_-1-4dfce258d885.json.gz",
+      "bytes": 7262,
+      "decodedBytes": 33560,
+      "sha256": "4dfce258d88521ad1d79a99b191ec71a3c84be3d9146eef6cef545979cf0d83f",
+      "decodedSha256": "a09a9c85c07e61cd31254a7109ac3eb7d72fd9ca7f13f2197a2b94f2fb18e71b",
+      "routes": 75,
+      "pieces": 75
+    },
+    {
+      "id": "-2:0",
+      "bounds": [
+        -8000,
+        0,
+        -4000,
+        4000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-2_0-ab6163bcb4ff.json.gz",
+      "bytes": 19343,
+      "decodedBytes": 86800,
+      "sha256": "ab6163bcb4ffca72d66798c3306e5917a22bd4727e1a3e63c94e171be970a359",
+      "decodedSha256": "e8d3facf833c57ecb5637f1ba46f9ea0ff6a563afc9539658c47ab6beddf113f",
+      "routes": 181,
+      "pieces": 182
+    },
+    {
+      "id": "-2:1",
+      "bounds": [
+        -8000,
+        4000,
+        -4000,
+        8000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-2_1-b7a6247d9969.json.gz",
+      "bytes": 15837,
+      "decodedBytes": 69619,
+      "sha256": "b7a6247d9969725f5859dc046916dc24863a7b596d29b508a803698ff8f0ef59",
+      "decodedSha256": "d835cf9675a285ad307a458b4a836149d241a91170d1e8dc74bf229e83108830",
+      "routes": 128,
+      "pieces": 129
+    },
+    {
+      "id": "-2:2",
+      "bounds": [
+        -8000,
+        8000,
+        -4000,
+        12000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-2_2-3760c6a447cb.json.gz",
+      "bytes": 18044,
+      "decodedBytes": 79144,
+      "sha256": "3760c6a447cb9834bb005a8b551f89c9a0ed03fba89e9440b6978ecf23fb341f",
+      "decodedSha256": "9f8ffd795596b42128d75407e770630270053b9fcf5e1d0271d23ad87b4105a4",
+      "routes": 147,
+      "pieces": 148
+    },
+    {
+      "id": "-2:3",
+      "bounds": [
+        -8000,
+        12000,
+        -4000,
+        16000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-2_3-99c8475008a8.json.gz",
+      "bytes": 27298,
+      "decodedBytes": 134020,
+      "sha256": "99c8475008a812cbed5c7748efe2d79a76661a281d173ba88db84ab12e3a3351",
+      "decodedSha256": "563433dbd7f08d163cc050b8a5e4338ccddfa5547bcf5748fb11c2dc5deec1ac",
+      "routes": 321,
+      "pieces": 323
+    },
+    {
+      "id": "-2:4",
+      "bounds": [
+        -8000,
+        16000,
+        -4000,
+        20000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-2_4-60c9ef65ac64.json.gz",
+      "bytes": 15590,
+      "decodedBytes": 64149,
+      "sha256": "60c9ef65ac640effe20125a097136325db66def3372d9836b10a63c71e7e69ae",
+      "decodedSha256": "b389662fbc45772d9e52ceea4a9a056f7decb9ed4420208c8df2b6b152d7c98b",
+      "routes": 101,
+      "pieces": 104
+    },
+    {
+      "id": "-2:5",
+      "bounds": [
+        -8000,
+        20000,
+        -4000,
+        24000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-2_5-629f9ff6a402.json.gz",
+      "bytes": 15059,
+      "decodedBytes": 57015,
+      "sha256": "629f9ff6a402f7f834c61ac030bb99ea5502abcd06466221efd0e76c0e382f1d",
+      "decodedSha256": "7536250396e232e9c9b4fa1059e6f09976a31c29f8a0be68c03af6eb5d3af890",
+      "routes": 48,
+      "pieces": 51
+    },
+    {
+      "id": "-2:6",
+      "bounds": [
+        -8000,
+        24000,
+        -4000,
+        28000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-2_6-ec06bbd7794b.json.gz",
+      "bytes": 4324,
+      "decodedBytes": 15216,
+      "sha256": "ec06bbd7794b22ea7aa1541473b2832df72d88f2b464b90a1a9f0272cda0038f",
+      "decodedSha256": "61ac6571cca8e3d105a85893ebd2eff62d204fe1ec7b85a1b2c492d828722f4a",
+      "routes": 9,
+      "pieces": 9
+    },
+    {
+      "id": "-2:7",
+      "bounds": [
+        -8000,
+        28000,
+        -4000,
+        30000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-2_7-3e64d4738af6.json.gz",
+      "bytes": 4406,
+      "decodedBytes": 14831,
+      "sha256": "3e64d4738af663a29b40d3e5d7dfef7805c27b3ed2fda88941d889d161d9a77c",
+      "decodedSha256": "da63af092d7837c67baa33acfde827cc993eb9a77a377757922a6d1cdd470eb0",
+      "routes": 7,
+      "pieces": 7
+    },
+    {
+      "id": "-1:-8",
+      "bounds": [
+        -4000,
+        -30000,
+        0,
+        -28000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-1_-8-c3bffd971fb3.json.gz",
+      "bytes": 14364,
+      "decodedBytes": 67792,
+      "sha256": "c3bffd971fb3dde0448618be965ce6d361e07fe475d5a8afa27d456dddfec9e1",
+      "decodedSha256": "df9b118647fbf93227b34f692d0b02c0dd85204e9aa0d1eaac8adfa25d3c9e72",
+      "routes": 149,
+      "pieces": 153
+    },
+    {
+      "id": "-1:-7",
+      "bounds": [
+        -4000,
+        -28000,
+        0,
+        -24000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-1_-7-e08cad8c3ef0.json.gz",
+      "bytes": 20514,
+      "decodedBytes": 102899,
+      "sha256": "e08cad8c3ef0c139b7aec2a68d28f0f54eb995d0510f072de601910abf6aa818",
+      "decodedSha256": "e0ab695316953cc67b8ba75177e1d7516d0832d7ed50b3cf1c8f881eb6644fcd",
+      "routes": 253,
+      "pieces": 256
+    },
+    {
+      "id": "-1:-6",
+      "bounds": [
+        -4000,
+        -24000,
+        0,
+        -20000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-1_-6-cbcc9c5d64c1.json.gz",
+      "bytes": 32138,
+      "decodedBytes": 158794,
+      "sha256": "cbcc9c5d64c157362b28e1a5c6d27a65ed7fd6c2a995febd98d93663dbd947fe",
+      "decodedSha256": "f0d598da67056d9e5ad5e4eae05426e63d4468bcb432d9790289dd5f0a1ff16e",
+      "routes": 398,
+      "pieces": 398
+    },
+    {
+      "id": "-1:-5",
+      "bounds": [
+        -4000,
+        -20000,
+        0,
+        -16000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-1_-5-c752efb884f3.json.gz",
+      "bytes": 48755,
+      "decodedBytes": 248290,
+      "sha256": "c752efb884f331f73f14be51f4f16d9a79dae6c74e10ef60a80694709cba3fab",
+      "decodedSha256": "e289f7959de294d5777f5074914f779c727efb11f9d16b51e18dc0a8e4efbf3c",
+      "routes": 644,
+      "pieces": 644
+    },
+    {
+      "id": "-1:-4",
+      "bounds": [
+        -4000,
+        -16000,
+        0,
+        -12000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-1_-4-98847ccb68a4.json.gz",
+      "bytes": 32623,
+      "decodedBytes": 169429,
+      "sha256": "98847ccb68a4e1c1ab8b18838a1c6723fafed60f8d066f99295b10872a318af5",
+      "decodedSha256": "602f05d9306d526f03c14a49ae55b57f892b3ee64a41456c9005f2aa36f7b582",
+      "routes": 459,
+      "pieces": 460
+    },
+    {
+      "id": "-1:-3",
+      "bounds": [
+        -4000,
+        -12000,
+        0,
+        -8000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-1_-3-60ee8753dc04.json.gz",
+      "bytes": 14184,
+      "decodedBytes": 65947,
+      "sha256": "60ee8753dc0487ab6f7eb76c3cead79c4e45551bb9e1d8ed66b5df7f3bc42910",
+      "decodedSha256": "7e0ce01f15972e9c21d4b0ad7967d23eed2906e3cf7d0a388d7f09feb08c4c71",
+      "routes": 136,
+      "pieces": 139
+    },
+    {
+      "id": "-1:0",
+      "bounds": [
+        -4000,
+        0,
+        0,
+        4000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-1_0-74fea434d516.json.gz",
+      "bytes": 14553,
+      "decodedBytes": 65369,
+      "sha256": "74fea434d5165b82528220e71953912f99d39bce318b9e31b37513ea7c806f0c",
+      "decodedSha256": "79e9db57a819cfa7fa1e5a1652a05f706c5f0bbfb043e75fcb418c261a3d3a2e",
+      "routes": 125,
+      "pieces": 125
+    },
+    {
+      "id": "-1:1",
+      "bounds": [
+        -4000,
+        4000,
+        0,
+        8000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-1_1-25055ee0450a.json.gz",
+      "bytes": 24899,
+      "decodedBytes": 110385,
+      "sha256": "25055ee0450acadf4bd0674174d36c1f690f3597ab0898c59ca97bebba37aff3",
+      "decodedSha256": "8596fe56b5ee6db652392e01a7f7b65766ae5417921ea66daabc10c90478a936",
+      "routes": 203,
+      "pieces": 204
+    },
+    {
+      "id": "-1:2",
+      "bounds": [
+        -4000,
+        8000,
+        0,
+        12000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-1_2-e0335c453c67.json.gz",
+      "bytes": 21037,
+      "decodedBytes": 85769,
+      "sha256": "e0335c453c67252c6b52358257bc5c5ef7f9bfc5a6aff7a343fd903f959fb721",
+      "decodedSha256": "b751dae9d694b6217b5ba8e211097f77320a72e4be89122031e97c43ba2fe4b2",
+      "routes": 124,
+      "pieces": 126
+    },
+    {
+      "id": "-1:3",
+      "bounds": [
+        -4000,
+        12000,
+        0,
+        16000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-1_3-42449569d7b4.json.gz",
+      "bytes": 22835,
+      "decodedBytes": 95888,
+      "sha256": "42449569d7b46406b9896f2eda541700a51bbdac23bac74b9a015c5885a8b89d",
+      "decodedSha256": "3a9ce8e07b904eaae394f7843cedec008a40105bb73c15a74362ae8ae90263f1",
+      "routes": 155,
+      "pieces": 155
+    },
+    {
+      "id": "-1:4",
+      "bounds": [
+        -4000,
+        16000,
+        0,
+        20000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-1_4-49181bc0e959.json.gz",
+      "bytes": 16159,
+      "decodedBytes": 77947,
+      "sha256": "49181bc0e9592dd5b2a4b0b3d8a9b1c427c69e14dc08d998432319be2958c90d",
+      "decodedSha256": "3fa51afaa23a0792275c4af8edc5f9ae7e6665004fd8fd8d6e2f96aeba1cb4bb",
+      "routes": 181,
+      "pieces": 184
+    },
+    {
+      "id": "-1:5",
+      "bounds": [
+        -4000,
+        20000,
+        0,
+        24000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-1_5-b4afee248b22.json.gz",
+      "bytes": 22135,
+      "decodedBytes": 92850,
+      "sha256": "b4afee248b22ccb3a9f62a2cd25d35bf1c3304b555c6c5a1577a967de5069429",
+      "decodedSha256": "dd528df7325125beef8e59b3d26379b6a0364894623ae4feb796eea8ce06117c",
+      "routes": 148,
+      "pieces": 153
+    },
+    {
+      "id": "-1:6",
+      "bounds": [
+        -4000,
+        24000,
+        0,
+        28000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-1_6-fb5542018b35.json.gz",
+      "bytes": 20910,
+      "decodedBytes": 87435,
+      "sha256": "fb5542018b3534e7e6ea3559d6eaf6a0c19e9d14f106f8b0bfc427248341187b",
+      "decodedSha256": "cb58102b9c82a9a0f924699dce7d6cec0693ea5e644a89abd43eb082dfe53f99",
+      "routes": 135,
+      "pieces": 139
+    },
+    {
+      "id": "-1:7",
+      "bounds": [
+        -4000,
+        28000,
+        0,
+        30000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/-1_7-034daac17c68.json.gz",
+      "bytes": 8409,
+      "decodedBytes": 31779,
+      "sha256": "034daac17c68bc8ccb2a9b668c1b9e0bdab74b7c5fca5ad32020e2fa6621b6d3",
+      "decodedSha256": "b8c50d261ce7029b1f47dff6b1517fb2d6333fbaacead38692b535b8350b2c14",
+      "routes": 38,
+      "pieces": 38
+    },
+    {
+      "id": "0:-8",
+      "bounds": [
+        0,
+        -30000,
+        4000,
+        -28000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/0_-8-956d0a9ebe6b.json.gz",
+      "bytes": 23797,
+      "decodedBytes": 113419,
+      "sha256": "956d0a9ebe6b6c87eb4876b5d3c218f9059300cfcbe34ba153ff253d3e395ce6",
+      "decodedSha256": "d87b6dac92ccb3a855a8f637f3751a5474e1a13b05c6a6efe27c99e6530b644a",
+      "routes": 251,
+      "pieces": 253
+    },
+    {
+      "id": "0:-7",
+      "bounds": [
+        0,
+        -28000,
+        4000,
+        -24000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/0_-7-001c5831f0d2.json.gz",
+      "bytes": 52312,
+      "decodedBytes": 247866,
+      "sha256": "001c5831f0d2ba3a0ca477c00fe67abc312a99cf257a9c27fc41ed24af701f05",
+      "decodedSha256": "ff8da5064dbce22e1bf8d65133ce67e2ffc5754c7fa89633e16b6dc89948dc3b",
+      "routes": 570,
+      "pieces": 576
+    },
+    {
+      "id": "0:-6",
+      "bounds": [
+        0,
+        -24000,
+        4000,
+        -20000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/0_-6-2e2181af4362.json.gz",
+      "bytes": 47532,
+      "decodedBytes": 251159,
+      "sha256": "2e2181af4362e37863fe3a609652dab5785acb483c45614dd23839b3bef7b04c",
+      "decodedSha256": "a6061c14a458643063a4ac152747e3cbbac7c530cc3bcc150a7b6259ba5acfe4",
+      "routes": 726,
+      "pieces": 726
+    },
+    {
+      "id": "0:-5",
+      "bounds": [
+        0,
+        -20000,
+        4000,
+        -16000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/0_-5-c70d78846da4.json.gz",
+      "bytes": 63567,
+      "decodedBytes": 350521,
+      "sha256": "c70d78846da4986292dbcdc70d8dc6bf19e32e0ce175bb754337bbb77ed214e8",
+      "decodedSha256": "7a35cc8e3072f753d2db3520e3fe485532c7324dc1a548d6bbc19d23f187da77",
+      "routes": 1037,
+      "pieces": 1043
+    },
+    {
+      "id": "0:-4",
+      "bounds": [
+        0,
+        -16000,
+        4000,
+        -12000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/0_-4-7024fabdee22.json.gz",
+      "bytes": 40013,
+      "decodedBytes": 212565,
+      "sha256": "7024fabdee22c511db0d60ac6d9169fa5cdb27cc42d529d0f7f211f2f79f0fea",
+      "decodedSha256": "9be6f21b9089bd5c693263f0d70190c0318d19f6b4cd24abbc2f7ba8184b4887",
+      "routes": 596,
+      "pieces": 598
+    },
+    {
+      "id": "0:-3",
+      "bounds": [
+        0,
+        -12000,
+        4000,
+        -8000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/0_-3-0f67cac7eaca.json.gz",
+      "bytes": 19144,
+      "decodedBytes": 98482,
+      "sha256": "0f67cac7eaca8581c02da673e4db72eff02e82f7b0d369299a161f28eb697316",
+      "decodedSha256": "fd83ffaf53562558f516185fef4642992a5e439e58eb9afd9d2d9567f37f61f3",
+      "routes": 252,
+      "pieces": 254
+    },
+    {
+      "id": "0:-1",
+      "bounds": [
+        0,
+        -4000,
+        4000,
+        0
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/0_-1-d492d6f3de4a.json.gz",
+      "bytes": 1334,
+      "decodedBytes": 4026,
+      "sha256": "d492d6f3de4a2def9ca05b413872bf4833713e170b7c434c235282d224447a0e",
+      "decodedSha256": "105fe7a3c495c1c6ed303eb655fb77bb388790602b7d40e89006589ef549b2f7",
+      "routes": 5,
+      "pieces": 5
+    },
+    {
+      "id": "0:0",
+      "bounds": [
+        0,
+        0,
+        4000,
+        4000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/0_0-92110e5f583c.json.gz",
+      "bytes": 21956,
+      "decodedBytes": 101693,
+      "sha256": "92110e5f583c110d133abf0d9c56a8e7c3652c91ce1080c7b2deb6c724ddc7ac",
+      "decodedSha256": "a9e5e25644e90312ac8d51863a073ac19e0e010964acfb9b0c4b78868a39ed84",
+      "routes": 208,
+      "pieces": 210
+    },
+    {
+      "id": "0:1",
+      "bounds": [
+        0,
+        4000,
+        4000,
+        8000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/0_1-df8d81be80fb.json.gz",
+      "bytes": 28156,
+      "decodedBytes": 121976,
+      "sha256": "df8d81be80fbfdf2096689f543829291d978c74aba845781ec1cfc0c8dca54f3",
+      "decodedSha256": "010012537098fc63e927f3d0a01ed5440378214c05e34669e31f53481896832e",
+      "routes": 200,
+      "pieces": 202
+    },
+    {
+      "id": "0:2",
+      "bounds": [
+        0,
+        8000,
+        4000,
+        12000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/0_2-99ac28de11f8.json.gz",
+      "bytes": 23813,
+      "decodedBytes": 98663,
+      "sha256": "99ac28de11f868ff283e2f94864941f41e95c11ab3d2a8a67e63078b610c0f4b",
+      "decodedSha256": "29cecf8e4cbae27d105dadf1410332d54130c2ba9c6b5c9e9e825eee534d8717",
+      "routes": 148,
+      "pieces": 149
+    },
+    {
+      "id": "0:3",
+      "bounds": [
+        0,
+        12000,
+        4000,
+        16000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/0_3-88bb45e7949f.json.gz",
+      "bytes": 23491,
+      "decodedBytes": 104651,
+      "sha256": "88bb45e7949f8341de207b01819b7e85fa2f4a55e51dff5af641ed42b9eeea87",
+      "decodedSha256": "3ff22ca180f150a5038a497f8e3d294d844a2dcdf2d09cfa565145da1be3405e",
+      "routes": 190,
+      "pieces": 190
+    },
+    {
+      "id": "0:4",
+      "bounds": [
+        0,
+        16000,
+        4000,
+        20000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/0_4-653a292a30b6.json.gz",
+      "bytes": 15126,
+      "decodedBytes": 59986,
+      "sha256": "653a292a30b6738158cc021942b5691872695368a46261b52d632bb4a435a344",
+      "decodedSha256": "1520b8e8e3b9c8e7da5b6b5bae06915837844dbe14ea3c2cc57878af4fb9fba2",
+      "routes": 78,
+      "pieces": 81
+    },
+    {
+      "id": "0:5",
+      "bounds": [
+        0,
+        20000,
+        4000,
+        24000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/0_5-99580a25ebe9.json.gz",
+      "bytes": 16481,
+      "decodedBytes": 71876,
+      "sha256": "99580a25ebe9607dc5fd4788ba6ab224dd7f77cbdb93821d26d2177f3cafb46e",
+      "decodedSha256": "49e01cdab3806b9519f29dbb95c3acb629a1f3d69d9c2433cf2dca624c988c59",
+      "routes": 135,
+      "pieces": 137
+    },
+    {
+      "id": "0:6",
+      "bounds": [
+        0,
+        24000,
+        4000,
+        28000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/0_6-0f4d2035180c.json.gz",
+      "bytes": 15684,
+      "decodedBytes": 78202,
+      "sha256": "0f4d2035180cbe939411284a59d2d0ca0903e882996745626a7b436d56093d02",
+      "decodedSha256": "85a2f49252978ee23a935432c248148d0004c3dd884368828a566f129184aff7",
+      "routes": 190,
+      "pieces": 191
+    },
+    {
+      "id": "0:7",
+      "bounds": [
+        0,
+        28000,
+        4000,
+        30000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/0_7-13c4aba451eb.json.gz",
+      "bytes": 7268,
+      "decodedBytes": 29563,
+      "sha256": "13c4aba451eb4670f8abc87f4a03b783f7970b19fae7b21a984b771e45c00782",
+      "decodedSha256": "fbb40794708fb6e494c3e45b0ba632b7bf44aef54a77326f8ada40808142cf81",
+      "routes": 52,
+      "pieces": 55
+    },
+    {
+      "id": "1:-8",
+      "bounds": [
+        4000,
+        -30000,
+        8000,
+        -28000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/1_-8-10b1d8fb662f.json.gz",
+      "bytes": 18774,
+      "decodedBytes": 84926,
+      "sha256": "10b1d8fb662f3301fdc084b4b50f8222a1a2a299ca7aa963f502c723949f4b18",
+      "decodedSha256": "72588d0ea46ec4f663aab8d857d5d91238e35f429ed127acb13844b1fe25a00c",
+      "routes": 171,
+      "pieces": 178
+    },
+    {
+      "id": "1:-7",
+      "bounds": [
+        4000,
+        -28000,
+        8000,
+        -24000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/1_-7-1f9a6be1a392.json.gz",
+      "bytes": 47201,
+      "decodedBytes": 234263,
+      "sha256": "1f9a6be1a3925ee69e093cf6349e8c21beca738b34a64cbd850a08b6ad740f38",
+      "decodedSha256": "00cb10cb6ad1e3830f9beba3f8b1af96badd505c148a7de984e09fed491008bc",
+      "routes": 584,
+      "pieces": 588
+    },
+    {
+      "id": "1:-6",
+      "bounds": [
+        4000,
+        -24000,
+        8000,
+        -20000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/1_-6-76de125b574f.json.gz",
+      "bytes": 51621,
+      "decodedBytes": 274898,
+      "sha256": "76de125b574fe388a3b2fcc2bbcfa5bd27f0ff959bdbf63398d80a5350a02832",
+      "decodedSha256": "45f94b10e868b6cb249c38257a99271473ee5b2526fbcf8d4c3af28c7e25ec8b",
+      "routes": 812,
+      "pieces": 812
+    },
+    {
+      "id": "1:-5",
+      "bounds": [
+        4000,
+        -20000,
+        8000,
+        -16000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/1_-5-a7f1ecaee130.json.gz",
+      "bytes": 65378,
+      "decodedBytes": 369873,
+      "sha256": "a7f1ecaee1303b38b4e1be8302eaac39f5d0f6f9da9a2498ca610b6ac82ba522",
+      "decodedSha256": "595e6230188d5eac2ecb4e45ba6332dae84a20379dc2b95048aa1f70cd9747bf",
+      "routes": 1128,
+      "pieces": 1132
+    },
+    {
+      "id": "1:-4",
+      "bounds": [
+        4000,
+        -16000,
+        8000,
+        -12000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/1_-4-083484c1b2a0.json.gz",
+      "bytes": 68306,
+      "decodedBytes": 368635,
+      "sha256": "083484c1b2a023dca1d9304d5a8581266b23935839686b69eb57edd63c3f2ddc",
+      "decodedSha256": "4433a176b91c636c5e14505794f30b961a72d6371774136cfce26e05ea828b05",
+      "routes": 1065,
+      "pieces": 1068
+    },
+    {
+      "id": "1:-3",
+      "bounds": [
+        4000,
+        -12000,
+        8000,
+        -8000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/1_-3-37291d6bd3c1.json.gz",
+      "bytes": 47608,
+      "decodedBytes": 245926,
+      "sha256": "37291d6bd3c1c62ad803a816599b938e1af048b192c0b1fe86d8b42d89ed8240",
+      "decodedSha256": "ce8f2651ae8fcc4f8a41cf1036bcd2d7d91047a031f99002a0cd7547076c8d7c",
+      "routes": 652,
+      "pieces": 656
+    },
+    {
+      "id": "1:-2",
+      "bounds": [
+        4000,
+        -8000,
+        8000,
+        -4000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/1_-2-c77146128b3a.json.gz",
+      "bytes": 27690,
+      "decodedBytes": 146873,
+      "sha256": "c77146128b3a421e1a1ce331c92df4f84f0c1e8a654658d06d7927f9f109acdd",
+      "decodedSha256": "ad5895180023473de24b2a27e10b1313d8a5ac3d8a6fdd738f08b5fc4d7c24a4",
+      "routes": 389,
+      "pieces": 391
+    },
+    {
+      "id": "1:-1",
+      "bounds": [
+        4000,
+        -4000,
+        8000,
+        0
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/1_-1-c6ca87e65721.json.gz",
+      "bytes": 12158,
+      "decodedBytes": 60218,
+      "sha256": "c6ca87e65721db172e289d476005ea799bc1a24ecd3cb3b3f06905fdca40418e",
+      "decodedSha256": "dc9e702e04b12ff602f11f95ca74d13bd716c8612927dfefceeda4772e0fe21e",
+      "routes": 149,
+      "pieces": 150
+    },
+    {
+      "id": "1:0",
+      "bounds": [
+        4000,
+        0,
+        8000,
+        4000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/1_0-9bd297e4f537.json.gz",
+      "bytes": 18672,
+      "decodedBytes": 93252,
+      "sha256": "9bd297e4f537f293f139d7e956ad82f3dbd0d55855ab7c754df19f5f46f5c201",
+      "decodedSha256": "2fa1239b1ae3018b0cc7ccd1581732b65cb073f0921d130a926037ae89d92fee",
+      "routes": 218,
+      "pieces": 218
+    },
+    {
+      "id": "1:1",
+      "bounds": [
+        4000,
+        4000,
+        8000,
+        8000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/1_1-97b674f42d28.json.gz",
+      "bytes": 17154,
+      "decodedBytes": 80696,
+      "sha256": "97b674f42d2868a4366f39aa7043cafb2b184541c17c2212cd576fbf2c086920",
+      "decodedSha256": "770bcf6e6b62825a9d6d837edae7a62e60b987a5ce84327837c0d2020f3778f1",
+      "routes": 176,
+      "pieces": 178
+    },
+    {
+      "id": "1:2",
+      "bounds": [
+        4000,
+        8000,
+        8000,
+        12000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/1_2-8eeb028325bc.json.gz",
+      "bytes": 13748,
+      "decodedBytes": 61590,
+      "sha256": "8eeb028325bcb5d6814629f696aa26e35e129f86869924e5bdadc70a714449f2",
+      "decodedSha256": "e5c748b56097f82af6cdefaafec5b70546e65bc8e985acf69e9a006fc2741e25",
+      "routes": 124,
+      "pieces": 124
+    },
+    {
+      "id": "1:3",
+      "bounds": [
+        4000,
+        12000,
+        8000,
+        16000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/1_3-56213316c3c8.json.gz",
+      "bytes": 11842,
+      "decodedBytes": 52520,
+      "sha256": "56213316c3c81c4300c9248e0dee9fe812d24a618cfa5c8a609d0b6248017229",
+      "decodedSha256": "76182581dda292cfb94fd2ef260dae33f1b3d0648553ec5d8b7e473b346278c1",
+      "routes": 105,
+      "pieces": 105
+    },
+    {
+      "id": "1:4",
+      "bounds": [
+        4000,
+        16000,
+        8000,
+        20000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/1_4-98576840c4a5.json.gz",
+      "bytes": 31144,
+      "decodedBytes": 148847,
+      "sha256": "98576840c4a525e38483da498a005b1c47b64fa18c4a1eacfd93e3af6383b29b",
+      "decodedSha256": "e41e0036f64940d43cf5d9b920d0e97256efb180e82c6f854a4bdc242a877f27",
+      "routes": 284,
+      "pieces": 286
+    },
+    {
+      "id": "1:5",
+      "bounds": [
+        4000,
+        20000,
+        8000,
+        24000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/1_5-be4d90e2eb97.json.gz",
+      "bytes": 18105,
+      "decodedBytes": 73579,
+      "sha256": "be4d90e2eb97ed643558752c8f30d07fd88424150319a205047baca41ecb39c6",
+      "decodedSha256": "5007837cf7de5d271a6e8aa1003b89dc38df698e4786c5772584579b10a35922",
+      "routes": 99,
+      "pieces": 101
+    },
+    {
+      "id": "1:6",
+      "bounds": [
+        4000,
+        24000,
+        8000,
+        28000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/1_6-ce464f38ba8c.json.gz",
+      "bytes": 11637,
+      "decodedBytes": 45393,
+      "sha256": "ce464f38ba8c00bb9fe4604a590f8467c7d5507242097b97dec272bf08d282f2",
+      "decodedSha256": "8512c9f7f0bbcdad333f20442d3a2564d98a32ac55db12d8cb758b486201bea1",
+      "routes": 52,
+      "pieces": 55
+    },
+    {
+      "id": "1:7",
+      "bounds": [
+        4000,
+        28000,
+        8000,
+        30000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/1_7-f4092e9e452e.json.gz",
+      "bytes": 6076,
+      "decodedBytes": 25735,
+      "sha256": "f4092e9e452e058a3d109f6bc9214ca94325aceed7d4849c90d1b9862c9a15ee",
+      "decodedSha256": "835dd365957178574674dc133b51483304cb6712a76a9e504fe6850efb583cd9",
+      "routes": 48,
+      "pieces": 48
+    },
+    {
+      "id": "2:-8",
+      "bounds": [
+        8000,
+        -30000,
+        12000,
+        -28000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/2_-8-f18c60bcfa02.json.gz",
+      "bytes": 17647,
+      "decodedBytes": 78071,
+      "sha256": "f18c60bcfa0270b3a987e3e6cb9276806032b02240e02e94971096a6b8cb10cb",
+      "decodedSha256": "4d66dde6bed81203e55e5524893289b6bb9e6536a8ed9d64441ddd370724bebb",
+      "routes": 142,
+      "pieces": 142
+    },
+    {
+      "id": "2:-7",
+      "bounds": [
+        8000,
+        -28000,
+        12000,
+        -24000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/2_-7-ad50e3445830.json.gz",
+      "bytes": 37811,
+      "decodedBytes": 187571,
+      "sha256": "ad50e344583058ff4e37db0af7162317c4db81a50527c85cacc6be26b7df70e1",
+      "decodedSha256": "ca526ebbe6e21c6511ce03cc8f6b226817f1e468b1a6a83c33d84917db524bf3",
+      "routes": 481,
+      "pieces": 482
+    },
+    {
+      "id": "2:-6",
+      "bounds": [
+        8000,
+        -24000,
+        12000,
+        -20000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/2_-6-ee84317e655e.json.gz",
+      "bytes": 47826,
+      "decodedBytes": 247601,
+      "sha256": "ee84317e655eb8a789f0fa86043a88642a1f10f6b3b54c61994913d9b6a377b0",
+      "decodedSha256": "ed32cca4036d64d3e1f6b21b200f8bdf95c7bd7299465223ed8da7695d585c0b",
+      "routes": 691,
+      "pieces": 695
+    },
+    {
+      "id": "2:-5",
+      "bounds": [
+        8000,
+        -20000,
+        12000,
+        -16000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/2_-5-acd72409d4b6.json.gz",
+      "bytes": 52013,
+      "decodedBytes": 273619,
+      "sha256": "acd72409d4b65a6d7abbd68565efbc1c6aec32777a8e7ad4a48ffa91674ab24b",
+      "decodedSha256": "6baae94e9f9fd6436ce970d8dd07302762c8dd8dd0055254fe04d432f9ffa048",
+      "routes": 773,
+      "pieces": 776
+    },
+    {
+      "id": "2:-4",
+      "bounds": [
+        8000,
+        -16000,
+        12000,
+        -12000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/2_-4-48d9f5fafe93.json.gz",
+      "bytes": 51290,
+      "decodedBytes": 257105,
+      "sha256": "48d9f5fafe93a1a1e460792508df74c9605ac710213b854afb8d18c59278b7d2",
+      "decodedSha256": "3da57ddfe19ad3fd79dda5e89f0e27097a807805da5a3148b9ef47d654d9e7c9",
+      "routes": 661,
+      "pieces": 667
+    },
+    {
+      "id": "2:-3",
+      "bounds": [
+        8000,
+        -12000,
+        12000,
+        -8000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/2_-3-6f9b64d4672a.json.gz",
+      "bytes": 55831,
+      "decodedBytes": 283434,
+      "sha256": "6f9b64d4672acd6bad481e643425dd9597d265b626a6ad8a187224a82e550148",
+      "decodedSha256": "8148d12933d22d428b3ef1cb10e4fa5aef2e6ab057dec4c7fdc5dea756777772",
+      "routes": 703,
+      "pieces": 707
+    },
+    {
+      "id": "2:-2",
+      "bounds": [
+        8000,
+        -8000,
+        12000,
+        -4000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/2_-2-b70de8813f2c.json.gz",
+      "bytes": 41523,
+      "decodedBytes": 215673,
+      "sha256": "b70de8813f2cd5be96c02df37621fddb720d8846174d6151826a0e46762f9eb5",
+      "decodedSha256": "4ced86d43acebb1679827654b221e898a906607eaa691676ed95a5ae0221e4b4",
+      "routes": 550,
+      "pieces": 553
+    },
+    {
+      "id": "2:-1",
+      "bounds": [
+        8000,
+        -4000,
+        12000,
+        0
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/2_-1-61a0dbe56d43.json.gz",
+      "bytes": 34673,
+      "decodedBytes": 182634,
+      "sha256": "61a0dbe56d43aad21cedf5b9db12ac5c05ed4b78351803769824fa7521a78693",
+      "decodedSha256": "d45043ea103e648e7f17d7121904db6e8dc06430534e29aee94ceaf1560ec58a",
+      "routes": 501,
+      "pieces": 501
+    },
+    {
+      "id": "2:0",
+      "bounds": [
+        8000,
+        0,
+        12000,
+        4000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/2_0-585e4f927894.json.gz",
+      "bytes": 25619,
+      "decodedBytes": 120854,
+      "sha256": "585e4f927894c8ec009d4480b792943516f462badb349b7cc257f76d88e83d43",
+      "decodedSha256": "4aadcd0e86aff75cfac680f0ea43541bdeb034e6b677b81e5a5f3650dafd6b20",
+      "routes": 253,
+      "pieces": 254
+    },
+    {
+      "id": "2:1",
+      "bounds": [
+        8000,
+        4000,
+        12000,
+        8000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/2_1-ff5bd86b6d91.json.gz",
+      "bytes": 27301,
+      "decodedBytes": 121613,
+      "sha256": "ff5bd86b6d915d1772e19ae0bbf202de92c2893a11353cfeb925744ae0d4ed09",
+      "decodedSha256": "825ae578bc8dc9576f7ee94e5e3ba45cd8d42b9c579d1d4bb86fd6ec713f398c",
+      "routes": 229,
+      "pieces": 230
+    },
+    {
+      "id": "2:2",
+      "bounds": [
+        8000,
+        8000,
+        12000,
+        12000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/2_2-06f6d6b14716.json.gz",
+      "bytes": 20626,
+      "decodedBytes": 88262,
+      "sha256": "06f6d6b14716f9f447b01783f4034ce037bd22ae316fb88a98f5a90561995d44",
+      "decodedSha256": "38053fdc5181c4c3d01d4814720350db5ea249eed9253f13717e8e97ac55398c",
+      "routes": 143,
+      "pieces": 144
+    },
+    {
+      "id": "2:3",
+      "bounds": [
+        8000,
+        12000,
+        12000,
+        16000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/2_3-5f02a5602863.json.gz",
+      "bytes": 19518,
+      "decodedBytes": 82672,
+      "sha256": "5f02a5602863b50a9c3dfc988254961ffc434c022e1c10c06e619ef392f1b81a",
+      "decodedSha256": "f2ee7f52253e5b09d56ba809eb0143f8a83d1c7a63dba9e5db0e8858511f6f9b",
+      "routes": 130,
+      "pieces": 130
+    },
+    {
+      "id": "2:4",
+      "bounds": [
+        8000,
+        16000,
+        12000,
+        20000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/2_4-0a43fd5c566c.json.gz",
+      "bytes": 27442,
+      "decodedBytes": 119319,
+      "sha256": "0a43fd5c566c46d097ba51feee9ae88cd36f178bedecc2531c6ddac1e8fe4016",
+      "decodedSha256": "e90a38a9857a039d50f538874e80121cfcb1f57c60c0715c5987e1e0d959080d",
+      "routes": 197,
+      "pieces": 198
+    },
+    {
+      "id": "2:5",
+      "bounds": [
+        8000,
+        20000,
+        12000,
+        24000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/2_5-34adbf7c4b54.json.gz",
+      "bytes": 16410,
+      "decodedBytes": 78262,
+      "sha256": "34adbf7c4b54274e951d6bdb2363c7d7e24af1c9fa6b2d46bcd7f2cc690155c1",
+      "decodedSha256": "7403b89a2a69b4af5c4b9ef75c6a007d1f997697b591e802917830281d3e2238",
+      "routes": 166,
+      "pieces": 168
+    },
+    {
+      "id": "2:6",
+      "bounds": [
+        8000,
+        24000,
+        12000,
+        28000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/2_6-05b3076298d3.json.gz",
+      "bytes": 19601,
+      "decodedBytes": 82153,
+      "sha256": "05b3076298d3842c8ce0068a73ef1b6e571c446186f29abcfa69929a2cb4c917",
+      "decodedSha256": "5d3e99e765ac26a494e057d7d5a81342ed48f785094c67bf1abd8e34e84b9171",
+      "routes": 123,
+      "pieces": 123
+    },
+    {
+      "id": "2:7",
+      "bounds": [
+        8000,
+        28000,
+        12000,
+        30000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/2_7-dc22d784e233.json.gz",
+      "bytes": 7878,
+      "decodedBytes": 30266,
+      "sha256": "dc22d784e2330e830a9a0323543eab3ec499f603c95cfcd43113155f842ffaa3",
+      "decodedSha256": "f7ed39eceeb8de3763cef1a3f5d3a83886d41ac7c40bfd48e1409e5d664ca0b0",
+      "routes": 40,
+      "pieces": 41
+    },
+    {
+      "id": "3:-8",
+      "bounds": [
+        12000,
+        -30000,
+        16000,
+        -28000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/3_-8-a8686f28e00e.json.gz",
+      "bytes": 13696,
+      "decodedBytes": 64726,
+      "sha256": "a8686f28e00efac5747b07ec7276a9527813b2831671fb134a1e5bc53a720997",
+      "decodedSha256": "3503ef9572e7998c3122a0cb2514d11bdee8da1e3310d75d5e7b3eaac92ac015",
+      "routes": 145,
+      "pieces": 146
+    },
+    {
+      "id": "3:-7",
+      "bounds": [
+        12000,
+        -28000,
+        16000,
+        -24000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/3_-7-29446ec4128f.json.gz",
+      "bytes": 37537,
+      "decodedBytes": 193177,
+      "sha256": "29446ec4128fafbe590b15e6daf0623684ac3dda094636988f08dcb8f98043d6",
+      "decodedSha256": "1289e4d913b5b8db647c9dcc8a9bf4f4fffc8102b6ba56aed9e94dac789d5ad5",
+      "routes": 503,
+      "pieces": 506
+    },
+    {
+      "id": "3:-6",
+      "bounds": [
+        12000,
+        -24000,
+        16000,
+        -20000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/3_-6-01b31bf161f1.json.gz",
+      "bytes": 37005,
+      "decodedBytes": 194814,
+      "sha256": "01b31bf161f164ac18c8f2d17007a4428b1dc2762826bdea2aedb1b0be2316f3",
+      "decodedSha256": "68fa773f5982d6f0ab58386e171c3151722d6766212ea19d74d8296ce05bf9ee",
+      "routes": 540,
+      "pieces": 542
+    },
+    {
+      "id": "3:-5",
+      "bounds": [
+        12000,
+        -20000,
+        16000,
+        -16000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/3_-5-f361a523e1f2.json.gz",
+      "bytes": 55994,
+      "decodedBytes": 282192,
+      "sha256": "f361a523e1f2f124e0df972342a102d3da0d22a4ee02b6ace054f8157dd20d1f",
+      "decodedSha256": "459ced0b72220cabd507dd00f4a6717992d54fd76ec8ac57654cfd2d6bc7edc8",
+      "routes": 722,
+      "pieces": 723
+    },
+    {
+      "id": "3:-4",
+      "bounds": [
+        12000,
+        -16000,
+        16000,
+        -12000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/3_-4-fff1e0da1b6b.json.gz",
+      "bytes": 41112,
+      "decodedBytes": 195419,
+      "sha256": "fff1e0da1b6b411b5ffd52800cb570da10e4465925ffa627966fa90dbf8ecfd9",
+      "decodedSha256": "66e5bd06c912574c944908968360fd6e5a4b0959416a7cbb2cd8b26177176bfc",
+      "routes": 439,
+      "pieces": 441
+    },
+    {
+      "id": "3:-3",
+      "bounds": [
+        12000,
+        -12000,
+        16000,
+        -8000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/3_-3-53462daadfe7.json.gz",
+      "bytes": 29477,
+      "decodedBytes": 152207,
+      "sha256": "53462daadfe74103f8b7d04cd5670899f35729bed28d38136b5837f1905e0b6b",
+      "decodedSha256": "daf1bec22783d0ec6782a45a8c4ad53a796d4644c696239deb702859b87106cb",
+      "routes": 399,
+      "pieces": 400
+    },
+    {
+      "id": "3:-2",
+      "bounds": [
+        12000,
+        -8000,
+        16000,
+        -4000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/3_-2-ccc03f5f55e7.json.gz",
+      "bytes": 29182,
+      "decodedBytes": 149300,
+      "sha256": "ccc03f5f55e7bffc1a60cc6966372353103456b494f438314152421bb28fe3eb",
+      "decodedSha256": "300a2ed55dbaf59933b320c878c90c8e9341ee86f3dcaabbcc7337b8346431f7",
+      "routes": 365,
+      "pieces": 366
+    },
+    {
+      "id": "3:-1",
+      "bounds": [
+        12000,
+        -4000,
+        16000,
+        0
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/3_-1-05c6ce99c057.json.gz",
+      "bytes": 42167,
+      "decodedBytes": 204146,
+      "sha256": "05c6ce99c057d54651f122714eca6e339261f0dd5ffc3d24eb536ab037f07e2b",
+      "decodedSha256": "f861d51d63d4c2191ae1c6dae38d7bc91e7b933d99a4a0e1052f1e7ff55707e6",
+      "routes": 452,
+      "pieces": 453
+    },
+    {
+      "id": "3:0",
+      "bounds": [
+        12000,
+        0,
+        16000,
+        4000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/3_0-16c1478d09e3.json.gz",
+      "bytes": 47980,
+      "decodedBytes": 227743,
+      "sha256": "16c1478d09e3e6a23ae45288c8ff9c30e5f737fcdc005e2621d815c42b9314c5",
+      "decodedSha256": "d475dd8fec86ae3a65a4fbc98e858cedcad3eea8c7e6dfc14ec22c3106d00028",
+      "routes": 516,
+      "pieces": 523
+    },
+    {
+      "id": "3:1",
+      "bounds": [
+        12000,
+        4000,
+        16000,
+        8000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/3_1-4d81012934fc.json.gz",
+      "bytes": 40450,
+      "decodedBytes": 186181,
+      "sha256": "4d81012934fcb0116cf628c49a2fa47859a80df26c7164f7ec6e0c0dd992fcfc",
+      "decodedSha256": "5fefbd14b551af9ac4478ca4dc18691eb2b0b42ec1b783adedf1cd1a8b29500d",
+      "routes": 357,
+      "pieces": 362
+    },
+    {
+      "id": "3:2",
+      "bounds": [
+        12000,
+        8000,
+        16000,
+        12000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/3_2-584ff7fca38e.json.gz",
+      "bytes": 26227,
+      "decodedBytes": 110536,
+      "sha256": "584ff7fca38e51b29b8e18fd6bf5aa52e167d137944fbc87de48fd4820a5e3a5",
+      "decodedSha256": "2574200265b04072696081400bac91701833caa7962a79119771833629a480f0",
+      "routes": 159,
+      "pieces": 164
+    },
+    {
+      "id": "3:3",
+      "bounds": [
+        12000,
+        12000,
+        16000,
+        16000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/3_3-f5fb01953563.json.gz",
+      "bytes": 15480,
+      "decodedBytes": 61793,
+      "sha256": "f5fb019535631ee4b6c43a6a706984af25a6c12f2aeb378de6e0ebdbe552106e",
+      "decodedSha256": "612eb05574faebc6df18b3baa80fce8368ffbe996f1b73215fe8c35fb7d8cabc",
+      "routes": 80,
+      "pieces": 83
+    },
+    {
+      "id": "3:4",
+      "bounds": [
+        12000,
+        16000,
+        16000,
+        20000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/3_4-d332ad684f7c.json.gz",
+      "bytes": 19346,
+      "decodedBytes": 78473,
+      "sha256": "d332ad684f7c066733f38b29467e7c86866763c9a9f71bb35225954cef3d0637",
+      "decodedSha256": "4996966d89e30753ad1301efc5802edb5b9202cc55e9b2fd2b6dc9d91f2a0115",
+      "routes": 94,
+      "pieces": 95
+    },
+    {
+      "id": "3:5",
+      "bounds": [
+        12000,
+        20000,
+        16000,
+        24000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/3_5-1a9141d6f4a8.json.gz",
+      "bytes": 17869,
+      "decodedBytes": 69654,
+      "sha256": "1a9141d6f4a89a92a0e1424058542bccc0eab198d668a2968372e2a8626c5ffb",
+      "decodedSha256": "94cbb3ebffb607d5d93176558220b4ccd1003db7bf0c8fb2301407484885031b",
+      "routes": 59,
+      "pieces": 61
+    },
+    {
+      "id": "3:6",
+      "bounds": [
+        12000,
+        24000,
+        16000,
+        28000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/3_6-1ab2eba825ff.json.gz",
+      "bytes": 14638,
+      "decodedBytes": 59235,
+      "sha256": "1ab2eba825ff21bcd532c790775044e87c74fab6fc4233d382507f31cde74a5e",
+      "decodedSha256": "b83f10098db6eda537698724e5e624330b4c2a8c91a51df0f821c45e848faacb",
+      "routes": 76,
+      "pieces": 77
+    },
+    {
+      "id": "3:7",
+      "bounds": [
+        12000,
+        28000,
+        16000,
+        30000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/3_7-447ffc609691.json.gz",
+      "bytes": 6230,
+      "decodedBytes": 21397,
+      "sha256": "447ffc60969197f4cf948c2d798491423e83ed29367bb703e5c18e5e504d0f00",
+      "decodedSha256": "73717e849db327a7fa287f02652e51ee39d7b168cdfbcda3bfd1c51487f03a92",
+      "routes": 8,
+      "pieces": 9
+    },
+    {
+      "id": "4:-8",
+      "bounds": [
+        16000,
+        -30000,
+        20000,
+        -28000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/4_-8-9239f6418843.json.gz",
+      "bytes": 11490,
+      "decodedBytes": 47242,
+      "sha256": "9239f64188439087a37841d8f82091788ea6f94ea849bd29f760a48eb1001244",
+      "decodedSha256": "0a150151d2c00d7149dc9aba246fdd85fb0c9a12c32b29d518fc611c575cd2ac",
+      "routes": 77,
+      "pieces": 77
+    },
+    {
+      "id": "4:-7",
+      "bounds": [
+        16000,
+        -28000,
+        20000,
+        -24000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/4_-7-15a1e042b949.json.gz",
+      "bytes": 18549,
+      "decodedBytes": 79543,
+      "sha256": "15a1e042b9493791125a8165d7275759261dc9fd8bcc914e1e8a9c62cebfcfea",
+      "decodedSha256": "66241b20e59ce5ff730b9e6e619fb68b7a5acc102d55363de0278d3a551c864e",
+      "routes": 139,
+      "pieces": 139
+    },
+    {
+      "id": "4:-6",
+      "bounds": [
+        16000,
+        -24000,
+        20000,
+        -20000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/4_-6-b838ac360a1c.json.gz",
+      "bytes": 33799,
+      "decodedBytes": 164231,
+      "sha256": "b838ac360a1ce2f22a64295b106c6d8d1e7ba7f6274a1a3131285b41504faf69",
+      "decodedSha256": "cc3c5c157f0d42a3bedf0b0c9430f87d31ffec3fa0c303769b075d1acae6c441",
+      "routes": 375,
+      "pieces": 377
+    },
+    {
+      "id": "4:-5",
+      "bounds": [
+        16000,
+        -20000,
+        20000,
+        -16000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/4_-5-f80e91136398.json.gz",
+      "bytes": 31347,
+      "decodedBytes": 149755,
+      "sha256": "f80e91136398561012cf032223bfb205af5d0fb5d3bfd1c4508b6203e69c50e4",
+      "decodedSha256": "b4dc1864371dc45d4857a7f473cd1208516daee0ef9c28c193b0a8737a05c5ee",
+      "routes": 341,
+      "pieces": 345
+    },
+    {
+      "id": "4:-4",
+      "bounds": [
+        16000,
+        -16000,
+        20000,
+        -12000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/4_-4-97d07315906b.json.gz",
+      "bytes": 35973,
+      "decodedBytes": 167602,
+      "sha256": "97d07315906b5a8bb6b5c52c3d6aff1550afaee2e60d972d679fed1d7af27afb",
+      "decodedSha256": "f90e91d566e51031e1aeddb78cafbc275b65d1f57f50500392d03ec44ad1ddc2",
+      "routes": 358,
+      "pieces": 359
+    },
+    {
+      "id": "4:-3",
+      "bounds": [
+        16000,
+        -12000,
+        20000,
+        -8000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/4_-3-81a7b09226c2.json.gz",
+      "bytes": 21049,
+      "decodedBytes": 94130,
+      "sha256": "81a7b09226c2268b7b4781e7ddfbf1f18e167edc2431907597c105e41d3b9138",
+      "decodedSha256": "6bee504c39791505e463c86b3cebf9833fa6bf110e7103c46e846bd5c8f058cc",
+      "routes": 187,
+      "pieces": 192
+    },
+    {
+      "id": "4:-2",
+      "bounds": [
+        16000,
+        -8000,
+        20000,
+        -4000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/4_-2-78e07aeef636.json.gz",
+      "bytes": 25419,
+      "decodedBytes": 107576,
+      "sha256": "78e07aeef6367977bd4d28adf2dd7507ec393a2584631e281e673c5d22cc06da",
+      "decodedSha256": "66bf6d488327b395804d5c6ceb3eb2f297e97062f6ae3a57d98f4a109f28f6f9",
+      "routes": 169,
+      "pieces": 170
+    },
+    {
+      "id": "4:-1",
+      "bounds": [
+        16000,
+        -4000,
+        20000,
+        0
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/4_-1-d3f407877af9.json.gz",
+      "bytes": 38668,
+      "decodedBytes": 174174,
+      "sha256": "d3f407877af95ef769efebf102b5456b33206fb63b85ec6e6941ef13bcd21edb",
+      "decodedSha256": "bc4108be006fae31ce7ffdf45f70b7e1565917f2c0a97516250cdc607bf5243a",
+      "routes": 289,
+      "pieces": 292
+    },
+    {
+      "id": "4:0",
+      "bounds": [
+        16000,
+        0,
+        20000,
+        4000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/4_0-6656c45a90c7.json.gz",
+      "bytes": 38018,
+      "decodedBytes": 173310,
+      "sha256": "6656c45a90c7f83e1aa80175f9f22dc7af641364d06742773db9c341faff41d9",
+      "decodedSha256": "92efad87ee99fc709bc1d30f45ef21297a55ea99f1abcdd81e49e2e14437daf2",
+      "routes": 344,
+      "pieces": 344
+    },
+    {
+      "id": "4:1",
+      "bounds": [
+        16000,
+        4000,
+        20000,
+        8000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/4_1-0f021e32fea8.json.gz",
+      "bytes": 38692,
+      "decodedBytes": 179645,
+      "sha256": "0f021e32fea826b59da459d5c1570c4e5b8156d81497d4d9c37add72072f6e48",
+      "decodedSha256": "8c6ef32145ae850baeb0abcc4806f8e3738865db0e5cb0bea7ebd0ca94b9e00c",
+      "routes": 377,
+      "pieces": 378
+    },
+    {
+      "id": "4:2",
+      "bounds": [
+        16000,
+        8000,
+        20000,
+        12000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/4_2-46d43aef1278.json.gz",
+      "bytes": 27222,
+      "decodedBytes": 126795,
+      "sha256": "46d43aef127842cb2bfc23159715d266d8a35b4a183014c9bd935e8e09e31334",
+      "decodedSha256": "4f772cb12c9317fb46c4b9e5d3fe3745576a4dadb8ef3fdb7cd731968e6d6680",
+      "routes": 267,
+      "pieces": 268
+    },
+    {
+      "id": "4:3",
+      "bounds": [
+        16000,
+        12000,
+        20000,
+        16000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/4_3-8789e8a1f2f7.json.gz",
+      "bytes": 26079,
+      "decodedBytes": 119967,
+      "sha256": "8789e8a1f2f77632efcc221f13050e24915274ae26043463ca82c828e9e848cf",
+      "decodedSha256": "a9a6ce8fe51635da9f235cb94cc3778cf358063882a97ba60c9d85dbde030990",
+      "routes": 228,
+      "pieces": 231
+    },
+    {
+      "id": "4:4",
+      "bounds": [
+        16000,
+        16000,
+        20000,
+        20000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/4_4-6afacfc5e15f.json.gz",
+      "bytes": 20358,
+      "decodedBytes": 83504,
+      "sha256": "6afacfc5e15f3b217fc22b40792c972242aa95efdeaa048426a99b43d22032a6",
+      "decodedSha256": "5de824ba21df0ca6480c492aec0d8c10f8e0e1b3051fc6d48e46f92bfae63a57",
+      "routes": 110,
+      "pieces": 111
+    },
+    {
+      "id": "4:5",
+      "bounds": [
+        16000,
+        20000,
+        20000,
+        24000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/4_5-9449cf0de0be.json.gz",
+      "bytes": 18806,
+      "decodedBytes": 74938,
+      "sha256": "9449cf0de0be6b74de5ceae2b2e252584d8d812fff3c8dd29fbc0f75b340613f",
+      "decodedSha256": "1cabc94220c888529c129226f9008e881c179302e831b6162f8d638adbd4819b",
+      "routes": 83,
+      "pieces": 84
+    },
+    {
+      "id": "4:6",
+      "bounds": [
+        16000,
+        24000,
+        20000,
+        28000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/4_6-225b3aa3a22a.json.gz",
+      "bytes": 14699,
+      "decodedBytes": 60929,
+      "sha256": "225b3aa3a22a5c4dc244416f6ff9a707b5bc2b1d9982e94bf3404ea00abd32f7",
+      "decodedSha256": "7da039134813a31bfd06b07b2d8b3b695dcf4925ae3766006ba1f269081d3862",
+      "routes": 84,
+      "pieces": 84
+    },
+    {
+      "id": "4:7",
+      "bounds": [
+        16000,
+        28000,
+        20000,
+        30000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/4_7-0232f3bea5c7.json.gz",
+      "bytes": 7398,
+      "decodedBytes": 27368,
+      "sha256": "0232f3bea5c756eba9f96b1d3c2f745032bb8efcb3775e62d41488fc067140f5",
+      "decodedSha256": "82b6a88ed3ff92aa9f2a8bc76cf3334e4a3d82dd5135568d7d701e8439af5561",
+      "routes": 21,
+      "pieces": 21
+    },
+    {
+      "id": "5:-8",
+      "bounds": [
+        20000,
+        -30000,
+        24000,
+        -28000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/5_-8-aeaac2a17232.json.gz",
+      "bytes": 11123,
+      "decodedBytes": 47312,
+      "sha256": "aeaac2a172324a694e812e458f8a722623b0aa43af23810a800d2c3a89e62ea6",
+      "decodedSha256": "f737aa155db3cf3660b6ca43b495c692b9c6cd87f342bcb9364ba6faa1453468",
+      "routes": 83,
+      "pieces": 86
+    },
+    {
+      "id": "5:-7",
+      "bounds": [
+        20000,
+        -28000,
+        24000,
+        -24000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/5_-7-137eb1e0ea54.json.gz",
+      "bytes": 22760,
+      "decodedBytes": 104302,
+      "sha256": "137eb1e0ea54c71e578b92412016b520d14f14e169d9de20f0f21d6a1e7b597a",
+      "decodedSha256": "f33a4899b08958d71d6f7f65dd8d2029e3c16a0e91fb2c900f0d513abb1301eb",
+      "routes": 200,
+      "pieces": 205
+    },
+    {
+      "id": "5:-6",
+      "bounds": [
+        20000,
+        -24000,
+        24000,
+        -20000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/5_-6-ff18e2d8cc92.json.gz",
+      "bytes": 25206,
+      "decodedBytes": 108724,
+      "sha256": "ff18e2d8cc92f8aa54d4020b0f3c7228e624cbddccf8875a7d651d51eb691007",
+      "decodedSha256": "8b7903661706822e9299921d66585478af452d76087030e97a64fc6c70e1ca79",
+      "routes": 175,
+      "pieces": 178
+    },
+    {
+      "id": "5:-5",
+      "bounds": [
+        20000,
+        -20000,
+        24000,
+        -16000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/5_-5-fd1d73fff929.json.gz",
+      "bytes": 27916,
+      "decodedBytes": 123626,
+      "sha256": "fd1d73fff929fc28879a9a2ccfa3c9d4848aef1cf32aad58671f3990fc9996f3",
+      "decodedSha256": "5b7ec3d2b9aac8401ba57474992906d644a163cd2dbd42d8b90030c669fa4492",
+      "routes": 237,
+      "pieces": 243
+    },
+    {
+      "id": "5:-4",
+      "bounds": [
+        20000,
+        -16000,
+        24000,
+        -12000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/5_-4-518e5169f959.json.gz",
+      "bytes": 25093,
+      "decodedBytes": 121479,
+      "sha256": "518e5169f959a69c491e1a2b2699014afec389c494e3b0d0b476944d6e6f82a9",
+      "decodedSha256": "d62cb3e583137f7f3b61c56e223153652d5a3052327fc93eb266a399df77b943",
+      "routes": 287,
+      "pieces": 290
+    },
+    {
+      "id": "5:-3",
+      "bounds": [
+        20000,
+        -12000,
+        24000,
+        -8000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/5_-3-c4952400c945.json.gz",
+      "bytes": 15504,
+      "decodedBytes": 70231,
+      "sha256": "c4952400c94554c5b8fad3798d4b24dc469f564d70f5570eb48fdbb0f25f9fe3",
+      "decodedSha256": "1c4de0d4f96066d696d0325440a82625aed354c6b04765f15518f474d6849531",
+      "routes": 141,
+      "pieces": 145
+    },
+    {
+      "id": "5:-2",
+      "bounds": [
+        20000,
+        -8000,
+        24000,
+        -4000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/5_-2-f3b9a64e5199.json.gz",
+      "bytes": 24452,
+      "decodedBytes": 104545,
+      "sha256": "f3b9a64e5199ff5bd86235cfa72b10a2b19020959cc09e8d698f4c3d1dc972f9",
+      "decodedSha256": "30cef4d7cc2bef8b75450db2e75704b136f562a1c95c910608da29430c2f39bf",
+      "routes": 177,
+      "pieces": 179
+    },
+    {
+      "id": "5:-1",
+      "bounds": [
+        20000,
+        -4000,
+        24000,
+        0
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/5_-1-8ec6d29a7cd7.json.gz",
+      "bytes": 27100,
+      "decodedBytes": 114718,
+      "sha256": "8ec6d29a7cd75d582f1264e9f9764664c0b8c735f75a398ebf33b095e0ed35f0",
+      "decodedSha256": "c93a619820b084d7249f2337327de1ace2f0d5464589cfa602e002bab159b255",
+      "routes": 172,
+      "pieces": 175
+    },
+    {
+      "id": "5:0",
+      "bounds": [
+        20000,
+        0,
+        24000,
+        4000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/5_0-d47213d1db7b.json.gz",
+      "bytes": 20873,
+      "decodedBytes": 89172,
+      "sha256": "d47213d1db7bc51022635cdaa2d5a6b4552564dce2462d5bed1e131a0e8cc751",
+      "decodedSha256": "b5e33d6fe275b928353798a456a9fdd6fd74c5019570dfb9a56f3ab92bb529f3",
+      "routes": 147,
+      "pieces": 153
+    },
+    {
+      "id": "5:1",
+      "bounds": [
+        20000,
+        4000,
+        24000,
+        8000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/5_1-be36ac64c38e.json.gz",
+      "bytes": 20090,
+      "decodedBytes": 92429,
+      "sha256": "be36ac64c38e60d8518fced4ded5d360ecb1266780c3b22644765a3264735108",
+      "decodedSha256": "9d84e1fca483028d93c2bd15caaec8f9389d56fe63bc0fdd360a9fd57f871a34",
+      "routes": 182,
+      "pieces": 186
+    },
+    {
+      "id": "5:2",
+      "bounds": [
+        20000,
+        8000,
+        24000,
+        12000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/5_2-6f690d9dcc8b.json.gz",
+      "bytes": 23499,
+      "decodedBytes": 100050,
+      "sha256": "6f690d9dcc8b9dd3112e8e716410ff8ba1cefb64ad09a8443e550e63a1c6b43e",
+      "decodedSha256": "a33c422786d6cc9e8310f7e89d0998e027ace8a6b593da9af728e079c6e2da47",
+      "routes": 153,
+      "pieces": 153
+    },
+    {
+      "id": "5:3",
+      "bounds": [
+        20000,
+        12000,
+        24000,
+        16000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/5_3-ece957547654.json.gz",
+      "bytes": 21712,
+      "decodedBytes": 95845,
+      "sha256": "ece9575476545735c5155438ef358da72c98ffc8865ca769310bab9c577bd06f",
+      "decodedSha256": "eb93ab084380caf3b9266622688160ec43b03edfc7b70f668a53051cb112aab6",
+      "routes": 170,
+      "pieces": 172
+    },
+    {
+      "id": "5:4",
+      "bounds": [
+        20000,
+        16000,
+        24000,
+        20000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/5_4-14a2c5e14274.json.gz",
+      "bytes": 16381,
+      "decodedBytes": 68271,
+      "sha256": "14a2c5e14274dbccc5e0a5808d14f7eefd59579fe933df080a210c99251c6244",
+      "decodedSha256": "65eddc0c7fdb068cd3f0a89b1840c3cd94b32ee3525e87c6352ae797905793d1",
+      "routes": 94,
+      "pieces": 96
+    },
+    {
+      "id": "5:5",
+      "bounds": [
+        20000,
+        20000,
+        24000,
+        24000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/5_5-09d8753d8b46.json.gz",
+      "bytes": 21763,
+      "decodedBytes": 91326,
+      "sha256": "09d8753d8b4662ac7eb2b4463da739d9150210c810f49a94d9eec2487026fae7",
+      "decodedSha256": "55be85b7bfbaa73a2dc57239cf91aceb796119a7025a42c41b59d262431e0c31",
+      "routes": 139,
+      "pieces": 143
+    },
+    {
+      "id": "5:6",
+      "bounds": [
+        20000,
+        24000,
+        24000,
+        28000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/5_6-a871b98d38d8.json.gz",
+      "bytes": 10421,
+      "decodedBytes": 47782,
+      "sha256": "a871b98d38d8815b1e5375eb8e9ee70a35967e00ef7bd7fa185fa8f5f7155faa",
+      "decodedSha256": "1811c0ba66d180132f280b8fe24ac29de5f1f15b368a02d01acd1aea52cf5952",
+      "routes": 95,
+      "pieces": 95
+    },
+    {
+      "id": "5:7",
+      "bounds": [
+        20000,
+        28000,
+        24000,
+        30000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/5_7-123d549f7dde.json.gz",
+      "bytes": 5834,
+      "decodedBytes": 24217,
+      "sha256": "123d549f7dde38738edee7b00238aef2e397017db5c48e8fb694345705636301",
+      "decodedSha256": "3e7f439558eb4e0a887d15e3ca1aea5dff3065144d3bccca390c56eb15916bee",
+      "routes": 38,
+      "pieces": 39
+    },
+    {
+      "id": "6:-8",
+      "bounds": [
+        24000,
+        -30000,
+        28000,
+        -28000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/6_-8-f50b7c9420ad.json.gz",
+      "bytes": 12833,
+      "decodedBytes": 52960,
+      "sha256": "f50b7c9420ad3b9f122001b8e5ba107339e2248adc910e32fd5a2687444d9b09",
+      "decodedSha256": "7f417bd6ab004ec1ebd9c0c62327d583bbc3f57c72ef603f637d48204c95f857",
+      "routes": 81,
+      "pieces": 82
+    },
+    {
+      "id": "6:-7",
+      "bounds": [
+        24000,
+        -28000,
+        28000,
+        -24000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/6_-7-de3c5ed29d56.json.gz",
+      "bytes": 20172,
+      "decodedBytes": 85445,
+      "sha256": "de3c5ed29d56f5572b80e89be6456c40e1041743bde5721ac6c2a541283b8976",
+      "decodedSha256": "a045344dc3852acb8e83fcd237f9546ffaecf1e96fce094d35fb4f736cab4578",
+      "routes": 142,
+      "pieces": 143
+    },
+    {
+      "id": "6:-6",
+      "bounds": [
+        24000,
+        -24000,
+        28000,
+        -20000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/6_-6-2d611eedd28b.json.gz",
+      "bytes": 18758,
+      "decodedBytes": 77653,
+      "sha256": "2d611eedd28bc6035c44af840ec4a410af55f71a193ea87049b34bc418173b21",
+      "decodedSha256": "b4897e02aec582446f894d5472a44248756aad8f11df9c7a7363146c932a1010",
+      "routes": 127,
+      "pieces": 130
+    },
+    {
+      "id": "6:-5",
+      "bounds": [
+        24000,
+        -20000,
+        28000,
+        -16000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/6_-5-98cc1f96caca.json.gz",
+      "bytes": 28798,
+      "decodedBytes": 145933,
+      "sha256": "98cc1f96caca7ab046fd1b847728de03f310f339bb447a72cc48b0d7ab7b08e7",
+      "decodedSha256": "199f0c228079b3f446c4cea41b78ac1be49a11092af45d790eeb63114f474421",
+      "routes": 367,
+      "pieces": 369
+    },
+    {
+      "id": "6:-4",
+      "bounds": [
+        24000,
+        -16000,
+        28000,
+        -12000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/6_-4-9fe8b4a85b0c.json.gz",
+      "bytes": 20908,
+      "decodedBytes": 107744,
+      "sha256": "9fe8b4a85b0c850d9e129006c88234360f2d328db0dd3dbfd0eea7072dae1664",
+      "decodedSha256": "04c44a9ce5f64db457045d2682735e58aa8b750390352b0023c3c985660dece4",
+      "routes": 278,
+      "pieces": 278
+    },
+    {
+      "id": "6:-3",
+      "bounds": [
+        24000,
+        -12000,
+        28000,
+        -8000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/6_-3-2219b74c8116.json.gz",
+      "bytes": 14977,
+      "decodedBytes": 70616,
+      "sha256": "2219b74c8116cb5ed665bc2acaaea61d24ad61417cba001ba65edbdc73c41b49",
+      "decodedSha256": "13f92b516380d170820edcb33301289114898de283f96e152bfc81fd4689dbae",
+      "routes": 162,
+      "pieces": 162
+    },
+    {
+      "id": "6:-2",
+      "bounds": [
+        24000,
+        -8000,
+        28000,
+        -4000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/6_-2-730a2f793a92.json.gz",
+      "bytes": 16724,
+      "decodedBytes": 67906,
+      "sha256": "730a2f793a921fc08399671c68142ae19342491b885024c18c5417493bb1bbed",
+      "decodedSha256": "16a1be3db4f2fe3560ca7870dc1d980218b665c115234c0d78c1c8be3d806511",
+      "routes": 108,
+      "pieces": 108
+    },
+    {
+      "id": "6:-1",
+      "bounds": [
+        24000,
+        -4000,
+        28000,
+        0
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/6_-1-6dbef7540a2c.json.gz",
+      "bytes": 36218,
+      "decodedBytes": 160023,
+      "sha256": "6dbef7540a2c75e326e28792d563ab3b617de4ec45f7916655ccefec2e80bf8e",
+      "decodedSha256": "1ea7233671eb500761714477326ada5bb48f19e83cf8e029f68456ac5c90acdf",
+      "routes": 284,
+      "pieces": 284
+    },
+    {
+      "id": "6:0",
+      "bounds": [
+        24000,
+        0,
+        28000,
+        4000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/6_0-76464b3c7907.json.gz",
+      "bytes": 25671,
+      "decodedBytes": 104542,
+      "sha256": "76464b3c7907b06b988a2b0d5762e6e456cc24a87eb40b3c18cc93277f05d4f4",
+      "decodedSha256": "16829bb97e4262af6916b3f61c1495ab2dfb13099e22ca408ed958230c7e30d3",
+      "routes": 137,
+      "pieces": 139
+    },
+    {
+      "id": "6:1",
+      "bounds": [
+        24000,
+        4000,
+        28000,
+        8000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/6_1-b10b4a1895ed.json.gz",
+      "bytes": 24124,
+      "decodedBytes": 103044,
+      "sha256": "b10b4a1895ed6875c43c61507ebfef7ff7a196fecf698c96f518af2b72265035",
+      "decodedSha256": "9fce7f29efba41a221ffe048b14560e38f61ba900978ee2cd77c1c904859e951",
+      "routes": 155,
+      "pieces": 157
+    },
+    {
+      "id": "6:2",
+      "bounds": [
+        24000,
+        8000,
+        28000,
+        12000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/6_2-956eb1ae2199.json.gz",
+      "bytes": 21585,
+      "decodedBytes": 88773,
+      "sha256": "956eb1ae2199a3b04e3a8903d64bbf67af0a1ef0d1e8fce276caeecc686f51ce",
+      "decodedSha256": "6cd9084f1d1263d5dd677627f7e018d2abf8e3991c2a057fcb6b717cb6eaa4fd",
+      "routes": 118,
+      "pieces": 121
+    },
+    {
+      "id": "6:3",
+      "bounds": [
+        24000,
+        12000,
+        28000,
+        16000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/6_3-5ee6aab28c2e.json.gz",
+      "bytes": 17777,
+      "decodedBytes": 74838,
+      "sha256": "5ee6aab28c2edb0a22dc3a113d3599f9dd644d675539055953a68a0a0d3d7eb2",
+      "decodedSha256": "9c91361ae0a8dc44ac3e3aadab68487b9fc7c73b92bb109ad12ca6d95c55fb93",
+      "routes": 112,
+      "pieces": 114
+    },
+    {
+      "id": "6:4",
+      "bounds": [
+        24000,
+        16000,
+        28000,
+        20000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/6_4-68b42609ee4b.json.gz",
+      "bytes": 20704,
+      "decodedBytes": 82701,
+      "sha256": "68b42609ee4bb525ced9afacf62fa853fd26032c8427390cc1fd47730f95da38",
+      "decodedSha256": "72118c173990bd6b86c13fdaf9fbf6003d7af5241e97ba3e7bdee96ff8b22c12",
+      "routes": 100,
+      "pieces": 100
+    },
+    {
+      "id": "6:5",
+      "bounds": [
+        24000,
+        20000,
+        28000,
+        24000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/6_5-00fb34edd434.json.gz",
+      "bytes": 18673,
+      "decodedBytes": 72246,
+      "sha256": "00fb34edd434ab268760e7111e63737a428a23375ed498f12ae0c175bb1dce85",
+      "decodedSha256": "59ee5375c3d3e47946cde3ff9ccb68368a24f31979702270271945431e5b7d4d",
+      "routes": 68,
+      "pieces": 72
+    },
+    {
+      "id": "6:6",
+      "bounds": [
+        24000,
+        24000,
+        28000,
+        28000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/6_6-f7b716f73a15.json.gz",
+      "bytes": 12553,
+      "decodedBytes": 50199,
+      "sha256": "f7b716f73a152ee4107297872b6918ad309abb3aff5130e7fe624203b239f1d7",
+      "decodedSha256": "6604bd0297806a8b4ffde872262feb4123e85f03e9e6b720e97388349ad87f94",
+      "routes": 63,
+      "pieces": 65
+    },
+    {
+      "id": "6:7",
+      "bounds": [
+        24000,
+        28000,
+        28000,
+        30000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/6_7-1e7ea76a28dc.json.gz",
+      "bytes": 8149,
+      "decodedBytes": 34176,
+      "sha256": "1e7ea76a28dca0c631a4984e777ebcdcb048362b90248b41b2de9f10809f0bf8",
+      "decodedSha256": "d1e5f202cd9bcf09b7df9559e114cb38d3475bb1098f065dae22403fb7fa603d",
+      "routes": 51,
+      "pieces": 51
+    },
+    {
+      "id": "7:-8",
+      "bounds": [
+        28000,
+        -30000,
+        30000,
+        -28000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/7_-8-ecdb0a06ccc3.json.gz",
+      "bytes": 6623,
+      "decodedBytes": 24699,
+      "sha256": "ecdb0a06ccc3e80e2eea50e8719ea6af991c9ccf9df1954030c181ba1dbca9e5",
+      "decodedSha256": "bfa02581ac8c789f7eb292d2fd38c94d4bfd82efe54e369253caee734ee6e1e7",
+      "routes": 27,
+      "pieces": 28
+    },
+    {
+      "id": "7:-7",
+      "bounds": [
+        28000,
+        -28000,
+        30000,
+        -24000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/7_-7-dca1d7d2cb39.json.gz",
+      "bytes": 11919,
+      "decodedBytes": 51931,
+      "sha256": "dca1d7d2cb39687be9944fa4737813385000e21733060cd48d432cd27487b9ff",
+      "decodedSha256": "90bb7939793911b0e5a353863903f0e56d401cc448c268e37131a725e580f498",
+      "routes": 103,
+      "pieces": 104
+    },
+    {
+      "id": "7:-6",
+      "bounds": [
+        28000,
+        -24000,
+        30000,
+        -20000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/7_-6-97994288e977.json.gz",
+      "bytes": 15448,
+      "decodedBytes": 76237,
+      "sha256": "97994288e97713e9784cd97c0e388218d70fbdb41b72e174a3f8801dce19e5b2",
+      "decodedSha256": "4383007dd0a0f31e4e7312cc8d11f5e60815d30eb4e21cfccaa0edf99a3e507e",
+      "routes": 181,
+      "pieces": 182
+    },
+    {
+      "id": "7:-5",
+      "bounds": [
+        28000,
+        -20000,
+        30000,
+        -16000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/7_-5-a3abaa28db5a.json.gz",
+      "bytes": 12271,
+      "decodedBytes": 56254,
+      "sha256": "a3abaa28db5a7dd89745e39b8b2710ec8a78f2713f791540c3650c557d796065",
+      "decodedSha256": "cab5ffd6eb4647692e80c78b64c515694a76283a04bef6c9ebe67a9b5ef81142",
+      "routes": 117,
+      "pieces": 121
+    },
+    {
+      "id": "7:-4",
+      "bounds": [
+        28000,
+        -16000,
+        30000,
+        -12000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/7_-4-a3ac5037cca1.json.gz",
+      "bytes": 15556,
+      "decodedBytes": 68778,
+      "sha256": "a3ac5037cca14e9180b2f4167621ca53a37da8119fb325ec4f75999a8780ae66",
+      "decodedSha256": "767fbd0187cae66af1e11cdaf9eea66dd57c5c55d10dd4a82cd81b10a621cf21",
+      "routes": 125,
+      "pieces": 126
+    },
+    {
+      "id": "7:-3",
+      "bounds": [
+        28000,
+        -12000,
+        30000,
+        -8000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/7_-3-2bfb0ed3d031.json.gz",
+      "bytes": 12636,
+      "decodedBytes": 49528,
+      "sha256": "2bfb0ed3d0311f01762adca7e3f2128d84e259d3bb0b32398c625f77df214f16",
+      "decodedSha256": "bfd22d17c5f8d31d14829c4817786c218bd533a30cc7273109e205612635bb1b",
+      "routes": 48,
+      "pieces": 48
+    },
+    {
+      "id": "7:-2",
+      "bounds": [
+        28000,
+        -8000,
+        30000,
+        -4000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/7_-2-184f2e0c9fb0.json.gz",
+      "bytes": 15273,
+      "decodedBytes": 60324,
+      "sha256": "184f2e0c9fb0ea7030933dddd6119a18f69c2c420934926acc9516c23efac1d8",
+      "decodedSha256": "7c52301ce8707624eda184b5f6ffe6beba02c35e369f8451da36984b5f0bd486",
+      "routes": 63,
+      "pieces": 64
+    },
+    {
+      "id": "7:-1",
+      "bounds": [
+        28000,
+        -4000,
+        30000,
+        0
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/7_-1-a86ddc666d67.json.gz",
+      "bytes": 25158,
+      "decodedBytes": 98699,
+      "sha256": "a86ddc666d67150ed74b58447c870977435577ca9ae5baee390c971920a211a7",
+      "decodedSha256": "7d4762e8d3a00e034e8398220ac93d6ea73b2ae9d91cb2a6e7a05372b6d11011",
+      "routes": 88,
+      "pieces": 91
+    },
+    {
+      "id": "7:0",
+      "bounds": [
+        28000,
+        0,
+        30000,
+        4000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/7_0-3ba06f447246.json.gz",
+      "bytes": 16674,
+      "decodedBytes": 66601,
+      "sha256": "3ba06f447246b0ddb863ec63bb9a5632b1b7c3b97356dfc0242e8462df9d0000",
+      "decodedSha256": "5a4af754621e7977af5f76d66d0d149396eb83384bc6a84adb12ecb6adb54a22",
+      "routes": 61,
+      "pieces": 65
+    },
+    {
+      "id": "7:1",
+      "bounds": [
+        28000,
+        4000,
+        30000,
+        8000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/7_1-2a420f3cd60b.json.gz",
+      "bytes": 17105,
+      "decodedBytes": 66271,
+      "sha256": "2a420f3cd60b529dc6a0b252b50093b3a96418a1af49e23472487540f5055688",
+      "decodedSha256": "8ee31200d36365db144944d317070d6d06ffe825734fdbb949fa91d6c4391e1f",
+      "routes": 54,
+      "pieces": 56
+    },
+    {
+      "id": "7:2",
+      "bounds": [
+        28000,
+        8000,
+        30000,
+        12000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/7_2-26cc6f8773eb.json.gz",
+      "bytes": 15437,
+      "decodedBytes": 57636,
+      "sha256": "26cc6f8773ebe9c56c73ba69e8c46db41ab783e3e4b0d60a87e14b17455e2a50",
+      "decodedSha256": "095593fb679d7e4f814646e0bbc34fd80ad44e6974521e234763b61cae2ee231",
+      "routes": 28,
+      "pieces": 30
+    },
+    {
+      "id": "7:3",
+      "bounds": [
+        28000,
+        12000,
+        30000,
+        16000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/7_3-e6bd63fe8226.json.gz",
+      "bytes": 14633,
+      "decodedBytes": 52940,
+      "sha256": "e6bd63fe822689fa0c812b445b8896eb76877116abdfba17357a1eb98493e3e8",
+      "decodedSha256": "df691f425fa9d48f1c03f690a22de71aea30047dad64ae4fefbf18d18e53bb66",
+      "routes": 18,
+      "pieces": 19
+    },
+    {
+      "id": "7:4",
+      "bounds": [
+        28000,
+        16000,
+        30000,
+        20000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/7_4-1cc20c3ff23a.json.gz",
+      "bytes": 11847,
+      "decodedBytes": 44328,
+      "sha256": "1cc20c3ff23a66e373854b9b09ac03286adebfbdf1e6eee7425f44e16a93286f",
+      "decodedSha256": "b075bd539e86c7c68b25c4179970e383ff5c42335718b60d6c0454a37cfe0cd2",
+      "routes": 26,
+      "pieces": 27
+    },
+    {
+      "id": "7:5",
+      "bounds": [
+        28000,
+        20000,
+        30000,
+        24000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/7_5-93000155b590.json.gz",
+      "bytes": 9703,
+      "decodedBytes": 35888,
+      "sha256": "93000155b5904c6b3dc1be793802dc6eb88a0740f46ea50a99ded1c97bfe8d01",
+      "decodedSha256": "c7ee73b1985af36610bcefbe4443b5caf0463b92ff8fac5ac6a10524b1711d2a",
+      "routes": 20,
+      "pieces": 20
+    },
+    {
+      "id": "7:6",
+      "bounds": [
+        28000,
+        24000,
+        30000,
+        28000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/7_6-70724ee8c998.json.gz",
+      "bytes": 4564,
+      "decodedBytes": 16176,
+      "sha256": "70724ee8c9981826251dd8bd4c848187bbaa7968faef24ace1ea31ce0ce96a59",
+      "decodedSha256": "c67ef50af9abdd58259b337feed990745c383be3a722202d6c3f4d023bf36c10",
+      "routes": 8,
+      "pieces": 9
+    },
+    {
+      "id": "7:7",
+      "bounds": [
+        28000,
+        28000,
+        30000,
+        30000
+      ],
+      "path": "assets/cities/shuangliu/traffic-region-v1/7_7-b08ec18fa63a.json.gz",
+      "bytes": 5686,
+      "decodedBytes": 19693,
+      "sha256": "b08ec18fa63a656814a025d7c9bd309969f15c6b2b6cc4a9d7f28930ec3435dd",
+      "decodedSha256": "70e907d1a30a6df11237b55a25b4d5779dae4bd612bc800f99ef60664e5bb171",
+      "routes": 2,
+      "pieces": 2
+    }
+  ],
+  "counts": {
+    "primary": 2093,
+    "primary_link": 476,
+    "secondary": 2640,
+    "trunk": 1460,
+    "unclassified": 9375,
+    "residential": 9804,
+    "tertiary": 5304,
+    "motorway": 899,
+    "motorway_link": 1135,
+    "service": 7027,
+    "trunk_link": 1222,
+    "living_street": 821,
+    "secondary_link": 739,
+    "tertiary_link": 844
+  },
+  "provenance": {
+    "source": "https://download.geofabrik.de/asia/china/sichuan.html",
+    "sha256": "cb733a88c9249121c882a149dbdc581e31f4a9a7e510e89a220c8f90eba038b1",
+    "snapshot": "2026-11-30 cached extract",
+    "license": "ODbL-1.0",
+    "attribution": "© OpenStreetMap contributors",
+    "estimates": "Source motor roads; missing lanes/speeds/widths and bridge clearances use the airport traffic defaults. Regional flow is estimated visual traffic, not measured demand. Original full way identities and distance intervals avoid resetting routes at tile seams."
+  },
+  "identity": "1172f9cf0c80142eb64a2192473aeb007883458e4f48baca3b08f6cdd231291a"
+}

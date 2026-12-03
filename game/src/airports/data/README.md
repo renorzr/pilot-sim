@@ -114,4 +114,8 @@ silhouettes; normal gameplay and builds use the bundled file.
 
 [Regional woodland scenery](WOODLANDS.md) describes shared source-mapped forests, estimated tree placement, persistent arrays and contact/LOD behavior.
 
-Public roads and moving vehicle traffic at all six airports: [source, estimates, runtime and cache notes](ROAD-TRAFFIC.md).
+Public roads and moving vehicle traffic at all eight airports: [source, estimates, runtime and cache notes](ROAD-TRAFFIC.md).
+
+[Chengdu Shuangliu](SHUANGLIU.md) documents the operational CTU airport, shared Sichuan historical scenery, city pack and rebuild sources.
+
+Shanghai Hongqiao/Pudong share attributed OSM/OurAirports/Mapzen and Copernicus Sentinel-2 derivatives; source dates, licenses, estimates and rebuilding are documented in [Shanghai source notes](SHANGHAI.md).

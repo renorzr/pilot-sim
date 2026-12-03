@@ -1,3 +1,7 @@
+import runwayRadio from './runway-catalogue.json' with {type:'json'};
+import {airportBaseId,airportOf} from '../airports/registry.js';
+import {sichuanClip,sichuanClipUrl}from'../history/sichuan/media.js';
+import {qf32Clip,qf32ClipUrl}from'../history/qf32/media.js';
 import {AIRPORT_RADIO,RADIO_PACKS} from './radio-packs.js';
 import voiceVersion from './voice-version.json' with {type:'json'};
 import {emergencyLevels,emergencyPriority,createEmergencyMonitor} from './emergency.js';
@@ -12,8 +16,9 @@ import {chooseRadioVoices,radioVoiceFor,voiceClip} from './pilot-voices.js';
 import {historicalClip,historicalClipUrl} from '../history/media.js';
 import {radioPhrasePlan} from './phrases.js';
 const dialogue=(s,key)=>{
+ const airport=airportOf(s),runway=airport.runway.id.replace(/^(\d)([LRC]?)$/,'0$1$2'),dynamic=airport.baseAirportId&&!s.historical&&!s.qf32&&!s.sichuan?runwayRadio.scripts[runway]:null;if(dynamic?.zh[key])return{lines:dynamic.zh[key],prefix:`rwy-${runway.toLowerCase()}-`};
  if(s.airline&&RADIO_PACKS.airline.zh[key])return{lines:RADIO_PACKS.airline.zh[key],prefix:'airline-'};
- const pack=AIRPORT_RADIO[s.airportId];if(pack?.zh[key])return{lines:pack.zh[key],prefix:s.airportId+'-'};
+ const pack=AIRPORT_RADIO[airportBaseId(s)];if(pack?.zh[key])return{lines:pack.zh[key],prefix:airportBaseId(s)+'-'};
  if(s.ground&&RADIO_PACKS.ground.zh[key])return{lines:RADIO_PACKS.ground.zh[key],prefix:'ground-'};
  return{lines:script[key],prefix:''};
 };
@@ -25,6 +30,8 @@ export function createRadio({airportId,destinationId,towerVoices={},destinationT
  return{language:'zh',...pair,towerVoices:controllers,fired:{},pending:[],active:null,readyAt:0,sequence:0,history:[],emergency:null,monitor:createEmergencyMonitor()};
 }
 export const radioClipDuration=(id,language,voice=null)=>{
+ if(id.startsWith('sichuan-'))return(sichuanClip(id,language)?.duration??5)+.2;
+ if(id.startsWith('qf32-'))return(qf32Clip(id,language)?.duration??5)+.2;
  if(id.startsWith('us1549-'))return(historicalClip(id,language,voice)?.duration??5)+.2;
  const phrase=radioPhrasePlan(id,language,voice);if(phrase)return phrase.budget+.2;
  const selected=language==='zh'?voiceClip(voice,id):null;
@@ -82,6 +89,8 @@ export function calloutClip(text=''){
 let speechVersion=0;for(const char of JSON.stringify(script)+JSON.stringify(durations))speechVersion=(Math.imul(speechVersion,31)+char.charCodeAt(0))>>>0;
 let englishSpeechVersion=0;for(const char of JSON.stringify(englishScript)+JSON.stringify(englishDurations))englishSpeechVersion=(Math.imul(englishSpeechVersion,31)+char.charCodeAt(0))>>>0;
 export const clipUrl=(id,language='zh',voice=null,variant='radio')=>{
+ if(id.startsWith('sichuan-'))return sichuanClipUrl(id,language);
+ if(id.startsWith('qf32-'))return qf32ClipUrl(id,language);
  if(id.startsWith('us1549-'))return historicalClipUrl(id,language,voice);
  const composed=radioPhrasePlan(id,language,voice);if(composed?.source.kind==='assembled')return siteUrl(`${composed.source.file}?v=${composed.source.sha256.slice(0,16)}`);
  const selected=language==='zh'&&!id.startsWith('call-')?voiceClip(voice,id):null;

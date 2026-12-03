@@ -9,6 +9,7 @@ import {updateRadio} from '../comms/radio.js';
 import {queueHistoricalOpening,historicalOpeningSeconds} from './media.js';
 function visualCopy(s){const{checkpoint,...state}=s;return structuredClone(state);}
 export const HISTORICAL_STRIKE_HOLD_SECONDS=2;
+export function historicalPresentationView(p){if(!p?.active)return null;return p.kind==='sichuan-intro'&&p.elapsed>=(p.cockpitAt??4)?'cockpit':'exterior';}
 function normalStep(v){
  v.time+=.01;refreshAirData(v);
  const pitch=trimAlpha(v)+Math.atan2(10,Math.max(30,v.airData.horizontal))+(10-v.verticalSpeed)*.006;
@@ -29,7 +30,7 @@ export function createHistoricalIntro(s){
  queueHistoricalOpening(v);
  return{kind:'history-intro',active:true,elapsed:0,duration,strikeAt,phase:'normal',struck:false,visual:v,strikeFlight:visualCopy(s),accumulator:0,strikeAccumulator:0};
 }
-export function skipHistoricalPrelude(p){if(p?.active&&p.kind==='history-intro'&&!p.struck){p.elapsed=p.strikeAt;p.skipNormal=true;return true;}return false;}
+export function skipHistoricalPrelude(p){if(p?.active&&p.kind==='sichuan-intro'){p.visual.sichuan.crackAt=p.visual.time;p.cockpitAt=p.elapsed;p.duration=p.elapsed+.05;return true;}if(p?.active&&p.kind==='qf32-intro'&&!p.struck){p.visual.qf32.triggerAt=p.visual.time;p.strikeAt=p.elapsed;p.duration=p.elapsed+2;return true;}if(p?.active&&p.kind==='history-intro'&&!p.struck){p.elapsed=p.strikeAt;p.skipNormal=true;return true;}return false;}
 export function createHistoricalRescue(s){
  if(!s.historical||!s.result?.physicalSuccess||!s.water||s.water.fatal)return null;
  const v=visualCopy(s);v.presentationKind='rescue';
@@ -52,9 +53,9 @@ export function advanceHistoricalPresentation(p,dt,playing=true,{media,flight,on
  }else p.visual.time=p.baseTime+p.elapsed;
  if(p.elapsed>=p.duration-1e-9)p.active=false;return true;
 }
-export const historicalPresentationVisual=p=>p?.active&&p.kind?.startsWith('history-')?p.visual:null;
+export const historicalPresentationVisual=p=>p?.active&&(p.kind?.startsWith('history-')||p.kind==='qf32-intro'||p.kind==='sichuan-intro')?p.visual:null;
 export function historicalCamera(s,{kind,elapsed,duration}){
- const u=clamp(elapsed/duration,0,1),ease=u*u*(3-2*u),intro=kind==='history-intro',angle=(intro?.9:.65)+ease*(intro?.7:.45),radius=intro?100:95;
+ const u=clamp(elapsed/duration,0,1),ease=u*u*(3-2*u),intro=['history-intro','qf32-intro','sichuan-intro'].includes(kind),angle=(intro?.9:.65)+ease*(intro?.7:.45),radius=kind==='qf32-intro'?160:intro?100:95;
  const yaw=-s.yaw+angle,position=[s.x+Math.sin(yaw)*radius,s.y+(intro?32:18)+Math.sin(u*Math.PI)*8,s.z+Math.cos(yaw)*radius];
  return{position,target:[s.x,s.y+(intro?1:2),s.z],fov:intro?42:45};
 }

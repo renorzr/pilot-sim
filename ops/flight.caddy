@@ -1,4 +1,4 @@
-flight.example.com {
+flight.awsdev.renorzr.top {
 	bind 127.0.0.1
 	tls {
 		issuer acme {
@@ -6,5 +6,11 @@ flight.example.com {
 		}
 	}
 	encode zstd gzip
-	reverse_proxy 127.0.0.1:18082
+	redir /radio-review /radio-review/ 308
+	handle_path /radio-review/* {
+		reverse_proxy 127.0.0.1:18085
+	}
+	handle {
+		reverse_proxy 127.0.0.1:18082
+	}
 }

@@ -1,0 +1,27 @@
+import {clamp,wrap,KT} from '../sim/constants.js';
+import {runwayOf} from '../airports/registry.js';
+import {aircraftDefinition} from '../aircraft/registry.js';
+
+// These envelopes select the prediction policy; they never move the aircraft
+// or exclude real terrain/buildings from contact queries.
+export function runwayArrival(s){
+ const runway=runwayOf(s);
+ if(!(s.mode==='landing'||s.sichuan?.stage==='approach')||s.goAround||s.route?.active&&!s.route.inFinal||s.gearPosition<=.95)return false;
+ const v=s.velocity,z=s.z,h=Math.max(0,s.y-runway.ground),track=s.airData.groundTrack;
+ if(z<=-runway.length||z>=11000||v.z>=-20||Math.abs(wrap(track))>25*Math.PI/180)return false;
+ if(Math.abs(s.x)>clamp(120+Math.max(z,0)*.12,120,800))return false;
+ if(v.y< -(s.mission?.kind==='dual-glide'?10:6.5)||Math.abs(s.roll)>.28)return false;
+ if(h<Math.tan(1.5*Math.PI/180)*Math.max(z-200,0)-10)return false;
+ const contactZ=z+v.z*h/Math.max(-v.y,.5);
+ return contactZ<=60&&contactZ>=-runway.length-100;
+}
+
+export function runwayDeparture(s){
+ const runway=runwayOf(s);
+ return s.mode==='takeoff'&&s.airborne&&!s.goAround&&!s.landed&&
+  s.z<0&&s.z>-runway.length&&Math.abs(s.x)<runway.width/2&&
+  s.y-runway.ground<50&&s.velocity.y>=0&&s.pitch>.04&&Math.abs(s.roll)<.18&&
+  Math.abs(wrap(s.airData.groundTrack))<15*Math.PI/180&&
+  s.airData.groundSpeed*KT>=aircraftDefinition(s).operations.rotationSpeedKt*.9&&
+  s.engines.some(e=>e.status==='running');
+}

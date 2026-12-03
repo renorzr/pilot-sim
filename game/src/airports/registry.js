@@ -1,3 +1,7 @@
+import pudong from './data/pudong.json' with {type:'json'};
+import hongqiao from './data/hongqiao.json' with {type:'json'};
+import {SHANGHAI_REGION} from '../regions/shanghai.js';
+import shuangliu from './data/shuangliu.json' with {type:'json'};
 import {aircraftDefinition} from '../aircraft/registry.js';
 import lga from './data/lga.json' with {type:'json'};
 import {NEW_YORK_REGION} from '../regions/new-york.js';
@@ -13,7 +17,7 @@ import changi from './data/changi.json' with {type:'json'};
 import {RUNWAY} from '../sim/constants.js';
 import {US1549_PROFILE} from '../history/us1549-profile.js';
 const rad=Math.PI/180,earth=6378137;
-const names={lga:{cityId:'new-york',city:'纽约',shortName:'纽约拉瓜迪亚'},daxing:{cityId:'beijing',city:'北京',shortName:'北京大兴'},xiaoshan:{cityId:'hangzhou',city:'杭州',shortName:'杭州萧山'},changi:{cityId:'singapore',city:'新加坡',shortName:'新加坡樟宜'},kansai:{cityId:'osaka',city:'大阪',shortName:'大阪关西'},jfk:{cityId:'new-york',city:'纽约',shortName:'纽约肯尼迪'},lax:{cityId:'los-angeles',city:'洛杉矶',shortName:'洛杉矶'}};
+const names={pudong:{cityId:'shanghai',city:'上海',shortName:'上海浦东'},hongqiao:{cityId:'shanghai',city:'上海',shortName:'上海虹桥'},lga:{cityId:'new-york',city:'纽约',shortName:'纽约拉瓜迪亚'},daxing:{cityId:'beijing',city:'北京',shortName:'北京大兴'},xiaoshan:{cityId:'hangzhou',city:'杭州',shortName:'杭州萧山'},changi:{cityId:'singapore',city:'新加坡',shortName:'新加坡樟宜'},kansai:{cityId:'osaka',city:'大阪',shortName:'大阪关西'},jfk:{cityId:'new-york',city:'纽约',shortName:'纽约肯尼迪'},lax:{cityId:'los-angeles',city:'洛杉矶',shortName:'洛杉矶'}};
 const training={id:'training',name:'海岸训练机场',runway:{...RUNWAY,id:'27',heading:270},elevationM:0};
 function makeAirport(data,id,activeRunway,name,english,view){
  const source=data.runways.find(r=>r.ends.some(e=>e.id===activeRunway));if(!source)throw new Error(`${id}: missing runway ${activeRunway}`);
@@ -42,11 +46,31 @@ const lgaData={...lga,dem:newYorkData.dem,osm:{...newYorkData.osm,features:[...n
 export const LGA=Object.assign(makeAirport(lgaData,'lga','04','纽约拉瓜迪亚机场','NEW YORK LAGUARDIA'),{region:NEW_YORK_REGION,terrainFrameId:'jfk',sceneryAirportId:'lga-source'});
 JFK.regionAirports=LGA.regionAirports=['jfk','lga'];
 const LGA_SOURCE={...JFK,id:'lga-source',event:true,elevationM:LGA.elevationM,terrainFrameId:'jfk',sceneryAirportId:null,sceneryAirportBoundary:lga.osm.features.filter(f=>f.tags.aeroway==='aerodrome'),runway:{...JFK.runway,id:'—',width:0,length:0},viewCenter:JFK.project(lga.airport.longitude,lga.airport.latitude)};
-export const AIRPORTS=[DAXING,XIAOSHAN,CHANGI,KANSAI,JFK,LAX,LGA];
+export const SHUANGLIU=Object.assign(makeAirport(shuangliu,'shuangliu','02R','成都双流国际机场','CHENGDU SHUANGLIU'),{cityId:'chengdu',city:'成都',shortName:'成都双流',mountainous:true,aircraft:{model:'a320'},terrainConfig:{width:320000,depth:260000,columns:640,rows:520,waterLevel:-10000}});
+export const PUDONG=Object.assign(makeAirport(pudong,'pudong','17R','上海浦东国际机场','SHANGHAI PUDONG'),{region:SHANGHAI_REGION});
+export const HONGQIAO=Object.assign(makeAirport({...hongqiao,dem:pudong.dem,osm:pudong.osm,sceneRunways:pudong.sceneRunways},'hongqiao','18R','上海虹桥国际机场','SHANGHAI HONGQIAO'),{region:SHANGHAI_REGION,terrainFrameId:'pudong',sceneryAirportId:'hongqiao-source'});
+PUDONG.regionAirports=HONGQIAO.regionAirports=['pudong','hongqiao'];
+const HONGQIAO_SOURCE={...PUDONG,id:'hongqiao-source',event:true,elevationM:HONGQIAO.elevationM,terrainFrameId:'pudong',sceneryAirportId:null,runway:{...PUDONG.runway,id:'—',width:0,length:0}};
+export const AIRPORTS=[DAXING,XIAOSHAN,CHANGI,KANSAI,JFK,LAX,LGA,SHUANGLIU,HONGQIAO,PUDONG];
 // An independent event world shares the NYC horizontal source frame. It has no
 // active runway at the frame origin and uses MSL metres, with river level zero.
 export const HISTORICAL_NYC={...JFK,id:'us1549',event:true,aircraft:US1549_PROFILE.aircraft,viewCenter:JFK.project(US1549_PROFILE.initial.longitude,US1549_PROFILE.initial.latitude),ident:'US1549',iata:null,name:'纽约 · 哈德逊河事件区域',shortName:'哈德逊河',english:'NEW YORK · HUDSON',elevationM:0,coastal:true,grading:{minX:1e9,maxX:1e9,minZ:1e9,maxZ:1e9},runway:{...JFK.runway,id:'—',width:0,length:0},regionGrading:{bounds:JFK.grading,baseMSL:JFK.elevationM},data:{...JFK.data,runways:US1549_PROFILE.runways.map(r=>({widthM:r.widthM,ends:r.ends.map(([longitude,latitude],i)=>({longitude,latitude,id:i?r.opposite:r.id,elevationM:r.elevationM}))})),osm:JFK.data.osm}};
-export const airportOf=value=>{const id=typeof value==='string'?value:value?.airportId;return id==='lga-source'?LGA_SOURCE:id==='us1549'?HISTORICAL_NYC:AIRPORTS.find(a=>a.id===id)||training;};
+const runwayAirports=new Map(),airportById=new Map([...AIRPORTS.map(a=>[a.id,a]),['training',training],['hongqiao-source',HONGQIAO_SOURCE],['lga-source',LGA_SOURCE],['us1549',HISTORICAL_NYC]]);
+export const airportBaseId=value=>(typeof value==='string'?value:value?.airportId??value?.id??'training').split('@')[0];
+export function runwayOptions(value){
+ const airport=AIRPORTS.find(a=>a.id===airportBaseId(value));if(!airport)return[];
+ return airport.data.runways.flatMap(r=>{const a=airport.project(r.ends[0].longitude,r.ends[0].latitude),b=airport.project(r.ends[1].longitude,r.ends[1].latitude),length=r.lengthM??Math.hypot(a.x-b.x,a.z-b.z);return r.ends.map(e=>({id:e.id,width:r.widthM,length,opposite:r.ends.find(p=>p!==e).id}));}).sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}));
+}
+export function airportRunwayId(value,runwayId){const base=AIRPORTS.find(a=>a.id===airportBaseId(value));if(!base)return airportBaseId(value);const selected=runwayId??(typeof value==='string'?value.split('@')[1]:value?.runwayId)??base.runway.id;if(!base.data.runways.some(r=>r.ends.some(e=>e.id===selected)))throw new Error(`${base.id}: unknown runway ${selected}`);return selected===base.runway.id?base.id:`${base.id}@${selected}`;}
+export function airportOf(value){
+ // airportId owns the recorded coordinate frame; runwayId is its readout.
+ // An old readout must never redirect a restored/rebased flight to another frame.
+ const raw=typeof value==='string'?value:value?.airportId??value?.id,id=raw??'training',selected=typeof value==='object'&&!value?.airportId?value?.runwayId:null,direct=runwayAirports.get(id)||airportById.get(id);
+ if(direct&&(!selected||selected===direct.runway.id))return direct;
+ const baseId=airportBaseId(id),base=AIRPORTS.find(a=>a.id===baseId),key=base?airportRunwayId(id,selected):id;
+ if(base&&key!==base.id){if(!runwayAirports.has(key)){const runwayId=key.split('@')[1],variant=makeAirport(base.data,base.id,runwayId,base.name,base.english);runwayAirports.set(key,{...base,...variant,id:key,baseAirportId:base.id,defaultRunwayId:base.runway.id,elevationM:base.elevationM,runway:{...variant.runway,thresholdElevationM:variant.elevationM},terrainFrameId:base.terrainFrameId||base.id,sceneryAirportId:base.sceneryAirportId||base.id});}return runwayAirports.get(key);}
+ return id==='hongqiao-source'?HONGQIAO_SOURCE:id==='lga-source'?LGA_SOURCE:id==='us1549'?HISTORICAL_NYC:base||training;
+}
 export const isRealAirport=value=>!!airportOf(value).data;
 export const runwayOf=value=>{const runway=airportOf(value).runway;if(!value?.aircraft)return runway;const reference=aircraftDefinition(value).airframe.referenceHeight;return reference===RUNWAY.ground?runway:{...runway,ground:runway.ground+reference-RUNWAY.ground};};
 export const runwayHeading=value=>runwayOf(value).heading;

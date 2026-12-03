@@ -1,0 +1,8 @@
+// Runtime scenery outputs are bundled and checked offline; authoring downloads
+// and optional raster/DEM caches are never a prerequisite for checkout/build.
+import assert from'node:assert/strict';import{readFile}from'node:fs/promises';import{createHash}from'node:crypto';
+const patch=JSON.parse(await readFile(new URL('../game/src/airports/data/shuangliu-mountains-v1.json',import.meta.url))),meta=JSON.parse(await readFile(new URL('../game/src/airports/data/sichuan-ground-v1.json',import.meta.url)));
+assert.equal(patch.version,1);assert.equal(patch.stepM,250);assert.equal(patch.heights.length,patch.columns*patch.rows);assert(patch.heights.every(v=>Number.isFinite(v)&&v> -1000&&v<9000));assert.equal(patch.source.sourceZoom,10);assert(patch.source.tiles.every(t=>t.sha256.length===64));assert(patch.bounds[2]< -30500);
+const bytes=await readFile(new URL('../public/'+meta.path,import.meta.url));assert.equal(bytes.length,meta.bytes);assert.equal(createHash('sha256').update(bytes).digest('hex'),meta.sha256);assert.equal(meta.sourceNativeGsdM,10);assert(meta.source.items.length>=6);assert(meta.source.items.every(i=>i.datetime.startsWith('2026-05-05')));assert.equal(meta.width,4096);assert(meta.bounds[1]<=102.35&&meta.bounds[3]>=104.7);assert(meta.path.startsWith('assets/cities/shuangliu/'));
+const published=JSON.parse(await readFile(new URL('../public/assets/cities/shuangliu/sichuan-ground-v1.json',import.meta.url)));assert.deepEqual(published,meta);
+console.log('Sichuan 250 m shared mountain surface and continuous regional satellite texture verified:',bytes.length,'bytes; no optional authoring cache required.');

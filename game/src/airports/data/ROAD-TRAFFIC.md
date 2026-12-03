@@ -1,7 +1,7 @@
 # Airport ground roads and traffic
 
-All six airports have an airport traffic network plus a streamed regional road
-network across their existing 60×60 km terrain frame. The detailed airport
+All eight airports have road and traffic scenery across their mapped city
+coverage. JFK and LGA share New York source data. The detailed airport
 network retains the 6 km reference-point radius, junction reservations and
 following logic. Regional traffic follows the **aircraft position**, not the
 view direction or the airport centre, so departure/approach roads beyond that
@@ -9,7 +9,7 @@ radius continue carrying vehicles.
 
 Roads use the same local runway frame as buildings and imagery. Demand, missing
 lane values and bridge heights are plausible estimates, not measured traffic.
-Changi and Kansai keep left-hand traffic; the other four use right-hand traffic.
+Changi and Kansai keep left-hand traffic; the other airports use right-hand traffic.
 Original one-way directions remain intact.
 
 The following table describes the detailed airport networks. Regional datasets
@@ -23,6 +23,8 @@ are separately tiled and fetched only around the aircraft.
 | jfk | right | 16,523 | 1,175,442 |
 | kansai | left | 2,125 | 169,895 |
 | daxing | right | 1,881 | 122,955 |
+| lga | right | shared NYC source | shared NYC source |
+| shuangliu | right | 5,542 | 408,305 |
 
 ## Source and regeneration
 
@@ -190,3 +192,13 @@ handedness, source intervals and genuine roads beyond 12 km at all six airports.
 The LAX browser check additionally moves the real aircraft through normal controls
 and asserts that regional focus follows its physical position beyond the airport
 while the camera can move independently.
+
+NYC GWB uses a source-pinned, topology-connected elevation profile from
+`regions/new-york-bridges.json` (66/58 m MSL scene estimates). It overrides only
+identified source ways and connected approaches, leaving underpassing roads in
+their own layer. Resampling, lane placement, structures and collision arrays
+consume the same profile. Its fingerprint invalidates only the affected regional
+road caches. See `ops/build-new-york-bridges.mjs` and
+`tests/new-york-bridge.test.mjs` for regeneration and seam/clearance checks.
+
+Shuangliu uses the pinned Sichuan 2026-11-30 OSM snapshot. Its outer coverage has 253 regional road tiles, 43,839 source ways and 5,178,530 compressed bytes. See [Shuangliu sources](SHUANGLIU.md).

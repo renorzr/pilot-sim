@@ -3,6 +3,7 @@ import {G,RUNWAY,SEA_LEVEL_DENSITY,clamp,wrap,massOf} from './constants.js';
 import {sampleWeather} from './weather.js';
 
 const curve=(values,p)=>{const f=clamp(p,0,values.length-1),i=Math.min(values.length-2,Math.floor(f));return values[i]+(values[i+1]-values[i])*(f-i);};
+export const liftIntegrity=s=>1-(s.flightEnvelope?.damage?.structure??0)*.28;
 export const liftZero=(flaps,polar,d=DEFAULT_DEFINITION)=>polar?.liftZero?curve(polar.liftZero,flaps):d.aerodynamics.liftZeroBase+d.aerodynamics.liftZeroPerFlap*flaps;
 export const liftMaximum=(flaps,polar,d=DEFAULT_DEFINITION)=>polar?.liftMax?curve(polar.liftMax,flaps):d.aerodynamics.liftMaxBase+d.aerodynamics.liftMaxPerFlap*flaps;
 export const criticalAlpha=(flaps,polar,d=DEFAULT_DEFINITION)=>(liftMaximum(flaps,polar,d)-liftZero(flaps,polar,d))/(polar?.liftSlope??d.aerodynamics.liftSlope);
@@ -21,10 +22,10 @@ export function refreshAirData(s,d=aircraftDefinition(s)){
  const track=horizontal>.1?Math.atan2(air.x,-air.z):s.yaw;
  const gamma=Math.atan2(air.y,Math.max(horizontal,.01));
  const alpha=wrap(s.pitch-gamma),beta=wrap(s.yaw-track),q=.5*density*tas*tas;
- const polar=s.aerodynamics,cl=liftCoefficient(alpha,s.flapPosition,polar,d);
+ const polar=s.aerodynamics,damage=s.flightEnvelope?.damage,cl=liftCoefficient(alpha,s.flapPosition,polar,d)*liftIntegrity(s);
  const failed=s.engines?.filter(e=>e.status!=='running').length||0;
  const stallDrag=(polar?.stallDrag??base.stallDrag)*Math.max(0,Math.abs(alpha)/criticalAlpha(s.flapPosition,polar,d)-.8)**2;
- const cd=(polar?.cleanDrag??base.cleanDrag)+configurationDrag(s,d)+base.gearDrag*s.gearPosition+(polar?.inducedDrag??base.inducedDrag)*cl*cl+base.sideslipDrag*beta*beta+failed*(polar?.failedEngineDrag??base.failedEngineDrag)+stallDrag;
+ const cd=(damage?.structure??0)*.035+(damage?.flaps??0)*.018+(damage?.gear??0)*.012+(polar?.cleanDrag??base.cleanDrag)+configurationDrag(s,d)+base.gearDrag*s.gearPosition+(polar?.inducedDrag??base.inducedDrag)*cl*cl+base.sideslipDrag*beta*beta+failed*(polar?.failedEngineDrag??base.failedEngineDrag)+stallDrag;
  const lift=q*d.airframe.wingArea*cl,drag=q*d.airframe.wingArea*cd;
  const groundSpeed=Math.hypot(v.x,v.z),groundTrack=groundSpeed>.1?Math.atan2(v.x,-v.z):s.yaw;
  s.airData={wind,density,disturbanceStrength,airVelocity:air,tas,ias:tas*Math.sqrt(density/SEA_LEVEL_DENSITY),horizontal,track,gamma,alpha,beta,q,cl,cd,lift,drag,groundSpeed,groundTrack,loadFactor:lift/(massOf(s,d)*G),energy:massOf(s,d)*(G*(s.y-d.airframe.referenceHeight)+.5*(v.x*v.x+v.y*v.y+v.z*v.z)),stalled:alpha>criticalAlpha(s.flapPosition,polar,d)};
@@ -44,6 +45,6 @@ export function trimAlpha(s,speed=s.speed){
  const d=aircraftDefinition(s);
  // Quasi-steady trim estimate for FD/feed-forward only, never an imposed path.
  const q=.5*SEA_LEVEL_DENSITY*Math.max(speed,20)**2;
- const cl=massOf(s)*G/(q*d.airframe.wingArea*Math.max(.65,Math.cos(s.roll)));
+ const cl=massOf(s)*G/(q*d.airframe.wingArea*liftIntegrity(s)*Math.max(.65,Math.cos(s.roll)));
  return clamp((cl-liftZero(s.flapPosition,s.aerodynamics,d))/(s.aerodynamics?.liftSlope??d.aerodynamics.liftSlope),-.04,.25);
 }

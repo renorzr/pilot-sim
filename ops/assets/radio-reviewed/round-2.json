@@ -1,0 +1,237 @@
+{
+  "schema": 1,
+  "datasetVersion": "9140701be0616ceef4d1077a",
+  "catalogueFingerprint": "553028b5ed4759964de8f99e7d9b01d8f3fdaa501f6a10d2d93ca4f06c435dcf",
+  "items": [
+    {
+      "item": {
+        "id": "ba7f5d987c5370bc02c6",
+        "clipKey": "zh:e:xiaoshan-holding-0",
+        "clip": "xiaoshan-holding-0",
+        "group": "xiaoshan",
+        "airport": "杭州萧山",
+        "language": "zh",
+        "actor": "e",
+        "voice": "E",
+        "role": "pilot",
+        "text": "云际三二零，零七跑道外等待点，已停稳。",
+        "reason": "retake after human review",
+        "runway": "07",
+        "runwaySpeech": "零七",
+        "callsign": "云际三二零",
+        "source": {
+          "file": "assets/radio/phrases/donors/retake-e-1600a34baf066a4791af.wav",
+          "sha256": "1600a34baf066a4791af3317559d70869e04a4c3de9fb0092d337fad76eb4715",
+          "provider": "Fish Audio",
+          "serviceModel": "s2.1-pro-free",
+          "referenceId": "41aafb356afe4d46925ab37fbb588c79",
+          "requestSHA256": "a0f54acd94b0e9b6ec03d6a421a15676ad651f9b784dd3b10dabb1a56c7c55cb"
+        },
+        "sampleRate": 24000,
+        "frames": 70218,
+        "duration": 2.92575,
+        "pcmSHA256": "2ec1ff728d405284e134ebef3088b0efe6605e5d49af0374259f033501c423ed",
+        "suggestedGapMs": 90,
+        "replacesId": "9bea7b8249d8b8bec385",
+        "replacementReason": "结尾没有录全",
+        "round": "retakes"
+      },
+      "review": {
+        "schema": 1,
+        "datasetVersion": "9140701be0616ceef4d1077a",
+        "id": "ba7f5d987c5370bc02c6",
+        "clipKey": "zh:e:xiaoshan-holding-0",
+        "sourceSHA256": "1600a34baf066a4791af3317559d70869e04a4c3de9fb0092d337fad76eb4715",
+        "pcmSHA256": "2ec1ff728d405284e134ebef3088b0efe6605e5d49af0374259f033501c423ed",
+        "sampleRate": 24000,
+        "frames": 70218,
+        "language": "zh",
+        "actor": "e",
+        "role": "pilot",
+        "status": "approved",
+        "notes": "",
+        "checks": {
+          "complete": true,
+          "edges": true,
+          "joined": true
+        },
+        "segments": [
+          {
+            "startFrame": 0,
+            "endFrame": 27118,
+            "text": "云际三二零，",
+            "tag": "callsign",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 27118,
+            "endFrame": 58649,
+            "text": "零七跑道外等待点，",
+            "tag": "phrase",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 58649,
+            "endFrame": 70218,
+            "text": "已停稳。",
+            "tag": "phrase",
+            "intonation": "end"
+          }
+        ],
+        "revision": 4,
+        "updatedAt": "2026-12-03T14:05:34.610Z"
+      }
+    },
+    {
+      "item": {
+        "id": "9df7d8fe2a83a1a4ee29",
+        "clipKey": "zh:g:airline-cruise-climb-2",
+        "clip": "airline-cruise-climb-2",
+        "group": "airline",
+        "airport": "航线通话",
+        "language": "zh",
+        "actor": "g",
+        "voice": "G",
+        "role": "pilot",
+        "text": "爬升至三万三千英尺，云际三二零。",
+        "reason": "retake after human review",
+        "runway": null,
+        "runwaySpeech": null,
+        "callsign": "云际三二零",
+        "source": {
+          "file": "assets/radio/phrases/donors/retake-g-82a6e34bc8d5db91e6ec.wav",
+          "sha256": "82a6e34bc8d5db91e6ec069570a3db20602105e406cbc7d25e1431dbfe2b91be",
+          "provider": "Fish Audio",
+          "serviceModel": "s2.1-pro-free",
+          "referenceId": "0a86f2f473514783a93b37dad673613e",
+          "requestSHA256": "17ff3965f0fa0c7dd2d77c44c2f8646c12c2a18b982ae8fed955220204563027"
+        },
+        "sampleRate": 24000,
+        "frames": 84637,
+        "duration": 3.5265416666666667,
+        "pcmSHA256": "8b6acbe3d3fcb1d36b5f904efe0122269de834122f7138633e3edbe7a8da34a2",
+        "suggestedGapMs": 90,
+        "replacesId": "45eba89355c4f66bc636",
+        "replacementReason": "没录全 只录了 “爬升至”",
+        "round": "retakes"
+      },
+      "review": {
+        "schema": 1,
+        "datasetVersion": "9140701be0616ceef4d1077a",
+        "id": "9df7d8fe2a83a1a4ee29",
+        "clipKey": "zh:g:airline-cruise-climb-2",
+        "sourceSHA256": "82a6e34bc8d5db91e6ec069570a3db20602105e406cbc7d25e1431dbfe2b91be",
+        "pcmSHA256": "8b6acbe3d3fcb1d36b5f904efe0122269de834122f7138633e3edbe7a8da34a2",
+        "sampleRate": 24000,
+        "frames": 84637,
+        "language": "zh",
+        "actor": "g",
+        "role": "pilot",
+        "status": "approved",
+        "notes": "",
+        "checks": {
+          "complete": true,
+          "edges": true,
+          "joined": true
+        },
+        "segments": [
+          {
+            "startFrame": 0,
+            "endFrame": 52970,
+            "text": "爬升至三万三千英尺，",
+            "tag": "phrase",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 52970,
+            "endFrame": 84637,
+            "text": "云际三二零。",
+            "tag": "callsign",
+            "intonation": "end"
+          }
+        ],
+        "revision": 2,
+        "updatedAt": "2026-12-03T14:05:51.015Z"
+      }
+    },
+    {
+      "item": {
+        "id": "09d3469b583f012855d4",
+        "clipKey": "zh:j:airline-arrival-brief-1",
+        "clip": "airline-arrival-brief-1",
+        "group": "airline",
+        "airport": "航线通话",
+        "language": "zh",
+        "actor": "j",
+        "voice": "J",
+        "role": "tower",
+        "text": "云际三二零，按引导进入进近区域，检查高度和速度。",
+        "reason": "retake after human review",
+        "runway": null,
+        "runwaySpeech": null,
+        "callsign": "云际三二零",
+        "source": {
+          "file": "assets/radio/phrases/donors/retake-j-eeca499a3b70976e1121.wav",
+          "sha256": "eeca499a3b70976e1121518c8ab8bc32f456aab5943ba916be15b9f498a8ffbd",
+          "provider": "Fish Audio",
+          "serviceModel": "s2.1-pro-free",
+          "referenceId": "048222d36be842f199ec8ac71993dce4",
+          "requestSHA256": "dc83dd3ddbe7445edbd9ab19233984d7f515d8d3aa8bbfe9bbc1f1e41557335a"
+        },
+        "sampleRate": 24000,
+        "frames": 114730,
+        "duration": 4.7804166666666665,
+        "pcmSHA256": "9fed91fae69e72dc93bed87a45ee051b592e6b3a4a7d1b6873e409aad8f8e0dd",
+        "suggestedGapMs": 90,
+        "replacesId": "3aabb58477832c137d6c",
+        "replacementReason": "按引导进入进近区域的”域“字没了",
+        "round": "retakes"
+      },
+      "review": {
+        "schema": 1,
+        "datasetVersion": "9140701be0616ceef4d1077a",
+        "id": "09d3469b583f012855d4",
+        "clipKey": "zh:j:airline-arrival-brief-1",
+        "sourceSHA256": "eeca499a3b70976e1121518c8ab8bc32f456aab5943ba916be15b9f498a8ffbd",
+        "pcmSHA256": "9fed91fae69e72dc93bed87a45ee051b592e6b3a4a7d1b6873e409aad8f8e0dd",
+        "sampleRate": 24000,
+        "frames": 114730,
+        "language": "zh",
+        "actor": "j",
+        "role": "tower",
+        "status": "approved",
+        "notes": "",
+        "checks": {
+          "complete": true,
+          "edges": true,
+          "joined": true
+        },
+        "segments": [
+          {
+            "startFrame": 0,
+            "endFrame": 28884,
+            "text": "云际三二零，",
+            "tag": "callsign",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 28884,
+            "endFrame": 77831,
+            "text": "按引导进入进近区域，",
+            "tag": "phrase",
+            "intonation": "continue"
+          },
+          {
+            "startFrame": 77831,
+            "endFrame": 114730,
+            "text": "检查高度和速度。",
+            "tag": "phrase",
+            "intonation": "end"
+          }
+        ],
+        "revision": 5,
+        "updatedAt": "2026-12-03T14:06:24.639Z"
+      }
+    }
+  ]
+}

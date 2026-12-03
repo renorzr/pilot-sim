@@ -1,0 +1,5076 @@
+{
+  "schema": 1,
+  "airportId": "pudong",
+  "bounds": [
+    -60000.0,
+    -60000.0,
+    60000.0,
+    60000.0
+  ],
+  "tileSize": 4000,
+  "innerRadiusM": 6000,
+  "center": [
+    -1588.5725073873373,
+    -1850.1327608195515
+  ],
+  "frame": {
+    "threshold": [
+      121.78316497802734,
+      31.15483283996582
+    ],
+    "heading": 162.1104723497621
+  },
+  "drivingSide": "right",
+  "bridgeDeckReference": "terrain",
+  "tiles": [
+    {
+      "id": "-9:2",
+      "bounds": [
+        -36000,
+        8000,
+        -32000,
+        12000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-9_2-3d37bb9089b5.json.gz",
+      "bytes": 319,
+      "decodedBytes": 576,
+      "sha256": "3d37bb9089b54061b69168bf1644d4470b21dabcd6d29b0841169b8dd30032d9",
+      "decodedSha256": "74c643f29a6fa7c69b9b7029c5d76a7f4e780e4b074391e3d8b8671f523bec9f",
+      "routes": 1,
+      "pieces": 1
+    },
+    {
+      "id": "-8:2",
+      "bounds": [
+        -32000,
+        8000,
+        -28000,
+        12000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-8_2-9bb3ebe19e0c.json.gz",
+      "bytes": 527,
+      "decodedBytes": 1509,
+      "sha256": "9bb3ebe19e0c7c31ed625b10c55cc57c6f385cc08b489fc721ef06d765d55dc4",
+      "decodedSha256": "e543b90697acf065bbd32e592ef33b5ffd54297ded1b236b65c0e309628f2852",
+      "routes": 3,
+      "pieces": 3
+    },
+    {
+      "id": "-8:7",
+      "bounds": [
+        -32000,
+        28000,
+        -28000,
+        32000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-8_7-04d3aed14df0.json.gz",
+      "bytes": 659,
+      "decodedBytes": 1620,
+      "sha256": "04d3aed14df04b5134f37b2bfcd3df896e3336a3860120ec43f49dd3ea89dabb",
+      "decodedSha256": "2c183e92ac369f1ff364635deedc20193b5694b61af0119b86d94c277ca88022",
+      "routes": 1,
+      "pieces": 1
+    },
+    {
+      "id": "-8:8",
+      "bounds": [
+        -32000,
+        32000,
+        -28000,
+        36000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-8_8-90ba6a568f20.json.gz",
+      "bytes": 1331,
+      "decodedBytes": 4311,
+      "sha256": "90ba6a568f205b786c16fc3cc3ace98eee68086baccfddb84fff1657f3688d84",
+      "decodedSha256": "c4eee5e2033efb172218f839ad167ed9b6caaad07b13039adf5ee2f8f073232d",
+      "routes": 6,
+      "pieces": 6
+    },
+    {
+      "id": "-8:9",
+      "bounds": [
+        -32000,
+        36000,
+        -28000,
+        40000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-8_9-28b68d637999.json.gz",
+      "bytes": 1365,
+      "decodedBytes": 4384,
+      "sha256": "28b68d6379990e77f8585284b3f6ec6f88f5b03fad8080549aa9a841c9ff991b",
+      "decodedSha256": "9157024e739bb6af9eaf7a870c968911022902f017a80eca6f02621e7a32d40f",
+      "routes": 6,
+      "pieces": 7
+    },
+    {
+      "id": "-7:2",
+      "bounds": [
+        -28000,
+        8000,
+        -24000,
+        12000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-7_2-d6fbd67213e0.json.gz",
+      "bytes": 601,
+      "decodedBytes": 1779,
+      "sha256": "d6fbd67213e0ec1cddb818abff1f95061ce33355ac4c304bb0497f11d19bce7a",
+      "decodedSha256": "717dcda0ec647ce5e302d3e8f237955a4684741686a6bbbfac21e35f90bf1767",
+      "routes": 3,
+      "pieces": 3
+    },
+    {
+      "id": "-7:3",
+      "bounds": [
+        -28000,
+        12000,
+        -24000,
+        16000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-7_3-f5499f27a7a4.json.gz",
+      "bytes": 383,
+      "decodedBytes": 792,
+      "sha256": "f5499f27a7a4ebb458707cdc6c17008cb726336643318f99f43f375cadee416b",
+      "decodedSha256": "d5c2fd90f77f05df3aea1277bf24a8f026a2a02301fdcc8e68caa18fb122d379",
+      "routes": 1,
+      "pieces": 1
+    },
+    {
+      "id": "-7:7",
+      "bounds": [
+        -28000,
+        28000,
+        -24000,
+        32000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-7_7-5fd94f7732a7.json.gz",
+      "bytes": 2262,
+      "decodedBytes": 8273,
+      "sha256": "5fd94f7732a721819986bd93cbde8a21155262a5c444d9a71192095aaefa0958",
+      "decodedSha256": "97fd6ef30244efc3900dc4f5fb476eb1fd5823f00be4a9606d2f42bbcf7566e1",
+      "routes": 14,
+      "pieces": 15
+    },
+    {
+      "id": "-7:8",
+      "bounds": [
+        -28000,
+        32000,
+        -24000,
+        36000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-7_8-5841dfc219ee.json.gz",
+      "bytes": 3974,
+      "decodedBytes": 17308,
+      "sha256": "5841dfc219eec2c8654ecc5c3ead7a04ad3f0b6fbe63cd329a8fe8885acb3432",
+      "decodedSha256": "75173223611643b9b884fd0bd207e61db74b3fcd8a1e83a3d580d9ab0bb6b963",
+      "routes": 40,
+      "pieces": 41
+    },
+    {
+      "id": "-7:9",
+      "bounds": [
+        -28000,
+        36000,
+        -24000,
+        40000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-7_9-fdbcd1046a97.json.gz",
+      "bytes": 2498,
+      "decodedBytes": 10695,
+      "sha256": "fdbcd1046a974f7db9ac12c59239db59db16134a0407ee52c2269777218a1cb2",
+      "decodedSha256": "6cb132f26fcfd8bf1e5c56f85cb69600f61ef7263531a7fafb12a6a8c73a2f9b",
+      "routes": 25,
+      "pieces": 25
+    },
+    {
+      "id": "-7:10",
+      "bounds": [
+        -28000,
+        40000,
+        -24000,
+        44000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-7_10-cc79e02e7e06.json.gz",
+      "bytes": 1494,
+      "decodedBytes": 5468,
+      "sha256": "cc79e02e7e06d208ca025baa92304b5cbb32a568eee9362a23413844767bc700",
+      "decodedSha256": "fd55508ec04c6e6a5c66cacc92e318ef2fad3065d502650d521f47ab0997b228",
+      "routes": 11,
+      "pieces": 11
+    },
+    {
+      "id": "-6:3",
+      "bounds": [
+        -24000,
+        12000,
+        -20000,
+        16000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-6_3-4c29d0d2a7a1.json.gz",
+      "bytes": 734,
+      "decodedBytes": 2461,
+      "sha256": "4c29d0d2a7a15540f748372ce45599fde28d400b71183d8ee518a2cc3f0660b2",
+      "decodedSha256": "92d99a054d67893f50df44c8479b56725852f9abd0acde348eedea3d947a1d68",
+      "routes": 5,
+      "pieces": 5
+    },
+    {
+      "id": "-6:6",
+      "bounds": [
+        -24000,
+        24000,
+        -20000,
+        28000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-6_6-9c6643ffd2b3.json.gz",
+      "bytes": 734,
+      "decodedBytes": 1839,
+      "sha256": "9c6643ffd2b395fa0368f68857bad6d4b3507604c9d3c6c91336d8d2dc112ab2",
+      "decodedSha256": "8f4ac82f945a84b2150a2a410177b52f1fa1eeca06e046430c45a1b4d3562165",
+      "routes": 1,
+      "pieces": 1
+    },
+    {
+      "id": "-6:7",
+      "bounds": [
+        -24000,
+        28000,
+        -20000,
+        32000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-6_7-9d0f023b4971.json.gz",
+      "bytes": 2532,
+      "decodedBytes": 11234,
+      "sha256": "9d0f023b49719ebffebe13e141a47241d396d253f36eed9a3d1fc343663b60d1",
+      "decodedSha256": "7879cc0f390701597733bce3123b0249caddb35a34a7c9cd8cb59a0075209d95",
+      "routes": 30,
+      "pieces": 31
+    },
+    {
+      "id": "-6:8",
+      "bounds": [
+        -24000,
+        32000,
+        -20000,
+        36000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-6_8-12864ac5f52d.json.gz",
+      "bytes": 1492,
+      "decodedBytes": 5723,
+      "sha256": "12864ac5f52d35be471ab978e7655399d952350ae867070b70d9d67794a3d7e5",
+      "decodedSha256": "05e70e88238bc73377530004429f20c50546f30003163441bd05feb4c0cad15d",
+      "routes": 13,
+      "pieces": 13
+    },
+    {
+      "id": "-6:9",
+      "bounds": [
+        -24000,
+        36000,
+        -20000,
+        40000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-6_9-f6c5b1017587.json.gz",
+      "bytes": 4511,
+      "decodedBytes": 21562,
+      "sha256": "f6c5b101758776ebbc431b3a14c4d2767ceca027b805d689c1366f51ad5aa256",
+      "decodedSha256": "2756efb04804c3d80b4c946eb2cf70feb12f83912fe2ec7b08d21fd89ec2f34d",
+      "routes": 55,
+      "pieces": 55
+    },
+    {
+      "id": "-6:10",
+      "bounds": [
+        -24000,
+        40000,
+        -20000,
+        44000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-6_10-7836e532f870.json.gz",
+      "bytes": 1898,
+      "decodedBytes": 6055,
+      "sha256": "7836e532f8706a4ca9fafe7fc35f8b7c5d9c023e5c57c54ce3d481484603dfec",
+      "decodedSha256": "2a2b978fba45617ae5c8f7b1eac97f6dbb06f1036104cc601e65ed7dc5faed70",
+      "routes": 5,
+      "pieces": 5
+    },
+    {
+      "id": "-5:2",
+      "bounds": [
+        -20000,
+        8000,
+        -16000,
+        12000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-5_2-1c3de7a747b7.json.gz",
+      "bytes": 242,
+      "decodedBytes": 325,
+      "sha256": "1c3de7a747b7ddb475d0c7e72b5790693cf57b234d65f256e928f596fe657216",
+      "decodedSha256": "05385c698d2b36b03b9ff09195980db56f1c5512fb874a2d6d88d8fe9d6d5dbc",
+      "routes": 1,
+      "pieces": 1
+    },
+    {
+      "id": "-5:3",
+      "bounds": [
+        -20000,
+        12000,
+        -16000,
+        16000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-5_3-7dea9f9d27f4.json.gz",
+      "bytes": 754,
+      "decodedBytes": 2457,
+      "sha256": "7dea9f9d27f49819ca5c52e20c802f7254fb5ac7895cc9b764c076711a884a99",
+      "decodedSha256": "fa46600729f8c87b42837b23c62cec39bb9380b7af47b7c4d1581fa24a2de68c",
+      "routes": 6,
+      "pieces": 6
+    },
+    {
+      "id": "-5:4",
+      "bounds": [
+        -20000,
+        16000,
+        -16000,
+        20000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-5_4-67d321382a1d.json.gz",
+      "bytes": 1075,
+      "decodedBytes": 3952,
+      "sha256": "67d321382a1d6271fd669bfbacf7b7262562bd23d4cd50f019cbafccaa33d73d",
+      "decodedSha256": "a641e60f710eddc9c1cd373e2f113d3f114fb69f860eb96521b40e4ff7cb2315",
+      "routes": 8,
+      "pieces": 8
+    },
+    {
+      "id": "-5:6",
+      "bounds": [
+        -20000,
+        24000,
+        -16000,
+        28000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-5_6-9979d59a9e49.json.gz",
+      "bytes": 928,
+      "decodedBytes": 2443,
+      "sha256": "9979d59a9e49e0fd0b2bc939580c6eaef7c66343d9f01e32495f864fa9d55ade",
+      "decodedSha256": "666918e19498456481c1e165c2ba2eaf4f16c9aab301fc7d36f297b1375b873c",
+      "routes": 2,
+      "pieces": 2
+    },
+    {
+      "id": "-5:7",
+      "bounds": [
+        -20000,
+        28000,
+        -16000,
+        32000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-5_7-3ccaebb64a13.json.gz",
+      "bytes": 12213,
+      "decodedBytes": 60906,
+      "sha256": "3ccaebb64a13c5e1046ddece6711106a403454fd871d84a7ba4ab8d62dda67c7",
+      "decodedSha256": "55a4318572e9a0a547e84f8a3c32dff8395c720db1347633c4d630d208302a39",
+      "routes": 150,
+      "pieces": 153
+    },
+    {
+      "id": "-5:8",
+      "bounds": [
+        -20000,
+        32000,
+        -16000,
+        36000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-5_8-9b04ed46a57a.json.gz",
+      "bytes": 8884,
+      "decodedBytes": 43221,
+      "sha256": "9b04ed46a57a54c6bca71c4c3ee4adcc0de10d6d7ed7f1b89a7e291826bbef4f",
+      "decodedSha256": "523569e098657cabc0edd88b6213582850b0ee421342cea79f91cb42717f55ac",
+      "routes": 111,
+      "pieces": 114
+    },
+    {
+      "id": "-5:9",
+      "bounds": [
+        -20000,
+        36000,
+        -16000,
+        40000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-5_9-4f4cf5c6a5ca.json.gz",
+      "bytes": 14879,
+      "decodedBytes": 79596,
+      "sha256": "4f4cf5c6a5caa47039ec2b77812eae5b9b38f47d07b6e370ce9faf1868dfe3b5",
+      "decodedSha256": "ae2442f728e81c43aa9756e7b7e7072e3eb32f55bfeba6d4e573973de9e18e6e",
+      "routes": 217,
+      "pieces": 217
+    },
+    {
+      "id": "-5:10",
+      "bounds": [
+        -20000,
+        40000,
+        -16000,
+        44000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-5_10-b6400e256a64.json.gz",
+      "bytes": 11767,
+      "decodedBytes": 55150,
+      "sha256": "b6400e256a6405a8c5e31314cf685777802fdb87d4a900f8dd030565197f4c66",
+      "decodedSha256": "fb1bca3e47ecd6cac22b49c41eac038cc52a14e5338e46c3d4df62bb7267f142",
+      "routes": 134,
+      "pieces": 135
+    },
+    {
+      "id": "-5:11",
+      "bounds": [
+        -20000,
+        44000,
+        -16000,
+        48000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-5_11-c10e0b158d08.json.gz",
+      "bytes": 4920,
+      "decodedBytes": 29491,
+      "sha256": "c10e0b158d08c91fb5b577abcb327e69608502aedff8210945f455de46d555f4",
+      "decodedSha256": "1220796a9aee8086289f64f6a4be3f7d15eee55f290b24ba85a203648b837cc4",
+      "routes": 99,
+      "pieces": 100
+    },
+    {
+      "id": "-4:-8",
+      "bounds": [
+        -16000,
+        -32000,
+        -12000,
+        -28000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-4_-8-4c8f3ba745d0.json.gz",
+      "bytes": 274,
+      "decodedBytes": 412,
+      "sha256": "4c8f3ba745d0e41254f171019d2ab0919e82709af8618e631d6f02e9035f90e2",
+      "decodedSha256": "fd2b963596e7e5268bea7f63911584259312286f3b2d623d9476f1f681f10d80",
+      "routes": 1,
+      "pieces": 1
+    },
+    {
+      "id": "-4:0",
+      "bounds": [
+        -16000,
+        0,
+        -12000,
+        4000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-4_0-b18e76c066f8.json.gz",
+      "bytes": 1093,
+      "decodedBytes": 4075,
+      "sha256": "b18e76c066f809990c952b94a720b77cb1f020c6e202ac7f16b085d68c36fd4d",
+      "decodedSha256": "0fb83d72d644b6c9403f9fcc0b7d344d4188a673e10d2c0ec9f9d81be3222339",
+      "routes": 8,
+      "pieces": 8
+    },
+    {
+      "id": "-4:1",
+      "bounds": [
+        -16000,
+        4000,
+        -12000,
+        8000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-4_1-92850790d376.json.gz",
+      "bytes": 737,
+      "decodedBytes": 2002,
+      "sha256": "92850790d376c6d09b9c7f6d0ee1ada2009820efda0683037acd1e40523e0a74",
+      "decodedSha256": "08f0d72fa3f0414af61b15b729fb41bf6f9d0dedeee0f0d3a3723de2f5d39bc9",
+      "routes": 1,
+      "pieces": 1
+    },
+    {
+      "id": "-4:3",
+      "bounds": [
+        -16000,
+        12000,
+        -12000,
+        16000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-4_3-2b4304c846ce.json.gz",
+      "bytes": 5940,
+      "decodedBytes": 28819,
+      "sha256": "2b4304c846cea12e431756622f3d2ba3b42ea0144183d01805005a03003e769c",
+      "decodedSha256": "aa3f9545271adfd2884bd81727ca28375c62dce9601aa78cf5a723dc594cd0cd",
+      "routes": 72,
+      "pieces": 72
+    },
+    {
+      "id": "-4:4",
+      "bounds": [
+        -16000,
+        16000,
+        -12000,
+        20000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-4_4-3defd08b19f2.json.gz",
+      "bytes": 12288,
+      "decodedBytes": 62267,
+      "sha256": "3defd08b19f2ca848d92313d77c298ff6f3b69baec2fb1ec9373a8d314226622",
+      "decodedSha256": "60b79128e679d3c05ecc8884432a62f6a19f78b8dc246323e596249941e9a7a4",
+      "routes": 165,
+      "pieces": 166
+    },
+    {
+      "id": "-4:5",
+      "bounds": [
+        -16000,
+        20000,
+        -12000,
+        24000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-4_5-ddc442bd846f.json.gz",
+      "bytes": 3460,
+      "decodedBytes": 16281,
+      "sha256": "ddc442bd846f151faae2a83e39ad5d783c96e6be84bdec35cde5fffad2cebcf9",
+      "decodedSha256": "cccd25da41f7c0d51df87bf2abc3922844767538456e13a6dcc1f39f744dd39e",
+      "routes": 43,
+      "pieces": 43
+    },
+    {
+      "id": "-4:7",
+      "bounds": [
+        -16000,
+        28000,
+        -12000,
+        32000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-4_7-157f7d63c4df.json.gz",
+      "bytes": 9644,
+      "decodedBytes": 48683,
+      "sha256": "157f7d63c4df455a07ad08c26b418fa569ba16c7ee1ea018e21c6aac02171c9a",
+      "decodedSha256": "670a557c2dc867d3fb2606692c5d9a6d37cce14767b17cbdc26ef0eef3bfa3d6",
+      "routes": 114,
+      "pieces": 115
+    },
+    {
+      "id": "-4:8",
+      "bounds": [
+        -16000,
+        32000,
+        -12000,
+        36000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-4_8-17b052ac17c8.json.gz",
+      "bytes": 15552,
+      "decodedBytes": 78693,
+      "sha256": "17b052ac17c8f7b2361b00c4eff10ab20b371f5815d2daf7d4eca0db1c81632a",
+      "decodedSha256": "d16019fb24caacc6029fc8191bebe379b50c0b00fd5ca99551dff8aa82c5a291",
+      "routes": 206,
+      "pieces": 206
+    },
+    {
+      "id": "-4:9",
+      "bounds": [
+        -16000,
+        36000,
+        -12000,
+        40000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-4_9-7c22c4c4221c.json.gz",
+      "bytes": 31698,
+      "decodedBytes": 155950,
+      "sha256": "7c22c4c4221c92ac6e300b958c05a70dcbb828120057f22b126d233640485f6a",
+      "decodedSha256": "23236b42bb3ab9808b54fcffb8d96bb52776068d988024b835c19b3523952318",
+      "routes": 390,
+      "pieces": 390
+    },
+    {
+      "id": "-4:10",
+      "bounds": [
+        -16000,
+        40000,
+        -12000,
+        44000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-4_10-24cd960a3712.json.gz",
+      "bytes": 18007,
+      "decodedBytes": 84429,
+      "sha256": "24cd960a3712145079d15a69847a443a48733cf04832f6ee2b6c0c780702bd39",
+      "decodedSha256": "3108b37e49104ce3b85cf641de72f5fae5995aa28268a04b86a6a739eafcab6d",
+      "routes": 188,
+      "pieces": 188
+    },
+    {
+      "id": "-4:11",
+      "bounds": [
+        -16000,
+        44000,
+        -12000,
+        48000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-4_11-53c41fd9ab33.json.gz",
+      "bytes": 11897,
+      "decodedBytes": 57926,
+      "sha256": "53c41fd9ab33c38bd1c2585d451607eaf992eabfad279673b8081102b46774bf",
+      "decodedSha256": "9e340db2af1ee88041a0c7ef1d665fa653cf373d0a873f4ac8ae65869489da76",
+      "routes": 144,
+      "pieces": 144
+    },
+    {
+      "id": "-3:-9",
+      "bounds": [
+        -12000,
+        -36000,
+        -8000,
+        -32000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-3_-9-5c3aea96546d.json.gz",
+      "bytes": 1192,
+      "decodedBytes": 3412,
+      "sha256": "5c3aea96546dd41f98271b4859a2f04b6ad2701b807e792835344598ed544d45",
+      "decodedSha256": "836570d53070bed115eab4b8af8fa10942c8a74ea2d5317fe29bc201288e746a",
+      "routes": 3,
+      "pieces": 3
+    },
+    {
+      "id": "-3:-8",
+      "bounds": [
+        -12000,
+        -32000,
+        -8000,
+        -28000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-3_-8-b2706d42f27b.json.gz",
+      "bytes": 1368,
+      "decodedBytes": 4238,
+      "sha256": "b2706d42f27b8be50c5d54b15f5f54f23a92ad1705ac36df83192d67c6952877",
+      "decodedSha256": "983d2f42ab87d1bf86c984988ba8bd1f0f696121224c2a9740f25f1a28292104",
+      "routes": 5,
+      "pieces": 5
+    },
+    {
+      "id": "-3:-7",
+      "bounds": [
+        -12000,
+        -28000,
+        -8000,
+        -24000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-3_-7-9fccb713faa6.json.gz",
+      "bytes": 2679,
+      "decodedBytes": 11961,
+      "sha256": "9fccb713faa664fdc755b73933aa1799b48a6e7162efa0b18ca77a93ccbc457a",
+      "decodedSha256": "cef050a2c764200d9feab0e0cd058833a78c7000bd663641ecdb183c20a8311d",
+      "routes": 26,
+      "pieces": 26
+    },
+    {
+      "id": "-3:-6",
+      "bounds": [
+        -12000,
+        -24000,
+        -8000,
+        -20000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-3_-6-e9383e64c2ca.json.gz",
+      "bytes": 1687,
+      "decodedBytes": 4921,
+      "sha256": "e9383e64c2caff0afbbb3fbd4fa595cda7958a2282a6b5b51fee5c792fa422a8",
+      "decodedSha256": "ca85979d1a89e3d429ebb44dcce19f87bb5a643348ffaa76f7695e2081476604",
+      "routes": 3,
+      "pieces": 3
+    },
+    {
+      "id": "-3:-5",
+      "bounds": [
+        -12000,
+        -20000,
+        -8000,
+        -16000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-3_-5-e5c85a917d59.json.gz",
+      "bytes": 1249,
+      "decodedBytes": 4202,
+      "sha256": "e5c85a917d5920ceb8a1b787655d29a2a582f8565e2387f002b656db586188b6",
+      "decodedSha256": "4ddee9fdabe9be3125073f82b780685e46c5711677a85ac89d06db01264277eb",
+      "routes": 7,
+      "pieces": 8
+    },
+    {
+      "id": "-3:-4",
+      "bounds": [
+        -12000,
+        -16000,
+        -8000,
+        -12000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-3_-4-66382792911f.json.gz",
+      "bytes": 255,
+      "decodedBytes": 358,
+      "sha256": "66382792911f8eaecabd18e3f5797c57e547a4daebea6ef5b627c3fee671ea6a",
+      "decodedSha256": "11780f1d089c4e98ba2a8d5916cc546e5a5acab87c84642bfd7c45dde2e6cbf6",
+      "routes": 1,
+      "pieces": 1
+    },
+    {
+      "id": "-3:-3",
+      "bounds": [
+        -12000,
+        -12000,
+        -8000,
+        -8000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-3_-3-5e65f910ebe7.json.gz",
+      "bytes": 281,
+      "decodedBytes": 420,
+      "sha256": "5e65f910ebe71d898d325ffe3cbecb66c60e23e98a839ac2e42b7a4ac4a44d53",
+      "decodedSha256": "671faf9c67d5bc56c374fff47dfeac8936c5567fc53c1a5f6293b6e6e8ab78c7",
+      "routes": 1,
+      "pieces": 1
+    },
+    {
+      "id": "-3:-2",
+      "bounds": [
+        -12000,
+        -8000,
+        -8000,
+        -4000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-3_-2-3e9100f3d5b3.json.gz",
+      "bytes": 275,
+      "decodedBytes": 412,
+      "sha256": "3e9100f3d5b38fc87517c8379f34b0fec242a8384b1628dd732e20cba02b1f98",
+      "decodedSha256": "e658d6edb54c82edb75fdd9d3db36fd7cb209beef73af90c15bf641a3bcc684a",
+      "routes": 1,
+      "pieces": 1
+    },
+    {
+      "id": "-3:3",
+      "bounds": [
+        -12000,
+        12000,
+        -8000,
+        16000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-3_3-8c280c9a6b97.json.gz",
+      "bytes": 12115,
+      "decodedBytes": 61097,
+      "sha256": "8c280c9a6b97417ed5840226128c070507cf8021dca741afc34f542f5702ce9c",
+      "decodedSha256": "dd875014737983ecc3f1b2a1cde6abf2a2f22b02c013ee2838c813c18e50d307",
+      "routes": 158,
+      "pieces": 160
+    },
+    {
+      "id": "-3:4",
+      "bounds": [
+        -12000,
+        16000,
+        -8000,
+        20000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-3_4-ebeb3d6cfe24.json.gz",
+      "bytes": 22566,
+      "decodedBytes": 124839,
+      "sha256": "ebeb3d6cfe24937f39acab44c82c1684ac2b425e3bd957a08842ea614bb7832d",
+      "decodedSha256": "880d7ba8e1a4dd4be6c40330498d96b7a8e1ffff667ce67ffa6895fe25a9c86a",
+      "routes": 371,
+      "pieces": 373
+    },
+    {
+      "id": "-3:5",
+      "bounds": [
+        -12000,
+        20000,
+        -8000,
+        24000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-3_5-7bf605e3ce98.json.gz",
+      "bytes": 12105,
+      "decodedBytes": 64913,
+      "sha256": "7bf605e3ce98327ef57e58a15826245729ce2c39725a09154db8e588c4f6b26e",
+      "decodedSha256": "d685a0e2a96451f65b35d392659082579e6868a1bb7b6551967c6d9f3460b685",
+      "routes": 187,
+      "pieces": 188
+    },
+    {
+      "id": "-3:7",
+      "bounds": [
+        -12000,
+        28000,
+        -8000,
+        32000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-3_7-4a7f9be2e7d4.json.gz",
+      "bytes": 668,
+      "decodedBytes": 1745,
+      "sha256": "4a7f9be2e7d423b6603ea7465b2fc6b0cb08947770a54f45204d3378298c421e",
+      "decodedSha256": "6d639010f8f25b2f593610df3f9e98e060281ed56329867852106b5e10e7fa8d",
+      "routes": 2,
+      "pieces": 2
+    },
+    {
+      "id": "-3:8",
+      "bounds": [
+        -12000,
+        32000,
+        -8000,
+        36000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-3_8-8d7bc6fe9332.json.gz",
+      "bytes": 12383,
+      "decodedBytes": 55496,
+      "sha256": "8d7bc6fe9332f4f81218f821b3d5ba11bfd5b41a99420db4acbdf41fdfdf8c26",
+      "decodedSha256": "c90bb136be400138e730a4d863557ef5ee4056ff5d8abd10e0699ec56715b4da",
+      "routes": 116,
+      "pieces": 116
+    },
+    {
+      "id": "-3:9",
+      "bounds": [
+        -12000,
+        36000,
+        -8000,
+        40000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-3_9-0b44a7895483.json.gz",
+      "bytes": 23104,
+      "decodedBytes": 113028,
+      "sha256": "0b44a7895483304be5fdd79302aaf4a5b2ff488a8cc3af31dcdb5120a79a10d8",
+      "decodedSha256": "afa3a320c947ab41536cc84af36d7397c5acd31bd29e57b126122e8a8b410dae",
+      "routes": 277,
+      "pieces": 279
+    },
+    {
+      "id": "-3:10",
+      "bounds": [
+        -12000,
+        40000,
+        -8000,
+        44000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-3_10-3122d16cc815.json.gz",
+      "bytes": 22968,
+      "decodedBytes": 106298,
+      "sha256": "3122d16cc815816cb4e48805c003c4859a917f813c52eee2181d2c72cae74b0d",
+      "decodedSha256": "211fe8a98d40f850c72178cbee6a0094a81c277b07be9fa42954a63a0eac9904",
+      "routes": 224,
+      "pieces": 225
+    },
+    {
+      "id": "-3:11",
+      "bounds": [
+        -12000,
+        44000,
+        -8000,
+        48000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-3_11-d7ab7845dd9d.json.gz",
+      "bytes": 16566,
+      "decodedBytes": 76408,
+      "sha256": "d7ab7845dd9ddcf77ef21392f08671e42d1906c754b24956edddd11eff0bd0ce",
+      "decodedSha256": "0e7952116ef69de04470e60f4f9a75fd551bc55da7e3efa5a5b605752bee754a",
+      "routes": 168,
+      "pieces": 168
+    },
+    {
+      "id": "-2:-9",
+      "bounds": [
+        -8000,
+        -36000,
+        -4000,
+        -32000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-2_-9-f12df30268de.json.gz",
+      "bytes": 10184,
+      "decodedBytes": 49445,
+      "sha256": "f12df30268de1ebacb0e2d7a04a5be63342cdc73c23f0158accc973eccd0a9fd",
+      "decodedSha256": "9976bad44526bd161eb160831977a66f81f584d2c9ed8501900842007250ca2e",
+      "routes": 122,
+      "pieces": 122
+    },
+    {
+      "id": "-2:-8",
+      "bounds": [
+        -8000,
+        -32000,
+        -4000,
+        -28000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-2_-8-e81a451cafb8.json.gz",
+      "bytes": 17900,
+      "decodedBytes": 102339,
+      "sha256": "e81a451cafb828aece47a89ea8e5b7bf93dc94bb0f3ce85f0794fb3c04c4e7db",
+      "decodedSha256": "415afa0f586ce110e7533f015e0351387a62c774c8fab92904cbd4fec0184a56",
+      "routes": 318,
+      "pieces": 320
+    },
+    {
+      "id": "-2:-7",
+      "bounds": [
+        -8000,
+        -28000,
+        -4000,
+        -24000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-2_-7-87369f405b20.json.gz",
+      "bytes": 10402,
+      "decodedBytes": 64253,
+      "sha256": "87369f405b20ece3bd336135f2df16f5e8ed20f1091ff0d4c09fbdb18b2ee648",
+      "decodedSha256": "7038f97a72be8ab308fa6d7d835d1610479b3ea914f7a10836c83b940e38f730",
+      "routes": 198,
+      "pieces": 199
+    },
+    {
+      "id": "-2:-6",
+      "bounds": [
+        -8000,
+        -24000,
+        -4000,
+        -20000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-2_-6-9ceebe7cef56.json.gz",
+      "bytes": 7708,
+      "decodedBytes": 32747,
+      "sha256": "9ceebe7cef56231a755bde64a411278912975dbd0e35fda50f9229aa4b33b879",
+      "decodedSha256": "ee31e1a1bc777caee54f10da38049ea125bf550a44ae671853ba846f8ee79de4",
+      "routes": 52,
+      "pieces": 53
+    },
+    {
+      "id": "-2:-5",
+      "bounds": [
+        -8000,
+        -20000,
+        -4000,
+        -16000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-2_-5-5bc19678419d.json.gz",
+      "bytes": 4608,
+      "decodedBytes": 20833,
+      "sha256": "5bc19678419d72d2de05bca735e61106ab63344f34f18961fdffbf44776464d8",
+      "decodedSha256": "2531568dcd0bb2a39bfe779d850978d1592a6e1ca8548c1ea9e89972fdd77887",
+      "routes": 50,
+      "pieces": 53
+    },
+    {
+      "id": "-2:-4",
+      "bounds": [
+        -8000,
+        -16000,
+        -4000,
+        -12000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-2_-4-2863f3902c54.json.gz",
+      "bytes": 2567,
+      "decodedBytes": 10246,
+      "sha256": "2863f3902c544c4858ec9ec91440641cdcb8892369b83e443ef410d45f5a10a1",
+      "decodedSha256": "83cac90feeb591362c736b3a6193b070eb500cefcb1d823f5fe8b0a21eaac639",
+      "routes": 22,
+      "pieces": 23
+    },
+    {
+      "id": "-2:-3",
+      "bounds": [
+        -8000,
+        -12000,
+        -4000,
+        -8000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-2_-3-261ec1d7fb5f.json.gz",
+      "bytes": 6977,
+      "decodedBytes": 36582,
+      "sha256": "261ec1d7fb5f14b844edc5201ab567bf96d1169f5db37e0997798a23c2a51876",
+      "decodedSha256": "76b19a5554a2b072e01de6a6a9a0cf9326ac6ae65d095a03a1087978405dd31f",
+      "routes": 104,
+      "pieces": 105
+    },
+    {
+      "id": "-2:-2",
+      "bounds": [
+        -8000,
+        -8000,
+        -4000,
+        -4000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-2_-2-75847be88ade.json.gz",
+      "bytes": 3942,
+      "decodedBytes": 16210,
+      "sha256": "75847be88aded40f0682ea9ad6a4c2fddfcd9b794815e112429e0c2229f89e31",
+      "decodedSha256": "3ad1c6aafd6632605812726c63bef3655684f552abb028cdcf48ac51d156ed48",
+      "routes": 34,
+      "pieces": 34
+    },
+    {
+      "id": "-2:4",
+      "bounds": [
+        -8000,
+        16000,
+        -4000,
+        20000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-2_4-3ed53fc77d61.json.gz",
+      "bytes": 6914,
+      "decodedBytes": 35682,
+      "sha256": "3ed53fc77d61ae63a72e4ae896d447013a74595bfaa7d0224868894a44db6c7b",
+      "decodedSha256": "01e903087ab2efae715fc88bb19eb890bfea128df4c76550d4e86473aeb366d8",
+      "routes": 97,
+      "pieces": 98
+    },
+    {
+      "id": "-2:5",
+      "bounds": [
+        -8000,
+        20000,
+        -4000,
+        24000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-2_5-8428c97a9c55.json.gz",
+      "bytes": 21597,
+      "decodedBytes": 115535,
+      "sha256": "8428c97a9c5524f43b5e436885c0be307816d16b5fb3351fc8c11a636986dfb8",
+      "decodedSha256": "833b7bb2cdb6242ddfa95cf0a4c02eb7ecfa12b7dc6ec4e06ad06824c4211b73",
+      "routes": 325,
+      "pieces": 327
+    },
+    {
+      "id": "-2:6",
+      "bounds": [
+        -8000,
+        24000,
+        -4000,
+        28000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-2_6-f72d4eb6b5be.json.gz",
+      "bytes": 8433,
+      "decodedBytes": 41389,
+      "sha256": "f72d4eb6b5be4543a31bde3aaad777e9df3b5b9edc18ce27521c63645b3efb51",
+      "decodedSha256": "b81b068a47e1bede97c96b098e37b21e59748a9ca7e093438e564dec86e04a33",
+      "routes": 100,
+      "pieces": 100
+    },
+    {
+      "id": "-2:7",
+      "bounds": [
+        -8000,
+        28000,
+        -4000,
+        32000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-2_7-cb5dbd0bbd70.json.gz",
+      "bytes": 1776,
+      "decodedBytes": 5233,
+      "sha256": "cb5dbd0bbd70ea61b6285623fbf38269e6e910b227007b0533969c56c81f67a9",
+      "decodedSha256": "dd7f0da3f46aac6b4f42e6eb592f49c62db7bc9d55a79b748e439c4d49477590",
+      "routes": 4,
+      "pieces": 4
+    },
+    {
+      "id": "-2:8",
+      "bounds": [
+        -8000,
+        32000,
+        -4000,
+        36000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-2_8-f35612d37620.json.gz",
+      "bytes": 1685,
+      "decodedBytes": 5065,
+      "sha256": "f35612d376201990e180eaf51c20f8c7c40254c505284b2b7ec2eb3acb9a7438",
+      "decodedSha256": "4600b2fbd2cbbd441172649990428348031a8bbbbf9b8d849b019713f59d9585",
+      "routes": 5,
+      "pieces": 5
+    },
+    {
+      "id": "-2:9",
+      "bounds": [
+        -8000,
+        36000,
+        -4000,
+        40000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-2_9-abfbd504099d.json.gz",
+      "bytes": 24955,
+      "decodedBytes": 120145,
+      "sha256": "abfbd504099da1a65d777acfabe13b8043513c2774692dd7a3cff7cb65ff1605",
+      "decodedSha256": "840b8f778067b5f50a0b967b10bcf26be1c3492da1193959de009c40affd00bb",
+      "routes": 274,
+      "pieces": 275
+    },
+    {
+      "id": "-2:10",
+      "bounds": [
+        -8000,
+        40000,
+        -4000,
+        44000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-2_10-17002f2feda8.json.gz",
+      "bytes": 45062,
+      "decodedBytes": 214783,
+      "sha256": "17002f2feda8844b64d65652967e8abad689b12d64f15765ccd8ea71994e716a",
+      "decodedSha256": "454a1c658ffe15c8ef66be31ef74072aad601707d38031eb82f6f068a1c65846",
+      "routes": 453,
+      "pieces": 455
+    },
+    {
+      "id": "-2:11",
+      "bounds": [
+        -8000,
+        44000,
+        -4000,
+        48000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-2_11-abc9bfc2ec83.json.gz",
+      "bytes": 21741,
+      "decodedBytes": 107583,
+      "sha256": "abc9bfc2ec838700201f5aa7a770abc9e7cd663482af8e80d6610e1d146506be",
+      "decodedSha256": "8c3a0a0221f6a11249940697796917184980ccad35edbe47df2b1aa488cfabe7",
+      "routes": 257,
+      "pieces": 257
+    },
+    {
+      "id": "-2:12",
+      "bounds": [
+        -8000,
+        48000,
+        -4000,
+        52000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-2_12-9d9e393fec8a.json.gz",
+      "bytes": 580,
+      "decodedBytes": 1552,
+      "sha256": "9d9e393fec8a04112b426665683af4fc08cfd8fed0578cd169024be19cdc9110",
+      "decodedSha256": "449609f23a0c5fee4c9d452504dad292f64755021598a015c35d050bc08444b8",
+      "routes": 4,
+      "pieces": 4
+    },
+    {
+      "id": "-1:-14",
+      "bounds": [
+        -4000,
+        -56000,
+        0,
+        -52000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-1_-14-4c6d5e5fc16c.json.gz",
+      "bytes": 1131,
+      "decodedBytes": 3181,
+      "sha256": "4c6d5e5fc16c3334db68f3f8e93dc8f914facdb4f6f27041f7201532e286bde2",
+      "decodedSha256": "c5f296e3cdd83cfbc3ab7f6ba6d05baced31d2547c6906eb55a167d015eb859a",
+      "routes": 2,
+      "pieces": 2
+    },
+    {
+      "id": "-1:-13",
+      "bounds": [
+        -4000,
+        -52000,
+        0,
+        -48000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-1_-13-57bf3c62fc4b.json.gz",
+      "bytes": 1134,
+      "decodedBytes": 3186,
+      "sha256": "57bf3c62fc4bf9869965b4e49e8ea67e1a0a89b61e8b9f10592200f7b13460d7",
+      "decodedSha256": "b542cf59359ded8606babe4c6012ef9022bee94bc0a216b89214c536a2a14b20",
+      "routes": 2,
+      "pieces": 2
+    },
+    {
+      "id": "-1:-12",
+      "bounds": [
+        -4000,
+        -48000,
+        0,
+        -44000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-1_-12-553bbe83de3a.json.gz",
+      "bytes": 1133,
+      "decodedBytes": 3185,
+      "sha256": "553bbe83de3a2fc7eb3a43ad8ee99ea2f18940f0d9fab45752ad0d240509d289",
+      "decodedSha256": "730b3bd0b5d51c20edf29bd0145b8803510df494f5da13b947b8bc7815fe9723",
+      "routes": 2,
+      "pieces": 2
+    },
+    {
+      "id": "-1:-11",
+      "bounds": [
+        -4000,
+        -44000,
+        0,
+        -40000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-1_-11-f23ef7c2ef20.json.gz",
+      "bytes": 1134,
+      "decodedBytes": 3185,
+      "sha256": "f23ef7c2ef20e04617fdd5f68835415b94828277ba736326663cef7d91d90f64",
+      "decodedSha256": "8c9bdde7b426dd58269609bfd6fef860ca72bbfe93518c0cf41cbfca9242ba0c",
+      "routes": 2,
+      "pieces": 2
+    },
+    {
+      "id": "-1:-10",
+      "bounds": [
+        -4000,
+        -40000,
+        0,
+        -36000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-1_-10-bac22275b4d2.json.gz",
+      "bytes": 1135,
+      "decodedBytes": 3187,
+      "sha256": "bac22275b4d23f1d4c4c1e28c5c21690fee3b087e2e0249e094a2fe7a84d90a8",
+      "decodedSha256": "71575e3fa15b9a38978a2f49f92fb9f628304a8fc36eacbef76345dc8c6ff4bc",
+      "routes": 2,
+      "pieces": 2
+    },
+    {
+      "id": "-1:-9",
+      "bounds": [
+        -4000,
+        -36000,
+        0,
+        -32000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-1_-9-7f06e6fd6603.json.gz",
+      "bytes": 29875,
+      "decodedBytes": 163793,
+      "sha256": "7f06e6fd6603561beefc3069ae203ebd26a6504247d7753e28750be03b369c11",
+      "decodedSha256": "1bbd5b82b89a624d3f28c264281322bcc8ac7b3f4288a6bb14c4b5ffe010ee61",
+      "routes": 464,
+      "pieces": 466
+    },
+    {
+      "id": "-1:-8",
+      "bounds": [
+        -4000,
+        -32000,
+        0,
+        -28000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-1_-8-db5ab9282314.json.gz",
+      "bytes": 47969,
+      "decodedBytes": 266078,
+      "sha256": "db5ab9282314ae28085580b520729eac66b2d2bbc0fa17970df9a183a1c51082",
+      "decodedSha256": "f778caeeac7711d97f672d206c337e345c7cbfa9ae5c5c714690513d182f4796",
+      "routes": 770,
+      "pieces": 775
+    },
+    {
+      "id": "-1:-7",
+      "bounds": [
+        -4000,
+        -28000,
+        0,
+        -24000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-1_-7-1d3f278ce8ff.json.gz",
+      "bytes": 17657,
+      "decodedBytes": 95943,
+      "sha256": "1d3f278ce8ffdd6e958bf83a61508adc15e8f577ac064e995551d5fc8a51191a",
+      "decodedSha256": "2658f3d8c62da2eb793a57369b42efeec68dbc5b3e82c812df7a91a14d9540e0",
+      "routes": 289,
+      "pieces": 289
+    },
+    {
+      "id": "-1:-6",
+      "bounds": [
+        -4000,
+        -24000,
+        0,
+        -20000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-1_-6-2a60f234a85a.json.gz",
+      "bytes": 19959,
+      "decodedBytes": 116400,
+      "sha256": "2a60f234a85aa24334234f88f241c4a4a5f292f4587e18dd7e30cbcb36eca8aa",
+      "decodedSha256": "46a9de709027f99d0c424043130efd9765d669fe6f201aa2263e6da83aea46de",
+      "routes": 375,
+      "pieces": 376
+    },
+    {
+      "id": "-1:-5",
+      "bounds": [
+        -4000,
+        -20000,
+        0,
+        -16000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-1_-5-7a45ec63f253.json.gz",
+      "bytes": 17658,
+      "decodedBytes": 99848,
+      "sha256": "7a45ec63f253f7ca2313da659b9ad6d46dcf7ad545994b2bd5b376592b4d58eb",
+      "decodedSha256": "7f2bc5045396b51486703fdaf68b0107f5251f22bfb0aba74ad5c2947e2f1110",
+      "routes": 309,
+      "pieces": 311
+    },
+    {
+      "id": "-1:-4",
+      "bounds": [
+        -4000,
+        -16000,
+        0,
+        -12000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-1_-4-f199ed836a4e.json.gz",
+      "bytes": 11436,
+      "decodedBytes": 65247,
+      "sha256": "f199ed836a4ef499dc62d77e0b5d75ad9e2232b83d2ce3555b1ebf6f20fd8e33",
+      "decodedSha256": "9811fc603165d844ed4dc98d5e877dd71c02c3011cd24214a9c8cbe4e539de30",
+      "routes": 216,
+      "pieces": 216
+    },
+    {
+      "id": "-1:-3",
+      "bounds": [
+        -4000,
+        -12000,
+        0,
+        -8000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-1_-3-32e2dd0f3c3d.json.gz",
+      "bytes": 15794,
+      "decodedBytes": 89921,
+      "sha256": "32e2dd0f3c3d317c1553a2aab04e93495b986e281fe005944c7bca55e92babd1",
+      "decodedSha256": "61f049526fa72a7fc453542e42a59c1065eb2a0f9720311f1c57f9b7cc115648",
+      "routes": 290,
+      "pieces": 290
+    },
+    {
+      "id": "-1:-2",
+      "bounds": [
+        -4000,
+        -8000,
+        0,
+        -4000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-1_-2-b063c6d918a4.json.gz",
+      "bytes": 3276,
+      "decodedBytes": 13778,
+      "sha256": "b063c6d918a48c7bcff91e9c79aad85df4a7c7a67e27c698c5aac1b245401004",
+      "decodedSha256": "f7a9222430cd90a98a0169b853a756e69d4d1f0a86d5f03458bcd508c8744378",
+      "routes": 35,
+      "pieces": 36
+    },
+    {
+      "id": "-1:0",
+      "bounds": [
+        -4000,
+        0,
+        0,
+        4000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-1_0-120f8fa64acc.json.gz",
+      "bytes": 637,
+      "decodedBytes": 1711,
+      "sha256": "120f8fa64accbc118e91ec825cc1ec085ae524c1af8002c256fb6c86c3ca9a2e",
+      "decodedSha256": "9e2d1077ef18ae016779cc4980b308c7dce80585aed7afc7bcfad54ed5316889",
+      "routes": 4,
+      "pieces": 4
+    },
+    {
+      "id": "-1:1",
+      "bounds": [
+        -4000,
+        4000,
+        0,
+        8000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-1_1-c74bd248992a.json.gz",
+      "bytes": 6640,
+      "decodedBytes": 30269,
+      "sha256": "c74bd248992a389e29a427aedf798e757a47b2faad434ca4f3d43f41c5cedcdf",
+      "decodedSha256": "3bc701a0dc2d0998c411a56f98986fb9bd34dce78cab5f28301ce5d2672030b5",
+      "routes": 77,
+      "pieces": 77
+    },
+    {
+      "id": "-1:2",
+      "bounds": [
+        -4000,
+        8000,
+        0,
+        12000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-1_2-945c89f8f4e9.json.gz",
+      "bytes": 3370,
+      "decodedBytes": 16544,
+      "sha256": "945c89f8f4e99ee7e790bb637c9ce763d37f10df7daac0752d6c7d75ed9d6cfa",
+      "decodedSha256": "d6d06551b224fa2880b20066e9bae00a88db9f5e8cbb1025751490e814a6fc4d",
+      "routes": 42,
+      "pieces": 42
+    },
+    {
+      "id": "-1:3",
+      "bounds": [
+        -4000,
+        12000,
+        0,
+        16000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-1_3-510ecf8196df.json.gz",
+      "bytes": 1003,
+      "decodedBytes": 3318,
+      "sha256": "510ecf8196df7f10f11f789fd740ca5412025bf28ee20ba10beeb92ef9a1a04b",
+      "decodedSha256": "a1d73e03a8073698b8fa39fce98d036f3210035537f676132ac8e6a8073bebc6",
+      "routes": 6,
+      "pieces": 6
+    },
+    {
+      "id": "-1:4",
+      "bounds": [
+        -4000,
+        16000,
+        0,
+        20000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-1_4-96524eff94da.json.gz",
+      "bytes": 1806,
+      "decodedBytes": 7514,
+      "sha256": "96524eff94da858112bbf3c987d856118481517bd311ad3740b63db0362b9b3b",
+      "decodedSha256": "8a10a9251df0b4a006d824c6ad6563225317074ee639b9922f9238dda726b262",
+      "routes": 18,
+      "pieces": 18
+    },
+    {
+      "id": "-1:5",
+      "bounds": [
+        -4000,
+        20000,
+        0,
+        24000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-1_5-264244b5f460.json.gz",
+      "bytes": 6736,
+      "decodedBytes": 41996,
+      "sha256": "264244b5f460af570a9d80d8c1a3ba4d5b8b97ea5d580c946e853d893c66e961",
+      "decodedSha256": "2c688407f1761d48960fc2e3c0f5f69ecfabe0284da09b873b3a976c5d61dd6f",
+      "routes": 144,
+      "pieces": 145
+    },
+    {
+      "id": "-1:6",
+      "bounds": [
+        -4000,
+        24000,
+        0,
+        28000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-1_6-46f279bb9a53.json.gz",
+      "bytes": 34284,
+      "decodedBytes": 182987,
+      "sha256": "46f279bb9a530c7b5e3052109645c8781d79dca932846e8de66d5592858a52c1",
+      "decodedSha256": "9eaef953a001b450547f194e834b10b014c11af5185ad1ad0f88392be1fda15d",
+      "routes": 515,
+      "pieces": 517
+    },
+    {
+      "id": "-1:7",
+      "bounds": [
+        -4000,
+        28000,
+        0,
+        32000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-1_7-8b224089e584.json.gz",
+      "bytes": 14607,
+      "decodedBytes": 69221,
+      "sha256": "8b224089e584703a040cc6c3cc7ea8b3d8d0e305c830db9f7edb9875b8d63d14",
+      "decodedSha256": "f446e0b0073abf4745d1a2a7d34f5b116241f0b7a04251c8557235cb7676c780",
+      "routes": 168,
+      "pieces": 173
+    },
+    {
+      "id": "-1:8",
+      "bounds": [
+        -4000,
+        32000,
+        0,
+        36000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-1_8-bd31652c6da5.json.gz",
+      "bytes": 1836,
+      "decodedBytes": 5542,
+      "sha256": "bd31652c6da5d0b6b0f308c7966900dd1e4d817ed84980f2c20f7130c891815c",
+      "decodedSha256": "5da61391904d4c67b3ccadec088693db4cdc7fe20d7ffb7090edced2b3add659",
+      "routes": 3,
+      "pieces": 3
+    },
+    {
+      "id": "-1:9",
+      "bounds": [
+        -4000,
+        36000,
+        0,
+        40000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-1_9-a375b9f406b4.json.gz",
+      "bytes": 1424,
+      "decodedBytes": 4295,
+      "sha256": "a375b9f406b4ce6ffbb3147104c44b04299d134637f41b00d6918ba0d1bf052a",
+      "decodedSha256": "cbd6034bf838b486cb5f23d7fd3c92e5fa4ebd19121e7ee1a6a511c6aa5a2f21",
+      "routes": 2,
+      "pieces": 2
+    },
+    {
+      "id": "-1:10",
+      "bounds": [
+        -4000,
+        40000,
+        0,
+        44000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-1_10-13557206ce31.json.gz",
+      "bytes": 17627,
+      "decodedBytes": 84741,
+      "sha256": "13557206ce311219cf1fee5c6486e4663b70391e600b0adb32ee3cedcd530739",
+      "decodedSha256": "90af56c63539c62cc96c04a5cc2179e880b40e3856d3a04c6c48f7715a5a5f15",
+      "routes": 199,
+      "pieces": 199
+    },
+    {
+      "id": "-1:11",
+      "bounds": [
+        -4000,
+        44000,
+        0,
+        48000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-1_11-4219efe70896.json.gz",
+      "bytes": 7895,
+      "decodedBytes": 41429,
+      "sha256": "4219efe70896c9a5cabf778fc54cfdc6abadeac74cfa9a9cef6d2e75420d17f0",
+      "decodedSha256": "b85eb55700b9c3490f4b0fb1457989e4cbc422928a1e253ee0e5c9b7da416385",
+      "routes": 125,
+      "pieces": 125
+    },
+    {
+      "id": "-1:12",
+      "bounds": [
+        -4000,
+        48000,
+        0,
+        52000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/-1_12-904c9375b49e.json.gz",
+      "bytes": 1182,
+      "decodedBytes": 5092,
+      "sha256": "904c9375b49e5fa8161661962094fb73113100e5fab1bf96e3c9f8a2e1c9afed",
+      "decodedSha256": "d899b34d6fd75187660b8bb4287f56512748412fddfb5e6d6563bb29129ec947",
+      "routes": 18,
+      "pieces": 18
+    },
+    {
+      "id": "0:-9",
+      "bounds": [
+        0,
+        -36000,
+        4000,
+        -32000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/0_-9-09b4c31dd3c4.json.gz",
+      "bytes": 19870,
+      "decodedBytes": 106295,
+      "sha256": "09b4c31dd3c46bcb6c869763d12d3a765181489e634d66a4279e7761c18bfc18",
+      "decodedSha256": "ddbcf1851ce4be33ef72e99bf3ba325a5bf998181edea31595c3f38f6d2878b3",
+      "routes": 305,
+      "pieces": 308
+    },
+    {
+      "id": "0:-8",
+      "bounds": [
+        0,
+        -32000,
+        4000,
+        -28000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/0_-8-e3b1f06c4b6f.json.gz",
+      "bytes": 36633,
+      "decodedBytes": 198303,
+      "sha256": "e3b1f06c4b6fee33e4d738a4ba04eea8bbe1649052a837bf1ba2db2f13a3d106",
+      "decodedSha256": "7729c4ec0c64f9836bab1534dc8c23c697f7a7c222ec233c7fb1e5466e145613",
+      "routes": 570,
+      "pieces": 574
+    },
+    {
+      "id": "0:-7",
+      "bounds": [
+        0,
+        -28000,
+        4000,
+        -24000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/0_-7-5bda4d45255f.json.gz",
+      "bytes": 18176,
+      "decodedBytes": 93254,
+      "sha256": "5bda4d45255f529860a8d3883d80f1ac70d86d318271908b37f7fb5bd8f28af0",
+      "decodedSha256": "3118b860212fd0510b9a412ff1fd00d00f4eb9516e4c2a2967ff26b4e2470419",
+      "routes": 258,
+      "pieces": 258
+    },
+    {
+      "id": "0:-6",
+      "bounds": [
+        0,
+        -24000,
+        4000,
+        -20000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/0_-6-77b1032faf39.json.gz",
+      "bytes": 13753,
+      "decodedBytes": 72427,
+      "sha256": "77b1032faf39b8ba7248844d3a63f3288d4ed8cdb90344da8da348a8b3795e79",
+      "decodedSha256": "c2e483de7dcc5c2a73ba3cd9b0182d5bca3a409b48b629e5976200f894c3808e",
+      "routes": 205,
+      "pieces": 207
+    },
+    {
+      "id": "0:-5",
+      "bounds": [
+        0,
+        -20000,
+        4000,
+        -16000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/0_-5-4bc6a4226498.json.gz",
+      "bytes": 15124,
+      "decodedBytes": 87629,
+      "sha256": "4bc6a4226498b489ed7085d3127a13ada9bfaca719a73823fd61350b5a6874c0",
+      "decodedSha256": "610c874110f31c65b69300f9de7c76c095cfc460bf785075ced40576f43f218d",
+      "routes": 289,
+      "pieces": 289
+    },
+    {
+      "id": "0:-4",
+      "bounds": [
+        0,
+        -16000,
+        4000,
+        -12000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/0_-4-f590bc6d096a.json.gz",
+      "bytes": 18807,
+      "decodedBytes": 105949,
+      "sha256": "f590bc6d096a091279d13cb7aca64e99f08f1eede2715181ad50ba1bb2195a63",
+      "decodedSha256": "df82496db75b4cd59de3b70565dffa0c83a7785e863295b22fb46175ce185229",
+      "routes": 324,
+      "pieces": 325
+    },
+    {
+      "id": "0:-3",
+      "bounds": [
+        0,
+        -12000,
+        4000,
+        -8000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/0_-3-ad661e5436c7.json.gz",
+      "bytes": 16901,
+      "decodedBytes": 96497,
+      "sha256": "ad661e5436c74cbed48c6e528deb0dea2f17f70ae6915c2b371a4feb0f080017",
+      "decodedSha256": "b502fc627c2884ec2f39d46cf951d98beee61f4c8cc55ad6ac06dc3a78a32d15",
+      "routes": 304,
+      "pieces": 306
+    },
+    {
+      "id": "0:-2",
+      "bounds": [
+        0,
+        -8000,
+        4000,
+        -4000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/0_-2-2cdca1a1a045.json.gz",
+      "bytes": 9572,
+      "decodedBytes": 49923,
+      "sha256": "2cdca1a1a045e3c0b2dfb9308804ff0a5d1ab3ac0ab36c87f2b5969cc1631e6b",
+      "decodedSha256": "5d8796454574613bd1934e5d9b42ac5163dcf60f2bb6d56c02a6d5bd2e88c376",
+      "routes": 145,
+      "pieces": 146
+    },
+    {
+      "id": "0:0",
+      "bounds": [
+        0,
+        0,
+        4000,
+        4000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/0_0-3b59e8d69e14.json.gz",
+      "bytes": 8495,
+      "decodedBytes": 45008,
+      "sha256": "3b59e8d69e149d8a70feea749ee96703584b3fee8f7c02c49dcadfe461eba27c",
+      "decodedSha256": "5adabf8b8a67e0404e0715a2a206410755809356f230e6d3ff0776eae516f6a9",
+      "routes": 131,
+      "pieces": 131
+    },
+    {
+      "id": "0:1",
+      "bounds": [
+        0,
+        4000,
+        4000,
+        8000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/0_1-07c09aacdb84.json.gz",
+      "bytes": 38269,
+      "decodedBytes": 210026,
+      "sha256": "07c09aacdb842c9951a1e7bef2e9fbc7bbec0529149994c8e6276bf89be1ab9d",
+      "decodedSha256": "9f1dfd17dffc9bb081b8502976c392dfda9b28986a65e1c82fadaada636b890f",
+      "routes": 625,
+      "pieces": 627
+    },
+    {
+      "id": "0:2",
+      "bounds": [
+        0,
+        8000,
+        4000,
+        12000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/0_2-91acb88fc9b8.json.gz",
+      "bytes": 39059,
+      "decodedBytes": 217463,
+      "sha256": "91acb88fc9b81262dd527cdbab86e7114b7417dc95fe396a20403cf8600f5493",
+      "decodedSha256": "c73f1040838b2ea96a56ae3f292a18eb0542f4305a6a17a8640c694909d9240f",
+      "routes": 646,
+      "pieces": 649
+    },
+    {
+      "id": "0:3",
+      "bounds": [
+        0,
+        12000,
+        4000,
+        16000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/0_3-c3054215e285.json.gz",
+      "bytes": 22986,
+      "decodedBytes": 122777,
+      "sha256": "c3054215e2857f1d7ab0393de5aa2eb1d3bcfbc77f932025335d51ee389e2cd8",
+      "decodedSha256": "732c44e97822321865e35e6877c588f106df681b377e82af702b73d47e04cde6",
+      "routes": 365,
+      "pieces": 369
+    },
+    {
+      "id": "0:4",
+      "bounds": [
+        0,
+        16000,
+        4000,
+        20000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/0_4-9adbafa2dc08.json.gz",
+      "bytes": 10735,
+      "decodedBytes": 63228,
+      "sha256": "9adbafa2dc08372d10b930cf8274a949031fcb94535f55aa65f9b8cb26c63b44",
+      "decodedSha256": "a2dd92a44169b43ecf6a88087d4bf1753b705659d997f9b6ad021eff08749227",
+      "routes": 204,
+      "pieces": 204
+    },
+    {
+      "id": "0:5",
+      "bounds": [
+        0,
+        20000,
+        4000,
+        24000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/0_5-11e7431633e5.json.gz",
+      "bytes": 1186,
+      "decodedBytes": 4780,
+      "sha256": "11e7431633e50661bf580b76462f46fee1ff35b7ec78fd5da2a3447afd2a61b3",
+      "decodedSha256": "c17316fc2fef3f1929fc408705a180594c65f64a40511fe8065e16787c0d7566",
+      "routes": 12,
+      "pieces": 13
+    },
+    {
+      "id": "0:6",
+      "bounds": [
+        0,
+        24000,
+        4000,
+        28000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/0_6-65380318ea86.json.gz",
+      "bytes": 11439,
+      "decodedBytes": 64198,
+      "sha256": "65380318ea861acfb3819c18899a519275852fcdb3d78dac249eb0a971e55c3c",
+      "decodedSha256": "08f88ce898c37211b552a3102e915a421fdda488d4c929837f38d158fcd4ab67",
+      "routes": 187,
+      "pieces": 189
+    },
+    {
+      "id": "0:7",
+      "bounds": [
+        0,
+        28000,
+        4000,
+        32000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/0_7-4105d705e537.json.gz",
+      "bytes": 28161,
+      "decodedBytes": 149085,
+      "sha256": "4105d705e537d55f38c3f4908314195f07cfdbbe7117a40cbf3982737aa3261e",
+      "decodedSha256": "55163cc99a981217c296da22b58339ae9c93b454c998658dfa044ad87775bc7a",
+      "routes": 393,
+      "pieces": 394
+    },
+    {
+      "id": "0:8",
+      "bounds": [
+        0,
+        32000,
+        4000,
+        36000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/0_8-c42fe45f9fc2.json.gz",
+      "bytes": 11224,
+      "decodedBytes": 50231,
+      "sha256": "c42fe45f9fc2791196b83b231ce0a2a31785ddde952f458224d78a16f23ac182",
+      "decodedSha256": "526313b554a68781bbb40a4120af52cd5980198f7f08dfb9a0fe11b962033e6b",
+      "routes": 105,
+      "pieces": 105
+    },
+    {
+      "id": "0:9",
+      "bounds": [
+        0,
+        36000,
+        4000,
+        40000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/0_9-499f8156fc45.json.gz",
+      "bytes": 669,
+      "decodedBytes": 1640,
+      "sha256": "499f8156fc459f15017297d2c3621a194fe9b289644c2803e8de6bc3ad52198a",
+      "decodedSha256": "479f81cc9805c9bc30dc4c917159f1cf8b1dffcb7a673d49cf10d458475c4eda",
+      "routes": 1,
+      "pieces": 1
+    },
+    {
+      "id": "0:10",
+      "bounds": [
+        0,
+        40000,
+        4000,
+        44000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/0_10-fb8c95e71ec7.json.gz",
+      "bytes": 3655,
+      "decodedBytes": 18266,
+      "sha256": "fb8c95e71ec764d042bcf0de2bb626bf90a0ab1a4254a77432686edf5316317e",
+      "decodedSha256": "a6daed901c520d916cffd06c8e54d5e36257fe895a3595fb2ffd0a46482f12b4",
+      "routes": 52,
+      "pieces": 52
+    },
+    {
+      "id": "0:11",
+      "bounds": [
+        0,
+        44000,
+        4000,
+        48000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/0_11-0a966ac89760.json.gz",
+      "bytes": 20659,
+      "decodedBytes": 118463,
+      "sha256": "0a966ac89760ed9e51b6ef5d3859926030977a328d1f5acd5ac13b5229118e34",
+      "decodedSha256": "143cb22cfa40eee0dc782a3096cb40079afc470620b8b0a1e1b25d65acb96356",
+      "routes": 370,
+      "pieces": 371
+    },
+    {
+      "id": "0:12",
+      "bounds": [
+        0,
+        48000,
+        4000,
+        52000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/0_12-371d52c10b83.json.gz",
+      "bytes": 1820,
+      "decodedBytes": 7583,
+      "sha256": "371d52c10b8393bf82e79f0393de3d474be2589f086ae3a72321616be2a2048d",
+      "decodedSha256": "b3aadcf95fa9aa080eacf17d800bd19ee5f37a8391616cddbe34a1df861c001f",
+      "routes": 22,
+      "pieces": 22
+    },
+    {
+      "id": "1:-9",
+      "bounds": [
+        4000,
+        -36000,
+        8000,
+        -32000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/1_-9-60f9dd5e3bec.json.gz",
+      "bytes": 11543,
+      "decodedBytes": 62371,
+      "sha256": "60f9dd5e3bec63c5b2e8be8eedcd311a883d63db92ec397c7b3ee09469720c24",
+      "decodedSha256": "e2838d36c45690f743cb1f2a955fff9d31ee24fd5389ecf1b3464ea2819b9931",
+      "routes": 167,
+      "pieces": 167
+    },
+    {
+      "id": "1:-8",
+      "bounds": [
+        4000,
+        -32000,
+        8000,
+        -28000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/1_-8-8f8dfd625e11.json.gz",
+      "bytes": 18772,
+      "decodedBytes": 110814,
+      "sha256": "8f8dfd625e113ccd5bc063d4ba4bf6cfb300597126550af49b8fdc936c9f331b",
+      "decodedSha256": "a1990b6e4dda06223287cd42a5e36e08812429d014deeebb3e9e63450f6dfd05",
+      "routes": 346,
+      "pieces": 347
+    },
+    {
+      "id": "1:-7",
+      "bounds": [
+        4000,
+        -28000,
+        8000,
+        -24000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/1_-7-690a61f20e18.json.gz",
+      "bytes": 34180,
+      "decodedBytes": 192014,
+      "sha256": "690a61f20e188d2b906cc0c624ef617f6434df04996b99e4d4c7a198a0b65a30",
+      "decodedSha256": "c73a0316348b18a607ed49314b5c030a79f17c26825a1f5de7d87d2717b88841",
+      "routes": 594,
+      "pieces": 596
+    },
+    {
+      "id": "1:-6",
+      "bounds": [
+        4000,
+        -24000,
+        8000,
+        -20000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/1_-6-5d3bf81b279a.json.gz",
+      "bytes": 22167,
+      "decodedBytes": 118191,
+      "sha256": "5d3bf81b279aba61cb4635929e5bbf3eb03f60ca81a6b71dcdd69eaa0051b044",
+      "decodedSha256": "fd7a1c2e823cf436427d7e7f7b06eac1ef3ca63ca175a6dd2d6f85ceff844933",
+      "routes": 343,
+      "pieces": 347
+    },
+    {
+      "id": "1:-5",
+      "bounds": [
+        4000,
+        -20000,
+        8000,
+        -16000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/1_-5-b02f3d754bd1.json.gz",
+      "bytes": 15855,
+      "decodedBytes": 82625,
+      "sha256": "b02f3d754bd16475dcbbf358d17fe11b983caaecacd8d75131e0c4a30e7a8366",
+      "decodedSha256": "da3835991f84226034f7f57ba4fe174144d477d966494526c658ce9c64bf8faa",
+      "routes": 228,
+      "pieces": 233
+    },
+    {
+      "id": "1:-4",
+      "bounds": [
+        4000,
+        -16000,
+        8000,
+        -12000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/1_-4-8cf71e683bc5.json.gz",
+      "bytes": 26184,
+      "decodedBytes": 150034,
+      "sha256": "8cf71e683bc5262fb1cda3b2c053a68ea698b52572f30be7f162c6e61c9601ec",
+      "decodedSha256": "4ec3611db4575c413e9b05be38fb2c72482d06dfda876bf29589d59493e5b8b9",
+      "routes": 460,
+      "pieces": 462
+    },
+    {
+      "id": "1:-3",
+      "bounds": [
+        4000,
+        -12000,
+        8000,
+        -8000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/1_-3-57b3a8ebd4d3.json.gz",
+      "bytes": 35028,
+      "decodedBytes": 203995,
+      "sha256": "57b3a8ebd4d398fc2966eb2f1dd229e479a122b9095fc6acd31dafa2547a8088",
+      "decodedSha256": "32eeb353e560989feb6210b460250f4d8595481db0168311cd8583eada074b5f",
+      "routes": 633,
+      "pieces": 633
+    },
+    {
+      "id": "1:-2",
+      "bounds": [
+        4000,
+        -8000,
+        8000,
+        -4000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/1_-2-f7ecb7011e54.json.gz",
+      "bytes": 29087,
+      "decodedBytes": 173917,
+      "sha256": "f7ecb7011e544545108e00c98a2658ea603c3040ee5e9ed2f96e6283bdfb3f18",
+      "decodedSha256": "e7fcf67f1a2c7d5c438c96b8fbb6ba504e714807d08b0088cf2c978d30fe8c1e",
+      "routes": 580,
+      "pieces": 581
+    },
+    {
+      "id": "1:-1",
+      "bounds": [
+        4000,
+        -4000,
+        8000,
+        0
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/1_-1-74c68e687a20.json.gz",
+      "bytes": 13279,
+      "decodedBytes": 77809,
+      "sha256": "74c68e687a2020f7e88cf652791a53cf57c2e26ee592267dbbdd66d3e1b023ee",
+      "decodedSha256": "6792f23bca36853838571d77df835855fa384f18be9fd9dc776393b36eeac9d8",
+      "routes": 265,
+      "pieces": 265
+    },
+    {
+      "id": "1:0",
+      "bounds": [
+        4000,
+        0,
+        8000,
+        4000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/1_0-4a2c1bc9295c.json.gz",
+      "bytes": 24256,
+      "decodedBytes": 135924,
+      "sha256": "4a2c1bc9295cb0a3c1ef0a7b36ba5941eb65b779c2d1732563ca4b9528e230b3",
+      "decodedSha256": "096dab454ca9f7bb7e4e14ff0cd9d96f52ed44dc603c550b04d2e040f030bcc4",
+      "routes": 428,
+      "pieces": 430
+    },
+    {
+      "id": "1:1",
+      "bounds": [
+        4000,
+        4000,
+        8000,
+        8000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/1_1-b1fe83a88355.json.gz",
+      "bytes": 30825,
+      "decodedBytes": 189716,
+      "sha256": "b1fe83a883552e5a93c097f4ac71155c4f451c193395429de2439a76b3325b78",
+      "decodedSha256": "659d212e1903bd914b17ac4f987505efe66fc8d6b288b3c75045b027b7e6aece",
+      "routes": 665,
+      "pieces": 665
+    },
+    {
+      "id": "1:2",
+      "bounds": [
+        4000,
+        8000,
+        8000,
+        12000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/1_2-039f7cb9ffe9.json.gz",
+      "bytes": 30308,
+      "decodedBytes": 181761,
+      "sha256": "039f7cb9ffe968f0f7d8fc7d9d12e8823df11dcc7fb3077ac4b0e2f168218efc",
+      "decodedSha256": "83fd4cc574ea1fb220841cfa213248ac9f8648a7f90e31b7fe89f771d82f0446",
+      "routes": 608,
+      "pieces": 610
+    },
+    {
+      "id": "1:3",
+      "bounds": [
+        4000,
+        12000,
+        8000,
+        16000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/1_3-2907356579bf.json.gz",
+      "bytes": 33271,
+      "decodedBytes": 188423,
+      "sha256": "2907356579bfa83c64bfa9e5a916c0a92f7a4cf5621f47e714e79e97969df6fa",
+      "decodedSha256": "de92d6f01d3d74963d475baaed9400153b62b65f0629b07c3fc837658811fabe",
+      "routes": 610,
+      "pieces": 610
+    },
+    {
+      "id": "1:4",
+      "bounds": [
+        4000,
+        16000,
+        8000,
+        20000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/1_4-db6f24331f39.json.gz",
+      "bytes": 33032,
+      "decodedBytes": 185657,
+      "sha256": "db6f24331f39bdc2a55a8c806939fbd8f7cee9f6a73e3cb1386c5eeb5dd3579a",
+      "decodedSha256": "7b90bb2a92aea7ccd0a09c02bd3030679d028d9a799a3571857411740185556f",
+      "routes": 593,
+      "pieces": 593
+    },
+    {
+      "id": "1:5",
+      "bounds": [
+        4000,
+        20000,
+        8000,
+        24000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/1_5-2c3dd6cf2b2b.json.gz",
+      "bytes": 18308,
+      "decodedBytes": 98205,
+      "sha256": "2c3dd6cf2b2be66e7c32167ad083df5d5a1c526f06ecbcec86e859d9dc12f849",
+      "decodedSha256": "070a42a4fb24bf8ecb96ac51a45c39488759006d72ca96ef6b994bb6f500502c",
+      "routes": 278,
+      "pieces": 279
+    },
+    {
+      "id": "1:6",
+      "bounds": [
+        4000,
+        24000,
+        8000,
+        28000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/1_6-a1f63092ba48.json.gz",
+      "bytes": 1070,
+      "decodedBytes": 4904,
+      "sha256": "a1f63092ba487a43fa04cfc61f961ae715fe250d43e5f0c2686f859481095f49",
+      "decodedSha256": "7d7cf21635545eef4e5f118498b56170ec7d6c864b038670ecd3cc9c6c7ad48b",
+      "routes": 15,
+      "pieces": 15
+    },
+    {
+      "id": "1:7",
+      "bounds": [
+        4000,
+        28000,
+        8000,
+        32000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/1_7-62b979c08840.json.gz",
+      "bytes": 4341,
+      "decodedBytes": 17482,
+      "sha256": "62b979c0884082913fc072ad1c78a2ccf1fb90f02862b5046dce7289b14c914c",
+      "decodedSha256": "0ce2c9e55a5fe1e39836721ef290e510db44a299c244dbda59e672092454ff5d",
+      "routes": 32,
+      "pieces": 33
+    },
+    {
+      "id": "1:8",
+      "bounds": [
+        4000,
+        32000,
+        8000,
+        36000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/1_8-4d382bf1b491.json.gz",
+      "bytes": 23684,
+      "decodedBytes": 115507,
+      "sha256": "4d382bf1b4914a5d40c8753b65d00e8d3129105b1308294cce7e7ece910d58ad",
+      "decodedSha256": "b15314546a66018527775a1d895b67b437b1c89b21fb01bd35c724b8f1d2259c",
+      "routes": 273,
+      "pieces": 275
+    },
+    {
+      "id": "1:9",
+      "bounds": [
+        4000,
+        36000,
+        8000,
+        40000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/1_9-10414e13be70.json.gz",
+      "bytes": 2865,
+      "decodedBytes": 11890,
+      "sha256": "10414e13be70aa7e296444a9ea4979325a32ea6ec576852f73bb3662a4b8a52b",
+      "decodedSha256": "ed366966f3a876c585be55f6adbd0834019f3440f6501456e8cfecc78c1852ac",
+      "routes": 26,
+      "pieces": 26
+    },
+    {
+      "id": "1:10",
+      "bounds": [
+        4000,
+        40000,
+        8000,
+        44000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/1_10-68ec37c6ffa9.json.gz",
+      "bytes": 674,
+      "decodedBytes": 1645,
+      "sha256": "68ec37c6ffa928ae2b3d50b14005fc9be68c1365c765690fdfbc3fe8d9fcb4b7",
+      "decodedSha256": "ca351dce634691bb192821f4e809ab7dddcb22fdc11531bf3d3f322afcf692df",
+      "routes": 1,
+      "pieces": 1
+    },
+    {
+      "id": "1:11",
+      "bounds": [
+        4000,
+        44000,
+        8000,
+        48000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/1_11-223a9afa507f.json.gz",
+      "bytes": 5291,
+      "decodedBytes": 27805,
+      "sha256": "223a9afa507f2341d3c206c28d3065135082932901fb0b9beb0649fc1b9b2d82",
+      "decodedSha256": "0df84213ed252019c9b5ea8137496581905dd356d469b6503204aa0e72a7b8e4",
+      "routes": 77,
+      "pieces": 77
+    },
+    {
+      "id": "2:-9",
+      "bounds": [
+        8000,
+        -36000,
+        12000,
+        -32000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/2_-9-ddd7c9f33109.json.gz",
+      "bytes": 4487,
+      "decodedBytes": 25043,
+      "sha256": "ddd7c9f33109289db9a316aad97923370407331d0e52737e661add8e85547e2e",
+      "decodedSha256": "7dc2023c7bdc1743aface21609a0fa5555b9889c82ecdc90d291dc9ef2fa970f",
+      "routes": 65,
+      "pieces": 67
+    },
+    {
+      "id": "2:-8",
+      "bounds": [
+        8000,
+        -32000,
+        12000,
+        -28000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/2_-8-21fb2a4c3ef3.json.gz",
+      "bytes": 18960,
+      "decodedBytes": 104383,
+      "sha256": "21fb2a4c3ef32497fa35e49785d9c56ab22ff2f57f66f0187fd44eb7d7e9e9a1",
+      "decodedSha256": "ff581aca27fd8a66f6c354e09e0ab967a2034f0afe707acd1551c13580fa572c",
+      "routes": 310,
+      "pieces": 312
+    },
+    {
+      "id": "2:-7",
+      "bounds": [
+        8000,
+        -28000,
+        12000,
+        -24000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/2_-7-9c66befab612.json.gz",
+      "bytes": 15723,
+      "decodedBytes": 83906,
+      "sha256": "9c66befab6124758af0fcdfac9445f06cf89f229dc0001e2c1701bc4765f3bee",
+      "decodedSha256": "e4030e957b02b539c85336c11fc77585035f0bdd224d8d984965eccc98aef867",
+      "routes": 240,
+      "pieces": 241
+    },
+    {
+      "id": "2:-6",
+      "bounds": [
+        8000,
+        -24000,
+        12000,
+        -20000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/2_-6-9162f449dbcc.json.gz",
+      "bytes": 21200,
+      "decodedBytes": 112731,
+      "sha256": "9162f449dbcc75a7030c840902e434770b384117bde2b12ef6147b2d71ab2415",
+      "decodedSha256": "081db569bd15d731934926e97371e1863225451658b39bfdd1b8110ab8387559",
+      "routes": 310,
+      "pieces": 311
+    },
+    {
+      "id": "2:-5",
+      "bounds": [
+        8000,
+        -20000,
+        12000,
+        -16000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/2_-5-de88a58d5057.json.gz",
+      "bytes": 16634,
+      "decodedBytes": 87976,
+      "sha256": "de88a58d5057ec86658427b3ce51f811083a24e37adcaed2acc656472fdf4387",
+      "decodedSha256": "cd7f5edefe1a78807b02d36501c4522d5cdc6af9bbdc415f5a5c350776512424",
+      "routes": 254,
+      "pieces": 254
+    },
+    {
+      "id": "2:-4",
+      "bounds": [
+        8000,
+        -16000,
+        12000,
+        -12000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/2_-4-fec3a3960397.json.gz",
+      "bytes": 18584,
+      "decodedBytes": 105203,
+      "sha256": "fec3a39603974453ac1f5220c7f413b6788ddbd69b865d962b256b725d735e50",
+      "decodedSha256": "445b4fe3aa3c6feda407c3a5a64e55978fd480f7668c06696b0d0ac65fc7e873",
+      "routes": 326,
+      "pieces": 329
+    },
+    {
+      "id": "2:-3",
+      "bounds": [
+        8000,
+        -12000,
+        12000,
+        -8000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/2_-3-a8bfcc774699.json.gz",
+      "bytes": 17909,
+      "decodedBytes": 99550,
+      "sha256": "a8bfcc77469978a6bdf5769d1458619b8c0d7237afbb5ae61dbe46d872446b7f",
+      "decodedSha256": "d02c767e8de43cb106c89dd7ef5b8f20315d1f24d45cb2285e7aa60ccb9f8037",
+      "routes": 296,
+      "pieces": 296
+    },
+    {
+      "id": "2:-2",
+      "bounds": [
+        8000,
+        -8000,
+        12000,
+        -4000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/2_-2-2459ddd3daaa.json.gz",
+      "bytes": 23023,
+      "decodedBytes": 131261,
+      "sha256": "2459ddd3daaa3e90f25b464687a2244bf58e55336b359b7710fe277a76e3f0c7",
+      "decodedSha256": "029be864ffc438f2d43fcd44da8989e535003a41671597dd3f43f08caf9d83a5",
+      "routes": 416,
+      "pieces": 416
+    },
+    {
+      "id": "2:-1",
+      "bounds": [
+        8000,
+        -4000,
+        12000,
+        0
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/2_-1-3df8190185cd.json.gz",
+      "bytes": 18939,
+      "decodedBytes": 106241,
+      "sha256": "3df8190185cd42432ec45122bf181f82d1022ddebc8a41f4d810269c56f62615",
+      "decodedSha256": "a3dba2e84bdc6ca51bca470849503c13a47fdd613ee6026a1e8c61dcb07c73b9",
+      "routes": 341,
+      "pieces": 342
+    },
+    {
+      "id": "2:0",
+      "bounds": [
+        8000,
+        0,
+        12000,
+        4000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/2_0-496eff99b267.json.gz",
+      "bytes": 35309,
+      "decodedBytes": 198691,
+      "sha256": "496eff99b267c1ad8dfc90389d749710fe744eab78a018441e5f1d442695b536",
+      "decodedSha256": "1484f22319c33b72e7ac5eb5e6cb47bd0c0e9d4af65183efa75c33d939c3621e",
+      "routes": 581,
+      "pieces": 583
+    },
+    {
+      "id": "2:1",
+      "bounds": [
+        8000,
+        4000,
+        12000,
+        8000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/2_1-2ec5133a4630.json.gz",
+      "bytes": 31839,
+      "decodedBytes": 178249,
+      "sha256": "2ec5133a46309b457450f4d437ebb0ad1c428961d73a04a1cb7e79e41e0dd6a3",
+      "decodedSha256": "89bc8aea281a8c7e3460a3dfb9f741bf7b30b3d085fb98804a12dc0cec3a6548",
+      "routes": 555,
+      "pieces": 555
+    },
+    {
+      "id": "2:2",
+      "bounds": [
+        8000,
+        8000,
+        12000,
+        12000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/2_2-aadcc2a537d8.json.gz",
+      "bytes": 43598,
+      "decodedBytes": 250516,
+      "sha256": "aadcc2a537d888680404524e05f24f3dc4c46b876c364ded114264e1a13651e7",
+      "decodedSha256": "c861042dcf647cb40ecc8b361c0c7f9444ed4d5334e7c5ba475b21c91b6487e7",
+      "routes": 797,
+      "pieces": 799
+    },
+    {
+      "id": "2:3",
+      "bounds": [
+        8000,
+        12000,
+        12000,
+        16000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/2_3-5ddf75cb5836.json.gz",
+      "bytes": 43039,
+      "decodedBytes": 226495,
+      "sha256": "5ddf75cb58368d29eb301168a7302b805ba8cbcb528a01335d2b5febf528323d",
+      "decodedSha256": "927b8b9d040ce54c34af363e20ed3ba70f4609a8d2ad3857e01e5acbb339b1e3",
+      "routes": 644,
+      "pieces": 646
+    },
+    {
+      "id": "2:4",
+      "bounds": [
+        8000,
+        16000,
+        12000,
+        20000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/2_4-3566f715e688.json.gz",
+      "bytes": 32026,
+      "decodedBytes": 184068,
+      "sha256": "3566f715e688d474c8ab98d9fe9b4be2a1565ce404edef7df99a07dc0bac63b6",
+      "decodedSha256": "c79e966fc1adaacbd8311f75f1c1ffeeff528c4a76cc40cb0c1b1ba0f508b698",
+      "routes": 574,
+      "pieces": 575
+    },
+    {
+      "id": "2:5",
+      "bounds": [
+        8000,
+        20000,
+        12000,
+        24000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/2_5-8e3ae9bf56bf.json.gz",
+      "bytes": 32471,
+      "decodedBytes": 187236,
+      "sha256": "8e3ae9bf56bf164dbd5f1c7178dc9fac65330d36646ba79422c63804be824f01",
+      "decodedSha256": "2331f92f738b6a7c321dfedb30be08507e4f7391c7a0839b6317bde69774517c",
+      "routes": 583,
+      "pieces": 584
+    },
+    {
+      "id": "2:6",
+      "bounds": [
+        8000,
+        24000,
+        12000,
+        28000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/2_6-9a1ef1b7ce07.json.gz",
+      "bytes": 25140,
+      "decodedBytes": 142632,
+      "sha256": "9a1ef1b7ce078031d9d6fdbb912b6c46038f61c2e96636063790981f6c66e4a6",
+      "decodedSha256": "c78960ec96e5feec195d6beb4639a7266ff904e5f113450528131ebe70be988a",
+      "routes": 438,
+      "pieces": 438
+    },
+    {
+      "id": "2:7",
+      "bounds": [
+        8000,
+        28000,
+        12000,
+        32000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/2_7-e0aa9a436624.json.gz",
+      "bytes": 1563,
+      "decodedBytes": 7324,
+      "sha256": "e0aa9a436624ea407d15473ab4f63509869003eb2e233b20c3efcf7aa5bb15e6",
+      "decodedSha256": "4d976bae73017ec1fdd67dbceea9893d19ba577ba844982f409317923a15fd84",
+      "routes": 24,
+      "pieces": 24
+    },
+    {
+      "id": "2:8",
+      "bounds": [
+        8000,
+        32000,
+        12000,
+        36000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/2_8-cec1592a1a84.json.gz",
+      "bytes": 2523,
+      "decodedBytes": 10707,
+      "sha256": "cec1592a1a84dedda7a67f6eb65c4a2eb50825bd3370e743720affdbdb57c5e9",
+      "decodedSha256": "247158a46bc78b343b3f88132037145a4e6c7152a22572ac4c38992a4a3e65d0",
+      "routes": 22,
+      "pieces": 23
+    },
+    {
+      "id": "2:9",
+      "bounds": [
+        8000,
+        36000,
+        12000,
+        40000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/2_9-0a4d45eef8b8.json.gz",
+      "bytes": 6156,
+      "decodedBytes": 29656,
+      "sha256": "0a4d45eef8b8eaf6ef50d3e7d89caa26489549f67ec5a775a68a15127be4cb49",
+      "decodedSha256": "db1b0a9e6659b4a3440329740d25e0bc8a0b0e85d60fc75f85c12a667c48844e",
+      "routes": 71,
+      "pieces": 71
+    },
+    {
+      "id": "2:10",
+      "bounds": [
+        8000,
+        40000,
+        12000,
+        44000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/2_10-e966d7ca7718.json.gz",
+      "bytes": 2109,
+      "decodedBytes": 7572,
+      "sha256": "e966d7ca77180f0600da46b2299be5e357e8fb07a13891dbeb2e294fc797d61d",
+      "decodedSha256": "11f5fcab1ef1394905da91f62bb660cb858c397e47bdaeb3d0a4298993a85365",
+      "routes": 11,
+      "pieces": 12
+    },
+    {
+      "id": "3:-8",
+      "bounds": [
+        12000,
+        -32000,
+        16000,
+        -28000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/3_-8-acb3d03ceaea.json.gz",
+      "bytes": 10695,
+      "decodedBytes": 61646,
+      "sha256": "acb3d03ceaea2ef9269d33ccc58b72d43db7dd004253303eb5223db0988ad9ac",
+      "decodedSha256": "1327cb15f90abd47ef4750a83c28a5735f5051598f5f663b9282a135941cb4e9",
+      "routes": 187,
+      "pieces": 190
+    },
+    {
+      "id": "3:-7",
+      "bounds": [
+        12000,
+        -28000,
+        16000,
+        -24000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/3_-7-0d0b175466ca.json.gz",
+      "bytes": 19277,
+      "decodedBytes": 106468,
+      "sha256": "0d0b175466cae97e3356d0a46fb5e2cfa8727b794abe12011b9a1149ab1699df",
+      "decodedSha256": "6edbf405fb2bcb9002adca1554fe882c6e77c7ad4d7b5d9403b25376faf80593",
+      "routes": 315,
+      "pieces": 316
+    },
+    {
+      "id": "3:-6",
+      "bounds": [
+        12000,
+        -24000,
+        16000,
+        -20000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/3_-6-b2cf1c87f269.json.gz",
+      "bytes": 19373,
+      "decodedBytes": 108636,
+      "sha256": "b2cf1c87f2698f2b6da03d144dc486a4506827eea77134867949cb7d4d7eaf04",
+      "decodedSha256": "83a3629b8cc4cd754755b08f613991935a27a14bf55f597a4c9b610275d6558b",
+      "routes": 335,
+      "pieces": 335
+    },
+    {
+      "id": "3:-5",
+      "bounds": [
+        12000,
+        -20000,
+        16000,
+        -16000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/3_-5-ff9f2088fe88.json.gz",
+      "bytes": 12911,
+      "decodedBytes": 65097,
+      "sha256": "ff9f2088fe884f2751f22a4852b528b87df7f015fd1b32e421ae2132a60ffd3b",
+      "decodedSha256": "b41709ef1513011010f10b9423b6555da63b0dafc1de63f6875ea27459081d03",
+      "routes": 176,
+      "pieces": 177
+    },
+    {
+      "id": "3:-4",
+      "bounds": [
+        12000,
+        -16000,
+        16000,
+        -12000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/3_-4-6344044e2fc2.json.gz",
+      "bytes": 16036,
+      "decodedBytes": 89673,
+      "sha256": "6344044e2fc25f1d707102dfa273783db22fe5ef164bd23ebbed71d585c604ac",
+      "decodedSha256": "a3ccb3663dfd553e44300a72780e3f33c6cd785ebac99c921ad482f6cb112b0d",
+      "routes": 275,
+      "pieces": 277
+    },
+    {
+      "id": "3:-3",
+      "bounds": [
+        12000,
+        -12000,
+        16000,
+        -8000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/3_-3-1f9d9179810e.json.gz",
+      "bytes": 23483,
+      "decodedBytes": 136061,
+      "sha256": "1f9d9179810e0d2ff76548829db4d891d5d6f2da3b22736924042ab70d9e9b4b",
+      "decodedSha256": "e3cafd2cde0823de8e1b8f6ccdb366a30c1b0eb76092fc02fdb7c3e4e21582c8",
+      "routes": 431,
+      "pieces": 431
+    },
+    {
+      "id": "3:-2",
+      "bounds": [
+        12000,
+        -8000,
+        16000,
+        -4000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/3_-2-527aee387933.json.gz",
+      "bytes": 25988,
+      "decodedBytes": 151366,
+      "sha256": "527aee387933e3b8d78aa5bde6c773749af8386671b9a09ed26d44d6fb8ccacd",
+      "decodedSha256": "8b78b65ce63d690a6cbe1ec3bff0be4caa8a316952c0baea9a013560ffb472ef",
+      "routes": 484,
+      "pieces": 484
+    },
+    {
+      "id": "3:-1",
+      "bounds": [
+        12000,
+        -4000,
+        16000,
+        0
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/3_-1-9593ef9600bb.json.gz",
+      "bytes": 28510,
+      "decodedBytes": 164481,
+      "sha256": "9593ef9600bb65c0c2b809c4e3c9e75b8531bbb1a28ee2b8c408af399e67d751",
+      "decodedSha256": "fb3ca8e446a96726f630c0bcf992ebbafdba001be6991d068b972c33dc0f15ce",
+      "routes": 517,
+      "pieces": 518
+    },
+    {
+      "id": "3:0",
+      "bounds": [
+        12000,
+        0,
+        16000,
+        4000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/3_0-cdaa272c5829.json.gz",
+      "bytes": 40296,
+      "decodedBytes": 217847,
+      "sha256": "cdaa272c582952c3cbea2d0dbbd68a1beaa3f582272b6c9bab6d64add6b3d6b7",
+      "decodedSha256": "deedd824ae0a7b125fcfe8077f508c36fc40bf8c23c4d8c36fc3a550723c1090",
+      "routes": 620,
+      "pieces": 621
+    },
+    {
+      "id": "3:1",
+      "bounds": [
+        12000,
+        4000,
+        16000,
+        8000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/3_1-834cf40dc553.json.gz",
+      "bytes": 46564,
+      "decodedBytes": 253502,
+      "sha256": "834cf40dc553d7c98ae0cf5fa3bb7dccfe9d6c95774d4298280620c4a4d8dcf5",
+      "decodedSha256": "d63bb80da505ec69eac655369bbc6fb232510422513c5b5447576db32a1a8450",
+      "routes": 773,
+      "pieces": 775
+    },
+    {
+      "id": "3:2",
+      "bounds": [
+        12000,
+        8000,
+        16000,
+        12000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/3_2-15bab4780801.json.gz",
+      "bytes": 51149,
+      "decodedBytes": 281822,
+      "sha256": "15bab4780801127126d908f90e89f12c1d628d7014de738152fc15363148929e",
+      "decodedSha256": "5170a6b915ee48f5cd424f98cfbe0447f373ed92cbe2771dd2f5840787f4fca2",
+      "routes": 840,
+      "pieces": 842
+    },
+    {
+      "id": "3:3",
+      "bounds": [
+        12000,
+        12000,
+        16000,
+        16000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/3_3-bba2bd79c540.json.gz",
+      "bytes": 60546,
+      "decodedBytes": 312280,
+      "sha256": "bba2bd79c540b6adc26e4310ff7d9622ba7a2587e3d7e860cd79d96629ed1f6f",
+      "decodedSha256": "0ce8d209a627d785da3b652147b496448a9a25e3531b6ea68099c14046f9aa78",
+      "routes": 797,
+      "pieces": 802
+    },
+    {
+      "id": "3:4",
+      "bounds": [
+        12000,
+        16000,
+        16000,
+        20000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/3_4-724dfa3642ff.json.gz",
+      "bytes": 51973,
+      "decodedBytes": 295591,
+      "sha256": "724dfa3642ff54eec55f8f58d0f7a2310ec3c57c45c2b61feedda2ade024ef19",
+      "decodedSha256": "a2578d8e3001f0c55d7ec64af6c78f545434541f56ce73d71eef26eebe726e5d",
+      "routes": 898,
+      "pieces": 899
+    },
+    {
+      "id": "3:5",
+      "bounds": [
+        12000,
+        20000,
+        16000,
+        24000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/3_5-45217347ea89.json.gz",
+      "bytes": 22956,
+      "decodedBytes": 131592,
+      "sha256": "45217347ea8906d4c87a347c12497715117baefa334a7f580c9672db35cbbc21",
+      "decodedSha256": "8572db689b308b2680ee391ca3bfb52ff7994de9d7c5123ca8aab889499b23a5",
+      "routes": 409,
+      "pieces": 410
+    },
+    {
+      "id": "3:6",
+      "bounds": [
+        12000,
+        24000,
+        16000,
+        28000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/3_6-72104dfe37e5.json.gz",
+      "bytes": 25408,
+      "decodedBytes": 135335,
+      "sha256": "72104dfe37e5e9573ba09e03fe2cac00171475456b2f41855b432b0353eee7f6",
+      "decodedSha256": "53a71111b1c317476c3a92fb7aa4a41dd86484b1b578888a013e08b44d443e99",
+      "routes": 392,
+      "pieces": 392
+    },
+    {
+      "id": "3:7",
+      "bounds": [
+        12000,
+        28000,
+        16000,
+        32000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/3_7-fa33977b8424.json.gz",
+      "bytes": 23856,
+      "decodedBytes": 127965,
+      "sha256": "fa33977b8424fa4695673276f1ec88e7633d8571f1d26481ab175f76636d0d86",
+      "decodedSha256": "6f260200c4557c289d07398182b3cad9ee18859c7d3f91b625c143985593b16c",
+      "routes": 366,
+      "pieces": 366
+    },
+    {
+      "id": "3:8",
+      "bounds": [
+        12000,
+        32000,
+        16000,
+        36000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/3_8-c2e091ff5f3b.json.gz",
+      "bytes": 732,
+      "decodedBytes": 2237,
+      "sha256": "c2e091ff5f3ba291d1b9f2aa9402b9e5d3a9211c9f8f12b96e6587a73156490b",
+      "decodedSha256": "234876c03c6bbe98e8ebc53e3b8e5745339e6c26b8a34addc2d6a6b2ca166abf",
+      "routes": 5,
+      "pieces": 5
+    },
+    {
+      "id": "3:10",
+      "bounds": [
+        12000,
+        40000,
+        16000,
+        44000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/3_10-c5bca6f5a9f4.json.gz",
+      "bytes": 948,
+      "decodedBytes": 2665,
+      "sha256": "c5bca6f5a9f4aca2d7c73ae3676ad195a70a938ae7cbf36d16a1a4b99649b894",
+      "decodedSha256": "fd4e0b0760a3df007770452c560094725128a197749e93d419f55b9d1593df3f",
+      "routes": 1,
+      "pieces": 1
+    },
+    {
+      "id": "4:-8",
+      "bounds": [
+        16000,
+        -32000,
+        20000,
+        -28000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/4_-8-5c9210437349.json.gz",
+      "bytes": 4129,
+      "decodedBytes": 22320,
+      "sha256": "5c9210437349a5dc736c5291026af5b1c478e1b562882af257bb0ecdc07289fa",
+      "decodedSha256": "d4b11c066adbb7b0d7047eb327b377df362d896bfd8726ab0937c447b1846d7f",
+      "routes": 66,
+      "pieces": 67
+    },
+    {
+      "id": "4:-7",
+      "bounds": [
+        16000,
+        -28000,
+        20000,
+        -24000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/4_-7-d114f0f92950.json.gz",
+      "bytes": 14329,
+      "decodedBytes": 76787,
+      "sha256": "d114f0f92950616d563492ed132ffe9de07dbbb911578a555a2dbcb762b6eae4",
+      "decodedSha256": "dd98a9142396c9bde72772eb344a3ef012cbbe4162ab904cf94f19afb4091c42",
+      "routes": 230,
+      "pieces": 230
+    },
+    {
+      "id": "4:-6",
+      "bounds": [
+        16000,
+        -24000,
+        20000,
+        -20000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/4_-6-3d466d250b6a.json.gz",
+      "bytes": 18686,
+      "decodedBytes": 104927,
+      "sha256": "3d466d250b6ab712596f9b6e9a548c53e782e77f57dc34d437c885cf7bf800d7",
+      "decodedSha256": "7e2606e0d11119ced147d40c0dcda8aaf3fda06a119fba1aa542bcd19c10b1c6",
+      "routes": 325,
+      "pieces": 325
+    },
+    {
+      "id": "4:-5",
+      "bounds": [
+        16000,
+        -20000,
+        20000,
+        -16000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/4_-5-ce4cf36a230a.json.gz",
+      "bytes": 13604,
+      "decodedBytes": 72008,
+      "sha256": "ce4cf36a230a0c588ca7e66552332b79a0f43bf10ea5f49c1eef62c22d03eef1",
+      "decodedSha256": "ad13afca66dce295b1b1d88600854722112c22575b98f69a91a9cd4c08d6c368",
+      "routes": 202,
+      "pieces": 205
+    },
+    {
+      "id": "4:-4",
+      "bounds": [
+        16000,
+        -16000,
+        20000,
+        -12000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/4_-4-dad9292cb584.json.gz",
+      "bytes": 24191,
+      "decodedBytes": 139342,
+      "sha256": "dad9292cb5842ec0486c06f4a50ae91444d709f82b6179c4fc3c4cf1e8ec7f50",
+      "decodedSha256": "d985d25c8339c2cead4e6311dea674dbe7796fc479635ab4d3008efb79912985",
+      "routes": 436,
+      "pieces": 438
+    },
+    {
+      "id": "4:-3",
+      "bounds": [
+        16000,
+        -12000,
+        20000,
+        -8000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/4_-3-37bc44f67efc.json.gz",
+      "bytes": 29553,
+      "decodedBytes": 166534,
+      "sha256": "37bc44f67efca62c13621bf19198fbb28af1b818f67e86b7c97dc35b323680a2",
+      "decodedSha256": "ca8ae88db1f06bd35af52139e2278ff0b38924d708848f58ccbf67418fa9d2e9",
+      "routes": 517,
+      "pieces": 519
+    },
+    {
+      "id": "4:-2",
+      "bounds": [
+        16000,
+        -8000,
+        20000,
+        -4000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/4_-2-90211673c2dd.json.gz",
+      "bytes": 25006,
+      "decodedBytes": 141801,
+      "sha256": "90211673c2ddb22c4f24dc69222d541f7f558f7341608bc5e26d318d8d80a2f4",
+      "decodedSha256": "b581f7888fdeafcdcf35922833d85c60386d9fa7b45aa8b243712e51fb5d0625",
+      "routes": 454,
+      "pieces": 456
+    },
+    {
+      "id": "4:-1",
+      "bounds": [
+        16000,
+        -4000,
+        20000,
+        0
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/4_-1-2f83d2dc353b.json.gz",
+      "bytes": 34465,
+      "decodedBytes": 205355,
+      "sha256": "2f83d2dc353b65f0c1697f25e6b2c527c7aeb9fd9e3d7060c6f34c6c04ee82d2",
+      "decodedSha256": "9b41e469e24547b5dd73ad988fe32c271e6d90630b64b21206533bedcfced9b8",
+      "routes": 681,
+      "pieces": 681
+    },
+    {
+      "id": "4:0",
+      "bounds": [
+        16000,
+        0,
+        20000,
+        4000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/4_0-e5b81c3b52b4.json.gz",
+      "bytes": 28385,
+      "decodedBytes": 171290,
+      "sha256": "e5b81c3b52b461706315642ffd01c34c72ac5602560f4e4728a58581eb281ea7",
+      "decodedSha256": "8b5d165be696e948e6d569a83b7769ab9f11af2252c391fde7d5d5281be324c7",
+      "routes": 576,
+      "pieces": 577
+    },
+    {
+      "id": "4:1",
+      "bounds": [
+        16000,
+        4000,
+        20000,
+        8000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/4_1-8ef948b08019.json.gz",
+      "bytes": 49681,
+      "decodedBytes": 275116,
+      "sha256": "8ef948b080197832c3e4fb54295c9984375c2f1aba61b02f2a32de020f2844f0",
+      "decodedSha256": "fbb1f35a6808aaae9e0692447036ce0e602330e9c30325b1dbcf898f165456d4",
+      "routes": 840,
+      "pieces": 842
+    },
+    {
+      "id": "4:2",
+      "bounds": [
+        16000,
+        8000,
+        20000,
+        12000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/4_2-3af78a847620.json.gz",
+      "bytes": 52445,
+      "decodedBytes": 290135,
+      "sha256": "3af78a8476207382e1016f3dfd32417c39a33528dacdcd1e20fb022da040994d",
+      "decodedSha256": "27b8df1080791ba95c8c1512d563b4f009843102db5cce39f942211ab79129a5",
+      "routes": 865,
+      "pieces": 868
+    },
+    {
+      "id": "4:3",
+      "bounds": [
+        16000,
+        12000,
+        20000,
+        16000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/4_3-2602b2343900.json.gz",
+      "bytes": 76807,
+      "decodedBytes": 406777,
+      "sha256": "2602b234390035f860330e4a2b441c9fc40fecfc84df97c3f95336b84d1ab5dc",
+      "decodedSha256": "acbbafc3b8720bce7141a161c9641a75ff5899c2131cace71aa9daa58308fcc5",
+      "routes": 1096,
+      "pieces": 1105
+    },
+    {
+      "id": "4:4",
+      "bounds": [
+        16000,
+        16000,
+        20000,
+        20000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/4_4-5781f400167d.json.gz",
+      "bytes": 37150,
+      "decodedBytes": 202493,
+      "sha256": "5781f400167d5cd637ac3db26a3442dbcc0da90a9145949cf2d55bec8437090b",
+      "decodedSha256": "b08acd24bac3a6bdef9d12615abcfafa1aeb083585c8c25c899b58b4d0f42f27",
+      "routes": 602,
+      "pieces": 606
+    },
+    {
+      "id": "4:5",
+      "bounds": [
+        16000,
+        20000,
+        20000,
+        24000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/4_5-f541c1c1376a.json.gz",
+      "bytes": 62851,
+      "decodedBytes": 347361,
+      "sha256": "f541c1c1376a8c83a75a6a1d74ecf00f6a07fcdbecabffb1e6dbd8bb51605e44",
+      "decodedSha256": "578c32c79026d297f3a2e0f128c72c5369a662deb983ef248b93e957d5feb429",
+      "routes": 983,
+      "pieces": 984
+    },
+    {
+      "id": "4:6",
+      "bounds": [
+        16000,
+        24000,
+        20000,
+        28000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/4_6-ddc8573be9ed.json.gz",
+      "bytes": 65421,
+      "decodedBytes": 368962,
+      "sha256": "ddc8573be9ed0df7cb91f8c27386144bd9100bf6f291d1d42a822103d8c35f84",
+      "decodedSha256": "e479315fed3a9f5db572be7095505870203d72bda743fa7f78321da2cd1e0177",
+      "routes": 1061,
+      "pieces": 1066
+    },
+    {
+      "id": "4:7",
+      "bounds": [
+        16000,
+        28000,
+        20000,
+        32000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/4_7-c4267e25c97e.json.gz",
+      "bytes": 38540,
+      "decodedBytes": 198217,
+      "sha256": "c4267e25c97e98f71d46d5afcf0b59b5721dc827cc25463912dd5fd398272592",
+      "decodedSha256": "3c25e1345d5348b1a00c7c779aa14b7b1ecb27f0e9fc7b1fb4a6525ab30f1892",
+      "routes": 555,
+      "pieces": 556
+    },
+    {
+      "id": "4:8",
+      "bounds": [
+        16000,
+        32000,
+        20000,
+        36000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/4_8-1f692fc61d5a.json.gz",
+      "bytes": 24949,
+      "decodedBytes": 138876,
+      "sha256": "1f692fc61d5a18e692c6388fda9221699b8fd6809ad3a4842770b9f52c9b5b09",
+      "decodedSha256": "12a74136f2d93b122fa28670917ed90b9cc2831b9f56684eaf305d12ca188271",
+      "routes": 411,
+      "pieces": 411
+    },
+    {
+      "id": "4:9",
+      "bounds": [
+        16000,
+        36000,
+        20000,
+        40000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/4_9-03eb3f847fc7.json.gz",
+      "bytes": 7029,
+      "decodedBytes": 36330,
+      "sha256": "03eb3f847fc72aa0bd185eff2c7281d9fbf17e3e41247d37ac51a874850cd677",
+      "decodedSha256": "cafaed3e53bd538201fefaef2423ce3d66a11de9dcb4ef3ab2afd3d81c0a34af",
+      "routes": 107,
+      "pieces": 107
+    },
+    {
+      "id": "5:-8",
+      "bounds": [
+        20000,
+        -32000,
+        24000,
+        -28000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/5_-8-b0c5c5b1c9e9.json.gz",
+      "bytes": 1649,
+      "decodedBytes": 6651,
+      "sha256": "b0c5c5b1c9e986f224838040c2a07eba0ed3406c4d211903bc6fb785518dfcf1",
+      "decodedSha256": "87a7032da7760e339a3f0b3038a9c6d184f651148b957aff73f5c9b97ff62e43",
+      "routes": 16,
+      "pieces": 16
+    },
+    {
+      "id": "5:-7",
+      "bounds": [
+        20000,
+        -28000,
+        24000,
+        -24000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/5_-7-04f8b1841487.json.gz",
+      "bytes": 13810,
+      "decodedBytes": 77476,
+      "sha256": "04f8b1841487496ef10da92d812a55562aacaa71e885f527aa45edac18c99e51",
+      "decodedSha256": "d37b08948f55ef26f01006ac04190c4b9cd3c57f9f9e4ed1e2bec7ca8350bffc",
+      "routes": 239,
+      "pieces": 240
+    },
+    {
+      "id": "5:-6",
+      "bounds": [
+        20000,
+        -24000,
+        24000,
+        -20000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/5_-6-1337997e1f97.json.gz",
+      "bytes": 19595,
+      "decodedBytes": 105183,
+      "sha256": "1337997e1f9781367fd6c18bd31746e3d03db1ec3ae7e3a2a1a5f5199e81d833",
+      "decodedSha256": "5bc50e7863eaf248e5e0dc8fa555e74e20c5591578e2b8687acc2cb0ab65b6de",
+      "routes": 310,
+      "pieces": 310
+    },
+    {
+      "id": "5:-5",
+      "bounds": [
+        20000,
+        -20000,
+        24000,
+        -16000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/5_-5-296a35cc2d57.json.gz",
+      "bytes": 14683,
+      "decodedBytes": 80243,
+      "sha256": "296a35cc2d57cc885b6ccfb1cf32f57f6f9acd2fa5b3d6dee16fc4cb2c72a233",
+      "decodedSha256": "cc48a7cce68dd5521bfe539fc3281cc6cbe8080c695cec4670ab0ff151637681",
+      "routes": 237,
+      "pieces": 237
+    },
+    {
+      "id": "5:-4",
+      "bounds": [
+        20000,
+        -16000,
+        24000,
+        -12000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/5_-4-f14062f4e3af.json.gz",
+      "bytes": 24848,
+      "decodedBytes": 139774,
+      "sha256": "f14062f4e3af66a61ec324e5f604aa558c83f5ef416f1f78fe6e5cd77f89158b",
+      "decodedSha256": "4dac25fa4c7bafd5220beaac1fe832b638370f39b1ff5a48cacaf19b1cec266f",
+      "routes": 432,
+      "pieces": 432
+    },
+    {
+      "id": "5:-3",
+      "bounds": [
+        20000,
+        -12000,
+        24000,
+        -8000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/5_-3-3f3931883f12.json.gz",
+      "bytes": 24988,
+      "decodedBytes": 139243,
+      "sha256": "3f3931883f1259d6e37aa685b126947d5cb3724ceddc5aec98aa6e625f1e94ba",
+      "decodedSha256": "935ff1e1ad1716c5840d95b62bca78fedefd03d6cfc8db263f2b98149bd87e5e",
+      "routes": 425,
+      "pieces": 427
+    },
+    {
+      "id": "5:-2",
+      "bounds": [
+        20000,
+        -8000,
+        24000,
+        -4000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/5_-2-a0f92ee6ea2d.json.gz",
+      "bytes": 28687,
+      "decodedBytes": 160217,
+      "sha256": "a0f92ee6ea2d0170cf0a523f0439658d40828cd58fa4966afd3114d883909bcc",
+      "decodedSha256": "2f44da63151d17ffa1b5cdb24ec7a7c585fcc8adcec99740bf0cf8cef94efe66",
+      "routes": 489,
+      "pieces": 492
+    },
+    {
+      "id": "5:-1",
+      "bounds": [
+        20000,
+        -4000,
+        24000,
+        0
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/5_-1-2a7beef93b7b.json.gz",
+      "bytes": 31442,
+      "decodedBytes": 176819,
+      "sha256": "2a7beef93b7b1885a5c3bb6750ac61d459f4aed113045e20b7876c9f02fb8f38",
+      "decodedSha256": "c41be8e10d55639d3be8e2a78b9bd6a99c0faf06600ecceee6d1cc3b68b710db",
+      "routes": 555,
+      "pieces": 556
+    },
+    {
+      "id": "5:0",
+      "bounds": [
+        20000,
+        0,
+        24000,
+        4000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/5_0-49fb3e2239bc.json.gz",
+      "bytes": 23876,
+      "decodedBytes": 143366,
+      "sha256": "49fb3e2239bca2f443c2d7bf46850dbbf69f7a52b19b74399107a73922384d81",
+      "decodedSha256": "0878f7e759dfb37f1591fdc60c9aa4dabcceac640bccdd6e415383f31a35dbfc",
+      "routes": 485,
+      "pieces": 485
+    },
+    {
+      "id": "5:1",
+      "bounds": [
+        20000,
+        4000,
+        24000,
+        8000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/5_1-6e0ad2ba3822.json.gz",
+      "bytes": 35672,
+      "decodedBytes": 214078,
+      "sha256": "6e0ad2ba382219021c52fb877d91de11ffaa27184fd6d2c00fc2b62edf891302",
+      "decodedSha256": "ea5e06548706b30a9f9e0957c8c465a71224bc4b7912552903175809bfa86030",
+      "routes": 738,
+      "pieces": 739
+    },
+    {
+      "id": "5:2",
+      "bounds": [
+        20000,
+        8000,
+        24000,
+        12000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/5_2-8cd07db64221.json.gz",
+      "bytes": 39312,
+      "decodedBytes": 236023,
+      "sha256": "8cd07db642214aa68649345a35b01519f6b460969946573cd4fead6478f08efd",
+      "decodedSha256": "2900590a5a6f8dda34d4bf9c1e8065ca992cfed3f8c40e03583f24005964a859",
+      "routes": 793,
+      "pieces": 794
+    },
+    {
+      "id": "5:3",
+      "bounds": [
+        20000,
+        12000,
+        24000,
+        16000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/5_3-c1cf3a0f9761.json.gz",
+      "bytes": 84190,
+      "decodedBytes": 472696,
+      "sha256": "c1cf3a0f976195bef38375f56b6c89f0488a69e8eed59d163161af884ea97026",
+      "decodedSha256": "5277b42c1c4a2b815c4e829080bfc9574a171b4a46fb8432b1a764a83a4e5624",
+      "routes": 1409,
+      "pieces": 1411
+    },
+    {
+      "id": "5:4",
+      "bounds": [
+        20000,
+        16000,
+        24000,
+        20000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/5_4-3164733693ab.json.gz",
+      "bytes": 90572,
+      "decodedBytes": 508731,
+      "sha256": "3164733693ab0f2fda6f0079a438380800b08c40bcd28eb6b44cd6325a154445",
+      "decodedSha256": "8bd6400df2084d449629584e20ab944c8777e3c3a86c7d92003f42bb55c47f10",
+      "routes": 1467,
+      "pieces": 1469
+    },
+    {
+      "id": "5:5",
+      "bounds": [
+        20000,
+        20000,
+        24000,
+        24000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/5_5-20d564680a97.json.gz",
+      "bytes": 101814,
+      "decodedBytes": 597922,
+      "sha256": "20d564680a976c9bce33eba3c0e16f38e866127822390df1011b7f1342cf6ecf",
+      "decodedSha256": "8c5ce052b78ef1c864b56294e673a07296387271f870208597b76c6f7d9261ac",
+      "routes": 1799,
+      "pieces": 1800
+    },
+    {
+      "id": "5:6",
+      "bounds": [
+        20000,
+        24000,
+        24000,
+        28000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/5_6-abd64d6c4ff0.json.gz",
+      "bytes": 49834,
+      "decodedBytes": 292462,
+      "sha256": "abd64d6c4ff08371ce1c2aadbd99fa7bbde481ffa6cb416f6ba80e3c75b62591",
+      "decodedSha256": "23012a5a234de29b35425626aa6a49bf5be08cb67fcbf52b32643806c88b364c",
+      "routes": 919,
+      "pieces": 921
+    },
+    {
+      "id": "5:7",
+      "bounds": [
+        20000,
+        28000,
+        24000,
+        32000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/5_7-c3bf31743eb7.json.gz",
+      "bytes": 23465,
+      "decodedBytes": 129311,
+      "sha256": "c3bf31743eb7207f404c2386b9e2eea7625543bf189617ee40623c93639b9011",
+      "decodedSha256": "cd7787de681b1f9f4ff43d469dff2c1962cf1074c8a65dca181f9259acd5b361",
+      "routes": 389,
+      "pieces": 392
+    },
+    {
+      "id": "5:8",
+      "bounds": [
+        20000,
+        32000,
+        24000,
+        36000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/5_8-a0bee74cec3b.json.gz",
+      "bytes": 17711,
+      "decodedBytes": 104411,
+      "sha256": "a0bee74cec3bacfb243e46b3fcd5eb42b995f22602f936f2c3409d3495ad9815",
+      "decodedSha256": "49f8e390a1100df9826bcb640d90dc9fbba46bdeac0f52b274403ce83c25e711",
+      "routes": 343,
+      "pieces": 343
+    },
+    {
+      "id": "5:9",
+      "bounds": [
+        20000,
+        36000,
+        24000,
+        40000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/5_9-dbb2f0480932.json.gz",
+      "bytes": 22737,
+      "decodedBytes": 124523,
+      "sha256": "dbb2f04809327b4d1814d717a6cf0747c1cefb0efd80649aacd5b887711a9f66",
+      "decodedSha256": "abcb04050ee90806e63ae2fd248bc9d9255a0e00c0a4832f927cb950628de8e0",
+      "routes": 367,
+      "pieces": 369
+    },
+    {
+      "id": "5:10",
+      "bounds": [
+        20000,
+        40000,
+        24000,
+        44000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/5_10-94f758557d22.json.gz",
+      "bytes": 3737,
+      "decodedBytes": 17612,
+      "sha256": "94f758557d225203d56ba6061c6a264f55e555eab91ed7ebb829d1770cbeff47",
+      "decodedSha256": "9ce43971e3a56c390dc2878042a504994865d6eec106bf344527bf78ea648ff1",
+      "routes": 46,
+      "pieces": 46
+    },
+    {
+      "id": "6:-8",
+      "bounds": [
+        24000,
+        -32000,
+        28000,
+        -28000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/6_-8-217bcf4d091b.json.gz",
+      "bytes": 916,
+      "decodedBytes": 3078,
+      "sha256": "217bcf4d091b4fd7a0eef97c191c809c346131e242aaed7f4bd843364228d9ed",
+      "decodedSha256": "a7dae50fd1297d40be62137905d6a0055ebe503c9bb391ae704735f0d8efe24d",
+      "routes": 7,
+      "pieces": 7
+    },
+    {
+      "id": "6:-7",
+      "bounds": [
+        24000,
+        -28000,
+        28000,
+        -24000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/6_-7-d302f99552af.json.gz",
+      "bytes": 3119,
+      "decodedBytes": 15378,
+      "sha256": "d302f99552affda61f78e570cc30d8608b6991813f76a5a4e09aaca96881cb12",
+      "decodedSha256": "bbab36361a808209ea2e1491c7812fbbe40e8df8025d4e9d7ff30dc3bbbf3311",
+      "routes": 48,
+      "pieces": 48
+    },
+    {
+      "id": "6:-6",
+      "bounds": [
+        24000,
+        -24000,
+        28000,
+        -20000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/6_-6-737dc5dc70c3.json.gz",
+      "bytes": 19009,
+      "decodedBytes": 101416,
+      "sha256": "737dc5dc70c32f63ae0cb44cb09cb6bf95fbc0978c7c82fd90a1ffba852712ed",
+      "decodedSha256": "deb80c3a62287fcfd47a339fc4da36e5686c0f18ef47069a36aeeda218dee961",
+      "routes": 302,
+      "pieces": 303
+    },
+    {
+      "id": "6:-5",
+      "bounds": [
+        24000,
+        -20000,
+        28000,
+        -16000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/6_-5-91fbb02af44b.json.gz",
+      "bytes": 16638,
+      "decodedBytes": 99426,
+      "sha256": "91fbb02af44be0caff682491ccbe5a3ed66bd2bc8e8f191068e515b1a2f23875",
+      "decodedSha256": "b5e305a2f265ecb4454ff78ae0a2a4f223003f61e285c8164706c3349ef6dc9a",
+      "routes": 332,
+      "pieces": 334
+    },
+    {
+      "id": "6:-4",
+      "bounds": [
+        24000,
+        -16000,
+        28000,
+        -12000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/6_-4-fc6cc5e94d97.json.gz",
+      "bytes": 18927,
+      "decodedBytes": 109751,
+      "sha256": "fc6cc5e94d97b82166b8af74af0bc0c1f19bc137034532227c7e7736404528b3",
+      "decodedSha256": "b5435f0822d0b2fca1c691037e2c40e6440a5caa7bab81dd69f220fbd24bc4c1",
+      "routes": 345,
+      "pieces": 347
+    },
+    {
+      "id": "6:-3",
+      "bounds": [
+        24000,
+        -12000,
+        28000,
+        -8000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/6_-3-db7ea04290ba.json.gz",
+      "bytes": 24181,
+      "decodedBytes": 146771,
+      "sha256": "db7ea04290ba92b69faeff4bc83e41edae8b742c5e29da0d14d177398ef27eb9",
+      "decodedSha256": "8137029d83e4a3b6bb0a630d1af1483075dfd92b2a02eac30ff7b22cab61a5b5",
+      "routes": 488,
+      "pieces": 491
+    },
+    {
+      "id": "6:-2",
+      "bounds": [
+        24000,
+        -8000,
+        28000,
+        -4000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/6_-2-4fef77656656.json.gz",
+      "bytes": 30159,
+      "decodedBytes": 174630,
+      "sha256": "4fef7765665618b940f8f150410b44f293f74900b83bd426e5ef75d6dff37193",
+      "decodedSha256": "44cd67b9c4aff005ecf58c03e6eac34a27d89cf4deaf2639eb4dab8604774e1a",
+      "routes": 556,
+      "pieces": 558
+    },
+    {
+      "id": "6:-1",
+      "bounds": [
+        24000,
+        -4000,
+        28000,
+        0
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/6_-1-8f75591cc1ce.json.gz",
+      "bytes": 31711,
+      "decodedBytes": 181978,
+      "sha256": "8f75591cc1ce6dc0104eb246fec0ff6390270e87850d8acf4c1a525f32435874",
+      "decodedSha256": "516fd4b6182a49ed3f47d21c72bf582b192500ac71ac2637a79d1b76c8fc8149",
+      "routes": 562,
+      "pieces": 567
+    },
+    {
+      "id": "6:0",
+      "bounds": [
+        24000,
+        0,
+        28000,
+        4000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/6_0-1e0968c5addf.json.gz",
+      "bytes": 22730,
+      "decodedBytes": 130504,
+      "sha256": "1e0968c5addfef57019eda564a1666270ff43a24ffe25a8aa9565e60a63f3895",
+      "decodedSha256": "2286c4846e531bf90a2c0d7562a61bff45890ce9a2c1085a3f1f8e5ea0e98b89",
+      "routes": 416,
+      "pieces": 417
+    },
+    {
+      "id": "6:1",
+      "bounds": [
+        24000,
+        4000,
+        28000,
+        8000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/6_1-03779295f50f.json.gz",
+      "bytes": 47965,
+      "decodedBytes": 281189,
+      "sha256": "03779295f50ff1b3246c3a8c01f7495713933d38acfac32cc739921a1af3a384",
+      "decodedSha256": "539834f1e6d2e684d0071624bdf16275ba77685763cc90c25f66f02b8efbde9f",
+      "routes": 936,
+      "pieces": 937
+    },
+    {
+      "id": "6:2",
+      "bounds": [
+        24000,
+        8000,
+        28000,
+        12000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/6_2-3173038628fb.json.gz",
+      "bytes": 42842,
+      "decodedBytes": 248272,
+      "sha256": "3173038628fb0b79dff24a67663ffd00a0acd9dba431fa66512cdd519d3320c0",
+      "decodedSha256": "6f212d35435eb9cc5913eefb4dda0e1e8318aed341a4cbfdefdd0bf5e6ec9693",
+      "routes": 797,
+      "pieces": 797
+    },
+    {
+      "id": "6:3",
+      "bounds": [
+        24000,
+        12000,
+        28000,
+        16000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/6_3-0103e9923acd.json.gz",
+      "bytes": 84378,
+      "decodedBytes": 506422,
+      "sha256": "0103e9923acd4b83aaba9af8438ae4ec2b3f6bf64935e03ce7743ba0c7eb6260",
+      "decodedSha256": "4a22866c3e968b83d946a9e4ba732a1d32a941977032decd1264ed885262c69a",
+      "routes": 1609,
+      "pieces": 1615
+    },
+    {
+      "id": "6:4",
+      "bounds": [
+        24000,
+        16000,
+        28000,
+        20000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/6_4-347c3a48ef2e.json.gz",
+      "bytes": 123039,
+      "decodedBytes": 697516,
+      "sha256": "347c3a48ef2e57598c6494374f56a07a43b038a2da0fedc44451dabfa635462d",
+      "decodedSha256": "e4a6eaf2fb38df547c718999fe8c00d89ba3d2ca56b6e3603d1bee7d2b35d62f",
+      "routes": 2131,
+      "pieces": 2131
+    },
+    {
+      "id": "6:5",
+      "bounds": [
+        24000,
+        20000,
+        28000,
+        24000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/6_5-108f90ab378b.json.gz",
+      "bytes": 67144,
+      "decodedBytes": 358773,
+      "sha256": "108f90ab378be598aa93ede2563b42e1752cf1cc5fb8e6d879438c3986f911e6",
+      "decodedSha256": "71bedc9f549faa485f37b41f288aabd865df32f52aa5431eea6eb5e341f36b83",
+      "routes": 1020,
+      "pieces": 1021
+    },
+    {
+      "id": "6:6",
+      "bounds": [
+        24000,
+        24000,
+        28000,
+        28000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/6_6-ea6c0a4ecf85.json.gz",
+      "bytes": 47647,
+      "decodedBytes": 269945,
+      "sha256": "ea6c0a4ecf85cb32c252f37274e3bf0ca67512c9157e9272273932d494e5c11e",
+      "decodedSha256": "4ebcdfdffdbc51c4442711e00aadde21e687834d34dce66440c2c02f86a27763",
+      "routes": 817,
+      "pieces": 821
+    },
+    {
+      "id": "6:7",
+      "bounds": [
+        24000,
+        28000,
+        28000,
+        32000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/6_7-e4e08ee02d25.json.gz",
+      "bytes": 27454,
+      "decodedBytes": 163077,
+      "sha256": "e4e08ee02d25d28238d2665a26d4c74a3e8d10add41c51a4b9d7afd618d4bde1",
+      "decodedSha256": "79a8939bbd8cd0dd5d6ce21bb7b4a28c472562da3212ac0ab3fbf94b98372bb3",
+      "routes": 547,
+      "pieces": 548
+    },
+    {
+      "id": "6:8",
+      "bounds": [
+        24000,
+        32000,
+        28000,
+        36000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/6_8-4cc0ead8b3da.json.gz",
+      "bytes": 25539,
+      "decodedBytes": 147966,
+      "sha256": "4cc0ead8b3dadc9c00db1f73aefbbba4f738f79833bf0f1195e0e8f1d26b1ab0",
+      "decodedSha256": "6de1727da3ae026077d474a4b20eaf0665201f4399b11cf41c8353c8516f02e2",
+      "routes": 466,
+      "pieces": 469
+    },
+    {
+      "id": "6:9",
+      "bounds": [
+        24000,
+        36000,
+        28000,
+        40000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/6_9-59ea48295e67.json.gz",
+      "bytes": 19487,
+      "decodedBytes": 109570,
+      "sha256": "59ea48295e679f4d62662b89c36579f63ad1ce06a536b6b6cd6337394d8a91ba",
+      "decodedSha256": "67866142628fc2b540fc09dabc42ea3204326c74271bac9160dddd881e1e9637",
+      "routes": 344,
+      "pieces": 344
+    },
+    {
+      "id": "6:10",
+      "bounds": [
+        24000,
+        40000,
+        28000,
+        44000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/6_10-9a4945ae6498.json.gz",
+      "bytes": 2101,
+      "decodedBytes": 11164,
+      "sha256": "9a4945ae6498fc056a35699f7d9a2d9bc89aee9a6dcae2285d61a8744abf2c93",
+      "decodedSha256": "0a6376c60722b3e36c8fefd94bd4720f2a1fd2a3ab09e6ce8b5151095d196e17",
+      "routes": 39,
+      "pieces": 39
+    },
+    {
+      "id": "7:-8",
+      "bounds": [
+        28000,
+        -32000,
+        32000,
+        -28000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/7_-8-f2333183d148.json.gz",
+      "bytes": 599,
+      "decodedBytes": 1754,
+      "sha256": "f2333183d148c18f4741af6f622f4dc8319e72992aceb02dd2e9fab4d9143f72",
+      "decodedSha256": "42810cb76f3f4168a6700d7585ee528192d1e10aa0c69c655cc06eba10949fba",
+      "routes": 4,
+      "pieces": 4
+    },
+    {
+      "id": "7:-7",
+      "bounds": [
+        28000,
+        -28000,
+        32000,
+        -24000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/7_-7-c3b822009666.json.gz",
+      "bytes": 9181,
+      "decodedBytes": 51341,
+      "sha256": "c3b82200966675f42f352f56b9c9c1261317a6bd53329a5e7465fb1ff207b104",
+      "decodedSha256": "e3e36d2fa0b3e6f396624ec3d828e182eee774565d6fc3b9b49352b41fb9742c",
+      "routes": 158,
+      "pieces": 160
+    },
+    {
+      "id": "7:-6",
+      "bounds": [
+        28000,
+        -24000,
+        32000,
+        -20000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/7_-6-53362940bc40.json.gz",
+      "bytes": 19136,
+      "decodedBytes": 101682,
+      "sha256": "53362940bc401d1b137c28ecf2988de9c88d1ed2e5d74694936d2d1f9ce36ddf",
+      "decodedSha256": "de3a0c97593bb3571d33bd87d21ea48d7ab3d69729dfe3a24f70f0eafbffc7f7",
+      "routes": 293,
+      "pieces": 293
+    },
+    {
+      "id": "7:-5",
+      "bounds": [
+        28000,
+        -20000,
+        32000,
+        -16000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/7_-5-17a52e26ac28.json.gz",
+      "bytes": 15680,
+      "decodedBytes": 84953,
+      "sha256": "17a52e26ac28eb1a7d673f8cbd19ed7f5427653eb33fe8db58d54e24b327c22f",
+      "decodedSha256": "ac46374a4ad661408cd1f4b34ba5f9c9d150f341e7450ce92b33fd9b36a9ce7e",
+      "routes": 249,
+      "pieces": 249
+    },
+    {
+      "id": "7:-4",
+      "bounds": [
+        28000,
+        -16000,
+        32000,
+        -12000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/7_-4-ec3251f57f54.json.gz",
+      "bytes": 20079,
+      "decodedBytes": 120414,
+      "sha256": "ec3251f57f5411360bbdbd8ab229e05161a9e9b76f3567eccec82130df5faa27",
+      "decodedSha256": "cdc20d7423a5d57f65e69eb7c4b18c0409511dc904404decb9aa391444377d2b",
+      "routes": 396,
+      "pieces": 399
+    },
+    {
+      "id": "7:-3",
+      "bounds": [
+        28000,
+        -12000,
+        32000,
+        -8000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/7_-3-d53426f333d9.json.gz",
+      "bytes": 19396,
+      "decodedBytes": 116231,
+      "sha256": "d53426f333d99ea381f81bea9edab67c411977fc6b85d1d35970f6dd65de52d3",
+      "decodedSha256": "391444635b4b026da7ad0f881c3ebc23f46c7e8f1cb546c0f9664d2fafec5f35",
+      "routes": 397,
+      "pieces": 397
+    },
+    {
+      "id": "7:-2",
+      "bounds": [
+        28000,
+        -8000,
+        32000,
+        -4000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/7_-2-eba8e03ec919.json.gz",
+      "bytes": 28802,
+      "decodedBytes": 179203,
+      "sha256": "eba8e03ec919941b7db0bb191e98e81a22bd3337fd744828ea027fb7f389e903",
+      "decodedSha256": "c25dbb64d7fe0bbadcdb1efe5ea008f212419d476d271488fb54236dc9a663f5",
+      "routes": 605,
+      "pieces": 605
+    },
+    {
+      "id": "7:-1",
+      "bounds": [
+        28000,
+        -4000,
+        32000,
+        0
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/7_-1-bf0af617280c.json.gz",
+      "bytes": 33225,
+      "decodedBytes": 184179,
+      "sha256": "bf0af617280c18e653305368dac27fe6366f6998c6a778c3827ff1c6e9ffe135",
+      "decodedSha256": "9ebd27626f65bf952c3f0ad7212d6fc2413734f2f58ec03c91c850e2fe85efcc",
+      "routes": 579,
+      "pieces": 579
+    },
+    {
+      "id": "7:0",
+      "bounds": [
+        28000,
+        0,
+        32000,
+        4000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/7_0-7503df5f1adf.json.gz",
+      "bytes": 22505,
+      "decodedBytes": 129588,
+      "sha256": "7503df5f1adf31af35d7d2860decc01e37ebc89403eb6d9f42050f55c10c970b",
+      "decodedSha256": "e3c5ed6b01895647a7a40745a77c21cd39553a4973cafd01fe69c52deb2d3704",
+      "routes": 424,
+      "pieces": 425
+    },
+    {
+      "id": "7:1",
+      "bounds": [
+        28000,
+        4000,
+        32000,
+        8000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/7_1-64cb56dc712a.json.gz",
+      "bytes": 30784,
+      "decodedBytes": 178684,
+      "sha256": "64cb56dc712a4052741427fd69501100cc465bbf7f7f2643b545a51aa323baf0",
+      "decodedSha256": "318d869b6b4dbecf372672e3808442ed9c78d0244da2e9579f77c13b2f682875",
+      "routes": 566,
+      "pieces": 566
+    },
+    {
+      "id": "7:2",
+      "bounds": [
+        28000,
+        8000,
+        32000,
+        12000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/7_2-4b06d3443424.json.gz",
+      "bytes": 40474,
+      "decodedBytes": 212417,
+      "sha256": "4b06d34434248f9d8f8de78cc9d64ed1c21a533c7dcbff3db1535fe8193664e4",
+      "decodedSha256": "3dac4c2b4d6c53efd85363e0fdb4eab157aa932128b9dd30378fd07c9da0d6e4",
+      "routes": 601,
+      "pieces": 601
+    },
+    {
+      "id": "7:3",
+      "bounds": [
+        28000,
+        12000,
+        32000,
+        16000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/7_3-238386ad9336.json.gz",
+      "bytes": 60940,
+      "decodedBytes": 342055,
+      "sha256": "238386ad9336b23034f81be6cae91d570cae17a2a0aca9d5989eac8f34016783",
+      "decodedSha256": "bc14d6bec0ebd1c43f2f4056030613e0d744a6701236600761c10d3dd94d3a7e",
+      "routes": 1025,
+      "pieces": 1026
+    },
+    {
+      "id": "7:4",
+      "bounds": [
+        28000,
+        16000,
+        32000,
+        20000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/7_4-97bd843505af.json.gz",
+      "bytes": 78406,
+      "decodedBytes": 432741,
+      "sha256": "97bd843505af4a0869753693d95845c0b9891e05c8a7f0e72a5b14fbe64cf809",
+      "decodedSha256": "e626fb7cf95818777bebcfd0cf5b446b69cbd6f2c191801b00d32f1c9315a0c7",
+      "routes": 1273,
+      "pieces": 1278
+    },
+    {
+      "id": "7:5",
+      "bounds": [
+        28000,
+        20000,
+        32000,
+        24000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/7_5-a424ff09b7e6.json.gz",
+      "bytes": 56756,
+      "decodedBytes": 317896,
+      "sha256": "a424ff09b7e65992fedcb65d9130fe987b7d7ab7fbcb6044718b21c97361d612",
+      "decodedSha256": "81dd9a616fa27fdc725017d334399f3072a4f00515196d2d6df175e4a274517e",
+      "routes": 973,
+      "pieces": 975
+    },
+    {
+      "id": "7:6",
+      "bounds": [
+        28000,
+        24000,
+        32000,
+        28000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/7_6-f50523763b31.json.gz",
+      "bytes": 40907,
+      "decodedBytes": 237757,
+      "sha256": "f50523763b31a954cd3c0acb97aec83a1047c26d687479100804239e9d74dd02",
+      "decodedSha256": "866e126c630df7540ae9ffb000f7ac5a7a3694d79ca64b8aa47029e674f1c1b1",
+      "routes": 757,
+      "pieces": 760
+    },
+    {
+      "id": "7:7",
+      "bounds": [
+        28000,
+        28000,
+        32000,
+        32000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/7_7-91135091e043.json.gz",
+      "bytes": 37599,
+      "decodedBytes": 211680,
+      "sha256": "91135091e04345f6d9329606e7d34b9d80993efc8103e18228aac55ccb799519",
+      "decodedSha256": "a39adbf7e455e5d4e819180a1a088cc6a428fc6ba57d548436fe62bb2d8d441d",
+      "routes": 621,
+      "pieces": 622
+    },
+    {
+      "id": "7:8",
+      "bounds": [
+        28000,
+        32000,
+        32000,
+        36000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/7_8-7acf968d1443.json.gz",
+      "bytes": 27732,
+      "decodedBytes": 159227,
+      "sha256": "7acf968d1443f26353f7f2091fc2593de29ffbb0ff55563cd8d55aa025ebbbfe",
+      "decodedSha256": "5b902e64c74bbeb67d320ea8d26e4d4c849ca99bb4ef565f08ac3ecc706af5b5",
+      "routes": 502,
+      "pieces": 506
+    },
+    {
+      "id": "7:9",
+      "bounds": [
+        28000,
+        36000,
+        32000,
+        40000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/7_9-c34fdf27f66e.json.gz",
+      "bytes": 5475,
+      "decodedBytes": 30433,
+      "sha256": "c34fdf27f66e9c38bdabc0f3e48af30d04fd3f3ea72b855f298e504c04149545",
+      "decodedSha256": "564d1ae344ef9e9ef5248f41b091ea169474e350391d151f78297d4103a936b0",
+      "routes": 99,
+      "pieces": 99
+    },
+    {
+      "id": "8:-8",
+      "bounds": [
+        32000,
+        -32000,
+        36000,
+        -28000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/8_-8-f81b575bbf43.json.gz",
+      "bytes": 996,
+      "decodedBytes": 3427,
+      "sha256": "f81b575bbf43188b765925c4076142cb22a7004371b2f6244a95d9bf32b1eb99",
+      "decodedSha256": "eff78308f8d0aa871b96333c48ceb229fb1af651d1bb202f767a62aacf479288",
+      "routes": 7,
+      "pieces": 7
+    },
+    {
+      "id": "8:-7",
+      "bounds": [
+        32000,
+        -28000,
+        36000,
+        -24000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/8_-7-1d7e6e5c3797.json.gz",
+      "bytes": 29842,
+      "decodedBytes": 171452,
+      "sha256": "1d7e6e5c37974214d0d457b3a637240a509b99026face080d5febc0f8a2dcadc",
+      "decodedSha256": "85222fbf57a4714e5b5805743798b69dc89e3304d662613c2e6b8317674cb948",
+      "routes": 504,
+      "pieces": 508
+    },
+    {
+      "id": "8:-6",
+      "bounds": [
+        32000,
+        -24000,
+        36000,
+        -20000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/8_-6-f8cf85d6871f.json.gz",
+      "bytes": 22420,
+      "decodedBytes": 124939,
+      "sha256": "f8cf85d6871fb7054c96ab7562f9d1d2ce499c72210633e12e9a8bf47771ab05",
+      "decodedSha256": "f012d4f9ca60204edc805edb6a773ff81043983e866afec281bb12c9eb336d81",
+      "routes": 381,
+      "pieces": 382
+    },
+    {
+      "id": "8:-5",
+      "bounds": [
+        32000,
+        -20000,
+        36000,
+        -16000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/8_-5-076c16604026.json.gz",
+      "bytes": 33953,
+      "decodedBytes": 202364,
+      "sha256": "076c16604026d4159ca300904e18fd433d14221ee189ec5bab1e8d9cd54839d6",
+      "decodedSha256": "c612a7bd1117331aa1b56550347f25fc18b08a844d0593b49a6066e3021c158d",
+      "routes": 664,
+      "pieces": 665
+    },
+    {
+      "id": "8:-4",
+      "bounds": [
+        32000,
+        -16000,
+        36000,
+        -12000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/8_-4-008891340b6d.json.gz",
+      "bytes": 25400,
+      "decodedBytes": 141794,
+      "sha256": "008891340b6dbd61bdffa58adc99296af22658cc64d807477ce311e764394487",
+      "decodedSha256": "67c005f57e409e6b03cd4e4af56e928dadbb63d82a07987e51612dedb95014bb",
+      "routes": 440,
+      "pieces": 442
+    },
+    {
+      "id": "8:-3",
+      "bounds": [
+        32000,
+        -12000,
+        36000,
+        -8000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/8_-3-61b3aec4b2f1.json.gz",
+      "bytes": 18993,
+      "decodedBytes": 107984,
+      "sha256": "61b3aec4b2f1c0d869a4ee87344469375df66c35326250bad77fbad93fc5cfa0",
+      "decodedSha256": "f790230a25342e3e55f07ae90b5c220ef9609c625fecfc6b83586ef2aaa6d716",
+      "routes": 342,
+      "pieces": 342
+    },
+    {
+      "id": "8:-2",
+      "bounds": [
+        32000,
+        -8000,
+        36000,
+        -4000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/8_-2-0987418becf3.json.gz",
+      "bytes": 27014,
+      "decodedBytes": 145311,
+      "sha256": "0987418becf3731e6c22e78adfaa29a783ae367561d7efe583c2b2633901ae6b",
+      "decodedSha256": "b7fb22d1f3f2ab6c52f06175b85ecba06c1466fed84bd42b78e405f101577bcf",
+      "routes": 410,
+      "pieces": 411
+    },
+    {
+      "id": "8:-1",
+      "bounds": [
+        32000,
+        -4000,
+        36000,
+        0
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/8_-1-129f63b44214.json.gz",
+      "bytes": 41834,
+      "decodedBytes": 234690,
+      "sha256": "129f63b44214417c69477ef4f9417a59ff9011f6634001e5474483358a3f241c",
+      "decodedSha256": "0dd21754860743a706496435600a1b8837f47d65a9b5e13c09d5c3f84b416bd5",
+      "routes": 730,
+      "pieces": 731
+    },
+    {
+      "id": "8:0",
+      "bounds": [
+        32000,
+        0,
+        36000,
+        4000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/8_0-98854163a94a.json.gz",
+      "bytes": 16565,
+      "decodedBytes": 99381,
+      "sha256": "98854163a94a404d4d6ed15ca4114a267291faffb2d56fa4b85a4d00cb39a841",
+      "decodedSha256": "3c469ff3d7a287a36e35e62a5e35a32ed1b29126f54998444123437976d9d775",
+      "routes": 336,
+      "pieces": 337
+    },
+    {
+      "id": "8:1",
+      "bounds": [
+        32000,
+        4000,
+        36000,
+        8000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/8_1-1bed51edf341.json.gz",
+      "bytes": 31386,
+      "decodedBytes": 188002,
+      "sha256": "1bed51edf3416de3797df9719af272872ad10a896db4ec47dc360f49cd831548",
+      "decodedSha256": "b00ee150a1812d08973ac14770fa125fdbbecedb76d8eda9e30ae9297c2b3d43",
+      "routes": 623,
+      "pieces": 625
+    },
+    {
+      "id": "8:2",
+      "bounds": [
+        32000,
+        8000,
+        36000,
+        12000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/8_2-b29c198e7981.json.gz",
+      "bytes": 55352,
+      "decodedBytes": 322586,
+      "sha256": "b29c198e79815723fc6a029e1a235365939443c4274a1692978d2c5f2b4102c8",
+      "decodedSha256": "c4a106a112934d74bc25c4a074357f0dfc5602dc1206ee94028e86acf885e298",
+      "routes": 1040,
+      "pieces": 1041
+    },
+    {
+      "id": "8:3",
+      "bounds": [
+        32000,
+        12000,
+        36000,
+        16000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/8_3-61366511900b.json.gz",
+      "bytes": 34385,
+      "decodedBytes": 199060,
+      "sha256": "61366511900baf8e5fbfc2b695af8aca9304c8f44a28be48343f559954945126",
+      "decodedSha256": "63172d188c88edcec67d2296cfbaef9b2717b7174dc16569188bb0a96a9a04ec",
+      "routes": 640,
+      "pieces": 640
+    },
+    {
+      "id": "8:4",
+      "bounds": [
+        32000,
+        16000,
+        36000,
+        20000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/8_4-b58f3cf7a70d.json.gz",
+      "bytes": 60374,
+      "decodedBytes": 344485,
+      "sha256": "b58f3cf7a70d334e82e17676bad30e83cd37bf115f2d8f857b1be92e168de197",
+      "decodedSha256": "60e183f154dccc63d283a181418efec36f99b4178e9d09c7f089b8e26a606807",
+      "routes": 1062,
+      "pieces": 1066
+    },
+    {
+      "id": "8:5",
+      "bounds": [
+        32000,
+        20000,
+        36000,
+        24000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/8_5-0747e5c6601f.json.gz",
+      "bytes": 52260,
+      "decodedBytes": 309136,
+      "sha256": "0747e5c6601f1c388b11914118665d2ca9f22f080fb6fb13a29769ce777b60a0",
+      "decodedSha256": "e5d807c62821c960136b5388e8aa09912db4ee19e6d50ab55bfe3773846dcc11",
+      "routes": 1023,
+      "pieces": 1026
+    },
+    {
+      "id": "8:6",
+      "bounds": [
+        32000,
+        24000,
+        36000,
+        28000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/8_6-db23d101eaf4.json.gz",
+      "bytes": 38234,
+      "decodedBytes": 212889,
+      "sha256": "db23d101eaf463bbbb16a49dbc395149a70c79273ac461160c182b6dfe849e39",
+      "decodedSha256": "006bb0bb39eaef44639758d91e28700ac6417b8350bc917a3925612bfa57084d",
+      "routes": 657,
+      "pieces": 657
+    },
+    {
+      "id": "8:7",
+      "bounds": [
+        32000,
+        28000,
+        36000,
+        32000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/8_7-2ca069ceb736.json.gz",
+      "bytes": 26707,
+      "decodedBytes": 143982,
+      "sha256": "2ca069ceb736bf580d0e334df4387088af9bed6f6a1132cac0562a45438082b6",
+      "decodedSha256": "0fa390803212698caf888f8fd3b1f1f50dc5294e24c4600c610b82015e11e810",
+      "routes": 431,
+      "pieces": 431
+    },
+    {
+      "id": "8:8",
+      "bounds": [
+        32000,
+        32000,
+        36000,
+        36000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/8_8-3c0626a79588.json.gz",
+      "bytes": 9643,
+      "decodedBytes": 49895,
+      "sha256": "3c0626a79588425695e626b96cdbc9397aa6fd09a06c3c6035a923e262b4a8af",
+      "decodedSha256": "5fe3314ad6fe8377e80fffae82410dadad7752d6f5a324d82228b971b263cb31",
+      "routes": 145,
+      "pieces": 145
+    },
+    {
+      "id": "9:-8",
+      "bounds": [
+        36000,
+        -32000,
+        40000,
+        -28000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/9_-8-00946ef34742.json.gz",
+      "bytes": 2030,
+      "decodedBytes": 7650,
+      "sha256": "00946ef34742a8d1dd1708ec5b88b79b792886300a9a0f4d6c7f1c06b4b011a4",
+      "decodedSha256": "efcd5a62b42d58a49015cdf4b802c6ca721aa2ee745d1784eb93446660ef8709",
+      "routes": 14,
+      "pieces": 15
+    },
+    {
+      "id": "9:-7",
+      "bounds": [
+        36000,
+        -28000,
+        40000,
+        -24000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/9_-7-305f22d82bbd.json.gz",
+      "bytes": 24711,
+      "decodedBytes": 141034,
+      "sha256": "305f22d82bbd9458148f8fab2b091238f3f49ffe234f98fd1aa1126d1a70ae09",
+      "decodedSha256": "581d56170e0207b5cf1a01a84ca98b87faa321bd66b004bd87ff07f81b6f2588",
+      "routes": 423,
+      "pieces": 423
+    },
+    {
+      "id": "9:-6",
+      "bounds": [
+        36000,
+        -24000,
+        40000,
+        -20000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/9_-6-af8b89e2a214.json.gz",
+      "bytes": 22980,
+      "decodedBytes": 133116,
+      "sha256": "af8b89e2a214fd035541c194518c0b6fdf1d38eabced6d5d71982711b8dc55c4",
+      "decodedSha256": "08353c00a6db0b6cefab44a8018dcfa36426fe525af369908c24166867ef51ad",
+      "routes": 434,
+      "pieces": 434
+    },
+    {
+      "id": "9:-5",
+      "bounds": [
+        36000,
+        -20000,
+        40000,
+        -16000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/9_-5-e89455a220f0.json.gz",
+      "bytes": 23468,
+      "decodedBytes": 137054,
+      "sha256": "e89455a220f0a98eb60da73cac74492757dded098937654252266b9ac1d68236",
+      "decodedSha256": "7fbc1efa28c467527129814316dda0d5d532597fb1899f1eaa807e61e6b4b2ac",
+      "routes": 453,
+      "pieces": 454
+    },
+    {
+      "id": "9:-4",
+      "bounds": [
+        36000,
+        -16000,
+        40000,
+        -12000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/9_-4-1f2c3ff0574e.json.gz",
+      "bytes": 15497,
+      "decodedBytes": 90546,
+      "sha256": "1f2c3ff0574e0c5a0220cd6320a840a88741ad9b01b3300a5559d650e83994ff",
+      "decodedSha256": "fe82031d799e7fef5d709b5b052f7e071cfe0c22978bb46522e6afdc4fc7c0bc",
+      "routes": 294,
+      "pieces": 295
+    },
+    {
+      "id": "9:-3",
+      "bounds": [
+        36000,
+        -12000,
+        40000,
+        -8000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/9_-3-512250dd85e2.json.gz",
+      "bytes": 17401,
+      "decodedBytes": 101235,
+      "sha256": "512250dd85e2f1b7fd5df440e83ac15fe5f5c9c9be23f5a9a1cd426790835822",
+      "decodedSha256": "56ddd4864d0192e4d914171580ea0ecd60abf2e9ecdeaec500e68cfbf4df4a2a",
+      "routes": 330,
+      "pieces": 331
+    },
+    {
+      "id": "9:-2",
+      "bounds": [
+        36000,
+        -8000,
+        40000,
+        -4000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/9_-2-d7d8e1a92cf5.json.gz",
+      "bytes": 25274,
+      "decodedBytes": 144052,
+      "sha256": "d7d8e1a92cf5efb26f02c0867f432889084c3aa893f937f3412ff7f0906d2bff",
+      "decodedSha256": "624aa92609832284dabc81e797a7d5112d7f1cf73a15dbc004d64c75aeefa688",
+      "routes": 444,
+      "pieces": 444
+    },
+    {
+      "id": "9:-1",
+      "bounds": [
+        36000,
+        -4000,
+        40000,
+        0
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/9_-1-08753426825d.json.gz",
+      "bytes": 43314,
+      "decodedBytes": 244705,
+      "sha256": "08753426825df3ea3d1af0ed8cca3f44c809c1025a5ccec1c51ed968d293af82",
+      "decodedSha256": "869d2ac3106a9499c5e73ddcca648f403fe52b4bc392d6ec8fa80084b7bf881f",
+      "routes": 779,
+      "pieces": 779
+    },
+    {
+      "id": "9:0",
+      "bounds": [
+        36000,
+        0,
+        40000,
+        4000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/9_0-467150714af8.json.gz",
+      "bytes": 24419,
+      "decodedBytes": 146871,
+      "sha256": "467150714af8a12b5a546b55e756e07ea0d3687fd6829985ab58422324e4c4a9",
+      "decodedSha256": "84262b9095bf20cde0c1ac248015aca16601398799962a08bdac71908e2aaabd",
+      "routes": 505,
+      "pieces": 505
+    },
+    {
+      "id": "9:1",
+      "bounds": [
+        36000,
+        4000,
+        40000,
+        8000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/9_1-a615cdb38120.json.gz",
+      "bytes": 39346,
+      "decodedBytes": 240193,
+      "sha256": "a615cdb3812092f036ce3a683261e9b4b6bcae9aa81bc8d9d3255b0baf04bb93",
+      "decodedSha256": "0c242c52e10f422cac0026d8f7f0f446fc7fd8c7e0eef39ceb5bb02d255a23cd",
+      "routes": 804,
+      "pieces": 805
+    },
+    {
+      "id": "9:2",
+      "bounds": [
+        36000,
+        8000,
+        40000,
+        12000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/9_2-769cb394fc66.json.gz",
+      "bytes": 43703,
+      "decodedBytes": 249565,
+      "sha256": "769cb394fc668b8811cc3d87d5824767a00432d585438234cda88a3955517609",
+      "decodedSha256": "fe586bdb6c22104363d940b1de9302569aa3da1f7d8548f5564e3fd4e0efa7aa",
+      "routes": 795,
+      "pieces": 797
+    },
+    {
+      "id": "9:3",
+      "bounds": [
+        36000,
+        12000,
+        40000,
+        16000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/9_3-5d2b527ef064.json.gz",
+      "bytes": 37123,
+      "decodedBytes": 207309,
+      "sha256": "5d2b527ef0640c4950b6dde14ab6280c529792d80ae7790812c17894fd6be7ba",
+      "decodedSha256": "885a1ef6e3c93f25ea8a775c6ff168a5e18836a2a80cd5ab6c510a92bf1b6980",
+      "routes": 643,
+      "pieces": 644
+    },
+    {
+      "id": "9:4",
+      "bounds": [
+        36000,
+        16000,
+        40000,
+        20000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/9_4-26b2405449e9.json.gz",
+      "bytes": 42789,
+      "decodedBytes": 237371,
+      "sha256": "26b2405449e936c5fc0b310e4e69e01bda9693f91409f9fb1ad61283d7466981",
+      "decodedSha256": "5d73d47908b018e7f5f650aaf0cf41cb1299027e25e02dc23ad6ea44ceb2b06f",
+      "routes": 731,
+      "pieces": 738
+    },
+    {
+      "id": "9:5",
+      "bounds": [
+        36000,
+        20000,
+        40000,
+        24000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/9_5-183428a75f90.json.gz",
+      "bytes": 45216,
+      "decodedBytes": 254187,
+      "sha256": "183428a75f900f3c51c2d703d2cade95817c55f35890585e6ebb10f9be3f36eb",
+      "decodedSha256": "0dc5d50672292d64318bfb02de1d4ab1ad58afc79afa13faca418c28f7b56fae",
+      "routes": 809,
+      "pieces": 810
+    },
+    {
+      "id": "9:6",
+      "bounds": [
+        36000,
+        24000,
+        40000,
+        28000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/9_6-b096062666b7.json.gz",
+      "bytes": 32201,
+      "decodedBytes": 187191,
+      "sha256": "b096062666b7d2e840cacf7707196799ad325ae5af74f427e75ea889b6ed730e",
+      "decodedSha256": "772faf53b618f86b45a15546f5308c4ab8435b7fa161e9d3195c87caeb7ea90d",
+      "routes": 614,
+      "pieces": 615
+    },
+    {
+      "id": "9:7",
+      "bounds": [
+        36000,
+        28000,
+        40000,
+        32000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/9_7-8a2a89ea2108.json.gz",
+      "bytes": 9156,
+      "decodedBytes": 56246,
+      "sha256": "8a2a89ea2108ab393f899bc106455cfb5df26752d26d1e309f3db80af9d7bb42",
+      "decodedSha256": "753add626a8d937e355650af84eb855cb14d1f03bf4643eb8b5248ba7a848528",
+      "routes": 203,
+      "pieces": 203
+    },
+    {
+      "id": "10:-8",
+      "bounds": [
+        40000,
+        -32000,
+        44000,
+        -28000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/10_-8-9c8796d9e117.json.gz",
+      "bytes": 965,
+      "decodedBytes": 3358,
+      "sha256": "9c8796d9e1170bddbfe8c981150b3a2d60dbef0689a86ed46053516a1ed62eb2",
+      "decodedSha256": "ce82c8cd6909ff04095cc2aa12c0a9122c88df274c61d2316a830fcc3b23a2fa",
+      "routes": 8,
+      "pieces": 8
+    },
+    {
+      "id": "10:-7",
+      "bounds": [
+        40000,
+        -28000,
+        44000,
+        -24000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/10_-7-e17ca1d0e1ff.json.gz",
+      "bytes": 4890,
+      "decodedBytes": 25469,
+      "sha256": "e17ca1d0e1ff7f623791b01df81f92c592da8b0db68e0360baf1336534212fcf",
+      "decodedSha256": "ae82355e9c805fdb5a8d088d429028297ca9f52ef4e9c3fff120a75f1f92bbb5",
+      "routes": 79,
+      "pieces": 79
+    },
+    {
+      "id": "10:-6",
+      "bounds": [
+        40000,
+        -24000,
+        44000,
+        -20000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/10_-6-7bac9974d192.json.gz",
+      "bytes": 10603,
+      "decodedBytes": 64018,
+      "sha256": "7bac9974d19260b70a72e060ff26a5517d8da468d260b468511f1e12fcb8ee00",
+      "decodedSha256": "965c2c1b2ffd628dc60a3b1f15ac0c3704d9a46b7fb7d7092c500c23a22ec9ee",
+      "routes": 214,
+      "pieces": 214
+    },
+    {
+      "id": "10:-5",
+      "bounds": [
+        40000,
+        -20000,
+        44000,
+        -16000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/10_-5-9638cd0675a0.json.gz",
+      "bytes": 12798,
+      "decodedBytes": 75200,
+      "sha256": "9638cd0675a01c01f3edd97fd2f07b0b3f82ed060dd6f38ef710e00212846308",
+      "decodedSha256": "bd1c1c2caff7a2169dfb3f7a7e0e4ab60db12fe0eff116317bc4fba08d61496e",
+      "routes": 249,
+      "pieces": 249
+    },
+    {
+      "id": "10:-4",
+      "bounds": [
+        40000,
+        -16000,
+        44000,
+        -12000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/10_-4-fb3c603d6540.json.gz",
+      "bytes": 11653,
+      "decodedBytes": 70770,
+      "sha256": "fb3c603d65402a6dc5f289bba5faf59ae9c760736118abc1483fbba106047d89",
+      "decodedSha256": "d1653af4d1660f95eb5e476828dcdb50234ad11c4ca9859159806bc7c4b33445",
+      "routes": 247,
+      "pieces": 247
+    },
+    {
+      "id": "10:-3",
+      "bounds": [
+        40000,
+        -12000,
+        44000,
+        -8000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/10_-3-c0983d5a0b45.json.gz",
+      "bytes": 9892,
+      "decodedBytes": 57973,
+      "sha256": "c0983d5a0b45c0a721d1d6caf37568076cdeb4e0482cbf540d731a6f5d4b27ca",
+      "decodedSha256": "0371f0f31daa80ac45993851e934b630a508439d2e40822e668466c41abb50ec",
+      "routes": 190,
+      "pieces": 190
+    },
+    {
+      "id": "10:-2",
+      "bounds": [
+        40000,
+        -8000,
+        44000,
+        -4000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/10_-2-647b4537d5cf.json.gz",
+      "bytes": 15787,
+      "decodedBytes": 86247,
+      "sha256": "647b4537d5cfbdfdf06b9223528f9522d4273598a9896fca2a5dd1b2f0a4e151",
+      "decodedSha256": "3a3d0e1904767187992c99a98a7961626db7e1c2d4155f885ac1fa44e204ce7f",
+      "routes": 258,
+      "pieces": 259
+    },
+    {
+      "id": "10:-1",
+      "bounds": [
+        40000,
+        -4000,
+        44000,
+        0
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/10_-1-e1969371347c.json.gz",
+      "bytes": 17828,
+      "decodedBytes": 104520,
+      "sha256": "e1969371347c30cb21cd033cdd858fbc5fcdccc0561c5fe463b873c027c244eb",
+      "decodedSha256": "0a2fb3d31c7bd3546fc7559f36e657c7edd028bb9f007f36ce3ab3a38d68cbf9",
+      "routes": 351,
+      "pieces": 351
+    },
+    {
+      "id": "10:0",
+      "bounds": [
+        40000,
+        0,
+        44000,
+        4000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/10_0-0475a217d14a.json.gz",
+      "bytes": 24998,
+      "decodedBytes": 138310,
+      "sha256": "0475a217d14ae4d818dbcb2f635a76d98ce0521adae2fd65ff16fd47a2170778",
+      "decodedSha256": "84286fb4094ee1c90a1d16a8f43a541151147d3392a7231d979ec07600dbc762",
+      "routes": 399,
+      "pieces": 399
+    },
+    {
+      "id": "10:1",
+      "bounds": [
+        40000,
+        4000,
+        44000,
+        8000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/10_1-4e2b2f0e325a.json.gz",
+      "bytes": 24773,
+      "decodedBytes": 150158,
+      "sha256": "4e2b2f0e325a6cfbf523a03d17e73c24b5509329ec7c58d29f28ce4db7071b7b",
+      "decodedSha256": "30224f1b02b85591e051e114f1b60ad6000c2f1cd075ff434b239c5875d4105e",
+      "routes": 510,
+      "pieces": 510
+    },
+    {
+      "id": "10:2",
+      "bounds": [
+        40000,
+        8000,
+        44000,
+        12000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/10_2-711051b69481.json.gz",
+      "bytes": 37232,
+      "decodedBytes": 217706,
+      "sha256": "711051b69481522b77ec0fa69df1a0a9ac0b4d13794656560fa9818a9dcca6fd",
+      "decodedSha256": "56d61b6c0ee24273fe775b6d907e172a250ec1aa534ab96b2ecf51ad00dd918e",
+      "routes": 662,
+      "pieces": 664
+    },
+    {
+      "id": "10:3",
+      "bounds": [
+        40000,
+        12000,
+        44000,
+        16000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/10_3-bd44e0d1ad2e.json.gz",
+      "bytes": 75009,
+      "decodedBytes": 434517,
+      "sha256": "bd44e0d1ad2eb86b9d25ba917313d381dc930e93f0f37c1c81ffa6516906ffb4",
+      "decodedSha256": "414468541ce92018276f7284c8da23e64f055cda6539cdd2be9f9dd08c355638",
+      "routes": 1328,
+      "pieces": 1331
+    },
+    {
+      "id": "10:4",
+      "bounds": [
+        40000,
+        16000,
+        44000,
+        20000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/10_4-6552518a8429.json.gz",
+      "bytes": 68798,
+      "decodedBytes": 383507,
+      "sha256": "6552518a8429808ba758af03d04c763da763903f0144dcd383bacf1935822eb2",
+      "decodedSha256": "15843b00445a1119dfc67b50ac0db4102f832c912471ad04387f091f247cb4ca",
+      "routes": 1131,
+      "pieces": 1134
+    },
+    {
+      "id": "10:5",
+      "bounds": [
+        40000,
+        20000,
+        44000,
+        24000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/10_5-cf85c0346fb9.json.gz",
+      "bytes": 22090,
+      "decodedBytes": 124923,
+      "sha256": "cf85c0346fb9346922bb4febf1f41e78ad05a54c2cce90ef6a7f2d4c57716cd8",
+      "decodedSha256": "90d42425dbe5752cbd23946f2abf04cbcbff7b8c938ac2eaabe151733ec5fd00",
+      "routes": 397,
+      "pieces": 397
+    },
+    {
+      "id": "10:6",
+      "bounds": [
+        40000,
+        24000,
+        44000,
+        28000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/10_6-23b5e919f786.json.gz",
+      "bytes": 6120,
+      "decodedBytes": 31447,
+      "sha256": "23b5e919f78645d26e8033c4b431d219555af452bed86b52c112b5bfa92f580e",
+      "decodedSha256": "d157c962d6d7e1cc689c85754093d1d055cb201088d6a3b5cce376c9e1bfd20a",
+      "routes": 91,
+      "pieces": 91
+    },
+    {
+      "id": "11:-6",
+      "bounds": [
+        44000,
+        -24000,
+        48000,
+        -20000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/11_-6-2edd7ed2b19b.json.gz",
+      "bytes": 791,
+      "decodedBytes": 3202,
+      "sha256": "2edd7ed2b19bac4099b8941ea6af7c0e77659063376cc5829bd9682ed6d2aea4",
+      "decodedSha256": "f676e3dc812fe29d4d0020934347ba0536a19d4fd8a7ed5a3d05438b99a3c48d",
+      "routes": 11,
+      "pieces": 11
+    },
+    {
+      "id": "11:-5",
+      "bounds": [
+        44000,
+        -20000,
+        48000,
+        -16000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/11_-5-f7db0113b2a3.json.gz",
+      "bytes": 5446,
+      "decodedBytes": 34426,
+      "sha256": "f7db0113b2a39abf12a6fcdd2e9ae38cc2d474687ec7f24a607b9a51c6367bf0",
+      "decodedSha256": "2b62677e53b4d729d7dc7b1eb9339f7924f6d8de0c7881bc2a52f1316b94459d",
+      "routes": 123,
+      "pieces": 123
+    },
+    {
+      "id": "11:-4",
+      "bounds": [
+        44000,
+        -16000,
+        48000,
+        -12000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/11_-4-46f706ca4532.json.gz",
+      "bytes": 9202,
+      "decodedBytes": 55607,
+      "sha256": "46f706ca45329f7ee4f692daf9fc2dd5d391b1a5b731ffff446ff3c51c46c7bd",
+      "decodedSha256": "be91f1b77a0cee55717a75ac5b91543298760cbeea94e08ee45bb581d7b81599",
+      "routes": 189,
+      "pieces": 189
+    },
+    {
+      "id": "11:-3",
+      "bounds": [
+        44000,
+        -12000,
+        48000,
+        -8000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/11_-3-68883ae223e4.json.gz",
+      "bytes": 11267,
+      "decodedBytes": 63763,
+      "sha256": "68883ae223e4529bd878c381379e1e1c69fb38f18549f61482f60aaa0b8dc3b7",
+      "decodedSha256": "99250e1ba728f45eeebbeae56a19e1aeed6c2eb2ce950fa7a9825415451a5fa6",
+      "routes": 191,
+      "pieces": 192
+    },
+    {
+      "id": "11:-2",
+      "bounds": [
+        44000,
+        -8000,
+        48000,
+        -4000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/11_-2-10c742482443.json.gz",
+      "bytes": 18243,
+      "decodedBytes": 102764,
+      "sha256": "10c74248244377a2657fc6bc1ba2748275dd5c56870d7cf7ee5cbc1f05c0cf86",
+      "decodedSha256": "cdbb5e439be43035c6d7e9b8d30eb3b5e1ce8708498db595f50696c3035a656c",
+      "routes": 314,
+      "pieces": 316
+    },
+    {
+      "id": "11:-1",
+      "bounds": [
+        44000,
+        -4000,
+        48000,
+        0
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/11_-1-64fc9e49d97d.json.gz",
+      "bytes": 16856,
+      "decodedBytes": 96936,
+      "sha256": "64fc9e49d97d217123d98ba14eb1bf7feedc43d6500866055e12ac55a0270846",
+      "decodedSha256": "e6f07f732195f20111a3a37f4fd9c939ad9f80355ef50eefda2ffd2ba94effbc",
+      "routes": 313,
+      "pieces": 314
+    },
+    {
+      "id": "11:0",
+      "bounds": [
+        44000,
+        0,
+        48000,
+        4000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/11_0-fca77d43dfac.json.gz",
+      "bytes": 15786,
+      "decodedBytes": 91478,
+      "sha256": "fca77d43dfac75f14dc2105b5171cc73232fd78558a0f10fc4cd282811ce22be",
+      "decodedSha256": "9dfc7e90764404eb2f24af5a50c3c59ce212baec05cb995f434ac2a7e9edfe16",
+      "routes": 292,
+      "pieces": 294
+    },
+    {
+      "id": "11:1",
+      "bounds": [
+        44000,
+        4000,
+        48000,
+        8000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/11_1-03a15ab04679.json.gz",
+      "bytes": 25743,
+      "decodedBytes": 156464,
+      "sha256": "03a15ab0467910491327c6e297567e34fffc1edeb10493c5135f0366ed0a7813",
+      "decodedSha256": "6a1b0a0f4cccf79cce2c31887f90edbb41ffaf5e743e2ea383ab8ab3550a4d81",
+      "routes": 528,
+      "pieces": 529
+    },
+    {
+      "id": "11:2",
+      "bounds": [
+        44000,
+        8000,
+        48000,
+        12000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/11_2-54ea28bfda44.json.gz",
+      "bytes": 16473,
+      "decodedBytes": 98225,
+      "sha256": "54ea28bfda44999ad9dc2fcb182984a9991efeb70336b6f64d4a91dd584be950",
+      "decodedSha256": "62e66260f4b5a061fb67ce2deb646d3537ed691ee67aec971a932de082bf8267",
+      "routes": 325,
+      "pieces": 325
+    },
+    {
+      "id": "11:3",
+      "bounds": [
+        44000,
+        12000,
+        48000,
+        16000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/11_3-9dab59e00f8f.json.gz",
+      "bytes": 32324,
+      "decodedBytes": 181088,
+      "sha256": "9dab59e00f8f4e8ed3c46b2601d7acc6cd688c5d5a421a5b3871469aebc882f4",
+      "decodedSha256": "2eabf20331fd7b204d018371d47ff5dab932b8aa17b4d47144cc072053df398d",
+      "routes": 540,
+      "pieces": 542
+    },
+    {
+      "id": "11:4",
+      "bounds": [
+        44000,
+        16000,
+        48000,
+        20000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/11_4-edf502e560b3.json.gz",
+      "bytes": 4275,
+      "decodedBytes": 21655,
+      "sha256": "edf502e560b3de0c7ef2399903a9e1436d89d56d4f1651254a0f9d16c848bda1",
+      "decodedSha256": "147a9a63ff5713a9e8e056b767036cdff38c0157472474145b27dd33849715fc",
+      "routes": 63,
+      "pieces": 64
+    },
+    {
+      "id": "12:-3",
+      "bounds": [
+        48000,
+        -12000,
+        52000,
+        -8000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/12_-3-0d3bd0b79445.json.gz",
+      "bytes": 455,
+      "decodedBytes": 1261,
+      "sha256": "0d3bd0b79445b2bd244c5d44c769f8628cfb2f26b1ef8ed6c242ad049ee527b1",
+      "decodedSha256": "1a786cc30a5d14d90e8feae992edf8bf10f0561faf48b45e52a1d2c3693ae486",
+      "routes": 4,
+      "pieces": 4
+    },
+    {
+      "id": "12:-2",
+      "bounds": [
+        48000,
+        -8000,
+        52000,
+        -4000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/12_-2-eb0e6f01fd63.json.gz",
+      "bytes": 2485,
+      "decodedBytes": 12756,
+      "sha256": "eb0e6f01fd637e72ae4e5e8bac1380597017601c00af8cb51d76aea9c52a74f9",
+      "decodedSha256": "add49ed422ac3bdaf1908b28f3a0b66807da616bab0418b0369ca95e36745d38",
+      "routes": 40,
+      "pieces": 40
+    },
+    {
+      "id": "12:-1",
+      "bounds": [
+        48000,
+        -4000,
+        52000,
+        0
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/12_-1-6edb0ef432e7.json.gz",
+      "bytes": 4803,
+      "decodedBytes": 26602,
+      "sha256": "6edb0ef432e7cd7f6ad47c7515611e30d40037774ec19314bb1fb141dad756a6",
+      "decodedSha256": "527b5cd471a9cfb64ca9cc000d45702b38f1aa33c7ea71ed27d3c29269f3c898",
+      "routes": 89,
+      "pieces": 89
+    },
+    {
+      "id": "12:0",
+      "bounds": [
+        48000,
+        0,
+        52000,
+        4000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/12_0-cd78541ff03c.json.gz",
+      "bytes": 1979,
+      "decodedBytes": 9637,
+      "sha256": "cd78541ff03c85ff2ed52039faa3e47bf4732cfa99c8f69b094173823f3193e5",
+      "decodedSha256": "2b8a467e0b923a1e843d0a24bff409025f98041c31ac6df3c62acfe2714c81b2",
+      "routes": 33,
+      "pieces": 33
+    },
+    {
+      "id": "12:1",
+      "bounds": [
+        48000,
+        4000,
+        52000,
+        8000
+      ],
+      "path": "assets/cities/pudong/traffic-region-v1/12_1-303a161d2881.json.gz",
+      "bytes": 401,
+      "decodedBytes": 873,
+      "sha256": "303a161d2881cc58ba1b444338dd6f412744861e279955573fcb020a58b2dcce",
+      "decodedSha256": "12ce9baf4227def0060c63f3cf84b2529f4b9fe041e04a87089e4f9a59d23109",
+      "routes": 2,
+      "pieces": 2
+    }
+  ],
+  "counts": {
+    "tertiary": 12015,
+    "primary": 9632,
+    "primary_link": 645,
+    "trunk_link": 1703,
+    "trunk": 2027,
+    "residential": 24831,
+    "tertiary_link": 145,
+    "secondary": 10804,
+    "service": 23708,
+    "motorway": 2382,
+    "motorway_link": 2483,
+    "secondary_link": 211,
+    "unclassified": 7910,
+    "living_street": 845
+  },
+  "provenance": {
+    "source": "https://download.geofabrik.de/asia/china/shanghai/shanghai-261201.osm.pbf",
+    "sha256": "da27a962971ddba07a2895c9af1c9611dd2bd77da18f00fb072f1b05afb1fb2a",
+    "snapshot": "2026-12-01 cached extract",
+    "license": "ODbL-1.0",
+    "attribution": "© OpenStreetMap contributors",
+    "estimates": "Source motor roads; missing lanes/speeds/widths and bridge clearances use the airport traffic defaults. Regional flow is estimated visual traffic, not measured demand. Original full way identities and distance intervals avoid resetting routes at tile seams."
+  },
+  "identity": "0eb4f1c5fee8a9231e16024e9425a9ee39a01c3d33cc96b41d643705b480e7a6"
+}

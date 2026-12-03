@@ -19,7 +19,7 @@ test('Daxing mission menu and briefings are fully translated',()=>{
 });
 
 test('Daxing pack retains real source geometry and an independent runway coordinate frame',()=>{
- assert.equal(LEVELS.length,13);assert.equal(AIRPORT_MISSIONS.length,14);assert.equal(DAXING.data.runways.length,4);
+ assert.equal(LEVELS.length,13);assert.equal(AIRPORT_MISSIONS.length,20);assert.equal(DAXING.data.runways.length,4);
  assert(DAXING.data.osm.features.some(f=>f.id==='relation/12731810'&&f.geometry.length>100));
  assert.equal(DAXING.data.dem.heights.length,DAXING.data.dem.columns*DAXING.data.dem.rows);
  const r=DAXING.data.runways.find(r=>r.ends.some(e=>e.id==='17L')),a=r.ends.find(e=>e.id==='17L'),b=r.ends.find(e=>e.id==='35R');

@@ -118,3 +118,8 @@ test('rolling out a modest lateral correction stays an approach alignment issue,
  const s=correctingFinal(55,1430);s.y=2.8+90;s.roll=.054;
  setMotion(s,{speed:150/KT,verticalSpeed:-3.71,yaw:.17});assert(predictTerrain(s).landingCorridor);assert.equal(predictTerrain(s).level,0);
 });
+
+
+test('Sichuan manual final uses the actual runway-arrival envelope while enroute, unsafe descent and raised terrain retain warnings',()=>{const s=createFlight(null,{levelId:'history-sichuan8633',sichuan:{finalApproach:true}});Object.assign(s,{x:0,z:2000,y:2.8+115,roll:0,yaw:0});setMotion(s,{speed:151/KT,verticalSpeed:-4,yaw:0});let p=predictTerrain(s);assert(p.landingCorridor);assert.equal(p.level,0,JSON.stringify(p));const ridge=predictTerrain(s,()=>150);assert(ridge.landingCorridor);assert.equal(ridge.level,2);s.sichuan.stage='return';assert(!predictTerrain(s).landingCorridor);s.sichuan.stage='approach';s.gearPosition=0;assert(!predictTerrain(s).landingCorridor);s.gearPosition=1;setMotion(s,{speed:151/KT,verticalSpeed:-10,yaw:0});assert(!predictTerrain(s).landingCorridor);assert.equal(predictTerrain(s).level,2);});
+
+test('urgent terrain assessment is recorded once per episode while emergency speech keeps channel priority',()=>{const s=airborne(4000,-2000);s.time=10;s.terrain.level=2;s.terrain.escapeAltitudeFt=3000;s.atc.lastSent=9;s.radio.active={id:99,event:'distress-terrain',priority:3};const active=s.radio.active;for(let i=0;i<100;i++){s.time+=.02;updateATC(s,.02);}assert.equal(s.atc.violations.filter(v=>v.type==='terrain').length,1);assert.equal(s.radio.active,active);assert.equal(s.atc.lastSent,9);s.terrain.level=1;updateATC(s,.02);s.terrain.level=2;updateATC(s,.02);assert.equal(s.atc.violations.filter(v=>v.type==='terrain').length,2);});

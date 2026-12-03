@@ -4,21 +4,23 @@ import {createFlight,advanceFlight,skipCruise,restoreCheckpoint,setEngineStatus}
 import {AIRPORTS,runwayOf} from '../src/airports/registry.js';
 import {AIRLINE_ROUTES} from '../src/missions/catalog.js';
 import {cityBearing,arrivalNavigation,departureNavigation} from '../src/missions/airline-navigation.js';
+import {initialDeparture} from '../src/missions/departure-procedures.js';
 import {canSkipCruise} from '../src/missions/airline.js';
 import {ARRIVAL_TAXI,canSkipTaxiIn,skipTaxiIn,afterTaxiInPhysics} from '../src/missions/taxi-in.js';
 import {pilotInput} from './pilot.mjs';
 import {groundPilot} from './ground-pilot.mjs';
 import {RAD,wrap,KT} from '../src/sim/constants.js';
 import {t} from '../src/i18n/index.js';
+import {updateTaxiSpeed} from '../src/missions/taxi-speed.js';
 function until(s,condition,input=pilotInput,max=2400){for(let i=0;i<max*50&&!s.result&&!condition(s);i++)advanceFlight(s,input(s),.02);assert(condition(s),JSON.stringify({result:s.result,phase:s.airline.phase,ground:s.ground,x:s.x,z:s.z}));return s;}
-test('all thirty routes use airport initial departures and enter arrival from the origin radial',()=>{
+test('all routes use airport initial departures and enter arrival from the origin radial',()=>{
  for(const l of AIRLINE_ROUTES){const d=departureNavigation(l.origin,l.destination),a=arrivalNavigation(l.origin,l.destination),rw=runwayOf(l.destination);
   assert(Math.abs(wrap((d.cityCourse-cityBearing(l.origin,l.destination))*RAD))<1e-10);
   const entryBearing=(rw.heading+Math.atan2(a.entry.x,-a.entry.z)/RAD+360)%360;
   assert(Math.abs(wrap((entryBearing-cityBearing(l.destination,l.origin))*RAD))<1e-10,l.id);
   assert(Math.abs(Math.hypot(a.entry.x,a.entry.z)-28000)<.01);assert(a.points.at(-1).z>=18000);assert(a.points.length>=4);
   for(const p of[d.origin,...d.points,a.origin,...a.points])assert(Number.isFinite(p.x)&&Number.isFinite(p.z));
-  assert(d.procedure?.source&&d.points.length>=2);assert(d.altitude+d.elevationFt>=3000-1e-5);
+  assert(d.procedure?.source&&d.points.length>=2);assert(d.altitude+d.elevationFt>=initialDeparture(AIRPORTS.find(a=>a.id===l.origin),d.cityCourse).clearanceMSL-1e-5);
  }
  // Great-circle terminal course is independently computed, including date line.
  assert(Math.abs(wrap((cityBearing('lax','jfk')+180-cityBearing('jfk','lax'))*RAD))>.1);
@@ -52,7 +54,7 @@ test('taxi skip needs actual runway exit, preserves assessed landing and failure
  until(s,s=>!!s.result,()=>({}));assert(s.result.levelCleared);assert.equal(s.result.score,evidence.score);
  assert(skipTaxiIn(checkpoint));until(checkpoint,s=>!!s.result,()=>({}));assert(!checkpoint.result.levelCleared);
 });
-test('arrival taxi gives braking time, ignores brief speed excursions and still warns/fails sustained speeding',()=>{
+test('arrival taxi gives braking time, ignores brief speed excursions and penalizes sustained speeding without ending the flight',()=>{
  // Reach arrival through the real flight, landing and rollout first. The
  // following isolated speed samples exercise the monitor without moving the
  // aircraft off its route or changing the physical braking model.
@@ -64,7 +66,7 @@ test('arrival taxi gives braking time, ignores brief speed excursions and still 
  // An unsent warning must not appear later after the pilot has slowed down.
  tick(s,15,.1);assert(!warned(s));assert.equal(s.ground.speedReminderSeconds,0);
  const spikes=structuredClone(landed);tick(spikes,15,9);for(let i=0;i<6;i++){tick(spikes,20,2);tick(spikes,17,.1);}assert(!warned(spikes));assert(!spikes.result);
- const excessive=structuredClone(landed);tick(excessive,27,11.8);assert(!excessive.result);assert(warned(excessive));tick(excessive,27,.4);assert.equal(excessive.result?.title,'滑行速度过高');
+ const excessive=structuredClone(landed);tick(excessive,27,11.8);assert(!excessive.result);assert(warned(excessive));tick(excessive,27,.4);assert(!excessive.result);assert.equal(excessive.taxiAssessment.penalty,5);
  // The runway-exit handoff starts its own grace and resets accumulated speed
  // timers, including the state saved for a phase retry.
  const exit=structuredClone(landed);tick(exit,20,10);assert(!warned(exit));
@@ -78,4 +80,15 @@ test('a past runway-vacated flag cannot authorize a skip after runway re-entry',
  const s={airportId:'daxing',ground:{arrival:true,stage:'taxi-in',runwayVacated:true},airborne:false,x:0,z:-1200,result:null};
  assert(!canSkipTaxiIn(s));assert(!skipTaxiIn(s));assert.equal(s.x,0);assert.equal(s.z,-1200);
  s.x=200;assert(canSkipTaxiIn(s));
+});
+
+test('a departure speeding deduction survives a real cruise cut, checkpoint and final parking score',()=>{
+ const s=createFlight(null,{levelId:'sha-pvg'});until(s,s=>s.ground.stage==='taxi',()=>({}));
+ // Sample only the speed monitor at the real taxi start; subsequent motion
+ // and all mission evidence come from the physical control path.
+ s.airData.groundSpeed=27/KT;for(let i=0;i<410;i++){s.time+=.01;updateTaxiSpeed(s,.01);}assert.equal(s.taxiAssessment.penalty,5);
+ until(s,canSkipCruise,s=>pilotInput(s,{skip:false}));assert(skipCruise(s));assert.equal(s.taxiAssessment.penalty,5);
+ const restored=restoreCheckpoint(s);assert.deepEqual(restored.taxiAssessment,s.taxiAssessment);
+ until(s,canSkipTaxiIn);const landingScore=s.airline.landingEvidence.score;assert(skipTaxiIn(s));until(s,s=>!!s.result,()=>({}));
+ assert(s.result.levelCleared);assert.equal(s.result.score,landingScore-5);assert.equal(s.result.penalties.taxiSpeed,5);assert.equal(s.taxiAssessment.events.length,1);
 });

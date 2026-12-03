@@ -1,3 +1,10 @@
+import runwayGround from '../airports/data/runway-ground.json' with {type:'json'};
+import pudong from '../airports/data/pudong-departure.json' with {type:'json'};
+import hongqiao from '../airports/data/hongqiao-departure.json' with {type:'json'};
+import {stepConfiguration} from '../sim/configuration.js';
+import {aircraftDefinition} from '../aircraft/registry.js';
+import {aircraftDeparture} from './aircraft-ground.js';
+import shuangliuDeparture from '../airports/data/shuangliu-departure.json' with {type:'json'};
 import lgaDeparture from '../airports/data/lga-departure.json' with {type:'json'};
 import kansaiDeparture from '../airports/data/kansai-departure.json' with {type:'json'};
 import jfkDeparture from '../airports/data/jfk-departure.json' with {type:'json'};
@@ -6,21 +13,23 @@ import departure from '../airports/data/daxing-departure.json' with {type:'json'
 import xiaoshanDeparture from '../airports/data/xiaoshan-departure.json' with {type:'json'};
 import changiDeparture from '../airports/data/changi-departure.json' with {type:'json'};
 import {runwayOf} from '../airports/registry.js';
-import {clamp,KT,RAD,moveToward,wrap} from '../sim/constants.js';
+import {clamp,KT,RAD,wrap} from '../sim/constants.js';
 import {centerControls} from '../sim/controls.js';
 import {queueRadio,repeatRadio,clearRadioEvents} from '../comms/radio.js';
+import {updateTaxiSpeed} from './taxi-speed.js';
 
 export const DEPARTURE=departure;
-const departures={lga:lgaDeparture,daxing:departure,xiaoshan:xiaoshanDeparture,changi:changiDeparture,kansai:kansaiDeparture,jfk:jfkDeparture,lax:laxDeparture};
-export const departureOf=s=>departures[typeof s==='string'?s:s?.airportId];
+const departures={pudong,hongqiao,shuangliu:shuangliuDeparture,lga:lgaDeparture,daxing:departure,xiaoshan:xiaoshanDeparture,changi:changiDeparture,kansai:kansaiDeparture,jfk:jfkDeparture,lax:laxDeparture};
+export const departureOf=s=>{const id=typeof s==='string'?s:s?.airportId,base=runwayGround.airports[id]?.departure??departures[id];return base&&s?.aircraft?aircraftDeparture(base,s):base;};
 export const groundActive=s=>!!s.ground&&!s.ground.takeoffCleared&&!s.airborne;
 export const groundFrozen=s=>groundActive(s)&&['gate','leaving','skip','parking','parked'].includes(s.ground.stage);
 export const airportIntro=s=>s.ground?.stage==='gate'&&!s.ground.introSkipped||s.airline?.phase==='arrival-preview'&&!s.airline.introSkipped;
 const cleaned=points=>points.filter((p,i)=>!i||Math.hypot(p.x-points[i-1].x,p.z-points[i-1].z)>2);
-const pointSets=Object.fromEntries(Object.entries(departures).map(([id,d])=>[id,{taxi:cleaned(d.taxiPoints),entry:cleaned(d.entryPoints)}]));
-export const TAXI_POINTS=pointSets.daxing.taxi,ENTRY_POINTS=pointSets.daxing.entry;
-export const taxiPoints=s=>pointSets[typeof s==='string'?s:s.airportId].taxi;
-export const entryPoints=s=>pointSets[typeof s==='string'?s:s.airportId].entry;
+const pointSets=new WeakMap();
+const pointSet=s=>{const d=departureOf(s);if(!pointSets.has(d))pointSets.set(d,{taxi:cleaned(d.taxiPoints),entry:cleaned(d.entryPoints)});return pointSets.get(d);};
+export const TAXI_POINTS=pointSet('daxing').taxi,ENTRY_POINTS=pointSet('daxing').entry;
+export const taxiPoints=s=>pointSet(s).taxi;
+export const entryPoints=s=>pointSet(s).entry;
 const distance=(s,p)=>Math.hypot(s.x-p.x,s.z-p.z);
 const lineDone=(s,event,role)=>s.radio.history.some(line=>line.event===event&&(!role||line.role===role));
 const eventDone=(s,event)=>!!s.radio.fired[event]&&!s.radio.pending.some(l=>l.event===event)&&s.radio.active?.event!==event;
@@ -28,7 +37,7 @@ const stop=s=>{s.velocity={x:0,y:0,z:0};s.speed=0;s.verticalSpeed=0;s.yawRate=0;
 const transition=(s,stage)=>{s.ground.stage=stage;s.ground.since=s.time;s.phase=stage==='ready'?'ready':stage;};
 export function initializeDeparture(s){
  if(!departureOf(s)||s.mode!=='takeoff')return;const departure=departureOf(s);
- Object.assign(s,{x:departure.stand.x,z:departure.stand.z,y:2.8,yaw:departure.stand.yaw,pitch:0,roll:0,flaps:1,flapPosition:0,gear:true,gearPosition:1,autoThrust:false,autoPilot:false});
+ Object.assign(s,{x:departure.stand.x,z:departure.stand.z,y:runwayOf(s).ground,yaw:departure.stand.yaw,pitch:0,roll:0,flaps:1,flapPosition:0,gear:true,gearPosition:1,autoThrust:false,autoPilot:false});
  stop(s);s.engines.forEach(e=>{e.status='off';e.spool=e.command=e.thrustN=e.n1=0;});
  s.ground={stage:'gate',since:0,stand:departure.stand.ref,introSkipped:false,routeIndex:1,entryIndex:1,distance:0,manualEntryDistance:0,heldShort:false,entryCleared:false,lineupComplete:false,takeoffCleared:false,skipped:false,skippedSeconds:0,offRouteSeconds:0,overspeedSeconds:0,incursionSeconds:0,lastReminder:-100,lastHoldReminder:-100,alignedSeconds:0,steering:0};
  s.phase='gate';s.checkpointLabel=`${departure.stand.ref} 机位 · 自动离位准备`;queueRadio(s,'preparation');
@@ -42,7 +51,7 @@ export function beforeGroundPhysics(s,dt,{checkpoint}){
  if(!groundActive(s)||s.ground.arrival)return false;
  const g=s.ground,elapsed=s.time-g.since,departure=departureOf(s),TAXI_POINTS=taxiPoints(s),rw=runwayOf(s).id;
  if(g.stage==='gate'){
-  stop(s);s.flapPosition=moveToward(s.flapPosition,1,dt*.22);
+  stop(s);stepConfiguration(s,dt,{flapTarget:1});
   if(lineDone(s,'preparation','tower'))s.engines.forEach(e=>{if(e.status==='off')e.status='running';});
   if(eventDone(s,'preparation')&&elapsed>=8)transition(s,'leaving');
   return true;
@@ -53,7 +62,7 @@ export function beforeGroundPhysics(s,dt,{checkpoint}){
    const skipping=g.stage==='skip',p=skipping?departure.hold:departure.handoff;
    // Explicit, labelled ground-stage transition. Ordinary taxi and all flight
    // translation continue to be integrated from forces, never this shortcut.
-   Object.assign(s,{x:p.x,z:p.z,y:2.8,yaw:p.yaw,pitch:0,roll:0});stop(s);
+   Object.assign(s,{x:p.x,z:p.z,y:runwayOf(s).ground,yaw:p.yaw,pitch:0,roll:0});stop(s);
    if(skipping){const seconds=g.remainingAtSkip/(12/KT);g.skippedSeconds+=seconds;s.time+=seconds;g.routeIndex=TAXI_POINTS.length-1;g.heldShort=true;transition(s,'holding');queueRadio(s,'lineup');}
    else{transition(s,'taxi');queueRadio(s,'taxi');}
    checkpoint(s,skipping?`${rw} 外等待点 · 手动进入跑道`:'离位完成 · 手动滑行');
@@ -86,12 +95,13 @@ export function afterGroundPhysics(s,previous,dt,{checkpoint}){
  if(!groundActive(s)||groundFrozen(s))return;
  const moved=Math.hypot(s.x-previous.x,s.z-previous.z);g.distance+=moved;if(g.stage==='lineup')g.manualEntryDistance+=moved;
  const speed=s.airData.groundSpeed*KT;
- g.overspeedSeconds=speed>25?g.overspeedSeconds+dt:0;
- if(speed>18&&s.time-g.lastReminder>20){g.lastReminder=s.time;repeatRadio(s,'ground-speed',{priority:1});}
- if(g.overspeedSeconds>4){groundFail(s,'滑行速度过高','滑行保持约 10–15 kt，转弯与进入跑道时减速，空格刹车。');return;}
- const noseX=s.x+Math.sin(s.yaw)*15,side=Math.sign(departure.hold.x)||-1,protectedX=runwayOf(s).width/2+50,nearEntry=Math.abs(s.z-departure.hold.z)<300;
+ updateTaxiSpeed(s,dt);
+ const noseX=s.x+Math.sin(s.yaw)*Math.max(...aircraftDefinition(s).geometry.cityEnvelope.longitudinalStations),side=Math.sign(departure.hold.x)||-1,protectedX=runwayOf(s).width/2+50,nearEntry=Math.abs(s.z-departure.hold.z)<300;
  if(!g.entryCleared&&side*noseX<protectedX+15&&side*noseX>=protectedX&&nearEntry&&speed>2&&s.time-g.lastHoldReminder>15){g.lastHoldReminder=s.time;repeatRadio(s,'ground-stop',{priority:2});}
- g.incursionSeconds=!g.entryCleared&&side*noseX<protectedX&&nearEntry?g.incursionSeconds+dt:0;
+ // A route can approach from the opposite side or pass around a threshold.
+ // Protect the finite runway strip, rather than the entire holding-point side.
+ const noseZ=s.z-Math.cos(s.yaw)*Math.max(...aircraftDefinition(s).geometry.cityEnvelope.longitudinalStations),insideStrip=Math.abs(noseX)<protectedX&&noseZ<50&&noseZ>-runwayOf(s).length-50;
+ g.incursionSeconds=!g.entryCleared&&insideStrip&&nearEntry?g.incursionSeconds+dt:0;
  if(g.incursionSeconds>.1){repeatRadio(s,'ground-stop',{priority:2});groundFail(s,'未经许可进入跑道',`在 ${rw} 外等待点停稳，听到进入跑道许可后再继续。`);return;}
  const points=groundRoute(s),entry=points===ENTRY_POINTS,indexKey=entry?'entryIndex':'routeIndex';
  if(['taxi','lineup'].includes(g.stage)){

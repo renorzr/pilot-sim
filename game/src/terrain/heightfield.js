@@ -1,16 +1,18 @@
 import {aircraftDefinition} from '../aircraft/registry.js';
+import {inMountainPatch,mountainSurfaceHeight} from './mountain-surface.js';
 // Shared terrain geometry: render vertices and physical sampling use the same
 // triangles, including the coast. Heights are metres in the flight world.
 import {clamp,RUNWAY} from '../sim/constants.js';
 import {runwayOf,airportOf,isRealAirport,sampleAirportElevation,seaAt} from '../airports/registry.js';
 export const TERRAIN={width:16000,depth:50000,columns:160,rows:360,waterLevel:-2.8};
 const REAL_AIRPORT_TERRAIN={width:60000,depth:60000,columns:240,rows:240,waterLevel:-10000};
-export const terrainConfig=airport=>airportOf(airport).region?{...REAL_AIRPORT_TERRAIN,width:airportOf(airport).region.extent*2,depth:airportOf(airport).region.extent*2,columns:airportOf(airport).region.extent/125,rows:airportOf(airport).region.extent/125,waterLevel:-airportOf(airport).elevationM}:airportOf(airport).event?{width:80000,depth:80000,columns:320,rows:320,waterLevel:0}:isRealAirport(airport)?(airportOf(airport).coastal?{...REAL_AIRPORT_TERRAIN,waterLevel:-airportOf(airport).elevationM}:REAL_AIRPORT_TERRAIN):TERRAIN;
+export const terrainConfig=airport=>airportOf(airport).terrainConfig??(airportOf(airport).region?{...REAL_AIRPORT_TERRAIN,width:airportOf(airport).region.extent*2,depth:airportOf(airport).region.extent*2,columns:airportOf(airport).region.extent/125,rows:airportOf(airport).region.extent/125,waterLevel:-airportOf(airport).elevationM}:airportOf(airport).event?{width:80000,depth:80000,columns:320,rows:320,waterLevel:0}:isRealAirport(airport)?(airportOf(airport).coastal?{...REAL_AIRPORT_TERRAIN,waterLevel:-airportOf(airport).elevationM}:REAL_AIRPORT_TERRAIN):TERRAIN);
 export const coastline=z=>-650+Math.sin(z/1050)*130+Math.sin(z/290)*30;
 export function vertexHeight(x,z,airport){
  if(isRealAirport(airport)){
   if(seaAt(airport,x,z))return Math.fround(-airportOf(airport).elevationM-1);
   const info=airportOf(airport);let outside=Infinity,base=0;
+  if(inMountainPatch(x,z,info.id))return Math.fround(mountainSurfaceHeight(x,z));
   for(const zone of info.regionAirports||[info.id]){const ap=airportOf(zone),geo=info.unproject(x,z),q=info.id===ap.id?{x,z}:ap.project(geo.longitude,geo.latitude),b=ap.regionGrading?.bounds||ap.grading,d=Math.hypot(Math.max(0,b.minX-q.x,q.x-b.maxX),Math.max(0,b.minZ-q.z,q.z-b.maxZ));if(d<outside){outside=d;base=(ap.regionGrading?.baseMSL??ap.elevationM)-info.elevationM;}}
   const t=clamp(outside/800,0,1),blend=t*t*(3-2*t);
   return Math.fround(sampleAirportElevation(airport,x,z)*blend+base*(1-blend));
@@ -28,6 +30,7 @@ export const onRunway=(x,z,airport)=>{if(airportOf(airport).event)return false;c
 const airportGrids=new Map();
 function realAirportHeight(x,z,airport){
  const id=airportOf(airport).id;let airportGrid=airportGrids.get(id);
+ if(inMountainPatch(x,z,id))return mountainSurfaceHeight(x,z);
  const t=terrainConfig(airport),dx=t.width/t.columns,dz=t.depth/t.rows;
  if(!airportGrid){airportGrid=new Float32Array((t.columns+1)*(t.rows+1));for(let j=0;j<=t.rows;j++)for(let i=0;i<=t.columns;i++)airportGrid[j*(t.columns+1)+i]=vertexHeight(Math.fround(-t.width/2+i*dx),Math.fround(-t.depth/2+j*dz),id);airportGrids.set(id,airportGrid);}
  if(Math.abs(x)>t.width/2||Math.abs(z)>t.depth/2)return vertexHeight(x,z,id);

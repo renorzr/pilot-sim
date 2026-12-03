@@ -2,14 +2,14 @@
 const KEY='pilot-sim.history.us1549.v1';
 export function normalizeHistoricalProgress(value){
  const records={};if(value?.version===1&&value.records&&!Array.isArray(value.records))for(const[key,r]of Object.entries(value.records)){
-  if(!/^history-us1549:(guided|challenge):\d+$/.test(key)||!r||!['guided','challenge'].includes(r.mode)||!Number.isInteger(r.revision)||r.revision<1||!Number.isFinite(r.bestScore)||r.bestScore<0||r.bestScore>100||key!==`history-us1549:${r.mode}:${r.revision}`)continue;
-  records[key]={bestScore:Math.round(r.bestScore),mode:r.mode,revision:r.revision};
+  if(!/^(history-us1549:(guided|challenge)|(?:history-qf32|history-sichuan8633):(historical|random):(guided|challenge)):\d+$/.test(key)||!r||!['guided','challenge'].includes(r.mode)||!Number.isInteger(r.revision)||r.revision<1||!Number.isFinite(r.bestScore)||r.bestScore<0||r.bestScore>100||key!==((key.startsWith('history-qf32:')||key.startsWith('history-sichuan8633:'))?`${key.split(':')[0]}:${r.damageMode}:${r.mode}:${r.revision}`:`history-us1549:${r.mode}:${r.revision}`))continue;
+  records[key]={bestScore:Math.round(r.bestScore),mode:r.mode,revision:r.revision,...((key.startsWith('history-qf32:')||key.startsWith('history-sichuan8633:'))?{damageMode:r.damageMode}:{})};
  }return{version:1,records};
 }
 export function loadHistoricalProgress(storage){try{return normalizeHistoricalProgress(JSON.parse(storage?.getItem(KEY)));}catch{return normalizeHistoricalProgress(null);}}
 export function recordHistoricalResult(progress,s){
- const h=s.historical,r=s.result;if(!h||!r?.levelCleared||!r.physicalSuccess||h.earlyTakeover||s.mission.practice||!['guided','challenge'].includes(h.mode)||!Number.isFinite(r.score))return progress;
- const key=h.id+':'+h.mode+':'+h.revision,score=Math.round(Math.max(0,Math.min(100,r.score))),old=progress.records[key];
- if(old&&old.bestScore>=score)return progress;return{version:1,records:{...progress.records,[key]:{bestScore:score,mode:h.mode,revision:h.revision}}};
+ const h=s.historical||s.qf32||s.sichuan,r=s.result;if(!h||!r?.levelCleared||!r.physicalSuccess||h.earlyTakeover||s.mission.practice||!['guided','challenge'].includes(h.mode)||!Number.isFinite(r.score))return progress;
+ const key=h.id+':'+((s.qf32||s.sichuan)?h.damageMode+':':'')+h.mode+':'+h.revision,score=Math.round(Math.max(0,Math.min(100,r.score))),old=progress.records[key];
+ if(old&&old.bestScore>=score)return progress;return{version:1,records:{...progress.records,[key]:{bestScore:score,mode:h.mode,revision:h.revision,...((s.qf32||s.sichuan)?{damageMode:h.damageMode}:{})}}};
 }
 export function saveHistoricalProgress(storage,progress){try{storage?.setItem(KEY,JSON.stringify(progress));return!!storage;}catch{return false;}}

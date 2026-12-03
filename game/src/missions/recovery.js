@@ -20,7 +20,7 @@ export function updateRecovery(s,dt,{emit,checkpoint}){
   return;
  }
  if(s.touchAndGo?.active&&s.airborne&&!s.touchAndGo.coastalTurn&&(s.y-RUNWAY.ground)*FT>=1100){s.touchAndGo.coastalTurn=true;s.goAroundHeading=-Math.PI/2;emit(s,s.airportId!=='training'?'触地复飞 · 1100 ft 已通过，按 FD 左转继续爬升':'触地复飞 · 1100 ft 已通过，按 FD 左转海侧继续爬升','','action');}
- const maxFlaps=s.systems.flapsJammed?s.systems.jammedPosition:1;
+ const maxFlaps=s.flightEnvelope?.flapJam??(s.systems.flapsJammed?s.systems.jammedPosition:1);
  const stable=s.goAround&&s.airborne&&!s.terrain.level&&(m.kind!=='windshear'||m.clear||m.avoided)&&(s.y-RUNWAY.ground)*FT>=2970&&s.gearPosition<.02&&s.flapPosition<=maxFlaps+.05&&s.speed*KT>=150&&s.speed*KT<=220&&s.verticalSpeed>-.5&&Math.abs(s.roll)<12*RAD&&!s.airData.stalled;
  r.stableSeconds=stable?r.stableSeconds+dt:0;s.mission.stableSeconds=r.stableSeconds;
  if(r.stableSeconds<(m.kind==='windshear'?5:3))return;

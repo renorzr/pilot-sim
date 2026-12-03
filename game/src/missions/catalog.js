@@ -1,6 +1,7 @@
 import {geoDistance} from './route-geography.js';
-import {AIRPORTS} from '../airports/registry.js';
+import {AIRPORTS,airportOf,airportBaseId,runwayOf} from '../airports/registry.js';
 // Fictional game curriculum. Speeds, heights and minima are task presets.
+import {missionSupportsAircraft} from './aircraft-selection.js';
 const base={aircraftModel:'a320',revision:1,mode:'landing',scenario:'short',kind:'landing',difficulty:2,category:'程序进阶',keys:'I 进近预位 · A AP1 · F / G 构型 · B / M / C 检查'};
 const entries=[
  {id:'takeoff',title:'正常起飞',category:'操纵基础',difficulty:1,mode:'takeoff',kind:'takeoff',duration:'约 1 分钟',goal:'建立第一次稳定爬升。',focus:'推力、后拉、收轮',description:'T 选择 TOGA。125 kt 后拉至约 12° 并松键，正爬升后收轮，在 500 ft 以上保持稳定。',objectives:['沿跑道加速并抬轮','正爬升后收起落架','500 ft 以上稳定 3 秒'],keys:'T TOGA · ↓ 后拉 · G 收轮',targetAltitude:500},
@@ -44,6 +45,8 @@ export const AIRLINE_ROUTES=orderedPairs.map(([origin,destination])=>{const a=AI
 // Historical scenarios have their own completion store and control/physics
 // lifecycle; none of the normal training objectives are reused for ditching.
 export const HISTORICAL_MISSIONS=[{...base,id:'history-us1549',revision:4,stage:'history',airportId:'us1549',order:1,title:'全美航空 1549 · 哈德逊河迫降',category:'历史重现',kind:'historical',mode:'historical',scenario:'historical',landingConfig:2,difficulty:3,duration:'约 5～8 分钟',goal:'在双发失去推力后完成机组决策、手动迫降与可撤离漂浮。',focus:'机组协作、无动力能量与水上迫降',description:'基于调查报告改编的简化模拟。鸟击后副驾驶操纵，你选择处置与着陆策略；确认水上迫降后接管。收轮，按能量选择 CONF 2，保持机翼平稳并轻柔入水。提前接管和末进近为练习，不计正式成绩。',objectives:['评估机场候选并明确迫降决策','手动管理空速、航迹与入水构型','完成水上减速，保持可撤离的漂浮条件'],keys:'决策按钮 · ↓ / ↑ 俯仰 · ← / → 滚转 · F 襟翼 · G 起落架',requiresLanding:false}];
+HISTORICAL_MISSIONS.push({...base,id:'history-qf32',revision:1,aircraftModel:'a380',stage:'history',airportId:'changi',order:2,title:'澳航32 · 受损巨无霸返场',category:'历史重现',kind:'qf32',mode:'enroute',scenario:'qf32',massTonnes:450,landingConfig:3,difficulty:3,duration:'约 15–20 分钟',goal:'评估受损A380的剩余能力，返场停稳并安全组织下机。',focus:'多系统损伤、着陆性能与地面安全',description:'基于澳航32调查资料改编。离场后遭遇二号发动机严重故障，在机组协作下确认剩余能力、检查操纵、计算着陆性能，返回樟宜20C跑道。停稳后仍需检查发动机、燃油和下机路线。历史损伤与随机挑战分开记录；随机挑战为历史事件改编。',objectives:['稳定飞行，评估损伤并完成操纵检查','按实际构型返场，手动接地并在跑道内停稳','核对地面危险，组织安全受控下机'],keys:'处置按钮 · A 自动驾驶 · W / S 推力 · F 襟翼 · 备用放轮 · V 反推 · 空格制动',requiresLanding:true});
+HISTORICAL_MISSIONS.push({...base,id:'history-sichuan8633',revision:8,aircraftModel:'a319',stage:'history',airportId:'shuangliu',order:3,title:'川航8633 · 高原失压备降',category:'历史重现',kind:'sichuan',mode:'enroute',scenario:'sichuan',massTonnes:64.5,landingConfig:3,difficulty:3,duration:'核心操作约15分钟 · 可连续飞行',goal:'权衡供氧与下降时机，脱离山区，在双流02R手动备降并组织救护。',focus:'风挡脱落、失压、地形与手动飞行',description:'基于2018年川航8633调查报告改编。风挡脱落后，选择专心操纵并寻找安全下降通道，或冒险完成面罩佩戴。缺氧通过视野变化表现，寒冷独立影响操作；失能后可能在险情中苏醒。备降成都双流02R。',objectives:['保持飞机，权衡面罩与下降并组织机组协作','沿安全航路离开高地，逐步下降','手动着陆停稳，机组自动组织地面救援'],keys:'O 面罩 · 处置按钮 · W / S 推力 · F / G 构型 · 空格制动',requiresLanding:true});
 // Model-specific presets share the training menu and progression. IDs and
 // revisions stay stable so existing A320/A380 scores remain valid.
 export const AIRCRAFT_MISSIONS=[
@@ -54,5 +57,12 @@ export const AIRCRAFT_MISSIONS=[
 export const TRAINING_MISSIONS=[...LEVELS,...AIRCRAFT_MISSIONS];
 export const ALL_MISSIONS=[...TRAINING_MISSIONS,...AIRPORT_MISSIONS,...AIRLINE_ROUTES,...HISTORICAL_MISSIONS];
 export const getLevel=id=>ALL_MISSIONS.find(l=>l.id===id)||null;
-export const nextLevel=id=>{const list=AIRLINE_ROUTES.some(l=>l.id===id)?AIRLINE_ROUTES:AIRPORT_MISSIONS.some(l=>l.id===id)?AIRPORT_MISSIONS:TRAINING_MISSIONS,i=list.findIndex(l=>l.id===id);return i<0?null:list[i+1]||null;};
+export const nextLevel=(id,model)=>{const list=AIRLINE_ROUTES.some(l=>l.id===id)?AIRLINE_ROUTES:AIRPORT_MISSIONS.some(l=>l.id===id)?AIRPORT_MISSIONS:TRAINING_MISSIONS,i=list.findIndex(l=>l.id===id);return i<0?null:list.slice(i+1).find(l=>!model||missionSupportsAircraft(l,model))||null;};
 export const starsFor=score=>score>=90?3:score>=75?2:1;
+
+// Display the actual selected runway while retaining stable mission/progress IDs.
+export function flightLevel(state){
+ const level=getLevel(state?.levelId);if(!level||!airportOf(state).baseAirportId)return level;
+ const original=airportOf(airportBaseId(state)).runway.id,actual=runwayOf(state).id,replace=text=>text.replaceAll(original,actual);
+ return{...level,title:replace(level.title),goal:replace(level.goal),objectives:level.objectives.map(replace)};
+}

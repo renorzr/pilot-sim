@@ -47,6 +47,8 @@ All paths below are relative to this file.
   animated aircraft and established engine-sound character during unrelated work.
 - Keep controls consistent across keyboard, pointer and touch. Spring-centred
   controls release input; they must not automatically level the physical aircraft.
+- Switching windows/tabs must not automatically pause normal flight. Release
+  held controls and acceleration on focus loss; keep background physics ticking.
 - Maintain the established cockpit style: readable labels, translucent floating
   controls and functional instruments. Use shared layout geometry rather than
   independently adjusting artwork and live controls. Selected visual references

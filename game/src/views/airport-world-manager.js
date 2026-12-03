@@ -1,6 +1,7 @@
 // One visible airport and at most one prepared or retained airport. Background worlds
 // cannot install collision data or replace the active camera/audio listener.
-export function createAirportWorldManager({host,createWorld,onReady=()=>{},onError=()=>{},onProgress=()=>{},onPrefetch=()=>{}}){
+import {aircraftIdentity} from '../aircraft/catalog.js';
+export function createAirportWorldManager({host,createWorld,aircraftForAirport=()=>null,onReady=()=>{},onError=()=>{},onProgress=()=>{},onPrefetch=()=>{}}){
  let active=null,pending=null,disposed=false;
  const ready=r=>!!r?.ready&&!r.error&&(!r.requiresWarm||r.warmed)&&(r.view?.aircraftReady?.()??true);
  function notify(record){if(record.disposed)return;if(record.foreground){onProgress(record.progress);if(ready(record))onReady();}else onPrefetch({...record.progress,airportId:record.id,error:record.error});}
@@ -8,7 +9,9 @@ export function createAirportWorldManager({host,createWorld,onReady=()=>{},onErr
  function create(id,foreground,requiresWarm=!foreground){
   const node=host.ownerDocument.createElement('div');node.className='airport-world';node.style.cssText='position:absolute;inset:0;visibility:'+(foreground?'visible':'hidden');node.setAttribute('aria-hidden',String(!foreground));host.appendChild(node);
   const record={id,host:node,view:null,foreground,requiresWarm,ready:false,error:'',disposed:false,progress:{stage:'assets',percent:0},warmed:false,warming:null};
-  record.view=createWorld(node,()=>{if(record.disposed)return;record.ready=true;record.progress={stage:requiresWarm?'models':'ready',percent:requiresWarm?99:100};notify(record);},message=>{if(record.disposed)return;record.error=message;if(record.foreground)onError(message);else onPrefetch({...record.progress,airportId:id,error:message});},id,value=>{if(record.disposed)return;record.progress=requiresWarm&&!record.warmed&&value.percent===100?{...value,stage:'models',percent:99}:value;if(record.foreground)onProgress(record.progress);else onPrefetch({...record.progress,airportId:id});},{activate:foreground});
+  const aircraft=aircraftForAirport(id);
+  record.aircraftKey=aircraft?aircraftIdentity(aircraft):null;
+  record.view=createWorld(node,()=>{if(record.disposed)return;record.ready=true;record.progress={stage:requiresWarm?'models':'ready',percent:requiresWarm?99:100};notify(record);},message=>{if(record.disposed)return;record.error=message;if(record.foreground)onError(message);else onPrefetch({...record.progress,airportId:id,error:message});},id,value=>{if(record.disposed)return;record.progress=requiresWarm&&!record.warmed&&value.percent===100?{...value,stage:'models',percent:99}:value;if(record.foreground)onProgress(record.progress);else onPrefetch({...record.progress,airportId:id});},{activate:foreground,...(aircraft?{aircraft}:{} )});
   return record;
  }
  return{
@@ -33,7 +36,7 @@ export function createAirportWorldManager({host,createWorld,onReady=()=>{},onErr
    if(!r.warmed){r.warmed=true;r.progress={stage:'ready',percent:100};notify(r);}
    return true;
   },
-  prefetch(id){if(disposed||id===active?.id||pending?.id===id)return;release(pending);pending=create(id,false);onPrefetch({...pending.progress,airportId:id,error:pending.error});},
+  prefetch(id){if(disposed||id===active?.id)return;const aircraft=aircraftForAirport(id),key=aircraft?aircraftIdentity(aircraft):null;if(pending?.id===id&&pending.aircraftKey===key)return;release(pending);pending=create(id,false);onPrefetch({...pending.progress,airportId:id,error:pending.error});},
   retainDestination(id){if(pending&&pending.id!==id){release(pending);pending=null;}},
   warmPrepared(state,options){
    const r=!state?.airportId?pending||(active?.requiresWarm?active:null):pending?.id===state.airportId?pending:active?.id===state.airportId&&active.requiresWarm?active:null;if(!r?.ready||r.warmed)return Promise.resolve();if(r.warming)return r.warming;

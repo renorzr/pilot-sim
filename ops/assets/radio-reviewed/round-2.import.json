@@ -1,0 +1,317 @@
+{
+  "schema": 1,
+  "datasetVersion": "9140701be0616ceef4d1077a",
+  "snapshotSHA256": "f0cfa84544afe6b4f0daf1203338c51532d17b7dfef5fd7314f47d7fcbe1907f",
+  "approvedTakes": 3,
+  "phraseCount": 8,
+  "deferred": [],
+  "recipes": [
+    {
+      "clip": "xiaoshan-holding-0",
+      "group": "xiaoshan",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "云际三二零，零七跑道外等待点，已停稳。",
+      "parts": [
+        "9d104c9648fbe45e86eb098b",
+        "72419de5b545ea2c03142ffa",
+        "d2ca96c1bb84b062025c0927"
+      ],
+      "gapMs": 90
+    },
+    {
+      "clip": "airline-cruise-climb-2",
+      "group": "airline",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "爬升至三万三千英尺，云际三二零。",
+      "parts": [
+        "9c6828e40bdea04239e6bbbf",
+        "0e6c285c1ff92290477fe6e8"
+      ],
+      "gapMs": 90
+    },
+    {
+      "clip": "airline-arrival-brief-1",
+      "group": "airline",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "云际三二零，按引导进入进近区域，检查高度和速度。",
+      "parts": [
+        "91970aa4853fd0d3adebf9c9",
+        "73f3b6fab1f487fa2e26e26b",
+        "128ca8fb693a06ab2a1847dd"
+      ],
+      "gapMs": 90
+    }
+  ],
+  "assets": [
+    {
+      "id": "9d104c9648fbe45e86eb098b",
+      "file": "assets/radio/phrases/manual-v1/9d104c9648fbe45e86eb098b-9c651bf4a352.wav",
+      "sha256": "9c651bf4a352047688721f7cb3cad5c376afe5af1e3185fed53357d2f1390b90",
+      "text": "云际三二零，",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "intonation": "continue",
+      "duration": 1.1299166666666667,
+      "frames": 27118,
+      "bytes": 54280,
+      "peak": 0.72308349609375,
+      "rms": 0.1353786273553815,
+      "source": {
+        "file": "assets/radio/phrases/donors/retake-e-1600a34baf066a4791af.wav",
+        "sha256": "1600a34baf066a4791af3317559d70869e04a4c3de9fb0092d337fad76eb4715",
+        "clip": "xiaoshan-holding-0",
+        "start": 0,
+        "end": 1.1299166666666667,
+        "startFrame": 0,
+        "endFrame": 27118,
+        "sampleRate": 24000,
+        "pcmSHA256": "2ec1ff728d405284e134ebef3088b0efe6605e5d49af0374259f033501c423ed",
+        "approval": "radio-manual-review-v1",
+        "review": {
+          "datasetVersion": "9140701be0616ceef4d1077a",
+          "id": "ba7f5d987c5370bc02c6",
+          "revision": 4,
+          "recordSHA256": "3e7b5c4124f137d80ba79511286ea4245fa89b68597c33964380cdfc8519ddc9"
+        }
+      }
+    },
+    {
+      "id": "72419de5b545ea2c03142ffa",
+      "file": "assets/radio/phrases/manual-v1/72419de5b545ea2c03142ffa-252836e5d0e1.wav",
+      "sha256": "252836e5d0e1f45d6d0a11bb95af0d76e89e90e259a02c3c6f2071b18ba2a544",
+      "text": "零七跑道外等待点，",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "intonation": "continue",
+      "duration": 1.3137916666666667,
+      "frames": 31531,
+      "bytes": 63106,
+      "peak": 0.721038818359375,
+      "rms": 0.11971878765426007,
+      "source": {
+        "file": "assets/radio/phrases/donors/retake-e-1600a34baf066a4791af.wav",
+        "sha256": "1600a34baf066a4791af3317559d70869e04a4c3de9fb0092d337fad76eb4715",
+        "clip": "xiaoshan-holding-0",
+        "start": 1.1299166666666667,
+        "end": 2.4437083333333334,
+        "startFrame": 27118,
+        "endFrame": 58649,
+        "sampleRate": 24000,
+        "pcmSHA256": "2ec1ff728d405284e134ebef3088b0efe6605e5d49af0374259f033501c423ed",
+        "approval": "radio-manual-review-v1",
+        "review": {
+          "datasetVersion": "9140701be0616ceef4d1077a",
+          "id": "ba7f5d987c5370bc02c6",
+          "revision": 4,
+          "recordSHA256": "3e7b5c4124f137d80ba79511286ea4245fa89b68597c33964380cdfc8519ddc9"
+        }
+      }
+    },
+    {
+      "id": "d2ca96c1bb84b062025c0927",
+      "file": "assets/radio/phrases/manual-v1/d2ca96c1bb84b062025c0927-ddc79665374c.wav",
+      "sha256": "ddc79665374c123c9b5c344752c9f798f720d3730641a634ad375fbcc8d5d552",
+      "text": "已停稳。",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "intonation": "end",
+      "duration": 0.48204166666666665,
+      "frames": 11569,
+      "bytes": 23182,
+      "peak": 0.621185302734375,
+      "rms": 0.10366690858320514,
+      "source": {
+        "file": "assets/radio/phrases/donors/retake-e-1600a34baf066a4791af.wav",
+        "sha256": "1600a34baf066a4791af3317559d70869e04a4c3de9fb0092d337fad76eb4715",
+        "clip": "xiaoshan-holding-0",
+        "start": 2.4437083333333334,
+        "end": 2.92575,
+        "startFrame": 58649,
+        "endFrame": 70218,
+        "sampleRate": 24000,
+        "pcmSHA256": "2ec1ff728d405284e134ebef3088b0efe6605e5d49af0374259f033501c423ed",
+        "approval": "radio-manual-review-v1",
+        "review": {
+          "datasetVersion": "9140701be0616ceef4d1077a",
+          "id": "ba7f5d987c5370bc02c6",
+          "revision": 4,
+          "recordSHA256": "3e7b5c4124f137d80ba79511286ea4245fa89b68597c33964380cdfc8519ddc9"
+        }
+      }
+    },
+    {
+      "id": "9c6828e40bdea04239e6bbbf",
+      "file": "assets/radio/phrases/manual-v1/9c6828e40bdea04239e6bbbf-58ebbe167a12.wav",
+      "sha256": "58ebbe167a1212944f70b8f60f5ebce990217e0cb8a7385c533c54a84951ba6d",
+      "text": "爬升至三万三千英尺，",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "intonation": "continue",
+      "duration": 2.2070833333333333,
+      "frames": 52970,
+      "bytes": 105984,
+      "peak": 0.7900390625,
+      "rms": 0.11896312685778354,
+      "source": {
+        "file": "assets/radio/phrases/donors/retake-g-82a6e34bc8d5db91e6ec.wav",
+        "sha256": "82a6e34bc8d5db91e6ec069570a3db20602105e406cbc7d25e1431dbfe2b91be",
+        "clip": "airline-cruise-climb-2",
+        "start": 0,
+        "end": 2.2070833333333333,
+        "startFrame": 0,
+        "endFrame": 52970,
+        "sampleRate": 24000,
+        "pcmSHA256": "8b6acbe3d3fcb1d36b5f904efe0122269de834122f7138633e3edbe7a8da34a2",
+        "approval": "radio-manual-review-v1",
+        "review": {
+          "datasetVersion": "9140701be0616ceef4d1077a",
+          "id": "9df7d8fe2a83a1a4ee29",
+          "revision": 2,
+          "recordSHA256": "2c3745ef65079237e5b78791b818bafc818af790ebb10ec8d4fc7ab6cac89063"
+        }
+      }
+    },
+    {
+      "id": "0e6c285c1ff92290477fe6e8",
+      "file": "assets/radio/phrases/manual-v1/0e6c285c1ff92290477fe6e8-1e7188e37b6d.wav",
+      "sha256": "1e7188e37b6dec9d8c49000137cd9a3aa46434810f13cf416e8b3a8b3549f5e2",
+      "text": "云际三二零。",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "intonation": "end",
+      "duration": 1.3194583333333334,
+      "frames": 31667,
+      "bytes": 63378,
+      "peak": 0.790313720703125,
+      "rms": 0.14640644559021784,
+      "source": {
+        "file": "assets/radio/phrases/donors/retake-g-82a6e34bc8d5db91e6ec.wav",
+        "sha256": "82a6e34bc8d5db91e6ec069570a3db20602105e406cbc7d25e1431dbfe2b91be",
+        "clip": "airline-cruise-climb-2",
+        "start": 2.2070833333333333,
+        "end": 3.5265416666666667,
+        "startFrame": 52970,
+        "endFrame": 84637,
+        "sampleRate": 24000,
+        "pcmSHA256": "8b6acbe3d3fcb1d36b5f904efe0122269de834122f7138633e3edbe7a8da34a2",
+        "approval": "radio-manual-review-v1",
+        "review": {
+          "datasetVersion": "9140701be0616ceef4d1077a",
+          "id": "9df7d8fe2a83a1a4ee29",
+          "revision": 2,
+          "recordSHA256": "2c3745ef65079237e5b78791b818bafc818af790ebb10ec8d4fc7ab6cac89063"
+        }
+      }
+    },
+    {
+      "id": "91970aa4853fd0d3adebf9c9",
+      "file": "assets/radio/phrases/manual-v1/91970aa4853fd0d3adebf9c9-3a81f7b9e563.wav",
+      "sha256": "3a81f7b9e563b616822da5fedc9fd6a43cde2653e0a61f3bf599a583b2c5d8f4",
+      "text": "云际三二零，",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "intonation": "continue",
+      "duration": 1.2035,
+      "frames": 28884,
+      "bytes": 57812,
+      "peak": 0.61346435546875,
+      "rms": 0.12834564156676212,
+      "source": {
+        "file": "assets/radio/phrases/donors/retake-j-eeca499a3b70976e1121.wav",
+        "sha256": "eeca499a3b70976e1121518c8ab8bc32f456aab5943ba916be15b9f498a8ffbd",
+        "clip": "airline-arrival-brief-1",
+        "start": 0,
+        "end": 1.2035,
+        "startFrame": 0,
+        "endFrame": 28884,
+        "sampleRate": 24000,
+        "pcmSHA256": "9fed91fae69e72dc93bed87a45ee051b592e6b3a4a7d1b6873e409aad8f8e0dd",
+        "approval": "radio-manual-review-v1",
+        "review": {
+          "datasetVersion": "9140701be0616ceef4d1077a",
+          "id": "09d3469b583f012855d4",
+          "revision": 5,
+          "recordSHA256": "f34af166700acc455662d3250926fb479b4569a0a6aef98d678cd3cdbf5b708b"
+        }
+      }
+    },
+    {
+      "id": "73f3b6fab1f487fa2e26e26b",
+      "file": "assets/radio/phrases/manual-v1/73f3b6fab1f487fa2e26e26b-fd1a6b06f365.wav",
+      "sha256": "fd1a6b06f365366ff7c546247b82fe4dac7b7823870f61ba8b9c154fe548dbf4",
+      "text": "按引导进入进近区域，",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "intonation": "continue",
+      "duration": 2.039458333333333,
+      "frames": 48947,
+      "bytes": 97938,
+      "peak": 0.78948974609375,
+      "rms": 0.12540052940235866,
+      "source": {
+        "file": "assets/radio/phrases/donors/retake-j-eeca499a3b70976e1121.wav",
+        "sha256": "eeca499a3b70976e1121518c8ab8bc32f456aab5943ba916be15b9f498a8ffbd",
+        "clip": "airline-arrival-brief-1",
+        "start": 1.2035,
+        "end": 3.242958333333333,
+        "startFrame": 28884,
+        "endFrame": 77831,
+        "sampleRate": 24000,
+        "pcmSHA256": "9fed91fae69e72dc93bed87a45ee051b592e6b3a4a7d1b6873e409aad8f8e0dd",
+        "approval": "radio-manual-review-v1",
+        "review": {
+          "datasetVersion": "9140701be0616ceef4d1077a",
+          "id": "09d3469b583f012855d4",
+          "revision": 5,
+          "recordSHA256": "f34af166700acc455662d3250926fb479b4569a0a6aef98d678cd3cdbf5b708b"
+        }
+      }
+    },
+    {
+      "id": "128ca8fb693a06ab2a1847dd",
+      "file": "assets/radio/phrases/manual-v1/128ca8fb693a06ab2a1847dd-0ef3142ce459.wav",
+      "sha256": "0ef3142ce459f669cb279f38ab8f481aba3865852c08a87827f0f8f81b48509b",
+      "text": "检查高度和速度。",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "intonation": "end",
+      "duration": 1.5374583333333334,
+      "frames": 36899,
+      "bytes": 73842,
+      "peak": 0.746337890625,
+      "rms": 0.11843008249644425,
+      "source": {
+        "file": "assets/radio/phrases/donors/retake-j-eeca499a3b70976e1121.wav",
+        "sha256": "eeca499a3b70976e1121518c8ab8bc32f456aab5943ba916be15b9f498a8ffbd",
+        "clip": "airline-arrival-brief-1",
+        "start": 3.242958333333333,
+        "end": 4.7804166666666665,
+        "startFrame": 77831,
+        "endFrame": 114730,
+        "sampleRate": 24000,
+        "pcmSHA256": "9fed91fae69e72dc93bed87a45ee051b592e6b3a4a7d1b6873e409aad8f8e0dd",
+        "approval": "radio-manual-review-v1",
+        "review": {
+          "datasetVersion": "9140701be0616ceef4d1077a",
+          "id": "09d3469b583f012855d4",
+          "revision": 5,
+          "recordSHA256": "f34af166700acc455662d3250926fb479b4569a0a6aef98d678cd3cdbf5b708b"
+        }
+      }
+    }
+  ]
+}

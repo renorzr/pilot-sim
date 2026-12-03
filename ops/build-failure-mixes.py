@@ -29,15 +29,15 @@ def main():
  for lang in ['zh','en']:
   for variant in ['a','b']:
    item=m['speech'][lang]['training-'+variant];events=[{'id':'training-'+variant,'at':.22,'role':'instructor','voice':item['voice'],'text':item['text'],'profile':'instructor','item':item,'pan':0,'gain':.85}];jobs.append((lang,'procedural.'+variant,{'kind':'procedural','events':events,'duration':.22+item['duration']+.45,'revealAt':.22+item['duration']*.82,'seed':int(digest([lang,variant])[:8],16)}))
-  for context in ['history','generic']:
-   for tower in cast if lang=='zh' else ['aria']:
+  for context in ['history','generic','qf32']:
+   for tower in (['e'] if context=='qf32' else cast) if lang=='zh' else ['aria']:
     chatter=next(v for v in cast if v not in [tower,'xiaoxiao']) if lang=='zh' else 'andrew'
     for kind in ['land','water','runway']:
      for variant in ['a','b']:
       for short in [False,True]:
        ident='.'.join([kind,context,tower,variant,'short' if short else 'long']);events=[]
        def add(key,at,role,voice,item,profile,gain,pan):events.append({'id':key,'at':round(at,3),'role':role,'voice':voice,'text':item['text'],'profile':profile,'item':item,'gain':gain,'pan':pan})
-       call=m['excerpts'][lang][tower]['history-call' if context=='history' else 'call'];add('controller-call',.55 if short else .9,'tower',tower,call,'broken',.56,-.22)
+       call=m['excerpts'][lang][tower]['history-call' if context=='history' else 'qf32-call' if context=='qf32' else 'call'];add('controller-call',.55 if short else .9,'tower',tower,call,'broken',.56,-.22)
        if not short:
         report=m['speech'][lang][kind+'-report-'+variant];at=2.0+(0.16 if variant=='b' else 0);add(kind+'-report-'+variant,at,'marine' if kind=='water' else 'rescue' if kind=='runway' else 'police',report['voice'],report,'field',.66,.18);dispatch_at=max(5.1,at+report['duration']-.4)
        else:dispatch_at=1.65

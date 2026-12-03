@@ -16,7 +16,7 @@ const normalize=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
 try{
  for(const recipe of recipes){
   const{clip,language,actor,role,text,group,parts}=recipe;assert(/^[a-z0-9-]+$/.test(clip));assert(['pilot','tower'].includes(role));assert(language==='zh'?['e','g','h','j','xiaoxiao'].includes(actor):language==='en'&&actor===(role==='pilot'?'guy':'aria'));
-  assert(parts.length>=2);const records=parts.map(id=>{const p=catalogue.phrases[id];assert(p&&p.actor===actor&&p.role===role&&p.language===language);return p;});assert.equal(normalize(records.map(p=>p.text).join('')),normalize(text));
+  assert(parts.length>=1);const records=parts.map(id=>{const p=catalogue.phrases[id];assert(p&&p.actor===actor&&p.role===role&&p.language===language);return p;});assert.equal(normalize(records.map(p=>p.text).join('')),normalize(text));
   const pcm=await Promise.all(records.map(async p=>{const bytes=await readFile(new URL('../public/'+p.file,import.meta.url));assert.equal(digest(bytes),p.sha256);return phrasePCM(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),p);}));
   const gapMs=recipe.gapMs??(language==='zh'?90:70);assert(gapMs>=0&&gapMs<=300);const wav=joinPhrasePCM(pcm,gapMs),duration=(wav.byteLength-44)/48000,source=path.join(temp,'source.wav'),target=path.join(temp,'fallback.mp3');await writeFile(source,new Uint8Array(wav));
   execFileSync('ffmpeg',['-v','error','-nostdin','-y','-i',source,'-ar','24000','-ac','1','-b:a','48k',target]);const bytes=await readFile(target),sha256=digest(bytes),name=`assets/radio/phrases/fallback/${language}-${actor}-${clip}-${sha256.slice(0,16)}.mp3`,url=new URL('../public/'+name,import.meta.url);await mkdir(new URL('./',url),{recursive:true});await writeFile(url,bytes);

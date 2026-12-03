@@ -1,6 +1,6 @@
 # Aircraft foundation
 
-The shipped A320 and [A380](A380.md) use the shared aircraft runtime. Adding
+The shipped A319, A320 and [A380](A380.md) use the shared aircraft runtime. Adding
 another model requires its own calibrated definition, authored
 geometry and verified systems; the foundation does not make an A320 preset an
 accurate C919, 737 or widebody.
@@ -76,6 +76,42 @@ flight/water tuning and historical appearance. Selecting another definition
 alone must not make those missions claim compatibility. A380 uses its own presets within the unified Flight Training collection. The `AIRFRAME`, `FLAPS`
 and contact constants retained for older tooling are default-A320 compatibility
 exports; new runtime code should resolve the active definition.
+
+## Aircraft selection in airport operations
+
+The unified airline map selects A319, A320 or A380 for both directional flights
+and individual airport takeoff/landing practices. Selection is remembered locally;
+training lessons and historical events keep their authored aircraft. Unsupported
+routes/practices remain disabled with an explanation, without silently changing
+models. In the current game calibration, A380 needs a runway at least 3000 m long
+and 45 m wide, excluding LGA. This is a gameplay availability rule, not an aircraft
+operating approval or certified dispatch calculation.
+
+`missions/aircraft-selection.js` owns validated game loads (A319 64.5 t, A320
+64 t, A380 380 t), model speed windows and availability. The selected definition
+supplies rotation speed, arrival speed, approach speeds, engine count, ground
+height and systems. The A380 uses the existing 380 t landing calibration for its
+entire airport-operation flight; cruise cuts preserve mass, identity and damage.
+A380 training and QF32 retain their separately authored loads. Destination
+prefetch and readiness load the selected aircraft from the outset.
+
+`missions/aircraft-ground.js` derives stable model-specific ground routes without
+editing surveyed pavement: A380 CG stops 22 m farther back at stand/hold anchors
+so the nose stays at the same reference line. On LAX taxiway C a short 3.5 m
+runway-side clearance offset avoids a source service building while keeping the
+main wheels on the authored pavement. Arrival stand leads use the same rule.
+Synthetic A380 arrival guidance removes a near-coincident pair of fixes when
+already near the final approach side; scenery coverage and physical turn
+integration remain unchanged. These guides are not published STARs.
+
+Legacy A320 records retain their existing keys. A319/A380 best scores live in
+`aircraftRecords` under mission/model keys, and next-mission navigation keeps the
+selected aircraft while skipping incompatible missions. Checkpoints, retries and
+replay continue to retain the complete aircraft identity.
+
+`tests/airline-aircraft.test.mjs` checks availability, scores, preference denial,
+source-building clearances, manual widebody taxi, actual-control airport
+practices, full directional flights and a continuous A319 LGA/JFK handoff.
 
 ## Adding an aircraft
 

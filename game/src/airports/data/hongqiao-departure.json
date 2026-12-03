@@ -1,0 +1,392 @@
+{
+  "schemaVersion": 1,
+  "airportId": "hongqiao",
+  "runwayId": "18R",
+  "coordinateFrame": "Metres in active18R tangent frame: x runway-right, z approach side, y above threshold; yaw0 follows runway forward(-z).",
+  "stand": {
+    "ref": "410",
+    "sourceId": "derived/lead-in/node/1421653028",
+    "longitude": 121.3271556,
+    "latitude": 31.2072274,
+    "x": 440.045,
+    "z": -617.619,
+    "yaw": 1.5546948512083993,
+    "nose": {
+      "x": 455.043,
+      "z": -617.861
+    },
+    "cgSetbackM": 15,
+    "note": "Actual OSM parking lead-in nose endpoint; gameCG sits15m back along source lead-in."
+  },
+  "handoff": {
+    "x": 261.687,
+    "z": -614.747,
+    "yaw": -3.1406973986812488,
+    "sourceId": "derived/lead-in/node/1421653028",
+    "note": "Automatic crew departure abstracts pushback; handoff is the actual source stand lead-in/taxiway connection."
+  },
+  "taxiPoints": [
+    {
+      "x": 261.687,
+      "z": -614.747,
+      "sourceId": "derived/lead-in/node/1421653028",
+      "name": "410",
+      "kind": "source-network-point"
+    },
+    {
+      "x": 261.685,
+      "z": -612.513,
+      "sourceId": "way/520931650",
+      "name": "D",
+      "kind": "source-network-point"
+    },
+    {
+      "x": 261.671,
+      "z": -593.48,
+      "sourceId": "way/520931650",
+      "name": "D",
+      "kind": "source-network-point"
+    },
+    {
+      "x": 261.665,
+      "z": -583.383,
+      "sourceId": "way/520931650",
+      "name": "D",
+      "kind": "source-network-point"
+    },
+    {
+      "x": 261.651,
+      "z": -563.369,
+      "sourceId": "way/520931650",
+      "name": "D",
+      "kind": "source-network-point"
+    },
+    {
+      "x": 261.629,
+      "z": -531.91,
+      "sourceId": "way/520931650",
+      "name": "D",
+      "kind": "source-network-point"
+    },
+    {
+      "x": 261.608,
+      "z": -503.694,
+      "sourceId": "way/520931650",
+      "name": "D",
+      "kind": "source-network-point"
+    },
+    {
+      "x": 261.584,
+      "z": -471.277,
+      "sourceId": "way/520931650",
+      "name": "D",
+      "kind": "source-network-point"
+    },
+    {
+      "x": 261.568,
+      "z": -444.185,
+      "sourceId": "way/520931650",
+      "name": "D",
+      "kind": "source-network-point"
+    },
+    {
+      "x": 261.559,
+      "z": -427.983,
+      "sourceId": "way/520931650",
+      "name": "D",
+      "kind": "source-network-point"
+    },
+    {
+      "x": 258.402,
+      "z": -419.394,
+      "sourceId": "way/328013562",
+      "name": "D3",
+      "kind": "source-network-point"
+    },
+    {
+      "x": 255.322,
+      "z": -413.654,
+      "sourceId": "way/328013562",
+      "name": "D3",
+      "kind": "source-network-point"
+    },
+    {
+      "x": 251.366,
+      "z": -408.345,
+      "sourceId": "way/328013562",
+      "name": "D3",
+      "kind": "source-network-point"
+    },
+    {
+      "x": 246.183,
+      "z": -404.119,
+      "sourceId": "way/328013562",
+      "name": "D3",
+      "kind": "source-network-point"
+    },
+    {
+      "x": 239.779,
+      "z": -401.087,
+      "sourceId": "way/328013562",
+      "name": "D3",
+      "kind": "source-network-point"
+    },
+    {
+      "x": 232.857,
+      "z": -397.967,
+      "sourceId": "way/328013562",
+      "name": "D3",
+      "kind": "source-network-point"
+    },
+    {
+      "x": 223.762,
+      "z": -395.685,
+      "sourceId": "way/328013562",
+      "name": "D3",
+      "kind": "source-network-point"
+    },
+    {
+      "x": 216.141,
+      "z": -395.351,
+      "sourceId": "way/328013562",
+      "name": "D3",
+      "kind": "source-network-point"
+    },
+    {
+      "x": 208.179,
+      "z": -392.826,
+      "sourceId": "way/328013543",
+      "name": "TAXI",
+      "kind": "source-network-point"
+    },
+    {
+      "x": 201.928,
+      "z": -390.422,
+      "sourceId": "way/328013543",
+      "name": "TAXI",
+      "kind": "source-network-point"
+    },
+    {
+      "x": 195.852,
+      "z": -385.636,
+      "sourceId": "way/328013543",
+      "name": "TAXI",
+      "kind": "source-network-point"
+    },
+    {
+      "x": 190.591,
+      "z": -379.741,
+      "sourceId": "way/328013543",
+      "name": "TAXI",
+      "kind": "source-network-point"
+    },
+    {
+      "x": 186.247,
+      "z": -371.642,
+      "sourceId": "way/328013543",
+      "name": "TAXI",
+      "kind": "source-network-point"
+    },
+    {
+      "x": 183.054,
+      "z": -361.862,
+      "sourceId": "way/328013543",
+      "name": "TAXI",
+      "kind": "source-network-point"
+    },
+    {
+      "x": 183.195,
+      "z": -187.729,
+      "sourceId": "way/128706532",
+      "name": "C",
+      "kind": "source-network-point"
+    },
+    {
+      "x": 180.478,
+      "z": -179.776,
+      "sourceId": "way/326911459",
+      "name": "TAXI",
+      "kind": "source-network-point"
+    },
+    {
+      "x": 176.884,
+      "z": -171.609,
+      "sourceId": "way/326911459",
+      "name": "TAXI",
+      "kind": "source-network-point"
+    },
+    {
+      "x": 172.788,
+      "z": -166.162,
+      "sourceId": "way/326911459",
+      "name": "TAXI",
+      "kind": "source-network-point"
+    },
+    {
+      "x": 166.882,
+      "z": -160.532,
+      "sourceId": "way/326911459",
+      "name": "TAXI",
+      "kind": "source-network-point"
+    },
+    {
+      "x": 160.774,
+      "z": -156.081,
+      "sourceId": "way/326911459",
+      "name": "TAXI",
+      "kind": "source-network-point"
+    },
+    {
+      "x": 154.336,
+      "z": -152.917,
+      "sourceId": "way/326911459",
+      "name": "TAXI",
+      "kind": "source-network-point"
+    },
+    {
+      "x": 143.424,
+      "z": -150.096,
+      "sourceId": "way/326911459",
+      "name": "TAXI",
+      "kind": "source-network-point"
+    },
+    {
+      "x": 110.0,
+      "z": -149.985,
+      "sourceId": "way/128706558",
+      "name": "18R HOLD",
+      "kind": "game-holding-point"
+    }
+  ],
+  "hold": {
+    "x": 110,
+    "z": -149.985,
+    "yaw": -1.570796334124052,
+    "sourceId": "way/128706558",
+    "isPublishedHoldingPosition": false,
+    "note": "GameCG holding point on source entrytaxiway, outside protectedstrip with15m noseclearance."
+  },
+  "entryPoints": [
+    {
+      "x": 110,
+      "z": -149.985,
+      "sourceId": "way/128706558",
+      "name": "18R HOLD",
+      "kind": "game-holding-point"
+    },
+    {
+      "x": 50,
+      "z": -149.985,
+      "sourceId": "way/128706558",
+      "name": "H2",
+      "kind": "source-entry-alignment"
+    },
+    {
+      "x": 40.245,
+      "z": -150.946,
+      "sourceId": "OurAirports:18R/36L",
+      "name": "18R",
+      "kind": "game-lineup-arc"
+    },
+    {
+      "x": 30.866,
+      "z": -153.791,
+      "sourceId": "OurAirports:18R/36L",
+      "name": "18R",
+      "kind": "game-lineup-arc"
+    },
+    {
+      "x": 22.221,
+      "z": -158.412,
+      "sourceId": "OurAirports:18R/36L",
+      "name": "18R",
+      "kind": "game-lineup-arc"
+    },
+    {
+      "x": 14.645,
+      "z": -164.63,
+      "sourceId": "OurAirports:18R/36L",
+      "name": "18R",
+      "kind": "game-lineup-arc"
+    },
+    {
+      "x": 8.427,
+      "z": -172.206,
+      "sourceId": "OurAirports:18R/36L",
+      "name": "18R",
+      "kind": "game-lineup-arc"
+    },
+    {
+      "x": 3.806,
+      "z": -180.851,
+      "sourceId": "OurAirports:18R/36L",
+      "name": "18R",
+      "kind": "game-lineup-arc"
+    },
+    {
+      "x": 0.961,
+      "z": -190.23,
+      "sourceId": "OurAirports:18R/36L",
+      "name": "18R",
+      "kind": "game-lineup-arc"
+    },
+    {
+      "x": 0.0,
+      "z": -199.985,
+      "sourceId": "OurAirports:18R/36L",
+      "name": "18R",
+      "kind": "game-lineup-arc"
+    },
+    {
+      "x": 0,
+      "z": -249.985,
+      "sourceId": "OurAirports:18R/36L",
+      "name": "18R",
+      "kind": "runway-centerline"
+    }
+  ],
+  "lineup": {
+    "x": 0,
+    "z": -249.985,
+    "yaw": 0,
+    "sourceId": "OurAirports:18R/36L",
+    "remainingRunwayM": 3045.281
+  },
+  "taxiDistanceM": 563.446,
+  "entryDistanceM": 188.413,
+  "routeReferences": [
+    "410",
+    "D",
+    "D3",
+    "TAXI",
+    "C",
+    "18R"
+  ],
+  "sourceFeatureIds": [
+    "derived/lead-in/node/1421653028",
+    "way/520931650",
+    "way/328013562",
+    "way/328013543",
+    "way/128706532",
+    "way/326911459",
+    "way/128706558"
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "dataFile": "hongqiao.json"
+    },
+    {
+      "name": "OurAirports",
+      "license": "Unlicense / public domain",
+      "dataFile": "hongqiao.json"
+    }
+  ],
+  "notes": [
+    "Curated game departure follows real source stand and connected taxiway vertices; this is not a published current taxi clearance.",
+    "Source taxi/OurAirports centerline mismatch is bridged by a clearly synthetic50m radiusalignmentarc and50mstraightsegment before the finalstop.",
+    "The holdingCG is110m from the activeaxis; entry and takeoff require separate clearances. Optionaltaxiskipnevergrantsrunwayentry."
+  ]
+}

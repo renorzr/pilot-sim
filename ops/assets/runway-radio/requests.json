@@ -1,0 +1,7046 @@
+{
+  "schema": 1,
+  "labels": [
+    "01L",
+    "02C",
+    "02L",
+    "02R",
+    "04",
+    "04L",
+    "04R",
+    "06",
+    "06L",
+    "06R",
+    "07",
+    "07L",
+    "07R",
+    "11L",
+    "13",
+    "13L",
+    "13R",
+    "15",
+    "16L",
+    "16R",
+    "17L",
+    "17R",
+    "18L",
+    "18R",
+    "19R",
+    "20C",
+    "20L",
+    "20R",
+    "22",
+    "22L",
+    "22R",
+    "24",
+    "24L",
+    "24R",
+    "25",
+    "25L",
+    "25R",
+    "29R",
+    "31",
+    "31L",
+    "31R",
+    "33",
+    "34L",
+    "34R",
+    "35L",
+    "35R",
+    "36L",
+    "36R"
+  ],
+  "instructions": {
+    "taxi": [
+      [
+        "tower",
+        "沿地面引导滑行，在跑道外等待。",
+        "Taxi via the marked route. Hold short."
+      ],
+      [
+        "pilot",
+        "沿地面引导滑行，在跑道外等待。",
+        "Taxi via the marked route. Holding short."
+      ]
+    ],
+    "holding": [
+      [
+        "pilot",
+        "已在跑道外等待点停稳。",
+        "Stopped at the runway holding point."
+      ]
+    ],
+    "lineup": [
+      [
+        "tower",
+        "进跑道等待。",
+        "Line up and wait."
+      ],
+      [
+        "pilot",
+        "进跑道等待。",
+        "Line up and wait."
+      ]
+    ],
+    "takeoff": [
+      [
+        "tower",
+        "可以起飞。",
+        "Cleared for takeoff."
+      ],
+      [
+        "pilot",
+        "收到起飞许可。",
+        "Cleared for takeoff."
+      ]
+    ],
+    "approach": [
+      [
+        "pilot",
+        "正在进近。",
+        "Approaching the runway."
+      ],
+      [
+        "tower",
+        "继续进近，检查速度和构型。",
+        "Continue approach. Check speed and configuration."
+      ]
+    ],
+    "reapproach": [
+      [
+        "tower",
+        "按导航左转返场，准备再次进近。",
+        "Turn left following navigation for another approach."
+      ],
+      [
+        "pilot",
+        "左转返场，准备再次进近。",
+        "Left turn for another approach."
+      ]
+    ],
+    "final": [
+      [
+        "pilot",
+        "五边。",
+        "On final."
+      ],
+      [
+        "tower",
+        "可以着陆。",
+        "Cleared to land."
+      ]
+    ],
+    "base": [
+      [
+        "pilot",
+        "四边。",
+        "On base."
+      ],
+      [
+        "tower",
+        "可以着陆。",
+        "Cleared to land."
+      ]
+    ]
+  },
+  "requests": [
+    {
+      "id": "22df5d5c3b54c02e2be9eb37",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "沿地面引导滑行，在跑道外等待。",
+      "intonation": "end"
+    },
+    {
+      "id": "1b471991244a76b7b5d388e3",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "已在跑道外等待点停稳。",
+      "intonation": "end"
+    },
+    {
+      "id": "151352c02a6494fb79ab082e",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "进跑道等待。",
+      "intonation": "end"
+    },
+    {
+      "id": "bf58d2d17e472cd5aba3236b",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "收到起飞许可。",
+      "intonation": "end"
+    },
+    {
+      "id": "bafc68caab448e6670e06370",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "正在进近。",
+      "intonation": "end"
+    },
+    {
+      "id": "e2382434794a544cdcf55e3f",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "左转返场，准备再次进近。",
+      "intonation": "end"
+    },
+    {
+      "id": "44ea5a6e77d6b85efcad3d7d",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道零一左。",
+      "intonation": "end"
+    },
+    {
+      "id": "b55288ee88a28b19587acea6",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道零二中。",
+      "intonation": "end"
+    },
+    {
+      "id": "6351ec94b8b5e087dae3496f",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道零二左。",
+      "intonation": "end"
+    },
+    {
+      "id": "cf5e5f1acb10ed692552fc7f",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道零二右。",
+      "intonation": "end"
+    },
+    {
+      "id": "f5969ccf4440f532d4eb3bfb",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道零四。",
+      "intonation": "end"
+    },
+    {
+      "id": "7e670c133e2f6ef4b0437986",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道零四左。",
+      "intonation": "end"
+    },
+    {
+      "id": "e757a9444f064db7528f84cf",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道零四右。",
+      "intonation": "end"
+    },
+    {
+      "id": "93d599e357cdee3c28e593fb",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道零六。",
+      "intonation": "end"
+    },
+    {
+      "id": "ed404569c78e6f81bd3fece5",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道零六左。",
+      "intonation": "end"
+    },
+    {
+      "id": "403255cbfd61495ec41be884",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道零六右。",
+      "intonation": "end"
+    },
+    {
+      "id": "0f6c5e9e77eb7e145915c8cc",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道零七。",
+      "intonation": "end"
+    },
+    {
+      "id": "5bee41b4e5b68a4f6639efca",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道零七左。",
+      "intonation": "end"
+    },
+    {
+      "id": "d1ef959c86e75d223c0e6af1",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道零七右。",
+      "intonation": "end"
+    },
+    {
+      "id": "2ed5f0e7b9eda1df012edfc5",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道一一左。",
+      "intonation": "end"
+    },
+    {
+      "id": "09ee594b3e82b877c1ef6f78",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道一三。",
+      "intonation": "end"
+    },
+    {
+      "id": "65afb062450d6689643f154a",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道一三左。",
+      "intonation": "end"
+    },
+    {
+      "id": "1f0decdc86231cf5032aa0c4",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道一三右。",
+      "intonation": "end"
+    },
+    {
+      "id": "3a303998acd57ddbdde13448",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道一五。",
+      "intonation": "end"
+    },
+    {
+      "id": "580578ba9da8a170e35fdee1",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道一六左。",
+      "intonation": "end"
+    },
+    {
+      "id": "e3d8dcd18f8abba2d2ae33f8",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道一六右。",
+      "intonation": "end"
+    },
+    {
+      "id": "b7d42ad8198d454ad42ac815",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道一七左。",
+      "intonation": "end"
+    },
+    {
+      "id": "8641ccc2e0a84d6091952084",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道一七右。",
+      "intonation": "end"
+    },
+    {
+      "id": "8e31333cbb03550db71b893b",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道一八左。",
+      "intonation": "end"
+    },
+    {
+      "id": "049336e2d4d2209cf21b5c64",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道一八右。",
+      "intonation": "end"
+    },
+    {
+      "id": "dea8c279c6730c70dab4d3d6",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道一九右。",
+      "intonation": "end"
+    },
+    {
+      "id": "80cb73f6fa1e899bc610a9f5",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道二零中。",
+      "intonation": "end"
+    },
+    {
+      "id": "2edeef4db83ffde878ffa9e7",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道二零左。",
+      "intonation": "end"
+    },
+    {
+      "id": "82e20ae373420835066fbf1c",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道二零右。",
+      "intonation": "end"
+    },
+    {
+      "id": "bc388fbdf96529df4c5a78c5",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道二二。",
+      "intonation": "end"
+    },
+    {
+      "id": "f92ef615578e37e99c7de1c1",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道二二左。",
+      "intonation": "end"
+    },
+    {
+      "id": "5d2a8db3c793f486711f6217",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道二二右。",
+      "intonation": "end"
+    },
+    {
+      "id": "0004ca4fc193b543b19e776c",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道二四。",
+      "intonation": "end"
+    },
+    {
+      "id": "e43c45f6656dda111dd703f1",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道二四左。",
+      "intonation": "end"
+    },
+    {
+      "id": "ad0d1e927aed7e3d1eb4d51b",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道二四右。",
+      "intonation": "end"
+    },
+    {
+      "id": "e64804ced91444585761c987",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道二五。",
+      "intonation": "end"
+    },
+    {
+      "id": "6b1603c0c27e2f15a8fc23aa",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道二五左。",
+      "intonation": "end"
+    },
+    {
+      "id": "7ea6fe9a5f0410262e620897",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道二五右。",
+      "intonation": "end"
+    },
+    {
+      "id": "794314f39727178ab5c6539d",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道二九右。",
+      "intonation": "end"
+    },
+    {
+      "id": "9cbb3ee1bb33ec2bda9eed7a",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道三一。",
+      "intonation": "end"
+    },
+    {
+      "id": "35b3e784269a534b2ebe4560",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道三一左。",
+      "intonation": "end"
+    },
+    {
+      "id": "7d695514c2a34aab8ef4c949",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道三一右。",
+      "intonation": "end"
+    },
+    {
+      "id": "4460ea44ed3f601fc82b0773",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道三三。",
+      "intonation": "end"
+    },
+    {
+      "id": "83b1df61a99fe62949b4a52c",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道三四左。",
+      "intonation": "end"
+    },
+    {
+      "id": "8f6a3636e5992ae9f3b57a04",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道三四右。",
+      "intonation": "end"
+    },
+    {
+      "id": "2c68acb884107fb06d0aacd5",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道三五左。",
+      "intonation": "end"
+    },
+    {
+      "id": "683169c26a8eb8777cba9bfc",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道三五右。",
+      "intonation": "end"
+    },
+    {
+      "id": "86d3ce68ba6c8c7bad7bbdad",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道三六左。",
+      "intonation": "end"
+    },
+    {
+      "id": "49956c7c58049c33f4fe0cc7",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道三六右。",
+      "intonation": "end"
+    },
+    {
+      "id": "b0e7f489cd843b9b6fc7086b",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "沿地面引导滑行，在跑道外等待。",
+      "intonation": "end"
+    },
+    {
+      "id": "041bdb3bad9bdac2e7690e17",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "已在跑道外等待点停稳。",
+      "intonation": "end"
+    },
+    {
+      "id": "9ae81d9803762350ed0772d8",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "进跑道等待。",
+      "intonation": "end"
+    },
+    {
+      "id": "39d2fe90e29056d2ce630ad7",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "收到起飞许可。",
+      "intonation": "end"
+    },
+    {
+      "id": "7ac0ed304f9cc0aaccf59eed",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "正在进近。",
+      "intonation": "end"
+    },
+    {
+      "id": "a94c16bf8f43b098f60826d9",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "左转返场，准备再次进近。",
+      "intonation": "end"
+    },
+    {
+      "id": "c145480e23064d2f329ade4f",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道零一左。",
+      "intonation": "end"
+    },
+    {
+      "id": "dd77c720b12ae4da2b2422a7",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道零二中。",
+      "intonation": "end"
+    },
+    {
+      "id": "153d6b92496a0633cff33bf2",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道零二左。",
+      "intonation": "end"
+    },
+    {
+      "id": "b2788b6d8d4ccd3abdfa8cff",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道零二右。",
+      "intonation": "end"
+    },
+    {
+      "id": "4efb28aac5be75adad182adc",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道零四。",
+      "intonation": "end"
+    },
+    {
+      "id": "f38b109fd87344a7afc3f32e",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道零四左。",
+      "intonation": "end"
+    },
+    {
+      "id": "3aa274f870e61cf66bb27b60",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道零四右。",
+      "intonation": "end"
+    },
+    {
+      "id": "63d719cb14b668b3c2a7fa75",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道零六。",
+      "intonation": "end"
+    },
+    {
+      "id": "9b48c3ebaf1c974bef79a679",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道零六左。",
+      "intonation": "end"
+    },
+    {
+      "id": "17fe629abf1c413945585bf4",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道零六右。",
+      "intonation": "end"
+    },
+    {
+      "id": "7fde7cf521af4157eb32a588",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道零七。",
+      "intonation": "end"
+    },
+    {
+      "id": "ba8a6c971903cd15ba0cfff6",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道零七左。",
+      "intonation": "end"
+    },
+    {
+      "id": "165b7de0532f9c908153526c",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道零七右。",
+      "intonation": "end"
+    },
+    {
+      "id": "5d9a037b94448d9cb78c603a",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道一一左。",
+      "intonation": "end"
+    },
+    {
+      "id": "82048acb8c416a994d8833a0",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道一三。",
+      "intonation": "end"
+    },
+    {
+      "id": "d7121cce89ce43101cd1da1a",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道一三左。",
+      "intonation": "end"
+    },
+    {
+      "id": "a2c25d6a0fffd4cccd1af9b3",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道一三右。",
+      "intonation": "end"
+    },
+    {
+      "id": "31edc07b5974580a5e092d34",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道一五。",
+      "intonation": "end"
+    },
+    {
+      "id": "6a91ddf25ac10aad4c47ed47",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道一六左。",
+      "intonation": "end"
+    },
+    {
+      "id": "f872be82454f0c9df291f224",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道一六右。",
+      "intonation": "end"
+    },
+    {
+      "id": "184109aba1f2a83731c0381c",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道一七左。",
+      "intonation": "end"
+    },
+    {
+      "id": "e1a8102613a057b0d64ccf14",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道一七右。",
+      "intonation": "end"
+    },
+    {
+      "id": "60014486717b2daa4181672a",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道一八左。",
+      "intonation": "end"
+    },
+    {
+      "id": "d6d38ff671db0bde9d18ac65",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道一八右。",
+      "intonation": "end"
+    },
+    {
+      "id": "aa2ee8e10923741f78b6ffec",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道一九右。",
+      "intonation": "end"
+    },
+    {
+      "id": "49e027151d68554429d6f8be",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道二零中。",
+      "intonation": "end"
+    },
+    {
+      "id": "b5abd275fefe03fc743cb251",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道二零左。",
+      "intonation": "end"
+    },
+    {
+      "id": "5000166b618f74418e7adc72",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道二零右。",
+      "intonation": "end"
+    },
+    {
+      "id": "1fb23dc27e7c7957c585598b",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道二二。",
+      "intonation": "end"
+    },
+    {
+      "id": "2d438965d83f2606b6143b54",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道二二左。",
+      "intonation": "end"
+    },
+    {
+      "id": "43c49888e38700d3d18aabc3",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道二二右。",
+      "intonation": "end"
+    },
+    {
+      "id": "213e5023b6171294bf3aea27",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道二四。",
+      "intonation": "end"
+    },
+    {
+      "id": "90e34a5b3caea754dad5dacd",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道二四左。",
+      "intonation": "end"
+    },
+    {
+      "id": "a53b304755e9121b081c3e05",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道二四右。",
+      "intonation": "end"
+    },
+    {
+      "id": "02b469f7eb09230011c95294",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道二五。",
+      "intonation": "end"
+    },
+    {
+      "id": "cc495af4a9bf8eed8c58fa33",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道二五左。",
+      "intonation": "end"
+    },
+    {
+      "id": "2b3c8142fc1158a7e67627eb",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道二五右。",
+      "intonation": "end"
+    },
+    {
+      "id": "567ae9521460aa003a46d406",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道二九右。",
+      "intonation": "end"
+    },
+    {
+      "id": "77afc7bc47ac97f398017652",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道三一。",
+      "intonation": "end"
+    },
+    {
+      "id": "4be7310b2e5f5ce96c0bd62d",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道三一左。",
+      "intonation": "end"
+    },
+    {
+      "id": "604e9bd42961028fcfecd22a",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道三一右。",
+      "intonation": "end"
+    },
+    {
+      "id": "cf25e72e8b85f603cb7274ef",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道三三。",
+      "intonation": "end"
+    },
+    {
+      "id": "52b3d03941020e60ae2a3774",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道三四左。",
+      "intonation": "end"
+    },
+    {
+      "id": "e4c3904377d187013073910b",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道三四右。",
+      "intonation": "end"
+    },
+    {
+      "id": "ec84abd0d1abb913889e940c",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道三五左。",
+      "intonation": "end"
+    },
+    {
+      "id": "620450476b6a0a4c68ba76f0",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道三五右。",
+      "intonation": "end"
+    },
+    {
+      "id": "232325f60e9db595686acfc8",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道三六左。",
+      "intonation": "end"
+    },
+    {
+      "id": "da62af17a4d8d45fcf1369c3",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道三六右。",
+      "intonation": "end"
+    },
+    {
+      "id": "e9bfa8853e4a7c0a4ff19f79",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "沿地面引导滑行，在跑道外等待。",
+      "intonation": "end"
+    },
+    {
+      "id": "a8f71d9e79c5c92b2b011c68",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "已在跑道外等待点停稳。",
+      "intonation": "end"
+    },
+    {
+      "id": "23e4887f8fe9097d751f3b2d",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "进跑道等待。",
+      "intonation": "end"
+    },
+    {
+      "id": "f75305c521cf2343c608fe65",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "收到起飞许可。",
+      "intonation": "end"
+    },
+    {
+      "id": "a499134a7c0e77c1b5ca01fb",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "正在进近。",
+      "intonation": "end"
+    },
+    {
+      "id": "fb66ab7cde1718e8626ae741",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "左转返场，准备再次进近。",
+      "intonation": "end"
+    },
+    {
+      "id": "6db66e91ebb7a1478c74d254",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道零一左。",
+      "intonation": "end"
+    },
+    {
+      "id": "bf7b322cdf7f4df4757a049f",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道零二中。",
+      "intonation": "end"
+    },
+    {
+      "id": "a083e27ec9310eb9d5f8b20c",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道零二左。",
+      "intonation": "end"
+    },
+    {
+      "id": "284cc4c19c17817f686ed9f0",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道零二右。",
+      "intonation": "end"
+    },
+    {
+      "id": "80960043313f3d70942f09a1",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道零四。",
+      "intonation": "end"
+    },
+    {
+      "id": "59c1e16f650b9ea78bcc70a7",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道零四左。",
+      "intonation": "end"
+    },
+    {
+      "id": "b82df792016bdd52ce9586d8",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道零四右。",
+      "intonation": "end"
+    },
+    {
+      "id": "36e5bb3c091738c767010f8f",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道零六。",
+      "intonation": "end"
+    },
+    {
+      "id": "271da7ca7514ee722184b175",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道零六左。",
+      "intonation": "end"
+    },
+    {
+      "id": "c1ccbc2df61ab9e244e97c1c",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道零六右。",
+      "intonation": "end"
+    },
+    {
+      "id": "35f72d1b3b3005bed4bee87b",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道零七。",
+      "intonation": "end"
+    },
+    {
+      "id": "87b4cd791a32d07808c79e59",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道零七左。",
+      "intonation": "end"
+    },
+    {
+      "id": "5a97e2adaec231c6c77a4791",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道零七右。",
+      "intonation": "end"
+    },
+    {
+      "id": "a95a9cffaf004efc16ebdc21",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道一一左。",
+      "intonation": "end"
+    },
+    {
+      "id": "7711fb4d18b3bb084fb56624",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道一三。",
+      "intonation": "end"
+    },
+    {
+      "id": "0ee45af1a8566d5b849266ca",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道一三左。",
+      "intonation": "end"
+    },
+    {
+      "id": "60d2de6e2f4c711713e6130d",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道一三右。",
+      "intonation": "end"
+    },
+    {
+      "id": "22ebb5be20807157b7840303",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道一五。",
+      "intonation": "end"
+    },
+    {
+      "id": "d9e1d10e5801364da9eef78f",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道一六左。",
+      "intonation": "end"
+    },
+    {
+      "id": "cb5f8e002679ce9daa7b66fe",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道一六右。",
+      "intonation": "end"
+    },
+    {
+      "id": "c5ce19dafda8b558cbe560dc",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道一七左。",
+      "intonation": "end"
+    },
+    {
+      "id": "1925e315f71a282fe407f93c",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道一七右。",
+      "intonation": "end"
+    },
+    {
+      "id": "535105398c936662c9924a3b",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道一八左。",
+      "intonation": "end"
+    },
+    {
+      "id": "c70cd65952af19197224f56f",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道一八右。",
+      "intonation": "end"
+    },
+    {
+      "id": "2c82a25610e758c6238dd7c9",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道一九右。",
+      "intonation": "end"
+    },
+    {
+      "id": "d3dd3ad7c44661797fad6b50",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道二零中。",
+      "intonation": "end"
+    },
+    {
+      "id": "72b497b44c7e0b7ae3b6c41b",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道二零左。",
+      "intonation": "end"
+    },
+    {
+      "id": "060f24fe45dd7c665e8bcb0f",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道二零右。",
+      "intonation": "end"
+    },
+    {
+      "id": "418e1d127e31e471eca595df",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道二二。",
+      "intonation": "end"
+    },
+    {
+      "id": "8ebb9a6ded11098c66680951",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道二二左。",
+      "intonation": "end"
+    },
+    {
+      "id": "a9bddb7788022d93193e9f32",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道二二右。",
+      "intonation": "end"
+    },
+    {
+      "id": "ad5531db823f352a51adae0c",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道二四。",
+      "intonation": "end"
+    },
+    {
+      "id": "1419752ed7fa864aaf0f7608",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道二四左。",
+      "intonation": "end"
+    },
+    {
+      "id": "777b80b8108710a44892663a",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道二四右。",
+      "intonation": "end"
+    },
+    {
+      "id": "b18e0e19dc8ef655a309cc65",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道二五。",
+      "intonation": "end"
+    },
+    {
+      "id": "1ba73ac0bef9f3a38dedf7ba",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道二五左。",
+      "intonation": "end"
+    },
+    {
+      "id": "cd6f3de8e42f754e6fdfca7f",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道二五右。",
+      "intonation": "end"
+    },
+    {
+      "id": "797ccbc63313ce818d17d4b1",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道二九右。",
+      "intonation": "end"
+    },
+    {
+      "id": "8a2cc5fdb99444dc4bde1c82",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道三一。",
+      "intonation": "end"
+    },
+    {
+      "id": "b09e58848cfe61a7bc1ce615",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道三一左。",
+      "intonation": "end"
+    },
+    {
+      "id": "2c75e7a31f041ccafa4f7658",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道三一右。",
+      "intonation": "end"
+    },
+    {
+      "id": "530255149dbf77b28c8d8969",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道三三。",
+      "intonation": "end"
+    },
+    {
+      "id": "eb86869ff14ac97a054682d7",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道三四左。",
+      "intonation": "end"
+    },
+    {
+      "id": "d13af350ea2e067ac3fb5361",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道三四右。",
+      "intonation": "end"
+    },
+    {
+      "id": "b75253562f95a52d890dc58a",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道三五左。",
+      "intonation": "end"
+    },
+    {
+      "id": "291875a4fdaeb6721e2a9a2b",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道三五右。",
+      "intonation": "end"
+    },
+    {
+      "id": "d4218cac2931baa51ce1eb18",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道三六左。",
+      "intonation": "end"
+    },
+    {
+      "id": "244cc59e88965aa12f3814b6",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道三六右。",
+      "intonation": "end"
+    },
+    {
+      "id": "64568b48e288976ec747c944",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "沿地面引导滑行，在跑道外等待。",
+      "intonation": "end"
+    },
+    {
+      "id": "21bac526b4f936ba0b3ec0f1",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "已在跑道外等待点停稳。",
+      "intonation": "end"
+    },
+    {
+      "id": "0db8c45a75f58f8b2aeeadb6",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "进跑道等待。",
+      "intonation": "end"
+    },
+    {
+      "id": "f2f505d033b7d465bcab135a",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "收到起飞许可。",
+      "intonation": "end"
+    },
+    {
+      "id": "1ad3bc1383565cc6e9be6d53",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "正在进近。",
+      "intonation": "end"
+    },
+    {
+      "id": "239a65262cdc5db1425a1665",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "左转返场，准备再次进近。",
+      "intonation": "end"
+    },
+    {
+      "id": "be7c869346278af790fcdb69",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道零一左。",
+      "intonation": "end"
+    },
+    {
+      "id": "9e3039229416a1f817a92c1c",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道零二中。",
+      "intonation": "end"
+    },
+    {
+      "id": "1fae7183f8f94fddb98c0264",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道零二左。",
+      "intonation": "end"
+    },
+    {
+      "id": "060420d9f7370f983cb64d89",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道零二右。",
+      "intonation": "end"
+    },
+    {
+      "id": "111b6aa46a88c430f24f2cad",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道零四。",
+      "intonation": "end"
+    },
+    {
+      "id": "330c4a579205bddf536afbf9",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道零四左。",
+      "intonation": "end"
+    },
+    {
+      "id": "9461b6bcf5a0ae11c1dc03b2",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道零四右。",
+      "intonation": "end"
+    },
+    {
+      "id": "1f9e50599bf39dbe879ca590",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道零六。",
+      "intonation": "end"
+    },
+    {
+      "id": "332c96226450efb8bdb8744a",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道零六左。",
+      "intonation": "end"
+    },
+    {
+      "id": "994d0b081a7ce51ce10ef3d0",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道零六右。",
+      "intonation": "end"
+    },
+    {
+      "id": "71ca1067e640dbe81cfda0c5",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道零七。",
+      "intonation": "end"
+    },
+    {
+      "id": "1d390a25547cddda864aae94",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道零七左。",
+      "intonation": "end"
+    },
+    {
+      "id": "910da4d317434f955e914951",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道零七右。",
+      "intonation": "end"
+    },
+    {
+      "id": "1bd75fdf36d827f0a29d85b9",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道一一左。",
+      "intonation": "end"
+    },
+    {
+      "id": "1db82c91fc28c59896f630a3",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道一三。",
+      "intonation": "end"
+    },
+    {
+      "id": "6e6b21e8a208fb7bdcd232c1",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道一三左。",
+      "intonation": "end"
+    },
+    {
+      "id": "3afe1595c6ffdb442cc4c85d",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道一三右。",
+      "intonation": "end"
+    },
+    {
+      "id": "d0e5a4f5851690d6f082f5ca",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道一五。",
+      "intonation": "end"
+    },
+    {
+      "id": "c6b1f68f8eeba7db78b47324",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道一六左。",
+      "intonation": "end"
+    },
+    {
+      "id": "a1159b57f548fcfe08d21558",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道一六右。",
+      "intonation": "end"
+    },
+    {
+      "id": "72e540ea233a261483695c65",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道一七左。",
+      "intonation": "end"
+    },
+    {
+      "id": "f75e5670764d7d8d8ef4c681",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道一七右。",
+      "intonation": "end"
+    },
+    {
+      "id": "42e1d63dd82ac6d240caab5a",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道一八左。",
+      "intonation": "end"
+    },
+    {
+      "id": "3eb4c24a78fdf5855a847587",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道一八右。",
+      "intonation": "end"
+    },
+    {
+      "id": "e9b8071ceb20ce995bb05ee2",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道一九右。",
+      "intonation": "end"
+    },
+    {
+      "id": "467ea3ff536b671b646cbe09",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道二零中。",
+      "intonation": "end"
+    },
+    {
+      "id": "b7409ef6ab442d04b62dcae2",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道二零左。",
+      "intonation": "end"
+    },
+    {
+      "id": "b5d6a4c21ea43ed92f821907",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道二零右。",
+      "intonation": "end"
+    },
+    {
+      "id": "60d3143a5317dfe72288204f",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道二二。",
+      "intonation": "end"
+    },
+    {
+      "id": "3784e48d97933508227b91ea",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道二二左。",
+      "intonation": "end"
+    },
+    {
+      "id": "a8ab5a79eb145e55c33c4611",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道二二右。",
+      "intonation": "end"
+    },
+    {
+      "id": "e5941e9e6729f396eef3a59c",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道二四。",
+      "intonation": "end"
+    },
+    {
+      "id": "e06a82d8850c0d262416935c",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道二四左。",
+      "intonation": "end"
+    },
+    {
+      "id": "e845e7ed80922eaf3b51dc13",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道二四右。",
+      "intonation": "end"
+    },
+    {
+      "id": "0f849db1b3c7b34742b3039f",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道二五。",
+      "intonation": "end"
+    },
+    {
+      "id": "9212f93f6d2bffad9bfe6560",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道二五左。",
+      "intonation": "end"
+    },
+    {
+      "id": "c92bc9e44484639f5bac3e3a",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道二五右。",
+      "intonation": "end"
+    },
+    {
+      "id": "ae25cbe5b5154350bd65a1a4",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道二九右。",
+      "intonation": "end"
+    },
+    {
+      "id": "1deeac5ffdfc72554b321266",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道三一。",
+      "intonation": "end"
+    },
+    {
+      "id": "9a2c25f703ac0d614311948d",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道三一左。",
+      "intonation": "end"
+    },
+    {
+      "id": "00eb3c54388e752c66d3fdbd",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道三一右。",
+      "intonation": "end"
+    },
+    {
+      "id": "c68bfb6ca59b7bba06ce5647",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道三三。",
+      "intonation": "end"
+    },
+    {
+      "id": "3b7c245f03cc9a63c41e1036",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道三四左。",
+      "intonation": "end"
+    },
+    {
+      "id": "f05a4cb689cbb12238e22567",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道三四右。",
+      "intonation": "end"
+    },
+    {
+      "id": "2aed1bab68c3d31bc7c37ed4",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道三五左。",
+      "intonation": "end"
+    },
+    {
+      "id": "80659b106e9d56e42825252f",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道三五右。",
+      "intonation": "end"
+    },
+    {
+      "id": "55b5ebdd36533cd7ecd13876",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道三六左。",
+      "intonation": "end"
+    },
+    {
+      "id": "92c79f9dc73b33e847574a00",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道三六右。",
+      "intonation": "end"
+    },
+    {
+      "id": "0374b12be592710d7f7d432f",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "沿地面引导滑行，在跑道外等待。",
+      "intonation": "end"
+    },
+    {
+      "id": "53a95f30eab826d5a32567f0",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "已在跑道外等待点停稳。",
+      "intonation": "end"
+    },
+    {
+      "id": "eb1d99e16fc560e4d69d8e0e",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "进跑道等待。",
+      "intonation": "end"
+    },
+    {
+      "id": "265a00b0bb1f0d369012e921",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "收到起飞许可。",
+      "intonation": "end"
+    },
+    {
+      "id": "547466bf14c96a926d918d84",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "正在进近。",
+      "intonation": "end"
+    },
+    {
+      "id": "d2cb4f8afb0e0151f604c749",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "左转返场，准备再次进近。",
+      "intonation": "end"
+    },
+    {
+      "id": "de3d0a810496e5d07479ccbe",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道零一左。",
+      "intonation": "end"
+    },
+    {
+      "id": "4346d0dee34d296d0d7c41ef",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道零二中。",
+      "intonation": "end"
+    },
+    {
+      "id": "8f2f48f230ec10036279dd60",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道零二左。",
+      "intonation": "end"
+    },
+    {
+      "id": "99b2210fad18815f19ba2310",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道零二右。",
+      "intonation": "end"
+    },
+    {
+      "id": "aeeb1ee44a5e47030aaa1ab7",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道零四。",
+      "intonation": "end"
+    },
+    {
+      "id": "b9696111f3010c53a3c956a0",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道零四左。",
+      "intonation": "end"
+    },
+    {
+      "id": "14c49777a7047c27c9510d68",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道零四右。",
+      "intonation": "end"
+    },
+    {
+      "id": "044fe673b0915a16371e0f52",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道零六。",
+      "intonation": "end"
+    },
+    {
+      "id": "b3ecbd6b174e506f79392fc2",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道零六左。",
+      "intonation": "end"
+    },
+    {
+      "id": "fa0c795a13df73bc8f4cac68",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道零六右。",
+      "intonation": "end"
+    },
+    {
+      "id": "f0f6c8c969e00b1b7c2df379",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道零七。",
+      "intonation": "end"
+    },
+    {
+      "id": "214d79271a1358f8d21e2876",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道零七左。",
+      "intonation": "end"
+    },
+    {
+      "id": "ef398ac3874b81a595a21030",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道零七右。",
+      "intonation": "end"
+    },
+    {
+      "id": "84588d5648c3b5dbe16e739a",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道一一左。",
+      "intonation": "end"
+    },
+    {
+      "id": "49ad265bb65cf2a9c4049eda",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道一三。",
+      "intonation": "end"
+    },
+    {
+      "id": "ced3960e894881c75e6deafb",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道一三左。",
+      "intonation": "end"
+    },
+    {
+      "id": "5e676c7c896322a286ccac69",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道一三右。",
+      "intonation": "end"
+    },
+    {
+      "id": "1ed5367583f299aae41d1bdf",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道一五。",
+      "intonation": "end"
+    },
+    {
+      "id": "098c6e514378fff1794f8268",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道一六左。",
+      "intonation": "end"
+    },
+    {
+      "id": "a6bf656a4317615ca6291962",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道一六右。",
+      "intonation": "end"
+    },
+    {
+      "id": "f5f0e97f1a1411040c7cc970",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道一七左。",
+      "intonation": "end"
+    },
+    {
+      "id": "ca23fcf17dd625dd132707b8",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道一七右。",
+      "intonation": "end"
+    },
+    {
+      "id": "d36ec5f7f7df8f6a5d7b812b",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道一八左。",
+      "intonation": "end"
+    },
+    {
+      "id": "4355bdb6ad96a32ca2839c17",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道一八右。",
+      "intonation": "end"
+    },
+    {
+      "id": "6d4c3c5a44990ab8e171c13e",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道一九右。",
+      "intonation": "end"
+    },
+    {
+      "id": "87101f7ed91d4a25976c6ee5",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道二零中。",
+      "intonation": "end"
+    },
+    {
+      "id": "fb3076b0d207b11cb1704f9d",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道二零左。",
+      "intonation": "end"
+    },
+    {
+      "id": "af8441ffc434a0b3e7252813",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道二零右。",
+      "intonation": "end"
+    },
+    {
+      "id": "8b36ec9f0af60c200355f20b",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道二二。",
+      "intonation": "end"
+    },
+    {
+      "id": "069f4b2f6828759129258cf5",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道二二左。",
+      "intonation": "end"
+    },
+    {
+      "id": "7d17cf22f19344a4eb8b2492",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道二二右。",
+      "intonation": "end"
+    },
+    {
+      "id": "37b5253d3baaf4019181073e",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道二四。",
+      "intonation": "end"
+    },
+    {
+      "id": "1a3b02d6ebebb055367e89dc",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道二四左。",
+      "intonation": "end"
+    },
+    {
+      "id": "e947295bf08fb02aa92058f9",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道二四右。",
+      "intonation": "end"
+    },
+    {
+      "id": "ab6649dee2708cd0e6a809aa",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道二五。",
+      "intonation": "end"
+    },
+    {
+      "id": "ca15c318d744c1d9dc67e57a",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道二五左。",
+      "intonation": "end"
+    },
+    {
+      "id": "a0fb83fa4304dd1ae5437e43",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道二五右。",
+      "intonation": "end"
+    },
+    {
+      "id": "5fb43e2ae3da3de9e919c840",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道二九右。",
+      "intonation": "end"
+    },
+    {
+      "id": "e9b3d80c6451c25937e0e380",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道三一。",
+      "intonation": "end"
+    },
+    {
+      "id": "ac2b62afd6f0c5df389b2219",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道三一左。",
+      "intonation": "end"
+    },
+    {
+      "id": "168ecbad66322ae0f9938dbc",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道三一右。",
+      "intonation": "end"
+    },
+    {
+      "id": "8e2d470c33d7138dfa1bc453",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道三三。",
+      "intonation": "end"
+    },
+    {
+      "id": "bf2e6c5b4125917eeca9df3c",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道三四左。",
+      "intonation": "end"
+    },
+    {
+      "id": "f1f2d6d4cdc5d85c990631b0",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道三四右。",
+      "intonation": "end"
+    },
+    {
+      "id": "2c892344b9c9a6aaaa9dce15",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道三五左。",
+      "intonation": "end"
+    },
+    {
+      "id": "4dd600db7660a7705dac1151",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道三五右。",
+      "intonation": "end"
+    },
+    {
+      "id": "0c3a0096fd1ae7e97fe7e936",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道三六左。",
+      "intonation": "end"
+    },
+    {
+      "id": "636b1b29bebed497da61aac3",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道三六右。",
+      "intonation": "end"
+    },
+    {
+      "id": "2db7ab541cabb0f511be41ab",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "沿地面引导滑行，在跑道外等待。",
+      "intonation": "end"
+    },
+    {
+      "id": "7b191ac2dc26c90afeeb7c22",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "继续进近，检查速度和构型。",
+      "intonation": "end"
+    },
+    {
+      "id": "256e1d5b4403d3b52faf4c14",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "按导航左转返场，准备再次进近。",
+      "intonation": "end"
+    },
+    {
+      "id": "c32527d181b4404009c1f212",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道零一左。",
+      "intonation": "end"
+    },
+    {
+      "id": "51211f128e3da175e22666a6",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道零二中。",
+      "intonation": "end"
+    },
+    {
+      "id": "302aa392fd0328fdc2d75b17",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道零二左。",
+      "intonation": "end"
+    },
+    {
+      "id": "c87368ad7aa49e5c7e27610b",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道零二右。",
+      "intonation": "end"
+    },
+    {
+      "id": "19be79ec17acacc7e65702df",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道零四。",
+      "intonation": "end"
+    },
+    {
+      "id": "274dc0143842544866c8fa35",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道零四左。",
+      "intonation": "end"
+    },
+    {
+      "id": "9c261ea1dd6a0c2ff6857276",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道零四右。",
+      "intonation": "end"
+    },
+    {
+      "id": "386da8876f2258c353a2e5f0",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道零六。",
+      "intonation": "end"
+    },
+    {
+      "id": "9c01ec282bc133ab92cd615b",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道零六左。",
+      "intonation": "end"
+    },
+    {
+      "id": "09175aab4ee941f037bdd676",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道零六右。",
+      "intonation": "end"
+    },
+    {
+      "id": "2558b503358f866f1a89d2da",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道零七。",
+      "intonation": "end"
+    },
+    {
+      "id": "f0284abc2b060a43e0070148",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道零七左。",
+      "intonation": "end"
+    },
+    {
+      "id": "8d13b0cfc2a3130edc37f14a",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道零七右。",
+      "intonation": "end"
+    },
+    {
+      "id": "56cd1a3aa1996525e6ab6374",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道一一左。",
+      "intonation": "end"
+    },
+    {
+      "id": "ad2e3297502a41f2b4ec29ba",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道一三。",
+      "intonation": "end"
+    },
+    {
+      "id": "ba282874c8a5d8e505fdd620",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道一三左。",
+      "intonation": "end"
+    },
+    {
+      "id": "8e1108b3ad60eaa96bb7d5fb",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道一三右。",
+      "intonation": "end"
+    },
+    {
+      "id": "88d7516440e94e64ba1c41ac",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道一五。",
+      "intonation": "end"
+    },
+    {
+      "id": "b802e6eb3064b2d3d6f15017",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道一六左。",
+      "intonation": "end"
+    },
+    {
+      "id": "813adcf22459e26abc672ab2",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道一六右。",
+      "intonation": "end"
+    },
+    {
+      "id": "6d3f83f76e94c4107e77f196",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道一七左。",
+      "intonation": "end"
+    },
+    {
+      "id": "bfd6b0548ea71f6477ac4b50",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道一七右。",
+      "intonation": "end"
+    },
+    {
+      "id": "db952f1c7ad1a61af7c5ddf1",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道一八左。",
+      "intonation": "end"
+    },
+    {
+      "id": "3197b6187fd5363723cad0c9",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道一八右。",
+      "intonation": "end"
+    },
+    {
+      "id": "6fcc9d034a38bd99a5531f7d",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道一九右。",
+      "intonation": "end"
+    },
+    {
+      "id": "bfd6be3e950f787dedfc9fc0",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道二零中。",
+      "intonation": "end"
+    },
+    {
+      "id": "a7da96a28d3b0b32973cdf3c",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道二零左。",
+      "intonation": "end"
+    },
+    {
+      "id": "0bd0c985b466e1a30d5d8ef9",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道二零右。",
+      "intonation": "end"
+    },
+    {
+      "id": "4d8037fd8a038dbea6c9fd15",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道二二。",
+      "intonation": "end"
+    },
+    {
+      "id": "89c45ac8ff067488414b4819",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道二二左。",
+      "intonation": "end"
+    },
+    {
+      "id": "48e872120e144645e965d05d",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道二二右。",
+      "intonation": "end"
+    },
+    {
+      "id": "07e9497821a09dacf1c49175",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道二四。",
+      "intonation": "end"
+    },
+    {
+      "id": "2f85374d064f3fb1d4e35000",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道二四左。",
+      "intonation": "end"
+    },
+    {
+      "id": "80efdfa96f6e18a932e1d65b",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道二四右。",
+      "intonation": "end"
+    },
+    {
+      "id": "730d292b9c1c6626a6c91eb5",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道二五。",
+      "intonation": "end"
+    },
+    {
+      "id": "fb99bc6e73c41be5cc5f50df",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道二五左。",
+      "intonation": "end"
+    },
+    {
+      "id": "3692b3b6bb899af301c22f05",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道二五右。",
+      "intonation": "end"
+    },
+    {
+      "id": "c7c2e4147abc0f3f5d02548f",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道二九右。",
+      "intonation": "end"
+    },
+    {
+      "id": "dc7a849f24053b26f86dca6e",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道三一。",
+      "intonation": "end"
+    },
+    {
+      "id": "06aaf11b54e0f99061865417",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道三一左。",
+      "intonation": "end"
+    },
+    {
+      "id": "2db6df18fb9e4e2d50ef6faa",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道三一右。",
+      "intonation": "end"
+    },
+    {
+      "id": "8498b28abf69d01458c856a3",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道三三。",
+      "intonation": "end"
+    },
+    {
+      "id": "dd20e43c798c56ebbcf8611e",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道三四左。",
+      "intonation": "end"
+    },
+    {
+      "id": "5e0ae59d9daedc5a38d45e59",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道三四右。",
+      "intonation": "end"
+    },
+    {
+      "id": "0aa3bbe793ea5f93e2529967",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道三五左。",
+      "intonation": "end"
+    },
+    {
+      "id": "3ea944521cd5cf8ac85880b0",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道三五右。",
+      "intonation": "end"
+    },
+    {
+      "id": "1b4ed3f7cd728033af37cd83",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道三六左。",
+      "intonation": "end"
+    },
+    {
+      "id": "b795486f42aa2e5c976f3dad",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道三六右。",
+      "intonation": "end"
+    },
+    {
+      "id": "a074d705d67a6934f17f43a1",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "沿地面引导滑行，在跑道外等待。",
+      "intonation": "end"
+    },
+    {
+      "id": "3690af4e41a21fc6861b0a49",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "继续进近，检查速度和构型。",
+      "intonation": "end"
+    },
+    {
+      "id": "5df394991412065b16ab3fbe",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "按导航左转返场，准备再次进近。",
+      "intonation": "end"
+    },
+    {
+      "id": "3bfac09b657233857272bb4e",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道零一左。",
+      "intonation": "end"
+    },
+    {
+      "id": "7adcd9b32d7cc716f272a721",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道零二中。",
+      "intonation": "end"
+    },
+    {
+      "id": "ffc485f551a849b761dde77a",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道零二左。",
+      "intonation": "end"
+    },
+    {
+      "id": "c2c49f24a8a0d9eeaa2c26f6",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道零二右。",
+      "intonation": "end"
+    },
+    {
+      "id": "c9878f37b2370c126fb9d56c",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道零四。",
+      "intonation": "end"
+    },
+    {
+      "id": "4676430a2a8fe8aefb96af4d",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道零四左。",
+      "intonation": "end"
+    },
+    {
+      "id": "2722382dc5dd6e86b3863bf5",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道零四右。",
+      "intonation": "end"
+    },
+    {
+      "id": "79f38e4e2b5f10696a783b0d",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道零六。",
+      "intonation": "end"
+    },
+    {
+      "id": "84970352350a1d9ae1d7e17a",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道零六左。",
+      "intonation": "end"
+    },
+    {
+      "id": "adc166e1ceb6aa6a804167ce",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道零六右。",
+      "intonation": "end"
+    },
+    {
+      "id": "5c5e38aafadc9d578eb5e7b0",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道零七。",
+      "intonation": "end"
+    },
+    {
+      "id": "62b69df90584f70989ccc2f5",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道零七左。",
+      "intonation": "end"
+    },
+    {
+      "id": "aefcc7589ce323f5887f0095",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道零七右。",
+      "intonation": "end"
+    },
+    {
+      "id": "aa825eaea5cc3b1381adccc7",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道一一左。",
+      "intonation": "end"
+    },
+    {
+      "id": "dd573e754bdcae18bb711858",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道一三。",
+      "intonation": "end"
+    },
+    {
+      "id": "aaab8b1ed95394c081b9b41e",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道一三左。",
+      "intonation": "end"
+    },
+    {
+      "id": "916a4175385f57226c3e6c4b",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道一三右。",
+      "intonation": "end"
+    },
+    {
+      "id": "82bfd3b54df06941c494238e",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道一五。",
+      "intonation": "end"
+    },
+    {
+      "id": "020537b73d989a1cfc8aabe5",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道一六左。",
+      "intonation": "end"
+    },
+    {
+      "id": "00ed19dff15563d981d26b42",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道一六右。",
+      "intonation": "end"
+    },
+    {
+      "id": "5542336b3066e277a42c5870",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道一七左。",
+      "intonation": "end"
+    },
+    {
+      "id": "c9ffa57b7e2c3c339814915d",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道一七右。",
+      "intonation": "end"
+    },
+    {
+      "id": "138d7ef5aea90391ae89f25a",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道一八左。",
+      "intonation": "end"
+    },
+    {
+      "id": "0e8bfe97aad473de650a16ef",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道一八右。",
+      "intonation": "end"
+    },
+    {
+      "id": "0920636205c6cd4c4cdda319",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道一九右。",
+      "intonation": "end"
+    },
+    {
+      "id": "7c943434443f1cebf37a3eea",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道二零中。",
+      "intonation": "end"
+    },
+    {
+      "id": "bd8853aaf45a14b8fd05a11a",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道二零左。",
+      "intonation": "end"
+    },
+    {
+      "id": "a73b53687e070a658170158f",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道二零右。",
+      "intonation": "end"
+    },
+    {
+      "id": "541a76c3b2b30390f844d8fc",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道二二。",
+      "intonation": "end"
+    },
+    {
+      "id": "cdc9a006447f49d5e67df299",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道二二左。",
+      "intonation": "end"
+    },
+    {
+      "id": "916f42172f4fbcef963cd596",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道二二右。",
+      "intonation": "end"
+    },
+    {
+      "id": "9107b54cc9efc2386568415e",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道二四。",
+      "intonation": "end"
+    },
+    {
+      "id": "29106b6662360b7e58acf1d6",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道二四左。",
+      "intonation": "end"
+    },
+    {
+      "id": "b8235cf0ecc7daf4c2d68561",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道二四右。",
+      "intonation": "end"
+    },
+    {
+      "id": "7a57f60e5b983382ac44a9d2",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道二五。",
+      "intonation": "end"
+    },
+    {
+      "id": "e54ed3ea9c7d86d1c364bed4",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道二五左。",
+      "intonation": "end"
+    },
+    {
+      "id": "a585f8b0cb0b451f785073b8",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道二五右。",
+      "intonation": "end"
+    },
+    {
+      "id": "462ceff386dcd454463baba1",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道二九右。",
+      "intonation": "end"
+    },
+    {
+      "id": "73ae73047ae0c41a0e6a20b9",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道三一。",
+      "intonation": "end"
+    },
+    {
+      "id": "88f516b35741076c9454a4af",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道三一左。",
+      "intonation": "end"
+    },
+    {
+      "id": "d4f40c0509f68f1d0cd58c81",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道三一右。",
+      "intonation": "end"
+    },
+    {
+      "id": "91490b09ce18c8c970e11a96",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道三三。",
+      "intonation": "end"
+    },
+    {
+      "id": "1edab64e0d9017401abb2642",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道三四左。",
+      "intonation": "end"
+    },
+    {
+      "id": "0a81fe061a67dc8763f2c3dc",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道三四右。",
+      "intonation": "end"
+    },
+    {
+      "id": "5e92d0d9b14e6d69423a68e5",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道三五左。",
+      "intonation": "end"
+    },
+    {
+      "id": "82360bf763bf4e11c87fc774",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道三五右。",
+      "intonation": "end"
+    },
+    {
+      "id": "caa60126adf9e6aecc9c0fa3",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道三六左。",
+      "intonation": "end"
+    },
+    {
+      "id": "0379dac50cd50b5edf3aa1c6",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道三六右。",
+      "intonation": "end"
+    },
+    {
+      "id": "954b6e687deae6306f8ce8b7",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "沿地面引导滑行，在跑道外等待。",
+      "intonation": "end"
+    },
+    {
+      "id": "bd4b28e1614bc707ec9dd324",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "继续进近，检查速度和构型。",
+      "intonation": "end"
+    },
+    {
+      "id": "ba05d3d34b1fdba6396ce2b4",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "按导航左转返场，准备再次进近。",
+      "intonation": "end"
+    },
+    {
+      "id": "06cd4b8f36c0c1e4e478eb78",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道零一左。",
+      "intonation": "end"
+    },
+    {
+      "id": "5634102758c7c2bd3ac5c857",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道零二中。",
+      "intonation": "end"
+    },
+    {
+      "id": "f1eca5d003644cd882e1a568",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道零二左。",
+      "intonation": "end"
+    },
+    {
+      "id": "e3f6a5011af68e7ad2468236",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道零二右。",
+      "intonation": "end"
+    },
+    {
+      "id": "8a8477509bcc14ccda7c557c",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道零四。",
+      "intonation": "end"
+    },
+    {
+      "id": "04791c55c6c6722c853d832d",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道零四左。",
+      "intonation": "end"
+    },
+    {
+      "id": "ea90701484b9cc75303cca57",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道零四右。",
+      "intonation": "end"
+    },
+    {
+      "id": "50177a9124f1130fffb5da62",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道零六。",
+      "intonation": "end"
+    },
+    {
+      "id": "df2c11e9ed861e691dbbc12a",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道零六左。",
+      "intonation": "end"
+    },
+    {
+      "id": "72d81956d7e42bc517a1691d",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道零六右。",
+      "intonation": "end"
+    },
+    {
+      "id": "76bae9ac74a4b7cafc44b2a6",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道零七。",
+      "intonation": "end"
+    },
+    {
+      "id": "45b9032234cfd8dbeb95ba57",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道零七左。",
+      "intonation": "end"
+    },
+    {
+      "id": "a9e5e041ab5cdba5c6a074c9",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道零七右。",
+      "intonation": "end"
+    },
+    {
+      "id": "ba51bf078705e50f0c284a34",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道一一左。",
+      "intonation": "end"
+    },
+    {
+      "id": "e3e3ea06659f1241157f451d",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道一三。",
+      "intonation": "end"
+    },
+    {
+      "id": "de83ad398da3bc432f011f93",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道一三左。",
+      "intonation": "end"
+    },
+    {
+      "id": "ed52d894a85b28bf1aa4a633",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道一三右。",
+      "intonation": "end"
+    },
+    {
+      "id": "0023f7e3d277ff740aa689a4",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道一五。",
+      "intonation": "end"
+    },
+    {
+      "id": "812517f89305e9b4098ac288",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道一六左。",
+      "intonation": "end"
+    },
+    {
+      "id": "d113519682b6e7be30340e85",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道一六右。",
+      "intonation": "end"
+    },
+    {
+      "id": "b52ba8e162b3aab742fb35ae",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道一七左。",
+      "intonation": "end"
+    },
+    {
+      "id": "85e2f9a22a37d5fccf3097c3",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道一七右。",
+      "intonation": "end"
+    },
+    {
+      "id": "38bddf772c6ea34b18497ec5",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道一八左。",
+      "intonation": "end"
+    },
+    {
+      "id": "71b879ece165af39cd8f09f3",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道一八右。",
+      "intonation": "end"
+    },
+    {
+      "id": "2d56866ab5d2f2646a540e9d",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道一九右。",
+      "intonation": "end"
+    },
+    {
+      "id": "b778f331c6c6c07fb648b7b6",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道二零中。",
+      "intonation": "end"
+    },
+    {
+      "id": "0eb9d9e6b1040042757d6644",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道二零左。",
+      "intonation": "end"
+    },
+    {
+      "id": "73ff6d2b0d11dc37c5b25754",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道二零右。",
+      "intonation": "end"
+    },
+    {
+      "id": "37212a1132b1cdeaf1ded1ed",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道二二。",
+      "intonation": "end"
+    },
+    {
+      "id": "883358ef1f5099f1d52e0ada",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道二二左。",
+      "intonation": "end"
+    },
+    {
+      "id": "04b5091fc6f696de2d7c2b88",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道二二右。",
+      "intonation": "end"
+    },
+    {
+      "id": "fbaab2521a00f11e814181b1",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道二四。",
+      "intonation": "end"
+    },
+    {
+      "id": "b55679f30b1bac1b4f5ef2fc",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道二四左。",
+      "intonation": "end"
+    },
+    {
+      "id": "505c4498fa372589f04a69b3",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道二四右。",
+      "intonation": "end"
+    },
+    {
+      "id": "b7ce8cf904547a7d1713ba44",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道二五。",
+      "intonation": "end"
+    },
+    {
+      "id": "909683943e874eba31f5d519",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道二五左。",
+      "intonation": "end"
+    },
+    {
+      "id": "f29da7a81229e7311739396e",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道二五右。",
+      "intonation": "end"
+    },
+    {
+      "id": "1dfc1e78c4d6e99ec494c6f0",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道二九右。",
+      "intonation": "end"
+    },
+    {
+      "id": "634ef08331f16665e56ecab1",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道三一。",
+      "intonation": "end"
+    },
+    {
+      "id": "77feb786cc5e9c0a72c15f99",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道三一左。",
+      "intonation": "end"
+    },
+    {
+      "id": "7f693ba74f4c81f2f976f477",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道三一右。",
+      "intonation": "end"
+    },
+    {
+      "id": "dc53e6304d85d3e6ac9c9825",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道三三。",
+      "intonation": "end"
+    },
+    {
+      "id": "87e4415f3e9c45921c9346b5",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道三四左。",
+      "intonation": "end"
+    },
+    {
+      "id": "d250a38cc99af80c591c3590",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道三四右。",
+      "intonation": "end"
+    },
+    {
+      "id": "bd4c2ba0e44539d2844fbb4c",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道三五左。",
+      "intonation": "end"
+    },
+    {
+      "id": "8a3f8be5cd7921dcfedc9f4e",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道三五右。",
+      "intonation": "end"
+    },
+    {
+      "id": "9a3b6dd7b16ec170266fd4e1",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道三六左。",
+      "intonation": "end"
+    },
+    {
+      "id": "a48b00aebea40188bb1ce756",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道三六右。",
+      "intonation": "end"
+    },
+    {
+      "id": "0f99c70454eb6ab8cea4f70c",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "沿地面引导滑行，在跑道外等待。",
+      "intonation": "end"
+    },
+    {
+      "id": "674f20e4a942de2041ded8ff",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "继续进近，检查速度和构型。",
+      "intonation": "end"
+    },
+    {
+      "id": "620aba39da668702fa872b9b",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "按导航左转返场，准备再次进近。",
+      "intonation": "end"
+    },
+    {
+      "id": "aa2aa98d5f0da68ea243d136",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道零一左。",
+      "intonation": "end"
+    },
+    {
+      "id": "6ee37b43f88e87a4f9722437",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道零二中。",
+      "intonation": "end"
+    },
+    {
+      "id": "339be102703d2359e701e749",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道零二左。",
+      "intonation": "end"
+    },
+    {
+      "id": "2a8e66ae3001a9dd60c49fdf",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道零二右。",
+      "intonation": "end"
+    },
+    {
+      "id": "adf2d63a02b74e28dfc74efd",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道零四。",
+      "intonation": "end"
+    },
+    {
+      "id": "bc6d7827a90bba844c5fad68",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道零四左。",
+      "intonation": "end"
+    },
+    {
+      "id": "683ce297c30d60a860fe0dea",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道零四右。",
+      "intonation": "end"
+    },
+    {
+      "id": "cb5c172101ba04ea2fe5a4a8",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道零六。",
+      "intonation": "end"
+    },
+    {
+      "id": "dd947fbdcdbc37f06db420a1",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道零六左。",
+      "intonation": "end"
+    },
+    {
+      "id": "6f68d9d2c4c42f6d8fb52923",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道零六右。",
+      "intonation": "end"
+    },
+    {
+      "id": "6e532c3785f7441778212a42",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道零七。",
+      "intonation": "end"
+    },
+    {
+      "id": "d46b254e1445020bcb9fe325",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道零七左。",
+      "intonation": "end"
+    },
+    {
+      "id": "0588c027acc1b5a6109a3e70",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道零七右。",
+      "intonation": "end"
+    },
+    {
+      "id": "5bc71c6274eecd982185580b",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道一一左。",
+      "intonation": "end"
+    },
+    {
+      "id": "c6e1d20f8c8b4346e6f8e841",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道一三。",
+      "intonation": "end"
+    },
+    {
+      "id": "7f99048dd460beb3ac5fb640",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道一三左。",
+      "intonation": "end"
+    },
+    {
+      "id": "01c5cd1be770d8eae874ee0a",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道一三右。",
+      "intonation": "end"
+    },
+    {
+      "id": "13e939c53e4fb39f4d7f2326",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道一五。",
+      "intonation": "end"
+    },
+    {
+      "id": "dddde68797c20e785ace22e7",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道一六左。",
+      "intonation": "end"
+    },
+    {
+      "id": "59068c3b176de58f342a0f16",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道一六右。",
+      "intonation": "end"
+    },
+    {
+      "id": "88f19fb8147d6358ea9dca3d",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道一七左。",
+      "intonation": "end"
+    },
+    {
+      "id": "04188eff01f4735a70f17d3d",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道一七右。",
+      "intonation": "end"
+    },
+    {
+      "id": "23fde2e228c154035ad899d1",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道一八左。",
+      "intonation": "end"
+    },
+    {
+      "id": "8c024a98d8fe31a50555fa70",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道一八右。",
+      "intonation": "end"
+    },
+    {
+      "id": "4b8e659c39844eea1d7c7676",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道一九右。",
+      "intonation": "end"
+    },
+    {
+      "id": "aac6b1edb815e9665d5e8880",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道二零中。",
+      "intonation": "end"
+    },
+    {
+      "id": "922cb7c42453ecf71bcd380f",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道二零左。",
+      "intonation": "end"
+    },
+    {
+      "id": "a8b1281bcdfd13308c1aba8d",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道二零右。",
+      "intonation": "end"
+    },
+    {
+      "id": "7f9d967b83b41307e09e3bf8",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道二二。",
+      "intonation": "end"
+    },
+    {
+      "id": "14eb02f41198a281f6848449",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道二二左。",
+      "intonation": "end"
+    },
+    {
+      "id": "c8df740365e5527711bdd0d3",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道二二右。",
+      "intonation": "end"
+    },
+    {
+      "id": "7ee44e5724151d8e13cf6187",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道二四。",
+      "intonation": "end"
+    },
+    {
+      "id": "6fa599ed959ad019d699bf41",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道二四左。",
+      "intonation": "end"
+    },
+    {
+      "id": "a93e0a2c71956e2ad31da615",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道二四右。",
+      "intonation": "end"
+    },
+    {
+      "id": "fe309a1f99e7bb2419bc323b",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道二五。",
+      "intonation": "end"
+    },
+    {
+      "id": "a1269fc881b4bc5f09f04d5b",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道二五左。",
+      "intonation": "end"
+    },
+    {
+      "id": "8ed6f7ad1b6e01ad62c6d886",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道二五右。",
+      "intonation": "end"
+    },
+    {
+      "id": "28299fae780be547b4ae1f6d",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道二九右。",
+      "intonation": "end"
+    },
+    {
+      "id": "b7bb408cca2d03a3fc8baf7f",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道三一。",
+      "intonation": "end"
+    },
+    {
+      "id": "5fbba13f2e639435d9f7cc8f",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道三一左。",
+      "intonation": "end"
+    },
+    {
+      "id": "84b0a516c9d3d57cce04ada7",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道三一右。",
+      "intonation": "end"
+    },
+    {
+      "id": "61cd96732ba325f9c5f7447d",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道三三。",
+      "intonation": "end"
+    },
+    {
+      "id": "9fb4533eec081b3cdbfb155c",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道三四左。",
+      "intonation": "end"
+    },
+    {
+      "id": "a7b7a7edd8d9ba5498bfd865",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道三四右。",
+      "intonation": "end"
+    },
+    {
+      "id": "ae701033ae8371443b4aa612",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道三五左。",
+      "intonation": "end"
+    },
+    {
+      "id": "612b593d11a9f81e196b0069",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道三五右。",
+      "intonation": "end"
+    },
+    {
+      "id": "f43f48ea6e0c7f03416c8d5c",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道三六左。",
+      "intonation": "end"
+    },
+    {
+      "id": "877e8687896bb2dc312aea8f",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道三六右。",
+      "intonation": "end"
+    },
+    {
+      "id": "789982e8027af71b78e4b0ac",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "沿地面引导滑行，在跑道外等待。",
+      "intonation": "end"
+    },
+    {
+      "id": "efba3fbc4842dc6954516842",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "继续进近，检查速度和构型。",
+      "intonation": "end"
+    },
+    {
+      "id": "35d3be3d6df0f7054d9c0906",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "按导航左转返场，准备再次进近。",
+      "intonation": "end"
+    },
+    {
+      "id": "7d9f8fe29cb2fbc17f73d404",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道零一左。",
+      "intonation": "end"
+    },
+    {
+      "id": "991db14267e7fb603dcf058d",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道零二中。",
+      "intonation": "end"
+    },
+    {
+      "id": "211574de8da1f4157f793bf1",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道零二左。",
+      "intonation": "end"
+    },
+    {
+      "id": "0262cab0dd08f59b35f02a4b",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道零二右。",
+      "intonation": "end"
+    },
+    {
+      "id": "57ce3d1b38f3054d6bfdb5dd",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道零四。",
+      "intonation": "end"
+    },
+    {
+      "id": "16598ef6bbb8d6899cbb2eaf",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道零四左。",
+      "intonation": "end"
+    },
+    {
+      "id": "af920a526058543fa6b5f92b",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道零四右。",
+      "intonation": "end"
+    },
+    {
+      "id": "870206487bc24b32c5d208c9",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道零六。",
+      "intonation": "end"
+    },
+    {
+      "id": "d09084740d33ea2dc67172da",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道零六左。",
+      "intonation": "end"
+    },
+    {
+      "id": "aa12226f1352259765660ccc",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道零六右。",
+      "intonation": "end"
+    },
+    {
+      "id": "9e530c15ebcf2865afd7f537",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道零七。",
+      "intonation": "end"
+    },
+    {
+      "id": "6d217782cb971cd96fe7c245",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道零七左。",
+      "intonation": "end"
+    },
+    {
+      "id": "4f9571f91be494ad36161eee",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道零七右。",
+      "intonation": "end"
+    },
+    {
+      "id": "2242f9472dd5520efd35a900",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道一一左。",
+      "intonation": "end"
+    },
+    {
+      "id": "95c0f08e0446f040914e15f7",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道一三。",
+      "intonation": "end"
+    },
+    {
+      "id": "12f93a9e582b45b5100dbd13",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道一三左。",
+      "intonation": "end"
+    },
+    {
+      "id": "d5136cfd15ebe26840e4f91f",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道一三右。",
+      "intonation": "end"
+    },
+    {
+      "id": "3b9cc5ac1c924c00252a25de",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道一五。",
+      "intonation": "end"
+    },
+    {
+      "id": "591e9783b06a1e192a98265c",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道一六左。",
+      "intonation": "end"
+    },
+    {
+      "id": "42387e7a1c96cabef2145fa7",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道一六右。",
+      "intonation": "end"
+    },
+    {
+      "id": "9015f405c0c048e8b9262ee0",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道一七左。",
+      "intonation": "end"
+    },
+    {
+      "id": "4968ef37eed1cb090f1848fd",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道一七右。",
+      "intonation": "end"
+    },
+    {
+      "id": "008012332bf7b075d87e2941",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道一八左。",
+      "intonation": "end"
+    },
+    {
+      "id": "7bdd61c84c386938cff58ba1",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道一八右。",
+      "intonation": "end"
+    },
+    {
+      "id": "6148ab41ca5a6b7ecb48d95b",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道一九右。",
+      "intonation": "end"
+    },
+    {
+      "id": "2a7270f175a335e6293cfe79",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道二零中。",
+      "intonation": "end"
+    },
+    {
+      "id": "4de825754d10cfa1ab1a9336",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道二零左。",
+      "intonation": "end"
+    },
+    {
+      "id": "08df34dcd81402b2adadb2a9",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道二零右。",
+      "intonation": "end"
+    },
+    {
+      "id": "57ef60323a714271d188f1f2",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道二二。",
+      "intonation": "end"
+    },
+    {
+      "id": "15abdd7962ad3565eb561940",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道二二左。",
+      "intonation": "end"
+    },
+    {
+      "id": "2ddfb8a04c582aa3662e82a8",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道二二右。",
+      "intonation": "end"
+    },
+    {
+      "id": "99acbd7b7d5ab6b6d7d5e38d",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道二四。",
+      "intonation": "end"
+    },
+    {
+      "id": "15e7f06bee7bdbc0df195f6c",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道二四左。",
+      "intonation": "end"
+    },
+    {
+      "id": "abdb47c665ead647f4133145",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道二四右。",
+      "intonation": "end"
+    },
+    {
+      "id": "f22e88eb777b13851340722e",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道二五。",
+      "intonation": "end"
+    },
+    {
+      "id": "ee93024adcc99c464112abda",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道二五左。",
+      "intonation": "end"
+    },
+    {
+      "id": "5d7419748c58bd96455e719e",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道二五右。",
+      "intonation": "end"
+    },
+    {
+      "id": "117a92197ce074e4896a0ea7",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道二九右。",
+      "intonation": "end"
+    },
+    {
+      "id": "39d5250dcd5d9fa84707975b",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道三一。",
+      "intonation": "end"
+    },
+    {
+      "id": "d9c3bcd11bfd72deef76fcd7",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道三一左。",
+      "intonation": "end"
+    },
+    {
+      "id": "3e944308dad013c926e70f73",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道三一右。",
+      "intonation": "end"
+    },
+    {
+      "id": "c74c059107b18eb4d0e08839",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道三三。",
+      "intonation": "end"
+    },
+    {
+      "id": "ad847e864beb648293365117",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道三四左。",
+      "intonation": "end"
+    },
+    {
+      "id": "47cc7cb87365eeea28cce33d",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道三四右。",
+      "intonation": "end"
+    },
+    {
+      "id": "9a890968ec809870a3efd632",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道三五左。",
+      "intonation": "end"
+    },
+    {
+      "id": "b99263aac3ef0960e635df94",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道三五右。",
+      "intonation": "end"
+    },
+    {
+      "id": "6227d84ea412040ca4630e2c",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道三六左。",
+      "intonation": "end"
+    },
+    {
+      "id": "27491c3b17bfa22ab578f933",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道三六右。",
+      "intonation": "end"
+    },
+    {
+      "id": "0396d6e68847572788145ea2",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Taxi via the marked route. Holding short.",
+      "intonation": "end"
+    },
+    {
+      "id": "5ab2608f428e4bc56c95fa42",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Stopped at the runway holding point.",
+      "intonation": "end"
+    },
+    {
+      "id": "65c25e8fa025d76d6c00f7a7",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Line up and wait.",
+      "intonation": "end"
+    },
+    {
+      "id": "6c79b6a329e7e507ee0d3d1f",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Approaching the runway.",
+      "intonation": "end"
+    },
+    {
+      "id": "0ba6cd346466bcfacc872c6c",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Left turn for another approach.",
+      "intonation": "end"
+    },
+    {
+      "id": "9a7810ee84d5ffb5d0a67f83",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "On final.",
+      "intonation": "end"
+    },
+    {
+      "id": "c07bc23fcfdd2e296041ecb1",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "On base.",
+      "intonation": "end"
+    },
+    {
+      "id": "37a3b49c23a27dc2e407328d",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway zero one left.",
+      "intonation": "end"
+    },
+    {
+      "id": "62ecf399fc4c405efdfc302e",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway zero two center.",
+      "intonation": "end"
+    },
+    {
+      "id": "b63c3129baa7b498235b1659",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway zero four left.",
+      "intonation": "end"
+    },
+    {
+      "id": "179b2aff6c0424c241893272",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway zero four right.",
+      "intonation": "end"
+    },
+    {
+      "id": "ec8762942af7563dbcb27c53",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway zero six.",
+      "intonation": "end"
+    },
+    {
+      "id": "b40fd320228e978e3cc3a05c",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway zero six left.",
+      "intonation": "end"
+    },
+    {
+      "id": "36081434e9bc1d39751f1d07",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway zero seven left.",
+      "intonation": "end"
+    },
+    {
+      "id": "ceb256db6a62c44fde95d888",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway zero seven right.",
+      "intonation": "end"
+    },
+    {
+      "id": "7d8d31d1d9855acbe3e51ec3",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway one one left.",
+      "intonation": "end"
+    },
+    {
+      "id": "a8ec3560f172e9daaddd79b6",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway one three.",
+      "intonation": "end"
+    },
+    {
+      "id": "1619ac30dc91a86f2fd4d690",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway one three left.",
+      "intonation": "end"
+    },
+    {
+      "id": "96a394b7561ba5ad5be04ea8",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway one three right.",
+      "intonation": "end"
+    },
+    {
+      "id": "8c09fd78d086f3142576fd28",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway one five.",
+      "intonation": "end"
+    },
+    {
+      "id": "c8fe142cf7798ad14896e269",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway one six left.",
+      "intonation": "end"
+    },
+    {
+      "id": "cdccde389c5ce28bc67d8100",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway one six right.",
+      "intonation": "end"
+    },
+    {
+      "id": "f655c87b8049d7bf39c54b66",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway one eight left.",
+      "intonation": "end"
+    },
+    {
+      "id": "ade5c76cb6120738d16065ca",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway one nine right.",
+      "intonation": "end"
+    },
+    {
+      "id": "89398f90e875833b81e367a5",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway two zero center.",
+      "intonation": "end"
+    },
+    {
+      "id": "f628f8da63f0367dc44453c8",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway two zero left.",
+      "intonation": "end"
+    },
+    {
+      "id": "11ff872705b27c1baa5df21b",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway two zero right.",
+      "intonation": "end"
+    },
+    {
+      "id": "52a127b6d2624f4c5affd7e9",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway two two.",
+      "intonation": "end"
+    },
+    {
+      "id": "307fe7a4d47b8fbc134cd1e2",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway two two left.",
+      "intonation": "end"
+    },
+    {
+      "id": "b097d50263326ee15f4ecccb",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway two four.",
+      "intonation": "end"
+    },
+    {
+      "id": "fe82d1e0683c221bc925e22c",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway two four left.",
+      "intonation": "end"
+    },
+    {
+      "id": "2387436b0051dc687c332d1a",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway two four right.",
+      "intonation": "end"
+    },
+    {
+      "id": "f66c42a8ac1bfa276980768c",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway two five.",
+      "intonation": "end"
+    },
+    {
+      "id": "4250b650f9f251dc888fe4d0",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway two five left.",
+      "intonation": "end"
+    },
+    {
+      "id": "5b8f9081fb9371b36cbf3fc6",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway two nine right.",
+      "intonation": "end"
+    },
+    {
+      "id": "1ceba64bce52e1f34bd2e3c8",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway three one.",
+      "intonation": "end"
+    },
+    {
+      "id": "9e02f319ab11c5f7fe76c82b",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway three one left.",
+      "intonation": "end"
+    },
+    {
+      "id": "0fe8b07b0c91360d014ca066",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway three one right.",
+      "intonation": "end"
+    },
+    {
+      "id": "fddeb63d12f43e84db182f8c",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway three three.",
+      "intonation": "end"
+    },
+    {
+      "id": "c0e3b144c3aee7630b0260db",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway three four left.",
+      "intonation": "end"
+    },
+    {
+      "id": "29a4bb9859cfc8651bd330ca",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway three four right.",
+      "intonation": "end"
+    },
+    {
+      "id": "4b3202edd0f5fae55ab3d80e",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway three five left.",
+      "intonation": "end"
+    },
+    {
+      "id": "b4fc431e85d354fced65829a",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway three five right.",
+      "intonation": "end"
+    },
+    {
+      "id": "3de69e75893f4dbb3a6cb504",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway three six left.",
+      "intonation": "end"
+    },
+    {
+      "id": "5c409d00f6962840e602c372",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway three six right.",
+      "intonation": "end"
+    },
+    {
+      "id": "6b64ebb0be14b5825697e10c",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Taxi via the marked route. Hold short.",
+      "intonation": "end"
+    },
+    {
+      "id": "650a9e72c3e716f85643aa3a",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Continue approach. Check speed and configuration.",
+      "intonation": "end"
+    },
+    {
+      "id": "8b7806eeb9ac2340bc8196c1",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Turn left following navigation for another approach.",
+      "intonation": "end"
+    },
+    {
+      "id": "151260b94615df9df80b3aba",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway zero one left.",
+      "intonation": "end"
+    },
+    {
+      "id": "696a212e25d555d1b04f7739",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway zero two center.",
+      "intonation": "end"
+    },
+    {
+      "id": "fbae27967b34c351746b6509",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway zero four left.",
+      "intonation": "end"
+    },
+    {
+      "id": "b531fd54da673a2c06f1f2a4",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway zero four right.",
+      "intonation": "end"
+    },
+    {
+      "id": "01c5b6473e7689767a69eb44",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway zero six.",
+      "intonation": "end"
+    },
+    {
+      "id": "6bca2b53f4fd4b842c3a7be9",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway zero six left.",
+      "intonation": "end"
+    },
+    {
+      "id": "7ece92ca9b4e3bef4490ae2b",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway zero seven left.",
+      "intonation": "end"
+    },
+    {
+      "id": "9fc17b1cb890e962af9f583e",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway zero seven right.",
+      "intonation": "end"
+    },
+    {
+      "id": "7e3bf19ceac85962eaf44bbb",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway one one left.",
+      "intonation": "end"
+    },
+    {
+      "id": "01fa899dc429866fffb205e3",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway one three.",
+      "intonation": "end"
+    },
+    {
+      "id": "3e804d02e7047b43d7ef8e4a",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway one three left.",
+      "intonation": "end"
+    },
+    {
+      "id": "615cc1c938a0b8c07863e758",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway one three right.",
+      "intonation": "end"
+    },
+    {
+      "id": "0de3c27b6ddf45707f6692a2",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway one five.",
+      "intonation": "end"
+    },
+    {
+      "id": "4017dad2809329676fbc8108",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway one six left.",
+      "intonation": "end"
+    },
+    {
+      "id": "689ec60f334d206fe024d2df",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway one six right.",
+      "intonation": "end"
+    },
+    {
+      "id": "2f44c83ba6bcc12185342dde",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway one eight left.",
+      "intonation": "end"
+    },
+    {
+      "id": "e566c0ff3bbe1bc77672e17b",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway one nine right.",
+      "intonation": "end"
+    },
+    {
+      "id": "bd8b081c2d879bb59ec2db7d",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway two zero center.",
+      "intonation": "end"
+    },
+    {
+      "id": "15009d189b11ed02ae396506",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway two zero left.",
+      "intonation": "end"
+    },
+    {
+      "id": "6c712069f927e27585d88c73",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway two zero right.",
+      "intonation": "end"
+    },
+    {
+      "id": "7b3bda4b3f731c5a18962f48",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway two two.",
+      "intonation": "end"
+    },
+    {
+      "id": "d52f9201203fce3847a5155f",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway two two left.",
+      "intonation": "end"
+    },
+    {
+      "id": "79e64e47b208a910c01823a2",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway two four.",
+      "intonation": "end"
+    },
+    {
+      "id": "14e6743dd5077195c3953a7f",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway two four left.",
+      "intonation": "end"
+    },
+    {
+      "id": "1077ce9a8bb0cbc7e4901ec3",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway two four right.",
+      "intonation": "end"
+    },
+    {
+      "id": "e709f5eae87a75c5d55d2188",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway two five.",
+      "intonation": "end"
+    },
+    {
+      "id": "2453ff93a4fb637293f46779",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway two five left.",
+      "intonation": "end"
+    },
+    {
+      "id": "c4d17399bdcdb6e9f040abbb",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway two nine right.",
+      "intonation": "end"
+    },
+    {
+      "id": "37af749068b298eb643881e5",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway three one.",
+      "intonation": "end"
+    },
+    {
+      "id": "42225eb77aceec21af46512f",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway three one left.",
+      "intonation": "end"
+    },
+    {
+      "id": "6b86083eb9b009dd889b5993",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway three one right.",
+      "intonation": "end"
+    },
+    {
+      "id": "c8d3d92e4501a6e187a45b05",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway three three.",
+      "intonation": "end"
+    },
+    {
+      "id": "c2422b1fd354b120180aeef5",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway three four left.",
+      "intonation": "end"
+    },
+    {
+      "id": "17a85d440a17ffec3fda24a7",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway three four right.",
+      "intonation": "end"
+    },
+    {
+      "id": "b989ee9da276d32abded98e1",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway three five left.",
+      "intonation": "end"
+    },
+    {
+      "id": "2cb3a2b59bf5c493eb7df033",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway three five right.",
+      "intonation": "end"
+    },
+    {
+      "id": "12f9494dd99b87be57cc330d",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway three six left.",
+      "intonation": "end"
+    },
+    {
+      "id": "1ee982533569c8c79f01954a",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway three six right.",
+      "intonation": "end"
+    }
+  ],
+  "reused": {
+    "1235842d3c15538cf4e8a5be": {
+      "file": "assets/radio/phrases/v1/1235842d3c15538cf4e8a5be-3498e12c6f66.wav",
+      "sha256": "3498e12c6f666ba508610cb7655bf8ab9c4cd0f3063cd3a4eff8dc98c112d001",
+      "text": "云际三二零，",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "duration": 0.945,
+      "frames": 22680,
+      "bytes": 45404,
+      "peak": 0.773895263671875,
+      "rms": 0.11591655597177088,
+      "source": {
+        "file": "assets/radio/pilots/e/lga-preparation-0-clean-dabf4385bbb9b0e8.mp3",
+        "sha256": "dabf4385bbb9b0e813daef2761dede5601c173d6a9d054491f91881e71c269bd",
+        "clip": "lga-preparation-0",
+        "start": 0.9964166666666666,
+        "end": 2.022875
+      }
+    },
+    "603e6b72c0eda8adfce46a73": {
+      "file": "assets/radio/phrases/v1/603e6b72c0eda8adfce46a73-f471b81c8c46.wav",
+      "sha256": "f471b81c8c4675124dceec36c42f4f15c1da93ae7cbf672d16144262d72e0fb1",
+      "text": "五边。",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "duration": 0.354875,
+      "frames": 8517,
+      "bytes": 17078,
+      "peak": 0.59649658203125,
+      "rms": 0.09673730080340852,
+      "source": {
+        "file": "assets/radio/pilots/e/final-0-clean-b576cbb5ae6dbcea.mp3",
+        "sha256": "b576cbb5ae6dbcea110d3302e6c734c25b88f1cee39f4aaf6030cd7a88eb6a56",
+        "clip": "final-0",
+        "start": 1.0258333333333334,
+        "end": 1.3807083333333334
+      }
+    },
+    "7dbf087873c931375c09495c": {
+      "file": "assets/radio/phrases/v1/7dbf087873c931375c09495c-4704c978dc54.wav",
+      "sha256": "4704c978dc54ff98abea24a813be0f1668e31e6b2e6985dbd09f3328e31ba374",
+      "text": "四边。",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "duration": 0.43066666666666664,
+      "frames": 10336,
+      "bytes": 20716,
+      "peak": 0.470428466796875,
+      "rms": 0.1091144743028888,
+      "source": {
+        "file": "assets/radio/pilots/e/base-0-clean-72ebb2db3ca74fed.mp3",
+        "sha256": "72ebb2db3ca74fedb06eebe13d0583e893c19a6419b2217d624522940ffab66e",
+        "clip": "base-0",
+        "start": 1.201125,
+        "end": 1.6317916666666668
+      }
+    },
+    "acc34452d78e12f2f5cb6ef1": {
+      "file": "assets/radio/phrases/v1/acc34452d78e12f2f5cb6ef1-3959652b2d82.wav",
+      "sha256": "3959652b2d82cb9018710416ffb557f43d4b0d86e5ce02bb916ec440bb302517",
+      "text": "云际三二零，",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "duration": 0.915,
+      "frames": 21960,
+      "bytes": 43964,
+      "peak": 0.7554931640625,
+      "rms": 0.13978539198348494,
+      "source": {
+        "file": "assets/radio/pilots/g/lga-preparation-0-clean-e03a580dfe1b7079.mp3",
+        "sha256": "e03a580dfe1b707989457c10e49a7113dec293f8ee3827268685bd6e6ee33468",
+        "clip": "lga-preparation-0",
+        "start": 1.0869583333333332,
+        "end": 2.244083333333333
+      }
+    },
+    "2a365127cdc4c4c5562556ed": {
+      "file": "assets/radio/phrases/v1/2a365127cdc4c4c5562556ed-4abb0c3f8081.wav",
+      "sha256": "4abb0c3f80813a5fc7e178b67630868182875f432c758b9a6cb1231c03ae9817",
+      "text": "五边。",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "duration": 0.39941666666666664,
+      "frames": 9586,
+      "bytes": 19216,
+      "peak": 0.522430419921875,
+      "rms": 0.09440022737068587,
+      "source": {
+        "file": "assets/radio/pilots/g/final-0-clean-b4d603095d133051.mp3",
+        "sha256": "b4d603095d133051258156005729b9869e64b4bc731b56cb83e75c481144fa87",
+        "clip": "final-0",
+        "start": 1.1795416666666667,
+        "end": 1.6189583333333333
+      }
+    },
+    "a7dcd712310b23051a3fa78a": {
+      "file": "assets/radio/phrases/manual-v1/a7dcd712310b23051a3fa78a-22024a29f478.wav",
+      "sha256": "22024a29f47896677254d9e46b7e2a191ee55914be33413c3935bf47a14abf17",
+      "text": "四边。",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "intonation": "end",
+      "duration": 0.454375,
+      "frames": 10905,
+      "bytes": 21854,
+      "peak": 0.65655517578125,
+      "rms": 0.09357587734871027,
+      "source": {
+        "file": "assets/radio/pilots/g/base-0-clean-c17203dabf7bb8a5.mp3",
+        "sha256": "c17203dabf7bb8a5247db12879b89a1f4cb88bcdf28e483153f1988aa1b0743c",
+        "clip": "base-0",
+        "start": 1.1845,
+        "end": 1.638875,
+        "startFrame": 28428,
+        "endFrame": 39333,
+        "sampleRate": 24000,
+        "pcmSHA256": "2213816b38848a7139790b6c2584bb7af9c1fcc10a3efef1fc551e00c69dccfa",
+        "approval": "radio-manual-review-v1",
+        "review": {
+          "datasetVersion": "a19d6b31f99aac94c37a0925",
+          "id": "61c0bf0d9f12c07d548b",
+          "revision": 3,
+          "recordSHA256": "21df416e7b7b33b0d49387275a4d2c6511a5e63bf42f755356c4773c5ba54450"
+        }
+      }
+    },
+    "50b044af532cddcb6feeb618": {
+      "file": "assets/radio/phrases/v1/50b044af532cddcb6feeb618-1e9d4da1661b.wav",
+      "sha256": "1e9d4da1661b05557d729b8d0937fa2168fd0f5a6c5f7035e8c2262d842b0606",
+      "text": "云际三二零，",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "duration": 0.915,
+      "frames": 21960,
+      "bytes": 43964,
+      "peak": 0.623992919921875,
+      "rms": 0.13096246992748595,
+      "source": {
+        "file": "assets/radio/phrases/donors/0f462bb4fc96a72bd5d654e5.wav",
+        "sha256": "0f462bb4fc96a72bd5d654e5bb45d61603d7b0253aa021009e2f69f94d8553d0",
+        "clip": "zh-lga-pilot-320",
+        "start": 1.1179583333333334,
+        "end": 2.0425,
+        "approval": "radio-phrase-audition"
+      }
+    },
+    "f3b97bffb178f59cafef9f72": {
+      "file": "assets/radio/phrases/v1/f3b97bffb178f59cafef9f72-ebaeb2f895d1.wav",
+      "sha256": "ebaeb2f895d1c183fb35764949ea9477d0cd7565dda6e01b0126355d3df89f1e",
+      "text": "五边。",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "duration": 0.47983333333333333,
+      "frames": 11516,
+      "bytes": 23076,
+      "peak": 0.731842041015625,
+      "rms": 0.14430757635233957,
+      "source": {
+        "file": "assets/radio/pilots/h/final-0-clean-6ca182574f342846.mp3",
+        "sha256": "6ca182574f34284632342ce841a303b27709c501587c287d5d047d4b65f3b66c",
+        "clip": "final-0",
+        "start": 1.3635833333333334,
+        "end": 1.8584166666666666
+      }
+    },
+    "e6e2a851cc0e53098bd2161b": {
+      "file": "assets/radio/phrases/v1/e6e2a851cc0e53098bd2161b-67a32f52c2c1.wav",
+      "sha256": "67a32f52c2c11bce7dc42c0cb49f5b6ad0c010d4065afba1415d8ddadc2fd2fb",
+      "text": "四边。",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "duration": 0.4498333333333333,
+      "frames": 10796,
+      "bytes": 21636,
+      "peak": 0.651153564453125,
+      "rms": 0.1356140125085882,
+      "source": {
+        "file": "assets/radio/pilots/h/base-0-clean-1773deb50656a368.mp3",
+        "sha256": "1773deb50656a368a6bc387174f7cf12cbae69233f8117ae4fffab6827498a90",
+        "clip": "base-0",
+        "start": 1.0433333333333332,
+        "end": 1.6281666666666668
+      }
+    },
+    "1f55f8433dea3c8290fc17d4": {
+      "file": "assets/radio/phrases/v1/1f55f8433dea3c8290fc17d4-7fceda4c7952.wav",
+      "sha256": "7fceda4c7952fecfa1dee1436e81e966f52620973662cc1aa4bc1d1e029bdad5",
+      "text": "云际三二零，",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "duration": 1.2897916666666667,
+      "frames": 30955,
+      "bytes": 61954,
+      "peak": 0.487030029296875,
+      "rms": 0.10912910323623054,
+      "source": {
+        "file": "assets/radio/pilots/j/lga-preparation-0-clean-ffdf97612251babb.mp3",
+        "sha256": "ffdf97612251babbc6e93988841e3115be12e53df9b9622b9d723a2516f6cac9",
+        "clip": "lga-preparation-0",
+        "start": 1.145,
+        "end": 2.4347916666666665
+      }
+    },
+    "5a524dfe71536b90ea5ce2ac": {
+      "file": "assets/radio/phrases/v1/5a524dfe71536b90ea5ce2ac-cbd2e26b2400.wav",
+      "sha256": "cbd2e26b2400383fb1e9ea8d3fa86f8877559e212f1204863e450bd68e341083",
+      "text": "五边。",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "duration": 0.5095,
+      "frames": 12228,
+      "bytes": 24500,
+      "peak": 0.53076171875,
+      "rms": 0.11258218776113436,
+      "source": {
+        "file": "assets/radio/pilots/j/final-0-clean-1ab1d050dc1a3334.mp3",
+        "sha256": "1ab1d050dc1a3334ffce1ea0ba36ec38d22d19acd952e212818cffffecb86203",
+        "clip": "final-0",
+        "start": 1.3589166666666668,
+        "end": 1.8684166666666666
+      }
+    },
+    "6d9b66bfc7411a0315753c0e": {
+      "file": "assets/radio/phrases/v1/6d9b66bfc7411a0315753c0e-4ca1c3cd60f5.wav",
+      "sha256": "4ca1c3cd60f52a38e9bc6cfcd499211d203cef4161113e7c6e1b87e33213c861",
+      "text": "四边。",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "duration": 0.5599166666666666,
+      "frames": 13438,
+      "bytes": 26920,
+      "peak": 0.4290771484375,
+      "rms": 0.08797602370563583,
+      "source": {
+        "file": "assets/radio/pilots/j/base-0-clean-c978c18c4e86baa1.mp3",
+        "sha256": "c978c18c4e86baa157f2fa565a492a931f6a7721db9481baa13d0ab52c31d01e",
+        "clip": "base-0",
+        "start": 1.49775,
+        "end": 2.0676666666666668
+      }
+    },
+    "821118dc33c9193e76ece8be": {
+      "file": "assets/radio/phrases/v1/821118dc33c9193e76ece8be-0eba284e3755.wav",
+      "sha256": "0eba284e3755fd5a07aefc107ad0b4e3b1dfc8da207cd7e2b34ed15b5d2a3748",
+      "text": "云际三二零，",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "duration": 0.91,
+      "frames": 21840,
+      "bytes": 43724,
+      "peak": 0.50738525390625,
+      "rms": 0.14055520718971995,
+      "source": {
+        "file": "assets/radio/pilots/xiaoxiao/lga-preparation-0-clean-87c89a98018a8db8.mp3",
+        "sha256": "87c89a98018a8db87090f8d001b6ad7df1fe9db328e6168eb31a188876c02341",
+        "clip": "lga-preparation-0",
+        "start": 1.0597916666666667,
+        "end": 2.142916666666667
+      }
+    },
+    "05fab42f0097eefe59599bf0": {
+      "file": "assets/radio/phrases/manual-v1/05fab42f0097eefe59599bf0-2b54d67628a0.wav",
+      "sha256": "2b54d67628a08c90f869529c8dd356af396311b77d96ef8fd439dde2783e782d",
+      "text": "五边。",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "intonation": "end",
+      "duration": 0.375125,
+      "frames": 9003,
+      "bytes": 18050,
+      "peak": 0.4566650390625,
+      "rms": 0.09818468449545419,
+      "source": {
+        "file": "assets/radio/pilots/xiaoxiao/final-0-clean-5db76be9ee4cd288.mp3",
+        "sha256": "5db76be9ee4cd28802511ce4e1a1e888b06960968f260b51af4fc894ce4144c0",
+        "clip": "final-0",
+        "start": 1.0035,
+        "end": 1.378625,
+        "startFrame": 24084,
+        "endFrame": 33087,
+        "sampleRate": 24000,
+        "pcmSHA256": "87013eb0ee13ef2e0dda75e5f371dd5869346ff578bf45f7ce515e64dc192b92",
+        "approval": "radio-manual-review-v1",
+        "review": {
+          "datasetVersion": "a19d6b31f99aac94c37a0925",
+          "id": "76e28f272f4c422ac7fa",
+          "revision": 2,
+          "recordSHA256": "f3571fe55483a3f55994a8a4e7fe53f0b0b65a0f70cba2f25b8f1f1327a92ba4"
+        }
+      }
+    },
+    "5ac13a422be9f495a26c34c6": {
+      "file": "assets/radio/phrases/v1/5ac13a422be9f495a26c34c6-c2cd056c7f1e.wav",
+      "sha256": "c2cd056c7f1e43240f1788664a654ff1a9001bb2933fb53522ec2b299e011cf8",
+      "text": "四边。",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "duration": 0.400875,
+      "frames": 9621,
+      "bytes": 19286,
+      "peak": 0.54400634765625,
+      "rms": 0.11133616315502792,
+      "source": {
+        "file": "assets/radio/pilots/xiaoxiao/base-0-clean-d2ad91591142909d.mp3",
+        "sha256": "d2ad91591142909d8142b04be8909ddae7e8cbeea8d07ba9d267af12dc86d88b",
+        "clip": "base-0",
+        "start": 1.0069583333333334,
+        "end": 1.4328333333333334
+      }
+    },
+    "438816cade29ee9ac9415924": {
+      "file": "assets/radio/phrases/v1/438816cade29ee9ac9415924-fa75356ed0b2.wav",
+      "sha256": "fa75356ed0b243dffff6d1203e4d32186a6c6e256b779d0dcab28fff0393264c",
+      "text": "云际三二零，",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "duration": 0.925,
+      "frames": 22200,
+      "bytes": 44444,
+      "peak": 0.795196533203125,
+      "rms": 0.14239933773709187,
+      "source": {
+        "file": "assets/radio/phrases/donors/220262a0c41f871eb5bd25eb.wav",
+        "sha256": "220262a0c41f871eb5bd25eb866416b44663409398789a6d30f6bcab8b2b2174",
+        "clip": "zh-lga-tower-320",
+        "start": 0,
+        "end": 1.085,
+        "approval": "radio-phrase-audition"
+      }
+    },
+    "94eac598130ed576e5196aa9": {
+      "file": "assets/radio/phrases/v1/94eac598130ed576e5196aa9-4afda80a8a0c.wav",
+      "sha256": "4afda80a8a0c5189c0598c2f674f4293eb01d688c624b81ed44637dc140e85c8",
+      "text": "进跑道等待。",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "duration": 0.5426666666666666,
+      "frames": 13024,
+      "bytes": 26092,
+      "peak": 0.73309326171875,
+      "rms": 0.1019356493902766,
+      "source": {
+        "file": "assets/radio/pilots/e/lga-lineup-0-c03a9f2d23cfbcb5.mp3",
+        "sha256": "c03a9f2d23cfbcb5b21788c43c465bd7047b511cdb193c31ae4dc30dd60c50bd",
+        "clip": "lga-lineup-0",
+        "start": 1.8017083333333332,
+        "end": 2.344375
+      }
+    },
+    "cab31e23ec23f5d04ff6dd3a": {
+      "file": "assets/radio/phrases/v1/cab31e23ec23f5d04ff6dd3a-4b876a2c91a7.wav",
+      "sha256": "4b876a2c91a796d6974a1b079956423d90c718531111e982c922c32e63d9543a",
+      "text": "可以起飞。",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "duration": 0.505,
+      "frames": 12120,
+      "bytes": 24284,
+      "peak": 0.50616455078125,
+      "rms": 0.09750709619165418,
+      "source": {
+        "file": "assets/radio/phrases/donors/220262a0c41f871eb5bd25eb.wav",
+        "sha256": "220262a0c41f871eb5bd25eb866416b44663409398789a6d30f6bcab8b2b2174",
+        "clip": "zh-lga-tower-320",
+        "start": 2.524958333333333,
+        "end": 3.0302083333333334,
+        "approval": "radio-phrase-audition"
+      }
+    },
+    "ede81370fc6f5507a45287d4": {
+      "file": "assets/radio/phrases/v1/ede81370fc6f5507a45287d4-7da206cc5172.wav",
+      "sha256": "7da206cc517228cb2bf864add10c5efcda20752db4990ec1039c419e3f14ee9e",
+      "text": "可以着陆。",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "duration": 0.479875,
+      "frames": 11517,
+      "bytes": 23078,
+      "peak": 0.525665283203125,
+      "rms": 0.10658684064920873,
+      "source": {
+        "file": "assets/radio/pilots/e/lga-final-1-182e96b540a307d9.mp3",
+        "sha256": "182e96b540a307d9a2ae3d6f1a58e22696e33fa751ce44e5b71063f651a5f6e0",
+        "clip": "lga-final-1",
+        "start": 1.4790833333333333,
+        "end": 1.9589583333333334
+      }
+    },
+    "556a21ce9f849f41151dc27f": {
+      "file": "assets/radio/phrases/v1/556a21ce9f849f41151dc27f-d7b052491911.wav",
+      "sha256": "d7b052491911b17a9e3cc70ba211de836ca33ee77614b160a1a85d792ca8884d",
+      "text": "云际三二零，",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "duration": 1.19,
+      "frames": 28560,
+      "bytes": 57164,
+      "peak": 0.757659912109375,
+      "rms": 0.13120291982945873,
+      "source": {
+        "file": "assets/radio/pilots/g/circuit-takeoff-0-33fbcb0b9f5c3854.mp3",
+        "sha256": "33fbcb0b9f5c38544618e6c2df389b7b41860b6ddbe92ed0e043deba49a9c020",
+        "clip": "circuit-takeoff-0",
+        "start": 0,
+        "end": 1.3222083333333334
+      }
+    },
+    "11f8b88b6a7ade2bf9f50675": {
+      "file": "assets/radio/phrases/v1/11f8b88b6a7ade2bf9f50675-7a5da9b3115a.wav",
+      "sha256": "7a5da9b3115a5816beec2ac170bcd61c3ab40ad41ec8fab92cae1bf7c8212010",
+      "text": "进跑道等待。",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "duration": 0.6906666666666667,
+      "frames": 16576,
+      "bytes": 33196,
+      "peak": 0.666412353515625,
+      "rms": 0.10412798926752757,
+      "source": {
+        "file": "assets/radio/pilots/g/lga-lineup-0-662613bcfc894404.mp3",
+        "sha256": "662613bcfc89440446bc48430cda805b46c97a4534900d2c90960077be3c6b61",
+        "clip": "lga-lineup-0",
+        "start": 1.8005416666666667,
+        "end": 2.4912083333333332
+      }
+    },
+    "3b60a9fef472501090674b42": {
+      "file": "assets/radio/phrases/v1/3b60a9fef472501090674b42-a3495373bb2e.wav",
+      "sha256": "a3495373bb2e90e2c2d91afbb4ec6060f0f3d23173dbb68cc2e3f6366ecca614",
+      "text": "可以起飞。",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "duration": 1.12,
+      "frames": 26880,
+      "bytes": 53804,
+      "peak": 0.660003662109375,
+      "rms": 0.09390617861170937,
+      "source": {
+        "file": "assets/radio/pilots/g/circuit-takeoff-0-33fbcb0b9f5c3854.mp3",
+        "sha256": "33fbcb0b9f5c38544618e6c2df389b7b41860b6ddbe92ed0e043deba49a9c020",
+        "clip": "circuit-takeoff-0",
+        "start": 2.1338333333333335,
+        "end": 3.2971666666666666
+      }
+    },
+    "08aa19d3619875047462ff31": {
+      "file": "assets/radio/phrases/v1/08aa19d3619875047462ff31-5f202a7a9ea6.wav",
+      "sha256": "5f202a7a9ea62eb5a419c858652e7b95a86b37c30f0c50c8b91a743fcb58bccc",
+      "text": "可以着陆。",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "duration": 0.4219583333333333,
+      "frames": 10127,
+      "bytes": 20298,
+      "peak": 0.40692138671875,
+      "rms": 0.07797227136275352,
+      "source": {
+        "file": "assets/radio/pilots/g/lga-final-1-e94db25703cec585.mp3",
+        "sha256": "e94db25703cec585c06ce47927206dc815ab6328679b29d4ee103db6e82b6b64",
+        "clip": "lga-final-1",
+        "start": 2.069375,
+        "end": 2.4913333333333334
+      }
+    },
+    "b9229b15a671287d79a33581": {
+      "file": "assets/radio/phrases/v1/b9229b15a671287d79a33581-42e826a76bf4.wav",
+      "sha256": "42e826a76bf4a001cc9fb281d36f6c0c3d6cc7534330de0fc247394e8e1deeab",
+      "text": "云际三二零，",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "duration": 0.935,
+      "frames": 22440,
+      "bytes": 44924,
+      "peak": 0.75048828125,
+      "rms": 0.13561661026043229,
+      "source": {
+        "file": "assets/radio/pilots/h/lga-takeoff-0-f4f3389e188116ec.mp3",
+        "sha256": "f4f3389e188116ec101a850fd22483948285ad1cb6c501ef6233a6fe77005a3e",
+        "clip": "lga-takeoff-0",
+        "start": 0,
+        "end": 0.9395
+      }
+    },
+    "1d4f459a844ac6a659d860ee": {
+      "file": "assets/radio/phrases/v1/1d4f459a844ac6a659d860ee-71bd75a72a7f.wav",
+      "sha256": "71bd75a72a7fdc21ac066367ec759f00edf80236c217cd99f6c531d4cee45f39",
+      "text": "进跑道等待。",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "duration": 0.8307916666666667,
+      "frames": 19939,
+      "bytes": 39922,
+      "peak": 0.75042724609375,
+      "rms": 0.12267113529660652,
+      "source": {
+        "file": "assets/radio/pilots/h/lga-lineup-0-a38817651fe24ccf.mp3",
+        "sha256": "a38817651fe24ccf547fafc691879d43c0cd6b624ceb63ce4562bdf3c86ad649",
+        "clip": "lga-lineup-0",
+        "start": 1.501125,
+        "end": 2.331916666666667
+      }
+    },
+    "cd91f910fb40934dfe7d020d": {
+      "file": "assets/radio/phrases/v1/cd91f910fb40934dfe7d020d-2dbcb569252f.wav",
+      "sha256": "2dbcb569252febd67aa1aa3ec13ecf87788fc19118769a8aee403b34ee8181cd",
+      "text": "可以起飞。",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "duration": 0.5935833333333334,
+      "frames": 14246,
+      "bytes": 28536,
+      "peak": 0.46209716796875,
+      "rms": 0.0910669265640768,
+      "source": {
+        "file": "assets/radio/pilots/h/lga-takeoff-0-f4f3389e188116ec.mp3",
+        "sha256": "f4f3389e188116ec101a850fd22483948285ad1cb6c501ef6233a6fe77005a3e",
+        "clip": "lga-takeoff-0",
+        "start": 2.7405416666666667,
+        "end": 3.354125
+      }
+    },
+    "f568687fa7f0b948032f8b3b": {
+      "file": "assets/radio/phrases/v1/f568687fa7f0b948032f8b3b-1c7e167bd512.wav",
+      "sha256": "1c7e167bd512b18ff98b0083e223f30535ffa060014e365cbc1c24eec65ba1e9",
+      "text": "可以着陆。",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "duration": 0.528625,
+      "frames": 12687,
+      "bytes": 25418,
+      "peak": 0.614776611328125,
+      "rms": 0.15669820678770263,
+      "source": {
+        "file": "assets/radio/pilots/h/base-1-928c180c1c7fd10c.mp3",
+        "sha256": "928c180c1c7fd10c80fa5aa32729426035eab282adea6bce3a7e58af6a8b30c8",
+        "clip": "base-1",
+        "start": 2.64125,
+        "end": 3.179875
+      }
+    },
+    "6776d2fb479a820f837b4d2d": {
+      "file": "assets/radio/phrases/v1/6776d2fb479a820f837b4d2d-85dba7cf8048.wav",
+      "sha256": "85dba7cf804826b7c8543e903356df7ca622f0528a8051c004b3b3e9660e8e71",
+      "text": "云际三二零，",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "duration": 0.985,
+      "frames": 23640,
+      "bytes": 47324,
+      "peak": 0.75909423828125,
+      "rms": 0.15672509241965546,
+      "source": {
+        "file": "assets/radio/pilots/j/circuit-takeoff-0-0fdfc1ff9d23a609.mp3",
+        "sha256": "0fdfc1ff9d23a6094965f9306d9476eb92c016122e242a78486ae56990a4a5b8",
+        "clip": "circuit-takeoff-0",
+        "start": 0,
+        "end": 1.0050833333333333
+      }
+    },
+    "9b399f2d745cd96a85878499": {
+      "file": "assets/radio/phrases/v1/9b399f2d745cd96a85878499-a4bb17853881.wav",
+      "sha256": "a4bb1785388167ef22391ea578c3951d11e3d215d63066ba47f872bc7caef426",
+      "text": "进跑道等待。",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "duration": 0.9426666666666667,
+      "frames": 22624,
+      "bytes": 45292,
+      "peak": 0.749847412109375,
+      "rms": 0.11141356406902048,
+      "source": {
+        "file": "assets/radio/pilots/j/lga-lineup-0-bc4bb94a791a5105.mp3",
+        "sha256": "bc4bb94a791a5105884711792fce2cc71d76a87147b79bc875f22451e34dc53d",
+        "clip": "lga-lineup-0",
+        "start": 2.344125,
+        "end": 3.286791666666667
+      }
+    },
+    "f08acb163a87f7e3a04eb401": {
+      "file": "assets/radio/phrases/v1/f08acb163a87f7e3a04eb401-ac193c5e1fd8.wav",
+      "sha256": "ac193c5e1fd8052e3a4b35016cd39aa8bba916cb7ca824731bbf8748d22e9a27",
+      "text": "可以起飞。",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "duration": 1.005,
+      "frames": 24120,
+      "bytes": 48284,
+      "peak": 0.536163330078125,
+      "rms": 0.0736267117523217,
+      "source": {
+        "file": "assets/radio/pilots/j/circuit-takeoff-0-0fdfc1ff9d23a609.mp3",
+        "sha256": "0fdfc1ff9d23a6094965f9306d9476eb92c016122e242a78486ae56990a4a5b8",
+        "clip": "circuit-takeoff-0",
+        "start": 1.787,
+        "end": 2.7975416666666666
+      }
+    },
+    "1594e26ca8704038b0139432": {
+      "file": "assets/radio/phrases/v1/1594e26ca8704038b0139432-3e6a43334f17.wav",
+      "sha256": "3e6a43334f17a811e37ef59ac37fac9246c8e0ba7389fb5c3d483e72c5a2a5cb",
+      "text": "可以着陆。",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "duration": 0.578625,
+      "frames": 13887,
+      "bytes": 27818,
+      "peak": 0.4248046875,
+      "rms": 0.1105634710370891,
+      "source": {
+        "file": "assets/radio/pilots/j/lga-final-1-041a62288959d65d.mp3",
+        "sha256": "041a62288959d65deb2d2c50a31fd8672e09696aca7165acc44fa2ce4fdb28e7",
+        "clip": "lga-final-1",
+        "start": 2.509333333333333,
+        "end": 3.0879583333333334
+      }
+    },
+    "8665984f9dd719874e8dc4d9": {
+      "file": "assets/radio/phrases/v1/8665984f9dd719874e8dc4d9-d2c7cf9e6141.wav",
+      "sha256": "d2c7cf9e614148acbfd02b49d96bf3c3aac258ed63002c58e8a98faa5cbc7541",
+      "text": "云际三二零，",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "duration": 0.91,
+      "frames": 21840,
+      "bytes": 43724,
+      "peak": 0.756561279296875,
+      "rms": 0.1447116517327139,
+      "source": {
+        "file": "assets/radio/pilots/xiaoxiao/circuit-takeoff-0-f022628af68ee285.mp3",
+        "sha256": "f022628af68ee2854338a1853c742163c14a51bc95aac3374d6168dcc251697c",
+        "clip": "circuit-takeoff-0",
+        "start": 0,
+        "end": 1.1727083333333332
+      }
+    },
+    "930ae4777b442cd89e746698": {
+      "file": "assets/radio/phrases/v1/930ae4777b442cd89e746698-8fc1a1c1e0e7.wav",
+      "sha256": "8fc1a1c1e0e78ccca4bbdececa8665e9fd38eb06183099d30d44e1a00644f6ca",
+      "text": "进跑道等待。",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "duration": 0.755875,
+      "frames": 18141,
+      "bytes": 36326,
+      "peak": 0.71221923828125,
+      "rms": 0.10449066455255278,
+      "source": {
+        "file": "assets/radio/pilots/xiaoxiao/lga-lineup-0-3f4b0a30f7d34f03.mp3",
+        "sha256": "3f4b0a30f7d34f03627b182818faeccb5ad795b49f72b1f6d555bfa2cdbc7d17",
+        "clip": "lga-lineup-0",
+        "start": 1.6032083333333333,
+        "end": 2.414083333333333
+      }
+    },
+    "5cd23f1f42bc119fc6a4c9eb": {
+      "file": "assets/radio/phrases/v1/5cd23f1f42bc119fc6a4c9eb-f6682fe3431d.wav",
+      "sha256": "f6682fe3431da3b0a596bce5205f6727f600c3b99cc0fd60d98fbe89521f52e1",
+      "text": "可以起飞。",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "duration": 0.58,
+      "frames": 13920,
+      "bytes": 27884,
+      "peak": 0.72357177734375,
+      "rms": 0.13045894752442838,
+      "source": {
+        "file": "assets/radio/pilots/xiaoxiao/circuit-takeoff-0-f022628af68ee285.mp3",
+        "sha256": "f022628af68ee2854338a1853c742163c14a51bc95aac3374d6168dcc251697c",
+        "clip": "circuit-takeoff-0",
+        "start": 1.7387916666666667,
+        "end": 2.7085
+      }
+    },
+    "25c5165b38ab2a604f706efe": {
+      "file": "assets/radio/phrases/v1/25c5165b38ab2a604f706efe-9a4adf241abf.wav",
+      "sha256": "9a4adf241abf15f9a7c42bd75164741dad446c2e3b4800a9fe14e4fa87bc1a87",
+      "text": "可以着陆。",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "duration": 0.5550416666666667,
+      "frames": 13321,
+      "bytes": 26686,
+      "peak": 0.451416015625,
+      "rms": 0.1019398319440639,
+      "source": {
+        "file": "assets/radio/pilots/xiaoxiao/lga-final-1-c075c4a50ea91b22.mp3",
+        "sha256": "c075c4a50ea91b22b1ae2351e5ec280656a036fb18583bd1f7a931fa74d3531a",
+        "clip": "lga-final-1",
+        "start": 1.8069166666666667,
+        "end": 2.4019583333333334
+      }
+    },
+    "fb814152c63003342807fc13": {
+      "file": "assets/radio/phrases/v1/fb814152c63003342807fc13-a8786358db7b.wav",
+      "sha256": "a8786358db7b4fbe563ac62e104dc01390a66e703aae284c167d417fafa68768",
+      "text": "Skyline three two zero,",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "duration": 1.095,
+      "frames": 26280,
+      "bytes": 52604,
+      "peak": 0.7896728515625,
+      "rms": 0.12909901812142396,
+      "source": {
+        "file": "assets/radio/phrases/donors/93877df765afbed0c0483edb.wav",
+        "sha256": "93877df765afbed0c0483edbad4b2298ad0bca323c0965637d81f91aa67465ed",
+        "clip": "en-lga-pilot-320",
+        "start": 0.9625,
+        "end": 2.14,
+        "approval": "radio-phrase-audition"
+      }
+    },
+    "b79a135566b62ae45a652dca": {
+      "file": "assets/radio/phrases/v1/b79a135566b62ae45a652dca-f8112c0cf8e0.wav",
+      "sha256": "f8112c0cf8e0ff3280b6e690115263d0e7363d89496588672ebea68fe951a464",
+      "text": "cleared for takeoff.",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "duration": 0.88,
+      "frames": 21120,
+      "bytes": 42284,
+      "peak": 0.73748779296875,
+      "rms": 0.11467978345200906,
+      "source": {
+        "file": "assets/radio/en/pilots/circuit-takeoff-1-clean-73fca0ff5a59629b.mp3",
+        "sha256": "73fca0ff5a59629bf3c4075997cf2defabc7e67e7068430ecd9bd289b7d4a493",
+        "clip": "circuit-takeoff-1",
+        "start": 0.52075,
+        "end": 2.0385
+      }
+    },
+    "b65e992499195b8b1e0636eb": {
+      "file": "assets/radio/phrases/v1/b65e992499195b8b1e0636eb-3cfb285dc6ec.wav",
+      "sha256": "3cfb285dc6ecc8fa1f185a0348cae55863c85b9dd6fc4edc1b60e703995eabf9",
+      "text": "runway zero two left.",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "duration": 0.98,
+      "frames": 23520,
+      "bytes": 47084,
+      "peak": 0.7470703125,
+      "rms": 0.1343126051763942,
+      "source": {
+        "file": "assets/radio/en/pilots/changi-holding-0-clean-d038160aa2602bef.mp3",
+        "sha256": "d038160aa2602bef6c2c32951401e13ad1fe94463efcb31ce15c0fc1495d1447",
+        "clip": "changi-holding-0",
+        "start": 2.2897083333333335,
+        "end": 3.2812083333333333
+      }
+    },
+    "acb3a2bce21b1b4ca2e2fc1f": {
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "runway zero two right.",
+      "file": "assets/radio/phrases/v1/acb3a2bce21b1b4ca2e2fc1f-5e55e9f44ce8.wav",
+      "sha256": "5e55e9f44ce8bde124719615cfcdfa9d0433c56150f0caa61475800239ac45d7",
+      "duration": 1.2494583333333333,
+      "frames": 29987,
+      "bytes": 60018,
+      "peak": 0.694915771484375,
+      "rms": 0.12888923637910796,
+      "source": {
+        "file": "assets/radio/phrases/donors/c641192c37e960a9dc4e5ed8.mp3",
+        "sha256": "c641192c37e960a9dc4e5ed80c883ecf6051503502ae6a931b25bf4852e7803a",
+        "clip": "shuangliu-missing-phrase",
+        "start": 0,
+        "end": 1.2494583333333333,
+        "approval": "CTU routine phrase authoring"
+      }
+    },
+    "f2657f576a01f0fda897c075": {
+      "file": "assets/radio/phrases/v1/f2657f576a01f0fda897c075-4ef72a326fbb.wav",
+      "sha256": "4ef72a326fbbaa4a783dcfb29720401d8864747c96e295c19737133bb6f0bae7",
+      "text": "runway zero four.",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "duration": 0.854125,
+      "frames": 20499,
+      "bytes": 41042,
+      "peak": 0.761749267578125,
+      "rms": 0.12622862673842244,
+      "source": {
+        "file": "assets/radio/en/pilots/lga-holding-0-clean-bce8a29279bd9a69.mp3",
+        "sha256": "bce8a29279bd9a69278331cb945b6eee03dca116e7d35bed70710f285ac3bb6a",
+        "clip": "lga-holding-0",
+        "start": 2.2857083333333335,
+        "end": 3.1398333333333333
+      }
+    },
+    "0ce9ced6146d81dc555f92de": {
+      "file": "assets/radio/phrases/v1/0ce9ced6146d81dc555f92de-b2a3805ea6c7.wav",
+      "sha256": "b2a3805ea6c70fb2a178941ddce04b87c13c55839f5705948d1b1e4fa9fd2715",
+      "text": "runway zero six right.",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "duration": 1.04825,
+      "frames": 25158,
+      "bytes": 50360,
+      "peak": 0.7008056640625,
+      "rms": 0.12623097034537822,
+      "source": {
+        "file": "assets/radio/en/pilots/kansai-holding-0-clean-1c3ecdaba39ef3e1.mp3",
+        "sha256": "1c3ecdaba39ef3e105f3b49d072faadf4d283429a161a9f7d8b5002f69153907",
+        "clip": "kansai-holding-0",
+        "start": 2.30525,
+        "end": 3.3535
+      }
+    },
+    "c6ab25f05ec2400f76e530b3": {
+      "file": "assets/radio/phrases/v1/c6ab25f05ec2400f76e530b3-778b7f88d79b.wav",
+      "sha256": "778b7f88d79b14f74bc3ea1755fcd55b129585f87079ea5cc854ad63b2ed93d6",
+      "text": "runway zero seven.",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "duration": 0.9178333333333333,
+      "frames": 22028,
+      "bytes": 44100,
+      "peak": 0.71392822265625,
+      "rms": 0.12331794181018817,
+      "source": {
+        "file": "assets/radio/en/pilots/xiaoshan-holding-0-clean-6e659126ea96f37e.mp3",
+        "sha256": "6e659126ea96f37e941fe79fdf6964e7d28b6f01c8073e7e6fb54c68eb876be7",
+        "clip": "xiaoshan-holding-0",
+        "start": 2.3092916666666667,
+        "end": 3.232125
+      }
+    },
+    "a782934530eafe2da8664621": {
+      "file": "assets/radio/phrases/v1/a782934530eafe2da8664621-1d195722019d.wav",
+      "sha256": "1d195722019de7d20a2fbab27a15b14723558bf5d85f304775128ea8d73bcd1e",
+      "text": "runway one seven left.",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "duration": 0.975,
+      "frames": 23400,
+      "bytes": 46844,
+      "peak": 0.70233154296875,
+      "rms": 0.1369853360411367,
+      "source": {
+        "file": "assets/radio/en/pilots/ground-holding-0-clean-ee7acf6a064fcde2.mp3",
+        "sha256": "ee7acf6a064fcde23e8440479297b76a6fbeb439e9a82a8e66b3c6ba65f6f234",
+        "clip": "ground-holding-0",
+        "start": 2.3068333333333335,
+        "end": 3.2914166666666667
+      }
+    },
+    "846180f3eea34a276047bd4f": {
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "runway one seven right.",
+      "file": "assets/radio/phrases/v1/846180f3eea34a276047bd4f-f755a9bad072.wav",
+      "sha256": "f755a9bad0729504d9c8e7b83f9a30fad7672a2e85005dac389f0dfddb37ac86",
+      "duration": 1.3512083333333333,
+      "frames": 32429,
+      "bytes": 64902,
+      "peak": 0.628143310546875,
+      "rms": 0.12678580643792794,
+      "source": {
+        "file": "assets/radio/phrases/donors/9dec50c256afc2d8f30b4f8b.mp3",
+        "sha256": "9dec50c256afc2d8f30b4f8bb4302e08560fa152030e9b902c0df340066a5149",
+        "clip": "pudong-missing-phrase",
+        "start": 0,
+        "end": 1.3512083333333333,
+        "approval": "pudong routine phrase authoring"
+      }
+    },
+    "30a61ea11f286869765d53b0": {
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "runway one eight right.",
+      "file": "assets/radio/phrases/v1/30a61ea11f286869765d53b0-c728070b50d1.wav",
+      "sha256": "c728070b50d1e538059ca372a7bf53795873f508be2c7f68c9cda8fbca581f6f",
+      "duration": 1.0942083333333332,
+      "frames": 26261,
+      "bytes": 52566,
+      "peak": 0.6134033203125,
+      "rms": 0.12323646043534531,
+      "source": {
+        "file": "assets/radio/phrases/donors/fab48f16ad33a07d9ca0d35e.mp3",
+        "sha256": "fab48f16ad33a07d9ca0d35e2294a1af52bb5e0f843300bedbcea2031c11a687",
+        "clip": "hongqiao-missing-phrase",
+        "start": 0,
+        "end": 1.0942083333333332,
+        "approval": "hongqiao routine phrase authoring"
+      }
+    },
+    "40cbe08ec766bf2edff618b5": {
+      "file": "assets/radio/phrases/v1/40cbe08ec766bf2edff618b5-e699d05dfdf7.wav",
+      "sha256": "e699d05dfdf70b30ab749909776145bd91e1c7400bafc5e63671dc81583f1bc6",
+      "text": "runway two two right.",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "duration": 0.8763333333333333,
+      "frames": 21032,
+      "bytes": 42108,
+      "peak": 0.7532958984375,
+      "rms": 0.1255080730433915,
+      "source": {
+        "file": "assets/radio/en/pilots/jfk-holding-0-clean-d3204a5d8ad52bea.mp3",
+        "sha256": "d3204a5d8ad52bea73080416cd0fbc65cf676098c2f40f43d83b426b5027eca3",
+        "clip": "jfk-holding-0",
+        "start": 2.260125,
+        "end": 3.136458333333333
+      }
+    },
+    "fbd781b6644231c488a16fc4": {
+      "file": "assets/radio/phrases/v1/fbd781b6644231c488a16fc4-973c87a3458b.wav",
+      "sha256": "973c87a3458b5f3cf911e572649e7598b52d6f5dc4cc42068cd62a78c27fb2eb",
+      "text": "runway two five right.",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "duration": 0.956375,
+      "frames": 22953,
+      "bytes": 45950,
+      "peak": 0.75933837890625,
+      "rms": 0.13284993135287437,
+      "source": {
+        "file": "assets/radio/en/pilots/lax-holding-0-clean-df4b9200ce60ed92.mp3",
+        "sha256": "df4b9200ce60ed92a3b5b364e3daa11d9f0ce2ba9ade279ad4167e270d5b5d3a",
+        "clip": "lax-holding-0",
+        "start": 2.2680833333333332,
+        "end": 3.224458333333333
+      }
+    },
+    "55b74e0353fa0a80be3ceb61": {
+      "file": "assets/radio/phrases/v1/55b74e0353fa0a80be3ceb61-4338e0dbf08c.wav",
+      "sha256": "4338e0dbf08cbf3c42509669a34ee56ed9fbc4137ae602e8d978fc6daa333498",
+      "text": "Skyline three two zero,",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "duration": 1.33,
+      "frames": 31920,
+      "bytes": 63884,
+      "peak": 0.763763427734375,
+      "rms": 0.11795296990806375,
+      "source": {
+        "file": "assets/radio/phrases/donors/3ff6f47fb759d4533ae2e561.wav",
+        "sha256": "3ff6f47fb759d4533ae2e5613f55a7f907a54996146ce261d9cc0b6fccbbd91f",
+        "clip": "en-lga-tower-320",
+        "start": 0,
+        "end": 1.5150000000000001,
+        "approval": "radio-phrase-audition"
+      }
+    },
+    "7012873862e58caacacac2dd": {
+      "file": "assets/radio/phrases/v1/7012873862e58caacacac2dd-642ae3441d5a.wav",
+      "sha256": "642ae3441d5a30831b7c9499ca075db3e913d89c0dd8f787dc879a244baae636",
+      "text": "line up and wait.",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "duration": 0.825,
+      "frames": 19800,
+      "bytes": 39644,
+      "peak": 0.753662109375,
+      "rms": 0.11507995871954504,
+      "source": {
+        "file": "assets/radio/en/xiaoshan-lineup-0.mp3",
+        "sha256": "7823bdd86bfaa038b1cb7623807f58a4fca32504b2bd8fb037f505e53569f130",
+        "clip": "xiaoshan-lineup-0",
+        "start": 2.6990416666666666,
+        "end": 4.248
+      }
+    },
+    "8c1ee3ddeea39f7038663cee": {
+      "file": "assets/radio/phrases/v1/8c1ee3ddeea39f7038663cee-afb9f9db4202.wav",
+      "sha256": "afb9f9db420254d38633c8e41a5af74c116c287c46ae3d3bba4b159313726fec",
+      "text": "cleared for takeoff.",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "duration": 0.94,
+      "frames": 22560,
+      "bytes": 45164,
+      "peak": 0.60430908203125,
+      "rms": 0.10092363000792262,
+      "source": {
+        "file": "assets/radio/phrases/donors/3ff6f47fb759d4533ae2e561.wav",
+        "sha256": "3ff6f47fb759d4533ae2e5613f55a7f907a54996146ce261d9cc0b6fccbbd91f",
+        "clip": "en-lga-tower-320",
+        "start": 3.5225,
+        "end": 5.16,
+        "approval": "radio-phrase-audition"
+      }
+    },
+    "40a2a78c8fc148056c97012d": {
+      "file": "assets/radio/phrases/v1/40a2a78c8fc148056c97012d-5ad600b74be1.wav",
+      "sha256": "5ad600b74be13c0017c3ed6872127b94b6bb91784241f28d8d9f1eddf3ce37fe",
+      "text": "cleared to land.",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "duration": 0.6791666666666667,
+      "frames": 16300,
+      "bytes": 32644,
+      "peak": 0.632354736328125,
+      "rms": 0.10340018323563897,
+      "source": {
+        "file": "assets/radio/en/lga-final-1.mp3",
+        "sha256": "9ef0ebb410e61d85a119f5c5b5e404a963bfea5f5ae4a957cc956b117243f28a",
+        "clip": "lga-final-1",
+        "start": 2.4955,
+        "end": 3.2046666666666668
+      }
+    },
+    "d23a763580e682c2d07c8b57": {
+      "file": "assets/radio/phrases/v1/d23a763580e682c2d07c8b57-ceb65dfb4db9.wav",
+      "sha256": "ceb65dfb4db9a7f8255bc83fcb7c9fb37d8b10a881cf9202239157ad9fae3fd0",
+      "text": "runway zero two left.",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "duration": 1.215,
+      "frames": 29160,
+      "bytes": 58364,
+      "peak": 0.75946044921875,
+      "rms": 0.10797086695004804,
+      "source": {
+        "file": "assets/radio/en/changi-reapproach-0.mp3",
+        "sha256": "97e2ed463eafa1bc69f5c878e7d7a54420e71f40cde49c527be10595e2d81726",
+        "clip": "changi-reapproach-0",
+        "start": 4.1835,
+        "end": 6.144
+      }
+    },
+    "85af0d5d38db86e7367eacf8": {
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "runway zero two right.",
+      "file": "assets/radio/phrases/v1/85af0d5d38db86e7367eacf8-73a5f0fd8ad9.wav",
+      "sha256": "73a5f0fd8ad98cd0f9f8b43610bec4c944bcc25068df69096f48a622dde1664e",
+      "duration": 1.372875,
+      "frames": 32949,
+      "bytes": 65942,
+      "peak": 0.747161865234375,
+      "rms": 0.12467734186108052,
+      "source": {
+        "file": "assets/radio/phrases/donors/16d73978c100d8bd261ee61b.mp3",
+        "sha256": "16d73978c100d8bd261ee61bea3a0127644cc7c5547b6803675f1a342389b9df",
+        "clip": "shuangliu-missing-phrase",
+        "start": 0,
+        "end": 1.372875,
+        "approval": "CTU routine phrase authoring"
+      }
+    },
+    "64f90817ee1dcd86a9cf444a": {
+      "file": "assets/radio/phrases/v1/64f90817ee1dcd86a9cf444a-31d87d42a0e8.wav",
+      "sha256": "31d87d42a0e8f45c38b4ca867560d92ab90b16d8b395cc089cd3023df710749b",
+      "text": "runway zero four.",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "duration": 1.020625,
+      "frames": 24495,
+      "bytes": 49034,
+      "peak": 0.758087158203125,
+      "rms": 0.10455360608995758,
+      "source": {
+        "file": "assets/radio/en/lga-reapproach-0.mp3",
+        "sha256": "f79f166fd79c8872d115cc7c90ec1457ede91171a9dea4f0af8c730b7b0209a4",
+        "clip": "lga-reapproach-0",
+        "start": 3.968583333333333,
+        "end": 5.029208333333333
+      }
+    },
+    "68db85720327ac33d48bbfba": {
+      "file": "assets/radio/phrases/v1/68db85720327ac33d48bbfba-ea537cc99921.wav",
+      "sha256": "ea537cc99921b986ca30382208e59a9c37e157faccc57dd33783affe88c2e336",
+      "text": "runway zero six right.",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "duration": 1.26,
+      "frames": 30240,
+      "bytes": 60524,
+      "peak": 0.763885498046875,
+      "rms": 0.10182656919047862,
+      "source": {
+        "file": "assets/radio/en/kansai-reapproach-0.mp3",
+        "sha256": "7038e5190c3b840d1aefadef33fb82ed68db6e087d3d7028adb569f837900afa",
+        "clip": "kansai-reapproach-0",
+        "start": 4.159416666666667,
+        "end": 6.168
+      }
+    },
+    "69838d72e9273513fe3303a8": {
+      "file": "assets/radio/phrases/v1/69838d72e9273513fe3303a8-2a2d5802824b.wav",
+      "sha256": "2a2d5802824b5388a315b1338459101f524d57b1bfff96b8d671997d3b3141d9",
+      "text": "runway zero seven.",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "duration": 1.015,
+      "frames": 24360,
+      "bytes": 48764,
+      "peak": 0.7559814453125,
+      "rms": 0.1038311634866639,
+      "source": {
+        "file": "assets/radio/en/xiaoshan-reapproach-0.mp3",
+        "sha256": "f17150c32d1551c6712d18180c717ec5db7d818193cf01b3627572cbe735edc7",
+        "clip": "xiaoshan-reapproach-0",
+        "start": 4.178833333333333,
+        "end": 5.928
+      }
+    },
+    "8126f479d44debcc332606b1": {
+      "file": "assets/radio/phrases/v1/8126f479d44debcc332606b1-c8fd9dc30430.wav",
+      "sha256": "c8fd9dc30430c9e7be25874c87e303c1451bc58844846dd3c43ff030f7fc0121",
+      "text": "runway one seven left.",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "duration": 1.25,
+      "frames": 30000,
+      "bytes": 60044,
+      "peak": 0.750091552734375,
+      "rms": 0.10540822767183747,
+      "source": {
+        "file": "assets/radio/en/daxing-reapproach-0.mp3",
+        "sha256": "ff0e18e70c0336995da2e5323e84dcc687db541a55ec479d2a9aadad7178219b",
+        "clip": "daxing-reapproach-0",
+        "start": 4.1535,
+        "end": 6.168
+      }
+    },
+    "b6c613cc66f53b4f13adcb98": {
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "runway one seven right.",
+      "file": "assets/radio/phrases/v1/b6c613cc66f53b4f13adcb98-f4217ef7a5fe.wav",
+      "sha256": "f4217ef7a5feb67771dd699ef4c4446e6333c5249fe5d76ec6c14fc23300b613",
+      "duration": 1.3497916666666667,
+      "frames": 32395,
+      "bytes": 64834,
+      "peak": 0.718994140625,
+      "rms": 0.12339748954772348,
+      "source": {
+        "file": "assets/radio/phrases/donors/f7124a2dca47729385e9d549.mp3",
+        "sha256": "f7124a2dca47729385e9d54933e65cd7063acf42df22c6df0832c262162db269",
+        "clip": "pudong-missing-phrase",
+        "start": 0,
+        "end": 1.3497916666666667,
+        "approval": "pudong routine phrase authoring"
+      }
+    },
+    "bafc2cf92fcdfef0943714d8": {
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "runway one eight right.",
+      "file": "assets/radio/phrases/v1/bafc2cf92fcdfef0943714d8-57c2e3acf934.wav",
+      "sha256": "57c2e3acf934b681c042acb8aef3b22b00761254fe05692fa8076cba50b78ddc",
+      "duration": 1.1985,
+      "frames": 28764,
+      "bytes": 57572,
+      "peak": 0.7393798828125,
+      "rms": 0.12416175649546465,
+      "source": {
+        "file": "assets/radio/phrases/donors/490ffb50468499fd386f0fed.mp3",
+        "sha256": "490ffb50468499fd386f0fed31a32018d894f8b1d96c8d115969d44121608dac",
+        "clip": "hongqiao-missing-phrase",
+        "start": 0,
+        "end": 1.1985,
+        "approval": "hongqiao routine phrase authoring"
+      }
+    },
+    "116159917b03f79aff219bbe": {
+      "file": "assets/radio/phrases/v1/116159917b03f79aff219bbe-e47be02fd5cd.wav",
+      "sha256": "e47be02fd5cd1cda4622b00fe1a649e936543c0b001a4d25658348893c37972f",
+      "text": "runway two two right.",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "duration": 1.14,
+      "frames": 27360,
+      "bytes": 54764,
+      "peak": 0.757110595703125,
+      "rms": 0.09541994373235263,
+      "source": {
+        "file": "assets/radio/en/jfk-reapproach-0.mp3",
+        "sha256": "3d2a42e7ef1c6848ead595741b512a12253a690cb9b658c41c9d29a31db1cbdb",
+        "clip": "jfk-reapproach-0",
+        "start": 4.162166666666667,
+        "end": 6.024
+      }
+    },
+    "8e28f6bb5e1af179ce521dd6": {
+      "file": "assets/radio/phrases/v1/8e28f6bb5e1af179ce521dd6-122f39b5994e.wav",
+      "sha256": "122f39b5994e6cf70b763862620eece1537c5da213a142218e5b9e0f7c134b77",
+      "text": "runway two five right.",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "duration": 1.14,
+      "frames": 27360,
+      "bytes": 54764,
+      "peak": 0.802398681640625,
+      "rms": 0.10716054794767889,
+      "source": {
+        "file": "assets/radio/en/lax-reapproach-0.mp3",
+        "sha256": "db6ecfdaca2f46329fdc5ff53ed04280ef17d7f4149ea31482e121bada5fed20",
+        "clip": "lax-reapproach-0",
+        "start": 4.160875,
+        "end": 6.072
+      }
+    }
+  },
+  "texts": {
+    "zh:e:pilot": {
+      "callsign": "1235842d3c15538cf4e8a5be",
+      "instructions": {
+        "taxi": "22df5d5c3b54c02e2be9eb37",
+        "holding": "1b471991244a76b7b5d388e3",
+        "lineup": "151352c02a6494fb79ab082e",
+        "takeoff": "bf58d2d17e472cd5aba3236b",
+        "approach": "bafc68caab448e6670e06370",
+        "reapproach": "e2382434794a544cdcf55e3f",
+        "final": "603e6b72c0eda8adfce46a73",
+        "base": "7dbf087873c931375c09495c"
+      },
+      "runways": {
+        "13": "09ee594b3e82b877c1ef6f78",
+        "15": "3a303998acd57ddbdde13448",
+        "22": "bc388fbdf96529df4c5a78c5",
+        "24": "0004ca4fc193b543b19e776c",
+        "25": "e64804ced91444585761c987",
+        "31": "9cbb3ee1bb33ec2bda9eed7a",
+        "33": "4460ea44ed3f601fc82b0773",
+        "01L": "44ea5a6e77d6b85efcad3d7d",
+        "02C": "b55288ee88a28b19587acea6",
+        "02L": "6351ec94b8b5e087dae3496f",
+        "02R": "cf5e5f1acb10ed692552fc7f",
+        "04": "f5969ccf4440f532d4eb3bfb",
+        "04L": "7e670c133e2f6ef4b0437986",
+        "04R": "e757a9444f064db7528f84cf",
+        "06": "93d599e357cdee3c28e593fb",
+        "06L": "ed404569c78e6f81bd3fece5",
+        "06R": "403255cbfd61495ec41be884",
+        "07": "0f6c5e9e77eb7e145915c8cc",
+        "07L": "5bee41b4e5b68a4f6639efca",
+        "07R": "d1ef959c86e75d223c0e6af1",
+        "11L": "2ed5f0e7b9eda1df012edfc5",
+        "13L": "65afb062450d6689643f154a",
+        "13R": "1f0decdc86231cf5032aa0c4",
+        "16L": "580578ba9da8a170e35fdee1",
+        "16R": "e3d8dcd18f8abba2d2ae33f8",
+        "17L": "b7d42ad8198d454ad42ac815",
+        "17R": "8641ccc2e0a84d6091952084",
+        "18L": "8e31333cbb03550db71b893b",
+        "18R": "049336e2d4d2209cf21b5c64",
+        "19R": "dea8c279c6730c70dab4d3d6",
+        "20C": "80cb73f6fa1e899bc610a9f5",
+        "20L": "2edeef4db83ffde878ffa9e7",
+        "20R": "82e20ae373420835066fbf1c",
+        "22L": "f92ef615578e37e99c7de1c1",
+        "22R": "5d2a8db3c793f486711f6217",
+        "24L": "e43c45f6656dda111dd703f1",
+        "24R": "ad0d1e927aed7e3d1eb4d51b",
+        "25L": "6b1603c0c27e2f15a8fc23aa",
+        "25R": "7ea6fe9a5f0410262e620897",
+        "29R": "794314f39727178ab5c6539d",
+        "31L": "35b3e784269a534b2ebe4560",
+        "31R": "7d695514c2a34aab8ef4c949",
+        "34L": "83b1df61a99fe62949b4a52c",
+        "34R": "8f6a3636e5992ae9f3b57a04",
+        "35L": "2c68acb884107fb06d0aacd5",
+        "35R": "683169c26a8eb8777cba9bfc",
+        "36L": "86d3ce68ba6c8c7bad7bbdad",
+        "36R": "49956c7c58049c33f4fe0cc7"
+      }
+    },
+    "zh:g:pilot": {
+      "callsign": "acc34452d78e12f2f5cb6ef1",
+      "instructions": {
+        "taxi": "b0e7f489cd843b9b6fc7086b",
+        "holding": "041bdb3bad9bdac2e7690e17",
+        "lineup": "9ae81d9803762350ed0772d8",
+        "takeoff": "39d2fe90e29056d2ce630ad7",
+        "approach": "7ac0ed304f9cc0aaccf59eed",
+        "reapproach": "a94c16bf8f43b098f60826d9",
+        "final": "2a365127cdc4c4c5562556ed",
+        "base": "a7dcd712310b23051a3fa78a"
+      },
+      "runways": {
+        "13": "82048acb8c416a994d8833a0",
+        "15": "31edc07b5974580a5e092d34",
+        "22": "1fb23dc27e7c7957c585598b",
+        "24": "213e5023b6171294bf3aea27",
+        "25": "02b469f7eb09230011c95294",
+        "31": "77afc7bc47ac97f398017652",
+        "33": "cf25e72e8b85f603cb7274ef",
+        "01L": "c145480e23064d2f329ade4f",
+        "02C": "dd77c720b12ae4da2b2422a7",
+        "02L": "153d6b92496a0633cff33bf2",
+        "02R": "b2788b6d8d4ccd3abdfa8cff",
+        "04": "4efb28aac5be75adad182adc",
+        "04L": "f38b109fd87344a7afc3f32e",
+        "04R": "3aa274f870e61cf66bb27b60",
+        "06": "63d719cb14b668b3c2a7fa75",
+        "06L": "9b48c3ebaf1c974bef79a679",
+        "06R": "17fe629abf1c413945585bf4",
+        "07": "7fde7cf521af4157eb32a588",
+        "07L": "ba8a6c971903cd15ba0cfff6",
+        "07R": "165b7de0532f9c908153526c",
+        "11L": "5d9a037b94448d9cb78c603a",
+        "13L": "d7121cce89ce43101cd1da1a",
+        "13R": "a2c25d6a0fffd4cccd1af9b3",
+        "16L": "6a91ddf25ac10aad4c47ed47",
+        "16R": "f872be82454f0c9df291f224",
+        "17L": "184109aba1f2a83731c0381c",
+        "17R": "e1a8102613a057b0d64ccf14",
+        "18L": "60014486717b2daa4181672a",
+        "18R": "d6d38ff671db0bde9d18ac65",
+        "19R": "aa2ee8e10923741f78b6ffec",
+        "20C": "49e027151d68554429d6f8be",
+        "20L": "b5abd275fefe03fc743cb251",
+        "20R": "5000166b618f74418e7adc72",
+        "22L": "2d438965d83f2606b6143b54",
+        "22R": "43c49888e38700d3d18aabc3",
+        "24L": "90e34a5b3caea754dad5dacd",
+        "24R": "a53b304755e9121b081c3e05",
+        "25L": "cc495af4a9bf8eed8c58fa33",
+        "25R": "2b3c8142fc1158a7e67627eb",
+        "29R": "567ae9521460aa003a46d406",
+        "31L": "4be7310b2e5f5ce96c0bd62d",
+        "31R": "604e9bd42961028fcfecd22a",
+        "34L": "52b3d03941020e60ae2a3774",
+        "34R": "e4c3904377d187013073910b",
+        "35L": "ec84abd0d1abb913889e940c",
+        "35R": "620450476b6a0a4c68ba76f0",
+        "36L": "232325f60e9db595686acfc8",
+        "36R": "da62af17a4d8d45fcf1369c3"
+      }
+    },
+    "zh:h:pilot": {
+      "callsign": "50b044af532cddcb6feeb618",
+      "instructions": {
+        "taxi": "e9bfa8853e4a7c0a4ff19f79",
+        "holding": "a8f71d9e79c5c92b2b011c68",
+        "lineup": "23e4887f8fe9097d751f3b2d",
+        "takeoff": "f75305c521cf2343c608fe65",
+        "approach": "a499134a7c0e77c1b5ca01fb",
+        "reapproach": "fb66ab7cde1718e8626ae741",
+        "final": "f3b97bffb178f59cafef9f72",
+        "base": "e6e2a851cc0e53098bd2161b"
+      },
+      "runways": {
+        "13": "7711fb4d18b3bb084fb56624",
+        "15": "22ebb5be20807157b7840303",
+        "22": "418e1d127e31e471eca595df",
+        "24": "ad5531db823f352a51adae0c",
+        "25": "b18e0e19dc8ef655a309cc65",
+        "31": "8a2cc5fdb99444dc4bde1c82",
+        "33": "530255149dbf77b28c8d8969",
+        "01L": "6db66e91ebb7a1478c74d254",
+        "02C": "bf7b322cdf7f4df4757a049f",
+        "02L": "a083e27ec9310eb9d5f8b20c",
+        "02R": "284cc4c19c17817f686ed9f0",
+        "04": "80960043313f3d70942f09a1",
+        "04L": "59c1e16f650b9ea78bcc70a7",
+        "04R": "b82df792016bdd52ce9586d8",
+        "06": "36e5bb3c091738c767010f8f",
+        "06L": "271da7ca7514ee722184b175",
+        "06R": "c1ccbc2df61ab9e244e97c1c",
+        "07": "35f72d1b3b3005bed4bee87b",
+        "07L": "87b4cd791a32d07808c79e59",
+        "07R": "5a97e2adaec231c6c77a4791",
+        "11L": "a95a9cffaf004efc16ebdc21",
+        "13L": "0ee45af1a8566d5b849266ca",
+        "13R": "60d2de6e2f4c711713e6130d",
+        "16L": "d9e1d10e5801364da9eef78f",
+        "16R": "cb5f8e002679ce9daa7b66fe",
+        "17L": "c5ce19dafda8b558cbe560dc",
+        "17R": "1925e315f71a282fe407f93c",
+        "18L": "535105398c936662c9924a3b",
+        "18R": "c70cd65952af19197224f56f",
+        "19R": "2c82a25610e758c6238dd7c9",
+        "20C": "d3dd3ad7c44661797fad6b50",
+        "20L": "72b497b44c7e0b7ae3b6c41b",
+        "20R": "060f24fe45dd7c665e8bcb0f",
+        "22L": "8ebb9a6ded11098c66680951",
+        "22R": "a9bddb7788022d93193e9f32",
+        "24L": "1419752ed7fa864aaf0f7608",
+        "24R": "777b80b8108710a44892663a",
+        "25L": "1ba73ac0bef9f3a38dedf7ba",
+        "25R": "cd6f3de8e42f754e6fdfca7f",
+        "29R": "797ccbc63313ce818d17d4b1",
+        "31L": "b09e58848cfe61a7bc1ce615",
+        "31R": "2c75e7a31f041ccafa4f7658",
+        "34L": "eb86869ff14ac97a054682d7",
+        "34R": "d13af350ea2e067ac3fb5361",
+        "35L": "b75253562f95a52d890dc58a",
+        "35R": "291875a4fdaeb6721e2a9a2b",
+        "36L": "d4218cac2931baa51ce1eb18",
+        "36R": "244cc59e88965aa12f3814b6"
+      }
+    },
+    "zh:j:pilot": {
+      "callsign": "1f55f8433dea3c8290fc17d4",
+      "instructions": {
+        "taxi": "64568b48e288976ec747c944",
+        "holding": "21bac526b4f936ba0b3ec0f1",
+        "lineup": "0db8c45a75f58f8b2aeeadb6",
+        "takeoff": "f2f505d033b7d465bcab135a",
+        "approach": "1ad3bc1383565cc6e9be6d53",
+        "reapproach": "239a65262cdc5db1425a1665",
+        "final": "5a524dfe71536b90ea5ce2ac",
+        "base": "6d9b66bfc7411a0315753c0e"
+      },
+      "runways": {
+        "13": "1db82c91fc28c59896f630a3",
+        "15": "d0e5a4f5851690d6f082f5ca",
+        "22": "60d3143a5317dfe72288204f",
+        "24": "e5941e9e6729f396eef3a59c",
+        "25": "0f849db1b3c7b34742b3039f",
+        "31": "1deeac5ffdfc72554b321266",
+        "33": "c68bfb6ca59b7bba06ce5647",
+        "01L": "be7c869346278af790fcdb69",
+        "02C": "9e3039229416a1f817a92c1c",
+        "02L": "1fae7183f8f94fddb98c0264",
+        "02R": "060420d9f7370f983cb64d89",
+        "04": "111b6aa46a88c430f24f2cad",
+        "04L": "330c4a579205bddf536afbf9",
+        "04R": "9461b6bcf5a0ae11c1dc03b2",
+        "06": "1f9e50599bf39dbe879ca590",
+        "06L": "332c96226450efb8bdb8744a",
+        "06R": "994d0b081a7ce51ce10ef3d0",
+        "07": "71ca1067e640dbe81cfda0c5",
+        "07L": "1d390a25547cddda864aae94",
+        "07R": "910da4d317434f955e914951",
+        "11L": "1bd75fdf36d827f0a29d85b9",
+        "13L": "6e6b21e8a208fb7bdcd232c1",
+        "13R": "3afe1595c6ffdb442cc4c85d",
+        "16L": "c6b1f68f8eeba7db78b47324",
+        "16R": "a1159b57f548fcfe08d21558",
+        "17L": "72e540ea233a261483695c65",
+        "17R": "f75e5670764d7d8d8ef4c681",
+        "18L": "42e1d63dd82ac6d240caab5a",
+        "18R": "3eb4c24a78fdf5855a847587",
+        "19R": "e9b8071ceb20ce995bb05ee2",
+        "20C": "467ea3ff536b671b646cbe09",
+        "20L": "b7409ef6ab442d04b62dcae2",
+        "20R": "b5d6a4c21ea43ed92f821907",
+        "22L": "3784e48d97933508227b91ea",
+        "22R": "a8ab5a79eb145e55c33c4611",
+        "24L": "e06a82d8850c0d262416935c",
+        "24R": "e845e7ed80922eaf3b51dc13",
+        "25L": "9212f93f6d2bffad9bfe6560",
+        "25R": "c92bc9e44484639f5bac3e3a",
+        "29R": "ae25cbe5b5154350bd65a1a4",
+        "31L": "9a2c25f703ac0d614311948d",
+        "31R": "00eb3c54388e752c66d3fdbd",
+        "34L": "3b7c245f03cc9a63c41e1036",
+        "34R": "f05a4cb689cbb12238e22567",
+        "35L": "2aed1bab68c3d31bc7c37ed4",
+        "35R": "80659b106e9d56e42825252f",
+        "36L": "55b5ebdd36533cd7ecd13876",
+        "36R": "92c79f9dc73b33e847574a00"
+      }
+    },
+    "zh:xiaoxiao:pilot": {
+      "callsign": "821118dc33c9193e76ece8be",
+      "instructions": {
+        "taxi": "0374b12be592710d7f7d432f",
+        "holding": "53a95f30eab826d5a32567f0",
+        "lineup": "eb1d99e16fc560e4d69d8e0e",
+        "takeoff": "265a00b0bb1f0d369012e921",
+        "approach": "547466bf14c96a926d918d84",
+        "reapproach": "d2cb4f8afb0e0151f604c749",
+        "final": "05fab42f0097eefe59599bf0",
+        "base": "5ac13a422be9f495a26c34c6"
+      },
+      "runways": {
+        "13": "49ad265bb65cf2a9c4049eda",
+        "15": "1ed5367583f299aae41d1bdf",
+        "22": "8b36ec9f0af60c200355f20b",
+        "24": "37b5253d3baaf4019181073e",
+        "25": "ab6649dee2708cd0e6a809aa",
+        "31": "e9b3d80c6451c25937e0e380",
+        "33": "8e2d470c33d7138dfa1bc453",
+        "01L": "de3d0a810496e5d07479ccbe",
+        "02C": "4346d0dee34d296d0d7c41ef",
+        "02L": "8f2f48f230ec10036279dd60",
+        "02R": "99b2210fad18815f19ba2310",
+        "04": "aeeb1ee44a5e47030aaa1ab7",
+        "04L": "b9696111f3010c53a3c956a0",
+        "04R": "14c49777a7047c27c9510d68",
+        "06": "044fe673b0915a16371e0f52",
+        "06L": "b3ecbd6b174e506f79392fc2",
+        "06R": "fa0c795a13df73bc8f4cac68",
+        "07": "f0f6c8c969e00b1b7c2df379",
+        "07L": "214d79271a1358f8d21e2876",
+        "07R": "ef398ac3874b81a595a21030",
+        "11L": "84588d5648c3b5dbe16e739a",
+        "13L": "ced3960e894881c75e6deafb",
+        "13R": "5e676c7c896322a286ccac69",
+        "16L": "098c6e514378fff1794f8268",
+        "16R": "a6bf656a4317615ca6291962",
+        "17L": "f5f0e97f1a1411040c7cc970",
+        "17R": "ca23fcf17dd625dd132707b8",
+        "18L": "d36ec5f7f7df8f6a5d7b812b",
+        "18R": "4355bdb6ad96a32ca2839c17",
+        "19R": "6d4c3c5a44990ab8e171c13e",
+        "20C": "87101f7ed91d4a25976c6ee5",
+        "20L": "fb3076b0d207b11cb1704f9d",
+        "20R": "af8441ffc434a0b3e7252813",
+        "22L": "069f4b2f6828759129258cf5",
+        "22R": "7d17cf22f19344a4eb8b2492",
+        "24L": "1a3b02d6ebebb055367e89dc",
+        "24R": "e947295bf08fb02aa92058f9",
+        "25L": "ca15c318d744c1d9dc67e57a",
+        "25R": "a0fb83fa4304dd1ae5437e43",
+        "29R": "5fb43e2ae3da3de9e919c840",
+        "31L": "ac2b62afd6f0c5df389b2219",
+        "31R": "168ecbad66322ae0f9938dbc",
+        "34L": "bf2e6c5b4125917eeca9df3c",
+        "34R": "f1f2d6d4cdc5d85c990631b0",
+        "35L": "2c892344b9c9a6aaaa9dce15",
+        "35R": "4dd600db7660a7705dac1151",
+        "36L": "0c3a0096fd1ae7e97fe7e936",
+        "36R": "636b1b29bebed497da61aac3"
+      }
+    },
+    "zh:e:tower": {
+      "callsign": "438816cade29ee9ac9415924",
+      "instructions": {
+        "taxi": "2db7ab541cabb0f511be41ab",
+        "lineup": "94eac598130ed576e5196aa9",
+        "takeoff": "cab31e23ec23f5d04ff6dd3a",
+        "approach": "7b191ac2dc26c90afeeb7c22",
+        "reapproach": "256e1d5b4403d3b52faf4c14",
+        "final": "ede81370fc6f5507a45287d4",
+        "base": "ede81370fc6f5507a45287d4"
+      },
+      "runways": {
+        "13": "ad2e3297502a41f2b4ec29ba",
+        "15": "88d7516440e94e64ba1c41ac",
+        "22": "4d8037fd8a038dbea6c9fd15",
+        "24": "07e9497821a09dacf1c49175",
+        "25": "730d292b9c1c6626a6c91eb5",
+        "31": "dc7a849f24053b26f86dca6e",
+        "33": "8498b28abf69d01458c856a3",
+        "01L": "c32527d181b4404009c1f212",
+        "02C": "51211f128e3da175e22666a6",
+        "02L": "302aa392fd0328fdc2d75b17",
+        "02R": "c87368ad7aa49e5c7e27610b",
+        "04": "19be79ec17acacc7e65702df",
+        "04L": "274dc0143842544866c8fa35",
+        "04R": "9c261ea1dd6a0c2ff6857276",
+        "06": "386da8876f2258c353a2e5f0",
+        "06L": "9c01ec282bc133ab92cd615b",
+        "06R": "09175aab4ee941f037bdd676",
+        "07": "2558b503358f866f1a89d2da",
+        "07L": "f0284abc2b060a43e0070148",
+        "07R": "8d13b0cfc2a3130edc37f14a",
+        "11L": "56cd1a3aa1996525e6ab6374",
+        "13L": "ba282874c8a5d8e505fdd620",
+        "13R": "8e1108b3ad60eaa96bb7d5fb",
+        "16L": "b802e6eb3064b2d3d6f15017",
+        "16R": "813adcf22459e26abc672ab2",
+        "17L": "6d3f83f76e94c4107e77f196",
+        "17R": "bfd6b0548ea71f6477ac4b50",
+        "18L": "db952f1c7ad1a61af7c5ddf1",
+        "18R": "3197b6187fd5363723cad0c9",
+        "19R": "6fcc9d034a38bd99a5531f7d",
+        "20C": "bfd6be3e950f787dedfc9fc0",
+        "20L": "a7da96a28d3b0b32973cdf3c",
+        "20R": "0bd0c985b466e1a30d5d8ef9",
+        "22L": "89c45ac8ff067488414b4819",
+        "22R": "48e872120e144645e965d05d",
+        "24L": "2f85374d064f3fb1d4e35000",
+        "24R": "80efdfa96f6e18a932e1d65b",
+        "25L": "fb99bc6e73c41be5cc5f50df",
+        "25R": "3692b3b6bb899af301c22f05",
+        "29R": "c7c2e4147abc0f3f5d02548f",
+        "31L": "06aaf11b54e0f99061865417",
+        "31R": "2db6df18fb9e4e2d50ef6faa",
+        "34L": "dd20e43c798c56ebbcf8611e",
+        "34R": "5e0ae59d9daedc5a38d45e59",
+        "35L": "0aa3bbe793ea5f93e2529967",
+        "35R": "3ea944521cd5cf8ac85880b0",
+        "36L": "1b4ed3f7cd728033af37cd83",
+        "36R": "b795486f42aa2e5c976f3dad"
+      }
+    },
+    "zh:g:tower": {
+      "callsign": "556a21ce9f849f41151dc27f",
+      "instructions": {
+        "taxi": "a074d705d67a6934f17f43a1",
+        "lineup": "11f8b88b6a7ade2bf9f50675",
+        "takeoff": "3b60a9fef472501090674b42",
+        "approach": "3690af4e41a21fc6861b0a49",
+        "reapproach": "5df394991412065b16ab3fbe",
+        "final": "08aa19d3619875047462ff31",
+        "base": "08aa19d3619875047462ff31"
+      },
+      "runways": {
+        "13": "dd573e754bdcae18bb711858",
+        "15": "82bfd3b54df06941c494238e",
+        "22": "541a76c3b2b30390f844d8fc",
+        "24": "9107b54cc9efc2386568415e",
+        "25": "7a57f60e5b983382ac44a9d2",
+        "31": "73ae73047ae0c41a0e6a20b9",
+        "33": "91490b09ce18c8c970e11a96",
+        "01L": "3bfac09b657233857272bb4e",
+        "02C": "7adcd9b32d7cc716f272a721",
+        "02L": "ffc485f551a849b761dde77a",
+        "02R": "c2c49f24a8a0d9eeaa2c26f6",
+        "04": "c9878f37b2370c126fb9d56c",
+        "04L": "4676430a2a8fe8aefb96af4d",
+        "04R": "2722382dc5dd6e86b3863bf5",
+        "06": "79f38e4e2b5f10696a783b0d",
+        "06L": "84970352350a1d9ae1d7e17a",
+        "06R": "adc166e1ceb6aa6a804167ce",
+        "07": "5c5e38aafadc9d578eb5e7b0",
+        "07L": "62b69df90584f70989ccc2f5",
+        "07R": "aefcc7589ce323f5887f0095",
+        "11L": "aa825eaea5cc3b1381adccc7",
+        "13L": "aaab8b1ed95394c081b9b41e",
+        "13R": "916a4175385f57226c3e6c4b",
+        "16L": "020537b73d989a1cfc8aabe5",
+        "16R": "00ed19dff15563d981d26b42",
+        "17L": "5542336b3066e277a42c5870",
+        "17R": "c9ffa57b7e2c3c339814915d",
+        "18L": "138d7ef5aea90391ae89f25a",
+        "18R": "0e8bfe97aad473de650a16ef",
+        "19R": "0920636205c6cd4c4cdda319",
+        "20C": "7c943434443f1cebf37a3eea",
+        "20L": "bd8853aaf45a14b8fd05a11a",
+        "20R": "a73b53687e070a658170158f",
+        "22L": "cdc9a006447f49d5e67df299",
+        "22R": "916f42172f4fbcef963cd596",
+        "24L": "29106b6662360b7e58acf1d6",
+        "24R": "b8235cf0ecc7daf4c2d68561",
+        "25L": "e54ed3ea9c7d86d1c364bed4",
+        "25R": "a585f8b0cb0b451f785073b8",
+        "29R": "462ceff386dcd454463baba1",
+        "31L": "88f516b35741076c9454a4af",
+        "31R": "d4f40c0509f68f1d0cd58c81",
+        "34L": "1edab64e0d9017401abb2642",
+        "34R": "0a81fe061a67dc8763f2c3dc",
+        "35L": "5e92d0d9b14e6d69423a68e5",
+        "35R": "82360bf763bf4e11c87fc774",
+        "36L": "caa60126adf9e6aecc9c0fa3",
+        "36R": "0379dac50cd50b5edf3aa1c6"
+      }
+    },
+    "zh:h:tower": {
+      "callsign": "b9229b15a671287d79a33581",
+      "instructions": {
+        "taxi": "954b6e687deae6306f8ce8b7",
+        "lineup": "1d4f459a844ac6a659d860ee",
+        "takeoff": "cd91f910fb40934dfe7d020d",
+        "approach": "bd4b28e1614bc707ec9dd324",
+        "reapproach": "ba05d3d34b1fdba6396ce2b4",
+        "final": "f568687fa7f0b948032f8b3b",
+        "base": "f568687fa7f0b948032f8b3b"
+      },
+      "runways": {
+        "13": "e3e3ea06659f1241157f451d",
+        "15": "0023f7e3d277ff740aa689a4",
+        "22": "37212a1132b1cdeaf1ded1ed",
+        "24": "fbaab2521a00f11e814181b1",
+        "25": "b7ce8cf904547a7d1713ba44",
+        "31": "634ef08331f16665e56ecab1",
+        "33": "dc53e6304d85d3e6ac9c9825",
+        "01L": "06cd4b8f36c0c1e4e478eb78",
+        "02C": "5634102758c7c2bd3ac5c857",
+        "02L": "f1eca5d003644cd882e1a568",
+        "02R": "e3f6a5011af68e7ad2468236",
+        "04": "8a8477509bcc14ccda7c557c",
+        "04L": "04791c55c6c6722c853d832d",
+        "04R": "ea90701484b9cc75303cca57",
+        "06": "50177a9124f1130fffb5da62",
+        "06L": "df2c11e9ed861e691dbbc12a",
+        "06R": "72d81956d7e42bc517a1691d",
+        "07": "76bae9ac74a4b7cafc44b2a6",
+        "07L": "45b9032234cfd8dbeb95ba57",
+        "07R": "a9e5e041ab5cdba5c6a074c9",
+        "11L": "ba51bf078705e50f0c284a34",
+        "13L": "de83ad398da3bc432f011f93",
+        "13R": "ed52d894a85b28bf1aa4a633",
+        "16L": "812517f89305e9b4098ac288",
+        "16R": "d113519682b6e7be30340e85",
+        "17L": "b52ba8e162b3aab742fb35ae",
+        "17R": "85e2f9a22a37d5fccf3097c3",
+        "18L": "38bddf772c6ea34b18497ec5",
+        "18R": "71b879ece165af39cd8f09f3",
+        "19R": "2d56866ab5d2f2646a540e9d",
+        "20C": "b778f331c6c6c07fb648b7b6",
+        "20L": "0eb9d9e6b1040042757d6644",
+        "20R": "73ff6d2b0d11dc37c5b25754",
+        "22L": "883358ef1f5099f1d52e0ada",
+        "22R": "04b5091fc6f696de2d7c2b88",
+        "24L": "b55679f30b1bac1b4f5ef2fc",
+        "24R": "505c4498fa372589f04a69b3",
+        "25L": "909683943e874eba31f5d519",
+        "25R": "f29da7a81229e7311739396e",
+        "29R": "1dfc1e78c4d6e99ec494c6f0",
+        "31L": "77feb786cc5e9c0a72c15f99",
+        "31R": "7f693ba74f4c81f2f976f477",
+        "34L": "87e4415f3e9c45921c9346b5",
+        "34R": "d250a38cc99af80c591c3590",
+        "35L": "bd4c2ba0e44539d2844fbb4c",
+        "35R": "8a3f8be5cd7921dcfedc9f4e",
+        "36L": "9a3b6dd7b16ec170266fd4e1",
+        "36R": "a48b00aebea40188bb1ce756"
+      }
+    },
+    "zh:j:tower": {
+      "callsign": "6776d2fb479a820f837b4d2d",
+      "instructions": {
+        "taxi": "0f99c70454eb6ab8cea4f70c",
+        "lineup": "9b399f2d745cd96a85878499",
+        "takeoff": "f08acb163a87f7e3a04eb401",
+        "approach": "674f20e4a942de2041ded8ff",
+        "reapproach": "620aba39da668702fa872b9b",
+        "final": "1594e26ca8704038b0139432",
+        "base": "1594e26ca8704038b0139432"
+      },
+      "runways": {
+        "13": "c6e1d20f8c8b4346e6f8e841",
+        "15": "13e939c53e4fb39f4d7f2326",
+        "22": "7f9d967b83b41307e09e3bf8",
+        "24": "7ee44e5724151d8e13cf6187",
+        "25": "fe309a1f99e7bb2419bc323b",
+        "31": "b7bb408cca2d03a3fc8baf7f",
+        "33": "61cd96732ba325f9c5f7447d",
+        "01L": "aa2aa98d5f0da68ea243d136",
+        "02C": "6ee37b43f88e87a4f9722437",
+        "02L": "339be102703d2359e701e749",
+        "02R": "2a8e66ae3001a9dd60c49fdf",
+        "04": "adf2d63a02b74e28dfc74efd",
+        "04L": "bc6d7827a90bba844c5fad68",
+        "04R": "683ce297c30d60a860fe0dea",
+        "06": "cb5c172101ba04ea2fe5a4a8",
+        "06L": "dd947fbdcdbc37f06db420a1",
+        "06R": "6f68d9d2c4c42f6d8fb52923",
+        "07": "6e532c3785f7441778212a42",
+        "07L": "d46b254e1445020bcb9fe325",
+        "07R": "0588c027acc1b5a6109a3e70",
+        "11L": "5bc71c6274eecd982185580b",
+        "13L": "7f99048dd460beb3ac5fb640",
+        "13R": "01c5cd1be770d8eae874ee0a",
+        "16L": "dddde68797c20e785ace22e7",
+        "16R": "59068c3b176de58f342a0f16",
+        "17L": "88f19fb8147d6358ea9dca3d",
+        "17R": "04188eff01f4735a70f17d3d",
+        "18L": "23fde2e228c154035ad899d1",
+        "18R": "8c024a98d8fe31a50555fa70",
+        "19R": "4b8e659c39844eea1d7c7676",
+        "20C": "aac6b1edb815e9665d5e8880",
+        "20L": "922cb7c42453ecf71bcd380f",
+        "20R": "a8b1281bcdfd13308c1aba8d",
+        "22L": "14eb02f41198a281f6848449",
+        "22R": "c8df740365e5527711bdd0d3",
+        "24L": "6fa599ed959ad019d699bf41",
+        "24R": "a93e0a2c71956e2ad31da615",
+        "25L": "a1269fc881b4bc5f09f04d5b",
+        "25R": "8ed6f7ad1b6e01ad62c6d886",
+        "29R": "28299fae780be547b4ae1f6d",
+        "31L": "5fbba13f2e639435d9f7cc8f",
+        "31R": "84b0a516c9d3d57cce04ada7",
+        "34L": "9fb4533eec081b3cdbfb155c",
+        "34R": "a7b7a7edd8d9ba5498bfd865",
+        "35L": "ae701033ae8371443b4aa612",
+        "35R": "612b593d11a9f81e196b0069",
+        "36L": "f43f48ea6e0c7f03416c8d5c",
+        "36R": "877e8687896bb2dc312aea8f"
+      }
+    },
+    "zh:xiaoxiao:tower": {
+      "callsign": "8665984f9dd719874e8dc4d9",
+      "instructions": {
+        "taxi": "789982e8027af71b78e4b0ac",
+        "lineup": "930ae4777b442cd89e746698",
+        "takeoff": "5cd23f1f42bc119fc6a4c9eb",
+        "approach": "efba3fbc4842dc6954516842",
+        "reapproach": "35d3be3d6df0f7054d9c0906",
+        "final": "25c5165b38ab2a604f706efe",
+        "base": "25c5165b38ab2a604f706efe"
+      },
+      "runways": {
+        "13": "95c0f08e0446f040914e15f7",
+        "15": "3b9cc5ac1c924c00252a25de",
+        "22": "57ef60323a714271d188f1f2",
+        "24": "99acbd7b7d5ab6b6d7d5e38d",
+        "25": "f22e88eb777b13851340722e",
+        "31": "39d5250dcd5d9fa84707975b",
+        "33": "c74c059107b18eb4d0e08839",
+        "01L": "7d9f8fe29cb2fbc17f73d404",
+        "02C": "991db14267e7fb603dcf058d",
+        "02L": "211574de8da1f4157f793bf1",
+        "02R": "0262cab0dd08f59b35f02a4b",
+        "04": "57ce3d1b38f3054d6bfdb5dd",
+        "04L": "16598ef6bbb8d6899cbb2eaf",
+        "04R": "af920a526058543fa6b5f92b",
+        "06": "870206487bc24b32c5d208c9",
+        "06L": "d09084740d33ea2dc67172da",
+        "06R": "aa12226f1352259765660ccc",
+        "07": "9e530c15ebcf2865afd7f537",
+        "07L": "6d217782cb971cd96fe7c245",
+        "07R": "4f9571f91be494ad36161eee",
+        "11L": "2242f9472dd5520efd35a900",
+        "13L": "12f93a9e582b45b5100dbd13",
+        "13R": "d5136cfd15ebe26840e4f91f",
+        "16L": "591e9783b06a1e192a98265c",
+        "16R": "42387e7a1c96cabef2145fa7",
+        "17L": "9015f405c0c048e8b9262ee0",
+        "17R": "4968ef37eed1cb090f1848fd",
+        "18L": "008012332bf7b075d87e2941",
+        "18R": "7bdd61c84c386938cff58ba1",
+        "19R": "6148ab41ca5a6b7ecb48d95b",
+        "20C": "2a7270f175a335e6293cfe79",
+        "20L": "4de825754d10cfa1ab1a9336",
+        "20R": "08df34dcd81402b2adadb2a9",
+        "22L": "15abdd7962ad3565eb561940",
+        "22R": "2ddfb8a04c582aa3662e82a8",
+        "24L": "15e7f06bee7bdbc0df195f6c",
+        "24R": "abdb47c665ead647f4133145",
+        "25L": "ee93024adcc99c464112abda",
+        "25R": "5d7419748c58bd96455e719e",
+        "29R": "117a92197ce074e4896a0ea7",
+        "31L": "d9c3bcd11bfd72deef76fcd7",
+        "31R": "3e944308dad013c926e70f73",
+        "34L": "ad847e864beb648293365117",
+        "34R": "47cc7cb87365eeea28cce33d",
+        "35L": "9a890968ec809870a3efd632",
+        "35R": "b99263aac3ef0960e635df94",
+        "36L": "6227d84ea412040ca4630e2c",
+        "36R": "27491c3b17bfa22ab578f933"
+      }
+    },
+    "en:guy:pilot": {
+      "callsign": "fb814152c63003342807fc13",
+      "instructions": {
+        "taxi": "0396d6e68847572788145ea2",
+        "holding": "5ab2608f428e4bc56c95fa42",
+        "lineup": "65c25e8fa025d76d6c00f7a7",
+        "takeoff": "b79a135566b62ae45a652dca",
+        "approach": "6c79b6a329e7e507ee0d3d1f",
+        "reapproach": "0ba6cd346466bcfacc872c6c",
+        "final": "9a7810ee84d5ffb5d0a67f83",
+        "base": "c07bc23fcfdd2e296041ecb1"
+      },
+      "runways": {
+        "13": "a8ec3560f172e9daaddd79b6",
+        "15": "8c09fd78d086f3142576fd28",
+        "22": "52a127b6d2624f4c5affd7e9",
+        "24": "b097d50263326ee15f4ecccb",
+        "25": "f66c42a8ac1bfa276980768c",
+        "31": "1ceba64bce52e1f34bd2e3c8",
+        "33": "fddeb63d12f43e84db182f8c",
+        "01L": "37a3b49c23a27dc2e407328d",
+        "02C": "62ecf399fc4c405efdfc302e",
+        "02L": "b65e992499195b8b1e0636eb",
+        "02R": "acb3a2bce21b1b4ca2e2fc1f",
+        "04": "f2657f576a01f0fda897c075",
+        "04L": "b63c3129baa7b498235b1659",
+        "04R": "179b2aff6c0424c241893272",
+        "06": "ec8762942af7563dbcb27c53",
+        "06L": "b40fd320228e978e3cc3a05c",
+        "06R": "0ce9ced6146d81dc555f92de",
+        "07": "c6ab25f05ec2400f76e530b3",
+        "07L": "36081434e9bc1d39751f1d07",
+        "07R": "ceb256db6a62c44fde95d888",
+        "11L": "7d8d31d1d9855acbe3e51ec3",
+        "13L": "1619ac30dc91a86f2fd4d690",
+        "13R": "96a394b7561ba5ad5be04ea8",
+        "16L": "c8fe142cf7798ad14896e269",
+        "16R": "cdccde389c5ce28bc67d8100",
+        "17L": "a782934530eafe2da8664621",
+        "17R": "846180f3eea34a276047bd4f",
+        "18L": "f655c87b8049d7bf39c54b66",
+        "18R": "30a61ea11f286869765d53b0",
+        "19R": "ade5c76cb6120738d16065ca",
+        "20C": "89398f90e875833b81e367a5",
+        "20L": "f628f8da63f0367dc44453c8",
+        "20R": "11ff872705b27c1baa5df21b",
+        "22L": "307fe7a4d47b8fbc134cd1e2",
+        "22R": "40cbe08ec766bf2edff618b5",
+        "24L": "fe82d1e0683c221bc925e22c",
+        "24R": "2387436b0051dc687c332d1a",
+        "25L": "4250b650f9f251dc888fe4d0",
+        "25R": "fbd781b6644231c488a16fc4",
+        "29R": "5b8f9081fb9371b36cbf3fc6",
+        "31L": "9e02f319ab11c5f7fe76c82b",
+        "31R": "0fe8b07b0c91360d014ca066",
+        "34L": "c0e3b144c3aee7630b0260db",
+        "34R": "29a4bb9859cfc8651bd330ca",
+        "35L": "4b3202edd0f5fae55ab3d80e",
+        "35R": "b4fc431e85d354fced65829a",
+        "36L": "3de69e75893f4dbb3a6cb504",
+        "36R": "5c409d00f6962840e602c372"
+      }
+    },
+    "en:aria:tower": {
+      "callsign": "55b74e0353fa0a80be3ceb61",
+      "instructions": {
+        "taxi": "6b64ebb0be14b5825697e10c",
+        "lineup": "7012873862e58caacacac2dd",
+        "takeoff": "8c1ee3ddeea39f7038663cee",
+        "approach": "650a9e72c3e716f85643aa3a",
+        "reapproach": "8b7806eeb9ac2340bc8196c1",
+        "final": "40a2a78c8fc148056c97012d",
+        "base": "40a2a78c8fc148056c97012d"
+      },
+      "runways": {
+        "13": "01fa899dc429866fffb205e3",
+        "15": "0de3c27b6ddf45707f6692a2",
+        "22": "7b3bda4b3f731c5a18962f48",
+        "24": "79e64e47b208a910c01823a2",
+        "25": "e709f5eae87a75c5d55d2188",
+        "31": "37af749068b298eb643881e5",
+        "33": "c8d3d92e4501a6e187a45b05",
+        "01L": "151260b94615df9df80b3aba",
+        "02C": "696a212e25d555d1b04f7739",
+        "02L": "d23a763580e682c2d07c8b57",
+        "02R": "85af0d5d38db86e7367eacf8",
+        "04": "64f90817ee1dcd86a9cf444a",
+        "04L": "fbae27967b34c351746b6509",
+        "04R": "b531fd54da673a2c06f1f2a4",
+        "06": "01c5b6473e7689767a69eb44",
+        "06L": "6bca2b53f4fd4b842c3a7be9",
+        "06R": "68db85720327ac33d48bbfba",
+        "07": "69838d72e9273513fe3303a8",
+        "07L": "7ece92ca9b4e3bef4490ae2b",
+        "07R": "9fc17b1cb890e962af9f583e",
+        "11L": "7e3bf19ceac85962eaf44bbb",
+        "13L": "3e804d02e7047b43d7ef8e4a",
+        "13R": "615cc1c938a0b8c07863e758",
+        "16L": "4017dad2809329676fbc8108",
+        "16R": "689ec60f334d206fe024d2df",
+        "17L": "8126f479d44debcc332606b1",
+        "17R": "b6c613cc66f53b4f13adcb98",
+        "18L": "2f44c83ba6bcc12185342dde",
+        "18R": "bafc2cf92fcdfef0943714d8",
+        "19R": "e566c0ff3bbe1bc77672e17b",
+        "20C": "bd8b081c2d879bb59ec2db7d",
+        "20L": "15009d189b11ed02ae396506",
+        "20R": "6c712069f927e27585d88c73",
+        "22L": "d52f9201203fce3847a5155f",
+        "22R": "116159917b03f79aff219bbe",
+        "24L": "14e6743dd5077195c3953a7f",
+        "24R": "1077ce9a8bb0cbc7e4901ec3",
+        "25L": "2453ff93a4fb637293f46779",
+        "25R": "8e28f6bb5e1af179ce521dd6",
+        "29R": "c4d17399bdcdb6e9f040abbb",
+        "31L": "42225eb77aceec21af46512f",
+        "31R": "6b86083eb9b009dd889b5993",
+        "34L": "c2422b1fd354b120180aeef5",
+        "34R": "17a85d440a17ffec3fda24a7",
+        "35L": "b989ee9da276d32abded98e1",
+        "35R": "2cb3a2b59bf5c493eb7df033",
+        "36L": "12f9494dd99b87be57cc330d",
+        "36R": "1ee982533569c8c79f01954a"
+      }
+    }
+  }
+}

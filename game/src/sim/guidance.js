@@ -1,3 +1,4 @@
+import {speedLimitedDescent} from './flight-envelope.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
 import {KT,G,FT,RUNWAY,RAD,clamp,wrap,massOf} from './constants.js';
 import {trimAlpha} from './aerodynamics.js';
@@ -30,6 +31,7 @@ export function computeGuidance(s,approachAltitude){
  const maxClimb=(commandableThrust(s)-a.drag)*Math.max(a.tas,20)/(massOf(s)*G);
  s.guidance.limited=vs>0&&vs>maxClimb;
  if(vs>0)vs=Math.min(vs,maxClimb);
+ vs=speedLimitedDescent(s,vs);
  s.guidance.verticalSpeed=vs;
  s.guidance.pitch=clamp(trimAlpha(s)+Math.atan2(vs-a.wind.y,Math.max(a.horizontal,20))+(vs-s.verticalSpeed)*.009+(glide?(s.speed*KT-((s.flapPosition>=.5)?165:185))*.006:0),-.18,.28);
 }

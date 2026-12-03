@@ -327,7 +327,7 @@ def compact_scenery(osm):
     osm['features']=kept
     osm['scenerySelection']={'airportBuildingBoundary':boundary['id'],'nearbyDetailBounds':[40.58,-73.89,40.70,-73.70],'note':'Airport aeroways and buildings; nearby principal roads and larger land/water features. No urban house extrusion.'}
 
-def departure_data(pack, airport_id='jfk', active_runway='22R', side=1, entry_min_ratio=2):
+def departure_data(pack, airport_id='jfk', active_runway='22R', side=1, entry_min_ratio=2, min_taxi_z=-3000, min_stand_z=-2400, max_taxi_distance=3000, preferred_stand_ref=None):
     fs=pack['osm']['features'];runway=next(r for r in pack['runways'] if any(e['id']==active_runway for e in r['ends']));a=next(e for e in runway['ends'] if e['id']==active_runway);b=next(e for e in runway['ends'] if e['id']!=active_runway);rad=math.pi/180;lx=6378137*rad*math.cos(a['latitude']*rad);lz=6378137*rad;E=(b['longitude']-a['longitude'])*lx;N=(b['latitude']-a['latitude'])*lz;heading=math.atan2(E,N);c=math.cos(heading);s=math.sin(heading)
     def proj(p):
         e=(p[0]-a['longitude'])*lx;n=(p[1]-a['latitude'])*lz;return(side*(e*c-n*s),-e*s-n*c)
@@ -340,7 +340,7 @@ def departure_data(pack, airport_id='jfk', active_runway='22R', side=1, entry_mi
     for f in taxiways:
         ps=list(map(proj,f['geometry']))
         for A,B in zip(ps,ps[1:]):
-            if dist(A,B)>.1 and max(A[0],B[0])>95 and max(A[1],B[1])>-3000 and min(A[1],B[1])<1500:segments.append({'a':A,'b':B,'f':f,'u':[0,1]})
+            if dist(A,B)>.1 and max(A[0],B[0])>95 and max(A[1],B[1])>min_taxi_z and min(A[1],B[1])<1500:segments.append({'a':A,'b':B,'f':f,'u':[0,1]})
     candidates=[]
     for S in segments:
         A,B=S['a'],S['b']
@@ -372,7 +372,7 @@ def departure_data(pack, airport_id='jfk', active_runway='22R', side=1, entry_mi
     for f in fs:
         if f['tags'].get('aeroway')!='parking_position' or not f['tags'].get('ref') or len(f['geometry'])<2:continue
         ps=list(map(proj,f['geometry']))
-        if not all(95<p[0]<1800 and -2400<p[1]<300 for p in ps):continue
+        if not all(95<p[0]<1800 and min_stand_z<p[1]<300 for p in ps):continue
         endpoints=[]
         for reverse in [False,True]:
             path=list(reversed(ps)) if reverse else ps;start=path[0];match=min(((along(start,S['a'],S['b']),S) for S in segments),key=lambda t:t[0][0]);endpoints.append((match[0][0],path,match))
@@ -396,9 +396,9 @@ def departure_data(pack, airport_id='jfk', active_runway='22R', side=1, entry_mi
     viable=[]
     for f,ps,start in stands:
         n=node(start)
-        if n in best and 120<best[n]<3000:viable.append((best[n],f,ps,start,n))
+        if n in best and 120<best[n]<max_taxi_distance:viable.append((best[n],f,ps,start,n))
     assert viable,('No connected stand',len(stands),len(best))
-    total,standway,standps,start,n=min(viable,key=lambda t:t[0]);ref=standway['tags']['ref'];nose=standps[-1];before=standps[-2];dx,dz=(nose[0]-before[0])/dist(nose,before),(nose[1]-before[1])/dist(nose,before);standYaw=math.atan2(dx,-dz);cg=(nose[0]-dx*15,nose[1]-dz*15)
+    total,standway,standps,start,n=min(viable,key=lambda t:(0 if preferred_stand_ref is None or t[1]['tags']['ref']==preferred_stand_ref else 1,t[0]));ref=standway['tags']['ref'];nose=standps[-1];before=standps[-2];dx,dz=(nose[0]-before[0])/dist(nose,before),(nose[1]-before[1])/dist(nose,before);standYaw=math.atan2(dx,-dz);cg=(nose[0]-dx*15,nose[1]-dz*15)
     def point(p,source,name,kind='source-network-point'):return{'x':round(p[0],3),'z':round(p[1],3),'sourceId':source,'name':name,'kind':kind}
     route=[point(start,standway['id'],ref)]
     while n!=goal:

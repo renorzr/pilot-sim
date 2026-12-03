@@ -69,3 +69,13 @@ test('published atlases match their manifests and KTX2 dimensions/mips; unknown 
  assert.equal(aircraftTextureSize(renderer,{width:1600,height:1000,pixelRatio:2}),4096);
  assert.equal(aircraftTextureSize({capabilities:{maxTextureSize:2048}},{width:3840,height:2160,pixelRatio:1}),2048);
 });
+
+test('QF32 pins its own Qantas A380 paint through opening, practice, checkpoint and recording',()=>{
+ const s=createFlight(null,{levelId:'history-qf32'}),identity=aircraftIdentity(s.aircraft);
+ assert.equal(s.aircraft.livery,'qantas-vh-oqa-2010');assert.equal(s.aircraft.uvLayout,'a380-uv1');
+ assert.equal(aircraftIdentity(restoreCheckpoint(s).aircraft),identity);
+ for(const qf32 of [{damageMode:'random',seed:17},{finalApproach:true}])assert.equal(aircraftIdentity(createFlight(null,{levelId:'history-qf32',qf32}).aircraft),identity);
+ const r=new FlightRecording();r.observe(s);s.aircraft.livery='yunji-a380';assert.equal(aircraftIdentity(r.sample(0,0).aircraft),identity);
+ assert.equal(createFlight(null,{levelId:'a380-takeoff'}).aircraft.livery,'yunji-a380');
+ for(const size of [2048,4096])assert(aircraftResources(r.sample(0,0).aircraft,size).paint.path.includes('/qantas-vh-oqa-2010/'));
+});

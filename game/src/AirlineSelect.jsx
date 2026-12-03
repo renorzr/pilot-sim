@@ -1,20 +1,31 @@
+import {readRunwayChoices,saveRunwayChoices} from './airports/runway-selection.js';
+import {departureOf} from './missions/ground.js';
+import {ARRIVAL_TAXI} from './missions/taxi-in.js';
 import {useState,useRef,useEffect} from 'react';
 import {ArrowsLeftRight,ArrowRight,AirplaneTakeoff,AirplaneLanding,CaretDown,Check,MapPin} from '@phosphor-icons/react';
-import {AIRPORTS} from './airports/registry.js';
+import {AIRPORTS,airportOf,airportRunwayId,runwayOptions} from './airports/registry.js';
 import {AIRLINE_ROUTES,AIRPORT_MISSIONS,getLevel} from './missions/catalog.js';
 import {routeDistance} from './missions/airline.js';
 import {longitudeNear,greatCircle,mapLandRings,mapRouteSegments,routeMapBounds,placeMapLabels,mapMarkerRadii} from './airports/map-projection.js';
 import {groupAirports,initialPlanner,pickPlannerAirport,pickCityAirport,readPlanner,savePlanner} from './airports/airline-planner.js';
 import {t} from './i18n/index.js';
+import {AIRLINE_AIRCRAFT,missionSupportsAircraft,airportSupportsAircraft,readAirlineAircraft,saveAirlineAircraft} from './missions/aircraft-selection.js';
+import {missionRecord} from './missions/progress.js';
 import land from './airports/data/world-land.json' with {type:'json'};
 const storage=()=>{try{return globalThis.localStorage;}catch{return null;}};
 
-export function AirlineSelect({progress,selectedId,onChoose,airports=AIRPORTS}){
+export function AirlineSelect({progress,selectedId,initialAircraftModel,onChoose,airports=AIRPORTS}){
+ const [runways,setRunways]=useState(()=>readRunwayChoices(storage()));
+ const selectedRunway=ap=>runwayOptions(ap.id).some(r=>r.id===runways[ap.id])?runways[ap.id]:ap.runway.id;
+ const selectedFrame=ap=>airportRunwayId(ap.id,selectedRunway(ap));
+ function selectRunway(ap,id){setRunways(previous=>{const next={...previous,[ap.id]:id};saveRunwayChoices(storage(),next);return next;});}
+ const [aircraftModel,setAircraftModel]=useState(()=>readAirlineAircraft(storage(),initialAircraftModel));
  const cities=groupAirports(airports),[planner,setPlanner]=useState(()=>initialPlanner(airports,getLevel(selectedId),readPlanner(storage()))),[slot,setSlot]=useState('origin'),[cityId,setCityId]=useState(()=>cities.find(c=>c.airports.some(a=>a.id===planner.focused))?.id||cities[0].id),[pickerOpen,setPickerOpen]=useState(false),[pendingAirport,setPendingAirport]=useState(false);
  const mapRef=useRef(null),pickerRef=useRef(null),pickerButton=useRef(null),[size,setSize]=useState({width:1000,height:380});
  const a=airports.find(ap=>ap.id===planner.origin),b=airports.find(ap=>ap.id===planner.destination),city=cities.find(c=>c.id===cityId)||cities[0],airport=!pendingAirport?city.airports.find(ap=>ap.id===planner.focused):null,route=AIRLINE_ROUTES.find(r=>r.origin===a.id&&r.destination===b.id),missions=airport?AIRPORT_MISSIONS.filter(l=>l.airportId===airport.id):[];
  useEffect(()=>{const observer=new ResizeObserver(([entry])=>setSize({width:entry.contentRect.width,height:entry.contentRect.height}));observer.observe(mapRef.current);return()=>observer.disconnect();},[]);
  useEffect(()=>savePlanner(storage(),planner),[planner]);
+ useEffect(()=>saveAirlineAircraft(storage(),aircraftModel),[aircraftModel]);
  useEffect(()=>{if(pickerOpen)(pickerRef.current?.querySelector('[aria-selected=true]')||pickerRef.current?.querySelector('[role=option]'))?.focus();},[pickerOpen,cityId]);
  const routePoints=greatCircle(a.data.airport,b.data.airport),bounds=planner.bounds||routeMapBounds([],false),cardWidth=Math.min(300,Math.max(205,size.width*.28)),mapWidth=Math.max(120,size.width-cardWidth-44),mapHeight=Math.max(100,size.height-58),scale=Math.min(mapWidth/(bounds.east-bounds.west),mapHeight/(bounds.north-bounds.south)),cx=(bounds.west+bounds.east)/2,cy=(bounds.north+bounds.south)/2;
  const point=(lon,lat)=>({x:18+mapWidth/2+(lon-cx)*scale,y:42+mapHeight/2-(lat-cy)*scale});
@@ -24,8 +35,9 @@ export function AirlineSelect({progress,selectedId,onChoose,airports=AIRPORTS}){
  const selectAirport=id=>acceptAirport(pickPlannerAirport(planner,slot,id));
  function chooseCity(c){setCityId(c.id);const choice=pickCityAirport(c,slot,planner);setPendingAirport(!choice.airport);setPickerOpen(choice.pickerOpen);if(choice.airport)acceptAirport(choice);}
  function pickerKeys(e){const options=[...pickerRef.current.querySelectorAll('[role=option]')],index=options.indexOf(document.activeElement);if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)){e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?options.length-1:(index+(e.key==='ArrowDown'?1:-1)+options.length)%options.length;options[next]?.focus();}if(e.key==='Escape'){e.preventDefault();e.stopPropagation();setPickerOpen(false);pickerButton.current?.focus();}}
- function enterPractice(mission){savePlanner(storage(),planner);onChoose(mission.id);}
- const record=route&&progress.levels[route.id];
+ function chooseMission(mission){if(!missionSupportsAircraft(mission,aircraftModel))return;savePlanner(storage(),planner);onChoose(mission.id,{aircraft:{model:aircraftModel},runways,runwayId:mission.kind==='airline'?selectedRunway(a):selectedRunway(airport)});}
+ const suitable=(ap,takeoff)=>{const id=selectedFrame(ap),d=departureOf(id);return airportSupportsAircraft(id,aircraftModel)&&(!takeoff||!!d&&(aircraftModel!=='a380'||d.lineup.remainingRunwayM>=2800));};
+ const compatible=missionSupportsAircraft(route,aircraftModel)&&suitable(a,true)&&suitable(b,false)&&!!ARRIVAL_TAXI[selectedFrame(b)],record=route&&missionRecord(progress,route,aircraftModel);
  return <div className="airline-select unified-airline-map">
   <div className="airline-map-stage">
    <div className="airline-map-canvas" ref={mapRef} style={{'--airport-card-width':cardWidth+'px'}}>
@@ -43,7 +55,10 @@ export function AirlineSelect({progress,selectedId,onChoose,airports=AIRPORTS}){
      {city.airports.length>1&&<div className="city-airport-dropdown" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setPickerOpen(false);}}><button data-menu-focus ref={pickerButton} className="airport-picker-trigger" aria-label="选择机场" aria-haspopup="listbox" aria-expanded={pickerOpen} onClick={()=>setPickerOpen(v=>!v)}><span>{airport?`${airport.iata} · ${airport.name}`:'请选择机场'}</span><CaretDown/></button>{pickerOpen&&<div ref={pickerRef} className="city-airport-options" role="listbox" aria-label="城市机场列表" onKeyDown={pickerKeys}>{city.airports.map(ap=><button data-menu-focus key={ap.id} role="option" aria-selected={airport?.id===ap.id} data-airport-option={ap.id} tabIndex={airport?.id===ap.id||!airport&&city.airports[0]===ap?0:-1} onClick={()=>selectAirport(ap.id)}><strong>{ap.iata}</strong><span>{ap.name}</span>{airport?.id===ap.id&&<Check/>}</button>)}</div>}</div>}
      {airport?<>
       <div className="airport-card-title"><strong>{airport.iata}</strong><span>{airport.ident}</span></div><h2 title={airport.name}>{airport.name}</h2>
-      <div className="airport-practice-actions"><p>机场练习</p>{missions.map(m=><button data-menu-focus key={m.id} data-level-id={m.id} onClick={()=>enterPractice(m)}>{m.mode==='takeoff'?<AirplaneTakeoff/>:<AirplaneLanding/>}<span><strong>{m.mode==='takeoff'?'起飞练习':'进近着陆练习'}</strong><small>{`RWY ${airport.runway.id} · `}{progress.levels[m.id]?`最高 ${progress.levels[m.id].bestScore} 分`:m.duration}</small></span><ArrowRight/></button>)}{!missions.length&&<small>机场练习尚未开放</small>}</div>
+      <label className="airport-runway-control"><span>使用跑道</span><select data-menu-focus data-practice-runway aria-label="选择练习跑道" value={selectedRunway(airport)} onChange={e=>selectRunway(airport,e.target.value)}>{runwayOptions(airport.id).map(r=><option key={r.id} value={r.id}>{r.id} · {Math.round(r.length)} m</option>)}</select></label>
+      <div className="airport-practice-actions"><p>机场练习 · {aircraftModel.toUpperCase()}</p>{missions.map(m=>{const best=missionRecord(progress,m,aircraftModel);return <button data-menu-focus key={m.id} data-level-id={m.id} disabled={!missionSupportsAircraft(m,aircraftModel)||!suitable(airport,m.mode==='takeoff')} onClick={()=>chooseMission(m)}>{m.mode==='takeoff'?<AirplaneTakeoff/>:<AirplaneLanding/>}<span><strong>{m.mode==='takeoff'?'起飞练习':'进近着陆练习'}</strong><small>{`RWY ${selectedRunway(airport)} · `}{best?`最高 ${best.bestScore} 分`:m.duration}</small></span><ArrowRight/></button>;})}{!missions.length&&<small>机场练习尚未开放</small>}</div>
+      {!departureOf(selectedFrame(airport))&&<p className="airline-aircraft-unavailable">此方向缺少可用的起飞滑行路线，可进行进近练习。</p>}
+      {!airportSupportsAircraft(selectedFrame(airport),aircraftModel)&&<p className="airline-aircraft-unavailable">{`${aircraftModel.toUpperCase()} 暂未适配所选跑道`}</p>}
      </>:<p className="airport-pick-hint">选择具体机场后，可安排航班或进入机场练习。</p>}
     </aside>
     <div className="map-source-caption"><span><i className="origin-dot"/>始发</span><span><i className="destination-dot"/>目的地</span><small>Natural Earth</small></div>
@@ -53,8 +68,9 @@ export function AirlineSelect({progress,selectedId,onChoose,airports=AIRPORTS}){
     <button data-menu-focus className="swap-airports" onClick={()=>{setPlanner(p=>({...p,origin:p.destination,destination:p.origin}));setSlot('origin');}} aria-label="交换起点与终点"><ArrowsLeftRight/></button>
     <button data-menu-focus className={`route-endpoint ${slot==='destination'?'active':''}`} data-route-slot="destination" aria-pressed={slot==='destination'} onClick={()=>setSlot('destination')}><small>目的机场</small><strong>{b.iata}</strong><span>{b.city}</span><em title={b.name}>{b.name}</em></button>
     <div className="route-summary"><b>{route?`${Math.round(routeDistance(a.id,b.id))} km`:'—'}</b><span>{route?.duration}</span><small>{!route?'该航线尚未开放':record?`本机最高 ${record.bestScore} 分`:'巡航阶段可跳过'}</small></div>
-    <button data-menu-focus className="primary-button enter-flight" data-route-id={route?.id} disabled={!route} onClick={()=>{savePlanner(storage(),planner);onChoose(route.id);}}>进入航班简报<ArrowRight/></button>
+    <div className="route-flight-actions">{[[a,'起飞跑道'],[b,'着陆跑道']].map(([ap,label])=><label className="route-runway-control" key={label}><span>{label}</span><select data-menu-focus data-route-runway={ap.id} aria-label={label} value={selectedRunway(ap)} onChange={e=>selectRunway(ap,e.target.value)}>{runwayOptions(ap.id).map(r=><option key={r.id} value={r.id}>{r.id}</option>)}</select></label>)}<label className="route-aircraft-control"><span>机型</span><select data-menu-focus data-airline-aircraft aria-label="选择执飞机型" value={aircraftModel} onChange={e=>setAircraftModel(e.target.value)}>{AIRLINE_AIRCRAFT.map(({model})=><option key={model} value={model}>{model.toUpperCase()}</option>)}</select></label><button data-menu-focus className="primary-button enter-flight" data-route-id={route?.id} data-selected-model={aircraftModel} disabled={!route||!compatible} onClick={()=>chooseMission(route)}>进入航班简报<ArrowRight/></button></div>
    </div>
+   {!compatible&&<p className="airline-aircraft-unavailable route-aircraft-warning" role="status">{`${aircraftModel.toUpperCase()} 或所选跑道暂不支持此航线，请更换机型、跑道或机场。`}</p>}
   </div>
  </div>;
 }

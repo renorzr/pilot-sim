@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "airportId": "pudong",
+  "drivingSide": "right",
+  "path": "assets/cities/pudong/traffic-v1.source.json.gz",
+  "bytes": 206375,
+  "decodedBytes": 1176489,
+  "decodedSha256": "42e72ca35d544e405417eab992cb5980bfd30c76a8ae1c7a2b7aa6ba3ec3ceae",
+  "sha256": "7baa42f8cc3bb8cfab08f57b9e586673200d4d781e7eca269ef1ad0af9db8a10",
+  "fingerprint": "f5d6b5cc63047e45efdebfae8fe19cf4fbeae793a4e1adea7c82256b59e0ccac",
+  "counts": {
+    "motorway": 62,
+    "motorway_link": 56,
+    "primary": 149,
+    "trunk": 83,
+    "tertiary": 541,
+    "secondary": 176,
+    "unclassified": 270,
+    "primary_link": 10,
+    "trunk_link": 39,
+    "service": 932,
+    "tertiary_link": 6,
+    "residential": 609,
+    "secondary_link": 4
+  },
+  "provenance": {
+    "source": "https://download.geofabrik.de/asia/china/shanghai/shanghai-261201.osm.pbf",
+    "snapshot": "2026-12-01 cached extract",
+    "sha256": "da27a962971ddba07a2895c9af1c9611dd2bd77da18f00fb072f1b05afb1fb2a",
+    "license": "ODbL-1.0",
+    "attribution": "© OpenStreetMap contributors",
+    "estimates": "Missing direction/lane/speed/width values use road-class defaults. Bridge clearance is 6m per positive layer (max18m), with connected 6.5% approach ramps; not measured elevations. Traffic volumes are game estimates.",
+    "protection": "Surface public motor roads only; runway, taxiway and apron reservations excluded. Source tunnels retain connectivity but have no above-ground vehicles or pavement."
+  }
+}

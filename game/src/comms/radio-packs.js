@@ -1,3 +1,6 @@
+import hongqiao from './hongqiao-radio.json' with {type:'json'};
+import pudong from './pudong-radio.json' with {type:'json'};
+import shuangliu from './shuangliu-radio.json' with {type:'json'};
 import lga from './lga-radio.json' with {type:'json'};
 import daxing from './daxing-radio.json' with {type:'json'};
 import xiaoshan from './xiaoshan-radio.json' with {type:'json'};
@@ -7,5 +10,5 @@ import jfk from './jfk-radio.json' with {type:'json'};
 import lax from './lax-radio.json' with {type:'json'};
 import ground from './ground-radio.json' with {type:'json'};
 import airline from './airline-radio.json' with {type:'json'};
-export const AIRPORT_RADIO={lga,daxing,xiaoshan,changi,kansai,jfk,lax};
+export const AIRPORT_RADIO={hongqiao,pudong,shuangliu,lga,daxing,xiaoshan,changi,kansai,jfk,lax};
 export const RADIO_PACKS={...AIRPORT_RADIO,ground,airline};

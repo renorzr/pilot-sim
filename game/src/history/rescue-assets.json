@@ -25,17 +25,6 @@
         "text": "指挥中心，飞机有损伤，保持漂浮，请尽快接应。",
         "provider": "edge-tts"
       },
-      "response": {
-        "path": "assets/radio/rescue/zh-response-8223f12da418f109.mp3",
-        "duration": 3.864,
-        "bytes": 23421,
-        "sha256": "8223f12da418f109c91851a9b10b0f058952afa92709924f0dabbf02e58b7b41",
-        "voice": "yunjian",
-        "referenceId": "zh-CN-YunjianNeural",
-        "role": "marine",
-        "text": "水警三号收到，正在接近，准备接应。",
-        "provider": "edge-tts"
-      },
       "dispatch": {
         "path": "assets/radio/rescue/zh-dispatch-2987012cb76b22a6.mp3",
         "duration": 5.736,
@@ -45,6 +34,17 @@
         "referenceId": "zh-CN-YunxiNeural",
         "role": "dispatch",
         "text": "水警三号、救援二组，前往河面接应。岸上救护待命。",
+        "provider": "edge-tts"
+      },
+      "response": {
+        "path": "assets/radio/rescue/zh-response-8223f12da418f109.mp3",
+        "duration": 3.864,
+        "bytes": 23421,
+        "sha256": "8223f12da418f109c91851a9b10b0f058952afa92709924f0dabbf02e58b7b41",
+        "voice": "yunjian",
+        "referenceId": "zh-CN-YunjianNeural",
+        "role": "marine",
+        "text": "水警三号收到，正在接近，准备接应。",
         "provider": "edge-tts"
       }
     },
@@ -141,16 +141,24 @@
       "text": "水警三号收到，正在接近，准备接应。",
       "provider": "edge-tts"
     },
-    "assets/radio/us1549/zh/g/us1549-closing-0-fdd65d6b34c05901.mp3": {
-      "duration": 3.744,
-      "bytes": 22701,
-      "sha256": "fdd65d6b34c0590195a04a89ee2918b87703865c23e884f5a7693d53006be4ee",
-      "path": "assets/radio/us1549/zh/g/us1549-closing-0-fdd65d6b34c05901.mp3",
+    "assets/radio/us1549/zh/g/us1549-closing-0-1d76b13ad9a083d9.mp3": {
+      "duration": 2.928,
+      "bytes": 17805,
+      "sha256": "1d76b13ad9a083d914d94863ad170bb2928c4cce3fc032f784720d0f4ea9ebe1",
+      "path": "assets/radio/us1549/zh/g/us1549-closing-0-1d76b13ad9a083d9.mp3",
       "text": "飞机保持漂浮，救援接应正在进行。",
       "role": "copilot",
       "channel": "intercom",
       "provider": "s2.1-pro-free",
       "referenceId": "0a86f2f473514783a93b37dad673613e",
+      "delivery": {
+        "id": "us1549-zh-copilot-brisk-v2",
+        "prosody": {
+          "speed": 1.28,
+          "volume": 0,
+          "normalize_loudness": true
+        }
+      },
       "voice": "g"
     },
     "assets/radio/rescue/zh-field-damaged-95f13296441bf96c.mp3": {
@@ -260,10 +268,10 @@
   "mixes": {
     "zh": {
       "e.controlled": {
-        "path": "assets/radio/rescue/zh-mix-e.controlled-b574a66ff7afefc4.mp3",
-        "duration": 19.056,
-        "bytes": 152685,
-        "sha256": "b574a66ff7afefc4736bd3f48c1fbcc1a4d1d216cf421f6949522d56f2240ebb",
+        "path": "assets/radio/rescue/zh-mix-e.controlled-ef4c4e37c47feecc.mp3",
+        "duration": 18.24,
+        "bytes": 146157,
+        "sha256": "ef4c4e37c47feeccb0791ef935d99c762d0a684d01b4cc598238fb6f1cf443fc",
         "outcome": "controlled",
         "events": [
           {
@@ -316,18 +324,18 @@
             "voice": "g",
             "role": "copilot",
             "text": "飞机保持漂浮，救援接应正在进行。",
-            "duration": 3.744,
+            "duration": 2.928,
             "profile": "intercom",
-            "sourcePath": "assets/radio/us1549/zh/g/us1549-closing-0-fdd65d6b34c05901.mp3",
-            "sourceSha256": "fdd65d6b34c0590195a04a89ee2918b87703865c23e884f5a7693d53006be4ee"
+            "sourcePath": "assets/radio/us1549/zh/g/us1549-closing-0-1d76b13ad9a083d9.mp3",
+            "sourceSha256": "1d76b13ad9a083d914d94863ad170bb2928c4cce3fc032f784720d0f4ea9ebe1"
           }
         ]
       },
       "e.damaged": {
-        "path": "assets/radio/rescue/zh-mix-e.damaged-7b3c410c7a479d4e.mp3",
-        "duration": 19.368,
-        "bytes": 155181,
-        "sha256": "7b3c410c7a479d4e686b55f0eddbe00de87b47c820c06840bf61a34db0991b83",
+        "path": "assets/radio/rescue/zh-mix-e.damaged-232e94737793ddd1.mp3",
+        "duration": 18.552,
+        "bytes": 148653,
+        "sha256": "232e94737793ddd1ade9b221376de9331e7b2a75f1a90cb83dd7047482976fd1",
         "outcome": "damaged",
         "events": [
           {
@@ -380,18 +388,18 @@
             "voice": "g",
             "role": "copilot",
             "text": "飞机保持漂浮，救援接应正在进行。",
-            "duration": 3.744,
+            "duration": 2.928,
             "profile": "intercom",
-            "sourcePath": "assets/radio/us1549/zh/g/us1549-closing-0-fdd65d6b34c05901.mp3",
-            "sourceSha256": "fdd65d6b34c0590195a04a89ee2918b87703865c23e884f5a7693d53006be4ee"
+            "sourcePath": "assets/radio/us1549/zh/g/us1549-closing-0-1d76b13ad9a083d9.mp3",
+            "sourceSha256": "1d76b13ad9a083d914d94863ad170bb2928c4cce3fc032f784720d0f4ea9ebe1"
           }
         ]
       },
       "j.controlled": {
-        "path": "assets/radio/rescue/zh-mix-j.controlled-cedecafa0eb97364.mp3",
-        "duration": 19.056,
-        "bytes": 152685,
-        "sha256": "cedecafa0eb97364b44c57e70cb095080a59aa1d0481d10b1907961e9387fb58",
+        "path": "assets/radio/rescue/zh-mix-j.controlled-171eb4cb48195aba.mp3",
+        "duration": 18.24,
+        "bytes": 146157,
+        "sha256": "171eb4cb48195aba2322ea0e6514c38122d421ebdfd9910c2f61ff8eb62058e8",
         "outcome": "controlled",
         "events": [
           {
@@ -444,18 +452,18 @@
             "voice": "g",
             "role": "copilot",
             "text": "飞机保持漂浮，救援接应正在进行。",
-            "duration": 3.744,
+            "duration": 2.928,
             "profile": "intercom",
-            "sourcePath": "assets/radio/us1549/zh/g/us1549-closing-0-fdd65d6b34c05901.mp3",
-            "sourceSha256": "fdd65d6b34c0590195a04a89ee2918b87703865c23e884f5a7693d53006be4ee"
+            "sourcePath": "assets/radio/us1549/zh/g/us1549-closing-0-1d76b13ad9a083d9.mp3",
+            "sourceSha256": "1d76b13ad9a083d914d94863ad170bb2928c4cce3fc032f784720d0f4ea9ebe1"
           }
         ]
       },
       "j.damaged": {
-        "path": "assets/radio/rescue/zh-mix-j.damaged-87dfbc53ce4dcc14.mp3",
-        "duration": 19.368,
-        "bytes": 155181,
-        "sha256": "87dfbc53ce4dcc14e9dc32bd03f193c218d9799b8c74b4b8f6fb500f57cc8818",
+        "path": "assets/radio/rescue/zh-mix-j.damaged-47a9856b60996b78.mp3",
+        "duration": 18.552,
+        "bytes": 148653,
+        "sha256": "47a9856b60996b78b78d16a045ebf3dd0d1cb21119fc9999b2d734415bf4eb7a",
         "outcome": "damaged",
         "events": [
           {
@@ -508,18 +516,18 @@
             "voice": "g",
             "role": "copilot",
             "text": "飞机保持漂浮，救援接应正在进行。",
-            "duration": 3.744,
+            "duration": 2.928,
             "profile": "intercom",
-            "sourcePath": "assets/radio/us1549/zh/g/us1549-closing-0-fdd65d6b34c05901.mp3",
-            "sourceSha256": "fdd65d6b34c0590195a04a89ee2918b87703865c23e884f5a7693d53006be4ee"
+            "sourcePath": "assets/radio/us1549/zh/g/us1549-closing-0-1d76b13ad9a083d9.mp3",
+            "sourceSha256": "1d76b13ad9a083d914d94863ad170bb2928c4cce3fc032f784720d0f4ea9ebe1"
           }
         ]
       },
       "xiaoxiao.controlled": {
-        "path": "assets/radio/rescue/zh-mix-xiaoxiao.controlled-28202696b8089d84.mp3",
-        "duration": 19.056,
-        "bytes": 152685,
-        "sha256": "28202696b8089d8461cfadebc8c2719bd472b90a2bfa6439ec552b81044a04bb",
+        "path": "assets/radio/rescue/zh-mix-xiaoxiao.controlled-a2917800f99a8abf.mp3",
+        "duration": 18.24,
+        "bytes": 146157,
+        "sha256": "a2917800f99a8abfe6791f416e9b85be24b37db09274997cd11d6d3ff1c43517",
         "outcome": "controlled",
         "events": [
           {
@@ -572,18 +580,18 @@
             "voice": "g",
             "role": "copilot",
             "text": "飞机保持漂浮，救援接应正在进行。",
-            "duration": 3.744,
+            "duration": 2.928,
             "profile": "intercom",
-            "sourcePath": "assets/radio/us1549/zh/g/us1549-closing-0-fdd65d6b34c05901.mp3",
-            "sourceSha256": "fdd65d6b34c0590195a04a89ee2918b87703865c23e884f5a7693d53006be4ee"
+            "sourcePath": "assets/radio/us1549/zh/g/us1549-closing-0-1d76b13ad9a083d9.mp3",
+            "sourceSha256": "1d76b13ad9a083d914d94863ad170bb2928c4cce3fc032f784720d0f4ea9ebe1"
           }
         ]
       },
       "xiaoxiao.damaged": {
-        "path": "assets/radio/rescue/zh-mix-xiaoxiao.damaged-7ec04aedb93be105.mp3",
-        "duration": 19.368,
-        "bytes": 155181,
-        "sha256": "7ec04aedb93be10538e9eeddb88a2923b9d19d46c76484230c555bef5ea739e2",
+        "path": "assets/radio/rescue/zh-mix-xiaoxiao.damaged-6127c54714e27537.mp3",
+        "duration": 18.552,
+        "bytes": 148653,
+        "sha256": "6127c54714e27537673d601567ee825dedfad55d728b8b99442bc03d8170dc40",
         "outcome": "damaged",
         "events": [
           {
@@ -636,10 +644,10 @@
             "voice": "g",
             "role": "copilot",
             "text": "飞机保持漂浮，救援接应正在进行。",
-            "duration": 3.744,
+            "duration": 2.928,
             "profile": "intercom",
-            "sourcePath": "assets/radio/us1549/zh/g/us1549-closing-0-fdd65d6b34c05901.mp3",
-            "sourceSha256": "fdd65d6b34c0590195a04a89ee2918b87703865c23e884f5a7693d53006be4ee"
+            "sourcePath": "assets/radio/us1549/zh/g/us1549-closing-0-1d76b13ad9a083d9.mp3",
+            "sourceSha256": "1d76b13ad9a083d914d94863ad170bb2928c4cce3fc032f784720d0f4ea9ebe1"
           }
         ]
       }
@@ -775,5 +783,5 @@
       }
     }
   },
-  "version": "62e040bd749caf65a4f6"
+  "version": "c4f8e08177bb8dc75ac9"
 }

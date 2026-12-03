@@ -1,0 +1,40 @@
+{
+  "zh": {
+    "path": "assets/radio/sichuan/zh/failure-scene-d231cc3710d182c1.mp3",
+    "sha256": "d231cc3710d182c1a8eb46cafc1fcde7bc10d559bf08ac727aa7033e90f69b78",
+    "bytes": 66621,
+    "duration": 11.064,
+    "revealAt": 9.8,
+    "kind": "procedural",
+    "events": [
+      {
+        "id": "sichuan-call",
+        "at": 1.5,
+        "duration": 3.456,
+        "role": "tower",
+        "voice": "e",
+        "text": "四川八六三三，成都呼叫。四川八六三三，收到请回答。",
+        "profile": "vhf"
+      }
+    ]
+  },
+  "en": {
+    "path": "assets/radio/sichuan/en/failure-scene-a4bb312e5193adc0.mp3",
+    "sha256": "a4bb312e5193adc04594afba4927cb37377620c4792c8924d09223714ac64509",
+    "bytes": 66621,
+    "duration": 11.064,
+    "revealAt": 9.8,
+    "kind": "procedural",
+    "events": [
+      {
+        "id": "sichuan-call",
+        "at": 1.5,
+        "duration": 6.792,
+        "role": "tower",
+        "voice": "aria",
+        "text": "Sichuan eight six three three, Chengdu calling. Sichuan eight six three three, acknowledge if you hear us.",
+        "profile": "vhf"
+      }
+    ]
+  }
+}

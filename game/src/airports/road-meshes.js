@@ -61,7 +61,7 @@ export function* prepareRoadSurfaces(graph,heightAt){
     collision(r.id+'/rail/'+j+'/'+side,u,v,.24,Math.min(u.y,v.y),Math.max(u.y,v.y)+.3);
    }
   }
-  if(r.bridge)for(let d=20;d<p.length;d+=42){
+  if(r.bridge&&!r.suspension)for(let d=20;d<p.length;d+=42){
    sampleRoadPath(p,d,a);const y=heightAt(a.x,a.z),h=a.y-y-.45;if(h<2||groundMask(a.x,a.z))continue;
    block(concrete,a.x,y,a.z,1.2,h,1.2);obstacles.push({id:r.id+'/pier/'+d,kind:'bridge',name:'道路高架桥墩',cx:a.x,cz:a.z,angle:0,width:1.2,depth:1.2,baseY:y,topY:y+h});
   }
@@ -82,13 +82,15 @@ export function* prepareRoadSurfaces(graph,heightAt){
  return{arrays:{roadGround:new Float32Array(ground),roadDecks:new Float32Array(decks),roadConcrete:new Float32Array(concrete),roadPaint:new Float32Array(paint),roadPaintDistance:new Float32Array(distance),roadPaintTint:new Float32Array(tints)},obstacles};
 }
 function fadeMaterial(material,near,far,{marking=false}={}){
+ const depth=material.onBeforeCompile,depthKey=material.customProgramCacheKey();
  material.onBeforeCompile=shader=>{
+  depth(shader);
   shader.vertexShader='varying float roadViewDistance;'+(marking?'attribute float roadDistance;varying float roadDash;':'')+'\n'+shader.vertexShader;
   shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nroadViewDistance=length(mvPosition.xyz);'+(marking?'roadDash=roadDistance;':''));
   shader.fragmentShader='varying float roadViewDistance;'+(marking?'varying float roadDash;':'')+'\n'+shader.fragmentShader;
   shader.fragmentShader=shader.fragmentShader.replace('#include <alphatest_fragment>',`#include <alphatest_fragment>\ndiffuseColor.a*=1.-smoothstep(${near.toFixed(1)},${far.toFixed(1)},roadViewDistance);`+(marking?'if(roadDash>=0.&&mod(roadDash,10.)>3.)discard;':''));
  };
- material.customProgramCacheKey=()=>`road-distance-v1-${near}-${far}-${marking}`;return material;
+ material.customProgramCacheKey=()=>`road-distance-v2-${near}-${far}-${marking}-${depthKey}`;return material;
 }
 export function createRoadMeshes(root,arrays){
  const materials={

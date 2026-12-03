@@ -18,7 +18,7 @@ export class RadioPresets extends RadioEffects{
   this.flutter=context.createGain();this.master=context.createGain();
   this.output.disconnect();
   this.output.connect(this.high);this.high.connect(this.low);this.low.connect(this.squeeze);this.squeeze.connect(this.saturate);this.saturate.connect(this.flutter);this.flutter.connect(this.master);this.master.connect(context.destination);this.master.connect(this.analyser);
-  this.dryOutput=context.createGain();this.dryOutput.gain.value=0;this.source.connect(this.dryOutput);this.dryOutput.connect(context.destination);this.dryOutput.connect(this.analyser);
+  this.dryOutput=context.createGain();this.dryOutput.gain.value=0;this.maskFilter=context.createBiquadFilter();this.maskFilter.type='lowpass';this.maskFilter.frequency.value=20000;this.source.connect(this.maskFilter);this.maskFilter.connect(this.dryOutput);this.dryOutput.connect(context.destination);this.dryOutput.connect(this.analyser);
   this.wobble=context.createOscillator();this.wobble.frequency.value=11.3;
   this.wobbleDepth=context.createGain();this.wobble.connect(this.wobbleDepth);this.wobbleDepth.connect(this.flutter.gain);this.wobble.start();
   const buffer=context.createBuffer(1,context.sampleRate*2,context.sampleRate),data=buffer.getChannelData(0);let seed=20261123;
@@ -44,6 +44,7 @@ export class RadioPresets extends RadioEffects{
   this.saturate.curve=curve;this.master.gain.value=this.isDry?0:p.level;
   this.flutter.gain.value=1-p.flutter;this.wobbleDepth.gain.value=p.flutter;
  }
+ setMask(value){const p=this.maskFilter.frequency;if(p.setTargetAtTime)p.setTargetAtTime(value?1800:20000,this.context.currentTime,.08);else p.value=value?1800:20000;}
  setDry(value){
   if(this.isDry===!!value)return;
   this.silence();this.isDry=!!value;this.dryOutput.gain.value=this.isDry?.9:0;this.master.gain.value=this.isDry?0:PRESETS[this.preset].level;
@@ -63,5 +64,5 @@ export class RadioPresets extends RadioEffects{
   const p=PRESETS[this.preset];this.carrierGain.gain.value=live ? .018*p.noise*duck : 0;this.crackleGain.gain.value=live ? p.crackle*duck : 0;
  }
  silence(){super.silence();if(this.crackleGain)this.crackleGain.gain.value=0;for(const transient of this.transients??[]){transient.gain.gain.value=0;transient.gain.disconnect();}}
- dispose(){this.silence();this.wobble.stop();this.crackle.stop();this.master.disconnect();this.dryOutput.disconnect();this.crackleGain.disconnect();super.dispose();}
+ dispose(){this.silence();this.wobble.stop();this.crackle.stop();this.master.disconnect();this.maskFilter.disconnect();this.dryOutput.disconnect();this.crackleGain.disconnect();super.dispose();}
 }

@@ -1,3 +1,4 @@
+import {loadRunwayCity} from '../regions/runway-city.js';
 import * as THREE from 'three';
 import {mergeGeometries}from 'three/addons/utils/BufferGeometryUtils.js';
 import {siteUrl}from '../urls.js';
@@ -20,7 +21,9 @@ export function batchCityGeometry(root,sourceGeometries){
  root.traverse(o=>{if(o.geometry)sourceGeometries.add(o.geometry);if(!o.isMesh||o.isInstancedMesh||o.userData.cityTile||Array.isArray(o.material))return;if(!batches.has(o.material))batches.set(o.material,[]);batches.get(o.material).push(o);});
  for(const[material,meshes]of batches){if(meshes.length<2)continue;const parts=meshes.map(m=>{const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();g.applyMatrix4(inverse.clone().multiply(m.matrixWorld));const keep=['position','normal',...(material.map?['uv']:[]),...(material.vertexColors?['color']:[])];for(const a of Object.keys(g.attributes))if(!keep.includes(a))g.deleteAttribute(a);if(!g.attributes.normal)g.computeVertexNormals();return g;}),merged=mergeGeometries(parts,false);parts.forEach(g=>g.dispose());if(!merged)throw Error('City geometry merge failed');const mesh=new THREE.Mesh(merged,material);mesh.name='LAX-city-batch-'+material.name;mesh.renderOrder=meshes[0].renderOrder;mesh.castShadow=meshes.some(m=>m.castShadow);mesh.receiveShadow=meshes.some(m=>m.receiveShadow);root.add(mesh);meshes.forEach(m=>m.removeFromParent());}
 }
-export async function loadMappedCity({scene,terrain,airport,camera=null,loadingManager,onProgress=()=>{},onChange=()=>{},isCurrent=()=>true,maxAnisotropy=8,regionId=null,season='summer',buildingManifestPath,imageryManifestPath,woodlandSourcePath=null,trafficManifestPath=null,adaptData=null,installContacts=null,materialAirport=airport,createLandmarks=()=>({stats:{triangles:0},records:[]})}){
+export async function loadMappedCity(options){
+ const {scene,terrain,airport,camera=null,loadingManager,onProgress=()=>{},onChange=()=>{},isCurrent=()=>true,maxAnisotropy=8,regionId=null,season='summer',buildingManifestPath,imageryManifestPath,woodlandSourcePath=null,trafficManifestPath=null,adaptData=null,installContacts=null,materialAirport=airport,createLandmarks=()=>({stats:{triangles:0},records:[]})}=options;
+ if(airport.baseAirportId&&airport.sceneryAirportId)return loadRunwayCity(options,loadMappedCity);
  const persistentCache=createCityPersistentCache(airport.id),sourceCache=regionId?createCityPersistentCache(regionId):persistentCache,imageNamespace=(regionId||airport.id)+':images:1';
  const loadTexture=(record,loader)=>loadCachedCityTexture(record,loader,sourceCache,imageNamespace);
  onProgress({stage:'imagery',fraction:0});let imageryDone=0;const imageryStep=()=>onProgress({stage:'imagery',fraction:.12*(++imageryDone/4)});
@@ -77,13 +80,15 @@ export async function loadMappedCity({scene,terrain,airport,camera=null,loadingM
  let roads=null,woodlands;
  try{
   if(trafficManifestPath)roads=await loadRoadWorld({root,airport,path:trafficManifestPath,cache:persistentCache,sourceCache,isCurrent,camera,onChange,onProgress:d=>onProgress({stage:'roads',fraction:.93+.025*d.fraction})});
-  woodlands=await loadWoodlands({root,airport,denseData,imagery,textures,camera,cache:persistentCache,sourceCache,season,isCurrent,onChange,onProgress:d=>onProgress({stage:'models',fraction:(roads ? .955 : .93)+(roads ? .035 : .06)*d.completed/Math.max(1,d.total),...d}),extraSourcePath:woodlandSourcePath,extraExclusions:roads?.woodlandExclusions||[]});
+  woodlands=await loadWoodlands({root,airport,denseData,imagery,textures,camera,cache:persistentCache,sourceCache,season,isCurrent,onChange,onProgress:d=>onProgress({stage:'models',fraction:(roads ? .955 : .93)+(roads ? .035 : .06)*d.completed/Math.max(1,d.total),...d}),extraSourcePath:woodlandSourcePath,extraExclusions:[...(roads?.woodlandExclusions||[]),...(landmarks.exclusions||[])]});
  }catch(e){roads?.dispose();denseRenderer.dispose();stream.dispose();for(const t of textures)t.dispose();seaMask.dispose();coastMask.dispose();root.removeFromParent();throw e;}
  if(roads)roads.woodlandExclusions.length=0;
  preparing=false;onProgress({stage:'save',fraction:.99});await Promise.all([persistentCache.settled(),sourceCache.settled()]);
  if(!isCurrent()){roads?.dispose();woodlands.dispose();denseRenderer.dispose();throw new DOMException('City load cancelled','AbortError');}
  persistentCache.prune([...Object.values(namespaces),woodlands.namespace,...(roads?[roads.namespace,...roads.extraNamespaces]:[])]);if(regionId)sourceCache.prune([sourceNamespace,imageNamespace]);onProgress({stage:'models',fraction:1});
+ const terrainDepth=material.onBeforeCompile,terrainDepthKey=material.customProgramCacheKey();
  material.onBeforeCompile=shader=>{
+  terrainDepth(shader);
   Object.assign(shader.uniforms,uniforms);
   let declarations='uniform vec3 cityFallback;uniform sampler2D citySeaMask;uniform sampler2D cityCoastMask;uniform vec4 citySeaRect;uniform vec4 cityCoastRect;uniform sampler2D cityRegional;uniform vec4 cityRegionRect;\n',samples='vec2 cityUV=vMapUv;\nvec2 seaUV=(cityUV-citySeaRect.xy)/citySeaRect.zw;vec2 coastUV=(cityUV-cityCoastRect.xy)/cityCoastRect.zw;if(all(greaterThanEqual(seaUV,vec2(0.)))&&all(lessThanEqual(seaUV,vec2(1.)))&&texture2D(citySeaMask,seaUV).r>.98)discard;if(all(greaterThanEqual(coastUV,vec2(0.)))&&all(lessThanEqual(coastUV,vec2(1.)))&&texture2D(cityCoastMask,coastUV).r>.98)discard;\nvec4 cityColor=vec4(cityFallback,1.);\nif(all(greaterThanEqual(cityUV,vec2(0.)))&&all(lessThanEqual(cityUV,vec2(1.)))){vec4 c=texture2D(map,cityUV);float edge=min(min(cityUV.x,cityUV.y),min(1.-cityUV.x,1.-cityUV.y));cityColor.rgb=mix(cityColor.rgb,c.rgb,c.a*smoothstep(0.,.008,edge));}\n';
   samples+='vec2 regionUV=(cityUV-cityRegionRect.xy)/cityRegionRect.zw;if(all(greaterThanEqual(regionUV,vec2(0.)))&&all(lessThanEqual(regionUV,vec2(1.)))){float edge=min(min(regionUV.x,regionUV.y),min(1.-regionUV.x,1.-regionUV.y));vec4 c=texture2D(cityRegional,regionUV);cityColor.rgb=mix(cityColor.rgb,c.rgb,c.a*smoothstep(0.,.008,edge));}\n';
@@ -93,7 +98,7 @@ export async function loadMappedCity({scene,terrain,airport,camera=null,loadingM
   }
   shader.fragmentShader=declarations+shader.fragmentShader.replace('#include <map_fragment>',samples+'diffuseColor*=cityColor;');
  };
- material.customProgramCacheKey=()=>`${airport.id}-imagery-lod-v2-mask-rect-${slots}`;material.needsUpdate=true;scene.add(root);
+ material.customProgramCacheKey=()=>`${airport.id}-imagery-lod-v3-mask-rect-${slots}-${terrainDepthKey}`;material.needsUpdate=true;scene.add(root);
  const proceduralTextures=new Set();root.traverse(o=>{if(o.material?.map)proceduralTextures.add(o.material.map);});const proceduralTextureBytes=[...proceduralTextures].reduce((sum,t)=>sum+t.image.width*t.image.height*4,0);
  const baseBytes=records.reduce((s,r)=>s+r.bytes,0)+(imagery.seaMask?.bytes||0)+(imagery.coastMask?.bytes||0),baseGpuBytes=records.reduce((s,r)=>s+r.width*r.height*4*4/3,0)+(imagery.seaMask?imagery.seaMask.width*imagery.seaMask.height:1)+(imagery.coastMask?imagery.coastMask.width*imagery.coastMask.height:1);
  const stats={airportId:airport.id,regionId,season,imagery:imagery.label||'USDA NAIP 2022',imageryNativeGsdM:imagery.sourceNativeGsdM,captureDates:imagery.captureDates,overviewBounds:imagery.overview.bounds,availableDetailTiles:imagery.tiles.length,blocks:denseData.count,sourceCacheHit,heightSources:buildingManifest.heightSources,buildingDataBytes:buildingManifest.bytes,buildingDecodedBytes:denseData.byteLength,proceduralTextureCount:proceduralTextures.size,proceduralTextureBytes,landmarks:landmarks.records||[],landmarkStats:landmarks.stats};

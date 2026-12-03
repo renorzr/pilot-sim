@@ -1,0 +1,16 @@
+import test from'node:test';import assert from'node:assert/strict';
+import{createFlight,advanceFlight}from'../src/flight.js';
+import{flySichuan,lowEscapePitch}from'./helpers/sichuan-flight.mjs';
+import{incidentPoint,escapeRoute,SICHUAN_START_ALTITUDE,msl}from'../src/history/sichuan/geometry.js';
+import{breakWindshield}from'../src/history/sichuan/runtime.js';
+import{updateOxygen}from'../src/history/sichuan/oxygen.js';
+import{terrainRadioAltitude}from'../src/terrain/heightfield.js';
+import{trimAlpha}from'../src/sim/aerodynamics.js';import{clamp}from'../src/sim/constants.js';
+function withRandom(seed,fn){const old=Math.random;let n=seed;Math.random=()=>((n=Math.imul(n,1664525)+1013904223)>>>0)/4294967296;try{return fn();}finally{Math.random=old;}}
+test('gameplay begins on the mountain edge while preserving a manual turn and shared real terrain',()=>{const s=createFlight(null,{levelId:'history-sichuan8633'});assert.equal(msl(s),SICHUAN_START_ALTITUDE);assert.equal(SICHUAN_START_ALTITUDE,6000);assert.deepEqual({x:s.x,z:s.z},incidentPoint);const d=Math.hypot(s.x-escapeRoute[1].x,s.z-escapeRoute[1].z);assert(d>20000&&d<25000);assert(terrainRadioAltitude(s)>1500);const target=Math.atan2(escapeRoute[0].x-s.x,-(escapeRoute[0].z-s.z));assert(Math.cos(s.yaw-target)<0);});
+for(const seed of[55,2026])test('normal full-range random physiology supports both no-mask paths with no blackout '+seed,()=>{
+ const results=[];for(const low of[false,true])results.push(withRandom(seed,()=>{let minAGL=Infinity,near=0;const s=flySichuan({noMask:true,escapePitch:low?lowEscapePitch:null,onStep(s){if(s.sichuan.broken&&s.sichuan.routeIndex<2&&msl(s)<4000){const agl=terrainRadioAltitude(s);minAGL=Math.min(minAGL,agl);if(agl<250)near+=.02;}}});assert(s.result?.success,JSON.stringify(s.result));assert.equal(s.sichuan.blackouts||0,0);assert(!s.sichuan.maskFitted);return{max:s.sichuan.maxHypoxia,minAGL,near};}));
+ const[reference,low]=results;assert(low.max<reference.max*.95);assert(low.max>.5&&reference.max>.7);assert(low.minAGL>80&&low.minAGL<250);assert(low.near>1);assert(reference.minAGL>low.minAGL+300);
+});
+test('remaining at high altitude without oxygen leads to blackout rather than a protected escape',()=>withRandom(54321,()=>{const s=createFlight(null,{levelId:'history-sichuan8633'});breakWindshield(s);const altitude=s.y;for(let i=0;i<6000&&!s.sichuan.incapacitation&&!s.result;i++){const target=trimAlpha(s)+clamp((altitude-s.y)*.002,-.05,.05);advanceFlight(s,{stick:{pitch:clamp((target-s.pitch)*5-s.pitchRate*2,-1,1),roll:clamp(-s.roll*3-s.rollRate,-1,1)}},.02);}assert(s.sichuan.incapacitation);assert.equal(s.sichuan.incapacitation.reason,'hypoxia');assert(msl(s)>5000);}));
+test('proximity to terrain never gives an oxygen bonus: accumulation uses cabin altitude',()=>{const a=createFlight(null,{levelId:'history-sichuan8633'});breakWindshield(a);a.sichuan.cabinAltitude=6000;const b=structuredClone(a);b.x+=25000;assert(Math.abs(terrainRadioAltitude(a)-terrainRadioAltitude(b))>500);for(let i=0;i<100;i++){updateOxygen(a,.01,()=>.5);updateOxygen(b,.01,()=>.5);}assert.equal(a.sichuan.hypoxia,b.sichuan.hypoxia);b.y-=3400;b.sichuan.cabinAltitude=2600;const before=b.sichuan.hypoxia;updateOxygen(b,.1,()=>.5);assert(b.sichuan.hypoxia<before);});

@@ -43,7 +43,7 @@ export class FlightCameraRig{
    if(replay.panel)camera.setViewOffset(camera.aspect*1000,1000,-camera.aspect*170,0,camera.aspect*1000,1000);
    this.initialized=false;
   }
-  else if(history){
+  else if(history&&history.view!=='cockpit'){
    const pose=historicalCamera(s,history),origin=new THREE.Vector3(s.x,s.y+1,s.z);
    camera.clearViewOffset();camera.fov=pose.fov;this.target.set(...pose.target);this.position.copy(this.constrain(origin,new THREE.Vector3(...pose.position),s));camera.position.copy(this.position);camera.up.set(0,1,0);camera.lookAt(this.target);this.mode=history.kind;this.initialized=false;
   }

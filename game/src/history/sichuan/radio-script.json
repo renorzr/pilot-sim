@@ -1,0 +1,247 @@
+{
+  "opening-tower": {
+    "actor": "tower",
+    "role": "tower",
+    "channel": "vhf",
+    "zh": "四川八六三三，雷达已识别。",
+    "en": "Sichuan eight six three three, radar contact."
+  },
+  "opening-pilot": {
+    "actor": "pilot",
+    "role": "pilot",
+    "channel": "vhf",
+    "zh": "收到，四川八六三三。",
+    "en": "Roger, Sichuan eight six three three."
+  },
+  "crack": {
+    "actor": "copilot",
+    "role": "copilot",
+    "channel": "intercom",
+    "zh": "右侧风挡有裂纹。",
+    "en": "Cracks in the right windshield."
+  },
+  "control": {
+    "actor": "pilot",
+    "role": "pilot",
+    "channel": "intercom",
+    "zh": "我操纵。",
+    "en": "I have control."
+  },
+  "burst": {
+    "actor": "copilot",
+    "role": "copilot",
+    "channel": "intercom",
+    "zh": "啊！",
+    "en": "Ah!"
+  },
+  "mask": {
+    "actor": "pilot",
+    "role": "pilot",
+    "channel": "intercom",
+    "zh": "取氧气面罩。",
+    "en": "Get the oxygen mask."
+  },
+  "oxygen": {
+    "actor": "pilot",
+    "role": "pilot",
+    "channel": "intercom",
+    "zh": "供氧正常。",
+    "en": "Oxygen flowing."
+  },
+  "hypoxia": {
+    "actor": "pilot",
+    "role": "pilot",
+    "channel": "intercom",
+    "zh": "氧气……先戴面罩。",
+    "en": "Oxygen... Mask first."
+  },
+  "second": {
+    "actor": "second",
+    "role": "copilot",
+    "channel": "intercom",
+    "zh": "我进驾驶舱了。先帮副驾驶，你保持飞机。",
+    "en": "I am in the cockpit. I will help the first officer. Keep flying."
+  },
+  "mayday": {
+    "actor": "pilot",
+    "role": "pilot",
+    "channel": "vhf",
+    "zh": "Mayday，Mayday，Mayday。四川八六三三，风挡脱落，座舱失压，紧急下降，备降成都。",
+    "en": "Mayday, mayday, mayday. Sichuan eight six three three. Windshield lost, cabin depressurised. Emergency descent, diverting to Chengdu."
+  },
+  "blind-call": {
+    "actor": "tower",
+    "role": "tower",
+    "channel": "vhf",
+    "zh": "四川八六三三，成都呼叫，收到请回答。",
+    "en": "Sichuan eight six three three, Chengdu calling. Acknowledge if you hear us."
+  },
+  "7700": {
+    "actor": "second",
+    "role": "copilot",
+    "channel": "intercom",
+    "zh": "应答机七七零零。通话没有确认，我继续呼叫。",
+    "en": "Transponder seven seven zero zero. No radio acknowledgement. I will keep calling."
+  },
+  "terrain": {
+    "actor": "second",
+    "role": "copilot",
+    "channel": "intercom",
+    "zh": "前方仍有高山，沿安全航路下降，不要直接压向低空。",
+    "en": "High terrain ahead. Descend along the escape route. Do not descend straight into terrain."
+  },
+  "route": {
+    "actor": "second",
+    "role": "copilot",
+    "channel": "intercom",
+    "zh": "向东脱离高地，飞向崇州。注意安全高度。",
+    "en": "Exit the high terrain to the east, towards Chongzhou. Observe the terrain clearance altitude."
+  },
+  "clear": {
+    "actor": "second",
+    "role": "copilot",
+    "channel": "intercom",
+    "zh": "已脱离主要高地，可以继续下降。",
+    "en": "Clear of the main high terrain. Continue the descent."
+  },
+  "contact": {
+    "actor": "tower",
+    "role": "tower",
+    "channel": "vhf",
+    "zh": "四川八六三三，已收到紧急情况。优先备降双流，救援单位待命。",
+    "en": "Sichuan eight six three three, emergency received. Priority diversion to Shuangliu. Emergency services standing by."
+  },
+  "plan": {
+    "actor": "second",
+    "role": "copilot",
+    "channel": "intercom",
+    "zh": "准备双流零二右进近。按当前重量检查速度，构型三落地。",
+    "en": "Prepare runway zero two right at Shuangliu. Cross-check speed for current weight. Land configuration three."
+  },
+  "overweight": {
+    "actor": "second",
+    "role": "copilot",
+    "channel": "intercom",
+    "zh": "完成超重着陆检查。控制下降率，留足减速距离。",
+    "en": "Overweight landing checks complete. Control the sink rate and preserve stopping distance."
+  },
+  "brakes": {
+    "actor": "second",
+    "role": "copilot",
+    "channel": "intercom",
+    "zh": "自动刹车和反推不可用，落地后使用人工制动。",
+    "en": "Autobrake and reverse thrust are unavailable. Use manual braking after landing."
+  },
+  "clearance": {
+    "actor": "tower",
+    "role": "tower",
+    "channel": "vhf",
+    "zh": "四川八六三三，双流零二右，可以落地。",
+    "en": "Sichuan eight six three three, Shuangliu runway zero two right, cleared to land."
+  },
+  "goaround": {
+    "actor": "pilot",
+    "role": "pilot",
+    "channel": "vhf",
+    "zh": "四川八六三三，中止进近，重新安排落地。",
+    "en": "Sichuan eight six three three, discontinuing the approach. Request another approach."
+  },
+  "crew-fly": {
+    "actor": "second",
+    "role": "copilot",
+    "channel": "intercom",
+    "zh": "我协助保持飞机，故障没有解除。你随时可以接管。",
+    "en": "I will help fly. The failures remain. You may take over at any time."
+  },
+  "handover": {
+    "actor": "second",
+    "role": "copilot",
+    "channel": "intercom",
+    "zh": "你操纵。保持速度，按指引飞行。",
+    "en": "You have control. Maintain speed and follow the guidance."
+  },
+  "touchdown": {
+    "actor": "second",
+    "role": "copilot",
+    "channel": "intercom",
+    "zh": "已接地。收推力，人工刹车。",
+    "en": "Touchdown. Idle thrust. Manual brakes."
+  },
+  "stop": {
+    "actor": "pilot",
+    "role": "pilot",
+    "channel": "vhf",
+    "zh": "四川八六三三，已停稳，无法自主滑行，有人员受伤，请求医疗和地面支援。",
+    "en": "Sichuan eight six three three, stopped. Unable to taxi. Injuries on board. Request medical and ground assistance."
+  },
+  "medical": {
+    "actor": "tower",
+    "role": "tower",
+    "channel": "vhf",
+    "zh": "四川八六三三，收到。保持当前位置，医疗和地面支援正在接近。",
+    "en": "Sichuan eight six three three, roger. Hold position. Medical and ground assistance are approaching."
+  },
+  "cabin": {
+    "actor": "cabin",
+    "role": "pa",
+    "channel": "pa",
+    "zh": "各位旅客，飞机已经安全停稳。请保持就座，听从乘务员安排，受伤旅客优先接受帮助。",
+    "en": "We have stopped safely. Please remain seated and follow the cabin crew instructions. Assistance will be provided to injured passengers first."
+  },
+  "exits": {
+    "actor": "cabin",
+    "role": "copilot",
+    "channel": "intercom",
+    "zh": "外部情况已确认，可以组织安全下客。",
+    "en": "Conditions outside are confirmed. We can begin controlled disembarkation."
+  },
+  "complete": {
+    "actor": "pilot",
+    "role": "pilot",
+    "channel": "intercom",
+    "zh": "人员检查和下客已完成。谢谢大家。",
+    "en": "Personnel checks and disembarkation complete. Thank you, everyone."
+  },
+  "failure-call": {
+    "actor": "tower",
+    "role": "tower",
+    "channel": "vhf",
+    "zh": "四川八六三三，成都呼叫。四川八六三三，收到请回答。",
+    "en": "Sichuan eight six three three, Chengdu calling. Sichuan eight six three three, acknowledge if you hear us."
+  },
+  "loss-control": {
+    "actor": "pilot",
+    "role": "pilot",
+    "channel": "intercom",
+    "zh": "风挡脱落！我操纵。",
+    "en": "Windshield gone! I have control."
+  },
+  "injury": {
+    "actor": "copilot",
+    "role": "copilot",
+    "channel": "intercom",
+    "zh": "我的胳膊……我先回座位。",
+    "en": "My arm... I need to get back into my seat."
+  },
+  "copilot-return": {
+    "actor": "copilot",
+    "role": "copilot",
+    "channel": "intercom",
+    "zh": "回到座位了……先戴面罩。",
+    "en": "Back in my seat... Oxygen mask first."
+  },
+  "copilot-ready": {
+    "actor": "copilot",
+    "role": "copilot",
+    "channel": "intercom",
+    "zh": "面罩戴好了。我受伤了，还能帮忙。",
+    "en": "Mask on. I am hurt, but I can help."
+  },
+  "cold": {
+    "actor": "second",
+    "role": "copilot",
+    "channel": "intercom",
+    "zh": "还是很冷。保持安全高度，离开高地后继续下降。",
+    "en": "Still very cold. Maintain terrain clearance. Descend further when clear."
+  }
+}

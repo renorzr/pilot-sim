@@ -25,6 +25,8 @@ TAGS = ['highway', 'name', 'ref', 'oneway', 'lanes', 'lanes:forward', 'lanes:bac
 
 
 CONFIG = {
+ 'pudong': ('17R', 'qa/shanghai/shanghai-261201.osm.pbf', 'right', '2026-12-01'),
+ 'shuangliu': ('02R', 'qa/8633/source/sichuan.osm.pbf', 'right', '2026-11-30'),
  'lax': ('25R', '/tmp/pilot-sim-lax-data/LosAngeles-2026-11-14.osm.pbf', 'right', '2026-11-14'),
  'xiaoshan': ('07', '/tmp/pilot-sim-xiaoshan-data/zhejiang-latest.osm.pbf', 'right', '2026-11-19'),
  'changi': ('02L', '/tmp/pilot-sim-changi-data/malaysia-singapore-brunei-261120.osm.pbf', 'left', '2026-11-20'),
@@ -69,7 +71,7 @@ def main():
     center = project(airport['airport']['longitude'], airport['airport']['latitude'])
     coverage = Point(*center).buffer(radius, quad_segs=64)
     reserved = []
-    for r in airport['runways']:
+    for r in airport.get('sceneRunways',airport['runways']):
         a, b = [project(e['longitude'], e['latitude']) for e in r['ends']]
         reserved.append(LineString([a, b]).buffer(r['widthM'] / 2 + 25, cap_style=3))
     for f in airport['osm']['features']:

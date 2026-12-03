@@ -1,5 +1,5 @@
 {
-  "version": "2cf6987125214c30bdf5",
+  "version": "5fc599b31f34c95264a1",
   "cast": {
     "en": {
       "pilot": [
@@ -40,15 +40,16 @@
     "zh": {
       "xiaoxiao": {
         "us1549-mayday-0": {
-          "duration": 6.336,
-          "bytes": 38253,
-          "sha256": "bae6fb0ede867d828662915d813f79ea876a77710cd21252efbfdb78da31f98b",
-          "path": "assets/radio/us1549/zh/xiaoxiao/us1549-mayday-0-bae6fb0ede867d82.mp3",
+          "duration": 5.784,
+          "bytes": 34941,
+          "sha256": "ed8c6d71b35f96ba7568c43316575c0c6038dbba350bbd04f52998e8dc812780",
+          "path": "assets/radio/us1549/zh/xiaoxiao/us1549-mayday-0-ed8c6d71b35f96ba.mp3",
           "text": "MAYDAY, MAYDAY, MAYDAY. Cactus 1549，遭遇鸟击，双发失去推力。",
           "role": "pilot",
           "channel": "vhf",
           "provider": "edge-tts",
-          "referenceId": "zh-CN-XiaoxiaoNeural"
+          "referenceId": "zh-CN-XiaoxiaoNeural",
+          "spokenText": "MAYDAY, MAYDAY, MAYDAY. Cactus 一五四九，遭遇鸟击，双发失去推力。"
         },
         "us1549-bird-0": {
           "duration": 3.864,
@@ -95,15 +96,16 @@
           "referenceId": "zh-CN-XiaoxiaoNeural"
         },
         "us1549-lga-0": {
-          "duration": 5.808,
-          "bytes": 35085,
-          "sha256": "c3520b2e47b1bbdbb0294406274933e999ea64ef386776141c861c23737ca5c6",
-          "path": "assets/radio/us1549/zh/xiaoxiao/us1549-lga-0-c3520b2e47b1bbdb.mp3",
+          "duration": 5.256,
+          "bytes": 31773,
+          "sha256": "9af575ded6a9c850ba78b620212bd3ac56a34edc614ccafa8c6b4786c07415bb",
+          "path": "assets/radio/us1549/zh/xiaoxiao/us1549-lga-0-9af575ded6a9c850.mp3",
           "text": "Cactus 1549，拉瓜迪亚可提供紧急返场跑道。报告意图。",
           "role": "tower",
           "channel": "vhf",
           "provider": "edge-tts",
-          "referenceId": "zh-CN-XiaoxiaoNeural"
+          "referenceId": "zh-CN-XiaoxiaoNeural",
+          "spokenText": "Cactus 一五四九，拉瓜迪亚可提供紧急返场跑道。报告意图。"
         },
         "us1549-left-1": {
           "duration": 2.448,
@@ -216,15 +218,16 @@
           "referenceId": "zh-CN-XiaoxiaoNeural"
         },
         "us1549-alternatives-0": {
-          "duration": 4.992,
-          "bytes": 30189,
-          "sha256": "7c9d2da116ca20eaee049a5f3e5cdbeccde070eda2081c516a816a817b01a9de",
-          "path": "assets/radio/us1549/zh/xiaoxiao/us1549-alternatives-0-7c9d2da116ca20ea.mp3",
+          "duration": 4.44,
+          "bytes": 26877,
+          "sha256": "0ddba6b3060321ad70b2767f19c9e89e161ced9dbed7eaecf64b53443a89fa6d",
+          "path": "assets/radio/us1549/zh/xiaoxiao/us1549-alternatives-0-0ddba6b3060321ad.mp3",
           "text": "Cactus 1549，也可评估泰特伯勒。报告意图。",
           "role": "tower",
           "channel": "vhf",
           "provider": "edge-tts",
-          "referenceId": "zh-CN-XiaoxiaoNeural"
+          "referenceId": "zh-CN-XiaoxiaoNeural",
+          "spokenText": "Cactus 一五四九，也可评估泰特伯勒。报告意图。"
         },
         "us1549-river-1": {
           "duration": 2.496,
@@ -326,15 +329,16 @@
           "referenceId": "zh-CN-XiaoxiaoNeural"
         },
         "us1549-hudson-0": {
-          "duration": 4.008,
-          "bytes": 24285,
-          "sha256": "325249cd94d3f67907548f5126a38eca708251d166753fa9b12b3e6aebd37394",
-          "path": "assets/radio/us1549/zh/xiaoxiao/us1549-hudson-0-325249cd94d3f679.mp3",
+          "duration": 3.432,
+          "bytes": 20829,
+          "sha256": "d71199ebab611e1e0828280e978733b3c27f9923476a52b346c51172b21255aa",
+          "path": "assets/radio/us1549/zh/xiaoxiao/us1549-hudson-0-d71199ebab611e1e.mp3",
           "text": "Cactus 1549，准备在哈德逊河迫降。",
           "role": "pilot",
           "channel": "vhf",
           "provider": "edge-tts",
-          "referenceId": "zh-CN-XiaoxiaoNeural"
+          "referenceId": "zh-CN-XiaoxiaoNeural",
+          "spokenText": "Cactus 一五四九，准备在哈德逊河迫降。"
         },
         "us1549-hudson-1": {
           "duration": 2.592,
@@ -359,15 +363,16 @@
           "referenceId": "zh-CN-XiaoxiaoNeural"
         },
         "us1549-hudson-unable-0": {
-          "duration": 5.136,
-          "bytes": 31053,
-          "sha256": "02a138ea18cbe0866268807450b7673f0d858804a6c24aec01d0023be0cccf8a",
-          "path": "assets/radio/us1549/zh/xiaoxiao/us1549-hudson-unable-0-02a138ea18cbe086.mp3",
+          "duration": 4.584,
+          "bytes": 27741,
+          "sha256": "dc67a7fa68d83078d7a2a4f77a976b63404c0021b7df3f0e9ef83145523e7639",
+          "path": "assets/radio/us1549/zh/xiaoxiao/us1549-hudson-unable-0-dc67a7fa68d83078.mp3",
           "text": "Cactus 1549，无法返回。准备在哈德逊河迫降。",
           "role": "pilot",
           "channel": "vhf",
           "provider": "edge-tts",
-          "referenceId": "zh-CN-XiaoxiaoNeural"
+          "referenceId": "zh-CN-XiaoxiaoNeural",
+          "spokenText": "Cactus 一五四九，无法返回。准备在哈德逊河迫降。"
         },
         "us1549-early-0": {
           "duration": 2.304,
@@ -570,15 +575,16 @@
           "referenceId": "41aafb356afe4d46925ab37fbb588c79"
         },
         "us1549-mayday-0": {
-          "duration": 5.136,
-          "bytes": 31053,
-          "sha256": "2e92baa931fee0ec42a9412d4d5404ed69251bc3a08e88b5907cf6aae6075c67",
-          "path": "assets/radio/us1549/zh/e/us1549-mayday-0-2e92baa931fee0ec.mp3",
+          "duration": 5.184,
+          "bytes": 31341,
+          "sha256": "75d85e20ca2766aa78444b146a1559d8b9db7631db96f1914d906b4ce20842ff",
+          "path": "assets/radio/us1549/zh/e/us1549-mayday-0-75d85e20ca2766aa.mp3",
           "text": "MAYDAY, MAYDAY, MAYDAY. Cactus 1549，遭遇鸟击，双发失去推力。",
           "role": "pilot",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
-          "referenceId": "41aafb356afe4d46925ab37fbb588c79"
+          "referenceId": "41aafb356afe4d46925ab37fbb588c79",
+          "spokenText": "MAYDAY, MAYDAY, MAYDAY. Cactus 一五四九，遭遇鸟击，双发失去推力。"
         },
         "us1549-power-0": {
           "duration": 2.448,
@@ -603,15 +609,16 @@
           "referenceId": "41aafb356afe4d46925ab37fbb588c79"
         },
         "us1549-lga-0": {
-          "duration": 4.992,
-          "bytes": 30189,
-          "sha256": "e3cfdd77a4f2374d5b8c7977f2f3ebfb17077cbba85f0fae37d098d6e6d0cde6",
-          "path": "assets/radio/us1549/zh/e/us1549-lga-0-e3cfdd77a4f2374d.mp3",
+          "duration": 4.512,
+          "bytes": 27309,
+          "sha256": "2ec71042ac6d32eaff5b44afff4014bf6e4fe0ebd72515174e0de7c8bb0c1b04",
+          "path": "assets/radio/us1549/zh/e/us1549-lga-0-2ec71042ac6d32ea.mp3",
           "text": "Cactus 1549，拉瓜迪亚可提供紧急返场跑道。报告意图。",
           "role": "tower",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
-          "referenceId": "41aafb356afe4d46925ab37fbb588c79"
+          "referenceId": "41aafb356afe4d46925ab37fbb588c79",
+          "spokenText": "Cactus 一五四九，拉瓜迪亚可提供紧急返场跑道。报告意图。"
         },
         "us1549-left-0": {
           "duration": 2.544,
@@ -735,15 +742,16 @@
           "referenceId": "41aafb356afe4d46925ab37fbb588c79"
         },
         "us1549-alternatives-0": {
-          "duration": 3.936,
-          "bytes": 23853,
-          "sha256": "698efd452b432ad930c3fbb18a03c4f534612433d96a4558ec95cc91a051ac10",
-          "path": "assets/radio/us1549/zh/e/us1549-alternatives-0-698efd452b432ad9.mp3",
+          "duration": 4.152,
+          "bytes": 25149,
+          "sha256": "16cb633793ac061d8bd84ab120b41bb850aa531eb666cdb1204fa79869011fe1",
+          "path": "assets/radio/us1549/zh/e/us1549-alternatives-0-16cb633793ac061d.mp3",
           "text": "Cactus 1549，也可评估泰特伯勒。报告意图。",
           "role": "tower",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
-          "referenceId": "41aafb356afe4d46925ab37fbb588c79"
+          "referenceId": "41aafb356afe4d46925ab37fbb588c79",
+          "spokenText": "Cactus 一五四九，也可评估泰特伯勒。报告意图。"
         },
         "us1549-river-0": {
           "duration": 3.096,
@@ -845,15 +853,16 @@
           "referenceId": "41aafb356afe4d46925ab37fbb588c79"
         },
         "us1549-hudson-0": {
-          "duration": 3.192,
-          "bytes": 19389,
-          "sha256": "6f2efc49c9b895e3910ff11c51c48daaad80e554ec4f0893b8bb96ce611a7fda",
-          "path": "assets/radio/us1549/zh/e/us1549-hudson-0-6f2efc49c9b895e3.mp3",
+          "duration": 2.664,
+          "bytes": 16221,
+          "sha256": "c1fa774652899dc2063107e027655baad798c7e9526f7973944663ba7c2c0e92",
+          "path": "assets/radio/us1549/zh/e/us1549-hudson-0-c1fa774652899dc2.mp3",
           "text": "Cactus 1549，准备在哈德逊河迫降。",
           "role": "pilot",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
-          "referenceId": "41aafb356afe4d46925ab37fbb588c79"
+          "referenceId": "41aafb356afe4d46925ab37fbb588c79",
+          "spokenText": "Cactus 一五四九，准备在哈德逊河迫降。"
         },
         "us1549-hudson-1": {
           "duration": 1.944,
@@ -867,15 +876,16 @@
           "referenceId": "41aafb356afe4d46925ab37fbb588c79"
         },
         "us1549-hudson-unable-0": {
-          "duration": 4.224,
-          "bytes": 25581,
-          "sha256": "50c2dbd7c4452c200e116d90e4589c9d625b767aefbbd7aab69797cbf67efdfe",
-          "path": "assets/radio/us1549/zh/e/us1549-hudson-unable-0-50c2dbd7c4452c20.mp3",
+          "duration": 3.864,
+          "bytes": 23421,
+          "sha256": "ab10d45316611f1723ac61e8e2a6fa9e94520ab7df7244f84d6f5bf0f8e084d3",
+          "path": "assets/radio/us1549/zh/e/us1549-hudson-unable-0-ab10d45316611f17.mp3",
           "text": "Cactus 1549，无法返回。准备在哈德逊河迫降。",
           "role": "pilot",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
-          "referenceId": "41aafb356afe4d46925ab37fbb588c79"
+          "referenceId": "41aafb356afe4d46925ab37fbb588c79",
+          "spokenText": "Cactus 一五四九，无法返回。准备在哈德逊河迫降。"
         },
         "us1549-hudson-unable-1": {
           "duration": 1.944,
@@ -1078,59 +1088,85 @@
       },
       "g": {
         "us1549-bird-0": {
-          "duration": 4.344,
-          "bytes": 26301,
-          "sha256": "c542b6caf749d4d7aa9b621ca747b01c23616e0dd6ab1927f3013be90c3cc8a4",
-          "path": "assets/radio/us1549/zh/g/us1549-bird-0-c542b6caf749d4d7.mp3",
+          "duration": 3.48,
+          "bytes": 21117,
+          "sha256": "fed3da4a98c1910a67efb8af16b9ecf1eace56eaf8dfc15e749bbc3b0d5560a7",
+          "path": "assets/radio/us1549/zh/g/us1549-bird-0-fed3da4a98c1910a.mp3",
           "text": "双发推力下降。我保持操纵，稳住空速。",
           "role": "copilot",
           "channel": "intercom",
           "provider": "s2.1-pro-free",
-          "referenceId": "0a86f2f473514783a93b37dad673613e"
+          "referenceId": "0a86f2f473514783a93b37dad673613e",
+          "delivery": {
+            "id": "us1549-zh-copilot-brisk-v2",
+            "prosody": {
+              "speed": 1.28,
+              "volume": 0,
+              "normalize_loudness": true
+            }
+          }
         },
         "us1549-mayday-0": {
-          "duration": 6.96,
-          "bytes": 41997,
-          "sha256": "fa33b20a3f3e4386aba60fbfdb080ffd6c27bf3adc3e7aa7131374a92f040afd",
-          "path": "assets/radio/us1549/zh/g/us1549-mayday-0-fa33b20a3f3e4386.mp3",
+          "duration": 6.768,
+          "bytes": 40845,
+          "sha256": "a305d93f3ad0a267fda3f67a3d06b1ea3e910035b3c80089bcdddea96bd86457",
+          "path": "assets/radio/us1549/zh/g/us1549-mayday-0-a305d93f3ad0a267.mp3",
           "text": "MAYDAY, MAYDAY, MAYDAY. Cactus 1549，遭遇鸟击，双发失去推力。",
           "role": "pilot",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
-          "referenceId": "0a86f2f473514783a93b37dad673613e"
+          "referenceId": "0a86f2f473514783a93b37dad673613e",
+          "spokenText": "MAYDAY, MAYDAY, MAYDAY. Cactus 一五四九，遭遇鸟击，双发失去推力。"
         },
         "us1549-power-0": {
-          "duration": 3.936,
-          "bytes": 23853,
-          "sha256": "ebd4e1ffaa968fdf17d37ad99850fd3d7db3de379030f735cadb58945d2be2ad",
-          "path": "assets/radio/us1549/zh/g/us1549-power-0-ebd4e1ffaa968fdf.mp3",
+          "duration": 2.976,
+          "bytes": 18093,
+          "sha256": "0ec171b69d5921699f8af5d71f5645ea86eb7e7e5936b43b2b95e3925ea2852a",
+          "path": "assets/radio/us1549/zh/g/us1549-power-0-0ec171b69d592169.mp3",
           "text": "应急供电程序已开始，正在尝试重启。",
           "role": "copilot",
           "channel": "intercom",
           "provider": "s2.1-pro-free",
-          "referenceId": "0a86f2f473514783a93b37dad673613e"
+          "referenceId": "0a86f2f473514783a93b37dad673613e",
+          "delivery": {
+            "id": "us1549-zh-copilot-brisk-v2",
+            "prosody": {
+              "speed": 1.28,
+              "volume": 0,
+              "normalize_loudness": true
+            }
+          }
         },
         "us1549-restart-0": {
-          "duration": 3.984,
-          "bytes": 24141,
-          "sha256": "96c01dd6b6b06c296d8d74d8fceb2b6e150d46256735006d8235740c4e918aaf",
-          "path": "assets/radio/us1549/zh/g/us1549-restart-0-96c01dd6b6b06c29.mp3",
+          "duration": 3.456,
+          "bytes": 20973,
+          "sha256": "1275b249a98cc59c2d7f206ec0f17addfca57ec210dfa9cd4bb4f37ac2d16235",
+          "path": "assets/radio/us1549/zh/g/us1549-restart-0-1275b249a98cc59c.mp3",
           "text": "重启尝试结束，两台发动机都没有恢复推力。",
           "role": "copilot",
           "channel": "intercom",
           "provider": "s2.1-pro-free",
-          "referenceId": "0a86f2f473514783a93b37dad673613e"
+          "referenceId": "0a86f2f473514783a93b37dad673613e",
+          "delivery": {
+            "id": "us1549-zh-copilot-brisk-v2",
+            "prosody": {
+              "speed": 1.28,
+              "volume": 0,
+              "normalize_loudness": true
+            }
+          }
         },
         "us1549-lga-0": {
-          "duration": 6.024,
-          "bytes": 36381,
-          "sha256": "603a19f6310a06155ad9a0db6145d690fbdf88e8e8f67f91703a9d4f84b3cce2",
-          "path": "assets/radio/us1549/zh/g/us1549-lga-0-603a19f6310a0615.mp3",
+          "duration": 6.168,
+          "bytes": 37245,
+          "sha256": "b5b04166fbb6973c989487247e48ae72deb9aa9b10d6acd98610108a9ee8c9af",
+          "path": "assets/radio/us1549/zh/g/us1549-lga-0-b5b04166fbb6973c.mp3",
           "text": "Cactus 1549，拉瓜迪亚可提供紧急返场跑道。报告意图。",
           "role": "tower",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
-          "referenceId": "0a86f2f473514783a93b37dad673613e"
+          "referenceId": "0a86f2f473514783a93b37dad673613e",
+          "spokenText": "Cactus 一五四九，拉瓜迪亚可提供紧急返场跑道。报告意图。"
         },
         "us1549-left-0": {
           "duration": 3.336,
@@ -1144,15 +1180,23 @@
           "referenceId": "0a86f2f473514783a93b37dad673613e"
         },
         "us1549-left-1": {
-          "duration": 2.352,
-          "bytes": 14349,
-          "sha256": "cf1a507f3814dc5cbcde001b6580ef1945d6c7a7e2df76f26c2609f53c67e7d7",
-          "path": "assets/radio/us1549/zh/g/us1549-left-1-cf1a507f3814dc5c.mp3",
+          "duration": 1.968,
+          "bytes": 12045,
+          "sha256": "2f204c15865e852c0baf1c675b1964c7da843add843e7908d57eb7fa37589caa",
+          "path": "assets/radio/us1549/zh/g/us1549-left-1-2f204c15865e852c.mp3",
           "text": "明白，左转，保持空速。",
           "role": "copilot",
           "channel": "intercom",
           "provider": "s2.1-pro-free",
-          "referenceId": "0a86f2f473514783a93b37dad673613e"
+          "referenceId": "0a86f2f473514783a93b37dad673613e",
+          "delivery": {
+            "id": "us1549-zh-copilot-brisk-v2",
+            "prosody": {
+              "speed": 1.28,
+              "volume": 0,
+              "normalize_loudness": true
+            }
+          }
         },
         "us1549-hold-0": {
           "duration": 2.112,
@@ -1166,15 +1210,23 @@
           "referenceId": "0a86f2f473514783a93b37dad673613e"
         },
         "us1549-hold-1": {
-          "duration": 1.368,
-          "bytes": 8445,
-          "sha256": "f76d8ce50bc25f2cf475858578fa36da5d6f457fe963decc2b9dcdf50679a186",
-          "path": "assets/radio/us1549/zh/g/us1549-hold-1-f76d8ce50bc25f2c.mp3",
+          "duration": 1.44,
+          "bytes": 8877,
+          "sha256": "ea15830c90870eb47a82d22213223bdc75b490c935f485dc82e980a0f2bb059d",
+          "path": "assets/radio/us1549/zh/g/us1549-hold-1-ea15830c90870eb4.mp3",
           "text": "保持当前航向。",
           "role": "copilot",
           "channel": "intercom",
           "provider": "s2.1-pro-free",
-          "referenceId": "0a86f2f473514783a93b37dad673613e"
+          "referenceId": "0a86f2f473514783a93b37dad673613e",
+          "delivery": {
+            "id": "us1549-zh-copilot-brisk-v2",
+            "prosody": {
+              "speed": 1.28,
+              "volume": 0,
+              "normalize_loudness": true
+            }
+          }
         },
         "us1549-return-0": {
           "duration": 2.736,
@@ -1188,15 +1240,23 @@
           "referenceId": "0a86f2f473514783a93b37dad673613e"
         },
         "us1549-return-1": {
-          "duration": 2.496,
-          "bytes": 15213,
-          "sha256": "98f725b8a243ed2de8f890a8e8b96cec18213f8cc805e5e8d891f1c9b00ee51c",
-          "path": "assets/radio/us1549/zh/g/us1549-return-1-98f725b8a243ed2d.mp3",
+          "duration": 2.16,
+          "bytes": 13197,
+          "sha256": "70753ccc7e7f4a2f0ca0d01b7e0a615b658928c802bb66533b3fd588d692e24e",
+          "path": "assets/radio/us1549/zh/g/us1549-return-1-70753ccc7e7f4a2f.mp3",
           "text": "转向拉瓜迪亚，监控能量。",
           "role": "copilot",
           "channel": "intercom",
           "provider": "s2.1-pro-free",
-          "referenceId": "0a86f2f473514783a93b37dad673613e"
+          "referenceId": "0a86f2f473514783a93b37dad673613e",
+          "delivery": {
+            "id": "us1549-zh-copilot-brisk-v2",
+            "prosody": {
+              "speed": 1.28,
+              "volume": 0,
+              "normalize_loudness": true
+            }
+          }
         },
         "us1549-assess-0": {
           "duration": 2.544,
@@ -1210,59 +1270,92 @@
           "referenceId": "0a86f2f473514783a93b37dad673613e"
         },
         "us1549-assess-1": {
-          "duration": 3.432,
-          "bytes": 20829,
-          "sha256": "0c4f479685843b22887360b1f43a70ef6ced4c1534eb18780e587eaaee8753b5",
-          "path": "assets/radio/us1549/zh/g/us1549-assess-1-0c4f479685843b22.mp3",
+          "duration": 3.12,
+          "bytes": 18957,
+          "sha256": "3a138a7d6b6b922574c0036b0cd0e7bdd25be11d56b007b258957430c45f92b7",
+          "path": "assets/radio/us1549/zh/g/us1549-assess-1-3a138a7d6b6b9225.mp3",
           "text": "我继续操纵，评估转弯和对正余量。",
           "role": "copilot",
           "channel": "intercom",
           "provider": "s2.1-pro-free",
-          "referenceId": "0a86f2f473514783a93b37dad673613e"
+          "referenceId": "0a86f2f473514783a93b37dad673613e",
+          "delivery": {
+            "id": "us1549-zh-copilot-brisk-v2",
+            "prosody": {
+              "speed": 1.28,
+              "volume": 0,
+              "normalize_loudness": true
+            }
+          }
         },
         "us1549-lga-low-0": {
-          "duration": 4.584,
-          "bytes": 27741,
-          "sha256": "4e0896f1f1b9e62e3eee1e9aed6480f61086172949d4b2d812b6da0604655370",
-          "path": "assets/radio/us1549/zh/g/us1549-lga-low-0-4e0896f1f1b9e62e.mp3",
+          "duration": 3.528,
+          "bytes": 21405,
+          "sha256": "19ad348b69c437ff1aa2b7afd219fc30d8087d95699d7aaa5979b5c0ebd5405e",
+          "path": "assets/radio/us1549/zh/g/us1549-lga-low-0-19ad348b69c437ff.mp3",
           "text": "返场余量不足，转弯和对正还要消耗高度。",
           "role": "copilot",
           "channel": "intercom",
           "provider": "s2.1-pro-free",
-          "referenceId": "0a86f2f473514783a93b37dad673613e"
+          "referenceId": "0a86f2f473514783a93b37dad673613e",
+          "delivery": {
+            "id": "us1549-zh-copilot-brisk-v2",
+            "prosody": {
+              "speed": 1.28,
+              "volume": 0,
+              "normalize_loudness": true
+            }
+          }
         },
         "us1549-lga-margin-0": {
-          "duration": 3.384,
-          "bytes": 20541,
-          "sha256": "fff97f0b01009174fe12b104b2eec56c6d275167bb6636bb7502ae33046b1080",
-          "path": "assets/radio/us1549/zh/g/us1549-lga-margin-0-fff97f0b01009174.mp3",
+          "duration": 2.472,
+          "bytes": 15069,
+          "sha256": "6a3d13ee2ff608975fc5a69e64b874e202cc43431217d16daa717e99624a8f5e",
+          "path": "assets/radio/us1549/zh/g/us1549-lga-margin-0-6a3d13ee2ff60897.mp3",
           "text": "返场余量有限，仍需转弯对正。",
           "role": "copilot",
           "channel": "intercom",
           "provider": "s2.1-pro-free",
-          "referenceId": "0a86f2f473514783a93b37dad673613e"
+          "referenceId": "0a86f2f473514783a93b37dad673613e",
+          "delivery": {
+            "id": "us1549-zh-copilot-brisk-v2",
+            "prosody": {
+              "speed": 1.28,
+              "volume": 0,
+              "normalize_loudness": true
+            }
+          }
         },
         "us1549-lga-reachable-0": {
-          "duration": 3.504,
-          "bytes": 21261,
-          "sha256": "c8fa731c439eecdf66dee3044d56bea445c4e3340513776fe5a6e2785b4d7676",
-          "path": "assets/radio/us1549/zh/g/us1549-lga-reachable-0-c8fa731c439eecdf.mp3",
+          "duration": 2.736,
+          "bytes": 16653,
+          "sha256": "b9997e46f3e145e7ec630db533e0be2b571820e87760d036136299dd27024908",
+          "path": "assets/radio/us1549/zh/g/us1549-lga-reachable-0-b9997e46f3e145e7.mp3",
           "text": "返场仍有预计余量。继续注意空速。",
           "role": "copilot",
           "channel": "intercom",
           "provider": "s2.1-pro-free",
-          "referenceId": "0a86f2f473514783a93b37dad673613e"
+          "referenceId": "0a86f2f473514783a93b37dad673613e",
+          "delivery": {
+            "id": "us1549-zh-copilot-brisk-v2",
+            "prosody": {
+              "speed": 1.28,
+              "volume": 0,
+              "normalize_loudness": true
+            }
+          }
         },
         "us1549-alternatives-0": {
-          "duration": 4.44,
-          "bytes": 26877,
-          "sha256": "bdb2f451015ce7bd8a7022bd83901d63722c2fcd0176aaa9ce70649ef06d72fb",
-          "path": "assets/radio/us1549/zh/g/us1549-alternatives-0-bdb2f451015ce7bd.mp3",
+          "duration": 4.584,
+          "bytes": 27741,
+          "sha256": "fff89f2ff117190de96f46402a69f5927a49d7aa0d347a7ab3bbdf394c4d5154",
+          "path": "assets/radio/us1549/zh/g/us1549-alternatives-0-fff89f2ff117190d.mp3",
           "text": "Cactus 1549，也可评估泰特伯勒。报告意图。",
           "role": "tower",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
-          "referenceId": "0a86f2f473514783a93b37dad673613e"
+          "referenceId": "0a86f2f473514783a93b37dad673613e",
+          "spokenText": "Cactus 一五四九，也可评估泰特伯勒。报告意图。"
         },
         "us1549-river-0": {
           "duration": 3.936,
@@ -1276,15 +1369,23 @@
           "referenceId": "0a86f2f473514783a93b37dad673613e"
         },
         "us1549-river-1": {
-          "duration": 2.592,
-          "bytes": 15789,
-          "sha256": "8f205e2f786e7f22be600a1ce84fd767c53f2f383b4ddbe1b875d3dcec442ead",
-          "path": "assets/radio/us1549/zh/g/us1549-river-1-8f205e2f786e7f22.mp3",
+          "duration": 1.872,
+          "bytes": 11469,
+          "sha256": "b0238d86bcb9ded52286a0bdddc099e43fb9f4d682a04ffcffb2ce7c9c56edef",
+          "path": "assets/radio/us1549/zh/g/us1549-river-1-b0238d86bcb9ded5.mp3",
           "text": "转向河道，等待最后决定。",
           "role": "copilot",
           "channel": "intercom",
           "provider": "s2.1-pro-free",
-          "referenceId": "0a86f2f473514783a93b37dad673613e"
+          "referenceId": "0a86f2f473514783a93b37dad673613e",
+          "delivery": {
+            "id": "us1549-zh-copilot-brisk-v2",
+            "prosody": {
+              "speed": 1.28,
+              "volume": 0,
+              "normalize_loudness": true
+            }
+          }
         },
         "us1549-hold-option-0": {
           "duration": 3.24,
@@ -1298,15 +1399,23 @@
           "referenceId": "0a86f2f473514783a93b37dad673613e"
         },
         "us1549-hold-option-1": {
-          "duration": 3.384,
-          "bytes": 20541,
-          "sha256": "76ed5644bc4ceabf48b5b48b8ceb40759c9cf4b09e44165246265c9b2efcc180",
-          "path": "assets/radio/us1549/zh/g/us1549-hold-option-1-76ed5644bc4ceabf.mp3",
+          "duration": 2.832,
+          "bytes": 17229,
+          "sha256": "63cabd2f1a177cd2ad34ad3c804f8ad9452003be714514003cc16b0fd2cd4812",
+          "path": "assets/radio/us1549/zh/g/us1549-hold-option-1-63cabd2f1a177cd2.mp3",
           "text": "继续当前指令。高度仍在下降。",
           "role": "copilot",
           "channel": "intercom",
           "provider": "s2.1-pro-free",
-          "referenceId": "0a86f2f473514783a93b37dad673613e"
+          "referenceId": "0a86f2f473514783a93b37dad673613e",
+          "delivery": {
+            "id": "us1549-zh-copilot-brisk-v2",
+            "prosody": {
+              "speed": 1.28,
+              "volume": 0,
+              "normalize_loudness": true
+            }
+          }
         },
         "us1549-teb-0": {
           "duration": 3.456,
@@ -1320,26 +1429,42 @@
           "referenceId": "0a86f2f473514783a93b37dad673613e"
         },
         "us1549-teb-1": {
-          "duration": 1.848,
-          "bytes": 11325,
-          "sha256": "03e1ed3e343d0edd93454baf3c08598da1f251ce8fba77017496e0a44f4c71e4",
-          "path": "assets/radio/us1549/zh/g/us1549-teb-1-03e1ed3e343d0edd.mp3",
+          "duration": 1.608,
+          "bytes": 9885,
+          "sha256": "652085fcc054ee3961c39e3984473dfad81009d17ad429b9e6d404d93009600d",
+          "path": "assets/radio/us1549/zh/g/us1549-teb-1-652085fcc054ee39.mp3",
           "text": "明白，转向泰特伯勒。",
           "role": "copilot",
           "channel": "intercom",
           "provider": "s2.1-pro-free",
-          "referenceId": "0a86f2f473514783a93b37dad673613e"
+          "referenceId": "0a86f2f473514783a93b37dad673613e",
+          "delivery": {
+            "id": "us1549-zh-copilot-brisk-v2",
+            "prosody": {
+              "speed": 1.28,
+              "volume": 0,
+              "normalize_loudness": true
+            }
+          }
         },
         "us1549-teb-low-0": {
-          "duration": 3.24,
-          "bytes": 19677,
-          "sha256": "6acf06042100abf74e7e7ebc1d31fe97eb47c7cec659e8e32c15ca5f86135dea",
-          "path": "assets/radio/us1549/zh/g/us1549-teb-low-0-6acf06042100abf7.mp3",
+          "duration": 2.448,
+          "bytes": 14925,
+          "sha256": "dbd7d9557bb1e378db2ba63cdb740124ccf423ff92d9348be300e4d446980907",
+          "path": "assets/radio/us1549/zh/g/us1549-teb-low-0-dbd7d9557bb1e378.mp3",
           "text": "泰特伯勒余量不足，继续比较水面。",
           "role": "copilot",
           "channel": "intercom",
           "provider": "s2.1-pro-free",
-          "referenceId": "0a86f2f473514783a93b37dad673613e"
+          "referenceId": "0a86f2f473514783a93b37dad673613e",
+          "delivery": {
+            "id": "us1549-zh-copilot-brisk-v2",
+            "prosody": {
+              "speed": 1.28,
+              "volume": 0,
+              "normalize_loudness": true
+            }
+          }
         },
         "us1549-commit-0": {
           "duration": 2.736,
@@ -1353,26 +1478,35 @@
           "referenceId": "0a86f2f473514783a93b37dad673613e"
         },
         "us1549-commit-1": {
-          "duration": 3.384,
-          "bytes": 20541,
-          "sha256": "ce4aa5525282f40369606cd5dc2b78110059152ba0169476848f22c039327426",
-          "path": "assets/radio/us1549/zh/g/us1549-commit-1-ce4aa5525282f403.mp3",
+          "duration": 2.616,
+          "bytes": 15933,
+          "sha256": "34863bb05b3e75cf223401c20900e3ac6dff82f2aea5c7657181e117420bb7d2",
+          "path": "assets/radio/us1549/zh/g/us1549-commit-1-34863bb05b3e75cf.mp3",
           "text": "你操纵，我监控空速和高度。",
           "role": "copilot",
           "channel": "intercom",
           "provider": "s2.1-pro-free",
-          "referenceId": "0a86f2f473514783a93b37dad673613e"
+          "referenceId": "0a86f2f473514783a93b37dad673613e",
+          "delivery": {
+            "id": "us1549-zh-copilot-brisk-v2",
+            "prosody": {
+              "speed": 1.28,
+              "volume": 0,
+              "normalize_loudness": true
+            }
+          }
         },
         "us1549-hudson-0": {
-          "duration": 4.032,
-          "bytes": 24429,
-          "sha256": "8cacb8280ae88a8d3401cd1a1c4974504a62c7e6a169a1855d096335644f20a9",
-          "path": "assets/radio/us1549/zh/g/us1549-hudson-0-8cacb8280ae88a8d.mp3",
+          "duration": 3.384,
+          "bytes": 20541,
+          "sha256": "eefb9287c238e07f1d2da093155ea595e3b5ef489c39adec023b24a3fd9feed9",
+          "path": "assets/radio/us1549/zh/g/us1549-hudson-0-eefb9287c238e07f.mp3",
           "text": "Cactus 1549，准备在哈德逊河迫降。",
           "role": "pilot",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
-          "referenceId": "0a86f2f473514783a93b37dad673613e"
+          "referenceId": "0a86f2f473514783a93b37dad673613e",
+          "spokenText": "Cactus 一五四九，准备在哈德逊河迫降。"
         },
         "us1549-hudson-1": {
           "duration": 2.304,
@@ -1386,15 +1520,16 @@
           "referenceId": "0a86f2f473514783a93b37dad673613e"
         },
         "us1549-hudson-unable-0": {
-          "duration": 4.992,
-          "bytes": 30189,
-          "sha256": "7533606c559da01fd9af9aaaadc42bc6cf77be6fd7f7126dc1f052132c3b6098",
-          "path": "assets/radio/us1549/zh/g/us1549-hudson-unable-0-7533606c559da01f.mp3",
+          "duration": 4.152,
+          "bytes": 25149,
+          "sha256": "2a097d737aed9ab34c28e093819b1cb89f691a0a613562a0d84cec43d3d56742",
+          "path": "assets/radio/us1549/zh/g/us1549-hudson-unable-0-2a097d737aed9ab3.mp3",
           "text": "Cactus 1549，无法返回。准备在哈德逊河迫降。",
           "role": "pilot",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
-          "referenceId": "0a86f2f473514783a93b37dad673613e"
+          "referenceId": "0a86f2f473514783a93b37dad673613e",
+          "spokenText": "Cactus 一五四九，无法返回。准备在哈德逊河迫降。"
         },
         "us1549-hudson-unable-1": {
           "duration": 2.304,
@@ -1419,81 +1554,137 @@
           "referenceId": "0a86f2f473514783a93b37dad673613e"
         },
         "us1549-early-1": {
-          "duration": 0.96,
-          "bytes": 5997,
-          "sha256": "5eb187bf6f2e5579466dfc5bf8e127025005b850a32000329dbe2b6dce72263b",
-          "path": "assets/radio/us1549/zh/g/us1549-early-1-5eb187bf6f2e5579.mp3",
+          "duration": 0.912,
+          "bytes": 5709,
+          "sha256": "438a23ebc1ed4e1005576c4fcee077c0223ef9f835cab667c5394f4fb715ccd9",
+          "path": "assets/radio/us1549/zh/g/us1549-early-1-438a23ebc1ed4e10.mp3",
           "text": "你操纵。",
           "role": "copilot",
           "channel": "intercom",
           "provider": "s2.1-pro-free",
-          "referenceId": "0a86f2f473514783a93b37dad673613e"
+          "referenceId": "0a86f2f473514783a93b37dad673613e",
+          "delivery": {
+            "id": "us1549-zh-copilot-brisk-v2",
+            "prosody": {
+              "speed": 1.28,
+              "volume": 0,
+              "normalize_loudness": true
+            }
+          }
         },
         "us1549-config-0": {
-          "duration": 3.384,
-          "bytes": 20541,
-          "sha256": "c2a55b0b9184241ced60d05f2971b6bf2396b4e514a337cb8eb3a0def8c7ea85",
-          "path": "assets/radio/us1549/zh/g/us1549-config-0-c2a55b0b9184241c.mp3",
+          "duration": 3.168,
+          "bytes": 19245,
+          "sha256": "ecd40f2204af595a4bb980b7c8375f7dbfcc11fcfe81ec278a0b36511d1eb734",
+          "path": "assets/radio/us1549/zh/g/us1549-config-0-ecd40f2204af595a.mp3",
           "text": "起落架保持收起，按能量准备襟翼二。",
           "role": "copilot",
           "channel": "intercom",
           "provider": "s2.1-pro-free",
-          "referenceId": "0a86f2f473514783a93b37dad673613e"
+          "referenceId": "0a86f2f473514783a93b37dad673613e",
+          "delivery": {
+            "id": "us1549-zh-copilot-brisk-v2",
+            "prosody": {
+              "speed": 1.28,
+              "volume": 0,
+              "normalize_loudness": true
+            }
+          }
         },
         "us1549-gear-0": {
-          "duration": 4.704,
-          "bytes": 28461,
-          "sha256": "ed227571c70d7f93d516bcf95c99cea92dc18e3f5182c9b005f4846518fc3d31",
-          "path": "assets/radio/us1549/zh/g/us1549-gear-0-ed227571c70d7f93.mp3",
+          "duration": 3.936,
+          "bytes": 23853,
+          "sha256": "4bc7d6c2f524c216c748865f00adc7ec3d02a497a9fa486b40135efda7fbcf25",
+          "path": "assets/radio/us1549/zh/g/us1549-gear-0-4bc7d6c2f524c216.mp3",
           "text": "起落架仍在放出。水上迫降应保持收轮。",
           "role": "copilot",
           "channel": "intercom",
           "provider": "s2.1-pro-free",
-          "referenceId": "0a86f2f473514783a93b37dad673613e"
+          "referenceId": "0a86f2f473514783a93b37dad673613e",
+          "delivery": {
+            "id": "us1549-zh-copilot-brisk-v2",
+            "prosody": {
+              "speed": 1.28,
+              "volume": 0,
+              "normalize_loudness": true
+            }
+          }
         },
         "us1549-flaps-0": {
-          "duration": 2.904,
-          "bytes": 17661,
-          "sha256": "0b316b990761a3a58d76ac9bc488edef579555db377cc09a7ef725ba131b26c9",
-          "path": "assets/radio/us1549/zh/g/us1549-flaps-0-0b316b990761a3a5.mp3",
+          "duration": 1.968,
+          "bytes": 12045,
+          "sha256": "fc9d6ccda475f2f43f514db3eb932fd27a1f2b1b76c506ffab58058570e71a30",
+          "path": "assets/radio/us1549/zh/g/us1549-flaps-0-fc9d6ccda475f2f4.mp3",
           "text": "襟翼二到位，起落架保持收起。",
           "role": "copilot",
           "channel": "intercom",
           "provider": "s2.1-pro-free",
-          "referenceId": "0a86f2f473514783a93b37dad673613e"
+          "referenceId": "0a86f2f473514783a93b37dad673613e",
+          "delivery": {
+            "id": "us1549-zh-copilot-brisk-v2",
+            "prosody": {
+              "speed": 1.28,
+              "volume": 0,
+              "normalize_loudness": true
+            }
+          }
         },
         "us1549-speed-0": {
-          "duration": 3.624,
-          "bytes": 21981,
-          "sha256": "7dd1dbb1270793b2fadedaf9fc684aef5af03a53bfa80b14e1a64bc0cf6c369a",
-          "path": "assets/radio/us1549/zh/g/us1549-speed-0-7dd1dbb1270793b2.mp3",
+          "duration": 3.096,
+          "bytes": 18813,
+          "sha256": "14b74f53491bbf4ffed3f6094d12a3ca2be91fdb678d14fa6c5c2448d6f0b54e",
+          "path": "assets/radio/us1549/zh/g/us1549-speed-0-14b74f53491bbf4f.mp3",
           "text": "空速偏低，减小后拉，保持能量。",
           "role": "copilot",
           "channel": "intercom",
           "provider": "s2.1-pro-free",
-          "referenceId": "0a86f2f473514783a93b37dad673613e"
+          "referenceId": "0a86f2f473514783a93b37dad673613e",
+          "delivery": {
+            "id": "us1549-zh-copilot-brisk-v2",
+            "prosody": {
+              "speed": 1.28,
+              "volume": 0,
+              "normalize_loudness": true
+            }
+          }
         },
         "us1549-river-established-0": {
-          "duration": 3.552,
-          "bytes": 21549,
-          "sha256": "dcbee769c0bff0b1ff90ab139d0e75acc198d84d705f8e570dffdbc847e91592",
-          "path": "assets/radio/us1549/zh/g/us1549-river-established-0-dcbee769c0bff0b1.mp3",
+          "duration": 3.48,
+          "bytes": 21117,
+          "sha256": "e26bf02a716506b4047b313d8bc52c95559c8e90ecddb700ffa3695fb6271dab",
+          "path": "assets/radio/us1549/zh/g/us1549-river-established-0-e26bf02a716506b4.mp3",
           "text": "已建立顺河航迹。继续观察前方水面。",
           "role": "copilot",
           "channel": "intercom",
           "provider": "s2.1-pro-free",
-          "referenceId": "0a86f2f473514783a93b37dad673613e"
+          "referenceId": "0a86f2f473514783a93b37dad673613e",
+          "delivery": {
+            "id": "us1549-zh-copilot-brisk-v2",
+            "prosody": {
+              "speed": 1.28,
+              "volume": 0,
+              "normalize_loudness": true
+            }
+          }
         },
         "us1549-shore-0": {
-          "duration": 2.664,
-          "bytes": 16221,
-          "sha256": "d401f346ae8bf43d5f8ae9b7eab650db1387878b1a809ade1af4999839e1c671",
-          "path": "assets/radio/us1549/zh/g/us1549-shore-0-d401f346ae8bf43d.mp3",
+          "duration": 2.88,
+          "bytes": 17517,
+          "sha256": "6daf1bdbc5fd97ec20177327718e37c5acd0315d766287f2ad5d928758b23959",
+          "path": "assets/radio/us1549/zh/g/us1549-shore-0-6daf1bdbc5fd97ec.mp3",
           "text": "前方靠近河岸，注意横向修正。",
           "role": "copilot",
           "channel": "intercom",
           "provider": "s2.1-pro-free",
-          "referenceId": "0a86f2f473514783a93b37dad673613e"
+          "referenceId": "0a86f2f473514783a93b37dad673613e",
+          "delivery": {
+            "id": "us1549-zh-copilot-brisk-v2",
+            "prosody": {
+              "speed": 1.28,
+              "volume": 0,
+              "normalize_loudness": true
+            }
+          }
         },
         "us1549-brace-0": {
           "duration": 3.504,
@@ -1507,59 +1698,99 @@
           "referenceId": "0a86f2f473514783a93b37dad673613e"
         },
         "us1549-height-200-0": {
-          "duration": 1.344,
-          "bytes": 8301,
-          "sha256": "2b766e059c1994ef7c9c430237a7d0f842ec3dc2e1150c79b4823cbc86d99f3f",
-          "path": "assets/radio/us1549/zh/g/us1549-height-200-0-2b766e059c1994ef.mp3",
+          "duration": 1.128,
+          "bytes": 7005,
+          "sha256": "52fbe58b96281ab13d8cb9f6ef5767c15c6b265f96b518295e8d2b174e9e09fd",
+          "path": "assets/radio/us1549/zh/g/us1549-height-200-0-52fbe58b96281ab1.mp3",
           "text": "两百英尺。",
           "role": "copilot",
           "channel": "intercom",
           "provider": "s2.1-pro-free",
-          "referenceId": "0a86f2f473514783a93b37dad673613e"
+          "referenceId": "0a86f2f473514783a93b37dad673613e",
+          "delivery": {
+            "id": "us1549-zh-copilot-brisk-v2",
+            "prosody": {
+              "speed": 1.28,
+              "volume": 0,
+              "normalize_loudness": true
+            }
+          }
         },
         "us1549-height-100-0": {
-          "duration": 1.176,
-          "bytes": 7293,
-          "sha256": "81e0315fd14559ef2aff064746b801e14c95a2df5e50f0a5e1724a3cc3c95341",
-          "path": "assets/radio/us1549/zh/g/us1549-height-100-0-81e0315fd14559ef.mp3",
+          "duration": 1.032,
+          "bytes": 6429,
+          "sha256": "6a408aed0d83e294952ee588984a0a0f78b15873d5d5522d4e6bfe82369db4d8",
+          "path": "assets/radio/us1549/zh/g/us1549-height-100-0-6a408aed0d83e294.mp3",
           "text": "一百英尺。",
           "role": "copilot",
           "channel": "intercom",
           "provider": "s2.1-pro-free",
-          "referenceId": "0a86f2f473514783a93b37dad673613e"
+          "referenceId": "0a86f2f473514783a93b37dad673613e",
+          "delivery": {
+            "id": "us1549-zh-copilot-brisk-v2",
+            "prosody": {
+              "speed": 1.28,
+              "volume": 0,
+              "normalize_loudness": true
+            }
+          }
         },
         "us1549-height-50-0": {
-          "duration": 1.296,
-          "bytes": 8013,
-          "sha256": "4e487b4326a1ac263b74f6e887379080482f967e44d043aba123d1d348139ce1",
-          "path": "assets/radio/us1549/zh/g/us1549-height-50-0-4e487b4326a1ac26.mp3",
+          "duration": 0.96,
+          "bytes": 5997,
+          "sha256": "7976713af79b57d33eae4fa75ce65b6d936fb68658a2d0231e5a1a0a93b2d770",
+          "path": "assets/radio/us1549/zh/g/us1549-height-50-0-7976713af79b57d3.mp3",
           "text": "五十英尺。",
           "role": "copilot",
           "channel": "intercom",
           "provider": "s2.1-pro-free",
-          "referenceId": "0a86f2f473514783a93b37dad673613e"
+          "referenceId": "0a86f2f473514783a93b37dad673613e",
+          "delivery": {
+            "id": "us1549-zh-copilot-brisk-v2",
+            "prosody": {
+              "speed": 1.28,
+              "volume": 0,
+              "normalize_loudness": true
+            }
+          }
         },
         "us1549-height-20-0": {
-          "duration": 1.104,
-          "bytes": 6861,
-          "sha256": "f67ba0cbb9c14202ceec84c5ca2d7e0e330bc1669d04853a3c3cda217871015a",
-          "path": "assets/radio/us1549/zh/g/us1549-height-20-0-f67ba0cbb9c14202.mp3",
+          "duration": 0.984,
+          "bytes": 6141,
+          "sha256": "2ab841f8a56dcbcea11d925b2f621ee5e4ba4278da065a10e97a22787b63510c",
+          "path": "assets/radio/us1549/zh/g/us1549-height-20-0-2ab841f8a56dcbce.mp3",
           "text": "二十英尺。",
           "role": "copilot",
           "channel": "intercom",
           "provider": "s2.1-pro-free",
-          "referenceId": "0a86f2f473514783a93b37dad673613e"
+          "referenceId": "0a86f2f473514783a93b37dad673613e",
+          "delivery": {
+            "id": "us1549-zh-copilot-brisk-v2",
+            "prosody": {
+              "speed": 1.28,
+              "volume": 0,
+              "normalize_loudness": true
+            }
+          }
         },
         "us1549-height-10-0": {
-          "duration": 0.96,
-          "bytes": 5997,
-          "sha256": "682f42d0b0a5ee5c6d8794c0b670113239b89c43e453b98500731e3ce905a101",
-          "path": "assets/radio/us1549/zh/g/us1549-height-10-0-682f42d0b0a5ee5c.mp3",
+          "duration": 0.864,
+          "bytes": 5421,
+          "sha256": "0559afd065167be68b5325be13747f5b538313495644930ba19739a08a257a93",
+          "path": "assets/radio/us1549/zh/g/us1549-height-10-0-0559afd065167be6.mp3",
           "text": "十英尺。",
           "role": "copilot",
           "channel": "intercom",
           "provider": "s2.1-pro-free",
-          "referenceId": "0a86f2f473514783a93b37dad673613e"
+          "referenceId": "0a86f2f473514783a93b37dad673613e",
+          "delivery": {
+            "id": "us1549-zh-copilot-brisk-v2",
+            "prosody": {
+              "speed": 1.28,
+              "volume": 0,
+              "normalize_loudness": true
+            }
+          }
         },
         "us1549-evacuate-0": {
           "duration": 4.344,
@@ -1584,15 +1815,23 @@
           "referenceId": "0a86f2f473514783a93b37dad673613e"
         },
         "us1549-closing-0": {
-          "duration": 3.744,
-          "bytes": 22701,
-          "sha256": "fdd65d6b34c0590195a04a89ee2918b87703865c23e884f5a7693d53006be4ee",
-          "path": "assets/radio/us1549/zh/g/us1549-closing-0-fdd65d6b34c05901.mp3",
+          "duration": 2.928,
+          "bytes": 17805,
+          "sha256": "1d76b13ad9a083d914d94863ad170bb2928c4cce3fc032f784720d0f4ea9ebe1",
+          "path": "assets/radio/us1549/zh/g/us1549-closing-0-1d76b13ad9a083d9.mp3",
           "text": "飞机保持漂浮，救援接应正在进行。",
           "role": "copilot",
           "channel": "intercom",
           "provider": "s2.1-pro-free",
-          "referenceId": "0a86f2f473514783a93b37dad673613e"
+          "referenceId": "0a86f2f473514783a93b37dad673613e",
+          "delivery": {
+            "id": "us1549-zh-copilot-brisk-v2",
+            "prosody": {
+              "speed": 1.28,
+              "volume": 0,
+              "normalize_loudness": true
+            }
+          }
         }
       },
       "h": {
@@ -1608,15 +1847,16 @@
           "referenceId": "09f2e5951ea543319af82e7d2219a92c"
         },
         "us1549-mayday-0": {
-          "duration": 6.072,
-          "bytes": 36669,
-          "sha256": "aa16be0a7bc9593b66b110b29599c9546fd24463207c94f9140fd52548079858",
-          "path": "assets/radio/us1549/zh/h/us1549-mayday-0-aa16be0a7bc9593b.mp3",
+          "duration": 6.528,
+          "bytes": 39405,
+          "sha256": "ccaedfde244285a1546a43226ee14a31040db09c773dac63ef76667013d3ea48",
+          "path": "assets/radio/us1549/zh/h/us1549-mayday-0-ccaedfde244285a1.mp3",
           "text": "MAYDAY, MAYDAY, MAYDAY. Cactus 1549，遭遇鸟击，双发失去推力。",
           "role": "pilot",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
-          "referenceId": "09f2e5951ea543319af82e7d2219a92c"
+          "referenceId": "09f2e5951ea543319af82e7d2219a92c",
+          "spokenText": "MAYDAY, MAYDAY, MAYDAY. Cactus 一五四九，遭遇鸟击，双发失去推力。"
         },
         "us1549-power-0": {
           "duration": 3.504,
@@ -1641,15 +1881,16 @@
           "referenceId": "09f2e5951ea543319af82e7d2219a92c"
         },
         "us1549-lga-0": {
-          "duration": 6.12,
-          "bytes": 36957,
-          "sha256": "0aac05aa5a6300c1011e61451933e6f8c62eb5741b4db1901cd474a5f391c74c",
-          "path": "assets/radio/us1549/zh/h/us1549-lga-0-0aac05aa5a6300c1.mp3",
+          "duration": 5.28,
+          "bytes": 31917,
+          "sha256": "4ce1f8e2ae67021c51aec4274b87b77de89f413a89d7f6db5883e5bee43b8d2d",
+          "path": "assets/radio/us1549/zh/h/us1549-lga-0-4ce1f8e2ae67021c.mp3",
           "text": "Cactus 1549，拉瓜迪亚可提供紧急返场跑道。报告意图。",
           "role": "tower",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
-          "referenceId": "09f2e5951ea543319af82e7d2219a92c"
+          "referenceId": "09f2e5951ea543319af82e7d2219a92c",
+          "spokenText": "Cactus 一五四九，拉瓜迪亚可提供紧急返场跑道。报告意图。"
         },
         "us1549-left-0": {
           "duration": 2.736,
@@ -1773,15 +2014,16 @@
           "referenceId": "09f2e5951ea543319af82e7d2219a92c"
         },
         "us1549-alternatives-0": {
-          "duration": 5.328,
-          "bytes": 32205,
-          "sha256": "0a59a9bf8bc48fb570e682efa3b52a63d7869a71a40969dab263cc3c1b8d4217",
-          "path": "assets/radio/us1549/zh/h/us1549-alternatives-0-0a59a9bf8bc48fb5.mp3",
+          "duration": 4.392,
+          "bytes": 26589,
+          "sha256": "0a2481658baa9daa50687625e12489d267c3307a7a5a6dc2c2965fb1aa93e0f3",
+          "path": "assets/radio/us1549/zh/h/us1549-alternatives-0-0a2481658baa9daa.mp3",
           "text": "Cactus 1549，也可评估泰特伯勒。报告意图。",
           "role": "tower",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
-          "referenceId": "09f2e5951ea543319af82e7d2219a92c"
+          "referenceId": "09f2e5951ea543319af82e7d2219a92c",
+          "spokenText": "Cactus 一五四九，也可评估泰特伯勒。报告意图。"
         },
         "us1549-river-0": {
           "duration": 3.552,
@@ -1883,15 +2125,16 @@
           "referenceId": "09f2e5951ea543319af82e7d2219a92c"
         },
         "us1549-hudson-0": {
-          "duration": 4.08,
-          "bytes": 24717,
-          "sha256": "6d08820e9b02eba211783b3e734b32de3078fb9d17d3112ffa27cee98d0a6604",
-          "path": "assets/radio/us1549/zh/h/us1549-hudson-0-6d08820e9b02eba2.mp3",
+          "duration": 3.048,
+          "bytes": 18525,
+          "sha256": "70ba945b4fba8e409b15d5de59eacb9c882d71ad8b4f048f8884879051707cf4",
+          "path": "assets/radio/us1549/zh/h/us1549-hudson-0-70ba945b4fba8e40.mp3",
           "text": "Cactus 1549，准备在哈德逊河迫降。",
           "role": "pilot",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
-          "referenceId": "09f2e5951ea543319af82e7d2219a92c"
+          "referenceId": "09f2e5951ea543319af82e7d2219a92c",
+          "spokenText": "Cactus 一五四九，准备在哈德逊河迫降。"
         },
         "us1549-hudson-1": {
           "duration": 2.616,
@@ -1905,15 +2148,16 @@
           "referenceId": "09f2e5951ea543319af82e7d2219a92c"
         },
         "us1549-hudson-unable-0": {
-          "duration": 5.28,
-          "bytes": 31917,
-          "sha256": "3d370bbe149a9ebeba68dbd3448ffeea02535ab009ebddd9018da9d59e5a2f52",
-          "path": "assets/radio/us1549/zh/h/us1549-hudson-unable-0-3d370bbe149a9ebe.mp3",
+          "duration": 4.992,
+          "bytes": 30189,
+          "sha256": "a6e59cc79d07c4d5559bee44475df802ad4065ca13a0a22558d4c86ead430fe2",
+          "path": "assets/radio/us1549/zh/h/us1549-hudson-unable-0-a6e59cc79d07c4d5.mp3",
           "text": "Cactus 1549，无法返回。准备在哈德逊河迫降。",
           "role": "pilot",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
-          "referenceId": "09f2e5951ea543319af82e7d2219a92c"
+          "referenceId": "09f2e5951ea543319af82e7d2219a92c",
+          "spokenText": "Cactus 一五四九，无法返回。准备在哈德逊河迫降。"
         },
         "us1549-hudson-unable-1": {
           "duration": 2.616,
@@ -2127,15 +2371,16 @@
           "referenceId": "048222d36be842f199ec8ac71993dce4"
         },
         "us1549-mayday-0": {
-          "duration": 6.624,
-          "bytes": 39981,
-          "sha256": "5ee105369120babcc1666dbcc70a6209c4e3818f5a9bd64932a80c4b32afb152",
-          "path": "assets/radio/us1549/zh/j/us1549-mayday-0-5ee105369120babc.mp3",
+          "duration": 6.912,
+          "bytes": 41709,
+          "sha256": "fc4e2c75888f3377d081ef0512df909ec705cf53baba5a707e034d31b61b12b2",
+          "path": "assets/radio/us1549/zh/j/us1549-mayday-0-fc4e2c75888f3377.mp3",
           "text": "MAYDAY, MAYDAY, MAYDAY. Cactus 1549，遭遇鸟击，双发失去推力。",
           "role": "pilot",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
-          "referenceId": "048222d36be842f199ec8ac71993dce4"
+          "referenceId": "048222d36be842f199ec8ac71993dce4",
+          "spokenText": "MAYDAY, MAYDAY, MAYDAY. Cactus 一五四九，遭遇鸟击，双发失去推力。"
         },
         "us1549-power-0": {
           "duration": 3.504,
@@ -2160,15 +2405,16 @@
           "referenceId": "048222d36be842f199ec8ac71993dce4"
         },
         "us1549-lga-0": {
-          "duration": 6.432,
-          "bytes": 38829,
-          "sha256": "6d2edb6f3303a27be0ea03f44651bd47c7da3001287eb630daaaa14cc85adbe4",
-          "path": "assets/radio/us1549/zh/j/us1549-lga-0-6d2edb6f3303a27b.mp3",
+          "duration": 5.784,
+          "bytes": 34941,
+          "sha256": "9c90edadef1c4b4baefe05d6820727de125ef6390298c8dddc2e3d570cb5db9e",
+          "path": "assets/radio/us1549/zh/j/us1549-lga-0-9c90edadef1c4b4b.mp3",
           "text": "Cactus 1549，拉瓜迪亚可提供紧急返场跑道。报告意图。",
           "role": "tower",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
-          "referenceId": "048222d36be842f199ec8ac71993dce4"
+          "referenceId": "048222d36be842f199ec8ac71993dce4",
+          "spokenText": "Cactus 一五四九，拉瓜迪亚可提供紧急返场跑道。报告意图。"
         },
         "us1549-left-0": {
           "duration": 3.504,
@@ -2292,15 +2538,16 @@
           "referenceId": "048222d36be842f199ec8ac71993dce4"
         },
         "us1549-alternatives-0": {
-          "duration": 5.544,
-          "bytes": 33501,
-          "sha256": "d94c71e1b0268f29856d1f17eaf342f0d37af42415dd4ef358a9587dcdf38e9b",
-          "path": "assets/radio/us1549/zh/j/us1549-alternatives-0-d94c71e1b0268f29.mp3",
+          "duration": 4.992,
+          "bytes": 30189,
+          "sha256": "8eef157f61ce76541d0f21e2581acea7b02342bb412c32ea04ea36f4b3139071",
+          "path": "assets/radio/us1549/zh/j/us1549-alternatives-0-8eef157f61ce7654.mp3",
           "text": "Cactus 1549，也可评估泰特伯勒。报告意图。",
           "role": "tower",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
-          "referenceId": "048222d36be842f199ec8ac71993dce4"
+          "referenceId": "048222d36be842f199ec8ac71993dce4",
+          "spokenText": "Cactus 一五四九，也可评估泰特伯勒。报告意图。"
         },
         "us1549-river-0": {
           "duration": 3.504,
@@ -2402,15 +2649,16 @@
           "referenceId": "048222d36be842f199ec8ac71993dce4"
         },
         "us1549-hudson-0": {
-          "duration": 4.944,
-          "bytes": 29901,
-          "sha256": "ffebc612599fbfc355abc87ec77a4246d4a7da7895f93f80e8a2b1b8b4730c38",
-          "path": "assets/radio/us1549/zh/j/us1549-hudson-0-ffebc612599fbfc3.mp3",
+          "duration": 3.672,
+          "bytes": 22269,
+          "sha256": "3c56ee4040fd429bc7925d2f79a7af249d8e8c7ee1cc2ff8593009b62e2d1a24",
+          "path": "assets/radio/us1549/zh/j/us1549-hudson-0-3c56ee4040fd429b.mp3",
           "text": "Cactus 1549，准备在哈德逊河迫降。",
           "role": "pilot",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
-          "referenceId": "048222d36be842f199ec8ac71993dce4"
+          "referenceId": "048222d36be842f199ec8ac71993dce4",
+          "spokenText": "Cactus 一五四九，准备在哈德逊河迫降。"
         },
         "us1549-hudson-1": {
           "duration": 2.832,
@@ -2435,15 +2683,16 @@
           "referenceId": "048222d36be842f199ec8ac71993dce4"
         },
         "us1549-hudson-unable-0": {
-          "duration": 6.12,
-          "bytes": 36957,
-          "sha256": "9558016cb3fe34e9ce8df6e264b828f777edb5ba224987d59856b57aa75e2bc1",
-          "path": "assets/radio/us1549/zh/j/us1549-hudson-unable-0-9558016cb3fe34e9.mp3",
+          "duration": 5.52,
+          "bytes": 33357,
+          "sha256": "7d8cee9590e3628272cf866adeb9796a6db253f4c8dfd6a064f9176a018977e5",
+          "path": "assets/radio/us1549/zh/j/us1549-hudson-unable-0-7d8cee9590e36282.mp3",
           "text": "Cactus 1549，无法返回。准备在哈德逊河迫降。",
           "role": "pilot",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
-          "referenceId": "048222d36be842f199ec8ac71993dce4"
+          "referenceId": "048222d36be842f199ec8ac71993dce4",
+          "spokenText": "Cactus 一五四九，无法返回。准备在哈德逊河迫降。"
         },
         "us1549-early-0": {
           "duration": 2.592,

@@ -1,9 +1,16 @@
+import {shuangliuBuildings}from'../airports/shuangliu-buildings.js';
+import {shanghaiObstacleCandidates}from'../airports/shanghai-buildings.js';
+import {airportOf} from '../airports/registry.js';
+import {sceneryFrame,transformObstacle} from '../regions/scenery-frame.js';
+import {newYorkBridgeMembers} from '../regions/new-york-bridge.js';
 import {aircraftContacts} from '../aircraft/contact-anchors.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
 import {cityLayout}from '../airports/city-layout.js';
 import {footprintEntry}from '../airports/dense-city-data.js';
+import {convexEntry} from '../airports/convex-obstacle.js';
 import {historicalObstacleCandidates} from '../history/obstacles.js';
 import {probePosition} from '../sim/water-contact.js';
+import {runwayArrival} from './runway-flight.js';
 const cells=new Map(),size=400;
 const denseCities=new Map();
 const woodlands=new Map();
@@ -21,17 +28,23 @@ function initialize(){
  }
 }
 const airportIdOf=s=>typeof s==='string'?s:s?.airportId;
-const supportsCity=s=>airportIdOf(s)==='us1549'||airportIdOf(s)==='lax'||denseCities.has(airportIdOf(s))||woodlands.has(airportIdOf(s))||roadTraffic.has(airportIdOf(s));
+const supportsCity=s=>['shuangliu','lax'].includes(airportOf(s).baseAirportId||airportIdOf(s))||['new-york','shanghai'].includes(airportOf(s).region?.id)||denseCities.has(airportIdOf(s))||woodlands.has(airportIdOf(s))||roadTraffic.has(airportIdOf(s));
+const staticFrames=new Map();
+function variantStatics(airport){
+ if(staticFrames.has(airport.id))return staticFrames.get(airport.id);
+ const base=airportOf(airport.baseAirportId),frame=sceneryFrame(base,airport),objects=base.id==='lax'?cityLayout().all.filter(o=>o.kind==='landmark'):shuangliuBuildings(),out=objects.map(o=>transformObstacle(o,frame));
+ staticFrames.set(airport.id,out);return out;
+}
 function candidates(a,b,margin=0,vertical=0,airportId='lax',time=null){
  const denseCity=denseCities.get(airportId);if(airportId==='lax')initialize();const result=new Set();
  if(airportId==='lax')for(let x=Math.floor((Math.min(a.x,b.x)-margin)/size);x<=Math.floor((Math.max(a.x,b.x)+margin)/size);x++)for(let z=Math.floor((Math.min(a.z,b.z)-margin)/size);z<=Math.floor((Math.max(a.z,b.z)+margin)/size);z++)for(const o of cells.get(x+':'+z)||[])if(!denseCity||o.kind==='landmark')result.add(o);
- return(function*(){yield*result;if(airportId==='us1549')yield*historicalObstacleCandidates(a,b,margin,vertical);if(denseCity)yield*denseCity.candidates(a,b,margin,vertical);const forest=woodlands.get(airportId);if(forest)yield*forest.candidates(a,b,margin,vertical);const roads=roadTraffic.get(airportId)?.index;if(roads)yield*roads.candidates(a,b,margin,vertical,time);})();
+ return(function*(){yield*result;const airport=airportOf(airportId);if(['lax','shuangliu'].includes(airport.baseAirportId))yield*variantStatics(airport);if(airportId==='shuangliu')yield*shuangliuBuildings();if(airport.region?.id==='shanghai')yield*shanghaiObstacleCandidates(airportId,a,b,margin,vertical);if(airportId==='us1549')yield*historicalObstacleCandidates(a,b,margin,vertical);else if(airport.region?.id==='new-york')yield*newYorkBridgeMembers(airport);if(denseCity)yield*denseCity.candidates(a,b,margin,vertical);const forest=woodlands.get(airportId);if(forest)yield*forest.candidates(a,b,margin,vertical);const roads=roadTraffic.get(airportId)?.index;if(roads)yield*roads.candidates(a,b,margin,vertical,time);})();
 }
 function intersect(a,b,o,horizontal=0,vertical=0){
  const co=Math.cos(o.angle),si=Math.sin(o.angle),local=p=>[(p.x-o.cx)*co+(p.z-o.cz)*si,p.y,-(p.x-o.cx)*si+(p.z-o.cz)*co],p=local(a),q=local(b);
  const low=[-o.width/2-horizontal,o.baseY-vertical,-o.depth/2-horizontal],high=[o.width/2+horizontal,o.topY+vertical,o.depth/2+horizontal];let lo=0,hi=1;
  for(let i=0;i<3;i++){const d=q[i]-p[i];if(Math.abs(d)<1e-10){if(p[i]<low[i]||p[i]>high[i])return null;continue;}let u=(low[i]-p[i])/d,v=(high[i]-p[i])/d;if(u>v)[u,v]=[v,u];lo=Math.max(lo,u);hi=Math.min(hi,v);if(lo>hi)return null;}
- return o.rings?footprintEntry(a,b,o.rings,lo,hi,horizontal):lo;
+ return o.planes?convexEntry(a,b,o.planes,horizontal,vertical):o.rings?footprintEntry(a,b,o.rings,lo,hi,horizontal):lo;
 }
 export function cityRay(origin,destination,airport='lax',{horizontal=0,vertical=0}={}){
  if(!supportsCity(airport))return null;let hit=null;
@@ -58,7 +71,10 @@ export function predictCityObstacles(s){
  if(!supportsCity(s))return null;const speed=s.airData.groundSpeed,heading=s.airData.groundTrack;let earliest=Infinity,peak=0,obstacleId=null;
  // This is an obstacle closure envelope, independent of the terrain landing
  // exemption. Roofs stay out of the DEM and cannot change runway radio heights.
- for(const angle of[-.05,0,.05]){const h=heading+angle,end={x:s.x+Math.sin(h)*speed*30,y:s.y+s.velocity.y*30,z:s.z-Math.cos(h)*speed*30},hit=cityRay(s,end,s,{horizontal:aircraftDefinition(s).geometry.cityEnvelope.predictionHorizontal,vertical:aircraftDefinition(s).geometry.cityEnvelope.predictionVertical});
+ // On a validated final, project the measured track with the aircraft's full
+ // clearance envelope. Hypothetical +/-3 degree tracks can hit a house 100 m
+ // beside an otherwise clear approach and must not command an escape climb.
+ for(const angle of runwayArrival(s)?[0]:[-.05,0,.05]){const h=heading+angle,end={x:s.x+Math.sin(h)*speed*30,y:s.y+s.velocity.y*30,z:s.z-Math.cos(h)*speed*30},hit=cityRay(s,end,s,{horizontal:aircraftDefinition(s).geometry.cityEnvelope.predictionHorizontal,vertical:aircraftDefinition(s).geometry.cityEnvelope.predictionVertical});
   if(hit&&hit.t*30<earliest){earliest=hit.t*30;peak=hit.top;obstacleId=hit.obstacle.id;}}
  return Number.isFinite(earliest)?{level:earliest<=15?2:1,timeToImpact:earliest,peakHeight:peak,obstacleId}:null;
 }

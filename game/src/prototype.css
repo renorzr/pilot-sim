@@ -71,7 +71,7 @@ button svg { flex-shrink: 0; }
 .flap-status { color: #83e867; font-size: 1.25cqw; font-weight: 500; }
 .brake-switch.engaged small { color: #ffce83; }
 .cockpit-footer { position: absolute; z-index: 4; left: 1.5%; right: 1.5%; top: 95.05%; height: 4.1%; display: flex; align-items: center; gap: 1.6cqw; font-size: .95cqw; color: #b9c6d2; }
-.flight-label { display: flex; align-items: center; gap: .55cqw; font-size: .82cqw; white-space: nowrap; }
+.flight-label { display: flex; align-items: center; gap: .55cqw; font-size: .82cqw; white-space: nowrap; font-variant-numeric:tabular-nums; }
 .keyboard-legend { display: flex; align-items: center; justify-content: center; gap: 1.7cqw; flex: 1; }
 .keyboard-legend>svg { width: 1.35cqw; height: 1.35cqw; }
 .keyboard-legend span { white-space: nowrap; }
@@ -499,6 +499,12 @@ html[lang=en] .help-panel{max-height:86%;overflow-y:auto}
 .fast-forward-value{display:flex;align-items:center;justify-content:center;font:600 clamp(9px,1.05cqw,16px)/1 Consolas,monospace;color:#e1f4ff}
 .fast-forward-button.active{background:#2e4c60b3;border-color:#92bdd0;color:#e1f4ff}
 .fast-forward-button:disabled{cursor:default}
+.fast-forward-stops{position:fixed;z-index:200;pointer-events:none;width:70px;height:90px;color:#d1e5ed;font:600 13px/16px Consolas,monospace;filter:drop-shadow(0 2px 3px #0009)}
+.fast-forward-rail{position:absolute;left:53px;top:0;height:100%;border-left:2px solid #a8c9da99}
+.fast-forward-stops>span{position:absolute;left:0;transform:translateY(-50%);width:46px;padding:0 5px;border-radius:4px;background:#132832ed;text-align:center;border:1px solid #7694a766;box-sizing:border-box}
+.fast-forward-stops>span>i{position:absolute;left:45px;top:50%;width:12px;border-top:1px solid #cce2ed}
+.fast-forward-stops>span.active{background:#29566bee;border-color:#b7e8ff;color:#fff}
+.fast-forward-cursor{position:absolute;left:59px;transform:translateY(-50%);border-top:5px solid transparent;border-bottom:5px solid transparent;border-right:7px solid #b7e8ff}
 
 .cockpit-footer .fast-forward-button{padding:.1cqw .2cqw;border-radius:.25cqw}
 .cockpit-footer .fast-forward-button svg,.cockpit-footer .fast-forward-value{width:max(1.2cqw,12px);height:max(1.2cqw,12px)}
@@ -589,3 +595,7 @@ html[lang=en] .help-panel{max-height:86%;overflow-y:auto}
 .aural-ack{position:absolute;top:5.6rem;left:50%;transform:translateX(-50%);z-index:24;border:1px solid #e8af57;border-radius:6px;background:#251c12ed;color:#ffd68e;padding:.45rem .8rem;cursor:pointer;font:inherit;font-size:.75rem;}
 
 .result-active .radio-caption{right:2.5%;bottom:19%;width:45cqw;max-width:50%;background:#1023339c}.result-active .radio-caption p{font-size:clamp(11px,1cqw,16px)}
+
+.aural-ack.envelope-warning{border-color:#ff8276;color:#ffc1b7;background:#401b1bee;max-width:90vw;white-space:normal;}
+
+.ground-cinematic.cockpit-intro .cockpit-rig{visibility:visible}.cockpit-intro .cockpit-rig .fcu-panel,.cockpit-intro .cockpit-rig .controls{pointer-events:none}

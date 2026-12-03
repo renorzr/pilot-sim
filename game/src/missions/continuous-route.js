@@ -36,7 +36,7 @@ export function continuousCoordinates(s){const n=s.airline?.navigation;return n?
 export function rebaseContinuousArrival(s){
  const a=s.airline,from=airportOf(s),to=airportOf(a.destination),geo=continuousCoordinates(s),position=to.project(geo.longitude,geo.latitude),angle=(to.runway.heading-from.runway.heading)*RAD,old={airportId:s.airportId,x:s.x,y:s.y,z:s.z,yaw:s.yaw},elevationDelta=from.elevationM-to.elevationM;
  a.enrouteEvidence={travelled:s.airline.navigation.travelled||0,startedAt:a.continuousStartedAt,finishedAt:s.time,geography:geo};
- Object.assign(s,{airportId:to.id,x:position.x,z:position.z,y:s.y+elevationDelta,yaw:wrap(s.yaw-angle),selectedHeading:(s.selectedHeading+360)%360});
+ Object.assign(s,{airportId:to.id,runwayId:to.runway.id,x:position.x,z:position.z,y:s.y+elevationDelta,yaw:wrap(s.yaw-angle),selectedHeading:(s.selectedHeading+360)%360});
  s.velocity=rotateFlightVector(s.velocity,angle);if(s.forces)s.forces=rotateFlightVector(s.forces,angle);
  s.weather.referenceHeading=to.runway.heading;s.weather.densityOffset=(s.weather.densityOffset||0)-elevationDelta;s.weather.noiseRotation=(s.weather.noiseRotation||0)+angle;
  if(s.weather.shear)s.weather.shear={...s.weather.shear,base:s.weather.shear.base+elevationDelta,delta:rotateFlightVector({x:0,z:0,...s.weather.shear.delta},angle)};

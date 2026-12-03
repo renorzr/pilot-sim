@@ -1,3 +1,4 @@
+import {updateTaxiSpeed} from '../src/missions/taxi-speed.js';
 import englishPilotClean from '../src/comms/english-pilot-clean.json' with {type:'json'};
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -51,12 +52,16 @@ test('surface departure detects off-route driving and unauthorized runway entry 
   until(s,s=>!!s.result,()=>({brake:true}),4);assert.equal(s.result.success,false);assert.equal(s.result.title,type==='route'?'偏离滑行道':'未经许可进入跑道');assert(!s.result.levelCleared);
  }
 });
-test('taxi speeding triggers an ATC reminder and sustained excessive speed ends the attempt',()=>{
- const s=atTaxi();s.velocity={x:26/KT,y:0,z:0};refreshAirData(s);advanceFlight(s,{},.02);assert(s.radio.pending.some(l=>l.event==='ground-speed')||s.radio.active?.event==='ground-speed');
- // Deliberate invalid-speed fixture exercises the sustained limit independently
- // of the low-power acceleration ceiling and the route curvature.
- for(let i=0;i<220&&!s.result;i++){s.velocity={x:27/KT,y:0,z:0};advanceFlight(s,{},.02);}
- assert.equal(s.result?.title,'滑行速度过高');
+test('taxi speeding warns and deducts points without ending the attempt',()=>{
+ const s=atTaxi();s.airData.groundSpeed=27/KT;
+ // Isolated monitor samples keep route/acceleration failures independent.
+ for(let i=0;i<420;i++){s.time+=.01;updateTaxiSpeed(s,.01);}
+ assert(!s.result);assert.equal(s.taxiAssessment.penalty,5);assert.equal(s.taxiAssessment.events.length,1);
+ assert(s.radio.pending.some(l=>l.event==='ground-speed')||s.radio.active?.event==='ground-speed');
+ for(let i=0;i<1800;i++){s.time+=.01;updateTaxiSpeed(s,.01);}
+ assert.equal(s.taxiAssessment.penalty,5,'no per-frame deductions');
+ for(let i=0;i<300;i++){s.time+=.01;updateTaxiSpeed(s,.01);}
+ assert.equal(s.taxiAssessment.penalty,10);assert(!s.result);
 });
 test('ground radio uses bilingual recordings, measured timing and the normal radio DSP URLs',async()=>{
  for(const lang of['zh','en'])for(const[key,lines]of Object.entries(radio[lang]))for(let i=0;i<lines.length;i++){const id=`ground-${key}-${i}`;assert((await stat(new URL(`../../public/assets/radio/${lang==='en'?'en/':''}${id}.mp3`,import.meta.url))).size>1000);assert(radio.durations[lang][id]>0);assert(!/\p{Script=Han}/u.test(t(lines[i][1],'en')));assert(clipUrl(id,lang).includes(radio.version));}

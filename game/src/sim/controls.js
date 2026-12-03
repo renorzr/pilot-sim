@@ -18,17 +18,18 @@ export function updateStick(s,input,dt){
 function rateServo(s,dt,c){
  // Simplified fly-by-wire rate servos retained for keyboard playability.
  // These change attitude only: all translation is integrated from forces.
+ const integrity=1-(s.flightEnvelope?.damage.structure??0)*.55;
  const authority=clamp((s.speed-c.authorityMinSpeed)/c.authoritySpeedRange,0,1);
  const pitch=s.autoPilot?clamp((s.guidance.pitch-s.pitch)*c.apPitchGain,-c.pitchCommandRate,c.pitchCommandRate):s.stickPitch*c.pitchCommandRate;
  s.controls.pitchCommand=pitch;
- const desiredPitch=s.airborne||!s.landed||s.goAround?pitch*authority:0;
+ const desiredPitch=s.airborne||!s.landed||s.goAround?pitch*integrity*authority+(s.systems.pitchBuffetRate||0):0;
  s.pitchRate+=(desiredPitch-s.pitchRate)*smooth(dt,c.pitchTimeConstant);
  if(s.landed&&!s.goAround){s.pitch=moveToward(s.pitch,0,dt*.035);s.pitchRate=0;s.noseWheelDown=s.pitch<.01;}
  else{s.pitch=clamp(s.pitch+s.pitchRate*dt,c.pitchMin,c.pitchMax);if(!s.airborne)s.noseWheelDown=s.pitch<.01;}
  if(s.airborne){
   let command=s.autoPilot?clamp((s.guidance.roll-s.roll)*c.apRollGain,-c.rollCommandRate,c.rollCommandRate):s.stickRoll*c.rollCommandRate;
   if(!s.autoPilot&&!s.stickRoll&&Math.abs(s.roll)>c.bankReturnThreshold)command=-Math.sign(s.roll)*c.bankReturnRate;
-  s.controls.rollCommand=command;s.rollRate+=(command*authority-s.rollRate)*smooth(dt,c.rollTimeConstant);
+  command=command*integrity*(s.systems.rollEffectiveness??1)+(s.systems.rollBias??0)+(s.systems.rollBuffetRate??0);s.controls.rollCommand=command;s.rollRate+=(command*authority-s.rollRate)*smooth(dt,c.rollTimeConstant);
   s.roll=clamp(s.roll+s.rollRate*dt,-c.rollMax,c.rollMax);
  }else{s.rollRate=0;s.roll*=Math.exp(-dt*5);}
 }

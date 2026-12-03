@@ -270,3 +270,9 @@ manifests. Park cover, clearances, individual tree locations/heights and traffic
 volumes are estimates. Existing NAIP photographs and tidal masks are referenced
 without duplication; the branch, crown and vehicle geometry is original project
 code. This modern geography is not a surveyed reconstruction of 2009.
+
+Chengdu Shuangliu city derivatives include East Asian building footprints by Qian Shi et al. (2023), https://zenodo.org/records/8174931, CC-BY-4.0; © OpenStreetMap contributors / Geofabrik, ODbL-1.0; and modified Copernicus Sentinel data (2026-05-05) processed by ESA / Microsoft Planetary Computer under the Copernicus Sentinel Data Legal Notice. Source identities and license links are retained in public/assets/cities/shuangliu manifests.
+
+The Sichuan mountain detail patch additionally resamples the attributed Mapzen/Tilezen Terrarium elevation tiles, with source pixel hashes in `game/src/airports/data/shuangliu-mountains-v1.json`. The continuous Sichuan ground texture derives from Copernicus Sentinel-2 L2A acquisitions on 2026-05-05; contains modified Copernicus Sentinel data processed by ESA / Microsoft Planetary Computer. Source acquisition URLs, STAC hashes and the [Copernicus Sentinel Data Legal Notice](https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice) accompany `public/assets/cities/shuangliu/sichuan-ground-v1.json`. Rock/snow microdetail is original procedural material work.
+
+Shanghai Hongqiao/Pudong share attributed OSM/OurAirports/Mapzen and Copernicus Sentinel-2 derivatives; source dates, licenses, estimates and rebuilding are documented in [Shanghai source notes](game/src/airports/data/SHANGHAI.md).

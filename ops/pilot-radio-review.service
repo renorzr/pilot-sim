@@ -1,0 +1,22 @@
+[Unit]
+Description=Pilot Sim radio manual review
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/ubuntu/pilot-sim/tools/radio-review
+ExecStart=/home/ubuntu/.nvm/versions/node/v24.19.0/bin/node server/main.mjs
+Environment=REVIEW_PORT=18085
+Environment=REVIEW_ORIGIN=https://flight.awsdev.renorzr.top
+Environment=REVIEW_DATA_DIR=/home/ubuntu/.local/share/pilot-sim/radio-review
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/ubuntu/.local/share/pilot-sim/radio-review
+
+[Install]
+WantedBy=default.target

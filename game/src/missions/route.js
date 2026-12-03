@@ -1,4 +1,5 @@
 import {FT,RAD,RUNWAY,clamp} from '../sim/constants.js';
+import {beginNavigationTurn} from './navigation-turns.js';
 const points=[{x:0,z:-5200,alt:1500,name:'一边 · 起飞爬升'},{x:-4200,z:-5200,alt:1500,name:'二边 · 侧风边'},{x:-4200,z:7000,alt:1500,name:'三边 · 下风边'},{x:0,z:7000,alt:1250,name:'四边 · 基地边'},{x:0,z:0,alt:50,name:'五边 · 最后进近'}];
 export function createRoute(){return{active:true,index:0,points:structuredClone(points),origin:{x:0,z:-130},visited:[],inFinal:false,targetAltitude:1500,crossTrack:0};}
 export function createRecoveryRoute(s){
@@ -24,7 +25,7 @@ export function advanceRoute(s,{emit,checkpoint,radio}){
  const r=s.route;if(!r?.active||s.goAround||s.landed)return;
  const t=routeTarget(s);if(r.inFinal)return;
  if(t.distance>1450||t.along<.6||(r.index===0&&((s.y-RUNWAY.ground)*FT<1100||!s.airborne)))return;
- r.visited.push(r.index);r.index++;r.inFinal=r.index===4;
+ beginNavigationTurn(s,r);r.visited.push(r.index);r.index++;r.inFinal=r.index===4;
  if(r.inFinal){s.mode='landing';if(s.scenario==='full')s.selectedAltitude=r.points[r.index-1].alt;s.previousRA=(s.y-RUNWAY.ground)*FT;s.gates=[];s.unstableSeconds=0;s.spokenHeights=[];s.apprArmed=false;s.locCaptured=s.gsCaptured=s.gsCaptureEligible=false;if(!s.systems.ils.localizer){s.autoPilot=false;s.flightDirector=false;}}
  else s.mode='enroute';
  s.phase=['departure','crosswind','downwind','base','final'][r.index];

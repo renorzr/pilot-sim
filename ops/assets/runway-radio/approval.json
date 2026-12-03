@@ -1,0 +1,4896 @@
+{
+  "schema": 1,
+  "method": "Complete utterances; numeric identifiers verified intact; simplified/traditional and identical homophone transcription normalized",
+  "phrases": {
+    "22df5d5c3b54c02e2be9eb37": {
+      "text": "沿地面引导滑行，在跑道外等待。",
+      "recognized": "沿地面引导滑行，在跑道外等待。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "0a35ec301528fad51bcd71c1532380020e99822f1c574f7616f05a799a71fa5e"
+    },
+    "1b471991244a76b7b5d388e3": {
+      "text": "已在跑道外等待点停稳。",
+      "recognized": "已在跑道外等待点停稳。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "5b1c6bf23c439cd7db3385c0b3de1729500fd091c0520b58739d764a1c719bfe"
+    },
+    "151352c02a6494fb79ab082e": {
+      "text": "进跑道等待。",
+      "recognized": "进跑道等待。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "b4cf34aa67ee088d66fb63660beba84abad1f26346811c63af4bb9c5a532c275"
+    },
+    "bf58d2d17e472cd5aba3236b": {
+      "text": "收到起飞许可。",
+      "recognized": "收到起飞许可。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "8e7c774c05f1c2a6033ee065ead2cb36ad8b0bf5ffd5f63e65f60b9f1ba9ee88"
+    },
+    "bafc68caab448e6670e06370": {
+      "text": "正在进近。",
+      "recognized": "正在进近。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "0009e0284f9e6dd594eff8d43f21de81d839e71b5a9fee15f6aab3ca0b784c4c"
+    },
+    "e2382434794a544cdcf55e3f": {
+      "text": "左转返场，准备再次进近。",
+      "recognized": "左转返场准备再次进进。",
+      "model": "tiny",
+      "coverage": 0.9,
+      "passed": true,
+      "sha256": "196dd1c5ada8a7f9b44b539724c2b8dfcc54a2f65e0967c6c1b690f686d6eb5a"
+    },
+    "44ea5a6e77d6b85efcad3d7d": {
+      "text": "跑道零一左。",
+      "recognized": "跑道零一左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "b6eabde14cfe4f72f5d4c1a6586a21c40806392d025c6bd6296b3c7112ee3d66"
+    },
+    "b55288ee88a28b19587acea6": {
+      "text": "跑道零二中。",
+      "recognized": "跑道零二中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "20f6a0b91b5944ac39af6318b4d284346fb94eb1c7e5ec065bd093688f44821c"
+    },
+    "6351ec94b8b5e087dae3496f": {
+      "text": "跑道零二左。",
+      "recognized": "跑道零二左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "e757b862ccf900f842bb41be429cc22dd03ace8c07e4c458e1c930a2e4f41c50"
+    },
+    "cf5e5f1acb10ed692552fc7f": {
+      "text": "跑道零二右。",
+      "recognized": "跑道零二右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "4cf4d02daee0a89e195016b92e031f1c166a132d48f4ecee393657c015fb2769"
+    },
+    "f5969ccf4440f532d4eb3bfb": {
+      "text": "跑道零四。",
+      "recognized": "跑道零四。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "f5bc4b36c9791cafdca57b1a5969f51ef1a0254a89de5d63f19d2cc44a278908"
+    },
+    "7e670c133e2f6ef4b0437986": {
+      "text": "跑道零四左。",
+      "recognized": "跑道零四左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "1d937d0af59d86f6d97a6226d47c667f3f2a74f0a6ab92b820e2eec517b7c31e"
+    },
+    "e757a9444f064db7528f84cf": {
+      "text": "跑道零四右。",
+      "recognized": "跑道零四右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "95204f660607d3e4b7f89dc4715db67816faf7b804cbbb0053773f75e536b0dd"
+    },
+    "93d599e357cdee3c28e593fb": {
+      "text": "跑道零六。",
+      "recognized": "跑道零六。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "b92ce9ae6b70a146a412214848b76e80f92a84df880df875a3d2d257fb163142"
+    },
+    "ed404569c78e6f81bd3fece5": {
+      "text": "跑道零六左。",
+      "recognized": "跑道零六左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "a5c0e4a0f6adef97f1a4741c23958f19660d66a9385aedce98fad73e3dbfea48"
+    },
+    "403255cbfd61495ec41be884": {
+      "text": "跑道零六右。",
+      "recognized": "跑道零六右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "5b3ffe46d6a04c1a0378ee3b2fc6659feb4920b84acec5fcb49f903f8aff72c0"
+    },
+    "0f6c5e9e77eb7e145915c8cc": {
+      "text": "跑道零七。",
+      "recognized": "跑道零七。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "0529e41c9b084d3166ac5f2288a75eaa193b6217b63070d3ab43cab02c176853"
+    },
+    "5bee41b4e5b68a4f6639efca": {
+      "text": "跑道零七左。",
+      "recognized": "跑道零七左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "2dac3d6bccbae4c39ac711a9800385c5fed6938b648ec38e7f9d3fb9e658aa4a"
+    },
+    "d1ef959c86e75d223c0e6af1": {
+      "text": "跑道零七右。",
+      "recognized": "跑道零七右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "eb56ef37f518862844a786e92b3e9569dd03262953675870fdf92383d936b74d"
+    },
+    "2ed5f0e7b9eda1df012edfc5": {
+      "text": "跑道一一左。",
+      "recognized": "跑道一一左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "e2e0c86b1360a1ea0196c3d4469384101a8a77e92b361063a336a7d1539b710d"
+    },
+    "09ee594b3e82b877c1ef6f78": {
+      "text": "跑道一三。",
+      "recognized": "跑道一三。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "3c847b85641d43834f6024aa5b2c6c318141772c150d41115d84177afd1ff101"
+    },
+    "65afb062450d6689643f154a": {
+      "text": "跑道一三左。",
+      "recognized": "跑道一三左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "66b35ee8e4b09664516c1bf15c20c69de77e6d0379e8a6aec89556c512ff6e06"
+    },
+    "1f0decdc86231cf5032aa0c4": {
+      "text": "跑道一三右。",
+      "recognized": "跑道一三右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "58ee360294655c2b717246931b29953e0d1013dab934efa12a4f2074117a3a22"
+    },
+    "3a303998acd57ddbdde13448": {
+      "text": "跑道一五。",
+      "recognized": "跑道一五。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "2043a66ab56344629d2238c40a94cee375ef018b52baf615cc5a9853c75350ec"
+    },
+    "580578ba9da8a170e35fdee1": {
+      "text": "跑道一六左。",
+      "recognized": "跑道一六左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "deae57e58375ee57b0e06643d608ea11b5acd52bc94c61d7a5ebe1c389386557"
+    },
+    "e3d8dcd18f8abba2d2ae33f8": {
+      "text": "跑道一六右。",
+      "recognized": "跑道一六右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "1185347070b865129f902114a32cd3e319079d03fccaf56b6be03ad59443c9e9"
+    },
+    "b7d42ad8198d454ad42ac815": {
+      "text": "跑道一七左。",
+      "recognized": "跑道一七左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "ea780809aacdd2a31caf4357b81e7f221cd55ce98e9b0cd4652974b64e38200a"
+    },
+    "8641ccc2e0a84d6091952084": {
+      "text": "跑道一七右。",
+      "recognized": "跑道一七右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "62bac655bc0e1456fb50554c7695d13b758ef5b0b1dd6761291b38a64cb86f6e"
+    },
+    "8e31333cbb03550db71b893b": {
+      "text": "跑道一八左。",
+      "recognized": "跑道一八左。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "164087e580d12a0a199c553d915cbf7f3d177e1d5ecc9a5070403fd8ad49f97e"
+    },
+    "049336e2d4d2209cf21b5c64": {
+      "text": "跑道一八右。",
+      "recognized": "跑道一八右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "1a6eede6be07bda2f5be6fad79106053d09de6d30673a65d0b0ff18c9d342d20"
+    },
+    "dea8c279c6730c70dab4d3d6": {
+      "text": "跑道一九右。",
+      "recognized": "跑道一九右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "09f93effc9fd067c6c8661b5755c7eeb06184ee5753c70e76d1eb1e313049204"
+    },
+    "80cb73f6fa1e899bc610a9f5": {
+      "text": "跑道二零中。",
+      "recognized": "跑道二零中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "a34ffa1838df001305deeebb9b4c96bcf91b19158c64f8f6079b3e350a4d0650"
+    },
+    "2edeef4db83ffde878ffa9e7": {
+      "text": "跑道二零左。",
+      "recognized": "跑道二零左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "e6b41d761baa090d3b38f1ea0f178566e01ac0214f98cda54bbf670d4526d937"
+    },
+    "82e20ae373420835066fbf1c": {
+      "text": "跑道二零右。",
+      "recognized": "跑道二零右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "71011b010cda501565339e6a30780fdde64f90ff53dda05a3db3c8cd5f51a301"
+    },
+    "bc388fbdf96529df4c5a78c5": {
+      "text": "跑道二二。",
+      "recognized": "跑道二二。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "841cf68102f4a5081358558ec79d9dcc133634948952a774fe58e616a5d8b263"
+    },
+    "f92ef615578e37e99c7de1c1": {
+      "text": "跑道二二左。",
+      "recognized": "跑道二二左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "cc1ebe53f0568923e65f1dff5cb72b55ad55fa137e74daf063c3c6e373041cfb"
+    },
+    "5d2a8db3c793f486711f6217": {
+      "text": "跑道二二右。",
+      "recognized": "跑道二二右。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "f0fca4c766b40552ad08d8e6d4722b725760d423c83ca19a396106c20eaf8a96"
+    },
+    "0004ca4fc193b543b19e776c": {
+      "text": "跑道二四。",
+      "recognized": "跑道二四。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "145d0aaaf52068a7220b3599bdbd0131d280ef028c472b2d6600736b40b17f99"
+    },
+    "e43c45f6656dda111dd703f1": {
+      "text": "跑道二四左。",
+      "recognized": "跑道二四左。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "5310550cfcad1ec79de7f92ce502c36ce2cf8291d6927a03480bf28a5b6a84fa"
+    },
+    "ad0d1e927aed7e3d1eb4d51b": {
+      "text": "跑道二四右。",
+      "recognized": "跑道二四右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "ab7c6998cd6c435d2266ee0dbd40bc5e2e21849b039981908be75684649aa923"
+    },
+    "e64804ced91444585761c987": {
+      "text": "跑道二五。",
+      "recognized": "跑道二五。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "4b6207e0ace6f93c040b3cac01ab32a271cbe7d5a00cfcb21f489fd19ee6cc76"
+    },
+    "6b1603c0c27e2f15a8fc23aa": {
+      "text": "跑道二五左。",
+      "recognized": "跑道二五左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "684ffc68068f11e752b98aafc3cfc5c66f4ab8c3c7bad6281dffdc10c8fe8c3b"
+    },
+    "7ea6fe9a5f0410262e620897": {
+      "text": "跑道二五右。",
+      "recognized": "跑道二五右。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "7ce020fde8f4bc9ee22e4b2b6054482111fef38447c014a2ee1f7cc8a34fae94"
+    },
+    "794314f39727178ab5c6539d": {
+      "text": "跑道二九右。",
+      "recognized": "跑道二九右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "7d5c881a660bb2a20b174b2bd6c30bcb6397e95d84a0b46ff690e0f70b739537"
+    },
+    "9cbb3ee1bb33ec2bda9eed7a": {
+      "text": "跑道三一。",
+      "recognized": "跑道三一。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "61585d3a538f4545d9ed76ab26bbe1932a75e9f09a706b442f6b34b3472953bd"
+    },
+    "35b3e784269a534b2ebe4560": {
+      "text": "跑道三一左。",
+      "recognized": "跑道三一左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "eea527b6d7471659593b228aea1c44fb0e0c67137d810118d22d95a4bc147f8e"
+    },
+    "7d695514c2a34aab8ef4c949": {
+      "text": "跑道三一右。",
+      "recognized": "跑道三一右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "28276ebcb83b06d5a228fea3e63c4d3ec71cd2475c72e2628d8c9e2782bf9521"
+    },
+    "4460ea44ed3f601fc82b0773": {
+      "text": "跑道三三。",
+      "recognized": "跑道三三。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "3349ad92b283351eba52cf3b31160a0da23bad605a283dc5950f63e4fac34f87"
+    },
+    "83b1df61a99fe62949b4a52c": {
+      "text": "跑道三四左。",
+      "recognized": "跑道三四左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "33130fa4cefa236241590b2034cd4796333b4225a62854d4dc89d2b572055c7c"
+    },
+    "8f6a3636e5992ae9f3b57a04": {
+      "text": "跑道三四右。",
+      "recognized": "跑道三四右。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "ec2b4c3ab3a3a98445c7ef5850cab48ea4211c7ccc75c16cf27aea52e05685f2"
+    },
+    "2c68acb884107fb06d0aacd5": {
+      "text": "跑道三五左。",
+      "recognized": "跑道三五左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "a1c2f36a5c5e108bd30a26461f0879241ac07888be7310c4f27667a54fa6b4a8"
+    },
+    "683169c26a8eb8777cba9bfc": {
+      "text": "跑道三五右。",
+      "recognized": "跑道三五右。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "2645edea0585d15d620f4c00cde871b13c8dec745b3ce8fc8abeb93df98db60c"
+    },
+    "86d3ce68ba6c8c7bad7bbdad": {
+      "text": "跑道三六左。",
+      "recognized": "跑道三六左。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "5f9b1ad5fec657165f9c23edd2421dae5c93d6c79b717bc1a5a3a375399321cb"
+    },
+    "49956c7c58049c33f4fe0cc7": {
+      "text": "跑道三六右。",
+      "recognized": "跑道三六右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "7250ff1cd02934e5f5061288338f425e646017dabbaf12f239df2a6ed7e028ce"
+    },
+    "b0e7f489cd843b9b6fc7086b": {
+      "text": "沿地面引导滑行，在跑道外等待。",
+      "recognized": "沿地面引导滑行�在跑道外等待。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "0c2cf3925db4d29da482ad487297a9e5a2f10475dc319860792ce49195285604"
+    },
+    "041bdb3bad9bdac2e7690e17": {
+      "text": "已在跑道外等待点停稳。",
+      "recognized": "已在跑道外等待点停稳。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "04dde64ec146ec60d849f7a0489541dac156c6711a3d123b3dc78099118d0a0f"
+    },
+    "9ae81d9803762350ed0772d8": {
+      "text": "进跑道等待。",
+      "recognized": "进跑道等待。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "7455147d86795d3b77668f7abd5e9a000b71ac7471790b47ff97419e980ab3a4"
+    },
+    "39d2fe90e29056d2ce630ad7": {
+      "text": "收到起飞许可。",
+      "recognized": "收到起飞许可。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "fedeef091a5eecd0656abce27fccfc3621f8eeae1f57efbed1b733d48e188fe5"
+    },
+    "7ac0ed304f9cc0aaccf59eed": {
+      "text": "正在进近。",
+      "recognized": "正在进近。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "3651377929f6dfa688e4347fc28e7beb2b213bc5fd274d001cf838fe61ebd905"
+    },
+    "a94c16bf8f43b098f60826d9": {
+      "text": "左转返场，准备再次进近。",
+      "recognized": "左转返场 准备再次进近。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "c66881c71437d40d6564e663415d9016dc015fb838943508718cb30f7ad24f95"
+    },
+    "c145480e23064d2f329ade4f": {
+      "text": "跑道零一左。",
+      "recognized": "跑道零一左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "d6213f86419b44c2b86222109da2ab296a464b92694d8eae42b87705cd249cfe"
+    },
+    "dd77c720b12ae4da2b2422a7": {
+      "text": "跑道零二中。",
+      "recognized": "跑道零二中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "a139d88f6386ee392743724f4a22a3be192fc8580275872043c128bd8ddaf8a6"
+    },
+    "153d6b92496a0633cff33bf2": {
+      "text": "跑道零二左。",
+      "recognized": "跑道零二左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "60862eb505b6b002f299e950d3fe0d9900d3c882e6334623211ee48caef563c5"
+    },
+    "b2788b6d8d4ccd3abdfa8cff": {
+      "text": "跑道零二右。",
+      "recognized": "跑道零二右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "09a4d7cd00fdb62783267050e9fd5be9f761fc2e0aa97316412b472f4eeb6163"
+    },
+    "4efb28aac5be75adad182adc": {
+      "text": "跑道零四。",
+      "recognized": "跑道零四。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "625ab7b727d79a11248b0ccea87228edf95a360716d9a677c7657bf77c262f13"
+    },
+    "f38b109fd87344a7afc3f32e": {
+      "text": "跑道零四左。",
+      "recognized": "跑道零四左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "e596def133c9eb5130465c0e2ee4c7afa5afaa8badacbbca4cd191a69983456e"
+    },
+    "3aa274f870e61cf66bb27b60": {
+      "text": "跑道零四右。",
+      "recognized": "跑道零四右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "015522dd8fa671ef5910701ccb179e58bc2a6eee16259a300ca261dc1d7e93df"
+    },
+    "63d719cb14b668b3c2a7fa75": {
+      "text": "跑道零六。",
+      "recognized": "跑道零六。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "f4fbf71e5050749e7034941c0a9a4f45f50a032ae8593fa7a67f3992df29ceb9"
+    },
+    "9b48c3ebaf1c974bef79a679": {
+      "text": "跑道零六左。",
+      "recognized": "跑道零六左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "3b336ea8884a97a3622c3892a9685c7de272350ca0c22fc4c4f9a5a6a7720dd2"
+    },
+    "17fe629abf1c413945585bf4": {
+      "text": "跑道零六右。",
+      "recognized": "跑道零六右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "541d64fb408f335d505e546af038889db7b6895f20572ee6ce06115702f593a2"
+    },
+    "7fde7cf521af4157eb32a588": {
+      "text": "跑道零七。",
+      "recognized": "跑道零七。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "8d33f7b0abc0388991284aef5f5f52325f1d236dc7e5fa208af471bc915e1e3d"
+    },
+    "ba8a6c971903cd15ba0cfff6": {
+      "text": "跑道零七左。",
+      "recognized": "跑道零七左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "2898df2fd3e09f1e39a5c9818bb42c84dcebe71fbe466f92c34d77397e026610"
+    },
+    "165b7de0532f9c908153526c": {
+      "text": "跑道零七右。",
+      "recognized": "跑道零七右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "2eda74bd2b00c7500efbf60a0b5f0b5b1befa991e6809165b1d8bda421d201a7"
+    },
+    "5d9a037b94448d9cb78c603a": {
+      "text": "跑道一一左。",
+      "recognized": "跑道一一左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "52b1b2385aaeba2e89e528019715a8d2d82163a6ed9fc06b616649b7333ec330"
+    },
+    "82048acb8c416a994d8833a0": {
+      "text": "跑道一三。",
+      "recognized": "跑道一三。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "c498245e95051cf529afd869f55a2618d94a1780379d6f80d27a27381a3e1458"
+    },
+    "d7121cce89ce43101cd1da1a": {
+      "text": "跑道一三左。",
+      "recognized": "跑道一三左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "881fb2a25347df43b7b108ac326d8de871a45804f34941f368d5dc1f650de931"
+    },
+    "a2c25d6a0fffd4cccd1af9b3": {
+      "text": "跑道一三右。",
+      "recognized": "跑道一三右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "c835f636e641f75a0cb78bf67dbda66b393dfea9affd6020759fd260e93434e8"
+    },
+    "31edc07b5974580a5e092d34": {
+      "text": "跑道一五。",
+      "recognized": "跑道一五。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "7b6450acea160d5ccc1a601b367ed2145b00050158b59275afc4fed32870c415"
+    },
+    "6a91ddf25ac10aad4c47ed47": {
+      "text": "跑道一六左。",
+      "recognized": "跑道一六左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "28b2f1d829a1dd431c05677c4a5d0d88505dacf4717eb238e2c0619e4347c7dc"
+    },
+    "f872be82454f0c9df291f224": {
+      "text": "跑道一六右。",
+      "recognized": "跑道一六右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "a6125c73eef9b2c44a8d68d41f5dcc0b929b755b3fdca8ff6703083e954f4269"
+    },
+    "184109aba1f2a83731c0381c": {
+      "text": "跑道一七左。",
+      "recognized": "跑道一七左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "40945ac07278e575d641ea857e970d996657c0394c8892b9dc96d0a15929d1e8"
+    },
+    "e1a8102613a057b0d64ccf14": {
+      "text": "跑道一七右。",
+      "recognized": "跑道一七右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "d354dda2912889718465dfa4cb12f3d28657b0d9360d66f2373dad3e28532320"
+    },
+    "60014486717b2daa4181672a": {
+      "text": "跑道一八左。",
+      "recognized": "跑道一八左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "b0817b096c70c691ad6b6ccc32316967f25875a4bbf45a918b973c984cfe1466"
+    },
+    "d6d38ff671db0bde9d18ac65": {
+      "text": "跑道一八右。",
+      "recognized": "跑道一八右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "d78965641c8e3a8f299269016cb1833b2435403eafb06048d707b657661e056b"
+    },
+    "aa2ee8e10923741f78b6ffec": {
+      "text": "跑道一九右。",
+      "recognized": "跑道一九右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "7b0b1559d8b55dff8ea9b66c61193c5198d073bbe3de7f537457b018776e13f8"
+    },
+    "49e027151d68554429d6f8be": {
+      "text": "跑道二零中。",
+      "recognized": "跑道二零中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "f82e3965c4271b60bd370e56fc39956ecf45ceb4cbfbb718c9e3f14868dfe807"
+    },
+    "b5abd275fefe03fc743cb251": {
+      "text": "跑道二零左。",
+      "recognized": "跑道二零左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "9987b3e3510ab41b66ad178fe7aa4eef1a9b6b63aa7e6daa25d3452b81c65d9f"
+    },
+    "5000166b618f74418e7adc72": {
+      "text": "跑道二零右。",
+      "recognized": "跑道二零右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "f2b6a4547a54c24f086b38016ce10fb98dc14e08375cff33e72c0459ab724333"
+    },
+    "1fb23dc27e7c7957c585598b": {
+      "text": "跑道二二。",
+      "recognized": "跑道二二。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "f961bdbb2fd7abca5f9fd7c86a8bf9ee04355a601dd043c42a89226055e486a2"
+    },
+    "2d438965d83f2606b6143b54": {
+      "text": "跑道二二左。",
+      "recognized": "跑道二二左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "47a0a2a7148ea6db988c07e0dda686605199c7a6df22c32e08edb92615fcf98f"
+    },
+    "43c49888e38700d3d18aabc3": {
+      "text": "跑道二二右。",
+      "recognized": "跑道二二右。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "2f7d5652cdc709a9e17c9cd54f7b0c9f7f7aa638a638aad434cc655278a9034a"
+    },
+    "213e5023b6171294bf3aea27": {
+      "text": "跑道二四。",
+      "recognized": "跑道二四。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "5f711de74d66d22c87a979f97eca96743df45ceff904e19adf3f823233914023"
+    },
+    "90e34a5b3caea754dad5dacd": {
+      "text": "跑道二四左。",
+      "recognized": "跑道二四左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "0d757d6ae640754beb2498ab870175af56949374154635bc1bf197abf833bd27"
+    },
+    "a53b304755e9121b081c3e05": {
+      "text": "跑道二四右。",
+      "recognized": "跑道二四右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "e4606f9d4e8256b8bb79863a91fe86135f084a80718b174c3fe72945f8262f93"
+    },
+    "02b469f7eb09230011c95294": {
+      "text": "跑道二五。",
+      "recognized": "跑道二五。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "f4b9e411cb4a873f4ec486b8e2556972df03ecb47a64b73185614db726d15bc9"
+    },
+    "cc495af4a9bf8eed8c58fa33": {
+      "text": "跑道二五左。",
+      "recognized": "跑道二五左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "c93fe96321dcbb153766f53c2024826889d331b170fba92cafd08dc588e4abf2"
+    },
+    "2b3c8142fc1158a7e67627eb": {
+      "text": "跑道二五右。",
+      "recognized": "跑道二五右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "380f7cb4fa930f048a298aeda8e8d11b4d994db8474e742a446d88a38ea53ea8"
+    },
+    "567ae9521460aa003a46d406": {
+      "text": "跑道二九右。",
+      "recognized": "跑道二九右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "b3de113bfda2b7987bd9b49ee91f6c39357bd1cef78dfa7ff1c7e7872e2e4704"
+    },
+    "77afc7bc47ac97f398017652": {
+      "text": "跑道三一。",
+      "recognized": "跑道三一。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "3343d7ce8889e0e772cab2d89b6c319da95f69675948778484167c8739aa796e"
+    },
+    "4be7310b2e5f5ce96c0bd62d": {
+      "text": "跑道三一左。",
+      "recognized": "跑道三一左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "02c09d5e91962b577af90c4ea19e3e276e3374efd60f56f49e9eeed00b311c23"
+    },
+    "604e9bd42961028fcfecd22a": {
+      "text": "跑道三一右。",
+      "recognized": "跑道三一右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "78f94b2ec1b4eae5be039bf99bfd41c0cb5befbbcdff3bb1b5bf263f7c6a54cf"
+    },
+    "cf25e72e8b85f603cb7274ef": {
+      "text": "跑道三三。",
+      "recognized": "跑道三三。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "56af3c717c51f34071ad3fb3e5eb609cdbfb7df6b38838f6d320bafedce3c565"
+    },
+    "52b3d03941020e60ae2a3774": {
+      "text": "跑道三四左。",
+      "recognized": "跑道三四左。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "9439d0f1a1c2d58b1a57485c862416213ffcd8b1614af9992090f4da88199496"
+    },
+    "e4c3904377d187013073910b": {
+      "text": "跑道三四右。",
+      "recognized": "跑道三四右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "3b5ed08554f015be49bce2d0008e94e117c39d7fe252081d538f44f3edc9b64a"
+    },
+    "ec84abd0d1abb913889e940c": {
+      "text": "跑道三五左。",
+      "recognized": "跑道三五左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "cbbd26f6b10d2b67fdee3f50ac1a9d7dcafc34ac79162c082d9ba33d6a0bef80"
+    },
+    "620450476b6a0a4c68ba76f0": {
+      "text": "跑道三五右。",
+      "recognized": "跑道三五右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "8173a7a0f4d2cf7167fba821f693f814666b86103d4a5b7ddde1a1bf6ee34b93"
+    },
+    "232325f60e9db595686acfc8": {
+      "text": "跑道三六左。",
+      "recognized": "跑道三六左。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "93d2708643aefa11909a4436c9b9304cc8e0a85e16e8f67e459e2a2d5627075b"
+    },
+    "da62af17a4d8d45fcf1369c3": {
+      "text": "跑道三六右。",
+      "recognized": "跑道三六右。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "5c5f4387d1ec03a5eb9262bc05138ae16bdb9a57868b3ffc29885e96ecef2b80"
+    },
+    "e9bfa8853e4a7c0a4ff19f79": {
+      "text": "沿地面引导滑行，在跑道外等待。",
+      "recognized": "沿地面引导滑行，在跑道外等待。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "6725322320299b86856d878352754af87e29d63e56a065b2374370d1ee4ac76c"
+    },
+    "a8f71d9e79c5c92b2b011c68": {
+      "text": "已在跑道外等待点停稳。",
+      "recognized": "已在跑道外等待点停稳。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "0f9f2aaf82a537ee085e91d142fb8d394d88c2af94e889b31953821fb399761e"
+    },
+    "23e4887f8fe9097d751f3b2d": {
+      "text": "进跑道等待。",
+      "recognized": " 进跑道等待。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "b08b8bf1946611b8a2ee46a3cf675f55424d21d871e747ecfda70f671809160e"
+    },
+    "f75305c521cf2343c608fe65": {
+      "text": "收到起飞许可。",
+      "recognized": "收到起飞许可。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "a2ffc3f89ada128b92a0bc6c215fc9ca8f804817ef458ef89bf09e2d00c1e717"
+    },
+    "a499134a7c0e77c1b5ca01fb": {
+      "text": "正在进近。",
+      "recognized": "正在进近。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "c139afb3e2e40cbc335775d30ccb3172384b19f56c82b58c67f6ff96c3b1298d"
+    },
+    "fb66ab7cde1718e8626ae741": {
+      "text": "左转返场，准备再次进近。",
+      "recognized": "左转返场准备再次进进。",
+      "model": "tiny",
+      "coverage": 0.9,
+      "passed": true,
+      "sha256": "a9847d8db0f27b5f2d25dda03f761ff153628c86946e5cee0f2d9394bed2bc9e"
+    },
+    "6db66e91ebb7a1478c74d254": {
+      "text": "跑道零一左。",
+      "recognized": "跑道零一左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "abcd516be9bd3818af5320e70e7966b83064a91485d173e9dc0a4c840c078638"
+    },
+    "bf7b322cdf7f4df4757a049f": {
+      "text": "跑道零二中。",
+      "recognized": "跑道零二中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "6f853f1f7fdb3a60ce2b78149095e2cf913f71ddccaa2736f93d76328a034d17"
+    },
+    "a083e27ec9310eb9d5f8b20c": {
+      "text": "跑道零二左。",
+      "recognized": "跑道零二左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "f8408f05a283272c091cb591c89802b84fd85224dee332acb6adc75942a5caf7"
+    },
+    "284cc4c19c17817f686ed9f0": {
+      "text": "跑道零二右。",
+      "recognized": "跑道零二右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "f8b57fb0e0a1429af80386e764f8d3dd2ccc52586645933d8e59dc51b95379fd"
+    },
+    "80960043313f3d70942f09a1": {
+      "text": "跑道零四。",
+      "recognized": "跑道零四。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "349aa6254e3386289a18b2b8a7d2695769b5985c00664d7119232aa40758d0ef"
+    },
+    "59c1e16f650b9ea78bcc70a7": {
+      "text": "跑道零四左。",
+      "recognized": "跑道零四左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "eca7f9de52d5e3f5a2c165c099e7c51a092eddd8cfc9a0d5d8ad8f5c9ce059fa"
+    },
+    "b82df792016bdd52ce9586d8": {
+      "text": "跑道零四右。",
+      "recognized": "跑道零四右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "e1ca5412aa5853922e0811d60ec914f760198a8e3cf539e159cd64644f6a0f6e"
+    },
+    "36e5bb3c091738c767010f8f": {
+      "text": "跑道零六。",
+      "recognized": "跑道零六。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "caa6f5732d86a23aa2c5e079eaca02c8223dbd87201a09e0402137a4fb2223ed"
+    },
+    "271da7ca7514ee722184b175": {
+      "text": "跑道零六左。",
+      "recognized": "跑道零六左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "1f8cb22db342123ed5e22abcc2b5ffa8ded390ec149f6c11896ec3a7abfe8215"
+    },
+    "c1ccbc2df61ab9e244e97c1c": {
+      "text": "跑道零六右。",
+      "recognized": "跑道零六右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "a5e51ce70196872239cce4d6da27b62f639899ecba15b65cd212f4a4595677f7"
+    },
+    "35f72d1b3b3005bed4bee87b": {
+      "text": "跑道零七。",
+      "recognized": "跑道零七。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "7e4b9377c9d2e2377aa98525c6b0ba391060daddfeb925c470b7dd098dd01576"
+    },
+    "87b4cd791a32d07808c79e59": {
+      "text": "跑道零七左。",
+      "recognized": "跑道零七左。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "b416de33d375443796966d7f0018105a42bd53c84cce84830c337206f86c6aca"
+    },
+    "5a97e2adaec231c6c77a4791": {
+      "text": "跑道零七右。",
+      "recognized": "跑道零七右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "6d66945fe564aec80459512d8c25caa2c01f8062bb311dd01e1189d5484e9fbb"
+    },
+    "a95a9cffaf004efc16ebdc21": {
+      "text": "跑道一一左。",
+      "recognized": "跑道一一左。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "0b49d18d1156de345b82838860a5b4a0bed63a0cd5a954d31131730c0321ab1d"
+    },
+    "7711fb4d18b3bb084fb56624": {
+      "text": "跑道一三。",
+      "recognized": "跑道一三。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "6c507fe024d9fca4ffeb7e35fec3c4891821217af67201e1cbc3c8fdfbb29580"
+    },
+    "0ee45af1a8566d5b849266ca": {
+      "text": "跑道一三左。",
+      "recognized": "跑道一三左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "ef53ce123f2d9a1fcc61b4a70fb29f7f540596de341ce9aa47daf9dc7a61b063"
+    },
+    "60d2de6e2f4c711713e6130d": {
+      "text": "跑道一三右。",
+      "recognized": "跑道一三右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "47fa34876f0cfaac41ec17bf20ea9044b779e5e0d828a1e10134df8ec416558a"
+    },
+    "22ebb5be20807157b7840303": {
+      "text": "跑道一五。",
+      "recognized": "跑道一五。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "9f7bb0c8a6fb51ab2cdd976ff843f104098e1902746c37daed44468524b0cced"
+    },
+    "d9e1d10e5801364da9eef78f": {
+      "text": "跑道一六左。",
+      "recognized": "跑道一六左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "65fc927b2113425a0e2df1478fb4e1d9ac7948f1ee311600c1eec5cf6fbe51bc"
+    },
+    "cb5f8e002679ce9daa7b66fe": {
+      "text": "跑道一六右。",
+      "recognized": "跑道一六右。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "ffe85e9615d7e2acc9398de6a748dbf5e551c8678799fe1490d92806106b1731"
+    },
+    "c5ce19dafda8b558cbe560dc": {
+      "text": "跑道一七左。",
+      "recognized": "跑道一七左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "9324460a42c6255dd4847fc457951f8dffeb0cef102cd191c32f1a64bb4ff031"
+    },
+    "1925e315f71a282fe407f93c": {
+      "text": "跑道一七右。",
+      "recognized": "跑道一七右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "f7f2bf0d5685a49c3a5977b5c7a8c7140f9361b539170cdf10a4a02020970542"
+    },
+    "535105398c936662c9924a3b": {
+      "text": "跑道一八左。",
+      "recognized": "跑道一八左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "2d794dabb143e39cfd89b87dbc4963034a7efcf998b5ff7ed4e7cb89e9107bf6"
+    },
+    "c70cd65952af19197224f56f": {
+      "text": "跑道一八右。",
+      "recognized": "跑道一八右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "25c043f3f42d760b8117dea7f97083dbc0d21cb006d23ea6d5138e37681cc1af"
+    },
+    "2c82a25610e758c6238dd7c9": {
+      "text": "跑道一九右。",
+      "recognized": "跑道一九右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "0e05f911f310c20c17d423b63814e01db35e31a88e782ddd173474a7e8eaf9b9"
+    },
+    "d3dd3ad7c44661797fad6b50": {
+      "text": "跑道二零中。",
+      "recognized": "跑道二零中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "86e78784b218cfda9e0fd48cd089911c66e0908cdbbe4fe6a3f53c688eca4a3b"
+    },
+    "72b497b44c7e0b7ae3b6c41b": {
+      "text": "跑道二零左。",
+      "recognized": "跑道二零左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "d46c8c1fd18e01b4bb38736ccdfd5335d58516464a18aa6efb0560820e827bcd"
+    },
+    "060f24fe45dd7c665e8bcb0f": {
+      "text": "跑道二零右。",
+      "recognized": "跑道二零右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "a982c686803f10f3539f7f1044b44bb390568724d758c40ff93273dd77ad3c6e"
+    },
+    "418e1d127e31e471eca595df": {
+      "text": "跑道二二。",
+      "recognized": "跑道二二。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "f1397740df7f2f6c5d3041f3162ff1bd78a9ba2dba18638b26a5fab813bc58a9"
+    },
+    "8ebb9a6ded11098c66680951": {
+      "text": "跑道二二左。",
+      "recognized": "跑道二二左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "461439b68dd560a8255bfe8fa956b54a6c04171335f02ac56aa9fe47357cb95f"
+    },
+    "a9bddb7788022d93193e9f32": {
+      "text": "跑道二二右。",
+      "recognized": "跑道二二右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "180c15ee86aaf0e6c96663aa8c8f94e4010307d1f887d83c863629daf3f17a27"
+    },
+    "ad5531db823f352a51adae0c": {
+      "text": "跑道二四。",
+      "recognized": "跑道二四。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "ce2652b0feec4815f41900ba314c3581be4208dd2f76effceb6354330db40c47"
+    },
+    "1419752ed7fa864aaf0f7608": {
+      "text": "跑道二四左。",
+      "recognized": "跑道二四左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "27e56f8e4adccb2bcf47b1dfc95fa80f3d002d660fcf3c5f4bf8ef893b11e530"
+    },
+    "777b80b8108710a44892663a": {
+      "text": "跑道二四右。",
+      "recognized": "跑道二四右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "13a9d0e23ae8cadafb657ff206192fbfa298fda386edeeba0b4d3970d49226c1"
+    },
+    "b18e0e19dc8ef655a309cc65": {
+      "text": "跑道二五。",
+      "recognized": "跑道二五。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "5fda72f14a5889b067b5b8720016327c02d0fbce261cf01f221b31ca71aa573a"
+    },
+    "1ba73ac0bef9f3a38dedf7ba": {
+      "text": "跑道二五左。",
+      "recognized": "跑道二五左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "1750d968a3ab23301d83681b0b1f968412c7d265b75c4baf3d312eb94a5228cc"
+    },
+    "cd6f3de8e42f754e6fdfca7f": {
+      "text": "跑道二五右。",
+      "recognized": "跑道二五右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "d232234b3cadddfb7e545903a96a885abe2293786b318bb9a2e58a7f7ecaf741"
+    },
+    "797ccbc63313ce818d17d4b1": {
+      "text": "跑道二九右。",
+      "recognized": "跑道二九右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "12fd69b7763dccf0140c11bcd6692396083d1d15d58f97682323124bef1660e3"
+    },
+    "8a2cc5fdb99444dc4bde1c82": {
+      "text": "跑道三一。",
+      "recognized": "跑道三一。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "8e9d0c29358c32297e53366cae5750804a82db3068a70ab9abfd560c381280af"
+    },
+    "b09e58848cfe61a7bc1ce615": {
+      "text": "跑道三一左。",
+      "recognized": "跑道三一左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "f17f040dd25e91399daca8445dca7b9afac3e8dc547aea4433f59b4fa54aefa8"
+    },
+    "2c75e7a31f041ccafa4f7658": {
+      "text": "跑道三一右。",
+      "recognized": "跑道三一右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "3236beb7419972a75e97b34161141c96670d628381ceb161d7986c4c515e8528"
+    },
+    "530255149dbf77b28c8d8969": {
+      "text": "跑道三三。",
+      "recognized": "跑道三三。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "96b1298cdfc14587f10de05d15cda008269c1b9b4e29dd5b9eb2f2c68ea97101"
+    },
+    "eb86869ff14ac97a054682d7": {
+      "text": "跑道三四左。",
+      "recognized": "跑道三四左。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "6d10c68adfe4f10c5bf866f5b93664229d797bbbb7c5373b094f61b801c516a4"
+    },
+    "d13af350ea2e067ac3fb5361": {
+      "text": "跑道三四右。",
+      "recognized": "跑道三四右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "6692d52b2c80c2b4d21e6886731bd1f88949514a51c9940e03c662755473b673"
+    },
+    "b75253562f95a52d890dc58a": {
+      "text": "跑道三五左。",
+      "recognized": "跑道三五左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "90f989320a1267a8eea9f51b0350883020393f0897a7edf74a07ecf64b8b345a"
+    },
+    "291875a4fdaeb6721e2a9a2b": {
+      "text": "跑道三五右。",
+      "recognized": "跑道三五右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "619097d881e03a63d1d9d5bd22c43759e1b07a158c732219b8b7bb785152a268"
+    },
+    "d4218cac2931baa51ce1eb18": {
+      "text": "跑道三六左。",
+      "recognized": "跑道三六左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "2a23d7c75baa91d26949e87328a4e0af181e221a7901ae548cccfe365d329e0e"
+    },
+    "244cc59e88965aa12f3814b6": {
+      "text": "跑道三六右。",
+      "recognized": "跑道三六右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "83c2a7b3f84b4c93ebb7ef05ca32abf453722dc75963427197d2d926c84d6f00"
+    },
+    "64568b48e288976ec747c944": {
+      "text": "沿地面引导滑行，在跑道外等待。",
+      "recognized": "沿地面引导滑行，在跑道外等待。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "e34ba1396781404fb71c23bc965e598ec8a8b92e75f833fbe17b8eb1f8a3715c"
+    },
+    "21bac526b4f936ba0b3ec0f1": {
+      "text": "已在跑道外等待点停稳。",
+      "recognized": "已在跑道外等待点停稳。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "32431d456a7a02a17246f49642a19874dbad3afd06637698bd38e841c8cc61fb"
+    },
+    "0db8c45a75f58f8b2aeeadb6": {
+      "text": "进跑道等待。",
+      "recognized": "进跑道等待。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "7511c22127c4a23c17f9b5124f5c6d3b11e1c5cf5f10e6378e2313c310ebb483"
+    },
+    "f2f505d033b7d465bcab135a": {
+      "text": "收到起飞许可。",
+      "recognized": "收到起飞许可。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "f30a05895687fe3f535936e406a127577a30fc2493c1fb190b6f252a6cac4a8e"
+    },
+    "1ad3bc1383565cc6e9be6d53": {
+      "text": "正在进近。",
+      "recognized": "正在进近。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "991887d3260ee432a84624792471095509f5f1fd37e3f421f1d11e4ffb036056"
+    },
+    "239a65262cdc5db1425a1665": {
+      "text": "左转返场，准备再次进近。",
+      "recognized": "左转返场准备再次进近。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "887fc219373c67ce1464cbf014911366929f47aac6584ac563792c42ad1608ca"
+    },
+    "be7c869346278af790fcdb69": {
+      "text": "跑道零一左。",
+      "recognized": "跑道零一左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "a5aab9f3b30a44c96b0937767a9d16931aa03d9b2b5edf3137ff14f09df4d6c0"
+    },
+    "9e3039229416a1f817a92c1c": {
+      "text": "跑道零二中。",
+      "recognized": "跑道零二中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "f402041e62642d5058143963818023683341f88688e5882b31724ec0e8ef66e7"
+    },
+    "1fae7183f8f94fddb98c0264": {
+      "text": "跑道零二左。",
+      "recognized": "跑道零二左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "a4de40de172e801b1a20618440b20352988468621f85d4e1197070692d2e00af"
+    },
+    "060420d9f7370f983cb64d89": {
+      "text": "跑道零二右。",
+      "recognized": "跑道零二右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "1bff0864aebfa1628ae8094efd747d18324dc182ee617ad347f0bfd32557a5e5"
+    },
+    "111b6aa46a88c430f24f2cad": {
+      "text": "跑道零四。",
+      "recognized": "跑道零四。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "0b85658e785b3f46c32d78183827a017d12ab5c5a40a9c7feb9f6e9d21e1124c"
+    },
+    "330c4a579205bddf536afbf9": {
+      "text": "跑道零四左。",
+      "recognized": "跑道零四左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "ca90f9162fcf6ea243d8fd58ea49f0d1de1b6a0f4bfc3df168578f697076ff6a"
+    },
+    "9461b6bcf5a0ae11c1dc03b2": {
+      "text": "跑道零四右。",
+      "recognized": "跑道零四右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "363cd63bb88dc592da147ca6c420a604e074a7db43f49dc698d72941208d41ff"
+    },
+    "1f9e50599bf39dbe879ca590": {
+      "text": "跑道零六。",
+      "recognized": "跑道零六。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "53af52c245f1c39377223c925925fe413568684baad6ad25cb179b5fc890f2a1"
+    },
+    "332c96226450efb8bdb8744a": {
+      "text": "跑道零六左。",
+      "recognized": "跑道零六左。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "f2a9c60aab236b5751484c356978c960fab0b28416dc49bcc2db6dd0f27f292b"
+    },
+    "994d0b081a7ce51ce10ef3d0": {
+      "text": "跑道零六右。",
+      "recognized": "跑道零六右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "45b57920e3ee370da2e558937300d465e3a67654ce9442dfd74bcb017d6ecd6e"
+    },
+    "71ca1067e640dbe81cfda0c5": {
+      "text": "跑道零七。",
+      "recognized": "跑道零七。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "e601780f6225803662aad09b8a0d704a1baf60a7a7364af84a9656d5bf7b1508"
+    },
+    "1d390a25547cddda864aae94": {
+      "text": "跑道零七左。",
+      "recognized": "跑道零七左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "9cade3837411433ee8a7bc904857874c1d294eefd5f7edc3421a309d75631542"
+    },
+    "910da4d317434f955e914951": {
+      "text": "跑道零七右。",
+      "recognized": "跑道零七右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "fb12234a30dc1849eca2ba43d9135ac0ec916f237610e47de0a91848f18f8026"
+    },
+    "1bd75fdf36d827f0a29d85b9": {
+      "text": "跑道一一左。",
+      "recognized": "跑道一一左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "e3d8a21b96e656f9b5e2545a300181cbf622ca38c06df7d0f49af11334c432a9"
+    },
+    "1db82c91fc28c59896f630a3": {
+      "text": "跑道一三。",
+      "recognized": "跑道一三。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "e3eed14f854512b952a8af0abbee366d86a1ad1e0c729a310ae8eada02bad2dc"
+    },
+    "6e6b21e8a208fb7bdcd232c1": {
+      "text": "跑道一三左。",
+      "recognized": "跑道一三左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "2a40addd597d2d1959ce2bf98be4840297db0032e786fd7ceecd5fec442751a9"
+    },
+    "3afe1595c6ffdb442cc4c85d": {
+      "text": "跑道一三右。",
+      "recognized": "跑道一三右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "be453ec071832c32bacab1bc4c5cd77a6530d6204a68b8c3d3145b12ffd52704"
+    },
+    "d0e5a4f5851690d6f082f5ca": {
+      "text": "跑道一五。",
+      "recognized": "跑道一五。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "eb8d262baa9252b711ca8424ed353343617b6d69a974344440eff35d2004bbe2"
+    },
+    "c6b1f68f8eeba7db78b47324": {
+      "text": "跑道一六左。",
+      "recognized": "跑道一六左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "cffac1e2b125461fd4b76ca41adbf0f1762fefe1de115b003e20987f72ec619d"
+    },
+    "a1159b57f548fcfe08d21558": {
+      "text": "跑道一六右。",
+      "recognized": "跑道一六右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "8e64e435c2ef39fdbede783ca7e1ff913af90bdbed74a665a1c7ab44b0db319a"
+    },
+    "72e540ea233a261483695c65": {
+      "text": "跑道一七左。",
+      "recognized": "跑道一七左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "17564431a4264d9508ea2c4970f5c3a413682d1576a0620de2b56bfdc38680be"
+    },
+    "f75e5670764d7d8d8ef4c681": {
+      "text": "跑道一七右。",
+      "recognized": "跑道一七右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "1858a470be7a53b944dc8c8b41c15128e97be95bf3de2d06af58196d95204e2e"
+    },
+    "42e1d63dd82ac6d240caab5a": {
+      "text": "跑道一八左。",
+      "recognized": "跑道一八左。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "9971a4608c3144c692c2388fecbfb6181cb6c6f6f1ccc895ef34621890a2b594"
+    },
+    "3eb4c24a78fdf5855a847587": {
+      "text": "跑道一八右。",
+      "recognized": "跑道一八右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "8a7686839f52cbf8eb8e67cf45ca5ca4a7785f25a960825b31e917c2894d30d4"
+    },
+    "e9b8071ceb20ce995bb05ee2": {
+      "text": "跑道一九右。",
+      "recognized": "跑道一九右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "24174f94bef1ce277c5ffb9c5d8acd483c772922d4e80b71bc6512cc3a14b8cb"
+    },
+    "467ea3ff536b671b646cbe09": {
+      "text": "跑道二零中。",
+      "recognized": "跑道二零中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "f6f15b31cfc87f61cbe58b878133a5e63c25a200e3fdd7f9b1bc311f9d0002a8"
+    },
+    "b7409ef6ab442d04b62dcae2": {
+      "text": "跑道二零左。",
+      "recognized": "跑道二零左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "a1d9c650ff6898b3cffb8c371d3453809d3b0aa51948b124116c717703124314"
+    },
+    "b5d6a4c21ea43ed92f821907": {
+      "text": "跑道二零右。",
+      "recognized": "跑道二零右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "df00c70c09acb717001e4be6c0ef000d966173d1b392586e9952455019bff5c3"
+    },
+    "60d3143a5317dfe72288204f": {
+      "text": "跑道二二。",
+      "recognized": "跑道二二。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "a8f6f6e73f4f9f0e37c02f1515ef0ce37f00f95635d214e267e5e88be24b9619"
+    },
+    "3784e48d97933508227b91ea": {
+      "text": "跑道二二左。",
+      "recognized": "跑道二二左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "fbfc363a3faa11a602cee70a3f1ae7963b34e9a768f180badcce80b4d69341f8"
+    },
+    "a8ab5a79eb145e55c33c4611": {
+      "text": "跑道二二右。",
+      "recognized": "跑道二二右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "13803e814a8ed1d47befac4f10651234aa223de56cd77d94b162c0f0b96e11ea"
+    },
+    "e5941e9e6729f396eef3a59c": {
+      "text": "跑道二四。",
+      "recognized": "跑道二四。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "455038955eeb0566a4dd7bb796fe3b18cc9f1a0efaac7ee7a400e55cfa50f4b3"
+    },
+    "e06a82d8850c0d262416935c": {
+      "text": "跑道二四左。",
+      "recognized": "跑道二四左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "09a3ffd2d12d2d98c40c0805078a4228d7442e3fc72f097bb99ea632a366442d"
+    },
+    "e845e7ed80922eaf3b51dc13": {
+      "text": "跑道二四右。",
+      "recognized": "跑道二四右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "2477bae436ccd9d80394a26251146749351fe1f81a9bfd0201ad7324b817c922"
+    },
+    "0f849db1b3c7b34742b3039f": {
+      "text": "跑道二五。",
+      "recognized": "跑道二五。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "3bd92c51c62e337eafdaf4e3ea857026230ea24d24d0deef3a7b0d451e63d4b9"
+    },
+    "9212f93f6d2bffad9bfe6560": {
+      "text": "跑道二五左。",
+      "recognized": "跑道二五左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "5b1c3a4df678264c15b2e13a65a29c69f68223c6ced3dec483c3cc6d9d8688e2"
+    },
+    "c92bc9e44484639f5bac3e3a": {
+      "text": "跑道二五右。",
+      "recognized": "跑道二五右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "e41b52960abde6a43925d1a2a295e0e8e3910ae9ab5966f305b6a20f042e90d5"
+    },
+    "ae25cbe5b5154350bd65a1a4": {
+      "text": "跑道二九右。",
+      "recognized": "跑道二九右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "cf3de5b974d58a04d4cd4bc7e391363ef45bb950ba0c8163f79d3c0ff8a391ed"
+    },
+    "1deeac5ffdfc72554b321266": {
+      "text": "跑道三一。",
+      "recognized": "跑道三一。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "696723b7e6bb2b41e83aacaaa4596782a108f86ff63b12dd618c56551ce66cac"
+    },
+    "9a2c25f703ac0d614311948d": {
+      "text": "跑道三一左。",
+      "recognized": "跑道三一左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "a61d03365c052f6c568bf03baeb56e75386046f4fe415ae63c6df3e2bda7196c"
+    },
+    "00eb3c54388e752c66d3fdbd": {
+      "text": "跑道三一右。",
+      "recognized": "跑道三一右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "1cedf78dbada1b66d9cffada5f26bd052466727c308e3965f0634380bfb3376f"
+    },
+    "c68bfb6ca59b7bba06ce5647": {
+      "text": "跑道三三。",
+      "recognized": "跑道三三。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "47310c8fbc3813e951fe450699196a0d24e519225414920f70cc73c679bc7481"
+    },
+    "3b7c245f03cc9a63c41e1036": {
+      "text": "跑道三四左。",
+      "recognized": "跑道三四左。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "42eac12a3004256c8b8f511049fbdf66b132ad2437d00a0d4f8b815e8f4fdeb6"
+    },
+    "f05a4cb689cbb12238e22567": {
+      "text": "跑道三四右。",
+      "recognized": "跑道三四右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "1a67c4ac2c25d65421b65445c573b2ff3e999b0eef2d807b44778a11694fa43b"
+    },
+    "2aed1bab68c3d31bc7c37ed4": {
+      "text": "跑道三五左。",
+      "recognized": "跑道三五左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "ac86fb50b0c4f2b57c5043f0c731d6f9d54f5f752e8a0f12d7353532f8a025d4"
+    },
+    "80659b106e9d56e42825252f": {
+      "text": "跑道三五右。",
+      "recognized": "跑道三五右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "62948d81e964886ddc3b84a490e7053d1ce02af128aa7a156d155ac3207d1459"
+    },
+    "55b5ebdd36533cd7ecd13876": {
+      "text": "跑道三六左。",
+      "recognized": "跑道三六左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "6f9157a8f4d31a4ec52dc59e3b33240698a192ae86bde8ffc4940caf009a25d1"
+    },
+    "92c79f9dc73b33e847574a00": {
+      "text": "跑道三六右。",
+      "recognized": "跑道三六右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "1af94ad333c8808f490a53676e4c4537fdcc52fc54b5430a73a8e33b7178144b"
+    },
+    "0374b12be592710d7f7d432f": {
+      "text": "沿地面引导滑行，在跑道外等待。",
+      "recognized": "沿地面引导滑行，在跑道外等待。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "cae12569c0f16a3fe4f6fd77d750d736095d90b3ba5769aac2f6e9e0fbee4c37"
+    },
+    "53a95f30eab826d5a32567f0": {
+      "text": "已在跑道外等待点停稳。",
+      "recognized": "已在跑道外等待点停稳。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "bb1abd352a033d9d262d092516bda417c204ea81b3feb0552c2a51abf172e01e"
+    },
+    "eb1d99e16fc560e4d69d8e0e": {
+      "text": "进跑道等待。",
+      "recognized": " 进跑道等待。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "df59397267ad4ff2e8da4839d7942b5b17632870ee10e8b57d4cbb5cae54a0f5"
+    },
+    "265a00b0bb1f0d369012e921": {
+      "text": "收到起飞许可。",
+      "recognized": "收到起飞许可。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "e0604b4023e3a5a19384cc9ffe202d88bb438051af809759b013bfaaed975c1e"
+    },
+    "547466bf14c96a926d918d84": {
+      "text": "正在进近。",
+      "recognized": "正在进近。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "6b086390bd877e8d2a06c76e14d126655f768d00ed5d136ebb23081e07db46c2"
+    },
+    "d2cb4f8afb0e0151f604c749": {
+      "text": "左转返场，准备再次进近。",
+      "recognized": "左转返场 准备再次进近。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "5c5fb4777362f9627164d5b7353cd2cf886907ad5334ab6eecb93c3c8824c006"
+    },
+    "de3d0a810496e5d07479ccbe": {
+      "text": "跑道零一左。",
+      "recognized": "跑道零一左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "9cbbe06e4f34845c00755af904e6f51fc62fefd7526b34040bf3681d82a25892"
+    },
+    "4346d0dee34d296d0d7c41ef": {
+      "text": "跑道零二中。",
+      "recognized": "跑道零二中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "8f948104153df943bc3bafda7ef6be1631a1ebdacaf4680a4c5e12a76f677659"
+    },
+    "8f2f48f230ec10036279dd60": {
+      "text": "跑道零二左。",
+      "recognized": "跑道零二左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "eb2f4ad26081af3428ad1108c8fa073df9f800936619b65d805ee87aa4759ff3"
+    },
+    "99b2210fad18815f19ba2310": {
+      "text": "跑道零二右。",
+      "recognized": "跑道零二右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "80a6b7a993298cd271251719042acdbe4186509c0bfc8e37e693d8fec0978a13"
+    },
+    "aeeb1ee44a5e47030aaa1ab7": {
+      "text": "跑道零四。",
+      "recognized": "跑道零四。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "cf92dcfc91ac02f4df4b77bd5433cc3a520ca246d85b20adf5df6752724d8891"
+    },
+    "b9696111f3010c53a3c956a0": {
+      "text": "跑道零四左。",
+      "recognized": "跑道零四左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "22f493a0c0be3963a91a572531d24725fbc014a229ba3c44bd4e92a0e3aa0b74"
+    },
+    "14c49777a7047c27c9510d68": {
+      "text": "跑道零四右。",
+      "recognized": "跑道零四右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "9e5d9ba58bcdad6494d4cbe1348c195c8d90ce66a38246ca0e0692bf66de8fc7"
+    },
+    "044fe673b0915a16371e0f52": {
+      "text": "跑道零六。",
+      "recognized": "跑道零六。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "fc43f1bc02ea2f07a315f7958e585a81c75bed98a25f3b9832cbb89b32a3c5ed"
+    },
+    "b3ecbd6b174e506f79392fc2": {
+      "text": "跑道零六左。",
+      "recognized": "跑道零六左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "e3432879c43f6edb1b16e34dbf0ce66f2edb60678e54d7f119ce13df8a85cff3"
+    },
+    "fa0c795a13df73bc8f4cac68": {
+      "text": "跑道零六右。",
+      "recognized": "跑道零六右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "49384b247f0b414232765d860a0559e6ec650ce706785566006b3117e9c8f328"
+    },
+    "f0f6c8c969e00b1b7c2df379": {
+      "text": "跑道零七。",
+      "recognized": "跑道零七。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "dcb8bf70ee09fe7514e4ebedaf20a897bf3c5fc8cefe7e85e064d2a82afa6dfd"
+    },
+    "214d79271a1358f8d21e2876": {
+      "text": "跑道零七左。",
+      "recognized": "跑道零七左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "f1fc64b38cdda7d62eff9f94064b70bc70db5cef91546aa1a60b7d98c08f4193"
+    },
+    "ef398ac3874b81a595a21030": {
+      "text": "跑道零七右。",
+      "recognized": "跑道零七右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "dad9df7db29a0a3e7f27daf7fc1e9dca4c66c8e9ddf00d0407dceba8ff35407e"
+    },
+    "84588d5648c3b5dbe16e739a": {
+      "text": "跑道一一左。",
+      "recognized": "跑道一一左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "8a29d8a38460317197f4666c31ecb4114178f1648cffefcc08275be5e9626b64"
+    },
+    "49ad265bb65cf2a9c4049eda": {
+      "text": "跑道一三。",
+      "recognized": "跑道一三。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "ec5768bdc9737a4127ed24ab415c43eb4fa04d987ce54e797e64dd248826720a"
+    },
+    "ced3960e894881c75e6deafb": {
+      "text": "跑道一三左。",
+      "recognized": "跑道一三左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "6629397f98613f635ff5c4c55a3b22d2d17622eeac7de60c1fabd50e80385801"
+    },
+    "5e676c7c896322a286ccac69": {
+      "text": "跑道一三右。",
+      "recognized": "跑道一三右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "d6f443eceb26d1e6aca621626932badecf963505953b3e6006dcd58117cd65f1"
+    },
+    "1ed5367583f299aae41d1bdf": {
+      "text": "跑道一五。",
+      "recognized": "跑道一五。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "1d23a21ee88617e180df504193c9b4c6ca196035d77cbe6f8d6e626eb5931ab3"
+    },
+    "098c6e514378fff1794f8268": {
+      "text": "跑道一六左。",
+      "recognized": "跑道一六左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "2e963fdd7dc8b3ca7cb0d94006411952c3afdd0a4c7ba9e3d2503ac57d2894aa"
+    },
+    "a6bf656a4317615ca6291962": {
+      "text": "跑道一六右。",
+      "recognized": "跑道一六右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "5ff83b5c3988a1df0b8ee3b3fc63267f80f73aa0a862d0bdef7c1c75cf26b033"
+    },
+    "f5f0e97f1a1411040c7cc970": {
+      "text": "跑道一七左。",
+      "recognized": "跑道一七左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "a49d3c3de5be0025f4d458975b77a4cda5be39c4102a83f405336418a371ef54"
+    },
+    "ca23fcf17dd625dd132707b8": {
+      "text": "跑道一七右。",
+      "recognized": "跑道一七右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "8eab27dfab5d87e69e70141b149d247f2b73aaaadbb4979468c062be826588cb"
+    },
+    "d36ec5f7f7df8f6a5d7b812b": {
+      "text": "跑道一八左。",
+      "recognized": "跑道一八左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "85978da31d540f94597bd0495d71e7f99ff529fbde38dc860bc9d50b5a73b509"
+    },
+    "4355bdb6ad96a32ca2839c17": {
+      "text": "跑道一八右。",
+      "recognized": "跑道一八右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "dcae3ccacdacf82d5560d65225b3fa903651d6cd75a45d642371f17d4fd3cea3"
+    },
+    "6d4c3c5a44990ab8e171c13e": {
+      "text": "跑道一九右。",
+      "recognized": "跑道一九右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "1cd531541d34614c35a51202a98d9054ada4c1410301326f968f6c72957cc901"
+    },
+    "87101f7ed91d4a25976c6ee5": {
+      "text": "跑道二零中。",
+      "recognized": "跑道二零中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "41e01785406e1272aa59e025d710af9bf7aa90f012af9465735e01a3d1f689fb"
+    },
+    "fb3076b0d207b11cb1704f9d": {
+      "text": "跑道二零左。",
+      "recognized": "跑道二零左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "7bf0e4f92233423187cee34abbe365682d0a0c0566e278835c1945a281131259"
+    },
+    "af8441ffc434a0b3e7252813": {
+      "text": "跑道二零右。",
+      "recognized": "跑道二零右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "302ac06166c2f8c6e08f3cc1478f14556f1cbbb88f7a7ea8d5928059edcb628c"
+    },
+    "8b36ec9f0af60c200355f20b": {
+      "text": "跑道二二。",
+      "recognized": "跑道二二。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "4e3f4a3340ef2d075d5dfe2b7941b3fd97461a5193470eadffcde0a9eba748e8"
+    },
+    "069f4b2f6828759129258cf5": {
+      "text": "跑道二二左。",
+      "recognized": "跑道二二左。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "ed648dcf65f50b5bf0caa66fcff257ac0195b2c4c591aa6974a6759f83c10720"
+    },
+    "7d17cf22f19344a4eb8b2492": {
+      "text": "跑道二二右。",
+      "recognized": "跑道二二右。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "c1e807bfe4d48ef4191ab23f44d4b40a5769c485d8c94247436f1d11c61bc9b7"
+    },
+    "37b5253d3baaf4019181073e": {
+      "text": "跑道二四。",
+      "recognized": "跑道二四。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "6b3b55d6ae337407c2b8e2cc41691799732fd913b64cc77a48a7c58ba714f16f"
+    },
+    "1a3b02d6ebebb055367e89dc": {
+      "text": "跑道二四左。",
+      "recognized": "跑道二四左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "d93bacaf8e9bdfd32fa446657276c4600b42ea6b9a1abd2c7916cf0d589164fa"
+    },
+    "e947295bf08fb02aa92058f9": {
+      "text": "跑道二四右。",
+      "recognized": "跑道二四右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "85e57b431e29f2f41d1a3fd81a7a8cdb21ab8df25fdbbe4f9697669d41510046"
+    },
+    "ab6649dee2708cd0e6a809aa": {
+      "text": "跑道二五。",
+      "recognized": "跑道二五。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "866833a494d3df1ad1bf57b710ecd1e5508a474e930cb99601073aac6f108d45"
+    },
+    "ca15c318d744c1d9dc67e57a": {
+      "text": "跑道二五左。",
+      "recognized": "跑道二五左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "ee880413dcf69ac283fe0d72282a496199ad991d636adda5c444fa0f6ec3dd74"
+    },
+    "a0fb83fa4304dd1ae5437e43": {
+      "text": "跑道二五右。",
+      "recognized": "跑道二五右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "af02e8dd04ef88e1a529fb899b67bbd345bba5adc61a401bc9fa0298885720c5"
+    },
+    "5fb43e2ae3da3de9e919c840": {
+      "text": "跑道二九右。",
+      "recognized": "跑道二九右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "4092d4a7355a5b3bf2d189301742ba5a14ca0a6d7230bfd00a902416c879d91a"
+    },
+    "e9b3d80c6451c25937e0e380": {
+      "text": "跑道三一。",
+      "recognized": "跑道三一。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "128a48a1f7944b2cf946c55b909364d1b917f0d8625d55b664f61eee06f6005e"
+    },
+    "ac2b62afd6f0c5df389b2219": {
+      "text": "跑道三一左。",
+      "recognized": "跑道三一左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "824cfcb39d4a51f785e2a51d5d49c2689d1258642e0950aa8c301b815e5ac14b"
+    },
+    "168ecbad66322ae0f9938dbc": {
+      "text": "跑道三一右。",
+      "recognized": "跑道三一右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "e5ef5e22cc2f2184c5aaf5fd4746c1a2f810e2dbf23e2a68bc74f4300d07f939"
+    },
+    "8e2d470c33d7138dfa1bc453": {
+      "text": "跑道三三。",
+      "recognized": "跑道三三。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "155c51f6799058f7b6a85bcf6dba5ebc2ed79280a01405963d2fa87f43b5fdfb"
+    },
+    "bf2e6c5b4125917eeca9df3c": {
+      "text": "跑道三四左。",
+      "recognized": "跑道三四左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "5d6634c1e55b12e7e3e8bc8e202a652a5c75f30bb0a63084e40d0a054f70386b"
+    },
+    "f1f2d6d4cdc5d85c990631b0": {
+      "text": "跑道三四右。",
+      "recognized": "跑道三四右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "d4b9b13802b01e221709794c052337ee3fd87810b54659a8329d6c7b3ee3d2ff"
+    },
+    "2c892344b9c9a6aaaa9dce15": {
+      "text": "跑道三五左。",
+      "recognized": "跑道三五左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "2d347ad6a9d1ca50c05be16aae035bbf9cd9735e03ee91338a4c9701ebac4c6d"
+    },
+    "4dd600db7660a7705dac1151": {
+      "text": "跑道三五右。",
+      "recognized": "跑道三五右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "664c46d07fbf94c95d5f2de0bfdbff9707e4e4f0926778a7be004263d874e164"
+    },
+    "0c3a0096fd1ae7e97fe7e936": {
+      "text": "跑道三六左。",
+      "recognized": "跑道三六左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "d92b80918f4ad6e1d8416702edc4515c02c0ebfc5bf3d592ee3622b6f3ad1b84"
+    },
+    "636b1b29bebed497da61aac3": {
+      "text": "跑道三六右。",
+      "recognized": "跑道三六右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "93b6a4bab285f7177e401bb921f8e953db4c7a8ad644634dbaf366979aef1f04"
+    },
+    "2db7ab541cabb0f511be41ab": {
+      "text": "沿地面引导滑行，在跑道外等待。",
+      "recognized": "沿地面引导滑行，在跑道外等待。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "77e9f88c14ae53ba8ff043478c77862d3fc698beca7be24cec9a04456037aa20"
+    },
+    "7b191ac2dc26c90afeeb7c22": {
+      "text": "继续进近，检查速度和构型。",
+      "recognized": "继续进进 检查速度和构型。",
+      "model": "tiny",
+      "coverage": 0.9090909090909091,
+      "passed": true,
+      "sha256": "99f421673efa42b1b8f2ba58fb9f6b44e8a0ed315e4fb936460e1cb0a341f490"
+    },
+    "256e1d5b4403d3b52faf4c14": {
+      "text": "按导航左转返场，准备再次进近。",
+      "recognized": "按导航左转返场准备再次进近。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "03436900d6270feeafeb48fc74bbbb532b6f564cbe993182fd5ad91de838030f"
+    },
+    "c32527d181b4404009c1f212": {
+      "text": "跑道零一左。",
+      "recognized": "跑道零一左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "38c6577f5a9f43094996fc6424ac39853aaf8452fd64b4c37f706dd014161616"
+    },
+    "51211f128e3da175e22666a6": {
+      "text": "跑道零二中。",
+      "recognized": "跑道零二中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "1202b22ad5b3fa1fb859fb8d82cf3633bc8e4eb67891309800d2b33cb558135a"
+    },
+    "302aa392fd0328fdc2d75b17": {
+      "text": "跑道零二左。",
+      "recognized": "跑道零二左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "7e4e0c60eb78e1206e8cd1f2cf6178157696dab9516346b026ebdb5f1522efce"
+    },
+    "c87368ad7aa49e5c7e27610b": {
+      "text": "跑道零二右。",
+      "recognized": "跑道零二右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "e58bb3763eb516d31592971ee211f091434e7dceb7985ca0981ae6f626153c04"
+    },
+    "19be79ec17acacc7e65702df": {
+      "text": "跑道零四。",
+      "recognized": "跑道零四。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "7c0346105936788c8964438e876bdc38138ccfcde2120d8b3aabedb3aa06eec2"
+    },
+    "274dc0143842544866c8fa35": {
+      "text": "跑道零四左。",
+      "recognized": "跑道零四左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "b620914a73d204d19edaac76aa3b46ea3f3b9703ae0bf572ae324920b8f39eab"
+    },
+    "9c261ea1dd6a0c2ff6857276": {
+      "text": "跑道零四右。",
+      "recognized": "跑道零四右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "f0d4ca245a974192bffeb8808f06190413b22dabbda5c3fc5d26f6c93ebe19e8"
+    },
+    "386da8876f2258c353a2e5f0": {
+      "text": "跑道零六。",
+      "recognized": "跑道零六。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "1d0acf8ca1bf49dd26da96ac529f97b12a07ba9cf0445e45ea6126bbe289dbcf"
+    },
+    "9c01ec282bc133ab92cd615b": {
+      "text": "跑道零六左。",
+      "recognized": "跑道零六左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "29d185d7f0659e755683e0cc263012a7872c7bc0ee60086853d38e1a16990e12"
+    },
+    "09175aab4ee941f037bdd676": {
+      "text": "跑道零六右。",
+      "recognized": "跑道零六右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "d90fdf67fb39fda603a269a00d0ff741af22b6c265677d0c47d4a0dfb2257e07"
+    },
+    "2558b503358f866f1a89d2da": {
+      "text": "跑道零七。",
+      "recognized": "跑道零七。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "d744ecdc248ce2f54b86c089b3c3449cc768e3987e14ac43026d4204bf2650aa"
+    },
+    "f0284abc2b060a43e0070148": {
+      "text": "跑道零七左。",
+      "recognized": "跑道零七左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "37b25b1171d57335de8775565c25637ede1bfe0b31e97ae481b40198cd6d35f3"
+    },
+    "8d13b0cfc2a3130edc37f14a": {
+      "text": "跑道零七右。",
+      "recognized": "跑道零七右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "e6efb33517f65449c17d4642d024bd816a90370b5fb6d9f0383a242b0396bc02"
+    },
+    "56cd1a3aa1996525e6ab6374": {
+      "text": "跑道一一左。",
+      "recognized": "跑道一一左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "a9d8a2034bde010902337820e6ce853e5f7c40de01b831bf577ace263168df6f"
+    },
+    "ad2e3297502a41f2b4ec29ba": {
+      "text": "跑道一三。",
+      "recognized": " 跑道一三。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "89849e8220f05f00e5b21fbf5e12f7599e859fa66a6aed1b62e769c285941377"
+    },
+    "ba282874c8a5d8e505fdd620": {
+      "text": "跑道一三左。",
+      "recognized": "跑道一三左。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "612a2194d7e9c51b0282b4ab45f71f02e4b7d2def4d25fbcdb446821950a8b48"
+    },
+    "8e1108b3ad60eaa96bb7d5fb": {
+      "text": "跑道一三右。",
+      "recognized": "跑道一三右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "74edbbe5356203cac0589052baf4562ae7669b3b9f4182391e1f274af2e62f28"
+    },
+    "88d7516440e94e64ba1c41ac": {
+      "text": "跑道一五。",
+      "recognized": "跑道一五。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "a577a6c301305ae78093159f4aadd6518821759c92ae622da25c2d5282e61c41"
+    },
+    "b802e6eb3064b2d3d6f15017": {
+      "text": "跑道一六左。",
+      "recognized": "跑道一六左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "301c7bcd836850f14f87f72e51f15d84f4bd67b3c7ca78a771203220a97a1c43"
+    },
+    "813adcf22459e26abc672ab2": {
+      "text": "跑道一六右。",
+      "recognized": "跑道一六右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "09d4ae5f29265e180205a4d803b8be4658cd8e4196d04114087232189a52428f"
+    },
+    "6d3f83f76e94c4107e77f196": {
+      "text": "跑道一七左。",
+      "recognized": "跑道一七左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "fa07058c4c34e047a2caa9c2aaa6070fb08bcb200165575b348a657f1bca8da5"
+    },
+    "bfd6b0548ea71f6477ac4b50": {
+      "text": "跑道一七右。",
+      "recognized": "跑道一七右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "433d75b4b56961cc2f5139cd63481721b3e17f00559f048bb965ee9cb725d7c0"
+    },
+    "db952f1c7ad1a61af7c5ddf1": {
+      "text": "跑道一八左。",
+      "recognized": "跑道一八左。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "12dbca2677477fbce09bdc0b92b296f5722e29ff548aecfe33a08d40658f7705"
+    },
+    "3197b6187fd5363723cad0c9": {
+      "text": "跑道一八右。",
+      "recognized": "跑道一八右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "6d756f1282bc6f53d0d1ead325a38c6f43d91a5c1687897bdf5da48df18ab610"
+    },
+    "6fcc9d034a38bd99a5531f7d": {
+      "text": "跑道一九右。",
+      "recognized": "跑道一九右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "9c71acff353a498fe37e7378ebd3c5d2ac37813f62e5f63fac9b89a4de1d7c82"
+    },
+    "bfd6be3e950f787dedfc9fc0": {
+      "text": "跑道二零中。",
+      "recognized": "跑道二零中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "52245b78b2e0ed89862bb9120eddeecb1c244c4831869758756e0f6ee3dd2124"
+    },
+    "a7da96a28d3b0b32973cdf3c": {
+      "text": "跑道二零左。",
+      "recognized": "跑道二零左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "1315f1f70f9683dc89c57ec18d77b2ebffeb215c476fec99fa07594e7925e2be"
+    },
+    "0bd0c985b466e1a30d5d8ef9": {
+      "text": "跑道二零右。",
+      "recognized": "跑道二零右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "34a979d291fd6ece7365748e32e4e01902fb6b373d3e5bdf7292fc9391f0d931"
+    },
+    "4d8037fd8a038dbea6c9fd15": {
+      "text": "跑道二二。",
+      "recognized": "跑道二二。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "4bffca1c0a080858702d19bbc968af8b59cbf97731f513597b1787874f19a3f4"
+    },
+    "89c45ac8ff067488414b4819": {
+      "text": "跑道二二左。",
+      "recognized": "跑道二二左。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "dccf7516c36442ac9c377ce042d0a4e61724c0d863e8c3575ef39d2e84b7c967"
+    },
+    "48e872120e144645e965d05d": {
+      "text": "跑道二二右。",
+      "recognized": "跑道二二右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "ba26ee89d8c8f3969d8f352ab564784c5b64d2bd21c031a378a8170490ee3a2f"
+    },
+    "07e9497821a09dacf1c49175": {
+      "text": "跑道二四。",
+      "recognized": "跑道二四。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "fd736a42d54a8b391de0730a353e1c9cdcaa8cf70af6340df8ba2cb1bfeefb62"
+    },
+    "2f85374d064f3fb1d4e35000": {
+      "text": "跑道二四左。",
+      "recognized": "跑道二四左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "ffe0cec298c258358febbfa11a4eeabea97f6fe91aa5a9699de1486ffbe2ba4d"
+    },
+    "80efdfa96f6e18a932e1d65b": {
+      "text": "跑道二四右。",
+      "recognized": "跑道二四右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "f435e6406b9e6297da7e8f4743e3502d665a52eb789037111a7352d70d5a6168"
+    },
+    "730d292b9c1c6626a6c91eb5": {
+      "text": "跑道二五。",
+      "recognized": "跑道二五。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "0124e5dc07fa0f3d42e50f7f4a8193d5cce7e57338b68cdc2e9874a8b615ce5d"
+    },
+    "fb99bc6e73c41be5cc5f50df": {
+      "text": "跑道二五左。",
+      "recognized": "跑道二五左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "3d713f72c1563864396765f48cf99955afd343928b4167e941c59847991cd8e8"
+    },
+    "3692b3b6bb899af301c22f05": {
+      "text": "跑道二五右。",
+      "recognized": "跑道二五右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "da6f8b09393a624e086079b0c2977d351ec0f9fd95d846cb88e22377cf90e562"
+    },
+    "c7c2e4147abc0f3f5d02548f": {
+      "text": "跑道二九右。",
+      "recognized": "跑道二九右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "aaa57b5f14eb3c94e18e557b75f2fd0310c0ba77a74f0884078ff053e20f490a"
+    },
+    "dc7a849f24053b26f86dca6e": {
+      "text": "跑道三一。",
+      "recognized": "跑道三一。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "eff75aff1645f6b72123f4e7d0fde0b47389d432640ba63b43dac6a7700c0857"
+    },
+    "06aaf11b54e0f99061865417": {
+      "text": "跑道三一左。",
+      "recognized": "跑道三一左。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "d0299de53de799b7e49f752bc967cbcf0460124c623879046275a5ab06c7f049"
+    },
+    "2db6df18fb9e4e2d50ef6faa": {
+      "text": "跑道三一右。",
+      "recognized": "跑道三一右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "ebd358b250a62c174ab605ba145f59119858c6bf6df2bfddd18054ac182b119d"
+    },
+    "8498b28abf69d01458c856a3": {
+      "text": "跑道三三。",
+      "recognized": "跑道三三。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "d6ef4320da4be78999a65e5051a4d0bedda185b660ae4ddc25bac7bf57209563"
+    },
+    "dd20e43c798c56ebbcf8611e": {
+      "text": "跑道三四左。",
+      "recognized": "跑道三四左。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "a16940bfd68ba006738e964cc00e304b663289c0cfcfb213cc5de9ec98656b5b"
+    },
+    "5e0ae59d9daedc5a38d45e59": {
+      "text": "跑道三四右。",
+      "recognized": "跑道三四右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "5a0b0255671c5c86315020d636650edfd56c928282aaadd01b688a50969ae697"
+    },
+    "0aa3bbe793ea5f93e2529967": {
+      "text": "跑道三五左。",
+      "recognized": "跑道三五左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "6ec552819857d93d1e617b9d50453714c99a62a9306780a76dbec419edd87de3"
+    },
+    "3ea944521cd5cf8ac85880b0": {
+      "text": "跑道三五右。",
+      "recognized": "跑道三五右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "e34383075de091ecc047cc0e02d15f299a067e9911c0f6f7551aa11cc05cc5e6"
+    },
+    "1b4ed3f7cd728033af37cd83": {
+      "text": "跑道三六左。",
+      "recognized": "跑道三六左。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "48eea0dc8cb42aef2dc06cec58df6fad0c75b342ffe703204a3a9ae1770fed98"
+    },
+    "b795486f42aa2e5c976f3dad": {
+      "text": "跑道三六右。",
+      "recognized": "跑道三六右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "9545c35b3721d204839d74bb67b8f3bb0e99286713d16f1776bb81b7bdd649f2"
+    },
+    "a074d705d67a6934f17f43a1": {
+      "text": "沿地面引导滑行，在跑道外等待。",
+      "recognized": " 沿地面引导滑行，在跑道外等待。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "b22c501aeb282f73292656120b74c891fe3b13d49fa2838c47b86bc7b6149ee4"
+    },
+    "3690af4e41a21fc6861b0a49": {
+      "text": "继续进近，检查速度和构型。",
+      "recognized": "继续进进 检查速度和构型。",
+      "model": "tiny",
+      "coverage": 0.9090909090909091,
+      "passed": true,
+      "sha256": "0c7cad3abce1591e608fdad3c4530daff9ddce5a4b167ae641110486b4f02a7e"
+    },
+    "5df394991412065b16ab3fbe": {
+      "text": "按导航左转返场，准备再次进近。",
+      "recognized": "按导航左转返场 准备再次进近。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "d6bc6427c27d80575b3fcfc63b942e535986a48d923fb50b1c4767ef8670b94d"
+    },
+    "3bfac09b657233857272bb4e": {
+      "text": "跑道零一左。",
+      "recognized": "跑道零一左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "97af26269726ebf822a031e590fd4c3aaf98808fa25d19840c1745336f535cfb"
+    },
+    "7adcd9b32d7cc716f272a721": {
+      "text": "跑道零二中。",
+      "recognized": "跑道零二中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "ee96485b5af83ee61d227b77f5b1b0edcd58f6924e635e973017a16b74fdaea2"
+    },
+    "ffc485f551a849b761dde77a": {
+      "text": "跑道零二左。",
+      "recognized": "跑道零二左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "7dfcfad68e5f35b9f28a9f6ed333a79a2ec8dde31d9143fa83d6c996998599cc"
+    },
+    "c2c49f24a8a0d9eeaa2c26f6": {
+      "text": "跑道零二右。",
+      "recognized": "跑道零二右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "21362ca0cadb4ef205052b3d6ea4fb24f84b5aa179f8e9d27aef493fe0e5f943"
+    },
+    "c9878f37b2370c126fb9d56c": {
+      "text": "跑道零四。",
+      "recognized": "跑道零四。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "8548040a52101ec0cab95eab20fbdf49c197ee100bd057a4baaaa353ac77e1c5"
+    },
+    "4676430a2a8fe8aefb96af4d": {
+      "text": "跑道零四左。",
+      "recognized": "跑道零四左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "9d506940c917507f3713f1b965002854da0d6bed5b43f36706564fe051fec489"
+    },
+    "2722382dc5dd6e86b3863bf5": {
+      "text": "跑道零四右。",
+      "recognized": "跑道零四右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "bfb3f4360d20bb71a106afceae5ea777bedc89741d9186834bfa496bbda54c2d"
+    },
+    "79f38e4e2b5f10696a783b0d": {
+      "text": "跑道零六。",
+      "recognized": "跑道零六。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "fd0bc6eabcf2678366c4be7ee3107d2450a9eb8db7004740df944c4963e808bd"
+    },
+    "84970352350a1d9ae1d7e17a": {
+      "text": "跑道零六左。",
+      "recognized": "跑道零六左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "3b60c74471cd09387fe41b6d5e789c42b956315672e26ede6bc8e012336a145f"
+    },
+    "adc166e1ceb6aa6a804167ce": {
+      "text": "跑道零六右。",
+      "recognized": "跑道零六右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "b3f511935671bc7dd43022983d7c6d486ae751e5fe008aba125be905c09d00ec"
+    },
+    "5c5e38aafadc9d578eb5e7b0": {
+      "text": "跑道零七。",
+      "recognized": "跑道零七。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "9ae2ad43a07d11a118a3577330074d6adb87666913ade4d6b96674d57ed6adfe"
+    },
+    "62b69df90584f70989ccc2f5": {
+      "text": "跑道零七左。",
+      "recognized": "跑道零七左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "ce9370fe03d6513401fd472564b8247ac0562ea9e206b7d8160094f19d10399d"
+    },
+    "aefcc7589ce323f5887f0095": {
+      "text": "跑道零七右。",
+      "recognized": "跑道零七右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "b51d151048fe0432d1cadd587fcf260ba5c92cf9731f44750c9717f1a7ee11a1"
+    },
+    "aa825eaea5cc3b1381adccc7": {
+      "text": "跑道一一左。",
+      "recognized": "跑道一一左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "32419c02377ab16340c55bffc3428e37341c851524dc463ac84ad72713cf0112"
+    },
+    "dd573e754bdcae18bb711858": {
+      "text": "跑道一三。",
+      "recognized": "跑道一三。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "715640a8c6c1bbcacc56191af7e4c301d2e9d6d8b69d694fd307b74573b9e506"
+    },
+    "aaab8b1ed95394c081b9b41e": {
+      "text": "跑道一三左。",
+      "recognized": "跑道一三左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "6d2eb9340488693e652e4d2b6d2e0eff13804ebb5cb7c78e4081fd9c48985e83"
+    },
+    "916a4175385f57226c3e6c4b": {
+      "text": "跑道一三右。",
+      "recognized": "跑道一三右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "075820026bfe263407a2fa9db3853db2c2c9e82a034907612b48d7160acf7ee8"
+    },
+    "82bfd3b54df06941c494238e": {
+      "text": "跑道一五。",
+      "recognized": "跑道一五。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "cd88ec57691b1a51b7e40e1ebc7dacc9dea2fd0e7cb95fa2d7496c0576283160"
+    },
+    "020537b73d989a1cfc8aabe5": {
+      "text": "跑道一六左。",
+      "recognized": "跑道一六左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "4539e2436f8bf5c6ad66d98134cb404a80a029e3691e5b1645d2c49545dc2aa4"
+    },
+    "00ed19dff15563d981d26b42": {
+      "text": "跑道一六右。",
+      "recognized": "跑道一六右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "062708c9fd573b9c1d7e5712f5ad9742356178ec25a898494a0ac354e3a8aa63"
+    },
+    "5542336b3066e277a42c5870": {
+      "text": "跑道一七左。",
+      "recognized": "跑道一七左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "88eac97da33da7303c3b72296e4e0e83c278a086702e94a6f7679da3dae8a5e7"
+    },
+    "c9ffa57b7e2c3c339814915d": {
+      "text": "跑道一七右。",
+      "recognized": "跑道一七右。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "21ea82c7eb590113a49dcd6d193d4bb0f8f6d7e1bd85460f71d956df8fd8db0b"
+    },
+    "138d7ef5aea90391ae89f25a": {
+      "text": "跑道一八左。",
+      "recognized": "跑道一八左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "1e34aaab95bbab2195e0a26c08fdfe91e82e574fbc5ce8432b7abe1a57b64ce5"
+    },
+    "0e8bfe97aad473de650a16ef": {
+      "text": "跑道一八右。",
+      "recognized": "跑道一八右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "be9b2ed37c4241dbe4bbeb01576ae7148843c84af26a42a004b2b2c8c8c199aa"
+    },
+    "0920636205c6cd4c4cdda319": {
+      "text": "跑道一九右。",
+      "recognized": "跑道一九右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "2c05e6aa326796e01310a9388108a88fbcd80c37c46ccccc4287ef207bdad9fd"
+    },
+    "7c943434443f1cebf37a3eea": {
+      "text": "跑道二零中。",
+      "recognized": "跑道二零中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "81d82c3092ed3fe01c3f1296c14237107c788d93fd07d6a3b90dd96bca93d002"
+    },
+    "bd8853aaf45a14b8fd05a11a": {
+      "text": "跑道二零左。",
+      "recognized": "跑道二零左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "0ba20b9aaa785c8da8c85326f0c0dcd367d2a19111c442507be311334d7f6be6"
+    },
+    "a73b53687e070a658170158f": {
+      "text": "跑道二零右。",
+      "recognized": "跑道二零右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "c7476b669f6219be0d6ec0bd0e7a462fee7b37790fed903521a0eaac8a201c66"
+    },
+    "541a76c3b2b30390f844d8fc": {
+      "text": "跑道二二。",
+      "recognized": "跑道二二。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "ac3c15bdd4a45cc403843dd7c9df2bd3144dac76258e0b1a6133bb503a41df87"
+    },
+    "cdc9a006447f49d5e67df299": {
+      "text": "跑道二二左。",
+      "recognized": "跑道二二左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "ed0b6525db4a04a16a154793d338ac22141155c54a523ff6b44ff117f498cf8e"
+    },
+    "916f42172f4fbcef963cd596": {
+      "text": "跑道二二右。",
+      "recognized": "跑道二二右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "9501989843f2cd2708b84a5f0755b4340713fb37a822ad4141d63313c73e92d6"
+    },
+    "9107b54cc9efc2386568415e": {
+      "text": "跑道二四。",
+      "recognized": "跑道二四。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "67ce4bed5d3505073fed3247a9833a21c2850d2d71cd2e67443689660296ca45"
+    },
+    "29106b6662360b7e58acf1d6": {
+      "text": "跑道二四左。",
+      "recognized": "跑道二四左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "550dcce6cfdd4e9e9e0d13bfa7ac5d26e05874d2b993ed57ec9097ade58d4634"
+    },
+    "b8235cf0ecc7daf4c2d68561": {
+      "text": "跑道二四右。",
+      "recognized": "跑道二四右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "86e3f481f2c3ea828f4e68d0440ec734521ef058e24acf04b72713957f59c72f"
+    },
+    "7a57f60e5b983382ac44a9d2": {
+      "text": "跑道二五。",
+      "recognized": "跑道二五。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "0df383386c81eb1b47995382c78605a632b8ae350882a2491a4b9af5019e82b9"
+    },
+    "e54ed3ea9c7d86d1c364bed4": {
+      "text": "跑道二五左。",
+      "recognized": "跑道二五左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "f6975127a0bb13a0e8ededb86bc537eb1c87216ffcbe33bac50303d1fbdd8d6f"
+    },
+    "a585f8b0cb0b451f785073b8": {
+      "text": "跑道二五右。",
+      "recognized": "跑道二五右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "b2d3792f2fc3c66bff4ec778e9d2c3b3637935d71bd2c2ce82c82059d67f7272"
+    },
+    "462ceff386dcd454463baba1": {
+      "text": "跑道二九右。",
+      "recognized": "跑道二九右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "a5d046ec3b01229dd8bab9bec1600e9aa8191cdeea2af8fabf49c4e4f94f67cb"
+    },
+    "73ae73047ae0c41a0e6a20b9": {
+      "text": "跑道三一。",
+      "recognized": "跑道三一。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "0185cd44d0f7fd85b2202f82ae1969253e40af424cbe54ed52b1997a04fe6803"
+    },
+    "88f516b35741076c9454a4af": {
+      "text": "跑道三一左。",
+      "recognized": "跑道三一左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "e06955e895acc6b22b12b2a5a9f902381e3ff5a43685eca507c345954848174c"
+    },
+    "d4f40c0509f68f1d0cd58c81": {
+      "text": "跑道三一右。",
+      "recognized": "跑道三一右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "3d4972c94cebfc91f114cf986c84a2578455bc632cd2530cad3c4581a8fc7b4c"
+    },
+    "91490b09ce18c8c970e11a96": {
+      "text": "跑道三三。",
+      "recognized": "跑道三三。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "aab76d327f17455d396f22edb77fd28f36b95444285d123b662e6821cb08d47c"
+    },
+    "1edab64e0d9017401abb2642": {
+      "text": "跑道三四左。",
+      "recognized": "跑道三四左。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "792013a0679d6d993f6dbfbe17919de174e9f60076ec68aec60abf844b3745a6"
+    },
+    "0a81fe061a67dc8763f2c3dc": {
+      "text": "跑道三四右。",
+      "recognized": "跑道三四右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "31006b2d6e260bcefc8b5703e0b1fc96d4eb848d30fac8c64286c09812a94b57"
+    },
+    "5e92d0d9b14e6d69423a68e5": {
+      "text": "跑道三五左。",
+      "recognized": "跑道三五左。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "a37373a6e59802536d47a906007687295be6bd4edf3234149a161aee5c7451e9"
+    },
+    "82360bf763bf4e11c87fc774": {
+      "text": "跑道三五右。",
+      "recognized": "跑道三五右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "fd0db32029385b06829ae0f6a877ef9469355d05ff331d11f4d795d36be09878"
+    },
+    "caa60126adf9e6aecc9c0fa3": {
+      "text": "跑道三六左。",
+      "recognized": "跑道三六左。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "73de9c7fe9db77d820cc5189db873bda2b9f5c24c52eaf31294020580bc3f3f8"
+    },
+    "0379dac50cd50b5edf3aa1c6": {
+      "text": "跑道三六右。",
+      "recognized": "跑道三六右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "de4da04cd3de86e1d09393326c910407805c2edd5ea8507aea6a21d148155125"
+    },
+    "954b6e687deae6306f8ce8b7": {
+      "text": "沿地面引导滑行，在跑道外等待。",
+      "recognized": " 沿地面引导滑行，在跑道外等待。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "863e71de30954e4ae94903cc41f7cfce7dbe2da2d9a64b369ce5a7f99085cd4e"
+    },
+    "bd4b28e1614bc707ec9dd324": {
+      "text": "继续进近，检查速度和构型。",
+      "recognized": "继续进进 检查速度和构型。",
+      "model": "tiny",
+      "coverage": 0.9090909090909091,
+      "passed": true,
+      "sha256": "f3f434fe34e91cc45de196f08713b842d03415a7b794c2b74457891fb2ab8734"
+    },
+    "ba05d3d34b1fdba6396ce2b4": {
+      "text": "按导航左转返场，准备再次进近。",
+      "recognized": "按导航左转返场 准备再次进进。",
+      "model": "tiny",
+      "coverage": 0.9230769230769231,
+      "passed": true,
+      "sha256": "6f6079697a65122b2b53966c4ed073cd23df5982912267ff61987ae0bafdfdda"
+    },
+    "06cd4b8f36c0c1e4e478eb78": {
+      "text": "跑道零一左。",
+      "recognized": "跑道零一左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "0e462375fcf2afde51374f5b7bcc87624a14bf58ac27437bc1d56d15c3a21610"
+    },
+    "5634102758c7c2bd3ac5c857": {
+      "text": "跑道零二中。",
+      "recognized": "跑道零二中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "5567080250228f2e973608e5c2e550537e792ef285150f0361ed14a92a669a7f"
+    },
+    "f1eca5d003644cd882e1a568": {
+      "text": "跑道零二左。",
+      "recognized": "跑道零二左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "31d130ca62357acdc9818a333067de25f94b81483c8a32b087d3b52af810e1cd"
+    },
+    "e3f6a5011af68e7ad2468236": {
+      "text": "跑道零二右。",
+      "recognized": "跑道零二右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "2be5a42894da9fc182506ed25807b5195b5c9ba3ab2af6ebff9ecabe961b619f"
+    },
+    "8a8477509bcc14ccda7c557c": {
+      "text": "跑道零四。",
+      "recognized": "跑道零四。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "67b45785e5ae44c84210010720853d60a2f5ac6998f69db2360e245bf579fcad"
+    },
+    "04791c55c6c6722c853d832d": {
+      "text": "跑道零四左。",
+      "recognized": "跑道零四左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "6fe579d7b27fd2af0b531737ab6c0918314378fadf91f8ca4451534c713af68a"
+    },
+    "ea90701484b9cc75303cca57": {
+      "text": "跑道零四右。",
+      "recognized": "跑道零四右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "b38ab7ec09277fed007b35f5ab970bc7007aa29c2afe5e6eb6404b5db263148a"
+    },
+    "50177a9124f1130fffb5da62": {
+      "text": "跑道零六。",
+      "recognized": "跑道零六。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "2ad2527ee7ec13f5bb43afd4b7fd6427f431f4b0c8fe811fff28b67f7a298b1e"
+    },
+    "df2c11e9ed861e691dbbc12a": {
+      "text": "跑道零六左。",
+      "recognized": "跑道零六左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "91c158f759c7d1c4c295200cba2b7d87ecf6453ea935fa5fc7a8cea45a13636d"
+    },
+    "72d81956d7e42bc517a1691d": {
+      "text": "跑道零六右。",
+      "recognized": "跑道零六右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "203547497db597bc093871724be87195d35bc46b7f3ac43467bdba11d2175b7e"
+    },
+    "76bae9ac74a4b7cafc44b2a6": {
+      "text": "跑道零七。",
+      "recognized": "跑道零七。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "2be9b415be9059eadd9b141baa8aabdacfdc006469cf7ceb1d517577ff8ab018"
+    },
+    "45b9032234cfd8dbeb95ba57": {
+      "text": "跑道零七左。",
+      "recognized": "跑道零七左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "4834853ef2aec6198e91c8e20ba43e11d7b394002177937a6104a1baa4e2cceb"
+    },
+    "a9e5e041ab5cdba5c6a074c9": {
+      "text": "跑道零七右。",
+      "recognized": "跑道零七右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "5dab87a9cfda95575c8a1fa979ed5183c3e86ea20a5b535ba6457941d0e79b46"
+    },
+    "ba51bf078705e50f0c284a34": {
+      "text": "跑道一一左。",
+      "recognized": "跑道一一左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "a2f3e79ee5705822743da8b000c818e2d345de2879fbfe39fc748daa7c8c266e"
+    },
+    "e3e3ea06659f1241157f451d": {
+      "text": "跑道一三。",
+      "recognized": "跑道一三。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "e1d80bc1a38ae54cee32c40d86ab34a636bf742125c264d5f7680fa6ec652ae3"
+    },
+    "de83ad398da3bc432f011f93": {
+      "text": "跑道一三左。",
+      "recognized": "跑道一三左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "80345cb3391d3f2581d28816ce6518362caf8d1d6987aad02448663d62200f8e"
+    },
+    "ed52d894a85b28bf1aa4a633": {
+      "text": "跑道一三右。",
+      "recognized": "跑道一三右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "a5c5ca0798285435a9213d515945307f350ce964f628ba3c7149830084e797e3"
+    },
+    "0023f7e3d277ff740aa689a4": {
+      "text": "跑道一五。",
+      "recognized": "跑道一五。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "5bfc61391db30058a6ae512203116ff74c807555c35b98c8d8c6ac69828646c0"
+    },
+    "812517f89305e9b4098ac288": {
+      "text": "跑道一六左。",
+      "recognized": "跑道一六左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "1c7c79b469b207e0b8a37b9c4c53c92146f0dd2491d95cc067043f9dbfd27266"
+    },
+    "d113519682b6e7be30340e85": {
+      "text": "跑道一六右。",
+      "recognized": "跑道一六右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "046cd24d99dd6e36452b9deca4eadfe47df5ab0d2979a59d375a6b83c7efd64a"
+    },
+    "b52ba8e162b3aab742fb35ae": {
+      "text": "跑道一七左。",
+      "recognized": "跑道一七左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "735a98137e8decb02b57ea120af8bb82071213f01eac17ab2bc7e56870a427a3"
+    },
+    "85e2f9a22a37d5fccf3097c3": {
+      "text": "跑道一七右。",
+      "recognized": "跑道一七右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "7bda00d0dd576faaac5e1d605a78cfac5a220442f7ade7a39d04a0d1f0fb16ec"
+    },
+    "38bddf772c6ea34b18497ec5": {
+      "text": "跑道一八左。",
+      "recognized": "跑道一八左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "64a89d416bfcaabc1b3678f1a0eafd2181a842caa1d7ecfceaf0fe7ba50833c3"
+    },
+    "71b879ece165af39cd8f09f3": {
+      "text": "跑道一八右。",
+      "recognized": "跑道一八右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "2e660bc318e8ec6dcd6179f9114d2c65a39bd729407a24b5716c12c73090114d"
+    },
+    "2d56866ab5d2f2646a540e9d": {
+      "text": "跑道一九右。",
+      "recognized": "跑道一九右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "bcf1df8e67a10253ee7636bc46602021eb339cfcbbd0b7d3e2ec17e4fa9095d6"
+    },
+    "b778f331c6c6c07fb648b7b6": {
+      "text": "跑道二零中。",
+      "recognized": "跑道二零中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "ba143a07e7a0626095ac6f97f87cdbd59a789bba6e6b96ffb041964210e92cb2"
+    },
+    "0eb9d9e6b1040042757d6644": {
+      "text": "跑道二零左。",
+      "recognized": "跑道二零左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "e9b480f5ccd0f17f7f7dfd90312d0b5caab8c0eeb41cad15c39871e73a90d36a"
+    },
+    "73ff6d2b0d11dc37c5b25754": {
+      "text": "跑道二零右。",
+      "recognized": "跑道二零右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "e9e11c8b2b9e54e5ed55756287db796a602bc77c41408ac86c6c92f6e45e31ed"
+    },
+    "37212a1132b1cdeaf1ded1ed": {
+      "text": "跑道二二。",
+      "recognized": "跑道二二。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "dc574834e85a1a8ae02dad200f522438af77a600c0a37b17cbaa6bceba7737fd"
+    },
+    "883358ef1f5099f1d52e0ada": {
+      "text": "跑道二二左。",
+      "recognized": "跑道二二左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "cb2f3a3272193e9484ffcc6b1fbeb4b2e803372f947bd62b7f0cb69cac6ca98c"
+    },
+    "04b5091fc6f696de2d7c2b88": {
+      "text": "跑道二二右。",
+      "recognized": "跑道二二右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "d9c30692541ab80a296595bfa051e4553a0c9b26574cb758684c005549cf1302"
+    },
+    "fbaab2521a00f11e814181b1": {
+      "text": "跑道二四。",
+      "recognized": "跑道二四。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "9ffc0579de89484a6158e64612b6af91452ac954fa96eb6a3570eff3c170253c"
+    },
+    "b55679f30b1bac1b4f5ef2fc": {
+      "text": "跑道二四左。",
+      "recognized": "跑道二四左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "2e7376d26618988be8ff6f8f27c98b22c87796a762b239ebb6a6709840b270e4"
+    },
+    "505c4498fa372589f04a69b3": {
+      "text": "跑道二四右。",
+      "recognized": "跑道二四右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "e5f45408f3ae95acbed18b54fa4fb9b19aabe5dc975f188af8d7bf005abf296e"
+    },
+    "b7ce8cf904547a7d1713ba44": {
+      "text": "跑道二五。",
+      "recognized": "跑道二五。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "785dd41b37e6924f40f20439afd7257cb9a6c9690ef26b233b8bc4ee0970b844"
+    },
+    "909683943e874eba31f5d519": {
+      "text": "跑道二五左。",
+      "recognized": "跑道二五左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "9e2e84e16f61ffffebe7fcde00e7b5341395b37ff59391fe28794ea7cb7ccf4b"
+    },
+    "f29da7a81229e7311739396e": {
+      "text": "跑道二五右。",
+      "recognized": "跑道二五右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "ed19650ea7ce30c4fc63c5dd75a8bd799f576b4493d25ca28f7eaa4aba0ba58d"
+    },
+    "1dfc1e78c4d6e99ec494c6f0": {
+      "text": "跑道二九右。",
+      "recognized": "跑道二九右。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "63400744082b6035eec4f4c6015def4e2cddb682d5437c24a0b05a18724d6241"
+    },
+    "634ef08331f16665e56ecab1": {
+      "text": "跑道三一。",
+      "recognized": "跑道三一。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "c68496930d9ed205d584e38c763b269c116272dacaf5806f567f0193af5cf2f1"
+    },
+    "77feb786cc5e9c0a72c15f99": {
+      "text": "跑道三一左。",
+      "recognized": "跑道三一左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "17d0a817972bf84aa695fa1c2dd698b2f158fa5b7f3ae33810c4de1ebdf255cf"
+    },
+    "7f693ba74f4c81f2f976f477": {
+      "text": "跑道三一右。",
+      "recognized": "跑道三一右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "de08df588ac64095cc026562802ae54c758b62a8df8af3d0dde3558f9521a9ef"
+    },
+    "dc53e6304d85d3e6ac9c9825": {
+      "text": "跑道三三。",
+      "recognized": "跑道三三。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "e6b89acde21e3cb19fed1c1a7907c2be1007a0efc339a251ec917bec326ec4c1"
+    },
+    "87e4415f3e9c45921c9346b5": {
+      "text": "跑道三四左。",
+      "recognized": "跑道三四左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "597f7a4d8c5bbedc25e48876203af5a0b1afc875bc53706c1661b9aa885735a1"
+    },
+    "d250a38cc99af80c591c3590": {
+      "text": "跑道三四右。",
+      "recognized": "跑道三四右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "b4d5c55ff778d2a4f0b970a51fef8f1db464a837bc12cdca1761d21a823fb6df"
+    },
+    "bd4c2ba0e44539d2844fbb4c": {
+      "text": "跑道三五左。",
+      "recognized": "跑道三五左。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "958ff9f756502af0994b5204b814cfc188f7e30dd1c205f4a51cc4d15fa6249a"
+    },
+    "8a3f8be5cd7921dcfedc9f4e": {
+      "text": "跑道三五右。",
+      "recognized": "跑道三五右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "47286d5816d5b06459bc6eb4ccf97c71f1e169f24ddf29f4147b656bd529e2f8"
+    },
+    "9a3b6dd7b16ec170266fd4e1": {
+      "text": "跑道三六左。",
+      "recognized": "跑道三六左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "554a651cdb1c50ab351a422283583ce460bb385f96433b4b7d98be13aad99354"
+    },
+    "a48b00aebea40188bb1ce756": {
+      "text": "跑道三六右。",
+      "recognized": "跑道三六右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "b042737707f5305635440c7375bc1235858f7cf55dc0ac1a4048b7a6ae7f2ed5"
+    },
+    "0f99c70454eb6ab8cea4f70c": {
+      "text": "沿地面引导滑行，在跑道外等待。",
+      "recognized": "沿地面引导滑行，在跑道外等待。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "186bce72350d289655d527b9854e440ff8fc08d21fb46739747d83993c680f3b"
+    },
+    "674f20e4a942de2041ded8ff": {
+      "text": "继续进近，检查速度和构型。",
+      "recognized": "继续进进 检查速度和构型。",
+      "model": "tiny",
+      "coverage": 0.9090909090909091,
+      "passed": true,
+      "sha256": "66e170c39a8517d19724eaace3ea133a06980ef2dd72ea629392e047a19dfd2c"
+    },
+    "620aba39da668702fa872b9b": {
+      "text": "按导航左转返场，准备再次进近。",
+      "recognized": "按导航左转返场准备再次进近。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "2777eda099c343beb9b64e46e747f6f4d1d453e1158bed52ab0601b71f884938"
+    },
+    "aa2aa98d5f0da68ea243d136": {
+      "text": "跑道零一左。",
+      "recognized": "跑道零一左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "14c1b7c45ff73881384a93f2e4c82f028624c153a95975d66b150da2b53b4bc4"
+    },
+    "6ee37b43f88e87a4f9722437": {
+      "text": "跑道零二中。",
+      "recognized": "跑道零二中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "7fa055cbe863e3eeeaf2500612c03881cf623cd23d70734ca2242dbe093f1669"
+    },
+    "339be102703d2359e701e749": {
+      "text": "跑道零二左。",
+      "recognized": "跑道零二左。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "2dd35626e601a27e56b6c05b470692bea6a8bf9aa8e8cd29d72069c42d6dd405"
+    },
+    "2a8e66ae3001a9dd60c49fdf": {
+      "text": "跑道零二右。",
+      "recognized": "跑道零二右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "12288dec7b61696aff0717620325c1c6413faa031f09ba5497b65bc1945aad37"
+    },
+    "adf2d63a02b74e28dfc74efd": {
+      "text": "跑道零四。",
+      "recognized": "跑道零四。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "9c202352a9d8c8056f55d9aec13f4e2ecb5d2b64d3748ba9a7435c1d6d8d17ea"
+    },
+    "bc6d7827a90bba844c5fad68": {
+      "text": "跑道零四左。",
+      "recognized": "跑道零四左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "f96876868b06602f6dde858b24e92922d8c48cfd234e7e33c9e1ae19b43b8cf1"
+    },
+    "683ce297c30d60a860fe0dea": {
+      "text": "跑道零四右。",
+      "recognized": "跑道零四右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "4f748ff15fd800cd37b1ca510ee7ddf2a746a9fef82e92b36e3250a7e9cb19c5"
+    },
+    "cb5c172101ba04ea2fe5a4a8": {
+      "text": "跑道零六。",
+      "recognized": "跑道零六。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "ca24fe491526e665145eb147ce86c4d250ecab22c44e2aa2a7501ad1e4af85c4"
+    },
+    "dd947fbdcdbc37f06db420a1": {
+      "text": "跑道零六左。",
+      "recognized": "跑道零六左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "4f09b6c10ba09f309a0a1979889d66586a3dd9b158ed01868f89edb7854a6abf"
+    },
+    "6f68d9d2c4c42f6d8fb52923": {
+      "text": "跑道零六右。",
+      "recognized": "跑道零六右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "cd35c83dd3d00f0e936773f63d14ca6d77fe8a38eeae8191c7fae59426744d5c"
+    },
+    "6e532c3785f7441778212a42": {
+      "text": "跑道零七。",
+      "recognized": "跑道零七。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "59d8e5629afaf77aea3260ead3d8b7ba47642e79001c2c4dc9e26d4b4fb1b122"
+    },
+    "d46b254e1445020bcb9fe325": {
+      "text": "跑道零七左。",
+      "recognized": "跑道零七左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "fb8e53b00ab920c76348d992ec4bd27da8a069e60cb2aaf0380468ad870b988f"
+    },
+    "0588c027acc1b5a6109a3e70": {
+      "text": "跑道零七右。",
+      "recognized": "跑道零七右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "f43affe01e01d211475192bd55a7d1501f83024b569625bfa0ecb1d8ed7e5641"
+    },
+    "5bc71c6274eecd982185580b": {
+      "text": "跑道一一左。",
+      "recognized": "跑道一一左。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "c34b13a12d8d325ef6e51edb7bcac04d52ded25ccbf2f0c771708f0b638adf6c"
+    },
+    "c6e1d20f8c8b4346e6f8e841": {
+      "text": "跑道一三。",
+      "recognized": "跑道一三。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "f917ffce0042757c764fec9ab09b4afdb569f3165a83f029e440c6518bbd062e"
+    },
+    "7f99048dd460beb3ac5fb640": {
+      "text": "跑道一三左。",
+      "recognized": "跑道一三左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "ae5b817241cbb6012b1a5811aa366a10a3b855377c8a9b562a0f63d3497b41e0"
+    },
+    "01c5cd1be770d8eae874ee0a": {
+      "text": "跑道一三右。",
+      "recognized": "跑道一三右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "182a2fc9279d7fbe65a5c076f0ff9c753aa5b3b3091d8e26fdfde11a35a6782e"
+    },
+    "13e939c53e4fb39f4d7f2326": {
+      "text": "跑道一五。",
+      "recognized": "跑道一五。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "ab1aae4a11de42344c028c09d7ec1ea6054a5023b33fa511bbbc05db9ccaed15"
+    },
+    "dddde68797c20e785ace22e7": {
+      "text": "跑道一六左。",
+      "recognized": "跑道一六左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "b5df6ac4d212879bfe3e3fc690a967a9cb7fc93c0a5e4fb2b6cd9b70376eee07"
+    },
+    "59068c3b176de58f342a0f16": {
+      "text": "跑道一六右。",
+      "recognized": "跑道一六右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "25b9247d7422c34f60521cdeb4821b00a5071ff32cf1468d16945d62cadadd92"
+    },
+    "88f19fb8147d6358ea9dca3d": {
+      "text": "跑道一七左。",
+      "recognized": "跑道一七左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "175f92b679b2fb0079359bbee45327cdf64c4484d24fb10495af69850846ccb1"
+    },
+    "04188eff01f4735a70f17d3d": {
+      "text": "跑道一七右。",
+      "recognized": "跑道一七右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "3b97419e8fc9e382f4cd38fa3645871168be9a47126723b57539fa30ebfceee2"
+    },
+    "23fde2e228c154035ad899d1": {
+      "text": "跑道一八左。",
+      "recognized": "跑道一八左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "d4530630d73d886a8ed150f0a5da2ccddf9b6e8310312e0243737d13000db1db"
+    },
+    "8c024a98d8fe31a50555fa70": {
+      "text": "跑道一八右。",
+      "recognized": "跑道一八右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "6215bb5420ea8f4472b428a6a15f56d96ba8d78c853fe9bf7177a00e2128f4be"
+    },
+    "4b8e659c39844eea1d7c7676": {
+      "text": "跑道一九右。",
+      "recognized": "跑道一九右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "6c7597f337fc5bffc3942850876bb016a9d50ab73c0851c111934bd35d053ea8"
+    },
+    "aac6b1edb815e9665d5e8880": {
+      "text": "跑道二零中。",
+      "recognized": "跑道二零中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "2774e071299a6ff21fd7a5b86ed79541c918511da2e31d21f7699ea8314cc68b"
+    },
+    "922cb7c42453ecf71bcd380f": {
+      "text": "跑道二零左。",
+      "recognized": "跑道二零左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "903a6a90512b1c3c0129b0f784e2369491e0d89a79886b7c9c3c1731895908c1"
+    },
+    "a8b1281bcdfd13308c1aba8d": {
+      "text": "跑道二零右。",
+      "recognized": "跑道二零右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "18e360ebb80e45809662aecaa671752cfe6809a564b5227864d42b19cc7cdc15"
+    },
+    "7f9d967b83b41307e09e3bf8": {
+      "text": "跑道二二。",
+      "recognized": "跑道二二。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "80b25a16f2fbc7d9dadd2689f206222373a15cc93441b5e8151b6eef4752035b"
+    },
+    "14eb02f41198a281f6848449": {
+      "text": "跑道二二左。",
+      "recognized": "跑道二二左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "b87f5a989f1dca97a47f66c2fa19996dda43433f7f0cc9a06a99da393a1d4202"
+    },
+    "c8df740365e5527711bdd0d3": {
+      "text": "跑道二二右。",
+      "recognized": "跑道二二右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "a973660914a326e9edad712c7756257eefb12353d288a6a7f677534a12fd21c2"
+    },
+    "7ee44e5724151d8e13cf6187": {
+      "text": "跑道二四。",
+      "recognized": "跑道二四。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "d888362b3cfe8ced0bb25703b12402d28243d17532449aa3070b6c706cdaf742"
+    },
+    "6fa599ed959ad019d699bf41": {
+      "text": "跑道二四左。",
+      "recognized": "跑道二四左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "4c0b5823dc442f5423e3b21663e138700c1831352e0ef1426ef92afa6f1f1cf5"
+    },
+    "a93e0a2c71956e2ad31da615": {
+      "text": "跑道二四右。",
+      "recognized": "跑道二四右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "d2d88bfccc9d8c2bcf5e4f151dca7c472aa25f396ba3c61e8999460696ae4ccf"
+    },
+    "fe309a1f99e7bb2419bc323b": {
+      "text": "跑道二五。",
+      "recognized": "跑道二五。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "ebbd7b5d5fadcc0000854ce8f67ba0f7f80d554d6dc8f6a1f1d4513522e39e43"
+    },
+    "a1269fc881b4bc5f09f04d5b": {
+      "text": "跑道二五左。",
+      "recognized": "跑道二五左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "88f93ca8feed678a90420820f3d5384b202b49ea7ff39be8502a71f5c2758f42"
+    },
+    "8ed6f7ad1b6e01ad62c6d886": {
+      "text": "跑道二五右。",
+      "recognized": "跑道二五右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "2976028d2cb9e7b0802b31965390a3bf6a35eaf6c0f3e66bb6e6ab1eb35174d9"
+    },
+    "28299fae780be547b4ae1f6d": {
+      "text": "跑道二九右。",
+      "recognized": "跑道二九右。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "59b763daf118077815a397a205f111e97c023c926e7f21798fd5d6405a221dbd"
+    },
+    "b7bb408cca2d03a3fc8baf7f": {
+      "text": "跑道三一。",
+      "recognized": "跑道三一。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "3e7eb36f40a20fe1c6cd5816e359e1143833b5988f0b921b536d68321af41c67"
+    },
+    "5fbba13f2e639435d9f7cc8f": {
+      "text": "跑道三一左。",
+      "recognized": "跑道三一左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "7ba5406f02db445b136462946cc7c34f8f811669b022eae90475ebb1bb778bd4"
+    },
+    "84b0a516c9d3d57cce04ada7": {
+      "text": "跑道三一右。",
+      "recognized": "跑道三一右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "590c13d9083a888669f52225b39911ef1e054f7dcd859bc7f676ef15373bc111"
+    },
+    "61cd96732ba325f9c5f7447d": {
+      "text": "跑道三三。",
+      "recognized": "跑道三三。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "97e42e0694b37e6fccfd96ddc62ffdecf48b4c7c1c5bb6e7653393ae58111cc9"
+    },
+    "9fb4533eec081b3cdbfb155c": {
+      "text": "跑道三四左。",
+      "recognized": "跑道三四左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "8b4fd66b82f873c227f39fbbc89a2a71bcba821e96ea2c23b3c273a53584981b"
+    },
+    "a7b7a7edd8d9ba5498bfd865": {
+      "text": "跑道三四右。",
+      "recognized": "跑道三四右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "f3067710ec287cc041741719ba761ed302d99b26bbf5a7491dabeca3db3ecc9b"
+    },
+    "ae701033ae8371443b4aa612": {
+      "text": "跑道三五左。",
+      "recognized": "跑道三五左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "1d129994db783a1ac858f4ddd105831c3b29b322637466b0f563ef3792b08815"
+    },
+    "612b593d11a9f81e196b0069": {
+      "text": "跑道三五右。",
+      "recognized": "跑道三五右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "cad0fbeab542ab1223074d52e1c02a49e31268242eb4b1d51fefa09a44e88863"
+    },
+    "f43f48ea6e0c7f03416c8d5c": {
+      "text": "跑道三六左。",
+      "recognized": "跑道三六左。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "764cd6934d22de2711d3f0f5cda5954ce42cc047b6130291da842df47be8070e"
+    },
+    "877e8687896bb2dc312aea8f": {
+      "text": "跑道三六右。",
+      "recognized": "跑道三六右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "ba72af0c9f530d1ca9084964ff036d68932d9d7877ac580333e99a31fdb9f1e1"
+    },
+    "789982e8027af71b78e4b0ac": {
+      "text": "沿地面引导滑行，在跑道外等待。",
+      "recognized": "沿地面引导滑行，在跑道外等待。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "95f1b18c03814057312d8e3dca1a2e5a20ef3ea1a6e60c8e1e26b36318feeb6c"
+    },
+    "efba3fbc4842dc6954516842": {
+      "text": "继续进近，检查速度和构型。",
+      "recognized": "继续进进 检查速度和构型。",
+      "model": "tiny",
+      "coverage": 0.9090909090909091,
+      "passed": true,
+      "sha256": "9e0d0866497be9f37f34f9b20b7327a5c561ce0b491f2c71a97177601c9f6658"
+    },
+    "35d3be3d6df0f7054d9c0906": {
+      "text": "按导航左转返场，准备再次进近。",
+      "recognized": "按导航左转返场,准备再次进进。",
+      "model": "tiny",
+      "coverage": 0.9230769230769231,
+      "passed": true,
+      "sha256": "2a64ce401a9b84a73b5e19ec4f64188e29dc6095a99664f844deafdbf7d242f3"
+    },
+    "7d9f8fe29cb2fbc17f73d404": {
+      "text": "跑道零一左。",
+      "recognized": "跑道零一左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "e4d91d7eb16f8091712ae5930e9a4cd5f39e81f146736c5da1546d3262816a23"
+    },
+    "991db14267e7fb603dcf058d": {
+      "text": "跑道零二中。",
+      "recognized": "跑道零二中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "2a1fe2159568e58af6cda934b679af5d98cf041dd83087bc2fa57d5785a5306a"
+    },
+    "211574de8da1f4157f793bf1": {
+      "text": "跑道零二左。",
+      "recognized": "跑道零二左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "afd180a583819b7e81595ea619c42889cefbc19b48485e3cb213abb1e667ef04"
+    },
+    "0262cab0dd08f59b35f02a4b": {
+      "text": "跑道零二右。",
+      "recognized": "跑道零二右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "7b9daff5f94b2469e14e2afcea927d7b1e78650b9660bf2c3873bfef6ace359a"
+    },
+    "57ce3d1b38f3054d6bfdb5dd": {
+      "text": "跑道零四。",
+      "recognized": "跑道零四。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "d2faff31339fa33ddcbf596cb273da5ed84d24e645ea11a87e9bd4fc36f3cc7e"
+    },
+    "16598ef6bbb8d6899cbb2eaf": {
+      "text": "跑道零四左。",
+      "recognized": "跑道零四左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "6cf7dea1ecbfaa4659d9fc9f4345b18eadd81c963fa9d1c9ae41f0eb6db4a3d0"
+    },
+    "af920a526058543fa6b5f92b": {
+      "text": "跑道零四右。",
+      "recognized": "跑道零四右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "2d6b0b80dde8c3cf08b71bd219b9c86b15d2b34007d2a4b53c85134be2750a52"
+    },
+    "870206487bc24b32c5d208c9": {
+      "text": "跑道零六。",
+      "recognized": "跑道零六。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "b421f6e0af94f05b095c8371c3ca750954758eb3f911a8e4fff263892edf9acb"
+    },
+    "d09084740d33ea2dc67172da": {
+      "text": "跑道零六左。",
+      "recognized": "跑道零六左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "91f276fbd6d58eb98558542635ebf76ab9902d01f8a1cdde5342bf1372a6d45e"
+    },
+    "aa12226f1352259765660ccc": {
+      "text": "跑道零六右。",
+      "recognized": "跑道零六右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "fa4d720bfef9ae2ea3763bce70610c254c574b43d200f4d3747e05dd5b5ec880"
+    },
+    "9e530c15ebcf2865afd7f537": {
+      "text": "跑道零七。",
+      "recognized": "跑道零七。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "79ca024cba6d4ac9da4505ef88fdf37c6b9d096170ca42b0700a59a2e3922d00"
+    },
+    "6d217782cb971cd96fe7c245": {
+      "text": "跑道零七左。",
+      "recognized": "跑道零七左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "6fd054ae800eb9d3d64def50ca4598f05aa5fcba91207aa87af8f12378638fe2"
+    },
+    "4f9571f91be494ad36161eee": {
+      "text": "跑道零七右。",
+      "recognized": "跑道零七右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "1bb2788a08b1a45c1f0031c998f732c1af0cfdeb0f1b164f2c2719eb23b6d3c0"
+    },
+    "2242f9472dd5520efd35a900": {
+      "text": "跑道一一左。",
+      "recognized": "跑道一一左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "467845ed558b24b971c29fa72c601ee3d57ddd993a3f190366b449d038fcf7fd"
+    },
+    "95c0f08e0446f040914e15f7": {
+      "text": "跑道一三。",
+      "recognized": "跑道一三。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "03778d113b7364f789782e0a98dfc356410dcb1a596296143dc9662eaa300cc7"
+    },
+    "12f93a9e582b45b5100dbd13": {
+      "text": "跑道一三左。",
+      "recognized": "跑道一三左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "6f480f7a602594116ac7a509d7bc3cd077179bf0eab8e35b5c1e795744ab5a5d"
+    },
+    "d5136cfd15ebe26840e4f91f": {
+      "text": "跑道一三右。",
+      "recognized": "跑道一三右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "4e529584447bbf274be16c6fd29e6071b8c3d65295547d358b1ed812368a2d32"
+    },
+    "3b9cc5ac1c924c00252a25de": {
+      "text": "跑道一五。",
+      "recognized": "跑道一五。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "51ff9f8fae7ea31bb97496ecbb0f3aebfabe675532e034e27618c0dc3ff448d1"
+    },
+    "591e9783b06a1e192a98265c": {
+      "text": "跑道一六左。",
+      "recognized": "跑道一六左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "dcd18467a63644822cc4f1a2db6761bb2e1c0528bf1991dafa3f9849de87194c"
+    },
+    "42387e7a1c96cabef2145fa7": {
+      "text": "跑道一六右。",
+      "recognized": "跑道一六右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "80d505e818ab768a49f419401256b2a6a1c0d885c11e68f070d1fca1516b6372"
+    },
+    "9015f405c0c048e8b9262ee0": {
+      "text": "跑道一七左。",
+      "recognized": "跑道一七左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "9a85c3b2a5b9b8689b9c2f2faa153e0a9646e2fe88f7cbd4e318692ab9420a17"
+    },
+    "4968ef37eed1cb090f1848fd": {
+      "text": "跑道一七右。",
+      "recognized": "跑道一七右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "d6e95e769569e199c83ad25e019ef01132cf51018a5c37553db4934b8d6e8649"
+    },
+    "008012332bf7b075d87e2941": {
+      "text": "跑道一八左。",
+      "recognized": "跑道一八左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "5d2873ecd9a81aa599f2486631134ac02fe29113beb16878b5926a0d435f33d6"
+    },
+    "7bdd61c84c386938cff58ba1": {
+      "text": "跑道一八右。",
+      "recognized": "跑道一八右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "d80d82331890c9506542862ac51f40dd93a7de174c778925880465e75231942b"
+    },
+    "6148ab41ca5a6b7ecb48d95b": {
+      "text": "跑道一九右。",
+      "recognized": "跑道一九右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "9494db743264c21224b8116a7e29c1f0af25bd05a75034cb4f86297161430a17"
+    },
+    "2a7270f175a335e6293cfe79": {
+      "text": "跑道二零中。",
+      "recognized": "跑道二零中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "e583fbbe71d1aa75cb5ae2a43987bd9f054b2d10d939ec0080004c93719de4dc"
+    },
+    "4de825754d10cfa1ab1a9336": {
+      "text": "跑道二零左。",
+      "recognized": "跑道二零左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "0bdf4b317b1b59f991f1b2d16128f93f785d34780a98e6f38d6b00e8550ac6bb"
+    },
+    "08df34dcd81402b2adadb2a9": {
+      "text": "跑道二零右。",
+      "recognized": "跑道二零右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "c0962af8d80fa3bacadf624cce42c550bc91d1e62e6e6f6f8ee74b2fced0d622"
+    },
+    "57ef60323a714271d188f1f2": {
+      "text": "跑道二二。",
+      "recognized": "跑道二二。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "20bac3f4f3928721d7ea5b43099d4783e0a4048a2d17bf255eb8d1e88a3420a3"
+    },
+    "15abdd7962ad3565eb561940": {
+      "text": "跑道二二左。",
+      "recognized": "跑道二二左。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "2524eefd0ddc396a35fd3e830995cf70b8f351555754c9093442e8f657b37112"
+    },
+    "2ddfb8a04c582aa3662e82a8": {
+      "text": "跑道二二右。",
+      "recognized": "跑道二二右。",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "ad1a25a2f057fcf7d1316efd382fd9028b276d27c86bb5c6c046a97ac6a1a78b"
+    },
+    "99acbd7b7d5ab6b6d7d5e38d": {
+      "text": "跑道二四。",
+      "recognized": "跑道二四。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "08a2982ff82c9d789385355a8970a0a1768364abc9bb25a31d677663abc3748a"
+    },
+    "15e7f06bee7bdbc0df195f6c": {
+      "text": "跑道二四左。",
+      "recognized": "跑道二四左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "ab78dd6e013a94fb1bfe9cca571036bace87b46c6a8d19c564adb2aad5f369c3"
+    },
+    "abdb47c665ead647f4133145": {
+      "text": "跑道二四右。",
+      "recognized": "跑道二四右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "c714379454bf7ae4157a3d53a786ce0dafdd53d23a6886a922c5c5952afbca43"
+    },
+    "f22e88eb777b13851340722e": {
+      "text": "跑道二五。",
+      "recognized": "跑道二五。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "1281318a1b854e7b47f52dfbf7d80a5f6e792aa54c10df11f10f1d895ced2460"
+    },
+    "ee93024adcc99c464112abda": {
+      "text": "跑道二五左。",
+      "recognized": "跑道二五左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "bcfb4c56fc6fa4fed891c851b971331383fdc6413d70e1d4ee019ad5b1f9db15"
+    },
+    "5d7419748c58bd96455e719e": {
+      "text": "跑道二五右。",
+      "recognized": "跑道二五右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "d83400720fd44fe73bd71412a05fde1dbb07646636083835b0aa23e6a99e851e"
+    },
+    "117a92197ce074e4896a0ea7": {
+      "text": "跑道二九右。",
+      "recognized": "跑道二九右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "e538ad95b44137838508e793b2cb9618e465ffe5f637377a5c549e1d937dedd9"
+    },
+    "39d5250dcd5d9fa84707975b": {
+      "text": "跑道三一。",
+      "recognized": "跑道三一。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "55f1b45540bed64cbbb7f2a97694ceba12aca24b631c012b52cd1eda7d6877c7"
+    },
+    "d9c3bcd11bfd72deef76fcd7": {
+      "text": "跑道三一左。",
+      "recognized": "跑道三一左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "065f5b23eeb00e433b05bcfc28d23685848a3a500893c86f6a7457fee6c8c874"
+    },
+    "3e944308dad013c926e70f73": {
+      "text": "跑道三一右。",
+      "recognized": "跑道三一右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "260961dee84cee2adbecbc05c13b3e05cc09870e9ba6e708c4acaf1e7117438d"
+    },
+    "c74c059107b18eb4d0e08839": {
+      "text": "跑道三三。",
+      "recognized": "跑道三三。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "d2369285f2ef9a3cbe618387565412da7e0ca5fde8a7d8f471570b2aa01c6248"
+    },
+    "ad847e864beb648293365117": {
+      "text": "跑道三四左。",
+      "recognized": "跑道三四左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "ee4a8459ed56c3e9dd49a5e4032973d712075cb393d5fd7e04d94d494d223c3b"
+    },
+    "47cc7cb87365eeea28cce33d": {
+      "text": "跑道三四右。",
+      "recognized": "跑道三四右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "938a5270907a5aa81c72f449d891df3c6ddeee0fef91654cf79a08b1df0b5f4f"
+    },
+    "9a890968ec809870a3efd632": {
+      "text": "跑道三五左。",
+      "recognized": "跑道三五左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "a54eff5881b7e80c838283a5edc9f9f75139430bab80ac9cc4546782cfc4ecec"
+    },
+    "b99263aac3ef0960e635df94": {
+      "text": "跑道三五右。",
+      "recognized": "跑道三五右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "8da4d0f824b862038bb6750e4e530600ea69ede6e7f12f7e861836c094fe56e6"
+    },
+    "6227d84ea412040ca4630e2c": {
+      "text": "跑道三六左。",
+      "recognized": "跑道三六左。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "8074afcfa2e2966bf701fd9c5869f94e2daf7b2909c2b7729022b68ab816140c"
+    },
+    "27491c3b17bfa22ab578f933": {
+      "text": "跑道三六右。",
+      "recognized": "跑道三六右。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "56a0992e32f1971366f8907fb6339e168d32d0b41e8a76a2e8cf146c5a979437"
+    },
+    "0396d6e68847572788145ea2": {
+      "text": "Taxi via the marked route. Holding short.",
+      "recognized": " Taxi via the marked route. Holding short.",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "48c41d86a2c2585d386164d2e2936edc58114203aa2df7f843bec6b17db91ea6"
+    },
+    "5ab2608f428e4bc56c95fa42": {
+      "text": "Stopped at the runway holding point.",
+      "recognized": " Stopped at the runway holding point.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "5c6b088c81739eae090627a97a26e059d161703d94a50757ad6a47d2d1618bc6"
+    },
+    "65c25e8fa025d76d6c00f7a7": {
+      "text": "Line up and wait.",
+      "recognized": " Line up and wait.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "559a0c8c85eb949157e23556086a3e8764f1d9e29bef139003478cd41d990201"
+    },
+    "6c79b6a329e7e507ee0d3d1f": {
+      "text": "Approaching the runway.",
+      "recognized": " Approaching the runway.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "48bf576552a167a710119f231c049883c9b07faed9e2de5dea17f21e503da88e"
+    },
+    "0ba6cd346466bcfacc872c6c": {
+      "text": "Left turn for another approach.",
+      "recognized": " Left turn for another approach.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "549b832450978b52004ae3ebb55a075f0f77ca2c9a18f5452fc8c501071fac2d"
+    },
+    "9a7810ee84d5ffb5d0a67f83": {
+      "text": "On final.",
+      "recognized": " On final.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "670a52181ee7f2aef93fd7aed79a3ef1aae7e797cd20489e04d258026231e530"
+    },
+    "c07bc23fcfdd2e296041ecb1": {
+      "text": "On base.",
+      "recognized": " On base.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "e7b19311bb66caba26e6bf6cfffc6bc3ee429d2335c8372e6fca0080f3889bf8"
+    },
+    "37a3b49c23a27dc2e407328d": {
+      "text": "Runway zero one left.",
+      "recognized": " Runway zero one left.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "f9f0cf8bf4791389d58265497ed6f58d5e88dceeb2299b18f512e70b8b9566c0"
+    },
+    "62ecf399fc4c405efdfc302e": {
+      "text": "Runway zero two center.",
+      "recognized": " Runway zero two center.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "9320e1a89d2b99a607773cb24f7c03a7556fe6e9a0b2fc7c35a04238cf43fb41"
+    },
+    "b63c3129baa7b498235b1659": {
+      "text": "Runway zero four left.",
+      "recognized": " Runway zero four left.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "657cf9f6c2c79272d9d8005f3a372a86266bb0b043c509aafebe45ad29455ac5"
+    },
+    "179b2aff6c0424c241893272": {
+      "text": "Runway zero four right.",
+      "recognized": " Runway zero four right.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "ef108c0cd33accfac246e119f03ffebebec52238077054f74c87aa4c0acac31e"
+    },
+    "ec8762942af7563dbcb27c53": {
+      "text": "Runway zero six.",
+      "recognized": " Runway zero six.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "ef1a21ed9cf0e165070d053adbf7109af574640cfa7f15756d71586537b062a3"
+    },
+    "b40fd320228e978e3cc3a05c": {
+      "text": "Runway zero six left.",
+      "recognized": " Runway zero six left.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "1ba5969a7f79c47e8ffa7c2a6aef922e32492957635331c4bc06e6110e654d30"
+    },
+    "36081434e9bc1d39751f1d07": {
+      "text": "Runway zero seven left.",
+      "recognized": " Runway zero seven left.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "d69b6bdb3930eac87851dcd2fd0ae0baf1dfcbf04f4021514f134c0551ab15e1"
+    },
+    "ceb256db6a62c44fde95d888": {
+      "text": "Runway zero seven right.",
+      "recognized": " Runway zero seven right.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "13b05289db8e1ed36ed5dfa767c6191788cc42154909c4edc636a74d96091231"
+    },
+    "7d8d31d1d9855acbe3e51ec3": {
+      "text": "Runway one one left.",
+      "recognized": " Runway one one left.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "cf4b9d7c5b2317554bbee3d21842acb18b0de35a1b447e54011ba4cd67084350"
+    },
+    "a8ec3560f172e9daaddd79b6": {
+      "text": "Runway one three.",
+      "recognized": " Runway one three.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "54a9fa6bbecf350369f7dcffe8c4e0822cc1ccde48016664a444f47e080c1231"
+    },
+    "1619ac30dc91a86f2fd4d690": {
+      "text": "Runway one three left.",
+      "recognized": " Runway one three left.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "a56eae42a2655cb642e9193eed44eef89b86fca48c417be6cef81c5bfab74a03"
+    },
+    "96a394b7561ba5ad5be04ea8": {
+      "text": "Runway one three right.",
+      "recognized": " Runway one three right.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "423d50f6e8b6044bd1046706dcd98233b39edcd04ac621105f44889dd50e36b3"
+    },
+    "8c09fd78d086f3142576fd28": {
+      "text": "Runway one five.",
+      "recognized": " Runway one five.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "1dca6877a44be4b0400312886cb4fc9af3f9950b62099ab4e2b027e1971bfe52"
+    },
+    "c8fe142cf7798ad14896e269": {
+      "text": "Runway one six left.",
+      "recognized": " Runway one six left.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "4fd81cd516298bd0e50f930469684625b295313679750afa9769248aea17a857"
+    },
+    "cdccde389c5ce28bc67d8100": {
+      "text": "Runway one six right.",
+      "recognized": " Runway one six right.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "88872f92dec3e0ebe83bc21cb0bce48142bacf00a7d423f10a4be1215e5402c8"
+    },
+    "f655c87b8049d7bf39c54b66": {
+      "text": "Runway one eight left.",
+      "recognized": " Runway one eight left.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "fabecd9b5b96b2b563bf314f2d9488a20a56f543aa71c645442c320f36814b03"
+    },
+    "ade5c76cb6120738d16065ca": {
+      "text": "Runway one nine right.",
+      "recognized": " Runway one nine right.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "6949cc6df31122da95582bcef912e3a541791ec54850eeee785eb66b6b56baf0"
+    },
+    "89398f90e875833b81e367a5": {
+      "text": "Runway two zero center.",
+      "recognized": " Runway two zero center.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "9c0f35aa281c79d107242ca99f9ef1e65dfe0319fddbced5dbce2457590eddc0"
+    },
+    "f628f8da63f0367dc44453c8": {
+      "text": "Runway two zero left.",
+      "recognized": " Runway two zero left.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "36e0d0752d34424e65c751d8db335975225b4105742436a209b2ee96654bf2de"
+    },
+    "11ff872705b27c1baa5df21b": {
+      "text": "Runway two zero right.",
+      "recognized": " Runway two zero right.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "ea648eb966829e91fa0de9399b10ad0c5b545c71ddb72284ae38dccf159aa0ef"
+    },
+    "52a127b6d2624f4c5affd7e9": {
+      "text": "Runway two two.",
+      "recognized": " Runway two two.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "7878be100d2762a288a30a78ecc124cc28a0c68c3fb159f7332d0a0baf9b5947"
+    },
+    "307fe7a4d47b8fbc134cd1e2": {
+      "text": "Runway two two left.",
+      "recognized": " Runway two two left.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "29fe7644e49e48611fd1efa13881363848d01ef9e41443c3a143b9ac97e59431"
+    },
+    "b097d50263326ee15f4ecccb": {
+      "text": "Runway two four.",
+      "recognized": " Runway two four.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "a83401b5519497caeb4af21a02fd846d7f13c30f4e27e63b6d4d7070e7a3685b"
+    },
+    "fe82d1e0683c221bc925e22c": {
+      "text": "Runway two four left.",
+      "recognized": " Runway two four left.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "050780eac164f5eebcc10887144c94ebe5ae58d5cb6ccb46881e10ade196ee75"
+    },
+    "2387436b0051dc687c332d1a": {
+      "text": "Runway two four right.",
+      "recognized": " Runway two four right.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "f200f94d221e14387d098704d3ed024bca39fd08497dae931c90de62af6ac95a"
+    },
+    "f66c42a8ac1bfa276980768c": {
+      "text": "Runway two five.",
+      "recognized": " Runway two five.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "ae14c83bd90f516e7c3c31dcc7b96025df595b38444701f5e298be2cf804b548"
+    },
+    "4250b650f9f251dc888fe4d0": {
+      "text": "Runway two five left.",
+      "recognized": " Runway two five left.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "079743631ebeaad285db078c02b5ed794937f117b27da65cf40aeb23a88e6089"
+    },
+    "5b8f9081fb9371b36cbf3fc6": {
+      "text": "Runway two nine right.",
+      "recognized": " Runway two nine right.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "4561c7805f91860d2d5adfa17da3d963e51910f0a69ac7700aebc22c5d9038b9"
+    },
+    "1ceba64bce52e1f34bd2e3c8": {
+      "text": "Runway three one.",
+      "recognized": " Runway three one.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "dd369b6a65c060d1e47826f4b08e36d9eae5647bc774da8c17d9423eb4eea8ab"
+    },
+    "9e02f319ab11c5f7fe76c82b": {
+      "text": "Runway three one left.",
+      "recognized": " Runway three one left.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "ced2a70822f0e3f3cfe41197c1b5f32022b142b500c7950aaba7d8bc5c3f2755"
+    },
+    "0fe8b07b0c91360d014ca066": {
+      "text": "Runway three one right.",
+      "recognized": " Runway three one right.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "553e7dcccfffae72aba8efa610f42783e264392179c2941c9161618e22726b27"
+    },
+    "fddeb63d12f43e84db182f8c": {
+      "text": "Runway three three.",
+      "recognized": " Runway three three.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "da21430d3c4bc2581f2bac79654982363ff6ea424680fcbe25335b3fd9e18a52"
+    },
+    "c0e3b144c3aee7630b0260db": {
+      "text": "Runway three four left.",
+      "recognized": " Runway three four left.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "0b538ebf7e0c60ead5bcc48570c71b5305053e0dc008684e48718183ea887dd3"
+    },
+    "29a4bb9859cfc8651bd330ca": {
+      "text": "Runway three four right.",
+      "recognized": " Runway three four right.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "de94c2fea34d13e61c52d2d9d4accb88d579f264fa78f0046957a3b25f5963df"
+    },
+    "4b3202edd0f5fae55ab3d80e": {
+      "text": "Runway three five left.",
+      "recognized": " Runway three five left.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "676cc5aaa20e213a42c8ef7bb8e1a2a62a6fc7cd7a207884e80ac1a2035ea84e"
+    },
+    "b4fc431e85d354fced65829a": {
+      "text": "Runway three five right.",
+      "recognized": " Runway three five right.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "a562f55cfe393a51abfbeb9cc2853f9a4b284d742717bd5fbc49bacbbd17f4ab"
+    },
+    "3de69e75893f4dbb3a6cb504": {
+      "text": "Runway three six left.",
+      "recognized": " Runway three six left.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "d293c0f4436f1218207ceb4cff21bb6ac8c6a04775619dbc1694cf73e145f5ad"
+    },
+    "5c409d00f6962840e602c372": {
+      "text": "Runway three six right.",
+      "recognized": " Runway three six right.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "8f2dd1ff3301db857bf983a1cfc7d364647674b1451ac2be4cb94f93ee7d79ce"
+    },
+    "6b64ebb0be14b5825697e10c": {
+      "text": "Taxi via the marked route. Hold short.",
+      "recognized": " Taxi via the marked route. Hold short.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "11c84fd95440b298e4702a0c293569d19093580281a6e1c14c5897278c308a9f"
+    },
+    "650a9e72c3e716f85643aa3a": {
+      "text": "Continue approach. Check speed and configuration.",
+      "recognized": " Continue approach. Check speed and configuration.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "c54888eec07307f5299be8c036ee0b5374b5e481f89959dbe938bf86c8ef034f"
+    },
+    "8b7806eeb9ac2340bc8196c1": {
+      "text": "Turn left following navigation for another approach.",
+      "recognized": " Turn left following navigation for another approach.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "70a63cc69675bcd1d86f1d5c48d5fe6829de26574c0e7d1071b8d8bdec23947d"
+    },
+    "151260b94615df9df80b3aba": {
+      "text": "Runway zero one left.",
+      "recognized": " Runway zero one left.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "f91c0e567cfa6f079d38c3e02e5a58899233cafd93ad2ac48dfd82277fcb1e7b"
+    },
+    "696a212e25d555d1b04f7739": {
+      "text": "Runway zero two center.",
+      "recognized": " Runway zero two center.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "19aa1df621a54b64d4af1b8f28f1ca60d1d3e34a06c93bbbd69df9474e96f1f3"
+    },
+    "fbae27967b34c351746b6509": {
+      "text": "Runway zero four left.",
+      "recognized": " Runway zero four left.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "fdbfbb296e02e6a120805ccacf6cf42c7ccd7ce2c911ad777efe39e3ff9b3cff"
+    },
+    "b531fd54da673a2c06f1f2a4": {
+      "text": "Runway zero four right.",
+      "recognized": " Runway zero four right.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "cd5b4b48807d42c99e8958037cda5612e16c006f2482998adbfec72cc3ecae25"
+    },
+    "01c5b6473e7689767a69eb44": {
+      "text": "Runway zero six.",
+      "recognized": " Runway zero six.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "b5827575c33b6bcc0eba079debd1d19083ec5b7f2e7c3c32332f53ea9f41af32"
+    },
+    "6bca2b53f4fd4b842c3a7be9": {
+      "text": "Runway zero six left.",
+      "recognized": " Runway zero six left.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "aa0e24fa15b1c2e06106ee4e1059a518f829d47d663ccf78b9e15d9fe740e738"
+    },
+    "7ece92ca9b4e3bef4490ae2b": {
+      "text": "Runway zero seven left.",
+      "recognized": " Runway zero seven left.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "fa2a064b51f4c01d655e7c54610b1ab0927e6f7deda79045ff6ca5197fbe263b"
+    },
+    "9fc17b1cb890e962af9f583e": {
+      "text": "Runway zero seven right.",
+      "recognized": " Runway zero seven right.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "bbe49249a8d496025e044db5efa3e1482ce21705b7ffcb5eab776b87e0a42950"
+    },
+    "7e3bf19ceac85962eaf44bbb": {
+      "text": "Runway one one left.",
+      "recognized": " Runway one one left.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "a60661a33e4805ccb8aff4989ee21f36d565d225303cdb8b8417a51c564744f6"
+    },
+    "01fa899dc429866fffb205e3": {
+      "text": "Runway one three.",
+      "recognized": " Runway one three.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "ee3f5bc24fcb4ed39717c2456ffbf608b3c6f46be74ff3080f059fd3748fe97e"
+    },
+    "3e804d02e7047b43d7ef8e4a": {
+      "text": "Runway one three left.",
+      "recognized": " Runway one three left.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "5982786972d3bdffbcd7e77d39883d3cf87e5c25fc8351672e00ac439aa384d1"
+    },
+    "615cc1c938a0b8c07863e758": {
+      "text": "Runway one three right.",
+      "recognized": " Runway one three right.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "9ac391563172640a90364006f1b702506c0d7344ef98813153e58c727d66fbf0"
+    },
+    "0de3c27b6ddf45707f6692a2": {
+      "text": "Runway one five.",
+      "recognized": " Runway one five.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "da0227212e5121337673bf1eaa0cf6949ccecb3959b2970543829c3cf767b439"
+    },
+    "4017dad2809329676fbc8108": {
+      "text": "Runway one six left.",
+      "recognized": " Runway one six left.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "5300594aab771626ad30814a3045c44812f481f2bd5c0cb2afde993932e40c1b"
+    },
+    "689ec60f334d206fe024d2df": {
+      "text": "Runway one six right.",
+      "recognized": " Runway one six right.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "f4e0b64c6fe4f14969bfe4e8aee51acd02f3f2d49e25800029e154d678b7c6ff"
+    },
+    "2f44c83ba6bcc12185342dde": {
+      "text": "Runway one eight left.",
+      "recognized": " Runway one eight left.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "9163e6ad71abc298c8f4c15116c858175f6d873cee480a6b63fe3ac1fe4dfbc0"
+    },
+    "e566c0ff3bbe1bc77672e17b": {
+      "text": "Runway one nine right.",
+      "recognized": " Runway one nine right.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "2ecad7559876ca7de1e269fa780b28bc85d0f5b7e25f6fd8f310195f793144da"
+    },
+    "bd8b081c2d879bb59ec2db7d": {
+      "text": "Runway two zero center.",
+      "recognized": " Runway two zero center.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "b5aae0cf8d1e9392adf363fe8033e38b91527d56ab415c774418ce1d2c83e725"
+    },
+    "15009d189b11ed02ae396506": {
+      "text": "Runway two zero left.",
+      "recognized": " Runway two zero left.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "ae38365ef960cb4d10da363175cc06f54b91f02e52fe92ea1b39ceba06df5283"
+    },
+    "6c712069f927e27585d88c73": {
+      "text": "Runway two zero right.",
+      "recognized": " Runway two zero right.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "e1ec1e67903a70d51a5eac649a9aaf4bc94be4f415907e53a77bb9cde9e5924a"
+    },
+    "7b3bda4b3f731c5a18962f48": {
+      "text": "Runway two two.",
+      "recognized": " Runway two two.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "949b0f1766f4b176c8679382f2086ff0ebfd0bd68da164ec3d8fdbcbfa21c237"
+    },
+    "d52f9201203fce3847a5155f": {
+      "text": "Runway two two left.",
+      "recognized": " Runway two two left.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "d4fc5cd1c4c9e47e4735f72a3594df041fab9bcce579f4b27c368c50f9d5b3d9"
+    },
+    "79e64e47b208a910c01823a2": {
+      "text": "Runway two four.",
+      "recognized": " Runway two four.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "6e1f396ff4ec649a8214b9ebdc0ba111ea3cbd3083a34e822c61f89c2241e262"
+    },
+    "14e6743dd5077195c3953a7f": {
+      "text": "Runway two four left.",
+      "recognized": " Runway two four left.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "d2c72cfe78da73a74ba8f8c4e76db9194e2ac2ef5d4dd4966a8825fd89f7932e"
+    },
+    "1077ce9a8bb0cbc7e4901ec3": {
+      "text": "Runway two four right.",
+      "recognized": " Runway two four right.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "1a1ff345e4357d78ca3a1aef501c7bce87b118d6ff0edbcd3642a963cda184ca"
+    },
+    "e709f5eae87a75c5d55d2188": {
+      "text": "Runway two five.",
+      "recognized": " Runway two five.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "42ee20ea34bdaab985fd3dc8eabe1ff461e01f3315a661a1c4d4b6342ac95482"
+    },
+    "2453ff93a4fb637293f46779": {
+      "text": "Runway two five left.",
+      "recognized": " Runway two five left.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "c25587d5351c30adcd1fc64344a529c64434d7e18a69d0df675a172fb3a79710"
+    },
+    "c4d17399bdcdb6e9f040abbb": {
+      "text": "Runway two nine right.",
+      "recognized": " Runway two nine right.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "15334afe84525685522498b87528def21b37dad9a9a71c9d44e104a7aff614fc"
+    },
+    "37af749068b298eb643881e5": {
+      "text": "Runway three one.",
+      "recognized": " Runway three one.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "a12a8f2bcb7328c56a777363a4a52110b7fbecb448eb0d694cc58b48d32dfd0e"
+    },
+    "42225eb77aceec21af46512f": {
+      "text": "Runway three one left.",
+      "recognized": " Runway three one left.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "eac13bfc542a8fccc5d72ed4320bab3a4d695b4d582d774fc1ccaec7b6d393ba"
+    },
+    "6b86083eb9b009dd889b5993": {
+      "text": "Runway three one right.",
+      "recognized": " Runway three one right.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "28d7bdc33b8b38f91a845fecf7c6623a73f5cd4fc65a894bc306a02f08e79dcf"
+    },
+    "c8d3d92e4501a6e187a45b05": {
+      "text": "Runway three three.",
+      "recognized": " Runway three three",
+      "model": "base",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "b5464bcbbc12ea29e3cb89036ede0bf7b7db243753a556ba2fbee7a150dfd2af"
+    },
+    "c2422b1fd354b120180aeef5": {
+      "text": "Runway three four left.",
+      "recognized": " Runway three four left.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "d6f738af81eee8e764769b020b4fedb6f7e187dfbd5a4c3925219c0b96b3c58e"
+    },
+    "17a85d440a17ffec3fda24a7": {
+      "text": "Runway three four right.",
+      "recognized": " Runway three four right.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "f03b587a5d8125a94d3cb4913bc41522d069ac52517265502b7c82f0536f5434"
+    },
+    "b989ee9da276d32abded98e1": {
+      "text": "Runway three five left.",
+      "recognized": " Runway three five left.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "849279a6f3c72f0243d67c0c8786ae4e687dfc84335188fd26ae560f54eb5625"
+    },
+    "2cb3a2b59bf5c493eb7df033": {
+      "text": "Runway three five right.",
+      "recognized": " Runway three five right.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "a14b57841ce4bd762ee98c369c56db5c1e5e194907a8c78aac96184ad58d1242"
+    },
+    "12f9494dd99b87be57cc330d": {
+      "text": "Runway three six left.",
+      "recognized": " Runway three six left.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "c93306ec94f6b87422fee179cb7f25cdf14e080aabbd9fc9e0bfe26c50c5c78f"
+    },
+    "1ee982533569c8c79f01954a": {
+      "text": "Runway three six right.",
+      "recognized": " Runway three six right.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "4a1b17bee11db414cb74aa0d70a66c7dd90ee7b1704f18630f47b36f28f538af"
+    }
+  },
+  "reviewType": "automated-complete-utterance-content-audit",
+  "engine": "local faster-whisper tiny/base"
+}

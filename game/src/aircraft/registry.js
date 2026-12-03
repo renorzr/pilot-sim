@@ -1,3 +1,4 @@
+import a319 from './definitions/a319.json' with {type:'json'};
 import a320 from './definitions/a320.json' with {type:'json'};
 import a380 from './definitions/a380.json' with {type:'json'};
 import {AIRCRAFT_ADAPTERS} from './adapter-ids.js';
@@ -18,6 +19,8 @@ export function validateAircraftDefinition(d){
  for(const i of [...f.allowedLandingConfigurations,...f.landingConfigurations,f.defaultLandingConfiguration])if(!Number.isInteger(i)||i<0||i>=n)throw new Error('Invalid aircraft landing configuration');
  if(!Object.values(AIRCRAFT_ADAPTERS.controls).includes(d.controls?.law)||!Object.values(AIRCRAFT_ADAPTERS.thrust).includes(d.thrust?.law)||!Object.values(AIRCRAFT_ADAPTERS.cockpit).includes(d.cockpit?.adapter))throw new Error('Unsupported aircraft system adapter');
  for(const k of ['pitchCommandRate','rollCommandRate','pitchTimeConstant','rollTimeConstant'])positive(d.controls[k],'control '+k);
+ for(const key of ['maxIasKt','maxMach','maxG','extendedMaxG'])positive(d.envelope?.[key],'envelope '+key);
+ if(!Number.isFinite(d.envelope.minG)||!Number.isFinite(d.envelope.extendedMinG)||d.envelope.minG>=d.envelope.maxG||d.envelope.extendedMinG>=d.envelope.extendedMaxG)throw new Error('Invalid aircraft load envelope');
  positive(f.rate,'flap rate');positive(d.gear?.rate,'gear rate');positive(d.operations?.defaultMassTonnes,'default mass');
  const detents=d.thrust.detents;if(!detents?.length||new Set(detents.map(t=>t.id)).size!==detents.length||detents.some(t=>!Number.isFinite(t.value)||t.value<0||t.value>1))throw new Error('Invalid aircraft thrust detents');
  if(!d.geometry?.contacts?.main?.length||!d.geometry?.contacts?.water?.length||!d.geometry.cockpitEye)throw new Error('Missing aircraft contact geometry');
@@ -39,7 +42,7 @@ export function createAircraftRegistry(definitions){
 }
 // Missing identities in old checkpoints/recordings always mean original A320
 // version 1, even if a future release changes the menu's default aircraft.
-export const aircraftRegistry=createAircraftRegistry([a320,a380]);
+export const aircraftRegistry=createAircraftRegistry([a320,a380,a319]);
 export const aircraftDefinition=subject=>aircraftRegistry.resolve(subject);
 export const DEFAULT_DEFINITION=aircraftDefinition();
 export const flapLabels=s=>aircraftDefinition(s).flaps.labels;

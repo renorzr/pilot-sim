@@ -14,7 +14,7 @@ export function stepDynamics(s,dt){
  const assist=s.controls.rudderAssist&&Math.abs(s.controls.rudder)<.02?clamp(-engineMoment/Math.max(rudderGain,1)-a.beta*2,-.8,.8):0;
  const rudder=clamp(s.controls.rudder+assist,-1,1);
  s.controls.rudderApplied=rudder;
- const lift=s.airborne||!s.spoilersDeployed?a.lift:a.lift*.12;
+ const lift=s.airborne||!s.spoilersDeployed?a.lift:a.lift*(.12+.65*(1-(s.systems.spoilerEffectiveness??1)));
  const side=a.q*d.airframe.wingArea*(.8*a.beta-.04*rudder);
  const force={x:thrust*cp*heading.x-a.drag*airUnit.x,y:thrust*sp-a.drag*airUnit.y-m*G,z:thrust*cp*heading.z-a.drag*airUnit.z};
  for(const axis of ['x','y','z'])force[axis]+=lift*(up[axis]*Math.cos(s.roll)+airRight[axis]*Math.sin(s.roll))+side*airRight[axis];
@@ -33,8 +33,8 @@ export function stepDynamics(s,dt){
   s.yawRate+=(desired-s.yawRate)*smooth(dt,.15)+yawAccel*dt;
   s.yaw+=s.yawRate*dt;
   s.spoilersDeployed=s.landed&&!s.goAround&&s.spoilersArmed&&(s.throttle<.025||s.reverse);
-  s.autoBrakeActive=s.landed&&s.spoilersDeployed&&s.autoBrake!=='OFF'&&!s.brake;
-  const brake=s.brake?6:s.autoBrakeActive?(s.autoBrake==='MED'?3:1.8):0;
+  s.autoBrakeActive=!s.systems.autoBrakeUnavailable&&s.landed&&s.spoilersDeployed&&s.autoBrake!=='OFF'&&!s.brake;
+  const brake=(s.brake?6:s.autoBrakeActive?(s.autoBrake==='MED'?3:1.8):0)*(s.systems.brakeEffectiveness??1)*(1-(s.flightEnvelope?.damage.gear??0)*.65);
   const normal=Math.max(.15*m*G,m*G-Math.max(0,lift));
   const resistance=Math.min((brake+.25+ground*.006)*m,mu*normal);
   if(ground>.01){force.x-=resistance*s.velocity.x/ground;force.z-=resistance*s.velocity.z/ground;}

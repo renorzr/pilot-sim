@@ -1,0 +1,1 @@
+{"name":"pilot-sim-radio-review","private":true,"type":"module","scripts":{"start":"node server/main.mjs","test":"node --test tests/*.test.mjs"}}

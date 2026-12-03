@@ -1,3 +1,4 @@
+import {roadBridgeProfile} from '../regions/new-york-bridge.js';
 import {scenerySourceId,sceneryCacheId,validateSceneryFrame} from '../regions/scenery-source.js';
 import {siteUrl} from '../urls.js';
 import {lanePath,resampleRoadPath,roadPath,sampleRoadPath,TRAFFIC_PROFILES} from './road-data.js';
@@ -29,7 +30,7 @@ export async function loadRegionalTile(record,airport,cache,isCurrent=()=>true){
  if(!tile){if(!isCurrent())throw new DOMException('Regional load cancelled','AbortError');const r=await fetch(siteUrl(record.path)+'?v='+record.sha256.slice(0,12));if(!r.ok)throw Error('Regional road tile unavailable');blob=await r.blob();tile=await decode(blob);cache.put(namespace,key,blob);}return tile;
 }
 export function prepareRegionalRoute(record,airport,manifest,heightAt,{lazyLanes=false}={}){
- const points=record.points.map(([lon,lat,lift])=>{const p=airport.project(lon,lat);if(lift>0&&manifest.bridgeDeckReference==='airport')lift-=Math.min(0,heightAt(p.x,p.z));return[p.x,lift,p.z];}),path=resampleRoadPath(points,heightAt),raised=points.some(p=>p[1]>.05),bounds=[Infinity,Infinity,-Infinity,-Infinity];for(const p of points){bounds[0]=Math.min(bounds[0],p[0]);bounds[1]=Math.min(bounds[1],p[2]);bounds[2]=Math.max(bounds[2],p[0]);bounds[3]=Math.max(bounds[3],p[2]);}const {points:sourcePoints,...properties}=record;const road={...properties,path,raised,lanes:[],bounds,major:!['residential','unclassified','living_street','service'].includes(record.kind)},hand=manifest.drivingSide==='left'?-1:1,profile=TRAFFIC_PROFILES[record.kind];
+ const elevationProfile=roadBridgeProfile(record,airport),points=record.points.map(([lon,lat,lift])=>{const p=airport.project(lon,lat);if(lift>0&&manifest.bridgeDeckReference==='airport')lift-=Math.min(0,heightAt(p.x,p.z));return[p.x,lift,p.z];}),path=resampleRoadPath(points,heightAt,elevationProfile?.heights),raised=!!elevationProfile||points.some(p=>p[1]>.05),bounds=[Infinity,Infinity,-Infinity,-Infinity];for(const p of points){bounds[0]=Math.min(bounds[0],p[0]);bounds[1]=Math.min(bounds[1],p[2]);bounds[2]=Math.max(bounds[2],p[0]);bounds[3]=Math.max(bounds[3],p[2]);}const {points:sourcePoints,...properties}=record;const road={...properties,path,raised,elevationProfile:!!elevationProfile,suspension:!!elevationProfile?.suspension,lanes:[],bounds,major:!['residential','unclassified','living_street','service'].includes(record.kind)},hand=manifest.drivingSide==='left'?-1:1,profile=TRAFFIC_PROFILES[record.kind];
  road.ensureLanes=()=>{if(road.lanes.length)return;
  for(const reverse of road.oneway===-1?[true]:road.oneway===1?[false]:[false,true]){
   const count=reverse&&!road.oneway?road.backward:road.forward;

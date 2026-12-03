@@ -1,6 +1,6 @@
 # Regional woodland scenery
 
-The six mapped airports share `woodland-data.js` and `woodland-world.js`.
+The eight mapped airports share `woodland-data.js` and `woodland-world.js`.
 This first pass covers source-mapped `natural=wood` and `landuse=forest` areas;
 individual street trees, garden trees and automatic planting across all green
 image pixels are outside this pass. Grass, farmland and scrub are not treated
@@ -86,3 +86,5 @@ geometry stays a renderer choice. This avoids a large first-load scan; source
 polygons remain a fallback and the normal build validates all packed identities.
 Rebuild with `node ops/build-nyc-tree-models.mjs` after updating the source metadata;
 Pillow supplies colour samples from the existing local NAIP images.
+
+Shuangliu supplies 1,050 mapped woods/forests and 25 mapped orchards from the pinned Sichuan 2026-11-30 PBF through `assets/cities/shuangliu/woodlands-v1.json`. Orchard coverage uses a declared 55% visual estimate. JFK/LGA retain the shared regional New York source and cache. See [Shuangliu notes](SHUANGLIU.md).

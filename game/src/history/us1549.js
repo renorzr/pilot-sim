@@ -1,3 +1,4 @@
+import {stepConfiguration} from '../sim/configuration.js';
 import {resolveAircraft} from '../aircraft/catalog.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
 import {US1549_PROFILE as P} from './us1549-profile.js';
@@ -10,7 +11,6 @@ import {centerControls,updateStick,stepAttitude} from '../sim/controls.js';
 import {stepDynamics} from '../sim/dynamics.js';
 import {beginWaterContact,sweptSurfaceContact,stepWaterDynamics,waterEntryQuality,probePosition} from '../sim/water-contact.js';
 import {sweptCityContact,predictCityObstacles} from '../terrain/city-obstacles.js';
-import {updateStallWarning} from '../sim/stall-warning.js';
 import {updateRadio,clearRadioEvents} from '../comms/radio.js';
 import {initializeHistoricalComms,updateHistoricalComms,historicalDecisionSpeech,historicalHandoverSpeech} from './comms.js';
 import {selectedHistoricalRunway,runwayKey,runwayGeometry,runwayInterceptHeading} from './navigation.js';
@@ -227,7 +227,7 @@ export function advanceHistorical(s,rawInput,dt,{emit=()=>{}}={}){
  const fd=!s.water?historicalPilotInput(s,{approach:historicalApproach(s)}):null;
  const input=h.controlSource==='copilot'?(s.water?{}:fd):rawInput;
  s.recordedInput=structuredClone(input);updateStick(s,input,dt);
- s.flapPosition=moveToward(s.flapPosition,s.flaps,dt*.22);s.gearPosition=moveToward(s.gearPosition,s.gear?1:0,dt*.15);
+ stepConfiguration(s,dt);
  stepEngines(s,historyReferenceSpeed(s)/KT,dt);
  if(h.alternate){alternateRollout(s,input,dt);updateHistoricalComms(s,dt);updateRadio(s);return s;}
  const previous={x:s.x,y:s.y,z:s.z,pitch:s.pitch,roll:s.roll,yaw:s.yaw,gearPosition:s.gearPosition,velocity:{...s.velocity}};
@@ -261,7 +261,7 @@ export function advanceHistorical(s,rawInput,dt,{emit=()=>{}}={}){
    }else failHistory(s,impact.obstacleKind==='ship'?'撞击船只':impact.type==='building'?'撞击建筑或桥梁':'撞击地面');
   }
   if(h.controlSource==='player'){h.manualSeconds+=dt;h.energyError+=Math.max(0,Math.abs(s.speed*KT-historyReferenceSpeed(s,{approach:historicalApproach(s)}))-5)*dt;}
-  h.airborneSeconds+=dt;updateStallWarning(s,dt,emit);
+  h.airborneSeconds+=dt;
   if(!s.water&&!s.result)historicalAwareness(s,emit);
  }
  updateHistoricalComms(s,dt);updateRadio(s);return s;

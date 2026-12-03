@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "profile": "subjective-silence-chaos-cockpit-v1",
+  "clips": {
+    "zh": {
+      "wake": {
+        "path": "assets/radio/sichuan/zh/incapacitation-wake-9c50affbe58d1d3b.mp3",
+        "sha256": "9c50affbe58d1d3b4759382c1aaa404a8e3fd3d0f523508febb97a7071131f78",
+        "bytes": 76653,
+        "duration": 9.552,
+        "events": [],
+        "sources": [
+          {
+            "path": "assets/radio/sichuan/zh/failure-call-e8430e34887b06f3.mp3",
+            "at": 1.55,
+            "profile": "muffled-radio"
+          },
+          {
+            "path": "assets/radio/sichuan/zh/injury-f858bb39bdea7bf7.mp3",
+            "at": 2.8,
+            "profile": "muffled-radio"
+          },
+          {
+            "path": "assets/radio/failure/zh-land-dispatch-a-8b365747ab825ea5.mp3",
+            "at": 3.1,
+            "profile": "unintelligible-fragment"
+          },
+          {
+            "path": "assets/radio/sichuan/zh/handover-e4f0c9c074713fe6.mp3",
+            "at": 4.8,
+            "profile": "clear-current-crew"
+          }
+        ],
+        "silenceUntil": 1.15
+      },
+      "lost": {
+        "path": "assets/radio/sichuan/zh/incapacitation-lost-eb566e69cc6edfc2.mp3",
+        "sha256": "eb566e69cc6edfc2181e87220456cea6f3cd3aea6f3c1d42e272b87b1a597a8e",
+        "bytes": 76653,
+        "duration": 9.552,
+        "events": [],
+        "sources": [
+          {
+            "path": "assets/radio/sichuan/zh/failure-call-e8430e34887b06f3.mp3",
+            "at": 1.55,
+            "profile": "muffled-radio"
+          },
+          {
+            "path": "assets/radio/sichuan/zh/injury-f858bb39bdea7bf7.mp3",
+            "at": 2.8,
+            "profile": "muffled-radio"
+          },
+          {
+            "path": "assets/radio/failure/zh-land-dispatch-a-8b365747ab825ea5.mp3",
+            "at": 3.1,
+            "profile": "unintelligible-fragment"
+          }
+        ],
+        "silenceUntil": 1.15
+      }
+    },
+    "en": {
+      "wake": {
+        "path": "assets/radio/sichuan/en/incapacitation-wake-244070cebe3b5e45.mp3",
+        "sha256": "244070cebe3b5e456a998656138974d187085470c05a1b31ae9af9c7b4145d43",
+        "bytes": 76653,
+        "duration": 9.552,
+        "events": [],
+        "sources": [
+          {
+            "path": "assets/radio/sichuan/en/failure-call-7453c7494498ce73.mp3",
+            "at": 1.55,
+            "profile": "muffled-radio"
+          },
+          {
+            "path": "assets/radio/sichuan/en/injury-fc4b5244f3b4f239.mp3",
+            "at": 2.8,
+            "profile": "muffled-radio"
+          },
+          {
+            "path": "assets/radio/failure/en-land-dispatch-a-ddf0a09059eaeb83.mp3",
+            "at": 3.1,
+            "profile": "unintelligible-fragment"
+          },
+          {
+            "path": "assets/radio/sichuan/en/handover-f62d737254660026.mp3",
+            "at": 4.8,
+            "profile": "clear-current-crew"
+          }
+        ],
+        "silenceUntil": 1.15
+      },
+      "lost": {
+        "path": "assets/radio/sichuan/en/incapacitation-lost-885cece243b84172.mp3",
+        "sha256": "885cece243b841729f478bf899e078981e4a8cdf03650526323c6266263b76d2",
+        "bytes": 76653,
+        "duration": 9.552,
+        "events": [],
+        "sources": [
+          {
+            "path": "assets/radio/sichuan/en/failure-call-7453c7494498ce73.mp3",
+            "at": 1.55,
+            "profile": "muffled-radio"
+          },
+          {
+            "path": "assets/radio/sichuan/en/injury-fc4b5244f3b4f239.mp3",
+            "at": 2.8,
+            "profile": "muffled-radio"
+          },
+          {
+            "path": "assets/radio/failure/en-land-dispatch-a-ddf0a09059eaeb83.mp3",
+            "at": 3.1,
+            "profile": "unintelligible-fragment"
+          }
+        ],
+        "silenceUntil": 1.15
+      }
+    }
+  }
+}

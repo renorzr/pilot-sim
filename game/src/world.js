@@ -1,3 +1,5 @@
+import {createQf32Effects}from'./history/qf32/effects.js';
+import {buildNewYorkBridge} from './regions/new-york-bridge-world.js';
 import {airportShotContext} from './replay/shot-context.js';
 import {createReplayDetailLayer} from './replay/replay-details.js';
 import {createLoadingProgress}from './loading-progress.js';
@@ -27,11 +29,13 @@ import {createHistoricalEffects} from './history/effects.js';
 
 const rand = (seed) => { let n = seed; return () => { n = (n * 1664525 + 1013904223) >>> 0; return n / 4294967296; }; };
 
-export function createWorld(host, onReady, onError, airportId='training',onProgress=()=>{},{activate=true,shadowResolution=2048}={}) {
-  const airport=airportOf(airportId),realAirport=!!airport.data;
+export function createWorld(host, onReady, onError, airportId='training',onProgress=()=>{},{activate=true,shadowResolution=2048,aircraft:initialAircraft}={}) {
+  const airport=airportOf(airportId),airportKind=airport.baseAirportId||airport.id,realAirport=!!airport.data;
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    // Shanghai's shared city spans centimetre-separated airport surfaces and
+    // tens of kilometres. Ordinary depth loses those layers at distance.
+    renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: airport.region?.id==='shanghai', powerPreference: 'high-performance' });
   } catch {
     onError('当前浏览器无法启动 3D 画面，请开启硬件加速或换用支持 WebGL 2 的浏览器。');
     return { update() {}, dispose() {} };
@@ -44,15 +48,15 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
   const label=()=>renderer.domElement.setAttribute('aria-label',t('实时 3D 机场外景'));
   label();const stopLanguage=subscribeLanguage(label);
   const scene = new THREE.Scene();
-  const hasMappedCity=['lax','xiaoshan','changi','jfk','lga','kansai','daxing','us1549'].includes(airportId);
+  const hasMappedCity=['hongqiao','pudong','lax','xiaoshan','changi','jfk','lga','kansai','daxing','shuangliu','us1549'].includes(airportKind);
   let cityActive=activate;
-  let dirty = true, lastView = '',skyTexture=null,disposed=false,aircraft=null,aircraftReady=false,texturesReady=false,readyReported=false,lastAnimationTime=null,visualOffset=0,replayDetails=null,city=null,cityReady=!hasMappedCity,cityTerrain=null;
+  let dirty = true, lastView = '',skyTexture=null,disposed=false,aircraft=null,aircraftReady=false,texturesReady=false,readyReported=false,lastAnimationTime=null,visualOffset=0,replayDetails=null,city=null,cityReady=!hasMappedCity,cityTerrain=null,exitSigns=[];
   const progress=createLoadingProgress(value=>{if(!disposed)onProgress(value);},{hasCity:hasMappedCity});progress.update('assets',0);
   const defaultView=createViewState();
   const reportReady=()=>{if(!disposed&&aircraftReady&&texturesReady&&cityReady&&!loadError&&!readyReported){readyReported=true;airportShotContext(airportId);progress.complete();onReady();}};
   scene.background = new THREE.Color('#a4c6e0');
-  scene.fog = new THREE.FogExp2('#bccfda', .000047);
-  const camera = new THREE.PerspectiveCamera(36, 1, .7, 30000);
+  scene.fog = new THREE.FogExp2('#bccfda', airport.mountainous?.000008:.000047);
+  const camera = new THREE.PerspectiveCamera(36, 1, .7, airport.mountainous?180000:30000);
   camera.rotation.order = 'YXZ';
   if(airport.event)camera.position.set(airport.viewCenter.x,1400,airport.viewCenter.z);
   const sun = new THREE.DirectionalLight('#fff0d7', 2.9);
@@ -76,7 +80,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
       replayDetails=createReplayDetailLayer(aircraft,{onChange:()=>{dirty=true;}});scene.add(aircraft.group);aircraftReady=true;progress.update('aircraft',1);dirty=true;reportReady();
     }).catch(error=>{if(!disposed&&serial===aircraftSerial){loadError=true;onError('飞机模型加载失败，请刷新页面重试。');console.error('Aircraft asset load failed:',error);}});
   }
-  requestAircraft();
+  requestAircraft(initialAircraft);
   const loader = new THREE.TextureLoader(loading);
   function texture(url, repeatX = 1, repeatY = 1) {
     const t = loader.load(siteUrl(url));
@@ -119,7 +123,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
   let runwayMat;
   const papi=[];
   if(realAirport){
-    const built=airport.event?buildHistoricalWorld({scene,airport,grass}):buildRealAirportWorld({scene,asphalt,grass,mat,airport,departurePlan:departureOf(airport.id)});runwayMat=built.runwayMat;cityTerrain=built.terrain;cityTerrain.receiveShadow=hasMappedCity;papi.push(...built.papi);
+    const built=airport.event?buildHistoricalWorld({scene,airport,grass}):buildRealAirportWorld({scene,asphalt,grass,mat,airport,textureLoader:new THREE.TextureLoader(loading),terrainSun:sun,departurePlan:departureOf(airport.id)});runwayMat=built.runwayMat;exitSigns=built.exitSigns||[];cityTerrain=built.terrain;cityTerrain.receiveShadow=hasMappedCity;papi.push(...built.papi);
   }else{
 
   // One small coastal airport, with a smooth continuous terrain mesh. The flat
@@ -266,7 +270,9 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
   const batches=new Map(),sourceGeometries=new Set();
   scene.traverse(o=>{
     if(o.geometry)sourceGeometries.add(o.geometry);
-    if(!o.isMesh||o.isInstancedMesh||Array.isArray(o.material)||papi.includes(o))return;
+    // City imagery retains this terrain reference, and the detail child shares
+    // its shader/update hook. Keep that hierarchy intact rather than merging it.
+    if(!o.isMesh||o.isInstancedMesh||Array.isArray(o.material)||papi.includes(o)||o===cityTerrain||o.parent===cityTerrain)return;
     if(!batches.has(o.material))batches.set(o.material,[]);
     batches.get(o.material).push(o);
   });
@@ -284,9 +290,10 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
     parts.forEach(g=>g.dispose());
   }
 
-  if(hasMappedCity)(airportId==='us1549'?import('./history/nyc-city.js').then(m=>m.loadHistoricalCity):airportId==='lax'?import('./airports/lax-city-world.js').then(m=>m.loadLaxCity):airportId==='xiaoshan'?import('./airports/xiaoshan-city-world.js').then(m=>m.loadXiaoshanCity):airportId==='changi'?import('./airports/changi-city-world.js').then(m=>m.loadChangiCity):['jfk','lga'].includes(airportId)?import('./airports/jfk-city-world.js').then(m=>m.loadJfkCity):airportId==='kansai'?import('./airports/kansai-city-world.js').then(m=>m.loadKansaiCity):import('./airports/daxing-city-world.js').then(m=>m.loadDaxingCity)).then(loadCity=>loadCity({scene,terrain:cityTerrain,airport,camera,loadingManager:loading,onProgress:detail=>progress.update('city',detail.fraction,detail),isCurrent:()=>!disposed,onChange:()=>{dirty=true;},maxAnisotropy:renderer.capabilities.getMaxAnisotropy()})).then(value=>{if(disposed){value.dispose();return;}city=value;if(cityActive)city.activate?.();cityReady=true;dirty=true;reportReady();}).catch(error=>{if(!disposed){loadError=true;onError('城市场景加载失败，请刷新页面重试。');console.error('City scene load failed:',error);}});
+  if(hasMappedCity)(['hongqiao','pudong'].includes(airportKind)?import('./regions/shanghai-city.js').then(m=>m.loadShanghaiCity):airportKind==='us1549'?import('./history/nyc-city.js').then(m=>m.loadHistoricalCity):airportKind==='lax'?import('./airports/lax-city-world.js').then(m=>m.loadLaxCity):airportKind==='xiaoshan'?import('./airports/xiaoshan-city-world.js').then(m=>m.loadXiaoshanCity):airportKind==='changi'?import('./airports/changi-city-world.js').then(m=>m.loadChangiCity):['jfk','lga'].includes(airportKind)?import('./airports/jfk-city-world.js').then(m=>m.loadJfkCity):airportKind==='shuangliu'?import('./airports/shuangliu-city-world.js').then(m=>m.loadShuangliuCity):airportKind==='kansai'?import('./airports/kansai-city-world.js').then(m=>m.loadKansaiCity):import('./airports/daxing-city-world.js').then(m=>m.loadDaxingCity)).then(loadCity=>loadCity({scene,terrain:cityTerrain,airport,camera,loadingManager:loading,onProgress:detail=>progress.update('city',detail.fraction,detail),isCurrent:()=>!disposed,onChange:()=>{dirty=true;},maxAnisotropy:renderer.capabilities.getMaxAnisotropy()})).then(value=>{if(disposed){value.dispose();return;}city=value;if(cityActive)city.activate?.();cityReady=true;dirty=true;reportReady();}).catch(error=>{if(!disposed){loadError=true;onError('城市场景加载失败，请刷新页面重试。');console.error('City scene load failed:',error);}});
 
-  const historyEffects=airport.event?createHistoricalEffects(scene):null;
+  if(airport.region?.id==='new-york'&&!airport.event)buildNewYorkBridge({scene,airport});
+  const historyEffects=airport.event?createHistoricalEffects(scene):null,qf32Effects=airport.id==='changi'?createQf32Effects(scene):null;
   const contactShadow=createContactShadow(scene);
   let width = 0, height = 0;
   function resize() {
@@ -311,16 +318,17 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
     aircraftReady:()=>aircraftReady&&!loadError,
     relativeCamera:()=>cameraRig.relativePose(),
     seedContinuousCamera:(pose,s,angle,view)=>{cameraRig.seedRelative(pose,s,angle,view);dirty=true;},
-    update(s,motion=sampleCabinMotion(s),{cinematic=false,cinematicTime=null,cruise=null,replay=null,history=null,view=defaultView,dt=.016}={}) {
+    update(s,motion=sampleCabinMotion(s),{cinematic=false,cinematicTime=null,cruise=null,replay=null,history=null,view=defaultView,dt=.016,render=true}={}) {
       if(disposed)return;
       requestAircraft(s.aircraft??airport.aircraft);
       enrouteGround?.update(s);
       const animationDt=lastAnimationTime===null?0:Math.max(0,Math.min(.1,s.time-lastAnimationTime));
       if(aircraft&&aircraftReady){lastAnimationTime=s.time;replayDetails?.beforeBase();aircraft.update(s,animationDt);visualOffset=placeAircraft(aircraft.group,s,aircraft.anchors,surfaceHeight);aircraft.group.visible=cinematic||view.mode!=='cockpit';}
       const cameraChanged=cameraRig.update(s,view,dt,{motion,cinematic,cinematicTime,cruise,replay,history,airport,visualOffset});
-      historyEffects?.update(s,history,{sampleState:replay?.sampleState});
+      qf32Effects?.update(s);historyEffects?.update(s,history,{sampleState:replay?.sampleState});
       if(aircraftReady)replayDetails?.update(replay?cameraRig.replayShot?.part??'aircraft':null,s,animationDt);
       city?.update(camera,{time:s.time,presentationTime:cinematicTime??cruise?.elapsed??null,position:{x:s.x,y:s.y,z:s.z},velocity:s.velocity});
+      if(!render){dirty=true;return;}
       const key=[history?.elapsed,replay?.elapsed,replay?.index,replay?.panel,cinematic,cinematicTime,view.mode,view.revision,view.resetSerial,s.time,s.x,s.y,s.z,s.pitch,s.yaw,s.roll,s.weather.visibility,s.weather.rain,s.weather.overcast,motion.x,motion.y,motion.roll,motion.cameraY].join(',');
       if(!dirty&&key===lastView&&!cameraChanged)return;
       dirty=false;lastView=key;
@@ -340,9 +348,9 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
     },
     viewStats() {const stats=cameraRig.stats();return{...stats,distance:stats.mode.startsWith('cruise-')?stats.aircraftDistance:camera.position.distanceTo(new THREE.Vector3(...stats.target)),visualOffset};},
     aircraftStats() {return aircraft?{...aircraft.stats(),position:aircraft.group.position.toArray(),rotation:[aircraft.group.rotation.x,aircraft.group.rotation.y,aircraft.group.rotation.z],visible:aircraft.group.visible}:null;},
-    stats() { return { calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,city:city?.stats()??null,replayDetails:replayDetails?.stats()??null,historyEffects:historyEffects?.stats()??null }; },
+    stats() { return { calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,exitSigns,city:city?.stats()??null,replayDetails:replayDetails?.stats()??null,historyEffects:historyEffects?.stats()??null }; },
     dispose() {
-      stopLanguage();disposed=true;resizeObserver.disconnect();contactShadow.dispose();historyEffects?.dispose();replayDetails?.dispose();aircraft?.dispose();city?.dispose();enrouteGround?.dispose();
+      stopLanguage();disposed=true;resizeObserver.disconnect();contactShadow.dispose();historyEffects?.dispose();qf32Effects?.dispose();replayDetails?.dispose();aircraft?.dispose();city?.dispose();enrouteGround?.dispose();
       const geometries=new Set(sourceGeometries), materials=new Set(), textures=new Set();
       scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material){for(const m of Array.isArray(o.material)?o.material:[o.material])materials.add(m);}});
       materials.forEach(m=>{for(const value of Object.values(m))if(value?.isTexture)textures.add(value);m.dispose();});

@@ -22,19 +22,20 @@ export function roadPath(points){
  for(let i=1;i<lengths.length;i++)lengths[i]=lengths[i-1]+Math.hypot(positions[i*3]-positions[(i-1)*3],positions[i*3+2]-positions[(i-1)*3+2]);
  return{positions,lengths,length:lengths.at(-1)};
 }
-export function resampleRoadPath(points,heightAt){
+export function resampleRoadPath(points,heightAt,elevations=null){
  const out=[];
  for(let i=1;i<points.length;i++){
   const a=points[i-1],b=points[i],count=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[2]-a[2])/12));
-  for(let j=0;j<count;j++){const t=j/count,x=a[0]+(b[0]-a[0])*t,z=a[2]+(b[2]-a[2])*t;out.push(x,heightAt(x,z)+a[1]+(b[1]-a[1])*t+.055,z);}
+  const fixed=elevations&&(elevations[i-1]!==null||elevations[i]!==null),ay=fixed?(elevations[i-1]??heightAt(a[0],a[2])+a[1]):0,by=fixed?(elevations[i]??heightAt(b[0],b[2])+b[1]):0;
+  for(let j=0;j<count;j++){const t=j/count,x=a[0]+(b[0]-a[0])*t,z=a[2]+(b[2]-a[2])*t;out.push(x,(fixed?ay+(by-ay)*t:heightAt(x,z)+a[1]+(b[1]-a[1])*t)+.055,z);}
  }
- const p=points.at(-1);out.push(p[0],heightAt(p[0],p[2])+p[1]+.055,p[2]);return roadPath(out);
+ const p=points.at(-1);out.push(p[0],(elevations?.at(-1)??heightAt(p[0],p[2])+p[1])+.055,p[2]);return roadPath(out);
 }
 export function lanePath(road,reverse,offset,heightAt,trimEnds=true){
  const trim=trimEnds?Math.min(8,road.width*.65,road.path.length*.2):0,start=trim,end=road.path.length-trim,count=Math.max(1,Math.ceil((end-start)/10)),points=[],p={};
  for(let j=0;j<=count;j++){
   sampleRoadPath(road.path,reverse?end-(end-start)*j/count:start+(end-start)*j/count,p);
-  const tx=reverse?-p.tx:p.tx,tz=reverse?-p.tz:p.tz,x=p.x-tz*offset,z=p.z+tx*offset,y=road.raised?p.y:p.y+heightAt(x,z)-heightAt(p.x,p.z);points.push(x,y,z);
+  const tx=reverse?-p.tx:p.tx,tz=reverse?-p.tz:p.tz,x=p.x-tz*offset,z=p.z+tx*offset,raised=road.elevationProfile?(road.bridge||p.y-heightAt(p.x,p.z)>.14):road.raised,y=raised?p.y:p.y+heightAt(x,z)-heightAt(p.x,p.z);points.push(x,y,z);
  }
  return roadPath(points);
 }

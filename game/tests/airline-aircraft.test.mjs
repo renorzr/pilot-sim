@@ -1,0 +1,93 @@
+import test from'node:test';import assert from'node:assert/strict';
+import{AIRPORTS,runwayOf,airportOf}from'../src/airports/registry.js';import{AIRPORT_MISSIONS,AIRLINE_ROUTES,TRAINING_MISSIONS,HISTORICAL_MISSIONS,getLevel,nextLevel}from'../src/missions/catalog.js';
+import{AIRLINE_AIRCRAFT,aircraftSelectionAvailable,airlineAircraftPreset,missionSupportsAircraft,airlineSpeedRange,readAirlineAircraft,saveAirlineAircraft,aircraftMissionBriefing}from'../src/missions/aircraft-selection.js';
+import{createFlight,restoreCheckpoint,KT}from'../src/flight.js';import{aircraftDefinition}from'../src/aircraft/registry.js';import{aircraftIdentity}from'../src/aircraft/catalog.js';
+import{departureOf,taxiPoints,entryPoints}from'../src/missions/ground.js';import{aircraftArrival}from'../src/missions/aircraft-ground.js';import{ARRIVAL_TAXI}from'../src/missions/taxi-in.js';
+import{normalizeProgress,recordResult,missionRecord,loadProgress,saveProgress}from'../src/missions/progress.js';import{FlightRecording}from'../src/replay/flight-recording.js';import{t}from'../src/i18n/index.js';
+import{flySelectedAircraft}from'./helpers/selected-aircraft-pilot.mjs';
+import{installDenseCity,sweptCityContact}from'../src/terrain/city-obstacles.js';import{surfaceHeight}from'../src/terrain/heightfield.js';
+import{createAirportWorldManager}from'../src/views/airport-world-manager.js';
+const close=(a,b)=>assert(Math.abs(a-b)<1e-7,`${a} != ${b}`);
+
+test('all airport practices and flights select only a supported registered aircraft; training and history stay fixed',()=>{
+ for(const level of [...AIRPORT_MISSIONS,...AIRLINE_ROUTES])for(const preset of AIRLINE_AIRCRAFT){
+  if(!missionSupportsAircraft(level,preset.model)){assert.throws(()=>createFlight(null,{levelId:level.id,aircraft:{model:preset.model}}));continue;}
+  const s=createFlight(null,{levelId:level.id,aircraft:{model:preset.model}}),d=aircraftDefinition(s);
+  assert.equal(s.aircraft.model,preset.model);assert.equal(s.weight,preset.massTonnes);assert.equal(s.engines.length,d.engines.length);assert.equal(s.vapp,d.flaps.vappKt[s.landingConfig]);
+  if(level.mode==='takeoff')close(s.y,runwayOf(s).ground);else assert.equal(s.arrival.speed,d.operations.arrivalSpeedKt);
+  assert(!/\p{Script=Han}/u.test(t(aircraftMissionBriefing(s,level),'en')));
+ }
+ for(const level of [...TRAINING_MISSIONS,...HISTORICAL_MISSIONS]){assert(!aircraftSelectionAvailable(level));for(const p of AIRLINE_AIRCRAFT)if(p.model!==level.aircraftModel)assert.throws(()=>createFlight(null,{levelId:level.id,aircraft:{model:p.model}}));}
+});
+test('longer aircraft keep source nose and hold-line anchors fixed, with consistent taxi/entry/arrival endpoints',()=>{
+ for(const airport of AIRPORTS.filter(a=>a.id!=='lga')){
+  const s=createFlight(null,{levelId:airport.id+'-takeoff',aircraft:{model:'a380'}}),base=departureOf(airport.id),adapted=departureOf(s),extra=22;
+  assert.equal(departureOf(s),adapted,'navigation reuses stable derived arrays');
+  for(const name of['stand','hold']){
+   close(adapted[name].x+Math.sin(adapted[name].yaw)*extra,base[name].x);close(adapted[name].z-Math.cos(adapted[name].yaw)*extra,base[name].z);
+  }
+  close(taxiPoints(s).at(-1).x,adapted.hold.x);close(taxiPoints(s).at(-1).z,adapted.hold.z);close(entryPoints(s)[0].x,adapted.hold.x);close(entryPoints(s)[0].z,adapted.hold.z);
+  const arrivalBase=ARRIVAL_TAXI[airport.id],arrival=aircraftArrival(arrivalBase,s);close(arrival.stand.x+Math.sin(arrival.stand.yaw)*extra,arrivalBase.stand.x);close(arrival.stand.z-Math.cos(arrival.stand.yaw)*extra,arrivalBase.stand.z);
+  for(const exit of arrival.exits){close(exit.points.at(-1).x,arrival.stand.x);close(exit.points.at(-1).z,arrival.stand.z);}
+  assert.equal(departureOf({...s,aircraft:{model:'a320'}}),base);assert.equal(departureOf({...s,aircraft:{model:'a319'}}),base);
+ }
+});
+test('model preferences survive storage denial and route changes without silently replacing an incompatible aircraft',()=>{
+ const values=new Map(),store={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};
+ assert.equal(readAirlineAircraft(store),'a320');saveAirlineAircraft(store,'a380');assert.equal(readAirlineAircraft(store),'a380');
+ assert(!missionSupportsAircraft(getLevel('lga-jfk'),'a380'));assert(missionSupportsAircraft(getLevel('lga-jfk'),'a319'));
+ const deny={getItem(){throw Error('denied')},setItem(){throw Error('denied')}};assert.equal(readAirlineAircraft(deny,'a319'),'a319');assert.doesNotThrow(()=>saveAirlineAircraft(deny,'a380'));assert.equal(readAirlineAircraft(store,'missing'),'a380');
+});
+test('A320 records retain their keys while selected-aircraft records stay separate and round-trip safely',()=>{
+ let p=normalizeProgress({levels:{'pkx-hgh':{bestScore:88},takeoff:{bestScore:90}}});const old=structuredClone(p.levels);
+ // Isolated score fixtures, separate from integrated completion checks below.
+ for(const[model,score]of[['a319',94],['a380',91]]){const s=createFlight(null,{levelId:'pkx-hgh',aircraft:{model}});s.result={success:true,levelCleared:true,score};p=recordResult(p,s);assert.equal(missionRecord(p,'pkx-hgh',model).bestScore,score);}
+ assert.deepEqual(p.levels,old);assert.equal(missionRecord(p,'pkx-hgh','a320').bestScore,88);
+ const values=new Map(),store={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};assert(saveProgress(store,p));assert.deepEqual(loadProgress(store),p);
+ const bad=normalizeProgress({...p,aircraftRecords:{...p.aircraftRecords,'lga-jfk:a380':{bestScore:100},'pkx-hgh:unknown':{bestScore:100}}});assert(!bad.aircraftRecords['lga-jfk:a380']);assert(!bad.aircraftRecords['pkx-hgh:unknown']);
+ for(const level of AIRLINE_ROUTES){const next=nextLevel(level.id,'a380');if(next)assert(missionSupportsAircraft(next,'a380'));}
+});
+
+function sourceBuildings(airport){return airport.data.osm.features.filter(f=>f.tags?.building&&f.tags.building!=='no'&&f.geometry?.length>2).map(f=>{
+ const ps=f.geometry.map(p=>airport.project(...p)),minX=Math.min(...ps.map(p=>p.x)),maxX=Math.max(...ps.map(p=>p.x)),minZ=Math.min(...ps.map(p=>p.z)),maxZ=Math.max(...ps.map(p=>p.z)),cx=(minX+maxX)/2,cz=(minZ+maxZ)/2,baseY=surfaceHeight(cx,cz,airport.id);
+ return{id:f.id,cx,cz,width:maxX-minX,depth:maxZ-minZ,baseY,topY:baseY+(parseFloat(f.tags.height)||parseFloat(f.tags['building:levels'])*3.1||12),angle:0,rings:[new Float32Array(ps.flatMap(p=>[p.x,p.z]))]};
+});}
+function installSourceBuildings(airport){const buildings=sourceBuildings(airport);return installDenseCity({candidates(a,b,margin){return buildings.filter(o=>Math.abs(o.cx-a.x)<o.width/2+margin+10&&Math.abs(o.cz-a.z)<o.depth/2+margin+10);}},airport.id);}
+test('widebody stands, taxi paths and arrival leads clear source airport buildings with the actual aircraft envelope',()=>{
+ for(const airport of AIRPORTS.filter(a=>a.id!=='lga')){
+  const remove=installSourceBuildings(airport);try{
+   const s=createFlight(null,{levelId:airport.id+'-takeoff',aircraft:{model:'a380'}}),d=departureOf(s),arrival=aircraftArrival(ARRIVAL_TAXI[airport.id],s);
+   const probe=p=>{const pose={...s,...p};assert.equal(sweptCityContact(pose,pose),null,`${airport.id}: ${JSON.stringify(p)}`);};
+   for(const p of[d.stand,d.handoff,d.hold,d.lineup,arrival.stand])probe(p);
+   for(const points of[taxiPoints(s),entryPoints(s),...arrival.exits.map(e=>e.points)])for(let i=1;i<points.length;i++){
+    const a=points[i-1],b=points[i],steps=Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/5),yaw=Math.atan2(b.x-a.x,a.z-b.z);
+    for(let j=0;j<=steps;j++)probe({x:a.x+(b.x-a.x)*j/steps,z:a.z+(b.z-a.z)*j/steps,yaw});
+   }
+  }finally{remove();}
+ }
+});
+test('A380 completes manual LAX taxi and departure with source building contacts active',()=>{
+ const remove=installSourceBuildings(airportOf('lax'));try{const s=flySelectedAircraft(createFlight(null,{levelId:'lax-takeoff',aircraft:{model:'a380'}}),{taxiSkip:false});assert(s.result?.levelCleared,JSON.stringify(s.result));assert(!s.ground.skipped);assert(s.ground.distance>1000);}finally{remove();}
+});
+test('destination preparation loads the selected model and waits for that model before promotion is ready',async()=>{
+ const document={createElement(){return{ownerDocument:document,style:{},setAttribute(){},appendChild(){},remove(){}};}},records=[];let aircraft={model:'a380',definitionVersion:1},modelReady=false;
+ const manager=createAirportWorldManager({host:document.createElement(),aircraftForAirport:()=>aircraft,createWorld(node,ready,error,id,progress,options){records.push({ready,options});return{aircraftReady:()=>modelReady,update(){},settled:()=>Promise.resolve(),activate(){},dispose(){}};}});
+ try{manager.useAirport('jfk');manager.prefetch('lax');assert.equal(records[1].options.aircraft,aircraft);assert.equal(records[1].options.activate,false);records[1].ready();await manager.warmPrepared({airportId:'lax',aircraft},{});
+  aircraft={model:'a319',definitionVersion:1};manager.prefetch('lax');assert.equal(records.length,3);assert.equal(records[2].options.aircraft,aircraft);assert(!manager.prepared().ready&&!manager.prepared().warmed);records[1].ready();assert(!manager.prepared().ready,'late old-model completion cannot accept the replacement');records[2].ready();await manager.warmPrepared({airportId:'lax',aircraft},{});manager.useAirport('lax');assert(!manager.ready());modelReady=true;assert(manager.ready());
+ }finally{manager.dispose();}
+});
+
+for(const model of ['a319','a380'])for(const airport of AIRPORTS.filter(a=>missionSupportsAircraft(getLevel(a.id+'-takeoff'),model)))for(const mode of ['takeoff','landing'])test(`${model}: ${airport.id} ${mode} completes with actual controls and model-specific mass/speeds`,()=>{
+ const s=flySelectedAircraft(createFlight(null,{levelId:airport.id+'-'+mode,aircraft:{model}}));
+ assert(s.result?.levelCleared,JSON.stringify({result:s.result,ground:s.ground,model,airport:airport.id}));assert.equal(s.aircraft.model,model);assert.equal(s.weight,airlineAircraftPreset(s).massTonnes);assert.deepEqual(s.flightEnvelope.damage,{structure:0,flaps:0,gear:0});
+ if(mode==='landing')assert(s.gates.length===2&&s.gates.every(g=>g.passed&&!g.preset));
+});
+const circuit=['pkx-hgh','hgh-sin','sin-kix','kix-jfk','jfk-lax','lax-ctu','ctu-pkx'];
+for(const model of ['a319','a380'])for(const levelId of circuit)test(`${model}: ${levelId} preserves identity across full departure, explicit cruise cut, landing and parking`,()=>{
+ const s=createFlight(null,{levelId,aircraft:{model}}),identity=aircraftIdentity(s.aircraft),mass=s.weight;let frames=0;flySelectedAircraft(s,{onStep(f){assert.equal(aircraftIdentity(f.aircraft),identity);assert.equal(f.engines.length,model==='a380'?4:2);frames++;}});
+ assert(frames>1000);assert(s.result?.levelCleared,JSON.stringify({result:s.result,ground:s.ground,airline:s.airline}));assert(s.airline.cruiseSkipped&&s.airline.phase==='complete');assert.equal(s.weight,mass);assert.equal(s.ground.stage,'parked');assert(s.touchdown.gearPosition>.98&&s.touchdown.checklistConfirmed);assert(s.gates.every(g=>g.passed&&!g.preset));
+ const restored=restoreCheckpoint(s);assert.equal(aircraftIdentity(restored.aircraft),identity);const r=new FlightRecording();r.observe(s);assert.equal(aircraftIdentity(r.sample(0,s.time).aircraft),identity);
+});
+for(const levelId of ['lga-jfk','jfk-lga'])test(`A319 continuous ${levelId} retains the selected model through a live runway-frame handoff`,()=>{
+ const s=flySelectedAircraft(createFlight(null,{levelId,aircraft:{model:'a319'}}),{skip:false,max:2400});assert(s.result?.levelCleared,JSON.stringify(s.result));assert.equal(s.aircraft.model,'a319');assert.equal(s.airline.arrivalMode,'continuous');assert(!s.airline.cruiseSkipped);assert.equal(s.airportId,getLevel(levelId).destination);
+});

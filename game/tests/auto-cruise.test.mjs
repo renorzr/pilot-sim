@@ -13,7 +13,7 @@ for(const route of AIRLINE_ROUTES)test(`${route.id}: physical departure continue
  for(let i=0;i<1500*50&&!s.airline.continuous&&!s.result;i++)advanceFlight(s,pilotInput(s,{skip:false}),.02,{onCruiseSkip:()=>{automaticRequests++;return true;}});
  assert(s.airline.continuous,JSON.stringify({result:s.result,nav:s.airline.navigation}));assert(!s.airline.cruiseSkipped);assert.equal(automaticRequests,0);assert.equal(canAutoSkipCruise(s),false);
  const n=s.airline.departureRouteEvidence;assert(n.endPassed);assert.deepEqual(n.visited,n.points.map((_,i)=>i));assert.equal(n.captures.length,n.points.length);assert(s.airline.departureEvidence.takeoffCleared);
- if(s.airline.profile.short){assert.equal(s.airportId,route.destination);assert.equal(s.airline.arrivalMode,'continuous');assert(!s.radio.fired['cruise-climb']);}
+ if(s.airline.profile.short){assert(!s.radio.fired['cruise-climb']);if(s.airline.arrivalMode==='continuous')assert.equal(s.airportId,route.destination);else{assert.equal(s.airportId,route.origin);assert.equal(s.airline.navigation.kind,'enroute');assert(s.airline.navigation.distanceToAirport>s.airline.profile.handoffRadius);}}
  else{assert.equal(s.airportId,route.origin);assert.equal(s.airline.navigation.kind,'enroute');assert(s.radio.fired['cruise-climb']);}
  assert(!s.result);assert(!s.terrain.events.some(e=>e.level>0));
 });

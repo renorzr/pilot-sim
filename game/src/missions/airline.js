@@ -1,4 +1,5 @@
-import {airportOf,runwayOf} from '../airports/registry.js';
+import {airportOf,runwayOf,airportRunwayId} from '../airports/registry.js';
+import {airlineSpeedRange} from './aircraft-selection.js';
 import {FT,KT,RAD,wrap} from '../sim/constants.js';
 import {queueRadio,clearRadioEvents} from '../comms/radio.js';
 import {preparedAtTouchdown} from './arrival.js';
@@ -11,19 +12,20 @@ export function routeDistance(origin,destination){
 }
 export function initializeAirline(s,level){
  if(level.kind!=='airline')return;
- s.airline={origin:level.origin,destination:level.destination,phase:'departure',distanceKm:routeDistance(level.origin,level.destination),stableSeconds:0,departureEvidence:null,cruiseSkipped:false,previewStarted:null,introSkipped:false};
- s.airline.navigation=departureNavigation(level.origin,level.destination);
- s.airline.profile=routeProfile(level.origin,level.destination,s.airline.distanceKm,s.airline.navigation);
+ const origin=s.airportId,destination=airportRunwayId(level.destination,s.runways?.[level.destination]);
+ s.airline={origin,destination,phase:'departure',distanceKm:routeDistance(origin,destination),stableSeconds:0,departureEvidence:null,cruiseSkipped:false,previewStarted:null,introSkipped:false};
+ s.airline.navigation=departureNavigation(origin,destination);
+ s.airline.profile=routeProfile(origin,destination,s.airline.distanceKm,s.airline.navigation);
  s.selectedAltitude=s.airline.navigation.altitude;s.autoThrust=true;
 }
 export const arrivalPreview=s=>s.airline?.phase==='arrival-preview';
 const radioDone=(s,event)=>s.radio.fired[event]&&!s.radio.pending.some(l=>l.event===event)&&s.radio.active?.event!==event;
 export function cruiseConditions(s,{allowFaults=false}={}){
- const h=(s.y-runwayOf(s).ground)*FT,n=s.airline?.navigation,t=airlineTarget(s);
- if(n?.kind==='enroute')return !!s.airline.departureEvidence&&s.airborne&&!s.landed&&!s.result&&!s.goAround&&h>1500&&Math.abs(t.cross)<2500&&Math.abs(s.roll)<20*RAD&&s.speed*KT>=165&&s.speed*KT<=300&&s.gearPosition<.02&&s.flapPosition<=1.05&&!s.terrain.level&&!s.stallWarning.active&&(allowFaults||s.engines.every(e=>e.status==='running'&&e.health>.5));
+ const h=(s.y-runwayOf(s).ground)*FT,n=s.airline?.navigation,t=airlineTarget(s),[minimum,maximum]=airlineSpeedRange(s,n?.kind==='enroute');
+ if(n?.kind==='enroute')return !!s.airline.departureEvidence&&s.airborne&&!s.landed&&!s.result&&!s.goAround&&h>1500&&Math.abs(t.cross)<2500&&Math.abs(s.roll)<20*RAD&&s.speed*KT>=minimum&&s.speed*KT<=maximum&&s.gearPosition<.02&&s.flapPosition<=1.05&&!s.terrain.level&&!s.stallWarning.active&&(allowFaults||s.engines.every(e=>e.status==='running'&&e.health>.5));
  const last=n?.points.length-1,ordered=n?.visited?.length>=last&&n.visited.slice(0,last).every((value,i)=>value===i);
  const onRoute=n?.kind==='departure'&&n.index===last&&ordered&&Math.abs(wrap(s.airData.groundTrack-(n.course-runwayOf(s).heading)*RAD))<15*RAD&&Math.abs(t?.cross??Infinity)<1500;
- return !!s.airline&&!s.result&&!n?.restrictionMissed&&s.airborne&&!s.landed&&!s.goAround&&s.ground?.heldShort&&s.ground.lineupComplete&&s.ground.takeoffCleared&&onRoute&&h>=n.altitude-30&&h<=n.altitude+300&&Math.abs(s.verticalSpeed)<=1.5&&Math.abs(s.roll)<10*RAD&&s.speed*KT>=165&&s.speed*KT<=Math.min(225,n.speedLimit??225)&&s.gearPosition<.02&&s.flapPosition<=1.05&&!s.terrain.level&&!s.stallWarning.active&&(allowFaults||s.engines.every(e=>e.status==='running'&&e.health>.5));
+ return !!s.airline&&!s.result&&!n?.restrictionMissed&&s.airborne&&!s.landed&&!s.goAround&&s.ground?.heldShort&&s.ground.lineupComplete&&s.ground.takeoffCleared&&onRoute&&h>=n.altitude-30&&h<=n.altitude+300&&Math.abs(s.verticalSpeed)<=1.5&&Math.abs(s.roll)<10*RAD&&s.speed*KT>=minimum&&s.speed*KT<=maximum&&s.gearPosition<.02&&s.flapPosition<=1.05&&!s.terrain.level&&!s.stallWarning.active&&(allowFaults||s.engines.every(e=>e.status==='running'&&e.health>.5));
 }
 export const canSkipCruise=s=>!!s.airline&&!s.airline.arrivalReached&&!s.airline.cruiseSkipped&&['cruise-ready','enroute','enroute-descent'].includes(s.airline.phase)&&s.airline.stableSeconds>=3&&cruiseConditions(s);
 // Compatibility export: waypoint capture never elects a flight skip.
@@ -38,7 +40,7 @@ export function beforeAirlinePhysics(s,{checkpoint,dt=.01,canEnterArrival=()=>tr
   if(event==='departure-end')checkpoint(s,'离场末点已通过 · 继续飞往目的机场');
   const a=s.airline;
   if(a.navigation.kind==='departure'&&a.navigation.endPassed&&s.flapPosition<.02&&a.stableSeconds>=3&&cruiseConditions(s,{allowFaults:true})){
-   startContinuousRoute(s,arrivalNavigation(a.origin,a.destination));
+   startContinuousRoute(s,arrivalNavigation(a.origin,a.destination,{aircraft:s.aircraft}));
    if(!a.profile.short)queueRadio(s,'cruise-climb');
    checkpoint(s,a.profile.short?'离场完成 · 继续同城转场':'离场完成 · 按航路继续飞行');
   }
@@ -47,7 +49,7 @@ export function beforeAirlinePhysics(s,{checkpoint,dt=.01,canEnterArrival=()=>tr
    if(!a.profile.short&&target.altitude+airportOf(s).elevationM*FT<a.profile.cruiseMSL-200&&!a.descentStarted){a.descentStarted=true;a.phase='enroute-descent';queueRadio(s,'arrival-brief');checkpoint(s,'到港下降 · 继续按航路飞行');}
    if(continuousArrivalDue(s)){
     a.waitingForArrival=!canEnterArrival(a.destination);
-    if(!a.waitingForArrival){const {entry}=rebaseContinuousArrival(s);a.navigation=arrivalNavigation(a.origin,a.destination,{entry});s.selectedAltitude=a.navigation.points[0].alt;s.previousRA=(s.y-runwayOf(s).ground)*FT;clearRadioEvents(s,'atc-');queueRadio(s,'destination-established');checkpoint(s,'目的机场 · 连续到港');}
+    if(!a.waitingForArrival){const {entry}=rebaseContinuousArrival(s);a.navigation=arrivalNavigation(a.origin,a.destination,{entry,aircraft:s.aircraft});s.selectedAltitude=a.navigation.points[0].alt;s.previousRA=(s.y-runwayOf(s).ground)*FT;clearRadioEvents(s,'atc-');queueRadio(s,'destination-established');checkpoint(s,'目的机场 · 连续到港');}
    }
   }
   if(event==='arrival-final'){s.airline.phase='approach';s.mode='landing';s.selectedAltitude=3000;s.previousRA=(s.y-runwayOf(s).ground)*FT;queueRadio(s,event);queueRadio(s,'approach');checkpoint(s,'最后进近截获 · 完成构型检查');}

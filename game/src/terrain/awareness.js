@@ -1,26 +1,14 @@
 // Game terrain predictor; deliberately not a certified GPWS/EGPWS envelope.
-import {FT,RUNWAY,clamp,wrap} from '../sim/constants.js';
+import {FT,RUNWAY,clamp} from '../sim/constants.js';
 import {surfaceHeight,terrainRadioAltitude} from './heightfield.js';
 import {runwayOf} from '../airports/registry.js';
 import {predictCityObstacles}from './city-obstacles.js';
-export const createTerrainAwareness=()=>({level:0,clearanceFt:0,aheadClearanceFt:9999,timeToImpact:null,escapeAltitudeFt:0,nextCheck:0,lastSpoken:-100,clearSeconds:0,events:[]});
+import {runwayArrival,runwayDeparture} from './runway-flight.js';
+export {runwayArrival} from './runway-flight.js';
+export const createTerrainAwareness=()=>({level:0,clearanceFt:0,aheadClearanceFt:9999,timeToImpact:null,escapeAltitudeFt:0,nextCheck:0,lastSpoken:-100,clearSeconds:0,airborneSince:null,events:[]});
 // Distinguish expected runway contact from terrain closure. The corridor
 // narrows toward the threshold and requires a closing runway track;
 // gear alone or being in a landing lesson cannot inhibit a terrain warning.
-export function runwayArrival(s){
- const RUNWAY=runwayOf(s);
- if(s.mode!=='landing'||s.goAround||s.route?.active&&!s.route.inFinal||s.gearPosition<=.95)return false;
- const v=s.velocity,z=s.z,h=Math.max(0,s.y-RUNWAY.ground),track=s.airData.groundTrack;
- if(z<=-RUNWAY.length||z>=11000||v.z>=-20||Math.abs(wrap(track))>25*Math.PI/180)return false;
- if(Math.abs(s.x)>clamp(120+Math.max(z,0)*.12,120,800))return false;
- // A small correction must not be extrapolated unchanged to the threshold;
- // centerline/stabilization checks handle lateral landing accuracy separately.
- const sinkLimit=s.mission?.kind==='dual-glide'?10:6.5;
- if(v.y< -sinkLimit||Math.abs(s.roll)>.28)return false;
- if(h<Math.tan(1.5*Math.PI/180)*Math.max(z-200,0)-10)return false;
- const contactZ=z+v.z*h/Math.max(-v.y,.5);
- return contactZ<=60&&contactZ>=-RUNWAY.length-100;
-}
 export function predictTerrain(s,heightAt=(x,z)=>surfaceHeight(x,z,s)){
  const RUNWAY=runwayOf(s);
  const ground=heightAt(s.x,s.z),clearance=terrainRadioAltitude(s),speed=s.airData.groundSpeed;
@@ -46,14 +34,22 @@ export function predictTerrain(s,heightAt=(x,z)=>surfaceHeight(x,z,s)){
   if(gap<margin)caution=true;
   if(t<=15&&gap<(landingCorridor?Math.min(45,margin*.3):45))urgent=true;
  }
- const obstacle=predictCityObstacles(s);if(obstacle){impact=Math.min(impact,obstacle.timeToImpact);peak=Math.max(peak,obstacle.peakHeight);}
+ let obstacle=predictCityObstacles(s);
+ // Vertical speed is only just developing at rotation. Confirm a distant
+ // obstacle forecast through the first two seconds of a valid runway climb.
+ // Near obstacles (<=8 s), sinking/slow/off-axis departures and all DEM
+ // threats remain immediate. No geometry or physical contact is suppressed.
+ const settling=s.terrain?.airborneSince!=null&&s.time-s.terrain.airborneSince<2&&runwayDeparture(s);
+ if(settling&&obstacle?.timeToImpact>8)obstacle=null;
+ if(obstacle){impact=Math.min(impact,obstacle.timeToImpact);peak=Math.max(peak,obstacle.peakHeight);}
  const level=Math.max(impact<=15||urgent?2:impact<=30||caution?1:0,obstacle?.level??0);
  return{level,landingCorridor,clearanceFt:clearance*FT,aheadClearanceFt:Number.isFinite(closest)?closest*FT:9999,timeToImpact:Number.isFinite(impact)?impact:null,peakHeight:peak,obstacleId:obstacle?.obstacleId??null,escapeAltitudeFt:Math.ceil(((peak-RUNWAY.ground)*FT+1000)/500)*500};
 }
 export function updateTerrainAwareness(s,dt,emit){
  const a=s.terrain;if(!a||s.result)return;
  a.clearanceFt=terrainRadioAltitude(s)*FT;
- if(!s.airborne||s.landed){a.level=0;return;}
+ if(!s.airborne||s.landed){a.level=0;a.airborneSince=null;return;}
+ a.airborneSince??=s.time;
  if(s.time<a.nextCheck)return;a.nextCheck=s.time+.1;
  const prediction=predictTerrain(s),old=a.level;
  if(prediction.level<old){a.clearSeconds+=.1;if(a.clearSeconds<2)prediction.level=old;}else a.clearSeconds=0;

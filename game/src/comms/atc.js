@@ -2,9 +2,11 @@
 // deviation; only actual recovery does. All tolerances are game presets.
 import {FT,KT,RUNWAY,wrap,RAD} from '../sim/constants.js';
 import {repeatRadio,clearRadioEvents} from './radio.js';
-import {runwayOf,runwayHeading} from '../airports/registry.js';
+import {runwayOf,runwayHeading,airportOf} from '../airports/registry.js';
 import {airlineTarget} from '../missions/airline-navigation.js';
-export const createATC=()=>({clearance:null,phaseKey:null,issuedAt:0,deviation:null,seconds:0,lastSent:-100,recoveredSeconds:0,notified:false,terrainPriority:false,terrainFloorFt:0,terrainClearSeconds:0,violations:[],history:[]});
+import {navigationLegDistance} from '../missions/route-protection.js';
+import {navigationTurnGrace} from '../missions/navigation-turns.js';
+export const createATC=()=>({clearance:null,phaseKey:null,issuedAt:0,deviation:null,seconds:0,lastSent:-100,recoveredSeconds:0,notified:false,terrainPriority:false,terrainRecorded:false,terrainFloorFt:0,terrainClearSeconds:0,violations:[],history:[]});
 function nominalClearance(s){
  if(s.goAround){const coast=s.touchAndGo?.active&&s.touchAndGo.coastalTurn;return{key:coast?'goaround-coastal':'goaround',kind:'heading',turnGrace:coast?55:6,heading:(runwayHeading(s)+s.goAroundHeading/RAD+360)%360,altitude:s.selectedAltitude,climb:true,label:coast?(s.airportId!=='training'?'触地复飞 · 左侧爬升':'触地复飞 · 左转海侧爬升'):'复飞 · 跑道方向'};}
  const target=airlineTarget(s);
@@ -17,11 +19,13 @@ function nominalClearance(s){
  if(s.mode==='landing')return{key:'approach',kind:'approach',altitude:null,label:`进近 · 跑道 ${runwayOf(s).id}`};
  return{key:'departure',kind:'heading',heading:runwayHeading(s),altitude:s.airline&&!s.airline.cruiseSkipped?3000:s.mission?.kind==='takeoff'?500:s.selectedAltitude,climb:true,label:'离场 · 保持跑道方向'};
 }
-export function clearanceFor(s){const c=nominalClearance(s);return s.atc?.terrainFloorFt?{...c,altitude:Math.max(c.altitude||0,s.atc.terrainFloorFt),climb:true,label:'地形避让 · 临时安全高度'}:c;}
+export function clearanceFor(s){const c=nominalClearance(s);c.elevationFt??=airportOf(s).elevationM*FT;return s.atc?.terrainFloorFt?{...c,altitude:Math.max(c.altitude||0,s.atc.terrainFloorFt),climb:true,label:'地形避让 · 临时安全高度'}:c;}
 function deviationFor(s,c){
  const altitude=(s.y-runwayOf(s).ground)*FT;
  if(c.kind==='airline-route'){
-  const t=airlineTarget(s);if(t&&Math.abs(t.cross)>2500)return{type:'route',text:'偏离航班航路 · 根据 ND 修正航迹',clip:'atc-route'};
+  const t=airlineTarget(s),n=s.airline.navigation,turn=s.time-s.atc.issuedAt<navigationTurnGrace(s,n)+6;
+  const distance=n.kind==='enroute'?Math.abs(t?.cross??0):navigationLegDistance(s,n,turn);
+  if(t&&distance>2500)return{type:'route',text:'偏离航班航路 · 根据 ND 修正航迹',clip:'atc-route'};
   // A visual speed instruction uses no mismatched or missing speech asset.
   if(c.speedLimit&&s.speed*KT>c.speedLimit+10)return{type:'speed',text:`超过离场限速 · 减速至 ${c.speedLimit} kt 以下`,clip:null};
  }else if(c.kind==='route'){
@@ -30,9 +34,9 @@ function deviationFor(s,c){
    // past the turn is a route deviation even if altitude is exactly 1500 ft.
    if(Math.abs(s.x)>650||s.z< -7300)return{type:'route',text:s.airportId!=='training'?'偏离返场航线 · 按 ND 左转回航线':'偏离海侧航线 · 按 ND 左转回航线',clip:'atc-route'};
   }else{
-   const r=s.route,b=r.points[r.index],p=r.index?r.points[r.index-1]:r.origin,dx=b.x-p.x,dz=b.z-p.z,length=Math.hypot(dx,dz);
-   const along=((s.x-p.x)*dx+(s.z-p.z)*dz)/(length*length),cross=((s.x-p.x)*dz-(s.z-p.z)*dx)/length;
-   if(Math.abs(cross)>2000||along<-.35||along>1.35)return{type:'route',text:s.airportId!=='training'?'偏离返场航线 · 根据 ND 修正航迹':'偏离海侧航线 · 根据 ND 修正航迹',clip:'atc-route'};
+   const r=s.route;
+   const turn=s.time-s.atc.issuedAt<navigationTurnGrace(s,r)+6;
+   if(navigationLegDistance(s,r,turn)>2000)return{type:'route',text:s.airportId!=='training'?'偏离返场航线 · 根据 ND 修正航迹':'偏离海侧航线 · 根据 ND 修正航迹',clip:'atc-route'};
   }
  }else if(c.kind==='approach'&&(Math.abs(s.x)>Math.max(150,Math.max(s.z,0)*.08)||Math.abs(wrap(s.airData.groundTrack))>35*RAD))return{type:'approach',text:'偏离进近航迹 · 对正跑道，无法稳定时复飞',clip:'atc-approach'};
  else if(c.kind==='heading'&&Math.abs(wrap(s.yaw-(c.heading-runwayHeading(s))*RAD))>25*RAD)return{type:'heading',text:`航向偏离许可 · 恢复 ${Math.round(c.heading)}°`,clip:'atc-heading'};
@@ -48,17 +52,21 @@ function deviationFor(s,c){
 export function updateATC(s,dt){
  const a=s.atc;if(!a||s.result)return;
  if(s.engines.every(e=>e.status!=='running'))a.terrainFloorFt=0;
- if(s.terrain.level&&s.engines.some(e=>e.status==='running'))a.terrainFloorFt=Math.max(a.terrainFloorFt,s.terrain.escapeAltitudeFt);
+ if(s.terrain.level===2&&s.engines.some(e=>e.status==='running'))a.terrainFloorFt=Math.max(a.terrainFloorFt,s.terrain.escapeAltitudeFt);
  if(a.terrainFloorFt&&!s.terrain.level&&(s.terrain.peakHeight||0)<120&&(!s.route?.active||Math.abs(s.route.crossTrack)<650&&s.x<600)){a.terrainClearSeconds+=dt;if(a.terrainClearSeconds>=3){a.terrainFloorFt=0;a.terrainClearSeconds=0;repeatRadio(s,'atc-resume',{priority:1});}}else a.terrainClearSeconds=0;
  const clearance=clearanceFor(s);
  if(a.phaseKey!==clearance.key){a.phaseKey=clearance.key;a.clearance=clearance;a.issuedAt=s.time;a.seconds=0;a.deviation=null;a.recoveredSeconds=0;a.notified=false;clearRadioEvents(s,'atc-');a.history.push({time:s.time,...clearance});if(a.history.length>12)a.history.shift();}
  else a.clearance=clearance;
- if(!s.airborne||s.landed)return;
- if(s.terrain.level){
+ if(!s.airborne||s.landed){a.terrainRecorded=false;return;}
+ if(s.terrain.level===2){
+  // Record the actual threat independently of a busy emergency channel or
+  // the selected voice's duration. Speech still waits for its normal priority.
+  if(!a.terrainRecorded){a.terrainRecorded=true;a.violations.push({type:'terrain',time:s.time});if(a.violations.length>30)a.violations.shift();}
   a.terrainPriority=true;a.deviation={type:'terrain',text:s.engines.some(e=>e.status==='running')?'地形避让优先 · 先爬升 / 转向低地，脱离后再恢复许可':'地形避让优先 · 无动力转向可达低地，保持滑翔速度'};a.recoveredSeconds=0;
-  if(s.time-a.lastSent>=25&&(!s.radio.active||s.radio.active.priority<2)){if(repeatRadio(s,'atc-terrain',{priority:1})){a.lastSent=s.time;a.notified=true;a.violations.push({type:'terrain',time:s.time});}}
+  if(s.time-a.lastSent>=25&&(!s.radio.active||s.radio.active.priority<2)){if(repeatRadio(s,'atc-terrain',{priority:1})){a.lastSent=s.time;a.notified=true;}}
   return;
  }
+ a.terrainRecorded=false;
  a.terrainPriority=!!a.terrainFloorFt;
  if(s.time-a.issuedAt<(s.route?.inFinal?25:clearance.turnGrace??6))return;
  const deviation=deviationFor(s,clearance);

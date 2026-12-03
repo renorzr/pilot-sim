@@ -1,0 +1,56 @@
+// Offline routes follow bundled taxiway polylines. Only stand offsets and the
+// final alignment inside the runway are game estimates.
+import {sceneryFrame} from '../../game/src/regions/scenery-frame.js';
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+class Heap{
+ constructor(){this.items=[];}
+ push(x){const a=this.items;let i=a.length;a.push(x);while(i){const p=(i-1)>>1;if(a[p][0]<=x[0])break;a[i]=a[p];i=p;}a[i]=x;}
+ pop(){const a=this.items,top=a[0],x=a.pop();if(a.length){let i=0;while(i*2+1<a.length){let j=i*2+1;if(j+1<a.length&&a[j+1][0]<a[j][0])j++;if(a[j][0]>=x[0])break;a[i]=a[j];i=j;}a[i]=x;}return top;}
+}
+export function buildRunwayGround(airport,base,departure,arrival){
+ const frame=sceneryFrame(base,airport),angle=(base.runway.heading-airport.runway.heading)*Math.PI/180;
+ const transform=p=>({...p,...frame.point(p),...(p.yaw!==undefined?{yaw:p.yaw+angle}:{})});
+ const stand=transform(departure.stand),handoff=transform(departure.handoff),nodes=[],edges=[],keys=new Map(),segments=[],axis=new Set(),holds=new Set(),B=airport.runway.width/2+65,L=airport.runway.length;
+ const protectedPoint=p=>Math.abs(p.x)<B-.05&&p.z<0&&p.z> -L;
+ function node(p){const key=p.x.toFixed(1)+':'+p.z.toFixed(1);if(keys.has(key))return keys.get(key);const i=nodes.length;nodes.push(p);edges.push([]);keys.set(key,i);if(Math.abs(Math.abs(p.x)-B)<.2&&p.z<0&&p.z> -L)holds.add(i);return i;}
+ function edge(a,b,source,oneway=false){const cost=distance(nodes[a],nodes[b]);if(cost<.01)return;edges[a].push({to:b,cost,source});if(!oneway)edges[b].push({to:a,cost,source});}
+ for(const f of airport.data.osm.features){if(!['taxiway','taxilane'].includes(f.tags?.aeroway)||f.geometry.length<2)continue;
+  const points=f.geometry.map(p=>airport.project(...p)),source={sourceId:f.id,name:f.tags.ref||'TAXI'},reverse=f.tags.oneway==='-1',oneway=f.tags.oneway==='yes'||reverse;
+  for(let j=1;j<points.length;j++){
+   const a=points[j-1],b=points[j],dx=b.x-a.x,dz=b.z-a.z,cuts=[0,1];
+   if(Math.abs(dx)>.001)for(const x of[-B,0,B]){const t=(x-a.x)/dx,z=a.z+dz*t;if(t>0&&t<1&&z<0&&z> -L)cuts.push(t);}
+   cuts.sort((x,y)=>x-y);const ids=cuts.map(t=>node({x:a.x+dx*t,z:a.z+dz*t}));
+   for(const id of ids)if(Math.abs(nodes[id].x)<15&&nodes[id].z< -45&&nodes[id].z> -L+65)axis.add(id);
+   for(let k=1;k<ids.length;k++){const u=reverse?ids[k]:ids[k-1],v=reverse?ids[k-1]:ids[k];edge(u,v,source,oneway);segments.push({a:u,b:v,source,oneway});}
+  }
+ }
+ // A local spatial index repairs surveyed endpoint rounding and T junctions.
+ const cell=40,cells=new Map(),cellKey=(x,z)=>x+':'+z;
+ nodes.forEach((p,i)=>{const key=cellKey(Math.floor(p.x/cell),Math.floor(p.z/cell));if(!cells.has(key))cells.set(key,[]);cells.get(key).push(i);});
+ const near=(minX,maxX,minZ,maxZ)=>{const out=new Set();for(let x=Math.floor(minX/cell);x<=Math.floor(maxX/cell);x++)for(let z=Math.floor(minZ/cell);z<=Math.floor(maxZ/cell);z++)for(const i of cells.get(cellKey(x,z))||[])out.add(i);return out;};
+ for(let i=0;i<nodes.length;i++){const p=nodes[i];for(const j of near(p.x-2,p.x+2,p.z-2,p.z+2))if(j>i&&distance(p,nodes[j])<1.6)edge(i,j,{name:'JUNCTION',sourceId:'source-endpoint-snap'});}
+ for(const e of segments){const a=nodes[e.a],b=nodes[e.b],dx=b.x-a.x,dz=b.z-a.z,l2=dx*dx+dz*dz;if(l2<.01)continue;for(const i of near(Math.min(a.x,b.x)-1,Math.max(a.x,b.x)+1,Math.min(a.z,b.z)-1,Math.max(a.z,b.z)+1)){if(i===e.a||i===e.b)continue;const p=nodes[i],t=((p.x-a.x)*dx+(p.z-a.z)*dz)/l2;if(t<=.001||t>=.999||Math.hypot(p.x-a.x-dx*t,p.z-a.z-dz*t)>1)continue;edge(e.a,i,e.source,e.oneway);edge(i,e.b,e.source,e.oneway);}}
+ const gate=node(handoff);let nearest=null;
+ for(const e of segments){const a=nodes[e.a],b=nodes[e.b],dx=b.x-a.x,dz=b.z-a.z,l2=dx*dx+dz*dz,t=Math.max(0,Math.min(1,((handoff.x-a.x)*dx+(handoff.z-a.z)*dz)/l2)),p={x:a.x+dx*t,z:a.z+dz*t},d=distance(p,handoff);if(!nearest||d<nearest.d)nearest={...e,p,d};}
+ if(!nearest||nearest.d>45)return{unavailable:'机位与滑行道网络不连通'};
+ const join=node(nearest.p);edge(nearest.a,join,nearest.source,nearest.oneway);edge(join,nearest.b,nearest.source,nearest.oneway);edge(join,gate,{sourceId:handoff.sourceId,name:'APRON'});
+ const reversed=nodes.map(()=>[]);edges.forEach((es,i)=>es.forEach(e=>reversed[e.to].push({...e,to:i})));
+ function search(start,graph,allowed){const costs=new Float64Array(nodes.length).fill(Infinity),previous=Array(nodes.length),heap=new Heap();costs[start]=0;heap.push([0,start]);while(heap.items.length){const[cost,i]=heap.pop();if(cost!==costs[i])continue;for(const e of graph[i]){if(!allowed(nodes[e.to]))continue;const value=cost+e.cost;if(value>=costs[e.to])continue;costs[e.to]=value;previous[e.to]={from:i,source:e.source};heap.push([value,e.to]);}}return{costs,previous};}
+ const outside=p=>!protectedPoint(p),inside=p=>protectedPoint(p)||Math.abs(Math.abs(p.x)-B)<.2;
+ const outbound=search(gate,edges,outside),inbound=search(gate,reversed,outside);
+ function path(tree,target){const points=[];let i=target;for(let guard=0;guard<nodes.length;guard++){const p=tree.previous[i];points.push({...nodes[i],...(p?.source||{})});if(!p)break;i=p.from;}return points.reverse();}
+ function pair(center,arrival=false){const inner=search(center,arrival?edges:reversed,inside),outer=arrival?inbound:outbound;let best=null;for(const hold of holds){const cost=inner.costs[hold]+outer.costs[hold];if(!Number.isFinite(cost)||inner.costs[hold]>900)continue;if(!best||cost<best.cost)best={hold,cost,inner,outer};}return best;}
+ const takeoff=[];for(const center of axis){const p=nodes[center];if(p.z< -Math.min(1400,L*.38)||L+p.z-175<Math.min(1500,L*.60))continue;const candidate=pair(center);if(candidate)takeoff.push({center,...candidate});}
+ takeoff.sort((a,b)=>nodes[b.center].z-nodes[a.center].z||a.cost-b.cost);let dep=null;
+ if(takeoff.length){const best=takeoff[0],taxi=path(best.outer,best.hold),entry=path(best.inner,best.hold).reverse();
+  const p=entry.at(-1),before=entry.at(-2)||{x:p.x-50,z:p.z},dx=p.x-before.x,dz=p.z-before.z,len=Math.hypot(dx,dz)||1;
+  // Smooth the surveyed entry tangent to the operational centreline, entirely on pavement.
+  const controls=[p,{x:p.x+dx/len*30,z:p.z+dz/len*30},{x:0,z:p.z-75},{x:0,z:p.z-125}];
+  for(let n=1;n<=12;n++){const t=n/12,w=[(1-t)**3,3*(1-t)**2*t,3*(1-t)*t*t,t**3];entry.push({x:controls.reduce((v,c,i)=>v+c.x*w[i],0),z:controls.reduce((v,c,i)=>v+c.z*w[i],0),name:airport.runway.id,sourceId:'game-runway-alignment',kind:'game-lineup-alignment'});}
+  entry.push({x:0,z:p.z-175,name:airport.runway.id,sourceId:'game-runway-alignment',kind:'runway-centerline'});const hold={...nodes[best.hold],yaw:Math.atan2(entry[1].x-entry[0].x,entry[0].z-entry[1].z),sourceId:entry[1].sourceId,isPublishedHoldingPosition:false},lineup={...entry.at(-1),yaw:0,remainingRunwayM:L+entry.at(-1).z};
+  dep={schemaVersion:1,airportId:airport.id,runwayId:airport.runway.id,coordinateFrame:'Selected runway tangent frame',stand,handoff,taxiPoints:taxi,hold,entryPoints:entry,lineup,taxiDistanceM:taxi.slice(1).reduce((n,p,i)=>n+distance(p,taxi[i]),0),entryDistanceM:entry.slice(1).reduce((n,p,i)=>n+distance(p,entry[i]),0),routeReferences:[...new Set([stand.ref,...taxi.map(p=>p.name).filter(Boolean),airport.runway.id])],sourceFeatureIds:[...new Set([...taxi,...entry].map(p=>p.sourceId).filter(Boolean))],sources:departure.sources,notes:['Bundled OSM taxiway graph; no earlier entry into the selected runway protected strip.','Holding CG offset and final in-runway alignment are game estimates, not published procedures.']};
+ }
+ let tail=arrival.exits[0].points,tailIndex=tail.findIndex(p=>distance(p,departure.handoff)<3);tail=(tailIndex>=0?tail.slice(tailIndex+1):[{x:departure.stand.x-Math.sin(departure.stand.yaw)*28,z:departure.stand.z+Math.cos(departure.stand.yaw)*28},departure.stand]).map(transform);
+ const exits=[];for(const center of [...axis].sort((a,b)=>nodes[b].z-nodes[a].z)){const p=nodes[center];if(p.z> -900||p.z< -L+65||exits.some(e=>Math.abs(e.z-p.z)<200))continue;const best=pair(center,true);if(!best)continue;const leave=path(best.inner,best.hold),back=path(best.outer,best.hold).reverse();const points=[{x:0,z:p.z,name:leave[1]?.name||'EXIT'},...leave,...back.slice(1),...tail].filter((p,i,all)=>!i||distance(p,all[i-1])>.5);exits.push({ref:leave[1]?.name||'EXIT',sourceId:leave[1]?.sourceId,z:p.z,points});if(exits.length>=8)break;}
+ return{...(process.env.PILOT_RUNWAY_DEBUG?{debug:{axis:[...axis].map(i=>nodes[i]),holds:[...holds].map(i=>({...nodes[i],out:outbound.costs[i],in:inbound.costs[i]})),gate:handoff}}:{}),departure:dep,arrival:exits.length?{schemaVersion:1,airportId:airport.id,runwayId:airport.runway.id,stand,exits,notes:'Bundled source taxiways; game holding/stand offsets. Target runway protected strip is not re-entered.'}:null,...(!dep?{unavailable:'暂无连通且具备足够剩余长度的起飞入口'}:{})};
+}

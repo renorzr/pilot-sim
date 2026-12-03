@@ -1,3 +1,7 @@
+import runwayGround from '../airports/data/runway-ground.json' with {type:'json'};
+import pudong from '../airports/data/pudong-arrival.json' with {type:'json'};
+import hongqiao from '../airports/data/hongqiao-arrival.json' with {type:'json'};
+import shuangliu from '../airports/data/shuangliu-arrival.json' with {type:'json'};
 import lga from '../airports/data/lga-arrival.json' with {type:'json'};
 import daxing from '../airports/data/daxing-arrival.json' with {type:'json'};
 import xiaoshan from '../airports/data/xiaoshan-arrival.json' with {type:'json'};
@@ -6,11 +10,13 @@ import kansai from '../airports/data/kansai-arrival.json' with {type:'json'};
 import jfk from '../airports/data/jfk-arrival.json' with {type:'json'};
 import lax from '../airports/data/lax-arrival.json' with {type:'json'};
 import {runwayOf} from '../airports/registry.js';
+import {aircraftArrival} from './aircraft-ground.js';
 import {KT,RAD,wrap} from '../sim/constants.js';
 import {centerControls} from '../sim/controls.js';
 import {queueRadio,clearRadioEvents,repeatRadio} from '../comms/radio.js';
 import {preparedAtTouchdown} from './arrival.js';
-export const ARRIVAL_TAXI={lga,daxing,xiaoshan,changi,kansai,jfk,lax};
+import {updateTaxiSpeed} from './taxi-speed.js';
+export const ARRIVAL_TAXI={pudong,hongqiao,shuangliu,lga,daxing,xiaoshan,changi,kansai,jfk,lax,...Object.fromEntries(Object.entries(runwayGround.airports).filter(([,p])=>p.arrival).map(([id,p])=>[id,p.arrival]))};
 // Give the pilot time to take over wheel braking after landing cleanup and
 // after runway exit. Brief speed excursions are not sustained taxi speeding.
 export const TAXI_IN_SPEED=Object.freeze({grace:8,reminderDelay:3});
@@ -23,7 +29,7 @@ function cancelUnsentSpeedReminder(s){
 }
 export function initializeTaxiIn(s,score){
  if(!(s.airline?.arrivalReached||s.airline?.cruiseSkipped)||!s.landed||s.goAround||s.result||s.ground?.arrival||s.airData.groundSpeed*KT>18||s.throttle>.025)return false;
- const pack=ARRIVAL_TAXI[s.airportId],available=pack.exits.filter(e=>e.z<s.z-55);
+ const pack=aircraftArrival(ARRIVAL_TAXI[s.airportId],s),available=pack.exits.filter(e=>e.z<s.z-55);
  const forward=available.filter(e=>e.points.slice(1).find(p=>distance(p,e.points[0])>25)?.z<e.z+20);
  const exit=forward[0]||available[0]||pack.exits.filter(e=>e.z<s.z+30).at(-1);
  if(!exit)return false; // Missed every exit: ordinary runway-overrun rules remain.
@@ -61,14 +67,10 @@ export function afterTaxiInPhysics(s,previous,dt,{checkpoint}){
  if(g.runwayVacated&&inLandingRunway(s)){repeatRadio(s,'ground-stop',{priority:2});s.result={success:false,title:'未经许可进入跑道',detail:'沿地面导航低速滑行；脱离跑道后可选择跳过剩余滑行。'};return;}
  while(g.routeIndex<ps.length-1&&distance(s,ps[g.routeIndex])<13)g.routeIndex++;
  if(!g.runwayVacated&&Math.abs(s.x)>runwayOf(s).width/2+40){g.runwayVacated=true;g.stage='taxi-in';g.since=s.time;g.overspeedSeconds=g.speedReminderSeconds=0;s.phase='taxi-in';clearRadioEvents(s,'runway-exit');cancelUnsentSpeedReminder(s);queueRadio(s,'arrival-taxi');checkpoint(s,'跑道已脱离 · 滑行至机位或跳过');}
- const speedGrace=s.time-g.since<TAXI_IN_SPEED.grace;
- g.overspeedSeconds=!speedGrace&&speed>25?g.overspeedSeconds+dt:0;
- g.speedReminderSeconds=!speedGrace&&speed>18?(g.speedReminderSeconds??0)+dt:0;
- if(speedGrace||speed<=18)cancelUnsentSpeedReminder(s);
- if(g.speedReminderSeconds>=TAXI_IN_SPEED.reminderDelay&&s.time-g.lastReminder>20){g.lastReminder=s.time;repeatRadio(s,'ground-speed',{priority:1});}
+ updateTaxiSpeed(s,dt,TAXI_IN_SPEED);
  const nearest=Math.min(...ps.slice(1).map((b,i)=>{const a=ps[i],dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((s.x-a.x)*dx+(s.z-a.z)*dz)/(dx*dx+dz*dz||1)));return Math.hypot(s.x-a.x-dx*t,s.z-a.z-dz*t);}));
  g.offRouteSeconds=nearest>42?g.offRouteSeconds+dt:0;
- if(g.offRouteSeconds>2||g.overspeedSeconds>4){s.result={success:false,title:g.offRouteSeconds>2?'偏离滑行道':'滑行速度过高',detail:'沿地面导航低速滑行；脱离跑道后可选择跳过剩余滑行。'};return;}
+ if(g.offRouteSeconds>2){s.result={success:false,title:'偏离滑行道',detail:'沿地面导航低速滑行；脱离跑道后可选择跳过剩余滑行。'};return;}
  const atStand=g.runwayVacated&&g.routeIndex===ps.length-1&&distance(s,g.stop)<8&&Math.abs(wrap(s.yaw-g.stop.yaw))<12*RAD&&speed<.8;
  g.alignedSeconds=atStand?g.alignedSeconds+dt:0;if(g.alignedSeconds>.7)park(s);
 }

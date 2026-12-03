@@ -19,6 +19,25 @@
           "height": 4096
         }
       }
+    },
+    "qantas-vh-oqa-2010": {
+      "revision": 1,
+      "textures": {
+        "2048": {
+          "path": "assets/aircraft/liveries/qantas-vh-oqa-2010/v1/paint-2048.ktx2",
+          "sha256": "49828501a6313c66c7cb1e9bc4b96a3a9228b875f92f8ad769be1c41cea08a2f",
+          "bytes": 85060,
+          "width": 2048,
+          "height": 2048
+        },
+        "4096": {
+          "path": "assets/aircraft/liveries/qantas-vh-oqa-2010/v1/paint-4096.ktx2",
+          "sha256": "201f870a22b6f782e6a2e86cb2682715c6e4c0e1a9fe8d385ac0861e07534fda",
+          "bytes": 177915,
+          "width": 4096,
+          "height": 4096
+        }
+      }
     }
   }
 }

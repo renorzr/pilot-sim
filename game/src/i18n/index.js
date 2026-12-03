@@ -1,3 +1,8 @@
+import runwayRadio from '../comms/runway-catalogue.json' with {type:'json'};
+import sichuanText from '../history/sichuan/text.json'with{type:'json'};
+import sichuanScript from '../history/sichuan/radio-script.json'with{type:'json'};
+import qf32Text from '../history/qf32/text.json'with{type:'json'};
+import qf32Script from '../history/qf32/radio-script.json'with{type:'json'};
 import {RADIO_PACKS} from '../comms/radio-packs.js';
 import english from './en.json' with {type:'json'};
 import chineseRadio from '../comms/script.json' with {type:'json'};
@@ -6,13 +11,15 @@ import historicalRadio from '../history/radio-script.json' with {type:'json'};
 import failureScript from '../failure/script.json' with {type:'json'};
 import rescueScript from '../history/rescue-script.json' with {type:'json'};
 import openingScript from '../history/opening-script.json' with {type:'json'};
-const dictionary={...english};
+const dictionary={...english,...qf32Text,...sichuanText};
+for(const line of Object.values(sichuanScript))dictionary[line.zh]=line.en;
+for(const line of Object.values(qf32Script))dictionary[line.zh]=line.en;
 for(const line of Object.values(failureScript))dictionary[line.zh]=line.en;
 for(const line of Object.values(rescueScript))dictionary[line.zh]=line.en;
 openingScript.zh.forEach(([,text],i)=>{dictionary[text]=openingScript.en[i][1];});
 for(const [key,lines]of Object.entries(historicalRadio.zh))lines.forEach(([,text],i)=>{dictionary[text]=historicalRadio.en[key][i][1];});
 for(const [key,lines]of Object.entries(chineseRadio))lines.forEach(([,text],i)=>{dictionary[text]=englishRadio[key][i][1];});
-for(const pack of Object.values(RADIO_PACKS))for(const [key,lines]of Object.entries(pack.zh))lines.forEach(([,text],i)=>{dictionary[text]=pack.en[key][i][1];});
+for(const pack of [...Object.values(RADIO_PACKS),...Object.values(runwayRadio.scripts)])for(const [key,lines]of Object.entries(pack.zh))lines.forEach(([,text],i)=>{dictionary[text]=pack.en[key][i][1];});
 const han=/\p{Script=Han}/u,escape=value=>value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const patterns=Object.entries(dictionary).filter(([key])=>/\{\d+\}/.test(key)).sort((a,b)=>b[0].replace(/\{\d+\}/g,'').length-a[0].replace(/\{\d+\}/g,'').length).map(([key,value])=>({
  expression:new RegExp('^'+key.split(/\{\d+\}/).map(escape).join('(.*?)')+'$'),value,
@@ -30,6 +37,13 @@ export function setLanguage(next){
  documentLanguage();listeners.forEach(listener=>listener());
 }
 export const missingTranslations=()=>[...missing];
+// A controller's instruction and a pilot's readback can share Chinese text
+// while requiring different English wording. Resolve runway captions by clip.
+export function radioLineText(line,locale=language){
+ const match=line?.clip?.match(/^rwy-(\d+[lrc]?)-(.+)-(\d+)$/i);
+ if(match){const text=runwayRadio.scripts[match[1].toUpperCase()]?.[locale]?.[match[2]]?.[Number(match[3])]?.[1];if(text)return text;}
+ return t(line?.text||'',locale);
+}
 export function t(value,locale=language,depth=0){
  if(typeof value!=='string'||locale!=='en'||!han.test(value))return value;
  const source=value.trim(),leading=value.match(/^\s*/)[0],trailing=value.match(/\s*$/)[0];

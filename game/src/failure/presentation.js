@@ -1,3 +1,4 @@
+import sichuanFailure from '../history/sichuan/failure-assets.json'with{type:'json'};
 import assets from './voice-assets.json' with {type:'json'};
 import {siteUrl} from '../urls.js';
 const hash=value=>{let n=2166136261;for(const c of String(value))n=Math.imul(n^c.charCodeAt(0),16777619);return n>>>0;};
@@ -12,17 +13,17 @@ export function failureKind(s){
  return 'procedural';
 }
 export function failureMixKey(s,{repeat=0,seed=0}={}){
- const kind=failureKind(s);if(!kind)return null;
+ const kind=failureKind(s);if(!kind)return null;if(s.sichuan)return 'sichuan-reconstruction';
  const variant=hash(seed+':'+s.levelId+':'+s.time)%2?'b':'a';if(kind==='procedural')return kind+'.'+variant;
  const lang=s.radio?.language||'zh',tower=lang==='en'?'aria':s.radio?.towerVoice;
- return [kind,s.historical?'history':'generic',tower,variant,repeat?'short':'long'].join('.');
+ return [kind,s.historical?'history':s.qf32?'qf32':'generic',tower,variant,repeat?'short':'long'].join('.');
 }
 export function createFailurePrelude(s,{repeat=0,seed=0}={}){
  const key=failureMixKey(s,{repeat,seed});if(!key)return null;
- const language=s.radio?.language||'zh',asset=assets.mixes?.[language]?.[key];
+ const language=s.radio?.language||'zh',asset=s.sichuan?sichuanFailure[language]:assets.mixes?.[language]?.[key];
  // Invalid/unavailable cast data must never substitute a different speaker.
  if(!asset)return null;
- return{id:`${seed}:${s.levelId}:${s.time}:${repeat}`,key,kind:asset.kind,language,towerVoice:s.radio?.towerVoice,asset,src:siteUrl(asset.path)+'?v='+asset.sha256.slice(0,16),active:true,paused:false,started:false,elapsed:0,preparing:0,revealElapsed:0,opacity:1,waiting:false,skipped:false,languageChanges:0};
+ return{id:`${seed}:${s.levelId}:${s.time}:${repeat}`,key,family:s.sichuan?'sichuan':null,kind:asset.kind,language,towerVoice:s.radio?.towerVoice,asset,src:siteUrl(asset.path)+'?v='+asset.sha256.slice(0,16),active:true,paused:false,started:false,elapsed:0,preparing:0,revealElapsed:0,opacity:1,waiting:false,skipped:false,languageChanges:0};
 }
 export function advanceFailurePrelude(p,dt,{visible=true,replayReady=false,media={}}={}){
  if(!p?.active||p.paused||!visible)return;
@@ -49,7 +50,7 @@ export function switchFailureLanguage(p,language,media={}){
  if(Number.isFinite(media.elapsed))p.elapsed=Math.max(p.elapsed,Math.min(p.asset.duration,media.elapsed));
  const current=p.asset.events.filter(e=>p.elapsed>=e.at&&p.elapsed<e.at+e.duration&&e.role!=='background').sort((a,b)=>transmissionRank(b)-transmissionRank(a))[0];
  const parts=p.key.split('.');if(p.kind!=='procedural')parts[2]=language==='en'?'aria':p.towerVoice;
- const key=parts.join('.'),asset=assets.mixes?.[language]?.[key];if(!asset)return false;
+ const key=parts.join('.'),asset=p.family==='sichuan'?sichuanFailure[language]:assets.mixes?.[language]?.[key];if(!asset)return false;
  const next=current&&asset.events.find(e=>e.id===current.id),elapsed=next?next.at:Math.min(asset.duration,p.elapsed/p.asset.duration*asset.duration);
  Object.assign(p,{key,language,asset,src:siteUrl(asset.path)+'?v='+asset.sha256.slice(0,16),elapsed,started:false,preparing:0,waiting:false,mediaStall:0,lastMediaElapsed:null,mediaBypass:false});p.id+=':'+language+':'+(++p.languageChanges);return true;
 }
@@ -60,7 +61,7 @@ export function failureStatus(p){
  return{id:p.id,key:p.key,kind:p.kind,active:p.active,paused:p.paused,started:p.started,elapsed:p.elapsed,duration:p.asset.duration,opacity:p.opacity,revealing:p.revealElapsed>0,waiting:p.waiting,mediaBypass:!!p.mediaBypass,short:p.key.endsWith('.short'),line:line?{role:line.role,text:line.text,voice:line.voice,confirmation:line.profile==='confirmation'}:null};
 }
 export async function preloadFailureAudio(s,{fetchFn=globalThis.fetch}={}){
- if(!fetchFn)return;const lang=s.radio?.language||'zh',tower=lang==='en'?'aria':s.radio?.towerVoice,context=s.historical?'history':'generic';
+ if(!fetchFn)return;if(s.sichuan){try{const a=sichuanFailure[s.radio?.language||'zh'],r=await fetchFn(siteUrl(a.path)+'?v='+a.sha256.slice(0,16),{cache:'force-cache'});if(r.ok)await r.arrayBuffer();}catch{}return;}const lang=s.radio?.language||'zh',tower=lang==='en'?'aria':s.radio?.towerVoice,context=s.historical?'history':s.qf32?'qf32':'generic';
  const paths=Object.entries(assets.mixes?.[lang]||{}).filter(([key])=>key.startsWith('procedural.')||key.includes(`.${context}.${tower}.`)).map(([,item])=>siteUrl(item.path)+'?v='+item.sha256.slice(0,16));
  let i=0;await Promise.all(Array.from({length:2},async()=>{while(i<paths.length){try{const r=await fetchFn(paths[i++],{cache:'force-cache'});if(r.ok)await r.arrayBuffer();}catch{}}}));
 }

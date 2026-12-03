@@ -1,3 +1,4 @@
+import{canvasDocument}from'./canvas-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {stat}from 'node:fs/promises';
@@ -14,8 +15,8 @@ import {clipUrl}from '../src/comms/radio.js';
 import {normalizeProgress}from '../src/missions/progress.js';
 import {t}from '../src/i18n/index.js';
 const added=['kansai','jfk','lax'];
-test('seven real airports expose 42 unique directional flights and preserve existing records',()=>{
- assert.equal(AIRPORTS.length,7);assert.equal(AIRPORT_MISSIONS.length,14);assert.equal(AIRLINE_ROUTES.length,42);assert.equal(LEVELS.length,13);assert.equal(new Set(AIRLINE_ROUTES.map(l=>l.id)).size,42);
+test('ten real airports expose 90 unique directional flights and preserve existing records',()=>{
+ assert.equal(AIRPORTS.length,10);assert.equal(AIRPORT_MISSIONS.length,20);assert.equal(AIRLINE_ROUTES.length,90);assert.equal(LEVELS.length,13);assert.equal(new Set(AIRLINE_ROUTES.map(l=>l.id)).size,90);
  for(const a of AIRPORTS)for(const b of AIRPORTS.filter(b=>b.id!==a.id))assert(AIRLINE_ROUTES.some(l=>l.origin===a.id&&l.destination===b.id));
  assert.deepEqual(AIRLINE_ROUTES.slice(0,6).map(l=>l.id),['pkx-hgh','hgh-pkx','pkx-sin','hgh-sin','sin-pkx','sin-hgh']);
  const p=normalizeProgress({levels:{takeoff:{bestScore:99},'daxing-takeoff':{bestScore:96,revision:2},'changi-landing':{bestScore:97},'hgh-sin':{bestScore:96}}});assert.equal(Object.keys(p.levels).length,4);
@@ -49,7 +50,7 @@ for(const[id,probes]of Object.entries({
  lax:[[-118.3975,33.9404,false],[-118.4039,33.944,false],[-118.5,33.94,true],[-118.4,33.8,false],[-118.35,33.99,false],[-118.5,34.015,false],[-118.5,34.0,true]]
 }))test(`${id} rendered sea holes match coastal classification and physical water level`,async()=>{
  const{buildRealAirportWorld}=await import('../src/airports/real-airport-world.js'),a=airportOf(id),prior=globalThis.document;
- globalThis.document={createElement:()=>({width:256,height:320,getContext:()=>({fillRect(){},fillText(){}})})};const scene=new THREE.Scene();try{
+ globalThis.document=canvasDocument();const scene=new THREE.Scene();try{
   buildRealAirportWorld({scene,airport:a,departurePlan:departureOf(id),mat:(color,extra={})=>new THREE.MeshStandardMaterial({color,...extra})});scene.updateMatrixWorld(true);const waters=[];scene.traverse(o=>{if(o.name==='sea-surface')waters.push(o);});assert(waters.length>0);
   for(const[lon,lat,expected]of probes){const p=a.project(lon,lat),hit=new THREE.Raycaster(new THREE.Vector3(p.x,10000,p.z),new THREE.Vector3(0,-1,0)).intersectObjects(waters)[0];assert.equal(seaAt(id,p.x,p.z),expected,`${lon},${lat}`);assert.equal(!!hit,expected,`water triangles ${lon},${lat}`);if(expected){assert(Math.abs(hit.point.y+a.elevationM-.15)<.01);assert.equal(surfaceHeight(p.x,p.z,id),-a.elevationM);}}
  }finally{globalThis.document=prior;const geometries=new Set(),materials=new Set();scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)materials.add(o.material);});for(const g of geometries)g.dispose();for(const m of materials){m.map?.dispose();m.dispose();}}

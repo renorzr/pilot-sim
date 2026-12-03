@@ -1,0 +1,253 @@
+{
+  "zh": {
+    "preparation": [
+      [
+        "pilot",
+        "双流地面，云际三二零，六一二机位，请求推出开车。"
+      ],
+      [
+        "tower",
+        "云际三二零，同意推出开车，完成后报告。"
+      ]
+    ],
+    "taxi": [
+      [
+        "tower",
+        "云际三二零，沿指示路线滑行至零二右跑道外等待。"
+      ],
+      [
+        "pilot",
+        "沿指示路线滑行，零二右跑道外等待，云际三二零。"
+      ]
+    ],
+    "holding": [
+      [
+        "pilot",
+        "云际三二零，零二右跑道外等待点，已停稳。"
+      ],
+      [
+        "tower",
+        "云际三二零，联系塔台，继续跑道外等待。"
+      ]
+    ],
+    "lineup": [
+      [
+        "tower",
+        "云际三二零，零二右，进跑道等待。"
+      ],
+      [
+        "pilot",
+        "零二右，进跑道等待，云际三二零。"
+      ]
+    ],
+    "ground-speed": [
+      [
+        "tower",
+        "云际三二零，滑行速度过快，减速。"
+      ],
+      [
+        "pilot",
+        "减速滑行，云际三二零。"
+      ]
+    ],
+    "ground-stop": [
+      [
+        "tower",
+        "云际三二零，尚未许可进入跑道，立即停住。"
+      ],
+      [
+        "pilot",
+        "收到，立即停止，云际三二零。"
+      ]
+    ],
+    "takeoff": [
+      [
+        "tower",
+        "云际三二零，双流塔台，跑道零二右，可以起飞。"
+      ],
+      [
+        "pilot",
+        "跑道零二右，可以起飞，云际三二零。"
+      ]
+    ],
+    "approach": [
+      [
+        "pilot",
+        "双流塔台，云际三二零，进近零二右。"
+      ],
+      [
+        "tower",
+        "云际三二零，双流塔台，继续进近零二右，检查速度和构型。"
+      ]
+    ],
+    "reapproach": [
+      [
+        "tower",
+        "云际三二零，按导航左转返场，准备再次进近零二右。"
+      ],
+      [
+        "pilot",
+        "左转返场，准备再次进近零二右，云际三二零。"
+      ]
+    ],
+    "final": [
+      [
+        "pilot",
+        "双流塔台，云际三二零，零二右五边。"
+      ],
+      [
+        "tower",
+        "云际三二零，跑道零二右，可以着陆。"
+      ]
+    ]
+  },
+  "en": {
+    "preparation": [
+      [
+        "pilot",
+        "Shuangliu Ground, Skyline three two zero, stand six one two. Request pushback and start."
+      ],
+      [
+        "tower",
+        "Skyline three two zero, pushback and start approved. Report when ready."
+      ]
+    ],
+    "taxi": [
+      [
+        "tower",
+        "Skyline three two zero, taxi via the marked route. Hold short of runway zero two right."
+      ],
+      [
+        "pilot",
+        "Taxi via the marked route. Hold short of zero two right, Skyline three two zero."
+      ]
+    ],
+    "holding": [
+      [
+        "pilot",
+        "Skyline three two zero, stopped at the holding point, runway zero two right."
+      ],
+      [
+        "tower",
+        "Skyline three two zero, contact Tower. Continue holding short."
+      ]
+    ],
+    "lineup": [
+      [
+        "tower",
+        "Skyline three two zero, runway zero two right, line up and wait."
+      ],
+      [
+        "pilot",
+        "Zero four, line up and wait, Skyline three two zero."
+      ]
+    ],
+    "ground-speed": [
+      [
+        "tower",
+        "Skyline three two zero, taxi speed excessive. Reduce speed."
+      ],
+      [
+        "pilot",
+        "Reducing taxi speed, Skyline three two zero."
+      ]
+    ],
+    "ground-stop": [
+      [
+        "tower",
+        "Skyline three two zero, not cleared to enter the runway. Stop immediately."
+      ],
+      [
+        "pilot",
+        "Stopping immediately, Skyline three two zero."
+      ]
+    ],
+    "takeoff": [
+      [
+        "tower",
+        "Skyline three two zero, Shuangliu Tower. Runway zero two right, cleared for takeoff."
+      ],
+      [
+        "pilot",
+        "Runway zero two right, cleared for takeoff, Skyline three two zero."
+      ]
+    ],
+    "approach": [
+      [
+        "pilot",
+        "Shuangliu Tower, Skyline three two zero, approaching runway zero two right."
+      ],
+      [
+        "tower",
+        "Skyline three two zero, Shuangliu Tower. Continue approach runway zero two right. Check speed and configuration."
+      ]
+    ],
+    "reapproach": [
+      [
+        "tower",
+        "Skyline three two zero, turn left following navigation for another approach, runway zero two right."
+      ],
+      [
+        "pilot",
+        "Left turn for another approach, runway zero two right, Skyline three two zero."
+      ]
+    ],
+    "final": [
+      [
+        "pilot",
+        "Shuangliu Tower, Skyline three two zero, final runway zero two right."
+      ],
+      [
+        "tower",
+        "Skyline three two zero, runway zero two right, cleared to land."
+      ]
+    ]
+  },
+  "durations": {
+    "zh": {
+      "shuangliu-preparation-0": 4.368,
+      "shuangliu-preparation-1": 3.576,
+      "shuangliu-taxi-0": 4.248,
+      "shuangliu-taxi-1": 4.152,
+      "shuangliu-holding-0": 3.672,
+      "shuangliu-holding-1": 3.6,
+      "shuangliu-lineup-0": 3.048,
+      "shuangliu-lineup-1": 3.072,
+      "shuangliu-ground-speed-0": 2.904,
+      "shuangliu-ground-speed-1": 2.232,
+      "shuangliu-ground-stop-0": 3.6,
+      "shuangliu-ground-stop-1": 3.024,
+      "shuangliu-takeoff-0": 4.392,
+      "shuangliu-takeoff-1": 2.784,
+      "shuangliu-approach-0": 3.696,
+      "shuangliu-approach-1": 5.016,
+      "shuangliu-reapproach-0": 4.92,
+      "shuangliu-reapproach-1": 4.392,
+      "shuangliu-final-0": 3.312,
+      "shuangliu-final-1": 2.712
+    },
+    "en": {
+      "shuangliu-preparation-0": 4.632,
+      "shuangliu-preparation-1": 3.624,
+      "shuangliu-taxi-0": 4.536,
+      "shuangliu-taxi-1": 4.824,
+      "shuangliu-holding-0": 3.528,
+      "shuangliu-holding-1": 3.36,
+      "shuangliu-lineup-0": 3.672,
+      "shuangliu-lineup-1": 2.52,
+      "shuangliu-ground-speed-0": 3.36,
+      "shuangliu-ground-speed-1": 2.184,
+      "shuangliu-ground-stop-0": 3.72,
+      "shuangliu-ground-stop-1": 2.016,
+      "shuangliu-takeoff-0": 4.872,
+      "shuangliu-takeoff-1": 3.312,
+      "shuangliu-approach-0": 3.912,
+      "shuangliu-approach-1": 6.12,
+      "shuangliu-reapproach-0": 5.232,
+      "shuangliu-reapproach-1": 3.72,
+      "shuangliu-final-0": 3.696,
+      "shuangliu-final-1": 3.528
+    }
+  },
+  "version": "1cbdb2bd14523ce6044f"
+}

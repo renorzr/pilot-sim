@@ -37,7 +37,7 @@ export function stepEngines(s,targetSpeed,dt,d=aircraftDefinition(s)){
  const demand=s.autoThrustActive?clamp((a.drag+pathForce+massOf(s,d)*acceleration)/Math.max(capacity,1),0,ceiling):s.throttle;
  const reverse=s.reverse&&s.landed&&s.throttle<t.idleThreshold;
  for(const e of s.engines){
-  const running=e.status==='running',lever=e.lever??(s.systems.thrustLocked?s.systems.heldCommands[e.id]:demand),reversing=reverse&&d.engines[e.id].reverseAvailable!==false;
+  const running=e.status==='running',lever=e.lever??(s.systems.thrustLocked?s.systems.heldCommands[e.id]:demand),reversing=reverse&&!s.systems.reverseUnavailable&&d.engines[e.id].reverseAvailable!==false;
   e.command=running?clamp(reverse?(reversing?p.reverseCommand:0):lever,0,s.ground&&!s.ground.takeoffCleared?t.taxiLeverMax:1):0;
   e.spool+=(e.command-e.spool)*smooth(dt,running?p.runningTimeConstant:p.failedTimeConstant);
   e.maxThrustN=engineCapacity(s,e,d);

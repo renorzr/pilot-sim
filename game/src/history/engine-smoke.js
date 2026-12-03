@@ -11,7 +11,7 @@ export function createEngineSmoke(root){
   peak=0;visible=0;mesh.visible=Number.isFinite(age)&&age>=0&&age<35&&!s.water;if(!mesh.visible)return;
   rotation.set(s.pitch,-s.yaw,-s.roll,'YXZ');const decay=Math.exp(-age/12),speed=Math.max(35,s.airData?.tas||s.speed||100);
   for(let i=0;i<COUNT;i++){
-   const engineIndex=i%engines.length,e=s.engines?.[engineIndex],anchor=engines[engineIndex],u=(i/engines.length)%(COUNT/engines.length)/(COUNT/engines.length),life=1.6,particleAge=((age+u*life)%life),born=age-particleAge,valid=born>=0&&e?.status==='failed'&&e.damageCause==='bird-ingestion';
+   const engineIndex=i%engines.length,e=s.engines?.[engineIndex],anchor=engines[engineIndex],u=(i/engines.length)%(COUNT/engines.length)/(COUNT/engines.length),life=1.6,particleAge=((age+u*life)%life),born=age-particleAge,valid=born>=0&&e?.status==='failed'&&['bird-ingestion','qf32-uncontained'].includes(e.damageCause);
    const opacity=valid?.17*decay*(1-particleAge/life)*Math.min(1,particleAge/.07):0;alpha[i]=opacity;peak=Math.max(peak,opacity);if(opacity>.001)visible++;
    point.set(anchor.x,anchor.y+.25,anchor.z+2.5).applyEuler(rotation);const trail=particleAge*speed*.32;
    point.add(new THREE.Vector3(s.x-Math.sin(s.yaw)*trail+Math.sin(i*2.3+born)*particleAge*.7,s.y+particleAge*1.1,s.z+Math.cos(s.yaw)*trail+Math.cos(i*1.7)*particleAge*.6));

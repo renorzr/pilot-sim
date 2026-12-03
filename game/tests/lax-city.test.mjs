@@ -1,3 +1,4 @@
+import{canvasDocument}from'./canvas-fixture.mjs';
 import test from'node:test';
 import assert from'node:assert/strict';
 import{readFile}from'node:fs/promises';
@@ -92,7 +93,7 @@ test('runway clipping removes only the covered ground and preserves sloped surfa
 });
 test('actual LAX taxi surfaces and shoulder rings leave every runway interior open before and after render batching',async()=>{
  const{buildRealAirportWorld}=await import('../src/airports/real-airport-world.js'),previous=globalThis.document,root=new THREE.Group(),sourceGeometries=new Set();
- globalThis.document={createElement:()=>({width:256,height:320,getContext:()=>({fillRect(){},fillText(){}})})};
+ globalThis.document=canvasDocument();
  try{
   buildRealAirportWorld({scene:root,airport:LAX,asphalt:new THREE.Texture(),departurePlan:departureOf('lax'),mat:(color,extra={})=>new THREE.MeshStandardMaterial({color,...extra})});root.updateMatrixWorld(true);
   const strips=[],shoulders=[];root.traverse(o=>{if(o.name==='source-ground-strip')strips.push(o);if(o.name==='source-runway-shoulder')shoulders.push(o);});assert(strips.length>100);assert.equal(shoulders.length,LAX.data.runways.length);assert.equal(runwayFootprints(LAX).length,LAX.data.runways.length);

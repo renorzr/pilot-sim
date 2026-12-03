@@ -138,6 +138,23 @@
           "sha256": "f018696ea326fca32fcf53ebaadd421af0790f74cbb4fd5443f0bdb77984e543"
         }
       ]
+    },
+    {
+      "path": "public/assets/cities/shuangliu/buildings-v1.bin.gz",
+      "bytes": 54009569,
+      "sha256": "1ebee633d6f0b6b477774939a7a86aff993a1bc244563dd5968a0f7995c510fd",
+      "parts": [
+        {
+          "path": "ops/assets/large-files/cities/shuangliu/buildings-v1.bin.gz/000.part",
+          "bytes": 33554432,
+          "sha256": "b6ab25975c4671a3ab3c26d50c9ea83d92d9c70101293c3686c5144afe6e880b"
+        },
+        {
+          "path": "ops/assets/large-files/cities/shuangliu/buildings-v1.bin.gz/001.part",
+          "bytes": 20455137,
+          "sha256": "5eb0564fc3cb2658818a5226bedd40ef6adaa92ccca1ddc6a96669ae851a6471"
+        }
+      ]
     }
   ]
 }

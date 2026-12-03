@@ -85,6 +85,7 @@
     "reverseFactor": -0.65,
     "limitedCapacityRatio": 0.8
   },
+  "envelope": {"maxIasKt":350,"maxMach":0.89,"maxG":2.5,"minG":-1,"extendedMaxG":2,"extendedMinG":0},
   "controls": {
     "law": "rate-servo-v1",
     "pitchCommandRate": 0.055,

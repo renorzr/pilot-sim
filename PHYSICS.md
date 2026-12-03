@@ -53,6 +53,14 @@ Wind direction is the compass bearing the wind comes **from**. Wind vectors
 and gust amplitude are metres/second; the configured steady wind is knots.
 `weight` is tonnes and contributes to mass, trim, lift loading and acceleration.
 
+ALT in the primary display, exterior readout and FCU uses mean sea level (MSL),
+including while parked or taxiing. `sim/altitude.js` converts the active airport's
+local vertical datum using its recorded runway elevation and the active aircraft's
+placement offset. RA uses `terrainRadioAltitude` and measures clearance above the
+shared local surface. Normal guidance targets remain airport-relative internally;
+their displayed MSL values add the active airport elevation. The historical return
+scenarios already author their selected altitude targets in MSL feet.
+
 - `velocity`: inertial world velocity in x/y/z. This is the translational
   state integrated by the model; attitude and targets never assign it in flight.
 - `airData`: wind, density, relative velocity, true airspeed, IAS approximation,
@@ -208,11 +216,17 @@ The 1500 ft circuit is explicitly sea-side with a left turn; normal and
 single-engine complete flights keep over 1000 ft of terrain clearance once
 above 1100 ft on the circuit, rather than assuming 1500 ft is safe everywhere.
 
-The toy terrain predictor checks 30 seconds of current ground track, turn
+The game terrain predictor checks 30 seconds of current ground track, turn
 rate and vertical motion, using a narrow forward fan. Caution precedes urgent
 PULL UP (15-second contact / near-clearance envelope), with repeat cooldown
 and clear hysteresis. Normal low, aligned, configured runway arrivals are
 inhibited; elevated terrain is always checked, regardless of gear or APPR.
+Configured runway arrivals project buildings along the measured track with the
+full aircraft clearance envelope, rather than hypothetical side rays into
+buildings beside a clear final. During the first two seconds of a powered,
+aligned runway departure, distant building predictions are confirmed while
+vertical speed develops. Obstacles within eight seconds, sinking/off-axis/slow
+departures and elevated terrain remain immediate; contacts are never inhibited.
 It is a game safety aid, not certified GPWS/EGPWS or a navigation database.
 
 ATC stores a live clearance, phase grace, sustained-deviation timers,
@@ -223,7 +237,9 @@ against a superseded clearance. Engine/emergency conversations keep priority.
 The base leg explicitly clears 1250 ft, replacing the earlier 1500 ft circuit
 height. A final-turn grace prevents normal base-to-final intercept warnings.
 
-Terrain danger temporarily supersedes ordinary altitude compliance. Powered
+Urgent terrain warnings temporarily supersede ordinary altitude compliance.
+An advisory remains visible/audible without replacing the glideslope or commanding
+an AP escape climb. For urgent warnings, powered
 FD/AP requests a terrain-safe altitude through the existing attitude servos
 and power limit; the selected FCU value and manual inputs are untouched. A
 temporary terrain floor is released only after safe terrain and route recovery.
@@ -299,6 +315,49 @@ Standard / 0.35 reduced / off applies only to visual head motion, is saved
 locally and initially honors prefers-reduced-motion. Changing the setting
 does not remove weather forces or recreate the aircraft/audio simulation.
 
+
+## Shared flight-envelope warnings and damage
+
+`sim/flight-envelope.js` runs once after every actual physics step, including
+ordinary lessons, airline flights, US1549, QF32 and Sichuan 8633. Stall warning
+updates also share that dispatch; historical mission state machines retain
+only their specific incident and assessment logic. The PFD red speed limit and
+overspeed detection use the same aircraft definition and actual flap/gear
+positions. A simple ISA sound-speed estimate adds the high-altitude Mach limit.
+These are authored game presets, not certified aircraft limits or protections.
+The shared `speedLimitedDescent` guidance helper shallows a descent near its
+actual speed limit using drag/thrust and energy balance. It changes FD/AP
+requests only; players can still exceed the envelope. This also keeps an
+emergency-descent FD from recommending a sustained overspeed at idle thrust.
+
+Overspeed, excessive bank/pitch and load factor produce debounced visual and
+repeating electronic warnings. Overspeed uses a faster pulse pattern. Sink-rate
+warnings use actual terrain clearance below 2500 ft, with a threshold of
+`1000 + 0.7 * AGL_ft` ft/min; a high-altitude emergency descent alone is not an
+airframe damage condition. Brief excursions have debounce and exposure grace;
+warning clearance needs 0.8 seconds. C acknowledges a current cue without
+repairing anything; an unresolved envelope violation re-arms after six seconds.
+Persistent damage remains visible even after acknowledgement. Actual damage first reports at 2% with its performance effects; later structural escalation or actuator jamming re-arms the cue once, without a per-frame notification loop.
+
+Sustained airframe overspeed or excessive positive/negative load accumulates
+structural damage, reducing lift and control authority and increasing parasite drag. Trim guidance
+and the selectable-speed floor use the reduced lift capability as well.
+Severe cumulative structural damage ends the flight without inventing ground
+contact. Flap and gear overspeed accumulate independent damage, eventually
+jamming their actual positions; gear damage also reduces braking. The shared
+`sim/configuration.js` actuator path combines these jams with scripted failures
+and QF32's slower/alternate actuation. It never repairs a scripted failure or
+changes selected switches to manufacture actual capability. Wind forces remain
+independent of reduced control authority. Pitch/bank or sink warnings alone do
+not accumulate structural damage.
+
+Damage does not heal after deceleration, acknowledgement, a destination skip or
+a continuous airport-frame handoff. Checkpoints retain the damage they contain;
+retries restore that checkpoint rather than a fresh aircraft. No new airborne
+exposure accrues during ground/water operation, presentation freezes or Sichuan
+incapacitation. Recording retains sparse warning changes and a five-value optional
+numeric channel (damage and jam positions, about 400 bytes/second at 20 Hz),
+so replay restores original warnings and sounds without recomputing damage.
 
 ## Stall alerts and continuous missed approaches
 
@@ -392,9 +451,10 @@ endpoints, preserving x right / z approach / y up. Its approximately 3.8 km
 landing distance, painted identity, compass, wind, FD, selected heading and ATC
 share the same airport reference. Other civilian runways are scenic only.
 
-The game compass shows **true heading**, and flight/FCU altitudes remain
-**height above the airport**, rather than QNH-based MSL. Threshold elevation is
-used to express source DEM heights in that local frame. A documented airport
+The game compass shows **true heading**. The displayed ALT and FCU targets use
+**MSL altitude** throughout the flight; RA shows local terrain clearance.
+Threshold elevation expresses source DEM heights and internal guidance targets
+in the airport's local frame. Pressure-setting errors are not simulated. A documented airport
 platform is graded to zero with a smooth transition into the DEM. The same
 250 m rendering grid and triangle interpolation serve terrain queries, swept
 contact and predictive alerts. Source samples are roughly 700 m apart; this
@@ -427,9 +487,14 @@ wheel grip and manual brakes. Before takeoff clearance the lever and actual
 engine command are capped at 18%; pitch rotation is inhibited. Left/right stick
 plus rudder controls a simplified nosewheel bicycle yaw target, bounded to
 0.35 rad/s; the original high-speed runway steering remains after clearance.
-Groundspeed rather than IAS controls taxi limits. Sustained speeds above 25 kt,
-route deviation over 34 m and unauthorized protected-runway entry end the task;
-speeds above 18 kt receive automatic radio reminders. These are game limits.
+Groundspeed rather than IAS controls taxi limits. Speeds above 18 kt receive
+automatic radio reminders. Four seconds above 25 kt deducts 5 points, with a
+20-second cooldown and a 25-point cap across departure and arrival. Speed alone
+does not end the task. The flight-wide ledger survives airport transitions and
+checkpoints; final scoring applies it once and shows the deduction. Arrival
+retains its 8-second braking grace and 3-second reminder delay. Route deviation
+over 34 m and unauthorized protected-runway entry still end the task. These are
+game limits.
 
 An explicit optional skip advances elapsed taxi time at a nominal 12 kt and
 places the aircraft stopped outside 17L, with zero lever/velocity and neutral
@@ -587,24 +652,47 @@ with feathered detail/boundaries, not a second elevated ground mesh.
 ## Hold-to-fast-forward control
 
 The game-footer control uses a captured pointer: hold for 2x, drag upwards
-for 4x, and release to restore 1x. It also works on the ground and during low
+20 CSS pixels for 4x, and drag 90 pixels from the initial press for 8x. Release
+restores 1x. The long 8x threshold is never shortened for a small viewport. It also works on the ground and during low
 approaches while the game is playing. Pause, loss of focus/visibility or
 pointer capture, retries, airport loading and results cancel held acceleration.
+While dragging, a pointer-transparent scale shows 2x/4x/8x at exactly the same
+0/20/90-pixel positions used to select the rate, with the active stop highlighted.
 The original high-altitude X shortcut remains separate for compatibility.
 
 `sim/time-acceleration.js` feeds the existing `advanceSimulation` function in
-batches no larger than 0.5 simulation seconds. A slow rendered frame at 4x
+batches no larger than 0.5 simulation seconds. A slow rendered frame at 8x
 therefore still runs all 100 Hz force, engine, terrain contact and mission
 steps, rather than truncating the accumulated time or assigning a new pose.
 Recorded radio/callout playback receives the same selected rate.
+
+Window focus loss releases the stick, keys, touch holds and acceleration while
+normal flight continues. A local worker schedules hidden-tab updates; a denied
+worker falls back to timers. Elapsed wall time is retained even when callbacks
+are throttled. Each callback processes at most two wall seconds through the same
+100 Hz model and keeps any remaining time for later callbacks. Background updates
+keep scenery/contact preparation current without issuing WebGL draws. Manual
+pause and the portrait pause remain explicit stops; no pose is assigned to catch up.
+
+Runway taxi paint is derived from the same operational entry/exit routes as
+navigation. Inside the runway/shoulder, yellow lines are offset beside the white
+centreline with a 0.9 m clear gap. Exit markings retain at least 60 m of parallel
+guidance where the runway footprint allows it; estimated curves are rounded and
+clipped to existing pavement. Lead-on paint stays near the unchanged lineup stop.
+These marking estimates are not a survey of each airfield's current paint.
 
 ## Broad airline route protection
 
 `missions/route-protection.js` monitors stage-two city-flight airborne legs,
 including arrival, final and the existing missed-approach route. The distances
 are to the current finite segment; future route legs do not excuse a shortcut.
-For40 seconds after a waypoint switch, the immediately preceding leg is also
-accepted as part of the fly-by turn. This grace pauses accumulation without
+For 40 seconds after a waypoint switch, the immediately preceding leg is also
+accepted as part of the fly-by turn. Observed turns extend this window according
+to groundspeed, angle and the 24-degree guidance bank, up to 120 seconds.
+Airline fly-by capture anticipates the turn radius and roll-in time,
+bounded by the lengths of both adjacent legs. Published departure fly-over and
+altitude/crossing constraints remain in force. ATC uses the same finite-segment
+distance and bounded previous-leg corridor as route protection. This grace pauses accumulation without
 erasing prior counters. Game thresholds are4km/120s,8km/45s and12km/15s; each
 tier clears after5 seconds at least500m inside its limit. Physics simulation
 time drives all counters, so pause freezes them and fast-forward scales them.

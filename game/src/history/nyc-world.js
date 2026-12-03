@@ -1,3 +1,4 @@
+import {buildNewYorkBridge} from '../regions/new-york-bridge-world.js';
 import {buildRegionalWater} from '../regions/water-world.js';
 import * as THREE from 'three';
 import {terrainConfig,vertexHeight} from '../terrain/heightfield.js';
@@ -17,7 +18,8 @@ export function buildHistoricalWorld({scene,airport,grass}){
   const m=new THREE.Mesh(new THREE.BoxGeometry(r.widthM,.2,r.length),runwayMat);m.rotation.y=-r.heading;m.position.set((r.a.x+r.b.x)/2,r.elevationM-.1,(r.a.z+r.b.z)/2);m.name=r.airport+'-runway-'+r.id;root.add(m);
   const stripeMat=new THREE.MeshBasicMaterial({color:'#d5d9d2'});for(let d=80;d<r.length-50;d+=80){const u=d/r.length,line=new THREE.Mesh(new THREE.PlaneGeometry(1.1,28),stripeMat);line.rotation.set(-Math.PI/2,0,r.heading);line.position.set(r.a.x+(r.b.x-r.a.x)*u,r.elevationM+.015,r.a.z+(r.b.z-r.a.z)*u);root.add(line);}
  }
- const bridge=new THREE.MeshStandardMaterial({color:'#92999a',roughness:.72}),ship=new THREE.MeshStandardMaterial({color:'#d8dcdb',roughness:.8});
- for(const o of historicalObstacles){const mesh=new THREE.Mesh(new THREE.BoxGeometry(o.width,o.height,o.depth),o.kind==='ship'?ship:bridge);mesh.position.set(o.cx,o.baseY+o.height/2,o.cz);mesh.rotation.y=-o.angle;mesh.name=o.id;mesh.castShadow=mesh.receiveShadow=true;root.add(mesh);}
+ buildNewYorkBridge({scene:root,airport});
+ const ship=new THREE.MeshStandardMaterial({color:'#d8dcdb',roughness:.8});
+ for(const o of historicalObstacles.filter(o=>o.kind==='ship')){const mesh=new THREE.Mesh(new THREE.BoxGeometry(o.width,o.height,o.depth),ship);mesh.position.set(o.cx,o.baseY+o.height/2,o.cz);mesh.rotation.y=-o.angle;mesh.name=o.id;mesh.castShadow=mesh.receiveShadow=true;root.add(mesh);}
  return{terrain,runwayMat,papi:[]};
 }

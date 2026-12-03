@@ -659,3 +659,28 @@ versioned `us-airways-n106us-2009` paint atlas. Intro, live flight, retries, fin
 practice, rescue and replay preserve that identity. Paint uses one external
 KTX2 atlas; ordinary flights retain YUNJI AIR and sharklets. Model construction
 and precise layout/rebuild contracts are in [the aircraft notes](../game/src/aircraft/ASSET.md).
+
+### 中文副机长的表达节奏
+
+保留固定 G 音色；副机长台词使用独立的紧凑生成配置，缩短报告与报高的停顿。
+配置在 `ops/generate-us1549-radio.py` 的 `ZH_COPILOT_DELIVERY` 中，缓存身份包含
+该配置，避免复用旧的慢速录音。可用 `--language zh --voice g --role copilot`
+单独重录，`--event` 可限定台词。录音须逐句核对多说或漏词，更新实测时长及
+内容哈希；救援结尾的合成音轨也需同步重建。游戏和回放均保持正常播放速度。
+
+### 乔治华盛顿大桥与引道
+
+桥体端点从纽约共享 OSM 道路中心线计算，替代独立示意坐标。上下层路面采用明确的
+66/58 米 MSL 场景估算，并沿相连道路拓扑渐变接回原道路高程；不把旁边从桥下经过的
+道路一并抬高。`new-york-bridges.json` 固定来源节点、接点高度及输入校验和，
+`node ops/build-new-york-bridges.mjs` 可从本地来源重新生成。历史关、JFK、LGA 共用桥体
+成员；道路、车道、车辆、桥面及碰撞统一使用该高度配置。悬索主跨不再生成普通高架
+每 42 米一个的桥墩，保留桥下净空；桥体尺寸和引道纵断面仍为游戏估算，非测量资料。
+道路处理缓存包含独立结构版本，已有建筑与树林缓存可继续复用。
+
+### 中文呼号读法
+
+中文录音中的 `1549` 按“一五四九”逐位读出，字幕仍显示数字。
+`ops/generate-us1549-radio.py` 在合成前转换呼号，并把 `spokenText` 纳入缓存身份和
+资源清单。开场与事故通话沿用同音色的新录音片段；句间静音重新测量，不能复用旧录音
+的绝对裁剪时间。资源检查同时验证读法元数据和开场、事故片段引用的当前源录音。

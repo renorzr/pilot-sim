@@ -1,0 +1,24 @@
+{
+  "uvLayout": "a319-uv1",
+  "liveries": {
+    "sichuan-b6419-2018": {
+      "revision": 1,
+      "textures": {
+        "2048": {
+          "path": "assets/aircraft/liveries/sichuan-b6419-2018/v1/paint-2048.ktx2",
+          "sha256": "077b24999275f057bd73d5e5d42fa11619046c37f50d8c8a78fce3688e22e011",
+          "bytes": 132286,
+          "width": 2048,
+          "height": 2048
+        },
+        "4096": {
+          "path": "assets/aircraft/liveries/sichuan-b6419-2018/v1/paint-4096.ktx2",
+          "sha256": "2674601bd37cb744a4eaf795b6819e66d6e529827daf764a09e535968da6dd70",
+          "bytes": 264886,
+          "width": 4096,
+          "height": 4096
+        }
+      }
+    }
+  }
+}

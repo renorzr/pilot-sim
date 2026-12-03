@@ -1,0 +1,226 @@
+{
+  "opening-tower": {
+    "actor": "tower",
+    "role": "tower",
+    "channel": "vhf",
+    "zh": "澳航32，离场正常，继续按许可爬升。",
+    "en": "Qantas three two, departure normal. Continue climb as cleared."
+  },
+  "opening-pilot": {
+    "actor": "pilot",
+    "role": "pilot",
+    "channel": "vhf",
+    "zh": "继续爬升，澳航32。",
+    "en": "Continue climb, Qantas three two."
+  },
+  "failure": {
+    "actor": "copilot",
+    "role": "copilot",
+    "channel": "intercom",
+    "zh": "两声爆响。二号发动机温度异常。保持操纵，核对指示。",
+    "en": "Two bangs. Number two engine temperature abnormal. Maintain control and cross-check."
+  },
+  "stabilize": {
+    "actor": "pilot",
+    "role": "pilot",
+    "channel": "intercom",
+    "zh": "停止爬升，保持安全高度。先稳定飞机。",
+    "en": "Stop the climb. Maintain a safe altitude. Stabilise the aircraft first."
+  },
+  "isolate": {
+    "actor": "pilot",
+    "role": "pilot",
+    "channel": "intercom",
+    "zh": "确认二号发动机。按检查单处置，不要动错发动机。",
+    "en": "Confirm engine number two. Follow the checklist. Verify the engine before acting."
+  },
+  "wrong-engine": {
+    "actor": "copilot",
+    "role": "copilot",
+    "channel": "intercom",
+    "zh": "四号发动机原本正常。请核对编号，恢复可用发动机。",
+    "en": "Number four was operating normally. Cross-check the engine number and restore the serviceable engine."
+  },
+  "mayday": {
+    "actor": "pilot",
+    "role": "pilot",
+    "channel": "vhf",
+    "zh": "MAYDAY，MAYDAY，MAYDAY。澳航32，发动机严重故障，多系统受损，申请保持并返场。",
+    "en": "Mayday, mayday, mayday. Qantas three two. Severe engine failure, multiple systems affected. Request holding and return."
+  },
+  "holding": {
+    "actor": "tower",
+    "role": "tower",
+    "channel": "vhf",
+    "zh": "澳航32，可以保持。报告需要的协助，返场跑道优先保障。",
+    "en": "Qantas three two, holding approved. Advise assistance required. Priority runway available for your return."
+  },
+  "assess": {
+    "actor": "checker",
+    "role": "copilot",
+    "channel": "intercom",
+    "zh": "逐项确认剩余能力。核对操纵、增升装置、起落架和制动。",
+    "en": "Assess the remaining capability. Check flight controls, high-lift devices, landing gear and braking."
+  },
+  "fuel": {
+    "actor": "copilot",
+    "role": "copilot",
+    "channel": "intercom",
+    "zh": "左翼有燃油泄漏。燃油系统完整性存疑，不要盲目转输。",
+    "en": "Fuel is leaking from the left wing. Fuel system integrity is uncertain. Avoid unassessed transfers."
+  },
+  "jettison": {
+    "actor": "copilot",
+    "role": "copilot",
+    "channel": "intercom",
+    "zh": "放油系统不可用。需要按实际重量重新评估着陆。",
+    "en": "Fuel jettison is unavailable. Reassess landing performance at the actual weight."
+  },
+  "control-check": {
+    "actor": "checker",
+    "role": "copilot",
+    "channel": "intercom",
+    "zh": "在安全高度做小幅左右转弯，检查速度和构型变化后的操纵响应。",
+    "en": "At a safe altitude, make gentle turns in both directions. Check handling as speed and configuration change."
+  },
+  "check-complete": {
+    "actor": "checker",
+    "role": "copilot",
+    "channel": "intercom",
+    "zh": "操纵检查完成。按实际构型计算速度，保留长五边。",
+    "en": "Handling checks complete. Calculate the speed for the actual configuration and retain a long final."
+  },
+  "plan": {
+    "actor": "pilot",
+    "role": "pilot",
+    "channel": "intercom",
+    "zh": "按实际重量和剩余能力准备返场，核对着陆距离。",
+    "en": "Prepare the return using the actual weight and available systems. Cross-check the landing distance."
+  },
+  "early": {
+    "actor": "checker",
+    "role": "copilot",
+    "channel": "intercom",
+    "zh": "返场准备尚未完成。还有时间重新检查，必要时中止进近。",
+    "en": "Return preparation is incomplete. Reassess while there is time. Discontinue the approach if necessary."
+  },
+  "gear-alternate": {
+    "actor": "copilot",
+    "role": "copilot",
+    "channel": "intercom",
+    "zh": "正常放轮不可用，使用备用放轮。等待实际到位。",
+    "en": "Normal gear extension is unavailable. Use alternate extension and wait for down indications."
+  },
+  "gear-normal": {
+    "actor": "copilot",
+    "role": "copilot",
+    "channel": "intercom",
+    "zh": "起落架正在放下，核对实际到位指示。",
+    "en": "Landing gear extending. Check the actual down indications."
+  },
+  "gear-down": {
+    "actor": "copilot",
+    "role": "copilot",
+    "channel": "intercom",
+    "zh": "起落架已到位。核对襟翼，保持新的进近速度。",
+    "en": "Gear down. Cross-check the flaps and maintain the revised approach speed."
+  },
+  "long-final": {
+    "actor": "tower",
+    "role": "tower",
+    "channel": "vhf",
+    "zh": "澳航32，20C跑道可以着陆，消防已待命。",
+    "en": "Qantas three two, runway two zero centre, cleared to land. Emergency services standing by."
+  },
+  "handover": {
+    "actor": "pilot",
+    "role": "pilot",
+    "channel": "intercom",
+    "zh": "我来操纵。人工推力，保持速度，注意接地点。",
+    "en": "I have control. Manual thrust. Maintain speed and monitor the touchdown point."
+  },
+  "goaround": {
+    "actor": "pilot",
+    "role": "pilot",
+    "channel": "vhf",
+    "zh": "澳航32，中止进近，申请重新进近。",
+    "en": "Qantas three two, discontinuing the approach. Request another approach."
+  },
+  "touchdown": {
+    "actor": "copilot",
+    "role": "copilot",
+    "channel": "intercom",
+    "zh": "主轮接地。收推力，人工制动，确认可用反推。",
+    "en": "Main gear touchdown. Idle thrust, manual braking. Check available reverse."
+  },
+  "stopped": {
+    "actor": "pilot",
+    "role": "pilot",
+    "channel": "vhf",
+    "zh": "澳航32，跑道上停稳。请求消防检查左翼和起落架。",
+    "en": "Qantas three two, stopped on the runway. Request inspection of the left wing and landing gear."
+  },
+  "shutdown": {
+    "actor": "pilot",
+    "role": "pilot",
+    "channel": "intercom",
+    "zh": "关停剩余发动机。核对实际转速和消防报告。",
+    "en": "Shut down the remaining engines. Cross-check actual rotation and the fire crews report."
+  },
+  "engine-stuck": {
+    "actor": "fire",
+    "role": "tower",
+    "channel": "vhf",
+    "zh": "消防报告，一号发动机仍在运转，左翼下方有燃油泄漏。",
+    "en": "Fire command. Number one engine is still running. Fuel is leaking below the left wing."
+  },
+  "engines-off": {
+    "actor": "fire",
+    "role": "tower",
+    "channel": "vhf",
+    "zh": "消防报告，发动机已停止。正在检查泄漏和刹车温度。",
+    "en": "Fire command. Engines stopped. Checking the leak and brake temperatures."
+  },
+  "foam": {
+    "actor": "fire",
+    "role": "tower",
+    "channel": "vhf",
+    "zh": "正在覆盖泄漏燃油，监控高温刹车。左侧暂不接近。",
+    "en": "Covering the leaking fuel and monitoring hot brakes. Keep clear of the left side."
+  },
+  "safe-exit": {
+    "actor": "fire",
+    "role": "tower",
+    "channel": "vhf",
+    "zh": "右侧下机路线已检查，支援车辆到位。可以组织受控下机。",
+    "en": "Right-side disembarkation route checked. Support vehicles in position. Controlled disembarkation available."
+  },
+  "unsafe-exit": {
+    "actor": "checker",
+    "role": "copilot",
+    "channel": "intercom",
+    "zh": "左侧仍有危险。请先核对发动机、燃油和可用出口。",
+    "en": "Hazards remain on the left side. Check the engine, fuel and usable exits first."
+  },
+  "disembark": {
+    "actor": "pilot",
+    "role": "pa",
+    "channel": "pa",
+    "zh": "请保持镇定，听从乘务员指挥，由指定右侧出口有序下机。",
+    "en": "Please remain calm. Follow the cabin crews instructions and disembark through the designated right-side exit."
+  },
+  "complete": {
+    "actor": "copilot",
+    "role": "copilot",
+    "channel": "intercom",
+    "zh": "受控下机完成，人员已转移至安全区域。",
+    "en": "Controlled disembarkation complete. Everyone has been moved to the safe area."
+  },
+  "search-tower": {
+    "actor": "tower",
+    "role": "tower",
+    "channel": "vhf",
+    "zh": "澳航32，新加坡呼叫，能否听到？",
+    "en": "Qantas three two, Singapore calling. Do you read?"
+  }
+}

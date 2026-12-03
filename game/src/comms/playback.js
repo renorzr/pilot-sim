@@ -44,7 +44,7 @@ export class CommsPlayback {
   this.pilotVoice=s.radio?.pilotVoice??null;
   this.towerVoice=s.radio?.towerVoice??null;
   this.copilotVoice=s.radio?.copilotVoice??null;
-  if(this.phrases&&!s.historical){
+  if(this.phrases&&!s.historical&&!s.qf32&&!s.sichuan){
    const warmKey=[this.language,this.pilotVoice,this.towerVoice,s.airportId,!!s.airline].join(':');
    const imminent=[s.radio?.active,...s.radio?.pending?.slice(0,4)||[]].filter(Boolean).map(l=>radioPhrasePlan(l.clip,this.language,this.language==='zh'?l.speakerVoice??radioVoiceFor(s.radio,l.role):null));
    this.phrases.warm(imminent);
@@ -52,6 +52,7 @@ export class CommsPlayback {
   }
   const line=s.radio?.active,actor=this.language==='zh'?line?.speakerVoice??radioVoiceFor(s.radio,line?.role):null;
   const internal=line?.channel==='intercom'||line?.role==='copilot',pa=line?.channel==='pa';
+  this.effects?.setMask?.(!!s.sichuan?.maskEffective&&line?.role!=='tower'&&line?.role!=='pa');
   this.hasRadioLine=!!line;this.cleanPilot=internal||line?.role==='pilot'&&!exterior&&!pa;
   const preset=pa?'pa':'vhf';if(this.effects?.preset!==preset)this.effects?.setPreset?.(preset);this.effects?.setDry?.(this.cleanPilot);this.radioEmergencyPilot=!!line?.emergency&&line.role==='pilot';const key=line?`${this.language}:${actor??''}:${line.id}:${line.clip}:${line.started}`:null;
   this.radioLine=line?{clip:line.clip,started:line.started}:null;

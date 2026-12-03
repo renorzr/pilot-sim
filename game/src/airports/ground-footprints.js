@@ -1,7 +1,7 @@
 // Convex runway reservations, including their paved shoulders. Lower roads,
 // taxi surfaces and their centreline decals must not compete with this area.
 export function runwayFootprints(airport){
- return airport.data.runways.map(runway=>{
+ return (airport.data.sceneRunways||airport.data.runways).map(runway=>{
   const a=airport.project(runway.ends[0].longitude,runway.ends[0].latitude),b=airport.project(runway.ends[1].longitude,runway.ends[1].latitude),length=Math.hypot(b.x-a.x,b.z-a.z),dx=(b.x-a.x)/length,dz=(b.z-a.z)/length;
   const point=(along,cross)=>({x:a.x+dx*along-dz*cross,z:a.z+dz*along+dx*cross});
   return[point(-40,-runway.widthM/2-9),point(length+40,-runway.widthM/2-9),point(length+40,runway.widthM/2+9),point(-40,runway.widthM/2+9)];

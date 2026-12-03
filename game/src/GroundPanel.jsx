@@ -16,6 +16,7 @@ export function GroundPanel({state:s,onAction,onRetry}){
  return <aside className="procedure-panel ground-panel" aria-label="地面滑行导航">
   <div className="procedure-heading"><span>{DEPARTURE.routeReferences.slice(0,4).join(' → ')} → {DEPARTURE.runwayId}</span><b>{PHASES[g.stage]}</b></div>
   <div className="ground-data"><span>GS <b>{(s.airData.groundSpeed*KT).toFixed(1)}</b> kt</span><span>{entry?'对正目标':'等待点'} <b>{Math.round(distance)}</b> m</span></div>
+  {!!s.taxiAssessment?.penalty&&<p className="ground-hint" role="status">{`滑行超速累计扣 ${s.taxiAssessment.penalty} 分`}</p>}
   {g.stage==='taxi'&&<button className="checklist-button skip-taxi" onClick={()=>onAction(skipTaxi)}>跳至跑道外等待点</button>}
   {!gate&&<svg className="ground-map" viewBox="0 0 300 212" role="img" aria-label="滑行路线、等待点和飞机位置">
    <rect width="300" height="212" rx="6" fill="#10232d"/>
@@ -43,6 +44,7 @@ function ArrivalGroundPanel({state:s,onAction,onRetry}){
  return <aside className="procedure-panel ground-panel arrival-ground-panel" aria-label="到港滑行导航">
   <div className="procedure-heading"><span>{`出口 ${g.exit} · 机位 ${g.stand}`}</span><b>{PHASES[g.stage]}</b></div>
   <div className="ground-data"><span>GS <b>{(s.airData.groundSpeed*KT).toFixed(1)}</b> kt</span><span>{'剩余'} <b>{Math.round(remaining)}</b> m</span></div>
+  {!!s.taxiAssessment?.penalty&&<p className="ground-hint" role="status">{`滑行超速累计扣 ${s.taxiAssessment.penalty} 分`}</p>}
   {!parking&&<svg className="ground-map" viewBox="0 0 300 212" role="img" aria-label="到港滑行路线与停机位">
    <rect width="300" height="212" rx="6" fill="#10232d"/>
    <polyline points={ps.map(p=>{const v=map(p);return`${v.x},${v.y}`;}).join(' ')} fill="none" stroke="#edc56a" strokeWidth="3" strokeLinejoin="round"/>

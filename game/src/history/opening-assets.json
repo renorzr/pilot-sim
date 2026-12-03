@@ -4,10 +4,10 @@
     "zh": {
       "e": {
         "us1549-opening-0": {
-          "path": "assets/radio/us1549/opening/e-tower-d12093a82c51a511.mp3",
-          "duration": 3.36,
-          "bytes": 20397,
-          "sha256": "d12093a82c51a5111e0da9bfe8b13998e00d3cc685ddfe96161e9cd1d695d2e8",
+          "path": "assets/radio/us1549/opening/e-tower-4d50bb36a3dffc9e.mp3",
+          "duration": 3.096,
+          "bytes": 18813,
+          "sha256": "4d50bb36a3dffc9ee1180ef6c386760d7fe3b9b952f0c0ead46e0d998b96ebb0",
           "voice": "e",
           "role": "tower",
           "text": "Cactus 1549，离场正常，按计划航路飞行。",
@@ -15,11 +15,11 @@
           "provider": "approved-same-actor-excerpts",
           "sources": [
             {
-              "path": "assets/radio/us1549/zh/e/us1549-lga-0-e3cfdd77a4f2374d.mp3",
-              "sha256": "e3cfdd77a4f2374d5b8c7977f2f3ebfb17077cbba85f0fae37d098d6e6d0cde6",
+              "path": "assets/radio/us1549/zh/e/us1549-lga-0-2ec71042ac6d32ea.mp3",
+              "sha256": "2ec71042ac6d32eaff5b44afff4014bf6e4fe0ebd72515174e0de7c8bb0c1b04",
               "range": [
                 0,
-                1.625
+                1.3552099999999998
               ]
             },
             {
@@ -35,10 +35,10 @@
       },
       "j": {
         "us1549-opening-0": {
-          "path": "assets/radio/us1549/opening/j-tower-4fef4f78a2a872e3.mp3",
-          "duration": 4.656,
-          "bytes": 28173,
-          "sha256": "4fef4f78a2a872e3272bcb065df254beca2caa35f21bb62a6be1cd8604276d02",
+          "path": "assets/radio/us1549/opening/j-tower-088a778801246d83.mp3",
+          "duration": 4.08,
+          "bytes": 24717,
+          "sha256": "088a778801246d832801de83b077c3deb649b7989708d0c4dccf14354e39c224",
           "voice": "j",
           "role": "tower",
           "text": "Cactus 1549，离场正常，按计划航路飞行。",
@@ -46,11 +46,11 @@
           "provider": "approved-same-actor-excerpts",
           "sources": [
             {
-              "path": "assets/radio/us1549/zh/j/us1549-lga-0-6d2edb6f3303a27b.mp3",
-              "sha256": "6d2edb6f3303a27be0ea03f44651bd47c7da3001287eb630daaaa14cc85adbe4",
+              "path": "assets/radio/us1549/zh/j/us1549-lga-0-9c90edadef1c4b4b.mp3",
+              "sha256": "9c90edadef1c4b4baefe05d6820727de125ef6390298c8dddc2e3d570cb5db9e",
               "range": [
                 0,
-                1.9135799999999998
+                1.3254599999999999
               ]
             },
             {
@@ -66,10 +66,10 @@
       },
       "xiaoxiao": {
         "us1549-opening-0": {
-          "path": "assets/radio/us1549/opening/xiaoxiao-tower-5da5cebcf46adf31.mp3",
-          "duration": 4.392,
-          "bytes": 26589,
-          "sha256": "5da5cebcf46adf319dba850534fa166aa073146f5195322249a0f1a451075e90",
+          "path": "assets/radio/us1549/opening/xiaoxiao-tower-7a6c064d7e59ef4a.mp3",
+          "duration": 3.864,
+          "bytes": 23421,
+          "sha256": "7a6c064d7e59ef4a1b95ae82d8f22ff907104b1cf275a7b5e5e077ef4003e0c4",
           "voice": "xiaoxiao",
           "role": "tower",
           "text": "Cactus 1549，离场正常，按计划航路飞行。",
@@ -77,11 +77,11 @@
           "provider": "approved-same-actor-excerpts",
           "sources": [
             {
-              "path": "assets/radio/us1549/zh/xiaoxiao/us1549-lga-0-c3520b2e47b1bbdb.mp3",
-              "sha256": "c3520b2e47b1bbdbb0294406274933e999ea64ef386776141c861c23737ca5c6",
+              "path": "assets/radio/us1549/zh/xiaoxiao/us1549-lga-0-9af575ded6a9c850.mp3",
+              "sha256": "9af575ded6a9c850ba78b620212bd3ac56a34edc614ccafa8c6b4786c07415bb",
               "range": [
                 0,
-                1.78467
+                1.27571
               ]
             },
             {
@@ -97,10 +97,10 @@
       },
       "h": {
         "us1549-opening-1": {
-          "path": "assets/radio/us1549/opening/h-pilot-25fa9bdf6d5da690.mp3",
-          "duration": 2.88,
-          "bytes": 17517,
-          "sha256": "25fa9bdf6d5da6906ab8b99b8dcd14462527fa47ccee65420592e589f38994ba",
+          "path": "assets/radio/us1549/opening/h-pilot-b3110aa056104c60.mp3",
+          "duration": 2.328,
+          "bytes": 14205,
+          "sha256": "b3110aa056104c60b0b10951f96c7e2020a2c69452375771cf6bed288c094c99",
           "voice": "h",
           "role": "pilot",
           "text": "按计划航路，Cactus 1549。",
@@ -116,11 +116,11 @@
               ]
             },
             {
-              "path": "assets/radio/us1549/zh/h/us1549-lga-0-0aac05aa5a6300c1.mp3",
-              "sha256": "0aac05aa5a6300c1011e61451933e6f8c62eb5741b4db1901cd474a5f391c74c",
+              "path": "assets/radio/us1549/zh/h/us1549-lga-0-4ce1f8e2ae67021c.mp3",
+              "sha256": "4ce1f8e2ae67021c51aec4274b87b77de89f413a89d7f6db5883e5bee43b8d2d",
               "range": [
                 0,
-                1.8676199999999998
+                1.31962
               ]
             }
           ]
@@ -158,5 +158,5 @@
       }
     }
   },
-  "version": "34dc06cf52112a4dc0b2"
+  "version": "462dd781a4d62914a5fa"
 }

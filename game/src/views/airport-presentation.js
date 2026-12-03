@@ -1,3 +1,4 @@
+import {advanceFlight}from'../flight.js';
 import {isRealAirport}from '../airports/registry.js';
 import {airportIntro}from '../missions/ground.js';
 import {createHistoricalIntro,advanceHistoricalPresentation} from '../history/presentation.js';
@@ -6,10 +7,13 @@ export const AIRPORT_PRESENTATION_SECONDS=10;
 // Standalone arrival practice has no airline/ground preview phase. Its short
 // UI-only presentation clock leaves the entire physical flight untouched.
 export function createAirportPresentation(flight){
+ if(flight.sichuan&&!flight.mission.practice)return{kind:'sichuan-intro',active:true,elapsed:0,duration:8,cockpitAt:4,strikeAt:flight.sichuan.crackAt,struck:false,visual:flight,accumulator:0};
+ if(flight.qf32&&!flight.mission.practice)return{kind:'qf32-intro',active:true,elapsed:0,duration:17,strikeAt:15,struck:false,visual:flight,accumulator:0};
  if(flight.historical)return createHistoricalIntro(flight);
  return isRealAirport(flight)&&flight.mode==='landing'&&!flight.airline?{active:true,elapsed:0,duration:AIRPORT_PRESENTATION_SECONDS}:null;
 }
 export function advanceAirportPresentation(presentation,dt,playing=true,options={}){
+ if(['qf32-intro','sichuan-intro'].includes(presentation?.kind)){const p=presentation;if(!p.active)return false;if(!playing)return true;const step=Math.max(0,Math.min(dt,.5,p.duration-p.elapsed));p.elapsed+=step;p.accumulator+=step;while(p.accumulator>=.01-1e-9){p.accumulator-=.01;advanceFlight(p.visual,{},.01);options.onStep?.(p.visual);}p.struck=p.visual.qf32?.triggered??p.visual.sichuan?.cracked;if(p.elapsed>=p.duration-1e-9)p.active=false;return true;}
  if(presentation?.kind?.startsWith('history-'))return advanceHistoricalPresentation(presentation,dt,playing,options);
  if(!presentation?.active)return false;
  if(!playing)return true;

@@ -16,6 +16,8 @@ directly with the registry's true runway bearing.
 
 | Airport/runway | Initial segment | Source |
 | --- | --- | --- |
+| Hongqiao 18R | SS301, then SS211 at/above 900 m MSL; game initial clearance 900 m | [Archived CAAC coding/waypoint tables](https://yinlei.org/x-plane10/web/doc/ZSSS.pdf) |
+| Pudong 17R | PD301, then XSY at/above 900 m MSL; game initial clearance 900 m | [Archived CAAC coding/waypoint tables](https://yinlei.org/x-plane10/web/doc/ZSPD.pdf) |
 | LAX 25R | HDG 251°M to 640 ft MSL; direct DOCKR, at/below 3000 ft; HDG 236°M | [FAA ORCKA FIVE, cycle 2611](https://aeronav.faa.gov/d-tpp/2611/00237ORCKA_C.PDF), [FAA CIFP 2026-10-29](https://aeronav.faa.gov/upload_313-d/cifp/CIFP_261029.zip) |
 | LGA 04 | HDG 044°M to 500 ft MSL, then climbing left turn to HDG 360°M, maintain 5000 ft; radar extent is simulated | [FAA LAGUARDIA SEVEN, cycle 2612](https://aeronav.faa.gov/d-tpp/2612/00289LAGUARDIA_C.PDF) |
 | JFK 22R | HDG 224°M followed by a simulated radar clearance; cleared to 5000 ft MSL | [FAA KENNEDY FIVE, cycle 2611](https://aeronav.faa.gov/d-tpp/2611/00610KENNEDY_C.PDF) |
@@ -102,3 +104,5 @@ gates, restrictions, heading/track differences and translations. The physical
 42-route checks in `tests/auto-cruise.test.mjs` verify ordered captures through
 the public controls, including observed crossing heights and speeds; end-to-end
 city-flight tests also retain real arrival, landing and parking assessment.
+
+双流02R：采用CAAC生效日期2026-04-15 1600Z的BOKR9W初始段，UU463（飞越）→039°磁航向爬升至750m海拔→右转UU412→左转朝UU413；最后一段6km处游戏移交，不虚构航路点。详见[双流来源](../game/src/airports/data/SHUANGLIU.md)。

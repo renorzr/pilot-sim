@@ -90,6 +90,54 @@ OSS 包，线上旧版本不再依赖开发缓存；后续版本使用各自的�
 Git 中移除资源不会自动缩小已有 `.git` 历史。本次保留提交历史，不做强制推送或历史
 重写。新工作目录只需要代码与清单；需要浅克隆时使用 `git clone --depth 1`。
 
+## 完整静态站点托管
+
+正式入口为 `https://yunji.renorzr.top`，CNAME 直接指向
+`pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com`。桶根目录的 `index.html`、`assets/`
+来自 `game/dist/client/`；原有 `flight/packs/` 资源保持各自版本。
+桶仍为 private，仅站点文件及公开资源对象设置 public-read。开启静态网站默认首页
+`index.html`；游戏不使用 URL 路由，无需让资源的 404 返回 HTML。
+`https://flight.awsdev.renorzr.top` 继续用于本机预览。
+
+完成测试和根路径构建后，通过已配置的 ossutil 发布：
+
+```bash
+npm --prefix game run test:flight
+VITE_BASE_PATH=/ npm --prefix game run build
+npm --prefix game run test:sites
+node ops/publish-oss-site.mjs
+```
+
+该脚本检查大资源凭证，先上传静态资源并经 HTTPS 核对全部 SHA-256，再保存入口快照、
+更新入口并再次验证。HTML 使用 no-cache；散列资源长期缓存且保留旧版。
+入口快照保存在 `flight/site-releases/<HTML-SHA256>/index.html`，可用于回滚。
+发布脚本不创建域名、证书或调整桶权限；初始部署需先配置静态首页。
+
+DNS 与 HTTPS 使用 `root@47.96.182.121` 已有 Aliyun CLI 身份管理，不复制该身份的
+密钥到项目。证书由该机器的 Certbot DNS 验证签发，并由现有 `certbot.timer` 续期。
+专用配置位于 `/opt/pilot-sim-oss/site.json`（仅 domain、zone、bucket）；
+`ops/oss-site-certificate.py` 安装在同一目录，为 Certbot 提供 auth、cleanup、deploy
+钩子。续期后将证书上传 OSS，临时 XML 只在受限目录存在并在完成后删除。
+该机器不分发游戏文件；关闭它不会立即影响 OSS 站点，但需另行迁移证书续期任务。
+
+## GitHub Actions 自动更新
+
+`.github/workflows/pages.yml` 在推送 `main` 或手动运行时自动发布：下载版本资源、
+执行楼高导入与完整飞行测试、构建根路径站点并检查托管适配器，再将已测试的
+`game/dist/client/` 保存为 `oss-site` 产物。随后由独立的 `deploy-oss` 任务下载该
+产物、安装固定版本且校验 SHA-256 的 ossutil，执行同一个发布脚本。
+GitHub Pages 使用相同的已测试源码另打一个带项目路径的包，保留原来的访问地址。
+
+OSS 上传凭证存放在 GitHub 的 `oss-production` 环境中：`OSS_ACCESS_KEY_ID` 和
+`OSS_ACCESS_KEY_SECRET`。该环境只允许 `main` 分支发布；测试/构建任务不读取凭证。
+上传任务从加密环境变量生成权限 0600 的临时配置，结束时删除；DNS/证书身份不进入
+构建工作流。轮换密钥时在该环境更新这两个 Secrets，不要把密钥提交到仓库。
+
+工作流串行执行发布，避免不同提交交错替换首页。测试或资源校验失败时不会切换首页；
+发布后的校验报告作为 `oss-release-verification` 产物保存 30 天，并在任务摘要中列出
+提交、资源数量和 HTML 摘要。首页对象的 `x-oss-meta-source-commit` 可核对当前版本。
+网站运行不需要本机或远端 CLI 主机在线；证书续期仍由前述 Certbot 任务负责。
+
 ## 浏览器回归
 
 原有城市/缓存浏览器脚本会阻断全部 HTTPS，以验证本地数据模式。继续对 Vite

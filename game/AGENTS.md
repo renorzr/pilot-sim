@@ -15,8 +15,9 @@ linked below, rather than a chronological list of requests.
   create additional preview domains unless explicitly requested. Loopback URLs
   are for internal checks. Preserve services already running for the user.
 - Commit, push or deploy to GitHub when requested. A completed release's approval
-  is not standing authorization for later releases. GitHub Pages remains the
-  repository's public distribution target; keep its project-prefix support.
+  is not standing authorization for later releases. Production uses
+  `https://yunji.renorzr.top` on OSS. Authorized pushes to `main` run the automated
+  tests/build and publish OSS plus GitHub Pages; retain project-prefix support.
 - For static updates, publish required assets before atomically replacing the
   entry HTML. Retain historical hashed bundles used by already-open sessions,
   except when the user explicitly retires a page and its dedicated assets.

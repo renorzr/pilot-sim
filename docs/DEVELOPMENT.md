@@ -164,13 +164,22 @@ python3 ops/verify-radio-prefixes.py qa/radio-stage en
 
 The verifier also requires NumPy (`ops/requirements-tts.txt`).
 
-## GitHub Pages deployment
+## OSS and GitHub Pages deployment
 
-The public demo is https://renorzr.github.io/pilot-sim/. The workflow in
+The production game is https://yunji.renorzr.top/ on OSS; the Pages address
+https://renorzr.github.io/pilot-sim/ is also retained. The workflow in
 `.github/workflows/pages.yml` deploys on pushes to `main` or manual dispatch.
-It installs dependencies, runs flight tests, builds with the base path reported
-by `actions/configure-pages`, checks the hosting adapter and uploads only
-`game/dist/client/`. The repository's Pages source is GitHub Actions.
+It installs dependencies, runs flight tests, builds and checks the root site,
+then uploads the tested static output for an independent OSS publishing job.
+That job uses encrypted secrets from the `oss-production` environment and
+`ops/publish-oss-site.mjs`, verifying public asset hashes before replacing HTML.
+It retains a release report and source commit metadata for verification.
+See [asset storage](ASSET-STORAGE.md#github-actions-自动更新) for credential rotation
+and deployment details.
+
+The same tested sources are then built with the base path reported by
+`actions/configure-pages`. Only `game/dist/client/` is uploaded to Pages.
+The repository's Pages source remains GitHub Actions.
 
 Runtime images, Three.js textures and radio recordings use
 the same base URL. To build locally for a project subpath:

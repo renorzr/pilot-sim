@@ -1,0 +1,143 @@
+# Frozen compatibility URLs for the resources used before the OSS migration.
+# Keep these versions for old bundles; new builds reference their own pack URLs.
+handle_path /assets/radio/runway-phrases/* {
+ rewrite * /flight/packs/radio/runway-phrases/95b748e4253898f2a25e22ba98932253b8fb367b823d8b8e41b0fe28d41c2646{uri}
+ reverse_proxy https://pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com {
+  header_up Host pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com
+ }
+}
+handle_path /assets/cities/shuangliu/* {
+ rewrite * /flight/packs/cities/shuangliu/f49be0d52e6b28dca231c1b88a8bad0620924fbf5ac76df94e6b3cbbc9ce2df0{uri}
+ reverse_proxy https://pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com {
+  header_up Host pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com
+ }
+}
+handle_path /assets/cities/new-york/* {
+ rewrite * /flight/packs/cities/new-york/8e05c4f54abced73c34c93870560756edb78b6883a4d616d0350bfed396bafb3{uri}
+ reverse_proxy https://pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com {
+  header_up Host pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com
+ }
+}
+handle_path /assets/cities/xiaoshan/* {
+ rewrite * /flight/packs/cities/xiaoshan/9516b96d4197c2a5992974a0691da09ad522fa10c16941a956d546e0a01013eb{uri}
+ reverse_proxy https://pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com {
+  header_up Host pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com
+ }
+}
+handle_path /assets/cities/changi/* {
+ rewrite * /flight/packs/cities/changi/8b700c3230d2b822c549e6e1afe313906b1989f207cadbaf990e56740660f37c{uri}
+ reverse_proxy https://pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com {
+  header_up Host pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com
+ }
+}
+handle_path /assets/cities/daxing/* {
+ rewrite * /flight/packs/cities/daxing/921c7c638f194f5b31e35a307cc94e17a5986686e81971dd8f157e48dcc133f7{uri}
+ reverse_proxy https://pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com {
+  header_up Host pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com
+ }
+}
+handle_path /assets/cities/kansai/* {
+ rewrite * /flight/packs/cities/kansai/f43e2613b9444e29bdcd15a891b542fa2de8058bf4af5aa35a35f77381b94750{uri}
+ reverse_proxy https://pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com {
+  header_up Host pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com
+ }
+}
+handle_path /assets/cities/pudong/* {
+ rewrite * /flight/packs/cities/pudong/e702cc30e73be675b6623774c02575829ff88c9f48ba57f169aaae868f01c0ef{uri}
+ reverse_proxy https://pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com {
+  header_up Host pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com
+ }
+}
+handle_path /assets/cities/us1549/* {
+ rewrite * /flight/packs/cities/us1549/484cf77758e1663ee9026213354fad6a75c3ab43d7294d1889fd800191b39cc4{uri}
+ reverse_proxy https://pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com {
+  header_up Host pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com
+ }
+}
+handle_path /assets/radio/failure/* {
+ rewrite * /flight/packs/radio/failure/a6fc493c765135c89c23394e355c92784e3563031a4e1433ffc64132fe544d15{uri}
+ reverse_proxy https://pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com {
+  header_up Host pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com
+ }
+}
+handle_path /assets/radio/phrases/* {
+ rewrite * /flight/packs/radio/phrases/f990b8003b496c8ebf61ee29e6efb8b42d14ff859c09d85cd80480333ca48215{uri}
+ reverse_proxy https://pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com {
+  header_up Host pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com
+ }
+}
+handle_path /assets/radio/sichuan/* {
+ rewrite * /flight/packs/radio/sichuan/44a6de3518a669b72cfbfa7adf097ef398a28b56ff55da1dc12e1b74df531f6b{uri}
+ reverse_proxy https://pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com {
+  header_up Host pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com
+ }
+}
+handle_path /assets/radio/pilots/* {
+ rewrite * /flight/packs/radio/pilots/c5a493da528822a4c150e04c4fa1d776ff9ec8d239159d9538aed83fb6ad81e0{uri}
+ reverse_proxy https://pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com {
+  header_up Host pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com
+ }
+}
+handle_path /assets/radio/rescue/* {
+ rewrite * /flight/packs/radio/rescue/009e5374d25d6dbe1061fd4079f524f06722181edb22e9968b662aad6abd9e40{uri}
+ reverse_proxy https://pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com {
+  header_up Host pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com
+ }
+}
+handle_path /assets/radio/us1549/* {
+ rewrite * /flight/packs/radio/us1549/c5edc2252294419a63640bd0d55c770adc5ebe91b0d0ac48489e412e12fc0d16{uri}
+ reverse_proxy https://pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com {
+  header_up Host pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com
+ }
+}
+handle_path /assets/cities/jfk/* {
+ rewrite * /flight/packs/cities/jfk/3d912cb0502e62d39f8205fa7ca29101be9dbf593413f070e09897a4588f40ea{uri}
+ reverse_proxy https://pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com {
+  header_up Host pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com
+ }
+}
+handle_path /assets/cities/lax/* {
+ rewrite * /flight/packs/cities/lax/3ebd43e7a647c9a07a78c3a4d95760b26df1b4abc59c7348e1bb23e50f5de21a{uri}
+ reverse_proxy https://pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com {
+  header_up Host pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com
+ }
+}
+handle_path /assets/radio/qf32/* {
+ rewrite * /flight/packs/radio/qf32/4ae5c7aa3ad78a36eaae183cd74c160fcf1c34ddc40d2d7095599162bc73f675{uri}
+ reverse_proxy https://pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com {
+  header_up Host pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com
+ }
+}
+handle_path /assets/radio/en/* {
+ rewrite * /flight/packs/radio/en/827b3cbc0fdd95fdf7dbdc45c0e0716553a3ddb70c092a19c9f948e89ebfb4fb{uri}
+ reverse_proxy https://pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com {
+  header_up Host pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com
+ }
+}
+handle_path /assets/radio/* {
+ rewrite * /flight/packs/radio/db546efd3663ccafaffdbb012644fd2c42129af39efdf46f69ce3f3ca96a075a{uri}
+ reverse_proxy https://pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com {
+  header_up Host pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com
+ }
+}
+handle_path /assets/maps/* {
+ rewrite * /flight/packs/maps/91d795ce5abece9fc48d8b8cb2306146f518062d3f96cd06b0deb6c3b7eb2226{uri}
+ reverse_proxy https://pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com {
+  header_up Host pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com
+ }
+}
+
+# Ask the local static service first. Its 404 triggers the OSS archive.
+# Caddy does not need filesystem access to the user's project directory.
+@archivedFlightBundle path_regexp archivedFlight ^/assets/[a-zA-Z0-9_-]+-[a-zA-Z0-9_-]+\.(js|css|wasm)$
+handle @archivedFlightBundle {
+ reverse_proxy 127.0.0.1:18082 {
+  @missingFlightBundle status 404
+  handle_response @missingFlightBundle {
+   rewrite * /flight/legacy{uri}
+   reverse_proxy https://pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com {
+    header_up Host pilot-sim-assets.oss-cn-hangzhou.aliyuncs.com
+   }
+  }
+ }
+}

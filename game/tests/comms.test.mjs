@@ -31,3 +31,7 @@ test('stall speech has priority, ducks radio, pauses/mutes and stops immediately
 test('a pilot declaration is not covered by ordinary height speech, while critical cockpit warnings still take priority',()=>{
  const p=new CommsPlayback();p.update({time:1,radio:{active:{id:1,clip:'dual-0',started:1,emergency:'distress',role:'pilot'}}},true,false);assert(p.say('One thousand'));assert.equal(p.callout.src,'');assert(p.say('Autopilot off'));assert(p.callout.src.includes('call-ap-off'));assert(p.say('Terrain, terrain, pull up'));assert.equal(p.calloutPriority,3);p.dispose();
 });
+
+test('recorded radio enables anonymous CORS before any source or Web Audio connection',()=>{
+ const p=new CommsPlayback();assert.equal(p.radio.crossOrigin,'anonymous');assert.equal(p.callout.crossOrigin,'anonymous');assert.equal(p.radio.src,'');p.dispose();
+});

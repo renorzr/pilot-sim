@@ -5,7 +5,7 @@ import {radioPhrasePlan,radioPhrasePrefetch,phraseSourceUrl,RADIO_PHRASE_VERSION
 import {PhraseAudioCache} from './phrase-audio.js';
 import {siteUrl} from '../urls.js';
 export class CommsPlayback {
- constructor(){this.radio=new Audio();this.callout=new Audio();this.radio.preload=this.callout.preload='auto';this.key=null;this.blocked=false;this.played=0;this.running=false;this.requests=new WeakSet();
+ constructor(){this.radio=new Audio();this.callout=new Audio();this.radio.crossOrigin=this.callout.crossOrigin='anonymous';this.radio.preload=this.callout.preload='auto';this.key=null;this.blocked=false;this.played=0;this.running=false;this.requests=new WeakSet();
   this.mediaEvents=['playing','pause','ended','emptied','loadeddata','canplay','waiting'];this.onRadioEvent=()=>this.updateEffects();
   for(const event of this.mediaEvents)this.radio.addEventListener?.(event,this.onRadioEvent);
  }

@@ -10,8 +10,10 @@ linked below, rather than a chronological list of requests.
 - Run the application and relevant browser checks yourself when the environment
   supports them. Keep QA captures and logs in the ignored `qa/` directory.
 - Use `https://flight.awsdev.renorzr.top` for user-facing review links. The existing
-  Caddy route serves `public/` through the static service on port 18082. Loopback
-  URLs are for internal checks. Preserve services already running for the user.
+  Caddy route serves `public/` through the static service on port 18082. This
+  local site is the project preview: update it for requested fixes and do not
+  create additional preview domains unless explicitly requested. Loopback URLs
+  are for internal checks. Preserve services already running for the user.
 - Commit, push or deploy to GitHub when requested. A completed release's approval
   is not standing authorization for later releases. GitHub Pages remains the
   repository's public distribution target; keep its project-prefix support.
@@ -47,8 +49,10 @@ All paths below are relative to this file.
   animated aircraft and established engine-sound character during unrelated work.
 - Keep controls consistent across keyboard, pointer and touch. Spring-centred
   controls release input; they must not automatically level the physical aircraft.
-- Switching windows/tabs must not automatically pause normal flight. Release
-  held controls and acceleration on focus loss; keep background physics ticking.
+- Switching windows/tabs must not automatically pause flight or active audio.
+  Release held controls and acceleration on focus loss; keep background physics,
+  recorded-media clocks and engine sound running. Explicit pause/mute and the
+  portrait interlock still apply; hidden canvases may skip rendering.
 - Maintain the established cockpit style: readable labels, translucent floating
   controls and functional instruments. Use shared layout geometry rather than
   independently adjusting artwork and live controls. Selected visual references
@@ -95,18 +99,21 @@ All paths below are relative to this file.
 - Preserve authored aircraft UVs, animation joints and contact anchors when
   changing batching or geometry. Keep camera/aircraft presentation independent
   of simulation and assessment clocks.
-- Keep runtime assets local and route their URLs through `src/urls.js` so root
-  hosting and GitHub Pages subpaths both work. Preserve the hosting adapter's
-  build outputs and tests when changing packaging.
+- Route runtime assets through `src/urls.js`. Large city, map and radio payloads
+  use pinned versions in the game's OSS bucket; small media retain root/Pages
+  support. Use `ops/asset-store.mjs` for local preparation and publishing.
+  Preserve the hosting adapter's build outputs and tests when changing packaging.
 - Never ship missing speech lines or silently substitute speakers. Publish audio,
   measured durations and content/version identities together. Fish credentials
   default to the local plaintext `../.secrets/fish-audio.key` (Git-ignored, mode
   600); generation scripts read it through `../ops/fish_credentials.py`. Keep
   credentials outside tracked source, public assets, browser code, arguments,
   logs and media.
-- A fresh checkout must test/build without historical QA files, local backups,
-  credentials or live data downloads. Large runtime files are reconstructed from
-  the checked-in parts via `ops/large-assets.mjs`; retain source/license notices.
+- A fresh checkout prepares pinned runtime data with `npm --prefix game run
+  assets:pull`; this anonymous download needs no credentials or historical QA.
+  Tests/build then run offline against the verified cache. Keep the asset lock,
+  source/license notices and generation tools in Git; keep large payloads in OSS.
+  Never silently overwrite edited source data or rewrite existing asset versions.
 
 ## Verification
 

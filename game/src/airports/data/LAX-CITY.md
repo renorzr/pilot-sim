@@ -125,8 +125,9 @@ advancing physics. Terrain vertices, contact and GPWS remain unchanged.
 
 ## Rebuild and checks
 
-Ordinary clone/install/build does not need geographic tooling or network data:
-all runtime media and derived JSON are included. `npm run build` regenerates
+Ordinary builds need no geographic tooling or live source-data downloads.
+Prepare the pinned runtime media/JSON once with `npm --prefix game run assets:pull`;
+they live in the shared OSS cache, as described in [asset storage](../../../../docs/ASSET-STORAGE.md). `npm run build` regenerates
 the compact layout with Node and checks the finalized selection.
 
 Optional source refresh needs Python osmium, ijson, shapely, Pillow, NumPy and

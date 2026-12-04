@@ -88,7 +88,9 @@ python ops/build-daxing-city.py --context-only
 python ops/build-daxing-imagery.py
 python ops/build-daxing-city.py
 node ops/pack-city-buildings.mjs /tmp/pilot-daxing-city/buildings.jsonl daxing
-node ops/large-assets.mjs pack public/assets/cities/daxing/buildings-v1.bin.gz
+node ops/asset-store.mjs snapshot
+node ops/asset-store.mjs push --group cities/daxing
+node ops/asset-store.mjs verify-remote --seal --group cities/daxing
 node ops/check-daxing-city-data.mjs
 npm --prefix game run test:flight
 npm --prefix game run build

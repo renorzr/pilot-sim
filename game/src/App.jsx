@@ -172,17 +172,20 @@ export function App(){
       if(!flight.current.result&&!exteriorAllowed(flight.current)&&viewState.current.mode!=='cockpit'){setViewMode(viewState.current,'cockpit');resetCameraTransition(viewState.current);setViewModeUI('cockpit');}
       if(flight.current.sichuan?.skipAt!=null&&document.querySelector('[data-sichuan-skip="black"]')){commitSichuanSkip(flight.current);recording.current.observe(flight.current);publish();}
       if(!alive)return;const elapsed=Math.max(0,(now-last)/1000),dt=Math.min(elapsed,.5);last=now;
+      // Playback clocks keep running in a background tab, alongside physics.
+      // A hidden canvas may stop rendering; it does not imply paused media.
+      const playbackAllowed=!window.matchMedia('(orientation: portrait)').matches;
       if(!running.current||!worlds.ready()||cruise.current?.active||presentation.current?.active)pendingFlightTime=0;
       let p=cruise.current;
       if(p?.active){
-        const event=advanceCruiseTransition(p,dt,{ready:worlds.ready(),visible:!document.hidden&&!window.matchMedia('(orientation: portrait)').matches,media:sound.current?.radioPlaybackState()});
+        const event=advanceCruiseTransition(p,dt,{ready:worlds.ready(),visible:playbackAllowed,media:sound.current?.radioPlaybackState()});
         if(event==='commit')setCruiseFrame({phase:'black',elapsed:p.elapsed,opacity:1,committed:false,radio:p.radio.active});
         // Let React paint a fully opaque frame before replacing either world.
         const black=p.phase==='black'&&!p.committed&&cutsceneOverlay.current?.dataset.phase==='black';
         if(black&&commitCruiseTransition(p,flight.current)){recording.current.observe(flight.current);handleAirportChange();setState({...flight.current});}
         if(event==='done'){cruise.current=null;setCruiseFrame(null);keys.current.clear();touch.current={};pointerStick.current=null;centerStick(flight.current);}
         if(p.committed&&worlds.current()?.error&&now>=retryAt){retryAt=now+10000;setError('');setLoaded(false);worlds.retry();}
-      }else if(advanceAirportPresentation(presentation.current,dt,running.current&&worlds.ready()&&!document.hidden&&!window.matchMedia('(orientation: portrait)').matches,{media:sound.current?.rescuePlaybackState(),flight:flight.current,onStep:s=>recording.current.observe(s)})){
+      }else if(advanceAirportPresentation(presentation.current,dt,running.current&&worlds.ready()&&playbackAllowed,{media:sound.current?.rescuePlaybackState(),flight:flight.current,onStep:s=>recording.current.observe(s)})){
         if(!presentation.current.active){setPresenting(false);keys.current.clear();touch.current={};pointerStick.current=null;centerStick(flight.current);if(['history-intro','qf32-intro','sichuan-intro'].includes(presentation.current.kind)){recording.current.observe(flight.current);setViewMode(viewState.current,'cockpit');resetCameraTransition(viewState.current);setViewModeUI('cockpit');}if(presentation.current.kind==='history-rescue'){running.current=false;setPlaying(false);}}
       }else if(running.current&&worlds.ready()){
         if(rate.current!==1&&!canSichuanAccelerate(flight.current))resetRate();
@@ -213,7 +216,7 @@ export function App(){
         const oldIndex=r.index,oldAirport=worlds.current()?.id;
         prepareReplayScenery(worlds,r,replayUI.current.resultPanel);
         if(oldAirport!==worlds.current()?.id){setError('');setLoaded(worlds.ready());}
-        const visible=!document.hidden&&!window.matchMedia('(orientation: portrait)').matches,f=failure.current;
+        const visible=playbackAllowed,f=failure.current;
         if(f?.active){advanceFailurePrelude(f,dt,{visible,replayReady:!r.planning&&!r.loading,media:sound.current?.failurePlaybackState()});sound.current?.updateFailure(f,visible);}
         advanceReplay(r,f?.active&&(f.paused||f.revealElapsed<=0)?0:dt,{ready:worlds.ready(),visible});
         // Recorded-time discontinuities are handled by the audio cursor; camera cuts do not reset speech.
@@ -234,7 +237,7 @@ export function App(){
       const historyVisual=startedRef.current||['history-intro','qf32-intro','sichuan-intro'].includes(presentation.current?.kind)?historicalPresentationVisual(presentation.current):null,historyFrame=historyVisual?{kind:presentation.current.kind,elapsed:presentation.current.elapsed,duration:presentation.current.duration,strikeAt:presentation.current.strikeAt,view:historicalPresentationView(presentation.current)}:null,visual=cruiseVisualFlight(p)||historyVisual,renderState=replayVisual?.state||visual||flight.current,cinematic=!replayVisual&&!visual&&startedRef.current&&airportPresentationActive(flight.current,presentation.current),cinematicTime=presentation.current?.active?presentation.current.elapsed:null,renderView=replayVisual||visual?{...viewState.current,mode:historyFrame?.view??'exterior'}:viewState.current;
       const opaqueFailure=failure.current?.active&&failure.current.opacity>=.999;
       if(!r?.planning&&(!r||replaying&&worlds.current()?.id===renderState.airportId)&&(!opaqueFailure||r?.loading))worlds.update(renderState,replayVisual?{}:motion,{cinematic,cinematicTime,history:historyFrame,cruise:visual&&!historyVisual?p:null,replay:replayVisual?{...replayVisual.shot,panel:replayUI.current.resultPanel,sampleState:time=>r.recording.sample(replayVisual.clip.segment,time)}:null,view:renderView,dt,render:!document.hidden});
-      const insidePresentation=historyFrame?.view==='cockpit',cameraStats=worlds.current()?.view.viewStats?.(),audible=!document.hidden&&!window.matchMedia('(orientation: portrait)').matches&&(replayVisual?!r.paused&&!r.loading:historyVisual?running.current&&worlds.ready():visual?true:!p?.active&&running.current&&worlds.ready());
+      const insidePresentation=historyFrame?.view==='cockpit',cameraStats=worlds.current()?.view.viewStats?.(),audible=playbackAllowed&&(replayVisual?!r.paused&&!r.loading:historyVisual?running.current&&worlds.ready():visual?true:!p?.active&&running.current&&worlds.ready());
       const failureAudible=!failure.current?.active||failure.current.revealElapsed>0&&!failure.current.paused;
       const rescueActive=!!historyVisual&&presentation.current.kind==='history-rescue';
       sound.current?.update(renderState,audible&&failureAudible,r||p?.active?1:rate.current,{...(rescueActive?{rescue:true,duck:.3}:{}),...(failure.current?.active?{duck:.25}:{}),replay:!!r,exterior:!insidePresentation&&(!!r||!!visual||!cinematic&&viewState.current.mode!=='cockpit'),radioExterior:!insidePresentation&&(!!visual||cinematic||viewState.current.mode!=='cockpit'),distance:cameraStats?.distance??viewState.current.distance,pan:Math.cos(viewState.current.azimuth)});

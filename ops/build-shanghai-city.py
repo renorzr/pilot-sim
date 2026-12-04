@@ -4,6 +4,7 @@ import numpy as np
 from PIL import Image
 from shapely.geometry import Polygon,Point,shape,box
 from shapely.ops import unary_union
+from building_heights import building_height, MAX_HEIGHT_METRES, MAX_BUILDING_LEVELS
 ROOT=pathlib.Path(__file__).resolve().parents[1];CACHE=ROOT/'qa/shanghai';OUT=ROOT/'public/assets/cities/pudong';OUT.mkdir(parents=True,exist_ok=True)
 pack=json.loads((ROOT/'game/src/airports/data/pudong.json').read_text());ends=next(r['ends']for r in pack['runways']if any(e['id']=='17R'for e in r['ends']));a=next(e for e in ends if e['id']=='17R');b=next(e for e in ends if e['id']!='17R');xs=6378137*math.pi/180*math.cos(math.radians(a['latitude']));ys=6378137*math.pi/180;angle=math.atan2((b['longitude']-a['longitude'])*xs,(b['latitude']-a['latitude'])*ys);c,s=math.cos(angle),math.sin(angle)
 def project(p):e=(p[0]-a['longitude'])*xs;n=(p[1]-a['latitude'])*ys;return(e*c-n*s,-e*s-n*c)
@@ -25,18 +26,15 @@ def buildings():
    q=p.representative_point();x,z=q.x,q.y
    if abs(x)>60000 or abs(z)>60000 or reserved.covers(q):continue
    p=p.simplify(.3,preserve_topology=True);seed=int(hashlib.sha256(f['id'].encode()).hexdigest()[:8],16);rng=random.Random(seed);src=2
-   try:h=float(t.get('height','').split()[0]);src=0
-   except:
-    try:h=float(t['building:levels'])*3.1;src=1
-    except:h=rng.uniform(10,26)if p.area<350 else rng.uniform(20,65)
-   h=min(700,max(3,h));kind=1 if p.area<200 and h<14 else 2 if p.area>1400 and h<18 else 0
+   h,src=building_height(t,lambda:rng.uniform(10,26)if p.area<350 else rng.uniform(20,65))
+   kind=1 if p.area<200 and h<14 else 2 if p.area>1400 and h<18 else 0
    roof=[rng.randrange(135,170)]*3
    if im is not None:
     lon,lat=ps[0];ix=min(im.shape[1]-1,max(0,int((lon-121.0)/1.15*im.shape[1])));iy=min(im.shape[0]-1,max(0,int((31.65-lat)/.9*im.shape[0])));rgb=im[iy,ix].astype(float);roof=list(map(int,np.clip(rgb*.8+35,60,215)))
    wall=[rng.randrange(174,200),rng.randrange(175,199),rng.randrange(170,190)];rings=[[[round(x,2),round(z,2)]for x,z in r.coords[:-1]]for r in [p.exterior,*p.interiors]]
    if max(p.bounds[2]-p.bounds[0],p.bounds[3]-p.bounds[1])>650:continue
    file.write(json.dumps([f['id'],round(h,2),kind,src,seed,roof,wall,rings],separators=(',',':'))+'\n');count+=1
- source={'sourceSnapshot':'OpenStreetMap Shanghai 2026-12-01','sourceSha256':pack['sources'][0]['sha256'],'provenance':{'osm':{'url':pack['sources'][0]['url'],'sha256':pack['sources'][0]['sha256'],'snapshot':'2026-12-01'}},'sourceCounts':{'osm':count},'appearance':'OSM height/levels where present; stable estimated height and facade colour elsewhere','architecture':{'residentialRoof':'hip','sharedStyles':True},'license':'ODbL-1.0','imagery':'Copernicus Sentinel-2 native 10 m'}
+ source={'sourceSnapshot':'OpenStreetMap Shanghai 2026-12-01','sourceSha256':pack['sources'][0]['sha256'],'provenance':{'osm':{'url':pack['sources'][0]['url'],'sha256':pack['sources'][0]['sha256'],'snapshot':'2026-12-01'}},'sourceCounts':{'osm':count},'appearance':'OSM height/levels where present; stable estimated height and facade colour elsewhere','architecture':{'residentialRoof':'hip','sharedStyles':True},'heightValidation':{'version':1,'maximumHeightMetres':MAX_HEIGHT_METRES,'maximumLevels':MAX_BUILDING_LEVELS,'invalidTagPolicy':'Reject impossible/non-finite heights and levels; use deterministic neighbourhood height estimate without guessing real floors.'},'license':'ODbL-1.0','imagery':'Copernicus Sentinel-2 native 10 m'}
  out.with_suffix('.json').write_text(json.dumps(source));wood={'schema':1,'airportId':'pudong','features':woods,'fingerprint':hashlib.sha256(json.dumps(woods).encode()).hexdigest(),'provenance':source['provenance']};(OUT/'woodlands-v1.json').write_text(json.dumps(wood,separators=(',',':')));print('BUILDINGS',count,'WOODLANDS',len(woods),flush=True)
 
 def imagery():

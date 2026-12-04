@@ -30,6 +30,16 @@ jobs:
       - name: Install
         working-directory: game
         run: npm ci
+      - name: Restore versioned public asset cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.cache/pilot-sim/assets
+          key: pilot-assets-${{ runner.os }}-${{ hashFiles('ops/assets/store-lock.json') }}
+          restore-keys: pilot-assets-${{ runner.os }}-
+      - name: Download and verify pinned assets
+        run: node ops/asset-store.mjs pull
+      - name: Scenery height import checks
+        run: python3 -m unittest discover -s ops/tests -p 'test_building_heights.py'
       - name: Flight and localization tests
         working-directory: game
         run: npm run test:flight

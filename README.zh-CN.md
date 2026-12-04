@@ -17,6 +17,7 @@
 git clone https://github.com/renorzr/pilot-sim.git
 cd pilot-sim/game
 npm ci
+npm run assets:pull
 npm run dev -- --host 127.0.0.1 --port 5173
 ```
 
@@ -283,3 +284,5 @@ LGA 提供 04 跑道起降练习，以及与其他六座机场互通的 12 条�
 ## A380 机型体验
 
 在「01 飞行训练」中可驾驶 A380-800，练习四发起飞、进近着陆和一发失效后的三发爬升。模型包含双层机身、四台发动机和 22 个机轮；仅内侧两台发动机提供反推。使用独立性能预设及简化共用驾驶舱，详见 [A380 说明](docs/A380.md)。
+
+大资源使用锁定版本的 OSS 数据，本地开发先运行 `npm run assets:pull`。缓存保存在工程外，后续测试与构建可离线运行。详见 [资源存储与修改流程](docs/ASSET-STORAGE.md)。

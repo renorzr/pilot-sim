@@ -78,6 +78,7 @@ Requirements: **Node.js 22.12+**, npm and Git with symlink support.
 git clone https://github.com/renorzr/pilot-sim.git
 cd pilot-sim/game
 npm ci
+npm run assets:pull
 npm run dev -- --host 127.0.0.1 --port 5173
 ```
 
@@ -368,3 +369,5 @@ then choose JFK or LGA from its airport dropdown. [LGA sources and operations](g
 ## A380 Aircraft Practice
 
 Flight Training includes A380-800 takeoff, approach/landing and one-engine-inoperative climb exercises. Its original double-deck exterior has four engines and 22 wheels, with reverse on the inboard engines only. It uses its own handling preset and the shared simplified cockpit. See [A380 notes](docs/A380.md).
+
+Large scenery and radio payloads use pinned OSS versions. Run `npm run assets:pull` once to prepare the external local cache; tests/builds then run offline. See [asset storage and authoring](docs/ASSET-STORAGE.md).

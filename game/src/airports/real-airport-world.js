@@ -9,6 +9,7 @@ import {sceneryFrame} from '../regions/scenery-frame.js';
 import {buildRegionalWater} from '../regions/water-world.js';
 import {isSeaLevelWater} from './water-surfaces.js';
 import {buildKansaiScenery} from './kansai-scene.js';
+import {buildKansaiApproachLights} from './kansai-approach-lights.js';
 import {buildJfkScenery} from './jfk-scene.js';
 import {buildLaxScenery} from './lax-scene.js';
 import * as THREE from 'three';
@@ -147,7 +148,8 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
  }
  // Only the selected runway is operational; other source runways are scenery.
  for(let x=-airport.runway.width/2+4;x<=airport.runway.width/2-4;x+=4.3){lamp(x,3,lightGreen);lamp(x,-airport.runway.length,lightRed);}
- for(let z=60;z<=720;z+=60)for(const x of[-4,0,4])lamp(x,z,lightWhite,1.4);
+ const approachLighting=buildKansaiApproachLights({THREE,group,airport,lamp,lightMaterial:lightWhite});
+ if(!approachLighting)for(let z=60;z<=720;z+=60)for(const x of[-4,0,4])lamp(x,z,lightWhite,1.4);
  // Synthetic game holding markings; the route itself follows source taxiways.
  const hold=departurePlan?.hold??{x:airport.runway.width/2+50,z:200};
  const diagonalHold=!!airport.baseAirportId||airportKind==='pudong',yaw=diagonalHold?hold.yaw:Math.sign(-hold.x)*Math.PI/2;
@@ -176,5 +178,5 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
   const m=new THREE.Mesh(unit,buildingMaterials[i%3]);m.scale.set(Math.max(3,maxX-minX),h,Math.max(3,maxZ-minZ));m.position.set(x,height(x,z)+h/2,z);group.add(m);
  }
  orderGroundPaint(group);
- return{exitSigns,runwayMat,papi,terrain};
+ return{exitSigns,approachLighting,runwayMat,papi,terrain};
 }

@@ -10,3 +10,15 @@ test('root-hosted development keeps the existing asset locations',()=>{
  assert.equal(siteUrl('assets/sky.jpg'),'/assets/sky.jpg');
  assert.equal(siteUrl('/assets/cockpit-frame-fcu.svg','/'),'/assets/cockpit-frame-fcu.svg');
 });
+
+test('OSS pack URLs pin versions and preserve query strings across root and Pages hosting',async()=>{
+ const {resolveAssetUrl}=await import('../src/urls.js');
+ const packs=[{prefix:'assets/radio/en/',path:'packs/radio/en/v2/'},{prefix:'assets/radio/',path:'packs/radio/v1/'},{prefix:'assets/cities/kansai/',path:'packs/cities/kansai/v3/'}];
+ for(const base of ['/','/pilot-sim/']){
+ assert.equal(resolveAssetUrl('assets/cities/kansai/data.bin.gz?v=123',base,'https://oss.test/flight/',packs),'https://oss.test/flight/packs/cities/kansai/v3/data.bin.gz?v=123');
+ assert.equal(resolveAssetUrl('assets/radio/en/call.mp3',base,'https://oss.test/flight',packs),'https://oss.test/flight/packs/radio/en/v2/call.mp3');
+ assert.equal(resolveAssetUrl('assets/sky.jpg',base,'https://oss.test/flight',packs),base+'assets/sky.jpg');
+ assert.equal(resolveAssetUrl('assets/cities/kansai/data.bin.gz',base,'',packs),base+'assets/cities/kansai/data.bin.gz');
+ }
+ assert.equal(resolveAssetUrl('blob:cached','/','https://oss.test',packs),'blob:cached');
+});

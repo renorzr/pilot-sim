@@ -25,3 +25,21 @@ The silver roof, tower base and elevated Sky Gate Bridge remain source-anchored.
 The extra framing increases triangle count modestly while reusing existing
 materials and the static batching pass; original pre-pass counts above are
 retained as historical measurements.
+
+## Offshore approach lights
+
+Kansai approach lights continue beyond the island shoreline on maintenance
+bridges. [The airport maintenance operator describes and photographs these
+bridges](https://www.tech.kansai-airports.co.jp/maintenance_a/?tab=tab2); the
+bundled GSI photograph also shows the 24L light trestle northeast of its threshold.
+The game retains its existing 720 m horizontal light pattern and now supplies
+shore-connected decks, piles, handrails and light crossarms for all four Kansai
+runway selections. Their dimensions, height and small access steps are visual
+estimates, rather than surveyed construction measurements. Support placement
+uses the same source coastline and airport datum as the water renderer.
+
+`kansai-approach-lights.js` supplies both render boxes and load-bearing
+collision/camera obstacles. The low light masts/crossarms remain frangible
+decoration, consistent with the other airfield lights; they must not inherit
+the A380 city-building warning margin. The narrow pier does not fill the sea mask or add airport land, and
+normal approach guidance and runway contact are unchanged.

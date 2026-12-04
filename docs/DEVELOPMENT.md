@@ -6,13 +6,20 @@ Use Node.js 22.12+ and npm. From the repository root:
 
 ```bash
 npm --prefix game ci
+npm --prefix game run assets:pull
 npm --prefix game run dev -- --host 127.0.0.1 --port 5173
 ```
 
-`public/assets/` holds the source media. `game/public/assets` is a relative
-symlink to it. On systems without symlink support, recreate that link or copy
-`public/assets/` to `game/public/assets/` before running Vite.
-
+Large city, map and radio payloads are pinned in `ops/assets/store-lock.json`
+and stored in the dedicated `pilot-sim-assets` OSS bucket. `assets:pull` downloads
+anonymous HTTPS objects, verifies every SHA-256 and materializes local asset paths
+from `~/.cache/pilot-sim/assets` (override with `PILOT_ASSET_CACHE`). Later tests
+and builds work offline. The local `public/` directory also serves the existing
+site; it is not the build's public input. `game/public/assets` supports local
+Vite development; a production build stages only small source media into
+`game/.asset-public/`, excluding all historical bundles and cloud payloads.
+See [OSS resources](ASSET-STORAGE.md) for selected-city downloads, authoring,
+version upload, rollback and archive retention.
 ```bash
 npm --prefix game run test:flight
 npm --prefix game run build
@@ -289,25 +296,12 @@ guarantee. Evidence: `qa/city-persistent-cache-browser.json` and
 `qa/city-cache-warm-zh.png`. Native regression passed 342 tests and static
 hosting passed four tests.
 
-Large runtime databases are distributed in checked-in 32 MiB parts under
-`ops/assets/large-files/`; `ops/assets/large-files.json` records each part and
-assembled SHA-256. `npm run test:flight` and `npm run build` restore missing
-files before use. Their runtime URLs and bytes are unchanged, and the browser
-still downloads the ordinary gzip file. The parts stay outside `public/` so
-they do not duplicate the deployed site. A normal checkout needs no Git LFS,
-Python, source-data downloads or local QA folder to test and build.
-
-After intentionally rebuilding a registered database, run
-`node ops/large-assets.mjs pack` before committing. To register an additional
-large file, append its project-relative path to that command; existing entries
-are retained. Restoration rejects local mismatched files instead of silently
-overwriting new work. Partial or corrupt part sets never publish runtime files.
-
-The accumulated release was verified from a clean staged checkout without the
-local QA folder: all four large databases restored with original hashes, 357
-flight tests and four hosting tests passed, and a `/pilot-sim/` Pages build
-produced an approximately 836.5 MiB site. Repository blobs remain at most 32 MiB.
-
+Large runtime databases and imagery now use the same versioned OSS store as
+recorded radio. The checked-in lock contains exact byte counts and SHA-256
+identities; binary parts are no longer duplicated in the source tree. CI restores
+a shared content cache, downloads missing pinned files, and runs the usual full
+checks locally. Airport geometry and synchronous flight definitions remain in
+source; moving those to asynchronous loading is a separate change.
 Kansai reuses the mapped-city loader and persistent source/model cache. Native
 building flags reserve bit 64 for the `ms/` source-row identities of supplemental
 Microsoft geometry; OSM/EAB formats and other airports are unchanged. The offline
@@ -323,7 +317,7 @@ blocked on a fresh page. All accept a local URL and `PILOT_CDP_URL`.
 The regional photo encoding budget retains quality 91 near the airport/coast
 and uses quality 85 for 6 km regional cells; the original working rasters still
 drive roof colours. Large Kansai runtime bytes are included in the same verified
-32 MiB repository-parts system. Source caches remain outside the checkout.
+versioned OSS asset store. Source caches remain outside the checkout.
 
 ## Daxing regional city data
 
@@ -332,7 +326,7 @@ same-pass Sentinel-2 mosaic. `ops/fetch-daxing-city.py` acquires only geometry Z
 members, two 10 m visual COG windows and the verified dated Hebei/Beijing PBF;
 source caches remain outside the checkout. Original WKT transforms and native
 footprint roof sampling are mandatory. Ordinary builds verify included outputs,
-with large binary bytes restored from the existing 32 MiB repository parts.
+with large binary bytes restored from the pinned OSS cache.
 The isolated scene, actual game and persistent-cache fixtures are
 `ops/check-daxing-city-scenes.mjs`, `ops/check-daxing-city-game.mjs` and
 `ops/check-daxing-city-cache.mjs`; all accept a local URL and `PILOT_CDP_URL`.
@@ -567,3 +561,38 @@ been replaced by `continuous`. `ops/check-cruise-transition.mjs <url> manual`
 checks the optional player-requested cinematic. See
 [continuous flight](CONTINUOUS-FLIGHT.md) for state handoff, coverage and
 simulation regressions.
+
+## Shanghai height validation
+
+`ops/building_heights.py` validates finite, bounded height and floor-count tags
+before the Shanghai authoring pipeline generates render/contact geometry.
+Malformed floor strings fall back to the existing deterministic neighbourhood
+height estimate; they are not clamped into a 700 m building or interpreted as
+a guessed floor count. Safety limits are importer assumptions, not verified
+measurements. Existing zero-level/below-ground minimum models and explicit
+landmark heights retain their established treatment. Run the import checks with
+`python3 -m unittest discover -s ops/tests -p 'test_building_heights.py'`.
+
+The source-tag anomaly at OSM `way/1371593537` (121.283043 E, 31.185610 N)
+is retained in the pinned source evidence; its model uses a 58.27 m estimate.
+`game/tests/shanghai-height-data.test.mjs` checks the prepared database and shared
+roof/contact geometry in Pudong and two Hongqiao runway frames.
+
+## Background audio and playback
+
+`App.jsx` keeps simulation and media/presentation clocks active when a landscape
+page becomes hidden. Visibility controls canvas rendering, rather than muting
+engine/radio sound or freezing only the subtitle timeline. Manual pause, mute,
+loading gates and the portrait interlock continue to govern playback. Blur still
+releases held controls and temporary acceleration.
+
+`ops/check-background-audio.mjs` starts Hongqiao arrival practice through real
+menus and input, disables the QA helper's focus emulation, and opens another
+actual browser tab. It checks native hidden-tab engine signal, uninterrupted
+radio media time, continuing intro/flight clocks and retained manual pause/mute.
+It never assigns an aircraft pose or fabricates visibility. Run it against a
+production build with a dedicated CDP browser:
+
+```bash
+PILOT_CDP_URL=http://127.0.0.1:19338 node ops/check-background-audio.mjs https://flight.awsdev.renorzr.top/
+```

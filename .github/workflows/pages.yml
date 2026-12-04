@@ -42,6 +42,8 @@ jobs:
         run: node ops/asset-store.mjs pull
       - name: Scenery height import checks
         run: python3 -m unittest discover -s ops/tests -p 'test_building_heights.py'
+      - name: Release tooling checks
+        run: node --test ops/tests/publish-oss-site.test.mjs
       - name: Flight and localization tests
         working-directory: game
         run: npm run test:flight

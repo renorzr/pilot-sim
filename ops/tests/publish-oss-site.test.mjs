@@ -1,0 +1,79 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,mkdir,writeFile,readFile,rm} from 'node:fs/promises';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {execFileSync} from 'node:child_process';
+import {createServer} from 'node:https';
+import {getCACertificates,setDefaultCACertificates} from 'node:tls';
+import {publishOSS} from '../publish-oss-site.mjs';
+import {digest,packDigest,packProof} from '../asset-store.mjs';
+
+async function fixture(run){
+ const dir=await mkdtemp(join(tmpdir(),'pilot-oss-release-')),client=join(dir,'client'),store=join(dir,'store'),bin=join(dir,'bin');
+ const originalCA=getCACertificates(),originalPath=process.env.PATH,originalCommit=process.env.GITHUB_SHA,originalRoot=process.env.TEST_OSS_ROOT;
+ let server;
+ try{
+  await Promise.all([mkdir(join(client,'assets'),{recursive:true}),mkdir(join(store,'assets'),{recursive:true}),mkdir(bin)]);
+  execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-keyout',join(dir,'key.pem'),'-out',join(dir,'cert.pem'),'-days','1','-subj','/CN=localhost','-addext','subjectAltName=IP:127.0.0.1'],{stdio:'ignore'});
+  const cert=await readFile(join(dir,'cert.pem'),'utf8');setDefaultCACertificates([...originalCA,cert]);
+  const html='<script type="module" src="/assets/index-AbCd1234.js"></script>';
+  await Promise.all([writeFile(join(client,'index.html'),html),writeFile(join(client,'assets/index-AbCd1234.js'),'window.loaded=true;'),writeFile(join(client,'assets/sky.jpg'),'new image'),writeFile(join(store,'index.html'),'previous entry'),writeFile(join(store,'assets/sky.jpg'),'previous image')]);
+  // Model ossutil's default confirmation: with ignored stdin an existing object
+  // is skipped successfully unless --force is explicitly supplied.
+  await writeFile(join(bin,'ossutil'),`#!/usr/bin/env python3
+import sys,os,pathlib,shutil,json
+a=sys.argv[1:]
+assert a[0]=='cp' and a[2].startswith('oss://test-assets/')
+root=pathlib.Path(os.environ['TEST_OSS_ROOT'])
+path=root/a[2].removeprefix('oss://test-assets/')
+with (root/'operations.jsonl').open('a') as f:f.write(json.dumps(a)+'\\n')
+if path.exists() and ('--ignore-existing' in a or '--force' not in a):sys.exit(0)
+path.parent.mkdir(parents=True,exist_ok=True)
+shutil.copyfile(a[1],path)
+if '--metadata' in a:
+ key,value=a[a.index('--metadata')+1].split('=',1)
+ pathlib.Path(str(path)+'.meta.json').write_text(json.dumps({key:value}))
+`,{mode:0o755});
+  process.env.PATH=bin+':'+originalPath;process.env.TEST_OSS_ROOT=store;process.env.GITHUB_SHA='1'.repeat(40);
+  const files=[{path:'data.json',bytes:4,sha256:digest('data')}],pack={prefix:'assets/cities/test/',sha256:packDigest(files),files};
+  const state={corrupt:false};
+  server=createServer({cert,key:await readFile(join(dir,'key.pem'))},async(req,res)=>{
+   try{
+    if(req.url.startsWith('/verified/')){res.setHeader('content-type','application/json');res.end(JSON.stringify(packProof(pack)));return;}
+    const name=req.url==='/'?'index.html':req.url.slice(1),path=join(store,name);
+    const meta=await readFile(path+'.meta.json','utf8').then(JSON.parse).catch(()=>({}));
+    if(meta['source-commit'])res.setHeader('x-oss-meta-source-commit',meta['source-commit']);
+    res.end(state.corrupt&&name.endsWith('.js')?'corrupt transport':await readFile(path));
+   }catch{res.statusCode=404;res.end('missing');}
+  });
+  await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
+  const origin='https://127.0.0.1:'+server.address().port,assetLock={version:1,origin,bucket:'oss://test-assets',packs:[pack]};
+  await run({directory:client,store,html,state,options:{directory:client,bucket:'oss://test-assets',origin,report:join(dir,'release.json'),assetLock}});
+ }finally{
+  if(server){server.closeAllConnections();await new Promise(ok=>server.close(ok));}
+  setDefaultCACertificates(originalCA);process.env.PATH=originalPath;
+  for(const [key,value]of [['GITHUB_SHA',originalCommit],['TEST_OSS_ROOT',originalRoot]])if(value===undefined)delete process.env[key];else process.env[key]=value;
+  await rm(dir,{recursive:true,force:true});
+ }
+}
+
+test('unattended publishing replaces an existing entry/image and verifies commit metadata',()=>fixture(async({store,html,options})=>{
+ const release=await publishOSS(options);
+ assert.equal(await readFile(join(store,'index.html'),'utf8'),html);
+ assert.equal(await readFile(join(store,'assets/sky.jpg'),'utf8'),'new image');
+ assert.equal(release.sourceCommit,'1'.repeat(40));assert.equal(release.files,2);
+ assert.equal(release.htmlSHA256,digest(html));
+ const operations=(await readFile(join(store,'operations.jsonl'),'utf8')).trim().split('\n').map(JSON.parse);
+ const entry=operations.findIndex(a=>a[2]==='oss://test-assets/index.html');
+ assert(entry>operations.findIndex(a=>a[2].includes('/site-releases/')));
+ assert(operations[entry].includes('--force'));
+}));
+
+test('a corrupt public asset fails verification before the existing entry can change',()=>fixture(async({store,state,options})=>{
+ state.corrupt=true;
+ await assert.rejects(publishOSS(options),error=>error instanceof AggregateError&&error.errors.some(e=>/Public asset hash mismatch/.test(e.message)));
+ assert.equal(await readFile(join(store,'index.html'),'utf8'),'previous entry');
+ const operations=(await readFile(join(store,'operations.jsonl'),'utf8')).trim().split('\n').map(JSON.parse);
+ assert(!operations.some(a=>a[2]==='oss://test-assets/index.html'));
+}));

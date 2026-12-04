@@ -8,7 +8,7 @@ import {project,filesUnder,runOss,concurrent,checkPublished} from './asset-store
 import {verifyPublishedAssets} from './verify-game-assets.mjs';
 
 const mime={'.js':'text/javascript','.css':'text/css','.wasm':'application/wasm','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.mp3':'audio/mpeg','.mp4':'video/mp4','.woff2':'font/woff2','.html':'text/html; charset=utf-8'};
-export async function publishOSS({directory=resolve(project,'game/dist/client'),bucket='oss://pilot-sim-assets',origin='https://yunji.renorzr.top',report='qa/oss-site/release.json'}={}){
+export async function publishOSS({directory=resolve(project,'game/dist/client'),bucket='oss://pilot-sim-assets',origin='https://yunji.renorzr.top',report='qa/oss-site/release.json',assetLock}={}){
  if(!/^oss:\/\/[a-z0-9-]+$/.test(bucket))throw Error('Expected a bucket root');
  if(new URL(origin).protocol!=='https:')throw Error('Release verification requires HTTPS');
  origin=origin.replace(/\/$/,'');
@@ -16,18 +16,19 @@ export async function publishOSS({directory=resolve(project,'game/dist/client'),
  const sourceCommit=process.env.GITHUB_SHA||null;
  if(sourceCommit&&!/^[a-f0-9]{40}$/.test(sourceCommit))throw Error('Invalid source commit');
  if(!html.includes(Buffer.from('src="/assets/')))throw Error('Build with VITE_BASE_PATH=/ for the OSS root site');
- await checkPublished();
+ await checkPublished({lock:assetLock});
  const paths=await filesUnder(resolve(directory,'assets'));
  await concurrent(paths,async path=>{
   const local=resolve(directory,'assets',path),hashed=/-[\w-]{8}\.(?:js|css|wasm|png|jpe?g|webp|svg|mp3|mp4|woff2)$/.test(path);
-  await runOss(['cp',local,bucket+'/assets/'+path,'--acl','public-read','--cache-control',hashed?'public,max-age=31536000,immutable':'public,max-age=300','--content-type',mime[extname(path)]||'application/octet-stream','--no-progress',...(hashed?['--ignore-existing']:[])]);
+  await runOss(['cp',local,bucket+'/assets/'+path,'--acl','public-read','--cache-control',hashed?'public,max-age=31536000,immutable':'public,max-age=300','--content-type',mime[extname(path)]||'application/octet-stream','--no-progress',...(hashed?['--ignore-existing']:['--force'])]);
  },6);
  const verified=await verifyPublishedAssets({directory,origin});
  const sha=createHash('sha256').update(html).digest('hex');
  // Keep an immutable entry snapshot for rollback. Never delete earlier assets.
  await runOss(['cp',resolve(directory,'index.html'),bucket+'/flight/site-releases/'+sha+'/index.html','--acl','public-read','--cache-control','public,max-age=31536000,immutable','--content-type',mime['.html'],'--ignore-existing','--no-progress']);
- await runOss(['cp',resolve(directory,'index.html'),bucket+'/index.html','--acl','public-read','--cache-control','no-cache','--content-type',mime['.html'],'--no-progress',...(sourceCommit?['--metadata','source-commit='+sourceCommit]:[])]);
+ await runOss(['cp',resolve(directory,'index.html'),bucket+'/index.html','--acl','public-read','--cache-control','no-cache','--content-type',mime['.html'],'--no-progress','--force',...(sourceCommit?['--metadata','source-commit='+sourceCommit]:[])]);
  const published=await verifyPublishedAssets({directory,origin,entry:true});
+ if(sourceCommit){const response=await fetch(origin+'/index.html',{cache:'no-cache',signal:AbortSignal.timeout(30000)});if(!response.ok||response.headers.get('x-oss-meta-source-commit')!==sourceCommit)throw Error('Published entry does not identify this source commit');}
  const result={time:new Date().toISOString(),sourceCommit,bucket,origin,files:verified.files,htmlSHA256:published.htmlSHA256,entrySnapshot:bucket+'/flight/site-releases/'+sha+'/index.html',previousAssetsRetained:true};
  await mkdir(resolve(report,'..'),{recursive:true});await writeFile(report,JSON.stringify(result,null,2)+'\n');return result;
 }

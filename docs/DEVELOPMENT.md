@@ -352,13 +352,19 @@ App intercepts the same qualified automatic event and drops the remaining 4x
 batch. Manual early skips enter the same state machine.
 
 `views/airport-world-manager.js` retains one foreground world and at most one
-prepared destination. Preparation starts on `canSkipCruise`, uses the existing
-processed IndexedDB caches and keeps destination contact data inactive. The
-prepared intro camera is rendered, its visible image/model work is awaited and
-rendered again before progress reaches 100%. Promotion/disposal happens only
-under full black; failed loads retry while the physical preview clock is held.
-Cancelled readiness callbacks cannot affect a replacement world. Inputs are
-blocked by the overlay, root capture handlers and ref guards.
+prepared destination. Preparation starts when an airline flight is selected,
+uses the existing processed IndexedDB caches and keeps destination contact data
+inactive. `views/destination-preparation.js` creates the landing preview from the
+base airport mission and a separate selected runway, preserving the airline's
+aircraft, mass and landing configuration. The preview's airport frame must match
+the prepared world, including runway variants such as `jfk@04L`.
+The prepared intro camera is rendered, its visible image/model work is awaited
+and rendered again before progress reaches 100%. A continuous handoff requires
+this completed preparation; a manual skip can promote the world under full black
+and hold there until warming finishes. Failed loads retry while the physical
+preview clock is held. Cancelled callbacks cannot affect a replacement world.
+During a manual skip, inputs are blocked by the overlay, root capture handlers
+and ref guards.
 
 The selected live camera is B: cut overhead, follow for one second, then roll
 into a close upward view, fading at 8.5–9.5 seconds. `cruise-camera-track.js`

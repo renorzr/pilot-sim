@@ -24,6 +24,7 @@ import {aircraftSelectionAvailable} from './missions/aircraft-selection.js';
 import {createReplay,replayClip,advanceReplay,changeReplayClip,replayFrame,replayStatus} from './replay/highlights.js';
 import {ReplayControls} from './replay/ReplayControls.jsx';
 import {createAirportWorldManager}from './views/airport-world-manager.js';
+import {createDestinationPreview}from './views/destination-preparation.js';
 import {createCruiseTransition,advanceCruiseTransition,commitCruiseTransition,cruiseVisualFlight}from './views/cruise-transition.js';
 import {LoadingProgress}from './LoadingProgress.jsx';
 import {ViewSelector,ExternalView} from './ExternalView.jsx';
@@ -231,7 +232,7 @@ export function App(){
         worlds.prefetch(flight.current.airline.destination);
       }
       const prepared=worlds.prepared()||(p?.committed?worlds.current():null);
-      if(!r&&prepared?.ready&&!prepared.warmed&&!prepared.warming){const preview=createFlight(null,{levelId:prepared.id==='us1549'?'history-us1549':prepared.id+'-landing',...(flight.current.airline?{aircraft:flight.current.aircraft,weight:flight.current.weight,landingConfig:flight.current.landingConfig}:{})});worlds.warmPrepared(preview,{cinematic:true,cinematicTime:0,view:viewState.current,dt:0});}
+      if(!r&&prepared?.ready&&!prepared.warmed&&!prepared.warming){const preview=createDestinationPreview(prepared.id,flight.current);worlds.warmPrepared(preview,{cinematic:true,cinematicTime:0,view:viewState.current,dt:0});}
       const motion=sampleCabinMotion(flight.current,cabinScaleRef.current);lastMotion.current=motion;
       if(cockpitRig.current)cockpitRig.current.style.transform=`translate(${motion.x*100}cqw,${motion.y*100}cqw) rotate(${motion.roll}rad) scale(var(--cockpit-overscan))`;
       const historyVisual=startedRef.current||['history-intro','qf32-intro','sichuan-intro'].includes(presentation.current?.kind)?historicalPresentationVisual(presentation.current):null,historyFrame=historyVisual?{kind:presentation.current.kind,elapsed:presentation.current.elapsed,duration:presentation.current.duration,strikeAt:presentation.current.strikeAt,view:historicalPresentationView(presentation.current)}:null,visual=cruiseVisualFlight(p)||historyVisual,renderState=replayVisual?.state||visual||flight.current,cinematic=!replayVisual&&!visual&&startedRef.current&&airportPresentationActive(flight.current,presentation.current),cinematicTime=presentation.current?.active?presentation.current.elapsed:null,renderView=replayVisual||visual?{...viewState.current,mode:historyFrame?.view??'exterior'}:viewState.current;

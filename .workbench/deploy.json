@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "url": "https://flight.awsdev.renorzr.top",
+  "scripts": [
+    "local-static-deploy.mjs"
+  ],
+  "timeoutSeconds": 1800,
+  "build": "npm --prefix game run assets:pull && npm --prefix game run build && npm --prefix game run test:sites && node \"$WORKBENCH_DEPLOY_SCRIPTS_DIR/local-static-deploy.mjs\" collect game/dist/client",
+  "deploy": "node \"$WORKBENCH_DEPLOY_SCRIPTS_DIR/local-static-deploy.mjs\" publish /home/ubuntu/pilot-sim/public",
+  "verify": "node \"$WORKBENCH_DEPLOY_SCRIPTS_DIR/local-static-deploy.mjs\" verify",
+  "rollback": "node \"$WORKBENCH_DEPLOY_SCRIPTS_DIR/local-static-deploy.mjs\" rollback /home/ubuntu/pilot-sim/public"
+}

@@ -32,6 +32,12 @@ design-qa.md
 *.key
 credentials.json
 
+# Version deployment recipes, not local Workbench state or deployment identities.
+/.workbench/*
+!/.workbench/deploy.json
+!/.workbench/local-static-deploy.mjs
+/public/.workbench-deployment.json
+
 
 # Optional local Python environment
 .venv/

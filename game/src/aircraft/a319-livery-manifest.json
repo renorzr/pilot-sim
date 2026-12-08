@@ -19,6 +19,25 @@
           "height": 4096
         }
       }
+    },
+    "yunji-a319": {
+      "revision": 1,
+      "textures": {
+        "2048": {
+          "path": "assets/aircraft/liveries/yunji-a319/v1/paint-2048.ktx2",
+          "sha256": "81ac6d0d2113d49723d4201f5e5a660ef3b069a28715fccff9ee9204f9c11021",
+          "bytes": 31071,
+          "width": 2048,
+          "height": 2048
+        },
+        "4096": {
+          "path": "assets/aircraft/liveries/yunji-a319/v1/paint-4096.ktx2",
+          "sha256": "ee7cf0e048d64e406b2b6821e132d3cac6d22c45849c2bb05ec2c6c01f75ce61",
+          "bytes": 56189,
+          "width": 4096,
+          "height": 4096
+        }
+      }
     }
   }
 }

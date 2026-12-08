@@ -1,3 +1,4 @@
+import {resolveAircraft} from '../../aircraft/catalog.js';
 import {speedLimitedDescent} from '../../sim/flight-envelope.js';
 import {hasImmediateFlightHazard} from '../../sim/alerts.js';
 import {stepConfiguration} from '../../sim/configuration.js';
@@ -21,6 +22,7 @@ const event=(s,type)=>s.mission.events.push({type:'sichuan-'+type,time:s.time});
 const save=(s,label,hooks={})=>{s.checkpointLabel='川航8633 · '+label;if(hooks.checkpoint)hooks.checkpoint(s,s.checkpointLabel);else{const{checkpoint,...v}=s;s.checkpoint=structuredClone(v);}};
 function stage(s,value,hooks){s.sichuan.stage=value;s.sichuan.stageAt=s.time;event(s,value);save(s,value,hooks);}
 export function initializeSichuan(s,{mode='guided',damageMode='historical',seed=newDamageSeed(),finalApproach=false}={}){
+ s.aircraft=resolveAircraft({model:'a319',livery:'sichuan-b6419-2018',liveryVersion:1,assetVersion:2});
  const random=damageMode==='random',n=((Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
  s.sichuan={id:'history-sichuan8633',revision:SICHUAN_REVISION,mode,damageMode,seed:random?seed:0,stage:'cruise',stageAt:0,crackAt:6,burstAt:random?12+n*3:13,cracked:false,broken:false,maskFitted:false,maskEffective:false,maskAt:null,maskTask:null,cabinTemperature:22,coldStress:0,maxColdStress:0,copilotState:'available',oxygenSeconds:5400,oxygenFault:false,cabinAltitude:1900,hypoxia:0,maxHypoxia:0,highExposure:0,passengerOxygen:1320,passengerRisk:0,crewFly:false,crewThrust:false,secondJoined:false,transponder:false,mayday:false,contact:false,checks:false,routeIndex:0,terrainFloor:7200,floorAt:null,groundReady:false,medical:false,parkBrake:false,goArounds:0,radioNoise:random?.6+n*.3:.7};
  Object.assign(s,{mode:'enroute',scenario:'sichuan',x:incidentPoint.x,z:incidentPoint.z,y:SICHUAN_START_ALTITUDE-A.elevationM+2.8,yaw:wrap((270-A.runway.heading)*RAD),pitch:0,roll:0,speed:280/KT,verticalSpeed:0,weight:64.5,airborne:true,landed:false,gear:false,gearPosition:0,flaps:0,flapPosition:0,autoPilot:true,autoThrust:false,autoThrustActive:false,throttle:.6,flightDirector:mode==='guided',reverse:false,spoilersArmed:false,spoilersDeployed:false,autoBrake:'OFF',ground:null,airline:null,arrival:null,route:null,phase:'cruise',gates:[],spokenHeights:[],aerodynamics:null});

@@ -79,3 +79,32 @@ test('QF32 pins its own Qantas A380 paint through opening, practice, checkpoint 
  assert.equal(createFlight(null,{levelId:'a380-takeoff'}).aircraft.livery,'yunji-a380');
  for(const size of [2048,4096])assert(aircraftResources(r.sample(0,0).aircraft,size).paint.path.includes('/qantas-vh-oqa-2010/'));
 });
+
+test('A319 ordinary flights use Yunji v2, history pins Sichuan, and v1 replays resolve unchanged',()=>{
+ const normal=createFlight(null,{levelId:'pkx-hgh',aircraft:{model:'a319'}});
+ assert.equal(normal.aircraft.livery,'yunji-a319');assert.equal(normal.aircraft.assetVersion,2);
+ assert.match(aircraftResources(normal.aircraft).model,/skyline-319-uv1-v2.glb/);
+ assert.equal(aircraftIdentity(restoreCheckpoint(normal).aircraft),aircraftIdentity(normal.aircraft));
+ const history=createFlight(null,{levelId:'history-sichuan8633'});
+ assert.equal(history.aircraft.livery,'sichuan-b6419-2018');assert.equal(history.aircraft.assetVersion,2);
+ const old=resolveAircraft({model:'a319',assetVersion:1,livery:'sichuan-b6419-2018'});
+ assert.match(aircraftResources(old).model,/skyline-319-uv1.glb/);
+ const recording=new FlightRecording();recording.observe(normal);
+ assert.equal(aircraftIdentity(recording.sample(0,0).aircraft),aircraftIdentity(normal.aircraft));
+});
+
+test('A319 v2 glass covers the real shell aperture and disappears independently on damage',async()=>{
+ const b=await readFile(new URL('../../public/assets/aircraft/skyline-319-uv1-v2.glb',import.meta.url));
+ const {scene}=await new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'');scene.updateMatrixWorld(true);
+ const shell=scene.getObjectByName('Fuselage_shaped_pressure_shell'),glass=scene.getObjectByName('Sichuan_right_windshield');assert(shell);assert(glass);
+ const ray=new THREE.Raycaster();ray.far=8;let holes=0;
+ for(let z=-13.12;z<-12.24;z+=.02)for(let q=.09;q<1.07;q+=.02){
+  const direction=new THREE.Vector3(Math.sin(q),Math.cos(q),0);
+  ray.set(new THREE.Vector3(0,.87,z).addScaledVector(direction,8),direction.clone().negate());
+  if(!ray.intersectObject(shell).length){holes++;assert(ray.intersectObject(glass).length,`uncovered aperture z=${z} q=${q}`);}
+ }
+ assert(holes>100,'real aperture remains behind complete glass');
+ const visual=createAircraftVisual({THREE,scene,appearance:resolveAircraft({model:'a319'})});
+ try{visual.update(createFlight(null,{levelId:'history-sichuan8633'}),0);assert(!visual.stats().damage.rightWindshieldMissing);
+ const state=createFlight(null,{levelId:'history-sichuan8633'});state.sichuan.broken=true;visual.update(state,0);assert(visual.stats().damage.rightWindshieldMissing);}finally{visual.dispose();}
+});

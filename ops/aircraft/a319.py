@@ -49,21 +49,51 @@ for o in list(parts):
   points=world_vertices[o];z=sum(-p.y for p in points)/len(points)
   if -8.9<z<-7.25 or 7.2<z<8.9:removed.append(o)
 for o in removed:parts.remove(o);bpy.data.objects.remove(o,do_unlink=True)
-# Remove the pressure-shell polygons behind the independent right forward pane.
+# Clip shell cells against an inset of the actual forward glass contour.
+# Retain the outside pieces, so coarse cells never enlarge the aperture.
+# Coordinates here precede shortening, exactly like the authored glass.
+def aperture_distance(p,edge):
+ z,q=p
+ a,b,c,d=WINDSHIELD_PANES[0]
+ t=(z-a[0])/(d[0]-a[0])
+ lo=a[1]+t*(d[1]-a[1]);hi=b[1]+t*(c[1]-b[1])
+ return [z-a[0]-.03,d[0]-.03-z,q-lo-.025,hi-q-.025][edge]
+def clip(poly,edge,inside):
+ out=[]
+ for a,b in zip(poly,poly[1:]+poly[:1]):
+  da=aperture_distance(a,edge);db=aperture_distance(b,edge)
+  if (da>=0)==inside:out.append(a)
+  if (da>=0)!=(db>=0):
+   t=da/(da-db);out.append(tuple(a[k]+t*(b[k]-a[k]) for k in range(2)))
+ return out
 for o in parts:
  if not o.name.startswith('Fuselage shaped'):continue
- points=world_vertices[o];keep=[]
+ points=world_vertices[o];verts=[];faces=[]
  for f in o.data.polygons:
-  c=sum((points[i] for i in f.vertices),Vector())/len(f.vertices);z=-c.y
-  cy=profile(z)[2];q=math.atan2(c.x,c.z-cy)
-  if c.x>0 and -14.95<z<-14.05 and .12<q<1.02:continue
-  keep.append(tuple(f.vertices))
- old=o.data;new=bpy.data.meshes.new('A319 pressure shell with right windshield aperture');new.from_pydata([v.co.copy()for v in old.vertices],[],keep);new.materials.append(M['paint']);new.update();o.data=new
+  pp=[points[i] for i in f.vertices]
+  if min(p.x for p in pp)<0 or max(-p.y for p in pp)<-14.9 or min(-p.y for p in pp)>-14.1:
+   faces.append(tuple(range(len(verts),len(verts)+len(pp))));verts.extend([o.data.vertices[i].co.copy() for i in f.vertices]);continue
+  poly=[(-p.y,math.atan2(p.x,p.z-profile(-p.y)[2])) for p in pp]
+  pieces=[]
+  for edge in range(4):
+   outside=clip(poly,edge,False)
+   if len(outside)>=3:pieces.append(outside)
+   poly=clip(poly,edge,True)
+   if not poly:break
+  inv=o.matrix_world.inverted()
+  for piece in pieces:
+   faces.append(tuple(range(len(verts),len(verts)+len(piece))))
+   for z,q in piece:
+    rx,ry,cy=profile(z);verts.append(inv@Vector((rx*math.sin(q),-short(z),cy+ry*math.cos(q))))
+ new=bpy.data.meshes.new('A319 pressure shell with contour-clipped windshield aperture');new.from_pydata(verts,[],faces);new.materials.append(M['paint']);new.update();o.data=new
+ # Restore shared vertices after clipping so smooth pressure-shell normals stay continuous.
+ import bmesh
+ bm=bmesh.new();bm.from_mesh(new);bmesh.ops.remove_doubles(bm,verts=list(bm.verts),dist=1e-6);bm.to_mesh(new);bm.free();new.update()
  for f in new.polygons:f.use_smooth=True
 
 old_profile=profile
 profile=lambda z:old_profile(unshort(z))
-M['paint'].name=DEFINITION['visual']['assetVersions']['1']['paintMaterial']
+M['paint'].name=DEFINITION['visual']['assetVersions'][ASSET_VERSION]['paintMaterial']
 # Expose the right forward glass as an independent observation-only damage part.
 for o,points in world_vertices.items():
  if o in removed:continue
@@ -72,7 +102,10 @@ for o,points in world_vertices.items():
 '''
 marker='# Stable aircraft-space UVs, independent of Blender unwrap/packing heuristics.'
 assert marker in source;source=source.replace(marker,hook+'\n'+marker)
-source=source.replace('skyline-320-uv1','skyline-319-uv1')
+# Keep export filenames and target metadata tied to the explicit version.
+source=source.replace('AIR=empty(', "ASSET_SUFFIX='' if ASSET_VERSION == '1' else '-v'+ASSET_VERSION\nAIR=empty(")
+source=source.replace('skyline-320-uv1','skyline-319-uv1{ASSET_SUFFIX}')
+source=source.replace("'skyline-319-uv1{ASSET_SUFFIX}","f'skyline-319-uv1{ASSET_SUFFIX}")
 source=source.replace("'length':37.57,'span':35.8,'tailHeightAboveGround':11.76","'length':33.84,'span':35.8,'tailHeightAboveGround':11.76")
 source=source.replace("'contacts':{'main':[{'x':x,'y':-2.8,'z':2.5}for x in[-2.85,-2.35,2.35,2.85]],'nose':[{'x':-.24,'y':-2.8,'z':-12.3},{'x':.24,'y':-2.8,'z':-12.3}]}","'contacts':DEFINITION['geometry']['contacts']")
 exec(compile(source,str(pathlib.Path(__file__).with_name('a320.py')),'exec'),globals())

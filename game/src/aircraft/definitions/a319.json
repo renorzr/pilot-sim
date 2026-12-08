@@ -8,8 +8,8 @@
   "defaultAppearance": {
     "model": "a319",
     "variant": "wingtip-fence",
-    "livery": "sichuan-b6419-2018",
-    "assetVersion": 1,
+    "livery": "yunji-a319",
+    "assetVersion": 2,
     "liveryVersion": 1,
     "uvLayout": "a319-uv1",
     "definitionVersion": 1
@@ -207,7 +207,7 @@
     "adapter": "a320-v1",
     "fcuLayout": "a320-fcu-v1",
     "framePath": "assets/cockpit-frame-fcu.svg",
-    "title": "SICHUAN / A319",
+    "title": "YUNJI / A319",
     "engineGaugeCenters": [
       65,
       194
@@ -636,6 +636,12 @@
     "assetVersions": {
       "1": {
         "path": "assets/aircraft/skyline-319-uv1.glb?v=1",
+        "root": "Skyline319",
+        "uvLayout": "a319-uv1",
+        "paintMaterial": "Livery paint a319-uv1"
+      },
+      "2": {
+        "path": "assets/aircraft/skyline-319-uv1-v2.glb",
         "root": "Skyline319",
         "uvLayout": "a319-uv1",
         "paintMaterial": "Livery paint a319-uv1"

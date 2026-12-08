@@ -6,7 +6,7 @@ Logical asset coordinates: X right, Y up, nose -Z; Blender uses (X,-Z,Y).
 import bpy, math, json, pathlib, argparse, sys
 from mathutils import Vector
 ROOT=pathlib.Path(__file__).resolve().parents[2]
-args=argparse.ArgumentParser();args.add_argument('--output-dir',type=pathlib.Path,default=ROOT/'public/assets/aircraft');args.add_argument('--preview-livery',default='yunji');args.add_argument('--skip-preview',action='store_true')
+args=argparse.ArgumentParser();args.add_argument('--output-dir',type=pathlib.Path,default=ROOT/'public/assets/aircraft');args.add_argument('--preview-livery',default='yunji');args.add_argument('--skip-preview',action='store_true');args.add_argument('--asset-version',type=int)
 options=args.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []);OUT=options.output_dir;OUT.mkdir(parents=True,exist_ok=True)
 UV=json.loads((ROOT/(globals().get('AIRCRAFT_DEFINITION') or {}).get('authoring',{}).get('uvContract','ops/assets/aircraft/uv1.json')).read_text())
 bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
@@ -27,7 +27,8 @@ M={
  'lamp':material('White lighting',(.94,.96,1),.05,.20,3),
 }
 geometry=AircraftGeometry(M);empty=geometry.empty;mesh=geometry.mesh;box=geometry.box;tube=geometry.tube;loft=geometry.loft
-AIR=empty(DEFINITION['visual']['assetVersions']['1']['root']);BODY=empty('Airframe',parent=AIR);geometry.body=BODY;parts=geometry.parts
+ASSET_VERSION=str(options.asset_version or DEFINITION['defaultAppearance']['assetVersion'])
+AIR=empty(DEFINITION['visual']['assetVersions'][ASSET_VERSION]['root']);BODY=empty('Airframe',parent=AIR);geometry.body=BODY;parts=geometry.parts
 ST=DEFINITION['authoring']['fuselageStations']
 ST=[(z,rx,1.68 if z==12.7 else 1.40 if z==14.2 else 1.15 if z==16.1 else ry,cy+.87)for z,rx,ry,cy in ST]
 
@@ -52,6 +53,7 @@ def rounded_rect(z,y,w,h,r=.07,steps=4):
  for cz,cy,start in[(z-w/2+r,y-h/2+r,math.pi),(z+w/2-r,y-h/2+r,-math.pi/2),(z+w/2-r,y+h/2-r,0),(z-w/2+r,y+h/2-r,math.pi/2)]:
   for j in range(steps+1):q=start+j*math.pi/2/steps;out.append((cz+r*math.cos(q),cy+r*math.sin(q)))
  return out
+WINDSHIELD_PANES=[[(-14.9,.12),(-14.9,.79),(-14.10,1.02),(-14.10,.15)],[(-14.0,.72),(-14.0,1.10),(-13.14,1.18),(-13.14,.79)],[(-13.04,.81),(-13.04,1.18),(-12.67,1.18),(-12.67,.86)]]
 for side in[-1,1]:
  for i in range(43):
   z=-11.0+i*.55
@@ -63,7 +65,7 @@ for side in[-1,1]:
    tube(label+' frame',skin(*p[j],side,.025),skin(*p[(j+1)%len(p)],side,.025),.011,'wing',segments=5)
   tube(label+' handle',skin(z-.13,1.09,side,.04),skin(z+.13,1.09,side,.04),.015,'metal',segments=6)
  # Each cockpit pane follows a separate curved patch, retaining white mullions.
- for pane in [[(-14.9,.12),(-14.9,.79),(-14.10,1.02),(-14.10,.15)],[(-14.0,.72),(-14.0,1.10),(-13.14,1.18),(-13.14,.79)],[(-13.04,.81),(-13.04,1.18),(-12.67,1.18),(-12.67,.86)]]:
+ for pane in WINDSHIELD_PANES:
   pts=[];faces=[];sub=8
   for i in range(sub+1):
    u=i/sub

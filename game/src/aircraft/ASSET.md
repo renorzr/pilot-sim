@@ -134,3 +134,22 @@ when the renderer supports it. In the checked Chromium/SwiftShader BC7 path the
 is not a GPU-memory estimate. The 2K KTX2 downloads are approximately 31 KB for
 YUNJI and 40 KB for N106US, plus the decoder on its first use. Repeated swaps and
 release return the fixture's texture/geometry counts to baseline.
+
+A319 version 2 (`skyline-319-uv1-v2.glb`) keeps the version 1 UV contract,
+short-body transform, rig and contacts. Ordinary flights default to `yunji-a319`
+revision 1; Sichuan initialization pins `sichuan-b6419-2018` revision 1 with
+geometry version 2 before checkpoint creation. Version 1 remains registered for
+existing recordings. Rebuild with `blender -b --python ops/build-aircraft.py --
+--model a319 --skip-preview`; the author reads the definition's target asset
+version. The pressure-shell aperture is clipped against the shared forward-pane
+contour with a small inset under the glass edge, retaining a real hole when the
+independent right windshield is hidden. Other cockpit and cabin glazing retains
+the same shortened surface transform as its underlying shell. Validate with
+`node ops/build-aircraft-check.mjs public/assets/aircraft/skyline-319-uv1-v2.glb`;
+the native checker selects family contacts, body length and wingtip span from
+the model and its default variant, retaining the A320 validation path.
+
+Generate Yunji paint using `python ops/build-a319-livery.py --toktx /path/to/toktx`
+(CairoSVG, Pillow and KTX-Software 4.4.2). Both paint authors merge their own
+manifest entry so rebuilding historical paint preserves Yunji. Runtime uses the
+2048/4096 KTX2 atlases with complete mip chains; PNG/SVG files are authoring inputs.

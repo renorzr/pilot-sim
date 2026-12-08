@@ -31,5 +31,7 @@ for n in [2048,4096]:
  subprocess.run([a.toktx,'--t2','--encode','uastc','--uastc_quality','2','--zcmp','18','--genmipmap','--assign_oetf','srgb','--assign_primaries','bt709',str(out),str(png)],check=True)
  textures[str(n)]={'path':f'assets/aircraft/liveries/{key}/v1/{out.name}','sha256':hashlib.sha256(out.read_bytes()).hexdigest(),'bytes':out.stat().st_size,'width':n,'height':n}
 m={'uvLayout':'a319-uv1','liveries':{key:{'revision':1,'textures':textures}}}
-for path in [ROOT/'game/src/aircraft/a319-livery-manifest.json',ROOT/'public/assets/aircraft/liveries/a319-manifest.json']:path.write_text(json.dumps(m,indent=2)+'\n')
+for path in [ROOT/'game/src/aircraft/a319-livery-manifest.json',ROOT/'public/assets/aircraft/liveries/a319-manifest.json']:
+ existing=json.loads(path.read_text()) if path.exists() else {'uvLayout':'a319-uv1','liveries':{}}
+ existing['liveries'].update(m['liveries']);path.write_text(json.dumps(existing,indent=2)+'\n')
 print(json.dumps(m))

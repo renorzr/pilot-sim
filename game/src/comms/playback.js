@@ -44,7 +44,7 @@ export class CommsPlayback {
   this.pilotVoice=s.radio?.pilotVoice??null;
   this.towerVoice=s.radio?.towerVoice??null;
   this.copilotVoice=s.radio?.copilotVoice??null;
-  if(this.phrases&&!s.historical&&!s.qf32&&!s.sichuan){
+  if(this.phrases&&!s.historical&&!s.qf32&&!s.sichuan&&!s.af447){
    const warmKey=[this.language,this.pilotVoice,this.towerVoice,s.airportId,!!s.airline].join(':');
    const imminent=[s.radio?.active,...s.radio?.pending?.slice(0,4)||[]].filter(Boolean).map(l=>radioPhrasePlan(l.clip,this.language,this.language==='zh'?l.speakerVoice??radioVoiceFor(s.radio,l.role):null));
    this.phrases.warm(imminent);

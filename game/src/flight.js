@@ -1,3 +1,4 @@
+import {initializeAf447,advanceAf447,af447Instruction} from './history/af447/runtime.js';
 import {createFlightEnvelope,updateFlightEnvelope} from './sim/flight-envelope.js';
 import {stepConfiguration} from './sim/configuration.js';
 import {initializeSichuan,advanceSichuan,sichuanInstruction,sichuanGoAround}from'./history/sichuan/runtime.js';
@@ -106,7 +107,8 @@ export function createFlight(mode='landing',options={}){
   if(level?.kind==='historical')initializeHistorical(s,options.historical);
   if(level?.kind==='qf32')initializeQf32(s,options.qf32);
   if(level?.kind==='sichuan')initializeSichuan(s,options.sichuan);
-  updateNavigation(s);s.atc.clearance=isHistorical(s)?null:clearanceFor(s);s.terrain.clearanceFt=isHistorical(s)?s.y*FT:terrainRadioAltitude(s)*FT;saveCheckpoint(s,s.checkpointLabel);return s;
+  if(level?.kind==='af447')initializeAf447(s,options.af447);
+  if(s.af447)s.guidance={pitch:0,roll:0,limited:false};else updateNavigation(s);s.atc.clearance=isHistorical(s)||s.af447?null:clearanceFor(s);s.terrain.clearanceFt=isHistorical(s)?s.y*FT:terrainRadioAltitude(s)*FT;saveCheckpoint(s,s.checkpointLabel);return s;
 }
 // The explicit cruise cut changes the local airport frame and installs the
 // destination leg's published game entry preset. It is not continuous cruise
@@ -160,6 +162,7 @@ export function toggleGear(s){
   s.gear=!s.gear;message(s,s.gear?'起落架放下中 · 等待三绿灯':'起落架收起中');return true;
 }
 export function toggleApproach(s){
+ if(s.af447)return false;
  if(s.sichuan){message(s,'按双流02R航迹参考手动进近');return false;}
  if(s.qf32){s.flightDirector=!s.flightDirector;message(s,'按樟宜20C返场航迹与下滑参考飞行');return true;}
   if(isHistorical(s)){message(s,'水面没有 ILS · 按实际河道目视迫降');return false;}
@@ -191,7 +194,7 @@ export function setLever(s,value){
  if(s.sichuan)s.sichuan.crewThrust=false;
  if(s.qf32)s.qf32.crewThrust=false;
   if(isHistorical(s)&&s.historical.controlSource==='copilot')return false;
-  if(s.result||groundFrozen(s)||arrivalPreview(s))return;s.throttle=clamp(value,0,groundActive(s)?aircraftDefinition(s).thrust.taxiLeverMax:1);s.reverse=false;transferManualThrust(s,s.throttle);
+  if(s.result||groundFrozen(s)||arrivalPreview(s))return;const moved=Math.abs(value-s.throttle)>.0001;s.throttle=clamp(value,0,groundActive(s)?aircraftDefinition(s).thrust.taxiLeverMax:1);s.reverse=false;transferManualThrust(s,s.throttle,!!s.af447&&moved);
   if(s.throttle>aircraftDefinition(s).thrust.takeoverThreshold&&s.mode==='landing'&&(s.airborne||s.landed)&&!s.goAround)beginGoAround(s);
 }
 export function cycleAutoBrake(s){if(s.systems.autoBrakeUnavailable){message(s,'自动刹车不可用，请使用人工制动');return false;}if(s.result)return;const modes=aircraftDefinition(s).operations.autoBrakeModes;s.autoBrake=modes[(modes.indexOf(s.autoBrake)+1)%modes.length];}
@@ -204,6 +207,7 @@ export function toggleReverse(s){
   s.reverse=!s.reverse;
 }
 export function beginGoAround(s,reason='主动复飞'){
+ if(s.af447){setDetent(s,'TOGA');return false;}
  if(s.sichuan)return sichuanGoAround(s);
  if(s.qf32)return qf32GoAround(s);
   if(taxiInActive(s))return false;
@@ -234,6 +238,7 @@ export function landingChecks(s){
 }
 export function confirmAction(s){const silenced=acknowledgeAlerts(s);if(s.mission?.triggered&&(s.mission.fault||s.mission.kind==='engine-out')&&!s.mission.acknowledged)return acknowledgeLevel(s);return silenced||confirmChecklist(s);}
 export function confirmChecklist(s){
+ if(s.af447)return false;
  if(s.qf32){s.landingChecklistConfirmed=s.gearPosition>.98&&s.flapPosition>=Math.min(3,s.qf32.damage.flapMax)-.05&&s.spoilersArmed;return s.landingChecklistConfirmed;}
   const missing=[];
   if(s.gearPosition<.98)missing.push('起落架');
@@ -296,6 +301,7 @@ export function advanceFlight(s,input,dt,options){
 function advanceFlightStep(s,input,dt,options){
   let RUNWAY=runwayOf(s);
   if(s.result||dt<=0)return;dt=clamp(dt,0,.05);s.time+=dt;
+  if(s.af447){advanceAf447(s,input,dt);return;}
   if(s.sichuan){advanceSichuan(s,input,dt,{emit,checkpoint:saveCheckpoint});updateTerrainAwareness(s,dt,emit);return;}
   if(s.qf32){advanceQf32(s,input,dt,{emit,checkpoint:saveCheckpoint});updateTerrainAwareness(s,dt,emit);return;}
   if(isHistorical(s))return advanceHistorical(s,input,dt,{emit});
@@ -372,6 +378,7 @@ function advanceFlightStep(s,input,dt,options){
 }
 export function getInstruction(s){
  if(!s.result&&s.flightEnvelope?.conditions.length&&!s.stallWarning?.active&&!s.terrain?.level)return s.flightEnvelope.conditions[0].label;
+ if(s.af447)return af447Instruction(s);
  if(s.sichuan)return sichuanInstruction(s);
  if(s.qf32)return qf32Instruction(s);
   if(s.result)return s.result.title;

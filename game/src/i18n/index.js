@@ -1,3 +1,5 @@
+import af447Text from '../history/af447/text.json' with {type:'json'};
+import af447Script from '../history/af447/radio-script.json' with {type:'json'};
 import runwayRadio from '../comms/runway-catalogue.json' with {type:'json'};
 import sichuanText from '../history/sichuan/text.json'with{type:'json'};
 import sichuanScript from '../history/sichuan/radio-script.json'with{type:'json'};
@@ -11,7 +13,8 @@ import historicalRadio from '../history/radio-script.json' with {type:'json'};
 import failureScript from '../failure/script.json' with {type:'json'};
 import rescueScript from '../history/rescue-script.json' with {type:'json'};
 import openingScript from '../history/opening-script.json' with {type:'json'};
-const dictionary={...english,...qf32Text,...sichuanText};
+const dictionary={...english,...af447Text,...qf32Text,...sichuanText};
+for(const line of Object.values(af447Script))dictionary[line.zh]=line.en;
 for(const line of Object.values(sichuanScript))dictionary[line.zh]=line.en;
 for(const line of Object.values(qf32Script))dictionary[line.zh]=line.en;
 for(const line of Object.values(failureScript))dictionary[line.zh]=line.en;

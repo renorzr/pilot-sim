@@ -1,0 +1,191 @@
+{
+  "version": "9377d86b96339201fcd4",
+  "clips": {
+    "zh": {
+      "airspeed": {
+        "path": "assets/history/af447/speech/zh/airspeed-930e8518431fb329.mp3",
+        "sha256": "930e8518431fb32925ca603c748d0732e1630fc2626ba87f34a1a71cfe18088b",
+        "bytes": 27597,
+        "duration": 4.56,
+        "text": "空速不一致。先保持姿态，不要追随突然变化的速度带。",
+        "spokenText": "空速不一致。先保持姿态，不要追随突然变化的速度带。",
+        "actor": "h",
+        "role": "pilot",
+        "channel": "intercom",
+        "provider": "s2.1-pro-free",
+        "referenceId": "09f2e5951ea543319af82e7d2219a92c"
+      },
+      "disconnect": {
+        "path": "assets/history/af447/speech/zh/disconnect-04433d105324e4be.mp3",
+        "sha256": "04433d105324e4becf6bd9d17c3c5e27283a187e28aa70aae9b3c3f966399711",
+        "bytes": 32349,
+        "duration": 5.352,
+        "text": "自动驾驶断开，改为手动操纵。自动推力退出，注意推力锁定。",
+        "spokenText": "自动驾驶断开，改为手动操纵。自动推力退出，注意推力锁定。",
+        "actor": "g",
+        "role": "copilot",
+        "channel": "intercom",
+        "provider": "s2.1-pro-free",
+        "referenceId": "0a86f2f473514783a93b37dad673613e"
+      },
+      "recognize": {
+        "path": "assets/history/af447/speech/zh/recognize-1e91299f650ce1db.mp3",
+        "sha256": "1e91299f650ce1db454ed657dfbe26cd92076776fc077aaaa5a045414d5f4931",
+        "bytes": 29325,
+        "duration": 4.848,
+        "text": "失速警告，下降率增大。检查姿态，我们需要恢复可控飞行。",
+        "spokenText": "失速警告，下降率增大。检查姿态，我们需要恢复可控飞行。",
+        "actor": "g",
+        "role": "copilot",
+        "channel": "intercom",
+        "provider": "s2.1-pro-free",
+        "referenceId": "0a86f2f473514783a93b37dad673613e"
+      },
+      "unload": {
+        "path": "assets/history/af447/speech/zh/unload-c39db897746234fa.mp3",
+        "sha256": "c39db897746234fa123e3963a87ffdfc65601fc6a907c5d10cfd729f8c67e4a7",
+        "bytes": 24285,
+        "duration": 4.008,
+        "text": "前推降低迎角，允许损失高度。只加推力不能解除失速。",
+        "spokenText": "前推降低迎角，允许损失高度。只加推力不能解除失速。",
+        "actor": "h",
+        "role": "pilot",
+        "channel": "intercom",
+        "provider": "s2.1-pro-free",
+        "referenceId": "09f2e5951ea543319af82e7d2219a92c"
+      },
+      "recover": {
+        "path": "assets/history/af447/speech/zh/recover-cf0cf2009fd21650.mp3",
+        "sha256": "cf0cf2009fd216503a505fbf19d309ef27ed42700da480f86c1f5c4478033c8e",
+        "bytes": 24429,
+        "duration": 4.032,
+        "text": "迎角已经减小。留出加速时间，再柔和改平。",
+        "spokenText": "迎角已经减小。留出加速时间，再柔和改平。",
+        "actor": "g",
+        "role": "copilot",
+        "channel": "intercom",
+        "provider": "s2.1-pro-free",
+        "referenceId": "0a86f2f473514783a93b37dad673613e"
+      },
+      "speed-back": {
+        "path": "assets/history/af447/speech/zh/speed-back-a16b490644bd2a2a.mp3",
+        "sha256": "a16b490644bd2a2a23bdebba9a50e760eccff2bd2ecf90ad7962af40f447dc6a",
+        "bytes": 23853,
+        "duration": 3.936,
+        "text": "空速来源恢复。飞控仍是备用法则，继续手飞。",
+        "spokenText": "空速来源恢复。飞控仍是备用法则，继续手飞。",
+        "actor": "g",
+        "role": "copilot",
+        "channel": "intercom",
+        "provider": "s2.1-pro-free",
+        "referenceId": "0a86f2f473514783a93b37dad673613e"
+      },
+      "stable": {
+        "path": "assets/history/af447/speech/zh/stable-e94e0d3eb4c6ad8f.mp3",
+        "sha256": "e94e0d3eb4c6ad8f13cbc2c316afde850ce9b3037fbadc7f1f82bc3af73fc58a",
+        "bytes": 21981,
+        "duration": 3.624,
+        "text": "安全空速和姿态已经持续稳定。飞机恢复可控。",
+        "spokenText": "安全空速和姿态已经持续稳定。飞机恢复可控。",
+        "actor": "h",
+        "role": "pilot",
+        "channel": "intercom",
+        "provider": "s2.1-pro-free",
+        "referenceId": "09f2e5951ea543319af82e7d2219a92c"
+      }
+    },
+    "en": {
+      "airspeed": {
+        "path": "assets/history/af447/speech/en/airspeed-00156448ee4fcd41.mp3",
+        "sha256": "00156448ee4fcd4122d79ffed9a31e47c4d0ca4f590b9d9ef9bfd64b06a376fd",
+        "bytes": 37389,
+        "duration": 6.192,
+        "text": "Airspeeds disagree. Hold the attitude. Do not chase a sudden speed indication.",
+        "spokenText": "Airspeeds disagree. Hold the attitude. Do not chase a sudden speed indication.",
+        "actor": "guy",
+        "role": "pilot",
+        "channel": "intercom",
+        "provider": "edge-tts",
+        "referenceId": "en-US-GuyNeural"
+      },
+      "disconnect": {
+        "path": "assets/history/af447/speech/en/disconnect-ccb6ec32e3b52d1b.mp3",
+        "sha256": "ccb6ec32e3b52d1ba2390e7269c6d4d8638a7bf0a17d97dff57e9e670a4d9826",
+        "bytes": 30189,
+        "duration": 4.992,
+        "text": "Autopilot disconnected. Fly manually. Autothrust is off. Check thrust lock.",
+        "spokenText": "Autopilot disconnected. Fly manually. Autothrust is off. Check thrust lock.",
+        "actor": "andrew",
+        "role": "copilot",
+        "channel": "intercom",
+        "provider": "edge-tts",
+        "referenceId": "en-US-AndrewNeural"
+      },
+      "unload": {
+        "path": "assets/history/af447/speech/en/unload-fa3db566f1f2297c.mp3",
+        "sha256": "fa3db566f1f2297c91a7b8dd83652eae2d642bf8771bdb21915c1a1dfd5cc374",
+        "bytes": 41421,
+        "duration": 6.864,
+        "text": "Push to reduce angle of attack. Allow altitude loss. Thrust alone will not recover the stall.",
+        "spokenText": "Push to reduce angle of attack. Allow altitude loss. Thrust alone will not recover the stall.",
+        "actor": "guy",
+        "role": "pilot",
+        "channel": "intercom",
+        "provider": "edge-tts",
+        "referenceId": "en-US-GuyNeural"
+      },
+      "recognize": {
+        "path": "assets/history/af447/speech/en/recognize-922a79c74915ac58.mp3",
+        "sha256": "922a79c74915ac589ed2f0a36422c290a1b03da1f35fc2d8f8167947c1aca5e9",
+        "bytes": 29613,
+        "duration": 4.896,
+        "text": "Stall warning, increasing descent. Check attitude. We need to regain controlled flight.",
+        "spokenText": "Stall warning, increasing descent. Check attitude. We need to regain controlled flight.",
+        "actor": "andrew",
+        "role": "copilot",
+        "channel": "intercom",
+        "provider": "edge-tts",
+        "referenceId": "en-US-AndrewNeural"
+      },
+      "recover": {
+        "path": "assets/history/af447/speech/en/recover-7029252773c89e27.mp3",
+        "sha256": "7029252773c89e272b5f7644226b6fd458302d61b86af905cd3e04b1949fda14",
+        "bytes": 25149,
+        "duration": 4.152,
+        "text": "Angle of attack is reducing. Allow time to accelerate, then recover gently.",
+        "spokenText": "Angle of attack is reducing. Allow time to accelerate, then recover gently.",
+        "actor": "andrew",
+        "role": "copilot",
+        "channel": "intercom",
+        "provider": "edge-tts",
+        "referenceId": "en-US-AndrewNeural"
+      },
+      "speed-back": {
+        "path": "assets/history/af447/speech/en/speed-back-78311db75090a401.mp3",
+        "sha256": "78311db75090a4016e194fffc955b47a825a4eff340399fa0880f501d2634b9c",
+        "bytes": 26301,
+        "duration": 4.344,
+        "text": "Airspeed sources recovered. Alternate law remains. Continue manual flight.",
+        "spokenText": "Airspeed sources recovered. Alternate law remains. Continue manual flight.",
+        "actor": "andrew",
+        "role": "copilot",
+        "channel": "intercom",
+        "provider": "edge-tts",
+        "referenceId": "en-US-AndrewNeural"
+      },
+      "stable": {
+        "path": "assets/history/af447/speech/en/stable-2619d7a41106624f.mp3",
+        "sha256": "2619d7a41106624f13d385d832faef6546fdf46817d434a5e218cb59e9a94782",
+        "bytes": 30621,
+        "duration": 5.064,
+        "text": "Safe airspeed and attitude have remained stable. Controlled flight is restored.",
+        "spokenText": "Safe airspeed and attitude have remained stable. Controlled flight is restored.",
+        "actor": "guy",
+        "role": "pilot",
+        "channel": "intercom",
+        "provider": "edge-tts",
+        "referenceId": "en-US-GuyNeural"
+      }
+    }
+  }
+}

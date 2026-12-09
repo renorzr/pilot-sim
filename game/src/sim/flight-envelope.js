@@ -8,7 +8,7 @@ import {clamp,FT,KT,SEA_LEVEL_DENSITY,RAD,G,massOf} from './constants.js';
 // and gear positions matter; selected switches cannot conceal an exceedance.
 export function flightLimits(s){
  const d=aircraftDefinition(s),e=d.envelope;
- const altitude=Math.max(0,s.y-d.airframe.referenceHeight+airportOf(s).elevationM);
+ const altitude=Math.max(0,s.y-(airportOf(s).oceanic?0:d.airframe.referenceHeight)+airportOf(s).elevationM);
  const sound=Math.sqrt(1.4*287.05*(288.15-.0065*Math.min(11000,altitude)));
  const machLimitKt=e.maxMach*sound*KT*Math.sqrt((s.airData?.density??SEA_LEVEL_DENSITY)/SEA_LEVEL_DENSITY);
  const airframeKt=Math.min(e.maxIasKt,machLimitKt);
@@ -61,7 +61,7 @@ export function updateFlightEnvelope(s,dt,{suspended=false}={}){
   }
   if(f.damage.flaps>=.45&&f.flapJam==null){f.flapJam=s.flapPosition;f.revision++;}
   if(f.damage.gear>=.55&&f.gearJam==null){f.gearJam=s.gearPosition;f.revision++;}
-  if(f.damage.structure>=1){
+  if(f.damage.structure>=1&&!s.af447){
    s.autoPilot=false;
    s.result={success:false,physicalSuccess:false,levelCleared:false,score:0,reason:'structural',title:'机体结构严重损坏',detail:'持续超速或过载造成结构失效。及时减速，以柔和操纵恢复到飞行包线内。'};
    s.mission?.events?.push({type:'structural-failure',time:s.time});

@@ -1,3 +1,4 @@
+import a330Paint from './a330-203-livery-manifest.json' with {type:'json'};
 import a319Paint from './a319-livery-manifest.json' with {type:'json'};
 import manifest from './livery-manifest.json' with {type:'json'};
 import a380Paint from './a380-livery-manifest.json' with {type:'json'};
@@ -5,7 +6,7 @@ import {siteUrl} from '../urls.js';
 import {aircraftDefinition,DEFAULT_DEFINITION} from './registry.js';
 // Register each UV contract's independent paint catalog here. Geometry and
 // physics definitions never assume another model uses the A320 atlas.
-const paintCatalogs=Object.freeze({[manifest.uvLayout]:manifest,[a380Paint.uvLayout]:a380Paint,[a319Paint.uvLayout]:a319Paint});
+const paintCatalogs=Object.freeze({[a330Paint.uvLayout]:a330Paint,[manifest.uvLayout]:manifest,[a380Paint.uvLayout]:a380Paint,[a319Paint.uvLayout]:a319Paint});
 const paintVersion=(layout,name,version)=>{const entry=paintCatalogs[layout]?.liveries[name];return entry?.versions?.[version]??(entry?.revision===version?entry:undefined);};
 
 // Immutable resource identities are recorded with each flight segment. A new

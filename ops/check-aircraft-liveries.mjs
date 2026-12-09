@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto';
 import {aircraftRegistry} from '../game/src/aircraft/registry.js';
 import {rigNodeNames} from '../game/src/aircraft/rig.js';
 const root=new URL('../',import.meta.url),read=path=>readFile(new URL(path,root)),json=async path=>JSON.parse(await read(path));
-const pairs=[['game/src/aircraft/livery-manifest.json','public/assets/aircraft/liveries/manifest.json'],['game/src/aircraft/a380-livery-manifest.json','public/assets/aircraft/liveries/a380-manifest.json'],['game/src/aircraft/a319-livery-manifest.json','public/assets/aircraft/liveries/a319-manifest.json']],catalogs=new Map();
+const pairs=[['game/src/aircraft/a330-203-livery-manifest.json','public/assets/aircraft/liveries/a330-203-manifest.json'],['game/src/aircraft/livery-manifest.json','public/assets/aircraft/liveries/manifest.json'],['game/src/aircraft/a380-livery-manifest.json','public/assets/aircraft/liveries/a380-manifest.json'],['game/src/aircraft/a319-livery-manifest.json','public/assets/aircraft/liveries/a319-manifest.json']],catalogs=new Map();
 for(const [source,target]of pairs){const catalog=await json(source);assert.deepEqual(catalog,await json(target));catalogs.set(catalog.uvLayout,catalog);}
 for(const definition of aircraftRegistry.list()){
  const layout=await json(definition.authoring.uvContract),catalog=catalogs.get(layout.version);assert(catalog,'Missing paint catalog '+layout.version);

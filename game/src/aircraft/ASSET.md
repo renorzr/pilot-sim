@@ -153,3 +153,5 @@ Generate Yunji paint using `python ops/build-a319-livery.py --toktx /path/to/tok
 (CairoSVG, Pillow and KTX-Software 4.4.2). Both paint authors merge their own
 manifest entry so rebuilding historical paint preserves Yunji. Runtime uses the
 2048/4096 KTX2 atlases with complete mip chains; PNG/SVG files are authoring inputs.
+
+A330-203 v1: independent 58.82m single-deck widebody, 60.3m span, two animated fans/reversers, articulated flaps/slats/ailerons/elevators/rudder and ten-wheel gear. Original geometry uses shared primitive helpers, not a stretched narrowbody. `ops/build-aircraft.py --model a330-203` dispatches the authoring template; `ops/build-af447-livery.py` builds its independent UV atlas.

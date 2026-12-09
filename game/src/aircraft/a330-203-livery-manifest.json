@@ -1,0 +1,24 @@
+{
+  "uvLayout": "a330-uv1",
+  "liveries": {
+    "air-france-fgzcp-2009": {
+      "revision": 1,
+      "textures": {
+        "2048": {
+          "path": "assets/aircraft/liveries/air-france-fgzcp-2009/v1/paint-2048.ktx2",
+          "sha256": "bb62d07502c2e6721d8d1dce7f5531bcfe7c92cb41f82ed669014372eaf45853",
+          "bytes": 61325,
+          "width": 2048,
+          "height": 2048
+        },
+        "4096": {
+          "path": "assets/aircraft/liveries/air-france-fgzcp-2009/v1/paint-4096.ktx2",
+          "sha256": "e77c78a232e7427dfce9016f5b9d237c2721d46eb72fc2be4cae40d58bb7247f",
+          "bytes": 99048,
+          "width": 4096,
+          "height": 4096
+        }
+      }
+    }
+  }
+}

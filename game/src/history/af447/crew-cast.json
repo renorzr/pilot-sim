@@ -1,0 +1,17 @@
+{
+  "cast": {
+    "zh": {
+      "pilot": "h",
+      "copilot": "g"
+    },
+    "en": {
+      "pilot": "guy",
+      "copilot": "andrew"
+    }
+  },
+  "provenance": "Original dramatic interpretation, not actual CVR audio or a transcript. Roles are fixed across modes, languages and retries.",
+  "roles": {
+    "pilot": "PF \u2014 handling first officer, player-controlled",
+    "copilot": "PNF \u2014 monitoring relief first officer"
+  }
+}

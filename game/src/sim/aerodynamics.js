@@ -24,7 +24,7 @@ export function refreshAirData(s,d=aircraftDefinition(s)){
  const alpha=wrap(s.pitch-gamma),beta=wrap(s.yaw-track),q=.5*density*tas*tas;
  const polar=s.aerodynamics,damage=s.flightEnvelope?.damage,cl=liftCoefficient(alpha,s.flapPosition,polar,d)*liftIntegrity(s);
  const failed=s.engines?.filter(e=>e.status!=='running').length||0;
- const stallDrag=(polar?.stallDrag??base.stallDrag)*Math.max(0,Math.abs(alpha)/criticalAlpha(s.flapPosition,polar,d)-.8)**2;
+ const stallDrag=Math.min(polar?.maxStallDrag??base.maxStallDrag??Infinity,(polar?.stallDrag??base.stallDrag)*Math.max(0,Math.abs(alpha)/criticalAlpha(s.flapPosition,polar,d)-.8)**2);
  const cd=(damage?.structure??0)*.035+(damage?.flaps??0)*.018+(damage?.gear??0)*.012+(polar?.cleanDrag??base.cleanDrag)+configurationDrag(s,d)+base.gearDrag*s.gearPosition+(polar?.inducedDrag??base.inducedDrag)*cl*cl+base.sideslipDrag*beta*beta+failed*(polar?.failedEngineDrag??base.failedEngineDrag)+stallDrag;
  const lift=q*d.airframe.wingArea*cl,drag=q*d.airframe.wingArea*cd;
  const groundSpeed=Math.hypot(v.x,v.z),groundTrack=groundSpeed>.1?Math.atan2(v.x,-v.z):s.yaw;

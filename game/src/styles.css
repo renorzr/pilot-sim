@@ -55,3 +55,7 @@
 
 .sichuan-return-skip{margin:10px 0;border-top:1px solid #ffffff20;padding-top:8px}.sichuan-return-skip summary{cursor:pointer;font-size:11px;color:#d4e2e8;margin-bottom:7px}.sichuan-return-skip>button{width:100%}
 .airport-runway-control{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;margin:9px 0;color:#d9e5e7}.airport-runway-control select,.route-runway-control select{background:#172e3a;color:#e1ecee;border:1px solid #58717b;border-radius:6px;min-height:36px;padding:6px;font:inherit}.route-runway-control{display:flex;flex-direction:column;gap:5px;font-size:11px;min-width:66px}.route-flight-actions{flex-wrap:wrap}.map-airport-card{overflow:auto}
+
+.af447-panel{max-height:65vh;overflow:auto}.af447-teaching{border-left:2px solid #71cbd8;padding-left:.7em}.af447-teaching small{display:block}.history-disclaimer{color:#c4cedb;font-size:.85rem}.af447-panel .history-metrics{flex-wrap:wrap}
+
+.stage[data-active-view="cockpit"] .af447-panel{max-height:35vh}

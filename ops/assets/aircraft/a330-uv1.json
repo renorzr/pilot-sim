@@ -1,0 +1,114 @@
+{
+  "version": "a330-uv1",
+  "size": 2048,
+  "padding": 16,
+  "regions": {
+    "fuselage-left": [
+      32,
+      32,
+      1984,
+      448
+    ],
+    "fuselage-right": [
+      32,
+      512,
+      1984,
+      448
+    ],
+    "tail-left": [
+      32,
+      1024,
+      416,
+      640
+    ],
+    "tail-right": [
+      480,
+      1024,
+      416,
+      640
+    ],
+    "engine-left": [
+      960,
+      1024,
+      480,
+      224
+    ],
+    "engine-right": [
+      1504,
+      1024,
+      480,
+      224
+    ],
+    "wingtip-left": [
+      960,
+      1312,
+      480,
+      288
+    ],
+    "wingtip-right": [
+      1504,
+      1312,
+      480,
+      288
+    ],
+    "wing-left-top": [
+      32,
+      1728,
+      464,
+      288
+    ],
+    "wing-left-bottom": [
+      528,
+      1728,
+      464,
+      288
+    ],
+    "wing-right-top": [
+      1040,
+      1728,
+      464,
+      288
+    ],
+    "wing-right-bottom": [
+      1536,
+      1728,
+      464,
+      288
+    ]
+  },
+  "coordinates": "SVG pixels from top left; Blender UV v=1-y/size, exported glTF v=y/size (texture flipY=false). Left/right are aircraft-local. Nose is left on left-side panels and right on right-side panels.",
+  "domains": {
+    "fuselageZ": [
+      -27.5,
+      31.32
+    ],
+    "tailZ": [
+      19,
+      32
+    ],
+    "tailY": [
+      1.5,
+      12.19
+    ],
+    "engineZ": [
+      -3.1,
+      4
+    ],
+    "wingX": [
+      2.4,
+      30.5
+    ],
+    "wingZ": [
+      -7.5,
+      11
+    ],
+    "wingtipZ": [
+      8.5,
+      12
+    ],
+    "wingtipY": [
+      1.5,
+      5.7
+    ]
+  }
+}

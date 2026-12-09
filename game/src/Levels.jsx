@@ -1,3 +1,5 @@
+import {Af447Result} from './history/af447/Panel.jsx';
+import {af447MediaReady} from './history/af447/media.js';
 import {SichuanResult}from'./history/sichuan/Panel.jsx';
 import {sichuanMediaReady}from'./history/sichuan/media.js';
 import {Qf32Result}from'./history/qf32/Panel.jsx';
@@ -18,7 +20,8 @@ export function LevelSelect({progress,historyProgress={records:{}},currentId,cur
  const recommended=recommendedLevel(progress),[selected,setSelected]=useState(currentId||recommended.id),title=useRef(null),panel=useRef(null);
  const [stage,setStage]=useState(getLevel(currentId)?.stage||'training');
  const levels=stage==='history'?HISTORICAL_MISSIONS:stage==='airline'?AIRLINE_ROUTES:TRAINING_MISSIONS,level=getLevel(selected)||recommended,count=levels.filter(l=>progress.levels[l.id]).length;
- const historyReady=historicalMediaReady('zh')&&historicalMediaReady('en');
+ const us1549Ready=historicalMediaReady('zh')&&historicalMediaReady('en');
+ const historyReady=us1549Ready||af447MediaReady()||qf32MediaReady()||sichuanMediaReady();
  const historicalBest=l=>{const keys=['qf32','sichuan'].includes(l.kind)?['historical','random'].flatMap(d=>['guided','challenge'].map(mode=>`${l.id}:${d}:${mode}:${l.revision}`)):['guided','challenge'].map(mode=>`${l.id}:${mode}:${l.revision}`);const records=keys.map(key=>historyProgress.records[key]).filter(Boolean);if(!records.length)return null;const best=records.reduce((a,b)=>a.bestScore>b.bestScore?a:b);return{...best,stars:starsFor(best.bestScore)};};
  const bestFor=l=>l.stage==='history'?historicalBest(l):progress.levels[l.id];
  const record=bestFor(level);
@@ -36,7 +39,7 @@ export function LevelSelect({progress,historyProgress={records:{}},currentId,cur
     <span className="level-tile-top"><span className="level-number">{String(l.order).padStart(2,'0')}</span>{stage==='training'&&<span className="level-aircraft" aria-label={`机型 ${l.aircraftModel.toUpperCase()}`} data-aircraft-model={l.aircraftModel}>{l.aircraftModel.toUpperCase()}</span>}<span>{l.category}</span><span className="difficulty" aria-label={`难度 ${l.difficulty} / 3`}>{[1,2,3].map(n=><i key={n} className={n<=l.difficulty?'filled':''}/>)}</span></span>
     <strong>{l.title}</strong><span className="level-focus">{l.focus}</span><span className="level-tile-bottom"><span>{l.duration}</span><span className={best?'record':''}>{best?<><Star weight="fill"/>{best.stars} · {best.bestScore} 分</>:l.id===recommended.id?'推荐下一关':'未完成'}<ArrowRight/></span></span>
    </button>;})}
-  </div><aside className="level-detail"><p className="eyebrow">{level.id===recommended.id?'推荐下一关':`关卡 ${String(level.order).padStart(2,'0')}`} / {level.category}</p><h2>{level.title}</h2><p className="level-goal">{level.goal}</p>{stage==='history'&&<HistoricalRecords level={level} progress={historyProgress}/>}<ol>{level.objectives.map(o=><li key={o}><CheckCircle/>{o}</li>)}</ol><div className="level-detail-bottom"><p>{record?`本机最高 ${record.bestScore} 分 · ${record.stars} 星`:'完成后记录本机最高分与星级。'}</p><button className="primary-button enter-level" disabled={level.kind==='qf32'&&!qf32MediaReady()||level.kind==='sichuan'&&!sichuanMediaReady()} onClick={()=>onChoose(level.id)}><Play weight="fill"/>进入简报<ArrowRight/></button></div></aside></div>
+  </div><aside className="level-detail"><p className="eyebrow">{level.id===recommended.id?'推荐下一关':`关卡 ${String(level.order).padStart(2,'0')}`} / {level.category}</p><h2>{level.title}</h2><p className="level-goal">{level.goal}</p>{stage==='history'&&<HistoricalRecords level={level} progress={historyProgress}/>}<ol>{level.objectives.map(o=><li key={o}><CheckCircle/>{o}</li>)}</ol><div className="level-detail-bottom"><p>{record?`本机最高 ${record.bestScore} 分 · ${record.stars} 星`:'完成后记录本机最高分与星级。'}</p>{level.kind==='af447'&&!af447MediaReady()&&<small role="status">机组语音资源未准备完整，暂不可进入。</small>}<button className="primary-button enter-level" disabled={level.kind==='historical'&&!us1549Ready||level.kind==='af447'&&!af447MediaReady()||level.kind==='qf32'&&!qf32MediaReady()||level.kind==='sichuan'&&!sichuanMediaReady()} onClick={()=>onChoose(level.id)}><Play weight="fill"/>进入简报<ArrowRight/></button></div></aside></div>
   <footer className="levels-footer"><span>所有关卡均可体验 · 阶段重试适合练习，整关完成后记录成绩</span><span>进度保存在当前浏览器</span></footer>
 
   </>}
@@ -44,6 +47,7 @@ export function LevelSelect({progress,historyProgress={records:{}},currentId,cur
  </section></div>;
 }
 export function LevelResult({state:s,onRetry,onRestart,onNext,onMenu,onClose,onPractice}){
+ if(s.af447)return <Af447Result state={s} onRestart={onRestart} onMenu={onMenu} onClose={onClose}/>;
  if(s.sichuan)return <SichuanResult state={s} onRestart={onRestart} onRetry={onRetry} onMenu={onMenu} onClose={onClose}/>;
  if(s.qf32)return <Qf32Result state={s} onRestart={onRestart} onRetry={onRetry} onMenu={onMenu} onClose={onClose}/>;
  if(s.historical)return <HistoryResult state={s} onRestart={onRestart} onPractice={onPractice} onMenu={onMenu} onClose={onClose}/>;

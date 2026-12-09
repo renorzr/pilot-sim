@@ -729,3 +729,5 @@ the Hudson objective. See [scenario notes](docs/HISTORICAL-US1549.md) for source
 estimates and numerical/browser acceptance evidence.
 
 US1549 修订 4 的决策指令仍通过同一物理步执行：提前放轮仅改变起落架目标，急转仅临时提高副驾驶坡度目标上限，等待仅保留原指令。正式机场交接保留姿态、动量、失败和构型，独立于河面承诺。选择题排序种子只影响按钮顺序；不影响气动、天气或可达性估算。决策分按实际构型/坡度暴露和当时余量计算，不强制制造失败。
+
+AF447 uses an independent A330 polar, measurement-only air data and sustained recovery assessment. See [AF447](docs/AF447.md) for game presets, source/fact boundaries, recovery envelope and verification. Existing aircraft coefficients and default warning strategy remain unchanged.

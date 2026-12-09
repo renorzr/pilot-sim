@@ -35,7 +35,7 @@ test('undamaged takeoff, approach, engine-out, go-around and historical trajecto
 });
 
 test('versioned definitions are immutable, isolated and reject unsupported identities and invalid adapters',()=>{
- assert.deepEqual(aircraftRegistry.list().map(d=>d.id),['a320','a380','a319'],'only completed aircraft ship');
+ assert.deepEqual(aircraftRegistry.list().map(d=>d.id),['a320','a380','a319','a330-203'],'only completed aircraft ship');
  assert.equal(aircraftDefinition({y:100}),DEFAULT_DEFINITION);assert.equal(resolveAircraft({model:'a320'}).definitionVersion,1);
  assert.throws(()=>aircraftDefinition({model:'a320',definitionVersion:999}));assert.throws(()=>resolveAircraft({model:'missing'}));assert.throws(()=>{DEFAULT_DEFINITION.engines[0].maxThrustN=1;},TypeError);
  for(const mutate of [d=>d.engines[1].id=0,d=>d.flaps.angles.pop(),d=>d.controls.law='missing',d=>d.visual.rig.transforms[0].signal='nonexistent']){const d=structuredClone(DEFAULT_DEFINITION);mutate(d);assert.throws(()=>validateAircraftDefinition(d));}

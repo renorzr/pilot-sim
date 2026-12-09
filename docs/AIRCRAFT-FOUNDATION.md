@@ -131,3 +131,5 @@ practices, full directional flights and a continuous A319 LGA/JFK handoff.
 comparisons against a fixture captured before migration, plus definition,
 four-engine, adapter/rig and replay identity checks. Do not regenerate
 `tests/fixtures/a320-before-foundation.json` just to accommodate a regression.
+
+A330-203 v1 is scoped to AF447. Its independent single-deck widebody authoring template, two-engine rig, UV layout and game polar are documented in [AF447](AF447.md). It is not selectable for uncalibrated ordinary airline missions.

@@ -1,3 +1,4 @@
+import {af447Clip,af447ClipUrl} from '../history/af447/media.js';
 import runwayRadio from './runway-catalogue.json' with {type:'json'};
 import {airportBaseId,airportOf} from '../airports/registry.js';
 import {sichuanClip,sichuanClipUrl}from'../history/sichuan/media.js';
@@ -30,6 +31,7 @@ export function createRadio({airportId,destinationId,towerVoices={},destinationT
  return{language:'zh',...pair,towerVoices:controllers,fired:{},pending:[],active:null,readyAt:0,sequence:0,history:[],emergency:null,monitor:createEmergencyMonitor()};
 }
 export const radioClipDuration=(id,language,voice=null)=>{
+ if(id.startsWith('af447-'))return(af447Clip(id,language)?.duration??5)+.2;
  if(id.startsWith('sichuan-'))return(sichuanClip(id,language)?.duration??5)+.2;
  if(id.startsWith('qf32-'))return(qf32Clip(id,language)?.duration??5)+.2;
  if(id.startsWith('us1549-'))return(historicalClip(id,language,voice)?.duration??5)+.2;
@@ -89,6 +91,7 @@ export function calloutClip(text=''){
 let speechVersion=0;for(const char of JSON.stringify(script)+JSON.stringify(durations))speechVersion=(Math.imul(speechVersion,31)+char.charCodeAt(0))>>>0;
 let englishSpeechVersion=0;for(const char of JSON.stringify(englishScript)+JSON.stringify(englishDurations))englishSpeechVersion=(Math.imul(englishSpeechVersion,31)+char.charCodeAt(0))>>>0;
 export const clipUrl=(id,language='zh',voice=null,variant='radio')=>{
+ if(id.startsWith('af447-'))return af447ClipUrl(id,language);
  if(id.startsWith('sichuan-'))return sichuanClipUrl(id,language);
  if(id.startsWith('qf32-'))return qf32ClipUrl(id,language);
  if(id.startsWith('us1549-'))return historicalClipUrl(id,language,voice);

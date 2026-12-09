@@ -1,0 +1,51 @@
+{
+  "disconnect": {
+    "actor": "copilot",
+    "role": "copilot",
+    "channel": "intercom",
+    "zh": "自动驾驶断开，改为手动操纵。自动推力退出，注意推力锁定。",
+    "en": "Autopilot disconnected. Fly manually. Autothrust is off. Check thrust lock."
+  },
+  "airspeed": {
+    "actor": "pilot",
+    "role": "pilot",
+    "channel": "intercom",
+    "zh": "空速不一致。先保持姿态，不要追随突然变化的速度带。",
+    "en": "Airspeeds disagree. Hold the attitude. Do not chase a sudden speed indication."
+  },
+  "recognize": {
+    "actor": "copilot",
+    "role": "copilot",
+    "channel": "intercom",
+    "zh": "失速警告，下降率增大。检查姿态，我们需要恢复可控飞行。",
+    "en": "Stall warning, increasing descent. Check attitude. We need to regain controlled flight."
+  },
+  "unload": {
+    "actor": "pilot",
+    "role": "pilot",
+    "channel": "intercom",
+    "zh": "前推降低迎角，允许损失高度。只加推力不能解除失速。",
+    "en": "Push to reduce angle of attack. Allow altitude loss. Thrust alone will not recover the stall."
+  },
+  "recover": {
+    "actor": "copilot",
+    "role": "copilot",
+    "channel": "intercom",
+    "zh": "迎角已经减小。留出加速时间，再柔和改平。",
+    "en": "Angle of attack is reducing. Allow time to accelerate, then recover gently."
+  },
+  "speed-back": {
+    "actor": "copilot",
+    "role": "copilot",
+    "channel": "intercom",
+    "zh": "空速来源恢复。飞控仍是备用法则，继续手飞。",
+    "en": "Airspeed sources recovered. Alternate law remains. Continue manual flight."
+  },
+  "stable": {
+    "actor": "pilot",
+    "role": "pilot",
+    "channel": "intercom",
+    "zh": "安全空速和姿态已经持续稳定。飞机恢复可控。",
+    "en": "Safe airspeed and attitude have remained stable. Controlled flight is restored."
+  }
+}

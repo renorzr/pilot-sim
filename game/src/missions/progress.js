@@ -16,7 +16,7 @@ export function loadProgress(storage){try{return normalizeProgress(JSON.parse(st
 export function saveProgress(storage,progress){try{storage.setItem(KEY,JSON.stringify(normalizeProgress(progress)));return true;}catch{return false;}}
 export const recommendedLevel=progress=>TRAINING_MISSIONS.find(l=>!progress.levels[l.id])||TRAINING_MISSIONS[0];
 export function recordResult(progress,s){
- if(s.historical||s.qf32||s.sichuan)return progress;
+ if(s.historical||s.qf32||s.sichuan||s.af447)return progress;
  if(!getLevel(s.levelId)||!s.result?.success||!s.result.levelCleared||s.mission?.practice||!Number.isFinite(s.result.score))return progress;
  const level=getLevel(s.levelId),model=s.aircraft?.model??level.aircraftModel??'a320';if(!missionSupportsAircraft(level,model))return progress;
  const previous=missionRecord(progress,level,model)?.bestScore??-1,score=Math.max(previous,Math.round(s.result.score));

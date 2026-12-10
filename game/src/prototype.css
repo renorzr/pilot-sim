@@ -599,3 +599,11 @@ html[lang=en] .help-panel{max-height:86%;overflow-y:auto}
 .aural-ack.envelope-warning{border-color:#ff8276;color:#ffc1b7;background:#401b1bee;max-width:90vw;white-space:normal;}
 
 .ground-cinematic.cockpit-intro .cockpit-rig{visibility:visible}.cockpit-intro .cockpit-rig .fcu-panel,.cockpit-intro .cockpit-rig .controls{pointer-events:none}
+
+/* Keep AF447 aircraft status clear of the exterior control deck, including
+   narrow landscape screens. The measured-speed HUD stays visible below it. */
+.af447-panel{padding:10px 12px}
+.af447-panel header{margin-bottom:8px}
+.af447-panel .history-metrics b{font-size:13px}
+.af447-panel p{margin:8px 0 0;font-size:11px}
+.view-exterior .af447-panel{left:1.6%;right:auto;top:16%;width:245px;max-width:calc(94% - clamp(180px,24cqw,320px))}

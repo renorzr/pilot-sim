@@ -62,5 +62,14 @@
   "操纵副驾驶 · 法航447": "Handling first officer · AF447",
   "监控副驾驶 · 机内协作": "Monitoring first officer · Intercom",
   "机组语音资源未准备完整，暂不可进入。": "Crew audio assets are incomplete. Entry is currently unavailable.",
-  "全程手动操纵 · 人工推力 · 固定1×": "Manual flight throughout · Manual thrust · Fixed 1×"
+  "全程手动操纵 · 人工推力 · 固定1×": "Manual flight throughout · Manual thrust · Fixed 1×",
+  "挑战 · 恶化失速": "Challenge · Developed stall",
+  "恶化失速": "Developed stall",
+  "法航447机载状态": "AF447 aircraft status",
+  "引导起点：35000 ft，自动系统已断开，保持可控飞行可避免失速。": "Guided start: 35000 ft. Automatic systems are disconnected. Maintain controlled flight to prevent a stall.",
+  "挑战起点：约34859 ft，失速已明显恶化，机头上仰约19°、下降率约74 m/s。及时操作仍可改出，延误会消耗高度余量。": "Challenge start: about 34859 ft, in a developed stall, about 19° nose up and descending at 74 m/s. Prompt action can still recover; delay consumes altitude margin.",
+  "↑ 前推降低机头，↓ 后拉抬头，← / → 控制坡度；W / S 移动推力杆接管人工推力。松键只回杆，不会自动改平。失速由迎角决定，俯仰不等于迎角。先降低迎角，允许明显损失高度并留出加速时间；发动机有响应延迟，只加推力不能解除失速。随后柔和改平，过早拉起会再次失速，过度俯冲会造成超速。": "↑ Push nose down, ↓ Pull nose up, ← / → Control bank; W / S moves thrust levers to take manual thrust. Releasing input only centres the stick. Stall depends on AoA, which differs from pitch. Reduce AoA, allow substantial altitude loss and time to accelerate. Engines respond with a delay; thrust alone cannot end a stall. Recover gently: pulling too early can stall again, and an excessive dive can overspeed.",
+  "本关两个模式全程空速测量持续失真，这是区别于历史暂时异常的玩法改编。用姿态、高度、下降率和发动机状态综合判断；告警静默不代表失速解除，测量重新有效也不代表准确。真实IAS或Mach超限仍会累积不可逆损伤，降低升力、操纵能力并扣分。完成需人工接管推力，并连续20秒保持真实安全空速、迎角、姿态、低垂直速度及足够余高；无需等待空速仪恢复。": "Airspeed measurements remain distorted throughout both modes, a gameplay adaptation of the historical temporary anomaly. Assess attitude, altitude, descent rate and engines together. Warning silence does not mean recovery; valid measurements need not be accurate. Actual IAS or Mach exceedances still accumulate irreversible damage, reducing lift, control authority and score. Take manual thrust and sustain actual safe speed, AoA, attitude, low vertical speed and sufficient clearance for 20 seconds. Airspeed instrument recovery is not required.",
+  "起点、性能和故障时间线为游戏校准。飞行中仅保留机载状态与告警，无教学对白。全程1×。": "Starting states, performance and fault timing are game calibrations. In flight, only aircraft status and warnings remain, with no teaching dialogue. Fixed 1×.",
+  "基于BEA调查资料的改变结局模拟。引导从夜间高空空速异常、自动系统断开开始；挑战从已明显恶化的失速状态开始。实际航班坠海，228人遇难。两个起点为可玩性校准，不是事故精确状态。": "An alternative-outcome simulation based on BEA investigation material. Guided starts with unreliable airspeed and disconnected automatic systems at night and altitude; Challenge starts in a developed stall. The real aircraft crashed into the ocean, killing 228 people. Both starts are calibrated for gameplay, not exact accident states."
 }

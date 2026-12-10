@@ -70,6 +70,7 @@ export function updateFlightEnvelope(s,dt,{suspended=false}={}){
  if(f.damage.structure>=.02)f.next.push({key:'damage-structure',label:'AIRFRAME DAMAGE · 机体受损，升力与操纵效能下降',level:f.damage.structure>=.15?'warning':'caution',priority:f.damage.structure>=.15?75:35,repeat:5.7});
  if(f.damage.flaps>=.02)f.next.push({key:'damage-flaps',label:f.flapJam!=null?'FLAPS DAMAGED · 襟翼受损卡滞':'FLAPS DAMAGED · 襟翼受损，阻力增加',level:'caution',priority:35,repeat:0});
  if(f.damage.gear>=.02)f.next.push({key:'damage-gear',label:f.gearJam!=null?'GEAR DAMAGED · 起落架受损卡滞':'GEAR DAMAGED · 起落架受损，阻力增加、刹车减弱',level:'caution',priority:35,repeat:0});
+ if(s.af447)f.next=f.next.map(c=>({...c,label:c.label.split(' · ')[0]}));
  f.conditions=f.next.sort((a,b)=>b.priority-a.priority);delete f.next;
  if(JSON.stringify(f.conditions)!==old||f.damageIncreasing!==wasIncreasing)f.revision++;
  return f;

@@ -1,3 +1,4 @@
+import {assessAf447} from './history/af447/assessment.js';
 import {initializeAf447,advanceAf447,af447Instruction} from './history/af447/runtime.js';
 import {createFlightEnvelope,updateFlightEnvelope} from './sim/flight-envelope.js';
 import {stepConfiguration} from './sim/configuration.js';
@@ -296,7 +297,7 @@ export function advanceFlight(s,input,dt,options){
  if(s.result||dt<=0)return;
  const result=advanceFlightStep(s,input,dt,options);
  if(!s.presentationKind&&!arrivalPreview(s)&&!s.sichuan?.incapacitation)updateStallWarning(s,clamp(dt,0,.05),emit);
- updateFlightEnvelope(s,clamp(dt,0,.05),{suspended:arrivalPreview(s)});updateFlightAlerts(s);applyTaxiScore(s);return result;
+ updateFlightEnvelope(s,clamp(dt,0,.05),{suspended:arrivalPreview(s)});if(s.af447&&!s.result){assessAf447(s,clamp(dt,0,.05));s.warning=s.stallWarning?.active?'STALL · 失速警告':'';}updateFlightAlerts(s);applyTaxiScore(s);return result;
 }
 function advanceFlightStep(s,input,dt,options){
   let RUNWAY=runwayOf(s);

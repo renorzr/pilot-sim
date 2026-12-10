@@ -45,7 +45,7 @@ function pfd(c,s,w,h) {
   const route=s.route?.active,glide=s.mission?.kind==='dual-glide'&&s.mission.triggered;
   const vs=Math.round(s.verticalSpeed*196.85/10)*10;
   text(c,s.thrustMode,10,13,12,green);text(c,s.af447?'ALTN LAW':glide?'GLIDE':s.goAround?'SRS':s.gsCaptured?'G/S':route?'PATH':'ALT',145,13,13,green);text(c,s.af447?'MANUAL':s.goAround?'GA TRK':s.locCaptured?'LOC':route||publishedDeparture&&!airlineTarget(s)?.headingMode?'NAV':'HDG',218,13,13,green);text(c,s.autoPilot?'AP1':'AP OFF',w-12,13,12,s.autoPilot?green:muted,'right');
-  text(c,s.af447?(s.airDataSensors.disagree?'SPD DISAGREE':'ADR RESTORED'):'SPD '+Math.round(targetSpeed(s)),10,33,12,'#79d3f6');text(c,'V/S '+(vs>0?'+':'')+vs,166,33,12,white);text(c,(s.af447?'PROT LOST':s.flightDirector?'FD ':'')+(s.autoThrustActive?'A/THR':'')+(s.guidance.limited?' LIM':''),w-12,33,12,muted,'right');
+  text(c,s.af447?'SPD UNRELIABLE':'SPD '+Math.round(targetSpeed(s)),10,33,12,'#79d3f6');text(c,'V/S '+(vs>0?'+':'')+vs,166,33,12,white);text(c,(s.af447?'PROT LOST':s.flightDirector?'FD ':'')+(s.autoThrustActive?'A/THR':'')+(s.guidance.limited?' LIM':''),w-12,33,12,muted,'right');
   const left=81,right=w-81,top=49,bottom=h-43,cx=w/2,cy=(top+bottom)/2;
   c.save();c.beginPath();c.rect(left,top,right-left,bottom-top);c.clip();
   c.translate(cx,cy);c.rotate(-s.roll);c.translate(0,s.pitch*DEG*4.2);
@@ -72,20 +72,21 @@ function pfd(c,s,w,h) {
   text(c,'空速',35,53,16,white,'center');text(c,'KT',35,73,12,muted,'center');
   text(c,'海拔',w-34,53,16,white,'center');text(c,'FT',w-34,73,12,muted,'center');
   c.save();c.beginPath();c.rect(2,88,75,h-103);c.clip();
+  if(indicatedSpeedValid(s)){
   const speedStart=Math.floor((speed-50)/10)*10;
   for(let v=speedStart;v<speed+65;v+=10){if(v<0)continue;const y=cy-(v-speed)*3.1;line(c,63,y,74,y,muted);text(c,v,57,y,16,white,'right');}
   const vls=s.af447?0:minimumSelectableSpeed(s),vmax=flightLimits(s).maxKt;
   line(c,7,cy-(vls-speed)*3.1,7,cy+140,'#e9ad52',4);
   line(c,7,cy-140,7,cy-(vmax-speed)*3.1,'#e97871',4);
   const targetY=cy-(targetSpeed(s)-speed)*3.1;
-  if(!s.af447)polygon(c,[[74,targetY],[65,targetY-5],[65,targetY+5]],'#79d3f6');c.restore();
+  if(!s.af447)polygon(c,[[74,targetY],[65,targetY-5],[65,targetY+5]],'#79d3f6');}c.restore();
   c.save();c.beginPath();c.rect(w-77,88,75,h-103);c.clip();
   const step=alt>1000?200:100;
   for(let v=Math.floor((alt-500)/step)*step;v<=alt+600;v+=step){if(v<0)continue;const y=cy-(v-alt)*.28;line(c,w-74,y,w-64,y,muted);text(c,v.toLocaleString('en-US'),w-60,y,15);}
   c.restore();
   c.fillStyle='#0c1721';c.strokeStyle=white;c.lineWidth=1.5;
   c.beginPath();c.moveTo(12,cy-18);c.lineTo(63,cy-18);c.lineTo(76,cy);c.lineTo(63,cy+18);c.lineTo(12,cy+18);c.closePath();c.fill();c.stroke();
-  text(c,indicatedSpeedValid(s)?speed:'SPD',40,cy,26,white,'center',600);
+  text(c,indicatedSpeedValid(s)?speed:'SPD INVALID',40,cy,indicatedSpeedValid(s)?26:10,white,'center',600);
   c.fillStyle='#0c1721';
   c.beginPath();c.moveTo(w-12,cy-18);c.lineTo(w-63,cy-18);c.lineTo(w-76,cy);c.lineTo(w-63,cy+18);c.lineTo(w-12,cy+18);c.closePath();c.fill();c.stroke();
   text(c,alt,w-40,cy,23,white,'center',600);

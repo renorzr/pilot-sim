@@ -12,19 +12,19 @@ test('presets are physically consistent, separate stall from warning and fixed A
  for(const mode of ['guided','challenge']){const s=make(mode);assert.equal(s.aircraft.model,'a330-203');assert.equal(s.af447.mode,mode);assert.equal(s.airData.stalled,mode==='challenge');assert(Math.abs(s.airData.alpha-(s.pitch-s.airData.gamma))<1e-12);assert.equal(s.airData.ias,s.speed);assert.equal(s.gearPosition,0);assert.equal(s.flapPosition,0);assert.equal(s.af447.stableSeconds,0);assert(!s.autoPilot);assert(!s.autoThrust);}
  assert.throws(()=>createFlight(null,{levelId:'history-af447',aircraft:{model:'a320'}}));assert.throws(()=>createFlight(null,{levelId:'pvg-sha',aircraft:{model:'a330-203'}}));
 });
-test('sensor failure/recovery is measurement-only and systems never auto restore',()=>{
+test('persistent sensor distortion is measurement-only and systems never auto restore',()=>{
  const s=make('guided'),before=structuredClone({v:s.velocity,a:s.airData,speed:s.speed});
- for(const age of [0,12,30,48,60]){s.airDataSensors.age=age;updateAirDataSensors(s);assert.deepEqual({v:s.velocity,a:s.airData,speed:s.speed},before);}
- assert.equal(s.airDataSensors.phase,'recovered');assert.equal(indicatedAirspeed(s),s.speed);toggleAP(s);toggleAutoThrust(s);assert(!s.autoPilot&&!s.autoThrust);assert(!s.systems.apAvailable&&!s.systems.fdAvailable&&!s.systems.alphaProtectionAvailable);assert.equal(s.systems.flightControlLaw,'alternate');
+ for(const age of [0,12,30,48,60,600,3600,86400]){s.airDataSensors.age=age;updateAirDataSensors(s);assert.deepEqual({v:s.velocity,a:s.airData,speed:s.speed},before);}
+ assert.equal(s.airDataSensors.phase,'unreliable');assert.notEqual(indicatedAirspeed(s),s.speed);toggleAP(s);toggleAutoThrust(s);assert(!s.autoPilot&&!s.autoThrust);assert(!s.systems.apAvailable&&!s.systems.fdAvailable&&!s.systems.alphaProtectionAvailable);assert.equal(s.systems.flightControlLaw,'alternate');
  beginGoAround(s);assert(!s.goAround);assert.equal(s.throttle,1);assert(!s.systems.thrustLocked);confirmAction(s);assert(!s.result);
 });
 test('stall warning becomes inoperative below 60 kt measurements and sounds again when valid, independently of physical stall',()=>{
  const s=make(),emit=()=>{};s.airDataSensors.sources=s.airDataSensors.sources.map(v=>({...v,ias:40/KT,aoaValid:false}));updateStallWarning(s,.01,emit);assert(!s.stallWarning.active);assert(!s.stallWarning.available);assert(s.airData.stalled);assert(!s.result);
- s.airDataSensors.sources[0]={ias:180/KT,aoaValid:true,valid:true};updateStallWarning(s,.01,emit);assert(s.stallWarning.active);assert(s.stallWarning.available);assert(s.airData.stalled);
+ s.airDataSensors.sources[0]={ias:180/KT,mach:.4,aoaValid:true,valid:true};updateStallWarning(s,.01,emit);assert(s.stallWarning.active);assert(s.stallWarning.available);assert(s.airData.stalled);
 });
 test('lift decreases and drag increases beyond peak; high thrust does not reset stall or motion',()=>{
  const s=make(),d=aircraftDefinition(s),c=criticalAlpha(0,null,d);assert(liftCoefficient(c+.2,0,null,d)<liftCoefficient(c,0,null,d));
- const before=s.airData.cd;s.pitch+=.1;refreshAirData(s);assert(s.airData.cd>before);const v=structuredClone(s.velocity);s.throttle=1;s.systems.thrustLocked=false;const spool=s.engines[0].spool;stepEngines(s,0,.01);assert(s.engines[0].spool>spool&&s.engines[0].spool<1);assert(s.airData.stalled);assert.deepEqual(s.velocity,v);
+ const moderate=make('guided');moderate.pitch=.22;refreshAirData(moderate);const before=moderate.airData.cd;moderate.pitch+=.1;refreshAirData(moderate);assert(moderate.airData.cd>before);const v=structuredClone(s.velocity);s.throttle=1;s.systems.thrustLocked=false;const spool=s.engines[0].spool;stepEngines(s,0,.01);assert(s.engines[0].spool>spool&&s.engines[0].spool<1);assert(s.airData.stalled);assert.deepEqual(s.velocity,v);
 });
 test('brief safety or warning silence cannot complete; renewed instability resets observation',()=>{
  const s=make();for(let i=0;i<12000&&!s.result;i++){advanceFlight(s,recoveryPilot(s),.01);if(s.af447.stableSeconds>8)break;}
@@ -38,7 +38,7 @@ test('entire ocean is zero-level water; continuous contact uses independent A330
  const noseUp={...s,pitch:20*RAD,roll:0,x:0,z:0,y:2};const tailHit=sweptContact({...noseUp,y:20},noseUp);assert(tailHit.y>8,'aft belly descends when nose rises');
 });
 test('retry restores complete current preset and fault timeline; checkpoint retry is practice',()=>{
- const s=make();for(let i=0;i<200;i++)advanceFlight(s,{pitch:-1,throttle:1},.01);s.result={success:false};const r=restoreCheckpoint(s);assert.equal(r.af447.mode,'challenge');assert(r.airData.stalled);assert.equal(r.time,0);assert.equal(r.airDataSensors.age,42);assert(r.systems.thrustLocked);assert(r.mission.practice);assert(!r.result);assert.equal(r.stickPitch,0);
+ const s=make();for(let i=0;i<200;i++)advanceFlight(s,{pitch:-1,throttle:1},.01);s.result={success:false};const r=restoreCheckpoint(s);assert.equal(r.af447.mode,'challenge');assert(r.airData.stalled);assert.equal(r.time,0);assert.equal(r.airDataSensors.age,57);assert(r.systems.thrustLocked);assert(r.mission.practice);assert(!r.result);assert.equal(r.stickPitch,0);
  const fresh=make(s.af447.mode);assert(!fresh.mission.practice);assert.deepEqual(fresh.af447,make().af447);
 });
 test('AF447 locks time acceleration to 1x',()=>{const a=make(),b=structuredClone(a);advanceAtRate(a,{},.5,8);advanceAtRate(b,{},.5,1);assert.deepEqual(a,b);});

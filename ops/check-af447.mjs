@@ -1,10 +1,11 @@
 // Browser acceptance: read-only telemetry for feedback, real input events only.
 // Run against a stable local static build, with full WebGL rendering and audio.
 import assert from 'node:assert/strict';import {mkdir,writeFile} from 'node:fs/promises';
-import {connect} from './cdp.mjs';import {recoveryPilot} from '../game/tests/helpers/af447-pilot.mjs';
+import {connect} from './cdp.mjs';import {createVisibleRecoveryPilot,visibleObservation} from '../game/tests/helpers/af447-visible-pilot.mjs';
 const url=process.argv[2]||'http://127.0.0.1:18109/',out=process.env.PILOT_QA_OUTPUT||'qa/af447/browser';await mkdir(out,{recursive:true});
 const b=await connect('about:blank',1280,720),report={url,paths:[],loads:[],errors:[],audio:[]},held=new Set();let touchActive=false;
 await b.send('Network.enable');
+const persist=()=>writeFile(out+'/partial.json',JSON.stringify(report,null,2));
 const snap=()=>b.evaluate('window.__flightSim.snapshot()');
 async function diagnostic(){return b.evaluate(`({readyState:document.readyState,loading:document.querySelector('.loading-progress')?.textContent,briefing:document.querySelector('.briefing-card')?.textContent,stats:window.__flightSim?.stats(),aircraft:window.__flightSim?.aircraftStats(),audio:window.__flightSim?.audioStats(),resources:performance.getEntriesByType('resource').map(r=>({url:r.name,ms:r.duration,bytes:r.transferSize,decoded:r.decodedBodySize}))})`);}
 
@@ -21,16 +22,19 @@ async function choose(mode){
  report.loads.push({mode,ms:Date.now()-at,stats:await b.evaluate('window.__flightSim.stats()')});
  await click('[data-af447-mode="'+mode+'"]');await click('[data-view-mode="cockpit"]');
  await b.waitFor('!document.querySelector(".briefing-card .primary-button").disabled');
- await b.screenshot(out+'/'+mode+'-briefing.png');await click('.briefing-card .primary-button');
- await b.waitFor('window.__flightSim.snapshot().playing');assert.equal((await snap()).af447.mode,mode);
+ const brief=await b.evaluate('document.querySelector(".briefing-card").textContent');assert(/持续失真|remain distorted/.test(brief));assert(/IAS|Mach/.test(brief));await b.screenshot(out+'/'+mode+'-briefing.png');await click('.briefing-card .primary-button');
+ await b.waitFor('window.__flightSim.snapshot().playing');assert.equal((await snap()).af447.mode,mode);const panel=await b.evaluate('document.querySelector(".af447-panel").textContent');assert(!/ADR [123]|迎角|稳定确认|恢复|AoA|Stability|restored/.test(panel));
 }
 async function fly(mode,inputKind){
- console.log('Flying '+mode+' with '+inputKind);const started=Date.now(),trace=[];let first=true,lastSample=-5;let bounds;
+ console.log('Flying '+mode+' with '+inputKind);const started=Date.now(),trace=[];const path={mode,inputKind,trace};report.paths.push(path);let first=true,lastSample=-5;const pilot=createVisibleRecoveryPilot();
+ await b.waitFor('window.__flightSim.snapshot().playing&&!document.querySelector(".briefing-card")');
  const el=await b.evaluate('(()=>{const r=document.querySelector(".stick-pad").getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height}})()');
  while(Date.now()-started<220000){
-  const s=await snap();if(s.result){await release();assert(s.result.physicalSuccess,JSON.stringify(s.result));report.paths.push({mode,inputKind,elapsedMs:Date.now()-started,trace,result:s.result});return;}
-  if(s.time-lastSample>=5){lastSample=s.time;trace.push({time:s.time,alpha:s.airData.alpha,ias:s.speed*1.94384,measured:s.airDataSensors.sources.map(x=>x.ias*1.94384),y:s.y,thrust:s.totalThrustN,stable:s.af447.stableSeconds});report.audio.push({mode,inputKind,time:s.time,stats:await b.evaluate('window.__flightSim.audioStats()')});}
-  const u=recoveryPilot(s,inputKind==='touch'?'attitude':'alpha');
+  const s=await snap();if(s.result){await release();Object.assign(path,{elapsedMs:Date.now()-started,result:s.result});await persist();assert(s.result.physicalSuccess,JSON.stringify(s.result));return;}
+  if(s.time-lastSample>=2){lastSample=s.time;trace.push({time:s.time,alpha:s.airData.alpha,ias:s.speed*1.94384,measured:s.airDataSensors.sources.map(x=>x.ias*1.94384),y:s.y,thrust:s.totalThrustN,stable:s.af447.stableSeconds,pitch:s.pitch,vs:s.verticalSpeed,stick:s.stickPitch,damage:s.flightEnvelope.damage.structure,input:path.lastInput});report.audio.push({mode,inputKind,time:s.time,stats:await b.evaluate('window.__flightSim.audioStats()')});await persist();}
+  // Restrict the controller input before calling it: truth is post-flight evidence only.
+  const u=pilot(visibleObservation(s));path.lastInput=u;
+  assert.equal(s.airDataSensors.phase,'unreliable');assert.equal(s.radio.active,null);assert.equal(s.radio.pending.length,0);
   if(inputKind==='keyboard'){
    // Closed-loop pulse input, with no artificial acceleration of simulation time.
    const target=u.stick.pitch,roll=u.stick.roll;
@@ -39,6 +43,7 @@ async function fly(mode,inputKind){
    await hold('ShiftLeft','Shift',Math.abs(target)<.3&&Math.abs(roll)<.3);
   }else{
    const x=el.x+el.w*(u.stick.roll+1)/2,y=el.y+el.h*(u.stick.pitch+1)/2;
+   if(first){path.pointerHit=await b.evaluate(`(()=>{const e=document.elementFromPoint(${x},${y});return{tag:e?.tagName,className:e?.className,onStick:!!e?.closest('.stick-pad')}})()`);await persist();assert(path.pointerHit.onStick,'The real stick must be unobstructed: '+JSON.stringify(path.pointerHit));}
    if(inputKind==='touch'){await b.send('Input.dispatchTouchEvent',{type:first?'touchStart':'touchMove',touchPoints:[{x,y,id:1,radiusX:3,radiusY:3}]});touchActive=true;}
    else await b.send('Input.dispatchMouseEvent',{type:first?'mousePressed':'mouseMoved',x,y,button:'left',buttons:1,clickCount:first?1:0});
    first=false;
@@ -50,21 +55,24 @@ async function fly(mode,inputKind){
 }
 try{
  await b.send('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false});await b.send('Page.navigate',{url});await b.waitFor('!!window.__flightSim&&!!document.querySelector(".level-select")',120000);
- await choose('guided');assert(await b.evaluate('!!document.querySelector(".af447-teaching")'));await tap('KeyX','x');assert.equal((await snap()).timeScale,1);await hold('ArrowUp','ArrowUp',true);await sleep(180);await hold('ArrowUp','ArrowUp',false);await fly('guided','pointer');await b.screenshot(out+'/guided-complete.png');
- await click('.back-to-levels');await choose('challenge');assert(!await b.evaluate('!!document.querySelector(".af447-teaching")'));assert((await snap()).airData.stalled);
+ if(!process.env.AF447_ENGLISH_ONLY){
+ if(!process.env.AF447_SKIP_GUIDED){await choose('guided');assert(!await b.evaluate('!!document.querySelector(".af447-teaching")'));await tap('KeyX','x');assert.equal((await snap()).timeScale,1);await hold('ArrowUp','ArrowUp',true);await sleep(180);await hold('ArrowUp','ArrowUp',false);await fly('guided','pointer');await b.screenshot(out+'/guided-complete.png');await click('.back-to-levels');}
+ await choose('challenge');assert(!await b.evaluate('!!document.querySelector(".af447-teaching")'));assert((await snap()).airData.stalled);
  // Pointer and touch share the exact same stick normalization as the keyboard.
- await b.send('Emulation.setTouchEmulationEnabled',{enabled:true});await fly('challenge','touch');await b.send('Emulation.setTouchEmulationEnabled',{enabled:false});await b.screenshot(out+'/challenge-complete.png');
- await click('.back-to-levels');await choose('guided');await fly('guided','keyboard');
+ await b.send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1,mobile:false});await b.send('Emulation.setTouchEmulationEnabled',{enabled:true});await fly('challenge','touch');await b.send('Emulation.setTouchEmulationEnabled',{enabled:false});await b.screenshot(out+'/challenge-complete.png');
+ await click('.back-to-levels');await choose('challenge');await fly('challenge','keyboard');
  await click('.back-to-levels');await choose('challenge');
- await tap('KeyR','r');await b.waitFor('!window.__flightSim.snapshot().result&&window.__flightSim.snapshot().af447.mode==="challenge"');assert((await snap()).airData.stalled);assert((await snap()).airDataSensors.age<44);
+ await tap('KeyR','r');await b.waitFor('!window.__flightSim.snapshot().result&&window.__flightSim.snapshot().af447.mode==="challenge"');assert((await snap()).airData.stalled);assert((await snap()).airDataSensors.age<59);
  // Deliberate dive uses actual stick input until real swept ocean contact.
- await hold('ArrowUp','ArrowUp',true);await hold('KeyW','w',true);await b.waitFor('!!window.__flightSim.snapshot().result',180000);await release();const failed=await snap();assert.equal(failed.result.reason,'water');assert.equal(failed.impact.type,'water');report.failure=failed.result;
+ await hold('ArrowUp','ArrowUp',true);await hold('KeyW','w',true);await b.waitFor('!!window.__flightSim.snapshot().result',180000);await release();const failed=await snap();assert.equal(failed.result.reason,'water');assert.equal(failed.impact.type,'water');report.failure={...failed.result,damage:failed.flightEnvelope.damage};assert(failed.flightEnvelope.damage.structure>.1,'A real dive must cause overspeed damage');
  await tap('KeyR','r');await b.waitFor('!window.__flightSim.snapshot().result');await tap('KeyP','p');await click('[data-view-mode="exterior"]');await b.screenshot(out+'/a330-exterior.png');
- await b.send('Page.reload',{ignoreCache:true});await b.waitFor('!!window.__flightSim&&!!document.querySelector(".level-select")',120000);report.progress=await b.evaluate('JSON.parse(localStorage.getItem("pilot-sim.history.us1549.v1"))');for(const mode of ['guided','challenge'])assert(report.progress.records['history-af447:'+mode+':1']);
- await click('[data-stage-id="history"]');await click('[data-level-id="history-af447"]');await click('.language-switch');await b.send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1,mobile:false});await b.screenshot(out+'/english-landscape.png');
- await click('.enter-level');await b.waitFor('!!document.querySelector("[data-af447-mode]")');await click('[data-af447-mode="guided"]');await b.waitFor('!document.querySelector(".briefing-card .primary-button").disabled');await b.screenshot(out+'/english-briefing.png');await click('.briefing-card .primary-button');
- await b.waitFor('(()=>{const a=window.__flightSim.audioStats();return a.language==="en"&&a.radioTime>.3&&!a.radioPaused&&a.radioSignalRms>.00001})()',20000);report.englishAudio=await b.evaluate('window.__flightSim.audioStats()');await b.screenshot(out+'/english-flight.png');await tap('KeyP','p');
- const played=report.audio.filter(a=>a.stats?.radioTime>.3&&!a.stats.radioPaused&&a.stats.radioSourceUrl?.includes('/history/af447/'));assert(played.length,'Original AF447 audio must actually play');assert(played.some(a=>a.stats.radioSignalRms>.00001),'Rendered audio must have a nonzero signal');
+ await b.send('Page.reload',{ignoreCache:true});await b.waitFor('!!window.__flightSim&&!!document.querySelector(".level-select")',120000);report.progress=await b.evaluate('JSON.parse(localStorage.getItem("pilot-sim.history.us1549.v1"))');for(const mode of ['guided','challenge'])assert(report.progress.records['history-af447:'+mode+':2']);
+ }
+ await click('[data-stage-id="history"]');await click('[data-level-id="history-af447"]');if(await b.evaluate('document.querySelector(".language-switch").textContent.trim()==="EN"'))await click('.language-switch');await b.send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1,mobile:false});await b.screenshot(out+'/english-landscape.png');
+ await click('.enter-level');await b.waitFor('!!document.querySelector("[data-af447-mode]")');await click('[data-af447-mode="challenge"]');await b.waitFor('!document.querySelector(".briefing-card .primary-button").disabled');await b.screenshot(out+'/english-briefing.png');await click('.briefing-card .primary-button');
+ await fly('challenge','pointer');await b.screenshot(out+'/english-flight.png');
+ const played=report.audio.filter(a=>a.stats?.calloutSrc?.includes('/call-stall.mp3')&&a.stats.calloutTime>0&&!a.stats.calloutPaused);assert(played.length,'Onboard STALL recording must actually play');
+ assert(!report.audio.some(a=>a.stats?.radioSourceUrl?.includes('/history/af447/')),'No archival teaching dialogue may play');report.warningAudio=played;
  report.passed=true;
 }catch(error){report.error=error.stack;report.diagnostic=await diagnostic().catch(e=>({error:e.message}));report.state=await snap().catch(()=>null);await release().catch(()=>{});await b.screenshot(out+'/failure.png').catch(()=>{});process.exitCode=1;}
 report.errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||e.method==='Log.entryAdded'&&e.params.entry.level==='error');if(report.errors.length){report.passed=false;process.exitCode=1;}

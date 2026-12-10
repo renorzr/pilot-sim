@@ -13,8 +13,8 @@ import {levelChecks,holdConfiguration} from './missions/runtime.js';
 import { AirplaneLanding, ArrowCounterClockwise, CheckCircle, Play, Warning } from '@phosphor-icons/react';
 import { clamp, KT, NM, PHASES, radioAltitude, thrustDetent, targetSpeed, landingChecks, stepFlaps, toggleGear, toggleAP, toggleApproach, setDetent, setLever, cycleAutoBrake, toggleReverse, beginGoAround, confirmChecklist,toggleAutoThrust,confirmAction } from './flight.js';
 
-function FCUTarget({value,onDecrease,onIncrease,decreaseLabel,increaseLabel}){
- return <div className="fcu-value-control"><output>{value}</output><div className="fcu-step-buttons"><button aria-label={increaseLabel} onClick={onIncrease}>+</button><button aria-label={decreaseLabel} onClick={onDecrease}>−</button></div></div>;
+function FCUTarget({value,onDecrease,onIncrease,decreaseLabel,increaseLabel,disabled=false}){
+ return <div className="fcu-value-control"><output>{value}</output><div className="fcu-step-buttons"><button aria-label={increaseLabel} disabled={disabled} onClick={onIncrease}>+</button><button aria-label={decreaseLabel} disabled={disabled} onClick={onDecrease}>−</button></div></div>;
 }
 
 export function FCU({state:s,onAction,children,physical=false}){
@@ -22,7 +22,7 @@ export function FCU({state:s,onAction,children,physical=false}){
   const change=(key,delta,min,max)=>onAction(f=>{if(f.qf32){if(key==='selectedSpeed'){f.qf32.speedOverride=clamp((f.qf32.speedOverride??f.selectedSpeed)+delta,min,max);f.speedMode='selected';}else if(key==='selectedHeading')f.qf32.headingOverride=((f.qf32.headingOverride??f.selectedHeading)+delta+360)%360;else f.qf32.altitudeOverride=clamp((f.qf32.altitudeOverride??f.selectedAltitude)+delta,1000,12000);return;}f[key]=clamp(f[key]+delta,min,max);if(key==='selectedSpeed')f.speedMode='selected';if(key==='selectedHeading')f.selectedHeading=(f.selectedHeading+360)%360;});
   return <section className={`fcu-panel${physical?' fcu-physical':''}`} style={physical?FCU_STYLES.panel:undefined} aria-label="飞行控制面板 FCU">
     <div className="fcu-target-bank" style={physical?FCU_STYLES.targets:undefined}>
-    <div className="fcu-selection"><button className="fcu-label" onClick={()=>onAction(f=>{f.speedMode=f.speedMode==='managed'?'selected':'managed';if(f.qf32&&f.speedMode==='managed')f.qf32.speedOverride=null;})} title="切换管理 / 选择速度">SPD <small>{s.speedMode==='managed'?'管理':'选择'}</small></button><FCUTarget value={Math.round(targetSpeed(s))} decreaseLabel="目标速度减少" increaseLabel="目标速度增加" onDecrease={()=>change('selectedSpeed',-5,...speedRange)} onIncrease={()=>change('selectedSpeed',5,...speedRange)}/></div>
+    <div className="fcu-selection"><button className="fcu-label" disabled={!!s.af447} onClick={()=>onAction(f=>{f.speedMode=f.speedMode==='managed'?'selected':'managed';if(f.qf32&&f.speedMode==='managed')f.qf32.speedOverride=null;})} title="切换管理 / 选择速度">SPD <small>{s.speedMode==='managed'?'管理':'选择'}</small></button><FCUTarget disabled={!!s.af447} value={s.af447?'---':Math.round(targetSpeed(s))} decreaseLabel="目标速度减少" increaseLabel="目标速度增加" onDecrease={()=>change('selectedSpeed',-5,...speedRange)} onIncrease={()=>change('selectedSpeed',5,...speedRange)}/></div>
     <div className="fcu-selection"><span className="fcu-label">HDG</span><FCUTarget value={Math.round(s.selectedHeading)%360} decreaseLabel="目标航向减少" increaseLabel="目标航向增加" onDecrease={()=>change('selectedHeading',-5,-5,360)} onIncrease={()=>change('selectedHeading',5,-5,360)}/></div>
     <div className="fcu-selection altitude-selection"><span className="fcu-label">ALT <small>MSL</small></span><FCUTarget value={Math.round(selectedAltitudeMSLFt(s))} decreaseLabel="目标高度减少" increaseLabel="目标高度增加" onDecrease={()=>change('selectedAltitude',-500,1000,6000)} onIncrease={()=>change('selectedAltitude',500,1000,6000)}/></div>
     </div><div className="fcu-mode-bank" style={physical?FCU_STYLES.modes:undefined}>

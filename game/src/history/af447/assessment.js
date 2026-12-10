@@ -9,7 +9,7 @@ export function recoveryBounds(s){
 }
 export function recoveryConditions(s){
  const b=recoveryBounds(s),a=s.airData,q=s.af447;
- return{event:q.triggered,sensors:s.airDataSensors.phase==='recovered'&&!s.airDataSensors.disagree,manual:!s.systems.thrustLocked,speed:a.ias*KT>=b.minKt&&a.ias*KT<=b.maxKt,alpha:a.alpha>-.04&&a.alpha<b.alphaMax&&!a.stalled,attitude:Math.abs(s.roll)<=10*RAD&&s.pitch>=-5*RAD&&s.pitch<=10*RAD,vertical:Math.abs(s.verticalSpeed)*FT*60<=500,clearance:s.y>1000/FT,configuration:s.gearPosition<.01&&s.flapPosition<.01,evidence:q.mode!=='challenge'||q.stallSeen&&q.recoverySeen};
+ return{event:q.triggered,manual:!s.systems.thrustLocked,speed:a.ias*KT>=b.minKt&&a.ias*KT<=b.maxKt,alpha:a.alpha>-.04&&a.alpha<b.alphaMax&&!a.stalled,attitude:Math.abs(s.roll)<=10*RAD&&s.pitch>=-5*RAD&&s.pitch<=10*RAD,vertical:Math.abs(s.verticalSpeed)*FT*60<=500,clearance:s.y>1000/FT,configuration:s.gearPosition<.01&&s.flapPosition<.01,evidence:q.mode!=='challenge'||q.stallSeen&&q.recoverySeen};
 }
 export function assessAf447(s,dt){
  const q=s.af447,a=s.airData;

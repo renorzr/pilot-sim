@@ -6,6 +6,7 @@ export function createWeather(options={}){
 }
 // Analytic fields are reproducible at any position/time: no frame-based randomness.
 export function sampleWeather(weather,position,time){
+ time+=weather.timeOffset||0;
  const w=weather.wind,angle=(w.directionDeg-(weather.referenceHeading??270))*RAD,v=w.speedKt/KT;
  const wind={x:-Math.sin(angle)*v,y:w.vertical,z:Math.cos(angle)*v};
  const gust=weather.gust,phase=time*2*Math.PI/Math.max(gust.period,1)+gust.seed;

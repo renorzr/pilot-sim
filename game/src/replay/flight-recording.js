@@ -51,6 +51,7 @@ export class FlightRecording{
  startSegment(s,reason='start'){
   if(this.sealed)return null;
   const segment={id:this.segments.length,airportId:s.airportId||'training',attempt:this.attempt,reason,base:baseState(s),audio:{radio:[],alerts:[],engines:[],qf32:[],envelope:[]},chunks:[],count:0,start:s.time,end:s.time};
+  if(s.af447)segment.af447ChannelVersion=1;
   segment.extraEngineParts=Array.from({length:Math.max(0,(s.engines?.length||0)-2)},(_,i)=>extraEngineFields.map(k=>['engines',String(i+2),k])).flat();
   this.segments.push(segment);this.spans.push({segment:segment.id,until:Infinity});this.previous=null;this.lastTurn=undefined;this.current=segment;this.write(s);return segment;
  }
@@ -139,7 +140,7 @@ export class FlightRecording{
    if(v!==null&&(typeof v!=='number'||Number.isFinite(v)))put(s,parts[i],v);
   });
   if(seg.base.historical||seg.base.qf32||seg.base.sichuan){for(let i=0;i<historyPaths.length;i++){const channel=index=>seg.chunks[Math.floor(index/CHUNK)].history?.[index%CHUNK*historyPaths.length+i];let v=channel(a);v=i>=historyNumeric.length?this.dictionary[v]??null:mix(v,channel(b),u,false);if(v!==null&&historyBooleans.has(historyPaths[i]))v=v==='true';if(v!==null&&v!==undefined&&(typeof v!=='number'||Number.isFinite(v)))put(s,historyParts[i],v);}}
-  if(seg.base.af447){af447Parts.forEach((path,i)=>{
+  if(seg.base.af447){s.airDataSensors={...s.airDataSensors,sources:[]};af447Parts.forEach((path,i)=>{
    const read=index=>seg.chunks[Math.floor(index/CHUNK)].af447?.[index%CHUNK*af447Paths.length+i];
    let v=i<af447Numeric.length?mix(read(a),read(b),u,false):this.dictionary[read(a)]??null;
    if(af447Booleans.has(af447Paths[i])&&v!==null)v=v==='true';

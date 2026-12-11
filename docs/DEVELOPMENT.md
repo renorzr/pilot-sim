@@ -34,6 +34,9 @@ Generated bundles and `public/index.html` are intentionally untracked. The
 existing live server retains historical hashed bundles so already-open browser
 sessions continue to work; they are not needed in a source checkout.
 
+See [test layers, selection, resource validity and timing reports](TESTING.md) for
+quick/domain/changed/full entry points and the unified release gate.
+
 ## Architecture
 
 - `flight.js` orchestrates fixed 100 Hz simulation ticks and public controls.

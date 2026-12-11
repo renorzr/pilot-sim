@@ -1,0 +1,1246 @@
+{
+  "version": 1,
+  "baseline": "296093ebecaf79177a7cbb159d6f359b483140b1",
+  "policy": "No original airport/model/historical parameter matrix removed. AST assertion-site counts do not count runtime loop expansion; the full release executes all original files.",
+  "commandConsolidations": [
+    {
+      "original": "node ../ops/asset-store.mjs pull --offline",
+      "originalReleaseOccurrences": 2,
+      "newOwner": "assets",
+      "assertions": "Unchanged semantic script assertions; execution duplicates are removed by task ID. NYC metadata remains generation, not a read-only check."
+    },
+    {
+      "original": "node ../ops/check-aircraft-liveries.mjs",
+      "originalReleaseOccurrences": 2,
+      "newOwner": "ops/check-aircraft-liveries.mjs",
+      "assertions": "Unchanged semantic script assertions; execution duplicates are removed by task ID. NYC metadata remains generation, not a read-only check."
+    },
+    {
+      "original": "node ../ops/check-pilot-voices.mjs",
+      "originalReleaseOccurrences": 2,
+      "newOwner": "ops/check-pilot-voices.mjs",
+      "assertions": "Unchanged semantic script assertions; execution duplicates are removed by task ID. NYC metadata remains generation, not a read-only check."
+    },
+    {
+      "original": "node ../ops/check-radio-phrases.mjs",
+      "originalReleaseOccurrences": 2,
+      "newOwner": "ops/check-radio-phrases.mjs",
+      "assertions": "Unchanged semantic script assertions; execution duplicates are removed by task ID. NYC metadata remains generation, not a read-only check."
+    },
+    {
+      "original": "node ../ops/check-runway-radio.mjs",
+      "originalReleaseOccurrences": 2,
+      "newOwner": "ops/check-runway-radio.mjs",
+      "assertions": "Unchanged semantic script assertions; execution duplicates are removed by task ID. NYC metadata remains generation, not a read-only check."
+    },
+    {
+      "original": "node ../ops/check-us1549.mjs",
+      "originalReleaseOccurrences": 2,
+      "newOwner": "ops/check-us1549.mjs",
+      "assertions": "Unchanged semantic script assertions; execution duplicates are removed by task ID. NYC metadata remains generation, not a read-only check."
+    },
+    {
+      "original": "node ../ops/check-qf32.mjs",
+      "originalReleaseOccurrences": 2,
+      "newOwner": "ops/check-qf32.mjs",
+      "assertions": "Unchanged semantic script assertions; execution duplicates are removed by task ID. NYC metadata remains generation, not a read-only check."
+    },
+    {
+      "original": "node ../ops/check-af447-assets.mjs",
+      "originalReleaseOccurrences": 2,
+      "newOwner": "ops/check-af447-assets.mjs",
+      "assertions": "Unchanged semantic script assertions; execution duplicates are removed by task ID. NYC metadata remains generation, not a read-only check."
+    },
+    {
+      "original": "node ../ops/check-sichuan.mjs",
+      "originalReleaseOccurrences": 2,
+      "newOwner": "ops/check-sichuan.mjs",
+      "assertions": "Unchanged semantic script assertions; execution duplicates are removed by task ID. NYC metadata remains generation, not a read-only check."
+    },
+    {
+      "original": "node ../ops/check-sichuan-scenery.mjs",
+      "originalReleaseOccurrences": 2,
+      "newOwner": "ops/check-sichuan-scenery.mjs",
+      "assertions": "Unchanged semantic script assertions; execution duplicates are removed by task ID. NYC metadata remains generation, not a read-only check."
+    },
+    {
+      "original": "node ../ops/check-us1549-water.mjs",
+      "originalReleaseOccurrences": 2,
+      "newOwner": "ops/check-us1549-water.mjs",
+      "assertions": "Unchanged semantic script assertions; execution duplicates are removed by task ID. NYC metadata remains generation, not a read-only check."
+    },
+    {
+      "original": "node ../ops/build-nyc-region-metadata.mjs",
+      "originalReleaseOccurrences": 2,
+      "newOwner": "ops/build-nyc-region-metadata.mjs",
+      "assertions": "Unchanged semantic script assertions; execution duplicates are removed by task ID. NYC metadata remains generation, not a read-only check."
+    },
+    {
+      "original": "node ../ops/check-nyc-region.mjs",
+      "originalReleaseOccurrences": 2,
+      "newOwner": "ops/check-nyc-region.mjs",
+      "assertions": "Unchanged semantic script assertions; execution duplicates are removed by task ID. NYC metadata remains generation, not a read-only check."
+    },
+    {
+      "original": "node ../ops/check-lga-data.mjs",
+      "originalReleaseOccurrences": 2,
+      "newOwner": "ops/check-lga-data.mjs",
+      "assertions": "Unchanged semantic script assertions; execution duplicates are removed by task ID. NYC metadata remains generation, not a read-only check."
+    },
+    {
+      "original": "node ../ops/check-rescue-audio.mjs",
+      "originalReleaseOccurrences": 2,
+      "newOwner": "ops/check-rescue-audio.mjs",
+      "assertions": "Unchanged semantic script assertions; execution duplicates are removed by task ID. NYC metadata remains generation, not a read-only check."
+    },
+    {
+      "original": "node ../ops/check-history-opening.mjs",
+      "originalReleaseOccurrences": 2,
+      "newOwner": "ops/check-history-opening.mjs",
+      "assertions": "Unchanged semantic script assertions; execution duplicates are removed by task ID. NYC metadata remains generation, not a read-only check."
+    },
+    {
+      "original": "node ../ops/check-failure-audio.mjs",
+      "originalReleaseOccurrences": 2,
+      "newOwner": "ops/check-failure-audio.mjs",
+      "assertions": "Unchanged semantic script assertions; execution duplicates are removed by task ID. NYC metadata remains generation, not a read-only check."
+    }
+  ],
+  "fileAssertions": [
+    {
+      "original": "game/tests/flight.test.mjs",
+      "owner": "game/tests/flight.test.mjs",
+      "domain": "flight",
+      "originalStaticAssertionSites": 57,
+      "currentStaticAssertionSites": 57,
+      "unchangedAssertionSites": 57,
+      "originalAssertionDigest": "799f2a7d01b082e1e4ec62de7e555eff66aff85983a4ce129f315546243e5c2a",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/altitude.test.mjs",
+      "owner": "game/tests/altitude.test.mjs",
+      "domain": "flight",
+      "originalStaticAssertionSites": 5,
+      "currentStaticAssertionSites": 5,
+      "unchangedAssertionSites": 5,
+      "originalAssertionDigest": "ab8341b1b77cecb9a3301def2cb915de3a62fc531d4419e1392871f3ebd7a4e0",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/approach.test.mjs",
+      "owner": "game/tests/approach.test.mjs",
+      "domain": "flight",
+      "originalStaticAssertionSites": 88,
+      "currentStaticAssertionSites": 88,
+      "unchangedAssertionSites": 88,
+      "originalAssertionDigest": "7e07ca7fd5f05d3d992b7830e807bf2f3f9529e72c1799756551797af93576eb",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/physics.test.mjs",
+      "owner": "game/tests/physics.test.mjs",
+      "domain": "flight",
+      "originalStaticAssertionSites": 55,
+      "currentStaticAssertionSites": 55,
+      "unchangedAssertionSites": 55,
+      "originalAssertionDigest": "ff997265c4779620d04628e42d7cd170cfc61fe4067f4a4a499401a9ddc4a3c7",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/levels.test.mjs",
+      "owner": "game/tests/levels.test.mjs",
+      "domain": "flight",
+      "originalStaticAssertionSites": 130,
+      "currentStaticAssertionSites": 130,
+      "unchangedAssertionSites": 130,
+      "originalAssertionDigest": "1cb3758ce54bd23edef1192b7f40c50911cd69df2122d8e4b5c796134197c378",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/terrain.test.mjs",
+      "owner": "game/tests/terrain.test.mjs",
+      "domain": "flight",
+      "originalStaticAssertionSites": 72,
+      "currentStaticAssertionSites": 72,
+      "unchangedAssertionSites": 72,
+      "originalAssertionDigest": "7dfa14804bf55e565b5de74d32cddf7091339de1cc93c5f7345a3075974d514b",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/terrain-airport-prediction.test.mjs",
+      "owner": "game/tests/terrain-airport-prediction.test.mjs",
+      "domain": "scenery",
+      "originalStaticAssertionSites": 26,
+      "currentStaticAssertionSites": 26,
+      "unchangedAssertionSites": 26,
+      "originalAssertionDigest": "685e256896f2e1b0d70cf42019c64b7c1bea10311c3df96ccc277ebbb8e5b344",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/comms.test.mjs",
+      "owner": "game/tests/comms.test.mjs",
+      "domain": "comms",
+      "originalStaticAssertionSites": 31,
+      "currentStaticAssertionSites": 31,
+      "unchangedAssertionSites": 31,
+      "originalAssertionDigest": "3c2b668530a395c7d05e27b472d3dcb282d1c1bd83f72a884f9f957fecb4ed2e",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/radio-phrases.test.mjs",
+      "owner": "game/tests/radio-phrases.test.mjs",
+      "domain": "comms",
+      "originalStaticAssertionSites": 38,
+      "currentStaticAssertionSites": 38,
+      "unchangedAssertionSites": 38,
+      "originalAssertionDigest": "e8ef55b848e025e999e242fa9bcf5860807681efe0500a558bd988ed096057bd",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/radio-manual-review.test.mjs",
+      "owner": "game/tests/radio-manual-review.test.mjs",
+      "domain": "comms",
+      "originalStaticAssertionSites": 22,
+      "currentStaticAssertionSites": 22,
+      "unchangedAssertionSites": 22,
+      "originalAssertionDigest": "dff9f3bfc04a5acffb29842e91dc6cb674088254f8f50982db398d66c23a4c27",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/multi-runway.test.mjs",
+      "owner": "game/tests/multi-runway.test.mjs",
+      "domain": "flight",
+      "originalStaticAssertionSites": 87,
+      "currentStaticAssertionSites": 87,
+      "unchangedAssertionSites": 87,
+      "originalAssertionDigest": "db57e9b59345cf2f59b128ff3f30ab55e0958706f1f9f31534eedac07e7efaee",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/runway-exit-signs.test.mjs",
+      "owner": "game/tests/runway-exit-signs.test.mjs",
+      "domain": "flight",
+      "originalStaticAssertionSites": 21,
+      "currentStaticAssertionSites": 21,
+      "unchangedAssertionSites": 21,
+      "originalAssertionDigest": "7741ddd211bf1300b524d004476b749fa2b10da0b72903f8bb85a8e9c1062ddd",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/kansai-approach-lights.test.mjs",
+      "owner": "game/tests/kansai-approach-lights.test.mjs",
+      "domain": "scenery",
+      "originalStaticAssertionSites": 45,
+      "currentStaticAssertionSites": 45,
+      "unchangedAssertionSites": 45,
+      "originalAssertionDigest": "bbab16bedb2aa84a99d708546d183392f446f2d38bf2f5f7242781b77f2d0ea9",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/arrival-motion.test.mjs",
+      "owner": "game/tests/arrival-motion.test.mjs",
+      "domain": "flight",
+      "originalStaticAssertionSites": 48,
+      "currentStaticAssertionSites": 48,
+      "unchangedAssertionSites": 48,
+      "originalAssertionDigest": "1bb56f33194890933921fea26b1978c2cf4d67dfec07484a2740aa0e0f947832",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/stall-recovery.test.mjs",
+      "owner": "game/tests/stall-recovery.test.mjs",
+      "domain": "flight",
+      "originalStaticAssertionSites": 65,
+      "currentStaticAssertionSites": 65,
+      "unchangedAssertionSites": 65,
+      "originalAssertionDigest": "7626f7a0213ddfb7da5dffb9b4590ab7107b4037bc753ea47e7d9363fe081f58",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/touch-and-go.test.mjs",
+      "owner": "game/tests/touch-and-go.test.mjs",
+      "domain": "flight",
+      "originalStaticAssertionSites": 58,
+      "currentStaticAssertionSites": 58,
+      "unchangedAssertionSites": 58,
+      "originalAssertionDigest": "1f30d28d4e0b3f9dcd7af092be8734dc862c9f17a68dacefaeacbfcf1bb9fee0",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/emergency-radio.test.mjs",
+      "owner": "game/tests/emergency-radio.test.mjs",
+      "domain": "comms",
+      "originalStaticAssertionSites": 49,
+      "currentStaticAssertionSites": 49,
+      "unchangedAssertionSites": 49,
+      "originalAssertionDigest": "feb2f95b6cc901402cef90047cea203e12063af82dc2cb1107b7b0b7636e9ba1",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/soundscape.test.mjs",
+      "owner": "game/tests/soundscape.test.mjs",
+      "domain": "comms",
+      "originalStaticAssertionSites": 32,
+      "currentStaticAssertionSites": 32,
+      "unchangedAssertionSites": 32,
+      "originalAssertionDigest": "852524e926b5639d89ac70f035484f96e4a928e3eaf29f00e700660f3bc48793",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/i18n.test.mjs",
+      "owner": "game/tests/i18n.test.mjs",
+      "domain": "presentation",
+      "originalStaticAssertionSites": 33,
+      "currentStaticAssertionSites": 33,
+      "unchangedAssertionSites": 33,
+      "originalAssertionDigest": "1baa48d0eef5866f46849e14bd3b73ef836968698443675ee4c06a5dcc5bdc45",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/urls.test.mjs",
+      "owner": "game/tests/urls.test.mjs",
+      "domain": "presentation",
+      "originalStaticAssertionSites": 9,
+      "currentStaticAssertionSites": 9,
+      "unchangedAssertionSites": 9,
+      "originalAssertionDigest": "d9cfd7464ab5d05ad939f62173582188c174406f291e7607792b34d5a724255e",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/airports.test.mjs",
+      "owner": "game/tests/airports.test.mjs",
+      "domain": "scenery",
+      "originalStaticAssertionSites": 51,
+      "currentStaticAssertionSites": 51,
+      "unchangedAssertionSites": 51,
+      "originalAssertionDigest": "7a600575ab12259513ea13668f8eab1d586018b3bf82c516cbcabba7e9e273a4",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/ground.test.mjs",
+      "owner": "game/tests/ground.test.mjs",
+      "domain": "flight",
+      "originalStaticAssertionSites": 84,
+      "currentStaticAssertionSites": 84,
+      "unchangedAssertionSites": 84,
+      "originalAssertionDigest": "6035f3659dfbec7df70b0ad031b65c5bc0c722f0d7faef58ea552c0e7bcbf512",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/airline.test.mjs",
+      "owner": "game/tests/airline.test.mjs",
+      "domain": "flight",
+      "originalStaticAssertionSites": 93,
+      "currentStaticAssertionSites": 93,
+      "unchangedAssertionSites": 93,
+      "originalAssertionDigest": "9f833d423318d94ce0c635a49dba770b90f79a12d5884efb80a46f1829120409",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/departures.test.mjs",
+      "owner": "game/tests/departures.test.mjs",
+      "domain": "flight",
+      "originalStaticAssertionSites": 53,
+      "currentStaticAssertionSites": 53,
+      "unchangedAssertionSites": 53,
+      "originalAssertionDigest": "7fc8774f114fec72ff5cd87f65f6e483de24d5c4e5dc8af746f9c95e8f05d6af",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/changi.test.mjs",
+      "owner": "game/tests/changi.test.mjs",
+      "domain": "scenery",
+      "originalStaticAssertionSites": 34,
+      "currentStaticAssertionSites": 34,
+      "unchangedAssertionSites": 34,
+      "originalAssertionDigest": "1562314d68d524ea199b8adb9aa275569668f6b9fa3d36111aeca0acb0c0317e",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/map-projection.test.mjs",
+      "owner": "game/tests/map-projection.test.mjs",
+      "domain": "scenery",
+      "originalStaticAssertionSites": 16,
+      "currentStaticAssertionSites": 16,
+      "unchangedAssertionSites": 16,
+      "originalAssertionDigest": "139f84b123514aef740071e8379068bb6b9d652c7a98a242097e645a0f5cb3b1",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/airline-planner.test.mjs",
+      "owner": "game/tests/airline-planner.test.mjs",
+      "domain": "flight",
+      "originalStaticAssertionSites": 33,
+      "currentStaticAssertionSites": 33,
+      "unchangedAssertionSites": 33,
+      "originalAssertionDigest": "14a3b2ebe935aa6f306b2e0c5380798514990ff55db095323ada97b24c7ef6da",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/coastal-mask.test.mjs",
+      "owner": "game/tests/coastal-mask.test.mjs",
+      "domain": "scenery",
+      "originalStaticAssertionSites": 3,
+      "currentStaticAssertionSites": 3,
+      "unchangedAssertionSites": 3,
+      "originalAssertionDigest": "7021fa269f77921eb6bcd543abd1b1554a0fb44e556d5a24d9c27e3010f0fffa",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/world-airports.test.mjs",
+      "owner": "game/tests/world-airports.test.mjs",
+      "domain": "scenery",
+      "originalStaticAssertionSites": 50,
+      "currentStaticAssertionSites": 50,
+      "unchangedAssertionSites": 50,
+      "originalAssertionDigest": "337acb9e87d1933590c5778110ecbe353a08f37172235e5871718006be8a4274",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/nyc-region.test.mjs",
+      "owner": "game/tests/nyc-region.test.mjs",
+      "domain": "scenery",
+      "originalStaticAssertionSites": 51,
+      "currentStaticAssertionSites": 51,
+      "unchangedAssertionSites": 51,
+      "originalAssertionDigest": "a607a6da077f9050271432412becf228a38d86e11a509f7e67251a974df55f28",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/new-york-bridge.test.mjs",
+      "owner": "game/tests/new-york-bridge.test.mjs",
+      "domain": "scenery",
+      "originalStaticAssertionSites": 26,
+      "currentStaticAssertionSites": 26,
+      "unchangedAssertionSites": 26,
+      "originalAssertionDigest": "fb03313af1644d733dcb2c83b9ee8c2f957b68da4352b61147d90b7c63aa7557",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/lga.test.mjs",
+      "owner": "game/tests/lga.test.mjs",
+      "domain": "scenery",
+      "originalStaticAssertionSites": 64,
+      "currentStaticAssertionSites": 64,
+      "unchangedAssertionSites": 64,
+      "originalAssertionDigest": "be7e6cd78c9fbbfbf45ed0e11bc26a1fca7f189efcd72557e8c4ab4a924eeaab",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/lga-city.test.mjs",
+      "owner": "game/tests/lga-city.test.mjs",
+      "domain": "scenery",
+      "originalStaticAssertionSites": 2,
+      "currentStaticAssertionSites": 2,
+      "unchangedAssertionSites": 2,
+      "originalAssertionDigest": "1be0d7020e5a3f5e4eae70a3c799c673bbe9b9da16da84d24aab61e19145de56",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/views.test.mjs",
+      "owner": "game/tests/views.test.mjs",
+      "domain": "presentation",
+      "originalStaticAssertionSites": 38,
+      "currentStaticAssertionSites": 38,
+      "unchangedAssertionSites": 38,
+      "originalAssertionDigest": "13d474764adfe27a5a294006c136afbf705857af15bbcc70c811b5ae1783308e",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/airport-presentation.test.mjs",
+      "owner": "game/tests/airport-presentation.test.mjs",
+      "domain": "scenery",
+      "originalStaticAssertionSites": 32,
+      "currentStaticAssertionSites": 32,
+      "unchangedAssertionSites": 32,
+      "originalAssertionDigest": "47407a08194d77c8a859ab8822ea16533efe62e370a94fae0edee1e12588d67e",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/aircraft-visual.test.mjs",
+      "owner": "game/tests/aircraft-visual.test.mjs",
+      "domain": "aircraft",
+      "originalStaticAssertionSites": 34,
+      "currentStaticAssertionSites": 34,
+      "unchangedAssertionSites": 34,
+      "originalAssertionDigest": "8bde24e7eb7ff0ff75d901c8f7f81a27854524be689ebf710885ffa6cda1471f",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/aircraft-livery.test.mjs",
+      "owner": "game/tests/aircraft-livery.test.mjs",
+      "domain": "aircraft",
+      "originalStaticAssertionSites": 64,
+      "currentStaticAssertionSites": 58,
+      "unchangedAssertionSites": 58,
+      "originalAssertionDigest": "0406af08dcec6d206f7f603fb3e76f5dcc27692cb208b6315c845acbe630a1aa",
+      "mapping": "explicit-moves-below"
+    },
+    {
+      "original": "game/tests/aircraft-foundation.test.mjs",
+      "owner": "game/tests/aircraft-foundation.test.mjs",
+      "domain": "aircraft",
+      "originalStaticAssertionSites": 46,
+      "currentStaticAssertionSites": 46,
+      "unchangedAssertionSites": 46,
+      "originalAssertionDigest": "987ead90b0901ae7f8f3d4efca4907dc56a2263729851effec6f5d679cbda395",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/airline-aircraft.test.mjs",
+      "owner": "game/tests/airline-aircraft.test.mjs",
+      "domain": "aircraft",
+      "originalStaticAssertionSites": 61,
+      "currentStaticAssertionSites": 61,
+      "unchangedAssertionSites": 61,
+      "originalAssertionDigest": "fc68ef7f97468d793a136efa1ec3123f6934985463dfcfd705bb3ff7372bacd4",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/shanghai.test.mjs",
+      "owner": "game/tests/shanghai.test.mjs",
+      "domain": "scenery",
+      "originalStaticAssertionSites": 41,
+      "currentStaticAssertionSites": 41,
+      "unchangedAssertionSites": 41,
+      "originalAssertionDigest": "74c1c3827a9ed4f8ecb33344381112cf875d77e60a2d77bfd2087e90428e307b",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/shanghai-height-data.test.mjs",
+      "owner": "game/tests/shanghai-height-data.test.mjs",
+      "domain": "scenery",
+      "originalStaticAssertionSites": 12,
+      "currentStaticAssertionSites": 12,
+      "unchangedAssertionSites": 12,
+      "originalAssertionDigest": "0fbc9ce585f5369993a9fa0ede62e3cf16b3267136e52b92cf92ba9e32121798",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/shanghai-landmarks.test.mjs",
+      "owner": "game/tests/shanghai-landmarks.test.mjs",
+      "domain": "scenery",
+      "originalStaticAssertionSites": 34,
+      "currentStaticAssertionSites": 34,
+      "unchangedAssertionSites": 34,
+      "originalAssertionDigest": "840c150825ad2c3e6904d7ae185dc18cd178f6318a3b37c84dd1587f8d51f71a",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/pudong-ground.test.mjs",
+      "owner": "game/tests/pudong-ground.test.mjs",
+      "domain": "scenery",
+      "originalStaticAssertionSites": 17,
+      "currentStaticAssertionSites": 17,
+      "unchangedAssertionSites": 17,
+      "originalAssertionDigest": "6a839077946c765346aff916bcf0b878de5594e9bb3fd30e6df1573722197ee5",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/a380.test.mjs",
+      "owner": "game/tests/a380.test.mjs",
+      "domain": "aircraft",
+      "originalStaticAssertionSites": 74,
+      "currentStaticAssertionSites": 74,
+      "unchangedAssertionSites": 74,
+      "originalAssertionDigest": "e4c86a93a77a32499295150db03b1cdcd6b46a05a84b8a0ae2cf4c1149e60a15",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/lax-city.test.mjs",
+      "owner": "game/tests/lax-city.test.mjs",
+      "domain": "scenery",
+      "originalStaticAssertionSites": 203,
+      "currentStaticAssertionSites": 203,
+      "unchangedAssertionSites": 203,
+      "originalAssertionDigest": "08fbd6579515779af86256d986c3aeab4c587778d673f14bc229d64fe3b6b656",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/xiaoshan-city.test.mjs",
+      "owner": "game/tests/xiaoshan-city.test.mjs",
+      "domain": "scenery",
+      "originalStaticAssertionSites": 73,
+      "currentStaticAssertionSites": 73,
+      "unchangedAssertionSites": 73,
+      "originalAssertionDigest": "cb5cc8c7c98fb496be5c8fdc467c37ada27158d0c01ad6e0f34fc93724b3c2aa",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/changi-city.test.mjs",
+      "owner": "game/tests/changi-city.test.mjs",
+      "domain": "scenery",
+      "originalStaticAssertionSites": 50,
+      "currentStaticAssertionSites": 50,
+      "unchangedAssertionSites": 50,
+      "originalAssertionDigest": "b0f7c174a8806cd3689eb2dc8f89d1959e0b8fdc231e2684c4b573fc5e871e2c",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/jfk-city.test.mjs",
+      "owner": "game/tests/jfk-city.test.mjs",
+      "domain": "scenery",
+      "originalStaticAssertionSites": 56,
+      "currentStaticAssertionSites": 56,
+      "unchangedAssertionSites": 56,
+      "originalAssertionDigest": "9f851c9cc13fc14f60e30d3d86710766eff26e2420552a0a0b80a027604b5306",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/button-interactions.test.mjs",
+      "owner": "game/tests/button-interactions.test.mjs",
+      "domain": "presentation",
+      "originalStaticAssertionSites": 13,
+      "currentStaticAssertionSites": 13,
+      "unchangedAssertionSites": 13,
+      "originalAssertionDigest": "a5b893a9600454ee95f3d1f3f3d51f97afb42d843a8f966fb856045ded966c61",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/time-acceleration.test.mjs",
+      "owner": "game/tests/time-acceleration.test.mjs",
+      "domain": "flight",
+      "originalStaticAssertionSites": 5,
+      "currentStaticAssertionSites": 5,
+      "unchangedAssertionSites": 5,
+      "originalAssertionDigest": "ffc7d209c2498156e5299ac0fdae8eef723bf28f2806bd0507ff5efd0a2f7bc0",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/frame-loop.test.mjs",
+      "owner": "game/tests/frame-loop.test.mjs",
+      "domain": "presentation",
+      "originalStaticAssertionSites": 19,
+      "currentStaticAssertionSites": 19,
+      "unchangedAssertionSites": 19,
+      "originalAssertionDigest": "d08ffa4c08cfd33f1974429636480e92f50ff5c1bc946fda46cab11cb645e3e3",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/runway-taxi-markings.test.mjs",
+      "owner": "game/tests/runway-taxi-markings.test.mjs",
+      "domain": "flight",
+      "originalStaticAssertionSites": 14,
+      "currentStaticAssertionSites": 14,
+      "unchangedAssertionSites": 14,
+      "originalAssertionDigest": "0ba72d3b75450b8b7252ec64c3ec4c24555c88f3377bcd12de2ca5e013ccd38f",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/taxi-speed.test.mjs",
+      "owner": "game/tests/taxi-speed.test.mjs",
+      "domain": "flight",
+      "originalStaticAssertionSites": 16,
+      "currentStaticAssertionSites": 16,
+      "unchangedAssertionSites": 16,
+      "originalAssertionDigest": "d40bafeef76e9c58348d66308f65b6387df44c9a1fef705832c0d303237859cb",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/navigation-turns.test.mjs",
+      "owner": "game/tests/navigation-turns.test.mjs",
+      "domain": "flight",
+      "originalStaticAssertionSites": 18,
+      "currentStaticAssertionSites": 18,
+      "unchangedAssertionSites": 18,
+      "originalAssertionDigest": "22fbe11e587e3b7899aa68af6a34e72d0a1240a713e066679795cb75f4d354f8",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/loading-progress.test.mjs",
+      "owner": "game/tests/loading-progress.test.mjs",
+      "domain": "presentation",
+      "originalStaticAssertionSites": 27,
+      "currentStaticAssertionSites": 27,
+      "unchangedAssertionSites": 27,
+      "originalAssertionDigest": "fc5213416130eeaa4c8ae25e227e307a889000a3830650e345c76ced2158b8ea",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/city-persistent-cache.test.mjs",
+      "owner": "game/tests/city-persistent-cache.test.mjs",
+      "domain": "scenery",
+      "originalStaticAssertionSites": 29,
+      "currentStaticAssertionSites": 29,
+      "unchangedAssertionSites": 29,
+      "originalAssertionDigest": "be12b4c9084e6fa9d586669fe9771b2381f2047cd2065dbc5f3c6de35ca04aa2",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/journey.test.mjs",
+      "owner": "game/tests/journey.test.mjs",
+      "domain": "flight",
+      "originalStaticAssertionSites": 82,
+      "currentStaticAssertionSites": 82,
+      "unchangedAssertionSites": 80,
+      "originalAssertionDigest": "bba13438cca9ea4be7902ced036d01ee2064494406c2c6965a9eaa46b9e66798",
+      "mapping": "explicit-moves-below"
+    },
+    {
+      "original": "game/tests/asset-store.test.mjs",
+      "owner": "game/tests/asset-store.test.mjs",
+      "domain": "flight",
+      "originalStaticAssertionSites": 30,
+      "currentStaticAssertionSites": 50,
+      "unchangedAssertionSites": 30,
+      "originalAssertionDigest": "490dea1186abacfa25f1d44600fe164ffcdf6e7af0fc11025ed4752850baccb1",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/kansai-city.test.mjs",
+      "owner": "game/tests/kansai-city.test.mjs",
+      "domain": "scenery",
+      "originalStaticAssertionSites": 58,
+      "currentStaticAssertionSites": 58,
+      "unchangedAssertionSites": 58,
+      "originalAssertionDigest": "036e7f79c4f822791340f316ef15e8c5257639044191a697e5ab8f9436e17d84",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/route-protection.test.mjs",
+      "owner": "game/tests/route-protection.test.mjs",
+      "domain": "flight",
+      "originalStaticAssertionSites": 42,
+      "currentStaticAssertionSites": 42,
+      "unchangedAssertionSites": 42,
+      "originalAssertionDigest": "73fdd95be4007631dad5854aa83fe6abd862da7ac80392a7269a800c8fed762b",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/auto-cruise.test.mjs",
+      "owner": "game/tests/auto-cruise.test.mjs",
+      "domain": "flight",
+      "originalStaticAssertionSites": 44,
+      "currentStaticAssertionSites": 44,
+      "unchangedAssertionSites": 44,
+      "originalAssertionDigest": "2a83cafc27586ac89ecd3f441d33d2f22825d2ee32a5514f0184577a90070225",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/continuous-flight.test.mjs",
+      "owner": "game/tests/continuous-flight.test.mjs",
+      "domain": "flight",
+      "originalStaticAssertionSites": 64,
+      "currentStaticAssertionSites": 64,
+      "unchangedAssertionSites": 64,
+      "originalAssertionDigest": "24e4dc0e18d14d6b20cb2c36fbfa504ab4b450b6a84bf6f094f1c40facc64f1e",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/cruise-transition.test.mjs",
+      "owner": "game/tests/cruise-transition.test.mjs",
+      "domain": "flight",
+      "originalStaticAssertionSites": 106,
+      "currentStaticAssertionSites": 106,
+      "unchangedAssertionSites": 106,
+      "originalAssertionDigest": "62dcd7d29580ccfbffb669e73da1405a4aba4d9f25462cbc38515926c93300b3",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/destination-preparation.test.mjs",
+      "owner": "game/tests/destination-preparation.test.mjs",
+      "domain": "flight",
+      "originalStaticAssertionSites": 24,
+      "currentStaticAssertionSites": 24,
+      "unchangedAssertionSites": 24,
+      "originalAssertionDigest": "91abb3cdde55d589469a10ac6c8b41e8f394e62ec53669056d5afc0a6a23472d",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/daxing-city.test.mjs",
+      "owner": "game/tests/daxing-city.test.mjs",
+      "domain": "scenery",
+      "originalStaticAssertionSites": 54,
+      "currentStaticAssertionSites": 54,
+      "unchangedAssertionSites": 54,
+      "originalAssertionDigest": "974e82a22ac7ad61ed874fbdebf57817af377850fec6e0d0eee39aef1797141a",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/shuangliu.test.mjs",
+      "owner": "game/tests/shuangliu.test.mjs",
+      "domain": "scenery",
+      "originalStaticAssertionSites": 36,
+      "currentStaticAssertionSites": 36,
+      "unchangedAssertionSites": 36,
+      "originalAssertionDigest": "23fa0bf135110b80274d03a6d29c981b3fa1c2f96525f27c023de0cb44925e57",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/shuangliu-city.test.mjs",
+      "owner": "game/tests/shuangliu-city.test.mjs",
+      "domain": "scenery",
+      "originalStaticAssertionSites": 54,
+      "currentStaticAssertionSites": 54,
+      "unchangedAssertionSites": 54,
+      "originalAssertionDigest": "525c8d6b2efd4c1156d81fcf2562c3904c1e2bd72d1a7c0902ddd240a073a2f0",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/pilot-voices.test.mjs",
+      "owner": "game/tests/pilot-voices.test.mjs",
+      "domain": "comms",
+      "originalStaticAssertionSites": 73,
+      "currentStaticAssertionSites": 77,
+      "unchangedAssertionSites": 73,
+      "originalAssertionDigest": "aeb397c43e842a4959bab0e5dd0455916eb36e5706076bc7f1a84fbefead5068",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/woodlands.test.mjs",
+      "owner": "game/tests/woodlands.test.mjs",
+      "domain": "scenery",
+      "originalStaticAssertionSites": 56,
+      "currentStaticAssertionSites": 56,
+      "unchangedAssertionSites": 56,
+      "originalAssertionDigest": "af38118803d2cd6bb5ed26dd798c604d9dd8a0f2007ff5ee05996a822e9d94ac",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/road-traffic.test.mjs",
+      "owner": "game/tests/road-traffic.test.mjs",
+      "domain": "scenery",
+      "originalStaticAssertionSites": 97,
+      "currentStaticAssertionSites": 97,
+      "unchangedAssertionSites": 97,
+      "originalAssertionDigest": "e02de825d55a7f427f7bd95f3e3e46c191eeef4c1946cade38f3119b7b2bb8f2",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/airport-traffic.test.mjs",
+      "owner": "game/tests/airport-traffic.test.mjs",
+      "domain": "scenery",
+      "originalStaticAssertionSites": 17,
+      "currentStaticAssertionSites": 17,
+      "unchangedAssertionSites": 17,
+      "originalAssertionDigest": "0e1934280986e09aeb6f4fd54fe68f286de772b15ecf6212426bc84b6306bafd",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/regional-traffic.test.mjs",
+      "owner": "game/tests/regional-traffic.test.mjs",
+      "domain": "scenery",
+      "originalStaticAssertionSites": 56,
+      "currentStaticAssertionSites": 56,
+      "unchangedAssertionSites": 56,
+      "originalAssertionDigest": "443949bc4504fd683c24edd77d44f638efcb087bf443c42bb60a39434126ed0e",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/replay.test.mjs",
+      "owner": "game/tests/replay.test.mjs",
+      "domain": "presentation",
+      "originalStaticAssertionSites": 126,
+      "currentStaticAssertionSites": 126,
+      "unchangedAssertionSites": 126,
+      "originalAssertionDigest": "0716e3cb2eb2cf1a7c15f6b3117a588d914555ac3f91e002d6289ba92bb54a72",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/shot-director.test.mjs",
+      "owner": "game/tests/shot-director.test.mjs",
+      "domain": "presentation",
+      "originalStaticAssertionSites": 94,
+      "currentStaticAssertionSites": 94,
+      "unchangedAssertionSites": 94,
+      "originalAssertionDigest": "dd7224246cafc49e6abbe140ba0eafa910c89cae28095bae83ff7b5a573fd8c7",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/setting-shots.test.mjs",
+      "owner": "game/tests/setting-shots.test.mjs",
+      "domain": "presentation",
+      "originalStaticAssertionSites": 59,
+      "currentStaticAssertionSites": 59,
+      "unchangedAssertionSites": 59,
+      "originalAssertionDigest": "8d0fbab7cc5766c6531e81658a17b6d31f74d880c2442a866381e4229e67b385",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/replay-selection.test.mjs",
+      "owner": "game/tests/replay-selection.test.mjs",
+      "domain": "presentation",
+      "originalStaticAssertionSites": 38,
+      "currentStaticAssertionSites": 38,
+      "unchangedAssertionSites": 38,
+      "originalAssertionDigest": "840ce0b7c2e8a404e4e64fe1f082755ffee1527dd30c11494ce7c2b9d5b26c54",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/qf32.test.mjs",
+      "owner": "game/tests/qf32.test.mjs",
+      "domain": "history",
+      "originalStaticAssertionSites": 86,
+      "currentStaticAssertionSites": 86,
+      "unchangedAssertionSites": 86,
+      "originalAssertionDigest": "5790eb498607feeb5ddaa1b6129490c926c312bbcf0079216afa057129584ceb",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/sichuan.test.mjs",
+      "owner": "game/tests/sichuan.test.mjs",
+      "domain": "history",
+      "originalStaticAssertionSites": 220,
+      "currentStaticAssertionSites": 220,
+      "unchangedAssertionSites": 220,
+      "originalAssertionDigest": "f47db12d01dabe433afe7d8c2da93289880b8ad6436d58d5ce1e6416169a4d58",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/sichuan-survival.test.mjs",
+      "owner": "game/tests/sichuan-survival.test.mjs",
+      "domain": "history",
+      "originalStaticAssertionSites": 66,
+      "currentStaticAssertionSites": 66,
+      "unchangedAssertionSites": 66,
+      "originalAssertionDigest": "2825e9b25ceef6284a2f40e2d265ea8a06851ca1334b6bdbc8aae85ffd64654e",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/sichuan-difficulty.test.mjs",
+      "owner": "game/tests/sichuan-difficulty.test.mjs",
+      "domain": "history",
+      "originalStaticAssertionSites": 52,
+      "currentStaticAssertionSites": 52,
+      "unchangedAssertionSites": 52,
+      "originalAssertionDigest": "1c680cdeabfce343dbdc1b8515ec28d53e0e49d72c4e8208c05d4b81df505aa1",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/sichuan-scenery.test.mjs",
+      "owner": "game/tests/sichuan-scenery.test.mjs",
+      "domain": "history",
+      "originalStaticAssertionSites": 21,
+      "currentStaticAssertionSites": 21,
+      "unchangedAssertionSites": 21,
+      "originalAssertionDigest": "2844b375c894cee05e4d275ecab23b26afec4465fc5da3c891d1237979c17c09",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/sichuan-balance.test.mjs",
+      "owner": "game/tests/sichuan-balance.test.mjs",
+      "domain": "history",
+      "originalStaticAssertionSites": 20,
+      "currentStaticAssertionSites": 20,
+      "unchangedAssertionSites": 20,
+      "originalAssertionDigest": "fc7c199480d632438c544868fb7f17eb37012757f02864c3a21b842c950eba8f",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/sichuan-intro.test.mjs",
+      "owner": "game/tests/sichuan-intro.test.mjs",
+      "domain": "history",
+      "originalStaticAssertionSites": 30,
+      "currentStaticAssertionSites": 30,
+      "unchangedAssertionSites": 30,
+      "originalAssertionDigest": "839db6a05994dba124f43723e127fbcd21c92d3f2e5048b2c865dab5ae4ea287",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/us1549.test.mjs",
+      "owner": "game/tests/us1549.test.mjs",
+      "domain": "history",
+      "originalStaticAssertionSites": 144,
+      "currentStaticAssertionSites": 144,
+      "unchangedAssertionSites": 144,
+      "originalAssertionDigest": "aac3ea3770516a3a366b29558aac4799a309696e5bcb4c4bc26fdd2fbb53fb07",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/us1549-experience.test.mjs",
+      "owner": "game/tests/us1549-experience.test.mjs",
+      "domain": "history",
+      "originalStaticAssertionSites": 78,
+      "currentStaticAssertionSites": 78,
+      "unchangedAssertionSites": 78,
+      "originalAssertionDigest": "4665c9a3646e28be1b9132ebfdbed2d054890d83611e52cee499fc563b773bf3",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/us1549-tuning.test.mjs",
+      "owner": "game/tests/us1549-tuning.test.mjs",
+      "domain": "history",
+      "originalStaticAssertionSites": 54,
+      "currentStaticAssertionSites": 54,
+      "unchangedAssertionSites": 54,
+      "originalAssertionDigest": "d9c56d7587d290d67a731bc05c61f1c7af11b623aea184c4b20dc8431b4c208c",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/us1549-decisions.test.mjs",
+      "owner": "game/tests/us1549-decisions.test.mjs",
+      "domain": "history",
+      "originalStaticAssertionSites": 100,
+      "currentStaticAssertionSites": 100,
+      "unchangedAssertionSites": 100,
+      "originalAssertionDigest": "58a566501c9e13ddf2a02ab42bb02bec185f9ebd19b35a5eb7d9a8821ae294b9",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/ditching-guide.test.mjs",
+      "owner": "game/tests/ditching-guide.test.mjs",
+      "domain": "history",
+      "originalStaticAssertionSites": 49,
+      "currentStaticAssertionSites": 49,
+      "unchangedAssertionSites": 49,
+      "originalAssertionDigest": "1e4fcfb460607224f1d08c13c864e76ec3a62bd5e40ea4f9eaf181080bb2d264",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/failure-presentation.test.mjs",
+      "owner": "game/tests/failure-presentation.test.mjs",
+      "domain": "history",
+      "originalStaticAssertionSites": 64,
+      "currentStaticAssertionSites": 64,
+      "unchangedAssertionSites": 64,
+      "originalAssertionDigest": "0e9d5de529a8d0b449fd8d94c412237044007a2812c0544704546ce791e356ca",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/failure-audio.test.mjs",
+      "owner": "game/tests/failure-audio.test.mjs",
+      "domain": "history",
+      "originalStaticAssertionSites": 16,
+      "currentStaticAssertionSites": 16,
+      "unchangedAssertionSites": 16,
+      "originalAssertionDigest": "39645bb9769560fa8c459a894fd790d5cffb684447cf274784157afc3805000e",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/rescue-media.test.mjs",
+      "owner": "game/tests/rescue-media.test.mjs",
+      "domain": "history",
+      "originalStaticAssertionSites": 39,
+      "currentStaticAssertionSites": 39,
+      "unchangedAssertionSites": 39,
+      "originalAssertionDigest": "1df4e08a83ed1c08c8d0157193cdabe936103456a4aab4aa31e84f4f19413910",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/history-opening.test.mjs",
+      "owner": "game/tests/history-opening.test.mjs",
+      "domain": "history",
+      "originalStaticAssertionSites": 43,
+      "currentStaticAssertionSites": 43,
+      "unchangedAssertionSites": 43,
+      "originalAssertionDigest": "23ec8cfd6a3f1db91a3a3cef5ac81cc01a7d4e92a6d78700937f5377343e44a9",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/alerts-replay.test.mjs",
+      "owner": "game/tests/alerts-replay.test.mjs",
+      "domain": "presentation",
+      "originalStaticAssertionSites": 47,
+      "currentStaticAssertionSites": 47,
+      "unchangedAssertionSites": 47,
+      "originalAssertionDigest": "73d2df125149591f3dfec0fb15290234d83cc6446ce864931c116d4ee084f329",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/flight-envelope.test.mjs",
+      "owner": "game/tests/flight-envelope.test.mjs",
+      "domain": "flight",
+      "originalStaticAssertionSites": 95,
+      "currentStaticAssertionSites": 95,
+      "unchangedAssertionSites": 95,
+      "originalAssertionDigest": "36769b38c358ce9c62ccf667325a3953e43deb58e312b06c7cd1575e1b1f2848",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/water-wake.test.mjs",
+      "owner": "game/tests/water-wake.test.mjs",
+      "domain": "flight",
+      "originalStaticAssertionSites": 38,
+      "currentStaticAssertionSites": 38,
+      "unchangedAssertionSites": 38,
+      "originalAssertionDigest": "532b6ee3ead3e4eddb32d13429805519905529437edc39a4d4f1766e46890235",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/af447.test.mjs",
+      "owner": "game/tests/af447.test.mjs",
+      "domain": "history",
+      "originalStaticAssertionSites": 73,
+      "currentStaticAssertionSites": 73,
+      "unchangedAssertionSites": 73,
+      "originalAssertionDigest": "df104ea7156d7a7bcb49ed35cff6e349cc1f99539662aa16c4b5d202a329d656",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/af447-recovery.test.mjs",
+      "owner": "game/tests/af447-recovery.test.mjs",
+      "domain": "history",
+      "originalStaticAssertionSites": 17,
+      "currentStaticAssertionSites": 17,
+      "unchangedAssertionSites": 17,
+      "originalAssertionDigest": "2ec8480a00fcdb7cdb5b7c183ef83d1e487e5ce12cb211ecf8bc69dc50dee91b",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/af447-progress.test.mjs",
+      "owner": "game/tests/af447-progress.test.mjs",
+      "domain": "history",
+      "originalStaticAssertionSites": 8,
+      "currentStaticAssertionSites": 8,
+      "unchangedAssertionSites": 8,
+      "originalAssertionDigest": "588ae58428728fc144643e26f15664e08f8dfdddd18be8e3a66905084ec93307",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/af447-media.test.mjs",
+      "owner": "game/tests/af447-media.test.mjs",
+      "domain": "history",
+      "originalStaticAssertionSites": 19,
+      "currentStaticAssertionSites": 19,
+      "unchangedAssertionSites": 19,
+      "originalAssertionDigest": "2bcbaeac3261133df8ff2c43b0ca63ce57b5f1c305c82d0fc05c1c6e11773f56",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/af447-v2.test.mjs",
+      "owner": "game/tests/af447-v2.test.mjs",
+      "domain": "history",
+      "originalStaticAssertionSites": 68,
+      "currentStaticAssertionSites": 68,
+      "unchangedAssertionSites": 68,
+      "originalAssertionDigest": "acb0c1655eca40492977264e5931e0287bc41316805730264687ee567aec79e7",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    },
+    {
+      "original": "game/tests/sites-worker.test.mjs",
+      "owner": "game/tests/sites-worker.test.mjs",
+      "domain": "hosting",
+      "originalStaticAssertionSites": 6,
+      "currentStaticAssertionSites": 6,
+      "unchangedAssertionSites": 6,
+      "originalAssertionDigest": "6fa7b0c54cf31b5b0034a6ebd808f4adc348c7061c3125b5c91fc8b3a0e60005",
+      "mapping": "same AST assertions; original runtime parameter loops retained"
+    }
+  ],
+  "explicitAssertionMoves": [
+    {
+      "file": "game/tests/aircraft-livery.test.mjs",
+      "assertions": [
+        {
+          "line": 63,
+          "expression": "assert.equal(b.length,t.bytes)",
+          "identity": "d2b2207804864faedcb2dcafb9e92332fff8b127637c5af1b30023c786fd42f4"
+        },
+        {
+          "line": 63,
+          "expression": "assert.equal(createHash('sha256').update(b).digest('hex'),t.sha256)",
+          "identity": "55ab3a501515965e49f3ce522952a62583c67fdec26ecd1da16b54d0680b3c9e"
+        },
+        {
+          "line": 64,
+          "expression": "assert.deepEqual([...b.subarray(0,12)],[171,75,84,88,32,50,48,187,13,10,26,10])",
+          "identity": "b014d565d8dd72cb544df06323f65d54199ab48a2f7c13a4d7d6a95b40119aa0"
+        },
+        {
+          "line": 64,
+          "expression": "assert.equal(b.readUInt32LE(20),+size)",
+          "identity": "0853f94ee41aadca1626587a9cb6231e3a5e0c3c61b02409868b25f872d93a4d"
+        },
+        {
+          "line": 64,
+          "expression": "assert.equal(b.readUInt32LE(24),+size)",
+          "identity": "537b3f72be20552834f959dab7e999ffb3316cc254d2932f0b222dbea4843c84"
+        },
+        {
+          "line": 64,
+          "expression": "assert.equal(b.readUInt32LE(40),Math.log2(+size)+1)",
+          "identity": "4199b35cc53fc2124dc6e614ad67bfad9247181247666c01df74131f7cec7381"
+        }
+      ],
+      "destination": "ops/check-aircraft-liveries.mjs -> ops/lib/aircraft-atlas-validation.mjs. All six exact published-byte/format assertions are executed for every catalog/version by preflight; runtime bindings/sizing stay in this file. New defect-injection tests cover each pure validation failure."
+    },
+    {
+      "file": "game/tests/journey.test.mjs",
+      "assertions": [
+        {
+          "line": 49,
+          "expression": "assert.deepEqual({x:s.x,z:s.z},initial)",
+          "identity": "02417cb5056a71afb44892f16a01e5fdc97b51368f4b2f2fe68476d4fa5f8998"
+        },
+        {
+          "line": 81,
+          "expression": "assert(!skipTaxiIn(s))",
+          "identity": "0344497828852d353ed910b5d61d22ee600d67f3f5a982e78ceeebdbfd4395fa"
+        }
+      ],
+      "destination": "Same initial rejection and pose assertions now use initialFlight, keeping s for the independent cloned, actually integrated arrival state. Every original predicate is retained with this variable rename."
+    }
+  ],
+  "distinctChecksRetained": [
+    {
+      "owners": [
+        "ops/check-pilot-voices.mjs",
+        "game/tests/pilot-voices.test.mjs"
+      ],
+      "why": "Pack text/role/provider/duration/content identity differs from runtime language switching, voice selection, retries, black-hold dialogue, live playback and whole-departure casting."
+    },
+    {
+      "owners": [
+        "ops/check-qf32.mjs",
+        "game/tests/qf32.test.mjs"
+      ],
+      "why": "Original media source/cast identity differs from flight decision, seed, damage, checkpoint and integrated outcome coverage."
+    },
+    {
+      "owners": [
+        "ops/check-aircraft-liveries.mjs",
+        "game/tests/aircraft-livery.test.mjs",
+        "game/tests/aircraft-foundation.test.mjs"
+      ],
+      "why": "Published bytes, authored geometry/UV, runtime renderer bindings/disposal and numerical trajectories have independent predicates."
+    },
+    {
+      "owners": [
+        "game/tests/airline-aircraft.test.mjs",
+        "game/tests/world-airports.test.mjs",
+        "game/tests/continuous-flight.test.mjs"
+      ],
+      "why": "Model mass/system/identity matrix, airport/route matrix and uninterrupted spherical navigation are different paths and remain complete."
+    }
+  ],
+  "scenarioReuse": [
+    {
+      "owner": "game/tests/pilot-voices.test.mjs",
+      "preserved": "Five independently integrated complete-cast departure prefixes; all20 presentation pairs, retry/go-around/language/playback checks.",
+      "reuse": "Only identical cast options share a worker-local frozen eligible-cruise prefix."
+    },
+    {
+      "owner": "game/tests/airline.test.mjs",
+      "preserved": "Both complete city flights and every skip/precondition/failure/preview assertion.",
+      "reuse": "Capture eligible-cruise during the complete flight and clone it for three later skip-only cases."
+    },
+    {
+      "owner": "game/tests/continuous-flight.test.mjs",
+      "preserved": "All three uninterrupted routes and their genuine gates, physical distances and parking; blocked-arrival/holding remains independently flown.",
+      "reuse": "Capture terminal-ready and 50-km enroute prefixes during actual complete integration; later transition-only tests clone them."
+    },
+    {
+      "owner": "game/tests/journey.test.mjs",
+      "preserved": "All ten actual manual-arrival taxi routes, initial rejected skips, failures/retry/scoring and monitor boundaries.",
+      "reuse": "Clone the physically obtained first-arrival prefix for subsequent runway-exit skip and isolated speed-monitor checks."
+    }
+  ],
+  "newContractTests": [
+    "game/tests/asset-store.test.mjs",
+    "game/tests/integrated-fixtures.test.mjs",
+    "ops/tests/test-orchestration.test.mjs"
+  ],
+  "failureInjection": [
+    "same-length asset edit with restored mtime",
+    "missing/truncated/replaced file",
+    "cache-object corruption",
+    "leaf and parent symlink redirect",
+    "failed validation followed by repair",
+    "source/env/output mutation",
+    "each consolidated atlas predicate",
+    "unknown/unregistered/deleted/renamed dependency",
+    "task cycle and failure propagation",
+    "real child assertion failure and per-file global isolation"
+  ]
+}

@@ -11,8 +11,13 @@ import {pilotInput} from './pilot.mjs';
 import {groundPilot} from './ground-pilot.mjs';
 import {RAD,wrap,KT} from '../src/sim/constants.js';
 import {t} from '../src/i18n/index.js';
+import {IntegratedFixtures} from './helpers/integrated-fixtures.mjs';
+const landedFixtures=new IntegratedFixtures();
+const landedSpec={scenario:'pkx-hgh-first-arrival-v1',aircraft:'a320',runway:'mission-default',dt:.02,driver:'pilotInput/skip-true',weather:'mission-default',seed:'mission-default',faults:'none',voices:['e','g','g']};
+const routeFlight=id=>createFlight(null,{levelId:id,pilotVoice:'e',towerVoice:'g',destinationTowerVoice:'g'});
+const landedFlight=()=>landedFixtures.get(landedSpec,()=>until(routeFlight('pkx-hgh'),s=>s.ground?.arrival));
 import {updateTaxiSpeed} from '../src/missions/taxi-speed.js';
-function until(s,condition,input=pilotInput,max=2400){for(let i=0;i<max*50&&!s.result&&!condition(s);i++)advanceFlight(s,input(s),.02);assert(condition(s),JSON.stringify({result:s.result,phase:s.airline.phase,ground:s.ground,x:s.x,z:s.z}));return s;}
+function until(s,condition,input=pilotInput,max=2400){let captured=landedFixtures.states.has(landedFixtures.key(landedSpec));for(let i=0;i<max*50&&!s.result&&!condition(s);i++){if(!captured&&s.levelId==='pkx-hgh'&&s.ground?.arrival){landedFixtures.remember(landedSpec,s);captured=true;}advanceFlight(s,input(s),.02);}assert(condition(s),JSON.stringify({result:s.result,phase:s.airline.phase,ground:s.ground,x:s.x,z:s.z}));return s;}
 test('all routes use airport initial departures and enter arrival from the origin radial',()=>{
  for(const l of AIRLINE_ROUTES){const d=departureNavigation(l.origin,l.destination),a=arrivalNavigation(l.origin,l.destination),rw=runwayOf(l.destination);
   assert(Math.abs(wrap((d.cityCourse-cityBearing(l.origin,l.destination))*RAD))<1e-10);
@@ -38,7 +43,7 @@ test('ignoring the departure turn produces an observed ATC route deviation',()=>
 });
 for(const airport of AIRPORTS)test(`${airport.id}: physical landing, runway exit and full manual taxi finish at its actual stand`,()=>{
  const origin=airport.id==='daxing'?'xiaoshan':'daxing',id=AIRLINE_ROUTES.find(l=>l.origin===origin&&l.destination===airport.id).id;
- const s=createFlight(null,{levelId:id}),stages=new Set();let landing=null;
+ const s=routeFlight(id),stages=new Set();let landing=null;
  until(s,s=>!!s.result,s=>{stages.add(s.ground?.stage);if(s.ground?.arrival){landing??=structuredClone(s.airline.landingEvidence);return groundPilot(s,{skip:false})||{};}return pilotInput(s);},3200);
  assert(s.result.levelCleared,JSON.stringify(s.result));assert(stages.has('runway-exit')&&stages.has('taxi-in')&&stages.has('parking'));
  assert(!s.ground.skipped);assert(s.ground.runwayVacated);const stop=ARRIVAL_TAXI[airport.id].stand;
@@ -46,8 +51,8 @@ for(const airport of AIRPORTS)test(`${airport.id}: physical landing, runway exit
  assert.deepEqual(s.airline.landingEvidence,landing);assert(s.engines.every(e=>e.status==='off'));assert(!s.terrain.events.some(e=>e.level));
 });
 test('taxi skip needs actual runway exit, preserves assessed landing and failures; retry remains practice',()=>{
- const s=createFlight(null,{levelId:'pkx-hgh'}),initial=structuredClone({x:s.x,z:s.z});assert(!skipTaxiIn(s));assert.deepEqual({x:s.x,z:s.z},initial);
- until(s,s=>s.ground?.arrival);assert(!s.result&&!canSkipTaxiIn(s));const p={x:s.x,z:s.z};assert(!skipTaxiIn(s));assert.deepEqual({x:s.x,z:s.z},p);
+ const initialFlight=routeFlight('pkx-hgh'),initial=structuredClone({x:initialFlight.x,z:initialFlight.z});assert(!skipTaxiIn(initialFlight));assert.deepEqual({x:initialFlight.x,z:initialFlight.z},initial);
+ const s=landedFlight();assert(!s.result&&!canSkipTaxiIn(s));const p={x:s.x,z:s.z};assert(!skipTaxiIn(s));assert.deepEqual({x:s.x,z:s.z},p);
  until(s,canSkipTaxiIn,s=>groundPilot(s,{skip:false})||{});assert(!s.result);const evidence=structuredClone(s.airline.landingEvidence),health=s.engines[0].health;
  setEngineStatus(s,0,'failed');const checkpoint=restoreCheckpoint(s);assert(checkpoint.mission.practice&&checkpoint.ground.runwayVacated);
  assert(skipTaxiIn(s));assert(s.ground.skipped&&s.ground.skippedSeconds>0);assert.equal(s.engines[0].status,'failed');assert.equal(s.engines[0].health,health);assert.deepEqual(s.airline.landingEvidence,evidence);
@@ -58,7 +63,7 @@ test('arrival taxi gives braking time, ignores brief speed excursions and penali
  // Reach arrival through the real flight, landing and rollout first. The
  // following isolated speed samples exercise the monitor without moving the
  // aircraft off its route or changing the physical braking model.
- const landed=until(createFlight(null,{levelId:'pkx-hgh'}),s=>s.ground?.arrival);
+ const landed=landedFlight();
  const tick=(s,speed,seconds,checkpoint=()=>{})=>{for(let i=0;i<Math.round(seconds*100)&&!s.result;i++){s.time+=.01;s.airData.groundSpeed=speed/KT;afterTaxiInPhysics(s,{x:s.x,z:s.z},.01,{checkpoint});}};
  const warned=s=>s.radio.active?.event==='ground-speed'||s.radio.pending.some(l=>l.event==='ground-speed');
  const s=structuredClone(landed);tick(s,27,7.9);assert(!warned(s));assert(!s.result);assert.equal(s.ground.overspeedSeconds,0);

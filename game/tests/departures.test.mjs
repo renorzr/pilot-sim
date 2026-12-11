@@ -46,11 +46,11 @@ test('DOCKR fly-over does not anticipate the turn; an overheight crossing does n
  cross(s,n,.97);assert.equal(n.index,1);assert(!s.result);cross(s,n,1.001);assert.equal(s.result?.title,'未满足离场过点限制');assert.deepEqual(n.visited,[0]);
 });
 test('fly-by anticipation responds to actual speed and stays bounded by both adjacent legs',()=>{
- const s=airborne('sin-pkx'),n=s.airline.navigation;s.airData.groundSpeed=50;const slow=departureTurnLead(s,n);s.airData.groundSpeed=100;const fast=departureTurnLead(s,n);assert(fast>slow*2&&fast<2500);
+ const s=airborne('sin-pkx'),n=s.airline.navigation;s.speed=s.airData.horizontal=s.airData.groundSpeed=50;const slow=departureTurnLead(s,n);s.speed=s.airData.horizontal=s.airData.groundSpeed=100;const fast=departureTurnLead(s,n);assert(fast>slow*2&&fast<Math.min(Math.hypot(n.points[0].x,n.points[0].z),Math.hypot(n.points[1].x-n.points[0].x,n.points[1].z-n.points[0].z))*.8);
 });
 test('published HDG commands remain headings in crosswind; fix tracking uses wind correction',()=>{
- const s=airborne('lax-pkx');msl(s,500);s.airData.horizontal=95;s.airData.wind={x:15,y:0,z:0};s.yaw=airlineTarget(s).track;computeGuidance(s,()=>0);assert(Math.abs(s.guidance.roll)<1e-8);
- const n=active(s,1);s.x=0;s.z=-5000;s.yaw=airlineTarget(s).track;computeGuidance(s,()=>0);assert(Math.abs(s.guidance.roll)>.1);assert(!airlineTarget(s).headingMode);assert(airportAltitude(s)>499);
+ const s=airborne('lax-pkx');msl(s,500);s.airData.horizontal=95;s.airData.wind={x:15,y:0,z:0};s.lateralControl=null;s.yaw=airlineTarget(s).track;computeGuidance(s,()=>0);assert(Math.abs(s.guidance.roll)<1e-8);
+ const n=active(s,1);s.x=0;s.z=-5000;s.lateralControl=null;s.yaw=airlineTarget(s).track;computeGuidance(s,()=>0);assert(Math.abs(s.guidance.roll)>.1);assert(!airlineTarget(s).headingMode);assert(airportAltitude(s)>499);
 });
 test('all new procedure names, restrictions and live instructions have bilingual coverage',()=>{
  for(const a of AIRPORTS){const profile=initialDeparture(a,200),n=departureNavigation(a.id,a.id==='daxing'?'changi':'daxing');for(const value of [profile.name,...n.points.map(p=>p.name),...n.points.map(departureConstraintText)])assert(!/\p{Script=Han}/u.test(t(value,'en')),value);}

@@ -1,31 +1,35 @@
-import {FT,RAD,RUNWAY,clamp} from '../sim/constants.js';
-import {beginNavigationTurn} from './navigation-turns.js';
-const points=[{x:0,z:-5200,alt:1500,name:'一边 · 起飞爬升'},{x:-4200,z:-5200,alt:1500,name:'二边 · 侧风边'},{x:-4200,z:7000,alt:1500,name:'三边 · 下风边'},{x:0,z:7000,alt:1250,name:'四边 · 基地边'},{x:0,z:0,alt:50,name:'五边 · 最后进近'}];
-export function createRoute(){return{active:true,index:0,points:structuredClone(points),origin:{x:0,z:-130},visited:[],inFinal:false,targetAltitude:1500,crossTrack:0};}
+import {lateralPerformance} from '../sim/lateral-guidance.js';
+import {G,FT,RAD,RUNWAY,clamp} from '../sim/constants.js';
+import {pathSolution} from './navigation-path.js';
+import {advanceNavigationPath,navigationTerrainFloor} from './airline-navigation.js';
+const points=[{x:0,z:-10000,alt:1500,name:'一边 · 起飞爬升'},{x:-6500,z:-10000,alt:1500,name:'二边 · 侧风边'},{x:-6500,z:9500,alt:1500,name:'三边 · 下风边'},{x:0,z:9500,alt:1250,name:'四边 · 基地边'},{x:0,z:0,alt:50,name:'五边 · 最后进近'}];
+export function createRoute(){return{kind:'training',active:true,index:0,points:structuredClone(points),origin:{x:0,z:-130},visited:[],inFinal:false,targetAltitude:1500,crossTrack:0};}
 export function createRecoveryRoute(s){
- const south=Math.min(s.z-1800,-6000),r=createRoute(),far=s.scenario==='full'?14000:10000,baseAlt=s.scenario==='full'?1500:1750;
+ const r=createRoute(),far=s.scenario==='full'?14000:10000,baseAlt=s.scenario==='full'?1500:1750,performance=lateralPerformance(s),speed=Math.max(60,s.airData.groundSpeed,s.airData.horizontal+Math.hypot(s.airData.wind.x,s.airData.wind.z)),radius=speed**2/(G*Math.tan(Math.max(performance.bank,.05)))+speed*(performance.bank/performance.rollRate+performance.rollLag),space=Math.max(4500,radius*1.6),westbound=Math.sin(s.yaw)<-.5;
  r.recovery=true;r.origin={x:s.x,z:s.z};
- r.points=[{x:-4200,z:south,alt:3000,name:'复飞 · 左转海侧'},
- {x:-6500,z:south,alt:2500,name:'海侧 · 下降准备'},
- {x:-6500,z:far,alt:2200,name:'三边 · 返场下风'},
- {x:0,z:far,alt:baseAlt,name:'四边 · 返场截获'},
+ // Continue the actual recovery heading before turning. A westbound coastal
+ // climb must not be sent back to an already-behind, fixed short first leg.
+ const first={x:s.x+Math.sin(s.yaw)*space,z:s.z-Math.cos(s.yaw)*space},second=westbound?{x:first.x,z:first.z+space*1.75}:{x:first.x-space*1.75,z:first.z};
+ r.points=[{...first,alt:3000,name:'复飞 · 左转海侧'},
+ {...second,alt:2500,name:'海侧 · 下降准备'},
+ {x:second.x,z:Math.max(far,second.z+space*1.75),alt:2200,name:'三边 · 返场下风'},
+ {x:0,z:Math.max(far,second.z+space*1.75),alt:baseAlt,name:'四边 · 返场截获'},
  {x:0,z:0,alt:50,name:'五边 · 再次进近'}];
+ r.points.forEach((p,i)=>{if(i===r.points.length-1)return;const from=i?r.points[i-1]:r.origin;p.terrainFloorFt=navigationTerrainFloor(s.airportId,from,p);p.alt=Math.max(p.alt,p.terrainFloorFt);});
  if(s.airportId!=='training')r.points.forEach(p=>{p.name=p.name.replaceAll('海侧','左侧');});
  return r;
 }
 export function routeTarget(s){
- const r=s.route,b=r.points[r.index],a=r.index?r.points[r.index-1]:r.origin,dx=b.x-a.x,dz=b.z-a.z,length=Math.hypot(dx,dz);
- const along=((s.x-a.x)*dx+(s.z-a.z)*dz)/(length*length),cross=((s.x-a.x)*dz-(s.z-a.z)*dx)/length;
- const lookahead=clamp(s.airData.groundSpeed*14,900,1600),t=clamp(along+lookahead/length,0,1);
- const target={x:a.x+dx*t,z:a.z+dz*t};
- r.crossTrack=cross;r.targetAltitude=Math.max(r.inFinal?(15.24+Math.tan(3*RAD)*Math.max(s.z,0))*FT:b.alt,s.atc?.terrainFloorFt||0);
- return{track:r.inFinal?-Math.atan2(s.x,Math.max(s.z*.35,600)):Math.atan2(target.x-s.x,-(target.z-s.z)),altitude:r.targetAltitude,along,cross,distance:Math.hypot(s.x-b.x,s.z-b.z)};
+ const r=s.route,t=pathSolution(s,r),altitude=Math.max(r.inFinal?(15.24+Math.tan(3*RAD)*Math.max(s.z,0))*FT:r.points[r.index].alt,s.atc?.terrainFloorFt||0);
+ return{...t,track:r.inFinal?-Math.atan2(s.x,Math.max(s.z*.35,600)):t.track,altitude};
 }
+
 export function advanceRoute(s,{emit,checkpoint,radio}){
  const r=s.route;if(!r?.active||s.goAround||s.landed)return;
- const t=routeTarget(s);if(r.inFinal)return;
- if(t.distance>1450||t.along<.6||(r.index===0&&((s.y-RUNWAY.ground)*FT<1100||!s.airborne)))return;
- beginNavigationTurn(s,r);r.visited.push(r.index);r.index++;r.inFinal=r.index===4;
+ const t=routeTarget(s);r.crossTrack=t.cross;r.targetAltitude=t.altitude;if(r.inFinal)return;
+ if(r.index===0&&((s.y-RUNWAY.ground)*FT<1100||!s.airborne))return;
+ const previousIndex=r.index,dt=Math.min(.05,Math.max(.001,s.time-(r.observedAt??s.time-.01)));r.observedAt=s.time;
+ advanceNavigationPath(s,r,dt);if(r.index===previousIndex)return;r.inFinal=r.index===4;
  if(r.inFinal){s.mode='landing';if(s.scenario==='full')s.selectedAltitude=r.points[r.index-1].alt;s.previousRA=(s.y-RUNWAY.ground)*FT;s.gates=[];s.unstableSeconds=0;s.spokenHeights=[];s.apprArmed=false;s.locCaptured=s.gsCaptured=s.gsCaptureEligible=false;if(!s.systems.ils.localizer){s.autoPilot=false;s.flightDirector=false;}}
  else s.mode='enroute';
  s.phase=['departure','crosswind','downwind','base','final'][r.index];

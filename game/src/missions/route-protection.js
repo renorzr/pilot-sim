@@ -4,6 +4,7 @@ import {runwayOf} from '../airports/registry.js';
 import {centerControls} from '../sim/controls.js';
 import {repeatRadio} from '../comms/radio.js';
 import {navigationTurnGrace} from './navigation-turns.js';
+import {pathSolution,lineSolution} from './navigation-path.js';
 
 export const ROUTE_LIMITS=Object.freeze([
  Object.freeze({distance:4000,seconds:120}),
@@ -18,6 +19,15 @@ function segmentDistance(s,a,b,{ray=false}={}){
  return Math.hypot(s.x-a.x-dx*t,s.z-a.z-dz*t);
 }
 export function navigationLegDistance(s,r,allowPrevious=false){
+ if(r.runtime&&s.airData){
+  const solution=pathSolution(s,r);
+  if(solution.headingMode)return 0;
+  if(r.runtime.recovery)return solution.pathDistance; // HDG has no cleared fixed ground centreline.
+  if(!r.points[r.index].arc&&r.runtime.mode==='INTERCEPT'&&r.runtime.intercept?.path?.length>1){
+   const ps=r.runtime.intercept.path;let distance=Infinity;for(let i=1;i<ps.length;i++)distance=Math.min(distance,lineSolution(s,ps[i-1],ps[i]).pathDistance);return distance;
+  }
+  return solution.pathDistance;
+ }
  const b=r.points[r.index],a=r.index?r.points[r.index-1]:r.origin;
  let distance=segmentDistance(s,a,b);
  // A switch near a waypoint leaves a legitimate fly-by turn on the old leg.
@@ -36,7 +46,7 @@ export function routeProtectionDistance(s,p=s.routeProtection){
  const r=s.route?.active?s.route:s.airline.navigation;
  if(r?.kind==='enroute')return{key:`${s.airportId}:enroute:${r.holding?'hold':'route'}`,distance:Math.abs(r.crossTrack)};
  const key=r?.active?`${s.airportId}:return:${s.mission?.goAroundCount||0}:${r.index}`:r&&!r.complete?`${s.airportId}:${r.kind}:${r.index}`:`${s.airportId}:final`;
- const turn=p?.legKey!==key||s.time-p.legSince<navigationTurnGrace(s,r);
+ const turn=!!r?.transition;
  if(r&&(r.active||!r.complete))return{key,distance:navigationLegDistance(s,r,turn)};
  return{key,distance:segmentDistance(s,{x:0,z:22000},{x:0,z:-runwayOf(s).length})};
 }
@@ -47,7 +57,7 @@ export function updateRouteProtection(s,dt){
  if(p.legKey!==route.key){p.legKey=route.key;p.legSince=s.time;p.warningSeconds=0;
   if(s.goAround)p.goAroundOrigin={key:route.key,x:s.x,z:s.z};
  }
- p.distance=route.distance;p.grace=s.time-p.legSince<navigationTurnGrace(s,s.route?.active?s.route:s.airline.navigation);p.suspended=!!(s.terrain?.level||s.atc?.terrainFloorFt);
+ p.distance=route.distance;p.grace=false;p.suspended=!!(s.terrain?.level||s.atc?.terrainFloorFt);
  p.remaining=p.limit=null;p.warning=false;
  if(p.suspended)return; // Necessary terrain avoidance takes priority.
  for(let i=0;i<ROUTE_LIMITS.length;i++){

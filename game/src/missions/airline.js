@@ -4,7 +4,7 @@ import {FT,KT,RAD,wrap} from '../sim/constants.js';
 import {queueRadio,clearRadioEvents} from '../comms/radio.js';
 import {preparedAtTouchdown} from './arrival.js';
 import {departureNavigation,arrivalNavigation,airlineTarget,advanceAirlineNavigation,departureInstruction} from './airline-navigation.js';
-import {routeProfile,startContinuousRoute,continuousArrivalDue,rebaseContinuousArrival} from './continuous-route.js';
+import {routeProfile,startContinuousRoute,continuousArrivalDue,rebaseContinuousArrival,updateContinuousNavigation} from './continuous-route.js';
 export function routeDistance(origin,destination){
  const a=airportOf(origin).data.airport,b=airportOf(destination).data.airport,r=Math.PI/180,dlat=(b.latitude-a.latitude)*r,dlon=(b.longitude-a.longitude)*r;
  const h=Math.sin(dlat/2)**2+Math.cos(a.latitude*r)*Math.cos(b.latitude*r)*Math.sin(dlon/2)**2;
@@ -24,7 +24,7 @@ export function cruiseConditions(s,{allowFaults=false}={}){
  const h=(s.y-runwayOf(s).ground)*FT,n=s.airline?.navigation,t=airlineTarget(s),[minimum,maximum]=airlineSpeedRange(s,n?.kind==='enroute');
  if(n?.kind==='enroute')return !!s.airline.departureEvidence&&s.airborne&&!s.landed&&!s.result&&!s.goAround&&h>1500&&Math.abs(t.cross)<2500&&Math.abs(s.roll)<20*RAD&&s.speed*KT>=minimum&&s.speed*KT<=maximum&&s.gearPosition<.02&&s.flapPosition<=1.05&&!s.terrain.level&&!s.stallWarning.active&&(allowFaults||s.engines.every(e=>e.status==='running'&&e.health>.5));
  const last=n?.points.length-1,ordered=n?.visited?.length>=last&&n.visited.slice(0,last).every((value,i)=>value===i);
- const onRoute=n?.kind==='departure'&&n.index===last&&ordered&&Math.abs(wrap(s.airData.groundTrack-(n.course-runwayOf(s).heading)*RAD))<15*RAD&&Math.abs(t?.cross??Infinity)<1500;
+ const onRoute=n?.kind==='departure'&&n.index===last&&ordered&&t?.mode==='NAV'&&!n.transition&&n.runtime?.captureSeconds>=2&&Math.abs(wrap(s.airData.groundTrack-t.tangent))<15*RAD&&Math.abs(t?.cross??Infinity)<300;
  return !!s.airline&&!s.result&&!n?.restrictionMissed&&s.airborne&&!s.landed&&!s.goAround&&s.ground?.heldShort&&s.ground.lineupComplete&&s.ground.takeoffCleared&&onRoute&&h>=n.altitude-30&&h<=n.altitude+300&&Math.abs(s.verticalSpeed)<=1.5&&Math.abs(s.roll)<10*RAD&&s.speed*KT>=minimum&&s.speed*KT<=maximum&&s.gearPosition<.02&&s.flapPosition<=1.05&&!s.terrain.level&&!s.stallWarning.active&&(allowFaults||s.engines.every(e=>e.status==='running'&&e.health>.5));
 }
 export const canSkipCruise=s=>!!s.airline&&!s.airline.arrivalReached&&!s.airline.cruiseSkipped&&['cruise-ready','enroute','enroute-descent'].includes(s.airline.phase)&&s.airline.stableSeconds>=3&&cruiseConditions(s);
@@ -33,6 +33,7 @@ export const canAutoSkipCruise=()=>false;
 export function beforeAirlinePhysics(s,{checkpoint,dt=.01,canEnterArrival=()=>true}){
  if(!s.airline)return false;
  if(!arrivalPreview(s)){
+  updateContinuousNavigation(s);
   const event=advanceAirlineNavigation(s,dt);
   if(event)s.selectedAltitude=s.airline.navigation.points[s.airline.navigation.index].alt;
   if(event==='departure-turn'){queueRadio(s,event);checkpoint(s,'离场转弯 · 继续按程序飞行');}

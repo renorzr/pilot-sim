@@ -1479,5 +1479,13 @@
   "着陆跑道": "Arrival runway",
   "此方向缺少可用的起飞滑行路线，可进行进近练习。": "No connected departure taxi route in this direction. Approach practice is available.",
   "{0} 暂未适配所选跑道": "{0} is not available on the selected runway",
-  "{0} 或所选跑道暂不支持此航线，请更换机型、跑道或机场。": "{0} or the selected runway is not available for this route. Change aircraft, runway or airport."
+  "{0} 或所选跑道暂不支持此航线，请更换机型、跑道或机场。": "{0} or the selected runway is not available for this route. Change aircraft, runway or airport.",
+  "截获航路后沿航路飞行": "Intercept the route, then follow the route",
+  "HDG · 保持许可航向": "HDG · Maintain cleared heading",
+  "INTERCEPT · 模拟雷达引导，截获后沿航路飞行": "INTERCEPT · Simulated radar clearance, then follow route",
+  "NAV · 航迹已建立": "NAV · Track established",
+  " · 转弯过渡": " · Turn transition",
+  "转弯空间不足 · 通过原航点后模拟引导截获": "Insufficient turn space · Pass original fix, then simulated intercept",
+  "当前侧风超过可用空速 · 无法建立指定航迹": "Crosswind exceeds available airspeed · Unable to establish cleared track",
+  "模拟雷达引导已替代部分程序 · 原航点限制继续有效": "Simulated radar vectors replace part of the procedure · Original fix constraints remain in force"
 }

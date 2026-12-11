@@ -77,16 +77,17 @@ can raise a game clearance, but cannot silently override a published ceiling.
 Heading legs fly a heading without track wind correction. Fix legs correct for
 wind. FD/AP demand bounded roll and pitch through the normal aerodynamic model;
 the procedure never sets aircraft position, velocity or actual climb rate.
-Fly-by anticipation uses actual ground speed, a 24° nominal bank radius and
-both adjacent leg lengths. Fly-over fixes and altitude gates cannot anticipate.
+Fly-by anticipation uses speed, wind, model bank/roll capability and complete
+tangent-distance feasibility for both adjacent legs. Fly-over fixes and altitude gates cannot anticipate.
 The terminal segment requires an actual forward endpoint-plane crossing.
 
-Capture requires ordered prior evidence and two seconds established on the
-leg. `captures` records observed position, MSL altitude, IAS, time and capture
+NAV capture requires two continuous seconds within 300 m and 5° of the
+forward track. Waypoint passage remains a separate ordered, swept observation. `captures` records observed position, MSL altitude, IAS, time and capture
 type. A crossing outside a published altitude window (100 ft game tolerance)
 fails that departure; a later climb cannot retroactively satisfy the fix.
 Speed limits appear on the panel, prevent an unstable cruise cut and produce a
-visual ATC instruction if exceeded by more than 10 kt. Existing matching generic
+visual ATC instruction if exceeded by more than 10 kt. A restricted crossing
+records IAS and fails immediately when that same allowance is exceeded. Existing matching generic
 recordings cover climb/departure turns; detailed numbers remain in the flight
 instruments. The visual speed reminder deliberately has no invented audio clip.
 
@@ -106,3 +107,8 @@ the public controls, including observed crossing heights and speeds; end-to-end
 city-flight tests also retain real arrival, landing and parking assessment.
 
 双流02R：采用CAAC生效日期2026-04-15 1600Z的BOKR9W初始段，UU463（飞越）→039°磁航向爬升至750m海拔→右转UU412→左转朝UU413；最后一段6km处游戏移交，不虚构航路点。详见[双流来源](../game/src/airports/data/SHUANGLIU.md)。
+
+See [shared lateral navigation](LATERAL-NAVIGATION.md) for explicit HDG distance
+termination, return-to-route clearances, actual transition passage, infeasible
+turn recovery and synthetic arrival geometry. Earlier static vector endpoints
+are map predictions, not required waypoint crossings.

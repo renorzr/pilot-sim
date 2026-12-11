@@ -58,7 +58,7 @@ export function pilotInput(s,{skip=true}={}){
  if(kind==='ils-loss'&&s.mission.triggered&&!s.goAround&&!preFinal){
   const path=2.8+15.24+Math.tan(3*Math.PI/180)*Math.max(s.z,0),vs=-(s.airData.groundSpeed)*Math.tan(3*Math.PI/180)+(path-s.y)*.16;
   pitch=(s.weight*1000*9.80665/(.5*1.225*s.speed*s.speed*122.6)-(.30+.175*s.flapPosition))/5.8+Math.atan2(vs,s.airData.horizontal)+(vs-s.verticalSpeed)*.009;
-  roll=clamp((-Math.atan2(s.x,Math.max(s.z*.35,600))-s.yaw)*2,-.25,.25);
+  const desired=-Math.atan2(s.x,Math.max(s.z*.35,600));roll=clamp(Math.atan2(Math.sin(desired-s.yaw),Math.cos(desired-s.yaw))*2,-.25,.25);
  }
  if(ra<(kind==='dual-glide'?80:30)&&!s.goAround&&s.mode==='landing')pitch=Math.max(pitch,.10);
  const rudder=kind==='crosswind'&&ra<50?clamp(-s.yaw*5-s.yawRate*3,-.65,.65):0;

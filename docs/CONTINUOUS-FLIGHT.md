@@ -49,3 +49,10 @@ PKX→HGH through the integrated force model to parking without an airborne skip
 it also checks manual skip, readiness, coordinate/camera/weather preservation,
 recording and speaker handoff. Coordinate fixtures are separate from flown
 mission evidence. Browser flight checks use actual keyboard/pointer controls.
+
+Lateral guidance uses the [shared navigation contract](LATERAL-NAVIGATION.md).
+Continuous target queries are pure; the physics observer updates geographic
+progress. Cruise eligibility requires an actually captured NAV leg without an
+active turn; a legitimate HDG drift is never a route-centreline violation.
+Runway handoff resets the old-frame lateral command while preserving attitude,
+velocity, geography and the saved departure navigation/passage evidence.

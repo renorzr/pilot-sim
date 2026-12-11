@@ -18,7 +18,7 @@ test('all routes use airport initial departures and enter arrival from the origi
   assert(Math.abs(wrap((d.cityCourse-cityBearing(l.origin,l.destination))*RAD))<1e-10);
   const entryBearing=(rw.heading+Math.atan2(a.entry.x,-a.entry.z)/RAD+360)%360;
   assert(Math.abs(wrap((entryBearing-cityBearing(l.destination,l.origin))*RAD))<1e-10,l.id);
-  assert(Math.abs(Math.hypot(a.entry.x,a.entry.z)-28000)<.01);assert(a.points.at(-1).z>=18000);assert(a.points.length>=4);
+  assert(Math.abs(Math.hypot(a.entry.x,a.entry.z)-28000)<.01);assert(a.points.at(-1).z>=18000);assert(a.points.length>=1&&a.points.length<=3);assert(a.pathPerformance.feasible);assert(a.pathPerformance.radius>1000);for(const p of a.points)if(p.arc){assert(p.arc.path.length>=3);assert(Math.hypot(p.arc.path.at(-1).x-p.x,p.arc.path.at(-1).z-p.z)<.001);}
   for(const p of[d.origin,...d.points,a.origin,...a.points])assert(Number.isFinite(p.x)&&Number.isFinite(p.z));
   assert(d.procedure?.source&&d.points.length>=2);assert(d.altitude+d.elevationFt>=initialDeparture(AIRPORTS.find(a=>a.id===l.origin),d.cityCourse).clearanceMSL-1e-5);
  }

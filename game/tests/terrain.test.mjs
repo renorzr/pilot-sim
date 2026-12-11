@@ -52,7 +52,7 @@ test('ATC observes sustained altitude deviations, repeats reminders, and confirm
 test('ATC tolerates normal climb and a brief correction, but reacts to wrong route and heading',()=>{
  const s=airborne(0,-2000,900);s.verticalSpeed=6;
  for(let i=0;i<1000;i++){s.time+=.02;updateATC(s,.02);updateRadio(s);}assert.equal(s.atc.violations.length,0);
- s.z=-8000;for(let i=0;i<350;i++){s.time+=.02;updateATC(s,.02);updateRadio(s);}assert(s.atc.violations.some(v=>v.type==='route'));
+ s.z=s.route.points[0].z-3500;for(let i=0;i<350;i++){s.time+=.02;updateATC(s,.02);updateRadio(s);}assert(s.atc.violations.some(v=>v.type==='route'));
  const h=airborne();h.route.active=false;h.goAround=true;h.goAroundHeading=0;h.selectedAltitude=3000;h.yaw=Math.PI/2;h.verticalSpeed=5;
  for(let i=0;i<700;i++){h.time+=.02;updateATC(h,.02);updateRadio(h);}assert(h.atc.violations.some(v=>v.type==='heading'));
 });

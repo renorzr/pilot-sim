@@ -6,6 +6,7 @@ import {routeTarget} from '../missions/route.js';
 import {commandableThrust} from './engines.js';
 import {runwayHeading} from '../airports/registry.js';
 import {airlineTarget} from '../missions/airline-navigation.js';
+import {lateralGuidance} from './lateral-guidance.js';
 
 export function computeGuidance(s,approachAltitude){
  const reference=aircraftDefinition(s).airframe.referenceHeight,a=s.airData,go=s.goAround,route=(s.route?.active&&!go&&!(s.route.inFinal&&s.scenario==='full')?routeTarget(s):null)||airlineTarget(s),glide=s.mission?.kind==='dual-glide'&&s.mission.triggered;
@@ -19,7 +20,11 @@ export function computeGuidance(s,approachAltitude){
   if(route.turn==='left'&&headingError>0)headingError-=2*Math.PI;
   if(route.turn==='right'&&headingError<0)headingError+=2*Math.PI;
  }
- s.guidance.roll=clamp(headingError*2.0,route?-.42:-.25,route?.42:.25);
+ if(route){
+  const lateral=lateralGuidance(s,route),prior=s.lateralControl,dt=prior?clamp(s.time-prior.time,0,.05):.05,change=lateral.performance.rollRate*dt;
+  s.guidance.roll=prior?clamp(lateral.roll,prior.roll-change,prior.roll+change):lateral.roll;
+  s.lateralControl={...lateral,time:s.time,roll:s.guidance.roll};
+ }else{s.guidance.roll=clamp(headingError*2.0,-.25,.25);s.lateralControl=null;}
  let vs=go?clamp((reference+s.selectedAltitude/FT-s.y)*.15,0,8):s.gsCaptured?-Math.max(20,a.groundSpeed)*Math.tan(3*RAD)+(approachAltitude(s.z)-s.y)*.16:clamp((reference+s.selectedAltitude/FT-s.y)*.15,-6,6);
  if(route)vs=s.route?.inFinal?-Math.max(20,a.groundSpeed)*Math.tan(3*RAD)+(reference+route.altitude/FT-s.y)*.16:clamp((reference+route.altitude/FT-s.y)*.15,route.enroute?-12:-5,7);
  if(glide)vs=-a.drag*Math.max(a.tas,20)/(massOf(s)*G);

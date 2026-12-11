@@ -1,3 +1,4 @@
+import {routeTarget} from './missions/route.js';
 import {indicatedAirspeed,indicatedSpeedValid} from './sim/air-data-sensors.js';
 import {flightLimits} from './sim/flight-envelope.js';
 import{sichuanNdProjection}from'./history/sichuan/navigation.js';
@@ -8,6 +9,7 @@ import {surfaceHeight}from'./terrain/heightfield.js';
 import {QF32_RUNWAY,holdingPoints,returnPoints,qf32Navigation}from'./history/qf32/geometry.js';
 import {aircraftDefinition,flapLabels} from './aircraft/registry.js';
 import {groundActive,groundRoute,departureOf,remainingTaxiDistance} from './missions/ground.js';
+import {effectivePathPoints,pathSolution} from './missions/navigation-path.js';
 import {airlineNavigationActive,airlineTarget} from './missions/airline-navigation.js';
 import {terrainRadioAltitude} from './terrain/heightfield.js';
 import {glideInfo} from './missions/expanded.js';
@@ -44,7 +46,7 @@ function pfd(c,s,w,h) {
   const speed=Math.round(indicatedAirspeed(s)*1.94384),alt=Math.round(altitudeMSLFt(s));
   const route=s.route?.active,glide=s.mission?.kind==='dual-glide'&&s.mission.triggered;
   const vs=Math.round(s.verticalSpeed*196.85/10)*10;
-  text(c,s.thrustMode,10,13,12,green);text(c,s.af447?'ALTN LAW':glide?'GLIDE':s.goAround?'SRS':s.gsCaptured?'G/S':route?'PATH':'ALT',145,13,13,green);text(c,s.af447?'MANUAL':s.goAround?'GA TRK':s.locCaptured?'LOC':route||publishedDeparture&&!airlineTarget(s)?.headingMode?'NAV':'HDG',218,13,13,green);text(c,s.autoPilot?'AP1':'AP OFF',w-12,13,12,s.autoPilot?green:muted,'right');
+  text(c,s.thrustMode,10,13,12,green);text(c,s.af447?'ALTN LAW':glide?'GLIDE':s.goAround?'SRS':s.gsCaptured?'G/S':route?'PATH':'ALT',145,13,13,green);text(c,s.af447?'MANUAL':s.lateralControl?.windFeasible===false?'UNABLE':s.goAround?'GA TRK':s.locCaptured?'LOC':route?routeTarget(s).mode:airlineNavigationActive(s)?airlineTarget(s).mode:'HDG',218,13,13,green);text(c,s.autoPilot?'AP1':'AP OFF',w-12,13,12,s.autoPilot?green:muted,'right');
   text(c,s.af447?'SPD UNRELIABLE':'SPD '+Math.round(targetSpeed(s)),10,33,12,'#79d3f6');text(c,'V/S '+(vs>0?'+':'')+vs,166,33,12,white);text(c,(s.af447?'PROT LOST':s.flightDirector?'FD ':'')+(s.autoThrustActive?'A/THR':'')+(s.guidance.limited?' LIM':''),w-12,33,12,muted,'right');
   const left=81,right=w-81,top=49,bottom=h-43,cx=w/2,cy=(top+bottom)/2;
   c.save();c.beginPath();c.rect(left,top,right-left,bottom-top);c.clip();
@@ -120,8 +122,9 @@ function heading(c,s,w,h) {
   c.setLineDash([5,4]);const from=map(0,24000),to=map(0,0);line(c,...from,...to,s.locCaptured?'#84d993':'#d785de',1.5);c.setLineDash([]);
   const rw0=map(0,0),rw1=map(0,-runway.length);line(c,...rw0,...rw1,white,5);text(c,'RW'+runway.id,rw0[0]+10,rw0[1],12,white);
   for(const[z,label]of [[18000,'IF'],[10000,'FAP'],[3700,'2 NM']]){const p=map(0,z);polygon(c,[[p[0],p[1]-4],[p[0]+4,p[1]],[p[0],p[1]+4],[p[0]-4,p[1]]],'#cf8bdb');text(c,label,p[0]+9,p[1],10,muted);}
-  if(s.route?.active){const points=[s.route.origin,...s.route.points];for(let i=0;i<points.length-1;i++){line(c,...map(points[i].x,points[i].z),...map(points[i+1].x,points[i+1].z),i<s.route.index?'#7de862':i===s.route.index?'#79d3f6':'#687d91',2);const p=map(points[i+1].x,points[i+1].z);text(c,String(i+1),p[0]+6,p[1],11,'#79d3f6');}}
-  if(airlineNav){const ps=[airlineNav.origin,...airlineNav.points];for(let i=1;i<ps.length;i++){const point=ps[i];c.setLineDash(point.simulated||point.kind==='altitude'?[5,4]:[]);line(c,...map(ps[i-1].x,ps[i-1].z),...map(point.x,point.z),i-1<airlineNav.index?'#7de862':i-1===airlineNav.index?'#79d3f6':'#687d91',2);c.setLineDash([]);const p=map(point.x,point.z);text(c,point.id||(point.kind==='altitude'?'ALT':point.kind==='vector'?'HDG':point.kind==='handoff'?'EXIT':String(i)),p[0]+6,p[1],10,'#79d3f6');}}
+  if(s.route?.active){const points=[s.route.origin,...s.route.points];for(let i=0;i<points.length-1;i++){line(c,...map(points[i].x,points[i].z),...map(points[i+1].x,points[i+1].z),'#687d91',2);const p=map(points[i+1].x,points[i+1].z);text(c,String(i+1),p[0]+6,p[1],11,s.route.visited?.includes(i)?'#7de862':'#79d3f6');}}
+  if(airlineNav){const ps=[airlineNav.origin,...airlineNav.points];for(let i=1;i<ps.length;i++){const point=ps[i];c.setLineDash(point.simulated||point.kind==='altitude'?[5,4]:[]);const planned=point.arc?.path||[ps[i-1],point];for(let j=1;j<planned.length;j++)line(c,...map(planned[j-1].x,planned[j-1].z),...map(planned[j].x,planned[j].z),'#687d91',2);c.setLineDash([]);const p=map(point.x,point.z);if(!['altitude','vector'].includes(point.kind))text(c,point.id||(point.kind==='handoff'?'EXIT':String(i)),p[0]+6,p[1],10,airlineNav.visited?.includes(i-1)?'#7de862':'#79d3f6');}}
+  if(airlineNav||s.route?.active){const n=airlineNav||s.route,ps=effectivePathPoints(s,n),solution=pathSolution(s,n);c.setLineDash(solution.headingMode?[6,4]:[]);for(let i=1;i<ps.length;i++)line(c,...map(ps[i-1].x,ps[i-1].z),...map(ps[i].x,ps[i].z),'#79d3f6',2.5);c.setLineDash([]);}
   if(s.goAround){const p=map(s.x+Math.sin(s.goAroundHeading)*8000,s.z-Math.cos(s.goAroundHeading)*8000);c.setLineDash([5,3]);line(c,cx,py,...p,'#79d3f6',2);c.setLineDash([]);}
   polygon(c,[[cx,py-13],[cx-9,py+8],[cx,py+3],[cx+9,py+8]],yellow);
   c.restore();text(c,range+' NM',14,60,11,muted);

@@ -31,7 +31,7 @@ try{
  if(await b.evaluate('document.documentElement.lang!=="en"'))await click('.language-switch');
  if(process.env.PILOT_HK_COLD==='1'){
   await b.send('Network.clearBrowserCache');
-  report.coldCache=await b.evaluate(`new Promise((resolve,reject)=>{const request=indexedDB.open('pilot-sim-city-cache',1);request.onerror=()=>reject(request.error);request.onsuccess=()=>{const db=request.result;if(!db.objectStoreNames.contains('entries')){db.close();resolve({removed:0});return;}let removed=0;const tx=db.transaction('entries','readwrite'),store=tx.objectStore('entries'),cursor=store.openCursor();cursor.onsuccess=()=>{const c=cursor.result;if(!c)return;if(String(c.value.airport).startsWith('hongkong')){c.delete();removed++;}c.continue();};tx.oncomplete=()=>{db.close();resolve({removed});};tx.onerror=()=>reject(tx.error);};})`);
+  report.coldCache=await b.evaluate(`(async()=>{if(!(await indexedDB.databases()).some(db=>db.name==='pilot-sim-city-cache'))return {removed:0};return new Promise((resolve,reject)=>{const request=indexedDB.open('pilot-sim-city-cache',1);request.onerror=()=>reject(request.error);request.onsuccess=()=>{const db=request.result;if(!db.objectStoreNames.contains('entries')){db.close();resolve({removed:0});return;}let removed=0;const tx=db.transaction('entries','readwrite'),store=tx.objectStore('entries'),cursor=store.openCursor();cursor.onsuccess=()=>{const c=cursor.result;if(!c)return;if(String(c.value.airport).startsWith('hongkong')){c.delete();removed++;}c.continue();};tx.oncomplete=()=>{db.close();resolve({removed});};tx.onerror=()=>reject(tx.error);};});})()`);
  }
 
  await sample('hongkong-takeoff');await sample('hongkong-2010-v1-takeoff');await sample('hongkong-takeoff');

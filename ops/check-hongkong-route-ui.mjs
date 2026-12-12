@@ -63,6 +63,11 @@ try{
   if(s.airborne&&!s.landed&&height>250){if(!s.autoPilot)tapQueued('KeyA');pitch=roll=0;}
   // Preparation/frozen ground states clear actual pointer capture in the app.
   if((stage!==previousStage||ground&&Math.abs(roll)>.3&&Math.abs(s.stickRoll)<.001)&&pointerDown){send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});pointerDown=fastDown=false;}
+  // A slow turn with bounded steering avoids late software-GPU input ACKs
+  // holding a full tiller command through a taxiway corner. Normal CDP inputs.
+  if(ground&&s.ground.stage==='runway-exit'){
+   roll=Math.max(-.25,Math.min(.25,roll));
+  }
   touch(s,pitch,roll,ground?straightAhead(s)&&Math.abs(roll)<.03:s.airborne&&height>1100&&Math.abs(s.roll)<.1&&Math.abs(roll)<.08&&Math.abs(pitch)<.1);
   if(stage!==previousStage||Date.now()-lastLog>5000){const sample={airportId:s.airportId,airlinePhase:s.airline.phase,wallSeconds:(Date.now()-started)/1000,time:s.time,x:s.x,y:s.y,z:s.z,yaw:s.yaw,pitch:s.pitch,roll:s.roll,speed:s.airData.groundSpeed,stage,flaps:s.flaps,gear:s.gear,throttle:s.throttle,control:{pitch,roll,wantFast:fastDown,actualRoll:s.stickRoll,actualSteering:s.ground?.steering},rate:s.timeScale,gates:s.gates,pendingInputAcks:pending.size};report.samples.push(sample);console.log(JSON.stringify(sample));previousStage=stage;lastLog=Date.now();await writeFile(`qa/hongkong/${levelId}-browser-flight.json`,JSON.stringify(report,null,2));}
  }

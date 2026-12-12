@@ -1,6 +1,8 @@
+import {aircraftDefinition} from '../src/aircraft/registry.js';
+import {flySelectedAircraft} from './helpers/selected-aircraft-pilot.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';
-import {createFlight,advanceFlight} from '../src/flight.js';import {flyLevel,pilotInput} from './pilot.mjs';import {groundPilot} from './ground-pilot.mjs';import {groundActive} from '../src/missions/ground.js';import {runwayOf} from '../src/airports/registry.js';
-for(const [levelId,runwayId]of [['hongkong-landing','07R'],['hongkong-landing','07L'],['hongkong-landing','07C'],['hongkong-landing','25R'],['hongkong-2010-v1-landing','07L'],['hongkong-2010-v1-landing','25R'],['hongkong-takeoff','07R'],['hongkong-takeoff','07L'],['hongkong-2010-v1-takeoff','07L']])test(`${levelId}/${runwayId}: actual control integration completes without terrain or obstacle impact`,()=>{const s=flyLevel(createFlight(null,{levelId,runwayId}),1800);assert(s.result?.levelCleared,JSON.stringify({result:s.result,impact:s.impact,ground:s.ground,nav:s.airline?.navigation}));assert(!s.impact);assert(!s.terrain.events.some(e=>e.level>0));if(s.landed){assert(s.touchdown.z<0&&s.touchdown.z> -runwayOf(s).length);assert(Math.abs(s.touchdown.offset)<2);assert(s.touchdown.checklistConfirmed);assert(s.gates.length===2&&s.gates.every(g=>g.passed&&!g.preset));}});
+import {createFlight,advanceFlight} from '../src/flight.js';import {flyLevel,pilotInput} from './pilot.mjs';import {groundPilot} from './ground-pilot.mjs';import {groundActive} from '../src/missions/ground.js';import {HONGKONG,HONGKONG_2010,runwayOptions,runwayOf} from '../src/airports/registry.js';
+for(const [levelId,runwayId]of [['hongkong-landing','07R'],['hongkong-landing','07L'],['hongkong-landing','07C'],['hongkong-landing','25R'],['hongkong-2010-v1-landing','07L'],['hongkong-2010-v1-landing','25R'],['hongkong-takeoff','07R'],['hongkong-takeoff','07L'],['hongkong-takeoff','07C'],['hongkong-2010-v1-takeoff','07L']])test(`${levelId}/${runwayId}: actual control integration completes without terrain or obstacle impact`,()=>{const s=flyLevel(createFlight(null,{levelId,runwayId}),1800);assert(s.result?.levelCleared,JSON.stringify({result:s.result,impact:s.impact,ground:s.ground,nav:s.airline?.navigation}));assert(!s.impact);assert(!s.terrain.events.some(e=>e.level>0));if(s.landed){assert(s.touchdown.z<0&&s.touchdown.z> -runwayOf(s).length);assert(Math.abs(s.touchdown.offset)<2);assert(s.touchdown.checklistConfirmed);assert(s.gates.length===2&&s.gates.every(g=>g.passed&&!g.preset));}});
 for(const levelId of ['hongkong-takeoff','hongkong-2010-v1-takeoff'])test(`${levelId}: full N24 taxi uses forces, stops at hold, and waits for separate entry/takeoff clearances`,()=>{const s=createFlight(null,{levelId});for(let i=0;i<90000&&groundActive(s)&&!s.result;i++)advanceFlight(s,groundPilot(s)||{},.02);assert.equal(s.result,null,JSON.stringify(s.impact));assert.equal(s.ground.stage,'ready');assert(!s.ground.skipped);assert(s.ground.distance>3000);assert(s.ground.heldShort&&s.ground.entryCleared&&s.ground.lineupComplete&&s.ground.takeoffCleared);assert(Math.abs(s.x)<6);});
 for(const levelId of ['hkg-sin','sin-hkg'])test(`${levelId}: existing route system departs, lands and parks using real force integration`,()=>{const s=flyLevel(createFlight(null,{levelId}),3000);assert(s.result?.levelCleared,JSON.stringify({result:s.result,impact:s.impact,stage:s.ground?.stage,nav:s.airline?.navigation}));assert.equal(s.airline.phase,'complete');assert.equal(s.ground.stage,'parked');assert(s.airline.departureEvidence.takeoffCleared);assert(s.airline.landingEvidence.valid);assert(!s.terrain.events.some(e=>e.level>0));});
 
@@ -9,4 +11,29 @@ test('sin-hkg full arrival taxi physically vacates the runway and parks at N24 w
  const s=createFlight(null,{levelId:'sin-hkg'});
  for(let i=0;i<3500*50&&!s.result;i++)advanceFlight(s,s.ground?.arrival?groundPilot(s,{skip:false}):pilotInput(s),.02);
  assert(s.result?.levelCleared,JSON.stringify({result:s.result,impact:s.impact,ground:s.ground}));assert.equal(s.ground.stage,'parked');assert.equal(s.ground.stand,'N24');assert(!s.ground.skipped);assert(s.ground.distance>1000&&s.ground.runwayVacated);assert(s.airline.landingEvidence.valid);assert(!s.impact);
+});
+
+// The hold must tolerate actual tyre/suspension settling, not just a point test.
+test('all ten layout/runway holding points retain nose clearance through a stopped permission wait',()=>{
+ for(const base of [HONGKONG,HONGKONG_2010])for(const option of runwayOptions(base.id)){
+  const s=createFlight(null,{levelId:base.id+'-takeoff',runwayId:option.id});
+  for(let i=0;i<5000&&!s.ground.heldShort&&!s.result;i++)advanceFlight(s,groundPilot(s,{skip:true})||{},.02);
+  assert(s.ground.heldShort&&!s.ground.entryCleared,base.id+'/'+option.id);
+  const nose=Math.max(...aircraftDefinition(s).geometry.cityEnvelope.longitudinalStations);
+  for(let i=0;i<1250&&!s.result;i++){
+   advanceFlight(s,{brake:true},.02);
+   const noseX=s.x+Math.sin(s.yaw)*nose;
+   assert(Math.abs(noseX)>runwayOf(s).width/2+54,base.id+'/'+option.id);
+  }
+  assert.equal(s.result,null,base.id+'/'+option.id+': '+JSON.stringify(s.result));
+  assert(s.ground.entryCleared);
+ }
+});
+
+for(const levelId of ['sin-hkg','hkg-sin'])test(`${levelId}: Code E A330-342 completes the connected route and full arrival taxi`,()=>{
+ const s=flySelectedAircraft(createFlight(null,{levelId,aircraft:{model:'a330-342'}}),{taxiSkip:false,max:3500});
+ assert(s.result?.levelCleared,JSON.stringify({result:s.result,impact:s.impact,ground:s.ground}));
+ assert.equal(s.ground.stage,'parked');assert(!s.ground.skipped);assert(!s.impact);
+ assert(s.airline.landingEvidence.valid&&s.gates.every(g=>g.passed&&!g.preset));
+ assert(!s.terrain.events.some(e=>e.level>0));
 });

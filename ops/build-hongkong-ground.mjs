@@ -14,7 +14,9 @@ for(const base of [HONGKONG,HONGKONG_2010]){
  const stand={...stop,x:stop.x-forward.x*15,z:stop.z-forward.z*15,yaw,ref:'N24',sourceId:f.id,isPublishedNosewheelStop:false,notes:'Aircraft CG is set back 15m from source nosewheel stop for clearance.'},handoff={...back,yaw,sourceId:f.id,name:'APRON N24'};
  const seed={stand,handoff,sources:base.data.sources,notes:['CAD/OSM centreline geometry; game holding and CG offsets.']},arrival={exits:[{points:[handoff,{x:stand.x-forward.x*30,z:stand.z-forward.z*30},stand]}]};
  for(const option of runwayOptions(base.id)){
-  const id=airportRunwayId(base.id,option.id),result=buildRunwayGround(airportOf(id),base,seed,arrival);
+  // Keep the A320 nose five metres beyond the protected strip while stopped.
+  // A zero-clearance CG anchor can cross the boundary as tyres/suspension settle.
+  const id=airportRunwayId(base.id,option.id),result=buildRunwayGround(airportOf(id),base,seed,arrival,{holdMarginM:5});
   if(!result.departure||!result.arrival)throw Error(`${id}: incomplete ground connection (${result.unavailable||'no arrivals'})`);
   const dep=result.departure;dep.taxiPoints=roundTaxi(dep.taxiPoints);const next=dep.taxiPoints.find(p=>distance(p,dep.handoff)>15);dep.handoff={...dep.handoff,yaw:Math.atan2(next.x-dep.handoff.x,dep.handoff.z-next.z)};alignEntry(dep,airportOf(id));
   result.arrival.exits=result.arrival.exits.filter(exit=>{const vacated=exit.points.find(p=>Math.abs(p.x)>airportOf(id).runway.width/2+35);return vacated&&vacated.z<=exit.z+10;});if(!result.arrival.exits.length)throw Error('No forward connected runway exits: '+id);

@@ -33,6 +33,7 @@ export const buildChecks = [
 ];
 export const generators = [
   "ops/compile-hongkong-layouts.mjs",
+  "ops/build-hongkong-ground.mjs",
   "ops/build-nyc-region-metadata.mjs",
   "ops/build-cockpit-fcu-frame.mjs",
   "ops/build-lax-city-layout.mjs",
@@ -464,8 +465,8 @@ export function tasksFor({checkDomains,files=testFiles.map(t=>t.file),build=fals
  const tasks=[];
  const add=(id,kind,deps=[],extra={})=>tasks.push({id,kind,domain:kind==='tests'?'selected':kind==='sites'?'hosting':kind==='script'?checkDomain(id):'tooling',deps,inputs:sourceInputs,outputs:[],assertions:['docs/testing/coverage-map.json#'+id],...extra});
  add('assets','assets',[],{inputs:['ops/assets/store-lock.json','ops/asset-store.mjs','ops/lib/asset-validation-context.mjs']});
- const selectedGenerators=quick?[]:(build||release?generators:generators.slice(0,2));
- for(const script of selectedGenerators)add(script,'script',['assets',...(script==='ops/build-shot-anchors.mjs'?['ops/build-lax-city-layout.mjs']:[])],{script,outputs:generatorOutputs[script]});
+ const selectedGenerators=quick?[]:(build||release?generators:generators.slice(0,3));
+ for(const script of selectedGenerators)add(script,'script',['assets',...(script==='ops/build-shot-anchors.mjs'?['ops/build-lax-city-layout.mjs']:script==='ops/build-hongkong-ground.mjs'?['ops/compile-hongkong-layouts.mjs']:[])],{script,outputs:generatorOutputs[script]});
  const generated=selectedGenerators;
  const checks=quick?[]:[...new Set([...flightChecks,...(build||release?buildChecks:[])])].filter(id=>!checkDomains||checkDomains.includes(checkDomain(id)));
  for(const script of checks)add(script,'script',['assets',...generated],{script});
@@ -484,6 +485,7 @@ export function tasksFor({checkDomains,files=testFiles.map(t=>t.file),build=fals
  return tasks;
 }
 export const generatorOutputs={
+ 'ops/build-hongkong-ground.mjs':['game/src/airports/data/hongkong-ground.json'],
  'ops/compile-hongkong-layouts.mjs':['game/src/airports/data/hongkong-2010-v1.json','game/src/airports/data/hongkong-modern-v1.json','public/assets/cities/hongkong','public/assets/hongkong-radio'],
  'ops/build-nyc-region-metadata.mjs':['public/assets/cities/new-york/imagery-v1.json'],
  'ops/build-cockpit-fcu-frame.mjs':['public/assets/cockpit-frame-fcu.svg'],

@@ -7,10 +7,10 @@ class Heap{
  push(x){const a=this.items;let i=a.length;a.push(x);while(i){const p=(i-1)>>1;if(a[p][0]<=x[0])break;a[i]=a[p];i=p;}a[i]=x;}
  pop(){const a=this.items,top=a[0],x=a.pop();if(a.length){let i=0;while(i*2+1<a.length){let j=i*2+1;if(j+1<a.length&&a[j+1][0]<a[j][0])j++;if(a[j][0]>=x[0])break;a[i]=a[j];i=j;}a[i]=x;}return top;}
 }
-export function buildRunwayGround(airport,base,departure,arrival){
+export function buildRunwayGround(airport,base,departure,arrival,{holdMarginM=0}={}){
  const frame=sceneryFrame(base,airport),angle=(base.runway.heading-airport.runway.heading)*Math.PI/180;
  const transform=p=>({...p,...frame.point(p),...(p.yaw!==undefined?{yaw:p.yaw+angle}:{})});
- const stand=transform(departure.stand),handoff=transform(departure.handoff),nodes=[],edges=[],keys=new Map(),segments=[],axis=new Set(),holds=new Set(),B=airport.runway.width/2+65,L=airport.runway.length;
+ const stand=transform(departure.stand),handoff=transform(departure.handoff),nodes=[],edges=[],keys=new Map(),segments=[],axis=new Set(),holds=new Set(),B=airport.runway.width/2+65+holdMarginM,L=airport.runway.length;
  const protectedPoint=p=>Math.abs(p.x)<B-.05&&p.z<0&&p.z> -L;
  function node(p){const key=p.x.toFixed(1)+':'+p.z.toFixed(1);if(keys.has(key))return keys.get(key);const i=nodes.length;nodes.push(p);edges.push([]);keys.set(key,i);if(Math.abs(Math.abs(p.x)-B)<.2&&p.z<0&&p.z> -L)holds.add(i);return i;}
  function edge(a,b,source,oneway=false){const cost=distance(nodes[a],nodes[b]);if(cost<.01)return;edges[a].push({to:b,cost,source});if(!oneway)edges[b].push({to:a,cost,source});}

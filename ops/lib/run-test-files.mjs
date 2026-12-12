@@ -5,7 +5,7 @@ import reporter from './timing-reporter.mjs';
 // A fixed, reviewable order avoids leaving the largest route matrix as a lone
 // tail job. Only scheduling changes: Node still isolates EVERY file in its own
 // process, including all Audio/document/contact-index globals.
-export const heavyFiles=['world-airports','airline-aircraft','lga','regional-traffic','journey','continuous-flight','sichuan-balance','qf32','shuangliu','jfk-city','changi-city','lax-city'];
+export const heavyFiles=['world-airports','airline-aircraft','hongkong-flight','lga','regional-traffic','journey','continuous-flight','sichuan-balance','qf32','shuangliu','jfk-city','changi-city','lax-city'];
 export function scheduleTestFiles(files){
  const weight=file=>{const i=heavyFiles.findIndex(name=>file.endsWith('/'+name+'.test.mjs'));return i<0?heavyFiles.length:i;};
  return [...files].sort((a,b)=>weight(a)-weight(b)||a.localeCompare(b));

@@ -2,6 +2,8 @@ import test from 'node:test';import assert from 'node:assert/strict';import {rea
 import {expandHongkong,hashBytes,jsonBytes} from '../../ops/compile-hongkong-layouts.mjs';
 import {AIRPORTS,HONGKONG,HONGKONG_2010,airportOf,airportRunwayId,runwayOptions,seaAt} from '../src/airports/registry.js';
 import {layoutIdentity} from '../src/airports/hongkong-layouts.js';
+import {runwayStrips,runwaySurfaceAt} from '../src/terrain/runway-surface.js';
+import {GROUND_LAYERS} from '../src/airports/ground-layers.js';
 import {surfaceHeight,terrainHeight,vertexHeight,sweptContact} from '../src/terrain/heightfield.js';
 import {cityRay} from '../src/terrain/city-obstacles.js';import {hongkongBuildings} from '../src/airports/hongkong-buildings.js';
 import {loadCityManifest} from '../src/airports/city-cached-assets.js';import {cityCacheNamespaces} from '../src/airports/city-persistent-cache.js';
@@ -30,6 +32,21 @@ test('old and new reclamation have matching visual sea classification and contac
   const p=a.project(longitude,latitude),water=a===HONGKONG_2010;assert.equal(seaAt(a,p.x,p.z),water);if(water){assert(Math.abs(surfaceHeight(p.x,p.z,a)+a.elevationM)<1e-9);const pose={...createFlight(null,{levelId:'hongkong-2010-v1-landing'}),...p,y:0,pitch:0,roll:0,yaw:0};assert.equal(sweptContact({...pose,y:20},{...pose,y:-10}).type,'water');}
  }
  for(const a of [HONGKONG,HONGKONG_2010]){const p=a.project(113.92,22.252);assert(!seaAt(a,p.x,p.z));assert(terrainHeight(p.x,p.z,a)>600);for(const r of a.data.runways){const first=a.project(r.ends[0].longitude,r.ends[0].latitude),last=a.project(r.ends[1].longitude,r.ends[1].latitude);for(let t=0;t<=1;t+=.025)assert(!seaAt(a,first.x+(last.x-first.x)*t,first.z+(last.z-first.z)*t));}}
+});
+test('all physical pavements support contact in either selected runway frame, including displaced thresholds',()=>{
+ for(const base of [HONGKONG,HONGKONG_2010])for(const option of runwayOptions(base.id)){
+  const airport=airportOf(airportRunwayId(base.id,option.id)),strips=runwayStrips(airport);
+  assert.equal(strips.length,base.historicalLayout?2:3);
+  for(const [i,strip]of strips.entries()){
+   const published=airport.data.runways[i];
+   assert(Math.abs(strip.length-published.lengthM)<2,strip.id);
+   for(const fraction of [.001,.05,.5,.95,.999])for(const cross of [-strip.width/2+1,0,strip.width/2-1]){
+    const x=strip.a.x+strip.dx*strip.length*fraction-strip.dz*cross,z=strip.a.z+strip.dz*strip.length*fraction+strip.dx*cross;
+    assert.equal(runwaySurfaceAt(x,z,airport)?.id,strip.id);
+    assert.equal(surfaceHeight(x,z,airport),GROUND_LAYERS.runway);
+   }
+  }
+ }
 });
 for(const airport of [HONGKONG,HONGKONG_2010])test(`${airport.data.layoutId}: clipped rendered land agrees with shared collision triangles, and every rendered obstacle has a contact footprint`,async()=>{
  const m=await manifest(airport),r=m.files.find(f=>f.kind==='terrain'),raw=gunzipSync(await readFile(new URL('../../public/'+r.path,import.meta.url))),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(raw.buffer,raw.byteOffset+8,r.vertices*3),3));const mesh=new THREE.Mesh(g,new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));mesh.updateMatrixWorld();

@@ -16,7 +16,7 @@ selected public STAC records, without signed URLs or credentials.
 | --- | --- | --- |
 | Hong Kong CAD AD2-80A | **8 April 2010**, reproduced on page 35 of the Airport Fire Contingent presentation linked in the lock | Digitized taxi centre lines, terminal, maintenance and tower footprints. Four physical runway endpoints register the stretched reproduction with an affine transform; approximately 15 m planimetric accuracy, not a surveyed airport mesh. Original chart and presentation photographs are not distributed. |
 | CAD AIP archived AD2-8 | **26 August 2010** | Historical thresholds, 3800 × 60 m physical strips, displaced thresholds and declared distances. Numbering/dimensions are independently checked against the April chart and CAD CX780 report section 1.10.2. This is the nearest recovered full coordinate table; no April–August change log was recovered. |
-| CAD AIP archived AD2-13 / AD2-14 | **24 September 2009 / 8 May 2008** | Historical LOC identifiers, frequencies and transmitter coordinates. AD2-4A **23 September 2010** supplies N24's first nosewheel stop. Apron connection, CG setback, holds and runway alignment are simulator estimates, not published clearances. N24 is Code E: ordinary HKG operations currently accept A319/A320 and explicitly reject the A380 rather than claiming Code F ground clearance. |
+| CAD AIP archived AD2-13 / AD2-14 | **24 September 2009 / 8 May 2008** | Historical LOC identifiers, frequencies and transmitter coordinates. AD2-4A **23 September 2010** supplies N24's first nosewheel stop. Apron connection, CG setback, holds and runway alignment are simulator estimates, not published clearances. N24 is Code E: ordinary HKG operations currently accept A319/A320/A330-342 and explicitly reject the A380 rather than claiming Code F ground clearance. |
 | CAD eAIP | Effective **26 November 2026**, ADC-1 **29 October 2026** | Modern three-runway numbering, thresholds, declared distances, navigation aids and AD2.10 tower tops. The centre runway's directional 3800 m takeoff segments overlap; physical pavement is their union. Do not equate threshold separation, usable landing distance and physical pavement. |
 | © OpenStreetMap contributors / Geofabrik HK | Download **12 December 2026**, PBF hash pinned | Modern taxiways, stands and airport building/coast outlines. ODbL 1.0. No modern OSM feature enters the historical snapshot. Incomplete construction is excluded. |
 | USGS Landsat Collection 2 Level 2 | `LT05_L2SP_122044_20100326_02_T1`, **26 March 2010**; `LC08_L2SP_122044_20260202_02_T1`, **2 February 2026** | Independent dated RGB and green/SWIR water classification. Source-native 30 m; north-up overview about 37 m pixels. Shore precision is roughly 30–60 m; tiny islets, sea walls and shadows are simplified. Modern airport coastline is replaced by the pinned OSM island outline. USGS public-domain data; Microsoft Planetary Computer hosts source COGs. No live map service or generated photograph is used. |
@@ -148,17 +148,24 @@ The frozen budgets are in `ops/assets/hongkong/budgets.json`. On 12 December
 
 | Menu-selected scene | Ready | Draw calls |
 | --- | --- | --- |
-| HKG modern, HK IndexedDB entries and browser HTTP cache cleared | 13.1 s | 140 |
-| HKG 2010, first visit after the same clear | 13.5 s | 131 |
-| HKG modern, persistent model revisit | 13.2 s | 140 |
-| Kansai, first city cache visit | 72.7 s | 233 |
-| Changi, first city cache visit | 79.7 s | 259 |
+| HKG modern, HK IndexedDB entries and browser HTTP cache cleared | 19.8 s | 140 |
+| HKG 2010, first visit after the same clear | 20.7 s | 131 |
+| HKG modern, persistent model revisit | 20.8 s | 140 |
+| Kansai, first city cache visit | 84.3 s | 233 |
+| Changi, first city cache visit | 80.6 s | 259 |
 
 Both HK layouts used about 30 MiB of estimated city GPU storage and less than
-2 MiB of selected scenery source files. All eleven modern building groups
+2 MiB of selected scenery source files. Measurements include the integrated default-branch contact/navigation changes.
+All eleven modern building groups
 restored on revisit. The comparison uses the same menu, rendering, device and
 viewport; coverage differs: HK models the airport and approach terrain, whereas
 the two reference packs also model their large surrounding cities. These are
 local QA measurements, not network-wide or hardware-independent promises.
 The source notes above remain the precision limits: simulated centre-line
 errors do not imply centimetre survey accuracy.
+
+Synthetic holding CG anchors include a five-metre nose-clearance margin beyond
+the existing protected strip; they are simulator estimates along the source
+taxiway, not published holding positions. Every direction is physically held
+through the permission wait to cover tyre/suspension settling. The release graph
+compiles the ground routes after the two snapshots, before checks and bundling.

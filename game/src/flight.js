@@ -1,4 +1,6 @@
 import {layoutIdentity} from './airports/hongkong-layouts.js';
+import {geometryGroundContact,wheelSupportHeight,bodyGroundContact} from './aircraft/ground-contact.js';
+import {initializeRunwayContact} from './sim/runway-contact.js';
 import {assessAf447} from './history/af447/assessment.js';
 import {initializeAf447,advanceAf447,af447Instruction} from './history/af447/runtime.js';
 import {createFlightEnvelope,updateFlightEnvelope} from './sim/flight-envelope.js';
@@ -70,7 +72,7 @@ export const aoaFor=trimAlpha;
 
 export function createFlight(mode='landing',options={}){
   const level=getLevel(options.levelId),appearance=resolveAircraft(options.aircraft??(level?{model:level.aircraftModel??'a320'}:undefined)),definition=aircraftDefinition(appearance);
-  if(level&&!missionSupportsAircraft(level,definition.id))throw new Error('Mission is not calibrated for aircraft '+definition.id);
+  if(level&&!missionSupportsAircraft(level,definition.id,definition.airportCompatibility?.requireConnectedGround?options:{}))throw new Error('Mission is not calibrated for aircraft '+definition.id);
   const baseAirportId=level?.airportId||'training',selectableRunway=level?.stage==='airline'||level?.layoutPractice===true,runways=selectableRunway?{...options.runways}:{},airportId=airportRunwayId(baseAirportId,selectableRunway?(options.runwayId??runways[baseAirportId]):undefined),runway=runwayOf(airportId);if(baseAirportId!=='training')runways[baseAirportId]=runway.id;const destinationId=level?.destination?airportRunwayId(level.destination,runways[level.destination]):undefined;
   if(level){mode=level.mode;options={...options,scenario:level.scenario,landingConfig:options.landingConfig??level.landingConfig};}
   if(selectableRunway&&mode==='takeoff'&&!departureOf(airportId))throw new Error('No connected departure taxi route for '+airportId);
@@ -110,6 +112,7 @@ export function createFlight(mode='landing',options={}){
   if(level?.kind==='qf32')initializeQf32(s,options.qf32);
   if(level?.kind==='sichuan')initializeSichuan(s,options.sichuan);
   if(level?.kind==='af447')initializeAf447(s,options.af447);
+  if(!s.airborne)initializeRunwayContact(s);
   if(s.af447)s.guidance={pitch:0,roll:0,limited:false};else updateNavigation(s);s.atc.clearance=isHistorical(s)||s.af447?null:clearanceFor(s);s.terrain.clearanceFt=isHistorical(s)?s.y*FT:terrainRadioAltitude(s)*FT;saveCheckpoint(s,s.checkpointLabel);return s;
 }
 // The explicit cruise cut changes the local airport frame and installs the
@@ -256,7 +259,7 @@ function updateNavigation(s){
 }
 function fail(s,title,detail){s.result={success:false,title,detail};}
 function scoreLanding(s){
-  const td=s.touchdown;let score=100-td.descent*4-td.offset*.8;
+  const td=s.touchdown;let score=100-td.descent*4-td.offset*.8-(s.runwayContact?.damage||0)*30-(s.runwayContact?.events.length||0)*5;
   if(td.z< -1000)score-=15;if(!s.landingChecklistConfirmed)score-=10;
   if(s.gates.some(g=>!g.passed))score=Math.min(score,55);
   if(s.unstableSeconds>4)score=Math.min(score,60);
@@ -326,11 +329,13 @@ function advanceFlightStep(s,input,dt,options){
   const detent=thrustDetent(s);
   s.thrustMode=s.systems.thrustLocked?'THR LK':s.autoThrustActive?(s.throttle<.71?'SPEED LMT':'SPEED'):detent==='TOGA'?'MAN TOGA':detent==='FLX'?'MAN FLX':detent==='IDLE'?'IDLE':'MAN THR';
   const previous={x:s.x,y:s.y,z:s.z,pitch:s.pitch,roll:s.roll,yaw:s.yaw};
-  if(groundActive(s)){s.stickPitch=0;s.pitch=s.roll=s.pitchRate=s.rollRate=0;s.spoilersArmed=false;s.autoBrake='OFF';}
+  if(groundActive(s)){s.stickPitch=0;s.spoilersArmed=false;s.autoBrake='OFF';}
   stepAttitude(s,dt);stepDynamics(s,dt);observeContinuousMotion(s,previous);
   afterGroundPhysics(s,previous,dt,{checkpoint:groundCheckpoint});
   afterTaxiInPhysics(s,previous,dt,{checkpoint:groundCheckpoint});
   if(s.result||arrivalPreview(s))return;
+  if(s.runwayContact?.lastBodyContact?.time>=s.time-dt){const tail=s.runwayContact.lastBodyContact.part.startsWith('tail');emit(s,tail?'机尾擦地 · 减小后拉':'机体触地','','warning');}
+
   const terrainImpact=s.airborne?sweptContact(previous,s):null,buildingImpact=s.airborne?sweptCityContact(previous,s):null;
   const impact=buildingImpact&&(!terrainImpact||Math.hypot(buildingImpact.x-previous.x,buildingImpact.y-previous.y,buildingImpact.z-previous.z)<=Math.hypot(terrainImpact.x-previous.x,terrainImpact.y-previous.y,terrainImpact.z-previous.z))?buildingImpact:terrainImpact;
   if(impact){
@@ -342,15 +347,22 @@ function advanceFlightStep(s,input,dt,options){
   updateNavigation(s);
   if(s.mode==='takeoff'&&s.airborne&&!s.landed)s.phase=s.airline?.navigation.kind==='enroute'?(s.airline.descentStarted?'descent':'enroute'):'climb';
   s.maxAltitude=Math.max(s.maxAltitude,s.y-RUNWAY.ground);
-  if(s.airborne&&s.y<=RUNWAY.ground&&Math.abs(s.x)<RUNWAY.width/2&&s.z<=5&&s.z>=-RUNWAY.length){
+  const geometric=geometryGroundContact(s),contactHeight=geometric?wheelSupportHeight(s):RUNWAY.ground;
+  if(geometric&&!groundActive(s)&&bodyGroundContact(s)&&Math.abs(s.x)<RUNWAY.width/2&&s.z<=5&&s.z>=-RUNWAY.length){fail(s,'机体擦地','减小俯仰和坡度，确认起落架放下；机体、短舱和翼尖必须保持净空。');return;}
+  // A rotating geometry-v1 aircraft may still be supported by its tyres.
+  if(geometric&&s.mode==='takeoff'&&!s.landed&&s.airborne&&s.y<=contactHeight&&s.velocity.y>=0&&s.forces.y>0&&s.gearPosition>.98){s.y=contactHeight;s.airborne=false;s.velocity.y=0;}
+  const geometricTouchdown=geometric&&s.airborne&&s.y<=contactHeight&&Math.abs(s.x)<RUNWAY.width/2&&s.z<=5&&s.z>=-RUNWAY.length;
+  if((s.runwayContact?.touchdown||geometricTouchdown)&&!s.result){
+    if(geometricTouchdown)s.y=contactHeight;
+    const contact=s.runwayContact?.touchdown??{time:s.time,descent:Math.abs(s.verticalSpeed),surface:{}};
     const onRunway=Math.abs(s.x)<RUNWAY.width/2&&s.z<=5&&s.z>=-RUNWAY.length;
-    s.y=RUNWAY.ground;s.touchdown={time:s.time,descent:Math.abs(s.verticalSpeed),offset:Math.abs(s.x),z:s.z,speed:s.speed,pitch:s.pitch,gearPosition:s.gearPosition,flapPosition:s.flapPosition,checklistConfirmed:s.landingChecklistConfirmed,visualReferences:s.systems.visualReferences};
+    s.touchdown={time:contact.time,descent:contact.descent,part:contact.part,position:contact.position,normal:contact.surface.normal,impulse:contact.impulse,offset:Math.abs(s.x),z:s.z,speed:s.speed,pitch:s.pitch,gearPosition:s.gearPosition,flapPosition:s.flapPosition,checklistConfirmed:s.landingChecklistConfirmed,visualReferences:s.systems.visualReferences};
     if(!onRunway)fail(s,'偏离跑道','按航向道修正方向，在跑道范围内接地；无法稳定时选择复飞。');
     else if((s.levelId&&Math.abs(Math.atan2(Math.sin(s.yaw),Math.cos(s.yaw)))>20*RAD)||(s.levelId&&Math.abs(s.airData.beta)>15*RAD))fail(s,'接地方向偏差过大','拉平时小幅修正机头方向和侧滑，在跑道方向接地。');
     else if(s.gearPosition<.98)fail(s,'起落架未到位','提前放下起落架，确认三绿灯后再着陆。');
-    else if(s.verticalSpeed< -6.5||Math.abs(s.roll)>.23)fail(s,'接地过重','在 30 英尺附近轻按 ↓ 后拉拉平，控制下降率和坡度。');
-    else if(s.pitch>.23)fail(s,'抬头过大','拉平时使用小幅后拉，避免机尾擦地。');
-    else{s.airborne=false;s.landed=true;s.phase='rollout';s.verticalSpeed=0;s.velocity.y=0;s.autoPilot=false;refreshAirData(s);queueRadio(s,'touchdown');emit(s,'主轮接地 · IDLE · 反推与刹车','Touchdown');}
+    else if(contact.descent>6.5||Math.abs(s.roll)>.23)fail(s,'接地过重','在 30 英尺附近轻按 ↓ 后拉拉平，控制下降率和坡度。');
+    else if(geometric&&s.pitch>.23)fail(s,'抬头过大','拉平时使用小幅后拉，避免机尾擦地。');
+    else{s.airborne=false;s.landed=true;s.phase='rollout';if(geometric){s.verticalSpeed=0;s.velocity.y=0;}s.autoPilot=false;refreshAirData(s);queueRadio(s,'touchdown');emit(s,'主轮接地 · IDLE · 反推与刹车','Touchdown');}
   }
   if(!groundActive(s)&&!s.airborne&&s.airData.groundSpeed>3&&Math.abs(s.x)>RUNWAY.width/2)fail(s,'滑出跑道','小幅操纵方向保持中心线，使用刹车减速。');
   if(!groundActive(s)&&!s.airborne&&s.z< -RUNWAY.length&&s.airData.groundSpeed>8)fail(s,'冲出跑道','及时收至 IDLE，确认扰流板、自动刹车或反推工作。');
@@ -397,7 +409,7 @@ export function getInstruction(s){
   if(s.warning)return s.warning;
   if(s.messageUntil>s.time)return s.message;
   if(s.goAround){
-    if(s.landed){if(s.brake)return '触地复飞 · 松开空格 / 刹车按钮，保持跑道方向';if(s.speed*KT<aircraftDefinition(s).operations.rotationSpeedKt)return '触地复飞 · TOGA 加速，保持中线，125 kt 后再抬轮';return s.pitch>.19?'保持约 12° 姿态，等待离地 · 正爬升后再收轮':'触地复飞 · ↓ 后拉抬轮，离地正爬升后 G 收轮';}
+    if(s.landed){if(s.brake)return '触地复飞 · 松开空格 / 刹车按钮，保持跑道方向';if(s.speed*KT<aircraftDefinition(s).operations.rotationSpeedKt)return `触地复飞 · TOGA 加速，保持中线，${aircraftDefinition(s).operations.rotationSpeedKt} kt 后再抬轮`;return s.pitch>.19?'保持约 12° 姿态，等待离地 · 正爬升后再收轮':'触地复飞 · ↓ 后拉抬轮，离地正爬升后 G 收轮';}
     if(s.verticalSpeed<1)return 'TOGA · 后拉侧杆，跟随 SRS 爬升指引';
     if(s.gear)return '正爬升 · G 收起落架';
     if(s.flaps>1)return 'Shift + F 逐档收襟翼，保持爬升';

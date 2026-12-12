@@ -1,3 +1,4 @@
+import {gearSteering} from './contact-anchors.js';
 // Shared visual actuator runner. A model supplies node bindings and coefficients;
 // no manufacturer/model names or physics state writes belong in this module.
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,Number.isFinite(v)?v:0));
@@ -12,14 +13,16 @@ export function createAircraftRig(get,d){
   targets.get(key).terms.push(t);
   if(t.visible)visibility.push({object,...t.visible});
  }
- const actuators=[...targets.values()],fans=settings.fans.map(f=>({...f,object:get(f.node),angle:0})),wheels=settings.wheels.map(w=>({...w,object:get(w.node)})),lamps=settings.lamps.map(l=>({...l,object:get(l.node)}));
+ const actuators=[...targets.values()],fans=settings.fans.map(f=>({...f,object:get(f.node),angle:0})),wheels=settings.wheels.flatMap(w=>(w.spinAxles?w.spinAxles.map((_,i)=>({...w,object:get(w.node+'-spin-'+i)})):[{...w,object:get(w.node)}])),lamps=settings.lamps.map(l=>({...l,object:get(l.node)}));
+ const suspension=(d.geometry.runwayContact?.groups??[]).map(g=>({id:g.id,object:get(g.node),rest:get(g.node)?.position.y??0}));
  let previousTime=null,wheelPhase=0;
  return{update(s,dt=0){
   const time=Number.isFinite(s.time)?s.time:0,elapsed=dt<=0||previousTime===null||time<previousTime||time-previousTime>1?0:clamp(time-previousTime,0,.25);previousTime=time;
-  const gear=clamp(s.gearPosition??(s.gear?1:0)),flaps=clamp(s.flapPosition??s.flaps??0,0,d.flaps.labels.length-1),pitch=clamp(s.autoPilot?(s.controls?.pitchCommand??0)/d.controls.pitchCommandRate:(s.stickPitch??0),-1,1),roll=clamp(s.autoPilot?(s.controls?.rollCommand??0)/d.controls.rollCommandRate:(s.stickRoll??0),-1,1),rudder=clamp(s.controls?.rudderApplied??s.controls?.rudder??0,-1,1),steer=clamp(s.ground?.steering??rudder,-1,1),spoiler=clamp(Number(s.spoilersDeployed)||0);
+  const gear=clamp(s.gearPosition??(s.gear?1:0)),flaps=clamp(s.flapPosition??s.flaps??0,0,d.flaps.labels.length-1),pitch=clamp(s.autoPilot?(s.controls?.pitchCommand??0)/d.controls.pitchCommandRate:(s.stickPitch??0),-1,1),roll=clamp(s.autoPilot?(s.controls?.rollCommand??0)/d.controls.rollCommandRate:(s.stickRoll??0),-1,1),rudder=clamp(s.controls?.rudderApplied??s.controls?.rudder??0,-1,1),steer=gearSteering(s),spoiler=clamp(Number(s.spoilersDeployed)||0);
   const signals={gearPosition:gear,retractedGear:1-gear,gearDoor:Math.sin(Math.PI*gear),flapPosition:flaps,flapAngle:curve(d.flaps.angles,flaps),slatFraction:clamp(flaps),pitch,roll,rudder,steer,spoiler};
   for(const engine of d.engines){const e=s.engines?.[engine.id];signals['reverse'+engine.id]=engine.reverseAvailable!==false&&s.reverse&&s.landed&&s.throttle<d.thrust.idleThreshold&&e?.status==='running'&&e.thrustN<0?clamp((e.spool||0)/d.propulsion.reverseCommand):0;}
   for(const t of actuators){let value=t.rest;for(const term of t.terms)value+=signals[term.signal]*term.scale+(term.offset??0);t.object[t.property][t.axis]=value;}
+  for(const g of suspension)if(g.object)g.object.position.y=g.rest+(s.runwayContact?.compression?.[g.id]||0);
   for(const v of visibility)v.object.visible=signals[v.signal]>v.above;
   const fanAngles={};
   for(const f of fans){const e=s.engines?.[f.engine],spool=clamp(e?.spool??0),n1=clamp(e?.n1??(e?.status==='running'?d.propulsion.idleN1+spool*d.propulsion.n1Range:0),0,100),rate=n1/100*settings.fanRate;f.angle=(f.angle+elapsed*rate)%(Math.PI*2);if(f.object)f.object.rotation[f.axis]=f.angle;fanAngles[f.key]=f.angle;}

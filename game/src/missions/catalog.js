@@ -60,7 +60,7 @@ HISTORICAL_MISSIONS.push({...base,id:'history-af447',revision:2,aircraftModel:'a
 HISTORICAL_MISSIONS.push(...['landing','takeoff'].map((kind,i)=>({...base,id:'hongkong-2010-v1-'+kind,airportId:'hongkong-2010-v1',stage:'history',layoutPractice:true,order:5+i,kind,mode:kind,scenario:'full',requiresLanding:kind==='landing',targetAltitude:500,difficulty:2,title:kind==='landing'?'香港 · 2010 年 07L 进近':'香港 · 2010 年 07L 起飞',category:'历史机场练习',keys:kind==='takeoff'?'W / S 推力 · ← / → 转向 · 空格刹车 · T 起飞 · G 收轮':base.keys,duration:'约 4–12 分钟',goal:'在国泰780所用的2010年双跑道布局中练习。',focus:'历史07L、年代独立的导航与岸线',description:'2010年4月机场场景。历史07L位于后来改称07C的旧北跑道；没有现代第三跑道、其填海或中场客运廊。使用该年代的导航和地面路线。此项是机场练习，不包含国泰780的发动机故障重现。',objectives:kind==='landing'?['截获历史07L，完成构型与检查','通过1000/500英尺稳定检查','手动接地并在历史跑道停稳']:['从N24机位沿历史滑行道滑行','取得进入许可，手动对正07L','起飞、收轮，在500英尺以上稳定']})));
 export const ALL_MISSIONS=[...TRAINING_MISSIONS,...AIRPORT_MISSIONS,...AIRLINE_ROUTES,...HISTORICAL_MISSIONS];
 export const getLevel=id=>ALL_MISSIONS.find(l=>l.id===id)||null;
-export const nextLevel=(id,model)=>{const list=AIRLINE_ROUTES.some(l=>l.id===id)?AIRLINE_ROUTES:AIRPORT_MISSIONS.some(l=>l.id===id)?AIRPORT_MISSIONS:TRAINING_MISSIONS,i=list.findIndex(l=>l.id===id);return i<0?null:list.slice(i+1).find(l=>!model||missionSupportsAircraft(l,model))||null;};
+export const nextLevel=(id,model,options={})=>{const list=AIRLINE_ROUTES.some(l=>l.id===id)?AIRLINE_ROUTES:AIRPORT_MISSIONS.some(l=>l.id===id)?AIRPORT_MISSIONS:TRAINING_MISSIONS,i=list.findIndex(l=>l.id===id);return i<0?null:list.slice(i+1).find(l=>!model||missionSupportsAircraft(l,model,options))||null;};
 export const starsFor=score=>score>=90?3:score>=75?2:1;
 
 // Display the actual selected runway while retaining stable mission/progress IDs.

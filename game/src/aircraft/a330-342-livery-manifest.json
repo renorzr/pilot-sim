@@ -1,0 +1,46 @@
+{
+  "uvLayout": "a330-342-uv1",
+  "revision": 1,
+  "liveries": {
+    "yunji-a330-342": {
+      "name": "\u4e91\u9645 \u00b7 A330-342",
+      "revision": 1,
+      "textures": {
+        "2048": {
+          "path": "assets/aircraft/liveries/yunji-a330-342/v1/paint-2048.ktx2",
+          "sha256": "58dcf07e125d99985ddb2b789f325259b8716f3804d003b7a42815ade82da447",
+          "bytes": 43712,
+          "width": 2048,
+          "height": 2048
+        },
+        "4096": {
+          "path": "assets/aircraft/liveries/yunji-a330-342/v1/paint-4096.ktx2",
+          "sha256": "2a326c59fdbe4df2731a0e9b4efbb601ff4200a8d2901636f00381bf32ea693a",
+          "bytes": 75585,
+          "width": 4096,
+          "height": 4096
+        }
+      }
+    },
+    "cathay-bhll-2010": {
+      "name": "\u56fd\u6cf0B-HLL \u00b7 2010",
+      "revision": 1,
+      "textures": {
+        "2048": {
+          "path": "assets/aircraft/liveries/cathay-bhll-2010/v1/paint-2048.ktx2",
+          "sha256": "c9467f0dfea4a6f7fafba1988af00e436922864310535753ebf369d832e23b7d",
+          "bytes": 65605,
+          "width": 2048,
+          "height": 2048
+        },
+        "4096": {
+          "path": "assets/aircraft/liveries/cathay-bhll-2010/v1/paint-4096.ktx2",
+          "sha256": "2391b95f69e5a7d4905e869a34ff197cb95d293628aa9d128f67816a372b9e70",
+          "bytes": 123239,
+          "width": 4096,
+          "height": 4096
+        }
+      }
+    }
+  }
+}

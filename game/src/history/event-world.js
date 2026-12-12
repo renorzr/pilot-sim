@@ -1,5 +1,5 @@
 import {createPolygonMask} from '../airports/polygon-mask.js';
-import {US1549_PROFILE as P} from './us1549-profile.js';
+import {US1549_PROFILE as P,historicalRunwayElevation} from './us1549-profile.js';
 import {airportOf,seaAt} from '../airports/registry.js';
 import {terrainHeight} from '../terrain/heightfield.js';
 // All event physics stays in one NYC frame throughout the flight. The frame is
@@ -35,7 +35,7 @@ export const eventGroundMSL=(x,z)=>terrainHeight(x,z,eventAirportId);
 export const eventSurface=(x,z)=>eventWaterAt(x,z)?P.water.levelMSL:eventGroundMSL(x,z);
 export const eventRunwayStrips=P.runways.map(r=>{
  const [a,b]=r.ends.map(q=>eventProject(...q)),length=Math.hypot(b.x-a.x,b.z-a.z);
- return{...r,a,b,length,heading:Math.atan2(b.x-a.x,-(b.z-a.z))};
+ return{...r,sourceElevationM:r.elevationM,elevationM:historicalRunwayElevation(r),a,b,length,heading:Math.atan2(b.x-a.x,-(b.z-a.z))};
 });
 export const eventRunways=eventRunwayStrips.flatMap(r=>[r,{...r,id:r.opposite,opposite:r.id,a:r.b,b:r.a,heading:Math.atan2(r.a.x-r.b.x,-(r.a.z-r.b.z))}]);
 export function runwayAt(x,z,heading=null){

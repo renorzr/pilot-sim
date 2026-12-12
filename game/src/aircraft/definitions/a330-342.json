@@ -1,0 +1,1287 @@
+{
+  "schemaVersion": 1,
+  "id": "a330-342",
+  "version": 1,
+  "family": "a330",
+  "name": "Airbus A330-342",
+  "description": "A330-300 with Trent 772-60 engines; independent normal-flight gameplay calibration, not certified performance.",
+  "defaultAppearance": {
+    "model": "a330-342",
+    "variant": "winglet",
+    "livery": "yunji-a330-342",
+    "assetVersion": 1,
+    "liveryVersion": 1,
+    "uvLayout": "a330-342-uv1",
+    "definitionVersion": 1
+  },
+  "airframe": {
+    "wingArea": 361.6,
+    "yawInertia": 47000000,
+    "referenceHeight": 4.6,
+    "minimumMassKg": 120000
+  },
+  "aerodynamics": {
+    "liftSlope": 5.8,
+    "liftZeroBase": 0.3,
+    "liftZeroPerFlap": 0.175,
+    "liftMaxBase": 1.45,
+    "liftMaxPerFlap": 0.25,
+    "cleanDrag": 0.021,
+    "flapDragPerNotch": 0.008,
+    "gearDrag": 0.022,
+    "inducedDrag": 0.043,
+    "sideslipDrag": 0.7,
+    "failedEngineDrag": 0.008,
+    "stallDrag": 0.12,
+    "maxStallDrag": 1.6
+  },
+  "engines": [
+    {
+      "id": 0,
+      "key": "L",
+      "side": "left",
+      "maxThrustN": 316300,
+      "yawArmM": 9.8,
+      "audioPan": -0.65,
+      "reverseAvailable": true
+    },
+    {
+      "id": 1,
+      "key": "R",
+      "side": "right",
+      "maxThrustN": 316300,
+      "yawArmM": -9.8,
+      "audioPan": 0.65,
+      "reverseAvailable": true
+    }
+  ],
+  "propulsion": {
+    "densityExponent": 0.82,
+    "runningTimeConstant": 4.2,
+    "failedTimeConstant": 1.5,
+    "idleN1": 24,
+    "n1Range": 74,
+    "windmillGain": 0.12,
+    "windmillMaxN1": 12,
+    "reverseCommand": 0.5,
+    "reverseFactor": -0.65,
+    "limitedCapacityRatio": 0.65
+  },
+  "envelope": {
+    "maxIasKt": 330,
+    "maxMach": 0.86,
+    "maxG": 2.5,
+    "minG": -1,
+    "extendedMaxG": 2,
+    "extendedMinG": 0
+  },
+  "controls": {
+    "law": "rate-servo-v1",
+    "pitchCommandRate": 0.085,
+    "rollCommandRate": 0.3,
+    "apPitchGain": 1.8,
+    "apRollGain": 2,
+    "pitchTimeConstant": 0.32,
+    "rollTimeConstant": 0.25,
+    "pitchMin": -0.5,
+    "pitchMax": 0.55,
+    "rollMax": 1.0471975511965976,
+    "bankReturnThreshold": 0.5759586531581288,
+    "bankReturnRate": 0.12,
+    "authorityMinSpeed": 0,
+    "authoritySpeedRange": 75
+  },
+  "thrust": {
+    "law": "detent-autothrust-v1",
+    "idleThreshold": 0.025,
+    "climbLever": 0.78,
+    "autoLeverMax": 0.845,
+    "autoCommandMax": 0.92,
+    "fullThreshold": 0.975,
+    "takeoverThreshold": 0.985,
+    "takeoverTolerance": 0.07,
+    "speedLimitedLever": 0.71,
+    "taxiLeverMax": 0.18,
+    "detents": [
+      {
+        "id": "IDLE",
+        "value": 0
+      },
+      {
+        "id": "CL",
+        "value": 0.78,
+        "tolerance": 0.065
+      },
+      {
+        "id": "FLX",
+        "value": 0.9,
+        "tolerance": 0.035
+      },
+      {
+        "id": "TOGA",
+        "value": 1
+      }
+    ]
+  },
+  "flaps": {
+    "labels": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "FULL"
+    ],
+    "limitsKt": [
+      350,
+      230,
+      200,
+      185,
+      177
+    ],
+    "angles": [
+      0,
+      0.12,
+      0.28,
+      0.43,
+      0.61
+    ],
+    "rate": 0.22,
+    "landingConfigurations": [
+      3,
+      4
+    ],
+    "allowedLandingConfigurations": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "defaultLandingConfiguration": 4,
+    "vappKt": [
+      190,
+      175,
+      160,
+      145,
+      140
+    ],
+    "managedSpeedKt": [
+      215,
+      180,
+      160,
+      145,
+      140
+    ],
+    "managedVappAlways": [
+      4
+    ],
+    "managedVappAtLanding": [
+      3
+    ]
+  },
+  "gear": {
+    "rate": 0.15,
+    "extensionLimitKt": 250,
+    "lights": 3
+  },
+  "operations": {
+    "defaultMassTonnes": 173,
+    "rotationSpeedKt": 140,
+    "takeoffSpeedKt": 190,
+    "goAroundSpeedKt": 180,
+    "arrivalSpeedKt": 210,
+    "glideCleanSpeedKt": 185,
+    "glideFlapSpeedKt": 165,
+    "selectedSpeedRangeKt": [
+      125,
+      350
+    ],
+    "apMinimumHeightFt": 200,
+    "minimumSpeedMarginKt": 5,
+    "minimumSpeedPerFlapKt": 7.5,
+    "autoBrakeModes": [
+      "OFF",
+      "LOW",
+      "MED"
+    ],
+    "rotationPitchRad": 0.175
+  },
+  "capabilities": {
+    "autoThrustAvailable": true,
+    "apAvailable": true,
+    "fdAvailable": true,
+    "ils": {
+      "localizer": true,
+      "glideSlope": true
+    }
+  },
+  "cockpit": {
+    "adapter": "a320-v1",
+    "fcuLayout": "a320-fcu-v1",
+    "framePath": "assets/cockpit-frame-fcu.svg",
+    "title": "YUNJI / A330-342",
+    "engineGaugeCenters": [
+      65,
+      194
+    ],
+    "controlsClass": "a320-controls"
+  },
+  "geometry": {
+    "contacts": {
+      "main": [
+        {
+          "x": -5.74,
+          "y": -4.6,
+          "z": 1.2499999999999998
+        },
+        {
+          "x": -5.74,
+          "y": -4.6,
+          "z": 2.8499999999999996
+        },
+        {
+          "x": -4.9399999999999995,
+          "y": -4.6,
+          "z": 1.2499999999999998
+        },
+        {
+          "x": -4.9399999999999995,
+          "y": -4.6,
+          "z": 2.8499999999999996
+        },
+        {
+          "x": 4.9399999999999995,
+          "y": -4.6,
+          "z": 1.2499999999999998
+        },
+        {
+          "x": 4.9399999999999995,
+          "y": -4.6,
+          "z": 2.8499999999999996
+        },
+        {
+          "x": 5.74,
+          "y": -4.6,
+          "z": 1.2499999999999998
+        },
+        {
+          "x": 5.74,
+          "y": -4.6,
+          "z": 2.8499999999999996
+        }
+      ],
+      "nose": [
+        {
+          "x": -0.35,
+          "y": -4.6,
+          "z": -23.33
+        },
+        {
+          "x": 0.35,
+          "y": -4.6,
+          "z": -23.33
+        }
+      ],
+      "wing": [
+        {
+          "x": -30.15,
+          "y": 1.5914124137584913,
+          "z": 9.812000000000001
+        },
+        {
+          "x": 30.15,
+          "y": 1.5914124137584913,
+          "z": 9.812000000000001
+        }
+      ],
+      "water": [
+        {
+          "id": "belly-front",
+          "x": 0,
+          "y": -2.66,
+          "z": -22,
+          "area": 25
+        },
+        {
+          "id": "belly-aft",
+          "x": 0,
+          "y": -0.5,
+          "z": 24.34,
+          "area": 30
+        },
+        {
+          "id": "engine-left",
+          "x": -9.8,
+          "y": -3.55,
+          "z": -4,
+          "area": 8
+        },
+        {
+          "id": "engine-right",
+          "x": 9.8,
+          "y": -3.55,
+          "z": -4,
+          "area": 8
+        }
+      ],
+      "body": [
+        {
+          "id": "belly-front",
+          "x": 0,
+          "y": -2.66,
+          "z": -22
+        },
+        {
+          "id": "aft-5",
+          "x": 0,
+          "y": -1.7999999999999998,
+          "z": 18
+        },
+        {
+          "id": "aft-6",
+          "x": 0,
+          "y": -1.2000000000000002,
+          "z": 20
+        },
+        {
+          "id": "aft-7",
+          "x": 0,
+          "y": -0.5,
+          "z": 24.34
+        },
+        {
+          "id": "aft-8",
+          "x": 0,
+          "y": 0.5999999999999999,
+          "z": 27.34
+        },
+        {
+          "id": "aft-9",
+          "x": 0,
+          "y": 1.15,
+          "z": 30.34
+        },
+        {
+          "id": "aft-10",
+          "x": 0,
+          "y": 1.15,
+          "z": 32.34
+        },
+        {
+          "id": "aft-11",
+          "x": 0,
+          "y": 1.28,
+          "z": 33.66
+        },
+        {
+          "id": "engine-left-forward",
+          "x": -9.8,
+          "y": -3.55,
+          "z": -5.6
+        },
+        {
+          "id": "engine-left-middle",
+          "x": -9.8,
+          "y": -3.5,
+          "z": -3.8
+        },
+        {
+          "id": "engine-left-aft",
+          "x": -9.8,
+          "y": -3.38,
+          "z": -2.55
+        },
+        {
+          "id": "engine-right-forward",
+          "x": 9.8,
+          "y": -3.55,
+          "z": -5.6
+        },
+        {
+          "id": "engine-right-middle",
+          "x": 9.8,
+          "y": -3.5,
+          "z": -3.8
+        },
+        {
+          "id": "engine-right-aft",
+          "x": 9.8,
+          "y": -3.38,
+          "z": -2.55
+        }
+      ]
+    },
+    "cockpitEye": {
+      "x": -0.65,
+      "y": 2,
+      "z": -26.3
+    },
+    "waterMoments": {
+      "pitchInertia": 50000000,
+      "rollInertia": 22000000,
+      "yawInertia": 47000000,
+      "pitchControlMoment": 3500000,
+      "rollControlMoment": 1800000
+    },
+    "cityEnvelope": {
+      "margin": 35,
+      "predictionHorizontal": 20,
+      "predictionVertical": 12,
+      "wingStations": [
+        -30,
+        -15,
+        15,
+        30
+      ],
+      "wingMargin": 0.5,
+      "longitudinalStations": [
+        -33.66,
+        30
+      ],
+      "longitudinalMargin": 1,
+      "centerMargin": 2.8,
+      "historicalExtra": []
+    },
+    "terrainEnvelope": {
+      "centerMargin": 2.7,
+      "wingStations": [
+        -30,
+        -15,
+        15,
+        30
+      ],
+      "wingMargin": 0.7,
+      "forwardStation": 29,
+      "forwardMargin": 2.7
+    },
+    "silhouette": [
+      [
+        0,
+        0,
+        -30.0
+      ],
+      [
+        0,
+        1.3,
+        33.66
+      ],
+      [
+        0,
+        12.19,
+        30.34
+      ],
+      [
+        -30.15,
+        2,
+        9.8
+      ],
+      [
+        30.15,
+        2,
+        9.8
+      ],
+      [
+        -9.7,
+        2.5,
+        31.34
+      ],
+      [
+        9.7,
+        2.5,
+        31.34
+      ],
+      [
+        -2.8,
+        -2.7,
+        -19.5
+      ],
+      [
+        2.8,
+        -2.7,
+        -19.5
+      ],
+      [
+        -2.8,
+        3,
+        19.34
+      ],
+      [
+        2.8,
+        3,
+        19.34
+      ],
+      [
+        -9.8,
+        -3.5,
+        -6
+      ],
+      [
+        9.8,
+        -3.5,
+        -6
+      ]
+    ],
+    "focus": {
+      "aircraft": [
+        0,
+        1,
+        0
+      ],
+      "tail": [
+        0,
+        8,
+        29
+      ]
+    },
+    "engineEffects": [
+      {
+        "x": -9.8,
+        "y": -1.8,
+        "z": 0
+      },
+      {
+        "x": 9.8,
+        "y": -1.8,
+        "z": 0
+      }
+    ],
+    "focusRig": {
+      "mainRetractionAngle": 1.66,
+      "mainPivotX": 5.34,
+      "mainPivotY": -1,
+      "mainPivotZ": 2.05,
+      "mainOffsetX": -0.4,
+      "tyreOffsetX": 0.25,
+      "mainOffsetY": -2.9,
+      "noseRetractionAngle": 1.74,
+      "nosePivotY": -2,
+      "nosePivotZ": -22.33,
+      "noseOffsetY": -2.05,
+      "noseOffsetZ": -1,
+      "steeringAngle": 0.56
+    },
+    "selfOccluders": {
+      "shell": {
+        "min": [
+          -2.7,
+          -2.5,
+          -28.5
+        ],
+        "max": [
+          2.7,
+          2.9,
+          28
+        ]
+      },
+      "engines": [
+        {
+          "min": [
+            -11.600000000000001,
+            -3.6,
+            -6.3
+          ],
+          "max": [
+            -8.0,
+            0,
+            1
+          ]
+        },
+        {
+          "min": [
+            8.0,
+            -3.6,
+            -6.3
+          ],
+          "max": [
+            11.600000000000001,
+            0,
+            1
+          ]
+        }
+      ],
+      "extent": 68
+    },
+    "shadow": {
+      "extent": 90,
+      "ellipse": [
+        0,
+        1.83,
+        2.82,
+        31.83
+      ],
+      "polygons": [
+        [
+          [
+            -2,
+            -7
+          ],
+          [
+            -30,
+            9
+          ],
+          [
+            -30,
+            11
+          ],
+          [
+            -2,
+            6
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            30,
+            11
+          ],
+          [
+            30,
+            9
+          ],
+          [
+            2,
+            -7
+          ]
+        ],
+        [
+          [
+            -1,
+            23.34
+          ],
+          [
+            -10,
+            30.34
+          ],
+          [
+            -10,
+            32.34
+          ],
+          [
+            1,
+            31.34
+          ],
+          [
+            10,
+            32.34
+          ],
+          [
+            10,
+            30.34
+          ]
+        ]
+      ]
+    },
+    "groundContact": "geometry-v1"
+  },
+  "visual": {
+    "assetVersions": {
+      "1": {
+        "path": "assets/aircraft/skyline-a330-342-uv1.glb",
+        "root": "SkylineA330342",
+        "uvLayout": "a330-342-uv1",
+        "paintMaterial": "Livery paint a330-342-uv1"
+      }
+    },
+    "defaultVariant": "winglet",
+    "variants": {
+      "winglet": {
+        "nodes": [
+          "Winglet_L",
+          "Winglet_R"
+        ]
+      }
+    },
+    "detailGroups": [
+      "Vertical stabilizer",
+      "Rudder",
+      "A330 horizontal stabilizer",
+      "A330 horizontal stabilizer.001"
+    ],
+    "details": {
+      "tail": [
+        "Vertical stabilizer",
+        "Rudder"
+      ],
+      "wheel": [
+        "MainWheels_L",
+        "MainWheels_R",
+        "NoseWheels"
+      ]
+    },
+    "rig": {
+      "transforms": [
+        {
+          "node": "MainGear_L",
+          "axis": "z",
+          "signal": "retractedGear",
+          "scale": 1.66,
+          "offset": 0,
+          "property": "rotation",
+          "visible": {
+            "signal": "gearPosition",
+            "above": 0.005
+          }
+        },
+        {
+          "node": "MainDoor_L",
+          "axis": "z",
+          "signal": "gearDoor",
+          "scale": -1.2,
+          "offset": 0,
+          "property": "rotation"
+        },
+        {
+          "node": "MainDoor_L",
+          "axis": "z",
+          "signal": "gearPosition",
+          "scale": -0.06,
+          "offset": 0,
+          "property": "rotation"
+        },
+        {
+          "node": "NoseDoor_L",
+          "axis": "z",
+          "signal": "gearDoor",
+          "scale": -1.25,
+          "offset": 0,
+          "property": "rotation"
+        },
+        {
+          "node": "NoseDoor_L",
+          "axis": "z",
+          "signal": "gearPosition",
+          "scale": -0.06,
+          "offset": 0,
+          "property": "rotation"
+        },
+        {
+          "node": "Flap_L_0",
+          "axis": "x",
+          "signal": "flapAngle",
+          "scale": 1,
+          "offset": 0,
+          "property": "rotation"
+        },
+        {
+          "node": "Flap_L_0",
+          "axis": "y",
+          "signal": "flapPosition",
+          "scale": -0.018,
+          "offset": 0,
+          "property": "position"
+        },
+        {
+          "node": "Flap_L_0",
+          "axis": "z",
+          "signal": "flapPosition",
+          "scale": 0.045,
+          "offset": 0,
+          "property": "position"
+        },
+        {
+          "node": "Flap_L_1",
+          "axis": "x",
+          "signal": "flapAngle",
+          "scale": 1,
+          "offset": 0,
+          "property": "rotation"
+        },
+        {
+          "node": "Flap_L_1",
+          "axis": "y",
+          "signal": "flapPosition",
+          "scale": -0.018,
+          "offset": 0,
+          "property": "position"
+        },
+        {
+          "node": "Flap_L_1",
+          "axis": "z",
+          "signal": "flapPosition",
+          "scale": 0.045,
+          "offset": 0,
+          "property": "position"
+        },
+        {
+          "node": "Slat_L",
+          "axis": "y",
+          "signal": "slatFraction",
+          "scale": -0.08,
+          "offset": 0,
+          "property": "position"
+        },
+        {
+          "node": "Slat_L",
+          "axis": "z",
+          "signal": "slatFraction",
+          "scale": -0.16,
+          "offset": 0,
+          "property": "position"
+        },
+        {
+          "node": "Slat_L",
+          "axis": "x",
+          "signal": "slatFraction",
+          "scale": -0.14,
+          "offset": 0,
+          "property": "rotation"
+        },
+        {
+          "node": "Aileron_L",
+          "axis": "x",
+          "signal": "roll",
+          "scale": 0.28,
+          "offset": 0,
+          "property": "rotation"
+        },
+        {
+          "node": "Elevator_L",
+          "axis": "x",
+          "signal": "pitch",
+          "scale": -0.35,
+          "offset": 0,
+          "property": "rotation"
+        },
+        {
+          "node": "Spoiler_L_0",
+          "axis": "x",
+          "signal": "spoiler",
+          "scale": -0.95,
+          "offset": 0,
+          "property": "rotation"
+        },
+        {
+          "node": "Spoiler_L_1",
+          "axis": "x",
+          "signal": "spoiler",
+          "scale": -0.95,
+          "offset": 0,
+          "property": "rotation"
+        },
+        {
+          "node": "Spoiler_L_2",
+          "axis": "x",
+          "signal": "spoiler",
+          "scale": -0.95,
+          "offset": 0,
+          "property": "rotation"
+        },
+        {
+          "node": "Reverse_L",
+          "axis": "z",
+          "signal": "reverse0",
+          "scale": 0.5,
+          "offset": 0,
+          "property": "position"
+        },
+        {
+          "node": "MainGear_R",
+          "axis": "z",
+          "signal": "retractedGear",
+          "scale": -1.66,
+          "offset": 0,
+          "property": "rotation",
+          "visible": {
+            "signal": "gearPosition",
+            "above": 0.005
+          }
+        },
+        {
+          "node": "MainDoor_R",
+          "axis": "z",
+          "signal": "gearDoor",
+          "scale": 1.2,
+          "offset": 0,
+          "property": "rotation"
+        },
+        {
+          "node": "MainDoor_R",
+          "axis": "z",
+          "signal": "gearPosition",
+          "scale": 0.06,
+          "offset": 0,
+          "property": "rotation"
+        },
+        {
+          "node": "NoseDoor_R",
+          "axis": "z",
+          "signal": "gearDoor",
+          "scale": 1.25,
+          "offset": 0,
+          "property": "rotation"
+        },
+        {
+          "node": "NoseDoor_R",
+          "axis": "z",
+          "signal": "gearPosition",
+          "scale": 0.06,
+          "offset": 0,
+          "property": "rotation"
+        },
+        {
+          "node": "Flap_R_0",
+          "axis": "x",
+          "signal": "flapAngle",
+          "scale": 1,
+          "offset": 0,
+          "property": "rotation"
+        },
+        {
+          "node": "Flap_R_0",
+          "axis": "y",
+          "signal": "flapPosition",
+          "scale": -0.018,
+          "offset": 0,
+          "property": "position"
+        },
+        {
+          "node": "Flap_R_0",
+          "axis": "z",
+          "signal": "flapPosition",
+          "scale": 0.045,
+          "offset": 0,
+          "property": "position"
+        },
+        {
+          "node": "Flap_R_1",
+          "axis": "x",
+          "signal": "flapAngle",
+          "scale": 1,
+          "offset": 0,
+          "property": "rotation"
+        },
+        {
+          "node": "Flap_R_1",
+          "axis": "y",
+          "signal": "flapPosition",
+          "scale": -0.018,
+          "offset": 0,
+          "property": "position"
+        },
+        {
+          "node": "Flap_R_1",
+          "axis": "z",
+          "signal": "flapPosition",
+          "scale": 0.045,
+          "offset": 0,
+          "property": "position"
+        },
+        {
+          "node": "Slat_R",
+          "axis": "y",
+          "signal": "slatFraction",
+          "scale": -0.08,
+          "offset": 0,
+          "property": "position"
+        },
+        {
+          "node": "Slat_R",
+          "axis": "z",
+          "signal": "slatFraction",
+          "scale": -0.16,
+          "offset": 0,
+          "property": "position"
+        },
+        {
+          "node": "Slat_R",
+          "axis": "x",
+          "signal": "slatFraction",
+          "scale": -0.14,
+          "offset": 0,
+          "property": "rotation"
+        },
+        {
+          "node": "Aileron_R",
+          "axis": "x",
+          "signal": "roll",
+          "scale": -0.28,
+          "offset": 0,
+          "property": "rotation"
+        },
+        {
+          "node": "Elevator_R",
+          "axis": "x",
+          "signal": "pitch",
+          "scale": -0.35,
+          "offset": 0,
+          "property": "rotation"
+        },
+        {
+          "node": "Spoiler_R_0",
+          "axis": "x",
+          "signal": "spoiler",
+          "scale": -0.95,
+          "offset": 0,
+          "property": "rotation"
+        },
+        {
+          "node": "Spoiler_R_1",
+          "axis": "x",
+          "signal": "spoiler",
+          "scale": -0.95,
+          "offset": 0,
+          "property": "rotation"
+        },
+        {
+          "node": "Spoiler_R_2",
+          "axis": "x",
+          "signal": "spoiler",
+          "scale": -0.95,
+          "offset": 0,
+          "property": "rotation"
+        },
+        {
+          "node": "Reverse_R",
+          "axis": "z",
+          "signal": "reverse1",
+          "scale": 0.5,
+          "offset": 0,
+          "property": "position"
+        },
+        {
+          "node": "NoseGear",
+          "axis": "x",
+          "signal": "retractedGear",
+          "scale": 1.74,
+          "offset": 0,
+          "property": "rotation",
+          "visible": {
+            "signal": "gearPosition",
+            "above": 0.005
+          }
+        },
+        {
+          "node": "NoseSteering",
+          "axis": "y",
+          "signal": "steer",
+          "scale": -0.56,
+          "offset": 0,
+          "property": "rotation"
+        },
+        {
+          "node": "Rudder",
+          "axis": "y",
+          "signal": "rudder",
+          "scale": 0.38,
+          "offset": 0,
+          "property": "rotation"
+        }
+      ],
+      "fans": [
+        {
+          "engine": 0,
+          "node": "Fan_L",
+          "axis": "z",
+          "key": "L"
+        },
+        {
+          "engine": 1,
+          "node": "Fan_R",
+          "axis": "z",
+          "key": "R"
+        }
+      ],
+      "fanRate": 115,
+      "wheelRadius": 0.7,
+      "wheels": [
+        {
+          "node": "MainWheels_L",
+          "scale": 1
+        },
+        {
+          "node": "MainWheels_R",
+          "scale": 1
+        },
+        {
+          "node": "NoseWheels",
+          "scale": 1.2727272727272725
+        }
+      ],
+      "lamps": [
+        {
+          "node": "Beacon_top",
+          "kind": "beacon"
+        },
+        {
+          "node": "Beacon_bottom",
+          "kind": "beacon"
+        },
+        {
+          "node": "Strobe_L",
+          "kind": "strobe"
+        },
+        {
+          "node": "Strobe_R",
+          "kind": "strobe"
+        },
+        {
+          "node": "Landing_L",
+          "kind": "landing"
+        },
+        {
+          "node": "Landing_R",
+          "kind": "landing"
+        }
+      ]
+    },
+    "cameraScale": 1.65
+  },
+  "authoring": {
+    "template": "a330-342",
+    "uvContract": "ops/assets/aircraft/a330-342-uv1.json",
+    "dimensionsM": {
+      "length": 63.66,
+      "span": 60.3,
+      "height": 16.79
+    },
+    "fuselageStations": [
+      [
+        -30,
+        0.01,
+        0.02,
+        0
+      ],
+      [
+        -29.5,
+        0.75,
+        0.8,
+        0
+      ],
+      [
+        -28,
+        1.8,
+        1.8,
+        0
+      ],
+      [
+        -26,
+        2.6,
+        2.65,
+        0.1
+      ],
+      [
+        -23,
+        2.82,
+        2.82,
+        0.16
+      ],
+      [
+        18,
+        2.82,
+        2.4,
+        0.6
+      ],
+      [
+        20,
+        2.82,
+        2.1,
+        0.9
+      ],
+      [
+        24.34,
+        2.5,
+        1.75,
+        1.25
+      ],
+      [
+        27.34,
+        1.9,
+        1.1,
+        1.7
+      ],
+      [
+        30.34,
+        1.15,
+        0.65,
+        1.8
+      ],
+      [
+        32.34,
+        0.45,
+        0.35,
+        1.5
+      ],
+      [
+        33.66,
+        0.01,
+        0.02,
+        1.3
+      ]
+    ],
+    "wingStations": [
+      [
+        2.4,
+        -7.2,
+        5.8,
+        -0.55
+      ],
+      [
+        6,
+        -5.8,
+        6.2,
+        -0.3
+      ],
+      [
+        12,
+        -2.6,
+        7,
+        0.1
+      ],
+      [
+        20,
+        2,
+        8.5,
+        0.8
+      ],
+      [
+        30.15,
+        8.9,
+        10.8,
+        1.8
+      ]
+    ],
+    "gear": {
+      "mainPivot": [
+        5.34,
+        -1,
+        2.05
+      ],
+      "mainAxleY": -2.9,
+      "mainTyreRadius": 0.7,
+      "nosePivot": [
+        0,
+        -2,
+        -22.33
+      ],
+      "noseAxle": [
+        0,
+        -2.05,
+        -1
+      ],
+      "noseTyreRadius": 0.55,
+      "doorsZ": [
+        -22.83,
+        2.05
+      ]
+    },
+    "engines": {
+      "type": "Rolls-Royce Trent 772-60",
+      "family": "Trent 700",
+      "fanDiameterM": 2.47,
+      "fanBlades": 26,
+      "mount": [
+        9.8,
+        -1.8,
+        -3.2
+      ]
+    }
+  },
+  "airportCompatibility": {
+    "minimumRunwayLengthM": 2600,
+    "minimumRunwayWidthM": 45,
+    "minimumLineupRemainingM": 2400,
+    "arrivalArcDirectThresholdDeg": 15,
+    "groundClearanceOffsets": {},
+    "requireConnectedGround": true
+  }
+}

@@ -5,8 +5,10 @@ import {FT,RAD,KT,clamp,wrap} from '../sim/constants.js';
 import {initialDeparture} from './departure-procedures.js';
 import {continuousTarget} from './continuous-route.js';
 import {altitudeMSLFt} from '../sim/altitude.js';
-import {aircraftDefinition} from '../aircraft/registry.js';
-import {navigationTurn,beginNavigationTurn} from './navigation-turns.js';
+import {lateralPerformance} from '../sim/lateral-guidance.js';
+import {navigationTurn} from './navigation-turns.js';
+import {syntheticArrivalPath} from './navigation-arrival.js';
+import {pathSolution,activateLeg,observePath,navigationEvent,sweptGate} from './navigation-path.js';
 
 export function cityBearing(from,to){
  const a=airportOf(from).data.airport,b=airportOf(to).data.airport,p=a.latitude*RAD,q=b.latitude*RAD,d=(b.longitude-a.longitude)*RAD;
@@ -22,6 +24,7 @@ function terrainFloor(id,a,b){
  }
  return Math.ceil((peak*FT+1500)/500)*500;
 }
+export {terrainFloor as navigationTerrainFloor};
 export function departureNavigation(origin,destination){
  const airport=airportOf(origin),cityCourse=cityBearing(origin,destination),procedure=initialDeparture(airport,cityCourse),elevationFt=airport.elevationM*FT;
  let start={x:0,z:0};
@@ -45,6 +48,14 @@ export function departureNavigation(origin,destination){
   const alt=Math.min(ceiling,Math.max(procedure.clearanceMSL-elevationFt,floor,segment.minMSL===undefined?0:segment.minMSL-elevationFt));
   const point={...segment,...position,alt};start=point;return point;
  });
+ // A radar heading is never silently treated as a fixed ground track.
+ // Publish an explicit, synthetic return-to-route leg after the final vector.
+ const vector=points.at(-1);
+ if(vector.kind==='vector'){
+  const angle=(vector.headingTrue-airport.runway.heading)*RAD;
+  const end={x:vector.x+Math.sin(angle)*30000,z:vector.z-Math.cos(angle)*30000};
+  points.push({kind:'track',pathMode:'TRACK',simulated:true,name:'截获航路后沿航路飞行',...end,alt:Math.max(vector.alt,terrainFloor(origin,vector,end))});
+ }
  const last=points.at(-1),previous=points.at(-2)||{x:0,z:0};
  return{kind:'departure',index:0,origin:{x:0,z:0},cityCourse,course:(airport.runway.heading+Math.atan2(last.x-previous.x,previous.z-last.z)/RAD+360)%360,
   procedure:{id:procedure.id,name:procedure.name,source:procedure.source},speedLimit:procedure.speedLimit,elevationFt,altitude:last.alt,
@@ -71,81 +82,122 @@ export function departureInstruction(s){
  return `${b.name} · ${heading}${departureConstraintText(b)}`;
 }
 export function arrivalNavigation(origin,destination,{entry=null,aircraft=null}={}){
- const radial=entry?(runwayOf(destination).heading+180-Math.atan2(entry.x,entry.z)/RAD+360)%360:cityBearing(destination,origin),angle=entry?Math.atan2(entry.x,entry.z):wrap((180-(radial-runwayOf(destination).heading))*RAD),side=angle>=0?1:-1;
- const widebody=aircraft&&aircraftDefinition(aircraft).id==='a380';
- const start=entry?{x:entry.x,z:entry.z}:{...polar(angle,28000)},points=[{...polar(angle,25500),name:'到港入口'}];
- const endAngle=side*Math.atan2(6500,24500),steps=Math.max(1,Math.ceil(Math.abs(angle-endAngle)/(35*RAD)));
- // Near the final approach side, two almost coincident fixes would demand
- // a sharp lateral dogleg. The widebody goes directly to the arc endpoint.
- if(widebody&&Math.abs(angle-endAngle)<15*RAD)points.length=0;
- for(let i=1;i<=steps;i++)points.push({...polar(angle+(endAngle-angle)*i/steps,Math.hypot(6500,24500)),name:'到港转弯'});
- points.push({x:side*1500,z:22000,name:'最后进近截获'});
- points.push({x:0,z:18500,name:'对正最后进近'});
+ // Model-aware tangent arcs also avoid the widebody near-coincident-fix
+ // dogleg without deleting fixes from a separate legacy arrival polygon.
+ const radial=entry?(runwayOf(destination).heading+180-Math.atan2(entry.x,entry.z)/RAD+360)%360:cityBearing(destination,origin),angle=entry?Math.atan2(entry.x,entry.z):wrap((180-(radial-runwayOf(destination).heading))*RAD);
+ const start=entry?{x:entry.x,z:entry.z}:{...polar(angle,28000)},entryHeading=entry?.yaw??wrap((radial+180-runwayOf(destination).heading)*RAD),planned=syntheticArrivalPath(start,{x:0,z:18500},{heading:entryHeading,endHeading:0,aircraft,altitude:entry?.altitude??5000}),points=planned.points;
  // Work backwards: retain room to descend at a modest 3-degree game slope.
- let next={...points.at(-1),alt:3000};points.at(-1).alt=3000;
- for(let i=points.length-2;i>=0;i--){const p=points[i],required=Math.max(3000,terrainFloor(destination,p,next));p.alt=Math.max(required,next.alt);next=p;}
+ const lastPoint=points.at(-1),lastFloor=lastPoint.arc?Math.max(...lastPoint.arc.path.slice(1).map((q,j)=>terrainFloor(destination,lastPoint.arc.path[j],q))):terrainFloor(destination,points.at(-2)||start,lastPoint);
+ let next={...lastPoint,alt:Math.max(3000,lastFloor)};lastPoint.alt=next.alt;
+ for(let i=points.length-2;i>=0;i--){const p=points[i],required=Math.max(3000,terrainFloor(destination,p,next),...(p.arc?p.arc.path.slice(1).map((q,j)=>terrainFloor(destination,p.arc.path[j],q)):[0]));p.alt=Math.max(required,next.alt);next=p;}
  const altitude=Math.max(points[0].alt,terrainFloor(destination,start,points[0]));
  // Keep terrain clearance until the next leg; later legs descend gradually.
  points.forEach((p,i)=>{if(i<points.length-1)p.alt=Math.max(p.alt,terrainFloor(destination,p,points[i+1]));});
- return{kind:'arrival',index:0,origin:{...start,...(entry?{alt:entry.altitude}:{})},course:(radial+180)%360,radial,altitude,elevationFt:airportOf(destination).elevationM*FT,complete:false,crossTrack:0,points,
+ return{kind:'arrival',pathPerformance:planned.performance,index:0,origin:{...start,...(entry?{alt:entry.altitude}:{})},course:(radial+180)%360,radial,altitude,elevationFt:airportOf(destination).elevationM*FT,complete:false,crossTrack:0,points,
   entry:{...start,yaw:entry?.yaw??wrap((radial+180-runwayOf(destination).heading)*RAD),altitude:entry?.altitude??altitude}};
 }
 export const airlineNavigationActive=s=>!!s.airline?.navigation&&!s.airline.navigation.complete&&!s.goAround&&!s.route?.active&&!s.landed;
 export function airlineTarget(s){
  if(!airlineNavigationActive(s))return null;
  if(s.airline.navigation.kind==='enroute')return continuousTarget(s);
- const n=s.airline.navigation,b=n.points[n.index],a=n.index?n.points[n.index-1]:n.origin,dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz)||1;
- const along=((s.x-a.x)*dx+(s.z-a.z)*dz)/(len*len),cross=((s.x-a.x)*dz-(s.z-a.z)*dx)/len;
- // Departure legs continue forward beyond their endpoint while constraints
- // are being met. Chasing a clamped, passed point would command a U-turn.
- const lookahead=n.procedure?clamp(s.airData.groundSpeed*14,800,1800):clamp(s.airData.groundSpeed*18,1400,2200),t=clamp(along+lookahead/len,0,n.kind==='departure'?Infinity:1),x=a.x+dx*t,z=a.z+dz*t;
- n.crossTrack=cross;
- // Anticipate a lower next-leg altitude only as fast as the remaining path permits.
- const altitude=n.kind==='arrival'?Math.max(b.alt,Math.min(a.alt??n.altitude,b.alt+Math.max(0,len*(1-along))*Math.tan(2.6*RAD)*FT)):b.alt;
- const headingMode=n.kind==='departure'&&['altitude','vector'].includes(b.kind);
- return {track:headingMode?wrap((b.headingTrue-runwayOf(s).heading)*RAD):Math.atan2(x-s.x,-(z-s.z)),altitude,along,cross,length:len,distance:Math.hypot(s.x-b.x,s.z-b.z),name:b.name,
-  headingMode,turn:b.turn,turnEstablished:n.legEstablished,minMSL:b.minMSL,maxMSL:b.maxMSL,speedLimit:n.kind==='departure'?n.speedLimit:null};
+ return pathSolution(s,s.airline.navigation);
 }
-function advanceDeparture(s,n,t,dt){
- if(n.endPassed||n.restrictionMissed)return null;
- if(n.legIndex!==n.index){n.legIndex=n.index;n.legCaptureSeconds=0;n.legEstablished=false;n.legPassed=false;n.previousAlong=null;}
- const a=airlineLegStart(n),b=n.points[n.index],last=n.index===n.points.length-1,heading=Math.atan2(b.x-a.x,a.z-b.z);
- const onLeg=t.along>=-.1&&Math.abs(t.cross)<1500&&Math.abs(wrap((t.headingMode?s.yaw:s.airData.groundTrack)-(t.headingMode?t.track:heading)))<35*RAD;
- n.legCaptureSeconds=onLeg?n.legCaptureSeconds+dt:0;if(n.legCaptureSeconds>=2)n.legEstablished=true;
- const ordered=n.visited.length===n.index&&n.visited.every((value,i)=>value===i),msl=airportAltitude(s);
- const crossed=n.previousAlong!==null&&n.previousAlong<1&&t.along>=1&&Math.abs(t.cross)<1500;
- const inLimits=(b.minMSL===undefined||msl>=b.minMSL-CROSSING_TOLERANCE_FT)&&(b.maxMSL===undefined||msl<=b.maxMSL+CROSSING_TOLERANCE_FT);
- const lead=departureTurnLead(s,n),flyBy=!last&&!b.flyOver&&lead>0&&t.distance<=lead&&t.along>=.65&&inLimits;
- if(b.kind==='altitude')n.legPassed=msl>=b.altitudeMSL&&-s.z>=runwayOf(s).length&&Math.abs(s.x)<1200;
- else if(ordered&&n.legEstablished&&(crossed||flyBy))n.legPassed=true;
- n.previousAlong=t.along;
- if(!ordered||!n.legEstablished||!n.legPassed)return null;
- // A real overflight below/above a restriction is observed, never repaired by
- // waiting past the fix, moving the plane, or retroactively claiming a pass.
+function recordPass(s,n,b,gate,type){
+ const previous=n.runtime.previous,ratio=gate?.fraction??1,msl=previous?previous.altitudeMSL+(airportAltitude(s)-previous.altitudeMSL)*ratio:airportAltitude(s),speedKt=previous?previous.speedKt+(s.speed*KT-previous.speedKt)*ratio:s.speed*KT;
+ const speedLimit=b.speedLimit??(n.kind==='departure'?n.speedLimit:null),inLimits=(b.minMSL===undefined||msl>=b.minMSL-CROSSING_TOLERANCE_FT)&&(b.maxMSL===undefined||msl<=b.maxMSL+CROSSING_TOLERANCE_FT)&&(!speedLimit||speedKt<=speedLimit+10);
  if(!inLimits){
-  n.restrictionMissed={point:b.id||b.name,altitudeMSL:msl,minMSL:b.minMSL,maxMSL:b.maxMSL};
-  s.result={success:false,levelCleared:false,title:'未满足离场过点限制',detail:`${b.id||b.name} · ${departureConstraintText(b)} · 实际海拔 ${Math.round(msl)} ft`};return null;
+  n.restrictionMissed={point:b.id||b.name,altitudeMSL:msl,minMSL:b.minMSL,maxMSL:b.maxMSL,speedKt,speedLimit};
+  s.result={success:false,levelCleared:false,title:'未满足离场过点限制',detail:`${b.id||b.name} · ${departureConstraintText(b)} · 实际海拔 ${Math.round(msl)} ft${speedLimit?` · ${Math.round(speedKt)} kt / ${speedLimit} kt`:''}`};return false;
  }
- n.captures.push({index:n.index,id:b.id||b.kind,time:s.time,x:s.x,z:s.z,altitudeMSL:msl,speedKt:s.speed*KT,flyBy:!crossed&&b.kind!=='altitude'});
- if(b.kind==='altitude'){
-  b.x=s.x;b.z=s.z;b.observed=true;
-  // Re-anchor a following heading clearance to the observed termination.
-  const next=n.points[n.index+1];if(next?.kind==='vector'){const r=(next.headingTrue-runwayOf(s).heading)*RAD;next.x=s.x+Math.sin(r)*next.distance;next.z=s.z-Math.cos(r)*next.distance;}
- }
- n.visited.push(n.index);
- if(last){n.endPassed=true;n.endPassedAt=s.time;return 'departure-end';}
- const next=n.points[n.index+1],nextHeading=next.headingTrue===undefined?Math.atan2(next.x-b.x,b.z-next.z):(next.headingTrue-runwayOf(s).heading)*RAD;
- const turn=Math.abs(wrap(nextHeading-(t.headingMode?t.track:heading)))>8*RAD;
- beginNavigationTurn(s,n);n.index++;return turn?'departure-turn':'departure-leg';
+ if(n.visited.length!==n.index||!n.visited.every((value,i)=>value===i)||n.visited.includes(n.index))return false;
+ const capture={index:n.index,id:b.id||b.kind||b.name,time:s.time,x:gate?.x??s.x,z:gate?.z??s.z,altitudeMSL:msl,speedKt,speedLimit,flyBy:type==='fly-by',type,clearanceSource:n.runtime.directToFix?'simulated-direct':n.simulatedGuidance?'simulated-intercept':'procedure'};
+ n.captures.push(capture);n.visited.push(n.index);navigationEvent(s,n,'waypoint-passed',capture);return true;
+}
+function nextLeg(s,n){
+ n.index++;delete n.transition;delete n.unflyable;activateLeg(s,n);
+ return n.kind==='departure'?'departure-turn':'arrival-leg';
+}
+function recoverMandatoryLeg(s,n,r,b,heading,reason){
+ n.simulatedGuidance=true;
+ const performance=lateralPerformance(s),bank=Math.min(18*RAD,performance.bank*.75),speed=s.airData.horizontal+Math.hypot(s.airData.wind.x,s.airData.wind.z),back=Math.max(7000,speed**2/(9.80665*Math.tan(Math.max(bank,1*RAD)))*2),end={x:b.x-Math.sin(heading)*back,z:b.z+Math.cos(heading)*back},planned=syntheticArrivalPath(s,end,{heading:s.airData.groundTrack,endHeading:heading,aircraft:s.aircraft,altitude:(s.y-runwayOf(s).ground)*FT,airspeed:s.airData.horizontal,windSpeed:Math.hypot(s.airData.wind.x,s.airData.wind.z),bank,rollRate:performance.rollRate});
+ r.recovery={origin:{x:s.x,z:s.z},index:0,points:planned.points,performance:planned.performance,returnDistance:back};r.mode='INTERCEPT';r.captureSeconds=0;r.turnEstablished=true;
+ navigationEvent(s,n,'clearance',{clearance:'simulated-reintercept-mandatory-fix',target:b.id||b.name,reason});
 }
 export function advanceAirlineNavigation(s,dt=.01){
- const t=airlineTarget(s);if(!t||!s.airborne)return null;
- const n=s.airline.navigation;
- if(n.kind==='enroute')return null;
- if(n.kind==='departure')return advanceDeparture(s,n,t,dt);
- const lead=navigationTurn(s,n)?.lead??0,capture=Math.max(Math.min(900,t.length*.3),lead);
- if((t.distance>capture||t.along<.65||Math.abs(t.cross)>1200)&&!(t.along>=.98&&Math.abs(t.cross)<1200))return null;
- if(n.kind==='arrival'&&n.index===n.points.length-1&&(Math.abs(wrap(s.airData.groundTrack))>30*RAD||Math.abs(s.x)>1200))return null;
- if(n.index<n.points.length-1){beginNavigationTurn(s,n);n.index++;return n.kind==='departure'?'departure-turn':'arrival-leg';}
- n.complete=true;return 'arrival-final';
+ if(!airlineNavigationActive(s)||!s.airborne)return null;
+ const n=s.airline.navigation;if(n.kind==='enroute')return null;
+ return advanceNavigationPath(s,n,dt);
+}
+export function advanceNavigationPath(s,n,dt=.01){
+ if(!s.airborne)return null;
+ n.visited??=[];n.captures??=[];activateLeg(s,n);
+ let t=pathSolution(s,n);const r=observePath(s,n,t,dt),b=n.points[n.index],last=n.index===n.points.length-1,ordered=n.visited.length===n.index&&n.visited.every((value,i)=>value===i);
+ const previous=r.previous,current={x:s.x,z:s.z,altitudeMSL:airportAltitude(s),speedKt:s.speed*KT};
+ const save=()=>{r.previous=current;n.previousAlong=t.along;};
+ if(n.endPassed||n.restrictionMissed){save();return null;}
+ if(r.recovery){
+  const recovery=r.recovery,p=recovery.points[recovery.index],heading=p.arc?.outbound??t.tangent,from=p.arc?{x:p.x-Math.sin(heading)*1000,z:p.z+Math.cos(heading)*1000}:t.a;
+  const gate=sweptGate(previous,current,from,p,500);
+  if(gate){recovery.index++;navigationEvent(s,n,'recovery-segment-completed',{segment:recovery.index-1});if(recovery.index>=recovery.points.length){if(b.arc){const end=recovery.points.at(-1);r.directToFix={origin:{x:end.x,z:end.z}};navigationEvent(s,n,'clearance',{clearance:'simulated-direct-to-mandatory-fix',target:b.id||b.name});}delete r.recovery;r.turnEstablished=true;r.captureSeconds=0;navigationEvent(s,n,'mandatory-leg-reintercepted');}}
+  save();return null;
+ }
+ if(n.transition){
+  const transition=n.transition,prior=transition.previousProgress;
+  const performance=lateralPerformance(s),requiredBank=Math.abs(Math.atan((t.curvature||0)*s.airData.groundSpeed**2/9.80665)),outside=requiredBank>performance.bank+2*RAD||t.pathDistance>800||(!transition.passed&&t.along>1);
+  transition.unflyableSeconds=outside?(transition.unflyableSeconds||0)+dt:0;
+  if(transition.unflyableSeconds>=3){
+   navigationEvent(s,n,'transition-abandoned',{reason:'changed-performance-or-path-deviation',passed:transition.passed});
+   if(transition.passed){navigationEvent(s,n,'clearance',{clearance:'simulated-reintercept-after-turn',target:n.index+1});save();return nextLeg(s,n);}
+   delete n.transition;recoverMandatoryLeg(s,n,r,b,transition.plan.inbound,'turn-no-longer-flyable');save();return null;
+  }
+
+  if(!transition.passed&&prior<.5&&t.along>=.5&&t.pathDistance<500){
+   const ratio=(.5-prior)/(t.along-prior),gate={fraction:ratio,x:previous?previous.x+(s.x-previous.x)*ratio:s.x,z:previous?previous.z+(s.z-previous.z)*ratio:s.z};
+   transition.passed=recordPass(s,n,b,gate,'fly-by');
+  }
+  transition.previousProgress=t.along;
+  if(transition.passed&&t.along>=.995&&t.pathDistance<500){navigationEvent(s,n,'transition-completed');save();return nextLeg(s,n);}
+  save();return null;
+ }
+ if(b.arc&&!r.directToFix){
+  const performance=lateralPerformance(s),requiredBank=Math.abs(Math.atan(t.curvature*s.airData.groundSpeed**2/9.80665));
+  r.arcUnflyableSeconds=requiredBank>performance.bank+2*RAD||t.pathDistance>800?(r.arcUnflyableSeconds||0)+dt:0;
+  if(r.arcUnflyableSeconds>=3){n.unflyable={reason:'arc-performance-change'};navigationEvent(s,n,'arc-replanned',n.unflyable);recoverMandatoryLeg(s,n,r,b,b.arc.outbound,'arc-no-longer-flyable');save();return null;}
+ }
+ const a=t.a,endTangent=b.arc?b.arc.outbound:t.tangent,gateStart=b.arc?{x:b.x-Math.sin(endTangent)*1000,z:b.z+Math.cos(endTangent)*1000}:a,gate=t.headingMode?null:sweptGate(previous,current,gateStart,b,b.flyOver?350:500);
+ // The gate is assessed even if capture was never established: restrictions
+ // cannot disappear merely because the pilot crossed an uncaptured leg.
+ if(gate&&ordered&&!recordPass(s,n,b,gate,b.flyOver?'fly-over':'forward-gate')){save();return null;}
+ let passed=!!gate&&n.visited.includes(n.index);
+ if(t.headingMode){
+  const terminated=b.kind==='altitude'?airportAltitude(s)>=b.altitudeMSL&&-s.z>=runwayOf(s).length:t.along>=1;
+  if(terminated&&ordered&&n.legEstablished){passed=recordPass(s,n,b,null,b.kind==='altitude'?'altitude':'heading-distance');
+   if(b.kind==='altitude'&&passed){b.x=s.x;b.z=s.z;b.observed=true;const following=n.points[n.index+1];if(following?.kind==='vector'){const angle=(following.headingTrue-runwayOf(s).heading)*RAD;following.x=s.x+Math.sin(angle)*following.distance;following.z=s.z-Math.cos(angle)*following.distance;}}
+  }
+ }
+ if(!passed&&ordered&&!t.headingMode&&t.along>1+Math.max(30,(s.airData.groundSpeed||100)*.2)/Math.max(t.length,1)&&!r.recovery){
+  recoverMandatoryLeg(s,n,r,b,b.arc?.outbound??t.tangent,'missed-forward-gate');save();return null;
+ }
+ if(!passed&&!last&&ordered&&!t.headingMode&&!b.flyOver&&!b.arc&&!n.points[n.index+1]?.arc){
+  const speed=s.airData.groundSpeed,wind=s.airData.wind,bankEffect=s.systems?.rollEffectiveness??1,prior=r.turnPlan;
+  if(!prior||Math.abs(speed-prior.speed)>5||Math.hypot(wind.x-prior.wind.x,wind.z-prior.wind.z)>3||Math.abs(bankEffect-prior.bankEffect)>.05)r.turnPlan={speed,wind:{...wind},bankEffect,plan:navigationTurn(s,n)};
+  const turn=r.turnPlan.plan;
+  if(turn?.eligible&&!turn.feasible&&!n.unflyable){n.unflyable={reason:turn.reason,requiredLead:turn.requiredLead,available:Math.min(turn.availableIncoming,turn.outgoing-turn.nextLead)};navigationEvent(s,n,'turn-infeasible',n.unflyable);}
+  if(turn?.eligible&&turn.feasible&&t.along<1&&t.distance>=turn.lead-Math.max(20,(s.airData.groundSpeed||0)*.05)&&t.distance<=turn.lead+(s.airData.groundSpeed||0)*dt&&Math.abs(t.cross)<300&&Math.abs(wrap(s.airData.groundTrack-t.tangent))<15*RAD){
+   n.transition={index:n.index,targetIndex:n.index+1,startedAt:s.time,plan:turn,previousProgress:0,passed:false};navigationEvent(s,n,'transition-started',{targetIndex:n.index+1,seconds:turn.seconds});
+  }
+ }
+ save();
+ if(!passed)return null;
+ n.legPassed=true;
+ if(last){
+  if(n.kind==='departure'){n.endPassed=true;n.endPassedAt=s.time;return 'departure-end';}
+  if(Math.abs(wrap(s.airData.groundTrack))>30*RAD||Math.abs(s.x)>1200){recoverMandatoryLeg(s,n,r,b,endTangent,'final-entry-not-aligned');return null;}
+  n.complete=true;return 'arrival-final';
+ }
+ // A fly-over or an infeasible fly-by first passes its real gate, then gets a
+ // separately identified simulated intercept. No fix is moved or skipped.
+ if(n.unflyable){n.simulatedGuidance=true;}
+ if(n.unflyable)navigationEvent(s,n,'clearance',{clearance:'simulated-vector-after-fix',target:n.index+1});
+ return nextLeg(s,n);
 }

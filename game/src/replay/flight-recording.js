@@ -1,3 +1,4 @@
+import {aircraftDefinition} from '../aircraft/registry.js';
 import {resolveAircraft,aircraftIdentity} from '../aircraft/catalog.js';
 // Session-only flight data. Never serialise this recorder into browser storage.
 // 20 Hz samples are taken inside the physics loop, including accelerated flight.
@@ -51,7 +52,9 @@ export class FlightRecording{
  startSegment(s,reason='start'){
   if(this.sealed)return null;
   const segment={id:this.segments.length,airportId:s.airportId||'training',attempt:this.attempt,reason,base:baseState(s),audio:{radio:[],alerts:[],engines:[],qf32:[],envelope:[]},chunks:[],count:0,start:s.time,end:s.time};
+  this.departureOpen=!!s.airborne&&!s.landed;
   if(s.af447)segment.af447ChannelVersion=1;
+  if(aircraftDefinition(s).geometry.runwayContact){segment.runwayContactChannelVersion=1;segment.runwayContactGroups=aircraftDefinition(s).geometry.runwayContact.groups.map(g=>g.id);}
   segment.extraEngineParts=Array.from({length:Math.max(0,(s.engines?.length||0)-2)},(_,i)=>extraEngineFields.map(k=>['engines',String(i+2),k])).flat();
   this.segments.push(segment);this.spans.push({segment:segment.id,until:Infinity});this.previous=null;this.lastTurn=undefined;this.current=segment;this.write(s);return segment;
  }
@@ -76,6 +79,12 @@ export class FlightRecording{
   // Forced event samples replace an identical timestamp instead of duplicating it.
   if(!same&&!row)seg.chunks.push({precise:new Float64Array(CHUNK*precise.length),values:new Float32Array(CHUNK*paths.length)});
   const chunk=seg.chunks.at(-1),source={...s,recordedInput:s.historical?s.recordedInput:input||s.recordedInput};
+  if(s.runwayContact){
+   const groups=seg.runwayContactGroups,stride=groups.length+5,c=s.runwayContact,values=[...groups.map(id=>c.compression[id]||0),c.supportN||0,c.damage||0,Number(!!c.supported),c.bodySupportN||0,Number(!!c.bodySupported)];
+   chunk.runwayContact??=new Float32Array(CHUNK*stride).fill(NaN);chunk.runwayContact.set(values,row*stride);
+   seg.runwayContactEvents??=[];seg.runwayContactEventIndex??=new Map();
+   for(const event of c.events){const key=event.time+'|'+event.part,index=seg.runwayContactEventIndex.get(key);if(index===undefined){seg.runwayContactEventIndex.set(key,seg.runwayContactEvents.length);seg.runwayContactEvents.push(structuredClone(event));}else seg.runwayContactEvents[index]=structuredClone(event);}
+  }
   if(s.af447){chunk.af447??=new Float32Array(CHUNK*af447Paths.length);af447Parts.forEach((path,i)=>{const v=get(source,path);chunk.af447[row*af447Paths.length+i]=i<af447Numeric.length?v??NaN:this.word(v);});}
   if(s.historical||s.qf32||s.sichuan){chunk.history??=new Float32Array(CHUNK*historyPaths.length);historyPaths.forEach((k,i)=>{const v=get(source,historyParts[i]);chunk.history[row*historyPaths.length+i]=i>=historyNumeric.length?this.word(v):v??NaN;});}
   if(s.sichuan){chunk.sichuanCrackAt??=new Float32Array(CHUNK);chunk.sichuanCrackAt[row]=s.sichuan.crackAt;}
@@ -111,8 +120,8 @@ export class FlightRecording{
   if(p){
    if(s.water?.phase&&!p.water)events.push('water-contact');
    if(s.water?.phase==='evacuation'&&p.water!=='evacuation')events.push('afloat');
-   if(!p.airborne&&s.airborne)events.push('takeoff');
-   if(!p.landed&&s.landed)events.push('touchdown');
+   if(s.airborne&&!s.landed&&(!p.airborne||p.landed)&&!this.departureOpen){events.push('takeoff');this.departureOpen=true;}
+   if(!p.landed&&s.landed){events.push('touchdown');this.departureOpen=false;}
    if(!p.goAround&&s.goAround)events.push('goaround');
    if((s.mission?.events?.length||0)>p.faults)events.push('fault');
    if(Math.abs(s.roll)>.14&&Math.abs(p.roll)<=.14&&s.airborne&&s.time-(this.lastTurn??-100)>20){events.push('turn');this.lastTurn=s.time;}
@@ -151,6 +160,13 @@ export class FlightRecording{
    const stride=seg.extraEngineParts.length;
    seg.extraEngineParts.forEach((path,i)=>{const read=index=>seg.chunks[Math.floor(index/CHUNK)].extraEngines?.[index%CHUNK*stride+i],v=path[2]==='status'?this.dictionary[read(a)]??null:mix(read(a),read(b),u,false);if(v!==null&&v!==undefined&&(typeof v!=='number'||Number.isFinite(v)))put(s,path,v);});
   }
+  if(seg.runwayContactChannelVersion===1){
+   const groups=seg.runwayContactGroups,stride=groups.length+5,read=(i,k)=>seg.chunks[Math.floor(i/CHUNK)].runwayContact?.[i%CHUNK*stride+k];
+   if(Number.isFinite(read(a,0))){
+    const n=groups.length;s.runwayContact={version:1,compression:{},supportN:mix(read(a,n),read(b,n),u,false),damage:mix(read(a,n+1),read(b,n+1),u,false),supported:!!read(a,n+2),bodySupportN:mix(read(a,n+3),read(b,n+3),u,false),bodySupported:!!read(a,n+4),events:(seg.runwayContactEvents||[]).filter(e=>e.time<=s.time).map(e=>{const event=structuredClone(e);if(event.lastAt>event.time)event.slideDistance*=Math.max(0,Math.min(1,(s.time-event.time)/(event.lastAt-event.time)));return event;})};
+    groups.forEach((id,i)=>{s.runwayContact.compression[id]=mix(read(a,i),read(b,i),u,false);});
+   }
+  }
   if(!s.touchdown?.time&&s.touchdown?.time!==0)delete s.touchdown;
   if(!s.water?.phase)delete s.water;
   for(const type of ['radio','alerts','engines','qf32','envelope']){
@@ -176,5 +192,5 @@ export class FlightRecording{
   for(let i=0;i<seg.count;i++){const chunk=seg.chunks[Math.floor(i/CHUNK)],c=chunk.precise,k=i%CHUNK*precise.length,time=c[k];if(time<start)continue;if(time>end)break;last={time,x:c[k+1],y:c[k+2],z:c[k+3]};if(motion)for(const[name,index]of motionFields){const v=chunk.values[i%CHUNK*paths.length+index];last[name]=name==='airborne'?!!v:Number.isFinite(v)?v:0;}if(time+1e-6>=next){yield last;next=time+interval;last=null;}}
   if(last)yield last;
  }
- stats(){return{hz:RECORDING_HZ,frames:this.segments.reduce((n,s)=>n+s.count,0),bytes:this.segments.reduce((n,s)=>n+s.chunks.reduce((m,c)=>m+c.precise.byteLength+c.values.byteLength+(c.af447?.byteLength||0)+(c.history?.byteLength||0)+(c.extraEngines?.byteLength||0)+(c.route?.byteLength||0)+(c.safety?.byteLength||0)+(c.sichuanCrackAt?.byteLength||0),0),0),duration:this.segments.reduce((n,s)=>n+s.end-s.start,0),attempts:this.attempt,sealed:this.sealed,replaySpans:this.spans.map(s=>({segment:s.segment,until:Number.isFinite(s.until)?s.until:null})),timelineEvents:this.timeline.length,segments:this.segments.map(({id,airportId,attempt,reason,count,start,end})=>({id,airportId,attempt,reason,count,start,end})),events:this.events.map(e=>({...e}))};}
+ stats(){return{hz:RECORDING_HZ,frames:this.segments.reduce((n,s)=>n+s.count,0),bytes:this.segments.reduce((n,s)=>n+s.chunks.reduce((m,c)=>m+c.precise.byteLength+c.values.byteLength+(c.af447?.byteLength||0)+(c.history?.byteLength||0)+(c.extraEngines?.byteLength||0)+(c.route?.byteLength||0)+(c.safety?.byteLength||0)+(c.sichuanCrackAt?.byteLength||0)+(c.runwayContact?.byteLength||0),0)+(s.runwayContactEvents?JSON.stringify(s.runwayContactEvents).length*2:0),0),duration:this.segments.reduce((n,s)=>n+s.end-s.start,0),attempts:this.attempt,sealed:this.sealed,replaySpans:this.spans.map(s=>({segment:s.segment,until:Number.isFinite(s.until)?s.until:null})),timelineEvents:this.timeline.length,segments:this.segments.map(({id,airportId,attempt,reason,count,start,end})=>({id,airportId,attempt,reason,count,start,end})),events:this.events.map(e=>({...e}))};}
 }

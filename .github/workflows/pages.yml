@@ -38,39 +38,30 @@ jobs:
           path: ~/.cache/pilot-sim/assets
           key: pilot-assets-${{ runner.os }}-${{ hashFiles('ops/assets/store-lock.json') }}
           restore-keys: pilot-assets-${{ runner.os }}-
-      - name: Download and verify pinned assets
-        run: node ops/asset-store.mjs pull
-      - name: Scenery import and CI credential checks
-        run: python3 -m unittest discover -s ops/tests -p 'test_*.py'
-      - name: Release tooling checks
-        run: node --test ops/tests/publish-oss-site.test.mjs
-      - name: Flight and localization tests
-        working-directory: game
-        run: npm run test:flight
-      - name: Build the OSS root site
+      - name: Validate, test and build both hosting bases
         working-directory: game
         env:
-          VITE_BASE_PATH: /
-        run: npm run build
-      - name: Hosting adapter tests
-        working-directory: game
-        run: npm run test:sites
+          PAGES_BASE: ${{ steps.pages.outputs.base_path }}/
+        run: npm run release:check
+      - name: Retain phase and case timings
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: check-timings
+          path: qa/testing/runs
+          if-no-files-found: warn
+          retention-days: 30
       - name: Upload tested OSS site
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: oss-site
-          path: game/dist/client
+          path: game/dist/oss/client
           if-no-files-found: error
           retention-days: 7
-      - name: Build the Pages URL from the same tested sources
-        working-directory: game
-        env:
-          PAGES_BASE: ${{ steps.pages.outputs.base_path }}/
-        run: npm exec vite -- build --base "$PAGES_BASE"
       - name: Upload playable site
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: game/dist/client
+          path: game/dist/pages/client
   deploy:
     needs: build
     runs-on: ubuntu-latest

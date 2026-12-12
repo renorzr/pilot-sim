@@ -592,3 +592,12 @@ AF447: original A330-203 mesh (`ops/aircraft/a330-203.py`), independent `a330-uv
 ## Hong Kong modern and 2010 airport
 
 VHHH/HKG uses independent full modern/2010 snapshots, dated Landsat RGB and shoreline, pinned CAD runway/navigation tables, modern OSM geometry and shared historical SRTM terrain. Whole new runway/ground recordings retain the established voices. Sources, editions, licensing, accuracy limits, hash locking, historical exclusions and rebuilding are in [Hong Kong notes](game/src/airports/data/HONGKONG.md). Original reference charts and photographs are not bundled.
+### A330-342
+
+Independent original A330-300 / Trent 700 model and two original vector paints:
+`public/assets/aircraft/skyline-a330-342-uv1.glb`, `yunji-a330-342/v1` and
+`cathay-bhll-2010/v1`. The external 2K/4K KTX2 atlases include complete mipmaps
+and pinned hashes in `game/src/aircraft/a330-342-livery-manifest.json`.
+[Aircraft notes](docs/A330-342.md) distinguish official dimensions/ratings,
+dated historical references and visual/game estimates. Reference photos are
+not redistributed. AF447 resources are unchanged and hash-pinned separately.

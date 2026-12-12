@@ -24,12 +24,12 @@ test('a player can still choose an early skip, while automatic requests and fail
 });
 
 // Isolated geometry/capture fixtures: these do not manufacture completed flights.
-function geometryFixture(){const s=createFlight(null,{levelId:'kix-pkx'});s.airborne=true;s.y=runwayOf(s).ground+3000/FT;s.airData.groundTrack=0;return s;}
+function geometryFixture(){const s=createFlight(null,{levelId:'kix-pkx'});s.airborne=true;s.y=runwayOf(s).ground+3000/FT;s.airData.groundTrack=0;s.yaw=airlineTarget(s).track;return s;}
 function sample(s,x,z,seconds=2.1){s.x=x;s.z=z;return advanceAirlineNavigation(s,seconds);}
 test('shortcuts, proximity alone and missing ordered evidence cannot pass the departure terminal',()=>{
  const s=geometryFixture(),n=s.airline.navigation,end=n.points.at(-1);
- sample(s,end.x,end.z);assert.equal(n.index,0);assert.deepEqual(n.visited,[]);assert(!n.endPassed&&!canAutoSkipCruise(s));
- n.index=n.points.length-1;n.legIndex=n.index;n.legEstablished=true;n.previousAlong=.999;s.airData.groundTrack=airlineTarget(s).track;
+ sample(s,end.x,end.z);assert.equal(n.index,1);assert.deepEqual(n.visited,[0]);assert(!n.endPassed&&!canAutoSkipCruise(s));
+ n.visited=[];n.index=n.points.length-1;n.legIndex=n.index;n.legEstablished=true;n.previousAlong=.999;s.airData.groundTrack=airlineTarget(s).track;
  sample(s,end.x,end.z);assert(!n.endPassed);assert.deepEqual(n.visited,[]);
  n.visited=n.points.slice(0,-1).map((_,i)=>i);n.previousAlong=.99;const a=n.points.at(-2);
  sample(s,a.x+(end.x-a.x)*.999,a.z+(end.z-a.z)*.999);assert(!n.endPassed);

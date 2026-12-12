@@ -1,3 +1,4 @@
+import {runwaySurfaceAt} from './runway-surface.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
 import {inMountainPatch,mountainSurfaceHeight} from './mountain-surface.js';
 // Shared terrain geometry: render vertices and physical sampling use the same
@@ -27,7 +28,7 @@ export function vertexHeight(x,z,airport){
 }
 const grid=new Float32Array((TERRAIN.columns+1)*(TERRAIN.rows+1));
 for(let j=0;j<=TERRAIN.rows;j++)for(let i=0;i<=TERRAIN.columns;i++)grid[j*(TERRAIN.columns+1)+i]=vertexHeight(Math.fround(-8000+i*100),Math.fround(-25000+j*TERRAIN.depth/TERRAIN.rows));
-export const onRunway=(x,z,airport)=>{if(airportOf(airport).event)return false;const r=runwayOf(airport);return Math.abs(x)<=r.width/2&&z<=5&&z>=-r.length;};
+export const onRunway=(x,z,airport)=>!!runwaySurfaceAt(x,z,airport,true);
 const airportGrids=new Map();
 function realAirportHeight(x,z,airport){
  const info=airportOf(airport),id=info.id,cacheKey=id+':'+(info.data?.manifestHash||'');let airportGrid=airportGrids.get(cacheKey);
@@ -56,7 +57,7 @@ export function continuousCoarseSurface(x,z,state){
  if(!state?.airline?.continuous||state.airline.arrivalMode==='skipped')return null;
  const t=terrainConfig(state);return Math.abs(x)>t.width/2||Math.abs(z)>t.depth/2?-airportOf(state).elevationM:null;
 }
-export const surfaceHeight=(x,z,airport)=>continuousCoarseSurface(x,z,airport)??(onRunway(x,z,airport)?0:(airportOf(airport).id==='lax'||airportOf(airport).sceneryFamily==='hongkong')&&seaAt(airport,x,z)?terrainConfig(airport).waterLevel:Math.max(terrainConfig(airport).waterLevel,terrainHeight(x,z,airport)));
+export const surfaceHeight=(x,z,airport)=>continuousCoarseSurface(x,z,airport)??(runwaySurfaceAt(x,z,airport,true)?.height??((airportOf(airport).id==='lax'||airportOf(airport).sceneryFamily==='hongkong')&&seaAt(airport,x,z)?terrainConfig(airport).waterLevel:Math.max(terrainConfig(airport).waterLevel,terrainHeight(x,z,airport))));
 export const terrainRadioAltitude=s=>Math.max(0,(s.y-surfaceHeight(s.x,s.z,s)-(airportOf(s).event?0:runwayOf(s).ground)));
 function contactAt(p,airport,definition){
  if(airportOf(airport).oceanic){

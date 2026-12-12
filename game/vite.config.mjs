@@ -9,6 +9,7 @@ export default defineConfig(async ({command,mode})=>{
   base:process.env.VITE_BASE_PATH||'/',
   build: {
     outDir: "dist/client",
+    rollupOptions: {input: {main:new URL("./index.html",import.meta.url).pathname,aircraftReview:new URL("./aircraft-review.html",import.meta.url).pathname}},
   },
   optimizeDeps: {
     include: ["react", "react-dom/client"],

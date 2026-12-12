@@ -35,14 +35,14 @@ test('threshold jitter does not erase a pending violation, but sustained recover
  s.x=4500;step(s,5);assert(Math.abs(s.routeProtection.timers[0]-25)<1e-7);
  s.x=3400;step(s,5);assert.deepEqual(s.routeProtection.timers,[0,0,0]);
 });
-test('a waypoint switch provides turn grace without wiping sustained deviation history',()=>{
+test('a waypoint switch cannot erase or suspend sustained deviation history',()=>{
  const s=step(fixture(4500),110);s.airline.navigation.points.push({x:0,z:-30000});s.airline.navigation.index=1;
- step(s,35);assert(!s.result);assert(Math.abs(s.routeProtection.timers[0]-110)<1e-7);
- step(s,16);assert(s.result&&!s.result.success);
+ step(s,9);assert(!s.result);assert(Math.abs(s.routeProtection.timers[0]-119)<1e-7);
+ step(s,1);assert(s.result&&!s.result.success);
 });
-test('fly-by turns include the immediately previous leg during the turn window',()=>{
+test('an index switch alone never authorizes the previous segment',()=>{
  const s=fixture(0,-6000);s.airline.navigation.points=[{x:0,z:-10000},{x:10000,z:-10000}];s.airline.navigation.index=1;
- updateRouteProtection(s,.02);assert.equal(s.routeProtection.distance,0);step(s,10);assert(!s.result);
+ updateRouteProtection(s,.02);assert.equal(s.routeProtection.distance,4000);step(s,10);assert(!s.result);
  s.time+=40;updateRouteProtection(s,.02);assert.equal(s.routeProtection.distance,4000);
 });
 test('terrain avoidance pauses route penalties and does not issue a new flight route',()=>{

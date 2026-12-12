@@ -1,7 +1,8 @@
 import {canSkipCruise,arrivalPreview} from '../src/missions/airline.js';
 import {skipCruise} from '../src/flight.js';
 import {groundPilot} from './ground-pilot.mjs';
-import {trimAlpha} from '../src/sim/aerodynamics.js';
+import {trimAlpha,criticalAlpha} from '../src/sim/aerodynamics.js';
+import {aircraftDefinition} from '../src/aircraft/registry.js';
 // Test pilot: observes flight/visual geometry and uses the public control path.
 // It does not assign aircraft position, velocity or a successful result.
 import {advanceFlight,radioAltitude,clamp,toggleGear,stepFlaps,setDetent,setLever,toggleAP,toggleApproach,confirmAction,confirmChecklist,beginGoAround,targetSpeed,KT} from '../src/flight.js';
@@ -13,9 +14,15 @@ export function pilotInput(s,{skip=true}={}){
  const ground=groundPilot(s,{skip:true});if(ground)return ground;
  const kind=s.mission?.kind,ra=radioAltitude(s),route=s.route,preFinal=route?.active&&!route.inFinal;
  if(s.mission?.fault&&!s.mission.acknowledged)confirmAction(s);
- if(!s.airborne&&!s.landed){if(s.throttle<.9)setDetent(s,'TOGA');return {pitch:s.speed*KT>=125&&s.pitch<.20?1:0};}
+ if(!s.airborne&&!s.landed){if(s.throttle<.9)setDetent(s,'TOGA');return {pitch:s.speed*KT>=125&&s.pitch<.16?1:0};}
  if(s.mode==='takeoff'&&!s.landed&&s.gear&&s.verticalSpeed>.5)toggleGear(s);
- if(kind==='takeoff'&&s.airborne)return{stick:{pitch:clamp((.22-s.pitch)*8-s.pitchRate*3,-.5,.5),roll:clamp(-s.roll*5,-.5,.5)}};
+ // Follow the developing flight path while retaining AoA margin, rather than
+ // holding a shallow fixed attitude or pulling through the warning threshold.
+ // Fly the same initial climb for the circuit until its 1100 ft turn gate.
+ // A level-flight FD climb from wheel separation reaches that gate beyond
+ // the first waypoint after the physically integrated ground roll.
+ const initialCircuitClimb=preFinal&&!route.recovery&&route.index===0&&ra<1100;
+ if((kind==='takeoff'||initialCircuitClimb)&&s.airborne)return{stick:{pitch:clamp((Math.min(.22,s.airData.gamma+.9*criticalAlpha(s.flapPosition,s.aerodynamics,aircraftDefinition(s)))-s.pitch)*8-s.pitchRate*3,-.5,.5),roll:clamp(-s.roll*5,-.5,.5)}};
  if(s.landed&&s.goAround)return{stick:{pitch:clamp((.18-s.pitch)*10-s.pitchRate*3,-.6,.6),roll:clamp(-s.x*.03-s.velocity.x*.12-Math.atan2(Math.sin(s.yaw),Math.cos(s.yaw))*.5,-.4,.4)},brake:false};
  if(preFinal){
   if(s.gear&&s.verticalSpeed>.5)toggleGear(s);
@@ -58,7 +65,7 @@ export function pilotInput(s,{skip=true}={}){
  if(kind==='ils-loss'&&s.mission.triggered&&!s.goAround&&!preFinal){
   const path=2.8+15.24+Math.tan(3*Math.PI/180)*Math.max(s.z,0),vs=-(s.airData.groundSpeed)*Math.tan(3*Math.PI/180)+(path-s.y)*.16;
   pitch=(s.weight*1000*9.80665/(.5*1.225*s.speed*s.speed*122.6)-(.30+.175*s.flapPosition))/5.8+Math.atan2(vs,s.airData.horizontal)+(vs-s.verticalSpeed)*.009;
-  roll=clamp((-Math.atan2(s.x,Math.max(s.z*.35,600))-s.yaw)*2,-.25,.25);
+  const desired=-Math.atan2(s.x,Math.max(s.z*.35,600));roll=clamp(Math.atan2(Math.sin(desired-s.yaw),Math.cos(desired-s.yaw))*2,-.25,.25);
  }
  if(ra<(kind==='dual-glide'?80:30)&&!s.goAround&&s.mode==='landing')pitch=Math.max(pitch,.10);
  const rudder=kind==='crosswind'&&ra<50?clamp(-s.yaw*5-s.yawRate*3,-.65,.65):0;

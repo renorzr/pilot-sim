@@ -1,4 +1,4 @@
-import{advanceFlight,setDetent,KT}from'../../src/flight.js';
+import{advanceFlight,setDetent,stepFlaps,radioAltitude,KT}from'../../src/flight.js';
 import{aircraftDefinition}from'../../src/aircraft/registry.js';
 import{pilotInput}from'../pilot.mjs';import{groundPilot}from'../ground-pilot.mjs';import{a380PilotInput}from'./a380-pilot.mjs';
 // Observational control driver. Flight motion and successful assessments are
@@ -7,6 +7,10 @@ export function selectedAircraftPilot(s,{skip=true,taxiSkip=true}={}){
  const ground=groundPilot(s,{skip:taxiSkip});if(ground)return ground;
  const d=aircraftDefinition(s);
  if(!s.airborne&&!s.landed){setDetent(s,'TOGA');return{pitch:s.speed*KT>=d.operations.rotationSpeedKt&&s.pitch<(d.operations.rotationPitchRad??.20)?1:0};}
+ if(d.id==='a330-342'&&s.airline&&s.airborne&&!s.landed&&s.mode!=='landing'){
+  if(radioAltitude(s)>150&&s.throttle>.845)setDetent(s,'CL');
+  if(radioAltitude(s)>500&&s.flaps>0&&Math.abs(s.flapPosition-s.flaps)<.05)stepFlaps(s,-1);
+ }
  if(d.id==='a380'&&s.mission.kind!=='airline')return a380PilotInput(s);
  return pilotInput(s,{skip});
 }

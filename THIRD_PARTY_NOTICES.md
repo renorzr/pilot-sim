@@ -282,3 +282,13 @@ AF447 historical reference: BEA, Final Report F-GZCP (July 2012), linked in [AF4
 ## Hong Kong VHHH geographic derivatives
 
 Modern OSM geometry is © OpenStreetMap contributors, ODbL 1.0. USGS Landsat Collection 2 observations dated 2010-03-26 and 2026-02-02 are public-domain source data, delivered by Microsoft Planetary Computer. Shared terrain credits Mapzen/Tilezen and USGS SRTM/GMTED. CAD Hong Kong factual airport/navigation tables and the dated 2010 airport diagram are references; their original documents/artwork are not distributed and retain publisher terms. The complete source editions, immutable input hashes, factual/estimated fields, limitations and license links are documented in [Hong Kong data notes](game/src/airports/data/HONGKONG.md). These notices are separate from the game code MIT license.
+## A330-342 reference material
+
+The A330-342 model and Yunji / period Cathay B-HLL vector paint are original
+project artwork. Aircraft/engine dimensions and nominal ratings are referenced
+from Airbus airport-planning data, Hong Kong CAD report 2/2013 and EASA A.004.
+Dated photographs by Daryl Chapman (2009-12-22), Christian Junker (2010-06-08)
+and the Commons B-HLL underside view (2011-07-31) are visual references only;
+no photo pixels or downloaded logos are included. Cathay Pacific, Swire,
+Airbus and Rolls-Royce names/identities remain their owners' marks and are used
+for identification in the historical reconstruction. See [source table](docs/A330-342.md).

@@ -8,10 +8,11 @@ import {AIRLINE_ROUTES,AIRPORT_MISSIONS,LEVELS,nextLevel}from'../src/missions/ca
 import {groundPilot}from'./ground-pilot.mjs';import {pilotInput,flyLevel}from'./pilot.mjs';
 import {normalizeProgress,recommendedLevel,recordResult}from'../src/missions/progress.js';
 import{radioPhrasePlan}from'../src/comms/phrases.js';
-import {t}from'../src/i18n/index.js';import {setRadioLanguage,clipUrl}from'../src/comms/radio.js';
+import {t}from'../src/i18n/index.js';
+import{integratedCruise,integratedFixtures,cruiseSpec}from'./helpers/integrated-fixtures.mjs';import {setRadioLanguage,clipUrl}from'../src/comms/radio.js';
 import xiaoshanRadio from'../src/comms/xiaoshan-radio.json' with{type:'json'};import airlineRadio from'../src/comms/airline-radio.json' with{type:'json'};
 function until(s,predicate,input=pilotInput,max=1500){for(let i=0;i<max*50&&!predicate(s)&&!s.result;i++)advanceFlight(s,input(s),.02);assert(predicate(s),JSON.stringify({result:s.result,airline:s.airline,ground:s.ground}));return s;}
-function cruiseReady(id='pkx-hgh'){return until(createFlight(null,{levelId:id}),s=>canSkipCruise(s),s=>{if(canSkipCruise(s))return{};return pilotInput(s);});}
+function cruiseReady(id='pkx-hgh'){return integratedCruise({levelId:id});}
 
 test('two independent real-airport frames retain source runway geometry, labels and true bearings',()=>{
  assert.equal(AIRPORTS.length,11);assert.equal(XIAOSHAN.ident,'ZSHC');assert.equal(XIAOSHAN.iata,'HGH');assert.equal(XIAOSHAN.runway.id,'07');assert(XIAOSHAN.runway.width>44&&XIAOSHAN.runway.width<46);assert(XIAOSHAN.runway.length>3500&&XIAOSHAN.runway.length<3700);assert(XIAOSHAN.runway.heading>60&&XIAOSHAN.runway.heading<65);assert.notEqual(XIAOSHAN.data,DAXING.data);
@@ -29,7 +30,8 @@ test('Xiaoshan starts at source stand 251, preserves permissions and permits a c
 });
 for(const id of['xiaoshan-takeoff','xiaoshan-landing'])test(`${id} completes via physical controls with no normal-flight terrain alerts`,()=>{const s=flyLevel(createFlight(null,{levelId:id}),800);assert(s.result?.levelCleared,JSON.stringify(s.result));assert(!s.terrain.events.some(e=>e.level>0));if(id.endsWith('landing'))assert(s.landed&&s.gates.every(g=>g.passed&&!g.preset));});
 for(const id of['pkx-hgh','hgh-pkx'])test(`${id} completes departure, explicit cruise cut, destination preparation and actual landing`,()=>{
- const s=flyLevel(createFlight(null,{levelId:id}),1600);assert(s.result?.levelCleared,JSON.stringify(s.result));assert.equal(s.airportId,s.airline.destination);assert(s.airline.cruiseSkipped&&s.airline.phase==='complete');assert(s.airline.departureEvidence.manualEntryDistance>200);assert(s.landed&&s.touchdown.gearPosition>.98&&s.touchdown.checklistConfirmed);assert.equal(s.gates.filter(g=>g.passed&&!g.preset).length,2);assert(!s.terrain.events.some(e=>e.level>0));assert.equal(s.levelId,id);
+ const s=createFlight(null,{levelId:id,pilotVoice:'e',towerVoice:'g',destinationTowerVoice:'g'});let captured=false;
+ until(s,s=>!!s.result,s=>{if(!captured&&canSkipCruise(s)){integratedFixtures.remember(cruiseSpec({levelId:id}),s);captured=true;}return pilotInput(s);},1600);assert(s.result?.levelCleared,JSON.stringify(s.result));assert.equal(s.airportId,s.airline.destination);assert(s.airline.cruiseSkipped&&s.airline.phase==='complete');assert(s.airline.departureEvidence.manualEntryDistance>200);assert(s.landed&&s.touchdown.gearPosition>.98&&s.touchdown.checklistConfirmed);assert.equal(s.gates.filter(g=>g.passed&&!g.preset).length,2);assert(!s.terrain.events.some(e=>e.level>0));assert.equal(s.levelId,id);
 });
 test('cruise skip rejects gate, early climb and an unavailable engine; position is never moved by a rejected skip',()=>{
  const initial=createFlight(null,{levelId:'pkx-hgh'}),p={x:initial.x,y:initial.y,z:initial.z};assert(!skipCruise(initial));assert.deepEqual({x:initial.x,y:initial.y,z:initial.z},p);

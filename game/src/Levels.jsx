@@ -51,7 +51,7 @@ export function LevelResult({state:s,onRetry,onRestart,onNext,onMenu,onClose,onP
  if(s.sichuan)return <SichuanResult state={s} onRestart={onRestart} onRetry={onRetry} onMenu={onMenu} onClose={onClose}/>;
  if(s.qf32)return <Qf32Result state={s} onRestart={onRestart} onRetry={onRetry} onMenu={onMenu} onClose={onClose}/>;
  if(s.historical)return <HistoryResult state={s} onRestart={onRestart} onPractice={onPractice} onMenu={onMenu} onClose={onClose}/>;
- const level=flightLevel(s),next=nextLevel(s.levelId,aircraftSelectionAvailable(getLevel(s.levelId))?s.aircraft?.model:undefined),cleared=s.result.levelCleared&&!s.mission?.practice;
+ const level=flightLevel(s),next=nextLevel(s.levelId,aircraftSelectionAvailable(getLevel(s.levelId))?s.aircraft?.model:undefined,{runways:s.runways}),cleared=s.result.levelCleared&&!s.mission?.practice;
  return <section className={`flight-card result-card level-result ${s.result.success?'success':''}`} role="dialog" aria-modal="false" aria-labelledby="result-title">
   <button className="icon-button close-result" onClick={onClose} aria-label="收起结算窗口"><X/></button>
   <p className="eyebrow">{cleared?<CheckCircle weight="fill"/>:<ArrowCounterClockwise/>}{cleared?`关卡 ${level.order} 已完成`:s.mission.practice?'阶段练习 · 不计整关成绩':'复盘与练习'}</p>

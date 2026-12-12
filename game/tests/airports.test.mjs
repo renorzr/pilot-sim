@@ -37,7 +37,7 @@ test('Daxing renderer and terrain contact query share the same triangles and gra
  for(const [x,z]of [[0,-100],[25,-3700],[-1500,18000],[6000,13000],[-21000,19300],[17000,-23200]]){
   const hits=new THREE.Raycaster(new THREE.Vector3(x,10000,z),new THREE.Vector3(0,-1,0)).intersectObject(m);assert(hits[0]);assert(Math.abs(hits[0].point.y-terrainHeight(x,z,'daxing'))<.02);
  }
- assert.equal(surfaceHeight(0,-3000,'daxing'),0);g.dispose();m.material.dispose();
+ assert.equal(terrainHeight(0,-3000,'daxing'),0);assert.equal(surfaceHeight(0,-3000,'daxing'),.06);g.dispose();m.material.dispose();
 });
 
 test('Daxing missions preserve clean side-intercept entry and airport snapshots without changing training',()=>{

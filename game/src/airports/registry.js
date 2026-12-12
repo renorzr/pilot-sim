@@ -16,7 +16,7 @@ import daxing from './data/daxing.json' with {type:'json'};
 import xiaoshan from './data/xiaoshan.json' with {type:'json'};
 import changi from './data/changi.json' with {type:'json'};
 import {RUNWAY} from '../sim/constants.js';
-import {US1549_PROFILE} from '../history/us1549-profile.js';
+import {US1549_PROFILE,historicalRunwayElevation} from '../history/us1549-profile.js';
 const rad=Math.PI/180,earth=6378137;
 const names={pudong:{cityId:'shanghai',city:'上海',shortName:'上海浦东'},hongqiao:{cityId:'shanghai',city:'上海',shortName:'上海虹桥'},lga:{cityId:'new-york',city:'纽约',shortName:'纽约拉瓜迪亚'},daxing:{cityId:'beijing',city:'北京',shortName:'北京大兴'},xiaoshan:{cityId:'hangzhou',city:'杭州',shortName:'杭州萧山'},changi:{cityId:'singapore',city:'新加坡',shortName:'新加坡樟宜'},kansai:{cityId:'osaka',city:'大阪',shortName:'大阪关西'},jfk:{cityId:'new-york',city:'纽约',shortName:'纽约肯尼迪'},lax:{cityId:'los-angeles',city:'洛杉矶',shortName:'洛杉矶'}};
 const training={id:'training',name:'海岸训练机场',runway:{...RUNWAY,id:'27',heading:270},elevationM:0};
@@ -59,7 +59,7 @@ export const AIRPORTS=[DAXING,XIAOSHAN,CHANGI,KANSAI,JFK,LAX,LGA,SHUANGLIU,HONGQ
 const runwayBases=[...AIRPORTS,HONGKONG_2010];
 // An independent event world shares the NYC horizontal source frame. It has no
 // active runway at the frame origin and uses MSL metres, with river level zero.
-export const HISTORICAL_NYC={...JFK,id:'us1549',event:true,aircraft:US1549_PROFILE.aircraft,viewCenter:JFK.project(US1549_PROFILE.initial.longitude,US1549_PROFILE.initial.latitude),ident:'US1549',iata:null,name:'纽约 · 哈德逊河事件区域',shortName:'哈德逊河',english:'NEW YORK · HUDSON',elevationM:0,coastal:true,grading:{minX:1e9,maxX:1e9,minZ:1e9,maxZ:1e9},runway:{...JFK.runway,id:'—',width:0,length:0},regionGrading:{bounds:JFK.grading,baseMSL:JFK.elevationM},data:{...JFK.data,runways:US1549_PROFILE.runways.map(r=>({widthM:r.widthM,ends:r.ends.map(([longitude,latitude],i)=>({longitude,latitude,id:i?r.opposite:r.id,elevationM:r.elevationM}))})),osm:JFK.data.osm}};
+export const HISTORICAL_NYC={...JFK,id:'us1549',event:true,aircraft:US1549_PROFILE.aircraft,viewCenter:JFK.project(US1549_PROFILE.initial.longitude,US1549_PROFILE.initial.latitude),ident:'US1549',iata:null,name:'纽约 · 哈德逊河事件区域',shortName:'哈德逊河',english:'NEW YORK · HUDSON',elevationM:0,coastal:true,grading:{minX:1e9,maxX:1e9,minZ:1e9,maxZ:1e9},runway:{...JFK.runway,id:'—',width:0,length:0},regionGrading:{bounds:JFK.grading,baseMSL:JFK.elevationM},data:{...JFK.data,runways:US1549_PROFILE.runways.map(r=>({widthM:r.widthM,ends:r.ends.map(([longitude,latitude],i)=>({longitude,latitude,id:i?r.opposite:r.id,elevationM:historicalRunwayElevation(r)}))})),osm:JFK.data.osm}};
 // Independent Atlantic tangent frame; never inherit NYC sources or training land.
 const oceanLatitude=3.066,oceanLongitude=-30.55,oceanM=earth*rad,oceanCos=Math.cos(oceanLatitude*rad);
 export const AF447_OCEAN={id:'af447',event:true,oceanic:true,coastal:true,data:null,elevationM:0,ident:'AF447',iata:null,name:'大西洋 · 法航447事件区域',shortName:'大西洋',english:'ATLANTIC OCEAN',viewCenter:{x:0,z:0},terrainConfig:{width:200000,depth:200000,columns:1,rows:1,waterLevel:0},aircraft:{model:'a330-203'},runway:{id:'—',width:0,length:0,ground:0,heading:270},project:(longitude,latitude)=>({x:(latitude-oceanLatitude)*oceanM,z:(longitude-oceanLongitude)*oceanM*oceanCos}),unproject:(x,z)=>({latitude:oceanLatitude+x/oceanM,longitude:oceanLongitude+z/(oceanM*oceanCos)})};

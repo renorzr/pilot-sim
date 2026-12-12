@@ -1,3 +1,4 @@
+import a330342 from './definitions/a330-342.json' with {type:'json'};
 import a330 from './definitions/a330-203.json' with {type:'json'};
 import a319 from './definitions/a319.json' with {type:'json'};
 import a320 from './definitions/a320.json' with {type:'json'};
@@ -25,6 +26,14 @@ export function validateAircraftDefinition(d){
  positive(f.rate,'flap rate');positive(d.gear?.rate,'gear rate');positive(d.operations?.defaultMassTonnes,'default mass');
  const detents=d.thrust.detents;if(!detents?.length||new Set(detents.map(t=>t.id)).size!==detents.length||detents.some(t=>!Number.isFinite(t.value)||t.value<0||t.value>1))throw new Error('Invalid aircraft thrust detents');
  if(!d.geometry?.contacts?.main?.length||!d.geometry?.contacts?.water?.length||!d.geometry.cockpitEye)throw new Error('Missing aircraft contact geometry');
+ const contact=d.geometry.runwayContact;
+ if(contact||d.geometry.groundContact!=='geometry-v1'){
+  if(!contact?.source||!contact.groups?.length||!contact.body?.length)throw new Error('Missing runway contact geometry');
+  positive(contact.pitchInertia,'pitch inertia');positive(contact.rollInertia,'roll inertia');positive(contact.staticCompression,'static compression');
+  const ids=new Set();for(const g of contact.groups){if(ids.has(g.id)||!['main','nose'].includes(g.kind)||!g.node||!['x','z'].includes(g.retractionAxis)||!Number.isFinite(g.retractionAngle)||!Number.isFinite(g.steeringAngle)||!g.axles?.length)throw new Error('Invalid runway wheel group');ids.add(g.id);positive(g.radius,'tyre radius');positive(g.travel,'strut travel');if(!g.tyreProfile?.length||g.tyreProfile.some(p=>!Number.isFinite(p.halfWidth)||p.halfWidth<0||!Number.isFinite(p.radiusScale)||p.radiusScale<=0||p.radiusScale>1))throw new Error('Invalid tyre profile');for(const p of [g.pivot,g.axis,...g.axles])if(['x','y','z'].some(k=>!Number.isFinite(p?.[k])))throw new Error('Invalid wheel axle');}
+  for(const [variant,points]of Object.entries(contact.bodyByVariant||{}))if(!d.visual.variants[variant]||!points.length)throw new Error('Invalid runway body variant');
+  for(const p of [contact.body,...Object.values(contact.bodyByVariant||{})].flat())if(!p.id||['x','y','z'].some(k=>!Number.isFinite(p[k])))throw new Error('Invalid runway body contour');
+ }
  if(!d.visual?.assetVersions||!d.visual.variants?.[d.visual.defaultVariant])throw new Error('Missing aircraft visual assets');
  const asset=d.visual.assetVersions[d.defaultAppearance.assetVersion];if(!asset||asset.uvLayout!==d.defaultAppearance.uvLayout||!asset.root||!asset.path||!asset.paintMaterial)throw new Error('Incompatible aircraft asset/UV contract');
  for(const group of Object.values(d.geometry.contacts))for(const p of group)if(['x','y','z'].some(k=>!Number.isFinite(p[k])))throw new Error('Invalid aircraft contact point');
@@ -43,7 +52,7 @@ export function createAircraftRegistry(definitions){
 }
 // Missing identities in old checkpoints/recordings always mean original A320
 // version 1, even if a future release changes the menu's default aircraft.
-export const aircraftRegistry=createAircraftRegistry([a320,a380,a319,a330]);
+export const aircraftRegistry=createAircraftRegistry([a320,a380,a319,a330,a330342]);
 export const aircraftDefinition=subject=>aircraftRegistry.resolve(subject);
 export const DEFAULT_DEFINITION=aircraftDefinition();
 export const flapLabels=s=>aircraftDefinition(s).flaps.labels;

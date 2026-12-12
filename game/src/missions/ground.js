@@ -1,4 +1,5 @@
 import hongkongGround from '../airports/data/hongkong-ground.json' with {type:'json'};
+import {initializeRunwayContact} from '../sim/runway-contact.js';
 import runwayGround from '../airports/data/runway-ground.json' with {type:'json'};
 import pudong from '../airports/data/pudong-departure.json' with {type:'json'};
 import hongqiao from '../airports/data/hongqiao-departure.json' with {type:'json'};
@@ -63,7 +64,7 @@ export function beforeGroundPhysics(s,dt,{checkpoint}){
    const skipping=g.stage==='skip',p=skipping?departure.hold:departure.handoff;
    // Explicit, labelled ground-stage transition. Ordinary taxi and all flight
    // translation continue to be integrated from forces, never this shortcut.
-   Object.assign(s,{x:p.x,z:p.z,y:runwayOf(s).ground,yaw:p.yaw,pitch:0,roll:0});stop(s);
+   Object.assign(s,{x:p.x,z:p.z,y:runwayOf(s).ground,yaw:p.yaw,pitch:0,roll:0});stop(s);initializeRunwayContact(s);
    if(skipping){const seconds=g.remainingAtSkip/(12/KT);g.skippedSeconds+=seconds;s.time+=seconds;g.routeIndex=TAXI_POINTS.length-1;g.heldShort=true;transition(s,'holding');queueRadio(s,'lineup');}
    else{transition(s,'taxi');queueRadio(s,'taxi');}
    checkpoint(s,skipping?`${rw} 外等待点 · 手动进入跑道`:'离位完成 · 手动滑行');

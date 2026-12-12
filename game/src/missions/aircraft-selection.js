@@ -1,4 +1,8 @@
 import {aircraftDefinition} from '../aircraft/registry.js';
+import {resolveAircraft,aircraftLiveries} from '../aircraft/catalog.js';
+import {departureOf} from './ground.js';
+import {ARRIVAL_TAXI} from './taxi-in.js';
+import {airportRunwayId,runwayOptions} from '../airports/registry.js';
 import {airportOf} from '../airports/registry.js';
 
 // Validated gameplay loads, rather than aircraft dispatch/performance limits.
@@ -7,6 +11,7 @@ import {airportOf} from '../airports/registry.js';
 export const AIRLINE_AIRCRAFT=Object.freeze([
  Object.freeze({model:'a319',massTonnes:64.5,departureMinKt:165,departureMaxKt:225,enrouteMinKt:165}),
  Object.freeze({model:'a320',massTonnes:64,departureMinKt:165,departureMaxKt:225,enrouteMinKt:165}),
+ Object.freeze({model:'a330-342',massTonnes:173,departureMinKt:180,departureMaxKt:230,enrouteMinKt:180}),
  Object.freeze({model:'a380',massTonnes:380,departureMinKt:190,departureMaxKt:245,enrouteMinKt:190}),
 ]);
 export const aircraftSelectionAvailable=level=>level?.stage==='airline'&&['airline','takeoff','landing'].includes(level.kind);
@@ -15,12 +20,33 @@ export function airportSupportsAircraft(airport,model){
  if(!AIRLINE_AIRCRAFT.some(p=>p.model===model))return false;
  const a=airportOf(airport),span=Math.max(...aircraftDefinition({model}).geometry.silhouette.map(p=>p[0]))-Math.min(...aircraftDefinition({model}).geometry.silhouette.map(p=>p[0]));
  if(a.groundMaxSpanM&&span>a.groundMaxSpanM)return false;
- return !!a.data&&(model!=='a380'||a.runway.length>=3000&&a.runway.width>=45);
+ const limits=aircraftDefinition(model).airportCompatibility;
+ return !!a.data&&(!limits||a.runway.length>=limits.minimumRunwayLengthM&&a.runway.width>=limits.minimumRunwayWidthM);
 }
-export function missionSupportsAircraft(level,model){
+export function airportAircraftAvailability(airport,model,{takeoff=false}={}){
+ if(!airportSupportsAircraft(airport,model))return {available:false,reason:'跑道长度或宽度不足'};
+ const limits=aircraftDefinition(model).airportCompatibility,d=departureOf(airport);
+ if(limits?.requireConnectedGround&&!ARRIVAL_TAXI[airportOf(airport).id])return {available:false,reason:'缺少到港滑行路线'};
+ if(takeoff&&(!d||d.lineup.remainingRunwayM<(limits?.minimumLineupRemainingM??0)))return {available:false,reason:'起飞对正后可用距离不足或缺少滑行路线'};
+ return {available:true,reason:''};
+}
+export function missionSupportsAircraft(level,model,{runways={},runwayId}={}){
  if(!level)return false;
  if(!aircraftSelectionAvailable(level))return model===(level.aircraftModel??'a320');
- return [level.origin??level.airportId,...(level.destination?[level.destination]:[])].every(id=>airportSupportsAircraft(id,model));
+ const origin=level.origin??level.airportId;
+ // Preserve older definition admission contracts; their menu still checks
+ // actual lineup availability. New geometry profiles require the full check.
+ if(!aircraftDefinition(model).airportCompatibility?.requireConnectedGround)return [origin,...(level.destination?[level.destination]:[])].every(id=>airportSupportsAircraft(airportRunwayId(id,(id===origin?runwayId:undefined)??runways[id]),model));
+ const frame=id=>airportRunwayId(id,(id===origin?runwayId:undefined)??runways[id]);
+ return airportAircraftAvailability(frame(origin),model,{takeoff:level.mode==='takeoff'}).available&&(!level.destination||airportAircraftAvailability(frame(level.destination),model).available);
+}
+// Scores are per mission/model, so normalization must retain a result earned
+// on an admitted non-default runway even when the default direction is closed.
+export function missionOffersAircraft(level,model){
+ if(!level)return false;if(!aircraftSelectionAvailable(level))return model===(level.aircraftModel??'a320');
+ if(!AIRLINE_AIRCRAFT.some(p=>p.model===model))return false;
+ const origin=level.origin??level.airportId,available=(id,takeoff)=>runwayOptions(id).some(r=>airportAircraftAvailability(airportRunwayId(id,r.id),model,{takeoff}).available);
+ return available(origin,level.mode==='takeoff')&&(!level.destination||available(level.destination,false));
 }
 export function airlineSpeedRange(s,enroute=false){
  const p=airlineAircraftPreset(s);
@@ -34,4 +60,14 @@ export function aircraftMissionBriefing(s,level){
  if(level.kind==='airline')return `驾驶 ${model} 从始发机位出发，取得地面及起飞许可。抬轮参考 ${d.operations.rotationSpeedKt} kt，正爬升收轮并按 ND / FD 离场。默认连续飞往目的机场，也可在稳定后跳过剩余航程。到港后完成进近、构型、检查和手动着陆，再滑行停靠机位。`;
  if(level.kind==='takeoff')return `驾驶 ${model} 从机位开始，机组自动准备离位和起飞构型。按地面导航滑行，或跳至跑道外等待点。取得进入许可后手动对正、停稳，等待单独的起飞许可。抬轮参考 ${d.operations.rotationSpeedKt} kt；正爬升收轮，在500 ft以上保持稳定。`;
  return `驾驶 ${model} 从跑道侧方开始，机场以上3000 ft、空速 ${d.operations.arrivalSpeedKt} kt，起落架收起、襟翼0。按 ND / FD 截获进近，逐级完成构型和检查。AP1可选，200 ft以下手动接管，通过稳定检查点后接地、制动停稳。`;
+}
+
+const PAINT_KEY='pilot-sim.airline-livery.v1.';
+export function readAirlineAppearance(storage,model){
+ let livery;try{livery=storage?.getItem(PAINT_KEY+model);}catch{}
+ const paint=aircraftLiveries(model).find(l=>l.id===livery);
+ return resolveAircraft({model,...(paint?{livery:paint.id,liveryVersion:paint.version}:{})});
+}
+export function saveAirlineAppearance(storage,spec){
+ const a=resolveAircraft(spec);try{storage?.setItem(PAINT_KEY+a.model,a.livery);}catch{}
 }

@@ -16,6 +16,14 @@ design-qa.md
 /public/index.html.next
 /public/assets/index-*.js
 /public/assets/index-*.css
+# Additional Vite application and aircraft-review outputs (source assets stay tracked).
+/public/assets/main-*.js
+/public/assets/main-*.css
+/public/assets/aircraftReview-*.js
+/public/assets/aircraftReview-*.css
+/public/assets/visual-*.js
+/public/assets/visual-*.css
+/public/aircraft-review.html
 /public/assets/lax-city-world-*.js
 /public/assets/*-city-world-*.js
 /public/assets/nyc-city-*.js

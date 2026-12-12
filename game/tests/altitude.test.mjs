@@ -14,8 +14,8 @@ const close=(a,b)=>assert(Math.abs(a-b)<1e-8,`${a} != ${b}`);
 for(const airport of AIRPORTS)test(`${airport.iata}: parked ALT includes runway elevation, with independent ground clearance`,()=>{
  const route=AIRLINE_ROUTES.find(r=>r.origin===airport.id),s=createFlight(null,{levelId:route.id});
  const before=structuredClone(s);
- close(altitudeMSL(s),airport.elevationM);
- close(altitudeMSLFt(s),airport.elevationM*FT);
+ close(altitudeMSL(s),airport.elevationM+s.y-runwayOf(s).ground);
+ close(altitudeMSLFt(s),(airport.elevationM+s.y-runwayOf(s).ground)*FT);
  assert(terrainRadioAltitude(s)<1e-6,'ground clearance allows sub-micrometre terrain interpolation error');
  close(airportAltitude(s),altitudeMSLFt(s));
  close(selectedAltitudeMSLFt(s),s.selectedAltitude+airport.elevationM*FT);
@@ -26,7 +26,7 @@ for(const airport of AIRPORTS)test(`${airport.iata}: parked ALT includes runway 
   f.y=runwayOf(f).ground;
   close(altitudeMSL(f),airport.elevationM);close(terrainRadioAltitude(f),0);
   f.y+=300;
-  close(altitudeMSL(f),airport.elevationM+300);close(terrainRadioAltitude(f),300);
+  close(altitudeMSL(f),airport.elevationM+300);close(terrainRadioAltitude(f),300-surfaceHeight(f.x,f.z,f));
  }
 });
 
@@ -65,7 +65,7 @@ test('airport-frame changes preserve displayed MSL despite a large elevation dif
 });
 
 test('training and historical altitude conventions remain intact without double offsets',()=>{
- const training=createFlight('takeoff');close(altitudeMSL(training),0);
+ const training=createFlight('takeoff');close(altitudeMSL(training),training.y-runwayOf(training).ground);
  training.y+=100;close(altitudeMSLFt(training),radioAltitude(training));
  const hudson=createFlight(null,{levelId:'history-us1549'});close(altitudeMSL(hudson),hudson.y);
  for(const id of ['history-qf32','history-sichuan8633']){

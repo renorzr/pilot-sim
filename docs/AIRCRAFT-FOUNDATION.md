@@ -133,3 +133,18 @@ four-engine, adapter/rig and replay identity checks. Do not regenerate
 `tests/fixtures/a320-before-foundation.json` just to accommodate a regression.
 
 A330-203 v1 is scoped to AF447. Its independent single-deck widebody authoring template, two-engine rig, UV layout and game polar are documented in [AF447](AF447.md). It is not selectable for uncalibrated ordinary airline missions.
+
+## Runway geometry contract
+
+Each definition's `geometry.runwayContact` separates wheel axle centres and radii
+from legacy water/replay bottom markers. Strut groups own retraction pivots, axes,
+travel and existing rig-node bindings. Their shared compliance produces the physical
+compression signal consumed by `aircraft/rig.js`. Pitch/roll inertias and suspension
+parameters are documented game estimates. The pinned GLBs are the geometry authority:
+`node ops/audit-runway-geometry.mjs` verifies body support vertices within 1 cm for every visible structural variant; hidden wingtip meshes are excluded.
+Use `--write` only after intentionally auditing a new authored model; retain original
+UVs, materials and historical asset versions. A330's carrier animation uses runtime
+per-axle spin pivots to preserve all tyre centres during rotation.
+
+See [PHYSICS](../PHYSICS.md#runway-contact) for unilateral support, runway datums,
+body sweeps, touchdown classification, water isolation and optional replay channels.

@@ -11,11 +11,11 @@ test('TOGA retracts deployed spoilers, cancels reverse and releases automatic br
  const s=contact();advance(s,.2);assert(s.spoilersDeployed&&s.autoBrakeActive);toggleReverse(s);advance(s,.1);assert(s.reverse&&s.engines.some(e=>e.thrustN<0));assert(beginGoAround(s));assert(!s.reverse&&!s.spoilersDeployed&&!s.autoBrakeActive);assert(s.spoilersArmed&&s.autoBrake==='MED');advance(s,.1,{brake:true});assert(s.brake&&!s.autoBrakeActive);assert(getInstruction(s).includes('松开空格'));
 });
 test('ground pitch control returns, gear stays down until real lift-off, then the old contact is archived',()=>{
- const s=contact();beginGoAround(s);assert.equal(toggleGear(s),false);assert(s.gear);const old=s.pitch;advance(s,.08,{pitch:1});assert(s.pitch>old);for(let i=0;i<1000&&!s.airborne&&!s.result;i++)advanceFlight(s,pilotInput(s),.02);
+ const s=contact();beginGoAround(s);assert.equal(toggleGear(s),false);assert(s.gear);const old=s.pitch;advance(s,.08,{pitch:1});assert(s.controls.pitchAcceleration>0);assert(Math.abs(s.pitch-old)<.03);for(let i=0;i<1000&&s.touchAndGo.liftOffAt===null&&!s.result;i++)advanceFlight(s,pilotInput(s),.02);
  assert(s.airborne&&!s.landed);assert(s.touchAndGo.liftOffAt>s.touchAndGo.started);assert.equal(s.touchdown,null);assert.equal(s.cabin.noseAt,null);assert.equal(s.landingAttempts.length,1);assert.equal(s.result,null);assert(toggleGear(s));
 });
 test('low-speed TOGA remains on its wheels until forces support takeoff and never awards a landing result',()=>{
- const s=contact();setMotion(s,{speed:60/KT,verticalSpeed:0});s.pitch=0;beginGoAround(s);advance(s,.5,{pitch:1});assert(!s.airborne&&s.landed);assert.equal(s.y,2.8);assert.equal(s.touchAndGo.liftOffAt,null);assert.equal(s.result,null);
+ const s=contact();setMotion(s,{speed:60/KT,verticalSpeed:0});s.pitch=0;beginGoAround(s);advance(s,.5,{pitch:1});assert(!s.airborne&&s.landed);assert(s.runwayContact.supportN>0);assert(s.runwayContact.wheels.every(w=>w.gap===null||w.gap>=-.01));assert.equal(s.touchAndGo.liftOffAt,null);assert.equal(s.result,null);
  const stopped=contact();setMotion(stopped,{speed:0,verticalSpeed:0});beginGoAround(stopped);advance(stopped,.02);assert.equal(stopped.result,null);
 });
 test('touch-and-go preserves unavailable engine power and rejects a double failure',()=>{

@@ -30,3 +30,8 @@ export const US1549_PROFILE=Object.freeze({
  // navigation estimates, never recorded aircraft positions or motion setters.
  riverTargets:[[-73.9405,40.8710],[-73.9530,40.8510],[-73.9690,40.8185],[-74.0057,40.7713]],
 });
+
+// Historical scenery uses flat slabs. Crossing strips at the same airport must
+// share one platform; retain each surveyed source elevation above for reference.
+// This common platform is an explicit game estimate, shared by render/contact.
+export const historicalRunwayElevation=r=>Math.max(...US1549_PROFILE.runways.filter(q=>q.airport===r.airport).map(q=>q.elevationM));

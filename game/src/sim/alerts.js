@@ -11,6 +11,7 @@ export function hasImmediateFlightHazard(s){
 }
 export function updateFlightAlerts(s){
  const a=s.alerts??={sequence:0,revision:0,items:[]},wanted=[];
+ const contact=s.runwayContact?.lastBodyContact;if(contact&&s.time-(s.runwayContact.lastBodyAt??contact.time)<3)wanted.push({key:'runway-body-contact',label:contact.part.startsWith('tail')?'TAIL STRIKE · 机尾擦地':'AIRFRAME CONTACT · 机体触地',level:'warning',repeat:0});
  const failed=(s.engines||[]).filter(e=>e.status==='failed');
  if(failed.length>0&&failed.length===s.engines.length)wanted.push({key:'dual-engine',label:'ALL ENG FAIL',level:'warning',repeat:ALERT_REPEAT_SECONDS});
  else for(const e of failed)wanted.push({key:'engine-'+e.id,label:`ENG ${e.id+1} FAIL`,level:'caution',repeat:0});

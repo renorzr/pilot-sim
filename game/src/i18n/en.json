@@ -1479,5 +1479,14 @@
   "着陆跑道": "Arrival runway",
   "此方向缺少可用的起飞滑行路线，可进行进近练习。": "No connected departure taxi route in this direction. Approach practice is available.",
   "{0} 暂未适配所选跑道": "{0} is not available on the selected runway",
-  "{0} 或所选跑道暂不支持此航线，请更换机型、跑道或机场。": "{0} or the selected runway is not available for this route. Change aircraft, runway or airport."
+  "{0} 或所选跑道暂不支持此航线，请更换机型、跑道或机场。": "{0} or the selected runway is not available for this route. Change aircraft, runway or airport.",
+  "TAIL STRIKE · 机尾擦地": "TAIL STRIKE",
+  "AIRFRAME CONTACT · 机体触地": "AIRFRAME CONTACT",
+  "擦尾 · 减小后拉 / TAIL STRIKE": "TAIL STRIKE · Ease aft input",
+  "机体触地 / AIRFRAME CONTACT": "AIRFRAME CONTACT",
+  "机尾撞击跑道 / Tail strike": "Tail strike",
+  "机体撞击跑道 / Airframe impact": "Airframe impact",
+  "实际机体接触及冲击超过承受范围。": "Actual airframe contact exceeded the impact or abrasion limit.",
+  "机尾擦地 · 减小后拉": "Tail strike · Ease aft input",
+  "机体触地": "Airframe contact"
 }

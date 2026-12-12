@@ -113,8 +113,9 @@ wheel braking is bounded by available friction, and reverse comes from the
 running engines. Stopping is judged by **groundspeed**, so a stationary
 plane in wind can legitimately show nonzero airspeed. Runway contact remains a flat surface. Shared triangle-heightfield collision
 now detects terrain/water contact with swept body/wing/nose probes and freezes
-the failed flight at impact. Detailed building/vegetation collision, survivable
-ditching, tire slip curves and landing-gear suspension remain outside scope.
+the failed flight at impact. Runway suspension uses the shared reduced-order solver below. Detailed tyre
+slip curves and structural flexibility remain outside scope; building/vegetation
+and independent survivable water contact use their own established handlers.
 The 64 t VAPP/configuration limits remain fixed task presets; changing mass
 in a model test does not perform a certified landing-speed calculation.
 
@@ -123,6 +124,74 @@ adds a smooth, localized elliptical wind disturbance with altitude fade; its
 strength is sampled by both the physics and task controller. Gust/shear/
 friction remain extensible; there is no general weather editor. The photographic cockpit frame and mounted instruments share a small visual
 head-motion transform; the flight state remains separate from that transform.
+
+## Runway contact
+
+`sim/runway-contact.js` integrates near-ground motion in substeps no longer than
+1/240 s. `body-transform.js` uses the renderer's YXZ convention. Definition-owned
+wheel groups distinguish axle centres, tyre radii, pivots, retraction angles and
+strut travel and the shared actual nose-steering transform from the legacy bottom-marker `contacts.main/nose` arrays. A380 has
+four main struts and 20 main tyres; A330 keeps both axles on each main carrier.
+Inertias, travel, spring/damper calibration and damage thresholds are game estimates.
+`ops/audit-runway-geometry.mjs` checks the pinned GLB's actual support vertices;
+it does not rebuild or replace historical assets.
+
+Each strut has a shared implicit spring/damper compliance. Iterated unilateral
+normal impulses jointly constrain tyres and body probes and produce pitch/roll moments about the model
+reference; the reference is treated as the reduced model's centre of mass. Impulses
+cannot pull the aircraft onto the ground. Brake/side friction is capped by measured
+wheel load. Near-ground elevator torque is finite and the contact moments oppose
+the command; airborne rate servos retain their established response. Strut compression
+is read by the visual rig, including retracted geometry, without state writes.
+A330's multi-axle carriers use separate runtime spin pivots so wheel rotation cannot
+move an entire bogie. Original meshes, UVs, paint and pinned GLBs remain intact.
+
+`terrain/runway-surface.js` queries every source runway in the accepted airport
+frame, including reverse directions, scenery strips and Changi 20C. Real airport
+pavement is at local Y=0.06 m and training pavement at Y=0.035 m, shared with the
+renderer. Paint is a visual overlay. `runway.ground` remains a legacy aircraft
+reference-height convention for guidance, never the pavement's physical height.
+US1549 uses its explicit MSL runway elevations (the top of its rendered solid slabs);
+its water forces/entry detection and AF447 ocean contact remain independent.
+
+`airborne` and `noseWheelDown` derive from actual contact, load and clearance with
+short separation hysteresis (all tyres clear by 2 cm for 80 ms). This prevents
+millimetre unload/recontact during rotation from publishing an unstable departure.
+A landing cycle is armed after all tyres clear by 0.3 m, or at an airborne
+scenario start. Initial rotation recontacts retain their measured impact data
+without becoming landings. Landing rebounds retain their landing state until a
+positive-force departure; the recorder emits one departure per landing cycle. Liftoff does not reset origin height or vertical
+velocity, nor does landing pin the reference to a constant height. Actual first
+wheel contact retains incoming normal speed before support impulses for touchdown
+assessment. Rebound is distinguished from a force-supported touch-and-go departure
+when archiving the previous touchdown. Static settling is confined to initial
+placement and labelled ground-stage jumps. Ordinary integration logs bounded split
+position corrections (at most 2 mm per substep), support impulses, loads, compression,
+per-tyre gaps and body gaps in `runwayContact`.
+
+Body support vertices include the aft fuselage, belly, nacelles and wing extremities, selected for the visible structural variant. Hidden wingtip meshes cannot create contact.
+Their sweeps include angular displacement, subdivide by maximum point travel and
+refine first contact. Actual normal impact speed, impulse and sliding distance
+produce one feedback event per continuous contact, load-scaled abrasion damage
+and severe-impact failure. Body rubbing drag is capped by its measured normal impulse. Broad-phase culling uses the rotated hull and tyres rather than reference height or the airborne flag. No common pitch-angle tailstrike gate is used. The same
+path runs during rotation, landing, rollout and recontact; ordinary terrain and
+obstacle detection retain their separate classifications.
+
+Checkpoints retain contact state. Recording adds a versioned optional contact
+Float32 channel for compression, support and damage, with sparse contact events; packed legacy frame strides
+are unchanged and replay sampling never reruns the solver. The archived aircraft
+foundation baseline is preserved; changed ground intervals have dedicated contact
+evidence, while remote air and independent water numerics remain regression checks.
+
+`game/tests/runway-contact.test.mjs` writes ignored `qa/runway-contact/physics.json`.
+It checks continuous four-model liftoff, static support, pure-rotation sweeps,
+severe impact, every airport runway direction, GLB/tyre agreement within 1 cm,
+checkpoint and replay behavior. `ops/check-runway-contact.mjs` bundles a dedicated
+pre-flight QA scene with production dynamics/input/GLB/cameras, serves it only on
+loopback for automated real keyboard/pointer validation, and closes that server
+when done. It records rendering, local resource requests, tyre/body gaps and
+liftoff continuity under `qa/runway-contact/browser/`. It does not publish an
+acceptance site or unlock A330 for ordinary airline missions.
 
 ## Extension APIs
 
@@ -506,12 +575,14 @@ takeoff transmission separately unlock entry and full thrust. Snapshot retries
 preserve these permissions and are still marked practice. The normal takeoff
 completion also requires this ground sequence to have been completed.
 
-Daxing pavement/paint offsets are purely visual and share `ground-layers.js`.
+Daxing pavement/paint layers share `ground-layers.js`; the runway bearing plane
+is also used by physical runway contact.
 The highest pavement remains below paint at taxiway/runway intersections.
 Only paint uses a decal slope bias; pavement slope bias previously reversed
 visibility as the camera moved. Paint retains scenery depth tests, skips depth
 writes and renders after opaque geometry; material batches preserve that order.
-These offsets do not change wheel contact, terrain collision or runway scoring.
+Paint stays a visual overlay. The runway slab height is part of the shared
+physical surface; base terrain retains its original elevation.
 
 
 ## City-to-city phase transitions
@@ -616,11 +687,10 @@ smoothing. Shared terrain-height samples and exact static building raycasts
 constrain external camera sightlines; these do not alter flight collision.
 
 The original exterior uses actual gear/flap/spoiler positions, servo commands,
-engine availability, N1 and negative thrust. Main-wheel anchors supply a
-render-only height correction during ground rotation so tyres meet the shared
-surface; physical position is unchanged. The aircraft mesh and contact shadow
-are presentation assets: existing swept flight collision probes remain the
-reduced-order contact model. Exterior sound changes only distance/pan gain
+engine availability, N1 and negative thrust. Physical pose directly places the
+mesh, while shared wheel-group compression drives the existing strut nodes.
+Runway body support comes from audited visible GLB vertices; the contact shadow
+is a presentation asset. Exterior sound changes only distance/pan gain
 on the restored engine source, leaving cockpit timbre and safety calls intact.
 
 ## LAX city obstacles and the coastal surface
@@ -731,3 +801,10 @@ estimates and numerical/browser acceptance evidence.
 US1549 修订 4 的决策指令仍通过同一物理步执行：提前放轮仅改变起落架目标，急转仅临时提高副驾驶坡度目标上限，等待仅保留原指令。正式机场交接保留姿态、动量、失败和构型，独立于河面承诺。选择题排序种子只影响按钮顺序；不影响气动、天气或可达性估算。决策分按实际构型/坡度暴露和当时余量计算，不强制制造失败。
 
 AF447 revision 2 uses an independent A330 polar, a later force-integrated challenge snapshot, persistently distorted measurement-only air data and a 20-second true-state recovery assessment. Measurement validity and stall-warning availability are separate from aerodynamic stall; warning silence never counts as recovery. Runtime order is motion, sensors, warning, shared envelope damage, then assessment, so terminal scores include the current damage. Actual IAS/Mach exceedances still accumulate irreversible lift/control/drag penalties regardless of measurement validity. Teaching is confined to the preflight briefing in both modes. See [AF447](docs/AF447.md) for game presets, source/fact boundaries, recovery envelope and verification. Existing aircraft coefficients and default warning strategy remain unchanged.
+
+Historical NYC runway slabs at a crossing airport now share the highest source
+runway elevation as an explicit flat-platform game estimate. Their surveyed
+individual elevations remain in `US1549_PROFILE` and `sourceElevationM`. The
+shared platform drives both the actual slabs and runway contact; this removes
+a pre-existing 2.7432 m vertical step at the LGA 04/13 intersection. Independent
+river surfaces, buoyancy and ditching thresholds are unchanged.

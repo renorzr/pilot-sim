@@ -1,3 +1,4 @@
+import {integrateRunwayMotion,usesGroundAttitude} from './runway-contact.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
 import {G,RUNWAY,clamp,smooth,massOf} from './constants.js';
 import {refreshAirData} from './aerodynamics.js';
@@ -23,7 +24,7 @@ export function stepDynamics(s,dt){
  if(s.airborne){
   s.yawRate+=((turnRate-s.yawRate)*2-a.beta*1.4+yawAccel)*dt;
   s.yaw+=s.yawRate*dt;
-  for(const axis of ['x','y','z'])s.velocity[axis]+=force[axis]/m*dt;
+
  }else{
   const mu=s.weather.runwayFriction;
   const steer=clamp(s.stickRoll+s.controls.rudder,-1,1),ground=a.groundSpeed;
@@ -35,23 +36,21 @@ export function stepDynamics(s,dt){
   s.spoilersDeployed=s.landed&&!s.goAround&&s.spoilersArmed&&(s.throttle<.025||s.reverse);
   s.autoBrakeActive=!s.systems.autoBrakeUnavailable&&s.landed&&s.spoilersDeployed&&s.autoBrake!=='OFF'&&!s.brake;
   const brake=(s.brake?6:s.autoBrakeActive?(s.autoBrake==='MED'?3:1.8):0)*(s.systems.brakeEffectiveness??1)*(1-(s.flightEnvelope?.damage.gear??0)*.65);
-  const normal=Math.max(.15*m*G,m*G-Math.max(0,lift));
-  const resistance=Math.min((brake+.25+ground*.006)*m,mu*normal);
+  const normal=s.runwayContact?.supportN??Math.max(0,m*G-Math.max(0,lift));
+  const resistance=Math.min((brake+.25+ground*.006)*m,mu*normal,ground*m/dt);
   if(ground>.01){force.x-=resistance*s.velocity.x/ground;force.z-=resistance*s.velocity.z/ground;}
   const sideways=s.velocity.x*right.x+s.velocity.z*right.z;
   const grip=clamp(-sideways*m*2,-mu*normal*.8,mu*normal*.8);
   force.x+=grip*right.x;force.z+=grip*right.z;
-  s.velocity.x+=force.x/m*dt;s.velocity.z+=force.z/m*dt;s.velocity.y=0;
+
   // Wheel contact supplies the vertical reaction; brake/rolling friction cannot
   // pull a stopped aircraft backwards. Reverse is a stopping aid in this game.
   const forward=s.velocity.x*heading.x+s.velocity.z*heading.z;
-  if((ground<.15&&thrust<resistance+16000)||(forward<0&&thrust<=resistance))s.velocity.x=s.velocity.z=0;
-  if((!s.ground||s.ground.takeoffCleared)&&(!s.landed||s.goAround)&&s.pitch>.05&&force.y>m*G*.01){
-   s.airborne=true;s.landed=false;s.noseWheelDown=false;s.y=d.airframe.referenceHeight+.04;s.velocity.y=.15;
-   if(s.touchAndGo&&s.touchAndGo.liftOffAt===null){s.touchAndGo.liftOffAt=s.time;s.touchdown=null;s.cabin.noseAt=null;}
-  }
+  if((ground<.15&&thrust<resistance+16000)||(forward<0&&thrust<=resistance)){s.velocity.x=s.velocity.z=0;force.x=force.z=0;}
+
  }
- s.x+=s.velocity.x*dt;s.y+=s.velocity.y*dt;s.z+=s.velocity.z*dt;
+ if(usesGroundAttitude(s))integrateRunwayMotion(s,force,dt,{attitude:true});
+ else{for(const axis of ['x','y','z']){s.velocity[axis]+=force[axis]/m*dt;s[axis]+=s.velocity[axis]*dt;}if(s.runwayContact){s.runwayContact.supported=false;s.runwayContact.supportN=0;s.runwayContact.compression={};s.runwayContact.loads={};s.runwayContact.touchdown=null;}}
  s.forces={x:force.x,y:force.y,z:force.z,liftN:lift,dragN:a.drag,thrustN:thrust,weightN:m*G};
  refreshAirData(s);
 }

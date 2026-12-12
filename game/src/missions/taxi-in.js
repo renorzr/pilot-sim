@@ -1,3 +1,4 @@
+import {initializeRunwayContact} from '../sim/runway-contact.js';
 import runwayGround from '../airports/data/runway-ground.json' with {type:'json'};
 import pudong from '../airports/data/pudong-arrival.json' with {type:'json'};
 import hongqiao from '../airports/data/hongqiao-arrival.json' with {type:'json'};
@@ -52,7 +53,7 @@ export function skipTaxiIn(s){
  const g=s.ground;let remaining=distance(s,g.points[g.routeIndex]);for(let i=g.routeIndex;i<g.points.length-1;i++)remaining+=distance(g.points[i],g.points[i+1]);
  g.skipped=true;g.skippedSeconds=remaining/(12/KT);s.time+=g.skippedSeconds;
  // Explicit labelled user-requested cut; normal surface motion stays physical.
- Object.assign(s,{x:g.stop.x,z:g.stop.z,yaw:g.stop.yaw,pitch:0,roll:0});g.routeIndex=g.points.length-1;park(s);return true;
+ Object.assign(s,{x:g.stop.x,z:g.stop.z,yaw:g.stop.yaw,pitch:0,roll:0});g.routeIndex=g.points.length-1;park(s);initializeRunwayContact(s);return true;
 }
 export function beforeTaxiInPhysics(s,dt){
  if(!taxiInActive(s)||s.ground.stage!=='parking')return false;

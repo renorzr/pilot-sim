@@ -24,7 +24,9 @@ test('release graph schedules every common check and asset preparation once; all
  assert(plan.some(t=>t.id==='python'));assert(plan.some(t=>t.id==='tooling'));assert(plan.find(t=>t.id==='python').inputs.includes('.github'));assert(plan.find(t=>t.id==='ops/check-aircraft-liveries.mjs').inputs.includes('LICENSES'));
  assert.notEqual(plan.find(t=>t.id==='build-oss').output,plan.find(t=>t.id==='build-pages').output);
  const old=JSON.parse(await readFile(new URL('../fixtures/pre-orchestration-tests.json',import.meta.url),'utf8')).files;
- assert.deepEqual(testFiles.map(t=>t.file),old,'release retains the entire original file matrix');
+ // The archived matrix is a lower bound; newly registered regressions must
+ // join the release without rewriting the historical inventory fixture.
+ assert.deepEqual(testFiles.map(t=>t.file).filter(file=>old.includes(file)),old,'release retains the entire original file matrix');
 });
 test('cycles, unknown dependencies and duplicate IDs fail before any task executes',()=>{
  assert.throws(()=>topologicalTasks([task('a',['b']),task('b',['a'])],['a']),/cycle/);

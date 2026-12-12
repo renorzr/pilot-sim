@@ -10,8 +10,11 @@ linked below, rather than a chronological list of requests.
 - Run the application and relevant browser checks yourself when the environment
   supports them. Keep QA captures and logs in the ignored `qa/` directory.
 - Use `https://flight.awsdev.renorzr.top` for user-facing review links. The existing
-  Caddy route serves `public/` through the static service on port 18082. This
-  local site is the project preview: update it for requested fixes and do not
+  Caddy route uses the dedicated static service on port 18082. Workbench maps
+  the recipe's publication path into its own versioned release directory and
+  atomically switches the hosted entry; do not manually publish into the primary
+  checkout's `public/`. Keep authored models, textures and manifests versioned.
+  This local site is the project preview: update it for requested fixes and do not
   create additional preview domains unless explicitly requested. Loopback URLs
   are for internal checks. Preserve services already running for the user.
 - Commit, push or deploy to GitHub when requested. A completed release's approval

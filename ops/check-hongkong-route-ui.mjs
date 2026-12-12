@@ -56,6 +56,14 @@ try{
   if(copy.gear!==s.gear)tapQueued('KeyG');if(copy.flaps>s.flaps)tapQueued('KeyF');else if(copy.flaps<s.flaps){key('ShiftLeft',true);tapQueued('KeyF');key('ShiftLeft',false);}if(copy.spoilersArmed!==s.spoilersArmed)tapQueued('KeyB');if(copy.autoBrake!==s.autoBrake)tapQueued('KeyM');if(copy.landingChecklistConfirmed&&!s.landingChecklistConfirmed)tapQueued('KeyC');if(copy.apprArmed&&!s.apprArmed)tapQueued('KeyI');
   if(!ground&&copy.throttle>.98&&s.throttle<.98)tapQueued('KeyT');else if(!ground&&copy.throttle<.005&&s.throttle>.01)tapQueued('KeyZ');else if(!ground&&copy.throttle>.5&&copy.throttle<.85&&s.throttle>.85)tapQueued('KeyL');
   if(ground&&['taxi','lineup','runway-exit','taxi-in'].includes(s.ground.stage)&&Math.abs(input.stick?.roll||input.steer||0)>.45){input.brake=s.airData.groundSpeed>2;copy.throttle=s.airData.groundSpeed<1.8?.18:0;}
+  // Steering needs wheel travel. Do not hold the brakes at the final
+  // lineup point while a small heading error still needs correcting.
+  if(ground&&s.ground.stage==='lineup'){
+   const end=groundRoute(s).at(-1),yaw=Math.atan2(Math.sin(s.yaw),Math.cos(s.yaw));
+   if(Math.hypot(end.x-s.x,end.z-s.z)<24&&Math.abs(yaw)>3*Math.PI/180){
+    input.brake=s.airData.groundSpeed>1.2;copy.throttle=s.airData.groundSpeed<.8?.1:0;
+   }
+  }
   key('KeyW',!!ground&&copy.throttle-s.throttle>.004);key('KeyS',!!ground&&copy.throttle-s.throttle<-.004);key('Space',!!input.brake);
   const height=(s.y-2.8)*3.28084,stage=s.ground?.stage||s.airline.phase||s.phase;let pitch=input.stick?.pitch??(input.pitch||0),roll=input.stick?.roll??(input.steer||0);if(s.mode==='landing'&&!s.landed){if(height>250&&!s.autoPilot)tapQueued('KeyA');if(height>250||s.autoPilot){pitch=roll=0;}else{const desired=height<30?Math.max(.10,s.guidance.pitch):s.guidance.pitch;pitch=Math.max(-.4,Math.min(.4,(desired-s.pitch)*3-s.pitchRate*2));roll=Math.max(-.35,Math.min(.35,(s.guidance.roll-s.roll)*2-s.rollRate*2));}}
   if(s.mode==='takeoff'&&!ground){const yaw=Math.atan2(Math.sin(s.yaw),Math.cos(s.yaw));if(!s.airborne){pitch=s.speed*1.94384>=130?Math.max(-.3,Math.min(.8,(.18-s.pitch)*6-s.pitchRate*3)):0;roll=Math.max(-.5,Math.min(.5,-s.x*.035-s.velocity.x*.12-yaw*.8));}else if(height<=250){pitch=Math.max(-.5,Math.min(.5,(.18-s.pitch)*6-s.pitchRate*3));roll=Math.max(-.25,Math.min(.25,(-yaw*2-s.roll)*4-s.rollRate*2));}}

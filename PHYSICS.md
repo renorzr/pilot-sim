@@ -731,3 +731,19 @@ estimates and numerical/browser acceptance evidence.
 US1549 修订 4 的决策指令仍通过同一物理步执行：提前放轮仅改变起落架目标，急转仅临时提高副驾驶坡度目标上限，等待仅保留原指令。正式机场交接保留姿态、动量、失败和构型，独立于河面承诺。选择题排序种子只影响按钮顺序；不影响气动、天气或可达性估算。决策分按实际构型/坡度暴露和当时余量计算，不强制制造失败。
 
 AF447 revision 2 uses an independent A330 polar, a later force-integrated challenge snapshot, persistently distorted measurement-only air data and a 20-second true-state recovery assessment. Measurement validity and stall-warning availability are separate from aerodynamic stall; warning silence never counts as recovery. Runtime order is motion, sensors, warning, shared envelope damage, then assessment, so terminal scores include the current damage. Actual IAS/Mach exceedances still accumulate irreversible lift/control/drag penalties regardless of measurement validity. Teaching is confined to the preflight briefing in both modes. See [AF447](docs/AF447.md) for game presets, source/fact boundaries, recovery envelope and verification. Existing aircraft coefficients and default warning strategy remain unchanged.
+
+## A330-342 ordinary-flight profile
+
+The independent `a330-342:1` uses a constant 173 t ordinary gameplay load,
+a 361.6 m² wing, its own polar/inertia/control rates and two 316.3 kN Trent
+772-60 engine presets. Spool has a 4.2 s running time constant; actual spool
+supplies force, N1 and visual fan/reverse signals. Departure managed speed is
+190 kt, allowing a margin above the 180 kt airline stability minimum.
+
+Its opt-in `geometry-v1` contact profile calculates support from rotated tyre
+feet and supplies vertical ground reaction through rotation and rollout.
+Contact during rotation with rising centre and upward net force retains the
+rolling takeoff phase until separation; it cannot award a landing. The same
+physical pose is rendered without presentation lifting. Belly, tail, engine
+and wing probes enforce ground clearance. AF447 and existing aircraft keep
+previous definition-owned motion/contact behavior. See [A330-342 notes](docs/A330-342.md).

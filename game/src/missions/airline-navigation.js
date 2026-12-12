@@ -72,12 +72,12 @@ export function departureInstruction(s){
 }
 export function arrivalNavigation(origin,destination,{entry=null,aircraft=null}={}){
  const radial=entry?(runwayOf(destination).heading+180-Math.atan2(entry.x,entry.z)/RAD+360)%360:cityBearing(destination,origin),angle=entry?Math.atan2(entry.x,entry.z):wrap((180-(radial-runwayOf(destination).heading))*RAD),side=angle>=0?1:-1;
- const widebody=aircraft&&aircraftDefinition(aircraft).id==='a380';
+ const directThreshold=aircraft?aircraftDefinition(aircraft).airportCompatibility?.arrivalArcDirectThresholdDeg??0:0;
  const start=entry?{x:entry.x,z:entry.z}:{...polar(angle,28000)},points=[{...polar(angle,25500),name:'到港入口'}];
  const endAngle=side*Math.atan2(6500,24500),steps=Math.max(1,Math.ceil(Math.abs(angle-endAngle)/(35*RAD)));
  // Near the final approach side, two almost coincident fixes would demand
  // a sharp lateral dogleg. The widebody goes directly to the arc endpoint.
- if(widebody&&Math.abs(angle-endAngle)<15*RAD)points.length=0;
+ if(directThreshold&&Math.abs(angle-endAngle)<directThreshold*RAD)points.length=0;
  for(let i=1;i<=steps;i++)points.push({...polar(angle+(endAngle-angle)*i/steps,Math.hypot(6500,24500)),name:'到港转弯'});
  points.push({x:side*1500,z:22000,name:'最后进近截获'});
  points.push({x:0,z:18500,name:'对正最后进近'});

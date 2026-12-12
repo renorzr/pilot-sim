@@ -155,3 +155,14 @@ manifest entry so rebuilding historical paint preserves Yunji. Runtime uses the
 2048/4096 KTX2 atlases with complete mip chains; PNG/SVG files are authoring inputs.
 
 A330-203 v1: independent 58.82m single-deck widebody, 60.3m span, two animated fans/reversers, articulated flaps/slats/ailerons/elevators/rudder and ten-wheel gear. Original geometry uses shared primitive helpers, not a stretched narrowbody. `ops/build-aircraft.py --model a330-203` dispatches the authoring template; `ops/build-af447-livery.py` builds its independent UV atlas.
+
+## A330-342
+
+`SkylineA330342` is an independent A330-300 / Trent 700 authoring template,
+63.66 × 60.30 × 16.79 m, 10 wheels, own station/door/gear/engine layouts and
+`a330-342-uv1`. Its two external version-1 paints are `yunji-a330-342` and
+`cathay-bhll-2010`. Rebuild with `ops/build-aircraft.py -- --model a330-342`
+under Blender and `ops/build-a330-342-liveries.py --toktx /path/to/toktx`.
+The geometry checker recognizes its root. [Source, calibration and contact
+contract](../../../docs/A330-342.md) documents which details are estimates.
+The separate A330-203 and Air France paths/bytes remain unchanged.

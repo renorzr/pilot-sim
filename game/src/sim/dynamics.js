@@ -1,3 +1,4 @@
+import {geometryGroundContact,wheelSupportHeight,wheelSupportVelocity} from '../aircraft/ground-contact.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
 import {G,RUNWAY,clamp,smooth,massOf} from './constants.js';
 import {refreshAirData} from './aerodynamics.js';
@@ -47,10 +48,11 @@ export function stepDynamics(s,dt){
   const forward=s.velocity.x*heading.x+s.velocity.z*heading.z;
   if((ground<.15&&thrust<resistance+16000)||(forward<0&&thrust<=resistance))s.velocity.x=s.velocity.z=0;
   if((!s.ground||s.ground.takeoffCleared)&&(!s.landed||s.goAround)&&s.pitch>.05&&force.y>m*G*.01){
-   s.airborne=true;s.landed=false;s.noseWheelDown=false;s.y=d.airframe.referenceHeight+.04;s.velocity.y=.15;
+   s.airborne=true;s.landed=false;s.noseWheelDown=false;if(geometryGroundContact(s)){s.y=wheelSupportHeight(s);s.velocity.y=wheelSupportVelocity(s)+Math.max(0,force.y/m*dt);}else{s.y=d.airframe.referenceHeight+.04;s.velocity.y=.15;}
    if(s.touchAndGo&&s.touchAndGo.liftOffAt===null){s.touchAndGo.liftOffAt=s.time;s.touchdown=null;s.cabin.noseAt=null;}
   }
  }
+ if(!s.airborne&&geometryGroundContact(s))s.y=wheelSupportHeight(s);
  s.x+=s.velocity.x*dt;s.y+=s.velocity.y*dt;s.z+=s.velocity.z*dt;
  s.forces={x:force.x,y:force.y,z:force.z,liftN:lift,dragN:a.drag,thrustN:thrust,weightN:m*G};
  refreshAirData(s);

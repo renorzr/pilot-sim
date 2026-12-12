@@ -1479,5 +1479,16 @@
   "着陆跑道": "Arrival runway",
   "此方向缺少可用的起飞滑行路线，可进行进近练习。": "No connected departure taxi route in this direction. Approach practice is available.",
   "{0} 暂未适配所选跑道": "{0} is not available on the selected runway",
-  "{0} 或所选跑道暂不支持此航线，请更换机型、跑道或机场。": "{0} or the selected runway is not available for this route. Change aircraft, runway or airport."
+  "{0} 或所选跑道暂不支持此航线，请更换机型、跑道或机场。": "{0} or the selected runway is not available for this route. Change aircraft, runway or airport.",
+  "涂装": "Livery",
+  "选择涂装": "Choose livery",
+  "云际 · A330-342": "Yunji · A330-342",
+  "国泰B-HLL · 2010": "Cathay B-HLL · 2010",
+  "跑道长度或宽度不足": "Insufficient runway length or width",
+  "缺少到港滑行路线": "No connected arrival taxi route",
+  "起飞对正后可用距离不足或缺少滑行路线": "Insufficient runway after lineup or no connected taxi route",
+  "云际": "Yunji",
+  "机体擦地": "Airframe ground contact",
+  "减小俯仰和坡度，确认起落架放下；机体、短舱和翼尖必须保持净空。": "Reduce pitch and bank, and check the landing gear. Keep the airframe, nacelles and wingtips clear of the ground.",
+  "触地复飞 · TOGA 加速，保持中线，{0} kt 后再抬轮": "TOUCH AND GO · TOGA, accelerate on centerline, rotate above {0} kt"
 }

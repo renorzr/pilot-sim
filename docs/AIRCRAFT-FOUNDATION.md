@@ -133,3 +133,13 @@ four-engine, adapter/rig and replay identity checks. Do not regenerate
 `tests/fixtures/a320-before-foundation.json` just to accommodate a regression.
 
 A330-203 v1 is scoped to AF447. Its independent single-deck widebody authoring template, two-engine rig, UV layout and game polar are documented in [AF447](AF447.md). It is not selectable for uncalibrated ordinary airline missions.
+
+The independent [A330-342](A330-342.md) adds the `a330-342-uv1` paint catalog,
+Trent 700 geometry and an opt-in geometric wheel/body contact profile. The
+ordinary planner carries complete model/definition/asset/UV/paint identities
+and offers only compatible paints; paint preferences are stored per model.
+Airport compatibility belongs to the definition, including runway dimensions,
+lineup remaining distance, required ground connections, arrival arc policy and
+explicit airport clearance offsets. Ground adaptation caches include complete
+model/definition identity. `aircraft-review.html` presents the actual two
+compressed atlases and model using the shared read-only rig.

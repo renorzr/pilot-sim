@@ -59,3 +59,11 @@
 .af447-panel{max-height:65vh;overflow:auto}.af447-teaching{border-left:2px solid #71cbd8;padding-left:.7em}.af447-teaching small{display:block}.history-disclaimer{color:#c4cedb;font-size:.85rem}.af447-panel .history-metrics{flex-wrap:wrap}
 
 .stage[data-active-view="cockpit"] .af447-panel{max-height:35vh}
+
+.route-livery-control select{max-width:190px}
+/* Keep both appearance controls reachable on short landscape screens. */
+.airline-map-stage{overflow-y:auto;overscroll-behavior:contain}
+.airline-map-canvas{flex:1 0 140px;min-height:140px}
+.route-flight-actions{display:grid;grid-template-columns:90px minmax(120px,1fr);align-items:end}
+.route-flight-actions .enter-flight{grid-column:1/-1}
+.route-livery-control select{width:100%;font-family:inherit}

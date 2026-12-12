@@ -1,3 +1,4 @@
+import a330342Paint from './a330-342-livery-manifest.json' with {type:'json'};
 import a330Paint from './a330-203-livery-manifest.json' with {type:'json'};
 import a319Paint from './a319-livery-manifest.json' with {type:'json'};
 import manifest from './livery-manifest.json' with {type:'json'};
@@ -6,7 +7,7 @@ import {siteUrl} from '../urls.js';
 import {aircraftDefinition,DEFAULT_DEFINITION} from './registry.js';
 // Register each UV contract's independent paint catalog here. Geometry and
 // physics definitions never assume another model uses the A320 atlas.
-const paintCatalogs=Object.freeze({[a330Paint.uvLayout]:a330Paint,[manifest.uvLayout]:manifest,[a380Paint.uvLayout]:a380Paint,[a319Paint.uvLayout]:a319Paint});
+const paintCatalogs=Object.freeze({[a330342Paint.uvLayout]:a330342Paint,[a330Paint.uvLayout]:a330Paint,[manifest.uvLayout]:manifest,[a380Paint.uvLayout]:a380Paint,[a319Paint.uvLayout]:a319Paint});
 const paintVersion=(layout,name,version)=>{const entry=paintCatalogs[layout]?.liveries[name];return entry?.versions?.[version]??(entry?.revision===version?entry:undefined);};
 
 // Immutable resource identities are recorded with each flight segment. A new
@@ -28,4 +29,11 @@ export function aircraftTextureSize(renderer,{width=globalThis.innerWidth||0,hei
  // Mobile/ordinary landscape views stay at 2K. High resolution desktop views
  // use 4K only when the renderer can accommodate it; never load both atlases.
  return renderer?.capabilities.maxTextureSize>=4096&&Math.min(width,height)>=900&&Math.max(width,height)*Math.min(pixelRatio,1.75)>=2500?4096:2048;
+}
+
+// Only compatible paints are offered by menus. Strict replay resolution above
+// still rejects unknown/retired identities rather than substituting a paint.
+export function aircraftLiveries(source){
+ const d=aircraftDefinition(source),layout=d.defaultAppearance.uvLayout;
+ return Object.entries(paintCatalogs[layout].liveries).map(([id,l])=>({id,name:l.name??({'yunji':'云际','yunji-a319':'云际','yunji-a380':'云际','us-airways-n106us-2009':'US Airways N106US · 2009','qantas-vh-oqa-2010':'Qantas VH-OQA · 2010','sichuan-b6419-2018':'Sichuan B-6419 · 2018','air-france-fgzcp-2009':'Air France F-GZCP · 2009'}[id]??id),version:l.revision??Math.max(...Object.keys(l.versions).map(Number))}));
 }

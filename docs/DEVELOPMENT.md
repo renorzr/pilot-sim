@@ -611,3 +611,15 @@ production build with a dedicated CDP browser:
 ```bash
 PILOT_CDP_URL=http://127.0.0.1:19338 node ops/check-background-audio.mjs https://flight.awsdev.renorzr.top/
 ```
+
+## A330-342
+
+`npm --prefix game run test:a330-342` checks independent geometry/Trent rig,
+2K/4K paint hashes, AF447 byte preservation, storage and recorded identities,
+selected-runway admission and force-integrated normal flights including a
+continuous Hongqiao–Pudong journey to parking. `ops/check-a330-342-ui.mjs`
+uses a finished static build and real keyboard/pointer/touch events. It keeps
+real rendering enabled, checks the comparison page's decoded compressed
+textures, planner preferences, runway choices, takeoff and landing.
+`PILOT_QA_MENU_ONLY=1` restricts that browser check to resource/menu checks;
+it is not flight evidence. Logs and images belong in `qa/a330-342/`.

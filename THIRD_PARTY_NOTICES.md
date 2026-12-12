@@ -278,3 +278,14 @@ The Sichuan mountain detail patch additionally resamples the attributed Mapzen/T
 Shanghai Hongqiao/Pudong share attributed OSM/OurAirports/Mapzen and Copernicus Sentinel-2 derivatives; source dates, licenses, estimates and rebuilding are documented in [Shanghai source notes](game/src/airports/data/SHANGHAI.md).
 
 AF447 historical reference: BEA, Final Report F-GZCP (July 2012), linked in [AF447 documentation](docs/AF447.md). No report pages, CVR recording or transcript redistributed. A330 geometry, paint artwork and crew script are original project assets; Air France identity identifies the historical aircraft and does not imply endorsement.
+
+## A330-342 reference material
+
+The A330-342 model and Yunji / period Cathay B-HLL vector paint are original
+project artwork. Aircraft/engine dimensions and nominal ratings are referenced
+from Airbus airport-planning data, Hong Kong CAD report 2/2013 and EASA A.004.
+Dated photographs by Daryl Chapman (2009-12-22), Christian Junker (2010-06-08)
+and the Commons B-HLL underside view (2011-07-31) are visual references only;
+no photo pixels or downloaded logos are included. Cathay Pacific, Swire,
+Airbus and Rolls-Royce names/identities remain their owners' marks and are used
+for identification in the historical reconstruction. See [source table](docs/A330-342.md).

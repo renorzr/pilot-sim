@@ -1663,5 +1663,14 @@
   "sound": {
     "frequencyScale": 0.78,
     "fanGainScale": 0.55
+  },
+  "airportCompatibility": {
+    "minimumRunwayLengthM": 3000,
+    "minimumRunwayWidthM": 45,
+    "minimumLineupRemainingM": 2800,
+    "arrivalArcDirectThresholdDeg": 15,
+    "groundClearanceOffsets": {
+      "lax": 3.5
+    }
   }
 }

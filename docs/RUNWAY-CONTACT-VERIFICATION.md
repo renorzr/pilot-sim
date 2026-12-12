@@ -33,3 +33,40 @@ The tiny negative tyre gaps are floating-point roundoff. Across the four normal 
 The final production static build also passed the actual menu → training lesson → TOGA → keyboard rotation → gear retraction → stable-climb completion path. GLB, KTX2 paint and WASM decoder requests returned 200 from the local static build. Existing production audio packs were fetched from the configured OSS origin; they are explicitly recorded separately, not represented as local assets. There were no browser exceptions or failed resource requests. Evidence is in `qa/runway-contact/application/report.json` and its captures.
 
 Final broad regression and build outcomes are recorded in the ticket delivery report. The Backend owns publication to the registered acceptance site; this work does not replace that site, push, or merge the default branch.
+
+## Recovery and default-branch integration
+
+The current ticket contains default-branch commit `fb01b5a`. Its check orchestrator
+registers the new contact regression and GLB geometry audit, so both the complete
+flight entry and build retain the audit. The archived pre-orchestration test-file
+fixture remains unchanged; its retention assertion permits additional registered
+regressions while still requiring every original file in its original order.
+
+The remaining coastal-circuit failure was an actual route deviation, not a terrain
+warning: the test pilot reached the 1100 ft turn gate past the first waypoint and
+overshot the following leg by 2078.67 m. The fixture now flies the existing
+angle-of-attack-limited initial takeoff climb through that gate using control
+inputs. The original clearance, terrain, ATC and mission-completion assertions
+remain intact and the isolated case passes. No production guidance or ATC
+tolerance was changed to obtain this result.
+
+The recovered browser evidence was compared with the frozen production source
+file hashes and rebuilt scene hash. All production files and the complete scene
+hash above match; only package/check wiring and the headless test pilot changed.
+All twelve original keyboard/pointer cases were therefore retained by the
+hash-checked resume path, along with the successful production-menu flight.
+Recovery diagnostics and new validation logs live in the ignored
+`qa/runway-contact/recovery/` directory.
+
+Final integrated checks passed:
+
+- `test:flight`: all 101 registered flight files, 1265 checks, zero failures;
+  2121.88 s including independent preflight validation.
+- Standalone runway-contact regression: 28 passed; orchestration regression:
+  16 passed, including complete inventory and original-matrix retention.
+- `build`: passed all offline asset, geometry, source-data and packaging gates.
+- `test:sites`: independent build, four adapter checks and actual HTTP entry
+  asset/path verification passed.
+- Default-branch ancestry and whitespace checks passed. No acceptance-site
+  service, Caddy configuration or deployment recipe was replaced. Internal QA
+  ports 18127 and 18128 are closed; the browser evidence remains on disk.

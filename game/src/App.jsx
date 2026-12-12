@@ -1,3 +1,4 @@
+import {flightInput} from './sim/input.js';
 import {Af447Panel} from './history/af447/Panel.jsx';
 import {preloadAf447Speech} from './history/af447/media.js';
 import{incapacityVisual}from'./history/sichuan/incapacitation.js';
@@ -193,7 +194,7 @@ export function App(){
       }else if(running.current&&worlds.ready()){
         if(rate.current!==1&&!canSichuanAccelerate(flight.current))resetRate();
         if(rateOrigin.current==='keyboard'&&(radioAltitude(flight.current)<1000||flight.current.goAround))resetRate();
-        const k=keys.current,t=touch.current,input={pitch:(k.has('ArrowDown')||t.down?1:0)-(k.has('ArrowUp')||t.up?1:0),steer:(k.has('ArrowRight')||t.right?1:0)-(k.has('ArrowLeft')||t.left?1:0),throttle:(k.has('KeyW')?1:0)-(k.has('KeyS')?1:0),brake:k.has('Space')||t.brake,precision:k.has('ShiftLeft')||k.has('ShiftRight'),rudder:(k.has('KeyE')?1:0)-(k.has('KeyQ')?1:0),stick:pointerStick.current};
+        const input=flightInput(keys.current,touch.current,pointerStick.current);
         const wasIncapacitated=!!flight.current.sichuan?.incapacitation;
         const wasGroundFrozen=groundFrozen(flight.current)||arrivalPreview(flight.current),previousAirport=flight.current.airportId;
         // Preserve elapsed background time even if a fallback timer is

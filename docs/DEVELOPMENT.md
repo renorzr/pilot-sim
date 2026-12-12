@@ -14,8 +14,9 @@ Large city, map and radio payloads are pinned in `ops/assets/store-lock.json`
 and stored in the dedicated `pilot-sim-assets` OSS bucket. `assets:pull` downloads
 anonymous HTTPS objects, verifies every SHA-256 and materializes local asset paths
 from `~/.cache/pilot-sim/assets` (override with `PILOT_ASSET_CACHE`). Later tests
-and builds work offline. The local `public/` directory also serves the existing
-site; it is not the build's public input. `game/public/assets` supports local
+and builds work offline. The local `public/` directory retains versioned source
+assets and materialized caches; the Workbench-managed preview serves an independent
+publication directory, not this primary checkout. `game/public/assets` supports local
 Vite development; a production build stages only small source media into
 `game/.asset-public/`, excluding all historical bundles and cloud payloads.
 See [OSS resources](ASSET-STORAGE.md) for selected-city downloads, authoring,
@@ -31,8 +32,12 @@ Deploy `game/dist/client/` as a static site. The additional
 optional hosting adapter; plain static hosting does not need them.
 
 Generated bundles and `public/index.html` are intentionally untracked. The
-existing live server retains historical hashed bundles so already-open browser
-sessions continue to work; they are not needed in a source checkout.
+Workbench-managed live server retains the current and previous release's required
+bundles so already-open browser sessions can continue to work within that window;
+compiled bundles are not needed in a source checkout.
+
+See [test layers, selection, resource validity and timing reports](TESTING.md) for
+quick/domain/changed/full entry points and the unified release gate.
 
 ## Architecture
 
@@ -194,7 +199,14 @@ the new site's base path rather than requiring a hardcoded account URL.
 
 ## Optional local static-service deployment
 
-`ops/publish-game.sh` is the deployment helper for the hosted demo:
+The registered Workbench preview keeps `.workbench/deploy.json` and its scripts
+unchanged. Workbench maps the configured absolute target into an isolated release,
+verifies it, and atomically switches the existing static service on port 18082.
+Do not invoke legacy publication helpers from the primary checkout for that site.
+Source assets under `public/assets/aircraft/` remain versioned; generated application
+and review bundles are ignored. Worktree cleanup cannot remove the live release.
+
+For a separate, unmanaged static host, `ops/publish-game.sh` is a deployment helper:
 
 ```bash
 bash ops/publish-game.sh

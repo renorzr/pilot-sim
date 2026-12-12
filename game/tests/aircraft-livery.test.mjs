@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {createHash} from 'node:crypto';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DEFAULT_AIRCRAFT,resolveAircraft,aircraftIdentity,aircraftResources,aircraftTextureSize} from '../src/aircraft/catalog.js';
@@ -57,11 +56,10 @@ test('flight, cover, checkpoint, final practice, rescue and recording pin the sa
  assert.equal(createFlight(null,{levelId:'takeoff'}).aircraft.livery,'yunji');
 });
 
-test('published atlases match their manifests and KTX2 dimensions/mips; unknown versions fail explicitly',async()=>{
+test('runtime atlas bindings match manifests; sizing and unknown versions fail explicitly',()=>{
  assert.throws(()=>resolveAircraft({livery:'missing'}));assert.throws(()=>resolveAircraft({assetVersion:2}));assert.throws(()=>resolveAircraft({uvLayout:'repacked'}));assert.throws(()=>aircraftResources(undefined,1024));
  for(const [livery,entry] of Object.entries(manifest.liveries))for(const [size,t] of Object.entries(entry.textures)){
-  const b=await readFile(new URL('../../public/'+t.path,import.meta.url));assert.equal(b.length,t.bytes);assert.equal(createHash('sha256').update(b).digest('hex'),t.sha256);
-  assert.deepEqual([...b.subarray(0,12)],[171,75,84,88,32,50,48,187,13,10,26,10]);assert.equal(b.readUInt32LE(20),+size);assert.equal(b.readUInt32LE(24),+size);assert.equal(b.readUInt32LE(40),Math.log2(+size)+1);
+  // Published bytes/magic/dimensions/mips are owned by check-aircraft-liveries.
   assert.equal(aircraftResources({livery},+size).paint.path,t.path);
  }
  const renderer={capabilities:{maxTextureSize:8192}};

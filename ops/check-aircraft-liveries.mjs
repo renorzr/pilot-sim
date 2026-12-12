@@ -2,9 +2,10 @@
 // fetched by a normal build. Verify the source/catalog and published bytes agree.
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {createHash} from 'node:crypto';
+import {validateAircraftAtlas} from './lib/aircraft-atlas-validation.mjs';
 import {aircraftRegistry} from '../game/src/aircraft/registry.js';
 import {rigNodeNames} from '../game/src/aircraft/rig.js';
+if(process.argv.length>2)throw Error('Usage: node ops/check-aircraft-liveries.mjs (no arguments)');
 const root=new URL('../',import.meta.url),read=path=>readFile(new URL(path,root)),json=async path=>JSON.parse(await read(path));
 const pairs=[['game/src/aircraft/a330-342-livery-manifest.json','public/assets/aircraft/liveries/a330-342-manifest.json'],['game/src/aircraft/a330-203-livery-manifest.json','public/assets/aircraft/liveries/a330-203-manifest.json'],['game/src/aircraft/livery-manifest.json','public/assets/aircraft/liveries/manifest.json'],['game/src/aircraft/a380-livery-manifest.json','public/assets/aircraft/liveries/a380-manifest.json'],['game/src/aircraft/a319-livery-manifest.json','public/assets/aircraft/liveries/a319-manifest.json']],catalogs=new Map();
 for(const [source,target]of pairs){const catalog=await json(source);assert.deepEqual(catalog,await json(target));catalogs.set(catalog.uvLayout,catalog);}
@@ -19,8 +20,7 @@ for(const definition of aircraftRegistry.list()){
  }
 }
 for(const catalog of catalogs.values())for(const [name,livery]of Object.entries(catalog.liveries))for(const version of Object.values(livery.versions??{[livery.revision]:livery}))for(const [size,texture]of Object.entries(version.textures)){
- const b=await read('public/'+texture.path);assert.equal(b.length,texture.bytes);assert.equal(createHash('sha256').update(b).digest('hex'),texture.sha256);
- assert.equal(b.readUInt32LE(20),+size);assert.equal(b.readUInt32LE(24),+size);assert.equal(b.readUInt32LE(40),Math.log2(+size)+1);
+ const b=await read('public/'+texture.path);validateAircraftAtlas(b,texture,size);
  console.log(name+': '+size+' KTX2, '+b.length+' bytes, mip chain and hash verified');
 }
 for(const name of ['basis_transcoder.js','basis_transcoder.wasm'])assert.deepEqual(await read('public/assets/aircraft/basis/three-0.187.0/'+name),await read('game/node_modules/three/examples/jsm/libs/basis/'+name));

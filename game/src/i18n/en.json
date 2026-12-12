@@ -1490,5 +1490,14 @@
   "云际": "Yunji",
   "机体擦地": "Airframe ground contact",
   "减小俯仰和坡度，确认起落架放下；机体、短舱和翼尖必须保持净空。": "Reduce pitch and bank, and check the landing gear. Keep the airframe, nacelles and wingtips clear of the ground.",
-  "触地复飞 · TOGA 加速，保持中线，{0} kt 后再抬轮": "TOUCH AND GO · TOGA, accelerate on centerline, rotate above {0} kt"
+  "触地复飞 · TOGA 加速，保持中线，{0} kt 后再抬轮": "TOUCH AND GO · TOGA, accelerate on centerline, rotate above {0} kt",
+  "TAIL STRIKE · 机尾擦地": "TAIL STRIKE",
+  "AIRFRAME CONTACT · 机体触地": "AIRFRAME CONTACT",
+  "擦尾 · 减小后拉 / TAIL STRIKE": "TAIL STRIKE · Ease aft input",
+  "机体触地 / AIRFRAME CONTACT": "AIRFRAME CONTACT",
+  "机尾撞击跑道 / Tail strike": "Tail strike",
+  "机体撞击跑道 / Airframe impact": "Airframe impact",
+  "实际机体接触及冲击超过承受范围。": "Actual airframe contact exceeded the impact or abrasion limit.",
+  "机尾擦地 · 减小后拉": "Tail strike · Ease aft input",
+  "机体触地": "Airframe contact"
 }

@@ -19,13 +19,13 @@ const interpolate=(a,b,t)=>{
 };
 // Sweep every probe, then refine the earliest crossing. Classification is based
 // on the physical source surface, not the colour of the aerial photograph.
-export function sweptSurfaceContact(previous,current,{surfaceAt,waterAt,runwayAt=()=>null,level=0,ignoreWater=false}){
+export function sweptSurfaceContact(previous,current,{surfaceAt,waterAt,runwayAt=()=>null,level=0,ignoreWater=false,ignoreRunways=false}){
  let first=null;
  const distance=Math.hypot(current.x-previous.x,current.y-previous.y,current.z-previous.z),angle=Math.max(Math.abs(current.pitch-previous.pitch),Math.abs(current.roll-previous.roll));
  const steps=Math.max(1,Math.ceil((distance+angle*20)/1.5));
  for(const p of aircraftContacts(current).water){
   if(p.gear&&current.gearPosition<.5)continue;
-  const evaluate=t=>{const pose=interpolate(previous,current,t),q=probePosition(pose,p),runway=runwayAt(q.x,q.z),water=!runway&&waterAt(q.x,q.z),height=water?level:runway?.elevationM??surfaceAt(q.x,q.z);return{pose,q,water,runway,height,below:q.y<=height};};
+  const evaluate=t=>{const pose=interpolate(previous,current,t),q=probePosition(pose,p),runway=runwayAt(q.x,q.z),water=!runway&&waterAt(q.x,q.z),height=water?level:runway?.elevationM??surfaceAt(q.x,q.z);return{pose,q,water,runway,height,below:!(ignoreRunways&&runway)&&q.y<=height};};
   for(let j=0;j<=steps;j++){
    const hi=j/steps;if(first&&hi-1/steps>first.fraction)break;
    const hit=evaluate(hi);if(!hit.below||ignoreWater&&hit.water)continue;

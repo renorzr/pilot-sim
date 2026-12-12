@@ -23,8 +23,16 @@ export function createAircraftVisual({THREE,scene,appearance,paint=null}){
  const named=new Map(),sourceGeometries=new Set(),materials=new Set();scene.updateMatrixWorld(true);
  scene.traverse(o=>{if(o.name)named.set(o.name,o);if(o.geometry)sourceGeometries.add(o.geometry);for(const m of o.material?Array.isArray(o.material)?o.material:[o.material]:[]){materials.add(m);m.side=THREE.DoubleSide;m.envMapIntensity=.8;if(m.name===asset.paintMaterial&&paint){if(!o.geometry?.attributes.uv)throw new Error('Aircraft paint surface has no UVs: '+o.name);m.map=paint;m.color.set(0xffffff);m.needsUpdate=true;}}});
  for(const [kind,variant]of Object.entries(definition.visual.variants))for(const name of variant.nodes){const node=named.get(name);if(node){node.visible=identity.variant===kind;if(!node.visible){const hidden=[];node.traverse(o=>{if(o.isMesh)hidden.push(o);});hidden.forEach(o=>o.removeFromParent());}}}
+ // Multi-axle wheel carriers must not rotate as a complete bogie. Introduce
+ // runtime spin pivots at the authored axles, preserving mesh/UV transforms.
+ const spinNames=[];
+ for(const wheel of definition.visual.rig.wheels){if(!wheel.spinAxles)continue;const carrier=named.get(wheel.node);if(!carrier)continue;
+  const meshes=[...carrier.children],pivots=wheel.spinAxles.map((a,i)=>{const pivot=new THREE.Group();pivot.name=wheel.node+'-spin-'+i;pivot.position.set(0,a.y,a.z);carrier.add(pivot);named.set(pivot.name,pivot);spinNames.push(pivot.name);return pivot;});carrier.updateMatrixWorld(true);
+  for(const mesh of meshes){if(!mesh.geometry)continue;mesh.geometry.computeBoundingBox();const center=mesh.geometry.boundingBox.getCenter(new THREE.Vector3()).applyMatrix4(mesh.matrixWorld);carrier.worldToLocal(center);let index=0;wheel.spinAxles.forEach((a,i)=>{if(Math.hypot(a.y-center.y,a.z-center.z)<Math.hypot(wheel.spinAxles[index].y-center.y,wheel.spinAxles[index].z-center.z))index=i;});pivots[index].attach(mesh);}
+ }
+ scene.updateMatrixWorld(true);
  // Only the selected static variant enters the shared airframe batch.
- const jointNames=new Set(rigNodeNames(definition).flatMap(name=>[name,name.replaceAll(' ','_')]));
+ const jointNames=new Set([...rigNodeNames(definition),...spinNames].flatMap(name=>[name,name.replaceAll(' ','_')]));
  const airframe=named.get('Airframe')||scene,animated=new Set([...named.values()].filter(o=>jointNames.has(o.name))),batches=new Map();
  scene.traverse(o=>{
   if(!o.isMesh||Array.isArray(o.material))return;

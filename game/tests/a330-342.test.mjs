@@ -4,13 +4,16 @@ import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {aircraftDefinition} from '../src/aircraft/registry.js';
+import {aircraftDefinition,validateAircraftDefinition} from '../src/aircraft/registry.js';
+import {usesGroundAttitude} from '../src/sim/runway-contact.js';
+import {aircraftFocusLocal} from '../src/replay/shot-geometry.js';
 import {resolveAircraft,aircraftResources,aircraftIdentity,aircraftLiveries} from '../src/aircraft/catalog.js';
 import {createAircraftVisual} from '../src/aircraft/visual.js';
 import {createFlight,advanceFlight,restoreCheckpoint,setEngineStatus,setDetent,beginGoAround} from '../src/flight.js';
 import {wheelSupportHeight,bodyGroundContact} from '../src/aircraft/ground-contact.js';
 import {placeAircraft} from '../src/views/aircraft-pose.js';
 import {stepEngines} from '../src/sim/engines.js';
+import {stepAttitude} from '../src/sim/controls.js';
 import {AIRPORTS,runwayOptions,airportRunwayId} from '../src/airports/registry.js';
 import {airportAircraftAvailability,missionSupportsAircraft,readAirlineAppearance,saveAirlineAppearance,readAirlineAircraft,saveAirlineAircraft} from '../src/missions/aircraft-selection.js';
 import {normalizeProgress,recordResult,missionRecord} from '../src/missions/progress.js';
@@ -68,4 +71,29 @@ test('non-default-runway achievements survive normalization when the default A33
  const s=createFlight(null,{levelId:'pudong-takeoff',runwayId:'16L',aircraft:spec});
  // Isolated persistence fixture; control-integrated completion is tested separately.
  s.result={success:true,levelCleared:true,score:96};const p=recordResult(normalizeProgress({}),s);assert.equal(missionRecord(p,'pudong-takeoff','a330-342').bestScore,96);assert.deepEqual(normalizeProgress(p),p);assert(!missionRecord(p,'pudong-takeoff','a320'));
+});
+
+
+test('geometry-v1 and suspension definitions coexist with independent physical and replay contracts',()=>{
+ for(const model of ['a330-342','a320']){
+  const s=createFlight(null,{levelId:'daxing-takeoff',aircraft:{model}}),suspension=model==='a320';
+  assert.equal(usesGroundAttitude(s),suspension);
+  assert.equal(!!s.runwayContact,suspension);
+  assert(aircraftFocusLocal('main-tyre',s).every(Number.isFinite));
+  assert(aircraftFocusLocal('nose-wheel',s).every(Number.isFinite));
+  const recording=new FlightRecording();recording.observe(s);
+  const segment=recording.segments[0];assert.equal(segment.runwayContactChannelVersion,suspension?1:undefined);
+  const replay=recording.sample(0,s.time);assert.equal(replay.aircraft.model,model);assert.equal(!!replay.runwayContact,suspension);
+  const malformed=structuredClone(aircraftDefinition(s));
+  delete malformed.geometry.runwayContact;delete malformed.geometry.groundContact;
+  assert.throws(()=>validateAircraftDefinition(malformed),/Missing runway contact geometry/);
+ }
+});
+
+
+test('geometry-v1 retains nose lowering after landing without affecting suspension aircraft',()=>{
+ const s=createFlight(null,{levelId:'daxing-landing',aircraft:spec});
+ Object.assign(s,{airborne:false,landed:true,pitch:.12,pitchRate:0,noseWheelDown:false});
+ for(let i=0;i<400;i++)stepAttitude(s,.01);
+ close(s.pitch,0);assert.equal(s.noseWheelDown,true);assert.equal(s.pitchRate,0);
 });

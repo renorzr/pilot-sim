@@ -60,3 +60,56 @@ test('switching pinned versions reuses immutable cache links without losing deta
  await editPack({directory:dir,lock:a,group:'cities/test'});await writeFile(file,'local edits');
  await assert.rejects(materialize({directory:dir,cache,lock:b,offline:true}),/edited asset/);assert.equal(await readFile(file,'utf8'),'local edits');
 }));
+
+test('run-local validation hashes a physical object once while checking every logical path',()=>fixture(async dir=>{
+ const {AssetValidationContext}=await import('../../ops/asset-store.mjs');
+ const body='one immutable object',lock=makeLock([record('one',body),record('two',body)]),cache=join(dir,'cache');
+ await mkdir(join(cache,'objects'),{recursive:true});await writeFile(join(cache,'objects',digest(body)),body);
+ const context=new AssetValidationContext();await materialize({directory:dir,lock,cache,offline:true,context});await verifyLocal({directory:dir,lock,context});await verifyLocal({directory:dir,lock,context});
+ assert.equal(context.metrics.hashes,1);assert(context.metrics.paths>=5);assert(context.metrics.hits>=4);
+ await rm(join(dir,'public/assets/cities/test/two'));await assert.rejects(verifyLocal({directory:dir,lock,context}),/Asset operation failed/);
+}));
+test('same-length edits with restored mtime, truncation and replacement cannot reuse a previous digest',()=>fixture(async dir=>{
+ const {AssetValidationContext}=await import('../../ops/asset-store.mjs');const {utimes}=await import('node:fs/promises');
+ const file=join(dir,'public/assets/cities/test/data'),lock=makeLock([record('data','original')]),context=new AssetValidationContext();
+ await writeFile(file,'original');await verifyLocal({directory:dir,lock,context});const before=await stat(file);
+ await writeFile(file,'modified');await utimes(file,before.atime,before.mtime);await assert.rejects(verifyLocal({directory:dir,lock,context}),/Asset operation failed/);
+ await writeFile(file,'original');await verifyLocal({directory:dir,lock,context});
+ await writeFile(file,'short');await assert.rejects(verifyLocal({directory:dir,lock,context}),/Asset operation failed/);
+ await writeFile(file+'.new','modified');await rename(file+'.new',file);await assert.rejects(verifyLocal({directory:dir,lock,context}),/Asset operation failed/);
+}));
+test('symlink and parent-directory redirection cannot hide corrupt bytes behind an unchanged lock',()=>fixture(async dir=>{
+ const {AssetValidationContext}=await import('../../ops/asset-store.mjs');const lock=makeLock([record('link','good')]),base=join(dir,'public/assets/cities/test'),context=new AssetValidationContext();
+ await writeFile(join(dir,'good'),'good');await writeFile(join(dir,'bad'),'evil');await symlink(join(dir,'good'),join(base,'link'));await verifyLocal({directory:dir,lock,context});
+ await rm(join(base,'link'));await symlink(join(dir,'bad'),join(base,'link'));await assert.rejects(verifyLocal({directory:dir,lock,context}),/Asset operation failed/);
+ await rm(join(base,'link'));await symlink(join(dir,'good'),join(base,'link'));await verifyLocal({directory:dir,lock,context});
+ await rename(base,base+'-old');await mkdir(base+'-new');await writeFile(join(base+'-new','link'),'evil');await symlink(base+'-new',base,'dir');await assert.rejects(verifyLocal({directory:dir,lock,context}),/Asset operation failed/);
+}));
+test('independent invocations re-read cache objects; corrupt objects never produce an offline pass',()=>fixture(async dir=>{
+ const {AssetValidationContext}=await import('../../ops/asset-store.mjs');const body='cached',lock=makeLock([record('data',body)]),file=join(dir,'public/assets/cities/test/data'),cache=join(dir,'cache');
+ await writeFile(file,body);const first=new AssetValidationContext();await materialize({directory:dir,lock,cache,offline:true,context:first});
+ const second=new AssetValidationContext();await verifyLocal({directory:dir,lock,context:second});assert.equal(second.metrics.hashes,1);
+ await writeFile(join(cache,'objects',digest(body)),'broken');await assert.rejects(verifyLocal({directory:dir,lock,context:first}),/Asset operation failed/);await assert.rejects(materialize({directory:dir,lock,cache,offline:true}),/Asset operation failed/);
+}));
+test('a failed asset verification is never cached as success after a repair',()=>fixture(async dir=>{
+ const {AssetValidationContext}=await import('../../ops/asset-store.mjs');const lock=makeLock([record('data','good')]),file=join(dir,'public/assets/cities/test/data'),context=new AssetValidationContext();
+ await writeFile(file,'evil');await assert.rejects(verifyLocal({directory:dir,lock,context}),/Asset operation failed/);await writeFile(file,'good');await verifyLocal({directory:dir,lock,context});
+ assert.equal(context.metrics.hashes,2);
+}));
+
+test('streamed downloads survive backpressure plus connection-close, follow redirects and clean interrupted bodies',async()=>{
+ const {readdir}=await import('node:fs/promises');const dir=await mkdtemp(join(tmpdir(),'pilot-stream-')),body=Buffer.alloc(2*1024*1024,71),target=join(dir,'download'),item=record('download',body);
+ const server=createServer((req,res)=>{
+  assert.equal(req.headers['accept-encoding'],'identity');
+  if(req.url==='/redirect'){res.writeHead(302,{Location:'/large'});res.end();return;}
+  if(req.url==='/loop'){res.writeHead(302,{Location:'/loop'});res.end();return;}
+  if(req.url==='/interrupted'){res.writeHead(200,{'Content-Length':body.length});res.write(body.subarray(0,1024));setImmediate(()=>res.destroy());return;}
+  res.writeHead(200,{'Content-Length':body.length,Connection:'close'});res.end(body);
+ });
+ await new Promise(ok=>server.listen(0,'127.0.0.1',ok));const origin='http://127.0.0.1:'+server.address().port;
+ try{
+  await downloadVerified(origin+'/redirect',target,item);assert.deepEqual(await readFile(target),body);
+  await assert.rejects(downloadVerified(origin+'/interrupted',target,item));assert.deepEqual(await readFile(target),body);
+  await assert.rejects(downloadVerified(origin+'/loop',target,item),/redirects/);assert.deepEqual(await readdir(dir),['download']);
+ }finally{await new Promise(ok=>server.close(ok));await rm(dir,{recursive:true,force:true});}
+});

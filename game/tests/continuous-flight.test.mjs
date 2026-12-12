@@ -14,16 +14,30 @@ import{FlightRecording}from'../src/replay/flight-recording.js';
 import{terrainConfig,surfaceHeight}from'../src/terrain/heightfield.js';
 import{createRadio,queueRadio,updateRadio}from'../src/comms/radio.js';
 import{pilotInput}from'./pilot.mjs';
-const fly=(s,predicate,max=9000)=>{for(let i=0;i<max*50&&!predicate(s)&&!s.result;i++)advanceFlight(s,pilotInput(s,{skip:false}),.02);assert(predicate(s),JSON.stringify({result:s.result,time:s.time,phase:s.airline.phase,nav:s.airline.navigation}));return s;};
+import{IntegratedFixtures}from'./helpers/integrated-fixtures.mjs';
+const prefixes=new IntegratedFixtures();
+const prefixSpec=id=>({scenario:'continuous-short-skip-v1',aircraft:'a320',runway:'mission-default',levelId:id,dt:.02,driver:'pilotInput/skip-false',weather:'mission-default',seed:'mission-default',faults:'none',pilotVoice:'e',towerVoice:'g',destinationTowerVoice:'g'});
+const start=id=>createFlight(null,{levelId:id,pilotVoice:'e',towerVoice:'g',destinationTowerVoice:'g'});
+const shortPrefix=id=>prefixes.get(prefixSpec(id),()=>fly(start(id),canSkipCruise,1200));
+const enrouteSpec=()=>({...prefixSpec('pkx-hgh'),scenario:'continuous-enroute-50km-v1'});
+const fly=(s,predicate,max=9000)=>{
+ let shortCaptured=false,enrouteCaptured=false;
+ for(let i=0;i<max*50&&!predicate(s)&&!s.result;i++){
+  if(!shortCaptured&&s.levelId==='lga-jfk'&&canSkipCruise(s)){prefixes.remember(prefixSpec('lga-jfk'),s);shortCaptured=true;}
+  if(!enrouteCaptured&&s.levelId==='pkx-hgh'&&s.airline.navigation.kind==='enroute'&&s.airline.navigation.travelled>50000&&canSkipCruise(s)){prefixes.remember(enrouteSpec(),s);enrouteCaptured=true;}
+  advanceFlight(s,pilotInput(s,{skip:false}),.02);
+ }
+ assert(predicate(s),JSON.stringify({result:s.result,time:s.time,phase:s.airline.phase,nav:s.airline.navigation}));return s;
+};
 for(const id of['lga-jfk','jfk-lga','pkx-hgh'])test(id+': physical takeoff, uninterrupted flight, genuine approach gates, landing and parking require no cruise skip',()=>{
- const s=createFlight(null,{levelId:id});fly(s,s=>!!s.result);assert(s.result.levelCleared,JSON.stringify(s.result));assert.equal(s.airline.cruiseSkipped,false);assert.equal(s.airline.arrivalMode,'continuous');assert(s.airline.departureRouteEvidence.endPassed);assert.equal(s.gates.length,2);assert(s.gates.every(g=>g.passed&&!g.preset));assert.equal(s.ground.stage,'parked');assert(s.airline.landingEvidence.valid);assert(!s.terrain.events.some(e=>e.level>0));
+ const s=start(id);fly(s,s=>!!s.result);assert(s.result.levelCleared,JSON.stringify(s.result));assert.equal(s.airline.cruiseSkipped,false);assert.equal(s.airline.arrivalMode,'continuous');assert(s.airline.departureRouteEvidence.endPassed);assert.equal(s.gates.length,2);assert(s.gates.every(g=>g.passed&&!g.preset));assert.equal(s.ground.stage,'parked');assert(s.airline.landingEvidence.valid);assert(!s.terrain.events.some(e=>e.level>0));
  if(s.airline.profile.short){assert(!s.radio.fired['cruise-climb']);assert(s.maxAltitude*FT<6000);}else{assert(s.radio.fired['cruise-climb']);assert(s.maxAltitude*FT>32000);assert(s.airline.enrouteEvidence.travelled>900000);}
 });
 test('an en-route player-requested skip uses remaining distance and preserves actual departures, mass, health and the selected cast',()=>{
- const s=fly(createFlight(null,{levelId:'pkx-hgh'}),s=>s.airline.navigation.kind==='enroute');fly(s,s=>s.airline.navigation.travelled>50000&&canSkipCruise(s));const before={weight:s.weight,health:s.engines.map(e=>e.health),pilot:s.radio.pilotVoice,departure:structuredClone(s.airline.departureRouteEvidence)},p=createCruiseTransition(s);assert(p);assert(p.radio.pending.every(l=>l.event!=='cruise-climb'));for(let i=0;i<1000&&(p.phase!=='black'||p.radio.active||p.radio.pending.length||p.source.time+p.elapsed<p.radio.readyAt);i++)advanceCruiseTransition(p,.1);assert(commitCruiseTransition(p,s));assert(s.airline.skippedCruiseSeconds<s.airline.distanceKm/830*3600);assert.equal(s.airline.arrivalMode,'skipped');assert.equal(s.weight,before.weight);assert.deepEqual(s.engines.map(e=>e.health),before.health);assert.equal(s.radio.pilotVoice,before.pilot);assert.deepEqual(s.airline.departureRouteEvidence,before.departure);
+ const s=prefixes.get(enrouteSpec(),()=>fly(start('pkx-hgh'),s=>s.airline.navigation.kind==='enroute'&&s.airline.navigation.travelled>50000&&canSkipCruise(s)));const before={weight:s.weight,health:s.engines.map(e=>e.health),pilot:s.radio.pilotVoice,departure:structuredClone(s.airline.departureRouteEvidence)},p=createCruiseTransition(s);assert(p);assert(p.radio.pending.every(l=>l.event!=='cruise-climb'));for(let i=0;i<1000&&(p.phase!=='black'||p.radio.active||p.radio.pending.length||p.source.time+p.elapsed<p.radio.readyAt);i++)advanceCruiseTransition(p,.1);assert(commitCruiseTransition(p,s));assert(s.airline.skippedCruiseSeconds<s.airline.distanceKm/830*3600);assert.equal(s.airline.arrivalMode,'skipped');assert.equal(s.weight,before.weight);assert.deepEqual(s.engines.map(e=>e.health),before.health);assert.equal(s.radio.pilotVoice,before.pilot);assert.deepEqual(s.airline.departureRouteEvidence,before.departure);
 });
 test('short skip dialogue uses terminal routing phrases and contains no FL330 clearance',()=>{
- const s=fly(createFlight(null,{levelId:'lga-jfk'}),canSkipCruise,1200),p=createCruiseTransition(s);assert(p);const lines=[p.radio.active,...p.radio.pending].filter(Boolean);assert(lines.length>=2);assert(lines.every(l=>l.event==='enroute-continue'&&!/三万|three three zero/.test(l.text)));
+ const s=shortPrefix('lga-jfk'),p=createCruiseTransition(s);assert(p);const lines=[p.radio.active,...p.radio.pending].filter(Boolean);assert(lines.length>=2);assert(lines.every(l=>l.event==='enroute-continue'&&!/三万|three three zero/.test(l.text)));
 });
 test('arrival waits for accepted scenery readiness without teleporting or silently skipping',()=>{
  const s=createFlight(null,{levelId:'lga-jfk'});for(let i=0;i<1200*50&&!s.airline.waitingForArrival&&!s.result;i++)advanceFlight(s,pilotInput(s,{skip:false}),.02,{canEnterArrival:()=>false});assert(s.airline.waitingForArrival);assert.equal(s.airportId,'lga');const before={x:s.x,y:s.y,z:s.z,time:s.time};for(let i=0;i<300*50&&!s.result;i++)advanceFlight(s,pilotInput(s,{skip:false}),.02,{canEnterArrival:()=>false});assert(!s.result,JSON.stringify(s.result));assert(s.airline.navigation.holding);assert(s.time>before.time&&Math.hypot(s.x-before.x,s.z-before.z)>50);assert(!s.airline.cruiseSkipped);advanceFlight(s,pilotInput(s,{skip:false}),.02,{canEnterArrival:()=>true});assert.equal(s.airportId,'jfk');assert.equal(s.airline.arrivalMode,'continuous');

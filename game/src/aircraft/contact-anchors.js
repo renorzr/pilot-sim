@@ -9,3 +9,6 @@ export function aircraftContacts(source){
  if(!cache.has(variant)){const v=d.visual.variants[variant];if(!v)throw new Error('Unknown aircraft structural variant '+variant);cache.set(variant,v.contacts?Object.freeze({...d.geometry.contacts,...v.contacts}):d.geometry.contacts);}
  return cache.get(variant);
 }
+
+// Shared actual nose-steering signal for animation and physical axle geometry.
+export function gearSteering(s){const value=s.ground?.steering??s.controls?.rudderApplied??s.controls?.rudder??0;return Number.isFinite(value)?Math.max(-1,Math.min(1,value)):0;}

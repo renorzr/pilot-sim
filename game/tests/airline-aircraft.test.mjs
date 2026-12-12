@@ -14,7 +14,7 @@ test('all airport practices and flights select only a supported registered aircr
   if(!missionSupportsAircraft(level,preset.model)){assert.throws(()=>createFlight(null,{levelId:level.id,aircraft:{model:preset.model}}));continue;}
   const s=createFlight(null,{levelId:level.id,aircraft:{model:preset.model}}),d=aircraftDefinition(s);
   assert.equal(s.aircraft.model,preset.model);assert.equal(s.weight,preset.massTonnes);assert.equal(s.engines.length,d.engines.length);assert.equal(s.vapp,d.flaps.vappKt[s.landingConfig]);
-  if(level.mode==='takeoff')close(s.y,runwayOf(s).ground);else assert.equal(s.arrival.speed,d.operations.arrivalSpeedKt);
+  if(level.mode==='takeoff'){assert(s.runwayContact.supported);assert(s.runwayContact.wheels.every(w=>w.gap===null||w.gap>=-.01));}else assert.equal(s.arrival.speed,d.operations.arrivalSpeedKt);
   assert(!/\p{Script=Han}/u.test(t(aircraftMissionBriefing(s,level),'en')));
  }
  for(const level of [...TRAINING_MISSIONS,...HISTORICAL_MISSIONS]){assert(!aircraftSelectionAvailable(level));for(const p of AIRLINE_AIRCRAFT)if(p.model!==level.aircraftModel)assert.throws(()=>createFlight(null,{levelId:level.id,aircraft:{model:p.model}}));}

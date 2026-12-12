@@ -5,7 +5,7 @@ import {createRadio,queueRadio,updateRadio,setRadioLanguage,clipUrl,radioClipDur
 import {RADIO_VOICE_IDS,RADIO_VOICES,choosePilotVoice,chooseRadioVoices,radioVoiceFor} from '../src/comms/pilot-voices.js';
 import {createCruiseTransition,advanceCruiseTransition,commitCruiseTransition} from '../src/views/cruise-transition.js';
 import {canSkipCruise} from '../src/missions/airline.js';
-import {pilotInput} from './pilot.mjs';
+import {integratedCruise,integratedFixtures} from './helpers/integrated-fixtures.mjs';
 import {CommsPlayback} from '../src/comms/playback.js';
 import english from '../src/comms/durations.en.json' with {type:'json'};
 import englishClean from '../src/comms/english-pilot-clean.json' with {type:'json'};
@@ -84,8 +84,7 @@ test('all20 pairs survive phase retry and an actual go-around without speaker ch
 });
 
 for(const [i,pilotVoice] of RADIO_VOICE_IDS.entries())test(pilotVoice+': physical departure, cruise dialogue and destination preserve both speakers',()=>{
- const pair={pilotVoice,towerVoice:RADIO_VOICE_IDS[(i+1)%5]},destinationTowerVoice=RADIO_VOICE_IDS[(i+(i%2?2:1))%5],arrivalPair={pilotVoice,towerVoice:destinationTowerVoice},s=createFlight(null,{levelId:'kix-pkx',...pair,destinationTowerVoice});
- for(let i=0;i<75000&&!s.result&&!canSkipCruise(s);i++)advanceFlight(s,pilotInput(s),.02);
+ const pair={pilotVoice,towerVoice:RADIO_VOICE_IDS[(i+1)%5]},destinationTowerVoice=RADIO_VOICE_IDS[(i+(i%2?2:1))%5],arrivalPair={pilotVoice,towerVoice:destinationTowerVoice},s=integratedCruise({...pair,destinationTowerVoice});
  assert(canSkipCruise(s));const copy=structuredClone(s);assert(skipCruise(copy));assert.deepEqual(identities(copy.radio),arrivalPair);assert.deepEqual(identities(copy.checkpoint.radio),arrivalPair);
  const p=createCruiseTransition(s);assert.deepEqual(identities(p.radio),pair);
  for(let i=0;i<2000&&p.phase!=='black';i++)advanceCruiseTransition(p,.1);
@@ -93,8 +92,7 @@ for(const [i,pilotVoice] of RADIO_VOICE_IDS.entries())test(pilotVoice+': physica
 });
 
 test('all20 pairs preserve normal speech through the black hold and keep the cast on arrival',()=>{
- const source=createFlight(null,{levelId:'kix-pkx'});
- for(let i=0;i<75000&&!source.result&&!canSkipCruise(source);i++)advanceFlight(source,pilotInput(source),.02);
+ const source=integratedCruise();
  assert(canSkipCruise(source));
  for(const pair of pairs){
   const s=structuredClone(source);Object.assign(s.radio,pair);s.radio.towerVoices={kansai:pair.towerVoice,daxing:pair.towerVoice};const p=createCruiseTransition(s);
@@ -137,4 +135,8 @@ test('VHF carrier follows asynchronous media readiness and ending without waitin
   p.radio.ended=false;p.update(s,false,false);p.radio.fire('canplay');assert.equal(updates.at(-1)[0],false);
   p.dispose();assert.equal(p.radio.listeners.size,0);
  }finally{globalThis.Audio=previous;}
+});
+
+test('voice fixtures reuse only identical casts and provide independent states',()=>{
+ const a=integratedCruise(),b=integratedCruise();assert.notEqual(a,b);assert.deepEqual(a,b);a.radio.pilotVoice='h';assert.equal(b.radio.pilotVoice,'e');assert(integratedFixtures.metrics.hits>=1);
 });

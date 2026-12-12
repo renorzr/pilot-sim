@@ -1,6 +1,6 @@
 import {newYorkCityData} from '../src/regions/new-york-city-data.js';
 import test from 'node:test';import assert from 'node:assert/strict';import{readFile}from'node:fs/promises';import{gzipSync,gunzipSync}from'node:zlib';import{createHash}from'node:crypto';import * as THREE from 'three';
-import{airportOf,seaAt}from'../src/airports/registry.js';import{NEW_YORK_REGION as REGION}from'../src/regions/new-york.js';import{validateSceneryFrame,sceneryCacheId}from'../src/regions/scenery-source.js';import{terrainConfig,surfaceHeight}from'../src/terrain/heightfield.js';import{buildRegionalWater}from'../src/regions/water-world.js';
+import{airportOf,seaAt}from'../src/airports/registry.js';import{NEW_YORK_REGION as REGION}from'../src/regions/new-york.js';import{validateSceneryFrame,sceneryCacheId}from'../src/regions/scenery-source.js';import{terrainConfig,surfaceHeight,terrainHeight}from'../src/terrain/heightfield.js';import{buildRegionalWater}from'../src/regions/water-world.js';
 import{buildRoadGraph}from'../src/airports/road-data.js';import{loadRoadSource}from'../src/airports/road-world.js';import{generateWoodlandSteps,restoreWoodlandData}from'../src/airports/woodland-data.js';import{createWoodlandRenderer,loadWoodlands}from'../src/airports/woodland-world.js';
 const jfk=airportOf('jfk'),history=airportOf('us1549'),sha=b=>createHash('sha256').update(b).digest('hex');
 const memory=()=>{const entries=new Map();return{entries,get:async(n,k)=>entries.get(n+'|'+k)??null,put:async(n,k,v)=>entries.set(n+'|'+k,v),getArrays:async(n,k)=>entries.get(n+'|'+k)??null,putArrays:async(n,k,v)=>entries.set(n+'|'+k,v),remove:async(n,k)=>entries.delete(n+'|'+k)};};
@@ -55,7 +55,7 @@ test('bank-height rebasing keeps immutable sources and raises contact queries to
 });
 
 test('shared NYC terrain keeps the same MSL geometry through the JFK platform as well as river banks',()=>{
- for(const [x,z]of[[0,-200],[300,-1500],[1500,-2000],[10000,8000]])assert(Math.abs(surfaceHeight(x,z,'jfk')+jfk.elevationM-surfaceHeight(x,z,'us1549'))<.0001);
+ for(const [x,z]of[[0,-200],[300,-1500],[1500,-2000],[10000,8000]])assert(Math.abs(terrainHeight(x,z,'jfk')+jfk.elevationM-terrainHeight(x,z,'us1549'))<.0001);
 });
 test('prepared tree arrays restore without source generation, transform only scene height, and reject changed identities/truncation',async()=>{
  const {encodePreparedWoodlands,decodePreparedWoodlands,loadPreparedWoodlands}=await import('../src/airports/woodland-prepared.js'),input={source:'fixture',buildings:'building'},arrays={poses:new Float32Array([100,12,200,0,22,14,0,0]),tints:new Uint8Array([20,40,10,0]),farPoses:new Float32Array([100,12,200,0,22,14,0,0]),farTints:new Uint8Array([20,40,10,0])},bytes=encodePreparedWoodlands(arrays,{datum:'MSL',inputs:input,sourceFeatures:1,excludedCount:0}),before=bytes.slice();

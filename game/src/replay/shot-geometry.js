@@ -1,4 +1,5 @@
 import {aircraftDefinition} from '../aircraft/registry.js';
+import {gearSteering} from '../aircraft/contact-anchors.js';
 import * as THREE from 'three';
 const rotation=new THREE.Euler(0,0,0,'YXZ');
 export const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
@@ -9,15 +10,15 @@ export function aircraftVector(s,p){return new THREE.Vector3(...p).applyEuler(ai
 // Authored Skyline320 joint pivots; these match the visual animation, including
 // the main gear's rotation. Contact anchors are intentionally not used as foci.
 export function aircraftFocusLocal(part,s,side=1){
- const geometry=aircraftDefinition(s).geometry,g=geometry.focusRig;
+ const geometry=aircraftDefinition(s).geometry,g=geometry.focusRig,compression=node=>s.runwayContact?.compression?.[geometry.runwayContact?.groups.find(group=>group.node===node)?.id]||0;
  if(part==='wheel'||part==='main-tyre'){
   const angle=-side*(1-clamp(s.gearPosition??1))*g.mainRetractionAngle,x=side*g.mainOffsetX+(part==='main-tyre'?side*g.tyreOffsetX:0),y=g.mainOffsetY,c=Math.cos(angle),n=Math.sin(angle);
-  return[side*g.mainPivotX+x*c-y*n,g.mainPivotY+x*n+y*c,g.mainPivotZ+(part==='main-tyre'?(g.tyreOffsetZ??0):0)];
+  return[side*g.mainPivotX+x*c-y*n,g.mainPivotY+x*n+y*c+compression('MainGear_'+(side<0?'L':'R')),g.mainPivotZ+(part==='main-tyre'?(g.tyreOffsetZ??0):0)];
  }
  if(part==='nose-wheel'){
-  const a=(1-clamp(s.gearPosition??1))*g.noseRetractionAngle,c=Math.cos(a),n=Math.sin(a),steer=-clamp(s.ground?.steering??s.controls?.rudderApplied??s.controls?.rudder??0,-1,1)*g.steeringAngle;
+  const a=(1-clamp(s.gearPosition??1))*g.noseRetractionAngle,c=Math.cos(a),n=Math.sin(a),steer=-gearSteering(s)*g.steeringAngle;
   const x=g.noseOffsetZ*Math.sin(steer),z=g.noseOffsetZ*Math.cos(steer);
-  return[x,g.nosePivotY+g.noseOffsetY*c-z*n,g.nosePivotZ+g.noseOffsetY*n+z*c];
+  return[x,g.nosePivotY+g.noseOffsetY*c-z*n+compression('NoseGear'),g.nosePivotZ+g.noseOffsetY*n+z*c];
  }
  if(part==='tail')return geometry.focus.tail;
  return geometry.focus.aircraft;

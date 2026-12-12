@@ -1,0 +1,2089 @@
+{
+  "version": 1,
+  "beforeSource": "296093ebecaf79177a7cbb159d6f359b483140b1",
+  "afterSource": "89d7752b7b19175208538af9e7c1611bb8e07bfee2ef8de2982e4148fab14fbd",
+  "node": "v24.19.0",
+  "concurrency": 2,
+  "conditions": {
+    "environment": {
+      "NODE_ENV": "production",
+      "VITE_BASE_PATH": "/"
+    },
+    "pageCache": "uncontrolled; no privileged cache drop",
+    "beforeCPU": "benchmark's current affinity list: 0-3",
+    "afterCPU": "benchmark's current affinity list: 0-3",
+    "before": "Serial alternating A/B; identical full CPU affinity 0-3 (two physical cores/four SMT threads), Node24, two isolated file workers; no concurrent benchmark or developer tests; kernel caches not forcibly dropped",
+    "after": "Serial alternating A/B; identical full CPU affinity 0-3 (two physical cores/four SMT threads), Node24, two isolated file workers; no concurrent benchmark or developer tests; kernel caches not forcibly dropped"
+  },
+  "modes": {
+    "cold": {
+      "runs": {
+        "before": 3,
+        "after": 3
+      },
+      "beforeReleaseSeconds": 1183.979,
+      "afterReleaseSeconds": 1069.441,
+      "releaseReductionPercent": 9.674,
+      "daily": {
+        "beforeFlightSeconds": 910.819,
+        "afterQuickSeconds": 6.651,
+        "afterCommsDomainSeconds": 35.667,
+        "note": "Quick/domain are explicitly scoped daily checks; full release preserves the original matrix."
+      },
+      "beforeStages": {
+        "download": 162.649,
+        "python": 0.128,
+        "oss-tooling": 1.052,
+        "test:flight-01": 9.508,
+        "test:flight-02": 0.116,
+        "test:flight-03": 1.343,
+        "test:flight-04": 1.544,
+        "test:flight-05": 1.981,
+        "test:flight-06": 0.15,
+        "test:flight-07": 0.084,
+        "test:flight-08": 0.065,
+        "test:flight-09": 0.121,
+        "test:flight-10": 0.101,
+        "test:flight-11": 1.334,
+        "test:flight-12": 0.05,
+        "test:flight-13": 3.724,
+        "test:flight-14": 0.887,
+        "test:flight-15": 0.089,
+        "test:flight-16": 0.067,
+        "test:flight-17": 0.284,
+        "test:flight-18": 889.323,
+        "build-01": 9.384,
+        "build-02": 0.118,
+        "build-03": 1.386,
+        "build-04": 1.576,
+        "build-05": 1.923,
+        "build-06": 0.149,
+        "build-07": 0.084,
+        "build-08": 0.068,
+        "build-09": 0.118,
+        "build-10": 0.092,
+        "build-11": 1.311,
+        "build-12": 0.053,
+        "build-13": 3.761,
+        "build-14": 0.893,
+        "build-15": 0.093,
+        "build-16": 0.07,
+        "build-17": 0.283,
+        "build-18": 0.063,
+        "build-19": 1.631,
+        "build-20": 0.755,
+        "build-21": 0.342,
+        "build-22": 0.184,
+        "build-23": 1.635,
+        "build-24": 0.794,
+        "build-25": 0.355,
+        "build-26": 0.37,
+        "build-27": 0.106,
+        "build-28": 0.852,
+        "build-29": 2.028,
+        "build-30": 20.819,
+        "build-31": 8.037,
+        "build-32": 24.466,
+        "build-33": 0.055,
+        "sites": 0.194,
+        "pages": 24.854
+      },
+      "afterStages": {
+        "assets": 171.455,
+        "ops/build-nyc-region-metadata.mjs": 0.056,
+        "ops/build-cockpit-fcu-frame.mjs": 0.073,
+        "ops/build-lax-city-layout.mjs": 1.66,
+        "ops/build-shot-anchors.mjs": 0.726,
+        "game/scripts/prepare-map-sources.mjs": 0.102,
+        "ops/check-aircraft-liveries.mjs": 0.117,
+        "ops/check-pilot-voices.mjs": 1.339,
+        "ops/check-radio-phrases.mjs": 1.605,
+        "ops/check-runway-radio.mjs": 1.918,
+        "ops/check-us1549.mjs": 0.155,
+        "ops/check-qf32.mjs": 0.089,
+        "ops/check-af447-assets.mjs": 0.063,
+        "ops/check-sichuan.mjs": 0.117,
+        "ops/check-sichuan-scenery.mjs": 0.094,
+        "ops/check-us1549-water.mjs": 1.318,
+        "ops/check-nyc-region.mjs": 3.816,
+        "ops/check-lga-data.mjs": 0.894,
+        "ops/check-rescue-audio.mjs": 0.094,
+        "ops/check-history-opening.mjs": 0.065,
+        "ops/check-failure-audio.mjs": 0.285,
+        "ops/check-xiaoshan-city-data.mjs": 0.348,
+        "ops/check-changi-city-data.mjs": 0.187,
+        "ops/check-jfk-city-data.mjs": 1.631,
+        "ops/check-kansai-city-data.mjs": 0.783,
+        "ops/check-daxing-city-data.mjs": 0.361,
+        "ops/check-shuangliu-city-data.mjs": 0.38,
+        "ops/check-woodlands.mjs": 0.831,
+        "ops/check-road-traffic.mjs": 2.036,
+        "ops/check-regional-traffic.mjs": 21.763,
+        "tests": 792.807,
+        "python": 0.131,
+        "tooling": 5.363,
+        "assets-final": 2.303,
+        "build-oss": 23.464,
+        "sites-oss": 0.614,
+        "build-pages": 24.283,
+        "sites-pages": 0.553,
+        "asset-identity-exit": 2.036
+      },
+      "beforePeakRssKiB": 3014796,
+      "afterPeakRssKiB": 2964960,
+      "assetMetrics": [
+        {
+          "paths": 69222,
+          "hashes": 13536,
+          "bytes": 1715177132,
+          "hits": 28662
+        },
+        {
+          "paths": 69222,
+          "hashes": 13536,
+          "bytes": 1715177132,
+          "hits": 28662
+        },
+        {
+          "paths": 69222,
+          "hashes": 13536,
+          "bytes": 1715177132,
+          "hits": 28662
+        }
+      ],
+      "taskExecutionCounts": [
+        {
+          "assets": 1,
+          "ops/build-nyc-region-metadata.mjs": 1,
+          "ops/build-cockpit-fcu-frame.mjs": 1,
+          "ops/build-lax-city-layout.mjs": 1,
+          "ops/build-shot-anchors.mjs": 1,
+          "game/scripts/prepare-map-sources.mjs": 1,
+          "ops/check-aircraft-liveries.mjs": 1,
+          "ops/check-pilot-voices.mjs": 1,
+          "ops/check-radio-phrases.mjs": 1,
+          "ops/check-runway-radio.mjs": 1,
+          "ops/check-us1549.mjs": 1,
+          "ops/check-qf32.mjs": 1,
+          "ops/check-af447-assets.mjs": 1,
+          "ops/check-sichuan.mjs": 1,
+          "ops/check-sichuan-scenery.mjs": 1,
+          "ops/check-us1549-water.mjs": 1,
+          "ops/check-nyc-region.mjs": 1,
+          "ops/check-lga-data.mjs": 1,
+          "ops/check-rescue-audio.mjs": 1,
+          "ops/check-history-opening.mjs": 1,
+          "ops/check-failure-audio.mjs": 1,
+          "ops/check-xiaoshan-city-data.mjs": 1,
+          "ops/check-changi-city-data.mjs": 1,
+          "ops/check-jfk-city-data.mjs": 1,
+          "ops/check-kansai-city-data.mjs": 1,
+          "ops/check-daxing-city-data.mjs": 1,
+          "ops/check-shuangliu-city-data.mjs": 1,
+          "ops/check-woodlands.mjs": 1,
+          "ops/check-road-traffic.mjs": 1,
+          "ops/check-regional-traffic.mjs": 1,
+          "tests": 1,
+          "python": 1,
+          "tooling": 1,
+          "assets-final": 1,
+          "build-oss": 1,
+          "sites-oss": 1,
+          "build-pages": 1,
+          "sites-pages": 1
+        },
+        {
+          "assets": 1,
+          "ops/build-nyc-region-metadata.mjs": 1,
+          "ops/build-cockpit-fcu-frame.mjs": 1,
+          "ops/build-lax-city-layout.mjs": 1,
+          "ops/build-shot-anchors.mjs": 1,
+          "game/scripts/prepare-map-sources.mjs": 1,
+          "ops/check-aircraft-liveries.mjs": 1,
+          "ops/check-pilot-voices.mjs": 1,
+          "ops/check-radio-phrases.mjs": 1,
+          "ops/check-runway-radio.mjs": 1,
+          "ops/check-us1549.mjs": 1,
+          "ops/check-qf32.mjs": 1,
+          "ops/check-af447-assets.mjs": 1,
+          "ops/check-sichuan.mjs": 1,
+          "ops/check-sichuan-scenery.mjs": 1,
+          "ops/check-us1549-water.mjs": 1,
+          "ops/check-nyc-region.mjs": 1,
+          "ops/check-lga-data.mjs": 1,
+          "ops/check-rescue-audio.mjs": 1,
+          "ops/check-history-opening.mjs": 1,
+          "ops/check-failure-audio.mjs": 1,
+          "ops/check-xiaoshan-city-data.mjs": 1,
+          "ops/check-changi-city-data.mjs": 1,
+          "ops/check-jfk-city-data.mjs": 1,
+          "ops/check-kansai-city-data.mjs": 1,
+          "ops/check-daxing-city-data.mjs": 1,
+          "ops/check-shuangliu-city-data.mjs": 1,
+          "ops/check-woodlands.mjs": 1,
+          "ops/check-road-traffic.mjs": 1,
+          "ops/check-regional-traffic.mjs": 1,
+          "tests": 1,
+          "python": 1,
+          "tooling": 1,
+          "assets-final": 1,
+          "build-oss": 1,
+          "sites-oss": 1,
+          "build-pages": 1,
+          "sites-pages": 1
+        },
+        {
+          "assets": 1,
+          "ops/build-nyc-region-metadata.mjs": 1,
+          "ops/build-cockpit-fcu-frame.mjs": 1,
+          "ops/build-lax-city-layout.mjs": 1,
+          "ops/build-shot-anchors.mjs": 1,
+          "game/scripts/prepare-map-sources.mjs": 1,
+          "ops/check-aircraft-liveries.mjs": 1,
+          "ops/check-pilot-voices.mjs": 1,
+          "ops/check-radio-phrases.mjs": 1,
+          "ops/check-runway-radio.mjs": 1,
+          "ops/check-us1549.mjs": 1,
+          "ops/check-qf32.mjs": 1,
+          "ops/check-af447-assets.mjs": 1,
+          "ops/check-sichuan.mjs": 1,
+          "ops/check-sichuan-scenery.mjs": 1,
+          "ops/check-us1549-water.mjs": 1,
+          "ops/check-nyc-region.mjs": 1,
+          "ops/check-lga-data.mjs": 1,
+          "ops/check-rescue-audio.mjs": 1,
+          "ops/check-history-opening.mjs": 1,
+          "ops/check-failure-audio.mjs": 1,
+          "ops/check-xiaoshan-city-data.mjs": 1,
+          "ops/check-changi-city-data.mjs": 1,
+          "ops/check-jfk-city-data.mjs": 1,
+          "ops/check-kansai-city-data.mjs": 1,
+          "ops/check-daxing-city-data.mjs": 1,
+          "ops/check-shuangliu-city-data.mjs": 1,
+          "ops/check-woodlands.mjs": 1,
+          "ops/check-road-traffic.mjs": 1,
+          "ops/check-regional-traffic.mjs": 1,
+          "tests": 1,
+          "python": 1,
+          "tooling": 1,
+          "assets-final": 1,
+          "build-oss": 1,
+          "sites-oss": 1,
+          "build-pages": 1,
+          "sites-pages": 1
+        }
+      ],
+      "slowestCasesBefore": [
+        {
+          "file": "game/tests/qf32.test.mjs",
+          "name": "historical and all three authored random groups can complete through actual integrated flight",
+          "milliseconds": 27781.852,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/road-traffic.test.mjs",
+          "name": "LAX departure and landing remain physically clear with actual bridge and vehicle contacts installed",
+          "milliseconds": 21738.241,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/continuous-flight.test.mjs",
+          "name": "pkx-hgh: physical takeoff, uninterrupted flight, genuine approach gates, landing and parking require no cruise skip",
+          "milliseconds": 18706.402,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/lga-city.test.mjs",
+          "name": "lga-landing completes with the real shared NYC building and tree contacts active",
+          "milliseconds": 15660.405,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/airport-traffic.test.mjs",
+          "name": "xiaoshan: source-aligned roads, stable regional traffic and physical takeoff/landing remain clear",
+          "milliseconds": 15080.007,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/airport-traffic.test.mjs",
+          "name": "jfk: source-aligned roads, stable regional traffic and physical takeoff/landing remain clear",
+          "milliseconds": 13750.645,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/lax-city.test.mjs",
+          "name": "continuous city pack has complete unsampled source coverage, stable heights/colours and verified compact data",
+          "milliseconds": 12557.543,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/jfk-city.test.mjs",
+          "name": "JFK includes full regional NY/NJ source coverage, actual high-rise heights and courtyard topology",
+          "milliseconds": 12188.205,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/airline-aircraft.test.mjs",
+          "name": "a380: sin-kix preserves identity across full departure, explicit cruise cut, landing and parking",
+          "milliseconds": 11719.153,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/lax-city.test.mjs",
+          "name": "dense-city installation preserves actual LAX takeoff and landing and releases queued chunks on airport switch",
+          "milliseconds": 10260.483,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/shanghai.test.mjs",
+          "name": "pvg-sha: real continuous low-altitude transfer",
+          "milliseconds": 9883.29,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/replay.test.mjs",
+          "name": "JFK to Daxing retains all flight milestones after 0 arrival-taxi retries",
+          "milliseconds": 9598.561,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/sichuan-balance.test.mjs",
+          "name": "normal full-range random physiology supports both no-mask paths with no blackout 55",
+          "milliseconds": 9475.098,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/lga.test.mjs",
+          "name": "ctu-lga completes by integrated flight controls",
+          "milliseconds": 9132.004,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/airport-traffic.test.mjs",
+          "name": "changi: source-aligned roads, stable regional traffic and physical takeoff/landing remain clear",
+          "milliseconds": 9061.317,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/journey.test.mjs",
+          "name": "shuangliu: physical landing, runway exit and full manual taxi finish at its actual stand",
+          "milliseconds": 8894.437,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/sichuan-balance.test.mjs",
+          "name": "normal full-range random physiology supports both no-mask paths with no blackout 2026",
+          "milliseconds": 8812.057,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/lga.test.mjs",
+          "name": "lga-ctu completes by integrated flight controls",
+          "milliseconds": 8671.382,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/jfk-city.test.mjs",
+          "name": "JFK middle/far models prepare before ready and camera reversals/revisits retain their identities",
+          "milliseconds": 8643.093,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/airline-aircraft.test.mjs",
+          "name": "a380: lax-ctu preserves identity across full departure, explicit cruise cut, landing and parking",
+          "milliseconds": 8416.629,
+          "samples": 3
+        }
+      ],
+      "slowestCasesAfter": [
+        {
+          "file": "game/tests/qf32.test.mjs",
+          "name": "historical and all three authored random groups can complete through actual integrated flight",
+          "milliseconds": 30097.653,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/continuous-flight.test.mjs",
+          "name": "pkx-hgh: physical takeoff, uninterrupted flight, genuine approach gates, landing and parking require no cruise skip",
+          "milliseconds": 20304.232,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/road-traffic.test.mjs",
+          "name": "LAX departure and landing remain physically clear with actual bridge and vehicle contacts installed",
+          "milliseconds": 19989.76,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/lga-city.test.mjs",
+          "name": "lga-landing completes with the real shared NYC building and tree contacts active",
+          "milliseconds": 15703.155,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/airport-traffic.test.mjs",
+          "name": "jfk: source-aligned roads, stable regional traffic and physical takeoff/landing remain clear",
+          "milliseconds": 15381.725,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/airport-traffic.test.mjs",
+          "name": "xiaoshan: source-aligned roads, stable regional traffic and physical takeoff/landing remain clear",
+          "milliseconds": 15119.072,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/lax-city.test.mjs",
+          "name": "continuous city pack has complete unsampled source coverage, stable heights/colours and verified compact data",
+          "milliseconds": 13754.257,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/jfk-city.test.mjs",
+          "name": "JFK includes full regional NY/NJ source coverage, actual high-rise heights and courtyard topology",
+          "milliseconds": 13641.82,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/lax-city.test.mjs",
+          "name": "dense-city installation preserves actual LAX takeoff and landing and releases queued chunks on airport switch",
+          "milliseconds": 11175.375,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/airline-aircraft.test.mjs",
+          "name": "a380: sin-kix preserves identity across full departure, explicit cruise cut, landing and parking",
+          "milliseconds": 10454.383,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/shanghai.test.mjs",
+          "name": "pvg-sha: real continuous low-altitude transfer",
+          "milliseconds": 9843.943,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/jfk-city.test.mjs",
+          "name": "JFK middle/far models prepare before ready and camera reversals/revisits retain their identities",
+          "milliseconds": 9804.714,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/replay.test.mjs",
+          "name": "JFK to Daxing retains all flight milestones after 0 arrival-taxi retries",
+          "milliseconds": 9695.492,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/sichuan-balance.test.mjs",
+          "name": "normal full-range random physiology supports both no-mask paths with no blackout 55",
+          "milliseconds": 9635.512,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/airport-traffic.test.mjs",
+          "name": "changi: source-aligned roads, stable regional traffic and physical takeoff/landing remain clear",
+          "milliseconds": 9570.384,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/replay.test.mjs",
+          "name": "JFK to Daxing retains all flight milestones after 1 arrival-taxi retries",
+          "milliseconds": 9475.885,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/replay.test.mjs",
+          "name": "JFK to Daxing retains all flight milestones after 2 arrival-taxi retries",
+          "milliseconds": 9018.926,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/shanghai.test.mjs",
+          "name": "sha-pvg: real continuous low-altitude transfer",
+          "milliseconds": 8862.311,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/jfk-city.test.mjs",
+          "name": "JFK takeoff and configured landing still complete with the full real city contact index active",
+          "milliseconds": 8831.634,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/sichuan-balance.test.mjs",
+          "name": "normal full-range random physiology supports both no-mask paths with no blackout 2026",
+          "milliseconds": 8701.216,
+          "samples": 3
+        }
+      ],
+      "slowestFilesBefore": [
+        {
+          "file": "game/tests/world-airports.test.mjs",
+          "milliseconds": 251898.706,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/airline-aircraft.test.mjs",
+          "milliseconds": 136290.735,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/auto-cruise.test.mjs",
+          "milliseconds": 119033.02,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/lga.test.mjs",
+          "milliseconds": 115782.978,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/shanghai.test.mjs",
+          "milliseconds": 102315.21,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/journey.test.mjs",
+          "milliseconds": 85570.967,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/airport-traffic.test.mjs",
+          "milliseconds": 52249.841,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/lax-city.test.mjs",
+          "milliseconds": 38421.102,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/continuous-flight.test.mjs",
+          "milliseconds": 37072.098,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/jfk-city.test.mjs",
+          "milliseconds": 36410.756,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/qf32.test.mjs",
+          "milliseconds": 30373.366,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/replay.test.mjs",
+          "milliseconds": 29870.771,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/road-traffic.test.mjs",
+          "milliseconds": 25897.356,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/woodlands.test.mjs",
+          "milliseconds": 25686.275,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/airline.test.mjs",
+          "milliseconds": 25470.623,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/changi.test.mjs",
+          "milliseconds": 24120.881,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/levels.test.mjs",
+          "milliseconds": 23550.756,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/sichuan.test.mjs",
+          "milliseconds": 22236.712,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/stall-recovery.test.mjs",
+          "milliseconds": 21584.509,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/lga-city.test.mjs",
+          "milliseconds": 21094.884,
+          "samples": 3
+        }
+      ],
+      "slowestFilesAfter": [
+        {
+          "file": "game/tests/world-airports.test.mjs",
+          "milliseconds": 275813.156,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/airline-aircraft.test.mjs",
+          "milliseconds": 128330.935,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/auto-cruise.test.mjs",
+          "milliseconds": 123852.719,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/lga.test.mjs",
+          "milliseconds": 107191.781,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/shanghai.test.mjs",
+          "milliseconds": 102669.112,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/journey.test.mjs",
+          "milliseconds": 69589.981,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/airport-traffic.test.mjs",
+          "milliseconds": 54326.578,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/lax-city.test.mjs",
+          "milliseconds": 40938.195,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/jfk-city.test.mjs",
+          "milliseconds": 40526.053,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/continuous-flight.test.mjs",
+          "milliseconds": 34530.076,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/qf32.test.mjs",
+          "milliseconds": 32481.61,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/replay.test.mjs",
+          "milliseconds": 32159.547,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/woodlands.test.mjs",
+          "milliseconds": 25190.383,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/road-traffic.test.mjs",
+          "milliseconds": 24191.372,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/airline.test.mjs",
+          "milliseconds": 24136.726,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/changi.test.mjs",
+          "milliseconds": 23974.776,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/levels.test.mjs",
+          "milliseconds": 22784.763,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/sichuan.test.mjs",
+          "milliseconds": 22477.934,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/lga-city.test.mjs",
+          "milliseconds": 21752.551,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/sichuan-balance.test.mjs",
+          "milliseconds": 20494.665,
+          "samples": 3
+        }
+      ],
+      "sceneReuse": [
+        {
+          "repeat": 1,
+          "workers": [
+            {
+              "file": "game/tests/journey.test.mjs",
+              "fixtures": [
+                {
+                  "builds": 0,
+                  "captures": 0,
+                  "hits": 0,
+                  "preparationMs": 0,
+                  "scenes": []
+                },
+                {
+                  "builds": 0,
+                  "captures": 1,
+                  "hits": 2,
+                  "preparationMs": 0,
+                  "scenes": [
+                    "{\"aircraft\":\"a320\",\"driver\":\"pilotInput/skip-true\",\"dt\":0.02,\"faults\":\"none\",\"runway\":\"mission-default\",\"scenario\":\"pkx-hgh-first-arrival-v1\",\"seed\":\"mission-default\",\"voices\":[\"e\",\"g\",\"g\"],\"weather\":\"mission-default\"}"
+                  ]
+                }
+              ]
+            },
+            {
+              "file": "game/tests/continuous-flight.test.mjs",
+              "fixtures": [
+                {
+                  "builds": 0,
+                  "captures": 0,
+                  "hits": 0,
+                  "preparationMs": 0,
+                  "scenes": []
+                },
+                {
+                  "builds": 0,
+                  "captures": 2,
+                  "hits": 2,
+                  "preparationMs": 0,
+                  "scenes": [
+                    "{\"aircraft\":\"a320\",\"destinationTowerVoice\":\"g\",\"driver\":\"pilotInput/skip-false\",\"dt\":0.02,\"faults\":\"none\",\"levelId\":\"lga-jfk\",\"pilotVoice\":\"e\",\"runway\":\"mission-default\",\"scenario\":\"continuous-short-skip-v1\",\"seed\":\"mission-default\",\"towerVoice\":\"g\",\"weather\":\"mission-default\"}",
+                    "{\"aircraft\":\"a320\",\"destinationTowerVoice\":\"g\",\"driver\":\"pilotInput/skip-false\",\"dt\":0.02,\"faults\":\"none\",\"levelId\":\"pkx-hgh\",\"pilotVoice\":\"e\",\"runway\":\"mission-default\",\"scenario\":\"continuous-enroute-50km-v1\",\"seed\":\"mission-default\",\"towerVoice\":\"g\",\"weather\":\"mission-default\"}"
+                  ]
+                }
+              ]
+            },
+            {
+              "file": "game/tests/airline.test.mjs",
+              "fixtures": [
+                {
+                  "builds": 0,
+                  "captures": 2,
+                  "hits": 3,
+                  "preparationMs": 0,
+                  "scenes": [
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"g\",\"levelId\":\"pkx-hgh\",\"pilotVoice\":\"e\",\"towerVoice\":\"g\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}",
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"g\",\"levelId\":\"hgh-pkx\",\"pilotVoice\":\"e\",\"towerVoice\":\"g\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}"
+                  ]
+                }
+              ]
+            },
+            {
+              "file": "game/tests/pilot-voices.test.mjs",
+              "fixtures": [
+                {
+                  "builds": 5,
+                  "captures": 5,
+                  "hits": 3,
+                  "preparationMs": 5250.906416,
+                  "scenes": [
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"g\",\"levelId\":\"kix-pkx\",\"pilotVoice\":\"e\",\"towerVoice\":\"g\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}",
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"j\",\"levelId\":\"kix-pkx\",\"pilotVoice\":\"g\",\"towerVoice\":\"h\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}",
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"j\",\"levelId\":\"kix-pkx\",\"pilotVoice\":\"h\",\"towerVoice\":\"j\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}",
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"e\",\"levelId\":\"kix-pkx\",\"pilotVoice\":\"j\",\"towerVoice\":\"xiaoxiao\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}",
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"e\",\"levelId\":\"kix-pkx\",\"pilotVoice\":\"xiaoxiao\",\"towerVoice\":\"e\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "repeat": 2,
+          "workers": [
+            {
+              "file": "game/tests/journey.test.mjs",
+              "fixtures": [
+                {
+                  "builds": 0,
+                  "captures": 0,
+                  "hits": 0,
+                  "preparationMs": 0,
+                  "scenes": []
+                },
+                {
+                  "builds": 0,
+                  "captures": 1,
+                  "hits": 2,
+                  "preparationMs": 0,
+                  "scenes": [
+                    "{\"aircraft\":\"a320\",\"driver\":\"pilotInput/skip-true\",\"dt\":0.02,\"faults\":\"none\",\"runway\":\"mission-default\",\"scenario\":\"pkx-hgh-first-arrival-v1\",\"seed\":\"mission-default\",\"voices\":[\"e\",\"g\",\"g\"],\"weather\":\"mission-default\"}"
+                  ]
+                }
+              ]
+            },
+            {
+              "file": "game/tests/continuous-flight.test.mjs",
+              "fixtures": [
+                {
+                  "builds": 0,
+                  "captures": 0,
+                  "hits": 0,
+                  "preparationMs": 0,
+                  "scenes": []
+                },
+                {
+                  "builds": 0,
+                  "captures": 2,
+                  "hits": 2,
+                  "preparationMs": 0,
+                  "scenes": [
+                    "{\"aircraft\":\"a320\",\"destinationTowerVoice\":\"g\",\"driver\":\"pilotInput/skip-false\",\"dt\":0.02,\"faults\":\"none\",\"levelId\":\"lga-jfk\",\"pilotVoice\":\"e\",\"runway\":\"mission-default\",\"scenario\":\"continuous-short-skip-v1\",\"seed\":\"mission-default\",\"towerVoice\":\"g\",\"weather\":\"mission-default\"}",
+                    "{\"aircraft\":\"a320\",\"destinationTowerVoice\":\"g\",\"driver\":\"pilotInput/skip-false\",\"dt\":0.02,\"faults\":\"none\",\"levelId\":\"pkx-hgh\",\"pilotVoice\":\"e\",\"runway\":\"mission-default\",\"scenario\":\"continuous-enroute-50km-v1\",\"seed\":\"mission-default\",\"towerVoice\":\"g\",\"weather\":\"mission-default\"}"
+                  ]
+                }
+              ]
+            },
+            {
+              "file": "game/tests/airline.test.mjs",
+              "fixtures": [
+                {
+                  "builds": 0,
+                  "captures": 2,
+                  "hits": 3,
+                  "preparationMs": 0,
+                  "scenes": [
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"g\",\"levelId\":\"pkx-hgh\",\"pilotVoice\":\"e\",\"towerVoice\":\"g\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}",
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"g\",\"levelId\":\"hgh-pkx\",\"pilotVoice\":\"e\",\"towerVoice\":\"g\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}"
+                  ]
+                }
+              ]
+            },
+            {
+              "file": "game/tests/pilot-voices.test.mjs",
+              "fixtures": [
+                {
+                  "builds": 5,
+                  "captures": 5,
+                  "hits": 3,
+                  "preparationMs": 5121.852188,
+                  "scenes": [
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"g\",\"levelId\":\"kix-pkx\",\"pilotVoice\":\"e\",\"towerVoice\":\"g\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}",
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"j\",\"levelId\":\"kix-pkx\",\"pilotVoice\":\"g\",\"towerVoice\":\"h\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}",
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"j\",\"levelId\":\"kix-pkx\",\"pilotVoice\":\"h\",\"towerVoice\":\"j\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}",
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"e\",\"levelId\":\"kix-pkx\",\"pilotVoice\":\"j\",\"towerVoice\":\"xiaoxiao\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}",
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"e\",\"levelId\":\"kix-pkx\",\"pilotVoice\":\"xiaoxiao\",\"towerVoice\":\"e\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "repeat": 3,
+          "workers": [
+            {
+              "file": "game/tests/journey.test.mjs",
+              "fixtures": [
+                {
+                  "builds": 0,
+                  "captures": 0,
+                  "hits": 0,
+                  "preparationMs": 0,
+                  "scenes": []
+                },
+                {
+                  "builds": 0,
+                  "captures": 1,
+                  "hits": 2,
+                  "preparationMs": 0,
+                  "scenes": [
+                    "{\"aircraft\":\"a320\",\"driver\":\"pilotInput/skip-true\",\"dt\":0.02,\"faults\":\"none\",\"runway\":\"mission-default\",\"scenario\":\"pkx-hgh-first-arrival-v1\",\"seed\":\"mission-default\",\"voices\":[\"e\",\"g\",\"g\"],\"weather\":\"mission-default\"}"
+                  ]
+                }
+              ]
+            },
+            {
+              "file": "game/tests/continuous-flight.test.mjs",
+              "fixtures": [
+                {
+                  "builds": 0,
+                  "captures": 0,
+                  "hits": 0,
+                  "preparationMs": 0,
+                  "scenes": []
+                },
+                {
+                  "builds": 0,
+                  "captures": 2,
+                  "hits": 2,
+                  "preparationMs": 0,
+                  "scenes": [
+                    "{\"aircraft\":\"a320\",\"destinationTowerVoice\":\"g\",\"driver\":\"pilotInput/skip-false\",\"dt\":0.02,\"faults\":\"none\",\"levelId\":\"lga-jfk\",\"pilotVoice\":\"e\",\"runway\":\"mission-default\",\"scenario\":\"continuous-short-skip-v1\",\"seed\":\"mission-default\",\"towerVoice\":\"g\",\"weather\":\"mission-default\"}",
+                    "{\"aircraft\":\"a320\",\"destinationTowerVoice\":\"g\",\"driver\":\"pilotInput/skip-false\",\"dt\":0.02,\"faults\":\"none\",\"levelId\":\"pkx-hgh\",\"pilotVoice\":\"e\",\"runway\":\"mission-default\",\"scenario\":\"continuous-enroute-50km-v1\",\"seed\":\"mission-default\",\"towerVoice\":\"g\",\"weather\":\"mission-default\"}"
+                  ]
+                }
+              ]
+            },
+            {
+              "file": "game/tests/airline.test.mjs",
+              "fixtures": [
+                {
+                  "builds": 0,
+                  "captures": 2,
+                  "hits": 3,
+                  "preparationMs": 0,
+                  "scenes": [
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"g\",\"levelId\":\"pkx-hgh\",\"pilotVoice\":\"e\",\"towerVoice\":\"g\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}",
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"g\",\"levelId\":\"hgh-pkx\",\"pilotVoice\":\"e\",\"towerVoice\":\"g\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}"
+                  ]
+                }
+              ]
+            },
+            {
+              "file": "game/tests/pilot-voices.test.mjs",
+              "fixtures": [
+                {
+                  "builds": 5,
+                  "captures": 5,
+                  "hits": 3,
+                  "preparationMs": 5271.36923,
+                  "scenes": [
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"g\",\"levelId\":\"kix-pkx\",\"pilotVoice\":\"e\",\"towerVoice\":\"g\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}",
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"j\",\"levelId\":\"kix-pkx\",\"pilotVoice\":\"g\",\"towerVoice\":\"h\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}",
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"j\",\"levelId\":\"kix-pkx\",\"pilotVoice\":\"h\",\"towerVoice\":\"j\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}",
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"e\",\"levelId\":\"kix-pkx\",\"pilotVoice\":\"j\",\"towerVoice\":\"xiaoxiao\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}",
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"e\",\"levelId\":\"kix-pkx\",\"pilotVoice\":\"xiaoxiao\",\"towerVoice\":\"e\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "resourceValidation": {
+        "before": {
+          "countKind": "derived exactly from original asset-store CLI loops; excludes independent semantic checks",
+          "logicalRecords": 14066,
+          "uniqueContents": 13512,
+          "assetStoreSHA256Executions": 54602,
+          "bytesHashed": 6716971360
+        },
+        "after": [
+          {
+            "countKind": "instrumented run-local context plus verified transport streams; excludes independent semantic checks",
+            "paths": 69222,
+            "hashes": 13536,
+            "bytes": 1715177132,
+            "hits": 28662,
+            "transportHashes": 13512,
+            "transportBytes": 1676772862,
+            "totalAssetStoreSHA256Executions": 27048
+          },
+          {
+            "countKind": "instrumented run-local context plus verified transport streams; excludes independent semantic checks",
+            "paths": 69222,
+            "hashes": 13536,
+            "bytes": 1715177132,
+            "hits": 28662,
+            "transportHashes": 13512,
+            "transportBytes": 1676772862,
+            "totalAssetStoreSHA256Executions": 27048
+          },
+          {
+            "countKind": "instrumented run-local context plus verified transport streams; excludes independent semantic checks",
+            "paths": 69222,
+            "hashes": 13536,
+            "bytes": 1715177132,
+            "hits": 28662,
+            "transportHashes": 13512,
+            "transportBytes": 1676772862,
+            "totalAssetStoreSHA256Executions": 27048
+          }
+        ]
+      },
+      "aggregateMemory": {
+        "measure": "sum of process RSS in active benchmark tree; shared mappings may be counted multiple times",
+        "intervalSeconds": 0.5,
+        "beforePeakRssKiB": 3921592,
+        "afterPeakRssKiB": 4530156
+      },
+      "totalCPU": {
+        "beforeSeconds": 2074.45,
+        "afterSeconds": 2077.22,
+        "measure": "GNU time user+system CPU, including children; before sums original command stages, after uses the complete release process. CPU work is approximately flat; wall-clock gains include scheduling and reduced repeated preparation. All added guards/tooling are inside the measured release."
+      }
+    },
+    "warm": {
+      "runs": {
+        "before": 3,
+        "after": 3
+      },
+      "beforeReleaseSeconds": 1026.671,
+      "afterReleaseSeconds": 911.892,
+      "releaseReductionPercent": 11.18,
+      "daily": {
+        "beforeFlightSeconds": 907.662,
+        "afterQuickSeconds": 6.827,
+        "afterCommsDomainSeconds": 37.027,
+        "note": "Quick/domain are explicitly scoped daily checks; full release preserves the original matrix."
+      },
+      "beforeStages": {
+        "download": 9.443,
+        "python": 0.125,
+        "oss-tooling": 1.319,
+        "test:flight-01": 9.399,
+        "test:flight-02": 0.112,
+        "test:flight-03": 1.3,
+        "test:flight-04": 1.575,
+        "test:flight-05": 1.919,
+        "test:flight-06": 0.157,
+        "test:flight-07": 0.082,
+        "test:flight-08": 0.063,
+        "test:flight-09": 0.114,
+        "test:flight-10": 0.09,
+        "test:flight-11": 1.305,
+        "test:flight-12": 0.052,
+        "test:flight-13": 3.734,
+        "test:flight-14": 0.888,
+        "test:flight-15": 0.088,
+        "test:flight-16": 0.064,
+        "test:flight-17": 0.288,
+        "test:flight-18": 886.57,
+        "build-01": 9.366,
+        "build-02": 0.109,
+        "build-03": 1.325,
+        "build-04": 1.524,
+        "build-05": 1.959,
+        "build-06": 0.151,
+        "build-07": 0.089,
+        "build-08": 0.06,
+        "build-09": 0.114,
+        "build-10": 0.093,
+        "build-11": 1.336,
+        "build-12": 0.049,
+        "build-13": 3.751,
+        "build-14": 0.88,
+        "build-15": 0.094,
+        "build-16": 0.072,
+        "build-17": 0.281,
+        "build-18": 0.064,
+        "build-19": 1.666,
+        "build-20": 0.719,
+        "build-21": 0.343,
+        "build-22": 0.173,
+        "build-23": 1.624,
+        "build-24": 0.773,
+        "build-25": 0.347,
+        "build-26": 0.368,
+        "build-27": 0.095,
+        "build-28": 0.846,
+        "build-29": 1.998,
+        "build-30": 22.008,
+        "build-31": 7.905,
+        "build-32": 24.005,
+        "build-33": 0.052,
+        "sites": 0.187,
+        "pages": 24.196
+      },
+      "afterStages": {
+        "assets": 19.237,
+        "ops/build-nyc-region-metadata.mjs": 0.056,
+        "ops/build-cockpit-fcu-frame.mjs": 0.071,
+        "ops/build-lax-city-layout.mjs": 1.634,
+        "ops/build-shot-anchors.mjs": 0.728,
+        "game/scripts/prepare-map-sources.mjs": 0.111,
+        "ops/check-aircraft-liveries.mjs": 0.119,
+        "ops/check-pilot-voices.mjs": 1.332,
+        "ops/check-radio-phrases.mjs": 1.567,
+        "ops/check-runway-radio.mjs": 1.937,
+        "ops/check-us1549.mjs": 0.154,
+        "ops/check-qf32.mjs": 0.087,
+        "ops/check-af447-assets.mjs": 0.068,
+        "ops/check-sichuan.mjs": 0.121,
+        "ops/check-sichuan-scenery.mjs": 0.099,
+        "ops/check-us1549-water.mjs": 1.321,
+        "ops/check-nyc-region.mjs": 3.799,
+        "ops/check-lga-data.mjs": 0.902,
+        "ops/check-rescue-audio.mjs": 0.092,
+        "ops/check-history-opening.mjs": 0.071,
+        "ops/check-failure-audio.mjs": 0.292,
+        "ops/check-xiaoshan-city-data.mjs": 0.341,
+        "ops/check-changi-city-data.mjs": 0.185,
+        "ops/check-jfk-city-data.mjs": 1.631,
+        "ops/check-kansai-city-data.mjs": 0.783,
+        "ops/check-daxing-city-data.mjs": 0.343,
+        "ops/check-shuangliu-city-data.mjs": 0.369,
+        "ops/check-woodlands.mjs": 0.858,
+        "ops/check-road-traffic.mjs": 2.009,
+        "ops/check-regional-traffic.mjs": 21.922,
+        "tests": 788.305,
+        "python": 0.126,
+        "tooling": 5.321,
+        "assets-final": 2.233,
+        "build-oss": 23.407,
+        "sites-oss": 0.653,
+        "build-pages": 23.324,
+        "sites-pages": 0.55,
+        "asset-identity-exit": 2.053
+      },
+      "beforePeakRssKiB": 2917872,
+      "afterPeakRssKiB": 3061760,
+      "assetMetrics": [
+        {
+          "paths": 55710,
+          "hashes": 13536,
+          "bytes": 1715177132,
+          "hits": 42174
+        },
+        {
+          "paths": 55710,
+          "hashes": 13536,
+          "bytes": 1715177132,
+          "hits": 42174
+        },
+        {
+          "paths": 55710,
+          "hashes": 13536,
+          "bytes": 1715177132,
+          "hits": 42174
+        }
+      ],
+      "taskExecutionCounts": [
+        {
+          "assets": 1,
+          "ops/build-nyc-region-metadata.mjs": 1,
+          "ops/build-cockpit-fcu-frame.mjs": 1,
+          "ops/build-lax-city-layout.mjs": 1,
+          "ops/build-shot-anchors.mjs": 1,
+          "game/scripts/prepare-map-sources.mjs": 1,
+          "ops/check-aircraft-liveries.mjs": 1,
+          "ops/check-pilot-voices.mjs": 1,
+          "ops/check-radio-phrases.mjs": 1,
+          "ops/check-runway-radio.mjs": 1,
+          "ops/check-us1549.mjs": 1,
+          "ops/check-qf32.mjs": 1,
+          "ops/check-af447-assets.mjs": 1,
+          "ops/check-sichuan.mjs": 1,
+          "ops/check-sichuan-scenery.mjs": 1,
+          "ops/check-us1549-water.mjs": 1,
+          "ops/check-nyc-region.mjs": 1,
+          "ops/check-lga-data.mjs": 1,
+          "ops/check-rescue-audio.mjs": 1,
+          "ops/check-history-opening.mjs": 1,
+          "ops/check-failure-audio.mjs": 1,
+          "ops/check-xiaoshan-city-data.mjs": 1,
+          "ops/check-changi-city-data.mjs": 1,
+          "ops/check-jfk-city-data.mjs": 1,
+          "ops/check-kansai-city-data.mjs": 1,
+          "ops/check-daxing-city-data.mjs": 1,
+          "ops/check-shuangliu-city-data.mjs": 1,
+          "ops/check-woodlands.mjs": 1,
+          "ops/check-road-traffic.mjs": 1,
+          "ops/check-regional-traffic.mjs": 1,
+          "tests": 1,
+          "python": 1,
+          "tooling": 1,
+          "assets-final": 1,
+          "build-oss": 1,
+          "sites-oss": 1,
+          "build-pages": 1,
+          "sites-pages": 1
+        },
+        {
+          "assets": 1,
+          "ops/build-nyc-region-metadata.mjs": 1,
+          "ops/build-cockpit-fcu-frame.mjs": 1,
+          "ops/build-lax-city-layout.mjs": 1,
+          "ops/build-shot-anchors.mjs": 1,
+          "game/scripts/prepare-map-sources.mjs": 1,
+          "ops/check-aircraft-liveries.mjs": 1,
+          "ops/check-pilot-voices.mjs": 1,
+          "ops/check-radio-phrases.mjs": 1,
+          "ops/check-runway-radio.mjs": 1,
+          "ops/check-us1549.mjs": 1,
+          "ops/check-qf32.mjs": 1,
+          "ops/check-af447-assets.mjs": 1,
+          "ops/check-sichuan.mjs": 1,
+          "ops/check-sichuan-scenery.mjs": 1,
+          "ops/check-us1549-water.mjs": 1,
+          "ops/check-nyc-region.mjs": 1,
+          "ops/check-lga-data.mjs": 1,
+          "ops/check-rescue-audio.mjs": 1,
+          "ops/check-history-opening.mjs": 1,
+          "ops/check-failure-audio.mjs": 1,
+          "ops/check-xiaoshan-city-data.mjs": 1,
+          "ops/check-changi-city-data.mjs": 1,
+          "ops/check-jfk-city-data.mjs": 1,
+          "ops/check-kansai-city-data.mjs": 1,
+          "ops/check-daxing-city-data.mjs": 1,
+          "ops/check-shuangliu-city-data.mjs": 1,
+          "ops/check-woodlands.mjs": 1,
+          "ops/check-road-traffic.mjs": 1,
+          "ops/check-regional-traffic.mjs": 1,
+          "tests": 1,
+          "python": 1,
+          "tooling": 1,
+          "assets-final": 1,
+          "build-oss": 1,
+          "sites-oss": 1,
+          "build-pages": 1,
+          "sites-pages": 1
+        },
+        {
+          "assets": 1,
+          "ops/build-nyc-region-metadata.mjs": 1,
+          "ops/build-cockpit-fcu-frame.mjs": 1,
+          "ops/build-lax-city-layout.mjs": 1,
+          "ops/build-shot-anchors.mjs": 1,
+          "game/scripts/prepare-map-sources.mjs": 1,
+          "ops/check-aircraft-liveries.mjs": 1,
+          "ops/check-pilot-voices.mjs": 1,
+          "ops/check-radio-phrases.mjs": 1,
+          "ops/check-runway-radio.mjs": 1,
+          "ops/check-us1549.mjs": 1,
+          "ops/check-qf32.mjs": 1,
+          "ops/check-af447-assets.mjs": 1,
+          "ops/check-sichuan.mjs": 1,
+          "ops/check-sichuan-scenery.mjs": 1,
+          "ops/check-us1549-water.mjs": 1,
+          "ops/check-nyc-region.mjs": 1,
+          "ops/check-lga-data.mjs": 1,
+          "ops/check-rescue-audio.mjs": 1,
+          "ops/check-history-opening.mjs": 1,
+          "ops/check-failure-audio.mjs": 1,
+          "ops/check-xiaoshan-city-data.mjs": 1,
+          "ops/check-changi-city-data.mjs": 1,
+          "ops/check-jfk-city-data.mjs": 1,
+          "ops/check-kansai-city-data.mjs": 1,
+          "ops/check-daxing-city-data.mjs": 1,
+          "ops/check-shuangliu-city-data.mjs": 1,
+          "ops/check-woodlands.mjs": 1,
+          "ops/check-road-traffic.mjs": 1,
+          "ops/check-regional-traffic.mjs": 1,
+          "tests": 1,
+          "python": 1,
+          "tooling": 1,
+          "assets-final": 1,
+          "build-oss": 1,
+          "sites-oss": 1,
+          "build-pages": 1,
+          "sites-pages": 1
+        }
+      ],
+      "slowestCasesBefore": [
+        {
+          "file": "game/tests/qf32.test.mjs",
+          "name": "historical and all three authored random groups can complete through actual integrated flight",
+          "milliseconds": 28413.909,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/road-traffic.test.mjs",
+          "name": "LAX departure and landing remain physically clear with actual bridge and vehicle contacts installed",
+          "milliseconds": 21766.592,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/continuous-flight.test.mjs",
+          "name": "pkx-hgh: physical takeoff, uninterrupted flight, genuine approach gates, landing and parking require no cruise skip",
+          "milliseconds": 19140.468,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/lga-city.test.mjs",
+          "name": "lga-landing completes with the real shared NYC building and tree contacts active",
+          "milliseconds": 15619.134,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/airport-traffic.test.mjs",
+          "name": "xiaoshan: source-aligned roads, stable regional traffic and physical takeoff/landing remain clear",
+          "milliseconds": 14863.647,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/airport-traffic.test.mjs",
+          "name": "jfk: source-aligned roads, stable regional traffic and physical takeoff/landing remain clear",
+          "milliseconds": 13596.374,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/lax-city.test.mjs",
+          "name": "continuous city pack has complete unsampled source coverage, stable heights/colours and verified compact data",
+          "milliseconds": 12520.391,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/jfk-city.test.mjs",
+          "name": "JFK includes full regional NY/NJ source coverage, actual high-rise heights and courtyard topology",
+          "milliseconds": 12347.823,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/airline-aircraft.test.mjs",
+          "name": "a380: sin-kix preserves identity across full departure, explicit cruise cut, landing and parking",
+          "milliseconds": 11885.55,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/lax-city.test.mjs",
+          "name": "dense-city installation preserves actual LAX takeoff and landing and releases queued chunks on airport switch",
+          "milliseconds": 10600.504,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/replay.test.mjs",
+          "name": "JFK to Daxing retains all flight milestones after 0 arrival-taxi retries",
+          "milliseconds": 10025.307,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/shanghai.test.mjs",
+          "name": "pvg-sha: real continuous low-altitude transfer",
+          "milliseconds": 9923.329,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/sichuan-balance.test.mjs",
+          "name": "normal full-range random physiology supports both no-mask paths with no blackout 55",
+          "milliseconds": 9180.154,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/journey.test.mjs",
+          "name": "shuangliu: physical landing, runway exit and full manual taxi finish at its actual stand",
+          "milliseconds": 9060.374,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/lga.test.mjs",
+          "name": "lga-ctu completes by integrated flight controls",
+          "milliseconds": 8951.226,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/jfk-city.test.mjs",
+          "name": "JFK middle/far models prepare before ready and camera reversals/revisits retain their identities",
+          "milliseconds": 8664.53,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/replay.test.mjs",
+          "name": "JFK to Daxing retains all flight milestones after 2 arrival-taxi retries",
+          "milliseconds": 8645.02,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/airport-traffic.test.mjs",
+          "name": "changi: source-aligned roads, stable regional traffic and physical takeoff/landing remain clear",
+          "milliseconds": 8584.703,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/sichuan-balance.test.mjs",
+          "name": "normal full-range random physiology supports both no-mask paths with no blackout 2026",
+          "milliseconds": 8531.346,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/replay.test.mjs",
+          "name": "JFK to Daxing retains all flight milestones after 1 arrival-taxi retries",
+          "milliseconds": 8354.268,
+          "samples": 3
+        }
+      ],
+      "slowestCasesAfter": [
+        {
+          "file": "game/tests/qf32.test.mjs",
+          "name": "historical and all three authored random groups can complete through actual integrated flight",
+          "milliseconds": 29461.614,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/continuous-flight.test.mjs",
+          "name": "pkx-hgh: physical takeoff, uninterrupted flight, genuine approach gates, landing and parking require no cruise skip",
+          "milliseconds": 19652.087,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/road-traffic.test.mjs",
+          "name": "LAX departure and landing remain physically clear with actual bridge and vehicle contacts installed",
+          "milliseconds": 19428.835,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/lga-city.test.mjs",
+          "name": "lga-landing completes with the real shared NYC building and tree contacts active",
+          "milliseconds": 15886.926,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/airport-traffic.test.mjs",
+          "name": "xiaoshan: source-aligned roads, stable regional traffic and physical takeoff/landing remain clear",
+          "milliseconds": 15572.504,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/airport-traffic.test.mjs",
+          "name": "jfk: source-aligned roads, stable regional traffic and physical takeoff/landing remain clear",
+          "milliseconds": 15429.236,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/jfk-city.test.mjs",
+          "name": "JFK includes full regional NY/NJ source coverage, actual high-rise heights and courtyard topology",
+          "milliseconds": 13372.561,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/lax-city.test.mjs",
+          "name": "continuous city pack has complete unsampled source coverage, stable heights/colours and verified compact data",
+          "milliseconds": 13313.472,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/lax-city.test.mjs",
+          "name": "dense-city installation preserves actual LAX takeoff and landing and releases queued chunks on airport switch",
+          "milliseconds": 11017.399,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/airline-aircraft.test.mjs",
+          "name": "a380: sin-kix preserves identity across full departure, explicit cruise cut, landing and parking",
+          "milliseconds": 10424.169,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/sichuan-balance.test.mjs",
+          "name": "normal full-range random physiology supports both no-mask paths with no blackout 55",
+          "milliseconds": 10263.737,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/jfk-city.test.mjs",
+          "name": "JFK middle/far models prepare before ready and camera reversals/revisits retain their identities",
+          "milliseconds": 10161.624,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/airport-traffic.test.mjs",
+          "name": "changi: source-aligned roads, stable regional traffic and physical takeoff/landing remain clear",
+          "milliseconds": 9909.422,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/replay.test.mjs",
+          "name": "JFK to Daxing retains all flight milestones after 0 arrival-taxi retries",
+          "milliseconds": 9813.583,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/replay.test.mjs",
+          "name": "JFK to Daxing retains all flight milestones after 1 arrival-taxi retries",
+          "milliseconds": 9775.273,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/shanghai.test.mjs",
+          "name": "pvg-sha: real continuous low-altitude transfer",
+          "milliseconds": 9681.802,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/replay.test.mjs",
+          "name": "JFK to Daxing retains all flight milestones after 2 arrival-taxi retries",
+          "milliseconds": 9325.786,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/jfk-city.test.mjs",
+          "name": "JFK takeoff and configured landing still complete with the full real city contact index active",
+          "milliseconds": 8866.429,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/sichuan-balance.test.mjs",
+          "name": "normal full-range random physiology supports both no-mask paths with no blackout 2026",
+          "milliseconds": 8801.355,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/shanghai.test.mjs",
+          "name": "sha-pvg: real continuous low-altitude transfer",
+          "milliseconds": 8661.853,
+          "samples": 3
+        }
+      ],
+      "slowestFilesBefore": [
+        {
+          "file": "game/tests/world-airports.test.mjs",
+          "milliseconds": 251618.851,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/airline-aircraft.test.mjs",
+          "milliseconds": 135539.413,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/auto-cruise.test.mjs",
+          "milliseconds": 117823.915,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/lga.test.mjs",
+          "milliseconds": 113496.74,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/shanghai.test.mjs",
+          "milliseconds": 100773.052,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/journey.test.mjs",
+          "milliseconds": 84387.091,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/airport-traffic.test.mjs",
+          "milliseconds": 51459.579,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/lax-city.test.mjs",
+          "milliseconds": 38451.332,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/continuous-flight.test.mjs",
+          "milliseconds": 36972.872,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/jfk-city.test.mjs",
+          "milliseconds": 36426.265,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/qf32.test.mjs",
+          "milliseconds": 30724.457,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/replay.test.mjs",
+          "milliseconds": 30174.621,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/road-traffic.test.mjs",
+          "milliseconds": 26007.394,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/airline.test.mjs",
+          "milliseconds": 25741.27,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/woodlands.test.mjs",
+          "milliseconds": 25190.83,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/changi.test.mjs",
+          "milliseconds": 23948.701,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/levels.test.mjs",
+          "milliseconds": 22854.484,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/sichuan.test.mjs",
+          "milliseconds": 22813.921,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/lga-city.test.mjs",
+          "milliseconds": 20958.931,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/stall-recovery.test.mjs",
+          "milliseconds": 20409.985,
+          "samples": 3
+        }
+      ],
+      "slowestFilesAfter": [
+        {
+          "file": "game/tests/world-airports.test.mjs",
+          "milliseconds": 274378.072,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/airline-aircraft.test.mjs",
+          "milliseconds": 128419.384,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/auto-cruise.test.mjs",
+          "milliseconds": 123634.805,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/lga.test.mjs",
+          "milliseconds": 107971.244,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/shanghai.test.mjs",
+          "milliseconds": 102685.003,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/journey.test.mjs",
+          "milliseconds": 70112.176,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/airport-traffic.test.mjs",
+          "milliseconds": 54933.765,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/jfk-city.test.mjs",
+          "milliseconds": 41030.632,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/lax-city.test.mjs",
+          "milliseconds": 40650.56,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/continuous-flight.test.mjs",
+          "milliseconds": 34738.383,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/replay.test.mjs",
+          "milliseconds": 32707.608,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/qf32.test.mjs",
+          "milliseconds": 32227.69,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/woodlands.test.mjs",
+          "milliseconds": 25151.797,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/changi.test.mjs",
+          "milliseconds": 25026.187,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/airline.test.mjs",
+          "milliseconds": 24163.569,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/road-traffic.test.mjs",
+          "milliseconds": 23732.852,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/levels.test.mjs",
+          "milliseconds": 22699.054,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/sichuan.test.mjs",
+          "milliseconds": 22422.298,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/lga-city.test.mjs",
+          "milliseconds": 21190.052,
+          "samples": 3
+        },
+        {
+          "file": "game/tests/sichuan-balance.test.mjs",
+          "milliseconds": 20416.517,
+          "samples": 3
+        }
+      ],
+      "sceneReuse": [
+        {
+          "repeat": 1,
+          "workers": [
+            {
+              "file": "game/tests/journey.test.mjs",
+              "fixtures": [
+                {
+                  "builds": 0,
+                  "captures": 0,
+                  "hits": 0,
+                  "preparationMs": 0,
+                  "scenes": []
+                },
+                {
+                  "builds": 0,
+                  "captures": 1,
+                  "hits": 2,
+                  "preparationMs": 0,
+                  "scenes": [
+                    "{\"aircraft\":\"a320\",\"driver\":\"pilotInput/skip-true\",\"dt\":0.02,\"faults\":\"none\",\"runway\":\"mission-default\",\"scenario\":\"pkx-hgh-first-arrival-v1\",\"seed\":\"mission-default\",\"voices\":[\"e\",\"g\",\"g\"],\"weather\":\"mission-default\"}"
+                  ]
+                }
+              ]
+            },
+            {
+              "file": "game/tests/continuous-flight.test.mjs",
+              "fixtures": [
+                {
+                  "builds": 0,
+                  "captures": 0,
+                  "hits": 0,
+                  "preparationMs": 0,
+                  "scenes": []
+                },
+                {
+                  "builds": 0,
+                  "captures": 2,
+                  "hits": 2,
+                  "preparationMs": 0,
+                  "scenes": [
+                    "{\"aircraft\":\"a320\",\"destinationTowerVoice\":\"g\",\"driver\":\"pilotInput/skip-false\",\"dt\":0.02,\"faults\":\"none\",\"levelId\":\"lga-jfk\",\"pilotVoice\":\"e\",\"runway\":\"mission-default\",\"scenario\":\"continuous-short-skip-v1\",\"seed\":\"mission-default\",\"towerVoice\":\"g\",\"weather\":\"mission-default\"}",
+                    "{\"aircraft\":\"a320\",\"destinationTowerVoice\":\"g\",\"driver\":\"pilotInput/skip-false\",\"dt\":0.02,\"faults\":\"none\",\"levelId\":\"pkx-hgh\",\"pilotVoice\":\"e\",\"runway\":\"mission-default\",\"scenario\":\"continuous-enroute-50km-v1\",\"seed\":\"mission-default\",\"towerVoice\":\"g\",\"weather\":\"mission-default\"}"
+                  ]
+                }
+              ]
+            },
+            {
+              "file": "game/tests/airline.test.mjs",
+              "fixtures": [
+                {
+                  "builds": 0,
+                  "captures": 2,
+                  "hits": 3,
+                  "preparationMs": 0,
+                  "scenes": [
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"g\",\"levelId\":\"pkx-hgh\",\"pilotVoice\":\"e\",\"towerVoice\":\"g\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}",
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"g\",\"levelId\":\"hgh-pkx\",\"pilotVoice\":\"e\",\"towerVoice\":\"g\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}"
+                  ]
+                }
+              ]
+            },
+            {
+              "file": "game/tests/pilot-voices.test.mjs",
+              "fixtures": [
+                {
+                  "builds": 5,
+                  "captures": 5,
+                  "hits": 3,
+                  "preparationMs": 5371.751360999999,
+                  "scenes": [
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"g\",\"levelId\":\"kix-pkx\",\"pilotVoice\":\"e\",\"towerVoice\":\"g\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}",
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"j\",\"levelId\":\"kix-pkx\",\"pilotVoice\":\"g\",\"towerVoice\":\"h\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}",
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"j\",\"levelId\":\"kix-pkx\",\"pilotVoice\":\"h\",\"towerVoice\":\"j\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}",
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"e\",\"levelId\":\"kix-pkx\",\"pilotVoice\":\"j\",\"towerVoice\":\"xiaoxiao\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}",
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"e\",\"levelId\":\"kix-pkx\",\"pilotVoice\":\"xiaoxiao\",\"towerVoice\":\"e\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "repeat": 2,
+          "workers": [
+            {
+              "file": "game/tests/journey.test.mjs",
+              "fixtures": [
+                {
+                  "builds": 0,
+                  "captures": 0,
+                  "hits": 0,
+                  "preparationMs": 0,
+                  "scenes": []
+                },
+                {
+                  "builds": 0,
+                  "captures": 1,
+                  "hits": 2,
+                  "preparationMs": 0,
+                  "scenes": [
+                    "{\"aircraft\":\"a320\",\"driver\":\"pilotInput/skip-true\",\"dt\":0.02,\"faults\":\"none\",\"runway\":\"mission-default\",\"scenario\":\"pkx-hgh-first-arrival-v1\",\"seed\":\"mission-default\",\"voices\":[\"e\",\"g\",\"g\"],\"weather\":\"mission-default\"}"
+                  ]
+                }
+              ]
+            },
+            {
+              "file": "game/tests/continuous-flight.test.mjs",
+              "fixtures": [
+                {
+                  "builds": 0,
+                  "captures": 0,
+                  "hits": 0,
+                  "preparationMs": 0,
+                  "scenes": []
+                },
+                {
+                  "builds": 0,
+                  "captures": 2,
+                  "hits": 2,
+                  "preparationMs": 0,
+                  "scenes": [
+                    "{\"aircraft\":\"a320\",\"destinationTowerVoice\":\"g\",\"driver\":\"pilotInput/skip-false\",\"dt\":0.02,\"faults\":\"none\",\"levelId\":\"lga-jfk\",\"pilotVoice\":\"e\",\"runway\":\"mission-default\",\"scenario\":\"continuous-short-skip-v1\",\"seed\":\"mission-default\",\"towerVoice\":\"g\",\"weather\":\"mission-default\"}",
+                    "{\"aircraft\":\"a320\",\"destinationTowerVoice\":\"g\",\"driver\":\"pilotInput/skip-false\",\"dt\":0.02,\"faults\":\"none\",\"levelId\":\"pkx-hgh\",\"pilotVoice\":\"e\",\"runway\":\"mission-default\",\"scenario\":\"continuous-enroute-50km-v1\",\"seed\":\"mission-default\",\"towerVoice\":\"g\",\"weather\":\"mission-default\"}"
+                  ]
+                }
+              ]
+            },
+            {
+              "file": "game/tests/airline.test.mjs",
+              "fixtures": [
+                {
+                  "builds": 0,
+                  "captures": 2,
+                  "hits": 3,
+                  "preparationMs": 0,
+                  "scenes": [
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"g\",\"levelId\":\"pkx-hgh\",\"pilotVoice\":\"e\",\"towerVoice\":\"g\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}",
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"g\",\"levelId\":\"hgh-pkx\",\"pilotVoice\":\"e\",\"towerVoice\":\"g\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}"
+                  ]
+                }
+              ]
+            },
+            {
+              "file": "game/tests/pilot-voices.test.mjs",
+              "fixtures": [
+                {
+                  "builds": 5,
+                  "captures": 5,
+                  "hits": 3,
+                  "preparationMs": 5042.803094000001,
+                  "scenes": [
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"g\",\"levelId\":\"kix-pkx\",\"pilotVoice\":\"e\",\"towerVoice\":\"g\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}",
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"j\",\"levelId\":\"kix-pkx\",\"pilotVoice\":\"g\",\"towerVoice\":\"h\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}",
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"j\",\"levelId\":\"kix-pkx\",\"pilotVoice\":\"h\",\"towerVoice\":\"j\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}",
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"e\",\"levelId\":\"kix-pkx\",\"pilotVoice\":\"j\",\"towerVoice\":\"xiaoxiao\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}",
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"e\",\"levelId\":\"kix-pkx\",\"pilotVoice\":\"xiaoxiao\",\"towerVoice\":\"e\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "repeat": 3,
+          "workers": [
+            {
+              "file": "game/tests/journey.test.mjs",
+              "fixtures": [
+                {
+                  "builds": 0,
+                  "captures": 0,
+                  "hits": 0,
+                  "preparationMs": 0,
+                  "scenes": []
+                },
+                {
+                  "builds": 0,
+                  "captures": 1,
+                  "hits": 2,
+                  "preparationMs": 0,
+                  "scenes": [
+                    "{\"aircraft\":\"a320\",\"driver\":\"pilotInput/skip-true\",\"dt\":0.02,\"faults\":\"none\",\"runway\":\"mission-default\",\"scenario\":\"pkx-hgh-first-arrival-v1\",\"seed\":\"mission-default\",\"voices\":[\"e\",\"g\",\"g\"],\"weather\":\"mission-default\"}"
+                  ]
+                }
+              ]
+            },
+            {
+              "file": "game/tests/continuous-flight.test.mjs",
+              "fixtures": [
+                {
+                  "builds": 0,
+                  "captures": 0,
+                  "hits": 0,
+                  "preparationMs": 0,
+                  "scenes": []
+                },
+                {
+                  "builds": 0,
+                  "captures": 2,
+                  "hits": 2,
+                  "preparationMs": 0,
+                  "scenes": [
+                    "{\"aircraft\":\"a320\",\"destinationTowerVoice\":\"g\",\"driver\":\"pilotInput/skip-false\",\"dt\":0.02,\"faults\":\"none\",\"levelId\":\"lga-jfk\",\"pilotVoice\":\"e\",\"runway\":\"mission-default\",\"scenario\":\"continuous-short-skip-v1\",\"seed\":\"mission-default\",\"towerVoice\":\"g\",\"weather\":\"mission-default\"}",
+                    "{\"aircraft\":\"a320\",\"destinationTowerVoice\":\"g\",\"driver\":\"pilotInput/skip-false\",\"dt\":0.02,\"faults\":\"none\",\"levelId\":\"pkx-hgh\",\"pilotVoice\":\"e\",\"runway\":\"mission-default\",\"scenario\":\"continuous-enroute-50km-v1\",\"seed\":\"mission-default\",\"towerVoice\":\"g\",\"weather\":\"mission-default\"}"
+                  ]
+                }
+              ]
+            },
+            {
+              "file": "game/tests/airline.test.mjs",
+              "fixtures": [
+                {
+                  "builds": 0,
+                  "captures": 2,
+                  "hits": 3,
+                  "preparationMs": 0,
+                  "scenes": [
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"g\",\"levelId\":\"pkx-hgh\",\"pilotVoice\":\"e\",\"towerVoice\":\"g\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}",
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"g\",\"levelId\":\"hgh-pkx\",\"pilotVoice\":\"e\",\"towerVoice\":\"g\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}"
+                  ]
+                }
+              ]
+            },
+            {
+              "file": "game/tests/pilot-voices.test.mjs",
+              "fixtures": [
+                {
+                  "builds": 5,
+                  "captures": 5,
+                  "hits": 3,
+                  "preparationMs": 5155.606480999999,
+                  "scenes": [
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"g\",\"levelId\":\"kix-pkx\",\"pilotVoice\":\"e\",\"towerVoice\":\"g\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}",
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"j\",\"levelId\":\"kix-pkx\",\"pilotVoice\":\"g\",\"towerVoice\":\"h\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}",
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"j\",\"levelId\":\"kix-pkx\",\"pilotVoice\":\"h\",\"towerVoice\":\"j\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}",
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"e\",\"levelId\":\"kix-pkx\",\"pilotVoice\":\"j\",\"towerVoice\":\"xiaoxiao\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}",
+                    "{\"driver\":\"pilotInput-v1/skip-true\",\"dt\":0.02,\"faults\":\"mission-default\",\"language\":\"zh\",\"maxTicks\":75000,\"options\":{\"destinationTowerVoice\":\"e\",\"levelId\":\"kix-pkx\",\"pilotVoice\":\"xiaoxiao\",\"towerVoice\":\"e\"},\"scenario\":\"eligible-cruise-v1\",\"seed\":\"mission-default\",\"weather\":\"mission-default\"}"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "resourceValidation": {
+        "before": {
+          "countKind": "derived exactly from original asset-store CLI loops; excludes independent semantic checks",
+          "logicalRecords": 14066,
+          "uniqueContents": 13512,
+          "assetStoreSHA256Executions": 54602,
+          "bytesHashed": 6716971360
+        },
+        "after": [
+          {
+            "countKind": "instrumented run-local context plus verified transport streams; excludes independent semantic checks",
+            "paths": 55710,
+            "hashes": 13536,
+            "bytes": 1715177132,
+            "hits": 42174,
+            "transportHashes": 0,
+            "transportBytes": 0,
+            "totalAssetStoreSHA256Executions": 13536
+          },
+          {
+            "countKind": "instrumented run-local context plus verified transport streams; excludes independent semantic checks",
+            "paths": 55710,
+            "hashes": 13536,
+            "bytes": 1715177132,
+            "hits": 42174,
+            "transportHashes": 0,
+            "transportBytes": 0,
+            "totalAssetStoreSHA256Executions": 13536
+          },
+          {
+            "countKind": "instrumented run-local context plus verified transport streams; excludes independent semantic checks",
+            "paths": 55710,
+            "hashes": 13536,
+            "bytes": 1715177132,
+            "hits": 42174,
+            "transportHashes": 0,
+            "transportBytes": 0,
+            "totalAssetStoreSHA256Executions": 13536
+          }
+        ]
+      },
+      "aggregateMemory": {
+        "measure": "sum of process RSS in active benchmark tree; shared mappings may be counted multiple times",
+        "intervalSeconds": 0.5,
+        "beforePeakRssKiB": 3803264,
+        "afterPeakRssKiB": 4684216
+      },
+      "totalCPU": {
+        "beforeSeconds": 2015.53,
+        "afterSeconds": 2008.73,
+        "measure": "GNU time user+system CPU, including children; before sums original command stages, after uses the complete release process. CPU work is approximately flat; wall-clock gains include scheduling and reduced repeated preparation. All added guards/tooling are inside the measured release."
+      }
+    }
+  },
+  "rawReports": {
+    "before": "qa/testing/comparison/before/report.json",
+    "after": "qa/testing/comparison/after/report.json"
+  },
+  "limitations": [
+    "Resource cache cold means benchmark-owned byte objects and materialized paths were absent; kernel filesystem caches were not forcibly dropped.",
+    "Aggregate memory samples sum per-process RSS and may double-count shared mappings; per-stage GNU time retains exact maximum child RSS.",
+    "Before stage commands are the frozen original package scripts; after includes inventory/selector/isolation/tooling checks and validates both preserved hosting artifacts."
+  ],
+  "machine": {
+    "recordedUTC": "2026-12-11T21:30:35Z",
+    "machineTokenSHA256": "9df2bfa235d64266af0f14186e97eba70c436393972a94855ca13b65056d3271",
+    "os": "Linux-7.0.0-1014-aws-x86_64-with-glibc2.39",
+    "cpu": {
+      "Architecture": "x86_64",
+      "CPU(s)": "4",
+      "Model name": "Intel(R) Xeon(R) CPU E5-2686 v4 @ 2.30GHz",
+      "Thread(s) per core": "2",
+      "Core(s) per socket": "2",
+      "Socket(s)": "1"
+    },
+    "memoryBytes": 16762044416,
+    "node": "v24.19.0",
+    "affinity": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "pageCache": "not forcibly dropped",
+    "workload": "serial alternating before/after; concurrency two file workers; no concurrent benchmark or developer test suite"
+  },
+  "measurementFailures": {
+    "before": {
+      "failures": [
+        {
+          "repeat": 3,
+          "mode": "cold",
+          "stage": "download",
+          "seconds": 19.868691568000003,
+          "exitCode": 1,
+          "log": "qa/testing/before/3-cold-download.log",
+          "diagnosis": "Observed Node v24.19.0 bundled Undici Parser.finish assert(!this.paused); exact socket/server trigger unknown. Frozen legacy source is unchanged; native HTTP streaming bypasses this download code path in the optimized implementation.",
+          "excludedFromDurationMedians": "No completed release duration exists for this failed download trial; replacement cold repeat4 is retained alongside all original samples."
+        }
+      ],
+      "successfulTrials": 6,
+      "attempts": 7
+    },
+    "after": {
+      "failures": [],
+      "successfulTrials": 6,
+      "attempts": 6
+    }
+  },
+  "sourceProvenance": {
+    "baselineCommit": "296093ebecaf79177a7cbb159d6f359b483140b1",
+    "baselineTrackedBlobsVerified": 914,
+    "currentRuntimeFilesVerified": 863,
+    "currentRuntimeTreeSHA256": "69c8dd3d7cdfc03fbc581b218d335987e3f292823459ff905d5f3e61c2065866",
+    "policy": "Current game/ops/workflow/public/license bytes match the frozen optimized source exactly; generated metadata is deterministic. Documentation/evidence are finalized after timing and excluded from the runtime equality check.",
+    "raw": "qa/testing/source-provenance.json"
+  }
+}

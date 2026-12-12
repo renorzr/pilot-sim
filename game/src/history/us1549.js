@@ -177,16 +177,8 @@ function historicalAwareness(s,emit){
  if(a.level&&(a.level>old||s.time-a.lastSpoken>8)){a.lastSpoken=s.time;emit(s,'前方地形或障碍物 · 无动力，及时避让',a.level===2?'Terrain, terrain, pull up':'Terrain ahead','warning');}
 }
 function alternateRollout(s,input,dt){
- const landing=s.historical.alternate,r=eventRunways.find(r=>r.airport===landing.airport&&r.id===landing.runway),m=massOf(s),a=refreshAirData(s),speed=a.groundSpeed;
- const resistance=Math.min(m*speed/dt,m*(input.brake?4.5:.28)+a.drag);
- s.velocity.x-=resistance/m*s.velocity.x/Math.max(speed,.001)*dt;s.velocity.z-=resistance/m*s.velocity.z/Math.max(speed,.001)*dt;
- const right={x:Math.cos(s.yaw),z:Math.sin(s.yaw)},side=s.velocity.x*right.x+s.velocity.z*right.z,grip=clamp(-side*2,-s.weather.runwayFriction*G,s.weather.runwayFriction*G);
- s.velocity.x+=grip*right.x*dt;s.velocity.z+=grip*right.z*dt;
- s.velocity.y=0;s.x+=s.velocity.x*dt;s.z+=s.velocity.z*dt;
- const noseSteer=clamp(s.stickRoll+s.controls.rudder,-1,1)*.08*clamp(speed/20,0,1);s.yawRate+=(noseSteer-s.yawRate)*Math.min(1,dt*5);s.yaw+=s.yawRate*dt;
- s.pitch=moveToward(s.pitch,0,dt*.035);s.roll=moveToward(s.roll,0,dt*.06);s.pitchRate=s.rollRate=0;
- // Wheel normal reactions constrain the grounded gear to the shared runway.
- const pose={x:0,y:0,z:0,pitch:s.pitch,roll:s.roll,yaw:s.yaw};s.y=r.elevationM+.02-Math.min(...aircraftContacts(s).main.map(p=>probePosition(pose,p).y));refreshAirData(s);
+ const landing=s.historical.alternate,r=eventRunways.find(r=>r.airport===landing.airport&&r.id===landing.runway);
+ s.brake=!!input.brake;stepAttitude(s,dt);stepDynamics(s,dt);if(s.result)return;refreshAirData(s);
  const dx=r.b.x-r.a.x,dz=r.b.z-r.a.z,u=((s.x-r.a.x)*dx+(s.z-r.a.z)*dz)/(r.length*r.length),cross=((s.x-r.a.x)*dz-(s.z-r.a.z)*dx)/r.length;
  if(Math.abs(cross)>r.widthM/2||u<0||u>1){failHistory(s,'备降滑跑偏离跑道');return;}
  if(s.airData.groundSpeed<.5){s.result={success:true,physicalSuccess:true,levelCleared:false,title:`${r.airport} ${r.id} 安全备降 · 哈德逊河目标未完成`,detail:'已记录实际备降与停稳；本关的哈德逊河迫降目标未完成，不授予本关星级。',score:0};event(s,'alternate-landing-complete',landing);}
@@ -202,10 +194,10 @@ export function historicalRunwayContactIssue(s,hit){
  if(!r)return '未识别的备降跑道';
  if(s.gearPosition<=.95)return '备降起落架未到位';
  if(!hit.part.startsWith('main-'))return '备降主轮未首先接地';
- if(s.verticalSpeed<=-4.5)return '备降接地过重';
+ if((hit.contact?.descent??-s.verticalSpeed)>=4.5)return '备降接地过重';
  if(Math.abs(s.roll)>=8*RAD)return '备降接地坡度过大';
  if(s.speed*KT>=200)return '备降接地速度过高';
- if(s.pitch<=-2*RAD||s.pitch>=13*RAD)return '备降拉平姿态不合适';
+ if(s.pitch<=-2*RAD)return '备降拉平姿态不合适';
  if(Math.abs(wrap(s.airData.groundTrack-r.heading))>=15*RAD||Math.abs(wrap(s.yaw-r.heading))>=15*RAD)return '备降未对正跑道';
  return null;
 }
@@ -244,20 +236,22 @@ export function advanceHistorical(s,rawInput,dt,{emit=()=>{}}={}){
    s.result={success:true,physicalSuccess:true,levelCleared:qualified,waterOutcome:damaged?'damaged-survival':'controlled',title:qualified?(damaged?'哈德逊河迫降完成 · 有损生存':'哈德逊河迫降完成'):s.mission.practice?'水上迫降完成 · 练习':'水上幸存 · 本关目标待完成',detail:damaged?'飞机保持了撤离条件，但入水造成明显损伤。复盘空速、下降率和机翼姿态。':'飞机已完成水上减速，保持了可撤离的漂浮条件。救援撤离为简化呈现。',score:Object.values(scores).reduce((a,b)=>a+b,0),scores,mode:h.mode,historicalRevision:P.revision};event(s,'evacuation-complete');
   }
  }else{
-  stepAttitude(s,dt);stepDynamics(s,dt);
-  const surface=sweptSurfaceContact(previous,s,{surfaceAt:eventSurface,waterAt:eventWaterAt,runwayAt:contactRunway,level:P.water.levelMSL}),city=sweptCityContact(previous,s);
+  stepAttitude(s,dt);stepDynamics(s,dt);if(s.result)return s;
+  const wheel=s.runwayContact?.touchdown,r=wheel?contactRunway(wheel.position.x,wheel.position.z):null;
+  const wheelImpact=r?{type:'runway',part:wheel.part,airport:r.airport,runway:r.id,time:wheel.time,fraction:1,...Object.fromEntries(['x','y','z','pitch','roll','yaw'].map(k=>[k,s[k]])),contact:wheel}:null;
+  const surface=wheelImpact||sweptSurfaceContact(previous,s,{surfaceAt:eventSurface,waterAt:eventWaterAt,runwayAt:contactRunway,level:P.water.levelMSL,ignoreRunways:true}),city=sweptCityContact(previous,s);
   const impact=city&&(!surface||city.fraction<=surface.fraction)?city:surface;
   if(impact){
    for(const k of ['x','y','z','pitch','roll','yaw'])s[k]=impact[k];
-   for(const k of ['x','y','z'])s.velocity[k]=previous.velocity[k]+(s.velocity[k]-previous.velocity[k])*impact.fraction;
+   if(!impact.contact)for(const k of ['x','y','z'])s.velocity[k]=previous.velocity[k]+(s.velocity[k]-previous.velocity[k])*impact.fraction;
    impact.time=s.time-dt+impact.fraction*dt;s.impact={...impact};refreshAirData(s);
    if(impact.type==='water'){
     beginWaterContact(s,impact,{level:P.water.levelMSL,current:eventWaterCurrent});event(s,'water-contact',{firstImpact:s.water.firstImpact});if(s.water.fatal)failHistory(s,s.water.fatal);
    }else if(impact.type==='runway'){
-    h.runwayContact={airport:impact.airport,runway:impact.runway,time:impact.time,ias:s.speed,sinkMps:Math.max(0,-s.verticalSpeed),pitch:s.pitch,roll:s.roll,position:{x:s.x,y:s.y,z:s.z}};event(s,'runway-contact',{contact:h.runwayContact});
+    h.runwayContact={airport:impact.airport,runway:impact.runway,time:impact.time,ias:s.speed,sinkMps:wheel?.descent??Math.max(0,-s.verticalSpeed),pitch:s.pitch,roll:s.roll,position:{x:s.x,y:s.y,z:s.z}};event(s,'runway-contact',{contact:h.runwayContact});
     const issue=historicalRunwayContactIssue(s,impact);
     if(issue)failHistory(s,issue);
-    else{h.alternate={airport:impact.airport,runway:impact.runway,time:s.time,touchdown:h.runwayContact};s.airborne=false;s.landed=true;s.phase='alternate-rollout';s.velocity.y=0;Object.assign(s.stallWarning,{active:false,level:0,ratio:0,clearSeconds:0,since:null});Object.assign(s.terrain,{level:0,timeToImpact:null});event(s,'alternative-runway-contact',h.alternate);}
+    else{h.alternate={airport:impact.airport,runway:impact.runway,time:s.time,touchdown:h.runwayContact};s.airborne=false;s.landed=true;s.phase='alternate-rollout';Object.assign(s.stallWarning,{active:false,level:0,ratio:0,clearSeconds:0,since:null});Object.assign(s.terrain,{level:0,timeToImpact:null});event(s,'alternative-runway-contact',h.alternate);}
    }else failHistory(s,impact.obstacleKind==='ship'?'撞击船只':impact.type==='building'?'撞击建筑或桥梁':'撞击地面');
   }
   if(h.controlSource==='player'){h.manualSeconds+=dt;h.energyError+=Math.max(0,Math.abs(s.speed*KT-historyReferenceSpeed(s,{approach:historicalApproach(s)}))-5)*dt;}

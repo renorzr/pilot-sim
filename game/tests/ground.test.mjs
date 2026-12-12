@@ -34,7 +34,7 @@ test('skip transfers only to a stationary external hold, preserves failures and 
 test('taxi limits actual engine demand, keeps wheels down, and automatically retains takeoff configuration',()=>{
  const s=atTaxi();assert(!stepFlaps(s));setDetent(s,'TOGA');assert.equal(s.throttle,0);setLever(s,1);assert.equal(s.throttle,.18);
  for(let i=0;i<300;i++)advanceFlight(s,{pitch:1},.02);
- assert(s.engines.every(e=>e.command<=.18));assert.equal(s.pitch,0);assert(!s.airborne);assert.equal(s.flaps,1);
+ assert(s.engines.every(e=>e.command<=.18));assert(Math.abs(s.pitch)<.01);assert(s.noseWheelDown&&s.runwayContact.supportN>0);assert(s.runwayContact.wheels.every(w=>w.gap===null||w.gap>=-.01));assert(!s.airborne);assert.equal(s.flaps,1);
 });
 for(const skip of[false,true])test(`${skip?'skipped':'complete'} taxi, stopped hold, manual lineup, separate clearances and takeoff complete through controls`,()=>{
  const s=create();let stages=new Set();until(s,s=>s.ground.takeoffCleared,s=>{stages.add(s.ground.stage);return groundPilot(s,{skip})||{};},600);

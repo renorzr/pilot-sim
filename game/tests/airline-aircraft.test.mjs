@@ -1,3 +1,5 @@
+import{geometryGroundContact,wheelSupportHeight,bodyGroundContact}from'../src/aircraft/ground-contact.js';
+import{probePosition}from'../src/sim/water-contact.js';
 import test from'node:test';import assert from'node:assert/strict';
 import{AIRPORTS,runwayOf,airportOf}from'../src/airports/registry.js';import{AIRPORT_MISSIONS,AIRLINE_ROUTES,TRAINING_MISSIONS,HISTORICAL_MISSIONS,getLevel,nextLevel}from'../src/missions/catalog.js';
 import{AIRLINE_AIRCRAFT,aircraftSelectionAvailable,airlineAircraftPreset,missionSupportsAircraft,airlineSpeedRange,readAirlineAircraft,saveAirlineAircraft,aircraftMissionBriefing}from'../src/missions/aircraft-selection.js';
@@ -14,7 +16,7 @@ test('all airport practices and flights select only a supported registered aircr
   if(!missionSupportsAircraft(level,preset.model)){assert.throws(()=>createFlight(null,{levelId:level.id,aircraft:{model:preset.model}}));continue;}
   const s=createFlight(null,{levelId:level.id,aircraft:{model:preset.model}}),d=aircraftDefinition(s);
   assert.equal(s.aircraft.model,preset.model);assert.equal(s.weight,preset.massTonnes);assert.equal(s.engines.length,d.engines.length);assert.equal(s.vapp,d.flaps.vappKt[s.landingConfig]);
-  if(level.mode==='takeoff'){assert(s.runwayContact.supported);assert(s.runwayContact.wheels.every(w=>w.gap===null||w.gap>=-.01));}else assert.equal(s.arrival.speed,d.operations.arrivalSpeedKt);
+  if(level.mode==='takeoff'){if(geometryGroundContact(s)){assert.equal(s.runwayContact,undefined);close(s.y,wheelSupportHeight(s));const wheels=[...d.geometry.contacts.main,...d.geometry.contacts.nose].map(p=>probePosition(s,p));assert(wheels.every(p=>p.y>=-.01));assert(Math.min(...wheels.map(p=>p.y))<.01);assert.equal(bodyGroundContact(s),null);}else{assert(s.runwayContact.supported);assert(s.runwayContact.wheels.every(w=>w.gap===null||w.gap>=-.01));}}else assert.equal(s.arrival.speed,d.operations.arrivalSpeedKt);
   assert(!/\p{Script=Han}/u.test(t(aircraftMissionBriefing(s,level),'en')));
  }
  for(const level of [...TRAINING_MISSIONS,...HISTORICAL_MISSIONS]){assert(!aircraftSelectionAvailable(level));for(const p of AIRLINE_AIRCRAFT)if(p.model!==level.aircraftModel)assert.throws(()=>createFlight(null,{levelId:level.id,aircraft:{model:p.model}}));}

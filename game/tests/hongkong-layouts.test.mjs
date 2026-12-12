@@ -1,6 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {gunzipSync} from 'node:zlib';import * as THREE from 'three';
 import {expandHongkong,hashBytes,jsonBytes} from '../../ops/compile-hongkong-layouts.mjs';
 import {AIRPORTS,HONGKONG,HONGKONG_2010,airportOf,airportRunwayId,runwayOptions,seaAt} from '../src/airports/registry.js';
+import {runwayDisplayLength} from '../src/airports/runway-selection.js';
 import {layoutIdentity} from '../src/airports/hongkong-layouts.js';
 import {runwayStrips,runwaySurfaceAt} from '../src/terrain/runway-surface.js';
 import {GROUND_LAYERS} from '../src/airports/ground-layers.js';
@@ -85,4 +86,10 @@ test('published modern tower tops are AMSL, use the same rendered/contact roof a
   const f=HONGKONG.data.osm.features.find(f=>f.id===id),b=buildings.find(b=>b.id===id);assert.equal(f.sourceId,'cad-aip-modern');assert.equal(f.geometrySourceId,'osm-modern');assert.equal(b.heightSource,'cad-aip-top-amsl');assert(Math.abs(b.topY+HONGKONG.elevationM-feet*.3048)<1e-9);
   const p=HONGKONG.project(...f.obstaclePosition),hit=cityRay({...p,y:b.topY+10},{...p,y:b.topY-1},HONGKONG);assert(hit,id);assert(Math.abs(hit.top-b.topY)<.001,id);assert(!historic.some(b=>b.id===id));
  }
+});
+
+test('runway practice menus show published 3800 m lengths while preserving the longer centre pavement union',()=>{
+ for(const airport of [HONGKONG,HONGKONG_2010])for(const option of runwayOptions(airport.id))assert.equal(runwayDisplayLength(airport,option),3800);
+ assert(runwayStrips(HONGKONG).find(r=>r.id==='07C/25C').length>4200);
+ const airport=AIRPORTS.find(a=>a.id==='kansai');for(const option of runwayOptions(airport.id))assert.equal(runwayDisplayLength(airport,option),option.length);
 });

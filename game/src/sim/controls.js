@@ -1,3 +1,5 @@
+import {geometryGroundContact} from '../aircraft/ground-contact.js';
+import {usesGroundAttitude} from './runway-contact.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
 import {AIRCRAFT_ADAPTERS} from '../aircraft/adapter-ids.js';
 import {clamp,smooth,moveToward} from './constants.js';
@@ -23,13 +25,30 @@ function rateServo(s,dt,c){
  const pitch=s.autoPilot?clamp((s.guidance.pitch-s.pitch)*c.apPitchGain,-c.pitchCommandRate,c.pitchCommandRate):s.stickPitch*c.pitchCommandRate;
  s.controls.pitchCommand=pitch;
  const desiredPitch=s.airborne||!s.landed||s.goAround?pitch*integrity*authority+(s.systems.pitchBuffetRate||0):0;
+ let command=s.autoPilot?clamp((s.guidance.roll-s.roll)*c.apRollGain,-c.rollCommandRate,c.rollCommandRate):s.stickRoll*c.rollCommandRate;
+ if(!s.autoPilot&&!s.stickRoll&&Math.abs(s.roll)>c.bankReturnThreshold)command=-Math.sign(s.roll)*c.bankReturnRate;
+ command=command*integrity*(s.systems.rollEffectiveness??1)+(s.systems.rollBias??0)+(s.systems.rollBuffetRate??0);s.controls.rollCommand=command;
+ const ground=usesGroundAttitude(s);
+ if(ground){
+  // Finite elevator torque; wheel reactions oppose the demanded rate.
+  // Load feed-forward saturates above small inputs so a partial rate demand
+  // can unload the nose, while dynamic-pressure authority still limits torque.
+  const spec=aircraftDefinition(s).geometry.runwayContact,weight=s.weight*1000*9.80665;
+  const arm=Math.max(...spec.groups.filter(g=>g.kind==='main').flatMap(g=>g.axles.map(p=>p.z)));
+  const limit=weight*arm*1.7/spec.pitchInertia*Math.min(1,(s.speed/65)**2);
+  s.controls.pitchAcceleration=clamp((desiredPitch-s.pitchRate)/c.pitchTimeConstant+clamp(desiredPitch/c.pitchCommandRate*5,-1,1)*(s.runwayContact?.supportN??weight)*arm/spec.pitchInertia,-limit,limit);
+  // On wheels the shared left/right input steers; the airborne aileron
+  // demand resumes after separation. Contact moments still integrate bank.
+  const rollDemand=s.airborne&&!s.landed?command*authority:0;
+  s.controls.rollAcceleration=clamp((rollDemand-s.rollRate)/c.rollTimeConstant,-.6,.6);
+  return;
+ }
+ if(s.runwayContact)s.controls.pitchAcceleration=s.controls.rollAcceleration=0;
  s.pitchRate+=(desiredPitch-s.pitchRate)*smooth(dt,c.pitchTimeConstant);
- if(s.landed&&!s.goAround){s.pitch=moveToward(s.pitch,0,dt*.035);s.pitchRate=0;s.noseWheelDown=s.pitch<.01;}
- else{s.pitch=clamp(s.pitch+s.pitchRate*dt,c.pitchMin,c.pitchMax);if(!s.airborne)s.noseWheelDown=s.pitch<.01;}
+ if(geometryGroundContact(s)&&s.landed&&!s.goAround){s.pitch=moveToward(s.pitch,0,dt*.035);s.pitchRate=0;s.noseWheelDown=s.pitch<.01;}
+ else{s.pitch=clamp(s.pitch+s.pitchRate*dt,c.pitchMin,c.pitchMax);if(geometryGroundContact(s)&&!s.airborne)s.noseWheelDown=s.pitch<.01;}
  if(s.airborne){
-  let command=s.autoPilot?clamp((s.guidance.roll-s.roll)*c.apRollGain,-c.rollCommandRate,c.rollCommandRate):s.stickRoll*c.rollCommandRate;
-  if(!s.autoPilot&&!s.stickRoll&&Math.abs(s.roll)>c.bankReturnThreshold)command=-Math.sign(s.roll)*c.bankReturnRate;
-  command=command*integrity*(s.systems.rollEffectiveness??1)+(s.systems.rollBias??0)+(s.systems.rollBuffetRate??0);s.controls.rollCommand=command;s.rollRate+=(command*authority-s.rollRate)*smooth(dt,c.rollTimeConstant);
+  s.rollRate+=(command*authority-s.rollRate)*smooth(dt,c.rollTimeConstant);
   s.roll=clamp(s.roll+s.rollRate*dt,-c.rollMax,c.rollMax);
  }else{s.rollRate=0;s.roll*=Math.exp(-dt*5);}
 }

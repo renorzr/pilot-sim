@@ -24,6 +24,8 @@ test('release graph schedules every common check and asset preparation once; all
  assert(plan.some(t=>t.id==='python'));assert(plan.some(t=>t.id==='tooling'));assert(plan.find(t=>t.id==='python').inputs.includes('.github'));assert(plan.find(t=>t.id==='ops/check-aircraft-liveries.mjs').inputs.includes('LICENSES'));
  assert.notEqual(plan.find(t=>t.id==='build-oss').output,plan.find(t=>t.id==='build-pages').output);
  const old=JSON.parse(await readFile(new URL('../fixtures/pre-orchestration-tests.json',import.meta.url),'utf8')).files;
+ // The archived matrix is a lower bound; newly registered regressions must
+ // join the release without rewriting the historical inventory fixture.
  const current=testFiles.map(t=>t.file);
  assert.deepEqual(current.filter(file=>old.includes(file)),old,'release retains the entire original file matrix');
  assert.equal(new Set(current).size,current.length,'registered flight files are unique');

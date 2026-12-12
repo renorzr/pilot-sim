@@ -133,3 +133,36 @@ four-engine, adapter/rig and replay identity checks. Do not regenerate
 `tests/fixtures/a320-before-foundation.json` just to accommodate a regression.
 
 A330-203 v1 is scoped to AF447. Its independent single-deck widebody authoring template, two-engine rig, UV layout and game polar are documented in [AF447](AF447.md). It is not selectable for uncalibrated ordinary airline missions.
+
+The independent [A330-342](A330-342.md) adds the `a330-342-uv1` paint catalog,
+Trent 700 geometry and an opt-in geometric wheel/body contact profile. The
+ordinary planner carries complete model/definition/asset/UV/paint identities
+and offers only compatible paints; paint preferences are stored per model.
+Airport compatibility belongs to the definition, including runway dimensions,
+lineup remaining distance, required ground connections, arrival arc policy and
+explicit airport clearance offsets. Ground adaptation caches include complete
+model/definition identity. `aircraft-review.html` presents the actual two
+compressed atlases and model using the shared read-only rig.
+
+## Runway geometry contract
+
+The `geometry.runwayContact` contract separates wheel axle centres and radii
+from legacy water/replay bottom markers. Strut groups own retraction pivots, axes,
+travel and existing rig-node bindings. Their shared compliance produces the physical
+compression signal consumed by `aircraft/rig.js`. Pitch/roll inertias and suspension
+parameters are documented game estimates. The pinned GLBs are the geometry authority:
+`node ops/audit-runway-geometry.mjs` verifies body support vertices within 1 cm for every visible structural variant; hidden wingtip meshes are excluded.
+Use `--write` only after intentionally auditing a new authored model; retain original
+UVs, materials and historical asset versions. A330's carrier animation uses runtime
+per-axle spin pivots to preserve all tyre centres during rotation.
+
+See [PHYSICS](../PHYSICS.md#runway-contact) for unilateral support, runway datums,
+body sweeps, touchdown classification, water isolation and optional replay channels.
+
+A330-342 retains its explicit `geometry.groundContact: geometry-v1` contract
+from the fixed ordinary-flight result. That adapter owns its tyre support,
+rotation and body clearance; it does not create suspension or replay channels.
+Other definitions must supply the complete runway contact contract and retain
+its validation. Both adapters render the actual physical pose without lifting.
+The GLB/tyre audit for geometry-v1 is in `game/tests/a330-342.test.mjs`; the shared
+runway support-vertex audit reports that separate owner explicitly.

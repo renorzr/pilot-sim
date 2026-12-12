@@ -588,3 +588,13 @@ Shanghai Hongqiao/Pudong share attributed OSM/OurAirports/Mapzen and Copernicus 
 Additional runway speech uses complete runway-number recordings and same-role instruction units in `game/src/comms/runway-catalogue.json`. Asset hashes, complete-utterance audit receipts and generation requests are preserved in `ops/assets/runway-radio/`. See [multi-runway scope and estimated exit signage](docs/MULTI-RUNWAY.md).
 
 AF447: original A330-203 mesh (`ops/aircraft/a330-203.py`), independent `a330-uv1` atlas and period-inspired Air France F-GZCP paint (`ops/build-af447-livery.py`). Airline identity is for historical identification; no third-party CAD or aircraft texture is redistributed. AF447 crew dialogue is original bilingual interpretation, not CVR audio; manifests pin actors, text, provider, durations and hashes. See [AF447 notes](docs/AF447.md).
+
+### A330-342
+
+Independent original A330-300 / Trent 700 model and two original vector paints:
+`public/assets/aircraft/skyline-a330-342-uv1.glb`, `yunji-a330-342/v1` and
+`cathay-bhll-2010/v1`. The external 2K/4K KTX2 atlases include complete mipmaps
+and pinned hashes in `game/src/aircraft/a330-342-livery-manifest.json`.
+[Aircraft notes](docs/A330-342.md) distinguish official dimensions/ratings,
+dated historical references and visual/game estimates. Reference photos are
+not redistributed. AF447 resources are unchanged and hash-pinned separately.

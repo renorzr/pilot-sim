@@ -26,7 +26,7 @@ test('LGA uses source runway/stand/taxi geometry and common regional sources',()
 });
 test('LGA runway frame maps to shared NYC geography, water and MSL terrain exactly',()=>{
  for(const[x,z]of[[0,-300],[600,-1200],[-1500,22000],[8000,8000],[-7000,-9000]]){const p=toSource.point({x,y:15,z,time:7}),q=toLocal.point(p);assert(Math.hypot(q.x-x,q.z-z)<.0001);assert.equal(q.y,15);assert.equal(q.time,7);assert.equal(seaAt('lga',x,z),seaAt('jfk',p.x,p.z));assert(Math.abs(terrainHeight(x,z,'lga')+LGA.elevationM-terrainHeight(p.x,p.z,'jfk')-JFK.elevationM)<.0001);}
- assert(Math.abs(surfaceHeight(0,-500,'lga'))<.0001);
+ assert(Math.abs(surfaceHeight(0,-500,'lga')-.06)<.0001);
  const p=toSource.point({x:0,z:-500});assert(Math.abs(terrainHeight(p.x,p.z,'jfk')+JFK.elevationM-LGA.elevationM)<.001);
 });
 test('LGA rendered canonical terrain triangles agree with physical runway-local sampling',()=>{

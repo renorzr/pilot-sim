@@ -1,3 +1,4 @@
+import {TRAINING_RUNWAY_HEIGHT} from './terrain/runway-surface.js';
 import {buildAf447World} from './history/af447/world.js';
 import {createQf32Effects}from'./history/qf32/effects.js';
 import {buildNewYorkBridge} from './regions/new-york-bridge-world.js';
@@ -150,7 +151,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
 
   runwayMat = new THREE.MeshStandardMaterial({ map: asphalt, color: '#c3c7c8', roughness: .94 });
   ground(72, RUNWAY.length + 100, mat('#a6a698', { map: asphalt }), 0, -RUNWAY.length / 2, .015);
-  ground(RUNWAY.width, RUNWAY.length, runwayMat, 0, -RUNWAY.length / 2, .035);
+  ground(RUNWAY.width, RUNWAY.length, runwayMat, 0, -RUNWAY.length / 2, TRAINING_RUNWAY_HEIGHT);
   const taxiMap = texture('/assets/asphalt.jpg', 2, 90);
   const taxiMat = mat('#b1b2ad', { map: taxiMap });
   ground(25, 2300, taxiMat, 190, -1300, .025);

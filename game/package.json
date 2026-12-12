@@ -19,7 +19,8 @@
     "test:domain": "node ../ops/run-checks.mjs domain",
     "test:changed": "node ../ops/run-checks.mjs changed",
     "test:full": "node ../ops/run-checks.mjs full",
-    "release:check": "node ../ops/run-checks.mjs release"
+    "release:check": "node ../ops/run-checks.mjs release",
+    "test:a330-342": "node ../ops/check-aircraft-liveries.mjs && NODE_ENV=test node --test tests/a330-342.test.mjs tests/a330-342-flight.test.mjs"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",

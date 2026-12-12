@@ -3,6 +3,7 @@
 // refuses to pass until the inventory is reconciled.
 export const flightChecks = [
   "ops/check-aircraft-liveries.mjs",
+  "ops/audit-runway-geometry.mjs",
   "ops/check-pilot-voices.mjs",
   "ops/check-radio-phrases.mjs",
   "ops/check-runway-radio.mjs",
@@ -37,6 +38,8 @@ export const generators = [
   "game/scripts/prepare-map-sources.mjs"
 ];
 export const testFiles = [
+  {"file":"game/tests/a330-342.test.mjs","domain":"aircraft"},
+  {"file":"game/tests/a330-342-flight.test.mjs","domain":"flight"},
   {
     "file": "game/tests/flight.test.mjs",
     "domain": "flight"
@@ -51,6 +54,10 @@ export const testFiles = [
   },
   {
     "file": "game/tests/physics.test.mjs",
+    "domain": "flight"
+  },
+  {
+    "file": "game/tests/runway-contact.test.mjs",
     "domain": "flight"
   },
   {

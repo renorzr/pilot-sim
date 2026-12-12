@@ -114,14 +114,14 @@ export function advanceQf32(s,input,dt,hooks={}){
  s.brake=q.parkBrake||!!input.brake;const control=q.stage==='control-check'&&q.checkCrew&&q.controlSource==='crew'?{stick:{pitch:clamp((s.guidance.pitch-s.pitch)*4-s.pitchRate,-.8,.8),roll:clamp((s.guidance.roll-s.roll)*2.8-s.rollRate,-.8,.8)}}:input;updateStick(s,control,dt);
  const max=q.triggered?q.damage.flapMax:4;stepConfiguration(s,dt,{flapTarget:Math.min(s.flaps,max),flapRate:q.triggered?q.damage.flapRate:1,gearEnabled:!q.triggered||q.damage.normalGear||q.gearAlternate,gearRate:q.gearAlternate?.34:1});
  guidance(s,hooks);stepEngines(s,s.selectedSpeed/KT,dt);s.thrustMode=q.crewThrust?'CREW THR':'MAN THR';
- const previous={x:s.x,y:s.y,z:s.z,pitch:s.pitch,roll:s.roll,yaw:s.yaw};stepAttitude(s,dt);stepDynamics(s,dt);const n=qf32Navigation(s);
- const touchdown=s.airborne&&s.y<=6&&n.along>=0&&n.along<=QF32_RUNWAY.length&&Math.abs(n.cross)<QF32_RUNWAY.width/2;
+ const previous={x:s.x,y:s.y,z:s.z,pitch:s.pitch,roll:s.roll,yaw:s.yaw};stepAttitude(s,dt);stepDynamics(s,dt);if(s.result)return;const n=qf32Navigation(s);
+ const contact=s.runwayContact?.touchdown,touchdown=!!contact&&n.along>=0&&n.along<=QF32_RUNWAY.length&&Math.abs(n.cross)<QF32_RUNWAY.width/2;
  const terrain=s.airborne?sweptContact(previous,s):null,building=s.airborne?sweptCityContact(previous,s):null,impact=building||terrain;
  if(impact&&!touchdown){fail(s,impact.type==='water'?'撞击水面':impact.type==='building'?'撞击建筑':'撞击地形',impact);updateRadio(s);return;}
  if(touchdown){
-  const p=qf32Performance(s);s.touchdown={time:s.time,descent:Math.abs(s.verticalSpeed),offset:Math.abs(n.cross),z:-n.along,along:n.along,speed:s.speed,pitch:s.pitch,roll:s.roll,gearPosition:s.gearPosition,flapPosition:s.flapPosition,targetKt:p.targetSpeedKt};
-  if(s.gearPosition<.98){fail(s,'起落架未到位');return;}if(s.verticalSpeed< -6.5||Math.abs(s.roll)>12*RAD||Math.abs(n.headingError)>18*RAD||s.pitch>13*RAD){fail(s,'接地姿态或下降率超限');return;}
-  s.y=6;s.velocity.y=0;s.airborne=false;s.landed=true;s.autoPilot=false;q.crewThrust=false;s.phase='rollout';transition(s,'rollout',hooks);queueQf32(s,'touchdown');refreshAirData(s);
+  const p=qf32Performance(s);s.touchdown={time:s.time,descent:contact.descent,part:contact.part,position:contact.position,normal:contact.surface.normal,impulse:contact.impulse,offset:Math.abs(n.cross),z:-n.along,along:n.along,speed:s.speed,pitch:s.pitch,roll:s.roll,gearPosition:s.gearPosition,flapPosition:s.flapPosition,targetKt:p.targetSpeedKt};
+  if(s.gearPosition<.98){fail(s,'起落架未到位');return;}if(contact.descent>6.5||Math.abs(s.roll)>12*RAD||Math.abs(n.headingError)>18*RAD){fail(s,'接地姿态或下降率超限');return;}
+  s.airborne=false;s.landed=true;s.autoPilot=false;q.crewThrust=false;s.phase='rollout';transition(s,'rollout',hooks);queueQf32(s,'touchdown');refreshAirData(s);
  }
  if(s.landed){
   s.phase=q.stage==='rollout'?'rollout':'qf32-ground';q.brakeTemp=Math.max(20,q.brakeTemp+(s.brake?6*q.damage.brakes*s.weight*1000*s.airData.groundSpeed*dt/2.1e6:0)-(q.brakeTemp-20)*dt/1500);

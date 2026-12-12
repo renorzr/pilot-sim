@@ -58,7 +58,7 @@ export const TRAINING_MISSIONS=[...LEVELS,...AIRCRAFT_MISSIONS];
 HISTORICAL_MISSIONS.push({...base,id:'history-af447',revision:2,aircraftModel:'a330-203',stage:'history',airportId:'af447',order:4,title:'法航447 · 识别失速并挽救航班',category:'历史改编',kind:'af447',mode:'enroute',scenario:'af447',massTonnes:205,difficulty:3,duration:'约 2–5 分钟',goal:'识别空速异常与失速，降低迎角并持续恢复可控飞行。',focus:'高空手飞、失速识别与能量管理',description:'基于BEA调查资料的改变结局模拟。引导从夜间高空空速异常、自动系统断开开始；挑战从已明显恶化的失速状态开始。实际航班坠海，228人遇难。两个起点为可玩性校准，不是事故精确状态。',objectives:['识别空速异常、自动驾驶断开与飞控降级','降低迎角，允许损失高度并管理推力','持续20秒保持安全空速、姿态与稳定飞行'],keys:'↑ 前推降低机头 · ↓ 后拉抬头 · ← / → 坡度 · W / S 人工推力',requiresLanding:false});
 export const ALL_MISSIONS=[...TRAINING_MISSIONS,...AIRPORT_MISSIONS,...AIRLINE_ROUTES,...HISTORICAL_MISSIONS];
 export const getLevel=id=>ALL_MISSIONS.find(l=>l.id===id)||null;
-export const nextLevel=(id,model)=>{const list=AIRLINE_ROUTES.some(l=>l.id===id)?AIRLINE_ROUTES:AIRPORT_MISSIONS.some(l=>l.id===id)?AIRPORT_MISSIONS:TRAINING_MISSIONS,i=list.findIndex(l=>l.id===id);return i<0?null:list.slice(i+1).find(l=>!model||missionSupportsAircraft(l,model))||null;};
+export const nextLevel=(id,model,options={})=>{const list=AIRLINE_ROUTES.some(l=>l.id===id)?AIRLINE_ROUTES:AIRPORT_MISSIONS.some(l=>l.id===id)?AIRPORT_MISSIONS:TRAINING_MISSIONS,i=list.findIndex(l=>l.id===id);return i<0?null:list.slice(i+1).find(l=>!model||missionSupportsAircraft(l,model,options))||null;};
 export const starsFor=score=>score>=90?3:score>=75?2:1;
 
 // Display the actual selected runway while retaining stable mission/progress IDs.

@@ -1,3 +1,4 @@
+import {runwaySurfaceAt} from '../src/terrain/runway-surface.js';
 import{canvasDocument}from'./canvas-fixture.mjs';
 import test from'node:test';
 import assert from'node:assert/strict';
@@ -201,6 +202,6 @@ test('an actual force-integrated building impact freezes at wall contact without
  const o=stadium(),s=createFlight(null,{levelId:'lax-landing'});Object.assign(s,{airborne:true,x:o.cx-o.width/2-50,y:o.baseY+o.height*.5,z:o.cz,autoPilot:false,autoThrust:false,throttle:.5});setMotion(s,{speed:150/KT,verticalSpeed:0,yaw:Math.PI/2});for(let i=0;i<500&&!s.result;i++)advanceFlight(s,{},.01);assert(s.result&&!s.result.success);assert.equal(s.impact?.type,'building');assert(s.y<o.topY-5);const frozen={x:s.x,y:s.y,z:s.z,time:s.time};for(let i=0;i<100;i++)advanceFlight(s,{pitch:1,throttle:1},.01);assert.deepEqual({x:s.x,y:s.y,z:s.z,time:s.time},frozen);
 });
 test('the true LAX sea polygon overrides coarse shore triangles while all land elevations stay unchanged',()=>{
- let oldProtrusions=0,land=0,ocean=0;for(let latitude=33.915;latitude<33.965;latitude+=.001)for(let longitude=-118.455;longitude< -118.425;longitude+=.0004){const p=LAX.project(longitude,latitude),terrain=terrainHeight(p.x,p.z,'lax'),surface=surfaceHeight(p.x,p.z,'lax');if(seaAt('lax',p.x,p.z)){ocean++;assert.equal(surface,-LAX.elevationM);if(terrain> -LAX.elevationM+.05)oldProtrusions++;}else{land++;assert.equal(surface,Math.max(-LAX.elevationM,terrain));}}
+ let oldProtrusions=0,land=0,ocean=0;for(let latitude=33.915;latitude<33.965;latitude+=.001)for(let longitude=-118.455;longitude< -118.425;longitude+=.0004){const p=LAX.project(longitude,latitude),terrain=terrainHeight(p.x,p.z,'lax'),surface=surfaceHeight(p.x,p.z,'lax');if(seaAt('lax',p.x,p.z)){ocean++;assert.equal(surface,-LAX.elevationM);if(terrain> -LAX.elevationM+.05)oldProtrusions++;}else{land++;assert.equal(surface,runwaySurfaceAt(p.x,p.z,'lax')?.height??Math.max(-LAX.elevationM,terrain));}}
  assert(ocean>100&&land>100);assert(oldProtrusions>0,'fixture crosses actual coarse-grid sand protrusions');
 });

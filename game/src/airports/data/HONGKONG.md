@@ -148,16 +148,17 @@ The frozen budgets are in `ops/assets/hongkong/budgets.json`. On 12 December
 
 | Menu-selected scene | Ready | Draw calls |
 | --- | --- | --- |
-| HKG modern, HK IndexedDB entries and browser HTTP cache cleared | 19.8 s | 140 |
-| HKG 2010, first visit after the same clear | 20.7 s | 131 |
-| HKG modern, persistent model revisit | 20.8 s | 140 |
-| Kansai, first city cache visit | 84.3 s | 233 |
-| Changi, first city cache visit | 80.6 s | 259 |
+| HKG modern, HK IndexedDB entries and browser HTTP cache cleared | 12.2 s | 143 |
+| HKG 2010, first visit after the same clear | 12.8 s | 131 |
+| HKG modern, persistent model revisit | 12.8 s | 139 |
+| Kansai, city entries and browser HTTP cache cleared | 44.0 s | 233 |
+| Changi, first city cache visit after the same clear | 44.9 s | 259 |
 
 Both HK layouts used about 30 MiB of estimated city GPU storage and less than
 2 MiB of selected scenery source files. Measurements include the integrated default-branch contact/navigation changes.
-All eleven modern building groups
-restored on revisit. The comparison uses the same menu, rendering, device and
+Ten modern building groups restored in the measured revisit; visible group
+counts depend on the selected frame and spatial LOD. These final measurements
+run serially after the heavy regression and builds. The comparison uses the same menu, rendering, device and
 viewport; coverage differs: HK models the airport and approach terrain, whereas
 the two reference packs also model their large surrounding cities. These are
 local QA measurements, not network-wide or hardware-independent promises.
@@ -169,3 +170,12 @@ the existing protected strip; they are simulator estimates along the source
 taxiway, not published holding positions. Every direction is physically held
 through the permission wait to cover tyre/suspension settling. The release graph
 compiles the ground routes after the two snapshots, before checks and bundling.
+
+The dated integration and browser evidence, including exact artifact identities,
+actual flight controls, permitted route cuts and measured errors, is summarized
+in [the verification record](../../../../docs/HONGKONG-VERIFICATION.md).
+
+The route input checker brakes to a stop before native throttle adjustments.
+`PILOT_FULL_ARRIVAL=1` disables its arrival-taxi cut for a separate complete
+physical taxi/parking check. The ordinary labelled cut moves directly to the
+stand and is recorded as a cut, not manual parking evidence.

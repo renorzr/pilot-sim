@@ -1,0 +1,1437 @@
+{
+  "version": 1,
+  "date": "2026-12-12T23:27:51.928Z",
+  "testedCodeCommit": "7d784cd25e2f44a8537a121c38afcb7b1ccb70c4",
+  "fullRegressionCodeCommit": "5fceffaee190250d33d6a06679e5aff95bc15f3a",
+  "incrementalChecks": "17 i18n/layout checks after the single trimmed dictionary-key correction; build/sites, actual final menu, cold/revisit UI and return route use the translated artifact.",
+  "browserPhysicsCommit": "aaa4a042511c4d50d8d0ce3e9240f724fe36f742",
+  "browserSourceEquivalence": "Identical game/src except the pure published-runway-length menu label/helper and the isolated turn-transition dictionary-key correction. The updated source notes are documentation only and are also excluded from the runtime-byte comparison. The final label is checked on the current static build separately.",
+  "integratedDefaultCommit": "c321aa7b9b2416e63a6c6077872a8d86f5a45956",
+  "method": "Frozen static build, real WebGL rendering and trusted keyboard/pointer/touch input. Read-only flight observations. AP1 selected through normal input; manual below 200 ft. Route cuts use labelled player controls; complete ground travel is checked separately. Deterministic physical tests do not count as browser input evidence.",
+  "checks": {
+    "build": "2026-12-12T19-37-27.150Z",
+    "sites": "2026-12-12T19-39-10.666Z",
+    "flight": {
+      "report": "2026-12-12T18-14-13.673Z",
+      "files": 106,
+      "tests": 1419,
+      "failed": 0,
+      "seconds": 4515.907342317,
+      "hongkongCases": [
+        {
+          "name": "hongkong-landing/07R: actual control integration completes without terrain or obstacle impact",
+          "passed": true
+        },
+        {
+          "name": "hongkong-landing/07L: actual control integration completes without terrain or obstacle impact",
+          "passed": true
+        },
+        {
+          "name": "hongkong-landing/07C: actual control integration completes without terrain or obstacle impact",
+          "passed": true
+        },
+        {
+          "name": "hongkong-landing/25R: actual control integration completes without terrain or obstacle impact",
+          "passed": true
+        },
+        {
+          "name": "hongkong-2010-v1-landing/07L: actual control integration completes without terrain or obstacle impact",
+          "passed": true
+        },
+        {
+          "name": "hongkong-2010-v1-landing/25R: actual control integration completes without terrain or obstacle impact",
+          "passed": true
+        },
+        {
+          "name": "hongkong-takeoff/07R: actual control integration completes without terrain or obstacle impact",
+          "passed": true
+        },
+        {
+          "name": "hongkong-takeoff/07L: actual control integration completes without terrain or obstacle impact",
+          "passed": true
+        },
+        {
+          "name": "hongkong-takeoff/07C: actual control integration completes without terrain or obstacle impact",
+          "passed": true
+        },
+        {
+          "name": "hongkong-2010-v1-takeoff/07L: actual control integration completes without terrain or obstacle impact",
+          "passed": true
+        },
+        {
+          "name": "hongkong-takeoff: full N24 taxi uses forces, stops at hold, and waits for separate entry/takeoff clearances",
+          "passed": true
+        },
+        {
+          "name": "hongkong-2010-v1-takeoff: full N24 taxi uses forces, stops at hold, and waits for separate entry/takeoff clearances",
+          "passed": true
+        },
+        {
+          "name": "hkg-sin: existing route system departs, lands and parks using real force integration",
+          "passed": true
+        },
+        {
+          "name": "sin-hkg: existing route system departs, lands and parks using real force integration",
+          "passed": true
+        },
+        {
+          "name": "N24 Code E limits reject the A380 instead of inventing stand clearance",
+          "passed": true
+        },
+        {
+          "name": "sin-hkg full arrival taxi physically vacates the runway and parks at N24 without a ground cut",
+          "passed": true
+        },
+        {
+          "name": "all ten layout/runway holding points retain nose clearance through a stopped permission wait",
+          "passed": true
+        },
+        {
+          "name": "sin-hkg: Code E A330-342 completes the connected route and full arrival taxi",
+          "passed": true
+        },
+        {
+          "name": "hkg-sin: Code E A330-342 completes the connected route and full arrival taxi",
+          "passed": true
+        },
+        {
+          "name": "the immutable 2010 baseline expands without a patch; modern expansion is deterministic and fail-closed",
+          "passed": true
+        },
+        {
+          "name": "HKG is appended once; old 07L and modern 07C share physical identity but have independent thresholds and navigation",
+          "passed": true
+        },
+        {
+          "name": "old and new reclamation have matching visual sea classification and contact, in repeated alternating queries",
+          "passed": true
+        },
+        {
+          "name": "all physical pavements support contact in either selected runway frame, including displaced thresholds",
+          "passed": true
+        },
+        {
+          "name": "vhhh/modern-v1: clipped rendered land agrees with shared collision triangles, and every rendered obstacle has a contact footprint",
+          "passed": true
+        },
+        {
+          "name": "vhhh/2010-v1: clipped rendered land agrees with shared collision triangles, and every rendered obstacle has a contact footprint",
+          "passed": true
+        },
+        {
+          "name": "cache restores only the requested full manifest; corrupt bytes are rejected and storage denial cannot select another era",
+          "passed": true
+        },
+        {
+          "name": "checkpoint, destination preparation and replay preserve the exact historical frame and manifest identity",
+          "passed": true
+        },
+        {
+          "name": "a cancelled image decode closes its bitmap and cannot replace the accepted terrain",
+          "passed": true
+        },
+        {
+          "name": "published modern tower tops are AMSL, use the same rendered/contact roof and never enter 2010",
+          "passed": true
+        },
+        {
+          "name": "runway practice menus show published 3800 m lengths while preserving the longer centre pavement union",
+          "passed": true
+        }
+      ]
+    }
+  },
+  "menu": {
+    "modules": [
+      "http://127.0.0.1:18943/assets/main-D-fAF9Uv.js"
+    ],
+    "ordinaryAirportMarkers": 1,
+    "englishOptions": [
+      {
+        "id": "07C",
+        "text": "07C · 3800 m"
+      },
+      {
+        "id": "07L",
+        "text": "07L · 3800 m"
+      },
+      {
+        "id": "07R",
+        "text": "07R · 3800 m"
+      },
+      {
+        "id": "25C",
+        "text": "25C · 3800 m"
+      },
+      {
+        "id": "25L",
+        "text": "25L · 3800 m"
+      },
+      {
+        "id": "25R",
+        "text": "25R · 3800 m"
+      }
+    ],
+    "chineseOptions": [
+      {
+        "id": "07C",
+        "text": "07C · 3800 m"
+      },
+      {
+        "id": "07L",
+        "text": "07L · 3800 m"
+      },
+      {
+        "id": "07R",
+        "text": "07R · 3800 m"
+      },
+      {
+        "id": "25C",
+        "text": "25C · 3800 m"
+      },
+      {
+        "id": "25L",
+        "text": "25L · 3800 m"
+      },
+      {
+        "id": "25R",
+        "text": "25R · 3800 m"
+      }
+    ],
+    "errors": 0
+  },
+  "layouts": [
+    {
+      "layoutId": "vhhh/2010-v1",
+      "revision": 1,
+      "sha256": "ef806b1ab809bd265ec6fc1e8fd84ddc4c23538a71561b6e03b07eba69e2fb0c",
+      "manifestHash": "51c28629e096a17542e705d120126099dc78a4ca5ba9339ea6572b0ea9b0ec30",
+      "semanticHash": "dad7252f63293e9dc953c06402eeb9e1ce18af2f7e49acc3702d041ff30a2e4e",
+      "baseHash": "330fc4d11392cb9967421bf982c0aa92f8da75b95f19254c9a85ce5f5f86e287",
+      "patchHash": null,
+      "observationDate": "2010-04-13",
+      "magneticVariationDeg": -2,
+      "navigation": [
+        {
+          "id": "nav/07L",
+          "type": "navigation",
+          "runwayPhysicalId": "vhhh/old-north",
+          "runwayEndId": "07L",
+          "ident": "IZSL",
+          "frequencyMHz": 111.1,
+          "glideSlopeDeg": 3,
+          "thresholdCrossingM": 15.5448,
+          "localizer": [
+            113.93398611111111,
+            22.322522222222222
+          ],
+          "sourceId": "cad-aip-2010",
+          "guidance": "Simplified simulator straight localizer/glide slope; not a complete certified procedure"
+        },
+        {
+          "id": "nav/07R",
+          "type": "navigation",
+          "runwayPhysicalId": "vhhh/south",
+          "runwayEndId": "07R",
+          "ident": "ISR",
+          "frequencyMHz": 109.3,
+          "glideSlopeDeg": 3,
+          "thresholdCrossingM": 15.24,
+          "localizer": [
+            113.93552777777778,
+            22.30830277777778
+          ],
+          "sourceId": "cad-aip-2010",
+          "guidance": "Simplified simulator straight localizer/glide slope; not a complete certified procedure"
+        },
+        {
+          "id": "nav/25L",
+          "type": "navigation",
+          "runwayPhysicalId": "vhhh/south",
+          "runwayEndId": "25L",
+          "ident": "IFL",
+          "frequencyMHz": 108.9,
+          "glideSlopeDeg": 3,
+          "thresholdCrossingM": 15.5448,
+          "localizer": [
+            113.89522222222223,
+            22.29531388888889
+          ],
+          "sourceId": "cad-aip-2010",
+          "guidance": "Simplified simulator straight localizer/glide slope; not a complete certified procedure"
+        },
+        {
+          "id": "nav/25R",
+          "type": "navigation",
+          "runwayPhysicalId": "vhhh/old-north",
+          "runwayEndId": "25R",
+          "ident": "ITFR",
+          "frequencyMHz": 110.9,
+          "glideSlopeDeg": 3,
+          "thresholdCrossingM": 15.24,
+          "localizer": [
+            113.89363055555556,
+            22.309519444444444
+          ],
+          "sourceId": "cad-aip-2010",
+          "guidance": "Simplified simulator straight localizer/glide slope; not a complete certified procedure"
+        }
+      ],
+      "runways": [
+        {
+          "physicalId": "vhhh/old-north",
+          "lengthM": 3800,
+          "widthM": 60,
+          "ends": [
+            {
+              "id": "07L",
+              "physicalEnd": [
+                113.89638032974955,
+                22.310405401930726
+              ],
+              "threshold": {
+                "latitude": 22.310916666666667,
+                "longitude": 113.89796666666668
+              },
+              "declaredDistances": {
+                "tora": 3800,
+                "toda": 4100,
+                "asda": 3800,
+                "lda": 3627
+              }
+            },
+            {
+              "id": "25R",
+              "physicalEnd": [
+                113.93123451203651,
+                22.32163644224565
+              ],
+              "threshold": {
+                "latitude": 22.321122222222222,
+                "longitude": 113.92963888888889
+              },
+              "declaredDistances": {
+                "tora": 3800,
+                "toda": 4100,
+                "asda": 3800,
+                "lda": 3626
+              }
+            }
+          ]
+        },
+        {
+          "physicalId": "vhhh/south",
+          "lengthM": 3800,
+          "widthM": 60,
+          "ends": [
+            {
+              "id": "07R",
+              "physicalEnd": [
+                113.89797746162078,
+                22.296202154001445
+              ],
+              "threshold": {
+                "latitude": 22.296675,
+                "longitude": 113.89944444444446
+              },
+              "declaredDistances": {
+                "tora": 3800,
+                "toda": 4100,
+                "asda": 3800,
+                "lda": 3640
+              }
+            },
+            {
+              "id": "25L",
+              "physicalEnd": [
+                113.93282222222223,
+                22.307430555555555
+              ],
+              "threshold": {
+                "latitude": 22.307430555555555,
+                "longitude": 113.93282222222223
+              },
+              "declaredDistances": {
+                "tora": 3800,
+                "toda": 4100,
+                "asda": 3800,
+                "lda": 3800
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "layoutId": "vhhh/modern-v1",
+      "revision": 1,
+      "sha256": "83f9508a744d08ad10b60e3977fb65cb4fadf59e23479b91bda2fdf4186b393a",
+      "manifestHash": "14f40a6bb61981bcba1b2ad6e3347f12f3e658896a75eabdc046f69fef911b60",
+      "semanticHash": "1306d98104cc788c93b0951f1cc08b84c2d48a7b267bd16fc73869d4f62d907d",
+      "baseHash": "330fc4d11392cb9967421bf982c0aa92f8da75b95f19254c9a85ce5f5f86e287",
+      "patchHash": "7b62222a7a9f49d3e87c15c55b563c84bcb90d1e29d88c2bd339bea8a6f0eedb",
+      "observationDate": "2026-11-26",
+      "magneticVariationDeg": -3,
+      "navigation": [
+        {
+          "id": "nav/07C",
+          "type": "navigation",
+          "runwayPhysicalId": "vhhh/old-north",
+          "runwayEndId": "07C",
+          "ident": "IZSC",
+          "frequencyMHz": 109.3,
+          "glideSlopeDeg": 3,
+          "thresholdCrossingM": 15.24,
+          "localizer": [
+            113.93524722222223,
+            22.322927777777778
+          ],
+          "sourceId": "cad-aip-modern",
+          "guidance": "Simplified simulator straight localizer/glide slope; not a complete certified procedure"
+        },
+        {
+          "id": "nav/07L",
+          "type": "navigation",
+          "runwayPhysicalId": "vhhh/new-north",
+          "runwayEndId": "07L",
+          "ident": "IZSL",
+          "frequencyMHz": 111.55,
+          "glideSlopeDeg": 3,
+          "thresholdCrossingM": 17.0688,
+          "localizer": [
+            113.91876111111111,
+            22.33333888888889
+          ],
+          "sourceId": "cad-aip-modern",
+          "guidance": "Simplified simulator straight localizer/glide slope; not a complete certified procedure"
+        },
+        {
+          "id": "nav/07R",
+          "type": "navigation",
+          "runwayPhysicalId": "vhhh/south",
+          "runwayEndId": "07R",
+          "ident": "IZSR",
+          "frequencyMHz": 110.9,
+          "glideSlopeDeg": 3,
+          "thresholdCrossingM": 15.5448,
+          "localizer": [
+            113.9356638888889,
+            22.308347222222224
+          ],
+          "sourceId": "cad-aip-modern",
+          "guidance": "Simplified simulator straight localizer/glide slope; not a complete certified procedure"
+        },
+        {
+          "id": "nav/25C",
+          "type": "navigation",
+          "runwayPhysicalId": "vhhh/old-north",
+          "runwayEndId": "25C",
+          "ident": "ITFC",
+          "frequencyMHz": 109.3,
+          "glideSlopeDeg": 3,
+          "thresholdCrossingM": 15.5448,
+          "localizer": [
+            113.89070277777779,
+            22.308577777777778
+          ],
+          "sourceId": "cad-aip-modern",
+          "guidance": "Simplified simulator straight localizer/glide slope; not a complete certified procedure"
+        },
+        {
+          "id": "nav/25L",
+          "type": "navigation",
+          "runwayPhysicalId": "vhhh/south",
+          "runwayEndId": "25L",
+          "ident": "ITFL",
+          "frequencyMHz": 110.9,
+          "glideSlopeDeg": 3,
+          "thresholdCrossingM": 16.154400000000003,
+          "localizer": [
+            113.89508333333335,
+            22.295272222222223
+          ],
+          "sourceId": "cad-aip-modern",
+          "guidance": "Simplified simulator straight localizer/glide slope; not a complete certified procedure"
+        },
+        {
+          "id": "nav/25R",
+          "type": "navigation",
+          "runwayPhysicalId": "vhhh/new-north",
+          "runwayEndId": "25R",
+          "ident": "ITFR",
+          "frequencyMHz": 108.75,
+          "glideSlopeDeg": 3.1,
+          "thresholdCrossingM": 17.6784,
+          "localizer": [
+            113.87794722222222,
+            22.32018611111111
+          ],
+          "sourceId": "cad-aip-modern",
+          "guidance": "Simplified simulator straight localizer/glide slope; not a complete certified procedure"
+        }
+      ],
+      "runways": [
+        {
+          "physicalId": "vhhh/new-north",
+          "lengthM": 3800,
+          "widthM": 60,
+          "ends": [
+            {
+              "id": "07L",
+              "physicalEnd": [
+                113.88069778118948,
+                22.32107742486748
+              ],
+              "threshold": {
+                "latitude": 22.32158888888889,
+                "longitude": 113.88229444444444
+              },
+              "declaredDistances": {
+                "tora": 3800,
+                "toda": 3860,
+                "asda": 3800,
+                "lda": 3626
+              }
+            },
+            {
+              "id": "25R",
+              "physicalEnd": [
+                113.91555233557814,
+                22.33230313068808
+              ],
+              "threshold": {
+                "latitude": 22.331791666666668,
+                "longitude": 113.91395555555556
+              },
+              "declaredDistances": {
+                "tora": 3800,
+                "toda": 3860,
+                "asda": 3800,
+                "lda": 3626
+              }
+            }
+          ]
+        },
+        {
+          "physicalId": "vhhh/old-north",
+          "lengthM": 4224.732,
+          "widthM": 60,
+          "ends": [
+            {
+              "id": "07C",
+              "physicalEnd": [
+                113.89358313341326,
+                22.30956885287149
+              ],
+              "threshold": {
+                "latitude": 22.31127222222222,
+                "longitude": 113.89906666666667
+              },
+              "declaredDistances": {
+                "tora": 3800,
+                "toda": 3978,
+                "asda": 3800,
+                "lda": 3629
+              }
+            },
+            {
+              "id": "25C",
+              "physicalEnd": [
+                113.93236472828893,
+                22.321939480461843
+              ],
+              "threshold": {
+                "latitude": 22.32023611111111,
+                "longitude": 113.92688333333334
+              },
+              "declaredDistances": {
+                "tora": 3800,
+                "toda": 3978,
+                "asda": 3800,
+                "lda": 3629
+              }
+            }
+          ]
+        },
+        {
+          "physicalId": "vhhh/south",
+          "lengthM": 3800,
+          "widthM": 60,
+          "ends": [
+            {
+              "id": "07R",
+              "physicalEnd": [
+                113.89797373249867,
+                22.296204688256175
+              ],
+              "threshold": {
+                "latitude": 22.296675,
+                "longitude": 113.89944166666668
+              },
+              "declaredDistances": {
+                "tora": 3800,
+                "toda": 4100,
+                "asda": 3800,
+                "lda": 3640
+              }
+            },
+            {
+              "id": "25L",
+              "physicalEnd": [
+                113.93281944444445,
+                22.307430555555555
+              ],
+              "threshold": {
+                "latitude": 22.307430555555555,
+                "longitude": 113.93281944444445
+              },
+              "declaredDistances": {
+                "tora": 3800,
+                "toda": 4100,
+                "asda": 3800,
+                "lda": 3800
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "groundSha256": "f27eb8eca949e685bbcaf7637f570732e6606fc12e43b8722301b3452993cc53",
+  "coldUi": [
+    {
+      "id": "hongkong-takeoff",
+      "layout": "vhhh/modern-v1",
+      "readyMs": 12238.282971,
+      "calls": 143,
+      "city": {
+        "layoutId": "vhhh/modern-v1",
+        "revision": 1,
+        "manifestHash": "14f40a6bb61981bcba1b2ad6e3347f12f3e658896a75eabdc046f69fef911b60",
+        "active": true,
+        "tiles": 10,
+        "builtTiles": 10,
+        "restoredTiles": 0,
+        "visibleTiles": 10,
+        "sourceBytes": 1346034,
+        "sharedBytes": 342479,
+        "gpuBytes": 31022053.333333332,
+        "timings": {
+          "manifestMs": 17.90000009536743,
+          "downloadAndHashMs": 67.5,
+          "decodeAndModelMs": 258.2999997138977,
+          "readyMs": 8181.900000095367
+        },
+        "cache": {
+          "available": true,
+          "hits": 0,
+          "misses": 12,
+          "writes": 13,
+          "writeFailure": false,
+          "pendingWrites": 0
+        }
+      },
+      "requests": [
+        "/assets/cities/hongkong/modern-v1/manifest.json",
+        "/assets/cities/hongkong/modern-v1/modern-v1-terrain-v1.bin.gz",
+        "/assets/cities/hongkong/modern-v1/modern-v1-overview.webp"
+      ]
+    },
+    {
+      "id": "hongkong-2010-v1-takeoff",
+      "layout": "vhhh/2010-v1",
+      "readyMs": 12821.746487000004,
+      "calls": 131,
+      "city": {
+        "layoutId": "vhhh/2010-v1",
+        "revision": 1,
+        "manifestHash": "51c28629e096a17542e705d120126099dc78a4ca5ba9339ea6572b0ea9b0ec30",
+        "active": true,
+        "tiles": 3,
+        "builtTiles": 3,
+        "restoredTiles": 0,
+        "visibleTiles": 3,
+        "sourceBytes": 1231816,
+        "sharedBytes": 342479,
+        "gpuBytes": 31457653.333333332,
+        "timings": {
+          "manifestMs": 235.39999961853027,
+          "downloadAndHashMs": 57,
+          "decodeAndModelMs": 235.40000009536743,
+          "readyMs": 8842.5
+        },
+        "cache": {
+          "available": true,
+          "hits": 0,
+          "misses": 5,
+          "writes": 6,
+          "writeFailure": false,
+          "pendingWrites": 0
+        }
+      },
+      "requests": [
+        "/assets/cities/hongkong/2010-v1/manifest.json",
+        "/assets/cities/hongkong/2010-v1/2010-v1-terrain-v1.bin.gz",
+        "/assets/cities/hongkong/2010-v1/2010-v1-overview.webp"
+      ]
+    },
+    {
+      "id": "hongkong-takeoff",
+      "layout": "vhhh/modern-v1",
+      "readyMs": 12751.866619999993,
+      "calls": 139,
+      "city": {
+        "layoutId": "vhhh/modern-v1",
+        "revision": 1,
+        "manifestHash": "14f40a6bb61981bcba1b2ad6e3347f12f3e658896a75eabdc046f69fef911b60",
+        "active": true,
+        "tiles": 10,
+        "builtTiles": 0,
+        "restoredTiles": 10,
+        "visibleTiles": 10,
+        "sourceBytes": 1346034,
+        "sharedBytes": 342479,
+        "gpuBytes": 31022053.333333332,
+        "timings": {
+          "manifestMs": 56.200000286102295,
+          "downloadAndHashMs": 37.09999990463257,
+          "decodeAndModelMs": 253.19999980926514,
+          "readyMs": 8654.60000038147
+        },
+        "cache": {
+          "available": true,
+          "hits": 12,
+          "misses": 0,
+          "writes": 1,
+          "writeFailure": false,
+          "pendingWrites": 0
+        }
+      },
+      "requests": [
+        "/assets/cities/hongkong/modern-v1/manifest.json"
+      ]
+    },
+    {
+      "id": "hongkong-2010-v1-landing",
+      "layout": "vhhh/2010-v1",
+      "readyMs": 10485.743864999997,
+      "calls": 62,
+      "city": {
+        "layoutId": "vhhh/2010-v1",
+        "revision": 1,
+        "manifestHash": "51c28629e096a17542e705d120126099dc78a4ca5ba9339ea6572b0ea9b0ec30",
+        "active": true,
+        "tiles": 3,
+        "builtTiles": 0,
+        "restoredTiles": 3,
+        "visibleTiles": 0,
+        "sourceBytes": 1231816,
+        "sharedBytes": 342479,
+        "gpuBytes": 31457653.333333332,
+        "timings": {
+          "manifestMs": 63.80000019073486,
+          "downloadAndHashMs": 29.799999713897705,
+          "decodeAndModelMs": 240.40000009536743,
+          "readyMs": 334.30000019073486
+        },
+        "cache": {
+          "available": true,
+          "hits": 5,
+          "misses": 0,
+          "writes": 1,
+          "writeFailure": false,
+          "pendingWrites": 0
+        }
+      },
+      "requests": [
+        "/assets/cities/hongkong/2010-v1/manifest.json"
+      ]
+    }
+  ],
+  "baseline": [
+    {
+      "airport": "kansai",
+      "readyMs": 44021.772070000006,
+      "calls": 233
+    },
+    {
+      "airport": "changi",
+      "readyMs": 44852.245406,
+      "calls": 259
+    }
+  ],
+  "flights": [
+    {
+      "id": "hkg-sin",
+      "url": "http://127.0.0.1:18943/",
+      "selectedHongkongRunway": "07C",
+      "airportId": "changi",
+      "aircraft": {
+        "model": "a320",
+        "variant": "sharklet",
+        "livery": "yunji",
+        "assetVersion": 1,
+        "liveryVersion": 1,
+        "uvLayout": "a320-uv1",
+        "definitionVersion": 1
+      },
+      "result": {
+        "success": true,
+        "title": "航班执飞完成",
+        "detail": "已完成始发离场、航路转向、目的机场进近与着陆，并停靠分配机位。",
+        "score": 85,
+        "levelCleared": true
+      },
+      "arrivalPreview": {
+        "airportId": "changi",
+        "time": 12612.463367989396
+      },
+      "destinationPreparation": {
+        "airportId": "changi",
+        "ready": false,
+        "dataReady": false,
+        "error": "",
+        "progress": {
+          "stage": "models",
+          "fraction": 0.7804145728643216,
+          "completed": 229,
+          "total": 796,
+          "percent": 83
+        },
+        "warmed": false
+      },
+      "groundControlSamples": null,
+      "bodyContactEvents": [],
+      "terrainEvents": [],
+      "stageRetries": [],
+      "finalModelTimeSeconds": 14206.24873879541,
+      "wallSeconds": 1937.231,
+      "gates": [
+        {
+          "height": 1000,
+          "passed": true,
+          "issues": [],
+          "time": 13333.693368005139
+        },
+        {
+          "height": 500,
+          "passed": true,
+          "issues": [],
+          "time": 13373.64336800601
+        }
+      ],
+      "touchdown": {
+        "time": 13413.833368006888,
+        "descent": 3.7727106572312703,
+        "part": "main-MainGear_L-0",
+        "position": {
+          "x": -2.8504597949949795,
+          "y": 0.06,
+          "z": -294.43172249285294
+        },
+        "normal": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        "impulse": 130.29596282518204,
+        "offset": 0.00043503013827597545,
+        "z": -297.09724909260495,
+        "speed": 74.6450740404367,
+        "pitch": 0.03395856751987168,
+        "gearPosition": 1,
+        "flapPosition": 4,
+        "checklistConfirmed": true,
+        "visualReferences": true
+      },
+      "ground": {
+        "stage": "parked",
+        "stand": "A16",
+        "distance": 1652.9272409597777,
+        "skipped": true,
+        "runwayVacated": true
+      },
+      "cuts": {
+        "departure": true,
+        "cruise": true,
+        "arrival": true
+      },
+      "errors": 0
+    },
+    {
+      "id": "sin-hkg",
+      "url": "http://127.0.0.1:18943/",
+      "selectedHongkongRunway": "07L",
+      "airportId": "hongkong@07L",
+      "aircraft": {
+        "model": "a320",
+        "variant": "sharklet",
+        "livery": "yunji",
+        "assetVersion": 1,
+        "liveryVersion": 1,
+        "uvLayout": "a320-uv1",
+        "definitionVersion": 1
+      },
+      "airportLayout": {
+        "layoutId": "vhhh/modern-v1",
+        "revision": 1,
+        "manifestHash": "14f40a6bb61981bcba1b2ad6e3347f12f3e658896a75eabdc046f69fef911b60",
+        "semanticHash": "1306d98104cc788c93b0951f1cc08b84c2d48a7b267bd16fc73869d4f62d907d",
+        "runwayFrame": "hongkong@07L"
+      },
+      "result": {
+        "success": true,
+        "title": "航班执飞完成",
+        "detail": "已完成始发离场、航路转向、目的机场进近与着陆，并停靠分配机位。",
+        "score": 86,
+        "levelCleared": true
+      },
+      "runtimeModules": [
+        "http://127.0.0.1:18943/assets/main-D-fAF9Uv.js"
+      ],
+      "driverVersion": "stopped-lever-adjustment-v13",
+      "arrivalPreview": {
+        "airportId": "hongkong@07L",
+        "airportLayout": {
+          "layoutId": "vhhh/modern-v1",
+          "revision": 1,
+          "manifestHash": "14f40a6bb61981bcba1b2ad6e3347f12f3e658896a75eabdc046f69fef911b60",
+          "semanticHash": "1306d98104cc788c93b0951f1cc08b84c2d48a7b267bd16fc73869d4f62d907d",
+          "runwayFrame": "hongkong@07L"
+        },
+        "time": 11807.987726193212
+      },
+      "destinationPreparation": {
+        "airportId": "hongkong@07L",
+        "ready": true,
+        "dataReady": true,
+        "error": "",
+        "progress": {
+          "stage": "ready",
+          "percent": 100
+        },
+        "warmed": true
+      },
+      "inputLatency": {
+        "commands": 3034,
+        "meanAcknowledgementSeconds": 0.7539259779558329,
+        "maxAcknowledgementSeconds": 11.747596875000003,
+        "over250ms": 1018
+      },
+      "groundControlSamples": null,
+      "bodyContactEvents": [],
+      "terrainEvents": [],
+      "stageRetries": [],
+      "finalModelTimeSeconds": 13827.038785859484,
+      "wallSeconds": 1713.169,
+      "gates": [
+        {
+          "height": 1000,
+          "passed": true,
+          "issues": [],
+          "time": 12440.877726207027
+        },
+        {
+          "height": 500,
+          "passed": true,
+          "issues": [],
+          "time": 12481.017726207903
+        }
+      ],
+      "touchdown": {
+        "time": 12521.234392875447,
+        "descent": 3.4559569089572824,
+        "part": "main-MainGear_L-0",
+        "position": {
+          "x": -2.850109040362843,
+          "y": 0.06,
+          "z": -331.1215440352709
+        },
+        "normal": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        "impulse": 408.0627340872281,
+        "offset": 0.0001084145962060694,
+        "z": -333.97920367686885,
+        "speed": 74.34463796059059,
+        "pitch": 0.05441062762893871,
+        "gearPosition": 1,
+        "flapPosition": 4,
+        "checklistConfirmed": true,
+        "visualReferences": true
+      },
+      "ground": {
+        "stage": "parked",
+        "stand": "N24",
+        "distance": 1330.5487330814658,
+        "skipped": true,
+        "runwayVacated": true
+      },
+      "cuts": {
+        "departure": true,
+        "cruise": true,
+        "arrival": true
+      },
+      "errors": 0
+    },
+    {
+      "id": "sin-hkg-full-arrival",
+      "url": "http://127.0.0.1:18943/",
+      "fullArrival": true,
+      "selectedHongkongRunway": "07L",
+      "airportId": "hongkong@07L",
+      "aircraft": {
+        "model": "a320",
+        "variant": "sharklet",
+        "livery": "yunji",
+        "assetVersion": 1,
+        "liveryVersion": 1,
+        "uvLayout": "a320-uv1",
+        "definitionVersion": 1
+      },
+      "airportLayout": {
+        "layoutId": "vhhh/modern-v1",
+        "revision": 1,
+        "manifestHash": "14f40a6bb61981bcba1b2ad6e3347f12f3e658896a75eabdc046f69fef911b60",
+        "semanticHash": "1306d98104cc788c93b0951f1cc08b84c2d48a7b267bd16fc73869d4f62d907d",
+        "runwayFrame": "hongkong@07L"
+      },
+      "result": {
+        "success": true,
+        "title": "航班执飞完成",
+        "detail": "已完成始发离场、航路转向、目的机场进近与着陆，并停靠分配机位。",
+        "score": 87,
+        "levelCleared": true
+      },
+      "runtimeModules": [
+        "http://127.0.0.1:18943/assets/main-D-fAF9Uv.js"
+      ],
+      "driverVersion": "stopped-lever-adjustment-v13",
+      "arrivalPreview": {
+        "airportId": "hongkong@07L",
+        "airportLayout": {
+          "layoutId": "vhhh/modern-v1",
+          "revision": 1,
+          "manifestHash": "14f40a6bb61981bcba1b2ad6e3347f12f3e658896a75eabdc046f69fef911b60",
+          "semanticHash": "1306d98104cc788c93b0951f1cc08b84c2d48a7b267bd16fc73869d4f62d907d",
+          "runwayFrame": "hongkong@07L"
+        },
+        "time": 11792.673141986901
+      },
+      "destinationPreparation": {
+        "airportId": "hongkong@07L",
+        "ready": true,
+        "dataReady": true,
+        "error": "",
+        "progress": {
+          "stage": "ready",
+          "percent": 100
+        },
+        "warmed": true
+      },
+      "inputLatency": {
+        "commands": 9122,
+        "meanAcknowledgementSeconds": 0.822630057999786,
+        "maxAcknowledgementSeconds": 11.385751791999995,
+        "over250ms": 6713
+      },
+      "groundControlSamples": null,
+      "physicalArrivalControl": {
+        "groundDistanceM": 5867.781187261924,
+        "skipped": false,
+        "stand": "N24",
+        "sampledMaxCrossTrackM": 4.806855601619561,
+        "finalCgDistanceToStandM": 6.670615815924388,
+        "finalHeadingErrorRad": 0.008315101135868442
+      },
+      "bodyContactEvents": [],
+      "terrainEvents": [],
+      "stageRetries": [],
+      "finalModelTimeSeconds": 15680.533142071765,
+      "wallSeconds": 4299.365,
+      "gates": [
+        {
+          "height": 1000,
+          "passed": true,
+          "issues": [],
+          "time": 12425.533142000715
+        },
+        {
+          "height": 500,
+          "passed": true,
+          "issues": [],
+          "time": 12465.673142001591
+        }
+      ],
+      "touchdown": {
+        "time": 12505.93314200247,
+        "descent": 3.2644584030744834,
+        "part": "main-MainGear_L-0",
+        "position": {
+          "x": -2.8500712780742266,
+          "y": 0.06,
+          "z": -333.7389057614864
+        },
+        "normal": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        "impulse": 2376.830597890721,
+        "offset": 0.00006938018075291494,
+        "z": -336.34496824842057,
+        "speed": 74.19179652796721,
+        "pitch": 0.059632284017204246,
+        "gearPosition": 1,
+        "flapPosition": 4,
+        "checklistConfirmed": true,
+        "visualReferences": true
+      },
+      "ground": {
+        "stage": "parked",
+        "stand": "N24",
+        "distance": 5867.781187261924,
+        "skipped": false,
+        "runwayVacated": true
+      },
+      "cuts": {
+        "departure": true,
+        "cruise": true,
+        "arrival": false
+      },
+      "errors": 0
+    },
+    {
+      "id": "hongkong-2010-v1-landing",
+      "url": "http://127.0.0.1:18943/",
+      "airportId": "hongkong-2010-v1",
+      "aircraft": {
+        "model": "a320",
+        "variant": "sharklet",
+        "livery": "yunji",
+        "assetVersion": 1,
+        "liveryVersion": 1,
+        "uvLayout": "a320-uv1",
+        "definitionVersion": 1
+      },
+      "airportLayout": {
+        "layoutId": "vhhh/2010-v1",
+        "revision": 1,
+        "manifestHash": "51c28629e096a17542e705d120126099dc78a4ca5ba9339ea6572b0ea9b0ec30",
+        "semanticHash": "dad7252f63293e9dc953c06402eeb9e1ce18af2f7e49acc3702d041ff30a2e4e",
+        "runwayFrame": "hongkong-2010-v1"
+      },
+      "result": {
+        "success": true,
+        "title": "平安落地",
+        "detail": "从进近、构型检查到接地停稳，你完成了整段飞行。",
+        "score": 85,
+        "levelCleared": true
+      },
+      "driverVersion": "native-range-lever-v4",
+      "groundControlSamples": null,
+      "bodyContactEvents": [],
+      "terrainEvents": [],
+      "stageRetries": [],
+      "finalModelTimeSeconds": 251.14999999991656,
+      "wallSeconds": 134.482,
+      "gates": [
+        {
+          "height": 1000,
+          "passed": true,
+          "issues": [],
+          "time": 159.82999999999961
+        },
+        {
+          "height": 500,
+          "passed": true,
+          "issues": [],
+          "time": 199.9799999999631
+        }
+      ],
+      "touchdown": {
+        "time": 240.16666666659322,
+        "descent": 3.8171665351174577,
+        "part": "main-MainGear_L-0",
+        "position": {
+          "x": -2.852844674705501,
+          "y": 0.06,
+          "z": -300.02902819333775
+        },
+        "normal": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        "impulse": 4796.699729664776,
+        "offset": 0.0027874894197532397,
+        "z": -302.9228598615693,
+        "speed": 74.40949367197673,
+        "pitch": 0.038600457558848895,
+        "gearPosition": 1,
+        "flapPosition": 4,
+        "checklistConfirmed": true,
+        "visualReferences": true
+      },
+      "cuts": {
+        "departure": false,
+        "cruise": false,
+        "arrival": false
+      },
+      "errors": 0
+    },
+    {
+      "id": "hongkong-2010-v1-takeoff",
+      "url": "http://127.0.0.1:18943/",
+      "airportId": "hongkong-2010-v1",
+      "aircraft": {
+        "model": "a320",
+        "variant": "sharklet",
+        "livery": "yunji",
+        "assetVersion": 1,
+        "liveryVersion": 1,
+        "uvLayout": "a320-uv1",
+        "definitionVersion": 1
+      },
+      "airportLayout": {
+        "layoutId": "vhhh/2010-v1",
+        "revision": 1,
+        "manifestHash": "51c28629e096a17542e705d120126099dc78a4ca5ba9339ea6572b0ea9b0ec30",
+        "semanticHash": "dad7252f63293e9dc953c06402eeb9e1ce18af2f7e49acc3702d041ff30a2e4e",
+        "runwayFrame": "hongkong-2010-v1"
+      },
+      "result": {
+        "success": true,
+        "title": "起飞关卡完成",
+        "detail": "已完成加速、抬轮、收轮与稳定爬升。",
+        "score": 100,
+        "levelCleared": true
+      },
+      "runtimeModules": [
+        "http://127.0.0.1:18943/assets/main-D-fAF9Uv.js"
+      ],
+      "driverVersion": "lineup-capture-v11",
+      "inputLatency": {
+        "commands": 5077,
+        "meanAcknowledgementSeconds": 0.6379599395932671,
+        "maxAcknowledgementSeconds": 2.0360136570001486,
+        "over250ms": 4422
+      },
+      "groundControlSamples": {
+        "method": "Maximum sampled CG distance from the selected source centreline; existing route boundary is 34m with a 1.5s grace. Samples are not survey accuracy.",
+        "taxiSamples": 724,
+        "sampledMaxTaxiCrossTrackM": 30.541688397129278,
+        "lineupSamples": 117,
+        "sampledMaxLineupCrossTrackM": 9.626230192141037,
+        "sampledMaxTakeoffRollOffsetM": 0.40365942797931553
+      },
+      "bodyContactEvents": [],
+      "terrainEvents": [],
+      "stageRetries": [],
+      "finalModelTimeSeconds": 1468.5699999988094,
+      "wallSeconds": 1468.012,
+      "gates": [],
+      "touchdown": null,
+      "ground": {
+        "stage": "departure",
+        "stand": "N24",
+        "distance": 3938.0744193968308,
+        "skipped": false
+      },
+      "cuts": {
+        "departure": false,
+        "cruise": false,
+        "arrival": false
+      },
+      "errors": 0
+    },
+    {
+      "id": "hongkong-landing",
+      "url": "http://127.0.0.1:18943/",
+      "selectedPracticeRunway": "07R",
+      "airportId": "hongkong",
+      "aircraft": {
+        "model": "a320",
+        "variant": "sharklet",
+        "livery": "yunji",
+        "assetVersion": 1,
+        "liveryVersion": 1,
+        "uvLayout": "a320-uv1",
+        "definitionVersion": 1
+      },
+      "airportLayout": {
+        "layoutId": "vhhh/modern-v1",
+        "revision": 1,
+        "manifestHash": "14f40a6bb61981bcba1b2ad6e3347f12f3e658896a75eabdc046f69fef911b60",
+        "semanticHash": "1306d98104cc788c93b0951f1cc08b84c2d48a7b267bd16fc73869d4f62d907d",
+        "runwayFrame": "hongkong"
+      },
+      "result": {
+        "success": true,
+        "title": "平安落地",
+        "detail": "从进近、构型检查到接地停稳，你完成了整段飞行。",
+        "score": 88,
+        "levelCleared": true
+      },
+      "runtimeModules": [
+        "http://127.0.0.1:18943/assets/main-D-fAF9Uv.js"
+      ],
+      "driverVersion": "aligned-straight-guard-v9",
+      "inputLatency": {
+        "commands": 330,
+        "meanAcknowledgementSeconds": 0.21218795586060665,
+        "maxAcknowledgementSeconds": 1.6659270360000082,
+        "over250ms": 81
+      },
+      "groundControlSamples": null,
+      "bodyContactEvents": [],
+      "terrainEvents": [],
+      "stageRetries": [],
+      "finalModelTimeSeconds": 250.9999999999167,
+      "wallSeconds": 134.786,
+      "gates": [
+        {
+          "height": 1000,
+          "passed": true,
+          "issues": [],
+          "time": 159.92999999999952
+        },
+        {
+          "height": 500,
+          "passed": true,
+          "issues": [],
+          "time": 200.06999999996302
+        }
+      ],
+      "touchdown": {
+        "time": 240.39999999992634,
+        "descent": 2.9527929851937578,
+        "part": "main-MainGear_L-0",
+        "position": {
+          "x": -2.8527925349455323,
+          "y": 0.06,
+          "z": -310.1579426056752
+        },
+        "normal": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        "impulse": 3715.553885891657,
+        "offset": 0.0027400849265625635,
+        "z": -312.7484874741723,
+        "speed": 74.14154577386013,
+        "pitch": 0.06630667141122103,
+        "gearPosition": 1,
+        "flapPosition": 4,
+        "checklistConfirmed": true,
+        "visualReferences": true
+      },
+      "cuts": {
+        "departure": false,
+        "cruise": false,
+        "arrival": false
+      },
+      "errors": 0
+    },
+    {
+      "id": "hongkong-takeoff",
+      "url": "http://127.0.0.1:18943/",
+      "selectedPracticeRunway": "07R",
+      "airportId": "hongkong",
+      "aircraft": {
+        "model": "a320",
+        "variant": "sharklet",
+        "livery": "yunji",
+        "assetVersion": 1,
+        "liveryVersion": 1,
+        "uvLayout": "a320-uv1",
+        "definitionVersion": 1
+      },
+      "airportLayout": {
+        "layoutId": "vhhh/modern-v1",
+        "revision": 1,
+        "manifestHash": "14f40a6bb61981bcba1b2ad6e3347f12f3e658896a75eabdc046f69fef911b60",
+        "semanticHash": "1306d98104cc788c93b0951f1cc08b84c2d48a7b267bd16fc73869d4f62d907d",
+        "runwayFrame": "hongkong"
+      },
+      "result": {
+        "success": true,
+        "title": "起飞关卡完成",
+        "detail": "已完成加速、抬轮、收轮与稳定爬升。",
+        "score": 100,
+        "levelCleared": true
+      },
+      "runtimeModules": [
+        "http://127.0.0.1:18943/assets/main-D-fAF9Uv.js"
+      ],
+      "driverVersion": "lineup-capture-v11",
+      "inputLatency": {
+        "commands": 5619,
+        "meanAcknowledgementSeconds": 0.6550245544785563,
+        "maxAcknowledgementSeconds": 2.3297244809998663,
+        "over250ms": 4861
+      },
+      "groundControlSamples": {
+        "method": "Maximum sampled CG distance from the selected source centreline; existing route boundary is 34m with a 1.5s grace. Samples are not survey accuracy.",
+        "taxiSamples": 869,
+        "sampledMaxTaxiCrossTrackM": 15.0208050157604,
+        "lineupSamples": 97,
+        "sampledMaxLineupCrossTrackM": 10.961380598160172,
+        "sampledMaxTakeoffRollOffsetM": 1.310662536656287
+      },
+      "bodyContactEvents": [],
+      "terrainEvents": [],
+      "stageRetries": [],
+      "finalModelTimeSeconds": 1681.0799999986161,
+      "wallSeconds": 1680.07,
+      "gates": [],
+      "touchdown": null,
+      "ground": {
+        "stage": "departure",
+        "stand": "N24",
+        "distance": 4755.490103100733,
+        "skipped": false
+      },
+      "cuts": {
+        "departure": false,
+        "cruise": false,
+        "arrival": false
+      },
+      "errors": 0
+    }
+  ],
+  "limitations": "See game/src/airports/data/HONGKONG.md for dated sources, approximately 15 m chart registration, 30 m imagery, coarse historical terrain, nearby 2010 AIP editions and estimated heights/ground clearances. No survey/certified-navigation accuracy is claimed. Measurements are local Chromium/SwiftShader results, not hardware-independent promises.",
+  "diagnostics": [
+    {
+      "observation": "Cold-cache QA opened a fresh IndexedDB without creating its entries store, then cache writes failed.",
+      "resolution": "The checker first lists existing databases and leaves absent databases for the application to initialize; final cold/revisit checks require successful model restoration."
+    },
+    {
+      "observation": "The synthetic 07C hold put the A320 nose within approximately 0.2 mm of the protected boundary; physical settling triggered an incursion while stopped.",
+      "resolution": "The HK source-graph cut includes a 5 m hold margin. Runtime protection is unchanged. Ten directions wait under real force integration and the browser repeats the affected 07C departure."
+    },
+    {
+      "observation": "The software-GPU route driver held large tiller commands through slow input acknowledgements at a Changi exit.",
+      "resolution": "Trusted input remains bounded during low-speed runway exit; completed browser routes must still vacate, park, pass both stability gates and report no impact/errors."
+    },
+    {
+      "observation": "A final taxi turn lost its held touch input while the native throttle control had focus. A later short-lookahead turn and rearward lineup target also caused QA steering failures.",
+      "resolution": "The tested input driver restores actual touch capture after lever changes, uses available tiller range through sharp junctions, and captures the final centreline at low speed. Fresh full-taxi runs must qualify without retry or labelled taxi cuts; the simulation and assessment remain unchanged."
+    },
+    {
+      "observation": "A fresh V11 return attempt left steering at zero while native-input adjustments waited for up to 12 seconds; it failed the existing Changi lineup boundary. A fully asynchronous cached-coordinate experiment then remained stationary with unapplied thrust; its precise focus/order cause is unknown.",
+      "resolution": "Both attempts are retained separately and excluded. The final return driver brakes to a stop before serialized native lever adjustment and uses steady taxi power with normal steering/brake inputs."
+    },
+    {
+      "observation": "A normal checkpoint retry completed a physical 100-point takeoff but did not clear the level because restoreCheckpoint sets mission.practice=true.",
+      "resolution": "That rehearsal is preserved separately and excluded from clean qualification. All seven final reports require levelCleared=true and no stage retries."
+    },
+    {
+      "observation": "The return route physically parked and scored 86 but the final English check found an untranslated trimmed turn-transition fragment.",
+      "resolution": "The dictionary key now matches the trimming contract; 17 focused checks passed and the clean final route repeats the missing-translation assertion."
+    }
+  ]
+}

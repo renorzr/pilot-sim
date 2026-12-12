@@ -638,3 +638,18 @@ real rendering enabled, checks the comparison page's decoded compressed
 textures, planner preferences, runway choices, takeoff and landing.
 `PILOT_QA_MENU_ONLY=1` restricts that browser check to resource/menu checks;
 it is not flight evidence. Logs and images belong in `qa/a330-342/`.
+
+The HK acceptance tools use a frozen static build and the existing CDP connection:
+`node ops/check-hongkong-menu-ui.mjs <static-url>` checks both languages and all
+six runway labels; `check-hongkong-ui.mjs` covers cold/revisit era isolation,
+and `check-hongkong-baseline-ui.mjs` records cold reference-airport timings.
+`check-hongkong-flight-ui.mjs <static-url> <practice-id>` drives full taxi and
+practice flights; `check-hongkong-route-ui.mjs <static-url> <route-id> <HK-runway>`
+drives the airline checks. Normal checkpoint practice is distinct from a clean
+qualification. See [the HK verification record](HONGKONG-VERIFICATION.md).
+
+Set `PILOT_FULL_ARRIVAL=1` for the HK return-route browser check to disable the
+labelled arrival-taxi cut and drive the entire C7–N24 surface route. This is
+recorded separately from the two ordinary route checks. Its longer time budget
+covers the approximately 4.8 km physical ground route; departure-taxi/cruise cuts
+remain explicit player controls.

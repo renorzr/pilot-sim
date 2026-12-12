@@ -611,3 +611,7 @@ production build with a dedicated CDP browser:
 ```bash
 PILOT_CDP_URL=http://127.0.0.1:19338 node ops/check-background-audio.mjs https://flight.awsdev.renorzr.top/
 ```
+
+## Hong Kong layout versions
+
+The ordinary VHHH/HKG registry entry uses the modern three-runway layout. Historical airport practice explicitly selects `hongkong-2010-v1`; it is not a second ordinary HKG airport. Baseline-plus-patch authoring expands offline into two complete, independently hashed runtime snapshots; gameplay never applies a patch or falls back across eras. `npm run test:hongkong` (in `game`) verifies layout, coast/contact, cache and physical flight integration. Normal builds stage the small pinned source derivatives for Backend deployment without publishing assets separately. See [source, precision and rebuild notes](../game/src/airports/data/HONGKONG.md).

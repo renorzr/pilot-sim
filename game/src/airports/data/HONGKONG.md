@@ -1,0 +1,164 @@
+# Hong Kong International Airport — VHHH / HKG
+
+The ordinary airport is `hongkong`, appended once to the route registry, default
+07R. `hongkong-2010-v1` is an explicitly selected historical airport frame, reached
+through the two **Historical airport practice** entries. It does not add another
+HKG city marker or ordinary route. These are airport practice, not a simulation
+of CX780's engine failures or a claim to reproduce its flight.
+
+## Sources and precision
+
+The immutable authoring inputs and their SHA-256 identities are in
+`ops/assets/hongkong/source-lock.json`. `source-items.json` preserves the two
+selected public STAC records, without signed URLs or credentials.
+
+| Input | Edition / observation | Use and limits |
+| --- | --- | --- |
+| Hong Kong CAD AD2-80A | **8 April 2010**, reproduced on page 35 of the Airport Fire Contingent presentation linked in the lock | Digitized taxi centre lines, terminal, maintenance and tower footprints. Four physical runway endpoints register the stretched reproduction with an affine transform; approximately 15 m planimetric accuracy, not a surveyed airport mesh. Original chart and presentation photographs are not distributed. |
+| CAD AIP archived AD2-8 | **26 August 2010** | Historical thresholds, 3800 × 60 m physical strips, displaced thresholds and declared distances. Numbering/dimensions are independently checked against the April chart and CAD CX780 report section 1.10.2. This is the nearest recovered full coordinate table; no April–August change log was recovered. |
+| CAD AIP archived AD2-13 / AD2-14 | **24 September 2009 / 8 May 2008** | Historical LOC identifiers, frequencies and transmitter coordinates. AD2-4A **23 September 2010** supplies N24's first nosewheel stop. Apron connection, CG setback, holds and runway alignment are simulator estimates, not published clearances. N24 is Code E: ordinary HKG operations currently accept A319/A320 and explicitly reject the A380 rather than claiming Code F ground clearance. |
+| CAD eAIP | Effective **26 November 2026**, ADC-1 **29 October 2026** | Modern three-runway numbering, thresholds, declared distances, navigation aids and AD2.10 tower tops. The centre runway's directional 3800 m takeoff segments overlap; physical pavement is their union. Do not equate threshold separation, usable landing distance and physical pavement. |
+| © OpenStreetMap contributors / Geofabrik HK | Download **12 December 2026**, PBF hash pinned | Modern taxiways, stands and airport building/coast outlines. ODbL 1.0. No modern OSM feature enters the historical snapshot. Incomplete construction is excluded. |
+| USGS Landsat Collection 2 Level 2 | `LT05_L2SP_122044_20100326_02_T1`, **26 March 2010**; `LC08_L2SP_122044_20260202_02_T1`, **2 February 2026** | Independent dated RGB and green/SWIR water classification. Source-native 30 m; north-up overview about 37 m pixels. Shore precision is roughly 30–60 m; tiny islets, sea walls and shadows are simplified. Modern airport coastline is replaced by the pinned OSM island outline. USGS public-domain data; Microsoft Planetary Computer hosts source COGs. No live map service or generated photograph is used. |
+| Mapzen / Tilezen Terrarium z10 | Pinned tile bytes; historical SRTM / GMTED composite, including SRTM **February 2000** | Shared 257² elevation samples over `[21.98,113.55,22.65,114.32]`. Nominal spacing about 300 m, approximate EGM96 MSL. Lantau, approach islands and northern hills remain terrain, independently of airport reclamation. Source attribution: USGS SRTM/GMTED and Mapzen/Tilezen; upstream attribution link is in the lock. |
+
+The simulator uses a WGS84 tangent plane with radius 6378137 m. Geometry follows
+endpoint-derived true bearings; magnetic variation is -2° (2005 edition) in 2010
+and -3° (2025 edition) in the modern data. Printed true bearings and tangent-plane
+bearings are preserved separately. Runway numbers are never used as geometry.
+The airport is simplified: runways/apron are graded for the existing ground
+model, not a surveyed vertical surface. Heights without source height tags are
+explicit estimates. The three modern ATC towers use AD2.10 obstacle 13/14/24 maximum tops of 282.9/200.6/335.1 ft AMSL, converted relative to the airport datum, rather than treating these as heights above ground. Their pinned OSM footprints are simplified maximum-height prisms; tower tiering is not surveyed. The 2010 terminal and five supporting buildings are present;
+fine jet bridges, obscured cargo buildings and minor obstacles are incomplete.
+Unlike the other mapped cities, this pack does not enable the optional procedural
+woodland or public-road vehicle layers. Vegetation is visible in the dated
+satellite/terrain surface; it does not create individual tree colliders. The
+registry declares these optional layer capabilities explicitly, and their
+source-pack checks remain required for every airport that enables them.
+They are omitted rather than filled from modern data. CAD reference documents
+remain subject to their publishers' terms; their factual transcription does not
+license their artwork. OSM derived modern databases retain ODbL, independently
+of the game's MIT code. The complete runtime databases are downloadable from
+each layout's self-hosted `airport.json`.
+
+## Physical runway identities
+
+| Stable physical ID | 2010 | Modern | Physical / declared distances |
+| --- | --- | --- | --- |
+| `vhhh/old-north` | **07L / 25R**, CX780's runway | **07C / 25C** | Historical physical strip 3800 m; 2010 LDA 3627/3626 m, thresholds displaced 173/174 m. Modern threshold positions and navigation are replaced, LDA 3629 m each. Modern offset takeoff-segment union is longer than 3800 m. |
+| `vhhh/south` | 07R / 25L | 07R / 25L | Physical 3800 m; LDA 3640/3800 m. LOC frequencies change with edition. |
+| `vhhh/new-north` | Absent, sea | **07L / 25R** | Physical 3800 m; LDA 3626 m each; 174 m displaced thresholds. Modern 25R has a 3.1° GP. |
+
+Historical 07L is **22°18′39.30″N 113°53′52.68″E**. Modern new 07L is
+**22°19′17.72″N 113°52′56.26″E**. Historical IZSL is **111.1 MHz**;
+modern new-runway IZSL is **111.55 MHz**, centre IZSC **109.3 MHz**.
+The localizer/glide-slope simulation uses the selected threshold frame, its GP
+angle and crossing height. Modern crossing heights are read from the six pinned ILS charts (07C 50 ft, 25C 51 ft, 07R 51 ft, 25L 53 ft, 07L 56 ft, 25R 58 ft). Historical crossing heights are corroborated by the March 2012 chart archive; this later cross-check is not evidence of an unchanged 2010 profile. It is a straight simplified guidance model, not a
+certified instrument procedure. Ordinary airline departures use explicitly
+labelled simulator vectors after a 5000 ft MSL climb, with intermediate turns
+no larger than 40°, rather than claiming a published SID.
+
+## Maintenance and release format
+
+- `layouts/base-2010-v1.json` is the immutable full semantic baseline.
+- `layouts/modern-v1.patch.json` explicitly adds/replaces/removes stable IDs and
+  binds the exact baseline hash. It changes navigation, shore, imagery, ground
+  network and buildings as well as runways. No array-index patches.
+- `compile-hongkong-layouts.mjs` expands both independently and rejects wrong
+  baselines, missing targets, duplicate IDs and dangling runway/navigation/ground
+  references. It emits complete JSON and resource manifests with compiler,
+  source, patch, semantic and manifest hashes. Identical inputs reproduce bytes.
+- Small, immutable derivatives live in `ops/assets/hongkong/resources/` and are
+  staged to `public/assets/cities/hongkong/{2010-v1,modern-v1,shared}/` during
+  ordinary offline builds. They are part of Backend's static artifact; no OSS
+  upload or live-site replacement is required to build this ticket. Existing OSS
+  packs, `siteUrl`, root/Pages URLs and old asset versions are retained.
+  New radio files use `assets/hongkong-radio/v1/`, outside the inherited
+  `assets/radio/` OSS prefix. Production URL checks cover this distinction;
+  adding local files must not redirect them into an old immutable remote pack.
+- The two layouts share **only immutable DEM bytes**. Meshes, shore/water,
+  textures, building groups, derived collision indexes and runtime state are
+  separate. Source geometry and collision remain available regardless of render
+  LOD. Land meshes are clipped to the exact sea polygons while preserving the
+  same barycentric terrain heights used by collision. Buildings use the same
+  closed footprint and height for roofs/walls, camera rays and swept contact.
+- Only the selected mesh/overview is requested. Airport and approach terrain are
+  prepared first, then buildings in 2 km groups within 14 km of the camera.
+  Manifest/blob hashes are checked before acceptance/decode. Persistent model
+  arrays are atomic small bundles, read in batches of eight and checksummed; denied or incomplete storage rebuilds.
+  The existing synchronous flight registry bundles both immutable vector/nav
+  sources and the shared DEM for deterministic prediction. These belong to the
+  application bundle, outside the selected scenery wire-byte metric. Inactive
+  vector data do not create scene nodes, textures or a collision world; contact
+  queries select the flight's exact edition and coordinate frame. No browser
+  patch overlay is used.
+- Cache namespaces include layout, revision, manifest and selected coordinate
+  frame. Full historical airport IDs, `airportLayout` metadata, checkpoints,
+  preparation and replay retain the edition. Missing versions fail closed;
+  offline fallback must match the requested manifest, including its content
+  digest. An old async world cannot replace the active world's data.
+- Whole 07C/25C runway utterances and N24 preparation use the existing cast and
+  DSP. Thirty new complete takes passed exact whole-utterance ASR audit;
+  uncertain directed takes were replaced by plain-text takes. No digit splicing.
+  `radio-assets.json` pins all bytes/audit identities; other radio units are
+  reused. This audit checks content, not a subjective listening approval.
+
+## Rebuild and check
+
+Normal checkout/build needs Node and the usual pinned assets, no Python/network:
+
+```sh
+node ops/compile-hongkong-layouts.mjs
+node ops/check-hongkong-data.mjs
+node ops/build-hongkong-ground.mjs --check
+npm --prefix game run test:hongkong
+npm --prefix game run test:flight
+npm --prefix game run build
+npm --prefix game run test:sites
+```
+
+For authoring only, install Pillow, numpy, scipy, shapely >=2.1, osmium and
+rasterio in an isolated Python environment. Retain the raw source cache under
+`qa/hongkong/sources`. `fetch-hongkong-data.py` acquires the public raster inputs;
+`build-hongkong-scenery.py` writes semantic inputs from them and the digitized
+survey notes, refusing to overwrite changed baseline bytes without the explicit
+`--new-baseline` authoring flag. `--update-modern` changes the modern patch/source lock while retaining the immutable historical baseline. It is **not** a way to move an existing version
+in a release: substantive baseline changes require a new ID and revalidation.
+Compile once with `--bootstrap`, then run `build-hongkong-ground.mjs` and
+`PILOT_HK_PYTHON=<python> node ops/build-hongkong-terrain.mjs`; compile again
+without bootstrap to include the final terrain identities. `--bootstrap` is
+not a releasable manifest and is never used by normal tests/builds.
+
+`ops/check-hongkong-ui.mjs` uses the real menu and keyboard/pointer input, records
+layout requests, progress, cache recovery and GPU statistics in `qa/hongkong/`.
+It accepts an internal static-build URL and `PILOT_CDP_URL`. Backend owns the
+user-facing deployment; this task does not publish to an acceptance site.
+
+`ops/check-hongkong-flight-ui.mjs <static-url> <practice-id>` observes read-only
+frame snapshots and sends trusted CDP keyboard and pointer events. It uses AP1
+for the approach through the actual keyboard, then manual controls below the
+simulator's 200 ft AP limit. It never assigns motion, contact or assessment state.
+Input events are queued in wire order: waiting separately for software GPU input
+acknowledgements held stale controls for several simulated seconds in initial
+QA attempts. Flight input checks use 844 × 520 at DPR 0.5 with real rendering;
+the separate performance/era-switch check uses 1280 × 800 at DPR 1.
+
+The frozen budgets are in `ops/assets/hongkong/budgets.json`. On 12 December
+2026, the same local static build and Chromium/SwiftShader viewport measured:
+
+| Menu-selected scene | Ready | Draw calls |
+| --- | --- | --- |
+| HKG modern, HK IndexedDB entries and browser HTTP cache cleared | 13.1 s | 140 |
+| HKG 2010, first visit after the same clear | 13.5 s | 131 |
+| HKG modern, persistent model revisit | 13.2 s | 140 |
+| Kansai, first city cache visit | 72.7 s | 233 |
+| Changi, first city cache visit | 79.7 s | 259 |
+
+Both HK layouts used about 30 MiB of estimated city GPU storage and less than
+2 MiB of selected scenery source files. All eleven modern building groups
+restored on revisit. The comparison uses the same menu, rendering, device and
+viewport; coverage differs: HK models the airport and approach terrain, whereas
+the two reference packs also model their large surrounding cities. These are
+local QA measurements, not network-wide or hardware-independent promises.
+The source notes above remain the precision limits: simulated centre-line
+errors do not imply centimetre survey accuracy.

@@ -15,8 +15,8 @@ import {clipUrl}from '../src/comms/radio.js';
 import {normalizeProgress}from '../src/missions/progress.js';
 import {t}from '../src/i18n/index.js';
 const added=['kansai','jfk','lax'];
-test('ten real airports expose 90 unique directional flights and preserve existing records',()=>{
- assert.equal(AIRPORTS.length,10);assert.equal(AIRPORT_MISSIONS.length,20);assert.equal(AIRLINE_ROUTES.length,90);assert.equal(LEVELS.length,13);assert.equal(new Set(AIRLINE_ROUTES.map(l=>l.id)).size,90);
+test('eleven real airports expose 110 unique directional flights and preserve existing records',()=>{
+ assert.equal(AIRPORTS.length,11);assert.equal(AIRPORT_MISSIONS.length,22);assert.equal(AIRLINE_ROUTES.length,110);assert.equal(LEVELS.length,13);assert.equal(new Set(AIRLINE_ROUTES.map(l=>l.id)).size,110);
  for(const a of AIRPORTS)for(const b of AIRPORTS.filter(b=>b.id!==a.id))assert(AIRLINE_ROUTES.some(l=>l.origin===a.id&&l.destination===b.id));
  assert.deepEqual(AIRLINE_ROUTES.slice(0,6).map(l=>l.id),['pkx-hgh','hgh-pkx','pkx-sin','hgh-sin','sin-pkx','sin-hgh']);
  const p=normalizeProgress({levels:{takeoff:{bestScore:99},'daxing-takeoff':{bestScore:96,revision:2},'changi-landing':{bestScore:97},'hgh-sin':{bestScore:96}}});assert.equal(Object.keys(p.levels).length,4);
@@ -36,7 +36,7 @@ for(const id of added){
 }
 // Every new pair is flown independently; none is satisfied by a route listing.
 for(const level of AIRLINE_ROUTES.filter(l=>added.includes(l.origin)||added.includes(l.destination)))test(`${level.id}: gate departure, explicit cruise cut and configured destination landing`,()=>{
- const s=flyLevel(createFlight(null,{levelId:level.id}),1800);assert(s.result?.levelCleared,JSON.stringify({result:s.result,ground:s.ground,airline:s.airline}));assert(s.airportId===level.destination&&s.airline.cruiseSkipped&&s.airline.phase==='complete');assert(s.airline.departureEvidence.takeoffCleared);assert(s.landed&&s.touchdown.gearPosition>.98&&s.touchdown.checklistConfirmed);assert(s.gates.length===2&&s.gates.every(g=>g.passed&&!g.preset));assert(!s.terrain.events.some(e=>e.level>0));
+ const s=flyLevel(createFlight(null,{levelId:level.id}),level.origin==='hongkong'||level.destination==='hongkong'?3000:1800);assert(s.result?.levelCleared,JSON.stringify({result:s.result,ground:s.ground,airline:s.airline}));assert(s.airportId===level.destination&&s.airline.cruiseSkipped&&s.airline.phase==='complete');assert(s.airline.departureEvidence.takeoffCleared);assert(s.landed&&s.touchdown.gearPosition>.98&&s.touchdown.checklistConfirmed);assert(s.gates.length===2&&s.gates.every(g=>g.passed&&!g.preset));assert(!s.terrain.events.some(e=>e.level>0));
 });
 for(const id of added)test(`${id} missed approach continues in the same frame and requires a later landing`,()=>{
  const s=createFlight(null,{levelId:id+'-landing'});let requested=false,returned=false;for(let i=0;i<120000&&!s.result;i++){const input=pilotInput(s);if(!requested&&(s.y-2.8)*FT<700){assert(beginGoAround(s));requested=true;}advanceFlight(s,input,.02);if(s.mission.recovery?.stage==='return')returned=true;}

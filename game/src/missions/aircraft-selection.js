@@ -13,7 +13,8 @@ export const aircraftSelectionAvailable=level=>level?.stage==='airline'&&['airli
 export const airlineAircraftPreset=source=>AIRLINE_AIRCRAFT.find(p=>p.model===aircraftDefinition(source).id);
 export function airportSupportsAircraft(airport,model){
  if(!AIRLINE_AIRCRAFT.some(p=>p.model===model))return false;
- const a=airportOf(airport);
+ const a=airportOf(airport),span=Math.max(...aircraftDefinition({model}).geometry.silhouette.map(p=>p[0]))-Math.min(...aircraftDefinition({model}).geometry.silhouette.map(p=>p[0]));
+ if(a.groundMaxSpanM&&span>a.groundMaxSpanM)return false;
  return !!a.data&&(model!=='a380'||a.runway.length>=3000&&a.runway.width>=45);
 }
 export function missionSupportsAircraft(level,model){

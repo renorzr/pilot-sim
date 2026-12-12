@@ -50,6 +50,8 @@ credentials.json
 /public/assets/cities
 /public/assets/maps
 /public/assets/radio
+# Compiled from pinned ops/assets/hongkong/resources (same release build).
+/public/assets/hongkong-radio
 /ops/assets/large-files/
 /game/.asset-public/
 ossutil_output/

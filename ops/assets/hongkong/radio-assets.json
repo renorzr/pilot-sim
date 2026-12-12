@@ -1,0 +1,1465 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "path": "assets/hongkong-radio/v1/00cd932278894488cb323029ed653719fd76a5da4b13b88189ac9c7d1b59b7a2.mp3",
+      "file": "radio/00cd932278894488cb323029ed653719fd76a5da4b13b88189ac9c7d1b59b7a2.mp3",
+      "sha256": "00cd932278894488cb323029ed653719fd76a5da4b13b88189ac9c7d1b59b7a2",
+      "bytes": 30909
+    },
+    {
+      "path": "assets/hongkong-radio/v1/02e8041c701dc74855b651f8ea421d4a7440b134749a2a985d663dda41ea39d8.mp3",
+      "file": "radio/02e8041c701dc74855b651f8ea421d4a7440b134749a2a985d663dda41ea39d8.mp3",
+      "sha256": "02e8041c701dc74855b651f8ea421d4a7440b134749a2a985d663dda41ea39d8",
+      "bytes": 16941
+    },
+    {
+      "path": "assets/hongkong-radio/v1/03d6d035a33d799b00d9dacdb57920f969b433a0a333d6f0c011138f0bcec210.mp3",
+      "file": "radio/03d6d035a33d799b00d9dacdb57920f969b433a0a333d6f0c011138f0bcec210.mp3",
+      "sha256": "03d6d035a33d799b00d9dacdb57920f969b433a0a333d6f0c011138f0bcec210",
+      "bytes": 26445
+    },
+    {
+      "path": "assets/hongkong-radio/v1/044da13e96aa7404169dd9c29a39bda8f48df10bff8be23b9919cebbd8aaf3be.mp3",
+      "file": "radio/044da13e96aa7404169dd9c29a39bda8f48df10bff8be23b9919cebbd8aaf3be.mp3",
+      "sha256": "044da13e96aa7404169dd9c29a39bda8f48df10bff8be23b9919cebbd8aaf3be",
+      "bytes": 19389
+    },
+    {
+      "path": "assets/hongkong-radio/v1/04aba86e91b4968f2bf2496e45c0c577eb9b97572242f3a4b434be5980dcb0ee.mp3",
+      "file": "radio/04aba86e91b4968f2bf2496e45c0c577eb9b97572242f3a4b434be5980dcb0ee.mp3",
+      "sha256": "04aba86e91b4968f2bf2496e45c0c577eb9b97572242f3a4b434be5980dcb0ee",
+      "bytes": 23133
+    },
+    {
+      "path": "assets/hongkong-radio/v1/04cc2e74dac43327afdb58fea386c4a1c5375cde67b4d11220147e078639d1cb.mp3",
+      "file": "radio/04cc2e74dac43327afdb58fea386c4a1c5375cde67b4d11220147e078639d1cb.mp3",
+      "sha256": "04cc2e74dac43327afdb58fea386c4a1c5375cde67b4d11220147e078639d1cb",
+      "bytes": 27597
+    },
+    {
+      "path": "assets/hongkong-radio/v1/057a620f8132229f5df69d7067e0a67dc2db1077c0c76172f9b7369ec604e370.mp3",
+      "file": "radio/057a620f8132229f5df69d7067e0a67dc2db1077c0c76172f9b7369ec604e370.mp3",
+      "sha256": "057a620f8132229f5df69d7067e0a67dc2db1077c0c76172f9b7369ec604e370",
+      "bytes": 27885
+    },
+    {
+      "path": "assets/hongkong-radio/v1/077cbfe1a06d4a96b2f2d5953bf6cf0c18fde5a99975529e83f512bb9c879a6f.mp3",
+      "file": "radio/077cbfe1a06d4a96b2f2d5953bf6cf0c18fde5a99975529e83f512bb9c879a6f.mp3",
+      "sha256": "077cbfe1a06d4a96b2f2d5953bf6cf0c18fde5a99975529e83f512bb9c879a6f",
+      "bytes": 23565
+    },
+    {
+      "path": "assets/hongkong-radio/v1/090f3e610c21f1841d59ff0f25e1eef83149a51eec8cf1a67d5ebf4f4f11d39d.mp3",
+      "file": "radio/090f3e610c21f1841d59ff0f25e1eef83149a51eec8cf1a67d5ebf4f4f11d39d.mp3",
+      "sha256": "090f3e610c21f1841d59ff0f25e1eef83149a51eec8cf1a67d5ebf4f4f11d39d",
+      "bytes": 35661
+    },
+    {
+      "path": "assets/hongkong-radio/v1/09f0aae4127764256ff3b81cc94572b2d6f9947d7c255fd4f87f9322bf58441e.mp3",
+      "file": "radio/09f0aae4127764256ff3b81cc94572b2d6f9947d7c255fd4f87f9322bf58441e.mp3",
+      "sha256": "09f0aae4127764256ff3b81cc94572b2d6f9947d7c255fd4f87f9322bf58441e",
+      "bytes": 17661
+    },
+    {
+      "path": "assets/hongkong-radio/v1/0b310eca4a90465c4e8fc0cad2e3c3060ef5c41021716f052daa5fdcfafe1772.mp3",
+      "file": "radio/0b310eca4a90465c4e8fc0cad2e3c3060ef5c41021716f052daa5fdcfafe1772.mp3",
+      "sha256": "0b310eca4a90465c4e8fc0cad2e3c3060ef5c41021716f052daa5fdcfafe1772",
+      "bytes": 20685
+    },
+    {
+      "path": "assets/hongkong-radio/v1/0c5ac2de60c1dd184aac1955a1404df9ce0e2ae35b32588220ca29850a7b044a.mp3",
+      "file": "radio/0c5ac2de60c1dd184aac1955a1404df9ce0e2ae35b32588220ca29850a7b044a.mp3",
+      "sha256": "0c5ac2de60c1dd184aac1955a1404df9ce0e2ae35b32588220ca29850a7b044a",
+      "bytes": 21405
+    },
+    {
+      "path": "assets/hongkong-radio/v1/0c77e0f3e174d566ee2932d50777c5d53648305efa1eb9d0c4288caf020560f6.mp3",
+      "file": "radio/0c77e0f3e174d566ee2932d50777c5d53648305efa1eb9d0c4288caf020560f6.mp3",
+      "sha256": "0c77e0f3e174d566ee2932d50777c5d53648305efa1eb9d0c4288caf020560f6",
+      "bytes": 18093
+    },
+    {
+      "path": "assets/hongkong-radio/v1/0d2213249aa4f9bdb688b072eabdda94a52546c736c267a312ddfbfbf68801ee.mp3",
+      "file": "radio/0d2213249aa4f9bdb688b072eabdda94a52546c736c267a312ddfbfbf68801ee.mp3",
+      "sha256": "0d2213249aa4f9bdb688b072eabdda94a52546c736c267a312ddfbfbf68801ee",
+      "bytes": 29325
+    },
+    {
+      "path": "assets/hongkong-radio/v1/0e293da5894cf5b4babe8484331b186417532af97428372b4d308ddf04881154.mp3",
+      "file": "radio/0e293da5894cf5b4babe8484331b186417532af97428372b4d308ddf04881154.mp3",
+      "sha256": "0e293da5894cf5b4babe8484331b186417532af97428372b4d308ddf04881154",
+      "bytes": 24861
+    },
+    {
+      "path": "assets/hongkong-radio/v1/0fe9e1cd0edcd908165fd6d9db7df73950dc0040fb01dbdc4cf1a1e8418b0141.mp3",
+      "file": "radio/0fe9e1cd0edcd908165fd6d9db7df73950dc0040fb01dbdc4cf1a1e8418b0141.mp3",
+      "sha256": "0fe9e1cd0edcd908165fd6d9db7df73950dc0040fb01dbdc4cf1a1e8418b0141",
+      "bytes": 27165
+    },
+    {
+      "path": "assets/hongkong-radio/v1/1165832787b2fc8c4d686461cd2e16754349c5c03f10e7dcbe0054326aeb7b07.mp3",
+      "file": "radio/1165832787b2fc8c4d686461cd2e16754349c5c03f10e7dcbe0054326aeb7b07.mp3",
+      "sha256": "1165832787b2fc8c4d686461cd2e16754349c5c03f10e7dcbe0054326aeb7b07",
+      "bytes": 19821
+    },
+    {
+      "path": "assets/hongkong-radio/v1/17fc5f3a1721e2cd73b241ba54d82f812f6fd672b0421db69f666ff5607cafee.mp3",
+      "file": "radio/17fc5f3a1721e2cd73b241ba54d82f812f6fd672b0421db69f666ff5607cafee.mp3",
+      "sha256": "17fc5f3a1721e2cd73b241ba54d82f812f6fd672b0421db69f666ff5607cafee",
+      "bytes": 18525
+    },
+    {
+      "path": "assets/hongkong-radio/v1/18fd663c0b2d98665d4e8c0e1c952a9785d0ebc3b2e19c4bef94b98ae8305a51.mp3",
+      "file": "radio/18fd663c0b2d98665d4e8c0e1c952a9785d0ebc3b2e19c4bef94b98ae8305a51.mp3",
+      "sha256": "18fd663c0b2d98665d4e8c0e1c952a9785d0ebc3b2e19c4bef94b98ae8305a51",
+      "bytes": 17373
+    },
+    {
+      "path": "assets/hongkong-radio/v1/1acd1494433d34854feb73af2af242886d3ca3ff4c1271cae8c2d006806fb4be.mp3",
+      "file": "radio/1acd1494433d34854feb73af2af242886d3ca3ff4c1271cae8c2d006806fb4be.mp3",
+      "sha256": "1acd1494433d34854feb73af2af242886d3ca3ff4c1271cae8c2d006806fb4be",
+      "bytes": 22845
+    },
+    {
+      "path": "assets/hongkong-radio/v1/1c0e8330d41e6e403745e83ade919ef4762df241b3120b738118146fb5e8f848.mp3",
+      "file": "radio/1c0e8330d41e6e403745e83ade919ef4762df241b3120b738118146fb5e8f848.mp3",
+      "sha256": "1c0e8330d41e6e403745e83ade919ef4762df241b3120b738118146fb5e8f848",
+      "bytes": 27309
+    },
+    {
+      "path": "assets/hongkong-radio/v1/1d456b2894095f00b1694438fe081c78c88755bb59db778f10526f201577669f.mp3",
+      "file": "radio/1d456b2894095f00b1694438fe081c78c88755bb59db778f10526f201577669f.mp3",
+      "sha256": "1d456b2894095f00b1694438fe081c78c88755bb59db778f10526f201577669f",
+      "bytes": 19533
+    },
+    {
+      "path": "assets/hongkong-radio/v1/1fcf0b9b33fe6b90a590d1bb6f901751716edb1056a1fd36f14e1ee566c3a146.mp3",
+      "file": "radio/1fcf0b9b33fe6b90a590d1bb6f901751716edb1056a1fd36f14e1ee566c3a146.mp3",
+      "sha256": "1fcf0b9b33fe6b90a590d1bb6f901751716edb1056a1fd36f14e1ee566c3a146",
+      "bytes": 24285
+    },
+    {
+      "path": "assets/hongkong-radio/v1/1fe52673bdf640633054356a7dd1f2bea0f5f9309428591d05a76d152a82e58c.mp3",
+      "file": "radio/1fe52673bdf640633054356a7dd1f2bea0f5f9309428591d05a76d152a82e58c.mp3",
+      "sha256": "1fe52673bdf640633054356a7dd1f2bea0f5f9309428591d05a76d152a82e58c",
+      "bytes": 29325
+    },
+    {
+      "path": "assets/hongkong-radio/v1/2086723c9b234f29140a7949a146b9ec21ea846099186e2006aa067fa7206212.mp3",
+      "file": "radio/2086723c9b234f29140a7949a146b9ec21ea846099186e2006aa067fa7206212.mp3",
+      "sha256": "2086723c9b234f29140a7949a146b9ec21ea846099186e2006aa067fa7206212",
+      "bytes": 17229
+    },
+    {
+      "path": "assets/hongkong-radio/v1/20e1c685c71baaa04c7ce859310f0e03d442ada9c467103d72df4922ed0ad003.mp3",
+      "file": "radio/20e1c685c71baaa04c7ce859310f0e03d442ada9c467103d72df4922ed0ad003.mp3",
+      "sha256": "20e1c685c71baaa04c7ce859310f0e03d442ada9c467103d72df4922ed0ad003",
+      "bytes": 29757
+    },
+    {
+      "path": "assets/hongkong-radio/v1/21444a2c7b39470644fdb823ab7c24ac382a822dc6d49b610ca4c2a688070834.wav",
+      "file": "radio/21444a2c7b39470644fdb823ab7c24ac382a822dc6d49b610ca4c2a688070834.wav",
+      "sha256": "21444a2c7b39470644fdb823ab7c24ac382a822dc6d49b610ca4c2a688070834",
+      "bytes": 64124
+    },
+    {
+      "path": "assets/hongkong-radio/v1/216f2ac648ccc4e5e5c1ba856fbb6d816cf0817aa0d7184c0fe8a687eac26b30.mp3",
+      "file": "radio/216f2ac648ccc4e5e5c1ba856fbb6d816cf0817aa0d7184c0fe8a687eac26b30.mp3",
+      "sha256": "216f2ac648ccc4e5e5c1ba856fbb6d816cf0817aa0d7184c0fe8a687eac26b30",
+      "bytes": 33645
+    },
+    {
+      "path": "assets/hongkong-radio/v1/22998a634766ad56d170cd355e18722947972c96ec1a25999afdd2d9bb503afc.wav",
+      "file": "radio/22998a634766ad56d170cd355e18722947972c96ec1a25999afdd2d9bb503afc.wav",
+      "sha256": "22998a634766ad56d170cd355e18722947972c96ec1a25999afdd2d9bb503afc",
+      "bytes": 47324
+    },
+    {
+      "path": "assets/hongkong-radio/v1/23c5bd02eb70ca3e5dfe189b8b25d32e910964b16ed0c843a0538484c5b09c30.wav",
+      "file": "radio/23c5bd02eb70ca3e5dfe189b8b25d32e910964b16ed0c843a0538484c5b09c30.wav",
+      "sha256": "23c5bd02eb70ca3e5dfe189b8b25d32e910964b16ed0c843a0538484c5b09c30",
+      "bytes": 49004
+    },
+    {
+      "path": "assets/hongkong-radio/v1/24ad5e5153cc559432468cd7b2ab7cec8e2235d27d0a7ca867ca1cb9ee8f03ea.mp3",
+      "file": "radio/24ad5e5153cc559432468cd7b2ab7cec8e2235d27d0a7ca867ca1cb9ee8f03ea.mp3",
+      "sha256": "24ad5e5153cc559432468cd7b2ab7cec8e2235d27d0a7ca867ca1cb9ee8f03ea",
+      "bytes": 34077
+    },
+    {
+      "path": "assets/hongkong-radio/v1/25d4a73678f422549ebbbda872f0fa57a7ee56d9a3f3c32c12638393e0a942ac.mp3",
+      "file": "radio/25d4a73678f422549ebbbda872f0fa57a7ee56d9a3f3c32c12638393e0a942ac.mp3",
+      "sha256": "25d4a73678f422549ebbbda872f0fa57a7ee56d9a3f3c32c12638393e0a942ac",
+      "bytes": 15357
+    },
+    {
+      "path": "assets/hongkong-radio/v1/2713f5653208ecc2aab58ab32211e105a2b01e9094f1f9b26e6e9bbb73a01f85.mp3",
+      "file": "radio/2713f5653208ecc2aab58ab32211e105a2b01e9094f1f9b26e6e9bbb73a01f85.mp3",
+      "sha256": "2713f5653208ecc2aab58ab32211e105a2b01e9094f1f9b26e6e9bbb73a01f85",
+      "bytes": 25581
+    },
+    {
+      "path": "assets/hongkong-radio/v1/280b4333b92d23c5d5ab930599374c08c50b066ed16dc5cddae0e6fadff49f46.mp3",
+      "file": "radio/280b4333b92d23c5d5ab930599374c08c50b066ed16dc5cddae0e6fadff49f46.mp3",
+      "sha256": "280b4333b92d23c5d5ab930599374c08c50b066ed16dc5cddae0e6fadff49f46",
+      "bytes": 20109
+    },
+    {
+      "path": "assets/hongkong-radio/v1/29a7666e42514e64d371b2304828456b724d5cf8c733f6024dfeef8e6344e2aa.wav",
+      "file": "radio/29a7666e42514e64d371b2304828456b724d5cf8c733f6024dfeef8e6344e2aa.wav",
+      "sha256": "29a7666e42514e64d371b2304828456b724d5cf8c733f6024dfeef8e6344e2aa",
+      "bytes": 52924
+    },
+    {
+      "path": "assets/hongkong-radio/v1/2bf963f07b22d83721708a2332fd4348076f8efefb73f91a942a9f4b45d6b4f1.wav",
+      "file": "radio/2bf963f07b22d83721708a2332fd4348076f8efefb73f91a942a9f4b45d6b4f1.wav",
+      "sha256": "2bf963f07b22d83721708a2332fd4348076f8efefb73f91a942a9f4b45d6b4f1",
+      "bytes": 52444
+    },
+    {
+      "path": "assets/hongkong-radio/v1/2d11f2dcd2511ceb1d1561c9aa627c9580605285614dfd14e6cbd4a143b85f93.mp3",
+      "file": "radio/2d11f2dcd2511ceb1d1561c9aa627c9580605285614dfd14e6cbd4a143b85f93.mp3",
+      "sha256": "2d11f2dcd2511ceb1d1561c9aa627c9580605285614dfd14e6cbd4a143b85f93",
+      "bytes": 26445
+    },
+    {
+      "path": "assets/hongkong-radio/v1/2d48dea48ec2be6e98eafd4ff9062cd4231251cca7a338f8614cac9a32932ea5.wav",
+      "file": "radio/2d48dea48ec2be6e98eafd4ff9062cd4231251cca7a338f8614cac9a32932ea5.wav",
+      "sha256": "2d48dea48ec2be6e98eafd4ff9062cd4231251cca7a338f8614cac9a32932ea5",
+      "bytes": 47668
+    },
+    {
+      "path": "assets/hongkong-radio/v1/2fd883270de5dd7437740ed35f3fac37f28197cb4ad15f5f8e4052548a1d5cac.mp3",
+      "file": "radio/2fd883270de5dd7437740ed35f3fac37f28197cb4ad15f5f8e4052548a1d5cac.mp3",
+      "sha256": "2fd883270de5dd7437740ed35f3fac37f28197cb4ad15f5f8e4052548a1d5cac",
+      "bytes": 20109
+    },
+    {
+      "path": "assets/hongkong-radio/v1/30fbdab7184009ce8d6aaad74b3aeea755bcbab5b2ec94a13fc3059abec74991.mp3",
+      "file": "radio/30fbdab7184009ce8d6aaad74b3aeea755bcbab5b2ec94a13fc3059abec74991.mp3",
+      "sha256": "30fbdab7184009ce8d6aaad74b3aeea755bcbab5b2ec94a13fc3059abec74991",
+      "bytes": 37677
+    },
+    {
+      "path": "assets/hongkong-radio/v1/33509a1a63cb539ffe0b52f11b4ba431b12cd30edb5c894c2f7c7acbf5f9c800.mp3",
+      "file": "radio/33509a1a63cb539ffe0b52f11b4ba431b12cd30edb5c894c2f7c7acbf5f9c800.mp3",
+      "sha256": "33509a1a63cb539ffe0b52f11b4ba431b12cd30edb5c894c2f7c7acbf5f9c800",
+      "bytes": 22269
+    },
+    {
+      "path": "assets/hongkong-radio/v1/33be6c9b4dcc071e195b67a76f9da564751f38c1c85c6221fa4317c4e49d575b.mp3",
+      "file": "radio/33be6c9b4dcc071e195b67a76f9da564751f38c1c85c6221fa4317c4e49d575b.mp3",
+      "sha256": "33be6c9b4dcc071e195b67a76f9da564751f38c1c85c6221fa4317c4e49d575b",
+      "bytes": 30333
+    },
+    {
+      "path": "assets/hongkong-radio/v1/3518543771fb763944269f91c35cccd28ebe3ce3d4b7af48f832469cf9d678d9.mp3",
+      "file": "radio/3518543771fb763944269f91c35cccd28ebe3ce3d4b7af48f832469cf9d678d9.mp3",
+      "sha256": "3518543771fb763944269f91c35cccd28ebe3ce3d4b7af48f832469cf9d678d9",
+      "bytes": 24573
+    },
+    {
+      "path": "assets/hongkong-radio/v1/368d6bf58f8be883b2ed14ab0b66c7be2728c379a5ec1dc0ac299cecbbc4bba1.mp3",
+      "file": "radio/368d6bf58f8be883b2ed14ab0b66c7be2728c379a5ec1dc0ac299cecbbc4bba1.mp3",
+      "sha256": "368d6bf58f8be883b2ed14ab0b66c7be2728c379a5ec1dc0ac299cecbbc4bba1",
+      "bytes": 18813
+    },
+    {
+      "path": "assets/hongkong-radio/v1/38c45dfc16a7f5190e6428ce586bf145d06d224680cc5489a0020e606217dda7.wav",
+      "file": "radio/38c45dfc16a7f5190e6428ce586bf145d06d224680cc5489a0020e606217dda7.wav",
+      "sha256": "38c45dfc16a7f5190e6428ce586bf145d06d224680cc5489a0020e606217dda7",
+      "bytes": 47428
+    },
+    {
+      "path": "assets/hongkong-radio/v1/39561fdfd23ea5f8cd665a1a471782e7424754ed846c298d8d079152586bdff7.mp3",
+      "file": "radio/39561fdfd23ea5f8cd665a1a471782e7424754ed846c298d8d079152586bdff7.mp3",
+      "sha256": "39561fdfd23ea5f8cd665a1a471782e7424754ed846c298d8d079152586bdff7",
+      "bytes": 17949
+    },
+    {
+      "path": "assets/hongkong-radio/v1/3a155dfb0229a0aab37548f731e1a0040a3f5c464bad99ea52c89731bc7acee2.mp3",
+      "file": "radio/3a155dfb0229a0aab37548f731e1a0040a3f5c464bad99ea52c89731bc7acee2.mp3",
+      "sha256": "3a155dfb0229a0aab37548f731e1a0040a3f5c464bad99ea52c89731bc7acee2",
+      "bytes": 20541
+    },
+    {
+      "path": "assets/hongkong-radio/v1/3c7214b217160bcab365fc530582ebd63053592475dc93611f788796159d7f9e.mp3",
+      "file": "radio/3c7214b217160bcab365fc530582ebd63053592475dc93611f788796159d7f9e.mp3",
+      "sha256": "3c7214b217160bcab365fc530582ebd63053592475dc93611f788796159d7f9e",
+      "bytes": 16653
+    },
+    {
+      "path": "assets/hongkong-radio/v1/4064df0007a3b2e8a02f8eb2e15028279636ce91a578b89a9b032e41474652c6.mp3",
+      "file": "radio/4064df0007a3b2e8a02f8eb2e15028279636ce91a578b89a9b032e41474652c6.mp3",
+      "sha256": "4064df0007a3b2e8a02f8eb2e15028279636ce91a578b89a9b032e41474652c6",
+      "bytes": 38541
+    },
+    {
+      "path": "assets/hongkong-radio/v1/42ec066734626b9ad5ed630a7656a943ee900193e8462f6826a4cc20be03a15e.mp3",
+      "file": "radio/42ec066734626b9ad5ed630a7656a943ee900193e8462f6826a4cc20be03a15e.mp3",
+      "sha256": "42ec066734626b9ad5ed630a7656a943ee900193e8462f6826a4cc20be03a15e",
+      "bytes": 20109
+    },
+    {
+      "path": "assets/hongkong-radio/v1/4334da59a0f5a303c0bddc40d372041fce2624a26bfe11166a682534fbef6e7a.mp3",
+      "file": "radio/4334da59a0f5a303c0bddc40d372041fce2624a26bfe11166a682534fbef6e7a.mp3",
+      "sha256": "4334da59a0f5a303c0bddc40d372041fce2624a26bfe11166a682534fbef6e7a",
+      "bytes": 20685
+    },
+    {
+      "path": "assets/hongkong-radio/v1/47f2cbfbd8196b451b3f6bd4fe769a4219338b17fe35d52c25a51e2cd086ae26.mp3",
+      "file": "radio/47f2cbfbd8196b451b3f6bd4fe769a4219338b17fe35d52c25a51e2cd086ae26.mp3",
+      "sha256": "47f2cbfbd8196b451b3f6bd4fe769a4219338b17fe35d52c25a51e2cd086ae26",
+      "bytes": 18957
+    },
+    {
+      "path": "assets/hongkong-radio/v1/491947e8a00e30e7ddeda2d8572918a0868c611b390ac9e0f98db4db80898bb5.mp3",
+      "file": "radio/491947e8a00e30e7ddeda2d8572918a0868c611b390ac9e0f98db4db80898bb5.mp3",
+      "sha256": "491947e8a00e30e7ddeda2d8572918a0868c611b390ac9e0f98db4db80898bb5",
+      "bytes": 29613
+    },
+    {
+      "path": "assets/hongkong-radio/v1/4b1bff0e57f770c524666b3ae00beff777888349c6f29aa302ee50e338a60647.mp3",
+      "file": "radio/4b1bff0e57f770c524666b3ae00beff777888349c6f29aa302ee50e338a60647.mp3",
+      "sha256": "4b1bff0e57f770c524666b3ae00beff777888349c6f29aa302ee50e338a60647",
+      "bytes": 19677
+    },
+    {
+      "path": "assets/hongkong-radio/v1/4ba6b92790a30711a02a199fc18a58d81d4f0820753d0733afb59ff21eb30e43.mp3",
+      "file": "radio/4ba6b92790a30711a02a199fc18a58d81d4f0820753d0733afb59ff21eb30e43.mp3",
+      "sha256": "4ba6b92790a30711a02a199fc18a58d81d4f0820753d0733afb59ff21eb30e43",
+      "bytes": 19821
+    },
+    {
+      "path": "assets/hongkong-radio/v1/4d52121e0e25690a32a118a0f032c9c81d92d5f2826568036a71760862dbc66c.mp3",
+      "file": "radio/4d52121e0e25690a32a118a0f032c9c81d92d5f2826568036a71760862dbc66c.mp3",
+      "sha256": "4d52121e0e25690a32a118a0f032c9c81d92d5f2826568036a71760862dbc66c",
+      "bytes": 26301
+    },
+    {
+      "path": "assets/hongkong-radio/v1/4f450a2fc3b7141a63dcbb5b402cdb8a52e302667aaf7e03e4ce71228df7e62f.mp3",
+      "file": "radio/4f450a2fc3b7141a63dcbb5b402cdb8a52e302667aaf7e03e4ce71228df7e62f.mp3",
+      "sha256": "4f450a2fc3b7141a63dcbb5b402cdb8a52e302667aaf7e03e4ce71228df7e62f",
+      "bytes": 16365
+    },
+    {
+      "path": "assets/hongkong-radio/v1/4fe6444694d06fa2691927130f0b453c9244b0a6ed64ce119cc3acad88599159.mp3",
+      "file": "radio/4fe6444694d06fa2691927130f0b453c9244b0a6ed64ce119cc3acad88599159.mp3",
+      "sha256": "4fe6444694d06fa2691927130f0b453c9244b0a6ed64ce119cc3acad88599159",
+      "bytes": 17373
+    },
+    {
+      "path": "assets/hongkong-radio/v1/594b91608ceb27b4956ac2d22887f8b7def9531db20856bb8809212824e365d3.mp3",
+      "file": "radio/594b91608ceb27b4956ac2d22887f8b7def9531db20856bb8809212824e365d3.mp3",
+      "sha256": "594b91608ceb27b4956ac2d22887f8b7def9531db20856bb8809212824e365d3",
+      "bytes": 22989
+    },
+    {
+      "path": "assets/hongkong-radio/v1/599b4c59286e28507d0a2d10ea6c9fec707082aff1bc58073d1e4a9b43c3e29f.wav",
+      "file": "radio/599b4c59286e28507d0a2d10ea6c9fec707082aff1bc58073d1e4a9b43c3e29f.wav",
+      "sha256": "599b4c59286e28507d0a2d10ea6c9fec707082aff1bc58073d1e4a9b43c3e29f",
+      "bytes": 52684
+    },
+    {
+      "path": "assets/hongkong-radio/v1/5abf7a8dc523e6c8ff28ab7f1aef11f9449fd456da207ccd8fbe1f70a92f2cc7.mp3",
+      "file": "radio/5abf7a8dc523e6c8ff28ab7f1aef11f9449fd456da207ccd8fbe1f70a92f2cc7.mp3",
+      "sha256": "5abf7a8dc523e6c8ff28ab7f1aef11f9449fd456da207ccd8fbe1f70a92f2cc7",
+      "bytes": 27021
+    },
+    {
+      "path": "assets/hongkong-radio/v1/5ac235ac973cb1d14fa5cff4fb0ea18fe0c63e74d2834e3a72f8ea6ae56e297e.mp3",
+      "file": "radio/5ac235ac973cb1d14fa5cff4fb0ea18fe0c63e74d2834e3a72f8ea6ae56e297e.mp3",
+      "sha256": "5ac235ac973cb1d14fa5cff4fb0ea18fe0c63e74d2834e3a72f8ea6ae56e297e",
+      "bytes": 22701
+    },
+    {
+      "path": "assets/hongkong-radio/v1/5bc2033ba2c40bea3f882fee79726a94a2d6cda6e7010de549e4127cda013459.mp3",
+      "file": "radio/5bc2033ba2c40bea3f882fee79726a94a2d6cda6e7010de549e4127cda013459.mp3",
+      "sha256": "5bc2033ba2c40bea3f882fee79726a94a2d6cda6e7010de549e4127cda013459",
+      "bytes": 21117
+    },
+    {
+      "path": "assets/hongkong-radio/v1/5bf4b9717939f26b94b8f471d5e812f3f69d60388de6585fad200b48c6b58597.mp3",
+      "file": "radio/5bf4b9717939f26b94b8f471d5e812f3f69d60388de6585fad200b48c6b58597.mp3",
+      "sha256": "5bf4b9717939f26b94b8f471d5e812f3f69d60388de6585fad200b48c6b58597",
+      "bytes": 37677
+    },
+    {
+      "path": "assets/hongkong-radio/v1/5d12b9c2fc86ad7f9fa5ee021ba46d4a4c30e0bbdc15ec124ca1a8816f8b854f.mp3",
+      "file": "radio/5d12b9c2fc86ad7f9fa5ee021ba46d4a4c30e0bbdc15ec124ca1a8816f8b854f.mp3",
+      "sha256": "5d12b9c2fc86ad7f9fa5ee021ba46d4a4c30e0bbdc15ec124ca1a8816f8b854f",
+      "bytes": 15645
+    },
+    {
+      "path": "assets/hongkong-radio/v1/5d7b749ce8072063419af0c2a245642a3e06900954dcfe1e54556f7992517e69.mp3",
+      "file": "radio/5d7b749ce8072063419af0c2a245642a3e06900954dcfe1e54556f7992517e69.mp3",
+      "sha256": "5d7b749ce8072063419af0c2a245642a3e06900954dcfe1e54556f7992517e69",
+      "bytes": 19389
+    },
+    {
+      "path": "assets/hongkong-radio/v1/5e60f9d07d83bcaa3318d1cb786f0332a58ac222e09cec6330cb9976bae8b6e4.wav",
+      "file": "radio/5e60f9d07d83bcaa3318d1cb786f0332a58ac222e09cec6330cb9976bae8b6e4.wav",
+      "sha256": "5e60f9d07d83bcaa3318d1cb786f0332a58ac222e09cec6330cb9976bae8b6e4",
+      "bytes": 52204
+    },
+    {
+      "path": "assets/hongkong-radio/v1/5ed76cf0c4b0d07c60420f8d96ed67706401ad650cb2ef1d6e5bc5b88b9cb7e1.mp3",
+      "file": "radio/5ed76cf0c4b0d07c60420f8d96ed67706401ad650cb2ef1d6e5bc5b88b9cb7e1.mp3",
+      "sha256": "5ed76cf0c4b0d07c60420f8d96ed67706401ad650cb2ef1d6e5bc5b88b9cb7e1",
+      "bytes": 18237
+    },
+    {
+      "path": "assets/hongkong-radio/v1/5fe44740798ce0fb705d74dbe8620561519ce042e4c6aa0c52429275a01df23f.mp3",
+      "file": "radio/5fe44740798ce0fb705d74dbe8620561519ce042e4c6aa0c52429275a01df23f.mp3",
+      "sha256": "5fe44740798ce0fb705d74dbe8620561519ce042e4c6aa0c52429275a01df23f",
+      "bytes": 15357
+    },
+    {
+      "path": "assets/hongkong-radio/v1/60e0742b04b2df51a43573705462b0d13493eb7a5d3c7b29a4be539045beb69f.mp3",
+      "file": "radio/60e0742b04b2df51a43573705462b0d13493eb7a5d3c7b29a4be539045beb69f.mp3",
+      "sha256": "60e0742b04b2df51a43573705462b0d13493eb7a5d3c7b29a4be539045beb69f",
+      "bytes": 27885
+    },
+    {
+      "path": "assets/hongkong-radio/v1/614f4d90a195cff077a910e6c0c6f3f9912a8bf4dc7b49bd0a59bc23fedab956.mp3",
+      "file": "radio/614f4d90a195cff077a910e6c0c6f3f9912a8bf4dc7b49bd0a59bc23fedab956.mp3",
+      "sha256": "614f4d90a195cff077a910e6c0c6f3f9912a8bf4dc7b49bd0a59bc23fedab956",
+      "bytes": 23709
+    },
+    {
+      "path": "assets/hongkong-radio/v1/6201fc93a90b9dcfd4341b425165a2fc4352d13394f5841b79009b4a9bd09afc.mp3",
+      "file": "radio/6201fc93a90b9dcfd4341b425165a2fc4352d13394f5841b79009b4a9bd09afc.mp3",
+      "sha256": "6201fc93a90b9dcfd4341b425165a2fc4352d13394f5841b79009b4a9bd09afc",
+      "bytes": 22701
+    },
+    {
+      "path": "assets/hongkong-radio/v1/62e60f14bc6887b77cf18ef428e7187ccd6b4d843e0104a6fa57ed5cdaa85466.mp3",
+      "file": "radio/62e60f14bc6887b77cf18ef428e7187ccd6b4d843e0104a6fa57ed5cdaa85466.mp3",
+      "sha256": "62e60f14bc6887b77cf18ef428e7187ccd6b4d843e0104a6fa57ed5cdaa85466",
+      "bytes": 25869
+    },
+    {
+      "path": "assets/hongkong-radio/v1/63bcc0fa90a45637bb2c12f03121d90c3ad16f368f163436ece976be04c18676.mp3",
+      "file": "radio/63bcc0fa90a45637bb2c12f03121d90c3ad16f368f163436ece976be04c18676.mp3",
+      "sha256": "63bcc0fa90a45637bb2c12f03121d90c3ad16f368f163436ece976be04c18676",
+      "bytes": 17373
+    },
+    {
+      "path": "assets/hongkong-radio/v1/63cc5ff7a5cfd33c76af612d00dd97d1c35cac83641dc725f3240cd34c099c93.mp3",
+      "file": "radio/63cc5ff7a5cfd33c76af612d00dd97d1c35cac83641dc725f3240cd34c099c93.mp3",
+      "sha256": "63cc5ff7a5cfd33c76af612d00dd97d1c35cac83641dc725f3240cd34c099c93",
+      "bytes": 33213
+    },
+    {
+      "path": "assets/hongkong-radio/v1/64f47964706e96f2138892b8761133ebfd9ed110e1146165e7356ca4ed0ed2ec.mp3",
+      "file": "radio/64f47964706e96f2138892b8761133ebfd9ed110e1146165e7356ca4ed0ed2ec.mp3",
+      "sha256": "64f47964706e96f2138892b8761133ebfd9ed110e1146165e7356ca4ed0ed2ec",
+      "bytes": 19245
+    },
+    {
+      "path": "assets/hongkong-radio/v1/657da5b360d3e2692c479485e7ad67abcb79aa9c815dd0e0393192867d68b255.mp3",
+      "file": "radio/657da5b360d3e2692c479485e7ad67abcb79aa9c815dd0e0393192867d68b255.mp3",
+      "sha256": "657da5b360d3e2692c479485e7ad67abcb79aa9c815dd0e0393192867d68b255",
+      "bytes": 20685
+    },
+    {
+      "path": "assets/hongkong-radio/v1/6b85a3e06daf1251e3d81b1529e2e722aea064cdf693bde6ae33ce25a9d39836.mp3",
+      "file": "radio/6b85a3e06daf1251e3d81b1529e2e722aea064cdf693bde6ae33ce25a9d39836.mp3",
+      "sha256": "6b85a3e06daf1251e3d81b1529e2e722aea064cdf693bde6ae33ce25a9d39836",
+      "bytes": 20541
+    },
+    {
+      "path": "assets/hongkong-radio/v1/6c20b3a582e2891b04dd02307f0f686c6aba479afe4037d5b81d1dca5b55a4f5.mp3",
+      "file": "radio/6c20b3a582e2891b04dd02307f0f686c6aba479afe4037d5b81d1dca5b55a4f5.mp3",
+      "sha256": "6c20b3a582e2891b04dd02307f0f686c6aba479afe4037d5b81d1dca5b55a4f5",
+      "bytes": 34797
+    },
+    {
+      "path": "assets/hongkong-radio/v1/6ceb185524c163c9b43111d7421988349ec1ce56fccc5cff0fe3401701170cca.mp3",
+      "file": "radio/6ceb185524c163c9b43111d7421988349ec1ce56fccc5cff0fe3401701170cca.mp3",
+      "sha256": "6ceb185524c163c9b43111d7421988349ec1ce56fccc5cff0fe3401701170cca",
+      "bytes": 32781
+    },
+    {
+      "path": "assets/hongkong-radio/v1/6e67d9b0eb16d09ffd36fc46b53cda23b6ff85f0d5425462f95809b9e1f5e2e9.mp3",
+      "file": "radio/6e67d9b0eb16d09ffd36fc46b53cda23b6ff85f0d5425462f95809b9e1f5e2e9.mp3",
+      "sha256": "6e67d9b0eb16d09ffd36fc46b53cda23b6ff85f0d5425462f95809b9e1f5e2e9",
+      "bytes": 15501
+    },
+    {
+      "path": "assets/hongkong-radio/v1/6ead57a022325507a7d0f663451a40b2d27385a883d18c740ca66791642e1404.wav",
+      "file": "radio/6ead57a022325507a7d0f663451a40b2d27385a883d18c740ca66791642e1404.wav",
+      "sha256": "6ead57a022325507a7d0f663451a40b2d27385a883d18c740ca66791642e1404",
+      "bytes": 226198
+    },
+    {
+      "path": "assets/hongkong-radio/v1/709bc3b22c6ce04919813d14d637552bcdb679d169a27cce602bb1847b8dd55f.mp3",
+      "file": "radio/709bc3b22c6ce04919813d14d637552bcdb679d169a27cce602bb1847b8dd55f.mp3",
+      "sha256": "709bc3b22c6ce04919813d14d637552bcdb679d169a27cce602bb1847b8dd55f",
+      "bytes": 23565
+    },
+    {
+      "path": "assets/hongkong-radio/v1/718c797f8f136bddfc408eb7909a49f02a9245e8fd8e843bb5cb8d78a52b8f57.wav",
+      "file": "radio/718c797f8f136bddfc408eb7909a49f02a9245e8fd8e843bb5cb8d78a52b8f57.wav",
+      "sha256": "718c797f8f136bddfc408eb7909a49f02a9245e8fd8e843bb5cb8d78a52b8f57",
+      "bytes": 69884
+    },
+    {
+      "path": "assets/hongkong-radio/v1/730d99cad196ac74f0d1e2f278cafb98864be7680e9a586b9a3400e17e0e74e0.mp3",
+      "file": "radio/730d99cad196ac74f0d1e2f278cafb98864be7680e9a586b9a3400e17e0e74e0.mp3",
+      "sha256": "730d99cad196ac74f0d1e2f278cafb98864be7680e9a586b9a3400e17e0e74e0",
+      "bytes": 27453
+    },
+    {
+      "path": "assets/hongkong-radio/v1/742b8bec5cf6387e4e5a49063286567cdea7d3913eb0cf27619732d9e510db76.mp3",
+      "file": "radio/742b8bec5cf6387e4e5a49063286567cdea7d3913eb0cf27619732d9e510db76.mp3",
+      "sha256": "742b8bec5cf6387e4e5a49063286567cdea7d3913eb0cf27619732d9e510db76",
+      "bytes": 33213
+    },
+    {
+      "path": "assets/hongkong-radio/v1/747d112d0a7d29e8fd9702aa31a76d256fb7232f8cc7681da5e4e6bde682fd95.wav",
+      "file": "radio/747d112d0a7d29e8fd9702aa31a76d256fb7232f8cc7681da5e4e6bde682fd95.wav",
+      "sha256": "747d112d0a7d29e8fd9702aa31a76d256fb7232f8cc7681da5e4e6bde682fd95",
+      "bytes": 58472
+    },
+    {
+      "path": "assets/hongkong-radio/v1/759b434c47393ce6e204adcf686833ed23ae426dcf6b7ca472695e91b44bfef5.mp3",
+      "file": "radio/759b434c47393ce6e204adcf686833ed23ae426dcf6b7ca472695e91b44bfef5.mp3",
+      "sha256": "759b434c47393ce6e204adcf686833ed23ae426dcf6b7ca472695e91b44bfef5",
+      "bytes": 15789
+    },
+    {
+      "path": "assets/hongkong-radio/v1/77b77862101905885553d734fd8296201d4bbc0a6117fd723dabd7f292515647.mp3",
+      "file": "radio/77b77862101905885553d734fd8296201d4bbc0a6117fd723dabd7f292515647.mp3",
+      "sha256": "77b77862101905885553d734fd8296201d4bbc0a6117fd723dabd7f292515647",
+      "bytes": 29181
+    },
+    {
+      "path": "assets/hongkong-radio/v1/78a6122c9299a2665186bd9309fd482d4456284c0ae97d2068477b9a55d1c7d1.wav",
+      "file": "radio/78a6122c9299a2665186bd9309fd482d4456284c0ae97d2068477b9a55d1c7d1.wav",
+      "sha256": "78a6122c9299a2665186bd9309fd482d4456284c0ae97d2068477b9a55d1c7d1",
+      "bytes": 202908
+    },
+    {
+      "path": "assets/hongkong-radio/v1/7965e34e822da43402b87d618890251855aa7806eea4473acee91c6085740e1b.mp3",
+      "file": "radio/7965e34e822da43402b87d618890251855aa7806eea4473acee91c6085740e1b.mp3",
+      "sha256": "7965e34e822da43402b87d618890251855aa7806eea4473acee91c6085740e1b",
+      "bytes": 27021
+    },
+    {
+      "path": "assets/hongkong-radio/v1/79f10fc0ad6e3ad20c2ef62efec9264e83e1f827474b6b946fe4eb613e17b459.mp3",
+      "file": "radio/79f10fc0ad6e3ad20c2ef62efec9264e83e1f827474b6b946fe4eb613e17b459.mp3",
+      "sha256": "79f10fc0ad6e3ad20c2ef62efec9264e83e1f827474b6b946fe4eb613e17b459",
+      "bytes": 21837
+    },
+    {
+      "path": "assets/hongkong-radio/v1/7a9b8344f84880b18d6385e849d15bdf9e4a2a7be93e24ca05ba09a3c5182606.mp3",
+      "file": "radio/7a9b8344f84880b18d6385e849d15bdf9e4a2a7be93e24ca05ba09a3c5182606.mp3",
+      "sha256": "7a9b8344f84880b18d6385e849d15bdf9e4a2a7be93e24ca05ba09a3c5182606",
+      "bytes": 33213
+    },
+    {
+      "path": "assets/hongkong-radio/v1/7af9d2ced0f869b851b00e42a7c9e611c5964f252af195bb2f16df49aa793a34.mp3",
+      "file": "radio/7af9d2ced0f869b851b00e42a7c9e611c5964f252af195bb2f16df49aa793a34.mp3",
+      "sha256": "7af9d2ced0f869b851b00e42a7c9e611c5964f252af195bb2f16df49aa793a34",
+      "bytes": 28173
+    },
+    {
+      "path": "assets/hongkong-radio/v1/7e392daa72bb31bb1e7a248863a72b0ba8a3621ea25e80c6d7e1e37c67dc23ae.mp3",
+      "file": "radio/7e392daa72bb31bb1e7a248863a72b0ba8a3621ea25e80c6d7e1e37c67dc23ae.mp3",
+      "sha256": "7e392daa72bb31bb1e7a248863a72b0ba8a3621ea25e80c6d7e1e37c67dc23ae",
+      "bytes": 26877
+    },
+    {
+      "path": "assets/hongkong-radio/v1/7e552bd52ab954e53445ec1f50f2143903595e7cb5810f8b3bf01f13ce6613d2.mp3",
+      "file": "radio/7e552bd52ab954e53445ec1f50f2143903595e7cb5810f8b3bf01f13ce6613d2.mp3",
+      "sha256": "7e552bd52ab954e53445ec1f50f2143903595e7cb5810f8b3bf01f13ce6613d2",
+      "bytes": 20397
+    },
+    {
+      "path": "assets/hongkong-radio/v1/7f6b3bba38a79be14304f00cd625218c356c2ca0072b6431248f4c5a86d4389b.wav",
+      "file": "radio/7f6b3bba38a79be14304f00cd625218c356c2ca0072b6431248f4c5a86d4389b.wav",
+      "sha256": "7f6b3bba38a79be14304f00cd625218c356c2ca0072b6431248f4c5a86d4389b",
+      "bytes": 58712
+    },
+    {
+      "path": "assets/hongkong-radio/v1/81e5fc55ea3bb9f0d7b80a477d382df3b6d8b8c4b55fee940cde83d77479a7dd.mp3",
+      "file": "radio/81e5fc55ea3bb9f0d7b80a477d382df3b6d8b8c4b55fee940cde83d77479a7dd.mp3",
+      "sha256": "81e5fc55ea3bb9f0d7b80a477d382df3b6d8b8c4b55fee940cde83d77479a7dd",
+      "bytes": 17517
+    },
+    {
+      "path": "assets/hongkong-radio/v1/826fcf57e65fdb08376de71dd52c8a68e5a3cb6e3a5d530e4b1641d40e8dc240.mp3",
+      "file": "radio/826fcf57e65fdb08376de71dd52c8a68e5a3cb6e3a5d530e4b1641d40e8dc240.mp3",
+      "sha256": "826fcf57e65fdb08376de71dd52c8a68e5a3cb6e3a5d530e4b1641d40e8dc240",
+      "bytes": 18525
+    },
+    {
+      "path": "assets/hongkong-radio/v1/84b6ead874844bfcb070e693756241ffe7cbfa390bf8ed090af03cf966182c2c.mp3",
+      "file": "radio/84b6ead874844bfcb070e693756241ffe7cbfa390bf8ed090af03cf966182c2c.mp3",
+      "sha256": "84b6ead874844bfcb070e693756241ffe7cbfa390bf8ed090af03cf966182c2c",
+      "bytes": 15501
+    },
+    {
+      "path": "assets/hongkong-radio/v1/84c850204d7e0913ba82428f26b81d9df9758fea6c1be65c0a00ebc1e5260458.mp3",
+      "file": "radio/84c850204d7e0913ba82428f26b81d9df9758fea6c1be65c0a00ebc1e5260458.mp3",
+      "sha256": "84c850204d7e0913ba82428f26b81d9df9758fea6c1be65c0a00ebc1e5260458",
+      "bytes": 20397
+    },
+    {
+      "path": "assets/hongkong-radio/v1/851243d0741af285d7d9feae0daabbe916274a95f9916e51ba94d635f78b86b1.mp3",
+      "file": "radio/851243d0741af285d7d9feae0daabbe916274a95f9916e51ba94d635f78b86b1.mp3",
+      "sha256": "851243d0741af285d7d9feae0daabbe916274a95f9916e51ba94d635f78b86b1",
+      "bytes": 19533
+    },
+    {
+      "path": "assets/hongkong-radio/v1/8581ac109d8e0acc20fbf5dfeff6dafbc53b635fdf5f64651dcb2cd045481138.wav",
+      "file": "radio/8581ac109d8e0acc20fbf5dfeff6dafbc53b635fdf5f64651dcb2cd045481138.wav",
+      "sha256": "8581ac109d8e0acc20fbf5dfeff6dafbc53b635fdf5f64651dcb2cd045481138",
+      "bytes": 56204
+    },
+    {
+      "path": "assets/hongkong-radio/v1/896a85bdbc48c7aebf99f4fafe746e716140c09d9bdd98df3d6b74deb0f4d2a5.wav",
+      "file": "radio/896a85bdbc48c7aebf99f4fafe746e716140c09d9bdd98df3d6b74deb0f4d2a5.wav",
+      "sha256": "896a85bdbc48c7aebf99f4fafe746e716140c09d9bdd98df3d6b74deb0f4d2a5",
+      "bytes": 39610
+    },
+    {
+      "path": "assets/hongkong-radio/v1/8df2ce772fa0b8e7619121a9940a478fce7f97fe3c6b3c4a2c79521eb3453451.mp3",
+      "file": "radio/8df2ce772fa0b8e7619121a9940a478fce7f97fe3c6b3c4a2c79521eb3453451.mp3",
+      "sha256": "8df2ce772fa0b8e7619121a9940a478fce7f97fe3c6b3c4a2c79521eb3453451",
+      "bytes": 15357
+    },
+    {
+      "path": "assets/hongkong-radio/v1/90e3999448fd0f607ace4f09c5f4587e895e84c0a22712f89e049e54f3ed6ac6.wav",
+      "file": "radio/90e3999448fd0f607ace4f09c5f4587e895e84c0a22712f89e049e54f3ed6ac6.wav",
+      "sha256": "90e3999448fd0f607ace4f09c5f4587e895e84c0a22712f89e049e54f3ed6ac6",
+      "bytes": 41158
+    },
+    {
+      "path": "assets/hongkong-radio/v1/91c983a34995bfae1f9f2deb54e2ff43f301e185dd071f594fd5ae9aea649c5a.mp3",
+      "file": "radio/91c983a34995bfae1f9f2deb54e2ff43f301e185dd071f594fd5ae9aea649c5a.mp3",
+      "sha256": "91c983a34995bfae1f9f2deb54e2ff43f301e185dd071f594fd5ae9aea649c5a",
+      "bytes": 14925
+    },
+    {
+      "path": "assets/hongkong-radio/v1/92c20c54e3facf15f89eeb7c38daba905b74bb3b3f908b2ce9bd8f4244fc3822.mp3",
+      "file": "radio/92c20c54e3facf15f89eeb7c38daba905b74bb3b3f908b2ce9bd8f4244fc3822.mp3",
+      "sha256": "92c20c54e3facf15f89eeb7c38daba905b74bb3b3f908b2ce9bd8f4244fc3822",
+      "bytes": 27309
+    },
+    {
+      "path": "assets/hongkong-radio/v1/94059dcbf51e8941519346ada18dbb32c83a8c1f96bfefafa46899145154344b.mp3",
+      "file": "radio/94059dcbf51e8941519346ada18dbb32c83a8c1f96bfefafa46899145154344b.mp3",
+      "sha256": "94059dcbf51e8941519346ada18dbb32c83a8c1f96bfefafa46899145154344b",
+      "bytes": 26589
+    },
+    {
+      "path": "assets/hongkong-radio/v1/9491ea1d53be28b73e0116cf8e2feebf88f6495caf4298e28fb437f566279ba1.wav",
+      "file": "radio/9491ea1d53be28b73e0116cf8e2feebf88f6495caf4298e28fb437f566279ba1.wav",
+      "sha256": "9491ea1d53be28b73e0116cf8e2feebf88f6495caf4298e28fb437f566279ba1",
+      "bytes": 76604
+    },
+    {
+      "path": "assets/hongkong-radio/v1/9a776ea233963738f873d9d7bf5bfff788e67a1eac5a981ed8ae5c248738ae9b.mp3",
+      "file": "radio/9a776ea233963738f873d9d7bf5bfff788e67a1eac5a981ed8ae5c248738ae9b.mp3",
+      "sha256": "9a776ea233963738f873d9d7bf5bfff788e67a1eac5a981ed8ae5c248738ae9b",
+      "bytes": 21549
+    },
+    {
+      "path": "assets/hongkong-radio/v1/9a8f89d98c8672b4d998da0aa351e1bd8e036997cec645680bc14794b7faa910.mp3",
+      "file": "radio/9a8f89d98c8672b4d998da0aa351e1bd8e036997cec645680bc14794b7faa910.mp3",
+      "sha256": "9a8f89d98c8672b4d998da0aa351e1bd8e036997cec645680bc14794b7faa910",
+      "bytes": 20541
+    },
+    {
+      "path": "assets/hongkong-radio/v1/9c97118676f988a3bc7c25b8e18e6d1894d559b9d258ee2d81c67ec28a1ac369.mp3",
+      "file": "radio/9c97118676f988a3bc7c25b8e18e6d1894d559b9d258ee2d81c67ec28a1ac369.mp3",
+      "sha256": "9c97118676f988a3bc7c25b8e18e6d1894d559b9d258ee2d81c67ec28a1ac369",
+      "bytes": 25149
+    },
+    {
+      "path": "assets/hongkong-radio/v1/9d666a5220b33fbdfc56a58a1c44b8904f28974f16a0bdf19f50726b4254c1e8.mp3",
+      "file": "radio/9d666a5220b33fbdfc56a58a1c44b8904f28974f16a0bdf19f50726b4254c1e8.mp3",
+      "sha256": "9d666a5220b33fbdfc56a58a1c44b8904f28974f16a0bdf19f50726b4254c1e8",
+      "bytes": 35085
+    },
+    {
+      "path": "assets/hongkong-radio/v1/a0008ef9ea0d821ced7a605add4ebe034138090c9fad808e866ee9ac12804561.wav",
+      "file": "radio/a0008ef9ea0d821ced7a605add4ebe034138090c9fad808e866ee9ac12804561.wav",
+      "sha256": "a0008ef9ea0d821ced7a605add4ebe034138090c9fad808e866ee9ac12804561",
+      "bytes": 205484
+    },
+    {
+      "path": "assets/hongkong-radio/v1/a120d88db450b9afcdae460b7519fe8f8b8a010f1c14131dfdda34c3f802133d.mp3",
+      "file": "radio/a120d88db450b9afcdae460b7519fe8f8b8a010f1c14131dfdda34c3f802133d.mp3",
+      "sha256": "a120d88db450b9afcdae460b7519fe8f8b8a010f1c14131dfdda34c3f802133d",
+      "bytes": 23853
+    },
+    {
+      "path": "assets/hongkong-radio/v1/a1224905d1feebf4dc9520fee6bad28c69648415432f975f9800cc6b23aa6d32.mp3",
+      "file": "radio/a1224905d1feebf4dc9520fee6bad28c69648415432f975f9800cc6b23aa6d32.mp3",
+      "sha256": "a1224905d1feebf4dc9520fee6bad28c69648415432f975f9800cc6b23aa6d32",
+      "bytes": 24141
+    },
+    {
+      "path": "assets/hongkong-radio/v1/a2a4e0378ed73e2d42cc5809e64197e7721fb38fce0348f7e82742f261f2a61f.mp3",
+      "file": "radio/a2a4e0378ed73e2d42cc5809e64197e7721fb38fce0348f7e82742f261f2a61f.mp3",
+      "sha256": "a2a4e0378ed73e2d42cc5809e64197e7721fb38fce0348f7e82742f261f2a61f",
+      "bytes": 15213
+    },
+    {
+      "path": "assets/hongkong-radio/v1/a3add2f81612d46a5c4a41d69ed01082f423cf55128c6318e76a13714f26f888.mp3",
+      "file": "radio/a3add2f81612d46a5c4a41d69ed01082f423cf55128c6318e76a13714f26f888.mp3",
+      "sha256": "a3add2f81612d46a5c4a41d69ed01082f423cf55128c6318e76a13714f26f888",
+      "bytes": 19389
+    },
+    {
+      "path": "assets/hongkong-radio/v1/a47a351b1a09ddb3f87244955dd6fd82c792da9b4fe5f81b1d090cc74c2d0c86.mp3",
+      "file": "radio/a47a351b1a09ddb3f87244955dd6fd82c792da9b4fe5f81b1d090cc74c2d0c86.mp3",
+      "sha256": "a47a351b1a09ddb3f87244955dd6fd82c792da9b4fe5f81b1d090cc74c2d0c86",
+      "bytes": 16509
+    },
+    {
+      "path": "assets/hongkong-radio/v1/a523ab74e1fdf0f3452ca0a2c340fc6f1ac89fac1586228481a4e05a99dee69a.mp3",
+      "file": "radio/a523ab74e1fdf0f3452ca0a2c340fc6f1ac89fac1586228481a4e05a99dee69a.mp3",
+      "sha256": "a523ab74e1fdf0f3452ca0a2c340fc6f1ac89fac1586228481a4e05a99dee69a",
+      "bytes": 32493
+    },
+    {
+      "path": "assets/hongkong-radio/v1/a7b9b3914a1229731fdfe2183c6261cdd64f9af31d8fb8026e11e04d60243406.mp3",
+      "file": "radio/a7b9b3914a1229731fdfe2183c6261cdd64f9af31d8fb8026e11e04d60243406.mp3",
+      "sha256": "a7b9b3914a1229731fdfe2183c6261cdd64f9af31d8fb8026e11e04d60243406",
+      "bytes": 25005
+    },
+    {
+      "path": "assets/hongkong-radio/v1/a907528a9f9fad9b0a7a0df56bf9fb1820ad678e60cf08d32931ded7ba51f5e3.mp3",
+      "file": "radio/a907528a9f9fad9b0a7a0df56bf9fb1820ad678e60cf08d32931ded7ba51f5e3.mp3",
+      "sha256": "a907528a9f9fad9b0a7a0df56bf9fb1820ad678e60cf08d32931ded7ba51f5e3",
+      "bytes": 22125
+    },
+    {
+      "path": "assets/hongkong-radio/v1/a93f77973c82d450788db5c83d04f36ea527a5710a0633dafa9c0d60b5fcd303.mp3",
+      "file": "radio/a93f77973c82d450788db5c83d04f36ea527a5710a0633dafa9c0d60b5fcd303.mp3",
+      "sha256": "a93f77973c82d450788db5c83d04f36ea527a5710a0633dafa9c0d60b5fcd303",
+      "bytes": 28749
+    },
+    {
+      "path": "assets/hongkong-radio/v1/aaeaacbf827301d244fb7717860df769adfd3f86a2eabb911b7b4829e6579a6a.wav",
+      "file": "radio/aaeaacbf827301d244fb7717860df769adfd3f86a2eabb911b7b4829e6579a6a.wav",
+      "sha256": "aaeaacbf827301d244fb7717860df769adfd3f86a2eabb911b7b4829e6579a6a",
+      "bytes": 56204
+    },
+    {
+      "path": "assets/hongkong-radio/v1/ab081d7e7559dc9dd360bec8263593a9d4259180e8ff69f0a2e529fea78f8f45.mp3",
+      "file": "radio/ab081d7e7559dc9dd360bec8263593a9d4259180e8ff69f0a2e529fea78f8f45.mp3",
+      "sha256": "ab081d7e7559dc9dd360bec8263593a9d4259180e8ff69f0a2e529fea78f8f45",
+      "bytes": 27885
+    },
+    {
+      "path": "assets/hongkong-radio/v1/ab55014d8cfd9878a5972091a835e0a4e3a85729cacc01c2bb690577c18b3495.mp3",
+      "file": "radio/ab55014d8cfd9878a5972091a835e0a4e3a85729cacc01c2bb690577c18b3495.mp3",
+      "sha256": "ab55014d8cfd9878a5972091a835e0a4e3a85729cacc01c2bb690577c18b3495",
+      "bytes": 26589
+    },
+    {
+      "path": "assets/hongkong-radio/v1/b1c3c0f698864a3ff161473ab42469f36df05d76256bb9249887a598e7c62255.mp3",
+      "file": "radio/b1c3c0f698864a3ff161473ab42469f36df05d76256bb9249887a598e7c62255.mp3",
+      "sha256": "b1c3c0f698864a3ff161473ab42469f36df05d76256bb9249887a598e7c62255",
+      "bytes": 17517
+    },
+    {
+      "path": "assets/hongkong-radio/v1/b2acdc33d0705828817fbfc3bb9d110e801279006890a6b8a0606c4f242c8596.mp3",
+      "file": "radio/b2acdc33d0705828817fbfc3bb9d110e801279006890a6b8a0606c4f242c8596.mp3",
+      "sha256": "b2acdc33d0705828817fbfc3bb9d110e801279006890a6b8a0606c4f242c8596",
+      "bytes": 28317
+    },
+    {
+      "path": "assets/hongkong-radio/v1/b4f1b089c3e4c9649efab1d56cf619ef0120b5ac400329aa56550677b0ddb936.wav",
+      "file": "radio/b4f1b089c3e4c9649efab1d56cf619ef0120b5ac400329aa56550677b0ddb936.wav",
+      "sha256": "b4f1b089c3e4c9649efab1d56cf619ef0120b5ac400329aa56550677b0ddb936",
+      "bytes": 149232
+    },
+    {
+      "path": "assets/hongkong-radio/v1/b7a7dfa3873a49f823086946c54118ee1a4dffeae95c727022a51e81b1075173.mp3",
+      "file": "radio/b7a7dfa3873a49f823086946c54118ee1a4dffeae95c727022a51e81b1075173.mp3",
+      "sha256": "b7a7dfa3873a49f823086946c54118ee1a4dffeae95c727022a51e81b1075173",
+      "bytes": 26589
+    },
+    {
+      "path": "assets/hongkong-radio/v1/b85aea238202300550ecd00eb0ca747cc1863241bacdc7047f08d0444b818867.mp3",
+      "file": "radio/b85aea238202300550ecd00eb0ca747cc1863241bacdc7047f08d0444b818867.mp3",
+      "sha256": "b85aea238202300550ecd00eb0ca747cc1863241bacdc7047f08d0444b818867",
+      "bytes": 33357
+    },
+    {
+      "path": "assets/hongkong-radio/v1/b99410fe641925bd59f53ca6523186d695dd51eeb041064d3decb53c05d7f425.mp3",
+      "file": "radio/b99410fe641925bd59f53ca6523186d695dd51eeb041064d3decb53c05d7f425.mp3",
+      "sha256": "b99410fe641925bd59f53ca6523186d695dd51eeb041064d3decb53c05d7f425",
+      "bytes": 21261
+    },
+    {
+      "path": "assets/hongkong-radio/v1/bad6a762e90493957d259b867fab58eacc9fc221178c93992a0f037401699701.mp3",
+      "file": "radio/bad6a762e90493957d259b867fab58eacc9fc221178c93992a0f037401699701.mp3",
+      "sha256": "bad6a762e90493957d259b867fab58eacc9fc221178c93992a0f037401699701",
+      "bytes": 20253
+    },
+    {
+      "path": "assets/hongkong-radio/v1/c0a342e3428a30c5ece88a59d0ae8dff85303200fc5f20d76fdce6d1d080eda6.mp3",
+      "file": "radio/c0a342e3428a30c5ece88a59d0ae8dff85303200fc5f20d76fdce6d1d080eda6.mp3",
+      "sha256": "c0a342e3428a30c5ece88a59d0ae8dff85303200fc5f20d76fdce6d1d080eda6",
+      "bytes": 23133
+    },
+    {
+      "path": "assets/hongkong-radio/v1/c145cdfef79715b0113c08d1cb9ff87fd2dc6845f5667560a7bb3565b625faf2.mp3",
+      "file": "radio/c145cdfef79715b0113c08d1cb9ff87fd2dc6845f5667560a7bb3565b625faf2.mp3",
+      "sha256": "c145cdfef79715b0113c08d1cb9ff87fd2dc6845f5667560a7bb3565b625faf2",
+      "bytes": 18669
+    },
+    {
+      "path": "assets/hongkong-radio/v1/c4d3630060901bd94d0c9e34e84828ca59c5f7f3592856457a69dfca10416a8a.mp3",
+      "file": "radio/c4d3630060901bd94d0c9e34e84828ca59c5f7f3592856457a69dfca10416a8a.mp3",
+      "sha256": "c4d3630060901bd94d0c9e34e84828ca59c5f7f3592856457a69dfca10416a8a",
+      "bytes": 33213
+    },
+    {
+      "path": "assets/hongkong-radio/v1/c6c063aabaa624d7ae8a41d81562c8ff9fb1ead835e94dca9c4529c1ccb1b82a.wav",
+      "file": "radio/c6c063aabaa624d7ae8a41d81562c8ff9fb1ead835e94dca9c4529c1ccb1b82a.wav",
+      "sha256": "c6c063aabaa624d7ae8a41d81562c8ff9fb1ead835e94dca9c4529c1ccb1b82a",
+      "bytes": 48682
+    },
+    {
+      "path": "assets/hongkong-radio/v1/c7fc0a9bcce3c25be2268f6ef7787fc78f9a8caac63dd7e22dd52ce4cdefa395.mp3",
+      "file": "radio/c7fc0a9bcce3c25be2268f6ef7787fc78f9a8caac63dd7e22dd52ce4cdefa395.mp3",
+      "sha256": "c7fc0a9bcce3c25be2268f6ef7787fc78f9a8caac63dd7e22dd52ce4cdefa395",
+      "bytes": 15501
+    },
+    {
+      "path": "assets/hongkong-radio/v1/c8650c9abca1013a63ab6edd8573b510482ded94f9ae2e04ad8cf65da07be306.wav",
+      "file": "radio/c8650c9abca1013a63ab6edd8573b510482ded94f9ae2e04ad8cf65da07be306.wav",
+      "sha256": "c8650c9abca1013a63ab6edd8573b510482ded94f9ae2e04ad8cf65da07be306",
+      "bytes": 201164
+    },
+    {
+      "path": "assets/hongkong-radio/v1/ca77658418f8fb0ed0b820fb05848e0899d639fca09d7146001dd88496af9bf6.wav",
+      "file": "radio/ca77658418f8fb0ed0b820fb05848e0899d639fca09d7146001dd88496af9bf6.wav",
+      "sha256": "ca77658418f8fb0ed0b820fb05848e0899d639fca09d7146001dd88496af9bf6",
+      "bytes": 63434
+    },
+    {
+      "path": "assets/hongkong-radio/v1/cb052d438e50dac4cbc53d56fc02b1a31594d0a2a85dad756c3cc0d4940b9628.mp3",
+      "file": "radio/cb052d438e50dac4cbc53d56fc02b1a31594d0a2a85dad756c3cc0d4940b9628.mp3",
+      "sha256": "cb052d438e50dac4cbc53d56fc02b1a31594d0a2a85dad756c3cc0d4940b9628",
+      "bytes": 17373
+    },
+    {
+      "path": "assets/hongkong-radio/v1/cb959e06a97112636b7476219eedbc67707901ab9a4d26438af22b4ce7b70291.mp3",
+      "file": "radio/cb959e06a97112636b7476219eedbc67707901ab9a4d26438af22b4ce7b70291.mp3",
+      "sha256": "cb959e06a97112636b7476219eedbc67707901ab9a4d26438af22b4ce7b70291",
+      "bytes": 18093
+    },
+    {
+      "path": "assets/hongkong-radio/v1/ccd992d9fd0839481194feca653674e7b313eea5f4ba60ea74da51368070f5b9.mp3",
+      "file": "radio/ccd992d9fd0839481194feca653674e7b313eea5f4ba60ea74da51368070f5b9.mp3",
+      "sha256": "ccd992d9fd0839481194feca653674e7b313eea5f4ba60ea74da51368070f5b9",
+      "bytes": 14493
+    },
+    {
+      "path": "assets/hongkong-radio/v1/ccdaec8e806e2bb45901860d61815b5376711b1b0f066f8565c65951b2193820.mp3",
+      "file": "radio/ccdaec8e806e2bb45901860d61815b5376711b1b0f066f8565c65951b2193820.mp3",
+      "sha256": "ccdaec8e806e2bb45901860d61815b5376711b1b0f066f8565c65951b2193820",
+      "bytes": 16077
+    },
+    {
+      "path": "assets/hongkong-radio/v1/ceb8a76d3e5a4f924b6372000627efd54b6a8ca692e6e895db43f995c18e3d20.mp3",
+      "file": "radio/ceb8a76d3e5a4f924b6372000627efd54b6a8ca692e6e895db43f995c18e3d20.mp3",
+      "sha256": "ceb8a76d3e5a4f924b6372000627efd54b6a8ca692e6e895db43f995c18e3d20",
+      "bytes": 22125
+    },
+    {
+      "path": "assets/hongkong-radio/v1/cebe36f047568e784fa2a750fc4bbbb83dbe369cb49cdb521b768cf4dfb45d20.mp3",
+      "file": "radio/cebe36f047568e784fa2a750fc4bbbb83dbe369cb49cdb521b768cf4dfb45d20.mp3",
+      "sha256": "cebe36f047568e784fa2a750fc4bbbb83dbe369cb49cdb521b768cf4dfb45d20",
+      "bytes": 30045
+    },
+    {
+      "path": "assets/hongkong-radio/v1/cf0573f5d2512e27b05cb821bc804d1d7820e40601494d079b453cf12dbd6bbf.wav",
+      "file": "radio/cf0573f5d2512e27b05cb821bc804d1d7820e40601494d079b453cf12dbd6bbf.wav",
+      "sha256": "cf0573f5d2512e27b05cb821bc804d1d7820e40601494d079b453cf12dbd6bbf",
+      "bytes": 75884
+    },
+    {
+      "path": "assets/hongkong-radio/v1/d08c47117dcb8f853f1ad015d173f67de5aa61884667e2472604a587009a01f4.mp3",
+      "file": "radio/d08c47117dcb8f853f1ad015d173f67de5aa61884667e2472604a587009a01f4.mp3",
+      "sha256": "d08c47117dcb8f853f1ad015d173f67de5aa61884667e2472604a587009a01f4",
+      "bytes": 16941
+    },
+    {
+      "path": "assets/hongkong-radio/v1/d0b6a66a2abd15b9e9e2bf9048ae717c3f5fce64365215c34722a34f0f350202.mp3",
+      "file": "radio/d0b6a66a2abd15b9e9e2bf9048ae717c3f5fce64365215c34722a34f0f350202.mp3",
+      "sha256": "d0b6a66a2abd15b9e9e2bf9048ae717c3f5fce64365215c34722a34f0f350202",
+      "bytes": 28461
+    },
+    {
+      "path": "assets/hongkong-radio/v1/d1099bcac94122a5067c8a13efb9fa6053a7f02864fb03bfbaec590db18ec78e.mp3",
+      "file": "radio/d1099bcac94122a5067c8a13efb9fa6053a7f02864fb03bfbaec590db18ec78e.mp3",
+      "sha256": "d1099bcac94122a5067c8a13efb9fa6053a7f02864fb03bfbaec590db18ec78e",
+      "bytes": 29757
+    },
+    {
+      "path": "assets/hongkong-radio/v1/d1af3b47d2beb8c36c17db1a0d90b6e8489a74300fd7e72be8cf80e6c7650637.mp3",
+      "file": "radio/d1af3b47d2beb8c36c17db1a0d90b6e8489a74300fd7e72be8cf80e6c7650637.mp3",
+      "sha256": "d1af3b47d2beb8c36c17db1a0d90b6e8489a74300fd7e72be8cf80e6c7650637",
+      "bytes": 22701
+    },
+    {
+      "path": "assets/hongkong-radio/v1/d32f2b6307a224ad780e52cf9e854f867cec2b19cee53ebda8601ee26f228b6a.mp3",
+      "file": "radio/d32f2b6307a224ad780e52cf9e854f867cec2b19cee53ebda8601ee26f228b6a.mp3",
+      "sha256": "d32f2b6307a224ad780e52cf9e854f867cec2b19cee53ebda8601ee26f228b6a",
+      "bytes": 17805
+    },
+    {
+      "path": "assets/hongkong-radio/v1/d3cc101452e29768955efdaa10089dc71b8c80acaeef1dbb591015e04ee97450.mp3",
+      "file": "radio/d3cc101452e29768955efdaa10089dc71b8c80acaeef1dbb591015e04ee97450.mp3",
+      "sha256": "d3cc101452e29768955efdaa10089dc71b8c80acaeef1dbb591015e04ee97450",
+      "bytes": 18813
+    },
+    {
+      "path": "assets/hongkong-radio/v1/d53ed4ae8b85ee63807556b713dcd3dfa26581d2adf15c381655d51ba2bd5e07.mp3",
+      "file": "radio/d53ed4ae8b85ee63807556b713dcd3dfa26581d2adf15c381655d51ba2bd5e07.mp3",
+      "sha256": "d53ed4ae8b85ee63807556b713dcd3dfa26581d2adf15c381655d51ba2bd5e07",
+      "bytes": 29757
+    },
+    {
+      "path": "assets/hongkong-radio/v1/d6ff2a6506d2bc7e1444042822ecf5715232dcf0664d44a64018b3ca3c0a436b.mp3",
+      "file": "radio/d6ff2a6506d2bc7e1444042822ecf5715232dcf0664d44a64018b3ca3c0a436b.mp3",
+      "sha256": "d6ff2a6506d2bc7e1444042822ecf5715232dcf0664d44a64018b3ca3c0a436b",
+      "bytes": 35949
+    },
+    {
+      "path": "assets/hongkong-radio/v1/d814108fa1988c39e0a3f5764b9298de024b2c4a03c06bf35d8c1bb53e156d4c.wav",
+      "file": "radio/d814108fa1988c39e0a3f5764b9298de024b2c4a03c06bf35d8c1bb53e156d4c.wav",
+      "sha256": "d814108fa1988c39e0a3f5764b9298de024b2c4a03c06bf35d8c1bb53e156d4c",
+      "bytes": 41398
+    },
+    {
+      "path": "assets/hongkong-radio/v1/d87479d7d926cfc250319eb128983f470491d2c69f768d15b76c52d316d65590.mp3",
+      "file": "radio/d87479d7d926cfc250319eb128983f470491d2c69f768d15b76c52d316d65590.mp3",
+      "sha256": "d87479d7d926cfc250319eb128983f470491d2c69f768d15b76c52d316d65590",
+      "bytes": 20685
+    },
+    {
+      "path": "assets/hongkong-radio/v1/d94555d03bc9c77e534999c3dec10b1232e7601ece7fbbdc809b414116b142a5.mp3",
+      "file": "radio/d94555d03bc9c77e534999c3dec10b1232e7601ece7fbbdc809b414116b142a5.mp3",
+      "sha256": "d94555d03bc9c77e534999c3dec10b1232e7601ece7fbbdc809b414116b142a5",
+      "bytes": 21549
+    },
+    {
+      "path": "assets/hongkong-radio/v1/d97e6fe92b98370077876b97d8cdf6a620540c186f04060e54623a7833f3fce4.mp3",
+      "file": "radio/d97e6fe92b98370077876b97d8cdf6a620540c186f04060e54623a7833f3fce4.mp3",
+      "sha256": "d97e6fe92b98370077876b97d8cdf6a620540c186f04060e54623a7833f3fce4",
+      "bytes": 15645
+    },
+    {
+      "path": "assets/hongkong-radio/v1/da69fc3792062e62ba1ce016e1ef75eed8680d112c232137105309912d5088ed.mp3",
+      "file": "radio/da69fc3792062e62ba1ce016e1ef75eed8680d112c232137105309912d5088ed.mp3",
+      "sha256": "da69fc3792062e62ba1ce016e1ef75eed8680d112c232137105309912d5088ed",
+      "bytes": 24861
+    },
+    {
+      "path": "assets/hongkong-radio/v1/da78e71867c25c78b7f7f0f24f0e3d0b1edd790ddc322bc25b7cb8813e1746c7.mp3",
+      "file": "radio/da78e71867c25c78b7f7f0f24f0e3d0b1edd790ddc322bc25b7cb8813e1746c7.mp3",
+      "sha256": "da78e71867c25c78b7f7f0f24f0e3d0b1edd790ddc322bc25b7cb8813e1746c7",
+      "bytes": 26301
+    },
+    {
+      "path": "assets/hongkong-radio/v1/db4fad113b7866518f372a87ad11d51b626f6c1f687baf5ac012240a8e175e8c.mp3",
+      "file": "radio/db4fad113b7866518f372a87ad11d51b626f6c1f687baf5ac012240a8e175e8c.mp3",
+      "sha256": "db4fad113b7866518f372a87ad11d51b626f6c1f687baf5ac012240a8e175e8c",
+      "bytes": 23997
+    },
+    {
+      "path": "assets/hongkong-radio/v1/dbf16336b1cfff61fa0f8a628f431b3b5f66812db80b821a957f4189e56cd7da.mp3",
+      "file": "radio/dbf16336b1cfff61fa0f8a628f431b3b5f66812db80b821a957f4189e56cd7da.mp3",
+      "sha256": "dbf16336b1cfff61fa0f8a628f431b3b5f66812db80b821a957f4189e56cd7da",
+      "bytes": 23853
+    },
+    {
+      "path": "assets/hongkong-radio/v1/dcf0ffedb97a37aab6586ece235739d00e1005b7b3d52067d7e9f355d18d1e23.mp3",
+      "file": "radio/dcf0ffedb97a37aab6586ece235739d00e1005b7b3d52067d7e9f355d18d1e23.mp3",
+      "sha256": "dcf0ffedb97a37aab6586ece235739d00e1005b7b3d52067d7e9f355d18d1e23",
+      "bytes": 27885
+    },
+    {
+      "path": "assets/hongkong-radio/v1/ddc290de0ba55bf968571535b92d0ce0a71b0a151f013ee213e98874859ad360.mp3",
+      "file": "radio/ddc290de0ba55bf968571535b92d0ce0a71b0a151f013ee213e98874859ad360.mp3",
+      "sha256": "ddc290de0ba55bf968571535b92d0ce0a71b0a151f013ee213e98874859ad360",
+      "bytes": 15645
+    },
+    {
+      "path": "assets/hongkong-radio/v1/e0078a308e1e6258b432918dd4a84c1913c847464849d0ced05ab11b2d05f289.mp3",
+      "file": "radio/e0078a308e1e6258b432918dd4a84c1913c847464849d0ced05ab11b2d05f289.mp3",
+      "sha256": "e0078a308e1e6258b432918dd4a84c1913c847464849d0ced05ab11b2d05f289",
+      "bytes": 25725
+    },
+    {
+      "path": "assets/hongkong-radio/v1/e01762bdf48413f5f9c0b888bf9271d01816142322f07ae628ee719fa656d432.mp3",
+      "file": "radio/e01762bdf48413f5f9c0b888bf9271d01816142322f07ae628ee719fa656d432.mp3",
+      "sha256": "e01762bdf48413f5f9c0b888bf9271d01816142322f07ae628ee719fa656d432",
+      "bytes": 26445
+    },
+    {
+      "path": "assets/hongkong-radio/v1/e1280f34ffac6e303debd3c168403d9f0537135f3933eddc388bc23eefddd0f8.mp3",
+      "file": "radio/e1280f34ffac6e303debd3c168403d9f0537135f3933eddc388bc23eefddd0f8.mp3",
+      "sha256": "e1280f34ffac6e303debd3c168403d9f0537135f3933eddc388bc23eefddd0f8",
+      "bytes": 25437
+    },
+    {
+      "path": "assets/hongkong-radio/v1/e1b4f55b85e070d97d21738e2f6de5e5003c1493fe09da410bc1affbb1136dc4.mp3",
+      "file": "radio/e1b4f55b85e070d97d21738e2f6de5e5003c1493fe09da410bc1affbb1136dc4.mp3",
+      "sha256": "e1b4f55b85e070d97d21738e2f6de5e5003c1493fe09da410bc1affbb1136dc4",
+      "bytes": 38397
+    },
+    {
+      "path": "assets/hongkong-radio/v1/e22c1c960358bff76ed19e60816ca5fa46ea5823afa33cf2549f460952ea7849.mp3",
+      "file": "radio/e22c1c960358bff76ed19e60816ca5fa46ea5823afa33cf2549f460952ea7849.mp3",
+      "sha256": "e22c1c960358bff76ed19e60816ca5fa46ea5823afa33cf2549f460952ea7849",
+      "bytes": 27597
+    },
+    {
+      "path": "assets/hongkong-radio/v1/e2b08cfc78dd8731fe95e9647bfed6a6a77b96be935e9ca96283ac67f8769c37.mp3",
+      "file": "radio/e2b08cfc78dd8731fe95e9647bfed6a6a77b96be935e9ca96283ac67f8769c37.mp3",
+      "sha256": "e2b08cfc78dd8731fe95e9647bfed6a6a77b96be935e9ca96283ac67f8769c37",
+      "bytes": 15069
+    },
+    {
+      "path": "assets/hongkong-radio/v1/e3234d68100d1e31883728655e0b377eae08bf140adb5db03eeee603de97b3b9.wav",
+      "file": "radio/e3234d68100d1e31883728655e0b377eae08bf140adb5db03eeee603de97b3b9.wav",
+      "sha256": "e3234d68100d1e31883728655e0b377eae08bf140adb5db03eeee603de97b3b9",
+      "bytes": 189116
+    },
+    {
+      "path": "assets/hongkong-radio/v1/e38c8e7c3d165e09fe7784c7e1631c6ed2736e46bf89369fea3f625ff2b8e8cb.mp3",
+      "file": "radio/e38c8e7c3d165e09fe7784c7e1631c6ed2736e46bf89369fea3f625ff2b8e8cb.mp3",
+      "sha256": "e38c8e7c3d165e09fe7784c7e1631c6ed2736e46bf89369fea3f625ff2b8e8cb",
+      "bytes": 21837
+    },
+    {
+      "path": "assets/hongkong-radio/v1/e44de6808baba651dc6004d00858d83fb0b9c5e69985705c2f497060c5ab83bf.mp3",
+      "file": "radio/e44de6808baba651dc6004d00858d83fb0b9c5e69985705c2f497060c5ab83bf.mp3",
+      "sha256": "e44de6808baba651dc6004d00858d83fb0b9c5e69985705c2f497060c5ab83bf",
+      "bytes": 23997
+    },
+    {
+      "path": "assets/hongkong-radio/v1/e78ead0a4eb60e0293d8fcfb08155284d00e4ec4bf61bbd82f8cb43e165ef8eb.mp3",
+      "file": "radio/e78ead0a4eb60e0293d8fcfb08155284d00e4ec4bf61bbd82f8cb43e165ef8eb.mp3",
+      "sha256": "e78ead0a4eb60e0293d8fcfb08155284d00e4ec4bf61bbd82f8cb43e165ef8eb",
+      "bytes": 20253
+    },
+    {
+      "path": "assets/hongkong-radio/v1/e8291f598745bab1d4060f139afa8629c34c63674652be27e86f4364a610d71c.wav",
+      "file": "radio/e8291f598745bab1d4060f139afa8629c34c63674652be27e86f4364a610d71c.wav",
+      "sha256": "e8291f598745bab1d4060f139afa8629c34c63674652be27e86f4364a610d71c",
+      "bytes": 47324
+    },
+    {
+      "path": "assets/hongkong-radio/v1/e98364fb73cc4ff0f7fa3918cf9d3a103a31a929c52f4eb7eeaea7c8e66a8690.mp3",
+      "file": "radio/e98364fb73cc4ff0f7fa3918cf9d3a103a31a929c52f4eb7eeaea7c8e66a8690.mp3",
+      "sha256": "e98364fb73cc4ff0f7fa3918cf9d3a103a31a929c52f4eb7eeaea7c8e66a8690",
+      "bytes": 15213
+    },
+    {
+      "path": "assets/hongkong-radio/v1/e9d4f1f93af4b11b2ee747c69d0d4b4d6113a3c62e9429aa76d8f97bb6b57160.mp3",
+      "file": "radio/e9d4f1f93af4b11b2ee747c69d0d4b4d6113a3c62e9429aa76d8f97bb6b57160.mp3",
+      "sha256": "e9d4f1f93af4b11b2ee747c69d0d4b4d6113a3c62e9429aa76d8f97bb6b57160",
+      "bytes": 16653
+    },
+    {
+      "path": "assets/hongkong-radio/v1/ea676654bad7befbca5c52e870f56797a0247763883fc7aef72955aa95fd4d93.mp3",
+      "file": "radio/ea676654bad7befbca5c52e870f56797a0247763883fc7aef72955aa95fd4d93.mp3",
+      "sha256": "ea676654bad7befbca5c52e870f56797a0247763883fc7aef72955aa95fd4d93",
+      "bytes": 23421
+    },
+    {
+      "path": "assets/hongkong-radio/v1/ec088e7e5d8880f6d9900dd4e60d1962fd86d274062d0e3d2625c43ac7b7de55.mp3",
+      "file": "radio/ec088e7e5d8880f6d9900dd4e60d1962fd86d274062d0e3d2625c43ac7b7de55.mp3",
+      "sha256": "ec088e7e5d8880f6d9900dd4e60d1962fd86d274062d0e3d2625c43ac7b7de55",
+      "bytes": 29757
+    },
+    {
+      "path": "assets/hongkong-radio/v1/ee9a2de8f2496dabaf06c4cdc15b7aecaebd8e73e41465aa91a369e85c1c8d4a.mp3",
+      "file": "radio/ee9a2de8f2496dabaf06c4cdc15b7aecaebd8e73e41465aa91a369e85c1c8d4a.mp3",
+      "sha256": "ee9a2de8f2496dabaf06c4cdc15b7aecaebd8e73e41465aa91a369e85c1c8d4a",
+      "bytes": 22845
+    },
+    {
+      "path": "assets/hongkong-radio/v1/eeca25c9326d186444afdb778ccfa290c9bc5239bf158c764254cdc48684569d.mp3",
+      "file": "radio/eeca25c9326d186444afdb778ccfa290c9bc5239bf158c764254cdc48684569d.mp3",
+      "sha256": "eeca25c9326d186444afdb778ccfa290c9bc5239bf158c764254cdc48684569d",
+      "bytes": 31197
+    },
+    {
+      "path": "assets/hongkong-radio/v1/ef053d9f134fc1861cdac3d44996c8a249d91b2c240620bba056db0d6c1cffd3.mp3",
+      "file": "radio/ef053d9f134fc1861cdac3d44996c8a249d91b2c240620bba056db0d6c1cffd3.mp3",
+      "sha256": "ef053d9f134fc1861cdac3d44996c8a249d91b2c240620bba056db0d6c1cffd3",
+      "bytes": 15933
+    },
+    {
+      "path": "assets/hongkong-radio/v1/eff5f13952e850a2562f68a8a267211adc38060de71ece2ed6b5b6b157fde0a9.mp3",
+      "file": "radio/eff5f13952e850a2562f68a8a267211adc38060de71ece2ed6b5b6b157fde0a9.mp3",
+      "sha256": "eff5f13952e850a2562f68a8a267211adc38060de71ece2ed6b5b6b157fde0a9",
+      "bytes": 15357
+    },
+    {
+      "path": "assets/hongkong-radio/v1/f12c2fed450b3b70884c5796e5a9eac6e539ac54bb705219927e43692ad27007.mp3",
+      "file": "radio/f12c2fed450b3b70884c5796e5a9eac6e539ac54bb705219927e43692ad27007.mp3",
+      "sha256": "f12c2fed450b3b70884c5796e5a9eac6e539ac54bb705219927e43692ad27007",
+      "bytes": 16797
+    },
+    {
+      "path": "assets/hongkong-radio/v1/f53b2b37278b18c3c32765a53b48631d82c40baf885ce176a581252f29954922.wav",
+      "file": "radio/f53b2b37278b18c3c32765a53b48631d82c40baf885ce176a581252f29954922.wav",
+      "sha256": "f53b2b37278b18c3c32765a53b48631d82c40baf885ce176a581252f29954922",
+      "bytes": 49004
+    },
+    {
+      "path": "assets/hongkong-radio/v1/f5bce9f6750ba5e7292337ec4a737d8d1c0d762701c8a26bc873cc5c39492d49.mp3",
+      "file": "radio/f5bce9f6750ba5e7292337ec4a737d8d1c0d762701c8a26bc873cc5c39492d49.mp3",
+      "sha256": "f5bce9f6750ba5e7292337ec4a737d8d1c0d762701c8a26bc873cc5c39492d49",
+      "bytes": 28461
+    },
+    {
+      "path": "assets/hongkong-radio/v1/f6a7a78799ed253cdd36e9136b05b250b3c94715bafc2f29256538c3803696cc.mp3",
+      "file": "radio/f6a7a78799ed253cdd36e9136b05b250b3c94715bafc2f29256538c3803696cc.mp3",
+      "sha256": "f6a7a78799ed253cdd36e9136b05b250b3c94715bafc2f29256538c3803696cc",
+      "bytes": 29757
+    },
+    {
+      "path": "assets/hongkong-radio/v1/f744ad7aa0cef87fc4e2a528f78e4b39bab895cd18df6f6188174de4842361a5.mp3",
+      "file": "radio/f744ad7aa0cef87fc4e2a528f78e4b39bab895cd18df6f6188174de4842361a5.mp3",
+      "sha256": "f744ad7aa0cef87fc4e2a528f78e4b39bab895cd18df6f6188174de4842361a5",
+      "bytes": 18381
+    },
+    {
+      "path": "assets/hongkong-radio/v1/f8429a59dfaab94005ef573d55da5e9d984e4c2db8e356d0be02a1b74e7804fc.mp3",
+      "file": "radio/f8429a59dfaab94005ef573d55da5e9d984e4c2db8e356d0be02a1b74e7804fc.mp3",
+      "sha256": "f8429a59dfaab94005ef573d55da5e9d984e4c2db8e356d0be02a1b74e7804fc",
+      "bytes": 18381
+    },
+    {
+      "path": "assets/hongkong-radio/v1/f8c07b51f96110f09792fdba3e5444f136202990ed74e5d0d6aabf439d369d07.mp3",
+      "file": "radio/f8c07b51f96110f09792fdba3e5444f136202990ed74e5d0d6aabf439d369d07.mp3",
+      "sha256": "f8c07b51f96110f09792fdba3e5444f136202990ed74e5d0d6aabf439d369d07",
+      "bytes": 23853
+    },
+    {
+      "path": "assets/hongkong-radio/v1/f9e7131f09e3463b338af95ec704734f5c8493d9aa256046ad3d92e4b67d6304.mp3",
+      "file": "radio/f9e7131f09e3463b338af95ec704734f5c8493d9aa256046ad3d92e4b67d6304.mp3",
+      "sha256": "f9e7131f09e3463b338af95ec704734f5c8493d9aa256046ad3d92e4b67d6304",
+      "bytes": 16941
+    },
+    {
+      "path": "assets/hongkong-radio/v1/fd5b4db2f6a137361942268393e1b4c47cc62da9abf4fceea16f5ca27678d6c7.wav",
+      "file": "radio/fd5b4db2f6a137361942268393e1b4c47cc62da9abf4fceea16f5ca27678d6c7.wav",
+      "sha256": "fd5b4db2f6a137361942268393e1b4c47cc62da9abf4fceea16f5ca27678d6c7",
+      "bytes": 44386
+    },
+    {
+      "path": "assets/hongkong-radio/v1/fd7690fa6f1c95866e456130bed05c4ae550e03bcac7ae622924104f46bed16b.mp3",
+      "file": "radio/fd7690fa6f1c95866e456130bed05c4ae550e03bcac7ae622924104f46bed16b.mp3",
+      "sha256": "fd7690fa6f1c95866e456130bed05c4ae550e03bcac7ae622924104f46bed16b",
+      "bytes": 34941
+    },
+    {
+      "path": "assets/hongkong-radio/v1/fe3a2cd5af082af0a898096deb0f4f8dbb90ca34d5b776047f81160bdcfe3046.mp3",
+      "file": "radio/fe3a2cd5af082af0a898096deb0f4f8dbb90ca34d5b776047f81160bdcfe3046.mp3",
+      "sha256": "fe3a2cd5af082af0a898096deb0f4f8dbb90ca34d5b776047f81160bdcfe3046",
+      "bytes": 24861
+    },
+    {
+      "path": "assets/hongkong-radio/v1/fe4e71619b3513c168fc74ddd9665ad252d30a30276222e6bf1a6f75e300e3fd.mp3",
+      "file": "radio/fe4e71619b3513c168fc74ddd9665ad252d30a30276222e6bf1a6f75e300e3fd.mp3",
+      "sha256": "fe4e71619b3513c168fc74ddd9665ad252d30a30276222e6bf1a6f75e300e3fd",
+      "bytes": 21981
+    },
+    {
+      "path": "assets/hongkong-radio/v1/ffbc4ac5b9bef65d6da3f41ca0555c7c93174ccd885a73506d7b88ec26f7c8c6.mp3",
+      "file": "radio/ffbc4ac5b9bef65d6da3f41ca0555c7c93174ccd885a73506d7b88ec26f7c8c6.mp3",
+      "sha256": "ffbc4ac5b9bef65d6da3f41ca0555c7c93174ccd885a73506d7b88ec26f7c8c6",
+      "bytes": 25149
+    }
+  ],
+  "approval": [
+    {
+      "id": "7be249d805c849defe925662",
+      "text": "跑道零七中。",
+      "recognized": "跑道零七中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "38c45dfc16a7f5190e6428ce586bf145d06d224680cc5489a0020e606217dda7"
+    },
+    {
+      "id": "95e6a458fafdefee7e03ba4f",
+      "text": "跑道二五中。",
+      "recognized": "跑道二五中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "896a85bdbc48c7aebf99f4fafe746e716140c09d9bdd98df3d6b74deb0f4d2a5"
+    },
+    {
+      "id": "2027d495e7e0882858690158",
+      "text": "跑道零七中。",
+      "recognized": "跑道零七中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "fd5b4db2f6a137361942268393e1b4c47cc62da9abf4fceea16f5ca27678d6c7"
+    },
+    {
+      "id": "7f72a66222c6d9dd3f10b219",
+      "text": "跑道二五中。",
+      "recognized": "跑道二五中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "aaeaacbf827301d244fb7717860df769adfd3f86a2eabb911b7b4829e6579a6a"
+    },
+    {
+      "id": "74422145e7ce6d91e3bce92a",
+      "text": "跑道零七中。",
+      "recognized": "跑道零七中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "747d112d0a7d29e8fd9702aa31a76d256fb7232f8cc7681da5e4e6bde682fd95"
+    },
+    {
+      "id": "4780d2f60a207feaf84391c7",
+      "text": "跑道二五中。",
+      "recognized": "跑道二五中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "c6c063aabaa624d7ae8a41d81562c8ff9fb1ead835e94dca9c4529c1ccb1b82a"
+    },
+    {
+      "id": "a163b5ccb0e916f64fcb9dfb",
+      "text": "跑道零七中。",
+      "recognized": "跑道零七中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "ca77658418f8fb0ed0b820fb05848e0899d639fca09d7146001dd88496af9bf6"
+    },
+    {
+      "id": "54d448c0770884e5df30404b",
+      "text": "跑道二五中。",
+      "recognized": "跑道二五中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "7f6b3bba38a79be14304f00cd625218c356c2ca0072b6431248f4c5a86d4389b"
+    },
+    {
+      "id": "82249402e4addb8b40c8d1d6",
+      "text": "跑道零七中。",
+      "recognized": "跑道零七中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "23c5bd02eb70ca3e5dfe189b8b25d32e910964b16ed0c843a0538484c5b09c30"
+    },
+    {
+      "id": "987278a89bc2df5853404097",
+      "text": "跑道二五中。",
+      "recognized": "跑道二五中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "22998a634766ad56d170cd355e18722947972c96ec1a25999afdd2d9bb503afc"
+    },
+    {
+      "id": "af6f178de9de7017fc4bceb9",
+      "text": "跑道零七中。",
+      "recognized": "跑道零七中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "d814108fa1988c39e0a3f5764b9298de024b2c4a03c06bf35d8c1bb53e156d4c"
+    },
+    {
+      "id": "953a2b42457ae841c3a8f038",
+      "text": "跑道二五中。",
+      "recognized": "跑道二五中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "90e3999448fd0f607ace4f09c5f4587e895e84c0a22712f89e049e54f3ed6ac6"
+    },
+    {
+      "id": "8e64e8f9b2667b544c9ab982",
+      "text": "跑道零七中。",
+      "recognized": "跑道零七中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "29a7666e42514e64d371b2304828456b724d5cf8c733f6024dfeef8e6344e2aa"
+    },
+    {
+      "id": "373db53c6f9dc1f7ddbc0f4e",
+      "text": "跑道二五中。",
+      "recognized": "跑道二五中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "2d48dea48ec2be6e98eafd4ff9062cd4231251cca7a338f8614cac9a32932ea5"
+    },
+    {
+      "id": "eaddcd47a354ee877b76706e",
+      "text": "跑道零七中。",
+      "recognized": "跑道零七中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "5e60f9d07d83bcaa3318d1cb786f0332a58ac222e09cec6330cb9976bae8b6e4"
+    },
+    {
+      "id": "b5e627662bd2d93cb2937d94",
+      "text": "跑道二五中。",
+      "recognized": "跑道二五中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "2bf963f07b22d83721708a2332fd4348076f8efefb73f91a942a9f4b45d6b4f1"
+    },
+    {
+      "id": "38e7051820e178e7782a4f39",
+      "text": "跑道零七中。",
+      "recognized": "跑道零七中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "8581ac109d8e0acc20fbf5dfeff6dafbc53b635fdf5f64651dcb2cd045481138"
+    },
+    {
+      "id": "08cce810ea026f2ed8465b92",
+      "text": "跑道二五中。",
+      "recognized": "跑道二五中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "599b4c59286e28507d0a2d10ea6c9fec707082aff1bc58073d1e4a9b43c3e29f"
+    },
+    {
+      "id": "5f19fdb533af38508cbdaa97",
+      "text": "跑道零七中。",
+      "recognized": "跑道零七中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "f53b2b37278b18c3c32765a53b48631d82c40baf885ce176a581252f29954922"
+    },
+    {
+      "id": "8526e5e68d8704219e3c4d3f",
+      "text": "跑道二五中。",
+      "recognized": "跑道二五中。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "e8291f598745bab1d4060f139afa8629c34c63674652be27e86f4364a610d71c"
+    },
+    {
+      "id": "b5e82da0ad09566ac2046440",
+      "text": "Runway zero seven center.",
+      "recognized": " Runway zero seven center.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "cf0573f5d2512e27b05cb821bc804d1d7820e40601494d079b453cf12dbd6bbf"
+    },
+    {
+      "id": "27f3c57ad67309d6c8d3ce25",
+      "text": "Runway two five center.",
+      "recognized": " Runway two five center.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "21444a2c7b39470644fdb823ab7c24ac382a822dc6d49b610ca4c2a688070834"
+    },
+    {
+      "id": "15c2742a2b55ff8ab11e426d",
+      "text": "Runway zero seven center.",
+      "recognized": " Runway zero seven center.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "9491ea1d53be28b73e0116cf8e2feebf88f6495caf4298e28fb437f566279ba1"
+    },
+    {
+      "id": "6b2ce76890534e78c0fdfb81",
+      "text": "Runway two five center.",
+      "recognized": " Runway two five center.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "718c797f8f136bddfc408eb7909a49f02a9245e8fd8e843bb5cb8d78a52b8f57"
+    },
+    {
+      "id": "9496afd19922e8801fa72db0",
+      "text": "香港地面，云际三二零，N二四机位，请求推出开车。",
+      "recognized": "香港地面云际三二零N二四机位 请求推出开车。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "b4f1b089c3e4c9649efab1d56cf619ef0120b5ac400329aa56550677b0ddb936"
+    },
+    {
+      "id": "80935d51b0d5eeb6fa4c4796",
+      "text": "香港地面，云际三二零，N二四机位，请求推出开车。",
+      "recognized": "香港地面 云际三二零N二四机位 请求推出开车。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "6ead57a022325507a7d0f663451a40b2d27385a883d18c740ca66791642e1404"
+    },
+    {
+      "id": "d597c9c5626a19c39a96df9f",
+      "text": "香港地面，云际三二零，N二四机位，请求推出开车。",
+      "recognized": "香港地面 云际三二零N二四机位 请求推出开车。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "e3234d68100d1e31883728655e0b377eae08bf140adb5db03eeee603de97b3b9"
+    },
+    {
+      "id": "b57c0fe3d4ab378e0704f30a",
+      "text": "香港地面，云际三二零，N二四机位，请求推出开车。",
+      "recognized": "香港地面云际三二零N二四机位 请求推出开车。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "78a6122c9299a2665186bd9309fd482d4456284c0ae97d2068477b9a55d1c7d1"
+    },
+    {
+      "id": "ed644df6b9ef842885a38449",
+      "text": "香港地面，云际三二零，N二四机位，请求推出开车。",
+      "recognized": "香港地面﹌云际三二零N二四机位﹌请求推出开车。",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "c8650c9abca1013a63ab6edd8573b510482ded94f9ae2e04ad8cf65da07be306"
+    },
+    {
+      "id": "60750dfcaf718fb9aab87b38",
+      "text": "Hong Kong ground, Skyline three two zero, stand November two four, request pushback and start.",
+      "recognized": " Hong Kong ground, Skyline three two zero, stand November two four, request pushback and start.",
+      "model": "tiny",
+      "coverage": 1,
+      "passed": true,
+      "sha256": "a0008ef9ea0d821ced7a605add4ebe034138090c9fad808e866ee9ac12804561"
+    }
+  ]
+}

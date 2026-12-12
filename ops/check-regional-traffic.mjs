@@ -6,7 +6,7 @@ import {gunzipSync} from 'node:zlib';
 import {AIRPORTS,airportOf} from '../game/src/airports/registry.js';
 import {TRAFFIC_PROFILES,roadPath,sampleRoadPath} from '../game/src/airports/road-data.js';
 const sha=b=>createHash('sha256').update(b).digest('hex');
-for(const registered of AIRPORTS){
+for(const registered of AIRPORTS.filter(a=>a.sceneryLayers?.publicRoadTraffic!==false)){
  const airport=airportOf(registered.sceneryAirportId||registered.id),sourceId=scenerySourceId(airport);
  // Shanghai covers both airports in the authored 120 km shared source frame.
  // Existing city traffic packs retain their independently authored 60 km bounds.

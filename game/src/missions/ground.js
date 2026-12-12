@@ -1,3 +1,4 @@
+import hongkongGround from '../airports/data/hongkong-ground.json' with {type:'json'};
 import runwayGround from '../airports/data/runway-ground.json' with {type:'json'};
 import pudong from '../airports/data/pudong-departure.json' with {type:'json'};
 import hongqiao from '../airports/data/hongqiao-departure.json' with {type:'json'};
@@ -20,7 +21,7 @@ import {updateTaxiSpeed} from './taxi-speed.js';
 
 export const DEPARTURE=departure;
 const departures={pudong,hongqiao,shuangliu:shuangliuDeparture,lga:lgaDeparture,daxing:departure,xiaoshan:xiaoshanDeparture,changi:changiDeparture,kansai:kansaiDeparture,jfk:jfkDeparture,lax:laxDeparture};
-export const departureOf=s=>{const id=typeof s==='string'?s:s?.airportId,base=runwayGround.airports[id]?.departure??departures[id];return base&&s?.aircraft?aircraftDeparture(base,s):base;};
+export const departureOf=s=>{const id=typeof s==='string'?s:s?.airportId,base=hongkongGround.airports[id]?.departure??runwayGround.airports[id]?.departure??departures[id];return base&&s?.aircraft?aircraftDeparture(base,s):base;};
 export const groundActive=s=>!!s.ground&&!s.ground.takeoffCleared&&!s.airborne;
 export const groundFrozen=s=>groundActive(s)&&['gate','leaving','skip','parking','parked'].includes(s.ground.stage);
 export const airportIntro=s=>s.ground?.stage==='gate'&&!s.ground.introSkipped||s.airline?.phase==='arrival-preview'&&!s.airline.introSkipped;

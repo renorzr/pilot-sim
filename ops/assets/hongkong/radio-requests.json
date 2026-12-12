@@ -1,0 +1,2722 @@
+{
+  "schema": 1,
+  "labels": [
+    "07C",
+    "25C"
+  ],
+  "instructions": {
+    "taxi": [
+      [
+        "tower",
+        "沿地面引导滑行，在跑道外等待。",
+        "Taxi via the marked route. Hold short."
+      ],
+      [
+        "pilot",
+        "沿地面引导滑行，在跑道外等待。",
+        "Taxi via the marked route. Holding short."
+      ]
+    ],
+    "holding": [
+      [
+        "pilot",
+        "已在跑道外等待点停稳。",
+        "Stopped at the runway holding point."
+      ]
+    ],
+    "lineup": [
+      [
+        "tower",
+        "进跑道等待。",
+        "Line up and wait."
+      ],
+      [
+        "pilot",
+        "进跑道等待。",
+        "Line up and wait."
+      ]
+    ],
+    "takeoff": [
+      [
+        "tower",
+        "可以起飞。",
+        "Cleared for takeoff."
+      ],
+      [
+        "pilot",
+        "收到起飞许可。",
+        "Cleared for takeoff."
+      ]
+    ],
+    "approach": [
+      [
+        "pilot",
+        "正在进近。",
+        "Approaching the runway."
+      ],
+      [
+        "tower",
+        "继续进近，检查速度和构型。",
+        "Continue approach. Check speed and configuration."
+      ]
+    ],
+    "reapproach": [
+      [
+        "tower",
+        "按导航左转返场，准备再次进近。",
+        "Turn left following navigation for another approach."
+      ],
+      [
+        "pilot",
+        "左转返场，准备再次进近。",
+        "Left turn for another approach."
+      ]
+    ],
+    "final": [
+      [
+        "pilot",
+        "五边。",
+        "On final."
+      ],
+      [
+        "tower",
+        "可以着陆。",
+        "Cleared to land."
+      ]
+    ],
+    "base": [
+      [
+        "pilot",
+        "四边。",
+        "On base."
+      ],
+      [
+        "tower",
+        "可以着陆。",
+        "Cleared to land."
+      ]
+    ]
+  },
+  "texts": {
+    "zh:e:pilot": {
+      "callsign": "1235842d3c15538cf4e8a5be",
+      "instructions": {
+        "taxi": "22df5d5c3b54c02e2be9eb37",
+        "holding": "1b471991244a76b7b5d388e3",
+        "lineup": "151352c02a6494fb79ab082e",
+        "takeoff": "bf58d2d17e472cd5aba3236b",
+        "approach": "bafc68caab448e6670e06370",
+        "reapproach": "e2382434794a544cdcf55e3f",
+        "final": "603e6b72c0eda8adfce46a73",
+        "base": "7dbf087873c931375c09495c"
+      },
+      "runways": {
+        "07C": "7be249d805c849defe925662",
+        "25C": "95e6a458fafdefee7e03ba4f"
+      }
+    },
+    "zh:g:pilot": {
+      "callsign": "acc34452d78e12f2f5cb6ef1",
+      "instructions": {
+        "taxi": "b0e7f489cd843b9b6fc7086b",
+        "holding": "041bdb3bad9bdac2e7690e17",
+        "lineup": "9ae81d9803762350ed0772d8",
+        "takeoff": "39d2fe90e29056d2ce630ad7",
+        "approach": "7ac0ed304f9cc0aaccf59eed",
+        "reapproach": "a94c16bf8f43b098f60826d9",
+        "final": "2a365127cdc4c4c5562556ed",
+        "base": "a7dcd712310b23051a3fa78a"
+      },
+      "runways": {
+        "07C": "2027d495e7e0882858690158",
+        "25C": "7f72a66222c6d9dd3f10b219"
+      }
+    },
+    "zh:h:pilot": {
+      "callsign": "50b044af532cddcb6feeb618",
+      "instructions": {
+        "taxi": "e9bfa8853e4a7c0a4ff19f79",
+        "holding": "a8f71d9e79c5c92b2b011c68",
+        "lineup": "23e4887f8fe9097d751f3b2d",
+        "takeoff": "f75305c521cf2343c608fe65",
+        "approach": "a499134a7c0e77c1b5ca01fb",
+        "reapproach": "fb66ab7cde1718e8626ae741",
+        "final": "f3b97bffb178f59cafef9f72",
+        "base": "e6e2a851cc0e53098bd2161b"
+      },
+      "runways": {
+        "07C": "74422145e7ce6d91e3bce92a",
+        "25C": "4780d2f60a207feaf84391c7"
+      }
+    },
+    "zh:j:pilot": {
+      "callsign": "1f55f8433dea3c8290fc17d4",
+      "instructions": {
+        "taxi": "64568b48e288976ec747c944",
+        "holding": "21bac526b4f936ba0b3ec0f1",
+        "lineup": "0db8c45a75f58f8b2aeeadb6",
+        "takeoff": "f2f505d033b7d465bcab135a",
+        "approach": "1ad3bc1383565cc6e9be6d53",
+        "reapproach": "239a65262cdc5db1425a1665",
+        "final": "5a524dfe71536b90ea5ce2ac",
+        "base": "6d9b66bfc7411a0315753c0e"
+      },
+      "runways": {
+        "07C": "a163b5ccb0e916f64fcb9dfb",
+        "25C": "54d448c0770884e5df30404b"
+      }
+    },
+    "zh:xiaoxiao:pilot": {
+      "callsign": "821118dc33c9193e76ece8be",
+      "instructions": {
+        "taxi": "0374b12be592710d7f7d432f",
+        "holding": "53a95f30eab826d5a32567f0",
+        "lineup": "eb1d99e16fc560e4d69d8e0e",
+        "takeoff": "265a00b0bb1f0d369012e921",
+        "approach": "547466bf14c96a926d918d84",
+        "reapproach": "d2cb4f8afb0e0151f604c749",
+        "final": "05fab42f0097eefe59599bf0",
+        "base": "5ac13a422be9f495a26c34c6"
+      },
+      "runways": {
+        "07C": "82249402e4addb8b40c8d1d6",
+        "25C": "987278a89bc2df5853404097"
+      }
+    },
+    "zh:e:tower": {
+      "callsign": "438816cade29ee9ac9415924",
+      "instructions": {
+        "taxi": "2db7ab541cabb0f511be41ab",
+        "lineup": "94eac598130ed576e5196aa9",
+        "takeoff": "cab31e23ec23f5d04ff6dd3a",
+        "approach": "7b191ac2dc26c90afeeb7c22",
+        "reapproach": "256e1d5b4403d3b52faf4c14",
+        "final": "ede81370fc6f5507a45287d4",
+        "base": "ede81370fc6f5507a45287d4"
+      },
+      "runways": {
+        "07C": "af6f178de9de7017fc4bceb9",
+        "25C": "953a2b42457ae841c3a8f038"
+      }
+    },
+    "zh:g:tower": {
+      "callsign": "556a21ce9f849f41151dc27f",
+      "instructions": {
+        "taxi": "a074d705d67a6934f17f43a1",
+        "lineup": "11f8b88b6a7ade2bf9f50675",
+        "takeoff": "3b60a9fef472501090674b42",
+        "approach": "3690af4e41a21fc6861b0a49",
+        "reapproach": "5df394991412065b16ab3fbe",
+        "final": "08aa19d3619875047462ff31",
+        "base": "08aa19d3619875047462ff31"
+      },
+      "runways": {
+        "07C": "8e64e8f9b2667b544c9ab982",
+        "25C": "373db53c6f9dc1f7ddbc0f4e"
+      }
+    },
+    "zh:h:tower": {
+      "callsign": "b9229b15a671287d79a33581",
+      "instructions": {
+        "taxi": "954b6e687deae6306f8ce8b7",
+        "lineup": "1d4f459a844ac6a659d860ee",
+        "takeoff": "cd91f910fb40934dfe7d020d",
+        "approach": "bd4b28e1614bc707ec9dd324",
+        "reapproach": "ba05d3d34b1fdba6396ce2b4",
+        "final": "f568687fa7f0b948032f8b3b",
+        "base": "f568687fa7f0b948032f8b3b"
+      },
+      "runways": {
+        "07C": "eaddcd47a354ee877b76706e",
+        "25C": "b5e627662bd2d93cb2937d94"
+      }
+    },
+    "zh:j:tower": {
+      "callsign": "6776d2fb479a820f837b4d2d",
+      "instructions": {
+        "taxi": "0f99c70454eb6ab8cea4f70c",
+        "lineup": "9b399f2d745cd96a85878499",
+        "takeoff": "f08acb163a87f7e3a04eb401",
+        "approach": "674f20e4a942de2041ded8ff",
+        "reapproach": "620aba39da668702fa872b9b",
+        "final": "1594e26ca8704038b0139432",
+        "base": "1594e26ca8704038b0139432"
+      },
+      "runways": {
+        "07C": "38e7051820e178e7782a4f39",
+        "25C": "08cce810ea026f2ed8465b92"
+      }
+    },
+    "zh:xiaoxiao:tower": {
+      "callsign": "8665984f9dd719874e8dc4d9",
+      "instructions": {
+        "taxi": "789982e8027af71b78e4b0ac",
+        "lineup": "930ae4777b442cd89e746698",
+        "takeoff": "5cd23f1f42bc119fc6a4c9eb",
+        "approach": "efba3fbc4842dc6954516842",
+        "reapproach": "35d3be3d6df0f7054d9c0906",
+        "final": "25c5165b38ab2a604f706efe",
+        "base": "25c5165b38ab2a604f706efe"
+      },
+      "runways": {
+        "07C": "5f19fdb533af38508cbdaa97",
+        "25C": "8526e5e68d8704219e3c4d3f"
+      }
+    },
+    "en:guy:pilot": {
+      "callsign": "fb814152c63003342807fc13",
+      "instructions": {
+        "taxi": "0396d6e68847572788145ea2",
+        "holding": "5ab2608f428e4bc56c95fa42",
+        "lineup": "65c25e8fa025d76d6c00f7a7",
+        "takeoff": "b79a135566b62ae45a652dca",
+        "approach": "6c79b6a329e7e507ee0d3d1f",
+        "reapproach": "0ba6cd346466bcfacc872c6c",
+        "final": "9a7810ee84d5ffb5d0a67f83",
+        "base": "c07bc23fcfdd2e296041ecb1"
+      },
+      "runways": {
+        "07C": "b5e82da0ad09566ac2046440",
+        "25C": "27f3c57ad67309d6c8d3ce25"
+      }
+    },
+    "en:aria:tower": {
+      "callsign": "55b74e0353fa0a80be3ceb61",
+      "instructions": {
+        "taxi": "6b64ebb0be14b5825697e10c",
+        "lineup": "7012873862e58caacacac2dd",
+        "takeoff": "8c1ee3ddeea39f7038663cee",
+        "approach": "650a9e72c3e716f85643aa3a",
+        "reapproach": "8b7806eeb9ac2340bc8196c1",
+        "final": "40a2a78c8fc148056c97012d",
+        "base": "40a2a78c8fc148056c97012d"
+      },
+      "runways": {
+        "07C": "15c2742a2b55ff8ab11e426d",
+        "25C": "6b2ce76890534e78c0fdfb81"
+      }
+    }
+  },
+  "reused": {
+    "1235842d3c15538cf4e8a5be": {
+      "file": "assets/radio/phrases/v1/1235842d3c15538cf4e8a5be-3498e12c6f66.wav",
+      "sha256": "3498e12c6f666ba508610cb7655bf8ab9c4cd0f3063cd3a4eff8dc98c112d001",
+      "text": "云际三二零，",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "duration": 0.945,
+      "frames": 22680,
+      "bytes": 45404,
+      "peak": 0.773895263671875,
+      "rms": 0.11591655597177088,
+      "source": {
+        "file": "assets/radio/pilots/e/lga-preparation-0-clean-dabf4385bbb9b0e8.mp3",
+        "sha256": "dabf4385bbb9b0e813daef2761dede5601c173d6a9d054491f91881e71c269bd",
+        "clip": "lga-preparation-0",
+        "start": 0.9964166666666666,
+        "end": 2.022875
+      }
+    },
+    "603e6b72c0eda8adfce46a73": {
+      "file": "assets/radio/phrases/v1/603e6b72c0eda8adfce46a73-f471b81c8c46.wav",
+      "sha256": "f471b81c8c4675124dceec36c42f4f15c1da93ae7cbf672d16144262d72e0fb1",
+      "text": "五边。",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "duration": 0.354875,
+      "frames": 8517,
+      "bytes": 17078,
+      "peak": 0.59649658203125,
+      "rms": 0.09673730080340852,
+      "source": {
+        "file": "assets/radio/pilots/e/final-0-clean-b576cbb5ae6dbcea.mp3",
+        "sha256": "b576cbb5ae6dbcea110d3302e6c734c25b88f1cee39f4aaf6030cd7a88eb6a56",
+        "clip": "final-0",
+        "start": 1.0258333333333334,
+        "end": 1.3807083333333334
+      }
+    },
+    "7dbf087873c931375c09495c": {
+      "file": "assets/radio/phrases/v1/7dbf087873c931375c09495c-4704c978dc54.wav",
+      "sha256": "4704c978dc54ff98abea24a813be0f1668e31e6b2e6985dbd09f3328e31ba374",
+      "text": "四边。",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "duration": 0.43066666666666664,
+      "frames": 10336,
+      "bytes": 20716,
+      "peak": 0.470428466796875,
+      "rms": 0.1091144743028888,
+      "source": {
+        "file": "assets/radio/pilots/e/base-0-clean-72ebb2db3ca74fed.mp3",
+        "sha256": "72ebb2db3ca74fedb06eebe13d0583e893c19a6419b2217d624522940ffab66e",
+        "clip": "base-0",
+        "start": 1.201125,
+        "end": 1.6317916666666668
+      }
+    },
+    "acc34452d78e12f2f5cb6ef1": {
+      "file": "assets/radio/phrases/v1/acc34452d78e12f2f5cb6ef1-3959652b2d82.wav",
+      "sha256": "3959652b2d82cb9018710416ffb557f43d4b0d86e5ce02bb916ec440bb302517",
+      "text": "云际三二零，",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "duration": 0.915,
+      "frames": 21960,
+      "bytes": 43964,
+      "peak": 0.7554931640625,
+      "rms": 0.13978539198348494,
+      "source": {
+        "file": "assets/radio/pilots/g/lga-preparation-0-clean-e03a580dfe1b7079.mp3",
+        "sha256": "e03a580dfe1b707989457c10e49a7113dec293f8ee3827268685bd6e6ee33468",
+        "clip": "lga-preparation-0",
+        "start": 1.0869583333333332,
+        "end": 2.244083333333333
+      }
+    },
+    "2a365127cdc4c4c5562556ed": {
+      "file": "assets/radio/phrases/v1/2a365127cdc4c4c5562556ed-4abb0c3f8081.wav",
+      "sha256": "4abb0c3f80813a5fc7e178b67630868182875f432c758b9a6cb1231c03ae9817",
+      "text": "五边。",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "duration": 0.39941666666666664,
+      "frames": 9586,
+      "bytes": 19216,
+      "peak": 0.522430419921875,
+      "rms": 0.09440022737068587,
+      "source": {
+        "file": "assets/radio/pilots/g/final-0-clean-b4d603095d133051.mp3",
+        "sha256": "b4d603095d133051258156005729b9869e64b4bc731b56cb83e75c481144fa87",
+        "clip": "final-0",
+        "start": 1.1795416666666667,
+        "end": 1.6189583333333333
+      }
+    },
+    "a7dcd712310b23051a3fa78a": {
+      "file": "assets/radio/phrases/manual-v1/a7dcd712310b23051a3fa78a-22024a29f478.wav",
+      "sha256": "22024a29f47896677254d9e46b7e2a191ee55914be33413c3935bf47a14abf17",
+      "text": "四边。",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "intonation": "end",
+      "duration": 0.454375,
+      "frames": 10905,
+      "bytes": 21854,
+      "peak": 0.65655517578125,
+      "rms": 0.09357587734871027,
+      "source": {
+        "file": "assets/radio/pilots/g/base-0-clean-c17203dabf7bb8a5.mp3",
+        "sha256": "c17203dabf7bb8a5247db12879b89a1f4cb88bcdf28e483153f1988aa1b0743c",
+        "clip": "base-0",
+        "start": 1.1845,
+        "end": 1.638875,
+        "startFrame": 28428,
+        "endFrame": 39333,
+        "sampleRate": 24000,
+        "pcmSHA256": "2213816b38848a7139790b6c2584bb7af9c1fcc10a3efef1fc551e00c69dccfa",
+        "approval": "radio-manual-review-v1",
+        "review": {
+          "datasetVersion": "a19d6b31f99aac94c37a0925",
+          "id": "61c0bf0d9f12c07d548b",
+          "revision": 3,
+          "recordSHA256": "21df416e7b7b33b0d49387275a4d2c6511a5e63bf42f755356c4773c5ba54450"
+        }
+      }
+    },
+    "50b044af532cddcb6feeb618": {
+      "file": "assets/radio/phrases/v1/50b044af532cddcb6feeb618-1e9d4da1661b.wav",
+      "sha256": "1e9d4da1661b05557d729b8d0937fa2168fd0f5a6c5f7035e8c2262d842b0606",
+      "text": "云际三二零，",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "duration": 0.915,
+      "frames": 21960,
+      "bytes": 43964,
+      "peak": 0.623992919921875,
+      "rms": 0.13096246992748595,
+      "source": {
+        "file": "assets/radio/phrases/donors/0f462bb4fc96a72bd5d654e5.wav",
+        "sha256": "0f462bb4fc96a72bd5d654e5bb45d61603d7b0253aa021009e2f69f94d8553d0",
+        "clip": "zh-lga-pilot-320",
+        "start": 1.1179583333333334,
+        "end": 2.0425,
+        "approval": "radio-phrase-audition"
+      }
+    },
+    "f3b97bffb178f59cafef9f72": {
+      "file": "assets/radio/phrases/v1/f3b97bffb178f59cafef9f72-ebaeb2f895d1.wav",
+      "sha256": "ebaeb2f895d1c183fb35764949ea9477d0cd7565dda6e01b0126355d3df89f1e",
+      "text": "五边。",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "duration": 0.47983333333333333,
+      "frames": 11516,
+      "bytes": 23076,
+      "peak": 0.731842041015625,
+      "rms": 0.14430757635233957,
+      "source": {
+        "file": "assets/radio/pilots/h/final-0-clean-6ca182574f342846.mp3",
+        "sha256": "6ca182574f34284632342ce841a303b27709c501587c287d5d047d4b65f3b66c",
+        "clip": "final-0",
+        "start": 1.3635833333333334,
+        "end": 1.8584166666666666
+      }
+    },
+    "e6e2a851cc0e53098bd2161b": {
+      "file": "assets/radio/phrases/v1/e6e2a851cc0e53098bd2161b-67a32f52c2c1.wav",
+      "sha256": "67a32f52c2c11bce7dc42c0cb49f5b6ad0c010d4065afba1415d8ddadc2fd2fb",
+      "text": "四边。",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "duration": 0.4498333333333333,
+      "frames": 10796,
+      "bytes": 21636,
+      "peak": 0.651153564453125,
+      "rms": 0.1356140125085882,
+      "source": {
+        "file": "assets/radio/pilots/h/base-0-clean-1773deb50656a368.mp3",
+        "sha256": "1773deb50656a368a6bc387174f7cf12cbae69233f8117ae4fffab6827498a90",
+        "clip": "base-0",
+        "start": 1.0433333333333332,
+        "end": 1.6281666666666668
+      }
+    },
+    "1f55f8433dea3c8290fc17d4": {
+      "file": "assets/radio/phrases/v1/1f55f8433dea3c8290fc17d4-7fceda4c7952.wav",
+      "sha256": "7fceda4c7952fecfa1dee1436e81e966f52620973662cc1aa4bc1d1e029bdad5",
+      "text": "云际三二零，",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "duration": 1.2897916666666667,
+      "frames": 30955,
+      "bytes": 61954,
+      "peak": 0.487030029296875,
+      "rms": 0.10912910323623054,
+      "source": {
+        "file": "assets/radio/pilots/j/lga-preparation-0-clean-ffdf97612251babb.mp3",
+        "sha256": "ffdf97612251babbc6e93988841e3115be12e53df9b9622b9d723a2516f6cac9",
+        "clip": "lga-preparation-0",
+        "start": 1.145,
+        "end": 2.4347916666666665
+      }
+    },
+    "5a524dfe71536b90ea5ce2ac": {
+      "file": "assets/radio/phrases/v1/5a524dfe71536b90ea5ce2ac-cbd2e26b2400.wav",
+      "sha256": "cbd2e26b2400383fb1e9ea8d3fa86f8877559e212f1204863e450bd68e341083",
+      "text": "五边。",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "duration": 0.5095,
+      "frames": 12228,
+      "bytes": 24500,
+      "peak": 0.53076171875,
+      "rms": 0.11258218776113436,
+      "source": {
+        "file": "assets/radio/pilots/j/final-0-clean-1ab1d050dc1a3334.mp3",
+        "sha256": "1ab1d050dc1a3334ffce1ea0ba36ec38d22d19acd952e212818cffffecb86203",
+        "clip": "final-0",
+        "start": 1.3589166666666668,
+        "end": 1.8684166666666666
+      }
+    },
+    "6d9b66bfc7411a0315753c0e": {
+      "file": "assets/radio/phrases/v1/6d9b66bfc7411a0315753c0e-4ca1c3cd60f5.wav",
+      "sha256": "4ca1c3cd60f52a38e9bc6cfcd499211d203cef4161113e7c6e1b87e33213c861",
+      "text": "四边。",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "duration": 0.5599166666666666,
+      "frames": 13438,
+      "bytes": 26920,
+      "peak": 0.4290771484375,
+      "rms": 0.08797602370563583,
+      "source": {
+        "file": "assets/radio/pilots/j/base-0-clean-c978c18c4e86baa1.mp3",
+        "sha256": "c978c18c4e86baa157f2fa565a492a931f6a7721db9481baa13d0ab52c31d01e",
+        "clip": "base-0",
+        "start": 1.49775,
+        "end": 2.0676666666666668
+      }
+    },
+    "821118dc33c9193e76ece8be": {
+      "file": "assets/radio/phrases/v1/821118dc33c9193e76ece8be-0eba284e3755.wav",
+      "sha256": "0eba284e3755fd5a07aefc107ad0b4e3b1dfc8da207cd7e2b34ed15b5d2a3748",
+      "text": "云际三二零，",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "duration": 0.91,
+      "frames": 21840,
+      "bytes": 43724,
+      "peak": 0.50738525390625,
+      "rms": 0.14055520718971995,
+      "source": {
+        "file": "assets/radio/pilots/xiaoxiao/lga-preparation-0-clean-87c89a98018a8db8.mp3",
+        "sha256": "87c89a98018a8db87090f8d001b6ad7df1fe9db328e6168eb31a188876c02341",
+        "clip": "lga-preparation-0",
+        "start": 1.0597916666666667,
+        "end": 2.142916666666667
+      }
+    },
+    "05fab42f0097eefe59599bf0": {
+      "file": "assets/radio/phrases/manual-v1/05fab42f0097eefe59599bf0-2b54d67628a0.wav",
+      "sha256": "2b54d67628a08c90f869529c8dd356af396311b77d96ef8fd439dde2783e782d",
+      "text": "五边。",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "intonation": "end",
+      "duration": 0.375125,
+      "frames": 9003,
+      "bytes": 18050,
+      "peak": 0.4566650390625,
+      "rms": 0.09818468449545419,
+      "source": {
+        "file": "assets/radio/pilots/xiaoxiao/final-0-clean-5db76be9ee4cd288.mp3",
+        "sha256": "5db76be9ee4cd28802511ce4e1a1e888b06960968f260b51af4fc894ce4144c0",
+        "clip": "final-0",
+        "start": 1.0035,
+        "end": 1.378625,
+        "startFrame": 24084,
+        "endFrame": 33087,
+        "sampleRate": 24000,
+        "pcmSHA256": "87013eb0ee13ef2e0dda75e5f371dd5869346ff578bf45f7ce515e64dc192b92",
+        "approval": "radio-manual-review-v1",
+        "review": {
+          "datasetVersion": "a19d6b31f99aac94c37a0925",
+          "id": "76e28f272f4c422ac7fa",
+          "revision": 2,
+          "recordSHA256": "f3571fe55483a3f55994a8a4e7fe53f0b0b65a0f70cba2f25b8f1f1327a92ba4"
+        }
+      }
+    },
+    "5ac13a422be9f495a26c34c6": {
+      "file": "assets/radio/phrases/v1/5ac13a422be9f495a26c34c6-c2cd056c7f1e.wav",
+      "sha256": "c2cd056c7f1e43240f1788664a654ff1a9001bb2933fb53522ec2b299e011cf8",
+      "text": "四边。",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "duration": 0.400875,
+      "frames": 9621,
+      "bytes": 19286,
+      "peak": 0.54400634765625,
+      "rms": 0.11133616315502792,
+      "source": {
+        "file": "assets/radio/pilots/xiaoxiao/base-0-clean-d2ad91591142909d.mp3",
+        "sha256": "d2ad91591142909d8142b04be8909ddae7e8cbeea8d07ba9d267af12dc86d88b",
+        "clip": "base-0",
+        "start": 1.0069583333333334,
+        "end": 1.4328333333333334
+      }
+    },
+    "438816cade29ee9ac9415924": {
+      "file": "assets/radio/phrases/v1/438816cade29ee9ac9415924-fa75356ed0b2.wav",
+      "sha256": "fa75356ed0b243dffff6d1203e4d32186a6c6e256b779d0dcab28fff0393264c",
+      "text": "云际三二零，",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "duration": 0.925,
+      "frames": 22200,
+      "bytes": 44444,
+      "peak": 0.795196533203125,
+      "rms": 0.14239933773709187,
+      "source": {
+        "file": "assets/radio/phrases/donors/220262a0c41f871eb5bd25eb.wav",
+        "sha256": "220262a0c41f871eb5bd25eb866416b44663409398789a6d30f6bcab8b2b2174",
+        "clip": "zh-lga-tower-320",
+        "start": 0,
+        "end": 1.085,
+        "approval": "radio-phrase-audition"
+      }
+    },
+    "94eac598130ed576e5196aa9": {
+      "file": "assets/radio/phrases/v1/94eac598130ed576e5196aa9-4afda80a8a0c.wav",
+      "sha256": "4afda80a8a0c5189c0598c2f674f4293eb01d688c624b81ed44637dc140e85c8",
+      "text": "进跑道等待。",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "duration": 0.5426666666666666,
+      "frames": 13024,
+      "bytes": 26092,
+      "peak": 0.73309326171875,
+      "rms": 0.1019356493902766,
+      "source": {
+        "file": "assets/radio/pilots/e/lga-lineup-0-c03a9f2d23cfbcb5.mp3",
+        "sha256": "c03a9f2d23cfbcb5b21788c43c465bd7047b511cdb193c31ae4dc30dd60c50bd",
+        "clip": "lga-lineup-0",
+        "start": 1.8017083333333332,
+        "end": 2.344375
+      }
+    },
+    "cab31e23ec23f5d04ff6dd3a": {
+      "file": "assets/radio/phrases/v1/cab31e23ec23f5d04ff6dd3a-4b876a2c91a7.wav",
+      "sha256": "4b876a2c91a796d6974a1b079956423d90c718531111e982c922c32e63d9543a",
+      "text": "可以起飞。",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "duration": 0.505,
+      "frames": 12120,
+      "bytes": 24284,
+      "peak": 0.50616455078125,
+      "rms": 0.09750709619165418,
+      "source": {
+        "file": "assets/radio/phrases/donors/220262a0c41f871eb5bd25eb.wav",
+        "sha256": "220262a0c41f871eb5bd25eb866416b44663409398789a6d30f6bcab8b2b2174",
+        "clip": "zh-lga-tower-320",
+        "start": 2.524958333333333,
+        "end": 3.0302083333333334,
+        "approval": "radio-phrase-audition"
+      }
+    },
+    "ede81370fc6f5507a45287d4": {
+      "file": "assets/radio/phrases/v1/ede81370fc6f5507a45287d4-7da206cc5172.wav",
+      "sha256": "7da206cc517228cb2bf864add10c5efcda20752db4990ec1039c419e3f14ee9e",
+      "text": "可以着陆。",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "duration": 0.479875,
+      "frames": 11517,
+      "bytes": 23078,
+      "peak": 0.525665283203125,
+      "rms": 0.10658684064920873,
+      "source": {
+        "file": "assets/radio/pilots/e/lga-final-1-182e96b540a307d9.mp3",
+        "sha256": "182e96b540a307d9a2ae3d6f1a58e22696e33fa751ce44e5b71063f651a5f6e0",
+        "clip": "lga-final-1",
+        "start": 1.4790833333333333,
+        "end": 1.9589583333333334
+      }
+    },
+    "556a21ce9f849f41151dc27f": {
+      "file": "assets/radio/phrases/v1/556a21ce9f849f41151dc27f-d7b052491911.wav",
+      "sha256": "d7b052491911b17a9e3cc70ba211de836ca33ee77614b160a1a85d792ca8884d",
+      "text": "云际三二零，",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "duration": 1.19,
+      "frames": 28560,
+      "bytes": 57164,
+      "peak": 0.757659912109375,
+      "rms": 0.13120291982945873,
+      "source": {
+        "file": "assets/radio/pilots/g/circuit-takeoff-0-33fbcb0b9f5c3854.mp3",
+        "sha256": "33fbcb0b9f5c38544618e6c2df389b7b41860b6ddbe92ed0e043deba49a9c020",
+        "clip": "circuit-takeoff-0",
+        "start": 0,
+        "end": 1.3222083333333334
+      }
+    },
+    "11f8b88b6a7ade2bf9f50675": {
+      "file": "assets/radio/phrases/v1/11f8b88b6a7ade2bf9f50675-7a5da9b3115a.wav",
+      "sha256": "7a5da9b3115a5816beec2ac170bcd61c3ab40ad41ec8fab92cae1bf7c8212010",
+      "text": "进跑道等待。",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "duration": 0.6906666666666667,
+      "frames": 16576,
+      "bytes": 33196,
+      "peak": 0.666412353515625,
+      "rms": 0.10412798926752757,
+      "source": {
+        "file": "assets/radio/pilots/g/lga-lineup-0-662613bcfc894404.mp3",
+        "sha256": "662613bcfc89440446bc48430cda805b46c97a4534900d2c90960077be3c6b61",
+        "clip": "lga-lineup-0",
+        "start": 1.8005416666666667,
+        "end": 2.4912083333333332
+      }
+    },
+    "3b60a9fef472501090674b42": {
+      "file": "assets/radio/phrases/v1/3b60a9fef472501090674b42-a3495373bb2e.wav",
+      "sha256": "a3495373bb2e90e2c2d91afbb4ec6060f0f3d23173dbb68cc2e3f6366ecca614",
+      "text": "可以起飞。",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "duration": 1.12,
+      "frames": 26880,
+      "bytes": 53804,
+      "peak": 0.660003662109375,
+      "rms": 0.09390617861170937,
+      "source": {
+        "file": "assets/radio/pilots/g/circuit-takeoff-0-33fbcb0b9f5c3854.mp3",
+        "sha256": "33fbcb0b9f5c38544618e6c2df389b7b41860b6ddbe92ed0e043deba49a9c020",
+        "clip": "circuit-takeoff-0",
+        "start": 2.1338333333333335,
+        "end": 3.2971666666666666
+      }
+    },
+    "08aa19d3619875047462ff31": {
+      "file": "assets/radio/phrases/v1/08aa19d3619875047462ff31-5f202a7a9ea6.wav",
+      "sha256": "5f202a7a9ea62eb5a419c858652e7b95a86b37c30f0c50c8b91a743fcb58bccc",
+      "text": "可以着陆。",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "duration": 0.4219583333333333,
+      "frames": 10127,
+      "bytes": 20298,
+      "peak": 0.40692138671875,
+      "rms": 0.07797227136275352,
+      "source": {
+        "file": "assets/radio/pilots/g/lga-final-1-e94db25703cec585.mp3",
+        "sha256": "e94db25703cec585c06ce47927206dc815ab6328679b29d4ee103db6e82b6b64",
+        "clip": "lga-final-1",
+        "start": 2.069375,
+        "end": 2.4913333333333334
+      }
+    },
+    "b9229b15a671287d79a33581": {
+      "file": "assets/radio/phrases/v1/b9229b15a671287d79a33581-42e826a76bf4.wav",
+      "sha256": "42e826a76bf4a001cc9fb281d36f6c0c3d6cc7534330de0fc247394e8e1deeab",
+      "text": "云际三二零，",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "duration": 0.935,
+      "frames": 22440,
+      "bytes": 44924,
+      "peak": 0.75048828125,
+      "rms": 0.13561661026043229,
+      "source": {
+        "file": "assets/radio/pilots/h/lga-takeoff-0-f4f3389e188116ec.mp3",
+        "sha256": "f4f3389e188116ec101a850fd22483948285ad1cb6c501ef6233a6fe77005a3e",
+        "clip": "lga-takeoff-0",
+        "start": 0,
+        "end": 0.9395
+      }
+    },
+    "1d4f459a844ac6a659d860ee": {
+      "file": "assets/radio/phrases/v1/1d4f459a844ac6a659d860ee-71bd75a72a7f.wav",
+      "sha256": "71bd75a72a7fdc21ac066367ec759f00edf80236c217cd99f6c531d4cee45f39",
+      "text": "进跑道等待。",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "duration": 0.8307916666666667,
+      "frames": 19939,
+      "bytes": 39922,
+      "peak": 0.75042724609375,
+      "rms": 0.12267113529660652,
+      "source": {
+        "file": "assets/radio/pilots/h/lga-lineup-0-a38817651fe24ccf.mp3",
+        "sha256": "a38817651fe24ccf547fafc691879d43c0cd6b624ceb63ce4562bdf3c86ad649",
+        "clip": "lga-lineup-0",
+        "start": 1.501125,
+        "end": 2.331916666666667
+      }
+    },
+    "cd91f910fb40934dfe7d020d": {
+      "file": "assets/radio/phrases/v1/cd91f910fb40934dfe7d020d-2dbcb569252f.wav",
+      "sha256": "2dbcb569252febd67aa1aa3ec13ecf87788fc19118769a8aee403b34ee8181cd",
+      "text": "可以起飞。",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "duration": 0.5935833333333334,
+      "frames": 14246,
+      "bytes": 28536,
+      "peak": 0.46209716796875,
+      "rms": 0.0910669265640768,
+      "source": {
+        "file": "assets/radio/pilots/h/lga-takeoff-0-f4f3389e188116ec.mp3",
+        "sha256": "f4f3389e188116ec101a850fd22483948285ad1cb6c501ef6233a6fe77005a3e",
+        "clip": "lga-takeoff-0",
+        "start": 2.7405416666666667,
+        "end": 3.354125
+      }
+    },
+    "f568687fa7f0b948032f8b3b": {
+      "file": "assets/radio/phrases/v1/f568687fa7f0b948032f8b3b-1c7e167bd512.wav",
+      "sha256": "1c7e167bd512b18ff98b0083e223f30535ffa060014e365cbc1c24eec65ba1e9",
+      "text": "可以着陆。",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "duration": 0.528625,
+      "frames": 12687,
+      "bytes": 25418,
+      "peak": 0.614776611328125,
+      "rms": 0.15669820678770263,
+      "source": {
+        "file": "assets/radio/pilots/h/base-1-928c180c1c7fd10c.mp3",
+        "sha256": "928c180c1c7fd10c80fa5aa32729426035eab282adea6bce3a7e58af6a8b30c8",
+        "clip": "base-1",
+        "start": 2.64125,
+        "end": 3.179875
+      }
+    },
+    "6776d2fb479a820f837b4d2d": {
+      "file": "assets/radio/phrases/v1/6776d2fb479a820f837b4d2d-85dba7cf8048.wav",
+      "sha256": "85dba7cf804826b7c8543e903356df7ca622f0528a8051c004b3b3e9660e8e71",
+      "text": "云际三二零，",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "duration": 0.985,
+      "frames": 23640,
+      "bytes": 47324,
+      "peak": 0.75909423828125,
+      "rms": 0.15672509241965546,
+      "source": {
+        "file": "assets/radio/pilots/j/circuit-takeoff-0-0fdfc1ff9d23a609.mp3",
+        "sha256": "0fdfc1ff9d23a6094965f9306d9476eb92c016122e242a78486ae56990a4a5b8",
+        "clip": "circuit-takeoff-0",
+        "start": 0,
+        "end": 1.0050833333333333
+      }
+    },
+    "9b399f2d745cd96a85878499": {
+      "file": "assets/radio/phrases/v1/9b399f2d745cd96a85878499-a4bb17853881.wav",
+      "sha256": "a4bb1785388167ef22391ea578c3951d11e3d215d63066ba47f872bc7caef426",
+      "text": "进跑道等待。",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "duration": 0.9426666666666667,
+      "frames": 22624,
+      "bytes": 45292,
+      "peak": 0.749847412109375,
+      "rms": 0.11141356406902048,
+      "source": {
+        "file": "assets/radio/pilots/j/lga-lineup-0-bc4bb94a791a5105.mp3",
+        "sha256": "bc4bb94a791a5105884711792fce2cc71d76a87147b79bc875f22451e34dc53d",
+        "clip": "lga-lineup-0",
+        "start": 2.344125,
+        "end": 3.286791666666667
+      }
+    },
+    "f08acb163a87f7e3a04eb401": {
+      "file": "assets/radio/phrases/v1/f08acb163a87f7e3a04eb401-ac193c5e1fd8.wav",
+      "sha256": "ac193c5e1fd8052e3a4b35016cd39aa8bba916cb7ca824731bbf8748d22e9a27",
+      "text": "可以起飞。",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "duration": 1.005,
+      "frames": 24120,
+      "bytes": 48284,
+      "peak": 0.536163330078125,
+      "rms": 0.0736267117523217,
+      "source": {
+        "file": "assets/radio/pilots/j/circuit-takeoff-0-0fdfc1ff9d23a609.mp3",
+        "sha256": "0fdfc1ff9d23a6094965f9306d9476eb92c016122e242a78486ae56990a4a5b8",
+        "clip": "circuit-takeoff-0",
+        "start": 1.787,
+        "end": 2.7975416666666666
+      }
+    },
+    "1594e26ca8704038b0139432": {
+      "file": "assets/radio/phrases/v1/1594e26ca8704038b0139432-3e6a43334f17.wav",
+      "sha256": "3e6a43334f17a811e37ef59ac37fac9246c8e0ba7389fb5c3d483e72c5a2a5cb",
+      "text": "可以着陆。",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "duration": 0.578625,
+      "frames": 13887,
+      "bytes": 27818,
+      "peak": 0.4248046875,
+      "rms": 0.1105634710370891,
+      "source": {
+        "file": "assets/radio/pilots/j/lga-final-1-041a62288959d65d.mp3",
+        "sha256": "041a62288959d65deb2d2c50a31fd8672e09696aca7165acc44fa2ce4fdb28e7",
+        "clip": "lga-final-1",
+        "start": 2.509333333333333,
+        "end": 3.0879583333333334
+      }
+    },
+    "8665984f9dd719874e8dc4d9": {
+      "file": "assets/radio/phrases/v1/8665984f9dd719874e8dc4d9-d2c7cf9e6141.wav",
+      "sha256": "d2c7cf9e614148acbfd02b49d96bf3c3aac258ed63002c58e8a98faa5cbc7541",
+      "text": "云际三二零，",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "duration": 0.91,
+      "frames": 21840,
+      "bytes": 43724,
+      "peak": 0.756561279296875,
+      "rms": 0.1447116517327139,
+      "source": {
+        "file": "assets/radio/pilots/xiaoxiao/circuit-takeoff-0-f022628af68ee285.mp3",
+        "sha256": "f022628af68ee2854338a1853c742163c14a51bc95aac3374d6168dcc251697c",
+        "clip": "circuit-takeoff-0",
+        "start": 0,
+        "end": 1.1727083333333332
+      }
+    },
+    "930ae4777b442cd89e746698": {
+      "file": "assets/radio/phrases/v1/930ae4777b442cd89e746698-8fc1a1c1e0e7.wav",
+      "sha256": "8fc1a1c1e0e78ccca4bbdececa8665e9fd38eb06183099d30d44e1a00644f6ca",
+      "text": "进跑道等待。",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "duration": 0.755875,
+      "frames": 18141,
+      "bytes": 36326,
+      "peak": 0.71221923828125,
+      "rms": 0.10449066455255278,
+      "source": {
+        "file": "assets/radio/pilots/xiaoxiao/lga-lineup-0-3f4b0a30f7d34f03.mp3",
+        "sha256": "3f4b0a30f7d34f03627b182818faeccb5ad795b49f72b1f6d555bfa2cdbc7d17",
+        "clip": "lga-lineup-0",
+        "start": 1.6032083333333333,
+        "end": 2.414083333333333
+      }
+    },
+    "5cd23f1f42bc119fc6a4c9eb": {
+      "file": "assets/radio/phrases/v1/5cd23f1f42bc119fc6a4c9eb-f6682fe3431d.wav",
+      "sha256": "f6682fe3431da3b0a596bce5205f6727f600c3b99cc0fd60d98fbe89521f52e1",
+      "text": "可以起飞。",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "duration": 0.58,
+      "frames": 13920,
+      "bytes": 27884,
+      "peak": 0.72357177734375,
+      "rms": 0.13045894752442838,
+      "source": {
+        "file": "assets/radio/pilots/xiaoxiao/circuit-takeoff-0-f022628af68ee285.mp3",
+        "sha256": "f022628af68ee2854338a1853c742163c14a51bc95aac3374d6168dcc251697c",
+        "clip": "circuit-takeoff-0",
+        "start": 1.7387916666666667,
+        "end": 2.7085
+      }
+    },
+    "25c5165b38ab2a604f706efe": {
+      "file": "assets/radio/phrases/v1/25c5165b38ab2a604f706efe-9a4adf241abf.wav",
+      "sha256": "9a4adf241abf15f9a7c42bd75164741dad446c2e3b4800a9fe14e4fa87bc1a87",
+      "text": "可以着陆。",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "duration": 0.5550416666666667,
+      "frames": 13321,
+      "bytes": 26686,
+      "peak": 0.451416015625,
+      "rms": 0.1019398319440639,
+      "source": {
+        "file": "assets/radio/pilots/xiaoxiao/lga-final-1-c075c4a50ea91b22.mp3",
+        "sha256": "c075c4a50ea91b22b1ae2351e5ec280656a036fb18583bd1f7a931fa74d3531a",
+        "clip": "lga-final-1",
+        "start": 1.8069166666666667,
+        "end": 2.4019583333333334
+      }
+    },
+    "fb814152c63003342807fc13": {
+      "file": "assets/radio/phrases/v1/fb814152c63003342807fc13-a8786358db7b.wav",
+      "sha256": "a8786358db7b4fbe563ac62e104dc01390a66e703aae284c167d417fafa68768",
+      "text": "Skyline three two zero,",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "duration": 1.095,
+      "frames": 26280,
+      "bytes": 52604,
+      "peak": 0.7896728515625,
+      "rms": 0.12909901812142396,
+      "source": {
+        "file": "assets/radio/phrases/donors/93877df765afbed0c0483edb.wav",
+        "sha256": "93877df765afbed0c0483edbad4b2298ad0bca323c0965637d81f91aa67465ed",
+        "clip": "en-lga-pilot-320",
+        "start": 0.9625,
+        "end": 2.14,
+        "approval": "radio-phrase-audition"
+      }
+    },
+    "b79a135566b62ae45a652dca": {
+      "file": "assets/radio/phrases/v1/b79a135566b62ae45a652dca-f8112c0cf8e0.wav",
+      "sha256": "f8112c0cf8e0ff3280b6e690115263d0e7363d89496588672ebea68fe951a464",
+      "text": "cleared for takeoff.",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "duration": 0.88,
+      "frames": 21120,
+      "bytes": 42284,
+      "peak": 0.73748779296875,
+      "rms": 0.11467978345200906,
+      "source": {
+        "file": "assets/radio/en/pilots/circuit-takeoff-1-clean-73fca0ff5a59629b.mp3",
+        "sha256": "73fca0ff5a59629bf3c4075997cf2defabc7e67e7068430ecd9bd289b7d4a493",
+        "clip": "circuit-takeoff-1",
+        "start": 0.52075,
+        "end": 2.0385
+      }
+    },
+    "55b74e0353fa0a80be3ceb61": {
+      "file": "assets/radio/phrases/v1/55b74e0353fa0a80be3ceb61-4338e0dbf08c.wav",
+      "sha256": "4338e0dbf08cbf3c42509669a34ee56ed9fbc4137ae602e8d978fc6daa333498",
+      "text": "Skyline three two zero,",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "duration": 1.33,
+      "frames": 31920,
+      "bytes": 63884,
+      "peak": 0.763763427734375,
+      "rms": 0.11795296990806375,
+      "source": {
+        "file": "assets/radio/phrases/donors/3ff6f47fb759d4533ae2e561.wav",
+        "sha256": "3ff6f47fb759d4533ae2e5613f55a7f907a54996146ce261d9cc0b6fccbbd91f",
+        "clip": "en-lga-tower-320",
+        "start": 0,
+        "end": 1.5150000000000001,
+        "approval": "radio-phrase-audition"
+      }
+    },
+    "7012873862e58caacacac2dd": {
+      "file": "assets/radio/phrases/v1/7012873862e58caacacac2dd-642ae3441d5a.wav",
+      "sha256": "642ae3441d5a30831b7c9499ca075db3e913d89c0dd8f787dc879a244baae636",
+      "text": "line up and wait.",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "duration": 0.825,
+      "frames": 19800,
+      "bytes": 39644,
+      "peak": 0.753662109375,
+      "rms": 0.11507995871954504,
+      "source": {
+        "file": "assets/radio/en/xiaoshan-lineup-0.mp3",
+        "sha256": "7823bdd86bfaa038b1cb7623807f58a4fca32504b2bd8fb037f505e53569f130",
+        "clip": "xiaoshan-lineup-0",
+        "start": 2.6990416666666666,
+        "end": 4.248
+      }
+    },
+    "8c1ee3ddeea39f7038663cee": {
+      "file": "assets/radio/phrases/v1/8c1ee3ddeea39f7038663cee-afb9f9db4202.wav",
+      "sha256": "afb9f9db420254d38633c8e41a5af74c116c287c46ae3d3bba4b159313726fec",
+      "text": "cleared for takeoff.",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "duration": 0.94,
+      "frames": 22560,
+      "bytes": 45164,
+      "peak": 0.60430908203125,
+      "rms": 0.10092363000792262,
+      "source": {
+        "file": "assets/radio/phrases/donors/3ff6f47fb759d4533ae2e561.wav",
+        "sha256": "3ff6f47fb759d4533ae2e5613f55a7f907a54996146ce261d9cc0b6fccbbd91f",
+        "clip": "en-lga-tower-320",
+        "start": 3.5225,
+        "end": 5.16,
+        "approval": "radio-phrase-audition"
+      }
+    },
+    "40a2a78c8fc148056c97012d": {
+      "file": "assets/radio/phrases/v1/40a2a78c8fc148056c97012d-5ad600b74be1.wav",
+      "sha256": "5ad600b74be13c0017c3ed6872127b94b6bb91784241f28d8d9f1eddf3ce37fe",
+      "text": "cleared to land.",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "duration": 0.6791666666666667,
+      "frames": 16300,
+      "bytes": 32644,
+      "peak": 0.632354736328125,
+      "rms": 0.10340018323563897,
+      "source": {
+        "file": "assets/radio/en/lga-final-1.mp3",
+        "sha256": "9ef0ebb410e61d85a119f5c5b5e404a963bfea5f5ae4a957cc956b117243f28a",
+        "clip": "lga-final-1",
+        "start": 2.4955,
+        "end": 3.2046666666666668
+      }
+    },
+    "22df5d5c3b54c02e2be9eb37": {
+      "file": "assets/radio/runway-phrases/v1/22df5d5c3b54c02e2be9eb37-0a35ec301528.wav",
+      "sha256": "0a35ec301528fad51bcd71c1532380020e99822f1c574f7616f05a799a71fa5e",
+      "text": "沿地面引导滑行，在跑道外等待。",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "intonation": "end",
+      "frames": 58293,
+      "bytes": 116630,
+      "duration": 2.428875,
+      "peak": 0.794769287109375,
+      "rms": 0.10068147912242846,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/22df5d5c3b54c02e2be9eb37-0a35ec301528.wav",
+        "sha256": "0a35ec301528fad51bcd71c1532380020e99822f1c574f7616f05a799a71fa5e",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "41aafb356afe4d46925ab37fbb588c79",
+        "rawSHA256": "87c941c3fafae112dfa91f3051f4527cbc6fc88c15d8ce5dbda6d74edb0b64bd",
+        "start": 0,
+        "end": 2.428875
+      }
+    },
+    "1b471991244a76b7b5d388e3": {
+      "file": "assets/radio/runway-phrases/v1/1b471991244a76b7b5d388e3-5b1c6bf23c43.wav",
+      "sha256": "5b1c6bf23c439cd7db3385c0b3de1729500fd091c0520b58739d764a1c719bfe",
+      "text": "已在跑道外等待点停稳。",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "intonation": "end",
+      "frames": 38231,
+      "bytes": 76506,
+      "duration": 1.5929583333333333,
+      "peak": 0.793731689453125,
+      "rms": 0.10284973842565961,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/1b471991244a76b7b5d388e3-5b1c6bf23c43.wav",
+        "sha256": "5b1c6bf23c439cd7db3385c0b3de1729500fd091c0520b58739d764a1c719bfe",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "41aafb356afe4d46925ab37fbb588c79",
+        "rawSHA256": "7a4bc684ea7c2f5f693a4326b1f40c5fbb65906f0f49778f74885029af3a6db2",
+        "start": 0,
+        "end": 1.5929583333333333
+      }
+    },
+    "151352c02a6494fb79ab082e": {
+      "file": "assets/radio/runway-phrases/v1/151352c02a6494fb79ab082e-b4cf34aa67ee.wav",
+      "sha256": "b4cf34aa67ee088d66fb63660beba84abad1f26346811c63af4bb9c5a532c275",
+      "text": "进跑道等待。",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "intonation": "end",
+      "frames": 20677,
+      "bytes": 41398,
+      "duration": 0.8615416666666667,
+      "peak": 0.7923583984375,
+      "rms": 0.12108495181956051,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/151352c02a6494fb79ab082e-b4cf34aa67ee.wav",
+        "sha256": "b4cf34aa67ee088d66fb63660beba84abad1f26346811c63af4bb9c5a532c275",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "41aafb356afe4d46925ab37fbb588c79",
+        "rawSHA256": "7fc8b1428d5185e80d9951f00130b8db7fdfe97fc276a56033ab812acd800b42",
+        "start": 0,
+        "end": 0.8615416666666667
+      }
+    },
+    "bf58d2d17e472cd5aba3236b": {
+      "file": "assets/radio/runway-phrases/v1/bf58d2d17e472cd5aba3236b-8e7c774c05f1.wav",
+      "sha256": "8e7c774c05f1c2a6033ee065ead2cb36ad8b0bf5ffd5f63e65f60b9f1ba9ee88",
+      "text": "收到起飞许可。",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "intonation": "end",
+      "frames": 24679,
+      "bytes": 49402,
+      "duration": 1.0282916666666666,
+      "peak": 0.792755126953125,
+      "rms": 0.10233650042960145,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/bf58d2d17e472cd5aba3236b-8e7c774c05f1.wav",
+        "sha256": "8e7c774c05f1c2a6033ee065ead2cb36ad8b0bf5ffd5f63e65f60b9f1ba9ee88",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "41aafb356afe4d46925ab37fbb588c79",
+        "rawSHA256": "42e31a4a08b10034dbd3ef6532f504e52a85ea6a4cb4c3bdaa770d7aa902a3ef",
+        "start": 0,
+        "end": 1.0282916666666666
+      }
+    },
+    "bafc68caab448e6670e06370": {
+      "file": "assets/radio/runway-phrases/v1/bafc68caab448e6670e06370-0009e0284f9e.wav",
+      "sha256": "0009e0284f9e6dd594eff8d43f21de81d839e71b5a9fee15f6aab3ca0b784c4c",
+      "text": "正在进近。",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "intonation": "end",
+      "frames": 24319,
+      "bytes": 48682,
+      "duration": 1.0132916666666667,
+      "peak": 0.78533935546875,
+      "rms": 0.09005086700306263,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/bafc68caab448e6670e06370-0009e0284f9e.wav",
+        "sha256": "0009e0284f9e6dd594eff8d43f21de81d839e71b5a9fee15f6aab3ca0b784c4c",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "41aafb356afe4d46925ab37fbb588c79",
+        "generationMode": "plain-text",
+        "rawSHA256": "08e8b5737fda3948ec284fa52620f121327ead6866a7503922d0940f182849b4",
+        "start": 0,
+        "end": 1.0132916666666667
+      }
+    },
+    "e2382434794a544cdcf55e3f": {
+      "file": "assets/radio/runway-phrases/v1/e2382434794a544cdcf55e3f-196dd1c5ada8.wav",
+      "sha256": "196dd1c5ada8a7f9b44b539724c2b8dfcc54a2f65e0967c6c1b690f686d6eb5a",
+      "text": "左转返场，准备再次进近。",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "intonation": "end",
+      "frames": 46262,
+      "bytes": 92568,
+      "duration": 1.9275833333333334,
+      "peak": 0.783966064453125,
+      "rms": 0.08314170988824478,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/e2382434794a544cdcf55e3f-196dd1c5ada8.wav",
+        "sha256": "196dd1c5ada8a7f9b44b539724c2b8dfcc54a2f65e0967c6c1b690f686d6eb5a",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "41aafb356afe4d46925ab37fbb588c79",
+        "rawSHA256": "db9472d94b7862f5583b8b57535345c1e63b46af669457cd33a81b830f47a732",
+        "start": 0,
+        "end": 1.9275833333333334
+      }
+    },
+    "b0e7f489cd843b9b6fc7086b": {
+      "file": "assets/radio/runway-phrases/v1/b0e7f489cd843b9b6fc7086b-0c2cf3925db4.wav",
+      "sha256": "0c2cf3925db4d29da482ad487297a9e5a2f10475dc319860792ce49195285604",
+      "text": "沿地面引导滑行，在跑道外等待。",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "intonation": "end",
+      "frames": 67938,
+      "bytes": 135920,
+      "duration": 2.83075,
+      "peak": 0.793914794921875,
+      "rms": 0.08212598559378391,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/b0e7f489cd843b9b6fc7086b-0c2cf3925db4.wav",
+        "sha256": "0c2cf3925db4d29da482ad487297a9e5a2f10475dc319860792ce49195285604",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "0a86f2f473514783a93b37dad673613e",
+        "rawSHA256": "0f9d838c7bc3834c53c5229b48f5cafdd4a37ae890ec237980f7c4cffd2cd8b9",
+        "start": 0,
+        "end": 2.83075
+      }
+    },
+    "041bdb3bad9bdac2e7690e17": {
+      "file": "assets/radio/runway-phrases/v1/041bdb3bad9bdac2e7690e17-04dde64ec146.wav",
+      "sha256": "04dde64ec146ec60d849f7a0489541dac156c6711a3d123b3dc78099118d0a0f",
+      "text": "已在跑道外等待点停稳。",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "intonation": "end",
+      "frames": 49636,
+      "bytes": 99316,
+      "duration": 2.0681666666666665,
+      "peak": 0.793243408203125,
+      "rms": 0.11704385712812482,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/041bdb3bad9bdac2e7690e17-04dde64ec146.wav",
+        "sha256": "04dde64ec146ec60d849f7a0489541dac156c6711a3d123b3dc78099118d0a0f",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "0a86f2f473514783a93b37dad673613e",
+        "rawSHA256": "467d3474341952a19dfef2079cfdd9702f5d2fb03fe1a6e93cf7ae0904c68ee5",
+        "start": 0,
+        "end": 2.0681666666666665
+      }
+    },
+    "9ae81d9803762350ed0772d8": {
+      "file": "assets/radio/runway-phrases/v1/9ae81d9803762350ed0772d8-7455147d8679.wav",
+      "sha256": "7455147d86795d3b77668f7abd5e9a000b71ac7471790b47ff97419e980ab3a4",
+      "text": "进跑道等待。",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "intonation": "end",
+      "frames": 30855,
+      "bytes": 61754,
+      "duration": 1.285625,
+      "peak": 0.767669677734375,
+      "rms": 0.1277665147174792,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/9ae81d9803762350ed0772d8-7455147d8679.wav",
+        "sha256": "7455147d86795d3b77668f7abd5e9a000b71ac7471790b47ff97419e980ab3a4",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "0a86f2f473514783a93b37dad673613e",
+        "rawSHA256": "bb3396e947ed33110043cc7539dd01b43a7a3bde7bf8cfe3e2446fef7a853cc6",
+        "start": 0,
+        "end": 1.285625
+      }
+    },
+    "39d2fe90e29056d2ce630ad7": {
+      "file": "assets/radio/runway-phrases/v1/39d2fe90e29056d2ce630ad7-fedeef091a5e.wav",
+      "sha256": "fedeef091a5eecd0656abce27fccfc3621f8eeae1f57efbed1b733d48e188fe5",
+      "text": "收到起飞许可。",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "intonation": "end",
+      "frames": 33843,
+      "bytes": 67730,
+      "duration": 1.410125,
+      "peak": 0.79376220703125,
+      "rms": 0.1243855763862832,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/39d2fe90e29056d2ce630ad7-fedeef091a5e.wav",
+        "sha256": "fedeef091a5eecd0656abce27fccfc3621f8eeae1f57efbed1b733d48e188fe5",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "0a86f2f473514783a93b37dad673613e",
+        "rawSHA256": "20d1e1cc1d72eee94a0efd0c9ff6fea5bcf1e055deb268f27536e4c38ad56cf3",
+        "start": 0,
+        "end": 1.410125
+      }
+    },
+    "7ac0ed304f9cc0aaccf59eed": {
+      "file": "assets/radio/runway-phrases/v1/7ac0ed304f9cc0aaccf59eed-3651377929f6.wav",
+      "sha256": "3651377929f6dfa688e4347fc28e7beb2b213bc5fd274d001cf838fe61ebd905",
+      "text": "正在进近。",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "intonation": "end",
+      "frames": 23812,
+      "bytes": 47668,
+      "duration": 0.9921666666666666,
+      "peak": 0.79254150390625,
+      "rms": 0.10832121392942598,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/7ac0ed304f9cc0aaccf59eed-3651377929f6.wav",
+        "sha256": "3651377929f6dfa688e4347fc28e7beb2b213bc5fd274d001cf838fe61ebd905",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "0a86f2f473514783a93b37dad673613e",
+        "rawSHA256": "8ed49ea14fd21771a6d774b0c79a2ecb464a564f5e21ea275bf8c29b29a7c5c0",
+        "start": 0,
+        "end": 0.9921666666666666
+      }
+    },
+    "a94c16bf8f43b098f60826d9": {
+      "file": "assets/radio/runway-phrases/v1/a94c16bf8f43b098f60826d9-c66881c71437.wav",
+      "sha256": "c66881c71437d40d6564e663415d9016dc015fb838943508718cb30f7ad24f95",
+      "text": "左转返场，准备再次进近。",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "intonation": "end",
+      "frames": 58173,
+      "bytes": 116390,
+      "duration": 2.423875,
+      "peak": 0.790252685546875,
+      "rms": 0.08803239324671783,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/a94c16bf8f43b098f60826d9-c66881c71437.wav",
+        "sha256": "c66881c71437d40d6564e663415d9016dc015fb838943508718cb30f7ad24f95",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "0a86f2f473514783a93b37dad673613e",
+        "rawSHA256": "ad11186357a3831d508ad369a279477d1cdfeddbd01fcd1d8de0520a9b0b90db",
+        "start": 0,
+        "end": 2.423875
+      }
+    },
+    "e9bfa8853e4a7c0a4ff19f79": {
+      "file": "assets/radio/runway-phrases/v1/e9bfa8853e4a7c0a4ff19f79-672532232029.wav",
+      "sha256": "6725322320299b86856d878352754af87e29d63e56a065b2374370d1ee4ac76c",
+      "text": "沿地面引导滑行，在跑道外等待。",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "intonation": "end",
+      "frames": 60414,
+      "bytes": 120872,
+      "duration": 2.51725,
+      "peak": 0.730072021484375,
+      "rms": 0.1353552819942895,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/e9bfa8853e4a7c0a4ff19f79-672532232029.wav",
+        "sha256": "6725322320299b86856d878352754af87e29d63e56a065b2374370d1ee4ac76c",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "09f2e5951ea543319af82e7d2219a92c",
+        "rawSHA256": "1a6425fb56a01a6d0470d2cef84b8166b032925bd279dc3c4a443be19351a846",
+        "start": 0,
+        "end": 2.51725
+      }
+    },
+    "a8f71d9e79c5c92b2b011c68": {
+      "file": "assets/radio/runway-phrases/v1/a8f71d9e79c5c92b2b011c68-0f9f2aaf82a5.wav",
+      "sha256": "0f9f2aaf82a537ee085e91d142fb8d394d88c2af94e889b31953821fb399761e",
+      "text": "已在跑道外等待点停稳。",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "intonation": "end",
+      "frames": 41993,
+      "bytes": 84030,
+      "duration": 1.7497083333333334,
+      "peak": 0.794464111328125,
+      "rms": 0.08897670000833646,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/a8f71d9e79c5c92b2b011c68-0f9f2aaf82a5.wav",
+        "sha256": "0f9f2aaf82a537ee085e91d142fb8d394d88c2af94e889b31953821fb399761e",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "09f2e5951ea543319af82e7d2219a92c",
+        "rawSHA256": "a343e74a2cd518163509adfb82387050d0550bfe26372bc67019d1c843e59c49",
+        "start": 0,
+        "end": 1.7497083333333334
+      }
+    },
+    "23e4887f8fe9097d751f3b2d": {
+      "file": "assets/radio/runway-phrases/v1/23e4887f8fe9097d751f3b2d-b08b8bf19466.wav",
+      "sha256": "b08b8bf1946611b8a2ee46a3cf675f55424d21d871e747ecfda70f671809160e",
+      "text": "进跑道等待。",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "intonation": "end",
+      "frames": 24559,
+      "bytes": 49162,
+      "duration": 1.0232916666666667,
+      "peak": 0.758514404296875,
+      "rms": 0.1337156570257038,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/23e4887f8fe9097d751f3b2d-b08b8bf19466.wav",
+        "sha256": "b08b8bf1946611b8a2ee46a3cf675f55424d21d871e747ecfda70f671809160e",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "09f2e5951ea543319af82e7d2219a92c",
+        "rawSHA256": "ef2097876be3f8bccf30d84a1e472dfa7139a04851dc617403e07ef16cc9a2ff",
+        "start": 0,
+        "end": 1.0232916666666667
+      }
+    },
+    "f75305c521cf2343c608fe65": {
+      "file": "assets/radio/runway-phrases/v1/f75305c521cf2343c608fe65-a2ffc3f89ada.wav",
+      "sha256": "a2ffc3f89ada128b92a0bc6c215fc9ca8f804817ef458ef89bf09e2d00c1e717",
+      "text": "收到起飞许可。",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "intonation": "end",
+      "frames": 27453,
+      "bytes": 54950,
+      "duration": 1.143875,
+      "peak": 0.791839599609375,
+      "rms": 0.1064486705048326,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/f75305c521cf2343c608fe65-a2ffc3f89ada.wav",
+        "sha256": "a2ffc3f89ada128b92a0bc6c215fc9ca8f804817ef458ef89bf09e2d00c1e717",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "09f2e5951ea543319af82e7d2219a92c",
+        "rawSHA256": "df91a46aca6319bba8d8822b50ce3b0468353a4f4e36f6dc9452569e8ef95c91",
+        "start": 0,
+        "end": 1.143875
+      }
+    },
+    "a499134a7c0e77c1b5ca01fb": {
+      "file": "assets/radio/runway-phrases/v1/a499134a7c0e77c1b5ca01fb-c139afb3e2e4.wav",
+      "sha256": "c139afb3e2e40cbc335775d30ccb3172384b19f56c82b58c67f6ff96c3b1298d",
+      "text": "正在进近。",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "intonation": "end",
+      "frames": 20917,
+      "bytes": 41878,
+      "duration": 0.8715416666666667,
+      "peak": 0.7431640625,
+      "rms": 0.12570276137613234,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/a499134a7c0e77c1b5ca01fb-c139afb3e2e4.wav",
+        "sha256": "c139afb3e2e40cbc335775d30ccb3172384b19f56c82b58c67f6ff96c3b1298d",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "09f2e5951ea543319af82e7d2219a92c",
+        "rawSHA256": "530c855b1e0118a6874c08bf71ec9d80c1dc5a57b8110161888e0e892db7573e",
+        "start": 0,
+        "end": 0.8715416666666667
+      }
+    },
+    "fb66ab7cde1718e8626ae741": {
+      "file": "assets/radio/runway-phrases/v1/fb66ab7cde1718e8626ae741-a9847d8db0f2.wav",
+      "sha256": "a9847d8db0f27b5f2d25dda03f761ff153628c86946e5cee0f2d9394bed2bc9e",
+      "text": "左转返场，准备再次进近。",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "intonation": "end",
+      "frames": 47635,
+      "bytes": 95314,
+      "duration": 1.9847916666666667,
+      "peak": 0.794036865234375,
+      "rms": 0.11631599813517486,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/fb66ab7cde1718e8626ae741-a9847d8db0f2.wav",
+        "sha256": "a9847d8db0f27b5f2d25dda03f761ff153628c86946e5cee0f2d9394bed2bc9e",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "09f2e5951ea543319af82e7d2219a92c",
+        "rawSHA256": "c4930a1f89f325feed75f0aad3d7ad7069d415c9354797a09acbdf49c6b45f24",
+        "start": 0,
+        "end": 1.9847916666666667
+      }
+    },
+    "64568b48e288976ec747c944": {
+      "file": "assets/radio/runway-phrases/v1/64568b48e288976ec747c944-e34ba1396781.wav",
+      "sha256": "e34ba1396781404fb71c23bc965e598ec8a8b92e75f833fbe17b8eb1f8a3715c",
+      "text": "沿地面引导滑行，在跑道外等待。",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "intonation": "end",
+      "frames": 83998,
+      "bytes": 168040,
+      "duration": 3.4999166666666666,
+      "peak": 0.72943115234375,
+      "rms": 0.12337985608082812,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/64568b48e288976ec747c944-e34ba1396781.wav",
+        "sha256": "e34ba1396781404fb71c23bc965e598ec8a8b92e75f833fbe17b8eb1f8a3715c",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "048222d36be842f199ec8ac71993dce4",
+        "rawSHA256": "4529f1a87aef7edd3734ef34206752cbe15aedf6366906269e9b7cbbe2e92f77",
+        "start": 0,
+        "end": 3.4999166666666666
+      }
+    },
+    "21bac526b4f936ba0b3ec0f1": {
+      "file": "assets/radio/runway-phrases/v1/21bac526b4f936ba0b3ec0f1-32431d456a7a.wav",
+      "sha256": "32431d456a7a02a17246f49642a19874dbad3afd06637698bd38e841c8cc61fb",
+      "text": "已在跑道外等待点停稳。",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "intonation": "end",
+      "frames": 49756,
+      "bytes": 99556,
+      "duration": 2.073166666666667,
+      "peak": 0.796295166015625,
+      "rms": 0.12156487035895061,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/21bac526b4f936ba0b3ec0f1-32431d456a7a.wav",
+        "sha256": "32431d456a7a02a17246f49642a19874dbad3afd06637698bd38e841c8cc61fb",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "048222d36be842f199ec8ac71993dce4",
+        "rawSHA256": "8ae6ef31eac51a534450925dba33b8913d5694661c88e4c225768ef2b25e7e19",
+        "start": 0,
+        "end": 2.073166666666667
+      }
+    },
+    "0db8c45a75f58f8b2aeeadb6": {
+      "file": "assets/radio/runway-phrases/v1/0db8c45a75f58f8b2aeeadb6-7511c22127c4.wav",
+      "sha256": "7511c22127c4a23c17f9b5124f5c6d3b11e1c5cf5f10e6378e2313c310ebb483",
+      "text": "进跑道等待。",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "intonation": "end",
+      "frames": 30201,
+      "bytes": 60446,
+      "duration": 1.258375,
+      "peak": 0.750457763671875,
+      "rms": 0.12732440185327412,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/0db8c45a75f58f8b2aeeadb6-7511c22127c4.wav",
+        "sha256": "7511c22127c4a23c17f9b5124f5c6d3b11e1c5cf5f10e6378e2313c310ebb483",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "048222d36be842f199ec8ac71993dce4",
+        "rawSHA256": "98f2a5f3931354fdb6cea30c64f167b5a4bb2a20a7025b5287ce4d6083ef2c78",
+        "start": 0,
+        "end": 1.258375
+      }
+    },
+    "f2f505d033b7d465bcab135a": {
+      "file": "assets/radio/runway-phrases/v1/f2f505d033b7d465bcab135a-f30a05895687.wav",
+      "sha256": "f30a05895687fe3f535936e406a127577a30fc2493c1fb190b6f252a6cac4a8e",
+      "text": "收到起飞许可。",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "intonation": "end",
+      "frames": 36351,
+      "bytes": 72746,
+      "duration": 1.514625,
+      "peak": 0.618438720703125,
+      "rms": 0.10934681300280762,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/f2f505d033b7d465bcab135a-f30a05895687.wav",
+        "sha256": "f30a05895687fe3f535936e406a127577a30fc2493c1fb190b6f252a6cac4a8e",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "048222d36be842f199ec8ac71993dce4",
+        "rawSHA256": "1d71ee73433339037a16443cf8788b02a5f88adeefcff75c0fc8c8d78169c87d",
+        "start": 0,
+        "end": 1.514625
+      }
+    },
+    "1ad3bc1383565cc6e9be6d53": {
+      "file": "assets/radio/runway-phrases/v1/1ad3bc1383565cc6e9be6d53-991887d3260e.wav",
+      "sha256": "991887d3260ee432a84624792471095509f5f1fd37e3f421f1d11e4ffb036056",
+      "text": "正在进近。",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "intonation": "end",
+      "frames": 24439,
+      "bytes": 48922,
+      "duration": 1.0182916666666666,
+      "peak": 0.708770751953125,
+      "rms": 0.12578777604759886,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/1ad3bc1383565cc6e9be6d53-991887d3260e.wav",
+        "sha256": "991887d3260ee432a84624792471095509f5f1fd37e3f421f1d11e4ffb036056",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "048222d36be842f199ec8ac71993dce4",
+        "rawSHA256": "1efd234261c2d5b4692a51574188ac6d49c6a209e8e07e25a0ed929149f8e5cc",
+        "start": 0,
+        "end": 1.0182916666666666
+      }
+    },
+    "239a65262cdc5db1425a1665": {
+      "file": "assets/radio/runway-phrases/v1/239a65262cdc5db1425a1665-887fc219373c.wav",
+      "sha256": "887fc219373c67ce1464cbf014911366929f47aac6584ac563792c42ad1608ca",
+      "text": "左转返场，准备再次进近。",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "intonation": "end",
+      "frames": 54412,
+      "bytes": 108868,
+      "duration": 2.2671666666666668,
+      "peak": 0.767364501953125,
+      "rms": 0.12264341383810873,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/239a65262cdc5db1425a1665-887fc219373c.wav",
+        "sha256": "887fc219373c67ce1464cbf014911366929f47aac6584ac563792c42ad1608ca",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "048222d36be842f199ec8ac71993dce4",
+        "rawSHA256": "b939c8459422e913df9e27e9e5945f01a4cf1b68f26a3dbd17b449f83392c478",
+        "start": 0,
+        "end": 2.2671666666666668
+      }
+    },
+    "0374b12be592710d7f7d432f": {
+      "file": "assets/radio/runway-phrases/v1/0374b12be592710d7f7d432f-cae12569c0f1.wav",
+      "sha256": "cae12569c0f16a3fe4f6fd77d750d736095d90b3ba5769aac2f6e9e0fbee4c37",
+      "text": "沿地面引导滑行，在跑道外等待。",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "intonation": "end",
+      "frames": 58440,
+      "bytes": 116924,
+      "duration": 2.435,
+      "peak": 0.732818603515625,
+      "rms": 0.13808944921084362,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/0374b12be592710d7f7d432f-cae12569c0f1.wav",
+        "sha256": "cae12569c0f16a3fe4f6fd77d750d736095d90b3ba5769aac2f6e9e0fbee4c37",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "edge-tts",
+        "referenceId": "zh-CN-XiaoxiaoNeural",
+        "rawSHA256": "a444ee66382869a332bbd8bf13485733570d88ee7357227b8d32656dcfc3fe5e",
+        "start": 0,
+        "end": 2.435
+      }
+    },
+    "53a95f30eab826d5a32567f0": {
+      "file": "assets/radio/runway-phrases/v1/53a95f30eab826d5a32567f0-bb1abd352a03.wav",
+      "sha256": "bb1abd352a033d9d262d092516bda417c204ea81b3feb0552c2a51abf172e01e",
+      "text": "已在跑道外等待点停稳。",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "intonation": "end",
+      "frames": 42960,
+      "bytes": 85964,
+      "duration": 1.79,
+      "peak": 0.57049560546875,
+      "rms": 0.13351761447725977,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/53a95f30eab826d5a32567f0-bb1abd352a03.wav",
+        "sha256": "bb1abd352a033d9d262d092516bda417c204ea81b3feb0552c2a51abf172e01e",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "edge-tts",
+        "referenceId": "zh-CN-XiaoxiaoNeural",
+        "rawSHA256": "4432821bf20af11af57b3320d961b6b0e7b8c0750c793a3b6f0489d1e675da01",
+        "start": 0,
+        "end": 1.79
+      }
+    },
+    "eb1d99e16fc560e4d69d8e0e": {
+      "file": "assets/radio/runway-phrases/v1/eb1d99e16fc560e4d69d8e0e-df59397267ad.wav",
+      "sha256": "df59397267ad4ff2e8da4839d7942b5b17632870ee10e8b57d4cbb5cae54a0f5",
+      "text": "进跑道等待。",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "intonation": "end",
+      "frames": 24840,
+      "bytes": 49724,
+      "duration": 1.035,
+      "peak": 0.741119384765625,
+      "rms": 0.1327368224346358,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/eb1d99e16fc560e4d69d8e0e-df59397267ad.wav",
+        "sha256": "df59397267ad4ff2e8da4839d7942b5b17632870ee10e8b57d4cbb5cae54a0f5",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "edge-tts",
+        "referenceId": "zh-CN-XiaoxiaoNeural",
+        "rawSHA256": "b7e80d820010ae50b252e0c86aca7908a581d6cc82cda03d33f91abc3ddd2de0",
+        "start": 0,
+        "end": 1.035
+      }
+    },
+    "265a00b0bb1f0d369012e921": {
+      "file": "assets/radio/runway-phrases/v1/265a00b0bb1f0d369012e921-e0604b4023e3.wav",
+      "sha256": "e0604b4023e3a5a19384cc9ffe202d88bb438051af809759b013bfaaed975c1e",
+      "text": "收到起飞许可。",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "intonation": "end",
+      "frames": 29880,
+      "bytes": 59804,
+      "duration": 1.245,
+      "peak": 0.733551025390625,
+      "rms": 0.13357819675223714,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/265a00b0bb1f0d369012e921-e0604b4023e3.wav",
+        "sha256": "e0604b4023e3a5a19384cc9ffe202d88bb438051af809759b013bfaaed975c1e",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "edge-tts",
+        "referenceId": "zh-CN-XiaoxiaoNeural",
+        "rawSHA256": "01b85153821aebdced9da9f2daf0009c1a9319e6c7bde6051dacf479935f9470",
+        "start": 0,
+        "end": 1.245
+      }
+    },
+    "547466bf14c96a926d918d84": {
+      "file": "assets/radio/runway-phrases/v1/547466bf14c96a926d918d84-6b086390bd87.wav",
+      "sha256": "6b086390bd877e8d2a06c76e14d126655f768d00ed5d136ebb23081e07db46c2",
+      "text": "正在进近。",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "intonation": "end",
+      "frames": 20040,
+      "bytes": 40124,
+      "duration": 0.835,
+      "peak": 0.596954345703125,
+      "rms": 0.13606703736373713,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/547466bf14c96a926d918d84-6b086390bd87.wav",
+        "sha256": "6b086390bd877e8d2a06c76e14d126655f768d00ed5d136ebb23081e07db46c2",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "edge-tts",
+        "referenceId": "zh-CN-XiaoxiaoNeural",
+        "rawSHA256": "98888e7cd18022f349bccb3a4f8eda1a0831f206ce3c8105ba30ecbe1befb6ff",
+        "start": 0,
+        "end": 0.835
+      }
+    },
+    "d2cb4f8afb0e0151f604c749": {
+      "file": "assets/radio/runway-phrases/v1/d2cb4f8afb0e0151f604c749-5c5fb4777362.wav",
+      "sha256": "5c5fb4777362f9627164d5b7353cd2cf886907ad5334ab6eecb93c3c8824c006",
+      "text": "左转返场，准备再次进近。",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "intonation": "end",
+      "frames": 49440,
+      "bytes": 98924,
+      "duration": 2.06,
+      "peak": 0.773162841796875,
+      "rms": 0.135461365360139,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/d2cb4f8afb0e0151f604c749-5c5fb4777362.wav",
+        "sha256": "5c5fb4777362f9627164d5b7353cd2cf886907ad5334ab6eecb93c3c8824c006",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "edge-tts",
+        "referenceId": "zh-CN-XiaoxiaoNeural",
+        "rawSHA256": "42bd79d8f7d7d8758a41ad6f7ac01f634975088a82f1509fa8621aba4afadc5a",
+        "start": 0,
+        "end": 2.06
+      }
+    },
+    "2db7ab541cabb0f511be41ab": {
+      "file": "assets/radio/runway-phrases/v1/2db7ab541cabb0f511be41ab-77e9f88c14ae.wav",
+      "sha256": "77e9f88c14ae53ba8ff043478c77862d3fc698beca7be24cec9a04456037aa20",
+      "text": "沿地面引导滑行，在跑道外等待。",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "intonation": "end",
+      "frames": 57040,
+      "bytes": 114124,
+      "duration": 2.3766666666666665,
+      "peak": 0.79327392578125,
+      "rms": 0.1054744426333276,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/2db7ab541cabb0f511be41ab-77e9f88c14ae.wav",
+        "sha256": "77e9f88c14ae53ba8ff043478c77862d3fc698beca7be24cec9a04456037aa20",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "41aafb356afe4d46925ab37fbb588c79",
+        "rawSHA256": "7f12f843cada3eb3f15a8bd5f8c576fd23d22376b3777e09451411bd0a0de15d",
+        "start": 0,
+        "end": 2.3766666666666665
+      }
+    },
+    "7b191ac2dc26c90afeeb7c22": {
+      "file": "assets/radio/runway-phrases/v1/7b191ac2dc26c90afeeb7c22-99f421673efa.wav",
+      "sha256": "99f421673efa42b1b8f2ba58fb9f6b44e8a0ed315e4fb936460e1cb0a341f490",
+      "text": "继续进近，检查速度和构型。",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "intonation": "end",
+      "frames": 44861,
+      "bytes": 89766,
+      "duration": 1.8692083333333334,
+      "peak": 0.74420166015625,
+      "rms": 0.11765372377837666,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/7b191ac2dc26c90afeeb7c22-99f421673efa.wav",
+        "sha256": "99f421673efa42b1b8f2ba58fb9f6b44e8a0ed315e4fb936460e1cb0a341f490",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "41aafb356afe4d46925ab37fbb588c79",
+        "rawSHA256": "87d6d491826a5c3a4ade67a67a13aebcc8a1c9fc6e3b7c10751a913285a6bbe7",
+        "start": 0,
+        "end": 1.8692083333333334
+      }
+    },
+    "256e1d5b4403d3b52faf4c14": {
+      "file": "assets/radio/runway-phrases/v1/256e1d5b4403d3b52faf4c14-03436900d627.wav",
+      "sha256": "03436900d6270feeafeb48fc74bbbb532b6f564cbe993182fd5ad91de838030f",
+      "text": "按导航左转返场，准备再次进近。",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "intonation": "end",
+      "frames": 60054,
+      "bytes": 120152,
+      "duration": 2.50225,
+      "peak": 0.79248046875,
+      "rms": 0.06708886607054011,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/256e1d5b4403d3b52faf4c14-03436900d627.wav",
+        "sha256": "03436900d6270feeafeb48fc74bbbb532b6f564cbe993182fd5ad91de838030f",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "41aafb356afe4d46925ab37fbb588c79",
+        "generationMode": "plain-text-retry2",
+        "rawSHA256": "51bb2951940c1dd5eccd821f2e51ee55d5bd4ffed2e53a09193c954a8eb42f27",
+        "start": 0,
+        "end": 2.50225
+      }
+    },
+    "a074d705d67a6934f17f43a1": {
+      "file": "assets/radio/runway-phrases/v1/a074d705d67a6934f17f43a1-b22c501aeb28.wav",
+      "sha256": "b22c501aeb282f73292656120b74c891fe3b13d49fa2838c47b86bc7b6149ee4",
+      "text": "沿地面引导滑行，在跑道外等待。",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "intonation": "end",
+      "frames": 71072,
+      "bytes": 142188,
+      "duration": 2.961333333333333,
+      "peak": 0.79644775390625,
+      "rms": 0.1269346984310629,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/a074d705d67a6934f17f43a1-b22c501aeb28.wav",
+        "sha256": "b22c501aeb282f73292656120b74c891fe3b13d49fa2838c47b86bc7b6149ee4",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "0a86f2f473514783a93b37dad673613e",
+        "rawSHA256": "bbb144c3c50fd8fc1a4c1f64596fd51ad52871bfe74fa86d34b8a4f5a91d4796",
+        "start": 0,
+        "end": 2.961333333333333
+      }
+    },
+    "3690af4e41a21fc6861b0a49": {
+      "file": "assets/radio/runway-phrases/v1/3690af4e41a21fc6861b0a49-0c7cad3abce1.wav",
+      "sha256": "0c7cad3abce1591e608fdad3c4530daff9ddce5a4b167ae641110486b4f02a7e",
+      "text": "继续进近，检查速度和构型。",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "intonation": "end",
+      "frames": 58293,
+      "bytes": 116630,
+      "duration": 2.428875,
+      "peak": 0.7635498046875,
+      "rms": 0.13091996961572716,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/3690af4e41a21fc6861b0a49-0c7cad3abce1.wav",
+        "sha256": "0c7cad3abce1591e608fdad3c4530daff9ddce5a4b167ae641110486b4f02a7e",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "0a86f2f473514783a93b37dad673613e",
+        "rawSHA256": "a2d1b921e24d352f66dc230c1fdb83430de209b569601f74d7f95e729f762f04",
+        "start": 0,
+        "end": 2.428875
+      }
+    },
+    "5df394991412065b16ab3fbe": {
+      "file": "assets/radio/runway-phrases/v1/5df394991412065b16ab3fbe-d6bc6427c27d.wav",
+      "sha256": "d6bc6427c27d80575b3fcfc63b942e535986a48d923fb50b1c4767ef8670b94d",
+      "text": "按导航左转返场，准备再次进近。",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "intonation": "end",
+      "frames": 80836,
+      "bytes": 161716,
+      "duration": 3.3681666666666668,
+      "peak": 0.79327392578125,
+      "rms": 0.12701713616454502,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/5df394991412065b16ab3fbe-d6bc6427c27d.wav",
+        "sha256": "d6bc6427c27d80575b3fcfc63b942e535986a48d923fb50b1c4767ef8670b94d",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "0a86f2f473514783a93b37dad673613e",
+        "rawSHA256": "5c05f0b1e3719a1961502a05f526a1d112fba74100e44841c8ec57dc16e3b832",
+        "start": 0,
+        "end": 3.3681666666666668
+      }
+    },
+    "954b6e687deae6306f8ce8b7": {
+      "file": "assets/radio/runway-phrases/v1/954b6e687deae6306f8ce8b7-863e71de3095.wav",
+      "sha256": "863e71de30954e4ae94903cc41f7cfce7dbe2da2d9a64b369ce5a7f99085cd4e",
+      "text": "沿地面引导滑行，在跑道外等待。",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "intonation": "end",
+      "frames": 58653,
+      "bytes": 117350,
+      "duration": 2.443875,
+      "peak": 0.79351806640625,
+      "rms": 0.1339421896912108,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/954b6e687deae6306f8ce8b7-863e71de3095.wav",
+        "sha256": "863e71de30954e4ae94903cc41f7cfce7dbe2da2d9a64b369ce5a7f99085cd4e",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "09f2e5951ea543319af82e7d2219a92c",
+        "rawSHA256": "1ab26dd5e62a2b9a9e9153e4810e4ca1ee05de4815ae16574a9f2d1eee6d3567",
+        "start": 0,
+        "end": 2.443875
+      }
+    },
+    "bd4b28e1614bc707ec9dd324": {
+      "file": "assets/radio/runway-phrases/v1/bd4b28e1614bc707ec9dd324-f3f434fe34e9.wav",
+      "sha256": "f3f434fe34e91cc45de196f08713b842d03415a7b794c2b74457891fb2ab8734",
+      "text": "继续进近，检查速度和构型。",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "intonation": "end",
+      "frames": 52651,
+      "bytes": 105346,
+      "duration": 2.193791666666667,
+      "peak": 0.68865966796875,
+      "rms": 0.1321075582837285,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/bd4b28e1614bc707ec9dd324-f3f434fe34e9.wav",
+        "sha256": "f3f434fe34e91cc45de196f08713b842d03415a7b794c2b74457891fb2ab8734",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "09f2e5951ea543319af82e7d2219a92c",
+        "rawSHA256": "466dc05710f031950728a8ee8d7f1ecfa58323c20f9db1dd956d50b5b595d206",
+        "start": 0,
+        "end": 2.193791666666667
+      }
+    },
+    "ba05d3d34b1fdba6396ce2b4": {
+      "file": "assets/radio/runway-phrases/v1/ba05d3d34b1fdba6396ce2b4-6f6079697a65.wav",
+      "sha256": "6f6079697a65122b2b53966c4ed073cd23df5982912267ff61987ae0bafdfdda",
+      "text": "按导航左转返场，准备再次进近。",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "intonation": "end",
+      "frames": 63816,
+      "bytes": 127676,
+      "duration": 2.659,
+      "peak": 0.794036865234375,
+      "rms": 0.11122472018311905,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/ba05d3d34b1fdba6396ce2b4-6f6079697a65.wav",
+        "sha256": "6f6079697a65122b2b53966c4ed073cd23df5982912267ff61987ae0bafdfdda",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "09f2e5951ea543319af82e7d2219a92c",
+        "rawSHA256": "642d861833693da29e59517a897528521cd412d6d27d6aa895d0c8922128f779",
+        "start": 0,
+        "end": 2.659
+      }
+    },
+    "0f99c70454eb6ab8cea4f70c": {
+      "file": "assets/radio/runway-phrases/v1/0f99c70454eb6ab8cea4f70c-186bce72350d.wav",
+      "sha256": "186bce72350d289655d527b9854e440ff8fc08d21fb46739747d83993c680f3b",
+      "text": "沿地面引导滑行，在跑道外等待。",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "intonation": "end",
+      "frames": 74594,
+      "bytes": 149232,
+      "duration": 3.1080833333333335,
+      "peak": 0.792205810546875,
+      "rms": 0.12778479561072636,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/0f99c70454eb6ab8cea4f70c-186bce72350d.wav",
+        "sha256": "186bce72350d289655d527b9854e440ff8fc08d21fb46739747d83993c680f3b",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "048222d36be842f199ec8ac71993dce4",
+        "rawSHA256": "fef7e1047dbde2627402cc6efa684590b751b741de5e70046a0f7a1a8ec93190",
+        "start": 0,
+        "end": 3.1080833333333335
+      }
+    },
+    "674f20e4a942de2041ded8ff": {
+      "file": "assets/radio/runway-phrases/v1/674f20e4a942de2041ded8ff-66e170c39a85.wav",
+      "sha256": "66e170c39a8517d19724eaace3ea133a06980ef2dd72ea629392e047a19dfd2c",
+      "text": "继续进近，检查速度和构型。",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "intonation": "end",
+      "frames": 60681,
+      "bytes": 121406,
+      "duration": 2.528375,
+      "peak": 0.656951904296875,
+      "rms": 0.12290774205353053,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/674f20e4a942de2041ded8ff-66e170c39a85.wav",
+        "sha256": "66e170c39a8517d19724eaace3ea133a06980ef2dd72ea629392e047a19dfd2c",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "048222d36be842f199ec8ac71993dce4",
+        "rawSHA256": "2ffdb464193125a30467ce2d4d1971e94d23b37234cd81f3a225bffc4ef948fd",
+        "start": 0,
+        "end": 2.528375
+      }
+    },
+    "620aba39da668702fa872b9b": {
+      "file": "assets/radio/runway-phrases/v1/620aba39da668702fa872b9b-2777eda099c3.wav",
+      "sha256": "2777eda099c343beb9b64e46e747f6f4d1d453e1158bed52ab0601b71f884938",
+      "text": "按导航左转返场，准备再次进近。",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "intonation": "end",
+      "frames": 76355,
+      "bytes": 152754,
+      "duration": 3.1814583333333335,
+      "peak": 0.784332275390625,
+      "rms": 0.12856234200691521,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/620aba39da668702fa872b9b-2777eda099c3.wav",
+        "sha256": "2777eda099c343beb9b64e46e747f6f4d1d453e1158bed52ab0601b71f884938",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "048222d36be842f199ec8ac71993dce4",
+        "rawSHA256": "8cd506008c34c4d241dea72d04aa0ab7072c1c520fa93db9b6b372cfe39709b3",
+        "start": 0,
+        "end": 3.1814583333333335
+      }
+    },
+    "789982e8027af71b78e4b0ac": {
+      "file": "assets/radio/runway-phrases/v1/789982e8027af71b78e4b0ac-95f1b18c0381.wav",
+      "sha256": "95f1b18c03814057312d8e3dca1a2e5a20ef3ea1a6e60c8e1e26b36318feeb6c",
+      "text": "沿地面引导滑行，在跑道外等待。",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "intonation": "end",
+      "frames": 58440,
+      "bytes": 116924,
+      "duration": 2.435,
+      "peak": 0.731781005859375,
+      "rms": 0.13798659936274058,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/789982e8027af71b78e4b0ac-95f1b18c0381.wav",
+        "sha256": "95f1b18c03814057312d8e3dca1a2e5a20ef3ea1a6e60c8e1e26b36318feeb6c",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "edge-tts",
+        "referenceId": "zh-CN-XiaoxiaoNeural",
+        "rawSHA256": "6ce720103e10791bfaf9e16a68c332639c0142857e4b71437a286f2f8fe6f6fd",
+        "start": 0,
+        "end": 2.435
+      }
+    },
+    "efba3fbc4842dc6954516842": {
+      "file": "assets/radio/runway-phrases/v1/efba3fbc4842dc6954516842-9e0d0866497b.wav",
+      "sha256": "9e0d0866497be9f37f34f9b20b7327a5c561ce0b491f2c71a97177601c9f6658",
+      "text": "继续进近，检查速度和构型。",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "intonation": "end",
+      "frames": 52920,
+      "bytes": 105884,
+      "duration": 2.205,
+      "peak": 0.657989501953125,
+      "rms": 0.13214203987981288,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/efba3fbc4842dc6954516842-9e0d0866497b.wav",
+        "sha256": "9e0d0866497be9f37f34f9b20b7327a5c561ce0b491f2c71a97177601c9f6658",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "edge-tts",
+        "referenceId": "zh-CN-XiaoxiaoNeural",
+        "rawSHA256": "7d9428be0cfb6853a50576b77c52d7f72ea6919c26eb019430ea02687dc6db44",
+        "start": 0,
+        "end": 2.205
+      }
+    },
+    "35d3be3d6df0f7054d9c0906": {
+      "file": "assets/radio/runway-phrases/v1/35d3be3d6df0f7054d9c0906-2a64ce401a9b.wav",
+      "sha256": "2a64ce401a9b84a73b5e19ec4f64188e29dc6095a99664f844deafdbf7d242f3",
+      "text": "按导航左转返场，准备再次进近。",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "intonation": "end",
+      "frames": 59640,
+      "bytes": 119324,
+      "duration": 2.485,
+      "peak": 0.638702392578125,
+      "rms": 0.13318154826103842,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/35d3be3d6df0f7054d9c0906-2a64ce401a9b.wav",
+        "sha256": "2a64ce401a9b84a73b5e19ec4f64188e29dc6095a99664f844deafdbf7d242f3",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "edge-tts",
+        "referenceId": "zh-CN-XiaoxiaoNeural",
+        "rawSHA256": "33ffb8aec63f757c5e78a3d4f3bd427bc3be761e12b37d530bba75b47ee7faba",
+        "start": 0,
+        "end": 2.485
+      }
+    },
+    "0396d6e68847572788145ea2": {
+      "file": "assets/radio/runway-phrases/v1/0396d6e68847572788145ea2-48c41d86a2c2.wav",
+      "sha256": "48c41d86a2c2585d386164d2e2936edc58114203aa2df7f843bec6b17db91ea6",
+      "text": "Taxi via the marked route. Holding short.",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "intonation": "end",
+      "frames": 69000,
+      "bytes": 138044,
+      "duration": 2.875,
+      "peak": 0.794342041015625,
+      "rms": 0.127350959701566,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/0396d6e68847572788145ea2-48c41d86a2c2.wav",
+        "sha256": "48c41d86a2c2585d386164d2e2936edc58114203aa2df7f843bec6b17db91ea6",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "edge-tts",
+        "referenceId": "en-US-GuyNeural",
+        "rawSHA256": "2dc40359cae5a18f650d5689726b75a900c1b9b09eddba1cf2ab52384f521f37",
+        "start": 0,
+        "end": 2.875
+      }
+    },
+    "5ab2608f428e4bc56c95fa42": {
+      "file": "assets/radio/runway-phrases/v1/5ab2608f428e4bc56c95fa42-5c6b088c8173.wav",
+      "sha256": "5c6b088c81739eae090627a97a26e059d161703d94a50757ad6a47d2d1618bc6",
+      "text": "Stopped at the runway holding point.",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "intonation": "end",
+      "frames": 39000,
+      "bytes": 78044,
+      "duration": 1.625,
+      "peak": 0.78985595703125,
+      "rms": 0.10212811126701951,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/5ab2608f428e4bc56c95fa42-5c6b088c8173.wav",
+        "sha256": "5c6b088c81739eae090627a97a26e059d161703d94a50757ad6a47d2d1618bc6",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "edge-tts",
+        "referenceId": "en-US-GuyNeural",
+        "rawSHA256": "9b8dc75859e0a29b44cd16af4954f970ac95aa4d056ce2bbd0d457821b9e3fc1",
+        "start": 0,
+        "end": 1.625
+      }
+    },
+    "65c25e8fa025d76d6c00f7a7": {
+      "file": "assets/radio/runway-phrases/v1/65c25e8fa025d76d6c00f7a7-559a0c8c85eb.wav",
+      "sha256": "559a0c8c85eb949157e23556086a3e8764f1d9e29bef139003478cd41d990201",
+      "text": "Line up and wait.",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "intonation": "end",
+      "frames": 22200,
+      "bytes": 44444,
+      "duration": 0.925,
+      "peak": 0.67401123046875,
+      "rms": 0.12419530165716047,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/65c25e8fa025d76d6c00f7a7-559a0c8c85eb.wav",
+        "sha256": "559a0c8c85eb949157e23556086a3e8764f1d9e29bef139003478cd41d990201",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "edge-tts",
+        "referenceId": "en-US-GuyNeural",
+        "rawSHA256": "f931a948ee05271db1c31657576530865c77ddc113cf53ba6ce500662346db29",
+        "start": 0,
+        "end": 0.925
+      }
+    },
+    "6c79b6a329e7e507ee0d3d1f": {
+      "file": "assets/radio/runway-phrases/v1/6c79b6a329e7e507ee0d3d1f-48bf576552a1.wav",
+      "sha256": "48bf576552a167a710119f231c049883c9b07faed9e2de5dea17f21e503da88e",
+      "text": "Approaching the runway.",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "intonation": "end",
+      "frames": 26640,
+      "bytes": 53324,
+      "duration": 1.11,
+      "peak": 0.788909912109375,
+      "rms": 0.11763750098533662,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/6c79b6a329e7e507ee0d3d1f-48bf576552a1.wav",
+        "sha256": "48bf576552a167a710119f231c049883c9b07faed9e2de5dea17f21e503da88e",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "edge-tts",
+        "referenceId": "en-US-GuyNeural",
+        "rawSHA256": "86277b9922d9b99d2ec2e245b68d289511aa5646eb05616310de7b4d3a3478e8",
+        "start": 0,
+        "end": 1.11
+      }
+    },
+    "0ba6cd346466bcfacc872c6c": {
+      "file": "assets/radio/runway-phrases/v1/0ba6cd346466bcfacc872c6c-549b83245097.wav",
+      "sha256": "549b832450978b52004ae3ebb55a075f0f77ca2c9a18f5452fc8c501071fac2d",
+      "text": "Left turn for another approach.",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "intonation": "end",
+      "frames": 35400,
+      "bytes": 70844,
+      "duration": 1.475,
+      "peak": 0.7943115234375,
+      "rms": 0.11279036809235185,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/0ba6cd346466bcfacc872c6c-549b83245097.wav",
+        "sha256": "549b832450978b52004ae3ebb55a075f0f77ca2c9a18f5452fc8c501071fac2d",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "edge-tts",
+        "referenceId": "en-US-GuyNeural",
+        "rawSHA256": "5e91a8fcd7eef1841256d015068a2aba7726cf80533e02c71c2a3c512154e192",
+        "start": 0,
+        "end": 1.475
+      }
+    },
+    "9a7810ee84d5ffb5d0a67f83": {
+      "file": "assets/radio/runway-phrases/v1/9a7810ee84d5ffb5d0a67f83-670a52181ee7.wav",
+      "sha256": "670a52181ee7f2aef93fd7aed79a3ef1aae7e797cd20489e04d258026231e530",
+      "text": "On final.",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "intonation": "end",
+      "frames": 18600,
+      "bytes": 37244,
+      "duration": 0.775,
+      "peak": 0.793243408203125,
+      "rms": 0.12785402527941256,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/9a7810ee84d5ffb5d0a67f83-670a52181ee7.wav",
+        "sha256": "670a52181ee7f2aef93fd7aed79a3ef1aae7e797cd20489e04d258026231e530",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "edge-tts",
+        "referenceId": "en-US-GuyNeural",
+        "rawSHA256": "2d8c1858b16baf4045f3739f127d2523c5bcbc95a5cbfe385f50ff290a1dbbb4",
+        "start": 0,
+        "end": 0.775
+      }
+    },
+    "c07bc23fcfdd2e296041ecb1": {
+      "file": "assets/radio/runway-phrases/v1/c07bc23fcfdd2e296041ecb1-e7b19311bb66.wav",
+      "sha256": "e7b19311bb66caba26e6bf6cfffc6bc3ee429d2335c8372e6fca0080f3889bf8",
+      "text": "On base.",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "intonation": "end",
+      "frames": 17880,
+      "bytes": 35804,
+      "duration": 0.745,
+      "peak": 0.775970458984375,
+      "rms": 0.12562485712780846,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/c07bc23fcfdd2e296041ecb1-e7b19311bb66.wav",
+        "sha256": "e7b19311bb66caba26e6bf6cfffc6bc3ee429d2335c8372e6fca0080f3889bf8",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "edge-tts",
+        "referenceId": "en-US-GuyNeural",
+        "rawSHA256": "164fd820a2a724b842d2443d6b7bf382c53945c8748df8f19f35e508cdcdb1d8",
+        "start": 0,
+        "end": 0.745
+      }
+    },
+    "6b64ebb0be14b5825697e10c": {
+      "file": "assets/radio/runway-phrases/v1/6b64ebb0be14b5825697e10c-11c84fd95440.wav",
+      "sha256": "11c84fd95440b298e4702a0c293569d19093580281a6e1c14c5897278c308a9f",
+      "text": "Taxi via the marked route. Hold short.",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "intonation": "end",
+      "frames": 67680,
+      "bytes": 135404,
+      "duration": 2.82,
+      "peak": 0.79443359375,
+      "rms": 0.1240545450873144,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/6b64ebb0be14b5825697e10c-11c84fd95440.wav",
+        "sha256": "11c84fd95440b298e4702a0c293569d19093580281a6e1c14c5897278c308a9f",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "edge-tts",
+        "referenceId": "en-US-AriaNeural",
+        "rawSHA256": "999cc5f0926c08f5b43d94e4f80b92c767f34783d931ada4db2600d8d982d956",
+        "start": 0,
+        "end": 2.82
+      }
+    },
+    "650a9e72c3e716f85643aa3a": {
+      "file": "assets/radio/runway-phrases/v1/650a9e72c3e716f85643aa3a-c54888eec073.wav",
+      "sha256": "c54888eec07307f5299be8c036ee0b5374b5e481f89959dbe938bf86c8ef034f",
+      "text": "Continue approach. Check speed and configuration.",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "intonation": "end",
+      "frames": 78240,
+      "bytes": 156524,
+      "duration": 3.26,
+      "peak": 0.7938232421875,
+      "rms": 0.1260389128353416,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/650a9e72c3e716f85643aa3a-c54888eec073.wav",
+        "sha256": "c54888eec07307f5299be8c036ee0b5374b5e481f89959dbe938bf86c8ef034f",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "edge-tts",
+        "referenceId": "en-US-AriaNeural",
+        "rawSHA256": "7d00bb8d00a5d4a2f7bb43a0344c21c59bcb0b5b3f1c6baf32d0384cc5192775",
+        "start": 0,
+        "end": 3.26
+      }
+    },
+    "8b7806eeb9ac2340bc8196c1": {
+      "file": "assets/radio/runway-phrases/v1/8b7806eeb9ac2340bc8196c1-70a63cc69675.wav",
+      "sha256": "70a63cc69675bcd1d86f1d5c48d5fe6829de26574c0e7d1071b8d8bdec23947d",
+      "text": "Turn left following navigation for another approach.",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "intonation": "end",
+      "frames": 60600,
+      "bytes": 121244,
+      "duration": 2.525,
+      "peak": 0.79412841796875,
+      "rms": 0.135351362237908,
+      "source": {
+        "file": "assets/radio/runway-phrases/v1/8b7806eeb9ac2340bc8196c1-70a63cc69675.wav",
+        "sha256": "70a63cc69675bcd1d86f1d5c48d5fe6829de26574c0e7d1071b8d8bdec23947d",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "edge-tts",
+        "referenceId": "en-US-AriaNeural",
+        "rawSHA256": "59028a983d49db2208b360421b5f25d883d024c240c15c5d414244e771390581",
+        "start": 0,
+        "end": 2.525
+      }
+    }
+  },
+  "requests": [
+    {
+      "id": "7be249d805c849defe925662",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道零七中。",
+      "intonation": "end"
+    },
+    {
+      "id": "95e6a458fafdefee7e03ba4f",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "跑道二五中。",
+      "intonation": "end"
+    },
+    {
+      "id": "2027d495e7e0882858690158",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道零七中。",
+      "intonation": "end"
+    },
+    {
+      "id": "7f72a66222c6d9dd3f10b219",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "跑道二五中。",
+      "intonation": "end"
+    },
+    {
+      "id": "74422145e7ce6d91e3bce92a",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道零七中。",
+      "intonation": "end"
+    },
+    {
+      "id": "4780d2f60a207feaf84391c7",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "跑道二五中。",
+      "intonation": "end"
+    },
+    {
+      "id": "a163b5ccb0e916f64fcb9dfb",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道零七中。",
+      "intonation": "end"
+    },
+    {
+      "id": "54d448c0770884e5df30404b",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "跑道二五中。",
+      "intonation": "end"
+    },
+    {
+      "id": "82249402e4addb8b40c8d1d6",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道零七中。",
+      "intonation": "end"
+    },
+    {
+      "id": "987278a89bc2df5853404097",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "跑道二五中。",
+      "intonation": "end"
+    },
+    {
+      "id": "af6f178de9de7017fc4bceb9",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道零七中。",
+      "intonation": "end"
+    },
+    {
+      "id": "953a2b42457ae841c3a8f038",
+      "language": "zh",
+      "actor": "e",
+      "role": "tower",
+      "text": "跑道二五中。",
+      "intonation": "end"
+    },
+    {
+      "id": "8e64e8f9b2667b544c9ab982",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道零七中。",
+      "intonation": "end"
+    },
+    {
+      "id": "373db53c6f9dc1f7ddbc0f4e",
+      "language": "zh",
+      "actor": "g",
+      "role": "tower",
+      "text": "跑道二五中。",
+      "intonation": "end"
+    },
+    {
+      "id": "eaddcd47a354ee877b76706e",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道零七中。",
+      "intonation": "end"
+    },
+    {
+      "id": "b5e627662bd2d93cb2937d94",
+      "language": "zh",
+      "actor": "h",
+      "role": "tower",
+      "text": "跑道二五中。",
+      "intonation": "end"
+    },
+    {
+      "id": "38e7051820e178e7782a4f39",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道零七中。",
+      "intonation": "end"
+    },
+    {
+      "id": "08cce810ea026f2ed8465b92",
+      "language": "zh",
+      "actor": "j",
+      "role": "tower",
+      "text": "跑道二五中。",
+      "intonation": "end"
+    },
+    {
+      "id": "5f19fdb533af38508cbdaa97",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道零七中。",
+      "intonation": "end"
+    },
+    {
+      "id": "8526e5e68d8704219e3c4d3f",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "tower",
+      "text": "跑道二五中。",
+      "intonation": "end"
+    },
+    {
+      "id": "b5e82da0ad09566ac2046440",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway zero seven center.",
+      "intonation": "end"
+    },
+    {
+      "id": "27f3c57ad67309d6c8d3ce25",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Runway two five center.",
+      "intonation": "end"
+    },
+    {
+      "id": "15c2742a2b55ff8ab11e426d",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway zero seven center.",
+      "intonation": "end"
+    },
+    {
+      "id": "6b2ce76890534e78c0fdfb81",
+      "language": "en",
+      "actor": "aria",
+      "role": "tower",
+      "text": "Runway two five center.",
+      "intonation": "end"
+    },
+    {
+      "id": "9496afd19922e8801fa72db0",
+      "language": "zh",
+      "actor": "e",
+      "role": "pilot",
+      "text": "香港地面，云际三二零，N二四机位，请求推出开车。",
+      "intonation": "end",
+      "clip": "hongkong-preparation-0"
+    },
+    {
+      "id": "80935d51b0d5eeb6fa4c4796",
+      "language": "zh",
+      "actor": "g",
+      "role": "pilot",
+      "text": "香港地面，云际三二零，N二四机位，请求推出开车。",
+      "intonation": "end",
+      "clip": "hongkong-preparation-0"
+    },
+    {
+      "id": "d597c9c5626a19c39a96df9f",
+      "language": "zh",
+      "actor": "h",
+      "role": "pilot",
+      "text": "香港地面，云际三二零，N二四机位，请求推出开车。",
+      "intonation": "end",
+      "clip": "hongkong-preparation-0"
+    },
+    {
+      "id": "b57c0fe3d4ab378e0704f30a",
+      "language": "zh",
+      "actor": "j",
+      "role": "pilot",
+      "text": "香港地面，云际三二零，N二四机位，请求推出开车。",
+      "intonation": "end",
+      "clip": "hongkong-preparation-0"
+    },
+    {
+      "id": "ed644df6b9ef842885a38449",
+      "language": "zh",
+      "actor": "xiaoxiao",
+      "role": "pilot",
+      "text": "香港地面，云际三二零，N二四机位，请求推出开车。",
+      "intonation": "end",
+      "clip": "hongkong-preparation-0"
+    },
+    {
+      "id": "60750dfcaf718fb9aab87b38",
+      "language": "en",
+      "actor": "guy",
+      "role": "pilot",
+      "text": "Hong Kong ground, Skyline three two zero, stand November two four, request pushback and start.",
+      "intonation": "end",
+      "clip": "hongkong-preparation-0"
+    }
+  ]
+}

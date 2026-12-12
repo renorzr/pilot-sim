@@ -4,7 +4,7 @@ import {KT,G,FT,RUNWAY,RAD,clamp,wrap,massOf} from './constants.js';
 import {trimAlpha} from './aerodynamics.js';
 import {routeTarget} from '../missions/route.js';
 import {commandableThrust} from './engines.js';
-import {runwayHeading} from '../airports/registry.js';
+import {runwayHeading,runwayOf} from '../airports/registry.js';
 import {airlineTarget} from '../missions/airline-navigation.js';
 
 export function computeGuidance(s,approachAltitude){
@@ -20,8 +20,8 @@ export function computeGuidance(s,approachAltitude){
   if(route.turn==='right'&&headingError<0)headingError+=2*Math.PI;
  }
  s.guidance.roll=clamp(headingError*2.0,route?-.42:-.25,route?.42:.25);
- let vs=go?clamp((reference+s.selectedAltitude/FT-s.y)*.15,0,8):s.gsCaptured?-Math.max(20,a.groundSpeed)*Math.tan(3*RAD)+(approachAltitude(s.z)-s.y)*.16:clamp((reference+s.selectedAltitude/FT-s.y)*.15,-6,6);
- if(route)vs=s.route?.inFinal?-Math.max(20,a.groundSpeed)*Math.tan(3*RAD)+(reference+route.altitude/FT-s.y)*.16:clamp((reference+route.altitude/FT-s.y)*.15,route.enroute?-12:-5,7);
+ let vs=go?clamp((reference+s.selectedAltitude/FT-s.y)*.15,0,8):s.gsCaptured?-Math.max(20,a.groundSpeed)*Math.tan((runwayOf(s).navigation?.glideSlopeDeg??3)*RAD)+(approachAltitude(s.z)-s.y)*.16:clamp((reference+s.selectedAltitude/FT-s.y)*.15,-6,6);
+ if(route)vs=s.route?.inFinal?-Math.max(20,a.groundSpeed)*Math.tan((runwayOf(s).navigation?.glideSlopeDeg??3)*RAD)+(reference+route.altitude/FT-s.y)*.16:clamp((reference+route.altitude/FT-s.y)*.15,route.enroute?-12:-5,7);
  if(glide)vs=-a.drag*Math.max(a.tas,20)/(massOf(s)*G);
  if(s.mode==='takeoff'&&!go&&!route)vs=s.airborne?(s.airline?clamp((reference+s.selectedAltitude/FT-s.y)*.15,-3,7):7):0;
  if(s.mode==='landing'&&!go&&(s.y-reference)*FT<(glide?80:30))vs=-.7;

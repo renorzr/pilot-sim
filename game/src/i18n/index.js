@@ -1,3 +1,4 @@
+import hongkongRadio from '../comms/hongkong-radio.json' with {type:'json'};
 import af447Text from '../history/af447/text.json' with {type:'json'};
 import af447Script from '../history/af447/radio-script.json' with {type:'json'};
 import runwayRadio from '../comms/runway-catalogue.json' with {type:'json'};
@@ -22,7 +23,7 @@ for(const line of Object.values(rescueScript))dictionary[line.zh]=line.en;
 openingScript.zh.forEach(([,text],i)=>{dictionary[text]=openingScript.en[i][1];});
 for(const [key,lines]of Object.entries(historicalRadio.zh))lines.forEach(([,text],i)=>{dictionary[text]=historicalRadio.en[key][i][1];});
 for(const [key,lines]of Object.entries(chineseRadio))lines.forEach(([,text],i)=>{dictionary[text]=englishRadio[key][i][1];});
-for(const pack of [...Object.values(RADIO_PACKS),...Object.values(runwayRadio.scripts)])for(const [key,lines]of Object.entries(pack.zh))lines.forEach(([,text],i)=>{dictionary[text]=pack.en[key][i][1];});
+for(const pack of [...Object.values(RADIO_PACKS),...Object.values(runwayRadio.scripts),...Object.values(hongkongRadio.scripts),hongkongRadio.preparation])for(const [key,lines]of Object.entries(pack.zh))lines.forEach(([,text],i)=>{dictionary[text]=pack.en[key][i][1];});
 const han=/\p{Script=Han}/u,escape=value=>value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const patterns=Object.entries(dictionary).filter(([key])=>/\{\d+\}/.test(key)).sort((a,b)=>b[0].replace(/\{\d+\}/g,'').length-a[0].replace(/\{\d+\}/g,'').length).map(([key,value])=>({
  expression:new RegExp('^'+key.split(/\{\d+\}/).map(escape).join('(.*?)')+'$'),value,
@@ -44,7 +45,7 @@ export const missingTranslations=()=>[...missing];
 // while requiring different English wording. Resolve runway captions by clip.
 export function radioLineText(line,locale=language){
  const match=line?.clip?.match(/^rwy-(\d+[lrc]?)-(.+)-(\d+)$/i);
- if(match){const text=runwayRadio.scripts[match[1].toUpperCase()]?.[locale]?.[match[2]]?.[Number(match[3])]?.[1];if(text)return text;}
+ if(match){const text=(runwayRadio.scripts[match[1].toUpperCase()]||hongkongRadio.scripts[match[1].toUpperCase()])?.[locale]?.[match[2]]?.[Number(match[3])]?.[1];if(text)return text;}
  return t(line?.text||'',locale);
 }
 export function t(value,locale=language,depth=0){

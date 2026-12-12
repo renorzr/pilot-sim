@@ -588,3 +588,7 @@ Shanghai Hongqiao/Pudong share attributed OSM/OurAirports/Mapzen and Copernicus 
 Additional runway speech uses complete runway-number recordings and same-role instruction units in `game/src/comms/runway-catalogue.json`. Asset hashes, complete-utterance audit receipts and generation requests are preserved in `ops/assets/runway-radio/`. See [multi-runway scope and estimated exit signage](docs/MULTI-RUNWAY.md).
 
 AF447: original A330-203 mesh (`ops/aircraft/a330-203.py`), independent `a330-uv1` atlas and period-inspired Air France F-GZCP paint (`ops/build-af447-livery.py`). Airline identity is for historical identification; no third-party CAD or aircraft texture is redistributed. AF447 crew dialogue is original bilingual interpretation, not CVR audio; manifests pin actors, text, provider, durations and hashes. See [AF447 notes](docs/AF447.md).
+
+## Hong Kong modern and 2010 airport
+
+VHHH/HKG uses independent full modern/2010 snapshots, dated Landsat RGB and shoreline, pinned CAD runway/navigation tables, modern OSM geometry and shared historical SRTM terrain. Whole new runway/ground recordings retain the established voices. Sources, editions, licensing, accuracy limits, hash locking, historical exclusions and rebuilding are in [Hong Kong notes](game/src/airports/data/HONGKONG.md). Original reference charts and photographs are not bundled.

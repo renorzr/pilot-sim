@@ -1,0 +1,679 @@
+{
+  "schema": 1,
+  "coordinateSystem": "WGS84 longitude/latitude; tangent plane R=6378137m. Geometry bearings are true. Magnetic labels use each edition's variation.",
+  "historicalChartRegistration": {
+    "sourceId": "cad-adc-20100408",
+    "page": 35,
+    "renderSize": [
+      2400,
+      1697
+    ],
+    "controls": [
+      {
+        "pixel": [
+          537,
+          453
+        ],
+        "target": "old-north/west-pavement-end"
+      },
+      {
+        "pixel": [
+          2024,
+          453
+        ],
+        "target": "old-north/east-pavement-end"
+      },
+      {
+        "pixel": [
+          404,
+          1018
+        ],
+        "target": "south/west-pavement-end"
+      },
+      {
+        "pixel": [
+          1891,
+          1018
+        ],
+        "target": "south/east-pavement-end"
+      }
+    ],
+    "method": "Least-squares affine registration of four physical pavement endpoints in WGS84 tangent plane. Non-uniform scaling corrects the stretched chart reproduction. Thresholds and stand coordinates use the independently published 2010 AIP tables.",
+    "estimatedAccuracyM": 15,
+    "exclusions": "No midfield concourse, third-runway reclamation, HZMB, HK boundary crossing facilities, modern T2 extension or modern roads in the 2010 source. Satellite water is from 2010-03-26. Southern cargo footprints obscured in the fire presentation are omitted instead of copied from modern OSM."
+  },
+  "historicTaxiLines": {
+    "A": [
+      [
+        573,
+        520
+      ],
+      [
+        1950,
+        520
+      ]
+    ],
+    "B": [
+      [
+        573,
+        560
+      ],
+      [
+        1950,
+        560
+      ]
+    ],
+    "A1": [
+      [
+        575,
+        453
+      ],
+      [
+        575,
+        520
+      ],
+      [
+        575,
+        560
+      ]
+    ],
+    "A2": [
+      [
+        615,
+        453
+      ],
+      [
+        615,
+        520
+      ],
+      [
+        615,
+        560
+      ]
+    ],
+    "A3": [
+      [
+        705,
+        453
+      ],
+      [
+        705,
+        560
+      ],
+      [
+        705,
+        630
+      ]
+    ],
+    "A4": [
+      [
+        995,
+        453
+      ],
+      [
+        800,
+        520
+      ]
+    ],
+    "A5": [
+      [
+        1180,
+        453
+      ],
+      [
+        980,
+        520
+      ]
+    ],
+    "A6": [
+      [
+        1360,
+        453
+      ],
+      [
+        1160,
+        520
+      ]
+    ],
+    "A7": [
+      [
+        1340,
+        453
+      ],
+      [
+        1530,
+        520
+      ]
+    ],
+    "A8": [
+      [
+        1530,
+        453
+      ],
+      [
+        1720,
+        520
+      ]
+    ],
+    "A9": [
+      [
+        1720,
+        453
+      ],
+      [
+        1900,
+        520
+      ]
+    ],
+    "A10": [
+      [
+        1830,
+        453
+      ],
+      [
+        1830,
+        560
+      ]
+    ],
+    "A11": [
+      [
+        1950,
+        453
+      ],
+      [
+        1950,
+        560
+      ]
+    ],
+    "A12": [
+      [
+        1990,
+        453
+      ],
+      [
+        1990,
+        520
+      ],
+      [
+        1950,
+        560
+      ]
+    ],
+    "U": [
+      [
+        1430,
+        560
+      ],
+      [
+        1430,
+        910
+      ]
+    ],
+    "V": [
+      [
+        1515,
+        560
+      ],
+      [
+        1515,
+        910
+      ]
+    ],
+    "W1": [
+      [
+        1540,
+        600
+      ],
+      [
+        1620,
+        675
+      ]
+    ],
+    "N": [
+      [
+        705,
+        630
+      ],
+      [
+        705,
+        700
+      ],
+      [
+        835,
+        700
+      ],
+      [
+        835,
+        895
+      ]
+    ],
+    "H": [
+      [
+        495,
+        895
+      ],
+      [
+        1830,
+        895
+      ]
+    ],
+    "J": [
+      [
+        495,
+        935
+      ],
+      [
+        1830,
+        935
+      ]
+    ],
+    "J1": [
+      [
+        495,
+        1018
+      ],
+      [
+        495,
+        895
+      ]
+    ],
+    "J2": [
+      [
+        650,
+        1018
+      ],
+      [
+        650,
+        895
+      ]
+    ],
+    "J3": [
+      [
+        750,
+        1018
+      ],
+      [
+        950,
+        935
+      ]
+    ],
+    "J4": [
+      [
+        920,
+        1018
+      ],
+      [
+        1120,
+        935
+      ]
+    ],
+    "J5": [
+      [
+        1310,
+        1018
+      ],
+      [
+        1110,
+        935
+      ]
+    ],
+    "J6": [
+      [
+        1500,
+        1018
+      ],
+      [
+        1300,
+        935
+      ]
+    ],
+    "J7": [
+      [
+        1670,
+        1018
+      ],
+      [
+        1470,
+        935
+      ]
+    ],
+    "J8": [
+      [
+        1730,
+        1018
+      ],
+      [
+        1730,
+        895
+      ]
+    ],
+    "J9": [
+      [
+        1830,
+        1018
+      ],
+      [
+        1830,
+        895
+      ]
+    ],
+    "J10": [
+      [
+        1850,
+        1018
+      ],
+      [
+        1850,
+        935
+      ],
+      [
+        1830,
+        895
+      ]
+    ],
+    "K": [
+      [
+        495,
+        1080
+      ],
+      [
+        1830,
+        1080
+      ]
+    ],
+    "K1": [
+      [
+        495,
+        1018
+      ],
+      [
+        495,
+        1080
+      ]
+    ],
+    "K2": [
+      [
+        650,
+        1018
+      ],
+      [
+        650,
+        1080
+      ]
+    ],
+    "K3": [
+      [
+        800,
+        1018
+      ],
+      [
+        1000,
+        1080
+      ]
+    ],
+    "K4": [
+      [
+        1110,
+        1018
+      ],
+      [
+        1110,
+        1080
+      ]
+    ],
+    "K5": [
+      [
+        1450,
+        1018
+      ],
+      [
+        1250,
+        1080
+      ]
+    ],
+    "K6": [
+      [
+        1730,
+        1018
+      ],
+      [
+        1730,
+        1080
+      ]
+    ],
+    "K7": [
+      [
+        1830,
+        1018
+      ],
+      [
+        1830,
+        1080
+      ]
+    ]
+  },
+  "historicBuildings": [
+    {
+      "id": "terminal-1-main",
+      "name": "Terminal 1",
+      "heightM": 30,
+      "ring": [
+        [
+          1940,
+          548
+        ],
+        [
+          1990,
+          548
+        ],
+        [
+          1990,
+          684
+        ],
+        [
+          2135,
+          684
+        ],
+        [
+          2135,
+          788
+        ],
+        [
+          1990,
+          788
+        ],
+        [
+          1940,
+          824
+        ],
+        [
+          1940,
+          748
+        ],
+        [
+          1720,
+          748
+        ],
+        [
+          1595,
+          866
+        ],
+        [
+          1580,
+          849
+        ],
+        [
+          1705,
+          736
+        ],
+        [
+          1580,
+          623
+        ],
+        [
+          1596,
+          606
+        ],
+        [
+          1734,
+          732
+        ],
+        [
+          1940,
+          732
+        ]
+      ]
+    },
+    {
+      "id": "control-tower",
+      "name": "Control tower",
+      "heightM": 80,
+      "ring": [
+        [
+          1468,
+          755
+        ],
+        [
+          1488,
+          755
+        ],
+        [
+          1488,
+          780
+        ],
+        [
+          1468,
+          780
+        ]
+      ]
+    },
+    {
+      "id": "maintenance-west-1",
+      "name": "Maintenance hangar",
+      "heightM": 24,
+      "ring": [
+        [
+          559,
+          742
+        ],
+        [
+          648,
+          742
+        ],
+        [
+          648,
+          790
+        ],
+        [
+          559,
+          790
+        ]
+      ]
+    },
+    {
+      "id": "maintenance-west-2",
+      "name": "Maintenance hangar",
+      "heightM": 24,
+      "ring": [
+        [
+          655,
+          752
+        ],
+        [
+          714,
+          752
+        ],
+        [
+          714,
+          789
+        ],
+        [
+          655,
+          789
+        ]
+      ]
+    },
+    {
+      "id": "maintenance-west-3",
+      "name": "Maintenance hangar",
+      "heightM": 24,
+      "ring": [
+        [
+          724,
+          755
+        ],
+        [
+          827,
+          755
+        ],
+        [
+          827,
+          789
+        ],
+        [
+          724,
+          789
+        ]
+      ]
+    },
+    {
+      "id": "north-fire-station-2010",
+      "name": "Sub fire station",
+      "heightM": 9,
+      "ring": [
+        [
+          1466,
+          619
+        ],
+        [
+          1489,
+          619
+        ],
+        [
+          1489,
+          639
+        ],
+        [
+          1466,
+          639
+        ]
+      ]
+    }
+  ],
+  "historicStand": {
+    "ref": "N24",
+    "chartPixel": [
+      1410,
+      610
+    ],
+    "headingPixel": [
+      1430,
+      610
+    ],
+    "note": "First nosewheel stop from CAD AD2-4A 2010-09-23; 15m CG setback, apron join and ground holding offsets are game estimates."
+  },
+  "modernObstacleElevations": [
+    {
+      "id": "way/393439479",
+      "aipObstacle": 13,
+      "longitude": 113.92133333333334,
+      "latitude": 22.310583333333334,
+      "elevationFtAMSL": 282.9
+    },
+    {
+      "id": "way/280219259",
+      "aipObstacle": 14,
+      "longitude": 113.921,
+      "latitude": 22.31191666666667,
+      "elevationFtAMSL": 200.6
+    },
+    {
+      "id": "way/1340966757",
+      "aipObstacle": 24,
+      "longitude": 113.91505555555555,
+      "latitude": 22.3235,
+      "elevationFtAMSL": 335.1
+    }
+  ],
+  "modernObstacleElevationNotes": "CAD eAIP effective 2026-11-26 AD2.10 obstacles 13,14,24: published maximum top AMSL, not height above airport. Apply to pinned OSM footprint as a simplified maximum-height prism; tower tiering is not surveyed."
+}

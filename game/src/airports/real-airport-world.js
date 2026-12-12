@@ -28,7 +28,7 @@ import {buildDaxingScenery} from './daxing-scene.js';
 // All map geometry is built locally from the bundled, attributed data pack.
 // Pavement/airport grading is shared with the contact and GPWS heightfield.
 export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,departurePlan=departure,textureLoader,terrainSun}){
- const airportKind=airport.baseAirportId||airport.id;
+ const airportKind=airport.sceneryFamily||airport.baseAirportId||airport.id;
  const group=new THREE.Group();group.name=airport.ident;scene.add(group);
  const height=(x,z)=>terrainHeight(x,z,airport.id),terrainAirport=airportOf(airport.terrainFrameId||airport.id),config=terrainConfig(terrainAirport.id),project=airport.project||projectDaxing,terrainFrame=sceneryFrame(terrainAirport,airport);
  const geometry=new THREE.PlaneGeometry(config.width,config.depth,config.columns,config.rows);geometry.rotateX(-Math.PI/2);
@@ -103,7 +103,8 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
   if(airport.region&&isSeaLevelWater(feature))continue;
   const tags=feature.tags||{},coordinates=feature.geometry;if(!Array.isArray(coordinates)||coordinates.length<2)continue;
   const points=local(coordinates);
-  if(tags.aeroway==='taxiway'){strip(points,Number(tags.width)||23,taxi,G.taxi);strip(points,.35,yellow,G.paint);}
+  if(airportKind==='hongkong'&&tags.aeroway==='parking_position')strip(points,.35,yellow,G.paint);
+  else if(tags.aeroway==='taxiway'){strip(points,Number(tags.width)||23,taxi,G.taxi);strip(points,.35,yellow,G.paint);}
   else if(tags.aeroway==='taxilane')strip(points,.35,yellow,G.paint);
   else if(tags.highway){if(['hongqiao','pudong','lax','changi','jfk','lga','kansai','daxing','shuangliu'].includes(airportKind))continue;const major=['motorway','trunk','primary'].includes(tags.highway),width=Number(tags.width)||(['motorway','trunk'].includes(tags.highway)?22:major?14:['secondary','tertiary'].includes(tags.highway)?9:5);strip(points,width,major?road:minorRoad,G.road,roadReservations);}
   else if(tags.waterway){if(!['xiaoshan','changi','jfk','lga','kansai','daxing'].includes(airportKind))strip(points,Number(tags.width)||(['river','canal'].includes(tags.waterway)?24:7),water,.13);}
@@ -112,7 +113,7 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
  const runwayPaint=[];
  for(const marking of runwayTaxiMarkings(airport,departurePlan,ARRIVAL_TAXI[airport.id]))strip(marking.points,TAXI_PAINT.width,yellow,G.paint,[],runwayPaint);
  stripMesh(runwayPaint,yellow,'runway-taxi-centrelines');
- const exitSigns=runwayExitSigns(airport,ARRIVAL_TAXI);buildRunwayExitSigns(group,exitSigns,height);
+ const exitSigns=runwayExitSigns(airport,ARRIVAL_TAXI);buildRunwayExitSigns(group,exitSigns,height,{atlas:airportKind==='hongkong'});
  function rectangle(x,z,width,length,material,angle=0,y=.22){
   const mesh=new THREE.Mesh(new THREE.PlaneGeometry(width,length),material);mesh.rotation.set(-Math.PI/2,0,angle);mesh.position.set(x,y,z);group.add(mesh);return mesh;
  }
@@ -124,6 +125,10 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
   const c=canvas.getContext('2d');c.fillStyle='#e8e6dc';c.textAlign='center';c.font='bold 175px sans-serif';c.fillText(label.slice(0,2),128,172);c.font='bold 85px sans-serif';c.fillText(label.slice(2),128,269);
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
   rectangle(x,z,20,43,groundPaint(new THREE.MeshBasicMaterial({map:texture,transparent:true}),12),angle,G.label);
+ }
+ if(airportKind==='hongkong'&&departurePlan?.stand){
+  const stand=departurePlan.stand,c=document.createElement('canvas');c.width=256;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='#efce65';ctx.font='bold 88px sans-serif';ctx.textAlign='center';ctx.fillText(stand.ref,128,96);const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;rectangle(stand.x-Math.sin(stand.yaw)*24,stand.z+Math.cos(stand.yaw)*24,14,7,groundPaint(new THREE.MeshBasicMaterial({map:texture,transparent:true}),12),-stand.yaw,G.label);
+  const across={x:Math.cos(stand.yaw),z:Math.sin(stand.yaw)};strip([-6,6].map(v=>({x:stand.x+across.x*v,z:stand.z+across.z*v})),.45,yellow,G.paint,[]);
  }
  for(const runway of airport.data.sceneRunways||airport.data.runways){
   const first=runway.ends[0],last=runway.ends[1],a=project(first.longitude,first.latitude),b=project(last.longitude,last.latitude);
@@ -139,8 +144,9 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
   for(const cross of[-w/2+1.5,w/2-1.5]){const q=p(len/2,cross);rectangle(q.x,q.z,.7,len-50,white,-angle,G.paint);}
   for(let along=160;along<len-150;along+=65){const q=p(along);rectangle(q.x,q.z,1.2,30,white,-angle,G.paint);}
   for(const end of[0,1]){
-   const from=end?len:0,sign=end?-1:1,label=runway.ends[end].id,number=p(from+sign*130);
+   const sourceEnd=runway.ends[end],thr=sourceEnd.threshold?project(sourceEnd.threshold.longitude,sourceEnd.threshold.latitude):null,from=thr?(thr.x-a.x)*dx+(thr.z-a.z)*dz:end?len:0,sign=end?-1:1,label=sourceEnd.id,number=p(from+sign*130);
    paintedNumber(label,number.x,number.z,-angle+(end?Math.PI:0));
+   if(sourceEnd.threshold){const displaced=end?len-from:from;for(let distance=45;distance<displaced-15;distance+=55){const at=from-sign*distance,tip=p(at+sign*13),tail=p(at-sign*12),left=p(at-sign*2,-4),right=p(at-sign*2,4);strip([tail,tip],.9,white,G.paint,[]);strip([left,tip,right],.9,white,G.paint,[]);}}
    for(let cross=-w/2+7;cross<w/2-4;cross+=6){if(Math.abs(cross)<4)continue;const q=p(from+sign*32,cross);rectangle(q.x,q.z,3.4,36,white,-angle,G.paint);}
    for(const cross of[-w*.31,w*.31]){const q=p(from+sign*310,cross);rectangle(q.x,q.z,6,45,white,-angle,G.paint);}
   }
@@ -149,7 +155,7 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
  // Only the selected runway is operational; other source runways are scenery.
  for(let x=-airport.runway.width/2+4;x<=airport.runway.width/2-4;x+=4.3){lamp(x,3,lightGreen);lamp(x,-airport.runway.length,lightRed);}
  const approachLighting=buildKansaiApproachLights({THREE,group,airport,lamp,lightMaterial:lightWhite});
- if(!approachLighting)for(let z=60;z<=720;z+=60)for(const x of[-4,0,4])lamp(x,z,lightWhite,1.4);
+ if(!approachLighting)for(let z=60;z<=(airportKind==='hongkong'?900:720);z+=60)for(const x of[-4,0,4])lamp(x,z,lightWhite,1.4);
  // Synthetic game holding markings; the route itself follows source taxiways.
  const hold=departurePlan?.hold??{x:airport.runway.width/2+50,z:200};
  const diagonalHold=!!airport.baseAirportId||airportKind==='pudong',yaw=diagonalHold?hold.yaw:Math.sign(-hold.x)*Math.PI/2;
@@ -163,7 +169,7 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
   const box=new THREE.Mesh(new THREE.BoxGeometry(1.5,.6,1.2),pavement);box.position.set(-55-i*5,.5,-300);group.add(box);
   const light=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.4),new THREE.MeshBasicMaterial({color:i<2?'#ff5544':'#fff5ce'}));light.position.set(-55-i*5,.8,-299.3);group.add(light);papi.push(light);
  }
- const sceneryBuilders={hongqiao:buildShanghaiScenery,pudong:buildShanghaiScenery,shuangliu:buildShuangliuScenery,daxing:buildDaxingScenery,xiaoshan:buildXiaoshanScenery,changi:buildChangiScenery,kansai:buildKansaiScenery,jfk:buildJfkScenery,lga:buildJfkScenery,lax:buildLaxScenery};
+ const sceneryBuilders={hongkong:()=>({excludeFeatureIds:features.filter(f=>f.tags.building||['terminal','concourse','hangar'].includes(f.tags.aeroway)).map(f=>f.id)}),hongqiao:buildShanghaiScenery,pudong:buildShanghaiScenery,shuangliu:buildShuangliuScenery,daxing:buildDaxingScenery,xiaoshan:buildXiaoshanScenery,changi:buildChangiScenery,kansai:buildKansaiScenery,jfk:buildJfkScenery,lga:buildJfkScenery,lax:buildLaxScenery};
  const customScenery=sceneryBuilders[airportKind]({THREE,group,project,terrainHeight:height,features,airport,roadsManagedExternally:airportKind==='kansai'});
  const excludedFeatures=new Set([...(customScenery?.excludeFeatureIds||[]),...(airportKind==='changi'?['way/744520551','way/547383951','way/744653030','way/173010406']:[])]);
  // Low-cost building blocks follow actual OSM footprints. Missing heights

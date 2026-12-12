@@ -18,6 +18,10 @@ export const DEPARTURE_SOURCES=Object.freeze({
  xiaoshan:{edition:'CAAC AIP effective 2025-10-29 1600Z (archived original)',url:'https://chart.wuhanqing.cn/Terminal/ZSHC-杭州萧山/ZSHC-0C-2-DATABASE%20CODING%20TABLE.pdf'},
 });
 export function initialDeparture(airport,destinationCourse){
+ if(airport.sceneryFamily==='hongkong'){
+  const heading=airport.runway.heading,clearanceMSL=5000,delta=((destinationCourse-heading+540)%360)-180,count=Math.max(1,Math.ceil(Math.abs(delta)/40));
+  return{id:`${airport.data.layoutId}-${airport.runway.id}-vector`,name:`${airport.runway.id} · 爬升后雷达引导`,simulated:true,clearanceMSL,speedLimit:230,source:{edition:'Simulator vectors after climb; terrain checked, not a published Hong Kong SID',layoutId:airport.data.layoutId},legs:[altitude(heading,0,clearanceMSL),vector(heading,0,7000),...Array.from({length:count},(_,i)=>vector((heading+delta*(i+1)/count+360)%360,0,i===count-1?16000:10000,{turn:delta<0?'left':'right'}))]};
+ }
  if(airport.baseAirportId){const altitudeMSL=airport.elevationM/0.3048+3000;return{id:`runway-${airport.runway.id}-vector`,name:`${airport.runway.id} · 跑道方向雷达引导`,simulated:true,clearanceMSL:altitudeMSL,speedLimit:250,source:{edition:'Simulator runway-heading clearance; not a published SID'},legs:[altitude(airport.runway.heading,0,altitudeMSL),vector(airport.runway.heading,0,9000),vector(destinationCourse,0,12000)]};}
  const common={source:DEPARTURE_SOURCES[airport.id],clearanceMSL:3000,speedLimit:250};
  switch(airport.id){

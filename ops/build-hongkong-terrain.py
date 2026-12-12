@@ -1,0 +1,29 @@
+#!/usr/bin/env python3
+"""Clip the shared rendered/contact triangles to the selected dated coastline."""
+import sys,json,pathlib,math,gzip,struct,hashlib
+import numpy as np
+from shapely.geometry import Polygon
+from shapely.ops import unary_union
+from shapely.prepared import prep
+from shapely import constrained_delaunay_triangles
+ROOT=pathlib.Path(__file__).resolve().parents[1];d=json.loads((ROOT/f'qa/hongkong/terrain-grid-{sys.argv[1]}.json').read_text());c=d['config'];M=6378137*math.pi/180;scale=M*math.cos(d['origin']['latitude']*math.pi/180);co=math.cos(d['heading']*math.pi/180);si=math.sin(d['heading']*math.pi/180)
+def project(p):
+ e=(p[0]-d['origin']['longitude'])*scale;n=(p[1]-d['origin']['latitude'])*M;return (e*co-n*si,-(e*si+n*co))
+sea=unary_union([Polygon([project(p) for p in f['geometry']],[[project(p) for p in ring] for ring in f.get('holes',[])]) for f in d['sea']]);index=prep(sea);positions=[];dx=c['width']/c['columns'];dz=c['depth']/c['rows'];h=d['heights'];columns=c['columns']+1
+for j in range(c['rows']):
+ for i in range(c['columns']):
+  x=-c['width']/2+i*dx;z=-c['depth']/2+j*dz;k=j*columns+i
+  a=(x,z,h[k]);b=(x,z+dz,h[k+columns]);cc=(x+dx,z+dz,h[k+columns+1]);dd=(x+dx,z,h[k+1])
+  for points in [[a,b,dd],[b,cc,dd]]:
+   tri=Polygon([(x,z) for x,z,y in points])
+   if index.covers(tri):continue
+   shapes=[tri] if not index.intersects(tri) else [g for g in constrained_delaunay_triangles(tri.difference(sea)).geoms if g.geom_type=='Polygon']
+   p,q,r=points;den=(q[1]-r[1])*(p[0]-r[0])+(r[0]-q[0])*(p[1]-r[1])
+   for shape in shapes:
+    coords=list(shape.exterior.coords)[:3]
+    # Surface faces up in (x,y,z), matching PlaneGeometry's winding.
+    if (coords[1][0]-coords[0][0])*(coords[2][1]-coords[0][1])-(coords[1][1]-coords[0][1])*(coords[2][0]-coords[0][0])>0:coords.reverse()
+    for px,pz in coords:
+     u=((q[1]-r[1])*(px-r[0])+(r[0]-q[0])*(pz-r[1]))/den;v=((r[1]-p[1])*(px-r[0])+(p[0]-r[0])*(pz-r[1]))/den;y=u*p[2]+v*q[2]+(1-u-v)*r[2];positions.extend([px,y,pz])
+raw=struct.pack('<4sI',b'HKT1',len(positions)//3)+np.asarray(positions,dtype='<f4').tobytes();blob=gzip.compress(raw,compresslevel=9,mtime=0);era=d['layoutId'].split('/')[1];name=era+'-terrain-v1.bin.gz';dest=ROOT/'ops/assets/hongkong/resources';(dest/name).write_bytes(blob)
+meta={'layoutId':d['layoutId'],'semanticHash':d['semanticHash'],'sourceId':'compiled-shared-triangles','file':name,'bytes':len(blob),'sha256':hashlib.sha256(blob).hexdigest(),'decodedBytes':len(raw),'vertices':len(positions)//3,'triangles':len(positions)//9,'airportId':d['airportId'],'config':c,'coordinateFrame':{'origin':d['origin'],'heading':d['heading'],'elevationM':d['elevationM']},'coastline':'Exact vector clipping of the same base heightfield triangles used by surfaceHeight; no terrain remains rendered in sea polygons.'};(dest/(era+'-terrain.json')).write_text(json.dumps(meta,separators=(',',':'))+'\n');print(era,meta['triangles'],'triangles',len(blob),'compressed bytes',flush=True)

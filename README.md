@@ -15,7 +15,7 @@ buildings/procedures. It is not a certified simulator or an aircraft operating g
 ## Three stages
 
 - **Flight Training**: 13 A320 lessons and 3 A380 exercises, with aircraft labels and saved scores.
-- **Airline Operations**: Ten airports — Beijing Daxing, Hangzhou Xiaoshan, Singapore Changi, Osaka Kansai, New York Kennedy, Los Angeles, New York LaGuardia Chengdu Shuangliu, Shanghai Hongqiao and Shanghai Pudong — connected by 90 directional flights on an offline world map, plus 20 standalone airport practices. Select A319, A320 or A380 with separate best scores per model. A380 is currently unavailable at LaGuardia; training and historical missions retain their authored aircraft.
+- **Airline Operations**: Eleven airports — Beijing Daxing, Hangzhou Xiaoshan, Singapore Changi, Osaka Kansai, New York Kennedy, Los Angeles, New York LaGuardia Chengdu Shuangliu, Shanghai Hongqiao, Shanghai Pudong and Hong Kong Chek Lap Kok — connected by 110 directional flights on an offline world map, plus 22 standalone airport practices. Select A319, A320 or A380 with separate best scores per model. A380 is currently unavailable at LaGuardia and Hong Kong’s Code E N24 stand; training and historical missions retain their authored aircraft.
 - **Historical Scenarios**: US Airways 1549 — manage a bird strike, fly a continuous Hudson River ditching and organize evacuation. Qantas 32 — assess engine and system damage, return to Changi 20C, stop on the runway and coordinate safe disembarkation. QF32 offers fixed historical damage and seeded random challenges with separate records; stage retries preserve damage. Both scenarios include guided/challenge modes, unscored final-approach practice and original bilingual crew recordings. Sichuan 8633 adds an A319 windshield-loss scenario with immediate buffeting, a retrieve/drag/hold oxygen-mask task, separate hypoxia and cold exposure, snow-covered terrain and a manual diversion to Shuangliu; see [scope and sources](docs/HISTORICAL-SICHUAN8633.md). See [QF32 scope and sources](docs/HISTORICAL-QF32.md).
 
 Flights and airport practices share one Pacific-centred world map. Select a
@@ -42,6 +42,7 @@ takeoff still require separate clearances and manual control.
 | CHENGDU SHUANGLIU | ZUUU / CTU | 02L、02R、20L、20R |
 | SHANGHAI HONGQIAO | ZSSS / SHA | 18L、18R、36L、36R |
 | SHANGHAI PUDONG | ZSPD / PVG | 15、16L、16R、17L、17R、33、34L、34R、35L、35R |
+| HONG KONG CHEK LAP KOK | VHHH / HKG | 07L、07C、07R、25L、25C、25R |
 
 In a positive climb, retract the gear; above 500 ft select CL with L. Follow
 ND/FD along runway heading, then turn onto the destination route at the safe
@@ -63,12 +64,18 @@ Airport showcases play in both cockpit and exterior views. Standalone airport
 landing practice starts with a 10-second preview while flight physics stays
 paused. Pause or skip the preview, then return to your selected camera view.
 
-All ten airports use real runway endpoints, OSM footprints and Mapzen/USGS terrain.
+All eleven ordinary airports use real runway endpoints, OSM footprints and Mapzen/USGS terrain.
 Building detail and navigation procedures are simplified. Headings are true and
-altitudes are heights above the airport. Data keep their own licenses; see the
+altitudes are displayed above mean sea level. Data keep their own licenses; see the
 [pack notes](game/src/airports/data/README.md) and
 [Xiaoshan data notes](game/src/airports/data/XIAOSHAN.md) and [Changi data notes](game/src/airports/data/CHANGI.md). Local source progress
 does not imply that the public game has been updated.
+
+Hong Kong defaults to the modern three-runway layout. Two historical airport
+practices load independent 2010 scenery and navigation: historical 07L is the
+old north runway, now 07C, with no modern third-runway reclamation. These are
+airport practices, not CX780 engine-failure recreations. See the dated sources,
+precision and limitations in [Hong Kong notes](game/src/airports/data/HONGKONG.md).
 
 ## Quick start
 

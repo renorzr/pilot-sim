@@ -1,3 +1,4 @@
+import {hongkongObstacleCandidates} from '../airports/hongkong-buildings.js';
 import {shuangliuBuildings}from'../airports/shuangliu-buildings.js';
 import {shanghaiObstacleCandidates}from'../airports/shanghai-buildings.js';
 import {airportOf} from '../airports/registry.js';
@@ -28,8 +29,8 @@ function initialize(){
   for(let x=Math.floor((b.cx-rx)/size);x<=Math.floor((b.cx+rx)/size);x++)for(let z=Math.floor((b.cz-rz)/size);z<=Math.floor((b.cz+rz)/size);z++){const key=x+':'+z;if(!cells.has(key))cells.set(key,[]);cells.get(key).push(b);}
  }
 }
-const airportIdOf=s=>typeof s==='string'?s:s?.airportId;
-const supportsCity=s=>['shuangliu','lax','kansai'].includes(airportOf(s).baseAirportId||airportIdOf(s))||['new-york','shanghai'].includes(airportOf(s).region?.id)||denseCities.has(airportIdOf(s))||woodlands.has(airportIdOf(s))||roadTraffic.has(airportIdOf(s));
+const airportIdOf=s=>typeof s==='string'?s:s?.airportId??s?.id;
+const supportsCity=s=>airportOf(s).sceneryFamily==='hongkong'||['shuangliu','lax','kansai'].includes(airportOf(s).baseAirportId||airportIdOf(s))||['new-york','shanghai'].includes(airportOf(s).region?.id)||denseCities.has(airportIdOf(s))||woodlands.has(airportIdOf(s))||roadTraffic.has(airportIdOf(s));
 const staticFrames=new Map();
 function variantStatics(airport){
  if(staticFrames.has(airport.id))return staticFrames.get(airport.id);
@@ -39,7 +40,7 @@ function variantStatics(airport){
 function candidates(a,b,margin=0,vertical=0,airportId='lax',time=null){
  const denseCity=denseCities.get(airportId);if(airportId==='lax')initialize();const result=new Set();
  if(airportId==='lax')for(let x=Math.floor((Math.min(a.x,b.x)-margin)/size);x<=Math.floor((Math.max(a.x,b.x)+margin)/size);x++)for(let z=Math.floor((Math.min(a.z,b.z)-margin)/size);z<=Math.floor((Math.max(a.z,b.z)+margin)/size);z++)for(const o of cells.get(x+':'+z)||[])if(!denseCity||o.kind==='landmark')result.add(o);
- return(function*(){yield*result;const airport=airportOf(airportId);for(const o of kansaiApproachLights(airport)?.pieces||[])if(o.solid&&o.maxX>=Math.min(a.x,b.x)-margin&&o.minX<=Math.max(a.x,b.x)+margin&&o.maxZ>=Math.min(a.z,b.z)-margin&&o.minZ<=Math.max(a.z,b.z)+margin)yield o;if(['lax','shuangliu'].includes(airport.baseAirportId))yield*variantStatics(airport);if(airportId==='shuangliu')yield*shuangliuBuildings();if(airport.region?.id==='shanghai')yield*shanghaiObstacleCandidates(airportId,a,b,margin,vertical);if(airportId==='us1549')yield*historicalObstacleCandidates(a,b,margin,vertical);else if(airport.region?.id==='new-york')yield*newYorkBridgeMembers(airport);if(denseCity)yield*denseCity.candidates(a,b,margin,vertical);const forest=woodlands.get(airportId);if(forest)yield*forest.candidates(a,b,margin,vertical);const roads=roadTraffic.get(airportId)?.index;if(roads)yield*roads.candidates(a,b,margin,vertical,time);})();
+ return(function*(){yield*result;const airport=airportOf(airportId);if(airport.sceneryFamily==='hongkong')yield*hongkongObstacleCandidates(airport,a,b,margin,vertical);for(const o of kansaiApproachLights(airport)?.pieces||[])if(o.solid&&o.maxX>=Math.min(a.x,b.x)-margin&&o.minX<=Math.max(a.x,b.x)+margin&&o.maxZ>=Math.min(a.z,b.z)-margin&&o.minZ<=Math.max(a.z,b.z)+margin)yield o;if(['lax','shuangliu'].includes(airport.baseAirportId))yield*variantStatics(airport);if(airportId==='shuangliu')yield*shuangliuBuildings();if(airport.region?.id==='shanghai')yield*shanghaiObstacleCandidates(airportId,a,b,margin,vertical);if(airportId==='us1549')yield*historicalObstacleCandidates(a,b,margin,vertical);else if(airport.region?.id==='new-york')yield*newYorkBridgeMembers(airport);if(denseCity)yield*denseCity.candidates(a,b,margin,vertical);const forest=woodlands.get(airportId);if(forest)yield*forest.candidates(a,b,margin,vertical);const roads=roadTraffic.get(airportId)?.index;if(roads)yield*roads.candidates(a,b,margin,vertical,time);})();
 }
 function intersect(a,b,o,horizontal=0,vertical=0){
  const co=Math.cos(o.angle),si=Math.sin(o.angle),local=p=>[(p.x-o.cx)*co+(p.z-o.cz)*si,p.y,-(p.x-o.cx)*si+(p.z-o.cz)*co],p=local(a),q=local(b);

@@ -31,7 +31,7 @@ import {createHistoricalEffects} from './history/effects.js';
 const rand = (seed) => { let n = seed; return () => { n = (n * 1664525 + 1013904223) >>> 0; return n / 4294967296; }; };
 
 export function createWorld(host, onReady, onError, airportId='training',onProgress=()=>{},{activate=true,shadowResolution=2048,aircraft:initialAircraft}={}) {
-  const airport=airportOf(airportId),airportKind=airport.baseAirportId||airport.id,realAirport=!!airport.data;
+  const airport=airportOf(airportId),airportKind=airport.sceneryFamily||airport.baseAirportId||airport.id,realAirport=!!airport.data;
   let renderer;
   try {
     // Shanghai's shared city spans centimetre-separated airport surfaces and
@@ -49,7 +49,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
   const label=()=>renderer.domElement.setAttribute('aria-label',t('实时 3D 机场外景'));
   label();const stopLanguage=subscribeLanguage(label);
   const scene = new THREE.Scene();
-  const hasMappedCity=['hongqiao','pudong','lax','xiaoshan','changi','jfk','lga','kansai','daxing','shuangliu','us1549'].includes(airportKind);
+  const hasMappedCity=['hongkong','hongqiao','pudong','lax','xiaoshan','changi','jfk','lga','kansai','daxing','shuangliu','us1549'].includes(airportKind);
   let cityActive=activate;
   let dirty = true, lastView = '',skyTexture=null,disposed=false,aircraft=null,aircraftReady=false,texturesReady=false,readyReported=false,lastAnimationTime=null,visualOffset=0,replayDetails=null,city=null,cityReady=!hasMappedCity,cityTerrain=null,exitSigns=[];
   const progress=createLoadingProgress(value=>{if(!disposed)onProgress(value);},{hasCity:hasMappedCity});progress.update('assets',0);
@@ -291,7 +291,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
     parts.forEach(g=>g.dispose());
   }
 
-  if(hasMappedCity)(['hongqiao','pudong'].includes(airportKind)?import('./regions/shanghai-city.js').then(m=>m.loadShanghaiCity):airportKind==='us1549'?import('./history/nyc-city.js').then(m=>m.loadHistoricalCity):airportKind==='lax'?import('./airports/lax-city-world.js').then(m=>m.loadLaxCity):airportKind==='xiaoshan'?import('./airports/xiaoshan-city-world.js').then(m=>m.loadXiaoshanCity):airportKind==='changi'?import('./airports/changi-city-world.js').then(m=>m.loadChangiCity):['jfk','lga'].includes(airportKind)?import('./airports/jfk-city-world.js').then(m=>m.loadJfkCity):airportKind==='shuangliu'?import('./airports/shuangliu-city-world.js').then(m=>m.loadShuangliuCity):airportKind==='kansai'?import('./airports/kansai-city-world.js').then(m=>m.loadKansaiCity):import('./airports/daxing-city-world.js').then(m=>m.loadDaxingCity)).then(loadCity=>loadCity({scene,terrain:cityTerrain,airport,camera,loadingManager:loading,onProgress:detail=>progress.update('city',detail.fraction,detail),isCurrent:()=>!disposed,onChange:()=>{dirty=true;},maxAnisotropy:renderer.capabilities.getMaxAnisotropy()})).then(value=>{if(disposed){value.dispose();return;}city=value;if(cityActive)city.activate?.();cityReady=true;dirty=true;reportReady();}).catch(error=>{if(!disposed){loadError=true;onError('城市场景加载失败，请刷新页面重试。');console.error('City scene load failed:',error);}});
+  if(hasMappedCity)(airportKind==='hongkong'?import('./airports/hongkong-city-world.js').then(m=>m.loadHongkongCity):['hongqiao','pudong'].includes(airportKind)?import('./regions/shanghai-city.js').then(m=>m.loadShanghaiCity):airportKind==='us1549'?import('./history/nyc-city.js').then(m=>m.loadHistoricalCity):airportKind==='lax'?import('./airports/lax-city-world.js').then(m=>m.loadLaxCity):airportKind==='xiaoshan'?import('./airports/xiaoshan-city-world.js').then(m=>m.loadXiaoshanCity):airportKind==='changi'?import('./airports/changi-city-world.js').then(m=>m.loadChangiCity):['jfk','lga'].includes(airportKind)?import('./airports/jfk-city-world.js').then(m=>m.loadJfkCity):airportKind==='shuangliu'?import('./airports/shuangliu-city-world.js').then(m=>m.loadShuangliuCity):airportKind==='kansai'?import('./airports/kansai-city-world.js').then(m=>m.loadKansaiCity):import('./airports/daxing-city-world.js').then(m=>m.loadDaxingCity)).then(loadCity=>loadCity({scene,terrain:cityTerrain,airport,camera,loadingManager:loading,onProgress:detail=>progress.update('city',detail.fraction,detail),isCurrent:()=>!disposed,onChange:()=>{dirty=true;},maxAnisotropy:renderer.capabilities.getMaxAnisotropy()})).then(value=>{if(disposed){value.dispose();return;}city=value;if(cityActive)city.activate?.();cityReady=true;dirty=true;reportReady();}).catch(error=>{if(!disposed){loadError=true;onError('城市场景加载失败，请刷新页面重试。');console.error('City scene load failed:',error);}});
 
   if(airport.region?.id==='new-york'&&!airport.event)buildNewYorkBridge({scene,airport});
   const historyEffects=airport.id==='us1549'?createHistoricalEffects(scene):null,qf32Effects=airport.id==='changi'?createQf32Effects(scene):null;
@@ -344,13 +344,13 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
 
       contactShadow.update(s,cinematic||view.mode!=='cockpit');
       const pathAngle=Math.atan2(s.y-airport.runway.ground,Math.max(s.z+(realAirport?300:180),1))*180/Math.PI;
-      const reds=pathAngle>3.4?0:pathAngle>3.1?1:pathAngle>2.7?2:pathAngle>2.3?3:4;
+      const papiOffset=(airport.runway.navigation?.glideSlopeDeg??3)-3,reds=pathAngle>3.4+papiOffset?0:pathAngle>3.1+papiOffset?1:pathAngle>2.7+papiOffset?2:pathAngle>2.3+papiOffset?3:4;
       papi.forEach((p,i)=>p.material.color.set(i<reds?'#ff5544':'#fff5ce'));
       renderer.render(scene,camera);
     },
     viewStats() {const stats=cameraRig.stats();return{...stats,distance:stats.mode.startsWith('cruise-')?stats.aircraftDistance:camera.position.distanceTo(new THREE.Vector3(...stats.target)),visualOffset};},
     aircraftStats() {return aircraft?{...aircraft.stats(),position:aircraft.group.position.toArray(),rotation:[aircraft.group.rotation.x,aircraft.group.rotation.y,aircraft.group.rotation.z],visible:aircraft.group.visible}:null;},
-    stats() { return { calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,exitSigns,city:city?.stats()??null,replayDetails:replayDetails?.stats()??null,historyEffects:historyEffects?.stats()??null }; },
+    stats() { return { calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,rendererMemory:{...renderer.info.memory,programs:renderer.info.programs?.length||0},exitSigns,city:city?.stats()??null,replayDetails:replayDetails?.stats()??null,historyEffects:historyEffects?.stats()??null }; },
     dispose() {
       stopLanguage();disposed=true;resizeObserver.disconnect();contactShadow.dispose();oceanWorld?.dispose();historyEffects?.dispose();qf32Effects?.dispose();replayDetails?.dispose();aircraft?.dispose();city?.dispose();enrouteGround?.dispose();
       const geometries=new Set(sourceGeometries), materials=new Set(), textures=new Set();

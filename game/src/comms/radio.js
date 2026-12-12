@@ -1,3 +1,4 @@
+import hongkongRadio from './hongkong-radio.json' with {type:'json'};
 import {af447Clip,af447ClipUrl} from '../history/af447/media.js';
 import runwayRadio from './runway-catalogue.json' with {type:'json'};
 import {airportBaseId,airportOf} from '../airports/registry.js';
@@ -17,7 +18,8 @@ import {chooseRadioVoices,radioVoiceFor,voiceClip} from './pilot-voices.js';
 import {historicalClip,historicalClipUrl} from '../history/media.js';
 import {radioPhrasePlan} from './phrases.js';
 const dialogue=(s,key)=>{
- const airport=airportOf(s),runway=airport.runway.id.replace(/^(\d)([LRC]?)$/,'0$1$2'),dynamic=airport.baseAirportId&&!s.historical&&!s.qf32&&!s.sichuan?runwayRadio.scripts[runway]:null;if(dynamic?.zh[key])return{lines:dynamic.zh[key],prefix:`rwy-${runway.toLowerCase()}-`};
+ const airport=airportOf(s),runway=airport.runway.id.replace(/^(\d)([LRC]?)$/,'0$1$2'),dynamic=(airport.baseAirportId||airport.sceneryFamily==='hongkong')&&!s.historical&&!s.qf32&&!s.sichuan?(runwayRadio.scripts[runway]||hongkongRadio.scripts[runway]):null;if(dynamic?.zh[key])return{lines:dynamic.zh[key],prefix:`rwy-${runway.toLowerCase()}-`};
+ if(airport.sceneryFamily==='hongkong'&&key==='preparation')return{lines:hongkongRadio.preparation.zh.preparation,prefix:'hongkong-'};
  if(s.airline&&RADIO_PACKS.airline.zh[key])return{lines:RADIO_PACKS.airline.zh[key],prefix:'airline-'};
  const pack=AIRPORT_RADIO[airportBaseId(s)];if(pack?.zh[key])return{lines:pack.zh[key],prefix:airportBaseId(s)+'-'};
  if(s.ground&&RADIO_PACKS.ground.zh[key])return{lines:RADIO_PACKS.ground.zh[key],prefix:'ground-'};

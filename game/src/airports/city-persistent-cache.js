@@ -4,10 +4,11 @@ export const CITY_SOURCE_CACHE_VERSION=1,CITY_MODEL_CACHE_VERSION=1;
 export function cityCacheNamespaces(airport,manifest){
  // Bump source revision for decoding/index rules; model revision for template,
  // facade, triangulation or serialization changes. Materials/shaders stay live.
+ const identity=manifest.layoutId?`${airport}:${manifest.layoutId}:${manifest.revision}:${manifest.sha256}:${manifest.coordinateFrame||''}`:airport;
  return{
-  source:`${airport}:source:${CITY_SOURCE_CACHE_VERSION}:${manifest.sha256}`,
-  models:`${airport}:models:${CITY_MODEL_CACHE_VERSION}:${manifest.sha256}:${JSON.stringify(manifest.architecture||{})}`,
-  images:`${airport}:images:1`
+  source:`${identity}:source:${CITY_SOURCE_CACHE_VERSION}:${manifest.sha256}`,
+  models:`${identity}:models:${CITY_MODEL_CACHE_VERSION}:${manifest.sha256}:${JSON.stringify(manifest.architecture||{})}`,
+  images:`${identity}:images:1`
  };
 }
 const TYPES={Uint8Array,Int8Array,Uint16Array,Int16Array,Uint32Array,Int32Array,Float32Array,Float64Array};

@@ -278,3 +278,7 @@ The Sichuan mountain detail patch additionally resamples the attributed Mapzen/T
 Shanghai Hongqiao/Pudong share attributed OSM/OurAirports/Mapzen and Copernicus Sentinel-2 derivatives; source dates, licenses, estimates and rebuilding are documented in [Shanghai source notes](game/src/airports/data/SHANGHAI.md).
 
 AF447 historical reference: BEA, Final Report F-GZCP (July 2012), linked in [AF447 documentation](docs/AF447.md). No report pages, CVR recording or transcript redistributed. A330 geometry, paint artwork and crew script are original project assets; Air France identity identifies the historical aircraft and does not imply endorsement.
+
+## Hong Kong VHHH geographic derivatives
+
+Modern OSM geometry is © OpenStreetMap contributors, ODbL 1.0. USGS Landsat Collection 2 observations dated 2010-03-26 and 2026-02-02 are public-domain source data, delivered by Microsoft Planetary Computer. Shared terrain credits Mapzen/Tilezen and USGS SRTM/GMTED. CAD Hong Kong factual airport/navigation tables and the dated 2010 airport diagram are references; their original documents/artwork are not distributed and retain publisher terms. The complete source editions, immutable input hashes, factual/estimated fields, limitations and license links are documented in [Hong Kong data notes](game/src/airports/data/HONGKONG.md). These notices are separate from the game code MIT license.

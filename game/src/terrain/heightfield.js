@@ -30,10 +30,10 @@ for(let j=0;j<=TERRAIN.rows;j++)for(let i=0;i<=TERRAIN.columns;i++)grid[j*(TERRA
 export const onRunway=(x,z,airport)=>{if(airportOf(airport).event)return false;const r=runwayOf(airport);return Math.abs(x)<=r.width/2&&z<=5&&z>=-r.length;};
 const airportGrids=new Map();
 function realAirportHeight(x,z,airport){
- const id=airportOf(airport).id;let airportGrid=airportGrids.get(id);
+ const info=airportOf(airport),id=info.id,cacheKey=id+':'+(info.data?.manifestHash||'');let airportGrid=airportGrids.get(cacheKey);
  if(inMountainPatch(x,z,id))return mountainSurfaceHeight(x,z);
  const t=terrainConfig(airport),dx=t.width/t.columns,dz=t.depth/t.rows;
- if(!airportGrid){airportGrid=new Float32Array((t.columns+1)*(t.rows+1));for(let j=0;j<=t.rows;j++)for(let i=0;i<=t.columns;i++)airportGrid[j*(t.columns+1)+i]=vertexHeight(Math.fround(-t.width/2+i*dx),Math.fround(-t.depth/2+j*dz),id);airportGrids.set(id,airportGrid);}
+ if(!airportGrid){airportGrid=new Float32Array((t.columns+1)*(t.rows+1));for(let j=0;j<=t.rows;j++)for(let i=0;i<=t.columns;i++)airportGrid[j*(t.columns+1)+i]=vertexHeight(Math.fround(-t.width/2+i*dx),Math.fround(-t.depth/2+j*dz),id);airportGrids.set(cacheKey,airportGrid);}
  if(Math.abs(x)>t.width/2||Math.abs(z)>t.depth/2)return vertexHeight(x,z,id);
  const gx=clamp((x+t.width/2)/dx,0,t.columns-1e-9),gz=clamp((z+t.depth/2)/dz,0,t.rows-1e-9),i=Math.floor(gx),j=Math.floor(gz),u=gx-i,v=gz-j,k=j*(t.columns+1)+i;
  const a=airportGrid[k],b=airportGrid[k+t.columns+1],c=airportGrid[k+t.columns+2],d=airportGrid[k+1];
@@ -56,7 +56,7 @@ export function continuousCoarseSurface(x,z,state){
  if(!state?.airline?.continuous||state.airline.arrivalMode==='skipped')return null;
  const t=terrainConfig(state);return Math.abs(x)>t.width/2||Math.abs(z)>t.depth/2?-airportOf(state).elevationM:null;
 }
-export const surfaceHeight=(x,z,airport)=>continuousCoarseSurface(x,z,airport)??(onRunway(x,z,airport)?0:airportOf(airport).id==='lax'&&seaAt(airport,x,z)?terrainConfig(airport).waterLevel:Math.max(terrainConfig(airport).waterLevel,terrainHeight(x,z,airport)));
+export const surfaceHeight=(x,z,airport)=>continuousCoarseSurface(x,z,airport)??(onRunway(x,z,airport)?0:(airportOf(airport).id==='lax'||airportOf(airport).sceneryFamily==='hongkong')&&seaAt(airport,x,z)?terrainConfig(airport).waterLevel:Math.max(terrainConfig(airport).waterLevel,terrainHeight(x,z,airport)));
 export const terrainRadioAltitude=s=>Math.max(0,(s.y-surfaceHeight(s.x,s.z,s)-(airportOf(s).event?0:runwayOf(s).ground)));
 function contactAt(p,airport,definition){
  if(airportOf(airport).oceanic){

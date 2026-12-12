@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "reference": "Existing Kansai / Changi acceptance bounds, same static build, browser/device and airport presentation",
+  "freeze": {
+    "selectedSceneryWireBytesMax": 2097152,
+    "estimatedCityGpuBytesMax": 67108864,
+    "drawCallsMax": 150,
+    "coldReadyMillisecondsMax": 60000,
+    "criticalSceneCount": 1,
+    "preparedSceneCountMax": 1
+  },
+  "source": {
+    "modern": {
+      "uniqueBytes": 1003555,
+      "sharedBytes": 342479
+    },
+    "historical": {
+      "uniqueBytes": 889337,
+      "sharedBytes": 342479
+    }
+  },
+  "method": "Measure the real menu-selected world, with rendering enabled; requests must be same-origin and only selected-layout resources. Record cold and persistent-cache revisit, modern -> 2010 -> modern. Baseline city cap is 160-256 MiB textures plus 128 MiB visible geometry in existing browser scene checks. HK budget is stricter; CPU timing comparison is recorded separately and is not inferred from file size."
+}

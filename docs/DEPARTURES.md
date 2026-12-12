@@ -106,3 +106,7 @@ the public controls, including observed crossing heights and speeds; end-to-end
 city-flight tests also retain real arrival, landing and parking assessment.
 
 双流02R：采用CAAC生效日期2026-04-15 1600Z的BOKR9W初始段，UU463（飞越）→039°磁航向爬升至750m海拔→右转UU412→左转朝UU413；最后一段6km处游戏移交，不虚构航路点。详见[双流来源](../game/src/airports/data/SHUANGLIU.md)。
+
+## Hong Kong
+
+VHHH uses simulator runway-heading climb clearance to 5000 ft MSL, followed by intermediate radar-vector turns no larger than 40° to join the destination course. These are explicitly simulated clearances, not a published Hong Kong SID. Layout-bound thresholds, bearings and navigation remain independent for modern and 2010. Tests exercise seaward approaches, Lantau terrain clearance and a two-way Changi route. [Data editions and limits](../game/src/airports/data/HONGKONG.md).

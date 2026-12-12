@@ -7,7 +7,7 @@ import {AIRPORTS,airportOf} from '../game/src/airports/registry.js';
 import {validateRoadSource} from '../game/src/airports/road-data.js';
 import {createPolygonMask} from '../game/src/airports/polygon-mask.js';
 import {runwayFootprints} from '../game/src/airports/ground-footprints.js';
-for(const registered of AIRPORTS){
+for(const registered of AIRPORTS.filter(a=>a.sceneryLayers?.publicRoadTraffic!==false)){
  const airport=airportOf(registered.sceneryAirportId||registered.id);
  const manifest=JSON.parse(await readFile(new URL(`../public/assets/cities/${scenerySourceId(airport)}/traffic-v1.json`,import.meta.url))),buffer=await readFile(new URL('../public/'+manifest.path,import.meta.url)),decoded=gunzipSync(buffer),source=JSON.parse(decoded);
  assert.equal(buffer.byteLength,manifest.bytes);assert.equal(decoded.byteLength,manifest.decodedBytes);assert.equal(createHash('sha256').update(buffer).digest('hex'),manifest.sha256);assert.equal(createHash('sha256').update(decoded).digest('hex'),manifest.decodedSha256);assert.equal(source.fingerprint,manifest.fingerprint);validateRoadSource(source,airport);

@@ -119,3 +119,5 @@ Public roads and moving vehicle traffic at all eight airports: [source, estimate
 [Chengdu Shuangliu](SHUANGLIU.md) documents the operational CTU airport, shared Sichuan historical scenery, city pack and rebuild sources.
 
 Shanghai Hongqiao/Pudong share attributed OSM/OurAirports/Mapzen and Copernicus Sentinel-2 derivatives; source dates, licenses, estimates and rebuilding are documented in [Shanghai source notes](SHANGHAI.md).
+
+[Hong Kong VHHH/HKG](HONGKONG.md) documents independently compiled modern/2010 layouts, historical physical runway identities, dated shores/imagery, shared terrain, navigation and accuracy limits.

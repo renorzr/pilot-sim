@@ -1,3 +1,4 @@
+import hongkongGround from '../airports/data/hongkong-ground.json' with {type:'json'};
 import runwayGround from '../airports/data/runway-ground.json' with {type:'json'};
 import pudong from '../airports/data/pudong-arrival.json' with {type:'json'};
 import hongqiao from '../airports/data/hongqiao-arrival.json' with {type:'json'};
@@ -16,7 +17,7 @@ import {centerControls} from '../sim/controls.js';
 import {queueRadio,clearRadioEvents,repeatRadio} from '../comms/radio.js';
 import {preparedAtTouchdown} from './arrival.js';
 import {updateTaxiSpeed} from './taxi-speed.js';
-export const ARRIVAL_TAXI={pudong,hongqiao,shuangliu,lga,daxing,xiaoshan,changi,kansai,jfk,lax,...Object.fromEntries(Object.entries(runwayGround.airports).filter(([,p])=>p.arrival).map(([id,p])=>[id,p.arrival]))};
+export const ARRIVAL_TAXI={...Object.fromEntries(Object.entries(hongkongGround.airports).map(([id,p])=>[id,p.arrival])),pudong,hongqiao,shuangliu,lga,daxing,xiaoshan,changi,kansai,jfk,lax,...Object.fromEntries(Object.entries(runwayGround.airports).filter(([,p])=>p.arrival).map(([id,p])=>[id,p.arrival]))};
 // Give the pilot time to take over wheel braking after landing cleanup and
 // after runway exit. Brief speed excursions are not sustained taxi speeding.
 export const TAXI_IN_SPEED=Object.freeze({grace:8,reminderDelay:3});

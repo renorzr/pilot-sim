@@ -20,7 +20,7 @@ test('all airport practices and flights select only a supported registered aircr
  for(const level of [...TRAINING_MISSIONS,...HISTORICAL_MISSIONS]){assert(!aircraftSelectionAvailable(level));for(const p of AIRLINE_AIRCRAFT)if(p.model!==level.aircraftModel)assert.throws(()=>createFlight(null,{levelId:level.id,aircraft:{model:p.model}}));}
 });
 test('longer aircraft keep source nose and hold-line anchors fixed, with consistent taxi/entry/arrival endpoints',()=>{
- for(const airport of AIRPORTS.filter(a=>a.id!=='lga')){
+ for(const airport of AIRPORTS.filter(a=>missionSupportsAircraft(getLevel(a.id+'-takeoff'),'a380'))){
   const s=createFlight(null,{levelId:airport.id+'-takeoff',aircraft:{model:'a380'}}),base=departureOf(airport.id),adapted=departureOf(s),extra=22;
   assert.equal(departureOf(s),adapted,'navigation reuses stable derived arrays');
   for(const name of['stand','hold']){
@@ -54,7 +54,7 @@ function sourceBuildings(airport){return airport.data.osm.features.filter(f=>f.t
 });}
 function installSourceBuildings(airport){const buildings=sourceBuildings(airport);return installDenseCity({candidates(a,b,margin){return buildings.filter(o=>Math.abs(o.cx-a.x)<o.width/2+margin+10&&Math.abs(o.cz-a.z)<o.depth/2+margin+10);}},airport.id);}
 test('widebody stands, taxi paths and arrival leads clear source airport buildings with the actual aircraft envelope',()=>{
- for(const airport of AIRPORTS.filter(a=>a.id!=='lga')){
+ for(const airport of AIRPORTS.filter(a=>missionSupportsAircraft(getLevel(a.id+'-takeoff'),'a380'))){
   const remove=installSourceBuildings(airport);try{
    const s=createFlight(null,{levelId:airport.id+'-takeoff',aircraft:{model:'a380'}}),d=departureOf(s),arrival=aircraftArrival(ARRIVAL_TAXI[airport.id],s);
    const probe=p=>{const pose={...s,...p};assert.equal(sweptCityContact(pose,pose),null,`${airport.id}: ${JSON.stringify(p)}`);};

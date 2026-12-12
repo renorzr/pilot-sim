@@ -1,10 +1,10 @@
 """Bounded complete phrase generation, same cast, free Fish only; resumable."""
-import sys,asyncio,concurrent.futures,hashlib,json,pathlib,subprocess,time,urllib.request,urllib.error,wave,threading,array,math
+import os,sys,asyncio,concurrent.futures,hashlib,json,pathlib,subprocess,time,urllib.request,urllib.error,wave,threading,array,math
 import edge_tts
 from fish_credentials import load_fish_credential
-ROOT=pathlib.Path(__file__).resolve().parents[1];WORK=ROOT/'qa/multi-runway-20261203/voice';WORK.mkdir(parents=True,exist_ok=True)
+ROOT=pathlib.Path(__file__).resolve().parents[1];WORK=pathlib.Path(os.environ.get('PILOT_RUNWAY_RADIO_WORK',str(ROOT/'qa/multi-runway-20261203/voice')));WORK.mkdir(parents=True,exist_ok=True)
 OUT=ROOT/'public/assets/radio/runway-phrases/v1';OUT.mkdir(parents=True,exist_ok=True)
-plan=json.loads((ROOT/'ops/assets/runway-radio/requests.json').read_text());cast=json.loads((ROOT/'game/src/comms/pilot-voices.json').read_text())['voices'];key=load_fish_credential(required=True);MODEL='s2.1-pro-free';retry_plain='--retry-plain'in sys.argv;repair='--repair-failed'in sys.argv or retry_plain;lock=threading.Lock();completed=0
+plan=json.loads((pathlib.Path(os.environ.get('PILOT_RUNWAY_RADIO_PLAN',str(ROOT/'ops/assets/runway-radio/requests.json')))).read_text());cast=json.loads((ROOT/'game/src/comms/pilot-voices.json').read_text())['voices'];key=load_fish_credential(required=True);MODEL='s2.1-pro-free';retry_plain='--retry-plain'in sys.argv;repair='--repair-failed'in sys.argv or retry_plain;lock=threading.Lock();completed=0
 edges={'xiaoxiao':{'voice':'zh-CN-XiaoxiaoNeural','rate':'+24%','pitch':'-12Hz'},'guy':{'voice':'en-US-GuyNeural','rate':'+24%','pitch':'-10Hz'},'aria':{'voice':'en-US-AriaNeural','rate':'+22%','pitch':'-6Hz'}}
 def digest(x):return hashlib.sha256(x).hexdigest()
 def generate(item):
@@ -55,11 +55,11 @@ def generate(item):
  return(item['id'],data)
 jobs=plan['requests']
 if repair:
- audit_file=ROOT/'qa/multi-runway-20261203/voice-audit.json';audit=json.loads(audit_file.read_text())if audit_file.exists()else{}
+ audit_file=pathlib.Path(os.environ.get('PILOT_RUNWAY_RADIO_AUDIT',str(ROOT/'qa/multi-runway-20261203/voice-audit.json')));audit=json.loads(audit_file.read_text())if audit_file.exists()else{}
  jobs=[i for i in jobs if i['actor']not in edges and (WORK/(i['id']+'.json')).exists() and (lambda p:p['source'].get('generationMode')!=('plain-text-retry2'if retry_plain else'plain-text')and(i['id']in audit and not audit[i['id']]['passed']or i['text'].startswith('跑道')and p['duration']>2.8))(json.loads((WORK/(i['id']+'.json')).read_text()))]
  print('Regenerating',len(jobs),'uncertain complete phrases with exact plain text',flush=True)
 with concurrent.futures.ThreadPoolExecutor(max_workers=4)as pool:dict(pool.map(generate,jobs))
 generated={i['id']:json.loads((WORK/(i['id']+'.json')).read_text())for i in plan['requests']}
 result={'schema':1,'phrases':{**plan['reused'],**generated},'labels':plan['labels'],'instructions':plan['instructions'],'texts':plan['texts']}
-(ROOT/'ops/assets/runway-radio/phrases.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
+pathlib.Path(os.environ.get('PILOT_RUNWAY_RADIO_PHRASES',str(ROOT/'ops/assets/runway-radio/phrases.json'))).write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
 print('Complete runway phrase bank:',len(generated),'new whole takes; no digit splicing.',flush=True)

@@ -15,7 +15,7 @@ test('destination previews use the exact selected frame at all sixty runway ends
   assert.equal(preview.airportId,id);assert.equal(preview.runwayId,runway.id);
   assert.equal(preview.levelId,airport.id+'-landing');count++;
  }
- assert.equal(count,60);
+ assert.equal(count,66);
 });
 
 test('Shuangliu to JFK preparation retains the aircraft, mass and landing configuration without changing flight',()=>{

@@ -1506,7 +1506,7 @@
   "HDG · 保持许可航向": "HDG · Maintain cleared heading",
   "INTERCEPT · 模拟雷达引导，截获后沿航路飞行": "INTERCEPT · Simulated radar clearance, then follow route",
   "NAV · 航迹已建立": "NAV · Track established",
-  " · 转弯过渡": " · Turn transition",
+  "· 转弯过渡": "· Turn transition",
   "转弯空间不足 · 通过原航点后模拟引导截获": "Insufficient turn space · Pass original fix, then simulated intercept",
   "当前侧风超过可用空速 · 无法建立指定航迹": "Crosswind exceeds available airspeed · Unable to establish cleared track",
   "模拟雷达引导已替代部分程序 · 原航点限制继续有效": "Simulated radar vectors replace part of the procedure · Original fix constraints remain in force",

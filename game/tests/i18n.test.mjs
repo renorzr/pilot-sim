@@ -15,6 +15,11 @@ test('JSX boundary localizes text and accessible names without changing handlers
  setLanguage('en');const click=()=>{},props={children:['起落架',12],title:'操作说明',onClick:click,'data-level-id':'起飞',style:{color:'red'}};const out=localizeProps(props);
  assert.deepEqual(out.children,['Gear',12]);assert.equal(out.title,'Help');assert.equal(out.onClick,click);assert.equal(out['data-level-id'],'起飞');assert.equal(props.title,'操作说明');setLanguage('zh');assert.equal(getLanguage(),'zh');
 });
+test('turn transition fragments translate after trimming and inside joined navigation status',()=>{
+ assert.equal(t(' · 转弯过渡 ','en'),' · Turn transition ');
+ assert.equal(t('NAV · 航迹已建立 · 转弯过渡','en'),'NAV · Track established · Turn transition');
+ assert.equal(t(' · 转弯过渡 ','zh'),' · 转弯过渡 ');
+});
 test('English dialogue covers every event and keeps role/count and initial signal groups',async()=>{
  assert.deepEqual(Object.keys(english),Object.keys(script));const root=process.env.PILOT_SIM_RADIO_ASSETS||new URL('../../public/assets/radio/',import.meta.url).pathname;
  for(const [key,lines]of Object.entries(script))for(let i=0;i<lines.length;i++){

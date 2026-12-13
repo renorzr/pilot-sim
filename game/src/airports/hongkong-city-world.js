@@ -46,11 +46,15 @@ export async function loadHongkongCity({scene,terrain,airport,camera,isCurrent=(
  onProgress({stage:'models',fraction:.8});check();terrain.geometry.dispose();terrain.geometry=geometry;terrain.material.map=texture;terrain.material.vertexColors=false;terrain.material.color.set('#ffffff');terrain.material.needsUpdate=true;
  timings.decodeAndModelMs=performance.now()-decodeAt;
  const root=new THREE.Group();root.name=airport.data.layoutId;scene.add(root);const material=new THREE.MeshStandardMaterial({color:'#c5c8c6',vertexColors:true,roughness:.84});
- const tiles=new Map();for(const object of hongkongBuildings(airport.id))for(const detail of object.parts?.some(p=>p.detail)?[false,true]:[false]){const key=Math.floor(object.cx/2000)+':'+Math.floor(object.cz/2000)+(detail?'/detail':'');if(!tiles.has(key))tiles.set(key,{key,detail,objects:[],cx:Math.floor(object.cx/2000)*2000+1000,cz:Math.floor(object.cz/2000)*2000+1000,mesh:null});tiles.get(key).objects.push(object);}
+ // Core silhouettes are always resident, so coarser batching preserves every
+ // face and shadow while reducing both colour and shadow-pass submissions.
+ // Detail keeps its original 2km cells and 3.5km visibility distance. Cache keys
+ // include the actual span to reject derived arrays from different partitions.
+ const tiles=new Map();for(const object of hongkongBuildings(airport.id))for(const detail of object.parts?.some(p=>p.detail)?[false,true]:[false]){const span=detail?2000:4000,key=Math.floor(object.cx/span)+':'+Math.floor(object.cz/span)+(detail?'/detail':'');if(!tiles.has(key))tiles.set(key,{key,detail,span,objects:[],cx:Math.floor(object.cx/span)*span+span/2,cz:Math.floor(object.cz/span)*span+span/2,mesh:null});tiles.get(key).objects.push(object);}
  let disposed=false,active=false,pending=Promise.resolve(),built=0,restored=0,modelBytes=0;
  const alive=()=>!disposed&&!stale();
  async function build(tile){
-  const key='building-tile/v3/'+HONGKONG_ARCHITECTURE_VERSION+'/2000/'+tile.key,record=await cache.get(namespace.models,key);let arrays=record?.arrays;
+  const key='building-tile/v3/'+HONGKONG_ARCHITECTURE_VERSION+'/'+tile.span+'/'+tile.key,record=await cache.get(namespace.models,key);let arrays=record?.arrays;
   const valid=a=>a?.position instanceof Float32Array&&a?.normal instanceof Float32Array&&a?.color instanceof Float32Array&&a.position.length===a.normal.length&&a.position.length===a.color.length&&a.position.length%9===0&&a.position.every(Number.isFinite)&&a.normal.every(Number.isFinite)&&a.color.every(Number.isFinite);
   // Check a separate digest before accepting restored derived geometry.
   if(valid(arrays)){if(record.format!==3||record.generator!==HONGKONG_ARCHITECTURE_VERSION||record.sha256!==await modelHash(arrays))arrays=null;}else arrays=null;

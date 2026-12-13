@@ -1,10 +1,8 @@
 # Hong Kong International Airport — VHHH / HKG
 
-The ordinary airport is `hongkong`, appended once to the route registry, default
-07R. `hongkong-2010-v1` is an explicitly selected historical airport frame, reached
-through the two **Historical airport practice** entries. It does not add another
-HKG city marker or ordinary route. These are airport practice, not a simulation
-of CX780's engine failures or a claim to reproduce its flight.
+The ordinary airport is `hongkong`, with one HKG city marker in the route planner
+and 07R as the default runway. Cathay 780 uses the historical `hongkong-2010-v1`
+airport ID, which selects the `vhhh/2010-v2` layout and historical runway 07L.
 
 ## Sources and precision
 

@@ -10,7 +10,9 @@ import {connect} from './cdp.mjs';import {chooseAirportPractice,chooseMapAirport
 import {pilotInput} from '../game/tests/pilot.mjs';import {groundPilot} from '../game/tests/ground-pilot.mjs';import {groundRoute} from '../game/src/missions/ground.js';
 const resumeTarget=process.argv[4]||null;
 const previousOutput = resumeTarget ? await previousEvidenceDirectory(resumeRun, 'hongkong') : null;
-const url=process.argv[2]||'http://127.0.0.1:18941/',levelId=process.argv[3]||'hongkong-landing',b=await connect(url,844,520,resumeTarget),report={url,levelId,driverVersion:'lineup-capture-v11',controlPath:'Trusted CDP keyboard and pointer input; read-only frame snapshots; AP1 through the actual keyboard for approach, manual below 200 ft; real rendering at 844 x 520, DPR 0.5; performance acceptance separately uses 1280 x 800, DPR 1',samples:[]},held=new Set(),pending=new Set();
+const levelId=process.argv[3]||'hongkong-landing';
+assert(['hongkong-landing','hongkong-takeoff'].includes(levelId),'Choose hongkong-landing or hongkong-takeoff');
+const url=process.argv[2]||'http://127.0.0.1:18941/',b=await connect(url,844,520,resumeTarget),report={url,levelId,driverVersion:'lineup-capture-v11',controlPath:'Trusted CDP keyboard and pointer input; read-only frame snapshots; AP1 through the actual keyboard for approach, manual below 200 ft; real rendering at 844 x 520, DPR 0.5; performance acceptance separately uses 1280 x 800, DPR 1',samples:[]},held=new Set(),pending=new Set();
 const pause=ms=>new Promise(r=>setTimeout(r,ms));let inputError=null,pointerDown=false,fastDown=false,lastLog=0,previousStage='',pad,fast,leverBounds,lastLever=-1,lastLeverMax=-1;
 function send(method,params){const issued=performance.now(),p=b.send(method,params);pending.add(p);p.then(()=>{if(method.startsWith('Input.')){const seconds=(performance.now()-issued)/1000,m=report.inputLatency??={count:0,totalSeconds:0,maxSeconds:0,over250ms:0};m.count++;m.totalSeconds+=seconds;m.maxSeconds=Math.max(m.maxSeconds,seconds);if(seconds>.25)m.over250ms++;}},()=>{});p.catch(e=>{inputError=e;}).finally(()=>pending.delete(p));}
 function key(code,down){if(down===held.has(code))return;if(down)held.add(code);else held.delete(code);send('Input.dispatchKeyEvent',{type:down?'keyDown':'keyUp',code,key:code==='Space'?' ':code.slice(-1).toLowerCase()});}
@@ -50,14 +52,12 @@ try{
  if(resumeTarget){const previous=JSON.parse(await readFile(`${previousOutput}/${levelId}-browser-flight.json`,'utf8'));report.samples=previous.samples;report.runtimeModules=previous.runtimeModules;report.stageRetries=previous.stageRetries||[];report.inputLatency=previous.inputLatency;report.resumedFrom=resumeTarget;report.driverVersion='lineup-capture-v11';const state=await b.evaluate('window.__flightSim.snapshot()');assert.equal(state.levelId,levelId);assert(!state.result);if(state.playing)await tap('KeyP','p');}
  else{
  await b.waitFor('!!window.__flightSim&&!!document.querySelector(".stage-tabs")',60000);if(await b.evaluate('document.documentElement.lang!=="en"'))await click('.language-switch');
- if(levelId.startsWith('hongkong-2010')){await click('[data-stage-id="history"]');await click(`[data-level-id="${levelId}"]`);await click('.enter-level');}else{
   await click('[data-stage-id="airline"]');
   if(!await b.evaluate('!!document.querySelector("[data-city-id=hong-kong] circle:last-of-type")'))await click('.map-zoom');
   await chooseMapAirport(b,'hongkong');await click('[data-practice-runway]');
   await tap('Home','Home');await tap('ArrowDown','ArrowDown');await tap('ArrowDown','ArrowDown');await tap('Enter','Enter');
   assert.equal(await b.evaluate('document.querySelector("[data-practice-runway]").value'),'07R');report.selectedRunway='07R';
   await click(`[data-level-id="${levelId}"]`);
- }
  report.runtimeModules=await b.evaluate('[...document.scripts].filter(s=>s.type==="module").map(s=>s.src)');
  await b.waitFor('!!document.querySelector(".flight-card .primary-button")&&!document.querySelector(".flight-card .primary-button").disabled',60000);await click('[data-view-mode="exterior"]');await click('.flight-card .primary-button');await b.waitFor('!!document.querySelector(".skip-intro")||window.__flightSim.snapshot().time>.1',15000);
  await tap('KeyP','p');if(await b.evaluate('!!document.querySelector(".skip-intro")'))await click('.skip-intro');if(await b.evaluate('window.__flightSim.snapshot().playing'))await tap('KeyP','p');

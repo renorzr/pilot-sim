@@ -5,8 +5,9 @@ import {airportBaseId,runwayOf} from '../airports/registry.js';
 // Appending "-landing" to e.g. jfk@04L is not a mission and falls back to the
 // training airport, so the world manager can never warm that destination.
 export function createDestinationPreview(airportId,flight){
- return createFlight(null,{
-  levelId:airportId==='us1549'?'history-us1549':airportBaseId(airportId)+'-landing',
+ const baseId=airportBaseId(airportId);
+ return createFlight('landing',{
+  ...(baseId==='hongkong-2010-v1'?{airportId:baseId,scenario:'full'}:{levelId:airportId==='us1549'?'history-us1549':baseId+'-landing'}),
   runwayId:runwayOf(airportId).id,
   ...(flight?.airline?{aircraft:flight.aircraft,weight:flight.weight,landingConfig:flight.landingConfig}:{}),
  });

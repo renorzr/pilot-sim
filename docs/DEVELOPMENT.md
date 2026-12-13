@@ -635,7 +635,7 @@ PILOT_CDP_URL=http://127.0.0.1:19338 node ops/check-background-audio.mjs https:/
 
 ## Hong Kong layout versions
 
-The ordinary VHHH/HKG registry entry uses the modern three-runway layout. Historical airport practice explicitly selects `hongkong-2010-v1`; it is not a second ordinary HKG airport. Baseline-plus-patch authoring expands offline into two complete, independently hashed runtime snapshots; gameplay never applies a patch or falls back across eras. `npm run test:hongkong` (in `game`) verifies layout, coast/contact, cache and physical flight integration. Normal builds stage the small pinned source derivatives for Backend deployment without publishing assets separately. See [source, precision and rebuild notes](../game/src/airports/data/HONGKONG.md).
+The ordinary VHHH/HKG registry entry uses the modern three-runway layout. Cathay 780 uses historical runway 07L through the `hongkong-2010-v1` airport ID, which resolves to the current `vhhh/2010-v2` layout. The historical layout stays separate from the ordinary HKG practice and route planner. Baseline-plus-patch authoring expands offline into two complete, independently hashed runtime snapshots; gameplay never applies a patch or falls back across eras. `npm run test:hongkong` (in `game`) verifies layout, coast/contact, cache and physical flight integration. Normal builds stage the small pinned source derivatives for Backend deployment without publishing assets separately. See [source, precision and rebuild notes](../game/src/airports/data/HONGKONG.md).
 ## A330-342
 
 `npm --prefix game run test:a330-342` checks independent geometry/Trent rig,
@@ -649,11 +649,12 @@ textures, planner preferences, runway choices, takeoff and landing.
 it is not flight evidence. Logs and images belong in `qa/a330-342/`.
 
 The HK acceptance tools use a frozen static build and the existing CDP connection:
-`node ops/check-hongkong-menu-ui.mjs <static-url>` checks both languages and all
-six runway labels; `check-hongkong-ui.mjs` covers cold/revisit era isolation,
+`node ops/check-hongkong-menu-ui.mjs <static-url>` checks the historical list in both languages, starts Cathay 780 on historical 07L,
+and checks modern practice, all six runway labels and HKG–SIN selection.
+`check-hongkong-ui.mjs` covers cold/revisit era isolation using modern practice and Cathay 780,
 and `check-hongkong-baseline-ui.mjs` records cold reference-airport timings.
 `check-hongkong-flight-ui.mjs <static-url> <practice-id>` drives full taxi and
-practice flights; `check-hongkong-route-ui.mjs <static-url> <route-id> <HK-runway>`
+practice flights for `hongkong-takeoff` and `hongkong-landing`; `check-hongkong-route-ui.mjs <static-url> <route-id> <HK-runway>`
 drives the airline checks. Normal checkpoint practice is distinct from a clean
 qualification. See [the HK verification record](HONGKONG-VERIFICATION.md).
 

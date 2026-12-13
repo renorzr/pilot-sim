@@ -1,7 +1,8 @@
 """Shared source frame; never modifies the playable airport or terrain."""
 import json,math,pathlib
 import numpy as np
-ROOT=pathlib.Path(__file__).resolve().parents[1];CACHE=pathlib.Path('/tmp/pilot-shuangliu-city');CACHE.mkdir(exist_ok=True)
+from qa_sources import batch_path
+ROOT=pathlib.Path(__file__).resolve().parents[1];CACHE=batch_path('shuangliu-city')
 AIRPORT=json.loads((ROOT/'game/src/airports/data/shuangliu.json').read_text())
 ENDS=next(r['ends']for r in AIRPORT['runways']if any(e['id']=='02R'for e in r['ends']));A=next(e for e in ENDS if e['id']=='02R');B=next(e for e in ENDS if e['id']!='02R')
 EAST=6378137*math.pi/180*math.cos(math.radians(A['latitude']));NORTH=6378137*math.pi/180

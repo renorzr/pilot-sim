@@ -1,8 +1,10 @@
 #!/usr/bin/env node
+import {evidenceDirectory} from './qa/run.mjs';
+const output = await evidenceDirectory('check-hongkong-ui', 'hongkong');
 // Static-build UI/network/render checks; no simulation pose/state writes.
 import assert from 'node:assert/strict';import {writeFile,mkdir} from 'node:fs/promises';
 import {connect} from './cdp.mjs';import {chooseAirportPractice} from './airport-selection.mjs';
-const url=process.argv[2]||'http://127.0.0.1:18941/',b=await connect(url,1280,800),report={url,samples:[]};await mkdir('qa/hongkong',{recursive:true});
+const url=process.argv[2]||'http://127.0.0.1:18941/',b=await connect(url,1280,800),report={url,samples:[]};await mkdir(`${output}`,{recursive:true});
 const settle=()=>b.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');
 const tap=async(code,key)=>{await b.key(code,key);await b.key(code,key,'keyUp');};
 async function click(selector){await b.evaluate(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({block:'nearest'})`);await settle();await b.click(selector);}
@@ -15,11 +17,11 @@ async function sample(id,{start=false}={}){
  const at=performance.now(),eventsAt=b.events.length;await choose(id);await b.waitFor('!!document.querySelector(".flight-card .primary-button")&&!document.querySelector(".flight-card .primary-button").disabled',60000);
  const readyMs=performance.now()-at,layout=id.startsWith('hongkong-2010')?'vhhh/2010-v2':'vhhh/modern-v2';
  assert.equal(await b.evaluate('window.__flightSim.snapshot().airportLayout.layoutId'),layout);
- await click('[data-view-mode="exterior"]');await click('.flight-card .primary-button');await b.waitFor('!!document.querySelector(".skip-intro")',15000);await tap('KeyP','p');await b.screenshot(`qa/hongkong/${report.samples.length}-${layout.split('/')[1]}-intro.png`);
+ await click('[data-view-mode="exterior"]');await click('.flight-card .primary-button');await b.waitFor('!!document.querySelector(".skip-intro")',15000);await tap('KeyP','p');await b.screenshot(`${output}/${report.samples.length}-${layout.split('/')[1]}-intro.png`);
  if(await b.evaluate('!!document.querySelector(".skip-intro")'))await click('.skip-intro');if(!await b.evaluate('window.__flightSim.snapshot().playing'))await tap('KeyP','p');await b.waitFor('window.__flightSim.snapshot().time>.1',15000);if(await b.evaluate('window.__flightSim.snapshot().playing'))await tap('KeyP','p');await settle();
  const value=await b.evaluate('({state:window.__flightSim.snapshot(),stats:window.__flightSim.stats(),audio:window.__flightSim.audioStats(),missing:window.__flightSim.missingTranslations(),text:document.body.innerText,source:document.querySelector(".airport-attribution")?.href,sourceText:document.querySelector(".airport-attribution")?.textContent})');
  report.pendingSample={id,readyMs,stats:value.stats};assert(readyMs<60000,'Selected layout must become ready within the frozen 60 s budget');assert.equal(value.stats.city.layoutId,layout);assert.equal(value.stats.city.manifestHash,value.state.airportLayout.manifestHash);assert(value.stats.calls<150);assert(value.stats.city.gpuBytes<64*1024*1024);assert(value.stats.city.sourceBytes<2*1024*1024);assert.deepEqual(value.missing,[]);
- console.log(JSON.stringify({phase:'ready',id,readyMs,calls:value.stats.calls,city:value.stats.city}));await writeFile('qa/hongkong/ui-report.json',JSON.stringify(report,null,2));
+ console.log(JSON.stringify({phase:'ready',id,readyMs,calls:value.stats.calls,city:value.stats.city}));await writeFile(`${output}/ui-report.json`,JSON.stringify(report,null,2));
  if(await b.evaluate('document.documentElement.lang==="en"'))assert(!/\p{Script=Han}/u.test(value.text));
  const sourceResponse=await fetch(value.source);assert(sourceResponse.ok);assert.equal((await sourceResponse.json()).layoutId,layout);
  assert.match(value.sourceText,layout.startsWith('vhhh/2010-')?/2010.*(?:two runways|双跑道)/:/Modern.*three runways|现代.*三跑道/,'Visible era attribution must match the actual v2 layout');
@@ -27,10 +29,10 @@ async function sample(id,{start=false}={}){
  const requests=b.events.slice(eventsAt).filter(e=>e.method==='Network.requestWillBeSent'&&e.params.request.url.includes('/assets/cities/hongkong/')).map(e=>e.params.request.url);assert(requests.length>0);assert(requests.every(path=>new URL(path).origin===new URL(url).origin&&(!path.includes('/2010-v2/')||layout==='vhhh/2010-v2')&&(!path.includes('/modern-v2/')||layout==='vhhh/modern-v2')));
  // Observe real playing frames at the default stand/approach view. GPU bytes
  // remain the loader's full geometry/texture estimate, not hardware telemetry.
- await tap('KeyP','p');const frames=await b.evaluate(`new Promise(resolve=>{const deltas=[],calls=[];let last;function sample(now){if(last!==undefined){deltas.push(now-last);calls.push(window.__flightSim.stats().calls);}last=now;if(deltas.length<60)requestAnimationFrame(sample);else{const sorted=[...deltas].sort((a,b)=>a-b);resolve({count:deltas.length,meanMs:deltas.reduce((a,b)=>a+b,0)/deltas.length,p50Ms:sorted[30],p95Ms:sorted[57],maxMs:sorted.at(-1),minCalls:Math.min(...calls),maxCalls:Math.max(...calls),playing:window.__flightSim.snapshot().playing});}}requestAnimationFrame(sample);})`);report.pendingSample.frames=frames;await writeFile('qa/hongkong/ui-report.json',JSON.stringify(report,null,2));assert(frames.playing);assert(frames.maxCalls<150,`Running-frame draw calls ${frames.maxCalls} exceed the frozen budget`);await tap('KeyP','p');
+ await tap('KeyP','p');const frames=await b.evaluate(`new Promise(resolve=>{const deltas=[],calls=[];let last;function sample(now){if(last!==undefined){deltas.push(now-last);calls.push(window.__flightSim.stats().calls);}last=now;if(deltas.length<60)requestAnimationFrame(sample);else{const sorted=[...deltas].sort((a,b)=>a-b);resolve({count:deltas.length,meanMs:deltas.reduce((a,b)=>a+b,0)/deltas.length,p50Ms:sorted[30],p95Ms:sorted[57],maxMs:sorted.at(-1),minCalls:Math.min(...calls),maxCalls:Math.max(...calls),playing:window.__flightSim.snapshot().playing});}}requestAnimationFrame(sample);})`);report.pendingSample.frames=frames;await writeFile(`${output}/ui-report.json`,JSON.stringify(report,null,2));assert(frames.playing);assert(frames.maxCalls<150,`Running-frame draw calls ${frames.maxCalls} exceed the frozen budget`);await tap('KeyP','p');
  const resourceEntries=await b.evaluate(`performance.getEntriesByType('resource').map(r=>({url:r.name,encodedBodyBytes:r.encodedBodySize,transferBytes:r.transferSize,durationMs:r.duration}))`);
  const metrics=await b.send('Performance.getMetrics');report.samples.push({id,layout,readyMs,stats:value.stats,audio:value.audio,requests,frames,resourceEntries,networkFinishedBytes:b.events.filter(e=>e.method==='Network.loadingFinished').reduce((n,e)=>n+e.params.encodedDataLength,0),frameEndStats:await b.evaluate('window.__flightSim.stats()'),metrics:metrics.metrics});if(report.coldCache&&report.samples.length<=2){assert.equal(value.stats.city.restoredTiles,0);assert(value.stats.city.cache.misses>0);}if(report.coldCache&&report.samples.length===3)assert(value.stats.city.restoredTiles>0);
- await b.screenshot(`qa/hongkong/${report.samples.length}-${layout.split('/')[1]}-exterior.png`);
+ await b.screenshot(`${output}/${report.samples.length}-${layout.split('/')[1]}-exterior.png`);
  if(start)await tap('KeyP','p');
 }
 try{
@@ -44,7 +46,7 @@ try{
  await sample('hongkong-takeoff');await sample('hongkong-2010-v1-takeoff');await sample('hongkong-takeoff');
  // Ordinary practice preserves the single HKG airport and offers all six ends.
  await click('.level-menu-button');await chooseAirportPractice(b,'hongkong-landing');await b.waitFor('!!document.querySelector(".flight-card .primary-button")&&!document.querySelector(".flight-card .primary-button").disabled',60000);
- await click('.language-switch');await b.screenshot('qa/hongkong/modern-briefing-zh.png');await click('.language-switch');
+ await click('.language-switch');await b.screenshot(`${output}/modern-briefing-zh.png`);await click('.language-switch');
  await click('.level-menu-button');await sample('hongkong-2010-v1-landing');
  report.errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||e.method==='Runtime.consoleAPICalled'&&e.params.type==='error'||e.method==='Log.entryAdded'&&e.params.entry.level==='error');assert.deepEqual(report.errors,[]);console.log(JSON.stringify(report.samples.map(s=>({id:s.id,readyMs:s.readyMs,city:s.stats.city,calls:s.stats.calls})),null,2));
-}catch(error){report.failure=error.message;report.events=b.events.slice(-80);await b.screenshot('qa/hongkong/ui-failure.png').catch(()=>{});throw error;}finally{await writeFile('qa/hongkong/ui-report.json',JSON.stringify(report,null,2));await b.close();}
+}catch(error){report.failure=error.message;report.events=b.events.slice(-80);await b.screenshot(`${output}/ui-failure.png`).catch(()=>{});throw error;}finally{await writeFile(`${output}/ui-report.json`,JSON.stringify(report,null,2));await b.close();}

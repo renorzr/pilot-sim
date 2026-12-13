@@ -50,14 +50,16 @@ other airports. Attribution: © OpenStreetMap contributors, ODbL-1.0.
 Optional authoring commands (normal checkout/test/build uses bundled outputs):
 
 ```sh
-python ops/fetch-shuangliu-city.py
-python ops/build-shuangliu-airport.py
-PILOT_TAXI_AIRPORT=shuangliu node ops/build-arrival-taxi.mjs
-python ops/build-shuangliu-imagery.py
-python ops/build-shuangliu-city.py
-node ops/pack-city-buildings.mjs /tmp/pilot-shuangliu-city/buildings.jsonl shuangliu 1
-python ops/build-airport-traffic.py --airport shuangliu --pbf qa/8633/source/sichuan.osm.pbf
-python ops/build-airport-traffic.py --airport shuangliu --regional --pbf qa/8633/source/sichuan.osm.pbf
+node ops/qa/run.mjs run -- sh -ec '
+  python3 ops/fetch-shuangliu-city.py
+  python3 ops/build-shuangliu-airport.py
+  PILOT_TAXI_AIRPORT=shuangliu node ops/build-arrival-taxi.mjs
+  python3 ops/build-shuangliu-imagery.py
+  python3 ops/build-shuangliu-city.py
+  node ops/pack-city-buildings.mjs "$PILOT_QA_RUN_DIR/shuangliu-city/buildings.jsonl" shuangliu 1
+  python3 ops/build-airport-traffic.py --airport shuangliu
+  python3 ops/build-airport-traffic.py --airport shuangliu --regional
+'
 python ops/prepare-shuangliu-radio.py
 node ops/compose-radio-phrase-recipes.mjs qa/shuangliu/radio/recipes.json
 node ops/finalize-shuangliu-radio.mjs

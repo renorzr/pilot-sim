@@ -181,10 +181,11 @@ Quiet reporting does not suppress durations or failed assertions.
 
 ## Artifacts, measurements and reproduction
 
-Each invocation writes `qa/testing/runs/<timestamp>/report.json`, stage logs,
+Each invocation writes `qa/runs/<runId>/report.json`, stage logs,
 peak child RSS, `tests-cases.json` (all cases and whole-file durations including
 startup/preparation), and worker-specific scene preparation/hit counts. Override
-with `--report-dir ../qa/testing/NAME` when using npm in `game`. Inputs and
+with `--report-dir ../qa/runs/NAME` when using npm in `game`. Choose a fresh name
+for each run. Use `--resume-from` to read the prior checkpoint into a new run. Inputs and
 credentials are not dumped into reports.
 
 The release outputs are `game/dist/oss/` and `game/dist/pages/`, each with
@@ -194,7 +195,7 @@ Workbench deployment configuration is changed. CI uploads the OSS artifact
 before the independent publishing job and uploads only the Pages client for
 Pages. The two builds cannot overwrite each other's verified output.
 
-For a benchmark, make dedicated source snapshots under `qa/testing/`; install
+For a benchmark, make dedicated Git checkouts under `qa/testing/`; install
 from their own lockfiles. Never use a live `public/` tree. The benchmark refuses
 the current source root and checks existing locked bytes before resetting its
 own materialized paths/cache:

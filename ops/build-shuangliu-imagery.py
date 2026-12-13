@@ -5,7 +5,8 @@ import numpy as np,rasterio
 from rasterio.warp import reproject,Resampling
 from rasterio.transform import from_bounds
 from PIL import Image
-ROOT=pathlib.Path(__file__).resolve().parents[1];CACHE=pathlib.Path('/tmp/pilot-shuangliu-city');DEST=ROOT/'public/assets/cities/shuangliu';DEST.mkdir(parents=True,exist_ok=True)
+from qa_sources import batch_path
+ROOT=pathlib.Path(__file__).resolve().parents[1];CACHE=batch_path('shuangliu-city');DEST=ROOT/'public/assets/cities/shuangliu';DEST.mkdir(parents=True,exist_ok=True)
 airport=json.loads((ROOT/'game/src/airports/data/shuangliu.json').read_text());ends=next(r['ends']for r in airport['runways']if any(e['id']=='02R'for e in r['ends']));a=next(e for e in ends if e['id']=='02R');b=next(e for e in ends if e['id']!='02R');east=6378137*math.pi/180*math.cos(math.radians(a['latitude']));north=6378137*math.pi/180;angle=math.atan2((b['longitude']-a['longitude'])*east,(b['latitude']-a['latitude'])*north);co,si=math.cos(angle),math.sin(angle)
 def unproject(x,z):return(a['longitude']+(x*co-z*si)/east,a['latitude']+(-x*si-z*co)/north)
 def bounds(x0,z0,x1,z1):

@@ -14,6 +14,7 @@ import math
 from pathlib import Path
 
 import osmium
+from qa_sources import batch_path, pinned_map
 from shapely.geometry import LineString, Polygon, Point
 from shapely.ops import unary_union
 
@@ -25,8 +26,8 @@ TAGS = ['highway', 'name', 'ref', 'oneway', 'lanes', 'lanes:forward', 'lanes:bac
 
 
 CONFIG = {
- 'pudong': ('17R', 'qa/shanghai/shanghai-261201.osm.pbf', 'right', '2026-12-01'),
- 'shuangliu': ('02R', 'qa/8633/source/sichuan.osm.pbf', 'right', '2026-11-30'),
+ 'pudong': ('17R', 'shanghai-261201.osm.pbf', 'right', '2026-12-01'),
+ 'shuangliu': ('02R', 'sichuan.osm.pbf', 'right', '2026-11-30'),
  'lax': ('25R', '/tmp/pilot-sim-lax-data/LosAngeles-2026-11-14.osm.pbf', 'right', '2026-11-14'),
  'xiaoshan': ('07', '/tmp/pilot-sim-xiaoshan-data/zhejiang-latest.osm.pbf', 'right', '2026-11-19'),
  'changi': ('02L', '/tmp/pilot-sim-changi-data/malaysia-singapore-brunei-261120.osm.pbf', 'left', '2026-11-20'),
@@ -47,7 +48,11 @@ def main():
     parser.add_argument('--reuse-regional-manifest', type=Path, help='Reuse identical immutable source tiles instead of copying them')
     args = parser.parse_args()
     runway_id, default_pbf, driving_side, snapshot = CONFIG[args.airport]
-    args.pbf = args.pbf or Path(default_pbf)
+    if args.pbf is None:
+        if args.airport in {'pudong', 'shuangliu'}:
+            args.pbf = pinned_map(default_pbf, batch_path('traffic'))
+        else:
+            args.pbf = Path(default_pbf)
     args.output = args.output or ROOT / f'public/assets/cities/{args.airport}/traffic-v1.json'
     radius = 50000 if args.regional else args.radius
     airport = json.loads((ROOT / f'game/src/airports/data/{args.airport}.json').read_text())

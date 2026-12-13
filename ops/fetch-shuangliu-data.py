@@ -4,7 +4,8 @@ Authoring only; runtime never downloads source data. Python Pillow required.
 """
 import pathlib,json,urllib.request,urllib.parse,csv,io,math,concurrent.futures,hashlib,datetime
 from PIL import Image
-ROOT=pathlib.Path(__file__).resolve().parents[1];CACHE=ROOT/'qa/8633/source';CACHE.mkdir(parents=True,exist_ok=True)
+from qa_sources import batch_path, pinned_map
+ROOT=pathlib.Path(__file__).resolve().parents[1];CACHE=batch_path('shuangliu-source')
 def get(url,name):
  p=CACHE/name
  if p.exists():return p.read_bytes()
@@ -44,7 +45,7 @@ def osm():
  else:
   # Source API unavailable: use the identical OSM objects from a local PBF.
   import osmium
-  pbf=CACHE/'sichuan.osm.pbf'
+  pbf=pinned_map('sichuan.osm.pbf', CACHE)
   if not pbf.exists():
    get('https://download.geofabrik.de/asia/china/sichuan-latest.osm.pbf','sichuan.osm.pbf')
   elements=[]

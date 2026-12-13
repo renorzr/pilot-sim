@@ -5,7 +5,8 @@ Uncertain boundaries retain the same complete performance, never another actor.
 import difflib,hashlib,json,pathlib,re,subprocess,wave
 import numpy as np
 from faster_whisper import WhisperModel
-ROOT=pathlib.Path(__file__).resolve().parents[1];WORK=ROOT/'qa/radio-production';OUT=ROOT/'public/assets/radio/phrases/v1';OUT.mkdir(parents=True,exist_ok=True);RATE=24000
+from qa_sources import batch_path, read_review_input
+ROOT=pathlib.Path(__file__).resolve().parents[1];WORK=batch_path('radio-production');OUT=ROOT/'public/assets/radio/phrases/v1';OUT.mkdir(parents=True,exist_ok=True);RATE=24000
 def identity(value):return hashlib.sha256(json.dumps(value,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()).hexdigest()
 def normalized(text,language=None):
  language=language or('zh'if re.search(r'[\u4e00-\u9fff]',text)else'en')
@@ -26,6 +27,8 @@ class Author:
  def words(self,item,x,model):
   cache=WORK/(item['sha256']+'-'+model+'-alignment.json')
   if cache.exists():return json.loads(cache.read_text())
+  pinned=read_review_input(cache.name)
+  if pinned is not None:return pinned
   if model not in self.models:self.models[model]=WhisperModel(model,device='cpu',compute_type='int8',cpu_threads=2)
   # Decode through FFmpeg above; the model receives 16 kHz PCM directly.
   data=subprocess.check_output(['ffmpeg','-v','error','-threads','1','-i',str(ROOT/'public'/item['file']),'-ar','16000','-ac','1','-f','f32le','-'])
@@ -71,7 +74,7 @@ class Author:
    self.library[key]={'file':'assets/radio/phrases/v1/'+name,'sha256':digest,'text':text,'language':item['language'],'actor':item['actor'],'role':item['role'],'duration':len(data)/RATE,'frames':len(data),'bytes':44+len(raw),'peak':float(np.max(np.abs(data))),'rms':float(np.sqrt(np.mean(data**2))),'source':{'file':item['file'],'sha256':item['sha256'],'clip':item['clip'],'start':a,'end':b}}
   print('CUT',self.count,item['language'],item['actor'],item['clip'],'phrases',len(self.library),flush=True)
 def main():
- source=json.loads((WORK/'sources.json').read_text());author=Author();canonical={};records=[]
+ source=json.loads((WORK/'sources.json').read_text());retained=json.loads((WORK/'retained-clips.json').read_text());author=Author();canonical={};records=[]
  for item in source:
   item['parts']=parts(item['text']);item['keys']=[phrase_key(item,p)for p in item['parts']];key=(item['language'],item['actor'],item['role'],normalized(item['text']));canonical.setdefault(key,item);records.append(item)
  existing=ROOT/'game/src/comms/phrase-catalogue.json'
@@ -80,6 +83,12 @@ def main():
   for key,entry in prior['phrases'].items():
    path=ROOT/'public'/entry['file']
    if key in expectedKeys and(entry['source']['sha256']in sourceHashes or entry['source'].get('approval'))and path.exists()and hashlib.sha256(path.read_bytes()).hexdigest()==entry['sha256']:author.library[key]=entry
+  for key,clip in retained.items():
+   if prior['clips'].get(key)!=clip:raise ValueError('Retained recipe changed: '+key)
+   for part in clip['parts']:
+    phrase=prior['phrases'][part];path=ROOT/'public'/phrase['file']
+    if hashlib.sha256(path.read_bytes()).hexdigest()!=phrase['sha256']:raise ValueError('Retained phrase changed: '+part)
+    author.library[part]=phrase
   print('REUSE',len(author.library),'verified existing phrases',flush=True)
  pending=list(canonical.values())
  while pending:
@@ -93,7 +102,7 @@ def main():
   if all(k in author.library for k in item['keys']):continue
   if len(item['parts'])<2:continue
   author.extract(item)
- clips={};assembled=0
+ clips=dict(retained);assembled=len(retained)
  for item in records:
   key=item['language']+':'+item['actor']+':'+item['clip'];canonicalItem=canonical[(item['language'],item['actor'],item['role'],normalized(item['text']))]
   group=item.get('group',next((p for p in ['lga','lax','jfk','daxing','kansai','changi','xiaoshan','ground','airline']if item['clip'].startswith(p+'-')),'training'))

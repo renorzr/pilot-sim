@@ -1,3 +1,4 @@
+import {batchOutput, projectRoot} from '../../ops/qa/run.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
@@ -86,7 +87,7 @@ test('suspension, contact events and damage survive checkpoints and optional rep
  delete r.segments[0].runwayContactChannelVersion;assert.equal(r.sample(0,.1).runwayContact,undefined);
  const d=structuredClone(aircraftDefinition(s));d.geometry.runwayContact.groups[0].radius=0;assert.throws(()=>validateAircraftDefinition(d));
 });
-test.after(async()=>{await mkdir(new URL('../../qa/runway-contact/',import.meta.url),{recursive:true});await writeFile(new URL('../../qa/runway-contact/physics.json',import.meta.url),JSON.stringify(evidence,null,2));});
+test.after(async()=>{if(!process.env.PILOT_QA_RUN_DIR)return;const evidence=await batchOutput(projectRoot,'runway-contact');await mkdir(evidence,{recursive:true});await writeFile(evidence+'/physics.json',JSON.stringify(evidence,null,2));});
 
 
 test('historical crossing runway slabs share the rendered airport platform without a collision step',()=>{

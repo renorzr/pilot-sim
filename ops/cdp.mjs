@@ -1,7 +1,7 @@
 import { mkdir,writeFile } from 'node:fs/promises';
 const CDP_ENDPOINT=process.env.PILOT_CDP_URL||'http://127.0.0.1:19333';
 export async function connect(url='http://127.0.0.1:18083/', width=1586, height=992,existingTarget=null) {
- await mkdir(new URL('../qa/',import.meta.url),{recursive:true});
+ if(!process.env.PILOT_QA_RUN_DIR) await mkdir(new URL('../qa/',import.meta.url),{recursive:true});
  const target=existingTarget?(await(await fetch(CDP_ENDPOINT+'/json/list')).json()).find(t=>t.id===existingTarget):await (await fetch(CDP_ENDPOINT+'/json/new?about:blank',{method:'PUT'})).json();if(!target)throw new Error('Browser target missing');
  const ws=new WebSocket(target.webSocketDebuggerUrl), pending=new Map(), events=[];let id=0;
  await new Promise((resolve,reject)=>{ws.onopen=resolve;ws.onerror=reject;});

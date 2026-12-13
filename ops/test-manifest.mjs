@@ -459,7 +459,7 @@ export const testFiles = [
 ];
 export const quickFiles = ['game/tests/urls.test.mjs','game/tests/frame-loop.test.mjs','game/tests/time-acceleration.test.mjs','game/tests/asset-store.test.mjs','ops/tests/test-orchestration.test.mjs','game/tests/integrated-fixtures.test.mjs'];
 export const domains = ['flight','comms','aircraft','scenery','history','presentation','tooling','hosting'];
-export const toolingFiles=['ops/tests/test-orchestration.test.mjs','ops/tests/publish-oss-site.test.mjs','game/tests/integrated-fixtures.test.mjs'];
+export const toolingFiles=['ops/tests/test-orchestration.test.mjs','ops/tests/qa-output-scope.test.mjs','ops/tests/qa-history-cleanup.test.mjs','ops/tests/publish-oss-site.test.mjs','game/tests/integrated-fixtures.test.mjs'];
 export const siteFile='game/tests/sites-worker.test.mjs';
 export const allSuiteFiles=[...new Set([...testFiles.map(t=>t.file),...toolingFiles,siteFile])];
 export const sourceInputs=['game/src','game/tests','game/worker','game/.openai','game/vite.config.mjs','game/scripts','game/package.json','game/package-lock.json','ops','public/assets','.github','LICENSES','game/.env','game/.env.local','game/.env.production','game/.env.production.local'];

@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+import {evidenceDirectory, previousEvidenceDirectory} from './qa/run.mjs';
+const resumeRun = process.env.PILOT_QA_RESUME_RUN;
+const output = await evidenceDirectory('check-hongkong-flight-ui', 'hongkong', {resume: resumeRun});
 // Read-only frame observations drive trusted CDP keyboard/pointer input.
 // Input acknowledgements can wait behind software GPU frames. Queue events in
 // wire order instead of holding a stale control while waiting for each ACK.
@@ -6,6 +9,7 @@ import assert from 'node:assert/strict';import {writeFile,readFile} from 'node:f
 import {connect} from './cdp.mjs';import {chooseAirportPractice,chooseMapAirport} from './airport-selection.mjs';
 import {pilotInput} from '../game/tests/pilot.mjs';import {groundPilot} from '../game/tests/ground-pilot.mjs';import {groundRoute} from '../game/src/missions/ground.js';
 const resumeTarget=process.argv[4]||null;
+const previousOutput = resumeTarget ? await previousEvidenceDirectory(resumeRun, 'hongkong') : null;
 const url=process.argv[2]||'http://127.0.0.1:18941/',levelId=process.argv[3]||'hongkong-landing',b=await connect(url,844,520,resumeTarget),report={url,levelId,driverVersion:'lineup-capture-v11',controlPath:'Trusted CDP keyboard and pointer input; read-only frame snapshots; AP1 through the actual keyboard for approach, manual below 200 ft; real rendering at 844 x 520, DPR 0.5; performance acceptance separately uses 1280 x 800, DPR 1',samples:[]},held=new Set(),pending=new Set();
 const pause=ms=>new Promise(r=>setTimeout(r,ms));let inputError=null,pointerDown=false,fastDown=false,lastLog=0,previousStage='',pad,fast,leverBounds,lastLever=-1,lastLeverMax=-1;
 function send(method,params){const issued=performance.now(),p=b.send(method,params);pending.add(p);p.then(()=>{if(method.startsWith('Input.')){const seconds=(performance.now()-issued)/1000,m=report.inputLatency??={count:0,totalSeconds:0,maxSeconds:0,over250ms:0};m.count++;m.totalSeconds+=seconds;m.maxSeconds=Math.max(m.maxSeconds,seconds);if(seconds>.25)m.over250ms++;}},()=>{});p.catch(e=>{inputError=e;}).finally(()=>pending.delete(p));}
@@ -43,7 +47,7 @@ function touch(s,pitch,roll,wantFast){
 }
 try{
  await b.send('Emulation.setDeviceMetricsOverride',{width:844,height:520,deviceScaleFactor:.5,mobile:false});await b.send('Network.enable');await b.send('Network.setBlockedURLs',{urls:['https://*']});await b.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});
- if(resumeTarget){const previous=JSON.parse(await readFile(`qa/hongkong/${levelId}-browser-flight.json`,'utf8'));report.samples=previous.samples;report.runtimeModules=previous.runtimeModules;report.stageRetries=previous.stageRetries||[];report.inputLatency=previous.inputLatency;report.resumedFrom=resumeTarget;report.driverVersion='lineup-capture-v11';const state=await b.evaluate('window.__flightSim.snapshot()');assert.equal(state.levelId,levelId);assert(!state.result);if(state.playing)await tap('KeyP','p');}
+ if(resumeTarget){const previous=JSON.parse(await readFile(`${previousOutput}/${levelId}-browser-flight.json`,'utf8'));report.samples=previous.samples;report.runtimeModules=previous.runtimeModules;report.stageRetries=previous.stageRetries||[];report.inputLatency=previous.inputLatency;report.resumedFrom=resumeTarget;report.driverVersion='lineup-capture-v11';const state=await b.evaluate('window.__flightSim.snapshot()');assert.equal(state.levelId,levelId);assert(!state.result);if(state.playing)await tap('KeyP','p');}
  else{
  await b.waitFor('!!window.__flightSim&&!!document.querySelector(".stage-tabs")',60000);if(await b.evaluate('document.documentElement.lang!=="en"'))await click('.language-switch');
  if(levelId.startsWith('hongkong-2010')){await click('[data-stage-id="history"]');await click(`[data-level-id="${levelId}"]`);await click('.enter-level');}else{
@@ -118,12 +122,12 @@ try{
   // Preparation/frozen ground states clear actual pointer capture in the app.
   if((stage!==previousStage||ground&&Math.abs(roll)>.3&&Math.abs(s.stickRoll)<.001)&&pointerDown){send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});pointerDown=fastDown=false;}
   touch(s,pitch,roll,ground?false:s.airborne&&height>1100&&Math.abs(s.roll)<.1&&Math.abs(roll)<.08&&Math.abs(pitch)<.1);
-  if(stage!==previousStage||Date.now()-lastLog>1000){const sample={wallSeconds:(Date.now()-started)/1000,time:s.time,x:s.x,y:s.y,z:s.z,yaw:s.yaw,pitch:s.pitch,roll:s.roll,speed:s.airData.groundSpeed,stage,flaps:s.flaps,gear:s.gear,throttle:s.throttle,control:{pitch,roll,wantFast:fastDown,actualRoll:s.stickRoll,actualSteering:s.ground?.steering},rate:s.timeScale,gates:s.gates,pendingInputAcks:pending.size};report.samples.push(sample);console.log(JSON.stringify(sample));previousStage=stage;lastLog=Date.now();await writeFile(`qa/hongkong/${levelId}-browser-flight.json`,JSON.stringify(report,null,2));}
+  if(stage!==previousStage||Date.now()-lastLog>1000){const sample={wallSeconds:(Date.now()-started)/1000,time:s.time,x:s.x,y:s.y,z:s.z,yaw:s.yaw,pitch:s.pitch,roll:s.roll,speed:s.airData.groundSpeed,stage,flaps:s.flaps,gear:s.gear,throttle:s.throttle,control:{pitch,roll,wantFast:fastDown,actualRoll:s.stickRoll,actualSteering:s.ground?.steering},rate:s.timeScale,gates:s.gates,pendingInputAcks:pending.size};report.samples.push(sample);console.log(JSON.stringify(sample));previousStage=stage;lastLog=Date.now();await writeFile(`${output}/${levelId}-browser-flight.json`,JSON.stringify(report,null,2));}
  }
  await b.evaluate('window.hongkongQAObserving=false');send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});for(const code of [...held])key(code,false);await Promise.allSettled([...pending]);
  assert(report.final?.result?.levelCleared,JSON.stringify({result:report.final?.result,impact:report.final?.impact,last:report.samples.at(-1)}));assert(!report.final.impact);
  if(report.final.mode==='landing'){assert(report.final.landed&&report.final.touchdown);assert(report.final.gates.length===2&&report.final.gates.every(g=>g.passed&&!g.preset));}else{assert(report.final.ground?.heldShort&&report.final.ground.lineupComplete&&report.final.ground.takeoffCleared);assert(!report.final.ground.skipped);}
- report.stats=await b.evaluate('window.__flightSim.stats()');report.audio=await b.evaluate('window.__flightSim.audioStats()');await b.screenshot(`qa/hongkong/${levelId}-browser-result.png`);
+ report.stats=await b.evaluate('window.__flightSim.stats()');report.audio=await b.evaluate('window.__flightSim.audioStats()');await b.screenshot(`${output}/${levelId}-browser-result.png`);
  report.errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||e.method==='Runtime.consoleAPICalled'&&e.params.type==='error'||e.method==='Log.entryAdded'&&e.params.entry.level==='error');assert.deepEqual(report.errors,[]);console.log('Browser physical flight passed:',levelId);
-}catch(error){report.failure=error.message;report.current=await b.evaluate('window.__flightSim?.snapshot()').catch(()=>null);await b.screenshot(`qa/hongkong/${levelId}-browser-failure.png`).catch(()=>{});throw error;}
-finally{await writeFile(`qa/hongkong/${levelId}-browser-flight.json`,JSON.stringify(report,null,2));await b.close();}
+}catch(error){report.failure=error.message;report.current=await b.evaluate('window.__flightSim?.snapshot()').catch(()=>null);await b.screenshot(`${output}/${levelId}-browser-failure.png`).catch(()=>{});throw error;}
+finally{await writeFile(`${output}/${levelId}-browser-flight.json`,JSON.stringify(report,null,2));await b.close();}

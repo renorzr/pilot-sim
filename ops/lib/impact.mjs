@@ -41,6 +41,12 @@ export async function selectImpact(root,{base,files,paths}={}){
   if(/^public\/assets\/hongkong-review-v\d+\/|^ops\/(?:build|check)-hongkong-gallery\.mjs$/.test(path)&&flightChecks.includes('ops/check-hongkong-gallery.mjs')){
    checks.add('ops/check-hongkong-gallery.mjs');continue;
   }
+  if(/^ops\/qa\/(?:run\.mjs|policy\.json)$/.test(path)){
+   selected.add('ops/tests/qa-output-scope.test.mjs');continue;
+  }
+  if(/^ops\/qa\/(?:cleanup-history\.(?:mjs|py)|inventory\.mjs)$/.test(path)){
+   selected.add('ops/tests/qa-history-cleanup.test.mjs');continue;
+  }
   if(allSuiteFiles.includes(path)&&path!==siteFile){selected.add(path);continue;}
   if(/^ops\/(?:run-checks|lib\/(?:impact|select-tests|run-test-files|timing-reporter|check-context))\.mjs$/.test(path)){
    selected.add('ops/tests/test-orchestration.test.mjs');continue;

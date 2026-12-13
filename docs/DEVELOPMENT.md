@@ -130,10 +130,11 @@ and stays outside `public/`; use mode 700 for the directory and 600 for the file
 Read it locally when Fish access is needed; never print or copy it into logs,
 tracked files or browser assets. Explicit `--fish-stdin` remains available for
 stdin input and takes precedence over the file. New Fish requests use the free tier; approved files and cached takes
-are reused. It stages the complete manifest/audio under `qa/radio-cast/`. Next run
-`ops/generate-pilot-clean.py` with the same local-file credential convention:
-it reuses original Chinese takes and exports unfiltered pilot variants and
-`qa/radio-climb/english-pilot-clean.json`. Runtime uses those pilot sources in
+are reused. It stages the complete manifest/audio under `qa/radio-cast/`. Generate the dry variants with
+`node ops/qa/run.mjs run -- python3 ops/generate-pilot-clean.py` using the
+same credential convention. The script reads the pinned cast originals and
+writes the dry pilot variants and `radio-climb/english-pilot-clean.json`
+inside the new batch. Runtime uses those pilot sources in
 both views, switching the Web Audio dry/VHF gain paths without reloading media.
 ATC stays filtered and selects the saved controller for the active airport.
 Publish all content-addressed media before replacing the source manifest and
@@ -196,6 +197,9 @@ VITE_BASE_PATH=/pilot-sim/ npm --prefix game run build
 With no `VITE_BASE_PATH`, local development and ordinary root-hosted builds
 use `/`. After forking, enable Pages with GitHub Actions; the workflow reads
 the new site's base path rather than requiring a hardcoded account URL.
+
+See [QA maintenance](QA-MAINTENANCE.md) for run directories, authoring inputs
+and inspection of legacy evidence.
 
 ## Optional local static-service deployment
 

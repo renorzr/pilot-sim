@@ -1,8 +1,9 @@
+import {evidenceDirectory} from './qa/run.mjs';
 // Production application smoke check; only actual menu and keyboard input.
 import assert from 'node:assert/strict';
-import {mkdir,writeFile} from 'node:fs/promises';
+import {writeFile} from 'node:fs/promises';
 import {connect} from './cdp.mjs';
-const url=process.argv[2]||'http://127.0.0.1:18128/',out='qa/runway-contact/application';await mkdir(out,{recursive:true});const b=await connect('about:blank',1000,600),report={url,rendering:true,logs:[],captureTimings:[]},sleep=ms=>new Promise(r=>setTimeout(r,ms)),snap=()=>b.evaluate('window.__flightSim.snapshot()'),tap=async(code,key)=>{await b.key(code,key);await b.key(code,key,'keyUp');};
+const url=process.argv[2]||'http://127.0.0.1:18128/',out=await evidenceDirectory('runway-contact-app','runway-contact/application');const b=await connect('about:blank',1000,600),report={url,rendering:true,logs:[],captureTimings:[]},sleep=ms=>new Promise(r=>setTimeout(r,ms)),snap=()=>b.evaluate('window.__flightSim.snapshot()'),tap=async(code,key)=>{await b.key(code,key);await b.key(code,key,'keyUp');};
 let liftoffCapture=null;
 try{
  await b.send('Emulation.setDeviceMetricsOverride',{width:1000,height:600,deviceScaleFactor:.35,mobile:false});await b.send('Network.enable');await b.send('Page.navigate',{url});

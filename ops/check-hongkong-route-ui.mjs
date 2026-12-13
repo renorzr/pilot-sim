@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+import {evidenceDirectory, previousEvidenceDirectory} from './qa/run.mjs';
+const resumeRun = process.env.PILOT_QA_RESUME_RUN;
+const output = await evidenceDirectory('check-hongkong-route-ui', 'hongkong', {resume: resumeRun});
 // Read-only frame observations drive trusted CDP keyboard/pointer input.
 // Input acknowledgements can wait behind software GPU frames. Queue events in
 // wire order instead of holding a stale control while waiting for each ACK.
@@ -6,6 +9,7 @@ import assert from 'node:assert/strict';import {writeFile,readFile} from 'node:f
 import {connect} from './cdp.mjs';import {chooseMapAirport} from './airport-selection.mjs';import {AIRPORTS} from '../game/src/airports/registry.js';import {getLevel} from '../game/src/missions/catalog.js';import {canSkipCruise} from '../game/src/missions/airline.js';import {canSkipTaxiIn} from '../game/src/missions/taxi-in.js';
 import {pilotInput} from '../game/tests/pilot.mjs';import {groundPilot} from '../game/tests/ground-pilot.mjs';import {groundRoute} from '../game/src/missions/ground.js';
 const resumeTarget=process.argv[5]||null;
+const previousOutput = resumeTarget ? await previousEvidenceDirectory(resumeRun, 'hongkong') : null;
 const fullArrival=process.env.PILOT_FULL_ARRIVAL==='1';
 const url=process.argv[2]||'http://127.0.0.1:18941/',levelId=process.argv[3]||'hkg-sin',reportId=levelId+(fullArrival?'-full-arrival':''),b=await connect(url,844,520,resumeTarget),report={url,levelId,fullArrival,driverVersion:'stopped-lever-adjustment-v13',controlPath:'Trusted CDP keyboard and pointer input; read-only frame snapshots; AP1 through the actual keyboard for approach, manual below 200 ft; real rendering at 844 x 520, DPR 0.5; performance acceptance separately uses 1280 x 800, DPR 1',samples:[]},held=new Set(),pending=new Set();const level=getLevel(levelId),selectedHongkongRunway=process.argv[4]||(levelId==='hkg-sin'?'07C':'07L');assert.equal(level?.kind,'airline');report.selectedHongkongRunway=selectedHongkongRunway;
 const pause=ms=>new Promise(r=>setTimeout(r,ms));let inputError=null,pointerDown=false,fastDown=false,lastLog=0,previousStage='',pad,fast,leverBounds,lastLever=-1,lastLeverMax=-1;
@@ -47,7 +51,7 @@ function touch(s,pitch,roll,wantFast){
 }
 try{
  await b.send('Emulation.setDeviceMetricsOverride',{width:844,height:520,deviceScaleFactor:.5,mobile:false});await b.send('Network.enable');await b.send('Network.setBlockedURLs',{urls:['https://*']});await b.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});
- if(resumeTarget){const previous=JSON.parse(await readFile(`qa/hongkong/${reportId}-browser-flight.json`,'utf8'));Object.assign(report,previous);report.resumedFrom=resumeTarget;report.driverVersion='stopped-lever-adjustment-v13';const state=await b.evaluate('window.__flightSim.snapshot()');assert.equal(state.levelId,levelId);assert(!state.result);if(state.playing)await tap('KeyP','p');}
+ if(resumeTarget){const previous=JSON.parse(await readFile(`${previousOutput}/${reportId}-browser-flight.json`,'utf8'));Object.assign(report,previous);report.resumedFrom=resumeTarget;report.driverVersion='stopped-lever-adjustment-v13';const state=await b.evaluate('window.__flightSim.snapshot()');assert.equal(state.levelId,levelId);assert(!state.result);if(state.playing)await tap('KeyP','p');}
  else{
  await b.waitFor('!!window.__flightSim&&!!document.querySelector(".stage-tabs")',60000);if(await b.evaluate('document.documentElement.lang!=="en"'))await click('.language-switch');
  await click('[data-stage-id="airline"]');await click('[data-route-slot="origin"]');await mapAirport(level.origin);await click('[data-route-slot="destination"]');await mapAirport(level.destination);
@@ -148,12 +152,12 @@ try{
    roll=Math.max(-.25,Math.min(.25,roll));
   }
   touch(s,pitch,roll,ground?false:s.airborne&&height>1100&&Math.abs(s.roll)<.1&&Math.abs(roll)<.08&&Math.abs(pitch)<.1);
-  if(stage!==previousStage||Date.now()-lastLog>5000){const sample={airportId:s.airportId,airlinePhase:s.airline.phase,wallSeconds:(Date.now()-started)/1000,time:s.time,x:s.x,y:s.y,z:s.z,yaw:s.yaw,pitch:s.pitch,roll:s.roll,speed:s.airData.groundSpeed,stage,flaps:s.flaps,gear:s.gear,throttle:s.throttle,brake:s.brake,control:{pitch,roll,brake:!!input.brake,wantFast:fastDown,actualRoll:s.stickRoll,actualSteering:s.ground?.steering},rate:s.timeScale,gates:s.gates,pendingInputAcks:pending.size};report.samples.push(sample);console.log(JSON.stringify(sample));previousStage=stage;lastLog=Date.now();await writeFile(`qa/hongkong/${reportId}-browser-flight.json`,JSON.stringify(report,null,2));}
+  if(stage!==previousStage||Date.now()-lastLog>5000){const sample={airportId:s.airportId,airlinePhase:s.airline.phase,wallSeconds:(Date.now()-started)/1000,time:s.time,x:s.x,y:s.y,z:s.z,yaw:s.yaw,pitch:s.pitch,roll:s.roll,speed:s.airData.groundSpeed,stage,flaps:s.flaps,gear:s.gear,throttle:s.throttle,brake:s.brake,control:{pitch,roll,brake:!!input.brake,wantFast:fastDown,actualRoll:s.stickRoll,actualSteering:s.ground?.steering},rate:s.timeScale,gates:s.gates,pendingInputAcks:pending.size};report.samples.push(sample);console.log(JSON.stringify(sample));previousStage=stage;lastLog=Date.now();await writeFile(`${output}/${reportId}-browser-flight.json`,JSON.stringify(report,null,2));}
  }
  await b.evaluate('window.hongkongQAObserving=false');send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});for(const code of [...held])key(code,false);await Promise.allSettled([...pending]);
  assert(report.final?.result?.levelCleared,JSON.stringify({result:report.final?.result,impact:report.final?.impact,last:report.samples.at(-1)}));assert(!report.final.impact);
  assert.equal(report.final.airportId.split('@')[0],level.destination);assert(report.final.airline.departureEvidence.takeoffCleared&&report.final.airline.landingEvidence.valid);assert(report.final.landed&&report.final.touchdown&&report.final.gates.every(g=>g.passed&&!g.preset));assert.equal(report.final.ground.stage,'parked');assert(report.labelledCruiseCut&&report.runwayVacated);if(fullArrival){assert(!report.labelledArrivalTaxiCut&&!report.final.ground.skipped);assert(report.final.ground.distance>4500,'full C7 to N24 physical ground travel');}
- report.stats=await b.evaluate('window.__flightSim.stats()');assert.deepEqual(await b.evaluate('window.__flightSim.missingTranslations()'),[]);if(level.destination==='hongkong'){assert.equal(report.final.airportLayout.layoutId,'vhhh/modern-v2');assert.equal(report.stats.city.manifestHash,report.final.airportLayout.manifestHash);}report.audio=await b.evaluate('window.__flightSim.audioStats()');await b.screenshot(`qa/hongkong/${reportId}-browser-result.png`);
+ report.stats=await b.evaluate('window.__flightSim.stats()');assert.deepEqual(await b.evaluate('window.__flightSim.missingTranslations()'),[]);if(level.destination==='hongkong'){assert.equal(report.final.airportLayout.layoutId,'vhhh/modern-v2');assert.equal(report.stats.city.manifestHash,report.final.airportLayout.manifestHash);}report.audio=await b.evaluate('window.__flightSim.audioStats()');await b.screenshot(`${output}/${reportId}-browser-result.png`);
  report.errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||e.method==='Runtime.consoleAPICalled'&&e.params.type==='error'||e.method==='Log.entryAdded'&&e.params.entry.level==='error');assert.deepEqual(report.errors,[]);console.log('Browser route passed:',levelId);
-}catch(error){report.failure=error.message;report.current=await b.evaluate('window.__flightSim?.snapshot()').catch(()=>null);await b.screenshot(`qa/hongkong/${reportId}-browser-failure.png`).catch(()=>{});throw error;}
-finally{await writeFile(`qa/hongkong/${reportId}-browser-flight.json`,JSON.stringify(report,null,2));await b.close();}
+}catch(error){report.failure=error.message;report.current=await b.evaluate('window.__flightSim?.snapshot()').catch(()=>null);await b.screenshot(`${output}/${reportId}-browser-failure.png`).catch(()=>{});throw error;}
+finally{await writeFile(`${output}/${reportId}-browser-flight.json`,JSON.stringify(report,null,2));await b.close();}

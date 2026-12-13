@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "inventory": {
+    "checkoutCommit": "1e222093e0f9416ebb2d65b085b9893f5ee15773",
+    "entries": 15166,
+    "allocatedBefore": 1434394624,
+    "allocatedAfter": 1434394624,
+    "releasedBytes": 0,
+    "categories": {
+      "possible-temporary-evidence": {
+        "files": 9887,
+        "bytes": 663473373,
+        "allocatedBytes": 684544000
+      },
+      "unclassified": {
+        "files": 1609,
+        "bytes": 222488539,
+        "allocatedBytes": 227217408
+      },
+      "legacy-code": {
+        "files": 290,
+        "bytes": 1152339,
+        "allocatedBytes": 1843200
+      },
+      "generated-build": {
+        "files": 141,
+        "bytes": 181330938,
+        "allocatedBytes": 181727232
+      },
+      "possible-original-source": {
+        "files": 1213,
+        "bytes": 166326635,
+        "allocatedBytes": 169730048
+      },
+      "migrated-authoring-input": {
+        "files": 2021,
+        "bytes": 159809952,
+        "allocatedBytes": 165457920
+      },
+      "protected-filesystem-entry": {
+        "files": 5,
+        "bytes": 505,
+        "allocatedBytes": 12288
+      }
+    }
+  },
+  "migrated": [
+    {
+      "from": "qa/us1549-v3/return-probe-config.mjs",
+      "to": "ops/qa/probe-us1549-return.mjs",
+      "kind": "reusable physical diagnostic"
+    },
+    {
+      "from": "qa/8633/source/sichuan.osm.pbf",
+      "to": "authoring/qa-sources/maps/sichuan.osm.pbf.part-*",
+      "kind": "pinned ODbL source"
+    },
+    {
+      "from": "qa/shanghai/shanghai-261201.osm.pbf",
+      "to": "authoring/qa-sources/maps/shanghai-261201.osm.pbf",
+      "kind": "pinned ODbL source"
+    },
+    {
+      "from": "qa/{fish-pilot-voices,fish-pilot-production,radio-cast,radio-climb}/raw and qa/radio-cast/pilot-voices.json",
+      "to": "authoring/qa-sources/radio/pilot-takes.tar.gz",
+      "kind": "cast manifest and selected original takes"
+    },
+    {
+      "from": "qa/radio-production/{review.json,*-alignment.json}",
+      "to": "authoring/qa-sources/radio/phrase-review.tar.gz",
+      "kind": "manual-review input and reusable source-keyed alignments"
+    },
+    {
+      "from": "qa/multi-runway-20261203/voice-audit.json",
+      "to": "ops/assets/runway-radio/approval.json",
+      "kind": "existing versioned approval replaces historical dependency"
+    },
+    {
+      "from": "qa/testing/runs and fixed Hong Kong and runway-contact evidence paths",
+      "to": "qa/runs/<runId>",
+      "kind": "generated evidence during operation"
+    }
+  ],
+  "retainedUntilReviewed": [
+    "Unique source materials and other takes beyond the migrated set",
+    "Unclassified files, backups, unpublished builds and externally referenced evidence",
+    "Unaccepted preview, active or resumable Ticket, current and rollback deployment",
+    "Legacy publication wrappers and historical diagnostics pending the authorized cleanup"
+  ],
+  "dryRun": {
+    "reviewedBytes": 32768,
+    "results": [
+      {
+        "path": "github-clean-build.log",
+        "candidateBytes": 4096
+      },
+      {
+        "path": "github-clean-flight.log",
+        "candidateBytes": 16384
+      },
+      {
+        "path": "github-clean-install.log",
+        "candidateBytes": 4096
+      },
+      {
+        "path": "github-clean-sites.log",
+        "candidateBytes": 4096
+      },
+      {
+        "path": "github-install.log",
+        "candidateBytes": 4096
+      }
+    ]
+  },
+  "cleanCheckoutValidation": {
+    "assetSource": "pinned radio/en and radio/pilots, materialized offline",
+    "runs": [
+      {
+        "id": "0b126574-9995-4d07-8dc3-d2f4891c1d1c",
+        "kind": "python3",
+        "status": "passed",
+        "files": 821
+      },
+      {
+        "id": "4078e448-6408-410f-b01a-8eec40a55209",
+        "kind": "us1549-return-probe",
+        "status": "passed",
+        "files": 1
+      },
+      {
+        "id": "80d07176-1365-423a-8871-7b9c1c547f7d",
+        "kind": "node",
+        "status": "passed",
+        "files": 2
+      }
+    ],
+    "exportedDialogue": 1243,
+    "preservedAssembledRecipes": 371
+  }
+}

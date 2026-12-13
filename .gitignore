@@ -2,7 +2,7 @@
 node_modules/
 dist/
 coverage/
-qa/
+/qa/
 __pycache__/
 *.py[cod]
 *.log

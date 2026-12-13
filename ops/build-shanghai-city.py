@@ -5,7 +5,8 @@ from PIL import Image
 from shapely.geometry import Polygon,Point,shape,box
 from shapely.ops import unary_union
 from building_heights import building_height, MAX_HEIGHT_METRES, MAX_BUILDING_LEVELS
-ROOT=pathlib.Path(__file__).resolve().parents[1];CACHE=ROOT/'qa/shanghai';OUT=ROOT/'public/assets/cities/pudong';OUT.mkdir(parents=True,exist_ok=True)
+from qa_sources import batch_path
+ROOT=pathlib.Path(__file__).resolve().parents[1];CACHE=batch_path('shanghai');OUT=ROOT/'public/assets/cities/pudong';OUT.mkdir(parents=True,exist_ok=True)
 pack=json.loads((ROOT/'game/src/airports/data/pudong.json').read_text());ends=next(r['ends']for r in pack['runways']if any(e['id']=='17R'for e in r['ends']));a=next(e for e in ends if e['id']=='17R');b=next(e for e in ends if e['id']!='17R');xs=6378137*math.pi/180*math.cos(math.radians(a['latitude']));ys=6378137*math.pi/180;angle=math.atan2((b['longitude']-a['longitude'])*xs,(b['latitude']-a['latitude'])*ys);c,s=math.cos(angle),math.sin(angle)
 def project(p):e=(p[0]-a['longitude'])*xs;n=(p[1]-a['latitude'])*ys;return(e*c-n*s,-e*s-n*c)
 def get(url,path):

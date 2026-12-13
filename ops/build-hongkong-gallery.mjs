@@ -4,10 +4,13 @@
 import assert from 'node:assert/strict';
 import {readFile,writeFile,mkdir,copyFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
+import {join} from 'node:path';
+import {previousEvidenceDirectory} from './qa/run.mjs';
 import {execFileSync} from 'node:child_process';
 import {HONGKONG,HONGKONG_2010,HONGKONG_LEGACY,HONGKONG_2010_LEGACY} from '../game/src/airports/registry.js';
 import {HONGKONG_ARCHITECTURE_VERSION} from '../game/src/airports/hongkong-architecture.js';
-const root=new URL('../',import.meta.url),dest=new URL('public/assets/hongkong-review-v2/',root),report=JSON.parse(await readFile(new URL('qa/hongkong/v2-visual/report.json',root)));
+const captures=await previousEvidenceDirectory(process.argv[2],'hongkong/v2-visual');
+const root=new URL('../',import.meta.url),dest=new URL('public/assets/hongkong-review-v2/',root),report=JSON.parse(await readFile(join(captures,'report.json')));
 assert(!report.failure&&report.errors?.length===0&&report.samples.length===32,'Complete real browser capture is required');
 const airports={modern:HONGKONG,'2010':HONGKONG_2010,'modern-v1':HONGKONG_LEGACY,'2010-v1':HONGKONG_2010_LEGACY};
 const shots={overview:'机场全景',terminal:'T1 屋顶与分叉客运廊',gate:'N24 与登机桥',satellite:'北卫星客运廊',lantau:'大屿山山脊',east:'东向进近与地形',west:'西向进近与岸线'};
@@ -15,9 +18,9 @@ const images=[];await mkdir(dest,{recursive:true});
 for(const sample of report.samples){
  if(sample.edition.endsWith('v1')&&sample.shot!=='terminal')continue;
  const airport=airports[sample.edition];assert(airport);assert.equal(sample.manifestHash,airport.data.manifestHash,'Capture belongs to an old scenery revision');assert.equal(sample.semanticHash,airport.data.semanticHash);
- const file=`${sample.edition}-${sample.shot}${sample.mode==='lit'?'':'-'+sample.mode}.png`;assert.equal(sample.path,'qa/hongkong/v2-visual/'+file);
- const bytes=await readFile(new URL(sample.path,root));assert(bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])));
- await copyFile(new URL(sample.path,root),new URL(file,dest));images.push({file,label:shots[sample.shot],edition:sample.edition,shot:sample.shot,mode:sample.mode,layoutId:sample.layoutId,manifestHash:sample.manifestHash,semanticHash:sample.semanticHash,camera:sample.camera,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')});
+ const file=`${sample.edition}-${sample.shot}${sample.mode==='lit'?'':'-'+sample.mode}.png`;assert.equal(sample.path,file);
+ const bytes=await readFile(join(captures,file));assert(bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])));
+ await copyFile(join(captures,file),new URL(file,dest));images.push({file,label:shots[sample.shot],edition:sample.edition,shot:sample.shot,mode:sample.mode,layoutId:sample.layoutId,manifestHash:sample.manifestHash,semanticHash:sample.semanticHash,camera:sample.camera,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')});
 }
 const manifest={version:1,capturedAt:new Date().toISOString(),sourceCommit:execFileSync('git',['rev-parse','HEAD'],{cwd:root}).toString().trim(),architectureGenerator:HONGKONG_ARCHITECTURE_VERSION,scenes:Object.values(airports).map(a=>({layoutId:a.data.layoutId,manifestHash:a.data.manifestHash,semanticHash:a.data.semanticHash})),images};
 await writeFile(new URL('manifest.json',dest),JSON.stringify(manifest,null,2)+'\n');

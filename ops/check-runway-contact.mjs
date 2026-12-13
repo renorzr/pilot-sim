@@ -1,15 +1,17 @@
+import {evidenceDirectory, previousEvidenceDirectory} from './qa/run.mjs';
 // Real keyboard/pointer browser validation against a stable bundled QA scene.
 // All motion uses production fixed-tick dynamics, controls, GLB rig and cameras.
 // The independent fixture does not open A330 in the ordinary airline menu.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {createServer} from 'node:http';
-import {readFile,mkdir,writeFile} from 'node:fs/promises';
+import {readFile,writeFile} from 'node:fs/promises';
 import {createReadStream} from 'node:fs';
 import {resolve,extname} from 'node:path';
 import {build} from '../game/node_modules/esbuild/lib/main.js';
 import {connect} from './cdp.mjs';
-const root=resolve(new URL('..',import.meta.url).pathname),out=resolve(root,'qa/runway-contact/browser');await mkdir(out,{recursive:true});
+const root=resolve(new URL('..',import.meta.url).pathname),out=await evidenceDirectory('runway-contact','runway-contact/browser',{resume:process.env.PILOT_QA_RESUME_RUN});
+const previous=process.argv.includes('--resume')?await previousEvidenceDirectory(process.env.PILOT_QA_RESUME_RUN,'runway-contact/browser'):null;
 const compiled=await build({entryPoints:[resolve(root,'ops/runway-contact-scene.js')],bundle:true,format:'esm',write:false,define:{'import.meta.env':'{"BASE_URL":"/","VITE_ASSET_ORIGIN":"","PROD":true}'}});
 const sourceHash=createHash('sha256').update(compiled.outputFiles[0].contents).digest('hex');
 await writeFile(out+'/contact.js',compiled.outputFiles[0].contents);
@@ -21,7 +23,7 @@ const filter=process.argv.slice(2).find(a=>!a.startsWith('--')),cases=filter?all
 assert(cases.length,'No browser cases matched '+filter);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));let b;
 try{for(const c of cases){
- if(process.argv.includes('--resume')){try{const prior=JSON.parse(await readFile(out+'/'+c.model+'-'+c.kind+'.json'));if(prior.sourceHash===sourceHash&&Number.isFinite(prior.final?.maxSurfaceError)&&prior.final.maxSurfaceError<.01&&prior.final&&prior.case.model===c.model&&prior.case.kind===c.kind&&(c.kind==='excess'||!prior.final.runwayContact.events.length)){report.cases.push({case:c,passed:true,resumed:true,minGap:prior.final.minGap,maxModelError:prior.final.maxModelError,maxSurfaceError:prior.final.maxSurfaceError,liftoff:prior.final.liftoff,events:prior.final.runwayContact.events});continue;}}catch{}}
+ if(process.argv.includes('--resume')){try{const prior=JSON.parse(await readFile(previous+'/'+c.model+'-'+c.kind+'.json'));if(prior.sourceHash===sourceHash&&Number.isFinite(prior.final?.maxSurfaceError)&&prior.final.maxSurfaceError<.01&&prior.final&&prior.case.model===c.model&&prior.case.kind===c.kind&&(c.kind==='excess'||!prior.final.runwayContact.events.length)){report.cases.push({case:c,passed:true,resumed:true,minGap:prior.final.minGap,maxModelError:prior.final.maxModelError,maxSurfaceError:prior.final.maxSurfaceError,liftoff:prior.final.liftoff,events:prior.final.runwayContact.events});continue;}}catch{}}
  b=await connect('about:blank',1150,650);await b.send('Network.enable');const url=`http://127.0.0.1:18127/?model=${c.model}&airport=${c.airport}&mode=${c.kind==='touch-and-go'?'landing':'takeoff'}`,started=Date.now();await b.send('Page.navigate',{url});
  try{await b.waitFor('window.__runwayQA?.snapshot().ready',30000);}catch(error){throw Error('Scene load: '+JSON.stringify({case:c,elapsed:Date.now()-started,requests:b.events.filter(e=>e.method==='Network.loadingFailed'||e.method==='Runtime.exceptionThrown').slice(-10)})+error.message);}
  const snap=()=>b.evaluate('window.__runwayQA.snapshot()'),tap=async(code,key)=>{await b.key(code,key);await b.key(code,key,'keyUp');};

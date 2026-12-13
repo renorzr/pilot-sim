@@ -4,8 +4,9 @@ import json,pathlib,sys,hashlib,importlib.util
 import osmium
 from shapely.geometry import Polygon,LineString,Point
 from shapely.ops import transform
+from qa_sources import pinned_map
 from shuangliu_city_geo import ROOT,CACHE,project
-PBF=ROOT/'qa/8633/source/sichuan.osm.pbf';DEST=ROOT/'game/src/airports/data/shuangliu.json'
+PBF=pinned_map('sichuan.osm.pbf', CACHE);DEST=ROOT/'game/src/airports/data/shuangliu.json'
 pack=json.loads(DEST.read_text());existing={f['id']:f for f in pack['osm']['features']};wood=[]
 proc=osmium.FileProcessor(str(PBF)).with_locations().with_areas().with_filter(osmium.filter.EntityFilter(osmium.osm.WAY|osmium.osm.AREA)).with_filter(osmium.filter.KeyFilter('building','aeroway','landuse','natural','water','waterway','highway','leisure'))
 for o in proc:

@@ -4,11 +4,12 @@ estimates. Downloaded authoring sources stay outside runtime and Git.
 """
 import pathlib,sys,json,math,csv,io,hashlib,importlib.util,concurrent.futures
 import osmium
+from qa_sources import batch_path, pinned_map
 from shapely.geometry import Polygon,Point
 from shanghai_departure import pudong_entry
-ROOT=pathlib.Path(__file__).resolve().parents[1];CACHE=ROOT/'qa/shanghai';CACHE.mkdir(exist_ok=True,parents=True)
+ROOT=pathlib.Path(__file__).resolve().parents[1];CACHE=batch_path('shanghai')
 spec=importlib.util.spec_from_file_location('geo',ROOT/'ops/fetch-jfk-data.py');geo=importlib.util.module_from_spec(spec);spec.loader.exec_module(geo)
-PBF=CACHE/'shanghai-261201.osm.pbf';sha=hashlib.file_digest(PBF.open('rb'),'sha256').hexdigest();bounds=[30.55,120.8,31.9,122.55];geo.DEM_BOUNDS=bounds
+PBF=pinned_map('shanghai-261201.osm.pbf', CACHE);sha=hashlib.file_digest(PBF.open('rb'),'sha256').hexdigest();bounds=[30.55,120.8,31.9,122.55];geo.DEM_BOUNDS=bounds
 raw=CACHE/'features.json'
 if raw.exists():features=json.loads(raw.read_text())
 else:

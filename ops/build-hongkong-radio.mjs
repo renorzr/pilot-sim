@@ -1,11 +1,15 @@
+import {evidenceDirectory} from './qa/run.mjs';
 // Authoring only; requires completed, exact whole-utterance content audits.
 import {readFile,writeFile,mkdir,copyFile} from 'node:fs/promises';import {createHash} from 'node:crypto';import {execFileSync} from 'node:child_process';
-const hash=b=>createHash('sha256').update(b).digest('hex'),read=async path=>JSON.parse(await readFile(path,'utf8')),plan=await read('ops/assets/hongkong/radio-requests.json'),bank=await read('qa/hongkong/radio-phrases.json'),audit=await read('qa/hongkong/radio-audit.json'),base=await read('game/src/comms/phrase-catalogue.json'),assets=new Map(),requests=new Set(plan.requests.map(r=>r.id));
+const [bankPath,auditPath]=process.argv.slice(2);
+if(!bankPath||!auditPath)throw new Error('Provide the reviewed phrase bank and audit paths');
+const stage=await evidenceDirectory('hongkong-radio','hongkong-radio',{resume:[bankPath,auditPath]});
+const hash=b=>createHash('sha256').update(b).digest('hex'),read=async path=>JSON.parse(await readFile(path,'utf8')),plan=await read('ops/assets/hongkong/radio-requests.json'),bank=await read(bankPath),audit=await read(auditPath),base=await read('game/src/comms/phrase-catalogue.json'),assets=new Map(),requests=new Set(plan.requests.map(r=>r.id));
 await mkdir('ops/assets/hongkong/resources/radio',{recursive:true});await mkdir('public/assets/hongkong-radio/v1',{recursive:true});
 async function localize(file,sha){const name=sha+file.slice(file.lastIndexOf('.')),path='assets/hongkong-radio/v1/'+name;if(!assets.has(path)){const bytes=await readFile('public/'+file);if(hash(bytes)!==sha)throw Error('Corrupt Hong Kong radio source');await writeFile('ops/assets/hongkong/resources/radio/'+name,bytes);await writeFile('public/'+path,bytes);assets.set(path,{path,file:'radio/'+name,sha256:sha,bytes:bytes.length});}return path;}
 for(const r of plan.requests){const p=bank.phrases[r.id],a=audit[r.id];if(!a?.passed||a.sha256!==p.sha256)throw Error('Unverified complete take '+r.id);p.file=await localize(p.file,p.sha256);p.source={...p.source,file:p.file};}
-await writeFile('qa/hongkong/compile-phrase-bank.json',JSON.stringify(bank)+'\n');const out={schema:1,sampleRate:24000,phrases:bank.phrases,clips:{},scripts:{}};
-for(const label of plan.labels){const target='qa/hongkong/runway-'+label+'.json';execFileSync(process.execPath,['ops/compile-runway-radio.mjs'],{env:{...process.env,PILOT_RUNWAY_PHRASE_BANK:'qa/hongkong/compile-phrase-bank.json',PILOT_RUNWAY_LABEL:label,PILOT_RUNWAY_RADIO_OUTPUT:target},stdio:'inherit'});const part=await read(target);Object.assign(out.clips,part.clips);Object.assign(out.scripts,part.scripts);}
+await writeFile(`${stage}/compile-phrase-bank.json`,JSON.stringify(bank)+'\n');const out={schema:1,sampleRate:24000,phrases:bank.phrases,clips:{},scripts:{}};
+for(const label of plan.labels){const target=stage+'/runway-'+label+'.json';execFileSync(process.execPath,['ops/compile-runway-radio.mjs'],{env:{...process.env,PILOT_RUNWAY_PHRASE_BANK:`${stage}/compile-phrase-bank.json`,PILOT_RUNWAY_LABEL:label,PILOT_RUNWAY_RADIO_OUTPUT:target},stdio:'inherit'});const part=await read(target);Object.assign(out.clips,part.clips);Object.assign(out.scripts,part.scripts);}
 for(const p of Object.values(out.clips)){const file=await localize(p.fallback.file,p.fallback.sha256);p.fallback.file=p.source.file=file;}
 const prep={zh:{preparation:[]},en:{preparation:[]}};
 for(const r of plan.requests.filter(r=>r.clip)){

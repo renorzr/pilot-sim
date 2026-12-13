@@ -70,7 +70,7 @@ async function flyManual(){
  await tap('KeyU');
  await tap('KeyB');
  const pad=await b.evaluate(`(()=>{const el=document.querySelector('.cockpit-stick-panel .stick-pad'),r=el.getBoundingClientRect();
-  el.addEventListener('gotpointercapture',()=>{el.dataset.qaCapture='yes';},{once:true});
+  el.addEventListener('pointerdown',e=>{el.dataset.qaPointer=e.pointerId;},{once:true});
   return {x:r.x+r.width/2,y:r.y+r.height/2,w:r.width/2,h:r.height/2};
  })()`);
  const center={x:pad.x,y:pad.y};
@@ -116,7 +116,7 @@ async function flyManual(){
     x:pad.x+pad.w*stick.roll,y:pad.y+pad.h*stick.pitch});
    if(!samples.length||s.time-samples.at(-1).time>=1)samples.push({time:s.time,x:s.x,y:s.y,z:s.z,
     yaw:s.yaw,roll:s.roll,track:s.airData.groundTrack,pitch:s.pitch,stick:s.stickPitch,rudder:s.controls.rudder,brakeTemp:s.cx780.brakeTemp});
-   if(samples.length===1)assert.ok(await b.evaluate("document.querySelector('.stick-pad')?.dataset.qaCapture==='yes'"));
+   if(samples.length===1)assert.ok(await b.evaluate("(()=>{const pad=document.querySelector('.cockpit-stick-panel .stick-pad');return pad.hasPointerCapture(Number(pad.dataset.qaPointer));})()"),'Native stick capture was lost');
    await new Promise(r=>setTimeout(r,30));
   }
   report.pilotSamples=samples;

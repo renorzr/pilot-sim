@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {advanceFlight,restoreCheckpoint,setDetent,toggleAutoThrust,toggleReverse} from '../src/flight.js';
 import {advanceRescueMedia,rescueLine,switchRescueLanguage} from '../src/history/rescue-media.js';
 import {cx780Heat} from '../src/history/cx780/profile.js';
+import {wheelSupportHeight} from '../src/aircraft/ground-contact.js';
 import {stepEngines} from '../src/sim/engines.js';
 import {normalizeHistoricalProgress,recordHistoricalResult} from '../src/history/progress.js';
 import {createCx780StopMedia,cx780Clip,cx780MediaReady} from '../src/history/cx780/media.js';
@@ -133,6 +134,43 @@ test('dual shutdown allows a glide on sufficient energy and never improves the h
  assert.equal(short.result.success,false);
  assert.equal(short.touchdown,null);
  assert.equal(short.cx780.failure,'water');
+});
+
+test('brief dual interruption resets, sustained cutoff is sticky, and cutoff at first contact qualifies',()=>{
+ const s=newCx780();
+ const step=()=>advanceCx780(s,.01,{checkpoint:()=>{}});
+ const fuel=on=>s.engines.forEach(e=>Object.assign(e,{master:on,fuelFlow:on ? .1 : 0}));
+ fuel(false);
+ for(let i=0;i<299;i++)step();
+ assert.equal(s.cx780.glideLanding,false);
+ fuel(true);
+ step();
+ assert.equal(s.cx780.dualCutSeconds,0);
+ fuel(false);
+ for(let i=0;i<300;i++)step();
+ assert.equal(s.cx780.glideLanding,true);
+ fuel(true);
+ step();
+ assert.equal(s.cx780.glideLanding,true);
+ const contact=newCx780();
+ Object.assign(contact,{x:0,y:4.7,z:-600,yaw:0,pitch:0,roll:0,gear:true,gearPosition:1,velocity:{x:0,y:-1,z:-110}});
+ contact.y=wheelSupportHeight(contact);
+ contact.engines.forEach(e=>Object.assign(e,{master:false,fuelFlow:0}));
+ advanceCx780(contact,.01,{checkpoint:()=>{}});
+ assert.ok(contact.touchdown);
+ assert.equal(contact.cx780.dualCutSeconds,.01);
+ assert.equal(contact.cx780.glideLanding,true);
+});
+
+test('touchdown assesses runway heading independently from lateral drift',()=>{
+ for(const [yaw,lateralSpeed,roll,sink] of [[.18,0,0,1],[0,8.1,0,1],[0,0,.201,1],[0,0,0,7.01]]){
+  const s=newCx780();
+  Object.assign(s,{x:0,y:4.7,z:-600,yaw,pitch:0,roll,gear:true,gearPosition:1,velocity:{x:lateralSpeed,y:-sink,z:-110}});
+  s.y=wheelSupportHeight(s);
+  advanceCx780(s,.01,{checkpoint:()=>{}});
+  assert.equal(s.cx780.failure,'impact');
+  assert.equal(s.touchdown,null);
+ }
 });
 
 test('missing gear and insufficient braking fail before settlement',()=>{

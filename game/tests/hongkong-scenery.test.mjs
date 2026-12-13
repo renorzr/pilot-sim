@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {gunzipSync} from 'node:zlib';
 import * as THREE from 'three';
-import {HONGKONG,HONGKONG_2010,HONGKONG_LEGACY,HONGKONG_2010_LEGACY,airportOf,runwayOptions,airportRunwayId,seaAt,migrateHongkongFrame} from '../src/airports/registry.js';
+import {HONGKONG,HONGKONG_2010,HONGKONG_LEGACY,HONGKONG_2010_LEGACY,airportOf,runwayOptions,runwayOf,airportRunwayId,seaAt,migrateHongkongFrame} from '../src/airports/registry.js';
 import {hongkongBuildings} from '../src/airports/hongkong-buildings.js';
 import {hongkongLayout,layoutIdentity} from '../src/airports/hongkong-layouts.js';
 import {decodeHongkongTerrain,withHongkongCoastSkirts} from '../src/airports/hongkong-terrain.js';
@@ -18,7 +18,8 @@ test('v2 is selected for new flights, stable achievement IDs survive and old man
   const pinned=layoutIdentity(legacy);pinned.runwayFrame=legacy.recordedFrameId;
   const old={airportId:legacy.recordedFrameId,airportLayout:pinned};assert.equal(airportOf(old),legacy);
   assert.equal(migrateHongkongFrame(structuredClone(old)).airportId,legacy.id);
-  const state=createFlight(null,{levelId:active.id+'-landing'});assert.equal(state.airportLayout.revision,2);
+  const state=createFlight(null,{levelId:active===HONGKONG?'hongkong-landing':'history-cx780'});
+  assert.equal(state.airportLayout.layoutId,active.data.layoutId);assert.equal(runwayOf(state).id,active.runway.id);assert.equal(state.airportLayout.revision,2);
   state.airportId=old.airportId;state.airportLayout=old.airportLayout;state.checkpoint=structuredClone({...state,checkpoint:undefined});
   assert.equal(restoreCheckpoint(state).airportId,legacy.id);
   const recording=new FlightRecording();recording.observe(state);const sample=recording.sample(0,state.time);assert.equal(sample.airportId,legacy.id);assert.equal(sample.airportLayout.manifestHash,legacy.data.manifestHash);
@@ -57,9 +58,15 @@ test('elevated bridge has real under-deck clearance and period-specific faciliti
 });
 
 test('a retracted N24 airbridge clears the stationary aircraft envelope before any ground-motion exemptions',()=>{
- for(const levelId of ['hongkong-takeoff','hongkong-2010-v1-takeoff'])for(const model of levelId==='hongkong-takeoff'?['a319','a320','a330-342']:['a320']){
-  const state=createFlight(null,{levelId,aircraft:{model}});assert.equal(sweptCityContact(state,state),null,levelId+'/'+model);
+ for(const model of ['a319','a320','a330-342']){
+  const state=createFlight(null,{levelId:'hongkong-takeoff',aircraft:{model}});
+  assert.equal(sweptCityContact(state,state),null,model);
  }
+ const historical=createFlight('takeoff',{airportId:HONGKONG_2010.id,aircraft:{model:'a320'}});
+ assert.equal(historical.airportLayout.layoutId,'vhhh/2010-v2');
+ assert.equal(runwayOf(historical).id,'07L');
+ assert.equal(historical.ground.stand,'N24');
+ assert.equal(sweptCityContact(historical,historical),null);
 });
 
 for(const airport of [HONGKONG,HONGKONG_2010])test(`${airport.data.layoutId}: architectural parts and roof contacts are geographically invariant across runway frames`,()=>{

@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {gunzipSync} from 'node:zlib';import * as THREE from 'three';
 import {expandHongkong,hashBytes,jsonBytes} from '../../ops/compile-hongkong-layouts.mjs';
-import {AIRPORTS,HONGKONG,HONGKONG_2010,airportOf,airportRunwayId,runwayOptions,seaAt} from '../src/airports/registry.js';
+import {AIRPORTS,HONGKONG,HONGKONG_2010,airportOf,airportRunwayId,runwayOptions,runwayOf,seaAt} from '../src/airports/registry.js';
 import {runwayDisplayLength} from '../src/airports/runway-selection.js';
 import {layoutIdentity} from '../src/airports/hongkong-layouts.js';
 import {decodeHongkongTerrain} from '../src/airports/hongkong-terrain.js';
@@ -30,8 +30,10 @@ test('HKG is appended once; old 07L and modern 07C share physical identity but h
  assert.throws(()=>airportOf('hongkong-2015-v1'),/Unknown/);assert.throws(()=>airportOf({airportId:'hongkong',airportLayout:layoutIdentity(historic)}),/version mismatch/);
 });
 test('old and new reclamation have matching visual sea classification and contact, in repeated alternating queries',()=>{
+ const historical=createFlight(null,{levelId:'history-cx780'});
+ assert.equal(historical.airportLayout.layoutId,'vhhh/2010-v2');assert.equal(runwayOf(historical).id,'07L');
  for(const a of [HONGKONG,HONGKONG_2010,HONGKONG,HONGKONG_2010])for(const[longitude,latitude]of [[113.897,22.327],[113.943,22.313]]){
-  const p=a.project(longitude,latitude),water=a===HONGKONG_2010;assert.equal(seaAt(a,p.x,p.z),water);if(water){assert(Math.abs(surfaceHeight(p.x,p.z,a)+a.elevationM)<1e-9);const pose={...createFlight(null,{levelId:'hongkong-2010-v1-landing'}),...p,y:0,pitch:0,roll:0,yaw:0};assert.equal(sweptContact({...pose,y:20},{...pose,y:-10}).type,'water');}
+  const p=a.project(longitude,latitude),water=a===HONGKONG_2010;assert.equal(seaAt(a,p.x,p.z),water);if(water){assert(Math.abs(surfaceHeight(p.x,p.z,a)+a.elevationM)<1e-9);const pose={...historical,...p,y:0,pitch:0,roll:0,yaw:0};assert.equal(sweptContact({...pose,y:20},{...pose,y:-10}).type,'water');}
  }
  for(const a of [HONGKONG,HONGKONG_2010]){const p=a.project(113.92,22.252);assert(!seaAt(a,p.x,p.z));assert(terrainHeight(p.x,p.z,a)>600);for(const r of a.data.runways){const first=a.project(r.ends[0].longitude,r.ends[0].latitude),last=a.project(r.ends[1].longitude,r.ends[1].latitude);for(let t=0;t<=1;t+=.025)assert(!seaAt(a,first.x+(last.x-first.x)*t,first.z+(last.z-first.z)*t));}}
 });
@@ -66,7 +68,9 @@ test('cache restores only the requested full manifest; corrupt bytes are rejecte
  }finally{globalThis.fetch=original;}
 });
 test('checkpoint, destination preparation and replay preserve the exact historical frame and manifest identity',()=>{
- const state=createFlight(null,{levelId:'hongkong-2010-v1-landing',runwayId:'25R'}),identity=layoutIdentity(airportOf(state));assert.deepEqual(state.airportLayout,identity);assert.deepEqual(restoreCheckpoint(state).airportLayout,identity);
+ const airport=airportOf(airportRunwayId(HONGKONG_2010.id,'25R')),identity=layoutIdentity(airport);
+ const state=createFlight('landing',{airportId:HONGKONG_2010.id,runwayId:airport.runway.id,scenario:'full'});
+ assert.equal(state.airportLayout.layoutId,'vhhh/2010-v2');assert.equal(runwayOf(state).id,'25R');assert.deepEqual(state.airportLayout,identity);assert.deepEqual(restoreCheckpoint(state).airportLayout,identity);
  const r=new FlightRecording();r.observe(state);assert.deepEqual(r.sample(0,state.time).airportLayout,identity);assert.equal(airportOf(r.sample(0,state.time)).id,state.airportId);
  const preview=createDestinationPreview(state.airportId,state);assert.equal(preview.airportId,state.airportId);assert.deepEqual(preview.airportLayout,identity);
  for(const a of [HONGKONG,HONGKONG_2010]){const image=a.data.resources.find(r=>r.kind==='imagery');assert(image.observedAt.startsWith(a.historicalLayout?'2010-03-26':'2026-02-02'));assert(a.data.resources.some(r=>r.kind==='dem'));}

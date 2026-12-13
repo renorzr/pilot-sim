@@ -1,5 +1,9 @@
 {
  "国泰780 · 推力失控下的高速迫降": "Cathay 780 · High-speed emergency landing",
+ "约 4 分钟": "About 4 min",
+ "历史关卡": "Historical scenario",
+ "飞机": "Aircraft",
+ "落地重量": "Landing weight",
  "2010 年 4 月 13 日 · A330-342 / B-HLL。燃油污染阻碍两台发动机的燃油计量。从抵港下降开始，在推力响应受限时管理航迹与能量。": "13 April 2010 · A330-342 / B-HLL. Fuel contamination impairs metering on both engines. Manage the flight path and energy during descent with limited thrust control.",
  "起点已建立进近引导，二号发动机开始低于怠速。用各自的推力杆检查响应。A/THR 只能改变需求，关车会切断供油，重启无法清除机械卡滞。": "Approach guidance is set at entry and engine 2 is dropping below idle. Check each engine with its own lever. A/THR changes demand. Shutting down cuts the fuel supply and restarting cannot clear a mechanical jam.",
  "允许高速进近。G 放轮，F 选择襟翼，X 选择空中减速板，B 预位地面扰流板。需要时断开 AP1 手飞。空速用于构型限制，地速用于判断着陆距离。": "A high-speed approach is permitted. G lowers the gear, F selects flaps, X selects speedbrakes, and B arms the ground spoilers. Disconnect AP1 for manual flight as needed. Use indicated airspeed for configuration limits and groundspeed for landing distance.",

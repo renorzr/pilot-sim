@@ -10,15 +10,21 @@ const tap=async(code,key)=>{await b.key(code,key);await b.key(code,key,'keyUp');
 async function click(selector){await b.evaluate(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({block:'nearest'})`);await settle();await b.click(selector);}
 async function choose(id){
  if(!await b.evaluate('!!document.querySelector(".level-select")'))await click('.level-menu-button');
- if(id.startsWith('hongkong-2010')){await click('[data-stage-id="history"]');await click(`[data-level-id="${id}"]`);await click('.enter-level');}
+ if(id==='history-cx780'){await click('[data-stage-id="history"]');await click(`[data-level-id="${id}"]`);await click('.enter-level');}
  else await chooseAirportPractice(b,id);
 }
-async function sample(id,{start=false}={}){
- const at=performance.now(),eventsAt=b.events.length;await choose(id);await b.waitFor('!!document.querySelector(".flight-card .primary-button")&&!document.querySelector(".flight-card .primary-button").disabled',60000);
- const readyMs=performance.now()-at,layout=id.startsWith('hongkong-2010')?'vhhh/2010-v2':'vhhh/modern-v2';
+async function sample(id){
+ const historical=id==='history-cx780';
+ const at=performance.now(),eventsAt=b.events.length;await choose(id);await b.waitFor('!!document.querySelector(".flight-card .primary-button:not(:disabled)")',60000);
+ const readyMs=performance.now()-at,layout=historical?'vhhh/2010-v2':'vhhh/modern-v2';
  assert.equal(await b.evaluate('window.__flightSim.snapshot().airportLayout.layoutId'),layout);
- await click('[data-view-mode="exterior"]');await click('.flight-card .primary-button');await b.waitFor('!!document.querySelector(".skip-intro")',15000);await tap('KeyP','p');await b.screenshot(`${output}/${report.samples.length}-${layout.split('/')[1]}-intro.png`);
- if(await b.evaluate('!!document.querySelector(".skip-intro")'))await click('.skip-intro');if(!await b.evaluate('window.__flightSim.snapshot().playing'))await tap('KeyP','p');await b.waitFor('window.__flightSim.snapshot().time>.1',15000);if(await b.evaluate('window.__flightSim.snapshot().playing'))await tap('KeyP','p');await settle();
+ await click('[data-view-mode="exterior"]');await click('.flight-card .primary-button');
+ if(!historical){
+  await b.waitFor('!!document.querySelector(".skip-intro")',15000);await tap('KeyP','p');await b.screenshot(`${output}/${report.samples.length}-modern-v2-intro.png`);
+  if(await b.evaluate('!!document.querySelector(".skip-intro")'))await click('.skip-intro');
+  if(!await b.evaluate('window.__flightSim.snapshot().playing'))await tap('KeyP','p');
+ }
+ await b.waitFor('window.__flightSim.snapshot().time>.1',15000);if(await b.evaluate('window.__flightSim.snapshot().playing'))await tap('KeyP','p');await settle();
  const value=await b.evaluate('({state:window.__flightSim.snapshot(),stats:window.__flightSim.stats(),audio:window.__flightSim.audioStats(),missing:window.__flightSim.missingTranslations(),text:document.body.innerText,source:document.querySelector(".airport-attribution")?.href,sourceText:document.querySelector(".airport-attribution")?.textContent})');
  report.pendingSample={id,readyMs,stats:value.stats};assert(readyMs<60000,'Selected layout must become ready within the frozen 60 s budget');assert.equal(value.stats.city.layoutId,layout);assert.equal(value.stats.city.manifestHash,value.state.airportLayout.manifestHash);assert(value.stats.calls<150);assert(value.stats.city.gpuBytes<64*1024*1024);assert(value.stats.city.sourceBytes<2*1024*1024);assert.deepEqual(value.missing,[]);
  console.log(JSON.stringify({phase:'ready',id,readyMs,calls:value.stats.calls,city:value.stats.city}));await writeEvidence(`${output}/ui-report.json`,JSON.stringify(report,null,2));
@@ -33,7 +39,6 @@ async function sample(id,{start=false}={}){
  const resourceEntries=await b.evaluate(`performance.getEntriesByType('resource').map(r=>({url:r.name,encodedBodyBytes:r.encodedBodySize,transferBytes:r.transferSize,durationMs:r.duration}))`);
  const metrics=await b.send('Performance.getMetrics');report.samples.push({id,layout,readyMs,stats:value.stats,audio:value.audio,requests,frames,resourceEntries,networkFinishedBytes:b.events.filter(e=>e.method==='Network.loadingFinished').reduce((n,e)=>n+e.params.encodedDataLength,0),frameEndStats:await b.evaluate('window.__flightSim.stats()'),metrics:metrics.metrics});if(report.coldCache&&report.samples.length<=2){assert.equal(value.stats.city.restoredTiles,0);assert(value.stats.city.cache.misses>0);}if(report.coldCache&&report.samples.length===3)assert(value.stats.city.restoredTiles>0);
  await b.screenshot(`${output}/${report.samples.length}-${layout.split('/')[1]}-exterior.png`);
- if(start)await tap('KeyP','p');
 }
 try{
  await b.send('Network.enable');await b.send('Performance.enable');await b.send('Network.setBlockedURLs',{urls:['https://*']});await b.waitFor('!!window.__flightSim&&!!document.querySelector(".stage-tabs")',60000);
@@ -43,10 +48,10 @@ try{
   report.coldCache=await b.evaluate(`(async()=>{if(!(await indexedDB.databases()).some(db=>db.name==='pilot-sim-city-cache'))return {removed:0};return new Promise((resolve,reject)=>{const request=indexedDB.open('pilot-sim-city-cache',1);request.onerror=()=>reject(request.error);request.onsuccess=()=>{const db=request.result;if(!db.objectStoreNames.contains('entries')){db.close();resolve({removed:0});return;}let removed=0;const tx=db.transaction('entries','readwrite'),store=tx.objectStore('entries'),cursor=store.openCursor();cursor.onsuccess=()=>{const c=cursor.result;if(!c)return;if(String(c.value.airport).startsWith('hongkong')){c.delete();removed++;}c.continue();};tx.oncomplete=()=>{db.close();resolve({removed});};tx.onerror=()=>reject(tx.error);};});})()`);
  }
 
- await sample('hongkong-takeoff');await sample('hongkong-2010-v1-takeoff');await sample('hongkong-takeoff');
+ await sample('hongkong-takeoff');await sample('history-cx780');await sample('hongkong-takeoff');
  // Ordinary practice preserves the single HKG airport and offers all six ends.
  await click('.level-menu-button');await chooseAirportPractice(b,'hongkong-landing');await b.waitFor('!!document.querySelector(".flight-card .primary-button")&&!document.querySelector(".flight-card .primary-button").disabled',60000);
  await click('.language-switch');await b.screenshot(`${output}/modern-briefing-zh.png`);await click('.language-switch');
- await click('.level-menu-button');await sample('hongkong-2010-v1-landing');
+ await click('.level-menu-button');await sample('history-cx780');
  report.errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||e.method==='Runtime.consoleAPICalled'&&e.params.type==='error'||e.method==='Log.entryAdded'&&e.params.entry.level==='error');assert.deepEqual(report.errors,[]);console.log(JSON.stringify(report.samples.map(s=>({id:s.id,readyMs:s.readyMs,city:s.stats.city,calls:s.stats.calls})),null,2));
 }catch(error){report.failure=error.message;report.events=b.events.slice(-80);await b.screenshot(`${output}/ui-failure.png`).catch(()=>{});throw error;}finally{await writeEvidence(`${output}/ui-report.json`,JSON.stringify(report,null,2));await b.close();}

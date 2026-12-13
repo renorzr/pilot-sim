@@ -22,3 +22,13 @@ test('OSS pack URLs pin versions and preserve query strings across root and Page
  }
  assert.equal(resolveAssetUrl('blob:cached','/','https://oss.test',packs),'blob:cached');
 });
+
+test('same-origin versioned packs bypass frozen legacy paths without moving small media',async()=>{
+ const {resolveAssetUrl}=await import('../src/urls.js');
+ const packs=[{prefix:'assets/cities/pudong/',path:'packs/cities/pudong/current-sha/'},{prefix:'assets/radio/',path:'packs/radio/current-sha/'}];
+ for(const base of ['/','/pilot-sim/']){
+  assert.equal(resolveAssetUrl('assets/cities/pudong/buildings-v1.bin.gz?v=1',base,'/_flight-assets/',packs),'/_flight-assets/packs/cities/pudong/current-sha/buildings-v1.bin.gz?v=1');
+  assert.equal(resolveAssetUrl('assets/radio/call.mp3',base,'/_flight-assets',packs),'/_flight-assets/packs/radio/current-sha/call.mp3');
+  assert.equal(resolveAssetUrl('assets/aircraft/model.glb',base,'/_flight-assets',packs),base+'assets/aircraft/model.glb');
+ }
+});

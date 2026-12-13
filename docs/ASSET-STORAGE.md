@@ -37,6 +37,14 @@ node ops/asset-store.mjs pull --group radio
 VITE_ASSET_ORIGIN='' npm --prefix game run build
 ```
 
+Workbench 同域预览使用 `VITE_ASSET_ORIGIN='/_flight-assets'`：构建将锁定资源
+复制到 `/_flight-assets/packs/<类别>/<包哈希>/…`，浏览器使用相同的版本地址。
+这保留了自托管，同时避开为旧页面冻结的 `/assets/cities/*`、`/assets/radio/*`
+兼容回源。小型媒体、程序入口及香港验收图库仍使用原有站点路径。
+部署收集阶段逐项核对包内文件的字节、哈希和版本目录，并拒绝旧路径别名；
+公开 HTTPS 验证仍检查整个发布清单，不跳过资源。普通 OSS、Pages 及显式空字符串
+离线构建的默认行为保持不变。
+
 ## 修改大资源
 
 本地资源通过符号链接引用校验后的缓存；此机器的三个资源目录也链接到工程外的

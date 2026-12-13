@@ -50,6 +50,21 @@ if (phase === 'collect') {
     const data = await readFile(join(site, path));
     inventory.push({ path, bytes: data.length, sha256: digest(data) });
   }
+  const localPackBase = process.env.VITE_ASSET_ORIGIN;
+  if (localPackBase?.startsWith('/')) {
+    const lock = JSON.parse(await readFile(join(process.env.WORKBENCH_SOURCE_DIR, 'ops/assets/store-lock.json'), 'utf8'));
+    const indexed = new Map(inventory.map(item => [item.path, item]));
+    let count = 0;
+    for (const pack of lock.packs) for (const file of pack.files) {
+      const path = localPackBase.replace(/^\/|\/$/g, '') + '/packs/' + pack.prefix.slice(7) + pack.sha256 + '/' + file.path;
+      const actual = indexed.get(path);
+      if (!actual) throw Error('Missing versioned local asset: ' + path);
+      if (actual.sha256 !== file.sha256 || actual.bytes !== file.bytes) throw Error('Local pack hash mismatch: ' + path);
+      if (indexed.has(pack.prefix + file.path)) throw Error('Unversioned pack alias in deployment: ' + pack.prefix + file.path);
+      count++;
+    }
+    console.log('Checked', count, 'content-pinned local pack files under', localPackBase);
+  }
   await writeFile(join(artifact, 'files.json'), JSON.stringify(inventory));
   console.log('Collected static build:', inventory.length, 'files');
 } else if (phase === 'publish') {

@@ -36,6 +36,27 @@ test('build staging excludes OSS payloads and historical bundles, preserving sma
  await preparePublic({directory:dir,includePacks:true});assert.equal(await readFile(join(output,'assets/cities/test/data.json'),'utf8'),'city');await assert.rejects(stat(join(output,'assets/index-old.js')),/ENOENT/);
 }));
 
+test('local pack staging matches runtime versioned URLs and rejects corrupt data or unsafe namespaces',()=>fixture(async dir=>{
+ const {resolveAssetUrl}=await import('../src/urls.js');
+ const lock=makeLock([record('data.json','current city')]);await writeLock(dir,lock);await writeFile(join(dir,'public/assets/cities/test/data.json'),'current city');await writeFile(join(dir,'public/assets/sky.jpg'),'sky');
+ const output=await preparePublic({directory:dir,localPackBase:'/_flight-assets/'}),url=resolveAssetUrl('assets/cities/test/data.json','/','/_flight-assets/',routesFor(lock).packs);
+ assert.equal(await readFile(join(output,url),'utf8'),'current city');assert.equal(await readFile(join(output,'assets/sky.jpg'),'utf8'),'sky');await assert.rejects(stat(join(output,'assets/cities/test/data.json')),/ENOENT/);
+ for(const localPackBase of ['/','//cdn.test','/a/../b','/a//b','/a?x','/a\\b'])await assert.rejects(preparePublic({directory:dir,localPackBase}),/Invalid local pack namespace/);
+ await assert.rejects(preparePublic({directory:dir,includePacks:true,localPackBase:'/_flight-assets'}),/Invalid local pack namespace/);
+ await writeFile(join(dir,'public/assets/cities/test/data.json'),'corrupt');await assert.rejects(preparePublic({directory:dir,localPackBase:'/_flight-assets'}),/Local pack checksum mismatch/);
+}));
+
+test('frozen deployment collection requires exact versioned pack bytes and forbids legacy aliases',()=>fixture(async dir=>{
+ const {spawnSync}=await import('node:child_process');const lock=makeLock([record('data.json','current city')]);await writeLock(dir,lock);
+ const source=join(dir,'build'),asset='assets/cities/test/data.json',versioned='_flight-assets/packs/cities/test/'+lock.packs[0].sha256+'/data.json';
+ for(const path of ['index.html','aircraft-review.html','assets/aircraft/skyline-a330-uv1.glb','assets/aircraft/skyline-a330-uv1-v2.glb','assets/aircraft/skyline-a330-342-uv1.glb','assets/aircraft/skyline-a330-342-uv1-v2.glb']){await mkdir(join(source,path,'..'),{recursive:true});await writeFile(join(source,path),'fixture');}
+ const collect=name=>spawnSync(process.execPath,[new URL('../../.workbench/local-static-deploy.mjs',import.meta.url).pathname,'collect','build'],{cwd:dir,encoding:'utf8',env:{...process.env,WORKBENCH_SOURCE_DIR:dir,WORKBENCH_ARTIFACT_DIR:join(dir,name),WORKBENCH_DEPLOYMENT_MANIFEST:join(dir,'deployment.json'),VITE_ASSET_ORIGIN:'/_flight-assets'}});
+ await mkdir(join(source,asset,'..'),{recursive:true});await writeFile(join(source,asset),'old city');let result=collect('missing');assert.equal(result.status,1);assert.match(result.stderr,/Missing versioned local asset/);
+ await mkdir(join(source,versioned,'..'),{recursive:true});await rename(join(source,asset),join(source,versioned));await writeFile(join(source,versioned),'current city');result=collect('valid');assert.equal(result.status,0,result.stderr);const inventory=JSON.parse(await readFile(join(dir,'valid/files.json'),'utf8'));assert.equal(inventory.find(x=>x.path===versioned).sha256,lock.packs[0].files[0].sha256);
+ await writeFile(join(source,asset),'old city');result=collect('alias');assert.equal(result.status,1);assert.match(result.stderr,/Unversioned pack alias/);await rm(join(source,asset));
+ await writeFile(join(source,versioned),'corrupt city');result=collect('corrupt');assert.equal(result.status,1);assert.match(result.stderr,/Local pack hash mismatch/);
+}));
+
 test('checked-in runtime routes exactly match the pinned asset catalogue',async()=>{
  const {readLock}=await import('../../ops/asset-store.mjs');
  const release=(await import('../src/asset-packs.js')).default;

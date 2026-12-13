@@ -156,6 +156,29 @@ public route or Caddy configuration was changed. QA logs, literal input drivers
 and pinned sources remain available; the committed gallery remains for Backend
 publication.
 
+## Backend deployment repair
+
+The first Backend publication of v2 failed its public Pudong resource hash and
+was rolled back. The build matched the current `a54f…` pack, while the existing
+unversioned Caddy compatibility route served the frozen `e702…` pack. Both the
+compressed and decompressed hashes differed. This was a route/version mismatch.
+
+The registered recipe now uses the same-origin `/_flight-assets` pack mirror.
+Its content-addressed URLs match the staged files, leaving old compatibility
+routes intact. Collection verifies every locked resource and rejects legacy
+aliases; public verification still checks every published file. The build/URL
+regression suite passed 20 tests, a fresh build/site check passed, and the exact
+registered verification script passed 14,431 resources over a loopback HTTPS
+fixture with a trusted test certificate. Corrupting the corrected Pudong URL was
+still rejected. The fixture made no request to the stale legacy URL and was
+closed after the check. No public publication or Caddy change was performed by
+the Developer. Backend owns the actual retry and public HTTPS acceptance.
+
+See [the deployment repair evidence](hongkong/deployment-repair-v2.json) for
+source hashes, observed public bytes, test scope and cleanup. Prior visual and
+physical-flight evidence retains its recorded artifact/source scope; this repair
+changes asset transport and packaging, with no navigation/contact/flight changes.
+
 ## Retained v1 verification
 
 Source and geometry limits are documented in

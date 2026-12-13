@@ -146,7 +146,10 @@ export async function checkPublished({lock}={}){
  if(!response.ok||JSON.stringify(await response.json())!==JSON.stringify(packProof(pack)))throw Error('Unverified remote asset pack: '+pack.prefix+'; run verify-remote --seal first');
  });return{verifiedPacks:lock.packs.length};
 }
-export async function preparePublic({directory=project,output=resolve(directory,'game/.asset-public'),includePacks=false}={}){
+export async function preparePublic({directory=project,output=resolve(directory,'game/.asset-public'),includePacks=false,localPackBase}={}){
+ // A same-origin pack mirror retains content-addressed URLs instead of reusing
+ // the frozen /assets/cities/* and /assets/radio/* compatibility routes.
+ if(localPackBase!==undefined&&(includePacks||typeof localPackBase!=='string'||!/^\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\/?$/.test(localPackBase)))throw Error('Invalid local pack namespace');
  const lock=await readLock(directory),paths=[];
  async function visit(base,prefix='',ancestors=new Set()){
   const actual=await realpath(base);if(ancestors.has(actual))throw Error('Cyclic asset directory link');
@@ -165,6 +168,11 @@ export async function preparePublic({directory=project,output=resolve(directory,
  // Only source-controlled small media; never copy live hashed JS/CSS bundles.
  if(/\.(js|css|wasm)$/.test(path)&&!path.includes('/'))continue;
  const from=safePath(resolve(directory,'public/assets'),path),to=safePath(resolve(output,'assets'),path);await mkdir(dirname(to),{recursive:true});await copyFile(from,to);
+ }
+ if(localPackBase!==undefined)for(const pack of lock.packs)for(const file of pack.files){
+  const from=safePath(resolve(directory,'public'),pack.prefix+file.path),to=safePath(output,localPackBase.replace(/^\/|\/$/g,'')+'/'+objectKey(pack,file));
+  await mkdir(dirname(to),{recursive:true});await copyFile(from,to);
+  if((await stat(to)).size!==file.bytes||await hashFile(to)!==file.sha256)throw Error('Local pack checksum mismatch: '+pack.prefix+file.path);
  }
  return output;
 }

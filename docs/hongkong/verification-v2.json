@@ -8,7 +8,8 @@
     "executedByDeveloper": false,
     "reviewPath": "/assets/hongkong-review-v2/index.html",
     "interactivePath": "/hongkong-review.html",
-    "publicVerification": "Pending Backend publication; loopback QA is not public acceptance"
+    "publicVerification": "First Backend publication failed on the frozen Pudong legacy URL and rolled back. Versioned same-origin pack repair passed local HTTPS verification; awaiting Backend retry.",
+    "repairRecord": "docs/hongkong/deployment-repair-v2.json"
   },
   "dataPolicy": {
     "maintenance": "2010 full baseline plus exact-baseHash modern diff",

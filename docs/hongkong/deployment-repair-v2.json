@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "status": "developer-verified-awaiting-backend-retry",
+  "sourceBase": "07ae34f2b9f92c3cc3b7c8ef6346efa250cbff8f",
+  "failedDeploymentId": "c8d599e1-43de-4d1e-a893-13d841a37f75",
+  "failure": {
+    "path": "assets/cities/pudong/buildings-v1.bin.gz",
+    "expected": {
+      "pack": "a54f668cd1a6013def3ddf9d562993b05c39a075ae766522984f7506fc7fb5a2",
+      "bytes": 10602836,
+      "sha256": "f50d5b83cc258e0b1dfee724ed9bdeabda9cc71c2ceaf8b888ef21311e68ebdc",
+      "unpackedSha256": "87f6eca4b7aea98bb071288ce06c5ecbcdadfca1026eaf0d762b83d7a8190269"
+    },
+    "observedPublic": {
+      "status": 200,
+      "server": "Caddy, AliyunOSS",
+      "bytes": 10602844,
+      "sha256": "cbaa5b23041e8397ad47eea7cf72abf04e0cf2d0cac81be105813a4c3036ce2c",
+      "unpackedSha256": "975f8f79355dd68731c11bb0f78c337a35590703adf9bed86e97ca65f1c065b5",
+      "frozenPack": "e702cc30e73be675b6623774c02575829ff88c9f48ba57f169aaae868f01c0ef"
+    },
+    "cause": "The existing Caddy compatibility route pins the unversioned Pudong URL to an older OSS pack. Compressed and decompressed data both differ; the build artifact matches the current source lock."
+  },
+  "resolution": {
+    "origin": "/_flight-assets",
+    "strategy": "Stage all locked packs under same-origin content-addressed pack URLs, using the existing runtime URL resolver. Preserve compatibility routes, small media paths and all pinned bytes. Reject missing, corrupt or unversioned pack entries during collection; retain full public hash verification.",
+    "sourceHashes": {
+      ".workbench/deploy.json": "d8518e4a26241c078413ed7f5a68fc5b5dd86c17cdf955a65043d218b4123e01",
+      ".workbench/local-static-deploy.mjs": "91d85071520ca5e02ce09f464c13ac0782149f6e122ea5fbe848a47fb38dff71",
+      "game/vite.config.mjs": "6cf3b75b4dd0898450ae90143a81a2ee95b61d6b3ebf99ee9998c52f4aab6b10",
+      "ops/asset-store.mjs": "4230e28925f69721ee4778121f3e669243a57c9e1736f7e75b944aeac025988d",
+      "game/tests/asset-store.test.mjs": "722cded306125e4b9f1291a0083d373a5412464d63a245aa49c1b74158b9b667",
+      "game/tests/urls.test.mjs": "2b45bd7fa503986b79f7cff334ccc5091c79e698bc13aa9be10f82be203584bd"
+    },
+    "compiledModulesWithLocalOrigin": [
+      "assets/catalog-Co2dTtrB.js"
+    ],
+    "pinnedFiles": 14066,
+    "pinnedBytes": 1686652774
+  },
+  "tests": [
+    {
+      "command": "NODE_ENV=test node --test game/tests/urls.test.mjs game/tests/asset-store.test.mjs",
+      "status": "passed",
+      "tests": 20,
+      "failed": 0,
+      "skipped": 0,
+      "log": "qa/deploy-route-fix/targeted-tests.log"
+    },
+    {
+      "command": "VITE_ASSET_ORIGIN='/_flight-assets' npm --prefix game run test:sites",
+      "status": "passed",
+      "report": "qa/deploy-route-fix/sites/report.json",
+      "seconds": 188.440922989
+    },
+    {
+      "command": "node .workbench/local-static-deploy.mjs collect game/dist/client",
+      "status": "passed",
+      "files": 14431,
+      "log": "qa/deploy-route-fix/collect.log"
+    },
+    {
+      "command": "node qa/deploy-route-fix/verify-frozen-https.mjs",
+      "status": "passed",
+      "scope": "Ephemeral loopback HTTPS fixture, not the public acceptance site; exact frozen verify phase with generated trusted test certificate. Legacy Pudong path returns stale data; current inventory must use the new versioned namespace.",
+      "files": 14431,
+      "fullSeconds": 24.942,
+      "legacyRequests": 0,
+      "corruptionRejected": true,
+      "pudong": {
+        "path": "_flight-assets/packs/cities/pudong/a54f668cd1a6013def3ddf9d562993b05c39a075ae766522984f7506fc7fb5a2/buildings-v1.bin.gz",
+        "bytes": 10602836,
+        "sha256": "f50d5b83cc258e0b1dfee724ed9bdeabda9cc71c2ceaf8b888ef21311e68ebdc"
+      },
+      "inventorySha256": "bddf7b8258541cb955f30a7c1a0b8ec747af485948b9f077a56ff9a94a1547d3",
+      "listenerPort": 40061
+    }
+  ],
+  "scope": "Build/transport repair only. The prior scenery, navigation, contact and physical-flight validation remains scoped to its recorded source/artifact; those behaviors were not changed or re-run here.",
+  "cleanup": {
+    "httpsPort": 40061,
+    "portState": "closed",
+    "temporaryTlsMaterialRemoved": true,
+    "publicServicesChanged": false,
+    "temporaryCollectedSiteRemoved": true,
+    "finalBuildAndLogsRetained": true
+  },
+  "publication": {
+    "owner": "Backend",
+    "executedByDeveloper": false,
+    "publicRetryVerification": "not-run; awaiting automatic retry"
+  },
+  "recordedAt": "2026-12-13T07:01:49.945Z"
+}

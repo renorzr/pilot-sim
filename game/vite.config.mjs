@@ -5,7 +5,7 @@ import {preparePublic} from "../ops/asset-store.mjs";
 export default defineConfig(async ({command,mode})=>{
  const env=loadEnv(mode,new URL('.',import.meta.url).pathname,'VITE_');
  return {
-  publicDir: command === "build" ? await preparePublic({includePacks:env.VITE_ASSET_ORIGIN===''}):"public",
+  publicDir: command === "build" ? await preparePublic({includePacks:env.VITE_ASSET_ORIGIN==='',localPackBase:env.VITE_ASSET_ORIGIN?.startsWith('/')?env.VITE_ASSET_ORIGIN:undefined}):"public",
   base:process.env.VITE_BASE_PATH||'/',
   build: {
     outDir: "dist/client",

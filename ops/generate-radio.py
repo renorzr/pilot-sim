@@ -1,12 +1,15 @@
 """Build self-hosted radio speech. Optional staging keeps live clips intact."""
-import argparse,asyncio,json,subprocess,pathlib,tempfile,hashlib,shutil
+import argparse,asyncio,json,subprocess,pathlib,hashlib,shutil
 import edge_tts
+from qa_sources import batch_path
 root=pathlib.Path(__file__).resolve().parents[1]
 parser=argparse.ArgumentParser()
 parser.add_argument('--staging-dir',type=pathlib.Path)
 parser.add_argument('--require-neural',action='store_true')
 parser.add_argument('--language',choices=['zh','en'],default='zh')
 args=parser.parse_args()
+scratch=batch_path('radio-generation')
+if args.staging_dir:args.staging_dir=batch_path(args.staging_dir)
 out=(args.staging_dir/'radio') if args.staging_dir else root/'public/assets/radio'
 out.mkdir(parents=True,exist_ok=True)
 if args.staging_dir:shutil.copytree(root/'public/assets/radio',out,dirs_exist_ok=True)
@@ -37,7 +40,7 @@ signal_tasks={}
 async def signal_audio(unit):
  if unit not in signal_tasks:
   async def synth():
-   path=pathlib.Path(tempfile.gettempdir())/('pilot-radio-signal-'+hashlib.sha256((unit+json.dumps(SIGNAL_PROFILE,sort_keys=True)).encode()).hexdigest()[:16]+'.mp3')
+   path=scratch/('pilot-radio-signal-'+hashlib.sha256((unit+json.dumps(SIGNAL_PROFILE,sort_keys=True)).encode()).hexdigest()[:16]+'.mp3')
    if not path.exists() or path.stat().st_size<1000:
     await asyncio.wait_for(edge_tts.Communicate(unit,**SIGNAL_PROFILE).save(str(path)),35)
    return path
@@ -56,7 +59,7 @@ async def generate(key,item):
   if signal:identity={**identity,'signal_profile':SIGNAL_PROFILE,'signal_layout':'three-unit-tight-v3','signal_render':SIGNAL_RENDER}
   fingerprint=hashlib.sha256(json.dumps(identity,ensure_ascii=False,sort_keys=True).encode()).hexdigest()
   if not target.exists() or target.stat().st_size<1000 or manifest.get(key)!=fingerprint:
-   raw=pathlib.Path(tempfile.gettempdir())/(key+'-neural.mp3')
+   raw=scratch/(key+'-neural.mp3')
    try:
     body=item['text'][len(signal[0]):].strip() if signal else item['text']
     await asyncio.wait_for(edge_tts.Communicate(body,**profile).save(str(raw)),35)

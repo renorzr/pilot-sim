@@ -99,6 +99,21 @@
       "from": "Fixed Hong Kong terrain and radio authoring staging paths",
       "to": "qa/runs/<runId>",
       "kind": "batch-local intermediates"
+    },
+    {
+      "from": "qa/testing/ (benchmark outputs)",
+      "to": "qa/runs/<runId>/benchmark/",
+      "kind": "run-local timing reports, logs and asset cache; isolated snapshots use .cache/qa-benchmark-snapshots/"
+    },
+    {
+      "from": "qa/radio-production/harness and fixed radio media reports",
+      "to": "qa/runs/<runId>/radio-playback/",
+      "kind": "loopback-only fixture bundle and playback report"
+    },
+    {
+      "from": "Fixed runway radio, Fish drafts, radio verification and Xiaoshan alignment staging paths",
+      "to": "qa/runs/<runId>/",
+      "kind": "batch-local authoring and verification files"
     }
   ],
   "retainedUntilReviewed": [

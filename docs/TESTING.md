@@ -195,16 +195,20 @@ Workbench deployment configuration is changed. CI uploads the OSS artifact
 before the independent publishing job and uploads only the Pages client for
 Pages. The two builds cannot overwrite each other's verified output.
 
-For a benchmark, make dedicated Git checkouts under `qa/testing/`; install
+For a benchmark, make dedicated Git checkouts under `.cache/qa-benchmark-snapshots/` and install
 from their own lockfiles. Never use a live `public/` tree. The benchmark refuses
 the current source root and checks existing locked bytes before resetting its
-own materialized paths/cache:
+own materialized paths and cache. Output goes to the printed batch path.
 
 ```sh
-node ops/benchmark-checks.mjs --legacy --root qa/testing/baseline-source --out qa/testing/before --repeats 3
-node ops/benchmark-checks.mjs --root qa/testing/after-source --out qa/testing/after --repeats 3
-node ops/report-test-timings.mjs qa/testing/before/report.json qa/testing/after/report.json docs/testing/performance-comparison.json
+node ops/benchmark-checks.mjs --legacy --root .cache/qa-benchmark-snapshots/baseline-source --repeats 3
+node ops/benchmark-checks.mjs --root .cache/qa-benchmark-snapshots/after-source --repeats 3
+node ops/report-test-timings.mjs qa/runs/<beforeId>/benchmark/report.json qa/runs/<afterId>/benchmark/report.json docs/testing/performance-comparison.json
 ```
+
+Use `--resume-from <runId> --start-repeat N` to continue a report in a fresh batch.
+The benchmark snapshot contains its own check reports, while timing summaries
+and the benchmark asset cache belong to the invoking checkout's batch.
 
 Cold means empty benchmark byte cache and absent materialized pack paths. Warm
 means those bytes/paths exist, with a **new process and validation context**.

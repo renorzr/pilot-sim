@@ -1,6 +1,8 @@
 """Verify three actual English signal units in staged MP3 waveforms."""
+from qa_sources import batch_path
 import sys,pathlib,json,hashlib,subprocess,numpy as np
-root=pathlib.Path(__file__).resolve().parents[1];stage=pathlib.Path(sys.argv[1] if len(sys.argv)>1 else root/'qa/radio-phraseology')
+root=pathlib.Path(__file__).resolve().parents[1];stage=pathlib.Path(sys.argv[1]) if len(sys.argv)>1 else batch_path('radio-stage')
+scratch=batch_path('radio-generation')
 english=len(sys.argv)>2 and sys.argv[2]=='en'
 # Parse the generator's literal pilot profile instead of duplicating it here.
 import ast
@@ -15,7 +17,7 @@ def decode(path,filters=None):
  return np.frombuffer(subprocess.check_output(command+['-f','f32le','-ac','1','-ar','24000','-']),dtype='<f4').astype('float64')
 result={}
 for prefix,unit in [('MAYDAY, MAYDAY, MAYDAY.','Mayday.'),('PAN PAN, PAN PAN, PAN PAN.','Pan pan.')]:
- raw=pathlib.Path('/tmp')/('pilot-radio-signal-'+hashlib.sha256((unit+json.dumps(profile,sort_keys=True)).encode()).hexdigest()[:16]+'.mp3')
+ raw=scratch/('pilot-radio-signal-'+hashlib.sha256((unit+json.dumps(profile,sort_keys=True)).encode()).hexdigest()[:16]+'.mp3')
  ref=decode(raw,render['filter']+',highpass=f=300,lowpass=f=3300');n=len(ref)
  for key,lines in json.loads((root/('game/src/comms/script.en.json' if english else 'game/src/comms/script.json')).read_text()).items():
   if not lines[0][1].startswith(prefix):continue
@@ -29,4 +31,4 @@ for prefix,unit in [('MAYDAY, MAYDAY, MAYDAY.','Mayday.'),('PAN PAN, PAN PAN, PA
   result[key]={'signal':unit,'spokenUnits':3,'profile':profile,'render':render,'unitDuration':round(n/24000,6),'prefixEnd':round(peaks[-1]['seconds']+n/24000,3),'matches':peaks}
 assert len(result)==7,len(result)
 assert all(x['prefixEnd']<2.5 for x in result.values()),'Declaration cadence is too slow'
-(stage/('prefix-verification.en.json' if english else 'prefix-verification.json')).write_text(json.dumps(result,indent=2)+'\n');print('Verified three waveform matches in all',len(result),'declarations; PAN PAN is a complete repeated unit.')
+batch_path('prefix-verification.en.json' if english else 'prefix-verification.json', file=True).write_text(json.dumps(result,indent=2)+'\n');print('Verified three waveform matches in all',len(result),'declarations; PAN PAN is a complete repeated unit.')

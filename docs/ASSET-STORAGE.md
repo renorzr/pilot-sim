@@ -160,3 +160,5 @@ PILOT_CDP_URL=http://127.0.0.1:19333 node ops/check-oss-game.mjs http://127.0.0.
 截图和报告保存到本次运行的 `qa/runs/<runId>/`。`ops/check-radio-phrase-playback.mjs` 的既有媒体
 夹具可加 `PILOT_RADIO_QA_OSS=1`，验证从 OSS 读取时的中英录音和实时音效；
 这属于媒体夹具，不能替代真实飞行检查。
+默认使用独立的本机回环端口提供夹具，本地音频从当前检出已校验的素材包读取。
+`--prepare-only` 仅生成夹具文件，便于核对打包和输出路径。

@@ -14,7 +14,7 @@ ASSETS = ROOT / 'authoring/qa-sources'
 LOCK = ROOT / 'ops/assets/qa-source-lock.json'
 
 
-def batch_path(name):
+def batch_path(name, *, file=False):
     value = os.environ.get('PILOT_QA_RUN_DIR')
     if not value:
         raise SystemExit('Run this tool through node ops/qa/run.mjs run -- <command>')
@@ -37,7 +37,15 @@ def batch_path(name):
     if (destination.resolve() != destination or not destination.is_relative_to(batch)
             or destination.is_relative_to(batch / 'run.json')):
         raise ValueError('Invalid batch output path')
-    destination.mkdir(parents=True, exist_ok=True)
+    if file:
+        if destination == batch:
+            raise ValueError('QA output file must be inside the batch')
+        info = destination.lstat() if destination.exists() else None
+        if info and (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1):
+            raise ValueError('Unsafe QA output file')
+        destination.parent.mkdir(parents=True, exist_ok=True)
+    else:
+        destination.mkdir(parents=True, exist_ok=True)
     return destination
 
 

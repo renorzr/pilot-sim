@@ -146,8 +146,10 @@ The older generator below maintains English and legacy radio assets.
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r ops/requirements-tts.txt
-.venv/bin/python ops/generate-radio.py --language en --require-neural \
-  --staging-dir qa/radio-stage
+node ops/qa/run.mjs run -- sh -ec '
+  .venv/bin/python ops/generate-radio.py --language en --require-neural --staging-dir radio-stage
+  .venv/bin/python ops/verify-radio-prefixes.py "$PILOT_QA_RUN_DIR/radio-stage" en
+'
 ```
 
 Omit `--language en` to generate Chinese dialogue/shared callouts. Neural
@@ -161,12 +163,8 @@ text, speaker, pitch, cadence or signal layout changes, even if clip duration
 stays identical. Standard warning clips are shared across languages.
 
 Initial distress/urgency signals use three complete units, followed by the
-same pilot voice. Verification requires the generator's cached signal units
-in the system temporary directory; regenerate first if they are absent.
-
-```bash
-python3 ops/verify-radio-prefixes.py qa/radio-stage en
-```
+same pilot voice. Run the verifier in the same batch so it can read cached
+signal units from the generator and record its own verification report.
 
 The verifier also requires NumPy (`ops/requirements-tts.txt`).
 

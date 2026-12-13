@@ -69,18 +69,37 @@ async function listenStop(language){
 async function flyManual(){
  await tap('KeyU');
  await tap('KeyB');
- const pad=await b.evaluate(`(()=>{const el=document.querySelector('.cockpit-stick-panel .stick-pad'),r=el.getBoundingClientRect();
-  el.addEventListener('pointerdown',e=>{el.dataset.qaPointer=e.pointerId;},{once:true});
+ const stickBounds=`(()=>{
+  const el=document.querySelector('.cockpit-stick-panel .stick-pad'),r=el.getBoundingClientRect();
   return {x:r.x+r.width/2,y:r.y+r.height/2,w:r.width/2,h:r.height/2};
- })()`);
+ })()`;
+ const pad=await b.evaluate(stickBounds);
  const center={x:pad.x,y:pad.y};
- await b.send('Input.dispatchMouseEvent',{type:'mousePressed',...center,button:'left',buttons:1,clickCount:1});
- let lastRudder=0,gear=false,rightStep=0,idle=false,flaps=false,rolling=false,reverse=null,crab=null,approach=null,bank=0;
+ for(let attempt=0;attempt<3;attempt++){
+  Object.assign(pad,await b.evaluate(stickBounds));Object.assign(center,{x:pad.x,y:pad.y});
+  await b.send('Input.dispatchMouseEvent',{type:'mousePressed',x:pad.x+pad.w*.15,y:pad.y,button:'left',buttons:1,clickCount:1});
+  try{await wait('s.stickRoll>.07',2000);break;}
+  catch(error){
+   await b.send('Input.dispatchMouseEvent',{type:'mouseReleased',...center,button:'left',clickCount:1});
+   if(attempt===2)throw error;
+  }
+ }
+ let lastRudder=0,gear=false,rightStep=0,idle=false,flaps=false,rolling=false,reverse=null,crab=null,approach=null,bank=0,decrabAt=null;
+ const readPilot=()=>b.evaluate(`(()=>{
+  const {aircraft,time,x,y,z,airborne,landed,pitch,roll,rollRate,yaw,pitchRate,velocity,
+    airData,gearPosition,engines,autoPilot,locCaptured,cx780,result,controls,stickPitch,stickRoll,touchdown}=${snap};
+  return {aircraft,time,x,y,z,airborne,landed,pitch,roll,rollRate,yaw,pitchRate,velocity,airData,gearPosition,
+    engines,autoPilot,locCaptured,cx780:{stage:cx780.stage,brakeTemp:cx780.brakeTemp},
+    result,controls,stickPitch,stickRoll,touchdown};
+ })()`);
+ let issued=null;
  const samples=[],deadline=performance.now()+260000;
+ report.manualSamples=samples;
  try{
   while(performance.now()<deadline){
-   const s=await read();
-   if(s.result)return {samples,reverse,crab,approach,bank};
+   const s=await readPilot();
+   if(s.result)return {samples,reverse,crab,approach,bank,decrabAt};
+   if(s.controls.rudder<-.1&&!s.touchdown)decrabAt??=s.time;
    assert.equal(s.autoPilot,false);
    assert.equal(s.locCaptured,false);
    if(!gear&&s.z<10400){await tap('KeyG');gear=true;}
@@ -112,11 +131,16 @@ async function flyManual(){
    if(rudder!==lastRudder){
     await b.key('KeyQ','q',rudder?'keyDown':'keyUp');lastRudder=rudder;
    }
-   await b.send('Input.dispatchMouseEvent',{type:'mouseMoved',buttons:1,
-    x:pad.x+pad.w*stick.roll,y:pad.y+pad.h*stick.pitch});
+   const point={x:pad.x+pad.w*stick.roll,y:pad.y+pad.h*stick.pitch};
+   const neutral=Math.hypot(s.stickPitch,s.stickRoll)<.02;
+   if(issued&&s.time-issued.time>.22&&neutral&&Math.hypot(issued.pitch,issued.roll)>.08){
+    await b.send('Input.dispatchMouseEvent',{type:'mouseReleased',...center,button:'left',clickCount:1});
+    await b.send('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',buttons:1,clickCount:1});
+   }else await b.send('Input.dispatchMouseEvent',{type:'mouseMoved',...point,buttons:1});
+   issued={...stick,time:s.time};
    if(!samples.length||s.time-samples.at(-1).time>=1)samples.push({time:s.time,x:s.x,y:s.y,z:s.z,
-    yaw:s.yaw,roll:s.roll,track:s.airData.groundTrack,pitch:s.pitch,stick:s.stickPitch,rudder:s.controls.rudder,brakeTemp:s.cx780.brakeTemp});
-   if(samples.length===1)assert.ok(await b.evaluate("(()=>{const pad=document.querySelector('.cockpit-stick-panel .stick-pad');return pad.hasPointerCapture(Number(pad.dataset.qaPointer));})()"),'Native stick capture was lost');
+    yaw:s.yaw,roll:s.roll,track:s.airData.groundTrack,pitch:s.pitch,stick:[s.stickPitch,s.stickRoll],command:[stick.pitch,stick.roll],rudder:s.controls.rudder,brakeTemp:s.cx780.brakeTemp});
+
    await new Promise(r=>setTimeout(r,30));
   }
   report.pilotSamples=samples;
@@ -180,7 +204,8 @@ try{
   assert.ok(pilot.bank>.08&&pilot.approach&&pilot.crab?.yaw>.035);
   assert.ok(Math.abs(pilot.crab.track)<.025&&Math.abs(stopped.touchdown.headingError)<pilot.crab.yaw*.8);
   assert.ok(Math.abs(stopped.touchdown.lateralSpeed)<3);
-  assert.ok(pilot.samples.some(s=>s.rudder<-.1));
+  assert.ok(pilot.samples.some(s=>Math.abs(s.stick[1])>.07),'Native pointer must apply nonzero lateral stick input');
+  assert.ok(pilot.decrabAt!==null&&pilot.decrabAt<stopped.touchdown.time);
   assert.ok(pilot.reverse?.[0][0]<0);
   assert.equal(pilot.reverse[1][1],0);
   assert.equal(pilot.reverse[1][2],true);

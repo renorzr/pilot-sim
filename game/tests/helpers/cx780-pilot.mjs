@@ -19,9 +19,9 @@ export function cx780PilotInput(s){
  const slope=.050;
  const pathHeight=Math.max(0,(s.z+420)*slope);
  const glide=-Math.max(0,-s.velocity.z)*slope+clamp((pathHeight-agl)*.15,-3,3);
- const sink=Math.min(-1.55,Math.max(glide,-1.55-agl*.27));
+ const sink=Math.min(-1.55,Math.max(glide,-1.55-agl*.18));
  const pitch=clamp((sink-s.velocity.y)*.095-s.pitchRate*1.1,-.75,.75);
- const rudder=agl<6&&s.gearPosition>.98&&s.yaw>.014?-1:0;
+ const rudder=agl<14&&s.gearPosition>.98&&s.yaw>.018?-1:0;
  return {stick:{pitch,roll},rudder};
 }
 

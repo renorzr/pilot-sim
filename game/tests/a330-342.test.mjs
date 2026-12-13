@@ -23,7 +23,7 @@ const spec={model:'a330-342'},d=aircraftDefinition(spec),read=p=>readFile(new UR
 const close=(a,b,t=1e-4)=>assert(Math.abs(a-b)<t,`${a} != ${b}`);
 test('independent A330-342 definition, Trent rating, load, UV and immutable old identity',async()=>{
  assert.equal(d.visual.assetVersions[1].root,'SkylineA330342');assert.equal(d.defaultAppearance.uvLayout,'a330-342-uv1');assert.equal(d.operations.defaultMassTonnes,173);assert.equal(d.engines[0].maxThrustN,316300);assert.equal(d.authoring.engines.type,'Rolls-Royce Trent 772-60');
- const modelBytes=await read('public/'+d.visual.assetVersions[1].path),metadata=JSON.parse(await read('public/assets/aircraft/skyline-a330-342-uv1-metadata.json'));assert.equal(metadata.sha256,createHash('sha256').update(modelBytes).digest('hex'));
+ const modelBytes=await read('public/'+d.visual.assetVersions[d.defaultAppearance.assetVersion].path),metadata=JSON.parse(await read('public/assets/aircraft/skyline-a330-342-uv1-v2-metadata.json'));assert.equal(metadata.sha256,createHash('sha256').update(modelBytes).digest('hex'));
  assert.equal(d.authoring.dimensionsM.length,63.66);assert.equal(d.authoring.dimensionsM.span,60.3);assert.notDeepEqual(d.geometry.contacts,aircraftDefinition('a330-203').geometry.contacts);
  assert.equal(createFlight(null,{levelId:'history-af447'}).aircraft.model,'a330-203');
  const hashes=JSON.parse(await read('ops/assets/aircraft/af447-preserved.json'));
@@ -33,7 +33,7 @@ test('independent A330-342 definition, Trent rating, load, UV and immutable old 
  assert.throws(()=>resolveAircraft({...spec,livery:'air-france-fgzcp-2009'}));assert.throws(()=>resolveAircraft({...spec,uvLayout:'a330-uv1'}));
 });
 test('authored dimensions, Trent parts, tyres, support pose, joints and read-only animation agree',async()=>{
- const b=await read('public/'+d.visual.assetVersions[1].path),g=await new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'');g.scene.updateMatrixWorld(true);
+ const b=await read('public/'+d.visual.assetVersions[d.defaultAppearance.assetVersion].path),g=await new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'');g.scene.updateMatrixWorld(true);
  const bounds=new THREE.Box3().setFromObject(g.scene),size=bounds.getSize(new THREE.Vector3());close(size.z,63.66);close(size.x,60.3);close(size.y,16.79);
  for(const name of ['Trent_700_nacelle','Trent_700_rolled_intake_lip','Trent_core_nozzle','Trent_exhaust_cone'])assert(g.scene.getObjectByName(name),name);
  const tyreFeet=[];g.scene.traverse(o=>{if(o.name.startsWith('Main_tyre')||o.name.startsWith('Nose_tyre')){const box=new THREE.Box3().setFromObject(o);tyreFeet.push({x:(box.min.x+box.max.x)/2,y:box.min.y,z:(box.min.z+box.max.z)/2});}});
@@ -61,7 +61,7 @@ test('selected runway admission enforces length, width, lineup and connected gro
 });
 
 test('A330-342 paint UVs have separate readable left/right longitudinal projections',async()=>{
- const b=await read('public/'+d.visual.assetVersions[1].path),g=await new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'');const sides={left:[],right:[]};let surfaces=0;
+ const b=await read('public/'+d.visual.assetVersions[d.defaultAppearance.assetVersion].path),g=await new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'');const sides={left:[],right:[]};let surfaces=0;
  g.scene.traverse(o=>{if(!o.isMesh||o.material.name!==d.visual.assetVersions[1].paintMaterial)return;const p=o.geometry.attributes.position,uv=o.geometry.attributes.uv;assert(uv);surfaces++;for(let i=0;i<uv.count;i++)assert(Number.isFinite(uv.getX(i))&&Number.isFinite(uv.getY(i))&&uv.getX(i)>=0&&uv.getX(i)<=1&&uv.getY(i)>=0&&uv.getY(i)<=1);
   if(!o.name.includes('pressure_shell'))return;for(let i=0;i<p.count;i++)if(Math.abs(p.getX(i))>2&&Math.abs(p.getY(i)-1)<.3&&Math.abs(p.getZ(i))<15)sides[p.getX(i)<0?'left':'right'].push({z:p.getZ(i),u:uv.getX(i),v:uv.getY(i)});
  });assert(surfaces>20);for(const[side,p]of Object.entries(sides)){p.sort((a,b)=>a.z-b.z);assert(p.length>20);assert(side==='left'?p.at(-1).u>p[0].u:p.at(-1).u<p[0].u);assert(p.every(q=>side==='left'?q.v<.24:q.v>.24&&q.v<.48));}

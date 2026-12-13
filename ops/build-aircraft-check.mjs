@@ -8,11 +8,11 @@ import {createAircraftVisual}from '../game/src/aircraft/visual.js';
 import {resolveAircraft} from '../game/src/aircraft/catalog.js';
 import {aircraftDefinition} from '../game/src/aircraft/registry.js';
 const file=process.argv[2]?pathToFileURL(process.argv[2]):new URL('../public/assets/aircraft/skyline-320-uv1.glb',import.meta.url),data=await fs.readFile(file),gltf=await new Promise((r,j)=>new GLTFLoader().parse(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'',r,j));
-if(gltf.scene.getObjectByName('SkylineA330342')){
- const d=aircraftDefinition('a330-342'),v=createAircraftVisual({THREE,scene:gltf.scene,appearance:{model:d.id}});
+if(gltf.scene.getObjectByName('SkylineA330342')||gltf.scene.getObjectByName('SkylineA330')){
+ const d=aircraftDefinition(gltf.scene.getObjectByName('SkylineA330342')?'a330-342':'a330-203'),v=createAircraftVisual({THREE,scene:gltf.scene,appearance:{model:d.id}});
  try{
   const s={aircraft:{model:d.id},time:0,gearPosition:1,flapPosition:0,controls:{},engines:[{status:'running',n1:24},{status:'running',n1:24}]},before=JSON.stringify(s);v.update(s,0);assert.equal(JSON.stringify(s),before);
-  const stats=v.stats(),size=stats.bounds.max.map((n,i)=>n-stats.bounds.min[i]);for(const[a,b]of size.map((n,i)=>[n,[60.3,16.79,63.66][i]]))assert(Math.abs(a-b)<.001);assert(stats.triangles>30000&&stats.draws<90);
+  const stats=v.stats(),size=stats.bounds.max.map((n,i)=>n-stats.bounds.min[i]);for(const[a,b]of size.map((n,i)=>[n,[60.3,d.id==='a330-342'?16.79:17.39,d.authoring.dimensionsM.length][i]]))assert(Math.abs(a-b)<.001);assert(stats.triangles>30000&&stats.draws<90);
   for(const t of d.visual.rig.transforms)assert(v.group.getObjectByName(t.node),t.node);
   s.gearPosition=0;s.flapPosition=4;s.spoilersDeployed=true;v.update(s,0);assert(!v.group.getObjectByName('MainGear_L').visible);assert(v.group.getObjectByName('Flap_L_0').rotation.x>.6);
   console.log(JSON.stringify({model:d.id,dimensionsM:size,triangles:stats.triangles,draws:stats.draws,contacts:d.geometry.contacts,readOnly:true,rig:true},null,2));

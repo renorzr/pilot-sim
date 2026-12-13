@@ -30,7 +30,7 @@ try{
  await b.send('Network.enable');await b.send('Emulation.setDeviceMetricsOverride',{width:1000,height:600,deviceScaleFactor:.5,mobile:false});
  if(!resume){
  await b.send('Page.navigate',{url:new URL('aircraft-review.html',url).href});await b.waitFor('document.body.dataset.ready==="true"',60000);
- report.review2k=await b.evaluate('window.__aircraftReview()');assert(report.review2k.every(v=>v.texture.width===2048&&v.texture.compressed));
+ await select('#combination','cathay');await b.waitFor('document.body.dataset.ready==="true"',60000);report.review2k=await b.evaluate('window.__aircraftReview()');assert(report.review2k.every(v=>v.texture.width===2048&&v.texture.compressed));
  for(const angle of['left','right','front','aft','gear']){await click(`[data-angle=${angle}]`);await capture(`${out}/review-${angle}.png`);}
  await select('#size','4096');await b.waitFor('document.body.dataset.ready==="true"&&window.__aircraftReview().every(v=>v.texture.width===4096)',60000);report.review4k=await b.evaluate('window.__aircraftReview()');await capture(out+'/review-4k.png');
  await b.send('Page.navigate',{url});await b.waitFor('!!window.__flightSim&&!!document.querySelector(".level-select")',60000);await menu();await select('[data-airline-aircraft]','a330-342');assert.deepEqual(await b.evaluate('[...document.querySelector("[data-airline-livery]").options].map(o=>o.value)'),['yunji-a330-342','cathay-bhll-2010']);

@@ -1,0 +1,128 @@
+{
+  "model": "a330-203",
+  "sha256": "3fe867d01da650fa82126d7c7c8fd1338390eae0b419d873c641ebe62d8f92fc",
+  "panes": [
+    {
+      "name": "windshield",
+      "vertices": 4,
+      "areaM2": 1.8206560455411434,
+      "rakeDeg": 39.883054844304276
+    },
+    {
+      "name": "sliding",
+      "vertices": 4,
+      "areaM2": 0.9618043663649358,
+      "rakeDeg": 20.50142784739175
+    },
+    {
+      "name": "fixed",
+      "vertices": 5,
+      "areaM2": 1.0179785556406689,
+      "rakeDeg": 24.917475791352324
+    }
+  ],
+  "edgeCount": 30171,
+  "occlusionRays": 504,
+  "windshieldToslidingPostM": 0.10206777634492202,
+  "slidingTofixedPostM": 0.16675874836470567,
+  "runtime": {
+    "appearance": {
+      "model": "a330-203",
+      "variant": "winglet",
+      "livery": "air-france-fgzcp-2009",
+      "assetVersion": 2,
+      "liveryVersion": 1,
+      "uvLayout": "a330-uv1",
+      "definitionVersion": 1
+    },
+    "texture": null,
+    "triangles": 34018,
+    "draws": 40,
+    "materials": 9,
+    "bounds": {
+      "min": [
+        -30.15000009536743,
+        -3.5299999713897705,
+        -27.5
+      ],
+      "max": [
+        30.15000009536743,
+        12.1899995803833,
+        31.320000648498535
+      ]
+    },
+    "joints": [
+      "A330_horizontal_stabilizer",
+      "Aileron_L",
+      "Aileron_R",
+      "Beacon_bottom",
+      "Beacon_top",
+      "Elevator_L",
+      "Elevator_R",
+      "Fan_L",
+      "Reverse_L",
+      "Fan_R",
+      "Reverse_R",
+      "Flap_L_0",
+      "Flap_L_1",
+      "Flap_R_0",
+      "Flap_R_1",
+      "Landing_L",
+      "Landing_R",
+      "Rudder",
+      "Slat_L",
+      "Slat_R",
+      "Spoiler_L_0",
+      "Spoiler_L_1",
+      "Spoiler_L_2",
+      "Spoiler_R_0",
+      "Spoiler_R_1",
+      "Spoiler_R_2",
+      "Strobe_L",
+      "Strobe_R",
+      "Vertical_stabilizer",
+      "MainDoor_L",
+      "MainDoor_R",
+      "MainGear_L",
+      "MainWheels_L",
+      "MainGear_R",
+      "MainWheels_R",
+      "NoseDoor_L",
+      "NoseDoor_R",
+      "NoseGear",
+      "NoseSteering",
+      "NoseWheels",
+      "MainWheels_L-spin-0",
+      "MainWheels_L-spin-1",
+      "MainWheels_R-spin-0",
+      "MainWheels_R-spin-1"
+    ],
+    "gearPosition": 0,
+    "flapPosition": 0,
+    "spoilersDeployed": 0,
+    "noseSteering": 0,
+    "engines": [
+      {
+        "status": "running",
+        "spool": 0.5076424220811108,
+        "n1": 62.05789681192108
+      },
+      {
+        "status": "running",
+        "spool": 0.5076424220811108,
+        "n1": 62.05789681192108
+      }
+    ],
+    "fanAngles": {
+      "L": 0,
+      "R": 0
+    },
+    "time": 0,
+    "surfaces": {
+      "pitch": 0,
+      "roll": 0,
+      "rudder": 0
+    }
+  },
+  "runtimeBatchOcclusion": true
+}

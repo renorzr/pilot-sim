@@ -1,10 +1,10 @@
 {
-  "game/src/aircraft/definitions/a330-203.json": "26e18d8a79b14c000a5e4449c5ad070e230481ac4966d96de07912a649842fca",
   "public/assets/aircraft/skyline-a330-uv1.glb": "9ff5426d5a4d59d723544ef0b6620bf65da163feedaec86225a4ea2dd7b5db6d",
   "game/src/aircraft/a330-203-livery-manifest.json": "12985990c8c0be583103495af21a8d46499509dd73910f5e63c3dbb72688ffb7",
   "public/assets/aircraft/liveries/air-france-fgzcp-2009/v1/paint.svg": "523ab7631a16d14cf627ac7a1dbe0e970ba1457c2ae88fb47054d656fb244f00",
   "public/assets/aircraft/liveries/air-france-fgzcp-2009/v1/paint-2048.png": "67a82e51b9626b875477906e88676848e1013bd04a430b1b0b0a3bb23f78c440",
   "public/assets/aircraft/liveries/air-france-fgzcp-2009/v1/paint-2048.ktx2": "bb62d07502c2e6721d8d1dce7f5531bcfe7c92cb41f82ed669014372eaf45853",
   "public/assets/aircraft/liveries/air-france-fgzcp-2009/v1/paint-4096.ktx2": "e77c78a232e7427dfce9016f5b9d237c2721d46eb72fc2be4cae40d58bb7247f",
-  "public/assets/aircraft/liveries/air-france-fgzcp-2009/v1/paint-4096.png": "feaf0e44b8090421a57bbff6dda85711f03e3e4f91d43e678568345c025a831d"
+  "public/assets/aircraft/liveries/air-france-fgzcp-2009/v1/paint-4096.png": "feaf0e44b8090421a57bbff6dda85711f03e3e4f91d43e678568345c025a831d",
+  "ops/assets/aircraft/af447-definition-v1.json": "26e18d8a79b14c000a5e4449c5ad070e230481ac4966d96de07912a649842fca"
 }

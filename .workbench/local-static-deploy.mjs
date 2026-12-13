@@ -41,6 +41,10 @@ if (phase === 'collect') {
   await stat(join(source, 'index.html'));
   await mkdir(site, { recursive: true });
   await cp(source, site, { recursive: true, dereference: true });
+  for (const required of ['aircraft-review.html',
+    'assets/aircraft/skyline-a330-uv1.glb', 'assets/aircraft/skyline-a330-uv1-v2.glb',
+    'assets/aircraft/skyline-a330-342-uv1.glb', 'assets/aircraft/skyline-a330-342-uv1-v2.glb'])
+    await stat(join(site, required));
   const inventory = [];
   for (const path of await files(site)) {
     const data = await readFile(join(site, path));
@@ -82,6 +86,7 @@ if (phase === 'collect') {
   console.log('Published static files and entry:', target);
 } else if (phase === 'verify') {
   const origin = process.env.WORKBENCH_DEPLOY_URL;
+  if (new URL(origin).protocol !== 'https:') throw Error('Acceptance requires HTTPS');
   const inventory = JSON.parse(await readFile(join(artifact, 'files.json'), 'utf8'));
   let cursor = 0;
   await Promise.all(

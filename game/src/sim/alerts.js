@@ -15,6 +15,16 @@ export function updateFlightAlerts(s){
  const failed=(s.engines||[]).filter(e=>e.status==='failed');
  if(failed.length>0&&failed.length===s.engines.length)wanted.push({key:'dual-engine',label:'ALL ENG FAIL',level:'warning',repeat:ALERT_REPEAT_SECONDS});
  else for(const e of failed)wanted.push({key:'engine-'+e.id,label:`ENG ${e.id+1} FAIL`,level:'caution',repeat:0});
+ if(s.cx780){
+  const caution=(key,label)=>wanted.push({key,label,level:'caution',repeat:0});
+  for(const e of s.engines){
+   if(e.master&&e.contamination>.88)caution('cx780-meter-'+e.id,`ENG ${e.id+1} THRUST CONTROL`);
+   if(e.reverseFault)caution('cx780-rev-'+e.id,`ENG ${e.id+1} REV FAULT`);
+   if(e.reversePosition>.2&&!s.reverse)caution('cx780-unlocked-'+e.id,`ENG ${e.id+1} REV UNLOCKED`);
+  }
+  if(s.cx780.flapRelief)caution('cx780-relief','F RELIEF');
+  if(s.cx780.brakeTemp>300)caution('cx780-brakes','BRAKES HOT');
+ }
  const f=s.mission?.fault;
  if(f?.active&&!['engine','dual'].includes(f.type))wanted.push({key:'system-'+f.type,label:s.mission.alert?.split(' · ')[0]||f.type.toUpperCase(),level:'caution',repeat:0});
  wanted.push(...(s.flightEnvelope?.conditions||[]));

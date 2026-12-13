@@ -211,7 +211,10 @@ function engine(c,s,w,h) {
   text(c,'FLAPS',14,positions.flaps??214,13);text(c,s.systems.flapsJammed?'CONF '+flapLabels(s)[Math.round(s.flapPosition)]+' JAM':'CONF '+flapLabels(s)[s.flaps]+(Math.abs(s.flapPosition-s.flaps)>.05?' …':''),w-14,positions.flaps??214,13,green,'right');
   text(c,'SPLRS',14,positions.spoilers??245,13);text(c,s.spoilersDeployed?'DEPLOY':s.spoilersArmed?'ARM':'OFF',w-14,positions.spoilers??245,13,s.spoilersArmed?green:muted,'right');
   text(c,'A/BRK',14,positions.autobrake??274,13);text(c,s.autoBrake+(s.autoBrakeActive?' ON':''),w-14,positions.autobrake??274,13,s.autoBrake!=='OFF'?green:muted,'right');
-  text(c,s.systems.emergencyPower?'EMER ELEC':s.reverse?'REV ACTIVE':s.thrustMode,w/2,positions.footer??302,11,s.reverse?green:muted,'center');
+  const reverseActive=s.cx780?s.engines.some(e=>e.reversePosition>.95):s.reverse;
+  const reverseTransit=s.cx780&&s.reverse&&!reverseActive;
+  text(c,s.systems.emergencyPower?'EMER ELEC':reverseActive?'REV ACTIVE':reverseTransit?'REV SELECTED':s.thrustMode,
+    w/2,positions.footer??302,11,reverseActive?green:reverseTransit?'#ffbf78':muted,'center');
 }
 export function Instruments({state}) {
   return <>

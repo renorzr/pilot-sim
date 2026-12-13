@@ -18,9 +18,9 @@ export function createAircraftRig(get,d){
  let previousTime=null,wheelPhase=0;
  return{update(s,dt=0){
   const time=Number.isFinite(s.time)?s.time:0,elapsed=dt<=0||previousTime===null||time<previousTime||time-previousTime>1?0:clamp(time-previousTime,0,.25);previousTime=time;
-  const gear=clamp(s.gearPosition??(s.gear?1:0)),flaps=clamp(s.flapPosition??s.flaps??0,0,d.flaps.labels.length-1),pitch=clamp(s.autoPilot?(s.controls?.pitchCommand??0)/d.controls.pitchCommandRate:(s.stickPitch??0),-1,1),roll=clamp(s.autoPilot?(s.controls?.rollCommand??0)/d.controls.rollCommandRate:(s.stickRoll??0),-1,1),rudder=clamp(s.controls?.rudderApplied??s.controls?.rudder??0,-1,1),steer=gearSteering(s),spoiler=clamp(Number(s.spoilersDeployed)||0);
+  const gear=clamp(s.gearPosition??(s.gear?1:0)),flaps=clamp(s.flapPosition??s.flaps??0,0,d.flaps.labels.length-1),pitch=clamp(s.autoPilot?(s.controls?.pitchCommand??0)/d.controls.pitchCommandRate:(s.stickPitch??0),-1,1),roll=clamp(s.autoPilot?(s.controls?.rollCommand??0)/d.controls.rollCommandRate:(s.stickRoll??0),-1,1),rudder=clamp(s.controls?.rudderApplied??s.controls?.rudder??0,-1,1),steer=gearSteering(s),spoiler=clamp(Math.max(Number(s.spoilersDeployed)||0,(s.cx780?.speedBrakePosition??0)*.6));
   const signals={gearPosition:gear,retractedGear:1-gear,gearDoor:Math.sin(Math.PI*gear),flapPosition:flaps,flapAngle:curve(d.flaps.angles,flaps),slatFraction:clamp(flaps),pitch,roll,rudder,steer,spoiler};
-  for(const engine of d.engines){const e=s.engines?.[engine.id];signals['reverse'+engine.id]=engine.reverseAvailable!==false&&s.reverse&&s.landed&&s.throttle<d.thrust.idleThreshold&&e?.status==='running'&&e.thrustN<0?clamp((e.spool||0)/d.propulsion.reverseCommand):0;}
+  for(const engine of d.engines){const e=s.engines?.[engine.id];signals['reverse'+engine.id]=e?.reversePosition??(engine.reverseAvailable!==false&&s.reverse&&s.landed&&s.throttle<d.thrust.idleThreshold&&e?.status==='running'&&e.thrustN<0?clamp((e.spool||0)/d.propulsion.reverseCommand):0);}
   for(const t of actuators){let value=t.rest;for(const term of t.terms)value+=signals[term.signal]*term.scale+(term.offset??0);t.object[t.property][t.axis]=value;}
   for(const g of suspension)if(g.object)g.object.position.y=g.rest+(s.runwayContact?.compression?.[g.id]||0);
   for(const v of visibility)v.object.visible=signals[v.signal]>v.above;

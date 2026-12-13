@@ -32,6 +32,15 @@ const af447Numeric=['stallWarning.level','stallWarning.ratio','af447.stableSecon
 const af447Discrete=['stallWarning.active','stallWarning.available','af447.stage','af447.stallSeen','af447.recoverySeen','airData.stalled','airDataSensors.phase','airDataSensors.disagree',...[0,1,2].flatMap(i=>['valid','aoaValid','consistent'].map(k=>`airDataSensors.sources.${i}.${k}`))];
 const af447Booleans=new Set(af447Discrete.filter(k=>!['af447.stage','airDataSensors.phase'].includes(k)));
 const af447Paths=[...af447Numeric,...af447Discrete],af447Parts=af447Paths.map(p=>p.split('.'));
+// Independent versioned channel keeps previous packed frame strides readable.
+const cx780Numeric=['brakeTemp','remainingM','evacuation','smoke','impactDamage','usableExits','touchCount','speedBrakePosition'].map(k=>`cx780.${k}`).concat(
+ [0,1].flatMap(i=>['meterTarget','meterPosition','fuelFlow','contamination','reversePosition'].map(k=>`engines.${i}.${k}`)),
+ Array.from({length:8},(_,i)=>['pressure','temperature','plugTemperature','energyJ','loadN','wheelSpeed','forceN'].map(k=>`cx780.wheels.${i}.${k}`)).flat());
+const cx780Flags=['parkBrake','speedBrake','flapRelief','cabinReady','rescueReady','cooling','evacStarted'].map(k=>`cx780.${k}`).concat(
+ [0,1].flatMap(i=>['master','reverseFault'].map(k=>`engines.${i}.${k}`)),
+ Array.from({length:8},(_,i)=>`cx780.wheels.${i}.released`));
+const cx780State=['cx780.stage','cx780.bodyContact','cx780.failure'];
+const cx780Parts=[...cx780Numeric,...cx780Flags,...cx780State].map(k=>k.split('.'));
 const routePaths=['airline.navigation.geo.longitude','airline.navigation.geo.latitude','airline.navigation.kind','airline.phase','airline.continuous','airline.arrivalMode'],routeParts=routePaths.map(p=>p.split('.'));
 const paths=[...numeric,...booleans,...strings],parts=paths.map(p=>p.split('.'));
 // Keep the existing twin-engine packed columns readable. Additional engines
@@ -43,8 +52,8 @@ const get=(s,path)=>{let v=s;for(const key of path)v=v?.[key];return v;};
 function put(s,path,value){let o=s;for(let i=0;i<path.length-1;i++){const k=path[i];o=o[k]??=(/^\d+$/.test(path[i+1])?[]:{});}o[path.at(-1)]=value;}
 const anglePaths=new Set(['pitch','yaw','roll','weather.wind.directionDeg']);
 function mix(a,b,u,angle,degree=false){if(!Number.isFinite(a)||!Number.isFinite(b))return a;if(angle){const period=degree?360:Math.PI*2;return a+(((b-a+period/2)%period+period)%period-period/2)*u;}return a+(b-a)*u;}
-function baseState(s){return{...(s.flightEnvelope?{flightEnvelope:structuredClone(s.flightEnvelope)}:{}),airportId:s.airportId||'training',...(s.airportLayout?{airportLayout:structuredClone(s.airportLayout)}:{}),levelId:s.levelId,...(s.aircraft?{aircraft:resolveAircraft(s.aircraft)}:{}),...(s.airline?{airline:{origin:s.airline.origin,destination:s.airline.destination,profile:structuredClone(s.airline.profile),navigation:{}}}:{}),...(s.af447?{af447:structuredClone(s.af447),airDataSensors:structuredClone(s.airDataSensors)}:{}),...(s.sichuan?{sichuan:structuredClone(s.sichuan)}:{}),...(s.qf32?{qf32:structuredClone(s.qf32),aerodynamics:structuredClone(s.aerodynamics)}:{}),...(s.historical?{historical:structuredClone(s.historical),aerodynamics:structuredClone(s.aerodynamics)}:{}),weather:structuredClone(s.weather),engines:structuredClone(s.engines||[{},{}]),controls:{},airData:{},velocity:{},systems:structuredClone(s.systems),radio:{language:s.radio?.language,pilotVoice:s.radio?.pilotVoice,towerVoice:s.radio?.towerVoice,copilotVoice:s.radio?.copilotVoice,towerVoices:structuredClone(s.radio?.towerVoices||{}),active:null,pending:[],history:[],fired:{}},callouts:[],calloutSequence:0,result:null};}
-function signals(s){return{discontinuity:s.sichuan?.discontinuity||0,aircraftKey:aircraftIdentity(s.aircraft),engineCount:s.engines?.length??0,time:s.time,x:s.x,y:s.y,z:s.z,airportId:s.airportId,airborne:s.airborne,landed:s.landed,goAround:s.goAround,roll:s.roll,phase:s.phase,water:s.water?.phase,faults:s.mission?.events?.length||0,turn:s.airline?.navigation?.index,gates:s.gates?.length||0,impact:!!s.impact,radio:radioIdentity(s),alerts:s.alerts?.revision,envelope:s.flightEnvelope?.revision,engineCauses:engineCauses(s),qf32Triggered:!!s.qf32?.triggered,callout:s.calloutSequence||0,issuedAt:s.atc?.issuedAt};}
+function baseState(s){return{...(s.flightEnvelope?{flightEnvelope:structuredClone(s.flightEnvelope)}:{}),airportId:s.airportId||'training',...(s.airportLayout?{airportLayout:structuredClone(s.airportLayout)}:{}),levelId:s.levelId,...(s.aircraft?{aircraft:resolveAircraft(s.aircraft)}:{}),...(s.airline?{airline:{origin:s.airline.origin,destination:s.airline.destination,profile:structuredClone(s.airline.profile),navigation:{}}}:{}),...(s.cx780?{cx780:structuredClone(s.cx780)}:{}),...(s.af447?{af447:structuredClone(s.af447),airDataSensors:structuredClone(s.airDataSensors)}:{}),...(s.sichuan?{sichuan:structuredClone(s.sichuan)}:{}),...(s.qf32?{qf32:structuredClone(s.qf32),aerodynamics:structuredClone(s.aerodynamics)}:{}),...(s.historical?{historical:structuredClone(s.historical),aerodynamics:structuredClone(s.aerodynamics)}:{}),weather:structuredClone(s.weather),engines:structuredClone(s.engines||[{},{}]),controls:{},airData:{},velocity:{},systems:structuredClone(s.systems),radio:{language:s.radio?.language,pilotVoice:s.radio?.pilotVoice,towerVoice:s.radio?.towerVoice,copilotVoice:s.radio?.copilotVoice,towerVoices:structuredClone(s.radio?.towerVoices||{}),active:null,pending:[],history:[],fired:{}},callouts:[],calloutSequence:0,result:null};}
+function signals(s){return{discontinuity:s.sichuan?.discontinuity||0,aircraftKey:aircraftIdentity(s.aircraft),engineCount:s.engines?.length??0,time:s.time,x:s.x,y:s.y,z:s.z,airportId:s.airportId,airborne:s.airborne,landed:s.landed,goAround:s.goAround,roll:s.roll,phase:s.phase,water:s.water?.phase,faults:s.mission?.events?.length||0,turn:s.airline?.navigation?.index,gates:s.gates?.length||0,impact:!!s.impact,radio:radioIdentity(s),alerts:s.alerts?.revision,envelope:s.flightEnvelope?.revision,engineCauses:engineCauses(s),qf32Triggered:!!s.qf32?.triggered,cx780Stage:s.cx780?.stage,callout:s.calloutSequence||0,issuedAt:s.atc?.issuedAt};}
 const radioIdentity=s=>[s.radio?.active?.id,s.radio?.active?.clip,s.radio?.active?.started,JSON.stringify(s.radio?.active?.audioSource||null),s.radio?.language,s.radio?.pilotVoice,s.radio?.copilotVoice,s.radio?.towerVoice,JSON.stringify(s.radio?.towerVoices||{})].join('|');
 const engineCauses=s=>(s.engines||[]).map(e=>e.damageCause||'').join('|');
 function preceding(events,time){let lo=0,hi=events.length;while(lo<hi){const mid=(lo+hi)>>>1;if(events[mid].time<=time)lo=mid+1;else hi=mid;}return events[lo-1];}
@@ -54,6 +63,7 @@ export class FlightRecording{
   if(this.sealed)return null;
   const segment={id:this.segments.length,airportId:s.airportId||'training',attempt:this.attempt,reason,base:baseState(s),audio:{radio:[],alerts:[],engines:[],qf32:[],envelope:[]},chunks:[],count:0,start:s.time,end:s.time};
   this.departureOpen=!!s.airborne&&!s.landed;
+  if(s.cx780)segment.cx780ChannelVersion=1;
   if(s.af447)segment.af447ChannelVersion=1;
   if(aircraftDefinition(s).geometry.runwayContact){segment.runwayContactChannelVersion=1;segment.runwayContactGroups=aircraftDefinition(s).geometry.runwayContact.groups.map(g=>g.id);}
   segment.extraEngineParts=Array.from({length:Math.max(0,(s.engines?.length||0)-2)},(_,i)=>extraEngineFields.map(k=>['engines',String(i+2),k])).flat();
@@ -85,6 +95,15 @@ export class FlightRecording{
    chunk.runwayContact??=new Float32Array(CHUNK*stride).fill(NaN);chunk.runwayContact.set(values,row*stride);
    seg.runwayContactEvents??=[];seg.runwayContactEventIndex??=new Map();
    for(const event of c.events){const key=event.time+'|'+event.part,index=seg.runwayContactEventIndex.get(key);if(index===undefined){seg.runwayContactEventIndex.set(key,seg.runwayContactEvents.length);seg.runwayContactEvents.push(structuredClone(event));}else seg.runwayContactEvents[index]=structuredClone(event);}
+  }
+  if(s.cx780){
+   const stride=cx780Parts.length;
+   chunk.cx780??=new Float32Array(CHUNK*stride);
+   cx780Parts.forEach((path,i)=>{
+    const value=get(s,path);
+    chunk.cx780[row*stride+i]=i<cx780Numeric.length?value??NaN:
+     i<cx780Numeric.length+cx780Flags.length?Number(value):this.word(value);
+   });
   }
   if(s.af447){chunk.af447??=new Float32Array(CHUNK*af447Paths.length);af447Parts.forEach((path,i)=>{const v=get(source,path);chunk.af447[row*af447Paths.length+i]=i<af447Numeric.length?v??NaN:this.word(v);});}
   if(s.historical||s.qf32||s.sichuan){chunk.history??=new Float32Array(CHUNK*historyPaths.length);historyPaths.forEach((k,i)=>{const v=get(source,historyParts[i]);chunk.history[row*historyPaths.length+i]=i>=historyNumeric.length?this.word(v):v??NaN;});}
@@ -126,6 +145,10 @@ export class FlightRecording{
    if(!p.goAround&&s.goAround)events.push('goaround');
    if((s.mission?.events?.length||0)>p.faults)events.push('fault');
    if(Math.abs(s.roll)>.14&&Math.abs(p.roll)<=.14&&s.airborne&&s.time-(this.lastTurn??-100)>20){events.push('turn');this.lastTurn=s.time;}
+   if(s.cx780?.stage!==p.cx780Stage){
+    if(s.cx780?.stage==='stopped')events.push('parked');
+    if(s.cx780?.stage==='evacuation')events.push('evacuation');
+   }
    if(p.y>155&&s.y<=155&&s.airborne&&!s.goAround)events.push('final');
    if(s.ground?.stage==='parked'&&p.ground!=='parked')events.push('parked');
   }
@@ -150,6 +173,15 @@ export class FlightRecording{
    if(v!==null&&(typeof v!=='number'||Number.isFinite(v)))put(s,parts[i],v);
   });
   if(seg.base.historical||seg.base.qf32||seg.base.sichuan){for(let i=0;i<historyPaths.length;i++){const channel=index=>seg.chunks[Math.floor(index/CHUNK)].history?.[index%CHUNK*historyPaths.length+i];let v=channel(a);v=i>=historyNumeric.length?this.dictionary[v]??null:mix(v,channel(b),u,false);if(v!==null&&historyBooleans.has(historyPaths[i]))v=v==='true';if(v!==null&&v!==undefined&&(typeof v!=='number'||Number.isFinite(v)))put(s,historyParts[i],v);}}
+  if(seg.cx780ChannelVersion===1){
+   const stride=cx780Parts.length;
+   cx780Parts.forEach((path,i)=>{
+    const read=index=>seg.chunks[Math.floor(index/CHUNK)].cx780[index%CHUNK*stride+i];
+    const value=i<cx780Numeric.length?mix(read(a),read(b),u,false):
+     i<cx780Numeric.length+cx780Flags.length?!!read(a):this.dictionary[read(a)];
+    put(s,path,typeof value==='number'&&!Number.isFinite(value)?null:value);
+   });
+  }
   if(seg.base.af447){s.airDataSensors={...s.airDataSensors,sources:[]};af447Parts.forEach((path,i)=>{
    const read=index=>seg.chunks[Math.floor(index/CHUNK)].af447?.[index%CHUNK*af447Paths.length+i];
    let v=i<af447Numeric.length?mix(read(a),read(b),u,false):this.dictionary[read(a)]??null;
@@ -193,5 +225,5 @@ export class FlightRecording{
   for(let i=0;i<seg.count;i++){const chunk=seg.chunks[Math.floor(i/CHUNK)],c=chunk.precise,k=i%CHUNK*precise.length,time=c[k];if(time<start)continue;if(time>end)break;last={time,x:c[k+1],y:c[k+2],z:c[k+3]};if(motion)for(const[name,index]of motionFields){const v=chunk.values[i%CHUNK*paths.length+index];last[name]=name==='airborne'?!!v:Number.isFinite(v)?v:0;}if(time+1e-6>=next){yield last;next=time+interval;last=null;}}
   if(last)yield last;
  }
- stats(){return{hz:RECORDING_HZ,frames:this.segments.reduce((n,s)=>n+s.count,0),bytes:this.segments.reduce((n,s)=>n+s.chunks.reduce((m,c)=>m+c.precise.byteLength+c.values.byteLength+(c.af447?.byteLength||0)+(c.history?.byteLength||0)+(c.extraEngines?.byteLength||0)+(c.route?.byteLength||0)+(c.safety?.byteLength||0)+(c.sichuanCrackAt?.byteLength||0)+(c.runwayContact?.byteLength||0),0)+(s.runwayContactEvents?JSON.stringify(s.runwayContactEvents).length*2:0),0),duration:this.segments.reduce((n,s)=>n+s.end-s.start,0),attempts:this.attempt,sealed:this.sealed,replaySpans:this.spans.map(s=>({segment:s.segment,until:Number.isFinite(s.until)?s.until:null})),timelineEvents:this.timeline.length,segments:this.segments.map(({id,airportId,attempt,reason,count,start,end})=>({id,airportId,attempt,reason,count,start,end})),events:this.events.map(e=>({...e}))};}
+ stats(){return{hz:RECORDING_HZ,frames:this.segments.reduce((n,s)=>n+s.count,0),bytes:this.segments.reduce((n,s)=>n+s.chunks.reduce((m,c)=>m+c.precise.byteLength+c.values.byteLength+(c.cx780?.byteLength||0)+(c.af447?.byteLength||0)+(c.history?.byteLength||0)+(c.extraEngines?.byteLength||0)+(c.route?.byteLength||0)+(c.safety?.byteLength||0)+(c.sichuanCrackAt?.byteLength||0)+(c.runwayContact?.byteLength||0),0)+(s.runwayContactEvents?JSON.stringify(s.runwayContactEvents).length*2:0),0),duration:this.segments.reduce((n,s)=>n+s.end-s.start,0),attempts:this.attempt,sealed:this.sealed,replaySpans:this.spans.map(s=>({segment:s.segment,until:Number.isFinite(s.until)?s.until:null})),timelineEvents:this.timeline.length,segments:this.segments.map(({id,airportId,attempt,reason,count,start,end})=>({id,airportId,attempt,reason,count,start,end})),events:this.events.map(e=>({...e}))};}
 }

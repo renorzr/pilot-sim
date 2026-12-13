@@ -1,3 +1,4 @@
+import {integrateWheelBrakes} from './ground-brakes.js';
 import {geometryGroundContact,wheelSupportHeight,wheelSupportVelocity} from '../aircraft/ground-contact.js';
 import {integrateRunwayMotion,usesGroundAttitude} from './runway-contact.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
@@ -16,7 +17,7 @@ export function stepDynamics(s,dt){
  const assist=s.controls.rudderAssist&&Math.abs(s.controls.rudder)<.02?clamp(-engineMoment/Math.max(rudderGain,1)-a.beta*2,-.8,.8):0;
  const rudder=clamp(s.controls.rudder+assist,-1,1);
  s.controls.rudderApplied=rudder;
- const lift=s.airborne||!s.spoilersDeployed?a.lift:a.lift*(.12+.65*(1-(s.systems.spoilerEffectiveness??1)));
+ const lift=s.airborne?a.lift*(1-.14*(s.cx780?.speedBrakePosition??0)):!s.spoilersDeployed?a.lift:a.lift*(.12+.65*(1-(s.systems.spoilerEffectiveness??1)));
  const side=a.q*d.airframe.wingArea*(.8*a.beta-.04*rudder);
  const force={x:thrust*cp*heading.x-a.drag*airUnit.x,y:thrust*sp-a.drag*airUnit.y-m*G,z:thrust*cp*heading.z-a.drag*airUnit.z};
  for(const axis of ['x','y','z'])force[axis]+=lift*(up[axis]*Math.cos(s.roll)+airRight[axis]*Math.sin(s.roll))+side*airRight[axis];
@@ -32,10 +33,15 @@ export function stepDynamics(s,dt){
   const taxi=!!s.ground&&!s.ground.takeoffCleared;
   const desired=taxi?clamp(ground/12*Math.tan(steer*.65),-.35,.35):steer*.13*clamp(ground/35,0,1);
   if(taxi)s.ground.steering=steer;
-  s.yawRate+=(desired-s.yawRate)*smooth(dt,.15)+yawAccel*dt;
+  s.yawRate+=(desired-s.yawRate)*smooth(dt,.15)+(s.cx780?yawAccel*clamp(ground/30,0,1)*.34:yawAccel)*dt;
   s.yaw+=s.yawRate*dt;
-  s.spoilersDeployed=s.landed&&!s.goAround&&s.spoilersArmed&&(s.throttle<.025||s.reverse);
+  s.spoilersDeployed=s.landed&&!s.goAround&&s.spoilersArmed&&(s.cx780?s.engines.every(e=>(e.lever??s.throttle)<.025)||s.reverse:s.throttle<.025||s.reverse);
   s.autoBrakeActive=!s.systems.autoBrakeUnavailable&&s.landed&&s.spoilersDeployed&&s.autoBrake!=='OFF'&&!s.brake;
+  if(s.cx780){
+   integrateWheelBrakes(s,dt,{force,lift,heading,right,mu});
+   s.velocity.x+=force.x/m*dt;s.velocity.z+=force.z/m*dt;s.velocity.y=0;
+   if(s.goAround&&s.pitch>.05&&force.y>m*G*.01){s.airborne=true;s.landed=false;s.noseWheelDown=false;s.velocity.y=wheelSupportVelocity(s)+force.y/m*dt;}
+  }else{
   const brake=(s.brake?6:s.autoBrakeActive?(s.autoBrake==='MED'?3:1.8):0)*(s.systems.brakeEffectiveness??1)*(1-(s.flightEnvelope?.damage.gear??0)*.65);
   const normal=geometric?Math.max(.15*m*G,m*G-Math.max(0,lift)):s.runwayContact?.supportN??Math.max(0,m*G-Math.max(0,lift));
   const resistance=Math.min((brake+.25+ground*.006)*m,mu*normal,geometric?Infinity:ground*m/dt);
@@ -57,6 +63,7 @@ export function stepDynamics(s,dt){
   }else{
    const forward=s.velocity.x*heading.x+s.velocity.z*heading.z;
    if((ground<.15&&thrust<resistance+16000)||(forward<0&&thrust<=resistance)){s.velocity.x=s.velocity.z=0;force.x=force.z=0;}
+  }
   }
  }
  if(geometric){

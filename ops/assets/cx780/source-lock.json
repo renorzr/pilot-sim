@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "report": {
+    "id": "Hong Kong CAD Aircraft Accident Report 2/2013",
+    "url": "https://www.cad.gov.hk/reports/2%20Final%20Report%20-%20CX%20780%202013%2007%20web%20access%20compliant.pdf",
+    "sha256": "ef2ffa6016d22978a4a353f80edb37b4a8a7bc5977189fde40d0ba92eeb7713e",
+    "bytes": 16268898,
+    "sections": [
+      {"id":"1.1.4","printedPages":"23–26","use":"Descent, engine lever and master actions, A/THR disengagement, CONF 2 relief, 07L touchdown and reverse demand"},
+      {"id":"1.1.5","printedPages":"27–29","use":"Stop, thermal indication, rescue, isolation and evacuation"},
+      {"id":"1.6.12","printedPages":"46–47","use":"Brake temperature sensing and thermal relief plugs"},
+      {"id":"2.1.4–2.1.5","printedPages":"127–128","use":"High energy landing, braking, wheel deflation and evacuation decision"},
+      {"id":"3.1–3.2","printedPages":"151–162","use":"Findings and identification of SAP-contaminated fuel"},
+      {"id":"Appendix 4","printedPages":"177–178","use":"Touchdown trace, pedal input, independent reversers and fuel cutoff"}
+    ],
+    "redistribution": "Factual reference only. PDF, figures, CVR and source recordings are not shipped."
+  }
+}

@@ -6,7 +6,9 @@ export function soundTargets(s){
  const speed=Math.max(0,s.airData?.tas??s.speed??0),groundSpeed=Math.max(0,s.airData?.groundSpeed??0);
  const definition=aircraftDefinition(s),engineCount=s.engines.length,idle=definition.thrust.idleThreshold,voice=definition.sound??{};
  const running=s.engines.filter(e=>e.status==='running').length,thrust=s.thrust??s.throttle;
- const reversing=s.engines.filter(e=>e.status==='running'&&s.reverse&&s.landed&&s.throttle<idle&&e.thrustN<0);
+ const actualReverse=e=>e.status==='running'&&e.thrustN<0&&
+  (e.reversePosition===undefined?s.reverse&&s.landed&&s.throttle<idle:e.reversePosition>.01);
+ const reversing=s.engines.filter(actualReverse);
  return {
   // The old normal sound already contains speed-dependent airflow. A separate
   // wind layer only replaces that airflow as the engine bed shuts down.
@@ -15,8 +17,8 @@ export function soundTargets(s){
   reverseBoost:1+Math.max(0,...reversing.map(e=>1.4*Math.sqrt(clamp(e.spool)))),
   ground:!s.airborne&&!s.impact ? .095*clamp(groundSpeed/75,0,1.3):0,
   engines:s.engines.map(e=>{
-   const running=e.status==='running',spool=clamp(e.spool),reverse=running&&s.reverse&&s.landed&&s.throttle<idle&&e.thrustN<0;
-    return {running,rumble:running?.5:0,fan:(running?.015+e.spool*.035:s.historical?Math.max(0,e.n1)*.00015:0)*(voice.fanGainScale??1),
+   const running=e.status==='running',spool=clamp(e.spool),reverse=actualReverse(e);
+    return {running,rumble:running?.5:0,fan:(running?.015+e.spool*.035:(s.historical||s.cx780)?Math.max(0,e.n1)*.00015:0)*(voice.fanGainScale??1),
     frequency:(48+e.n1*.75)*(voice.frequencyScale??1),reverse:reverse?1.4*Math.sqrt(spool):0};
   }),
   ...(s.historical?{water:s.water?.phase&&s.water.phase!=='complete'?.035*clamp((s.water.waterSpeed||0)/35,0,1.8):0}:{}),

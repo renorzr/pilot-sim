@@ -67,3 +67,12 @@
 .route-flight-actions{display:grid;grid-template-columns:90px minmax(120px,1fr);align-items:end}
 .route-flight-actions .enter-flight{grid-column:1/-1}
 .route-livery-control select{width:100%;font-family:inherit}
+
+.cx780-briefing { margin: .5rem 0; padding-inline-start: 1.25rem; font-size: .82rem; line-height: 1.4; }
+.cx780-briefing li + li { margin-top: .3rem; }
+.cx780-panel { max-height: min(52vh, 28rem); overflow: auto; }
+.cx780-panel .cx780-engine-bank { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
+.cx780-engine-bank > div, .cx780-engine-bank label { display: grid; gap: .24rem; min-width: 0; }
+.cx780-panel button, .cx780-engine-bank output { font: inherit; font-size: .7rem; }
+.cx780-panel input, .cx780-panel progress { width: 100%; }
+.cx780-panel button[aria-pressed="true"] { color: #69deb9; }

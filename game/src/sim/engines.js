@@ -1,3 +1,4 @@
+import {meteredAuthority,stepMeteredEngine} from '../history/cx780/propulsion.js';
 import {G,SEA_LEVEL_DENSITY,clamp,smooth,massOf} from './constants.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
 
@@ -17,6 +18,7 @@ export function engineYawMoment(engines,layout){
  return groups.reduce((sum,g)=>sum+(g.positive.reduce((n,i)=>n+(engines[i]?.thrustN||0),0)-g.negative.reduce((n,i)=>n+(engines[i]?.thrustN||0),0))*g.arm,0);
 }
 export function commandableThrust(s){
+ if(s.cx780)return meteredAuthority(s);
  const d=aircraftDefinition(s),t=d.thrust;
  const authority=s.autoThrust&&s.systems.autoThrustAvailable&&s.throttle>t.idleThreshold&&s.throttle<=t.autoLeverMax?clamp(s.throttle/t.climbLever*t.autoCommandMax,0,t.autoCommandMax):s.throttle;
  return s.engines.reduce((sum,e)=>sum+engineCapacity(s,e,d)*clamp(e.lever??authority,0,1),0);
@@ -35,8 +37,13 @@ export function stepEngines(s,targetSpeed,dt,d=aircraftDefinition(s)){
  const pathForce=massOf(s,d)*G*Math.sin(a.gamma);
  const acceleration=clamp((targetSpeed-a.ias)*.24,-1.5,1.5);
  const demand=s.autoThrustActive?clamp((a.drag+pathForce+massOf(s,d)*acceleration)/Math.max(capacity,1),0,ceiling):s.throttle;
- const reverse=s.reverse&&s.landed&&s.throttle<t.idleThreshold;
+ const reverse=s.reverse&&s.landed&&(s.cx780?s.engines.every(e=>(e.lever??s.throttle)<t.idleThreshold):s.throttle<t.idleThreshold);
  for(const e of s.engines){
+  if(s.cx780){
+   const engineCapacityN=d.engines[e.id].maxThrustN*Math.pow(a.density/SEA_LEVEL_DENSITY,p.densityExponent);
+   stepMeteredEngine(s,e,{demand,reverse,capacity:engineCapacityN,dt,p});
+   continue;
+  }
   const running=e.status==='running',lever=e.lever??(s.systems.thrustLocked?s.systems.heldCommands[e.id]:demand),reversing=reverse&&!s.systems.reverseUnavailable&&d.engines[e.id].reverseAvailable!==false;
   e.command=running?clamp(reverse?(reversing?p.reverseCommand:0):lever,0,s.ground&&!s.ground.takeoffCleared?t.taxiLeverMax:1):0;
   e.spool+=(e.command-e.spool)*smooth(dt,running?p.runningTimeConstant:p.failedTimeConstant);
@@ -46,5 +53,5 @@ export function stepEngines(s,targetSpeed,dt,d=aircraftDefinition(s)){
  }
  s.totalThrustN=s.engines.reduce((sum,e)=>sum+e.thrustN,0);
  s.thrust=Math.max(0,s.totalThrustN/totalCapacity);
- s.propulsion={availableThrustN:capacity,asymmetricMoment:engineYawMoment(s.engines,d.engines),limited:s.autoThrust&&s.systems.autoThrustAvailable&&s.throttle>t.idleThreshold&&capacity<totalCapacity*p.limitedCapacityRatio};
+ s.propulsion={availableThrustN:s.cx780?meteredAuthority(s):capacity,asymmetricMoment:engineYawMoment(s.engines,d.engines),limited:s.autoThrust&&s.systems.autoThrustAvailable&&s.throttle>t.idleThreshold&&capacity<totalCapacity*p.limitedCapacityRatio};
 }

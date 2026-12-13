@@ -7,6 +7,7 @@ export const AIRPORT_PRESENTATION_SECONDS=10;
 // Standalone arrival practice has no airline/ground preview phase. Its short
 // UI-only presentation clock leaves the entire physical flight untouched.
 export function createAirportPresentation(flight){
+ if(flight.cx780)return null;
  if(flight.sichuan&&!flight.mission.practice)return{kind:'sichuan-intro',active:true,elapsed:0,duration:8,cockpitAt:4,strikeAt:flight.sichuan.crackAt,struck:false,visual:flight,accumulator:0};
  if(flight.qf32&&!flight.mission.practice)return{kind:'qf32-intro',active:true,elapsed:0,duration:17,strikeAt:15,struck:false,visual:flight,accumulator:0};
  if(flight.historical)return createHistoricalIntro(flight);

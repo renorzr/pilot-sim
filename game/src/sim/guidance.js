@@ -29,14 +29,14 @@ export function computeGuidance(s,approachAltitude){
  if(route)vs=s.route?.inFinal?-Math.max(20,a.groundSpeed)*Math.tan((runwayOf(s).navigation?.glideSlopeDeg??3)*RAD)+(reference+route.altitude/FT-s.y)*.16:clamp((reference+route.altitude/FT-s.y)*.15,route.enroute?-12:-5,7);
  if(glide)vs=-a.drag*Math.max(a.tas,20)/(massOf(s)*G);
  if(s.mode==='takeoff'&&!go&&!route)vs=s.airborne?(s.airline?clamp((reference+s.selectedAltitude/FT-s.y)*.15,-3,7):7):0;
- if(s.mode==='landing'&&!go&&(s.y-reference)*FT<(glide?80:30))vs=-.7;
+ if(s.mode==='landing'&&!go&&(s.y-reference)*FT<(glide?80:30))vs=s.cx780?-1.8:-.7;
  if(s.atc?.terrainFloorFt&&!glide)vs=Math.max(vs,clamp((reference+s.atc.terrainFloorFt/FT-s.y)*.15,0,8));
  // A speed-protection demand is still bounded by available propulsive power.
  // FD/AP can ask for attitude, never assign vertical speed or position.
  const maxClimb=(commandableThrust(s)-a.drag)*Math.max(a.tas,20)/(massOf(s)*G);
  s.guidance.limited=vs>0&&vs>maxClimb;
  if(vs>0)vs=Math.min(vs,maxClimb);
- vs=speedLimitedDescent(s,vs);
+ if(!s.cx780)vs=speedLimitedDescent(s,vs);
  s.guidance.verticalSpeed=vs;
  s.guidance.pitch=clamp(trimAlpha(s)+Math.atan2(vs-a.wind.y,Math.max(a.horizontal,20))+(vs-s.verticalSpeed)*.009+(glide?(s.speed*KT-((s.flapPosition>=.5)?165:185))*.006:0),-.18,.28);
 }

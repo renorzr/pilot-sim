@@ -124,6 +124,13 @@ def build(cache):
         if id=='skypier-2010':
             raw['geometry']=[[113.94327,22.31839],[113.94434,22.31807],[113.94420,22.31764],[113.94313,22.31796],[113.94327,22.31839]]
         historic[id]=raw
+    # Preserve the published nosewheel stop. V1's synthetic handoff incorrectly
+    # pointed the aircraft along the east-hall facade, placing a wing inside T1.
+    # The recovered chart's eastward apron axis is normal to that facade. This
+    # remains an estimated apron join, not a newly claimed surveyed heading.
+    stop=historic['stand/N24']['geometry'][-1];r=historic['old-north']['ends'];scale=111320*math.cos(math.radians(stop[1]));east=(r[1]['longitude']-r[0]['longitude'])*scale;north=(r[1]['latitude']-r[0]['latitude'])*111320;length=math.hypot(east,north);back=[round(stop[0]-145*east/length/scale,7),round(stop[1]-145*north/length/111320,7)]
+    historic['stand/N24']['geometry']=[back,stop];historic['stand/N24']['geometrySourceId']='cad-adc-20100408';historic['stand/N24']['headingNotes']='Estimated chart apron-axis alignment normal to the recovered T1 facade. Published nosewheel stop unchanged; handoff and 15m CG setback are simulator estimates.'
+    historic['taxi/apron-N24']['geometry'][-1]=back
     # Roof profiles are visual estimates, distinct from published tower tops.
     for entities in [historic,modern]:
         for f in entities.values():
@@ -146,9 +153,12 @@ def build(cache):
             historic[id]={'id':id,'type':'feature','sourceId':'aahk-20100115','tags':{'aeroway':'jet_bridge','name':'North Satellite fixed airbridge (estimated)'},'geometry':[[round(lon,7),round(lat,7)],[round(lon+side*.00016,7),round(lat,7)]],'architecture':{'generator':'hk-bridge-v2','profile':'airbridge','baseAboveGroundM':4.8,'heightM':3.2,'widthM':3.4,'estimated':True}}
     # One fixed stub beside N24, outside the nosewheel centreline. The movable
     # section is retracted; a parked aircraft is never enclosed by a solid hose.
-    nose=historic['stand/N24']['geometry'][-1]
+    line=historic['stand/N24']['geometry'];nose=line[-1];back=line[0];scale=111320*math.cos(math.radians(nose[1]));east=(nose[0]-back[0])*scale;north=(nose[1]-back[1])*111320;length=math.hypot(east,north);forward=(east/length,north/length);left=(-forward[1],forward[0])
+    # The fixed section is retracted beyond the aircraft's forward envelope,
+    # leaving the nose/wing volume clear even while stationary at the CG stop.
+    stub=[[round(nose[0]+(forward[0]*front+left[0]*side)/scale,7),round(nose[1]+(forward[1]*front+left[1]*side)/111320,7)] for front,side in [(8,8),(-3,8)]]
     id='bridge/t1-n24-2010'
-    historic[id]={'id':id,'type':'feature','sourceId':'cad-adc-20100408','tags':{'aeroway':'jet_bridge','name':'T1 N24 fixed airbridge (estimated)'},'geometry':[[nose[0]+.00008,nose[1]+.00015],[nose[0]-.00002,nose[1]+.00011]],'architecture':{'generator':'hk-bridge-v2','profile':'airbridge','baseAboveGroundM':5.5,'heightM':3.2,'widthM':3.4,'estimated':True}}
+    historic[id]={'id':id,'type':'feature','sourceId':'cad-adc-20100408','tags':{'aeroway':'jet_bridge','name':'T1 N24 retracted fixed airbridge (estimated)'},'geometry':stub,'architecture':{'generator':'hk-bridge-v2','profile':'airbridge','baseAboveGroundM':5.5,'heightM':3.2,'widthM':3.4,'estimated':True}}
     # A bridge is an elevated solid, with open taxi clearance under its deck.
     if 'way/765431137' in modern:
         modern['way/765431137']['architecture']={'generator':'hk-bridge-v2','profile':'skybridge','baseAboveGroundM':28,'heightM':7,'sourceId':'aahk-skybridge-2022','estimated':True}

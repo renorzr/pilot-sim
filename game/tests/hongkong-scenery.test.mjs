@@ -7,7 +7,7 @@ import {HONGKONG,HONGKONG_2010,HONGKONG_LEGACY,HONGKONG_2010_LEGACY,airportOf,ru
 import {hongkongBuildings} from '../src/airports/hongkong-buildings.js';
 import {hongkongLayout,layoutIdentity} from '../src/airports/hongkong-layouts.js';
 import {decodeHongkongTerrain,withHongkongCoastSkirts} from '../src/airports/hongkong-terrain.js';
-import {cityRay} from '../src/terrain/city-obstacles.js';
+import {cityRay,sweptCityContact} from '../src/terrain/city-obstacles.js';
 import {terrainHeight} from '../src/terrain/heightfield.js';
 import {FlightRecording} from '../src/replay/flight-recording.js';
 import {createFlight,restoreCheckpoint} from '../src/flight.js';
@@ -54,6 +54,12 @@ test('elevated bridge has real under-deck clearance and period-specific faciliti
  for(const id of ['way/765431137','way/393009711','way/1340966757','way/1204348925'])assert(!old.some(b=>b.id===id),id);
  for(const id of ['north-satellite-2010','skypier-2010','bridge/t1-n24-2010'])assert(old.some(b=>b.id===id),id);
  assert.equal(old.filter(b=>b.id.startsWith('bridge/satellite-2010/')).length,10);
+});
+
+test('a retracted N24 airbridge clears the stationary aircraft envelope before any ground-motion exemptions',()=>{
+ for(const levelId of ['hongkong-takeoff','hongkong-2010-v1-takeoff'])for(const model of levelId==='hongkong-takeoff'?['a319','a320','a330-342']:['a320']){
+  const state=createFlight(null,{levelId,aircraft:{model}});assert.equal(sweptCityContact(state,state),null,levelId+'/'+model);
+ }
 });
 
 // The three upland transects are geographically fixed controls, independent of

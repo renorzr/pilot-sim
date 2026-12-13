@@ -34,11 +34,11 @@
   },
   "v2UniqueRuntimeResourceBytes": 3306664,
   "sourceMaintenanceBytes": {
-    "ops/assets/hongkong/layouts/base-2010-v2.json": 644683,
+    "ops/assets/hongkong/layouts/base-2010-v2.json": 644879,
     "ops/assets/hongkong/layouts/modern-v2.patch.json": 1334381
   },
   "expandedSnapshotBytes": {
-    "game/src/airports/data/hongkong-2010-v2.json": 647100,
+    "game/src/airports/data/hongkong-2010-v2.json": 647296,
     "game/src/airports/data/hongkong-modern-v2.json": 1258212
   }
 }

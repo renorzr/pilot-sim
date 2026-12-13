@@ -27,7 +27,7 @@ export function hongkongBuildings(value){
  }
  cache.set(key,result);return result;
 }
-const indexes=new Map(),cellSize=400;
+const indexes=new Map(),cellSize=200;
 export function* hongkongObstacleCandidates(value,a,b,margin=0,vertical=0){
  const airport=airportOf(value);if(airport.sceneryFamily!=='hongkong')return;
  const key=airport.id+':'+airport.data.manifestHash;let cells=indexes.get(key);

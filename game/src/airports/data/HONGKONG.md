@@ -243,7 +243,7 @@ HKT1 remains readable for v1. Coastal edges are extruded down to the water
 plane from the accepted fixed mesh; this closes the visible underside of coastal
 cliffs without changing the selected water mask or contact field. Outer coverage
 edges are not extruded. Geometry hashes, layout revision and the
-`hk-architecture/2.2.0` cache key prevent restoration of old block models.
+`hk-architecture/2.3.0` cache key prevent restoration of old block models.
 Unchanged imagery/DEM assets are content-hashed. Source, expanded snapshot,
 retained archive and selected runtime sizes are reported separately in the
 verification record; the 2 MiB scenery metric does not hide the application
@@ -256,3 +256,11 @@ original-resolution PNG export. Backend owns its publication with the normal
 site. Browser evidence and final acceptance status belong in
 `docs/hongkong/verification-v2.json`; the v1 results below are retained as prior
 revision evidence, not v2 acceptance.
+
+V2 corrects the historical N24 simulator heading and apron join: the published
+nosewheel coordinate is unchanged, while the estimated stand axis now faces
+the recovered east-hall facade rather than running alongside it. V1 had placed
+a wing inside the terminal even though its ground-motion exemptions hid the
+contact. Stationary-envelope tests now run before those exemptions. The fixed
+airbridge section stays retracted beside the nose; no moving hose encloses the
+aircraft. These apron dimensions remain simulator estimates, not surveyed data.

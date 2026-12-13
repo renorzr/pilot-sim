@@ -1,5 +1,5 @@
 {
-  "generator": "hk-architecture/2.2.0",
+  "generator": "hk-architecture/2.3.0",
   "entries": [
     {
       "layoutId": "vhhh/modern-v2",
@@ -3288,10 +3288,10 @@
         "estimated": true
       },
       "heightSource": "visual-estimate",
-      "heightM": 19.999546112088105,
-      "parts": 845,
-      "renderedTriangles": 2870,
-      "collisionTriangles": 7176
+      "heightM": 19.999196790459543,
+      "parts": 1530,
+      "renderedTriangles": 2880,
+      "collisionTriangles": 12656
     },
     {
       "layoutId": "vhhh/modern-v2",
@@ -3977,10 +3977,10 @@
         "estimated": true
       },
       "heightSource": "levels",
-      "heightM": 19.845152109352444,
-      "parts": 387,
-      "renderedTriangles": 1606,
-      "collisionTriangles": 3380
+      "heightM": 19.993082512289256,
+      "parts": 535,
+      "renderedTriangles": 1458,
+      "collisionTriangles": 4564
     },
     {
       "layoutId": "vhhh/modern-v2",
@@ -4518,10 +4518,10 @@
         "estimated": true
       },
       "heightSource": "visual-estimate",
-      "heightM": 16.23414268599246,
-      "parts": 46,
-      "renderedTriangles": 292,
-      "collisionTriangles": 436
+      "heightM": 16.878401751080844,
+      "parts": 58,
+      "renderedTriangles": 287,
+      "collisionTriangles": 532
     },
     {
       "layoutId": "vhhh/modern-v2",
@@ -4739,10 +4739,10 @@
         "estimated": true
       },
       "heightSource": "levels",
-      "heightM": 19.99972014469942,
-      "parts": 1715,
-      "renderedTriangles": 6332,
-      "collisionTriangles": 14668
+      "heightM": 19.99818250543344,
+      "parts": 2547,
+      "renderedTriangles": 5808,
+      "collisionTriangles": 21324
     },
     {
       "layoutId": "vhhh/modern-v2",
@@ -5786,10 +5786,10 @@
         "estimated": true
       },
       "heightSource": "levels",
-      "heightM": 24.91174055502632,
-      "parts": 5646,
-      "renderedTriangles": 19116,
-      "collisionTriangles": 47776
+      "heightM": 24.902673288677523,
+      "parts": 8830,
+      "renderedTriangles": 17684,
+      "collisionTriangles": 73248
     },
     {
       "layoutId": "vhhh/modern-v2",
@@ -6371,7 +6371,7 @@
     {
       "layoutId": "vhhh/2010-v2",
       "id": "bridge/t1-n24-2010",
-      "name": "T1 N24 fixed airbridge (estimated)",
+      "name": "T1 N24 retracted fixed airbridge (estimated)",
       "sourceId": "cad-adc-20100408",
       "geometrySourceId": "cad-adc-20100408",
       "architecture": {
@@ -6474,10 +6474,10 @@
         "estimated": true
       },
       "heightSource": "tagged",
-      "heightM": 19.87031077415584,
-      "parts": 394,
-      "renderedTriangles": 1624,
-      "collisionTriangles": 3436
+      "heightM": 19.996950769881664,
+      "parts": 537,
+      "renderedTriangles": 1452,
+      "collisionTriangles": 4580
     },
     {
       "layoutId": "vhhh/2010-v2",
@@ -6495,10 +6495,10 @@
         "estimated": true
       },
       "heightSource": "tagged",
-      "heightM": 21.940763406903343,
-      "parts": 118,
-      "renderedTriangles": 616,
-      "collisionTriangles": 1072
+      "heightM": 21.764019506150355,
+      "parts": 184,
+      "renderedTriangles": 620,
+      "collisionTriangles": 1600
     },
     {
       "layoutId": "vhhh/2010-v2",
@@ -6516,10 +6516,10 @@
         "estimated": true
       },
       "heightSource": "tagged",
-      "heightM": 24.8129065979046,
-      "parts": 3034,
-      "renderedTriangles": 11510,
-      "collisionTriangles": 26156
+      "heightM": 24.891949936898648,
+      "parts": 5690,
+      "renderedTriangles": 11957,
+      "collisionTriangles": 47404
     }
   ]
 }

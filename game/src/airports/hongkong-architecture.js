@@ -1,7 +1,7 @@
 import {ShapeUtils,Vector2} from 'three';
 import {convexPart} from './convex-obstacle.js';
 
-export const HONGKONG_ARCHITECTURE_VERSION='hk-architecture/2.2.0';
+export const HONGKONG_ARCHITECTURE_VERSION='hk-architecture/2.3.0';
 const faces=[[0,2,1],[3,4,5],[0,1,4,3],[1,2,5,4],[2,0,3,5]];
 const palette={roof:[.82,.85,.84],glass:[.24,.40,.46],concrete:[.65,.69,.68],frame:[.86,.88,.86],bridge:[.54,.64,.66]};
 export const hongkongMaterialColor=name=>palette[name]||palette.concrete;
@@ -19,7 +19,7 @@ const clip=(poly,axis,value,greater)=>{
 };
 function roofParts(object,spec){
  const ring=object.points.slice(0,-1),holes=object.holes.map(h=>h.slice(0,-1)),all=[...ring,...holes.flat()],triangles=ShapeUtils.triangulateShape(ring.map(p=>new Vector2(p.x,p.z)),holes.map(h=>h.map(p=>new Vector2(p.x,p.z)))),parts=[];
- const bay=spec.bayM||36,cell=bay/2,base=object.baseY,eave=base+spec.eaveM,rise=spec.riseM;
+ const bay=spec.bayM||36,cell=bay/3,base=object.baseY,eave=base+spec.eaveM,rise=spec.riseM;
  // Grid intersections are identical on both sides of every source triangle.
  // All roof parts are convex solids with an actual sloped top, not max-height
  // columns. Camera rays, aircraft probes and rendering consume these parts.
@@ -33,7 +33,7 @@ function roofParts(object,spec){
  for(const tri of triangles){const p=tri.map(i=>all[i]),minX=Math.floor(Math.min(...p.map(q=>q.x))/cell),maxX=Math.floor(Math.max(...p.map(q=>q.x))/cell),minZ=Math.floor(Math.min(...p.map(q=>q.z))/cell),maxZ=Math.floor(Math.max(...p.map(q=>q.z))/cell);
   for(let x=minX;x<=maxX;x++)for(let z=minZ;z<=maxZ;z++){
    let poly=p;for(const[axis,v,greater]of [['x',x*cell,true],['x',(x+1)*cell,false],['z',z*cell,true],['z',(z+1)*cell,false]])poly=clip(poly,axis,v,greater);
-   for(let i=1;i<poly.length-1;i++){const q=[poly[0],poly[i],poly[i+1]],area=(q[1].x-q[0].x)*(q[2].z-q[0].z)-(q[1].z-q[0].z)*(q[2].x-q[0].x);if(Math.abs(area)>.005){const part=prism(object.id+'/roof/'+parts.length,q,base,roof);part.renderTriangles=[];part.renderTriangleMaterials=[];const boundaries=[ring,...holes],onBoundary=(a,b)=>boundaries.some(r=>r.some((u,i)=>{const v=r[(i+1)%r.length],dx=v.x-u.x,dz=v.z-u.z,length=Math.hypot(dx,dz);if(length<.01)return false;return[a,b].every(p=>Math.abs((p[0]-u.x)*dz-(p[2]-u.z)*dx)/length<.001&&(p[0]-u.x)*dx+(p[2]-u.z)*dz>=-.001&&(p[0]-v.x)*dx+(p[2]-v.z)*dz<=.001);}));for(let k=0;k<part.triangles.length;k+=3){const ids=part.triangles.slice(k,k+3),vs=ids.map(i=>part.vertices[i]),top=ids.every(i=>i>=3),bottom=ids.every(i=>i<3),unique=vs.filter((v,i)=>!vs.slice(0,i).some(p=>Math.hypot(v[0]-p[0],v[2]-p[2])<1e-5));if(top||bottom||unique.length===2&&onBoundary(...unique)){part.renderTriangles.push(...ids);part.renderTriangleMaterials.push(part.triangleMaterials[k/3]);}}parts.push(part);}}
+   for(let i=1;i<poly.length-1;i++){const q=[poly[0],poly[i],poly[i+1]],area=(q[1].x-q[0].x)*(q[2].z-q[0].z)-(q[1].z-q[0].z)*(q[2].x-q[0].x);if(Math.abs(area)>.005){const part=prism(object.id+'/roof/'+parts.length,q,base,roof);part.renderTriangles=[];part.renderTriangleMaterials=[];const boundaries=[ring,...holes],onBoundary=(a,b)=>boundaries.some(r=>r.some((u,i)=>{const v=r[(i+1)%r.length],dx=v.x-u.x,dz=v.z-u.z,length=Math.hypot(dx,dz);if(length<.01)return false;return[a,b].every(p=>Math.abs((p[0]-u.x)*dz-(p[2]-u.z)*dx)/length<.001&&(p[0]-u.x)*dx+(p[2]-u.z)*dz>=-.001&&(p[0]-v.x)*dx+(p[2]-v.z)*dz<=.001);}));for(let k=0;k<part.triangles.length;k+=3){const ids=part.triangles.slice(k,k+3),vs=ids.map(i=>part.vertices[i]),top=ids.every(i=>i>=3),bottom=ids.every(i=>i<3),unique=vs.filter((v,i)=>!vs.slice(0,i).some(p=>Math.hypot(v[0]-p[0],v[2]-p[2])<1e-5));if(top||!bottom&&unique.length===2&&onBoundary(...unique)){part.renderTriangles.push(...ids);part.renderTriangleMaterials.push(part.triangleMaterials[k/3]);}}parts.push(part);}}
   }
  }
  // Repeated facade frames are batched with the roof and hidden only at long

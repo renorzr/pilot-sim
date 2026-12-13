@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import {siteUrl} from '../urls.js';
 import {sceneryFrame} from '../regions/scenery-frame.js';
 import {airportOf} from './registry.js';
@@ -62,7 +62,11 @@ export async function loadHongkongCity({scene,terrain,airport,camera,isCurrent=(
    for(const object of tile.objects){
     if(object.parts){const positions=[],colors=[];for(const p of object.parts.filter(p=>!!p.detail===!!tile.detail)){const triangles=p.renderTriangles||p.triangles,materials=p.renderTriangleMaterials||p.triangleMaterials;for(let i=0;i<triangles.length;i++){positions.push(...p.vertices[triangles[i]]);colors.push(...hongkongMaterialColor(materials[Math.floor(i/3)]));}}if(positions.length){const part=new THREE.BufferGeometry();part.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));part.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));part.computeVertexNormals();parts.push(part);}continue;}
     const shape=new THREE.Shape(object.points.map(p=>new THREE.Vector2(p.x,-p.z)));for(const ring of object.holes)shape.holes.push(new THREE.Path(ring.map(p=>new THREE.Vector2(p.x,-p.z))));const part=new THREE.ExtrudeGeometry(shape,{depth:object.height,bevelEnabled:false,steps:1});part.rotateX(-Math.PI/2);part.translate(0,object.baseY,0);part.deleteAttribute('uv');const n=part.getAttribute('normal'),colors=[];for(let i=0;i<n.count;i++){const roof=n.getY(i)>.7;colors.push(...(object.terminal?(roof?[.80,.82,.80]:[.35,.46,.49]):roof?[.66,.69,.68]:[.57,.61,.61]));}part.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));parts.push(part);}
-   g=mergeGeometries(parts);for(const part of parts)part.dispose();built++;
+   g=mergeGeometries(parts);for(const part of parts)part.dispose();
+   // Weld matching roof/material vertices before computing normals. Closed
+   // collision partitions remain exact; hidden internal faces and flat per-
+   // triangle lighting must not turn a curved terminal into a faceted block.
+   g.deleteAttribute('normal');const welded=mergeVertices(g,.001);welded.computeVertexNormals();const smooth=welded.index?welded.toNonIndexed():welded;g.dispose();if(smooth!==welded)welded.dispose();g=smooth;built++;
    arrays=Object.fromEntries(['position','normal','color'].map(name=>[name,g.getAttribute(name).array]));if(alive())cache.put(namespace.models,key,{format:3,generator:HONGKONG_ARCHITECTURE_VERSION,arrays,sha256:await modelHash(arrays)});
   }
   if(!alive()){g.dispose();return;}const mesh=new THREE.Mesh(g,material);mesh.name='hongkong-buildings/'+tile.key;mesh.castShadow=true;tile.mesh=mesh;root.add(mesh);modelBytes+=Object.values(arrays).reduce((n,a)=>n+a.byteLength,0);onChange();

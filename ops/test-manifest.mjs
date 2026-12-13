@@ -2,6 +2,7 @@
 // Adding a .test.mjs without registering it forces selection to full, and full
 // refuses to pass until the inventory is reconciled.
 export const flightChecks = [
+  "ops/check-hongkong-gallery.mjs",
   "ops/check-hongkong-data.mjs",
   "ops/check-aircraft-liveries.mjs",
   "ops/audit-runway-geometry.mjs",

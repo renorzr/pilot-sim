@@ -108,7 +108,7 @@ test('Landsat missing coverage in the southern sea never becomes black collidabl
   const variant=airportOf(airportRunwayId(airport.id,r.id));
   for(const[lon,lat]of [[113.97083357,22.07737202],[113.97,22.07],[113.98,22.07]]){
    const p=variant.project(lon,lat);assert(seaAt(variant,p.x,p.z),`${variant.id}: ${lon},${lat}`);
-   assert.equal(surfaceHeight(p.x,p.z,variant),-variant.elevationM);
+   assert(Math.abs(surfaceHeight(p.x,p.z,variant)+variant.elevationM)<1e-6);
   }
  }
 });

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {performance} from 'node:perf_hooks';
+import {cx780PilotInput} from '../game/tests/helpers/cx780-pilot.mjs';
 import {connect} from './cdp.mjs';
 import {evidenceDirectory,writeEvidence} from './qa/run.mjs';
 
@@ -23,7 +24,7 @@ async function click(selector){
 async function mark(label){
  const s=await read(),value={label,wallSeconds:(performance.now()-started)/1000,time:s.time,
   position:[s.x,s.y,s.z],stage:s.cx780?.stage,result:s.result,groundSpeed:s.airData.groundSpeed,
-  remaining:s.cx780?.remainingM,engines:s.engines.map(e=>[e.n1,e.thrustN,e.reversePosition,e.master])};
+  remaining:s.cx780?.remainingM,touchdown:s.touchdown,attitude:[s.yaw,s.roll,s.airData.groundTrack],engines:s.engines.map(e=>[e.n1,e.thrustN,e.reversePosition,e.master])};
  report.checkpoints.push(value);console.log(JSON.stringify(value));
  await writeEvidence(`${output}/flight.json`,JSON.stringify(report,null,2));
 }
@@ -54,29 +55,77 @@ async function start(){
  await click('.briefing-card .primary-button');
  await wait('s.playing&&s.time>0',25000);
 }
-async function listen(language){
- const audio=await b.evaluate(`new Promise((resolve,reject)=>{
-  const began=performance.now();
-  let decoded=null;
-  function sample(){
-   const a=window.__flightSim.audioStats();
-   if(a.language==='${language}'&&a.radioClip?.startsWith('cx780-')&&a.radioReadyState>=2&&a.played>0){
-    decoded=a;
-    if(a.radioTime>.1&&a.radioSignalRms>0){resolve(a);return;}
+async function listenStop(language){
+ const prefix='/cx780/speech/'+language+'/stop-hot-';
+ await b.waitFor(`(()=>{const a=window.__flightSim.audioStats().rescue;
+  return a.src.includes('${prefix}')&&a.playing&&a.elapsed>.2&&a.rms>.001;
+ })()`,20000);
+ report[language+'Audio']=await b.evaluate(`({audio:window.__flightSim.audioStats().rescue,
+  caption:document.querySelector('.cx780-stop-caption')?.innerText})`);
+ assert.ok(report[language+'Audio'].caption);
+ assert.equal(/\p{Script=Han}/u.test(report[language+'Audio'].caption),language==='zh');
+}
+
+async function flyManual(){
+ await tap('KeyU');
+ await tap('KeyB');
+ const pad=await b.evaluate(`(()=>{const el=document.querySelector('.cockpit-stick-panel .stick-pad'),r=el.getBoundingClientRect();
+  el.addEventListener('gotpointercapture',()=>{el.dataset.qaCapture='yes';},{once:true});
+  return {x:r.x+r.width/2,y:r.y+r.height/2,w:r.width/2,h:r.height/2};
+ })()`);
+ const center={x:pad.x,y:pad.y};
+ await b.send('Input.dispatchMouseEvent',{type:'mousePressed',...center,button:'left',buttons:1,clickCount:1});
+ let lastRudder=0,gear=false,rightStep=0,idle=false,flaps=false,rolling=false,reverse=null,crab=null,approach=null,bank=0;
+ const samples=[],deadline=performance.now()+260000;
+ try{
+  while(performance.now()<deadline){
+   const s=await read();
+   if(s.result)return {samples,reverse,crab,approach,bank};
+   assert.equal(s.autoPilot,false);
+   assert.equal(s.locCaptured,false);
+   if(!gear&&s.z<10400){await tap('KeyG');gear=true;}
+   if(rightStep===0&&s.time>12){await tap('KeyN');rightStep++;}
+   if(rightStep===1&&s.time>17){
+    assert.equal(s.engines[1].master,false);
+    assert.equal(s.engines[1].fuelFlow,0);
+    await mark('right-master-off');
+    await tap('KeyN');rightStep++;
    }
-   if(performance.now()-began>13000){
-    if(decoded)resolve(decoded);
-    else resolve(null);
-    return;
+   if(rightStep===2&&s.time>23){
+    assert.equal(s.engines[1].master,true);
+    assert.equal(s.engines[1].meterPosition,.043);
+    assert.ok(s.engines[1].n1<20);
+    await mark('right-master-on');
+    rightStep++;
    }
-   requestAnimationFrame(sample);
+   if(!idle&&s.z<1850){await tap('KeyZ');idle=true;}
+   if(!flaps&&s.z<1400){await tap('KeyF');flaps=true;}
+   if(s.cx780.stage==='approach')approach??={time:s.time,x:s.x,z:s.z,track:s.airData.groundTrack};
+   bank=Math.max(bank,Math.abs(s.roll));
+   if(s.z<600&&s.z>300)crab={time:s.time,yaw:s.yaw,track:s.airData.groundTrack};
+   if(s.landed&&!rolling){
+    await b.key('Space',' ');await tap('KeyV');rolling=true;
+    await mark('touchdown');
+   }
+   if(s.engines[0].reversePosition>.95)reverse??=s.engines.map(e=>[e.thrustN,e.reversePosition,e.reverseFault]);
+   const {stick,rudder}=cx780PilotInput(s);
+   if(rudder!==lastRudder){
+    await b.key('KeyQ','q',rudder?'keyDown':'keyUp');lastRudder=rudder;
+   }
+   await b.send('Input.dispatchMouseEvent',{type:'mouseMoved',buttons:1,
+    x:pad.x+pad.w*stick.roll,y:pad.y+pad.h*stick.pitch});
+   if(!samples.length||s.time-samples.at(-1).time>=1)samples.push({time:s.time,x:s.x,y:s.y,z:s.z,
+    yaw:s.yaw,roll:s.roll,track:s.airData.groundTrack,pitch:s.pitch,stick:s.stickPitch,rudder:s.controls.rudder,brakeTemp:s.cx780.brakeTemp});
+   if(samples.length===1)assert.ok(await b.evaluate("document.querySelector('.stick-pad')?.dataset.qaCapture==='yes'"));
+   await new Promise(r=>setTimeout(r,30));
   }
-  sample();
- })`);
- if(!audio){report[language+'Audio']={available:false};return;}
- assert.match(audio.radioSrc,new RegExp('/cx780/speech/'+language+'/'));
- report[language+'Audio']={clip:audio.radioClip,time:audio.radioTime,rms:audio.radioSignalRms,
-  played:audio.played,duration:audio.radioDuration,readyState:audio.radioReadyState,contextState:audio.contextState};
+  report.pilotSamples=samples;
+  throw new Error('Manual flight did not reach a result');
+ }finally{
+  await b.send('Input.dispatchMouseEvent',{type:'mouseReleased',...center,button:'left',clickCount:1});
+  await b.key('Space',' ','keyUp');
+  if(lastRudder)await b.key('KeyQ','q','keyUp');
+ }
 }
 
 async function checkReplay(){
@@ -103,7 +152,6 @@ try{
  await mark('briefing');
  await start();
  if(replayOnly){
-  await tap('KeyA');
   await b.key('ArrowUp','ArrowUp');
   await wait('!!s.result',45000);
   await b.key('ArrowUp','ArrowUp','keyUp');
@@ -112,94 +160,49 @@ try{
   await tap('Space',' ');
   await checkReplay();
  }else{
-  await tap('KeyG');
-  await tap('KeyB');
-  await tap('KeyU');
-  await listen('zh');
-  await wait('s.z<1450||!!s.result',150000);
-  await tap('KeyZ');
-  await wait('s.z<1050||!!s.result');
-  await tap('KeyF');
-  // Keep the native pointer captured, and feed the pilot's small steering
-  // corrections through the stick's normal DOM PointerEvent handler.
-  const pad=await b.evaluate(`(()=>{
-   const el=document.querySelector('.cockpit-stick-panel .stick-pad'),r=el.getBoundingClientRect();
-   el.addEventListener('pointerdown',event=>{el.dataset.qaPointer=event.pointerId;},{once:true});
-   return{x:r.x+r.width*.5,y:r.y+r.height*.5};
-  })()`);
-  await b.send('Input.dispatchMouseEvent',{type:'mousePressed',...pad,button:'left',buttons:1,clickCount:1});
-  const rollout=await b.evaluate(`new Promise(resolve=>{
-   const start=performance.now(),steering=[];
-   const el=document.querySelector('.cockpit-stick-panel .stick-pad'),pointer=Number(el.dataset.qaPointer);
-   if(!el.hasPointerCapture(pointer)){resolve({capture:false});return;}
-   let landed=false,measuredReverse=null;
-   const key=(type,code,value)=>window.dispatchEvent(new KeyboardEvent(type,{code,key:value,bubbles:true,cancelable:true}));
-   function step(){
-    const s=${snap};
-    if(s.result||s.cx780.stage==='stopped'||performance.now()-start>120000){
-     resolve({capture:true,reverse:measuredReverse,stage:s.cx780.stage,result:s.result,steering});return;
-    }
-    if(s.landed){
-     if(!landed){
-      landed=true;key('keydown','Space',' ');key('keydown','KeyV','v');key('keyup','KeyV','v');
-     }
-     if(s.engines[0].reversePosition>.95)measuredReverse??=s.engines.map(e=>[e.thrustN,e.reversePosition,e.reverseFault]);
-     const steer=s.airData.groundSpeed<1?0:Math.max(-.55,Math.min(.55,-s.x*.027-s.yaw*2.8-s.velocity.x*.13));
-     const rect=el.getBoundingClientRect();
-     el.dispatchEvent(new PointerEvent('pointermove',{pointerId:pointer,pointerType:'mouse',buttons:1,bubbles:true,
-      clientX:rect.x+rect.width*(1+steer)*.5,clientY:rect.y+rect.height*.5}));
-     if(steering.length<60)steering.push([s.time,s.x,s.velocity.x,s.yaw,s.stickRoll,steer]);
-    }
-    requestAnimationFrame(step);
-   }
-   step();
-  })`);
-  await b.send('Input.dispatchMouseEvent',{type:'mouseReleased',...pad,button:'left',clickCount:1});
-  report.rolloutSteering=rollout.steering;
-  assert.ok(rollout.capture,'The actual stick must receive and capture the pointer');
-  assert.equal(rollout.result,null,rollout.result?.title);
-  assert.equal(rollout.stage,'stopped');
-  assert.ok(rollout.reverse?.[0][0]<0);
-  assert.equal(rollout.reverse[1][1],0);
-  assert.equal(rollout.reverse[1][2],true);
-  report.touchdown=(await read()).touchdown;
-  await mark('stopped');
-  await tap('KeyY');
-  await b.key('Space',' ','keyUp');
-  await tap('KeyJ');
-  await tap('KeyN');
-  await wait("s.cx780.stage==='evac-ready'||!!s.result");
-  await click('.cx780-panel button:nth-last-of-type(2)');
-  await wait('s.cx780.evacuation>0||!!s.result');
-  await mark('evacuation');
-  await wait('!!s.result',260000);
-  assert.equal((await read()).result.title,'撤离完成');
-  await mark('success');
+  await wait('s.time>=12',40000);
+  const neutral=await read();
+  assert.equal(neutral.autoPilot,false);
+  assert.equal(neutral.apprArmed,false);
+  assert.equal(neutral.locCaptured,false);
+  assert.equal(neutral.gsCaptured,false);
+  assert.ok(neutral.x<-800&&Math.abs(neutral.airData.groundTrack)>.15);
+  await mark('neutral');
+  await tap('KeyR');
+  await wait('s.playing&&s.time<2',12000);
+  const pilot=await flyManual();
+  report.pilot=pilot;
+  await mark('stop-result');
+  const stopped=await read();
+  assert.equal(stopped.result?.levelCleared,true,stopped.result?.title);
+  assert.ok(stopped.cx780.stoppedSeconds>=2-1e-6&&stopped.cx780.stoppedSeconds<2.02);
+  assert.ok(stopped.result.remainingM>0);
+  assert.ok(pilot.bank>.08&&pilot.approach&&pilot.crab?.yaw>.035);
+  assert.ok(Math.abs(pilot.crab.track)<.025&&Math.abs(stopped.touchdown.headingError)<pilot.crab.yaw*.8);
+  assert.ok(Math.abs(stopped.touchdown.lateralSpeed)<3);
+  assert.ok(pilot.samples.some(s=>s.rudder<-.1));
+  assert.ok(pilot.reverse?.[0][0]<0);
+  assert.equal(pilot.reverse[1][1],0);
+  assert.equal(pilot.reverse[1][2],true);
   await b.waitFor('!!document.querySelector("#result-title")');
   const progress=await b.evaluate('JSON.parse(localStorage.getItem("pilot-sim.history.us1549.v1"))');
-  assert.ok(progress.records['history-cx780:challenge:1'].bestScore>0);
+  assert.ok(progress.records['history-cx780:challenge:2'].bestScore>0);
+  await listenStop('zh');
+  await click('.language-switch');
+  await listenStop('en');
+  assert.equal((await read()).time,stopped.time);
+  assert.equal(await b.evaluate('document.querySelector("#result-title").textContent.includes("Brakes overheated")'),true);
   await checkReplay();
+  await b.waitFor('!window.__flightSim.audioStats().rescue.id',25000);
+  const finished=await b.evaluate('window.__flightSim.audioStats().rescue.playRequests');
+  await tap('KeyP');await tap('ArrowRight','ArrowRight');
+  await new Promise(r=>setTimeout(r,700));
+  assert.equal(await b.evaluate('window.__flightSim.audioStats().rescue.playRequests'),finished);
   await tap('KeyK');
   await wait('s.mission.practice&&!s.result');
-  const retry=await read();
-  assert.equal(retry.cx780.stage,'evac-ready');
-  assert.ok(retry.cx780.brakeTemp>300);
-  assert.ok(retry.engines.every(e=>!e.master));
+  assert.equal((await read()).cx780.stage,'approach');
+  assert.equal(await b.evaluate('window.__flightSim.audioStats().rescue.id'),null);
   await mark('practice-retry');
-
-  await choose();
-  await click('.language-switch');
-  await start();
-  await tap('KeyU');
-  await listen('en');
-  await wait('s.z<1450||!!s.result',150000);
-  await tap('KeyZ');
-  await wait('s.z<1050||!!s.result');
-  await tap('KeyF');
-  await wait('!!s.result',120000);
-  assert.equal((await read()).cx780.failure,'gear');
-  await mark('failure-without-gear');
-  assert.deepEqual(await b.evaluate('JSON.parse(localStorage.getItem("pilot-sim.history.us1549.v1"))'),progress);
  }
  report.runtimeErrors=b.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails.text);
  assert.deepEqual(report.runtimeErrors,[]);

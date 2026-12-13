@@ -1,13 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {advanceFlight,restoreCheckpoint,setDetent,toggleAutoThrust,toggleReverse} from '../src/flight.js';
+import {advanceRescueMedia,rescueLine,switchRescueLanguage} from '../src/history/rescue-media.js';
+import {cx780Heat} from '../src/history/cx780/profile.js';
 import {stepEngines} from '../src/sim/engines.js';
 import {normalizeHistoricalProgress,recordHistoricalResult} from '../src/history/progress.js';
-import {cx780Clip,cx780MediaReady} from '../src/history/cx780/media.js';
+import {createCx780StopMedia,cx780Clip,cx780MediaReady} from '../src/history/cx780/media.js';
 import {radioClipDuration,clipUrl} from '../src/comms/radio.js';
 import {radioLineText} from '../src/i18n/index.js';
 import {selectEngineMaster} from '../src/history/cx780/propulsion.js';
-import {requestCx780Evacuation,selectCx780Lever,toggleCx780SpeedBrake} from '../src/history/cx780/runtime.js';
+import {advanceCx780,selectCx780Lever,toggleCx780SpeedBrake} from '../src/history/cx780/runtime.js';
 import {stepBrakeHeat,createWheelBrakes} from '../src/sim/ground-brakes.js';
 import {soundTargets} from '../src/audio/soundscape.js';
 import {FlightRecording} from '../src/replay/flight-recording.js';
@@ -23,7 +25,7 @@ test('scenario pins historical runway, geometry and livery, and the master separ
  assert.equal(s.aircraft.livery,'cathay-bhll-2010');
  assert.equal(s.aircraft.assetVersion,2);
  assert.equal(s.weight,173.6);
- assert.equal(requestCx780Evacuation(s),false);
+
  assert.equal(toggleReverse(s),undefined);
  for(let i=0;i<4000;i++)stepEngines(s,s.speed,.02);
  const [left,right]=s.engines;
@@ -48,66 +50,128 @@ test('scenario pins historical runway, geometry and livery, and the master separ
  assert.ok(left.n1>69);
 });
 
-test('continuous high-energy flight reaches evacuation and historical score with decodable replay and practice retry',()=>{
+test('neutral controls leave the aircraft off the final approach',()=>{
+ const s=newCx780();
+ assert.ok(s.x<-1000&&s.y>500&&s.yaw>.3);
+ assert.equal(s.phase,'intercept');
+ for(let i=0;i<4000;i++)advanceFlight(s,{},.01);
+ assert.equal(s.autoPilot,false);
+ assert.equal(s.apprArmed,false);
+ assert.equal(s.locCaptured,false);
+ assert.equal(s.gsCaptured,false);
+ assert.equal(s.cx780.stage,'intercept');
+ assert.ok(Math.abs(s.airData.groundTrack)>.15);
+});
+
+test('manual approach scores at the stop and preserves reverse, replay and practice evidence',()=>{
  const recording=new FlightRecording();
- const {s,stop,evidence}=flyCx780({brakeDelay:4,reverseDelay:9,observe:(state,input)=>recording.observe(state,input)});
- assert.equal(s.result.title,'撤离完成');
+ let crab,cut,restored,groundCut;
+ const {s,stop,evidence}=flyCx780({brakeDelay:4,reverseDelay:9,cycleRight:true,observe:(state,input)=>{
+  recording.observe(state,input);
+  if(state.z<600&&state.z>300)crab=state.yaw;
+  if(!state.engines[1].master)cut=state.engines[1].fuelFlow;
+  else if(cut===0)restored=state.engines[1].meterPosition;
+  if(state.landed&&!state.result&&!groundCut&&state.cx780.stoppedSeconds>1.5){
+   const ground=structuredClone(state);
+   assert.equal(selectEngineMaster(ground,0),true);
+   assert.equal(selectEngineMaster(ground,1),true);
+   advanceFlight(ground,{brake:true},.01);
+   groundCut=ground.engines.every(e=>e.fuelFlow===0);
+  }
+ }});
+ assert.equal(s.result.thermalOutcome,'hot');
  assert.equal(s.result.levelCleared,true);
- assert.equal(s.cx780.evacuation,1);
+ assert.ok(s.cx780.stoppedSeconds>=2-1e-6&&s.cx780.stoppedSeconds<2.01);
+ assert.ok(crab>.035&&Math.abs(s.touchdown.headingError)<crab*.6);
+ assert.ok(Math.abs(s.touchdown.lateralSpeed)<2&&s.touchdown.offset<10);
  assert.ok(s.touchdown.groundKt>218&&s.touchdown.groundKt<246);
  assert.ok(s.touchdown.ias>s.touchdown.groundKt+2);
  assert.ok(s.touchdown.n1[0]>68&&s.touchdown.n1[0]<75);
  assert.ok(s.touchdown.n1[1]>16&&s.touchdown.n1[1]<20);
- assert.ok(stop.remainingM>0);
+ assert.ok(stop.remainingM>0&&evidence.minClearance>50);
+ assert.equal(cut,0);
+ assert.equal(restored,.043);
+ assert.equal(groundCut,true);
  assert.ok(evidence.warning);
- assert.ok(evidence.reverseAt>0);
- assert.ok(evidence.maxTemp>650);
- assert.ok(evidence.releaseAt.filter(Boolean).length>0);
- assert.ok(evidence.releaseAt.filter(Boolean).every(t=>t>evidence.stoppedAt));
+ assert.ok(s.result.peakBrakeTemp>s.result.brakeTemp);
  const segment=recording.segments[0];
- assert.equal(segment.cx780ChannelVersion,1);
  const reverse=recording.sample(segment.id,evidence.reverseAt+.25);
  assert.ok(reverse.engines[0].reversePosition>.95);
  assert.equal(reverse.engines[1].reversePosition,0);
  assert.equal(reverse.engines[1].reverseFault,true);
  reverse.reverse=false;
- const sound=soundTargets(reverse);
- assert.ok(sound.engines[0].reverse>0);
- assert.equal(sound.engines[1].reverse,0);
+ assert.ok(soundTargets(reverse).engines[0].reverse>0);
+ assert.equal(soundTargets(reverse).engines[1].reverse,0);
  const final=recording.sample(segment.id,s.time);
- assert.ok(final.cx780.evacuation>.999);
- assert.equal(final.cx780.wheels[0].released,s.cx780.wheels[0].released);
- const opening=recording.sample(segment.id,2);
- assert.equal(opening.engines[0].master,true);
- assert.equal(opening.cx780.wheels[0].temperature,25);
- assert.equal(recording.sample(segment.id,s.time).cx780.evacuation,final.cx780.evacuation);
-
+ assert.equal(final.cx780.stage,'stopped');
+ assert.ok(Math.abs(final.cx780.brakeTemp-s.result.brakeTemp)<.001);
+ assert.deepEqual(recording.timeline.find(e=>e.type==='result').data,s.result);
  const practice=restoreCheckpoint(s);
  assert.ok(practice.mission.practice);
  assert.equal(practice.result,null);
- assert.equal(practice.cx780.stage,'evac-ready');
- assert.ok(practice.cx780.wheels[0].temperature>650);
- assert.equal(practice.engines[0].master,false);
- assert.equal(practice.engines[0].fuelFlow,0);
- const progress=normalizeHistoricalProgress(null);
+ assert.equal(practice.cx780.stage,'approach');
+ assert.equal(practice.engines[1].meterPosition,.043);
+ const oldRecords={'history-cx780:challenge:1':{mode:'challenge',revision:1,bestScore:80}};
+ const progress=normalizeHistoricalProgress({version:1,records:oldRecords});
  const scored=recordHistoricalResult(progress,s);
- assert.equal(scored.records['history-cx780:challenge:1'].bestScore,s.result.score);
- assert.deepEqual(normalizeHistoricalProgress(scored),scored);
+ assert.equal(scored.records['history-cx780:challenge:2'].bestScore,s.result.score);
+ assert.equal(scored.records['history-cx780:challenge:1'].bestScore,80);
  assert.equal(recordHistoricalResult(scored,{...practice,result:s.result}),scored);
  assert.equal(newCx780().cx780.wheels[0].temperature,25);
 });
 
-test('no brakes overruns, gear omission fails, early isolation can still land, and releasing the park brake interrupts evacuation',()=>{
+test('dual shutdown allows a glide on sufficient energy and never improves the historical score',()=>{
+ const {s,stop}=flyCx780({cutAt:3200});
+ assert.equal(s.result.success,true);
+ assert.equal(s.result.disposition,'glide');
+ assert.equal(s.result.levelCleared,false);
+ assert.equal(s.result.score,undefined);
+ assert.ok(stop.remainingM>0&&s.touchdown.n1.every(n=>n<15));
+ const progress=normalizeHistoricalProgress(null);
+ assert.equal(recordHistoricalResult(progress,s),progress);
+ const short=flyCx780({cutAt:20000}).s;
+ assert.equal(short.result.success,false);
+ assert.equal(short.touchdown,null);
+ assert.equal(short.cx780.failure,'water');
+});
+
+test('missing gear and insufficient braking fail before settlement',()=>{
  const overrun=flyCx780({noBrakes:true}).s;
  assert.equal(overrun.cx780.failure,'overrun');
  assert.ok(overrun.cx780.remainingM<0);
  assert.ok(overrun.airData.groundSpeed>5);
  assert.equal(flyCx780({suppressGear:true}).s.cx780.failure,'gear');
- const early=flyCx780({cutRight:true,stopOnly:true});
- assert.equal(early.s.result,null);
- assert.ok(early.stop.remainingM>0);
- assert.ok(early.s.touchdown.n1[1]<15);
- assert.equal(flyCx780({interrupt:true}).s.cx780.failure,'evac-interrupted');
+});
+
+test('increasing measured wheel heat lowers the score and delayed reverse can cause a fire on pavement',()=>{
+ const hot=flyCx780({reverseDelay:12}).s.result;
+ const fire=flyCx780({reverseDelay:16}).s.result;
+ assert.ok(hot.brakeTemp<cx780Heat.fire&&fire.brakeTemp>cx780Heat.fire);
+ assert.equal(hot.thermalOutcome,'hot');
+ assert.equal(fire.thermalOutcome,'fire');
+ assert.equal(fire.success,false);
+ assert.equal(fire.physicalSuccess,true);
+ assert.equal(fire.levelCleared,false);
+ assert.ok(fire.remainingM>0);
+});
+
+test('stop timer resets on movement and uses the hottest wheel at the exact threshold',()=>{
+ for(const [temperature,outcome] of [[419.99,'controlled'],[420,'hot'],[949.99,'hot'],[950,'fire']]){
+  const s=newCx780();
+  Object.assign(s,{x:0,z:-1200,y:4.77,airborne:false,landed:true,yaw:0,pitch:0,noseWheelDown:true});
+  Object.assign(s.cx780,{stage:'rollout',touchCount:1,stoppedSeconds:1.99});
+  s.cx780.wheels.at(-1).temperature=temperature;
+  const step=()=>advanceCx780(s,.01,{checkpoint:()=>{}});
+  s.airData.groundSpeed=.12;
+  step();
+  assert.equal(s.cx780.stoppedSeconds,0);
+  s.airData.groundSpeed=.119;
+  for(let i=0;i<199;i++)step();
+  assert.equal(s.result,null);
+  step();
+  assert.equal(s.result.thermalOutcome,outcome);
+  assert.equal(s.result.brakeTemp,temperature);
+ }
 });
 
 test('brakes heat in proportion to work and fuse release depends on heat soak',()=>{
@@ -170,8 +234,8 @@ test('heavy main-wheel contact can rebound and accumulates physical damage',()=>
 });
 
 test('touchdown and stop margins respond continuously to wind',()=>{
- const reference=flyCx780({stopOnly:true});
- const alternate=flyCx780({stopOnly:true,wind:{speedKt:10,directionDeg:130}});
+ const reference=flyCx780();
+ const alternate=flyCx780({wind:{speedKt:10,directionDeg:130}});
  assert.ok(reference.stop.remainingM>0&&alternate.stop.remainingM>0);
  assert.ok(Math.abs(reference.s.touchdown.groundKt-alternate.s.touchdown.groundKt)>.3);
  assert.ok(Math.abs(reference.stop.remainingM-alternate.stop.remainingM)>5);
@@ -184,4 +248,26 @@ test('selected speedbrake extends gradually and changes the actual drag polar',(
  for(let i=0;i<25;i++)advanceFlight(s,{},.01);
  assert.ok(s.cx780.speedBrakePosition>0&&s.cx780.speedBrakePosition<.5);
  assert.ok(s.airData.cd>before);
+});
+
+test('each stop recording uses the right bilingual cast, captions and independent media clock',async()=>{
+ for(const thermalOutcome of ['controlled','hot','fire']){
+  const s=newCx780();
+  s.result={thermalOutcome};
+  const media=createCx780StopMedia(s);
+  for(const language of ['zh','en']){
+   if(language==='en')assert.equal(switchRescueLanguage(media,language),true);
+   const {asset}=media;
+   const data=await readFile(new URL('../../public/'+asset.path,import.meta.url));
+   assert.equal(createHash('sha256').update(data).digest('hex'),asset.sha256);
+   for(const event of asset.events)assert.equal(event.text,script[event.id][language]);
+   assert.equal(asset.events[1].id,{controlled:'rescue',hot:'hot-brakes',fire:'brake-fire'}[thermalOutcome]);
+  }
+  const time=s.time;
+  advanceRescueMedia(media,.4,{ready:true,playing:true,elapsed:.4});
+  assert.equal(rescueLine(media).id,'shutdown');
+  advanceRescueMedia(media,.01,{ended:true});
+  assert.equal(media.elapsed,media.duration);
+  assert.equal(s.time,time);
+ }
 });

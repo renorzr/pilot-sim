@@ -104,6 +104,32 @@
         "channel": "pa",
         "provider": "s2.1-pro-free",
         "referenceId": "09f2e5951ea543319af82e7d2219a92c"
+      },
+      "brake-fire": {
+        "path": "assets/history/cx780/speech/zh/brake-fire-fb49884f7003285f.mp3",
+        "sha256": "fb49884f7003285fff4d621fb8151f4b772b6596db10fc7b3560e3e7b7ba765d",
+        "bytes": 35373,
+        "duration": 5.856,
+        "text": "国泰七八零，主轮起火，客舱报告有伤亡。避开火区撤离，消防和医护正在接应。",
+        "spokenText": "国泰七八零，主轮起火，客舱报告有伤亡。避开火区撤离，消防和医护正在接应。",
+        "actor": "j",
+        "role": "tower",
+        "channel": "vhf",
+        "provider": "s2.1-pro-free",
+        "referenceId": "048222d36be842f199ec8ac71993dce4"
+      },
+      "shutdown": {
+        "path": "assets/history/cx780/speech/zh/shutdown-b0ec3f7f1e78cc6f.mp3",
+        "sha256": "b0ec3f7f1e78cc6f5a9d17e400ff797e5dbeca9931d0974366a5a33998e73e81",
+        "bytes": 29469,
+        "duration": 4.872,
+        "text": "飞机已停稳。驻车刹车已设，两台发动机已关车。",
+        "spokenText": "飞机已停稳。驻车刹车已设，两台发动机已关车。",
+        "actor": "g",
+        "role": "crew",
+        "channel": "intercom",
+        "provider": "s2.1-pro-free",
+        "referenceId": "0a86f2f473514783a93b37dad673613e"
       }
     },
     "en": {
@@ -210,8 +236,34 @@
         "channel": "pa",
         "provider": "edge-tts",
         "referenceId": "en-US-JennyNeural"
+      },
+      "brake-fire": {
+        "path": "assets/history/cx780/speech/en/brake-fire-1ddeaa856226d802.mp3",
+        "sha256": "1ddeaa856226d8021f62755b187c4223899537055c41b3b8236986f3a1c09db5",
+        "bytes": 55101,
+        "duration": 9.144,
+        "text": "Cathay seven eight zero, main gear fire and casualties reported. Evacuate away from the fire. Rescue and medical teams are responding.",
+        "spokenText": "Cathay seven eight zero, main gear fire and casualties reported. Evacuate away from the fire. Rescue and medical teams are responding.",
+        "actor": "christopher",
+        "role": "tower",
+        "channel": "vhf",
+        "provider": "edge-tts",
+        "referenceId": "en-US-ChristopherNeural"
+      },
+      "shutdown": {
+        "path": "assets/history/cx780/speech/en/shutdown-36df0afc0fb4c9f8.mp3",
+        "sha256": "36df0afc0fb4c9f89557d532ee6b7bda6109beadae9f5d58fa382c6118dd246d",
+        "bytes": 21693,
+        "duration": 3.576,
+        "text": "Aircraft stopped. Parking brake set, both engines shut down.",
+        "spokenText": "Aircraft stopped. Parking brake set, both engines shut down.",
+        "actor": "andrew",
+        "role": "crew",
+        "channel": "intercom",
+        "provider": "edge-tts",
+        "referenceId": "en-US-AndrewNeural"
       }
     }
   },
-  "version": "7d2a27fceb3c500d7d64"
+  "version": "55172440c0463b596fcd"
 }

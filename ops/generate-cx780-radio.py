@@ -11,12 +11,46 @@ EDGE={'xiaoxiao':'zh-CN-XiaoxiaoNeural','guy':'en-US-GuyNeural','andrew':'en-US-
 def digest(v):return hashlib.sha256(json.dumps(v,ensure_ascii=False,sort_keys=True).encode()).hexdigest()
 def save(m):
  m['version']=digest(m['clips'])[:20];tmp=MANIFEST.with_suffix('.tmp');tmp.write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n');tmp.replace(MANIFEST)
+STOP_CALLS={
+ 'controlled':('shutdown','rescue','evacuate'),
+ 'hot':('shutdown','hot-brakes','evacuate'),
+ 'fire':('shutdown','brake-fire','evacuate'),
+}
+
+def mix_stop_calls(clips,script):
+ mixes={}
+ for language,voices in clips.items():
+  mixes[language]={}
+  for outcome,keys in STOP_CALLS.items():
+   args=[];filters=[];events=[];at=0
+   for i,key in enumerate(keys):
+    clip,line=voices[key],script[key]
+    args+=['-i',str(ROOT/'public'/clip['path'])]
+    radio='highpass=f=300,lowpass=f=3300,' if line['channel']=='vhf' else ''
+    filters.append(f'[{i}:a]{radio}asetpts=PTS-STARTPTS,apad=pad_dur=0.30[v{i}]')
+    events.append({'id':key,'at':round(at,3),'duration':clip['duration'],'voice':line['actor'],
+                   'role':line['role'],'profile':line['channel'],'text':line[language]})
+    at+=clip['duration']+.30
+   filters.append(''.join(f'[v{i}]' for i in range(len(keys)))+f'concat=n={len(keys)}:v=0:a=1[a]')
+   out=STAGE/f'{language}-{outcome}.mp3'
+   subprocess.run(['ffmpeg','-nostdin','-v','error','-y',*args,'-filter_complex',';'.join(filters),
+                   '-map','[a]','-ar','24000','-ac','1','-b:a','48k',str(out)],check=True)
+   data=out.read_bytes();sha=hashlib.sha256(data).hexdigest()
+   path=pathlib.Path('assets/history/cx780/speech')/language/f'stop-{outcome}-{sha[:16]}.mp3'
+   (ROOT/'public'/path).write_bytes(data)
+   duration=round(float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration',
+                          '-of','default=noprint_wrappers=1:nokey=1',str(out)])),3)
+   mixes[language][outcome]={'path':str(path),'sha256':sha,'bytes':len(data),'duration':duration,'events':events}
+ (SCRIPT.parent/'stop-mixes.json').write_text(json.dumps(mixes,ensure_ascii=False,indent=2)+'\n')
+
 async def main():
  parser=argparse.ArgumentParser();parser.add_argument('--language',choices=['zh','en','all'],default='all');args=parser.parse_args();languages=['zh','en']if args.language=='all'else[args.language]
  credential=load_fish_credential(required='zh'in languages);script=json.loads(SCRIPT.read_text());m=json.loads(MANIFEST.read_text());sem=asyncio.Semaphore(2)
  async def job(lang,key,line):
   async with sem:
    actor=CAST[lang][line['actor']];spoken=line[lang];profile={'voice':EDGE[actor],'rate':'+20%','pitch':'-8Hz'} if actor in EDGE else None
+   prior=m['clips'][lang].get(key)
+   if prior and prior['text']==spoken and prior['actor']==actor and (ROOT/'public'/prior['path']).is_file():return
    payload={'text':'[serious] '+spoken,'reference_id':REF.get(actor),'format':'mp3','mp3_bitrate':128,'normalize':True,'latency':'normal','language':'zh-CN','temperature':.35,'top_p':.6,'prosody':{'speed':1.22,'volume':0,'normalize_loudness':True}}
    identity=digest({'language':lang,'actor':actor,'text':spoken,'profile':profile,'payload':payload if not profile else None,'normalization':'loudnorm-18-v1'});raw=STAGE/(identity+'.raw.mp3');out=STAGE/(identity+'.mp3')
    if not raw.exists():
@@ -39,5 +73,5 @@ async def main():
    data=out.read_bytes();sha=hashlib.sha256(data).hexdigest();path=pathlib.Path('assets/history/cx780/speech')/lang/(key+'-'+sha[:16]+'.mp3');target=ROOT/'public'/path;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(data)
    duration=round(float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','default=noprint_wrappers=1:nokey=1',str(out)])),3);assert .3<duration<24
    m['clips'][lang][key]={'path':str(path),'sha256':sha,'bytes':len(data),'duration':duration,'text':line[lang],'spokenText':spoken,'actor':actor,'role':line['role'],'channel':line['channel'],'provider':'edge-tts' if profile else 's2.1-pro-free','referenceId':profile['voice'] if profile else REF[actor]};save(m);print(lang,key,duration,flush=True)
- await asyncio.gather(*(job(lang,key,line) for lang in languages for key,line in script.items()));save(m);print('COMPLETE',flush=True)
+ await asyncio.gather(*(job(lang,key,line) for lang in languages for key,line in script.items()));save(m);mix_stop_calls(m['clips'],script);print('COMPLETE',flush=True)
 if __name__=='__main__':asyncio.run(main())

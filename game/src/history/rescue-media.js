@@ -1,4 +1,5 @@
 import assets from './rescue-assets.json' with {type:'json'};
+import {cx780StopAsset} from './cx780/media.js';
 import {siteUrl} from '../urls.js';
 const rank=e=>e.profile==='intercom'?100:e.profile==='dispatch'?80:e.profile==='responder'?70:e.profile==='field'?60:40;
 export function rescueLine(p){return p?.asset?.events.filter(e=>p.elapsed>=e.at&&p.elapsed<e.at+e.duration).sort((a,b)=>rank(b)-rank(a))[0]||null;}
@@ -17,13 +18,14 @@ export function advanceRescueMedia(p,step,media){
  }else p.elapsed=Math.min(p.duration,p.elapsed+step);
 }
 export function switchRescueLanguage(p,language,media={}){
- if(!p?.active||p.kind!=='history-rescue'||p.language===language)return false;
+ if(!p?.active||!['history-rescue','cx780-stop'].includes(p.kind)||p.language===language)return false;
  if(Number.isFinite(media.elapsed))p.elapsed=Math.max(p.elapsed,Math.min(p.duration,media.elapsed));
- const current=rescueLine(p),key=(language==='en'?'aria':p.towerVoice)+'.'+p.outcome,asset=assets.mixes[language]?.[key];if(!asset)return false;
+ const current=rescueLine(p),key=p.kind==='cx780-stop'?p.outcome:(language==='en'?'aria':p.towerVoice)+'.'+p.outcome,asset=p.kind==='cx780-stop'?cx780StopAsset(key,language):assets.mixes[language]?.[key];if(!asset)return false;
  const next=current&&asset.events.find(e=>e.id===current.id),elapsed=next?next.at:Math.min(asset.duration,p.elapsed/p.duration*asset.duration);
  Object.assign(p,{key,language,asset,duration:asset.duration,src:siteUrl(asset.path)+'?v='+asset.sha256.slice(0,16),elapsed,started:false,preparing:0,mediaBypass:false,lastMediaElapsed:null,mediaStall:0});p.id+=':'+language+':'+(++p.languageChanges);return true;
 }
 export async function preloadRescueAudio(s,{fetchFn=globalThis.fetch}={}){
- if(!s.historical||!fetchFn)return;const language=s.radio.language||'zh',tower=language==='en'?'aria':s.radio.towerVoice;
- await Promise.all(['controlled','damaged'].map(async outcome=>{const item=assets.mixes[language]?.[tower+'.'+outcome];if(!item)return;try{const r=await fetchFn(siteUrl(item.path)+'?v='+item.sha256.slice(0,16),{cache:'force-cache'});if(r.ok)await r.arrayBuffer();}catch{}}));
+ if((!s.historical&&!s.cx780)||!fetchFn)return;const language=s.radio.language||'zh',tower=language==='en'?'aria':s.radio.towerVoice;
+ const outcomes=s.cx780?['controlled','hot','fire']:['controlled','damaged'];
+ await Promise.all(outcomes.map(async outcome=>{const item=s.cx780?cx780StopAsset(outcome,language):assets.mixes[language]?.[tower+'.'+outcome];if(!item)return;try{const r=await fetchFn(siteUrl(item.path)+'?v='+item.sha256.slice(0,16),{cache:'force-cache'});if(r.ok)await r.arrayBuffer();}catch{}}));
 }

@@ -1,0 +1,216 @@
+{
+  "zh": {
+    "controlled": {
+      "path": "assets/history/cx780/speech/zh/stop-controlled-4efeded835334195.mp3",
+      "sha256": "4efeded835334195e4b1e0a8d40d0fce970f7e5bb47c3d3c927736bbe26a5a8b",
+      "bytes": 80733,
+      "duration": 13.416,
+      "events": [
+        {
+          "id": "shutdown",
+          "at": 0,
+          "duration": 4.872,
+          "voice": "copilot",
+          "role": "crew",
+          "profile": "intercom",
+          "text": "飞机已停稳。驻车刹车已设，两台发动机已关车。"
+        },
+        {
+          "id": "rescue",
+          "at": 5.172,
+          "duration": 5.4,
+          "voice": "fire",
+          "role": "tower",
+          "profile": "vhf",
+          "text": "国泰七八零，我是消防领队。地面救援已到位，正在检查机轮和出口外侧。"
+        },
+        {
+          "id": "evacuate",
+          "at": 10.872,
+          "duration": 2.376,
+          "voice": "pilot",
+          "role": "pa",
+          "profile": "pa",
+          "text": "撤离，撤离。听从乘务员指挥。"
+        }
+      ]
+    },
+    "hot": {
+      "path": "assets/history/cx780/speech/zh/stop-hot-f928a96798b25200.mp3",
+      "sha256": "f928a96798b25200a055b2c1fd38d6cc04fd012d1e849e6db04393e1ba931dc1",
+      "bytes": 75117,
+      "duration": 12.48,
+      "events": [
+        {
+          "id": "shutdown",
+          "at": 0,
+          "duration": 4.872,
+          "voice": "copilot",
+          "role": "crew",
+          "profile": "intercom",
+          "text": "飞机已停稳。驻车刹车已设，两台发动机已关车。"
+        },
+        {
+          "id": "hot-brakes",
+          "at": 5.172,
+          "duration": 4.44,
+          "voice": "fire",
+          "role": "tower",
+          "profile": "vhf",
+          "text": "国泰七八零，主轮附近有烟。消防正在冷却机轮。"
+        },
+        {
+          "id": "evacuate",
+          "at": 9.912,
+          "duration": 2.376,
+          "voice": "pilot",
+          "role": "pa",
+          "profile": "pa",
+          "text": "撤离，撤离。听从乘务员指挥。"
+        }
+      ]
+    },
+    "fire": {
+      "path": "assets/history/cx780/speech/zh/stop-fire-bc35562ac5aaa6b7.mp3",
+      "sha256": "bc35562ac5aaa6b7d629925a2ba9973ac716342e294bf7548b4179b873e6fbaf",
+      "bytes": 83613,
+      "duration": 13.896,
+      "events": [
+        {
+          "id": "shutdown",
+          "at": 0,
+          "duration": 4.872,
+          "voice": "copilot",
+          "role": "crew",
+          "profile": "intercom",
+          "text": "飞机已停稳。驻车刹车已设，两台发动机已关车。"
+        },
+        {
+          "id": "brake-fire",
+          "at": 5.172,
+          "duration": 5.856,
+          "voice": "fire",
+          "role": "tower",
+          "profile": "vhf",
+          "text": "国泰七八零，主轮起火，客舱报告有伤亡。避开火区撤离，消防和医护正在接应。"
+        },
+        {
+          "id": "evacuate",
+          "at": 11.328,
+          "duration": 2.376,
+          "voice": "pilot",
+          "role": "pa",
+          "profile": "pa",
+          "text": "撤离，撤离。听从乘务员指挥。"
+        }
+      ]
+    }
+  },
+  "en": {
+    "controlled": {
+      "path": "assets/history/cx780/speech/en/stop-controlled-8c09deec3a1b597d.mp3",
+      "sha256": "8c09deec3a1b597dccfebae96a29007deb1786cec2df0d774477c8a621f51288",
+      "bytes": 98733,
+      "duration": 16.416,
+      "events": [
+        {
+          "id": "shutdown",
+          "at": 0,
+          "duration": 3.576,
+          "voice": "copilot",
+          "role": "crew",
+          "profile": "intercom",
+          "text": "Aircraft stopped. Parking brake set, both engines shut down."
+        },
+        {
+          "id": "rescue",
+          "at": 3.876,
+          "duration": 7.296,
+          "voice": "fire",
+          "role": "tower",
+          "profile": "vhf",
+          "text": "Cathay seven eight zero, Rescue Leader. We are in position, checking the wheels and the areas outside your exits."
+        },
+        {
+          "id": "evacuate",
+          "at": 11.472,
+          "duration": 4.728,
+          "voice": "pilot",
+          "role": "pa",
+          "profile": "pa",
+          "text": "Evacuate, evacuate. Follow the cabin crew's instructions."
+        }
+      ]
+    },
+    "hot": {
+      "path": "assets/history/cx780/speech/en/stop-hot-11e5193b69370923.mp3",
+      "sha256": "11e5193b6937092330500b97816225957698bb99435d30b15e649613a066308b",
+      "bytes": 89229,
+      "duration": 14.832,
+      "events": [
+        {
+          "id": "shutdown",
+          "at": 0,
+          "duration": 3.576,
+          "voice": "copilot",
+          "role": "crew",
+          "profile": "intercom",
+          "text": "Aircraft stopped. Parking brake set, both engines shut down."
+        },
+        {
+          "id": "hot-brakes",
+          "at": 3.876,
+          "duration": 5.712,
+          "voice": "fire",
+          "role": "tower",
+          "profile": "vhf",
+          "text": "Cathay seven eight zero, smoke around the main wheels. We are cooling the wheels."
+        },
+        {
+          "id": "evacuate",
+          "at": 9.888,
+          "duration": 4.728,
+          "voice": "pilot",
+          "role": "pa",
+          "profile": "pa",
+          "text": "Evacuate, evacuate. Follow the cabin crew's instructions."
+        }
+      ]
+    },
+    "fire": {
+      "path": "assets/history/cx780/speech/en/stop-fire-bce0b65bd42402a7.mp3",
+      "sha256": "bce0b65bd42402a71b23dfa344c061b73e00a5fc12fc5f37e7e4958f86dc5d9c",
+      "bytes": 109821,
+      "duration": 18.264,
+      "events": [
+        {
+          "id": "shutdown",
+          "at": 0,
+          "duration": 3.576,
+          "voice": "copilot",
+          "role": "crew",
+          "profile": "intercom",
+          "text": "Aircraft stopped. Parking brake set, both engines shut down."
+        },
+        {
+          "id": "brake-fire",
+          "at": 3.876,
+          "duration": 9.144,
+          "voice": "fire",
+          "role": "tower",
+          "profile": "vhf",
+          "text": "Cathay seven eight zero, main gear fire and casualties reported. Evacuate away from the fire. Rescue and medical teams are responding."
+        },
+        {
+          "id": "evacuate",
+          "at": 13.32,
+          "duration": 4.728,
+          "voice": "pilot",
+          "role": "pa",
+          "profile": "pa",
+          "text": "Evacuate, evacuate. Follow the cabin crew's instructions."
+        }
+      ]
+    }
+  }
+}

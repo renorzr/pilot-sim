@@ -1,0 +1,124 @@
+{
+  "model": "a330-342",
+  "sha256": "4d8bc959babb6b311d7ac53e30eaf29c469ef877d53ba6da3d4c8bb74a70edf5",
+  "panes": [
+    {
+      "name": "windshield",
+      "vertices": 4,
+      "areaM2": 1.8206560455411434,
+      "rakeDeg": 39.883054844304276
+    },
+    {
+      "name": "sliding",
+      "vertices": 4,
+      "areaM2": 0.9618043663649358,
+      "rakeDeg": 20.50142784739175
+    },
+    {
+      "name": "fixed",
+      "vertices": 5,
+      "areaM2": 1.0179785556406689,
+      "rakeDeg": 24.917475791352324
+    }
+  ],
+  "edgeCount": 32661,
+  "occlusionRays": 504,
+  "windshieldToslidingPostM": 0.10206777634492202,
+  "slidingTofixedPostM": 0.16675874836470567,
+  "runtime": {
+    "appearance": {
+      "model": "a330-342",
+      "variant": "winglet",
+      "livery": "yunji-a330-342",
+      "assetVersion": 2,
+      "liveryVersion": 1,
+      "uvLayout": "a330-342-uv1",
+      "definitionVersion": 1
+    },
+    "texture": null,
+    "triangles": 39662,
+    "draws": 52,
+    "materials": 9,
+    "bounds": {
+      "min": [
+        -30.15000009536743,
+        -4.600000202655792,
+        -30
+      ],
+      "max": [
+        30.15000009536743,
+        12.1899995803833,
+        33.660000801086426
+      ]
+    },
+    "joints": [
+      "A330_horizontal_stabilizer",
+      "Aileron_L",
+      "Aileron_R",
+      "Beacon_bottom",
+      "Beacon_top",
+      "Elevator_L",
+      "Elevator_R",
+      "Fan_L",
+      "Reverse_L",
+      "Fan_R",
+      "Reverse_R",
+      "Flap_L_0",
+      "Flap_L_1",
+      "Flap_R_0",
+      "Flap_R_1",
+      "Landing_L",
+      "Landing_R",
+      "Rudder",
+      "Slat_L",
+      "Slat_R",
+      "Spoiler_L_0",
+      "Spoiler_L_1",
+      "Spoiler_L_2",
+      "Spoiler_R_0",
+      "Spoiler_R_1",
+      "Spoiler_R_2",
+      "Strobe_L",
+      "Strobe_R",
+      "Vertical_stabilizer",
+      "MainDoor_L",
+      "MainDoor_R",
+      "MainGear_L",
+      "MainWheels_L",
+      "MainGear_R",
+      "MainWheels_R",
+      "NoseDoor_L",
+      "NoseDoor_R",
+      "NoseGear",
+      "NoseSteering",
+      "NoseWheels"
+    ],
+    "gearPosition": 1,
+    "flapPosition": 0,
+    "spoilersDeployed": 0,
+    "noseSteering": 0,
+    "engines": [
+      {
+        "status": "off",
+        "spool": 0,
+        "n1": 0
+      },
+      {
+        "status": "off",
+        "spool": 0,
+        "n1": 0
+      }
+    ],
+    "fanAngles": {
+      "L": 0,
+      "R": 0
+    },
+    "time": 0,
+    "surfaces": {
+      "pitch": 0,
+      "roll": 0,
+      "rudder": 0
+    }
+  },
+  "runtimeBatchOcclusion": true
+}

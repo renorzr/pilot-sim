@@ -9,7 +9,7 @@
     "model": "a330-342",
     "variant": "winglet",
     "livery": "yunji-a330-342",
-    "assetVersion": 1,
+    "assetVersion": 2,
     "liveryVersion": 1,
     "uvLayout": "a330-342-uv1",
     "definitionVersion": 1
@@ -677,6 +677,12 @@
     "assetVersions": {
       "1": {
         "path": "assets/aircraft/skyline-a330-342-uv1.glb",
+        "root": "SkylineA330342",
+        "uvLayout": "a330-342-uv1",
+        "paintMaterial": "Livery paint a330-342-uv1"
+      },
+      "2": {
+        "path": "assets/aircraft/skyline-a330-342-uv1-v2.glb",
         "root": "SkylineA330342",
         "uvLayout": "a330-342-uv1",
         "paintMaterial": "Livery paint a330-342-uv1"

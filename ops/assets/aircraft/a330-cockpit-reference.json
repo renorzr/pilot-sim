@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "basis": "Multi-view visual reconstruction, not measured manufacturing geometry. Right-hand planar frame contours are mirrored; each model joins its own unmodified nose-shell boundary.",
+  "sources": [
+    {
+      "title": "KLM PH-AOF \u00b7 A330-203 cockpit close-up",
+      "author": "Pieter van Marion",
+      "date": "2011-03-04",
+      "view": "elevated near frontal photograph; centre post, glazing shapes and symmetry",
+      "license": "CC BY-SA 2.0; linked source, not redistributed",
+      "url": "https://commons.wikimedia.org/wiki/File:KLM_Airbus_A330-200_PH-AOF_cockpit_close_up_(5509326313).jpg"
+    },
+    {
+      "title": "Cathay Pacific B-HLL \u00b7 A330-342",
+      "author": "Konstantin von Wedelstaedt",
+      "date": "2007-04-05",
+      "view": "front three-quarter photograph; side-window spacing and nose integration",
+      "license": "GFDL 1.2 only; linked source, not redistributed",
+      "url": "https://commons.wikimedia.org/wiki/File:Airbus_A330-342,_Cathay_Pacific_Airways_AN1242864.jpg"
+    },
+    {
+      "title": "Airbus A330 Aircraft Characteristics \u00b7 2-10-0 / 4-4-0",
+      "author": "Airbus S.A.S.",
+      "date": "2025-12-01",
+      "view": "front/side lighting drawings (PDF pp.165\u2013178), cockpit visibility (pp.327\u2013329); not window manufacturing dimensions",
+      "license": "Airbus copyright; linked source, not redistributed",
+      "url": "https://www.aircraft.airbus.com/sites/default/files/2025-12/AC_A330_20251201.pdf"
+    },
+    {
+      "title": "A330 nose recognition detail",
+      "author": "Aircraft Recognition Guide",
+      "date": "2026-08-20 (page modification)",
+      "view": "side detail; upper aft corner cut on final cockpit window",
+      "license": "Copyright; linked source, not redistributed",
+      "url": "https://www.aircraftrecognitionguide.com/airbus-a330"
+    }
+  ],
+  "estimates": {
+    "frameWidthM": 0.045,
+    "sealWidthM": 0.012,
+    "frontOuterCentrePostWidthM": 0.11,
+    "windshieldRakeDeg": 39.88,
+    "slidingRakeDeg": 20.5,
+    "fixedRakeDeg": 24.92,
+    "scope": "Dimensions/rakes are authored visual estimates. Airbus visibility angles are not interpreted as window-plane angles."
+  }
+}

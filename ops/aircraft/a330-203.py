@@ -3,10 +3,11 @@
 nacelles, four-wheel main bogies and swept winglets; shared primitive tools only.
 Dimensions are nominal, surfaces/mechanics are authored visual approximations.
 """
-import bpy,math,json,pathlib,argparse,sys
+import bpy,math,json,pathlib,argparse,sys,hashlib
 ROOT=pathlib.Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT/'ops'))
 from aircraft_geometry import AircraftGeometry,V,material
-p=argparse.ArgumentParser();p.add_argument('--output-dir',type=pathlib.Path,default=ROOT/'public/assets/aircraft');p.add_argument('--skip-preview',action='store_true');a=p.parse_args(sys.argv[sys.argv.index('--')+1:]);a.output_dir.mkdir(parents=True,exist_ok=True)
+from a330_cockpit_geometry import build_cockpit
+p=argparse.ArgumentParser();p.add_argument('--output-dir',type=pathlib.Path,default=ROOT/'public/assets/aircraft');p.add_argument('--skip-preview',action='store_true');p.add_argument('--asset-version',default='2',choices=['2']);a=p.parse_args(sys.argv[sys.argv.index('--')+1:]);a.output_dir.mkdir(parents=True,exist_ok=True)
 D=globals().get('AIRCRAFT_DEFINITION')or json.loads((ROOT/'game/src/aircraft/definitions/a330-203.json').read_text());UV=json.loads((ROOT/D['authoring']['uvContract']).read_text())
 bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
 M={k:material(n,c,m,r)for k,n,c,m,r in [('paint','Livery paint a330-uv1',(1,1,1),.15,.3),('wing','A330 alloy',(.6,.65,.68),.4,.35),('glass','A330 glazing',(.012,.04,.06),.6,.15),('rubber','Tyre',(.01,.015,.02),.01,.85),('metal','Fan alloy',(.45,.5,.52),.75,.25),('dark','Engine core',(.025,.03,.035),.35,.5)]}
@@ -23,7 +24,7 @@ rings=[]
 for left,right in zip(ST,ST[1:]):
  n=max(3,math.ceil((right[0]-left[0])/.45))
  for i in range(n):z=left[0]+(right[0]-left[0])*i/n;rings.append((z,*profile(z)))
-rings.append(ST[-1]);loft('A330 single deck pressure shell',rings,'paint',segments=64)
+rings.append(ST[-1]);cockpit_report=build_cockpit(g,rings,profile,D['geometry']['cockpitEye']['z'])
 def skin(z,y,side,offset=.025):
  rx,ry,cy=profile(z);return(side*(rx*math.sqrt(max(0,1-((y-cy)/ry)**2))+offset),y,z)
 for side in [-1,1]:
@@ -35,8 +36,6 @@ for side in [-1,1]:
  for z in [-20.7,-10.7,9.2,21.4]:
   points=[skin(z+zz,yy,side,.035)for zz,yy in [(-.48,-.7),(.48,-.7),(.48,1.45),(-.48,1.45)]]
   for x,y in zip(points,points[1:]+points[:1]):tube('Door seam',x,y,.016,'wing',segments=5)
- for pane in [[(-25.7,.6),(-25.05,.68),(-24.9,1.5),(-25.5,1.42)],[(-24.97,.68),(-23.9,.65),(-23.85,1.55),(-24.83,1.5)],[(-23.82,.65),(-23.1,.56),(-23.05,1.38),(-23.76,1.54)]]:
-  mesh('Flight deck glass',[skin(z,y,side,.045)for z,y in pane],[(0,1,2,3)],'glass')
  tube('Pitot probe',(side*2.2,.3,-24),(side*2.35,.2,-25),.025,'metal',segments=8)
 loft('Widebody wing fairing',[(-8,2.3,1.6,-1.3),(-5,3.4,1.5,-1.5),(3,3.7,1.5,-1.4),(9,3.3,1.2,-1.2),(12,2.2,.4,-.8)],'paint',segments=40)
 def wing_at(x):return interp(WS,abs(x))
@@ -112,6 +111,8 @@ for o in g.parts:
    else:
     rx,ry,cy=profile(z);u=unit(z,-27.5,31.32);uv=atlas('fuselage-'+side,u if side=='left'else 1-u,math.acos(max(-1,min(1,(y-cy)/max(.01,ry))))/math.pi)
    layer.data[idx].uv=uv
-AIR['uvLayout']='a330-uv1';AIR['assetRevision']=1;AIR['wheelCount']=10;AIR['decks']=1
-bpy.ops.object.select_all(action='SELECT');bpy.ops.export_scene.gltf(filepath=str(a.output_dir/'skyline-a330-uv1.glb'),export_format='GLB',export_yup=True,export_apply=True,export_animations=False,export_materials='EXPORT',export_extras=True,export_cameras=False,export_lights=False)
-report={'originalAsset':True,'dimensionsM':D['authoring']['dimensionsM'],'wheelCount':10,'decks':1,'engines':2,'triangles':sum(sum(len(f.vertices)-2 for f in o.data.polygons)for o in g.parts),'contacts':D['geometry']['contacts'],'logicalCoordinateFrame':'X right, Y up, nose -Z'};(a.output_dir/'skyline-a330-uv1-metadata.json').write_text(json.dumps(report,indent=2)+'\n');print('AIRCRAFT_REPORT',json.dumps(report))
+AIR['uvLayout']='a330-uv1';AIR['assetRevision']=int(a.asset_version);AIR['wheelCount']=10;AIR['decks']=1
+asset=D['visual']['assetVersions'][a.asset_version];output=a.output_dir/pathlib.Path(asset['path']).name
+M['paint'].name=asset['paintMaterial']
+bpy.ops.object.select_all(action='SELECT');bpy.ops.export_scene.gltf(filepath=str(output),export_format='GLB',export_yup=True,export_apply=True,export_animations=False,export_materials='EXPORT',export_extras=True,export_cameras=False,export_lights=False)
+report={'assetVersion':int(a.asset_version),'cockpit':cockpit_report,'originalAsset':True,'sha256':hashlib.sha256(output.read_bytes()).hexdigest(),'dimensionsM':D['authoring']['dimensionsM'],'wheelCount':10,'decks':1,'engines':2,'triangles':sum(sum(len(f.vertices)-2 for f in o.data.polygons)for o in g.parts),'contacts':D['geometry']['contacts'],'logicalCoordinateFrame':'X right, Y up, nose -Z'};output.with_name(output.stem+'-metadata.json').write_text(json.dumps(report,indent=2)+'\n');print('AIRCRAFT_REPORT',json.dumps(report))

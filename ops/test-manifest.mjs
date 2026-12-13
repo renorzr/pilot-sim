@@ -38,6 +38,7 @@ export const generators = [
   "game/scripts/prepare-map-sources.mjs"
 ];
 export const testFiles = [
+  {"file":"game/tests/a330-cockpit-geometry.test.mjs","domain":"aircraft"},
   {"file":"game/tests/a330-342.test.mjs","domain":"aircraft"},
   {"file":"game/tests/a330-342-flight.test.mjs","domain":"flight"},
   {

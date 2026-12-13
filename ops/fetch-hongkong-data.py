@@ -3,6 +3,7 @@
 Python: Pillow, numpy, rasterio, shapely, osmium. Cache is task-local by default.
 Source lock validation is mandatory on reuse. No credentials required.
 """
+from qa_sources import batch_path
 import argparse, concurrent.futures, hashlib, io, json, math, pathlib, urllib.parse, urllib.request
 from PIL import Image
 ROOT=pathlib.Path(__file__).resolve().parents[1]
@@ -87,4 +88,4 @@ def acquire(cache):
  (cache/'acquisition.json').write_text(json.dumps({'schema':1,'sources':records},indent=2)+'\n')
  print('Acquired',len(records),'pinned raster sources; satellite dates',*[i['properties']['datetime'] for i in selected],flush=True)
 if __name__=='__main__':
- p=argparse.ArgumentParser();p.add_argument('--cache',type=pathlib.Path,default=ROOT/'qa/hongkong/sources');args=p.parse_args();acquire(args.cache)
+ p=argparse.ArgumentParser();p.add_argument('--cache',help='cache path inside the active QA batch');args=p.parse_args();acquire(batch_path(args.cache or 'hongkong/sources'))

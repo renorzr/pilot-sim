@@ -5,6 +5,7 @@ Geometry remains source-derived. Missing heights/type/colours use stable local
 neighbourhood estimates; these are not surveyed heights or photographic facades.
 """
 import collections,hashlib,json,math,pathlib,re,time,sys,pickle
+from qa_sources import batch_path, pinned_map
 from city_roof_sampling import RoofSampler
 import numpy as np,osmium,pyproj,shapefile
 from PIL import Image
@@ -12,7 +13,7 @@ from shapely.geometry import Polygon,Point,LineString,shape
 from shapely.geometry.polygon import orient
 from shapely.ops import transform
 from shapely.strtree import STRtree
-ROOT=pathlib.Path(__file__).resolve().parents[1];CACHE=pathlib.Path('/tmp/pilot-shuangliu-city');OUT=CACHE/'buildings.jsonl';RAW=CACHE/'building-candidates.jsonl';started=time.time()
+ROOT=pathlib.Path(__file__).resolve().parents[1];CACHE=batch_path('shuangliu-city');OUT=CACHE/'buildings.jsonl';RAW=CACHE/'building-candidates.jsonl';started=time.time()
 airport=json.loads((ROOT/'game/src/airports/data/shuangliu.json').read_text());ends=next(r['ends']for r in airport['runways']if any(e['id']=='02R'for e in r['ends']));a=next(e for e in ends if e['id']=='02R');b=next(e for e in ends if e['id']!='02R');east=6378137*math.pi/180*math.cos(math.radians(a['latitude']));north=6378137*math.pi/180;angle=math.atan2((b['longitude']-a['longitude'])*east,(b['latitude']-a['latitude'])*north);co,si=math.cos(angle),math.sin(angle)
 def project(lon,lat):
  if isinstance(lon,(int,float))and isinstance(lat,(int,float)):
@@ -22,7 +23,6 @@ def project(lon,lat):
 def unproject(x,z):return a['longitude']+(x*co-z*si)/east,a['latitude']+(-x*si-z*co)/north
 def polygon(coords,holes=[]):
  p=Polygon([project(*q)for q in coords],[[project(*q)for q in h]for h in holes]);return p if p.is_valid else p.buffer(0)
-PBF=pathlib.Path('/home/ubuntu/pilot-sim/qa/8633/source/sichuan.osm.pbf')
 if '--reuse-native-colours'in sys.argv:sys.argv.append('--from-candidates')
 native_colours=None
 if '--from-candidates' not in sys.argv:
@@ -32,7 +32,7 @@ if '--from-candidates' not in sys.argv:
   with context.open('rb')as f:water,roads,land,landtags,osm=pickle.load(f)
  else:
   water=[];roads=[];land=[];landtags=[];osm=[];seen=set()
-  PBF=pathlib.Path('/home/ubuntu/pilot-sim/qa/8633/source/sichuan.osm.pbf')
+  PBF=pinned_map('sichuan.osm.pbf', CACHE)
   processor=osmium.FileProcessor(str(PBF)).with_locations().with_areas().with_filter(osmium.filter.EntityFilter(osmium.osm.WAY|osmium.osm.AREA)).with_filter(osmium.filter.KeyFilter('building','landuse','natural','water','waterway','highway'))
   def add_osm(oid,t,coords,holes=[]):
    if not coords:return

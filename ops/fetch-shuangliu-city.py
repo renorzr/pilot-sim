@@ -5,7 +5,8 @@ Only selected city members are fetched from the 23 GB ZIP using byte ranges;
 CRC32/length checks verify each uncompressed member. No runtime map API.
 """
 import concurrent.futures,hashlib,io,json,pathlib,struct,urllib.parse,urllib.request,zlib
-ROOT=pathlib.Path(__file__).resolve().parents[1];CACHE=pathlib.Path('/tmp/pilot-shuangliu-city');CACHE.mkdir(exist_ok=True)
+from qa_sources import batch_path, pinned_map
+ROOT=pathlib.Path(__file__).resolve().parents[1];CACHE=batch_path('shuangliu-city')
 RECORD='https://zenodo.org/api/records/8174931';CITIES=('Chengdu',)
 def get(url,path=None):
  if path and path.exists():return path.read_bytes()
@@ -13,8 +14,7 @@ def get(url,path=None):
  if path:path.write_bytes(data)
  return data
 def acquire_osm():
- path=ROOT/'qa/8633/source/sichuan.osm.pbf'
- if not path.exists():raise RuntimeError('Provide pinned Sichuan OSM PBF authoring source')
+ path=pinned_map('sichuan.osm.pbf', CACHE)
  print('OSM',path.stat().st_size,hashlib.file_digest(path.open('rb'),'sha256').hexdigest(),flush=True)
 def acquire_footprints():
  meta=json.loads(get(RECORD,CACHE/'eastasia.json'));assert meta['metadata']['license']['id']=='cc-by-4.0';rec=meta['files'][0];url=rec['links']['self'];total=rec['size']

@@ -17,13 +17,10 @@ import threading
 import time
 import urllib.request
 
-import edge_tts
-
 from fish_credentials import load_fish_credential
+from qa_sources import batch_path, stage_pilot_sources
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-STAGE = ROOT / 'qa/radio-climb'
-CAST_STAGE = ROOT / 'qa/radio-cast'
 TRIM = 'silenceremove=start_periods=1:start_duration=0.03:start_threshold=-45dB:start_silence=0.025,areverse,silenceremove=start_periods=1:start_duration=0.03:start_threshold=-45dB:start_silence=0.04,areverse'
 NORMALIZE = 'loudnorm=I=-18:TP=-2:LRA=7'
 SIGNALS = {'MAYDAY, MAYDAY, MAYDAY.': 'mayday', 'PAN PAN, PAN PAN, PAN PAN.': 'pan'}
@@ -46,12 +43,17 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--fish-stdin', action='store_true')
     args = parser.parse_args()
+    import edge_tts
+
+    STAGE = batch_path('radio-climb')
+    CAST_STAGE = STAGE / 'cast-sources'
+    stage_pilot_sources(CAST_STAGE)
     for name in ['raw', 'clean', 'render']:
         (STAGE / name).mkdir(parents=True, exist_ok=True)
     key = load_fish_credential(stdin=args.fish_stdin, required=True)
     pack = json.loads((CAST_STAGE / 'pilot-voices.json').read_text())
     cached = {}
-    for folder in [ROOT / 'qa/fish-pilot-voices/raw', CAST_STAGE / 'raw', ROOT / 'qa/fish-pilot-production/raw', STAGE / 'raw']:
+    for folder in [CAST_STAGE / 'raw', STAGE / 'raw']:
         for path in folder.glob('*.json'):
             meta = json.loads(path.read_text())
             payload = meta.get('payload', {})

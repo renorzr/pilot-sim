@@ -118,8 +118,9 @@ npm --prefix game run test:sites
 ```
 
 For authoring only, install Pillow, numpy, scipy, shapely >=2.1, osmium and
-rasterio in an isolated Python environment. Retain the raw source cache under
-`qa/hongkong/sources`. `fetch-hongkong-data.py` acquires the public raster inputs;
+rasterio in an isolated Python environment. Run the authoring commands in one
+`node ops/qa/run.mjs run -- sh -ec '…'` batch. The raw source cache is stored
+in that batch under `hongkong/sources`. `fetch-hongkong-data.py` acquires the public raster inputs;
 `build-hongkong-scenery.py` writes semantic inputs from them and the digitized
 survey notes, refusing to overwrite changed baseline bytes without the explicit
 `--new-baseline` authoring flag. `--update-modern` changes the modern patch/source lock while retaining the immutable historical baseline. It is **not** a way to move an existing version
@@ -130,7 +131,7 @@ without bootstrap to include the final terrain identities. `--bootstrap` is
 not a releasable manifest and is never used by normal tests/builds.
 
 `ops/check-hongkong-ui.mjs` uses the real menu and keyboard/pointer input, records
-layout requests, progress, cache recovery and GPU statistics in `qa/hongkong/`.
+layout requests, progress, cache recovery and GPU statistics in its QA batch.
 It accepts an internal static-build URL and `PILOT_CDP_URL`. Backend owns the
 user-facing deployment; this task does not publish to an acceptance site.
 

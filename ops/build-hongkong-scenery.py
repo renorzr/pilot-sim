@@ -3,6 +3,7 @@
 Normal JS builds verify the committed derivatives and do not require Python.
 Changing an immutable baseline requires --new-baseline and a new version review.
 """
+from qa_sources import batch_path
 import argparse, copy, hashlib, json, math, pathlib
 import numpy as np, rasterio
 from rasterio.warp import reproject, Resampling
@@ -147,4 +148,4 @@ def build(cache,replace,update_modern=False):
  lock['supportingDocuments']=[{'id':f'cad-iac-modern-{i:02}A','url':f'https://www.ais.gov.hk/eaip_20261126/2026-11-26-000000/pdf/VH-AD-2-VHHH-IAC-{i:02}A.pdf','sha256':digest((cache/f'iac-modern-{i:02}A.pdf').read_bytes()) if (cache/f'iac-modern-{i:02}A.pdf').exists() else next(s['sha256'] for s in previous['supportingDocuments'] if s['id']==f'cad-iac-modern-{i:02}A'),'version':'eAIP effective 2026-11-26; ILS RDH read from chart'} for i in range(1,7)]+[{'id':'cad-iac-archive-20120307','url':'https://www.vaughangeorge.com/fsx/aip/VHHH.pdf','sha256':digest((cache/'aip-archive.pdf').read_bytes()) if (cache/'aip-archive.pdf').exists() else next(s['sha256'] for s in previous['supportingDocuments'] if s['id']=='cad-iac-archive-20120307'),'version':'2012-03-07 chart compilation; historical TCH corroboration only, not proof of no intervening change'}]
  output(SOURCE/'source-lock.json',lock,replace or update_modern);print('Source baseline',len(entities),'entities; modern',len(modern),'entities; coastline/imagery independent',flush=True)
 if __name__=='__main__':
- p=argparse.ArgumentParser();p.add_argument('--cache',type=pathlib.Path,default=ROOT/'qa/hongkong/sources');p.add_argument('--new-baseline',action='store_true');p.add_argument('--update-modern',action='store_true');a=p.parse_args();build(a.cache,a.new_baseline,a.update_modern)
+ p=argparse.ArgumentParser();p.add_argument('--cache',help='cache path inside the active QA batch');p.add_argument('--new-baseline',action='store_true');p.add_argument('--update-modern',action='store_true');a=p.parse_args();build(batch_path(a.cache or 'hongkong/sources'),a.new_baseline,a.update_modern)

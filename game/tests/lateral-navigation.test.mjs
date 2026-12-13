@@ -1,3 +1,4 @@
+import {batchOutput, projectRoot} from '../../ops/qa/run.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -12,7 +13,7 @@ import {continuousTarget,startContinuousRoute} from '../src/missions/continuous-
 import {syntheticArrivalPath} from '../src/missions/navigation-arrival.js';
 import {refreshAirData} from '../src/sim/aerodynamics.js';
 const reports=[];
-async function saveReport(){if([...process.argv,...process.execArgv].some(a=>a.includes('test-name-pattern')))return;await mkdir(new URL('../../qa/lateral-navigation/',import.meta.url),{recursive:true});await writeFile(new URL('../../qa/lateral-navigation/physical-matrix.json',import.meta.url),JSON.stringify({criteria:CAPTURE,reports},null,2));}
+async function saveReport(){if([...process.argv,...process.execArgv].some(a=>a.includes('test-name-pattern')))return;if(!process.env.PILOT_QA_RUN_DIR)return;const evidence=await batchOutput(projectRoot,'lateral-navigation');await mkdir(evidence,{recursive:true});await writeFile(evidence+'/physical-matrix.json',JSON.stringify({criteria:CAPTURE,reports},null,2));}
 function runCapture(s,{targetIndex=1,limit=600,input=()=>({}),allowDeviations=false}={}){
  let stable=0,maxCross=0,stableCross=0,captured=null;const samples=[];
  for(let i=0;i<limit/.02&&!s.result;i++){

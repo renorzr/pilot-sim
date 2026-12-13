@@ -1,8 +1,9 @@
 """Add only missing CTU/runway/stand phrases; reuse the approved routine recipes."""
+from qa_sources import batch_path
 import asyncio,hashlib,importlib.util,json,pathlib,re,subprocess,sys,urllib.request,wave
 import edge_tts,numpy as np
 from fish_credentials import load_fish_credential
-ROOT=pathlib.Path(__file__).resolve().parents[1];STAGE=ROOT/'qa/shuangliu/radio';STAGE.mkdir(parents=True,exist_ok=True)
+ROOT=pathlib.Path(__file__).resolve().parents[1];STAGE=batch_path('shuangliu/radio')
 REFS={'e':'41aafb356afe4d46925ab37fbb588c79','g':'0a86f2f473514783a93b37dad673613e','h':'09f2e5951ea543319af82e7d2219a92c','j':'048222d36be842f199ec8ac71993dce4'}
 def digest(b):return hashlib.sha256(b).hexdigest()
 def replace(t):return t.replace('拉瓜迪亚','双流').replace('零四','零二右').replace('五机位','六一二机位').replace('LaGuardia','Shuangliu').replace('zero four','zero two right').replace('stand five','stand six one two')

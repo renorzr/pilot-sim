@@ -17,9 +17,9 @@ import urllib.error
 import urllib.request
 
 from fish_credentials import load_fish_credential
+from qa_sources import batch_path, stage_pilot_sources
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-STAGE = ROOT / 'qa/fish-pilot-production'
 MODEL = 's2.1-pro'
 FILTER = 'highpass=f=300,lowpass=f=3300,loudnorm=I=-18:TP=-2:LRA=7'
 TRIM = 'silenceremove=start_periods=1:start_duration=0.03:start_threshold=-45dB:start_silence=0.025,areverse,silenceremove=start_periods=1:start_duration=0.03:start_threshold=-45dB:start_silence=0.04,areverse'
@@ -68,8 +68,12 @@ def main():
     parser.add_argument('--model', choices=['s2.1-pro', 's2.1-pro-free'], default=MODEL)
     parser.add_argument('--fish-stdin', action='store_true')
     args = parser.parse_args()
+    stage = batch_path('fish-pilot-production')
+    sources = stage / 'pinned-inputs'
+    if not sources.exists():
+        stage_pilot_sources(sources)
     for folder in ['raw', 'render', 'assets']:
-        (STAGE / folder).mkdir(parents=True, exist_ok=True)
+        (stage / folder).mkdir(parents=True, exist_ok=True)
     key = load_fish_credential(stdin=args.fish_stdin, required=True)
     lines = pilot_lines()
     references = ROOT / 'ops/assets/pilot-voices'
@@ -84,7 +88,7 @@ def main():
             target = references / spec['file']
             assert hashlib.sha256(target.read_bytes()).hexdigest() == spec['sha256'], 'Signal source hash changed; review before regeneration'
     cached = {}
-    for folder in [ROOT / 'qa/fish-pilot-voices/raw', STAGE / 'raw']:
+    for folder in [sources / 'raw', stage / 'raw']:
         for path in folder.glob('*.json'):
             meta = json.loads(path.read_text())
             audio = path.with_suffix('.mp3')
@@ -114,7 +118,7 @@ def main():
         nonlocal completed
         identity, payload, signal, voice = job['identity'], job['payload'], job['signal'], job['voice']
         actual_identity = digest({'model': args.model, 'payload': payload})
-        raw = cached.get(identity, STAGE / 'raw' / (actual_identity + '.mp3'))
+        raw = cached.get(identity, stage / 'raw' / (actual_identity + '.mp3'))
         if not raw.exists():
             body = json.dumps(payload, ensure_ascii=False).encode()
             for attempt in range(4):
@@ -137,7 +141,7 @@ def main():
                     if attempt == 3:
                         raise RuntimeError(str(error).replace(key, '[redacted]')) from None
                     time.sleep(2 ** attempt)
-        target = STAGE / 'render' / (job_id + '.mp3')
+        target = stage / 'render' / (job_id + '.mp3')
         if not target.exists():
             if signal:
                 graph = f'[1:a]{TRIM},aformat=sample_rates=24000:channel_layouts=mono[body];anullsrc=r=24000:cl=mono:d=0.12[gap];[0:a][gap][body]concat=n=3:v=0:a=1,{FILTER}[out]'
@@ -159,7 +163,7 @@ def main():
         rendered = dict(future.result() for future in concurrent.futures.as_completed(futures))
     manifest = {'schema': 1, 'provider': 'Fish Audio', 'model': MODEL, 'sourceHash': digest(lines), 'voices': {}}
     for voice, profile in VOICES.items():
-        folder = STAGE / 'assets' / voice
+        folder = stage / 'assets' / voice
         folder.mkdir(exist_ok=True)
         clips = {}
         for clip_id, text in lines.items():
@@ -169,7 +173,7 @@ def main():
             clips[clip_id] = {'file': filename, 'text': text, 'duration': item['duration'], 'bytes': item['bytes'], 'sha256': item['sha256'], 'signal': item['signal'], 'serviceModel': item['serviceModel']}
         manifest['voices'][voice] = {**profile, 'clips': clips}
     manifest['version'] = digest(manifest)[:20]
-    (STAGE / 'pilot-voices.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
+    (stage / 'pilot-voices.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
     print(f'Complete: {len(lines) * 3} clips. Staged manifest/assets ready for review; live radio unchanged.', flush=True)
 
 

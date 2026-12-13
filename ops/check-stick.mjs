@@ -1,6 +1,8 @@
+import {evidenceDirectory, writeEvidence} from './qa/run.mjs';
 import assert from 'node:assert/strict';
-import { writeFile } from 'node:fs/promises';
+
 import { connect } from './cdp.mjs';
+const evidence = await evidenceDirectory('check-stick', 'check-stick');
 
 const url=process.argv[2]||'http://127.0.0.1:18083/';
 const b=await connect(url,1280,800);
@@ -26,7 +28,7 @@ try {
   assert(Math.abs(samples.neutralBank.roll-settled.roll)<.005);
   assert(samples.neutralBank.yaw>settled.yaw);
   await b.waitFor(`document.querySelector('[data-stick-axis="roll"]').textContent==='0%'`);
-  await b.screenshot('qa/spring-neutral-bank.png');
+  await b.screenshot(`${evidence}/spring-neutral-bank.png`);
   await b.key('ShiftLeft','Shift');await b.key('ArrowLeft','ArrowLeft');
   await b.waitFor('window.__flightSim.snapshot().roll<.07');
   await b.key('ArrowLeft','ArrowLeft','keyUp');await b.key('ShiftLeft','Shift','keyUp');
@@ -35,7 +37,7 @@ try {
   samples.levelled=await snap();
   assert.equal(samples.levelled.stickRoll,0);
   assert(Math.abs(samples.levelled.roll)<.1);
-  await b.screenshot('qa/spring-levelled.png');
+  await b.screenshot(`${evidence}/spring-levelled.png`);
   console.log('Roll-in, spring return, continued turn and counter-roll verified.');
 
   await b.click('.retry-button');
@@ -72,7 +74,7 @@ try {
   await b.key('ArrowDown','ArrowDown');await b.waitFor('window.__flightSim.snapshot().stickPitch>.1');
   await b.click('.toolbar-actions button[aria-label="操作说明"]');
   const menu=await snap();assert.equal(menu.playing,false);assert.equal(menu.stickPitch,0);
-  await b.key('ArrowDown','ArrowDown','keyUp');await b.screenshot('qa/spring-help.png');
+  await b.key('ArrowDown','ArrowDown','keyUp');await b.screenshot(`${evidence}/spring-help.png`);
   await b.click('.close-help');await b.click('.flight-card .primary-button');
   await b.key('ArrowRight','ArrowRight');await b.waitFor('window.__flightSim.snapshot().stickRoll>.1');
   await b.evaluate("window.dispatchEvent(new Event('blur'))");
@@ -93,6 +95,6 @@ try {
   await b.waitFor('window.__flightSim.snapshot().stickPitch===0 && window.__flightSim.snapshot().stickRoll===0');
   const errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||(e.method==='Log.entryAdded'&&e.params.entry.level==='error'));
   assert.deepEqual(errors,[]);
-  await writeFile('qa/spring-stick-check.json',JSON.stringify({url,viewport:{width:1280,height:800},samples,checks:['spring return on release','neutral stick retains ordinary bank and continued turn','opposite input rolls out','Shift fine control','pitch remains independent of rod position','real mouse drag and release','real touch drag and release','pause and menus centre stick without resetting attitude','focus-loss handler centres and pauses','reset and mode change clear input'],errors},null,2));
+  await writeEvidence(`${evidence}/spring-stick-check.json`,JSON.stringify({url,viewport:{width:1280,height:800},samples,checks:['spring return on release','neutral stick retains ordinary bank and continued turn','opposite input rolls out','Shift fine control','pitch remains independent of rod position','real mouse drag and release','real touch drag and release','pause and menus centre stick without resetting attitude','focus-loss handler centres and pauses','reset and mode change clear input'],errors},null,2));
   console.log('Spring-centred controls passed:',url);
 } finally { await b.close(); }

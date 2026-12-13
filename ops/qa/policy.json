@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "runs": "qa/runs",
+  "manifest": "run.json",
+  "terminalStatuses": ["passed", "failed"]
+}

@@ -1,9 +1,10 @@
 """Opening dialogue: same-actor approved Chinese excerpts and existing English actors.
 No historical recording is reused, and no Fish credential is required.
 """
+from qa_sources import batch_path
 import asyncio,hashlib,json,pathlib,re,subprocess
 import edge_tts
-ROOT=pathlib.Path(__file__).resolve().parents[1];STAGE=ROOT/'qa/history-opening/audio';STAGE.mkdir(parents=True,exist_ok=True)
+ROOT=pathlib.Path(__file__).resolve().parents[1];STAGE=batch_path('history-opening/audio')
 MANIFEST=ROOT/'game/src/history/opening-assets.json'
 def digest(v):return hashlib.sha256(json.dumps(v,ensure_ascii=False,sort_keys=True).encode()).hexdigest()
 def pauses(path):

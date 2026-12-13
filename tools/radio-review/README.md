@@ -23,6 +23,8 @@
 在本机读取导出或 SQLite，筛选 approved；校验 datasetVersion、sourceSHA256、pcmSHA256、文字与 actor/role/language。按 24 kHz PCM 的 `[startFrame,endFrame)` 直接切 WAV，先暂存，再接入既有 `ops/compose-radio-phrase-recipes.mjs` 与 `ops/check-radio-phrases.mjs`。通过听审不直接改游戏语音或发布游戏。
 
 迁移工具 `scripts/import-records.mjs` 校验旧 JSON 后导入。避免覆盖已存在的较新本机记录。旧录音重新生成脚本会改变版本，不要在听审中途运行。
+`python3 tools/radio-review/scripts/prepare-audio.py` 从当前检出读取正式语音目录、
+已物化的 `public/` 语音和锁定历史听审输入。
 
 ## 验证
 

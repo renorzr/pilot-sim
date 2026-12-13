@@ -35,13 +35,20 @@ Playback diagnostics expose assembly mode, phrase count and cache byte usage.
 
 ## Authoring
 
-To migrate existing approved performances, run
-`node ops/export-radio-phrase-sources.mjs`, then
-`python ops/build-radio-phrases.py`. Authoring needs FFmpeg, NumPy and
+To migrate existing approved performances, materialize the pinned
+`radio/en`, `radio/pilots` and `radio/phrases` asset groups using
+`node ops/asset-store.mjs pull --group GROUP`. Run both stages in one batch.
+
+```sh
+node ops/qa/run.mjs run -- sh -ec 'node ops/export-radio-phrase-sources.mjs && python3 ops/build-radio-phrases.py'
+```
+
+Authoring needs FFmpeg, NumPy and
 faster-whisper with the tiny/base multilingual models. ASR aligns known text;
 cuts prefer quiet phrase boundaries with short fades. Low-confidence boundaries
 retain the original complete performance. Source hashes invalidate alignment
-caches under ignored `qa/radio-production/`. No ASR, TTS or credentials are used
+caches under the batch’s `radio-production/` directory. Previously verified
+alignments are read from the authoring archive by source hash. No ASR, TTS or credentials are used
 by the game or a normal checkout's tests/build.
 
 Approved LGA/JFK phrase cuts and independent donor takes are retained in the

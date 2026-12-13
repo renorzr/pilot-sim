@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import {selectImpact,checkpointKey,workerCount,lightweight,resumeFiles,saveProgress} from './lib/impact.mjs';
 import {spawn,execFileSync} from 'node:child_process';
-import {mkdir,readFile,writeFile,open} from 'node:fs/promises';
+import {readFile,writeFile,open} from 'node:fs/promises';
 import {resolve,dirname,relative} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {performance} from 'node:perf_hooks';
@@ -11,11 +11,12 @@ import {CheckContext,topologicalTasks} from './lib/check-context.mjs';
 import {selectChanged,selectDomain,inventory} from './lib/select-tests.mjs';
 import {materialize,verifyLocal} from './asset-store.mjs';
 import {checkBuiltSite} from './check-built-site.mjs';
+import {startRun} from './qa/run.mjs';
 const project=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 // Hash environment values locally; only the digest is retained. Never emit
 // credentials or environment dumps into reports. Unknown env inputs conservatively
 // invalidate rather than silently reusing a check with a changed tool context.
-const resultEnvironment=()=>Object.fromEntries(Object.entries(process.env).filter(([key])=>!['PILOT_TEST_TIMINGS','PILOT_FIXTURE_TIMINGS'].includes(key)));
+const resultEnvironment=()=>Object.fromEntries(Object.entries(process.env).filter(([key])=>!['PILOT_TEST_TIMINGS','PILOT_FIXTURE_TIMINGS','PILOT_QA_RUN_DIR'].includes(key)));
 
 export async function executeTasks(tasks,targets,context,perform,{env=resultEnvironment()}={}){
  const plan=topologicalTasks(tasks,targets),results=new Map();
@@ -94,19 +95,19 @@ export async function runChecks({mode='full',base,domain,pagesBase=process.env.P
  if(inventoryMismatch){selection={files:[...new Set([...allSuiteFiles,...state.unregistered])].filter(f=>!state.missing.includes(f)),full:true,reason:'manifest inventory mismatch'};}
  if(['build','sites'].includes(mode)&&!inventoryMismatch)selection.files=[];
  console.log('Selection:',selection.reason,`(${selection.files.length} files)`);
- const rootReport=resolve(reportDir||resolve(project,'qa/testing/runs',new Date().toISOString().replaceAll(':','-')));
 
  const context=new CheckContext(project),stages=[];const started=performance.now();
  const {tasks,targets,wantsAssets}=planSelection({mode,selection,domain,inventoryMismatch,base:process.env.VITE_BASE_PATH||'/',pagesBase});
  if(list){const plan=topologicalTasks(tasks,targets);console.log(JSON.stringify({selection,tasks:plan},null,2));return {selection,tasks:plan};}
- await mkdir(rootReport,{recursive:true});
+ const run=await startRun({root:project,output:reportDir,kind:'checks:'+mode,inputs:resumeFrom?[{type:'checkpoint',path:resolve(resumeFrom)}]:[]});
+ const rootReport=run.directory;
  const report={version:1,mode,node:process.version,requestedConcurrency,concurrency,selection,stages,assetMetrics:context.assets.metrics,taskMetrics:context.metrics};
  async function command(id,args,{cwd=project,env={}}={}){
   const logPath=resolve(rootReport,id.replaceAll('/','_')+'.log'),memoryPath=logPath+'.memory';
   const log=await open(logPath,'w');
   try{
    const code=await new Promise((ok,fail)=>{
-    const child=spawn('/usr/bin/time',['-v','-o',memoryPath,...args],{cwd,env:{...process.env,...env},stdio:['ignore',log.fd,log.fd]});
+    const child=spawn('/usr/bin/time',['-v','-o',memoryPath,...args],{cwd,env:{...process.env,PILOT_QA_RUN_DIR:rootReport,...env},stdio:['ignore',log.fd,log.fd]});
     child.on('error',fail);child.on('exit',(code,signal)=>ok(code??(signal?128:1)));
    });
    const text=await readFile(memoryPath,'utf8'),rssKiB=+((text.match(/Maximum resident set size \(kbytes\): (\d+)/)||[])[1]||0);
@@ -159,6 +160,7 @@ export async function runChecks({mode='full',base,domain,pagesBase=process.env.P
  finally{
   report.seconds=(performance.now()-started)/1000;report.orchestrationSeconds=report.seconds-stages.reduce((n,s)=>n+s.seconds,0);
   await writeFile(resolve(rootReport,'report.json'),JSON.stringify(report,null,2)+'\n');
+  await run.finish(report.status);
   console.log(`Report: ${relative(project,rootReport)}/report.json (${report.seconds.toFixed(2)}s)`);
  }
  return report;

@@ -3,9 +3,13 @@ Only authoring uses the game checkout/optional ASR cache; the Site is standalone
 """
 import array,difflib,hashlib,json,math,pathlib,re,subprocess,sys
 ROOT=pathlib.Path(__file__).resolve().parents[1]
-GAME=pathlib.Path(sys.argv[1]).resolve() if len(sys.argv)>1 else pathlib.Path('/home/ubuntu/pilot-sim')
+GAME=ROOT.parents[1]
+if len(sys.argv)>1 and pathlib.Path(sys.argv[1]).resolve()!=GAME:
+ raise SystemExit('Run the audio preparation script from the target checkout')
+sys.path.insert(0,str(GAME/'ops'))
+from qa_sources import read_review_input
 catalogue=json.loads((GAME/'game/src/comms/phrase-catalogue.json').read_text())
-reports=json.loads((GAME/'qa/radio-production/review.json').read_text()) if (GAME/'qa/radio-production/review.json').exists() else []
+reports=read_review_input('review.json') or []
 reasons={(r['language'],r['actor'],r['clip']):r.get('reason') for r in reports}
 names={'training':'海岸训练','daxing':'北京大兴','ground':'大兴地面','xiaoshan':'杭州萧山','kansai':'大阪关西','changi':'新加坡樟宜','lax':'洛杉矶','lga':'拉瓜迪亚','airline':'航线通话','pudong':'上海浦东','hongqiao':'上海虹桥','shuangliu':'成都双流'}
 runways={'training':('27','二七','two seven'),'daxing':('17L','一七左','one seven left'),'ground':('17L','一七左','one seven left'),'xiaoshan':('07','零七','zero seven'),'kansai':('06R','零六右','zero six right'),'changi':('02L','零二左','zero two left'),'lax':('25R','二五右','two five right'),'lga':('04','零四','zero four'),'shuangliu':('02R','零二右','zero two right'),'pudong':('17R','一七右','one seven right'),'hongqiao':('18R','一八右','one eight right')}
@@ -29,8 +33,8 @@ for key,p in catalogue['clips'].items():
  subprocess.run(['ffmpeg','-v','error','-nostdin','-y','-f','s16le','-ar','24000','-ac','1','-i','pipe:0','-map_metadata','-1','-c:a','flac','-compression_level','8',str(flac)],input=raw,check=True)
  words=[]
  for model in ['base','tiny']:
-  candidate=GAME/'qa/radio-production'/(p['source']['sha256']+'-'+model+'-alignment.json')
-  if candidate.exists():words=json.loads(candidate.read_text());break
+  candidate=read_review_input(p['source']['sha256']+'-'+model+'-alignment.json')
+  if candidate is not None:words=candidate;break
  texts=[v.strip() for v in re.findall(r'[^，。！？,.;!?]+[，。！？,.;!?]*\s*',p['text']) if v.strip()]
  actual='';times=[]
  for w in words:

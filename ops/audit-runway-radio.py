@@ -1,11 +1,12 @@
 """Read-only content audit of complete new runway utterances, never cut digits."""
+from qa_sources import batch_path
 import os,difflib,json,pathlib,re,subprocess,time,unicodedata
 from opencc import OpenCC
 converter=OpenCC('t2s')
 import numpy as np
 from faster_whisper import WhisperModel
-ROOT=pathlib.Path(__file__).resolve().parents[1];WORK=pathlib.Path(os.environ.get('PILOT_RUNWAY_RADIO_WORK',str(ROOT/'qa/multi-runway-20261203/voice')));plan=json.loads((pathlib.Path(os.environ.get('PILOT_RUNWAY_RADIO_PLAN',str(ROOT/'ops/assets/runway-radio/requests.json')))).read_text());models={};report={}
-old=pathlib.Path(os.environ.get('PILOT_RUNWAY_RADIO_AUDIT',str(ROOT/'qa/multi-runway-20261203/voice-audit.json')))
+ROOT=pathlib.Path(__file__).resolve().parents[1];WORK=batch_path(os.environ.get('PILOT_RUNWAY_RADIO_WORK') or 'runway-radio/voice');plan=json.loads((pathlib.Path(os.environ.get('PILOT_RUNWAY_RADIO_PLAN',str(ROOT/'ops/assets/runway-radio/requests.json')))).read_text());models={};report={}
+old=batch_path(os.environ.get('PILOT_RUNWAY_RADIO_AUDIT') or 'runway-radio/voice-audit.json', file=True)
 if old.exists():report=json.loads(old.read_text())
 def norm(s):
  s=converter.convert(unicodedata.normalize('NFKC',s)).lower().replace('〇','零').replace('两','二').replace('幺','一').replace('进进','进近').replace('近近','进近')

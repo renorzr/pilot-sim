@@ -3,6 +3,7 @@
 Read the credential from the ignored local file (or explicit hidden stdin). Reuse approved recordings and persist
 completed takes so interrupted generation can resume without repeating work.
 """
+from qa_sources import batch_path
 import argparse
 import asyncio
 import concurrent.futures
@@ -22,7 +23,7 @@ import edge_tts
 from fish_credentials import load_fish_credential
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-STAGE = ROOT / 'qa/radio-cast'
+STAGE = batch_path('radio-cast')
 REFERENCES = ROOT / 'ops/assets/pilot-voices'
 MODEL = 's2.1-pro-free'
 FILTER = 'highpass=f=300,lowpass=f=3300,loudnorm=I=-18:TP=-2:LRA=7'

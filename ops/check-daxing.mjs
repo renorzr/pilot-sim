@@ -1,9 +1,11 @@
+import {evidenceDirectory, finishEvidence, writeEvidence} from './qa/run.mjs';
 import {chooseAirportPractice} from './airport-selection.mjs';
 import assert from 'node:assert/strict';
-import {writeFile} from 'node:fs/promises';
+
 import {connect} from './cdp.mjs';
+const evidence = await evidenceDirectory('check-daxing', 'check-daxing');
 const url=process.argv[2]||'http://127.0.0.1:18083/',mode=process.argv[3]||'smoke';
-if(mode==='takeoff'){process.argv[2]=url;await import('./check-ground.mjs');process.exit(0);}
+if(mode==='takeoff'){process.argv[2]=url;await import('./check-ground.mjs');await finishEvidence();process.exit(process.exitCode || 0);}
 const b=await connect(url,mode==='smoke'?1280:800,mode==='smoke'?800:500),samples={};
 const snap=()=>b.evaluate('window.__flightSim.snapshot()'),sleep=ms=>new Promise(r=>setTimeout(r,ms)),clamp=(n,a,z)=>Math.max(a,Math.min(z,n));
 const tap=async(code,key)=>{await b.key(code,key);await b.key(code,key,'keyUp');};
@@ -21,14 +23,14 @@ async function stick(pitch,roll){
 try{
  await b.waitFor('!!window.__flightSim&&!!document.querySelector(".stage-tabs")',60000);
  if(mode==='smoke'){
-  await b.click('[data-stage-id="history"]');assert(await b.evaluate('!!document.querySelector("[data-level-id=history-us1549]")'));await b.screenshot('qa/daxing-history.png');
-  await b.click('[data-stage-id="airline"]');assert.equal(await b.evaluate('document.querySelectorAll("[data-level-id]").length'),2);await b.screenshot('qa/daxing-menu.png');
+  await b.click('[data-stage-id="history"]');assert(await b.evaluate('!!document.querySelector("[data-level-id=history-us1549]")'));await b.screenshot(`${evidence}/daxing-history.png`);
+  await b.click('[data-stage-id="airline"]');assert.equal(await b.evaluate('document.querySelectorAll("[data-level-id]").length'),2);await b.screenshot(`${evidence}/daxing-menu.png`);
   for(const id of['daxing-takeoff','daxing-landing']){await choose(id);samples[id]={state:await snap(),stats:await b.evaluate('window.__flightSim.stats()')};assert.equal(samples[id].state.airportId,'daxing');assert(samples[id].stats.calls<80);}
-  await b.screenshot('qa/daxing-briefing.png');
-  if(await b.evaluate('document.documentElement.lang!=="en"'))await b.click('.language-switch');await noChinese();await b.screenshot('qa/daxing-briefing-en.png');
+  await b.screenshot(`${evidence}/daxing-briefing.png`);
+  if(await b.evaluate('document.documentElement.lang!=="en"'))await b.click('.language-switch');await noChinese();await b.screenshot(`${evidence}/daxing-briefing-en.png`);
   await tap('KeyH','h');await b.waitFor('!!document.querySelector(".help-panel")');await noChinese();await b.click('.close-help');await b.click('.level-menu-button');await noChinese();await b.click('[data-stage-id="history"]');await noChinese();await b.click('[data-stage-id="training"]');assert.equal(await b.evaluate('document.querySelectorAll("[data-level-id]").length'),13);await noChinese();
-  await b.send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1,mobile:false});await b.click('[data-stage-id="airline"]');await noChinese();await b.screenshot('qa/daxing-mobile.png');
-  await b.click('[data-stage-id="history"]');await noChinese();await b.screenshot('qa/daxing-history-mobile.png');
+  await b.send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1,mobile:false});await b.click('[data-stage-id="airline"]');await noChinese();await b.screenshot(`${evidence}/daxing-mobile.png`);
+  await b.click('[data-stage-id="history"]');await noChinese();await b.screenshot(`${evidence}/daxing-history-mobile.png`);
  }else{
   await choose(mode==='takeoff'?'daxing-takeoff':'daxing-landing');if(await b.evaluate('document.documentElement.lang!=="zh-CN"'))await b.click('.language-switch');
   samples.initial=await snap();await b.evaluate('document.querySelector(".flight-card .primary-button").scrollIntoView({block:"nearest"})');await b.click('.flight-card .primary-button');
@@ -51,7 +53,7 @@ try{
     if(s.flaps<3&&s.z<9250&&kt<184)await tap('KeyF','f');
     if(s.flaps<s.landingConfig&&s.z<7400&&kt<176)await tap('KeyF','f');
     if(s.gearPosition>.98&&Math.abs(s.flapPosition-s.landingConfig)<.05&&!s.landingChecklistConfirmed)await tap('KeyC','c');
-    if(!closeup&&s.z<3200){closeup=true;await b.click('[aria-label="显示或隐藏飞行流程"]');await b.screenshot('qa/daxing-final.png');}
+    if(!closeup&&s.z<3200){closeup=true;await b.click('[aria-label="显示或隐藏飞行流程"]');await b.screenshot(`${evidence}/daxing-final.png`);}
     if(s.landed){if(!braking){await b.key('Space',' ');braking=true;}await stick(0,clamp(-s.x*.03-s.velocity.x*.12-Math.atan2(Math.sin(s.yaw),Math.cos(s.yaw))*.5,-.4,.4));}
     else if(!s.autoPilot){const pitch=ra<30?Math.max(.10,s.guidance.pitch):s.guidance.pitch;await stick(clamp((pitch-s.pitch)*8-s.pitchRate*3,-.6,.6),clamp((s.guidance.roll-s.roll)*2-s.rollRate*1.5,-.2,.2));}
     if(ra<20&&s.throttle!==0)await tap('KeyZ','z');
@@ -59,8 +61,8 @@ try{
    await sleep(80);
   }
   samples.finished=await snap();assert(samples.finished.result?.levelCleared,JSON.stringify(samples.finished.result));assert(radioSeen);assert(!samples.finished.terrain.events.some(e=>e.level>0));
-  await b.screenshot(`qa/daxing-${mode}-result.png`);
+  await b.screenshot(`${evidence}/daxing-${mode}-result.png`);
  }
  samples.errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||e.method==='Log.entryAdded'&&e.params.entry.level==='error');assert.deepEqual(samples.errors,[]);console.log('Daxing',mode,'passed');
-}catch(e){samples.failure={message:e.message,state:await snap().catch(()=>null),events:b.events.filter(e=>e.method==='Runtime.exceptionThrown'||e.method==='Log.entryAdded'&&e.params.entry.level==='error')};await b.screenshot(`qa/daxing-${mode}-failure.png`).catch(()=>{});throw e;}
-finally{await writeFile(`qa/daxing-${mode}-browser.json`,JSON.stringify(samples,null,2));await b.close();}
+}catch(e){samples.failure={message:e.message,state:await snap().catch(()=>null),events:b.events.filter(e=>e.method==='Runtime.exceptionThrown'||e.method==='Log.entryAdded'&&e.params.entry.level==='error')};await b.screenshot(`${evidence}/daxing-${mode}-failure.png`).catch(()=>{});throw e;}
+finally{await writeEvidence(`${evidence}/daxing-${mode}-browser.json`,JSON.stringify(samples,null,2));await b.close();}

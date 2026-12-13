@@ -1,9 +1,10 @@
 // Final-layout smoke check; real engine failure, rendering and menu controls.
+import {evidenceDirectory, writeEvidence} from './qa/run.mjs';
 import assert from 'node:assert/strict';
-import {mkdir,writeFile} from 'node:fs/promises';
+import {mkdir} from 'node:fs/promises';
 import {connect} from './cdp.mjs';
 import {captureRenderedFrame} from './lib/capture-rendered-frame.mjs';
-const url=process.argv[2]||'http://127.0.0.1:18112/',out=process.env.PILOT_QA_OUTPUT||'qa/a380/final-browser';
+const url=process.argv[2]||'http://127.0.0.1:18112/',out=await evidenceDirectory('check-a380-presentation-ui', 'a380/final-browser', {output:process.env.PILOT_QA_OUTPUT});
 await mkdir(out,{recursive:true});const b=await connect('about:blank',1000,600),report={url};
 const click=async selector=>{await b.evaluate('document.querySelector('+JSON.stringify(selector)+')?.scrollIntoView({block:"nearest"})');await b.click(selector);};
 const tap=async(code,key)=>{await b.key(code,key);await b.key(code,key,'keyUp');};
@@ -28,4 +29,4 @@ try{
  report.switchBack=await b.evaluate('({aircraft:window.__flightSim.snapshot().aircraft,audio:window.__flightSim.audioStats().soundscape})');assert.equal(report.switchBack.aircraft.model,'a320');assert.equal(report.switchBack.audio.engines.length,2);report.passed=true;
 }catch(error){report.error=error.stack;report.state=await b.evaluate('window.__flightSim?.snapshot()').catch(()=>null);await b.key('ArrowDown','ArrowDown','keyUp').catch(()=>{});await raster(true).catch(()=>{});await captureRenderedFrame(b,out+'/failure.png').catch(()=>{});process.exitCode=1;}
 report.errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||e.method==='Log.entryAdded'&&e.params.entry.level==='error');if(report.errors.length){report.passed=false;process.exitCode=1;}
-await writeFile(out+'/report.json',JSON.stringify(report,null,2));console.log(JSON.stringify({passed:report.passed,error:report.error,errors:report.errors.length}));await b.close();process.exit(process.exitCode||0);
+await writeEvidence(out+'/report.json',JSON.stringify(report,null,2));console.log(JSON.stringify({passed:report.passed,error:report.error,errors:report.errors.length}));await b.close();

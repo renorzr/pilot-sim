@@ -1,6 +1,8 @@
+import {evidenceDirectory, writeEvidence} from './qa/run.mjs';
 import assert from 'node:assert/strict';
-import {writeFile} from 'node:fs/promises';
+
 import {connect} from './cdp.mjs';
+const evidence = await evidenceDirectory('check-goaround', 'check-goaround');
 const url=process.argv[2]||'http://127.0.0.1:18083/';
 const b=await connect(url,1024,640),snap=()=>b.evaluate('window.__flightSim.snapshot()');
 const tap=async(code,key)=>{await b.key(code,key);await b.key(code,key,'keyUp');};
@@ -24,10 +26,10 @@ try{
  samples.finished=await snap();assert.equal(samples.finished.result?.title,'复飞成功');
  assert((samples.finished.y-2.8)*3.28084>=samples.finished.selectedAltitude-30);
  assert(samples.finished.gearPosition<.02&&samples.finished.flapPosition<=1.05);
- await b.screenshot('qa/a320-goaround-result.png');
+ await b.screenshot(`${evidence}/a320-goaround-result.png`);
  await b.click('.result-card .primary-button');
  const retried=await snap();assert.equal(retried.result,null);assert.equal(retried.stickPitch,0);assert.equal(retried.stickRoll,0);assert(retried.goAround);
  const errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||(e.method==='Log.entryAdded'&&e.params.entry.level==='error'));assert.deepEqual(errors,[]);
- await writeFile('qa/a320-goaround-check.json',JSON.stringify({url,viewport:{width:1024,height:640},samples,errors},null,2));
+ await writeEvidence(`${evidence}/a320-goaround-check.json`,JSON.stringify({url,viewport:{width:1024,height:640},samples,errors},null,2));
  console.log('Go-around, target altitude and phase retry passed:',samples.finished.result);
-}finally{await writeFile('qa/a320-goaround-progress.json',JSON.stringify({url,samples},null,2));await b.close();}
+}finally{await writeEvidence(`${evidence}/a320-goaround-progress.json`,JSON.stringify({url,samples},null,2));await b.close();}

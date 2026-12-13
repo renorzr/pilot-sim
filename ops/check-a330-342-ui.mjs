@@ -1,13 +1,16 @@
 // Actual menu, keyboard, pointer and touch input. Snapshot APIs are read-only.
 // Run against a completed static build. Rendering stays enabled throughout.
+import {evidenceDirectory, previousEvidenceDirectory, writeEvidence} from './qa/run.mjs';
 import assert from 'node:assert/strict';
-import {mkdir,writeFile} from 'node:fs/promises';
+import {mkdir} from 'node:fs/promises';
 import {connect} from './cdp.mjs';
 import {groundPilot} from '../game/tests/ground-pilot.mjs';
 import {departureOf} from '../game/src/missions/ground.js';
-const url=process.argv[2]??'http://127.0.0.1:18142/',out=process.env.PILOT_QA_OUTPUT??'qa/a330-342/browser';await mkdir(out,{recursive:true});
+const url=process.argv[2]??'http://127.0.0.1:18142/',out=await evidenceDirectory('check-a330-342-ui', 'a330-342/browser', {output:process.env.PILOT_QA_OUTPUT});await mkdir(out,{recursive:true});
+const previousEvidence = process.env.PILOT_QA_RESUME_RUN
+  ? await previousEvidenceDirectory(process.env.PILOT_QA_RESUME_RUN, 'a330-342/browser') : null;
 const resume=process.env.PILOT_QA_RESUME==='1',b=await connect('about:blank',1000,600,process.env.PILOT_QA_TARGET_ID??null),report={url,started:new Date().toISOString()},sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const capture=async path=>{const r=await b.send('Page.captureScreenshot',{format:'png',fromSurface:false,captureBeyondViewport:false});await writeFile(path,Buffer.from(r.data,'base64'));};
+const capture=async path=>{const r=await b.send('Page.captureScreenshot',{format:'png',fromSurface:false,captureBeyondViewport:false});await writeEvidence(path,Buffer.from(r.data,'base64'));};
 const snapshot=()=>b.evaluate('window.__flightSim.snapshot()');
 const tap=async(code,key)=>{await b.key(code,key);await b.key(code,key,'keyUp');};
 const click=async selector=>{await b.evaluate(`document.querySelector(${JSON.stringify(selector)})?.scrollIntoView({block:'nearest'})`);await b.click(selector);};
@@ -37,7 +40,7 @@ try{
  await select('[data-airline-livery]','cathay-bhll-2010');await b.send('Page.reload',{ignoreCache:false});await b.waitFor('!!window.__flightSim&&!!document.querySelector(".level-select")',60000);await menu();assert.equal(await b.evaluate('document.querySelector("[data-airline-aircraft]").value'),'a330-342');assert.equal(await b.evaluate('document.querySelector("[data-airline-livery]").value'),'cathay-bhll-2010');
  await click('[data-airport-id=daxing]');await select('[data-practice-runway]','17R');await capture(out+'/menu-mobile-source.png');if(process.env.PILOT_QA_MENU_ONLY==='1'){const routeId=await b.evaluate('document.querySelector(".enter-flight[data-route-id]").dataset.routeId');await click('.enter-flight[data-route-id]');await ready('cathay-bhll-2010');report.routeBriefing=await snapshot();assert.equal(report.routeBriefing.levelId,routeId);assert.equal(report.routeBriefing.aircraft.model,'a330-342');assert.equal(report.routeBriefing.weight,173);await menu();await click('[data-airport-id=daxing]');}await click('[data-level-id=daxing-takeoff]');await ready('cathay-bhll-2010');report.selected=await snapshot();assert.equal(report.selected.runwayId,'17R');assert.equal(report.selected.weight,173);report.visual=await b.evaluate('window.__flightSim.aircraftStats()');
  await click('[data-view-mode=exterior]');console.log('Selected Cathay exterior');if(process.env.PILOT_QA_MENU_ONLY==='1')await capture(out+'/cathay-exterior.png');await click('[data-view-mode=cockpit]');console.log('Cockpit ready');if(process.env.PILOT_QA_MENU_ONLY==='1')await capture(out+'/cockpit.png');
- }else{report.resumed=true;await b.key('Space',' ','keyUp');await b.key('ArrowDown','ArrowDown','keyUp');report.resourceEvidence='qa/a330-342/browser/report.json';report.selected=await snapshot();assert.equal(report.selected.aircraft.model,'a330-342');await b.send('Input.dispatchMouseEvent',{type:'mouseReleased',x:500,y:300,button:'left',buttons:0,clickCount:1});}
+ }else{report.resumed=true;await b.key('Space',' ','keyUp');await b.key('ArrowDown','ArrowDown','keyUp');report.resourceEvidence=previousEvidence && previousEvidence+'/report.json';report.selected=await snapshot();assert.equal(report.selected.aircraft.model,'a330-342');await b.send('Input.dispatchMouseEvent',{type:'mouseReleased',x:500,y:300,button:'left',buttons:0,clickCount:1});}
  if(process.env.PILOT_QA_MENU_ONLY!=='1'){
   if(!resume){console.log('Starting takeoff');await click('.briefing-card .primary-button');await b.waitFor('!!document.querySelector(".skip-intro")',30000);await click('.skip-intro');await b.waitFor('!!document.querySelector(".skip-taxi")',60000);await overhead();await click('.skip-taxi');}
   let brake=false;const deadline=Date.now()+900000;
@@ -70,4 +73,4 @@ try{
  if(process.env.PILOT_QA_MENU_ONLY==='1'){if(await b.evaluate('document.documentElement.lang!=="en"'))await click('.language-switch');await b.waitFor('document.documentElement.lang==="en"');await b.send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:.5,mobile:true});await capture(out+'/english-landscape.png');report.englishLandscape=true;}
  report.requests=b.events.filter(e=>e.method==='Network.responseReceived'&&/skyline-a330|liveries\/(yunji-a330|cathay)/.test(e.params.response.url)).map(e=>({url:e.params.response.url,status:e.params.response.status,mimeType:e.params.response.mimeType}));if(!resume)assert(report.requests.length>=6);assert(report.requests.every(r=>r.status===200||r.status===304));assert(report.requests.every(r=>new URL(r.url).origin===new URL(url).origin));report.passed=true;
 }catch(e){report.error=e.stack;report.state=await snapshot().catch(()=>null);await capture(out+'/failure.png').catch(()=>{});process.exitCode=1;}
-finally{await release().catch(()=>{});await b.key('Space',' ','keyUp').catch(()=>{});report.errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown');if(report.errors.length){report.passed=false;process.exitCode=1;}await writeFile(out+'/report.json',JSON.stringify(report,null,2));console.log(JSON.stringify({passed:report.passed,error:report.error,errors:report.errors.length}));await b.close();}
+finally{await release().catch(()=>{});await b.key('Space',' ','keyUp').catch(()=>{});report.errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown');if(report.errors.length){report.passed=false;process.exitCode=1;}await writeEvidence(out+'/report.json',JSON.stringify(report,null,2));console.log(JSON.stringify({passed:report.passed,error:report.error,errors:report.errors.length}));await b.close();}

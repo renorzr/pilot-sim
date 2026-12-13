@@ -1,12 +1,20 @@
 // Media fixtures, separate from native-flight evidence. Exercise production
 // playback/assembly with every airport, approved actor and both languages.
 import assert from'node:assert/strict';
-import{mkdir,readFile,writeFile,symlink}from'node:fs/promises';
+import {readFile} from 'node:fs/promises';
+import {createServer} from 'node:http';
+import {once} from 'node:events';
+import {resolve} from 'node:path';
 import{fileURLToPath}from'node:url';
 import{build}from'../game/node_modules/esbuild/lib/main.js';
 import{connect}from'./cdp.mjs';
-const root=fileURLToPath(new URL('../',import.meta.url)),directory=new URL('../qa/radio-production/harness/',import.meta.url);await mkdir(directory,{recursive:true});
-await symlink(fileURLToPath(new URL('../public/assets/',import.meta.url)),new URL('assets',directory),'dir').catch(e=>{if(e.code!=='EEXIST')throw e;});
+import {batchOutput, evidenceDirectory, projectRoot, writeEvidence} from './qa/run.mjs';
+import {readLock, selected} from './asset-store.mjs';
+import {AssetValidationContext} from './lib/asset-validation-context.mjs';
+
+const root=fileURLToPath(new URL('../',import.meta.url));
+const directory=await evidenceDirectory('radio-phrase-playback','radio-playback');
+const report=await batchOutput(projectRoot,process.env.PILOT_RADIO_QA_MEDIA_REPORT || directory+'/media.json');
 const fixtures=[];
 for(const airport of['lga','jfk','lax','daxing','xiaoshan','changi','kansai'])for(const language of['zh','en'])for(const actor of language==='zh'?['e','g','h','j','xiaoxiao']:[null])for(const role of['pilot','tower'])fixtures.push({airport,language,actor,role,clip:`${airport}-${role==='pilot'?'preparation-0':'takeoff-0'}`});
 // Daxing's runway messages are in the shared ground/base pack.
@@ -22,10 +30,43 @@ document.querySelector('#start').onclick=async()=>{if(!context){context=new Audi
 document.querySelector('#view').onclick=()=>exterior=!exterior;document.querySelector('#pause').onclick=()=>running=!running;document.querySelector('#mute').onclick=()=>muted=!muted;document.querySelector('#reset').onclick=()=>{s=null;p.reset();};
 setInterval(()=>{if(s)p.update(s,running,muted,1,{exterior});document.querySelector('#stats').textContent=JSON.stringify(p.stats(),null,2);},20);
 window.__radioQA={fixtures,stats:()=>p.stats(),state:()=>s};`;
-const compiled=await build({stdin:{contents:js,resolveDir:root,sourcefile:'radio-media-fixtures.js'},bundle:true,write:false,format:'esm',target:'es2022',define:process.env.PILOT_RADIO_QA_OSS==='1'?{'import.meta.env':JSON.stringify({PROD:true,BASE_URL:'/'})}:{},plugins:[{name:'strip-query',setup(b){b.onResolve({filter:/\?v=/},args=>({path:fileURLToPath(new URL(args.path.split('?')[0],`file://${args.resolveDir}/`))}));}}]});await writeFile(new URL('player.js',directory),compiled.outputFiles[0].contents);
-await writeFile(new URL('index.html',directory),'<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><title>Media QA fixtures</title><label>Fixture <select id="fixture"></select></label><button id="start">Start fixture</button><button id="view">Camera audio treatment</button><button id="pause">Pause/resume</button><button id="mute">Mute/unmute</button><button id="reset">Reset</button><pre id="stats"></pre><script type="module" src="player.js"></script>');
-const b=await connect(process.argv[2]||'http://127.0.0.1:18107/',1100,720),results=[];
-try{
+const compiled=await build({stdin:{contents:js,resolveDir:root,sourcefile:'radio-media-fixtures.js'},bundle:true,write:false,format:'esm',target:'es2022',define:process.env.PILOT_RADIO_QA_OSS==='1'?{'import.meta.env':JSON.stringify({PROD:true,BASE_URL:'/'})}:{},plugins:[{name:'strip-query',setup(b){b.onResolve({filter:/\?v=/},args=>({path:fileURLToPath(new URL(args.path.split('?')[0],`file://${args.resolveDir}/`))}));}}]});await writeEvidence(directory+'/player.js',compiled.outputFiles[0].contents);
+await writeEvidence(directory+'/index.html','<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><title>Media QA fixtures</title><label>Fixture <select id="fixture"></select></label><button id="start">Start fixture</button><button id="view">Camera audio treatment</button><button id="pause">Pause/resume</button><button id="mute">Mute/unmute</button><button id="reset">Reset</button><pre id="stats"></pre><script type="module" src="player.js"></script>');
+if (!process.argv.includes('--prepare-only')) await checkPlayback();
+
+async function checkPlayback() {
+ const media = new Map(selected(await readLock()).filter(({pack})=>pack.prefix.startsWith('assets/radio/'))
+   .map(({pack,file})=>['/'+pack.prefix+file.path,file]));
+ const verification = new AssetValidationContext();
+ const mime = new Map([['.wav','audio/wav'],['.mp3','audio/mpeg'],['.ogg','audio/ogg']]);
+ const server = createServer(async (request,response)=>{
+  try {
+   const path=decodeURIComponent(new URL(request.url,'http://127.0.0.1').pathname);
+   if (request.method!=='GET') return response.writeHead(405).end();
+   if (path==='/' || path==='/player.js') {
+    const file=path==='/' ? 'index.html' : 'player.js';
+    const data=await readFile(resolve(directory,file));
+    return response.writeHead(200,{'Content-Type':path==='/'?'text/html':'text/javascript'}).end(data);
+   }
+   const record=media.get(path), type=mime.get(path.slice(path.lastIndexOf('.')));
+   if (!record || !type) return response.writeHead(404).end();
+   const file=resolve(root,'public','.'+path);
+   await verification.verify(file,record);
+   const data=await readFile(file);
+   return response.writeHead(200,{'Content-Type':type}).end(data);
+  } catch {
+   response.writeHead(404).end();
+  }
+ });
+ const target=process.argv[2];
+ let b;
+ const results=[];
+ try {
+  if (!target) {
+   server.listen(0,'127.0.0.1');
+   await once(server,'listening');
+  }
+  b=await connect(target||'http://127.0.0.1:'+server.address().port+'/',1100,720);
  await b.waitFor('window.__radioQA');
  for(let i=0;i<fixtures.length;i++){
   await b.evaluate(`document.querySelector('#fixture').value=${JSON.stringify(String(i))}`);await b.click('#start');await b.waitFor(`window.__radioQA.state()?.radio.active.id===${i+1}&&window.__radioQA.stats().radioTime>.12&&!window.__radioQA.stats().radioPaused`,30000);
@@ -40,5 +81,12 @@ try{
   }
  }
  await b.click('#reset');await new Promise(r=>setTimeout(r,150));assert((await b.evaluate('window.__radioQA.stats()')).radioPaused);assert.equal((await b.evaluate('window.__radioQA.stats()')).carrierGain,0);
- const errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||e.method==='Log.entryAdded'&&e.params.entry.level==='error');assert.equal(errors.length,0,JSON.stringify(errors));await writeFile(process.env.PILOT_RADIO_QA_MEDIA_REPORT??(process.env.PILOT_RADIO_QA_REVIEWED==='1'?'qa/radio-review-production-20261203/media.json':process.env.PILOT_RADIO_QA_CONTINUE==='1'?'qa/continuous-flight/new-phrase-media.json':'qa/radio-production/media.json'),JSON.stringify({fixtureEvidence:true,results,errors},null,2));console.log('PASS',results.length,'native media playbacks: approved Chinese voices, English, live DSP, pause/mute and bounded caches');
-}finally{await b.close();}
+ const errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||e.method==='Log.entryAdded'&&e.params.entry.level==='error');assert.equal(errors.length,0,JSON.stringify(errors));await writeEvidence(report,JSON.stringify({fixtureEvidence:true,results,errors},null,2));console.log('PASS',results.length,'native media playbacks: approved Chinese voices, English, live DSP, pause/mute and bounded caches');
+ } finally {
+  try {
+   if (b) await b.close();
+  } finally {
+   if (server.listening) await new Promise(done=>server.close(done));
+  }
+ }
+}

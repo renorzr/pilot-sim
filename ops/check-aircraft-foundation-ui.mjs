@@ -1,8 +1,9 @@
 // Real controls and live audio verify the existing model after foundation migration.
+import {evidenceDirectory, writeEvidence} from './qa/run.mjs';
 import assert from 'node:assert/strict';
-import {mkdir,writeFile} from 'node:fs/promises';
+import {mkdir} from 'node:fs/promises';
 import {connect} from './cdp.mjs';
-const url=process.argv[2]||'http://127.0.0.1:18109/',output=process.env.PILOT_QA_OUTPUT||'qa/aircraft-foundation/browser';
+const url=process.argv[2]||'http://127.0.0.1:18109/',output=await evidenceDirectory('check-aircraft-foundation-ui', 'aircraft-foundation/browser', {output:process.env.PILOT_QA_OUTPUT});
 await mkdir(output,{recursive:true});
 const b=await connect('about:blank',1000,600),report={url};
 const snap=()=>b.evaluate('window.__flightSim.snapshot()'),audio=()=>b.evaluate('window.__flightSim.audioStats().soundscape');
@@ -39,4 +40,4 @@ try{
 }catch(error){report.error=error.stack;report.state=await snap().catch(()=>null);await b.key('ArrowDown','ArrowDown','keyUp').catch(()=>{});await raster(true).catch(()=>{});await b.screenshot(output+'/failure.png').catch(()=>{});process.exitCode=1;}
 report.errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||e.method==='Log.entryAdded'&&e.params.entry.level==='error');
 if(report.errors.length){report.passed=false;process.exitCode=1;}
-await writeFile(output+'/report.json',JSON.stringify(report,null,2));console.log(JSON.stringify({passed:report.passed,error:report.error,errors:report.errors.length}));await b.close();process.exit(process.exitCode||0);
+await writeEvidence(output+'/report.json',JSON.stringify(report,null,2));console.log(JSON.stringify({passed:report.passed,error:report.error,errors:report.errors.length}));await b.close();

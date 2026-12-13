@@ -1,6 +1,8 @@
 // Actual menus and camera/flight controls; telemetry is read-only.
-import assert from 'node:assert/strict';import{mkdir,writeFile}from'node:fs/promises';import{connect}from'./cdp.mjs';import{chooseAirportPractice}from'./airport-selection.mjs';
-const url=process.argv[2]||'http://127.0.0.1:18105/',output='qa/nyc-region',b=await connect(process.env.PILOT_QA_NO_RASTER==='1'?'about:blank':url,1024,640),report={url,startedAt:new Date().toISOString()};await mkdir(output,{recursive:true});
+import {evidenceDirectory, writeEvidence} from './qa/run.mjs';
+import assert from 'node:assert/strict';import {mkdir} from 'node:fs/promises';import{connect}from'./cdp.mjs';import{chooseAirportPractice}from'./airport-selection.mjs';
+const evidence = await evidenceDirectory('check-nyc-region-ui', 'check-nyc-region-ui');
+const url=process.argv[2]||'http://127.0.0.1:18105/',output=`${evidence}/nyc-region`,b=await connect(process.env.PILOT_QA_NO_RASTER==='1'?'about:blank':url,1024,640),report={url,startedAt:new Date().toISOString()};await mkdir(output,{recursive:true});
 let captureWidth=1024;
 async function capture(path){
  if(process.env.PILOT_QA_NO_RASTER==='1'){await b.evaluate('window.__nycRaster.enabled=true');captureWidth=captureWidth===1024?1025:1024;await b.send('Emulation.setDeviceMetricsOverride',{width:captureWidth,height:640,deviceScaleFactor:.75,mobile:false});await settle();}
@@ -25,4 +27,4 @@ try{
  const requests=b.events.slice(requestStart).filter(e=>e.method==='Network.requestWillBeSent').map(e=>e.params.request.url);assert(!requests.some(u=>u.includes('buildings-v1.bin.gz')),'JFK must reuse decoded shared buildings');assert(!requests.some(u=>u.includes('woodlands-v1.source.json.gz')||/trees-v1-.*\.bin\.gz/.test(u)),'JFK must reuse the shared vegetation source blob');report.jfkRequests=requests.filter(u=>/woodlands|traffic-region|buildings-v1/.test(u));
  await history();report.warmHistory=await stats();checkCity(report.warmHistory,'winter');assert(report.warmHistory.sourceCacheHit);assert(report.warmHistory.woodlandStats.sourceCacheHit,'JFK cache pruning must retain historical prepared vegetation');
  report.errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||e.method==='Log.entryAdded'&&e.params.entry.level==='error'||e.method==='Runtime.consoleAPICalled'&&e.params.type==='error');assert.deepEqual(report.errors,[]);report.passed=true;console.log('Actual NYC UI: shared-source cache across JFK/history, retained seasonal geometry, river trees/cars, aircraft-following traffic, pause and bilingual captures passed');
-}catch(e){report.error=e.stack;await capture(output+'/failed.png').catch(()=>{});throw e;}finally{await writeFile(output+'/browser.json',JSON.stringify(report,null,2));await b.close();}
+}catch(e){report.error=e.stack;await capture(output+'/failed.png').catch(()=>{});throw e;}finally{await writeEvidence(output+'/browser.json',JSON.stringify(report,null,2));await b.close();}

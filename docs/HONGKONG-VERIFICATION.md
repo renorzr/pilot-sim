@@ -22,16 +22,19 @@ rasterio, scipy and Pillow. Regular builds consume committed pinned resources
 and require no Python or credentials:
 
 ```sh
-python ops/revise-hongkong-v2.py --cache qa/hongkong/sources
-node ops/compile-hongkong-layouts.mjs --bootstrap
-PILOT_HK_PYTHON=qa/hongkong/env/bin/python node ops/build-hongkong-terrain.mjs
-qa/hongkong/env/bin/python ops/audit-hongkong-terrain.py
-node ops/compile-hongkong-layouts.mjs
-node ops/build-hongkong-ground.mjs
-npm --prefix game run test:hongkong
-PILOT_ASSET_CACHE="$PWD/qa/asset-cache" npm --prefix game run test:flight
-PILOT_ASSET_CACHE="$PWD/qa/asset-cache" VITE_ASSET_ORIGIN='' npm --prefix game run build
-PILOT_ASSET_CACHE="$PWD/qa/asset-cache" VITE_ASSET_ORIGIN='' npm --prefix game run test:sites
+node ops/qa/run.mjs run -- sh -ec '
+  python ops/fetch-hongkong-data.py
+  python ops/revise-hongkong-v2.py
+  node ops/compile-hongkong-layouts.mjs --bootstrap
+  PILOT_HK_PYTHON=python node ops/build-hongkong-terrain.mjs
+  python ops/audit-hongkong-terrain.py
+  node ops/compile-hongkong-layouts.mjs
+  node ops/build-hongkong-ground.mjs
+  export PILOT_ASSET_CACHE="$PILOT_QA_RUN_DIR/asset-cache" VITE_ASSET_ORIGIN=""
+  npm --prefix game run test:hongkong
+  npm --prefix game run test:flight
+  npm --prefix game run test:sites
+'
 ```
 
 The fixed-camera browser review uses `ops/check-hongkong-scenery-ui.mjs` against

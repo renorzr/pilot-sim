@@ -1,7 +1,9 @@
 // Real game inputs only: no pose, clock, mission or result setters.
+import {evidenceDirectory, writeEvidence} from './qa/run.mjs';
 import assert from 'node:assert/strict';
-import {writeFile} from 'node:fs/promises';
+
 import {connect} from './cdp.mjs';
+const evidence = await evidenceDirectory('check-fast-forward', 'check-fast-forward');
 const b=await connect(process.argv[2]||'http://127.0.0.1:18083/',1280,800),samples=[];
 const snap=()=>b.evaluate('window.__flightSim.snapshot()'),tap=async(code,key)=>{await b.key(code,key);await b.key(code,key,'keyUp');};
 const point=async()=>{const r=await b.evaluate('document.querySelector(".fast-forward-button").getBoundingClientRect().toJSON()');return{x:r.x+r.width/2,y:r.y+r.height/2};};
@@ -21,7 +23,7 @@ try{
  await down(p);await speed(2);assert(await b.evaluate('document.querySelector(".fast-forward-button output").textContent==="2×"'));assert(await b.evaluate('!document.activeElement.matches("button,[role=button]")'));
  await b.waitFor('window.__flightSim.snapshot().time>'+JSON.stringify(before.time+.2));await speed(2);
  await move({x:p.x,y:p.y-28});await speed(4);assert(await b.evaluate('document.querySelector(".fast-forward-button output").textContent==="4×"'));
- const at4=await snap();await b.waitFor('window.__flightSim.snapshot().time>'+JSON.stringify(at4.time+.2));await speed(4);samples.push({kind:'ground-4x',state:await snap()});await b.screenshot('qa/fast-forward-4x.png');
+ const at4=await snap();await b.waitFor('window.__flightSim.snapshot().time>'+JSON.stringify(at4.time+.2));await speed(4);samples.push({kind:'ground-4x',state:await snap()});await b.screenshot(`${evidence}/fast-forward-4x.png`);
  await up({x:p.x-100,y:p.y-32});await normal();
  await down(p);await speed(2);await move({x:p.x,y:p.y-28});await speed(4);await move(p);await speed(2);await up(p);await normal();
  // Pausing while physically holding the mouse must cancel capture and rate.
@@ -44,8 +46,8 @@ try{
    assert(r.button.left>=r.footer.left&&r.button.right<=r.footer.right);assert(r.button.top>=r.footer.top-.5&&r.button.bottom<=r.footer.bottom+.5);assert.deepEqual(r.missing,[]);samples.push({lang,width,height,...r});
   }
  }
- await b.send('Emulation.setDeviceMetricsOverride',{width:1280,height:800,deviceScaleFactor:1,mobile:false});await b.screenshot('qa/fast-forward-footer.png');
+ await b.send('Emulation.setDeviceMetricsOverride',{width:1280,height:800,deviceScaleFactor:1,mobile:false});await b.screenshot(`${evidence}/fast-forward-footer.png`);
  const errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||e.method==='Log.entryAdded'&&e.params.entry.level==='error');assert.deepEqual(errors,[]);assert(!(await snap()).result);
  console.log('Fast-forward: footer, 2x/4x real ground simulation, drag-back/release, pause/retry, touch cancel, blur, no focus, 6 responsive/locale cases passed.');
-}catch(e){await b.screenshot('qa/fast-forward-failure.png').catch(()=>{});throw e;}
-finally{await writeFile('qa/fast-forward-browser.json',JSON.stringify(samples,null,2));await b.close();}
+}catch(e){await b.screenshot(`${evidence}/fast-forward-failure.png`).catch(()=>{});throw e;}
+finally{await writeEvidence(`${evidence}/fast-forward-browser.json`,JSON.stringify(samples,null,2));await b.close();}

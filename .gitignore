@@ -2,7 +2,8 @@
 node_modules/
 dist/
 coverage/
-qa/
+/qa/
+/.cache/qa-benchmark-snapshots/
 __pycache__/
 *.py[cod]
 *.log

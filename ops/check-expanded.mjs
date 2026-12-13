@@ -1,7 +1,9 @@
+import {evidenceDirectory, writeEvidence} from './qa/run.mjs';
 import assert from 'node:assert/strict';
-import {writeFile} from 'node:fs/promises';
+
 import {connect} from './cdp.mjs';
 import {LEVELS} from '../game/src/missions/catalog.js';
+const evidence = await evidenceDirectory('check-expanded', 'check-expanded');
 const url=process.argv[2]||'http://127.0.0.1:18083/',mode=process.argv[3]||'smoke';
 const b=await connect(url,mode==='smoke'||mode==='radio'?1280:800,mode==='smoke'||mode==='radio'?800:500),samples={};
 const snap=()=>b.evaluate('window.__flightSim.snapshot()'),sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -15,14 +17,14 @@ const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 try{
  await b.waitFor('window.__flightSim && !!document.querySelector(".level-select")',60000);assert.equal(await b.evaluate('document.querySelectorAll(".level-tile").length'),13);
  if(mode==='smoke'||mode==='radio'){
-  await b.screenshot('qa/expanded-menu.png');
-  for(const l of LEVELS){await choose(l.id);const s=await snap();assert(!s.playing);if(l.id==='engine-out')assert(s.route&&!s.route.inFinal);if(l.id==='crosswind')assert(s.weather.runwayFriction<.5&&s.weather.rain>0);if(l.id==='low-visibility'){assert(s.weather.visibility===550);await b.screenshot('qa/expanded-fog-brief.png');}}
+  await b.screenshot(`${evidence}/expanded-menu.png`);
+  for(const l of LEVELS){await choose(l.id);const s=await snap();assert(!s.playing);if(l.id==='engine-out')assert(s.route&&!s.route.inFinal);if(l.id==='crosswind')assert(s.weather.runwayFriction<.5&&s.weather.rain>0);if(l.id==='low-visibility'){assert(s.weather.visibility===550);await b.screenshot(`${evidence}/expanded-fog-brief.png`);}}
   await choose('takeoff');await start();await b.waitFor('window.__flightSim.audioStats().radioDuration>0 && window.__flightSim.audioStats().played>0 && window.__flightSim.audioStats().radioTime>.1 && !window.__flightSim.audioStats().radioPaused',30000);samples.audio=await b.evaluate('window.__flightSim.audioStats()');assert(samples.audio.played>0&&!samples.audio.blocked);
-  const before=await b.evaluate('window.__flightSim.audioStats().radioTime');await tap('KeyP','p');await sleep(600);const paused=await b.evaluate('window.__flightSim.audioStats()');await sleep(800);assert(Math.abs((await b.evaluate('window.__flightSim.audioStats().radioTime'))-paused.radioTime)<.05);assert(paused.radioPaused);await tap('KeyP','p');await b.waitFor(`window.__flightSim.audioStats().played>${paused.played} && !window.__flightSim.audioStats().radioPaused`,15000);samples.pause={before,paused,resumed:await b.evaluate('window.__flightSim.audioStats()')};await b.screenshot('qa/expanded-radio-tower.png');
+  const before=await b.evaluate('window.__flightSim.audioStats().radioTime');await tap('KeyP','p');await sleep(600);const paused=await b.evaluate('window.__flightSim.audioStats()');await sleep(800);assert(Math.abs((await b.evaluate('window.__flightSim.audioStats().radioTime'))-paused.radioTime)<.05);assert(paused.radioPaused);await tap('KeyP','p');await b.waitFor(`window.__flightSim.audioStats().played>${paused.played} && !window.__flightSim.audioStats().radioPaused`,15000);samples.pause={before,paused,resumed:await b.evaluate('window.__flightSim.audioStats()')};await b.screenshot(`${evidence}/expanded-radio-tower.png`);
   await b.waitFor('!!window.__flightSim.snapshot().radio.active');await b.click('.sound-button');await sleep(100);assert((await b.evaluate('window.__flightSim.audioStats()')).radioPaused);assert(await b.evaluate('!!document.querySelector(".radio-caption")'));await b.click('.sound-button');await tap('KeyP','p');
-  await choose('flap-jam');await start();await tap('KeyF','f');await b.waitFor('window.__flightSim.snapshot().systems.flapsJammed');await tap('KeyC','c');await tap('KeyC','c');samples.jam=await snap();assert.equal(samples.jam.flapPosition,2);assert.equal(samples.jam.vapp,165);assert(samples.jam.landingChecklistConfirmed);assert(await b.evaluate(`document.querySelector('[aria-label="襟翼放一档"]').disabled`));await b.waitFor('window.__flightSim.snapshot().radio.active?.clip.startsWith("flaps-")');await b.screenshot('qa/expanded-flap-fault.png');await tap('KeyP','p');
-  await choose('crosswind');await start();await sleep(500);await b.screenshot('qa/expanded-rain.png');await tap('KeyP','p');
-  await choose('low-visibility');await start();await sleep(600);await b.screenshot('qa/expanded-fog.png');samples.panelBounds=await b.evaluate('(()=>{const p=document.querySelector(".procedure-panel").getBoundingClientRect(),f=document.querySelector(".fcu-panel").getBoundingClientRect();return{bottom:p.bottom,fcuTop:f.top};})()');assert(samples.panelBounds.bottom<=samples.panelBounds.fcuTop);assert(!(await snap()).systems.visualReferences);await tap('KeyP','p');
+  await choose('flap-jam');await start();await tap('KeyF','f');await b.waitFor('window.__flightSim.snapshot().systems.flapsJammed');await tap('KeyC','c');await tap('KeyC','c');samples.jam=await snap();assert.equal(samples.jam.flapPosition,2);assert.equal(samples.jam.vapp,165);assert(samples.jam.landingChecklistConfirmed);assert(await b.evaluate(`document.querySelector('[aria-label="襟翼放一档"]').disabled`));await b.waitFor('window.__flightSim.snapshot().radio.active?.clip.startsWith("flaps-")');await b.screenshot(`${evidence}/expanded-flap-fault.png`);await tap('KeyP','p');
+  await choose('crosswind');await start();await sleep(500);await b.screenshot(`${evidence}/expanded-rain.png`);await tap('KeyP','p');
+  await choose('low-visibility');await start();await sleep(600);await b.screenshot(`${evidence}/expanded-fog.png`);samples.panelBounds=await b.evaluate('(()=>{const p=document.querySelector(".procedure-panel").getBoundingClientRect(),f=document.querySelector(".fcu-panel").getBoundingClientRect();return{bottom:p.bottom,fcuTop:f.top};})()');assert(samples.panelBounds.bottom<=samples.panelBounds.fcuTop);assert(!(await snap()).systems.visualReferences);await tap('KeyP','p');
   console.log('13 briefings, capability UI, rain/fog and recorded radio playback/pause/mute passed');
  }else if(mode==='faults'){
   for(const id of ['athr-failure','ils-loss','dual-glide']){
@@ -37,7 +39,7 @@ try{
    }else{
     assert(s.engines.every(e=>e.status==='failed'&&e.thrustN===0));await tap('KeyA','a');await tap('KeyT','t');assert(!(await snap()).autoPilot&&!(await snap()).goAround);assert(await b.evaluate(`document.querySelector('[aria-label="自动驾驶 AP1"]').disabled`));
    }
-   samples[id]=await snap();await b.screenshot(`qa/expanded-${id}-fault.png`);await tap('KeyP','p');console.log('Real event, keyboard handling and unavailable system UI:',id);
+   samples[id]=await snap();await b.screenshot(`${evidence}/expanded-${id}-fault.png`);await tap('KeyP','p');console.log('Real event, keyboard handling and unavailable system UI:',id);
   }
  }else if(mode==='engine-out'||mode==='dual-glide'){
   const id=mode;await choose(id);await start();if(id==='engine-out')await tap('KeyT','t');
@@ -48,7 +50,7 @@ try{
    if(s.mission.fault&&!s.mission.acknowledged)await tap('KeyC','c');
    if(id==='dual-glide'&&s.mission.triggered&&s.throttle!==0)await tap('KeyZ','z');
    if(s.timeScale===1&&ra>1050&&!s.goAround)await tap('KeyX','x');
-   if(route&&route.index!==lastStage){lastStage=route.index;samples['stage'+lastStage]=s;console.log('Route stage',lastStage,'sim',Math.round(s.time),'ra',Math.round(ra));await b.screenshot(`qa/expanded-engine-stage-${lastStage}.png`);}
+   if(route&&route.index!==lastStage){lastStage=route.index;samples['stage'+lastStage]=s;console.log('Route stage',lastStage,'sim',Math.round(s.time),'ra',Math.round(ra));await b.screenshot(`${evidence}/expanded-engine-stage-${lastStage}.png`);}
    if(Math.floor(s.time/30)!==lastLog){lastLog=Math.floor(s.time/30);console.log('Flight',Math.round(s.time),'sec',Math.round(ra),'ft',Math.round(kt),'kt',Math.round(s.z),'m',s.autoPilot?'AP':'manual');}
    if(!s.airborne&&!s.landed){await stick(kt>=125&&s.pitch<.20?1:0,0);}
    else if(s.landed){if(!braking){await tap('KeyZ','z');await b.key('Space',' ');braking=true;}await stick(0,clamp(-s.x*.03-s.velocity.x*.12-Math.atan2(Math.sin(s.yaw),Math.cos(s.yaw))*.5,-.5,.5));}
@@ -68,7 +70,7 @@ try{
    }
    await sleep(90);
   }
-  await release();if(braking)await b.key('Space',' ','keyUp');samples.finished=await snap();await b.screenshot(`qa/expanded-${id}-result.png`);assert(samples.finished.result?.levelCleared,JSON.stringify(samples.finished.result));assert(samples.finished.engines.every((e,i)=>i===1&&id==='engine-out'?e.status==='running':e.status==='failed'&&e.thrustN===0));if(id==='engine-out')assert.deepEqual(samples.finished.route.visited,[0,1,2,3]);console.log('Continuous flight complete:',samples.finished.result);
+  await release();if(braking)await b.key('Space',' ','keyUp');samples.finished=await snap();await b.screenshot(`${evidence}/expanded-${id}-result.png`);assert(samples.finished.result?.levelCleared,JSON.stringify(samples.finished.result));assert(samples.finished.engines.every((e,i)=>i===1&&id==='engine-out'?e.status==='running':e.status==='failed'&&e.thrustN===0));if(id==='engine-out')assert.deepEqual(samples.finished.route.visited,[0,1,2,3]);console.log('Continuous flight complete:',samples.finished.result);
  }
  const errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||(e.method==='Log.entryAdded'&&e.params.entry.level==='error'));assert.deepEqual(errors,[]);samples.errors=errors;
-}catch(e){samples.error={message:e.message,state:await snap().catch(()=>null),events:b.events.filter(e=>e.method==='Runtime.exceptionThrown')};await b.screenshot(`qa/expanded-${mode}-failure.png`).catch(()=>{});throw e;}finally{await writeFile(`qa/expanded-${mode}.json`,JSON.stringify({url,samples},null,2));await b.close();}
+}catch(e){samples.error={message:e.message,state:await snap().catch(()=>null),events:b.events.filter(e=>e.method==='Runtime.exceptionThrown')};await b.screenshot(`${evidence}/expanded-${mode}-failure.png`).catch(()=>{});throw e;}finally{await writeEvidence(`${evidence}/expanded-${mode}.json`,JSON.stringify({url,samples},null,2));await b.close();}

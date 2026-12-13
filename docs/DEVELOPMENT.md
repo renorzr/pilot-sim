@@ -87,8 +87,8 @@ chromium --remote-debugging-port=19333 \
 ```
 
 Run checks sequentially from the repository root. Bringing another tab to the
-front can pause a running flight. Helpers create the ignored `qa/` output
-folder automatically and use real keyboard/pointer inputs for flight checks.
+front can pause a running flight. Helpers print the batch path under
+`qa/runs/` and use real keyboard/pointer inputs for flight checks.
 
 ```bash
 node ops/check-bilingual.mjs http://127.0.0.1:5173/
@@ -123,17 +123,18 @@ Existing clips are included, so generation is optional. To regenerate them,
 install FFmpeg/ffprobe and the Python requirements:
 
 The five-speaker Chinese pilot/controller cast uses
-`ops/generate-radio-cast.py`. Fish generators default to the local plaintext
+`node ops/qa/run.mjs run -- python3 ops/generate-radio-cast.py`. Fish generators default to the local plaintext
 `.secrets/fish-audio.key` file (one key, optional trailing newline), resolved
 relative to the repository by `ops/fish_credentials.py`. The directory is Git-ignored
 and stays outside `public/`; use mode 700 for the directory and 600 for the file.
 Read it locally when Fish access is needed; never print or copy it into logs,
 tracked files or browser assets. Explicit `--fish-stdin` remains available for
 stdin input and takes precedence over the file. New Fish requests use the free tier; approved files and cached takes
-are reused. It stages the complete manifest/audio under `qa/radio-cast/`. Next run
-`ops/generate-pilot-clean.py` with the same local-file credential convention:
-it reuses original Chinese takes and exports unfiltered pilot variants and
-`qa/radio-climb/english-pilot-clean.json`. Runtime uses those pilot sources in
+are reused. It stages the complete manifest and audio under the batch's `radio-cast/`. Generate the dry variants with
+`node ops/qa/run.mjs run -- python3 ops/generate-pilot-clean.py` using the
+same credential convention. The script reads the pinned cast originals and
+writes the dry pilot variants and `radio-climb/english-pilot-clean.json`
+inside the new batch. Runtime uses those pilot sources in
 both views, switching the Web Audio dry/VHF gain paths without reloading media.
 ATC stays filtered and selects the saved controller for the active airport.
 Publish all content-addressed media before replacing the source manifest and
@@ -145,8 +146,10 @@ The older generator below maintains English and legacy radio assets.
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r ops/requirements-tts.txt
-.venv/bin/python ops/generate-radio.py --language en --require-neural \
-  --staging-dir qa/radio-stage
+node ops/qa/run.mjs run -- sh -ec '
+  .venv/bin/python ops/generate-radio.py --language en --require-neural --staging-dir radio-stage
+  .venv/bin/python ops/verify-radio-prefixes.py "$PILOT_QA_RUN_DIR/radio-stage" en
+'
 ```
 
 Omit `--language en` to generate Chinese dialogue/shared callouts. Neural
@@ -160,12 +163,8 @@ text, speaker, pitch, cadence or signal layout changes, even if clip duration
 stays identical. Standard warning clips are shared across languages.
 
 Initial distress/urgency signals use three complete units, followed by the
-same pilot voice. Verification requires the generator's cached signal units
-in the system temporary directory; regenerate first if they are absent.
-
-```bash
-python3 ops/verify-radio-prefixes.py qa/radio-stage en
-```
+same pilot voice. Run the verifier in the same batch so it can read cached
+signal units from the generator and record its own verification report.
 
 The verifier also requires NumPy (`ops/requirements-tts.txt`).
 
@@ -197,11 +196,21 @@ With no `VITE_BASE_PATH`, local development and ordinary root-hosted builds
 use `/`. After forking, enable Pages with GitHub Actions; the workflow reads
 the new site's base path rather than requiring a hardcoded account URL.
 
+See [QA maintenance](QA-MAINTENANCE.md) for run directories, authoring inputs
+and inspection of legacy evidence.
+
 ## Optional local static-service deployment
 
-The registered Workbench preview keeps `.workbench/deploy.json` and its scripts
-unchanged. Workbench maps the configured absolute target into an isolated release,
-verifies it, and atomically switches the existing static service on port 18082.
+The registered Workbench preview prepares assets and runs `test:sites` once for
+the build and local hosting checks. Its frozen artifact contains `site/` and
+`files.json`, including content-pinned resources under `/_flight-assets/packs/`.
+Collection and publication report progress every 100 files. The publication
+total includes the deployment marker, which is written after the entry page.
+Workbench maps the configured target into an isolated release, checks its local
+inventory and marker, and atomically switches the static service on port 18082.
+The test recipe disables public HTTPS checks and automatic rollback. A failed
+deployment reports the error. An operator can still explicitly publish a retained
+historical artifact using its frozen recipe.
 Do not invoke legacy publication helpers from the primary checkout for that site.
 Source assets under `public/assets/aircraft/` remain versioned; generated application
 and review bundles are ignored. Worktree cleanup cannot remove the live release.

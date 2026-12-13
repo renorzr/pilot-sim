@@ -1,4 +1,5 @@
-import json,math,pathlib,sys
+import json,math,pathlib,re,sys
+from qa_sources import batch_path
 import numpy as np,rasterio
 from rasterio.transform import from_bounds
 from rasterio.warp import reproject,Resampling
@@ -7,7 +8,8 @@ from scipy.signal import fftconvolve
 from scipy.ndimage import gaussian_filter
 import matplotlib;matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-ROOT=pathlib.Path(__file__).resolve().parents[1];CACHE=pathlib.Path('/tmp/pilot-xiaoshan-city');DEST=pathlib.Path('/tmp/pilot-xiaoshan-alignment');DEST.mkdir(exist_ok=True);label=sys.argv[1]if len(sys.argv)>1 else'audit'
+ROOT=pathlib.Path(__file__).resolve().parents[1];CACHE=pathlib.Path('/tmp/pilot-xiaoshan-city');DEST=batch_path('xiaoshan-alignment');label=sys.argv[1]if len(sys.argv)>1 else'audit'
+if not re.fullmatch(r'[A-Za-z0-9_-]+', label): raise ValueError('Invalid alignment label')
 airport=json.loads((ROOT/'game/src/airports/data/xiaoshan.json').read_text());ends=next(r['ends']for r in airport['runways']if any(e['id']=='07'for e in r['ends']));a=next(e for e in ends if e['id']=='07');b=next(e for e in ends if e['id']!='07');east=6378137*math.pi/180*math.cos(math.radians(a['latitude']));north=6378137*math.pi/180;angle=math.atan2((b['longitude']-a['longitude'])*east,(b['latitude']-a['latitude'])*north);co,si=math.cos(angle),math.sin(angle)
 def unproject(x,z):return a['longitude']+(x*co-z*si)/east,a['latitude']+(-x*si-z*co)/north
 patches=[('west-industry',120.37,30.23),('north-village',120.44,30.29),('south-village',120.43,30.17),('river-west',120.28,30.24),('xiaoshan-town',120.27,30.16),('east-industry',120.54,30.25)]
@@ -32,4 +34,4 @@ with rasterio.open(CACHE/'sentinel-2025-09-16-visual.tif')as src:
     corr=fftconvolve(photo,mask[::-1,::-1],mode='same');center=size//2;window=corr[center-70:center+71,center-70:center+71];dy,dx=np.array(np.unravel_index(np.argmax(window),window.shape))-70
     results.append({'patch':name,'source':typ,'buildings':len(shapes),'bestEastM':round(dx*(e-w)/size*east,1),'bestNorthM':round(-dy*(n-s)/size*north,1),'peakToZero':float(np.max(window)/max(.001,corr[center,center]))})
   ax.set_title(name+' '+str(counts));ax.set_aspect(1/math.cos(math.radians(lat)))
-fig.suptitle('Source registration: orange = EAB, cyan = OSM; native Sentinel-2 RGB',fontsize=16);fig.tight_layout();fig.savefig(ROOT/('qa/xiaoshan-alignment-'+label+'.png'),dpi=140);(DEST/('correlation-'+label+'.json')).write_text(json.dumps(results,indent=2));print(json.dumps(results,indent=2))
+fig.suptitle('Source registration: orange = EAB, cyan = OSM; native Sentinel-2 RGB',fontsize=16);fig.tight_layout();fig.savefig(DEST/('xiaoshan-alignment-'+label+'.png'),dpi=140);(DEST/('correlation-'+label+'.json')).write_text(json.dumps(results,indent=2));print(json.dumps(results,indent=2))

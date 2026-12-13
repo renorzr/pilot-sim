@@ -1,9 +1,11 @@
+import {evidenceDirectory, writeEvidence} from './qa/run.mjs';
 import assert from 'node:assert/strict';
-import {writeFile} from 'node:fs/promises';
+
 import {connect} from './cdp.mjs';
+const evidence = await evidenceDirectory('check-approach', 'check-approach');
 const url=process.argv[2]||'http://127.0.0.1:18083/';
 const b=await connect(url,1024,640),samples={};
-const prefix='qa/physics-full';
+const prefix=`${evidence}/physics-full`;
 const snap=()=>b.evaluate('window.__flightSim.snapshot()');
 const tap=async(code,key)=>{await b.key(code,key);await b.key(code,key,'keyUp');};
 try{
@@ -54,6 +56,6 @@ try{
 
  const errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||(e.method==='Log.entryAdded'&&e.params.entry.level==='error'));
  assert.deepEqual(errors,[]);
- await writeFile(`${prefix}-check.json`,JSON.stringify({url,viewport:{width:1024,height:640},samples,errors},null,2));
+ await writeEvidence(`${prefix}-check.json`,JSON.stringify({url,viewport:{width:1024,height:640},samples,errors},null,2));
  console.log('A320 landing browser checks passed; run check-goaround.mjs separately.');
-}finally{await writeFile(`${prefix}-progress.json`,JSON.stringify({url,samples},null,2));await b.close();}
+}finally{await writeEvidence(`${prefix}-progress.json`,JSON.stringify({url,samples},null,2));await b.close();}

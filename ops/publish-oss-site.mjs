@@ -6,9 +6,10 @@ import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {project,filesUnder,runOss,concurrent,checkPublished} from './asset-store.mjs';
 import {verifyPublishedAssets} from './verify-game-assets.mjs';
+import {batchOutput, evidenceDirectory} from './qa/run.mjs';
 
 const mime={'.js':'text/javascript','.css':'text/css','.wasm':'application/wasm','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.mp3':'audio/mpeg','.mp4':'video/mp4','.woff2':'font/woff2','.html':'text/html; charset=utf-8'};
-export async function publishOSS({directory=resolve(project,'game/dist/client'),bucket='oss://pilot-sim-assets',origin='https://yunji.renorzr.top',report='qa/oss-site/release.json',assetLock}={}){
+export async function publishOSS({directory=resolve(project,'game/dist/client'),bucket='oss://pilot-sim-assets',origin='https://yunji.renorzr.top',report,assetLock}={}){
  if(!/^oss:\/\/[a-z0-9-]+$/.test(bucket))throw Error('Expected a bucket root');
  if(new URL(origin).protocol!=='https:')throw Error('Release verification requires HTTPS');
  origin=origin.replace(/\/$/,'');
@@ -30,10 +31,13 @@ export async function publishOSS({directory=resolve(project,'game/dist/client'),
  const published=await verifyPublishedAssets({directory,origin,entry:true});
  if(sourceCommit){const response=await fetch(origin+'/index.html',{cache:'no-cache',signal:AbortSignal.timeout(30000)});if(!response.ok||response.headers.get('x-oss-meta-source-commit')!==sourceCommit)throw Error('Published entry does not identify this source commit');}
  const result={time:new Date().toISOString(),sourceCommit,bucket,origin,files:verified.files,htmlSHA256:published.htmlSHA256,entrySnapshot:bucket+'/flight/site-releases/'+sha+'/index.html',previousAssetsRetained:true};
- await mkdir(resolve(report,'..'),{recursive:true});await writeFile(report,JSON.stringify(result,null,2)+'\n');return result;
+ if(report){await mkdir(resolve(report,'..'),{recursive:true});await writeFile(report,JSON.stringify(result,null,2)+'\n');}
+ return result;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
  const args=process.argv.slice(2),options={};
  for(let i=0;i<args.length;i+=2){const key={'--origin':'origin','--bucket':'bucket','--directory':'directory','--report':'report'}[args[i]];if(!key||!args[i+1])throw Error('Unknown/missing release option');options[key]=args[i+1];}
+ await evidenceDirectory('publish-oss-site');
+ options.report=await batchOutput(project,options.report||'release.json');
  console.log(JSON.stringify(await publishOSS(options),null,2));
 }

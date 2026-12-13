@@ -1,9 +1,11 @@
+import {evidenceDirectory, retainEvidence, writeEvidence} from './qa/run.mjs';
 import{chooseMapAirport}from'./airport-selection.mjs';
 import assert from 'node:assert/strict';
-import{writeFile,readFile}from'node:fs/promises';
+import {readFile} from 'node:fs/promises';
 import{connect}from'./cdp.mjs';
 import{groundTarget,departureOf,entryPoints}from'../game/src/missions/ground.js';
 import{canSkipCruise}from'../game/src/missions/airline.js';
+const evidence = await evidenceDirectory('check-cruise-transition', 'check-cruise-transition');
 const verificationStarted=Date.now();
 const url=process.argv[2]||'http://127.0.0.1:18090/',cutMode=process.argv[3]||'manual',viewMode=process.argv[4]||'exterior',existingTarget=process.argv[5]||null,origin=process.argv[6]||'changi',b=await connect(url,existingTarget?480:800,existingTarget?300:500,existingTarget),report={cutMode,viewMode},sleep=ms=>new Promise(r=>setTimeout(r,ms)),clamp=(n,a,z)=>Math.max(a,Math.min(z,n));
 const snap=()=>b.evaluate('window.__flightSim.snapshot()'),tap=async(code,key)=>{await b.key(code,key);await b.key(code,key,'keyUp');};
@@ -47,7 +49,7 @@ try{
   const pausedRequests=b.events.filter(e=>e.method==='Fetch.requestPaused');if(pausedRequests.length&&!report.prefetch){report.prefetch={state:s,prepared:await b.evaluate('window.__flightSim.prefetch()')};assert.equal(s.airportId,origin);assert(report.prefetch.prepared?.airportId==='daxing');console.log('Destination request started before handoff',Math.round(s.time));}
   if(t){
    transitionSeen=true;
-   if(!bellyShot&&!t.committed&&t.elapsed>=7.9&&t.elapsed<8.6){bellyShot=true;await b.screenshot('qa/cruise-'+cutMode+'-belly.png');}
+   if(!bellyShot&&!t.committed&&t.elapsed>=7.9&&t.elapsed<8.6){bellyShot=true;await b.screenshot(`${evidence}/cruise-`+cutMode+'-belly.png');}
    if(t.phase!==lastStage){lastStage=t.phase;console.log('Transition',t.phase,Math.round(t.elapsed*10)/10);}
    if(!abuse&&!t.committed){
     abuse=true;const before=await snap(),selection=await b.evaluate('window.__flightSim.viewStats().selection');
@@ -57,11 +59,11 @@ try{
    }
    if(t.phase==='black'&&t.committed){
     blackAt||=Date.now();assert.equal(t.opacity,1);assert.equal(s.airportId,'daxing');assert.equal(s.time,s.airline.previewStarted);
-    if(Date.now()-blackAt>1500&&!releasedNetwork){report.blackHold={durationMs:Date.now()-blackAt,state:s};await b.screenshot('qa/cruise-'+cutMode+'-black.png');for(const e of pausedRequests)await b.send('Fetch.continueRequest',{requestId:e.params.requestId});releasedNetwork=true;console.log('Released deliberately slow destination request');}
+    if(Date.now()-blackAt>1500&&!releasedNetwork){report.blackHold={durationMs:Date.now()-blackAt,state:s};await b.screenshot(`${evidence}/cruise-`+cutMode+'-black.png');for(const e of pausedRequests)await b.send('Fetch.continueRequest',{requestId:e.params.requestId});releasedNetwork=true;console.log('Released deliberately slow destination request');}
    }
    await sleep(80);continue;
   }
-  if(transitionSeen){report.arrival=await snap();assert.equal(report.arrival.airportId,'daxing');assert.equal(report.arrival.airline.cruiseSkipMode,'manual');assert.equal(await b.evaluate('window.__flightSim.viewStats().selection.mode'),viewMode);assert.equal(await b.evaluate('window.__flightSim.viewStats().mode'),'intro');await b.screenshot('qa/cruise-'+cutMode+'-arrival.png');break;}
+  if(transitionSeen){report.arrival=await snap();assert.equal(report.arrival.airportId,'daxing');assert.equal(report.arrival.airline.cruiseSkipMode,'manual');assert.equal(await b.evaluate('window.__flightSim.viewStats().selection.mode'),viewMode);assert.equal(await b.evaluate('window.__flightSim.viewStats().mode'),'intro');await b.screenshot(`${evidence}/cruise-`+cutMode+'-arrival.png');break;}
   if(await b.evaluate('window.__uiCruisePilot?.active')){
    if(s.autoPilot&&!heldFast){await b.send('Input.dispatchMouseEvent',{type:'mouseReleased',x:240,y:150,button:'left',buttons:0,clickCount:1});fastPoint=await b.evaluate('(()=>{const r=document.querySelector(".fast-forward-button").getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}})()');await b.send('Input.dispatchMouseEvent',{type:'mousePressed',...fastPoint,button:'left',buttons:1,clickCount:1});await b.send('Input.dispatchMouseEvent',{type:'mouseMoved',x:fastPoint.x,y:fastPoint.y-55,button:'left',buttons:1});heldFast=true;}
    if(Math.floor(s.time/30)!==lastLog){lastLog=Math.floor(s.time/30);console.log('Flight',Math.round(s.time),Math.round((s.y-2.8)*3.28084),'ft',Math.round(s.speed*1.94384),'kt',s.ground?.stage);}
@@ -109,5 +111,5 @@ try{
   const timestamp=e.method==='Log.entryAdded'?e.params.entry.timestamp:e.params.timestamp;
   return(timestamp===undefined||timestamp>=verificationStarted)&&(e.method==='Runtime.exceptionThrown'||e.method==='Runtime.consoleAPICalled'&&e.params.type==='error'||e.method==='Log.entryAdded'&&e.params.entry.level==='error');
  });assert.deepEqual(report.errors,[]);report.passed=true;console.log('Cruise transition browser passed',cutMode,viewMode,frames.length,'samples');
-}catch(e){report.failure=e.message;await b.screenshot('qa/cruise-'+cutMode+'-failure.png').catch(()=>{});throw e;}
-finally{report.targetId=b.target.id;await writeFile('qa/cruise-'+cutMode+'-browser.json',JSON.stringify(report,null,2));if(report.passed)await b.close();else{console.log('Retained the test page for actual UI retry',b.target.id);process.exit(1);}}
+}catch(e){report.failure=e.message;await b.screenshot(`${evidence}/cruise-`+cutMode+'-failure.png').catch(()=>{});throw e;}
+finally{report.targetId=b.target.id;await writeEvidence(`${evidence}/cruise-`+cutMode+'-browser.json',JSON.stringify(report,null,2));if(report.passed)await b.close();else{console.log('Retained the test page for actual UI retry',b.target.id);await retainEvidence({type:'browser-target', id:b.target.id});b.disconnect();process.exitCode=1;}}

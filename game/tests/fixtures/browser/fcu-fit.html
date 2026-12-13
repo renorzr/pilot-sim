@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="icon" href="/assets/sky.jpg"></head><body><div id="root"></div><script type="module">
+import React,{useState}from'react';import{createRoot}from'react-dom/client';
+import{ExternalView}from'/src/ExternalView.jsx';import{FCU,AircraftControls}from'/src/CockpitPanels.jsx';import{Instruments}from'/src/Instruments.jsx';import{StickReadout}from'/src/StickReadout.jsx';import{createFlight}from'/src/flight.js';
+import{FCU_LAYOUT,FCU_FRAME_ASSET}from'/src/views/fcu-layout.js';import{getLanguage,setLanguage,missingTranslations}from'/src/i18n/index.js';import'/src/prototype.css';
+const h=React.createElement;
+function Fixture(){const[s,set]=useState(()=>createFlight(null,{levelId:'ils-approach'})),[version,refresh]=useState(0),[outside,setOutside]=useState(false);const act=fn=>set(old=>{const next=structuredClone(old);fn(next);return next});
+window.__fcuFit={ready:true,layout:FCU_LAYOUT,exterior:()=>setOutside(true),snapshot:()=>structuredClone(s),language:l=>{setLanguage(l);refresh(n=>n+1)},missing:missingTranslations};
+if(outside)return h('main',{className:'sim-shell'},h('div',{className:'stage view-exterior instruments-expanded'},h(ExternalView,{state:s,onAction:act,brakePointer:{},expanded:true,stick:h(StickReadout,{pitch:s.stickPitch,roll:s.stickRoll,pointer:{}})})));
+return h('main',{className:'sim-shell'},h('div',{className:'stage'},h('div',{className:'cockpit-rig'},h('img',{className:'cockpit-frame',src:FCU_FRAME_ASSET,alt:''}),h(Instruments,{state:s}),h(FCU,{state:s,onAction:act,physical:true}),h(AircraftControls,{state:s,onAction:act,brakePointer:{}})),h('div',{className:'cockpit-stick-panel'},h(StickReadout,{pitch:s.stickPitch,roll:s.stickRoll,pointer:{}}))));}
+createRoot(document.querySelector('#root')).render(h(Fixture));
+</script></body></html>

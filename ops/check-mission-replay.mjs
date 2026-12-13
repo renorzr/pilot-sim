@@ -1,7 +1,9 @@
+import {evidenceDirectory, writeEvidence} from './qa/run.mjs';
 import {chooseAirportPractice} from './airport-selection.mjs';
 import assert from 'node:assert/strict';
-import {writeFile} from 'node:fs/promises';
+
 import {connect} from './cdp.mjs';
+const evidence = await evidenceDirectory('check-mission-replay', 'check-mission-replay');
 const url=process.argv[2]||'http://127.0.0.1:18094/',level=process.argv[3]||'takeoff',existing=process.argv[4]&&process.argv[4]!=='-'?process.argv[4]:null,failure=process.argv[5]==='failure',started=Date.now(),b=await connect(url,1100,680,existing),report={url,level,failureScenario:failure};
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),tap=async(code,key)=>{await b.key(code,key);await b.key(code,key,'keyUp');};
 const snapshot=()=>b.evaluate('window.__flightSim.snapshot()');
@@ -59,8 +61,8 @@ try{
  assert(!await b.evaluate('!!document.querySelector(".cockpit-rig,.external-instruments,.cockpit-footer,.touch-controls,.view-selector")'));
  assert(!await b.evaluate('/全程回放|Full.flight replay/.test(document.body.innerText)'));
  report.attribution=await attribution();if(realAirport){assert(report.attribution);assert(report.attribution.height<40,'Source credit stretched to '+report.attribution.height+'px');}
- await b.screenshot('qa/replay-results-open.png');
- await b.click('.close-result');assert(!await b.evaluate('!!document.querySelector(".level-result")'));await b.screenshot('qa/replay-results-hidden.png');
+ await b.screenshot(`${evidence}/replay-results-open.png`);
+ await b.click('.close-result');assert(!await b.evaluate('!!document.querySelector(".level-result")'));await b.screenshot(`${evidence}/replay-results-hidden.png`);
  await tap('Tab','Tab');assert(await b.evaluate('!!document.querySelector(".level-result")'));
  await b.click('.replay-pause');const paused=await b.evaluate('window.__flightSim.replay()');await wait(700);assert.equal((await b.evaluate('window.__flightSim.replay()')).elapsed,paused.elapsed);assert((await b.evaluate('window.__flightSim.replay()')).paused);
  report.cutObservations=[await cut('.replay-next')];assert.equal((await b.evaluate('window.__flightSim.replay()')).elapsed,0);
@@ -68,13 +70,13 @@ try{
  const physical=await snapshot();assert.deepEqual(physical,report.result);assert.equal((await b.evaluate('window.__flightSim.recording()')).frames,report.recording.frames);
  await tap('Escape','Escape');assert(await b.evaluate('!!document.querySelector(".level-select")'));const before=await b.evaluate('window.__flightSim.replay()');await wait(600);assert.equal((await b.evaluate('window.__flightSim.replay()')).elapsed,before.elapsed);
  await tap('Escape','Escape');await b.waitFor('!!document.querySelector(".replay-footer")',10000);
- await b.click('.language-switch');await b.waitFor('document.documentElement.lang==="en"',10000);assert.deepEqual(await b.evaluate('document.body.innerText.split("\\n").filter(x=>/\\p{Script=Han}/u.test(x))'),[]);report.missingTranslations=await b.evaluate('window.__flightSim.missingTranslations()');assert.deepEqual(report.missingTranslations,[]);await b.screenshot('qa/replay-results-en.png');
- await b.send('Emulation.setDeviceMetricsOverride',{width:740,height:390,deviceScaleFactor:1,mobile:false});await wait(500);report.smallAttribution=await attribution();if(realAirport)assert(report.smallAttribution.height<40);await b.screenshot('qa/replay-results-small.png');
+ await b.click('.language-switch');await b.waitFor('document.documentElement.lang==="en"',10000);assert.deepEqual(await b.evaluate('document.body.innerText.split("\\n").filter(x=>/\\p{Script=Han}/u.test(x))'),[]);report.missingTranslations=await b.evaluate('window.__flightSim.missingTranslations()');assert.deepEqual(report.missingTranslations,[]);await b.screenshot(`${evidence}/replay-results-en.png`);
+ await b.send('Emulation.setDeviceMetricsOverride',{width:740,height:390,deviceScaleFactor:1,mobile:false});await wait(500);report.smallAttribution=await attribution();if(realAirport)assert(report.smallAttribution.height<40);await b.screenshot(`${evidence}/replay-results-small.png`);
  report.bounds=await b.evaluate('(()=>{const q=s=>{const r=document.querySelector(s).getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,bottom:r.bottom,right:r.right};};return {panel:q(".level-result"),footer:q(".replay-footer"),stage:q(".stage")}})()');assert(report.bounds.panel.bottom<=report.bounds.footer.y+2);assert(report.bounds.footer.right<=740);
  await b.click('.language-switch');await b.click('.replay-panel-toggle');
  const cycle=(await b.evaluate('window.__flightSim.replay()')).cycles;await b.waitFor('window.__flightSim.replay().cycles>'+cycle,120000);report.loop=await b.evaluate('window.__flightSim.replay()');const completedDirector=await b.evaluate('window.__flightSim.replayDirector()');assert.equal(completedDirector.reports.find(r=>r.index===report.director.reports[0].index).selected,report.director.reports[0].selected);report.completedDirector=completedDirector;report.loadingSamplesMs=await b.evaluate('window.__replayLoadQA.samples');assert(report.cutObservations.every(c=>c.loadingFrames<=1));
  if(failure){await b.click('.replay-panel-toggle');await b.click('.level-result .primary-button');await b.waitFor('!window.__flightSim.snapshot().result&&!window.__flightSim.replay()',10000);assert.equal((await b.evaluate('window.__flightSim.recording()')).attempts,2);assert((await b.evaluate('window.__flightSim.recording()')).frames>=report.recording.frames);await tap('KeyP','p');}
  await tap('KeyR','r');await b.waitFor('!window.__flightSim.snapshot().result&&!window.__flightSim.replay()',10000);assert.equal((await b.evaluate('window.__flightSim.recording()')).attempts,1);assert((await b.evaluate('window.__flightSim.recording()')).frames<50);
  report.errors=b.events.filter(e=>(e.method==='Runtime.exceptionThrown'||e.method==='Runtime.consoleAPICalled'&&e.params.type==='error'||e.method==='Log.entryAdded'&&e.params.entry.level==='error')&&(e.params.timestamp??e.params.entry?.timestamp??started)>=started);assert.deepEqual(report.errors,[]);report.passed=true;console.log('Actual mission replay UI passed',JSON.stringify({frames:report.recording.frames,bytes:report.recording.bytes,clips:report.replay.count}));
-}catch(error){report.failure=error.stack;await b.screenshot('qa/replay-browser-failure.png').catch(()=>{});throw error;}
-finally{report.target=b.target.id;await writeFile('qa/replay-'+(failure?'failure-':'')+'browser.json',JSON.stringify(report,null,2));if(report.passed)await b.close();else console.log('Retained browser target',b.target.id);}
+}catch(error){report.failure=error.stack;await b.screenshot(`${evidence}/replay-browser-failure.png`).catch(()=>{});throw error;}
+finally{report.target=b.target.id;await writeEvidence(`${evidence}/replay-`+(failure?'failure-':'')+'browser.json',JSON.stringify(report,null,2));if(report.passed)await b.close();else console.log('Retained browser target',b.target.id);}

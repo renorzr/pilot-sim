@@ -121,9 +121,16 @@ All paths below are relative to this file.
 
 ## Verification
 
-- Choose checks appropriate to the changed behavior. For broad simulation or
-  release changes, run `npm --prefix game run test:flight`; for builds and hosting,
-  use `npm --prefix game run build` and `npm --prefix game run test:sites`.
+- Honor the selected regression scope. For targeted work use
+  `npm --prefix game run test:impact -- --base <previous-result-commit> --list`
+  first (use the local default branch for new work). Run without `--list` after
+  checking the plan. If selection is broad or uncertain, choose registered
+  files explicitly. See [testing](../docs/TESTING.md) for focused retries and
+  resume. Do not use automatic full fallback for ordinary development.
+- On failure rerun the affected case first. Keep a running matrix when unrelated
+  documentation or a review link changes. Use full flight checks only when
+  full regression is in scope. Hosted-site checks (`test:sites`) already build
+  the project. Avoid duplicating the backend's build and hosting steps.
 - Flight browser checks must use real keyboard/pointer controls, not debug setters
   that manufacture aircraft poses or completed results. Keep deterministic unit
   fixtures separate from end-to-end flight evidence.

@@ -141,3 +141,58 @@ test('nested and alternate-extension test files cannot hide outside the explicit
  const found=await inventory(dir);assert.deepEqual(found.unregistered,extra.sort());
  const selected=await selectChanged(dir,{paths:[extra[0]]});assert(selected.full);for(const file of extra)assert(selected.files.includes(file));
 }));
+
+import {focusedFiles,selectImpact,workerCount,checkpointKey,resumeFiles,saveProgress} from '../lib/impact.mjs';
+test('impact mode never escalates mixed or uncertain changes into a release',async()=>{
+ for(const paths of [['game/src/flight.js'],['unknown'],['README.md','ops/unknown.mjs']])
+  await assert.rejects(selectImpact(root,{paths}),/No automatic full regression/);
+ const urls=await selectImpact(root,{paths:['game/src/urls.js']});
+ assert.deepEqual(urls.files,['game/tests/urls.test.mjs','game/tests/asset-store.test.mjs']);
+ const hk=['hongkong-layouts','hongkong-scenery','city-persistent-cache','hongkong-flight'].map(f=>'game/tests/'+f+'.test.mjs');
+ assert.deepEqual(focusedFiles('game/src/airports/hongkong-buildings.js',hk),hk);
+ assert.equal(focusedFiles('game/src/airports/hongkong-buildings.js',[]),null);
+ const docs=await selectImpact(root,{paths:['docs/TESTING.md']});
+ assert.deepEqual(docs.files,[]);
+ const selected=await selectImpact(root,{paths:['ops/run-checks.mjs','docs/TESTING.md','game/tests/urls.test.mjs']});
+ assert.deepEqual(selected.files,['ops/tests/test-orchestration.test.mjs','game/tests/urls.test.mjs']);
+ const plan=planSelection({mode:'impact',selection:selected});
+ assert.deepEqual(topologicalTasks(plan.tasks,plan.targets).map(t=>t.id),['tests']);
+ assert(!plan.wantsAssets);
+ assert.throws(()=>planSelection({mode:'impact',selection:selected,inventoryMismatch:true}),/inventory/);
+ await assert.rejects(selectImpact(root,{files:'garbage'}),/registered/);
+ await assert.rejects(selectImpact(root,{files:siteFile}),/hosting/);
+ await assert.rejects(selectImpact(root,{files:allSuiteFiles.filter(f=>f!==siteFile).slice(0,13).join(',')}),/at most/);
+ assert.equal(workerCount(4,4),2);assert.equal(workerCount(2,1),1);assert.equal(workerCount(4,8),4);
+ assert.throws(()=>workerCount(0,4));
+});
+test('development resume requires identical bytes, selection, environment and valid passed files',()=>fixture(async dir=>{
+ const input=join(dir,'ops/input'),ctx=new CheckContext(dir);
+ const key=(selection='a',env={})=>checkpointKey(ctx,['ops'],selection,2,env);
+ await writeFile(input,'same');const before=await key();
+ await saveProgress(join(dir,'progress.json'),before,['a']);
+ await writeFile(input,'same');
+ assert.equal(await key('a',{CODEX_TOOL_CALL_ID:'transient'}),before);
+ assert.deepEqual(await resumeFiles(dir,await key(),['a','b']),['a']);
+ await assert.rejects(resumeFiles(dir,before,['b']),/Invalid/);
+ assert.notEqual(await key('b'),before);
+ assert.notEqual(await key('a',{VITE_BASE_PATH:'different'}),before);
+ await writeFile(input,'edit');
+ await assert.rejects(resumeFiles(dir,await key(),['a']),/inputs changed/);
+}));
+test('an interrupted or failed batch only credits completed passing files; unmatched filters fail',()=>fixture(async dir=>{
+ const good=join(dir,'good.mjs'),bad=join(dir,'bad.mjs'),progress=join(dir,'progress.json');
+ await writeFile(good,"import test from 'node:test'; test('LAX.1',()=>{});");
+ await writeFile(bad,"import test from 'node:test'; test('fails',()=>{throw Error('intended')});");
+ const invoke=(match,...files)=>spawnSync(process.execPath,[join(root,'ops/lib/run-test-files.mjs'),'1',...files],{
+  encoding:'utf8',env:{...process.env,NODE_TEST_CONTEXT:undefined,PILOT_MATCH:match,PILOT_PROGRESS:progress,PILOT_TEST_TIMINGS:''},
+ });
+ await saveProgress(progress,'batch',[]);
+ const result=invoke('',good,bad);
+ assert.equal(result.status,1);
+ assert.deepEqual(await resumeFiles(dir,'batch',[good,bad]),[good],result.stderr);
+ await saveProgress(progress,'filtered',[]);
+ assert.equal(invoke('LAX.*',good).status,1);
+ assert.deepEqual(await resumeFiles(dir,'filtered',[good]),[]);
+ assert.equal(invoke('LAX.1',good).status,0);
+ assert.deepEqual(await resumeFiles(dir,'filtered',[good]),[good]);
+}));

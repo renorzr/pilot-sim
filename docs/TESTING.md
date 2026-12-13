@@ -4,7 +4,46 @@ Use Node 24 (the release CI runtime), install with `npm --prefix game ci`, and
 prepare the anonymous pinned byte cache with `npm --prefix game run assets:pull`.
 No publishing, speech-generation or OSS credentials are needed for local checks.
 The source of truth is `ops/test-manifest.mjs`; package scripts and CI call
-`ops/run-checks.mjs`. No command trusts a previous invocation's passing result.
+`ops/run-checks.mjs`. Only explicit local impact resumes can reuse completed test files.
+
+## Ticket development and retries
+
+Follow the selected scope. Skip regressions for NONE. For MINIMAL run a direct
+smoke or syntax check. For TARGETED, compare with the previous delivery commit
+on revisions (or local main for new work). Use the commands below from the
+repository root. npm resolves report paths from `game/`.
+
+```sh
+npm --prefix game run test:impact -- --base main --list
+npm --prefix game run test:impact -- --base main
+npm --prefix game run test:impact -- --files game/tests/urls.test.mjs,game/tests/frame-loop.test.mjs --report-dir ../qa/runs/ui-1
+npm --prefix game run test:impact -- --files game/tests/urls.test.mjs,game/tests/frame-loop.test.mjs --resume-from ../qa/runs/ui-1
+npm --prefix game run test:impact -- --files game/tests/world-airports.test.mjs --match 'lax-jfk:'
+```
+
+`--files` is an explicit selection of registered files, independent of Git.
+Use `--match` on one file for a literal test-name fragment, for example a route
+or individual taxi case. No matching pass fails the command. A filtered run
+only covers those cases. Browser flights are separate. Resume the same live
+browser target when the driver supports it and inputs still match. For a landing
+fix, start with the landing lesson. Run complete gate-to-gate journeys only
+when affected or explicitly required. Preserve mandatory physical taxi checks.
+
+The impact selector handles registered tests, test tooling, URL and replay
+modules, airport-specific suites when registered, and gallery link audits.
+Documentation alone schedules no automated tests. Other sources use transitive
+selection. Unknown inputs, inventory drift or more than 12 files stop selection
+instead of starting a full suite. Inspect the diff and name the needed files or
+domain. Run hosting checks separately when necessary. The conservative
+`test:changed` and release checks retain their original coverage.
+
+On interruption, repeat the impact command with the printed checkpoint directory
+as `--resume-from`. Only finished passing files under the same selection, filter,
+source contents, lockfiles, Node runtime, worker count and test environment can
+be reused. Use a new report directory. Failed or unfinished files run again.
+Prerequisites run afresh. If the key changes, inspect the changes and start a
+new focused run. Use only your own local checkpoints. `report.json` separates
+reused and executed files. These are development records, never release proof.
 
 ## Entry points
 
@@ -31,7 +70,7 @@ npm --prefix game run release:check -- --offline --pages-base /pilot-sim/
 | `test:af447` | AF447 files with the historical prerequisites. |
 
 `--list` prints the selected files and dependency-expanded task graph. It performs
-no tests. `--concurrency 1..4` controls file workers; the default is **2**, with a
+no tests. `--concurrency 1..4` requests file workers; the default is **2**, capped at half the available CPUs (minimum one), with a
 fixed, reviewed priority for long route matrices. Node runs **every file in an
 independent process**. Global Audio, document and contact-index replacements are
 never shared between files. Test cases inside an existing file keep their usual

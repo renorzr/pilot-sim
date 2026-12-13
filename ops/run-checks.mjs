@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {selectImpact,checkpointKey,workerCount,lightweight,resumeFiles,saveProgress} from './lib/impact.mjs';
 import {spawn,execFileSync} from 'node:child_process';
 import {mkdir,readFile,writeFile,open} from 'node:fs/promises';
 import {resolve,dirname,relative} from 'node:path';
@@ -36,40 +37,70 @@ export async function executeTasks(tasks,targets,context,perform,{env=resultEnvi
 }
 
 export function planSelection({mode,selection,domain,inventoryMismatch=false,base='/',pagesBase='/pilot-sim/'}){
+ if(mode==='impact'&&(inventoryMismatch||selection.full))throw Error('Impact checks require a complete inventory and a bounded selection');
  const complete=mode==='release'||mode==='full'||mode==='changed'&&selection.full||Boolean(inventoryMismatch);
  const hosting=selection.files.includes(siteFile);
  const build=complete||hosting||['build','sites'].includes(mode);
- const wantsAssets=build||(mode!=='quick'&&selection.files.length>0&&!(mode==='domain'&&domain==='tooling'));
+ const wantsAssets=mode==='impact'?!lightweight(selection.files):build||(mode!=='quick'&&selection.files.length>0&&!(mode==='domain'&&domain==='tooling'));
  const files=selection.files.filter(file=>file!==siteFile&&(!complete||!toolingFiles.includes(file)));
- const checkDomains=!build&&!selection.full&&['domain','changed','af447'].includes(mode)?[...new Set(files.map(file=>testFiles.find(t=>t.file===file)?.domain||'tooling'))]:undefined;
+ const checkDomains=!build&&!selection.full&&['domain','changed','impact','af447'].includes(mode)?[...new Set(files.map(file=>testFiles.find(t=>t.file===file)?.domain||'tooling'))]:undefined;
  const tasks=tasksFor({checkDomains,files,build,release:complete,quick:!wantsAssets,base,pagesBase});
+ if(mode==='impact'){
+  const tests=tasks.find(t=>t.id==='tests');
+  // A single gallery fix needs its manifest + link audit only. A Hong Kong
+  // test file still needs its data checks but not unrelated city/voice audits.
+  if(files.some(f=>f.startsWith('game/tests/hongkong-'))&&files.every(f=>f.startsWith('game/tests/hongkong-')||f==='game/tests/city-persistent-cache.test.mjs')){
+   const dependencies=tasksFor({files,checkDomains:['scenery']});
+   const required=['ops/check-hongkong-data.mjs','ops/audit-runway-geometry.mjs'];
+   for(const id of required){
+    const dependency=dependencies.find(t=>t.id===id);
+    if(!dependency)throw Error('Missing preflight: '+id);
+    if(!tasks.some(t=>t.id===id))tasks.push(dependency);
+   }
+   tests.deps=required;
+  }
+  for(const id of selection.checks||[]){
+   if(!tasks.some(t=>t.id===id))tasks.push({id,kind:'script',script:id,deps:[],inputs:sourceInputs,outputs:[]});
+   if(!tests.deps.includes(id))tests.deps.push(id);
+  }
+ }
  const targets=complete?['tests','python','tooling','sites-oss','sites-pages']:mode==='build'?['build-oss']:mode==='sites'?['sites-oss']:hosting?[...(files.length?['tests']:[]),'sites-oss']:['tests'];
  return {tasks,targets,wantsAssets,complete};
 }
 
-export async function runChecks({mode='full',base,domain,pagesBase=process.env.PAGES_BASE||'/pilot-sim/',offline=false,reportDir,concurrency=2,list=false}={}){
- if(!['quick','domain','changed','full','flight','build','sites','release','af447'].includes(mode))throw Error('Unknown mode: '+mode);
- if(!Number.isInteger(concurrency)||concurrency<1||concurrency>4)throw Error('concurrency must be 1..4');
+export async function runChecks({mode='full',base,domain,pagesBase=process.env.PAGES_BASE||'/pilot-sim/',offline=false,reportDir,files,match,resumeFrom,concurrency=2,list=false}={}){
+ if(!['impact','quick','domain','changed','full','flight','build','sites','release','af447'].includes(mode))throw Error('Unknown mode: '+mode);
+ if(mode!=='impact'&&(files!==undefined||match!==undefined||resumeFrom!==undefined))throw Error('--files, --match and --resume-from require impact mode');
+ const requestedConcurrency=concurrency;
+ concurrency=workerCount(concurrency);
+ if(requestedConcurrency!==concurrency)console.log('Worker limit:',concurrency,'(requested',requestedConcurrency+')');
  const release=mode==='release',quick=mode==='quick';
  let selection={files:testFiles.map(t=>t.file),full:true,reason:'full regression'};
  if(mode==='full')selection.files=allSuiteFiles;
  if(quick)selection={files:quickFiles,full:false,reason:'quick contract and state checks'};
  if(mode==='domain')selection={files:selectDomain(domain),full:false,reason:'domain '+domain};
+ if(mode==='impact'){
+  selection=await selectImpact(project,{base,files});
+  if(match&&(!files||selection.files.length!==1))throw Error('--match requires exactly one explicit test file');
+  if(match)selection.match=match;
+ }
  if(mode==='changed')selection=await selectChanged(project,{base});
  if(mode==='af447')selection={files:testFiles.filter(t=>t.file.includes('/af447')).map(t=>t.file),full:false,reason:'AF447 compatibility entry'};
  const state=await inventory(project);
  // Fallback means EXECUTING newly discovered tests too, never silently omitting
  // a test. CI then fails inventory validation until it is explicitly registered.
  const inventoryMismatch=state.unregistered.length||state.missing.length;
+ if(inventoryMismatch&&mode==='impact')throw Error('Update the test inventory before impact checks: '+JSON.stringify(state));
  if(inventoryMismatch){selection={files:[...new Set([...allSuiteFiles,...state.unregistered])].filter(f=>!state.missing.includes(f)),full:true,reason:'manifest inventory mismatch'};}
  if(['build','sites'].includes(mode)&&!inventoryMismatch)selection.files=[];
  console.log('Selection:',selection.reason,`(${selection.files.length} files)`);
  const rootReport=resolve(reportDir||resolve(project,'qa/testing/runs',new Date().toISOString().replaceAll(':','-')));
- await mkdir(rootReport,{recursive:true});
+
  const context=new CheckContext(project),stages=[];const started=performance.now();
  const {tasks,targets,wantsAssets}=planSelection({mode,selection,domain,inventoryMismatch,base:process.env.VITE_BASE_PATH||'/',pagesBase});
  if(list){const plan=topologicalTasks(tasks,targets);console.log(JSON.stringify({selection,tasks:plan},null,2));return {selection,tasks:plan};}
- const report={version:1,mode,node:process.version,concurrency,selection,stages,assetMetrics:context.assets.metrics,taskMetrics:context.metrics};
+ await mkdir(rootReport,{recursive:true});
+ const report={version:1,mode,node:process.version,requestedConcurrency,concurrency,selection,stages,assetMetrics:context.assets.metrics,taskMetrics:context.metrics};
  async function command(id,args,{cwd=project,env={}}={}){
   const logPath=resolve(rootReport,id.replaceAll('/','_')+'.log'),memoryPath=logPath+'.memory';
   const log=await open(logPath,'w');
@@ -93,7 +124,18 @@ export async function runChecks({mode='full',base,domain,pagesBase=process.env.P
    }else if(task.kind==='verify')await verifyLocal({context:context.assets});
    else if(task.kind==='script')details=await node(task.id,[task.script]);
    else if(task.kind==='tests'){
-    if(task.files.length)details=await node(task.id,['ops/lib/run-test-files.mjs',String(concurrency),...task.files],{env:{NODE_ENV:'test',PILOT_TEST_TIMINGS:resolve(rootReport,task.id+'-cases.json'),PILOT_FIXTURE_TIMINGS:resolve(rootReport,task.id+'-fixtures')}});
+    let pending=task.files,checkpoint={};
+    if(mode==='impact'&&pending.length){
+     const key=await checkpointKey(context,sourceInputs,selection,concurrency,resultEnvironment());
+     const reused=await resumeFiles(resumeFrom,key,pending);
+     pending=pending.filter(file=>!reused.includes(file));
+     report.reused=reused;report.executed=pending;report.resumeFrom=resumeFrom;
+     const path=resolve(rootReport,'progress.json');
+     await saveProgress(path,key,reused);
+     console.log('Checkpoint:',rootReport,'Reused:',reused.length,'Pending:',pending.length);
+     checkpoint={PILOT_PROGRESS:path,PILOT_MATCH:match||''};
+    }
+    if(pending.length)details=await node(task.id,['ops/lib/run-test-files.mjs',String(concurrency),...pending],{env:{NODE_ENV:'test',PILOT_MATCH:'',PILOT_PROGRESS:'',...checkpoint,PILOT_TEST_TIMINGS:resolve(rootReport,task.id+'-cases.json'),PILOT_FIXTURE_TIMINGS:resolve(rootReport,task.id+'-fixtures')}});
    }else if(task.kind==='build'){
     details=await node(task.id,['node_modules/vite/bin/vite.js','build','--base',task.base,'--outDir',relative(resolve(project,'game'),resolve(project,task.output,'client'))],{cwd:resolve(project,'game')});
     await node(task.id+'-adapter',['game/scripts/prepare-sites-build.mjs','--dist',task.output]);
@@ -123,9 +165,9 @@ export async function runChecks({mode='full',base,domain,pagesBase=process.env.P
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
  const [mode,...args]=process.argv.slice(2),option=name=>{const i=args.indexOf('--'+name);return i<0?undefined:args[i+1];};
- const allowed=new Set(['--base','--domain','--pages-base','--report-dir','--concurrency','--offline','--list']);
+ const allowed=new Set(['--files','--match','--resume-from','--base','--domain','--pages-base','--report-dir','--concurrency','--offline','--list']);
  try{
   for(let i=0;i<args.length;i++){if(!allowed.has(args[i]))throw Error('Unknown option: '+args[i]);if(!['--offline','--list'].includes(args[i])&&(!args[++i]||args[i].startsWith('--')))throw Error('Missing option value');}
-  await runChecks({mode,base:option('base'),domain:option('domain'),pagesBase:option('pages-base')||process.env.PAGES_BASE||'/pilot-sim/',offline:args.includes('--offline'),list:args.includes('--list'),reportDir:option('report-dir'),concurrency:Number(option('concurrency')||2)});
+  await runChecks({mode,files:option('files'),match:option('match'),resumeFrom:option('resume-from'),base:option('base'),domain:option('domain'),pagesBase:option('pages-base')||process.env.PAGES_BASE||'/pilot-sim/',offline:args.includes('--offline'),list:args.includes('--list'),reportDir:option('report-dir'),concurrency:Number(option('concurrency')||2)});
  }catch(error){console.error(error);process.exitCode=1;}
 }

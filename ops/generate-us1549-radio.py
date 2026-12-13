@@ -2,6 +2,7 @@
 Fish credentials default to the ignored local file; the free model is mandatory.
 The English cast preserves Guy/Aria and adds Andrew for the first officer.
 """
+from qa_sources import batch_path
 import argparse, asyncio, hashlib, json, pathlib, subprocess, sys, urllib.request
 import edge_tts
 from fish_credentials import load_fish_credential
@@ -9,7 +10,7 @@ from fish_credentials import load_fish_credential
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 SCRIPT=ROOT/'game/src/history/radio-script.json'
 MANIFEST=ROOT/'game/src/history/voice-assets.json'
-STAGE=ROOT/'qa/us1549-m3/speech'; STAGE.mkdir(parents=True,exist_ok=True)
+STAGE=batch_path('us1549-m3/speech'); STAGE.mkdir(parents=True,exist_ok=True)
 PROFILES={
  'en':{'guy':{'voice':'en-US-GuyNeural','rate':'+24%','pitch':'-10Hz'},'aria':{'voice':'en-US-AriaNeural','rate':'+22%','pitch':'-6Hz'},'andrew':{'voice':'en-US-AndrewNeural','rate':'+12%','pitch':'-4Hz'}},
  'zh':{'xiaoxiao':{'voice':'zh-CN-XiaoxiaoNeural','rate':'+24%','pitch':'-12Hz'},'yunxi':{'voice':'zh-CN-YunxiNeural','rate':'+18%','pitch':'-12Hz'},'yunyang':{'voice':'zh-CN-YunyangNeural','rate':'+12%','pitch':'-6Hz'}},

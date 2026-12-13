@@ -2,11 +2,12 @@
 Fish free-model credentials default to the ignored local file. Existing lines
 reuse exact same-speaker recordings; staged work is published only at finalize.
 """
+from qa_sources import batch_path
 import argparse,asyncio,getpass,hashlib,importlib.util,json,pathlib,shutil,subprocess,sys,urllib.request
 import edge_tts
 from fish_credentials import load_fish_credential
 
-ROOT=pathlib.Path(__file__).resolve().parents[1];STAGE=ROOT/'qa/lga-radio';STAGE.mkdir(exist_ok=True,parents=True)
+ROOT=pathlib.Path(__file__).resolve().parents[1];STAGE=batch_path('lga-radio')
 spec=importlib.util.spec_from_file_location('jfk_radio',ROOT/'ops/generate-jfk-radio.py');base=importlib.util.module_from_spec(spec);spec.loader.exec_module(base)
 REFS={'e':'41aafb356afe4d46925ab37fbb588c79','g':'0a86f2f473514783a93b37dad673613e','h':'09f2e5951ea543319af82e7d2219a92c','j':'048222d36be842f199ec8ac71993dce4'}
 TRIM='silenceremove=start_periods=1:start_duration=0.03:start_threshold=-45dB:start_silence=0.025,areverse,silenceremove=start_periods=1:start_duration=0.03:start_threshold=-45dB:start_silence=0.04,areverse'

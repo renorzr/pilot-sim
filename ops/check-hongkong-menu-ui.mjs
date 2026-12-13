@@ -1,6 +1,6 @@
-import {evidenceDirectory} from './qa/run.mjs';
+import {evidenceDirectory, writeEvidence} from './qa/run.mjs';
 const output = await evidenceDirectory('check-hongkong-menu-ui', 'hongkong');
-import assert from 'node:assert/strict';import{writeFile}from'node:fs/promises';
+import assert from 'node:assert/strict';
 import{connect}from'./cdp.mjs';import{chooseMapAirport}from'./airport-selection.mjs';
 const url=process.argv[2],b=await connect(url,1280,800),report={url};
 async function click(selector){await b.evaluate(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({block:'nearest'})`);await b.click(selector);}
@@ -18,4 +18,4 @@ try{
  assert(!/\p{Script=Han}/u.test(report.english.text));assert.deepEqual(report.english.missing,[]);
  await b.screenshot(`${output}/final-menu-en.png`);await click('.language-switch');report.chinese=await read();assert(report.chinese.text.includes('香港'));await b.screenshot(`${output}/final-menu-zh.png`);await click('.language-switch');
  report.errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||e.method==='Log.entryAdded'&&e.params.entry.level==='error'||e.method==='Runtime.consoleAPICalled'&&e.params.type==='error');assert.deepEqual(report.errors,[]);console.log(JSON.stringify(report));
-}catch(error){report.failure=error.message;throw error;}finally{await writeFile(`${output}/final-menu-report.json`,JSON.stringify(report,null,2));await b.close();}
+}catch(error){report.failure=error.message;throw error;}finally{await writeEvidence(`${output}/final-menu-report.json`,JSON.stringify(report,null,2));await b.close();}

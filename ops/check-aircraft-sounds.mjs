@@ -1,6 +1,8 @@
+import {evidenceDirectory, writeEvidence} from './qa/run.mjs';
 import assert from 'node:assert/strict';
-import {writeFile} from 'node:fs/promises';
+
 import {connect} from './cdp.mjs';
+const evidence = await evidenceDirectory('check-aircraft-sounds', 'check-aircraft-sounds');
 const url=process.argv[2]||'http://127.0.0.1:18083/',b=await connect(url,800,500),samples={};
 const snap=()=>b.evaluate('window.__flightSim.snapshot()'),audio=()=>b.evaluate('window.__flightSim.audioStats().soundscape');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),tap=async(code,key=code)=>{await b.key(code,key);await b.key(code,key,'keyUp');};
@@ -62,12 +64,12 @@ try{
   }else{
    if(!reversing){samples.contact={state:s,audio:await audio()};assert.equal(samples.contact.audio.contacts.main,1);await tap('KeyV','v');reversing=true;}
    if(reversing&&(await audio()).reverseBoost>1.25&&s.cabin.noseAt!==null){
-    samples.reverse={state:s,audio:await audio()};assert.equal(samples.reverse.audio.contacts.main,1);assert.equal(samples.reverse.audio.contacts.nose,1);assert(samples.reverse.audio.groundRms>.0001);await b.screenshot('qa/aircraft-sounds-reverse.png');await tap('KeyV','v');await b.waitFor('!window.__flightSim.snapshot().reverse&&window.__flightSim.audioStats().soundscape.reverseBoost<1.001');samples.stowed=await audio();console.log('Real touchdown, nose contact, roll, reverse onset and stow passed');break;
+    samples.reverse={state:s,audio:await audio()};assert.equal(samples.reverse.audio.contacts.main,1);assert.equal(samples.reverse.audio.contacts.nose,1);assert(samples.reverse.audio.groundRms>.0001);await b.screenshot(`${evidence}/aircraft-sounds-reverse.png`);await tap('KeyV','v');await b.waitFor('!window.__flightSim.snapshot().reverse&&window.__flightSim.audioStats().soundscape.reverseBoost<1.001');samples.stowed=await audio();console.log('Real touchdown, nose contact, roll, reverse onset and stow passed');break;
    }
   }
   await sleep(80);
  }
  assert(samples.stowed,'landing/reverse checks did not finish');
  samples.errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||e.method==='Log.entryAdded'&&e.params.entry.level==='error');assert.deepEqual(samples.errors,[]);
-}catch(e){samples.failure={message:e.message,state:await snap().catch(()=>null)};await b.screenshot('qa/aircraft-sounds-failure.png').catch(()=>{});throw e;}
-finally{await writeFile('qa/aircraft-sounds-browser.json',JSON.stringify({url,samples},null,2));await b.close();}
+}catch(e){samples.failure={message:e.message,state:await snap().catch(()=>null)};await b.screenshot(`${evidence}/aircraft-sounds-failure.png`).catch(()=>{});throw e;}
+finally{await writeEvidence(`${evidence}/aircraft-sounds-browser.json`,JSON.stringify({url,samples},null,2));await b.close();}

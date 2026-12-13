@@ -1,7 +1,9 @@
+import {evidenceDirectory, writeEvidence} from './qa/run.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {writeFile} from 'node:fs/promises';
+
 import {connect} from './cdp.mjs';
+const evidence = await evidenceDirectory('check-original-engine', 'check-original-engine');
 const url=process.argv[2]||'http://127.0.0.1:18083/',b=await connect(url,640,400),samples={};
 // Reference is the actual pre-effects backup. Stub only communications and the
 // offline-context resume; the noise generator, routing and DSP remain verbatim.
@@ -51,4 +53,4 @@ try{
  await b.click('.sound-button');await b.waitFor('window.__flightSim.audioStats().soundscape.outputRms<.00001');await b.click('.sound-button');await b.waitFor('window.__flightSim.audioStats().soundscape.outputRms>.001');
  await choose('dual-glide');await b.waitFor('window.__flightSim.snapshot().engines.every(e=>e.status==="failed")&&window.__flightSim.audioStats().soundscape.engineNoiseRms<.00001&&window.__flightSim.audioStats().soundscape.engines.every(e=>e.rms<.00001)&&window.__flightSim.audioStats().soundscape.outputRms>.0001',20000);samples.dual=await b.evaluate('window.__flightSim.audioStats()');
  await tap('KeyP','p');await b.waitFor('window.__flightSim.audioStats().soundscape.outputRms<.00001');samples.errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||e.method==='Log.entryAdded'&&e.params.entry.level==='error');assert.deepEqual(samples.errors,[]);console.log('Live original sound, mute/resume, dual failure and pause passed');
-}finally{await writeFile(url.includes('18083')?'qa/original-engine-check.json':'qa/original-engine-production.json',JSON.stringify(samples,null,2));await b.close();}
+}finally{await writeEvidence(url.includes('18083')?`${evidence}/original-engine-check.json`:`${evidence}/original-engine-production.json`,JSON.stringify(samples,null,2));await b.close();}

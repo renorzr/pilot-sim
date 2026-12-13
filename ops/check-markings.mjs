@@ -1,7 +1,9 @@
 // GPU-only geometry fixtures: these do not modify a live aircraft or mission.
+import {evidenceDirectory, writeEvidence} from './qa/run.mjs';
 import assert from 'node:assert/strict';
-import {writeFile}from 'node:fs/promises';
+
 import {connect}from './cdp.mjs';
+const evidence = await evidenceDirectory('check-markings', 'check-markings');
 const mode=process.argv[2]||'verify',b=await connect('http://127.0.0.1:18083/',640,400);
 try{
  await b.waitFor('!!window.__flightSim',60000);
@@ -24,7 +26,7 @@ try{
  const wall=new THREE.Mesh(new THREE.BoxGeometry(1,80,1000),mat('#222222'));wall.position.set(-495,20,-1015);scene.add(wall);renderer.render(scene,camera);results.push({id:'wall-occlusion',visible,occluded:count()});
  return results;
  })()`);
- await b.screenshot(`qa/markings-${mode}.png`);console.log(JSON.stringify(results,null,2));await writeFile(`qa/markings-${mode}.json`,JSON.stringify(results,null,2));
+ await b.screenshot(`${evidence}/markings-${mode}.png`);console.log(JSON.stringify(results,null,2));await writeEvidence(`${evidence}/markings-${mode}.json`,JSON.stringify(results,null,2));
  if(mode!=='baseline'){
   for(const p of results.filter(x=>x.pixels)){assert(Math.min(...p.pixels)>5,`${p.id}: disappearing paint`);assert(Math.min(...p.pixels)/Math.max(...p.pixels)>.65,`${p.id}: unstable paint coverage`);}
   const wall=results.find(x=>x.id==='wall-occlusion');assert(wall.visible>5&&wall.occluded===0,'paint must remain hidden behind real objects');

@@ -157,6 +157,6 @@ PILOT_CDP_URL=http://127.0.0.1:19333 node ops/check-oss-game.mjs http://127.0.0.
 ```
 
 它通过真实菜单和键盘进入关西进近，检查实际城市数据、OSS 请求与浏览器错误，
-截图和报告放在 `qa/oss-game/`。`ops/check-radio-phrase-playback.mjs` 的既有媒体
+截图和报告保存到本次运行的 `qa/runs/<runId>/`。`ops/check-radio-phrase-playback.mjs` 的既有媒体
 夹具可加 `PILOT_RADIO_QA_OSS=1`，验证从 OSS 读取时的中英录音和实时音效；
 这属于媒体夹具，不能替代真实飞行检查。

@@ -1,11 +1,12 @@
 // Browser acceptance: read-only telemetry for feedback, real input events only.
 // Run against a stable local static build, with full WebGL rendering and audio.
-import assert from 'node:assert/strict';import {mkdir,writeFile} from 'node:fs/promises';
+import {evidenceDirectory, writeEvidence} from './qa/run.mjs';
+import assert from 'node:assert/strict';import {mkdir} from 'node:fs/promises';
 import {connect} from './cdp.mjs';import {createVisibleRecoveryPilot,visibleObservation} from '../game/tests/helpers/af447-visible-pilot.mjs';
-const url=process.argv[2]||'http://127.0.0.1:18109/',out=process.env.PILOT_QA_OUTPUT||'qa/af447/browser';await mkdir(out,{recursive:true});
+const url=process.argv[2]||'http://127.0.0.1:18109/',out=await evidenceDirectory('check-af447', 'af447/browser', {output:process.env.PILOT_QA_OUTPUT});await mkdir(out,{recursive:true});
 const b=await connect('about:blank',1280,720),report={url,paths:[],loads:[],errors:[],audio:[]},held=new Set();let touchActive=false;
 await b.send('Network.enable');
-const persist=()=>writeFile(out+'/partial.json',JSON.stringify(report,null,2));
+const persist=()=>writeEvidence(out+'/partial.json',JSON.stringify(report,null,2));
 const snap=()=>b.evaluate('window.__flightSim.snapshot()');
 async function diagnostic(){return b.evaluate(`({readyState:document.readyState,loading:document.querySelector('.loading-progress')?.textContent,briefing:document.querySelector('.briefing-card')?.textContent,stats:window.__flightSim?.stats(),aircraft:window.__flightSim?.aircraftStats(),audio:window.__flightSim?.audioStats(),resources:performance.getEntriesByType('resource').map(r=>({url:r.name,ms:r.duration,bytes:r.transferSize,decoded:r.decodedBodySize}))})`);}
 
@@ -82,4 +83,4 @@ for(const event of b.events){const p=event.params;if(event.method==='Network.req
  if(event.method==='Network.loadingFinished'){const r=requests.get(p.requestId);if(r)Object.assign(r,{bytes:p.encodedDataLength,downloadMs:(p.timestamp-r.started)*1000,finished:true});}
  if(event.method==='Network.loadingFailed'){const r=requests.get(p.requestId);if(r)Object.assign(r,{failed:p.errorText});}}
 report.requests=[...requests.values()];
-await writeFile(out+'/report.json',JSON.stringify(report,null,2));console.log(JSON.stringify({passed:report.passed,error:report.error,errors:report.errors.length,paths:report.paths.length}));await b.close();
+await writeEvidence(out+'/report.json',JSON.stringify(report,null,2));console.log(JSON.stringify({passed:report.passed,error:report.error,errors:report.errors.length,paths:report.paths.length}));await b.close();

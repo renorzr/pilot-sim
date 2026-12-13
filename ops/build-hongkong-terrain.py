@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Clip the shared rendered/contact triangles to the selected dated coastline."""
+from qa_sources import batch_path
 import sys,json,pathlib,math,gzip,struct,hashlib
 import numpy as np
 from shapely.geometry import Polygon
 from shapely.ops import unary_union
 from shapely.prepared import prep
 from shapely import constrained_delaunay_triangles
-ROOT=pathlib.Path(__file__).resolve().parents[1];d=json.loads((ROOT/f'qa/hongkong/terrain-grid-{sys.argv[1]}.json').read_text());c=d['config'];M=6378137*math.pi/180;scale=M*math.cos(d['origin']['latitude']*math.pi/180);co=math.cos(d['heading']*math.pi/180);si=math.sin(d['heading']*math.pi/180)
+ROOT=pathlib.Path(__file__).resolve().parents[1];d=json.loads((batch_path('hongkong') / f'terrain-grid-{sys.argv[1]}.json').read_text());c=d['config'];M=6378137*math.pi/180;scale=M*math.cos(d['origin']['latitude']*math.pi/180);co=math.cos(d['heading']*math.pi/180);si=math.sin(d['heading']*math.pi/180)
 def project(p):
  e=(p[0]-d['origin']['longitude'])*scale;n=(p[1]-d['origin']['latitude'])*M;return (e*co-n*si,-(e*si+n*co))
 sea=unary_union([Polygon([project(p) for p in f['geometry']],[[project(p) for p in ring] for ring in f.get('holes',[])]) for f in d['sea']]);index=prep(sea);positions=[];dx=c['width']/c['columns'];dz=c['depth']/c['rows'];h=d['heights'];columns=c['columns']+1

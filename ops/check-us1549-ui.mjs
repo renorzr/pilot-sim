@@ -1,12 +1,13 @@
 // Browser evidence through real buttons and a captured virtual stick. The
 // read-only snapshot feeds a test pilot; no poses, velocities or results are set.
+import {evidenceDirectory, retainEvidence, writeEvidence} from './qa/run.mjs';
 import assert from 'node:assert/strict';
-import {writeFile,mkdir} from 'node:fs/promises';
+import {mkdir} from 'node:fs/promises';
 import {connect} from './cdp.mjs';
 import {installHistoricalUiPilot} from './us1549-ui-pilot.mjs';
 import {eventRunways} from '../game/src/history/event-world.js';
 import {KT,RAD} from '../game/src/sim/constants.js';
-const url=process.argv[2]||'http://127.0.0.1:18097/',mode=process.argv[3]||'full',existing=process.argv[4]||null,language=process.env.PILOT_QA_LANG||'en',output=process.env.PILOT_QA_OUTPUT||'qa/us1549-m3';
+const url=process.argv[2]||'http://127.0.0.1:18097/',mode=process.argv[3]||'full',existing=process.argv[4]||null,language=process.env.PILOT_QA_LANG||'en',output=await evidenceDirectory('check-us1549-ui', 'us1549-m3', {output:process.env.PILOT_QA_OUTPUT});
 const isReturn=mode==='return'||mode==='return-formal';
 const b=await connect(url,800,500,existing),report={mode,target:b.target.id,startedAt:new Date().toISOString()};
 await mkdir(output,{recursive:true});
@@ -107,7 +108,7 @@ try{
  await b.screenshot(output+'/'+mode+'-rescue.png');
  if(checkRescue){
   const key=await b.evaluate('window.__flightSim.airportPresentation().key');await click('.language-switch');await b.waitFor('window.__flightSim.airportPresentation().key!=='+JSON.stringify(key));assert(!await b.evaluate('window.__flightSim.snapshot().playing'));await click('.language-switch');await b.waitFor('window.__flightSim.airportPresentation().key==='+JSON.stringify(key));
-  await click('.history-presentation-pause');await b.waitFor('!window.__flightSim.airportPresentation().active',40000);report.rescueSamples=await b.evaluate('window.__rescueSamples');await b.evaluate('clearInterval(window.__rescueTimer)');const audio=await b.evaluate('window.__stopRescueRecording()');await writeFile(output+'/'+mode+'-rescue-audio.webm',Buffer.from(audio,'base64'));
+  await click('.history-presentation-pause');await b.waitFor('!window.__flightSim.airportPresentation().active',40000);report.rescueSamples=await b.evaluate('window.__rescueSamples');await b.evaluate('clearInterval(window.__rescueTimer)');const audio=await b.evaluate('window.__stopRescueRecording()');await writeEvidence(output+'/'+mode+'-rescue-audio.webm',Buffer.from(audio,'base64'));
   for(const profile of['field','dispatch','responder','intercom'])assert(report.rescueSamples.some(s=>s.media.rms>.001&&s.media.activeVoices.some(v=>v.profile===profile)),profile+' audio missing');assert(report.rescueSamples.every(s=>s.time===frozen.time));assert(report.rescueSamples.filter(s=>s.media.rms>.001).every(s=>s.media.rate===1));report.rescueAudio=await b.evaluate('window.__flightSim.audioStats().rescue');assert.equal(report.rescueAudio.id,null);report.rescueVerified=true;
  }else{await click('.skip-intro');assert.equal(await b.evaluate('window.__flightSim.audioStats().rescue.id'),null);}
  }
@@ -121,4 +122,4 @@ try{
  await b.screenshot(output+'/'+mode+'-result.png');report.passed=true;console.log('PASS',mode,JSON.stringify({time:report.result.time,result:report.result.result,audio:Object.keys(report.audio)}));
 }catch(e){report.error=e.stack;report.failedState=await snapshot().catch(()=>null);console.error(e);process.exitCode=1;}
 report.errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||e.method==='Runtime.consoleAPICalled'&&e.params.type==='error');if(report.errors.length){report.passed=false;console.error(JSON.stringify(report.errors).slice(0,1600));process.exitCode=1;}
-await writeFile(output+'/'+mode+'-browser.json',JSON.stringify(report,null,2));console.log('TARGET',b.target.id);process.exit(process.exitCode||0);
+await writeEvidence(output+'/'+mode+'-browser.json',JSON.stringify(report,null,2));console.log('TARGET',b.target.id);await retainEvidence({type:'browser-target', id:b.target.id});b.disconnect();

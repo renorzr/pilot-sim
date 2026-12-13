@@ -1,17 +1,18 @@
 // Uses real menus, keyboard/pointer input and read-only diagnostics against a
 // finished static build. Deliberate dives generate real failed-flight replays;
 // this checks display/identity, not successful flight performance.
+import {evidenceDirectory, writeEvidence} from './qa/run.mjs';
 import assert from 'node:assert/strict';
-import {mkdir,writeFile,readFile} from 'node:fs/promises';
+import {mkdir,readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {connect} from './cdp.mjs';
-const url=process.argv[2],part=process.argv[3]??'all',out=process.env.PILOT_QA_OUTPUT??'qa/a330-cockpit/browser';
+const url=process.argv[2],part=process.argv[3]??'all',out=await evidenceDirectory('check-a330-cockpit-ui', 'a330-cockpit/browser', {output:process.env.PILOT_QA_OUTPUT});
 if(!url)throw Error('Usage: check-a330-cockpit-ui.mjs <stable URL> [review|history|airline|all]');
 await mkdir(out,{recursive:true});
 const b=await connect('about:blank',1400,1000),report={url,part,started:new Date().toISOString(),phases:[]};await b.send('Network.enable',{maxTotalBufferSize:134217728,maxResourceBufferSize:16777216});await b.send('Network.setCacheDisabled',{cacheDisabled:true});
 const snap=()=>b.evaluate('window.__flightSim.snapshot()');
-async function phase(name){report.phases.push({name,at:new Date().toISOString()});console.log(name);await writeFile(`${out}/${part}-partial.json`,JSON.stringify(report,null,2));}
-async function capture(name){await b.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');const frame=await b.send('Page.captureScreenshot',{format:'png',fromSurface:false,captureBeyondViewport:false});await writeFile(`${out}/${name}.png`,Buffer.from(frame.data,'base64'));}
+async function phase(name){report.phases.push({name,at:new Date().toISOString()});console.log(name);await writeEvidence(`${out}/${part}-partial.json`,JSON.stringify(report,null,2));}
+async function capture(name){await b.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');const frame=await b.send('Page.captureScreenshot',{format:'png',fromSurface:false,captureBeyondViewport:false});await writeEvidence(`${out}/${name}.png`,Buffer.from(frame.data,'base64'));}
 async function click(selector){await b.evaluate(`document.querySelector(${JSON.stringify(selector)})?.scrollIntoView({block:'nearest'})`);await b.click(selector);}
 async function tap(code,key){await b.key(code,key);await b.key(code,key,'keyUp');}
 async function select(selector,value){const index=await b.evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});e.focus();return [...e.options].findIndex(o=>o.value===${JSON.stringify(value)})})()`);assert(index>=0,value);await tap('Home','Home');for(let i=0;i<index;i++)await tap('ArrowDown','ArrowDown');await tap('Enter','Enter');await b.waitFor(`document.querySelector(${JSON.stringify(selector)}).value===${JSON.stringify(value)}`);}
@@ -82,5 +83,5 @@ finally{
    assert.equal(actual,expected,'Browser loaded stale/wrong model '+file);report.modelHashes.push({url:modelUrl,bytes:bytes.length,sha256:actual});
   }
  }catch(error){report.resourceError=error.stack;report.passed=false;process.exitCode=1;}
- report.aircraftRequests=report.responses.filter(r=>/skyline-a330|liveries\/(air-france|cathay|yunji-a330)/.test(r.url));if(report.errors.length||report.aircraftRequests.some(r=>![200,304].includes(r.status)||new URL(r.url).origin!==new URL(url).origin)){report.passed=false;process.exitCode=1;}report.ended=new Date().toISOString();await writeFile(`${out}/${part}-report.json`,JSON.stringify(report,null,2));console.log(JSON.stringify({passed:report.passed,error:report.error,exceptions:report.errors.length,requests:report.aircraftRequests.length}));await b.close();
+ report.aircraftRequests=report.responses.filter(r=>/skyline-a330|liveries\/(air-france|cathay|yunji-a330)/.test(r.url));if(report.errors.length||report.aircraftRequests.some(r=>![200,304].includes(r.status)||new URL(r.url).origin!==new URL(url).origin)){report.passed=false;process.exitCode=1;}report.ended=new Date().toISOString();await writeEvidence(`${out}/${part}-report.json`,JSON.stringify(report,null,2));console.log(JSON.stringify({passed:report.passed,error:report.error,exceptions:report.errors.length,requests:report.aircraftRequests.length}));await b.close();
 }

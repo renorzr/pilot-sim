@@ -1,9 +1,10 @@
 // UI-only evidence. Uses menus, view/language controls and touch; no pose,
 // velocity or result setters. The separate practice flight checks touchdown.
+import {evidenceDirectory, retainEvidence, writeEvidence} from './qa/run.mjs';
 import assert from 'node:assert/strict';
-import {mkdir,writeFile} from 'node:fs/promises';
+import {mkdir} from 'node:fs/promises';
 import {connect} from './cdp.mjs';
-const output=process.env.PILOT_QA_OUTPUT||'qa/us1549-guide',b=await connect(process.argv[2]||'http://127.0.0.1:18097/',1280,720,process.argv[3]||null),report={layouts:[]};
+const output=await evidenceDirectory('check-ditching-guide-ui', 'us1549-guide', {output:process.env.PILOT_QA_OUTPUT}),b=await connect(process.argv[2]||'http://127.0.0.1:18097/',1280,720,process.argv[3]||null),report={layouts:[]};
 await mkdir(output,{recursive:true});
 async function click(selector){await b.evaluate(`document.querySelector(${JSON.stringify(selector)})?.scrollIntoView({block:'nearest'})`);await b.click(selector);}
 async function key(code,key){await b.key(code,key);await b.key(code,key,'keyUp');}
@@ -28,4 +29,4 @@ try{
  await touch();await b.waitFor('window.__flightSim.snapshot().gear');assert.equal(await b.evaluate('document.querySelector("[data-entry-metric=gear] .entry-current").textContent'),'UP');assert.equal((await snapshot()).gearPosition,before.gearPosition);await touch();await b.waitFor('!window.__flightSim.snapshot().gear');report.gearTouch=true;
  await key('KeyR','r');await b.waitFor('!!document.querySelector(".skip-intro")');await click('.skip-intro');await b.waitFor('!!document.querySelector("[data-history-early]")');await click('[data-history-early]');await b.waitFor('!!document.querySelector("[data-history-target]")');await b.evaluate('(()=>{const e=document.querySelector("[data-history-target]");e.value="river";e.dispatchEvent(new Event("change",{bubbles:true}));})()');await b.waitFor('document.querySelector(".ditching-guide")?.dataset.entryPhase==="glide"');if((await snapshot()).playing)await key('KeyP','p');report.glide=await b.evaluate('({phase:document.querySelector(".ditching-guide").dataset.entryPhase,context:document.querySelector(".ditching-guide header").innerText,iasState:document.querySelector("[data-entry-metric=ias]").dataset.state,pitchState:document.querySelector("[data-entry-metric=pitch]").dataset.state})');assert.equal(report.glide.iasState,'neutral');assert.equal(report.glide.pitchState,'neutral');report.passed=true;
 }catch(error){report.error=error.stack;report.failedState=await snapshot().catch(()=>null);process.exitCode=1;}
-report.errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown');if(report.errors.length){report.passed=false;process.exitCode=1;}await writeFile(output+'/guide-ui.json',JSON.stringify(report,null,2));console.log(JSON.stringify({passed:report.passed,error:report.error,layouts:report.layouts.length}));console.log('TARGET',b.target.id);process.exit(process.exitCode||0);
+report.errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown');if(report.errors.length){report.passed=false;process.exitCode=1;}await writeEvidence(output+'/guide-ui.json',JSON.stringify(report,null,2));console.log(JSON.stringify({passed:report.passed,error:report.error,layouts:report.layouts.length}));console.log('TARGET',b.target.id);await retainEvidence({type:'browser-target', id:b.target.id});b.disconnect();

@@ -5,11 +5,12 @@ Mountain elevations derive from cached attributed Mapzen Terrarium z10 tiles;
 Sentinel-2 true-colour is mosaicked at overview resolution for regional coverage.
 No credentials, Esri, runtime map API or optional authoring cache is required to play.
 """
+from qa_sources import batch_path
 import concurrent.futures,hashlib,json,math,pathlib,urllib.parse,urllib.request
 import numpy as np
 from PIL import Image
 ROOT=pathlib.Path(__file__).resolve().parents[1]
-CACHE=ROOT/'qa/sichuan-scenery';CACHE.mkdir(parents=True,exist_ok=True)
+CACHE=batch_path('sichuan-scenery')
 DEST=ROOT/'public/assets/cities/shuangliu';DEST.mkdir(parents=True,exist_ok=True)
 source=json.loads((ROOT/'game/src/airports/data/shuangliu.json').read_text());rw=next(r for r in source['runways'] if any(e['id']=='02R' for e in r['ends']));a=next(e for e in rw['ends'] if e['id']=='02R');b=next(e for e in rw['ends'] if e['id']!='02R');R=6378137;east=R*math.pi/180*math.cos(math.radians(a['latitude']));north=R*math.pi/180;angle=math.atan2((b['longitude']-a['longitude'])*east,(b['latitude']-a['latitude'])*north);co,si=math.cos(angle),math.sin(angle)
 def geo(x,z):return a['longitude']+(x*co-z*si)/east,a['latitude']+(-x*si-z*co)/north
@@ -21,7 +22,7 @@ def mountain_patch():
  mosaic=np.zeros(((maxy-miny+1)*256,(maxx-minx+1)*256),dtype=np.float32);records=[]
  for ty in range(miny,maxy+1):
   for tx in range(minx,maxx+1):
-   path=ROOT/f'qa/8633/source/dem/10/{tx}/{ty}.png'
+   path=CACHE / f'dem/10/{tx}/{ty}.png'
    if not path.exists():
     path.parent.mkdir(parents=True,exist_ok=True)
     with urllib.request.urlopen(f'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/10/{tx}/{ty}.png',timeout=60)as r:path.write_bytes(r.read())

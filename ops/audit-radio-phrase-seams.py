@@ -1,6 +1,7 @@
 """Offline ASR spot check of assembled default transmissions, not flight evidence.
 Checks every airport and voice, preserving the original take on unclear cases.
 """
+from qa_sources import batch_path
 import difflib,hashlib,json,pathlib,re,subprocess
 import numpy as np
 from faster_whisper import WhisperModel
@@ -24,7 +25,7 @@ for airportIndex,airport in enumerate(['lga','jfk','lax','daxing','xiaoshan','ch
    if best['retainedWhole']:
     p['parts']=[];p['duration']=p['source']['duration'];p.pop('fallback',None);changed+=1
    print(key,round(best['coverage'],3),'WHOLE'if best['retainedWhole']else'PASS',flush=True)
-(ROOT/'qa/radio-production/seam-audit.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
+(batch_path('radio-production') / 'seam-audit.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
 if changed:
  pack.pop('fingerprint',None);pack['fingerprint']=hashlib.sha256(json.dumps(pack,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()).hexdigest();FILE.write_text(json.dumps(pack,ensure_ascii=False,indent=2)+'\n')
 print('AUDIT',len(report),'assembled transmissions;',changed,'unclear cases retained as complete original takes',flush=True)

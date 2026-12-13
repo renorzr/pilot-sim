@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Offline authoring topology gate. Requires the pinned build's terrain-grid QA
 input and numerical numpy/shapely environment, not required in browser builds."""
+from qa_sources import batch_path
 import gzip,json,math,pathlib
 import numpy as np
 from shapely.geometry import LineString
@@ -9,7 +10,7 @@ ROOT=pathlib.Path(__file__).resolve().parents[1];results=[]
 for era,id in [('modern-v2','hongkong'),('2010-v2','hongkong-2010-v1')]:
     m=json.loads((ROOT/f'ops/assets/hongkong/resources/{era}-terrain.json').read_text());raw=gzip.decompress((ROOT/'ops/assets/hongkong/resources'/m['file']).read_bytes());p=np.frombuffer(raw,dtype='<i4',offset=12,count=m['vertices']*3).reshape(-1,3)/100;idx=np.cumsum(np.frombuffer(raw,dtype='<i4',offset=12+m['vertices']*12)).reshape(-1,3)
     tri=p[idx];normals=np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0]);deg=int(np.count_nonzero(np.linalg.norm(normals,axis=1)<.00001));down=int(np.count_nonzero(normals[:,1]<0));dupes=len(idx)-len(np.unique(np.sort(idx,axis=1),axis=0));edges=np.sort(np.concatenate([idx[:,[0,1]],idx[:,[1,2]],idx[:,[2,0]]]),axis=1);u,c=np.unique(edges,axis=0,return_counts=True);nonmanifold=int(np.count_nonzero(c>2));mid=p[u[c==1]].mean(axis=1)
-    d=json.loads((ROOT/f'qa/hongkong/terrain-grid-{id}.json').read_text());M=6378137*math.pi/180;scale=M*math.cos(d['origin']['latitude']*math.pi/180);co=math.cos(d['heading']*math.pi/180);si=math.sin(d['heading']*math.pi/180)
+    d=json.loads((batch_path('hongkong') / f'terrain-grid-{id}.json').read_text());M=6378137*math.pi/180;scale=M*math.cos(d['origin']['latitude']*math.pi/180);co=math.cos(d['heading']*math.pi/180);si=math.sin(d['heading']*math.pi/180)
     def project(p):
         a=(p[0]-d['origin']['longitude'])*scale;b=(p[1]-d['origin']['latitude'])*M;return(a*co-b*si,-(a*si+b*co))
     segments=[]
@@ -29,4 +30,4 @@ for era,id in [('modern-v2','hongkong'),('2010-v2','hongkong-2010-v1')]:
     internal=len(unmatched)
     result={'layout':era,'meshSha256':m['sha256'],'triangles':len(idx),'degenerateFaces':deg,'downwardFaces':down,'duplicateFaces':dupes,'nonmanifoldEdges':nonmanifold,'internalOpenEdges':internal,'quantizedCollinearEdgeJunctions':len(internal_indices)-internal,'boundaryEdges':len(mid),'boundaryToleranceM':.1,'geometricSeamToleranceM':tolerance};results.append(result);print(json.dumps(result),flush=True)
     assert not(deg or down or dupes or nonmanifold or internal),result
-(ROOT/'qa/hongkong/topology-v2.json').write_text(json.dumps(results,indent=2)+'\n')
+(batch_path('hongkong') / 'topology-v2.json').write_text(json.dumps(results,indent=2)+'\n')

@@ -1,7 +1,9 @@
+import {evidenceDirectory, writeEvidence} from './qa/run.mjs';
 import {chooseAirportPractice} from './airport-selection.mjs';
 import assert from 'node:assert/strict';
-import {writeFile}from 'node:fs/promises';
+
 import {connect}from './cdp.mjs';
+const evidence = await evidenceDirectory('check-kansai-city-cache', 'check-kansai-city-cache');
 const url=process.argv[2]||'http://127.0.0.1:18082/',report={};let b;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function click(selector){await b.evaluate(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({block:'nearest'})`);await b.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');const p=await b.evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)}),r=e.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}})()`);await b.send('Input.dispatchMouseEvent',{type:'mouseMoved',...p});await sleep(250);await b.click(selector);await b.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');}
@@ -25,10 +27,10 @@ async function airport(id){
  return result;
 }
 try{
- await open();report.cold=await airport('kansai');assert.equal(report.cold.city.sourceCacheHit,false);assert(report.cold.city.urbanStats.builtTiles>100);assert(report.cold.city.persistentCache.writes>1000);assert(report.cold.largeRequests.length>0);await b.screenshot('qa/kansai-cache-cold-en.png');console.log('Cold Kansai saved',report.cold.elapsedMs,'ms',report.cold.city.persistentCache);await b.close();b=null;
+ await open();report.cold=await airport('kansai');assert.equal(report.cold.city.sourceCacheHit,false);assert(report.cold.city.urbanStats.builtTiles>100);assert(report.cold.city.persistentCache.writes>1000);assert(report.cold.largeRequests.length>0);await b.screenshot(`${evidence}/kansai-cache-cold-en.png`);console.log('Cold Kansai saved',report.cold.elapsedMs,'ms',report.cold.city.persistentCache);await b.close();b=null;
  // New page, disabled HTTP cache and blocked large files: persistence is the
  // only source of decoded buildings, model arrays and previously used images.
- await open({block:true});report.warm=await airport('kansai');assert(report.warm.city.sourceCacheHit);assert.equal(report.warm.city.urbanStats.builtTiles,0);assert(report.warm.city.urbanStats.restoredTiles>100);assert.equal(report.warm.largeRequests.length,0);assert(!report.warm.phases.some(s=>['download','decompress','decode'].includes(s)));assert(report.warm.phases.includes('cache'));await click('.language-switch');await b.screenshot('qa/kansai-cache-warm-zh.png');console.log('Warm Kansai restored',report.warm.elapsedMs,'ms',report.warm.city.urbanStats.restoredTiles,'models');
+ await open({block:true});report.warm=await airport('kansai');assert(report.warm.city.sourceCacheHit);assert.equal(report.warm.city.urbanStats.builtTiles,0);assert(report.warm.city.urbanStats.restoredTiles>100);assert.equal(report.warm.largeRequests.length,0);assert(!report.warm.phases.some(s=>['download','decompress','decode'].includes(s)));assert(report.warm.phases.includes('cache'));await click('.language-switch');await b.screenshot(`${evidence}/kansai-cache-warm-zh.png`);console.log('Warm Kansai restored',report.warm.elapsedMs,'ms',report.warm.city.urbanStats.restoredTiles,'models');
  report.partialWrites=await b.evaluate(`(async()=>{
   const {createCityPersistentCache}=await import('http://127.0.0.1:18083/src/airports/city-persistent-cache.js'),arrays={bytes:new Uint8Array(4*1024*1024+17)},storage={estimate:async()=>({quota:1024**3,usage:0})},original=IDBObjectStore.prototype.put;let writes=0;
   try{IDBObjectStore.prototype.put=function(value,...args){if(value.airport==='qa-quota'&&++writes===2)throw new DOMException('Test quota','QuotaExceededError');return original.call(this,value,...args)};const c=createCityPersistentCache('qa-quota',{storage});const saved=await c.putArrays('qa-quota','decoded',arrays);const loaded=await c.getArrays('qa-quota','decoded');if(saved||loaded!==null||!c.stats().writeFailure)throw Error('Partial quota save published');}finally{IDBObjectStore.prototype.put=original;}
@@ -40,5 +42,5 @@ try{
  report.repaired=await airport('kansai');assert(report.repaired.city.sourceCacheHit);assert.equal(report.repaired.city.urbanStats.builtTiles,1);assert(report.repaired.city.urbanStats.restoredTiles>100);console.log('Corrupt model rebuilt independently');await b.close();b=null;
  // A fresh page whose storage API is denied must still load the real city.
  await open({deny:true});report.denied=await airport('changi');assert.equal(report.denied.city.sourceCacheHit,false);assert.equal(report.denied.city.persistentCache.available,false);assert(report.denied.city.urbanStats.builtTiles>0);console.log('Denied storage fell back to normal loading');report.passed=true;
-}catch(e){report.failure=e.message;if(b)await b.screenshot('qa/kansai-cache-failure.png').catch(()=>{});throw e;}
-finally{await writeFile('qa/kansai-persistent-cache-browser.json',JSON.stringify(report,null,2));if(b)await b.close();}
+}catch(e){report.failure=e.message;if(b)await b.screenshot(`${evidence}/kansai-cache-failure.png`).catch(()=>{});throw e;}
+finally{await writeEvidence(`${evidence}/kansai-persistent-cache-browser.json`,JSON.stringify(report,null,2));if(b)await b.close();}

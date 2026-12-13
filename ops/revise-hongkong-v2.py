@@ -5,6 +5,7 @@ Keep v1 byte-for-byte. Numerical SRTM HGT inputs replace the colour-encoded
 Terrarium composite. OSM may corroborate unchanged natural uplands, never the
 historical airport, Tung Chung shoreline, reclamation or engineering lowlands.
 """
+from qa_sources import batch_path
 import argparse, base64, concurrent.futures, copy, gzip, hashlib, json, math, pathlib, urllib.request
 import numpy as np
 from PIL import Image
@@ -209,4 +210,4 @@ def build(cache):
     (SOURCE/'source-lock.json').write_bytes(encode(previous_lock))
     print(json.dumps({'elevationInputs':len(records),'nodata':nodata,'coast':diagnostics,'baseHash':new_patch['baseHash']},indent=2))
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('--cache',type=pathlib.Path,default=ROOT/'qa/hongkong/sources');parser.add_argument('--replace-unpublished-draft',action='store_true');args=parser.parse_args();REPLACE_DRAFT=args.replace_unpublished_draft;build(args.cache)
+    parser=argparse.ArgumentParser();parser.add_argument('--cache',help='cache path inside the active QA batch');parser.add_argument('--replace-unpublished-draft',action='store_true');args=parser.parse_args();REPLACE_DRAFT=args.replace_unpublished_draft;build(batch_path(args.cache or 'hongkong/sources'))

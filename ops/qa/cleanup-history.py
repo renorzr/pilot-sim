@@ -150,6 +150,13 @@ def main():
     entries = review['approved']
     if len({entry['path'] for entry in entries}) != len(entries):
         parser.error('Repeated approval paths')
+    tracked = {
+        os.fsdecode(path.removeprefix(b'qa/'))
+        for path in subprocess.check_output(
+            ['git', '-C', root, 'ls-files', '-z', '--', 'qa/']).split(b'\0')
+        if path
+    }
+    protected = [*protected, *tracked]
     if args.apply and (reference := process_reference(root)):
         parser.error(reference)
 

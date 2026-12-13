@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import stat
 import tarfile
 import tempfile
 
@@ -18,16 +19,23 @@ def batch_path(name):
     if not value:
         raise SystemExit('Run this tool through node ops/qa/run.mjs run -- <command>')
     batch = Path(value)
-    expected = os.environ.get('WORKBENCH_SOURCE_DIR') or os.environ.get('GITHUB_WORKSPACE')
+    expected = [os.environ[key] for key in ('WORKBENCH_SOURCE_DIR', 'GITHUB_WORKSPACE')
+                if os.environ.get(key)]
     if (batch.parent != ROOT / 'qa/runs' or batch.resolve() != batch
-            or (expected and Path(expected).resolve() != ROOT)
+            or any(Path(checkout).resolve() != ROOT for checkout in expected)
             or not Path.cwd().resolve().is_relative_to(ROOT)):
         raise ValueError('QA output is outside this checkout')
-    record = json.loads((batch / 'run.json').read_text())
-    if record['workspace'] != str(ROOT) or record['id'] != batch.name or record['status'] != 'running':
+    with os.fdopen(os.open(batch / 'run.json', os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)) as handle:
+        info = os.fstat(handle.fileno())
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > 32 * 1024 * 1024:
+            raise ValueError('Invalid QA batch manifest')
+        record = json.load(handle)
+    if (record['version'] != 1 or record['workspace'] != str(ROOT)
+            or record['id'] != batch.name or record['status'] != 'running'):
         raise ValueError('QA batch has no active manifest')
     destination = batch / name
-    if destination.resolve() != destination or not destination.is_relative_to(batch):
+    if (destination.resolve() != destination or not destination.is_relative_to(batch)
+            or destination.is_relative_to(batch / 'run.json')):
         raise ValueError('Invalid batch output path')
     destination.mkdir(parents=True, exist_ok=True)
     return destination

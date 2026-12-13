@@ -1,8 +1,9 @@
 // Read-only observations and real UI input against a stable static build.
-import assert from 'node:assert/strict';import {mkdir,writeFile} from 'node:fs/promises';
+import {evidenceDirectory, writeEvidence} from './qa/run.mjs';
+import assert from 'node:assert/strict';import {mkdir} from 'node:fs/promises';
 import {connect} from './cdp.mjs';
 import {createVisibleRecoveryPilot,visibleObservation} from '../game/tests/helpers/af447-visible-pilot.mjs';
-const url=process.argv[2],out=process.env.PILOT_QA_OUTPUT||'qa/af447/presentation';await mkdir(out,{recursive:true});
+const url=process.argv[2],out=await evidenceDirectory('check-af447-presentation', 'af447/presentation', {output:process.env.PILOT_QA_OUTPUT});await mkdir(out,{recursive:true});
 const b=await connect('about:blank',844,390),report={url};await b.send('Network.enable');
 const snap=()=>b.evaluate('window.__flightSim.snapshot()');
 async function click(selector){await b.evaluate(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({block:'nearest'})`);await b.click(selector);}
@@ -29,7 +30,7 @@ try{
  report.delayed={delay:60,trace:[]};
  while(Date.now()-started<240000){
   const state=await snap();if(state.result){report.delayed.result=state.result;report.delayed.damage=state.flightEnvelope.damage;break;}
-  if(state.time-last>=2){last=state.time;report.delayed.trace.push({time:state.time,y:state.y,alpha:state.airData.alpha,ias:state.airData.ias,warning:state.stallWarning,damage:state.flightEnvelope.damage.structure});await writeFile(out+'/partial.json',JSON.stringify(report,null,2));}
+  if(state.time-last>=2){last=state.time;report.delayed.trace.push({time:state.time,y:state.y,alpha:state.airData.alpha,ias:state.airData.ias,warning:state.stallWarning,damage:state.flightEnvelope.damage.structure});await writeEvidence(out+'/partial.json',JSON.stringify(report,null,2));}
   const u=state.time<60?{stick:{pitch:.12,roll:0},throttle:0}:pilot(visibleObservation(state));
   const x=pad.x+pad.w*(u.stick.roll+1)/2,y=pad.y+pad.h*(u.stick.pitch+1)/2;await b.send('Input.dispatchMouseEvent',{type:first?'mousePressed':'mouseMoved',x,y,button:'left',buttons:1,clickCount:first?1:0});first=false;
   if(thrust!==u.throttle){if(thrust)await b.key(thrust>0?'KeyW':'KeyS',thrust>0?'w':'s','keyUp');thrust=u.throttle;if(thrust)await b.key(thrust>0?'KeyW':'KeyS',thrust>0?'w':'s');}
@@ -45,4 +46,4 @@ try{
 }catch(error){report.error=error.stack;report.state=await snap().catch(()=>null);await b.screenshot(out+'/failure.png').catch(()=>{});process.exitCode=1;}
 report.errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||e.method==='Log.entryAdded'&&e.params.entry.level==='error');if(report.errors.length){report.passed=false;process.exitCode=1;}
 report.responses=b.events.filter(e=>e.method==='Network.responseReceived').map(e=>({url:e.params.response.url,status:e.params.response.status,mime:e.params.response.mimeType}));
-await writeFile(out+'/report.json',JSON.stringify(report,null,2));console.log(JSON.stringify({passed:report.passed,error:report.error,errors:report.errors.length}));await b.close();
+await writeEvidence(out+'/report.json',JSON.stringify(report,null,2));console.log(JSON.stringify({passed:report.passed,error:report.error,errors:report.errors.length}));await b.close();

@@ -79,6 +79,26 @@
       "from": "qa/testing/runs and fixed Hong Kong and runway-contact evidence paths",
       "to": "qa/runs/<runId>",
       "kind": "generated evidence during operation"
+    },
+    {
+      "from": "Legacy browser evidence paths and generated game/qa/*.html",
+      "to": "qa/runs/<runId> and game/tests/fixtures/browser/",
+      "kind": "batch-local evidence and tracked Vite fixture inputs"
+    },
+    {
+      "from": "qa/asset-cache (Workbench build recipe)",
+      "to": "qa/runs/<runId>/asset-cache",
+      "kind": "rebuildable build-batch cache"
+    },
+    {
+      "from": "docs/testing/coverage-map.json (audit output)",
+      "to": "qa/runs/<runId>/coverage-map.json",
+      "kind": "reproducible report from two fixed historical revisions"
+    },
+    {
+      "from": "Fixed Hong Kong terrain and radio authoring staging paths",
+      "to": "qa/runs/<runId>",
+      "kind": "batch-local intermediates"
     }
   ],
   "retainedUntilReviewed": [

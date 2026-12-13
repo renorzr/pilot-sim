@@ -1,9 +1,10 @@
 """Original bilingual successful-ditching rescue scene, baked at normal speed."""
+from qa_sources import batch_path
 import asyncio,hashlib,json,math,pathlib,subprocess,wave
 import edge_tts
 import numpy as np
 ROOT=pathlib.Path(__file__).resolve().parents[1]
-STAGE=ROOT/'qa/history-rescue/audio';STAGE.mkdir(parents=True,exist_ok=True)
+STAGE=batch_path('history-rescue/audio')
 MANIFEST=ROOT/'game/src/history/rescue-assets.json';RATE=24000;PROFILE='water-rescue-v1'
 def digest(v):return hashlib.sha256(json.dumps(v,ensure_ascii=False,sort_keys=True).encode()).hexdigest()
 def publish(path,ident):

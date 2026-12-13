@@ -1,6 +1,8 @@
+import {evidenceDirectory, writeEvidence} from './qa/run.mjs';
 import assert from 'node:assert/strict';
-import {writeFile} from 'node:fs/promises';
+
 import {connect} from './cdp.mjs';
+const evidence = await evidenceDirectory('check-pitch', 'check-pitch');
 const url=process.argv[2]||'http://127.0.0.1:18083/';
 const b=await connect(url,1280,800),samples={};
 const snap=()=>b.evaluate('window.__flightSim.snapshot()');
@@ -49,9 +51,9 @@ try{
   await b.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await centred();
   await b.click('.toolbar-actions button[aria-label="操作说明"]');
   assert(await b.evaluate('document.querySelector(".help-panel").textContent.includes("前推压头 / 后拉抬头")'));
-  await b.screenshot('qa/pitch-direction.png');
+  await b.screenshot(`${evidence}/pitch-direction.png`);
   const errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||(e.method==='Log.entryAdded'&&e.params.entry.level==='error'));
   assert.deepEqual(errors,[]);
-  await writeFile('qa/pitch-direction.json',JSON.stringify({url,viewport:{width:1280,height:800},samples,errors},null,2));
+  await writeEvidence(`${evidence}/pitch-direction.json`,JSON.stringify({url,viewport:{width:1280,height:800},samples,errors},null,2));
   console.log('Forward/back mapping verified for keyboard, mouse, touch, buttons, indicator and help.');
 }finally{await b.close();}

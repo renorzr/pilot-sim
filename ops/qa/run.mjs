@@ -11,6 +11,8 @@ const runIdPattern = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,99}$/;
 const workbenchPath = /\/workspaces\/[a-f0-9-]{36}\/([a-f0-9-]{36})(?:-integration-[a-f0-9-]{36})?$/;
 const git = (root, ...args) => execFileSync('git', ['-C', root, ...args], {encoding: 'utf8'}).trim();
 const within = (path, root) => path === root || path.startsWith(root + sep);
+const ticketFor = root => root.match(workbenchPath)?.[1] ?? null;
+const referencePattern = /^\.retain-[a-f0-9-]{36}\.json$/;
 const mountPaths = async () => (await readFile('/proc/self/mountinfo', 'utf8')).split('\n')
   .filter(Boolean).map(line => line.split(' ')[4].replace(/\\([0-7]{3})/g, (_, n) => String.fromCharCode(parseInt(n, 8))));
 
@@ -28,6 +30,9 @@ async function assertInvocation(root) {
     if (await realpath(expected) !== root) throw new Error('QA script belongs to another checkout');
   }
   if (!within(await realpath(process.cwd()), root)) throw new Error('Invoke the QA script from its own checkout');
+  if (WORKBENCH_TICKET_ID && ticketFor(root) && WORKBENCH_TICKET_ID !== ticketFor(root)) {
+    throw new Error('QA checkout belongs to another Ticket');
+  }
   if (WORKBENCH_TICKET_ID && !WORKBENCH_SOURCE_DIR && (await lstat(join(root, '.git'))).isDirectory()) {
     throw new Error('Use the Ticket checkout for Workbench QA');
   }
@@ -106,7 +111,7 @@ export async function startRun({root = projectRoot, output, kind, inputs = [], r
   await mkdir(directory, {mode: 0o700});
   const manifest = {
     version: policy.version, id, workspace: root,
-    ticket: process.env.WORKBENCH_TICKET_ID || root.match(workbenchPath)?.[1] || null,
+    ticket: ticketFor(root) || process.env.WORKBENCH_TICKET_ID || null,
     commit: git(root, 'rev-parse', 'HEAD'), kind, inputs, retain,
     startedAt: new Date().toISOString(), status: 'running'
   };
@@ -120,8 +125,15 @@ export async function startRun({root = projectRoot, output, kind, inputs = [], r
       await runsRoot(root);
       await ensureDirectory(directory, dev);
       const files = await inventory(directory, dev);
+      const references = [...manifest.retain];
+      for (const file of files) {
+        if (referencePattern.test(file.path)) {
+          if (file.type !== 'file' || file.bytes > 4096) throw new Error('Invalid QA retention reference');
+          references.push(JSON.parse(await readFile(join(directory, file.path), 'utf8')));
+        }
+      }
       const temp = join(directory, '.run-' + randomUUID());
-      await writeFile(temp, serialize({...manifest, status, files, finishedAt: new Date().toISOString()}),
+      await writeFile(temp, serialize({...manifest, status, files, retain: references, finishedAt: new Date().toISOString()}),
         {flag: 'wx', mode: 0o600});
       await rename(temp, path);
     }
@@ -151,11 +163,13 @@ export async function inspectRuns(root) {
         await ensureDirectory(path, dev);
         const record = await readManifest(path);
         if (record.version !== policy.version || record.workspace !== root || record.id !== name ||
+            (ticketFor(root) && record.ticket !== ticketFor(root)) ||
             !/^[a-f0-9]{40,64}$/.test(record.commit) || !Array.isArray(record.inputs) ||
             !Array.isArray(record.retain)) throw new Error('Invalid run manifest or workspace ownership');
         if (!policy.terminalStatuses.includes(record.status)) throw new Error('Run is unfinished');
         if (record.retain.length) throw new Error('Run has retained evidence or preview references');
         const actual = await inventory(path, dev);
+        if (actual.some(file => referencePattern.test(file.path))) throw new Error('Run has retained evidence or preview references');
         if (JSON.stringify(actual) !== JSON.stringify(record.files)) throw new Error('Run files changed or are unregistered');
         runs.push({id: name, allocatedBytes: actual.reduce((sum, file) => sum + file.allocatedBytes, 0)});
       } catch (error) {
@@ -184,18 +198,21 @@ export async function batchOutput(root, path = '') {
   }
   await ensureDirectory(directory, dev);
   const manifest = await readManifest(directory);
-  if (manifest.workspace !== root || manifest.id !== basename(directory) || manifest.status !== 'running') {
+  if (manifest.version !== policy.version || manifest.workspace !== root ||
+      manifest.id !== basename(directory) || manifest.status !== 'running') {
     throw new Error('QA batch has no active manifest');
   }
   const destination = resolve(directory, path);
   if (!within(destination, directory)) throw new Error('QA output escapes the batch');
+  if (within(destination, join(directory, policy.manifest))) throw new Error('QA manifest is reserved');
   for (let parent = destination; parent !== directory; parent = dirname(parent)) {
     const info = await lstat(parent).catch(error => {
       if (error.code !== 'ENOENT') throw error;
       return null;
     });
-    if (info && (info.isSymbolicLink() || info.dev !== dev || await realpath(parent) !== parent)) {
-      throw new Error('QA output traverses a link or mounted directory');
+    if (info && (info.dev !== dev || (!info.isDirectory() && (!info.isFile() || info.nlink !== 1)) ||
+        await realpath(parent) !== parent)) {
+      throw new Error('QA output traverses a link, mounted directory or special entry');
     }
   }
   return destination;
@@ -242,15 +259,34 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   });
 }
 
+let standaloneRun;
+
+export async function finishEvidence(code = process.exitCode) {
+  if (!standaloneRun) return;
+  const run = standaloneRun;
+  standaloneRun = undefined;
+  await run.finish(code ? 'failed' : 'passed');
+}
+
+export async function retainEvidence(reference) {
+  const path = await batchOutput(projectRoot, '.retain-' + randomUUID() + '.json');
+  await writeFile(path, JSON.stringify(reference) + '\n', {flag:'wx', mode:0o600});
+}
+
+export async function writeEvidence(path, data, options) {
+  await writeFile(await batchOutput(projectRoot, path), data, options);
+}
+
 // Standalone evidence producers open their own run. When called by the check
 // runner or QA wrapper, they inherit its already allocated batch.
-export async function evidenceDirectory(kind, path = '', {resume} = {}) {
+export async function evidenceDirectory(kind, path = '', {resume, output, retain = []} = {}) {
   if (!process.env.PILOT_QA_RUN_DIR) {
-    const run = await startRun({kind, inputs: resume ? [{type: 'checkpoint', path: resume}] : []});
+    const run = await startRun({kind, retain, inputs: resume ? [{type: 'checkpoint', path: resume}] : []});
+    standaloneRun = run;
     console.log('QA batch:', run.directory);
     process.once('beforeExit', async code => {
       try {
-        await run.finish(code ? 'failed' : 'passed');
+        await finishEvidence(code);
       } catch (error) {
         console.error(error);
         process.exitCode = 1;
@@ -258,7 +294,7 @@ export async function evidenceDirectory(kind, path = '', {resume} = {}) {
     });
     process.env.PILOT_QA_RUN_DIR = run.directory;
   }
-  const directory = await batchOutput(projectRoot, path);
+  const directory = await batchOutput(projectRoot, output || path);
   await mkdir(directory, {recursive: true, mode: 0o700});
   if (await realpath(directory) !== directory) throw new Error('Evidence directory traverses a link');
   return directory;

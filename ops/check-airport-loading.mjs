@@ -1,8 +1,10 @@
+import {evidenceDirectory, writeEvidence} from './qa/run.mjs';
 import {chooseAirportPractice} from './airport-selection.mjs';
 // Actual UI and network throttling; never changes flight state through debug APIs.
 import assert from 'node:assert/strict';
-import {writeFile}from 'node:fs/promises';
+
 import {connect}from './cdp.mjs';
+const evidence = await evidenceDirectory('check-airport-loading', 'check-airport-loading');
 const url=process.argv[2]||'http://127.0.0.1:18082/',b=await connect(url,1280,800),report={};
 const settle=()=>b.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');
 async function click(selector){await b.evaluate(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({block:'nearest'})`);await settle();await b.send('Input.dispatchMouseEvent',{type:'mouseMoved',...await b.evaluate(`(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}})()`)});await new Promise(r=>setTimeout(r,250));await b.click(selector);await settle();}
@@ -20,7 +22,7 @@ try{
  await choose('jfk-takeoff');
  await b.waitFor('document.querySelector(".airport-loading")?.dataset.loadingStage==="download"',120000);
  assert(await b.evaluate('document.querySelector(".flight-card .primary-button").disabled'));
- await b.screenshot('qa/airport-loading-download-en.png');await click('.language-switch');await b.screenshot('qa/airport-loading-download-zh.png');await click('.language-switch');
+ await b.screenshot(`${evidence}/airport-loading-download-en.png`);await click('.language-switch');await b.screenshot(`${evidence}/airport-loading-download-zh.png`);await click('.language-switch');
  await b.waitFor('!!document.querySelector(".flight-card .primary-button")&&!document.querySelector(".flight-card .primary-button").disabled',180000);
  assert.equal(await b.evaluate('!!document.querySelector(".airport-loading")'),false);
  report.jfk=await b.evaluate('window.__loadingSamples.filter(s=>s.airport==="jfk")');
@@ -41,8 +43,8 @@ try{
  report.errorsBeforeFailure=errors();assert.deepEqual(report.errorsBeforeFailure,[]);
  // A real blocked transfer surfaces an error and keeps Start disabled.
  await b.send('Network.setBlockedURLs',{urls:['https://*','*assets/cities/changi/buildings-v1.bin.gz*']});await choose('changi-takeoff');await b.waitFor('document.querySelector(".flight-card h1")?.textContent.includes("temporarily")||document.querySelector(".flight-card")?.getAttribute("aria-label")==="Load failed"',90000);
- report.failure=await b.evaluate('({text:document.querySelector(".flight-card").innerText,disabled:document.querySelector(".flight-card .primary-button").disabled,bar:!!document.querySelector(".airport-loading")})');assert(report.failure.disabled&&!report.failure.bar);await b.screenshot('qa/airport-loading-error-en.png');
+ report.failure=await b.evaluate('({text:document.querySelector(".flight-card").innerText,disabled:document.querySelector(".flight-card .primary-button").disabled,bar:!!document.querySelector(".airport-loading")})');assert(report.failure.disabled&&!report.failure.bar);await b.screenshot(`${evidence}/airport-loading-error-en.png`);
  console.log('Airport reset, stale-load cancellation and failure gating passed');
  report.passed=true;
-}catch(e){report.failureMessage=e.message;await b.screenshot('qa/airport-loading-failure.png').catch(()=>{});throw e;}
-finally{report.samples=await b.evaluate('window.__loadingSamples').catch(()=>[]);report.browserErrors=errors();await writeFile('qa/airport-loading-browser.json',JSON.stringify(report,null,2));await b.close();}
+}catch(e){report.failureMessage=e.message;await b.screenshot(`${evidence}/airport-loading-failure.png`).catch(()=>{});throw e;}
+finally{report.samples=await b.evaluate('window.__loadingSamples').catch(()=>[]);report.browserErrors=errors();await writeEvidence(`${evidence}/airport-loading-browser.json`,JSON.stringify(report,null,2));await b.close();}

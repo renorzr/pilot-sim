@@ -1,9 +1,10 @@
 // Native UI/media check: actual tab switches, no simulated visibility or poses.
+import {evidenceDirectory, writeEvidence} from './qa/run.mjs';
 import assert from 'node:assert/strict';
-import {mkdir,writeFile} from 'node:fs/promises';
+import {mkdir} from 'node:fs/promises';
 import {connect} from './cdp.mjs';
 import {chooseAirportPractice} from './airport-selection.mjs';
-const directory=process.env.PILOT_BACKGROUND_AUDIO_REPORT||'qa/background-audio',url=process.argv[2]||'https://flight.awsdev.renorzr.top/';
+const directory=await evidenceDirectory('check-background-audio', 'background-audio', {output:process.env.PILOT_BACKGROUND_AUDIO_REPORT}),url=process.argv[2]||'https://flight.awsdev.renorzr.top/';
 await mkdir(directory,{recursive:true});
 const b=await connect(url,960,600);let other=null;const report={url,actualTabSwitches:true};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -32,4 +33,4 @@ try{
  const radioProbe=b.evaluate(`(async()=>{const samples=[],end=performance.now()+45000;while(performance.now()<end){const s=window.__flightSim.snapshot(),a=window.__flightSim.audioStats();if(document.hidden&&s.playing&&s.radio?.active&&a.radioReadyState>=2&&!a.radioPaused){const next={hidden:document.hidden,id:s.radio.active.id,src:a.radioSrc,time:a.radioTime,rms:a.radioSignalRms,context:a.contextState},previous=samples.find(p=>p.id===next.id&&p.src===next.src&&next.time>p.time+.3);samples.push(next);if(previous&&samples.some(p=>p.rms>.00001))return samples;}await new Promise(r=>setTimeout(r,100));}throw Error('No advancing native radio while truly hidden');})()`).then(value=>({value}),error=>({error:error.message}));
  await b.click('.flight-card .primary-button');await hide();const observed=await radioProbe;assert(!observed.error,observed.error);report.radioSamples=observed.value;assert(report.radioSamples.length>=2);assert(report.radioSamples.every(p=>p.hidden&&p.context==='running'));await foreground();report.radioReturned=await sample();const last=report.radioSamples.at(-1);if(report.radioReturned.radio?.id===last.id)assert(report.radioReturned.audio.radioTime>=last.time);
  await b.click('.pause-button');await b.screenshot(directory+'/native-game.png');report.errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||e.method==='Log.entryAdded'&&e.params.entry.level==='error');assert.deepEqual(report.errors,[]);console.log('PASS: true hidden-tab intro/engine/radio playback, cursor continuity, manual pause and mute');
-}catch(error){report.failure=error.message;report.last=await sample().catch(()=>null);report.errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||e.method==='Log.entryAdded'&&e.params.entry.level==='error');await b.screenshot(directory+'/failure.png').catch(()=>{});throw error;}finally{await writeFile(directory+'/report.json',JSON.stringify(report,null,2));if(other)await other.close().catch(()=>{});await b.close();}
+}catch(error){report.failure=error.message;report.last=await sample().catch(()=>null);report.errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||e.method==='Log.entryAdded'&&e.params.entry.level==='error');await b.screenshot(directory+'/failure.png').catch(()=>{});throw error;}finally{await writeEvidence(directory+'/report.json',JSON.stringify(report,null,2));if(other)await other.close().catch(()=>{});await b.close();}

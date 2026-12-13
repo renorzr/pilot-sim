@@ -11,12 +11,13 @@
 | 调用位置 | 输出位置 |
 | --- | --- |
 | 普通 Ticket 和集成验证 | 从所用检出调用 `npm --prefix game run test:impact` 或 `node ops/run-checks.mjs`，报告在该检出的 `qa/runs/<runId>/` |
-| Workbench 构建 | Backend 从 `WORKBENCH_SOURCE_DIR` 执行固定源码配方，构建报告在该检出的批次目录，发布产物由冻结部署管理 |
+| Workbench 构建 | Backend 从 `WORKBENCH_SOURCE_DIR` 执行固定源码配方，素材缓存和站点检查报告分别写入该检出的批次，发布产物由冻结部署管理 |
 | GitHub Actions | 从 CI 检出生成报告，现有上传步骤归档 `qa/runs/` |
 | 手动检查 | 在任务检出调用对应入口。运行路径以脚本所在的 Git 根为准，启动目录和显式输出路径也须归属同一检出 |
 
-`ops/run-checks.mjs` 为每次调用分配独立目录。香港和跑道接触浏览器检查
-也使用批次目录。使用 Web 预览或需要保留证据时，通过包装入口附带引用。
+`ops/run-checks.mjs` 为每次调用分配独立目录。迁移后的浏览器检查会输出批次位置，
+并在批次内保存截图和报告。供 Vite 开发服务器加载的 HTML 夹具位于
+`game/tests/fixtures/browser/`。使用 Web 预览或需要保留证据时，通过包装入口附带引用。
 
 ```sh
 node ops/qa/run.mjs run --retain preview:my-review -- node ops/check-hongkong-menu-ui.mjs http://127.0.0.1:18941/
@@ -29,11 +30,14 @@ node ops/qa/probe-us1549-return.mjs LGA-22 4500
 从旧批次读取检查点，结果写入新批次。香港的原有 CDP target 参数和跑道接触的
 `--resume` 还需要 `PILOT_QA_RESUME_RUN` 指向当前检出内的旧批次 ID。
 香港图集编译使用 `node ops/build-hongkong-gallery.mjs <runId>`。
+迁移后的 `PILOT_*_QA_OUTPUT` 参数接收批次内的路径。保留供续跑的 CDP 标签页时，
+批次保存该标签页的引用。长期证据应转存到正式验收附件。
 
 `run.json` 记录工作区、Ticket、Git 提交、输入、保留引用、运行状态和终态文件清单。
 被中断、状态未收尾、含保留引用、含未知路径、文件发生替换或存在挂载点/链接时，
 项目侧检查会报告跳过原因。后台浏览器、作者工具与预览还应由 Workbench 的独立
-生命周期检查保护。旧检查脚本仍写固定路径时，整个工作区会被保留。
+生命周期检查保护。旧基准测试、媒体夹具和少数录音工具仍使用各自的历史暂存目录，
+这些目录会令项目侧检查保留工作区。
 
 ## 历史盘点与手动清理
 
@@ -60,6 +64,8 @@ node ops/qa/cleanup-history.mjs --project /path/to/owning-checkout --approval /p
 与接受、集成处理后检查队列，在项目空闲时按现有周期重试。源码里的
 `assertDisposableIgnoredFiles` 仍拒绝非空 `qa/`。项目检查 `inspect` 只判定
 自身产物能否随整个工作区回收，无法确认可恢复任务、未验收预览、合入结果或部署版本。
+临时 Git 检出实测中，空检出通过了已安装 Workbench 的忽略文件检查。加入已完成、
+无保留引用且通过项目侧 `inspectRuns` 的批次后，该 Workbench 检查仍拒绝 `qa`。
 
 Backend 接入应由工作台仓库完成。现有资源回收资格检查在项目写入互斥范围内，
 对 `qa/` 识别匹配的已验收策略并独立校验清单及实际内容。后台服务应使用受信实现

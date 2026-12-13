@@ -1,11 +1,12 @@
 // Native menu/input evidence for audio changes. Pixel draws are suppressed
 // except captures to keep headless software rendering out of the audio timing.
 // No aircraft, radio queue, completion or loading state is assigned by this QA.
+import {evidenceDirectory, writeEvidence} from './qa/run.mjs';
 import assert from'node:assert/strict';
-import{mkdir,writeFile}from'node:fs/promises';
+import {mkdir} from 'node:fs/promises';
 import{connect}from'./cdp.mjs';
 import{chooseAirportPractice}from'./airport-selection.mjs';
-const output=process.env.PILOT_RADIO_QA_OUTPUT||'qa/radio-production/native-audio',url=process.argv[2]||'http://127.0.0.1:18108/',b=await connect(url,1024,640),report={url,audioOnly:true,rasterSuppressedExceptCaptures:true};await mkdir(output,{recursive:true});
+const output=await evidenceDirectory('check-radio-phrase-game', 'radio-production/native-audio', {output:process.env.PILOT_RADIO_QA_OUTPUT}),url=process.argv[2]||'http://127.0.0.1:18108/',b=await connect(url,1024,640),report={url,audioOnly:true,rasterSuppressedExceptCaptures:true};await mkdir(output,{recursive:true});
 const audio=()=>b.evaluate('window.__flightSim.audioStats()'),snap=()=>b.evaluate('window.__flightSim.snapshot()'),tap=async(code,key)=>{await b.key(code,key);await b.key(code,key,'keyUp');};
 async function click(selector){await b.evaluate(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({block:'nearest'})`);await b.click(selector);}
 async function raster(value){await b.evaluate(`(()=>{const p=WebGL2RenderingContext.prototype;if(!window.__audioRaster){const s=window.__audioRaster={suppressed:false,originals:{}};for(const k of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced']){s.originals[k]=p[k];p[k]=function(...args){if(!s.suppressed)return s.originals[k].apply(this,args);};}}window.__audioRaster.suppressed=${value};})()`);}
@@ -21,4 +22,4 @@ try{
  await b.waitFor('window.__flightSim.audioStats().radioClip==="lga-preparation-1"&&window.__flightSim.audioStats().radioTime>.2&&window.__flightSim.audioStats().radioSignalRms>.00001',60000);await tap('KeyP','p');report.chineseTower={audio:await audio(),state:await snap()};assert.equal(report.chineseTower.audio.radioPreset,'vhf');assert.notEqual(report.chineseTower.state.radio.pilotVoice,report.chineseTower.state.radio.towerVoice);assert.equal(report.chineseTower.state.radio.active.audioSource.actor,report.chineseTower.state.radio.towerVoice);assert(['phrases','phrases-file'].includes(report.chineseTower.audio.radioAssembly));assert.equal(report.chineseTower.audio.radioPlaybackRate,1);assert.equal(report.chineseTower.audio.radioPhraseCache.failures,0);await capture('exterior.png');
  await click('.sound-button');assert.equal((await audio()).carrierGain,0);await click('.sound-button');
  report.errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||e.method==='Log.entryAdded'&&e.params.entry.level==='error');assert.deepEqual(report.errors,[]);report.passed=true;console.log('PASS: native LGA menus, English/Chinese actual phrase audio, approved actors, cockpit/exterior continuity, pause and live VHF');
-}catch(error){report.error=error.stack;report.state=await snap().catch(()=>null);throw error;}finally{await writeFile(output+'/browser.json',JSON.stringify(report,null,2));await b.close();}
+}catch(error){report.error=error.stack;report.state=await snap().catch(()=>null);throw error;}finally{await writeEvidence(output+'/browser.json',JSON.stringify(report,null,2));await b.close();}

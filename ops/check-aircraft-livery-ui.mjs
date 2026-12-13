@@ -1,11 +1,12 @@
 // Real menus, controls and an actual failed flight produce the replay. No pose,
 // engine, clock or result setters are used. Run against a completed static build
 // (a simultaneous Vite authoring rebuild would reset its menu through HMR).
+import {evidenceDirectory, retainEvidence, writeEvidence} from './qa/run.mjs';
 import assert from 'node:assert/strict';
-import {mkdir,writeFile} from 'node:fs/promises';
+import {mkdir} from 'node:fs/promises';
 import {connect} from './cdp.mjs';
 import {captureRenderedFrame} from './lib/capture-rendered-frame.mjs';
-const url=process.argv[2]||'http://127.0.0.1:18101/',output=process.env.PILOT_QA_OUTPUT||'qa/liveries/game';
+const url=process.argv[2]||'http://127.0.0.1:18101/',output=await evidenceDirectory('check-aircraft-livery-ui', 'liveries/game', {output:process.env.PILOT_QA_OUTPUT});
 await mkdir(output,{recursive:true});
 const b=await connect('about:blank',1000,600),report={url,target:b.target.id};
 const snapshot=()=>b.evaluate('window.__flightSim.snapshot()');
@@ -40,4 +41,4 @@ try{
 }catch(error){report.error=error.stack;report.state=await snapshot().catch(()=>null);await b.key('ArrowUp','ArrowUp','keyUp').catch(()=>{});await raster(true).catch(()=>{});await b.screenshot(output+'/failure.png').catch(()=>{});process.exitCode=1;}
 report.errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||e.method==='Runtime.consoleAPICalled'&&e.params.type==='error');
 if(report.errors.length){report.passed=false;process.exitCode=1;}
-await writeFile(output+'/browser.json',JSON.stringify(report,null,2));console.log(JSON.stringify({passed:report.passed,error:report.error,errors:report.errors.length,target:b.target.id}));process.exit(process.exitCode||0);
+await writeEvidence(output+'/browser.json',JSON.stringify(report,null,2));console.log(JSON.stringify({passed:report.passed,error:report.error,errors:report.errors.length,target:b.target.id}));await retainEvidence({type:'browser-target', id:b.target.id});b.disconnect();

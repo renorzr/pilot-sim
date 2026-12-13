@@ -1,9 +1,10 @@
 """Bake the overlapping radio montage at normal speech speed.
 Runtime streams one small mix; timeline captions/identity metadata are retained.
 """
+from qa_sources import batch_path
 import concurrent.futures,hashlib,json,math,pathlib,subprocess,wave
 import numpy as np
-ROOT=pathlib.Path(__file__).resolve().parents[1];MANIFEST=ROOT/'game/src/failure/voice-assets.json';STAGE=ROOT/'qa/failure-intro/mixes';STAGE.mkdir(parents=True,exist_ok=True)
+ROOT=pathlib.Path(__file__).resolve().parents[1];MANIFEST=ROOT/'game/src/failure/voice-assets.json';STAGE=batch_path('failure-intro/mixes')
 RATE=24000
 MIX_PROFILE='radio-overlap-v3-dispatch-dialogue'
 

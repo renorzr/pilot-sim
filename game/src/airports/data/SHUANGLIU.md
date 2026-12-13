@@ -60,9 +60,11 @@ node ops/qa/run.mjs run -- sh -ec '
   python3 ops/build-airport-traffic.py --airport shuangliu
   python3 ops/build-airport-traffic.py --airport shuangliu --regional
 '
-python ops/prepare-shuangliu-radio.py
-node ops/compose-radio-phrase-recipes.mjs qa/shuangliu/radio/recipes.json
-node ops/finalize-shuangliu-radio.mjs
+node ops/qa/run.mjs run -- sh -ec '
+  python3 ops/prepare-shuangliu-radio.py
+  node ops/compose-radio-phrase-recipes.mjs "$PILOT_QA_RUN_DIR/shuangliu/radio/recipes.json"
+  node ops/finalize-shuangliu-radio.mjs
+'
 ```
 
 Authoring Python needs NumPy, Rasterio, PyProj, PyShp, Shapely, PyOsmium and Pillow;

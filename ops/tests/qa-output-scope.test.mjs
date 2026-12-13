@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {mkdtemp, readFile, mkdir, writeFile, rm, symlink} from 'node:fs/promises';
+import {link, mkdtemp, readFile, mkdir, writeFile, rm, symlink} from 'node:fs/promises';
 import {join} from 'node:path';
 import {batchOutput, inspectRuns, startRun} from '../qa/run.mjs';
 
@@ -44,6 +44,11 @@ test('QA reports are claimed once and isolated to their checkout', async t => {
   process.env.PILOT_QA_RUN_DIR = run.directory;
   assert.equal(await batchOutput(root, 'child'), join(output, 'child'));
   await assert.rejects(batchOutput(root, '../../../outside'), /escapes/);
+  await assert.rejects(batchOutput(root, 'run.json'), /reserved/);
+  await writeFile(join(root, 'source.wav'), 'original');
+  await link(join(root, 'source.wav'), join(output, 'linked.wav'));
+  await assert.rejects(batchOutput(root, 'linked.wav'), /link/);
+  await rm(join(output, 'linked.wav'));
   await writeFile(join(output, 'report.json'), '{}');
   await run.finish('passed');
   const manifest = JSON.parse(await readFile(join(output, 'run.json')));
@@ -64,7 +69,11 @@ test('workspaces with unknown files, in-use evidence, and unsafe paths are held'
   assert.equal((await inspectRuns(root)).eligible, false);
   await rm(join(root, 'qa'));
   const retained = await startRun({root, kind:'preview', retain:[{type:'preview', id:'pending'}]});
+  await writeFile(join(retained.directory, '.retain-3c9edb26-8717-429a-a0ee-cf198db5ca45.json'),
+    JSON.stringify({type:'browser-target',id:'active'}));
   await retained.finish('passed');
+  assert.deepEqual(JSON.parse(await readFile(join(retained.directory, 'run.json'), 'utf8')).retain,
+    [{type:'preview', id:'pending'}, {type:'browser-target',id:'active'}]);
   const active = await startRun({root, kind:'paused'});
   await symlink(sibling, join(active.directory, 'redirect'), 'dir');
   await assert.rejects(active.finish('failed'), /Link/);

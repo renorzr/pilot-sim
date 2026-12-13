@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-import {evidenceDirectory} from './qa/run.mjs';
+import {evidenceDirectory, writeEvidence} from './qa/run.mjs';
 const output = await evidenceDirectory('check-hongkong-scenery-ui', 'hongkong');
 // Fixed geographical review views; real production source/building/terrain
 // loaders, WebGL and native controls. This is visual evidence, not flight input.
 import assert from 'node:assert/strict';
-import {mkdir,writeFile} from 'node:fs/promises';
+import {mkdir} from 'node:fs/promises';
 import {connect} from './cdp.mjs';
 const url=new URL('hongkong-review.html',process.argv[2]||'http://127.0.0.1:18943/').href,b=await connect(url,1280,960),report={url,samples:[]};
 await mkdir(`${output}/v2-visual`,{recursive:true});
@@ -23,4 +23,4 @@ try{
  }
  report.errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||e.method==='Runtime.consoleAPICalled'&&e.params.type==='error');assert.deepEqual(report.errors,[]);
  console.log(JSON.stringify({samples:report.samples.length,errors:report.errors.length}));
-}catch(e){report.failure=e.message;report.events=b.events.slice(-50);await b.screenshot(`${output}/v2-visual/failure.png`).catch(()=>{});throw e;}finally{await writeFile(`${output}/v2-visual/report.json`,JSON.stringify(report,null,2));await b.close();}
+}catch(e){report.failure=e.message;report.events=b.events.slice(-50);await b.screenshot(`${output}/v2-visual/failure.png`).catch(()=>{});throw e;}finally{await writeEvidence(`${output}/v2-visual/report.json`,JSON.stringify(report,null,2));await b.close();}

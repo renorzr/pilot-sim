@@ -1,4 +1,6 @@
-import assert from'node:assert/strict';import{writeFile}from'node:fs/promises';import{connect}from'./cdp.mjs';
+import {evidenceDirectory, writeEvidence} from './qa/run.mjs';
+import assert from'node:assert/strict';import{connect}from'./cdp.mjs';
+const evidence = await evidenceDirectory('check-cabin-edges', 'check-cabin-edges');
 const url=process.argv[2]||'http://127.0.0.1:18083/',b=await connect(url,1280,800),samples={};
 const tap=async(code,key=code)=>{await b.key(code,key);await b.key(code,key,'keyUp');};
 async function coverage(){return b.evaluate(`(()=>{const rig=document.querySelector('.cockpit-rig'),stage=document.querySelector('.stage'),r=stage.getBoundingClientRect(),c=getComputedStyle(rig),origin=c.transformOrigin.split(' ').map(parseFloat),m=new DOMMatrix().translate(...origin).multiply(new DOMMatrix(c.transform)).translate(-origin[0],-origin[1]).inverse();const w=rig.offsetWidth,h=rig.offsetHeight;return{w,h,origin,transform:c.transform,points:[[0,0],[r.width,0],[0,r.height],[r.width,r.height]].map(([x,y])=>{const p=new DOMPoint(x,y).matrixTransform(m);return{x:p.x,y:p.y,margin:Math.min(p.x,w-p.x,p.y,h-p.y)}}),scenery:(()=>{const p=document.querySelector('.scenery').getBoundingClientRect();return{left:p.left-r.left,right:p.right-r.right,top:p.top-r.top}})()};})()`);}
@@ -11,9 +13,9 @@ try{
    await b.evaluate(`(()=>{let style=document.querySelector('#edge-stress');if(!style){style=document.createElement('style');style.id='edge-stress';document.head.appendChild(style);}style.textContent='.cockpit-rig{transform:translate(${x*100}cqw,${y*100}cqw) rotate(${roll}rad) scale(var(--cockpit-overscan))!important}';})()`);
    const c=await coverage();assert(c.points.every(p=>p.margin>.5),JSON.stringify({name,x,y,roll,c}));assert(c.scenery.left<=-1&&c.scenery.right>=1&&c.scenery.top<=-1);samples[name].push({x,y,roll,minMargin:Math.min(...c.points.map(p=>p.margin))});
   }
-  await b.screenshot(`qa/cabin-edge-${name}.png`);
+  await b.screenshot(`${evidence}/cabin-edge-${name}.png`);
  }
- await b.evaluate('document.querySelector("#edge-stress").remove()');await b.send('Emulation.setDeviceMetricsOverride',{width:1280,height:800,deviceScaleFactor:1,mobile:false});await new Promise(r=>setTimeout(r,400));await tap('KeyP','p');await b.click('[aria-label="起落架 G"]');assert((await b.evaluate('__flightSim.snapshot()')).gear);await b.click('[aria-label="自动驾驶 AP1"]');assert((await b.evaluate('__flightSim.snapshot()')).autoPilot);await b.screenshot('qa/cabin-edge-live-weather.png');
+ await b.evaluate('document.querySelector("#edge-stress").remove()');await b.send('Emulation.setDeviceMetricsOverride',{width:1280,height:800,deviceScaleFactor:1,mobile:false});await new Promise(r=>setTimeout(r,400));await tap('KeyP','p');await b.click('[aria-label="起落架 G"]');assert((await b.evaluate('__flightSim.snapshot()')).gear);await b.click('[aria-label="自动驾驶 AP1"]');assert((await b.evaluate('__flightSim.snapshot()')).autoPilot);await b.screenshot(`${evidence}/cabin-edge-live-weather.png`);
  await tap('KeyH','h');for(const scale of[.35,0,1]){await b.click('.cabin-motion-toggle');await b.waitFor(`window.__flightSim.motionStats().scale===${scale}`);const c=await coverage();assert(c.points.every(p=>p.margin>.5));}assert.deepEqual(await b.evaluate('(()=>{const r=document.querySelector(".toolbar").getBoundingClientRect();return{x:r.x,y:r.y}})()'),hud);
  samples.errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||e.method==='Log.entryAdded'&&e.params.entry.level==='error');assert.deepEqual(samples.errors,[]);console.log('Covered all four corners in 24 worst-case motion poses; desktop/phone, pointer controls, stable HUD and reduced/off passed');
-}catch(e){samples.failure=e.message;await b.screenshot('qa/cabin-edge-failure.png').catch(()=>{});throw e;}finally{await writeFile('qa/cabin-edge-check.json',JSON.stringify({url,samples},null,2));await b.close();}
+}catch(e){samples.failure=e.message;await b.screenshot(`${evidence}/cabin-edge-failure.png`).catch(()=>{});throw e;}finally{await writeEvidence(`${evidence}/cabin-edge-check.json`,JSON.stringify({url,samples},null,2));await b.close();}

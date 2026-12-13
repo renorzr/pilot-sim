@@ -3,11 +3,12 @@ All crew voices remain unchanged. Emergency roles have their own explicit cast;
 existing controller excerpts retain each flight's controller. No credentials or
 live synthesis are needed at runtime.
 """
+from qa_sources import batch_path
 import argparse,asyncio,hashlib,json,pathlib,re,subprocess
 import edge_tts
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 SCRIPT=ROOT/'game/src/failure/script.json';MANIFEST=ROOT/'game/src/failure/voice-assets.json'
-STAGE=ROOT/'qa/failure-intro/speech';STAGE.mkdir(parents=True,exist_ok=True)
+STAGE=batch_path('failure-intro/speech')
 PROFILES=json.loads((ROOT/'game/src/failure/cast.json').read_text())
 CAST=['e','g','h','j','xiaoxiao']
 def digest(x):return hashlib.sha256(json.dumps(x,ensure_ascii=False,sort_keys=True).encode()).hexdigest()

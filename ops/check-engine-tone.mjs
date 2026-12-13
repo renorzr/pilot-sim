@@ -1,6 +1,8 @@
+import {evidenceDirectory, writeEvidence} from './qa/run.mjs';
 import assert from 'node:assert/strict';
-import {readFile,writeFile} from 'node:fs/promises';
+import {readFile} from 'node:fs/promises';
 import {connect} from './cdp.mjs';
+const evidence = await evidenceDirectory('check-engine-tone', 'check-engine-tone');
 const url=process.argv[2]||'http://127.0.0.1:18083/',b=await connect(url,640,400),samples={};
 const baseline='data:text/javascript;base64,'+Buffer.from(await readFile(new URL('./fixtures/engine-before-harmonic-rebalance.js',import.meta.url),'utf8')).toString('base64');
 try{
@@ -27,7 +29,7 @@ try{
   }
   return result;
  })()`);
- for(const [name,r]of Object.entries(samples.renders)){if(r.wav){await writeFile(`qa/engine-tone-${name}.wav`,Buffer.from(r.wav,'base64'));delete r.wav;}}
+ for(const [name,r]of Object.entries(samples.renders)){if(r.wav){await writeEvidence(`${evidence}/engine-tone-${name}.wav`,Buffer.from(r.wav,'base64'));delete r.wav;}}
  const r=samples.renders;assert(r.after.left>r.before.left*2,'running sound is substantially stronger than the rejected mix');assert(r.takeoff.left>r.idle.left*1.4);assert(r.after.left>r.silent.left*3,'engines dominate wind');assert(r.single.right>r.single.left*1.4,'failed-side tonal layers are removed');assert.equal(r.muted.left,0);assert(r.reverse.left>r.roll.left,'reverse contributes real acoustic energy');assert(r.contact.impact>r.idle.impact*1.25);assert(Object.values(r).every(x=>x.peak<.9),'headroom remains');
  console.log('Rendered engine tone, volume, power response, single/double failure, reverse, contact and mute passed',Object.fromEntries(Object.entries(r).map(([k,v])=>[k,{left:v.left,right:v.right,impact:v.impact,peak:v.peak}])));
  if(!process.argv.includes('--render-only')){
@@ -39,4 +41,4 @@ try{
  await b.click('.sound-button');await b.waitFor('window.__flightSim.audioStats().soundscape.outputRms<.00001');await b.click('.sound-button');await b.waitFor('window.__flightSim.audioStats().soundscape.outputRms>.001');await tap('KeyP','p');await b.waitFor('window.__flightSim.audioStats().soundscape.outputRms<.00001');
  samples.errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||e.method==='Log.entryAdded'&&e.params.entry.level==='error');assert.deepEqual(samples.errors,[]);console.log('Live TOGA/IDLE, mute/resume and pause passed');
  }
-}finally{await writeFile('qa/engine-tone-check.json',JSON.stringify(samples,null,2));await b.close();}
+}finally{await writeEvidence(`${evidence}/engine-tone-check.json`,JSON.stringify(samples,null,2));await b.close();}

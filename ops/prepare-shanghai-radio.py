@@ -1,8 +1,9 @@
 """Add only missing Shanghai airport/runway/stand phrases; reuse the approved routine recipes."""
+from qa_sources import batch_path
 import asyncio,hashlib,importlib.util,json,pathlib,re,subprocess,sys,urllib.request,wave
 import edge_tts,numpy as np
 from fish_credentials import load_fish_credential
-ROOT=pathlib.Path(__file__).resolve().parents[1];STAGE=ROOT/'qa/shanghai'/('radio-'+__import__('os').environ['SHANGHAI_AIRPORT']);STAGE.mkdir(parents=True,exist_ok=True)
+ROOT=pathlib.Path(__file__).resolve().parents[1];STAGE=batch_path('shanghai/radio-' + __import__('os').environ['SHANGHAI_AIRPORT'])
 REFS={'e':'41aafb356afe4d46925ab37fbb588c79','g':'0a86f2f473514783a93b37dad673613e','h':'09f2e5951ea543319af82e7d2219a92c','j':'048222d36be842f199ec8ac71993dce4'}
 def digest(b):return hashlib.sha256(b).hexdigest()
 AIRPORT=__import__('os').environ['SHANGHAI_AIRPORT'];DEPARTURE=json.loads((ROOT/f'game/src/airports/data/{AIRPORT}-departure.json').read_text());ZH='虹桥'if AIRPORT=='hongqiao'else'浦东';EN='Hongqiao'if AIRPORT=='hongqiao'else'Pudong';NUM={'0':'零','1':'一','2':'二','3':'三','4':'四','5':'五','6':'六','7':'七','8':'八','9':'九'};DIGITS={'0':'zero','1':'one','2':'two','3':'three','4':'four','5':'five','6':'six','7':'seven','8':'eight','9':'nine'};RWY='一八右'if AIRPORT=='hongqiao'else'一七右';ERWY='one eight right'if AIRPORT=='hongqiao'else'one seven right';STAND=DEPARTURE['stand']['ref'];ZSTAND=''.join(NUM.get(c,c)for c in STAND);ESTAND=' '.join(DIGITS.get(c,c)for c in STAND)

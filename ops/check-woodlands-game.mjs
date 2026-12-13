@@ -1,7 +1,9 @@
+import {evidenceDirectory, writeEvidence} from './qa/run.mjs';
 import {chooseAirportPractice} from './airport-selection.mjs';
 import assert from 'node:assert/strict';
-import {writeFile} from 'node:fs/promises';
+
 import {connect} from './cdp.mjs';
+const evidence = await evidenceDirectory('check-woodlands-game', 'check-woodlands-game');
 
 const url=process.argv[2]||'https://flight.awsdev.renorzr.top/',airport=process.argv[3]||'daxing',b=await connect(url,960,600),report={airport};
 async function click(selector){await b.evaluate('document.querySelector('+JSON.stringify(selector)+').scrollIntoView({block:"nearest"})');await b.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');await b.click(selector);}
@@ -14,7 +16,7 @@ try{
  await click('[data-view-mode="exterior"]');await click('.flight-card .primary-button');
  await b.waitFor('!!window.__flightSim.airportPresentation()?.active',20000);
  const current=await b.evaluate('window.__flightSim.snapshot()');assert.equal(current.time,report.before.time);assert.deepEqual([current.x,current.y,current.z],[report.before.x,report.before.y,report.before.z]);
- await b.screenshot('qa/woodlands-game-'+airport+'.png');
+ await b.screenshot(`${evidence}/woodlands-game-`+airport+'.png');
  report.errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||e.method==='Runtime.consoleAPICalled'&&e.params.type==='error'||e.method==='Log.entryAdded'&&e.params.entry.level==='error');assert.deepEqual(report.errors,[]);report.passed=true;console.log('Actual game woodland integration passed',airport,JSON.stringify(report.stats.city.woodlandStats));
-}catch(e){report.failure=e.message;await b.screenshot('qa/woodlands-game-'+airport+'-failure.png').catch(()=>{});throw e;}
-finally{await writeFile('qa/woodlands-game-'+airport+'.json',JSON.stringify(report,null,2));await b.close();}
+}catch(e){report.failure=e.message;await b.screenshot(`${evidence}/woodlands-game-`+airport+'-failure.png').catch(()=>{});throw e;}
+finally{await writeEvidence(`${evidence}/woodlands-game-`+airport+'.json',JSON.stringify(report,null,2));await b.close();}

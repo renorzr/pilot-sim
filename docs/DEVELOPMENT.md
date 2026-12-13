@@ -87,8 +87,8 @@ chromium --remote-debugging-port=19333 \
 ```
 
 Run checks sequentially from the repository root. Bringing another tab to the
-front can pause a running flight. Helpers create the ignored `qa/` output
-folder automatically and use real keyboard/pointer inputs for flight checks.
+front can pause a running flight. Helpers print the batch path under
+`qa/runs/` and use real keyboard/pointer inputs for flight checks.
 
 ```bash
 node ops/check-bilingual.mjs http://127.0.0.1:5173/
@@ -123,14 +123,14 @@ Existing clips are included, so generation is optional. To regenerate them,
 install FFmpeg/ffprobe and the Python requirements:
 
 The five-speaker Chinese pilot/controller cast uses
-`ops/generate-radio-cast.py`. Fish generators default to the local plaintext
+`node ops/qa/run.mjs run -- python3 ops/generate-radio-cast.py`. Fish generators default to the local plaintext
 `.secrets/fish-audio.key` file (one key, optional trailing newline), resolved
 relative to the repository by `ops/fish_credentials.py`. The directory is Git-ignored
 and stays outside `public/`; use mode 700 for the directory and 600 for the file.
 Read it locally when Fish access is needed; never print or copy it into logs,
 tracked files or browser assets. Explicit `--fish-stdin` remains available for
 stdin input and takes precedence over the file. New Fish requests use the free tier; approved files and cached takes
-are reused. It stages the complete manifest/audio under `qa/radio-cast/`. Generate the dry variants with
+are reused. It stages the complete manifest and audio under the batch's `radio-cast/`. Generate the dry variants with
 `node ops/qa/run.mjs run -- python3 ops/generate-pilot-clean.py` using the
 same credential convention. The script reads the pinned cast originals and
 writes the dry pilot variants and `radio-climb/english-pilot-clean.json`

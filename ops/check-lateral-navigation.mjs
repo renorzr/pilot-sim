@@ -1,14 +1,16 @@
 // Real UI flight: read-only telemetry, native keyboard/pointer controls. No
 // debug flight setters, raster suppression, synthetic completion or pose writes.
+import {evidenceDirectory, writeEvidence} from './qa/run.mjs';
 import assert from 'node:assert/strict';
-import {mkdir,writeFile} from 'node:fs/promises';
+import {mkdir} from 'node:fs/promises';
 import {connect} from './cdp.mjs';
 import {chooseMapAirport} from './airport-selection.mjs';
 import {groundTarget,departureOf} from '../game/src/missions/ground.js';
 import {AIRPORTS} from '../game/src/airports/registry.js';
+const evidence = await evidenceDirectory('check-lateral-navigation', 'check-lateral-navigation');
 const url=process.argv[2]||'http://127.0.0.1:18096/',route=process.argv[3]||'hgh-ctu',runway=process.argv[4]||'06',pilot=process.argv[5]||'ap',arrivalRunway=process.argv[6]||null;
 const b=await connect(url,960,600,process.env.PILOT_LATERAL_TARGET||null),codes=Object.fromEntries(AIRPORTS.map(a=>[a.iata.toLowerCase(),a.id])),[origin,destination]=route.split('-').map(c=>codes[c]),report={url,route,runway,pilot,arrivalRunway,samples:[],switches:[],loading:[],requests:[],started:new Date().toISOString()},sleep=ms=>new Promise(r=>setTimeout(r,ms)),clamp=(v,a,z)=>Math.max(a,Math.min(z,v));
-await mkdir('qa/lateral-navigation',{recursive:true});
+await mkdir(`${evidence}/lateral-navigation`,{recursive:true});
 for(const name of ['send','evaluate','click','screenshot','waitFor']){const original=b[name];b[name]=async(...args)=>{let timer;try{return await Promise.race([original(...args),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('CDP '+name+' did not complete')),name==='waitFor'?(args[1]||20000)+15000:30000);})]);}finally{clearTimeout(timer);}};}
 
 const snap=()=>b.evaluate('window.__flightSim.snapshot()'),tap=async(code,key)=>{await Promise.all([b.key(code,key),b.key(code,key,'keyUp')]);};
@@ -45,7 +47,7 @@ try{
   const s=await snap();if(s.result)throw Error(JSON.stringify(s.result));const desiredRate=s.airborne&&s.autoPilot?8:pilot==='fd'&&s.airborne&&(s.y-2.8)*3.28084>1100?2:1;if(s.timeScale!==desiredRate){if(desiredRate===2){if(fast)await fastRate(1);await tap('KeyX','x');}else await fastRate(desiredRate);}
   const n=s.airline.navigation,ra=(s.y-2.8)*3.28084,g=s.ground;if(s.result)throw Error(JSON.stringify(s.result));const k=n.kind+':'+n.index+':'+n.runtime?.mode+':'+!!n.transition;
   if(k!==key){console.log('switch',Math.round(s.time),k,Math.round(n.crossTrack));report.switches.push({time:s.time,key:k,x:s.x,z:s.z,cross:n.crossTrack});key=k;}
-  if(Date.now()-lastSaved>15000){lastSaved=Date.now();console.log('flight',Math.round(s.time),s.ground?.stage,Math.round(s.x),Math.round(s.z),Math.round(n.crossTrack),Math.round(s.throttle*100),s.brake,Math.round(s.airData.groundSpeed*10)/10);await writeFile(`qa/lateral-navigation/${route}-${runway}-${pilot}-progress.json`,JSON.stringify(report));}
+  if(Date.now()-lastSaved>15000){lastSaved=Date.now();console.log('flight',Math.round(s.time),s.ground?.stage,Math.round(s.x),Math.round(s.z),Math.round(n.crossTrack),Math.round(s.throttle*100),s.brake,Math.round(s.airData.groundSpeed*10)/10);await writeEvidence(`${evidence}/lateral-navigation/${route}-${runway}-${pilot}-progress.json`,JSON.stringify(report));}
   report.samples.push({time:s.time,index:n.index,kind:n.kind,mode:n.runtime?.mode,x:s.x,z:s.z,y:s.y,yaw:s.yaw,track:s.airData.groundTrack,cross:n.crossTrack,trackError:n.solution?.trackError,transition:!!n.transition,guidance:s.guidance,roll:s.roll,autoPilot:s.autoPilot,flightDirector:s.flightDirector,timeScale:s.timeScale,routeDistance:s.routeProtection?.distance});
   if(g&&!g.takeoffCleared){
    if(g.stage==='lineup'){
@@ -71,8 +73,8 @@ try{
   }
   lastTime=s.time;await sleep(100);
  }
- assert(report.finished,'No stable capture before bounded deadline');await release();if(fast)await fastRate(1);await b.send('Emulation.setDeviceMetricsOverride',{width:1280,height:800,deviceScaleFactor:1,mobile:false});await b.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');await b.screenshot(`qa/lateral-navigation/${route}-${runway}-${pilot}.png`);
+ assert(report.finished,'No stable capture before bounded deadline');await release();if(fast)await fastRate(1);await b.send('Emulation.setDeviceMetricsOverride',{width:1280,height:800,deviceScaleFactor:1,mobile:false});await b.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');await b.screenshot(`${evidence}/lateral-navigation/${route}-${runway}-${pilot}.png`);
  report.resources=await b.evaluate('performance.getEntriesByType("resource").map(r=>({url:r.name,duration:r.duration,bytes:r.encodedBodySize,decoded:r.decodedBodySize,transfer:r.transferSize}))');
  report.render=await b.evaluate('window.__flightSim.stats()');report.camera=await b.evaluate('window.__flightSim.viewStats()');report.aircraft=await b.evaluate('window.__flightSim.aircraftStats()');assert(report.render.calls>0,'Actual renderer must remain active');report.errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown');assert.deepEqual(report.errors,[]);console.log('PASS',route,runway,pilot,Math.round(report.finished.time));
-}catch(error){report.error={message:error.message,state:await snap().catch(()=>null)};await b.screenshot(`qa/lateral-navigation/${route}-${runway}-${pilot}-failure.png`).catch(()=>{});throw error;}
-finally{report.requests=b.events.filter(e=>['Network.responseReceived','Network.loadingFailed'].includes(e.method)).map(e=>({method:e.method,url:e.params.response?.url,status:e.params.response?.status,mime:e.params.response?.mimeType,error:e.params.errorText}));if(fast)await b.send('Input.dispatchMouseEvent',{type:'mouseReleased',x:0,y:0,button:'left',buttons:0}).catch(()=>{});await release().catch(()=>{});await brake(false).catch(()=>{});await writeFile(`qa/lateral-navigation/${route}-${runway}-${pilot}-browser.json`,JSON.stringify(report,null,2));await b.close();}
+}catch(error){report.error={message:error.message,state:await snap().catch(()=>null)};await b.screenshot(`${evidence}/lateral-navigation/${route}-${runway}-${pilot}-failure.png`).catch(()=>{});throw error;}
+finally{report.requests=b.events.filter(e=>['Network.responseReceived','Network.loadingFailed'].includes(e.method)).map(e=>({method:e.method,url:e.params.response?.url,status:e.params.response?.status,mime:e.params.response?.mimeType,error:e.params.errorText}));if(fast)await b.send('Input.dispatchMouseEvent',{type:'mouseReleased',x:0,y:0,button:'left',buttons:0}).catch(()=>{});await release().catch(()=>{});await brake(false).catch(()=>{});await writeEvidence(`${evidence}/lateral-navigation/${route}-${runway}-${pilot}-browser.json`,JSON.stringify(report,null,2));await b.close();}

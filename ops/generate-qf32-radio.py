@@ -1,8 +1,9 @@
 """Original, fixed-cast QF32 reconstruction; Chinese uses approved Fish free actors."""
+from qa_sources import batch_path
 import asyncio,hashlib,json,pathlib,subprocess,urllib.request
 import edge_tts
 from fish_credentials import load_fish_credential
-ROOT=pathlib.Path(__file__).resolve().parents[1];STAGE=ROOT/'qa/qf32/speech';STAGE.mkdir(parents=True,exist_ok=True)
+ROOT=pathlib.Path(__file__).resolve().parents[1];STAGE=batch_path('qf32/speech')
 SCRIPT=ROOT/'game/src/history/qf32/radio-script.json';MANIFEST=ROOT/'game/src/history/qf32/voice-assets.json'
 CAST={'zh':{'pilot':'h','copilot':'g','checker':'j','tower':'e','fire':'xiaoxiao'},'en':{'pilot':'guy','copilot':'andrew','checker':'christopher','tower':'aria','fire':'eric'}}
 REF={'e':'41aafb356afe4d46925ab37fbb588c79','g':'0a86f2f473514783a93b37dad673613e','h':'09f2e5951ea543319af82e7d2219a92c','j':'048222d36be842f199ec8ac71993dce4'}

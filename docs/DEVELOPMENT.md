@@ -199,9 +199,16 @@ the new site's base path rather than requiring a hardcoded account URL.
 
 ## Optional local static-service deployment
 
-The registered Workbench preview keeps `.workbench/deploy.json` and its scripts
-unchanged. Workbench maps the configured absolute target into an isolated release,
-verifies it, and atomically switches the existing static service on port 18082.
+The registered Workbench preview prepares assets and runs `test:sites` once for
+the build and local hosting checks. Its frozen artifact contains `site/` and
+`files.json`, including content-pinned resources under `/_flight-assets/packs/`.
+Collection and publication report progress every 100 files. The publication
+total includes the deployment marker, which is written after the entry page.
+Workbench maps the configured target into an isolated release, checks its local
+inventory and marker, and atomically switches the static service on port 18082.
+The test recipe disables public HTTPS checks and automatic rollback. A failed
+deployment reports the error. An operator can still explicitly publish a retained
+historical artifact using its frozen recipe.
 Do not invoke legacy publication helpers from the primary checkout for that site.
 Source assets under `public/assets/aircraft/` remain versioned; generated application
 and review bundles are ignored. Worktree cleanup cannot remove the live release.

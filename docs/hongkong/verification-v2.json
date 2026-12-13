@@ -1,0 +1,1088 @@
+{
+  "schema": 2,
+  "status": "in-progress",
+  "ticket": "ebe628df-990d-44ce-ab33-e6a79bfd1f9a",
+  "version": "v2",
+  "deployment": {
+    "owner": "Backend",
+    "executedByDeveloper": false,
+    "reviewPath": "/assets/hongkong-review-v2/index.html",
+    "interactivePath": "/hongkong-review.html",
+    "publicVerification": "Pending Backend publication; loopback QA is not public acceptance"
+  },
+  "dataPolicy": {
+    "maintenance": "2010 full baseline plus exact-baseHash modern diff",
+    "runtime": "Independent full immutable era snapshots; no browser patch overlay",
+    "legacy": "V1 source and old recording identities retained; new selections use v2",
+    "scores": "Logical mission IDs unchanged",
+    "terrain": "Fixed full 60km mesh, nominal 125m cells; source HGT ~30m sampled ~150m. No adaptive terrain LOD claimed.",
+    "architecture": "Canonical per-era convex parts shared by visual and collision geometry, transformed to runway frames; facade details distance limited"
+  },
+  "diagnoses": [
+    {
+      "finding": "V1 rectangular airport override erased natural north Lantau slopes",
+      "evidence": "234 sampled elevations above 80m had sea classification; corrected modern natural island and independently corroborated historical uplands"
+    },
+    {
+      "finding": "Old colour-encoded elevation produced false offshore heights",
+      "evidence": "Terrarium water sample decoded 1695m; numerical pinned HGT replaces this source; no raw HGT NoData in selected coverage"
+    },
+    {
+      "finding": "Missing Landsat swath was black collidable terrain",
+      "evidence": "Actual pixel ray identified shared-DEM-terrain at WGS84 113.97083357,22.07737202; RGB was (0,0,0), sea=false despite offshore location",
+      "fix": "Missing RGB is excluded from observations; connected low-HGT offshore mask outside natural islands extends dated sea. Missing-image land retains HGT with explicitly estimated neutral albedo."
+    },
+    {
+      "finding": "Independent coordinate rounding made intersecting sea polygons invalid",
+      "evidence": "New topology audit found 17 internal open edges, including missing 125m cells; constrained predicates were evaluated on invalid polygons",
+      "fix": "Quantize complete source topology before serialization; reject invalid projected coastline before triangulation"
+    },
+    {
+      "finding": "Historical estimated N24 heading placed a stationary wing inside T1",
+      "fix": "Published nosewheel coordinate retained; estimated handoff follows recovered chart apron axis normal to facade. Static envelope tests precede ground-state exemptions."
+    },
+    {
+      "finding": "Generating wave roofs independently per runway changed geographic roof elevation",
+      "fix": "Generate once in canonical per-era frame, transform visual parts and contact planes; test all runway directions"
+    },
+    {
+      "finding": "Paused draw-call sample missed a real stand-view overrun",
+      "evidence": "Real 1280x800 playing stand at 133.96 simulated seconds had 153 submissions; qa/hongkong/observed-frame-budget-overrun.json retained. Cold check was interrupted and is not a pass.",
+      "fix": "One always-resident compatible core batch retains all faces and shadows; preserve the original 2km decorative detail cells and 3.5km visibility distances. Cache key includes resident partition. Enforce peak draw calls across 60 real playing frames.",
+      "intermediateEvidence": "4km core batching still peaked at 151 in a 60-frame real stand sample; that failed attempt is retained in qa/hongkong/batched-stand-report.json and excluded."
+    }
+  ],
+  "limitations": [
+    "Chart registration roughly 15m, dated Landsat coast roughly 30–60m, numerical terrain sampled roughly 150m; not a surveyed or certified navigation product.",
+    "Roof profiles, facades, bridge positions and historical retained building cores include explicitly registered visual estimates.",
+    "2014–2015 HK1980/HKPD 5m DTM was assessed but not used as 2010-wide terrain.",
+    "City GPU bytes are complete geometry/texture estimates, not hardware GPU allocation telemetry. Selected scenery resource budget excludes the application bundle; whole application traffic is recorded separately.",
+    "No CX780 engine-failure scenario is added by this airport/layout ticket."
+  ],
+  "tests": [
+    {
+      "command": "qa/hongkong/env/bin/python ops/audit-hongkong-terrain.py",
+      "status": "passed",
+      "log": "qa/hongkong/final-topology.log"
+    },
+    {
+      "command": "node ops/check-hongkong-data.mjs",
+      "status": "passed",
+      "log": "qa/hongkong/final-data.log"
+    },
+    {
+      "command": "NODE_ENV=test node --test game/tests/hongkong-layouts.test.mjs game/tests/hongkong-scenery.test.mjs",
+      "status": "passed",
+      "tests": 23,
+      "log": "qa/hongkong/final-geometry.log"
+    },
+    {
+      "command": "node ops/check-hongkong-scenery-ui.mjs http://127.0.0.1:18943/",
+      "status": "passed",
+      "captures": 32,
+      "errors": 0,
+      "log": "qa/hongkong/qualified-scenery-browser.log"
+    },
+    {
+      "command": "node ops/check-hongkong-gallery.mjs",
+      "status": "passed",
+      "images": 20
+    },
+    {
+      "command": "npm --prefix game run test:hongkong",
+      "status": "passed",
+      "tests": 42,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 473.021631197,
+      "log": "qa/hongkong/qualified-hongkong.log"
+    },
+    {
+      "command": "PILOT_ASSET_CACHE=\"$PWD/qa/asset-cache\" VITE_ASSET_ORIGIN='' npm --prefix game run test:sites",
+      "status": "passed",
+      "report": "qa/testing/runs/2026-12-13T03-03-09.223Z/report.json",
+      "includes": "Fresh production build, source/asset gates and HTTP/hosting checks"
+    }
+  ],
+  "browser": {
+    "visual": {
+      "status": "passed-v2",
+      "captures": 32,
+      "runtimeErrors": 0,
+      "galleryImages": 20,
+      "originalPngBytes": 8116032,
+      "galleryManifest": "public/assets/hongkong-review-v2/manifest.json",
+      "views": [
+        "overview",
+        "T1 roof and branches",
+        "N24 airbridges",
+        "north satellite",
+        "Lantau",
+        "east approach",
+        "west approach",
+        "unlit terrain",
+        "wireframe terrain"
+      ],
+      "notes": "V2 terminal, airbridges, continuous mountains, coast and approaches inspected. Southern black band absent after NoData correction. V1 captures are retained defect comparisons, not certified acceptance.",
+      "renderBatchFollowup": "Passed: final resident-batch artifact recaptured all 32 views, zero exceptions; latest 20 originals and camera/resource identities regenerated in the committed gallery.",
+      "log": "qa/hongkong/resident-scenery-browser.log"
+    },
+    "rapidSwitch": {
+      "status": "passed",
+      "pendingSelections": [
+        true,
+        true,
+        true
+      ],
+      "acceptedLayout": "vhhh/modern-v2",
+      "acceptedManifest": "f4fee199c6a876a67705e5646d87c7e268c0e0bc5cbc86f043eb4ddf34a7ff87",
+      "errors": 0,
+      "method": "Real selector modern -> 2010 -> modern while each pending, with CDP network latency 300ms and 64KiB/s then ordinary connection restored. Read-only snapshots, no application state writes.",
+      "log": "qa/hongkong/qualified-rapid-switch.log"
+    },
+    "artifactEquivalence": [
+      {
+        "file": "game/dist/client/index.html",
+        "sha256": "236aaed27819359cb262770b8a743a627266772baa4081a6025a65c0772d678b",
+        "modules": [
+          "/assets/main-qLGui71H.js",
+          "/assets/catalog-B8T8vIBZ.js",
+          "/assets/hongkong-buildings-BMjYUUdT.js",
+          "/assets/visual-7c44fj0X.js"
+        ]
+      },
+      {
+        "file": "qa/hongkong/static-final/index.html",
+        "sha256": "236aaed27819359cb262770b8a743a627266772baa4081a6025a65c0772d678b",
+        "modules": [
+          "/assets/main-qLGui71H.js",
+          "/assets/catalog-B8T8vIBZ.js",
+          "/assets/hongkong-buildings-BMjYUUdT.js",
+          "/assets/visual-7c44fj0X.js"
+        ]
+      },
+      {
+        "file": "game/dist/client/hongkong-review.html",
+        "sha256": "a78f8a3d3e7259b0919076a694fdb2b3f412c402b7727f2ab786d6f558a3c896",
+        "modules": [
+          "/assets/hongkongReview-D77FHgim.js",
+          "/assets/catalog-B8T8vIBZ.js",
+          "/assets/OrbitControls-CQumdnNW.js",
+          "/assets/hongkong-buildings-BMjYUUdT.js",
+          "/assets/city-cached-assets-CkCzT6j1.js",
+          "/assets/hongkong-city-world-CZZfdTnB.js"
+        ]
+      },
+      {
+        "file": "qa/hongkong/static-final/hongkong-review.html",
+        "sha256": "a78f8a3d3e7259b0919076a694fdb2b3f412c402b7727f2ab786d6f558a3c896",
+        "modules": [
+          "/assets/hongkongReview-D77FHgim.js",
+          "/assets/catalog-B8T8vIBZ.js",
+          "/assets/OrbitControls-CQumdnNW.js",
+          "/assets/hongkong-buildings-BMjYUUdT.js",
+          "/assets/city-cached-assets-CkCzT6j1.js",
+          "/assets/hongkong-city-world-CZZfdTnB.js"
+        ]
+      }
+    ],
+    "coldWarmSwitch": {
+      "status": "passed",
+      "viewport": [
+        1280,
+        800
+      ],
+      "devicePixelRatio": 1,
+      "environment": {
+        "logicalCpuCount": 4,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "sourceMetric": "Manifest-selected unique/scenery logical bytes; complete application resource and transfer totals reported separately",
+      "log": "qa/hongkong/resident-cold-ui.log",
+      "samples": [
+        {
+          "id": "hongkong-takeoff",
+          "layout": "vhhh/modern-v2",
+          "readyMs": 16710.817536,
+          "frames": {
+            "count": 60,
+            "meanMs": 1806.3183333333332,
+            "p50Ms": 1699.8999999999942,
+            "p95Ms": 3049.899999999994,
+            "maxMs": 4849.800000000003,
+            "minCalls": 134,
+            "maxCalls": 145,
+            "playing": true
+          },
+          "city": {
+            "layoutId": "vhhh/modern-v2",
+            "revision": 2,
+            "manifestHash": "f4fee199c6a876a67705e5646d87c7e268c0e0bc5cbc86f043eb4ddf34a7ff87",
+            "active": true,
+            "tiles": 4,
+            "builtTiles": 4,
+            "restoredTiles": 0,
+            "visibleTiles": 4,
+            "sourceBytes": 1940309,
+            "sharedBytes": 702084,
+            "gpuBytes": 37322425.33333333,
+            "coastSkirtTriangles": 56172,
+            "timings": {
+              "manifestMs": 35.5,
+              "downloadAndHashMs": 101.59999990463257,
+              "decodeAndModelMs": 950.1000003814697,
+              "readyMs": 1644.7999997138977
+            },
+            "cache": {
+              "available": true,
+              "hits": 0,
+              "misses": 6,
+              "writes": 7,
+              "writeFailure": false,
+              "pendingWrites": 0
+            }
+          },
+          "frameEndCalls": 141,
+          "cumulativeEncodedResourceBytes": 79404416,
+          "cumulativeTransferBytes": 76808266,
+          "observedNetworkFinishedBytes": 76799051,
+          "jsHeapUsedBytes": 255879492
+        },
+        {
+          "id": "hongkong-2010-v1-takeoff",
+          "layout": "vhhh/2010-v2",
+          "readyMs": 9082.187066999992,
+          "frames": {
+            "count": 60,
+            "meanMs": 1367.4450000000002,
+            "p50Ms": 1399.8999999999942,
+            "p95Ms": 1783.1999999999825,
+            "maxMs": 2833.2000000000116,
+            "minCalls": 130,
+            "maxCalls": 135,
+            "playing": true
+          },
+          "city": {
+            "layoutId": "vhhh/2010-v2",
+            "revision": 2,
+            "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
+            "active": true,
+            "tiles": 3,
+            "builtTiles": 3,
+            "restoredTiles": 0,
+            "visibleTiles": 3,
+            "sourceBytes": 1757130,
+            "sharedBytes": 702084,
+            "gpuBytes": 33792829.33333333,
+            "coastSkirtTriangles": 53156,
+            "timings": {
+              "manifestMs": 154.69999980926514,
+              "downloadAndHashMs": 136.5,
+              "decodeAndModelMs": 1069.5999999046326,
+              "readyMs": 1584.8000001907349
+            },
+            "cache": {
+              "available": true,
+              "hits": 0,
+              "misses": 5,
+              "writes": 6,
+              "writeFailure": false,
+              "pendingWrites": 0
+            }
+          },
+          "frameEndCalls": 130,
+          "cumulativeEncodedResourceBytes": 85291594,
+          "cumulativeTransferBytes": 78011861,
+          "observedNetworkFinishedBytes": 78000930,
+          "jsHeapUsedBytes": 274746856
+        },
+        {
+          "id": "hongkong-takeoff",
+          "layout": "vhhh/modern-v2",
+          "readyMs": 7760.493898999994,
+          "frames": {
+            "count": 60,
+            "meanMs": 2045.75,
+            "p50Ms": 1733.2999999999884,
+            "p95Ms": 3933.2000000000116,
+            "maxMs": 5466.400000000023,
+            "minCalls": 134,
+            "maxCalls": 149,
+            "playing": true
+          },
+          "city": {
+            "layoutId": "vhhh/modern-v2",
+            "revision": 2,
+            "manifestHash": "f4fee199c6a876a67705e5646d87c7e268c0e0bc5cbc86f043eb4ddf34a7ff87",
+            "active": true,
+            "tiles": 4,
+            "builtTiles": 0,
+            "restoredTiles": 4,
+            "visibleTiles": 4,
+            "sourceBytes": 1940309,
+            "sharedBytes": 702084,
+            "gpuBytes": 37322425.33333333,
+            "coastSkirtTriangles": 56172,
+            "timings": {
+              "manifestMs": 186.89999961853027,
+              "downloadAndHashMs": 114.19999980926514,
+              "decodeAndModelMs": 1330.5999999046326,
+              "readyMs": 1782.1999998092651
+            },
+            "cache": {
+              "available": true,
+              "hits": 6,
+              "misses": 0,
+              "writes": 1,
+              "writeFailure": false,
+              "pendingWrites": 0
+            }
+          },
+          "frameEndCalls": 141,
+          "cumulativeEncodedResourceBytes": 89875618,
+          "cumulativeTransferBytes": 78013661,
+          "observedNetworkFinishedBytes": 78001554,
+          "jsHeapUsedBytes": 279222276
+        },
+        {
+          "id": "hongkong-2010-v1-landing",
+          "layout": "vhhh/2010-v2",
+          "readyMs": 6007.428258,
+          "frames": {
+            "count": 60,
+            "meanMs": 1383.5549999999998,
+            "p50Ms": 1399.9000000000233,
+            "p95Ms": 2416.5999999999767,
+            "maxMs": 2833.0999999999767,
+            "minCalls": 64,
+            "maxCalls": 66,
+            "playing": true
+          },
+          "city": {
+            "layoutId": "vhhh/2010-v2",
+            "revision": 2,
+            "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
+            "active": true,
+            "tiles": 3,
+            "builtTiles": 0,
+            "restoredTiles": 3,
+            "visibleTiles": 1,
+            "sourceBytes": 1757130,
+            "sharedBytes": 702084,
+            "gpuBytes": 33792829.33333333,
+            "coastSkirtTriangles": 53156,
+            "timings": {
+              "manifestMs": 410.5,
+              "downloadAndHashMs": 108.2999997138977,
+              "decodeAndModelMs": 947.5,
+              "readyMs": 1494.0999999046326
+            },
+            "cache": {
+              "available": true,
+              "hits": 5,
+              "misses": 0,
+              "writes": 1,
+              "writeFailure": false,
+              "pendingWrites": 0
+            }
+          },
+          "frameEndCalls": 64,
+          "cumulativeEncodedResourceBytes": 101588539,
+          "cumulativeTransferBytes": 81920525,
+          "observedNetworkFinishedBytes": 81901084,
+          "jsHeapUsedBytes": 277034840
+        }
+      ],
+      "notes": "60 real playing frames per case; software-rendered frame durations are slow and are not a claim of hardware FPS. Both cold eras built models, modern revisit restored all four model groups. Complete transferred bytes are cumulative per page and include application/aircraft/audio."
+    },
+    "entryModuleComparison": {
+      "artifacts": [
+        {
+          "label": "retained-v1",
+          "entryModules": [
+            {
+              "path": "/assets/main-D-fAF9Uv.js",
+              "bytes": 54973382
+            },
+            {
+              "path": "/assets/visual-Cru_PbvJ.js",
+              "bytes": 1005433
+            }
+          ],
+          "totalBytes": 55978815
+        },
+        {
+          "label": "current-integrated-v2",
+          "entryModules": [
+            {
+              "path": "/assets/main-B7DcndtT.js",
+              "bytes": 1693403
+            },
+            {
+              "path": "/assets/catalog-B8T8vIBZ.js",
+              "bytes": 893158
+            },
+            {
+              "path": "/assets/hongkong-buildings-BMjYUUdT.js",
+              "bytes": 59496773
+            },
+            {
+              "path": "/assets/visual-7c44fj0X.js",
+              "bytes": 115144
+            }
+          ],
+          "totalBytes": 62198478
+        }
+      ],
+      "entryModuleByteIncrease": 6219663,
+      "percentIncrease": 11.110744305680642,
+      "scope": "Stored v1 acceptance artifact versus integrated current v2 entry JS modules, uncompressed. Includes intervening default-branch changes, not a pure isolated HK or whole-network comparison."
+    },
+    "baseline": {
+      "status": "passed",
+      "method": "Same static artifact, Chrome/SwiftShader, 1280x800 DPR1, cold city caches, actual exterior stand with 60 playing frames. No concurrent regression/build during frame sampling. Source-city coverage and building density differ.",
+      "samples": [
+        {
+          "airport": "kansai",
+          "readyMs": 47958.394419000004,
+          "initialCalls": 233,
+          "frames": {
+            "count": 60,
+            "meanMs": 6157.531666666666,
+            "p50Ms": 6399.700000000012,
+            "p95Ms": 7066.400000000009,
+            "maxMs": 7583.099999999991,
+            "minCalls": 233,
+            "maxCalls": 455,
+            "playing": true
+          },
+          "city": {
+            "airportId": "kansai",
+            "regionId": null,
+            "season": "summer",
+            "imagery": "GSI Tiles / 国土地理院 · seamlessphoto",
+            "imageryNativeGsdM": null,
+            "captureDates": [],
+            "overviewBounds": [
+              34.03229480875918,
+              134.76217641317928,
+              34.80250591145566,
+              135.69583139932072
+            ],
+            "availableDetailTiles": 115,
+            "blocks": 1107260,
+            "sourceCacheHit": false,
+            "heightSources": {
+              "tagged": 64785,
+              "levels": 22097,
+              "estimated": 1020378
+            },
+            "buildingDataBytes": 79129953,
+            "buildingDecodedBytes": 138737844,
+            "proceduralTextureCount": 0,
+            "proceduralTextureBytes": 0,
+            "landmarks": [],
+            "landmarkStats": {
+              "triangles": 0
+            },
+            "activeDetailIds": [],
+            "cachedDetailIds": [],
+            "pendingDetails": 2,
+            "failedDetails": [],
+            "detailSlots": 3,
+            "detailCapacity": 4,
+            "persistentCache": {
+              "available": true,
+              "hits": 0,
+              "misses": 1383,
+              "writes": 1460,
+              "writeFailure": false,
+              "pendingWrites": 0
+            },
+            "sharedSourceCache": {
+              "available": true,
+              "hits": 0,
+              "misses": 1383,
+              "writes": 1460,
+              "writeFailure": false,
+              "pendingWrites": 0
+            },
+            "urbanStats": {
+              "totalBuildings": 1107260,
+              "visibleBuildings": 181542,
+              "residentTiles": 1035,
+              "cachedVariants": 1362,
+              "farTiles": 1035,
+              "detailTiles": 0,
+              "districtTiles": 327,
+              "availableDistrictTiles": 327,
+              "preloadedBuildings": 1107260,
+              "instances": 1212782,
+              "visibleInstances": 19933,
+              "visibleTiles": 44,
+              "geometryBytes": 50287302,
+              "visibleGeometryBytes": 1323475,
+              "gpuGeometryBytes": 1323475,
+              "gpuReleases": 0,
+              "triangles": 209238,
+              "pendingTiles": 0,
+              "generatedTiles": 1362,
+              "restoredTiles": 0,
+              "builtTiles": 1362
+            },
+            "woodlandStats": {
+              "season": "summer",
+              "standCount": 138911,
+              "estimatedTrees": 416733,
+              "sourceFeatures": 35,
+              "excludedStands": 7822,
+              "sourceBytes": 6505200,
+              "estimatedGpuInstanceBytes": 6505200,
+              "generatedBatches": 211,
+              "nearTiles": 0,
+              "visibleStands": 0,
+              "drawBatches": 0,
+              "triangles": 0,
+              "sourceCacheHit": false,
+              "offlinePrepared": false
+            },
+            "roadTraffic": {
+              "vehicles": 2130,
+              "moving": 2130,
+              "parked": 0,
+              "queued": 0,
+              "byClass": {
+                "motorway": 652,
+                "primary": 346,
+                "residential": 185,
+                "tertiary": 476,
+                "unclassified": 148,
+                "secondary": 66,
+                "service": 131,
+                "trunk": 32,
+                "tertiary_link": 21,
+                "motorway_link": 67,
+                "primary_link": 6
+              },
+              "ticks": 8,
+              "transitions": 0,
+              "boundaryRecycles": 1,
+              "simulationTime": 0.7999999999999999,
+              "drivingSide": "left",
+              "regional": {
+                "vehicles": 0,
+                "routes": 525,
+                "focus": {
+                  "x": -481.655,
+                  "z": -1437.432
+                },
+                "maxVehicles": 3600,
+                "clock": 0.8599999999999817,
+                "coverageBounds": [
+                  -30000,
+                  -30000,
+                  30000,
+                  30000
+                ],
+                "tileSize": 4000,
+                "availableTiles": 184,
+                "loadedTiles": 4,
+                "fullDetailTiles": 1,
+                "majorOnlyTiles": 3,
+                "pendingTiles": 0,
+                "wantedTiles": 4,
+                "cacheHits": 0,
+                "unavailableTiles": 0,
+                "revision": 4,
+                "render": {
+                  "visible": 0,
+                  "near": 0,
+                  "far": 0,
+                  "triangles": 0,
+                  "drawCalls": 0,
+                  "instanceBytes": 2448000
+                },
+                "surfaceTriangles": 109426,
+                "surfaceGpuBytes": 9913584,
+                "loadedTileIds": [
+                  "0:-2",
+                  "1:-1",
+                  "1:0",
+                  "1:-2"
+                ]
+              },
+              "render": {
+                "visible": 263,
+                "near": 106,
+                "far": 157,
+                "triangles": 19644,
+                "drawCalls": 7,
+                "instanceBytes": 339756
+              },
+              "structures": 10769,
+              "roadSegments": 2125,
+              "lanes": 4099,
+              "coverageRadiusM": 6000,
+              "sourceBytes": 169895,
+              "graphArrayBytes": 909508,
+              "surfaceGpuBytes": 8144664,
+              "preparedBytes": 5459392,
+              "surfaceTriangles": 99855,
+              "surfaceBatches": 62,
+              "sourceCacheHit": false
+            },
+            "triangles": 438163,
+            "textureCount": 4,
+            "textureBytes": 2417084,
+            "estimatedTextureGpuBytes": 132819627
+          }
+        },
+        {
+          "airport": "changi",
+          "readyMs": 85853.59833900002,
+          "initialCalls": 259,
+          "frames": {
+            "count": 60,
+            "meanMs": 3124.3199999999993,
+            "p50Ms": 3166.5,
+            "p95Ms": 3416.600000000093,
+            "maxMs": 3666.600000000093,
+            "minCalls": 254,
+            "maxCalls": 327,
+            "playing": true
+          },
+          "city": {
+            "airportId": "changi",
+            "regionId": null,
+            "season": "summer",
+            "imagery": "Copernicus Sentinel-2 · 2025–2026 composite · 10 m",
+            "imageryNativeGsdM": 10,
+            "captureDates": [
+              "2025-12-05T03:21:31.025000Z",
+              "2026-03-20T03:15:39.024000Z",
+              "2026-03-25T03:15:41.025000Z",
+              "2026-08-22T03:15:41.025000Z"
+            ],
+            "overviewBounds": [
+              0.9904449933881911,
+              103.61937260192293,
+              1.7074950066118089,
+              104.33662139807707
+            ],
+            "availableDetailTiles": 36,
+            "blocks": 176208,
+            "sourceCacheHit": false,
+            "heightSources": {
+              "tagged": 2698,
+              "levels": 51886,
+              "estimated": 121624
+            },
+            "buildingDataBytes": 14354790,
+            "buildingDecodedBytes": 27686656,
+            "proceduralTextureCount": 0,
+            "proceduralTextureBytes": 0,
+            "landmarks": [],
+            "landmarkStats": {
+              "triangles": 0
+            },
+            "activeDetailIds": [],
+            "cachedDetailIds": [],
+            "pendingDetails": 2,
+            "failedDetails": [],
+            "detailSlots": 3,
+            "detailCapacity": 4,
+            "persistentCache": {
+              "available": true,
+              "hits": 0,
+              "misses": 828,
+              "writes": 882,
+              "writeFailure": false,
+              "pendingWrites": 0
+            },
+            "sharedSourceCache": {
+              "available": true,
+              "hits": 0,
+              "misses": 828,
+              "writes": 882,
+              "writeFailure": false,
+              "pendingWrites": 0
+            },
+            "urbanStats": {
+              "totalBuildings": 176208,
+              "visibleBuildings": 2353,
+              "residentTiles": 577,
+              "cachedVariants": 794,
+              "farTiles": 577,
+              "detailTiles": 17,
+              "districtTiles": 200,
+              "availableDistrictTiles": 200,
+              "preloadedBuildings": 176208,
+              "instances": 204860,
+              "visibleInstances": 1070,
+              "visibleTiles": 25,
+              "geometryBytes": 38453092,
+              "visibleGeometryBytes": 113276,
+              "gpuGeometryBytes": 2074382,
+              "gpuReleases": 0,
+              "triangles": 11651,
+              "pendingTiles": 0,
+              "generatedTiles": 794,
+              "restoredTiles": 0,
+              "builtTiles": 794
+            },
+            "woodlandStats": {
+              "season": "summer",
+              "standCount": 64270,
+              "estimatedTrees": 192810,
+              "sourceFeatures": 75,
+              "excludedStands": 11196,
+              "sourceBytes": 3112200,
+              "estimatedGpuInstanceBytes": 3125736,
+              "generatedBatches": 203,
+              "nearTiles": 2,
+              "visibleStands": 820,
+              "drawBatches": 5,
+              "triangles": 49200,
+              "sourceCacheHit": false,
+              "offlinePrepared": false
+            },
+            "roadTraffic": {
+              "vehicles": 3553,
+              "moving": 3553,
+              "parked": 0,
+              "queued": 0,
+              "byClass": {
+                "motorway": 753,
+                "primary": 1187,
+                "tertiary": 190,
+                "secondary": 406,
+                "service": 225,
+                "motorway_link": 290,
+                "residential": 295,
+                "unclassified": 47,
+                "trunk": 111,
+                "trunk_link": 11,
+                "primary_link": 24,
+                "secondary_link": 11,
+                "tertiary_link": 3
+              },
+              "ticks": 0,
+              "transitions": 0,
+              "boundaryRecycles": 0,
+              "simulationTime": 0,
+              "drivingSide": "left",
+              "regional": {
+                "vehicles": 168,
+                "routes": 2021,
+                "focus": {
+                  "x": 361.098,
+                  "z": -244.965
+                },
+                "maxVehicles": 3600,
+                "clock": 0,
+                "coverageBounds": [
+                  -30000,
+                  -30000,
+                  30000,
+                  30000
+                ],
+                "tileSize": 4000,
+                "availableTiles": 159,
+                "loadedTiles": 8,
+                "fullDetailTiles": 1,
+                "majorOnlyTiles": 7,
+                "pendingTiles": 0,
+                "wantedTiles": 8,
+                "cacheHits": 0,
+                "unavailableTiles": 0,
+                "revision": 8,
+                "render": {
+                  "visible": 0,
+                  "near": 0,
+                  "far": 0,
+                  "triangles": 0,
+                  "drawCalls": 0,
+                  "instanceBytes": 2448000
+                },
+                "surfaceTriangles": 86916,
+                "surfaceGpuBytes": 8340384,
+                "loadedTileIds": [
+                  "-1:0",
+                  "1:0",
+                  "-1:-2",
+                  "-1:1",
+                  "-2:-1",
+                  "-2:0",
+                  "1:-2",
+                  "-2:-2"
+                ]
+              },
+              "render": {
+                "visible": 236,
+                "near": 22,
+                "far": 214,
+                "triangles": 10608,
+                "drawCalls": 9,
+                "instanceBytes": 567892
+              },
+              "structures": 9885,
+              "roadSegments": 8711,
+              "lanes": 17767,
+              "coverageRadiusM": 6000,
+              "sourceBytes": 797779,
+              "graphArrayBytes": 2713728,
+              "surfaceGpuBytes": 17554680,
+              "preparedBytes": 12886572,
+              "surfaceTriangles": 205051,
+              "surfaceBatches": 124,
+              "sourceCacheHit": false
+            },
+            "triangles": 363426,
+            "textureCount": 4,
+            "textureBytes": 4983718,
+            "estimatedTextureGpuBytes": 132819627
+          }
+        }
+      ],
+      "log": "qa/hongkong/resident-baseline-ui.log"
+    }
+  },
+  "remaining": [
+    "Post-batching pending-load cancellation check",
+    "Real-input modern and historical practice, full N24 ground operation, representative route and replay",
+    "Full flight regression and final hosting build"
+  ],
+  "sourceCommit": "a46a32f",
+  "scenes": [
+    {
+      "layoutId": "vhhh/2010-v2",
+      "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
+      "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
+      "resources": [
+        {
+          "id": "dem",
+          "type": "resource",
+          "sourceId": "srtm-hgt-v2",
+          "kind": "dem",
+          "file": "dem-v2.json",
+          "sha256": "0c5ab256b02fa7c03690d53ab63d144cabb96b61e8dd897500a62d088bb8534b",
+          "bytes": 702084,
+          "path": "assets/cities/hongkong/shared/dem-v2.json"
+        },
+        {
+          "id": "imagery",
+          "type": "resource",
+          "sourceId": "landsat-2010-v1",
+          "kind": "imagery",
+          "file": "2010-v2-overview.webp",
+          "bounds": [
+            113.55,
+            21.98,
+            114.32,
+            22.65
+          ],
+          "width": 2048,
+          "height": 2048,
+          "sourceNativeGsdM": 30,
+          "sha256": "e12e0b37b269de6f86885ead25d5b92e4ab94270d5ef6bea21af54621561cee5",
+          "bytes": 185956,
+          "cloudPixelsPercent": 0.044,
+          "observedAt": "2010-03-26T02:43:03.222075Z",
+          "path": "assets/cities/hongkong/2010-v2/2010-v2-overview.webp"
+        },
+        {
+          "layoutId": "vhhh/2010-v2",
+          "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
+          "sourceId": "compiled-shared-triangles",
+          "file": "2010-v2-terrain-v2.bin.gz",
+          "bytes": 869090,
+          "sha256": "3e3148df02aa1c698255917992f7f6b3de7cc24d096650c0ada3a616aaec61dc",
+          "decodedBytes": 3591768,
+          "vertices": 112592,
+          "triangles": 186721,
+          "airportId": "hongkong-2010-v1",
+          "config": {
+            "width": 60000,
+            "depth": 60000,
+            "columns": 480,
+            "rows": 480,
+            "waterLevel": -6.7056
+          },
+          "coordinateFrame": {
+            "origin": {
+              "longitude": 113.89796666666668,
+              "latitude": 22.310916666666667
+            },
+            "heading": 70.79683837485805,
+            "elevationM": 6.7056000000000004
+          },
+          "coastline": "Exact vector clipping of the same base heightfield triangles used by surfaceHeight; no terrain remains rendered in sea polygons.",
+          "format": "HKT2",
+          "indices": 560163,
+          "quantizationM": 0.01,
+          "coordinateEncoding": "int32-centimetres",
+          "indexEncoding": "delta-int32",
+          "coastSkirts": {
+            "version": 1,
+            "bottomY": -6.7556,
+            "method": "Extrude accepted coastal boundary edges down to the water plane; never extrude the outer terrain coverage boundary."
+          },
+          "kind": "terrain",
+          "path": "assets/cities/hongkong/2010-v2/2010-v2-terrain-v2.bin.gz"
+        }
+      ]
+    },
+    {
+      "layoutId": "vhhh/modern-v2",
+      "semanticHash": "07af26d44906b4f8272de54d33eafc2b04fa921adb80f4b3664c42a70a8ca54e",
+      "manifestHash": "f4fee199c6a876a67705e5646d87c7e268c0e0bc5cbc86f043eb4ddf34a7ff87",
+      "resources": [
+        {
+          "id": "dem",
+          "type": "resource",
+          "sourceId": "srtm-hgt-v2",
+          "kind": "dem",
+          "file": "dem-v2.json",
+          "sha256": "0c5ab256b02fa7c03690d53ab63d144cabb96b61e8dd897500a62d088bb8534b",
+          "bytes": 702084,
+          "path": "assets/cities/hongkong/shared/dem-v2.json"
+        },
+        {
+          "id": "imagery",
+          "type": "resource",
+          "sourceId": "landsat-modern-v1",
+          "kind": "imagery",
+          "file": "modern-v2-overview.webp",
+          "bounds": [
+            113.55,
+            21.98,
+            114.32,
+            22.65
+          ],
+          "width": 2048,
+          "height": 2048,
+          "sourceNativeGsdM": 30,
+          "sha256": "aab836e7b077e49ffa01331fdc58703e4005118ee89c49b69e211208a074709a",
+          "bytes": 362970,
+          "cloudPixelsPercent": 0.011,
+          "observedAt": "2026-02-02T02:52:10.391528Z",
+          "path": "assets/cities/hongkong/modern-v2/modern-v2-overview.webp"
+        },
+        {
+          "layoutId": "vhhh/modern-v2",
+          "semanticHash": "07af26d44906b4f8272de54d33eafc2b04fa921adb80f4b3664c42a70a8ca54e",
+          "sourceId": "compiled-shared-triangles",
+          "file": "modern-v2-terrain-v2.bin.gz",
+          "bytes": 875255,
+          "sha256": "1ffbfa5d0fdc1b86fe66677f1c87982970ac0ecd7b47abb5ac6bbd50af833b33",
+          "decodedBytes": 3521160,
+          "vertices": 111279,
+          "triangles": 182150,
+          "airportId": "hongkong",
+          "config": {
+            "width": 60000,
+            "depth": 60000,
+            "columns": 480,
+            "rows": 480,
+            "waterLevel": -8.2296
+          },
+          "coordinateFrame": {
+            "origin": {
+              "longitude": 113.89944166666668,
+              "latitude": 22.296675
+            },
+            "heading": 70.79794348332956,
+            "elevationM": 8.2296
+          },
+          "coastline": "Exact vector clipping of the same base heightfield triangles used by surfaceHeight; no terrain remains rendered in sea polygons.",
+          "format": "HKT2",
+          "indices": 546450,
+          "quantizationM": 0.01,
+          "coordinateEncoding": "int32-centimetres",
+          "indexEncoding": "delta-int32",
+          "coastSkirts": {
+            "version": 1,
+            "bottomY": -8.2796,
+            "method": "Extrude accepted coastal boundary edges down to the water plane; never extrude the outer terrain coverage boundary."
+          },
+          "kind": "terrain",
+          "path": "assets/cities/hongkong/modern-v2/modern-v2-terrain-v2.bin.gz"
+        }
+      ]
+    }
+  ],
+  "topology": [
+    {
+      "layout": "modern-v2",
+      "meshSha256": "1ffbfa5d0fdc1b86fe66677f1c87982970ac0ecd7b47abb5ac6bbd50af833b33",
+      "triangles": 182150,
+      "degenerateFaces": 0,
+      "downwardFaces": 0,
+      "duplicateFaces": 0,
+      "nonmanifoldEdges": 0,
+      "internalOpenEdges": 0,
+      "quantizedCollinearEdgeJunctions": 2,
+      "boundaryEdges": 40066,
+      "boundaryToleranceM": 0.1,
+      "geometricSeamToleranceM": 0.02
+    },
+    {
+      "layout": "2010-v2",
+      "meshSha256": "3e3148df02aa1c698255917992f7f6b3de7cc24d096650c0ada3a616aaec61dc",
+      "triangles": 186721,
+      "degenerateFaces": 0,
+      "downwardFaces": 0,
+      "duplicateFaces": 0,
+      "nonmanifoldEdges": 0,
+      "internalOpenEdges": 0,
+      "quantizedCollinearEdgeJunctions": 2,
+      "boundaryEdges": 38179,
+      "boundaryToleranceM": 0.1,
+      "geometricSeamToleranceM": 0.02
+    }
+  ],
+  "budgets": {
+    "schema": 1,
+    "reference": "Existing Kansai / Changi acceptance bounds, same static build, browser/device and airport presentation",
+    "freeze": {
+      "selectedSceneryWireBytesMax": 2097152,
+      "estimatedCityGpuBytesMax": 67108864,
+      "drawCallsMax": 150,
+      "coldReadyMillisecondsMax": 60000,
+      "criticalSceneCount": 1,
+      "preparedSceneCountMax": 1
+    },
+    "source": {
+      "modern": {
+        "uniqueBytes": 1238225,
+        "sharedBytes": 702084,
+        "totalBytes": 1940309
+      },
+      "historical": {
+        "uniqueBytes": 1055046,
+        "sharedBytes": 702084,
+        "totalBytes": 1757130
+      }
+    },
+    "method": "Measure the real menu-selected world, with rendering enabled; requests must be same-origin and only selected-layout resources. Record cold and persistent-cache revisit, modern -> 2010 -> modern. Baseline city cap is 160-256 MiB textures plus 128 MiB visible geometry in existing browser scene checks. HK budget is stricter; CPU timing comparison is recorded separately and is not inferred from file size. V2 counts the entire fixed 60km terrain mesh, DEM descriptor and selected dated image. Expanded snapshots/DEM also contribute to the application bundle; its actual browser traffic is recorded independently. The topology audit retains quantized collinear junction counts and checks geometric closure at 2cm.",
+    "previousV1Source": {
+      "modern": {
+        "uniqueBytes": 1003555,
+        "sharedBytes": 342479
+      },
+      "historical": {
+        "uniqueBytes": 889337,
+        "sharedBytes": 342479
+      }
+    },
+    "v2UniqueRuntimeResourceBytes": 2995355,
+    "sourceMaintenanceBytes": {
+      "ops/assets/hongkong/layouts/base-2010-v2.json": 770254,
+      "ops/assets/hongkong/layouts/modern-v2.patch.json": 1403513
+    },
+    "expandedSnapshotBytes": {
+      "game/src/airports/data/hongkong-2010-v2.json": 772671,
+      "game/src/airports/data/hongkong-modern-v2.json": 1327344
+    }
+  }
+}

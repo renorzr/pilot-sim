@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "capturedAt": "2026-12-13T03:02:56.254Z",
-  "sourceCommit": "9cffc5a6f1ce46db133318e85f28da99f9d3fa83",
+  "capturedAt": "2026-12-13T03:40:27.916Z",
+  "sourceCommit": "a46a32f702d866f70bd6e10948ca34db234ebe57",
   "architectureGenerator": "hk-architecture/2.4.0",
   "scenes": [
     {
@@ -49,8 +49,8 @@
         "fov": 42,
         "far": 30000
       },
-      "bytes": 693245,
-      "sha256": "f9df4b99435ca4a50d432b706080995603ac0a49556bc7d313a351c1cd8796a5"
+      "bytes": 693243,
+      "sha256": "69440d2f415419a967cc41ccc9bd20b240a7b03565b3f1c45d2f84eeba4ca900"
     },
     {
       "file": "modern-terminal.png",
@@ -75,8 +75,8 @@
         "fov": 42,
         "far": 30000
       },
-      "bytes": 674858,
-      "sha256": "c50d5003bbd08055983bf589c08a786c4cf683f1da01d7ec06237bc57347e762"
+      "bytes": 674891,
+      "sha256": "27063169dafdbfc6817d97568fabe2e77728b281980eb8a0a302b391c05e8a9f"
     },
     {
       "file": "modern-gate.png",
@@ -101,8 +101,8 @@
         "fov": 42,
         "far": 30000
       },
-      "bytes": 290328,
-      "sha256": "f5534408e31d02eaddef16c18ff1edab705a6e5e9152e28c4fdd27973fa40e85"
+      "bytes": 290327,
+      "sha256": "a6a72d017d93d75a1fa34c29566fbaa0818bb983564d0ba9f193022267cc48da"
     },
     {
       "file": "modern-satellite.png",
@@ -127,8 +127,8 @@
         "fov": 42,
         "far": 30000
       },
-      "bytes": 435265,
-      "sha256": "53cb8f0eae2fc387daf12886d684ffd645d815878f4fe7ffb7549c80dc19460e"
+      "bytes": 435268,
+      "sha256": "28e01ebf9434b1e5e65c76e77aa2b123d745ef4bf5e98ad4b54fb88bd87601db"
     },
     {
       "file": "modern-lantau.png",
@@ -257,8 +257,8 @@
         "fov": 42,
         "far": 30000
       },
-      "bytes": 337237,
-      "sha256": "140700c05845087eadf52187ed3cd3138d4ab35027d4fa7ee4d2f38324234209"
+      "bytes": 337236,
+      "sha256": "aab01329019051ab3914d249f79fb99805e137db656de6b966a107702ebf7843"
     },
     {
       "file": "2010-overview.png",
@@ -517,8 +517,8 @@
         "fov": 42,
         "far": 30000
       },
-      "bytes": 615264,
-      "sha256": "532f69522ba78d8c439276afaf97e77e36573cfc8f4a3db9e2a3dd827996bca7"
+      "bytes": 615480,
+      "sha256": "934479eb6b860dba6c586091b8ba0e451c2035412b4b787f905e2f42e7b5508f"
     },
     {
       "file": "2010-v1-terminal.png",

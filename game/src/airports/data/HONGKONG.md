@@ -179,3 +179,79 @@ The route input checker brakes to a stop before native throttle adjustments.
 `PILOT_FULL_ARRIVAL=1` disables its arrival-taxi cut for a separate complete
 physical taxi/parking check. The ordinary labelled cut moves directly to the
 stand and is recorded as a cut, not manual parking evidence.
+# Revision 2
+
+New ordinary and 2010 flights select `modern-v2` and `2010-v2`. Airport,
+mission and achievement keys are unchanged. The four full snapshots remain
+available; old recorded v1 identities resolve to separate legacy airport frames,
+including their original terrain, ground graphs and navigation. Unknown hashes
+are rejected. Runtime never applies the modern source patch to a historic scene.
+
+The revision source is `base-2010-v2.json` plus the exact-base-hash-bound
+`modern-v2.patch.json`. `source-lock.json.revisions.v2` pins all four numerical
+HGT inputs and both source revisions. Acquisition and revision authoring are
+performed by `ops/revise-hongkong-v2.py`; ordinary builds are offline. Draft
+replacement requires the explicit `--replace-unpublished-draft` option. A
+published revision must be retained and superseded with a new version.
+
+V2 replaces the old zoom-10 colour-encoded Terrarium sample with pinned Skadi
+HGT numerical elevations. [Skadi format and vertical datum](https://github.com/tilezen/joerd/blob/master/docs/formats.md#skadi)
+are WGS84 geographic coordinates, big-endian signed metre samples and EGM96
+geoid heights. Hong Kong terrain is primarily SRTM-era; the upstream composite
+and void filling do not supply a per-pixel survey-date certificate. No exact
+HKPD-to-EGM96 transformation or engineering-grade accuracy is claimed. Airport
+grading, dated lowland coasts and reclamation continue to be edition-specific.
+
+The [Lands Department 5 m DTM](https://www.landsd.gov.hk/en/spatial-data/open-data/kf_dtm.html)
+was evaluated but not installed: its January/February 2014 and January 2015
+photography, HK1980 grid and HKPD height datum require temporal/datum treatment.
+Its engineering surfaces cannot simply be inserted into 2010. V2's regional
+field samples native ~30 m HGT at approximately 150 m; fixed 125 m triangles
+provide full 60 km coverage. The complete accepted mesh stays present, avoiding
+terrain holes while building facade detail uses distance culling. This revision
+does not implement a quadtree terrain LOD hierarchy.
+
+The historical ocean classification retains its dated Landsat lowland shoreline.
+An independent intersection of numerical uplands (>60 m) and OSM natural-island
+interiors vetoes false ocean outside the actual airport island. The modern
+edition additionally restores the complete pinned OSM Lantau polygon: v1's
+rectangular airport-island replacement had erased part of its northern slopes.
+That modern coastal restoration is never applied to historical lowlands. Corrected texture pixels
+come from the same dated original Landsat bands. Historical core building
+footprints explicitly marked as estimates use separate reference provenance;
+they are not a claim of a recovered surveyed 2010 building plan.
+
+[HKIE's T1 project description](https://hkie.org.hk/ea/en/project/9) supplies the
+wing-like wave roof and west-branch design reference. Roof rise, eaves, glass
+colour, facade frames and airbridge section dimensions are visual estimates,
+not as-built drawings. Rendering and collision use the same convex roof, tower,
+deck and bridge parts. Elevated bridge undersides preserve clearance. Published
+tower maximum AMSL heights are retained on the tiered cabs. The versioned
+`building-inventory-v2.json` records each object and its references/estimates.
+
+[AAHK's 15 January 2010 opening record](https://www.hongkongairport.com/en/media-centre/press-release/2010/pr_983)
+confirms the North Satellite Concourse and permanent SkyPier, soft-opened in
+December 2009. Both are now present in 2010. The satellite's ten bridge-served
+stands are represented by estimated fixed airbridge stubs. Individual T1
+bridges remain incomplete; N24 has an estimated retracted fixed section.
+Modern fixed bridge paths use pinned OSM; moving bridge hoses are excluded.
+The November 2022 Sky Bridge, midfield concourse, new north tower, expanded T2,
+third runway and north reclamation remain absent from the historical edition.
+
+The numerical terrain uses HKT2 indexed, delta-packed centimetre geometry;
+HKT1 remains readable for v1. Coastal edges are extruded down to the water
+plane from the accepted fixed mesh; this closes the visible underside of coastal
+cliffs without changing the selected water mask or contact field. Outer coverage
+edges are not extruded. Geometry hashes, layout revision and the
+`hk-architecture/2.2.0` cache key prevent restoration of old block models.
+Unchanged imagery/DEM assets are content-hashed. Source, expanded snapshot,
+retained archive and selected runtime sizes are reported separately in the
+verification record; the 2 MiB scenery metric does not hide the application
+bundle or represent total application traffic.
+
+The `/hongkong-review.html` build entry uses actual runtime source and loaders,
+fixed geographic camera presets, normal/unlit/wireframe terrain views and
+original-resolution PNG export. Backend owns its publication with the normal
+site. Browser evidence and final acceptance status belong in
+`docs/hongkong/verification-v2.json`; the v1 results below are retained as prior
+revision evidence, not v2 acceptance.

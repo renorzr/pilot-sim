@@ -1,0 +1,93 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {gunzipSync} from 'node:zlib';
+import * as THREE from 'three';
+import {HONGKONG,HONGKONG_2010,HONGKONG_LEGACY,HONGKONG_2010_LEGACY,airportOf,runwayOptions,airportRunwayId,seaAt,migrateHongkongFrame} from '../src/airports/registry.js';
+import {hongkongBuildings} from '../src/airports/hongkong-buildings.js';
+import {hongkongLayout,layoutIdentity} from '../src/airports/hongkong-layouts.js';
+import {decodeHongkongTerrain,withHongkongCoastSkirts} from '../src/airports/hongkong-terrain.js';
+import {cityRay} from '../src/terrain/city-obstacles.js';
+import {terrainHeight} from '../src/terrain/heightfield.js';
+import {FlightRecording} from '../src/replay/flight-recording.js';
+import {createFlight,restoreCheckpoint} from '../src/flight.js';
+
+test('v2 is selected for new flights, stable achievement IDs survive and old manifests resolve to retained worlds',()=>{
+ for(const[active,legacy]of [[HONGKONG,HONGKONG_LEGACY],[HONGKONG_2010,HONGKONG_2010_LEGACY]]){
+  assert(active.data.layoutId.endsWith('-v2'));assert(legacy.data.layoutId.endsWith('-v1'));
+  const pinned=layoutIdentity(legacy);pinned.runwayFrame=legacy.recordedFrameId;
+  const old={airportId:legacy.recordedFrameId,airportLayout:pinned};assert.equal(airportOf(old),legacy);
+  assert.equal(migrateHongkongFrame(structuredClone(old)).airportId,legacy.id);
+  const state=createFlight(null,{levelId:active.id+'-landing'});assert.equal(state.airportLayout.revision,2);
+  state.airportId=old.airportId;state.airportLayout=old.airportLayout;state.checkpoint=structuredClone({...state,checkpoint:undefined});
+  assert.equal(restoreCheckpoint(state).airportId,legacy.id);
+  const recording=new FlightRecording();recording.observe(state);const sample=recording.sample(0,state.time);assert.equal(sample.airportId,legacy.id);assert.equal(sample.airportLayout.manifestHash,legacy.data.manifestHash);
+  assert.throws(()=>airportOf({...old,airportLayout:{...pinned,manifestHash:'bad'}}),/version mismatch/);
+  assert.throws(()=>airportOf({...old,airportId:'jfk'}),/version mismatch/);
+ }
+ assert.equal(hongkongLayout('vhhh/2010-v1').manifestHash,'51c28629e096a17542e705d120126099dc78a4ca5ba9339ea6572b0ea9b0ec30');
+ assert.equal(hongkongLayout('vhhh/modern-v1').manifestHash,'14f40a6bb61981bcba1b2ad6e3347f12f3e658896a75eabdc046f69fef911b60');
+});
+
+for(const airport of [HONGKONG,HONGKONG_2010])test(`${airport.data.layoutId}: roof parts are finite closed convex solids; exact roof ray agrees with rendered faces`,()=>{
+ const buildings=hongkongBuildings(airport),terminal=buildings.find(b=>b.id===(airport===HONGKONG?'way/772085062':'terminal-1-main'));
+ assert(terminal.parts.length>100);const tops=terminal.parts.filter(p=>p.name.includes('/roof/')).map(p=>Math.max(...p.vertices.map(v=>v[1])));assert(Math.max(...tops)-Math.min(...tops)>3);
+ for(const building of buildings)for(const part of building.parts||[]){
+  assert(part.vertices.every(p=>p.every(Number.isFinite)),part.name);assert(part.planes.length>=4,part.name);
+  for(const v of part.vertices)for(const[nx,ny,nz,d]of part.planes)assert(nx*v[0]+ny*v[1]+nz*v[2]<=d+.0001,part.name);
+ }
+ const roof=terminal.obstacles.filter(o=>o.id.includes('/roof/'));
+ const visible=new THREE.BufferGeometry();visible.setAttribute('position',new THREE.Float32BufferAttribute(terminal.parts.flatMap(p=>(p.renderTriangles||p.triangles).flatMap(i=>p.vertices[i])),3));const completeMesh=new THREE.Mesh(visible,new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));completeMesh.updateMatrixWorld();
+ for(const object of roof.filter((_,i)=>i%31===0)){
+  const p=object.part.vertices.slice(3).reduce((a,p)=>({x:a.x+p[0]/3,z:a.z+p[2]/3}),{x:0,z:0});
+  const hit=new THREE.Raycaster(new THREE.Vector3(p.x,terminal.topY+10,p.z),new THREE.Vector3(0,-1,0)).intersectObject(completeMesh)[0],physical=cityRay({...p,y:terminal.topY+10},{...p,y:terminal.baseY-2},airport);
+  assert(hit&&physical);if(physical.obstacle.parentId!==terminal.id){assert.equal(physical.obstacle.parentId,'way/765431137','Only the documented elevated Sky Bridge may cover the T1 roof');continue;}assert(Math.abs(hit.point.y-(terminal.topY+10-physical.distance))<.04,object.id);
+ }
+ visible.dispose();completeMesh.material.dispose();
+});
+
+test('elevated bridge has real under-deck clearance and period-specific facilities never enter 2010',()=>{
+ const modern=hongkongBuildings(HONGKONG),old=hongkongBuildings(HONGKONG_2010),bridge=modern.find(b=>b.id==='way/765431137');assert(bridge?.obstacles.length);
+ const o=bridge.obstacles[0],part=o.part,center=part.vertices.slice(3).reduce((a,p)=>({x:a.x+p[0]/3,z:a.z+p[2]/3}),{x:0,z:0});
+ assert(cityRay({...center,y:o.topY+1},{...center,y:o.baseY+.1},HONGKONG));
+ const low=cityRay({...center,y:3},{...center,y:3.1},HONGKONG);assert(!low||low.obstacle.parentId!==bridge.id);
+ for(const id of ['way/765431137','way/393009711','way/1340966757','way/1204348925'])assert(!old.some(b=>b.id===id),id);
+ for(const id of ['north-satellite-2010','skypier-2010','bridge/t1-n24-2010'])assert(old.some(b=>b.id===id),id);
+ assert.equal(old.filter(b=>b.id.startsWith('bridge/satellite-2010/')).length,10);
+});
+
+// The three upland transects are geographically fixed controls, independent of
+// the accepted scene's water mask. Mesh bins keep dense coverage checks cheap.
+const transects=[[[113.865,22.238],[113.995,22.266]],[[113.900,22.228],[113.923,22.280]],[[113.939,22.243],[113.986,22.276]]];
+// The v1 rectangular airport override wrongly erased this northern Lantau
+// slope. This control is outside the old southern-only sampling transects.
+transects.push([[113.9525,22.2885],[113.9615,22.2890]]);
+for(const airport of [HONGKONG,HONGKONG_2010])test(`${airport.data.layoutId}: dense natural-land coverage and fixed collision heights in all runway frames`,async()=>{
+ const manifest=JSON.parse(await readFile(new URL('../../public/'+airport.data.manifestPath,import.meta.url))),record=manifest.files.find(f=>f.kind==='terrain'),packed=gunzipSync(await readFile(new URL('../../public/'+record.path,import.meta.url))),decoded=decodeHongkongTerrain(packed.buffer.slice(packed.byteOffset,packed.byteOffset+packed.byteLength),record),ps=decoded.positions,indices=decoded.index,bins=new Map(),size=500;
+ assert(record.bytes+manifest.files.filter(f=>f.kind!=='terrain').reduce((n,f)=>n+f.bytes,0)<2*1024*1024);
+ for(let i=0;i<indices.length;i+=3){const tri=[indices[i],indices[i+1],indices[i+2]].map(k=>({x:ps[k*3],y:ps[k*3+1],z:ps[k*3+2]}));const xs=tri.map(p=>p.x),zs=tri.map(p=>p.z);for(let x=Math.floor(Math.min(...xs)/size);x<=Math.floor(Math.max(...xs)/size);x++)for(let z=Math.floor(Math.min(...zs)/size);z<=Math.floor(Math.max(...zs)/size);z++){const key=x+':'+z;if(!bins.has(key))bins.set(key,[]);bins.get(key).push(tri);}}
+ let checked=0;
+ for(const[a,b]of transects)for(let i=0;i<=100;i++){
+  const lon=a[0]+(b[0]-a[0])*i/100,lat=a[1]+(b[1]-a[1])*i/100,p=airport.project(lon,lat),height=terrainHeight(p.x,p.z,airport);assert(!seaAt(airport,p.x,p.z),`${lon},${lat} independently known upland`);
+  const triangles=bins.get(Math.floor(p.x/size)+':'+Math.floor(p.z/size))||[];let rendered=null;
+  for(const[a,b,c]of triangles){const den=(b.z-c.z)*(a.x-c.x)+(c.x-b.x)*(a.z-c.z);if(Math.abs(den)<1e-8)continue;const u=((b.z-c.z)*(p.x-c.x)+(c.x-b.x)*(p.z-c.z))/den,v=((c.z-a.z)*(p.x-c.x)+(a.x-c.x)*(p.z-c.z))/den;if(u>=-1e-5&&v>=-1e-5&&u+v<=1+1e-5){rendered=u*a.y+v*b.y+(1-u-v)*c.y;break;}}
+  assert(rendered!==null,`${lon},${lat}: missing face`);assert(Math.abs(rendered-height)<.08,`${lon},${lat}: contact/render difference ${rendered-height}`);
+  for(const r of runwayOptions(airport.id)){const variant=airportOf(airportRunwayId(airport.id,r.id)),q=variant.project(lon,lat);assert(Math.abs(terrainHeight(q.x,q.z,variant)-height)<.01);assert(!seaAt(variant,q.x,q.z));}checked++;
+ }
+ assert.equal(checked,404);
+ const peak=airport.project(113.9105477,22.2630842);assert(Math.abs(terrainHeight(peak.x,peak.z,airport)+airport.elevationM-751)<90,'Nei Lak Shan, independent Lands Department station 227 / CEDD 751m reference');
+});
+
+test('accepted coastal edges receive skirts while the terrain coverage boundary remains open',()=>{
+ const decoded={positions:new Float32Array([0,10,0,0,10,10,10,10,0]),index:new Uint32Array([0,1,2])},m={config:{width:100,depth:100},coastSkirts:{version:1,bottomY:-.05}};
+ const closed=withHongkongCoastSkirts(decoded,m);assert.equal(closed.coastSkirtTriangles,6);assert.equal(closed.index.length,21);assert(closed.positions.some(y=>Math.abs(y+.05)<1e-6));
+ assert.equal(withHongkongCoastSkirts(decoded,{}),decoded);
+ const edge={positions:new Float32Array([-50,10,-50,-50,10,50,50,10,-50]),index:new Uint32Array([0,1,2])};assert.equal(withHongkongCoastSkirts(edge,m).coastSkirtTriangles,2);
+});
+
+test('the reported T1-to-Lantau low-angle view is covered by accepted land and coastal cliff faces',async()=>{
+ const manifest=JSON.parse(await readFile(new URL('../../public/'+HONGKONG.data.manifestPath,import.meta.url))),record=manifest.files.find(f=>f.kind==='terrain'),packed=gunzipSync(await readFile(new URL('../../public/'+record.path,import.meta.url))),decoded=withHongkongCoastSkirts(decodeHongkongTerrain(packed.buffer.slice(packed.byteOffset,packed.byteOffset+packed.byteLength),record),record),g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.BufferAttribute(decoded.positions,3));g.setIndex(new THREE.BufferAttribute(decoded.index,1));const mesh=new THREE.Mesh(g,new THREE.MeshBasicMaterial());mesh.updateMatrixWorld();
+ const camera=new THREE.PerspectiveCamera(42,1265/729.6,.5,90000);camera.position.set(-2108.3970460548608,541.7704,-3194.61201168811);camera.lookAt(-752.2552927628147,7.7704,-3703.8763269795236);camera.updateMatrixWorld();
+ try{for(const[x,y]of [[550,150],[550,200],[450,170]]){const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(x/1265*2-1,1-(y-71)/729.6*2),camera);assert(ray.intersectObject(mesh).length,`${x},${y}: reported sky hole`);}}finally{g.dispose();mesh.material.dispose();}
+});

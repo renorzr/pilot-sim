@@ -22,7 +22,7 @@ import {initializeTaxiIn,beforeTaxiInPhysics,afterTaxiInPhysics,taxiInActive} fr
 import {updateRouteProtection} from './missions/route-protection.js';
 import {observeContinuousMotion} from './missions/continuous-route.js';
 import {observeEmergency} from './comms/emergency.js';
-import {runwayOf,airportOf,airportBaseId,airportRunwayId} from './airports/registry.js';
+import {runwayOf,airportOf,airportBaseId,airportRunwayId,migrateHongkongFrame} from './airports/registry.js';
 import {createStallWarning,updateStallWarning} from './sim/stall-warning.js';
 import {requiresLanding,startRecovery,updateRecovery} from './missions/recovery.js';
 // Fixed fictional training scenario. Performance values and tolerances are
@@ -146,7 +146,7 @@ export function saveCheckpoint(s,label){
 }
 export function restoreCheckpoint(s){
   if(!s.checkpoint)return createFlight(s.mode,{aircraft:s.aircraft,scenario:s.scenario,landingConfig:s.landingConfig});
-  const restored=structuredClone(s.checkpoint);restored.checkpoint=structuredClone(s.checkpoint);restored.result=null;restored.aircraft=resolveAircraft(restored.aircraft??airportOf(restored).aircraft);if(restored.mission)restored.mission.practice=true;if(isHistorical(restored)&&s.historical?.earlyTakeover)restored.historical.earlyTakeover=true;centerStick(restored);return restored;
+  const restored=migrateHongkongFrame(structuredClone(s.checkpoint));restored.checkpoint=structuredClone(restored);restored.result=null;restored.aircraft=resolveAircraft(restored.aircraft??airportOf(restored).aircraft);if(restored.mission)restored.mission.practice=true;if(isHistorical(restored)&&s.historical?.earlyTakeover)restored.historical.earlyTakeover=true;centerStick(restored);return restored;
 }
 export function stepFlaps(s,direction=1){
   if(isHistorical(s)&&s.historical.controlSource==='copilot')return false;

@@ -1,5 +1,47 @@
 # VHHH airport layout verification
 
+The current revision is v2. The original v1 acceptance below is retained for
+comparison and legacy-record support; it does not certify this revision.
+See [v2 verification](hongkong/verification-v2.json) for current outcomes and
+[the built scene review](https://flight.awsdev.renorzr.top/hongkong-review.html)
+after Backend publication. This source task does not deploy or replace that site.
+
+V2 source and inventory notes are in
+[`HONGKONG.md`](../game/src/airports/data/HONGKONG.md#revision-2). The complete
+geometry topology gate checks all triangles, upward winding, duplicate and
+degenerate faces, nonmanifold edges and internal openings. Centimetre snapping
+can collapse a coastal sliver into collinear edge junctions; the gate records
+those explicitly and verifies geometric closure within 2 cm, rather than hiding
+them as a zero-incidence-edge claim. Dense independently located natural-land
+transects additionally compare rendered faces, collision and water classification
+in every runway frame. Independent Land Department/CEDD Nei Lak Shan elevation
+provides a coarse absolute-height control, distinct from contact/render equality.
+
+Authoring commands use a task-local Python environment with numpy, shapely,
+rasterio, scipy and Pillow. Regular builds consume committed pinned resources
+and require no Python or credentials:
+
+```sh
+python ops/revise-hongkong-v2.py --cache qa/hongkong/sources
+node ops/compile-hongkong-layouts.mjs --bootstrap
+PILOT_HK_PYTHON=qa/hongkong/env/bin/python node ops/build-hongkong-terrain.mjs
+qa/hongkong/env/bin/python ops/audit-hongkong-terrain.py
+node ops/compile-hongkong-layouts.mjs
+node ops/build-hongkong-ground.mjs
+npm --prefix game run test:hongkong
+PILOT_ASSET_CACHE="$PWD/qa/asset-cache" npm --prefix game run test:flight
+PILOT_ASSET_CACHE="$PWD/qa/asset-cache" VITE_ASSET_ORIGIN='' npm --prefix game run build
+PILOT_ASSET_CACHE="$PWD/qa/asset-cache" VITE_ASSET_ORIGIN='' npm --prefix game run test:sites
+```
+
+The fixed-camera browser review uses `ops/check-hongkong-scenery-ui.mjs` against
+an internal frozen static artifact. It captures both revisions and both eras,
+including normal, unlit and wireframe mountain views. It does not move a flight
+or manufacture a completed mission. Actual taxi, departure and landing evidence
+must come from separate flight-input checks.
+
+## Retained v1 verification
+
 Source and geometry limits are documented in
 [`HONGKONG.md`](../game/src/airports/data/HONGKONG.md). The ordinary airport uses
 the modern snapshot; the two historical practice entries explicitly select

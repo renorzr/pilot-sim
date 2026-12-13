@@ -25,5 +25,21 @@ for j in range(c['rows']):
     if (coords[1][0]-coords[0][0])*(coords[2][1]-coords[0][1])-(coords[1][1]-coords[0][1])*(coords[2][0]-coords[0][0])>0:coords.reverse()
     for px,pz in coords:
      u=((q[1]-r[1])*(px-r[0])+(r[0]-q[0])*(pz-r[1]))/den;v=((r[1]-p[1])*(px-r[0])+(p[0]-r[0])*(pz-r[1]))/den;y=u*p[2]+v*q[2]+(1-u-v)*r[2];positions.extend([px,y,pz])
-raw=struct.pack('<4sI',b'HKT1',len(positions)//3)+np.asarray(positions,dtype='<f4').tobytes();blob=gzip.compress(raw,compresslevel=9,mtime=0);era=d['layoutId'].split('/')[1];name=era+'-terrain-v1.bin.gz';dest=ROOT/'ops/assets/hongkong/resources';(dest/name).write_bytes(blob)
-meta={'layoutId':d['layoutId'],'semanticHash':d['semanticHash'],'sourceId':'compiled-shared-triangles','file':name,'bytes':len(blob),'sha256':hashlib.sha256(blob).hexdigest(),'decodedBytes':len(raw),'vertices':len(positions)//3,'triangles':len(positions)//9,'airportId':d['airportId'],'config':c,'coordinateFrame':{'origin':d['origin'],'heading':d['heading'],'elevationM':d['elevationM']},'coastline':'Exact vector clipping of the same base heightfield triangles used by surfaceHeight; no terrain remains rendered in sea polygons.'};(dest/(era+'-terrain.json')).write_text(json.dumps(meta,separators=(',',':'))+'\n');print(era,meta['triangles'],'triangles',len(blob),'compressed bytes',flush=True)
+era=d['layoutId'].split('/')[1];indexed=era.endswith('-v2');indices=None
+if indexed:
+ quantized=np.rint(np.asarray(positions,dtype='float64').reshape(-1,3)*100).astype('<i4')
+ # A heightfield has exactly one elevation for each horizontal vertex. Weld on
+ # XZ, so two barycentric evaluations at a quantization half-step cannot create
+ # separate 1cm-high seam vertices. The source remains one fixed heightfield.
+ _,first,indices=np.unique(quantized[:,[0,2]],axis=0,return_index=True,return_inverse=True)
+ vertices=quantized[first];order=np.argsort(first);remap=np.empty(len(order),dtype='<u4');remap[order]=np.arange(len(order));vertices=vertices[order];indices=remap[indices]
+ triangles=indices.reshape(-1,3);xz=vertices[triangles][:,:,[0,2]].astype('int64');u=xz[:,1]-xz[:,0];v=xz[:,2]-xz[:,0];area=u[:,0]*v[:,1]-u[:,1]*v[:,0]
+ triangles[area>0]=triangles[area>0][:,::-1];triangles=triangles[area!=0]
+ _,unique=np.unique(np.sort(triangles,axis=1),axis=0,return_index=True);triangles=triangles[np.sort(unique)];indices=triangles.reshape(-1)
+ deltas=np.diff(indices.astype('int64'),prepend=0).astype('<i4')
+ raw=struct.pack('<4sII',b'HKT2',len(vertices),len(indices))+vertices.astype('<i4').tobytes()+deltas.tobytes()
+else:raw=struct.pack('<4sI',b'HKT1',len(positions)//3)+np.asarray(positions,dtype='<f4').tobytes()
+blob=gzip.compress(raw,compresslevel=9,mtime=0);name=era+('-terrain-v2.bin.gz' if indexed else '-terrain-v1.bin.gz');dest=ROOT/'ops/assets/hongkong/resources';(dest/name).write_bytes(blob)
+meta={'layoutId':d['layoutId'],'semanticHash':d['semanticHash'],'sourceId':'compiled-shared-triangles','file':name,'bytes':len(blob),'sha256':hashlib.sha256(blob).hexdigest(),'decodedBytes':len(raw),'vertices':len(vertices) if indexed else len(positions)//3,'triangles':len(indices)//3 if indexed else len(positions)//9,'airportId':d['airportId'],'config':c,'coordinateFrame':{'origin':d['origin'],'heading':d['heading'],'elevationM':d['elevationM']},'coastline':'Exact vector clipping of the same base heightfield triangles used by surfaceHeight; no terrain remains rendered in sea polygons.'}
+if indexed:meta.update(format='HKT2',indices=len(indices),quantizationM=.01,coordinateEncoding='int32-centimetres',indexEncoding='delta-int32',coastSkirts={'version':1,'bottomY':-d['elevationM']-.05,'method':'Extrude accepted coastal boundary edges down to the water plane; never extrude the outer terrain coverage boundary.'})
+(dest/(era+'-terrain.json')).write_text(json.dumps(meta,separators=(',',':'))+'\n');print(era,meta['triangles'],'triangles',len(blob),'compressed bytes',flush=True)

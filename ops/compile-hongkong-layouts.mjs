@@ -37,22 +37,24 @@ export function expandHongkong(base,patch,baseHash=hashBytes(jsonBytes(base))){
  return{schemaVersion:1,layoutId:layout.layoutId,revision:layout.revision,airportId:layout.airportId,defaultRunwayId:layout.defaultRunwayId,observationDate:layout.observationDate,magneticVariationDeg:layout.magneticVariationDeg,airport:layout.airport,runways,osm:{coordinates:'WGS84 longitude,latitude',attribution:'CAD Hong Kong; USGS Landsat; © OpenStreetMap contributors (modern only)',features},navigation,resources,compilerVersion:HONGKONG_COMPILER_VERSION,baseHash,patchHash:patch?hashBytes(jsonBytes(patch)):null};
 }
 export async function compileHongkong({check=false,bootstrap=false}={}){
- const baseBytes=await readFile(new URL('layouts/base-2010-v1.json',source)),base=JSON.parse(baseBytes),patch=JSON.parse(await readFile(new URL('layouts/modern-v1.patch.json',source))),lock=JSON.parse(await readFile(new URL('source-lock.json',source)));
- const baseHash=hashBytes(baseBytes);if(baseHash!==lock.baselineSha256||hashBytes(jsonBytes(patch))!==lock.patchSha256)throw Error('Hong Kong source lock mismatch');
+ const lock=JSON.parse(await readFile(new URL('source-lock.json',source)));
  const outputs=[];
- async function emit(path,bytes){bytes=typeof bytes==='string'?Buffer.from(bytes):bytes;if(check){if(!(await readFile(path)).equals(bytes))throw Error('Stale Hong Kong output '+path.pathname);}else{await mkdir(new URL('.',path),{recursive:true});await writeFile(path,bytes);}}
+ async function emit(path,bytes){bytes=typeof bytes==='string'?Buffer.from(bytes):bytes;let existing;try{existing=await readFile(path);}catch(e){if(e.code!=='ENOENT')throw e;}if(existing?.equals(bytes))return;if(check)throw Error('Stale Hong Kong output '+path.pathname);await mkdir(new URL('.',path),{recursive:true});await writeFile(path,bytes);}
  const audio=JSON.parse(await readFile(new URL('radio-assets.json',source)));
  for(const f of audio.assets){const bytes=await readFile(new URL('resources/'+f.file,source));if(bytes.length!==f.bytes||hashBytes(bytes)!==f.sha256)throw Error('Corrupt HK radio asset');await emit(new URL('public/'+f.path,root),bytes);}
+ for(const revision of [1,2]){
+ const baseBytes=await readFile(new URL(`layouts/base-2010-v${revision}.json`,source)),base=JSON.parse(baseBytes),patch=JSON.parse(await readFile(new URL(`layouts/modern-v${revision}.patch.json`,source))),revisionLock=revision===1?lock:lock.revisions.v2;
+ const baseHash=hashBytes(baseBytes);if(baseHash!==revisionLock.baselineSha256||hashBytes(jsonBytes(patch))!==revisionLock.patchSha256)throw Error('Hong Kong source lock mismatch');
  for(const change of [null,patch]){
   const snapshot=expandHongkong(base,change,baseHash),era=snapshot.layoutId.split('/')[1];
-  for(const e of [...snapshot.runways,...snapshot.osm.features,...snapshot.navigation,...snapshot.resources])if(!lock.sources.some(s=>s.id===e.sourceId))throw Error('Unregistered source '+e.sourceId);
+  for(const e of [...snapshot.runways,...snapshot.osm.features,...snapshot.navigation,...snapshot.resources]){if(!lock.sources.some(s=>s.id===e.sourceId))throw Error('Unregistered source '+e.sourceId);if(e.architecture?.sourceId&&!lock.sources.some(s=>s.id===e.architecture.sourceId))throw Error('Unregistered architecture source '+e.architecture.sourceId);}
   snapshot.semanticHash=hashBytes(jsonBytes(snapshot));
   const files=[];
   for(const r of snapshot.resources){
    const bytes=await readFile(new URL('resources/'+r.file,source));if(bytes.length!==r.bytes||hashBytes(bytes)!==r.sha256)throw Error('Corrupt HK source resource '+r.file);
    const path=`assets/cities/hongkong/${r.kind==='dem'?'shared':era}/${r.file}`;files.push({...r,path});await emit(new URL('public/'+path,root),bytes);
   }
-  if(!bootstrap){
+  if(!bootstrap||revision===1){
    const meta=JSON.parse(await readFile(new URL(`resources/${era}-terrain.json`,source)));
    if(meta.layoutId!==snapshot.layoutId||meta.semanticHash!==snapshot.semanticHash)throw Error('Stale HK terrain coordinate frame');
    const bytes=await readFile(new URL('resources/'+meta.file,source));if(hashBytes(bytes)!==meta.sha256||bytes.length!==meta.bytes)throw Error('Corrupt HK terrain resource');
@@ -60,12 +62,13 @@ export async function compileHongkong({check=false,bootstrap=false}={}){
   }
   const identity={layoutId:snapshot.layoutId,revision:snapshot.revision,baseHash,patchHash:snapshot.patchHash,compilerVersion:HONGKONG_COMPILER_VERSION,semanticHash:snapshot.semanticHash,files};
   const manifest={...identity,sha256:hashBytes(jsonBytes(identity)),tiles:[]};snapshot.manifestHash=manifest.sha256;snapshot.manifestPath=`assets/cities/hongkong/${era}/manifest.json`;
-  snapshot.sources=lock.sources.filter(s=>[...snapshot.runways,...snapshot.osm.features,...snapshot.navigation,...snapshot.resources].some(e=>e.sourceId===s.id));
+  snapshot.sources=lock.sources.filter(s=>[...snapshot.runways,...snapshot.osm.features,...snapshot.navigation,...snapshot.resources].some(e=>e.sourceId===s.id||e.architecture?.sourceId===s.id||e.geometrySourceId===s.id));
   await emit(new URL(`game/src/airports/data/hongkong-${era}.json`,root),jsonBytes(snapshot));
   await emit(new URL('public/'+snapshot.manifestPath,root),jsonBytes(manifest));
   // The same complete semantic/collision source is available for attribution.
   await emit(new URL(`public/assets/cities/hongkong/${era}/airport.json`,root),jsonBytes(snapshot));
   outputs.push({layoutId:snapshot.layoutId,semanticHash:snapshot.semanticHash,manifestHash:manifest.sha256,bytes:files.reduce((n,f)=>n+f.bytes,0)});
+ }
  }
  return outputs;
 }

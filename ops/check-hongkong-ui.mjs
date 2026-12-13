@@ -13,7 +13,7 @@ async function choose(id){
 }
 async function sample(id,{start=false}={}){
  const at=performance.now(),eventsAt=b.events.length;await choose(id);await b.waitFor('!!document.querySelector(".flight-card .primary-button")&&!document.querySelector(".flight-card .primary-button").disabled',60000);
- const readyMs=performance.now()-at,layout=id.startsWith('hongkong-2010')?'vhhh/2010-v1':'vhhh/modern-v1';
+ const readyMs=performance.now()-at,layout=id.startsWith('hongkong-2010')?'vhhh/2010-v2':'vhhh/modern-v2';
  assert.equal(await b.evaluate('window.__flightSim.snapshot().airportLayout.layoutId'),layout);
  await click('[data-view-mode="exterior"]');await click('.flight-card .primary-button');await b.waitFor('!!document.querySelector(".skip-intro")',15000);await tap('KeyP','p');await b.screenshot(`qa/hongkong/${report.samples.length}-${layout.split('/')[1]}-intro.png`);
  if(await b.evaluate('!!document.querySelector(".skip-intro")'))await click('.skip-intro');if(!await b.evaluate('window.__flightSim.snapshot().playing'))await tap('KeyP','p');await b.waitFor('window.__flightSim.snapshot().time>.1',15000);if(await b.evaluate('window.__flightSim.snapshot().playing'))await tap('KeyP','p');await settle();
@@ -21,7 +21,7 @@ async function sample(id,{start=false}={}){
  report.pendingSample={id,readyMs,stats:value.stats};assert(readyMs<60000,'Selected layout must become ready within the frozen 60 s budget');assert.equal(value.stats.city.layoutId,layout);assert.equal(value.stats.city.manifestHash,value.state.airportLayout.manifestHash);assert(value.stats.calls<150);assert(value.stats.city.gpuBytes<64*1024*1024);assert(value.stats.city.sourceBytes<2*1024*1024);assert.deepEqual(value.missing,[]);
  if(await b.evaluate('document.documentElement.lang==="en"'))assert(!/\p{Script=Han}/u.test(value.text));
  const sourceResponse=await fetch(value.source);assert(sourceResponse.ok);assert.equal((await sourceResponse.json()).layoutId,layout);
- const requests=b.events.slice(eventsAt).filter(e=>e.method==='Network.requestWillBeSent'&&e.params.request.url.includes('/assets/cities/hongkong/')).map(e=>e.params.request.url);assert(requests.length>0);assert(requests.every(path=>new URL(path).origin===new URL(url).origin&&(!path.includes('/2010-v1/')||layout==='vhhh/2010-v1')&&(!path.includes('/modern-v1/')||layout==='vhhh/modern-v1')));
+ const requests=b.events.slice(eventsAt).filter(e=>e.method==='Network.requestWillBeSent'&&e.params.request.url.includes('/assets/cities/hongkong/')).map(e=>e.params.request.url);assert(requests.length>0);assert(requests.every(path=>new URL(path).origin===new URL(url).origin&&(!path.includes('/2010-v2/')||layout==='vhhh/2010-v2')&&(!path.includes('/modern-v2/')||layout==='vhhh/modern-v2')));
  const metrics=await b.send('Performance.getMetrics');report.samples.push({id,layout,readyMs,stats:value.stats,audio:value.audio,requests,metrics:metrics.metrics});if(report.coldCache&&report.samples.length<=2){assert.equal(value.stats.city.restoredTiles,0);assert(value.stats.city.cache.misses>0);}if(report.coldCache&&report.samples.length===3)assert(value.stats.city.restoredTiles>0);
  await b.screenshot(`qa/hongkong/${report.samples.length}-${layout.split('/')[1]}-exterior.png`);
  if(start)await tap('KeyP','p');

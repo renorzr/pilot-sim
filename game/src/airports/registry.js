@@ -1,4 +1,4 @@
-import {hongkongData,assertLayoutIdentity} from './hongkong-layouts.js';
+import {hongkongData,assertLayoutIdentity,layoutIdentity} from './hongkong-layouts.js';
 import pudong from './data/pudong.json' with {type:'json'};
 import hongqiao from './data/hongqiao.json' with {type:'json'};
 import {SHANGHAI_REGION} from '../regions/shanghai.js';
@@ -53,10 +53,14 @@ export const HONGQIAO=Object.assign(makeAirport({...hongqiao,dem:pudong.dem,osm:
 PUDONG.regionAirports=HONGQIAO.regionAirports=['pudong','hongqiao'];
 const HONGQIAO_SOURCE={...PUDONG,id:'hongqiao-source',event:true,elevationM:HONGQIAO.elevationM,terrainFrameId:'pudong',sceneryAirportId:null,runway:{...PUDONG.runway,id:'—',width:0,length:0}};
 const hongkongInfo={sceneryFamily:'hongkong',groundMaxSpanM:65,sceneryLayers:{terrain:true,airportBuildings:true,woodlands:false,publicRoadTraffic:false},cityId:'hong-kong',city:'香港',shortName:'香港赤鱲角',terrainConfig:{width:60000,depth:60000,columns:240,rows:240,waterLevel:-8.2296}};
-export const HONGKONG=Object.assign(makeAirport(hongkongData('vhhh/modern-v1'),'hongkong','07R','香港赤鱲角国际机场','HONG KONG INTERNATIONAL'),hongkongInfo);
-export const HONGKONG_2010=Object.assign(makeAirport(hongkongData('vhhh/2010-v1'),'hongkong-2010-v1','07L','香港赤鱲角国际机场 · 2010','HONG KONG INTERNATIONAL · 2010'),hongkongInfo,{historicalLayout:true,shortName:'香港 · 2010',terrainConfig:{...hongkongInfo.terrainConfig,waterLevel:-6.7056}});
+const hkTerrainV2={...hongkongInfo.terrainConfig,columns:480,rows:480};
+export const HONGKONG=Object.assign(makeAirport(hongkongData('vhhh/modern-v2'),'hongkong','07R','香港赤鱲角国际机场','HONG KONG INTERNATIONAL'),hongkongInfo,{terrainConfig:hkTerrainV2});
+// Mission/achievement IDs stay stable. Asset revision is independently recorded.
+export const HONGKONG_2010=Object.assign(makeAirport(hongkongData('vhhh/2010-v2'),'hongkong-2010-v1','07L','香港赤鱲角国际机场 · 2010','HONG KONG INTERNATIONAL · 2010'),hongkongInfo,{historicalLayout:true,shortName:'香港 · 2010',terrainConfig:{...hkTerrainV2,waterLevel:-6.7056}});
+export const HONGKONG_LEGACY=Object.assign(makeAirport(hongkongData('vhhh/modern-v1'),'hongkong-legacy-v1','07R',HONGKONG.name,HONGKONG.english),hongkongInfo,{recordedFrameId:'hongkong'});
+export const HONGKONG_2010_LEGACY=Object.assign(makeAirport(hongkongData('vhhh/2010-v1'),'hongkong-2010-legacy-v1','07L',HONGKONG_2010.name,HONGKONG_2010.english),hongkongInfo,{recordedFrameId:'hongkong-2010-v1',historicalLayout:true,terrainConfig:{...hongkongInfo.terrainConfig,waterLevel:-6.7056}});
 export const AIRPORTS=[DAXING,XIAOSHAN,CHANGI,KANSAI,JFK,LAX,LGA,SHUANGLIU,HONGQIAO,PUDONG,HONGKONG];
-const runwayBases=[...AIRPORTS,HONGKONG_2010];
+const runwayBases=[...AIRPORTS,HONGKONG_2010,HONGKONG_LEGACY,HONGKONG_2010_LEGACY];
 // An independent event world shares the NYC horizontal source frame. It has no
 // active runway at the frame origin and uses MSL metres, with river level zero.
 export const HISTORICAL_NYC={...JFK,id:'us1549',event:true,aircraft:US1549_PROFILE.aircraft,viewCenter:JFK.project(US1549_PROFILE.initial.longitude,US1549_PROFILE.initial.latitude),ident:'US1549',iata:null,name:'纽约 · 哈德逊河事件区域',shortName:'哈德逊河',english:'NEW YORK · HUDSON',elevationM:0,coastal:true,grading:{minX:1e9,maxX:1e9,minZ:1e9,maxZ:1e9},runway:{...JFK.runway,id:'—',width:0,length:0},regionGrading:{bounds:JFK.grading,baseMSL:JFK.elevationM},data:{...JFK.data,runways:US1549_PROFILE.runways.map(r=>({widthM:r.widthM,ends:r.ends.map(([longitude,latitude],i)=>({longitude,latitude,id:i?r.opposite:r.id,elevationM:historicalRunwayElevation(r)}))})),osm:JFK.data.osm}};
@@ -71,16 +75,25 @@ export function runwayOptions(value){
 }
 export function airportRunwayId(value,runwayId){const base=runwayBases.find(a=>a.id===airportBaseId(value));if(!base)return airportBaseId(value);const selected=runwayId??(typeof value==='string'?value.split('@')[1]:value?.runwayId)??base.runway.id;if(!base.data.runways.some(r=>r.ends.some(e=>e.id===selected)))throw new Error(`${base.id}: unknown runway ${selected}`);return selected===base.runway.id?base.id:`${base.id}@${selected}`;}
 export function airportOf(value){
+ if(typeof value==='object'&&['vhhh/modern-v1','vhhh/2010-v1'].includes(value?.airportLayout?.layoutId)&&!String(value.airportId).includes('legacy')){
+  const raw=value.airportId,modern=value.airportLayout.layoutId==='vhhh/modern-v1';if(raw?.split('@')[0]!==(modern?'hongkong':'hongkong-2010-v1'))throw Error('Airport layout/frame version mismatch');
+  const alias=modern?'hongkong-legacy-v1':'hongkong-2010-legacy-v1',id=alias+(raw?.includes('@')?'@'+raw.split('@')[1]:'');
+  const legacy=airportOf(id);assertLayoutIdentity(legacy,value.airportLayout);return legacy;
+ }
  // airportId owns the recorded coordinate frame; runwayId is its readout.
  // An old readout must never redirect a restored/rebased flight to another frame.
  const raw=typeof value==='string'?value:value?.airportId??value?.id,id=raw??'training',selected=typeof value==='object'&&!value?.airportId?value?.runwayId:null,direct=runwayAirports.get(id)||airportById.get(id);
  if(direct&&(!selected||selected===direct.runway.id)){assertLayoutIdentity(direct,value?.airportLayout);return direct;}
  if(String(id).startsWith('hongkong')&&!runwayBases.some(a=>a.id===airportBaseId(id)))throw Error('Unknown Hong Kong layout '+id);
  const baseId=airportBaseId(id),base=runwayBases.find(a=>a.id===baseId),key=base?airportRunwayId(id,selected):id;
- if(base&&key!==base.id){if(!runwayAirports.has(key)){const runwayId=key.split('@')[1],variant=makeAirport(base.data,base.id,runwayId,base.name,base.english);runwayAirports.set(key,{...base,...variant,id:key,baseAirportId:base.id,defaultRunwayId:base.runway.id,elevationM:base.elevationM,runway:{...variant.runway,thresholdElevationM:variant.elevationM},terrainFrameId:base.terrainFrameId||base.id,sceneryAirportId:base.sceneryAirportId||base.id});}const resolved=runwayAirports.get(key);assertLayoutIdentity(resolved,value?.airportLayout);return resolved;}
+ if(base&&key!==base.id){if(!runwayAirports.has(key)){const runwayId=key.split('@')[1],variant=makeAirport(base.data,base.id,runwayId,base.name,base.english);runwayAirports.set(key,{...base,...variant,id:key,...(base.recordedFrameId?{recordedFrameId:base.recordedFrameId+'@'+runwayId}:{}),baseAirportId:base.id,defaultRunwayId:base.runway.id,elevationM:base.elevationM,runway:{...variant.runway,thresholdElevationM:variant.elevationM},terrainFrameId:base.terrainFrameId||base.id,sceneryAirportId:base.sceneryAirportId||base.id});}const resolved=runwayAirports.get(key);assertLayoutIdentity(resolved,value?.airportLayout);return resolved;}
  return id==='af447'?AF447_OCEAN:id==='hongqiao-source'?HONGQIAO_SOURCE:id==='lga-source'?LGA_SOURCE:id==='us1549'?HISTORICAL_NYC:base||training;
 }
 export const isRealAirport=value=>!!airportOf(value).data;
+export function migrateHongkongFrame(state){
+ if(!state?.airportLayout?.layoutId?.endsWith('-v1')||!state.airportLayout.layoutId.startsWith('vhhh/'))return state;
+ const airport=airportOf(state);if(airport.id!==state.airportId){state.airportId=airport.id;state.airportLayout=layoutIdentity(airport);}return state;
+}
 export const runwayOf=value=>{const runway=airportOf(value).runway;if(!value?.aircraft)return runway;const reference=aircraftDefinition(value).airframe.referenceHeight;return reference===RUNWAY.ground?runway:{...runway,ground:runway.ground+reference-RUNWAY.ground};};
 export const runwayHeading=value=>runwayOf(value).heading;
 export const projectAirport=(value,longitude,latitude)=>airportOf(value).project(longitude,latitude);

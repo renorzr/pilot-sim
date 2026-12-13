@@ -1,5 +1,6 @@
 import {aircraftDefinition} from '../aircraft/registry.js';
 import {resolveAircraft,aircraftIdentity} from '../aircraft/catalog.js';
+import {migrateHongkongFrame} from '../airports/registry.js';
 // Session-only flight data. Never serialise this recorder into browser storage.
 // 20 Hz samples are taken inside the physics loop, including accelerated flight.
 export const RECORDING_HZ=20;
@@ -183,7 +184,7 @@ export class FlightRecording{
   if(s.sichuan){const crackAt=seg.chunks[Math.floor(a/CHUNK)].sichuanCrackAt?.[a%CHUNK];if(Number.isFinite(crackAt))s.sichuan.crackAt=crackAt;}
   if(s.sichuan){const phaseIndex=historyPaths.indexOf('sichuan.incapacitation.phase'),phaseWord=seg.chunks[Math.floor(a/CHUNK)].history?.[a%CHUNK*historyPaths.length+phaseIndex];if(!this.dictionary[phaseWord])s.sichuan.incapacitation=null;}
   s.replayAudio={segment:seg.id,attempt:seg.attempt};
-  return s;
+  return migrateHongkongFrame(s);
  }
  // Low-cost trajectory traversal for whole-flight discovery. It never clones
  // full visual/control state and never joins separate skip/retry domains.

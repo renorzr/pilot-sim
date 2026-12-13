@@ -83,12 +83,40 @@
     "temporaryTlsMaterialRemoved": true,
     "publicServicesChanged": false,
     "temporaryCollectedSiteRemoved": true,
-    "finalBuildAndLogsRetained": true
+    "finalBuildAndLogsRetained": true,
+    "finalMergedCollectedSiteRemoved": true
   },
   "publication": {
     "owner": "Backend",
     "executedByDeveloper": false,
     "publicRetryVerification": "not-run; awaiting automatic retry"
   },
-  "recordedAt": "2026-12-13T07:01:49.945Z"
+  "recordedAt": "2026-12-13T07:01:49.945Z",
+  "integration": {
+    "defaultCommit": "b19fdca49409dedeb487a05a5315452c96222fc0",
+    "mergeCommit": "4f262050764f3ce0c7a28a78b8120cbd7527118b",
+    "scope": "Latest default-branch changes affect testing/development orchestration, not flight or scenery sources. Merged into the Ticket branch only.",
+    "targeted": {
+      "command": "npm --prefix game run test:impact -- --files game/tests/urls.test.mjs,game/tests/asset-store.test.mjs,ops/tests/test-orchestration.test.mjs",
+      "status": "passed",
+      "tests": 39,
+      "failed": 0,
+      "files": 3,
+      "reusedFiles": 0,
+      "report": "qa/deploy-route-fix/merged-impact/report.json"
+    },
+    "hosting": {
+      "command": "VITE_ASSET_ORIGIN='/_flight-assets' npm --prefix game run test:sites",
+      "status": "passed",
+      "seconds": 175.869811298,
+      "report": "qa/deploy-route-fix/merged-sites/report.json"
+    },
+    "artifactEquivalence": {
+      "identical": true,
+      "beforeSha256": "bddf7b8258541cb955f30a7c1a0b8ec747af485948b9f077a56ff9a94a1547d3",
+      "afterSha256": "bddf7b8258541cb955f30a7c1a0b8ec747af485948b9f077a56ff9a94a1547d3",
+      "files": 14431
+    },
+    "httpsScope": "The final merged build has an identical complete inventory to the artifact already verified over HTTPS, including every file SHA/size/path. The registered verification script source hash is also unchanged; its full positive/corruption results apply to those exact bytes."
+  }
 }

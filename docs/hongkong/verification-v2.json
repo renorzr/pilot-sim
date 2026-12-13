@@ -2677,10 +2677,13 @@
   },
   "integration": {
     "defaultBranch": "main",
-    "defaultCommit": "1b23effc1c9bf134e36a3bcd66db72848955ad77",
+    "defaultCommit": "b19fdca49409dedeb487a05a5315452c96222fc0",
     "requiredBaseline": "8d784d7",
     "bothVerifiedAncestors": true,
     "defaultBranchModified": false,
-    "pushed": false
+    "pushed": false,
+    "originalSceneryDefaultCommit": "1b23effc1c9bf134e36a3bcd66db72848955ad77",
+    "laterToolingMergeCommit": "4f262050764f3ce0c7a28a78b8120cbd7527118b",
+    "latestIntegrationVerification": "docs/hongkong/deployment-repair-v2.json"
   }
 }

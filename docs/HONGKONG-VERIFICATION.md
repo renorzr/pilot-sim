@@ -166,13 +166,16 @@ compressed and decompressed hashes differed. This was a route/version mismatch.
 The registered recipe now uses the same-origin `/_flight-assets` pack mirror.
 Its content-addressed URLs match the staged files, leaving old compatibility
 routes intact. Collection verifies every locked resource and rejects legacy
-aliases; public verification still checks every published file. The build/URL
-regression suite passed 20 tests, a fresh build/site check passed, and the exact
+aliases; public verification still checks every published file. After merging the latest default branch `b19fdca` into this Ticket, 39 focused
+URL/asset/tooling checks and a fresh build/site check passed. The exact
 registered verification script passed 14,431 resources over a loopback HTTPS
 fixture with a trusted test certificate. Corrupting the corrected Pudong URL was
 still rejected. The fixture made no request to the stale legacy URL and was
 closed after the check. No public publication or Caddy change was performed by
-the Developer. Backend owns the actual retry and public HTTPS acceptance.
+the Developer. Backend owns the actual retry and public HTTPS acceptance. The
+final merged artifact has the identical full 14,431-file path/size/hash inventory
+as the HTTPS-tested artifact; the verify-script hash is unchanged. This confirms
+the final integration uses exactly the verified bytes.
 
 See [the deployment repair evidence](hongkong/deployment-repair-v2.json) for
 source hashes, observed public bytes, test scope and cleanup. Prior visual and

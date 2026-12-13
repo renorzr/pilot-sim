@@ -11,14 +11,14 @@
   },
   "source": {
     "modern": {
-      "uniqueBytes": 1349278,
+      "uniqueBytes": 1238225,
       "sharedBytes": 702084,
-      "totalBytes": 2051362
+      "totalBytes": 1940309
     },
     "historical": {
-      "uniqueBytes": 1255302,
+      "uniqueBytes": 1055046,
       "sharedBytes": 702084,
-      "totalBytes": 1957386
+      "totalBytes": 1757130
     }
   },
   "method": "Measure the real menu-selected world, with rendering enabled; requests must be same-origin and only selected-layout resources. Record cold and persistent-cache revisit, modern -> 2010 -> modern. Baseline city cap is 160-256 MiB textures plus 128 MiB visible geometry in existing browser scene checks. HK budget is stricter; CPU timing comparison is recorded separately and is not inferred from file size. V2 counts the entire fixed 60km terrain mesh, DEM descriptor and selected dated image. Expanded snapshots/DEM also contribute to the application bundle; its actual browser traffic is recorded independently. The topology audit retains quantized collinear junction counts and checks geometric closure at 2cm.",
@@ -32,13 +32,13 @@
       "sharedBytes": 342479
     }
   },
-  "v2UniqueRuntimeResourceBytes": 3306664,
+  "v2UniqueRuntimeResourceBytes": 2995355,
   "sourceMaintenanceBytes": {
-    "ops/assets/hongkong/layouts/base-2010-v2.json": 644879,
-    "ops/assets/hongkong/layouts/modern-v2.patch.json": 1334381
+    "ops/assets/hongkong/layouts/base-2010-v2.json": 770254,
+    "ops/assets/hongkong/layouts/modern-v2.patch.json": 1403513
   },
   "expandedSnapshotBytes": {
-    "game/src/airports/data/hongkong-2010-v2.json": 647296,
-    "game/src/airports/data/hongkong-modern-v2.json": 1258212
+    "game/src/airports/data/hongkong-2010-v2.json": 772671,
+    "game/src/airports/data/hongkong-modern-v2.json": 1327344
   }
 }

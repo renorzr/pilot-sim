@@ -264,3 +264,14 @@ a wing inside the terminal even though its ground-motion exemptions hid the
 contact. Stationary-envelope tests now run before those exemptions. The fixed
 airbridge section stays retracted beside the nose; no moving hose encloses the
 aircraft. These apron dimensions remain simulator estimates, not surveyed data.
+
+The final v2 NoData audit found a separate regional defect: the selected Landsat
+path/row leaves part of the southern sea and remote land outside its swath.
+Zero DN had become black textured, collidable terrain. Missing RGB is now
+explicitly excluded from satellite interpretation. At missing pixels only,
+pre-event HGT at or below 2 m outside independently mapped natural islands may
+extend a connected dated sea component. The accepted polygons drive both water
+contact and removal of terrain faces. Missing-image land retains its HGT shape
+and uses a height-dependent neutral vegetation albedo, an estimated backdrop,
+not invented satellite imagery. Counts are in source-lock.json shoreDiagnostics.
+The southern offshore regression controls are checked in all ten runway frames.

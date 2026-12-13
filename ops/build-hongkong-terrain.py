@@ -10,6 +10,7 @@ ROOT=pathlib.Path(__file__).resolve().parents[1];d=json.loads((ROOT/f'qa/hongkon
 def project(p):
  e=(p[0]-d['origin']['longitude'])*scale;n=(p[1]-d['origin']['latitude'])*M;return (e*co-n*si,-(e*si+n*co))
 sea=unary_union([Polygon([project(p) for p in f['geometry']],[[project(p) for p in ring] for ring in f.get('holes',[])]) for f in d['sea']]);index=prep(sea);positions=[];dx=c['width']/c['columns'];dz=c['depth']/c['rows'];h=d['heights'];columns=c['columns']+1
+if not sea.is_valid: raise RuntimeError('Invalid projected coastline: repair source topology before triangulation')
 for j in range(c['rows']):
  for i in range(c['columns']):
   x=-c['width']/2+i*dx;z=-c['depth']/2+j*dz;k=j*columns+i

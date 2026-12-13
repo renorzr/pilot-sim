@@ -8,7 +8,7 @@ import {hongkongBuildings} from '../src/airports/hongkong-buildings.js';
 import {hongkongLayout,layoutIdentity} from '../src/airports/hongkong-layouts.js';
 import {decodeHongkongTerrain,withHongkongCoastSkirts} from '../src/airports/hongkong-terrain.js';
 import {cityRay,sweptCityContact} from '../src/terrain/city-obstacles.js';
-import {terrainHeight} from '../src/terrain/heightfield.js';
+import {terrainHeight,surfaceHeight} from '../src/terrain/heightfield.js';
 import {FlightRecording} from '../src/replay/flight-recording.js';
 import {createFlight,restoreCheckpoint} from '../src/flight.js';
 
@@ -99,6 +99,18 @@ test('accepted coastal edges receive skirts while the terrain coverage boundary 
  const closed=withHongkongCoastSkirts(decoded,m);assert.equal(closed.coastSkirtTriangles,6);assert.equal(closed.index.length,21);assert(closed.positions.some(y=>Math.abs(y+.05)<1e-6));
  assert.equal(withHongkongCoastSkirts(decoded,{}),decoded);
  const edge={positions:new Float32Array([-50,10,-50,-50,10,50,50,10,-50]),index:new Uint32Array([0,1,2])};assert.equal(withHongkongCoastSkirts(edge,m).coastSkirtTriangles,2);
+});
+
+test('Landsat missing coverage in the southern sea never becomes black collidable land',()=>{
+ // Offshore WGS84 controls south of the natural Soko islands, independently
+ // outside their OSM outlines. Both source dates have missing RGB here.
+ for(const airport of [HONGKONG,HONGKONG_2010])for(const r of runwayOptions(airport.id)){
+  const variant=airportOf(airportRunwayId(airport.id,r.id));
+  for(const[lon,lat]of [[113.97083357,22.07737202],[113.97,22.07],[113.98,22.07]]){
+   const p=variant.project(lon,lat);assert(seaAt(variant,p.x,p.z),`${variant.id}: ${lon},${lat}`);
+   assert.equal(surfaceHeight(p.x,p.z,variant),-variant.elevationM);
+  }
+ }
 });
 
 test('the reported T1-to-Lantau low-angle view is covered by accepted land and coastal cliff faces',async()=>{

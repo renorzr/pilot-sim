@@ -10,6 +10,7 @@ import numpy as np
 from PIL import Image
 from shapely.geometry import Polygon, Point, LineString, box, mapping
 from shapely.ops import unary_union, polygonize
+from shapely import set_precision
 from rasterio.features import rasterize
 from rasterio.transform import from_bounds
 
@@ -82,16 +83,44 @@ def build(cache):
     airport_land=next(p for p in land_polys if p.contains(Point(113.92,22.31)))
     lantau_land=next(p for p in land_polys if p.contains(Point(113.921,22.249)))
     stable=natural.intersection(uplands).difference(airport_land)
+    # The Landsat path/row does not cover the entire regional rectangle. Its
+    # zero DN is missing data, not black ground and not an MNDWI observation.
+    # Corroborate missing offshore pixels with pre-event HGT and independent
+    # natural-island outlines; never use this rule inside the airport island.
+    from scipy.ndimage import map_coordinates, label
+    import rasterio
+    from rasterio.warp import reproject,Resampling
+    image_size=2048;ib=[bounds[1],bounds[0],bounds[3],bounds[2]]
+    it=from_bounds(*ib,image_size,image_size)
+    row,col=np.meshgrid(np.arange(image_size),np.arange(image_size),indexing='ij')
+    source_h=map_coordinates(np.flipud(field).astype(float),[(row+.5)*size/image_size-.5,(col+.5)*size/image_size-.5],order=1,mode='nearest')
+    known_islands=rasterize([(mapping(natural),1)],out_shape=(image_size,image_size),transform=it).astype(bool)
     diagnostics=[]
     for era,entities in [('2010-v2',historic),('modern-v2',modern)]:
+        item='LT05_L2SP_122044_20100326_02_T1' if era.startswith('2010') else 'LC08_L2SP_122044_20260202_02_T1'
+        bands=[];missing=np.ones((image_size,image_size),dtype=bool)
+        for k in ['red','green','blue']:
+            dst=np.zeros((image_size,image_size),dtype='uint16')
+            with rasterio.open(cache/(item+'-'+k+'.tif')) as src: reproject(src.read(1),dst,src_transform=src.transform,src_crs=src.crs,dst_transform=it,dst_crs='EPSG:4326',resampling=Resampling.bilinear)
+            missing&=dst==0;bands.append(dst*.0000275-.2)
         old_sea=unary_union([Polygon(f['geometry'],f.get('holes',[])) for f in entities.values() if f.get('tags',{}).get('water')=='sea'])
         # V1's rectangular airport-island override also cut into Lantau. Modern
         # natural-island coastline is authoritative for the modern edition;
         # its coastal reclamation is NEVER installed in the historical edition.
         restored=stable.union(lantau_land) if era.startswith('modern') else stable
         sea=old_sea.difference(restored)
+        observed_sea=rasterize([(mapping(sea),1)],out_shape=(image_size,image_size),transform=it).astype(bool)
+        candidates=missing&~known_islands&(source_h<=2)
+        connected,_=label(observed_sea|candidates)
+        accepted=np.isin(connected,np.unique(connected[observed_sea]))&candidates
+        missing_sea=unary_union([shape(g) for g,v in shapes(accepted.astype('uint8'),mask=accepted,transform=it) if v]).simplify(.00012,preserve_topology=True)
+        sea=sea.union(missing_sea).difference(restored).difference(airport_land if era.startswith('modern') else Polygon())
+        # Round the topology itself before serializing coordinates. Rounding
+        # rings independently can self-intersect where two water masks meet,
+        # making prepared covers() incorrectly remove whole 125m cells.
+        sea=set_precision(sea,1e-7)
         removed=old_sea.intersection(restored)
-        diagnostics.append({'era':era,'falseSeaRemovedSqMApprox':round(removed.area*111320**2*math.cos(math.radians(22.3))), 'guard':'Modern: restore the pinned complete natural Lantau polygon after the v1 airport-box overcut. Historical: veto only independently corroborated pre-event HGT uplands inside natural land; retain dated lowland shore. Actual airport island remains excluded.'})
+        diagnostics.append({'era':era,'falseSeaRemovedSqMApprox':round(removed.area*111320**2*math.cos(math.radians(22.3))), 'missingRgbPixels':int(missing.sum()),'missingOffshorePixelsAccepted':int(accepted.sum()),'missingLandAlbedo':'Estimated height-dependent neutral vegetation, not satellite photography','guard':'Missing RGB: only pre-event HGT <=2m outside independently mapped islands connected to dated sea; historical airport and lowlands are not replaced by modern coastal land. Modern: restore pinned Lantau; historical: restore only corroborated natural uplands.'})
         for key in list(entities):
             if entities[key].get('tags',{}).get('water')=='sea': del entities[key]
         for i,p in enumerate(sea.geoms if sea.geom_type=='MultiPolygon' else [sea]):
@@ -101,15 +130,10 @@ def build(cache):
         old_image=entities['imagery'];im=Image.open(SOURCE/'resources'/old_image['file']).convert('RGB');rgb=np.array(im)
         # Restore natural-land RGB previously painted sea from the SAME dated
         # source, never a modern photograph in the historical texture.
-        import rasterio
-        from rasterio.warp import reproject,Resampling
-        item='LT05_L2SP_122044_20100326_02_T1' if era.startswith('2010') else 'LC08_L2SP_122044_20260202_02_T1'
-        bands=[];ib=old_image['bounds'];it=from_bounds(*ib,im.width,im.height)
-        for k in ['red','green','blue']:
-            dst=np.zeros((im.height,im.width),dtype='uint16')
-            with rasterio.open(cache/(item+'-'+k+'.tif')) as src: reproject(src.read(1),dst,src_transform=src.transform,src_crs=src.crs,dst_transform=it,dst_crs='EPSG:4326',resampling=Resampling.bilinear)
-            bands.append(dst*.0000275-.2)
         rgb=(np.clip((np.stack(bands,axis=2)-.015)/.28,0,1)**.7*255).astype('uint8')
+        fallback=np.zeros_like(rgb);blend=np.clip(source_h/900,0,1)
+        for channel,(low,high) in enumerate([(113,102),(126,116),(91,93)]): fallback[:,:,channel]=low+(high-low)*blend
+        rgb[missing]=fallback[missing]
         mask=rasterize([(mapping(sea),1)],out_shape=(im.height,im.width),transform=it).astype(bool);rgb[mask]=[72,113,128]
         import io
         buf=io.BytesIO();Image.fromarray(rgb).save(buf,format='WEBP',quality=84,method=6);name=era+'-overview.webp';emit(SOURCE/'resources'/name,buf.getvalue())

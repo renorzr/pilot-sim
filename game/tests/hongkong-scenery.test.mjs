@@ -62,6 +62,16 @@ test('a retracted N24 airbridge clears the stationary aircraft envelope before a
  }
 });
 
+for(const airport of [HONGKONG,HONGKONG_2010])test(`${airport.data.layoutId}: architectural parts and roof contacts are geographically invariant across runway frames`,()=>{
+ const id=airport===HONGKONG?'way/772085062':'terminal-1-main',building=hongkongBuildings(airport).find(b=>b.id===id),samples=building.parts.filter(p=>p.name.includes('/roof/')).filter((_,i)=>i%337===0);
+ for(const option of runwayOptions(airport.id)){
+  const target=airportOf(airportRunwayId(airport.id,option.id)),transformed=hongkongBuildings(target).find(b=>b.id===id);assert.equal(transformed.parts.length,building.parts.length);
+  for(const part of samples){const other=transformed.parts.find(p=>p.name===part.name),v=part.vertices[3],geo=airport.unproject(v[0],v[2]),q=target.project(geo.longitude,geo.latitude);assert(Math.hypot(q.x-other.vertices[3][0],q.z-other.vertices[3][2])<.002);assert.equal(other.vertices[3][1]+target.elevationM,v[1]+airport.elevationM);
+   const p=part.vertices.slice(3).reduce((a,p)=>({x:a.x+p[0]/3,z:a.z+p[2]/3}),{x:0,z:0}),g=airport.unproject(p.x,p.z),r=target.project(g.longitude,g.latitude),a=cityRay({...p,y:200},{...p,y:0},airport),b=cityRay({...r,y:200},{...r,y:0},target);assert(a&&b);assert(Math.abs(a.distance-b.distance)<.01,part.name+'/'+option.id);
+  }
+ }
+});
+
 // The three upland transects are geographically fixed controls, independent of
 // the accepted scene's water mask. Mesh bins keep dense coverage checks cheap.
 const transects=[[[113.865,22.238],[113.995,22.266]],[[113.900,22.228],[113.923,22.280]],[[113.939,22.243],[113.986,22.276]]];

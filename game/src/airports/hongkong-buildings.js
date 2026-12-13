@@ -1,11 +1,22 @@
 import {airportOf} from './registry.js';
 import {terrainHeight} from '../terrain/heightfield.js';
 import {hongkongArchitecture,hongkongAirbridge,architectureObstacle} from './hongkong-architecture.js';
+import {sceneryFrame} from '../regions/scenery-frame.js';
 const cache=new Map();
+function transformBuilding(object,frame,dy){
+ const m=frame.elements,det=m[0]*m[10]-m[8]*m[2],plane=([nx,ny,nz,d])=>{const x=(m[10]*nx-m[2]*nz)/det,z=(-m[8]*nx+m[0]*nz)/det,length=Math.hypot(x,ny,z);return[x/length,ny/length,z/length,(d+x*m[12]+ny*dy+z*m[14])/length];};
+ const points=object.points.map(frame.point),holes=object.holes.map(r=>r.map(frame.point)),parts=object.parts?.map(p=>({...p,vertices:p.vertices.map(v=>{const q=frame.point({x:v[0],z:v[2]});return[q.x,v[1]+dy,q.z];}),planes:p.planes.map(plane)}));
+ const result={...object,points,holes,rings:object.rings?[points,...holes].map(r=>r.flatMap(p=>[p.x,p.z])):object.rings,parts,baseY:object.baseY+dy,topY:object.topY+dy};
+ let minX=Infinity,maxX=-Infinity,minZ=Infinity,maxZ=-Infinity;const include=(x,z)=>{minX=Math.min(minX,x);maxX=Math.max(maxX,x);minZ=Math.min(minZ,z);maxZ=Math.max(maxZ,z);};
+ if(parts)for(const p of parts)for(const v of p.vertices)include(v[0],v[2]);else for(const p of points)include(p.x,p.z);
+ Object.assign(result,{minX,maxX,minZ,maxZ,cx:(minX+maxX)/2,cz:(minZ+maxZ)/2,width:maxX-minX,depth:maxZ-minZ});
+ if(parts)result.obstacles=parts.map(p=>architectureObstacle(p,result));return result;
+}
 // All detail levels and contact/camera rays use these same closed footprints.
 export function hongkongBuildings(value){
  const airport=airportOf(value);if(airport.sceneryFamily!=='hongkong')return[];
  const key=airport.id+':'+airport.data.manifestHash;if(cache.has(key))return cache.get(key);
+ if(airport.terrainFrameId){const source=airportOf(airport.terrainFrameId);if(source.data.manifestHash!==airport.data.manifestHash)throw Error('Hong Kong building frame/layout mismatch');const frame=sceneryFrame(source,airport),dy=source.elevationM-airport.elevationM,result=hongkongBuildings(source).map(o=>transformBuilding(o,frame,dy));cache.set(key,result);return result;}
  const result=[];
  for(const f of airport.data.osm.features){
   if(f.partOf)continue;

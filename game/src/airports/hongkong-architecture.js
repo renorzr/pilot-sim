@@ -1,7 +1,7 @@
 import {ShapeUtils,Vector2} from 'three';
 import {convexPart} from './convex-obstacle.js';
 
-export const HONGKONG_ARCHITECTURE_VERSION='hk-architecture/2.3.0';
+export const HONGKONG_ARCHITECTURE_VERSION='hk-architecture/2.4.0';
 const faces=[[0,2,1],[3,4,5],[0,1,4,3],[1,2,5,4],[2,0,3,5]];
 const palette={roof:[.82,.85,.84],glass:[.24,.40,.46],concrete:[.65,.69,.68],frame:[.86,.88,.86],bridge:[.54,.64,.66]};
 export const hongkongMaterialColor=name=>palette[name]||palette.concrete;

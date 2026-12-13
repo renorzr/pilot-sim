@@ -243,7 +243,7 @@ HKT1 remains readable for v1. Coastal edges are extruded down to the water
 plane from the accepted fixed mesh; this closes the visible underside of coastal
 cliffs without changing the selected water mask or contact field. Outer coverage
 edges are not extruded. Geometry hashes, layout revision and the
-`hk-architecture/2.3.0` cache key prevent restoration of old block models.
+`hk-architecture/2.4.0` cache key prevent restoration of old block models.
 Unchanged imagery/DEM assets are content-hashed. Source, expanded snapshot,
 retained archive and selected runtime sizes are reported separately in the
 verification record; the 2 MiB scenery metric does not hide the application

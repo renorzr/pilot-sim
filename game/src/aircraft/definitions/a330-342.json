@@ -1092,11 +1092,31 @@
       "wheels": [
         {
           "node": "MainWheels_L",
-          "scale": 1
+          "scale": 1,
+          "spinAxles": [
+            {
+              "y": 0,
+              "z": -0.8
+            },
+            {
+              "y": 0,
+              "z": 0.8
+            }
+          ]
         },
         {
           "node": "MainWheels_R",
-          "scale": 1
+          "scale": 1,
+          "spinAxles": [
+            {
+              "y": 0,
+              "z": -0.8
+            },
+            {
+              "y": 0,
+              "z": 0.8
+            }
+          ]
         },
         {
           "node": "NoseWheels",

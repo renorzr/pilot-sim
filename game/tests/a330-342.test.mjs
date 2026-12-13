@@ -97,3 +97,102 @@ test('geometry-v1 retains nose lowering after landing without affecting suspensi
  for(let i=0;i<400;i++)stepAttitude(s,.01);
  close(s.pitch,0);assert.equal(s.noseWheelDown,true);assert.equal(s.pitchRate,0);
 });
+
+for(const model of ['a330-342','a330-203'])for(const assetVersion of [1,2]){
+ test(`${model} GLB v${assetVersion} rolls each main axle around its fixed centre`, async()=>{
+  const definition=aircraftDefinition(model), appearance={model,assetVersion};
+  const b=await read('public/'+definition.visual.assetVersions[assetVersion].path);
+  const {scene}=await new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'');
+  const visual=createAircraftVisual({THREE,scene,appearance});
+  const joint=name=>scene.getObjectByName(name);
+  const s=createFlight('takeoff',{aircraft:appearance});
+  const sides=['L','R'].map(side=>{
+   const gear=joint('MainGear_'+side), carrier=joint('MainWheels_'+side);
+   return {gear,carrier,restY:gear.position.y,restRotation:carrier.quaternion.clone()};
+  });
+  try{
+   s.time=0;s.airData.groundSpeed=0;
+   visual.update(s,0);
+   s.airData.groundSpeed=7;s.time+=.1;
+   visual.update(s,.1);
+   const axles=sides.flatMap(({carrier,restRotation})=>{
+    close(carrier.quaternion.angleTo(restRotation),0);
+    const tyres=[];
+    carrier.traverse(mesh=>{
+     if(!mesh.isMesh||mesh.material.name!=='Tyre')return;
+     // Each tyre batch contains the two wheels on one axle. Measure both
+     // wheel centres in the actual batch geometry after the rig update.
+     const positions=mesh.geometry.attributes.position;
+     mesh.geometry.computeBoundingBox();
+     const split=mesh.geometry.boundingBox.getCenter(new THREE.Vector3()).x;
+     const bounds=[new THREE.Box3(),new THREE.Box3()],vertex=new THREE.Vector3();
+     for(let i=0;i<positions.count;i++){
+      vertex.fromBufferAttribute(positions,i);
+      bounds[Number(vertex.x>split)].expandByPoint(vertex);
+     }
+     assert(bounds.every(box=>!box.isEmpty()));
+     tyres.push({mesh,centres:bounds.map(box=>box.getCenter(new THREE.Vector3()))});
+    });
+    assert.equal(tyres.length,2);
+    return tyres.map(({mesh,centres})=>({carrier,mesh,centres}));
+   });
+   function checkAxles(phase){
+    for(const {carrier,restRotation} of sides){
+     close(carrier.quaternion.angleTo(restRotation),0);
+     const offsets=axles.filter(axle=>axle.carrier===carrier).map(({mesh,centres})=>{
+      const relative=carrier.matrixWorld.clone().invert().multiply(mesh.matrixWorld);
+      const rotation=new THREE.Quaternion().setFromRotationMatrix(relative);
+      const expected=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),phase);
+      close(rotation.angleTo(expected),0);
+      const points=centres.map(p=>p.clone().applyMatrix4(relative));
+      for(const point of points){close(point.y,0);close(Math.abs(point.z),.8);}
+      close(points[0].z,points[1].z);
+      assert(points[0].x<points[1].x);
+      return points[0].z;
+     });
+     close(Math.min(...offsets),-.8);close(Math.max(...offsets),.8);
+    }
+   }
+   const radius=definition.visual.rig.wheelRadius;
+   let phase=.7/radius;
+   checkAxles(phase);
+   for(const speed of [3.5,0]){
+    s.airData.groundSpeed=speed;s.time+=.2;
+    visual.update(s,.2);
+    phase+=speed*.2/radius;
+    checkAxles(phase);
+   }
+
+   const steer=joint('NoseSteering'), neutral=steer.rotation.y;
+   if(s.ground)s.ground.steering=.6;
+   s.controls.rudderApplied=.6;
+   if(model==='a330-203')assert(s.runwayContact);
+   if(s.runwayContact){
+    for(const {gear} of sides)s.runwayContact.compression[gear.name]=.12;
+   }
+   visual.update(s,0);
+   assert.notEqual(steer.rotation.y,neutral);
+   for(const {gear,restY} of sides)close(gear.position.y,restY+(s.runwayContact?.compression[gear.name]??0));
+   checkAxles(phase);
+
+   const deployed=sides.map(({carrier})=>carrier.getWorldPosition(new THREE.Vector3()));
+   s.gearPosition=.5;
+   visual.update(s,0);
+   for(const [i,{gear,carrier}] of sides.entries()){
+    assert(gear.visible);
+    assert(carrier.getWorldPosition(new THREE.Vector3()).distanceTo(deployed[i])>1);
+   }
+   checkAxles(phase);
+   s.gearPosition=0;
+   visual.update(s,0);
+   for(const {gear} of sides)assert(!gear.visible);
+   s.gearPosition=1;
+   visual.update(s,0);
+   for(const [i,{gear,carrier}] of sides.entries()){
+    assert(gear.visible);
+    close(carrier.getWorldPosition(new THREE.Vector3()).distanceTo(deployed[i]),0);
+   }
+   checkAxles(phase);
+  }finally{visual.dispose();}
+ });
+}

@@ -7,7 +7,7 @@ import {loadHongkongCity} from './hongkong-city-world.js';
 import {departureOf} from '../missions/ground.js';
 const host=document.querySelector('#view'),status=document.querySelector('#status'),era=document.querySelector('#era'),shot=document.querySelector('#shot'),mode=document.querySelector('#mode');
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setClearColor('#9dbccc');host.appendChild(renderer.domElement);
-const camera=new THREE.PerspectiveCamera(42,1,.5,90000),controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=false;
+const camera=new THREE.PerspectiveCamera(42,1,.5,30000),controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=false;
 const editions={modern:HONGKONG,'2010':HONGKONG_2010,'modern-v1':HONGKONG_LEGACY,'2010-v1':HONGKONG_2010_LEGACY};
 // WGS84 lon/lat and AMSL metres, independent of each runway tangent frame.
 const shots={overview:[[113.897,22.277,3300],[113.922,22.312,0]],terminal:[[113.922,22.324,550],[113.931,22.314,16]],gate:[[113.9309,22.3142,40],[113.93155,22.31485,8]],satellite:[[113.9281,22.3194,180],[113.9303,22.3173,15]],lantau:[[113.889,22.291,1600],[113.94,22.245,650]],east:[[114.018,22.331,1400],[113.965,22.276,300]],west:[[113.835,22.275,1700],[113.909,22.307,10]]};

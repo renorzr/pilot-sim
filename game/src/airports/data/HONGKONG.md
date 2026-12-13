@@ -250,7 +250,8 @@ verification record; the 2 MiB scenery metric does not hide the application
 bundle or represent total application traffic.
 
 The `/hongkong-review.html` build entry uses actual runtime source and loaders,
-fixed geographic camera presets, normal/unlit/wireframe terrain views and
+fixed geographic camera presets and the ordinary game's 30 km far plane,
+normal/unlit/wireframe terrain views and
 original-resolution PNG export. Backend owns its publication with the normal
 site. Browser evidence and final acceptance status belong in
 `docs/hongkong/verification-v2.json`; the v1 results below are retained as prior

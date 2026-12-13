@@ -8,7 +8,7 @@ const digest=value=>createHash('sha256').update(value).digest('hex');
 // about today's bytes. All source bytes are hashed on the first use in a run.
 export class CheckContext {
  constructor(root){this.root=root;this.results=new Map();this.sourceDigests=new Map();this.assets=new AssetValidationContext();this.metrics={executions:{},reuses:{},sourceHashes:0,sourceBytes:0,sourceHits:0};}
- async fingerprint(inputs,env={}){
+ async fingerprint(inputs,env={},{contentOnly=false}={}){
   const records=[];
   // Pinned packs have a separate byte/identity gate. Source snapshots include
   // their lock identities while avoiding re-reading GiB of payloads per task.
@@ -28,7 +28,9 @@ export class CheckContext {
      if(before.key!==after.key||before.logical!==after.logical)throw Error('Source input changed during fingerprint: '+path);
      this.sourceDigests.set(key,content);this.metrics.sourceHashes++;this.metrics.sourceBytes+=bytes.length;
     }
-    records.push([path,before.key,before.logical,content]);
+    // Generators may rewrite identical bytes on resume. Keep identity checks for
+    // reading and for the live run, but compare stable contents across invocations.
+    records.push(contentOnly?[path,content]:[path,before.key,before.logical,content]);
    }
   };
   for(const path of [...new Set(inputs)].sort())await visit(path);

@@ -40,6 +40,122 @@ including normal, unlit and wireframe mountain views. It does not move a flight
 or manufacture a completed mission. Actual taxi, departure and landing evidence
 must come from separate flight-input checks.
 
+## Revision 2 measured acceptance
+
+Current source and precise results are recorded in
+[`verification-v2.json`](hongkong/verification-v2.json). The complete flight
+regression passed 1,438 tests in 108 files with zero failures at `4ca910d`.
+A later UI-only fix at `a2f145a` corrects the v2 historical attribution label
+and displays the actual OSM-derived source credit in both v2 eras. Its
+post-fix Hong Kong, production build, live-flight and replay checks passed and
+are tracked separately. The retained v1 results below do not qualify v2.
+
+The revision fixes distinct defects: the old rectangular airport override cut
+natural Lantau slopes into sea; Terrarium colour decoding produced offshore
+heights; missing Landsat swath became black collidable ground; independent
+rounding made intersecting water polygons invalid. The v2 authoring pipeline
+uses pinned numerical HGT, independent natural coastline controls, dated RGB
+with an explicit missing-data policy, and precision-aware valid sea topology.
+Missing-image land uses estimated neutral vegetation albedo, not invented
+satellite photography. Both accepted water contact and clipped render faces
+use those same per-era polygons. Coastal skirts close the visible cliff sides.
+
+Both complete top meshes passed the topology gate: 182,150 modern and 186,721
+historical triangles; zero degenerate, downward, duplicate, nonmanifold or
+internal-hole faces. Each has two quantized collinear edge junctions whose
+closure is checked within 2 cm. Runtime coastal skirts are counted separately
+in geometry and GPU estimates. Natural-land transects check 404 locations per
+era and all ten runway frames; roof/camera/contact rays and static N24 aircraft
+envelopes are separately checked.
+
+T1 now has varying wing/wave roof parts, branches, glass-coloured facades,
+frames and eaves. Tiered towers preserve published tops; elevated bridge decks
+retain under-deck clearance. The historical snapshot includes its estimated
+2009/2010 satellite-concourse core, ten fixed bridge sections and SkyPier, while
+modern midfield facilities, Sky Bridge and the new northern runway remain
+modern-only. Roof and collision parts are generated once in a canonical era
+frame and transformed together into runway variants. Heights/bridge details
+marked as estimates are not promoted to surveyed facts.
+
+The fixed fine terrain remains a full nominal 125 m mesh. Adaptive terrain
+LOD was not added: the complete accepted mesh fits the measured budgets,
+retains all mountain coverage and keeps contact independent of render distance.
+Core building faces and shadows share one resident batch; original 2 km detail
+cells retain their 3.5 km display distance. Cache keys include layout, resource
+identity, generator and partition, with validated derived-array hashes.
+
+| Actual 1280 × 800, DPR 1 sample | Lesson ready | Peak calls over 60 playing frames | City GPU estimate | Frame P95 (SwiftShader) |
+| --- | ---: | ---: | ---: | ---: |
+| Modern cold | 16.71 s | 145 | 35.6 MiB | 3050 ms |
+| 2010 cold | 9.08 s | 135 | 32.2 MiB | 1783 ms |
+| Modern cache revisit | 7.76 s | 149 | 35.6 MiB | 3933 ms |
+| 2010 approach revisit | 6.01 s | 66 | 32.2 MiB | 2417 ms |
+
+All four checks passed the existing 60 s / 150 calls / 64 MiB city estimate /
+2 MiB selected-scene limits. The earlier real-frame overrun (153 calls, then
+151 in intermediate batching) was excluded and fixed by batching; no faces or
+shadows were removed. Rapid pending modern → 2010 → modern selections also
+accepted only the final matching modern manifest.
+
+Selected-scene logical resource totals are 1,940,309 and 1,757,130 bytes. This
+is distinct from complete application traffic: the first modern sample fetched
+about 76.8 MB including application, aircraft and audio, over uncompressed
+loopback HTTP. Entry JS grew by 6.22 MB versus the retained v1 artifact; that
+comparison also includes intervening default-branch changes. No total-app
+2 MiB claim is made. Same-machine Kansai/Changi cold loads were 47.96/85.85 s;
+their mean playing-frame times were 6158/3124 ms, versus 1806 ms for modern HK
+cold. Their city scope and building density are much greater. Software frame
+times, including the higher HK warm P95, are retained as measured rather than
+claimed as hardware FPS or hardware GPU allocation telemetry.
+
+Physical qualification uses trusted native CDP keyboard/touch/range controls
+and read-only snapshots. The normal existing gate-to-handoff presentation is
+retained; manual taxi distance excludes that presentation. The modern full
+departure preserved the same flight through an actual KeyP pause/controller
+handoff, with no checkpoint restore. Literal controller source and SHA values
+are archived in [`input-driver-evidence-v2.json`](hongkong/input-driver-evidence-v2.json).
+Existing historical practice keeps its A320 calibration; ordinary Code E
+A330-342 behavior is additionally covered by deterministic connected-route and
+full-arrival tests. This ticket does not add a CX780 engine-failure scenario.
+
+| V2 native-input case | Score | Actual ground / approach coverage |
+| --- | ---: | --- |
+| Modern 07R landing | 85 | Both actual stability gates, touchdown and stop |
+| Modern N24 → 07R | 100 | 4,795.25 m full taxi/entry; separate entry and takeoff clearance |
+| Historical N24 → old 07L | 100 | 4,210.01 m full taxi/entry; no cuts or checkpoint recovery |
+| Changi → modern 07L, full arrival | 85 | 5,882.70 m actual runway exit / C7 → N24; no arrival-taxi cut |
+| Historical old 07L landing | 86 | Both actual stability gates, touchdown and stop |
+
+All five cleared their mission with no impact or console errors. The ordinary
+route uses labelled Changi departure-taxi and cruise cuts, recorded explicitly;
+its HK surface travel is complete. N24 parking error was 5.50 m and heading
+error 3.83°, inside the existing parking gate. The historical takeoff's manual
+climb was oscillatory and completed its stability gate only at roughly 4,178 m
+local altitude. That pilot trajectory is retained as a limitation, despite the
+successful gate result; it is not described as an ideal 500-ft climb.
+
+Visual inspection of the original historical replay exposed a stale exact
+`2010-v1` UI comparison: accepted scenery identity was correct, but its corner
+label said modern. The follow-up uses the era prefix and actual source list.
+The failed display evidence is retained separately and is not final display
+acceptance. Native modern and historical landing/replay checks verify the
+post-fix label and source URL. The first replay checker also omitted a retained
+page ID from one driver's report; resolving the ID from that driver's actual
+output corrected the checker without changing application state. The first
+post-fix flight also exposed stale browser HTTP cache: the server served the
+new entry while the browser still ran the old module. That attempt is excluded.
+The final follow-up disables and clears HTTP cache, reloads, and asserts the
+actual entry module against the production index before accepting input results.
+
+Backend owns publication. The committed 20-image gallery supports original PNG
+access and root/Pages base paths; internal HTTP responses and hashes were
+verified. Public HTTPS verification follows Backend deployment and is not
+claimed by the Developer's loopback checks. The final internal HTTP server and
+task Chrome were stopped; ports 18943 and 19333 were verified closed. No
+public route or Caddy configuration was changed. QA logs, literal input drivers
+and pinned sources remain available; the committed gallery remains for Backend
+publication.
+
 ## Retained v1 verification
 
 Source and geometry limits are documented in

@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "status": "in-progress",
+  "status": "developer-verified",
   "ticket": "ebe628df-990d-44ce-ab33-e6a79bfd1f9a",
   "version": "v2",
   "deployment": {
@@ -50,6 +50,25 @@
       "evidence": "Real 1280x800 playing stand at 133.96 simulated seconds had 153 submissions; qa/hongkong/observed-frame-budget-overrun.json retained. Cold check was interrupted and is not a pass.",
       "fix": "One always-resident compatible core batch retains all faces and shadows; preserve the original 2km decorative detail cells and 3.5km visibility distances. Cache key includes resident partition. Enforce peak draw calls across 60 real playing frames.",
       "intermediateEvidence": "4km core batching still peaked at 151 in a 60-frame real stand sample; that failed attempt is retained in qa/hongkong/batched-stand-report.json and excluded."
+    },
+    {
+      "finding": "Gallery return navigation escaped the Pages base path",
+      "evidence": "New browser-equivalent URL resolution gate failed for /pilot-sim/: ../../../ resolved to site root. qa/hongkong/gallery-base-path-regression.log retained.",
+      "fix": "Use ../../ from assets/hongkong-review-v2/ and check actual navigation at root and /pilot-sim/. Full regression before this fix was interrupted and excluded; restarted at 4ca910d."
+    },
+    {
+      "finding": "Historical v2 replay displayed Modern three runways despite the correct e264 scenery manifest",
+      "evidence": "qa/hongkong/replays-before-attribution-fix.json and original replay screenshots",
+      "fix": "Replace exact v1-only label comparison with the stable 2010 era prefix; choose OSM credit from each actual source list; add normal-view assertions and verify native completed-recording playback for both eras."
+    },
+    {
+      "finding": "Replay checker expected a page ID field absent from the historic driver report",
+      "fix": "Resolve the retained browser target from its actual QA_RESULT_TARGET controller output. Initial assertion log retained, no application state edits or flight rerun used to repair that checker."
+    },
+    {
+      "finding": "The first post-fix native case still executed cached main-B7DcndtT.js while the server returned current main-Bir_tD7v.js",
+      "evidence": "qa/hongkong/attribution-followup/stale-http-cache/ stores the excluded report and failed visible-credit assertion",
+      "fix": "Disable and clear task-browser HTTP cache, reload ignoring cache, then assert actual module equals the production index before flying. Final cases execute main-Bir_tD7v.js and pass visible era/source checks."
     }
   ],
   "limitations": [
@@ -81,7 +100,7 @@
       "status": "passed",
       "captures": 32,
       "errors": 0,
-      "log": "qa/hongkong/qualified-scenery-browser.log"
+      "log": "qa/hongkong/resident-scenery-browser.log"
     },
     {
       "command": "node ops/check-hongkong-gallery.mjs",
@@ -94,14 +113,225 @@
       "tests": 42,
       "failed": 0,
       "skipped": 0,
-      "seconds": 473.021631197,
-      "log": "qa/hongkong/qualified-hongkong.log"
+      "seconds": 351.09298738399997,
+      "log": "qa/hongkong/qualified-attribution-hongkong.log",
+      "codeCommit": "a2f145a"
+    },
+    {
+      "command": "PILOT_ASSET_CACHE=\"$PWD/qa/asset-cache\" VITE_ASSET_ORIGIN='' npm --prefix game run test:flight -- --concurrency 4",
+      "status": "passed",
+      "tests": 1438,
+      "failed": 0,
+      "files": 108,
+      "seconds": 8540.896473371,
+      "report": "qa/hongkong/qualified-full/report.json",
+      "cases": "qa/hongkong/qualified-full/tests-cases.json",
+      "codeCommit": "4ca910d2469774a85c808e0862b910838468e149"
     },
     {
       "command": "PILOT_ASSET_CACHE=\"$PWD/qa/asset-cache\" VITE_ASSET_ORIGIN='' npm --prefix game run test:sites",
       "status": "passed",
-      "report": "qa/testing/runs/2026-12-13T03-03-09.223Z/report.json",
-      "includes": "Fresh production build, source/asset gates and HTTP/hosting checks"
+      "seconds": 173.853083468,
+      "report": "qa/hongkong/qualified-attribution-sites/report.json",
+      "stages": [
+        {
+          "id": "assets",
+          "status": "passed",
+          "seconds": 15.525302038000001
+        },
+        {
+          "id": "ops/compile-hongkong-layouts.mjs",
+          "status": "passed",
+          "seconds": 0.8323017469999977
+        },
+        {
+          "id": "ops/build-hongkong-ground.mjs",
+          "status": "passed",
+          "seconds": 1.6835160310000028
+        },
+        {
+          "id": "ops/build-nyc-region-metadata.mjs",
+          "status": "passed",
+          "seconds": 0.055054215000000115
+        },
+        {
+          "id": "ops/build-cockpit-fcu-frame.mjs",
+          "status": "passed",
+          "seconds": 0.06836580999999933
+        },
+        {
+          "id": "ops/build-lax-city-layout.mjs",
+          "status": "passed",
+          "seconds": 1.970570123999998
+        },
+        {
+          "id": "ops/build-shot-anchors.mjs",
+          "status": "passed",
+          "seconds": 1.266334583
+        },
+        {
+          "id": "game/scripts/prepare-map-sources.mjs",
+          "status": "passed",
+          "seconds": 0.10327627399999983
+        },
+        {
+          "id": "ops/check-hongkong-gallery.mjs",
+          "status": "passed",
+          "seconds": 0.4303026690000006
+        },
+        {
+          "id": "ops/check-hongkong-data.mjs",
+          "status": "passed",
+          "seconds": 2.183867556000001
+        },
+        {
+          "id": "ops/check-aircraft-liveries.mjs",
+          "status": "passed",
+          "seconds": 0.13753993099999934
+        },
+        {
+          "id": "ops/audit-runway-geometry.mjs",
+          "status": "passed",
+          "seconds": 7.138297196999996
+        },
+        {
+          "id": "ops/check-pilot-voices.mjs",
+          "status": "passed",
+          "seconds": 1.739436824999997
+        },
+        {
+          "id": "ops/check-radio-phrases.mjs",
+          "status": "passed",
+          "seconds": 1.6100502199999973
+        },
+        {
+          "id": "ops/check-runway-radio.mjs",
+          "status": "passed",
+          "seconds": 1.985521372000003
+        },
+        {
+          "id": "ops/check-us1549.mjs",
+          "status": "passed",
+          "seconds": 0.15115620599999965
+        },
+        {
+          "id": "ops/check-qf32.mjs",
+          "status": "passed",
+          "seconds": 0.10536866500000178
+        },
+        {
+          "id": "ops/check-af447-assets.mjs",
+          "status": "passed",
+          "seconds": 0.06325079700000061
+        },
+        {
+          "id": "ops/check-sichuan.mjs",
+          "status": "passed",
+          "seconds": 0.12092704800000502
+        },
+        {
+          "id": "ops/check-sichuan-scenery.mjs",
+          "status": "passed",
+          "seconds": 0.09508305499999552
+        },
+        {
+          "id": "ops/check-us1549-water.mjs",
+          "status": "passed",
+          "seconds": 1.630533292
+        },
+        {
+          "id": "ops/check-nyc-region.mjs",
+          "status": "passed",
+          "seconds": 4.226884158000001
+        },
+        {
+          "id": "ops/check-lga-data.mjs",
+          "status": "passed",
+          "seconds": 1.3374124130000056
+        },
+        {
+          "id": "ops/check-rescue-audio.mjs",
+          "status": "passed",
+          "seconds": 0.10313369599999714
+        },
+        {
+          "id": "ops/check-history-opening.mjs",
+          "status": "passed",
+          "seconds": 0.06691224299999886
+        },
+        {
+          "id": "ops/check-failure-audio.mjs",
+          "status": "passed",
+          "seconds": 0.30690371400000005
+        },
+        {
+          "id": "ops/check-xiaoshan-city-data.mjs",
+          "status": "passed",
+          "seconds": 0.34577159699999904
+        },
+        {
+          "id": "ops/check-changi-city-data.mjs",
+          "status": "passed",
+          "seconds": 0.17763921400000254
+        },
+        {
+          "id": "ops/check-jfk-city-data.mjs",
+          "status": "passed",
+          "seconds": 1.682770276000003
+        },
+        {
+          "id": "ops/check-kansai-city-data.mjs",
+          "status": "passed",
+          "seconds": 0.8047050950000048
+        },
+        {
+          "id": "ops/check-daxing-city-data.mjs",
+          "status": "passed",
+          "seconds": 0.34875072300000465
+        },
+        {
+          "id": "ops/check-shuangliu-city-data.mjs",
+          "status": "passed",
+          "seconds": 0.3664956450000027
+        },
+        {
+          "id": "ops/check-woodlands.mjs",
+          "status": "passed",
+          "seconds": 1.1768080359999948
+        },
+        {
+          "id": "ops/check-road-traffic.mjs",
+          "status": "passed",
+          "seconds": 2.4094648989999987
+        },
+        {
+          "id": "ops/check-regional-traffic.mjs",
+          "status": "passed",
+          "seconds": 22.581099676000004
+        },
+        {
+          "id": "assets-final",
+          "status": "passed",
+          "seconds": 2.2806735749999936
+        },
+        {
+          "id": "build-oss",
+          "status": "passed",
+          "seconds": 62.573854553
+        },
+        {
+          "id": "sites-oss",
+          "status": "passed",
+          "seconds": 0.7472649600000004
+        },
+        {
+          "id": "asset-identity-exit",
+          "status": "passed",
+          "seconds": 2.043309524000011
+        }
+      ],
+      "includes": "Fresh formal production build and real HTTP/hosting checks",
+      "codeCommit": "a2f145aad55f670072e839dcc5b73f69d74fc450"
     }
   ],
   "browser": {
@@ -125,7 +355,8 @@
       ],
       "notes": "V2 terminal, airbridges, continuous mountains, coast and approaches inspected. Southern black band absent after NoData correction. V1 captures are retained defect comparisons, not certified acceptance.",
       "renderBatchFollowup": "Passed: final resident-batch artifact recaptured all 32 views, zero exceptions; latest 20 originals and camera/resource identities regenerated in the committed gallery.",
-      "log": "qa/hongkong/resident-scenery-browser.log"
+      "log": "qa/hongkong/resident-scenery-browser.log",
+      "testedRendererCommit": "a46a32f"
     },
     "rapidSwitch": {
       "status": "passed",
@@ -138,51 +369,38 @@
       "acceptedManifest": "f4fee199c6a876a67705e5646d87c7e268c0e0bc5cbc86f043eb4ddf34a7ff87",
       "errors": 0,
       "method": "Real selector modern -> 2010 -> modern while each pending, with CDP network latency 300ms and 64KiB/s then ordinary connection restored. Read-only snapshots, no application state writes.",
-      "log": "qa/hongkong/qualified-rapid-switch.log"
+      "log": "qa/hongkong/resident-rapid-switch.log",
+      "testedCodeCommit": "3d992fe"
     },
     "artifactEquivalence": [
       {
-        "file": "game/dist/client/index.html",
-        "sha256": "236aaed27819359cb262770b8a743a627266772baa4081a6025a65c0772d678b",
+        "file": "index.html",
+        "sha256": "1ac90edba6cbd66b31042c9f12937e1ae253b4d51590c7085153ba7d5d37661c",
         "modules": [
-          "/assets/main-qLGui71H.js",
+          "/assets/main-Bir_tD7v.js",
           "/assets/catalog-B8T8vIBZ.js",
           "/assets/hongkong-buildings-BMjYUUdT.js",
           "/assets/visual-7c44fj0X.js"
+        ],
+        "equalDirectories": [
+          "game/dist/client",
+          "qa/hongkong/static-final"
         ]
       },
       {
-        "file": "qa/hongkong/static-final/index.html",
-        "sha256": "236aaed27819359cb262770b8a743a627266772baa4081a6025a65c0772d678b",
+        "file": "hongkong-review.html",
+        "sha256": "c753d33e6dd71455fa3744a85d9ba24f904a134b465356d91b4bb332b9cf63ea",
         "modules": [
-          "/assets/main-qLGui71H.js",
-          "/assets/catalog-B8T8vIBZ.js",
-          "/assets/hongkong-buildings-BMjYUUdT.js",
-          "/assets/visual-7c44fj0X.js"
-        ]
-      },
-      {
-        "file": "game/dist/client/hongkong-review.html",
-        "sha256": "a78f8a3d3e7259b0919076a694fdb2b3f412c402b7727f2ab786d6f558a3c896",
-        "modules": [
-          "/assets/hongkongReview-D77FHgim.js",
+          "/assets/hongkongReview-D8d_66cS.js",
           "/assets/catalog-B8T8vIBZ.js",
           "/assets/OrbitControls-CQumdnNW.js",
           "/assets/hongkong-buildings-BMjYUUdT.js",
           "/assets/city-cached-assets-CkCzT6j1.js",
-          "/assets/hongkong-city-world-CZZfdTnB.js"
-        ]
-      },
-      {
-        "file": "qa/hongkong/static-final/hongkong-review.html",
-        "sha256": "a78f8a3d3e7259b0919076a694fdb2b3f412c402b7727f2ab786d6f558a3c896",
-        "modules": [
-          "/assets/hongkongReview-D77FHgim.js",
-          "/assets/catalog-B8T8vIBZ.js",
-          "/assets/OrbitControls-CQumdnNW.js",
-          "/assets/hongkong-buildings-BMjYUUdT.js",
-          "/assets/city-cached-assets-CkCzT6j1.js",
-          "/assets/hongkong-city-world-CZZfdTnB.js"
+          "/assets/hongkong-city-world-7Vbi77CU.js"
+        ],
+        "equalDirectories": [
+          "game/dist/client",
+          "qa/hongkong/static-final"
         ]
       }
     ],
@@ -393,7 +611,8 @@
           "jsHeapUsedBytes": 277034840
         }
       ],
-      "notes": "60 real playing frames per case; software-rendered frame durations are slow and are not a claim of hardware FPS. Both cold eras built models, modern revisit restored all four model groups. Complete transferred bytes are cumulative per page and include application/aircraft/audio."
+      "notes": "60 real playing frames per case; software-rendered frame durations are slow and are not a claim of hardware FPS. Both cold eras built models, modern revisit restored all four model groups. Complete transferred bytes are cumulative per page and include application/aircraft/audio.",
+      "measuredCodeCommit": "a46a32f"
     },
     "entryModuleComparison": {
       "artifacts": [
@@ -412,7 +631,7 @@
           "totalBytes": 55978815
         },
         {
-          "label": "current-integrated-v2",
+          "label": "measured-integrated-v2-before-attribution-label-fix",
           "entryModules": [
             {
               "path": "/assets/main-B7DcndtT.js",
@@ -436,7 +655,27 @@
       ],
       "entryModuleByteIncrease": 6219663,
       "percentIncrease": 11.110744305680642,
-      "scope": "Stored v1 acceptance artifact versus integrated current v2 entry JS modules, uncompressed. Includes intervening default-branch changes, not a pure isolated HK or whole-network comparison."
+      "scope": "Stored v1 acceptance artifact versus integrated current v2 entry JS modules, uncompressed. Includes intervening default-branch changes, not a pure isolated HK or whole-network comparison.",
+      "finalAttributionFixModules": [
+        {
+          "path": "/assets/main-Bir_tD7v.js",
+          "bytes": 1693427
+        },
+        {
+          "path": "/assets/catalog-B8T8vIBZ.js",
+          "bytes": 893158
+        },
+        {
+          "path": "/assets/hongkong-buildings-BMjYUUdT.js",
+          "bytes": 59496773
+        },
+        {
+          "path": "/assets/visual-7c44fj0X.js",
+          "bytes": 115144
+        }
+      ],
+      "finalEntryModuleBytes": 62198502,
+      "finalBytesVsMeasuredArtifact": 24
     },
     "baseline": {
       "status": "passed",
@@ -845,14 +1084,1339 @@
         }
       ],
       "log": "qa/hongkong/resident-baseline-ui.log"
-    }
+    },
+    "flights": [
+      {
+        "id": "hongkong-landing",
+        "status": "passed",
+        "driver": "qa/hongkong/flight-input-driver-v2.1.mjs",
+        "driverSha256": "3bc934f9b291fb82169b3961ee290590ef33e6ead14baf64f9960e3210a2d6a2",
+        "rawReport": "qa/hongkong/hongkong-landing-browser-flight.json",
+        "inputLog": "qa/hongkong/resident-modern-landing-input.log",
+        "airportLayout": {
+          "layoutId": "vhhh/modern-v2",
+          "revision": 2,
+          "manifestHash": "f4fee199c6a876a67705e5646d87c7e268c0e0bc5cbc86f043eb4ddf34a7ff87",
+          "semanticHash": "07af26d44906b4f8272de54d33eafc2b04fa921adb80f4b3664c42a70a8ca54e",
+          "runwayFrame": "hongkong"
+        },
+        "result": {
+          "success": true,
+          "title": "平安落地",
+          "detail": "从进近、构型检查到接地停稳，你完成了整段飞行。",
+          "score": 85,
+          "levelCleared": true
+        },
+        "touchdown": {
+          "time": 238.79666666659446,
+          "descent": 3.791862942999807,
+          "part": "main-MainGear_L-0",
+          "position": {
+            "x": -2.83475349373636,
+            "y": 0.06,
+            "z": -300.1297756659782
+          },
+          "normal": {
+            "x": 0,
+            "y": 1,
+            "z": 0
+          },
+          "impulse": 2157.5340621480523,
+          "offset": 0.014588204733083924,
+          "z": -303.0339737985193,
+          "speed": 74.46092590684596,
+          "pitch": 0.033941396883886414,
+          "gearPosition": 1,
+          "flapPosition": 4,
+          "checklistConfirmed": true,
+          "visualReferences": true
+        },
+        "gates": [
+          {
+            "height": 1000,
+            "passed": true,
+            "issues": [],
+            "time": 158.60000000000073
+          },
+          {
+            "height": 500,
+            "passed": true,
+            "issues": [],
+            "time": 198.59999999996435
+          }
+        ],
+        "impact": null,
+        "peakDrawCalls": 144,
+        "runtimeModules": [
+          "http://127.0.0.1:18943/assets/main-B7DcndtT.js"
+        ],
+        "realUiTimeScales": [
+          1,
+          8
+        ],
+        "stageRetries": [],
+        "errors": 0
+      },
+      {
+        "id": "hongkong-takeoff",
+        "status": "passed",
+        "drivers": [
+          "qa/hongkong/flight-input-driver-v2.1.mjs",
+          "qa/hongkong/flight-input-driver-v2.3.mjs"
+        ],
+        "driverSha256": [
+          "3bc934f9b291fb82169b3961ee290590ef33e6ead14baf64f9960e3210a2d6a2",
+          "fa33870c23993314a0f6c60b20fb6e6663e057bd7833f1d4acd592454a54a754"
+        ],
+        "rawReport": "qa/hongkong/hongkong-takeoff-browser-flight.json",
+        "inputLogs": [
+          "qa/hongkong/resident-modern-takeoff-input.log",
+          "qa/hongkong/resident-modern-takeoff-resumed-input.log"
+        ],
+        "airportLayout": {
+          "layoutId": "vhhh/modern-v2",
+          "revision": 2,
+          "manifestHash": "f4fee199c6a876a67705e5646d87c7e268c0e0bc5cbc86f043eb4ddf34a7ff87",
+          "semanticHash": "07af26d44906b4f8272de54d33eafc2b04fa921adb80f4b3664c42a70a8ca54e",
+          "runwayFrame": "hongkong"
+        },
+        "result": {
+          "success": true,
+          "title": "起飞关卡完成",
+          "detail": "已完成加速、抬轮、收轮与稳定爬升。",
+          "score": 100,
+          "levelCleared": true
+        },
+        "impact": null,
+        "manualTaxiDistanceM": 4795.254483879123,
+        "manualEntryDistanceM": 208.7094067578537,
+        "heldShort": true,
+        "lineupComplete": true,
+        "takeoffCleared": true,
+        "skipped": false,
+        "groundOffRouteSeconds": 0,
+        "groundOverspeedSeconds": 0,
+        "groundIncursionSeconds": 0,
+        "realUiTimeScales": [
+          1,
+          4
+        ],
+        "stageRetries": [],
+        "nativePauseControllerHandoff": true,
+        "runtimeModules": [
+          "http://127.0.0.1:18943/assets/main-B7DcndtT.js"
+        ],
+        "errors": 0
+      },
+      {
+        "id": "hongkong-2010-v1-takeoff",
+        "status": "passed",
+        "driver": "qa/hongkong/flight-input-driver-v2.3.mjs",
+        "driverSha256": "fa33870c23993314a0f6c60b20fb6e6663e057bd7833f1d4acd592454a54a754",
+        "rawReport": "qa/hongkong/hongkong-2010-v1-takeoff-browser-flight.json",
+        "inputLog": "qa/hongkong/resident-historical-takeoff-input.log",
+        "airportLayout": {
+          "layoutId": "vhhh/2010-v2",
+          "revision": 2,
+          "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
+          "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
+          "runwayFrame": "hongkong-2010-v1"
+        },
+        "result": {
+          "success": true,
+          "title": "起飞关卡完成",
+          "detail": "已完成加速、抬轮、收轮与稳定爬升。",
+          "score": 100,
+          "levelCleared": true
+        },
+        "impact": null,
+        "manualTaxiDistanceM": 4210.010237533749,
+        "manualEntryDistanceM": 213.74374733392315,
+        "heldShort": true,
+        "lineupComplete": true,
+        "takeoffCleared": true,
+        "skipped": false,
+        "taxiAssessment": null,
+        "realUiTimeScales": [
+          1,
+          4,
+          8
+        ],
+        "stageRetries": [],
+        "runtimeModules": [
+          "http://127.0.0.1:18943/assets/main-B7DcndtT.js"
+        ],
+        "errors": 0,
+        "notes": "Full continuous input case completed. Departure roll oscillated after rotation and the stable-climb gate completed well above 500ft; final local altitude 4177.6m. This is recorded as a passed game gate, not ideal pilot technique. The attempted diagnostic pause observed an already completed result and sent no pause or continuation input."
+      },
+      {
+        "id": "sin-hkg-full-arrival",
+        "status": "passed",
+        "driver": "qa/hongkong/route-input-driver-v2.3.mjs",
+        "driverSha256": "3f38cc9c6adead52c8a673eda67537081f1c832dca8a0c8bc1b3590395389028",
+        "rawReport": "qa/hongkong/sin-hkg-full-arrival-browser-flight.json",
+        "inputLog": "qa/hongkong/resident-return-full-input.log",
+        "airportLayout": {
+          "layoutId": "vhhh/modern-v2",
+          "revision": 2,
+          "manifestHash": "f4fee199c6a876a67705e5646d87c7e268c0e0bc5cbc86f043eb4ddf34a7ff87",
+          "semanticHash": "07af26d44906b4f8272de54d33eafc2b04fa921adb80f4b3664c42a70a8ca54e",
+          "runwayFrame": "hongkong@07L"
+        },
+        "result": {
+          "success": true,
+          "title": "航班执飞完成",
+          "detail": "已完成始发离场、航路转向、目的机场进近与着陆，并停靠分配机位。",
+          "score": 85,
+          "levelCleared": true
+        },
+        "touchdown": {
+          "time": 12487.9101407223,
+          "descent": 3.7881028805734345,
+          "part": "main-MainGear_L-0",
+          "position": {
+            "x": -2.850056794111074,
+            "y": 0.06,
+            "z": -329.34415981228653
+          },
+          "normal": {
+            "x": 0,
+            "y": 1,
+            "z": 0
+          },
+          "impulse": 3783.7351067806485,
+          "offset": 0.00006321584796554282,
+          "z": -332.00918189859425,
+          "speed": 74.49008445684842,
+          "pitch": 0.03395161511336349,
+          "gearPosition": 1,
+          "flapPosition": 4,
+          "checklistConfirmed": true,
+          "visualReferences": true
+        },
+        "gates": [
+          {
+            "height": 1000,
+            "passed": true,
+            "issues": [],
+            "time": 12407.760140720551
+          },
+          {
+            "height": 500,
+            "passed": true,
+            "issues": [],
+            "time": 12447.720140721423
+          }
+        ],
+        "impact": null,
+        "peakDrawCalls": 574,
+        "runtimeModules": [
+          "http://127.0.0.1:18943/assets/main-B7DcndtT.js"
+        ],
+        "realUiTimeScales": [
+          1,
+          8,
+          4,
+          2
+        ],
+        "errors": [],
+        "keptReplayTarget": "7DB76F3611C11EE867E6940EC7AF95CD",
+        "ground": {
+          "arrival": true,
+          "stage": "parked",
+          "since": 16297.170140805449,
+          "stand": "N24",
+          "stop": {
+            "x": 2366.7256729414853,
+            "z": -4530.079233095996,
+            "yaw": 1.5447394633427356,
+            "ref": "N24",
+            "sourceId": "stand/N24",
+            "isPublishedNosewheelStop": false,
+            "notes": "Aircraft CG is set back 15m from source nosewheel stop for clearance."
+          },
+          "exit": "C7",
+          "routeIndex": 1460,
+          "distance": 5882.695900641791,
+          "steering": 0.0007709703947369157,
+          "takeoffCleared": false,
+          "entryCleared": false,
+          "runwayVacated": true,
+          "skipped": false,
+          "skippedSeconds": 0,
+          "offRouteSeconds": 0,
+          "overspeedSeconds": 0,
+          "speedReminderSeconds": 0,
+          "lastReminder": -100,
+          "alignedSeconds": 0.7000000000000004,
+          "pointCount": 1461
+        },
+        "parking": {
+          "distanceM": 5.4980851458769155,
+          "headingErrorDegrees": 3.8259804190922098
+        },
+        "labelledCuts": {
+          "departureTaxi": true,
+          "cruise": true,
+          "arrivalTaxi": false
+        },
+        "scope": "Actual ordinary SIN -> HKG flight with labelled Changi departure-taxi and cruise cuts; full actual HKG runway exit and C7 -> N24 arrival taxi. Peak draw calls include Changi, not just HK."
+      },
+      {
+        "id": "hongkong-2010-v1-landing",
+        "status": "passed",
+        "driver": "qa/hongkong/flight-input-driver-v2.3.mjs",
+        "driverSha256": "fa33870c23993314a0f6c60b20fb6e6663e057bd7833f1d4acd592454a54a754",
+        "rawReport": "qa/hongkong/hongkong-2010-v1-landing-browser-flight.json",
+        "inputLog": "qa/hongkong/resident-historical-landing-input.log",
+        "airportLayout": {
+          "layoutId": "vhhh/2010-v2",
+          "revision": 2,
+          "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
+          "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
+          "runwayFrame": "hongkong-2010-v1"
+        },
+        "result": {
+          "success": true,
+          "title": "平安落地",
+          "detail": "从进近、构型检查到接地停稳，你完成了整段飞行。",
+          "score": 86,
+          "levelCleared": true
+        },
+        "touchdown": {
+          "time": 238.91333333326102,
+          "descent": 3.4886759512486423,
+          "part": "main-MainGear_L-0",
+          "position": {
+            "x": -2.853781118174937,
+            "y": 0.06,
+            "z": -301.7207611382864
+          },
+          "normal": {
+            "x": 0,
+            "y": 1,
+            "z": 0
+          },
+          "impulse": 179.3658943509879,
+          "offset": 0.0036677654624489887,
+          "z": -304.81733731864773,
+          "speed": 74.35823907489082,
+          "pitch": 0.05466403170143546,
+          "gearPosition": 1,
+          "flapPosition": 4,
+          "checklistConfirmed": true,
+          "visualReferences": true
+        },
+        "gates": [
+          {
+            "height": 1000,
+            "passed": true,
+            "issues": [],
+            "time": 158.60000000000073
+          },
+          {
+            "height": 500,
+            "passed": true,
+            "issues": [],
+            "time": 198.69999999996426
+          }
+        ],
+        "impact": null,
+        "peakDrawCalls": 142,
+        "runtimeModules": [
+          "http://127.0.0.1:18943/assets/main-B7DcndtT.js"
+        ],
+        "realUiTimeScales": [
+          1,
+          8
+        ],
+        "errors": []
+      }
+    ],
+    "controllerHandoff": {
+      "status": "same-flight-continuation-completed",
+      "method": "Actual KeyP; same live flight and recording retained; no checkpoint or simulation writes",
+      "pausedAtUTC": "2026-12-13T04:06:43.170Z",
+      "target": "AC0C240E41AD90D06FEBA005D4866B47",
+      "layout": {
+        "layoutId": "vhhh/modern-v2",
+        "revision": 2,
+        "manifestHash": "f4fee199c6a876a67705e5646d87c7e268c0e0bc5cbc86f043eb4ddf34a7ff87",
+        "semanticHash": "07af26d44906b4f8272de54d33eafc2b04fa921adb80f4b3664c42a70a8ca54e",
+        "runwayFrame": "hongkong"
+      },
+      "time": 1337.029999998929,
+      "position": [
+        -194.31680687960946,
+        2.7215375846823076,
+        -1260.1732056270937
+      ],
+      "distance": 3628.413331308489,
+      "skipped": false,
+      "beforeDriver": "qa/hongkong/flight-input-driver-v2.1.mjs",
+      "afterDriver": "qa/hongkong/flight-input-driver-v2.3.mjs",
+      "reason": "Actual input acknowledgement mean 0.94s, max 3.95s; original long-segment smoother missed dense collinear 2–10m vertices. Extend the same bounded heading/cross-track smoother over consecutive aligned source segments, retaining normal steering on turns.",
+      "evidence": "qa/hongkong/modern-controller-handoff.json",
+      "firstContinuedSample": {
+        "wallSeconds": 1338.412,
+        "time": 1337.9799999989282,
+        "drawCalls": 136,
+        "x": -194.33946208255034,
+        "y": 2.721481677105335,
+        "z": -1258.3539941265271,
+        "yaw": 3.1588937705188243,
+        "pitch": 0.003509345789828474,
+        "roll": 0.00004724450109197754,
+        "speed": 2.1071279934166203,
+        "stage": "taxi",
+        "flaps": 1,
+        "gear": true,
+        "throttle": 0.18,
+        "control": {
+          "pitch": 0,
+          "roll": 0.00436424949537021,
+          "wantFast": false,
+          "actualRoll": 0,
+          "actualSteering": 0
+        },
+        "rate": 1,
+        "gates": [],
+        "pendingInputAcks": 2
+      },
+      "positionDeltaM": 1.8193525620779383,
+      "modelTimeDeltaSeconds": 0.949999999999136
+    },
+    "departurePresentation": "Existing normal gate-to-handoff presentation retained; manually operated taxi begins at the source handoff. Physical taxi distance excludes that presentation; the actual skip-taxi button is not used in practice qualification.",
+    "inputDriverEvidence": "docs/hongkong/input-driver-evidence-v2.json",
+    "replays": {
+      "status": "passed",
+      "method": "Native replay buttons on the completed physical flight recordings. Read-only recording, replay and scenery observations.",
+      "cases": [
+        {
+          "id": "sin-hkg-full-arrival",
+          "era": "modern-v2",
+          "status": "passed",
+          "steps": 1,
+          "accepted": {
+            "replay": {
+              "index": 3,
+              "count": 6,
+              "planning": false,
+              "segment": 2,
+              "recordedTime": 12149.467140714989,
+              "airportId": "hongkong@07L",
+              "shotTemplate": "tail-bank",
+              "label": "航迹转弯",
+              "elapsed": 0.517,
+              "duration": 8,
+              "paused": true,
+              "loading": false,
+              "cycles": 0
+            },
+            "city": {
+              "layoutId": "vhhh/modern-v2",
+              "revision": 2,
+              "manifestHash": "f4fee199c6a876a67705e5646d87c7e268c0e0bc5cbc86f043eb4ddf34a7ff87",
+              "active": true,
+              "tiles": 4,
+              "builtTiles": 4,
+              "restoredTiles": 0,
+              "visibleTiles": 1,
+              "sourceBytes": 1940309,
+              "sharedBytes": 702084,
+              "gpuBytes": 37322425.33333333,
+              "coastSkirtTriangles": 56172,
+              "timings": {
+                "manifestMs": 37.5,
+                "downloadAndHashMs": 3766.8999996185303,
+                "decodeAndModelMs": 825.4000000953674,
+                "readyMs": 10564.400000095367
+              },
+              "cache": {
+                "available": true,
+                "hits": 0,
+                "misses": 6,
+                "writes": 7,
+                "writeFailure": false,
+                "pendingWrites": 0
+              }
+            },
+            "recording": {
+              "hz": 20,
+              "frames": 102824,
+              "bytes": 54722572,
+              "duration": 5140.910000098416,
+              "attempts": 1,
+              "sealed": true,
+              "replaySpans": [
+                {
+                  "segment": 0,
+                  "until": null
+                },
+                {
+                  "segment": 1,
+                  "until": null
+                },
+                {
+                  "segment": 2,
+                  "until": null
+                }
+              ],
+              "timelineEvents": 130,
+              "segments": [
+                {
+                  "id": 0,
+                  "airportId": "changi",
+                  "attempt": 1,
+                  "reason": "start",
+                  "count": 418,
+                  "start": 0,
+                  "end": 20.85000000000046
+                },
+                {
+                  "id": 1,
+                  "airportId": "changi",
+                  "attempt": 1,
+                  "reason": "skip",
+                  "count": 11824,
+                  "start": 58.10168461817248,
+                  "end": 649.20168461773
+                },
+                {
+                  "id": 2,
+                  "airportId": "hongkong@07L",
+                  "attempt": 1,
+                  "reason": "skip",
+                  "count": 90582,
+                  "start": 11776.930140706781,
+                  "end": 16305.890140805639
+                }
+              ],
+              "events": [
+                {
+                  "type": "takeoff",
+                  "segment": 1,
+                  "attempt": 1,
+                  "time": 419.3816846179391
+                },
+                {
+                  "type": "turn",
+                  "segment": 1,
+                  "attempt": 1,
+                  "time": 423.1016846179357
+                },
+                {
+                  "type": "turn",
+                  "segment": 1,
+                  "attempt": 1,
+                  "time": 584.0016846177894
+                },
+                {
+                  "type": "turn",
+                  "segment": 2,
+                  "attempt": 1,
+                  "time": 11789.20014070705
+                },
+                {
+                  "type": "turn",
+                  "segment": 2,
+                  "attempt": 1,
+                  "time": 12015.350140711986
+                },
+                {
+                  "type": "final",
+                  "segment": 2,
+                  "attempt": 1,
+                  "time": 12447.770140721424
+                },
+                {
+                  "type": "touchdown",
+                  "segment": 2,
+                  "attempt": 1,
+                  "time": 12487.9101407223
+                },
+                {
+                  "type": "parked",
+                  "segment": 2,
+                  "attempt": 1,
+                  "time": 16305.890140805639
+                },
+                {
+                  "type": "complete",
+                  "segment": 2,
+                  "attempt": 1,
+                  "time": 16305.890140805639
+                }
+              ]
+            },
+            "director": {
+              "seed": 701362597,
+              "phase": "ready",
+              "plannedClips": 6,
+              "totalClips": 6,
+              "plannedCandidates": 170,
+              "candidateCount": 170,
+              "samplesEvaluated": 9406,
+              "planningMs": 1333.4999957084656,
+              "batches": 484,
+              "maxBatchMs": 20.40000009536743,
+              "wallMs": 3936.699999809265,
+              "discovery": {
+                "points": 5145,
+                "distanceChecks": 54750,
+                "windows": 114,
+                "actionWindows": 48
+              },
+              "selectedReportCount": 6,
+              "candidateReportCount": 170,
+              "selectedReportsSha256": "2ae748973d4bd3950f5b8f50f6b4d746e90474f4477acae6838c35cca7dd9452",
+              "candidateReportsSha256": "8a4b9336f6983515f10e2a8daa8535b5547e196717140978ac134c43f0f58124"
+            }
+          },
+          "played": {
+            "replay": {
+              "index": 3,
+              "count": 6,
+              "planning": false,
+              "segment": 2,
+              "recordedTime": 12150.012740714894,
+              "airportId": "hongkong@07L",
+              "shotTemplate": "tail-bank",
+              "label": "航迹转弯",
+              "elapsed": 1.0625999999046327,
+              "duration": 8,
+              "paused": true,
+              "loading": false,
+              "cycles": 0
+            },
+            "city": {
+              "layoutId": "vhhh/modern-v2",
+              "revision": 2,
+              "manifestHash": "f4fee199c6a876a67705e5646d87c7e268c0e0bc5cbc86f043eb4ddf34a7ff87",
+              "active": true,
+              "tiles": 4,
+              "builtTiles": 4,
+              "restoredTiles": 0,
+              "visibleTiles": 1,
+              "sourceBytes": 1940309,
+              "sharedBytes": 702084,
+              "gpuBytes": 37322425.33333333,
+              "coastSkirtTriangles": 56172,
+              "timings": {
+                "manifestMs": 37.5,
+                "downloadAndHashMs": 3766.8999996185303,
+                "decodeAndModelMs": 825.4000000953674,
+                "readyMs": 10564.400000095367
+              },
+              "cache": {
+                "available": true,
+                "hits": 0,
+                "misses": 6,
+                "writes": 7,
+                "writeFailure": false,
+                "pendingWrites": 0
+              }
+            },
+            "recording": {
+              "hz": 20,
+              "frames": 102824,
+              "bytes": 54722572,
+              "duration": 5140.910000098416,
+              "attempts": 1,
+              "sealed": true,
+              "replaySpans": [
+                {
+                  "segment": 0,
+                  "until": null
+                },
+                {
+                  "segment": 1,
+                  "until": null
+                },
+                {
+                  "segment": 2,
+                  "until": null
+                }
+              ],
+              "timelineEvents": 130,
+              "segments": [
+                {
+                  "id": 0,
+                  "airportId": "changi",
+                  "attempt": 1,
+                  "reason": "start",
+                  "count": 418,
+                  "start": 0,
+                  "end": 20.85000000000046
+                },
+                {
+                  "id": 1,
+                  "airportId": "changi",
+                  "attempt": 1,
+                  "reason": "skip",
+                  "count": 11824,
+                  "start": 58.10168461817248,
+                  "end": 649.20168461773
+                },
+                {
+                  "id": 2,
+                  "airportId": "hongkong@07L",
+                  "attempt": 1,
+                  "reason": "skip",
+                  "count": 90582,
+                  "start": 11776.930140706781,
+                  "end": 16305.890140805639
+                }
+              ],
+              "events": [
+                {
+                  "type": "takeoff",
+                  "segment": 1,
+                  "attempt": 1,
+                  "time": 419.3816846179391
+                },
+                {
+                  "type": "turn",
+                  "segment": 1,
+                  "attempt": 1,
+                  "time": 423.1016846179357
+                },
+                {
+                  "type": "turn",
+                  "segment": 1,
+                  "attempt": 1,
+                  "time": 584.0016846177894
+                },
+                {
+                  "type": "turn",
+                  "segment": 2,
+                  "attempt": 1,
+                  "time": 11789.20014070705
+                },
+                {
+                  "type": "turn",
+                  "segment": 2,
+                  "attempt": 1,
+                  "time": 12015.350140711986
+                },
+                {
+                  "type": "final",
+                  "segment": 2,
+                  "attempt": 1,
+                  "time": 12447.770140721424
+                },
+                {
+                  "type": "touchdown",
+                  "segment": 2,
+                  "attempt": 1,
+                  "time": 12487.9101407223
+                },
+                {
+                  "type": "parked",
+                  "segment": 2,
+                  "attempt": 1,
+                  "time": 16305.890140805639
+                },
+                {
+                  "type": "complete",
+                  "segment": 2,
+                  "attempt": 1,
+                  "time": 16305.890140805639
+                }
+              ]
+            },
+            "director": {
+              "seed": 701362597,
+              "phase": "ready",
+              "plannedClips": 6,
+              "totalClips": 6,
+              "plannedCandidates": 170,
+              "candidateCount": 170,
+              "samplesEvaluated": 9406,
+              "planningMs": 1333.4999957084656,
+              "batches": 484,
+              "maxBatchMs": 20.40000009536743,
+              "wallMs": 3936.699999809265,
+              "discovery": {
+                "points": 5145,
+                "distanceChecks": 54750,
+                "windows": 114,
+                "actionWindows": 48
+              },
+              "selectedReportCount": 6,
+              "candidateReportCount": 170,
+              "selectedReportsSha256": "2ae748973d4bd3950f5b8f50f6b4d746e90474f4477acae6838c35cca7dd9452",
+              "candidateReportsSha256": "8a4b9336f6983515f10e2a8daa8535b5547e196717140978ac134c43f0f58124"
+            }
+          },
+          "errors": [],
+          "scope": "Actual ordinary-return recording before the UI-only credit fix; correct scenery identity and native playback advance. Final visible credit is covered by the separate modern landing replay."
+        },
+        {
+          "id": "hongkong-landing",
+          "era": "modern-v2",
+          "status": "passed",
+          "steps": 1,
+          "accepted": {
+            "replay": {
+              "index": 0,
+              "count": 2,
+              "planning": false,
+              "segment": 0,
+              "recordedTime": 199.11370000025113,
+              "airportId": "hongkong",
+              "shotTemplate": "airport-observer",
+              "label": "最后进近",
+              "elapsed": 6.243700000286104,
+              "duration": 9,
+              "paused": true,
+              "loading": false,
+              "cycles": 7
+            },
+            "city": {
+              "layoutId": "vhhh/modern-v2",
+              "revision": 2,
+              "manifestHash": "f4fee199c6a876a67705e5646d87c7e268c0e0bc5cbc86f043eb4ddf34a7ff87",
+              "active": true,
+              "tiles": 4,
+              "builtTiles": 0,
+              "restoredTiles": 4,
+              "visibleTiles": 1,
+              "sourceBytes": 1940309,
+              "sharedBytes": 702084,
+              "gpuBytes": 37322425.33333333,
+              "coastSkirtTriangles": 56172,
+              "timings": {
+                "manifestMs": 44.09999990463257,
+                "downloadAndHashMs": 66.19999980926514,
+                "decodeAndModelMs": 1378.1000003814697,
+                "readyMs": 1610.2000002861023
+              },
+              "cache": {
+                "available": true,
+                "hits": 6,
+                "misses": 0,
+                "writes": 1,
+                "writeFailure": false,
+                "pendingWrites": 0
+              }
+            },
+            "recording": {
+              "hz": 20,
+              "frames": 4982,
+              "bytes": 2326532,
+              "duration": 248.93999999991857,
+              "attempts": 1,
+              "sealed": true,
+              "replaySpans": [
+                {
+                  "segment": 0,
+                  "until": null
+                }
+              ],
+              "timelineEvents": 34,
+              "segments": [
+                {
+                  "id": 0,
+                  "airportId": "hongkong",
+                  "attempt": 1,
+                  "reason": "start",
+                  "count": 4982,
+                  "start": 0,
+                  "end": 248.93999999991857
+                }
+              ],
+              "events": [
+                {
+                  "type": "final",
+                  "segment": 0,
+                  "attempt": 1,
+                  "time": 197.86999999996502
+                },
+                {
+                  "type": "touchdown",
+                  "segment": 0,
+                  "attempt": 1,
+                  "time": 238.0299999999285
+                },
+                {
+                  "type": "complete",
+                  "segment": 0,
+                  "attempt": 1,
+                  "time": 248.93999999991857
+                }
+              ]
+            },
+            "director": {
+              "seed": 1523453477,
+              "phase": "ready",
+              "plannedClips": 2,
+              "totalClips": 2,
+              "plannedCandidates": 54,
+              "candidateCount": 54,
+              "samplesEvaluated": 1229,
+              "planningMs": 249.5,
+              "batches": 86,
+              "maxBatchMs": 15.099999904632568,
+              "wallMs": 946.5999999046326,
+              "discovery": {
+                "points": 250,
+                "distanceChecks": 2250,
+                "windows": 52,
+                "actionWindows": 0
+              },
+              "selectedReportCount": 2,
+              "candidateReportCount": 54,
+              "selectedReportsSha256": "b559cbfd7af85407b056a550b0feb01e2f30a6978c08198a16966a52daef9987",
+              "candidateReportsSha256": "1de52e52c67f02d33a4fbacbc3589ab78b787b721ff7bda3bcc3701d6fdb524a"
+            },
+            "attribution": {
+              "text": "VHHH · Modern · three runways · CAD Hong Kong · USGS Landsat · SRTM · © OpenStreetMap / ODbL",
+              "url": "http://127.0.0.1:18943/assets/cities/hongkong/modern-v2/airport.json"
+            }
+          },
+          "played": {
+            "replay": {
+              "index": 0,
+              "count": 2,
+              "planning": false,
+              "segment": 0,
+              "recordedTime": 199.70620000025113,
+              "airportId": "hongkong",
+              "shotTemplate": "airport-observer",
+              "label": "最后进近",
+              "elapsed": 6.836200000286104,
+              "duration": 9,
+              "paused": true,
+              "loading": false,
+              "cycles": 7
+            },
+            "city": {
+              "layoutId": "vhhh/modern-v2",
+              "revision": 2,
+              "manifestHash": "f4fee199c6a876a67705e5646d87c7e268c0e0bc5cbc86f043eb4ddf34a7ff87",
+              "active": true,
+              "tiles": 4,
+              "builtTiles": 0,
+              "restoredTiles": 4,
+              "visibleTiles": 1,
+              "sourceBytes": 1940309,
+              "sharedBytes": 702084,
+              "gpuBytes": 37322425.33333333,
+              "coastSkirtTriangles": 56172,
+              "timings": {
+                "manifestMs": 44.09999990463257,
+                "downloadAndHashMs": 66.19999980926514,
+                "decodeAndModelMs": 1378.1000003814697,
+                "readyMs": 1610.2000002861023
+              },
+              "cache": {
+                "available": true,
+                "hits": 6,
+                "misses": 0,
+                "writes": 1,
+                "writeFailure": false,
+                "pendingWrites": 0
+              }
+            },
+            "recording": {
+              "hz": 20,
+              "frames": 4982,
+              "bytes": 2326532,
+              "duration": 248.93999999991857,
+              "attempts": 1,
+              "sealed": true,
+              "replaySpans": [
+                {
+                  "segment": 0,
+                  "until": null
+                }
+              ],
+              "timelineEvents": 34,
+              "segments": [
+                {
+                  "id": 0,
+                  "airportId": "hongkong",
+                  "attempt": 1,
+                  "reason": "start",
+                  "count": 4982,
+                  "start": 0,
+                  "end": 248.93999999991857
+                }
+              ],
+              "events": [
+                {
+                  "type": "final",
+                  "segment": 0,
+                  "attempt": 1,
+                  "time": 197.86999999996502
+                },
+                {
+                  "type": "touchdown",
+                  "segment": 0,
+                  "attempt": 1,
+                  "time": 238.0299999999285
+                },
+                {
+                  "type": "complete",
+                  "segment": 0,
+                  "attempt": 1,
+                  "time": 248.93999999991857
+                }
+              ]
+            },
+            "director": {
+              "seed": 1523453477,
+              "phase": "ready",
+              "plannedClips": 2,
+              "totalClips": 2,
+              "plannedCandidates": 54,
+              "candidateCount": 54,
+              "samplesEvaluated": 1229,
+              "planningMs": 249.5,
+              "batches": 86,
+              "maxBatchMs": 15.099999904632568,
+              "wallMs": 946.5999999046326,
+              "discovery": {
+                "points": 250,
+                "distanceChecks": 2250,
+                "windows": 52,
+                "actionWindows": 0
+              },
+              "selectedReportCount": 2,
+              "candidateReportCount": 54,
+              "selectedReportsSha256": "b559cbfd7af85407b056a550b0feb01e2f30a6978c08198a16966a52daef9987",
+              "candidateReportsSha256": "1de52e52c67f02d33a4fbacbc3589ab78b787b721ff7bda3bcc3701d6fdb524a"
+            },
+            "attribution": {
+              "text": "VHHH · Modern · three runways · CAD Hong Kong · USGS Landsat · SRTM · © OpenStreetMap / ODbL",
+              "url": "http://127.0.0.1:18943/assets/cities/hongkong/modern-v2/airport.json"
+            }
+          },
+          "errors": [],
+          "scope": "Final production main-Bir_tD7v.js: visible era, OSM credit, source URL, scenery identity and native playback advance."
+        },
+        {
+          "id": "hongkong-2010-v1-landing",
+          "era": "2010-v2",
+          "status": "passed",
+          "steps": 1,
+          "accepted": {
+            "replay": {
+              "index": 1,
+              "count": 2,
+              "planning": false,
+              "segment": 0,
+              "recordedTime": 236.95540000050156,
+              "airportId": "hongkong-2010-v1",
+              "shotTemplate": "landmark-shoulder",
+              "label": "主轮接地",
+              "elapsed": 4.865400000572206,
+              "duration": 8,
+              "paused": true,
+              "loading": false,
+              "cycles": 0
+            },
+            "city": {
+              "layoutId": "vhhh/2010-v2",
+              "revision": 2,
+              "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
+              "active": true,
+              "tiles": 3,
+              "builtTiles": 0,
+              "restoredTiles": 3,
+              "visibleTiles": 2,
+              "sourceBytes": 1757130,
+              "sharedBytes": 702084,
+              "gpuBytes": 33792829.33333333,
+              "coastSkirtTriangles": 53156,
+              "timings": {
+                "manifestMs": 35.69999980926514,
+                "downloadAndHashMs": 54.89999961853027,
+                "decodeAndModelMs": 755.5,
+                "readyMs": 906.2999997138977
+              },
+              "cache": {
+                "available": true,
+                "hits": 5,
+                "misses": 0,
+                "writes": 1,
+                "writeFailure": false,
+                "pendingWrites": 0
+              }
+            },
+            "recording": {
+              "hz": 20,
+              "frames": 4961,
+              "bytes": 2326532,
+              "duration": 247.98999999991943,
+              "attempts": 1,
+              "sealed": true,
+              "replaySpans": [
+                {
+                  "segment": 0,
+                  "until": null
+                }
+              ],
+              "timelineEvents": 34,
+              "segments": [
+                {
+                  "id": 0,
+                  "airportId": "hongkong-2010-v1",
+                  "attempt": 1,
+                  "reason": "start",
+                  "count": 4961,
+                  "start": 0,
+                  "end": 247.98999999991943
+                }
+              ],
+              "events": [
+                {
+                  "type": "final",
+                  "segment": 0,
+                  "attempt": 1,
+                  "time": 196.94999999996585
+                },
+                {
+                  "type": "touchdown",
+                  "segment": 0,
+                  "attempt": 1,
+                  "time": 237.08999999992935
+                },
+                {
+                  "type": "complete",
+                  "segment": 0,
+                  "attempt": 1,
+                  "time": 247.98999999991943
+                }
+              ]
+            },
+            "director": {
+              "seed": 3414021383,
+              "phase": "ready",
+              "plannedClips": 2,
+              "totalClips": 2,
+              "plannedCandidates": 31,
+              "candidateCount": 31,
+              "samplesEvaluated": 895,
+              "planningMs": 207.30000114440918,
+              "batches": 71,
+              "maxBatchMs": 12.300000190734863,
+              "wallMs": 830.3000001907349,
+              "discovery": {
+                "points": 249,
+                "distanceChecks": 1245,
+                "windows": 29,
+                "actionWindows": 0
+              },
+              "selectedReportCount": 2,
+              "candidateReportCount": 31,
+              "selectedReportsSha256": "5cc9db3e6c73a62009dc5547836c63bccc24e409a1893efe659b34783f184b55",
+              "candidateReportsSha256": "2b21c08363ed89316a66c325e967cff9665c5ce273ce60bb2bdb3fc7eece4749"
+            },
+            "attribution": {
+              "text": "VHHH · 2010 · two runways · CAD Hong Kong · USGS Landsat · SRTM · © OpenStreetMap / ODbL",
+              "url": "http://127.0.0.1:18943/assets/cities/hongkong/2010-v2/airport.json"
+            }
+          },
+          "played": {
+            "replay": {
+              "index": 1,
+              "count": 2,
+              "planning": false,
+              "segment": 0,
+              "recordedTime": 237.48920000069228,
+              "airportId": "hongkong-2010-v1",
+              "shotTemplate": "landmark-shoulder",
+              "label": "主轮接地",
+              "elapsed": 5.39920000076294,
+              "duration": 8,
+              "paused": true,
+              "loading": false,
+              "cycles": 0
+            },
+            "city": {
+              "layoutId": "vhhh/2010-v2",
+              "revision": 2,
+              "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
+              "active": true,
+              "tiles": 3,
+              "builtTiles": 0,
+              "restoredTiles": 3,
+              "visibleTiles": 2,
+              "sourceBytes": 1757130,
+              "sharedBytes": 702084,
+              "gpuBytes": 33792829.33333333,
+              "coastSkirtTriangles": 53156,
+              "timings": {
+                "manifestMs": 35.69999980926514,
+                "downloadAndHashMs": 54.89999961853027,
+                "decodeAndModelMs": 755.5,
+                "readyMs": 906.2999997138977
+              },
+              "cache": {
+                "available": true,
+                "hits": 5,
+                "misses": 0,
+                "writes": 1,
+                "writeFailure": false,
+                "pendingWrites": 0
+              }
+            },
+            "recording": {
+              "hz": 20,
+              "frames": 4961,
+              "bytes": 2326532,
+              "duration": 247.98999999991943,
+              "attempts": 1,
+              "sealed": true,
+              "replaySpans": [
+                {
+                  "segment": 0,
+                  "until": null
+                }
+              ],
+              "timelineEvents": 34,
+              "segments": [
+                {
+                  "id": 0,
+                  "airportId": "hongkong-2010-v1",
+                  "attempt": 1,
+                  "reason": "start",
+                  "count": 4961,
+                  "start": 0,
+                  "end": 247.98999999991943
+                }
+              ],
+              "events": [
+                {
+                  "type": "final",
+                  "segment": 0,
+                  "attempt": 1,
+                  "time": 196.94999999996585
+                },
+                {
+                  "type": "touchdown",
+                  "segment": 0,
+                  "attempt": 1,
+                  "time": 237.08999999992935
+                },
+                {
+                  "type": "complete",
+                  "segment": 0,
+                  "attempt": 1,
+                  "time": 247.98999999991943
+                }
+              ]
+            },
+            "director": {
+              "seed": 3414021383,
+              "phase": "ready",
+              "plannedClips": 2,
+              "totalClips": 2,
+              "plannedCandidates": 31,
+              "candidateCount": 31,
+              "samplesEvaluated": 895,
+              "planningMs": 207.30000114440918,
+              "batches": 71,
+              "maxBatchMs": 12.300000190734863,
+              "wallMs": 830.3000001907349,
+              "discovery": {
+                "points": 249,
+                "distanceChecks": 1245,
+                "windows": 29,
+                "actionWindows": 0
+              },
+              "selectedReportCount": 2,
+              "candidateReportCount": 31,
+              "selectedReportsSha256": "5cc9db3e6c73a62009dc5547836c63bccc24e409a1893efe659b34783f184b55",
+              "candidateReportsSha256": "2b21c08363ed89316a66c325e967cff9665c5ce273ce60bb2bdb3fc7eece4749"
+            },
+            "attribution": {
+              "text": "VHHH · 2010 · two runways · CAD Hong Kong · USGS Landsat · SRTM · © OpenStreetMap / ODbL",
+              "url": "http://127.0.0.1:18943/assets/cities/hongkong/2010-v2/airport.json"
+            }
+          },
+          "errors": [],
+          "scope": "Final production main-Bir_tD7v.js: visible era, OSM credit, source URL, scenery identity and native playback advance."
+        }
+      ],
+      "rawReports": [
+        "qa/hongkong/replays-before-attribution-fix.json (modern return only)",
+        "qa/hongkong/attribution-followup/replays-v2.json"
+      ],
+      "cameraDiagnostics": "Full candidate/framing reports remain in the referenced QA JSON artifacts; selected and candidate report hashes are retained per snapshot here."
+    },
+    "attributionFollowup": {
+      "status": "passed",
+      "codeCommit": "a2f145a",
+      "cases": [
+        {
+          "id": "hongkong-landing",
+          "status": "passed",
+          "airportLayout": {
+            "layoutId": "vhhh/modern-v2",
+            "revision": 2,
+            "manifestHash": "f4fee199c6a876a67705e5646d87c7e268c0e0bc5cbc86f043eb4ddf34a7ff87",
+            "semanticHash": "07af26d44906b4f8272de54d33eafc2b04fa921adb80f4b3664c42a70a8ca54e",
+            "runwayFrame": "hongkong"
+          },
+          "result": {
+            "success": true,
+            "title": "平安落地",
+            "detail": "从进近、构型检查到接地停稳，你完成了整段飞行。",
+            "score": 86,
+            "levelCleared": true
+          },
+          "attribution": {
+            "text": "VHHH · Modern · three runways · CAD Hong Kong · USGS Landsat · SRTM · © OpenStreetMap / ODbL",
+            "url": "http://127.0.0.1:18943/assets/cities/hongkong/modern-v2/airport.json"
+          },
+          "runtimeModules": [
+            "http://127.0.0.1:18943/assets/main-Bir_tD7v.js"
+          ],
+          "driver": "qa/hongkong/attribution-flight-driver-v2.mjs",
+          "driverSha256": "5c7d4b88346c09274e6537382339cb78554c9af74128c34662b2e0917163072a",
+          "rawReport": "qa/hongkong/attribution-followup/hongkong-landing-browser-flight.json",
+          "errors": []
+        },
+        {
+          "id": "hongkong-2010-v1-landing",
+          "status": "passed",
+          "airportLayout": {
+            "layoutId": "vhhh/2010-v2",
+            "revision": 2,
+            "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
+            "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
+            "runwayFrame": "hongkong-2010-v1"
+          },
+          "result": {
+            "success": true,
+            "title": "平安落地",
+            "detail": "从进近、构型检查到接地停稳，你完成了整段飞行。",
+            "score": 85,
+            "levelCleared": true
+          },
+          "attribution": {
+            "text": "VHHH · 2010 · two runways · CAD Hong Kong · USGS Landsat · SRTM · © OpenStreetMap / ODbL",
+            "url": "http://127.0.0.1:18943/assets/cities/hongkong/2010-v2/airport.json"
+          },
+          "runtimeModules": [
+            "http://127.0.0.1:18943/assets/main-Bir_tD7v.js"
+          ],
+          "driver": "qa/hongkong/attribution-flight-driver-v2.mjs",
+          "driverSha256": "5c7d4b88346c09274e6537382339cb78554c9af74128c34662b2e0917163072a",
+          "rawReport": "qa/hongkong/attribution-followup/hongkong-2010-v1-landing-browser-flight.json",
+          "errors": []
+        }
+      ],
+      "scope": "UI-only attribution fix after the full 1438-test regression. Both native landing and actual completed-recording playback repeat on the final production entry module. Physical, navigation, scenery and collision sources are unchanged.",
+      "driverEvidence": "docs/hongkong/input-driver-evidence-v2.json"
+    },
+    "artifactEquivalenceScope": "Final formal build equals the static artifact used by post-attribution-fix native landing and replay checks. Earlier five physical cases/full regression use 4ca910d; a2f145a changes only App attribution text/credits and the corresponding UI assertion. Renderer, resource manifests, navigation and contact code are unchanged."
   },
-  "remaining": [
-    "Post-batching pending-load cancellation check",
-    "Real-input modern and historical practice, full N24 ground operation, representative route and replay",
-    "Full flight regression and final hosting build"
-  ],
-  "sourceCommit": "a46a32f",
+  "remaining": [],
+  "sourceCommit": "a2f145aad55f670072e839dcc5b73f69d74fc450",
   "scenes": [
     {
       "layoutId": "vhhh/2010-v2",
@@ -1084,5 +2648,38 @@
       "game/src/airports/data/hongkong-2010-v2.json": 772671,
       "game/src/airports/data/hongkong-modern-v2.json": 1327344
     }
+  },
+  "sourceDiffSinceFullRegression": [
+    "game/src/App.jsx",
+    "ops/check-hongkong-ui.mjs"
+  ],
+  "fullRegressionCommit": "4ca910d2469774a85c808e0862b910838468e149",
+  "finalizedAt": "2026-12-13T06:36:57.065Z",
+  "cleanup": {
+    "ports": [
+      {
+        "port": 18943,
+        "state": "closed"
+      },
+      {
+        "port": 19333,
+        "state": "closed"
+      }
+    ],
+    "internalOnly": true,
+    "publicRoutesAdded": false,
+    "stoppedSessions": [
+      6907,
+      37051
+    ],
+    "retained": "Pinned sources, QA evidence and frozen artifacts; committed public gallery remains for Backend publication"
+  },
+  "integration": {
+    "defaultBranch": "main",
+    "defaultCommit": "1b23effc1c9bf134e36a3bcd66db72848955ad77",
+    "requiredBaseline": "8d784d7",
+    "bothVerifiedAncestors": true,
+    "defaultBranchModified": false,
+    "pushed": false
   }
 }

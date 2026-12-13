@@ -46,11 +46,11 @@ export async function loadHongkongCity({scene,terrain,airport,camera,isCurrent=(
  onProgress({stage:'models',fraction:.8});check();terrain.geometry.dispose();terrain.geometry=geometry;terrain.material.map=texture;terrain.material.vertexColors=false;terrain.material.color.set('#ffffff');terrain.material.needsUpdate=true;
  timings.decodeAndModelMs=performance.now()-decodeAt;
  const root=new THREE.Group();root.name=airport.data.layoutId;scene.add(root);const material=new THREE.MeshStandardMaterial({color:'#c5c8c6',vertexColors:true,roughness:.84});
- // Core silhouettes are always resident, so coarser batching preserves every
+ // Core silhouettes are always resident, so one compatible batch preserves every
  // face and shadow while reducing both colour and shadow-pass submissions.
  // Detail keeps its original 2km cells and 3.5km visibility distance. Cache keys
  // include the actual span to reject derived arrays from different partitions.
- const tiles=new Map();for(const object of hongkongBuildings(airport.id))for(const detail of object.parts?.some(p=>p.detail)?[false,true]:[false]){const span=detail?2000:4000,key=Math.floor(object.cx/span)+':'+Math.floor(object.cz/span)+(detail?'/detail':'');if(!tiles.has(key))tiles.set(key,{key,detail,span,objects:[],cx:Math.floor(object.cx/span)*span+span/2,cz:Math.floor(object.cz/span)*span+span/2,mesh:null});tiles.get(key).objects.push(object);}
+ const tiles=new Map();for(const object of hongkongBuildings(airport.id))for(const detail of object.parts?.some(p=>p.detail)?[false,true]:[false]){const span=detail?2000:'resident',key=detail?Math.floor(object.cx/span)+':'+Math.floor(object.cz/span)+'/detail':'resident-core';if(!tiles.has(key))tiles.set(key,{key,detail,span,objects:[],cx:detail?Math.floor(object.cx/span)*span+span/2:0,cz:detail?Math.floor(object.cz/span)*span+span/2:0,mesh:null});tiles.get(key).objects.push(object);}
  let disposed=false,active=false,pending=Promise.resolve(),built=0,restored=0,modelBytes=0;
  const alive=()=>!disposed&&!stale();
  async function build(tile){

@@ -98,3 +98,33 @@ test('runway practice menus show published 3800 m lengths while preserving the l
  assert(runwayStrips(HONGKONG).find(r=>r.id==='07C/25C').length>4200);
  const airport=AIRPORTS.find(a=>a.id==='kansai');for(const option of runwayOptions(airport.id))assert.equal(runwayDisplayLength(airport,option),option.length);
 });
+
+test('airport and Tung Chung inventories are independent, grounded and date bounded',()=>{
+ const current=hongkongBuildings(HONGKONG),old=hongkongBuildings(HONGKONG_2010);
+ for(const [airport,rows,count] of [[HONGKONG,current,193],[HONGKONG_2010,old,50]]){
+  const blocks=rows.filter(b=>b.district);
+  assert.equal(blocks.length,count);
+  assert.equal(new Set(rows.map(b=>b.id)).size,rows.length);
+  const station=blocks.find(b=>b.name==='Tung Chung Station');
+  const anchor=airport.project(113.94128,22.28919);
+  assert(Math.hypot(station.cx-anchor.x,station.cz-anchor.z)<50);
+  for(const estate of ['Seaview Crescent','Coastal Skyline','Caribbean Coast']){
+   const group=blocks.filter(b=>b.style==='tower'&&b.name.startsWith(estate));
+   assert(group.length>=4&&group.every(b=>b.height>120&&b.height<200),estate);
+  }
+  for(const b of blocks){
+   for(const p of b.points){
+    assert(!seaAt(airport,p.x,p.z),b.name);
+    const y=terrainHeight(p.x,p.z,airport.id);
+    assert(b.baseY<=y&&b.topY>y,b.id);
+   }
+  }
+ }
+ assert(old.filter(b=>b.district).every(b=>b.id.startsWith('hkbcf/')));
+ assert(!old.some(b=>/Phase 2|Ying Tung|Cainiao|Silveri|Cathay Pacific Cargo Terminal/.test(b.name)));
+ assert(old.find(b=>b.style==='works').height<3);
+ assert.equal(current.filter(b=>b.name.includes('Freight Forwarding Centre')).length,2);
+ assert(current.find(b=>b.id==='way/390166187').height>35);
+ assert(current.find(b=>b.name==='One Citygate').height>current.find(b=>b.id==='way/171780357').height);
+ assert(!hongkongBuildings(airportOf('hongkong@07C')).some(b=>b.id.startsWith('hkbcf/')));
+});

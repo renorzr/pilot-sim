@@ -86,6 +86,32 @@ Phase retry deep-copies this state and clears held stick/pedal demands.
 Weather fields use analytic functions of position, simulation time and seed,
 so retry uses the same weather without random render-frame dependence.
 
+Full ILS training uses light gusts. The wet-runway crosswind lesson uses a
+stronger fixed-seed cell. Both airline arrival paths install the same
+destination-runway profile after entering the destination frame. The new wind
+contribution starts at zero and blends in after the aircraft enters the approach
+corridor. Smooth horizontal, altitude and time weights fade the cell near the
+ground, outside its boundary and at the end of the pulse. The sum of the
+gust and local wind changes is limited horizontally and vertically. The seed,
+phase, field geometry and any deviation timers are saved in the flight state.
+Manual flight and AP1 both sample this wind through the same relative-airflow
+model.
+
+The final-approach monitor tracks lateral, glide-path and IAS tolerances
+independently. Each deviation must persist for two seconds to appear in the
+status hint and must stay within tolerance for two seconds to clear. An active
+deviation counts at the 1000 and 500 ft gates alongside the current path,
+configuration and descent checks. The landing checklist still applies. TOGA
+ends the monitoring cycle. The windshear lesson retains its own warning logic.
+CX780 uses the shared monitor during its historical manual final, with the
+emergency configuration and speed envelope. Its stop and thermal assessment
+uses the aircraft's actual contact and braking history.
+
+Against a running QA build, use `node ops/check-approach.mjs <url> wind-normal`
+to check AP1 and both stable gates, or `node ops/check-approach.mjs <url> wind-strong`
+to check the IAS warning and native TOGA input. The checks log simulated
+wind vectors, LOC/G/S deviation, IAS and cockpit status.
+
 ## Physical model and boundaries
 
 The core uses `L = q S CL`, `D = q S CD`, `q = rho V² / 2` and `a = F / m`.

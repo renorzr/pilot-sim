@@ -1,15 +1,17 @@
+import {installApproachWeather} from '../../missions/approach-weather.js';
+import {approachDeviations,approachDeviationWarning,monitorApproach,resetApproachMonitor} from '../../missions/approach-monitor.js';
 import {aircraftDefinition} from '../../aircraft/registry.js';
 import {bodyGroundContact,wheelSupportHeight,wheelSupportVelocity} from '../../aircraft/ground-contact.js';
 import {runwayOf} from '../../airports/registry.js';
 import {probePosition} from '../../sim/water-contact.js';
-import {clamp,FT,KT,RAD} from '../../sim/constants.js';
-import {setWeather} from '../../sim/weather.js';
+import {clamp,FT,KT,RAD,wrap} from '../../sim/constants.js';
+import {setWeather,windVector} from '../../sim/weather.js';
 import {refreshAirData,setMotion,trimAlpha} from '../../sim/aerodynamics.js';
 import {stepEngines} from '../../sim/engines.js';
 import {createWheelBrakes,stepBrakeHeat} from '../../sim/ground-brakes.js';
 import {runwayStrips} from '../../terrain/runway-surface.js';
 import {queueCx780} from './media.js';
-import {cx780Entry,cx780Heat} from './profile.js';
+import {cx780Entry,cx780Heat,cx780Winds,cx780ApproachWeather,cx780FlapLimit} from './profile.js';
 import {initializeMetering} from './propulsion.js';
 
 export const CX780_ID='history-cx780';
@@ -33,7 +35,12 @@ export function initializeCx780(s){
   parkBrake:false,speedBrake:false,speedBrakePosition:0,flapRelief:false,brakeTemp:25,peakBrakeTemp:25,
   remainingM:null,stoppedSeconds:0,dualCutSeconds:0,glideLanding:false,
   touchCount:0,impactDamage:0,bodyContact:null,failure:null};
- setWeather(s,{ambientTurbulence:0,runwayFriction:.68,wind:{speedKt:14,directionDeg:143}});
+ setWeather(s,{ambientTurbulence:0,runwayFriction:.68,wind:cx780Winds.touchdown});
+ const heading=runwayOf(s).heading;
+ const base=windVector(cx780Winds.touchdown.speedKt,cx780Winds.touchdown.directionDeg-heading);
+ const tower=windVector(cx780Winds.tower.speedKt,cx780Winds.tower.directionDeg-heading);
+ const fields=cx780ApproachWeather.fields.map(field=>({...field,wind:{x:tower.x-base.x,y:0,z:tower.z-base.z}}));
+ installApproachWeather(s,{...cx780ApproachWeather,fields});
  setMotion(s,{speed,verticalSpeed,yaw});
  s.pitch=trimAlpha(s)+s.airData.gamma;
  refreshAirData(s);
@@ -101,7 +108,7 @@ function finishStop(s){
   peakBrakeTemp:h.peakBrakeTemp,remainingM:h.remainingM,damage:{...damage,impact:h.impactDamage}};
 }
 
-export function advanceCx780(s,dt,{checkpoint}){
+export function advanceCx780(s,dt,{checkpoint,emit=()=>{}}){
  const h=s.cx780,d=aircraftDefinition(s),locate=pavement(s);
  const main=d.geometry.contacts.main.map(p=>probePosition(s,p));
  const wheels=s.noseWheelDown?[...main,...d.geometry.contacts.nose.map(p=>probePosition(s,p))]:main;
@@ -165,9 +172,19 @@ export function advanceCx780(s,dt,{checkpoint}){
    queueCx780(s,'mayday');queueCx780(s,'clearance');
   }
   if(h.stage==='approach')queueCx780(s,'cabin-ready');
+  if(s.weather.approach&&h.stage==='approach'&&!s.goAround&&s.z>0&&(s.y-hSupport)*FT>=50){
+   // The report gives a 158 kt VLS and a 240 kt Vmax before CONF 2.
+   // Flap relief retains the CONF 1 warning limit while CONF 2 is selected.
+   const configuration=s.flaps===2&&h.flapRelief?1:Math.ceil(s.flapPosition);
+   const deviations=approachDeviations(s,[158,cx780FlapLimit(s,configuration)]);
+   deviations.lateral||=Math.abs(wrap(s.airData.groundTrack))>=4*RAD;
+   monitorApproach(s,dt,deviations,emit);
+  }else resetApproachMonitor(s);
+  s.warning=approachDeviationWarning(s);
   return;
  }
 
+ resetApproachMonitor(s);s.warning='';
  if(s.landed&&wheels.some(p=>!locate(p).inside)){
   return h.remainingM<0?fail(s,'overrun','冲出跑道','飞机在历史07L铺面结束前未能停稳。')
    :fail(s,'veer-off','滑出跑道','机轮越出历史07L铺面。');

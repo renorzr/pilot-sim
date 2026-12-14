@@ -1,3 +1,5 @@
+import {approachDeviations,approachDeviationWarning,monitorApproach,ordinaryFinal,resetApproachMonitor} from './missions/approach-monitor.js';
+import {initializeApproachWeather,startApproachWeather} from './missions/approach-weather.js';
 import {CX780_ID,CX780_APPEARANCE,initializeCx780,advanceCx780,cx780Idle,cx780FlapLimit,cx780FlapTarget} from './history/cx780/runtime.js';
 import {layoutIdentity} from './airports/hongkong-layouts.js';
 import {geometryGroundContact,wheelSupportHeight,bodyGroundContact} from './aircraft/ground-contact.js';
@@ -109,6 +111,7 @@ export function createFlight(mode='landing',options={}){
     checkpoint:null,checkpointLabel:full?'进近起点':landing?'短进近起点':'跑道起点',
   };
   if(level)initializeLevel(s,level,options);
+  initializeApproachWeather(s,level);
   setWeather(s,{});
   setMotion(s);
   if(!landing){s.velocity={x:0,y:0,z:0};refreshAirData(s);}
@@ -240,6 +243,7 @@ export function beginGoAround(s,reason='主动复飞'){
   if(s.cx780){
     if(s.result||s.cx780.parkBrake)return false;
     s.throttle=1;s.engines.forEach(e=>{e.lever=null;});s.reverse=false;
+    resetApproachMonitor(s);s.warning='';
     s.goAround=true;s.goAroundHeading=s.airData.groundTrack;s.goAroundStartAltitude=radioAltitude(s);
     s.apprArmed=s.locCaptured=s.gsCaptured=false;
     s.selectedAltitude=3000;s.phase='goaround';return true;
@@ -253,6 +257,7 @@ export function beginGoAround(s,reason='主动复飞'){
     if(s.touchdown){s.landingAttempts.push({...s.touchdown,abortedAt:s.time});if(s.landingAttempts.length>8)s.landingAttempts.shift();}
     s.spoilersDeployed=false;s.autoBrakeActive=false;s.autoPilot=false;
   }
+  resetApproachMonitor(s);s.warning='';
   s.goAround=true;s.phase='goaround';s.goAroundHeading=s.airData.groundTrack;s.goAroundStartAltitude=radioAltitude(s);s.goAroundReason=reason;
   s.throttle=1;transferManualThrust(s,s.throttle,true);s.reverse=false;archiveApproach(s);s.flightDirector=true;
   s.selectedAltitude=Math.max(3000,Math.ceil((radioAltitude(s)+600)/100)*100);s.positiveClimbCalled=false;
@@ -261,10 +266,10 @@ export function beginGoAround(s,reason='主动复飞'){
   emit(s,s.landed?'TOUCH AND GO · TOGA · 松开刹车，加速后抬轮':'GO AROUND · TOGA · 跟随指引爬升','Go around','action');saveCheckpoint(s,s.landed?'触地复飞 · 加速抬轮':'复飞起点');return true;
 }
 export function landingChecks(s){
-  const kt=s.speed*KT;
+  const {lateral,glide,speed}=approachDeviations(s);
   return[
-    {key:'speed',label:`速度 ${s.vapp} kt`,ok:kt>=s.vapp-5&&kt<=s.vapp+15},
-    {key:'path',label:s.route?.inFinal?'航线 / 下滑路径':!s.systems.ils.localizer?'目视航迹 / 下滑路径':'航向道 / 下滑道',ok:(s.route?.inFinal&&s.scenario!=='full'||!s.systems.ils.localizer||s.apprArmed&&s.locCaptured&&s.gsCaptured)&&Math.abs(s.locDeviation)<.4&&Math.abs(s.glideDeviation)<.6},
+    {key:'speed',label:`速度 ${s.vapp} kt`,ok:!speed},
+    {key:'path',label:s.route?.inFinal?'航线 / 下滑路径':!s.systems.ils.localizer?'目视航迹 / 下滑路径':'航向道 / 下滑道',ok:(s.route?.inFinal&&s.scenario!=='full'||!s.systems.ils.localizer||s.apprArmed&&s.locCaptured&&s.gsCaptured)&&!lateral&&!glide},
     {key:'gear',label:'起落架三绿灯',ok:s.gearPosition>.98},
     {key:'flaps',label:`襟翼 CONF ${flapLabels(s)[s.landingConfig]}`,ok:Math.abs(s.flapPosition-s.landingConfig)<.05},
     {key:'descent',label:'下降率 / 坡度',ok:s.verticalSpeed<-.2&&s.verticalSpeed>-5.1&&Math.abs(s.roll)<10*RAD},
@@ -299,12 +304,14 @@ function updateApproach(s,dt){
   observeIls(s,dt,emit);
   const oldPhase=s.phase;
   s.phase=s.landed?'rollout':ra<50?'flare':ra<1000?'final':s.locCaptured?'configure':'intercept';
-  if(oldPhase!==s.phase&&['configure','final','flare'].includes(s.phase))saveCheckpoint(s,PHASES[s.phase]);
-  const checks=landingChecks(s),issues=checks.filter(c=>!c.ok).map(c=>c.label);
+  if(ordinaryFinal(s))monitorApproach(s,dt,approachDeviations(s),emit);
+  else resetApproachMonitor(s);
+  const deviations=s.approachMonitor?.issues??[];
+  const checks=landingChecks(s),issues=[...checks.filter(c=>!c.ok).map(c=>c.label),...deviations];
   if(!s.landingChecklistConfirmed)issues.push('着陆检查');
   for(const height of monitor?[1000,500]:[]){
     if(s.previousRA>height&&ra<=height&&!s.gates.some(g=>g.height===height)){
-      s.gates.push({height,passed:issues.length===0,issues:[...issues],time:s.time});
+      s.gates.push({height,passed:issues.length===0,issues:[...issues],deviations:[...deviations],time:s.time});
       emit(s,`${height} 英尺 · ${issues.length?'不稳定，建议复飞':'稳定'}`,`${height===1000?'One thousand':'Five hundred'}, ${issues.length?'unstable':'stable'}`,issues.length?'warning':'info');
     }
   }
@@ -319,9 +326,11 @@ function updateApproach(s,dt){
   if(s.autoPilot&&ra<aircraftDefinition(s).operations.apMinimumHeightFt){s.autoPilot=false;emit(s,'AP1 断开 · 接管侧杆完成着陆','Autopilot off','action');}
   s.previousRA=ra;
   if(s.landed){s.warning='';return;}
-  s.warning=monitor&&ra>=50&&ra<500&&issues.length?'进近不稳定 · T 复飞':s.speed*KT<s.vapp-8?'速度偏低 · 检查推力':
+  const configurationIssue=!s.landingChecklistConfirmed||checks.some(c=>!['speed','path'].includes(c.key)&&!c.ok);
+  s.warning=approachDeviationWarning(s)||(monitor&&ra>=50&&ra<500&&(s.weather.approach?configurationIssue:issues.length)?'进近不稳定 · T 复飞':s.speed*KT<s.vapp-8?'速度偏低 · 检查推力':
     s.verticalSpeed< -6?'下降过快 · 轻按 ↓ 后拉抬头':ra<700&&s.gearPosition<.98?'起落架未到位 · G 放下':
-    s.speed*KT>flapLimits(s)[Math.ceil(s.flapPosition)]&&s.flapPosition>.1?'襟翼速度超限 · 减速':'';
+    s.speed*KT>flapLimits(s)[Math.ceil(s.flapPosition)]&&s.flapPosition>.1?'襟翼速度超限 · 减速':'');
+  if(oldPhase!==s.phase&&['configure','final','flare'].includes(s.phase))saveCheckpoint(s,PHASES[s.phase]);
 }
 
 export function advanceFlight(s,input,dt,options){
@@ -340,7 +349,7 @@ function advanceFlightStep(s,input,dt,options){
   refreshAirData(s);
   const groundCheckpoint=(state,label)=>{refreshAirData(state);saveCheckpoint(state,label);};
   if(beforeAirlinePhysics(s,{checkpoint:groundCheckpoint,dt,canEnterArrival:options?.canEnterArrival})){updateRadio(s);return;}
-  RUNWAY=runwayOf(s);refreshAirData(s);
+  RUNWAY=runwayOf(s);startApproachWeather(s);refreshAirData(s);
   if(beforeTaxiInPhysics(s,dt)){stepEngines(s,0,dt);refreshAirData(s);updateRadio(s);updateAirline(s,dt,{checkpoint:groundCheckpoint});return;}
   if(beforeGroundPhysics(s,dt,{checkpoint:groundCheckpoint})){stepEngines(s,0,dt);refreshAirData(s);updateNavigation(s);updateRadio(s);return;}
   if(!s.cx780&&!groundActive(s)&&!s.airline?.arrivalReached&&!s.airline?.cruiseSkipped&&!s.radio.fired.takeoff&&!s.radio.fired.approach&&!s.radio.fired['circuit-takeoff'])queueRadio(s,s.airborne?'approach':s.route?'circuit-takeoff':'takeoff');
@@ -376,7 +385,7 @@ function advanceFlightStep(s,input,dt,options){
   if(s.mode==='takeoff'&&s.airborne&&!s.landed)s.phase=s.airline?.navigation.kind==='enroute'?(s.airline.descentStarted?'descent':'enroute'):'climb';
   s.maxAltitude=Math.max(s.maxAltitude,s.y-RUNWAY.ground);
   if(s.cx780){
-    advanceCx780(s,dt,{checkpoint:saveCheckpoint});
+    advanceCx780(s,dt,{checkpoint:saveCheckpoint,emit});
     if(s.airborne)updateTerrainAwareness(s,dt,emit);
     updateRadio(s);return;
   }
@@ -403,6 +412,7 @@ function advanceFlightStep(s,input,dt,options){
     if(s.airline?.arrivalReached||s.airline?.cruiseSkipped){if(initializeTaxiIn(s,scoreLanding(s)))groundCheckpoint(s,'着陆完成 · 手动脱离跑道');}
     else if(s.airData.groundSpeed<.6){s.velocity.x=s.velocity.z=0;refreshAirData(s);s.result={success:true,title:'平安落地',detail:s.gates.some(g=>!g.passed)?'已停稳。下次在稳定检查点前完成构型与速度调整。':'从进近、构型检查到接地停稳，你完成了整段飞行。',score:scoreLanding(s)};}
   }
+  if(s.mode!=='landing'||s.route?.active&&!s.route.inFinal||s.landed||s.result)resetApproachMonitor(s);
   if(s.goAround&&!s.result){
     s.phase='goaround';s.warning='';
     if(s.verticalSpeed>.5&&!s.positiveClimbCalled){s.positiveClimbCalled=true;emit(s,'正爬升 · G 收起落架','Positive climb','action');}
@@ -436,6 +446,7 @@ export function getInstruction(s){
   if(s.terrain?.level===2)return s.engines.every(e=>e.status!=='running')?'PULL UP · 前方地形，无动力转向可达低地':'PULL UP · 地形危险，T TOGA、↓ 后拉爬升并避开山体';
   if(s.terrain?.level===1)return 'TERRAIN AHEAD · 前方地形升高，检查航线与净空';
   if(s.stallWarning?.level===1)return '迎角接近上限 · 减小后拉，注意速度';
+  if(s.cx780)return s.warning||'VHHH · RWY 07L';
   if(s.routeProtection?.warning&&!s.routeProtection.suspended)return `航路偏离 ${(s.routeProtection.distance/1000).toFixed(1)} km · 按 ND 修正航迹`;
   if(s.atc?.deviation&&s.atc.seconds>=6)return '空管提醒 · '+s.atc.deviation.text;
   const airlineHint=airlineInstruction(s);if(airlineHint)return airlineHint;

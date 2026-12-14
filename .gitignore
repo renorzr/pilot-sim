@@ -2,7 +2,10 @@
 node_modules/
 dist/
 coverage/
-/qa/
+qa/
+# Keep QA tooling and documentation under version control.
+!/ops/qa/
+!/docs/qa/
 /.cache/qa-benchmark-snapshots/
 __pycache__/
 *.py[cod]

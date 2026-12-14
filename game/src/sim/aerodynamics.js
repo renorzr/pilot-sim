@@ -16,7 +16,7 @@ export function liftCoefficient(alpha,flaps,polar,d=DEFAULT_DEFINITION){
 }
 export function refreshAirData(s,d=aircraftDefinition(s)){
  const base=d.aerodynamics;
- const {wind,density,disturbanceStrength}=sampleWeather(s.weather,s,s.time),v=s.velocity;
+ const {wind,density,disturbanceStrength,approachWindStrength}=sampleWeather(s.weather,s,s.time),v=s.velocity;
  const air={x:v.x-wind.x,y:v.y-wind.y,z:v.z-wind.z};
  const tas=Math.hypot(air.x,air.y,air.z),horizontal=Math.hypot(air.x,air.z);
  const track=horizontal>.1?Math.atan2(air.x,-air.z):s.yaw;
@@ -28,7 +28,7 @@ export function refreshAirData(s,d=aircraftDefinition(s)){
  const cd=(s.airborne ? (s.cx780?.speedBrakePosition??0)*.024 : 0)+(damage?.structure??0)*.035+(damage?.flaps??0)*.018+(damage?.gear??0)*.012+(polar?.cleanDrag??base.cleanDrag)+configurationDrag(s,d)+base.gearDrag*s.gearPosition+(polar?.inducedDrag??base.inducedDrag)*cl*cl+base.sideslipDrag*beta*beta+failed*(polar?.failedEngineDrag??base.failedEngineDrag)+stallDrag;
  const lift=q*d.airframe.wingArea*cl,drag=q*d.airframe.wingArea*cd;
  const groundSpeed=Math.hypot(v.x,v.z),groundTrack=groundSpeed>.1?Math.atan2(v.x,-v.z):s.yaw;
- s.airData={wind,density,disturbanceStrength,airVelocity:air,tas,ias:tas*Math.sqrt(density/SEA_LEVEL_DENSITY),horizontal,track,gamma,alpha,beta,q,cl,cd,lift,drag,groundSpeed,groundTrack,loadFactor:lift/(massOf(s,d)*G),energy:massOf(s,d)*(G*(s.y-d.airframe.referenceHeight)+.5*(v.x*v.x+v.y*v.y+v.z*v.z)),stalled:alpha>criticalAlpha(s.flapPosition,polar,d)};
+ s.airData={wind,density,disturbanceStrength,approachWindStrength,airVelocity:air,tas,ias:tas*Math.sqrt(density/SEA_LEVEL_DENSITY),horizontal,track,gamma,alpha,beta,q,cl,cd,lift,drag,groundSpeed,groundTrack,loadFactor:lift/(massOf(s,d)*G),energy:massOf(s,d)*(G*(s.y-d.airframe.referenceHeight)+.5*(v.x*v.x+v.y*v.y+v.z*v.z)),stalled:alpha>criticalAlpha(s.flapPosition,polar,d)};
  s.speed=s.airData.ias;s.verticalSpeed=v.y;
  return s.airData;
 }

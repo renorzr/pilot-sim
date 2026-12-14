@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createFlight,advanceFlight,toggleAP,toggleApproach,stepFlaps,toggleGear,radioAltitude,KT,NM,RAD,setDetent,confirmChecklist,toggleReverse,beginGoAround,clamp,targetSpeed,restoreCheckpoint,setLever,setMotion} from '../src/flight.js';
+import {monitorApproach} from '../src/missions/approach-monitor.js';
 function advance(s,seconds,input=()=>({})){for(let i=0;i<seconds*40&&!s.result;i++)advanceFlight(s,input(s),.025);return s;}
 function configure(s){const nm=s.z/NM;if(nm<8&&s.flaps<2)stepFlaps(s,1);if(nm<6&&!s.gear)toggleGear(s);if(nm<5&&s.flaps<3)stepFlaps(s,1);if(nm<4&&s.flaps<s.landingConfig)stepFlaps(s,1);if(nm<4){s.spoilersArmed=true;s.autoBrake='MED';if(s.gearPosition>.98&&Math.abs(s.flapPosition-s.landingConfig)<.05&&!s.landingChecklistConfirmed)confirmChecklist(s);}}
 function followFD(s){return{stick:{pitch:clamp((s.guidance.pitch-s.pitch)*10-s.pitchRate*3,-.7,.7),roll:clamp((s.guidance.roll-s.roll)*8-s.rollRate*3,-.5,.5)}};}
@@ -32,3 +33,40 @@ test('moving below CL keeps autothrust active with reduced authority',()=>{const
 test('autothrust protects the selectable-speed floor in the landing preset',()=>{const s=createFlight('landing',{scenario:'full'});s.flaps=4;s.flapPosition=4;s.gear=true;s.gearPosition=1;setMotion(s,{speed:145/KT});s.pitch=.04;s.speedMode='selected';s.selectedSpeed=125;advance(s,40);assert(!s.landed);assert(s.speed*KT>=139);assert(s.speed*KT<142);});
 
 test('advancing the common thrust lever stows reverse',()=>{const s=createFlight('landing');s.landed=true;s.airborne=false;setDetent(s,'IDLE');toggleReverse(s);assert(s.reverse);setLever(s,.4);assert.equal(s.reverse,false);assert.equal(s.throttle,.4);});
+
+test('final approach measures each excursion separately and clears it after two seconds in tolerance',()=>{
+ const s=createFlight('landing',{scenario:'full'}),events=[];
+ const emit=(_flight,text)=>events.push(text);
+ const tick=(samples,deviations)=>{
+  for(let i=0;i<samples;i++)monitorApproach(s,.01,deviations,emit);
+ };
+ tick(190,{lateral:true,glide:true,speed:false});
+ assert.deepEqual(s.approachMonitor.issues,[]);
+ tick(10,{lateral:false,glide:true,speed:false});
+ assert.deepEqual(s.approachMonitor.issues,['下滑路径超差']);
+ tick(199,{lateral:false,glide:false,speed:true});
+ assert.deepEqual(s.approachMonitor.issues,['下滑路径超差']);
+ tick(1,{lateral:false,glide:false,speed:true});
+ assert.deepEqual(s.approachMonitor.issues,['指示空速超差']);
+ tick(200,{lateral:false,glide:false,speed:false});
+ assert.deepEqual(s.approachMonitor.issues,[]);
+ assert.equal(events.at(-1),'进近偏差已恢复');
+});
+
+test('a gate records a sustained excursion that has only just returned within limits and TOGA ends the cycle',()=>{
+ const s=createFlight('landing',{scenario:'full'});
+ s.y=2.8+1000.05/3.28084;s.z=(s.y-2.8-15.24)/Math.tan(3*RAD);s.x=0;s.previousRA=1000.05;
+ s.apprArmed=s.locCaptured=s.gsCaptured=true;
+ s.gear=true;s.gearPosition=1;s.flaps=s.flapPosition=4;
+ setMotion(s,{speed:s.vapp/KT,verticalSpeed:-4,yaw:0});
+ for(let i=0;i<200;i++)monitorApproach(s,.01,{lateral:true},()=>{});
+ advanceFlight(s,{},.025);
+ assert(Math.abs(s.locDeviation)<.4);
+ assert.deepEqual(s.gates[0]?.deviations,['横向航迹超差']);
+ assert.equal(s.gates[0].passed,false);
+ assert.match(s.warning,/横向航迹超差/);
+ assert.deepEqual(restoreCheckpoint(s).approachMonitor,s.approachMonitor);
+ assert(beginGoAround(s));
+ assert.equal(s.approachMonitor,undefined);
+ assert.equal(restoreCheckpoint(s).approachMonitor,undefined);
+});

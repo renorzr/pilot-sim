@@ -113,3 +113,56 @@ test('an updraft changes relative airflow before inertial climb velocity',()=>{
  const s=airborne(),vy=s.velocity.y,before=s.airData.lift;setWeather(s,{wind:{vertical:5}});refreshAirData(s);
  assert.equal(s.velocity.y,vy);assert.equal(s.verticalSpeed,vy);assert(s.airData.lift>before);fly(s,.1);assert(s.velocity.y>vy);
 });
+
+test('seeded approach wind is continuous, bounded after overlap, and fades to the background',()=>{
+ const s=createFlight('landing',{scenario:'full'}),a=s.weather.approach;
+ a.seed=0;a.startedAt=20;
+ const field=a.fields[0],position={x:field.x-.12*field.radiusX,y:a.runwayGround+250,z:field.z-.08*field.radiusZ};
+ const calm={...s.weather,approach:null};
+ const delta=(p,t,w=s.weather)=>{
+  const {wind,density,approachWindStrength,disturbanceStrength}=sampleWeather(w,p,t),background=sampleWeather(calm,p,t);
+  assert.equal(density,background.density);assert.equal(disturbanceStrength,background.disturbanceStrength);
+  return {x:wind.x-background.wind.x,y:wind.y-background.wind.y,z:wind.z-background.wind.z,strength:approachWindStrength};
+ };
+ assert.deepEqual(delta(position,32),delta(position,32));
+ assert.notDeepEqual(delta(position,32),delta(position,32,{...s.weather,approach:{...a,seed:12}}));
+ assert(delta(position,32).strength>.1);
+ for(const boundary of [
+  {t:20,p:position,inside:{t:20.001,p:position}},
+  {t:20+a.duration,p:position,inside:{t:20+a.duration-.001,p:position}},
+  {t:32,p:{...position,x:position.x+field.radiusX},inside:{t:32,p:{...position,x:position.x+field.radiusX-.01}}},
+  ...[field.bottom,field.top].map((h,i)=>({t:32,p:{...position,y:a.runwayGround+h},inside:{t:32,p:{...position,y:a.runwayGround+h+(i?-.01:.01)}}})),
+ ]){
+  near(delta(boundary.p,boundary.t).strength,0);
+  assert(delta(boundary.inside.p,boundary.inside.t).strength<1e-5);
+ }
+ near(delta(position,20+a.duration+10).strength,0);
+ a.fields=[field,field,field,field].map(f=>({...f,wind:{x:20,y:-8,z:-20}}));
+ const sum=delta(position,32);
+ near(Math.hypot(sum.x,sum.z),a.horizontalLimit);near(sum.y,-a.verticalLimit);
+});
+
+test('approach wind samples equally under AP and manual flight and reproduces a mid-pulse checkpoint',()=>{
+ const s=createFlight('landing',{scenario:'full'});
+ s.x=30;s.z=6000;s.y=2.8+15.24+Math.tan(3*RAD)*s.z;
+ s.weather.approach.startedAt=2;s.time=20;
+ setMotion(s,{speed:83,verticalSpeed:-4,yaw:0});
+ const manual=structuredClone(s),calm=structuredClone(s);
+ s.autoPilot=true;
+ calm.autoPilot=true;delete calm.weather.approach;
+ refreshAirData(s);refreshAirData(manual);refreshAirData(calm);
+ assert.deepEqual(s.airData,manual.airData);
+ assert.deepEqual(s.velocity,calm.velocity);
+ assert.notEqual(s.airData.ias,calm.airData.ias);
+ saveCheckpoint(s,'within approach cell');
+ const restored=restoreCheckpoint(s);
+ for(const flight of [s,restored,calm])fly(flight,3);
+ assert.deepEqual(restored.weather,s.weather);
+ assert.deepEqual(restored.airData,s.airData);
+ assert.deepEqual(restored.velocity,s.velocity);
+ assert.deepEqual(restored.approachMonitor,s.approachMonitor);
+ for(const key of ['x','y','z']){
+  assert.equal(restored[key],s[key]);
+  assert.notEqual(s[key],calm[key]);
+ }
+});

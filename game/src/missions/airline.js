@@ -1,3 +1,4 @@
+import {installAirlineApproachWeather} from './approach-weather.js';
 import {airportOf,runwayOf,airportRunwayId} from '../airports/registry.js';
 import {airlineSpeedRange} from './aircraft-selection.js';
 import {FT,KT,RAD,wrap} from '../sim/constants.js';
@@ -50,13 +51,14 @@ export function beforeAirlinePhysics(s,{checkpoint,dt=.01,canEnterArrival=()=>tr
    if(!a.profile.short&&target.altitude+airportOf(s).elevationM*FT<a.profile.cruiseMSL-200&&!a.descentStarted){a.descentStarted=true;a.phase='enroute-descent';queueRadio(s,'arrival-brief');checkpoint(s,'到港下降 · 继续按航路飞行');}
    if(continuousArrivalDue(s)){
     a.waitingForArrival=!canEnterArrival(a.destination);
-    if(!a.waitingForArrival){const {entry}=rebaseContinuousArrival(s);a.navigation=arrivalNavigation(a.origin,a.destination,{entry,aircraft:s.aircraft});s.selectedAltitude=a.navigation.points[0].alt;s.previousRA=(s.y-runwayOf(s).ground)*FT;clearRadioEvents(s,'atc-');queueRadio(s,'destination-established');checkpoint(s,'目的机场 · 连续到港');}
+    if(!a.waitingForArrival){const {entry}=rebaseContinuousArrival(s);installAirlineApproachWeather(s);a.navigation=arrivalNavigation(a.origin,a.destination,{entry,aircraft:s.aircraft});s.selectedAltitude=a.navigation.points[0].alt;s.previousRA=(s.y-runwayOf(s).ground)*FT;clearRadioEvents(s,'atc-');queueRadio(s,'destination-established');checkpoint(s,'目的机场 · 连续到港');}
    }
   }
   if(event==='arrival-final'){s.airline.phase='approach';s.mode='landing';s.selectedAltitude=3000;s.previousRA=(s.y-runwayOf(s).ground)*FT;queueRadio(s,event);queueRadio(s,'approach');checkpoint(s,'最后进近截获 · 完成构型检查');}
   return false;
  }
  if(s.time-s.airline.previewStarted>=8&&radioDone(s,'arrival-brief')){
+  installAirlineApproachWeather(s);
   s.airline.phase='arrival';s.mode='enroute';s.selectedAltitude=s.airline.navigation.points[0].alt;queueRadio(s,'destination-established');checkpoint(s,'目的机场 · 按来向到港');
  }
  return true;

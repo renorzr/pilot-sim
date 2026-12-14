@@ -1,4 +1,10 @@
 {
+  "进近不稳定 · {0} · 修正，无法稳定则 T 复飞": "UNSTABLE APPROACH · {0} · Correct deviations or press T to go around",
+  "进近不稳定 · {0} · 保持滑翔，管理落点": "UNSTABLE APPROACH · {0} · Maintain the glide and manage the touchdown point",
+  "横向航迹超差": "lateral track out of tolerance",
+  "下滑路径超差": "glide path out of tolerance",
+  "指示空速超差": "indicated airspeed out of tolerance",
+  "进近偏差已恢复": "Approach deviations corrected",
   "进近灯检修桥": "Approach light maintenance pier",
   "巡航转场": "Cruise transition",
   "目的机场加载进度": "Destination loading progress",

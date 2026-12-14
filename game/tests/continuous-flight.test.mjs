@@ -3,7 +3,7 @@ import{createFlight,advanceFlight,skipCruise,FT,KT}from'../src/flight.js';
 import{refreshAirData}from'../src/sim/aerodynamics.js';
 import{sampleWeather}from'../src/sim/weather.js';
 import{airportOf,runwayOf}from'../src/airports/registry.js';
-import{canSkipCruise}from'../src/missions/airline.js';
+import{canSkipCruise,beforeAirlinePhysics}from'../src/missions/airline.js';
 import{geoDistance,geoBearing,geoMove,geoTrack,rotateFlightVector}from'../src/missions/route-geography.js';
 import{startContinuousRoute,observeContinuousMotion,rebaseContinuousArrival}from'../src/missions/continuous-route.js';
 import{arrivalNavigation}from'../src/missions/airline-navigation.js';
@@ -61,4 +61,34 @@ test('full-flight recording retains continuous geography across the date line wi
 });
 test('far continuous scenery and contact heights share the same sea-level fallback',()=>{
  const s=createFlight(null,{levelId:'pkx-hgh'}),t=terrainConfig(s);s.airline.continuous=true;s.x=t.width+10000;s.z=0;assert.equal(surfaceHeight(s.x,s.z,s),-airportOf(s).elevationM);
+});
+
+test('continuous arrival and explicit route skip install the same selected-runway wind',()=>{
+ const make=()=>createFlight(null,{levelId:'lga-jfk',runways:{jfk:'22L'}});
+ const s=make(),a=s.airline,destination=airportOf(a.destination);
+ const entry=arrivalNavigation(a.origin,a.destination).entry;
+ startContinuousRoute(s,arrivalNavigation(a.origin,a.destination));
+ a.navigation.geo=destination.unproject(entry.x,entry.z);
+ Object.assign(s,{airborne:true,gear:false,gearPosition:0,flaps:0,flapPosition:0,y:runwayOf(s).ground+5000/FT,velocity:{x:20,y:-1,z:-115}});
+ refreshAirData(s);
+ a.stableSeconds=4;
+ s.engines.forEach(e=>{e.status='running';e.master=true;});
+ const skipped=structuredClone(s);
+ const velocity={...s.velocity},ias=s.airData.ias;
+ beforeAirlinePhysics(s,{checkpoint:()=>{}});
+ assert.equal(s.runwayId,'22L');
+ assert.equal(a.arrivalMode,'continuous');
+ assert.deepEqual(s.velocity,rotateFlightVector(velocity,a.frameHandoff.angle));
+ refreshAirData(s);
+ assert(Math.abs(ias-s.airData.ias)<1e-9);
+ assert.equal(s.airData.approachWindStrength,0);
+
+ assert(skipCruise(skipped));
+ assert.equal(skipped.weather.approach,undefined);
+ for(let i=0;i<3000&&skipped.airline.phase==='arrival-preview';i++)advanceFlight(skipped,{},.025);
+ assert.equal(skipped.airline.phase,'arrival');
+ const profile=state=>{const {installedAt,...config}=state.weather.approach;return config;};
+ assert.deepEqual(profile(skipped),profile(s));
+ assert(skipped.weather.approach.installedAt>0);
+ assert.equal(skipped.airData.approachWindStrength,0);
 });

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {advanceFlight,restoreCheckpoint,setDetent,toggleAutoThrust,toggleReverse} from '../src/flight.js';
+import {sampleWeather,windReadout} from '../src/sim/weather.js';
 import {advanceRescueMedia,rescueLine,switchRescueLanguage} from '../src/history/rescue-media.js';
 import {cx780Heat} from '../src/history/cx780/profile.js';
 import {wheelSupportHeight} from '../src/aircraft/ground-contact.js';
@@ -308,4 +309,24 @@ test('each stop recording uses the right bilingual cast, captions and independen
   assert.equal(media.elapsed,media.duration);
   assert.equal(s.time,time);
  }
+});
+
+test('07L local wind remains within the observed horizontal variation and fades at touchdown',()=>{
+ const s=newCx780(),a=s.weather.approach;
+ assert.equal(a.id,'cx780-07l');
+ a.startedAt=0;
+ let peak=0;
+ for(let z=0;z<=10000;z+=100){
+  const y=a.runwayGround+15.24+z*.0524;
+  const sample=sampleWeather(s.weather,{x:0,y,z},45);
+  const readout=windReadout(sample.wind,s.weather.referenceHeading);
+  assert(readout.speedKt>=13-1e-9&&readout.speedKt<=14+1e-9);
+  assert(readout.directionDeg>=143-1e-9&&readout.directionDeg<=150+1e-9);
+  assert.equal(sample.wind.y,0);
+  assert(sample.approachWindStrength<=1.1+1e-9);
+  peak=Math.max(peak,sample.approachWindStrength);
+ }
+ assert(peak>.3);
+ assert.deepEqual(windReadout(sampleWeather(s.weather,{x:0,y:a.runwayGround,z:0},95).wind,s.weather.referenceHeading),
+  {speedKt:14,directionDeg:143,verticalFpm:0});
 });

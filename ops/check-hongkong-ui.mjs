@@ -16,11 +16,11 @@ async function choose(id){
 async function sample(id){
  const historical=id==='history-cx780';
  const at=performance.now(),eventsAt=b.events.length;await choose(id);await b.waitFor('!!document.querySelector(".flight-card .primary-button:not(:disabled)")',60000);
- const readyMs=performance.now()-at,layout=historical?'vhhh/2010-v2':'vhhh/modern-v2';
+ const readyMs=performance.now()-at,layout=historical?'vhhh/2010-v2':'vhhh/modern-v3';
  assert.equal(await b.evaluate('window.__flightSim.snapshot().airportLayout.layoutId'),layout);
  await click('[data-view-mode="exterior"]');await click('.flight-card .primary-button');
  if(!historical){
-  await b.waitFor('!!document.querySelector(".skip-intro")',15000);await tap('KeyP','p');await b.screenshot(`${output}/${report.samples.length}-modern-v2-intro.png`);
+  await b.waitFor('!!document.querySelector(".skip-intro")',15000);await tap('KeyP','p');await b.screenshot(`${output}/${report.samples.length}-modern-v3-intro.png`);
   if(await b.evaluate('!!document.querySelector(".skip-intro")'))await click('.skip-intro');
   if(!await b.evaluate('window.__flightSim.snapshot().playing'))await tap('KeyP','p');
  }
@@ -30,9 +30,9 @@ async function sample(id){
  console.log(JSON.stringify({phase:'ready',id,readyMs,calls:value.stats.calls,city:value.stats.city}));await writeEvidence(`${output}/ui-report.json`,JSON.stringify(report,null,2));
  if(await b.evaluate('document.documentElement.lang==="en"'))assert(!/\p{Script=Han}/u.test(value.text));
  const sourceResponse=await fetch(value.source);assert(sourceResponse.ok);assert.equal((await sourceResponse.json()).layoutId,layout);
- assert.match(value.sourceText,layout.startsWith('vhhh/2010-')?/2010.*(?:two runways|双跑道)/:/Modern.*three runways|现代.*三跑道/,'Visible era attribution must match the actual v2 layout');
- assert.match(value.sourceText,/OpenStreetMap.*ODbL/,'Both v2 eras retain their actual OSM-derived source credit');
- const requests=b.events.slice(eventsAt).filter(e=>e.method==='Network.requestWillBeSent'&&e.params.request.url.includes('/assets/cities/hongkong/')).map(e=>e.params.request.url);assert(requests.length>0);assert(requests.every(path=>new URL(path).origin===new URL(url).origin&&(!path.includes('/2010-v2/')||layout==='vhhh/2010-v2')&&(!path.includes('/modern-v2/')||layout==='vhhh/modern-v2')));
+ assert.match(value.sourceText,layout.startsWith('vhhh/2010-')?/2010.*(?:two runways|双跑道)/:/Modern.*three runways|现代.*三跑道/,'Visible era attribution must match the selected layout');
+ assert.match(value.sourceText,/OpenStreetMap.*ODbL/,'Both eras retain their actual OSM-derived source credit');
+ const requests=b.events.slice(eventsAt).filter(e=>e.method==='Network.requestWillBeSent'&&e.params.request.url.includes('/assets/cities/hongkong/')).map(e=>e.params.request.url);assert(requests.length>0);assert(requests.every(path=>new URL(path).origin===new URL(url).origin&&(!path.includes('/2010-v2/')||layout==='vhhh/2010-v2')&&(!path.includes('/modern-v3/')||layout==='vhhh/modern-v3')));
  // Observe real playing frames at the default stand/approach view. GPU bytes
  // remain the loader's full geometry/texture estimate, not hardware telemetry.
  await tap('KeyP','p');const frames=await b.evaluate(`new Promise(resolve=>{const deltas=[],calls=[];let last;function sample(now){if(last!==undefined){deltas.push(now-last);calls.push(window.__flightSim.stats().calls);}last=now;if(deltas.length<60)requestAnimationFrame(sample);else{const sorted=[...deltas].sort((a,b)=>a-b);resolve({count:deltas.length,meanMs:deltas.reduce((a,b)=>a+b,0)/deltas.length,p50Ms:sorted[30],p95Ms:sorted[57],maxMs:sorted.at(-1),minCalls:Math.min(...calls),maxCalls:Math.max(...calls),playing:window.__flightSim.snapshot().playing});}}requestAnimationFrame(sample);})`);report.pendingSample.frames=frames;await writeEvidence(`${output}/ui-report.json`,JSON.stringify(report,null,2));assert(frames.playing);assert(frames.maxCalls<150,`Running-frame draw calls ${frames.maxCalls} exceed the frozen budget`);await tap('KeyP','p');

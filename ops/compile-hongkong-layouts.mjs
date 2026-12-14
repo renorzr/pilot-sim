@@ -45,8 +45,21 @@ export async function compileHongkong({check=false,bootstrap=false}={}){
  for(const revision of [1,2]){
  const baseBytes=await readFile(new URL(`layouts/base-2010-v${revision}.json`,source)),base=JSON.parse(baseBytes),patch=JSON.parse(await readFile(new URL(`layouts/modern-v${revision}.patch.json`,source))),revisionLock=revision===1?lock:lock.revisions.v2;
  const baseHash=hashBytes(baseBytes);if(baseHash!==revisionLock.baselineSha256||hashBytes(jsonBytes(patch))!==revisionLock.patchSha256)throw Error('Hong Kong source lock mismatch');
- for(const change of [null,patch]){
-  const snapshot=expandHongkong(base,change,baseHash),era=snapshot.layoutId.split('/')[1];
+ for(const change of revision===2?[null,patch,'link']: [null,patch]){
+  const snapshot=expandHongkong(base,change==='link'?patch:change,baseHash);
+  if(change==='link'){
+   const bytes=await readFile(new URL('layouts/modern-v3.patch.json',source));
+   const link=JSON.parse(bytes),parent=hashBytes(jsonBytes(snapshot));
+   if(hashBytes(bytes)!==lock.revisions.v3.patchSha256||link.sha256!==lock.sources.find(s=>s.id==='osm-modern').sha256||parent!==lock.revisions.v3.parentSemanticHash)throw Error('Hong Kong link source mismatch');
+   Object.assign(snapshot,{layoutId:'vhhh/modern-v3',revision:3,baseHash:parent,patchHash:hashBytes(bytes),link});
+   // Hole numbers refer to the verified, immutable v2 parent only.
+   const sea=snapshot.osm.features.find(f=>f.id==='sea/0');
+   sea.holes[195]=link.islandRing;
+   sea.holes=sea.holes.filter((_,i)=>!link.removeBridgePixels.includes(i));
+   const terminal=snapshot.osm.features.find(f=>f.id==='way/536254041');
+   terminal.architecture={generator:'hk-roof-v2',profile:'port-wave',bayM:42,eaveM:18,riseM:7};
+  }
+  const era=snapshot.layoutId.split('/')[1];
   for(const e of [...snapshot.runways,...snapshot.osm.features,...snapshot.navigation,...snapshot.resources]){if(!lock.sources.some(s=>s.id===e.sourceId))throw Error('Unregistered source '+e.sourceId);if(e.architecture?.sourceId&&!lock.sources.some(s=>s.id===e.architecture.sourceId))throw Error('Unregistered architecture source '+e.architecture.sourceId);}
   snapshot.semanticHash=hashBytes(jsonBytes(snapshot));
   const files=[];
@@ -54,13 +67,13 @@ export async function compileHongkong({check=false,bootstrap=false}={}){
    const bytes=await readFile(new URL('resources/'+r.file,source));if(bytes.length!==r.bytes||hashBytes(bytes)!==r.sha256)throw Error('Corrupt HK source resource '+r.file);
    const path=`assets/cities/hongkong/${r.kind==='dem'?'shared':era}/${r.file}`;files.push({...r,path});await emit(new URL('public/'+path,root),bytes);
   }
-  if(!bootstrap||revision===1){
+  if(!bootstrap||change!=='link'){
    const meta=JSON.parse(await readFile(new URL(`resources/${era}-terrain.json`,source)));
    if(meta.layoutId!==snapshot.layoutId||meta.semanticHash!==snapshot.semanticHash)throw Error('Stale HK terrain coordinate frame');
    const bytes=await readFile(new URL('resources/'+meta.file,source));if(hashBytes(bytes)!==meta.sha256||bytes.length!==meta.bytes)throw Error('Corrupt HK terrain resource');
    const path=`assets/cities/hongkong/${era}/${meta.file}`;files.push({...meta,kind:'terrain',path});await emit(new URL('public/'+path,root),bytes);
   }
-  const identity={layoutId:snapshot.layoutId,revision:snapshot.revision,baseHash,patchHash:snapshot.patchHash,compilerVersion:HONGKONG_COMPILER_VERSION,semanticHash:snapshot.semanticHash,files};
+  const identity={layoutId:snapshot.layoutId,revision:snapshot.revision,baseHash:snapshot.baseHash,patchHash:snapshot.patchHash,compilerVersion:HONGKONG_COMPILER_VERSION,semanticHash:snapshot.semanticHash,files};
   const manifest={...identity,sha256:hashBytes(jsonBytes(identity)),tiles:[]};snapshot.manifestHash=manifest.sha256;snapshot.manifestPath=`assets/cities/hongkong/${era}/manifest.json`;
   snapshot.sources=lock.sources.filter(s=>[...snapshot.runways,...snapshot.osm.features,...snapshot.navigation,...snapshot.resources].some(e=>e.sourceId===s.id||e.architecture?.sourceId===s.id||e.geometrySourceId===s.id));
   await emit(new URL(`game/src/airports/data/hongkong-${era}.json`,root),jsonBytes(snapshot));

@@ -10,10 +10,39 @@ const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:tru
 const camera=new THREE.PerspectiveCamera(42,1,.5,30000),controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=false;
 const editions={modern:HONGKONG,'2010':HONGKONG_2010,'modern-v1':HONGKONG_LEGACY,'2010-v1':HONGKONG_2010_LEGACY};
 // WGS84 lon/lat and AMSL metres, independent of each runway tangent frame.
-const shots={overview:[[113.897,22.277,3300],[113.922,22.312,0]],terminal:[[113.922,22.324,550],[113.931,22.314,16]],gate:[[113.9309,22.3142,40],[113.93155,22.31485,8]],satellite:[[113.9281,22.3194,180],[113.9303,22.3173,15]],lantau:[[113.889,22.291,1600],[113.94,22.245,650]],east:[[114.018,22.331,1400],[113.965,22.276,300]],west:[[113.835,22.275,1700],[113.909,22.307,10]]};
+const shots={
+ approach:[[113.864,22.288,410],[113.879,22.279,14]],
+ viaduct:[[113.882,22.284,110],[113.889,22.285,18]],
+ departure:[[113.944,22.322,370],[113.952,22.317,12]],
+ channel:[[113.95,22.308,420],[113.946,22.314,5]],
+ scenic:[[113.929,22.292,120],[113.9325,22.2925,21]],
+ island:[[113.850,22.278,320],[113.843,22.2825,5]],
+ port:[[113.955,22.314,245],[113.9515,22.318,18]],
+ overview:[[113.897,22.277,3300],[113.922,22.312,0]],terminal:[[113.922,22.324,550],[113.931,22.314,16]],gate:[[113.9309,22.3142,40],[113.93155,22.31485,8]],satellite:[[113.9281,22.3194,180],[113.9303,22.3173,15]],lantau:[[113.889,22.291,1600],[113.94,22.245,650]],east:[[114.018,22.331,1400],[113.965,22.276,300]],west:[[113.835,22.275,1700],[113.909,22.307,10]]};
 let active=null,generation=0,scene=null,terrain=null,originalMaterial=null,diagnosticMaterial=null,report={ready:false};
 const vector=(p,airport)=>{const q=airport.project(p[0],p[1]);return new THREE.Vector3(q.x,p[2]-airport.elevationM,q.z);};
-function setShot(){const airport=editions[era.value],p=shots[shot.value];camera.position.copy(vector(p[0],airport));controls.target.copy(vector(p[1],airport));controls.update();draw();}
+// Review camera only. The route follows the southern runway extension in
+// both eras. No simulation state, aircraft controls or replay data are used.
+let pass=null;
+function cancelPass(){if(pass)cancelAnimationFrame(pass.frame);pass=null;}
+function fly(outbound){
+ cancelPass();
+ const airport=editions[era.value],start=performance.now();
+ const [from,to,look]=outbound?
+  [[113.938,22.3091,185],[113.956,22.3149,390],[113.9516,22.318,18]]:
+  [[113.849,22.2804,320],[113.880,22.2904,145],[113.885,22.283,20]];
+ const a=vector(from,airport),b=vector(to,airport);
+ pass={name:outbound?'outbound':'inbound',frame:0};
+ function step(now){
+  const t=Math.min(1,(now-start)/10000);
+  camera.position.lerpVectors(a,b,t);controls.target.copy(vector(look,airport));controls.update();
+  if(t<1)pass.frame=requestAnimationFrame(step);else pass=null;
+ }
+ pass.frame=requestAnimationFrame(step);
+}
+for(const id of ['inbound','outbound'])document.getElementById(id).onclick=()=>fly(id==='outbound');
+controls.addEventListener('start',cancelPass);
+function setShot(){cancelPass();const airport=editions[era.value],p=shots[shot.value];camera.position.copy(vector(p[0],airport));controls.target.copy(vector(p[1],airport));controls.update();draw();}
 function draw(){if(!scene)return;active?.update(camera);renderer.render(scene,camera);}
 function diagnostic(){if(!terrain||!originalMaterial)return;diagnosticMaterial?.dispose();diagnosticMaterial=null;if(mode.value==='lit')terrain.material=originalMaterial;else{diagnosticMaterial=new THREE.MeshBasicMaterial({map:mode.value==='unlit'?originalMaterial.map:null,color:mode.value==='wireframe'?'#d4e8b7':'#ffffff',wireframe:mode.value==='wireframe'});terrain.material=diagnosticMaterial;}draw();}
 function batchGround(){
@@ -33,7 +62,7 @@ async function load(){
 new ResizeObserver(()=>{const r=host.getBoundingClientRect();renderer.setSize(r.width,r.height);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();draw();}).observe(host);
 controls.addEventListener('change',draw);era.addEventListener('change',load);shot.addEventListener('change',setShot);mode.addEventListener('change',diagnostic);
 document.querySelector('#save').addEventListener('click',()=>{draw();renderer.domElement.toBlob(blob=>{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`hongkong-${era.value}-${shot.value}-${mode.value}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});});
-window.__hongkongReview=()=>({...report,shot:shot.value,mode:mode.value,camera:{position:camera.position.toArray(),target:controls.target.toArray(),fov:camera.fov,far:camera.far},calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,resources:performance.getEntriesByType('resource').map(r=>({name:r.name,bytes:r.encodedBodySize,duration:r.duration}))});
+window.__hongkongReview=()=>({...report,pass:pass?.name,shot:shot.value,mode:mode.value,camera:{position:camera.position.toArray(),target:controls.target.toArray(),fov:camera.fov,far:camera.far},calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,resources:performance.getEntriesByType('resource').map(r=>({name:r.name,bytes:r.encodedBodySize,duration:r.duration}))});
 // Read-only pixel rays identify actual scenery behind a visual defect. CSS
 // coordinates are relative to the canvas, with no camera or scene mutation.
 window.__hongkongReviewRay=(x,y)=>{const bounds=renderer.domElement.getBoundingClientRect(),ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(x/bounds.width*2-1,1-y/bounds.height*2),camera);return ray.intersectObjects(scene.children,true).slice(0,8).map(hit=>({name:hit.object.name,parent:hit.object.parent?.name,distance:hit.distance,point:hit.point.toArray(),normal:hit.face?.normal.toArray(),materialColor:hit.object.material?.color?.getHexString(),map:!!hit.object.material?.map}));};

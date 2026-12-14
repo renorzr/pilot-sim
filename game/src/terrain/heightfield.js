@@ -12,6 +12,13 @@ export const coastline=z=>-650+Math.sin(z/1050)*130+Math.sin(z/290)*30;
 export function vertexHeight(x,z,airport){
  if(airportOf(airport).oceanic)return -1;
  if(isRealAirport(airport)){
+  // Grade the underlying grid through the shoreline. The dated sea mask
+  // clips both the mesh and surfaceHeight, including the channel to the port.
+  const link=airportOf(airport).data?.link;
+  if(link){
+   const ap=airportOf(airport),{longitude,latitude}=ap.unproject(x,z);
+   for(const [w,s,e,n,h] of link.grades)if(longitude>=w&&longitude<e&&latitude>=s&&latitude<n)return Math.fround(h-ap.elevationM);
+  }
   if(seaAt(airport,x,z))return Math.fround(-airportOf(airport).elevationM-1);
   const info=airportOf(airport);let outside=Infinity,base=0;
   if(inMountainPatch(x,z,info.id))return Math.fround(mountainSurfaceHeight(x,z));

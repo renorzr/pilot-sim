@@ -12,10 +12,12 @@ const tap=async(code,key=code)=>{await b.key(code,key);await b.key(code,key,'key
 async function select(selector,index){await b.click(selector);await tap('Home');for(let i=0;i<index;i++)await tap('ArrowDown');await tap('Enter');}
 try{
  await b.send('Network.enable');await b.send('Network.setBlockedURLs',{urls:['https://*']});
- for(const[edition,index]of [['modern',0],['2010',1],['modern-v1',2],['2010-v1',3]]){
+ const link=process.argv.includes('--link');
+ const linkViews=['approach','viaduct','departure','channel','scenic','island','port'].map((name,i)=>[name,7+i]);
+ for(const[edition,index]of link?[['modern',0],['2010',1]]:[['modern',0],['2010',1],['modern-v1',2],['2010-v1',3]]){
   if(index)await select('#era',index);
   await b.waitFor(`window.__hongkongReview?.().ready&&window.__hongkongReview().edition===${JSON.stringify(edition)}`,60000);
-  for(const[shot,shotIndex]of [['overview',0],['terminal',1],['gate',2],['satellite',3],['lantau',4],['east',5],['west',6]]){
+  for(const[shot,shotIndex]of link?linkViews:[['overview',0],['terminal',1],['gate',2],['satellite',3],['lantau',4],['east',5],['west',6]]){
    await select('#shot',shotIndex);await b.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');
    const state=await b.evaluate('window.__hongkongReview()');assert.equal(state.shot,shot);assert(state.ready&&!state.error);const path=`${edition}-${shot}.png`;await b.screenshot(`${output}/v2-visual/${path}`);report.samples.push({edition,shot,path,...state});
    if(shot==='lantau'&&!edition.endsWith('v1'))for(const[mode,modeIndex]of [['unlit',1],['wireframe',2]]){await select('#mode',modeIndex);await b.screenshot(`${output}/v2-visual/${edition}-${shot}-${mode}.png`);report.samples.push({edition,shot,path:`${edition}-${shot}-${mode}.png`,...await b.evaluate('window.__hongkongReview()')});}await select('#mode',0);

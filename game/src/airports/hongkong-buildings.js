@@ -1,3 +1,4 @@
+import {linkBuildings} from './hongkong-link.js';
 import {airportOf} from './registry.js';
 import {terrainHeight} from '../terrain/heightfield.js';
 import {hongkongArchitecture,hongkongAirbridge,architectureObstacle} from './hongkong-architecture.js';
@@ -17,7 +18,7 @@ export function hongkongBuildings(value){
  const airport=airportOf(value);if(airport.sceneryFamily!=='hongkong')return[];
  const key=airport.id+':'+airport.data.manifestHash;if(cache.has(key))return cache.get(key);
  if(airport.terrainFrameId){const source=airportOf(airport.terrainFrameId);if(source.data.manifestHash!==airport.data.manifestHash)throw Error('Hong Kong building frame/layout mismatch');const frame=sceneryFrame(source,airport),dy=source.elevationM-airport.elevationM,result=hongkongBuildings(source).map(o=>transformBuilding(o,frame,dy));cache.set(key,result);return result;}
- const result=[];
+ const result=linkBuildings(airport);
  for(const f of airport.data.osm.features){
   if(f.partOf)continue;
   const t=f.tags||{},terminal=['terminal','concourse'].includes(t.aeroway)||t.building==='terminal';
@@ -26,7 +27,7 @@ export function hongkongBuildings(value){
    const parts=hongkongAirbridge(f,airport,parent.baseY),objects=parts.map(p=>architectureObstacle(p,parent));
    if(objects.length){const minX=Math.min(...objects.map(o=>o.minX)),maxX=Math.max(...objects.map(o=>o.maxX)),minZ=Math.min(...objects.map(o=>o.minZ)),maxZ=Math.max(...objects.map(o=>o.maxZ));result.push({...parent,points:f.geometry.map(p=>airport.project(...p)),holes:[],parts,obstacles:objects,minX,maxX,minZ,maxZ,cx:(minX+maxX)/2,cz:(minZ+maxZ)/2,width:maxX-minX,depth:maxZ-minZ,topY:Math.max(...objects.map(o=>o.topY))});}continue;
   }
-  if(!(terminal||t.building||t.aeroway==='hangar')||['construction','roof','no'].includes(t.building)||f.geometry.length<4)continue;
+  if(!(terminal||t.building||t.aeroway==='hangar')||['construction','no'].includes(t.building)||t.building==='roof'&&!airport.data.link?.canopies.includes(Number(f.id.split('/')[1]))||f.geometry.length<4)continue;
   const points=f.geometry.map(p=>airport.project(...p));if(Math.hypot(points[0].x-points.at(-1).x,points[0].z-points.at(-1).z)>1)continue;
   const minX=Math.min(...points.map(p=>p.x)),maxX=Math.max(...points.map(p=>p.x)),minZ=Math.min(...points.map(p=>p.z)),maxZ=Math.max(...points.map(p=>p.z)),cx=(minX+maxX)/2,cz=(minZ+maxZ)/2;
   const baseY=terrainHeight(cx,cz,airport.id),publishedTop=Number.isFinite(f.obstacleElevationFtAMSL),topY=publishedTop?f.obstacleElevationFtAMSL*.3048-airport.elevationM:baseY+Math.min(120,parseFloat(t.height)||Number(t['building:levels'])*3.2||(terminal?30:t.aeroway==='hangar'?24:9)),height=topY-baseY;

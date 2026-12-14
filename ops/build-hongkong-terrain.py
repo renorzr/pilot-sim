@@ -27,7 +27,7 @@ for j in range(c['rows']):
     if (coords[1][0]-coords[0][0])*(coords[2][1]-coords[0][1])-(coords[1][1]-coords[0][1])*(coords[2][0]-coords[0][0])>0:coords.reverse()
     for px,pz in coords:
      u=((q[1]-r[1])*(px-r[0])+(r[0]-q[0])*(pz-r[1]))/den;v=((r[1]-p[1])*(px-r[0])+(p[0]-r[0])*(pz-r[1]))/den;y=u*p[2]+v*q[2]+(1-u-v)*r[2];positions.extend([px,y,pz])
-era=d['layoutId'].split('/')[1];indexed=era.endswith('-v2');indices=None
+era=d['layoutId'].split('/')[1];indexed=not era.endswith('-v1');indices=None
 if indexed:
  quantized=np.rint(np.asarray(positions,dtype='float64').reshape(-1,3)*100).astype('<i4')
  # A heightfield has exactly one elevation for each horizontal vertex. Weld on

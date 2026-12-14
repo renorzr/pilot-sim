@@ -3,13 +3,13 @@ import {convexPart} from './convex-obstacle.js';
 
 export const HONGKONG_ARCHITECTURE_VERSION='hk-architecture/2.4.0';
 const faces=[[0,2,1],[3,4,5],[0,1,4,3],[1,2,5,4],[2,0,3,5]];
-const palette={roof:[.82,.85,.84],glass:[.24,.40,.46],concrete:[.65,.69,.68],frame:[.86,.88,.86],bridge:[.54,.64,.66]};
+const palette={asphalt:[.19,.22,.24],lining:[.025,.035,.04],roof:[.82,.85,.84],glass:[.24,.40,.46],concrete:[.65,.69,.68],frame:[.86,.88,.86],bridge:[.54,.64,.66]};
 export const hongkongMaterialColor=name=>palette[name]||palette.concrete;
 function prism(name,ring,baseY,roofY,material='glass',extra={}){
  const v=[...ring.map(p=>[p.x,baseY,p.z]),...ring.map(p=>[p.x,roofY(p),p.z])];
  return convexPart(name,v,faces,material,{faceMaterials:['concrete','roof',material,material,material],...extra});
 }
-function box(name,cx,cz,width,depth,base,top,angle=0,material='frame',detail=false){
+export function box(name,cx,cz,width,depth,base,top,angle=0,material='frame',detail=false){
  const co=Math.cos(angle),si=Math.sin(angle),p=(x,z,y)=>[cx+x*co-z*si,y,cz+x*si+z*co],v=[];
  for(const y of [base,top])for(const[x,z]of [[-width/2,-depth/2],[width/2,-depth/2],[width/2,depth/2],[-width/2,depth/2]])v.push(p(x,z,y));
  return convexPart(name,v,[[0,3,2,1],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]],material,{detail});
@@ -27,6 +27,7 @@ function roofParts(object,spec){
   const u=(p.z-object.minZ)/(object.depth||1);
   const fall=spec.profile==='wing-wave'?.72+.28*(1-u):1;
   let distance=Infinity;for(const r of [ring,...holes])for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length],dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.z-a.z)*dz)/(dx*dx+dz*dz||1)));distance=Math.min(distance,Math.hypot(p.x-a.x-dx*t,p.z-a.z-dz*t));}
+  if(spec.profile==='port-wave')return eave+rise*(.5+.5*Math.cos((p.z-object.minZ)/bay*2*Math.PI));
   const arch=Math.sin(Math.PI/2*Math.min(1,distance/18)),wave=.8+.2*Math.cos((p.z-object.minZ)/bay*Math.PI*2);
   return eave+rise*fall*arch*wave;
  };
@@ -47,9 +48,31 @@ function roofParts(object,spec){
  return parts;
 }
 export function hongkongArchitecture(object,feature,airport){
+ if(feature.tags.building==='roof'&&airport.data.link?.canopies.includes(Number(feature.id.split('/')[1]))){
+  const ring=object.points.slice(0,-1),base=object.baseY;
+  const triangles=ShapeUtils.triangulateShape(ring.map(p=>new Vector2(p.x,p.z)),[]);
+  const parts=triangles.map((t,i)=>prism(object.id+'/canopy/'+i,t.map(k=>ring[k]),base+7,()=>base+8,'frame'));
+  for(const [i,a] of ring.entries()){
+   const b=ring[(i+1)%ring.length],n=Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/22);
+   for(let j=0;j<n;j++)parts.push(box(object.id+'/support/'+i+'/'+j,a.x+(b.x-a.x)*j/n,a.z+(b.z-a.z)*j/n,1,1,base,base+7));
+  }
+  // Four adjoining OSM roof strips have the same short first edge.
+  // Extend the inspection lanes perpendicular to the long roof axis.
+  if(ring.length===6){
+   const [a,b,,,c]=ring,angle=Math.atan2(b.z-a.z,b.x-a.x);
+   const x=(a.x+ring[3].x)/2,z=(a.z+ring[3].z)/2,w=Math.hypot(c.x-a.x,c.z-a.z);
+   parts.push(box(object.id+'/plaza',x,z,114,w,base-.3,base+.12,angle,'asphalt'));
+   for(let i=-6;i<=6;i++){
+    const t=i*w/14,px=x-t*Math.sin(angle),pz=z+t*Math.cos(angle);
+    parts.push(box(object.id+'/island/'+i,px,pz,38,1.2,base,base+.48,angle,'concrete'));
+    parts.push(box(object.id+'/booth/'+i,px,pz,4,1.8,base+.45,base+3.5,angle,'glass'));
+   }
+  }
+  return parts;
+ }
  const spec=feature.architecture;if(!spec)return null;
  if(!['hk-roof-v2','hk-tower-v2','hk-bridge-v2'].includes(spec.generator))throw Error('Unsupported Hong Kong building generator');
- if(['wing-wave','barrel'].includes(spec.profile))return roofParts(object,spec);
+ if(['wing-wave','barrel','port-wave'].includes(spec.profile))return roofParts(object,spec);
  if(spec.profile==='skybridge'){
   const ring=object.points.slice(0,-1),tri=ShapeUtils.triangulateShape(ring.map(p=>new Vector2(p.x,p.z)),[]),base=object.baseY+spec.baseAboveGroundM;
   return tri.map((t,i)=>prism(object.id+'/deck/'+i,t.map(i=>ring[i]),base,()=>base+spec.heightM,'bridge'));

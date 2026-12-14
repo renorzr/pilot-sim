@@ -180,7 +180,7 @@ physical taxi/parking check. The ordinary labelled cut moves directly to the
 stand and is recorded as a cut, not manual parking evidence.
 # Revision 2
 
-New ordinary and 2010 flights select `modern-v2` and `2010-v2`. Airport,
+Revision 2 introduced `modern-v2` and `2010-v2`. Airport,
 mission and achievement keys are unchanged. The four full snapshots remain
 available; old recorded v1 identities resolve to separate legacy airport frames,
 including their original terrain, ground graphs and navigation. Unknown hashes
@@ -274,3 +274,45 @@ contact and removal of terrain faces. Missing-image land retains its HGT shape
 and uses a height-dependent neutral vegetation albedo, an estimated backdrop,
 not invented satellite imagery. Counts are in source-lock.json shoreDiagnostics.
 The southern offshore regression controls are checked in all ten runway frames.
+
+## Modern v3 — Hong Kong Link Road and Hong Kong Port
+
+New ordinary flights select `vhhh/modern-v3`. CX780 remains on `vhhh/2010-v2`
+and historical 07L. Recordings tagged with modern v2 use `hongkong-legacy-v2`
+and its own ground routes. No modern scenery supplement is applied to 2010.
+
+* [Highways Department alignment](https://www.hyd.gov.hk/en/our_projects/road_projects/hzmb_projects/6787th/index.html)
+  and [section lengths](https://www.hyd.gov.hk/en/information_corner/hyd_factsheets/doc/e_HZMB%20.pdf)
+  distinguish the 9.4 km viaduct, 1 km Scenic Hill tunnel and 1.6 km east-coast
+  road. The dual carriageways, bridge tags, tunnel endpoints and port roads
+  are WGS84 way coordinates from the locked Geofabrik HK extract, © OpenStreetMap
+  contributors, ODbL 1.0. Building outlines come from the same v2 database.
+  The [port facilities](https://www.hzmb.gov.hk/en/hkbcf.html) guide the
+  wave profile of way 536254041 and clearance canopy modelling.
+* [CAD VHHH AD 2.23.5, amendment 12/26](https://www.ais.gov.hk/eaip_20261126/2026-11-26-000000/pdf/VH-amdt.pdf#page=66)
+  identifies artificial island A at 22°16′57″N 113°50′31″E. The short approach
+  outside the HK extract, portal offset and rounded outline within the Landsat
+  footprint are estimates. The submerged main crossing west of A and the
+  buried Scenic Hill alignment have no exposed spans or tunnel interiors.
+* The locked v2 sea polygon contains three disconnected strips of classified
+  land directly below the sea viaduct (holes 187, 191, 194). V3 restores water
+  there and refines island A (hole 195). Estimated grading in metres AMSL
+  covers island A (5), the port and east road (6) and the west portal cut (18).
+  Grade the 125 m grid before vector clipping so shoreline triangles and contact
+  use the same elevations. Deck profiles (approximately 5–28 m AMSL), widths,
+  portal and roof heights, ramp grades, 75 m typical pier pitch and the exact
+  station of the 180 m Sha Lo Wan span are visual estimates. The renderer
+  and obstacle index share the same convex parts in the selected runway frame.
+
+Run `python ops/extract-hongkong-link.py PATH_TO_PINNED_PBF` with osmium 4.4.0
+to reproduce the supplement. The compiler checks the parent semantic hash and
+supplement SHA-256 in `source-lock.json.revisions.v3`. To regenerate the v3 mesh
+use `node ops/compile-hongkong-layouts.mjs --bootstrap`, then
+`node ops/qa/run.mjs run -- node ops/build-hongkong-terrain.mjs --modern-only`,
+then compile without bootstrap and run `node ops/build-hongkong-ground.mjs`.
+The public v3 airport.json includes the derived roads and controls.
+
+Use the seven link views or the two 07R camera passes in hongkong-review.html.
+These are exterior scenery inspections independent of the aircraft simulation.
+The same geographic views are available in 2010. For CDP captures pass the
+local site URL followed by `--link` to ops/check-hongkong-scenery-ui.mjs.

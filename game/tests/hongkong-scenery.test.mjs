@@ -12,14 +12,14 @@ import {terrainHeight,surfaceHeight} from '../src/terrain/heightfield.js';
 import {FlightRecording} from '../src/replay/flight-recording.js';
 import {createFlight,restoreCheckpoint} from '../src/flight.js';
 
-test('v2 is selected for new flights, stable achievement IDs survive and old manifests resolve to retained worlds',()=>{
+test('Current layout is selected for new flights, stable achievement IDs survive and old manifests resolve to retained worlds',()=>{
  for(const[active,legacy]of [[HONGKONG,HONGKONG_LEGACY],[HONGKONG_2010,HONGKONG_2010_LEGACY]]){
-  assert(active.data.layoutId.endsWith('-v2'));assert(legacy.data.layoutId.endsWith('-v1'));
+  assert(active.data.layoutId===(active===HONGKONG?'vhhh/modern-v3':'vhhh/2010-v2'));assert(legacy.data.layoutId.endsWith('-v1'));
   const pinned=layoutIdentity(legacy);pinned.runwayFrame=legacy.recordedFrameId;
   const old={airportId:legacy.recordedFrameId,airportLayout:pinned};assert.equal(airportOf(old),legacy);
   assert.equal(migrateHongkongFrame(structuredClone(old)).airportId,legacy.id);
   const state=createFlight(null,{levelId:active===HONGKONG?'hongkong-landing':'history-cx780'});
-  assert.equal(state.airportLayout.layoutId,active.data.layoutId);assert.equal(runwayOf(state).id,active.runway.id);assert.equal(state.airportLayout.revision,2);
+  assert.equal(state.airportLayout.layoutId,active.data.layoutId);assert.equal(runwayOf(state).id,active.runway.id);assert.equal(state.airportLayout.revision,active===HONGKONG?3:2);
   state.airportId=old.airportId;state.airportLayout=old.airportLayout;state.checkpoint=structuredClone({...state,checkpoint:undefined});
   assert.equal(restoreCheckpoint(state).airportId,legacy.id);
   const recording=new FlightRecording();recording.observe(state);const sample=recording.sample(0,state.time);assert.equal(sample.airportId,legacy.id);assert.equal(sample.airportLayout.manifestHash,legacy.data.manifestHash);
@@ -125,4 +125,75 @@ test('the reported T1-to-Lantau low-angle view is covered by accepted land and c
  g.setAttribute('position',new THREE.BufferAttribute(decoded.positions,3));g.setIndex(new THREE.BufferAttribute(decoded.index,1));const mesh=new THREE.Mesh(g,new THREE.MeshBasicMaterial());mesh.updateMatrixWorld();
  const camera=new THREE.PerspectiveCamera(42,1265/729.6,.5,90000);camera.position.set(-2108.3970460548608,541.7704,-3194.61201168811);camera.lookAt(-752.2552927628147,7.7704,-3703.8763269795236);camera.updateMatrixWorld();
  try{for(const[x,y]of [[550,150],[550,200],[450,170]]){const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(x/1265*2-1,1-(y-71)/729.6*2),camera);assert(ray.intersectObject(mesh).length,`${x},${y}: reported sky hole`);}}finally{g.dispose();mesh.material.dispose();}
+});
+
+test('HKLR spans, piers, portals and port roofs share solid geometry across frames',()=>{
+ const buildings=hongkongBuildings(HONGKONG);
+ const road=buildings.find(b=>b.id==='hzmb/way/572611768');
+ assert(road.parts.filter(p=>p.name.includes('/pier/')).length>100);
+ const pier=road.obstacles.find(o=>o.id.endsWith('/pier/38'));
+ const deck=road.obstacles.find(o=>o.id.endsWith('/1/deck'));
+ const portal=buildings.find(b=>b.id==='hzmb/way/293134835');
+ assert(!portal.parts.some(p=>p.name.includes('/deck')));
+ const roof=buildings.find(b=>b.id==='way/536254041');
+ const roofHeights=roof.obstacles.filter(o=>o.id.includes('/roof/')).map(o=>o.topY);
+ assert(Math.max(...roofHeights)-Math.min(...roofHeights)>4);
+ const frame=airportOf('hongkong@25R');
+ for(const o of [deck,pier,portal.obstacles.find(o=>o.id.endsWith('/south/lintel')),
+                 buildings.find(b=>b.id==='way/555092071').obstacles[0],roof.obstacles[0]]){
+  const p=o.part.vertices.reduce((q,[x,y,z],i,v)=>({x:q.x+x/v.length,y:q.y+y/v.length,z:q.z+z/v.length}),{x:0,y:0,z:0});
+  const geo=HONGKONG.unproject(p.x,p.z);
+  for(const ap of [HONGKONG,frame]){
+   const from={...ap.project(geo.longitude,geo.latitude),y:p.y+HONGKONG.elevationM-ap.elevationM,airportId:ap.id,yaw:0,roll:0,pitch:0,aircraft:{model:'a320'}};
+   const to={...from,y:from.y+.01};
+   assert.equal(cityRay(from,to,ap)?.obstacle.id,o.id);
+   assert(sweptCityContact({...from,y:from.y+20},to));
+  }
+ }
+ const a=road.points[0],b=road.points[1],d=Math.hypot(b.x-a.x,b.z-a.z);
+ const under=s=>({x:a.x+s*(b.x-a.x)/d,z:a.z+s*(b.z-a.z)/d,y:5-HONGKONG.elevationM});
+ assert.equal(cityRay(under(50),under(95),HONGKONG),null);
+ assert.equal(cityRay(under(20),under(50),HONGKONG)?.obstacle.id,pier.id);
+ assert.equal(cityRay(under(10),{...under(10),y:40},HONGKONG)?.obstacle.id,deck.id);
+});
+
+test('HKLR grading respects seawater, historical reclamation and modern v2 replay',()=>{
+ const pinned={...layoutIdentity(airportOf('hongkong-legacy-v2@25R')),runwayFrame:'hongkong@25R'};
+ const prior=migrateHongkongFrame({airportId:'hongkong@25R',airportLayout:pinned});
+ assert.equal(prior.airportId,'hongkong-legacy-v2@25R');
+ for(const ap of [airportOf(prior),HONGKONG_2010])assert(!hongkongBuildings(ap).some(o=>o.id.startsWith('hzmb/')));
+ for(const [lon,lat,h] of [[113.951,22.318,6],[113.955,22.317,6],[113.843,22.2825,5],[113.833,22.2825,0]]){
+  for(const ap of [HONGKONG,HONGKONG_2010]){
+   const {x,z}=ap.project(lon,lat),expected=ap===HONGKONG?h:0;
+   assert.equal(seaAt(ap,x,z),!expected);
+   assert(Math.abs(surfaceHeight(x,z,ap)+ap.elevationM-expected)<.02);
+   if(!expected)assert.equal(cityRay({x,z,y:80},{x,z,y:-10},ap),null);
+  }
+ }
+});
+
+test('HKLR deck centres clear the clipped terrain through both approaches and all portal joints',async()=>{
+ const ap=HONGKONG,manifest=JSON.parse(await readFile(new URL('../../public/'+ap.data.manifestPath,import.meta.url)));
+ const record=manifest.files.find(f=>f.kind==='terrain'),packed=gunzipSync(await readFile(new URL('../../public/'+record.path,import.meta.url)));
+ const decoded=decodeHongkongTerrain(packed.buffer.slice(packed.byteOffset,packed.byteOffset+packed.byteLength),record);
+ const mesh=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));
+ mesh.geometry.setAttribute('position',new THREE.BufferAttribute(decoded.positions,3));mesh.geometry.setIndex(new THREE.BufferAttribute(decoded.index,1));
+ try{
+  for(const p of [[113.888,22.2848],[113.8905,22.2864],[113.93243,22.29266],[113.942,22.312],[113.951,22.318],[113.843,22.2825]]){
+   const {x,z}=ap.project(...p),ray=new THREE.Raycaster(new THREE.Vector3(x,150,z),new THREE.Vector3(0,-1,0));
+   const hit=ray.intersectObject(mesh)[0];
+   assert.equal(!!hit,!seaAt(ap,x,z));
+   if(hit)assert(Math.abs(hit.point.y-surfaceHeight(x,z,ap))<.03);
+   if(p[0]<113.90&&p[0]>113.88)assert(!hit,'Open water beneath viaduct');
+  }
+ }finally{mesh.geometry.dispose();mesh.material.dispose();}
+ for(const road of hongkongBuildings(ap).filter(o=>o.id.startsWith('hzmb/'))){
+  for(const part of road.parts.filter(p=>p.name.endsWith('/deck'))){
+   const [a,b,c,d]=part.vertices.slice(4);
+   for(const t of [0,.5,1]){
+    const [x,y,z]=a.map((v,i)=>((v+b[i])*(1-t)+(c[i]+d[i])*t)/2);
+    assert(y>surfaceHeight(x,z,ap),part.name);
+   }
+  }
+ }
 });

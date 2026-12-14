@@ -4,7 +4,7 @@ import {runwayOf} from '../airports/registry.js';
 import {centerControls} from '../sim/controls.js';
 import {repeatRadio} from '../comms/radio.js';
 import {navigationTurnGrace} from './navigation-turns.js';
-import {pathSolution,lineSolution} from './navigation-path.js';
+import {pathSolution,lineSolution,legOrigin} from './navigation-path.js';
 
 export const ROUTE_LIMITS=Object.freeze([
  Object.freeze({distance:4000,seconds:120}),
@@ -28,7 +28,7 @@ export function navigationLegDistance(s,r,allowPrevious=false){
   }
   return solution.pathDistance;
  }
- const b=r.points[r.index],a=r.index?r.points[r.index-1]:r.origin;
+ const b=r.points[r.index],a=legOrigin(r);
  let distance=segmentDistance(s,a,b);
  // A switch near a waypoint leaves a legitimate fly-by turn on the old leg.
  if(allowPrevious&&r.index>0){const before=r.index>1?r.points[r.index-2]:r.origin;distance=Math.min(distance,segmentDistance(s,before,a));}
@@ -45,7 +45,7 @@ export function routeProtectionDistance(s,p=s.routeProtection){
  }
  const r=s.route?.active?s.route:s.airline.navigation;
  if(r?.kind==='enroute')return{key:`${s.airportId}:enroute:${r.holding?'hold':'route'}`,distance:Math.abs(r.crossTrack)};
- const key=r?.active?`${s.airportId}:return:${s.mission?.goAroundCount||0}:${r.index}`:r&&!r.complete?`${s.airportId}:${r.kind}:${r.index}`:`${s.airportId}:final`;
+ const key=r?.active?`${s.airportId}:return:${s.mission?.goAroundCount||0}:${r.index}`:r&&!r.complete?`${s.airportId}:${r.kind}:${r.index}:${s.airline.approachClearance?.revision??0}`:`${s.airportId}:final`;
  const turn=!!r?.transition;
  if(r&&(r.active||!r.complete))return{key,distance:navigationLegDistance(s,r,turn)};
  return{key,distance:segmentDistance(s,{x:0,z:22000},{x:0,z:-runwayOf(s).length})};

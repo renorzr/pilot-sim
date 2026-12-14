@@ -1,5 +1,5 @@
 // Charted initial departures; terrain-checked synthetic arrival routing.
-import {airportOf,runwayOf} from '../airports/registry.js';
+import {airportBaseId,airportOf,runwayOf} from '../airports/registry.js';
 import {terrainHeight} from '../terrain/heightfield.js';
 import {FT,RAD,KT,clamp,wrap} from '../sim/constants.js';
 import {initialDeparture} from './departure-procedures.js';
@@ -8,7 +8,7 @@ import {altitudeMSLFt} from '../sim/altitude.js';
 import {lateralPerformance} from '../sim/lateral-guidance.js';
 import {navigationTurn} from './navigation-turns.js';
 import {syntheticArrivalPath} from './navigation-arrival.js';
-import {pathSolution,activateLeg,observePath,navigationEvent,sweptGate} from './navigation-path.js';
+import {pathSolution,activateLeg,observePath,navigationEvent,sweptGate,legOrigin} from './navigation-path.js';
 
 export function cityBearing(from,to){
  const a=airportOf(from).data.airport,b=airportOf(to).data.airport,p=a.latitude*RAD,q=b.latitude*RAD,d=(b.longitude-a.longitude)*RAD;
@@ -62,7 +62,7 @@ export function departureNavigation(origin,destination){
   complete:false,crossTrack:0,visited:[],captures:[],endPassed:false,points};
 }
 
-export const airlineLegStart=n=>n.index?n.points[n.index-1]:n.origin;
+export const airlineLegStart=legOrigin;
 export const airportAltitude=altitudeMSLFt;
 export function departureTurnLead(s,n=s.airline.navigation){
  return navigationTurn(s,n)?.lead??0;
@@ -81,11 +81,11 @@ export function departureInstruction(s){
  const b=n.points[n.index],heading=b.headingMag===undefined?'':`航向 ${Math.round(b.headingMag)}°M · `;
  return `${b.name} · ${heading}${departureConstraintText(b)}`;
 }
-export function arrivalNavigation(origin,destination,{entry=null,aircraft=null}={}){
+export function arrivalNavigation(origin,destination,{entry=null,aircraft=null,joinDistance=18500,performance={}}={}){
  // Model-aware tangent arcs also avoid the widebody near-coincident-fix
  // dogleg without deleting fixes from a separate legacy arrival polygon.
  const radial=entry?(runwayOf(destination).heading+180-Math.atan2(entry.x,entry.z)/RAD+360)%360:cityBearing(destination,origin),angle=entry?Math.atan2(entry.x,entry.z):wrap((180-(radial-runwayOf(destination).heading))*RAD);
- const start=entry?{x:entry.x,z:entry.z}:{...polar(angle,28000)},entryHeading=entry?.yaw??wrap((radial+180-runwayOf(destination).heading)*RAD),planned=syntheticArrivalPath(start,{x:0,z:18500},{heading:entryHeading,endHeading:0,aircraft,altitude:entry?.altitude??5000}),points=planned.points;
+ const start=entry?{x:entry.x,z:entry.z}:{...polar(angle,28000)},entryHeading=entry?.yaw??wrap((radial+180-runwayOf(destination).heading)*RAD),planned=syntheticArrivalPath(start,{x:0,z:joinDistance},{heading:entryHeading,endHeading:0,aircraft,altitude:entry?.altitude??5000,...performance}),points=planned.points;
  // Work backwards: retain room to descend at a modest 3-degree game slope.
  const lastPoint=points.at(-1),lastFloor=lastPoint.arc?Math.max(...lastPoint.arc.path.slice(1).map((q,j)=>terrainFloor(destination,lastPoint.arc.path[j],q))):terrainFloor(destination,points.at(-2)||start,lastPoint);
  let next={...lastPoint,alt:Math.max(3000,lastFloor)};lastPoint.alt=next.alt;
@@ -93,9 +93,67 @@ export function arrivalNavigation(origin,destination,{entry=null,aircraft=null}=
  const altitude=Math.max(points[0].alt,terrainFloor(destination,start,points[0]));
  // Keep terrain clearance until the next leg; later legs descend gradually.
  points.forEach((p,i)=>{if(i<points.length-1)p.alt=Math.max(p.alt,terrainFloor(destination,p,points[i+1]));});
- return{kind:'arrival',pathPerformance:planned.performance,index:0,origin:{...start,...(entry?{alt:entry.altitude}:{})},course:(radial+180)%360,radial,altitude,elevationFt:airportOf(destination).elevationM*FT,complete:false,crossTrack:0,points,
+ return{kind:'arrival',joinDistance,pathPerformance:planned.performance,index:0,origin:{...start,...(entry?{alt:entry.altitude}:{})},course:(radial+180)%360,radial,altitude,elevationFt:airportOf(destination).elevationM*FT,complete:false,crossTrack:0,points,
   entry:{...start,yaw:entry?.yaw??wrap((radial+180-runwayOf(destination).heading)*RAD),altitude:entry?.altitude??altitude}};
 }
+const clearanceDistances={short:14500,standard:18500,extended:24500};
+const clearanceSpeed=220;
+
+function planArrivalClearance(s,type){
+ const a=s.airline,n=a.navigation,joinDistance=clearanceDistances[type];
+ const altitude=(s.y-runwayOf(s).ground)*FT,roll=lateralPerformance(s);
+ if(roll.bank<8*RAD||Math.abs(s.roll)>25*RAD||s.airData.groundSpeed<45||Math.hypot(s.airData.wind.x,s.airData.wind.z)>30)
+  return {reason:'当前风或转弯能力不足'};
+ const performance={airspeed:s.airData.horizontal,windSpeed:Math.max(12,Math.hypot(s.airData.wind.x,s.airData.wind.z)),bank:Math.min(18*RAD,roll.bank*.8),rollRate:roll.rollRate};
+ const entry={x:s.x,z:s.z,yaw:s.airData.groundTrack,altitude};
+ const plan=arrivalNavigation(a.origin,a.destination,{entry,aircraft:s.aircraft,joinDistance,performance});
+ const final=plan.points.at(-1),floor=Math.max(plan.altitude,...plan.points.map(p=>p.alt));
+ // Require clearance at the initial turn and a feasible profile all the way to
+ // the join. The synthetic floor includes the existing corridor margin.
+ if(s.atc?.terrainFloorFt||altitude<floor-100||
+    terrainFloor(a.destination,final,{x:0,z:Math.min(joinDistance,6500)})>final.alt)
+  return {reason:'地形或许可高度余量不足'};
+ const distance=plan.pathPerformance.length+joinDistance;
+ if(type==='short'){
+  const current=pathSolution(s,n);
+  const remaining=(1-clamp(current.along,0,1))*current.length+n.points.slice(n.index+1).reduce((sum,p,i)=>{
+   const prior=n.points[n.index+i];
+   return sum+(p.arc?p.arc.angle*p.arc.radius:Math.hypot(p.x-prior.x,p.z-prior.z));
+  },n.joinDistance??18500);
+  if(distance+1000>=remaining||
+     plan.pathPerformance.length<s.airData.groundSpeed*Math.max(8,(s.speed*KT-clearanceSpeed)/.6)||
+     Math.abs(s.roll)>12*RAD||s.speed*KT>clearanceSpeed+30)
+   return {reason:'当前速度或转弯空间不足以缩短进近'};
+ }else if(type==='extended'&&distance<Math.max(0,s.z)+4000)return {reason:'延长航迹余量不足'};
+ if(n.transition||n.runtime?.recovery||n.points.slice(n.visited?.length??0).some(p=>!p.simulated||p.id||p.minMSL!=null||p.maxMSL!=null||p.speedLimit!=null||p.flyOver))
+  return {reason:'须先完成当前转弯或强制航点'};
+ return {plan,distance};
+}
+
+export function offerArrivalClearance(s){
+ const a=s.airline,n=a?.navigation;
+ if(n?.kind!=='arrival'||a.approachClearance||airportBaseId(a.origin)!=='hongqiao'||airportBaseId(a.destination)!=='pudong'||runwayOf(s).id!=='16L')return;
+ a.approachClearance={status:'offered',joinDistance:clearanceDistances.short,altitude:3000,speedLimit:clearanceSpeed,runway:runwayOf(s).id,revision:0};
+}
+
+export function changeArrivalClearance(s,type){
+ const a=s.airline,n=a?.navigation,c=a?.approachClearance;
+ if(!c||n.kind!=='arrival'||s.result||s.goAround||s.landed||s.route?.active||!['arrival','approach'].includes(a.phase))return false;
+ if(type==='standard'&&c.status==='offered'){c.status='standard';c.reason=null;navigationEvent(s,n,'clearance',{clearance:'standard-arrival-retained'});return true;}
+ if(type==='short'?c.status!=='offered'||a.phase!=='arrival':type!=='extended'||c.status==='extended')return false;
+ const {plan,distance,reason}=planArrivalClearance(s,type);
+ if(reason){c.reason=reason;return false;}
+ const index=n.visited?.length??0;
+ n.points.splice(index,n.points.length-index,...plan.points);
+ n.index=index;n.reclearanceOrigin={index,...plan.origin};n.altitude=plan.altitude;n.joinDistance=plan.joinDistance;n.pathPerformance=plan.pathPerformance;
+ n.complete=false;n.crossTrack=0;
+ delete n.runtime;delete n.solution;delete n.transition;delete n.unflyable;
+ Object.assign(c,{status:type,revision:c.revision+1,reason:null,distance,joinDistance:plan.joinDistance,altitude:plan.points.at(-1).alt});
+ navigationEvent(s,n,'clearance',{clearance:'simulated-'+type+'-arrival',joinDistance:c.joinDistance,distance,altitude:c.altitude,speedLimit:c.speedLimit});
+ activateLeg(s,n);s.selectedAltitude=plan.altitude;a.phase='arrival';s.mode='enroute';
+ return true;
+}
+
 export const airlineNavigationActive=s=>!!s.airline?.navigation&&!s.airline.navigation.complete&&!s.goAround&&!s.route?.active&&!s.landed;
 export function airlineTarget(s){
  if(!airlineNavigationActive(s))return null;
@@ -107,7 +165,7 @@ function recordPass(s,n,b,gate,type){
  const speedLimit=b.speedLimit??(n.kind==='departure'?n.speedLimit:null),inLimits=(b.minMSL===undefined||msl>=b.minMSL-CROSSING_TOLERANCE_FT)&&(b.maxMSL===undefined||msl<=b.maxMSL+CROSSING_TOLERANCE_FT)&&(!speedLimit||speedKt<=speedLimit+10);
  if(!inLimits){
   n.restrictionMissed={point:b.id||b.name,altitudeMSL:msl,minMSL:b.minMSL,maxMSL:b.maxMSL,speedKt,speedLimit};
-  s.result={success:false,levelCleared:false,title:'未满足离场过点限制',detail:`${b.id||b.name} · ${departureConstraintText(b)} · 实际海拔 ${Math.round(msl)} ft${speedLimit?` · ${Math.round(speedKt)} kt / ${speedLimit} kt`:''}`};return false;
+  s.result={success:false,levelCleared:false,title:n.kind==='departure'?'未满足离场过点限制':'未满足到港过点限制',detail:`${b.id||b.name} · ${departureConstraintText(b)} · 实际海拔 ${Math.round(msl)} ft${speedLimit?` · ${Math.round(speedKt)} kt / ${speedLimit} kt`:''}`};return false;
  }
  if(n.visited.length!==n.index||!n.visited.every((value,i)=>value===i)||n.visited.includes(n.index))return false;
  const capture={index:n.index,id:b.id||b.kind||b.name,time:s.time,x:gate?.x??s.x,z:gate?.z??s.z,altitudeMSL:msl,speedKt,speedLimit,flyBy:type==='fly-by',type,clearanceSource:n.runtime.directToFix?'simulated-direct':n.simulatedGuidance?'simulated-intercept':'procedure'};
@@ -167,7 +225,11 @@ export function advanceNavigationPath(s,n,dt=.01){
  const a=t.a,endTangent=b.arc?b.arc.outbound:t.tangent,gateStart=b.arc?{x:b.x-Math.sin(endTangent)*1000,z:b.z+Math.cos(endTangent)*1000}:a,gate=t.headingMode?null:sweptGate(previous,current,gateStart,b,b.flyOver?350:500);
  // The gate is assessed even if capture was never established: restrictions
  // cannot disappear merely because the pilot crossed an uncaptured leg.
+ const rejoiningFinal=last&&n.kind==='arrival'&&n.visited.at(-1)===n.index;
  if(gate&&ordered&&!recordPass(s,n,b,gate,b.flyOver?'fly-over':'forward-gate')){save();return null;}
+ if(gate&&last&&n.kind==='arrival'&&(ordered||rejoiningFinal)&&(Math.abs(wrap(s.airData.groundTrack))>30*RAD||Math.abs(s.x)>1200)){
+  recoverMandatoryLeg(s,n,r,b,endTangent,'final-entry-not-aligned');save();return null;
+ }
  let passed=!!gate&&n.visited.includes(n.index);
  if(t.headingMode){
   const terminated=b.kind==='altitude'?airportAltitude(s)>=b.altitudeMSL&&-s.z>=runwayOf(s).length:t.along>=1;
@@ -175,7 +237,7 @@ export function advanceNavigationPath(s,n,dt=.01){
    if(b.kind==='altitude'&&passed){b.x=s.x;b.z=s.z;b.observed=true;const following=n.points[n.index+1];if(following?.kind==='vector'){const angle=(following.headingTrue-runwayOf(s).heading)*RAD;following.x=s.x+Math.sin(angle)*following.distance;following.z=s.z-Math.cos(angle)*following.distance;}}
   }
  }
- if(!passed&&ordered&&!t.headingMode&&t.along>1+Math.max(30,(s.airData.groundSpeed||100)*.2)/Math.max(t.length,1)&&!r.recovery){
+ if(!passed&&(ordered||rejoiningFinal)&&!t.headingMode&&t.along>1+Math.max(30,(s.airData.groundSpeed||100)*.2)/Math.max(t.length,1)&&!r.recovery){
   recoverMandatoryLeg(s,n,r,b,b.arc?.outbound??t.tangent,'missed-forward-gate');save();return null;
  }
  if(!passed&&!last&&ordered&&!t.headingMode&&!b.flyOver&&!b.arc&&!n.points[n.index+1]?.arc){
@@ -192,7 +254,6 @@ export function advanceNavigationPath(s,n,dt=.01){
  n.legPassed=true;
  if(last){
   if(n.kind==='departure'){n.endPassed=true;n.endPassedAt=s.time;return 'departure-end';}
-  if(Math.abs(wrap(s.airData.groundTrack))>30*RAD||Math.abs(s.x)>1200){recoverMandatoryLeg(s,n,r,b,endTangent,'final-entry-not-aligned');return null;}
   n.complete=true;return 'arrival-final';
  }
  // A fly-over or an infeasible fly-by first passes its real gate, then gets a

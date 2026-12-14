@@ -1,7 +1,7 @@
 import { writeFile } from 'node:fs/promises';
 import {batchOutput, projectRoot} from './qa/run.mjs';
 const CDP_ENDPOINT=process.env.PILOT_CDP_URL||'http://127.0.0.1:19333';
-export async function connect(url='http://127.0.0.1:18083/', width=1586, height=992,existingTarget=null) {
+export async function connect(url='http://127.0.0.1:18083/', width=1586, height=992,existingTarget=null,deviceScaleFactor=1) {
  const target=existingTarget?(await(await fetch(CDP_ENDPOINT+'/json/list')).json()).find(t=>t.id===existingTarget):await (await fetch(CDP_ENDPOINT+'/json/new?about:blank',{method:'PUT'})).json();if(!target)throw new Error('Browser target missing');
  const ws=new WebSocket(target.webSocketDebuggerUrl), pending=new Map(), events=[];let id=0;
  await new Promise((resolve,reject)=>{ws.onopen=resolve;ws.onerror=reject;});
@@ -11,7 +11,7 @@ export async function connect(url='http://127.0.0.1:18083/', width=1586, height=
  await send('Page.enable');await send('Runtime.enable');await send('Log.enable');
  await send('Page.bringToFront');
  await send('Emulation.setFocusEmulationEnabled',{enabled:true});
- await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+ if(deviceScaleFactor!==null)await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor,mobile:false});
  if(!existingTarget)await send('Page.navigate',{url});
  return {send,evaluate,events,target,
   async waitFor(expression,timeout=20000){const end=Date.now()+timeout;while(Date.now()<end){try{if(await evaluate(expression))return;}catch{}await new Promise(r=>setTimeout(r,200));}throw new Error('Browser condition timed out: '+expression);},

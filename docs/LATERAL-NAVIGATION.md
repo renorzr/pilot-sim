@@ -103,3 +103,35 @@ physical step as NDJSON, including clearance, heading/track, actual pose,
 MSL/IAS, signed error/progress, bank command, passage evidence and monitor timers.
 The companion summary contains all mode/leg switches; `07` supplies the default
 runway comparison. These traces use the ordinary control-only numerical pilot.
+
+## Arrival clearances and ILS
+
+Hongqiao to Pudong 16L offers a simulated short approach joining final at
+14.5 km. Keep the standard path or request longer vectors to a 24.5 km join.
+The offer is rechecked on selection using the actual position, ground track,
+speed, wind, roll capability and terrain corridor. The short route must save
+distance to the threshold compared with the remaining cleared route.
+Clearance changes retain flown waypoint evidence. A pending mandatory fix,
+in-progress transition, or active navigation recovery can defer a change.
+A new clearance anchors its first leg at the observed aircraft position.
+After receiving the short route, a high-side G/S indication calls for an
+extension or go-around if the approach cannot be stabilized.
+
+APPR arms capture while retaining the cleared NAV or selected HDG and
+altitude. LOC checks the actual ground track and available turning space.
+G/S requires an established LOC and low-side convergence within descent
+capability. The two modes have independent capture and tracking timers.
+The landing checklist and actual configuration, speed and path are evaluated
+independently at 1,000 and 500 ft. A go-around archives the previous attempt,
+then uses the flown climb and terrain-checked return before a new assessment.
+
+The full ILS lesson offers standard, high-and-fast and late starts. From the
+high-and-fast start, select a lower speed and altitude early and use gear drag
+as soon as the airspeed allows. From a late join that cannot stabilize, use
+TOGA, climb and continue following the ND back to final.
+
+The native browser checks `ops/check-approach.mjs <static-build-url> standard`
+and `ops/check-approach.mjs <static-build-url> late` stop after both stable
+gates. For the airline clearance flow use
+`ops/check-lateral-navigation.mjs <static-build-url> sha-pvg 36R short-approach 16L`.
+These checks use `PILOT_CDP_URL` and leave telemetry under the local QA run.

@@ -1,3 +1,4 @@
+import {resetIls} from '../sim/ils.js';
 import {lateralPerformance} from '../sim/lateral-guidance.js';
 import {G,FT,RAD,RUNWAY,clamp} from '../sim/constants.js';
 import {pathSolution} from './navigation-path.js';
@@ -30,7 +31,7 @@ export function advanceRoute(s,{emit,checkpoint,radio}){
  if(r.index===0&&((s.y-RUNWAY.ground)*FT<1100||!s.airborne))return;
  const previousIndex=r.index,dt=Math.min(.05,Math.max(.001,s.time-(r.observedAt??s.time-.01)));r.observedAt=s.time;
  advanceNavigationPath(s,r,dt);if(r.index===previousIndex)return;r.inFinal=r.index===4;
- if(r.inFinal){s.mode='landing';if(s.scenario==='full')s.selectedAltitude=r.points[r.index-1].alt;s.previousRA=(s.y-RUNWAY.ground)*FT;s.gates=[];s.unstableSeconds=0;s.spokenHeights=[];s.apprArmed=false;s.locCaptured=s.gsCaptured=s.gsCaptureEligible=false;if(!s.systems.ils.localizer){s.autoPilot=false;s.flightDirector=false;}}
+ if(r.inFinal){s.mode='landing';if(s.scenario==='full')s.selectedAltitude=r.points[r.index-1].alt;s.previousRA=(s.y-RUNWAY.ground)*FT;s.gates=[];s.unstableSeconds=0;s.spokenHeights=[];resetIls(s);if(!s.systems.ils.localizer){s.autoPilot=false;s.flightDirector=false;}}
  else s.mode='enroute';
  s.phase=['departure','crosswind','downwind','base','final'][r.index];
  emit(s,`进入${r.points[r.index].name} · 按航线指引飞行`,'','info');

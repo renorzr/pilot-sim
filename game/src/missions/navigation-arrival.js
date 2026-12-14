@@ -22,7 +22,7 @@ export function syntheticArrivalPath(entry,end,{heading=0,endHeading=0,aircraft=
  plan.one.seconds/=speed;plan.two.seconds/=speed;
  const points=[];
  if(plan.one.angle>.001)points.push({...plan.a,kind:'arc',arc:plan.one,simulated:true,name:'到港转弯'});
- if(plan.straight>1)points.push({...plan.b,kind:'track',simulated:true,name:'最后进近截获'});
+ if(plan.straight>1)points.push({...plan.b,kind:'track',simulated:true,name:'最后进近接入'});
  if(plan.two.angle>.001)points.push({...end,kind:'arc',arc:plan.two,simulated:true,name:'对正最后进近'});
  if(!points.length)points.push({...end,kind:'track',simulated:true,name:'对正最后进近'});
  return{points,performance:{radius,speed,rollSeconds,length:plan.length,bank,windAllowance:windSpeed,feasible:true}};

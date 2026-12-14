@@ -18,7 +18,7 @@ import {initializeAirline,beforeAirlinePhysics,updateAirline,airlineInstruction,
 import {applyTaxiScore} from './missions/taxi-speed.js';
 import {initializeHistorical,advanceHistorical,historicalInstruction,historyReferenceSpeed,historicalApproach,isHistorical} from './history/us1549.js';
 import {departureOf,initializeDeparture,groundActive,groundFrozen,beforeGroundPhysics,afterGroundPhysics,groundInstruction} from './missions/ground.js';
-import {arrivalNavigation,airlineNavigationActive} from './missions/airline-navigation.js';
+import {arrivalNavigation,airlineNavigationActive,changeArrivalClearance} from './missions/airline-navigation.js';
 import {initializeTaxiIn,beforeTaxiInPhysics,afterTaxiInPhysics,taxiInActive} from './missions/taxi-in.js';
 import {updateRouteProtection} from './missions/route-protection.js';
 import {observeContinuousMotion} from './missions/continuous-route.js';
@@ -34,6 +34,8 @@ import {refreshAirData,setMotion,trimAlpha,liftIntegrity} from './sim/aerodynami
 import {createEngines,stepEngines} from './sim/engines.js';
 import {createControls,centerControls,updateStick,stepAttitude} from './sim/controls.js';
 import {stepDynamics} from './sim/dynamics.js';
+import {observeIls,resetIls} from './sim/ils.js';
+import {archiveApproach} from './missions/arrival.js';
 import {computeGuidance} from './sim/guidance.js';
 import {createSystems,transferManualThrust,toggleAutoThrust,updateVisualReferences} from './sim/systems.js';
 import {updateExpandedRoute,glideInfo} from './missions/expanded.js';
@@ -61,7 +63,13 @@ export function targetSpeed(s){
   const o=aircraftDefinition(s).operations;
   if(isHistorical(s))return historyReferenceSpeed(s,{approach:historicalApproach(s)});
   if(s.goAround)return s.speedMode==='selected'?s.selectedSpeed:o.goAroundSpeedKt;
-  if(airlineNavigationActive(s))return s.speedMode==='selected'?s.selectedSpeed:s.airline.navigation.kind==='arrival'?o.arrivalSpeedKt:s.airline.navigation.kind==='enroute'?((s.y-runwayOf(s).ground)*FT+airportOf(s).elevationM*FT<12000?240:270):o.takeoffSpeedKt;
+  if(airlineNavigationActive(s)){
+   const kind=s.airline.navigation.kind;
+   if(s.speedMode==='selected')return s.selectedSpeed;
+   if(kind==='arrival')return s.flaps>0?Math.min(o.arrivalSpeedKt,managedApproachSpeed(s)):o.arrivalSpeedKt;
+   if(kind==='enroute')return (s.y-runwayOf(s).ground)*FT+airportOf(s).elevationM*FT<12000?240:270;
+   return o.takeoffSpeedKt;
+  }
   if(s.route?.active)return s.speedMode==='selected'?s.selectedSpeed:routeSpeed(s);
   if(s.mission?.kind==='dual-glide')return s.flapPosition>=.5?o.glideFlapSpeedKt:o.glideCleanSpeedKt;
   if(s.systems?.flapsJammed&&s.speedMode!=='selected')return s.vapp;
@@ -100,7 +108,7 @@ export function createFlight(mode='landing',options={}){
     goAround:false,goAroundHeading:0,goAroundStartAltitude:0,goAroundReason:'',positiveClimbCalled:false,
     checkpoint:null,checkpointLabel:full?'进近起点':landing?'短进近起点':'跑道起点',
   };
-  if(level)initializeLevel(s,level);
+  if(level)initializeLevel(s,level,options);
   setWeather(s,{});
   setMotion(s);
   if(!landing){s.velocity={x:0,y:0,z:0};refreshAirData(s);}
@@ -168,17 +176,28 @@ export function toggleGear(s){
   if(!s.gear&&s.speed*KT>aircraftDefinition(s).gear.extensionLimitKt){message(s,'先减速至 250 kt 以下再放起落架');return false;}
   s.gear=!s.gear;message(s,s.gear?'起落架放下中 · 等待三绿灯':'起落架收起中');return true;
 }
+export function selectArrivalClearance(s,type){
+ const wasOnFinal=s.airline?.phase==='approach';
+ if(!changeArrivalClearance(s,type))return false;
+ if(wasOnFinal&&type==='extended'){
+  archiveApproach(s,'申请延长进近航迹');
+  s.gates=[];s.unstableSeconds=0;s.spokenHeights=[];
+ }
+ saveCheckpoint(s,type==='short'?'空管短进近许可':type==='extended'?'空管延长进近许可':'继续标准进近');
+ return true;
+}
+export const approachAvailable=s=>s.mode==='landing'||s.airline?.phase==='arrival';
 export function toggleApproach(s){
  if(s.af447)return false;
  if(s.sichuan){message(s,'按双流02R航迹参考手动进近');return false;}
  if(s.qf32){s.flightDirector=!s.flightDirector;message(s,'按樟宜20C返场航迹与下滑参考飞行');return true;}
   if(isHistorical(s)){message(s,'水面没有 ILS · 按实际河道目视迫降');return false;}
-  if(s.result||arrivalPreview(s)||s.goAround&&!s.cx780||s.mode!=='landing')return;
+  if(s.result||arrivalPreview(s)||s.goAround&&!s.cx780||!approachAvailable(s))return;
   if(s.cx780&&s.airborne&&s.goAround){s.goAround=false;s.phase='final';}
   if(!s.systems.ils.localizer||!s.systems.ils.glideSlope){message(s,'ILS 信号失效，不能重新预位 APPR');return;}
-  s.apprArmed=!s.apprArmed;s.gsCaptureEligible=s.apprArmed&&s.glideDeviation<=0;
-  if(!s.apprArmed){s.locCaptured=false;s.gsCaptured=false;}
-  message(s,s.apprArmed?'APPR 已预位 · 等待 LOC / G/S 截获':'进近引导已取消 · HDG / ALT');
+  const arm=!s.apprArmed;
+  resetIls(s);s.apprArmed=arm;
+  message(s,s.apprArmed?'APPR 已预位 · 等待 LOC / G/S 截获':'进近引导已取消 · 恢复许可引导');
 }
 export function toggleAP(s){
   if(isHistorical(s)){message(s,'本关由副驾驶或玩家操纵 · 玩家接管后需手飞');return false;}
@@ -235,7 +254,7 @@ export function beginGoAround(s,reason='主动复飞'){
     s.spoilersDeployed=false;s.autoBrakeActive=false;s.autoPilot=false;
   }
   s.goAround=true;s.phase='goaround';s.goAroundHeading=s.airData.groundTrack;s.goAroundStartAltitude=radioAltitude(s);s.goAroundReason=reason;
-  s.throttle=1;transferManualThrust(s,s.throttle,true);s.reverse=false;s.apprArmed=false;s.locCaptured=false;s.gsCaptured=false;s.flightDirector=true;
+  s.throttle=1;transferManualThrust(s,s.throttle,true);s.reverse=false;archiveApproach(s);s.flightDirector=true;
   s.selectedAltitude=Math.max(3000,Math.ceil((radioAltitude(s)+600)/100)*100);s.positiveClimbCalled=false;
   levelGoAround(s);startRecovery(s);
   if(!(s.mission?.kind==='windshear'&&s.mission.triggered))queueRadio(s,'goaround',!s.mission?.fault);
@@ -276,14 +295,13 @@ function scoreLanding(s){
   return Math.round(clamp(score,25,100));
 }
 function updateApproach(s,dt){
-  const ra=radioAltitude(s),nm=s.z/NM,monitor=s.mission?.kind!=='dual-glide';
-  if(s.systems.ils.localizer&&s.apprArmed&&!s.locCaptured&&s.z>0&&Math.abs(s.locDeviation)<1&&Math.abs(Math.atan2(Math.sin(s.yaw),Math.cos(s.yaw)))<35*RAD){s.locCaptured=true;emit(s,'LOC 截获 · 航向道已建立');}
-  if(s.apprArmed&&s.glideDeviation<-.17)s.gsCaptureEligible=true;
-  if(s.systems.ils.glideSlope&&s.locCaptured&&!s.gsCaptured&&s.gsCaptureEligible&&Math.abs(s.glideDeviation)<.17&&s.z>0){s.gsCaptured=true;emit(s,'G/S 截获 · 跟随下滑道');}
+  const ra=radioAltitude(s),monitor=s.mission?.kind!=='dual-glide';
+  observeIls(s,dt,emit);
   const oldPhase=s.phase;
   s.phase=s.landed?'rollout':ra<50?'flare':ra<1000?'final':s.locCaptured?'configure':'intercept';
   if(oldPhase!==s.phase&&['configure','final','flare'].includes(s.phase))saveCheckpoint(s,PHASES[s.phase]);
   const checks=landingChecks(s),issues=checks.filter(c=>!c.ok).map(c=>c.label);
+  if(!s.landingChecklistConfirmed)issues.push('着陆检查');
   for(const height of monitor?[1000,500]:[]){
     if(s.previousRA>height&&ra<=height&&!s.gates.some(g=>g.height===height)){
       s.gates.push({height,passed:issues.length===0,issues:[...issues],time:s.time});
@@ -301,7 +319,6 @@ function updateApproach(s,dt){
   if(s.autoPilot&&ra<aircraftDefinition(s).operations.apMinimumHeightFt){s.autoPilot=false;emit(s,'AP1 断开 · 接管侧杆完成着陆','Autopilot off','action');}
   s.previousRA=ra;
   if(s.landed){s.warning='';return;}
-  const failedGate=s.gates.find(g=>!g.passed);
   s.warning=monitor&&ra>=50&&ra<500&&issues.length?'进近不稳定 · T 复飞':s.speed*KT<s.vapp-8?'速度偏低 · 检查推力':
     s.verticalSpeed< -6?'下降过快 · 轻按 ↓ 后拉抬头':ra<700&&s.gearPosition<.98?'起落架未到位 · G 放下':
     s.speed*KT>flapLimits(s)[Math.ceil(s.flapPosition)]&&s.flapPosition>.1?'襟翼速度超限 · 减速':'';
@@ -440,7 +457,8 @@ export function getInstruction(s){
   if(ra<30)return s.throttle>aircraftDefinition(s).thrust.idleThreshold?'轻按 ↓ 拉平 · 推力收到 IDLE':'保持拉平姿态，准备主轮接地';
   if(ra<200)return '手动操纵 · 跟随指引，30 英尺开始拉平';
   if(!s.apprArmed)return 'I / APPR 预位进近 · 按指引截获 ILS';
-  if(!s.locCaptured)return '跟随横向指引，截获航向道';
+  if(!s.locCaptured)return s.ilsCapture?.reason||'跟随横向指引，截获航向道';
+  if(!s.gsCaptured&&s.glideDeviation>.14)return s.ilsCapture?.reason||'高于下滑道 · 延长航迹或复飞';
   if(nm<8&&s.flaps<2)return 'F 放襟翼 CONF 2 · 自动推力按构型减速';
   if(nm<6&&!s.gear)return 'G 放下起落架 · 等待三绿灯';
   if(nm<5&&s.flaps<3)return 'F 放襟翼 CONF 3';

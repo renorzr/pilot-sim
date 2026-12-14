@@ -1,8 +1,24 @@
 import {airportOf,runwayOf} from './airports/registry.js';
 import {canSkipCruise,cruiseConditions} from './missions/airline.js';
-import {KT} from './flight.js';
+import {selectArrivalClearance,KT} from './flight.js';
 import {airlineTarget,airportAltitude,departureConstraintText} from './missions/airline-navigation.js';
 import {airlineSpeedRange} from './missions/aircraft-selection.js';
+export function ArrivalClearance({state:s,onAction}){
+ const c=s.airline?.approachClearance;
+ if(!c||s.goAround||s.landed||s.route?.active||!['arrival','approach'].includes(s.airline.phase))return null;
+ const offer=c.status==='offered'&&s.airline.phase==='arrival';
+ return <div className="arrival-clearance" role="group" aria-label="空管进近许可">
+  {offer&&<><p className="ground-hint">模拟空管 · 可提供短进近</p>
+   <p className="ground-keys">RWY {c.runway} · {(c.joinDistance/1000).toFixed(1)} km · {c.altitude} ft AAL · ≤ {c.speedLimit} kt</p>
+   <button className="checklist-button" onClick={()=>onAction(f=>selectArrivalClearance(f,'short'))}>接受短进近</button>
+   <button className="checklist-button" onClick={()=>onAction(f=>selectArrivalClearance(f,'standard'))}>继续标准进近</button>
+  </>}
+  {!!c.revision&&<><p className="ground-hint">{c.status==='short'?'空管短进近已许可':'空管延长进近已许可'}</p>
+   <p className="ground-keys">RWY {c.runway} · {(c.joinDistance/1000).toFixed(1)} km · {c.altitude} ft AAL · ≤ {c.speedLimit} kt</p></>}
+  {c.status!=='extended'&&<button className="checklist-button" onClick={()=>onAction(f=>selectArrivalClearance(f,'extended'))}>申请延长航迹</button>}
+  {c.reason&&<p className="ground-hint" role="status">{c.reason}</p>}
+ </div>;
+}
 export function FlightJourneyPanel({state:s,onAction,onSkipCruise}){
  const a=s.airline,to=airportOf(a.destination),ready=canSkipCruise(s),n=a.navigation,target=airlineTarget(s),arrival=n.kind==='arrival',enroute=n.kind==='enroute',from=n.index?n.points[n.index-1]:n.origin,leg=n.points[n.index],legCourse=(runwayOf(s).heading+(target?.tangent??Math.atan2(leg.x-from.x,-(leg.z-from.z)))*180/Math.PI+360)%360,[minimum,maximum]=airlineSpeedRange(s),checks=[
   {label:'正爬升后收轮并收起襟翼',ok:s.gearPosition<.02&&s.flapPosition<.02},
@@ -21,7 +37,7 @@ export function FlightJourneyPanel({state:s,onAction,onSkipCruise}){
   {n.unflyable&&<p className="ground-hint">转弯空间不足 · 通过原航点后模拟引导截获</p>}
   <p className="ground-keys">{leg.name} · {`许可海拔 ${Math.round((target?.altitude??n.altitude)+(n.elevationFt||0))} ft`}<br/>{leg.kind==='altitude'?departureConstraintText(leg):n.endPassed?`已越过离场段终点 ${((target?.distance??0)/1000).toFixed(1)} km`:leg.headingMag!==undefined?`管制航向 ${Math.round(leg.headingMag)}°M · 剩余 ${((target?.distance??0)/1000).toFixed(1)} km`:`本段航迹 ${Math.round(legCourse)}°T · 下一点 ${((target?.distance??0)/1000).toFixed(1)} km`}</p>
   {n.procedure&&leg.kind!=='altitude'&&<p className="ground-hint">{departureConstraintText(leg)} · {`限速 ${n.speedLimit} kt`}</p>}
-  {arrival?<><p className="ground-hint">按 ND / FD 衔接目的机场进近</p><p className="ground-keys">A 可选辅助 · 最后进近提示后 I 预位<br/>减速、构型与着陆检查由你完成</p></>:<>
+  {arrival?<><ArrivalClearance state={s} onAction={onAction}/><p className="ground-hint">按 ND / FD 衔接目的机场进近</p><p className="ground-keys">A 可选辅助 · I 预位 APPR<br/>减速、构型与着陆检查由你完成</p></>:<>
   {enroute?<><p className="ground-hint">{a.waitingForArrival?'保持航路 · 等待进近引导':'默认继续飞行，跳过由你选择'}</p><p className="ground-keys">A 可选辅助 · 按许可高度飞行<br/>临近目的机场后衔接到港与进近</p></>:<>
   <ul>{checks.map(c=><li key={c.label} className={c.ok?'checked':''}><span>{c.ok?'✓':'○'}</span><span>{c.label}</span></li>)}</ul>
   <p className="ground-keys">G 收轮 · ⇧F 收襟翼 · L 选择 CL<br/>按 ND / FD 执行离场 · A 可选辅助</p>

@@ -1,12 +1,12 @@
 import test from'node:test';import assert from'node:assert/strict';import * as THREE from'three';
-import{createFlight,advanceFlight,skipCruise,FT,KT}from'../src/flight.js';
+import{createFlight,advanceFlight,selectArrivalClearance,restoreCheckpoint,skipCruise,FT,KT}from'../src/flight.js';
 import{refreshAirData}from'../src/sim/aerodynamics.js';
 import{sampleWeather}from'../src/sim/weather.js';
 import{airportOf,runwayOf}from'../src/airports/registry.js';
 import{canSkipCruise}from'../src/missions/airline.js';
 import{geoDistance,geoBearing,geoMove,geoTrack,rotateFlightVector}from'../src/missions/route-geography.js';
 import{startContinuousRoute,observeContinuousMotion,rebaseContinuousArrival}from'../src/missions/continuous-route.js';
-import{arrivalNavigation}from'../src/missions/airline-navigation.js';
+import{arrivalNavigation,navigationTerrainFloor}from'../src/missions/airline-navigation.js';
 import{createCruiseTransition,advanceCruiseTransition,commitCruiseTransition}from'../src/views/cruise-transition.js';
 import{FlightCameraRig}from'../src/views/camera-rig.js';
 import{createViewState}from'../src/views/view-state.js';
@@ -32,6 +32,33 @@ const fly=(s,predicate,max=9000)=>{
 for(const id of['lga-jfk','jfk-lga','pkx-hgh'])test(id+': physical takeoff, uninterrupted flight, genuine approach gates, landing and parking require no cruise skip',()=>{
  const s=start(id);fly(s,s=>!!s.result);assert(s.result.levelCleared,JSON.stringify(s.result));assert.equal(s.airline.cruiseSkipped,false);assert.equal(s.airline.arrivalMode,'continuous');assert(s.airline.departureRouteEvidence.endPassed);assert.equal(s.gates.length,2);assert(s.gates.every(g=>g.passed&&!g.preset));assert.equal(s.ground.stage,'parked');assert(s.airline.landingEvidence.valid);assert(!s.terrain.events.some(e=>e.level>0));
  if(s.airline.profile.short){assert(!s.radio.fired['cruise-climb']);assert(s.maxAltitude*FT<6000);}else{assert(s.radio.fired['cruise-climb']);assert(s.maxAltitude*FT>32000);assert(s.airline.enrouteEvidence.travelled>900000);}
+});
+test('Pudong 16L short clearance produces a high-side join and longer vectors restore stable gates',()=>{
+ const s=createFlight(null,{levelId:'sha-pvg',runways:{hongqiao:'36R',pudong:'16L'}});
+ fly(s,s=>s.airline.phase==='arrival'&&!!s.airline.approachClearance,2000);
+ const nav=s.airline.navigation,originalDistance=nav.pathPerformance.length+nav.joinDistance;
+ const restricted=structuredClone(s),fix=restricted.airline.navigation.points.at(-1);
+ Object.assign(fix,{id:'TEST FIX',minMSL:3000,speedLimit:220});
+ assert(!selectArrivalClearance(restricted,'short'));assert.equal(fix.minMSL,3000);assert.equal(fix.speedLimit,220);
+ const terrain=structuredClone(s);terrain.atc.terrainFloorFt=4000;
+ assert(!selectArrivalClearance(terrain,'short'));assert(/地形/.test(terrain.airline.approachClearance.reason));
+ const originalMotion={x:s.x,z:s.z,y:s.y,velocity:{...s.velocity}};
+ assert(selectArrivalClearance(s,'short'),s.airline.approachClearance.reason);
+ const readback=restoreCheckpoint(s);
+ assert.equal(readback.airline.approachClearance.status,'short');
+ assert.deepEqual({x:s.x,z:s.z,y:s.y,velocity:s.velocity},originalMotion);
+ assert(s.airline.approachClearance.distance+1000<originalDistance);
+ fly(s,s=>s.mode==='landing'&&s.locCaptured,900);
+ assert(!s.gsCaptured&&s.glideDeviation>.14&&/高于下滑道/.test(s.ilsCapture.reason));
+ const visits=structuredClone(nav.captures);
+ assert(selectArrivalClearance(s,'extended'),s.airline.approachClearance.reason);
+ assert.deepEqual(nav.captures,visits);assert.equal(nav.reclearanceOrigin.index,visits.length);
+ assert.equal(nav.points.at(-1).z,24500);
+ assert(nav.points.at(-1).alt>=navigationTerrainFloor(s.airportId,nav.points.at(-1),{x:0,z:6500}));
+ assert(!s.locCaptured&&!s.gsCaptured);
+ fly(s,s=>s.gates.length===2,1000);
+ assert(s.locCaptured&&s.gsCaptured);assert(s.gates.every(g=>g.passed&&!g.preset));
+ assert(!s.routeProtection.warning&&!s.terrain.events.some(e=>e.level>0));
 });
 test('an en-route player-requested skip uses remaining distance and preserves actual departures, mass, health and the selected cast',()=>{
  const s=prefixes.get(enrouteSpec(),()=>fly(start('pkx-hgh'),s=>s.airline.navigation.kind==='enroute'&&s.airline.navigation.travelled>50000&&canSkipCruise(s)));const before={weight:s.weight,health:s.engines.map(e=>e.health),pilot:s.radio.pilotVoice,departure:structuredClone(s.airline.departureRouteEvidence)},p=createCruiseTransition(s);assert(p);assert(p.radio.pending.every(l=>l.event!=='cruise-climb'));for(let i=0;i<1000&&(p.phase!=='black'||p.radio.active||p.radio.pending.length||p.source.time+p.elapsed<p.radio.readyAt);i++)advanceCruiseTransition(p,.1);assert(commitCruiseTransition(p,s));assert(s.airline.skippedCruiseSeconds<s.airline.distanceKm/830*3600);assert.equal(s.airline.arrivalMode,'skipped');assert.equal(s.weight,before.weight);assert.deepEqual(s.engines.map(e=>e.health),before.health);assert.equal(s.radio.pilotVoice,before.pilot);assert.deepEqual(s.airline.departureRouteEvidence,before.departure);

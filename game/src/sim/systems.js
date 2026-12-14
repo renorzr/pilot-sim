@@ -1,3 +1,6 @@
+import {runwayHeading} from '../airports/registry.js';
+import {RAD} from './constants.js';
+import {resetIls} from './ils.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
 // Capabilities are distinct from crew-selected modes. A failed system cannot
 // be restored by pressing its normal ON button.
@@ -10,7 +13,11 @@ export function transferManualThrust(s,value,force=false){
  const held=s.systems.heldCommands.reduce((a,b)=>a+b,0)/Math.max(1,s.systems.heldCommands.length);
  if(force||value>aircraftDefinition(s).thrust.takeoverThreshold||Math.abs(value-held)<aircraftDefinition(s).thrust.takeoverTolerance){s.systems.thrustLocked=false;if(s.mission)s.mission.manualTakenOver=true;}
 }
-export function loseILS(s){s.systems.ils={localizer:false,glideSlope:false};s.apprArmed=s.locCaptured=s.gsCaptured=false;s.autoPilot=false;s.flightDirector=false;}
+export function loseILS(s){
+ if(s.locCaptured)s.selectedHeading=(runwayHeading(s)+s.yaw/RAD+360)%360;
+ s.systems.ils={localizer:false,glideSlope:false};resetIls(s);
+ s.autoPilot=false;s.flightDirector=false;
+}
 export function jamFlaps(s){s.systems.flapsJammed=true;s.systems.jammedPosition=s.flapPosition;}
 export function toggleAutoThrust(s){if(s.result||!s.systems.autoThrustAvailable)return false;s.autoThrust=!s.autoThrust;return true;}
 export function updateVisualReferences(s){

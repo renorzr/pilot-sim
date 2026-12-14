@@ -1,3 +1,5 @@
+import {ArrivalClearance} from './FlightJourneyPanel.jsx';
+import {ilsStarts} from './missions/arrival.js';
 import {Cx780Briefing} from './history/cx780/Panel.jsx';
 import {Af447Briefing} from './history/af447/Panel.jsx';
 import {SichuanBriefing}from'./history/sichuan/Panel.jsx';
@@ -12,7 +14,7 @@ import {getLevel,flightLevel} from './missions/catalog.js';
 import {runwayOf,airportOf} from './airports/registry.js';
 import {levelChecks,holdConfiguration} from './missions/runtime.js';
 import { AirplaneLanding, ArrowCounterClockwise, CheckCircle, Play, Warning } from '@phosphor-icons/react';
-import { clamp, KT, NM, PHASES, radioAltitude, thrustDetent, targetSpeed, landingChecks, stepFlaps, toggleGear, toggleAP, toggleApproach, setDetent, setLever, cycleAutoBrake, toggleReverse, beginGoAround, confirmChecklist,toggleAutoThrust,confirmAction } from './flight.js';
+import { clamp, KT, NM, PHASES, radioAltitude, thrustDetent, targetSpeed, landingChecks, stepFlaps, toggleGear, toggleAP, toggleApproach, approachAvailable, setDetent, setLever, cycleAutoBrake, toggleReverse, beginGoAround, confirmChecklist,toggleAutoThrust,confirmAction } from './flight.js';
 
 function FCUTarget({value,onDecrease,onIncrease,decreaseLabel,increaseLabel,disabled=false}){
  return <div className="fcu-value-control"><output>{value}</output><div className="fcu-step-buttons"><button aria-label={increaseLabel} disabled={disabled} onClick={onIncrease}>+</button><button aria-label={decreaseLabel} disabled={disabled} onClick={onDecrease}>−</button></div></div>;
@@ -20,17 +22,33 @@ function FCUTarget({value,onDecrease,onIncrease,decreaseLabel,increaseLabel,disa
 
 export function FCU({state:s,onAction,children,physical=false}){
   const FCU_STYLES=cockpitLayoutFor(s).styles,speedRange=aircraftDefinition(s).operations.selectedSpeedRangeKt;
-  const change=(key,delta,min,max)=>onAction(f=>{if(f.qf32){if(key==='selectedSpeed'){f.qf32.speedOverride=clamp((f.qf32.speedOverride??f.selectedSpeed)+delta,min,max);f.speedMode='selected';}else if(key==='selectedHeading')f.qf32.headingOverride=((f.qf32.headingOverride??f.selectedHeading)+delta+360)%360;else f.qf32.altitudeOverride=clamp((f.qf32.altitudeOverride??f.selectedAltitude)+delta,1000,12000);return;}f[key]=clamp(f[key]+delta,min,max);if(key==='selectedSpeed')f.speedMode='selected';if(key==='selectedHeading')f.selectedHeading=(f.selectedHeading+360)%360;});
+  const change=(key,delta,min,max)=>onAction(f=>{
+    if(f.qf32){
+      if(key==='selectedSpeed'){f.qf32.speedOverride=clamp((f.qf32.speedOverride??f.selectedSpeed)+delta,min,max);f.speedMode='selected';}
+      else if(key==='selectedHeading')f.qf32.headingOverride=((f.qf32.headingOverride??f.selectedHeading)+delta+360)%360;
+      else f.qf32.altitudeOverride=clamp((f.qf32.altitudeOverride??f.selectedAltitude)+delta,1000,12000);
+      return;
+    }
+    const current=key==='selectedSpeed'&&f.speedMode==='managed'&&approachAvailable(f)?targetSpeed(f):f[key];
+    f[key]=clamp(current+delta,min,max);
+    if(key==='selectedSpeed')f.speedMode='selected';
+    if(key==='selectedHeading')f.selectedHeading=(f.selectedHeading+360)%360;
+  });
+  const toggleSpeedMode=f=>{
+    if(f.speedMode==='managed'&&approachAvailable(f)&&!f.qf32)f.selectedSpeed=targetSpeed(f);
+    f.speedMode=f.speedMode==='managed'?'selected':'managed';
+    if(f.qf32&&f.speedMode==='managed')f.qf32.speedOverride=null;
+  };
   return <section className={`fcu-panel${physical?' fcu-physical':''}`} style={physical?FCU_STYLES.panel:undefined} aria-label="飞行控制面板 FCU">
     <div className="fcu-target-bank" style={physical?FCU_STYLES.targets:undefined}>
-    <div className="fcu-selection"><button className="fcu-label" disabled={!!s.af447} onClick={()=>onAction(f=>{f.speedMode=f.speedMode==='managed'?'selected':'managed';if(f.qf32&&f.speedMode==='managed')f.qf32.speedOverride=null;})} title="切换管理 / 选择速度">SPD <small>{s.speedMode==='managed'?'管理':'选择'}</small></button><FCUTarget disabled={!!s.af447} value={s.af447?'---':Math.round(targetSpeed(s))} decreaseLabel="目标速度减少" increaseLabel="目标速度增加" onDecrease={()=>change('selectedSpeed',-5,...speedRange)} onIncrease={()=>change('selectedSpeed',5,...speedRange)}/></div>
+    <div className="fcu-selection"><button className="fcu-label" disabled={!!s.af447} onClick={()=>onAction(toggleSpeedMode)} title="切换管理 / 选择速度">SPD <small>{s.speedMode==='managed'?'管理':'选择'}</small></button><FCUTarget disabled={!!s.af447} value={s.af447?'---':Math.round(targetSpeed(s))} decreaseLabel="目标速度减少" increaseLabel="目标速度增加" onDecrease={()=>change('selectedSpeed',-5,...speedRange)} onIncrease={()=>change('selectedSpeed',5,...speedRange)}/></div>
     <div className="fcu-selection"><span className="fcu-label">HDG</span><FCUTarget value={Math.round(s.selectedHeading)%360} decreaseLabel="目标航向减少" increaseLabel="目标航向增加" onDecrease={()=>change('selectedHeading',-5,-5,360)} onIncrease={()=>change('selectedHeading',5,-5,360)}/></div>
     <div className="fcu-selection altitude-selection"><span className="fcu-label">ALT <small>MSL</small></span><FCUTarget value={Math.round(selectedAltitudeMSLFt(s))} decreaseLabel="目标高度减少" increaseLabel="目标高度增加" onDecrease={()=>change('selectedAltitude',-500,1000,6000)} onIncrease={()=>change('selectedAltitude',500,1000,6000)}/></div>
     </div><div className="fcu-mode-bank" style={physical?FCU_STYLES.modes:undefined}>
     <button className={`fcu-mode ${s.autoPilot?'on':''}`} disabled={!s.systems.apAvailable} onClick={()=>onAction(toggleAP)} aria-pressed={s.autoPilot} aria-label="自动驾驶 AP1">AP1<small>A</small></button>
     <button className={`fcu-mode ${s.flightDirector?'on':''}`} disabled={!s.systems.fdAvailable} onClick={()=>onAction(f=>{if(f.systems.fdAvailable)f.flightDirector=!f.flightDirector;})} aria-pressed={s.flightDirector} aria-label="飞行指引 FD">FD<small>D</small></button>
     <button className={`fcu-mode ${s.autoThrust?'on':''}`} disabled={!s.systems.autoThrustAvailable} onClick={()=>onAction(toggleAutoThrust)} aria-pressed={s.autoThrust} aria-label="自动推力 A/THR">A/THR<small>{s.systems.autoThrustAvailable?'U':'FAULT'}</small></button>
-    <button className={`fcu-mode ${s.apprArmed?'on':''}`} disabled={s.goAround||s.mode!=='landing'||!s.systems.ils.localizer||!s.systems.ils.glideSlope} onClick={()=>onAction(toggleApproach)} aria-pressed={s.apprArmed} aria-label="进近预位 APPR">APPR<small>I</small></button>
+    <button className={`fcu-mode ${s.apprArmed?'on':''}`} disabled={s.goAround||!approachAvailable(s)||!s.systems.ils.localizer||!s.systems.ils.glideSlope} onClick={()=>onAction(toggleApproach)} aria-pressed={s.apprArmed} aria-label="进近预位 APPR">APPR<small>I</small></button>
     </div>
     {children}
   </section>;
@@ -76,6 +94,10 @@ export function ProcedurePanel({state:s,onAction,onRetry}){
     {s.mission?.alert&&<p className="mission-alert" role="alert">{s.mission.alert}</p>}
     <ul>{items.map(c=><li key={c.label} className={c.ok?'checked':''}><CheckCircle weight={c.ok?'fill':'regular'}/><span>{c.label}</span></li>)}</ul>
     {s.mode==='landing'&&!ga&&<>
+      {s.apprArmed&&<p className="recovery-note">APPR · LOC {s.locCaptured?'已截获':'预位'} / G/S {s.gsCaptured?'已截获':'预位'}</p>}
+      {s.apprArmed&&s.ilsCapture?.reason&&<p className="ground-hint" role="status">{s.ilsCapture.reason}</p>}
+      <ArrivalClearance state={s} onAction={onAction}/>
+
       {!special&&<div className="gate-history">{[1000,500].map(height=>{const gate=s.gates.find(g=>g.height===height);return <span key={height} className={gate?(gate.passed?'passed':'missed'):''}>{height} ft <b>{gate?(gate.preset?'预设完成':gate.passed?'稳定':'不稳定'):'待检查'}</b></span>;})}</div>}
       {s.landed&&s.engines.some(e=>e.status==='running')&&<p className="recovery-note">需要再次起飞时按 T，松开刹车后加速抬轮。</p>}
       {(!special||s.mission?.fault||s.route?.inFinal||s.arrival&&level?.kind!=='dual-glide')&&<button className={`checklist-button ${s.landingChecklistConfirmed?'complete':''}`} disabled={s.landingChecklistConfirmed} onClick={()=>onAction(confirmAction)}>{s.landingChecklistConfirmed?'着陆检查完成':'完成着陆检查 · C'}</button>}
@@ -99,7 +121,10 @@ export function Briefing({state:s,onReset,onStart,onHelp,loaded,error,started,lo
       {s.cx780?<Cx780Briefing/>:s.af447?<Af447Briefing state={s} onReset={onReset}/>:s.sichuan?<SichuanBriefing state={s} onReset={onReset}/>:s.qf32?<Qf32Briefing state={s} onReset={onReset}/>:s.historical?<div className="briefing-data"><span>起点 <b>{s.historical.finalPractice?'末进近练习 · 300 ft':'鸟击 · 双发失去推力'}</b></span><span>构型 <b>{s.historical.finalPractice?'收轮 / CONF 2':'收轮 / CONF 0'}</b></span><span>操纵 <b>{s.mission.practice?'你来操纵':'副驾驶 → 玩家'}</b></span></div>:<div className="briefing-data"><span>跑道 <b>{runwayOf(s).id} · {level.kind==='dual-glide'?'滑翔':s.mode==='landing'?'进近':'起飞'}</b></span><span>{s.mode==='landing'?'着陆目标速度':'抬轮参考'} <b>{s.mode==='landing'?s.vapp:definition.operations.rotationSpeedKt} kt</b></span><span>{departure?'许可海拔':level.targetAltitude?'目标高度':'复飞高度'} <b>{departure?`${Math.round(departure.altitude+departure.elevationFt)} ft MSL`:level.targetAltitude?`${level.targetAltitude} ft`:'3000 ft'}</b></span></div>}
       {s.airportId!=='training'&&!s.historical&&!s.qf32&&!s.sichuan&&!s.af447&&!s.cx780&&<p className="airport-scope-note">{airportOf(s).ident} / {airportOf(s).iata} · 真实地形与机场轮廓<br/>{departure?'按初始离场程序飞行，遵守海拔高度和转弯条件。':'本游戏采用真航向、海拔高度及简化飞行程序。'}</p>}
       {s.historical&&<div className="briefing-config" role="group" aria-label="历史关卡模式">{[['guided','引导'],['challenge','挑战']].map(([mode,label])=><button key={mode} className={s.historical.mode===mode&&!s.mission.practice?'selected':''} onClick={()=>onReset(null,false,{historical:{mode}})}>{label}</button>)}<button className={s.mission.practice?'selected':''} onClick={()=>onReset(null,false,{historical:{mode:s.historical.mode,practice:true,finalApproach:true}})}>末进近练习 · 不计成绩</button></div>}{level.kind==='landing'&&<div className="briefing-config"><span>着陆构型</span>{definition.flaps.landingConfigurations.map(c=><button key={c} className={s.landingConfig===c?'selected':''} onClick={()=>onReset('landing',false,{landingConfig:c})}>CONF {FLAPS[c]}</button>)}</div>}
-      {s.arrival&&<p className="arrival-start-note">起始 {s.arrival.altitude} ft · {s.arrival.speed} kt · 跑道侧方 {Math.abs(s.arrival.x)} m<br/>起落架收起 / 襟翼 0 · {level.kind==='dual-glide'?'应急构型待建立':'检查待完成'}<br/>{level.kind==='dual-glide'?'手飞转向跑道，按时机放轮 / 襟翼':'I 预位 · F / G 构型 · B / M 预位 · C 检查'}</p>}<ul className="level-brief-objectives">{level.objectives.map(o=><li key={o}><CheckCircle/>{o}</li>)}</ul>
+      {!started&&s.arrival?.start&&<div className="briefing-config" role="group" aria-label="ILS 进近起点">{Object.entries(ilsStarts).map(([id,start])=><button key={id} aria-pressed={s.arrival.start===id} className={s.arrival.start===id?'selected':''} onClick={()=>onReset('landing',false,{arrivalStart:id})}>{start.label}</button>)}</div>}
+      {s.arrival?.start==='high'&&<p className="arrival-start-note">提前降低 FCU 速度和高度目标，空速允许后先放轮，再逐级放襟翼。</p>}
+      {s.arrival?.start==='late'&&<p className="arrival-start-note">留意航向道截获和下滑偏差。进近距离不足时按 T 复飞，按 ND 返场。</p>}
+      {s.arrival&&<p className="arrival-start-note">起始 {s.arrival.altitude} ft · {s.arrival.speed} kt · 跑道侧方 {Math.abs(s.arrival.x)} m{s.arrival.start&&` · ${(s.arrival.z/1000).toFixed(1)} km`}<br/>起落架收起 / 襟翼 0 · {level.kind==='dual-glide'?'应急构型待建立':'检查待完成'}<br/>{level.kind==='dual-glide'?'手飞转向跑道，按时机放轮 / 襟翼':'I 预位 · F / G 构型 · B / M 预位 · C 检查'}</p>}<ul className="level-brief-objectives">{level.objectives.map(o=><li key={o}><CheckCircle/>{o}</li>)}</ul>
       <p className="level-key-hint">{level.keys}{level.requiresLanding&&!s.cx780&&<><br/>本关需最终着陆停稳 · 复飞后按 ND 继续返场</>}</p>
     </>:!started&&s.mode==='landing'?<>
       <div className="scenario-choice" role="group" aria-label="进近任务"><button className={s.scenario==='full'?'selected':''} onClick={()=>onReset('landing',false,{scenario:'full'})}>完整进近 <small>4–6 分钟</small></button><button className={s.scenario==='short'?'selected':''} onClick={()=>onReset('landing',false,{scenario:'short'})}>短进近 <small>约 90 秒</small></button></div>

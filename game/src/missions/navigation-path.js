@@ -5,7 +5,7 @@ import {runwayOf} from '../airports/registry.js';
 import {RAD,clamp,wrap} from '../sim/constants.js';
 export const CAPTURE=Object.freeze({cross:300,track:5*RAD,seconds:2,stableSeconds:20});
 export const pathMode=p=>p.pathMode||(['altitude','vector'].includes(p.kind)?'HDG':'TRACK');
-export const legOrigin=(n,index=n.index)=>index?n.points[index-1]:n.origin;
+export const legOrigin=(n,index=n.index)=>n.reclearanceOrigin?.index===index?n.reclearanceOrigin:index?n.points[index-1]:n.origin;
 export function lineSolution(p,a,b,{ray=false}={}){
  const dx=b.x-a.x,dz=b.z-a.z,length=Math.hypot(dx,dz),safe=Math.max(length,1),along=((p.x-a.x)*dx+(p.z-a.z)*dz)/(safe*safe),cross=((p.x-a.x)*dz-(p.z-a.z)*dx)/safe;
  const t=clamp(along,0,ray?Infinity:1),closest={x:a.x+dx*t,z:a.z+dz*t};

@@ -8,14 +8,14 @@ import {FT,KT,RAD,RUNWAY,clamp,wrap} from '../sim/constants.js';
 import {setEngineStatus} from '../sim/engines.js';
 import {runwayHeading} from '../airports/registry.js';
 
-export function initializeLevel(s,level){
+export function initializeLevel(s,level,options={}){
  s.levelId=level.id;
  s.mission={kind:level.kind,triggered:false,triggerTime:null,acknowledged:false,responseTime:null,clear:false,avoided:false,stableSeconds:0,practice:false,events:[],initialHeading:0,maxHeadingError:0,minSpeed:999,alert:null};
  if(level.startZ){
   s.z=level.startZ;s.y=aircraftDefinition(s).airframe.referenceHeight+15.24+Math.tan(3*RAD)*s.z;s.previousRA=(s.y-aircraftDefinition(s).airframe.referenceHeight)*FT;
   s.checkpointLabel='关卡起点';
  }
- initializeExpanded(s,level);initializeArrival(s,level);s.weather.ambientTurbulence=.2;
+ initializeExpanded(s,level);initializeArrival(s,level,options.arrivalStart);s.weather.ambientTurbulence=.2;
  if(level.kind==='windshear'){
   s.weather.disturbances=[{x:0,z:3900,radiusX:2000,radiusZ:1500,base:0,top:520,wind:{x:1,y:-5,z:-20}}];
  }

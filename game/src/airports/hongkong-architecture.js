@@ -48,7 +48,7 @@ function roofParts(object,spec){
  return parts;
 }
 export function hongkongArchitecture(object,feature,airport){
- if(feature.tags.building==='roof'&&airport.data.link?.canopies.includes(Number(feature.id.split('/')[1]))){
+ if(feature.tags?.building==='roof'&&airport.data.link?.canopies.includes(Number(feature.id.split('/')[1]))){
   const ring=object.points.slice(0,-1),base=object.baseY;
   const triangles=ShapeUtils.triangulateShape(ring.map(p=>new Vector2(p.x,p.z)),[]);
   const parts=triangles.map((t,i)=>prism(object.id+'/canopy/'+i,t.map(k=>ring[k]),base+7,()=>base+8,'frame'));

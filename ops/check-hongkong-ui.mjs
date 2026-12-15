@@ -19,6 +19,7 @@ async function sample(id){
  const readyMs=performance.now()-at,layout=historical?'vhhh/2010-v2':'vhhh/modern-v3';
  assert.equal(await b.evaluate('window.__flightSim.snapshot().airportLayout.layoutId'),layout);
  await click('[data-view-mode="exterior"]');await click('.flight-card .primary-button');
+ if(historical)assert.equal(await b.evaluate('window.__flightSim.snapshot().airportLayout.runwayFrame'), 'hongkong-2010-v1');
  if(!historical){
   await b.waitFor('!!document.querySelector(".skip-intro")',15000);await tap('KeyP','p');await b.screenshot(`${output}/${report.samples.length}-modern-v3-intro.png`);
   if(await b.evaluate('!!document.querySelector(".skip-intro")'))await click('.skip-intro');
@@ -37,7 +38,14 @@ async function sample(id){
  // remain the loader's full geometry/texture estimate, not hardware telemetry.
  await tap('KeyP','p');const frames=await b.evaluate(`new Promise(resolve=>{const deltas=[],calls=[];let last;function sample(now){if(last!==undefined){deltas.push(now-last);calls.push(window.__flightSim.stats().calls);}last=now;if(deltas.length<60)requestAnimationFrame(sample);else{const sorted=[...deltas].sort((a,b)=>a-b);resolve({count:deltas.length,meanMs:deltas.reduce((a,b)=>a+b,0)/deltas.length,p50Ms:sorted[30],p95Ms:sorted[57],maxMs:sorted.at(-1),minCalls:Math.min(...calls),maxCalls:Math.max(...calls),playing:window.__flightSim.snapshot().playing});}}requestAnimationFrame(sample);})`);report.pendingSample.frames=frames;await writeEvidence(`${output}/ui-report.json`,JSON.stringify(report,null,2));assert(frames.playing);assert(frames.maxCalls<150,`Running-frame draw calls ${frames.maxCalls} exceed the frozen budget`);await tap('KeyP','p');
  const resourceEntries=await b.evaluate(`performance.getEntriesByType('resource').map(r=>({url:r.name,encodedBodyBytes:r.encodedBodySize,transferBytes:r.transferSize,durationMs:r.duration}))`);
- const metrics=await b.send('Performance.getMetrics');report.samples.push({id,layout,readyMs,stats:value.stats,audio:value.audio,requests,frames,resourceEntries,networkFinishedBytes:b.events.filter(e=>e.method==='Network.loadingFinished').reduce((n,e)=>n+e.params.encodedDataLength,0),frameEndStats:await b.evaluate('window.__flightSim.stats()'),metrics:metrics.metrics});if(report.coldCache&&report.samples.length<=2){assert.equal(value.stats.city.restoredTiles,0);assert(value.stats.city.cache.misses>0);}if(report.coldCache&&report.samples.length===3)assert(value.stats.city.restoredTiles>0);
+ const scripts=resourceEntries.filter(r=>/\.js$/.test(r.url));
+ const traffic={appBytes:0,nearBytes:0};
+ for(const r of scripts){
+  assert.equal(new URL(r.url).origin,new URL(url).origin);
+  traffic[r.url.includes('/hongkong-near-')?'nearBytes':'appBytes']+=r.encodedBodyBytes;
+ }
+ const metrics=await b.send('Performance.getMetrics');report.samples.push({id,layout,readyMs,stats:value.stats,audio:value.audio,requests,frames,traffic,resourceEntries,networkFinishedBytes:b.events.filter(e=>e.method==='Network.loadingFinished').reduce((n,e)=>n+e.params.encodedDataLength,0),frameEndStats:await b.evaluate('window.__flightSim.stats()'),metrics:metrics.metrics});if(report.coldCache&&report.samples.length<=2){assert.equal(value.stats.city.restoredTiles,0);assert(value.stats.city.cache.misses>0);}if(report.coldCache&&report.samples.length===3)assert(value.stats.city.restoredTiles>0);
+ await writeEvidence(`${output}/ui-report.json`,JSON.stringify(report,null,2));
  await b.screenshot(`${output}/${report.samples.length}-${layout.split('/')[1]}-exterior.png`);
 }
 try{
@@ -48,10 +56,24 @@ try{
   report.coldCache=await b.evaluate(`(async()=>{if(!(await indexedDB.databases()).some(db=>db.name==='pilot-sim-city-cache'))return {removed:0};return new Promise((resolve,reject)=>{const request=indexedDB.open('pilot-sim-city-cache',1);request.onerror=()=>reject(request.error);request.onsuccess=()=>{const db=request.result;if(!db.objectStoreNames.contains('entries')){db.close();resolve({removed:0});return;}let removed=0;const tx=db.transaction('entries','readwrite'),store=tx.objectStore('entries'),cursor=store.openCursor();cursor.onsuccess=()=>{const c=cursor.result;if(!c)return;if(String(c.value.airport).startsWith('hongkong')){c.delete();removed++;}c.continue();};tx.oncomplete=()=>{db.close();resolve({removed});};tx.onerror=()=>reject(tx.error);};});})()`);
  }
 
+ if(process.env.PILOT_HK_RETURN==='1'){
+  // Resume the interrupted warm switch with a populated browser profile.
+  // Enter a modern briefing first so both transitions use the real menu.
+  assert(!report.coldCache);
+  await chooseAirportPractice(b,'hongkong-takeoff');
+  await b.waitFor('!!document.querySelector(".flight-card .primary-button:not(:disabled)")',60000);
+  const first=await b.evaluate('window.__flightSim.stats().city');
+  assert.equal(first.layoutId,'vhhh/modern-v3');
+  await sample('history-cx780');await sample('hongkong-takeoff');
+  assert.equal(report.samples[1].stats.city.neighborhoodHash,first.neighborhoodHash);
+  assert.notEqual(report.samples[0].stats.city.neighborhoodHash,first.neighborhoodHash);
+  assert(report.samples[1].stats.city.restoredTiles>0);
+ }else{
  await sample('hongkong-takeoff');await sample('history-cx780');await sample('hongkong-takeoff');
  // Ordinary practice preserves the single HKG airport and offers all six ends.
  await click('.level-menu-button');await chooseAirportPractice(b,'hongkong-landing');await b.waitFor('!!document.querySelector(".flight-card .primary-button")&&!document.querySelector(".flight-card .primary-button").disabled',60000);
  await click('.language-switch');await b.screenshot(`${output}/modern-briefing-zh.png`);await click('.language-switch');
  await click('.level-menu-button');await sample('history-cx780');
+ }
  report.errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||e.method==='Runtime.consoleAPICalled'&&e.params.type==='error'||e.method==='Log.entryAdded'&&e.params.entry.level==='error');assert.deepEqual(report.errors,[]);console.log(JSON.stringify(report.samples.map(s=>({id:s.id,readyMs:s.readyMs,city:s.stats.city,calls:s.stats.calls})),null,2));
 }catch(error){report.failure=error.message;report.events=b.events.slice(-80);await b.screenshot(`${output}/ui-failure.png`).catch(()=>{});throw error;}finally{await writeEvidence(`${output}/ui-report.json`,JSON.stringify(report,null,2));await b.close();}

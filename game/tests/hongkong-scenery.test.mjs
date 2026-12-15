@@ -197,3 +197,32 @@ test('HKLR deck centres clear the clipped terrain through both approaches and al
   }
  }
 });
+
+test('near/far mesh swaps preserve roof rays, slope foundations and gaps between cargo halls',async()=>{
+ const {neighborhoodBlocks}=await import('../src/airports/hongkong-blocks.js');
+ for(const a of [HONGKONG,HONGKONG_2010]){
+  const rows=hongkongBuildings(a).filter(b=>b.district),root=new THREE.Group();
+  const layer=neighborhoodBlocks(rows,root,()=>{});
+  for(const name of ['Fu Tung Plaza','One Citygate','Seaview Crescent','AAT T1']){
+   const o=rows.find(b=>b.name.startsWith(name)||name==='AAT T1'&&b.id==='way/59048556');
+   assert(o,name);
+   const p=new THREE.Vector3(o.cx,o.topY+250,o.cz),end={...p,y:o.baseY-1};
+   const physical=cityRay(p,end,a);assert(physical,name);
+   const flight=createFlight('landing',{airportId:a.id,runwayId:a.runway.id});
+   const sweep=()=>sweptCityContact({...flight,x:p.x,y:p.y,z:p.z},{...flight,...end});
+   const before=sweep();assert(before&&before.fraction>0&&before.fraction<1,name);
+   for(const x of [50000,o.cx,50000]){
+    layer.update({x,z:o.cz});await layer.settled();root.updateMatrixWorld(true);
+    const count=layer.stats().nearCells;
+    assert(x===50000?count===0:count>0&&count<=6);
+    const hit=new THREE.Raycaster(p,new THREE.Vector3(0,-1,0)).intersectObjects(root.children.filter(c=>c.visible))[0];
+    assert(hit&&Math.abs(hit.distance-physical.distance)<.05,name);
+    assert.equal(cityRay(p,end,a).obstacle,physical.obstacle);
+    assert.deepEqual(sweep(),before);
+   }
+  }
+  const p=a.project(113.92198,22.29695);
+  assert.equal(cityRay({...p,y:70},{...p,y:1},a),null);
+  layer.dispose();assert.equal(root.children.length,0);
+ }
+});

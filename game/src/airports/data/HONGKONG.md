@@ -316,3 +316,104 @@ Use the seven link views or the two 07R camera passes in hongkong-review.html.
 These are exterior scenery inspections independent of the aircraft simulation.
 The same geographic views are available in 2010. For CDP captures pass the
 local site URL followed by `--link` to ops/check-hongkong-scenery-ui.mjs.
+
+## Tung Chung and south apron supplement (2010 v2 and modern v2/v3)
+
+Run `python ops/build-hongkong-neighborhoods.py <path-to-hong-kong.osm.pbf>`
+from the repository root with the Hong Kong authoring dependencies. The script
+checks the Geofabrik digest in `source-lock.json`. The separate
+`neighborhoodReferences` records in that lock identify the dated material
+used for manual transcription. The self-hosted vector database is
+`game/src/airports/data/hongkong-neighborhoods.json`. Each layout entry has
+a SHA-256 over its sorted-key Python JSON feature list. The layout ID selects
+the era. Modern v3 inherits the modern v2 supplement and uses its own
+manifest hash for cache isolation. Coordinates are WGS84 longitude and latitude, dimensions are metres.
+The supplement is compiled into the app for synchronous terrain, contact and
+camera queries. It does not rewrite old airport manifests, change runway
+frames or affect retained v1 scenes. The standalone airport.json files cover
+the base layouts only. The supplemental database travels in the JS bundle.
+
+### Evidence and estimates
+
+* Modern input is © OpenStreetMap contributors, ODbL 1.0, the same locked
+  Geofabrik edition as the main layout. 180 town and 13 island solids include
+  seven replacement halls keyed by their original IDs. Areas include assembled
+  relations and inner rings. The large AFFC warehouse and upper office use
+  parts 16476110 and 16476112 in place of the combined ten-storey envelope.
+  Citygate separates the podium and office tower. Tower centres, storey tags
+  and the Tung Chung rail and cable-car stations come from the extract.
+  Estate group names are geographic labels. The
+  [Airport Authority cargo inventory](https://www.hongkongairport.com/en/the-airport/air-cargo/infrastructure-facilities.page)
+  confirms the operators and scale. Its land areas include yards and are
+  larger than the roof polygons. The seven hall heights are visual estimates
+  allowing for warehouse clearances. Elsewhere tagged metres take priority,
+  then storeys at 3 m for flats, 3.7 m for offices, 6 m for cargo and 4 m
+  otherwise. Missing values use 12 m for stations, 16 m for malls and 9 m
+  otherwise. Upper volumes extend into their supporting podium. No interior
+  passages, suspended bridges between warehouses or individual flats are modeled.
+* The independent **13 April 2010** list uses
+  [HKBCF and HKLR EIA section 5](https://www.epd.gov.hk/eia/files/applications/en/pp_183/eia_1736/progress/action_2525/pdf/Section%205%20%28Air%29/Section%205%20%28group%29.pdf)
+  figure 5.1c for grouping, orientation and spacing. Its ASR table supplies
+  approximate storeys for A1–A38 (north shore), A41–43 and A54–58
+  (Citygate, Fu Tung and Tung Chung Crescent), A70–78 (airline and catering).
+  Intervening heights, station halls and cargo clearances are estimates.
+  Numbers after a slash are inventory ordinals. The script records positions
+  in the figure's pixel grid, registered approximately at 1.26 m per pixel.
+  Cross-shaped towers and rectangular sheds abstract the printed plan.
+  Allow tens of metres of error, especially on the edges. Neither a surveyed
+  building layer nor an exact-day vertical aerial mosaic was available.
+  [Tung Chung overlook, 3 March 2007](https://commons.wikimedia.org/wiki/File:Tung_Chung_overlook.jpg)
+  and [Skyrail, 2 October 2009](https://commons.wikimedia.org/wiki/File:20091002_Hong_Kong_Ngong_Ping_360_Skyrail_6420.jpg)
+  give elevated oblique checks of the skyline and airport angle station.
+  The dated Landsat mask constrains the shore. Photographs and report artwork
+  are not redistributed. No east reclamation towers or Citygate Phase 2 enter
+  the 37 town and 13 island solids. The
+  [2010 interim report](https://www.cathaypacific.com/content/dam/cx/about-us/investor-relations/interim-annual-reports/en/2010_interim-report_en.pdf)
+  records a March restart, and the [operator chronology](https://www.cathaycargoterminal.com/en-us/About-Us/Milestones)
+  places topping out in 2011 and opening in 2013. Only a nominal 0.6 m works
+  pad represents construction. April staging, cranes, minor buildings and
+  historical AFFC details remain uncertain.
+
+### Ground and loading
+
+Sample all ring vertices and intervening edges at most 12 m apart against
+the selected layout’s sea mask and terrain. Reject wet outlines. Seat the bottom
+0.25 m below the lowest sample and reference height to the highest. This
+prevents an exposed underside on the sloping DEM but can increase downhill
+wall height substantially (about 24 m at Fu Tung Plaza). The same base, roof,
+outer loop and holes drive distant indexed prisms, near flat-shaded extrusions,
+swept contact and camera rays. Window patterns, tints and roof finishes are
+procedural. Ordinary unpartitioned airport buildings join the new 1.5 km
+cells. Detailed terminal solids keep the existing architecture loader.
+Enter near detail at 2.6 km from a cell centre and retain to 3.2 km within
+the six nearest cells. A single lazy JS module builds textured bodies locally.
+Far and near cells swap atomically in one shared terminal and block batch. The spatial cache is scene-local and
+is released on disposal. Both the building index and persistent core cache
+include the era's supplemental digest.
+
+Use `PILOT_HK_NEIGHBORHOODS=1` with check-hongkong-scenery-ui.mjs for gate,
+taxi, town, cargo, climb and west views in both editions. The flight check
+accepts `PILOT_HK_SEGMENT=taxi` or `departure` with hongkong-takeoff, or
+`approach` with hongkong-landing. Departure uses the ordinary skip-to-hold
+button. Taxi separately requires actual travel and rejects a skipped taxi.
+
+**Targeted measurement, 14 December 2026.** Local static Vite output,
+Chromium 158 with software WebGL, game exterior 1280 × 800 at DPR 1.
+Cold selections and 60 running frames per warm selection were measured
+separately. `PILOT_HK_RETURN=1` runs the warm transition in
+`ops/check-hongkong-ui.mjs` with the modern briefing, CX780, then modern
+takeoff. The airport loading budget starts at selection inside the application.
+
+| Layout | Cold selection | Download + hash | Decode + model | Manifest assets | Estimated GPU at selection | Peak calls on return |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Modern | 9.94 s | 92 ms | 1.95 s | 1,940,309 B | 37.6 MiB | 144 |
+| April 2010 | 8.13 s | 94 ms | 1.76 s | 1,757,130 B | 31.9 MiB | 67 |
+
+The initial game through modern selection recorded 62,561,641 B of script
+bodies plus 1,119 B for the lazy near module (uncompressed local server,
+including repeated script requests). These use Resource Timing body sizes.
+They exclude non-script media and are separate from the selected manifest
+totals. Switching cell geometry uses local generation with no per-cell
+network request. Software rendering averaged 1.92 s/frame modern and
+1.15 s/frame historical. These timings limit interactive testing here.
+The call budget alone does not establish smooth hardware performance.

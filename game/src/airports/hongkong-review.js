@@ -18,6 +18,10 @@ const shots={
  scenic:[[113.929,22.292,120],[113.9325,22.2925,21]],
  island:[[113.850,22.278,320],[113.843,22.2825,5]],
  port:[[113.955,22.314,245],[113.9515,22.318,18]],
+ town:[[113.943,22.304,505],[113.945,22.291,55]],
+ cargo:[[113.922,22.305,475],[113.926,22.297,15]],
+ taxi:[[113.926,22.302,18],[113.927,22.297,21]],
+ climb:[[113.957,22.316,720],[113.94,22.295,60]],
  overview:[[113.897,22.277,3300],[113.922,22.312,0]],terminal:[[113.922,22.324,550],[113.931,22.314,16]],gate:[[113.9309,22.3142,40],[113.93155,22.31485,8]],satellite:[[113.9281,22.3194,180],[113.9303,22.3173,15]],lantau:[[113.889,22.291,1600],[113.94,22.245,650]],east:[[114.018,22.331,1400],[113.965,22.276,300]],west:[[113.835,22.275,1700],[113.909,22.307,10]]};
 let active=null,generation=0,scene=null,terrain=null,originalMaterial=null,diagnosticMaterial=null,report={ready:false};
 const vector=(p,airport)=>{const q=airport.project(p[0],p[1]);return new THREE.Vector3(q.x,p[2]-airport.elevationM,q.z);};
@@ -62,7 +66,7 @@ async function load(){
 new ResizeObserver(()=>{const r=host.getBoundingClientRect();renderer.setSize(r.width,r.height);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();draw();}).observe(host);
 controls.addEventListener('change',draw);era.addEventListener('change',load);shot.addEventListener('change',setShot);mode.addEventListener('change',diagnostic);
 document.querySelector('#save').addEventListener('click',()=>{draw();renderer.domElement.toBlob(blob=>{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`hongkong-${era.value}-${shot.value}-${mode.value}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});});
-window.__hongkongReview=()=>({...report,pass:pass?.name,shot:shot.value,mode:mode.value,camera:{position:camera.position.toArray(),target:controls.target.toArray(),fov:camera.fov,far:camera.far},calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,resources:performance.getEntriesByType('resource').map(r=>({name:r.name,bytes:r.encodedBodySize,duration:r.duration}))});
+window.__hongkongReview=()=>({...report,pass:pass?.name,sceneStats:active?.stats(),shot:shot.value,mode:mode.value,camera:{position:camera.position.toArray(),target:controls.target.toArray(),fov:camera.fov,far:camera.far},calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,resources:performance.getEntriesByType('resource').map(r=>({name:r.name,bytes:r.encodedBodySize,duration:r.duration}))});
 // Read-only pixel rays identify actual scenery behind a visual defect. CSS
 // coordinates are relative to the canvas, with no camera or scene mutation.
 window.__hongkongReviewRay=(x,y)=>{const bounds=renderer.domElement.getBoundingClientRect(),ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(x/bounds.width*2-1,1-y/bounds.height*2),camera);return ray.intersectObjects(scene.children,true).slice(0,8).map(hit=>({name:hit.object.name,parent:hit.object.parent?.name,distance:hit.distance,point:hit.point.toArray(),normal:hit.face?.normal.toArray(),materialColor:hit.object.material?.color?.getHexString(),map:!!hit.object.material?.map}));};

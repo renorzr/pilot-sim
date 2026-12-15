@@ -122,9 +122,17 @@ surveyed equipment. The emitters do not participate in aircraft contact tests.
 The two source-frame city loaders share road marking strips from the major-road
 graph, including raised decks. Night lamps sample those strips in batches while
 the corresponding districts are resident. The existing tunnel exclusions still
-apply. Facade windows use building-local coordinates and a distance fade into
-average luminance. Landmark materials use separate glass, trim, observation deck
-and tower colours. Water uses the existing regional and airport masks. No new
+apply. At night the two city mesh paths use the dominant wall axis and
+world height in metres. A stable facade colour seed and cell coordinates select
+individual lit panes and a sparser set of suites. Screen derivatives fade both
+to zero as their footprints shrink. The ordinary wall diffuse colour is dark
+and independent of the daytime imagery and pane pattern.
+
+Landmark glass retains edge highlights and mechanical floors every 12 storeys.
+Shanghai Tower and Jin Mao use eight estimated uplight beams on their glass
+sides. These widen in local metres, decay exponentially with height and end at
+105 m. Only the emissive term changes. There are no additional light objects,
+draw batches or cache attributes. Water uses the existing regional and airport masks. No new
 texture, street or building downloads are needed to switch modes.
 
 For local review, include scripts/shanghai-views.html as an extra Vite entry
@@ -132,6 +140,22 @@ beside the app in an offline QA build. It uses createWorld with fixed cameras
 and a separate scenery focus for city shots. From the repository root, point
 PILOT_CDP_URL at a dedicated browser and run
 `node ops/check-shanghai-night-ui.mjs <local-url> pudong hongqiao`.
+For matched facade captures run
+`node ops/check-shanghai-night-ui.mjs <local-url> facades before` and then
+`facades after` against separate offline builds with the same camera fixture.
+Repeat the two commands with `bases` in place of `facades` for the three
+closer podium views. The output in `qa/shanghai-night/` includes camera vectors, distances, draw
+calls, GPU-synchronised timings, stills and 36 frames per pullback. Count zero
+in the log means one continuous frame without an intervening tile-settle wait.
+Each sequence starts after a settled view. The frame is read directly from
+WebGL before the compositor can discard the drawing buffer. Encode paired
+frames from that directory with NAME set to homes or towers:
+
+```sh
+ffmpeg -framerate 12 -i "before-$NAME-%d.jpg" -framerate 12 -i "after-$NAME-%d.jpg" \
+  -filter_complex "hstack=inputs=2,format=yuv420p" -c:v libvpx-vp9 -crf 16 -b:v 0 -row-mt 1 -g 12 "$NAME.webm"
+```
+
 The `bytes` argument instead of airport names clears that test profile's HTTP
 and origin caches before each day/night pair. The normal game does not expose
 these camera fixtures. The gallery lives in assets/shanghai-night-review/.

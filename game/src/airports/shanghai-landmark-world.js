@@ -30,16 +30,31 @@ export function buildShanghaiLandmarks({THREE,group,airport}){
  // mechanical floor every twelve storeys outlines the changing silhouettes.
  for(const material of [palette.glass,palette.blue,palette.silverGlass]){
   material.onBeforeCompile=shader=>{
-   shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+   // Only the Shanghai Tower and Jin Mao side batches receive uplights.
+   // The third glass batch (SWFC) shares this program but has zero gain.
+   shader.uniforms.baseGain={value:material===palette.glass?1.4:material===palette.silverGlass?.86:0};
+   shader.vertexShader='varying vec4 towerLocal;\n'+shader.vertexShader.replace(
+    '#include <begin_vertex>','#include <begin_vertex>\ntowerLocal=vec4(position,abs(normal.y));');
+   shader.fragmentShader='varying vec4 towerLocal; uniform float baseGain;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
     vec2 bay=floor(vMapUv);
-    vec2 pane=smoothstep(vec2(.05),vec2(.21),.5-abs(fract(vMapUv)-.5));
+    vec2 footprint=fwidth(vMapUv);
+    vec2 aa=clamp(.5*footprint,.04,.22);
+    vec2 pane=smoothstep(vec2(.20)-aa,vec2(.20)+aa,.5-abs(fract(vMapUv)-.5));
     float occupancy=fract(sin(dot(bay,vec2(13.9,71.7)))*17823.35);
-    float floorLight=step(11.,mod(bay.y,12.));
-    float detail=pane.x*pane.y*step(.45,occupancy);
-    float distanceFade=smoothstep(.45,1.4,length(fwidth(vMapUv)));
-    float rim=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.);
-    totalEmissiveRadiance*=.16+rim*.8+1.65*floorLight+1.55*mix(detail,.26,distanceFade);
-    totalEmissiveRadiance+=emissive*vec3(.6,.8,1.)*detail*(1.-distanceFade);
+    float detail=pane.x*pane.y*step(.58,occupancy)*(1.-smoothstep(.28,.78,max(footprint.x,footprint.y)));
+    float floorEdge=abs(mod(vMapUv.y+.5,12.)-.5);
+    float bandAA=clamp(.5*footprint.y,.05,1.8);
+    float band=(1.-smoothstep(.5-bandAA,.5+bandAA,floorEdge))
+               *(1.-smoothstep(.55,2.2,footprint.y));
+    float rim=pow(clamp(1.-abs(dot(normal,normalize(vViewPosition))),0.,1.),4.);
+    float side=1.-smoothstep(.25,.65,towerLocal.w);
+    // Eight narrow beams in local metres spread upward and die out at 105 m.
+    vec2 p=abs(towerLocal.xz);
+    float axisDistance=min(min(p.x,p.y),abs(p.x-p.y)*.7071);
+    float height=towerLocal.y;
+    float beam=(1.-smoothstep(0.,6.+.12*height,axisDistance))
+              *exp(-height/39.)*(1.-smoothstep(72.,105.,height));
+    totalEmissiveRadiance*=side*(.56*rim+1.25*band+1.65*detail+baseGain*beam);
    `);
   };
  }

@@ -136,18 +136,45 @@ else{pane=smoothstep(.07-aa.x,.07+aa.x,grid.x)*(1.-smoothstep(.93-aa.x,.93+aa.x,
 diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.075,.105,.115),pane*.83);
 }`;
   if(uniforms.cityNight){
-   shader.fragmentShader='uniform bool cityNight;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+   // Both mesh paths project the same metre grid onto the dominant wall
+   // axis. Tile origins and rounded daytime bay counts change across LODs.
+   shader.vertexShader='varying vec2 nightWall; flat varying float wallSeed;\n'+shader.vertexShader.replace(
+    '#include <project_vertex>',`
+     nightWall=vec2(abs(objectNormal.x)>abs(objectNormal.z)?cityWorld.z:cityWorld.x,cityWorld.y);
+     wallSeed=fract(dot(vColor.rgb,vec3(37.,73.,19.)));
+     #include <project_vertex>`);
+   shader.fragmentShader=`uniform bool cityNight;
+    varying vec2 nightWall;
+    flat varying float wallSeed;
+    float windowHash(vec2 cell){
+     vec3 p=fract(vec3(cell,wallSeed)*vec3(.1031,.1030,13.97));
+     p+=dot(p,p.yzx+33.33);
+     return fract((p.x+p.y)*p.z);
+    }
+    float windowLight(vec2 grid,vec2 footprint,float density){
+     vec2 edge=.5-abs(fract(grid)-.5);
+     vec2 aa=clamp(.5*footprint,.035,.24);
+     vec2 pane=smoothstep(vec2(.24)-aa,vec2(.24)+aa,edge);
+     float fade=1.-smoothstep(.25,.74,max(footprint.x,footprint.y));
+     return pane.x*pane.y*fade*step(1.-density,windowHash(floor(grid)));
+    }
+   `+shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
     if(cityNight && cityFacade.z<2.5){
-     vec2 bay=cityFacade.xy/vec2(3.6,3.2);
-     vec2 cell=floor(bay);
-     float seed=fract(sin(dot(cell,vec2(12.9898,78.233))+cityFacade.z)*4375.5453);
-     vec2 mask=smoothstep(vec2(.18),vec2(.29),.5-abs(fract(bay)-.5));
-     float farMix=smoothstep(.45,1.6,length(fwidth(bay)));
-     float light=mix(mask.x*mask.y*step(.65,seed),.046,farMix);
-     totalEmissiveRadiance+=light*mix(vec3(1.6,.86,.38),vec3(.55,.87,1.2),step(.88,seed));
+     bool home=cityFacade.z<.5;
+     float density=(home?.31:cityFacade.z<1.5?.06:.45)*mix(.55,1.25,wallSeed);
+     vec2 bay=nightWall/vec2(home?3.8:cityFacade.z<1.5?12.:2.4,3.2);
+     vec2 footprint=fwidth(bay);
+     float light=windowLight(bay,footprint,density);
+     // Sparse suites remain legible a little longer than individual panes.
+     float suites=windowLight(bay/3.,footprint/3.,density*.36);
+     light+=.38*suites*smoothstep(.18,.55,max(footprint.x,footprint.y));
+     vec3 tint=mix(vec3(1.1,.77,.49),vec3(.58,.78,1.),step(home?.72:.32,windowHash(floor(bay/3.)+17.)));
+     totalEmissiveRadiance+=light*tint;
     }`);
   }
-  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n'+(detail?pattern:'if(cityFacade.z<2.5)diffuseColor.rgb*=.73;'));
+  const dayPattern=detail?pattern:'if(cityFacade.z<2.5)diffuseColor.rgb*=.73;';
+  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n'+(uniforms.cityNight?
+   'if(cityNight && cityFacade.z<2.5){diffuseColor.rgb=vec3(.036,.035,.033);}else{'+dayPattern+'}':dayPattern));
  };
  material.customProgramCacheKey=()=> 'shared-city-v2-'+!!uniforms.cityNight+'-'+instanced+'-'+detail;
 }

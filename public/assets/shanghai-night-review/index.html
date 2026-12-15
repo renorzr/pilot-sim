@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>上海夜航 · 日夜实机对照</title>
+<title>上海夜航 · 窗灯与地灯对照</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;background:#09141e;color:#e1edf4;font:16px/1.65 system-ui,sans-serif;max-width:1680px;padding:4vw}
 header{border-bottom:1px solid #314352;padding-bottom:24px}small,nav,a{color:#8bddce}small{font:600 13px monospace;letter-spacing:.17em}
@@ -10,17 +10,21 @@ h1{font-size:clamp(30px,4vw,60px);margin:.22em 0;line-height:1.3}h2{font-size:26
 h3{font-weight:500;font-size:18px;margin:2em 0 .6em}p{color:#abc2d0;max-width:80ch;margin:.6em 0}
 nav{display:flex;gap:24px;flex-wrap:wrap;margin-top:22px}a{text-underline-offset:5px}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}figure{margin:0;overflow:hidden;background:#142633;border-radius:9px}
-img{display:block;width:100%;height:auto;aspect-ratio:16/9}figcaption{padding:9px 14px;display:flex;justify-content:space-between;gap:8px;font:14px/1.5 monospace;color:#b1c6d3}
+video{width:100%;display:block;aspect-ratio:32/9;background:#040810}section{scroll-margin-top:24px}summary{cursor:pointer;font-size:20px;color:#8bddce}details{margin-top:40px}img{display:block;width:100%;height:auto;aspect-ratio:16/9}figcaption{padding:9px 14px;display:flex;justify-content:space-between;gap:8px;font:14px/1.5 monospace;color:#b1c6d3}
 b{color:#ffd598}footer{margin-top:44px;padding:22px 0;border-top:1px solid #314352;color:#8da7b7;font-size:13px}
 @media(max-width:800px){.pair{grid-template-columns:1fr}nav{gap:16px}figcaption{font-size:12px}}
 </style>
 <header>
 <small>SHANGHAI &nbsp; / &nbsp; SHA ⇄ PVG</small>
-<h1>上海夜航</h1>
-<p>在机场练习卡片或上海两场间的航线地图中选择「夜间」。时段在航班内保持固定，初始选项为日间。点击画面可查看原图。</p>
-<nav><a href="#hongqiao">虹桥 18R</a><a href="#pudong">浦东 17R</a><a href="#city">陆家嘴与黄浦江</a><a href="#panel">驾驶舱</a><a href="#perf">测量条件</a></nav>
+<h1>上海夜航 · 窗灯与地灯</h1>
+<p>左右对比同一机位的游戏实景。每组沿固定视线拉远，垂直视场角 36°，画幅 960 × 540。点击图片查看原图。</p>
+<nav><a href="#homes">住宅区</a><a href="#towers">陆家嘴</a><a href="#uplight">地灯近景</a><a href="#control">日间对照</a><a href="#samples">采样与性能</a><a href="#archive">历史图集</a></nav>
 </header>
-<main></main>
+<main id="review"></main>
+<details id="archive"><summary>历史图集 · 机场、城区与驾驶舱</summary>
+<p>以下为调整前的日夜与网络测量记录。</p>
+<nav><a href="#hongqiao">虹桥 18R</a><a href="#pudong">浦东 17R</a><a href="#city">陆家嘴与黄浦江</a><a href="#panel">驾驶舱</a><a href="#perf">测量条件</a></nav>
+<div id="legacy"></div></details>
 <footer>© OpenStreetMap contributors · ODbL · OurAirports · Mapzen / USGS · 游戏场景与估算灯位，仅供模拟体验。</footer>
 <script>
 const groups=[
@@ -30,6 +34,36 @@ const groups=[
 ];
 const names={stand:'机坪',taxi:'滑行转弯与等待点',final:'跑道进近方向',skyline:'陆家嘴天际线',river:'黄浦江与沿岸路网'};
 const figure=(file,label,info='')=>`<figure><a href="${file}.jpg"><img loading="lazy" src="${file}.jpg" alt="${label}"></a><figcaption><b>${label}</b>${info}</figcaption></figure>`;
+const scenes=[
+ ['homes','住宅区',300,'121.473872° E · 31.280084° N · 高度 39 m','查看画面中央住宅楼的暗墙和亮窗，远景对照右侧道路旁的楼群。'],
+ ['towers','陆家嘴',1100,'121.501340° E · 31.236400° N · 高度 173 m','查看金茂大厦的金色檐口、上海中心的蓝色轮廓和江岸背景楼群。']
+];
+function compare(file,title){
+ return `<h3>${title}</h3><div class="pair">`+
+  figure('before-'+file,'调整前 · '+title,'ff91c60')+
+  figure('after-'+file,'调整后 · '+title,'上海窗灯与地灯')+'</div>';
+}
+function facadeReview(){
+ let html='';
+ for(const [key,title,near,focus,note] of scenes){
+  html+=`<section id="${key}"><h2>${title}</h2><p>观察目标　${focus}<br>${note}</p>`;
+  for(const [distance,scale] of [[near,'近景'],[2150,'中景'],[5200,'远景']]){
+   html+=compare(key+distance,scale+' · '+distance+' m');
+  }
+  html+=`<h3>连续拉远 · 3,150 → 4,200 m</h3>
+   <figure><video src="${key}.webm" aria-label="${title}拉远对照" controls muted playsinline loop preload="metadata"></video>
+   <figcaption><b>左侧调整前　右侧调整后</b>36 帧 · 每帧 30 m · 12 帧/秒</figcaption></figure></section>`;
+ }
+ html+='<section id="uplight"><h2>楼间近景 · 地灯</h2><p>前排建筑遮挡了主视角的塔底。移入两楼之间，观察玻璃立面下部光斑如何随高度变淡。局部光照在 105 米处消失，亮窗、檐口和机械层仍独立发光。</p>';
+ html+=compare('bases','双塔基座 · 视场角 63°')+compare('jinmao','金茂大厦 · 视场角 84°')+compare('shanghai','上海中心 · 视场角 84°')+'</section>';
+ html+='<section id="control"><h2>日间对照</h2>'+compare('homes-day','住宅区 · 300 m')+compare('towers-day','陆家嘴 · 1,100 m')+compare('xiaoshan','杭州萧山 · 进近方向')+'</section>';
+ return html+`<section id="samples"><h2>采样与性能</h2><p>两版使用同一台主机的 Chromium 软件渲染。夜间曝光 0.72，日间 0.88。帧时间包含 GPU 等待，视频按固定速率合成，播放速度与实际渲染耗时无关。</p>
+ <div id="metrics"></div><a href="facades.json">查看相机向量、采样区和逐帧记录</a></section>`;
+}
+document.querySelector('#review').innerHTML=facadeReview();
+fetch('facades.json').then(r=>r.json()).then(data=>{
+ document.querySelector('#metrics').innerHTML=data.notes.map(line=>`<p>${line}</p>`).join('');
+});
 async function render(){
  const {frames,network}=await (await fetch('measurements.json')).json();
  let html='';
@@ -54,7 +88,12 @@ async function render(){
   html+=`<p>${cache==='cold'?'冷':'暖'}缓存 · 日间 ${bytes('day').toLocaleString()} B，夜间 ${bytes('night').toLocaleString()} B，差值 ${(bytes('night')-bytes('day')).toLocaleString()} B。</p>`;
  }
  html+='<p>下载量取浦东 108 机位，从本机静态站打开固定相机页至场景稳定，按浏览器实际网络传输字节统计。日夜共用脚本与场景，灯光在本地生成。图集本身不随航班下载。</p><a href="measurements.json">查看测量记录</a></section>';
- document.querySelector('main').innerHTML=html;
+ document.querySelector('#legacy').innerHTML=html;
+ const target=document.getElementById(location.hash.slice(1));
+ if(target?.closest('#legacy')){
+  document.querySelector('#archive').open=true;
+  target.scrollIntoView();
+ }
 }
 render();
 </script>

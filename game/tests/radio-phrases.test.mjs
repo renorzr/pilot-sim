@@ -50,3 +50,75 @@ test('assembled speech keeps one clock across view changes/pause; cold fallback 
 test('in-memory recording captures a late audio selection while keeping clip/voice metadata',()=>{
  const s=createFlight(null,{levelId:'lga-takeoff',pilotVoice:'h',towerVoice:'e'}),recording=new FlightRecording();s.time=1;s.radio.active={id:1,clip:'lga-preparation-0',role:'pilot',started:1};recording.observe(s);s.time=1.1;s.radio.active.audioSource={kind:'whole',language:'zh',actor:'h',file:'assets/radio/example.mp3',sha256:'a'.repeat(64)};recording.observe(s);s.time=2;recording.observe(s);const sampled=recording.sample(0,1.5);assert.equal(sampled.radio.active.audioSource.file,'assets/radio/example.mp3');assert.equal(sampled.radio.pilotVoice,'h');
 });
+
+import {readRadio,spokenText,synthesisText} from '../../ops/lib/radio-pronunciation.mjs';
+import basic from '../src/comms/phrase-catalogue.json' with {type:'json'};
+import runway from '../src/comms/runway-catalogue.json' with {type:'json'};
+import hk from '../src/comms/hongkong-radio.json' with {type:'json'};
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+
+test('Cloudline radio uses context-specific readings without respelling captions',()=>{
+ for(const [kind,input,zh,en] of [
+  ['flight','320','三两洞','TREE TOO ZE-RO'],
+  ['flight','01759A','洞幺拐五九Alpha','ZE-RO WUN SEV-en FIFE NIN-er Alpha'],
+  ['runway','07L','洞拐左','ZE-RO SEV-en LEFT'],
+  ['runway','18C','幺八中','WUN AIT CENTER'],
+  ['runway','36R','三六右','TREE SIX RIGHT'],
+  ['taxiway','J12','Juliett幺两','Juliett WUN TOO'],
+  ['identifier','ZX','Zulu X-ray','Zulu X-ray'],
+  ['waypoint','EKIVI','EKIVI','EKIVI'],
+  ['waypoint','P23','PEE两三','Papa TOO TREE'],
+  ['waypoint','JN213','Juliett November两幺三','Juliett November TOO WUN TREE'],
+  ['frequency','130.000','幺三洞','WUN TREE ZE-RO DAY-SEE-MAL ZE-RO'],
+  ['frequency','121.500','幺两幺点五','WUN TOO WUN DAY-SEE-MAL FIFE'],
+  ['frequency','122.750','幺两两点拐五','WUN TOO TOO DAY-SEE-MAL SEV-en FIFE'],
+  ['channel','122.750','幺两两点拐五洞','WUN TOO TOO DAY-SEE-MAL SEV-en FIFE ZE-RO'],
+  ['altitude',4500,'四千五百','FOW-er TOU-SAND FIFE HUN-dred'],
+  ['altitude',2150,'两千一百五十','TOO WUN FIFE ZE-RO'],
+  ['altitude',7000,'拐千','SEV-en TOU-SAND'],
+  ['level','FL059','五千九百英尺','FIFE TOU-SAND NIN-er HUN-dred FEET'],
+  ['level','FL120','高度层幺两洞','FLIGHT LEVEL WUN TOO ZE-RO'],
+  ['metricLevel',10100,'幺洞幺','WUN ZE-RO TOU-SAND WUN HUN-dred METERS']
+ ]){
+  assert.equal(readRadio(kind,input,'zh'),zh);
+  assert.equal(readRadio(kind,input,'en'),en);
+ }
+ assert.equal(spokenText('云际三二零，跑道零七左。','zh'),'云际三两洞，跑道洞拐左。');
+ assert.equal(spokenText('Cloudline three two zero','en'),'Cloudline TREE TOO ZE-RO');
+ assert.equal(synthesisText(spokenText('Cloudline three two zero','en')),'Cloudline tree too zero');
+ assert.equal(spokenText('A320 ILS Cactus Qantas','en'),'A320 ILS Cactus Qantas');
+ assert.equal(spokenText('跑道07L，滑行道J12，航路点P23。','zh'),'跑道洞拐左，滑行道Juliett幺两，航路点PEE两三。');
+});
+test('Cloudline releases keep complete callsigns and identical dry and fallback recipes',()=>{
+ const hash=b=>createHash('sha256').update(b).digest('hex');
+ const normalize=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+ for(const bank of [basic,runway,hk]){
+  const {fingerprint,...content}=bank;
+  assert.equal(hash(JSON.stringify(content)),fingerprint);
+  for(const [key,p]of Object.entries(bank.clips)){
+   assert.doesNotMatch(p.text,/Skyline|TREE|ZE-RO|FIFE|NIN-er|[洞幺拐]/i);
+   if(!/云际|Cloudline/.test(p.text))continue;
+   const parts=p.parts.map(id=>bank.phrases[id]);
+   assert.equal(p.spokenText,spokenText(p.text,p.language),key);
+   assert.equal(normalize(parts.map(q=>q.spokenText??q.text).join('')),normalize(p.spokenText),key);
+   assert.equal(parts.filter(q=>/云际三两洞|Cloudline TREE TOO ZE-RO/.test(q.spokenText)).length,1,key);
+   assert.equal(p.fallback.recipe,hash(JSON.stringify([parts.map(q=>q.sha256),p.gapMs])));
+   assert.equal(p.source.sha256,p.fallback.sha256);
+   assert(p.budget>=p.duration&&p.budget>=p.fallback.duration);
+  }
+ }
+ for(const [language,actor,id]of [['en','aria','takeoff-0'],['zh','e','takeoff-1']]){
+  const plan=radioPhrasePlan(id,language,actor);
+  const parts=plan.parts.map(k=>{
+   const p=RADIO_PHRASES[k],b=readFileSync(new URL('../../public/'+p.file,import.meta.url));
+   return phrasePCM(b.buffer.slice(b.byteOffset,b.byteOffset+b.length),p);
+  });
+  const wav=joinPhrasePCM(parts,plan.gapMs);
+  assert.equal(wav.byteLength-44,Math.round(plan.duration*24000)*2);
+  for(const [digest,ext] of [[hash(Buffer.from(wav)),'wav'],[plan.fallback.sha256,'mp3']]){
+   const bytes=readFileSync(new URL('../../public/assets/cloudline-radio-review/'+digest.slice(0,20)+'.'+ext,import.meta.url));
+   assert.equal(hash(bytes),digest);
+  }
+ }
+});

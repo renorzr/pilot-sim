@@ -119,169 +119,169 @@
     "departure-climb": [
       [
         "tower",
-        "Skyline three two zero, maintain runway heading. Climb to the cleared altitude."
+        "Cloudline three two zero, maintain runway heading. Climb to the cleared altitude."
       ],
       [
         "pilot",
-        "Runway heading, climbing to cleared altitude, Skyline three two zero."
+        "Runway heading, climbing to cleared altitude, Cloudline three two zero."
       ]
     ],
     "cruise-ready": [
       [
         "tower",
-        "Skyline three two zero, departure normal. Continue on the planned route."
+        "Cloudline three two zero, departure normal. Continue on the planned route."
       ],
       [
         "pilot",
-        "Continuing on the planned route, Skyline three two zero."
+        "Continuing on the planned route, Cloudline three two zero."
       ]
     ],
     "arrival-brief": [
       [
         "pilot",
-        "Skyline three two zero, descent preparation complete. Request approach."
+        "Cloudline three two zero, descent preparation complete. Request approach."
       ],
       [
         "tower",
-        "Skyline three two zero, follow guidance to the approach area. Check altitude and speed."
+        "Cloudline three two zero, follow guidance to the approach area. Check altitude and speed."
       ]
     ],
     "destination-established": [
       [
         "tower",
-        "Skyline three two zero, follow the arrival route and the displayed altitude guidance."
+        "Cloudline three two zero, follow the arrival route and the displayed altitude guidance."
       ],
       [
         "pilot",
-        "Following arrival route and altitude guidance, Skyline three two zero."
+        "Following arrival route and altitude guidance, Cloudline three two zero."
       ]
     ],
     "departure-turn": [
       [
         "tower",
-        "Skyline three two zero, follow navigation onto the departure route. Maintain cleared altitude."
+        "Cloudline three two zero, follow navigation onto the departure route. Maintain cleared altitude."
       ],
       [
         "pilot",
-        "Following departure route, maintaining cleared altitude, Skyline three two zero."
+        "Following departure route, maintaining cleared altitude, Cloudline three two zero."
       ]
     ],
     "arrival-final": [
       [
         "tower",
-        "Skyline three two zero, follow guidance to intercept final approach. Check speed and configuration."
+        "Cloudline three two zero, follow guidance to intercept final approach. Check speed and configuration."
       ],
       [
         "pilot",
-        "Intercepting final, checking speed and configuration, Skyline three two zero."
+        "Intercepting final, checking speed and configuration, Cloudline three two zero."
       ]
     ],
     "runway-exit": [
       [
         "tower",
-        "Skyline three two zero, vacate via the indicated exit. Keep turns at taxi speed."
+        "Cloudline three two zero, vacate via the indicated exit. Keep turns at taxi speed."
       ],
       [
         "pilot",
-        "Vacating via the indicated exit, Skyline three two zero."
+        "Vacating via the indicated exit, Cloudline three two zero."
       ]
     ],
     "arrival-taxi": [
       [
         "pilot",
-        "Skyline three two zero, runway vacated. Request taxi to stand."
+        "Cloudline three two zero, runway vacated. Request taxi to stand."
       ],
       [
         "tower",
-        "Skyline three two zero, taxi to the assigned stand via the marked route. Cleared to cross runways on this route."
+        "Cloudline three two zero, taxi to the assigned stand via the marked route. Cleared to cross runways on this route."
       ]
     ],
     "parked": [
       [
         "pilot",
-        "Skyline three two zero, parked on stand. Shutting down."
+        "Cloudline three two zero, parked on stand. Shutting down."
       ],
       [
         "tower",
-        "Skyline three two zero, roger. Flight complete."
+        "Cloudline three two zero, roger. Flight complete."
       ]
     ],
     "cruise-climb": [
       [
         "pilot",
-        "Skyline three two zero, request climb to flight level three three zero."
+        "Cloudline three two zero, request climb to flight level three three zero."
       ],
       [
         "tower",
-        "Skyline three two zero, climb to flight level three three zero. Continue on the planned route."
+        "Cloudline three two zero, climb to flight level three three zero. Continue on the planned route."
       ],
       [
         "pilot",
-        "Climb to flight level three three zero, Skyline three two zero."
+        "Climb to flight level three three zero, Cloudline three two zero."
       ]
     ],
     "enroute-continue": [
       [
         "tower",
-        "Skyline three two zero, continue on the planned route."
+        "Cloudline three two zero, continue on the planned route."
       ],
       [
         "pilot",
-        "Continuing on the planned route, Skyline three two zero."
+        "Continuing on the planned route, Cloudline three two zero."
       ]
     ]
   },
   "durations": {
     "zh": {
-      "airline-departure-climb-0": 3.984,
-      "airline-departure-climb-1": 3.984,
-      "airline-cruise-ready-0": 3.84,
-      "airline-cruise-ready-1": 2.736,
-      "airline-arrival-brief-0": 3.768,
-      "airline-arrival-brief-1": 4.464,
-      "airline-destination-established-0": 4.248,
-      "airline-destination-established-1": 3.864,
-      "airline-departure-turn-0": 4.32,
-      "airline-departure-turn-1": 3.96,
-      "airline-arrival-final-0": 4.512,
-      "airline-arrival-final-1": 4.248,
-      "airline-runway-exit-0": 4.056,
-      "airline-runway-exit-1": 2.976,
-      "airline-arrival-taxi-0": 3.792,
-      "airline-arrival-taxi-1": 5.76,
-      "airline-parked-0": 3.24,
-      "airline-parked-1": 2.952,
-      "airline-cruise-climb-0": 4.272,
-      "airline-cruise-climb-1": 4.944,
-      "airline-cruise-climb-2": 3.312,
-      "airline-enroute-continue-0": 2.232,
-      "airline-enroute-continue-1": 1.8
+      "airline-departure-climb-0": 3.36,
+      "airline-departure-climb-1": 3.192,
+      "airline-cruise-ready-0": 3.192,
+      "airline-cruise-ready-1": 2.04,
+      "airline-arrival-brief-0": 3,
+      "airline-arrival-brief-1": 3.84,
+      "airline-destination-established-0": 3.744,
+      "airline-destination-established-1": 3.024,
+      "airline-departure-turn-0": 3.648,
+      "airline-departure-turn-1": 3.192,
+      "airline-arrival-final-0": 3.888,
+      "airline-arrival-final-1": 3.456,
+      "airline-runway-exit-0": 3.336,
+      "airline-runway-exit-1": 2.28,
+      "airline-arrival-taxi-0": 3.36,
+      "airline-arrival-taxi-1": 5.28,
+      "airline-parked-0": 2.4,
+      "airline-parked-1": 2.376,
+      "airline-cruise-climb-0": 3.24,
+      "airline-cruise-climb-1": 4.488,
+      "airline-cruise-climb-2": 2.952,
+      "airline-enroute-continue-0": 2.376,
+      "airline-enroute-continue-1": 2.04
     },
     "en": {
-      "airline-departure-climb-0": 5.472,
-      "airline-departure-climb-1": 3.936,
-      "airline-cruise-ready-0": 5.136,
-      "airline-cruise-ready-1": 3.336,
-      "airline-arrival-brief-0": 5.016,
-      "airline-arrival-brief-1": 5.928,
-      "airline-destination-established-0": 5.016,
-      "airline-destination-established-1": 3.888,
-      "airline-departure-turn-0": 6.528,
-      "airline-departure-turn-1": 4.44,
-      "airline-arrival-final-0": 6.6,
-      "airline-arrival-final-1": 4.368,
-      "airline-runway-exit-0": 6.072,
-      "airline-runway-exit-1": 3.624,
-      "airline-arrival-taxi-0": 4.944,
-      "airline-arrival-taxi-1": 6.912,
-      "airline-parked-0": 4.32,
-      "airline-parked-1": 4.296,
-      "airline-cruise-climb-0": 3.936,
-      "airline-cruise-climb-1": 6.12,
-      "airline-cruise-climb-2": 3.528,
-      "airline-enroute-continue-0": 2.688,
-      "airline-enroute-continue-1": 2.352
+      "airline-departure-climb-0": 4.032,
+      "airline-departure-climb-1": 3.144,
+      "airline-cruise-ready-0": 3.72,
+      "airline-cruise-ready-1": 2.592,
+      "airline-arrival-brief-0": 3.576,
+      "airline-arrival-brief-1": 4.392,
+      "airline-destination-established-0": 4.176,
+      "airline-destination-established-1": 3.12,
+      "airline-departure-turn-0": 4.992,
+      "airline-departure-turn-1": 3.552,
+      "airline-arrival-final-0": 5.088,
+      "airline-arrival-final-1": 3.528,
+      "airline-runway-exit-0": 4.632,
+      "airline-runway-exit-1": 2.856,
+      "airline-arrival-taxi-0": 3.504,
+      "airline-arrival-taxi-1": 5.376,
+      "airline-parked-0": 2.928,
+      "airline-parked-1": 2.952,
+      "airline-cruise-climb-0": 3.504,
+      "airline-cruise-climb-1": 4.8,
+      "airline-cruise-climb-2": 3.096,
+      "airline-enroute-continue-0": 2.856,
+      "airline-enroute-continue-1": 2.592
     }
   },
-  "version": "7da98685e7fae389246b"
+  "version": "b680e1240fe3789258cb"
 }

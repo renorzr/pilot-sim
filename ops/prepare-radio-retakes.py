@@ -3,6 +3,7 @@ The output is a new review round; nothing is automatically approved or shipped.
 """
 from qa_sources import batch_path
 import array,hashlib,json,math,pathlib,re,subprocess,time,urllib.request,urllib.error,wave
+from radio_pronunciation import reading
 from fish_credentials import load_fish_credential
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 STAGE=batch_path('radio-review-production-20261203/retakes')
@@ -23,7 +24,7 @@ for entry in snapshot['items']:
  if entry['review']['status']!='needs-record':continue
  original=entry['item'];actor=original['actor'];text=original['text']
  direction='[严肃克制，干练自然的航空无线电通话，快速清晰，完整读出全部文字，不要播音腔]'
- payload={'text':direction+text,'reference_id':cast[actor]['referenceId'],'format':'mp3','sample_rate':44100,'mp3_bitrate':128,'temperature':.3 if actor=='j'else .5,'top_p':.7,'prosody':{'speed':1.16,'volume':0,'normalize_loudness':True}}
+ payload={'text':direction+reading(text,original['language'])[1],'reference_id':cast[actor]['referenceId'],'format':'mp3','sample_rate':44100,'mp3_bitrate':128,'temperature':.3 if actor=='j'else .5,'top_p':.7,'prosody':{'speed':1.16,'volume':0,'normalize_loudness':True}}
  request_id=sha(json.dumps({'model':MODEL,'payload':payload},ensure_ascii=False,sort_keys=True).encode())
  raw_path=STAGE/(request_id+'.mp3')
  if not raw_path.exists():

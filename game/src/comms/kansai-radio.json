@@ -105,149 +105,149 @@
     "preparation": [
       [
         "pilot",
-        "Kansai Ground, Skyline three two zero, stand three three. Request pushback and start."
+        "Kansai Ground, Cloudline three two zero, stand three three. Request pushback and start."
       ],
       [
         "tower",
-        "Skyline three two zero, pushback and start approved. Report when ready."
+        "Cloudline three two zero, pushback and start approved. Report when ready."
       ]
     ],
     "taxi": [
       [
         "tower",
-        "Skyline three two zero, taxi via the marked route. Hold short of runway zero six right."
+        "Cloudline three two zero, taxi via the marked route. Hold short of runway zero six right."
       ],
       [
         "pilot",
-        "Taxi via the marked route. Hold short of zero six right, Skyline three two zero."
+        "Taxi via the marked route. Hold short of zero six right, Cloudline three two zero."
       ]
     ],
     "holding": [
       [
         "pilot",
-        "Skyline three two zero, stopped at the holding point, runway zero six right."
+        "Cloudline three two zero, stopped at the holding point, runway zero six right."
       ],
       [
         "tower",
-        "Skyline three two zero, contact Tower. Continue holding short."
+        "Cloudline three two zero, contact Tower. Continue holding short."
       ]
     ],
     "lineup": [
       [
         "tower",
-        "Skyline three two zero, runway zero six right, line up and wait."
+        "Cloudline three two zero, runway zero six right, line up and wait."
       ],
       [
         "pilot",
-        "Zero six right, line up and wait, Skyline three two zero."
+        "Zero six right, line up and wait, Cloudline three two zero."
       ]
     ],
     "ground-speed": [
       [
         "tower",
-        "Skyline three two zero, taxi speed excessive. Reduce speed."
+        "Cloudline three two zero, taxi speed excessive. Reduce speed."
       ],
       [
         "pilot",
-        "Reducing taxi speed, Skyline three two zero."
+        "Reducing taxi speed, Cloudline three two zero."
       ]
     ],
     "ground-stop": [
       [
         "tower",
-        "Skyline three two zero, not cleared to enter the runway. Stop immediately."
+        "Cloudline three two zero, not cleared to enter the runway. Stop immediately."
       ],
       [
         "pilot",
-        "Stopping immediately, Skyline three two zero."
+        "Stopping immediately, Cloudline three two zero."
       ]
     ],
     "takeoff": [
       [
         "tower",
-        "Skyline three two zero, Kansai Tower. Runway zero six right, cleared for takeoff."
+        "Cloudline three two zero, Kansai Tower. Runway zero six right, cleared for takeoff."
       ],
       [
         "pilot",
-        "Runway zero six right, cleared for takeoff, Skyline three two zero."
+        "Runway zero six right, cleared for takeoff, Cloudline three two zero."
       ]
     ],
     "approach": [
       [
         "pilot",
-        "Kansai Tower, Skyline three two zero, approaching runway zero six right."
+        "Kansai Tower, Cloudline three two zero, approaching runway zero six right."
       ],
       [
         "tower",
-        "Skyline three two zero, Kansai Tower. Continue approach runway zero six right. Check speed and configuration."
+        "Cloudline three two zero, Kansai Tower. Continue approach runway zero six right. Check speed and configuration."
       ]
     ],
     "reapproach": [
       [
         "tower",
-        "Skyline three two zero, turn left following navigation for another approach, runway zero six right."
+        "Cloudline three two zero, turn left following navigation for another approach, runway zero six right."
       ],
       [
         "pilot",
-        "Left turn for another approach, runway zero six right, Skyline three two zero."
+        "Left turn for another approach, runway zero six right, Cloudline three two zero."
       ]
     ],
     "final": [
       [
         "pilot",
-        "Kansai Tower, Skyline three two zero, final runway zero six right."
+        "Kansai Tower, Cloudline three two zero, final runway zero six right."
       ],
       [
         "tower",
-        "Skyline three two zero, runway zero six right, cleared to land."
+        "Cloudline three two zero, runway zero six right, cleared to land."
       ]
     ]
   },
   "durations": {
     "zh": {
-      "kansai-preparation-0": 4.512,
-      "kansai-preparation-1": 3.648,
-      "kansai-taxi-0": 4.392,
-      "kansai-taxi-1": 4.392,
-      "kansai-holding-0": 3.864,
-      "kansai-holding-1": 3.696,
-      "kansai-lineup-0": 3.192,
-      "kansai-lineup-1": 3.384,
-      "kansai-ground-speed-0": 3.192,
-      "kansai-ground-speed-1": 2.688,
-      "kansai-ground-stop-0": 3.792,
-      "kansai-ground-stop-1": 3.336,
-      "kansai-takeoff-0": 4.104,
-      "kansai-takeoff-1": 3.384,
-      "kansai-approach-0": 3.648,
-      "kansai-approach-1": 5.136,
-      "kansai-reapproach-0": 4.632,
-      "kansai-reapproach-1": 4.272,
-      "kansai-final-0": 3.576,
-      "kansai-final-1": 3.192
+      "kansai-preparation-0": 3.792,
+      "kansai-preparation-1": 3.024,
+      "kansai-taxi-0": 4.104,
+      "kansai-taxi-1": 3.936,
+      "kansai-holding-0": 3.36,
+      "kansai-holding-1": 3.216,
+      "kansai-lineup-0": 3.288,
+      "kansai-lineup-1": 2.856,
+      "kansai-ground-speed-0": 2.592,
+      "kansai-ground-speed-1": 1.968,
+      "kansai-ground-stop-0": 3.216,
+      "kansai-ground-stop-1": 2.376,
+      "kansai-takeoff-0": 3.672,
+      "kansai-takeoff-1": 2.928,
+      "kansai-approach-0": 3.072,
+      "kansai-approach-1": 4.656,
+      "kansai-reapproach-0": 4.128,
+      "kansai-reapproach-1": 3.84,
+      "kansai-final-0": 3,
+      "kansai-final-1": 2.832
     },
     "en": {
-      "kansai-preparation-0": 5.664,
-      "kansai-preparation-1": 5.136,
-      "kansai-taxi-0": 6.144,
-      "kansai-taxi-1": 5.256,
-      "kansai-holding-0": 4.32,
-      "kansai-holding-1": 4.992,
-      "kansai-lineup-0": 4.56,
-      "kansai-lineup-1": 3.648,
-      "kansai-ground-speed-0": 5.064,
-      "kansai-ground-speed-1": 3.168,
-      "kansai-ground-stop-0": 5.328,
-      "kansai-ground-stop-1": 2.976,
-      "kansai-takeoff-0": 6.216,
-      "kansai-takeoff-1": 3.96,
-      "kansai-approach-0": 4.32,
-      "kansai-approach-1": 8.088,
-      "kansai-reapproach-0": 6.216,
-      "kansai-reapproach-1": 4.464,
-      "kansai-final-0": 4.2,
-      "kansai-final-1": 4.392
+      "kansai-preparation-0": 4.416,
+      "kansai-preparation-1": 3.792,
+      "kansai-taxi-0": 4.872,
+      "kansai-taxi-1": 4.536,
+      "kansai-holding-0": 3.936,
+      "kansai-holding-1": 3.528,
+      "kansai-lineup-0": 4.008,
+      "kansai-lineup-1": 3.288,
+      "kansai-ground-speed-0": 3.528,
+      "kansai-ground-speed-1": 2.424,
+      "kansai-ground-stop-0": 3.888,
+      "kansai-ground-stop-1": 2.232,
+      "kansai-takeoff-0": 4.968,
+      "kansai-takeoff-1": 3.744,
+      "kansai-approach-0": 3.936,
+      "kansai-approach-1": 6.144,
+      "kansai-reapproach-0": 5.544,
+      "kansai-reapproach-1": 4.152,
+      "kansai-final-0": 3.816,
+      "kansai-final-1": 3.864
     }
   },
-  "version": "079d2832607e9a7e9f0f"
+  "version": "04428ba77d12088ff84e"
 }

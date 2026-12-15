@@ -2,7 +2,7 @@
 Runtime streams one small mix; timeline captions/identity metadata are retained.
 """
 from qa_sources import batch_path
-import concurrent.futures,hashlib,json,math,pathlib,subprocess,wave
+import sys,concurrent.futures,hashlib,json,math,pathlib,subprocess,wave
 import numpy as np
 ROOT=pathlib.Path(__file__).resolve().parents[1];MANIFEST=ROOT/'game/src/failure/voice-assets.json';STAGE=batch_path('failure-intro/mixes')
 RATE=24000
@@ -26,7 +26,7 @@ def ambience(path,total,seed,kind,fade_at):
  with wave.open(str(path),'wb') as w:w.setnchannels(2);w.setsampwidth(2);w.setframerate(RATE);w.writeframes(data.tobytes())
 
 def main():
- m=json.loads(MANIFEST.read_text());m['mixes']={};jobs=[];cast=['e','g','h','j','xiaoxiao']
+ m=json.loads(MANIFEST.read_text());previous=m.get('mixes',{});m['mixes']={};jobs=[];cast=['e','g','h','j','xiaoxiao']
  for lang in ['zh','en']:
   for variant in ['a','b']:
    item=m['speech'][lang]['training-'+variant];events=[{'id':'training-'+variant,'at':.22,'role':'instructor','voice':item['voice'],'text':item['text'],'profile':'instructor','item':item,'pan':0,'gain':.85}];jobs.append((lang,'procedural.'+variant,{'kind':'procedural','events':events,'duration':.22+item['duration']+.45,'revealAt':.22+item['duration']*.82,'seed':int(digest([lang,variant])[:8],16)}))
@@ -49,7 +49,10 @@ def main():
        key='runway-confirm' if kind=='runway' else kind+'-confirm-'+context;confirm=m['speech'][lang][key];add(key,confirm_at,confirm['role'],confirm['voice'],confirm,'confirmation',.88,.04)
        total=confirm_at+confirm['duration']+.65;assert total<19.8,(lang,ident,total,'Shorten dialogue, never accelerate or truncate it');reveal=confirm_at+confirm['duration']*.78;jobs.append((lang,ident,{'kind':kind,'events':events,'duration':total,'revealAt':reveal,'seed':int(digest([lang,ident])[:8],16)}))
  def build(job):
-  lang,ident,plan=job;identity=digest({'mix':plan,'profile':MIX_PROFILE});out=STAGE/(identity+'.mp3');bed=STAGE/(identity+'.wav')
+  lang,ident,plan=job
+  prior=previous.get(lang,{}).get(ident)
+  if '--changed-sources-only' in sys.argv and prior and m.get('mixProfile')==MIX_PROFILE and [e['sourcePath'] for e in prior['events']]==[e['item']['path'] for e in plan['events']] and (ROOT/'public'/prior['path']).exists():return lang,ident,prior
+  identity=digest({'mix':plan,'profile':MIX_PROFILE});out=STAGE/(identity+'.mp3');bed=STAGE/(identity+'.wav')
   if not out.exists():
    final=plan['events'][-1];ambience(bed,plan['duration'],plan['seed'],plan['kind'],max(.4,final['at']-.2));cmd=['ffmpeg','-nostdin','-v','error','-y','-threads','1','-filter_threads','1','-filter_complex_threads','1','-i',str(bed)]
    for e in plan['events']:cmd+=['-i',str(ROOT/'public'/e['item']['path'])]

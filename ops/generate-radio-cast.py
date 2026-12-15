@@ -18,6 +18,7 @@ import time
 import urllib.error
 import urllib.request
 
+from radio_pronunciation import reading
 import edge_tts
 
 from fish_credentials import load_fish_credential
@@ -65,8 +66,8 @@ def dialogue_lines():
     return lines
 
 
-def edge_audio(text):
-    identity = digest({'text': text, **EDGE_PROFILE})
+def edge_audio(text, role='pilot'):
+    identity = digest({'text': text, 'role': role, **EDGE_PROFILE})
     target = STAGE / 'raw' / (identity + '.mp3')
     if not target.exists():
         async def synthesize():
@@ -121,26 +122,28 @@ def main():
     for voice, profile in VOICES.items():
         for clip_id, line in lines.items():
             approved = previous['voices'].get(voice, {}).get('clips', {}).get(clip_id)
-            if approved and approved['text'] == line['text']:
+            spoken,request = reading(line['text'], 'zh')
+            line = {**line, 'spokenText': spoken}
+            if approved and approved['text'] == line['text'] and approved['role']==line['role'] and approved.get('spokenText',approved['text'])==spoken:
                 source = ROOT / 'public/assets/radio/pilots' / voice / approved['file']
                 assert hashlib.sha256(source.read_bytes()).hexdigest() == approved['sha256']
                 reused[(voice, clip_id)] = {**approved, **line, 'path': source}
                 continue
-            if voice == 'xiaoxiao' and line['role'] == 'tower':
+            if voice == 'xiaoxiao' and line['role'] == 'tower' and spoken == line['text']:
                 source = ROOT / 'public/assets/radio' / (clip_id + '.mp3')
                 reused[(voice, clip_id)] = {**line, 'path': source, 'duration': duration(source), 'signal': None, 'serviceModel': 'edge-tts'}
                 continue
             declared = next(((prefix, signal) for prefix, signal in SIGNALS.items() if line['text'].startswith(prefix)), None)
             signal = declared[1] if declared else None
-            body = line['text'][len(declared[0]):].strip() if declared else line['text']
+            body = request[len(declared[0]):].strip() if declared else request
             # J keeps the exact restrained Chinese delivery used in its approved
             # preview; an English urgency direction previously changed register.
             direction = '[严肃克制，干练自然的飞行员无线电通话，快速清晰地复诵，不要播音腔]' if voice == 'j' else '[严肃克制，干练自然的航空无线电通话，快速清晰地报告，不要播音腔]'
             payload = {'text': direction + body, 'reference_id': profile['referenceId'], 'format': 'mp3', 'sample_rate': 44100, 'mp3_bitrate': 128, 'temperature': .3 if voice == 'j' else .5, 'top_p': .7, 'prosody': {'speed': 1.16, 'volume': 0, 'normalize_loudness': True}}
-            identity = digest({'model': MODEL if voice != 'xiaoxiao' else 'edge-tts', 'payload': payload if voice != 'xiaoxiao' else {'text': body, **EDGE_PROFILE}})
+            identity = digest({'role': line['role'], 'model': MODEL if voice != 'xiaoxiao' else 'edge-tts', 'payload': payload if voice != 'xiaoxiao' else {'text': body, **EDGE_PROFILE}})
             tempo = 1.22 if voice == 'j' and signal == 'mayday' else 1.
             render_id = digest({'request': identity, 'signal': signals[voice]['signals'][signal]['sha256'] if signal else None, 'tempo': tempo, 'trim': TRIM, 'filter': FILTER})
-            jobs[render_id] = {'voice': voice, 'payload': payload, 'body': body, 'identity': identity, 'signal': signal, 'tempo': tempo}
+            jobs[render_id] = {'voice': voice, 'role': line['role'], 'payload': payload, 'body': body, 'identity': identity, 'signal': signal, 'tempo': tempo}
             aliases[(voice, clip_id)] = render_id
     print(f'Reusing {len(reused)} approved clips; generating {len(jobs)} unique takes for {len(lines)} lines × 5 voices. Fish model: {MODEL}.', flush=True)
     lock, completed = threading.Lock(), 0
@@ -150,7 +153,7 @@ def main():
         voice, signal = job['voice'], job['signal']
         raw = STAGE / 'raw' / (job['identity'] + '.mp3')
         if voice == 'xiaoxiao':
-            raw = edge_audio(job['body'])
+            raw = edge_audio(job['body'],job['role'])
         elif not raw.exists():
             body = json.dumps(job['payload'], ensure_ascii=False).encode()
             for attempt in range(5):
@@ -203,7 +206,7 @@ def main():
             sha = hashlib.sha256(audio).hexdigest()
             filename = clip_id + '-' + sha[:16] + '.mp3'
             shutil.copyfile(item['path'], folder / filename)
-            clips[clip_id] = {**line, 'file': filename, 'duration': item['duration'], 'bytes': len(audio), 'sha256': sha, 'signal': item['signal'], 'serviceModel': item['serviceModel']}
+            clips[clip_id] = {**line, 'spokenText': reading(line['text'], 'zh')[0], 'file': filename, 'duration': item['duration'], 'bytes': len(audio), 'sha256': sha, 'signal': item['signal'], 'serviceModel': item['serviceModel']}
         manifest['voices'][voice] = {**profile, 'roles': ['pilot', 'tower'], 'clips': clips}
     manifest['version'] = digest(manifest)[:20]
     (STAGE / 'pilot-voices.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')

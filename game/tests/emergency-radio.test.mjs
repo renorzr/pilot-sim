@@ -46,3 +46,35 @@ test('fixed engine distress never self-cancels, and snapshots retain declaration
 test('radio emergency monitoring never changes flight dynamics, system capabilities or controls',()=>{
  const s=low();s.stallWarning.active=true;const before={engines:structuredClone(s.engines),velocity:structuredClone(s.velocity),systems:structuredClone(s.systems),controls:structuredClone(s.controls),x:s.x,y:s.y,z:s.z};monitor(s,3);assert.deepEqual({engines:s.engines,velocity:s.velocity,systems:s.systems,controls:s.controls,x:s.x,y:s.y,z:s.z},before);
 });
+
+import failureVoices from '../src/failure/voice-assets.json' with {type:'json'};
+import pilotVoices from '../src/comms/pilot-voices.json' with {type:'json'};
+import englishPilots from '../src/comms/english-pilot-clean.json' with {type:'json'};
+import {radioPhrasePlan,RADIO_PHRASES} from '../src/comms/phrases.js';
+import {clipUrl,radioClipDuration} from '../src/comms/radio.js';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+
+test('Cloudline emergency takes retain the selected crew and the entire controller callsign',()=>{
+ const keys=['engine','dual','engine-stable','flaps','distress-wind','distress-terrain','distress-stall','distress-cancel'];
+ for(const lang of ['zh','en'])for(const voice of lang==='zh'?Object.keys(pilotVoices.voices):['aria']){
+  const plan=radioPhrasePlan('takeoff-0',lang,voice),call=RADIO_PHRASES[plan.parts[0]];
+  const excerpt=failureVoices.excerpts[lang][voice].call;
+  assert.equal(excerpt.sourceSha256,call.sha256);
+  assert.deepEqual(excerpt.ranges,[[0,call.frames/24000]]);
+  assert.equal(call.actor,voice);
+  for(const key of keys)for(const i of [0,1]){
+   const id=key+'-'+i,actor=lang==='zh'?voice:i?'aria':'guy';
+   assert.equal(radioPhrasePlan(id,lang,actor),null);
+   const item=lang==='zh'?pilotVoices.voices[voice].clips[id]:englishPilots.clips[id];
+   const url=clipUrl(id,lang,actor,i?'radio':'clean');
+   const audio=readFileSync(new URL('../../public'+url.split('?')[0],import.meta.url));
+   if(item){
+    assert.match(item.spokenText,lang==='zh'?/云际三两洞/:/Cloudline TREE TOO ZE-RO/);
+    assert.equal(createHash('sha256').update(audio).digest('hex'),(item.clean??item).sha256);
+    assert(radioClipDuration(id,lang,actor)>=item.duration);
+   }
+   assert(audio.length>1000);
+  }
+ }
+});

@@ -1,3 +1,4 @@
+import {spokenText} from './lib/radio-pronunciation.mjs';
 import assert from'node:assert/strict';
 import{readFile}from'node:fs/promises';
 import{createHash}from'node:crypto';
@@ -10,10 +11,11 @@ const normalize=t=>t.toLowerCase().replaceAll('两','二').replaceAll('〇','零
 assert.equal(catalogue.schema,1);assert.equal(catalogue.sampleRate,24000);assert.match(catalogue.fingerprint,/^[a-f0-9]{64}$/);
 const checked=new Set();
 async function verify(file,sha,bytes){
- const key=file+':'+sha;if(checked.has(key))return;checked.add(key);
+ const key=file+':'+sha;if(checked.has(key)&&!bytes)return;checked.add(key);
  const data=await readFile(new URL('../public/'+file,import.meta.url));assert.equal(createHash('sha256').update(data).digest('hex'),sha,file);if(bytes)assert.equal(data.length,bytes);return data;
 }
 for(const[key,p]of Object.entries(catalogue.phrases)){
+ assert.equal(p.spokenText??p.text,spokenText(p.text,p.language),key);
  assert.match(key,/^[a-f0-9]{24}$/);const data=await verify(p.file,p.sha256,p.bytes);assert(data);assert.equal(data.readUInt32LE(24),24000);assert.equal(data.readUInt16LE(22),1);assert.equal(data.readUInt16LE(34),16);assert.equal(data.readUInt32LE(40),p.frames*2);assert.equal(data.length,44+p.frames*2);assert.equal(p.duration,p.frames/24000);assert(p.peak<1&&p.rms>.001);await verify(p.source.file,p.source.sha256);
 }
 let total=0,assembled=0;const groups={};

@@ -105,149 +105,149 @@
     "preparation": [
       [
         "pilot",
-        "Kennedy Ground, Skyline three two zero, stand nine. Request pushback and start."
+        "Kennedy Ground, Cloudline three two zero, stand nine. Request pushback and start."
       ],
       [
         "tower",
-        "Skyline three two zero, pushback and start approved. Report when ready."
+        "Cloudline three two zero, pushback and start approved. Report when ready."
       ]
     ],
     "taxi": [
       [
         "tower",
-        "Skyline three two zero, taxi via the marked route. Hold short of runway two two right."
+        "Cloudline three two zero, taxi via the marked route. Hold short of runway two two right."
       ],
       [
         "pilot",
-        "Taxi via the marked route. Hold short of two two right, Skyline three two zero."
+        "Taxi via the marked route. Hold short of two two right, Cloudline three two zero."
       ]
     ],
     "holding": [
       [
         "pilot",
-        "Skyline three two zero, stopped at the holding point, runway two two right."
+        "Cloudline three two zero, stopped at the holding point, runway two two right."
       ],
       [
         "tower",
-        "Skyline three two zero, contact Tower. Continue holding short."
+        "Cloudline three two zero, contact Tower. Continue holding short."
       ]
     ],
     "lineup": [
       [
         "tower",
-        "Skyline three two zero, runway two two right, line up and wait."
+        "Cloudline three two zero, runway two two right, line up and wait."
       ],
       [
         "pilot",
-        "Two two right, line up and wait, Skyline three two zero."
+        "Two two right, line up and wait, Cloudline three two zero."
       ]
     ],
     "ground-speed": [
       [
         "tower",
-        "Skyline three two zero, taxi speed excessive. Reduce speed."
+        "Cloudline three two zero, taxi speed excessive. Reduce speed."
       ],
       [
         "pilot",
-        "Reducing taxi speed, Skyline three two zero."
+        "Reducing taxi speed, Cloudline three two zero."
       ]
     ],
     "ground-stop": [
       [
         "tower",
-        "Skyline three two zero, not cleared to enter the runway. Stop immediately."
+        "Cloudline three two zero, not cleared to enter the runway. Stop immediately."
       ],
       [
         "pilot",
-        "Stopping immediately, Skyline three two zero."
+        "Stopping immediately, Cloudline three two zero."
       ]
     ],
     "takeoff": [
       [
         "tower",
-        "Skyline three two zero, Kennedy Tower. Runway two two right, cleared for takeoff."
+        "Cloudline three two zero, Kennedy Tower. Runway two two right, cleared for takeoff."
       ],
       [
         "pilot",
-        "Runway two two right, cleared for takeoff, Skyline three two zero."
+        "Runway two two right, cleared for takeoff, Cloudline three two zero."
       ]
     ],
     "approach": [
       [
         "pilot",
-        "Kennedy Tower, Skyline three two zero, approaching runway two two right."
+        "Kennedy Tower, Cloudline three two zero, approaching runway two two right."
       ],
       [
         "tower",
-        "Skyline three two zero, Kennedy Tower. Continue approach runway two two right. Check speed and configuration."
+        "Cloudline three two zero, Kennedy Tower. Continue approach runway two two right. Check speed and configuration."
       ]
     ],
     "reapproach": [
       [
         "tower",
-        "Skyline three two zero, turn left following navigation for another approach, runway two two right."
+        "Cloudline three two zero, turn left following navigation for another approach, runway two two right."
       ],
       [
         "pilot",
-        "Left turn for another approach, runway two two right, Skyline three two zero."
+        "Left turn for another approach, runway two two right, Cloudline three two zero."
       ]
     ],
     "final": [
       [
         "pilot",
-        "Kennedy Tower, Skyline three two zero, final runway two two right."
+        "Kennedy Tower, Cloudline three two zero, final runway two two right."
       ],
       [
         "tower",
-        "Skyline three two zero, runway two two right, cleared to land."
+        "Cloudline three two zero, runway two two right, cleared to land."
       ]
     ]
   },
   "durations": {
     "zh": {
-      "jfk-preparation-0": 4.584,
-      "jfk-preparation-1": 3.648,
-      "jfk-taxi-0": 4.368,
-      "jfk-taxi-1": 4.32,
-      "jfk-holding-0": 3.744,
-      "jfk-holding-1": 3.696,
-      "jfk-lineup-0": 3.168,
-      "jfk-lineup-1": 3.24,
-      "jfk-ground-speed-0": 3.192,
-      "jfk-ground-speed-1": 2.688,
-      "jfk-ground-stop-0": 3.792,
-      "jfk-ground-stop-1": 3.336,
-      "jfk-takeoff-0": 4.176,
-      "jfk-takeoff-1": 3.264,
-      "jfk-approach-0": 3.552,
-      "jfk-approach-1": 5.28,
-      "jfk-reapproach-0": 4.584,
-      "jfk-reapproach-1": 4.056,
-      "jfk-final-0": 3.6,
-      "jfk-final-1": 3.168
+      "jfk-preparation-0": 3.816,
+      "jfk-preparation-1": 3.024,
+      "jfk-taxi-0": 4.032,
+      "jfk-taxi-1": 3.96,
+      "jfk-holding-0": 3.36,
+      "jfk-holding-1": 3.216,
+      "jfk-lineup-0": 2.76,
+      "jfk-lineup-1": 2.856,
+      "jfk-ground-speed-0": 2.592,
+      "jfk-ground-speed-1": 1.968,
+      "jfk-ground-stop-0": 3.216,
+      "jfk-ground-stop-1": 2.376,
+      "jfk-takeoff-0": 3.72,
+      "jfk-takeoff-1": 2.904,
+      "jfk-approach-0": 3.144,
+      "jfk-approach-1": 4.728,
+      "jfk-reapproach-0": 4.152,
+      "jfk-reapproach-1": 3.84,
+      "jfk-final-0": 3.144,
+      "jfk-final-1": 2.832
     },
     "en": {
-      "jfk-preparation-0": 5.4,
-      "jfk-preparation-1": 5.136,
-      "jfk-taxi-0": 5.952,
-      "jfk-taxi-1": 5.136,
-      "jfk-holding-0": 4.104,
-      "jfk-holding-1": 4.992,
-      "jfk-lineup-0": 4.368,
-      "jfk-lineup-1": 3.432,
-      "jfk-ground-speed-0": 5.064,
-      "jfk-ground-speed-1": 3.168,
-      "jfk-ground-stop-0": 5.328,
-      "jfk-ground-stop-1": 2.976,
-      "jfk-takeoff-0": 5.952,
-      "jfk-takeoff-1": 3.744,
-      "jfk-approach-0": 4.104,
-      "jfk-approach-1": 7.848,
-      "jfk-reapproach-0": 6.072,
-      "jfk-reapproach-1": 4.248,
-      "jfk-final-0": 4.032,
-      "jfk-final-1": 4.224
+      "jfk-preparation-0": 4.248,
+      "jfk-preparation-1": 3.792,
+      "jfk-taxi-0": 4.68,
+      "jfk-taxi-1": 4.032,
+      "jfk-holding-0": 3.744,
+      "jfk-holding-1": 3.528,
+      "jfk-lineup-0": 3.792,
+      "jfk-lineup-1": 3.12,
+      "jfk-ground-speed-0": 3.528,
+      "jfk-ground-speed-1": 2.424,
+      "jfk-ground-stop-0": 3.888,
+      "jfk-ground-stop-1": 2.232,
+      "jfk-takeoff-0": 4.68,
+      "jfk-takeoff-1": 3.504,
+      "jfk-approach-0": 3.696,
+      "jfk-approach-1": 5.904,
+      "jfk-reapproach-0": 5.352,
+      "jfk-reapproach-1": 3.936,
+      "jfk-final-0": 3.552,
+      "jfk-final-1": 3.648
     }
   },
-  "version": "597918e596f38fea143b"
+  "version": "ee0b5623e4c78a297f10"
 }

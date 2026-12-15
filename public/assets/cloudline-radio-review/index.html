@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>云际航空 · 陆空通话试听</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#132e44;background:#eff5f8;font:16px/1.6 system-ui,sans-serif}
+header{background:#102c46;color:white;padding:40px max(5vw,calc((100% - 1040px)/2))}
+main,nav{width:min(90%,1040px);margin:auto}small{letter-spacing:.15em;color:#a8d7e5;font-weight:bold}
+h1{font-size:clamp(24px,4vw,36px);margin:8px 0}header p{color:#deeff7;margin:0}
+nav{display:flex;gap:8px;padding:22px 0;flex-wrap:wrap}
+button{font:inherit;font-size:14px;padding:6px 16px;background:white;color:#135574;border:1px solid #bdd5df;border-radius:24px;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#14678b;border-color:#14678b}
+article{display:grid;grid-template-columns:1fr minmax(290px,34%);background:white;gap:22px;padding:24px;border-radius:12px;margin-bottom:16px}
+h2{font-size:18px;margin:0 0 14px}span{color:#436379;font-size:14px;font-weight:normal;margin-left:12px}
+b,label{font-size:13px;color:#517183}p{margin:0 0 10px;overflow-wrap:anywhere}p:last-child{margin:0;color:#126888}
+audio{display:block;width:100%;height:40px;margin:5px 0 10px}label{display:block}
+@media(max-width:710px){article{grid-template-columns:100%;gap:14px;padding:18px}}
+</style>
+<header><small>CLOUDLINE AIR　 /　 ATC</small><h1>陆空通话试听</h1>
+<p>上行为游戏字幕，蓝字标注读法。原速播放，可切换对比拼接和整句回退。</p></header>
+<nav aria-label="语言筛选"></nav><main></main>
+<script src="samples.js"></script>
+<script>
+const nav=document.querySelector('nav'),main=document.querySelector('main');
+function add(parent,tag,text){
+ const el=document.createElement(tag);el.textContent=text;parent.append(el);return el;
+}
+for(const [id,name] of [['','全部'],['zh','中文'],['en','English']]){
+ const btn=add(nav,'button',name);
+ btn.onclick=()=>{
+  for(const b of nav.children)b.setAttribute('aria-pressed',b===btn);
+  main.replaceChildren();
+  for(const sample of samples.filter(x=>!id||x.language===id)){
+   const row=add(main,'article',''),copy=add(row,'div',''),controls=add(row,'div','');
+   const title=add(copy,'h2',sample.title);
+   add(title,'span',({tower:'管制',pilot:'机组',field:'现场'})[sample.role]+' · '+sample.actor.toUpperCase());
+   add(copy,'b','字幕');add(copy,'p',sample.text);add(copy,'b','通话读法');add(copy,'p',sample.reading);
+   for(const item of sample.audio){
+    const el=add(add(controls,'label',item.label),'audio','');el.controls=true;el.preload='metadata';el.src=item.file;
+    if(item.smoke)el.dataset.smoke='true';
+    el.onplay=()=>document.querySelectorAll('audio').forEach(other=>{if(el!==other)other.pause()});
+   }
+  }
+ };
+}
+nav.firstChild.click();
+</script></html>

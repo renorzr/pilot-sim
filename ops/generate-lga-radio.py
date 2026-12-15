@@ -4,6 +4,7 @@ reuse exact same-speaker recordings; staged work is published only at finalize.
 """
 from qa_sources import batch_path
 import argparse,asyncio,getpass,hashlib,importlib.util,json,pathlib,shutil,subprocess,sys,urllib.request
+from radio_pronunciation import reading
 import edge_tts
 from fish_credentials import load_fish_credential
 
@@ -23,26 +24,27 @@ async def main():
  zh,en=script();packpath=ROOT/'game/src/comms/lga-radio.json';pack={'zh':zh,'en':en,'durations':{'zh':{},'en':{}},'version':digest({'zh':zh,'en':en,'voices':'approved-lga-v1'})[:20]};previous=json.loads((ROOT/'game/src/comms/pilot-voices.json').read_text());clean=json.loads((ROOT/'game/src/comms/english-pilot-clean.json').read_text());sem=asyncio.Semaphore(3)
  async def job(lang,voice,ident,role,text):
   target=STAGE/f'{lang}-{voice}-{ident}.json'
+  spoken,request=reading(text,lang)
   if target.exists():
    old=json.loads(target.read_text())
-   if old['text']==text:return
+   if old['text']==text and old.get('spokenText')==spoken and old['role']==role:return
   async with sem:
    if lang=='zh':
-    reusable=next((v for v in previous['voices'][voice]['clips'].values() if v['text']==text and v['role']==role and (role!='pilot' or v.get('clean'))),None)
+    reusable=next((v for v in previous['voices'][voice]['clips'].values() if v['text']==text and v.get('spokenText',text)==spoken and v['role']==role and (role!='pilot' or v.get('clean'))),None)
     if reusable:
      target.write_text(json.dumps({**reusable,'role':role,'text':text,'reuse':True,'voice':voice,'language':lang},ensure_ascii=False,indent=2)+'\n');return
    profile=base.PROFILES['en'][role] if lang=='en' else {'voice':'zh-CN-XiaoxiaoNeural','rate':'+24%','pitch':'-12Hz'} if voice=='xiaoxiao' else None
-   identity=digest({'text':text,'profile':profile,'voice':voice,'model':'edge-tts' if profile else 's2.1-pro-free'});raw=STAGE/(identity+'.raw.mp3')
+   identity=digest({'text':text,'spokenText':spoken,'input':request,'role':role,'profile':profile,'voice':voice,'model':'edge-tts' if profile else 's2.1-pro-free'});raw=STAGE/(identity+'.raw.mp3')
    if not raw.exists():
     if profile:
      for attempt in range(4):
-      try:await asyncio.wait_for(edge_tts.Communicate(text,**profile).save(str(raw)),50);break
+      try:await asyncio.wait_for(edge_tts.Communicate(request,**profile).save(str(raw)),50);break
       except Exception:
        if attempt==3:raise RuntimeError('Edge synthesis failed for '+ident) from None
        await asyncio.sleep(2**attempt)
     else:
      if not key:print('PENDING approved Fish voice',voice,ident,flush=True);return
-     payload={'text':'[严肃克制，干练自然的航空无线电通话，快速清晰地报告，不要播音腔] '+text,'reference_id':REFS[voice],'format':'mp3','mp3_bitrate':128,'temperature':.3 if voice=='j' else .5,'top_p':.7,'prosody':{'speed':1.16,'volume':0,'normalize_loudness':True}}
+     payload={'text':'[严肃克制，干练自然的航空无线电通话，快速清晰地报告，不要播音腔] '+request,'reference_id':REFS[voice],'format':'mp3','mp3_bitrate':128,'temperature':.3 if voice=='j' else .5,'top_p':.7,'prosody':{'speed':1.16,'volume':0,'normalize_loudness':True}}
      def fish():
       req=urllib.request.Request('https://api.fish.audio/v1/tts',data=json.dumps(payload,ensure_ascii=False).encode(),headers={'Authorization':'Bearer '+key,'Content-Type':'application/json','model':'s2.1-pro-free'})
       with urllib.request.urlopen(req,timeout=90)as r:audio=r.read()
@@ -53,7 +55,7 @@ async def main():
       except Exception as error:
        if attempt==3:raise RuntimeError('Fish synthesis failed for '+ident+' ('+type(error).__name__+')') from None
        await asyncio.sleep(2**attempt)
-   filtered=STAGE/(identity+'.radio.mp3');record={'role':role,'text':text,'language':lang,'voice':voice,'serviceModel':'edge-tts' if profile else 's2.1-pro-free','signal':None,**render(raw,filtered,True),'file':str(filtered)}
+   filtered=STAGE/(identity+'.radio.mp3');record={'role':role,'spokenText':spoken,'text':text,'language':lang,'voice':voice,'serviceModel':'edge-tts' if profile else 's2.1-pro-free','signal':None,**render(raw,filtered,True),'file':str(filtered)}
    if role=='pilot':
     dry=STAGE/(identity+'.clean.mp3');record['clean']={**render(raw,dry,False),'file':str(dry)}
    target.write_text(json.dumps(record,ensure_ascii=False,indent=2)+'\n');print('READY',lang,voice,ident,record['duration'],flush=True)

@@ -23,7 +23,7 @@ try{
    execFileSync('ffmpeg',['-v','error','-nostdin','-y','-threads','1','-i',source,'-ar','24000','-ac','1','-b:a','48k',target]);const data=await readFile(target),sha256=hash(data),name=`assets/radio/phrases/fallback/${sha256.slice(0,32)}.mp3`;await writeFile(new URL('public/'+name,root),data);
    const duration=Number(execFileSync('ffprobe',['-v','error','-show_entries','format=duration','-of','default=nw=1:nk=1',target],{encoding:'utf8'}));record={kind:'assembled',recipe,file:name,sha256,bytes:data.length,duration};count++;if(count%50===0)console.log('ENCODED',count);
   }
-  cache.set(recipe,record);plan.fallback=record;plan.budget=Math.max(plan.budget,record.duration);
+  cache.set(recipe,record);plan.fallback=record;if(plan.source.kind==='assembled'||plan.spokenText)Object.assign(plan.source,{file:record.file,sha256:record.sha256,duration:record.duration});plan.budget=Math.max(plan.budget,record.duration);
  }
  delete pack.fingerprint;pack.fingerprint=hash(JSON.stringify(pack));await writeFile(file,JSON.stringify(pack,null,2)+'\n');console.log('Complete phrase fallbacks:',cache.size,'unique,',count,'new encodes');
 }finally{await rm(temp,{recursive:true,force:true});}

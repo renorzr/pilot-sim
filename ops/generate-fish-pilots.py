@@ -16,6 +16,7 @@ import time
 import urllib.error
 import urllib.request
 
+from radio_pronunciation import reading
 from fish_credentials import load_fish_credential
 from qa_sources import batch_path, stage_pilot_sources
 
@@ -101,7 +102,8 @@ def main():
         for clip_id, text in lines.items():
             declared = next(((prefix, signal) for prefix, signal in SIGNALS.items() if text.startswith(prefix)), None)
             signal = declared[1] if declared else None
-            body = text[len(declared[0]):].strip() if declared else text
+            _, request = reading(text, 'zh')
+            body = request[len(declared[0]):].strip() if declared else request
             payload = {'text': direction(voice, signal) + body, 'reference_id': profile['referenceId'], 'format': 'mp3', 'sample_rate': 44100, 'mp3_bitrate': 128, 'temperature': .5, 'top_p': .7, 'prosody': {'speed': 1.18 if signal else 1.16, 'volume': 0, 'normalize_loudness': True}}
             identity = digest({'model': MODEL, 'payload': payload})
             render_identity = {'request': identity, 'signal': signal, 'voice': voice, 'filter': FILTER, 'trim': TRIM}
@@ -170,7 +172,7 @@ def main():
             item = rendered[aliases[(voice, clip_id)]]
             filename = clip_id + '-' + item['sha256'][:16] + '.mp3'
             shutil.copyfile(item['path'], folder / filename)
-            clips[clip_id] = {'file': filename, 'text': text, 'duration': item['duration'], 'bytes': item['bytes'], 'sha256': item['sha256'], 'signal': item['signal'], 'serviceModel': item['serviceModel']}
+            clips[clip_id] = {'file': filename, 'text': text, 'spokenText': reading(text,'zh')[0], 'duration': item['duration'], 'bytes': item['bytes'], 'sha256': item['sha256'], 'signal': item['signal'], 'serviceModel': item['serviceModel']}
         manifest['voices'][voice] = {**profile, 'clips': clips}
     manifest['version'] = digest(manifest)[:20]
     (stage / 'pilot-voices.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')

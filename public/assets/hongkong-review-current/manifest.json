@@ -1,0 +1,637 @@
+{
+  "version": 2,
+  "runId": "c5101c07-afe7-4a99-b91f-5c907863a5c6",
+  "capturedAt": "2026-12-15T06:20:50.068Z",
+  "sourceCommit": "fef6a9b0ae9f194a7070b2e7eeb60783b552c3ee",
+  "browser": "HeadlessChrome/158.0.8127.0",
+  "architectureGenerator": "hk-architecture/2.5.1",
+  "sceneFingerprint": "f59d4f1ae9b040174e0f00340c066b5ecebdd68ec486315edc6b223d6cbdc70e",
+  "scenes": [
+    {
+      "edition": "modern",
+      "layoutId": "vhhh/modern-v3",
+      "manifestHash": "4ea80a89d222a040903f35f08496b16ffaec9f3fa093e77f517935dcb3a9ccbd",
+      "semanticHash": "7e29dcd9cc4a5ff52c02e208984ced92448b561a80b55b805404d9e5b398a893"
+    },
+    {
+      "edition": "2010",
+      "layoutId": "vhhh/2010-v2",
+      "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
+      "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be"
+    },
+    {
+      "edition": "modern-v1",
+      "layoutId": "vhhh/modern-v1",
+      "manifestHash": "14f40a6bb61981bcba1b2ad6e3347f12f3e658896a75eabdc046f69fef911b60",
+      "semanticHash": "1306d98104cc788c93b0951f1cc08b84c2d48a7b267bd16fc73869d4f62d907d"
+    },
+    {
+      "edition": "2010-v1",
+      "layoutId": "vhhh/2010-v1",
+      "manifestHash": "51c28629e096a17542e705d120126099dc78a4ca5ba9339ea6572b0ea9b0ec30",
+      "semanticHash": "dad7252f63293e9dc953c06402eeb9e1ce18af2f7e49acc3702d041ff30a2e4e"
+    }
+  ],
+  "images": [
+    {
+      "file": "modern-overview.png",
+      "label": "机场全景",
+      "edition": "modern",
+      "shot": "overview",
+      "mode": "lit",
+      "layoutId": "vhhh/modern-v3",
+      "manifestHash": "4ea80a89d222a040903f35f08496b16ffaec9f3fa093e77f517935dcb3a9ccbd",
+      "semanticHash": "7e29dcd9cc4a5ff52c02e208984ced92448b561a80b55b805404d9e5b398a893",
+      "architectureGenerator": "hk-architecture/2.5.1",
+      "sceneFingerprint": "f59d4f1ae9b040174e0f00340c066b5ecebdd68ec486315edc6b223d6cbdc70e",
+      "camera": {
+        "position": [
+          1985.6448468568879,
+          3291.7703999999994,
+          957.8529277752023
+        ],
+        "target": [
+          -846.8828552346167,
+          -8.2296,
+          -2755.255520046647
+        ],
+        "fov": 42,
+        "near": 0.5,
+        "aspect": 1.7338416070587228,
+        "far": 30000
+      },
+      "bytes": 700673,
+      "sha256": "c423fa2dad2148135c440ea82d1e46da31f463a717a5450710af4c0f93f0c165"
+    },
+    {
+      "file": "modern-terminal.png",
+      "label": "T1 屋顶与分叉客运廊",
+      "edition": "modern",
+      "shot": "terminal",
+      "mode": "lit",
+      "layoutId": "vhhh/modern-v3",
+      "manifestHash": "4ea80a89d222a040903f35f08496b16ffaec9f3fa093e77f517935dcb3a9ccbd",
+      "semanticHash": "7e29dcd9cc4a5ff52c02e208984ced92448b561a80b55b805404d9e5b398a893",
+      "architectureGenerator": "hk-architecture/2.5.1",
+      "sceneFingerprint": "f59d4f1ae9b040174e0f00340c066b5ecebdd68ec486315edc6b223d6cbdc70e",
+      "camera": {
+        "position": [
+          -2108.3970460548608,
+          541.7703999999999,
+          -3194.61201168811
+        ],
+        "target": [
+          -752.2552927628147,
+          7.7704,
+          -3703.8763269795236
+        ],
+        "fov": 42,
+        "near": 0.5,
+        "aspect": 1.7338416070587228,
+        "far": 30000
+      },
+      "bytes": 672962,
+      "sha256": "bcb593de8710beca68e09ee0bc03de564c954b948e018b6fbfdb135f39267ef3"
+    },
+    {
+      "file": "modern-gate.png",
+      "label": "N24 与登机桥",
+      "edition": "modern",
+      "shot": "gate",
+      "mode": "lit",
+      "layoutId": "vhhh/modern-v3",
+      "manifestHash": "4ea80a89d222a040903f35f08496b16ffaec9f3fa093e77f517935dcb3a9ccbd",
+      "semanticHash": "7e29dcd9cc4a5ff52c02e208984ced92448b561a80b55b805404d9e5b398a893",
+      "architectureGenerator": "hk-architecture/2.5.1",
+      "sceneFingerprint": "f59d4f1ae9b040174e0f00340c066b5ecebdd68ec486315edc6b223d6cbdc70e",
+      "camera": {
+        "position": [
+          -776.6680840277526,
+          31.770400000000006,
+          -3701.472327117734
+        ],
+        "target": [
+          -822.9809968141309,
+          -0.2295999999999996,
+          -3788.4937561096185
+        ],
+        "fov": 42,
+        "near": 0.5,
+        "aspect": 1.7338416070587228,
+        "far": 30000
+      },
+      "bytes": 273476,
+      "sha256": "6714945fecc35098eb49b8dfb523988035c78739786abc61d8c9a4057a79711a"
+    },
+    {
+      "file": "modern-satellite.png",
+      "label": "北卫星客运廊",
+      "edition": "modern",
+      "shot": "satellite",
+      "mode": "lit",
+      "layoutId": "vhhh/modern-v3",
+      "manifestHash": "4ea80a89d222a040903f35f08496b16ffaec9f3fa093e77f517935dcb3a9ccbd",
+      "semanticHash": "7e29dcd9cc4a5ff52c02e208984ced92448b561a80b55b805404d9e5b398a893",
+      "architectureGenerator": "hk-architecture/2.5.1",
+      "sceneFingerprint": "f59d4f1ae9b040174e0f00340c066b5ecebdd68ec486315edc6b223d6cbdc70e",
+      "camera": {
+        "position": [
+          -1418.175766416886,
+          171.77039999999997,
+          -3619.5151146098056
+        ],
+        "target": [
+          -1122.884578496561,
+          6.770400000000001,
+          -3756.6131057930875
+        ],
+        "fov": 42,
+        "near": 0.5,
+        "aspect": 1.7338416070587228,
+        "far": 30000
+      },
+      "bytes": 445742,
+      "sha256": "e6e1cee1912086650d7b07ce5a6abf78b659900e976dbbe78226ea6bc056fe89"
+    },
+    {
+      "file": "modern-lantau.png",
+      "label": "大屿山山脊",
+      "edition": "modern",
+      "shot": "lantau",
+      "mode": "lit",
+      "layoutId": "vhhh/modern-v3",
+      "manifestHash": "4ea80a89d222a040903f35f08496b16ffaec9f3fa093e77f517935dcb3a9ccbd",
+      "semanticHash": "7e29dcd9cc4a5ff52c02e208984ced92448b561a80b55b805404d9e5b398a893",
+      "architectureGenerator": "hk-architecture/2.5.1",
+      "sceneFingerprint": "f59d4f1ae9b040174e0f00340c066b5ecebdd68ec486315edc6b223d6cbdc70e",
+      "camera": {
+        "position": [
+          242.87391080339876,
+          1591.7703999999999,
+          1223.3989986323945
+        ],
+        "target": [
+          6806.3312320616,
+          641.7704,
+          -2052.9712250339135
+        ],
+        "fov": 42,
+        "near": 0.5,
+        "aspect": 1.7338416070587228,
+        "far": 30000
+      },
+      "bytes": 385431,
+      "sha256": "e4b9fa0be49c97b2a87d4d4d9470999e99ab034e50db19e0c1089c74c2154c5f"
+    },
+    {
+      "file": "modern-lantau-unlit.png",
+      "label": "大屿山山脊",
+      "edition": "modern",
+      "shot": "lantau",
+      "mode": "unlit",
+      "layoutId": "vhhh/modern-v3",
+      "manifestHash": "4ea80a89d222a040903f35f08496b16ffaec9f3fa093e77f517935dcb3a9ccbd",
+      "semanticHash": "7e29dcd9cc4a5ff52c02e208984ced92448b561a80b55b805404d9e5b398a893",
+      "architectureGenerator": "hk-architecture/2.5.1",
+      "sceneFingerprint": "f59d4f1ae9b040174e0f00340c066b5ecebdd68ec486315edc6b223d6cbdc70e",
+      "camera": {
+        "position": [
+          242.87391080339876,
+          1591.7703999999999,
+          1223.3989986323945
+        ],
+        "target": [
+          6806.3312320616,
+          641.7704,
+          -2052.9712250339135
+        ],
+        "fov": 42,
+        "near": 0.5,
+        "aspect": 1.7338416070587228,
+        "far": 30000
+      },
+      "bytes": 401305,
+      "sha256": "7324850562c47a4fc334cd677724b80a9a5143146953d2e9bb9a43a48db91b65"
+    },
+    {
+      "file": "modern-lantau-wireframe.png",
+      "label": "大屿山山脊",
+      "edition": "modern",
+      "shot": "lantau",
+      "mode": "wireframe",
+      "layoutId": "vhhh/modern-v3",
+      "manifestHash": "4ea80a89d222a040903f35f08496b16ffaec9f3fa093e77f517935dcb3a9ccbd",
+      "semanticHash": "7e29dcd9cc4a5ff52c02e208984ced92448b561a80b55b805404d9e5b398a893",
+      "architectureGenerator": "hk-architecture/2.5.1",
+      "sceneFingerprint": "f59d4f1ae9b040174e0f00340c066b5ecebdd68ec486315edc6b223d6cbdc70e",
+      "camera": {
+        "position": [
+          242.87391080339876,
+          1591.7703999999999,
+          1223.3989986323945
+        ],
+        "target": [
+          6806.3312320616,
+          641.7704,
+          -2052.9712250339135
+        ],
+        "fov": 42,
+        "near": 0.5,
+        "aspect": 1.7338416070587228,
+        "far": 30000
+      },
+      "bytes": 391539,
+      "sha256": "c0e03e96be52c6a707e658305694bcff80640be9409cd700514ed8bfd7308192"
+    },
+    {
+      "file": "modern-east.png",
+      "label": "东向进近与地形",
+      "edition": "modern",
+      "shot": "east",
+      "mode": "lit",
+      "layoutId": "vhhh/modern-v3",
+      "manifestHash": "4ea80a89d222a040903f35f08496b16ffaec9f3fa093e77f517935dcb3a9ccbd",
+      "semanticHash": "7e29dcd9cc4a5ff52c02e208984ced92448b561a80b55b805404d9e5b398a893",
+      "architectureGenerator": "hk-architecture/2.5.1",
+      "sceneFingerprint": "f59d4f1ae9b040174e0f00340c066b5ecebdd68ec486315edc6b223d6cbdc70e",
+      "camera": {
+        "position": [
+          407.7722371230184,
+          1391.7704000000008,
+          -12788.44703173409
+        ],
+        "target": [
+          4394.308260244115,
+          291.77040000000005,
+          -5619.627508976614
+        ],
+        "fov": 42,
+        "near": 0.5,
+        "aspect": 1.7338416070587228,
+        "far": 30000
+      },
+      "bytes": 406967,
+      "sha256": "c24392536a5bd90ca5f7b9730765ef98818940b83e36975de60d68b7574c6b86"
+    },
+    {
+      "file": "modern-west.png",
+      "label": "西向进近与岸线",
+      "edition": "modern",
+      "shot": "west",
+      "mode": "lit",
+      "layoutId": "vhhh/modern-v3",
+      "manifestHash": "4ea80a89d222a040903f35f08496b16ffaec9f3fa093e77f517935dcb3a9ccbd",
+      "semanticHash": "7e29dcd9cc4a5ff52c02e208984ced92448b561a80b55b805404d9e5b398a893",
+      "architectureGenerator": "hk-architecture/2.5.1",
+      "sceneFingerprint": "f59d4f1ae9b040174e0f00340c066b5ecebdd68ec486315edc6b223d6cbdc70e",
+      "camera": {
+        "position": [
+          95.6132662468724,
+          1691.7704000000008,
+          7061.576004110446
+        ],
+        "target": [
+          -761.6340600488346,
+          1.7704000000000004,
+          -1307.731267985228
+        ],
+        "fov": 42,
+        "near": 0.5,
+        "aspect": 1.7338416070587228,
+        "far": 30000
+      },
+      "bytes": 325794,
+      "sha256": "7d77a5c8f1867c70839dd6bd72f08547aa8d61ab4c298cebf5f59927ad327fe8"
+    },
+    {
+      "file": "2010-overview.png",
+      "label": "机场全景",
+      "edition": "2010",
+      "shot": "overview",
+      "mode": "lit",
+      "layoutId": "vhhh/2010-v2",
+      "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
+      "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
+      "architectureGenerator": "hk-architecture/2.5.1",
+      "sceneFingerprint": "f59d4f1ae9b040174e0f00340c066b5ecebdd68ec486315edc6b223d6cbdc70e",
+      "camera": {
+        "position": [
+          3532.7609028510133,
+          3293.2944,
+          1335.87473703034
+        ],
+        "target": [
+          700.2184674280913,
+          -6.7056000000000004,
+          -2377.0404196460063
+        ],
+        "fov": 42,
+        "near": 0.5,
+        "aspect": 1.7338416070587228,
+        "far": 30000
+      },
+      "bytes": 427920,
+      "sha256": "9e2e4c76781617366005ad8ca907a88060c5ae8ec2af485ab0bd19caa4fa260c"
+    },
+    {
+      "file": "2010-terminal.png",
+      "label": "T1 屋顶与分叉客运廊",
+      "edition": "2010",
+      "shot": "terminal",
+      "mode": "lit",
+      "layoutId": "vhhh/2010-v2",
+      "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
+      "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
+      "architectureGenerator": "hk-architecture/2.5.1",
+      "sceneFingerprint": "f59d4f1ae9b040174e0f00340c066b5ecebdd68ec486315edc6b223d6cbdc70e",
+      "camera": {
+        "position": [
+          -561.287248945524,
+          543.2944000000001,
+          -2816.4212430157136
+        ],
+        "target": [
+          794.8332401393945,
+          9.2944,
+          -3325.570148739885
+        ],
+        "fov": 42,
+        "near": 0.5,
+        "aspect": 1.7338416070587228,
+        "far": 30000
+      },
+      "bytes": 470959,
+      "sha256": "5b469dbbb15a719008a2514ac0b70425349854af9504509fed7be200a9a33981"
+    },
+    {
+      "file": "2010-gate.png",
+      "label": "N24 与登机桥",
+      "edition": "2010",
+      "shot": "gate",
+      "mode": "lit",
+      "layoutId": "vhhh/2010-v2",
+      "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
+      "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
+      "architectureGenerator": "hk-architecture/2.5.1",
+      "sceneFingerprint": "f59d4f1ae9b040174e0f00340c066b5ecebdd68ec486315edc6b223d6cbdc70e",
+      "camera": {
+        "position": [
+          770.4207479171039,
+          33.29440000000001,
+          -3323.167611441645
+        ],
+        "target": [
+          724.1072684510984,
+          1.2943999999999996,
+          -3410.183487676301
+        ],
+        "fov": 42,
+        "near": 0.5,
+        "aspect": 1.7338416070587228,
+        "far": 30000
+      },
+      "bytes": 216895,
+      "sha256": "76717dffba96ab9aa254887e2f88b21ac87c288149bdd699fef075f2a68f561a"
+    },
+    {
+      "file": "2010-satellite.png",
+      "label": "北卫星客运廊",
+      "edition": "2010",
+      "shot": "satellite",
+      "mode": "lit",
+      "layoutId": "vhhh/2010-v2",
+      "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
+      "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
+      "architectureGenerator": "hk-architecture/2.5.1",
+      "sceneFingerprint": "f59d4f1ae9b040174e0f00340c066b5ecebdd68ec486315edc6b223d6cbdc70e",
+      "camera": {
+        "position": [
+          128.92115624052718,
+          173.29439999999997,
+          -3241.250539655479
+        ],
+        "target": [
+          424.20738949155947,
+          8.2944,
+          -3378.321018021931
+        ],
+        "fov": 42,
+        "near": 0.5,
+        "aspect": 1.7338416070587228,
+        "far": 30000
+      },
+      "bytes": 336989,
+      "sha256": "3ef69da060ff4a347d63d6c020b8309051b70729da168844b9473150567b1e75"
+    },
+    {
+      "file": "2010-lantau.png",
+      "label": "大屿山山脊",
+      "edition": "2010",
+      "shot": "lantau",
+      "mode": "lit",
+      "layoutId": "vhhh/2010-v2",
+      "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
+      "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
+      "architectureGenerator": "hk-architecture/2.5.1",
+      "sceneFingerprint": "f59d4f1ae9b040174e0f00340c066b5ecebdd68ec486315edc6b223d6cbdc70e",
+      "camera": {
+        "position": [
+          1790.012477801497,
+          1593.2943999999993,
+          1601.3078580916572
+        ],
+        "target": [
+          8353.356834727423,
+          643.2944,
+          -1674.430006229832
+        ],
+        "fov": 42,
+        "near": 0.5,
+        "aspect": 1.7338416070587228,
+        "far": 30000
+      },
+      "bytes": 270301,
+      "sha256": "988f62fbdece0559f57907baf1cd826b882c8fc25dc36a24a2ed1647d17db8e7"
+    },
+    {
+      "file": "2010-lantau-unlit.png",
+      "label": "大屿山山脊",
+      "edition": "2010",
+      "shot": "lantau",
+      "mode": "unlit",
+      "layoutId": "vhhh/2010-v2",
+      "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
+      "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
+      "architectureGenerator": "hk-architecture/2.5.1",
+      "sceneFingerprint": "f59d4f1ae9b040174e0f00340c066b5ecebdd68ec486315edc6b223d6cbdc70e",
+      "camera": {
+        "position": [
+          1790.012477801497,
+          1593.2943999999993,
+          1601.3078580916572
+        ],
+        "target": [
+          8353.356834727423,
+          643.2944,
+          -1674.430006229832
+        ],
+        "fov": 42,
+        "near": 0.5,
+        "aspect": 1.7338416070587228,
+        "far": 30000
+      },
+      "bytes": 237124,
+      "sha256": "5732e162afcb50a96e45c3579510a043b0913d04fd32f15bb29262813cab260b"
+    },
+    {
+      "file": "2010-lantau-wireframe.png",
+      "label": "大屿山山脊",
+      "edition": "2010",
+      "shot": "lantau",
+      "mode": "wireframe",
+      "layoutId": "vhhh/2010-v2",
+      "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
+      "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
+      "architectureGenerator": "hk-architecture/2.5.1",
+      "sceneFingerprint": "f59d4f1ae9b040174e0f00340c066b5ecebdd68ec486315edc6b223d6cbdc70e",
+      "camera": {
+        "position": [
+          1790.012477801497,
+          1593.2943999999993,
+          1601.3078580916572
+        ],
+        "target": [
+          8353.356834727423,
+          643.2944,
+          -1674.430006229832
+        ],
+        "fov": 42,
+        "near": 0.5,
+        "aspect": 1.7338416070587228,
+        "far": 30000
+      },
+      "bytes": 392020,
+      "sha256": "b2403d48dd55986746a67b9a93db951de345564d7eaa44f7805fc11924fe36a6"
+    },
+    {
+      "file": "2010-east.png",
+      "label": "东向进近与地形",
+      "edition": "2010",
+      "shot": "east",
+      "mode": "lit",
+      "layoutId": "vhhh/2010-v2",
+      "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
+      "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
+      "architectureGenerator": "hk-architecture/2.5.1",
+      "sceneFingerprint": "f59d4f1ae9b040174e0f00340c066b5ecebdd68ec486315edc6b223d6cbdc70e",
+      "camera": {
+        "position": [
+          1954.735487864673,
+          1393.2944000000002,
+          -12409.255703214767
+        ],
+        "target": [
+          5941.316304762979,
+          293.2944,
+          -5240.884888450948
+        ],
+        "fov": 42,
+        "near": 0.5,
+        "aspect": 1.7338416070587228,
+        "far": 30000
+      },
+      "bytes": 285626,
+      "sha256": "aa83ada43a3b71e514ae8b080c0896959897b90b2ee1d9f4d2eb0f312c0d8cbd"
+    },
+    {
+      "file": "2010-west.png",
+      "label": "西向进近与岸线",
+      "edition": "2010",
+      "shot": "west",
+      "mode": "lit",
+      "layoutId": "vhhh/2010-v2",
+      "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
+      "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
+      "architectureGenerator": "hk-architecture/2.5.1",
+      "sceneFingerprint": "f59d4f1ae9b040174e0f00340c066b5ecebdd68ec486315edc6b223d6cbdc70e",
+      "camera": {
+        "position": [
+          1642.8257469924215,
+          1693.2944000000002,
+          7438.946507111808
+        ],
+        "target": [
+          785.4842458375022,
+          3.2943999999999996,
+          -929.6434438813179
+        ],
+        "fov": 42,
+        "near": 0.5,
+        "aspect": 1.7338416070587228,
+        "far": 30000
+      },
+      "bytes": 220889,
+      "sha256": "42f7bc2a602cb37cc131acf5c387a7478f96a332dd845f7fb6550a2a5dd9aa9c"
+    },
+    {
+      "file": "modern-v1-terminal.png",
+      "label": "T1 屋顶与分叉客运廊",
+      "edition": "modern-v1",
+      "shot": "terminal",
+      "mode": "lit",
+      "layoutId": "vhhh/modern-v1",
+      "manifestHash": "14f40a6bb61981bcba1b2ad6e3347f12f3e658896a75eabdc046f69fef911b60",
+      "semanticHash": "1306d98104cc788c93b0951f1cc08b84c2d48a7b267bd16fc73869d4f62d907d",
+      "architectureGenerator": "hk-architecture/2.5.1",
+      "sceneFingerprint": "f59d4f1ae9b040174e0f00340c066b5ecebdd68ec486315edc6b223d6cbdc70e",
+      "camera": {
+        "position": [
+          -2108.3970460548608,
+          541.7703999999999,
+          -3194.61201168811
+        ],
+        "target": [
+          -752.2552927628147,
+          7.7704,
+          -3703.8763269795236
+        ],
+        "fov": 42,
+        "near": 0.5,
+        "aspect": 1.7338416070587228,
+        "far": 30000
+      },
+      "bytes": 592915,
+      "sha256": "553ed3d37533fa79dd3e1dc97e9d5fcca73ad34ae1a0dd9c2f77995eb687c598"
+    },
+    {
+      "file": "2010-v1-terminal.png",
+      "label": "T1 屋顶与分叉客运廊",
+      "edition": "2010-v1",
+      "shot": "terminal",
+      "mode": "lit",
+      "layoutId": "vhhh/2010-v1",
+      "manifestHash": "51c28629e096a17542e705d120126099dc78a4ca5ba9339ea6572b0ea9b0ec30",
+      "semanticHash": "dad7252f63293e9dc953c06402eeb9e1ce18af2f7e49acc3702d041ff30a2e4e",
+      "architectureGenerator": "hk-architecture/2.5.1",
+      "sceneFingerprint": "f59d4f1ae9b040174e0f00340c066b5ecebdd68ec486315edc6b223d6cbdc70e",
+      "camera": {
+        "position": [
+          -561.287248945524,
+          543.2944000000001,
+          -2816.4212430157136
+        ],
+        "target": [
+          794.8332401393945,
+          9.2944,
+          -3325.570148739885
+        ],
+        "fov": 42,
+        "near": 0.5,
+        "aspect": 1.7338416070587228,
+        "far": 30000
+      },
+      "bytes": 418480,
+      "sha256": "75a0d27a9ca1da0af29caad84362b2d238649e32c7cd74cfac66ba182d7c45bc"
+    }
+  ]
+}

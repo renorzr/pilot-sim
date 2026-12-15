@@ -15,7 +15,7 @@ export function initializeLevel(s,level,options={}){
   s.z=level.startZ;s.y=aircraftDefinition(s).airframe.referenceHeight+15.24+Math.tan(3*RAD)*s.z;s.previousRA=(s.y-aircraftDefinition(s).airframe.referenceHeight)*FT;
   s.checkpointLabel='关卡起点';
  }
- initializeExpanded(s,level);initializeArrival(s,level,options.arrivalStart);s.weather.ambientTurbulence=.2;
+ initializeExpanded(s,level);initializeArrival(s,level,options.arrivalStart);s.weather.ambientTurbulence=options.weather?.ambientTurbulence??.2;
  if(level.kind==='windshear'){
   s.weather.disturbances=[{x:0,z:3900,radiusX:2000,radiusZ:1500,base:0,top:520,wind:{x:1,y:-5,z:-20}}];
  }

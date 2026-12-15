@@ -1,5 +1,5 @@
 import test from'node:test';import assert from'node:assert/strict';import * as THREE from'three';
-import{createFlight,advanceFlight,selectArrivalClearance,restoreCheckpoint,skipCruise,FT,KT}from'../src/flight.js';
+import{createFlight,advanceFlight,selectArrivalClearance,restoreCheckpoint,saveCheckpoint,skipCruise,FT,KT}from'../src/flight.js';
 import{refreshAirData}from'../src/sim/aerodynamics.js';
 import{sampleWeather}from'../src/sim/weather.js';
 import{airportOf,runwayOf}from'../src/airports/registry.js';
@@ -118,4 +118,34 @@ test('continuous arrival and explicit route skip install the same selected-runwa
  assert.deepEqual(profile(skipped),profile(s));
  assert(skipped.weather.approach.installedAt>0);
  assert.equal(skipped.airData.approachWindStrength,0);
+});
+
+test('continuous arrival checkpoint retains faults, departure evidence and rotated local wind',()=>{
+ const s=createFlight(null,{levelId:'lga-jfk',weather:{ambientTurbulence:0,gust:{seed:91,amplitude:1.3},
+  shear:{base:400,depth:500,delta:{x:2,y:.1,z:1}}}});
+ assert.equal(s.weather.ambientTurbulence,0);
+ const a=s.airline,destination=airportOf(a.destination),navigation=arrivalNavigation(a.origin,a.destination);
+ startContinuousRoute(s,navigation);
+ a.navigation.geo=destination.unproject(navigation.entry.x,navigation.entry.z);
+ Object.assign(s,airportOf(s).project(a.navigation.geo.longitude,a.navigation.geo.latitude));
+ Object.assign(s,{airborne:true,y:runwayOf(s).ground+5000/FT,velocity:{x:20,y:-1,z:-115}});
+ s.weather.disturbances.push({x:s.x,z:s.z,radiusX:400,radiusZ:800,base:1800,top:2400,wind:{x:-1,y:.2,z:.7}});
+ s.systems.ils.glideSlope=false;
+ s.mission.events.push({type:'fault',time:s.time});
+ s.engines[0].status='failed';
+ const departure=structuredClone(a.departureRouteEvidence),wind=sampleWeather(s.weather,s,s.time).wind;
+ refreshAirData(s);
+ beforeAirlinePhysics(s,{checkpoint:saveCheckpoint});
+ const r=restoreCheckpoint(s);
+ assert.equal(r.airline.arrivalMode,'continuous');
+ assert.equal(r.airline.navigation.kind,'arrival');
+ assert(r.radio.fired['destination-established']);
+ assert.deepEqual(r.airline.departureRouteEvidence,departure);
+ assert.deepEqual(r.mission.events,s.mission.events);
+ assert.equal(r.engines[0].status,'failed');
+ assert.equal(r.systems.ils.glideSlope,false);
+ assert.equal(r.weather.gust.seed,91);
+ assert.deepEqual(r.weather.approach,s.weather.approach);
+ const rotated=rotateFlightVector(wind,r.airline.frameHandoff.angle),actual=sampleWeather(r.weather,r,r.time).wind;
+ for(const axis of ['x','y','z'])assert(Math.abs(rotated[axis]-actual[axis])<1e-8);
 });

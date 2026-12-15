@@ -473,3 +473,65 @@ totals. Switching cell geometry uses local generation with no per-cell
 network request. Software rendering averaged 1.92 s/frame modern and
 1.15 s/frame historical. These timings limit interactive testing here.
 The call budget alone does not establish smooth hardware performance.
+
+### Refreshing the Hong Kong review gallery
+
+Run from the repository root with the project Node version. Install with
+`npm --prefix game ci` and populate the locked asset cache once with
+`npm --prefix game run assets:pull`. If the shared cache is read-only, set
+`export PILOT_ASSET_CACHE="$PWD/qa/assets-cache"` before asset preparation
+and keep it set for the build. Some production metadata generators write
+through materialized asset links.
+
+The review build verifies the offline
+cache, compiles layouts and ground routes, then builds only the Vite review
+entry and copies the local Hong Kong city resources into an isolated directory.
+It can run while the published gallery is missing or stale.
+
+In one terminal run
+
+```sh
+npm --prefix game run review:hongkong
+python3 -m http.server 18943 --bind 127.0.0.1 --directory qa/hongkong-review
+```
+
+Start a dedicated WebGL-capable Chromium in a second terminal.
+
+```sh
+chromium --headless --enable-unsafe-swiftshader --remote-debugging-port=19333 \
+  --user-data-dir="$PWD/qa/hongkong-chromium" about:blank
+```
+
+In a third terminal run the capture. Use the final directory name printed
+after `QA batch` as the run ID. If using another CDP port, set
+`PILOT_CDP_URL` to its loopback origin.
+
+```sh
+unset PILOT_HK_NEIGHBORHOODS
+node ops/check-hongkong-scenery-ui.mjs http://127.0.0.1:18943/
+read -r -p 'Completed QA run ID: ' RUN_ID
+node ops/build-hongkong-gallery.mjs "$RUN_ID"
+node ops/check-hongkong-gallery.mjs
+npm --prefix game run build
+```
+
+Stop the two local processes after capture. The generator accepts completed
+`hongkong/gallery` batches in this checkout. Bridge, link and neighborhood
+runs use separate directories. The shared view list in
+`hongkong-review-views.js` includes the modern v3 and 2010 v2 pairs, terrain
+diagnostics and two v1 terminal comparisons. The CDP viewport is 1280 × 960
+at scale 1. The loader settles building tiles and nearby detail before capture.
+
+The manifest records the QA batch's Git base, capture time, browser, camera
+and per-image SHA-256. The scene fingerprint includes working-tree changes
+to rendering code, fixed views, layouts, bridge revisions, buildings and
+terrain resources. Rebuild the review entry and recapture after changing
+those inputs. Documentation and gallery edits alone allow reuse of the
+same batch. Replaying one batch reproduces the manifest and original PNGs.
+Different GPUs and browsers may produce different pixels.
+
+The generator stages and checks the entire set before replacing
+`public/assets/hongkong-review-current/`. For missing current files rerun the
+generator with the matching batch. The v2 archive keeps its pinned manifest
+and original images. Restore damaged archive files from version control.
+The standalone check also runs before Vite in the normal build.

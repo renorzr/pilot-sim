@@ -71,6 +71,7 @@ test('normal dialogue continues under black before the destination switch, then 
   assert(!commitCruiseTransition(p,s));toBlack(p);assert(p.elapsed>=9.5-1e-8&&p.elapsed<9.61);assert.equal(p.radio.presentationRate,1);
   if(p.radio.active||p.radio.pending.length||p.source.time+p.elapsed<p.radio.readyAt){blackSpeechHolds++;assert(!commitCruiseTransition(p,s));}assert.deepEqual(s,before);
   finishSpeech(p);assert(p.elapsed>=9.5);assert.equal(p.radio.pilotVoice,pilotVoice);const weight=s.weight,health=structuredClone(s.engines),practice=s.mission.practice;assert(commitCruiseTransition(p,s));assert(!commitCruiseTransition(p,s));assert.equal(s.airportId,'daxing');assert.equal(s.weight,weight);assert.deepEqual(s.engines.map(({id,status,health,spool,lever})=>({id,status,health,spool,lever})),health.map(({id,status,health,spool,lever})=>({id,status,health,spool,lever})));assert.equal(s.mission.practice,practice);
+  for(const key of ['airline','weather','mission','engines'])assert.deepEqual(p.source[key],before[key],key);
   assert.equal(s.radio.history.filter(l=>l.event==='cruise-climb').length,3);const destination=structuredClone(s);
   for(let i=0;i<200;i++)advanceCruiseTransition(p,.1,{ready:false});assert.equal(p.phase,'black');assert.equal(p.opacity,1);assert.deepEqual(s,destination);assert.equal(s.time,s.airline.previewStarted);
   advanceCruiseTransition(p,.1,{ready:true});assert.equal(p.phase,'fadein');assert.equal(p.opacity,1);while(p.active)advanceCruiseTransition(p,.1,{ready:true});assert.equal(p.opacity,0);assert.deepEqual(s,destination);

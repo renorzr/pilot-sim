@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {createFlight,advanceFlight,setMotion,setEngineStatus,FT,KT,clamp,restoreCheckpoint,saveCheckpoint} from '../src/flight.js';
 import {trimAlpha} from '../src/sim/aerodynamics.js';
 import {TERRAIN,vertexHeight,terrainHeight,surfaceHeight,terrainRadioAltitude,sweptContact} from '../src/terrain/heightfield.js';
-import {predictTerrain} from '../src/terrain/awareness.js';
+import {predictTerrain,runwayArrival} from '../src/terrain/awareness.js';
 import {updateATC} from '../src/comms/atc.js';
 import {updateRadio,queueRadio,calloutClip} from '../src/comms/radio.js';
 import {pilotInput} from './pilot.mjs';
@@ -82,6 +82,24 @@ test('normal final corrections beyond 90 m do not mistake the flat airport for a
   const s=correctingFinal(x,z),p=predictTerrain(s);assert.equal(p.level,0,JSON.stringify({x,z,p}));assert(p.landingCorridor);
   step(s,.15);assert.equal(s.terrain.level,0);assert.equal(s.atc.terrainFloorFt,0);
  }
+});
+test('a distant captured final bounds sink-rate extrapolation only for the terrain forecast',()=>{
+ const s=correctingFinal(0,5500);
+ s.gsCaptured=true;
+ // Project 75 m short after 66 seconds, but only 34 m of drift in 30 s.
+ s.velocity={x:0,y:-(s.y-2.8)/66,z:-(s.z-75)/66};
+ s.airData.groundSpeed=-s.velocity.z;s.airData.groundTrack=0;
+ assert.equal(runwayArrival(s),false); // retain the wider obstacle scan
+ const p=predictTerrain(s,()=>24);
+ assert(p.landingCorridor);assert.equal(p.level,0);
+ assert.equal(predictTerrain(s,()=>300).level,2);
+ s.gsCaptured=false;assert(predictTerrain(s,()=>24).level>0);
+ s.gsCaptured=true;s.velocity.y=-5;
+ assert(!predictTerrain(s,()=>24).landingCorridor);
+ const near=correctingFinal(0,1500);
+ near.gsCaptured=true;near.velocity={x:0,y:-(near.y-2.8)/18,z:-(near.z-75)/18};
+ const short=predictTerrain(near,()=>0);
+ assert(!short.landingCorridor);assert(short.level>0);
 });
 test('a landing exemption never conceals an actual ridge inside the approach corridor',()=>{
  const s=correctingFinal(120,1000),ridge=(x,z)=>z>550&&z<850?90:surfaceHeight(x,z);

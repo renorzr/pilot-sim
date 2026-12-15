@@ -31,6 +31,18 @@ export function cruiseConditions(s,{allowFaults=false}={}){
 export const canSkipCruise=s=>!!s.airline&&!s.airline.arrivalReached&&!s.airline.cruiseSkipped&&['cruise-ready','enroute','enroute-descent'].includes(s.airline.phase)&&s.airline.stableSeconds>=3&&cruiseConditions(s);
 // Compatibility export: waypoint capture never elects a flight skip.
 export const canAutoSkipCruise=()=>false;
+function beginArrival(s,checkpoint){
+ const a=s.airline,continuous=a.arrivalMode==='continuous';
+ installAirlineApproachWeather(s);
+ a.phase='arrival';
+ s.selectedAltitude=a.navigation.points[0].alt;
+ s.previousRA=(s.y-runwayOf(s).ground)*FT;
+ if(continuous)clearRadioEvents(s,'atc-');
+ queueRadio(s,'destination-established');
+ offerArrivalClearance(s);
+ checkpoint(s,continuous?'目的机场 · 连续到港':'目的机场 · 按来向到港');
+}
+
 export function beforeAirlinePhysics(s,{checkpoint,dt=.01,canEnterArrival=()=>true}){
  if(!s.airline)return false;
  if(!arrivalPreview(s)){
@@ -51,15 +63,18 @@ export function beforeAirlinePhysics(s,{checkpoint,dt=.01,canEnterArrival=()=>tr
    if(!a.profile.short&&target.altitude+airportOf(s).elevationM*FT<a.profile.cruiseMSL-200&&!a.descentStarted){a.descentStarted=true;a.phase='enroute-descent';queueRadio(s,'arrival-brief');checkpoint(s,'到港下降 · 继续按航路飞行');}
    if(continuousArrivalDue(s)){
     a.waitingForArrival=!canEnterArrival(a.destination);
-    if(!a.waitingForArrival){const {entry}=rebaseContinuousArrival(s);installAirlineApproachWeather(s);a.navigation=arrivalNavigation(a.origin,a.destination,{entry,aircraft:s.aircraft});s.selectedAltitude=a.navigation.points[0].alt;s.previousRA=(s.y-runwayOf(s).ground)*FT;clearRadioEvents(s,'atc-');queueRadio(s,'destination-established');offerArrivalClearance(s);checkpoint(s,'目的机场 · 连续到港');}
+    if(!a.waitingForArrival){
+     const {entry}=rebaseContinuousArrival(s);
+     a.navigation=arrivalNavigation(a.origin,a.destination,{entry,aircraft:s.aircraft});
+     beginArrival(s,checkpoint);
+    }
    }
   }
   if(event==='arrival-final'){if(a.approachClearance?.status==='offered'){a.approachClearance.status='standard';a.approachClearance.reason=null;}s.airline.phase='approach';s.mode='landing';s.selectedAltitude=a.navigation.points.at(-1).alt;s.previousRA=(s.y-runwayOf(s).ground)*FT;queueRadio(s,event);queueRadio(s,'approach');checkpoint(s,'已加入最后进近 · 等待 ILS 截获');}
   return false;
  }
  if(s.time-s.airline.previewStarted>=8&&radioDone(s,'arrival-brief')){
-  installAirlineApproachWeather(s);
-  s.airline.phase='arrival';s.mode='enroute';s.selectedAltitude=s.airline.navigation.points[0].alt;queueRadio(s,'destination-established');offerArrivalClearance(s);checkpoint(s,'目的机场 · 按来向到港');
+  beginArrival(s,checkpoint);
  }
  return true;
 }

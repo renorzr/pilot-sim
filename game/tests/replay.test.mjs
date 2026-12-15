@@ -120,3 +120,18 @@ test('checkpoint lineage removes the discarded future while retaining full raw a
  assert(clips.some(c=>c.type==='takeoff'&&c.attempt===1));assert(!clips.some(c=>c.type==='failure'));assert(!clips.some(c=>c.type==='turn'&&c.attempt===1));assert(clips.every(c=>c.segment!==0||c.end<=20));
  const checkpoint2=r.sample(0,12);r.retry(checkpoint2);assert.equal(r.replaySegments()[0].end,12);assert(!r.replaySegments().some(s=>s.attempt===2));assert(r.segments.some(s=>s.attempt===2));
 });
+
+test('preview replay seeks across approach installation, activation and archived attempts without leaking future state',()=>{
+ const s=createFlight(null,{levelId:'sin-hkg'}),r=new FlightRecording();
+ r.observe(s);
+ s.time=.25;s.weather.approach={installedAt:s.time,startedAt:null,seed:73};r.observe(s);
+ s.time=.5;s.weather.approach.startedAt=s.time;
+ s.approachAttempts=[{reason:'unstable'}];s.landingAttempts.push({abortedAt:s.time});r.observe(s);
+ const latest=r.sample(0,.5);
+ assert.equal(latest.weather.approach.startedAt,.5);
+ assert.deepEqual(latest.approachAttempts,s.approachAttempts);
+ assert.deepEqual(latest.landingAttempts,s.landingAttempts);
+ assert.equal(r.sample(0,.25).weather.approach.startedAt,null);
+ assert.equal(r.sample(0,0).weather.approach,undefined);
+ assert.deepEqual(r.sample(0,0).landingAttempts,[]);
+});

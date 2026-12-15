@@ -1,23 +1,47 @@
 {
   "uvLayout": "a320-uv1",
-  "revision": 1,
+  "revision": 2,
   "liveries": {
     "yunji": {
-      "revision": 1,
-      "textures": {
-        "2048": {
-          "path": "assets/aircraft/liveries/yunji/v1/paint-2048.ktx2",
-          "sha256": "7f9b8c311f03ce184bd635ee02fe6a2be660ca6414728d549bbd4d8ac8b8b86a",
-          "bytes": 31201,
-          "width": 2048,
-          "height": 2048
+      "revision": 2,
+      "versions": {
+        "1": {
+          "revision": 1,
+          "textures": {
+            "2048": {
+              "path": "assets/aircraft/liveries/yunji/v1/paint-2048.ktx2",
+              "sha256": "7f9b8c311f03ce184bd635ee02fe6a2be660ca6414728d549bbd4d8ac8b8b86a",
+              "bytes": 31201,
+              "width": 2048,
+              "height": 2048
+            },
+            "4096": {
+              "path": "assets/aircraft/liveries/yunji/v1/paint-4096.ktx2",
+              "sha256": "d68072a11e7cae972935a289c569a7ba51dfd0cb1c42a8fee22d3afd4f257d25",
+              "bytes": 55949,
+              "width": 4096,
+              "height": 4096
+            }
+          }
         },
-        "4096": {
-          "path": "assets/aircraft/liveries/yunji/v1/paint-4096.ktx2",
-          "sha256": "d68072a11e7cae972935a289c569a7ba51dfd0cb1c42a8fee22d3afd4f257d25",
-          "bytes": 55949,
-          "width": 4096,
-          "height": 4096
+        "2": {
+          "revision": 2,
+          "textures": {
+            "2048": {
+              "path": "assets/aircraft/liveries/yunji/v2/paint-2048.ktx2",
+              "sha256": "f73d05c99f6370c9d4cda5d75f769453fb7f422fb5d67fbbfe179cb1f17bc004",
+              "bytes": 192462,
+              "width": 2048,
+              "height": 2048
+            },
+            "4096": {
+              "path": "assets/aircraft/liveries/yunji/v2/paint-4096.ktx2",
+              "sha256": "a1a3a330f5ea536e83c4317a2d6abbbe3b47a5d88cf70abb670a44c2f91bb9f9",
+              "bytes": 395084,
+              "width": 4096,
+              "height": 4096
+            }
+          }
         }
       }
     },

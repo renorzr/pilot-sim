@@ -58,9 +58,10 @@ test('flight, cover, checkpoint, final practice, rescue and recording pin the sa
 
 test('runtime atlas bindings match manifests; sizing and unknown versions fail explicitly',()=>{
  assert.throws(()=>resolveAircraft({livery:'missing'}));assert.throws(()=>resolveAircraft({assetVersion:2}));assert.throws(()=>resolveAircraft({uvLayout:'repacked'}));assert.throws(()=>aircraftResources(undefined,1024));
- for(const [livery,entry] of Object.entries(manifest.liveries))for(const [size,t] of Object.entries(entry.textures)){
+ for(const [livery,entry] of Object.entries(manifest.liveries))for(const version of Object.values(entry.versions??[entry]))for(const [size,t] of Object.entries(version.textures)){
+  if(version.revision===entry.revision)assert.equal(aircraftResources({livery},+size).paint.path,t.path);
   // Published bytes/magic/dimensions/mips are owned by check-aircraft-liveries.
-  assert.equal(aircraftResources({livery},+size).paint.path,t.path);
+  assert.equal(aircraftResources({livery,liveryVersion:version.revision},+size).paint.path,t.path);
  }
  const renderer={capabilities:{maxTextureSize:8192}};
  assert.equal(aircraftTextureSize(renderer,{width:1000,height:600,pixelRatio:3}),2048);
@@ -105,4 +106,21 @@ test('A319 v2 glass covers the real shell aperture and disappears independently 
  const visual=createAircraftVisual({THREE,scene,appearance:resolveAircraft({model:'a319'})});
  try{visual.update(createFlight(null,{levelId:'history-sichuan8633'}),0);assert(!visual.stats().damage.rightWindshieldMissing);
  const state=createFlight(null,{levelId:'history-sichuan8633'});state.sichuan.broken=true;visual.update(state,0);assert(visual.stats().damage.rightWindshieldMissing);}finally{visual.dispose();}
+});
+
+test('A320 Cloudline changes only new flight paint, retaining both recorded identities',()=>{
+ const flight=createFlight(null,{levelId:'pkx-hgh',aircraft:{model:'a320'}});
+ assert.equal(flight.aircraft.liveryVersion,2);
+ const prior={...flight.aircraft,liveryVersion:1};
+ const recording=new FlightRecording();
+ recording.observe({...flight,aircraft:prior});
+ for(const size of [2048,4096]){
+  const old=aircraftResources(recording.sample(0,0).aircraft,size);
+  const current=aircraftResources(flight.aircraft,size);
+  assert.equal(current.model,old.model);
+  assert.match(old.paint.path,/yunji\/v1\//);
+  assert.match(current.paint.path,/yunji\/v2\//);
+  assert.match(aircraftResources(US1549_PROFILE.aircraft,size).paint.path,/us-airways-n106us-2009\/v1\//);
+ }
+ assert.throws(()=>resolveAircraft({liveryVersion:3}));
 });

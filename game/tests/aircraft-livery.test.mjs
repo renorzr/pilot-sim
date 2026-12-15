@@ -124,3 +124,53 @@ test('A320 Cloudline changes only new flight paint, retaining both recorded iden
  }
  assert.throws(()=>resolveAircraft({liveryVersion:3}));
 });
+
+for(const [model,levelId,historical] of [
+ ['a319','history-sichuan8633','sichuan-b6419-2018'],
+ ['a330-342','history-cx780','cathay-bhll-2010'],
+ ['a380','history-qf32','qantas-vh-oqa-2010']
+])test(model+' Cloudline v2 preserves recorded v1 paint and the historical mission',()=>{
+ const current=createFlight(null,{levelId:'pkx-hgh',aircraft:{model}});
+ const history=createFlight(null,{levelId});
+ const livery='yunji-'+model;
+ assert.equal(current.aircraft.livery,livery);
+ assert.equal(current.aircraft.liveryVersion,2);
+ assert.equal(history.aircraft.livery,historical);
+ assert.equal(history.aircraft.liveryVersion,1);
+ assert.throws(()=>resolveAircraft({model,livery,liveryVersion:3}));
+ const recording=new FlightRecording();
+ recording.observe({...current,aircraft:{...current.aircraft,liveryVersion:1}});
+ for(const size of [2048,4096]){
+  const old=aircraftResources(recording.sample(0,0).aircraft,size);
+  const fresh=aircraftResources(current.aircraft,size);
+  assert.equal(old.model,fresh.model);
+  for(const [resource,id,revision] of [[old,livery,1],[fresh,livery,2],[aircraftResources(history.aircraft,size),historical,1]]){
+   assert.equal(resource.paint.path,`assets/aircraft/liveries/${id}/v${revision}/paint-${size}.ktx2`);
+  }
+ }
+});
+
+test('Trent underside samples continuous bands only on Cloudline v2',async()=>{
+ for(const assetVersion of [1,2]){
+  const model='a330-342',livery='yunji-a330-342';
+  const b=await readFile(new URL('../../public'+aircraftResources({model,assetVersion}).model,import.meta.url));
+  for(const paint of [{livery,liveryVersion:2},{livery,liveryVersion:1},{livery:'cathay-bhll-2010',liveryVersion:1}]){
+   const {scene}=await new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'');
+   const barrels=[];
+   scene.traverse(o=>{if(o.isMesh&&/^Trent_(700_nacelle|translating_reverser_sleeve)/.test(o.name))barrels.push(o);});
+   assert.equal(barrels.length,4);
+   const original=barrels.map(o=>o.geometry.attributes.uv.array.slice());
+   const visual=createAircraftVisual({THREE,scene,appearance:{model,assetVersion,...paint}});
+   try{
+    for(const [i,o] of barrels.entries()){
+     const {attributes:{uv},index}=o.geometry;
+     if(paint.liveryVersion===1){assert.deepEqual(uv.array,original[i]);continue;}
+     for(let j=0;j<index.count;j+=3){
+      const row=[0,1,2].map(k=>uv.getY(index.getX(j+k))*2048);
+      assert(Math.max(...row)-Math.min(...row)<10,o.name);
+     }
+    }
+   }finally{visual.dispose();}
+  }
+ }
+});

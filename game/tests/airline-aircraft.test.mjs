@@ -3,7 +3,7 @@ import{geometryGroundContact,wheelSupportHeight,bodyGroundContact}from'../src/ai
 import{probePosition}from'../src/sim/water-contact.js';
 import test from'node:test';import assert from'node:assert/strict';
 import{AIRPORTS,runwayOf,airportOf}from'../src/airports/registry.js';import{AIRPORT_MISSIONS,AIRLINE_ROUTES,TRAINING_MISSIONS,HISTORICAL_MISSIONS,getLevel,nextLevel}from'../src/missions/catalog.js';
-import{AIRLINE_AIRCRAFT,aircraftSelectionAvailable,airlineAircraftPreset,missionSupportsAircraft,airlineSpeedRange,readAirlineAircraft,saveAirlineAircraft,aircraftMissionBriefing}from'../src/missions/aircraft-selection.js';
+import{readAirlineAppearance,saveAirlineAppearance,AIRLINE_AIRCRAFT,aircraftSelectionAvailable,airlineAircraftPreset,missionSupportsAircraft,airlineSpeedRange,readAirlineAircraft,saveAirlineAircraft,aircraftMissionBriefing}from'../src/missions/aircraft-selection.js';
 import{createFlight,restoreCheckpoint,KT}from'../src/flight.js';import{aircraftDefinition}from'../src/aircraft/registry.js';import{aircraftIdentity}from'../src/aircraft/catalog.js';
 import{departureOf,taxiPoints,entryPoints}from'../src/missions/ground.js';import{aircraftArrival}from'../src/missions/aircraft-ground.js';import{ARRIVAL_TAXI}from'../src/missions/taxi-in.js';
 import{normalizeProgress,recordResult,missionRecord,loadProgress,saveProgress}from'../src/missions/progress.js';import{FlightRecording}from'../src/replay/flight-recording.js';import{t}from'../src/i18n/index.js';
@@ -101,4 +101,18 @@ for(const model of ['a319','a380'])for(const levelId of circuit)test(`${model}: 
 });
 for(const levelId of ['lga-jfk','jfk-lga'])test(`A319 continuous ${levelId} retains the selected model through a live runway-frame handoff`,()=>{
  const s=flySelectedAircraft(createFlight(null,{levelId,aircraft:{model:'a319'}}),{skip:false,max:2400});assert(s.result?.levelCleared,JSON.stringify(s.result));assert.equal(s.aircraft.model,'a319');assert.equal(s.airline.arrivalMode,'continuous');assert(!s.airline.cruiseSkipped);assert.equal(s.airportId,getLevel(levelId).destination);
+});
+
+test('Cloudline menu preferences follow the current revision without changing historical choices',()=>{
+ const saved=new Map(),storage={getItem:key=>saved.get(key),setItem:(key,value)=>saved.set(key,value)};
+ for(const [model,period] of [['a319','sichuan-b6419-2018'],['a330-342','cathay-bhll-2010'],['a380','qantas-vh-oqa-2010']]){
+  const fresh=readAirlineAppearance(storage,model);
+  assert.equal(fresh.liveryVersion,2);
+  saveAirlineAppearance(storage,{...fresh,liveryVersion:1});
+  assert.deepEqual(readAirlineAppearance(storage,model),fresh);
+  saveAirlineAppearance(storage,{model,livery:period});
+  const stored=readAirlineAppearance(storage,model);
+  assert.equal(stored.livery,period);
+  assert.equal(stored.liveryVersion,1);
+ }
 });

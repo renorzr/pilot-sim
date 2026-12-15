@@ -6,12 +6,19 @@ No reference photograph or third-party aircraft texture is distributed.
 import argparse, hashlib, json, math, pathlib, shutil, subprocess
 import cairosvg
 from PIL import Image
+from cloudline import build_v2, publish
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
 parser.add_argument('--toktx', default='toktx')
 parser.add_argument('--output-dir', type=pathlib.Path, default=ROOT/'public/assets/aircraft/liveries')
+
+parser.add_argument('--yunji-v2',action='store_true')
 args = parser.parse_args()
+if args.yunji_v2:
+    build_v2(args,'a319')
+    raise SystemExit
+
 layout = json.loads((ROOT/'ops/assets/aircraft/a319-uv1.json').read_text())
 out = args.output_dir
 out.mkdir(parents=True, exist_ok=True)
@@ -92,7 +99,4 @@ for key,historical in [('yunji-a319',False)]:
     manifest['liveries'][key]={'revision':1,'textures':textures}
     print(key, {k:v['bytes'] for k,v in textures.items()})
 
-for path in [ROOT/'game/src/aircraft/a319-livery-manifest.json',out/'a319-manifest.json']:
-    existing=json.loads(path.read_text())
-    existing['liveries'].update(manifest['liveries'])
-    path.write_text(json.dumps(existing,indent=2)+'\n')
+publish('a319',args.output_dir,manifest['liveries'])

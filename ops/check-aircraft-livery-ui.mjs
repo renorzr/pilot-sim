@@ -23,20 +23,31 @@ const check=async stage=>{
 };
 // --covers checks only the two menu entries, with continuous rendering.
 const historyOnly=process.argv.includes('--history-cover');
-const covers=historyOnly||process.argv.includes('--covers');
-async function ordinaryCover(){
+const ordinary=process.argv.find(arg=>arg.startsWith('--ordinary='))?.split('=')[1];
+const covers=ordinary||historyOnly||process.argv.includes('--covers');
+async function ordinaryCover(model='a320'){
+ const started=Date.now();
  await b.waitFor('!!window.__flightSim&&!!document.querySelector("[data-stage-id=airline]")',90000);
  await click('[data-stage-id=airline]');
  await b.waitFor('!!document.querySelector(".enter-flight[data-route-id]")');
+ if(ordinary){
+  const index=await b.evaluate(`(()=>{const e=document.querySelector('[data-airline-aircraft]');e.focus();return [...e.options].findIndex(o=>o.value===${JSON.stringify(model)})})()`);
+  assert(index>=0,model);
+  for(const key of ['Home',...Array(index).fill('ArrowDown'),'Enter']){
+   await b.key(key,key);await b.key(key,key,'keyUp');
+  }
+  await b.waitFor(`!!document.querySelector('.enter-flight[data-selected-model="${model}"]:enabled')`);
+ }
  report.route=await b.evaluate('document.querySelector(".enter-flight").dataset.routeId');
  await click('.enter-flight[data-route-id]');
  await b.waitFor('!!document.querySelector(".briefing-card .primary-button:enabled")',120000);
  await click('[data-view-mode=exterior]');
  await b.waitFor('!!document.querySelector(".external-camera-input")');
  const flight=(await snapshot()).aircraft,visual=await b.evaluate('window.__flightSim.aircraftStats()');
- assert.equal(flight.model,'a320');assert.equal(flight.livery,'yunji');assert.equal(flight.liveryVersion,2);
- assert.deepEqual(visual.appearance,flight);assert.equal(flight.variant,'sharklet');assert(visual.texture.compressed);
- report.ordinary={flight,visual};
+ assert.equal(flight.model,model);assert.equal(flight.livery,model==='a320'?'yunji':'yunji-'+model);assert.equal(flight.liveryVersion,2);
+ assert.deepEqual(visual.appearance,flight);if(model==='a320')assert.equal(flight.variant,'sharklet');assert(visual.texture.compressed);
+ report.ordinary={flight,visual,readyMs:Date.now()-started};
+ console.log(model,report.route,report.ordinary.readyMs,'ms to briefing');
  // The briefing obscures the aircraft. Start normally and leave the camera
  // outside for one rendered frame after any airport introduction.
  await click('.briefing-card .primary-button');
@@ -46,12 +57,38 @@ async function ordinaryCover(){
  await click('[data-view-mode=exterior]');
  await b.waitFor('!!document.querySelector(".external-camera-input")');
  await b.evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
+ if(ordinary){
+  report.sides=[];
+  for(const [side,dx,dy] of [['left',224,-34],['right',-448,0]]){
+   const x=dx>0?420:725,y=275;
+   for(const [type,fraction] of [['mousePressed',0],['mouseMoved',1],['mouseReleased',1]]){
+    await b.send('Input.dispatchMouseEvent',{type,x:x+dx*fraction,y:y+dy*fraction,button:'left',buttons:type==='mouseReleased'?0:1,clickCount:1});
+   }
+   const sign=dx>0?-1:1;
+   await b.waitFor(`Math.abs(window.__flightSim.viewStats().selection.azimuth - ${sign}*Math.PI/2)<.02`);
+   // Read the foreground WebGL canvas in the same frame as the game draw.
+   // Page.captureScreenshot can stall the compositor during continuous flight.
+   const frame=await b.evaluate(`new Promise(resolve=>{
+    let count=0;
+    function capture(){
+     if(++count<6)return requestAnimationFrame(capture);
+     resolve(document.querySelector('.airport-world[aria-hidden="false"] canvas').toDataURL());
+    }
+    requestAnimationFrame(capture);
+   })`);
+   assert(frame.length>5000,'missing exterior pixels');
+   report.sides.push(await b.evaluate('window.__flightSim.viewStats().selection'));
+   await writeEvidence(output+'/'+model+'-'+side+'.png',Buffer.from(frame.split(',')[1],'base64'));
+  }
+  return;
+ }
  await b.screenshot(output+'/ordinary.png');
  await b.send('Page.reload');await b.waitFor('!!document.querySelector(".level-select")',90000);
 }
 try{
  await b.send('Emulation.setDeviceMetricsOverride',{width:1000,height:600,deviceScaleFactor:.5,mobile:false});await b.send('Page.navigate',{url});
- if(covers&&!historyOnly)await ordinaryCover();
+ if(covers&&!historyOnly)await ordinaryCover(ordinary);
+ if(!ordinary){
  await b.waitFor('!!window.__flightSim&&!!document.querySelector("[data-stage-id=history]")',90000);
  await click('[data-stage-id=history]');await b.waitFor('document.querySelector("[data-stage-id=history]").getAttribute("aria-selected")==="true"',60000);
  await click('[data-level-id=history-us1549]');await click('.enter-level');await b.waitFor('!!window.__flightSim.snapshot().historical',60000);
@@ -68,8 +105,9 @@ try{
  await b.waitFor('!!document.querySelector(".history-final-practice")',60000);await click('.history-final-practice');
  await b.waitFor('window.__flightSim.snapshot().historical?.finalPractice',60000);await check('finalPractice');await finalScreenshot(output+'/final-practice.png');
  }
+ }
  report.passed=true;
-}catch(error){report.error=error.stack;report.state=await snapshot().catch(()=>null);await b.key('ArrowUp','ArrowUp','keyUp').catch(()=>{});if(!covers)await raster(true).catch(()=>{});await b.screenshot(output+'/failure.png').catch(()=>{});process.exitCode=1;}
+}catch(error){report.error=error.stack;report.state=await snapshot().catch(()=>null);await b.key('ArrowUp','ArrowUp','keyUp').catch(()=>{});if(!covers)await raster(true).catch(()=>{});if(!ordinary)await b.screenshot(output+'/failure.png').catch(()=>{});process.exitCode=1;}
 report.errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||e.method==='Runtime.consoleAPICalled'&&e.params.type==='error');
 if(report.errors.length){report.passed=false;process.exitCode=1;}
 await writeEvidence(output+'/browser.json',JSON.stringify(report,null,2));console.log(JSON.stringify({passed:report.passed,error:report.error,errors:report.errors.length,target:b.target.id}));await retainEvidence({type:'browser-target', id:b.target.id});b.disconnect();

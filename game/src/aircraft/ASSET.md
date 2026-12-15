@@ -82,8 +82,26 @@ The fin uses a white lower wave on navy. Engine bands reflect about the
 top centreline with solid navy at the wrap. Recalculate these projections
 from the target UV contract before using the artwork on another aircraft.
 
-Open `aircraft-review.html?model=a320` for synced v1/v2 views and original
-PNG links. For menu checks on a stable QA build, use
+### Cloudline fleet
+
+The A319, A330-342 and A380 use the same outlined brand artwork without a
+slogan. `ops/cloudline.py` converts the title bay and aft marking from metres
+to each UV1 island. A319 keeps the title forward of the overwing exits.
+A330-342 uses the first door bay. On both A330-342 model versions the runtime
+samples the symmetric v2 nacelle bands from one half of the island to avoid
+interpolation across the underside seam. A380 titles sit above the upper
+windows and all four engines use the bands. QF32 retains VH-OQA v1.
+
+Use `--yunji-v2` with `ops/build-a319-livery.py`, `ops/build-a330-342-liveries.py`
+or `ops/build-a380-livery.py` to generate only that model's current Cloudline
+paint. Pass `--output-dir` to stage a review without updating runtime catalogs.
+Menu preferences store a paint ID, while recordings pin the paint revision.
+
+Open `aircraft-review.html?model=a319` (also `a320`, `a330-342` or `a380`) for synced v1/v2 views and original
+PNG links. The A330 cockpit group compares model versions with fixed paint.
+For a short flight with both exterior sides, run
+`node ops/check-aircraft-livery-ui.mjs <url> --ordinary=a380` with the desired model.
+For A320 menu checks on a stable QA build, use
 `node ops/check-aircraft-livery-ui.mjs <url> --covers`.
 
 `ops/build-aircraft-liveries.py` authors the original YUNJI AIR appearance and a
@@ -160,7 +178,7 @@ release return the fixture's texture/geometry counts to baseline.
 
 A319 version 2 (`skyline-319-uv1-v2.glb`) keeps the version 1 UV contract,
 short-body transform, rig and contacts. Ordinary flights default to `yunji-a319`
-revision 1; Sichuan initialization pins `sichuan-b6419-2018` revision 1 with
+revision 2. Sichuan initialization pins `sichuan-b6419-2018` revision 1 with
 geometry version 2 before checkpoint creation. Version 1 remains registered for
 existing recordings. Rebuild with `blender -b --python ops/build-aircraft.py --
 --model a319 --skip-preview`; the author reads the definition's target asset
@@ -172,7 +190,7 @@ the same shortened surface transform as its underlying shell. Validate with
 the native checker selects family contacts, body length and wingtip span from
 the model and its default variant, retaining the A320 validation path.
 
-Generate Yunji paint using `python ops/build-a319-livery.py --toktx /path/to/toktx`
+Generate Yunji paint using `python ops/build-a319-livery.py --yunji-v2 --toktx /path/to/toktx`
 (CairoSVG, Pillow and KTX-Software 4.4.2). Both paint authors merge their own
 manifest entry so rebuilding historical paint preserves Yunji. Runtime uses the
 2048/4096 KTX2 atlases with complete mip chains; PNG/SVG files are authoring inputs.
@@ -183,9 +201,9 @@ A330-203 v1: independent 58.82m single-deck widebody, 60.3m span, two animated f
 
 `SkylineA330342` is an independent A330-300 / Trent 700 authoring template,
 63.66 × 60.30 × 16.79 m, 10 wheels, own station/door/gear/engine layouts and
-`a330-342-uv1`. Its two external version-1 paints are `yunji-a330-342` and
-`cathay-bhll-2010`. Rebuild with `ops/build-aircraft.py -- --model a330-342`
-under Blender and `ops/build-a330-342-liveries.py --toktx /path/to/toktx`.
+`a330-342-uv1`. It uses `yunji-a330-342` v2 by default. CX780 pins
+`cathay-bhll-2010` v1. Rebuild with `ops/build-aircraft.py -- --model a330-342`
+under Blender and `ops/build-a330-342-liveries.py --yunji-v2 --toktx /path/to/toktx`.
 The geometry checker recognizes its root. [Source, calibration and contact
 contract](../../../docs/A330-342.md) documents which details are estimates.
 The separate A330-203 and Air France paths/bytes remain unchanged.

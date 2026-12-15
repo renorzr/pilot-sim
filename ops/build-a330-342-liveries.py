@@ -4,8 +4,15 @@ See docs/A330-342.md for period sources and limits of the reconstruction.
 """
 import pathlib,json,subprocess,hashlib,argparse,cairosvg
 from PIL import Image
+from cloudline import build_v2, publish
 ROOT=pathlib.Path(__file__).resolve().parents[1]
-p=argparse.ArgumentParser();p.add_argument('--toktx',default='toktx');p.add_argument('--output-dir',type=pathlib.Path,default=ROOT/'public/assets/aircraft/liveries');a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--toktx',default='toktx');p.add_argument('--output-dir',type=pathlib.Path,default=ROOT/'public/assets/aircraft/liveries')
+p.add_argument('--yunji-v2',action='store_true')
+a = p.parse_args()
+if a.yunji_v2:
+    build_v2(a,'a330-342')
+    raise SystemExit
+
 u=json.loads((ROOT/'ops/assets/aircraft/a330-342-uv1.json').read_text())
 def rect(x,y,w,h,c):return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{c}"/>'
 def text(x,y,s,n,c='#143c48'):return f'<text x="{x}" y="{y}" font-family="DejaVu Sans" font-weight="bold" font-size="{n}" fill="{c}">{s}</text>'
@@ -51,5 +58,4 @@ for key,historical in [('yunji-a330-342',False),('cathay-bhll-2010',True)]:
  manifest['liveries'][key]={'name':'国泰B-HLL · 2010'if historical else'云际 · A330-342','revision':1,'textures':textures}
  (folder/'sources.json').write_text(json.dumps({'author':'Pilot Sim original vector artwork','uvLayout':u['version'],'version':1,'references':['https://www.flickr.com/photos/darylchapman/4517878108/','https://www.flickr.com/photos/chrisjunker/4690175460/']if historical else[], 'notes':'Period-inspired reconstruction; exact paint colour and small stencils estimated. Reference photographs not redistributed.'},indent=2)+'\n')
  print(key,{k:v['bytes']for k,v in textures.items()})
-(a.output_dir/'a330-342-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
-if a.output_dir.resolve()==(ROOT/'public/assets/aircraft/liveries').resolve():(ROOT/'game/src/aircraft/a330-342-livery-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+publish('a330-342',a.output_dir,manifest['liveries'])

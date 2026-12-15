@@ -21,23 +21,48 @@
       }
     },
     "yunji-a319": {
-      "revision": 1,
-      "textures": {
-        "2048": {
-          "path": "assets/aircraft/liveries/yunji-a319/v1/paint-2048.ktx2",
-          "sha256": "81ac6d0d2113d49723d4201f5e5a660ef3b069a28715fccff9ee9204f9c11021",
-          "bytes": 31071,
-          "width": 2048,
-          "height": 2048
+      "revision": 2,
+      "versions": {
+        "1": {
+          "revision": 1,
+          "textures": {
+            "2048": {
+              "path": "assets/aircraft/liveries/yunji-a319/v1/paint-2048.ktx2",
+              "sha256": "81ac6d0d2113d49723d4201f5e5a660ef3b069a28715fccff9ee9204f9c11021",
+              "bytes": 31071,
+              "width": 2048,
+              "height": 2048
+            },
+            "4096": {
+              "path": "assets/aircraft/liveries/yunji-a319/v1/paint-4096.ktx2",
+              "sha256": "ee7cf0e048d64e406b2b6821e132d3cac6d22c45849c2bb05ec2c6c01f75ce61",
+              "bytes": 56189,
+              "width": 4096,
+              "height": 4096
+            }
+          }
         },
-        "4096": {
-          "path": "assets/aircraft/liveries/yunji-a319/v1/paint-4096.ktx2",
-          "sha256": "ee7cf0e048d64e406b2b6821e132d3cac6d22c45849c2bb05ec2c6c01f75ce61",
-          "bytes": 56189,
-          "width": 4096,
-          "height": 4096
+        "2": {
+          "revision": 2,
+          "textures": {
+            "2048": {
+              "path": "assets/aircraft/liveries/yunji-a319/v2/paint-2048.ktx2",
+              "sha256": "132cf27c82003c7a5d98dd4e4cfeafd215e8c320ddd3b272a6828d4958e338eb",
+              "bytes": 181707,
+              "width": 2048,
+              "height": 2048
+            },
+            "4096": {
+              "path": "assets/aircraft/liveries/yunji-a319/v2/paint-4096.ktx2",
+              "sha256": "68bcbb14ca767ee10261e886720a900e9f179e42915b2093fcf7e48d8d4d4c8e",
+              "bytes": 402189,
+              "width": 4096,
+              "height": 4096
+            }
+          }
         }
       }
     }
-  }
+  },
+  "revision": 2
 }

@@ -474,6 +474,63 @@ network request. Software rendering averaged 1.92 s/frame modern and
 1.15 s/frame historical. These timings limit interactive testing here.
 The call budget alone does not establish smooth hardware performance.
 
+### Modern apron acceptance (architecture 2.6.0)
+
+Only modern v3 opts into the apron pass. T1 and its fork remain a single
+`way/772085062` shell. The north satellite is `way/155502514`. The baseline
+has 9,601 and 679 convex parts respectively in the 07R frame. Door coordinates
+and posts come from the retained modern-v2 bridge revisions. Sky Bridge
+`way/765431137` still measures its 28 m underside from the B7 crossing.
+The rooflights are flush subdivisions of the existing sloped top faces.
+Window spacing, panel finishes, dimensions and placement of service equipment,
+canopies, markings and joints are estimates. Service numbers 24, 61 and 18
+identify source bridge bays. They do not create new selectable parking stands.
+
+| Fixed view | Acceptance checks |
+| --- | --- |
+| `modern-n24` | Sightline along the retracted bridge, 24 sign, canopy supports, power unit, shutter, safety rails, service boundary and slab joints. Preserve the N24 guide. |
+| `modern-fork` | Continuous transoms, corner caps and rooflight bands. Check for open seams at the re-entrant corners. |
+| `modern-door18` | Keep the return at 18 connected. Leave space between 18 and 17 and put the canopy beyond 17. |
+| `modern-b7` | Retain open pavement below the bridge, visible bearings and end supports. Verify clearance separately with swept probes. |
+| Pudong 108 and adjacent taxi lane | Compare the original Shanghai terminal's three horizontal rails, 12 m primary rib spacing and corner silhouette at apron height. Hong Kong adds intermediate fins and a darker floor band. |
+
+The current gallery links to `assets/hongkong-apron-reference/index.html`.
+The separate reference manifest records the 2.5.1 baseline with the new
+camera list and two in-game Pudong terminal views. The baseline and live Hong
+Kong PNGs use the same 1280 × 960 viewport, 42° camera and review lighting.
+Pudong uses the airport geometry and ground layers alone, without the distant
+city. The gallery check verifies the reference PNG hashes and paired cameras.
+
+For focused browser checks on a local, offline static **game** build, use
+`PILOT_HK_COLD=1 node ops/check-hongkong-ui.mjs http://127.0.0.1:18941/ --stand`
+for two 60-frame samples with a reload, then
+`node ops/check-hongkong-flight-ui.mjs http://127.0.0.1:18941/ hongkong-takeoff --taxi-bend`.
+The normal N24 departure handoff is automatic. The pilot drives from the
+handoff through the first B7 bend without using Skip Taxi. Run
+`2662f00e-3369-4c66-bc95-4eee9ef2e60f` recorded 411.42 m net displacement,
+45.32° heading change and 1.62 m maximum sampled centreline deviation,
+without contact. This covers the first bend only.
+
+#### Measured comparison
+
+Chrome 159 with SwiftShader, exterior view at 1280 × 800, DPR 1. Each
+row includes 60 playing frames after the airport became ready. The cold
+selection budget is 60 s. The source budget is 2 MiB, the city GPU estimate
+budget is 64 MiB and the running draw-call limit is below 150.
+
+| Generator and cache | Ready (s) | Restored tiles | City MiB at end | Calls | Frame p50 / p95 (ms) |
+| --- | ---: | ---: | ---: | --- | --- |
+| 2.5.1 cold | 27.30 | 0 | 47.79 | 130–140 | 2333 / 3367 |
+| 2.5.1 warm | 49.42 | 4 | 47.79 | 130–140 | 2117 / 4067 |
+| 2.6.0 cold | 27.71 | 0 | 55.24 | 131–141 | 2217 / 2483 |
+| 2.6.0 warm | 32.25 | 4 | 55.24 | 131–141 | 2233 / 2367 |
+
+Both versions use 1,938,469 source bytes. GPU bytes are the loader's estimate.
+Software rendering and concurrent build work during the baseline limit the
+timing comparison. These numbers do not establish hardware frame rates or
+a speedup. QA runs were `392ff304-0ff2-4c91-9da3-1cb85929a861` and
+`84d701c6-740e-435e-995b-dbd14b84f900`, respectively.
+
 ### Refreshing the Hong Kong review gallery
 
 Run from the repository root with the project Node version. Install with

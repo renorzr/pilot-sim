@@ -1,3 +1,4 @@
+import {apronPaint} from './hongkong-apron.js';
 import * as airportModels from './airport-models.js';
 import {runwayExitSigns} from './runway-exit-signs.js';
 import {buildRunwayExitSigns} from './runway-exit-sign-world.js';
@@ -80,6 +81,14 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
   }
   if(collect)collect.push(...positions);else stripMesh(positions,material);
  };
+ if(airport.data.layoutId==='vhhh/modern-v3'){
+  const marks={joint:[],white:[],yellow:[]};
+  apronPaint(terrainAirport,airport,(style,width,points)=>strip(points,width,null,
+   style==='joint'?G.shoulder:G.paint,[],marks[style]));
+  stripMesh(marks.joint,groundPaint(new THREE.MeshBasicMaterial({color:'#575e60'}),8),'apron-joints');
+  stripMesh(marks.white,white,'service-bays');
+  stripMesh(marks.yellow,yellow,'service-hatching');
+ }
  const polygon=(points,material,offset=.1,holes=[],flatY=null)=>{
   const open=ring=>ring.length>1&&Math.hypot(ring[0].x-ring.at(-1).x,ring[0].z-ring.at(-1).z)<.01?ring.slice(0,-1):ring;
   points=open(points);holes=holes.map(open).filter(r=>r.length>=3);

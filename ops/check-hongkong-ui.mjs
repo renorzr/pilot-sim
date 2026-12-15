@@ -44,7 +44,7 @@ async function sample(id){
   assert.equal(new URL(r.url).origin,new URL(url).origin);
   traffic[r.url.includes('/hongkong-near-')?'nearBytes':'appBytes']+=r.encodedBodyBytes;
  }
- const metrics=await b.send('Performance.getMetrics');report.samples.push({id,layout,readyMs,stats:value.stats,audio:value.audio,requests,frames,traffic,resourceEntries,networkFinishedBytes:b.events.filter(e=>e.method==='Network.loadingFinished').reduce((n,e)=>n+e.params.encodedDataLength,0),frameEndStats:await b.evaluate('window.__flightSim.stats()'),metrics:metrics.metrics});if(report.coldCache&&report.samples.length<=2){assert.equal(value.stats.city.restoredTiles,0);assert(value.stats.city.cache.misses>0);}if(report.coldCache&&report.samples.length===3)assert(value.stats.city.restoredTiles>0);
+ const metrics=await b.send('Performance.getMetrics');report.samples.push({id,layout,readyMs,stats:value.stats,audio:value.audio,requests,frames,traffic,resourceEntries,networkFinishedBytes:b.events.filter(e=>e.method==='Network.loadingFinished').reduce((n,e)=>n+e.params.encodedDataLength,0),frameEndStats:await b.evaluate('window.__flightSim.stats()'),metrics:metrics.metrics});if(report.coldCache&&report.samples.length<=(process.argv.includes('--stand')?1:2)){assert.equal(value.stats.city.restoredTiles,0);assert(value.stats.city.cache.misses>0);}if(report.coldCache&&report.samples.length===3)assert(value.stats.city.restoredTiles>0);
  await writeEvidence(`${output}/ui-report.json`,JSON.stringify(report,null,2));
  await b.screenshot(`${output}/${report.samples.length}-${layout.split('/')[1]}-exterior.png`);
 }
@@ -56,7 +56,13 @@ try{
   report.coldCache=await b.evaluate(`(async()=>{if(!(await indexedDB.databases()).some(db=>db.name==='pilot-sim-city-cache'))return {removed:0};return new Promise((resolve,reject)=>{const request=indexedDB.open('pilot-sim-city-cache',1);request.onerror=()=>reject(request.error);request.onsuccess=()=>{const db=request.result;if(!db.objectStoreNames.contains('entries')){db.close();resolve({removed:0});return;}let removed=0;const tx=db.transaction('entries','readwrite'),store=tx.objectStore('entries'),cursor=store.openCursor();cursor.onsuccess=()=>{const c=cursor.result;if(!c)return;if(String(c.value.airport).startsWith('hongkong')){c.delete();removed++;}c.continue();};tx.oncomplete=()=>{db.close();resolve({removed});};tx.onerror=()=>reject(tx.error);};});})()`);
  }
 
- if(process.argv.includes('--cx780')){
+ if(process.argv.includes('--stand')){
+  await sample('hongkong-takeoff');
+  await b.send('Page.reload');
+  await b.waitFor('!!window.__flightSim&&!!document.querySelector(".stage-tabs")',60000);
+  await sample('hongkong-takeoff');
+  assert(report.samples[1].stats.city.restoredTiles>0);
+ }else if(process.argv.includes('--cx780')){
   await sample('history-cx780');
   const state=await b.evaluate('window.__flightSim.snapshot()');
   assert.equal(state.airportId,'hongkong-2010-v1');

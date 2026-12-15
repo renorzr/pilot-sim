@@ -8,7 +8,8 @@ const output = await evidenceDirectory('check-hongkong-flight-ui', 'hongkong', {
 import assert from 'node:assert/strict';import {writeFile,readFile} from 'node:fs/promises';
 import {connect} from './cdp.mjs';import {chooseAirportPractice,chooseMapAirport} from './airport-selection.mjs';
 import {pilotInput} from '../game/tests/pilot.mjs';import {groundPilot} from '../game/tests/ground-pilot.mjs';import {groundRoute} from '../game/src/missions/ground.js';
-const taxiSample=process.argv[4]==='--taxi-sample';
+const taxiBend=process.argv[4]==='--taxi-bend';
+const taxiSample=taxiBend||process.argv[4]==='--taxi-sample';
 const resumeTarget=taxiSample?null:process.argv[4]||null;
 // Explicit bounded visual checks. The default still requires a cleared flight.
 const segment=taxiSample?'taxi':process.env.PILOT_HK_SEGMENT;
@@ -26,6 +27,36 @@ function straightAhead(s){if(s.ground?.stage!=='taxi')return false;const ps=grou
 async function click(selector){await b.evaluate(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({block:'nearest'})`);await b.click(selector);}
 // Native range input: focus its idle end, then use unhandled Home/End/
 // PageUp keys. Flight arrow keys are owned by the global stick handler.
+// The B7 arc has sub-metre source segments. Aim along the polyline
+// across several segments so a slow rendered frame can't hide the turn.
+function bendControls(s,input,copy){
+ const route=groundRoute(s);
+ let nearest=Infinity,start,index;
+ for(let i=1;i<route.length;i++){
+  const a=route[i-1],b=route[i],dx=b.x-a.x,dz=b.z-a.z;
+  const t=Math.min(1,Math.max(0,((s.x-a.x)*dx+(s.z-a.z)*dz)/(dx*dx+dz*dz||1)));
+  const p={x:a.x+t*dx,z:a.z+t*dz},distance=Math.hypot(p.x-s.x,p.z-s.z);
+  if(distance<nearest){nearest=distance;start=p;index=i;}
+ }
+ report.maxDeviationM=Math.max(report.maxDeviationM||0,nearest);
+ assert(nearest<12,'B7 lateral deviation '+nearest);
+ let remaining=29;
+ for(let i=index;i<route.length;i++){
+  const next=route[i],dx=next.x-start.x,dz=next.z-start.z,len=Math.hypot(dx,dz);
+  if(len>=remaining){
+   const x=start.x+dx*remaining/len-s.x,z=start.z+dz*remaining/len-s.z;
+   const lateral=x*Math.cos(s.yaw)+z*Math.sin(s.yaw);
+   // Pure pursuit with the simulator's 12 m wheelbase and 0.65 rad tiller.
+   input.stick={pitch:0,roll:Math.atan(24*lateral/(x*x+z*z))/.65};
+   break;
+  }
+  remaining-=len;start=next;
+ }
+ const speed=s.airData.groundSpeed;
+ copy.throttle=speed<2?.18:speed>5?.06:.08;
+ input.brake=speed>7;
+}
+
 async function lever(value,max,observed){
  const pageStep=Math.max(1,Math.round(max/10)),percent=value<.025?0:max===18?Math.min(18,Math.round(value*100/pageStep)*pageStep):20;
  if(percent===lastLever&&max===lastLeverMax&&Math.abs(observed-percent/100)<.012)return;
@@ -86,10 +117,13 @@ try{
     if(pointerDown){await b.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});pointerDown=fastDown=false;}
     await click('.skip-taxi');report.taxiCut=true;continue;
    }
-   if(segment==='taxi'&&s.ground?.stage==='taxi')report.taxiStart??={x:s.x,z:s.z};
+   if(segment==='taxi'&&s.ground?.stage==='taxi')report.taxiStart??={x:s.x,z:s.z,yaw:s.yaw};
    const moved=report.taxiStart&&Math.hypot(s.x-report.taxiStart.x,s.z-report.taxiStart.z);
-   if(segment==='taxi'&&moved>25||segment==='approach'&&s.airborne&&s.time>2||segment==='departure'&&s.airborne&&s.y>60){
-    report.segment={segment,moved};report.final=s;await tap('KeyP','p');break;
+   // 07R from N24 reaches the first B7 bend about 350 m after handoff.
+   const turn=report.taxiStart&&Math.acos(Math.cos(s.yaw-report.taxiStart.yaw));
+   const taxiDone=taxiBend?moved>410&&turn>.6&&turn<1.05:moved>25;
+   if(segment==='taxi'&&taxiDone||segment==='approach'&&s.airborne&&s.time>2||segment==='departure'&&s.airborne&&s.y>60){
+    report.segment={segment,moved,turn};report.final=s;await tap('KeyP','p');break;
    }
   }
   const copy=structuredClone(s),input=groundPilot(copy,{skip:false})??pilotInput(copy,{skip:false}),ground=s.ground&&!s.ground.takeoffCleared&&!s.airborne;
@@ -130,6 +164,7 @@ try{
     input.brake=capture||s.airData.groundSpeed>1.2;copy.throttle=capture?0:.18;
    }else if(distance<24&&Math.abs(yaw)>3*Math.PI/180){input.brake=s.airData.groundSpeed>1.2;copy.throttle=.18;}
   }
+  if(taxiBend&&ground&&s.ground.stage==='taxi')bendControls(s,input,copy);
   key('KeyW',false);key('KeyS',false);if(ground||alignment){await lever(copy.throttle,ground?18:100,s.throttle);
   }else{lastLever=-1;lastLeverMax=-1;}key('Space',!!input.brake);
   const height=(s.y-2.8)*3.28084,stage=s.ground?.stage||s.phase;let pitch=input.stick?.pitch??(input.pitch||0),roll=input.stick?.roll??(input.steer||0);if(s.mode==='landing'&&!s.landed){if(height>250&&!s.autoPilot)tapQueued('KeyA');if(height>250||s.autoPilot){pitch=roll=0;}else{const desired=height<30?Math.max(.10,s.guidance.pitch):s.guidance.pitch;pitch=Math.max(-.4,Math.min(.4,(desired-s.pitch)*3-s.pitchRate*2));roll=Math.max(-.35,Math.min(.35,(s.guidance.roll-s.roll)*2-s.rollRate*2));}}
@@ -144,6 +179,10 @@ try{
   assert(report.segment&&!report.final.impact&&!report.final.result,JSON.stringify(report.samples.at(-1)));
   if(segment==='taxi'){
    report.taxiMetres=report.segment.moved;
+   if(taxiBend){
+    assert.equal(report.final.ground.stand,'N24');
+    assert(report.taxiMetres>410&&report.segment.turn>.6&&report.final.ground.stage==='taxi');
+   }
    assert(report.taxiMetres>=25&&!report.final.ground.skipped);
    assert.equal(report.final.airportLayout.layoutId,'vhhh/modern-v3');
   }

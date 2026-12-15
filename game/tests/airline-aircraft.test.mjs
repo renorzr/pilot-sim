@@ -19,7 +19,19 @@ test('all airport practices and flights select only a supported registered aircr
   if(level.mode==='takeoff'){if(geometryGroundContact(s)){assert.equal(s.runwayContact,undefined);close(s.y,wheelSupportHeight(s));const wheels=[...d.geometry.contacts.main,...d.geometry.contacts.nose].map(p=>probePosition(s,p));assert(wheels.every(p=>p.y>=-.01));assert(Math.min(...wheels.map(p=>p.y))<.01);assert.equal(bodyGroundContact(s),null);}else{assert(s.runwayContact.supported);assert(s.runwayContact.wheels.every(w=>w.gap===null||w.gap>=-.01));}}else assert.equal(s.arrival.speed,d.operations.arrivalSpeedKt);
   assert(!/\p{Script=Han}/u.test(t(aircraftMissionBriefing(s,level),'en')));
  }
- for(const level of [...TRAINING_MISSIONS,...HISTORICAL_MISSIONS]){assert(!aircraftSelectionAvailable(level));for(const p of AIRLINE_AIRCRAFT)if(p.model!==level.aircraftModel)assert.throws(()=>createFlight(null,{levelId:level.id,aircraft:{model:p.model}}));}
+ for(const level of [...TRAINING_MISSIONS,...HISTORICAL_MISSIONS]){
+  assert(!aircraftSelectionAvailable(level));
+  for(const {model} of AIRLINE_AIRCRAFT){
+   if(model===level.aircraftModel)continue;
+   const create=()=>createFlight(null,{levelId:level.id,aircraft:{model}});
+   // CX780 pins the historical aircraft even when the caller supplies a preference.
+   if(level.id==='history-cx780'){
+    const {aircraft}=create();
+    assert.equal(aircraft.model,'a330-342');
+    assert.equal(aircraft.livery,'cathay-bhll-2010');
+   }else assert.throws(create);
+  }
+ }
 });
 test('longer aircraft keep source nose and hold-line anchors fixed, with consistent taxi/entry/arrival endpoints',()=>{
  for(const airport of AIRPORTS.filter(a=>missionSupportsAircraft(getLevel(a.id+'-takeoff'),'a380'))){

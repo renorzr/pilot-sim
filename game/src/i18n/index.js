@@ -62,7 +62,7 @@ export function t(value,locale=language,depth=0){
  return leading+result+trailing;
 }
 export function localizeProps(props){
- if(!props)return props;
+ if(!props||props.translate==='no')return props;
  const localized={...props};
  const child=value=>typeof value==='string'?t(value):Array.isArray(value)?value.map(child):value;
  if('children'in localized)localized.children=child(localized.children);

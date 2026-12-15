@@ -74,3 +74,25 @@ test('brand entry points link to the published SVG files',async()=>{
  }
  for(const name of expected)assert.match(await readFile(new URL(name,brand),'utf8'),/^<svg\b/);
 });
+
+test('brand SVGs stay on the game site when deployment redirects data packs',async()=>{
+ const {resolveAssetUrl}=await import('../src/urls.js');
+ const {default:release}=await import('../src/asset-packs.js');
+ for(const [base,origin] of [['/','/_flight-assets'],['/pilot-sim/',release.origin]]){
+  for(const variant of ['icon','horizontal','horizontal_white']){
+   const path='assets/brand/cloudline_air_'+variant+'.svg';
+   assert.equal(resolveAssetUrl(path,base,origin),base+path);
+  }
+ }
+});
+
+test('Vite emits the favicon under both hosting bases',async()=>{
+ const {build}=await import('vite');
+ for(const base of ['/','/pilot-sim/']){
+  // Only process the real entry HTML, leaving the game bundle to site checks.
+  const {output}=await build({root:new URL('../',import.meta.url).pathname,configFile:false,base,logLevel:'error',
+   build:{write:false,copyPublicDir:false,rollupOptions:{external:['/src/main.jsx']}}});
+  const html=output.find(asset=>asset.fileName==='index.html').source;
+  assert.ok(html.includes('href="'+base+'assets/brand/cloudline_air_icon.svg"'));
+ }
+});

@@ -76,3 +76,37 @@
 .cx780-panel button, .cx780-engine-bank output { font: inherit; font-size: .7rem; }
 .cx780-panel input, .cx780-panel progress { width: 100%; }
 .cx780-panel button[aria-pressed="true"] { color: #69deb9; }
+
+@media(max-width:600px) and (orientation:portrait){
+ .map-route-tray{grid-template-columns:1fr 28px 1fr}
+ .route-flight-actions{grid-column:1/-1}
+ .airline-map-stage{flex:none}
+ .airline-map-canvas{flex-basis:320px}
+}
+.airline-map-canvas.stacked-map{flex:none;height:auto;padding-top:220px}
+.stacked-map .world-route-map{height:220px}
+.stacked-map .map-airport-card{position:relative;inset:auto;width:auto;max-height:none;margin:8px}
+.stacked-map .map-source-caption{bottom:auto;top:200px}
+.stacked-map .route-map-heading{right:10px}
+.route-flight-actions .route-livery-control select{font-size:12px;padding-inline:3px;max-width:none}
+@media(min-width:601px) and (max-height:520px){
+ .map-route-tray{grid-template-columns:minmax(78px,1fr) 24px minmax(78px,1fr) minmax(320px,1.6fr)}
+ .route-summary{display:none}
+ .route-flight-actions{grid-template-columns:66px 66px 66px minmax(100px,1fr)}
+ .route-flight-actions select{width:100%;min-height:32px;padding:3px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .level-select .level-tile strong,.level-select .level-detail h2{font-size:14px}
+ .level-select .level-tile-top,.level-select .level-tile-bottom,.level-select .level-detail-bottom p,.level-select .level-focus,.levels-footer{font-size:10px}
+ .level-select .level-goal,.level-select .level-detail li{font-size:11px}
+ .level-select .enter-level,.level-select .enter-flight{font-size:12px;min-height:36px}
+ .level-select .levels-header:has(.airline-brand) p:last-child{display:none}
+ .level-select .level-grid{grid-auto-rows:auto}
+ .level-select .level-tile-top,.level-select .level-tile-bottom{flex-wrap:wrap}
+ .level-select .route-livery-control select{font-size:10px}
+}
+@media(max-width:650px) and (orientation:landscape){
+ .map-route-tray{grid-template-columns:1fr 28px 1fr}
+ .route-flight-actions{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(70px,1fr) minmax(154px,2fr)}
+ .level-select .level-grid{grid-template-columns:1fr}
+}

@@ -608,3 +608,41 @@ html[lang=en] .help-panel{max-height:86%;overflow-y:auto}
 .af447-panel .history-metrics b{font-size:13px}
 .af447-panel p{margin:8px 0 0;font-size:11px}
 .view-exterior .af447-panel{left:1.6%;right:auto;top:16%;width:245px;max-width:calc(94% - clamp(180px,24cqw,320px))}
+
+/* The three-colour symbol needs a light field on the dark flight panels. */
+.game-icon{width:clamp(22px,2.2cqw,36px);height:auto;flex:none;background:#f4fafc;border-radius:23%;padding:.12em}
+.airport-loading-card .game-icon{float:left;margin-right:12px}
+.levels-header{gap:clamp(8px,1.2cqw,22px);flex:none}
+.level-heading{flex:1;min-width:0}
+.levels-header .game-icon{width:clamp(42px,5.8cqw,88px);align-self:center}
+.game-name{display:flex;align-items:center;flex-wrap:wrap;gap:3px 14px;font-size:clamp(14px,1.32cqw,22px);font-weight:650;letter-spacing:.06em;color:#def3fc}
+.game-name small{font-size:clamp(10px,.78cqw,13px);font-weight:500;color:#aed0e1;letter-spacing:.08em}
+.levels-header .language-switch,.levels-header .icon-button{position:static;display:grid;place-items:center;min-width:36px;min-height:36px;padding:0;font-size:13px}
+.levels-header .icon-button svg{width:20px;height:20px}
+.sim-shell:has(.level-select) .touch-controls{display:none}
+@media(max-height:520px) and (orientation:landscape){
+ .stage:has(.level-select){overflow:visible}
+ .stage .level-select-backdrop{inset:calc((100% - 100dvh)/2) auto auto calc((100% - 100vw)/2);width:100vw;height:100dvh}
+ .level-select .levels-header h1{font-size:20px;margin:2px 0}
+ .level-select .levels-header p:last-child,.levels-header h1 span{font-size:10px}
+ .level-select .stage-tabs{margin-bottom:8px}
+ .level-select .stage-tabs button{padding:6px 8px;min-height:36px}
+ .level-select .stage-tabs button span{font-size:12px}
+ .level-select .stage-tabs button small{display:none}
+ .level-select .levels-header .airline-brand{width:min(37vw,290px)}
+}
+@media(max-width:600px) and (orientation:portrait){
+ .levels-header{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:center}
+ .levels-header .game-icon{width:38px}
+ .level-heading{display:contents}
+ .game-name{grid-column:2;grid-row:1;letter-spacing:.02em}
+ .game-name small{letter-spacing:0}
+ .levels-header .language-switch{grid-column:3;grid-row:1}
+ .levels-header .icon-button{grid-column:4;grid-row:1}
+ .levels-header h1,.levels-header p:last-child{grid-column:1/-1;margin:0}
+ .levels-header .airline-brand{grid-area:1/1/2/3;width:100%;max-width:260px;margin:0}
+ .levels-header:has(.airline-brand) .game-name{display:none}
+ .stage-tabs button small{display:none}
+ .stage-tabs button span{font-size:12px;overflow-wrap:anywhere}
+ .level-grid{grid-template-columns:1fr}
+}

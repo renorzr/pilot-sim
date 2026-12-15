@@ -8,13 +8,14 @@ import assert from 'node:assert/strict';
 const base=new URL(process.argv[2]),out='qa/shanghai-night';
 assert(['localhost','127.0.0.1'].includes(base.hostname));
 await mkdir(out,{recursive:true});
-const b=await connect('about:blank',1280,720,process.env.RESUME_TARGET||null);
+const bases=process.argv[3]==='bases',comparison=bases||process.argv[3]==='facades';
+const b=await connect('about:blank',comparison?960:1280,comparison?540:720,process.env.RESUME_TARGET||null);
 const shots=new URL('scripts/shanghai-views.html',base);
 const navigate=async url=>{
  await b.send('Page.navigate',{url:url.href});
  await b.waitFor('typeof window.measure==="function"&&location.href==='+JSON.stringify(url.href),90000);
 };
-const errors=()=>b.events.filter(e=>e.method==='Runtime.exceptionThrown'||e.method==='Log.entryAdded'&&e.params.entry.level==='error');
+const errors=()=>b.events.filter(e=>e.method==='Runtime.exceptionThrown'||e.method==='Runtime.consoleAPICalled'&&e.params.type==='error'||e.method==='Log.entryAdded'&&e.params.entry.level==='error');
 async function capture(id){
  const {data}=await b.send('Page.captureScreenshot',{format:'jpeg',quality:95});
  await writeFile(out+'/'+id+'.jpg',Buffer.from(data,'base64'));
@@ -26,6 +27,47 @@ async function measure(name,mode,count){
  assert.deepEqual(errors(),[]);
  console.log(new Date().toISOString(),record);
  return record;
+}
+async function facades(){
+ const version=process.argv[4];
+ assert(['before','after'].includes(version));
+ const path=out+'/'+version+(bases?'-bases':'')+'.json';
+ const log=process.env.RESUME_SHOTS==='1'?JSON.parse(await readFile(path,'utf8')):[];
+ // Keep completed stills. Restart an interrupted pullback from its
+ // settled anchor, preserving the same direction of LOD transitions.
+ for(const key of ['homes','towers']){
+  const start=log.findIndex(r=>r.label===key+'-start');
+  if(start>=0&&!log.some(r=>r.label===key+'-35'))log.splice(start);
+ }
+ async function take(name,mode,distance,label,count=1){
+  if(log.some(row=>row.label===label))return;
+  const row=await b.evaluate(`window.measure('${name}','${mode}',${count},${distance},true)`);
+  assert.equal(row.timeOfDay,mode);
+  assert(row.buildings>0&&row.triangles>10000);
+  assert.deepEqual(errors(),[]);
+  const data=await b.evaluate('window.reviewFrame.split(",")[1]');
+  assert(data.length>10000,'Blank canvas '+label);
+  await writeFile(out+'/'+version+'-'+label+'.jpg',Buffer.from(data,'base64'));
+  log.push({...row,label});
+  console.log(new Date().toISOString(),label,row.ms,row.calls,row.buildings);
+  await writeFile(path,JSON.stringify(log));
+ }
+ shots.searchParams.set('airport','pudong');
+ if(!process.env.RESUME_TARGET)await navigate(shots);
+ if(bases){
+  for(const name of ['bases','jinmao','shanghai'])await take(name,'night',0,name);
+  return;
+ }
+ for(const name of ['homes','towers']){
+  const near=name==='homes'?300:1100;
+  for(const distance of [near,2150,5200])await take(name,'night',distance,name+distance);
+  await take(name,'day',near,name+'-day');
+  await take(name,'night',3150,name+'-start');
+  for(let i=0;i<36;i++)await take(name,'night',3150+30*i,name+'-'+i,0);
+ }
+ shots.searchParams.set('airport','xiaoshan');
+ await navigate(shots);
+ await take('final','day',0,'xiaoshan');
 }
 async function practices(){
  await b.send('Page.navigate',{url:base.href});
@@ -70,7 +112,8 @@ const state=async()=>await b.evaluate('window.__flightSim.snapshot()');
  assert.deepEqual(errors(),[]);
 }
 try{
- if(process.argv[3]==='practice')await practices();
+ if(comparison)await facades();
+ else if(process.argv[3]==='practice')await practices();
  else if(process.argv[3]==='bytes'){
   await b.send('Network.enable');
   const samples=[];

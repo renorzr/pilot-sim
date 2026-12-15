@@ -7,21 +7,33 @@ import {departureOf} from '../src/missions/ground.js';
 import {createViewState} from '../src/views/view-state.js';
 
 const params=new URLSearchParams(location.search);
-const id=params.get('airport')==='hongqiao'?'hongqiao':'pudong';
+const id=['hongqiao','xiaoshan'].includes(params.get('airport'))?params.get('airport'):'pudong';
 const airport=airportOf(id),{stand,hold}=departureOf(id);
 const geo=(lon,lat,y)=>{const {x,z}=airport.project(lon,lat);return [x,y,z];};
 const shots={
+ // Look down the gap between the two podiums to avoid foreground towers.
+ bases:[geo(121.49960,31.23640,134),geo(121.50134,31.23640,41),63],
+ jinmao:[geo(121.50105,31.23635,40),geo(121.501406,31.23725,48),84],
+ shanghai:[geo(121.50105,31.23648,46),geo(121.501271,31.23555,52),84],
  stand:[[stand.x-58,37,stand.z+66],[stand.x,5,stand.z],42],
  final:[[0,121,2000],[0,0,-480],29],
  taxi:[[hold.x+28,12,hold.z+18],[hold.x-70,0,hold.z-8],47],
  skyline:[geo(121.477,31.249,670),geo(121.5,31.238,190),32],
  river:[geo(121.477,31.214,2250),geo(121.496,31.24,0),51],
 };
+// Distance in metres along a fixed ray, including its vertical component.
+function track(name,metres){
+ const homes=name==='homes';
+ const target=homes?geo(121.473872,31.280084,39):geo(121.50134,31.23640,173);
+ const eye=homes?geo(121.470872,31.274084,229):geo(121.49134,31.23290,440);
+ const delta=eye.map((x,i)=>x-target[i]);
+ return [target.map((x,i)=>x+metres*delta[i]/Math.hypot(...delta)),target,36];
+}
 let shot;
 class FixedCamera {
  constructor(camera){this.camera=camera;}
  update(){
-  const [position,target,fov]=shots[shot],camera=this.camera;
+  const [position,target,fov]=shot,camera=this.camera;
   camera.position.set(...position);
   camera.lookAt(...target);
   camera.fov=fov;
@@ -35,9 +47,9 @@ const view=createViewState('exterior'),frame=()=>new Promise(requestAnimationFra
 const ready=new Promise((resolve,reject)=>{
  world=createWorld(document.querySelector('main'),resolve,reject,id,p=>window.reviewStatus=p,{CameraRig:FixedCamera});
 });
-window.measure=async(name,timeOfDay,count=6)=>{
+window.measure=async(name,timeOfDay,count=6,metres=0,capture=false)=>{
  await ready;
- shot=name;
+ shot=metres?track(name,metres):shots[name];
  const state=createFlight(null,{levelId:id+'-takeoff',timeOfDay});
  const gl=document.querySelector('canvas').getContext('webgl2'),pixel=new Uint8Array(4);
  function draw(){
@@ -45,12 +57,11 @@ window.measure=async(name,timeOfDay,count=6)=>{
   // Include the GPU work instead of timing only the JS submission.
   gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
  }
- draw();
- await world.settled();
- await frame();
- draw();
+ if(count){draw();await world.settled();await frame();if(!capture)draw();}
  const start=performance.now();
- for(let i=0;i<count;i++){await frame();draw();}
- const ms=(performance.now()-start)/count;
- return {id,name,timeOfDay:state.timeOfDay,count,ms,fps:1000/ms,triangles:world.stats().triangles};
+ for(let i=0;i<(count||1);i++){await frame();draw();}
+ const ms=(performance.now()-start)/(count||1);
+ const {calls,triangles,city}=world.stats();
+ if(capture)window.reviewFrame=gl.canvas.toDataURL("image/jpeg",.97);
+ return {id,name,timeOfDay:state.timeOfDay,count,ms,fps:1000/ms,metres,shot,calls,triangles,buildings:city.urbanStats.visibleBuildings};
 };

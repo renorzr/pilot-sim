@@ -115,7 +115,7 @@ test('Shanghai reuses the same world for night and day, even if sky completes at
  env.dispose();
 });
 
-import {airportLights,roadLamps} from '../src/airports/shanghai-night-lighting.js';
+import {airportLights} from '../src/airports/shanghai-night-lighting.js';
 import {departureOf} from '../src/missions/ground.js';
 
 test('Shanghai lighting batches follow the selected airport frame and restore day materials',()=>{
@@ -142,8 +142,4 @@ test('Shanghai lighting batches follow the selected airport frame and restore da
   assert(!root.visible);
   assert.deepEqual([water,white,yellow].map(m=>m.color.getHexString()),['728e8c','e6e5d9','d1b35a']);
  }
- const strip=new Float32Array(54);
- strip.set([17,6,29],36);
- const lights=roadLamps(new THREE.Group(),strip);
- assert.deepEqual(Array.from(lights.geometry.attributes.position.array),[0,4,0,17,10,29]);
 });

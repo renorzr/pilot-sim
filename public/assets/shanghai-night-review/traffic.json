@@ -1,0 +1,94 @@
+[
+  {
+    "label": "直路",
+    "before": {
+      "id": "pudong",
+      "name": "straight",
+      "timeOfDay": "night",
+      "count": 6,
+      "ms": 1954.1499999364216,
+      "fps": 0.5117314433551852,
+      "calls": 367,
+      "triangles": 1138653
+    },
+    "after": {
+      "id": "pudong",
+      "name": "straight",
+      "timeOfDay": "night",
+      "count": 6,
+      "ms": 1902.0833333333333,
+      "fps": 0.5257393209200438,
+      "calls": 369,
+      "triangles": 1138653
+    }
+  },
+  {
+    "label": "弯道",
+    "before": {
+      "id": "pudong",
+      "name": "curve",
+      "timeOfDay": "night",
+      "count": 6,
+      "ms": 1331.25,
+      "fps": 0.7511737089201878,
+      "calls": 376,
+      "triangles": 1407789
+    },
+    "after": {
+      "id": "pudong",
+      "name": "curve",
+      "timeOfDay": "night",
+      "count": 6,
+      "ms": 1454.699999968211,
+      "fps": 0.687426960900428,
+      "calls": 378,
+      "triangles": 1407789
+    }
+  },
+  {
+    "label": "高架",
+    "before": {
+      "id": "pudong",
+      "name": "deck",
+      "timeOfDay": "night",
+      "count": 6,
+      "ms": 1437.8666666348774,
+      "fps": 0.6954747774634472,
+      "calls": 238,
+      "triangles": 944274
+    },
+    "after": {
+      "id": "pudong",
+      "name": "deck",
+      "timeOfDay": "night",
+      "count": 6,
+      "ms": 1498.550000031789,
+      "fps": 0.6673117346626984,
+      "calls": 240,
+      "triangles": 944274
+    }
+  },
+  {
+    "label": "隧道口",
+    "before": {
+      "id": "pudong",
+      "name": "portal",
+      "timeOfDay": "night",
+      "count": 6,
+      "ms": 1946.6666666666667,
+      "fps": 0.5136986301369862,
+      "calls": 364,
+      "triangles": 1143530
+    },
+    "after": {
+      "id": "pudong",
+      "name": "portal",
+      "timeOfDay": "night",
+      "count": 6,
+      "ms": 1919.75,
+      "fps": 0.5209011590050788,
+      "calls": 366,
+      "triangles": 1143530
+    }
+  }
+]

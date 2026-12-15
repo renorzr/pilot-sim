@@ -8,7 +8,8 @@ import assert from 'node:assert/strict';
 const base=new URL(process.argv[2]),out='qa/shanghai-night';
 assert(['localhost','127.0.0.1'].includes(base.hostname));
 await mkdir(out,{recursive:true});
-const b=await connect('about:blank',1280,720,process.env.RESUME_TARGET||null);
+const trafficReview=['traffic','record'].includes(process.argv[3]);
+const b=await connect('about:blank',trafficReview?960:1280,trafficReview?540:720,process.env.RESUME_TARGET||null);
 const shots=new URL('scripts/shanghai-views.html',base);
 const navigate=async url=>{
  await b.send('Page.navigate',{url:url.href});
@@ -27,7 +28,36 @@ async function measure(name,mode,count){
  console.log(new Date().toISOString(),record);
  return record;
 }
-async function practices(){
+async function trafficShots(){
+ await navigate(shots);
+ const records=[];
+ if(process.argv[3]!=='record')for(const name of ['straight','curve','deck','portal']){
+  const record=await b.evaluate(`measure('${name}','night',6,1/12)`);
+  assert.equal(record.timeOfDay,'night');
+  assert(record.triangles>10000&&record.calls>0);
+  records.push(record);
+  console.log(record);
+  await writeFile(out+'/traffic.json',JSON.stringify(records,null,2));
+ }
+ // Record separately so JPEG readback is excluded from the measurements.
+ for(const name of ['straight','curve','deck','portal']){
+  await b.evaluate(`measure('${name}','night',1,0)`);
+  const start=Number(process.env['RESUME_'+name.toUpperCase()]||0);
+  console.log(new Date().toISOString(),name,start);
+  let previous;
+  for(let i=start;i<(name==='straight'?42:30);i++){
+   const paused=name==='straight'&&i>=15&&i<27;
+   const delta=i===start?(start+1-(name==='straight'?Math.max(0,Math.min(12,start-14)):0))/10:paused?0:.1;
+   const data=await b.evaluate(`trafficFrame(${delta})`);
+   if(paused&&previous)assert(data===previous,'Paused frame moved');
+   if(name==='straight'&&i===27)assert(data!==previous,'Traffic did not resume');
+   previous=data;
+   await writeFile(out+'/'+name+i+'.jpg',Buffer.from(data.split(',')[1],'base64'));
+  }
+ }
+ assert.deepEqual(errors(),[]);
+}
+async function practices(pauseOnly=false){
  await b.send('Page.navigate',{url:base.href});
 const frame=()=>b.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');
 const click=async q=>{
@@ -41,7 +71,7 @@ const state=async()=>await b.evaluate('window.__flightSim.snapshot()');
  await b.waitFor('!!window.__flightSim&&!!document.querySelector(".stage-tabs")',90000);
  if(await b.evaluate('document.documentElement.lang==="en"'))await click('.language-switch');
  await click('[data-stage-id=airline]');
- for(const id of ['hongqiao','pudong']){
+ for(const id of pauseOnly?['pudong']:['hongqiao','pudong']){
   await chooseMapAirport(b,id);
   assert(await b.evaluate('document.querySelector("[data-lighting=practice]").ariaPressed==="true"'));
   await click('[data-lighting=practice]:last-child');
@@ -53,6 +83,26 @@ const state=async()=>await b.evaluate('window.__flightSim.snapshot()');
   if(await b.evaluate('!!document.querySelector(".skip-intro")'))await click('.skip-intro');
   await b.waitFor('!document.querySelector(".airport-intro")&&window.__flightSim.snapshot().time>0',90000);
   await capture(id+'-cockpit');
+  if(pauseOnly){
+   const sample=()=>b.evaluate(`(()=>{
+    const {time,playing}=window.__flightSim.snapshot();
+    const {ticks,regional}=window.__flightSim.stats().city.roadTraffic;
+    return {time,playing,ticks,clock:regional.clock};
+   })()`);
+   await tap('KeyP','p');
+   const frozen=await sample();
+   assert(!frozen.playing&&Number.isFinite(frozen.clock));
+   await capture('traffic-paused');
+   await new Promise(resolve=>setTimeout(resolve,1500));
+   assert.deepEqual(await sample(),frozen);
+   await tap('KeyP','p');
+   await b.waitFor('window.__flightSim.stats().city.roadTraffic.regional.clock>'+frozen.clock,30000);
+   const resumed=await sample();
+   assert(resumed.playing&&resumed.time>frozen.time);
+   console.log({frozen,resumed});
+   await capture('traffic-resumed');
+   break;
+  }
   await tap('KeyR','r');
   assert.equal((await state()).timeOfDay,'night');
   await tap('KeyK','k');
@@ -70,7 +120,9 @@ const state=async()=>await b.evaluate('window.__flightSim.snapshot()');
  assert.deepEqual(errors(),[]);
 }
 try{
- if(process.argv[3]==='practice')await practices();
+ if(trafficReview)await trafficShots();
+ else if(process.argv[3]==='pause')await practices(true);
+ else if(process.argv[3]==='practice')await practices();
  else if(process.argv[3]==='bytes'){
   await b.send('Network.enable');
   const samples=[];

@@ -11,6 +11,12 @@ const id=params.get('airport')==='hongqiao'?'hongqiao':'pudong';
 const airport=airportOf(id),{stand,hold}=departureOf(id);
 const geo=(lon,lat,y)=>{const {x,z}=airport.project(lon,lat);return [x,y,z];};
 const shots={
+ // Pudong traffic-v1 source ways 330863991/330863565, 1451391712,
+ // 198863526 and the northern mouths at nodes 1655/1633 (source indices).
+ straight:[[1841,15,-750],[1841,1,-932],37],
+ curve:[[-1650,134,-5880],[-1430,12,-6000],47],
+ deck:[[2450,33,-5850],[2240,7,-5725],32],
+ portal:[[1899,60,-1440],[1841,0,-1260],43],
  stand:[[stand.x-58,37,stand.z+66],[stand.x,5,stand.z],42],
  final:[[0,121,2000],[0,0,-480],29],
  taxi:[[hold.x+28,12,hold.z+18],[hold.x-70,0,hold.z-8],47],
@@ -35,7 +41,7 @@ const view=createViewState('exterior'),frame=()=>new Promise(requestAnimationFra
 const ready=new Promise((resolve,reject)=>{
  world=createWorld(document.querySelector('main'),resolve,reject,id,p=>window.reviewStatus=p,{CameraRig:FixedCamera});
 });
-window.measure=async(name,timeOfDay,count=6)=>{
+window.measure=async(name,timeOfDay,count=6,step=0)=>{
  await ready;
  shot=name;
  const state=createFlight(null,{levelId:id+'-takeoff',timeOfDay});
@@ -49,8 +55,13 @@ window.measure=async(name,timeOfDay,count=6)=>{
  await world.settled();
  await frame();
  draw();
+ window.trafficFrame=delta=>{
+  state.time+=delta;
+  draw();
+  return gl.canvas.toDataURL('image/jpeg',.96);
+ };
  const start=performance.now();
- for(let i=0;i<count;i++){await frame();draw();}
+ for(let i=0;i<count;i++){await frame();state.time+=step;draw();}
  const ms=(performance.now()-start)/count;
- return {id,name,timeOfDay:state.timeOfDay,count,ms,fps:1000/ms,triangles:world.stats().triangles};
+ return {id,name,timeOfDay:state.timeOfDay,count,ms,fps:1000/ms,calls:world.stats().calls,triangles:world.stats().triangles};
 };

@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../brand/cloudline_air_icon.svg">
 <title>上海夜航 · 日夜实机对照</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;background:#09141e;color:#e1edf4;font:16px/1.65 system-ui,sans-serif;max-width:1680px;padding:4vw}
@@ -13,16 +14,59 @@ nav{display:flex;gap:24px;flex-wrap:wrap;margin-top:22px}a{text-underline-offset
 img{display:block;width:100%;height:auto;aspect-ratio:16/9}figcaption{padding:9px 14px;display:flex;justify-content:space-between;gap:8px;font:14px/1.5 monospace;color:#b1c6d3}
 b{color:#ffd598}footer{margin-top:44px;padding:22px 0;border-top:1px solid #314352;color:#8da7b7;font-size:13px}
 @media(max-width:800px){.pair{grid-template-columns:1fr}nav{gap:16px}figcaption{font-size:12px}}
+video{width:100%;display:block;background:#030813;border-radius:9px;aspect-ratio:16/9}
+.review{display:grid;grid-template-columns:1.4fr 1fr;gap:24px;align-items:start}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:clamp(13px,1.1vw,17px)}
+th,td{text-align:right;border-bottom:1px solid #314352;padding:10px 2px}
+th{font-weight:500;color:#8bddce}th:first-child,td:first-child{text-align:left}
+.review p{font-size:14px}summary{cursor:pointer;color:#8bddce;padding:18px 0}
+@media(max-width:1080px){.review{grid-template-columns:1fr}}
 </style>
 <header>
 <small>SHANGHAI &nbsp; / &nbsp; SHA ⇄ PVG</small>
 <h1>上海夜航</h1>
 <p>在机场练习卡片或上海两场间的航线地图中选择「夜间」。时段在航班内保持固定，初始选项为日间。点击画面可查看原图。</p>
-<nav><a href="#hongqiao">虹桥 18R</a><a href="#pudong">浦东 17R</a><a href="#city">陆家嘴与黄浦江</a><a href="#panel">驾驶舱</a><a href="#perf">测量条件</a></nav>
+<nav><a href="#traffic">夜间车流</a><a href="#hongqiao">虹桥 18R</a><a href="#pudong">浦东 17R</a><a href="#city">陆家嘴与黄浦江</a><a href="#panel">驾驶舱</a><a href="#perf">测量条件</a></nav>
 </header>
+<section id="traffic">
+<h2>浦东 · 夜间车流</h2>
+<div class="review">
+<div>
+<video controls playsinline preload="metadata" poster="afterstraight.jpg" aria-label="夜间直路、弯道、高架和隧道口车流实录" src="traffic.mp4"></video>
+<p>直路左侧白灯迎面驶来，右侧红灯向远处驶去。1.5–2.7 秒暂停，随后恢复。4.2 秒转到联络线弯道，7.2 秒看申嘉湖高速高架，10.2 秒看绕城高速隧道口。</p>
+</div>
+<div>
+<small>固定机位 &nbsp; / &nbsp; 改动前 → 改动后</small>
+<table aria-label="同机位夜间性能对照">
+<thead><tr><th>路段</th><th>FPS</th><th>毫秒 / 帧</th><th>绘制调用</th></tr></thead>
+<tbody id="timings"></tbody>
+</table>
+<p>基线 ff91c60。Chrome 159，SwiftShader 软件渲染，960 × 540，像素比 1。两版从独立空缓存加载同一批本机资源，场景稳定并预热后，每个机位同步读回 6 帧，每帧推进 1/12 模拟秒。短样本受主机负载影响。</p>
+<p>视频由游戏 WebGL 固定相机按每模拟秒 10 帧逐帧录制。播放速度不代表本机实时帧率。隧道以地表道路和车灯的遮蔽边界呈现。</p>
+<a href="traffic.json">查看原始测量</a> · <a href="traffic.mp4">打开视频</a>
+</div>
+</div>
+<details><summary>查看直路同机位原图</summary>
+<div class="pair">
+<figure><a href="beforestraight.jpg"><img src="beforestraight.jpg" alt="原有多排标线灯点"></a><figcaption>改动前</figcaption></figure>
+<figure><a href="afterstraight.jpg"><img src="afterstraight.jpg" alt="路侧灯位和双向红白车流"></a><figcaption>改动后</figcaption></figure>
+</div></details>
+</section>
+<h2>原版夜航图集</h2><p>以下机场与城区画面及测量保留自车流调整前。</p>
 <main></main>
 <footer>© OpenStreetMap contributors · ODbL · OurAirports · Mapzen / USGS · 游戏场景与估算灯位，仅供模拟体验。</footer>
 <script>
+async function renderTraffic(){
+ const records=await (await fetch('traffic.json')).json();
+ for(const {label,before,after} of records){
+  const row=document.querySelector('#timings').insertRow();
+  row.insertCell().textContent=label;
+  for(const [key,digits] of [['fps',3],['ms',1],['calls',0]]){
+   row.insertCell().textContent=before[key].toFixed(digits)+' → '+after[key].toFixed(digits);
+  }
+ }
+}
+renderTraffic();
 const groups=[
  ['hongqiao','虹桥 · SHA',['stand','taxi','final']],
  ['pudong','浦东 · PVG',['stand','taxi','final']],

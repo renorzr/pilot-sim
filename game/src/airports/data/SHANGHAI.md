@@ -119,10 +119,22 @@ light. Blue edge lights sample mapped taxiways. Spacings, colours, floodlight
 locations and terminal illumination are visual estimates for this game, not
 surveyed equipment. The emitters do not participate in aircraft contact tests.
 
-The two source-frame city loaders share road marking strips from the major-road
-graph, including raised decks. Night lamps sample those strips in batches while
-the corresponding districts are resident. The existing tunnel exclusions still
-apply. Facade windows use building-local coordinates and a distance fade into
+Street lights use source-way chainage in the shared Pudong frame. Motorways
+use 48 m spacing, trunks 44 m, primary roads 40 m, secondary roads 38 m,
+tertiary roads 42 m, links 34 m and local roads 65–85 m. Heights (5–11 m)
+and spacing are estimates. The source has no surveyed median inventory, so
+lamps follow one verge per carriageway. Core edges accumulate distance by
+way. Regional tiles own half-open intervals of the whole route, even on
+cache hits. An 8 m setback on each side of the 6 km core boundary avoids
+crowding where the core export truncated the original way. This can widen
+one gap. Tunnels have no street lights or visible traffic inside.
+
+One point batch per traffic pool uses the same transforms, deck heights,
+visibility and clock as the vehicle instances. The eye direction weights
+the two headlamps and two tail lamps. Cars below the body pixel threshold
+still contribute lights within the pool's visibility radius. Density is
+inherited from the simulated lanes. Day mode hides both light batches.
+Facade windows use building-local coordinates and a distance fade into
 average luminance. Landmark materials use separate glass, trim, observation deck
 and tower colours. Water uses the existing regional and airport masks. No new
 texture, street or building downloads are needed to switch modes.
@@ -142,3 +154,13 @@ For real control input through destination handoff, use
 `PILOT_SHANGHAI_NIGHT=1 node ops/qa/run.mjs run -- node ops/check-airline.mjs <local-url> continuous sha-pvg cockpit`.
 Repeat with `continuous pvg-sha` and `manual sha-pvg`. These browser checks end at
 destination takeover. The Shanghai simulation tests continue to the stand.
+
+For the traffic review use the same dedicated CDP setup and the command
+`node ops/check-shanghai-night-ui.mjs <local-url> traffic` at 960 × 540.
+The four cameras follow the source ways listed in shanghai-views.js.
+Compare identical fixture builds with and without the runtime changes on
+separate local origins. The measured frames advance 1/12 s per draw. The
+separate `record` option captures only the 10 fps sequence, holding the
+simulation clock for 12 frames during the first shot. The `pause` option
+uses P in the normal Pudong night approach and reads the simulation clock,
+core ticks and regional clock across pause and resume.

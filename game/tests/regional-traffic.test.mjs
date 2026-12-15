@@ -62,3 +62,17 @@ for(const id of ['lax','xiaoshan','changi','jfk','kansai','daxing'])test(id+': g
  const a=airportOf(id),m=JSON.parse(await readFile(new URL(`../../public/assets/cities/${id}/traffic-region-v1.json`,import.meta.url))),tile=m.tiles.filter(t=>Math.hypot((t.bounds[0]+t.bounds[2])/2-m.center[0],(t.bounds[1]+t.bounds[3])/2-m.center[1])>12000).sort((x,y)=>y.routes-x.routes)[0];assert(tile);const t=JSON.parse(gunzipSync(await readFile(new URL('../../public/'+tile.path,import.meta.url))));assert(t.routes.length>0);assert(m.tiles.length>30);assert.equal(m.drivingSide,['changi','kansai'].includes(id)?'left':'right');
  let found=false;for(const [i,start,end]of t.pieces.slice(0,100)){const r=prepareRegionalRoute(t.routes[i],a,m,()=>0),part=regionalSurfaceGraph({...t,pieces:[[i,start,end]]},new Map([[r.id,r]]),a,m);if(part.roads.length&&r.lanes.some(l=>l.length>30)){found=true;const p=part.roads[0].path.positions;assert(p.every(Number.isFinite));break;}}assert(found);
 });
+
+import {roadLamps,regionalLightSections,coreLightSections} from '../src/airports/shanghai-night-lighting.js';
+test('Shanghai lamps keep full-route phase across arbitrary tile cuts and separate core from regional coverage',()=>{
+ const road=prepared(),routes=new Map([[road.id,road]]),root=new THREE.Group();
+ const positions=sections=>Array.from(roadLamps(root,sections).geometry.attributes.position.array);
+ const region=(start,end)=>positions(regionalLightSections({routes:[road],pieces:[[0,start,end]]},routes,manifest,()=>true));
+ const full=region(0,6000),cut=full[60]-11000;
+ assert(full.length>300);
+ assert.deepEqual([...region(0,cut),...region(cut,6000)],full);
+ const center=[11000,500],radius=3000;
+ const core=positions(coreLightSections({roads:[road],source:{center,radius}}));
+ const outer=positions(regionalLightSections({routes:[road],pieces:[[0,0,6000]]},routes,{center,innerRadiusM:radius},()=>true));
+ assert(core.length&&outer.length&&outer[0]-core.at(-3)>=16);
+});

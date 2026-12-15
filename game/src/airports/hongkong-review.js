@@ -1,3 +1,5 @@
+import {views} from './hongkong-review-views.js';
+import {HONGKONG_ARCHITECTURE_VERSION} from './hongkong-architecture.js';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -22,7 +24,7 @@ const shots={
  cargo:[[113.922,22.305,475],[113.926,22.297,15]],
  taxi:[[113.926,22.302,18],[113.927,22.297,21]],
  climb:[[113.957,22.316,720],[113.94,22.295,60]],
- overview:[[113.897,22.277,3300],[113.922,22.312,0]],terminal:[[113.922,22.324,550],[113.931,22.314,16]],gate:[[113.9309,22.3142,40],[113.93155,22.31485,8]],satellite:[[113.9281,22.3194,180],[113.9303,22.3173,15]],lantau:[[113.889,22.291,1600],[113.94,22.245,650]],east:[[114.018,22.331,1400],[113.965,22.276,300]],west:[[113.835,22.275,1700],[113.909,22.307,10]]};
+ ...views};
 Object.assign(shots,{
  n24:[[113.9310867, 22.3150207, 12], [113.9317709, 22.3148299, 15]],
  central:[[113.9298349, 22.3149733, 12], [113.9297198, 22.3141605, 15]],
@@ -88,7 +90,16 @@ async function load(){
 new ResizeObserver(()=>{const r=host.getBoundingClientRect();renderer.setSize(r.width,r.height);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();draw();}).observe(host);
 controls.addEventListener('change',draw);era.addEventListener('change',load);shot.addEventListener('change',setShot);mode.addEventListener('change',diagnostic);
 document.querySelector('#save').addEventListener('click',()=>{draw();renderer.domElement.toBlob(blob=>{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`hongkong-${era.value}-${shot.value}-${mode.value}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});});
-window.__hongkongReview=()=>({...report,pass:pass?.name,sceneStats:active?.stats(),shot:shot.value,mode:mode.value,camera:{position:camera.position.toArray(),target:controls.target.toArray(),fov:camera.fov,far:camera.far},calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,resources:performance.getEntriesByType('resource').map(r=>({name:r.name,bytes:r.encodedBodySize,duration:r.duration}))});
+// Each camera change may enqueue another tile and near-detail pass.
+window.__hongkongReviewSettled=async()=>{
+ const city=active;
+ if(!city)throw Error('No active Hong Kong scene');
+ await city.settled();
+ if(active!==city)throw Error('Scene changed during capture');
+ draw();
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+};
+window.__hongkongReview=()=>({...report,sceneFingerprint:__HK_SCENE_FINGERPRINT__,architectureGenerator:HONGKONG_ARCHITECTURE_VERSION,pass:pass?.name,sceneStats:active?.stats(),shot:shot.value,mode:mode.value,camera:{position:camera.position.toArray(),target:controls.target.toArray(),fov:camera.fov,near:camera.near,aspect:camera.aspect,far:camera.far},calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,resources:performance.getEntriesByType('resource').map(r=>({name:r.name,bytes:r.encodedBodySize,duration:r.duration}))});
 // Read-only pixel rays identify actual scenery behind a visual defect. CSS
 // coordinates are relative to the canvas, with no camera or scene mutation.
 window.__hongkongReviewRay=(x,y)=>{const bounds=renderer.domElement.getBoundingClientRect(),ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(x/bounds.width*2-1,1-y/bounds.height*2),camera);return ray.intersectObjects(scene.children,true).slice(0,8).map(hit=>({name:hit.object.name,parent:hit.object.parent?.name,distance:hit.distance,point:hit.point.toArray(),normal:hit.face?.normal.toArray(),materialColor:hit.object.material?.color?.getHexString(),map:!!hit.object.material?.map}));};

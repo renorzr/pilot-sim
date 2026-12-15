@@ -360,3 +360,76 @@ test('near/far mesh swaps preserve roof rays, slope foundations and gaps between
   layer.dispose();assert.equal(root.children.length,0);
  }
 });
+
+test('modern regional tiles preserve contact ownership, courtyards and channel clearance through eviction',async()=>{
+ const {loadRegion}=await import('../src/airports/hongkong-region.js');
+ const {createHash}=await import('node:crypto');
+ const manifest=(await import('../src/airports/data/hongkong-region.json',{with:{type:'json'}})).default;
+ const read=async r=>{
+  const data=await readFile(new URL('../../public/'+r.path,import.meta.url));
+  assert.equal(createHash('sha256').update(data).digest('hex'),r.sha256);
+  return new Blob([data]);
+ };
+ const core=JSON.parse(gunzipSync(Buffer.from(await (await read(manifest.core)).arrayBuffer())));
+ assert.equal(core.buildings.length,new Set(core.buildings.map(b=>b[0])).size);
+ const old=new Set([...HONGKONG.data.link.roads,...hongkongBuildings(HONGKONG)].map(b=>b.id));
+ for(const [id] of [...core.bridges,...core.buildings])assert(!old.has(id.split('/').slice(0,2).join('/')));
+ await Promise.all(manifest.cells.map(read));
+ await assert.rejects(loadRegion(HONGKONG_2010,read,()=>true,()=>{}),/frame/);
+ const r=await loadRegion(HONGKONG,read,()=>true,()=>{});
+ try{
+  assert(r.blocks.length>550);
+  const block=r.blocks.find(o=>Math.floor(o.minX/1500)!==Math.floor(o.maxX/1500)||Math.floor(o.minZ/1500)!==Math.floor(o.maxZ/1500));
+  const ray=()=>cityRay({x:block.cx,z:block.cz,y:block.topY+1},{x:block.cx,z:block.cz,y:block.baseY},HONGKONG.id);
+  assert(!ray());r.contacts.activate();
+  assert.equal(ray()?.obstacle.id,block.id);
+  for(const coords of [[113.949,22.316],[113.877,22.288],[113.945,22.288]]){
+   r.update(HONGKONG.project(...coords));await r.settled();
+   const stats=r.stats();
+   assert(stats.resident<=10&&stats.resident>0);
+   assert.equal(stats.resident,stats.wanted);
+   assert.equal(stats.errors,0);
+   assert.equal(ray()?.top,block.topY);
+  }
+  const p=HONGKONG.project(113.885,22.283);
+  assert(seaAt(HONGKONG,p.x,p.z));
+  assert.equal(surfaceHeight(p.x,p.z,HONGKONG.id),-HONGKONG.elevationM);
+  const deck=hongkongBuildings(HONGKONG).find(b=>b.id==='hzmb/way/572611768').obstacles.find(o=>o.id.endsWith('/1/deck'));
+  const {cx:x,cz:z,baseY:y}=deck;
+  assert(!cityRay({x,y:y-2,z},{x,y:y-1,z},HONGKONG.id));
+  assert(cityRay({x,y:y-1,z},{x,y:deck.topY+1,z},HONGKONG.id));
+  r.contacts.deactivate();assert(!ray());
+ }finally{r.dispose();}
+});
+
+test('approach blocks cancel superseded reads without replacing the accepted contact index',async()=>{
+ const {loadRegion}=await import('../src/airports/hongkong-region.js');
+ const airport=airportOf('hongkong@25L');
+ let live=0,peak=0,aborted=0,hold=true;
+ const read=async(record,id,signal)=>{
+  if(signal){
+   peak=Math.max(peak,++live);
+   try{
+    if(hold)await new Promise((resolve,reject)=>signal.addEventListener('abort',()=>{
+     aborted++;reject(signal.reason);
+    },{once:true}));
+   }finally{live--;}
+  }
+  return new Blob([await readFile(new URL('../../public/'+record.path,import.meta.url))]);
+ };
+ const region=await loadRegion(airport,read,()=>true,()=>{});
+ try{
+  region.contacts.activate();
+  region.update(airport.project(113.95,22.316));
+  await Promise.resolve();
+  hold=false;
+  region.update(airport.project(113.878,22.282));
+  await region.settled();
+  assert.equal(peak,3);assert.equal(aborted,3);
+  assert.equal(region.stats().errors,0);
+  assert.equal(region.stats().wanted,region.stats().resident);
+  assert(region.blocks.some(b=>b.holes.length));
+  // A straight final in the reciprocal runway frame must remain clear.
+  assert(!cityRay({x:0,y:330,z:6000},{x:0,y:16,z:0},airport.id,{horizontal:18,vertical:3}));
+ }finally{region.dispose();}
+});

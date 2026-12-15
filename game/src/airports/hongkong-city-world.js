@@ -3,6 +3,7 @@ import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUt
 import {siteUrl} from '../urls.js';
 import {sceneryFrame} from '../regions/scenery-frame.js';
 import {airportOf} from './registry.js';
+import {loadRegion} from './hongkong-region.js';
 import {neighborhoodBlocks} from './hongkong-blocks.js';
 import {hongkongBuildings,neighborhoodHash} from './hongkong-buildings.js';
 import {HONGKONG_ARCHITECTURE_VERSION,hongkongMaterialColor} from './hongkong-architecture.js';
@@ -25,7 +26,7 @@ export async function verifiedHongkongResource(record,cache,namespace,{isCurrent
  }
  if(!isCurrent())throw new DOMException('Hong Kong load cancelled','AbortError');return blob;
 }
-export async function loadHongkongCity({scene,terrain,airport,camera,isCurrent=()=>true,onProgress=()=>{},onChange=()=>{},maxAnisotropy=1}){
+export async function loadHongkongCity({scene,terrain,airport,camera,loadingManager,includeRegion=true,isCurrent=()=>true,onProgress=()=>{},onChange=()=>{},maxAnisotropy=1}){
  const started=performance.now(),timings={},cache=createCityPersistentCache(airport.id),controller=new AbortController(),stale=()=>!isCurrent();
  const check=()=>{if(stale())throw new DOMException('Hong Kong load cancelled','AbortError');};
  const manifest=await loadCityManifest(airport.data.manifestPath,cache,airport.id+':'+airport.data.manifestHash,{layoutId:airport.data.layoutId,revision:airport.data.revision,sha256:airport.data.manifestHash,semanticHash:airport.data.semanticHash,validate:validateHongkongManifest});check();timings.manifestMs=performance.now()-started;
@@ -34,6 +35,10 @@ export async function loadHongkongCity({scene,terrain,airport,camera,isCurrent=(
  const t=performance.now();onProgress({stage:'download',fraction:.05});
  const [packed,image]=await Promise.all([verifiedHongkongResource(terrainRecord,cache,namespace.source,{isCurrent,signal:controller.signal}),verifiedHongkongResource(imageRecord,cache,namespace.images,{isCurrent,signal:controller.signal})]);check();timings.downloadAndHashMs=performance.now()-t;
  onProgress({stage:'decompress',fraction:.65});const decodeAt=performance.now();
+ const region=includeRegion&&manifest.layoutId==='vhhh/modern-v3'
+  ?await loadRegion(airport,(record,id,signal)=>verifiedHongkongResource(record,cache,namespace.source+':region:'+id,
+   {signal:signal||controller.signal,isCurrent:()=>isCurrent()&&!signal?.aborted}),isCurrent,onChange):null;
+ timings.regionMs=performance.now()-decodeAt;
  const buffer=await new Response(packed.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();check();
  onProgress({stage:'decode',fraction:.72});const decoded=withHongkongCoastSkirts(decodeHongkongTerrain(buffer,terrainRecord),terrainRecord);
  const geometry=new THREE.BufferGeometry(),positions=decoded.positions,uv=new Float32Array(positions.length/3*2);
@@ -47,7 +52,8 @@ export async function loadHongkongCity({scene,terrain,airport,camera,isCurrent=(
  onProgress({stage:'models',fraction:.8});check();terrain.geometry.dispose();terrain.geometry=geometry;terrain.material.map=texture;terrain.material.vertexColors=false;terrain.material.color.set('#ffffff');terrain.material.needsUpdate=true;
  timings.decodeAndModelMs=performance.now()-decodeAt;
  const root=new THREE.Group();root.name=airport.data.layoutId;scene.add(root);const material=new THREE.MeshStandardMaterial({color:'#c5c8c6',vertexColors:true,roughness:.84});
- const buildings=hongkongBuildings(airport.id),version=neighborhoodHash(airport);
+ if(region)root.add(region.mesh);
+ const buildings=hongkongBuildings(airport.id).concat(region?.blocks||[]),version=neighborhoodHash(airport);
  const streamed=o=>version!=='legacy'&&!o.parts&&!o.terminal;
  const blocks=neighborhoodBlocks(buildings.filter(streamed),root,onChange);
  const tiles=new Map();for(const object of buildings.filter(o=>!streamed(o)))for(const detail of object.parts?.some(p=>p.detail)?[false,true]:[false]){const span=detail?2000:'resident',key=detail?Math.floor(object.cx/span)+':'+Math.floor(object.cz/span)+'/detail':'resident-core';if(!tiles.has(key))tiles.set(key,{key,detail,span,objects:[],cx:detail?Math.floor(object.cx/span)*span+span/2:0,cz:detail?Math.floor(object.cz/span)*span+span/2:0,mesh:null});tiles.get(key).objects.push(object);}
@@ -75,9 +81,19 @@ export async function loadHongkongCity({scene,terrain,airport,camera,isCurrent=(
   }
   if(!alive()){g.dispose();return;}const mesh=new THREE.Mesh(g,material);mesh.name='hongkong-buildings/'+tile.key;mesh.castShadow=true;tile.mesh=mesh;if(version==='legacy')root.add(mesh);modelBytes+=Object.values(arrays).reduce((n,a)=>n+a.byteLength,0);onChange();
  }
- function update(view=camera){
+ // Standalone approaches prepare with the aircraft 22 km away. Prime the
+ // first airport presentation shot (FlightCameraRig) before the start gate.
+ // The review loader supplies its own camera and has no loading manager.
+ const opening=region&&loadingManager?{
+  x:airport.viewCenter.x+Math.sin(.55)*2100,
+  z:airport.viewCenter.z+Math.cos(.55)*2100
+ }:null;
+ let priming=!!opening;
+ function update(view=camera,timing={}){
   if(!alive())return;
   blocks.update(view.position);
+  if(priming&&(timing.time>0||Math.hypot(view.position.x-airport.viewCenter.x,view.position.z-airport.viewCenter.z)<8000))priming=false;
+  region?.update(priming?opening:view.position);
   // The entire airport's roof silhouettes stay available on distant final;
   // only repeated facade detail is distance-limited. The bounded core fits the
   // same measured city budget and never becomes a row of absent terminals.
@@ -87,8 +103,8 @@ export async function loadHongkongCity({scene,terrain,airport,camera,isCurrent=(
   const missing=needed.filter(t=>!t.mesh&&!t.loading);for(const tile of missing)tile.loading=true;
   if(missing.length)pending=pending.then(async()=>{let done=0,lastYield=performance.now();for(let offset=0;offset<missing.length;offset+=8){if(!alive())return;await Promise.all(missing.slice(offset,offset+8).map(async tile=>{await build(tile);onProgress({stage:'models',fraction:.8+.2*(++done/missing.length),completed:done,total:missing.length});}));if(performance.now()-lastYield>16){await new Promise(resolve=>setTimeout(resolve,0));lastYield=performance.now();}}});
  }
- function dispose(){if(disposed)return;disposed=true;blocks.dispose();controller.abort();root.removeFromParent();for(const tile of tiles.values())tile.mesh?.geometry.dispose();material.dispose();texture.image?.close?.();texture.dispose();}
- try{update(camera);await pending;check();update(camera);await blocks.settled();check();}catch(error){dispose();throw error;}
+ function dispose(){if(disposed)return;disposed=true;blocks.dispose();region?.dispose();controller.abort();root.removeFromParent();for(const tile of tiles.values())tile.mesh?.geometry.dispose();material.dispose();texture.image?.close?.();texture.dispose();}
+ try{update(camera);await pending;check();update(camera);await Promise.all([blocks.settled(),region?.settled()]);check();}catch(error){dispose();throw error;}
  timings.readyMs=performance.now()-started;onProgress({stage:'models',fraction:1});onChange();
- return{activate(){active=true;},deactivate(){active=false;},update,settled:()=>Promise.all([pending,blocks.settled()]),stats:()=>({neighborhoodHash:version,blocks:blocks.stats(),layoutId:manifest.layoutId,revision:manifest.revision,manifestHash:manifest.sha256,active,tiles:tiles.size,builtTiles:built,restoredTiles:restored,visibleTiles:[...tiles.values()].filter(t=>t.mesh?.visible).length,sourceBytes:manifest.files.reduce((n,f)=>n+f.bytes,0),sharedBytes:manifest.files.filter(f=>f.kind==='dem').reduce((n,f)=>n+f.bytes,0),gpuBytes:positions.length/3*32+(decoded.index?.length||0)*4+imageRecord.width*imageRecord.height*4*4/3+(version==='legacy'?modelBytes:0)+blocks.stats().bytes,coastSkirtTriangles:decoded.coastSkirtTriangles||0,timings,cache:cache.stats()}),dispose};
+ return{activate(){region?.contacts.activate();active=true;},deactivate(){region?.contacts.deactivate();active=false;},update,settled:()=>Promise.all([pending,blocks.settled(),region?.settled()]),stats:()=>({region:region?.stats(),neighborhoodHash:version,blocks:blocks.stats(),layoutId:manifest.layoutId,revision:manifest.revision,manifestHash:manifest.sha256,active,tiles:tiles.size,builtTiles:built,restoredTiles:restored,visibleTiles:[...tiles.values()].filter(t=>t.mesh?.visible).length,sourceBytes:(region?.stats().coreBytes||0)+manifest.files.reduce((n,f)=>n+f.bytes,0),sharedBytes:manifest.files.filter(f=>f.kind==='dem').reduce((n,f)=>n+f.bytes,0),gpuBytes:(region?.stats().gpuBytes||0)+positions.length/3*32+(decoded.index?.length||0)*4+imageRecord.width*imageRecord.height*4*4/3+(version==='legacy'?modelBytes:0)+blocks.stats().bytes,coastSkirtTriangles:decoded.coastSkirtTriangles||0,timings,cache:cache.stats()}),dispose};
 }

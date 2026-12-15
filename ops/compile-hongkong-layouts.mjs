@@ -83,6 +83,12 @@ export async function compileHongkong({check=false,bootstrap=false}={}){
   outputs.push({layoutId:snapshot.layoutId,semanticHash:snapshot.semanticHash,manifestHash:manifest.sha256,bytes:files.reduce((n,f)=>n+f.bytes,0)});
  }
  }
+ const region=JSON.parse(await readFile(new URL('game/src/airports/data/hongkong-region.json',root)));
+ for(const record of [region.core,...region.cells]){
+  const bytes=await readFile(new URL('region/'+record.path.split('/').pop(),source));
+  if(bytes.length!==record.bytes||hashBytes(bytes)!==record.sha256)throw Error('Corrupt regional tile '+record.path);
+  await emit(new URL('public/'+record.path,root),bytes);
+ }
  return outputs;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){try{console.log(await compileHongkong({check:process.argv.includes('--check'),bootstrap:process.argv.includes('--bootstrap')}));}catch(e){console.error(e.message);process.exitCode=1;}}

@@ -5,7 +5,7 @@ import {box,architectureObstacle} from './hongkong-architecture.js';
 
 const faces=[[0,3,2,1],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]];
 const length=(a,b)=>Math.hypot(b.x-a.x,b.z-a.z);
-function slab(id,a,b,width,depth,offset=0,lift=0,material='asphalt'){
+export function slab(id,a,b,width,depth,offset=0,lift=0,material='asphalt'){
  const d=length(a,b),dx=(b.x-a.x)/d,dz=(b.z-a.z)/d;
  // Extend both ends slightly through the joints at bends.
  const lap=Math.min(.55,d*.1);

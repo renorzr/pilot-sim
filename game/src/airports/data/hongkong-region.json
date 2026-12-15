@@ -1,0 +1,333 @@
+{
+  "layout": "7e29dcd9cc4a5ff52c02e208984ced92448b561a80b55b805404d9e5b398a893",
+  "source": "ad930aab820db08dcc7333eb398f9c29c011caed6031e30344565c3489cfd4ad",
+  "bounds": [
+    113.865,
+    22.267,
+    113.996,
+    22.332
+  ],
+  "core": {
+    "path": "assets/cities/hongkong/region/v1/core-f821f60e98ee0b00.bin",
+    "sha256": "f821f60e98ee0b00a8bde91691f9c262141787eb52a0f6cb7db648087b46a42c",
+    "bytes": 65937
+  },
+  "cells": [
+    {
+      "center": [
+        113.879,
+        22.3195
+      ],
+      "path": "assets/cities/hongkong/region/v1/-2_1-0629b8d6e5f89953.bin",
+      "sha256": "0629b8d6e5f89953f65f06493192489a769b51e5a6f03296d821f400fe0fff2a",
+      "bytes": 386
+    },
+    {
+      "center": [
+        113.893,
+        22.267500000000002
+      ],
+      "path": "assets/cities/hongkong/region/v1/-1_-3-af8fa2484da79493.bin",
+      "sha256": "af8fa2484da794937ac2e05e6907bc2feacb18c5940322df566edb97bac5139d",
+      "bytes": 270
+    },
+    {
+      "center": [
+        113.893,
+        22.2805
+      ],
+      "path": "assets/cities/hongkong/region/v1/-1_-2-bf3b73cae58f53e5.bin",
+      "sha256": "bf3b73cae58f53e5a71ee7db1ed026eba7c2aba9e6cb161421c3eaac5733f0f4",
+      "bytes": 80
+    },
+    {
+      "center": [
+        113.893,
+        22.2935
+      ],
+      "path": "assets/cities/hongkong/region/v1/-1_-1-e279d78a0dd5d8a4.bin",
+      "sha256": "e279d78a0dd5d8a44a3c5716183319259d1dddc63f6efc686bf5df4a71001fba",
+      "bytes": 307
+    },
+    {
+      "center": [
+        113.893,
+        22.3065
+      ],
+      "path": "assets/cities/hongkong/region/v1/-1_0-65a4fa96ba79d86d.bin",
+      "sha256": "65a4fa96ba79d86d72a1a6b21b8f70f776a5bfed7bfc17b640ccf5bb8332d6f1",
+      "bytes": 750
+    },
+    {
+      "center": [
+        113.893,
+        22.3195
+      ],
+      "path": "assets/cities/hongkong/region/v1/-1_1-0c964f487ec17b49.bin",
+      "sha256": "0c964f487ec17b49e56f293a753370e42b6d684d9bdf5585766333958ebd42a6",
+      "bytes": 236
+    },
+    {
+      "center": [
+        113.893,
+        22.3325
+      ],
+      "path": "assets/cities/hongkong/region/v1/-1_2-56fb58b20acb5d1c.bin",
+      "sha256": "56fb58b20acb5d1c06757369b01c494d7e054a95129959cccbc4844752bfb9a8",
+      "bytes": 188
+    },
+    {
+      "center": [
+        113.90700000000001,
+        22.2935
+      ],
+      "path": "assets/cities/hongkong/region/v1/0_-1-24d110a400703577.bin",
+      "sha256": "24d110a40070357720b9de1442abfb25523beabdd72cc7f8f51355fd4ada609a",
+      "bytes": 1039
+    },
+    {
+      "center": [
+        113.90700000000001,
+        22.3065
+      ],
+      "path": "assets/cities/hongkong/region/v1/0_0-3737a4677bdd08e1.bin",
+      "sha256": "3737a4677bdd08e162c4019af3b273e7f4526116844eece7c3e604968871b428",
+      "bytes": 1804
+    },
+    {
+      "center": [
+        113.90700000000001,
+        22.3195
+      ],
+      "path": "assets/cities/hongkong/region/v1/0_1-353e885c0340db5c.bin",
+      "sha256": "353e885c0340db5cced1dcd61f6646f42f0e316a91d92dccac6c7bf9dadcc8df",
+      "bytes": 439
+    },
+    {
+      "center": [
+        113.90700000000001,
+        22.3325
+      ],
+      "path": "assets/cities/hongkong/region/v1/0_2-265417818db04ffb.bin",
+      "sha256": "265417818db04ffb2e201d62c7cd68d4cc3ef855794d55b2333b58141b96b97f",
+      "bytes": 181
+    },
+    {
+      "center": [
+        113.921,
+        22.267500000000002
+      ],
+      "path": "assets/cities/hongkong/region/v1/1_-3-7c85f3c8ede8051c.bin",
+      "sha256": "7c85f3c8ede8051caa4e8030f9a950fa1130d1567f941082cf00b0014ebb06d9",
+      "bytes": 273
+    },
+    {
+      "center": [
+        113.921,
+        22.2805
+      ],
+      "path": "assets/cities/hongkong/region/v1/1_-2-ab9c53f7c677675a.bin",
+      "sha256": "ab9c53f7c677675a1724005c7f6c81380f260f17dacce0da3c192d21c8481674",
+      "bytes": 92
+    },
+    {
+      "center": [
+        113.921,
+        22.2935
+      ],
+      "path": "assets/cities/hongkong/region/v1/1_-1-4b7fd83796f6ef48.bin",
+      "sha256": "4b7fd83796f6ef4827168c23fe4e1325424191265d484d97b9c63ae7ea20c01f",
+      "bytes": 3391
+    },
+    {
+      "center": [
+        113.921,
+        22.3065
+      ],
+      "path": "assets/cities/hongkong/region/v1/1_0-debca0b08a8aa73e.bin",
+      "sha256": "debca0b08a8aa73e856d9d11b7ef7c587ebe3327e05464f304a4f87201f0730d",
+      "bytes": 2317
+    },
+    {
+      "center": [
+        113.921,
+        22.3195
+      ],
+      "path": "assets/cities/hongkong/region/v1/1_1-ee18711d64252c74.bin",
+      "sha256": "ee18711d64252c74024d869067e427def4600b0f2219d2d9e325dcf98e2da656",
+      "bytes": 1321
+    },
+    {
+      "center": [
+        113.921,
+        22.3325
+      ],
+      "path": "assets/cities/hongkong/region/v1/1_2-04070d9402f0aba8.bin",
+      "sha256": "04070d9402f0aba83674cc50541ec70250d4458dde3a123677996cb5146f302d",
+      "bytes": 165
+    },
+    {
+      "center": [
+        113.935,
+        22.267500000000002
+      ],
+      "path": "assets/cities/hongkong/region/v1/2_-3-4c0637dd91e7ca09.bin",
+      "sha256": "4c0637dd91e7ca09780baea3eed664818b0b47f234018a8715c001226e3762a7",
+      "bytes": 1141
+    },
+    {
+      "center": [
+        113.935,
+        22.2805
+      ],
+      "path": "assets/cities/hongkong/region/v1/2_-2-7692ee8276f27ebc.bin",
+      "sha256": "7692ee8276f27ebc3a9f15eb3a3b6a1c6f81073142b486150cf33169cd2232f9",
+      "bytes": 5598
+    },
+    {
+      "center": [
+        113.935,
+        22.2935
+      ],
+      "path": "assets/cities/hongkong/region/v1/2_-1-5e0a504cdb9f86e6.bin",
+      "sha256": "5e0a504cdb9f86e60e7eb81197c563f66cc004387d71f48f8504bd2e12f51012",
+      "bytes": 5821
+    },
+    {
+      "center": [
+        113.935,
+        22.3065
+      ],
+      "path": "assets/cities/hongkong/region/v1/2_0-8a9fcacb8a190eeb.bin",
+      "sha256": "8a9fcacb8a190eeb4d11c59d72f6bfd0f339d4ac1ea360dd429697eb14b630ae",
+      "bytes": 8239
+    },
+    {
+      "center": [
+        113.935,
+        22.3195
+      ],
+      "path": "assets/cities/hongkong/region/v1/2_1-9bf304bcc6b41d9f.bin",
+      "sha256": "9bf304bcc6b41d9f449d02c0e2c17fd83a04023d8fe3603c023e7cb0cbed64ee",
+      "bytes": 6510
+    },
+    {
+      "center": [
+        113.94900000000001,
+        22.267500000000002
+      ],
+      "path": "assets/cities/hongkong/region/v1/3_-3-c362399d19eefb89.bin",
+      "sha256": "c362399d19eefb89bb9db1ecbf15a6c56a66c4eb5b6f47c06fc2e6be10fcfabe",
+      "bytes": 270
+    },
+    {
+      "center": [
+        113.94900000000001,
+        22.2805
+      ],
+      "path": "assets/cities/hongkong/region/v1/3_-2-ff1e32f32fb3bad1.bin",
+      "sha256": "ff1e32f32fb3bad1187ab40bff9c08581808223e845371df98b7b78912c67eef",
+      "bytes": 695
+    },
+    {
+      "center": [
+        113.94900000000001,
+        22.2935
+      ],
+      "path": "assets/cities/hongkong/region/v1/3_-1-9b3c957ecae45728.bin",
+      "sha256": "9b3c957ecae45728b469c4b32bf3c04123d63b551d060a80b4aa9980db3e06ea",
+      "bytes": 6369
+    },
+    {
+      "center": [
+        113.94900000000001,
+        22.3065
+      ],
+      "path": "assets/cities/hongkong/region/v1/3_0-c2be453839e30491.bin",
+      "sha256": "c2be453839e30491988add35a800cba5997f66415bbab7922e528c1afde8a360",
+      "bytes": 295
+    },
+    {
+      "center": [
+        113.94900000000001,
+        22.3195
+      ],
+      "path": "assets/cities/hongkong/region/v1/3_1-0941846c04faf9e9.bin",
+      "sha256": "0941846c04faf9e9c8bbda0586239d18a2a53eab745b8b44c9d72efd44811ce7",
+      "bytes": 9816
+    },
+    {
+      "center": [
+        113.96300000000001,
+        22.2935
+      ],
+      "path": "assets/cities/hongkong/region/v1/4_-1-95fbd06ac7330c84.bin",
+      "sha256": "95fbd06ac7330c84b80c9b61aec2d0ecf3d007e58016a473b0f718ae9e02753a",
+      "bytes": 283
+    },
+    {
+      "center": [
+        113.96300000000001,
+        22.3065
+      ],
+      "path": "assets/cities/hongkong/region/v1/4_0-65c822014288820e.bin",
+      "sha256": "65c822014288820e2e5716aad5f349e12b656228e7f22a7906e9097a662a1b6b",
+      "bytes": 137
+    },
+    {
+      "center": [
+        113.96300000000001,
+        22.3195
+      ],
+      "path": "assets/cities/hongkong/region/v1/4_1-31f0c42196c211a6.bin",
+      "sha256": "31f0c42196c211a6cef0b787d454ebe44cccfda8699ec38c7e1f83857a5868d9",
+      "bytes": 2377
+    },
+    {
+      "center": [
+        113.977,
+        22.2935
+      ],
+      "path": "assets/cities/hongkong/region/v1/5_-1-c1ac9361b2266c02.bin",
+      "sha256": "c1ac9361b2266c0252f3f1b797ee13299dac7923c266e23477d828df3f6e0c94",
+      "bytes": 629
+    },
+    {
+      "center": [
+        113.977,
+        22.3065
+      ],
+      "path": "assets/cities/hongkong/region/v1/5_0-29216cee20ca765c.bin",
+      "sha256": "29216cee20ca765c736898c15b7e6f614fcd274d809a7b26d15e285935f89136",
+      "bytes": 463
+    },
+    {
+      "center": [
+        113.991,
+        22.267500000000002
+      ],
+      "path": "assets/cities/hongkong/region/v1/6_-3-97d8d7a9d5336d7f.bin",
+      "sha256": "97d8d7a9d5336d7f962ed66fc368b3d175d3e8f24b6e272b45c68f90c5569bb9",
+      "bytes": 759
+    },
+    {
+      "center": [
+        113.991,
+        22.3065
+      ],
+      "path": "assets/cities/hongkong/region/v1/6_0-d45998a950220b8f.bin",
+      "sha256": "d45998a950220b8f02c30cc47e8aead563f6a14030fdc9eedaea8e3295e7de1c",
+      "bytes": 814
+    },
+    {
+      "center": [
+        113.991,
+        22.3195
+      ],
+      "path": "assets/cities/hongkong/region/v1/6_1-fc52be51d127604d.bin",
+      "sha256": "fc52be51d127604d7af7dbcd99b3d3c73f01251a6cce9d54c07787c3add1a49d",
+      "bytes": 181
+    }
+  ],
+  "sha256": "41aaa44884b52003465aaf5e938f3b3e455002ac4a4500ef6664bce5d52af486"
+}

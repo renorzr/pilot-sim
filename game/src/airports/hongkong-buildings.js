@@ -14,7 +14,7 @@ const layoutKey=a=>[a.id,a.data.manifestHash,neighborhoodHash(a)].join(':');
 
 // Clip the foundation into the lowest ground along the perimeter. A roof
 // referenced to the highest sample keeps the uphill frontage above ground.
-function foundation(airport,rings){
+export function foundation(airport,rings){
  let low=Infinity,high=-Infinity;
  for(const ring of rings)for(let i=1;i<ring.length;i++){
   const a=ring[i-1],b=ring[i],count=Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/12);
@@ -78,9 +78,31 @@ export function hongkongBuildings(value){
  cache.set(key,result);return result;
 }
 const indexes=new Map(),cellSize=200;
+const regions=new Map();
+function spatialIndex(objects){
+ const cells=new Map();
+ for(const parent of objects)for(const object of parent.obstacles||[parent]){
+  for(let x=Math.floor(object.minX/cellSize);x<=Math.floor(object.maxX/cellSize);x++)
+   for(let z=Math.floor(object.minZ/cellSize);z<=Math.floor(object.maxZ/cellSize);z++){
+    const id=x+':'+z;
+    if(!cells.has(id))cells.set(id,[]);
+    cells.get(id).push(object);
+   }
+ }
+ return cells;
+}
+export function prepareRegionContacts(airport,objects){
+ const key=layoutKey(airport),index=spatialIndex(objects);
+ return {
+  activate(){regions.set(key,index);},
+  deactivate(){if(regions.get(key)===index)regions.delete(key);}
+ };
+}
 export function* hongkongObstacleCandidates(value,a,b,margin=0,vertical=0){
  const airport=airportOf(value);if(airport.sceneryFamily!=='hongkong')return;
  const key=layoutKey(airport);let cells=indexes.get(key);
- if(!cells){cells=new Map();for(const parent of hongkongBuildings(airport))for(const object of parent.obstacles||[parent])for(let x=Math.floor(object.minX/cellSize);x<=Math.floor(object.maxX/cellSize);x++)for(let z=Math.floor(object.minZ/cellSize);z<=Math.floor(object.maxZ/cellSize);z++){const id=x+':'+z;if(!cells.has(id))cells.set(id,[]);cells.get(id).push(object);}indexes.set(key,cells);}
- const found=new Set();for(let x=Math.floor((Math.min(a.x,b.x)-margin)/cellSize);x<=Math.floor((Math.max(a.x,b.x)+margin)/cellSize);x++)for(let z=Math.floor((Math.min(a.z,b.z)-margin)/cellSize);z<=Math.floor((Math.max(a.z,b.z)+margin)/cellSize);z++)for(const object of cells.get(x+':'+z)||[])if(!found.has(object)&&Math.max(a.y,b.y)+vertical>=object.baseY&&Math.min(a.y,b.y)-vertical<=object.topY){found.add(object);yield object;}
+ if(!cells){cells=spatialIndex(hongkongBuildings(airport));indexes.set(key,cells);}
+ for(const index of [cells,regions.get(key)])if(index){
+ const found=new Set();for(let x=Math.floor((Math.min(a.x,b.x)-margin)/cellSize);x<=Math.floor((Math.max(a.x,b.x)+margin)/cellSize);x++)for(let z=Math.floor((Math.min(a.z,b.z)-margin)/cellSize);z<=Math.floor((Math.max(a.z,b.z)+margin)/cellSize);z++)for(const object of index.get(x+':'+z)||[])if(!found.has(object)&&Math.max(a.y,b.y)+vertical>=object.baseY&&Math.min(a.y,b.y)-vertical<=object.topY){found.add(object);yield object;}
+}
 }

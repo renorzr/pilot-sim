@@ -34,6 +34,14 @@ async function sample(id){
  assert.match(value.sourceText,layout.startsWith('vhhh/2010-')?/2010.*(?:two runways|双跑道)/:/Modern.*three runways|现代.*三跑道/,'Visible era attribution must match the selected layout');
  assert.match(value.sourceText,/OpenStreetMap.*ODbL/,'Both eras retain their actual OSM-derived source credit');
  const requests=b.events.slice(eventsAt).filter(e=>e.method==='Network.requestWillBeSent'&&e.params.request.url.includes('/assets/cities/hongkong/')).map(e=>e.params.request.url);assert(requests.length>0);assert(requests.every(path=>new URL(path).origin===new URL(url).origin&&(!path.includes('/2010-v2/')||layout==='vhhh/2010-v2')&&(!path.includes('/modern-v3/')||layout==='vhhh/modern-v3')));
+ if(historical){
+  assert(!value.stats.city.region);
+  assert(!requests.some(path=>path.includes('/hongkong/region/')));
+ }else{
+  const region=value.stats.city.region;
+  assert(region&&region.buildings>700&&region.errors===0);
+  assert(region.resident<=10);
+ }
  // Observe real playing frames at the default stand/approach view. GPU bytes
  // remain the loader's full geometry/texture estimate, not hardware telemetry.
  await tap('KeyP','p');const frames=await b.evaluate(`new Promise(resolve=>{const deltas=[],calls=[];let last;function sample(now){if(last!==undefined){deltas.push(now-last);calls.push(window.__flightSim.stats().calls);}last=now;if(deltas.length<60)requestAnimationFrame(sample);else{const sorted=[...deltas].sort((a,b)=>a-b);resolve({count:deltas.length,meanMs:deltas.reduce((a,b)=>a+b,0)/deltas.length,p50Ms:sorted[30],p95Ms:sorted[57],maxMs:sorted.at(-1),minCalls:Math.min(...calls),maxCalls:Math.max(...calls),playing:window.__flightSim.snapshot().playing});}}requestAnimationFrame(sample);})`);report.pendingSample.frames=frames;await writeEvidence(`${output}/ui-report.json`,JSON.stringify(report,null,2));assert(frames.playing);assert(frames.maxCalls<150,`Running-frame draw calls ${frames.maxCalls} exceed the frozen budget`);await tap('KeyP','p');

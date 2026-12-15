@@ -1,18 +1,36 @@
+import {siteUrl} from '../urls.js';
 import {views} from './hongkong-review-views.js';
 import {HONGKONG_ARCHITECTURE_VERSION} from './hongkong-architecture.js';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {HONGKONG,HONGKONG_2010,HONGKONG_LEGACY,HONGKONG_2010_LEGACY} from './registry.js';
+import {PUDONG,HONGQIAO,HONGKONG,HONGKONG_2010,HONGKONG_LEGACY,HONGKONG_2010_LEGACY} from './registry.js';
 import {buildRealAirportWorld} from './real-airport-world.js';
 import {loadHongkongCity} from './hongkong-city-world.js';
 import {departureOf} from '../missions/ground.js';
 const host=document.querySelector('#view'),status=document.querySelector('#status'),era=document.querySelector('#era'),shot=document.querySelector('#shot'),mode=document.querySelector('#mode');
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setClearColor('#9dbccc');host.appendChild(renderer.domElement);
 const camera=new THREE.PerspectiveCamera(42,1,.5,30000),controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=false;
-const editions={modern:HONGKONG,'2010':HONGKONG_2010,'modern-v1':HONGKONG_LEGACY,'2010-v1':HONGKONG_2010_LEGACY};
+const editions={pudong:PUDONG,hongqiao:HONGQIAO,baseline:HONGKONG,modern:HONGKONG,'2010':HONGKONG_2010,'modern-v1':HONGKONG_LEGACY,'2010-v1':HONGKONG_2010_LEGACY};
 // WGS84 lon/lat and AMSL metres, independent of each runway tangent frame.
+const references={
+ pudong:[[121.815,31.17,505],[121.802,31.164,15]],
+ hongqiao:[[121.325,31.215,505],[121.338,31.209,15]]
+};
+const notes={
+ approach:'07R 西进场 · 香港接线、沙螺湾聚落与桥下水面',
+ departure:'07R 东离场 · 口岸查验区、旅检楼与环岛车道',
+ eastFinal:'25L 东进场 · 口岸、接岸桥、机场东端与水道',
+ westClimb:'25L 西离场 · 海上高架、南岸村落与开敞海面',
+ town:'东涌 · 海岸住宅群、车站与山脚街区，保留海湾',
+ cargo:'南货运区 · 货站、堆场与服务道路，远处为东涌',
+ channel:'香港口岸 · 接岸高架与两岛间水道',
+ pudong:'浦东 · 机场边缘道路、街区密度和开敞地',
+ hongqiao:'虹桥 · 跑道北端、机场边缘与城市街区'
+};
 const shots={
+ eastFinal:[[113.969,22.319,505],[113.945,22.312,12]],
+ westClimb:[[113.897,22.296,505],[113.878,22.282,12]],
  approach:[[113.864,22.288,410],[113.879,22.279,14]],
  viaduct:[[113.882,22.284,110],[113.889,22.285,18]],
  departure:[[113.944,22.322,370],[113.952,22.317,12]],
@@ -70,7 +88,11 @@ function fly(outbound){
 }
 for(const id of ['inbound','outbound'])document.getElementById(id).onclick=()=>fly(id==='outbound');
 controls.addEventListener('start',cancelPass);
-function setShot(){cancelPass();const airport=editions[era.value],p=(era.value.startsWith('2010')&&historicShots[shot.value])||shots[shot.value];camera.position.copy(vector(p[0],airport));controls.target.copy(vector(p[1],airport));controls.update();draw();}
+function setShot(){cancelPass();const airport=editions[era.value],p=references[era.value]||(era.value.startsWith('2010')&&historicShots[shot.value])||shots[shot.value];const frozen=document.querySelector('#frozen');
+ frozen.hidden=!(notes[shot.value]&&['modern','baseline'].includes(era.value));
+ if(!frozen.hidden)frozen.href=siteUrl('assets/hongkong-3701561/'+shot.value+'.webp');
+ document.querySelector('#caption').textContent=notes[era.value]||notes[shot.value]||'拖动旋转，滚轮缩放。视点使用固定地理坐标。';
+ camera.position.copy(vector(p[0],airport));controls.target.copy(vector(p[1],airport));controls.update();draw();}
 function draw(){if(!scene)return;active?.update(camera);renderer.render(scene,camera);}
 function diagnostic(){if(!terrain||!originalMaterial)return;diagnosticMaterial?.dispose();diagnosticMaterial=null;if(mode.value==='lit')terrain.material=originalMaterial;else{diagnosticMaterial=new THREE.MeshBasicMaterial({map:mode.value==='unlit'?originalMaterial.map:null,color:mode.value==='wireframe'?'#d4e8b7':'#ffffff',wireframe:mode.value==='wireframe'});terrain.material=diagnosticMaterial;}draw();}
 function batchGround(){
@@ -79,12 +101,26 @@ function batchGround(){
 }
 function disposeScene(){active?.dispose();active=null;diagnosticMaterial?.dispose();diagnosticMaterial=null;if(scene){const geometries=new Set(),materials=new Set(),textures=new Set();scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:o.material?[o.material]:[]){materials.add(m);for(const v of Object.values(m))if(v?.isTexture)textures.add(v);}});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}scene=null;terrain=null;originalMaterial=null;}
 async function load(){
+ cancelPass();
+ const shanghai=!!references[era.value];
+ shot.hidden=shanghai;
+ document.querySelector('#shotLabel').textContent=shanghai?'机场边缘 · 505 m':'视点';
+ for(const control of [shot,...document.querySelectorAll('#inbound,#outbound')])control.disabled=shanghai;
  const id=++generation;report={ready:false,edition:era.value};document.body.dataset.ready='false';disposeScene();const airport=editions[era.value];scene=new THREE.Scene();scene.background=new THREE.Color('#9dbccc');scene.add(new THREE.HemisphereLight('#e4f1fa','#69725d',2.1));const sun=new THREE.DirectionalLight('#fff0d7',2.8);sun.position.set(-3000,5000,1500);scene.add(sun);setShot();
  try{
   const built=buildRealAirportWorld({scene,airport,asphalt:null,grass:null,mat:(color,extra={})=>new THREE.MeshStandardMaterial({color,roughness:.88,...extra}),departurePlan:departureOf(airport.id)});terrain=built.terrain;originalMaterial=terrain.material;batchGround();
-  const selectedScene=scene,selectedTerrain=terrain,city=await loadHongkongCity({scene:selectedScene,terrain:selectedTerrain,airport,camera,isCurrent:()=>id===generation,onProgress:p=>{if(id===generation)status.textContent=airport.data.layoutId+' · '+p.stage+' '+Math.round(p.fraction*100)+'%';},onChange:draw});
+  const loader=shanghai?(await import('../regions/shanghai-city.js')).loadShanghaiCity:loadHongkongCity;
+  if(id!==generation)return;
+  let queued=false;
+  const selectedScene=scene,selectedTerrain=terrain,city=await loader({includeRegion:era.value!=='baseline',scene:selectedScene,terrain:selectedTerrain,airport,camera,isCurrent:()=>id===generation,onProgress:p=>{if(id===generation)status.textContent=(airport.data.layoutId||airport.id)+' · '+p.stage+' '+Math.round(p.fraction*100)+'%';},onChange:()=>{
+   // Model completion emits many notifications before the root is attached.
+   // Draw the accepted scene once per animation frame, never a stale scene.
+   if(id!==generation||!active||queued)return;
+   queued=true;
+   requestAnimationFrame(()=>{queued=false;if(id===generation)draw();});
+  }});
   if(id!==generation){city.dispose();return;}active=city;active.activate();diagnostic();await active.settled();draw();
-  report={ready:true,edition:era.value,layoutId:airport.data.layoutId,manifestHash:airport.data.manifestHash,semanticHash:airport.data.semanticHash,sceneStats:active.stats()};document.body.dataset.ready='true';status.textContent=`${report.layoutId}\n资源 ${report.manifestHash}\n拖动查看或切换固定视点；保存按钮导出当前画布原图。`;
+  report={ready:true,edition:era.value,layoutId:airport.data.layoutId||airport.id,manifestHash:airport.data.manifestHash,semanticHash:airport.data.semanticHash,sceneStats:active.stats()};document.body.dataset.ready='true';status.textContent=`${report.layoutId}\n资源 ${report.sceneStats.region?.id||report.manifestHash||airport.id}\n拖动查看或切换固定视点；保存按钮导出当前画布原图。`;
  }catch(e){if(id!==generation)return;report.error=e.message;status.textContent=e.message;document.body.dataset.error=e.message;console.error(e);}
 }
 new ResizeObserver(()=>{const r=host.getBoundingClientRect();renderer.setSize(r.width,r.height);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();draw();}).observe(host);
@@ -103,4 +139,9 @@ window.__hongkongReview=()=>({...report,sceneFingerprint:__HK_SCENE_FINGERPRINT_
 // Read-only pixel rays identify actual scenery behind a visual defect. CSS
 // coordinates are relative to the canvas, with no camera or scene mutation.
 window.__hongkongReviewRay=(x,y)=>{const bounds=renderer.domElement.getBoundingClientRect(),ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(x/bounds.width*2-1,1-y/bounds.height*2),camera);return ray.intersectObjects(scene.children,true).slice(0,8).map(hit=>({name:hit.object.name,parent:hit.object.parent?.name,distance:hit.distance,point:hit.point.toArray(),normal:hit.face?.normal.toArray(),materialColor:hit.object.material?.color?.getHexString(),map:!!hit.object.material?.map}));};
+const params=new URLSearchParams(location.search);
+for(const select of [era,shot]){
+ const value=params.get(select.id);
+ if(Array.from(select.options).some(o=>o.value===value))select.value=value;
+}
 load();

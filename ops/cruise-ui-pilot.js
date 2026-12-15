@@ -26,6 +26,9 @@ async function installCruiseUIPilot(cutMode,pointerId,geometry){
     }else{key('Space',true);stick(0,0);}
    }else if(!s.airborne){key('Space',false);if(s.throttle<.9)tap('KeyT');key('ArrowDown',kt>=125&&s.pitch<.2);stick(kt>=125&&s.pitch<.2?1:0,clamp(-s.x*.035-s.velocity.x*.12-s.yaw*.8,-.5,.5));}
    else{key('Space',false);key('ArrowDown',false);if(s.gear&&s.verticalSpeed>.5&&ra>70)tap('KeyG');if(ra>500&&s.throttle>.845)tap('KeyL');if(!s.autoThrust&&s.systems.autoThrustAvailable)tap('KeyU');if(ra>200&&!s.autoPilot){release();tap('KeyA');}else if(!s.autoPilot)stick(clamp((s.guidance.pitch-s.pitch)*8-s.pitchRate*3,-.5,.5),clamp((s.guidance.roll-s.roll)*3-s.rollRate*2,-.4,.4));
+    if(geometry.night&&ra>350&&s.flaps>0&&Math.abs(s.flapPosition-s.flaps)<.05){
+     key('ShiftLeft',true);tap('KeyF');key('ShiftLeft',false);
+    }
     if(cutMode==='manual'&&canSkipCruise(s)&&api.prefetch()){if(++eligible>=2)document.querySelector('.skip-cruise')?.click();}else eligible=0;
    }
   }

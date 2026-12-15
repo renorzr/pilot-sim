@@ -42,7 +42,7 @@ export function createEnvironmentRenderer({scene,camera,renderer,airport,loader,
   const rainLines=new THREE.LineSegments(geometry,material);
   camera.add(rainLines);
 
-  function update({visibility,overcast,rain,time},{wetness},runway){
+  function update({visibility,overcast,rain,time},{wetness},runway,nightMode=false){
     const cloudy=overcast>.2;
     scene.background=oceanSky?night:cloudy?cloud:sky||clear;
     scene.fog.color.set(oceanSky?'#080f1e':cloudy?'#a4afb6':'#bccfda');
@@ -50,6 +50,18 @@ export function createEnvironmentRenderer({scene,camera,renderer,airport,loader,
     sun.intensity=lighting.sun*(1-.78*overcast);
     ambient.intensity=lighting.ambient*(1-.35*overcast);
     scene.environmentIntensity=lighting.environment*(1-.7*overcast);
+    if(airport.scenery.fixedNight){
+      sun.castShadow=shadows&&!nightMode;
+      renderer.toneMappingExposure=nightMode ? .72 : .88;
+      sun.color.set(nightMode?'#8fb9ff':'#fff0d7');
+      if(nightMode){
+        scene.background=night;
+        scene.fog.color.set('#152340');
+        ambient.intensity*=.16;
+        sun.intensity*=.045;
+        scene.environmentIntensity*=.045;
+      }
+    }
     runway.roughness=.94-wetness*.45;
     runway.color.set(airport.data?'#747b7b':'#ffffff').multiplyScalar(1-wetness*.25);
     rainLines.visible=rain>0;

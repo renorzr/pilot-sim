@@ -76,3 +76,12 @@
 .cx780-panel button, .cx780-engine-bank output { font: inherit; font-size: .7rem; }
 .cx780-panel input, .cx780-panel progress { width: 100%; }
 .cx780-panel button[aria-pressed="true"] { color: #69deb9; }
+
+.lighting-choice{display:flex;align-items:center;gap:4px;color:#b8cdda;font-size:12px;margin-top:7px}
+.lighting-choice span{margin-right:auto;padding-right:6px}
+.lighting-choice button{font:inherit;padding:4px 9px;color:inherit;background:#192f3f;border:1px solid #476270;border-radius:5px}
+.lighting-choice button[aria-pressed=true]{background:#a8d9dd;color:#102631}
+.airline-map-canvas>.lighting-choice{position:absolute;bottom:33px;left:14px;background:#0d202fee;padding:5px 8px;border-radius:8px}
+.stage[data-time-of-day=night] .cockpit-frame{filter:brightness(.48) saturate(.74)}
+.stage[data-time-of-day=night] .cockpit-switch{background-color:#101d28de}
+.stage[data-time-of-day=night] .fcu-physical output{text-shadow:0 0 4px #ffba6666}

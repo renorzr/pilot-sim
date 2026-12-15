@@ -103,3 +103,42 @@ Rebuild dependencies: Python osmium/Shapely/Pillow/numpy/rasterio, ffmpeg, and t
 radio dependencies documented in `docs/RADIO-PHRASES.md`. Authoring caches and
 source PDFs/PBF are optional QA files; a fresh checkout runs/tests/builds using the
 bundled derivatives without downloading live geography.
+
+## Fixed night lighting
+
+The practice card and flight planner have separate Day / Night choices. Only
+Shanghai practices and SHA–PVG transfers offer Night. Time of day belongs to
+the flight, including the checkpoint and recording segment base. An absent
+value is Day. There is no simulated clock, wind or surface change associated
+with this choice. The fixed cool light at night casts no solar shadows.
+
+Runway sides follow both airports' source endpoints. Approach bars, centreline,
+green threshold, red end and angle-dependent PAPI emphasise the selected runway.
+The selected departure route and gate provide green guidance and a local apron
+light. Blue edge lights sample mapped taxiways. Spacings, colours, floodlight
+locations and terminal illumination are visual estimates for this game, not
+surveyed equipment. The emitters do not participate in aircraft contact tests.
+
+The two source-frame city loaders share road marking strips from the major-road
+graph, including raised decks. Night lamps sample those strips in batches while
+the corresponding districts are resident. The existing tunnel exclusions still
+apply. Facade windows use building-local coordinates and a distance fade into
+average luminance. Landmark materials use separate glass, trim, observation deck
+and tower colours. Water uses the existing regional and airport masks. No new
+texture, street or building downloads are needed to switch modes.
+
+For local review, include scripts/shanghai-views.html as an extra Vite entry
+beside the app in an offline QA build. It uses createWorld with fixed cameras
+and a separate scenery focus for city shots. From the repository root, point
+PILOT_CDP_URL at a dedicated browser and run
+`node ops/check-shanghai-night-ui.mjs <local-url> pudong hongqiao`.
+The `bytes` argument instead of airport names clears that test profile's HTTP
+and origin caches before each day/night pair. The normal game does not expose
+these camera fixtures. The gallery lives in assets/shanghai-night-review/.
+
+Use the same local command with `practice` to capture the live instrument
+panels, retry, restore the checkpoint and reopen each airport by day.
+For real control input through destination handoff, use
+`PILOT_SHANGHAI_NIGHT=1 node ops/qa/run.mjs run -- node ops/check-airline.mjs <local-url> continuous sha-pvg cockpit`.
+Repeat with `continuous pvg-sha` and `manual sha-pvg`. These browser checks end at
+destination takeover. The Shanghai simulation tests continue to the stand.

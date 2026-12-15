@@ -16,6 +16,11 @@ import land from './airports/data/world-land.json' with {type:'json'};
 const storage=()=>{try{return globalThis.localStorage;}catch{return null;}};
 
 export function AirlineSelect({progress,selectedId,initialAircraftModel,onChoose,airports=AIRPORTS}){
+ const [practiceNight,setPracticeNight]=useState(false),[routeNight,setRouteNight]=useState(false);
+ const lighting=(scope,night,change)=><div className="lighting-choice" role="group" aria-label={scope==='route'?'航班时段':'练习时段'}>
+  <span>{scope==='route'?'航班时段':'练习时段'}</span>
+  {[false,true].map(value=><button key={String(value)} data-menu-focus data-lighting={scope} aria-pressed={night===value} onClick={()=>change(value)}>{value?'夜间':'日间'}</button>)}
+ </div>;
  const [runways,setRunways]=useState(()=>readRunwayChoices(storage()));
  const selectedRunway=ap=>runwayOptions(ap.id).some(r=>r.id===runways[ap.id])?runways[ap.id]:ap.runway.id;
  const selectedFrame=ap=>airportRunwayId(ap.id,selectedRunway(ap));
@@ -28,6 +33,8 @@ export function AirlineSelect({progress,selectedId,initialAircraftModel,onChoose
  const mapRef=useRef(null),pickerRef=useRef(null),pickerButton=useRef(null),[size,setSize]=useState({width:1000,height:380});
  const a=airports.find(ap=>ap.id===planner.origin),b=airports.find(ap=>ap.id===planner.destination),city=cities.find(c=>c.id===cityId)||cities[0],airport=!pendingAirport?city.airports.find(ap=>ap.id===planner.focused):null,route=AIRLINE_ROUTES.find(r=>r.origin===a.id&&r.destination===b.id),missions=airport?AIRPORT_MISSIONS.filter(l=>l.airportId===airport.id):[];
  useEffect(()=>{const observer=new ResizeObserver(([entry])=>setSize({width:entry.contentRect.width,height:entry.contentRect.height}));observer.observe(mapRef.current);return()=>observer.disconnect();},[]);
+ useEffect(()=>setPracticeNight(false),[airport?.id]);
+ useEffect(()=>setRouteNight(false),[route?.id]);
  useEffect(()=>savePlanner(storage(),planner),[planner]);
  useEffect(()=>saveAirlineAircraft(storage(),aircraftModel),[aircraftModel]);
  useEffect(()=>{if(pickerOpen)(pickerRef.current?.querySelector('[aria-selected=true]')||pickerRef.current?.querySelector('[role=option]'))?.focus();},[pickerOpen,cityId]);
@@ -39,7 +46,7 @@ export function AirlineSelect({progress,selectedId,initialAircraftModel,onChoose
  const selectAirport=id=>acceptAirport(pickPlannerAirport(planner,slot,id));
  function chooseCity(c){setCityId(c.id);const choice=pickCityAirport(c,slot,planner);setPendingAirport(!choice.airport);setPickerOpen(choice.pickerOpen);if(choice.airport)acceptAirport(choice);}
  function pickerKeys(e){const options=[...pickerRef.current.querySelectorAll('[role=option]')],index=options.indexOf(document.activeElement);if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)){e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?options.length-1:(index+(e.key==='ArrowDown'?1:-1)+options.length)%options.length;options[next]?.focus();}if(e.key==='Escape'){e.preventDefault();e.stopPropagation();setPickerOpen(false);pickerButton.current?.focus();}}
- function chooseMission(mission){if(!missionSupportsAircraft(mission,aircraftModel,{runways,runwayId:mission.kind==='airline'?selectedRunway(a):selectedRunway(airport)}))return;savePlanner(storage(),planner);onChoose(mission.id,{aircraft:appearance,runways,runwayId:mission.kind==='airline'?selectedRunway(a):selectedRunway(airport)});}
+ function chooseMission(mission){if(!missionSupportsAircraft(mission,aircraftModel,{runways,runwayId:mission.kind==='airline'?selectedRunway(a):selectedRunway(airport)}))return;savePlanner(storage(),planner);onChoose(mission.id,{timeOfDay:(mission.kind==='airline'?routeNight:practiceNight)?'night':'day',aircraft:appearance,runways,runwayId:mission.kind==='airline'?selectedRunway(a):selectedRunway(airport)});}
  const suitability=(ap,takeoff)=>airportAircraftAvailability(selectedFrame(ap),aircraftModel,{takeoff});
  const suitable=(ap,takeoff)=>suitability(ap,takeoff).available;
  const compatible=missionSupportsAircraft(route,aircraftModel,{runways})&&suitable(a,true)&&suitable(b,false)&&!!ARRIVAL_TAXI[selectedFrame(b)],record=route&&missionRecord(progress,route,aircraftModel);
@@ -61,11 +68,13 @@ export function AirlineSelect({progress,selectedId,initialAircraftModel,onChoose
      {airport?<>
       <div className="airport-card-title"><strong>{airport.iata}</strong><span>{airport.ident}</span></div><h2 title={airport.name}>{airport.name}</h2>
       <label className="airport-runway-control"><span>使用跑道</span><select data-menu-focus data-practice-runway aria-label="选择练习跑道" value={selectedRunway(airport)} onChange={e=>selectRunway(airport,e.target.value)}>{runwayOptions(airport.id).map(r=><option key={r.id} value={r.id}>{r.id} · {Math.round(runwayDisplayLength(airport,r))} m</option>)}</select></label>
+      {airport.scenery?.fixedNight&&lighting('practice',practiceNight,setPracticeNight)}
       <div className="airport-practice-actions"><p>机场练习 · {aircraftModel.toUpperCase()}</p>{missions.map(m=>{const best=missionRecord(progress,m,aircraftModel);return <button data-menu-focus key={m.id} data-level-id={m.id} disabled={!missionSupportsAircraft(m,aircraftModel,{runways})||!suitable(airport,m.mode==='takeoff')} onClick={()=>chooseMission(m)}>{m.mode==='takeoff'?<AirplaneTakeoff/>:<AirplaneLanding/>}<span><strong>{m.mode==='takeoff'?'起飞练习':'进近着陆练习'}</strong><small>{`RWY ${selectedRunway(airport)} · `}{best?`最高 ${best.bestScore} 分`:m.duration}</small></span><ArrowRight/></button>;})}{!missions.length&&<small>机场练习尚未开放</small>}</div>
       {!departureOf(selectedFrame(airport))&&<p className="airline-aircraft-unavailable">此方向缺少可用的起飞滑行路线，可进行进近练习。</p>}
       {!suitable(airport,true)&&<p className="airline-aircraft-unavailable">{suitability(airport,true).reason}</p>}
      </>:<p className="airport-pick-hint">选择具体机场后，可安排航班或进入机场练习。</p>}
     </aside>
+    {route&&a.scenery?.fixedNight&&b.scenery?.fixedNight&&lighting('route',routeNight,setRouteNight)}
     <div className="map-source-caption"><span><i className="origin-dot"/>始发</span><span><i className="destination-dot"/>目的地</span><small>Natural Earth</small></div>
    </div>
    <div className="map-route-tray" aria-label="当前航线">

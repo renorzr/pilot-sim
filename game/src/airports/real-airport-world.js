@@ -1,3 +1,4 @@
+import {airportLights} from './shanghai-night-lighting.js';
 import * as airportModels from './airport-models.js';
 import {runwayExitSigns} from './runway-exit-signs.js';
 import {buildRunwayExitSigns} from './runway-exit-sign-world.js';
@@ -176,5 +177,6 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
   const m=new THREE.Mesh(unit,buildingMaterials[i%3]);m.scale.set(Math.max(3,maxX-minX),h,Math.max(3,maxZ-minZ));m.position.set(x,height(x,z)+h/2,z);group.add(m);
  }
  orderGroundPaint(group);
- return{exitSigns,approachLighting,runwayMat,papi,terrain};
+ const setNight=scenery.fixedNight?airportLights({group,airport,features,local,departurePlan,water,white,yellow,papi,terminal:customScenery}):null;
+ return{exitSigns,approachLighting,runwayMat,papi,terrain,setNight};
 }

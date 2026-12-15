@@ -1,3 +1,4 @@
+import {roadLamps} from './shanghai-night-lighting.js';
 import * as THREE from 'three';
 import {sampleRoadPath} from './road-data.js';
 import {createPolygonMask} from './polygon-mask.js';
@@ -112,5 +113,12 @@ export function createRoadMeshes(root,arrays){
    const mesh=new THREE.Mesh(g,materials[key]);mesh.name='traffic/'+key+'/'+id;mesh.castShadow=false;mesh.receiveShadow=key!=='roadPaint';mesh.renderOrder=key==='roadPaint'?7:key==='roadGround'?1:0;root.add(mesh);meshes.push(mesh);triangles+=positions.length/9;bytes+=Object.values(g.attributes).reduce((s,a)=>s+a.array.byteLength,0);
   }
  }
- return{meshes,triangles,bytes,dispose(){for(const mesh of meshes){mesh.geometry.dispose();mesh.removeFromParent();}for(const material of Object.values(materials))material.dispose();}};
+ const paint=arrays.roadPaint;
+ let lights;
+ return{meshes,triangles,bytes,setNight(night){
+  if(night&&!lights&&paint.length)lights=roadLamps(root,paint);
+  if(lights)lights.visible=night;
+ },dispose(){
+  if(lights){lights.removeFromParent();lights.material.dispose();lights.geometry.dispose();}
+  for(const mesh of meshes){mesh.geometry.dispose();mesh.removeFromParent();}for(const material of Object.values(materials))material.dispose();}};
 }

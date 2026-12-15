@@ -25,5 +25,28 @@ export function buildShanghaiLandmarks({THREE,group,airport}){
   exclusions.push({id:'landmark-ground/'+record.id,tags:{building:'yes'},geometry:record.geometry});
  }
  const stats={landmarks:records.length,triangles,vertices,meshCount,materials:Object.keys(palette).length};root.userData.landmarkStats=stats;
- return{group:root,records,exclusions,stats};
+ const lights={glass:'#4292bc',blue:'#2551ce',silverGlass:'#eeab53',silver:'#ffedba',concrete:'#7458a7',pink:'#ff317e',dark:'#362e72'};
+ // Use the authored facade UVs (3.2 m bays, 3.9 m floors). A bright
+ // mechanical floor every twelve storeys outlines the changing silhouettes.
+ for(const material of [palette.glass,palette.blue,palette.silverGlass]){
+  material.onBeforeCompile=shader=>{
+   shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+    vec2 bay=floor(vMapUv);
+    vec2 pane=smoothstep(vec2(.05),vec2(.21),.5-abs(fract(vMapUv)-.5));
+    float occupancy=fract(sin(dot(bay,vec2(13.9,71.7)))*17823.35);
+    float floorLight=step(11.,mod(bay.y,12.));
+    float detail=pane.x*pane.y*step(.45,occupancy);
+    float distanceFade=smoothstep(.45,1.4,length(fwidth(vMapUv)));
+    float rim=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.);
+    totalEmissiveRadiance*=.16+rim*.8+1.65*floorLight+1.55*mix(detail,.26,distanceFade);
+    totalEmissiveRadiance+=emissive*vec3(.6,.8,1.)*detail*(1.-distanceFade);
+   `);
+  };
+ }
+ return{group:root,records,exclusions,stats,setNight(enabled){
+  for(const [key,m] of Object.entries(palette)){
+   m.emissive.set(enabled?lights[key]:0);
+   m.emissiveIntensity=key==='pink'||key==='silver'?2:.55;
+  }
+ }};
 }

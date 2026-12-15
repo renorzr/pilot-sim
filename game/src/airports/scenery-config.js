@@ -33,7 +33,7 @@ export const shuangliu=mapped(()=>import('./shuangliu-city-world.js').then(m=>m.
   buildings:'none',water:'all',mountainPatch:true,sunOffset:[-5000,3500,5000],
 });
 export const shanghai=mapped(()=>import('../regions/shanghai-city.js').then(m=>m.loadShanghaiCity),'shanghai',{
-  water:'all',logarithmicDepthBuffer:true,
+  fixedNight:true,water:'all',logarithmicDepthBuffer:true,
 });
 export const pudong={...shanghai,diagonalHold:true};
 export const hongkong=mapped(()=>import('./hongkong-city-world.js').then(m=>m.loadHongkongCity),

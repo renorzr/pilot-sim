@@ -15,6 +15,9 @@ const paintVersion=(layout,name,version)=>{const entry=paintCatalogs[layout]?.li
 export const DEFAULT_AIRCRAFT=DEFAULT_DEFINITION.defaultAppearance;
 export function resolveAircraft(spec=DEFAULT_AIRCRAFT){
  const definition=aircraftDefinition(spec),value={...definition.defaultAppearance,...spec},asset=definition.visual.assetVersions[String(value.assetVersion)];
+ // An explicit paint ID without a recorded revision uses its own current
+ // revision, which may differ from the model's default (e.g. N106US).
+ if(spec.livery&&spec.liveryVersion===undefined)value.liveryVersion=paintCatalogs[value.uvLayout]?.liveries[spec.livery]?.revision;
  if(!asset||value.uvLayout!==asset.uvLayout||!paintVersion(value.uvLayout,value.livery,value.liveryVersion)||!definition.visual.variants[value.variant])throw new Error('Unsupported aircraft appearance: '+JSON.stringify(value));
  return value;
 }

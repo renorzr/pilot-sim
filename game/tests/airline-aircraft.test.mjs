@@ -1,3 +1,4 @@
+import {CX780_APPEARANCE} from '../src/history/cx780/runtime.js';
 import{geometryGroundContact,wheelSupportHeight,bodyGroundContact}from'../src/aircraft/ground-contact.js';
 import{probePosition}from'../src/sim/water-contact.js';
 import test from'node:test';import assert from'node:assert/strict';
@@ -19,7 +20,15 @@ test('all airport practices and flights select only a supported registered aircr
   if(level.mode==='takeoff'){if(geometryGroundContact(s)){assert.equal(s.runwayContact,undefined);close(s.y,wheelSupportHeight(s));const wheels=[...d.geometry.contacts.main,...d.geometry.contacts.nose].map(p=>probePosition(s,p));assert(wheels.every(p=>p.y>=-.01));assert(Math.min(...wheels.map(p=>p.y))<.01);assert.equal(bodyGroundContact(s),null);}else{assert(s.runwayContact.supported);assert(s.runwayContact.wheels.every(w=>w.gap===null||w.gap>=-.01));}}else assert.equal(s.arrival.speed,d.operations.arrivalSpeedKt);
   assert(!/\p{Script=Han}/u.test(t(aircraftMissionBriefing(s,level),'en')));
  }
- for(const level of [...TRAINING_MISSIONS,...HISTORICAL_MISSIONS]){assert(!aircraftSelectionAvailable(level));for(const p of AIRLINE_AIRCRAFT)if(p.model!==level.aircraftModel)assert.throws(()=>createFlight(null,{levelId:level.id,aircraft:{model:p.model}}));}
+ for(const level of [...TRAINING_MISSIONS,...HISTORICAL_MISSIONS]){
+  assert(!aircraftSelectionAvailable(level));
+  for(const p of AIRLINE_AIRCRAFT)if(p.model!==level.aircraftModel){
+   const start=()=>createFlight(null,{levelId:level.id,aircraft:{model:p.model}});
+   // CX780 explicitly overrides any incoming selection before admission.
+   if(level.id==='history-cx780')assert.equal(aircraftIdentity(start().aircraft),aircraftIdentity(CX780_APPEARANCE));
+   else assert.throws(start);
+  }
+ }
 });
 test('longer aircraft keep source nose and hold-line anchors fixed, with consistent taxi/entry/arrival endpoints',()=>{
  for(const airport of AIRPORTS.filter(a=>missionSupportsAircraft(getLevel(a.id+'-takeoff'),'a380'))){

@@ -21,7 +21,7 @@ definition, template and UV/paint contract through the same runtime.
   appearance identity, local resource URLs and texture size selection.
 - `game/src/aircraft/livery-manifest.json`: generated dimensions, SHA-256 and
   byte sizes, matching `public/assets/aircraft/liveries/manifest.json`.
-- `public/assets/aircraft/liveries/<id>/v1/paint-{2048,4096}.ktx2`: one complete
+- `public/assets/aircraft/liveries/<id>/v<revision>/paint-{2048,4096}.ktx2`: one complete
   opaque colour atlas per size. Only the selected size/livery is loaded.
 - `public/assets/aircraft/basis/three-0.187.0/`: pinned, self-hosted decoder.
 - The older `skyline-320.glb` is retained for existing sessions and baseline
@@ -62,6 +62,29 @@ that exact layout; it does not unwrap or repack the model. The labelled
 - Glass, lamps, tyres, bare metal and mechanical parts retain separate materials.
 - Airline titles, registration, cheatlines and tail motifs are painted into the
   atlas, rather than built from lettering/logo meshes. No runtime font is needed.
+
+### Cloudline A320 sample
+
+New Yunji flights use paint v2 with the same model v1 and sharklets.
+Recorded v1 identities still use the original atlas. US1549 pins N106US v1
+and fences. Generate only the new paint with
+`python3 ops/build-aircraft-liveries.py --yunji-v2 --toktx /path/to/toktx`.
+The versioned manifest describes the runtime KTX2 files. Both PNG sizes
+are rendered from the same SVG in `liveries/yunji/v2/`.
+
+The fixed outlines in `public/assets/brand/cloudline_air_horizontal.svg`
+and `public/assets/brand/cloudline_air_icon.svg` come from
+`379e2177bbdcf88f3304348ba4438edf1f258fe9`. The title compensates for
+angular projection above the 1.74 m window tops and 1.97 m overwing exits.
+Place it aft of the forward door, with YJ-320 ahead of the rear door.
+Project both labels forwards in each island. Reverse only the curved bands.
+The fin uses a white lower wave on navy. Engine bands reflect about the
+top centreline with solid navy at the wrap. Recalculate these projections
+from the target UV contract before using the artwork on another aircraft.
+
+Open `aircraft-review.html?model=a320` for synced v1/v2 views and original
+PNG links. For menu checks on a stable QA build, use
+`node ops/check-aircraft-livery-ui.mjs <url> --covers`.
 
 `ops/build-aircraft-liveries.py` authors the original YUNJI AIR appearance and a
 period-inspired N106US paint reproduction. Historical colours and insignia are

@@ -55,3 +55,34 @@ for(const[id,probes]of Object.entries({
   for(const[lon,lat,expected]of probes){const p=a.project(lon,lat),hit=new THREE.Raycaster(new THREE.Vector3(p.x,10000,p.z),new THREE.Vector3(0,-1,0)).intersectObjects(waters)[0];assert.equal(seaAt(id,p.x,p.z),expected,`${lon},${lat}`);assert.equal(!!hit,expected,`water triangles ${lon},${lat}`);if(expected){assert(Math.abs(hit.point.y+a.elevationM-.15)<.01);assert.equal(surfaceHeight(p.x,p.z,id),-a.elevationM);}}
  }finally{globalThis.document=prior;const geometries=new Set(),materials=new Set();scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)materials.add(o.material);});for(const g of geometries)g.dispose();for(const m of materials){m.map?.dispose();m.dispose();}}
 });
+
+test('scenery loaders and airport models follow the recorded frame across runway variants and events',async()=>{
+ const models=await import('../src/airports/airport-models.js');
+ const {runwayOptions}=await import('../src/airports/registry.js');
+ const {layoutIdentity}=await import('../src/airports/hongkong-layouts.js');
+ const loaders={daxing:'Daxing',xiaoshan:'Xiaoshan',changi:'Changi',kansai:'Kansai',lax:'Lax',jfk:'Jfk',lga:'Jfk',shuangliu:'Shuangliu',hongqiao:'Shanghai',pudong:'Shanghai',hongkong:'Hongkong'};
+ for(const {id,scenery} of AIRPORTS){
+  assert.equal((await scenery.cityLoader()).name,'load'+loaders[id]+'City');
+  assert.equal(typeof models[scenery.airportModel],'function');
+  assert.equal(scenery.shadows,true);
+  assert.equal(!!scenery.logarithmicDepthBuffer,['hongqiao','pudong'].includes(id));
+  assert.equal(!!scenery.newYorkBridge,['jfk','lga'].includes(id));
+  for(const end of runwayOptions(id))assert.equal(airportOf(id+'@'+end.id).scenery,scenery);
+ }
+ for(const [id,source,terrain] of [['lga','lga-source','jfk'],['hongqiao','hongqiao-source','pudong']]){
+  const a=airportOf(id);
+  assert.equal(a.sceneryAirportId,source);
+  assert.equal(airportOf(source).terrainFrameId,terrain);
+  assert.equal(airportOf(source).scenery.cityLoader,a.scenery.cityLoader);
+ }
+ for(const id of ['hongkong-2010-v1','hongkong-2010-legacy-v1','hongkong-legacy-v1','hongkong-legacy-v2']){
+  const a=airportOf(id),airportId=a.recordedFrameId||a.id;
+  const restored=airportOf({airportId,airportLayout:{...layoutIdentity(a),runwayFrame:airportId}});
+  assert.equal(restored,a);
+  assert.equal(restored.scenery,airportOf('hongkong').scenery);
+ }
+ const hudson=airportOf('us1549').scenery;
+ assert.equal((await hudson.cityLoader()).name,'loadHistoricalCity');
+ assert(hudson.shadows&&!hudson.newYorkBridge&&hudson.historicalEffects);
+ for(const id of ['af447','training'])assert.equal(airportOf(id).scenery.cityLoader,undefined);
+});

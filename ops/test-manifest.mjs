@@ -166,6 +166,10 @@ export const testFiles = [
     "domain": "scenery"
   },
   {
+    "file": "game/tests/environment-renderer.test.mjs",
+    "domain": "scenery"
+  },
+  {
     "file": "game/tests/world-airports.test.mjs",
     "domain": "scenery"
   },

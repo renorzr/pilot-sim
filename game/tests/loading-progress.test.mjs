@@ -53,3 +53,38 @@ test('model progress accounts for all prepared variants and finishes before read
 test('all loading phases, byte/count feedback and accessible progress names have English translations',()=>{
  for(const s of[...Object.values(LOADING_STAGES),'机场数据加载进度','正在载入，请稍候…','已准备 24 / 150 个模型'])assert(!/\p{Script=Han}/u.test(t(s,'en')),s);
 });
+
+test('a failed city load releases both decoded and late imagery without mounting a layer',async t=>{
+ const {loadMappedCity}=await import('../src/airports/mapped-city-world.js');
+ const image={path:'test-image',bytes:1,sha256:'image'};
+ t.mock.method(globalThis,'fetch',async path=>path.endsWith('imagery.json')
+  ?Response.json({overview:image,regional:image,tiles:[]})
+  :new Response('x'));
+ const scene=new THREE.Scene();
+ const requests=[],started=Promise.withResolvers();
+ t.mock.method(THREE.TextureLoader.prototype,'loadAsync',()=>{
+  const pending=Promise.withResolvers();
+  requests.push(pending);
+  if(requests.length%2===0)started.resolve();
+  return pending.promise;
+ });
+ const load=()=>loadMappedCity({scene,airport:{id:'test'},imageryManifestPath:'imagery.json'});
+ const first=load();
+ await started.promise;
+ const texture=new THREE.Texture(),late=new THREE.Texture();
+ let disposed=0;
+ for(const item of [texture,late])item.addEventListener('dispose',()=>disposed++);
+ requests[0].resolve(texture);
+ requests[1].reject(Error('image unavailable'));
+ await assert.rejects(first,/image unavailable/);
+ assert.equal(disposed,1);
+ const second=load();
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(requests.length,4);
+ requests[2].reject(Error('cancelled'));
+ await assert.rejects(second,/cancelled/);
+ requests[3].resolve(late);
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(disposed,2);
+ assert.equal(scene.children.length,0);
+});

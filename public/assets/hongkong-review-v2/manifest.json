@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "capturedAt": "2026-12-13T03:40:27.916Z",
-  "sourceCommit": "a46a32f702d866f70bd6e10948ca34db234ebe57",
-  "architectureGenerator": "hk-architecture/2.4.0",
+  "capturedAt": "2026-12-15T02:04:16.326Z",
+  "sourceCommit": "c4fc8eb166044ab3a3d8124cb179a379b7638773",
+  "architectureGenerator": "hk-architecture/2.5.1",
   "scenes": [
     {
       "layoutId": "vhhh/2010-v2",
@@ -49,8 +49,8 @@
         "fov": 42,
         "far": 30000
       },
-      "bytes": 693243,
-      "sha256": "69440d2f415419a967cc41ccc9bd20b240a7b03565b3f1c45d2f84eeba4ca900"
+      "bytes": 690476,
+      "sha256": "0484a2d1a88a50601049e13b56e728796b10a4acd4dfe6bbb268512566e203da"
     },
     {
       "file": "modern-terminal.png",
@@ -75,8 +75,8 @@
         "fov": 42,
         "far": 30000
       },
-      "bytes": 674891,
-      "sha256": "27063169dafdbfc6817d97568fabe2e77728b281980eb8a0a302b391c05e8a9f"
+      "bytes": 675482,
+      "sha256": "0750f674becfb121013b05986210c28128d7d574f0a902f8203a6aa665caf35e"
     },
     {
       "file": "modern-gate.png",
@@ -101,8 +101,8 @@
         "fov": 42,
         "far": 30000
       },
-      "bytes": 290327,
-      "sha256": "a6a72d017d93d75a1fa34c29566fbaa0818bb983564d0ba9f193022267cc48da"
+      "bytes": 290684,
+      "sha256": "4bfd0c91bd0995cea8520c15d9b73e4cac36419b9e52292479260043b0bcb6b5"
     },
     {
       "file": "modern-satellite.png",
@@ -127,8 +127,8 @@
         "fov": 42,
         "far": 30000
       },
-      "bytes": 435268,
-      "sha256": "28e01ebf9434b1e5e65c76e77aa2b123d745ef4bf5e98ad4b54fb88bd87601db"
+      "bytes": 450260,
+      "sha256": "bc133187f906367b7030d5878f99c2d017712ef0d32abee740e746ce8b97c50d"
     },
     {
       "file": "modern-lantau.png",
@@ -153,8 +153,8 @@
         "fov": 42,
         "far": 30000
       },
-      "bytes": 409988,
-      "sha256": "c35e5573b3d3d05810afbadd3bf2e19e79462dfc30c5941b9b91675089a9221f"
+      "bytes": 407346,
+      "sha256": "296792b9f88cde153b30eafacc094716e7714c6dc3b319dbe27533ff424c7992"
     },
     {
       "file": "modern-lantau-unlit.png",
@@ -179,8 +179,8 @@
         "fov": 42,
         "far": 30000
       },
-      "bytes": 423574,
-      "sha256": "140be94b7e9d5d9003689fa01bb25965a4152ac693d025501522dd0a9a1f8f63"
+      "bytes": 420992,
+      "sha256": "9bacf52eef59c0e2de04afec039e9aef2397df84b5fd432b98983d4aa30eba79"
     },
     {
       "file": "modern-lantau-wireframe.png",
@@ -205,8 +205,8 @@
         "fov": 42,
         "far": 30000
       },
-      "bytes": 414513,
-      "sha256": "d269ba41eae130110586753d00dbfa9875755321295aebbe36044f189c3c37eb"
+      "bytes": 411984,
+      "sha256": "0d2123d81ab959e2c8d3c071c144339546ca8aed7ea9581f807b4773a52f6510"
     },
     {
       "file": "modern-east.png",
@@ -231,8 +231,8 @@
         "fov": 42,
         "far": 30000
       },
-      "bytes": 422160,
-      "sha256": "75fb13e5e4db5cb4b3b5b3439716975535ea658b844f5391871906d3b8e3beda"
+      "bytes": 419409,
+      "sha256": "927d3f9c67bb17366257d0190c0ee902c15df410f427164a0f0d7d3e1dce6c22"
     },
     {
       "file": "modern-west.png",
@@ -257,8 +257,8 @@
         "fov": 42,
         "far": 30000
       },
-      "bytes": 337236,
-      "sha256": "aab01329019051ab3914d249f79fb99805e137db656de6b966a107702ebf7843"
+      "bytes": 334276,
+      "sha256": "75eafb0cb81caac7580b04fb5d3b5ec6e1c2e8c779ec9ec1709cef34ac3b4d1a"
     },
     {
       "file": "2010-overview.png",
@@ -283,8 +283,8 @@
         "fov": 42,
         "far": 30000
       },
-      "bytes": 436122,
-      "sha256": "e69d5d242c97186ad7893b77fe2e7a8c5c386e65f040f54dcfb0f444004c131d"
+      "bytes": 433849,
+      "sha256": "7fd0ad26896f62571053aaadaa08bee64445ae0aacae9b51be1f9da7d63dc112"
     },
     {
       "file": "2010-terminal.png",
@@ -309,8 +309,8 @@
         "fov": 42,
         "far": 30000
       },
-      "bytes": 470137,
-      "sha256": "122ad856b72ed9933a8ab2fc24fbf493f9ebda2929ef3874fbea85a26983f30c"
+      "bytes": 477472,
+      "sha256": "15fc2cb609bfb6705f52830af3e8cbd9aac323271a4e06ffc2962f87ae405ccb"
     },
     {
       "file": "2010-gate.png",
@@ -335,8 +335,8 @@
         "fov": 42,
         "far": 30000
       },
-      "bytes": 209590,
-      "sha256": "85a31be30c572396a9f76e9c9c84509c3dc80608d3eee5a848b0d56db334c819"
+      "bytes": 235579,
+      "sha256": "37298f62b9eeed340352ac02f1efc8d4a0e533e3f3baf37476100af7a730b7c7"
     },
     {
       "file": "2010-satellite.png",
@@ -361,8 +361,8 @@
         "fov": 42,
         "far": 30000
       },
-      "bytes": 327641,
-      "sha256": "13d6d3c9c5c96e73306f73ce54d4e3d8b3a74b6e9db0cac438795c2141ef313b"
+      "bytes": 354256,
+      "sha256": "32e23c47707c2b9c6750987484f7861b32558a24e2c09933b9beecac8090d179"
     },
     {
       "file": "2010-lantau.png",
@@ -387,8 +387,8 @@
         "fov": 42,
         "far": 30000
       },
-      "bytes": 292863,
-      "sha256": "1d0020a43ef54452f9fc34f85dac079491818c82dba01dac5dc5277af2f454d1"
+      "bytes": 289950,
+      "sha256": "0b79f19eed0b01316fa7ffbe3db3d5e8964646b80b861ea47b95b538f4457c43"
     },
     {
       "file": "2010-lantau-unlit.png",
@@ -413,8 +413,8 @@
         "fov": 42,
         "far": 30000
       },
-      "bytes": 259593,
-      "sha256": "abfad8cd070facc6f8a4e6b7a50e6404ace64eeb3e782ccaea6b3a01bce88bef"
+      "bytes": 256771,
+      "sha256": "d0f247da5f4685076610876bcca7ebdcfa8465b59893391b5926f583ca376d3a"
     },
     {
       "file": "2010-lantau-wireframe.png",
@@ -439,8 +439,8 @@
         "fov": 42,
         "far": 30000
       },
-      "bytes": 414655,
-      "sha256": "7439655de653f01f93af65c2ac8f0ec3cd3ec3716dd2b7bf8be85f567eebf674"
+      "bytes": 411944,
+      "sha256": "a39f1f31f2ecfa0cb3ae967fde3e7c88bf620b21b63ea3c8fc17f2e57095cc05"
     },
     {
       "file": "2010-east.png",
@@ -465,8 +465,8 @@
         "fov": 42,
         "far": 30000
       },
-      "bytes": 306343,
-      "sha256": "27fb6964bb475d83f64f32f3d2b1dc587fcf01034dba527472c19baf29053490"
+      "bytes": 303291,
+      "sha256": "63dc5be0e9213b6ab96e51ba8b25f1b9d1fca178283b565d88658b73fa1ca4c0"
     },
     {
       "file": "2010-west.png",
@@ -491,8 +491,8 @@
         "fov": 42,
         "far": 30000
       },
-      "bytes": 241605,
-      "sha256": "a452adaf61a2f80072db52bcbd24692ecd8b76cb024f9bc49451d10d050a8da0"
+      "bytes": 238577,
+      "sha256": "3f51a72a55cf2db5b2c090ed198c107a3faab654f1450e296361d29d0f097a81"
     },
     {
       "file": "modern-v1-terminal.png",
@@ -517,8 +517,8 @@
         "fov": 42,
         "far": 30000
       },
-      "bytes": 615480,
-      "sha256": "934479eb6b860dba6c586091b8ba0e451c2035412b4b787f905e2f42e7b5508f"
+      "bytes": 612434,
+      "sha256": "03053394a9751ec0b96731e4c03426fe4d2d0673dc014ca7726e0d7a90b47808"
     },
     {
       "file": "2010-v1-terminal.png",
@@ -543,8 +543,8 @@
         "fov": 42,
         "far": 30000
       },
-      "bytes": 440803,
-      "sha256": "ded39750e4427fdc2befc06c25fa4f215918875db00fa30a2bdb40072a7458a2"
+      "bytes": 437390,
+      "sha256": "a76d65ae42a71349d0f285febd4d8e8bbca2fc3dbe997b74deddcda17db5f511"
     }
   ]
 }

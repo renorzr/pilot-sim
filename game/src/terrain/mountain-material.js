@@ -54,8 +54,8 @@ export function configureMountainMaterial(material,{airport,textureLoader,sun}={
  const uniforms={mountainGround:{value:placeholder},mountainGroundReady:{value:0},mountainElevation:{value:airport.elevationM},mountainGeo:{value:new THREE.Vector4(a.longitude,a.latitude,imagery.bounds[1],imagery.bounds[3]-imagery.bounds[1])},mountainProjection:{value:new THREE.Vector4(Math.cos(angle)/east,-Math.sin(angle)/east,-Math.sin(angle)/north,-Math.cos(angle)/north)}};
  const heights=createMountainHeightTexture();uniforms.mountainHeights={value:heights};uniforms.mountainSun={value:new THREE.Vector3(-5000,3500,5000).normalize()};
  material.userData.updateMountainSun=()=>{if(sun)uniforms.mountainSun.value.copy(sun.position).sub(sun.target.position).normalize();};
- let texture;
- if(textureLoader){texture=textureLoader.load(siteUrl(imagery.path)+'?v='+imagery.sha256.slice(0,16),()=>{uniforms.mountainGround.value=texture;uniforms.mountainGroundReady.value=1;});texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=4;}
+ let texture,disposed=false;
+ if(textureLoader){texture=textureLoader.load(siteUrl(imagery.path)+'?v='+imagery.sha256.slice(0,16),()=>{if(disposed)return;uniforms.mountainGround.value=texture;uniforms.mountainGroundReady.value=1;});texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=4;}
  material.userData.mountainImagery={path:imagery.path,sha256:imagery.sha256,bounds:imagery.bounds};
  material.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,uniforms);
@@ -79,6 +79,6 @@ export function configureMountainMaterial(material,{airport,textureLoader,sun}={
   `);
  };
  material.customProgramCacheKey=()=> 'sichuan-snow-rock-v3-'+imagery.sha256.slice(0,12);
- material.addEventListener('dispose',()=>{placeholder.dispose();heights.dispose();texture?.dispose();});
+ material.addEventListener('dispose',()=>{if(disposed)return;disposed=true;placeholder.dispose();heights.dispose();texture?.dispose();});
  return material;
 }

@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "review:hongkong": "node ../ops/build-hongkong-review-preview.mjs",
     "dev": "vite",
     "build": "node ../ops/run-checks.mjs build",
     "preview": "vite preview",

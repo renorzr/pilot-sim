@@ -1,0 +1,23 @@
+import {createHash} from 'node:crypto';
+import {readFileSync,readdirSync} from 'node:fs';
+import {join} from 'node:path';
+
+export const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
+
+// Use source bytes, not Git HEAD or Vite chunk names. Compiled layouts also
+// carry the manifest digests checked by the runtime resource loader.
+export function sceneFingerprint(root){
+ const files=['game/hongkong-review.html','game/package-lock.json',
+  ...['urls','missions/ground','missions/taxi-in','regions/scenery-frame','regions/water-world',
+   'terrain/heightfield','terrain/mountain-surface','terrain/mountain-material',
+   'airports/registry','airports/real-airport-world','airports/convex-obstacle',
+   'airports/city-cached-assets','airports/city-persistent-cache','airports/water-surfaces',
+   'airports/polygon-mask'].map(name=>'game/src/'+name+'.js')];
+ for(const [dir,pattern] of [
+  ['game/src/airports',/^(hongkong-|ground-|runway-).*\.js$/],
+  ['game/src/airports/data',/^hongkong-.*\.json$/],
+  ['ops/assets/hongkong/layouts',/\.json$/],
+  ['ops/assets/hongkong/resources',/\.(json|webp|gz)$/]
+ ])for(const name of readdirSync(join(root,dir)))if(pattern.test(name))files.push(dir+'/'+name);
+ return sha256(JSON.stringify(files.sort().map(file=>[file,sha256(readFileSync(join(root,file)))])));
+}

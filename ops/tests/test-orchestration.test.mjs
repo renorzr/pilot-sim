@@ -151,6 +151,9 @@ test('impact mode never escalates mixed or uncertain changes into a release',asy
  const hk=['hongkong-layouts','hongkong-scenery','city-persistent-cache','hongkong-flight'].map(f=>'game/tests/'+f+'.test.mjs');
  assert.deepEqual(focusedFiles('game/src/airports/hongkong-buildings.js',hk),hk);
  assert.equal(focusedFiles('game/src/airports/hongkong-buildings.js',[]),null);
+ const gallery=await selectImpact(root,{paths:['public/assets/hongkong-review-current/modern-gate.png','ops/lib/hongkong-gallery.mjs']});
+ assert.deepEqual(gallery.checks,['ops/check-hongkong-gallery.mjs']);
+ assert.deepEqual(gallery.files,[]);
  const docs=await selectImpact(root,{paths:['docs/TESTING.md']});
  assert.deepEqual(docs.files,[]);
  const selected=await selectImpact(root,{paths:['ops/run-checks.mjs','docs/TESTING.md','game/tests/urls.test.mjs']});

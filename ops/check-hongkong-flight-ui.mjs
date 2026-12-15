@@ -10,6 +10,9 @@ import {connect} from './cdp.mjs';import {chooseAirportPractice,chooseMapAirport
 import {pilotInput} from '../game/tests/pilot.mjs';import {groundPilot} from '../game/tests/ground-pilot.mjs';import {groundRoute} from '../game/src/missions/ground.js';
 const taxiSample=process.argv[4]==='--taxi-sample';
 const resumeTarget=taxiSample?null:process.argv[4]||null;
+// Explicit bounded visual checks. The default still requires a cleared flight.
+const segment=taxiSample?'taxi':process.env.PILOT_HK_SEGMENT;
+if(segment)assert(['taxi','departure','approach'].includes(segment));
 const previousOutput = resumeTarget ? await previousEvidenceDirectory(resumeRun, 'hongkong') : null;
 const levelId=process.argv[3]||'hongkong-landing';
 assert(['hongkong-landing','hongkong-takeoff'].includes(levelId),'Choose hongkong-landing or hongkong-takeoff');
@@ -78,10 +81,16 @@ try{
   const observations=[];for(let i=b.events.length-1;i>=0;i--)if(b.events[i].method==='Runtime.bindingCalled'&&b.events[i].params.name==='hongkongQAObserve')observations.unshift(b.events.splice(i,1)[0]);
   if(!observations.length){await pause(15);continue;}
   const s=JSON.parse(observations.at(-1).params.payload);if(s.result){report.final=s;break;}if(!s.playing)continue;
-  if(taxiSample&&s.ground?.stage==='taxi'){
-   report.taxiStart??={x:s.x,z:s.z};
-   report.taxiMetres=Math.hypot(s.x-report.taxiStart.x,s.z-report.taxiStart.z);
-   if(report.taxiMetres>=25){report.final=s;break;}
+  if(segment){
+   if(segment==='departure'&&s.ground?.stage==='taxi'&&!report.taxiCut){
+    if(pointerDown){await b.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});pointerDown=fastDown=false;}
+    await click('.skip-taxi');report.taxiCut=true;continue;
+   }
+   if(segment==='taxi'&&s.ground?.stage==='taxi')report.taxiStart??={x:s.x,z:s.z};
+   const moved=report.taxiStart&&Math.hypot(s.x-report.taxiStart.x,s.z-report.taxiStart.z);
+   if(segment==='taxi'&&moved>25||segment==='approach'&&s.airborne&&s.time>2||segment==='departure'&&s.airborne&&s.y>60){
+    report.segment={segment,moved};report.final=s;await tap('KeyP','p');break;
+   }
   }
   const copy=structuredClone(s),input=groundPilot(copy,{skip:false})??pilotInput(copy,{skip:false}),ground=s.ground&&!s.ground.takeoffCleared&&!s.airborne;
   // Slow software rendering needs a longer sight line on the actual straight
@@ -131,10 +140,15 @@ try{
   if(stage!==previousStage||Date.now()-lastLog>1000){const sample={wallSeconds:(Date.now()-started)/1000,time:s.time,x:s.x,y:s.y,z:s.z,yaw:s.yaw,pitch:s.pitch,roll:s.roll,speed:s.airData.groundSpeed,stage,flaps:s.flaps,gear:s.gear,throttle:s.throttle,control:{pitch,roll,wantFast:fastDown,actualRoll:s.stickRoll,actualSteering:s.ground?.steering},rate:s.timeScale,gates:s.gates,pendingInputAcks:pending.size};report.samples.push(sample);console.log(JSON.stringify(sample));previousStage=stage;lastLog=Date.now();await writeFile(`${output}/${levelId}-browser-flight.json`,JSON.stringify(report,null,2));}
  }
  await b.evaluate('window.hongkongQAObserving=false');send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});for(const code of [...held])key(code,false);await Promise.allSettled([...pending]);
- if(taxiSample){
-  assert(report.taxiMetres>=25&&!report.final.impact&&!report.final.ground.skipped);
-  assert.equal(report.final.airportLayout.layoutId,'vhhh/modern-v2');
-  console.log('N24 taxi sample (m)',report.taxiMetres);
+ if(segment){
+  assert(report.segment&&!report.final.impact&&!report.final.result,JSON.stringify(report.samples.at(-1)));
+  if(segment==='taxi'){
+   report.taxiMetres=report.segment.moved;
+   assert(report.taxiMetres>=25&&!report.final.ground.skipped);
+   assert.equal(report.final.airportLayout.layoutId,'vhhh/modern-v3');
+  }
+  await b.screenshot(`${output}/${segment}-external.png`);
+  console.log('External segment passed',report.segment);
  }else{
  assert(report.final?.result?.levelCleared,JSON.stringify({result:report.final?.result,impact:report.final?.impact,last:report.samples.at(-1)}));assert(!report.final.impact);
  if(report.final.mode==='landing'){assert(report.final.landed&&report.final.touchdown);assert(report.final.gates.length===2&&report.final.gates.every(g=>g.passed&&!g.preset));}else{assert(report.final.ground?.heldShort&&report.final.ground.lineupComplete&&report.final.ground.takeoffCleared);assert(!report.final.ground.skipped);}

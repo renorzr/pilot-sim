@@ -3,7 +3,8 @@ import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUt
 import {siteUrl} from '../urls.js';
 import {sceneryFrame} from '../regions/scenery-frame.js';
 import {airportOf} from './registry.js';
-import {hongkongBuildings} from './hongkong-buildings.js';
+import {neighborhoodBlocks} from './hongkong-blocks.js';
+import {hongkongBuildings,neighborhoodHash} from './hongkong-buildings.js';
 import {HONGKONG_ARCHITECTURE_VERSION,hongkongMaterialColor} from './hongkong-architecture.js';
 import {decodeHongkongTerrain,withHongkongCoastSkirts} from './hongkong-terrain.js';
 import {createCityPersistentCache,cityCacheNamespaces} from './city-persistent-cache.js';
@@ -46,15 +47,14 @@ export async function loadHongkongCity({scene,terrain,airport,camera,isCurrent=(
  onProgress({stage:'models',fraction:.8});check();terrain.geometry.dispose();terrain.geometry=geometry;terrain.material.map=texture;terrain.material.vertexColors=false;terrain.material.color.set('#ffffff');terrain.material.needsUpdate=true;
  timings.decodeAndModelMs=performance.now()-decodeAt;
  const root=new THREE.Group();root.name=airport.data.layoutId;scene.add(root);const material=new THREE.MeshStandardMaterial({color:'#c5c8c6',vertexColors:true,roughness:.84});
- // Core silhouettes are always resident, so one compatible batch preserves every
- // face and shadow while reducing both colour and shadow-pass submissions.
- // Detail keeps its original 2km cells and 3.5km visibility distance. Cache keys
- // include the actual span to reject derived arrays from different partitions.
- const tiles=new Map();for(const object of hongkongBuildings(airport.id))for(const detail of object.parts?.some(p=>p.detail)?[false,true]:[false]){const span=detail?2000:'resident',key=detail?Math.floor(object.cx/span)+':'+Math.floor(object.cz/span)+'/detail':'resident-core';if(!tiles.has(key))tiles.set(key,{key,detail,span,objects:[],cx:detail?Math.floor(object.cx/span)*span+span/2:0,cz:detail?Math.floor(object.cz/span)*span+span/2:0,mesh:null});tiles.get(key).objects.push(object);}
+ const buildings=hongkongBuildings(airport.id),version=neighborhoodHash(airport);
+ const streamed=o=>version!=='legacy'&&!o.parts&&!o.terminal;
+ const blocks=neighborhoodBlocks(buildings.filter(streamed),root,onChange);
+ const tiles=new Map();for(const object of buildings.filter(o=>!streamed(o)))for(const detail of object.parts?.some(p=>p.detail)?[false,true]:[false]){const span=detail?2000:'resident',key=detail?Math.floor(object.cx/span)+':'+Math.floor(object.cz/span)+'/detail':'resident-core';if(!tiles.has(key))tiles.set(key,{key,detail,span,objects:[],cx:detail?Math.floor(object.cx/span)*span+span/2:0,cz:detail?Math.floor(object.cz/span)*span+span/2:0,mesh:null});tiles.get(key).objects.push(object);}
  let disposed=false,active=false,pending=Promise.resolve(),built=0,restored=0,modelBytes=0;
  const alive=()=>!disposed&&!stale();
  async function build(tile){
-  const key='building-tile/v3/'+HONGKONG_ARCHITECTURE_VERSION+'/'+tile.span+'/'+tile.key,record=await cache.get(namespace.models,key);let arrays=record?.arrays;
+  const key='building-tile/v4/'+version+'/'+HONGKONG_ARCHITECTURE_VERSION+'/'+tile.span+'/'+tile.key,record=await cache.get(namespace.models,key);let arrays=record?.arrays;
   const valid=a=>a?.position instanceof Float32Array&&a?.normal instanceof Float32Array&&a?.color instanceof Float32Array&&a.position.length===a.normal.length&&a.position.length===a.color.length&&a.position.length%9===0&&a.position.every(Number.isFinite)&&a.normal.every(Number.isFinite)&&a.color.every(Number.isFinite);
   // Check a separate digest before accepting restored derived geometry.
   if(valid(arrays)){if(record.format!==3||record.generator!==HONGKONG_ARCHITECTURE_VERSION||record.sha256!==await modelHash(arrays))arrays=null;}else arrays=null;
@@ -73,18 +73,20 @@ export async function loadHongkongCity({scene,terrain,airport,camera,isCurrent=(
    g.deleteAttribute('normal');const welded=mergeVertices(g,.001);welded.computeVertexNormals();const smooth=welded.index?welded.toNonIndexed():welded;g.dispose();if(smooth!==welded)welded.dispose();g=smooth;built++;
    arrays=Object.fromEntries(['position','normal','color'].map(name=>[name,g.getAttribute(name).array]));if(alive())cache.put(namespace.models,key,{format:3,generator:HONGKONG_ARCHITECTURE_VERSION,arrays,sha256:await modelHash(arrays)});
   }
-  if(!alive()){g.dispose();return;}const mesh=new THREE.Mesh(g,material);mesh.name='hongkong-buildings/'+tile.key;mesh.castShadow=true;tile.mesh=mesh;root.add(mesh);modelBytes+=Object.values(arrays).reduce((n,a)=>n+a.byteLength,0);onChange();
+  if(!alive()){g.dispose();return;}const mesh=new THREE.Mesh(g,material);mesh.name='hongkong-buildings/'+tile.key;mesh.castShadow=true;tile.mesh=mesh;if(version==='legacy')root.add(mesh);modelBytes+=Object.values(arrays).reduce((n,a)=>n+a.byteLength,0);onChange();
  }
  function update(view=camera){
   if(!alive())return;
+  blocks.update(view.position);
   // The entire airport's roof silhouettes stay available on distant final;
   // only repeated facade detail is distance-limited. The bounded core fits the
   // same measured city budget and never becomes a row of absent terminals.
   const needed=[...tiles.values()].filter(t=>!t.detail||Math.hypot(t.cx-view.position.x,t.cz-view.position.z)<14000);
   for(const tile of tiles.values())if(tile.mesh)tile.mesh.visible=needed.includes(tile)&&(!tile.detail||Math.hypot(tile.cx-view.position.x,tile.cz-view.position.z)<3500);
+  if(version!=='legacy')blocks.setAirportMeshes(needed.filter(t=>t.mesh?.visible).map(t=>t.mesh));
   const missing=needed.filter(t=>!t.mesh&&!t.loading);for(const tile of missing)tile.loading=true;
   if(missing.length)pending=pending.then(async()=>{let done=0,lastYield=performance.now();for(let offset=0;offset<missing.length;offset+=8){if(!alive())return;await Promise.all(missing.slice(offset,offset+8).map(async tile=>{await build(tile);onProgress({stage:'models',fraction:.8+.2*(++done/missing.length),completed:done,total:missing.length});}));if(performance.now()-lastYield>16){await new Promise(resolve=>setTimeout(resolve,0));lastYield=performance.now();}}});
  }
- update(camera);await pending;check();timings.readyMs=performance.now()-started;onProgress({stage:'models',fraction:1});onChange();
- return{activate(){active=true;},deactivate(){active=false;},update,settled:()=>pending,stats:()=>({layoutId:manifest.layoutId,revision:manifest.revision,manifestHash:manifest.sha256,active,tiles:tiles.size,builtTiles:built,restoredTiles:restored,visibleTiles:[...tiles.values()].filter(t=>t.mesh?.visible).length,sourceBytes:manifest.files.reduce((n,f)=>n+f.bytes,0),sharedBytes:manifest.files.filter(f=>f.kind==='dem').reduce((n,f)=>n+f.bytes,0),gpuBytes:positions.length/3*32+(decoded.index?.length||0)*4+imageRecord.width*imageRecord.height*4*4/3+modelBytes,coastSkirtTriangles:decoded.coastSkirtTriangles||0,timings,cache:cache.stats()}),dispose(){disposed=true;controller.abort();root.removeFromParent();for(const tile of tiles.values())tile.mesh?.geometry.dispose();material.dispose();texture.image?.close?.();texture.dispose();}};
+ update(camera);await pending;check();update(camera);await blocks.settled();check();timings.readyMs=performance.now()-started;onProgress({stage:'models',fraction:1});onChange();
+ return{activate(){active=true;},deactivate(){active=false;},update,settled:()=>Promise.all([pending,blocks.settled()]),stats:()=>({neighborhoodHash:version,blocks:blocks.stats(),layoutId:manifest.layoutId,revision:manifest.revision,manifestHash:manifest.sha256,active,tiles:tiles.size,builtTiles:built,restoredTiles:restored,visibleTiles:[...tiles.values()].filter(t=>t.mesh?.visible).length,sourceBytes:manifest.files.reduce((n,f)=>n+f.bytes,0),sharedBytes:manifest.files.filter(f=>f.kind==='dem').reduce((n,f)=>n+f.bytes,0),gpuBytes:positions.length/3*32+(decoded.index?.length||0)*4+imageRecord.width*imageRecord.height*4*4/3+(version==='legacy'?modelBytes:0)+blocks.stats().bytes,coastSkirtTriangles:decoded.coastSkirtTriangles||0,timings,cache:cache.stats()}),dispose(){disposed=true;blocks.dispose();controller.abort();root.removeFromParent();for(const tile of tiles.values())tile.mesh?.geometry.dispose();material.dispose();texture.image?.close?.();texture.dispose();}};
 }

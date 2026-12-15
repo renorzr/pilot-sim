@@ -38,7 +38,7 @@ export async function selectImpact(root,{base,files,paths}={}){
  const selected=new Set(),checks=new Set(),other=[];
  for(const path of paths){
   if(/^(?:docs\/.*\.(?:md|png|webp|jpg)|[^/]+\.md)$/.test(path))continue;
-  if(/^public\/assets\/hongkong-review-v\d+\/|^ops\/(?:build|check)-hongkong-gallery\.mjs$/.test(path)&&flightChecks.includes('ops/check-hongkong-gallery.mjs')){
+  if(/^public\/assets\/hongkong-review-(?:v\d+|current)\/|^ops\/(?:(?:build|check)-hongkong-gallery|lib\/hongkong-(?:gallery|fingerprint))\.mjs$/.test(path)&&flightChecks.includes('ops/check-hongkong-gallery.mjs')){
    checks.add('ops/check-hongkong-gallery.mjs');continue;
   }
   if(/^ops\/qa\/(?:run\.mjs|policy\.json)$/.test(path)){

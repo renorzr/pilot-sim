@@ -1,4 +1,5 @@
 import argparse, asyncio, array, hashlib, json, math, pathlib, subprocess
+from radio_pronunciation import reading
 import edge_tts
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 PROFILES={
@@ -28,16 +29,16 @@ def make_script(stand,runway):
  'final':[['pilot',f'肯尼迪塔台，云际三二零，{rz}五边。'],['tower',f'云际三二零，跑道{rz}，可以着陆。']],
  }
  en={
- 'preparation':[['pilot',f'Kennedy Ground, Skyline three two zero, stand {se}. Request pushback and start.'],['tower','Skyline three two zero, pushback and start approved. Report when ready.']],
- 'taxi':[['tower',f'Skyline three two zero, taxi via the marked route. Hold short of runway {re}.'],['pilot',f'Taxi via the marked route. Hold short of {re}, Skyline three two zero.']],
- 'holding':[['pilot',f'Skyline three two zero, stopped at the holding point, runway {re}.'],['tower','Skyline three two zero, contact Tower. Continue holding short.']],
- 'lineup':[['tower',f'Skyline three two zero, runway {re}, line up and wait.'],['pilot',f'{re.capitalize()}, line up and wait, Skyline three two zero.']],
- 'ground-speed':[['tower','Skyline three two zero, taxi speed excessive. Reduce speed.'],['pilot','Reducing taxi speed, Skyline three two zero.']],
- 'ground-stop':[['tower','Skyline three two zero, not cleared to enter the runway. Stop immediately.'],['pilot','Stopping immediately, Skyline three two zero.']],
- 'takeoff':[['tower',f'Skyline three two zero, Kennedy Tower. Runway {re}, cleared for takeoff.'],['pilot',f'Runway {re}, cleared for takeoff, Skyline three two zero.']],
- 'approach':[['pilot',f'Kennedy Tower, Skyline three two zero, approaching runway {re}.'],['tower',f'Skyline three two zero, Kennedy Tower. Continue approach runway {re}. Check speed and configuration.']],
- 'reapproach':[['tower',f'Skyline three two zero, turn left following navigation for another approach, runway {re}.'],['pilot',f'Left turn for another approach, runway {re}, Skyline three two zero.']],
- 'final':[['pilot',f'Kennedy Tower, Skyline three two zero, final runway {re}.'],['tower',f'Skyline three two zero, runway {re}, cleared to land.']],
+ 'preparation':[['pilot',f'Kennedy Ground, Cloudline three two zero, stand {se}. Request pushback and start.'],['tower','Cloudline three two zero, pushback and start approved. Report when ready.']],
+ 'taxi':[['tower',f'Cloudline three two zero, taxi via the marked route. Hold short of runway {re}.'],['pilot',f'Taxi via the marked route. Hold short of {re}, Cloudline three two zero.']],
+ 'holding':[['pilot',f'Cloudline three two zero, stopped at the holding point, runway {re}.'],['tower','Cloudline three two zero, contact Tower. Continue holding short.']],
+ 'lineup':[['tower',f'Cloudline three two zero, runway {re}, line up and wait.'],['pilot',f'{re.capitalize()}, line up and wait, Cloudline three two zero.']],
+ 'ground-speed':[['tower','Cloudline three two zero, taxi speed excessive. Reduce speed.'],['pilot','Reducing taxi speed, Cloudline three two zero.']],
+ 'ground-stop':[['tower','Cloudline three two zero, not cleared to enter the runway. Stop immediately.'],['pilot','Stopping immediately, Cloudline three two zero.']],
+ 'takeoff':[['tower',f'Cloudline three two zero, Kennedy Tower. Runway {re}, cleared for takeoff.'],['pilot',f'Runway {re}, cleared for takeoff, Cloudline three two zero.']],
+ 'approach':[['pilot',f'Kennedy Tower, Cloudline three two zero, approaching runway {re}.'],['tower',f'Cloudline three two zero, Kennedy Tower. Continue approach runway {re}. Check speed and configuration.']],
+ 'reapproach':[['tower',f'Cloudline three two zero, turn left following navigation for another approach, runway {re}.'],['pilot',f'Left turn for another approach, runway {re}, Cloudline three two zero.']],
+ 'final':[['pilot',f'Kennedy Tower, Cloudline three two zero, final runway {re}.'],['tower',f'Cloudline three two zero, runway {re}, cleared to land.']],
  }
  return zh,en
 SEM=asyncio.Semaphore(3)
@@ -46,12 +47,13 @@ async def clip(language,event,index,role,text):
   ident=f'jfk-{event}-{index}'
   folder=ROOT/'public/assets/radio'/('en' if language=='en' else '')
   folder.mkdir(parents=True,exist_ok=True);target=folder/(ident+'.mp3')
-  identity=json.dumps({'text':text,'profile':PROFILES[language][role],'filter':FILTER},ensure_ascii=False,sort_keys=True)
+  spoken,request=reading(text,language)
+  identity=json.dumps({'text':text,'role':role,'spokenText':spoken,'input':request,'profile':PROFILES[language][role],'filter':FILTER},ensure_ascii=False,sort_keys=True)
   raw=pathlib.Path('/tmp')/('pilot-ground-'+hashlib.sha256(identity.encode()).hexdigest()[:20]+'.mp3')
   if not raw.exists() or raw.stat().st_size<1000:
    for attempt in range(4):
     try:
-     await asyncio.wait_for(edge_tts.Communicate(text,**PROFILES[language][role]).save(str(raw)),40);break
+     await asyncio.wait_for(edge_tts.Communicate(request,**PROFILES[language][role]).save(str(raw)),40);break
     except Exception as e:
      if attempt==3:raise
      print('RETRY',ident,attempt,str(e),flush=True);await asyncio.sleep(attempt+1)
@@ -74,7 +76,7 @@ async def main():
  if args.partial:return
  durations={'zh':{},'en':{}}
  for language,ident,duration in results:durations[language][ident]=duration
- version=hashlib.sha256(json.dumps({'zh':zh,'en':en,'profiles':PROFILES,'filter':FILTER},ensure_ascii=False,sort_keys=True).encode()).hexdigest()[:20]
+ version=hashlib.sha256(json.dumps({'zh':zh,'en':en,'durations':durations,'profiles':PROFILES,'filter':FILTER},ensure_ascii=False,sort_keys=True).encode()).hexdigest()[:20]
  output={'zh':zh,'en':en,'durations':durations,'version':version}
  (ROOT/'game/src/comms/jfk-radio.json').write_text(json.dumps(output,ensure_ascii=False,indent=2)+'\n')
  print('PACK jfk VERSION',version,'CLIPS',len(results),flush=True)

@@ -1,5 +1,6 @@
 """Build self-hosted radio speech. Optional staging keeps live clips intact."""
 import argparse,asyncio,json,subprocess,pathlib,hashlib,shutil
+from radio_pronunciation import reading
 import edge_tts
 from qa_sources import batch_path
 root=pathlib.Path(__file__).resolve().parents[1]
@@ -55,19 +56,20 @@ async def generate(key,item):
   # Preserve the existing warning assets while invalidating dialogue when its
   # speaker, pitch or rate changes, even when the wording stays identical.
   signal=next(((prefix,unit) for prefix,unit in SIGNALS.items() if item['role']=='pilot' and item['text'].startswith(prefix)),None)
-  identity=item if item['role']=='warning' else {**item,'profile':profile}
+  spoken,request=reading(item['text'],item['lang']) if item['role']!='warning' else (item['text'],item['text'])
+  identity=item if item['role']=='warning' else {**item,'profile':profile,'spokenText':spoken,'input':request}
   if signal:identity={**identity,'signal_profile':SIGNAL_PROFILE,'signal_layout':'three-unit-tight-v3','signal_render':SIGNAL_RENDER}
   fingerprint=hashlib.sha256(json.dumps(identity,ensure_ascii=False,sort_keys=True).encode()).hexdigest()
   if not target.exists() or target.stat().st_size<1000 or manifest.get(key)!=fingerprint:
    raw=scratch/(key+'-neural.mp3')
    try:
-    body=item['text'][len(signal[0]):].strip() if signal else item['text']
+    body=request[len(signal[0]):].strip() if signal else request
     await asyncio.wait_for(edge_tts.Communicate(body,**profile).save(str(raw)),35)
     prefix_source=await signal_audio(signal[1]) if signal else None
     source=str(raw);source_type='neural'
    except Exception:
     if args.require_neural:raise
-    raw=raw.with_suffix('.wav');subprocess.run(['espeak-ng','-v','cmn' if item['lang']=='zh' else 'en-us','-s','190' if item['lang']=='zh' else '160','-w',str(raw),item['text']],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);source=str(raw);source_type='offline';prefix_source=None
+    raw=raw.with_suffix('.wav');subprocess.run(['espeak-ng','-v','cmn' if item['lang']=='zh' else 'en-us','-s','190' if item['lang']=='zh' else '160','-w',str(raw),request],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);source=str(raw);source_type='offline';prefix_source=None
    filters='highpass=f=300,lowpass=f=3300,loudnorm=I=-18:TP=-2:LRA=7'
    if prefix_source:
     # Assemble exactly THREE spoken units; PAN PAN is one unit (six PANs).

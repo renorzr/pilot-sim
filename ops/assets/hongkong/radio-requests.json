@@ -299,23 +299,30 @@
   },
   "reused": {
     "1235842d3c15538cf4e8a5be": {
-      "file": "assets/radio/phrases/v1/1235842d3c15538cf4e8a5be-3498e12c6f66.wav",
-      "sha256": "3498e12c6f666ba508610cb7655bf8ab9c4cd0f3063cd3a4eff8dc98c112d001",
+      "file": "assets/radio/runway-phrases/v1/a5d234f9bd902ff42ed68106-a4dfa73ae663.wav",
+      "sha256": "a4dfa73ae663fda1ffa1f9bd3b37f864973de4b7d9706fbb63afdc51886cc52d",
       "text": "云际三二零，",
       "language": "zh",
       "actor": "e",
       "role": "pilot",
-      "duration": 0.945,
-      "frames": 22680,
-      "bytes": 45404,
-      "peak": 0.773895263671875,
-      "rms": 0.11591655597177088,
+      "intonation": "continue",
+      "requestHash": "aa793be70d8300fffb19b82bf5152fb7b49d4db3b3da76d728264cac6d0ec49f",
+      "spokenText": "云际三两洞，",
+      "frames": 26560,
+      "bytes": 53164,
+      "duration": 1.1066666666666667,
+      "peak": 0.773529052734375,
+      "rms": 0.12115328039696022,
       "source": {
-        "file": "assets/radio/pilots/e/lga-preparation-0-clean-dabf4385bbb9b0e8.mp3",
-        "sha256": "dabf4385bbb9b0e813daef2761dede5601c173d6a9d054491f91881e71c269bd",
-        "clip": "lga-preparation-0",
-        "start": 0.9964166666666666,
-        "end": 2.022875
+        "file": "assets/radio/runway-phrases/v1/a5d234f9bd902ff42ed68106-a4dfa73ae663.wav",
+        "sha256": "a4dfa73ae663fda1ffa1f9bd3b37f864973de4b7d9706fbb63afdc51886cc52d",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "41aafb356afe4d46925ab37fbb588c79",
+        "generationMode": "directed",
+        "rawSHA256": "5cca64d390202189d35ba5cced67c47215da3b5aa1f36eb1141ca3f21027098b",
+        "start": 0,
+        "end": 1.1066666666666667
       }
     },
     "603e6b72c0eda8adfce46a73": {
@@ -359,23 +366,30 @@
       }
     },
     "acc34452d78e12f2f5cb6ef1": {
-      "file": "assets/radio/phrases/v1/acc34452d78e12f2f5cb6ef1-3959652b2d82.wav",
-      "sha256": "3959652b2d82cb9018710416ffb557f43d4b0d86e5ce02bb916ec440bb302517",
+      "file": "assets/radio/runway-phrases/v1/3bdbfc3f79e218b4d4ec63bf-0f35b29bac69.wav",
+      "sha256": "0f35b29bac69feac7dde1519fbd69529f353b284f707df102e2832932d2aaaa6",
       "text": "云际三二零，",
       "language": "zh",
       "actor": "g",
       "role": "pilot",
-      "duration": 0.915,
-      "frames": 21960,
-      "bytes": 43964,
-      "peak": 0.7554931640625,
-      "rms": 0.13978539198348494,
+      "intonation": "continue",
+      "requestHash": "951c95b02ccff90cc600d1daca0ec5fe84f219d50e4d657e3ca40a43a2a6a72d",
+      "spokenText": "云际三两洞，",
+      "frames": 31575,
+      "bytes": 63194,
+      "duration": 1.315625,
+      "peak": 0.79180908203125,
+      "rms": 0.12260063245825838,
       "source": {
-        "file": "assets/radio/pilots/g/lga-preparation-0-clean-e03a580dfe1b7079.mp3",
-        "sha256": "e03a580dfe1b707989457c10e49a7113dec293f8ee3827268685bd6e6ee33468",
-        "clip": "lga-preparation-0",
-        "start": 1.0869583333333332,
-        "end": 2.244083333333333
+        "file": "assets/radio/runway-phrases/v1/3bdbfc3f79e218b4d4ec63bf-0f35b29bac69.wav",
+        "sha256": "0f35b29bac69feac7dde1519fbd69529f353b284f707df102e2832932d2aaaa6",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "0a86f2f473514783a93b37dad673613e",
+        "generationMode": "directed",
+        "rawSHA256": "e0f44e9165bb60b45985c46a7139981fe92da21566657695f542aff889e09ee4",
+        "start": 0,
+        "end": 1.315625
       }
     },
     "2a365127cdc4c4c5562556ed": {
@@ -431,24 +445,30 @@
       }
     },
     "50b044af532cddcb6feeb618": {
-      "file": "assets/radio/phrases/v1/50b044af532cddcb6feeb618-1e9d4da1661b.wav",
-      "sha256": "1e9d4da1661b05557d729b8d0937fa2168fd0f5a6c5f7035e8c2262d842b0606",
+      "file": "assets/radio/runway-phrases/v1/ce95cc038189af7330ad1349-986a28f04559.wav",
+      "sha256": "986a28f045598aab8a91ce1dbc98aa8c33b240666ef80ff3b9ee43f409057a7a",
       "text": "云际三二零，",
       "language": "zh",
       "actor": "h",
       "role": "pilot",
-      "duration": 0.915,
-      "frames": 21960,
-      "bytes": 43964,
-      "peak": 0.623992919921875,
-      "rms": 0.13096246992748595,
+      "intonation": "continue",
+      "requestHash": "cf0b795e6b1590e776dfb1c489bd84973a856e4004ae96b131e9570849e2e2ad",
+      "spokenText": "云际三两洞，",
+      "frames": 31842,
+      "bytes": 63728,
+      "duration": 1.32675,
+      "peak": 0.79266357421875,
+      "rms": 0.10840155547970619,
       "source": {
-        "file": "assets/radio/phrases/donors/0f462bb4fc96a72bd5d654e5.wav",
-        "sha256": "0f462bb4fc96a72bd5d654e5bb45d61603d7b0253aa021009e2f69f94d8553d0",
-        "clip": "zh-lga-pilot-320",
-        "start": 1.1179583333333334,
-        "end": 2.0425,
-        "approval": "radio-phrase-audition"
+        "file": "assets/radio/runway-phrases/v1/ce95cc038189af7330ad1349-986a28f04559.wav",
+        "sha256": "986a28f045598aab8a91ce1dbc98aa8c33b240666ef80ff3b9ee43f409057a7a",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "09f2e5951ea543319af82e7d2219a92c",
+        "generationMode": "directed",
+        "rawSHA256": "fca9ebf7210186549263631f7c1b788d0b7e79984ce8991629da3ae07684d1e4",
+        "start": 0,
+        "end": 1.32675
       }
     },
     "f3b97bffb178f59cafef9f72": {
@@ -492,23 +512,30 @@
       }
     },
     "1f55f8433dea3c8290fc17d4": {
-      "file": "assets/radio/phrases/v1/1f55f8433dea3c8290fc17d4-7fceda4c7952.wav",
-      "sha256": "7fceda4c7952fecfa1dee1436e81e966f52620973662cc1aa4bc1d1e029bdad5",
+      "file": "assets/radio/runway-phrases/v1/5e53c3948a5254d1cfe43ccb-85d5a29b5a2c.wav",
+      "sha256": "85d5a29b5a2c5bdff96422ada61c152a98063337a526df07e6b31c46f65e18a9",
       "text": "云际三二零，",
       "language": "zh",
       "actor": "j",
       "role": "pilot",
-      "duration": 1.2897916666666667,
-      "frames": 30955,
-      "bytes": 61954,
-      "peak": 0.487030029296875,
-      "rms": 0.10912910323623054,
+      "intonation": "continue",
+      "requestHash": "2b4b0600176325f6066725056854ed9973d886d54e3ae190013778f4ffcc7794",
+      "spokenText": "云际三两洞，",
+      "frames": 32082,
+      "bytes": 64208,
+      "duration": 1.33675,
+      "peak": 0.5123291015625,
+      "rms": 0.12431314747261786,
       "source": {
-        "file": "assets/radio/pilots/j/lga-preparation-0-clean-ffdf97612251babb.mp3",
-        "sha256": "ffdf97612251babbc6e93988841e3115be12e53df9b9622b9d723a2516f6cac9",
-        "clip": "lga-preparation-0",
-        "start": 1.145,
-        "end": 2.4347916666666665
+        "file": "assets/radio/runway-phrases/v1/5e53c3948a5254d1cfe43ccb-85d5a29b5a2c.wav",
+        "sha256": "85d5a29b5a2c5bdff96422ada61c152a98063337a526df07e6b31c46f65e18a9",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "048222d36be842f199ec8ac71993dce4",
+        "generationMode": "directed",
+        "rawSHA256": "190ae9b78afd0da5002e22bef88d34d1c22b4a52b248d045a560b012792b9246",
+        "start": 0,
+        "end": 1.33675
       }
     },
     "5a524dfe71536b90ea5ce2ac": {
@@ -552,23 +579,30 @@
       }
     },
     "821118dc33c9193e76ece8be": {
-      "file": "assets/radio/phrases/v1/821118dc33c9193e76ece8be-0eba284e3755.wav",
-      "sha256": "0eba284e3755fd5a07aefc107ad0b4e3b1dfc8da207cd7e2b34ed15b5d2a3748",
+      "file": "assets/radio/runway-phrases/v1/84ac61002c7a1e6d0e26ae14-b19d96776c3a.wav",
+      "sha256": "b19d96776c3a9a3c9e0cb42e8864169814cc6d4c8953f4803f599e7ebd1e1983",
       "text": "云际三二零，",
       "language": "zh",
       "actor": "xiaoxiao",
       "role": "pilot",
-      "duration": 0.91,
-      "frames": 21840,
-      "bytes": 43724,
-      "peak": 0.50738525390625,
-      "rms": 0.14055520718971995,
+      "intonation": "continue",
+      "requestHash": "54cbfadfdd10d610ba72aab5d7bf7b2b6448db62d9dcf511e131ecf47d2bf7c2",
+      "spokenText": "云际三两洞，",
+      "frames": 24960,
+      "bytes": 49964,
+      "duration": 1.04,
+      "peak": 0.562774658203125,
+      "rms": 0.13994984113680348,
       "source": {
-        "file": "assets/radio/pilots/xiaoxiao/lga-preparation-0-clean-87c89a98018a8db8.mp3",
-        "sha256": "87c89a98018a8db87090f8d001b6ad7df1fe9db328e6168eb31a188876c02341",
-        "clip": "lga-preparation-0",
-        "start": 1.0597916666666667,
-        "end": 2.142916666666667
+        "file": "assets/radio/runway-phrases/v1/84ac61002c7a1e6d0e26ae14-b19d96776c3a.wav",
+        "sha256": "b19d96776c3a9a3c9e0cb42e8864169814cc6d4c8953f4803f599e7ebd1e1983",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "edge-tts",
+        "referenceId": "zh-CN-XiaoxiaoNeural",
+        "generationMode": "directed",
+        "rawSHA256": "d3e35233cf385858e8b16cd12744ee69d7e0a62492c04b6d5a83884e83318a5e",
+        "start": 0,
+        "end": 1.04
       }
     },
     "05fab42f0097eefe59599bf0": {
@@ -624,24 +658,30 @@
       }
     },
     "438816cade29ee9ac9415924": {
-      "file": "assets/radio/phrases/v1/438816cade29ee9ac9415924-fa75356ed0b2.wav",
-      "sha256": "fa75356ed0b243dffff6d1203e4d32186a6c6e256b779d0dcab28fff0393264c",
+      "file": "assets/radio/runway-phrases/v1/fbc6b7239664f6ccc69554ac-cec9de54a3a9.wav",
+      "sha256": "cec9de54a3a927b5d822d0d587ac49fa95d2a5880c912affb6c2b7b8cd5cdd7b",
       "text": "云际三二零，",
       "language": "zh",
       "actor": "e",
       "role": "tower",
-      "duration": 0.925,
-      "frames": 22200,
-      "bytes": 44444,
-      "peak": 0.795196533203125,
-      "rms": 0.14239933773709187,
+      "intonation": "continue",
+      "requestHash": "5acb0462efa9faecf2b62f869dc2b1568cfda4cb94d14feb209e9c33a674b550",
+      "spokenText": "云际三两洞，",
+      "frames": 23932,
+      "bytes": 47908,
+      "duration": 0.9971666666666666,
+      "peak": 0.789031982421875,
+      "rms": 0.0963230218708351,
       "source": {
-        "file": "assets/radio/phrases/donors/220262a0c41f871eb5bd25eb.wav",
-        "sha256": "220262a0c41f871eb5bd25eb866416b44663409398789a6d30f6bcab8b2b2174",
-        "clip": "zh-lga-tower-320",
+        "file": "assets/radio/runway-phrases/v1/fbc6b7239664f6ccc69554ac-cec9de54a3a9.wav",
+        "sha256": "cec9de54a3a927b5d822d0d587ac49fa95d2a5880c912affb6c2b7b8cd5cdd7b",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "41aafb356afe4d46925ab37fbb588c79",
+        "generationMode": "directed",
+        "rawSHA256": "b482d06fa55d151b2cc0c97b283f83c43c01ce498b0971919054878c9aa32c0d",
         "start": 0,
-        "end": 1.085,
-        "approval": "radio-phrase-audition"
+        "end": 0.9971666666666666
       }
     },
     "94eac598130ed576e5196aa9": {
@@ -706,23 +746,30 @@
       }
     },
     "556a21ce9f849f41151dc27f": {
-      "file": "assets/radio/phrases/v1/556a21ce9f849f41151dc27f-d7b052491911.wav",
-      "sha256": "d7b052491911b17a9e3cc70ba211de836ca33ee77614b160a1a85d792ca8884d",
+      "file": "assets/radio/runway-phrases/v1/17fd970e39bdd90e40bf6445-ce87798cafa2.wav",
+      "sha256": "ce87798cafa233478b186083e360073cd68b93fb2e83723bd2fc192aff6b4a48",
       "text": "云际三二零，",
       "language": "zh",
       "actor": "g",
       "role": "tower",
-      "duration": 1.19,
-      "frames": 28560,
-      "bytes": 57164,
-      "peak": 0.757659912109375,
-      "rms": 0.13120291982945873,
+      "intonation": "continue",
+      "requestHash": "48cd3a6681517136870748967efb9e622bbc6433608118595f7cd7adafe227b3",
+      "spokenText": "云际三两洞，",
+      "frames": 27813,
+      "bytes": 55670,
+      "duration": 1.158875,
+      "peak": 0.781341552734375,
+      "rms": 0.12444445623990145,
       "source": {
-        "file": "assets/radio/pilots/g/circuit-takeoff-0-33fbcb0b9f5c3854.mp3",
-        "sha256": "33fbcb0b9f5c38544618e6c2df389b7b41860b6ddbe92ed0e043deba49a9c020",
-        "clip": "circuit-takeoff-0",
+        "file": "assets/radio/runway-phrases/v1/17fd970e39bdd90e40bf6445-ce87798cafa2.wav",
+        "sha256": "ce87798cafa233478b186083e360073cd68b93fb2e83723bd2fc192aff6b4a48",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "0a86f2f473514783a93b37dad673613e",
+        "generationMode": "directed",
+        "rawSHA256": "f4d83899e87350a63f06650af709ada0ecddeb7924a0f99bea0bcc04354b2f1b",
         "start": 0,
-        "end": 1.3222083333333334
+        "end": 1.158875
       }
     },
     "11f8b88b6a7ade2bf9f50675": {
@@ -786,23 +833,30 @@
       }
     },
     "b9229b15a671287d79a33581": {
-      "file": "assets/radio/phrases/v1/b9229b15a671287d79a33581-42e826a76bf4.wav",
-      "sha256": "42e826a76bf4a001cc9fb281d36f6c0c3d6cc7534330de0fc247394e8e1deeab",
+      "file": "assets/radio/runway-phrases/v1/ec51d4140a860bd6d4b23d83-a837dbd9c40c.wav",
+      "sha256": "a837dbd9c40c0d4b90d776f2c4d2e2390b2c65678bcd317e3147e4d126abbb01",
       "text": "云际三二零，",
       "language": "zh",
       "actor": "h",
       "role": "tower",
-      "duration": 0.935,
-      "frames": 22440,
-      "bytes": 44924,
-      "peak": 0.75048828125,
-      "rms": 0.13561661026043229,
+      "intonation": "continue",
+      "requestHash": "b5577fdcfe04526cfed55c8d70a60bba5ad623c5c06b9cea675ca6a5ff67714b",
+      "spokenText": "云际三两洞，",
+      "frames": 25573,
+      "bytes": 51190,
+      "duration": 1.0655416666666666,
+      "peak": 0.703399658203125,
+      "rms": 0.1271439923285505,
       "source": {
-        "file": "assets/radio/pilots/h/lga-takeoff-0-f4f3389e188116ec.mp3",
-        "sha256": "f4f3389e188116ec101a850fd22483948285ad1cb6c501ef6233a6fe77005a3e",
-        "clip": "lga-takeoff-0",
+        "file": "assets/radio/runway-phrases/v1/ec51d4140a860bd6d4b23d83-a837dbd9c40c.wav",
+        "sha256": "a837dbd9c40c0d4b90d776f2c4d2e2390b2c65678bcd317e3147e4d126abbb01",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "09f2e5951ea543319af82e7d2219a92c",
+        "generationMode": "directed",
+        "rawSHA256": "afd7015dabe91af4dd5171bad6acfd96f111bcb753be65b2f8f03479668d6d32",
         "start": 0,
-        "end": 0.9395
+        "end": 1.0655416666666666
       }
     },
     "1d4f459a844ac6a659d860ee": {
@@ -866,23 +920,30 @@
       }
     },
     "6776d2fb479a820f837b4d2d": {
-      "file": "assets/radio/phrases/v1/6776d2fb479a820f837b4d2d-85dba7cf8048.wav",
-      "sha256": "85dba7cf804826b7c8543e903356df7ca622f0528a8051c004b3b3e9660e8e71",
+      "file": "assets/radio/runway-phrases/v1/360463bacda370d8cbcb5cb1-0cc0603ab887.wav",
+      "sha256": "0cc0603ab887527ab6b934de407929ee2bf6d35dbb2d0b0fcfd475663f3c43dc",
       "text": "云际三二零，",
       "language": "zh",
       "actor": "j",
       "role": "tower",
-      "duration": 0.985,
-      "frames": 23640,
-      "bytes": 47324,
-      "peak": 0.75909423828125,
-      "rms": 0.15672509241965546,
+      "intonation": "continue",
+      "requestHash": "f26e189af0c7fb15e67e3de30bd8efcbdc1fa962155a6a3e6414ccbf1835b46e",
+      "spokenText": "云际三两洞，",
+      "frames": 31335,
+      "bytes": 62714,
+      "duration": 1.305625,
+      "peak": 0.760955810546875,
+      "rms": 0.12686499423683045,
       "source": {
-        "file": "assets/radio/pilots/j/circuit-takeoff-0-0fdfc1ff9d23a609.mp3",
-        "sha256": "0fdfc1ff9d23a6094965f9306d9476eb92c016122e242a78486ae56990a4a5b8",
-        "clip": "circuit-takeoff-0",
+        "file": "assets/radio/runway-phrases/v1/360463bacda370d8cbcb5cb1-0cc0603ab887.wav",
+        "sha256": "0cc0603ab887527ab6b934de407929ee2bf6d35dbb2d0b0fcfd475663f3c43dc",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "s2.1-pro-free",
+        "referenceId": "048222d36be842f199ec8ac71993dce4",
+        "generationMode": "directed",
+        "rawSHA256": "a0b1fe0f7339e9cac92a5f0ab50678c930860f5fc1838bef607002c0b5998d67",
         "start": 0,
-        "end": 1.0050833333333333
+        "end": 1.305625
       }
     },
     "9b399f2d745cd96a85878499": {
@@ -946,23 +1007,30 @@
       }
     },
     "8665984f9dd719874e8dc4d9": {
-      "file": "assets/radio/phrases/v1/8665984f9dd719874e8dc4d9-d2c7cf9e6141.wav",
-      "sha256": "d2c7cf9e614148acbfd02b49d96bf3c3aac258ed63002c58e8a98faa5cbc7541",
+      "file": "assets/radio/runway-phrases/v1/817138c4918fe6b3a2217294-8df6200fef5b.wav",
+      "sha256": "8df6200fef5b1b846791f6924d16afef2809e292d5cef7a47a0e159e0d272839",
       "text": "云际三二零，",
       "language": "zh",
       "actor": "xiaoxiao",
       "role": "tower",
-      "duration": 0.91,
-      "frames": 21840,
-      "bytes": 43724,
-      "peak": 0.756561279296875,
-      "rms": 0.1447116517327139,
+      "intonation": "continue",
+      "requestHash": "7512a33977f3728598cc2fc688148c2a4ffd66b3f67a8cad4643f6eaa323c8c1",
+      "spokenText": "云际三两洞，",
+      "frames": 24960,
+      "bytes": 49964,
+      "duration": 1.04,
+      "peak": 0.562774658203125,
+      "rms": 0.1400057656124807,
       "source": {
-        "file": "assets/radio/pilots/xiaoxiao/circuit-takeoff-0-f022628af68ee285.mp3",
-        "sha256": "f022628af68ee2854338a1853c742163c14a51bc95aac3374d6168dcc251697c",
-        "clip": "circuit-takeoff-0",
+        "file": "assets/radio/runway-phrases/v1/817138c4918fe6b3a2217294-8df6200fef5b.wav",
+        "sha256": "8df6200fef5b1b846791f6924d16afef2809e292d5cef7a47a0e159e0d272839",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "edge-tts",
+        "referenceId": "zh-CN-XiaoxiaoNeural",
+        "generationMode": "directed",
+        "rawSHA256": "6492e2a071b071916756afd29371dc58e0f69207e84889852802b40fa9411642",
         "start": 0,
-        "end": 1.1727083333333332
+        "end": 1.04
       }
     },
     "930ae4777b442cd89e746698": {
@@ -1026,24 +1094,30 @@
       }
     },
     "fb814152c63003342807fc13": {
-      "file": "assets/radio/phrases/v1/fb814152c63003342807fc13-a8786358db7b.wav",
-      "sha256": "a8786358db7b4fbe563ac62e104dc01390a66e703aae284c167d417fafa68768",
-      "text": "Skyline three two zero,",
+      "file": "assets/radio/runway-phrases/v1/45785d3517f4edccafa6a3fc-22a695bb722b.wav",
+      "sha256": "22a695bb722b8b214c5d5658adac479b4cd6fa452b2121147158d965eb41ef26",
+      "text": "Cloudline three two zero,",
       "language": "en",
       "actor": "guy",
       "role": "pilot",
-      "duration": 1.095,
-      "frames": 26280,
-      "bytes": 52604,
-      "peak": 0.7896728515625,
-      "rms": 0.12909901812142396,
+      "intonation": "continue",
+      "requestHash": "8f902fde79382d424dbcda3454fd1878799153f6de3e908e705fff318f9f72bd",
+      "spokenText": "Cloudline TREE TOO ZE-RO,",
+      "frames": 31680,
+      "bytes": 63404,
+      "duration": 1.32,
+      "peak": 0.794342041015625,
+      "rms": 0.11314431234613029,
       "source": {
-        "file": "assets/radio/phrases/donors/93877df765afbed0c0483edb.wav",
-        "sha256": "93877df765afbed0c0483edbad4b2298ad0bca323c0965637d81f91aa67465ed",
-        "clip": "en-lga-pilot-320",
-        "start": 0.9625,
-        "end": 2.14,
-        "approval": "radio-phrase-audition"
+        "file": "assets/radio/runway-phrases/v1/45785d3517f4edccafa6a3fc-22a695bb722b.wav",
+        "sha256": "22a695bb722b8b214c5d5658adac479b4cd6fa452b2121147158d965eb41ef26",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "edge-tts",
+        "referenceId": "en-US-GuyNeural",
+        "generationMode": "directed",
+        "rawSHA256": "84a803e24b98e853115848f020a7234d8e49b90e74cb9fd0370f5b5fb93cdee3",
+        "start": 0,
+        "end": 1.32
       }
     },
     "b79a135566b62ae45a652dca": {
@@ -1067,24 +1141,30 @@
       }
     },
     "55b74e0353fa0a80be3ceb61": {
-      "file": "assets/radio/phrases/v1/55b74e0353fa0a80be3ceb61-4338e0dbf08c.wav",
-      "sha256": "4338e0dbf08cbf3c42509669a34ee56ed9fbc4137ae602e8d978fc6daa333498",
-      "text": "Skyline three two zero,",
+      "file": "assets/radio/runway-phrases/v1/b75ffa63afcddf77a8d78982-03b025c1daac.wav",
+      "sha256": "03b025c1daacae891c77f39701e4a4bc79536534ef5f314f2dc3017f8590a847",
+      "text": "Cloudline three two zero,",
       "language": "en",
       "actor": "aria",
       "role": "tower",
-      "duration": 1.33,
-      "frames": 31920,
-      "bytes": 63884,
-      "peak": 0.763763427734375,
-      "rms": 0.11795296990806375,
+      "intonation": "continue",
+      "requestHash": "a0b40e7e6cddda30f89d1fd957fff91a24a2ea7b8d85606387cc0aa45eb462e5",
+      "spokenText": "Cloudline TREE TOO ZE-RO,",
+      "frames": 35880,
+      "bytes": 71804,
+      "duration": 1.495,
+      "peak": 0.793975830078125,
+      "rms": 0.11375801961541449,
       "source": {
-        "file": "assets/radio/phrases/donors/3ff6f47fb759d4533ae2e561.wav",
-        "sha256": "3ff6f47fb759d4533ae2e5613f55a7f907a54996146ce261d9cc0b6fccbbd91f",
-        "clip": "en-lga-tower-320",
+        "file": "assets/radio/runway-phrases/v1/b75ffa63afcddf77a8d78982-03b025c1daac.wav",
+        "sha256": "03b025c1daacae891c77f39701e4a4bc79536534ef5f314f2dc3017f8590a847",
+        "kind": "complete-generated-phrase",
+        "serviceModel": "edge-tts",
+        "referenceId": "en-US-AriaNeural",
+        "generationMode": "directed",
+        "rawSHA256": "3445cce3f1c407acd6d54cdf186cd924c5964daf84c79d614e792e41ca7ae900",
         "start": 0,
-        "end": 1.5150000000000001,
-        "approval": "radio-phrase-audition"
+        "end": 1.495
       }
     },
     "7012873862e58caacacac2dd": {
@@ -1100,7 +1180,7 @@
       "peak": 0.753662109375,
       "rms": 0.11507995871954504,
       "source": {
-        "file": "assets/radio/en/xiaoshan-lineup-0.mp3",
+        "file": "assets/radio/phrases/donors/7823bdd86bfaa038b1cb7623807f58a4fca32504b2bd8fb037f505e53569f130.mp3",
         "sha256": "7823bdd86bfaa038b1cb7623807f58a4fca32504b2bd8fb037f505e53569f130",
         "clip": "xiaoshan-lineup-0",
         "start": 2.6990416666666666,
@@ -1141,7 +1221,7 @@
       "peak": 0.632354736328125,
       "rms": 0.10340018323563897,
       "source": {
-        "file": "assets/radio/en/lga-final-1.mp3",
+        "file": "assets/radio/phrases/donors/9ef0ebb410e61d85a119f5c5b5e404a963bfea5f5ae4a957cc956b117243f28a.mp3",
         "sha256": "9ef0ebb410e61d85a119f5c5b5e404a963bfea5f5ae4a957cc956b117243f28a",
         "clip": "lga-final-1",
         "start": 2.4955,
@@ -2478,7 +2558,9 @@
       "actor": "e",
       "role": "pilot",
       "text": "跑道零七中。",
-      "intonation": "end"
+      "intonation": "end",
+      "spokenText": "跑道洞拐中。",
+      "input": "跑道洞拐中。"
     },
     {
       "id": "95e6a458fafdefee7e03ba4f",
@@ -2486,7 +2568,9 @@
       "actor": "e",
       "role": "pilot",
       "text": "跑道二五中。",
-      "intonation": "end"
+      "intonation": "end",
+      "spokenText": "跑道两五中。",
+      "input": "跑道两五中。"
     },
     {
       "id": "2027d495e7e0882858690158",
@@ -2494,7 +2578,9 @@
       "actor": "g",
       "role": "pilot",
       "text": "跑道零七中。",
-      "intonation": "end"
+      "intonation": "end",
+      "spokenText": "跑道洞拐中。",
+      "input": "跑道洞拐中。"
     },
     {
       "id": "7f72a66222c6d9dd3f10b219",
@@ -2502,7 +2588,9 @@
       "actor": "g",
       "role": "pilot",
       "text": "跑道二五中。",
-      "intonation": "end"
+      "intonation": "end",
+      "spokenText": "跑道两五中。",
+      "input": "跑道两五中。"
     },
     {
       "id": "74422145e7ce6d91e3bce92a",
@@ -2510,7 +2598,9 @@
       "actor": "h",
       "role": "pilot",
       "text": "跑道零七中。",
-      "intonation": "end"
+      "intonation": "end",
+      "spokenText": "跑道洞拐中。",
+      "input": "跑道洞拐中。"
     },
     {
       "id": "4780d2f60a207feaf84391c7",
@@ -2518,7 +2608,9 @@
       "actor": "h",
       "role": "pilot",
       "text": "跑道二五中。",
-      "intonation": "end"
+      "intonation": "end",
+      "spokenText": "跑道两五中。",
+      "input": "跑道两五中。"
     },
     {
       "id": "a163b5ccb0e916f64fcb9dfb",
@@ -2526,7 +2618,9 @@
       "actor": "j",
       "role": "pilot",
       "text": "跑道零七中。",
-      "intonation": "end"
+      "intonation": "end",
+      "spokenText": "跑道洞拐中。",
+      "input": "跑道洞拐中。"
     },
     {
       "id": "54d448c0770884e5df30404b",
@@ -2534,7 +2628,9 @@
       "actor": "j",
       "role": "pilot",
       "text": "跑道二五中。",
-      "intonation": "end"
+      "intonation": "end",
+      "spokenText": "跑道两五中。",
+      "input": "跑道两五中。"
     },
     {
       "id": "82249402e4addb8b40c8d1d6",
@@ -2542,7 +2638,9 @@
       "actor": "xiaoxiao",
       "role": "pilot",
       "text": "跑道零七中。",
-      "intonation": "end"
+      "intonation": "end",
+      "spokenText": "跑道洞拐中。",
+      "input": "跑道洞拐中。"
     },
     {
       "id": "987278a89bc2df5853404097",
@@ -2550,7 +2648,9 @@
       "actor": "xiaoxiao",
       "role": "pilot",
       "text": "跑道二五中。",
-      "intonation": "end"
+      "intonation": "end",
+      "spokenText": "跑道两五中。",
+      "input": "跑道两五中。"
     },
     {
       "id": "af6f178de9de7017fc4bceb9",
@@ -2558,7 +2658,9 @@
       "actor": "e",
       "role": "tower",
       "text": "跑道零七中。",
-      "intonation": "end"
+      "intonation": "end",
+      "spokenText": "跑道洞拐中。",
+      "input": "跑道洞拐中。"
     },
     {
       "id": "953a2b42457ae841c3a8f038",
@@ -2566,7 +2668,9 @@
       "actor": "e",
       "role": "tower",
       "text": "跑道二五中。",
-      "intonation": "end"
+      "intonation": "end",
+      "spokenText": "跑道两五中。",
+      "input": "跑道两五中。"
     },
     {
       "id": "8e64e8f9b2667b544c9ab982",
@@ -2574,7 +2678,9 @@
       "actor": "g",
       "role": "tower",
       "text": "跑道零七中。",
-      "intonation": "end"
+      "intonation": "end",
+      "spokenText": "跑道洞拐中。",
+      "input": "跑道洞拐中。"
     },
     {
       "id": "373db53c6f9dc1f7ddbc0f4e",
@@ -2582,7 +2688,9 @@
       "actor": "g",
       "role": "tower",
       "text": "跑道二五中。",
-      "intonation": "end"
+      "intonation": "end",
+      "spokenText": "跑道两五中。",
+      "input": "跑道两五中。"
     },
     {
       "id": "eaddcd47a354ee877b76706e",
@@ -2590,7 +2698,9 @@
       "actor": "h",
       "role": "tower",
       "text": "跑道零七中。",
-      "intonation": "end"
+      "intonation": "end",
+      "spokenText": "跑道洞拐中。",
+      "input": "跑道洞拐中。"
     },
     {
       "id": "b5e627662bd2d93cb2937d94",
@@ -2598,7 +2708,9 @@
       "actor": "h",
       "role": "tower",
       "text": "跑道二五中。",
-      "intonation": "end"
+      "intonation": "end",
+      "spokenText": "跑道两五中。",
+      "input": "跑道两五中。"
     },
     {
       "id": "38e7051820e178e7782a4f39",
@@ -2606,7 +2718,9 @@
       "actor": "j",
       "role": "tower",
       "text": "跑道零七中。",
-      "intonation": "end"
+      "intonation": "end",
+      "spokenText": "跑道洞拐中。",
+      "input": "跑道洞拐中。"
     },
     {
       "id": "08cce810ea026f2ed8465b92",
@@ -2614,7 +2728,9 @@
       "actor": "j",
       "role": "tower",
       "text": "跑道二五中。",
-      "intonation": "end"
+      "intonation": "end",
+      "spokenText": "跑道两五中。",
+      "input": "跑道两五中。"
     },
     {
       "id": "5f19fdb533af38508cbdaa97",
@@ -2622,7 +2738,9 @@
       "actor": "xiaoxiao",
       "role": "tower",
       "text": "跑道零七中。",
-      "intonation": "end"
+      "intonation": "end",
+      "spokenText": "跑道洞拐中。",
+      "input": "跑道洞拐中。"
     },
     {
       "id": "8526e5e68d8704219e3c4d3f",
@@ -2630,7 +2748,9 @@
       "actor": "xiaoxiao",
       "role": "tower",
       "text": "跑道二五中。",
-      "intonation": "end"
+      "intonation": "end",
+      "spokenText": "跑道两五中。",
+      "input": "跑道两五中。"
     },
     {
       "id": "b5e82da0ad09566ac2046440",
@@ -2638,7 +2758,9 @@
       "actor": "guy",
       "role": "pilot",
       "text": "Runway zero seven center.",
-      "intonation": "end"
+      "intonation": "end",
+      "spokenText": "Runway ZE-RO SEV-en center.",
+      "input": "Runway zero seven center."
     },
     {
       "id": "27f3c57ad67309d6c8d3ce25",
@@ -2646,7 +2768,9 @@
       "actor": "guy",
       "role": "pilot",
       "text": "Runway two five center.",
-      "intonation": "end"
+      "intonation": "end",
+      "spokenText": "Runway TOO FIFE center.",
+      "input": "Runway too fife center."
     },
     {
       "id": "15c2742a2b55ff8ab11e426d",
@@ -2654,7 +2778,9 @@
       "actor": "aria",
       "role": "tower",
       "text": "Runway zero seven center.",
-      "intonation": "end"
+      "intonation": "end",
+      "spokenText": "Runway ZE-RO SEV-en center.",
+      "input": "Runway zero seven center."
     },
     {
       "id": "6b2ce76890534e78c0fdfb81",
@@ -2662,7 +2788,9 @@
       "actor": "aria",
       "role": "tower",
       "text": "Runway two five center.",
-      "intonation": "end"
+      "intonation": "end",
+      "spokenText": "Runway TOO FIFE center.",
+      "input": "Runway too fife center."
     },
     {
       "id": "9496afd19922e8801fa72db0",
@@ -2671,7 +2799,9 @@
       "role": "pilot",
       "text": "香港地面，云际三二零，N二四机位，请求推出开车。",
       "intonation": "end",
-      "clip": "hongkong-preparation-0"
+      "clip": "hongkong-preparation-0",
+      "spokenText": "香港地面，云际三两洞，November两四机位，请求推出开车。",
+      "input": "香港地面，云际三两洞，November两四机位，请求推出开车。"
     },
     {
       "id": "80935d51b0d5eeb6fa4c4796",
@@ -2680,7 +2810,9 @@
       "role": "pilot",
       "text": "香港地面，云际三二零，N二四机位，请求推出开车。",
       "intonation": "end",
-      "clip": "hongkong-preparation-0"
+      "clip": "hongkong-preparation-0",
+      "spokenText": "香港地面，云际三两洞，November两四机位，请求推出开车。",
+      "input": "香港地面，云际三两洞，November两四机位，请求推出开车。"
     },
     {
       "id": "d597c9c5626a19c39a96df9f",
@@ -2689,7 +2821,9 @@
       "role": "pilot",
       "text": "香港地面，云际三二零，N二四机位，请求推出开车。",
       "intonation": "end",
-      "clip": "hongkong-preparation-0"
+      "clip": "hongkong-preparation-0",
+      "spokenText": "香港地面，云际三两洞，November两四机位，请求推出开车。",
+      "input": "香港地面，云际三两洞，November两四机位，请求推出开车。"
     },
     {
       "id": "b57c0fe3d4ab378e0704f30a",
@@ -2698,7 +2832,9 @@
       "role": "pilot",
       "text": "香港地面，云际三二零，N二四机位，请求推出开车。",
       "intonation": "end",
-      "clip": "hongkong-preparation-0"
+      "clip": "hongkong-preparation-0",
+      "spokenText": "香港地面，云际三两洞，November两四机位，请求推出开车。",
+      "input": "香港地面，云际三两洞，November两四机位，请求推出开车。"
     },
     {
       "id": "ed644df6b9ef842885a38449",
@@ -2707,16 +2843,20 @@
       "role": "pilot",
       "text": "香港地面，云际三二零，N二四机位，请求推出开车。",
       "intonation": "end",
-      "clip": "hongkong-preparation-0"
+      "clip": "hongkong-preparation-0",
+      "spokenText": "香港地面，云际三两洞，November两四机位，请求推出开车。",
+      "input": "香港地面，云际三两洞，November两四机位，请求推出开车。"
     },
     {
       "id": "60750dfcaf718fb9aab87b38",
       "language": "en",
       "actor": "guy",
       "role": "pilot",
-      "text": "Hong Kong ground, Skyline three two zero, stand November two four, request pushback and start.",
+      "text": "Hong Kong ground, Cloudline three two zero, stand November two four, request pushback and start.",
       "intonation": "end",
-      "clip": "hongkong-preparation-0"
+      "clip": "hongkong-preparation-0",
+      "spokenText": "Hong Kong ground, Cloudline TREE TOO ZE-RO, stand November TOO FOW-er, request pushback and start.",
+      "input": "Hong Kong ground, Cloudline tree too zero, stand November too fower, request pushback and start."
     }
   ]
 }

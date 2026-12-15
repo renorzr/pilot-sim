@@ -105,149 +105,149 @@
     "preparation": [
       [
         "pilot",
-        "Shuangliu Ground, Skyline three two zero, stand six one two. Request pushback and start."
+        "Shuangliu Ground, Cloudline three two zero, stand six one two. Request pushback and start."
       ],
       [
         "tower",
-        "Skyline three two zero, pushback and start approved. Report when ready."
+        "Cloudline three two zero, pushback and start approved. Report when ready."
       ]
     ],
     "taxi": [
       [
         "tower",
-        "Skyline three two zero, taxi via the marked route. Hold short of runway zero two right."
+        "Cloudline three two zero, taxi via the marked route. Hold short of runway zero two right."
       ],
       [
         "pilot",
-        "Taxi via the marked route. Hold short of zero two right, Skyline three two zero."
+        "Taxi via the marked route. Hold short of zero two right, Cloudline three two zero."
       ]
     ],
     "holding": [
       [
         "pilot",
-        "Skyline three two zero, stopped at the holding point, runway zero two right."
+        "Cloudline three two zero, stopped at the holding point, runway zero two right."
       ],
       [
         "tower",
-        "Skyline three two zero, contact Tower. Continue holding short."
+        "Cloudline three two zero, contact Tower. Continue holding short."
       ]
     ],
     "lineup": [
       [
         "tower",
-        "Skyline three two zero, runway zero two right, line up and wait."
+        "Cloudline three two zero, runway zero two right, line up and wait."
       ],
       [
         "pilot",
-        "Zero four, line up and wait, Skyline three two zero."
+        "Zero four, line up and wait, Cloudline three two zero."
       ]
     ],
     "ground-speed": [
       [
         "tower",
-        "Skyline three two zero, taxi speed excessive. Reduce speed."
+        "Cloudline three two zero, taxi speed excessive. Reduce speed."
       ],
       [
         "pilot",
-        "Reducing taxi speed, Skyline three two zero."
+        "Reducing taxi speed, Cloudline three two zero."
       ]
     ],
     "ground-stop": [
       [
         "tower",
-        "Skyline three two zero, not cleared to enter the runway. Stop immediately."
+        "Cloudline three two zero, not cleared to enter the runway. Stop immediately."
       ],
       [
         "pilot",
-        "Stopping immediately, Skyline three two zero."
+        "Stopping immediately, Cloudline three two zero."
       ]
     ],
     "takeoff": [
       [
         "tower",
-        "Skyline three two zero, Shuangliu Tower. Runway zero two right, cleared for takeoff."
+        "Cloudline three two zero, Shuangliu Tower. Runway zero two right, cleared for takeoff."
       ],
       [
         "pilot",
-        "Runway zero two right, cleared for takeoff, Skyline three two zero."
+        "Runway zero two right, cleared for takeoff, Cloudline three two zero."
       ]
     ],
     "approach": [
       [
         "pilot",
-        "Shuangliu Tower, Skyline three two zero, approaching runway zero two right."
+        "Shuangliu Tower, Cloudline three two zero, approaching runway zero two right."
       ],
       [
         "tower",
-        "Skyline three two zero, Shuangliu Tower. Continue approach runway zero two right. Check speed and configuration."
+        "Cloudline three two zero, Shuangliu Tower. Continue approach runway zero two right. Check speed and configuration."
       ]
     ],
     "reapproach": [
       [
         "tower",
-        "Skyline three two zero, turn left following navigation for another approach, runway zero two right."
+        "Cloudline three two zero, turn left following navigation for another approach, runway zero two right."
       ],
       [
         "pilot",
-        "Left turn for another approach, runway zero two right, Skyline three two zero."
+        "Left turn for another approach, runway zero two right, Cloudline three two zero."
       ]
     ],
     "final": [
       [
         "pilot",
-        "Shuangliu Tower, Skyline three two zero, final runway zero two right."
+        "Shuangliu Tower, Cloudline three two zero, final runway zero two right."
       ],
       [
         "tower",
-        "Skyline three two zero, runway zero two right, cleared to land."
+        "Cloudline three two zero, runway zero two right, cleared to land."
       ]
     ]
   },
   "durations": {
     "zh": {
-      "shuangliu-preparation-0": 4.368,
-      "shuangliu-preparation-1": 3.576,
-      "shuangliu-taxi-0": 4.248,
-      "shuangliu-taxi-1": 4.152,
-      "shuangliu-holding-0": 3.672,
-      "shuangliu-holding-1": 3.6,
-      "shuangliu-lineup-0": 3.048,
-      "shuangliu-lineup-1": 3.072,
-      "shuangliu-ground-speed-0": 2.904,
-      "shuangliu-ground-speed-1": 2.232,
-      "shuangliu-ground-stop-0": 3.6,
-      "shuangliu-ground-stop-1": 3.024,
-      "shuangliu-takeoff-0": 4.392,
-      "shuangliu-takeoff-1": 2.784,
-      "shuangliu-approach-0": 3.696,
-      "shuangliu-approach-1": 5.016,
-      "shuangliu-reapproach-0": 4.92,
-      "shuangliu-reapproach-1": 4.392,
-      "shuangliu-final-0": 3.312,
-      "shuangliu-final-1": 2.712
+      "shuangliu-preparation-0": 4.152,
+      "shuangliu-preparation-1": 3.024,
+      "shuangliu-taxi-0": 4.104,
+      "shuangliu-taxi-1": 3.912,
+      "shuangliu-holding-0": 3.36,
+      "shuangliu-holding-1": 3.216,
+      "shuangliu-lineup-0": 2.736,
+      "shuangliu-lineup-1": 2.832,
+      "shuangliu-ground-speed-0": 2.592,
+      "shuangliu-ground-speed-1": 1.968,
+      "shuangliu-ground-stop-0": 3.216,
+      "shuangliu-ground-stop-1": 2.376,
+      "shuangliu-takeoff-0": 3.768,
+      "shuangliu-takeoff-1": 2.928,
+      "shuangliu-approach-0": 3.168,
+      "shuangliu-approach-1": 4.752,
+      "shuangliu-reapproach-0": 4.152,
+      "shuangliu-reapproach-1": 3.816,
+      "shuangliu-final-0": 3.096,
+      "shuangliu-final-1": 2.856
     },
     "en": {
-      "shuangliu-preparation-0": 4.632,
-      "shuangliu-preparation-1": 3.624,
-      "shuangliu-taxi-0": 4.536,
-      "shuangliu-taxi-1": 4.824,
-      "shuangliu-holding-0": 3.528,
-      "shuangliu-holding-1": 3.36,
-      "shuangliu-lineup-0": 3.672,
-      "shuangliu-lineup-1": 2.52,
-      "shuangliu-ground-speed-0": 3.36,
-      "shuangliu-ground-speed-1": 2.184,
-      "shuangliu-ground-stop-0": 3.72,
-      "shuangliu-ground-stop-1": 2.016,
-      "shuangliu-takeoff-0": 4.872,
-      "shuangliu-takeoff-1": 3.312,
-      "shuangliu-approach-0": 3.912,
-      "shuangliu-approach-1": 6.12,
-      "shuangliu-reapproach-0": 5.232,
-      "shuangliu-reapproach-1": 3.72,
-      "shuangliu-final-0": 3.696,
-      "shuangliu-final-1": 3.528
+      "shuangliu-preparation-0": 4.896,
+      "shuangliu-preparation-1": 3.792,
+      "shuangliu-taxi-0": 4.8,
+      "shuangliu-taxi-1": 4.536,
+      "shuangliu-holding-0": 3.816,
+      "shuangliu-holding-1": 3.528,
+      "shuangliu-lineup-0": 3.936,
+      "shuangliu-lineup-1": 3.072,
+      "shuangliu-ground-speed-0": 3.528,
+      "shuangliu-ground-speed-1": 2.424,
+      "shuangliu-ground-stop-0": 3.888,
+      "shuangliu-ground-stop-1": 2.232,
+      "shuangliu-takeoff-0": 5.136,
+      "shuangliu-takeoff-1": 3.576,
+      "shuangliu-approach-0": 4.152,
+      "shuangliu-approach-1": 6.336,
+      "shuangliu-reapproach-0": 5.496,
+      "shuangliu-reapproach-1": 3.984,
+      "shuangliu-final-0": 4.008,
+      "shuangliu-final-1": 3.792
     }
   },
-  "version": "1cbdb2bd14523ce6044f"
+  "version": "5f8b41a3026fe193bd60"
 }

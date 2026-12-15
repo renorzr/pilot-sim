@@ -1,0 +1,36 @@
+// Offline delivery of a radio delta. Old sessions retain their immutable pack
+// URLs, and a clean ticket checkout can seed new objects without an OSS push.
+import {readLock,writeLock,packDigest,hashFile,project} from './asset-store.mjs';
+import {readFile,mkdir,copyFile,stat} from 'node:fs/promises';
+import {join,extname} from 'node:path';
+const read=async file=>JSON.parse(await readFile(file));
+const lock=await readLock(),files=await read(join(process.argv[2],'produced.json'));
+const failure=await read('game/src/failure/voice-assets.json');
+for(const lang of ['zh','en']){
+ for(const table of [failure.mixes[lang],failure.speech[lang],...Object.values(failure.excerpts[lang])]){
+  for(const item of Object.values(table))files.push(item.path);
+ }
+}
+const dir=join(project,'authoring/cloudline');
+await mkdir(dir,{recursive:true});
+const packs=lock.packs.filter(p=>p.prefix.startsWith('assets/radio/')).sort((a,b)=>b.prefix.length-a.prefix.length);
+const changed=new Map();
+for(const file of new Set(files)){
+ const pack=packs.find(p=>file.startsWith(p.prefix));
+ if(!pack)continue;
+ const path=file.slice(pack.prefix.length),src=join(project,'public',file),sha256=await hashFile(src);
+ const existing=pack.files.find(f=>f.path===path);
+ if(existing?.sha256===sha256)continue;
+ if(!changed.has(pack))changed.set(pack,new Map(pack.files.map(f=>[f.path,f])));
+ changed.get(pack).set(path,{path,bytes:(await stat(src)).size,sha256});
+ const folder=join(dir,sha256.slice(0,2));
+ await mkdir(folder,{recursive:true});
+ await copyFile(src,join(folder,sha256+extname(file)));
+}
+for(const [pack,items] of changed){
+ pack.baseSha256??=pack.sha256;
+ pack.files=[...items.values()].sort((a,b)=>a.path.localeCompare(b.path,'en'));
+ pack.sha256=packDigest(pack.files);
+ console.log(pack.prefix,pack.files.length);
+}
+await writeLock(project,lock);

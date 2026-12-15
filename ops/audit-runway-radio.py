@@ -17,7 +17,7 @@ def norm(s):
   return ''.join(str(digits.index(c))for c in v)
  s=re.sub('[零一二三四五六七八九十]+',number,s)
  return ''.join(c for c in s if c.isalnum())
-for entry in report.values():entry['passed']=norm(entry['recognized'])==norm(entry['text'])
+for entry in report.values():entry['passed']=norm(entry['recognized'])==norm(entry.get('input',entry['text']))
 pending={i['id']:i for i in plan['requests']}
 for ident in list(pending):
  if ident in report and report[ident].get('passed')and(WORK/(ident+'.json')).exists()and json.loads((WORK/(ident+'.json')).read_text())['sha256']==report[ident]['sha256']:pending.pop(ident)
@@ -26,15 +26,15 @@ while pending:
  if not ready:
   time.sleep(3);continue
  for item in ready:
-  ident=item['id'];p=json.loads((WORK/(ident+'.json')).read_text());target=norm(item['text']);best=None
+  ident=item['id'];p=json.loads((WORK/(ident+'.json')).read_text());prompt=item.get('input',item['text']);target=norm(prompt);best=None
   audio=np.frombuffer(subprocess.check_output(['ffmpeg','-v','error','-i',str(ROOT/'public'/p['file']),'-ar','16000','-ac','1','-f','f32le','-']),dtype='<f4')
   for model in ['tiny','base']:
    if model not in models:models[model]=WhisperModel(model,device='cpu',compute_type='int8',cpu_threads=2,local_files_only=True)
-   segments,_=models[model].transcribe(audio,language=item['language'],initial_prompt=item['text'],beam_size=3,condition_on_previous_text=False,vad_filter=False)
+   segments,_=models[model].transcribe(audio,language=item['language'],initial_prompt=prompt,beam_size=3,condition_on_previous_text=False,vad_filter=False)
    text=''.join(s.text for s in segments);actual=norm(text);coverage=sum(n for a,b,n in difflib.SequenceMatcher(None,target,actual,autojunk=False).get_matching_blocks())/max(1,len(target));exact=actual==target
    # Numeric identifiers and L/R/C suffixes must match in full, never only by fuzzy text score.
    runway=item['text'].startswith(('跑道','Runway '));passed=exact
-   current={'text':item['text'],'recognized':text,'model':model,'coverage':coverage,'passed':passed,'sha256':p['sha256']}
+   current={'text':item['text'],'spokenText':item.get('spokenText',item['text']),'input':prompt,'recognized':text,'model':model,'coverage':coverage,'passed':passed,'sha256':p['sha256']}
    if best is None or coverage>best['coverage']:best=current
    if passed:break
   report[ident]=best;pending.pop(ident);old.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')

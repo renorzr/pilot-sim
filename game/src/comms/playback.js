@@ -16,7 +16,7 @@ export class CommsPlayback {
   const plan=this.phrases&&radioPhrasePlan(line.clip,this.language,actor);
   if(!plan)return original;
   const recorded=replay&&line.audioSource?.language===this.language&&line.audioSource?.actor===plan.actor?line.audioSource:null;
-  if(recorded?.kind==='whole'){
+  if(recorded?.kind==='whole' && (recorded.sha256===plan.source.sha256 || recorded.sha256===plan.fallback?.sha256)){
    this.assembly='recorded-whole';this.sourceUrl=siteUrl(`${recorded.file}?v=${recorded.sha256.slice(0,16)}`);return this.sourceUrl;
   }
   const ready=plan.parts.length?this.phrases.ready(plan):null;

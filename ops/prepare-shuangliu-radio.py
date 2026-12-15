@@ -1,6 +1,7 @@
 """Add only missing CTU/runway/stand phrases; reuse the approved routine recipes."""
 from qa_sources import batch_path
 import asyncio,hashlib,importlib.util,json,pathlib,re,subprocess,sys,urllib.request,wave
+from radio_pronunciation import reading
 import edge_tts,numpy as np
 from fish_credentials import load_fish_credential
 ROOT=pathlib.Path(__file__).resolve().parents[1];STAGE=batch_path('shuangliu/radio')
@@ -20,8 +21,9 @@ async def main():
      for key in sourceparts:
       p=cat['phrases'][key]if key else {'text':prior['text']};changed=replace(p['text'])
       if key and changed==p['text']:parts.append(key);continue
-      new=digest(json.dumps([lang,actor,role,changed,'ctu-v1']).encode())[:24];parts.append(new)
-      if new not in cat['phrases']:missing[new]={'language':lang,'actor':actor,'role':role,'text':changed,**({'approvedSource':prior['source']['file']}if not key and changed==p['text']else{})}
+      spoken,request=reading(changed,lang)
+      new=digest(json.dumps([lang,actor,role,changed,spoken,request,'ctu-v1']).encode())[:24];parts.append(new)
+      if new not in cat['phrases']:missing[new]={'language':lang,'actor':actor,'role':role,'text':changed,'spokenText':spoken,'input':request,**({'approvedSource':prior['source']['file']}if not key and changed==p['text']else{})}
      plans.append({'clip':f'shuangliu-{event}-{ix}','group':'shuangliu','language':lang,'actor':actor,'role':role,'text':text,'parts':parts})
  credential=load_fish_credential();sem=asyncio.Semaphore(2)
  async def record(key,p):
@@ -33,7 +35,7 @@ async def main():
      try:
       if p['actor']in REFS:
        if not credential:raise RuntimeError('Missing local Fish credential')
-       payload={'text':'[严肃克制，快速清晰的航空通话] '+p['text'],'reference_id':REFS[p['actor']],'format':'mp3','mp3_bitrate':128,'temperature':.35,'top_p':.65,'prosody':{'speed':1.18,'volume':0,'normalize_loudness':True}}
+       payload={'text':'[严肃克制，快速清晰的航空通话] '+p['input'],'reference_id':REFS[p['actor']],'format':'mp3','mp3_bitrate':128,'temperature':.35,'top_p':.65,'prosody':{'speed':1.18,'volume':0,'normalize_loudness':True}}
        def request():
         req=urllib.request.Request('https://api.fish.audio/v1/tts',data=json.dumps(payload,ensure_ascii=False).encode(),headers={'Authorization':'Bearer '+credential,'Content-Type':'application/json','model':'s2.1-pro-free'})
         with urllib.request.urlopen(req,timeout=90)as r:data=r.read()
@@ -42,7 +44,7 @@ async def main():
        await asyncio.to_thread(request)
       else:
        voice={'xiaoxiao':'zh-CN-XiaoxiaoNeural','guy':'en-US-GuyNeural','aria':'en-US-AriaNeural'}[p['actor']]
-       await asyncio.wait_for(edge_tts.Communicate(p['text'],voice,rate='+24%'if p['language']=='zh'else'+12%',pitch='-12Hz'if p['actor']=='xiaoxiao'else'+0Hz').save(str(raw)),60)
+       await asyncio.wait_for(edge_tts.Communicate(p['input'],voice,rate='+24%'if p['language']=='zh'else'+12%',pitch='-12Hz'if p['actor']=='xiaoxiao'else'+0Hz').save(str(raw)),60)
       break
      except Exception as error:
       if attempt==4:raise RuntimeError('Phrase generation failed '+p['actor']+' '+type(error).__name__)from None

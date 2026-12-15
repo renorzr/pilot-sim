@@ -4,7 +4,7 @@ export default {
   "packs": [
     {
       "prefix": "assets/radio/runway-phrases/",
-      "path": "packs/radio/runway-phrases/95b748e4253898f2a25e22ba98932253b8fb367b823d8b8e41b0fe28d41c2646/"
+      "path": "packs/radio/runway-phrases/85b05fd90d08c6f625c5f043fbc00996640c17662c57d6e116a4c3226b8532f1/"
     },
     {
       "prefix": "assets/cities/shuangliu/",
@@ -40,11 +40,11 @@ export default {
     },
     {
       "prefix": "assets/radio/failure/",
-      "path": "packs/radio/failure/a6fc493c765135c89c23394e355c92784e3563031a4e1433ffc64132fe544d15/"
+      "path": "packs/radio/failure/84e034b9c682f12f3fb4bf7aa59c4e36d3303801093faf1688b41bdf1cd87673/"
     },
     {
       "prefix": "assets/radio/phrases/",
-      "path": "packs/radio/phrases/f990b8003b496c8ebf61ee29e6efb8b42d14ff859c09d85cd80480333ca48215/"
+      "path": "packs/radio/phrases/ee3a8d6ebd4b00092823e09be93ff5a143a4a64ad5e95ae911bd760408e25c9f/"
     },
     {
       "prefix": "assets/radio/sichuan/",
@@ -52,7 +52,7 @@ export default {
     },
     {
       "prefix": "assets/radio/pilots/",
-      "path": "packs/radio/pilots/c5a493da528822a4c150e04c4fa1d776ff9ec8d239159d9538aed83fb6ad81e0/"
+      "path": "packs/radio/pilots/47a6ee001aafa815de6af5f04f29e4a0eb2967dabee3f90a4cc56c4041a9af00/"
     },
     {
       "prefix": "assets/radio/rescue/",
@@ -76,11 +76,11 @@ export default {
     },
     {
       "prefix": "assets/radio/en/",
-      "path": "packs/radio/en/827b3cbc0fdd95fdf7dbdc45c0e0716553a3ddb70c092a19c9f948e89ebfb4fb/"
+      "path": "packs/radio/en/1dd1df627333344e7814a807571329179c8a1eb71ec56237d149903132dd2bb6/"
     },
     {
       "prefix": "assets/radio/",
-      "path": "packs/radio/db546efd3663ccafaffdbb012644fd2c42129af39efdf46f69ce3f3ca96a075a/"
+      "path": "packs/radio/c368cfc32b6b31b5302cb384e7280cf1597eca9c24bbf362eb125bd2c5fe5328/"
     },
     {
       "prefix": "assets/maps/",

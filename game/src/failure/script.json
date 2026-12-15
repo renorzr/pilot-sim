@@ -110,8 +110,8 @@
   "land-confirm-generic": {
     "role": "police",
     "zh": "指挥中心，云际320，已确认坠毁。",
-    "spokenZh": "指挥中心，云际三二零，已确认坠毁。",
-    "en": "Dispatch, Skyline three two zero confirmed down."
+    "spokenZh": "指挥中心，云际三两洞，已确认坠毁。",
+    "en": "Dispatch, Cloudline three two zero confirmed down."
   },
   "water-confirm-history": {
     "role": "marine",

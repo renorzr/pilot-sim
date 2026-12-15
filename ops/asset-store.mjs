@@ -31,7 +31,8 @@ export async function filesUnder(directory,ancestors=new Set()){
 export function packDigest(files){return digest(JSON.stringify(files));}
 export function validateLock(lock){
  if(lock.version!==1||!/^https:\/\//.test(lock.origin)||!/^oss:\/\/[a-z0-9-]+\//.test(lock.bucket))throw Error('Invalid asset store configuration');
- const prefixes=new Set(),paths=new Set(),contentSizes=new Map();for(const p of lock.packs){safePath(project,p.prefix+'x');if(prefixes.has(p.prefix)||!p.prefix.startsWith('assets/')||!p.prefix.endsWith('/'))throw Error('Invalid pack prefix');prefixes.add(p.prefix);if(!/^[a-f0-9]{64}$/.test(p.sha256)||packDigest(p.files)!==p.sha256)throw Error('Pack identity mismatch: '+p.prefix);
+ const prefixes=new Set(),paths=new Set(),contentSizes=new Map();for(const p of lock.packs){safePath(project,p.prefix+'x');if(prefixes.has(p.prefix)||!p.prefix.startsWith('assets/')||!p.prefix.endsWith('/'))throw Error('Invalid pack prefix');if(p.baseSha256!==undefined&&(!p.prefix.startsWith('assets/radio/')||!/^[a-f0-9]{64}$/.test(p.baseSha256)))throw Error('Invalid base radio pack');
+ prefixes.add(p.prefix);if(!/^[a-f0-9]{64}$/.test(p.sha256)||packDigest(p.files)!==p.sha256)throw Error('Pack identity mismatch: '+p.prefix);
  for(const f of p.files){safePath(project,f.path);if(!Number.isSafeInteger(f.bytes)||f.bytes<0||!/^[a-f0-9]{64}$/.test(f.sha256))throw Error('Invalid asset record');if(contentSizes.has(f.sha256)&&contentSizes.get(f.sha256)!==f.bytes)throw Error('Conflicting content size');contentSizes.set(f.sha256,f.bytes);const path=p.prefix+f.path;if(paths.has(path))throw Error('Duplicate asset');paths.add(path);}}
  return lock;
 }
@@ -97,8 +98,12 @@ export async function materialize({directory=project,cache=defaultCache,lock,gro
  const cached=safePath(cache,'objects/'+file.sha256),valid=async path=>{try{await context.verify(path,file);return true;}catch(e){if(e.code==='ENOENT'||/Asset (size|checksum) mismatch/.test(e.message))return false;throw e;}};
  if(await valid(cached)){reused++;return;}
  const local=safePath(resolve(directory,'public'),pack.prefix+file.path);
- if(await valid(local)){await mkdir(dirname(cached),{recursive:true});const temp=cached+'.partial-'+randomUUID();try{await copyFile(local,temp);await context.verify(temp,file);await rename(temp,cached);}catch(e){await unlink(temp).catch(()=>{});throw e;}reused++;}
- else{if(await exists(local)&&!await managedCacheLink(local,cache,context))throw Error('Local asset differs from lock; snapshot intentional edits first: '+local);if(offline)throw Error('Missing offline asset: '+pack.prefix+file.path);await downloadVerified(remoteUrl(lock,pack,file),cached,file);fetched++;transportBytes+=file.bytes;}
+ // A radio delta ships new takes in Git. Unchanged objects are still
+ // available under the original immutable OSS pack, with the same hashes.
+ const seed=pack.baseSha256&&safePath(resolve(directory,'authoring/cloudline'),file.sha256.slice(0,2)+'/'+file.sha256+posix.extname(file.path));
+ const source=seed&&await valid(seed)?seed:local;
+ if(source!==local||await valid(local)){await mkdir(dirname(cached),{recursive:true});const temp=cached+'.partial-'+randomUUID();try{await copyFile(source,temp);await context.verify(temp,file);await rename(temp,cached);}catch(e){await unlink(temp).catch(()=>{});throw e;}reused++;}
+ else{if(await exists(local)&&!await managedCacheLink(local,cache,context))throw Error('Local asset differs from lock; snapshot intentional edits first: '+local);if(offline)throw Error('Missing offline asset: '+pack.prefix+file.path);await downloadVerified(remoteUrl(lock,pack.baseSha256?{...pack,sha256:pack.baseSha256}:pack,file),cached,file);fetched++;transportBytes+=file.bytes;}
  });
  for(const{pack,file}of items){const local=safePath(resolve(directory,'public'),pack.prefix+file.path),cached=safePath(cache,'objects/'+file.sha256),old=await exists(local);if(old?.isSymbolicLink()&&resolve(dirname(local),await readlink(local))===cached)continue;
  if(old&&!await managedCacheLink(local,cache,context)){try{await context.verify(local,file);}catch(e){throw Error('Refusing to replace edited asset: '+local,{cause:e});}}

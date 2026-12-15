@@ -105,149 +105,149 @@
     "preparation": [
       [
         "pilot",
-        "LaGuardia Ground, Skyline three two zero, stand five. Request pushback and start."
+        "LaGuardia Ground, Cloudline three two zero, stand five. Request pushback and start."
       ],
       [
         "tower",
-        "Skyline three two zero, pushback and start approved. Report when ready."
+        "Cloudline three two zero, pushback and start approved. Report when ready."
       ]
     ],
     "taxi": [
       [
         "tower",
-        "Skyline three two zero, taxi via the marked route. Hold short of runway zero four."
+        "Cloudline three two zero, taxi via the marked route. Hold short of runway zero four."
       ],
       [
         "pilot",
-        "Taxi via the marked route. Hold short of zero four, Skyline three two zero."
+        "Taxi via the marked route. Hold short of zero four, Cloudline three two zero."
       ]
     ],
     "holding": [
       [
         "pilot",
-        "Skyline three two zero, stopped at the holding point, runway zero four."
+        "Cloudline three two zero, stopped at the holding point, runway zero four."
       ],
       [
         "tower",
-        "Skyline three two zero, contact Tower. Continue holding short."
+        "Cloudline three two zero, contact Tower. Continue holding short."
       ]
     ],
     "lineup": [
       [
         "tower",
-        "Skyline three two zero, runway zero four, line up and wait."
+        "Cloudline three two zero, runway zero four, line up and wait."
       ],
       [
         "pilot",
-        "Zero four, line up and wait, Skyline three two zero."
+        "Zero four, line up and wait, Cloudline three two zero."
       ]
     ],
     "ground-speed": [
       [
         "tower",
-        "Skyline three two zero, taxi speed excessive. Reduce speed."
+        "Cloudline three two zero, taxi speed excessive. Reduce speed."
       ],
       [
         "pilot",
-        "Reducing taxi speed, Skyline three two zero."
+        "Reducing taxi speed, Cloudline three two zero."
       ]
     ],
     "ground-stop": [
       [
         "tower",
-        "Skyline three two zero, not cleared to enter the runway. Stop immediately."
+        "Cloudline three two zero, not cleared to enter the runway. Stop immediately."
       ],
       [
         "pilot",
-        "Stopping immediately, Skyline three two zero."
+        "Stopping immediately, Cloudline three two zero."
       ]
     ],
     "takeoff": [
       [
         "tower",
-        "Skyline three two zero, LaGuardia Tower. Runway zero four, cleared for takeoff."
+        "Cloudline three two zero, LaGuardia Tower. Runway zero four, cleared for takeoff."
       ],
       [
         "pilot",
-        "Runway zero four, cleared for takeoff, Skyline three two zero."
+        "Runway zero four, cleared for takeoff, Cloudline three two zero."
       ]
     ],
     "approach": [
       [
         "pilot",
-        "LaGuardia Tower, Skyline three two zero, approaching runway zero four."
+        "LaGuardia Tower, Cloudline three two zero, approaching runway zero four."
       ],
       [
         "tower",
-        "Skyline three two zero, LaGuardia Tower. Continue approach runway zero four. Check speed and configuration."
+        "Cloudline three two zero, LaGuardia Tower. Continue approach runway zero four. Check speed and configuration."
       ]
     ],
     "reapproach": [
       [
         "tower",
-        "Skyline three two zero, turn left following navigation for another approach, runway zero four."
+        "Cloudline three two zero, turn left following navigation for another approach, runway zero four."
       ],
       [
         "pilot",
-        "Left turn for another approach, runway zero four, Skyline three two zero."
+        "Left turn for another approach, runway zero four, Cloudline three two zero."
       ]
     ],
     "final": [
       [
         "pilot",
-        "LaGuardia Tower, Skyline three two zero, final runway zero four."
+        "LaGuardia Tower, Cloudline three two zero, final runway zero four."
       ],
       [
         "tower",
-        "Skyline three two zero, runway zero four, cleared to land."
+        "Cloudline three two zero, runway zero four, cleared to land."
       ]
     ]
   },
   "durations": {
     "zh": {
-      "lga-preparation-0": 3.84,
-      "lga-preparation-1": 3.648,
-      "lga-taxi-0": 3.648,
-      "lga-taxi-1": 3.192,
-      "lga-holding-0": 2.88,
-      "lga-holding-1": 3.696,
-      "lga-lineup-0": 2.472,
-      "lga-lineup-1": 2.52,
-      "lga-ground-speed-0": 3.192,
-      "lga-ground-speed-1": 2.04,
-      "lga-ground-stop-0": 3.792,
-      "lga-ground-stop-1": 2.064,
-      "lga-takeoff-0": 3.648,
-      "lga-takeoff-1": 2.16,
-      "lga-approach-0": 2.784,
-      "lga-approach-1": 4.656,
-      "lga-reapproach-0": 3.84,
-      "lga-reapproach-1": 3.144,
-      "lga-final-0": 2.616,
-      "lga-final-1": 2.472
+      "lga-preparation-0": 3.888,
+      "lga-preparation-1": 3.024,
+      "lga-taxi-0": 3.912,
+      "lga-taxi-1": 3.792,
+      "lga-holding-0": 3.192,
+      "lga-holding-1": 3.216,
+      "lga-lineup-0": 2.64,
+      "lga-lineup-1": 2.712,
+      "lga-ground-speed-0": 2.592,
+      "lga-ground-speed-1": 1.968,
+      "lga-ground-stop-0": 3.216,
+      "lga-ground-stop-1": 2.376,
+      "lga-takeoff-0": 3.984,
+      "lga-takeoff-1": 2.808,
+      "lga-approach-0": 3.336,
+      "lga-approach-1": 4.968,
+      "lga-reapproach-0": 3.984,
+      "lga-reapproach-1": 3.672,
+      "lga-final-0": 3.216,
+      "lga-final-1": 2.712
     },
     "en": {
-      "lga-preparation-0": 4.728,
-      "lga-preparation-1": 4.248,
-      "lga-taxi-0": 4.992,
-      "lga-taxi-1": 4.176,
-      "lga-holding-0": 3.192,
-      "lga-holding-1": 4.008,
-      "lga-lineup-0": 3.36,
-      "lga-lineup-1": 2.544,
-      "lga-ground-speed-0": 4.128,
-      "lga-ground-speed-1": 2.304,
-      "lga-ground-stop-0": 4.44,
-      "lga-ground-stop-1": 2.064,
-      "lga-takeoff-0": 4.944,
-      "lga-takeoff-1": 2.976,
-      "lga-approach-0": 3.408,
-      "lga-approach-1": 6.936,
-      "lga-reapproach-0": 5.088,
-      "lga-reapproach-1": 3.384,
-      "lga-final-0": 3.312,
-      "lga-final-1": 3.264
+      "lga-preparation-0": 4.392,
+      "lga-preparation-1": 3.792,
+      "lga-taxi-0": 4.704,
+      "lga-taxi-1": 4.32,
+      "lga-holding-0": 3.696,
+      "lga-holding-1": 3.528,
+      "lga-lineup-0": 3.744,
+      "lga-lineup-1": 3.072,
+      "lga-ground-speed-0": 3.528,
+      "lga-ground-speed-1": 2.424,
+      "lga-ground-stop-0": 3.888,
+      "lga-ground-stop-1": 2.232,
+      "lga-takeoff-0": 4.728,
+      "lga-takeoff-1": 3.456,
+      "lga-approach-0": 3.84,
+      "lga-approach-1": 5.952,
+      "lga-reapproach-0": 5.28,
+      "lga-reapproach-1": 3.864,
+      "lga-final-0": 3.72,
+      "lga-final-1": 3.6
     }
   },
-  "version": "de70f790e0ff7ed6c9a5"
+  "version": "194bdc43f07f6cbac72e"
 }

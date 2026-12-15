@@ -126,3 +126,128 @@ test('the reported T1-to-Lantau low-angle view is covered by accepted land and c
  const camera=new THREE.PerspectiveCamera(42,1265/729.6,.5,90000);camera.position.set(-2108.3970460548608,541.7704,-3194.61201168811);camera.lookAt(-752.2552927628147,7.7704,-3703.8763269795236);camera.updateMatrixWorld();
  try{for(const[x,y]of [[550,150],[550,200],[450,170]]){const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(x/1265*2-1,1-(y-71)/729.6*2),camera);assert(ray.intersectObject(mesh).length,`${x},${y}: reported sky hole`);}}finally{g.dispose();mesh.material.dispose();}
 });
+
+import revisions from '../src/airports/data/hongkong-bridge-revisions.json' with {type:'json'};
+import {convexEntry} from '../src/airports/convex-obstacle.js';
+
+function inside(building,x,y,z){
+ const p={x,y,z};
+ return building.obstacles.some(o=>convexEntry(p,p,o.planes)!==null);
+}
+
+for(const airport of [HONGKONG,HONGKONG_2010])test(airport.data.layoutId+' fixed bridges have one shell, a connected portal and grounded posts',()=>{
+ const entries=revisions[airport.data.layoutId],buildings=new Map(hongkongBuildings(airport).map(o=>[o.id,o]));
+ const bridges=airport.data.osm.features.filter(f=>f.architecture?.profile==='airbridge');
+ assert.equal(bridges.length,airport===HONGKONG?133:11);
+ assert.equal(bridges.filter(f=>buildings.has(f.id)).length,airport===HONGKONG?77:11);
+ for(const f of bridges){
+  const spec=entries[f.id],bridge=buildings.get(f.id);
+  if(spec.kind==='path'){
+   assert(!bridge&&buildings.has(spec.area),f.id);
+   continue;
+  }
+  const terminal=buildings.get(spec.building),portal=bridge.obstacles.find(o=>o.id.endsWith('/portal'));
+  const y=portal.baseY+1;
+  assert(portal.part.vertices.some(([x,,z])=>inside(terminal,x,y,z)),f.id+' entrance');
+  assert(bridge.obstacles.some(o=>o.id.includes('/windows/')),f.id);
+  const posts=bridge.obstacles.filter(o=>o.id.includes('/post/'));
+  assert.equal(posts.length,spec.posts.length);
+  for(const post of posts){
+   assert(Math.abs(post.baseY-terrainHeight(post.cx,post.cz,airport.id))<.05,post.id);
+   assert(inside(bridge,post.cx,post.topY+.46,post.cz),post.id+' under deck');
+   if(airport===HONGKONG_2010)assert(!inside(buildings.get('terminal-1-main'),post.cx,y,post.cz),post.id);
+  }
+  if(spec.kind==='area'){
+   const area=ps=>Math.abs(ps.reduce((sum,a,i)=>{const b=ps[(i+1)%ps.length];return sum+a.x*b.z-a.z*b.x;},0))/2;
+   const deck=bridge.parts.filter(p=>p.name.includes('/deck/'));
+   const total=deck.reduce((sum,p)=>sum+area(p.vertices.slice(0,3).map(([x,,z])=>({x,z}))),0);
+   assert(Math.abs(total-area(bridge.points))<.01,f.id+' plan area');
+  }
+ }
+ for(const f of airport.data.osm.features.filter(f=>f.partOf)){
+  assert.equal(entries[f.id].building,f.partOf);
+  assert(!buildings.has(f.id)&&buildings.has(f.partOf));
+ }
+});
+
+for(const airport of [HONGKONG,airportOf(airportRunwayId(HONGKONG.id,'25C'))])test(airport.id+' Sky Bridge spans B7 with open Code F envelope and solid end supports',()=>{
+ const buildings=hongkongBuildings(airport),get=id=>buildings.find(o=>o.id===id);
+ const sky=get('way/765431137'),spec=revisions[airport.data.layoutId][sky.id];
+ const [south,north]=spec.piers.map(p=>airport.project(...p));
+ const length=Math.hypot(north.x-south.x,north.z-south.z);
+ assert(Math.abs(length-200)<1);
+ const deck=sky.obstacles.find(o=>o.id.includes('/deck/'));
+ for(const [i,id] of spec.buildings.entries()){
+  const tower=sky.obstacles.find(o=>o.id.endsWith('/tower/'+i));
+  const entrance=tower.part.vertices.slice(0,4);
+  assert(entrance.some(([x,,z])=>inside(get(id),x,tower.baseY+6,z)),id);
+  assert(entrance.some(([x,,z])=>sky.obstacles.some(o=>o.id.includes('/deck/')&&inside({obstacles:[o]},x,deck.baseY+.2,z))),id+' link');
+ }
+ const geometry=new THREE.BufferGeometry();
+ geometry.setAttribute('position',new THREE.Float32BufferAttribute(sky.parts.flatMap(p=>p.triangles.flatMap(i=>p.vertices[i])),3));
+ const mesh=new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));
+ function compare(from,to){
+  const origin=new THREE.Vector3(from.x,from.y,from.z),dir=new THREE.Vector3(to.x,to.y,to.z).sub(origin);
+  const rendered=new THREE.Raycaster(origin,dir.clone().normalize(),0,dir.length()).intersectObject(mesh)[0];
+  const physical=cityRay(from,to,airport);
+  assert(rendered&&physical?.obstacle.parentId===sky.id);
+  assert(Math.abs(rendered.distance-physical.distance)<.01);
+  return physical;
+ }
+ const pier=sky.obstacles.find(o=>o.id.endsWith('/pier/1'));
+ assert(Math.abs(pier.baseY-terrainHeight(pier.cx,pier.cz,airport.id))<.05);
+ const end={x:pier.cx,y:pier.baseY+4,z:pier.cz,pitch:0,yaw:0,roll:0,airportId:airport.id,aircraft:{model:'a320'}};
+ const start={...end,x:end.x+20};
+ assert.equal(compare(start,end).obstacle.id,pier.id);
+ assert(sweptCityContact(start,end).obstacleId.startsWith(sky.id));
+ const b7=airport.data.osm.features.find(f=>f.id===spec.taxiway).geometry.map(p=>airport.project(...p));
+ const side=p=>(p.x-south.x)*(north.z-south.z)-(p.z-south.z)*(north.x-south.x);
+ const i=b7.findIndex((p,i)=>i&&side(p)*side(b7[i-1])<=0),a=b7[i-1],b=b7[i];
+ const t=side(a)/(side(a)-side(b)),x=a.x+t*(b.x-a.x),z=a.z+t*(b.z-a.z),y=terrainHeight(x,z,airport.id);
+ assert(Math.abs(compare({x,y,z},{x,y:y+40,z}).distance-28)<.05);
+ // Sweep a conservative 80 m wide, 25 m high box on the paved crossing.
+ const heading=Math.atan2(b.z-a.z,b.x-a.x),c=Math.cos(heading),s=Math.sin(heading);
+ for(let offset=-40;offset<=40;offset++){
+  const point=d=>({x:x+c*d-s*offset,z:z+s*d+c*offset,y:y+12.5});
+  assert.equal(cityRay(point(-48),point(48),airport,{vertical:12.5}),null);
+ }
+ geometry.dispose();mesh.material.dispose();
+});
+
+test('continuous curtain walls close the bridge bays, including historic 25R',()=>{
+ for(const airport of [HONGKONG,HONGKONG_2010,airportOf(airportRunwayId(HONGKONG_2010.id,'25R'))]){
+  const buildings=hongkongBuildings(airport);
+  for(const terminal of buildings.filter(b=>b.parts?.some(p=>p.name.includes('/roof/')))){
+   const walls=terminal.obstacles.filter(o=>o.id.includes('/facade/'));
+   for(let i=1;i<terminal.points.length;i++){
+    const a=terminal.points[i-1],b=terminal.points[i];
+    if(Math.hypot(b.x-a.x,b.z-a.z)<.01)continue;
+    const wall=walls.find(o=>o.id===terminal.id+'/facade/0/'+(i-1));
+    assert(wall&&wall.part.triangles.length===36,terminal.id+' edge '+i);
+    assert(inside({obstacles:[wall]},(a.x+b.x)/2,terminal.baseY+6,(a.z+b.z)/2));
+   }
+  }
+  if(airport!==HONGKONG){
+   const post=buildings.find(o=>o.id==='bridge/t1-n24-2010').obstacles.find(o=>o.id.includes('/post/'));
+   assert.equal(cityRay({x:post.cx,y:post.baseY+2,z:post.cz-2},{x:post.cx,y:post.baseY+2,z:post.cz},airport)?.obstacle.id,post.id);
+  }
+ }
+});
+
+test('representative satellite apron A320 envelopes clear retracted ends on both sides',()=>{
+ // Estimated stand approaches, not published stop marks. Cover the whole
+ // 38 x 36 m rectangle up to the fin instead of just the wheel points.
+ for(const airport of [HONGKONG,HONGKONG_2010]){
+  for(const [anchor,target] of [
+   [[113.9293845,22.3169914],[113.9297313,22.3171078]],
+   [[113.9310242,22.3176565],[113.9306956,22.3175462]]
+  ]){
+   const p=airport.project(...anchor),q=airport.project(...target);
+   const angle=Math.atan2(q.z-p.z,q.x-p.x),c=Math.cos(angle),s=Math.sin(angle);
+   const at=(d,w)=>({x:p.x+d*c-w*s,y:terrainHeight(p.x,p.z,airport.id)+6,z:p.z+d*s+w*c});
+   const pose={...at(9,0),pitch:0,roll:0,yaw:angle+Math.PI/2,airportId:airport.id,aircraft:{model:'a320'}};
+   assert.equal(sweptCityContact(pose,pose),null);
+   for(let w=-18;w<=18;w++)assert.equal(cityRay(at(-10,w),at(28,w),airport,{vertical:6}),null);
+  }
+ }
+});

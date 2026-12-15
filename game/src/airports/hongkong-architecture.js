@@ -1,7 +1,7 @@
 import {ShapeUtils,Vector2} from 'three';
 import {convexPart} from './convex-obstacle.js';
 
-export const HONGKONG_ARCHITECTURE_VERSION='hk-architecture/2.4.0';
+export const HONGKONG_ARCHITECTURE_VERSION='hk-architecture/2.5.1';
 const faces=[[0,2,1],[3,4,5],[0,1,4,3],[1,2,5,4],[2,0,3,5]];
 const palette={roof:[.82,.85,.84],glass:[.24,.40,.46],concrete:[.65,.69,.68],frame:[.86,.88,.86],bridge:[.54,.64,.66]};
 export const hongkongMaterialColor=name=>palette[name]||palette.concrete;
@@ -33,27 +33,38 @@ function roofParts(object,spec){
  for(const tri of triangles){const p=tri.map(i=>all[i]),minX=Math.floor(Math.min(...p.map(q=>q.x))/cell),maxX=Math.floor(Math.max(...p.map(q=>q.x))/cell),minZ=Math.floor(Math.min(...p.map(q=>q.z))/cell),maxZ=Math.floor(Math.max(...p.map(q=>q.z))/cell);
   for(let x=minX;x<=maxX;x++)for(let z=minZ;z<=maxZ;z++){
    let poly=p;for(const[axis,v,greater]of [['x',x*cell,true],['x',(x+1)*cell,false],['z',z*cell,true],['z',(z+1)*cell,false]])poly=clip(poly,axis,v,greater);
-   for(let i=1;i<poly.length-1;i++){const q=[poly[0],poly[i],poly[i+1]],area=(q[1].x-q[0].x)*(q[2].z-q[0].z)-(q[1].z-q[0].z)*(q[2].x-q[0].x);if(Math.abs(area)>.005){const part=prism(object.id+'/roof/'+parts.length,q,base,roof);part.renderTriangles=[];part.renderTriangleMaterials=[];const boundaries=[ring,...holes],onBoundary=(a,b)=>boundaries.some(r=>r.some((u,i)=>{const v=r[(i+1)%r.length],dx=v.x-u.x,dz=v.z-u.z,length=Math.hypot(dx,dz);if(length<.01)return false;return[a,b].every(p=>Math.abs((p[0]-u.x)*dz-(p[2]-u.z)*dx)/length<.001&&(p[0]-u.x)*dx+(p[2]-u.z)*dz>=-.001&&(p[0]-v.x)*dx+(p[2]-v.z)*dz<=.001);}));for(let k=0;k<part.triangles.length;k+=3){const ids=part.triangles.slice(k,k+3),vs=ids.map(i=>part.vertices[i]),top=ids.every(i=>i>=3),bottom=ids.every(i=>i<3),unique=vs.filter((v,i)=>!vs.slice(0,i).some(p=>Math.hypot(v[0]-p[0],v[2]-p[2])<1e-5));if(top||!bottom&&unique.length===2&&onBoundary(...unique)){part.renderTriangles.push(...ids);part.renderTriangleMaterials.push(part.triangleMaterials[k/3]);}}parts.push(part);}}
+   for(let i=1;i<poly.length-1;i++){
+    const q=[poly[0],poly[i],poly[i+1]],area=(q[1].x-q[0].x)*(q[2].z-q[0].z)-(q[1].z-q[0].z)*(q[2].x-q[0].x);
+    if(Math.abs(area)<=.005)continue;
+    const part=prism(object.id+'/roof/'+parts.length,q,base,roof);
+    // Only the upper triangle is exposed. Deriving the facade from surviving
+    // roof slivers loses whole bays at nearly collinear bridge entrances.
+    part.renderTriangles=part.triangles.slice(3,6);
+    part.renderTriangleMaterials=['roof'];
+    parts.push(part);
+   }
   }
  }
- // Repeated facade frames are batched with the roof and hidden only at long
- // distance. They remain fixed collision solids at every render detail level.
- for(let i=0;i<ring.length;i++){
-  const a=ring[i],b=ring[(i+1)%ring.length],length=Math.hypot(b.x-a.x,b.z-a.z),angle=Math.atan2(b.z-a.z,b.x-a.x);
-  if(length<2)continue;
+ // Continuous closed curtain walls share the footprint edges with each
+ // roof. Keep them resident even when the decorative mullions are culled.
+ for(const [r,boundary] of [ring,...holes].entries())for(let i=0;i<boundary.length;i++){
+  const a=boundary[i],b=boundary[(i+1)%boundary.length],length=Math.hypot(b.x-a.x,b.z-a.z),angle=Math.atan2(b.z-a.z,b.x-a.x);
+  if(length<.01)continue;
+  const x=(a.x+b.x)/2,z=(a.z+b.z)/2,key=object.id+'/facade/'+r+'/'+i;
+  parts.push(box(key,x,z,length+.04,.18,base,eave,angle,'glass'));
+  parts.push(box(key+'/sill',x,z,length+.04,.4,base,base+1,angle,'concrete'));
+  parts.push(box(key+'/rail',x,z,length+.04,.32,base+4,base+4.3,angle,'frame'));
+  if(r||length<2)continue;
   parts.push(box(object.id+'/eave/'+i,(a.x+b.x)/2,(a.z+b.z)/2,length+1.2,1.2,eave-.6,eave+.6,angle,'frame'));
   for(let t=5;t<length;t+=12){const x=a.x+(b.x-a.x)*t/length,z=a.z+(b.z-a.z)*t/length;parts.push(box(object.id+'/mullion/'+i+'/'+t,x,z,.32,.65,base+1,eave-.7,angle,'frame',true));}
  }
  return parts;
 }
-export function hongkongArchitecture(object,feature,airport){
+export function hongkongArchitecture(object,feature,airport,revision,ground){
  const spec=feature.architecture;if(!spec)return null;
  if(!['hk-roof-v2','hk-tower-v2','hk-bridge-v2'].includes(spec.generator))throw Error('Unsupported Hong Kong building generator');
  if(['wing-wave','barrel'].includes(spec.profile))return roofParts(object,spec);
- if(spec.profile==='skybridge'){
-  const ring=object.points.slice(0,-1),tri=ShapeUtils.triangulateShape(ring.map(p=>new Vector2(p.x,p.z)),[]),base=object.baseY+spec.baseAboveGroundM;
-  return tri.map((t,i)=>prism(object.id+'/deck/'+i,t.map(i=>ring[i]),base,()=>base+spec.heightM,'bridge'));
- }
+ if(spec.profile==='skybridge')return skyBridge(object,spec,airport,revision,ground);
  if(spec.profile==='tiered-tower'){
   const p=feature.obstaclePosition?airport.project(...feature.obstaclePosition):{x:object.cx,z:object.cz},top=object.topY,base=object.baseY,radius=Math.min(13,Math.max(8,Math.min(object.width,object.depth)*.35)),parts=[];
   parts.push(box(object.id+'/podium',object.cx,object.cz,object.width,object.depth,base,base+8,0,'concrete'));
@@ -64,11 +75,80 @@ export function hongkongArchitecture(object,feature,airport){
  }
  throw Error('Unsupported Hong Kong architectural profile '+spec.profile);
 }
-export function hongkongAirbridge(feature,airport,baseY){
- const ps=feature.geometry.map(p=>airport.project(...p)),spec=feature.architecture,base=baseY+(spec.baseAboveGroundM||4.8),top=base+(spec.heightM||3.2),parts=[];
- for(let i=1;i<ps.length;i++){
-  const a=ps[i-1],b=ps[i],length=Math.hypot(b.x-a.x,b.z-a.z);if(length<.1)continue;
-  parts.push(box(feature.id+'/'+i,(a.x+b.x)/2,(a.z+b.z)/2,length,spec.widthM||3.4,base,top,Math.atan2(b.z-a.z,b.x-a.x),'bridge'));
+// Extrude the actual concave plan, including bends and short side links.
+// Split vertically for the metal sill, window ribbon and roof fascia.
+function glazedDeck(parts,id,ring,base,top,sky=false){
+ const triangles=ShapeUtils.triangulateShape(ring.map(p=>new Vector2(p.x,p.z)),[]);
+ const sill=base+(sky?1.25:.85),lintel=top-(sky?.8:.45);
+ for(const [band,lo,hi,material] of [['deck',base,sill,'bridge'],['windows',sill,lintel,'glass'],['cap',lintel,top,'frame']]){
+  for(const [i,tri] of triangles.entries()){
+   parts.push(prism(id+'/'+band+'/'+i,tri.map(index=>ring[index]),lo,()=>hi,material));
+  }
+ }
+ for(const [i,a] of ring.entries()){
+  const b=ring[(i+1)%ring.length],dx=b.x-a.x,dz=b.z-a.z,angle=Math.atan2(dz,dx);
+  const bays=Math.round(Math.hypot(dx,dz)/(sky?6:4));
+  for(let j=1;j<bays;j++){
+   const t=j/bays;
+   parts.push(box(id+'/rib/'+i+'/'+j,a.x+t*dx,a.z+t*dz,sky?.38:.16,sky?.55:.24,sill,lintel,angle,'frame',true));
+  }
+ }
+}
+
+function skyBridge(object,spec,airport,revision,ground){
+ const {id}=object,parts=[],ring=object.points.slice(0,-1);
+ const [south,north]=revision.piers.map(p=>airport.project(...p));
+ const angle=Math.atan2(north.z-south.z,north.x-south.x);
+ // Project the pier axis onto the B7 centreline crossing, in the source frame.
+ const taxi=airport.data.osm.features.find(f=>f.id===revision.taxiway);
+ const path=taxi.geometry.map(p=>airport.project(...p));
+ const side=p=>(p.z-south.z)*Math.cos(angle)-(p.x-south.x)*Math.sin(angle);
+ const index=path.findIndex((p,i)=>i&&side(p)*side(path[i-1])<=0);
+ const a=path[index-1],b=path[index],t=side(a)/(side(a)-side(b));
+ const base=ground({x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t})+spec.baseAboveGroundM;
+ const top=base+spec.heightM;
+ glazedDeck(parts,id,ring,base,top,true);
+ for(const [i,p] of [south,north].entries()){
+  const y=ground(p);
+  parts.push(box(id+'/pier/'+i,p.x,p.z,6,9,y,base-2,angle,'concrete'));
+  parts.push(box(id+'/bearing/'+i,p.x,p.z,8,18,base-2,base,angle,'frame'));
+ }
+ // Stacked entrance cores overlap both the building facade and the high deck.
+ for(const [i,coord] of revision.towers.entries()){
+  const p=airport.project(...coord),y=ground(p);
+  parts.push(box(id+'/tower/'+i,p.x,p.z,16,15,y,top+.5,angle,'glass'));
+  for(const sign of [-1,1]){
+   parts.push(box(id+'/core/'+i+'/'+sign,p.x-sign*7*Math.sin(angle),p.z+sign*7*Math.cos(angle),16.4,1.6,y,top+.5,angle,'concrete'));
+  }
+  parts.push(box(id+'/canopy/'+i,p.x,p.z,18,17,top+.5,top+1.3,angle,'roof'));
+ }
+ return parts;
+}
+
+export function hongkongAirbridge(feature,airport,baseY,revision,ground){
+ const {id,architecture:spec}=feature,points=feature.geometry.map(p=>airport.project(...p));
+ const base=baseY+spec.baseAboveGroundM,top=base+spec.heightM,parts=[];
+ if(revision.kind==='area'){
+  glazedDeck(parts,id,points.slice(0,-1),base,top);
+ }else{
+  // Historical stubs and gate 71 have only a centreline.
+  for(let i=1;i<points.length;i++){
+   const a=points[i-1],b=points[i],dx=b.x-a.x,dz=b.z-a.z;
+   const length=Math.hypot(dx,dz),angle=Math.atan2(dz,dx);
+   if(length<.1)continue;
+   for(const [band,lo,hi,material] of [['deck',base,base+.85,'bridge'],['windows',base+.85,top-.45,'glass'],['cap',top-.45,top,'frame']]){
+    parts.push(box(id+'/'+band+'/'+i,(a.x+b.x)/2,(a.z+b.z)/2,length,spec.widthM,lo,hi,angle,material));
+   }
+  }
+ }
+ const door=revision.door?airport.project(...revision.door):points[0];
+ const posts=revision.posts.map(p=>airport.project(...p));
+ const angle=Math.atan2(posts[0].z-door.z,posts[0].x-door.x);
+ parts.push(box(id+'/portal',door.x,door.z,3,spec.widthM+1,base-.25,top+.25,angle,'frame'));
+ for(const [i,p] of posts.entries()){
+  const y=ground(p);
+  parts.push(box(id+'/post/'+i,p.x,p.z,1.25,1.25,y,base-.45,angle,'concrete'));
+  parts.push(box(id+'/bearing/'+i,p.x,p.z,2,2,base-.45,base,angle,'bridge'));
  }
  return parts;
 }

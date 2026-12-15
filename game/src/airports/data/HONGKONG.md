@@ -274,3 +274,58 @@ contact and removal of terrain faces. Missing-image land retains its HGT shape
 and uses a height-dependent neutral vegetation albedo, an estimated backdrop,
 not invented satellite imagery. Counts are in source-lock.json shoreDiagnostics.
 The southern offshore regression controls are checked in all ten runway frames.
+
+## V2 airside bridge inventory (architecture 2.5.1)
+
+[Bridge revisions](hongkong-bridge-revisions.json) is keyed by the exact layout
+and source feature ID. Coordinates are WGS84 longitude, latitude. Use the matching
+snapshot's geometry for the full perimeter or the two axis ends. A door marks the
+facade station (default first axis point), posts run towards the aircraft, and
+the final post is inset from the fixed end. Gate references are source labels or
+nearby ranges, not assigned parking stops. The simulator stop is still N24.
+These OSM-derived data carry the same ODbL attribution as the modern snapshot.
+
+* Rechecked all 133 modern IDs against the locked Geofabrik PBF (SHA-256
+  ad930aab820db08dcc7333eb398f9c29c011caed6031e30344565c3489cfd4ad).
+  The 76 rings have man_made=bridge, bridge=covered and bridge:movable=no.
+  Extrude their exact concave plans once. The 57 lines are highway=footway,
+  covered=yes, transparent=yes. Of these, 55 track an area to within about
+  a metre, allowing up to 2 m of unmatched path. Gate 10 (772098429) has
+  about 32 m beyond 1113030477 with no corroborating fixed footprint; omit
+  this extension. Gate 71 (772098540) has no matching area. Its covered axis
+  is modelled at an estimated 3.4 m width. No movable hoses are inferred.
+  1113030432 and 1113030485 have no unambiguous gate number.
+* The five T1 concourse outlines (1256042186–90) are almost entirely inside
+  772085062 (the largest residual is about 12 square metres). Preserve partOf,
+  one continuous roof and one facade. The satellite and midfield use 155502514
+  and 393009711. Continuous wall panels follow source edges independently of
+  tiny clipped roof triangles. Metal sills, glass bands, mullions, portals,
+  bearing caps and 1.25 m posts are visual estimates. Post stations are spaced
+  roughly every 15–24 m along paired sides, shifted inside bends and tips.
+* [AAHK, December 2009](https://www.hongkongairport.com/en/media-centre/press-release/2009/pr_981)
+  and [January 2010](https://www.hongkongairport.com/en/media-centre/press-release/2010/pr_983)
+  establish the ten bridge stands (501–510), bus transfer and SkyPier.
+  Keep ten estimated stubs without claiming an individual gate mapping.
+  The coarse historical T1 north wing enclosed east-side stubs. The estimated
+  inner edge now steps back about 95 m north of the east hall while retaining
+  the outer edge and the N24 hall. The N24 source starts about 3 m **inside**
+  the hall; place its portal on the wall. Historical T1 stubs beyond N24 remain
+  undocumented and are not copied from modern OSM.
+* [AAHK, November 2022](https://www.hongkongairport.com/en/media-centre/press-release/2022/pr_1616)
+  confirms the glazed T1–T1S link, 200 × 20 m nominal dimensions and 28 m
+  clearance. Use the full 765431137 outline including the angled satellite
+  approach, not just the main span. The estimated bearings are roughly 200 m
+  apart under the 20–21 m wide main section. The deck underside is referenced
+  to the B7 pavement (155458384). Tower, pier and framing sizes and stations
+  are estimates. The 80 × 25 m clearance check is a conservative cross-section
+  over the crossing, not approval of A380 operations at N24.
+
+On an internal static QA build, run the following individually with PILOT_CDP_URL
+and the local test URL. The review page also exposes all twelve low views in
+both eras; modern gate names identify comparison locations in 2010.
+
+```sh
+node ops/check-hongkong-scenery-ui.mjs "$url" --bridges
+node ops/check-hongkong-flight-ui.mjs "$url" hongkong-takeoff --taxi-sample
+node ops/check-hongkong-ui.mjs "$url" --cx780
+```

@@ -48,10 +48,17 @@ try{
   report.coldCache=await b.evaluate(`(async()=>{if(!(await indexedDB.databases()).some(db=>db.name==='pilot-sim-city-cache'))return {removed:0};return new Promise((resolve,reject)=>{const request=indexedDB.open('pilot-sim-city-cache',1);request.onerror=()=>reject(request.error);request.onsuccess=()=>{const db=request.result;if(!db.objectStoreNames.contains('entries')){db.close();resolve({removed:0});return;}let removed=0;const tx=db.transaction('entries','readwrite'),store=tx.objectStore('entries'),cursor=store.openCursor();cursor.onsuccess=()=>{const c=cursor.result;if(!c)return;if(String(c.value.airport).startsWith('hongkong')){c.delete();removed++;}c.continue();};tx.oncomplete=()=>{db.close();resolve({removed});};tx.onerror=()=>reject(tx.error);};});})()`);
  }
 
+ if(process.argv.includes('--cx780')){
+  await sample('history-cx780');
+  const state=await b.evaluate('window.__flightSim.snapshot()');
+  assert.equal(state.airportId,'hongkong-2010-v1');
+  assert.equal(state.runwayId,'07L');
+ }else{
  await sample('hongkong-takeoff');await sample('history-cx780');await sample('hongkong-takeoff');
  // Ordinary practice preserves the single HKG airport and offers all six ends.
  await click('.level-menu-button');await chooseAirportPractice(b,'hongkong-landing');await b.waitFor('!!document.querySelector(".flight-card .primary-button")&&!document.querySelector(".flight-card .primary-button").disabled',60000);
  await click('.language-switch');await b.screenshot(`${output}/modern-briefing-zh.png`);await click('.language-switch');
  await click('.level-menu-button');await sample('history-cx780');
+ }
  report.errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||e.method==='Runtime.consoleAPICalled'&&e.params.type==='error'||e.method==='Log.entryAdded'&&e.params.entry.level==='error');assert.deepEqual(report.errors,[]);console.log(JSON.stringify(report.samples.map(s=>({id:s.id,readyMs:s.readyMs,city:s.stats.city,calls:s.stats.calls})),null,2));
 }catch(error){report.failure=error.message;report.events=b.events.slice(-80);await b.screenshot(`${output}/ui-failure.png`).catch(()=>{});throw error;}finally{await writeEvidence(`${output}/ui-report.json`,JSON.stringify(report,null,2));await b.close();}

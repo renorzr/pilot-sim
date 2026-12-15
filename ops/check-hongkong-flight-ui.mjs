@@ -8,7 +8,8 @@ const output = await evidenceDirectory('check-hongkong-flight-ui', 'hongkong', {
 import assert from 'node:assert/strict';import {writeFile,readFile} from 'node:fs/promises';
 import {connect} from './cdp.mjs';import {chooseAirportPractice,chooseMapAirport} from './airport-selection.mjs';
 import {pilotInput} from '../game/tests/pilot.mjs';import {groundPilot} from '../game/tests/ground-pilot.mjs';import {groundRoute} from '../game/src/missions/ground.js';
-const resumeTarget=process.argv[4]||null;
+const taxiSample=process.argv[4]==='--taxi-sample';
+const resumeTarget=taxiSample?null:process.argv[4]||null;
 const previousOutput = resumeTarget ? await previousEvidenceDirectory(resumeRun, 'hongkong') : null;
 const levelId=process.argv[3]||'hongkong-landing';
 assert(['hongkong-landing','hongkong-takeoff'].includes(levelId),'Choose hongkong-landing or hongkong-takeoff');
@@ -77,6 +78,11 @@ try{
   const observations=[];for(let i=b.events.length-1;i>=0;i--)if(b.events[i].method==='Runtime.bindingCalled'&&b.events[i].params.name==='hongkongQAObserve')observations.unshift(b.events.splice(i,1)[0]);
   if(!observations.length){await pause(15);continue;}
   const s=JSON.parse(observations.at(-1).params.payload);if(s.result){report.final=s;break;}if(!s.playing)continue;
+  if(taxiSample&&s.ground?.stage==='taxi'){
+   report.taxiStart??={x:s.x,z:s.z};
+   report.taxiMetres=Math.hypot(s.x-report.taxiStart.x,s.z-report.taxiStart.z);
+   if(report.taxiMetres>=25){report.final=s;break;}
+  }
   const copy=structuredClone(s),input=groundPilot(copy,{skip:false})??pilotInput(copy,{skip:false}),ground=s.ground&&!s.ground.takeoffCleared&&!s.airborne;
   // Slow software rendering needs a longer sight line on the actual straight
   // source segment. Keep the normal short-curve pilot for junctions and holds.
@@ -125,9 +131,15 @@ try{
   if(stage!==previousStage||Date.now()-lastLog>1000){const sample={wallSeconds:(Date.now()-started)/1000,time:s.time,x:s.x,y:s.y,z:s.z,yaw:s.yaw,pitch:s.pitch,roll:s.roll,speed:s.airData.groundSpeed,stage,flaps:s.flaps,gear:s.gear,throttle:s.throttle,control:{pitch,roll,wantFast:fastDown,actualRoll:s.stickRoll,actualSteering:s.ground?.steering},rate:s.timeScale,gates:s.gates,pendingInputAcks:pending.size};report.samples.push(sample);console.log(JSON.stringify(sample));previousStage=stage;lastLog=Date.now();await writeFile(`${output}/${levelId}-browser-flight.json`,JSON.stringify(report,null,2));}
  }
  await b.evaluate('window.hongkongQAObserving=false');send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});for(const code of [...held])key(code,false);await Promise.allSettled([...pending]);
+ if(taxiSample){
+  assert(report.taxiMetres>=25&&!report.final.impact&&!report.final.ground.skipped);
+  assert.equal(report.final.airportLayout.layoutId,'vhhh/modern-v2');
+  console.log('N24 taxi sample (m)',report.taxiMetres);
+ }else{
  assert(report.final?.result?.levelCleared,JSON.stringify({result:report.final?.result,impact:report.final?.impact,last:report.samples.at(-1)}));assert(!report.final.impact);
  if(report.final.mode==='landing'){assert(report.final.landed&&report.final.touchdown);assert(report.final.gates.length===2&&report.final.gates.every(g=>g.passed&&!g.preset));}else{assert(report.final.ground?.heldShort&&report.final.ground.lineupComplete&&report.final.ground.takeoffCleared);assert(!report.final.ground.skipped);}
+ }
  report.stats=await b.evaluate('window.__flightSim.stats()');report.audio=await b.evaluate('window.__flightSim.audioStats()');await b.screenshot(`${output}/${levelId}-browser-result.png`);
- report.errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||e.method==='Runtime.consoleAPICalled'&&e.params.type==='error'||e.method==='Log.entryAdded'&&e.params.entry.level==='error');assert.deepEqual(report.errors,[]);console.log('Browser physical flight passed:',levelId);
+ report.errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||e.method==='Runtime.consoleAPICalled'&&e.params.type==='error'||e.method==='Log.entryAdded'&&e.params.entry.level==='error');assert.deepEqual(report.errors,[]);console.log(taxiSample?'Browser taxi sample passed:':'Browser physical flight passed:',levelId);
 }catch(error){report.failure=error.message;report.current=await b.evaluate('window.__flightSim?.snapshot()').catch(()=>null);await b.screenshot(`${output}/${levelId}-browser-failure.png`).catch(()=>{});throw error;}
 finally{await writeFile(`${output}/${levelId}-browser-flight.json`,JSON.stringify(report,null,2));await b.close();}

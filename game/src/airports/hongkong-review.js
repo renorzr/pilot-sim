@@ -11,9 +11,31 @@ const camera=new THREE.PerspectiveCamera(42,1,.5,30000),controls=new OrbitContro
 const editions={modern:HONGKONG,'2010':HONGKONG_2010,'modern-v1':HONGKONG_LEGACY,'2010-v1':HONGKONG_2010_LEGACY};
 // WGS84 lon/lat and AMSL metres, independent of each runway tangent frame.
 const shots={overview:[[113.897,22.277,3300],[113.922,22.312,0]],terminal:[[113.922,22.324,550],[113.931,22.314,16]],gate:[[113.9309,22.3142,40],[113.93155,22.31485,8]],satellite:[[113.9281,22.3194,180],[113.9303,22.3173,15]],lantau:[[113.889,22.291,1600],[113.94,22.245,650]],east:[[114.018,22.331,1400],[113.965,22.276,300]],west:[[113.835,22.275,1700],[113.909,22.307,10]]};
+Object.assign(shots,{
+ n24:[[113.9310867, 22.3150207, 12], [113.9317709, 22.3148299, 15]],
+ central:[[113.9298349, 22.3149733, 12], [113.9297198, 22.3141605, 15]],
+ north:[[113.9320321, 22.3187211, 13], [113.9330458, 22.3187173, 15]],
+ south:[[113.9343097, 22.312385, 13], [113.9351243, 22.3123622, 15]],
+ nw:[[113.9220468, 22.3142896, 13], [113.9229365, 22.3148653, 15]],
+ sw:[[113.9250878, 22.3083244, 13], [113.9254453, 22.3092567, 15]],
+ satWest:[[113.9290474, 22.3166394, 12], [113.9297612, 22.317137, 15]],
+ satEast:[[113.9311472, 22.3179749, 12], [113.9306307, 22.3173428, 15]],
+ midfield:[[113.9193969, 22.3098259, 13], [113.918495, 22.309571, 15]],
+ b7:[[113.9302071, 22.3156047, 14], [113.9314766, 22.3160021, 29]],
+ under:[[113.9314666, 22.3160274, 14], [113.9312084, 22.3166862, 29]],
+ link:[[113.930466, 22.3157872, 14], [113.9308476, 22.3167371, 31]],
+});
+const historicShots={
+ sw:[[113.9243917, 22.3081768, 12], [113.9247436, 22.309413, 14]],
+ nw:[[113.9218347, 22.313645, 12], [113.9225264, 22.3144888, 14]],
+ south:[[113.9314789, 22.3128875, 12], [113.9324536, 22.3128515, 14]],
+ north:[[113.9320161, 22.3184195, 12], [113.9312829, 22.3184983, 14]],
+ n24:[[113.9310385, 22.3148803, 10], [113.931449, 22.3148079, 13]],
+ satEast:[[113.9310533, 22.3178192, 11], [113.930649, 22.317349, 14]],
+};
 let active=null,generation=0,scene=null,terrain=null,originalMaterial=null,diagnosticMaterial=null,report={ready:false};
 const vector=(p,airport)=>{const q=airport.project(p[0],p[1]);return new THREE.Vector3(q.x,p[2]-airport.elevationM,q.z);};
-function setShot(){const airport=editions[era.value],p=shots[shot.value];camera.position.copy(vector(p[0],airport));controls.target.copy(vector(p[1],airport));controls.update();draw();}
+function setShot(){const airport=editions[era.value],p=(era.value.startsWith('2010')&&historicShots[shot.value])||shots[shot.value];camera.position.copy(vector(p[0],airport));controls.target.copy(vector(p[1],airport));controls.update();draw();}
 function draw(){if(!scene)return;active?.update(camera);renderer.render(scene,camera);}
 function diagnostic(){if(!terrain||!originalMaterial)return;diagnosticMaterial?.dispose();diagnosticMaterial=null;if(mode.value==='lit')terrain.material=originalMaterial;else{diagnosticMaterial=new THREE.MeshBasicMaterial({map:mode.value==='unlit'?originalMaterial.map:null,color:mode.value==='wireframe'?'#d4e8b7':'#ffffff',wireframe:mode.value==='wireframe'});terrain.material=diagnosticMaterial;}draw();}
 function batchGround(){

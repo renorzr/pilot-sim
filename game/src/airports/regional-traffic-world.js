@@ -1,3 +1,4 @@
+import {regionalLightSections} from './shanghai-night-lighting.js';
 import * as THREE from 'three';
 import {surfaceHeight} from '../terrain/heightfield.js';
 import {trafficHash} from './road-data.js';
@@ -39,7 +40,7 @@ export async function loadRegionalTraffic({root,airport,cache,sourceCache=cache,
     cache.putArrays(namespace,key+'/prepared',arrays,{isCurrent:current});cache.put(namespace,key+'/metadata',metadata);
    }else cacheHits++;
    if(!current())return;
-   const tileRoot=new THREE.Group();tileRoot.name='regional-roads/'+record.id;group.add(tileRoot);e.group=tileRoot;e.surfaces=createRoadMeshes(tileRoot,arrays);e.surfaces.setNight(night);e.metadata=metadata;e.ready=true;entries.set(record.id,e);if(previous)release(previous);indexDirty=true;revision++;
+   const tileRoot=new THREE.Group();tileRoot.name='regional-roads/'+record.id;group.add(tileRoot);e.group=tileRoot;e.surfaces=createRoadMeshes(tileRoot,arrays,airport.scenery?.fixedNight?[...regionalLightSections(tile,routes,manifest,include)]:null);e.surfaces.setNight(night);e.metadata=metadata;e.ready=true;entries.set(record.id,e);if(previous)release(previous);indexDirty=true;revision++;
    flow.update(position,true);onChange();prune();
   }catch(error){
    if(current()){unavailable++;failures.set(record.id,performance.now()+15000);}
@@ -81,7 +82,7 @@ export async function loadRegionalTraffic({root,airport,cache,sourceCache=cache,
     night=enabled;
     for(const entry of entries.values())entry.surfaces?.setNight(night);
    }
-   focus(p||position,velocity);if(vehicles.update(camera))onChange();},settled,
+   focus(p||position,velocity);if(vehicles.update(camera,night))onChange();},settled,
   stats(){const ready=[...entries.values()].filter(e=>e.ready);return{...flow.stats(),coverageBounds:manifest.bounds,tileSize:manifest.tileSize,availableTiles:manifest.tiles.length,loadedTiles:ready.length,fullDetailTiles:ready.filter(e=>e.tier==='full').length,majorOnlyTiles:ready.filter(e=>e.tier==='major').length,pendingTiles:active,wantedTiles:wanted.size,cacheHits,unavailableTiles:unavailable,revision,render:vehicles.stats(),surfaceTriangles:ready.reduce((n,e)=>n+e.surfaces.triangles,0),surfaceGpuBytes:ready.reduce((n,e)=>n+e.surfaces.bytes,0),loadedTileIds:ready.map(e=>e.record.id)};},
   dispose(){if(disposed)return;disposed=true;wanted.clear();for(const e of [...entries.values()])if(e.ready)release(e);vehicles.dispose();group.removeFromParent();},
  };

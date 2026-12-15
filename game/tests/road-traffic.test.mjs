@@ -123,3 +123,79 @@ test('LAX departure and landing remain physically clear with actual bridge and v
  }
 });
 test('vehicle and overpass impact messages are bilingual',()=>{for(const text of['撞击车辆','撞击高架道路','飞机已在车辆接触位置停止。注意地面道路，保持安全间隔。','飞机已在高架道路接触位置停止。注意前方障碍，保持安全高度并提前响应 TERRAIN / PULL UP。'])assert(!/\p{Script=Han}/u.test(t(text,'en')));});
+
+import {roadPath} from '../src/airports/road-data.js';
+import {roadLamps,coreLightSections} from '../src/airports/shanghai-night-lighting.js';
+
+test('street lamps keep way chainage across junctions, follow deck elevation and skip tunnels',()=>{
+ const road={kind:'primary',way:48,width:10,raised:true};
+ const a={...road,path:roadPath([0,3,0,117,14.7,0])};
+ const b={...road,path:roadPath([117,14.7,0,117,14.7,151])};
+ const root=new THREE.Group();
+ const points=roadLamps(root,coreLightSections({source:{},roads:[a,b,{...a,tunnel:true}]}));
+ const pos=points.geometry.attributes.position;
+ assert(pos.count>=6&&pos.count<=7);
+ let previous;
+ for(let i=0;i<pos.count;i++){
+  const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),first=Math.abs(z-4.85)<.001;
+  if(!first)assert(Math.abs(x-112.15)<.001);
+  const distance=first?x:117+z;
+  assert(Math.abs(y-(12+Math.min(117,distance)*.1))<.001);
+  if(i)assert(Math.abs(distance-previous-40)<.001);
+  previous=distance;
+ }
+});
+
+test('night pairs follow the body matrix, freeze, reverse brightness by view and obey portal visibility',()=>{
+ const root=new THREE.Group(),camera=new THREE.PerspectiveCamera(60,1,.1,10000);
+ const car={...VEHICLE_TYPES[0],type:0,color:0xdddddd};
+ const traffic={clock:0,vehicles:[car],pose(v,out){
+  Object.assign(out,{x:0,y:12,z:-this.clock,yaw:0,pitch:.1,fade:this.clock===2?0:1});
+ }};
+ const renderer=createVehicleRenderer(root,traffic);
+ function look(z){camera.position.set(0,13,z);camera.lookAt(0,12,0);return renderer.update(camera,true);}
+ look(-60);
+ const lights=root.getObjectByName('traffic/headlights-and-tails'),{position,color}=lights.geometry.attributes;
+ const matrix=new THREE.Matrix4();
+ root.children.find(o=>o.isInstancedMesh&&o.count).getMatrixAt(0,matrix);
+ const nose=new THREE.Vector3(-car.width*.31,car.height*.34,-car.length/2-.07).applyMatrix4(matrix);
+ assert(nose.distanceTo(new THREE.Vector3().fromBufferAttribute(position,0))<1e-5);
+ assert(color.getW(0)>.9&&color.getW(2)===0);
+ const frozen=position.array.slice();
+ assert.equal(look(-60),false);
+ look(60);
+ assert.deepEqual(position.array,frozen);
+ assert(color.getW(2)>.9&&color.getW(0)===0);
+ traffic.clock=1;look(60);assert(Math.abs(position.getZ(0)-frozen[2]+1)<1e-5);
+ look(4900);assert(lights.visible&&color.getW(2)>0&&color.getW(2)<.5);
+ renderer.update(camera,false);assert(!lights.visible);
+ traffic.clock=2;look(60);assert(!lights.visible);
+ renderer.dispose();assert.equal(root.children.length,0);
+});
+
+test('Pudong review roads carry traffic on the deck and hide both vehicles and lamps past the tunnel mouths',async()=>{
+ const source=JSON.parse(gunzipSync(await readFile(new URL('../../public/assets/cities/pudong/traffic-v1.source.json.gz',import.meta.url))));
+ const graph=buildRoadGraph(source,airportOf('pudong')),traffic=createRoadTraffic(graph);
+ assert.equal(graph.drivingSide,'right');
+ const roadOf=v=>graph.roads[graph.lanes[v.lane].road];
+ const underground=traffic.vehicles.filter(v=>roadOf(v).tunnel);
+ assert(underground.length>0);
+ assert(underground.every(v=>traffic.pose(v).fade===0));
+ const entrances=graph.roads.filter(r=>[330863991,330863565].includes(r.way));
+ assert.equal(entrances.length,2);
+ for(const road of entrances){
+  assert(graph.roads.some(r=>r.tunnel&&r.nodes.some(id=>road.nodes.includes(id))));
+  const lights=roadLamps(new THREE.Group(),coreLightSections({roads:[road],source}));
+  assert(Math.abs(lights.geometry.attributes.position.count-road.path.length/48)<1);
+ }
+ for(const way of [1451391712,198863526]){
+  const cars=traffic.vehicles.filter(v=>roadOf(v).way===way&&traffic.pose(v).fade>0);
+  assert(cars.length>10);
+  for(const v of cars){
+   const lane=graph.lanes[v.lane],p=traffic.pose(v),deck=roadOf(v);
+   assert(deck.raised);
+   assert(Math.abs(p.y-sampleRoadPath(lane,v.s).y)<.001);
+   assert(p.y>surfaceHeight(p.x,p.z,'pudong')+4);
+  }
+ }
+});

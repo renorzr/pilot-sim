@@ -1,11 +1,12 @@
+import {sampleRoadPath,trafficRandom} from './road-data.js';
 import * as THREE from 'three';
 
 // Soft luminous cores stay visible on final even when the physical bulbs
 // project to a fraction of a pixel. Fog and logarithmic depth remain active.
-function lamps(parent,positions,colours,size,minPixels,opacity=1){
+function lamps(parent,positions,colours,size,minPixels,opacity=1,channels=3){
  const geometry=new THREE.BufferGeometry();
  geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
- geometry.setAttribute('color',new THREE.Float32BufferAttribute(colours,3));
+ geometry.setAttribute('color',new THREE.Float32BufferAttribute(colours,channels));
  const material=new THREE.PointsMaterial({vertexColors:true,size,transparent:true,depthWrite:false,
   opacity,blending:THREE.AdditiveBlending,toneMapped:false});
  material.onBeforeCompile=shader=>{
@@ -22,15 +23,89 @@ function lamps(parent,positions,colours,size,minPixels,opacity=1){
  return points;
 }
 
-// Every six vertices describe one major-road marking quad. Sample the
-// cached strips so regional tiles, elevated decks and tunnel gaps agree.
-export function roadLamps(parent,paint){
- const positions=[],colours=[],amber=new THREE.Color('#ffb765'),ivory=new THREE.Color('#ffe5b2');
- for(let i=0;i+17<paint.length;i+=36){
-  positions.push(paint[i],paint[i+1]+4,paint[i+2]);
-  (i%144?amber:ivory).toArray(colours,colours.length);
+// Metres along the centreline, then mounting height above the deck.
+const lampProfiles={
+ motorway:[48,11],trunk:[44,10],primary:[40,9],secondary:[38,8],tertiary:[42,7],
+ residential:[65,6],unclassified:[65,6],living_street:[75,5],service:[85,5],
+};
+export function* coreLightSections({roads,source}){
+ const offsets=new Map();
+ for(const road of roads){
+  const id=road.way?'way/'+road.way:road.id,offset=offsets.get(id)||0;
+  offsets.set(id,offset+road.path.length);
+  yield {road,id,offset,center:source.center,radius:source.radius};
  }
- return lamps(parent,positions,colours,8,1.8,.76);
+}
+export function* regionalLightSections(tile,routes,manifest,include){
+ for(const [index,start,end] of tile.pieces){
+  const record=tile.routes[index];
+  if(include(record))yield {road:routes.get(record.id),start,end,center:manifest.center,radius:manifest.innerRadiusM,regional:true};
+ }
+}
+export function roadLamps(parent,sections){
+ const positions=[],colours=[],amber=new THREE.Color('#ffc077'),ivory=new THREE.Color('#ffe2aa'),p={};
+ for(const {road,id=road.id,start=0,end=road.path.length,offset=0,center,radius,regional=false} of sections){
+  if(road.tunnel)continue;
+  const [spacing,height]=lampProfiles[road.kind]||[34,8];
+  const phase=trafficRandom(id,73)*spacing;
+  const side=(road.oneway===-1?-1:1)*(road.width/2+(road.raised?-.15:.6));
+  // Half-open intervals: a point on a cut belongs to the following piece.
+  for(let i=Math.ceil((offset+start-phase)/spacing);;i++){
+   const d=i*spacing+phase-offset;
+   if(d>=Math.min(end,road.path.length))break;
+   sampleRoadPath(road.path,d,p);
+   // Core exports can trim a way before its first junction. Keep a small
+   // setback on both sides of this seam even if chainage origins differ.
+   if(center&&(Math.hypot(p.x-center[0],p.z-center[1])-radius)*(regional?1:-1)<8)continue;
+   positions.push(p.x-p.tz*side,p.y+height,p.z+p.tx*side);
+   (height>=10?ivory:amber).toArray(colours,colours.length);
+  }
+ }
+ return lamps(parent,positions,colours,2.5,2.2,.83);
+}
+
+// The car matrix maps local -Z to travel direction, including deck pitch.
+// Keep both pairs fixed in model space even when the camera turns at pause.
+export function vehicleLights(parent,capacity){
+ const points=lamps(parent,new Float32Array(capacity*12),new Float32Array(capacity*16),1.65,4.2,1,4);
+ points.name='traffic/headlights-and-tails';
+ points.frustumCulled=false;
+ points.renderOrder=8;
+ const {geometry}=points,{position,color}=geometry.attributes;
+ position.setUsage(THREE.DynamicDrawUsage);
+ color.setUsage(THREE.DynamicDrawUsage);
+ const eye=new THREE.Vector3(),bulb=new THREE.Vector3();
+ const white=new THREE.Color('#f3f8ff'),red=new THREE.Color('#ff1710');
+ let count=0;
+ return {
+  begin(){count=0;},
+  add(v,matrix,camera,fade){
+   if(count+4>position.count)return;
+   const m=matrix.elements;
+   eye.set(camera.x-m[12],camera.y-m[13],camera.z-m[14]).normalize();
+   const facing=-(eye.x*m[8]+eye.y*m[9]+eye.z*m[10]);
+   const front=THREE.MathUtils.smoothstep(facing,-.45,.45);
+   const strength=fade*(.52+.48*Math.abs(facing));
+   for(let end=-1;end<=1;end+=2){
+    const c=end<0?white:red,alpha=strength*(end<0?front:1-front);
+    for(let side=-1;side<=1;side+=2){
+     bulb.set(side*v.width*.31,v.height*.34,end*(v.length/2+.07)).applyMatrix4(matrix);
+     position.setXYZ(count,bulb.x,bulb.y,bulb.z);
+     color.setXYZW(count++,c.r,c.g,c.b,alpha);
+    }
+   }
+  },
+  finish(){
+   points.visible=count>0;
+   geometry.setDrawRange(0,count);
+   for(const attr of [position,color]){
+    attr.clearUpdateRanges();
+    attr.addUpdateRange(0,count*attr.itemSize);
+    attr.needsUpdate=true;
+   }
+  },
+  dispose(){points.removeFromParent();geometry.dispose();points.material.dispose();},
+ };
 }
 
 export function airportLights({group,airport,features,local,departurePlan,water,white,yellow,papi,terminal}){

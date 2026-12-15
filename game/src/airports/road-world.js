@@ -1,3 +1,4 @@
+import {coreLightSections} from './shanghai-night-lighting.js';
 import {sceneryCacheId,scenerySourceId} from '../regions/scenery-source.js';
 import * as THREE from 'three';
 import {siteUrl} from '../urls.js';
@@ -52,14 +53,14 @@ export async function loadRoadWorld({root,airport,path,cache,sourceCache=cache,i
  if(!isCurrent())throw cancelled();
  const group=new THREE.Group();group.name=airport.id+'-roads-and-traffic';root.add(group);let surfaces,vehicles,regional;
  try{
-  surfaces=createRoadMeshes(group,arrays);const traffic=createRoadTraffic(graph);vehicles=createVehicleRenderer(group,traffic,{viewportHeight:()=>globalThis.innerHeight||600});
+  surfaces=createRoadMeshes(group,arrays,airport.scenery?.fixedNight?coreLightSections(graph):null);const traffic=createRoadTraffic(graph);vehicles=createVehicleRenderer(group,traffic,{viewportHeight:()=>globalThis.innerHeight||600});
   const coreIndex=createRoadObstacleIndex(graph,traffic,metadata.obstacles),woodlandExclusions=source.edges.filter(e=>!e.tunnel).map(e=>({id:'traffic/'+e.id,tags:{highway:e.kind,width:e.width},geometry:e.nodes.map(i=>[source.nodes[i][1],source.nodes[i][2]])}));
   // Unit fixtures have no regional manifest; real airport worlds all use it.
   if(airport.data?.airport)regional=await loadRegionalTraffic({root:group,airport,cache,sourceCache,isCurrent,onChange,camera,clock:()=>traffic.clock,onProgress:d=>onProgress({fraction:.95+.05*d.fraction})});
   const index={airportId:airport.id,*candidates(a,b,margin=0,vertical=0,time=null){if(Number.isFinite(time))traffic.sync(time);yield*coreIndex.candidates(a,b,margin,vertical,time);if(regional)yield*regional.index.candidates(a,b,margin,vertical,time);}};
   const preparedBytes=Object.values(arrays).reduce((n,a)=>n+a.byteLength,0);
   let disposed=false;if(camera)vehicles.update(camera);onProgress({fraction:1});
-  return{namespace,extraNamespaces:regional?[regional.namespace]:[],index,woodlandExclusions,sourceCacheHit,settled:()=>regional?.settled()??Promise.resolve(),update(camera,{night=false,time=0,presentationTime=null,position,velocity}={}){if(disposed)return;traffic.sync(time,presentationTime);surfaces.setNight(night);regional?.update(camera,{position,velocity,night});if(vehicles.update(camera))onChange();},
+  return{namespace,extraNamespaces:regional?[regional.namespace]:[],index,woodlandExclusions,sourceCacheHit,settled:()=>regional?.settled()??Promise.resolve(),update(camera,{night=false,time=0,presentationTime=null,position,velocity}={}){if(disposed)return;traffic.sync(time,presentationTime);surfaces.setNight(night);regional?.update(camera,{position,velocity,night});if(vehicles.update(camera,night))onChange();},
    stats:()=>({...traffic.stats(),drivingSide:graph.drivingSide,regional:regional?.stats(),render:vehicles.stats(),structures:metadata.obstacles.length,roadSegments:graph.roads.length,lanes:graph.lanes.length,coverageRadiusM:source.radius,sourceBytes:manifest.bytes,graphArrayBytes:graph.byteLength,surfaceGpuBytes:surfaces.bytes,preparedBytes,surfaceTriangles:surfaces.triangles,surfaceBatches:surfaces.meshes.length,sourceCacheHit}),
    dispose(){if(disposed)return;disposed=true;regional?.dispose();vehicles.dispose();surfaces.dispose();group.removeFromParent();},
   };

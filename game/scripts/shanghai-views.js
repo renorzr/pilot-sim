@@ -15,6 +15,12 @@ const shots={
  bases:[geo(121.49960,31.23640,134),geo(121.50134,31.23640,41),63],
  jinmao:[geo(121.50105,31.23635,40),geo(121.501406,31.23725,48),84],
  shanghai:[geo(121.50105,31.23648,46),geo(121.501271,31.23555,52),84],
+ // Pudong traffic-v1 source ways 330863991/330863565, 1451391712,
+ // 198863526 and the northern mouths at nodes 1655/1633 (source indices).
+ straight:[[1841,15,-750],[1841,1,-932],37],
+ curve:[[-1650,134,-5880],[-1430,12,-6000],47],
+ deck:[[2450,33,-5850],[2240,7,-5725],32],
+ portal:[[1899,60,-1440],[1841,0,-1260],43],
  stand:[[stand.x-58,37,stand.z+66],[stand.x,5,stand.z],42],
  final:[[0,121,2000],[0,0,-480],29],
  taxi:[[hold.x+28,12,hold.z+18],[hold.x-70,0,hold.z-8],47],
@@ -47,7 +53,7 @@ const view=createViewState('exterior'),frame=()=>new Promise(requestAnimationFra
 const ready=new Promise((resolve,reject)=>{
  world=createWorld(document.querySelector('main'),resolve,reject,id,p=>window.reviewStatus=p,{CameraRig:FixedCamera});
 });
-window.measure=async(name,timeOfDay,count=6,metres=0,capture=false)=>{
+window.measure=async(name,timeOfDay,count=6,metres=0,capture=false,step=0)=>{
  await ready;
  shot=metres?track(name,metres):shots[name];
  const state=createFlight(null,{levelId:id+'-takeoff',timeOfDay});
@@ -58,8 +64,13 @@ window.measure=async(name,timeOfDay,count=6,metres=0,capture=false)=>{
   gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
  }
  if(count){draw();await world.settled();await frame();if(!capture)draw();}
+ window.trafficFrame=delta=>{
+  state.time+=delta;
+  draw();
+  return gl.canvas.toDataURL('image/jpeg',.96);
+ };
  const start=performance.now();
- for(let i=0;i<(count||1);i++){await frame();draw();}
+ for(let i=0;i<(count||1);i++){await frame();state.time+=step;draw();}
  const ms=(performance.now()-start)/(count||1);
  const {calls,triangles,city}=world.stats();
  if(capture)window.reviewFrame=gl.canvas.toDataURL("image/jpeg",.97);

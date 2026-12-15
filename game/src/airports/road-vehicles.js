@@ -1,3 +1,4 @@
+import {vehicleLights} from './shanghai-night-lighting.js';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {VEHICLE_TYPES} from './road-traffic.js';
@@ -29,6 +30,8 @@ function vehicleMaterial(){
  m.onBeforeCompile=shader=>{
   shader.vertexShader='attribute float trafficBody;attribute float trafficFade;varying float vehicleFade;\n'+shader.vertexShader;
   shader.vertexShader=shader.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\n#ifdef USE_INSTANCING_COLOR\nvColor.xyz=color.xyz*mix(vec3(1.),instanceColor.xyz,trafficBody);\n#endif\nvehicleFade=trafficFade;');
+  // Low reflected street illumination keeps paint legible below the lamps.
+  shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ntotalEmissiveRadiance *= diffuseColor.rgb;');
   shader.fragmentShader='varying float vehicleFade;\n'+shader.fragmentShader;
   shader.fragmentShader=shader.fragmentShader.replace('#include <alphatest_fragment>','#include <alphatest_fragment>\nif(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)>vehicleFade)discard;');
  };m.customProgramCacheKey=()=> 'shared-road-vehicle-v1';return m;
@@ -40,23 +43,39 @@ export function createVehicleRenderer(root,traffic,{viewportHeight=()=>600,capac
   geometry.setAttribute('trafficFade',new THREE.InstancedBufferAttribute(fade,1));const mesh=new THREE.InstancedMesh(geometry,material,slots);mesh.count=0;mesh.frustumCulled=false;mesh.castShadow=false;mesh.receiveShadow=false;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.name='traffic/cars/'+VEHICLE_TYPES[type].name+'/'+(detail?'near':'far');root.add(mesh);batches.push({mesh,type,detail,fade,triangles:geometry.index?geometry.index.count/3:geometry.attributes.position.count/3});
  }
  let lastTime=-1,lastRevision=-1,lastCamera='',visible=0,near=0,far=0,triangles=0,disposed=false;
- function update(camera){
+ let lights;
+ function update(camera,night=false){
   if(disposed)return false;
-  camera.updateMatrixWorld();const cameraKey=camera.matrixWorld.elements.join(',')+':'+camera.projectionMatrix.elements.join(',');if(lastTime===traffic.clock&&lastRevision===(traffic.revision||0)&&lastCamera===cameraKey)return false;lastTime=traffic.clock;lastRevision=traffic.revision||0;lastCamera=cameraKey;
+  camera.updateMatrixWorld();const cameraKey=night+':'+camera.matrixWorld.elements.join(',')+':'+camera.projectionMatrix.elements.join(',');if(lastTime===traffic.clock&&lastRevision===(traffic.revision||0)&&lastCamera===cameraKey)return false;lastTime=traffic.clock;lastRevision=traffic.revision||0;lastCamera=cameraKey;
   clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(clip);counts.fill(0,0,batches.length);visible=near=far=triangles=0;
+  if(night&&!lights)lights=vehicleLights(root,capacity??traffic.vehicles.length);
+  material.emissive.setScalar(night ? .115 : 0);
+  lights?.begin();
   const pixels=viewportHeight()/(2*Math.tan((camera.fov||50)*Math.PI/360));
   for(const v of traffic.vehicles){
    traffic.pose(v,p);if(p.fade<.015)continue;position.set(p.x,p.y+v.height/2,p.z);sphere.center.copy(position);sphere.radius=v.length*.65;
-   const distance=position.distanceTo(camera.position);if(distance>maxDistance||v.length/distance*pixels<.7||!frustum.intersectsSphere(sphere))continue;
+   const distance=position.distanceTo(camera.position);if(distance>maxDistance||!frustum.intersectsSphere(sphere))continue;
+   const body=v.length*pixels/distance>=.7;
+   if(!body&&!night)continue;
+   position.set(p.x,p.y,p.z);
+   euler.set(p.pitch,-p.yaw,0);
+   rotation.setFromEuler(euler);
+   matrix.compose(position,rotation,unit);
+   if(night){
+    const fade=p.fade*(1-THREE.MathUtils.smoothstep(distance,maxDistance*.65,maxDistance));
+    lights.add(v,matrix,camera.position,fade);
+   }
+   if(!body)continue;
    const detail=v.lod===true?distance<1700:distance<1450;v.lod=detail;
-   const index=v.type*2+(detail?0:1),batch=batches[index],i=counts[index]||0;if(i>=batch.fade.length)continue;position.set(p.x,p.y,p.z);euler.set(p.pitch,-p.yaw,0);rotation.setFromEuler(euler);matrix.compose(position,rotation,unit);batch.mesh.setMatrixAt(i,matrix);
+   const index=v.type*2+(detail?0:1),batch=batches[index],i=counts[index]||0;if(i>=batch.fade.length)continue;batch.mesh.setMatrixAt(i,matrix);
    if(!palette.has(v.color))palette.set(v.color,new THREE.Color(v.color));batch.mesh.setColorAt(i,palette.get(v.color));batch.fade[i]=p.fade;counts[index]=i+1;visible++;if(detail)near++;else far++;triangles+=batch.triangles;
   }
+  lights?.finish();
   for(let j=0;j<batches.length;j++){
    const b=batches[j],count=counts[j]||0;b.mesh.count=count;b.mesh.visible=count>0;
    if(count){b.mesh.instanceMatrix.clearUpdateRanges();b.mesh.instanceMatrix.addUpdateRange(0,count*16);b.mesh.instanceMatrix.needsUpdate=true;b.mesh.instanceColor.clearUpdateRanges();b.mesh.instanceColor.addUpdateRange(0,count*3);b.mesh.instanceColor.needsUpdate=true;b.mesh.geometry.attributes.trafficFade.needsUpdate=true;}
   }
   return true;
  }
- return{update,stats:()=>({visible,near,far,triangles,drawCalls:batches.filter(b=>b.mesh.visible).length,instanceBytes:batches.reduce((n,b)=>n+b.fade.byteLength+b.mesh.instanceMatrix.array.byteLength+(b.mesh.instanceColor?.array.byteLength||0),0)}),dispose(){if(disposed)return;disposed=true;for(const b of batches){b.mesh.geometry.dispose();b.mesh.dispose();b.mesh.removeFromParent();}material.dispose();}};
+ return{update,stats:()=>({visible,near,far,triangles,drawCalls:batches.filter(b=>b.mesh.visible).length,instanceBytes:batches.reduce((n,b)=>n+b.fade.byteLength+b.mesh.instanceMatrix.array.byteLength+(b.mesh.instanceColor?.array.byteLength||0),0)}),dispose(){if(disposed)return;disposed=true;lights?.dispose();for(const b of batches){b.mesh.geometry.dispose();b.mesh.dispose();b.mesh.removeFromParent();}material.dispose();}};
 }

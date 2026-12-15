@@ -1,4 +1,4 @@
-# Pilot Sim · 云际飞行
+# Pilot Sim · 云际
 
 **[在线体验](https://renorzr.github.io/pilot-sim/) · [English](README.md) · [MIT License](LICENSE)**
 

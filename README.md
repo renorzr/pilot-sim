@@ -1,4 +1,4 @@
-# Pilot Sim
+# Pilot Sim · Yunji
 
 **[Play online](https://renorzr.github.io/pilot-sim/) · [简体中文](README.zh-CN.md) · [MIT License](LICENSE)**
 

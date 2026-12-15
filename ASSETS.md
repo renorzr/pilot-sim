@@ -1,5 +1,37 @@
 # Asset provenance
 
+## 云际 · Yunji
+
+游戏名为「云际」，英文界面使用 Yunji。公司名为「云际航空 CLOUDLINE AIR」。
+品牌口号为「越过云际。BEYOND THE CLOUDS.」。
+
+[图标](public/assets/brand/cloudline_air_icon.svg)用于浏览器标签。
+[标准横版](public/assets/brand/cloudline_air_horizontal.svg)用于浅底，
+[反白横版](public/assets/brand/cloudline_air_horizontal_white.svg)用于航线执飞菜单等深底。
+[对照页](public/assets/brand/review.html)可查看原尺寸 SVG 和 16、32 像素图标。
+保留母版的完整画布和留白。三条路径按云朵、上波纹、下波纹的顺序绘制，
+色值依次为 `#A8D7E5`、`#2587B9`、`#102C46`。反白版只将填色改为白色。
+
+两份原始 SVG 来自项目 0cd2ea74-19dd-44b5-9184-a6b9e2cd076e 的用户附件，是唯一母版。
+
+| 原文件 | 附件 ID | SHA-256 |
+| --- | --- | --- |
+| [独立图标](authoring/brand/cloudline_air_icon.svg) | 93aa8168-cda8-4fba-94dc-15079c81d5be | `0c0deee4a887134f1321f36cd4ef0a0224a0d5873abf1c2f0d64b3c771a97a6f` |
+| [横版](authoring/brand/cloudline_air_horizontal.svg) | e49d20d0-5bd5-42f3-a170-0f7c868c5fbe | `d74e75ff003d5f02cac26063a333b582bebb6d2021c5ba8d43e4ff25f467b67c` |
+
+转曲使用 SIL Open Font License 1.1 下的 Noto Sans CJK SC Bold 2.004
+（NotoSansCJK-Bold.ttc，索引 2）和 Inter SemiBold 4.001
+（`@fontsource/inter@5.3.2/files/inter-latin-600-normal.woff2`）。
+[生成脚本](authoring/brand/outline.py)校验输入文件摘要，按母版的两组起点
+(275,110)、(582,106)，字号 56、32，字距 5、4.5 和 `skewX(-8)`
+生成路径。网页无需安装或加载这些字体。
+
+在仓库根目录用 Python 3、fonttools 4.69.1、brotli 1.2.1 和 uharfbuzz 0.57.0 重新生成：
+
+```sh
+python authoring/brand/outline.py /path/to/NotoSansCJK-Bold.ttc /path/to/inter-latin-600-normal.woff2
+```
+
 ## Visuals
 
 The following raster assets were generated for this project with ImageGen.

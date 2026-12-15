@@ -34,3 +34,9 @@ test('switching an active line preserves flight and emergency state and allows t
 });
 
 test('runway subtitles retain the controller instruction and pilot readback matching their actual recordings',async()=>{const{radioLineText}=await import('../src/i18n/index.js'),{radioPhrasePlan}=await import('../src/comms/phrases.js');for(const runway of['16l','36r','06l'])for(const i of[0,1]){const clip=`rwy-${runway}-taxi-${i}`,zh=radioPhrasePlan(clip,'zh','h'),en=radioPhrasePlan(clip,'en');assert.equal(radioLineText({clip,text:zh.text},'zh'),zh.text);assert.equal(radioLineText({clip,text:zh.text},'en'),en.text);}assert.equal(radioLineText({text:'Autopilot on'},'en'),'Autopilot on');});
+
+test('menu distinguishes the game name from the airline wordmark',()=>{
+ assert.equal(t('云际 / FLIGHT EXPERIENCE','en'),'YUNJI / FLIGHT EXPERIENCE');
+ assert.equal(t('云际航空 CLOUDLINE AIR','zh'),'云际航空 CLOUDLINE AIR');
+ assert.equal(t('云际航空 CLOUDLINE AIR','en'),'CLOUDLINE AIR');
+});

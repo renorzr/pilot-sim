@@ -12,10 +12,10 @@ export const createTerrainAwareness=()=>({level:0,clearanceFt:0,aheadClearanceFt
 export function predictTerrain(s,heightAt=(x,z)=>surfaceHeight(x,z,s)){
  const RUNWAY=runwayOf(s);
  const ground=heightAt(s.x,s.z),clearance=terrainRadioAltitude(s),speed=s.airData.groundSpeed;
- const landingCorridor=runwayArrival(s);
+ const horizon=30,landingCorridor=runwayArrival(s,horizon);
  let closest=Infinity,impact=Infinity,peak=ground,caution=false,urgent=false;
  const track=s.airData.groundTrack,turn=clamp(s.yawRate,-.12,.12);
- for(let t=1;t<=30;t++)for(const angle of [-.12,0,.12]){
+ for(let t=1;t<=horizon;t++)for(const angle of [-.12,0,.12]){
   const h=track+angle;
   const dx=Math.abs(turn)>.003?speed*(Math.cos(h)-Math.cos(h+turn*t))/turn:Math.sin(h)*speed*t;
   const dz=Math.abs(turn)>.003?-speed*(Math.sin(h+turn*t)-Math.sin(h))/turn:-Math.cos(h)*speed*t;
@@ -42,7 +42,7 @@ export function predictTerrain(s,heightAt=(x,z)=>surfaceHeight(x,z,s)){
  const settling=s.terrain?.airborneSince!=null&&s.time-s.terrain.airborneSince<2&&runwayDeparture(s);
  if(settling&&obstacle?.timeToImpact>8)obstacle=null;
  if(obstacle){impact=Math.min(impact,obstacle.timeToImpact);peak=Math.max(peak,obstacle.peakHeight);}
- const level=Math.max(impact<=15||urgent?2:impact<=30||caution?1:0,obstacle?.level??0);
+ const level=Math.max(impact<=15||urgent?2:impact<=horizon||caution?1:0,obstacle?.level??0);
  return{level,landingCorridor,clearanceFt:clearance*FT,aheadClearanceFt:Number.isFinite(closest)?closest*FT:9999,timeToImpact:Number.isFinite(impact)?impact:null,peakHeight:peak,obstacleId:obstacle?.obstacleId??null,escapeAltitudeFt:Math.ceil(((peak-RUNWAY.ground)*FT+1000)/500)*500};
 }
 export function updateTerrainAwareness(s,dt,emit){

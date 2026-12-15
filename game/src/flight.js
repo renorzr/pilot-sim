@@ -1,3 +1,5 @@
+import {readRecordedFrame} from './sim/recorded-frame.js';
+import {prepareCruiseCut} from './missions/arrival-state.js';
 import {approachDeviations,approachDeviationWarning,monitorApproach,ordinaryFinal,resetApproachMonitor} from './missions/approach-monitor.js';
 import {initializeApproachWeather,startApproachWeather} from './missions/approach-weather.js';
 import {CX780_ID,CX780_APPEARANCE,initializeCx780,advanceCx780,cx780Idle,cx780FlapLimit,cx780FlapTarget} from './history/cx780/runtime.js';
@@ -25,7 +27,7 @@ import {initializeTaxiIn,beforeTaxiInPhysics,afterTaxiInPhysics,taxiInActive} fr
 import {updateRouteProtection} from './missions/route-protection.js';
 import {observeContinuousMotion} from './missions/continuous-route.js';
 import {observeEmergency} from './comms/emergency.js';
-import {runwayOf,airportOf,airportBaseId,airportRunwayId,migrateHongkongFrame} from './airports/registry.js';
+import {runwayOf,airportOf,airportBaseId,airportRunwayId} from './airports/registry.js';
 import {createStallWarning,updateStallWarning} from './sim/stall-warning.js';
 import {requiresLanding,startRecovery,updateRecovery} from './missions/recovery.js';
 // Fixed fictional training scenario. Performance values and tolerances are
@@ -81,7 +83,12 @@ export function targetSpeed(s){
 export const thrustDetent=aircraftThrustDetent;
 export const aoaFor=trimAlpha;
 
-export function createFlight(mode='landing',options={}){
+export function createFlight(mode,options){
+ const s=initialFlight(mode,options);
+ saveCheckpoint(s,s.checkpointLabel);
+ return s;
+}
+function initialFlight(mode='landing',options={}){
   const level=getLevel(options.levelId),appearance=resolveAircraft(level?.id===CX780_ID?CX780_APPEARANCE:options.aircraft??(level?{model:level.aircraftModel??'a320'}:undefined)),definition=aircraftDefinition(appearance);
   if(level&&!missionSupportsAircraft(level,definition.id,definition.airportCompatibility?.requireConnectedGround?options:{}))throw new Error('Mission is not calibrated for aircraft '+definition.id);
   const baseAirportId=level?.airportId??options.airportId??'training',selectableRunway=level?level.stage==='airline':!!options.airportId,runways=selectableRunway?{...options.runways}:{},airportId=airportRunwayId(baseAirportId,selectableRunway?(options.runwayId??runways[baseAirportId]):undefined),runway=runwayOf(airportId);if(baseAirportId!=='training')runways[baseAirportId]=runway.id;const destinationId=level?.destination?airportRunwayId(level.destination,runways[level.destination]):undefined;
@@ -126,25 +133,29 @@ export function createFlight(mode='landing',options={}){
   if(level?.id===CX780_ID)initializeCx780(s);
   if(level?.kind==='af447')initializeAf447(s,options.af447);
   if(!s.airborne)initializeRunwayContact(s);
-  if(s.af447)s.guidance={pitch:0,roll:0,limited:false};else updateNavigation(s);s.atc.clearance=isHistorical(s)||s.af447||s.cx780?null:clearanceFor(s);s.terrain.clearanceFt=isHistorical(s)?s.y*FT:terrainRadioAltitude(s)*FT;saveCheckpoint(s,s.checkpointLabel);return s;
+  if(s.af447)s.guidance={pitch:0,roll:0,limited:false};else updateNavigation(s);s.atc.clearance=isHistorical(s)||s.af447||s.cx780?null:clearanceFor(s);s.terrain.clearanceFt=isHistorical(s)?s.y*FT:terrainRadioAltitude(s)*FT;return s;
 }
 // The explicit cruise cut changes the local airport frame and installs the
 // destination leg's published game entry preset. It is not continuous cruise
 // integration. Failures, mass, practice state and departure evidence survive.
 export function skipCruise(s,{automatic=false}={}){
  if(automatic||!canSkipCruise(s))return false;
- const old={aircraft:resolveAircraft(s.aircraft),levelId:s.levelId,mission:structuredClone(s.mission),airline:structuredClone(s.airline),engines:structuredClone(s.engines),systems:structuredClone(s.systems),flightEnvelope:structuredClone(s.flightEnvelope),alerts:structuredClone(s.alerts),time:s.time,language:s.radio.language,pilotVoice:s.radio.pilotVoice,towerVoice:s.radio.towerVoice,towerVoices:structuredClone(s.radio.towerVoices||{}),history:structuredClone(s.radio.history),autoThrust:s.autoThrust,ground:structuredClone(s.ground)};
- const skipped=(old.airline.navigation.kind==='enroute'?(old.airline.navigation.distanceToAirport??old.airline.navigation.remaining)/1000:old.airline.distanceKm)/830*3600;
- const arrival=createFlight('landing',{levelId:`${airportBaseId(old.airline.destination)}-landing`,runwayId:runwayOf(old.airline.destination).id,runways:s.runways,aircraft:old.aircraft,weight:s.weight,landingConfig:s.landingConfig,pilotVoice:old.pilotVoice,towerVoice:old.towerVoices[old.airline.destination]??old.towerVoice,towerVoices:old.towerVoices});
- arrival.levelId=old.levelId;arrival.mission={...old.mission,stableSeconds:0};arrival.systems=old.systems;arrival.engines=old.engines;arrival.flightEnvelope=old.flightEnvelope;arrival.alerts=old.alerts;if(old.systems.flapsJammed||old.flightEnvelope?.flapJam!=null)arrival.flapPosition=s.flapPosition;if(old.flightEnvelope?.gearJam!=null)arrival.gearPosition=old.flightEnvelope.gearJam;arrival.ground=null;arrival.time=old.time+skipped;arrival.autoThrust=old.autoThrust&&old.systems.autoThrustAvailable;
- arrival.airline={...old.airline,phase:'arrival-preview',arrivalReached:true,arrivalMode:'skipped',cruiseSkipped:true,cruiseSkipMode:'manual',skippedCruiseSeconds:skipped,departureEvidence:old.airline.departureEvidence??old.ground,departureRouteEvidence:old.airline.departureRouteEvidence??structuredClone(old.airline.navigation),departureCut:old.airline.departureCut??{x:s.x,y:s.y,z:s.z,time:old.time},previewStarted:arrival.time,introSkipped:false,stableSeconds:0};
- arrival.airline.navigation=arrivalNavigation(old.airline.origin,old.airline.destination,{aircraft:old.aircraft});
- if(s.taxiAssessment)arrival.taxiAssessment=structuredClone(s.taxiAssessment);
+ const {origin,destination,navigation,distanceKm}=s.airline;
+ const skipped=(navigation.kind==='enroute'?(navigation.distanceToAirport??navigation.remaining)/1000:distanceKm)/830*3600;
+ const {pilotVoice,towerVoice,towerVoices}=s.radio;
+ const arrival=initialFlight('landing',{
+  levelId:airportBaseId(destination)+'-landing',runwayId:runwayOf(destination).id,runways:s.runways,
+  aircraft:s.aircraft,weight:s.weight,landingConfig:s.landingConfig,pilotVoice,towerVoice,towerVoices,
+ });
+ prepareCruiseCut(s,arrival,skipped);
+ arrival.airline.navigation=arrivalNavigation(origin,destination,{aircraft:s.aircraft});
  const entry=arrival.airline.navigation.entry;
- Object.assign(arrival,{x:entry.x,z:entry.z,y:aircraftDefinition(arrival).airframe.referenceHeight+entry.altitude/FT,yaw:entry.yaw,selectedAltitude:entry.altitude,previousRA:entry.altitude,mode:'enroute'});
- arrival.arrival={...arrival.arrival,x:entry.x,z:entry.z,altitude:entry.altitude,heading:entry.yaw/RAD};setMotion(arrival);
- arrival.radio.language=old.language;arrival.radio.history=old.history;arrival.checkpointLabel='目的机场 · 进近前展示';
- refreshAirData(arrival);stepEngines(arrival,arrival.speed,0);queueRadio(arrival,'arrival-brief');saveCheckpoint(arrival,arrival.checkpointLabel);
+ Object.assign(arrival,{x:entry.x,z:entry.z,y:aircraftDefinition(arrival).airframe.referenceHeight+entry.altitude/FT,yaw:entry.yaw,selectedAltitude:entry.altitude,previousRA:entry.altitude});
+ arrival.arrival={...arrival.arrival,x:entry.x,z:entry.z,altitude:entry.altitude,heading:entry.yaw/RAD};
+ setMotion(arrival);
+ stepEngines(arrival,arrival.speed,0);
+ queueRadio(arrival,'arrival-brief');
+ saveCheckpoint(arrival,'目的机场 · 进近前展示');
  for(const key of Object.keys(s))delete s[key];Object.assign(s,arrival);return true;
 }
 
@@ -159,7 +170,7 @@ export function saveCheckpoint(s,label){
 }
 export function restoreCheckpoint(s){
   if(!s.checkpoint)return createFlight(s.mode,{aircraft:s.aircraft,scenario:s.scenario,landingConfig:s.landingConfig});
-  const restored=migrateHongkongFrame(structuredClone(s.checkpoint));restored.checkpoint=structuredClone(restored);restored.result=null;restored.aircraft=resolveAircraft(restored.aircraft??airportOf(restored).aircraft);if(restored.mission)restored.mission.practice=true;if(isHistorical(restored)&&s.historical?.earlyTakeover)restored.historical.earlyTakeover=true;centerStick(restored);return restored;
+  const restored=readRecordedFrame(structuredClone(s.checkpoint));restored.checkpoint=structuredClone(restored);restored.result=null;restored.aircraft=resolveAircraft(restored.aircraft??airportOf(restored).aircraft);if(restored.mission)restored.mission.practice=true;if(isHistorical(restored)&&s.historical?.earlyTakeover)restored.historical.earlyTakeover=true;centerStick(restored);return restored;
 }
 export function stepFlaps(s,direction=1){
   if(isHistorical(s)&&s.historical.controlSource==='copilot')return false;

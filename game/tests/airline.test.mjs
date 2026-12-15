@@ -51,3 +51,50 @@ test('a destination go-around continues the same city flight and still requires 
 test('route menus and airport mission briefings have bilingual catalog coverage',()=>{for(const l of[...AIRLINE_ROUTES,...AIRPORT_MISSIONS])for(const x of[l.title,l.category,l.duration,l.goal,l.focus,l.description,l.keys,...l.objectives])assert(!/\p{Script=Han}/u.test(t(x,'en')),x);assert(routeDistance('daxing','xiaoshan')>1000&&routeDistance('daxing','xiaoshan')<1200);assert.equal(routeDistance('daxing','xiaoshan'),routeDistance('xiaoshan','daxing'));});
 test('new self-hosted radio assets match language timing, airport/runway and cache fingerprints',async()=>{for(const[prefix,pack]of[['xiaoshan',xiaoshanRadio],['airline',airlineRadio]])for(const lang of['zh','en'])for(const[key,lines]of Object.entries(pack[lang]))for(let i=0;i<lines.length;i++){const id=`${prefix}-${key}-${i}`;assert(pack.durations[lang][id]>0);assert((await stat(new URL(`../../public/assets/radio/${lang==='en'?'en/':''}${id}.mp3`,import.meta.url))).size>1000);const plan=radioPhrasePlan(id,lang,null);assert(clipUrl(id,lang).includes(plan?.source.kind==='assembled'?plan.source.sha256.slice(0,16):pack.version));assert(!/\p{Script=Han}/u.test(t(lines[i][1],'en')));}});
 test('city routes and four airport practices do not change the 13 training records or recommendations',()=>{assert.equal(LEVELS.length,13);assert.equal(AIRPORT_MISSIONS.length,22);assert.equal(AIRLINE_ROUTES.length,110);const p=normalizeProgress({levels:{takeoff:{bestScore:95},'daxing-takeoff':{bestScore:90,revision:2},'pkx-hgh':{bestScore:97}}});assert.equal(recommendedLevel(p).id,'short-landing');assert.equal(p.levels['daxing-takeoff'].bestScore,90);assert.equal(p.levels['pkx-hgh'].bestScore,97);assert.equal(nextLevel('pkx-hgh').id,'hgh-pkx');assert.equal(nextLevel('hgh-pkx').id,'pkx-sin');assert.equal(nextLevel('lax-landing').id,'lga-takeoff');});
+
+test('manual cut carries weather, damage and archived assessments through preview and go-around retry',()=>{
+ const s=cruiseReady();
+ Object.assign(s.weather,{visibility:9100,cloudBase:840,rain:.36,overcast:.7,runwayFriction:.52,
+  ambientTurbulence:0,timeOffset:17,gust:{seed:88,period:7,amplitude:.25},wind:{speedKt:6,directionDeg:192,vertical:.1}});
+ s.flightEnvelope.damage.structure=.12;
+ s.flightEnvelope.flapJam=s.flapPosition=.5;
+ s.systems.ils.localizer=false;
+ s.approachAttempts=[{reason:'earlier approach'}];
+ s.landingAttempts=[{abortedAt:s.time-10}];
+ s.taxiAssessment={penalty:2,events:[{points:2}]};
+ s.mission.events.push({type:'fault',time:s.time});
+ const before=structuredClone(s);
+ assert(skipCruise(s));
+ assert.equal(s.flapPosition,.5);
+ assert.deepEqual(s.flightEnvelope,before.flightEnvelope);
+ assert.deepEqual(s.alerts,before.alerts);
+ assert.deepEqual(s.gates,[]);
+ assert.equal(s.weather.approach,undefined);
+ assert.equal(s.weather.referenceHeading,airportOf(s).runway.heading);
+ assert.deepEqual(s.checkpoint.weather,s.weather);
+ assert(s.checkpoint.radio.fired['arrival-brief']);
+ until(s,s=>s.airline.phase==='arrival',()=>({}));
+ assert(s.checkpoint.radio.fired['destination-established']);
+ const installed=s.weather.approach;
+ advanceFlight(s,{},.02);
+ assert.equal(s.weather.approach,installed);
+ s.weather.approach.startedAt=s.time;
+ s.gates=[{height:1000,passed:false,issues:['speed']}];
+ assert(beginGoAround(s,'unstable'));
+ const r=restoreCheckpoint(s);
+ assert(r.mission.practice&&r.goAround);
+ assert.equal(r.mission.goAroundCount,1);
+ assert.deepEqual(r.mission.recovery,s.mission.recovery);
+ assert.deepEqual(r.weather.approach,s.weather.approach);
+ assert.deepEqual(r.mission.events,before.mission.events);
+ assert.equal(r.systems.ils.localizer,false);
+ assert.deepEqual(r.airline.departureRouteEvidence,before.airline.navigation);
+ assert.deepEqual(r.approachAttempts[0],before.approachAttempts[0]);
+ assert.deepEqual(r.approachAttempts[1].gates,s.gates);
+ for(const key of ['landingAttempts','taxiAssessment'])assert.deepEqual(r[key],before[key]);
+ for(const key of ['visibility','cloudBase','rain','overcast','runwayFriction','ambientTurbulence','timeOffset','gust','wind'])
+  assert.deepEqual(r.weather[key],before.weather[key],key);
+ r.weather.gust.seed++;r.approachAttempts[1].gates.length=0;
+ assert.equal(r.checkpoint.weather.gust.seed,88);
+ assert.equal(r.checkpoint.approachAttempts[1].gates.length,1);
+});

@@ -128,3 +128,35 @@ test('airport and Tung Chung inventories are independent, grounded and date boun
  assert(current.find(b=>b.name==='One Citygate').height>current.find(b=>b.id==='way/171780357').height);
  assert(!hongkongBuildings(airportOf('hongkong@07C')).some(b=>b.id.startsWith('hkbcf/')));
 });
+
+test('old Hong Kong replay and retry agree on runway, missing weather fields and sparse fault evidence',()=>{
+ const legacy=airportOf('hongkong-legacy-v2@25R'),s=createFlight(null,{levelId:'sin-hkg'});
+ const recording=new FlightRecording();
+ recording.observe(s);s.time=.5;recording.observe(s);
+ Object.assign(s,{time:1,airportId:'hongkong@25R',airportLayout:{...layoutIdentity(legacy),runwayFrame:'hongkong@25R'},
+  weather:{wind:{speedKt:0,directionDeg:42},gust:{seed:0},rain:.4,runwayFriction:.6}});
+ s.flightEnvelope.damage.gear=.23;
+ recording.observe(s);
+ s.time=1.25;s.mission.events.push({type:'fault',time:s.time});s.engines[0].status='failed';recording.observe(s);
+ s.checkpoint=structuredClone({...s,checkpoint:undefined});
+ s.time=1.5;recording.observe(s);
+ const seg=recording.segments[1];
+ delete seg.audio;
+ for(const chunk of seg.chunks)for(const key of ['route','safety','runwayContact','extraEngines'])delete chunk[key];
+ const sample=recording.sample(1,1.25),restored=restoreCheckpoint(s);
+ for(const state of [sample,restored]){
+  assert.equal(state.airportId,legacy.id);assert.equal(state.runwayId,'25R');
+  assert.equal(state.weather.referenceHeading,legacy.runway.heading);
+  assert.deepEqual(state.weather.wind,{speedKt:0,directionDeg:42,vertical:0});
+  assert.deepEqual(state.weather.gust,{seed:0,period:8,amplitude:0});
+  assert.equal(state.weather.runwayFriction,.6);
+  assert.equal(state.flightEnvelope.damage.gear,.23);
+  assert.equal(state.engines[0].status,'failed');
+ }
+ assert.equal(seg.base.weather.referenceHeading,undefined);
+ recording.retry(restored);restored.time+=.25;recording.observe(restored);
+ assert.deepEqual(recording.replaySegments().map(seg=>seg.end),[.5,1.25,1.5]);
+ assert.deepEqual(recording.replaySegments().map(seg=>seg.airportId),['changi',legacy.id,legacy.id]);
+ assert(recording.events.some(e=>e.segment===1&&e.type==='fault'&&e.time===1.25));
+ assert(recording.timeline.some(e=>e.segment===1&&e.type==='mission'&&e.data[0].type==='fault'));
+});

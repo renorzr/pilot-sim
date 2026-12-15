@@ -1,4 +1,4 @@
-import {layoutIdentity} from '../airports/hongkong-layouts.js';
+import {enterDestination,preserveDeparture} from './arrival-state.js';
 import{airportOf,runwayOf}from'../airports/registry.js';
 import{FT,RAD,clamp,wrap}from'../sim/constants.js';
 import{geoDistance,geoBearing,geoMove,geoTrack,rotateFlightVector,longitudeWrapped}from'./route-geography.js';
@@ -11,7 +11,7 @@ export function routeProfile(origin,destination,distanceKm,departure){
 }
 export function startContinuousRoute(s,arrival){
  const a=s.airline,ap=airportOf(s),geo=ap.unproject(s.x,s.z),to=airportOf(a.destination),entry=to.unproject(arrival.entry.x,arrival.entry.z),distance=geoDistance(geo,entry);
- a.departureEvidence=structuredClone(s.ground);a.departureRouteEvidence=structuredClone(a.navigation);a.departureCut={x:s.x,y:s.y,z:s.z,time:s.time};a.continuousStartedAt=s.time;
+ preserveDeparture(s);a.continuousStartedAt=s.time;
  a.arrivalAltitudeMSL=arrival.altitude+to.elevationM*FT;
  a.navigation={kind:'enroute',index:0,origin:{x:s.x,z:s.z},geoOrigin:geo,geoTarget:entry,geo:{...geo},distance,travelled:0,remaining:distance,crossTrack:0,complete:false,altitude:s.selectedAltitude,points:[{x:s.x,z:s.z,name:'航路飞行',alt:s.selectedAltitude}],course:geoBearing(geo,entry),elevationFt:ap.elevationM*FT};
  a.phase='enroute';a.continuous=true;updateContinuousNavigation(s);return a.navigation;
@@ -39,17 +39,13 @@ export function continuousCoordinates(s){const n=s.airline?.navigation;return n?
 // A change of runway tangent frame, not a flight cut. Geography, MSL, body
 // attitude, speed, failures and simulation time survive. No entry preset is used.
 export function rebaseContinuousArrival(s){
- const a=s.airline,from=airportOf(s),to=airportOf(a.destination),geo=continuousCoordinates(s),position=to.project(geo.longitude,geo.latitude),angle=(to.runway.heading-from.runway.heading)*RAD,old={airportId:s.airportId,x:s.x,y:s.y,z:s.z,yaw:s.yaw},elevationDelta=from.elevationM-to.elevationM;
+ const a=s.airline,from=airportOf(s),to=airportOf(a.destination),geo=continuousCoordinates(s),position=to.project(geo.longitude,geo.latitude),old={airportId:s.airportId,x:s.x,y:s.y,z:s.z,yaw:s.yaw};
+ const {angle,elevationDelta}=enterDestination(s,from,'continuous');
  a.enrouteEvidence={travelled:s.airline.navigation.travelled||0,startedAt:a.continuousStartedAt,finishedAt:s.time,geography:geo};
- Object.assign(s,{airportId:to.id,airportLayout:layoutIdentity(to),runwayId:to.runway.id,x:position.x,z:position.z,y:s.y+elevationDelta,yaw:wrap(s.yaw-angle),selectedHeading:(s.selectedHeading+360)%360});
+ Object.assign(s,{x:position.x,z:position.z,y:s.y+elevationDelta,yaw:wrap(s.yaw-angle),selectedHeading:(s.selectedHeading+360)%360});
  s.lateralControl=null;
  s.velocity=rotateFlightVector(s.velocity,angle);if(s.forces)s.forces=rotateFlightVector(s.forces,angle);
- s.weather.referenceHeading=to.runway.heading;s.weather.densityOffset=(s.weather.densityOffset||0)-elevationDelta;s.weather.noiseRotation=(s.weather.noiseRotation||0)+angle;
- if(s.weather.shear)s.weather.shear={...s.weather.shear,base:s.weather.shear.base+elevationDelta,delta:rotateFlightVector({x:0,z:0,...s.weather.shear.delta},angle)};
- s.weather.disturbances=s.weather.disturbances.map(f=>{const p=from.unproject(f.x,f.z);return{...f,...to.project(p.longitude,p.latitude),base:f.base+elevationDelta,top:f.top+elevationDelta,rotation:(f.rotation||0)+angle,wind:rotateFlightVector({x:0,z:0,...f.wind},angle)};});
- s.headwind=s.weather.wind.speedKt*Math.cos((s.weather.wind.directionDeg-to.runway.heading)*RAD);
- a.frameHandoff={kind:'continuous',at:s.time,from:old,to:{airportId:s.airportId,x:s.x,y:s.y,z:s.z,yaw:s.yaw},angle,geo};a.arrivalReached=true;a.arrivalMode='continuous';a.phase='arrival';a.waitingForArrival=false;
- s.mode='enroute';s.scenario='full';s.ground=null;s.arrival={x:s.x,z:s.z,altitude:(s.y-runwayOf(s).ground)*FT,heading:s.yaw/RAD,requiresPreparation:true};
- s.radio.towerVoice=s.radio.towerVoices[a.destination]??s.radio.towerVoice;
+ a.frameHandoff={kind:'continuous',at:s.time,from:old,to:{airportId:s.airportId,x:s.x,y:s.y,z:s.z,yaw:s.yaw},angle,geo};
+ s.arrival={x:s.x,z:s.z,altitude:(s.y-runwayOf(s).ground)*FT,heading:s.yaw/RAD,requiresPreparation:true};
  return{geo,angle,entry:{x:s.x,z:s.z,altitude:(s.y-runwayOf(s).ground)*FT,yaw:s.yaw}};
 }

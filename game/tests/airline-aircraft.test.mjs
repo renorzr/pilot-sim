@@ -1,8 +1,9 @@
+import {CX780_APPEARANCE} from '../src/history/cx780/runtime.js';
 import{geometryGroundContact,wheelSupportHeight,bodyGroundContact}from'../src/aircraft/ground-contact.js';
 import{probePosition}from'../src/sim/water-contact.js';
 import test from'node:test';import assert from'node:assert/strict';
 import{AIRPORTS,runwayOf,airportOf}from'../src/airports/registry.js';import{AIRPORT_MISSIONS,AIRLINE_ROUTES,TRAINING_MISSIONS,HISTORICAL_MISSIONS,getLevel,nextLevel}from'../src/missions/catalog.js';
-import{AIRLINE_AIRCRAFT,aircraftSelectionAvailable,airlineAircraftPreset,missionSupportsAircraft,airlineSpeedRange,readAirlineAircraft,saveAirlineAircraft,aircraftMissionBriefing}from'../src/missions/aircraft-selection.js';
+import{readAirlineAppearance,saveAirlineAppearance,AIRLINE_AIRCRAFT,aircraftSelectionAvailable,airlineAircraftPreset,missionSupportsAircraft,airlineSpeedRange,readAirlineAircraft,saveAirlineAircraft,aircraftMissionBriefing}from'../src/missions/aircraft-selection.js';
 import{createFlight,restoreCheckpoint,KT}from'../src/flight.js';import{aircraftDefinition}from'../src/aircraft/registry.js';import{aircraftIdentity}from'../src/aircraft/catalog.js';
 import{departureOf,taxiPoints,entryPoints}from'../src/missions/ground.js';import{aircraftArrival}from'../src/missions/aircraft-ground.js';import{ARRIVAL_TAXI}from'../src/missions/taxi-in.js';
 import{normalizeProgress,recordResult,missionRecord,loadProgress,saveProgress}from'../src/missions/progress.js';import{FlightRecording}from'../src/replay/flight-recording.js';import{t}from'../src/i18n/index.js';
@@ -19,7 +20,20 @@ test('all airport practices and flights select only a supported registered aircr
   if(level.mode==='takeoff'){if(geometryGroundContact(s)){assert.equal(s.runwayContact,undefined);close(s.y,wheelSupportHeight(s));const wheels=[...d.geometry.contacts.main,...d.geometry.contacts.nose].map(p=>probePosition(s,p));assert(wheels.every(p=>p.y>=-.01));assert(Math.min(...wheels.map(p=>p.y))<.01);assert.equal(bodyGroundContact(s),null);}else{assert(s.runwayContact.supported);assert(s.runwayContact.wheels.every(w=>w.gap===null||w.gap>=-.01));}}else assert.equal(s.arrival.speed,d.operations.arrivalSpeedKt);
   assert(!/\p{Script=Han}/u.test(t(aircraftMissionBriefing(s,level),'en')));
  }
- for(const level of [...TRAINING_MISSIONS,...HISTORICAL_MISSIONS]){assert(!aircraftSelectionAvailable(level));for(const p of AIRLINE_AIRCRAFT)if(p.model!==level.aircraftModel)assert.throws(()=>createFlight(null,{levelId:level.id,aircraft:{model:p.model}}));}
+ for(const level of [...TRAINING_MISSIONS,...HISTORICAL_MISSIONS]){
+  assert(!aircraftSelectionAvailable(level));
+  for(const {model} of AIRLINE_AIRCRAFT){
+   if(model===level.aircraftModel)continue;
+   const create=()=>createFlight(null,{levelId:level.id,aircraft:{model}});
+   // CX780 pins the historical aircraft even when the caller supplies a preference.
+   if(level.id==='history-cx780'){
+    const {aircraft}=create();
+    assert.equal(aircraftIdentity(aircraft),aircraftIdentity(CX780_APPEARANCE));
+    assert.equal(aircraft.model,'a330-342');
+    assert.equal(aircraft.livery,'cathay-bhll-2010');
+   }else assert.throws(create);
+  }
+ }
 });
 test('longer aircraft keep source nose and hold-line anchors fixed, with consistent taxi/entry/arrival endpoints',()=>{
  for(const airport of AIRPORTS.filter(a=>missionSupportsAircraft(getLevel(a.id+'-takeoff'),'a380'))){
@@ -92,4 +106,18 @@ for(const model of ['a319','a380'])for(const levelId of circuit)test(`${model}: 
 });
 for(const levelId of ['lga-jfk','jfk-lga'])test(`A319 continuous ${levelId} retains the selected model through a live runway-frame handoff`,()=>{
  const s=flySelectedAircraft(createFlight(null,{levelId,aircraft:{model:'a319'}}),{skip:false,max:2400});assert(s.result?.levelCleared,JSON.stringify(s.result));assert.equal(s.aircraft.model,'a319');assert.equal(s.airline.arrivalMode,'continuous');assert(!s.airline.cruiseSkipped);assert.equal(s.airportId,getLevel(levelId).destination);
+});
+
+test('Cloudline menu preferences follow the current revision without changing historical choices',()=>{
+ const saved=new Map(),storage={getItem:key=>saved.get(key),setItem:(key,value)=>saved.set(key,value)};
+ for(const [model,period] of [['a319','sichuan-b6419-2018'],['a330-342','cathay-bhll-2010'],['a380','qantas-vh-oqa-2010']]){
+  const fresh=readAirlineAppearance(storage,model);
+  assert.equal(fresh.liveryVersion,2);
+  saveAirlineAppearance(storage,{...fresh,liveryVersion:1});
+  assert.deepEqual(readAirlineAppearance(storage,model),fresh);
+  saveAirlineAppearance(storage,{model,livery:period});
+  const stored=readAirlineAppearance(storage,model);
+  assert.equal(stored.livery,period);
+  assert.equal(stored.liveryVersion,1);
+ }
 });

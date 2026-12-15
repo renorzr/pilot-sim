@@ -32,3 +32,67 @@ test('same-origin versioned packs bypass frozen legacy paths without moving smal
   assert.equal(resolveAssetUrl('assets/aircraft/model.glb',base,'/_flight-assets',packs),base+'assets/aircraft/model.glb');
  }
 });
+
+test('brand SVGs are self-contained and keep the site prefix',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const load=name=>readFile(new URL('../../public/assets/brand/cloudline_air_'+name+'.svg',import.meta.url),'utf8');
+ // Compare geometry in source order, ignoring XML indentation only.
+ const emblem=svg=>[
+  svg.match(/viewBox="[^"]+"/)[0],
+  svg.match(/<g [^>]+>/)[0],
+  ...svg.match(/<path [^>]+>/g).slice(0,3).map(tag=>tag.replace(/\s+/g,' '))
+ ];
+ for(const name of ['icon','horizontal']){
+  const master=await readFile(new URL('../../authoring/brand/cloudline_air_'+name+'.svg',import.meta.url),'utf8');
+  assert.deepEqual(emblem(await load(name)),emblem(master));
+ }
+ const standard=await load('horizontal');
+ assert.equal(await load('horizontal_white'),standard.replace(/#(?:A8D7E5|2587B9|102C46)/g,'#FFFFFF'));
+ for(const name of ['icon','horizontal','horizontal_white']){
+  const svg=await load(name);
+  assert.doesNotMatch(svg,/<(?:text|style|image|use)\b|href=|url\(/);
+  assert.match(svg,/role="img" aria-label="云际/);
+  assert.equal(svg.match(/<path\b/g).length,name==='icon'?3:5);
+  const path='assets/brand/cloudline_air_'+name+'.svg';
+  for(const base of ['/','/pilot-sim/'])assert.equal(siteUrl(path,base),base+path);
+ }
+});
+
+test('brand entry points link to the published SVG files',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const entry=await readFile(new URL('../index.html',import.meta.url),'utf8');
+ const brand=new URL('../public/assets/brand/',import.meta.url);
+ const review=await readFile(new URL('review.html',brand),'utf8');
+ // Vite adds the deployment base to root-relative HTML assets.
+ const icon=entry.match(/<link\b[^>]*rel="icon"[^>]*>/)?.[0];
+ assert.match(icon,/type="image\/svg\+xml"/);
+ assert.match(icon,/href="\/assets\/brand\/cloudline_air_icon\.svg"/);
+ const expected=new Set(['cloudline_air_icon.svg','cloudline_air_horizontal.svg','cloudline_air_horizontal_white.svg']);
+ for(const attr of ['src','href']){
+  const paths=Array.from(review.matchAll(new RegExp(attr+'="([^"]+)"','g')),m=>m[1]);
+  assert.deepEqual(new Set(paths),expected);
+ }
+ for(const name of expected)assert.match(await readFile(new URL(name,brand),'utf8'),/^<svg\b/);
+});
+
+test('brand SVGs stay on the game site when deployment redirects data packs',async()=>{
+ const {resolveAssetUrl}=await import('../src/urls.js');
+ const {default:release}=await import('../src/asset-packs.js');
+ for(const [base,origin] of [['/','/_flight-assets'],['/pilot-sim/',release.origin]]){
+  for(const variant of ['icon','horizontal','horizontal_white']){
+   const path='assets/brand/cloudline_air_'+variant+'.svg';
+   assert.equal(resolveAssetUrl(path,base,origin),base+path);
+  }
+ }
+});
+
+test('Vite emits the favicon under both hosting bases',async()=>{
+ const {build}=await import('vite');
+ for(const base of ['/','/pilot-sim/']){
+  // Only process the real entry HTML, leaving the game bundle to site checks.
+  const {output}=await build({root:new URL('../',import.meta.url).pathname,configFile:false,base,logLevel:'error',
+   build:{write:false,copyPublicDir:false,rollupOptions:{external:['/src/main.jsx']}}});
+  const html=output.find(asset=>asset.fileName==='index.html').source;
+  assert.ok(html.includes('href="'+base+'assets/brand/cloudline_air_icon.svg"'));
+ }
+});

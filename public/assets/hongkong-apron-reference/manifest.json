@@ -1,0 +1,160 @@
+{
+  "sourceCommit": "400f45a525d9c7af872db78f2f7cb7a446abce4a",
+  "baselineRun": "0dd1b686-c279-4f81-8b3e-8b5ae51e52af",
+  "browser": "Chrome/159.0.8154.58",
+  "baselineCapturedAt": "2026-12-15T08:54:37.609Z",
+  "images": [
+    {
+      "file": "modern-n24.png",
+      "camera": {
+        "position": [
+          -844.0023278412607,
+          4.770400000000006,
+          -3782.9999655855468
+        ],
+        "target": [
+          -793.997078362542,
+          6.7704,
+          -3797.998150462336
+        ],
+        "fov": 42,
+        "near": 0.5,
+        "aspect": 1.7338416070587228,
+        "far": 30000
+      },
+      "shot": "n24",
+      "layoutId": "vhhh/modern-v3",
+      "architectureGenerator": "hk-architecture/2.5.1",
+      "sceneFingerprint": "986afb2e94d946976f84467d50b6642e951fe45cd58ba42c9eb75c95a1df3077",
+      "bytes": 151094,
+      "sha256": "53352bcb0c4dfdda8b24c1da6c097364d531ae8cb00f31308f04827c910882d2",
+      "label": "N24 · 廊桥与地勤服务区"
+    },
+    {
+      "file": "modern-fork.png",
+      "camera": {
+        "position": [
+          -765.9995262670609,
+          44.7704,
+          -3099.997877497424
+        ],
+        "target": [
+          -778.002850590539,
+          11.7704,
+          -3275.0055505275436
+        ],
+        "fov": 42,
+        "near": 0.5,
+        "aspect": 1.7338416070587228,
+        "far": 30000
+      },
+      "shot": "fork",
+      "layoutId": "vhhh/modern-v3",
+      "architectureGenerator": "hk-architecture/2.5.1",
+      "sceneFingerprint": "986afb2e94d946976f84467d50b6642e951fe45cd58ba42c9eb75c95a1df3077",
+      "bytes": 303923,
+      "sha256": "1ba9785ab8e8617b35ab6201d7d4d3826fc5f6f60bdcf9866063f25a3dd3b304",
+      "label": "T1 · 分叉廊与屋顶分段"
+    },
+    {
+      "file": "modern-door18.png",
+      "camera": {
+        "position": [
+          -1005.9967638377857,
+          4.770399999999998,
+          -3682.9991014519032
+        ],
+        "target": [
+          -1056.9969045509372,
+          6.7703999999999995,
+          -3705.996361628909
+        ],
+        "fov": 42,
+        "near": 0.5,
+        "aspect": 1.7338416070587228,
+        "far": 30000
+      },
+      "shot": "door18",
+      "layoutId": "vhhh/modern-v3",
+      "architectureGenerator": "hk-architecture/2.5.1",
+      "sceneFingerprint": "986afb2e94d946976f84467d50b6642e951fe45cd58ba42c9eb75c95a1df3077",
+      "bytes": 150106,
+      "sha256": "825524947825201c17948633bd4cc17f0ed6d77a733995f8ba60783a4a33a048",
+      "label": "北卫星廊 · 18 号桥口"
+    },
+    {
+      "file": "modern-b7.png",
+      "camera": {
+        "position": [
+          -947.8111995524705,
+          5.770399999999986,
+          -3685.5069985531263
+        ],
+        "target": [
+          -946.5833369385539,
+          20.7704,
+          -3823.536310298034
+        ],
+        "fov": 42,
+        "near": 0.5,
+        "aspect": 1.7338416070587228,
+        "far": 30000
+      },
+      "shot": "b7",
+      "layoutId": "vhhh/modern-v3",
+      "architectureGenerator": "hk-architecture/2.5.1",
+      "sceneFingerprint": "986afb2e94d946976f84467d50b6642e951fe45cd58ba42c9eb75c95a1df3077",
+      "bytes": 143420,
+      "sha256": "c1dcba908e47b10d05e0cda90089c4ae113799755352f38e2f93840d7b6947aa",
+      "label": "B7 · 滑行视角与桥下净空"
+    },
+    {
+      "file": "pd-108.png",
+      "shot": "108",
+      "label": "浦东 108 · 机位中心看航站楼",
+      "camera": {
+        "position": [
+          -1261.812,
+          4.77,
+          -2102.634
+        ],
+        "target": [
+          -1189,
+          6.77,
+          -2200
+        ],
+        "fov": 42,
+        "near": 0.5,
+        "far": 30000,
+        "aspect": 1.7544009937036877,
+        "triangles": 742761
+      },
+      "bytes": 35437,
+      "sha256": "f457a04ca8847a04f69f5640f591384834b9fb5429d8170de8fddf8dd7ae6748"
+    },
+    {
+      "file": "pd-taxi.png",
+      "shot": "taxi",
+      "label": "浦东 108 · 邻近滑行道",
+      "camera": {
+        "position": [
+          -1428,
+          5.77,
+          -2078
+        ],
+        "target": [
+          -1189,
+          8,
+          -2230
+        ],
+        "fov": 42,
+        "near": 0.5,
+        "far": 30000,
+        "aspect": 1.7544009937036877,
+        "triangles": 742767
+      },
+      "bytes": 30865,
+      "sha256": "202338e5ee698207260430695f95cac6630521156d8ab5cbbe468c3199af7849"
+    }
+  ]
+}

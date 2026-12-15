@@ -3,9 +3,17 @@
 import argparse,json,pathlib,subprocess,hashlib,math
 import cairosvg
 from PIL import Image
+from cloudline import build_v2, publish
 ROOT=pathlib.Path(__file__).resolve().parents[1]
-p=argparse.ArgumentParser();p.add_argument('--toktx',default='toktx');args=p.parse_args()
-layout=json.loads((ROOT/'ops/assets/aircraft/a380-uv1.json').read_text());folder=ROOT/'public/assets/aircraft/liveries/yunji-a380/v1';folder.mkdir(parents=True,exist_ok=True)
+p=argparse.ArgumentParser();p.add_argument('--toktx',default='toktx')
+p.add_argument('--output-dir',type=pathlib.Path,default=ROOT/'public/assets/aircraft/liveries')
+p.add_argument('--yunji-v2',action='store_true')
+args = p.parse_args()
+if args.yunji_v2:
+    build_v2(args,'a380')
+    raise SystemExit
+
+layout=json.loads((ROOT/'ops/assets/aircraft/a380-uv1.json').read_text());folder=args.output_dir/'yunji-a380/v1';folder.mkdir(parents=True,exist_ok=True)
 WHITE,NAVY,TEAL='#f1f6f8','#1d3c52','#219fa9'
 def rect(x,y,w,h,color):return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{color}"/>'
 def text(x,y,value,size,color):return f'<text x="{x}" y="{y}" font-family="DejaVu Sans" font-weight="bold" font-size="{size}" fill="{color}">{value}</text>'
@@ -33,5 +41,4 @@ for size in [2048,4096]:
  subprocess.run([args.toktx,'--t2','--encode','uastc','--uastc_quality','2','--zcmp','18','--genmipmap','--assign_oetf','srgb','--assign_primaries','bt709',str(ktx),str(png)],check=True)
  textures[str(size)]={'path':f'assets/aircraft/liveries/yunji-a380/v1/{ktx.name}','sha256':hashlib.sha256(ktx.read_bytes()).hexdigest(),'bytes':ktx.stat().st_size,'width':size,'height':size}
 manifest={'uvLayout':'a380-uv1','liveries':{'yunji-a380':{'revision':1,'textures':textures}}}
-for path in [ROOT/'game/src/aircraft/a380-livery-manifest.json',ROOT/'public/assets/aircraft/liveries/a380-manifest.json']:path.write_text(json.dumps(manifest,indent=2)+'\n')
-print(json.dumps(manifest))
+publish('a380',args.output_dir,manifest['liveries'])

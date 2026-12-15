@@ -1,3 +1,4 @@
+import {GameIcon} from './BrandMark.jsx';
 import {ArrivalClearance} from './FlightJourneyPanel.jsx';
 import {ilsStarts} from './missions/arrival.js';
 import {Cx780Briefing} from './history/cx780/Panel.jsx';
@@ -112,7 +113,7 @@ export function Briefing({state:s,onReset,onStart,onHelp,loaded,error,started,lo
   const definition=aircraftDefinition(s),FLAPS=flapLabels(s);
   const level=flightLevel(s),departure=s.airline?.navigation?.procedure?s.airline.navigation:null;
   return <section className="flight-card briefing-card" aria-label={error?'加载失败':started?'已暂停':'进近简报'}>
-    <p className="eyebrow">{level?`关卡 ${String(level.order).padStart(2,'0')} / ${level.category}`:definition.cockpit.title}</p>
+    <p className="eyebrow">{(!loaded||error)&&<GameIcon/>}{level?`关卡 ${String(level.order).padStart(2,'0')} / ${level.category}`:definition.cockpit.title}</p>
     <h1>{error?'暂时无法起飞':!loaded?'正在准备驾驶舱':started?'飞行已暂停':level?level.title:s.mode==='landing'?'准备进近跑道 27。':'完成一次客机起飞。'}</h1>
     {!loaded&&!error&&<LoadingProgress progress={loadingProgress}/>}
     {error?<p className="card-description">{error}</p>:!started&&level?<>

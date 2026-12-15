@@ -96,7 +96,8 @@ function initialFlight(mode='landing',options={}){
   if(selectableRunway&&mode==='takeoff'&&!departureOf(airportId))throw new Error('No connected departure taxi route for '+airportId);
   const landing=mode==='landing',scenario=options.scenario||'short',full=landing&&scenario==='full';
   const landingConfig=definition.flaps.allowedLandingConfigurations.includes(options.landingConfig)?options.landingConfig:definition.flaps.defaultLandingConfiguration,vapp=landingSpeed(appearance,landingConfig);
-  const s={mode,scenario,airportId,...(layoutIdentity(airportOf(airportId))?{airportLayout:layoutIdentity(airportOf(airportId))}:{}),runwayId:runway.id,runways,aircraft:{...appearance},landingConfig,vapp,weight:options.weight??level?.massTonnes??(aircraftSelectionAvailable(level)?airlineAircraftPreset(appearance)?.massTonnes:undefined)??definition.operations.defaultMassTonnes,headwind:5,windDirection:runway.heading,
+  const night=options.timeOfDay==='night'&&airportOf(airportId).scenery.fixedNight&&(!destinationId||airportOf(destinationId).scenery.fixedNight);
+  const s={mode,scenario,timeOfDay:night?'night':'day',airportId,...(layoutIdentity(airportOf(airportId))?{airportLayout:layoutIdentity(airportOf(airportId))}:{}),runwayId:runway.id,runways,aircraft:{...appearance},landingConfig,vapp,weight:options.weight??level?.massTonnes??(aircraftSelectionAvailable(level)?airlineAircraftPreset(appearance)?.massTonnes:undefined)??definition.operations.defaultMassTonnes,headwind:5,windDirection:runway.heading,
     flightEnvelope:createFlightEnvelope(),systems:createSystems(appearance),radio:createRadio({pilotVoice:options.pilotVoice,towerVoice:options.towerVoice,towerVoices:options.towerVoices,destinationTowerVoice:options.destinationTowerVoice,airportId,destinationId}),atc:createATC(),terrain:createTerrainAwareness(),impact:null,stallWarning:createStallWarning(),cabin:{noseAt:null},weather:createWeather({...options.weather,referenceHeading:runway.heading,wind:{directionDeg:runway.heading,...options.weather?.wind}}),engines:createEngines(0,appearance),controls:createControls(),velocity:{x:0,y:0,z:0},yawRate:0,clock:{accumulator:0},
     x:full?180:0,y:full?definition.airframe.referenceHeight+3000/FT:landing?approachAltitude(2100,definition.airframe.referenceHeight,airportId):definition.airframe.referenceHeight,z:full?18000:landing?2100:-130,
     speed:landing?(full?190:vapp)/KT:0,verticalSpeed:landing&&!full?-3.8:0,
@@ -169,7 +170,7 @@ export function saveCheckpoint(s,label){
   s.checkpointLabel=label;const{checkpoint,...snapshot}=s;s.checkpoint=structuredClone(snapshot);
 }
 export function restoreCheckpoint(s){
-  if(!s.checkpoint)return createFlight(s.mode,{aircraft:s.aircraft,scenario:s.scenario,landingConfig:s.landingConfig});
+  if(!s.checkpoint)return createFlight(s.mode,{levelId:s.levelId,runways:s.runways,timeOfDay:s.timeOfDay,aircraft:s.aircraft,scenario:s.scenario,landingConfig:s.landingConfig});
   const restored=readRecordedFrame(structuredClone(s.checkpoint));restored.checkpoint=structuredClone(restored);restored.result=null;restored.aircraft=resolveAircraft(restored.aircraft??airportOf(restored).aircraft);if(restored.mission)restored.mission.practice=true;if(isHistorical(restored)&&s.historical?.earlyTakeover)restored.historical.earlyTakeover=true;centerStick(restored);return restored;
 }
 export function stepFlaps(s,direction=1){

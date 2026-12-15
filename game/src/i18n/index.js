@@ -35,7 +35,7 @@ const missing=new Set(),listeners=new Set();
 let language='zh';try{if(globalThis.localStorage?.getItem('pilot-sim.language')==='en')language='en';}catch{}
 export const getLanguage=()=>language;
 export const subscribeLanguage=listener=>{listeners.add(listener);return()=>listeners.delete(listener);};
-function documentLanguage(){if(typeof document==='undefined')return;document.documentElement.lang=language==='en'?'en':'zh-CN';document.title=language==='en'?'Skyline · Flight Experience':'云际 · 飞行体验';document.querySelector('meta[name="description"]')?.setAttribute('content',language==='en'?'Take the cockpit seat and experience airliner takeoffs and landings.':'坐进驾驶舱，体验客机起飞与降落。');}
+function documentLanguage(){if(typeof document==='undefined')return;document.documentElement.lang=language==='en'?'en':'zh-CN';document.title=language==='en'?'Yunji · Flight Experience':'云际 · 飞行体验';document.querySelector('meta[name="description"]')?.setAttribute('content',language==='en'?'Take the cockpit seat and experience airliner takeoffs and landings.':'坐进驾驶舱，体验客机起飞与降落。');}
 documentLanguage();
 export function setLanguage(next){
  if(!['en','zh'].includes(next)||next===language)return;
@@ -62,7 +62,7 @@ export function t(value,locale=language,depth=0){
  return leading+result+trailing;
 }
 export function localizeProps(props){
- if(!props)return props;
+ if(!props||props.translate==='no')return props;
  const localized={...props};
  const child=value=>typeof value==='string'?t(value):Array.isArray(value)?value.map(child):value;
  if('children'in localized)localized.children=child(localized.children);

@@ -474,6 +474,63 @@ network request. Software rendering averaged 1.92 s/frame modern and
 1.15 s/frame historical. These timings limit interactive testing here.
 The call budget alone does not establish smooth hardware performance.
 
+### Modern apron acceptance (architecture 2.6.0)
+
+Only modern v3 opts into the apron pass. T1 and its fork remain a single
+`way/772085062` shell. The north satellite is `way/155502514`. The baseline
+has 9,601 and 679 convex parts respectively in the 07R frame. Door coordinates
+and posts come from the retained modern-v2 bridge revisions. Sky Bridge
+`way/765431137` still measures its 28 m underside from the B7 crossing.
+The rooflights are flush subdivisions of the existing sloped top faces.
+Window spacing, panel finishes, dimensions and placement of service equipment,
+canopies, markings and joints are estimates. Service numbers 24, 61 and 18
+identify source bridge bays. They do not create new selectable parking stands.
+
+| Fixed view | Acceptance checks |
+| --- | --- |
+| `modern-n24` | Sightline along the retracted bridge, 24 sign, canopy supports, power unit, shutter, safety rails, service boundary and slab joints. Preserve the N24 guide. |
+| `modern-fork` | Continuous transoms, corner caps and rooflight bands. Check for open seams at the re-entrant corners. |
+| `modern-door18` | Keep the return at 18 connected. Leave space between 18 and 17 and put the canopy beyond 17. |
+| `modern-b7` | Retain open pavement below the bridge, visible bearings and end supports. Verify clearance separately with swept probes. |
+| Pudong 108 and adjacent taxi lane | Compare the original Shanghai terminal's three horizontal rails, 12 m primary rib spacing and corner silhouette at apron height. Hong Kong adds intermediate fins and a darker floor band. |
+
+The current gallery links to `assets/hongkong-apron-reference/index.html`.
+The separate reference manifest records the 2.5.1 baseline with the new
+camera list and two in-game Pudong terminal views. The baseline and live Hong
+Kong PNGs use the same 1280 × 960 viewport, 42° camera and review lighting.
+Pudong uses the airport geometry and ground layers alone, without the distant
+city. The gallery check verifies the reference PNG hashes and paired cameras.
+
+For focused browser checks on a local, offline static **game** build, use
+`PILOT_HK_COLD=1 node ops/check-hongkong-ui.mjs http://127.0.0.1:18941/ --stand`
+for two 60-frame samples with a reload, then
+`node ops/check-hongkong-flight-ui.mjs http://127.0.0.1:18941/ hongkong-takeoff --taxi-bend`.
+The normal N24 departure handoff is automatic. The pilot drives from the
+handoff through the first B7 bend without using Skip Taxi. Run
+`2662f00e-3369-4c66-bc95-4eee9ef2e60f` recorded 411.42 m net displacement,
+45.32° heading change and 1.62 m maximum sampled centreline deviation,
+without contact. This covers the first bend only.
+
+#### Measured comparison
+
+Chrome 159 with SwiftShader, exterior view at 1280 × 800, DPR 1. Each
+row includes 60 playing frames after the airport became ready. The cold
+selection budget is 60 s. The source budget is 2 MiB, the city GPU estimate
+budget is 64 MiB and the running draw-call limit is below 150.
+
+| Generator and cache | Ready (s) | Restored tiles | City MiB at end | Calls | Frame p50 / p95 (ms) |
+| --- | ---: | ---: | ---: | --- | --- |
+| 2.5.1 cold | 27.30 | 0 | 47.79 | 130–140 | 2333 / 3367 |
+| 2.5.1 warm | 49.42 | 4 | 47.79 | 130–140 | 2117 / 4067 |
+| 2.6.0 cold | 27.71 | 0 | 55.24 | 131–141 | 2217 / 2483 |
+| 2.6.0 warm | 32.25 | 4 | 55.24 | 131–141 | 2233 / 2367 |
+
+Both versions use 1,938,469 source bytes. GPU bytes are the loader's estimate.
+Software rendering and concurrent build work during the baseline limit the
+timing comparison. These numbers do not establish hardware frame rates or
+a speedup. QA runs were `392ff304-0ff2-4c91-9da3-1cb85929a861` and
+`84d701c6-740e-435e-995b-dbd14b84f900`, respectively.
+
 ### Refreshing the Hong Kong review gallery
 
 Run from the repository root with the project Node version. Install with
@@ -535,3 +592,105 @@ The generator stages and checks the entire set before replacing
 generator with the matching batch. The v2 archive keeps its pinned manifest
 and original images. Restore damaged archive files from version control.
 The standalone check also runs before Vite in the normal build.
+
+## Modern approach region v1
+
+The region overlays the frozen modern v3 layout. Its own manifest in
+`hongkong-region.json` binds it to the v3 semantic hash. Existing save IDs,
+runway frames and imagery hashes are unchanged. The region is never selected
+for CX780, v1, or v2. A v3 recording uses current scenery when replayed.
+
+Rebuild with `python ops/build-hongkong-region.py path/to/hong-kong.osm.pbf`
+(osmium and Shapely 2), then `node ops/compile-hongkong-layouts.mjs`.
+Geofabrik Hong Kong, downloaded 2026-12-12, © OpenStreetMap contributors,
+ODbL 1.0. The 2026-12-11 archive matches the source lock
+`ad930aab820db08dcc7333eb398f9c29c011caed6031e30344565c3489cfd4ad`.
+The compiler verifies each gzip stream before publishing to the self-hosted
+`assets/cities/hongkong/region/v1/` prefix. Sources and derived records are
+available in the repository. The archive hash is checked before extraction.
+
+Coverage spans 113.865–113.996 E, 22.267–22.332 N. Coordinates are integer
+microdegrees relative to 113.9 E, 22.3 N. West final crosses open sea, the
+link viaduct and Sha Lo Wan. The southern strip covers cargo halls, airport
+services, the channel, Tung Chung station, housing estates and foothill
+villages. East final crosses the port approaches. The existing calibrated
+link, portals, terminal and 193 district objects take precedence. The builder
+excludes their source IDs and rejects overlapping footprints above 25% of
+the smaller area. Sparse hillside settlements, construction and open water
+are intentional. The 31 clipped OSM coast ways have 96.56% of their length
+within 0.00056 degrees of the v3 mask. With 30 m Landsat pixels from
+2026-02-02, the residual differences alone do not establish a shore error.
+This edition retains the same mask, skirts and ground contact surface.
+
+The 65,937-byte core contains 737 additional footprints including courtyards,
+913 principal road or rail sections and 282 bridge sections. Height uses
+237 level counts at 3.2 m per storey and 500 defaults (14 m industrial,
+9 m otherwise). Deck rise of 6.5 m per layer, 12% approach ramps, widths,
+1.25 m deck depth and 56 m support spacing are approximations. Buried
+sections have no above-ground solids. Only the authored link has detailed
+tunnel mouths. Projected bridge parts and building rings feed both rendering
+and a prepared 200 m obstacle index, installed on world activation and
+removed only by its owner. Ground paint has no collision thickness.
+
+Near facades reuse the six-cell district renderer. Secondary roads and 44
+paved parking or yard areas occupy 35 detail files totalling 63,636 bytes.
+Parking polygons indicate paved extents, not surveyed container stacks.
+Shared clipped endpoints meet on a 0.014° × 0.013° grid. Three workers
+fetch verified blocks, keeping at most ten around the camera. The initial
+approach camera can be over 20 km away, so readiness includes the opening
+airport shot. Detail eviction never removes a solid. Including every detail
+file once gives 2,068,042 bytes with v3, before HTTP overhead and app JS.
+
+Open `hongkong-review.html?shot=town`. Each of the seven labelled regional
+views links to a frozen WebP from 3701561 (architecture 2.4.0, 42° FOV,
+camera records in `assets/hongkong-3701561/cameras.json`). The live v3
+comparison disables just this region, retaining newer airbridge revisions.
+The Shanghai entries run their own scenery loaders at 505 m AMSL. The standalone review build includes the local Shanghai asset mirror. Run `ops/check-hongkong-scenery-ui.mjs
+<url> --region` and `ops/check-hongkong-region-ui.mjs <3701561-url> <url>`
+with a dedicated test browser. The latter clears that browser's HTTP cache
+and test-origin IndexedDB, samples the moving introduction and the first
+eight airborne frames, and records transfers separately from logical size.
+
+### Regional acceptance sample, 2026-12-15
+
+Two static local builds, Chrome 158 software WebGL, 844 × 520 CSS pixels at
+device scale 0.5, actual runway selector and exterior camera. Ready measures
+selection through enabled Start. First frame measures navigation through
+the first sampled animation frame after Start, including menu interaction.
+City preparation includes opening detail, measured separately in the next
+column. GPU is the loader estimate. Transfer uses Resource Timing
+`transferSize` for JS, detail blocks and all subresources, respectively.
+The local server used no HTTP body compression. The 2 MiB budget covers
+selected scenery files, excluding the application. A warm load can still
+transfer headers and uncached radio or aircraft media.
+
+| Direction | Scene | Cache | Ready s | First frame s | City preparation s | Detail s | P50 / P95 ms | Peak draws | GPU MiB | JS / detail / total transfer B |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---|
+| 07R | 3701561 | cold | 24.46 | 33.72 | 13.29 | — | 1083 / 2033 | 70 | 41.0 | 67111957 / 0 / 82127223 |
+| 07R | 3701561 | warm | 33.73 | 42.59 | 14.34 | — | 1150 / 2967 | 70 | 41.0 | 1800 / 0 / 3700772 |
+| 25L | 3701561 | cold | 28.91 | 35.11 | 13.70 | — | 1083 / 1750 | 70 | 41.4 | 67111957 / 0 / 79753017 |
+| 25L | 3701561 | warm | 41.49 | 52.81 | 14.35 | — | 1033 / 1750 | 70 | 41.4 | 900 / 0 / 5604542 |
+| 07R | region | cold | 28.05 | 47.15 | 8.67 | 3.59 | 1683 / 3117 | 71 | 49.6 | 67151136 / 18301 / 82132608 |
+| 07R | region | warm | 25.50 | 45.80 | 7.22 | 3.82 | 1600 / 2733 | 71 | 49.6 | 1800 / 0 / 3892512 |
+| 25L | region | cold | 36.89 | 59.06 | 10.37 | 5.04 | 1633 / 2950 | 71 | 50.4 | 67151136 / 33492 / 79903097 |
+| 25L | region | warm | 32.06 | 54.63 | 5.48 | 2.27 | 1050 / 2117 | 71 | 50.4 | 1800 / 0 / 5476488 |
+
+All four region runs had 8 of 8 requested detail blocks by the first
+sample. The moving presentation changes the desired set and then cuts
+to the airborne aircraft about 22 km away, evicting local detail. The
+aircraft advanced 1.38–1.76 km in those short samples. Additional requests
+can be cancelled on that cut. The Tung Chung fixed view settled with
+10 of 10 blocks. No detail payload transferred on the warm passes.
+Frame times are high and cold starts were slower than the old build.
+Software rasterization and concurrent QA workloads varied between
+samples. These are single observations, unsuitable for predicting
+hardware frame rates or attributing timing differences to one change.
+
+At the west end, keep open water around the link and its offshore island.
+The shorter parallel spans near Sha Lo Wan have separate OSM private
+service ways (e.g. 782395174). At the east end, the ramps on the port
+island and the bridge across the channel are visible together. The
+southern view connects tank farms, cargo aprons and the Tung Chung
+residential frontage. The mainland horizon and hill settlements remain
+less dense than the Shanghai examples. No towers were extrapolated into
+water, construction sites or the mountain interior to match Shanghai.

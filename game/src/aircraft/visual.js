@@ -15,10 +15,22 @@ const attributeLayout=geometry=>JSON.stringify(Object.keys(geometry.attributes).
  const a=geometry.attributes[name];return[name,a.itemSize,a.normalized,a.array.constructor.name,a.gpuType];
 }));
 
+// Both A330-342 GLBs interpolate from +pi to -pi across the underside
+// of each Trent barrel. Cloudline v2 is symmetric about the crown, so
+// sample one half of the engine island on both sides of that seam.
+// Leave the original UVs intact for asymmetric lettering on older paints.
+function foldTrentBands(mesh){
+ if(!/^Trent_(700_nacelle|translating_reverser_sleeve)/.test(mesh.name))return;
+ const uv=mesh.geometry.attributes.uv.clone(),crown=(1024+224/2)/2048;
+ for(let i=0;i<uv.count;i++)uv.setY(i,crown+Math.abs(uv.getY(i)-crown));
+ mesh.geometry.setAttribute('uv',uv);
+}
+
 // The caller owns world position/attitude and camera state. This module reads
 // flight state and changes only the authored visual joints inside the model.
 export function createAircraftVisual({THREE,scene,appearance,paint=null}){
  const identity=resolveAircraft(appearance),definition=aircraftDefinition(identity),asset=definition.visual.assetVersions[String(identity.assetVersion)];
+ if(identity.livery==='yunji-a330-342'&&identity.liveryVersion===2)scene.traverse(o=>{if(o.isMesh)foldTrentBands(o);});
  const group=new THREE.Group();group.name='Player-aircraft';group.add(scene);
  const named=new Map(),sourceGeometries=new Set(),materials=new Set();scene.updateMatrixWorld(true);
  scene.traverse(o=>{if(o.name)named.set(o.name,o);if(o.geometry)sourceGeometries.add(o.geometry);for(const m of o.material?Array.isArray(o.material)?o.material:[o.material]:[]){materials.add(m);m.side=THREE.DoubleSide;m.envMapIntensity=.8;if(m.name===asset.paintMaterial&&paint){if(!o.geometry?.attributes.uv)throw new Error('Aircraft paint surface has no UVs: '+o.name);m.map=paint;m.color.set(0xffffff);m.needsUpdate=true;}}});

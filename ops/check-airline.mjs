@@ -1,3 +1,5 @@
+import {readFile} from 'node:fs/promises';
+import {entryPoints} from '../game/src/missions/ground.js';
 import {evidenceDirectory, writeEvidence} from './qa/run.mjs';
 import {chooseAirportPractice,chooseMapAirport} from './airport-selection.mjs';
 import assert from 'node:assert/strict';
@@ -10,6 +12,11 @@ import {getLevel}from '../game/src/missions/catalog.js';
 import {canSkipCruise}from '../game/src/missions/airline.js';
 const evidence = await evidenceDirectory('check-airline', 'check-airline');
 const url=process.argv[2]||'http://127.0.0.1:18084/',mode=process.argv[3]||'smoke',requestedView=createViewState(process.argv[5]||'cockpit').mode,routeId=process.argv[4]||'pkx-hgh',destination=getLevel(routeId)?.destination||getLevel(routeId)?.airportId||'xiaoshan',b=await connect(url,mode==='smoke'?1280:mode==='resume'?400:800,mode==='smoke'?800:mode==='resume'?300:500,process.argv[6]||null),samples={},sleep=ms=>new Promise(r=>setTimeout(r,ms)),clamp=(n,a,z)=>Math.max(a,Math.min(z,n));
+const nightTransfer=process.env.PILOT_SHANGHAI_NIGHT==='1';
+if(nightTransfer){
+ assert(['sha-pvg','pvg-sha'].includes(routeId));
+ assert.notEqual(process.env.PILOT_QA_NO_RASTER,'1');
+}
 const continuing=mode==='continuous'&&!!process.argv[6];
 async function flightRaster(suppressed){
  if(process.env.PILOT_QA_NO_RASTER!=='1')return;
@@ -17,7 +24,14 @@ async function flightRaster(suppressed){
  await b.evaluate(`(()=>{if(!window.__airlineRaster){const p=WebGL2RenderingContext.prototype,state=window.__airlineRaster={suppressed:false,methods:{}};for(const k of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced']){state.methods[k]=p[k];p[k]=function(...args){if(!state.suppressed)return state.methods[k].apply(this,args);};}}window.__airlineRaster.suppressed=${!!suppressed};})()`);
 }
 
-const snap=()=>b.evaluate('window.__flightSim.snapshot()'),tap=async(code,key)=>{await b.key(code,key);await b.key(code,key,'keyUp');};
+const snap=()=>b.evaluate(nightTransfer?`(()=>{
+ const s=window.__flightSim.snapshot();
+ return {airportId:s.airportId,levelId:s.levelId,timeOfDay:s.timeOfDay,time:s.time,playing:s.playing,
+  timeScale:s.timeScale,speed:s.speed,y:s.y,z:s.z,autoPilot:s.autoPilot,flaps:s.flaps,gear:s.gear,
+  result:s.result?.title,airline:{phase:s.airline.phase,arrivalMode:s.airline.arrivalMode,
+   arrivalReached:s.airline.arrivalReached,cruiseSkipMode:s.airline.cruiseSkipMode},
+  ground:s.ground&&{stage:s.ground.stage,entryCleared:s.ground.entryCleared,takeoffCleared:s.ground.takeoffCleared}};
+})()`:'window.__flightSim.snapshot()'),tap=async(code,key)=>{await b.key(code,key);await b.key(code,key,'keyUp');};
 async function noChinese(){assert.deepEqual(await b.evaluate('document.body.innerText.split("\\n").filter(s=>/\\p{Script=Han}/u.test(s))'),[]);assert.deepEqual(await b.evaluate('window.__flightSim.missingTranslations()'),[]);}
 async function scroll(selector){await b.evaluate(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({block:'nearest'})`);}
 async function openAirline(){if(!await b.evaluate('!!document.querySelector(".level-select")'))await b.click('.level-menu-button');await b.click('[data-stage-id="airline"]');}
@@ -49,10 +63,49 @@ try{
   if(mode==='landing'){await b.send('Emulation.setDeviceMetricsOverride',{width:800,height:500,deviceScaleFactor:.5,mobile:false});await practice(routeId);samples.initial=await snap();await b.click('[data-view-mode="'+requestedView+'"]');await b.send('Emulation.setDeviceMetricsOverride',{width:400,height:300,deviceScaleFactor:.5,mobile:false});await b.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');await scroll('.flight-card .primary-button');await b.click('.flight-card .primary-button');await b.waitFor('window.__flightSim.snapshot().playing');await flightRaster(true);box=null;}else if(continuing){await b.send('Emulation.setDeviceMetricsOverride',{width:480,height:300,deviceScaleFactor:.5,mobile:false});samples.initial=await snap();assert.equal(samples.initial.levelId,routeId);assert(!samples.initial.result);assert(!samples.initial.airline.cruiseSkipped);if(!samples.initial.playing)await tap('KeyP','p');box=null;}else if(mode!=='resume'){
   if(mode==='continuous')await b.send('Emulation.setDeviceMetricsOverride',{width:800,height:500,deviceScaleFactor:.5,mobile:false});
   if(routeId){const codes=Object.fromEntries(AIRPORTS.map(ap=>[ap.iata.toLowerCase(),ap.id])),[o,d]=routeId.split('-');await b.click('[data-route-slot=origin]');await chooseMapAirport(b,codes[o]);await b.click('[data-route-slot=destination]');await chooseMapAirport(b,codes[d]);}
+  if(nightTransfer){
+   const night='[data-lighting=route]:last-child';
+   await b.click(night);
+   await b.waitFor('document.querySelector("[data-lighting=route]:last-child")?.ariaPressed==="true"');
+  }
   await scroll('.enter-flight');await b.click('.enter-flight');await ready();samples.initial=await snap();if(requestedView!=='cockpit')await b.click('[data-view-mode="'+requestedView+'"]');if(mode==='continuous'&&requestedView==='exterior')await lookDown();await scroll('.flight-card .primary-button');await b.send('Emulation.setDeviceMetricsOverride',{width:480,height:300,deviceScaleFactor:mode==='continuous'?.5:1,mobile:false});await b.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');await scroll('.flight-card .primary-button');await b.click('.flight-card .primary-button');await flightRaster(true);await b.waitFor('window.__flightSim.snapshot().ground.stage==="taxi"',180000);await b.click('.skip-taxi');await b.waitFor('window.__flightSim.snapshot().ground.stage==="holding"',30000);samples.hold=await snap();assert(!samples.hold.ground.entryCleared);
   await b.send('Emulation.setDeviceMetricsOverride',{width:480,height:300,deviceScaleFactor:mode==='continuous'?.5:1,mobile:false});box=null;}else{samples.initial=await snap();assert.equal(samples.initial.airline.origin,getLevel(routeId).origin);assert.equal(samples.initial.airportId,destination);assert(samples.initial.airline.departureEvidence&&samples.initial.airline.cruiseSkipped);samples.destinationAudio=await b.evaluate('window.__flightSim.audioStats()');assert(samples.destinationAudio.radioClip?.startsWith(destination+'-'));}
+  if(nightTransfer){
+   const id=samples.initial.airportId;
+   await b.evaluate('window.addEventListener("pointerdown",e=>window.__qaMouseId=e.pointerId,{once:true,capture:true})');
+   const point=await b.evaluate('(()=>{const r=document.querySelector(".stick-pad").getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}})()');
+   await b.send('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',buttons:1,clickCount:1});
+   const pointerId=await b.evaluate('window.__qaMouseId');
+   assert(await b.evaluate('document.querySelector(".stick-pad").hasPointerCapture('+pointerId+')'));
+   const pilot=await readFile(new URL('./cruise-ui-pilot.js',import.meta.url),'utf8');
+   await b.evaluate('('+pilot+')('+JSON.stringify(mode)+','+pointerId+','+JSON.stringify({departure:departureOf(id),entryPoints:entryPoints(id),night:true})+')');
+  }
   let lastStage='',lastLog=-1,arrivalSeen=mode==='resume',radioSeen=mode==='resume',cruiseClicked=mode==='resume',finalShot=false,heldFast=false;const deadline=Date.now()+1800000;
-  while(Date.now()<deadline){await b.waitFor('!!window.__flightSim');const s=await snap();if(s.result)break;assert(s.playing);const phase=s.airline?.phase||'approach',g=s.ground,ra=(s.y-2.8)*3.28084,kt=s.speed*1.94384,stage=g&&!g.takeoffCleared?g.stage:phase;
+  while(Date.now()<deadline){await b.waitFor('!!window.__flightSim');const s=await snap();if(s.result)break;
+   if(nightTransfer){
+    assert.equal(s.timeOfDay,'night');
+    if(s.airportId===destination&&!await b.evaluate('window.__flightSim.cruiseTransition()')&&
+      (mode==='continuous'?s.airline.arrivalReached:s.airline.cruiseSkipMode==='manual')){
+     samples.nightHandoff=s;
+     assert.equal(await b.evaluate('document.querySelector(".stage").dataset.timeOfDay'),'night');
+     assert.equal(s.airline.arrivalMode,mode==='continuous'?'continuous':'skipped');
+     await b.screenshot(`${evidence}/night-handoff.png`);
+     break;
+    }
+    if(!heldFast&&s.autoPilot&&!s.gear&&!s.flaps&&s.y>230){
+     await b.send('Input.dispatchMouseEvent',{type:'mouseReleased',x:240,y:150,button:'left',buttons:0,clickCount:1});
+     const point=await b.evaluate('(()=>{const r=document.querySelector(".fast-forward-button").getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}})()');
+     await b.send('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',buttons:1,clickCount:1});
+     await b.send('Input.dispatchMouseEvent',{type:'mouseMoved',x:point.x,y:point.y-115,button:'left',buttons:1});
+     heldFast=true;
+    }
+    if(Math.floor(s.time/15)!==lastLog){
+     lastLog=Math.floor(s.time/15);console.log(JSON.stringify(s));
+    }
+    await sleep(250);
+    continue;
+   }
+   assert(s.playing);const phase=s.airline?.phase||'approach',g=s.ground,ra=(s.y-2.8)*3.28084,kt=s.speed*1.94384,stage=g&&!g.takeoffCleared?g.stage:phase;
    if(stage!==lastStage){lastStage=stage;lastThrottle=-1;console.log(stage,Math.round(s.time),Math.round(ra),'ft',s.airportId);samples[stage]=s;if(requestedView!=='cockpit'){await b.waitFor('!!window.__flightSim.aircraftStats()&&window.__flightSim.viewStats().selection.mode==='+JSON.stringify(requestedView),180000);samples[stage+'Visual']=await b.evaluate('({camera:window.__flightSim.viewStats(),aircraft:window.__flightSim.aircraftStats()})');assert.equal(samples[stage+'Visual'].camera.selection.mode,requestedView);assert(samples[stage+'Visual'].aircraft.visible);}await noChinese();}
    if(s.airportId===destination&&s.radio.active?.clip.startsWith(destination+'-')){radioSeen=true;samples.destinationAudio=await b.evaluate('window.__flightSim.audioStats()');}
    if(g&&!g.takeoffCleared){
@@ -99,7 +152,7 @@ try{
    }
    await sleep(80);
   }
-  samples.finished=await snap();await flightRaster(false);if(mode==='continuous'){assert(samples.finished.result?.levelCleared,JSON.stringify(samples.finished.result));assert.equal(samples.finished.airportId,destination);assert(samples.continuousHandoff);assert.equal(samples.finished.airline.arrivalMode,'continuous');assert(!samples.finished.airline.cruiseSkipped);assert(samples.finished.gates.every(g=>g.passed&&!g.preset));assert(!samples.finished.terrain.events.some(e=>e.level>0));await noChinese();await b.screenshot(`${evidence}/native-result.png`);}else if(mode==='route-deviation'){assert.equal(samples.finished.result?.success,false);assert.equal(samples.finished.result?.title,'持续偏离航路');assert(!samples.finished.result?.levelCleared);assert(samples.routeWarning&&samples.routeCountdown);const frozen={x:samples.finished.x,y:samples.finished.y,z:samples.finished.z,time:samples.finished.time};await sleep(500);const after=await snap();assert.deepEqual({x:after.x,y:after.y,z:after.z,time:after.time},frozen);await noChinese();await b.screenshot(`${evidence}/route-protection-result.png`);}else{assert(samples.finished.result?.levelCleared,JSON.stringify({result:samples.finished.result,airline:samples.finished.airline}));if(mode!=='landing')assert(cruiseClicked&&arrivalSeen&&radioSeen);else assert(radioSeen);assert.equal(samples.finished.airportId,destination);assert(samples.finished.landed&&samples.finished.gates.every(g=>g.passed&&!g.preset));assert(!samples.finished.terrain.events.some(e=>e.level>0));assert(samples.destinationAudio.radioEffect&&samples.destinationAudio.contextState==='running');await noChinese();await b.screenshot(`${evidence}/airline-result.png`);}
+  samples.finished=await snap();await flightRaster(false);if(nightTransfer){assert(samples.nightHandoff,JSON.stringify(samples.finished.result));}else if(mode==='continuous'){assert(samples.finished.result?.levelCleared,JSON.stringify(samples.finished.result));assert.equal(samples.finished.airportId,destination);assert(samples.continuousHandoff);assert.equal(samples.finished.airline.arrivalMode,'continuous');assert(!samples.finished.airline.cruiseSkipped);assert(samples.finished.gates.every(g=>g.passed&&!g.preset));assert(!samples.finished.terrain.events.some(e=>e.level>0));await noChinese();await b.screenshot(`${evidence}/native-result.png`);}else if(mode==='route-deviation'){assert.equal(samples.finished.result?.success,false);assert.equal(samples.finished.result?.title,'持续偏离航路');assert(!samples.finished.result?.levelCleared);assert(samples.routeWarning&&samples.routeCountdown);const frozen={x:samples.finished.x,y:samples.finished.y,z:samples.finished.z,time:samples.finished.time};await sleep(500);const after=await snap();assert.deepEqual({x:after.x,y:after.y,z:after.z,time:after.time},frozen);await noChinese();await b.screenshot(`${evidence}/route-protection-result.png`);}else{assert(samples.finished.result?.levelCleared,JSON.stringify({result:samples.finished.result,airline:samples.finished.airline}));if(mode!=='landing')assert(cruiseClicked&&arrivalSeen&&radioSeen);else assert(radioSeen);assert.equal(samples.finished.airportId,destination);assert(samples.finished.landed&&samples.finished.gates.every(g=>g.passed&&!g.preset));assert(!samples.finished.terrain.events.some(e=>e.level>0));assert(samples.destinationAudio.radioEffect&&samples.destinationAudio.contextState==='running');await noChinese();await b.screenshot(`${evidence}/airline-result.png`);}
  }
  samples.errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||e.method==='Log.entryAdded'&&e.params.entry.level==='error');assert.deepEqual(samples.errors,[]);console.log('Airline',mode,'passed');
 }catch(e){await flightRaster(false).catch(()=>{});samples.failure={message:e.message,state:await snap().catch(()=>null),events:b.events};await b.screenshot(`${evidence}/airline-${mode}-failure.png`).catch(()=>{});throw e;}

@@ -1,3 +1,5 @@
+import {airportLights} from './shanghai-night-lighting.js';
+import {apronPaint} from './hongkong-apron.js';
 import * as airportModels from './airport-models.js';
 import {runwayExitSigns} from './runway-exit-signs.js';
 import {buildRunwayExitSigns} from './runway-exit-sign-world.js';
@@ -80,6 +82,14 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
   }
   if(collect)collect.push(...positions);else stripMesh(positions,material);
  };
+ if(airport.data.layoutId==='vhhh/modern-v3'){
+  const marks={joint:[],white:[],yellow:[]};
+  apronPaint(terrainAirport,airport,(style,width,points)=>strip(points,width,null,
+   style==='joint'?G.shoulder:G.paint,[],marks[style]));
+  stripMesh(marks.joint,groundPaint(new THREE.MeshBasicMaterial({color:'#575e60'}),8),'apron-joints');
+  stripMesh(marks.white,white,'service-bays');
+  stripMesh(marks.yellow,yellow,'service-hatching');
+ }
  const polygon=(points,material,offset=.1,holes=[],flatY=null)=>{
   const open=ring=>ring.length>1&&Math.hypot(ring[0].x-ring.at(-1).x,ring[0].z-ring.at(-1).z)<.01?ring.slice(0,-1):ring;
   points=open(points);holes=holes.map(open).filter(r=>r.length>=3);
@@ -176,5 +186,6 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
   const m=new THREE.Mesh(unit,buildingMaterials[i%3]);m.scale.set(Math.max(3,maxX-minX),h,Math.max(3,maxZ-minZ));m.position.set(x,height(x,z)+h/2,z);group.add(m);
  }
  orderGroundPaint(group);
- return{exitSigns,approachLighting,runwayMat,papi,terrain};
+ const setNight=scenery.fixedNight?airportLights({group,airport,features,local,departurePlan,water,white,yellow,papi,terminal:customScenery}):null;
+ return{exitSigns,approachLighting,runwayMat,papi,terrain,setNight};
 }

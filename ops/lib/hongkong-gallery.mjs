@@ -3,7 +3,7 @@ import {readFile,readdir} from 'node:fs/promises';
 import {join} from 'node:path';
 import {projectRoot} from '../qa/run.mjs';
 import {sceneFingerprint,sha256} from './hongkong-fingerprint.mjs';
-import {views,galleryViews,editions} from '../../game/src/airports/hongkong-review-views.js';
+import {views,apronViews,galleryViews,editions} from '../../game/src/airports/hongkong-review-views.js';
 import {HONGKONG,HONGKONG_2010,HONGKONG_LEGACY,HONGKONG_2010_LEGACY} from '../../game/src/airports/registry.js';
 import {HONGKONG_ARCHITECTURE_VERSION} from '../../game/src/airports/hongkong-architecture.js';
 
@@ -32,7 +32,7 @@ function checkCamera(file,camera,edition,shot){
  // Native scrollbars may consume up to 20 CSS pixels.
  close('aspect',camera.aspect,1270/(960*.76),.015);
  for(const [i,key] of ['position','target'].entries()){
-  const [lon,lat,height]=views[shot][i],{x,z}=airport.project(lon,lat);
+  const [lon,lat,height]=(views[shot]||apronViews[shot])[i],{x,z}=airport.project(lon,lat);
   expect(file+' '+key+' length',camera[key]?.length,3);
   [x,height-airport.elevationM,z].forEach((n,k)=>close(key+'['+k+']',camera[key][k],n));
  }

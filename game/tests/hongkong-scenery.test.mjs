@@ -5,6 +5,7 @@ import {gunzipSync} from 'node:zlib';
 import * as THREE from 'three';
 import {HONGKONG,HONGKONG_V2,HONGKONG_2010,HONGKONG_LEGACY,HONGKONG_2010_LEGACY,airportOf,runwayOptions,runwayOf,airportRunwayId,seaAt,migrateHongkongFrame} from '../src/airports/registry.js';
 import {hongkongBuildings} from '../src/airports/hongkong-buildings.js';
+import {apronPaint} from '../src/airports/hongkong-apron.js';
 import {hongkongLayout,layoutIdentity} from '../src/airports/hongkong-layouts.js';
 import {decodeHongkongTerrain,withHongkongCoastSkirts} from '../src/airports/hongkong-terrain.js';
 import {cityRay,sweptCityContact} from '../src/terrain/city-obstacles.js';
@@ -40,7 +41,7 @@ for(const airport of [HONGKONG,HONGKONG_2010])test(`${airport.data.layoutId}: ro
  const roof=terminal.obstacles.filter(o=>o.id.includes('/roof/'));
  const visible=new THREE.BufferGeometry();visible.setAttribute('position',new THREE.Float32BufferAttribute(terminal.parts.flatMap(p=>(p.renderTriangles||p.triangles).flatMap(i=>p.vertices[i])),3));const completeMesh=new THREE.Mesh(visible,new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));completeMesh.updateMatrixWorld();
  for(const object of roof.filter((_,i)=>i%31===0)){
-  const p=object.part.vertices.slice(3).reduce((a,p)=>({x:a.x+p[0]/3,z:a.z+p[2]/3}),{x:0,z:0});
+  const p=object.part.vertices.slice(3,6).reduce((a,p)=>({x:a.x+p[0]/3,z:a.z+p[2]/3}),{x:0,z:0});
   const hit=new THREE.Raycaster(new THREE.Vector3(p.x,terminal.topY+10,p.z),new THREE.Vector3(0,-1,0)).intersectObject(completeMesh)[0],physical=cityRay({...p,y:terminal.topY+10},{...p,y:terminal.baseY-2},airport);
   assert(hit&&physical);if(physical.obstacle.parentId!==terminal.id){assert.equal(physical.obstacle.parentId,'way/765431137','Only the documented elevated Sky Bridge may cover the T1 roof');continue;}assert(Math.abs(hit.point.y-(terminal.topY+10-physical.distance))<.04,object.id);
  }
@@ -74,7 +75,7 @@ for(const airport of [HONGKONG,HONGKONG_2010])test(`${airport.data.layoutId}: ar
  for(const option of runwayOptions(airport.id)){
   const target=airportOf(airportRunwayId(airport.id,option.id)),transformed=hongkongBuildings(target).find(b=>b.id===id);assert.equal(transformed.parts.length,building.parts.length);
   for(const part of samples){const other=transformed.parts.find(p=>p.name===part.name),v=part.vertices[3],geo=airport.unproject(v[0],v[2]),q=target.project(geo.longitude,geo.latitude);assert(Math.hypot(q.x-other.vertices[3][0],q.z-other.vertices[3][2])<.002);assert.equal(other.vertices[3][1]+target.elevationM,v[1]+airport.elevationM);
-   const p=part.vertices.slice(3).reduce((a,p)=>({x:a.x+p[0]/3,z:a.z+p[2]/3}),{x:0,z:0}),g=airport.unproject(p.x,p.z),r=target.project(g.longitude,g.latitude),a=cityRay({...p,y:200},{...p,y:0},airport),b=cityRay({...r,y:200},{...r,y:0},target);assert(a&&b);assert(Math.abs(a.distance-b.distance)<.01,part.name+'/'+option.id);
+   const p=part.vertices.slice(3,6).reduce((a,p)=>({x:a.x+p[0]/3,z:a.z+p[2]/3}),{x:0,z:0}),g=airport.unproject(p.x,p.z),r=target.project(g.longitude,g.latitude),a=cityRay({...p,y:200},{...p,y:0},airport),b=cityRay({...r,y:200},{...r,y:0},target);assert(a&&b);assert(Math.abs(a.distance-b.distance)<.01,part.name+'/'+option.id);
   }
  }
 });
@@ -358,5 +359,201 @@ test('near/far mesh swaps preserve roof rays, slope foundations and gaps between
   const p=a.project(113.92198,22.29695);
   assert.equal(cityRay({...p,y:70},{...p,y:1},a),null);
   layer.dispose();assert.equal(root.children.length,0);
+ }
+});
+
+test('modern regional tiles preserve contact ownership, courtyards and channel clearance through eviction',async()=>{
+ const {loadRegion}=await import('../src/airports/hongkong-region.js');
+ const {createHash}=await import('node:crypto');
+ const manifest=(await import('../src/airports/data/hongkong-region.json',{with:{type:'json'}})).default;
+ const read=async r=>{
+  const data=await readFile(new URL('../../public/'+r.path,import.meta.url));
+  assert.equal(createHash('sha256').update(data).digest('hex'),r.sha256);
+  return new Blob([data]);
+ };
+ const core=JSON.parse(gunzipSync(Buffer.from(await (await read(manifest.core)).arrayBuffer())));
+ assert.equal(core.buildings.length,new Set(core.buildings.map(b=>b[0])).size);
+ const old=new Set([...HONGKONG.data.link.roads,...hongkongBuildings(HONGKONG)].map(b=>b.id));
+ for(const [id] of [...core.bridges,...core.buildings])assert(!old.has(id.split('/').slice(0,2).join('/')));
+ await Promise.all(manifest.cells.map(read));
+ await assert.rejects(loadRegion(HONGKONG_2010,read,()=>true,()=>{}),/frame/);
+ const r=await loadRegion(HONGKONG,read,()=>true,()=>{});
+ try{
+  assert(r.blocks.length>550);
+  const block=r.blocks.find(o=>Math.floor(o.minX/1500)!==Math.floor(o.maxX/1500)||Math.floor(o.minZ/1500)!==Math.floor(o.maxZ/1500));
+  const ray=()=>cityRay({x:block.cx,z:block.cz,y:block.topY+1},{x:block.cx,z:block.cz,y:block.baseY},HONGKONG.id);
+  assert(!ray());r.contacts.activate();
+  assert.equal(ray()?.obstacle.id,block.id);
+  for(const coords of [[113.949,22.316],[113.877,22.288],[113.945,22.288]]){
+   r.update(HONGKONG.project(...coords));await r.settled();
+   const stats=r.stats();
+   assert(stats.resident<=10&&stats.resident>0);
+   assert.equal(stats.resident,stats.wanted);
+   assert.equal(stats.errors,0);
+   assert.equal(ray()?.top,block.topY);
+  }
+  const p=HONGKONG.project(113.885,22.283);
+  assert(seaAt(HONGKONG,p.x,p.z));
+  assert.equal(surfaceHeight(p.x,p.z,HONGKONG.id),-HONGKONG.elevationM);
+  const deck=hongkongBuildings(HONGKONG).find(b=>b.id==='hzmb/way/572611768').obstacles.find(o=>o.id.endsWith('/1/deck'));
+  const {cx:x,cz:z,baseY:y}=deck;
+  assert(!cityRay({x,y:y-2,z},{x,y:y-1,z},HONGKONG.id));
+  assert(cityRay({x,y:y-1,z},{x,y:deck.topY+1,z},HONGKONG.id));
+  r.contacts.deactivate();assert(!ray());
+ }finally{r.dispose();}
+});
+
+test('approach blocks cancel superseded reads without replacing the accepted contact index',async()=>{
+ const {loadRegion}=await import('../src/airports/hongkong-region.js');
+ const airport=airportOf('hongkong@25L');
+ let live=0,peak=0,aborted=0,hold=true;
+ const read=async(record,id,signal)=>{
+  if(signal){
+   peak=Math.max(peak,++live);
+   try{
+    if(hold)await new Promise((resolve,reject)=>signal.addEventListener('abort',()=>{
+     aborted++;reject(signal.reason);
+    },{once:true}));
+   }finally{live--;}
+  }
+  return new Blob([await readFile(new URL('../../public/'+record.path,import.meta.url))]);
+ };
+ const region=await loadRegion(airport,read,()=>true,()=>{});
+ try{
+  region.contacts.activate();
+  region.update(airport.project(113.95,22.316));
+  await Promise.resolve();
+  hold=false;
+  region.update(airport.project(113.878,22.282));
+  await region.settled();
+  assert.equal(peak,3);assert.equal(aborted,3);
+  assert.equal(region.stats().errors,0);
+  assert.equal(region.stats().wanted,region.stats().resident);
+  assert(region.blocks.some(b=>b.holes.length));
+  // A straight final in the reciprocal runway frame must remain clear.
+  assert(!cityRay({x:0,y:330,z:6000},{x:0,y:16,z:0},airport.id,{horizontal:18,vertical:3}));
+ }finally{region.dispose();}
+});
+test('modern apron paint stays registered across runway frames and out of retained layouts',()=>{
+ function markings(airport){
+  const result=[];
+  apronPaint(airportOf(airport.terrainFrameId||airport.id),airport,(style,width,points)=>{
+   result.push({style,width,points});
+  });
+  return result;
+ }
+ for(const old of [HONGKONG_V2,HONGKONG_LEGACY,HONGKONG_2010,HONGKONG_2010_LEGACY]){
+  assert.deepEqual(markings(old),[],old.data.layoutId);
+ }
+ const reference=markings(HONGKONG);
+ assert.deepEqual(new Set(reference.map(m=>m.style)),new Set(['joint','white','yellow']));
+ assert.equal(reference.filter(m=>m.style==='white'&&m.points.length===4).length,3);
+ for(const {id} of runwayOptions(HONGKONG.id)){
+  const target=airportOf(airportRunwayId(HONGKONG.id,id)),marks=markings(target);
+  assert.equal(marks.length,reference.length,id);
+  for(const [i,{style,width,points}] of marks.entries()){
+   const expected=reference[i];
+   assert.equal(style,expected.style);
+   assert.equal(width,expected.width);
+   assert.equal(points.length,expected.points.length);
+   for(const [j,{x,z}] of points.entries()){
+    const geo=target.unproject(x,z),p=HONGKONG.project(geo.longitude,geo.latitude);
+    const q=expected.points[j];
+    assert(Math.hypot(p.x-q.x,p.z-q.z)<.002,id+' '+style+' '+i+'/'+j);
+   }
+  }
+ }
+});
+
+test('modern service courts share solid geometry, ground and contact across detail levels',()=>{
+ const ids=['way/772085062','way/155502514'];
+ for(const airport of [HONGKONG_V2,HONGKONG_2010]){
+  assert(!hongkongBuildings(airport).some(b=>b.parts?.some(p=>p.name.includes('/service/'))));
+ }
+ for(const airport of [HONGKONG,airportOf(airportRunwayId(HONGKONG.id,'25C'))]){
+  const buildings=hongkongBuildings(airport);
+  for(const [gate,id] of [['24',ids[0]],['61',ids[0]],['18',ids[1]]]){
+   const terminal=buildings.find(o=>o.id===id);
+   const item=name=>terminal.obstacles.find(o=>o.id===id+'/service/'+gate+'/'+name);
+   const power=item('power'),post=item('post/1'),roof=item('canopy');
+   assert(Math.abs(post.baseY-terrainHeight(post.cx,post.cz,airport.id))<.02);
+   assert.equal(post.topY,roof.baseY);
+   for(const obj of [power,roof,item('rib/0')]){
+    assert.equal(obj.part.detail,obj!==power&&obj!==roof);
+    const corner=obj.part.vertices[0],scale=obj===roof?.1:0;
+    const start={x:obj.cx+scale*(corner[0]-obj.cx),y:obj.topY+.035,z:obj.cz+scale*(corner[2]-obj.cz)};
+    const hit=cityRay(start,{...start,y:obj.topY-.1},airport);
+    // A canopy rib occupies the centre of the canopy, so probe off-centre.
+    assert.equal(hit?.obstacle.id,obj.id);
+   }
+   // Aim the 15 m forward probe at the unit from the open apron.
+   // Dropping the CG on it would put a wing through the terminal first.
+   const [a,b]=power.part.vertices,w=Math.hypot(b[2]-a[2],b[0]-a[0]);
+   const dx=-(b[2]-a[2])/w,dz=(b[0]-a[0])/w;
+   const pose=d=>({x:power.cx+dx*d,y:power.topY+.9,z:power.cz+dz*d,
+    airportId:airport.id,aircraft:{model:'a320'},pitch:0,roll:0,yaw:Math.atan2(-dx,dz)});
+   assert.equal(sweptCityContact(pose(22),pose(18)),null);
+   assert.equal(sweptCityContact(pose(18),pose(15))?.obstacleId,power.id);
+  }
+ }
+});
+
+test('flush skylights preserve the area and orientation of each source roof facet',()=>{
+ for(const b of hongkongBuildings(HONGKONG).filter(b=>['way/772085062','way/155502514'].includes(b.id))){
+  let lights=0;
+  for(const p of b.parts.filter(p=>p.name.includes('/roof/'))){
+   const area=([i,j,k])=>{
+    const [a,b,c]=[i,j,k].map(n=>p.vertices[n]);
+    return (b[0]-a[0])*(c[2]-a[2])-(c[0]-a[0])*(b[2]-a[2]);
+   };
+   let sum=0;
+   assert.equal(p.renderTriangles.length,3*p.renderTriangleMaterials.length);
+   for(let i=0;i<p.renderTriangles.length;i+=3){
+    const a=area(p.renderTriangles.slice(i,i+3));
+    assert(a<=1e-8,p.name);sum+=a;
+    if(p.renderTriangleMaterials[i/3]==='skylight')lights++;
+   }
+   assert(Math.abs(sum-area(p.triangles.slice(3,6)))<1e-6,p.name);
+  }
+  assert(lights>0);
+ }
+});
+
+test('modern apron clearance through B7 and the turn towards the satellite',()=>{
+ const airport=HONGKONG;
+ const pose=(x,z,yaw)=>({x,y:terrainHeight(x,z,airport.id)+2.8,z,yaw,
+  airportId:airport.id,pitch:0,roll:0,aircraft:{model:'a320'}});
+ // Sweep both directions below the bridge, then turn on the apron side.
+ // These are test envelopes in the 07R frame, not new ground routes.
+ let previous=pose(-948,-3870,Math.PI);
+ const step=next=>{
+  assert.equal(sweptCityContact(previous,next),null);
+  assert.equal(sweptCityContact(next,previous),null);
+  previous=next;
+ };
+ step(pose(-948,-3760,Math.PI));
+ for(let i=1;i<=36;i++){
+  const t=i*Math.PI/72;
+  step(pose(-988+40*Math.cos(t),-3760+40*Math.sin(t),Math.PI+t));
+ }
+ step(pose(-1011,-3720,Math.PI*1.5));
+});
+
+test('service unit contact and visible top agree in resident and detailed meshes',()=>{
+ const terminal=hongkongBuildings(HONGKONG).find(o=>o.id==='way/155502514');
+ const parts=terminal.parts.filter(p=>p.name.includes('/service/18/'));
+ const unit=terminal.obstacles.find(o=>o.id.endsWith('/service/18/power'));
+ const origin=new THREE.Vector3(unit.cx,unit.topY+2,unit.cz);
+ const end={x:unit.cx,y:unit.baseY,z:unit.cz};
+ const physical=cityRay(origin,end,HONGKONG);
+ for(const detail of [false,true,false]){
+  const g=new THREE.BufferGeometry();
+  const coords=parts.filter(p=>detail||!p.detail).flatMap(p=>p.triangles.flatMap(i=>p.vertices[i]));
+  g.setAttribute('position',new THREE.Float32BufferAttribute(coords,3));
+  const mesh=new THREE.Mesh(g,new THREE.MeshBasicMaterial());
+  const hit=new THREE.Raycaster(origin,new THREE.Vector3(0,-1,0)).intersectObject(mesh)[0];
+  assert(Math.abs(hit.distance-physical.distance)<.01);
+  assert.equal(cityRay(origin,end,HONGKONG).obstacle,unit);
+  mesh.material.dispose();g.dispose();
  }
 });

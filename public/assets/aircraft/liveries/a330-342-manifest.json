@@ -1,24 +1,49 @@
 {
   "uvLayout": "a330-342-uv1",
-  "revision": 1,
+  "revision": 2,
   "liveries": {
     "yunji-a330-342": {
       "name": "\u4e91\u9645 \u00b7 A330-342",
-      "revision": 1,
-      "textures": {
-        "2048": {
-          "path": "assets/aircraft/liveries/yunji-a330-342/v1/paint-2048.ktx2",
-          "sha256": "58dcf07e125d99985ddb2b789f325259b8716f3804d003b7a42815ade82da447",
-          "bytes": 43712,
-          "width": 2048,
-          "height": 2048
+      "revision": 2,
+      "versions": {
+        "1": {
+          "name": "\u4e91\u9645 \u00b7 A330-342",
+          "revision": 1,
+          "textures": {
+            "2048": {
+              "path": "assets/aircraft/liveries/yunji-a330-342/v1/paint-2048.ktx2",
+              "sha256": "58dcf07e125d99985ddb2b789f325259b8716f3804d003b7a42815ade82da447",
+              "bytes": 43712,
+              "width": 2048,
+              "height": 2048
+            },
+            "4096": {
+              "path": "assets/aircraft/liveries/yunji-a330-342/v1/paint-4096.ktx2",
+              "sha256": "2a326c59fdbe4df2731a0e9b4efbb601ff4200a8d2901636f00381bf32ea693a",
+              "bytes": 75585,
+              "width": 4096,
+              "height": 4096
+            }
+          }
         },
-        "4096": {
-          "path": "assets/aircraft/liveries/yunji-a330-342/v1/paint-4096.ktx2",
-          "sha256": "2a326c59fdbe4df2731a0e9b4efbb601ff4200a8d2901636f00381bf32ea693a",
-          "bytes": 75585,
-          "width": 4096,
-          "height": 4096
+        "2": {
+          "revision": 2,
+          "textures": {
+            "2048": {
+              "path": "assets/aircraft/liveries/yunji-a330-342/v2/paint-2048.ktx2",
+              "sha256": "ceebf59fd8ab13db7a19b6e65a496fef8f6a584d51c7b171eceb5bcaca78316d",
+              "bytes": 184579,
+              "width": 2048,
+              "height": 2048
+            },
+            "4096": {
+              "path": "assets/aircraft/liveries/yunji-a330-342/v2/paint-4096.ktx2",
+              "sha256": "b5a82d36b304746eb846d746630e82d2be35e45f5edcd7e3c77b2ddf3f29126c",
+              "bytes": 399586,
+              "width": 4096,
+              "height": 4096
+            }
+          }
         }
       }
     },

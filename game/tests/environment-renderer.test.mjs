@@ -95,3 +95,55 @@ test('late mountain imagery cannot bind to a released terrain material',async()=
   assert.equal(shader.uniforms.mountainGroundReady.value,0);
   assert.notEqual(shader.uniforms.mountainGround.value,texture);
 });
+
+test('Shanghai reuses the same world for night and day, even if sky completes at night',()=>{
+ const {env,scene,ambient,renderer,runway,loaded}=fixture('hongqiao');
+ const {atmosphere,surface}=environmentInputs({rain:.4,overcast:.35,visibility:9000},8);
+ const read=()=>[scene.fog.color.getHex(),scene.fog.density,env.sun.color.getHex(),env.sun.intensity,ambient.intensity,scene.environmentIntensity,renderer.toneMappingExposure,runway.roughness];
+ env.update(atmosphere,surface,runway);
+ const day=read();
+ env.update(atmosphere,surface,runway,true);
+ const sky=new THREE.Texture();
+ loaded(sky);
+ env.update(atmosphere,surface,runway,true);
+ assert.notEqual(scene.background,sky);
+ assert(ambient.intensity<day[4]&&renderer.toneMappingExposure<day[6]);
+ assert.equal(scene.fog.density,day[1]);
+ assert.equal(runway.roughness,day[7]);
+ env.update(atmosphere,surface,runway);
+ assert.deepEqual(read(),day);
+ env.dispose();
+});
+
+import {airportLights,roadLamps} from '../src/airports/shanghai-night-lighting.js';
+import {departureOf} from '../src/missions/ground.js';
+
+test('Shanghai lighting batches follow the selected airport frame and restore day materials',()=>{
+ for(const id of ['pudong','hongqiao','hongqiao@36R','pudong@35L']){
+  const airport=airportOf(id),group=new THREE.Group(),departurePlan=departureOf(id);
+  const water=new THREE.MeshStandardMaterial({color:'#728e8c'}),white=new THREE.MeshBasicMaterial(),yellow=new THREE.MeshBasicMaterial();
+  const papi=Array.from({length:4},()=>new THREE.Mesh(new THREE.PlaneGeometry(),new THREE.MeshBasicMaterial()));
+  const update=airportLights({airport,group,departurePlan,features:airport.data.osm.features,
+   local:coords=>coords.map(pair=>airport.project(...pair)),water,white,yellow,papi});
+  const root=group.children[0],points=root.children.filter(o=>o.isPoints);
+  assert.equal(points.length,2);
+  const xyz=points[0].geometry.attributes.position;
+  assert(xyz.count>500&&xyz.array.every(Number.isFinite));
+  const flood=root.children.find(o=>o.isPointLight);
+  assert.deepEqual(flood.position.toArray(),[departurePlan.stand.x,23,departurePlan.stand.z]);
+  update(false);
+  assert(!root.visible);
+  papi[0].material.color.set('#ff5544');
+  update(true);
+  assert(root.visible);
+  assert.notEqual(water.color.getHexString(),'728e8c');
+  assert.equal(new THREE.Color().fromBufferAttribute(points[1].geometry.attributes.color,0).getHexString(),'ff5544');
+  update(false);
+  assert(!root.visible);
+  assert.deepEqual([water,white,yellow].map(m=>m.color.getHexString()),['728e8c','e6e5d9','d1b35a']);
+ }
+ const strip=new Float32Array(54);
+ strip.set([17,6,29],36);
+ const lights=roadLamps(new THREE.Group(),strip);
+ assert.deepEqual(Array.from(lights.geometry.attributes.position.array),[0,4,0,17,10,29]);
+});

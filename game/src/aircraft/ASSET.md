@@ -21,7 +21,7 @@ definition, template and UV/paint contract through the same runtime.
   appearance identity, local resource URLs and texture size selection.
 - `game/src/aircraft/livery-manifest.json`: generated dimensions, SHA-256 and
   byte sizes, matching `public/assets/aircraft/liveries/manifest.json`.
-- `public/assets/aircraft/liveries/<id>/v1/paint-{2048,4096}.ktx2`: one complete
+- `public/assets/aircraft/liveries/<id>/v<revision>/paint-{2048,4096}.ktx2`: one complete
   opaque colour atlas per size. Only the selected size/livery is loaded.
 - `public/assets/aircraft/basis/three-0.187.0/`: pinned, self-hosted decoder.
 - The older `skyline-320.glb` is retained for existing sessions and baseline
@@ -62,6 +62,47 @@ that exact layout; it does not unwrap or repack the model. The labelled
 - Glass, lamps, tyres, bare metal and mechanical parts retain separate materials.
 - Airline titles, registration, cheatlines and tail motifs are painted into the
   atlas, rather than built from lettering/logo meshes. No runtime font is needed.
+
+### Cloudline A320 sample
+
+New Yunji flights use paint v2 with the same model v1 and sharklets.
+Recorded v1 identities still use the original atlas. US1549 pins N106US v1
+and fences. Generate only the new paint with
+`python3 ops/build-aircraft-liveries.py --yunji-v2 --toktx /path/to/toktx`.
+The versioned manifest describes the runtime KTX2 files. Both PNG sizes
+are rendered from the same SVG in `liveries/yunji/v2/`.
+
+The fixed outlines in `public/assets/brand/cloudline_air_horizontal.svg`
+and `public/assets/brand/cloudline_air_icon.svg` come from
+`379e2177bbdcf88f3304348ba4438edf1f258fe9`. The title compensates for
+angular projection above the 1.74 m window tops and 1.97 m overwing exits.
+Place it aft of the forward door, with YJ-320 ahead of the rear door.
+Project both labels forwards in each island. Reverse only the curved bands.
+The fin uses a white lower wave on navy. Engine bands reflect about the
+top centreline with solid navy at the wrap. Recalculate these projections
+from the target UV contract before using the artwork on another aircraft.
+
+### Cloudline fleet
+
+The A319, A330-342 and A380 use the same outlined brand artwork without a
+slogan. `ops/cloudline.py` converts the title bay and aft marking from metres
+to each UV1 island. A319 keeps the title forward of the overwing exits.
+A330-342 uses the first door bay. On both A330-342 model versions the runtime
+samples the symmetric v2 nacelle bands from one half of the island to avoid
+interpolation across the underside seam. A380 titles sit above the upper
+windows and all four engines use the bands. QF32 retains VH-OQA v1.
+
+Use `--yunji-v2` with `ops/build-a319-livery.py`, `ops/build-a330-342-liveries.py`
+or `ops/build-a380-livery.py` to generate only that model's current Cloudline
+paint. Pass `--output-dir` to stage a review without updating runtime catalogs.
+Menu preferences store a paint ID, while recordings pin the paint revision.
+
+Open `aircraft-review.html?model=a319` (also `a320`, `a330-342` or `a380`) for synced v1/v2 views and original
+PNG links. The A330 cockpit group compares model versions with fixed paint.
+For a short flight with both exterior sides, run
+`node ops/check-aircraft-livery-ui.mjs <url> --ordinary=a380` with the desired model.
+For A320 menu checks on a stable QA build, use
+`node ops/check-aircraft-livery-ui.mjs <url> --covers`.
 
 `ops/build-aircraft-liveries.py` authors the original YUNJI AIR appearance and a
 period-inspired N106US paint reproduction. Historical colours and insignia are
@@ -137,7 +178,7 @@ release return the fixture's texture/geometry counts to baseline.
 
 A319 version 2 (`skyline-319-uv1-v2.glb`) keeps the version 1 UV contract,
 short-body transform, rig and contacts. Ordinary flights default to `yunji-a319`
-revision 1; Sichuan initialization pins `sichuan-b6419-2018` revision 1 with
+revision 2. Sichuan initialization pins `sichuan-b6419-2018` revision 1 with
 geometry version 2 before checkpoint creation. Version 1 remains registered for
 existing recordings. Rebuild with `blender -b --python ops/build-aircraft.py --
 --model a319 --skip-preview`; the author reads the definition's target asset
@@ -149,7 +190,7 @@ the same shortened surface transform as its underlying shell. Validate with
 the native checker selects family contacts, body length and wingtip span from
 the model and its default variant, retaining the A320 validation path.
 
-Generate Yunji paint using `python ops/build-a319-livery.py --toktx /path/to/toktx`
+Generate Yunji paint using `python ops/build-a319-livery.py --yunji-v2 --toktx /path/to/toktx`
 (CairoSVG, Pillow and KTX-Software 4.4.2). Both paint authors merge their own
 manifest entry so rebuilding historical paint preserves Yunji. Runtime uses the
 2048/4096 KTX2 atlases with complete mip chains; PNG/SVG files are authoring inputs.
@@ -160,9 +201,9 @@ A330-203 v1: independent 58.82m single-deck widebody, 60.3m span, two animated f
 
 `SkylineA330342` is an independent A330-300 / Trent 700 authoring template,
 63.66 × 60.30 × 16.79 m, 10 wheels, own station/door/gear/engine layouts and
-`a330-342-uv1`. Its two external version-1 paints are `yunji-a330-342` and
-`cathay-bhll-2010`. Rebuild with `ops/build-aircraft.py -- --model a330-342`
-under Blender and `ops/build-a330-342-liveries.py --toktx /path/to/toktx`.
+`a330-342-uv1`. It uses `yunji-a330-342` v2 by default. CX780 pins
+`cathay-bhll-2010` v1. Rebuild with `ops/build-aircraft.py -- --model a330-342`
+under Blender and `ops/build-a330-342-liveries.py --yunji-v2 --toktx /path/to/toktx`.
 The geometry checker recognizes its root. [Source, calibration and contact
 contract](../../../docs/A330-342.md) documents which details are estimates.
 The separate A330-203 and Air France paths/bytes remain unchanged.

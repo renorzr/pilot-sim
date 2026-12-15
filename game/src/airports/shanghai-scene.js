@@ -19,5 +19,8 @@ export function buildShanghaiScenery({THREE,group,project,terrainHeight,features
   for(const {x,z}of record.roofLights){box(x,ground+height+.5,z,8,.7,15,glass);rooflights++;}
   ids.push(f.id);
  }
- const first=terminals[0]?.geometry[0],center=first?project(...first):{x:0,z:0};return{group:root,terminalCenter:{...center,y:terrainHeight(center.x,center.z)},terminalCount:terminals.length,terminalSourceIds:ids,excludeFeatureIds:ids,rooflights,ribs,footprintBased:true,staticAircraft:0};
+ const first=terminals[0]?.geometry[0],center=first?project(...first):{x:0,z:0};return{group:root,setNight(enabled){
+  glass.emissive.set(enabled?'#917044':0);
+  trim.emissive.set(enabled?'#637d99':0);
+ },terminalCenter:{...center,y:terrainHeight(center.x,center.z)},terminalCount:terminals.length,terminalSourceIds:ids,excludeFeatureIds:ids,rooflights,ribs,footprintBased:true,staticAircraft:0};
 }

@@ -12,6 +12,9 @@ await materialize({offline:true});
 await verifyLocal();
 run('ops/compile-hongkong-layouts.mjs');
 run('ops/build-hongkong-ground.mjs');
+process.env.VITE_ASSET_ORIGIN='';
 run('node_modules/vite/bin/vite.js',['build','--mode','hongkong-review','--base','/','--outDir',out,'--emptyOutDir'],join(root,'game'));
-await cp(join(root,'public/assets/cities/hongkong'),join(out,'assets/cities/hongkong'),{recursive:true});
+for(const path of ['cities/hongkong','cities/pudong','hongkong-3701561','hongkong-review-current','hongkong-review-v2']){
+ await cp(join(root,'public/assets',path),join(out,'assets',path),{recursive:true,dereference:true});
+}
 console.log('Serve with python3 -m http.server 18943 --bind 127.0.0.1 --directory qa/hongkong-review');

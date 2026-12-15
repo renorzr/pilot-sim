@@ -15,6 +15,7 @@ export async function loadRegionalTraffic({root,airport,cache,sourceCache=cache,
  const entries=new Map(),pending=new Map(),tiers=new Map(),routeRefs=new Map(),routes=new Map(),wanted=new Set(),failures=new Map(),heightAt=(x,z)=>surfaceHeight(x,z,airport.id),recordById=new Map(manifest.tiles.map(t=>[t.id,t])),position={x:camera?.position.x??manifest.center[0],y:camera?.position.y??0,z:camera?.position.z??manifest.center[1]};
  let disposed=false,active=0,revision=0,lastFocus='',unavailable=0,cacheHits=0,index=null,indexDirty=true,lastUsed=0;
  const current=()=>!disposed&&isCurrent(),flow=createRegionalFlow({clock,manifest,contains:(x,z,car)=>{const e=entries.get(regionalTileId(x,z));return e?.ready===true&&(car.major||e.tier==='full')&&x>=e.record.bounds[0]&&x<=e.record.bounds[2]&&z>=e.record.bounds[1]&&z<=e.record.bounds[3];}}),vehicles=createVehicleRenderer(group,flow,{capacity:3600,maxDistance:8500,viewportHeight:()=>globalThis.innerHeight||600});
+ let night=false;
  function release(e){
   if(e.released)return;e.released=true;
   e.surfaces?.dispose();e.group?.removeFromParent();for(const id of e.routeIds||[]){const n=(routeRefs.get(id)||1)-1;if(n){routeRefs.set(id,n);}else{routeRefs.delete(id);routes.delete(id);flow.remove(id);}}
@@ -38,7 +39,7 @@ export async function loadRegionalTraffic({root,airport,cache,sourceCache=cache,
     cache.putArrays(namespace,key+'/prepared',arrays,{isCurrent:current});cache.put(namespace,key+'/metadata',metadata);
    }else cacheHits++;
    if(!current())return;
-   const tileRoot=new THREE.Group();tileRoot.name='regional-roads/'+record.id;group.add(tileRoot);e.group=tileRoot;e.surfaces=createRoadMeshes(tileRoot,arrays);e.metadata=metadata;e.ready=true;entries.set(record.id,e);if(previous)release(previous);indexDirty=true;revision++;
+   const tileRoot=new THREE.Group();tileRoot.name='regional-roads/'+record.id;group.add(tileRoot);e.group=tileRoot;e.surfaces=createRoadMeshes(tileRoot,arrays);e.surfaces.setNight(night);e.metadata=metadata;e.ready=true;entries.set(record.id,e);if(previous)release(previous);indexDirty=true;revision++;
    flow.update(position,true);onChange();prune();
   }catch(error){
    if(current()){unavailable++;failures.set(record.id,performance.now()+15000);}
@@ -74,7 +75,13 @@ export async function loadRegionalTraffic({root,airport,cache,sourceCache=cache,
   if(!current())throw new DOMException('Regional load cancelled','AbortError');onProgress({fraction:1});flow.update(position,true);if(camera)vehicles.update(camera);
  }catch(error){disposed=true;for(const e of [...entries.values()])if(e.ready)release(e);vehicles.dispose();group.removeFromParent();throw error;}
  return{namespace,manifest,flow,index:{airportId:airport.id,*candidates(a,b,margin=0,vertical=0,time=null){yield*obstacleIndex().candidates(a,b,margin,vertical,time);}},
-  update(camera,{position:p,velocity}={}){if(disposed)return;focus(p||position,velocity);if(vehicles.update(camera))onChange();},settled,
+  update(camera,{position:p,velocity,night:enabled=false}={}){
+   if(disposed)return;
+   if(night!==enabled){
+    night=enabled;
+    for(const entry of entries.values())entry.surfaces?.setNight(night);
+   }
+   focus(p||position,velocity);if(vehicles.update(camera))onChange();},settled,
   stats(){const ready=[...entries.values()].filter(e=>e.ready);return{...flow.stats(),coverageBounds:manifest.bounds,tileSize:manifest.tileSize,availableTiles:manifest.tiles.length,loadedTiles:ready.length,fullDetailTiles:ready.filter(e=>e.tier==='full').length,majorOnlyTiles:ready.filter(e=>e.tier==='major').length,pendingTiles:active,wantedTiles:wanted.size,cacheHits,unavailableTiles:unavailable,revision,render:vehicles.stats(),surfaceTriangles:ready.reduce((n,e)=>n+e.surfaces.triangles,0),surfaceGpuBytes:ready.reduce((n,e)=>n+e.surfaces.bytes,0),loadedTileIds:ready.map(e=>e.record.id)};},
   dispose(){if(disposed)return;disposed=true;wanted.clear();for(const e of [...entries.values()])if(e.ready)release(e);vehicles.dispose();group.removeFromParent();},
  };

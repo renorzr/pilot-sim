@@ -3,26 +3,20 @@
 PNG/SVG are authoring inputs; runtime uses one mipmapped KTX2 atlas per aircraft.
 No reference photograph or third-party aircraft texture is distributed.
 """
-import argparse, hashlib, json, math, pathlib, shutil, subprocess
-import cairosvg
-from PIL import Image
+import argparse, json, math, pathlib, shutil
+from cloudline import PEARL, cloudline, encode, rect, text
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
 parser.add_argument('--toktx', default='toktx')
 parser.add_argument('--output-dir', type=pathlib.Path, default=ROOT/'public/assets/aircraft/liveries')
+parser.add_argument('--yunji-v2', action='store_true', help='Build only Cloudline A320 v2')
 args = parser.parse_args()
 layout = json.loads((ROOT/'ops/assets/aircraft/uv1.json').read_text())
 out = args.output_dir
 out.mkdir(parents=True, exist_ok=True)
 WHITE, NAVY, TEAL = '#f1f6f8', '#1d3c52', '#219fa9'
 US_NAVY, RED = '#101e38', '#c72732'
-
-def rect(x, y, w, h, fill, **attrs):
-    return f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" fill="{fill}" '+ ' '.join(f'{k}="{v}"' for k,v in attrs.items())+'/>'
-
-def text(x, y, value, size, fill, spacing=0):
-    return f'<text x="{x:g}" y="{y:g}" font-family="DejaVu Sans" font-size="{size:g}" font-weight="bold" letter-spacing="{spacing:g}" fill="{fill}">{value}</text>'
 
 def panel(name, content, color=WHITE):
     x,y,w,h=layout['regions'][name]
@@ -71,34 +65,34 @@ def tail(side,historical):
             content+=f'<path d="M{x} {yy} l{width} -30 v-36 l-{width} 30 Z" fill="{c}"/>'
     return panel('tail-'+side,content,US_NAVY if historical else NAVY)
 
-manifest={'uvLayout':layout['version'],'revision':1,'liveries':{}}
-for key,historical in [('yunji',False),('us-airways-n106us-2009',True)]:
-    folder=out/key/'v1';folder.mkdir(parents=True,exist_ok=True)
-    parts=[rect(0,0,2048,2048,WHITE)]
-    for side in ['left','right']:
-        parts.extend([fuselage(side,historical),tail(side,historical)])
-        parts.append(panel('engine-'+side,'',US_NAVY if historical else WHITE))
-        parts.append(panel('wingtip-'+side,rect(0,0,480,18,RED if historical else TEAL),US_NAVY if historical else NAVY))
-        for face in ['top','bottom']:parts.append(panel('wing-'+side+'-'+face,''))
-    svg='<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="2048" viewBox="0 0 2048 2048">'+''.join(parts)+'</svg>'
-    (folder/'paint.svg').write_text(svg+'\n')
-    textures={}
-    for size in [2048,4096]:
-        png=folder/f'paint-{size}.png';ktx=folder/f'paint-{size}.ktx2'
-        cairosvg.svg2png(bytestring=svg.encode(),write_to=str(png),output_width=size,output_height=size)
-        with Image.open(png) as im:im.convert('RGB').save(png)
-        subprocess.run([args.toktx,'--t2','--encode','uastc','--uastc_quality','2','--zcmp','18','--genmipmap','--assign_oetf','srgb','--assign_primaries','bt709',str(ktx),str(png)],check=True)
-        textures[str(size)]={'path':f'assets/aircraft/liveries/{key}/v1/{ktx.name}','sha256':hashlib.sha256(ktx.read_bytes()).hexdigest(),'bytes':ktx.stat().st_size,'width':size,'height':size}
-    manifest['liveries'][key]={'revision':1,'textures':textures}
-    print(key, {k:v['bytes'] for k,v in textures.items()})
-# A labelled, unpainted template is for authors; it is never loaded at runtime.
-template=rect(0,0,2048,2048,'#ddd')
-for name,(x,y,w,h) in layout['regions'].items():
-    template+=rect(x,y,w,h,'#fff',stroke='#345',**{'stroke-width':2})+text(x+10,y+24,name,18,'#345')
-(out/'a320-uv1-template.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="2048">'+template+'</svg>\n')
+manifest=json.loads((ROOT/'game/src/aircraft/livery-manifest.json').read_text())
+if args.yunji_v2:
+    yunji=manifest['liveries']['yunji']
+    versions=yunji.get('versions',{'1':yunji})
+    versions['2']=encode(args,'yunji',2,[rect(0,0,2048,2048,PEARL)]+cloudline(layout,'left')+cloudline(layout,'right'))
+    manifest['liveries']['yunji']={'revision':2,'versions':versions}
+    manifest['revision']=2
+else:
+    for key,historical in [('yunji',False),('us-airways-n106us-2009',True)]:
+        parts=[rect(0,0,2048,2048,WHITE)]
+        for side in ['left','right']:
+            parts.extend([fuselage(side,historical),tail(side,historical)])
+            parts.append(panel('engine-'+side,'',US_NAVY if historical else WHITE))
+            parts.append(panel('wingtip-'+side,rect(0,0,480,18,RED if historical else TEAL),US_NAVY if historical else NAVY))
+            for face in ['top','bottom']:parts.append(panel('wing-'+side+'-'+face,''))
+        entry=manifest['liveries'][key]
+        result=encode(args,key,1,parts)
+        if 'versions' in entry:entry['versions']['1']=result
+        else:manifest['liveries'][key]=result
+    # A labelled, unpainted template is for authors; it is never loaded at runtime.
+    template=rect(0,0,2048,2048,'#ddd')
+    for name,(x,y,w,h) in layout['regions'].items():
+        template+=rect(x,y,w,h,'#fff',stroke='#345',**{'stroke-width':2})+text(x+10,y+24,name,18,'#345')
+    (out/'a320-uv1-template.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="2048">'+template+'</svg>\n')
 (out/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
 if out.resolve()==(ROOT/'public/assets/aircraft/liveries').resolve():
     (ROOT/'game/src/aircraft/livery-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+if not args.yunji_v2 and out.resolve()==(ROOT/'public/assets/aircraft/liveries').resolve():
     # Pin the matching local transcoder; staged authoring cannot change runtime.
     version=json.loads((ROOT/'game/node_modules/three/package.json').read_text())['version']
     destination=ROOT/'public/assets/aircraft/basis'/('three-'+version);destination.mkdir(parents=True,exist_ok=True)

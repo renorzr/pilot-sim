@@ -135,7 +135,19 @@ else if(cityFacade.z<1.5){pane=smoothstep(.17-aa.x,.17+aa.x,grid.x)*(1.-smoothst
 else{pane=smoothstep(.07-aa.x,.07+aa.x,grid.x)*(1.-smoothstep(.93-aa.x,.93+aa.x,grid.x))*smoothstep(.2-aa.y,.2+aa.y,grid.y)*(1.-smoothstep(.91-aa.y,.91+aa.y,grid.y));}
 diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.075,.105,.115),pane*.83);
 }`;
+  if(uniforms.cityNight){
+   shader.fragmentShader='uniform bool cityNight;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+    if(cityNight && cityFacade.z<2.5){
+     vec2 bay=cityFacade.xy/vec2(3.6,3.2);
+     vec2 cell=floor(bay);
+     float seed=fract(sin(dot(cell,vec2(12.9898,78.233))+cityFacade.z)*4375.5453);
+     vec2 mask=smoothstep(vec2(.18),vec2(.29),.5-abs(fract(bay)-.5));
+     float farMix=smoothstep(.45,1.6,length(fwidth(bay)));
+     float light=mix(mask.x*mask.y*step(.65,seed),.046,farMix);
+     totalEmissiveRadiance+=light*mix(vec3(1.6,.86,.38),vec3(.55,.87,1.2),step(.88,seed));
+    }`);
+  }
   shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n'+(detail?pattern:'if(cityFacade.z<2.5)diffuseColor.rgb*=.73;'));
  };
- material.customProgramCacheKey=()=> 'shared-city-v2-'+instanced+'-'+detail;
+ material.customProgramCacheKey=()=> 'shared-city-v2-'+!!uniforms.cityNight+'-'+instanced+'-'+detail;
 }

@@ -6,7 +6,7 @@ import {rotateFlightVector} from './route-geography.js';
 // Continuous flight keeps the live aircraft. Only a manual cut has to carry
 // these flight-owned records into a fresh set of approach controls and timers.
 const flightRecords=[
- 'levelId','mission','airline','aircraft','weight','landingConfig','vapp','runways',
+ 'levelId','timeOfDay','mission','airline','aircraft','weight','landingConfig','vapp','runways',
  'weather','systems','engines','flightEnvelope','alerts','taxiAssessment','approachAttempts','landingAttempts',
 ];
 

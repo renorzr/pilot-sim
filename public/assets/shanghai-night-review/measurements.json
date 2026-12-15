@@ -1,0 +1,182 @@
+{
+  "frames": [
+    {
+      "id": "hongqiao",
+      "name": "stand",
+      "timeOfDay": "day",
+      "count": 6,
+      "ms": 4170.25,
+      "fps": 0.23979377735147772,
+      "triangles": 1423887
+    },
+    {
+      "id": "hongqiao",
+      "name": "stand",
+      "timeOfDay": "night",
+      "count": 6,
+      "ms": 3262.4500001271567,
+      "fps": 0.30651810754525716,
+      "triangles": 1317701
+    },
+    {
+      "id": "hongqiao",
+      "name": "taxi",
+      "timeOfDay": "day",
+      "count": 6,
+      "ms": 2125.25,
+      "fps": 0.4705328784848841,
+      "triangles": 2071093
+    },
+    {
+      "id": "hongqiao",
+      "name": "taxi",
+      "timeOfDay": "night",
+      "count": 6,
+      "ms": 1355.6666666666667,
+      "fps": 0.7376444553725104,
+      "triangles": 1964907
+    },
+    {
+      "id": "hongqiao",
+      "name": "final",
+      "timeOfDay": "day",
+      "count": 6,
+      "ms": 1406.0333333015442,
+      "fps": 0.7112206917967396,
+      "triangles": 1525918
+    },
+    {
+      "id": "hongqiao",
+      "name": "final",
+      "timeOfDay": "night",
+      "count": 6,
+      "ms": 1225.7666665712993,
+      "fps": 0.8158159519847189,
+      "triangles": 1422203
+    },
+    {
+      "id": "pudong",
+      "name": "stand",
+      "timeOfDay": "day",
+      "count": 6,
+      "ms": 3330.1833333969116,
+      "fps": 0.3002837681551792,
+      "triangles": 1313234
+    },
+    {
+      "id": "pudong",
+      "name": "stand",
+      "timeOfDay": "night",
+      "count": 6,
+      "ms": 3400.1833333969116,
+      "fps": 0.29410178862354525,
+      "triangles": 1214040
+    },
+    {
+      "id": "pudong",
+      "name": "taxi",
+      "timeOfDay": "day",
+      "count": 6,
+      "ms": 1248.9833332697551,
+      "fps": 0.8006511963470855,
+      "triangles": 962966
+    },
+    {
+      "id": "pudong",
+      "name": "taxi",
+      "timeOfDay": "night",
+      "count": 6,
+      "ms": 1102.5166667302449,
+      "fps": 0.9070157669051112,
+      "triangles": 863772
+    },
+    {
+      "id": "pudong",
+      "name": "final",
+      "timeOfDay": "day",
+      "count": 6,
+      "ms": 2089.3000000317893,
+      "fps": 0.47862920594686487,
+      "triangles": 1290786
+    },
+    {
+      "id": "pudong",
+      "name": "final",
+      "timeOfDay": "night",
+      "count": 6,
+      "ms": 1717.9666666984558,
+      "fps": 0.5820834707589375,
+      "triangles": 1193231
+    },
+    {
+      "id": "pudong",
+      "name": "skyline",
+      "timeOfDay": "day",
+      "count": 6,
+      "ms": 2730.483333428701,
+      "fps": 0.36623552605402204,
+      "triangles": 1657540
+    },
+    {
+      "id": "pudong",
+      "name": "skyline",
+      "timeOfDay": "night",
+      "count": 6,
+      "ms": 2828.9000000953674,
+      "fps": 0.3534942910552823,
+      "triangles": 1563976
+    },
+    {
+      "id": "pudong",
+      "name": "river",
+      "timeOfDay": "day",
+      "count": 6,
+      "ms": 3012.1333333651223,
+      "fps": 0.3319906157284249,
+      "triangles": 1685489
+    },
+    {
+      "id": "pudong",
+      "name": "river",
+      "timeOfDay": "night",
+      "count": 6,
+      "ms": 2537.566666762034,
+      "fps": 0.3940783164826216,
+      "triangles": 1591925
+    }
+  ],
+  "network": [
+    {
+      "mode": "day",
+      "cache": "cold",
+      "total": 86834758,
+      "shared": 86834758,
+      "nightOnly": 0,
+      "requests": 33
+    },
+    {
+      "mode": "day",
+      "cache": "warm",
+      "total": 1210,
+      "shared": 1210,
+      "nightOnly": 0,
+      "requests": 18
+    },
+    {
+      "mode": "night",
+      "cache": "cold",
+      "total": 86834758,
+      "shared": 86834758,
+      "nightOnly": 0,
+      "requests": 33
+    },
+    {
+      "mode": "night",
+      "cache": "warm",
+      "total": 1210,
+      "shared": 1210,
+      "nightOnly": 0,
+      "requests": 18
+    }
+  ]
+}

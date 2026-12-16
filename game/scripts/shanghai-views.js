@@ -112,3 +112,34 @@ window.districtFrame=async(t,capture)=>{
   detail:city.urbanStats.detailTiles,lights:r.lights,tiles:r.loadedTileIds,pending:r.pendingTiles,unavailable:r.unavailableTiles,
   now:performance.now(),image:capture?document.querySelector('canvas').toDataURL('image/jpeg',.97).split(',')[1]:null};
 };
+
+// Follow the Pudong trunk crossing z=0, with a fixed simulation time during
+// the orbit. Both revisions use the same camera even outside the old range.
+window.trafficRange=async(i,capture=true)=>{
+ await ready;
+ const time=(i-Math.max(0,Math.min(6,i-22)))/10;
+ const target=[9138.476+.178*time,2.41,-36.311+16.84*time];
+ const angle=Math.PI*Math.max(0,Math.min(1,(i-22)/6));
+ const range=65+15735*Math.pow(Math.max(0,Math.abs(i-25)-3)/22,3);
+ const slope=.42,eye=[target[0]+range*slope*Math.sin(angle),target[1]+range*Math.sqrt(1-slope*slope),target[2]+range*slope*Math.cos(angle)];
+ shot=[eye,target,34];
+ const state=createFlight(null,{levelId:id+'-takeoff',timeOfDay:i===52?'day':'night'});
+ state.time+=time;
+ if(i===51||i===52)shot=shots.straight;
+ const gl=document.querySelector('canvas').getContext('webgl2'),pixel=new Uint8Array(4);
+ const draw=()=>world.update(state,undefined,{view});
+ if(!i||i>=51){
+  draw();await world.settled();
+  while(i!==52&&world.stats().city.roadTraffic.regional.lights.pending)await new Promise(r=>setTimeout(r,100));
+  for(let j=0;j<10;j++){await frame();draw();}
+ }
+ await frame();
+ const start=performance.now();
+ draw();
+ gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
+ const ms=performance.now()-start;
+ const {calls,triangles,city:{roadTraffic:r}}=world.stats();
+ return {i,time,shot,range:i<=50?range:null,ms,calls,triangles,
+  points:r.render.lightPoints+r.regional.render.lightPoints,core:r.render.visible,regional:r.regional.render.visible,lights:r.regional.lights,
+  image:capture?gl.canvas.toDataURL('image/jpeg',.97).split(',')[1]:null};
+};

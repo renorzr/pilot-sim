@@ -139,8 +139,12 @@ one gap. Tunnels have no street lights or visible traffic inside.
 One point batch per traffic pool uses the same transforms, deck heights,
 visibility and clock as the vehicle instances. The eye direction weights
 the two headlamps and two tail lamps. Cars below the body pixel threshold
-still contribute lights within the pool's visibility radius. Density is
-inherited from the simulated lanes. Day mode hides both light batches.
+still contribute lights. Three-dimensional camera distance blends detailed
+and simplified bodies across 1.4–1.6 km with complementary dither masks.
+Bodies fade over 4.9–5.5 km. The seed selects a stable exit between 7 and
+10 km with 1.4 km of fade, except for one eighth of major-road cars which
+fade from 10 to 16.5 km. This uses the current road class for core cars.
+Day mode keeps the original size and distance tests and hides both batches.
 
 At night the two city mesh paths use the dominant wall axis and
 world height in metres. A stable facade colour seed and cell coordinates select
@@ -164,7 +168,11 @@ lamp station. Tunnels contribute no lamps.
 At night, major roads use one point per physical lamp with one interpolated
 alpha. A sparse subset remains beyond the road surface footprint. The
 renderer reuses ready paths first and prefetches existing regional sources
-within 18 km, without building lanes, contacts or meshes for distant roads.
+within 18 km. The same queue prepares lane paths for moving lights, including
+minor streets within 11.5 km of a tile. It adds no distant road surfaces or
+contacts. Tile references keep one full route per source ID through upgrades.
+The renderer rejects whole route bounds before sampling individual cars and
+reserves a separate regional buffer for 32,768 sets of four bulbs.
 The light batches survive surface eviction until 21 km. Fade-out completes
 at 16.5 km. Full local streets and major roads have separate readiness
 weights. The core uses the same distance response without streaming.
@@ -210,6 +218,14 @@ For real control input through destination handoff, use
 `PILOT_SHANGHAI_NIGHT=1 node ops/qa/run.mjs run -- node ops/check-airline.mjs <local-url> continuous sha-pvg cockpit`.
 Repeat with `continuous pvg-sha` and `manual sha-pvg`. These browser checks end at
 destination takeover. The Shanghai simulation tests continue to the stand.
+
+For the moving light comparison run
+`node ops/check-shanghai-night-ui.mjs <local-url> range before` and repeat
+with `after` at a separate loopback origin. Use the current fixture for
+both builds. The 800 × 450 camera follows regional/way/1213398060:false:2/0
+across z=0, orbits with time held at 2.2 s, and retreats. Frames 51 and 52
+sample the same core road at night and by day. A separate 12-frame pass
+times drawing through GPU readback without JPEG capture.
 
 For the traffic review use the same dedicated CDP setup and the command
 `node ops/check-shanghai-night-ui.mjs <local-url> traffic` at 960 × 540.

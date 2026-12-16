@@ -1,3 +1,5 @@
+import {Box3} from 'three';
+import {lightRange,LIGHT_RANGE} from './shanghai-night-lighting.js';
 import {trafficHash,trafficRandom,sampleRoadPath} from './road-data.js';
 import {VEHICLE_TYPES} from './road-traffic.js';
 import {REGION_ACTIVE_RADIUS,REGION_MINOR_RADIUS} from './regional-traffic-data.js';
@@ -21,14 +23,78 @@ export function createRegionalFlow({clock,manifest,contains=()=>true,maxVehicles
   }
  }
  function add(route){if(routes.has(route.id))return;routes.set(route.id,route);revision++;lastTick=-1;}
- function pose(v,out={}){
+ function pose(v,out={},night=false){
   const distance=(clock()*v.speed+v.phase)%v.lane.length;sampleRoadPath(v.lane,distance,out);
-  const d=Math.hypot(out.x-focus.x,out.z-focus.z),radius=v.major?REGION_ACTIVE_RADIUS:REGION_MINOR_RADIUS;
-  out.fade=clamp((radius-d)/(v.major?900:450),0,1)*clamp((Math.hypot(out.x-manifest.center[0],out.z-manifest.center[1])-manifest.innerRadiusM)/150,0,1);
+  out.fade=clamp((Math.hypot(out.x-manifest.center[0],out.z-manifest.center[1])-manifest.innerRadiusM)/150,0,1);
+  if(!night){
+   const d=Math.hypot(out.x-focus.x,out.z-focus.z),radius=v.major?REGION_ACTIVE_RADIUS:REGION_MINOR_RADIUS;
+   out.fade*=clamp((radius-d)/(v.major?900:450),0,1);
+  }
   const p=v.lane.positions,closed=Math.hypot(p[0]-p[p.length-3],p[2]-p[p.length-1])<3;
   if(!closed)out.fade*=clamp(Math.min(distance,v.lane.length-distance)/Math.min(15,v.lane.length*.15),0,1);
   return out;
  }
+ // Lamp tiles reference complete routes. A tile cut is never a new vehicle
+ // origin. Keep the surface fleet and its collision grid independent.
+ const nightRoutes=new Map(),owners=new Map(),populated=new Set();
+ let warming=false,now=0;
+ function retain(id,roads,initial=false){
+  let ids=owners.get(id);
+  if(!ids)owners.set(id,ids=new Set());
+  for(const road of roads){
+   if(road.tunnel||ids.has(road.id))continue;
+   ids.add(road.id);
+   const existing=nightRoutes.get(road.id);
+   if(existing){existing.refs++;continue;}
+   ensureCars(road);
+   const start=initial?-Infinity:performance.now();
+   const entry={road,refs:1,all:[],distant:[],bounds:new Box3()};
+   nightRoutes.set(road.id,entry);
+   for(const lane of road.lanes)for(const v of lane.cars){
+    v.lightStart=start;
+    entry.all.push(v);
+    if(lightRange(v.major,v.seed)===LIGHT_RANGE)entry.distant.push(v);
+   }
+   if(entry.all.length){
+    for(const lane of road.lanes)entry.bounds.union(new Box3().setFromArray(lane.positions));
+    entry.bounds.expandByScalar(12);
+    populated.add(entry);
+   }
+   revision++;
+  }
+ }
+ function release(id){
+  for(const key of owners.get(id)??[]){
+   const entry=nightRoutes.get(key);
+   if(--entry.refs)continue;
+   populated.delete(entry);
+   nightRoutes.delete(key);
+   revision++;
+  }
+  owners.delete(id);
+ }
+ const night={
+  retain,release,prepare:ensureCars,lookup:id=>nightRoutes.get(id)?.road,
+  *candidates(camera,frustum){
+   for(const {bounds,all,distant} of populated){
+    if(!frustum.intersectsBox(bounds))continue;
+    const distance=bounds.distanceToPoint(camera);
+    if(distance<LIGHT_RANGE)yield* distance>=10000?distant:all;
+   }
+  },
+  advance(){
+   now=performance.now();
+   if(warming)revision++;
+   warming=false;
+  },
+  pose(v,out={}){
+   pose(v,out,true);
+   const weight=clamp((now-v.lightStart)/900,0,1);
+   if(weight<1)warming=true;
+   out.fade*=weight;
+   return out;
+  }
+ };
  const point={};
  function update(position,force=false){
   focus.x=position.x;focus.z=position.z;const tick=Math.floor(clock()*10);
@@ -43,5 +109,5 @@ export function createRegionalFlow({clock,manifest,contains=()=>true,maxVehicles
   }
   selected.sort((a,b)=>a.score-b.score||a.car.seed-b.car.seed);vehicles.length=0;for(let i=0;i<Math.min(maxVehicles,selected.length);i++)vehicles.push(selected[i].car);revision++;return true;
  }
- return{vehicles,routes,add,remove(id){if(routes.delete(id)){revision++;lastTick=-1;}},pose,update,sync(){},get clock(){return clock();},get ticks(){return Math.floor(clock()*10)+revision;},get revision(){return revision;},stats:()=>({vehicles:vehicles.length,routes:routes.size,focus:{...focus},maxVehicles,clock:clock()})};
+ return{vehicles,night,routes,add,remove(id){if(routes.delete(id)){revision++;lastTick=-1;}},pose,update,sync(){},get clock(){return clock();},get ticks(){return Math.floor(clock()*10)+revision;},get revision(){return revision;},stats:()=>({vehicles:vehicles.length,routes:routes.size,focus:{...focus},maxVehicles,clock:clock()})};
 }

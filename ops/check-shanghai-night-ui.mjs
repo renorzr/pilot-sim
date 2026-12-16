@@ -11,7 +11,8 @@ await mkdir(out,{recursive:true});
 const bases=process.argv[3]==='bases',comparison=bases||process.argv[3]==='facades';
 const trafficReview=['traffic','record'].includes(process.argv[3]);
 const compact=comparison||trafficReview;
-const b=await connect('about:blank',compact?960:1280,compact?540:720,process.env.RESUME_TARGET||null);
+const rangeReview=process.argv[3]==='range';
+const b=await connect('about:blank',rangeReview?800:compact?960:1280,rangeReview?450:compact?540:720,process.env.RESUME_TARGET||null);
 const shots=new URL('scripts/shanghai-views.html',base);
 const navigate=async url=>{
  await b.send('Page.navigate',{url:url.href});
@@ -70,6 +71,30 @@ async function facades(){
  shots.searchParams.set('airport','xiaoshan');
  await navigate(shots);
  await take('final','day',0,'xiaoshan');
+}
+async function rangeShots(){
+ const version=process.argv[4];
+ assert(['before','after'].includes(version));
+ const prefix=out+'/range-'+version;
+ await navigate(shots);
+ const records=[];
+ for(const capture of [true,false]){
+  if(!capture){
+   await b.send('Page.navigate',{url:'about:blank'});
+   await b.waitFor('location.href==="about:blank"');
+   await navigate(shots);
+  }
+  for(let i=0;i<(capture?53:48);i+=capture?1:4){
+   const {image,...row}=await b.evaluate('trafficRange('+i+','+capture+')');
+   assert(row.triangles>10000&&row.calls>0&&row.ms>0);
+   assert.equal(row.lights.failed,0);
+   assert.deepEqual(errors(),[]);
+   if(capture)await writeFile(prefix+'-'+i+'.jpg',Buffer.from(image,'base64'));
+   records.push({...row,capture});
+   await writeFile(prefix+'.json',JSON.stringify(records));
+   console.log(version,i,row.ms,row.core,row.regional,row.points);
+  }
+ }
 }
 async function trafficShots(){
  await navigate(shots);
@@ -197,7 +222,8 @@ async function terminals(){
  }
 }
 try{
- if(process.argv[3]==='terminals')await terminals();
+ if(rangeReview)await rangeShots();
+ else if(process.argv[3]==='terminals')await terminals();
  else if(comparison)await facades();
  else if(trafficReview)await trafficShots();
  else if(process.argv[3]==='pause')await practices(true);

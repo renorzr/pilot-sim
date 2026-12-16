@@ -199,3 +199,46 @@ test('Pudong review roads carry traffic on the deck and hide both vehicles and l
   }
  }
 });
+
+test('Shanghai night uses spatial range, complementary body fades and stable arterial light selection',()=>{
+ const root=new THREE.Group(),camera=new THREE.PerspectiveCamera(45,1,.1,30000);
+ const car={...VEHICLE_TYPES[0],major:true,seed:8,type:0,color:0xffffff};
+ const traffic={vehicles:[car],clock:0,pose(v,p){Object.assign(p,{x:0,y:0,z:0,yaw:0,pitch:0,fade:1});}};
+ const renderer=createVehicleRenderer(root,traffic,{maxDistance:8500,viewportHeight:()=>1200});
+ function look(z,y=0,night=true){
+  camera.position.set(0,y+car.height/2,z);camera.lookAt(0,car.height/2,0);
+  renderer.update(camera,night);return renderer.stats();
+ }
+ const mesh=name=>root.children.find(o=>o.name.endsWith('/'+name)&&o.count);
+ assert.equal(look(1300).near,1);
+ assert.equal(look(1500).lightPoints,4);
+ const near=mesh('near').geometry.attributes.trafficFade,far=mesh('far').geometry.attributes.trafficFade;
+ assert.equal(near.getY(0),.5);assert.equal(far.getX(0),near.getY(0));assert.equal(far.getY(0),1);
+ assert.equal(look(1700).near,0);
+ assert.equal(look(5200).far,1);
+ assert.equal(mesh('far').geometry.attributes.trafficFade.getY(0),.5);
+ for(const z of [5500,8000,9999,10000,10001,13000,16499,10000,5501]){
+  const stats=look(z);assert.equal(stats.visible,0);assert.equal(stats.triangles,0);assert.equal(stats.lightPoints,4);
+ }
+ assert.equal(look(5400,1200).visible,0);
+ assert.equal(look(16400,2000).lightPoints,0);
+ assert.equal(look(16500).lightPoints,0);
+ assert.equal(look(5500,0,false).visible,1);
+ assert.equal(renderer.stats().lightPoints,0);
+ car.major=false;assert.equal(look(11000).lightPoints,0);
+ car.major=true;car.seed=9;assert.equal(look(11001).lightPoints,0);
+ assert.equal(look(6000).lightPoints,4);
+ renderer.dispose();
+});
+
+test('a full vehicle mesh batch cannot evict a light pair',()=>{
+ const root=new THREE.Group(),camera=new THREE.PerspectiveCamera(50,1,.1,30000);
+ const vehicles=[0,1].map(id=>({id,type:0,...VEHICLE_TYPES[0],color:0xdddddd,seed:8,major:true}));
+ const renderer=createVehicleRenderer(root,{vehicles,clock:0,pose(v,p){
+  Object.assign(p,{x:v.id*5,y:0,z:-100,yaw:0,pitch:0,fade:1});
+ }},{capacity:1,lightCapacity:2});
+ renderer.update(camera,true);
+ assert.equal(renderer.stats().visible,1);
+ assert.equal(renderer.stats().lightPoints,8);
+ renderer.dispose();
+});

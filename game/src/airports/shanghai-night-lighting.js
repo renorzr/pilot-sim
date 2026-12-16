@@ -127,6 +127,7 @@ export function vehicleLights(parent,capacity){
  const white=new THREE.Color('#f3f8ff'),red=new THREE.Color('#ff1710');
  let count=0;
  return {
+  get count(){return count;},
   begin(){count=0;},
   add(v,matrix,camera,fade){
    if(count+4>position.count)return;
@@ -225,4 +226,12 @@ export function airportLights({group,airport,features,local,departurePlan,water,
    tint.needsUpdate=true;
   }
  };
+}
+
+export const LIGHT_RANGE=16500;
+// Give each car its own exit distance. A stable eighth of arterial traffic
+// survives the local thinning, including when a route is loaded again.
+export function lightRange(major,seed){
+ if(major&&seed%8===0)return LIGHT_RANGE;
+ return 7000+3000*(seed>>>0)/4294967296;
 }

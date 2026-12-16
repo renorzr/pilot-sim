@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>上海夜航 · 浦东车灯距离对照</title>
+<style>
+*{box-sizing:border-box}
+body{background:#08121e;color:#edf4fd;font:16px/1.7 system-ui,sans-serif;margin:0 auto;padding:3vw;max-width:1720px}
+small,a{color:#87d9e8}h1{font-size:clamp(25px,3vw,42px);margin:.2em 0}h2{font-size:21px;margin-top:1.5em}
+p{color:#c2d0df;max-width:76em}video{display:block;width:100%;aspect-ratio:1600/542;background:#05090e}
+button{font:inherit;color:inherit;background:#142638;border:1px solid #34516a;border-radius:6px;padding:.4em .8em;cursor:pointer}
+button:hover,button:focus{border-color:#87d9e8}nav{display:flex;gap:10px;flex-wrap:wrap;margin:1em 0}
+table{border-collapse:collapse;width:min(100%,750px);font-variant-numeric:tabular-nums}th,td{text-align:right;border-bottom:1px solid #253849;padding:.6em}
+th:first-child,td:first-child{text-align:left}code{overflow-wrap:anywhere}
+</style>
+<main>
+<small>上海 · 浦东　/　夜间道路</small>
+<h1>跟随同一辆车，从 15.8 公里到 65 米</h1>
+<p>左侧为修改前，右侧为修改后。两侧相机与模拟时刻相同。画面中央的货车驶过道路分块边界，暂停后镜头转到车尾，再恢复行驶并拉远。视频以半速回放，底部计数来自右侧画面。</p>
+<video controls playsinline preload="metadata" aria-label="上海夜间同航迹车流对照" src="range.mp4"></video>
+<nav>
+<button data-i="1">13.75 公里</button><button data-i="4">8.68 公里</button><button data-i="7">5.05 公里</button>
+<button data-i="21">跨块前</button><button data-i="22">暂停</button><button data-i="29">恢复</button><button data-i="48">远离</button>
+</nav>
+<p>在 13.75 公里机位，修改前没有动态车灯，修改后提交了 3,084 个灯点，车身实例为零。每车提交四个灯点，白色前灯和红色尾灯按观察方向调整亮度。10 公里外只保留主干道车辆的稳定子集，16.5 公里处淡出。</p>
+<h2>同航迹帧时间</h2>
+<table>
+<thead><tr><th>版本</th><th>平均帧时间</th><th>帧率</th></tr></thead>
+<tbody><tr><td>修改前</td><td id="before-ms"></td><td id="before-fps"></td></tr>
+<tr><td>修改后</td><td id="after-ms"></td><td id="after-fps"></td></tr></tbody>
+</table>
+<p>同一台主机，Headless Chrome 159，SwiftShader 软件渲染，800 × 450。预热后各单独采样 12 帧，从场景更新计至 GPU 像素回读完成，不含截图和视频编码。帧率按总帧数除以总耗时计算。样本较少，不能据此推算独立显卡上的帧率。</p>
+<h2>轨迹核对</h2>
+<p>车辆 <code>regional/way/1213398060:false:2/0</code> 在第 21 至 22 帧间从 2:-1 驶入 2:0。修改后 51 帧内每帧只提交一组灯，模拟时间停在 2.2 秒时车身矩阵保持一致。另取机场核心道路日景，同机位两版均为 404 个车身实例、零灯点，截图字节一致。</p>
+<p><a href="range.json">逐帧轨迹和计时数据</a>　·　<a href="range.mp4">打开原视频</a>　·　<a href="index.html">上海夜航图集</a></p>
+</main>
+<script>
+const video=document.querySelector('video');
+for(const button of document.querySelectorAll('button'))button.onclick=()=>{
+ video.pause();
+ video.currentTime=Number(button.dataset.i)/5+.05;
+};
+fetch('range.json').then(r=>r.json()).then(data=>{
+ for(const key of ['before','after']){
+  document.getElementById(key+'-ms').textContent=data[key].mean.toFixed(1)+' ms';
+  document.getElementById(key+'-fps').textContent=data[key].fps.toFixed(2)+' FPS';
+ }
+});
+</script>
+</html>

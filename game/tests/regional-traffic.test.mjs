@@ -5,6 +5,7 @@ import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import * as THREE from 'three';
 import {airportOf} from '../src/airports/registry.js';
+import {surfaceHeight} from '../src/terrain/heightfield.js';
 import {createRegionalFlow} from '../src/airports/regional-traffic-flow.js';
 import {prepareRegionalRoute,regionalSurfaceGraph,selectRegionalTiles,regionalTileId} from '../src/airports/regional-traffic-data.js';
 import {loadRegionalTraffic} from '../src/airports/regional-traffic-world.js';
@@ -188,3 +189,90 @@ test('Shanghai distant lamps prefetch outside the surface footprint and survive 
   assert.equal(calls.length,1);
  }finally{layer.dispose();}
 }));
+
+test('Shanghai night retains one moving lane through tile cuts, handover, pause and revisit',()=>{
+ let time=0;
+ const flow=createRegionalFlow({clock:()=>time,manifest}),night=flow.night,r=prepared();
+ const camera=new THREE.Vector3(12000,100,500),frustum=new THREE.Frustum();
+ const cars=()=>[...night.candidates(camera,frustum)];
+ night.retain('2:0',[r],true);
+ const v=cars().find(v=>!v.lane.reverse&&v.phase<1000);
+ assert(v);assert.equal(flow.vehicles.length,0);
+ time=(1000-v.phase)/v.speed-.1;
+ const a=night.pose(v);assert.equal(regionalTileId(a.x,a.z),'2:0');
+ night.retain('3:0',[prepared()],true);
+ night.retain('3:0',[r],true);
+ flow.add(night.lookup(r.id));flow.update(camera,true);
+ assert(flow.vehicles.includes(v));assert.deepEqual(flow.pose(v),a);
+ night.release('2:0');
+ assert.deepEqual(night.pose(v),a);assert.equal(cars().filter(c=>c.id===v.id).length,1);
+ time+=.2;
+ const b=night.pose(v);assert.equal(regionalTileId(b.x,b.z),'3:0');
+ assert(Math.abs(b.x-a.x-v.speed*.2)<.001);assert.equal(a.yaw,b.yaw);
+ flow.remove(r.id);
+ assert.deepEqual(night.pose(v),b);
+ night.release('3:0');assert.equal(cars().length,0);
+ night.retain('3:0',[prepared()],true);
+ assert.deepEqual(night.pose(cars().find(c=>c.id===v.id)),b);
+});
+
+test('lamp prefetch supplies distant moving traffic with no surface or collision fleet',async()=>fixture(async({manifest})=>{
+ const root=new THREE.Group(),camera=new THREE.PerspectiveCamera(60,2,.1,30000);
+ const flow=createRegionalFlow({clock:()=>0,manifest}),night=flow.night;
+ const entries=new Map();
+ let done;
+ const mounted=new Promise(resolve=>{done=resolve;});
+ const layer=regionalLights({root,manifest,airport,entries,routes:new Map(),sourceCache:cache(),
+  nightFlow:night,heightAt:()=>0,current:()=>true,onChange:done});
+ camera.position.set(0,200,500);camera.lookAt(13000,0,500);camera.updateMatrixWorld();
+ layer.update(camera.position,true);await mounted;
+ const frustum=new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+ const cars=[...night.candidates(camera.position,frustum)];
+ assert(cars.length>0&&cars.every(v=>v.major&&v.seed%8===0));
+ assert.equal(entries.size,0);assert.equal(flow.vehicles.length,0);
+ assert(!root.getObjectByProperty('isMesh',true));
+ layer.dispose();assert.equal([...night.candidates(camera.position,frustum)].length,0);
+}));
+
+test('Pudong review trace matches the rendered bulbs across both source tiles',async()=>{
+ const asset=async path=>readFile(new URL('../../public/'+path,import.meta.url));
+ const review=JSON.parse(await asset('assets/shanghai-night-review/range.json'));
+ const m=JSON.parse(await asset('assets/cities/pudong/traffic-region-v1.json')),a=airportOf('pudong');
+ let time=0;
+ const flow=createRegionalFlow({clock:()=>time,manifest:m});
+ for(const id of ['2:-1','2:0']){
+  const tile=JSON.parse(gunzipSync(await asset(m.tiles.find(t=>t.id===id).path)));
+  const source=tile.routes.find(r=>review.id.startsWith('regional/'+r.id+':'));
+  assert(source);
+  flow.night.retain(id,[prepareRegionalRoute(source,a,m,(x,z)=>surfaceHeight(x,z,a.id))],true);
+ }
+ const root=new THREE.Group(),camera=new THREE.PerspectiveCamera(34,16/9,.7,30000);
+ const renderer=createVehicleRenderer(root,flow,{capacity:128,viewportHeight:()=>450});
+ const visited=new Set();
+ try{
+  assert.equal(review.trace.length,51);
+  for(const frame of review.trace){
+   time=frame.time;
+   camera.position.fromArray(frame.eye);camera.lookAt(...frame.target);
+   flow.night.advance();renderer.update(camera,true);
+   const frustum=new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+   const matches=[...flow.night.candidates(camera.position,frustum)].filter(v=>v.id===review.id);
+   assert.equal(matches.length,1);
+   const pose=flow.night.pose(matches[0]);
+   visited.add(regionalTileId(pose.x,pose.z));
+   for(const key of ['x','y','z','yaw'])assert(Math.abs(pose[key]-frame[key])<.001,key+' at frame '+frame.i);
+   // Count actual four-bulb groups, including any duplicates from a second tile.
+   const {attributes,drawRange}=root.getObjectByName('traffic/headlights-and-tails').geometry;
+   let groups=0;
+   for(let i=0;i<drawRange.count;i+=4){
+    let x=0,z=0;
+    for(let j=i;j<i+4;j++){x+=attributes.position.getX(j);z+=attributes.position.getZ(j);}
+    if(Math.hypot(x/4-frame.x,z/4-frame.z)<.05)groups++;
+   }
+   assert.equal(groups,1,'frame '+frame.i);
+   if(frame.eye[1]>5600)assert.equal(renderer.stats().visible,0);
+   if(frame.distance<100)assert(renderer.stats().near>0);
+  }
+  assert.deepEqual([...visited],['2:-1','2:0']);
+ }finally{renderer.dispose();}
+});

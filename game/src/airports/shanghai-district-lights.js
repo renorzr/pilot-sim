@@ -46,19 +46,20 @@ export function buildingLights(root,data,water){
 
 // A lamp tile owns both its distant subset and its close lamps. Surface
 // replacement (major -> full) never replaces this batch or draws it twice.
-export function regionalLights({root,manifest,airport,sourceCache,current,heightAt,water,entries,onChange,routes:loaded}){
+export function regionalLights({root,manifest,airport,sourceCache,current,heightAt,water,entries,onChange,routes:loaded,nightFlow}){
  const group=new THREE.Group(),tiles=new Map(),retry=new Map();
  root.add(group);
  let queue=[],busy=false,last='',enabled=false,initial=true;
- const wanted=new Set();
+ const wanted=new Set(),localWanted=new Set(),localReady=new Set();
+ const complete=id=>tiles.has(id)&&(!localWanted.has(id)||localReady.has(id));
  function mount(id,sections,local=false){
   const points=roadLamps(group,sections,{water,heightAt,regional:true,initial});
   if(!local)tiles.set(id,points);
   return points;
  }
  async function add(tile){
-  if(!wanted.has(tile.id)||tiles.has(tile.id)||!current())return;
-  const routes=new Map();
+  if(!wanted.has(tile.id)||complete(tile.id)||!current())return;
+  const routes=new Map(),local=localWanted.has(tile.id);
   let start=performance.now();
   for(const index of new Set(tile.pieces.map(piece=>piece[0]))){
    if(performance.now()-start>5){
@@ -67,18 +68,23 @@ export function regionalLights({root,manifest,airport,sourceCache,current,height
     start=performance.now();
    }
    const r=tile.routes[index];
-   if(!isMajorRoad(r))continue;
-   routes.set(r.id,loaded.get(r.id)??prepareRegionalRoute(r,airport,manifest,heightAt,{lazyLanes:true}));
+   if(!local&&!isMajorRoad(r))continue;
+   const road=loaded.get(r.id)??nightFlow?.lookup(r.id)??prepareRegionalRoute(r,airport,manifest,heightAt,{lazyLanes:true});
+   if(!road.tunnel)nightFlow?.prepare(road);
+   routes.set(r.id,road);
   }
-  if(tiles.has(tile.id))return;
-  mount(tile.id,regionalLightSections(tile,routes,manifest,isMajorRoad));
+  if(complete(tile.id)||!wanted.has(tile.id)||!current())return;
+  if(!tiles.has(tile.id))mount(tile.id,regionalLightSections(tile,routes,manifest,isMajorRoad));
+  nightFlow?.retain(tile.id,routes.values());
+  if(local)localReady.add(tile.id);
+  else if(localWanted.has(tile.id))queue.push(manifest.tiles.find(t=>t.id===tile.id));
   onChange();
  }
  async function pump(){
   if(busy||!current()||!enabled)return;
   while(queue.length){
    const record=queue.shift();
-   if(tiles.has(record.id)||retry.get(record.id)>performance.now())continue;
+   if(complete(record.id)||retry.get(record.id)>performance.now())continue;
    busy=true;
    try{
     await add(await loadRegionalTile(record,airport,sourceCache,current));
@@ -102,6 +108,10 @@ export function regionalLights({root,manifest,airport,sourceCache,current,height
    // without waiting for a second download, decode or cache round trip.
    for(const [id,e] of entries){
     if(e.sections){
+     if(nightFlow){
+      nightFlow.retain(id,e.sections.map(s=>s.road),initial);
+      if(e.tier==='full')localReady.add(id);
+     }
      if(!tiles.has(id))mount(id,e.sections.filter(s=>s.road.major));
      if(e.tier==='full'){
       const local=e.sections.filter(s=>!s.road.major);
@@ -116,11 +126,15 @@ export function regionalLights({root,manifest,airport,sourceCache,current,height
    if(last!==key){
     last=key;
     const distance=({bounds:b})=>Math.hypot(Math.max(b[0]-p.x,0,p.x-b[2]),Math.max(b[1]-p.z,0,p.z-b[3]));
-    queue=[];wanted.clear();
+    queue=[];wanted.clear();localWanted.clear();
     for(const record of manifest.tiles){
      const d=distance(record),points=tiles.get(record.id);
-     if(points&&d>21000){release(points);tiles.delete(record.id);}
-     if(!points&&d<18000){
+     if(points&&d>21000){
+      release(points);tiles.delete(record.id);localReady.delete(record.id);
+      nightFlow?.release(record.id);
+     }
+     if(nightFlow&&d<11500)localWanted.add(record.id);
+     if(!complete(record.id)&&d<18000){
       wanted.add(record.id);
       queue.push(record);
      }
@@ -140,6 +154,6 @@ export function regionalLights({root,manifest,airport,sourceCache,current,height
   },
   release(e){if(e.local)release(e.local);},
   stats(){return {loaded:tiles.size,pending:queue.length+Number(busy),failed:retry.size};},
-  dispose(){queue=[];for(const points of tiles.values())release(points);tiles.clear();group.removeFromParent();},
+  dispose(){queue=[];for(const [id,points] of tiles){release(points);nightFlow?.release(id);}tiles.clear();group.removeFromParent();},
  };
 }

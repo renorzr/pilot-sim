@@ -16,8 +16,8 @@ export async function loadRegionalTraffic({root,airport,water,cache,sourceCache=
  const group=new THREE.Group();group.name=airport.id+'-regional-traffic';root.add(group);
  const entries=new Map(),pending=new Map(),tiers=new Map(),routeRefs=new Map(),routes=new Map(),wanted=new Set(),failures=new Map(),heightAt=(x,z)=>surfaceHeight(x,z,airport.id),recordById=new Map(manifest.tiles.map(t=>[t.id,t])),position={x:camera?.position.x??manifest.center[0],y:camera?.position.y??0,z:camera?.position.z??manifest.center[1]};
  let disposed=false,active=0,revision=0,lastFocus='',unavailable=0,cacheHits=0,index=null,indexDirty=true,lastUsed=0;
- const current=()=>!disposed&&isCurrent(),flow=createRegionalFlow({clock,manifest,contains:(x,z,car)=>{const e=entries.get(regionalTileId(x,z));return e?.ready===true&&(car.major||e.tier==='full')&&x>=e.record.bounds[0]&&x<=e.record.bounds[2]&&z>=e.record.bounds[1]&&z<=e.record.bounds[3];}}),vehicles=createVehicleRenderer(group,flow,{capacity:3600,maxDistance:8500,viewportHeight:()=>globalThis.innerHeight||600});
- const lights=airport.scenery?.fixedNight?regionalLights({root:group,manifest,airport,sourceCache,current,heightAt,water,entries,onChange,routes}):null;
+ const current=()=>!disposed&&isCurrent(),flow=createRegionalFlow({clock,manifest,contains:(x,z,car)=>{const e=entries.get(regionalTileId(x,z));return e?.ready===true&&(car.major||e.tier==='full')&&x>=e.record.bounds[0]&&x<=e.record.bounds[2]&&z>=e.record.bounds[1]&&z<=e.record.bounds[3];}}),vehicles=createVehicleRenderer(group,flow,{capacity:3600,lightCapacity:32768,maxDistance:8500,viewportHeight:()=>globalThis.innerHeight||600});
+ const lights=airport.scenery?.fixedNight?regionalLights({root:group,manifest,airport,sourceCache,current,heightAt,water,entries,onChange,routes,nightFlow:flow.night}):null;
  function release(e){
   if(e.released)return;e.released=true;
   lights?.release(e);e.surfaces?.dispose();e.group?.removeFromParent();for(const id of e.routeIds||[]){const n=(routeRefs.get(id)||1)-1;if(n){routeRefs.set(id,n);}else{routeRefs.delete(id);routes.delete(id);flow.remove(id);}}
@@ -32,7 +32,7 @@ export async function loadRegionalTraffic({root,airport,water,cache,sourceCache=
   try{
    const tile=await loadRegionalTile(record,airport,sourceCache,current);if(!current())return;
    const include=r=>tier==='full'||isMajorRoad(r),key=record.id+'/'+tier;
-   for(const r of tile.routes){if(!include(r))continue;if(!routes.has(r.id)){const prepared=prepareRegionalRoute(r,airport,manifest,heightAt,{lazyLanes:true});routes.set(r.id,prepared);flow.add(prepared);}routeRefs.set(r.id,(routeRefs.get(r.id)||0)+1);e.routeIds.push(r.id);}
+   for(const r of tile.routes){if(!include(r))continue;if(!routes.has(r.id)){const prepared=flow.night.lookup(r.id)??prepareRegionalRoute(r,airport,manifest,heightAt,{lazyLanes:true});routes.set(r.id,prepared);flow.add(prepared);}routeRefs.set(r.id,(routeRefs.get(r.id)||0)+1);e.routeIds.push(r.id);}
    let arrays=await cache.getArrays(namespace,key+'/prepared',{isCurrent:current}),metadata=await cache.get(namespace,key+'/metadata');
    if(!validGeometry(arrays,metadata)){
     const graph=regionalSurfaceGraph({...tile,pieces:tile.pieces.filter(([i])=>include(tile.routes[i]))},routes,airport,manifest,heightAt),steps=prepareRoadSurfaces(graph,heightAt);let step,last=performance.now();
@@ -83,7 +83,8 @@ export async function loadRegionalTraffic({root,airport,water,cache,sourceCache=
   update(camera,{position:p,velocity,night:enabled=false}={}){
    if(disposed)return;
    focus(p||position,velocity);
-   lights?.update(position,enabled);
+   lights?.update(camera.position,enabled);
+   if(enabled)flow.night.advance();
    if(vehicles.update(camera,enabled))onChange();},settled,
   stats(){const ready=[...entries.values()].filter(e=>e.ready);return{...flow.stats(),lights:lights?.stats(),coverageBounds:manifest.bounds,tileSize:manifest.tileSize,availableTiles:manifest.tiles.length,loadedTiles:ready.length,fullDetailTiles:ready.filter(e=>e.tier==='full').length,majorOnlyTiles:ready.filter(e=>e.tier==='major').length,pendingTiles:active,wantedTiles:wanted.size,cacheHits,unavailableTiles:unavailable,revision,render:vehicles.stats(),surfaceTriangles:ready.reduce((n,e)=>n+e.surfaces.triangles,0),surfaceGpuBytes:ready.reduce((n,e)=>n+e.surfaces.bytes,0),loadedTileIds:ready.map(e=>e.record.id)};},
   dispose(){if(disposed)return;disposed=true;wanted.clear();for(const e of [...entries.values()])if(e.ready)release(e);lights?.dispose();vehicles.dispose();group.removeFromParent();},

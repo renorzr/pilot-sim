@@ -1,6 +1,6 @@
 // The single inventory used by local entry points, selectors and release CI.
-// Adding a .test.mjs without registering it forces selection to full, and full
-// refuses to pass until the inventory is reconciled.
+// Bounded checks reject inventory drift before execution. Full checks also
+// refuse to pass until the inventory is reconciled.
 export const flightChecks = [
   "ops/check-hongkong-gallery.mjs",
   "ops/check-hongkong-data.mjs",
@@ -469,24 +469,24 @@ export const siteFile='game/tests/sites-worker.test.mjs';
 export const allSuiteFiles=[...new Set([...testFiles.map(t=>t.file),...toolingFiles,siteFile])];
 export const sourceInputs=['game/src','game/tests','game/worker','game/.openai','game/vite.config.mjs','game/scripts','game/package.json','game/package-lock.json','ops','public/assets','.github','LICENSES','game/.env','game/.env.local','game/.env.production','game/.env.production.local'];
 export const checkDomain=id=>/pilot|radio/.test(id)?'comms':/aircraft/.test(id)?'aircraft':/qf32|us1549|sichuan|af447|history|rescue|failure/.test(id)?'history':'scenery';
-export function tasksFor({checkDomains,files=testFiles.map(t=>t.file),build=false,release=false,quick=false,base='/',pagesBase='/pilot-sim/'}={}){
+export function tasksFor({checkDomains,files=testFiles.map(t=>t.file),build=false,release=false,smoke=false,quick=false,base='/',pagesBase='/pilot-sim/'}={}){
  const tasks=[];
  const add=(id,kind,deps=[],extra={})=>tasks.push({id,kind,domain:kind==='tests'?'selected':kind==='sites'?'hosting':kind==='script'?checkDomain(id):'tooling',deps,inputs:sourceInputs,outputs:[],assertions:['docs/testing/coverage-map.json#'+id],...extra});
  add('assets','assets',[],{inputs:['ops/assets/store-lock.json','ops/asset-store.mjs','ops/lib/asset-validation-context.mjs']});
  const selectedGenerators=quick?[]:(build||release?generators:generators.slice(0,3));
  for(const script of selectedGenerators)add(script,'script',['assets',...(script==='ops/build-shot-anchors.mjs'?['ops/build-lax-city-layout.mjs']:script==='ops/build-hongkong-ground.mjs'?['ops/compile-hongkong-layouts.mjs']:[])],{script,outputs:generatorOutputs[script]});
  const generated=selectedGenerators;
- const checks=quick?[]:[...new Set([...flightChecks,...(build||release?buildChecks:[])])].filter(id=>!checkDomains||checkDomains.includes(checkDomain(id)));
+ const checks=quick||smoke?[]:[...new Set([...flightChecks,...(build||release?buildChecks:[])])].filter(id=>!checkDomains||checkDomains.includes(checkDomain(id)));
  for(const script of checks)add(script,'script',['assets',...generated],{script});
  const preflight=quick?[]:['assets',...generated,...checks];
- add('tests','tests',preflight,{files});
+ add('tests','tests',smoke?[]:preflight,{files});
  if(build||release){
   add('assets-final','verify',preflight);
   add('build-oss','build',['assets-final'],{base,output:release?'game/dist/oss':'game/dist',outputs:[release?'game/dist/oss':'game/dist']});
   add('sites-oss','sites',['build-oss'],{base,output:release?'game/dist/oss':'game/dist',files:[siteFile]});
  }
  if(release){
-  add('python','python');add('tooling','tests',[],{files:toolingFiles});
+  if(!smoke){add('python','python');add('tooling','tests',[],{files:toolingFiles});}
   add('build-pages','build',['assets-final'],{base:pagesBase,output:'game/dist/pages',outputs:['game/dist/pages']});
   add('sites-pages','sites',['build-pages'],{base:pagesBase,output:'game/dist/pages',files:[siteFile]});
  }

@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {execFileSync,spawnSync} from 'node:child_process';
 import {CheckContext,topologicalTasks} from '../lib/check-context.mjs';
 import {selectChanged,selectDomain,changedPaths,inventory} from '../lib/select-tests.mjs';
-import {tasksFor,flightChecks,testFiles,toolingFiles,sourceInputs,siteFile,allSuiteFiles} from '../test-manifest.mjs';
+import {tasksFor,quickFiles,generators,flightChecks,testFiles,toolingFiles,sourceInputs,siteFile,allSuiteFiles} from '../test-manifest.mjs';
 import {validateAircraftAtlas} from '../lib/aircraft-atlas-validation.mjs';
 import {checkBuiltSite} from '../check-built-site.mjs';
 import {scheduleTestFiles} from '../lib/run-test-files.mjs';
@@ -16,6 +16,25 @@ import {executeTasks,planSelection} from '../run-checks.mjs';
 const root=fileURLToPath(new URL('../../',import.meta.url));
 async function fixture(fn){const dir=await mkdtemp(join(tmpdir(),'pilot-checks-'));try{await mkdir(join(dir,'ops'),{recursive:true});await fn(dir);}finally{await rm(dir,{recursive:true,force:true});}}
 const task=(id,deps=[],extra={})=>({id,kind:'script',deps,inputs:['ops/input'],outputs:[],assertions:[id],...extra});
+
+test('deployment runs only quick tests, prepares assets and verifies both fresh builds',()=>{
+ const options={mode:'deploy',selection:{files:quickFiles,full:false},pagesBase:'/project/'};
+ const {tasks,targets}=planSelection(options);
+ const plan=topologicalTasks(tasks,targets);
+ assert.deepEqual(plan.filter(t=>t.kind==='tests').map(t=>t.files),[quickFiles]);
+ assert.deepEqual(plan.filter(t=>t.kind==='script').map(t=>t.script).sort(),[...generators].sort());
+ assert.deepEqual(plan.filter(t=>t.kind!=='script').map(t=>t.id),['tests','assets','assets-final','build-oss','sites-oss','build-pages','sites-pages']);
+ for(const [suffix,base] of [['oss','/'],['pages','/project/']]){
+  for(const kind of ['build','sites']){
+   const task=plan.find(t=>t.id===kind+'-'+suffix);
+   assert.equal(task.base,base);
+   assert.equal(task.output,'game/dist/'+suffix);
+   if(kind==='sites')assert.deepEqual(task.files,[siteFile]);
+  }
+ }
+ assert.throws(()=>planSelection({...options,inventoryMismatch:true}),/inventory/);
+ assert.throws(()=>planSelection({...options,selection:{full:true}}),/bounded/);
+});
 
 test('release graph schedules every common check and asset preparation once; all gates are retained',async()=>{
  const tasks=tasksFor({release:true,build:true});const plan=topologicalTasks(tasks,['tests','python','tooling','sites-oss','sites-pages']);

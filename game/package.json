@@ -21,6 +21,7 @@
     "test:changed": "node ../ops/run-checks.mjs changed",
     "test:impact": "node ../ops/run-checks.mjs impact",
     "test:full": "node ../ops/run-checks.mjs full",
+    "deploy:check": "node ../ops/run-checks.mjs deploy",
     "release:check": "node ../ops/run-checks.mjs release",
     "test:a330-342": "node ../ops/check-aircraft-liveries.mjs && NODE_ENV=test node --test tests/a330-342.test.mjs tests/a330-342-flight.test.mjs",
     "test:hongkong": "node ../ops/compile-hongkong-layouts.mjs && node ../ops/check-hongkong-data.mjs && NODE_ENV=test node --test tests/hongkong-layouts.test.mjs tests/hongkong-scenery.test.mjs tests/hongkong-flight.test.mjs",

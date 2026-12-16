@@ -39,6 +39,11 @@ export async function executeTasks(tasks,targets,context,perform,{env=resultEnvi
 
 export function planSelection({mode,selection,domain,inventoryMismatch=false,base='/',pagesBase='/pilot-sim/'}){
  if(mode==='impact'&&(inventoryMismatch||selection.full))throw Error('Impact checks require a complete inventory and a bounded selection');
+ if(mode==='deploy'){
+  if(inventoryMismatch||selection.full)throw Error('Deployment requires a complete inventory and a bounded selection');
+  const tasks=tasksFor({files:quickFiles,build:true,release:true,smoke:true,base:'/',pagesBase});
+  return {tasks,targets:['tests','sites-oss','sites-pages'],wantsAssets:true,complete:false};
+ }
  const complete=mode==='release'||mode==='full'||mode==='changed'&&selection.full||Boolean(inventoryMismatch);
  const hosting=selection.files.includes(siteFile);
  const build=complete||hosting||['build','sites'].includes(mode);
@@ -70,15 +75,15 @@ export function planSelection({mode,selection,domain,inventoryMismatch=false,bas
 }
 
 export async function runChecks({mode='full',base,domain,pagesBase=process.env.PAGES_BASE||'/pilot-sim/',offline=false,reportDir,files,match,resumeFrom,concurrency=2,list=false}={}){
- if(!['impact','quick','domain','changed','full','flight','build','sites','release','af447'].includes(mode))throw Error('Unknown mode: '+mode);
+ if(!['impact','quick','domain','changed','full','flight','build','sites','deploy','release','af447'].includes(mode))throw Error('Unknown mode: '+mode);
  if(mode!=='impact'&&(files!==undefined||match!==undefined||resumeFrom!==undefined))throw Error('--files, --match and --resume-from require impact mode');
  const requestedConcurrency=concurrency;
  concurrency=workerCount(concurrency);
  if(requestedConcurrency!==concurrency)console.log('Worker limit:',concurrency,'(requested',requestedConcurrency+')');
- const release=mode==='release',quick=mode==='quick';
+ const allowDownload=mode==='release'||mode==='deploy';
  let selection={files:testFiles.map(t=>t.file),full:true,reason:'full regression'};
  if(mode==='full')selection.files=allSuiteFiles;
- if(quick)selection={files:quickFiles,full:false,reason:'quick contract and state checks'};
+ if(mode==='quick'||mode==='deploy')selection={files:quickFiles,full:false,reason:'quick contract and state checks'};
  if(mode==='domain')selection={files:selectDomain(domain),full:false,reason:'domain '+domain};
  if(mode==='impact'){
   selection=await selectImpact(project,{base,files});
@@ -91,7 +96,7 @@ export async function runChecks({mode='full',base,domain,pagesBase=process.env.P
  // Fallback means EXECUTING newly discovered tests too, never silently omitting
  // a test. CI then fails inventory validation until it is explicitly registered.
  const inventoryMismatch=state.unregistered.length||state.missing.length;
- if(inventoryMismatch&&mode==='impact')throw Error('Update the test inventory before impact checks: '+JSON.stringify(state));
+ if(inventoryMismatch&&['impact','deploy','quick'].includes(mode))throw Error('Update the test inventory before '+mode+' checks: '+JSON.stringify(state));
  if(inventoryMismatch){selection={files:[...new Set([...allSuiteFiles,...state.unregistered])].filter(f=>!state.missing.includes(f)),full:true,reason:'manifest inventory mismatch'};}
  if(['build','sites'].includes(mode)&&!inventoryMismatch)selection.files=[];
  console.log('Selection:',selection.reason,`(${selection.files.length} files)`);
@@ -120,7 +125,7 @@ export async function runChecks({mode='full',base,domain,pagesBase=process.env.P
   const start=performance.now();let details={};
   try{
    if(task.kind==='assets'){
-    const prepareStart=performance.now();details.preparation=await materialize({offline:!release||offline,context:context.assets});details.preparationSeconds=(performance.now()-prepareStart)/1000;
+    const prepareStart=performance.now();details.preparation=await materialize({offline:!allowDownload||offline,context:context.assets});details.preparationSeconds=(performance.now()-prepareStart)/1000;
     const verifyStart=performance.now();await verifyLocal({context:context.assets});details.verificationSeconds=(performance.now()-verifyStart)/1000;
    }else if(task.kind==='verify')await verifyLocal({context:context.assets});
    else if(task.kind==='script')details=await node(task.id,[task.script]);

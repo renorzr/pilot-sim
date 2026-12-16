@@ -1,10 +1,12 @@
 // Upload a tested static build. Verify assets before replacing the entry page.
 // Uses ossutil's existing credential configuration; never receives secret args.
-import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {readFile,writeFile,mkdir,mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {planUploads,manifestKey} from './lib/oss-incremental.mjs';
 import {resolve,extname} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
-import {project,filesUnder,runOss,checkPublished} from './asset-store.mjs';
+import {project,runOss,checkPublished} from './asset-store.mjs';
 import {deployBatch} from './lib/deploy-progress.mjs';
 import {verifyPublishedAssets} from './verify-game-assets.mjs';
 import {batchOutput, evidenceDirectory} from './qa/run.mjs';
@@ -22,21 +24,30 @@ export async function publishOSS({directory=resolve(project,'game/dist/client'),
  console.log('[OSS] Checking asset pack receipts');
  const {verifiedPacks}=await checkPublished({lock:assetLock});
  console.log('[OSS] Verified packs',verifiedPacks);
- const paths=await filesUnder(resolve(directory,'assets'));
- await deployBatch('upload',paths,async path=>{
+ const plan=await planUploads(directory,origin);
+ await deployBatch('upload',plan.changed,async path=>{
   const local=resolve(directory,'assets',path),hashed=/-[\w-]{8}\.(?:js|css|wasm|png|jpe?g|webp|svg|mp3|mp4|woff2)$/.test(path);
   await upload(['cp',local,bucket+'/assets/'+path,'--acl','public-read','--cache-control',hashed?'public,max-age=31536000,immutable':'public,max-age=300','--content-type',mime[extname(path)]||'application/octet-stream','--no-progress',...(hashed?['--ignore-existing']:['--force'])]);
  },6);
- const verified=await verifyPublishedAssets({directory,origin});
+ const verified=await verifyPublishedAssets({directory,origin,paths:plan.changed});
+ const manifest=plan.finish(verified.results);
  const sha=createHash('sha256').update(html).digest('hex');
  console.log('[OSS] Saving entry snapshot',sha);
  // Keep an immutable entry snapshot for rollback. Never delete earlier assets.
  await upload(['cp',resolve(directory,'index.html'),bucket+'/flight/site-releases/'+sha+'/index.html','--acl','public-read','--cache-control','public,max-age=31536000,immutable','--content-type',mime['.html'],'--ignore-existing','--no-progress']);
  console.log('[OSS] Publishing index.html',sourceCommit);
  await upload(['cp',resolve(directory,'index.html'),bucket+'/index.html','--acl','public-read','--cache-control','no-cache','--content-type',mime['.html'],'--no-progress','--force',...(sourceCommit?['--metadata','source-commit='+sourceCommit]:[])]);
- const published=await verifyPublishedAssets({directory,origin,entry:true});
+ const published=await verifyPublishedAssets({directory,origin,entry:true,paths:[]});
  if(sourceCommit){const response=await fetch(origin+'/index.html',{cache:'no-cache',signal:AbortSignal.timeout(30000)});if(!response.ok||response.headers.get('x-oss-meta-source-commit')!==sourceCommit)throw Error('Published entry does not identify this source commit');}
- const result={time:new Date().toISOString(),sourceCommit,bucket,origin,files:verified.files,htmlSHA256:published.htmlSHA256,entrySnapshot:bucket+'/flight/site-releases/'+sha+'/index.html',previousAssetsRetained:true};
+ if(manifest){
+  const temp=await mkdtemp(resolve(tmpdir(),'oss-manifest-'));
+  try{
+   const file=resolve(temp,'assets.json');
+   await writeFile(file,manifest);
+   await upload(['cp',file,bucket+'/'+manifestKey,'--acl','public-read','--cache-control','no-cache','--content-type','application/json','--no-progress','--force']);
+  }finally{await rm(temp,{recursive:true,force:true});}
+ }
+ const result={time:new Date().toISOString(),sourceCommit,bucket,origin,files:plan.paths.length,uploaded:verified.files,skipped:plan.paths.length-verified.files,notModified:plan.confirmed,htmlSHA256:published.htmlSHA256,entrySnapshot:bucket+'/flight/site-releases/'+sha+'/index.html',previousAssetsRetained:true};
  if(report){await mkdir(resolve(report,'..'),{recursive:true});await writeFile(report,JSON.stringify(result,null,2)+'\n');}
  return result;
 }

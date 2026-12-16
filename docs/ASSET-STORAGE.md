@@ -116,8 +116,14 @@ npm --prefix game run test:sites
 node ops/publish-oss-site.mjs
 ```
 
-该脚本检查大资源凭证，先上传静态资源并经 HTTPS 核对全部 SHA-256，再保存入口快照、
-更新入口并再次验证。HTML 使用 no-cache；散列资源长期缓存且保留旧版。
+该脚本检查大资源凭证，按文件增量发布 `assets/`。首次发布会读取现有对象并核对
+SHA-256。后续发布使用 `flight/site-releases/assets-v1.json` 中的 SHA-256 和强 ETag。
+本地内容未变且线上条件请求返回 304 时，跳过文件传输。其余文件通过 HTTPS 比对内容，
+只上传缺失或不同的文件。带散列的对象保留原有的防覆盖保护，校验失败时停止切换入口。
+
+所有新增和更新的文件通过 SHA-256 校验后，脚本保存入口快照，更新并核对首页和提交标识。
+清单仅在内容变化时写回。Actions 摘要中的上传和跳过数量只统计 `assets/` 下的文件。
+HTML 使用 no-cache，散列资源长期缓存且保留旧版。
 入口快照保存在 `flight/site-releases/<HTML-SHA256>/index.html`，可用于回滚。
 发布脚本不创建域名、证书或调整桶权限；初始部署需先配置静态首页。
 

@@ -47,7 +47,12 @@ if '--metadata' in a:
     const name=req.url==='/'?'index.html':req.url.slice(1),path=join(store,name);
     const meta=await readFile(path+'.meta.json','utf8').then(JSON.parse).catch(()=>({}));
     if(meta['source-commit'])res.setHeader('x-oss-meta-source-commit',meta['source-commit']);
-    res.end(state.corrupt&&name.endsWith('.js')?'corrupt transport':await readFile(path));
+    if(state.unavailable && name==='assets/sky.jpg'){res.statusCode=503;res.end();return;}
+    const body=state.corrupt&&name.endsWith('.js')?'corrupt transport':await readFile(path);
+    const etag='"'+digest(body)+'"';
+    res.setHeader('etag',etag);
+    if(req.headers['if-none-match']===etag){res.statusCode=304;res.end();return;}
+    res.end(body);
    }catch{res.statusCode=404;res.end('missing');}
   });
   await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
@@ -84,4 +89,38 @@ test('a corrupt public asset fails verification before the existing entry can ch
 test('a stalled OSS copy is terminated and reports its destination',()=>fixture(async()=>{
  await assert.rejects(runOss(['cp','blocked','oss://test-assets/slow.js'],{timeout:250}),
   /timed out after 250ms: oss:\/\/test-assets\/slow\.js/);
+}));
+
+test('bootstrap, repeat, edit and remote drift only upload differing files',()=>fixture(async({directory,store,options})=>{
+ const local=join(directory,'assets/sky.jpg'),remote=join(store,'assets/sky.jpg');
+ await writeFile(remote,await readFile(local));
+ const uploads=async()=> (await readFile(join(store,'operations.jsonl'),'utf8')).trim().split('\n')
+  .map(line=>JSON.parse(line)[2]).filter(key=>key.startsWith('oss://test-assets/assets/'));
+ const first=await publishOSS(options);
+ assert.equal(first.uploaded,1);
+ assert.equal(first.skipped,1);
+ assert.deepEqual(await uploads(),['oss://test-assets/assets/index-AbCd1234.js']);
+ process.env.GITHUB_SHA='2'.repeat(40);
+ const repeat=await publishOSS(options);
+ assert.equal(repeat.notModified,2);
+ assert.equal(repeat.uploaded,0);
+ assert.equal((await uploads()).length,1);
+ await writeFile(local,'new photo');
+ const edit=await publishOSS(options);
+ assert.equal(edit.uploaded,1);
+ assert.equal(edit.notModified,1);
+ assert.equal(await readFile(remote,'utf8'),'new photo');
+ await writeFile(remote,'bad photo');
+ assert.equal((await publishOSS(options)).uploaded,1);
+ assert.equal(await readFile(remote,'utf8'),'new photo');
+ await rm(join(store,'assets/index-AbCd1234.js'));
+ assert.equal((await publishOSS(options)).uploaded,1);
+ assert.equal((await uploads()).length,4);
+}));
+
+test('transient public errors do not trigger overwrites',()=>fixture(async({state,store,options})=>{
+ state.unavailable=true;
+ await assert.rejects(publishOSS(options),error=>error.errors.some(e=>/HTTP 503/.test(e.message)));
+ assert.equal(await readFile(join(store,'index.html'),'utf8'),'previous entry');
+ await assert.rejects(readFile(join(store,'operations.jsonl')),{code:'ENOENT'});
 }));

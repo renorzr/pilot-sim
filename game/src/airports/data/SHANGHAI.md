@@ -144,9 +144,24 @@ and independent of the daytime imagery and pane pattern.
 Landmark glass retains edge highlights and mechanical floors every 12 storeys.
 Shanghai Tower and Jin Mao use eight estimated uplight beams on their glass
 sides. These widen in local metres, decay exponentially with height and end at
-105 m. Only the emissive term changes. There are no additional light objects,
-draw batches or cache attributes. Water uses the existing regional and airport masks. No new
-texture, street or building downloads are needed to switch modes.
+105 m. Only the emissive term changes. The landmark beams add no draw calls.
+
+District lighting uses the same Pudong source frame for both approaches.
+A hash of each ordinary building ID selects an upper wall edge, capped at
+160 points per 1.5 km source tile. Batches span 8 km. Point opacity rises
+from 650 to 2450 m as individual panes become too small to resolve.
+An indexed mask excludes OSM water polygons including inland waterways,
+with holes retained. A road over water must have an elevated deck at the
+lamp station. Tunnels contribute no lamps.
+
+At night, major roads use one point per physical lamp with one interpolated
+alpha. A sparse subset remains beyond the road surface footprint. The
+renderer reuses ready paths first and prefetches existing regional sources
+within 18 km, without building lanes, contacts or meshes for distant roads.
+The light batches survive surface eviction until 21 km. Fade-out completes
+at 16.5 km. Full local streets and major roads have separate readiness
+weights. The core uses the same distance response without streaming.
+There is no new asset pack or change to the prepared road model format.
 
 For local review, include scripts/shanghai-views.html as an extra Vite entry
 beside the app in an offline QA build. It uses createWorld with fixed cameras
@@ -189,3 +204,14 @@ separate `record` option captures only the 10 fps sequence, holding the
 simulation clock for 12 frames during the first shot. The `pause` option
 uses P in the normal Pudong night approach and reads the simulation clock,
 core ticks and regional clock across pause and resume.
+
+
+For the district comparison run
+`node ops/check-shanghai-districts.mjs <local-url> before hongqiao pudong`
+and repeat with `after` on a separate origin. Use the same fixture for
+both versions. The geographic camera sweep records 73 frames at 640 × 360
+followed by a separate rAF timing pass without canvas readback. Run
+`node ops/check-airline.mjs <local-url> district sha-pvg exterior` and
+`district pvg-sha exterior` for short, real-input night approaches to the
+two destinations. These use airport practice and capture the displayed
+game with CDP. They are separate from the matched camera sweeps.

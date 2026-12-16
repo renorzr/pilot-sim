@@ -76,3 +76,115 @@ test('Shanghai lamps keep full-route phase across arbitrary tile cuts and separa
  const outer=positions(regionalLightSections({routes:[road],pieces:[[0,0,6000]]},routes,{center,innerRadiusM:radius},()=>true));
  assert(core.length&&outer.length&&outer[0]-core.at(-3)>=16);
 });
+
+import {buildingLights,lightWaterMask} from '../src/airports/shanghai-district-lights.js';
+
+test('Shanghai lamp masks preserve islands and exclude ground lamps on inland water, including bridge approaches',()=>{
+ const ring=r=>[[-r,-r],[r,-r],[r,r],[-r,r],[-r,-r]];
+ const water=lightWaterMask({project:(x,z)=>({x,z}),data:{osm:{features:[
+  {tags:{natural:'water'},geometry:ring(2000),holes:[ring(50)]}
+ ]}}});
+ assert(!water(-4,4)&&water(1200,4)&&!water(2300,4));
+ const road=prepared();
+ const positions=r=>roadLamps(new THREE.Group(),[{road:r}],{water:()=>true,heightAt:x=>x>14000?-5:0}).geometry.attributes.position;
+ assert.equal(positions(road).count,0);
+ const bridge=positions({...road,raised:true,bridge:true});
+ assert(bridge.count>0);
+ for(let i=0;i<bridge.count;i++)assert(bridge.getX(i)>14000);
+ assert.equal(positions({...road,raised:true,tunnel:true}).count,0);
+});
+
+test('Shanghai far lamps are a stable subset of the same chainage, independent of cuts',()=>{
+ const road=prepared(),make=sections=>roadLamps(new THREE.Group(),sections,{regional:true});
+ const a=make([{road}]),b=make([{road,end:3100},{road,start:3100}]);
+ const w=a.geometry.attributes.lampWeight;
+ assert.deepEqual(w.array,b.geometry.attributes.lampWeight.array);
+ assert.equal(w.count,a.geometry.attributes.position.count);
+ const far=Array.from({length:w.count},(_,i)=>w.getX(i)).filter(Boolean);
+ assert(far.length>0&&far.length<w.count/2);
+ const shader={uniforms:{},vertexShader:THREE.ShaderLib.points.vertexShader,fragmentShader:THREE.ShaderLib.points.fragmentShader};
+ a.material.onBeforeCompile(shader);
+ const ready=shader.uniforms.lampReady.value;
+ assert.deepEqual(ready.toArray(),[0,0,0]);
+ a.userData.advance(true,false);
+ assert(ready.x>0&&ready.x<=.1&&ready.y===0);
+ a.userData.advance(false,false);
+ assert(ready.x<.1&&ready.z>0);
+});
+
+test('Shanghai building light sampling is bounded and repeatable and rejects masked water',()=>{
+ const data={manifest:{tiles:[{start:0,count:1500}]},building:i=>({id:'way/'+i,height:42,topY:45,rings:[[i,0,i+1,0,i+1,2,i,2]]})};
+ const sample=()=>{
+  const root=new THREE.Group();
+  buildingLights(root,data,x=>x<100);
+  return root.children[0].geometry.attributes.position;
+ };
+ const points=sample();
+ assert.equal(points.count,160);
+ assert.deepEqual(points.array,sample().array);
+ for(let i=0;i<points.count;i++)assert(points.getX(i)>=100);
+});
+
+import {regionalLights} from '../src/airports/shanghai-district-lights.js';
+test('Shanghai cold night uses ready roads immediately, retains a single major batch over upgrades and eviction',()=>{
+ const root=new THREE.Group(),major=prepared(),minor=prepared(route('way/14','residential'));
+ const entry={sections:[{road:major}],ready:true,tier:'major'};
+ const entries=new Map([['3:0',entry]]);
+ const layer=regionalLights({root,manifest,airport,entries,current:()=>true});
+ const group=root.children[0],position={x:12500,z:0};
+ layer.update(position,false);
+ assert(!group.visible&&!group.children.length);
+ layer.update(position,true);
+ assert.equal(group.children.length,1);
+ const batch=group.children[0];
+ const upgraded={sections:[{road:major},{road:minor}],ready:true,tier:'full'};
+ entries.set('3:0',upgraded);
+ layer.release(entry);
+ layer.update(position,true);
+ assert.equal(group.children.length,2);
+ assert.equal(group.children[0],batch);
+ layer.release(upgraded);
+ entries.clear();
+ layer.update(position,true);
+ assert.deepEqual(group.children,[batch]);
+ layer.update(position,false);
+ assert(!group.visible);
+ layer.dispose();
+ assert(!root.children.length);
+});
+
+test('Shanghai distant lamps prefetch outside the surface footprint and survive approach and warm revisits',
+ {timeout:5000},async()=>fixture(async({manifest,calls,tile})=>{
+ const root=new THREE.Group(),entries=new Map(),far={x:0,z:500},near={x:13000,z:500};
+ assert.equal(selectRegionalTiles(manifest,far).length,0);
+ let mounted;
+ const layer=regionalLights({root,manifest,airport,entries,routes:new Map(),sourceCache:cache(),
+  heightAt:()=>0,current:()=>true,onChange:()=>mounted()});
+ async function prefetch(){
+  const ready=new Promise(resolve=>{mounted=resolve;});
+  layer.update(far,true);
+  await ready;
+  assert.equal(layer.stats().failed,0);
+  assert.equal(root.children[0].children.length,1);
+  return root.children[0].children[0];
+ }
+ try{
+  layer.update(far,false);
+  assert.equal(calls.length,0);
+  const batch=await prefetch(),{position,lampWeight}=batch.geometry.attributes;
+  assert(Array.from(lampWeight.array).some((weight,i)=>i%2===0&&weight>0));
+  entries.set(tile.id,{ready:true,tier:'major',sections:[{road:prepared(),start:1000,end:5000}]});
+  layer.update(near,true);
+  entries.clear();
+  layer.update(far,true);
+  assert.equal(root.children[0].children.length,1);
+  assert.equal(root.children[0].children[0],batch);
+  layer.update({x:-12000,z:500},true);
+  assert.equal(layer.stats().loaded,0);
+  const revisit=await prefetch();
+  assert.notEqual(revisit,batch);
+  assert.deepEqual(revisit.geometry.attributes.position.array,position.array);
+  assert.deepEqual(revisit.geometry.attributes.lampWeight.array,lampWeight.array);
+  assert.equal(calls.length,1);
+ }finally{layer.dispose();}
+}));

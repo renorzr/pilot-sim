@@ -76,3 +76,24 @@ window.measure=async(name,timeOfDay,count=6,metres=0,capture=false,step=0)=>{
  if(capture)window.reviewFrame=gl.canvas.toDataURL("image/jpeg",.97);
  return {id,name,timeOfDay:state.timeOfDay,count,ms,fps:1000/ms,metres,shot,calls,triangles,buildings:city.urbanStats.visibleBuildings};
 };
+
+// Continuous camera sweep in geographic coordinates, independent of flight UI checks.
+window.districtFrame=async(t,capture)=>{
+ await ready;
+ const west=id==='hongqiao',u=(1-Math.cos(Math.PI*t*2))/2;
+ const lon=(west?121.474:121.555)+(west?-1:1)*(.071*u-.036);
+ const lat=(west?31.246:31.205)+.009*Math.sin(t*2*Math.PI);
+ const eye=geo(lon,lat,1050-440*u);
+ const target=geo(lon+(west?-.036:.036),lat+.011*Math.sin(t*2*Math.PI),40);
+ shot=[eye,target,39];
+ const state=createFlight(null,{levelId:id+'-takeoff',timeOfDay:'night'});
+ state.time+=t*72;
+ const draw=()=>world.update(state,undefined,{view});
+ if(!t){draw();await world.settled();await frame();}
+ await frame();
+ draw();
+ const {calls,triangles,city}=world.stats(),r=city.roadTraffic.regional;
+ return {t,lon,lat,shot,time:state.time,visibility:state.weather.visibility,calls,triangles,
+  detail:city.urbanStats.detailTiles,lights:r.lights,tiles:r.loadedTileIds,pending:r.pendingTiles,unavailable:r.unavailableTiles,
+  now:performance.now(),image:capture?document.querySelector('canvas').toDataURL('image/jpeg',.97).split(',')[1]:null};
+};

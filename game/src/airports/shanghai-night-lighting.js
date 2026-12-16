@@ -42,7 +42,50 @@ export function* regionalLightSections(tile,routes,manifest,include){
   if(include(record))yield {road:routes.get(record.id),start,end,center:manifest.center,radius:manifest.innerRadiusM,regional:true};
  }
 }
-export function roadLamps(parent,sections){
+// Keep the soft kernel wider than two pixels to avoid phase flicker as
+// sub-pixel points move. The original airport and vehicle shaders stay intact.
+function districtFade(points,weights,regional=false){
+ const {material,geometry}=points,compile=material.onBeforeCompile;
+ const ready={value:new THREE.Vector3(...(regional?[0,0,0]:[1,1,1]))};
+ if(weights)geometry.setAttribute('lampWeight',new THREE.Float32BufferAttribute(weights,2));
+ let previous=performance.now();
+ points.userData.advance=(major,full)=>{
+  const now=performance.now(),step=Math.min(.1,(now-previous)/750);
+  previous=now;
+  const approach=(value,target)=>target?Math.min(1,value+step):Math.max(0,value-step);
+  ready.value.set(approach(ready.value.x,major),approach(ready.value.y,full),approach(ready.value.z,true));
+ };
+ material.onBeforeCompile=shader=>{
+  compile(shader);
+  shader.uniforms.lampReady=ready;
+  shader.vertexShader='varying float lampAlpha; uniform vec3 lampReady;\n'+
+   (weights?'attribute vec2 lampWeight;\n':'')+
+   shader.vertexShader.replace('#include <logdepthbuf_vertex>',`
+    float rangeM=length(mvPosition.xyz);
+    float horizon=1.-smoothstep(10500.,16500.,rangeM);
+    ${weights?`
+    float nearWeight=lampWeight.y>0.5
+      ? lampReady.x*(1.-smoothstep(1550.,5100.,rangeM))
+      : lampReady.y*(1.-smoothstep(800.,2550.,rangeM));
+    lampAlpha=lampReady.z*mix(lampWeight.x*horizon,1.,nearWeight);
+    `:`
+    lampAlpha=smoothstep(650.,2450.,rangeM)*horizon;
+    `}
+    if(lampAlpha<.001)gl_Position=vec4(2.,2.,2.,1.);
+    #include <logdepthbuf_vertex>`);
+  shader.fragmentShader='varying float lampAlpha;\n'+shader.fragmentShader.replace(
+   '#include <color_fragment>','#include <color_fragment>\n diffuseColor.a*=lampAlpha;');
+ };
+ material.customProgramCacheKey=()=>weights?'shanghai-road-range-v1':'shanghai-window-range-v1';
+ return points;
+}
+export function districtPoints(parent,positions,colors){
+ return districtFade(lamps(parent,positions,colors,1,3.2,.44));
+}
+
+export function roadLamps(parent,sections,options={}){
+ const weights=[];
+ let distant=0;
  const positions=[],colours=[],amber=new THREE.Color('#ffc077'),ivory=new THREE.Color('#ffe2aa'),p={};
  for(const {road,id=road.id,start=0,end=road.path.length,offset=0,center,radius,regional=false} of sections){
   if(road.tunnel)continue;
@@ -57,11 +100,17 @@ export function roadLamps(parent,sections){
    // Core exports can trim a way before its first junction. Keep a small
    // setback on both sides of this seam even if chainage origins differ.
    if(center&&(Math.hypot(p.x-center[0],p.z-center[1])-radius)*(regional?1:-1)<8)continue;
-   positions.push(p.x-p.tz*side,p.y+height,p.z+p.tx*side);
+   const x=p.x-p.tz*side,z=p.z+p.tx*side;
+   if(options.water?.(x,z)&&!(road.raised&&p.y>options.heightAt(p.x,p.z)+.5))continue;
+   const major=height>=7;
+   const sparse=major&&distant<(options.regional?540:3600)&&trafficRandom(id,Math.imul(i+1,0x9e3779b1))<(height>=9?.22:.12);
+   if(sparse)distant++;
+   weights.push(sparse?.42:0,major?1:0);
+   positions.push(x,p.y+height,z);
    (height>=10?ivory:amber).toArray(colours,colours.length);
   }
  }
- return lamps(parent,positions,colours,2.5,2.2,.83);
+ return districtFade(lamps(parent,positions,colours,2.5,2.8,.64),weights,options.regional&&!options.initial);
 }
 
 // The car matrix maps local -Z to travel direction, including deck pitch.

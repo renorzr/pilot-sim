@@ -14,6 +14,7 @@ nav{display:flex;gap:24px;flex-wrap:wrap;margin-top:22px}a{text-underline-offset
 #review video{width:100%;display:block;aspect-ratio:32/9;background:#040810}section{scroll-margin-top:24px}summary{cursor:pointer;font-size:20px;color:#8bddce}details{margin-top:40px}img{display:block;width:100%;height:auto;aspect-ratio:16/9}figcaption{padding:9px 14px;display:flex;justify-content:space-between;gap:8px;font:14px/1.5 monospace;color:#b1c6d3}
 b{color:#ffd598}footer{margin-top:44px;padding:22px 0;border-top:1px solid #314352;color:#8da7b7;font-size:13px}
 @media(max-width:800px){.pair{grid-template-columns:1fr}nav{gap:16px}figcaption{font-size:12px}}
+#districts video{width:100%;height:auto;display:block;background:#040810} #districts .compare{aspect-ratio:32/9} #districts .scroll{overflow:auto} #districts table{min-width:640px} #districts figcaption{flex-wrap:wrap}
 #traffic video{width:100%;display:block;background:#030813;border-radius:9px;aspect-ratio:16/9}
 .review{display:grid;grid-template-columns:1.4fr 1fr;gap:24px;align-items:start}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:clamp(13px,1.1vw,17px)}
@@ -27,8 +28,32 @@ th{font-weight:500;color:#8bddce}th:first-child,td:first-child{text-align:left}
 <h1>上海夜航 · 窗灯、地灯与车流</h1>
 <p>在机场练习卡片或上海两场间的航线地图中选择「夜间」。时段在航班内保持固定，初始选项为日间。点击画面可查看原图。</p>
 <p>窗灯与地灯部分左右对比同一机位的游戏实景。每组沿固定视线拉远，垂直视场角 36°，画幅 960 × 540。点击图片查看原图。</p>
-<nav><a href="#homes">住宅区</a><a href="#towers">陆家嘴</a><a href="#uplight">地灯近景</a><a href="#control">日间对照</a><a href="#samples">采样与性能</a><a href="#traffic">夜间车流</a><a href="#archive">历史图集</a></nav>
+<nav><a href="#districts">街区远灯</a><a href="#homes">住宅区</a><a href="#towers">陆家嘴</a><a href="#uplight">地灯近景</a><a href="#control">日间对照</a><a href="#samples">采样与性能</a><a href="#traffic">夜间车流</a><a href="#archive">历史图集</a></nav>
 </header>
+<section id="districts">
+<h2>街区远灯 · 黄浦江两侧</h2>
+<p>左侧为修改前，右侧为修改后。两边共用一条播放时间轴。可暂停或拖动进度条，观察路网边缘、河面和远处建筑群。</p>
+<p>游戏渲染器按相同地理机位采集，视场角 39°，能见度 42 公里。相机下降至 610 米，转向后逐渐拉远。每侧 640 × 360，虹桥 51 帧，浦东 73 帧。两段按每秒 10 帧播放，约为模拟时间的 10 倍速。</p>
+<details><summary>怎样看远处街区的变化</summary>
+<p>观察天际线下方街区的亮点，尤其是转向后原先没有路网的暗区。以原始帧估算，在地平线下方 10 至 50 像素的横带内，逐帧统计灰度超过 45 / 255 的像素。虹桥方向最暗一帧从 0 个增至 721 个，浦东方向从 0 个增至 108 个。相邻帧亮像素数的最大变化分别从 997 降至 315、从 1,505 降至 106。统计包含可见的机场和车灯，只用于辅助观察，不能直接换算成灯的数量。</p>
+<p>虹桥对比取模拟第 13 至 63 秒，避开录制进程中断处。浦东对比取第 0 至 72 秒。每段左右帧逐一匹配相机位置、朝向、视场角、能见度和模拟时间。</p></details>
+<h3>向西 · 虹桥方向</h3>
+<figure><figcaption><span>原版 · 虹桥方向</span><b>修改后 · 虹桥方向</b></figcaption>
+<video class="compare" controls playsinline preload="metadata" src="hongqiao-district.webm" aria-label="虹桥方向同机位夜景对比"></video></figure>
+<h3>向东 · 浦东方向</h3>
+<figure><figcaption><span>原版 · 浦东方向</span><b>修改后 · 浦东方向</b></figcaption>
+<video class="compare" controls playsinline preload="metadata" src="pudong-district.webm" aria-label="浦东方向同机位夜景对比"></video></figure>
+<h3>修改后 · 游戏界面进近实录</h3>
+<p>两段来自夜间着陆练习。通过界面选择机外视角并用按键接通自动驾驶和进近模式，录屏按每秒 5 帧播放。上方的对比片使用独立相机，以便复现相同的运动和视线。</p>
+<div class="pair">
+<figure><video controls playsinline preload="metadata" src="hongqiao-approach.webm" aria-label="虹桥夜间进近"></video><figcaption>虹桥 · 18R</figcaption></figure>
+<figure><video controls playsinline preload="metadata" src="pudong-approach.webm" aria-label="浦东夜间进近"></video><figcaption>浦东 · 17R</figcaption></figure>
+</div>
+<h3>渲染性能</h3>
+<p>Chrome Headless 140 · SwiftShader 软件渲染 · 640 × 360。两版使用相同设备和本地静态资源，单独沿相同轨迹采样 24 个浏览器帧间隔，采样时不录制、不读回画面。FPS 由总采样时长计算。跨块峰值取已加载路网分块集合变化时的最大帧间隔。</p>
+<div class="scroll"><table><thead><tr><th>方向 / 版本</th><th>FPS</th><th>P50 ms</th><th>P95 ms</th><th>最长 ms</th><th>跨块 ms</th><th>绘制调用中位数</th></tr></thead><tbody id="district-data"></tbody></table></div>
+<p><a href="districts.json">对比轨迹与帧时间</a> · <a href="approaches.json">实机航迹与分块记录</a></p>
+</section>
 <main id="review"></main>
 <section id="traffic">
 <h2>浦东 · 夜间车流</h2>
@@ -60,6 +85,15 @@ th{font-weight:500;color:#8bddce}th:first-child,td:first-child{text-align:left}
 <div id="legacy"></div></details>
 <footer>© OpenStreetMap contributors · ODbL · OurAirports · Mapzen / USGS · 游戏场景与估算灯位，仅供模拟体验。</footer>
 <script>
+fetch('districts.json').then(r=>r.json()).then(runs=>{
+ for(const {airport,version,metrics:m} of runs){
+  const row=document.querySelector('#district-data').insertRow();
+  const label=(airport==='hongqiao'?'虹桥':'浦东')+(version==='before'?' · 原版':' · 修改后');
+  for(const item of [label,m.fps.toFixed(3),...[m.p50,m.p95,m.peak,m.tileChangeMax].map(x=>x==null?'—':x.toFixed(1)),m.calls])
+   row.insertCell().textContent=item;
+ }
+});
+
 async function renderTraffic(){
  const records=await (await fetch('traffic.json')).json();
  for(const {label,before,after} of records){

@@ -119,6 +119,13 @@ light. Blue edge lights sample mapped taxiways. Spacings, colours, floodlight
 locations and terminal illumination are visual estimates for this game, not
 surveyed equipment. The emitters do not participate in aircraft contact tests.
 
+Shanghai terminal glazing has a faint cool night floor. Only selected panes
+add warm light. The extrusion UVs put each pillar at an integer bay boundary
+and place the two rows either side of the horizontal rail. Static batches
+retain these coordinates through USE_UV. Window light fades between 300 and
+1,250 m. Roof lights keep their own low, cool emission. The day finish,
+structure, contact shapes and city materials stay independent of this mask.
+
 Street lights use source-way chainage in the shared Pudong frame. Motorways
 use 48 m spacing, trunks 44 m, primary roads 40 m, secondary roads 38 m,
 tertiary roads 42 m, links 34 m and local roads 65–85 m. Heights (5–11 m)
@@ -153,6 +160,15 @@ beside the app in an offline QA build. It uses createWorld with fixed cameras
 and a separate scenery focus for city shots. From the repository root, point
 PILOT_CDP_URL at a dedicated browser and run
 `node ops/check-shanghai-night-ui.mjs <local-url> pudong hongqiao`.
+For terminal comparisons, use the same fixture with both runtime revisions.
+Run `node ops/check-shanghai-night-ui.mjs <local-url> terminals before` and
+then `terminals after` on the corresponding builds at 1280 × 720. The latter
+also returns to day in the same world and samples a short night pullback.
+Hongqiao stand 410 is across the airfield from the mapped terminal. The
+apron camera faces the exposed lower facade. Existing city geometry obscures
+parts of the glazing and roof, so check skylights with the contact and
+material tests as well as the unobstructed Pudong views.
+
 For matched facade captures run
 `node ops/check-shanghai-night-ui.mjs <local-url> facades before` and then
 `facades after` against separate offline builds with the same camera fixture.

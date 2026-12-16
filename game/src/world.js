@@ -267,11 +267,12 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
   });
   for(const [material,meshes] of batches){
     if(meshes.length<2)continue;
+    const needsUV=material.map||material.defines?.USE_UV!==undefined;
     const parts=meshes.map(m=>{
       const clone=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();clone.applyMatrix4(m.matrixWorld);
-      for(const name of Object.keys(clone.attributes))if(!['position','normal',...(material.map?['uv']:[])].includes(name))clone.deleteAttribute(name);
+      for(const name of Object.keys(clone.attributes))if(!['position','normal',...(needsUV?['uv']:[])].includes(name))clone.deleteAttribute(name);
       if(!clone.attributes.normal)clone.computeVertexNormals();
-      if(material.map&&!clone.attributes.uv)clone.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(clone.attributes.position.count*2),2));
+      if(needsUV&&!clone.attributes.uv)clone.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(clone.attributes.position.count*2),2));
       return clone;
     });
     const merged=mergeGeometries(parts,false);

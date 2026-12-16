@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="../brand/cloudline_air_icon.svg">
-<title>上海夜航 · 窗灯、地灯与车流对照</title>
+<title>上海夜航 · 航站楼、窗灯与车流对照</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;background:#09141e;color:#e1edf4;font:16px/1.65 system-ui,sans-serif;max-width:1680px;padding:4vw}
 header{border-bottom:1px solid #314352;padding-bottom:24px}small,nav,a{color:#8bddce}small{font:600 13px monospace;letter-spacing:.17em}
@@ -24,11 +24,17 @@ th{font-weight:500;color:#8bddce}th:first-child,td:first-child{text-align:left}
 </style>
 <header>
 <small>SHANGHAI &nbsp; / &nbsp; SHA ⇄ PVG</small>
-<h1>上海夜航 · 窗灯、地灯与车流</h1>
+<h1>上海夜航 · 航站楼、窗灯与车流</h1>
 <p>在机场练习卡片或上海两场间的航线地图中选择「夜间」。时段在航班内保持固定，初始选项为日间。点击画面可查看原图。</p>
 <p>窗灯与地灯部分左右对比同一机位的游戏实景。每组沿固定视线拉远，垂直视场角 36°，画幅 960 × 540。点击图片查看原图。</p>
-<nav><a href="#homes">住宅区</a><a href="#towers">陆家嘴</a><a href="#uplight">地灯近景</a><a href="#control">日间对照</a><a href="#samples">采样与性能</a><a href="#traffic">夜间车流</a><a href="#archive">历史图集</a></nav>
+<nav><a href="#terminals">浦东航站楼</a><a href="#terminal-hongqiao">虹桥航站楼</a><a href="#homes">住宅区</a><a href="#towers">陆家嘴</a><a href="#uplight">地灯近景</a><a href="#control">日间对照</a><a href="#samples">采样与性能</a><a href="#traffic">夜间车流</a><a href="#archive">历史图集</a></nav>
 </header>
+<section id="terminals">
+<h2>航站楼幕墙 · 同机位对照</h2>
+<p>每组采用相同的相机位置、朝向与视场角。Chromium WebGL 实景，1280 × 720，夜间曝光 0.72，日间 0.88。暖光仅出现在部分窗格，随距离逐渐减弱。点击任一画面查看原图。</p>
+<a href="terminals.json">查看构建提交、相机参数与原图清单</a>
+<div id="terminal-pairs"></div>
+</section>
 <main id="review"></main>
 <section id="traffic">
 <h2>浦东 · 夜间车流</h2>
@@ -78,6 +84,25 @@ const groups=[
 ];
 const names={stand:'机坪',taxi:'滑行转弯与等待点',final:'跑道进近方向',skyline:'陆家嘴天际线',river:'黄浦江与沿岸路网'};
 const figure=(file,label,info='')=>`<figure><a href="${file}.jpg"><img loading="lazy" src="${file}.jpg" alt="${label}"></a><figcaption><b>${label}</b>${info}</figcaption></figure>`;
+function terminalReview(){
+ const cameras=[['apron','机坪近景'],['approach','进近中景'],['aerial','高空远景']];
+ const pair=(file,title)=>`<h3>${title}</h3><div class="pair">`+
+  figure('before-'+file,'修改前 · '+title,'8bf3700f')+
+  figure('after-'+file,'修改后 · '+title,'5516eec0')+'</div>';
+ let html='';
+ for(const [id,airport,note] of [
+  ['pudong','浦东','镜头从 108 机位附近看向航站楼。观察立柱之间的两排窗灯和屋顶上独立的冷灰色天窗。'],
+  ['hongqiao','虹桥','410 机位在场地另一侧，近景移到航站楼前的机坪。观察下层横梁之间的幕墙。既有城市楼体遮挡了部分立面与屋面，上层的散点窗灯属于城市楼体。']
+ ]){
+  html+=`<section id="terminal-${id}"><h2>${airport} · 航站楼</h2><p>${note}</p>`;
+  for(const [key,title] of cameras)html+=pair(id+'-'+key+'-night',airport+' · '+title);
+  html+=`<details><summary>${airport} · 展开日景与进近灯对照</summary>`;
+  for(const [key,title] of cameras)html+=pair(id+'-'+key+'-day',airport+' · '+title+'（日间）');
+  html+=pair(id+'-final-night',airport+' · 跑道进近灯与 PAPI')+'</details></section>';
+ }
+ return html+'<details><summary>展开城市楼体对照</summary>'+pair('pudong-skyline-night','陆家嘴 · 夜景')+'</details>';
+}
+document.querySelector('#terminal-pairs').innerHTML=terminalReview();
 const scenes=[
  ['homes','住宅区',300,'121.473872° E · 31.280084° N · 高度 39 m','查看画面中央住宅楼的暗墙和亮窗，远景对照右侧道路旁的楼群。'],
  ['towers','陆家嘴',1100,'121.501340° E · 31.236400° N · 高度 173 m','查看金茂大厦的金色檐口、上海中心的蓝色轮廓和江岸背景楼群。']

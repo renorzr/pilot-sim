@@ -1,0 +1,256 @@
+{
+  "before": "8bf3700fbe28c75a8b19ed7a4c92daf735b58580",
+  "after": "5516eec04147b237e45a1aee4064ecbe77e76ea1",
+  "fixture": "5516eec04147b237e45a1aee4064ecbe77e76ea1",
+  "renderer": "Chromium SwiftShader / createWorld",
+  "resolution": [
+    1280,
+    720
+  ],
+  "exposure": {
+    "day": 0.88,
+    "night": 0.72
+  },
+  "pairs": [
+    {
+      "label": "pudong-apron-day",
+      "position": [
+        -1070,
+        25,
+        -2130
+      ],
+      "target": [
+        -1146,
+        10,
+        -2250
+      ],
+      "verticalFov": 32,
+      "before": "before-pudong-apron-day.jpg",
+      "after": "after-pudong-apron-day.jpg"
+    },
+    {
+      "label": "pudong-apron-night",
+      "position": [
+        -1070,
+        25,
+        -2130
+      ],
+      "target": [
+        -1146,
+        10,
+        -2250
+      ],
+      "verticalFov": 32,
+      "before": "before-pudong-apron-night.jpg",
+      "after": "after-pudong-apron-night.jpg"
+    },
+    {
+      "label": "pudong-approach-day",
+      "position": [
+        -554,
+        107,
+        -1945
+      ],
+      "target": [
+        -1190,
+        12,
+        -2460
+      ],
+      "verticalFov": 25,
+      "before": "before-pudong-approach-day.jpg",
+      "after": "after-pudong-approach-day.jpg"
+    },
+    {
+      "label": "pudong-approach-night",
+      "position": [
+        -554,
+        107,
+        -1945
+      ],
+      "target": [
+        -1190,
+        12,
+        -2460
+      ],
+      "verticalFov": 25,
+      "before": "before-pudong-approach-night.jpg",
+      "after": "after-pudong-approach-night.jpg"
+    },
+    {
+      "label": "pudong-aerial-day",
+      "position": [
+        1730,
+        1640,
+        -364
+      ],
+      "target": [
+        -1540,
+        0,
+        -1820
+      ],
+      "verticalFov": 33,
+      "before": "before-pudong-aerial-day.jpg",
+      "after": "after-pudong-aerial-day.jpg"
+    },
+    {
+      "label": "pudong-aerial-night",
+      "position": [
+        1730,
+        1640,
+        -364
+      ],
+      "target": [
+        -1540,
+        0,
+        -1820
+      ],
+      "verticalFov": 33,
+      "before": "before-pudong-aerial-night.jpg",
+      "after": "after-pudong-aerial-night.jpg"
+    },
+    {
+      "label": "pudong-final-night",
+      "position": [
+        0,
+        121,
+        2000
+      ],
+      "target": [
+        0,
+        0,
+        -480
+      ],
+      "verticalFov": 29,
+      "before": "before-pudong-final-night.jpg",
+      "after": "after-pudong-final-night.jpg"
+    },
+    {
+      "label": "pudong-skyline-night",
+      "position": [
+        24536.272962548377,
+        670,
+        18935.267960891542
+      ],
+      "target": [
+        22827.284527474723,
+        190,
+        17096.897749517742
+      ],
+      "verticalFov": 32,
+      "before": "before-pudong-skyline-night.jpg",
+      "after": "after-pudong-skyline-night.jpg"
+    },
+    {
+      "label": "hongqiao-apron-day",
+      "position": [
+        -719,
+        25,
+        -1830
+      ],
+      "target": [
+        -822,
+        11,
+        -1895
+      ],
+      "verticalFov": 36,
+      "before": "before-hongqiao-apron-day.jpg",
+      "after": "after-hongqiao-apron-day.jpg"
+    },
+    {
+      "label": "hongqiao-apron-night",
+      "position": [
+        -719,
+        25,
+        -1830
+      ],
+      "target": [
+        -822,
+        11,
+        -1895
+      ],
+      "verticalFov": 36,
+      "before": "before-hongqiao-apron-night.jpg",
+      "after": "after-hongqiao-apron-night.jpg"
+    },
+    {
+      "label": "hongqiao-approach-day",
+      "position": [
+        -285,
+        109,
+        -1570
+      ],
+      "target": [
+        -945,
+        11,
+        -1930
+      ],
+      "verticalFov": 24,
+      "before": "before-hongqiao-approach-day.jpg",
+      "after": "after-hongqiao-approach-day.jpg"
+    },
+    {
+      "label": "hongqiao-approach-night",
+      "position": [
+        -285,
+        109,
+        -1570
+      ],
+      "target": [
+        -945,
+        11,
+        -1930
+      ],
+      "verticalFov": 24,
+      "before": "before-hongqiao-approach-night.jpg",
+      "after": "after-hongqiao-approach-night.jpg"
+    },
+    {
+      "label": "hongqiao-aerial-day",
+      "position": [
+        1040,
+        1010,
+        -572
+      ],
+      "target": [
+        -968,
+        0,
+        -1940
+      ],
+      "verticalFov": 27,
+      "before": "before-hongqiao-aerial-day.jpg",
+      "after": "after-hongqiao-aerial-day.jpg"
+    },
+    {
+      "label": "hongqiao-aerial-night",
+      "position": [
+        1040,
+        1010,
+        -572
+      ],
+      "target": [
+        -968,
+        0,
+        -1940
+      ],
+      "verticalFov": 27,
+      "before": "before-hongqiao-aerial-night.jpg",
+      "after": "after-hongqiao-aerial-night.jpg"
+    },
+    {
+      "label": "hongqiao-final-night",
+      "position": [
+        0,
+        121,
+        2000
+      ],
+      "target": [
+        0,
+        0,
+        -480
+      ],
+      "verticalFov": 29,
+      "before": "before-hongqiao-final-night.jpg",
+      "after": "after-hongqiao-final-night.jpg"
+    }
+  ]
+}

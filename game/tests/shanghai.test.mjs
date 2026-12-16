@@ -2,6 +2,34 @@ import test from'node:test';import assert from'node:assert/strict';import{readFi
 import * as THREE from'three';import{buildShanghaiScenery}from'../src/airports/shanghai-scene.js';import{shanghaiTerminals}from'../src/airports/shanghai-buildings.js';import{cityRay}from'../src/terrain/city-obstacles.js';
 import{AIRPORTS,PUDONG,HONGQIAO,airportOf,seaAt}from'../src/airports/registry.js';import{AIRLINE_ROUTES,AIRPORT_MISSIONS}from'../src/missions/catalog.js';import{groupAirports}from'../src/airports/airline-planner.js';import{createFlight}from'../src/flight.js';import{flySelectedAircraft}from'./helpers/selected-aircraft-pilot.mjs';import{terrainHeight}from'../src/terrain/heightfield.js';import{sceneryFrame}from'../src/regions/scenery-frame.js';import{AIRPORT_RADIO}from'../src/comms/radio-packs.js';import{radioPhrasePlan}from'../src/comms/phrases.js';import{decodeDenseCity}from'../src/airports/dense-city-data.js';
 const sha=b=>createHash('sha256').update(b).digest('hex');
+for(const airport of[HONGQIAO,PUDONG])test(`${airport.id}: terminal windows and skylights switch independently of the glass base`,()=>{
+ const built=buildShanghaiScenery({THREE,group:new THREE.Group(),airport,project:airport.project,terrainHeight:()=>0,features:airport.data.osm.features});
+ const meshes=built.group.children;
+ const facade=meshes.find(m=>m.name.startsWith('terminal-'));
+ const glass=facade.material,sky=meshes.find(m=>m.scale.equals(new THREE.Vector3(8,.7,15))).material;
+ assert.notEqual(glass,sky);
+ const shader={uniforms:{},fragmentShader:THREE.ShaderLib.standard.fragmentShader};
+ glass.onBeforeCompile(shader);
+ assert.match(shader.fragmentShader,/windowLight\*pane/);
+ const light=shader.uniforms.windowLight.value;
+ const uv=facade.geometry.attributes.uv;
+ assert.notEqual(glass.defines.USE_UV,undefined);
+ assert(uv.getY(0)<0);
+ assert(Array.from({length:uv.count},(_,i)=>uv.getY(i)).includes(1));
+ for(const night of [false,true,false]){
+  built.setNight(night);
+  for(const m of [glass,sky]){
+   assert.equal(m.color.getHex(),0x395762);
+   assert.equal(m.metalness,.4);
+   assert.equal(m.roughness,.32);
+  }
+  assert.equal(glass.emissive.getHex()!==0,night);
+  if(night)assert(glass.emissive.r<glass.emissive.b&&glass.emissive.b<sky.emissive.b);
+  assert.equal(light.getHex()!==0,night);
+  assert.equal(sky.emissive.getHex()!==0,night);
+  if(night)assert(sky.emissive.b>sky.emissive.r&&sky.emissive.b<light.b);
+ }
+});
 test('Shanghai has two distinct operational airports in one source region, 90 flights and 20 practices',()=>{
  assert.equal(AIRPORTS.length,11);assert.equal(AIRLINE_ROUTES.length,110);assert.equal(AIRPORT_MISSIONS.length,22);assert.deepEqual(groupAirports(AIRPORTS).find(g=>g.id==='shanghai').airports.map(a=>a.iata),['SHA','PVG']);assert.equal(PUDONG.region,HONGQIAO.region);assert.equal(PUDONG.data.osm,HONGQIAO.data.osm);assert.equal(HONGQIAO.runway.id,'18R');assert.equal(PUDONG.runway.id,'17R');assert(PUDONG.runway.length>3300&&HONGQIAO.runway.length>3200);assert.equal(PUDONG.data.sceneRunways.length,7);for(const ap of[PUDONG,HONGQIAO])for(const[lon,lat,water]of[[121.33,31.2,false],[121.8,31.15,false],[121.5,31.23,false],[122.3,31.15,true]]){const q=ap.project(lon,lat);assert.equal(seaAt(ap.id,q.x,q.z),water,ap.id+' source marine classification');}
  const q=HONGQIAO.project(121.5,31.2),p=sceneryFrame(HONGQIAO,PUDONG).point(q),g=PUDONG.unproject(p.x,p.z);assert(Math.abs(g.longitude-121.5)<1e-8&&Math.abs(g.latitude-31.2)<1e-8);assert(Math.abs(terrainHeight(q.x,q.z,'hongqiao')+HONGQIAO.elevationM-terrainHeight(p.x,p.z,'pudong')-PUDONG.elevationM)<.02);

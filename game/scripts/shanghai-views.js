@@ -10,7 +10,18 @@ const params=new URLSearchParams(location.search);
 const id=['hongqiao','xiaoshan'].includes(params.get('airport'))?params.get('airport'):'pudong';
 const airport=airportOf(id),{stand,hold}=departureOf(id);
 const geo=(lon,lat,y)=>{const {x,z}=airport.project(lon,lat);return [x,y,z];};
+// The mapped Hongqiao terminal is across the field from departure stand 410.
+const terminalViews=id==='hongqiao'?{
+ apron:[[-719,25,-1830],[-822,11,-1895],36],
+ approach:[[-285,109,-1570],[-945,11,-1930],24],
+ aerial:[[1040,1010,-572],[-968,0,-1940],27],
+}:{
+ apron:[[-1070,25,-2130],[-1146,10,-2250],32],
+ approach:[[-554,107,-1945],[-1190,12,-2460],25],
+ aerial:[[1730,1640,-364],[-1540,0,-1820],33],
+};
 const shots={
+ ...terminalViews,
  // Look down the gap between the two podiums to avoid foreground towers.
  bases:[geo(121.49960,31.23640,134),geo(121.50134,31.23640,41),63],
  jinmao:[geo(121.50105,31.23635,40),geo(121.501406,31.23725,48),84],
@@ -29,6 +40,10 @@ const shots={
 };
 // Distance in metres along a fixed ray, including its vertical component.
 function track(name,metres){
+ if(terminalViews[name]){
+  const [eye,target,fov]=terminalViews[name];
+  return [eye.map((v,i)=>v+(v-target[i])*metres/Math.hypot(...eye.map((x,j)=>x-target[j]))),target,fov];
+ }
  const homes=name==='homes';
  const target=homes?geo(121.473872,31.280084,39):geo(121.50134,31.23640,173);
  const eye=homes?geo(121.470872,31.274084,229):geo(121.49134,31.23290,440);

@@ -162,8 +162,43 @@ const state=async()=>await b.evaluate('window.__flightSim.snapshot()');
  }
  assert.deepEqual(errors(),[]);
 }
+// node ops/check-shanghai-night-ui.mjs <fixture URL> terminals before|after
+async function terminals(){
+ const version=process.argv[4];
+ assert(['before','after'].includes(version));
+ const path=out+'/'+version+'-terminals.json';
+ const rows=process.env.RESUME_SHOTS==='1'?JSON.parse(await readFile(path,'utf8')):[];
+ for(const id of ['pudong','hongqiao']){
+  shots.searchParams.set('airport',id);
+  await navigate(shots);
+  async function take(name,mode,suffix=mode,offset=0){
+   const label=[id,name,suffix].join('-');
+   if(rows.some(row=>row.label===label))return;
+   const row=await b.evaluate(`measure('${name}','${mode}',1,${offset},true)`);
+   assert.equal(row.id,id);
+   assert.equal(row.timeOfDay,mode);
+   assert(row.triangles>10000);
+   assert.deepEqual(errors(),[]);
+   const data=await b.evaluate('window.reviewFrame.split(",")[1]');
+   assert(data.length>10000,label);
+   await writeFile(out+'/'+version+'-'+label+'.jpg',Buffer.from(data,'base64'));
+   rows.push({...row,label});
+   await writeFile(path,JSON.stringify(rows,null,2));
+   console.log(new Date().toISOString(),label,row.ms,row.triangles);
+  }
+  for(const name of ['apron','approach','aerial']){
+   await take(name,'day');
+   await take(name,'night');
+   if(version==='after'&&name==='apron')await take(name,'day','return');
+  }
+  await take('final','night');
+  if(id==='pudong')await take('skyline','night');
+  if(version==='after')for(const offset of [90,100,110])await take('approach','night','move'+offset,offset);
+ }
+}
 try{
- if(comparison)await facades();
+ if(process.argv[3]==='terminals')await terminals();
+ else if(comparison)await facades();
  else if(trafficReview)await trafficShots();
  else if(process.argv[3]==='pause')await practices(true);
  else if(process.argv[3]==='practice')await practices();

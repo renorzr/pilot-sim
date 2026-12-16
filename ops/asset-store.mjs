@@ -119,7 +119,21 @@ export async function editPack({directory=project,lock,group}={}){
  for(const {pack,file}of items){const path=safePath(resolve(directory,'public'),pack.prefix+file.path);if((await lstat(path)).isSymbolicLink()){const temp=path+'.edit-'+randomUUID();await copyFile(path,temp);await rename(temp,path);}}
  return{files:items.length,group};
 }
-export async function runOss(args){await new Promise((ok,fail)=>{const p=spawn('ossutil',args,{stdio:['ignore','ignore','pipe']});let err='';p.stderr.on('data',b=>err+=b);p.on('error',fail);p.on('exit',code=>code===0?ok():fail(Error('ossutil '+args[0]+' failed: '+err.slice(-1800))));});}
+export async function runOss(args,{timeout=0}={}){
+ await new Promise((ok,fail)=>{
+  const p=spawn('ossutil',args,{stdio:['ignore','ignore','pipe']});
+  let err='',timedOut=false;
+  const timer=timeout?setTimeout(()=>{timedOut=p.kill('SIGKILL');},timeout):undefined;
+  p.stderr.on('data',b=>err=(err+b).slice(-1800));
+  p.on('error',fail);
+  p.on('close',code=>{
+   clearTimeout(timer);
+   if(timedOut)fail(Error('ossutil '+args[0]+' timed out after '+timeout+'ms: '+args[2]));
+   else if(code===0)ok();
+   else fail(Error('ossutil '+args[0]+' failed: '+err));
+  });
+ });
+}
 export async function upload({directory=project,lock,group}={}){
  lock=lock||await readLock(directory);const summary=await verifyLocal({directory,lock,group});let done=0;
  await concurrent(selected(lock,group),async({pack,file})=>{await runOss(['cp',safePath(resolve(directory,'public'),pack.prefix+file.path),lock.bucket+'/'+objectKey(pack,file),'--ignore-existing','--acl','public-read','--cache-control','public,max-age=31536000,immutable','--no-progress','--retry-times','3']);if(++done%500===0)console.log('Uploaded/retained',done,'/',summary.files);},12);

@@ -7,7 +7,7 @@ import {execFileSync} from 'node:child_process';
 import {createServer} from 'node:https';
 import {getCACertificates,setDefaultCACertificates} from 'node:tls';
 import {publishOSS} from '../publish-oss-site.mjs';
-import {digest,packDigest,packProof} from '../asset-store.mjs';
+import {digest,packDigest,packProof,runOss} from '../asset-store.mjs';
 
 async function fixture(run){
  const dir=await mkdtemp(join(tmpdir(),'pilot-oss-release-')),client=join(dir,'client'),store=join(dir,'store'),bin=join(dir,'bin');
@@ -24,6 +24,9 @@ async function fixture(run){
   await writeFile(join(bin,'ossutil'),`#!/usr/bin/env python3
 import sys,os,pathlib,shutil,json
 a=sys.argv[1:]
+if a[1]=='blocked':
+ import time
+ time.sleep(10)
 assert a[0]=='cp' and a[2].startswith('oss://test-assets/')
 root=pathlib.Path(os.environ['TEST_OSS_ROOT'])
 path=root/a[2].removeprefix('oss://test-assets/')
@@ -76,4 +79,9 @@ test('a corrupt public asset fails verification before the existing entry can ch
  assert.equal(await readFile(join(store,'index.html'),'utf8'),'previous entry');
  const operations=(await readFile(join(store,'operations.jsonl'),'utf8')).trim().split('\n').map(JSON.parse);
  assert(!operations.some(a=>a[2]==='oss://test-assets/index.html'));
+}));
+
+test('a stalled OSS copy is terminated and reports its destination',()=>fixture(async()=>{
+ await assert.rejects(runOss(['cp','blocked','oss://test-assets/slow.js'],{timeout:250}),
+  /timed out after 250ms: oss:\/\/test-assets\/slow\.js/);
 }));

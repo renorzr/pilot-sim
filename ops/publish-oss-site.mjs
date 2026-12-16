@@ -4,7 +4,8 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {resolve,extname} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
-import {project,filesUnder,runOss,concurrent,checkPublished} from './asset-store.mjs';
+import {project,filesUnder,runOss,checkPublished} from './asset-store.mjs';
+import {deployBatch} from './lib/deploy-progress.mjs';
 import {verifyPublishedAssets} from './verify-game-assets.mjs';
 import {batchOutput, evidenceDirectory} from './qa/run.mjs';
 
@@ -17,17 +18,22 @@ export async function publishOSS({directory=resolve(project,'game/dist/client'),
  const sourceCommit=process.env.GITHUB_SHA||null;
  if(sourceCommit&&!/^[a-f0-9]{40}$/.test(sourceCommit))throw Error('Invalid source commit');
  if(!html.includes(Buffer.from('src="/assets/')))throw Error('Build with VITE_BASE_PATH=/ for the OSS root site');
- await checkPublished({lock:assetLock});
+ const upload=args=>runOss(args,{timeout:180000});
+ console.log('[OSS] Checking asset pack receipts');
+ const {verifiedPacks}=await checkPublished({lock:assetLock});
+ console.log('[OSS] Verified packs',verifiedPacks);
  const paths=await filesUnder(resolve(directory,'assets'));
- await concurrent(paths,async path=>{
+ await deployBatch('upload',paths,async path=>{
   const local=resolve(directory,'assets',path),hashed=/-[\w-]{8}\.(?:js|css|wasm|png|jpe?g|webp|svg|mp3|mp4|woff2)$/.test(path);
-  await runOss(['cp',local,bucket+'/assets/'+path,'--acl','public-read','--cache-control',hashed?'public,max-age=31536000,immutable':'public,max-age=300','--content-type',mime[extname(path)]||'application/octet-stream','--no-progress',...(hashed?['--ignore-existing']:['--force'])]);
+  await upload(['cp',local,bucket+'/assets/'+path,'--acl','public-read','--cache-control',hashed?'public,max-age=31536000,immutable':'public,max-age=300','--content-type',mime[extname(path)]||'application/octet-stream','--no-progress',...(hashed?['--ignore-existing']:['--force'])]);
  },6);
  const verified=await verifyPublishedAssets({directory,origin});
  const sha=createHash('sha256').update(html).digest('hex');
+ console.log('[OSS] Saving entry snapshot',sha);
  // Keep an immutable entry snapshot for rollback. Never delete earlier assets.
- await runOss(['cp',resolve(directory,'index.html'),bucket+'/flight/site-releases/'+sha+'/index.html','--acl','public-read','--cache-control','public,max-age=31536000,immutable','--content-type',mime['.html'],'--ignore-existing','--no-progress']);
- await runOss(['cp',resolve(directory,'index.html'),bucket+'/index.html','--acl','public-read','--cache-control','no-cache','--content-type',mime['.html'],'--no-progress','--force',...(sourceCommit?['--metadata','source-commit='+sourceCommit]:[])]);
+ await upload(['cp',resolve(directory,'index.html'),bucket+'/flight/site-releases/'+sha+'/index.html','--acl','public-read','--cache-control','public,max-age=31536000,immutable','--content-type',mime['.html'],'--ignore-existing','--no-progress']);
+ console.log('[OSS] Publishing index.html',sourceCommit);
+ await upload(['cp',resolve(directory,'index.html'),bucket+'/index.html','--acl','public-read','--cache-control','no-cache','--content-type',mime['.html'],'--no-progress','--force',...(sourceCommit?['--metadata','source-commit='+sourceCommit]:[])]);
  const published=await verifyPublishedAssets({directory,origin,entry:true});
  if(sourceCommit){const response=await fetch(origin+'/index.html',{cache:'no-cache',signal:AbortSignal.timeout(30000)});if(!response.ok||response.headers.get('x-oss-meta-source-commit')!==sourceCommit)throw Error('Published entry does not identify this source commit');}
  const result={time:new Date().toISOString(),sourceCommit,bucket,origin,files:verified.files,htmlSHA256:published.htmlSHA256,entrySnapshot:bucket+'/flight/site-releases/'+sha+'/index.html',previousAssetsRetained:true};

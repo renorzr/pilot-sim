@@ -3,10 +3,11 @@ import {readFile,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
-import {project,filesUnder,hashFile,concurrent} from './asset-store.mjs';
+import {project,filesUnder,hashFile} from './asset-store.mjs';
+import {deployBatch} from './lib/deploy-progress.mjs';
 export async function verifyPublishedAssets({directory=resolve(project,'game/dist/client'),origin='https://flight.awsdev.renorzr.top',entry=false}={}){
  const paths=await filesUnder(resolve(directory,'assets')),results=[];
- await concurrent(paths,async path=>{
+ await deployBatch(entry?'verify after publication':'verify before publication',paths,async path=>{
   const local=resolve(directory,'assets',path),expected=await hashFile(local),response=await fetch(origin.replace(/\/$/,'')+'/assets/'+path,{cache:'no-cache',signal:AbortSignal.timeout(180000)});
   if(!response.ok)throw Error('Public asset HTTP '+response.status+': '+path);
   const h=createHash('sha256');let bytes=0;for await(const b of response.body){bytes+=b.length;h.update(b);}

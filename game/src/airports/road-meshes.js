@@ -93,7 +93,7 @@ function fadeMaterial(material,near,far,{marking=false}={}){
  };
  material.customProgramCacheKey=()=>`road-distance-v2-${near}-${far}-${marking}-${depthKey}`;return material;
 }
-export function createRoadMeshes(root,arrays,lightSections=null){
+export function createRoadMeshes(root,arrays,lightSections=null,lightOptions){
  const materials={
   roadGround:fadeMaterial(new THREE.MeshStandardMaterial({color:'#6c6c67',roughness:1,transparent:true,opacity:.57,depthWrite:false,...surfaceDepth(2)}),1600,4600),
   roadDecks:new THREE.MeshStandardMaterial({color:'#686b68',roughness:.95,side:THREE.DoubleSide}),
@@ -115,7 +115,7 @@ export function createRoadMeshes(root,arrays,lightSections=null){
  }
  let lights;
  return{meshes,triangles,bytes,setNight(night){
-  if(night&&lightSections){lights=roadLamps(root,lightSections);lightSections=null;}
+  if(night&&lightSections){lights=roadLamps(root,lightSections,lightOptions);lightSections=null;}
   if(lights)lights.visible=night;
  },dispose(){
   if(lights){lights.removeFromParent();lights.material.dispose();lights.geometry.dispose();}

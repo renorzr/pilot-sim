@@ -50,7 +50,7 @@ if '--metadata' in a:
     if(state.unavailable && name==='assets/sky.jpg'){res.statusCode=503;res.end();return;}
     const body=state.corrupt&&name.endsWith('.js')?'corrupt transport':await readFile(path);
     const etag='"'+digest(body)+'"';
-    res.setHeader('etag',etag);
+    if(req.headers['accept-encoding']==='identity')res.setHeader('etag',etag);
     if(req.headers['if-none-match']===etag){res.statusCode=304;res.end();return;}
     res.end(body);
    }catch{res.statusCode=404;res.end('missing');}

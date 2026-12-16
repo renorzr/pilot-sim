@@ -26,7 +26,10 @@ export async function planUploads(directory,origin){
   const old=previous.get(path);
   const tag=old?.sha256===sha256 && strongTag(old.etag)?old.etag:null;
   const url=origin+'/assets/'+path.split('/').map(encodeURIComponent).join('/');
-  const response=await fetch(url,{cache:'no-cache',headers:tag?{'If-None-Match':tag}:{},signal:AbortSignal.timeout(180000)});
+  // OSS omits strong ETags for dynamically compressed responses.
+  const headers={'Accept-Encoding':'identity'};
+  if(tag)headers['If-None-Match']=tag;
+  const response=await fetch(url,{cache:'no-cache',headers,signal:AbortSignal.timeout(180000)});
   if(tag && response.status===304){
    confirmed++;
    records.set(path,{path,sha256,etag:tag});

@@ -9,7 +9,7 @@ export async function verifyPublishedAssets({directory=resolve(project,'game/dis
  paths??=await filesUnder(resolve(directory,'assets'));
  const results=[];
  if(paths.length)await deployBatch(entry?'verify after publication':'verify before publication',paths,async path=>{
-  const local=resolve(directory,'assets',path),expected=await hashFile(local),response=await fetch(origin.replace(/\/$/,'')+'/assets/'+path.split('/').map(encodeURIComponent).join('/'),{cache:'no-cache',signal:AbortSignal.timeout(180000)});
+  const local=resolve(directory,'assets',path),expected=await hashFile(local),response=await fetch(origin.replace(/\/$/,'')+'/assets/'+path.split('/').map(encodeURIComponent).join('/'),{cache:'no-cache',headers:{'Accept-Encoding':'identity'},signal:AbortSignal.timeout(180000)});
   if(!response.ok)throw Error('Public asset HTTP '+response.status+': '+path);
   const h=createHash('sha256');let bytes=0;for await(const b of response.body){bytes+=b.length;h.update(b);}
   if(h.digest('hex')!==expected)throw Error('Public asset hash mismatch: '+path);

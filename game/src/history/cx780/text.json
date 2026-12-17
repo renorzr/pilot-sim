@@ -1,7 +1,7 @@
 {
  "国泰780 · 推力失控下的高速迫降": "Cathay 780 · High-speed emergency landing",
  "约 4 分钟": "About 4 min",
- "历史关卡": "Historical scenario",
+ "历史关卡": "Historical mission",
  "飞机": "Aircraft",
  "落地重量": "Landing weight",
  "2010 年 4 月 13 日 · A330-342 / B-HLL。燃油污染阻碍两台发动机的燃油计量。从抵港下降开始，在推力响应受限时管理航迹与能量。": "13 April 2010 · A330-342 / B-HLL. Fuel contamination impairs metering on both engines. Manage the flight path and energy during descent with limited thrust control.",
@@ -46,5 +46,19 @@
  "停稳 · 严重起火": "Stopped · Severe fire",
  "模拟结局：轮刹严重过热引发火灾，造成机上人员伤亡。": "Simulated outcome: overheated brakes caused a fire and casualties on board.",
  "停稳轮刹温度": "Brake temperature at stop",
- "滚跑轮刹峰值": "Peak rollout brake temperature"
+ "滚跑轮刹峰值": "Peak rollout brake temperature",
+ "重飞本关": "Restart Mission",
+ "机长 · 国泰780": "Captain · Cathay 780",
+ "副驾驶": "First officer",
+ "消防领队": "Rescue Leader",
+ "国泰780": "Cathay 780",
+ "机体接触造成严重损伤。": "Airframe contact caused severe damage.",
+ "起落架未锁定": "Landing gear not locked",
+ "飞机带未锁定的起落架接触跑道。": "The aircraft touched down with the landing gear unlocked.",
+ "接地失控": "Loss of control at touchdown",
+ "接地载荷、侧滑或坡度超出可承受范围。": "Touchdown loads, sideslip or bank exceeded safe limits.",
+ "飞机在历史07L铺面结束前未能停稳。": "The aircraft failed to stop before the end of historical runway 07L.",
+ "机轮越出历史07L铺面。": "The wheels left the paved surface of historical runway 07L.",
+ "着陆损伤过重": "Severe landing damage",
+ "接地及反弹累积的载荷造成严重损伤。": "Cumulative loads from touchdown and bouncing caused severe damage."
 }

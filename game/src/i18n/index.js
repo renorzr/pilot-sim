@@ -35,7 +35,7 @@ const missing=new Set(),listeners=new Set();
 let language='zh';try{if(globalThis.localStorage?.getItem('pilot-sim.language')==='en')language='en';}catch{}
 export const getLanguage=()=>language;
 export const subscribeLanguage=listener=>{listeners.add(listener);return()=>listeners.delete(listener);};
-function documentLanguage(){if(typeof document==='undefined')return;document.documentElement.lang=language==='en'?'en':'zh-CN';document.title=language==='en'?'Yunji · Flight Experience':'云际 · 飞行体验';document.querySelector('meta[name="description"]')?.setAttribute('content',language==='en'?'Take the cockpit seat and experience airliner takeoffs and landings.':'坐进驾驶舱，体验客机起飞与降落。');}
+function documentLanguage(){if(typeof document==='undefined')return;document.documentElement.lang=language==='en'?'en':'zh-CN';document.title=language==='en'?'Cloudline · Flight Experience':'云际 · 飞行体验';document.querySelector('meta[name="description"]')?.setAttribute('content',language==='en'?'Take the cockpit seat and experience airliner takeoffs and landings.':'坐进驾驶舱，体验客机起飞与降落。');}
 documentLanguage();
 export function setLanguage(next){
  if(!['en','zh'].includes(next)||next===language)return;
@@ -55,6 +55,9 @@ export function t(value,locale=language,depth=0){
  if(typeof value!=='string'||locale!=='en'||!han.test(value))return value;
  const source=value.trim(),leading=value.match(/^\s*/)[0],trailing=value.match(/\s*$/)[0];
  if(dictionary[source]!==undefined)return leading+dictionary[source]+trailing;
+ // Unwrap the mission label before matching the runway templates inside its title.
+ const mission=source.match(/^(下一关|\d{2,3}) · (.+)$/);
+ if(mission&&depth<6)return leading+t(mission[1],locale,depth+1)+' · '+t(mission[2],locale,depth+1)+trailing;
  if(depth<6)for(const pattern of patterns){const match=source.match(pattern.expression);if(match)return leading+pattern.value.replace(/\{(\d+)\}/g,(_,i)=>t(match[Number(i)+1],locale,depth+1))+trailing;}
  // Joined status fragments share the same catalog as complete messages.
  let result=source;for(const [key,translated]of fragments){if(result.includes(key))result=result.split(key).join(translated);if(!han.test(result))break;}

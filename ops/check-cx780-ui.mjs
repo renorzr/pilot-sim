@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {performance} from 'node:perf_hooks';
 import {cx780PilotInput} from '../game/tests/helpers/cx780-pilot.mjs';
+import {checkEnglishUI} from './check-english-ui.mjs';
 import {connect} from './cdp.mjs';
 import {evidenceDirectory,writeEvidence} from './qa/run.mjs';
 
@@ -181,10 +182,18 @@ try{
  await b.send('Network.enable');
  await b.send('Network.setBlockedURLs',{urls:['https://*']});
  await b.waitFor('!!window.__flightSim&&!!document.querySelector(".stage-tabs")',65000);
+ if(await b.evaluate('document.documentElement.lang==="en"'))await click('.language-switch');
  await choose();
  await mark('briefing');
  await start();
  if(replayOnly){
+  const language=async en=>{
+   if(await b.evaluate('document.documentElement.lang==="en"')!==en)await click('.language-switch');
+   await b.waitFor('document.documentElement.lang==='+JSON.stringify(en?'en':'zh-CN'));
+   if(en)await checkEnglishUI(b,'CX780');
+  };
+  await language(true);
+  await language(false);
   await b.key('ArrowUp','ArrowUp');
   await wait('!!s.result',45000);
   await b.key('ArrowUp','ArrowUp','keyUp');
@@ -192,6 +201,15 @@ try{
   await mark('replay-source-failure');
   await tap('Space',' ');
   await checkReplay();
+  await b.waitFor('!!document.querySelector(".level-result .primary-button")');
+  const button='.level-result .primary-button';
+  for(const en of [true,false,true]){
+   await language(en);
+   assert.equal(await b.evaluate('document.querySelector(".level-result .primary-button").textContent'),en?'Restart Mission':'重飞本关');
+  }
+  await click(button);
+  await wait('s.playing&&!s.result&&!s.mission.practice&&s.levelId==="history-cx780"');
+  await mark('restart-mission');
  }else{
   await wait('s.time>=12',40000);
   const neutral=await read();

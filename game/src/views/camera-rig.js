@@ -44,7 +44,7 @@ export class FlightCameraRig{
    this.initialized=false;
   }
   else if(history&&history.view!=='cockpit'){
-   const pose=historicalCamera(s,history),origin=new THREE.Vector3(s.x,s.y+1,s.z);
+   const pose=historicalCamera(s,history,camera.aspect),origin=new THREE.Vector3(s.x,s.y+1,s.z);
    camera.clearViewOffset();camera.fov=pose.fov;this.target.set(...pose.target);this.position.copy(this.constrain(origin,new THREE.Vector3(...pose.position),s));camera.position.copy(this.position);camera.up.set(0,1,0);camera.lookAt(this.target);this.mode=history.kind;this.initialized=false;
   }
   else if(cruise){

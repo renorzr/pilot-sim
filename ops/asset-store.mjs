@@ -159,10 +159,17 @@ export function packProof(pack){return{version:1,prefix:pack.prefix,sha256:pack.
 function proofKey(pack){return 'verified/'+pack.prefix.slice(7)+pack.sha256+'.json';}
 // Receipts are written only after a complete anonymous byte/CORS check. Code-only
 // releases check these tiny immutable records instead of re-downloading 1.6 GiB.
+export async function hasPackReceipt(lock,pack){
+ const response=await fetch(lock.origin+'/'+proofKey(pack),{signal:AbortSignal.timeout(30000)});
+ // Anonymous OSS reads of missing objects may return AccessDenied.
+ if([403,404].includes(response.status)){await response.body?.cancel();return false;}
+ if(!response.ok)throw Error('Asset receipt HTTP '+response.status+': '+pack.prefix);
+ if(JSON.stringify(await response.json())!==JSON.stringify(packProof(pack)))throw Error('Invalid remote asset receipt: '+pack.prefix);
+ return true;
+}
 export async function checkPublished({lock}={}){
  lock=lock||await readLock();await concurrent(lock.packs,async pack=>{
- const response=await fetch(lock.origin+'/'+proofKey(pack),{signal:AbortSignal.timeout(30000)});
- if(!response.ok||JSON.stringify(await response.json())!==JSON.stringify(packProof(pack)))throw Error('Unverified remote asset pack: '+pack.prefix+'; run verify-remote --seal first');
+ if(!await hasPackReceipt(lock,pack))throw Error('Unverified remote asset pack: '+pack.prefix+'; run verify-remote --seal first');
  });return{verifiedPacks:lock.packs.length};
 }
 export async function preparePublic({directory=project,output=resolve(directory,'game/.asset-public'),includePacks=false,localPackBase}={}){

@@ -134,3 +134,25 @@ test('streamed downloads survive backpressure plus connection-close, follow redi
   await assert.rejects(downloadVerified(origin+'/loop',target,item),/redirects/);assert.deepEqual(await readdir(dir),['download']);
  }finally{await new Promise(ok=>server.close(ok));await rm(dir,{recursive:true,force:true});}
 });
+
+test('radio publication selects only missing delta receipts and rejects invalid proofs',async t=>{
+ const {pendingRadioPacks}=await import('../../ops/publish-radio-packs.mjs');
+ const {packProof}=await import('../../ops/asset-store.mjs');
+ const lock=makeLock([record('map.bin','city')]);
+ const radio=name=>({...makeLock([record('take.mp3',name)]).packs[0],prefix:'assets/radio/'+name+'/',baseSha256:digest('base')});
+ const existing=radio('existing'),missing=radio('missing');
+ lock.packs.push(existing,missing);
+ let status=403;
+ const fetch=t.mock.method(globalThis,'fetch',async url=>{
+  if(url.includes(existing.sha256))return Response.json(packProof(existing));
+  assert.ok(url.includes(missing.sha256));
+  return status===200?Response.json(packProof(existing)):new Response(null,{status});
+ });
+ assert.deepEqual((await pendingRadioPacks(lock)).packs,[missing]);
+ assert.equal(fetch.mock.callCount(),2);
+ status=404;
+ assert.deepEqual((await pendingRadioPacks(lock)).packs,[missing]);
+ for(status of [200,503]){
+  await assert.rejects(pendingRadioPacks(lock),error=>error.errors.some(e=>/Invalid remote asset receipt|HTTP 503/.test(e.message)));
+ }
+});

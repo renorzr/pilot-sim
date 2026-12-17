@@ -118,6 +118,7 @@ jobs:
               config.write(file)
           PY
           trap 'rm -f "$HOME/.ossutilconfig"' EXIT
+          node ops/publish-radio-packs.mjs
           node ops/qa/run.mjs run -- sh -ec 'node ops/publish-oss-site.mjs --report "$PILOT_QA_RUN_DIR/release.json"'
           python3 - <<'PY'
           import json, os, pathlib

@@ -1,4 +1,5 @@
 // Versioned public payloads; credentials belong to ossutil, never this catalogue.
+import {fetchOSS} from './lib/oss-fetch.mjs';
 import {createReadStream} from 'node:fs';
 import {mkdir,readFile,writeFile,readdir,stat,lstat,readlink,realpath,rm,rename,unlink,symlink,copyFile,open} from 'node:fs/promises';
 import {createHash,randomUUID} from 'node:crypto';
@@ -143,7 +144,7 @@ export async function upload({directory=project,lock,group}={}){
 export async function verifyRemote({directory=project,lock,group,seal=false}={}){
  lock=lock||await readLock(directory);let checked=0;const items=selected(lock,group);
  await concurrent(items,async({pack,file})=>{
- const response=await fetch(remoteUrl(lock,pack,file),{headers:{Origin:'https://flight.awsdev.renorzr.top'},signal:AbortSignal.timeout(240000)});
+ const response=await fetchOSS(remoteUrl(lock,pack,file),{headers:{Origin:'https://flight.awsdev.renorzr.top'},signal:AbortSignal.timeout(240000)});
  if(!response.ok||!response.headers.get('access-control-allow-origin'))throw Error('Public/CORS asset unavailable: '+pack.prefix+file.path);
  const h=createHash('sha256');let bytes=0;for await(const chunk of response.body){bytes+=chunk.length;h.update(chunk);}
  if(bytes!==file.bytes||h.digest('hex')!==file.sha256)throw Error('Remote asset mismatch: '+pack.prefix+file.path);
@@ -160,7 +161,7 @@ function proofKey(pack){return 'verified/'+pack.prefix.slice(7)+pack.sha256+'.js
 // Receipts are written only after a complete anonymous byte/CORS check. Code-only
 // releases check these tiny immutable records instead of re-downloading 1.6 GiB.
 export async function hasPackReceipt(lock,pack){
- const response=await fetch(lock.origin+'/'+proofKey(pack),{signal:AbortSignal.timeout(30000)});
+ const response=await fetchOSS(lock.origin+'/'+proofKey(pack),{signal:AbortSignal.timeout(30000)});
  // Anonymous OSS reads of missing objects may return AccessDenied.
  if([403,404].includes(response.status)){await response.body?.cancel();return false;}
  if(!response.ok)throw Error('Asset receipt HTTP '+response.status+': '+pack.prefix);

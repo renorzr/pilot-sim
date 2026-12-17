@@ -1,3 +1,4 @@
+import {fetchOSS} from './oss-fetch.mjs';
 import {createHash} from 'node:crypto';
 import {resolve} from 'node:path';
 import {filesUnder,hashFile} from '../asset-store.mjs';
@@ -7,7 +8,7 @@ export const manifestKey='flight/site-releases/assets-v1.json';
 const strongTag=tag=>typeof tag==='string' && /^"[!-~]+"$/.test(tag) && !tag.slice(1,-1).includes('"');
 
 async function readManifest(origin){
- const response=await fetch(origin+'/'+manifestKey,{cache:'no-cache',signal:AbortSignal.timeout(30000)});
+ const response=await fetchOSS(origin+'/'+manifestKey,{cache:'no-cache',signal:AbortSignal.timeout(30000)});
  // OSS may hide missing keys behind 403 for anonymous callers.
  if([403,404].includes(response.status)){await response.body?.cancel();return new Map();}
  if(!response.ok)throw Error('Asset manifest HTTP '+response.status);
@@ -29,7 +30,7 @@ export async function planUploads(directory,origin){
   // OSS omits strong ETags for dynamically compressed responses.
   const headers={'Accept-Encoding':'identity'};
   if(tag)headers['If-None-Match']=tag;
-  const response=await fetch(url,{cache:'no-cache',headers,signal:AbortSignal.timeout(180000)});
+  const response=await fetchOSS(url,{cache:'no-cache',headers,signal:AbortSignal.timeout(180000)});
   if(tag && response.status===304){
    confirmed++;
    records.set(path,{path,sha256,etag:tag});

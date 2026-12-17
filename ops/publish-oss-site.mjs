@@ -1,5 +1,6 @@
 // Upload a tested static build. Verify assets before replacing the entry page.
 // Uses ossutil's existing credential configuration; never receives secret args.
+import {fetchOSS} from './lib/oss-fetch.mjs';
 import {readFile,writeFile,mkdir,mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {planUploads,manifestKey} from './lib/oss-incremental.mjs';
@@ -41,7 +42,7 @@ export async function publishOSS({directory=resolve(project,'game/dist/client'),
  console.log('[OSS] Publishing index.html',sourceCommit);
  await upload(['cp',resolve(directory,'index.html'),bucket+'/index.html','--acl','public-read','--cache-control','no-cache','--content-type',mime['.html'],'--no-progress','--force',...(sourceCommit?['--metadata','source-commit='+sourceCommit]:[])]);
  const published=await verifyPublishedAssets({directory,origin,entry:true,paths:[]});
- if(sourceCommit){const response=await fetch(origin+'/index.html',{cache:'no-cache',signal:AbortSignal.timeout(30000)});if(!response.ok||response.headers.get('x-oss-meta-source-commit')!==sourceCommit)throw Error('Published entry does not identify this source commit');}
+ if(sourceCommit){const response=await fetchOSS(origin+'/index.html',{cache:'no-cache',signal:AbortSignal.timeout(30000)});if(!response.ok||response.headers.get('x-oss-meta-source-commit')!==sourceCommit)throw Error('Published entry does not identify this source commit');}
  if(manifest){
   const temp=await mkdtemp(resolve(tmpdir(),'oss-manifest-'));
   try{

@@ -156,3 +156,14 @@ test('radio publication selects only missing delta receipts and rejects invalid 
   await assert.rejects(pendingRadioPacks(lock),error=>error.errors.some(e=>/Invalid remote asset receipt|HTTP 503/.test(e.message)));
  }
 });
+
+test('a transient OSS connection timeout retries the same read',async t=>{
+ const {fetchOSS}=await import('../../ops/lib/oss-fetch.mjs');
+ const request=t.mock.method(globalThis,'fetch',async()=>new Response('verified'));
+ request.mock.mockImplementationOnce(async()=>{
+  throw new TypeError('fetch failed',{cause:{code:'UND_ERR_CONNECT_TIMEOUT'}});
+ });
+ const url='https://assets.example.test/verified/test.json';
+ assert.equal(await (await fetchOSS(url)).text(),'verified');
+ assert.deepEqual(request.mock.calls.map(call=>call.arguments[0]),[url,url]);
+});

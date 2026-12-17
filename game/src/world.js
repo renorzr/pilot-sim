@@ -340,7 +340,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
       qf32Effects?.update(s,replay?.sampleState);historyEffects?.update(s,history,{sampleState:replay?.sampleState});
       if(aircraftReady)replayDetails?.update(replay?cameraRig.replayShot?.part??'aircraft':null,s,animationDt);
       const night=!!scenery.fixedNight&&s.timeOfDay==='night';
-      city?.update(camera,{night,time:s.time,presentationTime:cinematicTime??cruise?.elapsed??null,position:cameraRig.sceneryFocus??{x:s.x,y:s.y,z:s.z},velocity:s.velocity});
+      city?.update(camera,{night,visibility:s.weather.visibility,time:s.time,presentationTime:cinematicTime??cruise?.elapsed??null,position:cameraRig.sceneryFocus??{x:s.x,y:s.y,z:s.z},velocity:s.velocity});
       if(!render){dirty=true;return;}
       const {atmosphere,surface}=environmentInputs(s.weather,s.time);
       const key=[night,history?.elapsed,replay?.elapsed,replay?.index,replay?.panel,cinematic,cinematicTime,view.mode,view.revision,view.resetSerial,s.time,s.x,s.y,s.z,s.pitch,s.yaw,s.roll,atmosphere.visibility,atmosphere.rain,atmosphere.overcast,surface.wetness,motion.x,motion.y,motion.roll,motion.cameraY].join(',');

@@ -1,0 +1,1370 @@
+[
+ {
+  "name": "8e7d0425 日间",
+  "meanMs": 2776.25,
+  "fps": 0.360198108959928,
+  "js": 67331825,
+  "other": 184235615,
+  "frames": [
+   {
+    "time": 185.10000000002088,
+    "x": -3.433311913571694,
+    "y": 214.02547278630962,
+    "z": 3730.6239886417216,
+    "yaw": 0.0030330616320988634,
+    "phase": "final",
+    "airborne": true,
+    "view": {
+     "mode": "exterior",
+     "azimuth": 0,
+     "elevation": 0.17,
+     "distance": 85,
+     "revision": 3,
+     "resetSerial": 0
+    },
+    "ms": 2915.800000190735,
+    "triangles": 2294875,
+    "calls": 427
+   },
+   {
+    "time": 185.20000000002094,
+    "x": -3.4105061658502893,
+    "y": 213.64407661021298,
+    "z": 3723.3459975339697,
+    "yaw": 0.0030201152270862984,
+    "phase": "final",
+    "airborne": true,
+    "view": {
+     "mode": "exterior",
+     "azimuth": 0,
+     "elevation": 0.17,
+     "distance": 85,
+     "revision": 4,
+     "resetSerial": 0
+    },
+    "ms": 2783,
+    "triangles": 2295115,
+    "calls": 427
+   },
+   {
+    "time": 185.300000000021,
+    "x": -3.387798299851191,
+    "y": 213.26269017447635,
+    "z": 3716.068153808952,
+    "yaw": 0.003007194589187447,
+    "phase": "final",
+    "airborne": true,
+    "view": {
+     "mode": "exterior",
+     "azimuth": 0,
+     "elevation": 0.17,
+     "distance": 85,
+     "revision": 5,
+     "resetSerial": 0
+    },
+    "ms": 2661.199999809265,
+    "triangles": 2295331,
+    "calls": 427
+   },
+   {
+    "time": 185.40000000002104,
+    "x": -3.365188116977026,
+    "y": 212.88131338809026,
+    "z": 3708.7904572679126,
+    "yaw": 0.002994299720923693,
+    "phase": "final",
+    "airborne": true,
+    "view": {
+     "mode": "exterior",
+     "azimuth": 0,
+     "elevation": 0.17,
+     "distance": 85,
+     "revision": 6,
+     "resetSerial": 0
+    },
+    "ms": 2715.5,
+    "triangles": 2289371,
+    "calls": 426
+   },
+   {
+    "time": 185.5000000000211,
+    "x": -3.342675418644803,
+    "y": 212.4999461604554,
+    "z": 3701.5129077171487,
+    "yaw": 0.0029814306248764043,
+    "phase": "final",
+    "airborne": true,
+    "view": {
+     "mode": "exterior",
+     "azimuth": 0,
+     "elevation": 0.17,
+     "distance": 85,
+     "revision": 7,
+     "resetSerial": 0
+    },
+    "ms": 2833.199999809265,
+    "triangles": 2289503,
+    "calls": 426
+   },
+   {
+    "time": 185.60000000002114,
+    "x": -3.320260006285146,
+    "y": 212.11858840149802,
+    "z": 3694.235504967995,
+    "yaw": 0.0029685873036878804,
+    "phase": "final",
+    "airborne": true,
+    "view": {
+     "mode": "exterior",
+     "azimuth": 0,
+     "elevation": 0.17,
+     "distance": 85,
+     "revision": 8,
+     "resetSerial": 0
+    },
+    "ms": 2701.800000190735,
+    "triangles": 2289539,
+    "calls": 425
+   },
+   {
+    "time": 185.7000000000212,
+    "x": -3.297941681341507,
+    "y": 211.73724002177886,
+    "z": 3686.9582488368033,
+    "yaw": 0.002955769760062235,
+    "phase": "final",
+    "airborne": true,
+    "view": {
+     "mode": "exterior",
+     "azimuth": 0,
+     "elevation": 0.17,
+     "distance": 85,
+     "revision": 9,
+     "resetSerial": 0
+    },
+    "ms": 2820.7000007629395,
+    "triangles": 2289407,
+    "calls": 425
+   },
+   {
+    "time": 185.80000000002124,
+    "x": -3.275720245269365,
+    "y": 211.35590093259583,
+    "z": 3679.6811391449205,
+    "yaw": 0.002942977996766223,
+    "phase": "final",
+    "airborne": true,
+    "view": {
+     "mode": "exterior",
+     "azimuth": 0,
+     "elevation": 0.17,
+     "distance": 85,
+     "revision": 10,
+     "resetSerial": 0
+    },
+    "ms": 2970,
+    "triangles": 2289443,
+    "calls": 425
+   },
+   {
+    "time": 185.9000000000213,
+    "x": -3.2535954995354035,
+    "y": 210.97457104608048,
+    "z": 3672.404175718656,
+    "yaw": 0.002930212016630009,
+    "phase": "final",
+    "airborne": true,
+    "view": {
+     "mode": "exterior",
+     "azimuth": 0,
+     "elevation": 0.17,
+     "distance": 85,
+     "revision": 11,
+     "resetSerial": 0
+    },
+    "ms": 2665.199999809265,
+    "triangles": 2289563,
+    "calls": 427
+   },
+   {
+    "time": 186.00000000002134,
+    "x": -3.2315672456166755,
+    "y": 210.59325027528882,
+    "z": 3665.127358389251,
+    "yaw": 0.0029174718225478775,
+    "phase": "final",
+    "airborne": true,
+    "view": {
+     "mode": "exterior",
+     "azimuth": 0,
+     "elevation": 0.17,
+     "distance": 85,
+     "revision": 12,
+     "resetSerial": 0
+    },
+    "ms": 2927.800000190735,
+    "triangles": 2289395,
+    "calls": 426
+   },
+   {
+    "time": 186.1000000000214,
+    "x": -3.2096352849997536,
+    "y": 210.21193853428622,
+    "z": 3657.8506869928406,
+    "yaw": 0.0029047574174788883,
+    "phase": "final",
+    "airborne": true,
+    "view": {
+     "mode": "exterior",
+     "azimuth": 0,
+     "elevation": 0.17,
+     "distance": 85,
+     "revision": 13,
+     "resetSerial": 0
+    },
+    "ms": 2667.5,
+    "triangles": 2289407,
+    "calls": 424
+   },
+   {
+    "time": 186.20000000002145,
+    "x": -3.187799419179871,
+    "y": 209.83063573822676,
+    "z": 3650.5741613704104,
+    "yaw": 0.0028920688044474824,
+    "phase": "final",
+    "airborne": true,
+    "view": {
+     "mode": "exterior",
+     "azimuth": 0,
+     "elevation": 0.17,
+     "distance": 85,
+     "revision": 14,
+     "resetSerial": 0
+    },
+    "ms": 2653.2999992370605,
+    "triangles": 2289275,
+    "calls": 424
+   }
+  ],
+  "files": [
+   [
+    "/scripts/lax-night.html",
+    200,
+    421
+   ],
+   [
+    "/assets/lax-night-DfWy2r32.js",
+    200,
+    67162401
+   ],
+   [
+    "/assets/asphalt.jpg",
+    200,
+    588207
+   ],
+   [
+    "/assets/grass.jpg",
+    200,
+    712740
+   ],
+   [
+    "/assets/sky.jpg",
+    200,
+    105220
+   ],
+   [
+    "/assets/aircraft/skyline-320-uv1.glb",
+    200,
+    1633086
+   ],
+   [
+    "/assets/aircraft/liveries/yunji/v2/paint-2048.ktx2",
+    200,
+    192651
+   ],
+   [
+    "/assets/lax-city-world-tmMgC8GE.js",
+    200,
+    947
+   ],
+   [
+    "/assets/city-cached-assets-M0-M0PBl.js",
+    200,
+    5490
+   ],
+   [
+    "/assets/mapped-city-world-BJe92Ih2.js",
+    200,
+    105279
+   ],
+   [
+    "/assets/aircraft/basis/three-0.187.0/basis_transcoder.js",
+    200,
+    57708
+   ],
+   [
+    "/assets/aircraft/basis/three-0.187.0/basis_transcoder.wasm",
+    200,
+    527522
+   ],
+   [
+    "/assets/cities/lax/imagery-lod.json",
+    200,
+    46142
+   ],
+   [
+    "/assets/cities/lax/region-v1.webp",
+    200,
+    837753
+   ],
+   [
+    "/assets/cities/lax/overview.webp",
+    200,
+    3251532
+   ],
+   [
+    "/assets/cities/lax/region-sea-mask-v1.png",
+    200,
+    12948
+   ],
+   [
+    "/assets/cities/lax/sea-mask.png",
+    200,
+    16208
+   ],
+   [
+    "/assets/cities/lax/buildings-v2.json",
+    200,
+    125965
+   ],
+   [
+    "/assets/cities/lax/buildings-v2.bin.gz",
+    200,
+    168222775
+   ],
+   [
+    "/assets/cities/lax/traffic-v1.json",
+    200,
+    1629
+   ],
+   [
+    "/assets/cities/lax/traffic-v1.source.json.gz",
+    200,
+    1470263
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1.json",
+    200,
+    69094
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/-1_0-b871fb8cd2c9.json.gz",
+    200,
+    34114
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/0_0-08a39b760466.json.gz",
+    200,
+    30711
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/-2_-1-53547ca345a6.json.gz",
+    200,
+    69389
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/-2_0-e370d7297d4d.json.gz",
+    200,
+    109501
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/-1_1-2ca383c98b76.json.gz",
+    200,
+    86701
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/0_1-928ce8acf83f.json.gz",
+    200,
+    80056
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/1_-1-cfd60f6d501e.json.gz",
+    200,
+    58002
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/1_0-7f9d69592c22.json.gz",
+    200,
+    60927
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/-2_1-43d4ceeaf8c6.json.gz",
+    200,
+    106876
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/1_-2-b45fec5387c4.json.gz",
+    200,
+    93325
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/1_1-44f023be7320.json.gz",
+    200,
+    93976
+   ],
+   [
+    "/assets/cities/lax/woodlands-v1.json",
+    200,
+    547252
+   ],
+   [
+    "/assets/cities/lax/hires-v1-0-2.webp",
+    200,
+    1412016
+   ],
+   [
+    "/assets/cities/lax/hires-v1-0-3.webp",
+    200,
+    1528190
+   ],
+   [
+    "/assets/cities/lax/hires-v1-1-3.webp",
+    200,
+    1728642
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/-1_2-58a56ba0feb7.json.gz",
+    200,
+    104271
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/0_2-46188819efc9.json.gz",
+    200,
+    99504
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/-2_2-b2131283c087.json.gz",
+    200,
+    75736
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/1_2-a9b2aa37e093.json.gz",
+    200,
+    102270
+   ]
+  ]
+ },
+ {
+  "name": "候选日间",
+  "meanMs": 2848.2833334604898,
+  "fps": 0.351088667427289,
+  "js": 67333065,
+  "other": 184235615,
+  "frames": [
+   {
+    "time": 185.10000000002088,
+    "x": -3.433311913571694,
+    "y": 214.02547278630962,
+    "z": 3730.6239886417216,
+    "yaw": 0.0030330616320988634,
+    "phase": "final",
+    "airborne": true,
+    "view": {
+     "mode": "exterior",
+     "azimuth": 0,
+     "elevation": 0.17,
+     "distance": 85,
+     "revision": 3,
+     "resetSerial": 0
+    },
+    "ms": 2760.1000003814697,
+    "triangles": 2294875,
+    "calls": 429
+   },
+   {
+    "time": 185.20000000002094,
+    "x": -3.4105061658502893,
+    "y": 213.64407661021298,
+    "z": 3723.3459975339697,
+    "yaw": 0.0030201152270862984,
+    "phase": "final",
+    "airborne": true,
+    "view": {
+     "mode": "exterior",
+     "azimuth": 0,
+     "elevation": 0.17,
+     "distance": 85,
+     "revision": 4,
+     "resetSerial": 0
+    },
+    "ms": 2939.800000190735,
+    "triangles": 2295115,
+    "calls": 429
+   },
+   {
+    "time": 185.300000000021,
+    "x": -3.387798299851191,
+    "y": 213.26269017447635,
+    "z": 3716.068153808952,
+    "yaw": 0.003007194589187447,
+    "phase": "final",
+    "airborne": true,
+    "view": {
+     "mode": "exterior",
+     "azimuth": 0,
+     "elevation": 0.17,
+     "distance": 85,
+     "revision": 5,
+     "resetSerial": 0
+    },
+    "ms": 2763.2000007629395,
+    "triangles": 2295331,
+    "calls": 429
+   },
+   {
+    "time": 185.40000000002104,
+    "x": -3.365188116977026,
+    "y": 212.88131338809026,
+    "z": 3708.7904572679126,
+    "yaw": 0.002994299720923693,
+    "phase": "final",
+    "airborne": true,
+    "view": {
+     "mode": "exterior",
+     "azimuth": 0,
+     "elevation": 0.17,
+     "distance": 85,
+     "revision": 6,
+     "resetSerial": 0
+    },
+    "ms": 2899.0999994277954,
+    "triangles": 2289371,
+    "calls": 428
+   },
+   {
+    "time": 185.5000000000211,
+    "x": -3.342675418644803,
+    "y": 212.4999461604554,
+    "z": 3701.5129077171487,
+    "yaw": 0.0029814306248764043,
+    "phase": "final",
+    "airborne": true,
+    "view": {
+     "mode": "exterior",
+     "azimuth": 0,
+     "elevation": 0.17,
+     "distance": 85,
+     "revision": 7,
+     "resetSerial": 0
+    },
+    "ms": 2680.6000003814697,
+    "triangles": 2289503,
+    "calls": 428
+   },
+   {
+    "time": 185.60000000002114,
+    "x": -3.320260006285146,
+    "y": 212.11858840149802,
+    "z": 3694.235504967995,
+    "yaw": 0.0029685873036878804,
+    "phase": "final",
+    "airborne": true,
+    "view": {
+     "mode": "exterior",
+     "azimuth": 0,
+     "elevation": 0.17,
+     "distance": 85,
+     "revision": 8,
+     "resetSerial": 0
+    },
+    "ms": 2720.5,
+    "triangles": 2289539,
+    "calls": 427
+   },
+   {
+    "time": 185.7000000000212,
+    "x": -3.297941681341507,
+    "y": 211.73724002177886,
+    "z": 3686.9582488368033,
+    "yaw": 0.002955769760062235,
+    "phase": "final",
+    "airborne": true,
+    "view": {
+     "mode": "exterior",
+     "azimuth": 0,
+     "elevation": 0.17,
+     "distance": 85,
+     "revision": 9,
+     "resetSerial": 0
+    },
+    "ms": 3071.7000007629395,
+    "triangles": 2289407,
+    "calls": 427
+   },
+   {
+    "time": 185.80000000002124,
+    "x": -3.275720245269365,
+    "y": 211.35590093259583,
+    "z": 3679.6811391449205,
+    "yaw": 0.002942977996766223,
+    "phase": "final",
+    "airborne": true,
+    "view": {
+     "mode": "exterior",
+     "azimuth": 0,
+     "elevation": 0.17,
+     "distance": 85,
+     "revision": 10,
+     "resetSerial": 0
+    },
+    "ms": 3004,
+    "triangles": 2289443,
+    "calls": 427
+   },
+   {
+    "time": 185.9000000000213,
+    "x": -3.2535954995354035,
+    "y": 210.97457104608048,
+    "z": 3672.404175718656,
+    "yaw": 0.002930212016630009,
+    "phase": "final",
+    "airborne": true,
+    "view": {
+     "mode": "exterior",
+     "azimuth": 0,
+     "elevation": 0.17,
+     "distance": 85,
+     "revision": 11,
+     "resetSerial": 0
+    },
+    "ms": 2990.199999809265,
+    "triangles": 2289563,
+    "calls": 429
+   },
+   {
+    "time": 186.00000000002134,
+    "x": -3.2315672456166755,
+    "y": 210.59325027528882,
+    "z": 3665.127358389251,
+    "yaw": 0.0029174718225478775,
+    "phase": "final",
+    "airborne": true,
+    "view": {
+     "mode": "exterior",
+     "azimuth": 0,
+     "elevation": 0.17,
+     "distance": 85,
+     "revision": 12,
+     "resetSerial": 0
+    },
+    "ms": 2698.4000005722046,
+    "triangles": 2289395,
+    "calls": 428
+   },
+   {
+    "time": 186.1000000000214,
+    "x": -3.2096352849997536,
+    "y": 210.21193853428622,
+    "z": 3657.8506869928406,
+    "yaw": 0.0029047574174788883,
+    "phase": "final",
+    "airborne": true,
+    "view": {
+     "mode": "exterior",
+     "azimuth": 0,
+     "elevation": 0.17,
+     "distance": 85,
+     "revision": 13,
+     "resetSerial": 0
+    },
+    "ms": 2737.0999994277954,
+    "triangles": 2289407,
+    "calls": 426
+   },
+   {
+    "time": 186.20000000002145,
+    "x": -3.187799419179871,
+    "y": 209.83063573822676,
+    "z": 3650.5741613704104,
+    "yaw": 0.0028920688044474824,
+    "phase": "final",
+    "airborne": true,
+    "view": {
+     "mode": "exterior",
+     "azimuth": 0,
+     "elevation": 0.17,
+     "distance": 85,
+     "revision": 14,
+     "resetSerial": 0
+    },
+    "ms": 2914.699999809265,
+    "triangles": 2289275,
+    "calls": 426
+   }
+  ],
+  "files": [
+   [
+    "/scripts/lax-night.html",
+    200,
+    421
+   ],
+   [
+    "/assets/lax-night-DkDTYBfm.js",
+    200,
+    67163243
+   ],
+   [
+    "/assets/asphalt.jpg",
+    200,
+    588207
+   ],
+   [
+    "/assets/grass.jpg",
+    200,
+    712740
+   ],
+   [
+    "/assets/sky.jpg",
+    200,
+    105220
+   ],
+   [
+    "/assets/aircraft/skyline-320-uv1.glb",
+    200,
+    1633086
+   ],
+   [
+    "/assets/aircraft/liveries/yunji/v2/paint-2048.ktx2",
+    200,
+    192651
+   ],
+   [
+    "/assets/lax-city-world-Br3H6VhV.js",
+    200,
+    947
+   ],
+   [
+    "/assets/city-cached-assets-B5x8dn91.js",
+    200,
+    5490
+   ],
+   [
+    "/assets/mapped-city-world-CtYMAu4r.js",
+    200,
+    105677
+   ],
+   [
+    "/assets/aircraft/basis/three-0.187.0/basis_transcoder.js",
+    200,
+    57708
+   ],
+   [
+    "/assets/aircraft/basis/three-0.187.0/basis_transcoder.wasm",
+    200,
+    527522
+   ],
+   [
+    "/assets/cities/lax/imagery-lod.json",
+    200,
+    46142
+   ],
+   [
+    "/assets/cities/lax/region-v1.webp",
+    200,
+    837753
+   ],
+   [
+    "/assets/cities/lax/overview.webp",
+    200,
+    3251532
+   ],
+   [
+    "/assets/cities/lax/region-sea-mask-v1.png",
+    200,
+    12948
+   ],
+   [
+    "/assets/cities/lax/sea-mask.png",
+    200,
+    16208
+   ],
+   [
+    "/assets/cities/lax/buildings-v2.json",
+    200,
+    125965
+   ],
+   [
+    "/assets/cities/lax/buildings-v2.bin.gz",
+    200,
+    168222775
+   ],
+   [
+    "/assets/cities/lax/traffic-v1.json",
+    200,
+    1629
+   ],
+   [
+    "/assets/cities/lax/traffic-v1.source.json.gz",
+    200,
+    1470263
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1.json",
+    200,
+    69094
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/-1_0-b871fb8cd2c9.json.gz",
+    200,
+    34114
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/0_0-08a39b760466.json.gz",
+    200,
+    30711
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/-2_-1-53547ca345a6.json.gz",
+    200,
+    69389
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/-2_0-e370d7297d4d.json.gz",
+    200,
+    109501
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/-1_1-2ca383c98b76.json.gz",
+    200,
+    86701
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/0_1-928ce8acf83f.json.gz",
+    200,
+    80056
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/1_-1-cfd60f6d501e.json.gz",
+    200,
+    58002
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/1_0-7f9d69592c22.json.gz",
+    200,
+    60927
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/-2_1-43d4ceeaf8c6.json.gz",
+    200,
+    106876
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/1_-2-b45fec5387c4.json.gz",
+    200,
+    93325
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/1_1-44f023be7320.json.gz",
+    200,
+    93976
+   ],
+   [
+    "/assets/cities/lax/woodlands-v1.json",
+    200,
+    547252
+   ],
+   [
+    "/assets/cities/lax/hires-v1-0-2.webp",
+    200,
+    1412016
+   ],
+   [
+    "/assets/cities/lax/hires-v1-0-3.webp",
+    200,
+    1528190
+   ],
+   [
+    "/assets/cities/lax/hires-v1-1-3.webp",
+    200,
+    1728642
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/-1_2-58a56ba0feb7.json.gz",
+    200,
+    104271
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/0_2-46188819efc9.json.gz",
+    200,
+    99504
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/-2_2-b2131283c087.json.gz",
+    200,
+    75736
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/1_2-a9b2aa37e093.json.gz",
+    200,
+    102270
+   ]
+  ]
+ },
+ {
+  "name": "候选夜间",
+  "meanMs": 2648.0416666666665,
+  "fps": 0.37763756234953505,
+  "js": 67333065,
+  "other": 184235615,
+  "frames": [
+   {
+    "time": 185.10000000002088,
+    "x": -3.433311913571694,
+    "y": 214.02547278630962,
+    "z": 3730.6239886417216,
+    "yaw": 0.0030330616320988634,
+    "phase": "final",
+    "airborne": true,
+    "view": {
+     "mode": "exterior",
+     "azimuth": 0,
+     "elevation": 0.17,
+     "distance": 85,
+     "revision": 3,
+     "resetSerial": 0
+    },
+    "ms": 2711.5999994277954,
+    "triangles": 2089124,
+    "calls": 422
+   },
+   {
+    "time": 185.20000000002094,
+    "x": -3.4105061658502893,
+    "y": 213.64407661021298,
+    "z": 3723.3459975339697,
+    "yaw": 0.0030201152270862984,
+    "phase": "final",
+    "airborne": true,
+    "view": {
+     "mode": "exterior",
+     "azimuth": 0,
+     "elevation": 0.17,
+     "distance": 85,
+     "revision": 4,
+     "resetSerial": 0
+    },
+    "ms": 2790.800000190735,
+    "triangles": 2089064,
+    "calls": 422
+   },
+   {
+    "time": 185.300000000021,
+    "x": -3.387798299851191,
+    "y": 213.26269017447635,
+    "z": 3716.068153808952,
+    "yaw": 0.003007194589187447,
+    "phase": "final",
+    "airborne": true,
+    "view": {
+     "mode": "exterior",
+     "azimuth": 0,
+     "elevation": 0.17,
+     "distance": 85,
+     "revision": 5,
+     "resetSerial": 0
+    },
+    "ms": 2469.800000190735,
+    "triangles": 2088896,
+    "calls": 422
+   },
+   {
+    "time": 185.40000000002104,
+    "x": -3.365188116977026,
+    "y": 212.88131338809026,
+    "z": 3708.7904572679126,
+    "yaw": 0.002994299720923693,
+    "phase": "final",
+    "airborne": true,
+    "view": {
+     "mode": "exterior",
+     "azimuth": 0,
+     "elevation": 0.17,
+     "distance": 85,
+     "revision": 6,
+     "resetSerial": 0
+    },
+    "ms": 2648,
+    "triangles": 2082876,
+    "calls": 421
+   },
+   {
+    "time": 185.5000000000211,
+    "x": -3.342675418644803,
+    "y": 212.4999461604554,
+    "z": 3701.5129077171487,
+    "yaw": 0.0029814306248764043,
+    "phase": "final",
+    "airborne": true,
+    "view": {
+     "mode": "exterior",
+     "azimuth": 0,
+     "elevation": 0.17,
+     "distance": 85,
+     "revision": 7,
+     "resetSerial": 0
+    },
+    "ms": 2818.3999996185303,
+    "triangles": 2082948,
+    "calls": 421
+   },
+   {
+    "time": 185.60000000002114,
+    "x": -3.320260006285146,
+    "y": 212.11858840149802,
+    "z": 3694.235504967995,
+    "yaw": 0.0029685873036878804,
+    "phase": "final",
+    "airborne": true,
+    "view": {
+     "mode": "exterior",
+     "azimuth": 0,
+     "elevation": 0.17,
+     "distance": 85,
+     "revision": 8,
+     "resetSerial": 0
+    },
+    "ms": 2546.1000003814697,
+    "triangles": 2082780,
+    "calls": 420
+   },
+   {
+    "time": 185.7000000000212,
+    "x": -3.297941681341507,
+    "y": 211.73724002177886,
+    "z": 3686.9582488368033,
+    "yaw": 0.002955769760062235,
+    "phase": "final",
+    "airborne": true,
+    "view": {
+     "mode": "exterior",
+     "azimuth": 0,
+     "elevation": 0.17,
+     "distance": 85,
+     "revision": 9,
+     "resetSerial": 0
+    },
+    "ms": 2547,
+    "triangles": 2082852,
+    "calls": 420
+   },
+   {
+    "time": 185.80000000002124,
+    "x": -3.275720245269365,
+    "y": 211.35590093259583,
+    "z": 3679.6811391449205,
+    "yaw": 0.002942977996766223,
+    "phase": "final",
+    "airborne": true,
+    "view": {
+     "mode": "exterior",
+     "azimuth": 0,
+     "elevation": 0.17,
+     "distance": 85,
+     "revision": 10,
+     "resetSerial": 0
+    },
+    "ms": 2717.699999809265,
+    "triangles": 2082852,
+    "calls": 420
+   },
+   {
+    "time": 185.9000000000213,
+    "x": -3.2535954995354035,
+    "y": 210.97457104608048,
+    "z": 3672.404175718656,
+    "yaw": 0.002930212016630009,
+    "phase": "final",
+    "airborne": true,
+    "view": {
+     "mode": "exterior",
+     "azimuth": 0,
+     "elevation": 0.17,
+     "distance": 85,
+     "revision": 11,
+     "resetSerial": 0
+    },
+    "ms": 2559.1000003814697,
+    "triangles": 2083140,
+    "calls": 422
+   },
+   {
+    "time": 186.00000000002134,
+    "x": -3.2315672456166755,
+    "y": 210.59325027528882,
+    "z": 3665.127358389251,
+    "yaw": 0.0029174718225478775,
+    "phase": "final",
+    "airborne": true,
+    "view": {
+     "mode": "exterior",
+     "azimuth": 0,
+     "elevation": 0.17,
+     "distance": 85,
+     "revision": 12,
+     "resetSerial": 0
+    },
+    "ms": 2671.3999996185303,
+    "triangles": 2082876,
+    "calls": 421
+   },
+   {
+    "time": 186.1000000000214,
+    "x": -3.2096352849997536,
+    "y": 210.21193853428622,
+    "z": 3657.8506869928406,
+    "yaw": 0.0029047574174788883,
+    "phase": "final",
+    "airborne": true,
+    "view": {
+     "mode": "exterior",
+     "azimuth": 0,
+     "elevation": 0.17,
+     "distance": 85,
+     "revision": 13,
+     "resetSerial": 0
+    },
+    "ms": 2817,
+    "triangles": 2082864,
+    "calls": 419
+   },
+   {
+    "time": 186.20000000002145,
+    "x": -3.187799419179871,
+    "y": 209.83063573822676,
+    "z": 3650.5741613704104,
+    "yaw": 0.0028920688044474824,
+    "phase": "final",
+    "airborne": true,
+    "view": {
+     "mode": "exterior",
+     "azimuth": 0,
+     "elevation": 0.17,
+     "distance": 85,
+     "revision": 14,
+     "resetSerial": 0
+    },
+    "ms": 2479.6000003814697,
+    "triangles": 2082960,
+    "calls": 419
+   }
+  ],
+  "files": [
+   [
+    "/scripts/lax-night.html",
+    200,
+    421
+   ],
+   [
+    "/assets/lax-night-DkDTYBfm.js",
+    200,
+    67163243
+   ],
+   [
+    "/assets/asphalt.jpg",
+    200,
+    588207
+   ],
+   [
+    "/assets/grass.jpg",
+    200,
+    712740
+   ],
+   [
+    "/assets/sky.jpg",
+    200,
+    105220
+   ],
+   [
+    "/assets/aircraft/skyline-320-uv1.glb",
+    200,
+    1633086
+   ],
+   [
+    "/assets/aircraft/liveries/yunji/v2/paint-2048.ktx2",
+    200,
+    192651
+   ],
+   [
+    "/assets/lax-city-world-Br3H6VhV.js",
+    200,
+    947
+   ],
+   [
+    "/assets/city-cached-assets-B5x8dn91.js",
+    200,
+    5490
+   ],
+   [
+    "/assets/mapped-city-world-CtYMAu4r.js",
+    200,
+    105677
+   ],
+   [
+    "/assets/aircraft/basis/three-0.187.0/basis_transcoder.js",
+    200,
+    57708
+   ],
+   [
+    "/assets/aircraft/basis/three-0.187.0/basis_transcoder.wasm",
+    200,
+    527522
+   ],
+   [
+    "/assets/cities/lax/imagery-lod.json",
+    200,
+    46142
+   ],
+   [
+    "/assets/cities/lax/region-v1.webp",
+    200,
+    837753
+   ],
+   [
+    "/assets/cities/lax/overview.webp",
+    200,
+    3251532
+   ],
+   [
+    "/assets/cities/lax/region-sea-mask-v1.png",
+    200,
+    12948
+   ],
+   [
+    "/assets/cities/lax/sea-mask.png",
+    200,
+    16208
+   ],
+   [
+    "/assets/cities/lax/buildings-v2.json",
+    200,
+    125965
+   ],
+   [
+    "/assets/cities/lax/buildings-v2.bin.gz",
+    200,
+    168222775
+   ],
+   [
+    "/assets/cities/lax/traffic-v1.json",
+    200,
+    1629
+   ],
+   [
+    "/assets/cities/lax/traffic-v1.source.json.gz",
+    200,
+    1470263
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1.json",
+    200,
+    69094
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/-1_0-b871fb8cd2c9.json.gz",
+    200,
+    34114
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/0_0-08a39b760466.json.gz",
+    200,
+    30711
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/-2_-1-53547ca345a6.json.gz",
+    200,
+    69389
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/-2_0-e370d7297d4d.json.gz",
+    200,
+    109501
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/-1_1-2ca383c98b76.json.gz",
+    200,
+    86701
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/0_1-928ce8acf83f.json.gz",
+    200,
+    80056
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/1_-1-cfd60f6d501e.json.gz",
+    200,
+    58002
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/1_0-7f9d69592c22.json.gz",
+    200,
+    60927
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/-2_1-43d4ceeaf8c6.json.gz",
+    200,
+    106876
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/1_-2-b45fec5387c4.json.gz",
+    200,
+    93325
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/1_1-44f023be7320.json.gz",
+    200,
+    93976
+   ],
+   [
+    "/assets/cities/lax/woodlands-v1.json",
+    200,
+    547252
+   ],
+   [
+    "/assets/cities/lax/hires-v1-0-3.webp",
+    200,
+    1528190
+   ],
+   [
+    "/assets/cities/lax/hires-v1-0-2.webp",
+    200,
+    1412016
+   ],
+   [
+    "/assets/cities/lax/hires-v1-1-3.webp",
+    200,
+    1728642
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/-1_2-58a56ba0feb7.json.gz",
+    200,
+    104271
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/0_2-46188819efc9.json.gz",
+    200,
+    99504
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/-2_2-b2131283c087.json.gz",
+    200,
+    75736
+   ],
+   [
+    "/assets/cities/lax/traffic-region-v1/1_2-a9b2aa37e093.json.gz",
+    200,
+    102270
+   ]
+  ]
+ }
+]

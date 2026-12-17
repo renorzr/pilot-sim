@@ -116,6 +116,17 @@ test('original terminal details keep courtyard openings, valid texture UVs and s
   const ray=(x,z)=>new THREE.Raycaster(new THREE.Vector3(x,100,z),new THREE.Vector3(0,-1,0)).intersectObject(roof);
   assert.equal(ray(20,20).length,0,'courtyard is open');assert(ray(5,5).length>0,'roof still covers the terminal');
   assert(root.getObjectByName('LAX-recessed-gate-canopy'));assert(root.userData.sceneryStats.facadeBays>0);
+  const materials=new Map();
+  root.traverse(o=>{if(o.material)materials.set(o.material.name,o.material);});
+  const glass=materials.get('LAX-curtain-wall-glass');
+  for(const enabled of [true,false]){
+   root.setNight(enabled);
+   assert.equal(!!glass.emissive.getHex(),enabled);
+   assert.equal(roof.material.emissive.getHex(),0);
+   const pixels=glass.emissiveMap.image.data;
+   assert(pixels[4*(60*256+20)]>0);
+   assert.equal(pixels[4*(60*256+120)],0);
+  }
   const obstruction=cameraObstacles(root),a=new THREE.Vector3(52,5.8,-2),b=new THREE.Vector3(52,5.8,12);assert(obstruction(a,b),'thin bridge shell blocks the exterior camera');
   batchCityGeometry(root,sourceGeometries);assert(obstruction(a,b),'bridge ray tests survive render batching');let textured=0,triangles=0,shadowCasters=0;
   root.traverse(o=>{if(!o.isMesh)return;triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;if(o.castShadow)shadowCasters++;for(const a of Object.values(o.geometry.attributes))assert([...a.array].every(Number.isFinite));if(o.material.map){textured++;const uv=o.geometry.attributes.uv;assert(uv);assert.equal(uv.count,o.geometry.attributes.position.count);assert(o.castShadow);}});
@@ -176,6 +187,9 @@ test('missing optional details keep the regional fallback available and do not r
 });
 test('actual landmark mesh vertices are finite and contained in the same collision envelopes at source coordinates',()=>{
  const root=new THREE.Group(),r=buildLaxCityLandmarks({THREE,group:root,project:LAX.project,heightAt,landmarks:physics.landmarks}),layouts=landmarkLayout({project:LAX.project,heightAt,landmarks:physics.landmarks});try{
+  const rim=root.getObjectByName('SoFi-sweeping-canopy-rim').material;
+  r.setNight(true);assert(rim.emissive.b>rim.emissive.r);
+  r.setNight(false);assert.equal(rim.emissive.getHex(),0);
   root.updateMatrixWorld(true);assert(r.stats.triangles<30000);assert(r.stats.landmarks>=10);
   for(const group of r.group.children){const id=group.userData.sourceId,collider=r.colliders.find(c=>c.id===id),layout=layouts.find(c=>c.id===id);assert(collider&&layout);assert(Math.hypot(group.position.x-layout.cx,group.position.z-layout.cz)<.001);group.traverse(o=>{if(!o.geometry)return;if(o.material?.map)assert(o.geometry.attributes.uv,'mapped landmark geometry retains UVs through batching');for(const a of Object.values(o.geometry.attributes))assert([...a.array].every(Number.isFinite));const p=o.geometry.attributes.position;for(let i=0;i<p.count;i++){const v=new THREE.Vector3().fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);assert(v.x>=collider.cx-collider.width/2-.02&&v.x<=collider.cx+collider.width/2+.02);assert(v.z>=collider.cz-collider.depth/2-.02&&v.z<=collider.cz+collider.depth/2+.02);assert(v.y>=collider.baseY-.02&&v.y<=collider.topY+.02,group.name);}});}
  }finally{dispose(root);}

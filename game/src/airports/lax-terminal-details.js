@@ -14,13 +14,21 @@ export function createLaxTerminalDetails({THREE,root}){
   const shade=6*Math.sin(column*2.9)+noise(x,y)*1.3,ceiling=y>100?9:0,blind=column===3&&y>58&&y<89?9:0;
   return[70+shade+ceiling+blind,94+shade+ceiling+blind,101+shade+ceiling+blind];
  });
+ // Match the daylight mullions. Dark bays and blinds break up the
+ // illuminated concourse without adding geometry or lighting opaque panels.
+ const interiors=pattern(256,128,(x,y)=>{
+  const bay=Math.floor(x/51.2),u=x%51.2;
+  if(u<=2.4||u>=49.2||y<=9||y>=119||bay===2||bay===3&&y>58)return [0,0,0];
+  const tint=[[235,207,169],[121,165,192],null,[143,146,139],[255,229,194]][bay];
+  return tint.map(c=>c*(y>100?1:.68));
+ });
  const glazingRoughness=pattern(256,128,(x,y)=>{const pane=x%51.2>2.4&&x%51.2<49.2&&y>9&&y<119,v=pane?64:160;return[v,v,v];},false);
  const panels=pattern(128,128,(x,y)=>{const seam=x<2||y<2,dirt=y<8?(8-y)*.7:0,v=seam?100:191-dirt+noise(x,y)*2;return[v,v+2,v];});
  const roofMap=pattern(128,128,(x,y)=>{const seam=x<2,v=seam?117:x<5?177:182+Math.sin(x/128*Math.PI)*7+noise(x,y)*2;return[v,v+5,v+6];});
  const roofRoughness=pattern(128,128,(x,y)=>{const v=x<3?140:111+noise(x,y)*5;return[v,v,v];},false);
  function material(name,color,extra={}){const m=new THREE.MeshStandardMaterial({color,roughness:.7,...extra});m.name=name;materials.push(m);return m;}
  const palette={
-  glass:material('LAX-curtain-wall-glass','#d7e4e6',{map:facade,roughnessMap:glazingRoughness,metalness:.58,roughness:.72,envMapIntensity:1.8,side:THREE.DoubleSide}),
+  glass:material('LAX-curtain-wall-glass','#d7e4e6',{map:facade,emissiveMap:interiors,roughnessMap:glazingRoughness,metalness:.58,roughness:.72,envMapIntensity:1.8,side:THREE.DoubleSide}),
   panel:material('LAX-metal-panel-cladding','#e4e3db',{map:panels,metalness:.18,roughness:.62,side:THREE.DoubleSide}),
   roof:material('LAX-standing-seam-roof','#d0d6d6',{map:roofMap,roughnessMap:roofRoughness,metalness:.38,roughness:1,side:THREE.DoubleSide}),
   frame:material('LAX-aluminium-framing','#bdc4c1',{metalness:.35,roughness:.4}),

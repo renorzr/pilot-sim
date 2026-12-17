@@ -157,6 +157,9 @@ export function buildLaxCityLandmarks({THREE,group,project,heightAt=()=>0,landma
  root.updateMatrixWorld(true);
  let triangles=0,vertices=0,meshCount=0;root.traverse(o=>{if(o.isMesh){meshCount++;triangles+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;}if(o.geometry?.attributes.position)vertices+=o.geometry.attributes.position.count;});
  const stats={landmarks:layouts.length,sofi:layouts.some(f=>f.kind==='sofi'),forum:layouts.some(f=>f.kind==='forum'),downtown:layouts.filter(f=>f.kind==='tower').length,triangles,vertices,meshCount,materials:Object.keys(palette).length+1};root.userData.landmarkStats=stats;
- return{group:root,colliders,stats};
+ return{group:root,colliders,stats,setNight(enabled){
+  palette.roofRim.emissive.setHex(enabled?0x679eda:0);
+  palette.roof.emissive.setHex(enabled?0x19283b:0);
+ }};
 }
 import {cityPattern}from './lax-city-buildings.js';

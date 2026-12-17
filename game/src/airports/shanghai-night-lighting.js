@@ -216,7 +216,8 @@ export function airportLights({group,airport,features,local,departurePlan,water,
   if(previous!==night){
    root.visible=previous=night;
    terminal?.setNight?.(night);
-   water.color.copy(dayWater).multiplyScalar(night ? .09 : 1);
+   water.color.copy(dayWater).multiplyScalar(night ? (airport.scenery?.nightWaterScale??.09) : 1);
+   if(airport.scenery?.nightWaterGlow)water.emissive.setHex(night?airport.scenery.nightWaterGlow:0);
    white.color.set(night?'#949da4':'#e6e5d9');
    yellow.color.set(night?'#ffcb57':'#d1b35a');
   }

@@ -4,6 +4,15 @@ import {cx780PilotInput} from '../game/tests/helpers/cx780-pilot.mjs';
 import {connect} from './cdp.mjs';
 import {evidenceDirectory,writeEvidence} from './qa/run.mjs';
 
+// --brakes=controlled|hot|fire selects the fixed-step browser scene.
+const brakes=process.argv.find(a=>a.startsWith('--brakes='))?.split('=')[1];
+if(brakes){
+ const {checkBrakes}=await import('./check-cx780-brakes.mjs');
+ await checkBrakes(brakes);
+}else await checkFlight();
+
+async function checkFlight(){
+
 const url=process.argv[2]||'http://127.0.0.1:18947/';
 const output=await evidenceDirectory('cx780-input','cx780');
 const b=await connect(url,1080,660);
@@ -241,4 +250,5 @@ try{
 }finally{
  await writeEvidence(`${output}/flight.json`,JSON.stringify(report,null,2));
  await b.close();
+}
 }

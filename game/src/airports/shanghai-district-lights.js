@@ -46,14 +46,17 @@ export function buildingLights(root,data,water){
 
 // A lamp tile owns both its distant subset and its close lamps. Surface
 // replacement (major -> full) never replaces this batch or draws it twice.
-export function regionalLights({root,manifest,airport,sourceCache,current,heightAt,water,entries,onChange,routes:loaded,nightFlow}){
+export function regionalLights({root,manifest,airport,sourceCache,current,heightAt,water,entries,onChange,routes:loaded,nightFlow,exclude,profile}){
+ // Keep vehicle owners within the original 18/21 km prefetch/eviction band.
+ const limit=profile?profile.district[1]+1500:18000;
+ const flowWanted=new Set(),flowReady=new Set();
  const group=new THREE.Group(),tiles=new Map(),retry=new Map();
  root.add(group);
  let queue=[],busy=false,last='',enabled=false,initial=true;
  const wanted=new Set(),localWanted=new Set(),localReady=new Set();
- const complete=id=>tiles.has(id)&&(!localWanted.has(id)||localReady.has(id));
+ const complete=id=>tiles.has(id)&&(!flowWanted.has(id)||flowReady.has(id))&&(!localWanted.has(id)||localReady.has(id));
  function mount(id,sections,local=false){
-  const points=roadLamps(group,sections,{water,heightAt,regional:true,initial});
+  const points=roadLamps(group,sections,{water,heightAt,regional:true,initial,exclude,profile});
   if(!local)tiles.set(id,points);
   return points;
  }
@@ -70,12 +73,15 @@ export function regionalLights({root,manifest,airport,sourceCache,current,height
    const r=tile.routes[index];
    if(!local&&!isMajorRoad(r))continue;
    const road=loaded.get(r.id)??nightFlow?.lookup(r.id)??prepareRegionalRoute(r,airport,manifest,heightAt,{lazyLanes:true});
-   if(!road.tunnel)nightFlow?.prepare(road);
+   if(flowWanted.has(tile.id)&&!road.tunnel)nightFlow?.prepare(road);
    routes.set(r.id,road);
   }
   if(complete(tile.id)||!wanted.has(tile.id)||!current())return;
   if(!tiles.has(tile.id))mount(tile.id,regionalLightSections(tile,routes,manifest,isMajorRoad));
-  nightFlow?.retain(tile.id,routes.values());
+  if(flowWanted.has(tile.id)){
+   nightFlow.retain(tile.id,routes.values());
+   flowReady.add(tile.id);
+  }
   if(local)localReady.add(tile.id);
   else if(localWanted.has(tile.id))queue.push(manifest.tiles.find(t=>t.id===tile.id));
   onChange();
@@ -109,6 +115,7 @@ export function regionalLights({root,manifest,airport,sourceCache,current,height
    for(const [id,e] of entries){
     if(e.sections){
      if(nightFlow){
+      flowReady.add(id);
       nightFlow.retain(id,e.sections.map(s=>s.road),initial);
       if(e.tier==='full')localReady.add(id);
      }
@@ -126,15 +133,18 @@ export function regionalLights({root,manifest,airport,sourceCache,current,height
    if(last!==key){
     last=key;
     const distance=({bounds:b})=>Math.hypot(Math.max(b[0]-p.x,0,p.x-b[2]),Math.max(b[1]-p.z,0,p.z-b[3]));
-    queue=[];wanted.clear();localWanted.clear();
+    queue=[];wanted.clear();localWanted.clear();flowWanted.clear();
     for(const record of manifest.tiles){
      const d=distance(record),points=tiles.get(record.id);
-     if(points&&d>21000){
+     if(nightFlow&&d<18000)flowWanted.add(record.id);
+     if(d>21000&&flowReady.delete(record.id)){
+      nightFlow.release(record.id);localReady.delete(record.id);
+     }
+     if(points&&d>limit+3000){
       release(points);tiles.delete(record.id);localReady.delete(record.id);
-      nightFlow?.release(record.id);
      }
      if(nightFlow&&d<11500)localWanted.add(record.id);
-     if(!complete(record.id)&&d<18000){
+     if(!complete(record.id)&&d<limit){
       wanted.add(record.id);
       queue.push(record);
      }

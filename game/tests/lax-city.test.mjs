@@ -219,3 +219,61 @@ test('the true LAX sea polygon overrides coarse shore triangles while all land e
  let oldProtrusions=0,land=0,ocean=0;for(let latitude=33.915;latitude<33.965;latitude+=.001)for(let longitude=-118.455;longitude< -118.425;longitude+=.0004){const p=LAX.project(longitude,latitude),terrain=terrainHeight(p.x,p.z,'lax'),surface=surfaceHeight(p.x,p.z,'lax');if(seaAt('lax',p.x,p.z)){ocean++;assert.equal(surface,-LAX.elevationM);if(terrain> -LAX.elevationM+.05)oldProtrusions++;}else{land++;assert.equal(surface,runwaySurfaceAt(p.x,p.z,'lax')?.height??Math.max(-LAX.elevationM,terrain));}}
  assert(ocean>100&&land>100);assert(oldProtrusions>0,'fixture crosses actual coarse-grid sand protrusions');
 });
+
+import {laxNight,updateNightClip} from '../src/airports/scenery-config.js';
+import {laxBuildingLights,laxLightMask} from '../src/airports/lax-night-district-lights.js';
+import {lightWaterMask} from '../src/airports/shanghai-district-lights.js';
+
+test('LAX static districts are bounded, stable and clear of the coast and aerodrome',()=>{
+ const exclude=laxLightMask(LAX,{}),water=lightWaterMask(LAX);
+ assert(exclude(0,0));
+ const sea=LAX.project(-118.46,33.94);
+ assert(exclude(sea.x,sea.z));
+ function generate(){
+  const root=new THREE.Group(),hash=createHash('sha256');
+  let distant=0,total=0;
+  try{
+   laxBuildingLights(root,dense,water,exclude);
+   for(const batch of root.children){
+    const {position,color}=batch.geometry.attributes;
+    hash.update(position.array);hash.update(color.array);total+=position.count;
+    for(let i=0;i<position.count;i++){
+     const x=position.getX(i),z=position.getZ(i);
+     assert(Number.isFinite(position.getY(i))&&!exclude(x,z)&&!water(x,z));
+     if(Math.hypot(x,z)>16500&&Math.hypot(x,z)<25000&&color.getZ(i)>.4)distant++;
+    }
+   }
+   assert(total<=dense.manifest.tiles.length*192&&distant>100);
+   return hash.digest('hex');
+  }finally{dispose(root);}
+ }
+ assert.equal(generate(),generate());
+});
+
+test('LAX night landmarks survive batching, fade within camera range and reset by day',()=>{
+ const camera=new THREE.PerspectiveCamera(36,1,.7,30000),root=new THREE.Group(),sources=new Set();
+ const result=buildLaxCityLandmarks({THREE,group:root,project:LAX.project,heightAt,landmarks:physics.landmarks});
+ try{
+  batchCityGeometry(root,sources);
+  const markers=[];
+  root.traverse(o=>{if(o.name.endsWith('-obstruction-lights'))markers.push(o);});
+  assert.equal(markers.length,3);
+  for(const night of [false,true,false]){
+   updateNightClip(camera,30000,laxNight,night);result.setNight(night);
+   assert.equal(camera.far,night?42000:30000);
+   for(const o of markers)assert.equal(o.visible,night);
+   for(const [name,key] of [['Wilshire-sail','wilshire'],['Wilshire-spire','wilshire'],['US-Bank-rings','bank'],['Aon-parapet','aon'],['Gas-stepped-crown','gas'],['SoFi-canopy-ring','venue']]){
+    const points=root.getObjectByName(name+'-lights');
+    assert.equal(points.visible,night);
+    if(!night)continue;
+    const [start,end]=laxNight[key];
+    if(key!=='venue')assert(end>=30000&&end<=40000&&end<camera.far);
+    const shader={...THREE.ShaderLib.points};
+    points.material.onBeforeCompile(shader);
+    assert(shader.fragmentShader.includes('smoothstep('+start+'.,'+end+'.,lightDistance)'));
+    assert(shader.fragmentShader.includes('lightDistance*fogDensity'));
+    assert(points.material.depthTest&&!points.material.depthWrite);
+   }
+  }
+ }finally{dispose(root);for(const g of sources)g.dispose();}
+});

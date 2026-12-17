@@ -1,3 +1,5 @@
+import {landmarkLights,officeWindows,shapeEmission} from './lax-landmark-lighting.js';
+import {laxNight} from './scenery-config.js';
 // Original recognition geometry, in metres. Geographic plans and heights come
 // from the city pack; architectural subdivisions are documented visual estimates.
 // The layout/envelope functions deliberately do not depend on THREE so physics
@@ -57,6 +59,7 @@ export function landmarkEnvelopes(options){
 
 export function buildLaxCityLandmarks({THREE,group,project,heightAt=()=>0,landmarks={}}){
  const root=new THREE.Group();root.name='LAX-city-landmarks';group.add(root);
+ const lights=landmarkLights(THREE),offices=[];
  const layouts=landmarkLayout({project,heightAt,landmarks}),colliders=landmarkEnvelopes({project,heightAt,landmarks});
  const material=(name,color,extra={})=>{const m=new THREE.MeshStandardMaterial({color,roughness:.63,...extra});m.name=name;return m;};
  const palette={
@@ -102,6 +105,12 @@ export function buildLaxCityLandmarks({THREE,group,project,heightAt=()=>0,landma
   const roofAt=(u,v)=>h*(1-(u*u+v*v)*(.35-.08*v));
   radial(parent,rx,rz,0,.87,roofAt,palette.roof,'SoFi-frosted-translucent-looking-canopy',{rings:15,segments:80,colors:true,taper:true});
   radial(parent,rx,rz,.87,1,roofAt,palette.roofRim,'SoFi-sweeping-canopy-rim',{rings:4,segments:80,taper:true});
+  const height=`((lampWorld.y-(${f.gradeY.toFixed(3)}))/${h.toFixed(3)})`;
+  shapeEmission(palette.roof,`(smoothstep(.72,.88,${height})*(1.-smoothstep(.95,1.,${height}))*(.65+.35*cos(lampWorld.x*.21)))`);
+  lights.trace(parent,'SoFi-canopy-ring',laxNight.venue,0x87ceff,[Array.from({length:161},(_,i)=>{
+   const a=i*Math.PI/80;
+   return point(.87*Math.cos(a),.87*Math.sin(a));
+  })]);
   const seams=[];
   function point(u,v){return[rx*u*(1-.11*Math.max(0,-v)),Math.min(h,roofAt(u,v)+.13),rz*v];}
   for(let j=-7;j<=7;j++){const u=j/9,extent=Math.sqrt(1-u*u)*.85;for(let i=0;i<20;i++){const v=-extent+2*extent*i/20,w=-extent+2*extent*(i+1)/20;seams.push(...point(u,v),...point(u,w));}}
@@ -114,35 +123,41 @@ export function buildLaxCityLandmarks({THREE,group,project,heightAt=()=>0,landma
  }
  function buildForum(parent,f){
   const r=Math.min(f.width,f.depth)/2,h=f.height,foundation=f.baseY-f.gradeY;
-  cylinder(parent,r*.92,r*.92,h*.75-foundation,foundation,palette.forumRed,'Forum-red-arena-wall',72);
+  const level=`((lampWorld.y-(${f.gradeY.toFixed(3)}))/${h.toFixed(3)})`;
+  palette.uplight=shapeEmission(palette.white.clone(),`(1.-smoothstep(.08,.78,${level}))`);
+  palette.redWall=shapeEmission(palette.forumRed.clone(),`(smoothstep(.02,.2,${level})*(1.-smoothstep(.3,.82,${level})))`);
+  cylinder(parent,r*.92,r*.92,h*.75-foundation,foundation,palette.redWall,'Forum-red-arena-wall',72);
   cylinder(parent,r*.995,r*.995,h*.075,h*.76,palette.white,'Forum-white-entablature',72);
   cylinder(parent,r*.975,r*.975,h*.025,h*.84,palette.dark,'Forum-roof-shadow-line',72);
   radial(parent,r*.97,r*.97,.92,1,(u,v)=>h*(.86+.11*(1-u*u-v*v)),palette.forumRed,'Forum-red-roof-perimeter',{rings:1,segments:72});
   radial(parent,r*.97,r*.97,0,.92,(u,v)=>h*(.86+.11*(1-u*u-v*v)),palette.white,'Forum-light-shallow-domed-roof',{rings:8,segments:72});
   cylinder(parent,r*.13,r*.16,h*.03,h*.97,palette.concrete,'Forum-low-central-roof-cap',36);
-  for(let i=0;i<72;i++){const a=i/72*Math.PI*2,x=Math.cos(a)*r*.965,z=Math.sin(a)*r*.965,post=box(parent,2.1,h*.69,2.1,x,h*.07,z,palette.white,'Forum-precast-colonnade');post.rotation.y=-a;}
+  for(let i=0;i<72;i++){const a=i/72*Math.PI*2,x=Math.cos(a)*r*.965,z=Math.sin(a)*r*.965,post=box(parent,2.1,h*.69,2.1,x,h*.07,z,palette.uplight,'Forum-precast-colonnade');post.rotation.y=-a;}
   flatRing(parent,r*.99,r*.99,.93,1,h*.055,palette.white,'Forum-column-plinth');
  }
  function buildTower(parent,f,index){
   const h=f.height,w=f.width,d=f.depth,name=f.name,glass=index%3===0?palette.paleGlass:palette.glass;
   const wilshire=/wilshire grand/i.test(name),bank=/u\.?\s*s\.?\s*bank|library tower/i.test(name),gas=/gas company/i.test(name),aon=/aon/i.test(name);
+  const facade=officeWindows(aon?palette.darkGlass:bank?palette.paleGlass:glass,index);
+  offices.push(facade);
+  if(wilshire||bank||aon||gas)lights.tower(parent,f,wilshire?'wilshire':bank?'bank':aon?'aon':'gas');
   if(wilshire){
    sourcePrism(parent,f,h*.065,palette.concrete,'Wilshire-Grand-podium');
-   box(parent,w*.72,h*.78,d*.70,0,0,0,glass,'Wilshire-Grand-tower');
+   box(parent,w*.72,h*.78,d*.70,0,0,0,facade,'Wilshire-Grand-tower');
    for(let y=h*.12;y<h*.77;y+=14.4)box(parent,w*.724,.35,d*.704,0,y,0,palette.white,'Wilshire-Grand-floor-belt');
    const x=w*.36,z=d*.35,y=h*.78,peak=h*.90,ps=[-x,y,-z,x,y,-z,-x,peak,-z,x,y,-z,x,h*.83,-z,-x,peak,-z,-x,y,z,-x,peak,z,x,y,z,x,y,z,-x,peak,z,x,h*.83,z,-x,peak,-z,x,h*.83,-z,-x,peak,z,x,h*.83,-z,x,h*.83,z,-x,peak,z];
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(ps,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(ps.flatMap((v,i)=>i%3===0?[v/8,ps[i+1]/3.6]:[]),2));g.computeVertexNormals();mesh(parent,g,palette.paleGlass,'Wilshire-Grand-asymmetric-sail');
    const spire=cylinder(parent,.22,1.0,h*.10,h*.90,palette.white,'Wilshire-Grand-architectural-spire',8);spire.position.x=-w*.29;
   }else if(bank){
    const r=Math.min(w,d)*.49;
-   cylinder(parent,r,r,h*.85,0,palette.paleGlass,'US-Bank-faceted-shaft',16);
+   cylinder(parent,r,r,h*.85,0,facade,'US-Bank-faceted-shaft',16);
    cylinder(parent,r*.94,r*.97,h*.045,h*.85,palette.white,'US-Bank-crown-step-1',16);
    cylinder(parent,r*.80,r*.86,h*.045,h*.895,palette.paleGlass,'US-Bank-crown-step-2',16);
    cylinder(parent,r*.61,r*.72,h*.045,h*.94,palette.white,'US-Bank-crown-step-3',16);
    cylinder(parent,r*.59,r*.59,h*.015,h*.985,palette.dark,'US-Bank-flat-crown',16);
    for(let i=0;i<8;i++){const a=i/8*Math.PI*2,post=box(parent,.9,h*.82,.9,Math.cos(a)*r*.94,h*.025,Math.sin(a)*r*.94,palette.white,'US-Bank-vertical-rib');post.rotation.y=-a;}
   }else{
-   sourcePrism(parent,f,h*.94,aon?palette.darkGlass:glass,`${name}-source-footprint-shaft`,.996);
+   sourcePrism(parent,f,h*.94,facade,`${name}-source-footprint-shaft`,.996);
    for(let y=14.4;y<h*.93;y+=14.4){const band=sourcePrism(parent,f,.32,aon?palette.dark:palette.white,`${name}-recessed-floor-belt`);band.position.y=y;}
    sourcePrism(parent,f,h*.045,palette.concrete,`${name}-street-podium`);
    const capH=h*.06;
@@ -156,10 +171,14 @@ export function buildLaxCityLandmarks({THREE,group,project,heightAt=()=>0,landma
  }
  root.updateMatrixWorld(true);
  let triangles=0,vertices=0,meshCount=0;root.traverse(o=>{if(o.isMesh){meshCount++;triangles+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;}if(o.geometry?.attributes.position)vertices+=o.geometry.attributes.position.count;});
- const stats={landmarks:layouts.length,sofi:layouts.some(f=>f.kind==='sofi'),forum:layouts.some(f=>f.kind==='forum'),downtown:layouts.filter(f=>f.kind==='tower').length,triangles,vertices,meshCount,materials:Object.keys(palette).length+1};root.userData.landmarkStats=stats;
+ const stats={landmarks:layouts.length,sofi:layouts.some(f=>f.kind==='sofi'),forum:layouts.some(f=>f.kind==='forum'),downtown:layouts.filter(f=>f.kind==='tower').length,triangles,vertices,meshCount,materials:Object.keys(palette).length+offices.length+1};root.userData.landmarkStats=stats;
  return{group:root,colliders,stats,setNight(enabled){
-  palette.roofRim.emissive.setHex(enabled?0x679eda:0);
-  palette.roof.emissive.setHex(enabled?0x19283b:0);
+  lights.setNight(enabled);
+  offices.forEach((m,i)=>m.emissive.setHex(enabled?[0xffd9a5,0xbde1ff,0xe7edff][i%3]:0));
+  palette.uplight?.emissive.setHex(enabled?0xffdb9e:0);
+  palette.redWall?.emissive.setHex(enabled?0xcc3422:0);
+  palette.roofRim.emissive.setHex(enabled?0x14273e:0);
+  palette.roof.emissive.setHex(enabled?0x699dc2:0);
  }};
 }
 import {cityPattern}from './lax-city-buildings.js';

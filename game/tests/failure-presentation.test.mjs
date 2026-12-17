@@ -1,6 +1,6 @@
 import test from'node:test';import assert from'node:assert/strict';
 import{createFlight}from'../src/flight.js';
-import{failureKind,createFailurePrelude,advanceFailurePrelude,finishFailurePrelude,pauseFailurePrelude,failureStatus,switchFailureLanguage}from'../src/failure/presentation.js';
+import{failureKind,preloadFailureAudio,createFailurePrelude,advanceFailurePrelude,finishFailurePrelude,pauseFailurePrelude,failureStatus,switchFailureLanguage}from'../src/failure/presentation.js';
 import assets from'../src/failure/voice-assets.json'with{type:'json'};
 import{t}from'../src/i18n/index.js';
 const start=()=>createFlight(null,{levelId:'history-us1549'});
@@ -17,7 +17,7 @@ test('every approved controller, language and real accident category resolves a 
  for(const language of['zh','en'])for(const voice of['e','g','h','j','xiaoxiao'])for(const kind of['land','water','runway'])for(const repeat of[0,1]){
   const s=failed(kind,language,voice),before=structuredClone(s),p=createFailurePrelude(s,{repeat,seed:127});assert(p);assert.equal(p.asset.kind,kind);assert.equal(p.asset.events[0].voice,language==='en'?'aria':voice);assert(p.asset.events.some(e=>e.profile==='confirmation'));assert(p.asset.voices.length>=2);assert.deepEqual(s,before);
  }
- assert.equal(Object.keys(assets.mixes.zh).length+Object.keys(assets.mixes.en).length,172);
+ assert.equal(Object.keys(assets.mixes.zh).length+Object.keys(assets.mixes.en).length,196);
 });
 test('normal-paced overlapping voices lead into a final confirmation and shorten on repeat',()=>{
  for(const kind of['land','water','runway']){
@@ -60,4 +60,54 @@ test('primary captions keep only one speaker and all speech/roles have English c
   const p=createFailurePrelude(failed(kind));for(const e of p.asset.events){p.elapsed=e.at+.05;const line=failureStatus(p).line;if(line)assert(!/\p{Script=Han}/u.test(t(line.text,'en')),line.text);}
  }
  for(const label of['空管','应急调度','警方现场单位','水上巡逻','救援单位','教员','事故声音演出字幕','训练结束','稍后 · 应急频道','应急无线电','事故声音演出','事故复盘','任务复盘','声音已暂停','无线电通话','声音序章进度','进入回放','继续声音','暂停声音'])assert(!/\p{Script=Han}/u.test(t(label,'en')),label);
+});
+
+test('CX780 uses its own tower on first play, retry, preload and language changes',async()=>{
+ const s=createFlight(null,{levelId:'history-cx780'});
+ s.result={success:false,title:'事故'};
+ s.radio.towerVoice='j';
+ for(const language of ['zh','en']){
+  s.radio.language=language;
+  const paths=new Set();
+  await preloadFailureAudio(s,{fetchFn:async url=>{paths.add(url);return {ok:false};}});
+  assert.equal(paths.size,14);
+  for(const [failure,kind] of [['building','land'],['water','water'],['veer-off','runway'],['overrun','runway']]){
+   s.cx780.failure=failure;
+   s.impact=kind==='runway'?null:{type:failure};
+   for(const repeat of [0,1]){
+    const p=createFailurePrelude(s,{repeat});
+    assert.equal(p.kind,kind);
+    assert.ok(paths.has(p.src));
+    if(repeat){
+     assert.equal(failureStatus(p).line.text,p.asset.events[0].text);
+     advanceFailurePrelude(p,.5,{media:{ready:true}});
+     assert.equal(failureStatus(p).line.role,'tower');
+    }
+    const original=p.src;
+    for(const lang of [language==='zh'?'en':'zh',language]){
+     assert.ok(switchFailureLanguage(p,lang));
+     assert.ok(p.key.startsWith(kind+'.cx780.'+(lang==='zh'?'e':'aria')+'.'));
+     assert.ok(p.key.endsWith(repeat?'.short':'.long'));
+     assert.ok(p.asset.events[0].text.startsWith(lang==='zh'?'国泰780':'Cathay 780'));
+    }
+    assert.equal(p.src,original);
+   }
+  }
+ }
+});
+
+test('other accident calls keep their original flight identities in both languages',()=>{
+ for(const [scenario,zh,en] of [
+  [{},'云际320','Cloudline 320'],
+  [{historical:{}},'Cactus 1549','Cactus 1549'],
+  [{qf32:{}},'澳航32','Qantas three two'],
+ ]){
+  for(const [language,call] of [['zh',zh],['en',en]]){
+   const state={...scenario,airborne:true,result:{success:false},radio:{language,towerVoice:'e'}};
+   for(const type of ['terrain','water','runway']){
+    const p=createFailurePrelude({...state,impact:{type}});
+    assert.ok(p.asset.events[0].text.startsWith(call));
+   }
+  }
+ }
 });

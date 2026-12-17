@@ -15,14 +15,14 @@
         "referenceId": "0a86f2f473514783a93b37dad673613e"
       },
       "mayday": {
-        "path": "assets/history/cx780/speech/zh/mayday-9f892a131f89a553.mp3",
-        "sha256": "9f892a131f89a553c126ee427d16bf3d808e957dc1b59fed18ac3ea09e0312d8",
-        "bytes": 25005,
-        "duration": 4.128,
-        "text": "遇险，遇险，遇险。国泰七八零，双发推力控制异常。",
-        "spokenText": "遇险，遇险，遇险。国泰拐八洞，双发推力控制异常。",
-        "synthesisText": "遇险，遇险，遇险。国泰拐八洞，双发推力控制异常。",
-        "fingerprint": "880ed226b0862bc769af57ac8e7ed95eb4f83083c81c2cbeb54af9ac30238bde",
+        "path": "assets/history/cx780/speech/zh/mayday-0faa73661ad2cfbc.mp3",
+        "sha256": "0faa73661ad2cfbca2f543ff8fe740cb643182efba757497af440b0f5640fef9",
+        "bytes": 23997,
+        "duration": 3.96,
+        "text": "Mayday，Mayday，Mayday。国泰七八零，双发推力控制异常。",
+        "spokenText": "Mayday，Mayday，Mayday。国泰拐八洞，双发推力控制异常。",
+        "synthesisText": "Mayday，Mayday，Mayday。国泰拐八洞，双发推力控制异常。",
+        "fingerprint": "584d7bb6ed5d82891d729afc8a090184c3a005a17bd81723ead890b4af4d0ea8",
         "actor": "h",
         "role": "pilot",
         "channel": "vhf",
@@ -285,5 +285,5 @@
       }
     }
   },
-  "version": "4d132e1353fa2f87b3f2"
+  "version": "9dd5d27f2e924b8fceb3"
 }

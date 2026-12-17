@@ -19,8 +19,8 @@ def write(m):
 def publish(p,ident):
  item=info(p);folder=ROOT/'public/assets/radio/failure';folder.mkdir(parents=True,exist_ok=True);out=folder/(ident+'-'+item['sha256'][:16]+'.mp3');out.write_bytes(p.read_bytes());item['path']=str(out.relative_to(ROOT/'public'));return item
 
-def silence(p):
- r=subprocess.run(['ffmpeg','-nostdin','-v','info','-i',str(p),'-af','silencedetect=noise=-33dB:d=0.10','-f','null','-'],capture_output=True,text=True,check=True)
+def silence(p,gap=.10):
+ r=subprocess.run(['ffmpeg','-nostdin','-v','info','-i',str(p),'-af',f'silencedetect=noise=-33dB:d={gap}','-f','null','-'],capture_output=True,text=True,check=True)
  return [float(x) for x in re.findall(r'silence_start: ([0-9.]+)',r.stderr)]
 def history_call_ranges(path,duration):
  # Measure the two sentence gaps again after a new callsign take. Absolute
@@ -76,7 +76,7 @@ def build_excerpts(m,only_cloudline=False,history_only=False):
  item=clean['atc-recovered-1'];src=ROOT/'public/assets/radio/en/pilots'/item['file'];end=next((p for p in silence(src) if .25<p<.85),.60);excerpt(m,'en','guy','ack',src,item,'…Roger…',[[0,end+.025]])
  item=historical['en']['andrew']['us1549-teb-1'];src=ROOT/'public'/item['path'];end=next((p for p in silence(src) if .25<p<1.0),.75);excerpt(m,'en','andrew','understood',src,item,'…Understood…',[[0,end+.025]])
 async def main():
- ap=argparse.ArgumentParser();ap.add_argument('--language',action='append',choices=['zh','en']);ap.add_argument('--excerpts-only',action='store_true');mode=ap.add_mutually_exclusive_group();mode.add_argument('--cloudline',action='store_true');mode.add_argument('--history',action='store_true');args=ap.parse_args();script=json.loads(SCRIPT.read_text());m=json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {'schema':1,'speech':{},'excerpts':{}}
+ ap=argparse.ArgumentParser();ap.add_argument('--language',action='append',choices=['zh','en']);ap.add_argument('--excerpts-only',action='store_true');mode=ap.add_mutually_exclusive_group();mode.add_argument('--cloudline',action='store_true');mode.add_argument('--cx780',action='store_true');mode.add_argument('--history',action='store_true');args=ap.parse_args();script=json.loads(SCRIPT.read_text());m=json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {'schema':1,'speech':{},'excerpts':{}}
  if args.history:
   # Only refreshed excerpts write the manifest. A cache hit preserves the mix version.
   build_excerpts(m,history_only=True)
@@ -87,7 +87,7 @@ async def main():
   sem=asyncio.Semaphore(2)
   async def job(lang,ident,line):
    async with sem:
-    text=line.get('spokenZh',line['zh']) if lang=='zh' else line['en']
+    text=line.get('spokenZh',line['zh']) if lang=='zh' else line.get('spokenEn',line['en'])
     spoken,text=reading(text,lang) if ident=='land-confirm-generic' else (text,text)
     cast=PROFILES[lang][line.get('speaker','instructor' if line['role']=='instructor' else 'field')];profile={k:v for k,v in cast.items() if k!='id'};identity=digest({'text':text,'profile':profile,'normalization':'loudnorm-18-v1'});raw=STAGE/(identity+'.raw.mp3');out=STAGE/(identity+'.mp3')
     if not raw.exists() or raw.stat().st_size<1000:
@@ -98,6 +98,16 @@ async def main():
        await asyncio.sleep(2**attempt)
     if not out.exists():subprocess.run(['ffmpeg','-nostdin','-v','error','-y','-threads','1','-filter_threads','1','-i',str(raw),'-af','loudnorm=I=-18:TP=-2:LRA=7','-ar','24000','-ac','1','-b:a','48k',str(out)],check=True)
     item=publish(out,lang+'-'+ident);item.update({'text':line[lang],'spokenText':spoken,'role':line['role'],'voice':cast['id'],'provider':'edge-tts','referenceId':profile['voice']});m['speech'].setdefault(lang,{})[ident]=item;write(m);print(lang,ident,item['duration'],flush=True)
-  await asyncio.gather(*(job(lang,ident,line) for lang in args.language or ['zh','en'] for ident,line in script.items() if not args.cloudline or ident=='land-confirm-generic'))
- build_excerpts(m,args.cloudline);write(m);print('COMPLETE',m['version'],flush=True)
+  await asyncio.gather(*(job(lang,ident,line) for lang in args.language or ['zh','en'] for ident,line in script.items() if (not args.cloudline or ident=='land-confirm-generic') and (not args.cx780 or ident.endswith('-cx780'))))
+ if not args.cx780:build_excerpts(m,args.cloudline)
+ if not args.cloudline:
+  # First pause in the approved 07L clearance, before the runway number.
+  clips=json.loads((ROOT/'game/src/history/cx780/voice-assets.json').read_text())['clips']
+  for lang in args.language or ['zh','en']:
+   item=clips[lang]['clearance']
+   src=ROOT/'public'/item['path']
+   assert verified_recording(item)
+   end=next(t for t in silence(src,.06) if .65<t<1.6)
+   excerpt(m,lang,item['actor'],'cx780-call',src,item,'国泰780，……' if lang=='zh' else 'Cathay 780…',[[0,end+.03]])
+ write(m);print('COMPLETE',m['version'],flush=True)
 if __name__=='__main__':asyncio.run(main())

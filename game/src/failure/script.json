@@ -150,5 +150,19 @@
     "zh": "指挥中心，澳航32，确认坠毁，位置在海面。",
     "spokenZh": "指挥中心，澳航三二，确认坠毁，位置在海面。",
     "en": "Dispatch, Qantas three two confirmed down at sea."
+  },
+  "land-confirm-cx780": {
+    "role": "police",
+    "zh": "指挥中心，国泰780，已确认坠毁。",
+    "spokenZh": "指挥中心，国泰拐八洞，已确认坠毁。",
+    "en": "Dispatch, Cathay 780 confirmed down.",
+    "spokenEn": "Dispatch, Cathay seven eight zero confirmed down."
+  },
+  "water-confirm-cx780": {
+    "role": "marine",
+    "zh": "指挥中心，国泰780，确认坠毁，位置在海面。",
+    "spokenZh": "指挥中心，国泰拐八洞，确认坠毁，位置在海面。",
+    "en": "Dispatch, Cathay 780 confirmed down at sea.",
+    "spokenEn": "Dispatch, Cathay seven eight zero confirmed down at sea."
   }
 }

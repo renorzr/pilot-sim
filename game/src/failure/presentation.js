@@ -4,9 +4,16 @@ import {siteUrl} from '../urls.js';
 const hash=value=>{let n=2166136261;for(const c of String(value))n=Math.imul(n^c.charCodeAt(0),16777619);return n>>>0;};
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const transmissionRank=e=>e.profile==='confirmation'?100:e.role==='instructor'?80:e.profile==='dispatch'?75:e.profile==='responder'?65:e.profile==='field'?60:e.role==='tower'?40:10;
+function failureCast(s){
+ const context=s.cx780?'cx780':s.historical?'history':s.qf32?'qf32':'generic';
+ const towerVoice=s.cx780?'e':s.radio?.towerVoice;
+ const lang=s.radio?.language||'zh';
+ return {context,towerVoice,lang,tower:lang==='en'?'aria':towerVoice};
+}
 export function failureKind(s){
  if(!s.result||s.result.success)return null;
  if(s.result.physicalSuccess)return 'procedural';
+ if(['veer-off','overrun'].includes(s.cx780?.failure))return 'runway';
  if(s.water?.fatal||s.impact?.type==='water')return 'water';
  if(s.impact?.type==='runway'||s.historical?.alternate||s.historical?.runwayContact||s.touchdown&&(s.touchdown.descent>=6.5||s.touchdown.gearPosition<.98||/接地|起落架|抬头/.test(s.result.title))||!s.airborne&&/冲出跑道|滑出跑道/.test(s.result.title))return 'runway';
  if(s.impact)return s.airborne?'land':'runway';
@@ -15,15 +22,15 @@ export function failureKind(s){
 export function failureMixKey(s,{repeat=0,seed=0}={}){
  const kind=failureKind(s);if(!kind)return null;if(s.sichuan)return 'sichuan-reconstruction';
  const variant=hash(seed+':'+s.levelId+':'+s.time)%2?'b':'a';if(kind==='procedural')return kind+'.'+variant;
- const lang=s.radio?.language||'zh',tower=lang==='en'?'aria':s.radio?.towerVoice;
- return [kind,s.historical?'history':s.qf32?'qf32':'generic',tower,variant,repeat?'short':'long'].join('.');
+ const {tower,context}=failureCast(s);
+ return [kind,context,tower,variant,repeat?'short':'long'].join('.');
 }
 export function createFailurePrelude(s,{repeat=0,seed=0}={}){
  const key=failureMixKey(s,{repeat,seed});if(!key)return null;
  const language=s.radio?.language||'zh',asset=s.sichuan?sichuanFailure[language]:assets.mixes?.[language]?.[key];
  // Invalid/unavailable cast data must never substitute a different speaker.
  if(!asset)return null;
- return{id:`${seed}:${s.levelId}:${s.time}:${repeat}`,key,family:s.sichuan?'sichuan':null,kind:asset.kind,language,towerVoice:s.radio?.towerVoice,asset,src:siteUrl(asset.path)+'?v='+asset.sha256.slice(0,16),active:true,paused:false,started:false,elapsed:0,preparing:0,revealElapsed:0,opacity:1,waiting:false,skipped:false,languageChanges:0};
+ return{id:`${seed}:${s.levelId}:${s.time}:${repeat}`,key,family:s.sichuan?'sichuan':null,kind:asset.kind,language,towerVoice:failureCast(s).towerVoice,asset,src:siteUrl(asset.path)+'?v='+asset.sha256.slice(0,16),active:true,paused:false,started:false,elapsed:0,preparing:0,revealElapsed:0,opacity:1,waiting:false,skipped:false,languageChanges:0};
 }
 export function advanceFailurePrelude(p,dt,{visible=true,replayReady=false,media={}}={}){
  if(!p?.active||p.paused||!visible)return;
@@ -57,11 +64,15 @@ export function switchFailureLanguage(p,language,media={}){
 export function failureStatus(p){
  if(!p)return null;
  const candidates=p.asset.events.filter(e=>p.elapsed>=e.at&&p.elapsed<e.at+e.duration&&e.role!=='background');
- const line=candidates.sort((a,b)=>transmissionRank(b)-transmissionRank(a))[0]||null;
+ // The short CX780 call can finish during a slow first replay frame.
+ // Show it through its 550 ms carrier lead-in without moving the audio clock.
+ const first=p.asset.events[0];
+ const leadIn=p.key.includes('.cx780.')&&p.key.endsWith('.short')&&p.elapsed<first.at;
+ const line=leadIn?first:candidates.sort((a,b)=>transmissionRank(b)-transmissionRank(a))[0]||null;
  return{id:p.id,key:p.key,kind:p.kind,active:p.active,paused:p.paused,started:p.started,elapsed:p.elapsed,duration:p.asset.duration,opacity:p.opacity,revealing:p.revealElapsed>0,waiting:p.waiting,mediaBypass:!!p.mediaBypass,short:p.key.endsWith('.short'),line:line?{role:line.role,text:line.text,voice:line.voice,confirmation:line.profile==='confirmation'}:null};
 }
 export async function preloadFailureAudio(s,{fetchFn=globalThis.fetch}={}){
- if(!fetchFn)return;if(s.sichuan){try{const a=sichuanFailure[s.radio?.language||'zh'],r=await fetchFn(siteUrl(a.path)+'?v='+a.sha256.slice(0,16),{cache:'force-cache'});if(r.ok)await r.arrayBuffer();}catch{}return;}const lang=s.radio?.language||'zh',tower=lang==='en'?'aria':s.radio?.towerVoice,context=s.historical?'history':s.qf32?'qf32':'generic';
+ if(!fetchFn)return;if(s.sichuan){try{const a=sichuanFailure[s.radio?.language||'zh'],r=await fetchFn(siteUrl(a.path)+'?v='+a.sha256.slice(0,16),{cache:'force-cache'});if(r.ok)await r.arrayBuffer();}catch{}return;}const {lang,tower,context}=failureCast(s);
  const paths=Object.entries(assets.mixes?.[lang]||{}).filter(([key])=>key.startsWith('procedural.')||key.includes(`.${context}.${tower}.`)).map(([,item])=>siteUrl(item.path)+'?v='+item.sha256.slice(0,16));
  let i=0;await Promise.all(Array.from({length:2},async()=>{while(i<paths.length){try{const r=await fetchFn(paths[i++],{cache:'force-cache'});if(r.ok)await r.arrayBuffer();}catch{}}}));
 }

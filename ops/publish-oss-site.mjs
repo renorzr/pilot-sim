@@ -27,7 +27,10 @@ export async function publishOSS({directory=resolve(project,'game/dist/client'),
  const plan=await planUploads(directory,origin);
  await deployBatch('upload',plan.changed,async path=>{
   const local=resolve(directory,'assets',path),hashed=/-[\w-]{8}\.(?:js|css|wasm|png|jpe?g|webp|svg|mp3|mp4|woff2)$/.test(path);
-  await upload(['cp',local,bucket+'/assets/'+path,'--acl','public-read','--cache-control',hashed?'public,max-age=31536000,immutable':'public,max-age=300','--content-type',mime[extname(path)]||'application/octet-stream','--no-progress',...(hashed?['--ignore-existing']:['--force'])]);
+  // Retry individual parts on slow runner connections, keeping the per-file deadline.
+  await upload(['cp',local,bucket+'/assets/'+path,
+   '--bigfile-threshold','1M','--part-size','512K','--parallel','4','--retry-times','3',
+   '--acl','public-read','--cache-control',hashed?'public,max-age=31536000,immutable':'public,max-age=300','--content-type',mime[extname(path)]||'application/octet-stream','--no-progress',...(hashed?['--ignore-existing']:['--force'])]);
  },6);
  const verified=await verifyPublishedAssets({directory,origin,paths:plan.changed});
  const manifest=plan.finish(verified.results);

@@ -73,6 +73,10 @@ test('unattended publishing replaces an existing entry/image and verifies commit
  assert.equal(release.sourceCommit,'1'.repeat(40));assert.equal(release.files,2);
  assert.equal(release.htmlSHA256,digest(html));
  const operations=(await readFile(join(store,'operations.jsonl'),'utf8')).trim().split('\n').map(JSON.parse);
+ const asset=operations.find(a=>a[2].endsWith('/index-AbCd1234.js'));
+ assert.equal(asset[asset.indexOf('--bigfile-threshold')+1],'1M');
+ assert.equal(asset[asset.indexOf('--part-size')+1],'512K');
+ assert(asset.includes('--ignore-existing'));
  const entry=operations.findIndex(a=>a[2]==='oss://test-assets/index.html');
  assert(entry>operations.findIndex(a=>a[2].includes('/site-releases/')));
  assert(operations[entry].includes('--force'));

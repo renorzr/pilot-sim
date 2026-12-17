@@ -1,3 +1,4 @@
+import {getLanguage} from './i18n/index.js';
 import {GameIcon,AirlineMark} from './BrandMark.jsx';
 import {Cx780Result} from './history/cx780/Panel.jsx';
 import {cx780MediaReady} from './history/cx780/media.js';
@@ -72,7 +73,7 @@ export function LevelResult({state:s,onRetry,onRestart,onNext,onMenu,onClose,onP
     <span>{e.phase==='takeoff'?'起飞':'进近'}</span> · <span>{eventNames[e.type]}</span> · <span>{e.acknowledgedAt!=null?'已确认':'未确认'}</span> · <span>{e.status==='passed'?'阵风已过':e.status==='manual'?'已接管推力':e.type==='engine'?'单发持续失效':e.type==='gust'?'阵风持续':'推力尚未接管'}</span>
    </p>)}
   {!!s.result.penalties?.taxiSpeed&&<p className="card-description">{`滑行超速扣 ${s.result.penalties.taxiSpeed} 分 · 已计入总分`}</p>}
-  {s.touchdown?<div className="result-metrics"><span>接地下降率<b>{Math.round(s.touchdown.descent*196.85)} ft/min</b></span><span>中心线偏差<b>{s.touchdown.offset.toFixed(1)} m</b></span><span>稳定检查点<b>{s.gates.filter(g=>g.passed).length} / {s.gates.length}</b></span></div>:<div className="result-metrics"><span>当前高度<b>{Math.round(radioAltitude(s))} ft</b></span><span>空速<b>{Math.round(s.speed*KT)} kt</b></span><span>关卡<b>{String(level.order).padStart(2,'0')} / {level.kind==='airline'?AIRLINE_ROUTES.length:level.stage==='airline'?AIRPORT_MISSIONS.length:TRAINING_MISSIONS.length}</b></span></div>}
+  {s.touchdown?<div className="result-metrics"><span>接地下降率<b>{Math.round(s.touchdown.descent*196.85)} ft/min</b></span><span>中心线偏差<b>{s.touchdown.offset.toFixed(1)} m</b></span><span>稳定检查点<b>{s.gates.filter(g=>g.passed).length} / {s.gates.length}</b></span></div>:<div className="result-metrics"><span>当前高度<b>{Math.round(radioAltitude(s))} ft</b></span><span>空速<b>{Math.round(s.speed*KT)} kt</b></span><span>{getLanguage()==='en'?'Mission':'关卡'}<b>{String(level.order).padStart(2,'0')} / {level.kind==='airline'?AIRLINE_ROUTES.length:level.stage==='airline'?AIRPORT_MISSIONS.length:TRAINING_MISSIONS.length}</b></span></div>}
   <div className="card-actions">{cleared?<button className="primary-button next-level" onClick={next?onNext:onMenu}>{next?`下一关 · ${next.title}`:'返回关卡选择'}<ArrowRight/></button>:<button className="primary-button" onClick={onRetry}><ArrowCounterClockwise/>重试本阶段</button>}<button className="text-button restart-level" onClick={onRestart}>重试整关</button></div>
   {(!cleared||!!next)&&<button className="text-button back-to-levels" onClick={onMenu}>返回关卡选择</button>}
  </section>;

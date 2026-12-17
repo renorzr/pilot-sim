@@ -214,7 +214,7 @@
     "adapter": "a320-v1",
     "fcuLayout": "a320-fcu-v1",
     "framePath": "assets/cockpit-frame-fcu.svg",
-    "title": "YUNJI / A319",
+    "title": "Cloudline / A319",
     "engineGaugeCenters": [
       65,
       194

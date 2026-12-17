@@ -1,11 +1,15 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile,stat} from 'node:fs/promises';import {join} from 'node:path';
-import {t,localizeProps,setLanguage,getLanguage} from '../src/i18n/index.js';
+import {ALL_MISSIONS,TRAINING_MISSIONS,AIRPORT_MISSIONS,AIRLINE_ROUTES,HISTORICAL_MISSIONS} from '../src/missions/catalog.js';
+import {aircraftRegistry} from '../src/aircraft/registry.js';
+import {aircraftLiveries,aircraftResources} from '../src/aircraft/catalog.js';
+import inventory from './fixtures/i18n-inventory.json' with {type:'json'};
+import {t,radioLineText,localizeProps,setLanguage,getLanguage} from '../src/i18n/index.js';
 import {createRadio,queueRadio,updateRadio,setRadioLanguage,clipUrl} from '../src/comms/radio.js';
 import englishClean from '../src/comms/english-pilot-clean.json' with {type:'json'};
 import script from '../src/comms/script.json' with {type:'json'};import english from '../src/comms/script.en.json' with {type:'json'};import durations from '../src/comms/durations.en.json' with {type:'json'};
 test('all existing interface and model messages have English catalog coverage',async()=>{
- const inventory=JSON.parse(await readFile(new URL('./fixtures/i18n-inventory.json',import.meta.url),'utf8'));
- for(const text of [...inventory.strings,...inventory.templates]){assert(!/\p{Script=Han}/u.test(t(text,'en')),text);assert.equal(t(text,'zh'),text);}
+
+ for(const text of [...inventory.strings,...inventory.templates]){checkEnglish(t(text,'en'),text);assert.equal(t(text,'zh'),text);}
  assert.equal(t('THR LK · W / S 将推力杆匹配至约 24%','en'),'THR LK · W / S match levers to about 24%');
  assert.equal(t('进入三边 · 下风边 · 按航线指引飞行','en'),'Entering Downwind · Follow route guidance');
  assert.equal(t('02 · 大兴 · 17L 进近着陆','en'),'02 · Daxing · Runway 17L Approach');
@@ -35,13 +39,123 @@ test('switching an active line preserves flight and emergency state and allows t
 
 test('runway subtitles retain the controller instruction and pilot readback matching their actual recordings',async()=>{const{radioLineText}=await import('../src/i18n/index.js'),{radioPhrasePlan}=await import('../src/comms/phrases.js');for(const runway of['16l','36r','06l'])for(const i of[0,1]){const clip=`rwy-${runway}-taxi-${i}`,zh=radioPhrasePlan(clip,'zh','h'),en=radioPhrasePlan(clip,'en');assert.equal(radioLineText({clip,text:zh.text},'zh'),zh.text);assert.equal(radioLineText({clip,text:zh.text},'en'),en.text);}assert.equal(radioLineText({text:'Autopilot on'},'en'),'Autopilot on');});
 
-test('menu distinguishes the game name from the airline wordmark',()=>{
- assert.equal(t('云际','en'),'Yunji');
+function checkEnglish(text,field){
+ assert.doesNotMatch(text,/\p{Script=Han}|yunji|\blessons?\b/iu,field);
+ // Keep aviation meanings of level, including roll guidance.
+ const ui=text.replace(/\b(?:(?:flight|sea|wings|and|to) level|level (?:and stable|the aircraft))\b/gi,'');
+ assert.doesNotMatch(ui,/\blevels?\b/i,field);
+}
+
+test('game, cockpit and airline names are independent of saved paint identities',()=>{
+ assert.equal(t('云际','en'),'Cloudline');
  assert.equal(t('越过云际。BEYOND THE CLOUDS.','en'),'BEYOND THE CLOUDS.');
- setLanguage('en');
- try{assert.equal(localizeProps({translate:'no',alt:'云际航空 CLOUDLINE AIR'}).alt,'云际航空 CLOUDLINE AIR');}
- finally{setLanguage('zh');}
- assert.equal(t('云际 / FLIGHT EXPERIENCE','en'),'YUNJI / FLIGHT EXPERIENCE');
+ assert.equal(t('云际 / FLIGHT EXPERIENCE','en'),'Cloudline / FLIGHT EXPERIENCE');
  assert.equal(t('云际航空 CLOUDLINE AIR','zh'),'云际航空 CLOUDLINE AIR');
- assert.equal(t('云际航空 CLOUDLINE AIR','en'),'CLOUDLINE AIR');
+ assert.equal(t('云际航空 CLOUDLINE AIR','en'),'Cloudline Air');
+ for(const d of aircraftRegistry.list()){
+  const heading=t(d.cockpit.title,'en');
+  checkEnglish(heading,d.id);
+  assert.ok(heading.startsWith(d.id==='a330-203'?'AIR FRANCE':'Cloudline'),d.id);
+  for(const paint of aircraftLiveries(d.id)){
+   checkEnglish(t(paint.name,'en'),paint.id);
+   if(!paint.id.startsWith('yunji'))continue;
+   for(const liveryVersion of [1,2]){
+    const r=aircraftResources({model:d.id,livery:paint.id,liveryVersion});
+    assert.ok(r.paint.path.includes('/'+paint.id+'/v'+liveryVersion+'/'),r.paint.path);
+   }
+  }
+ }
+});
+
+test('mission inventory covers every entry, briefing, objective and next action',()=>{
+ const groups={training:TRAINING_MISSIONS,practice:AIRPORT_MISSIONS,routes:AIRLINE_ROUTES,history:HISTORICAL_MISSIONS};
+ for(const [name,list] of Object.entries(groups))assert.deepEqual(list.map(m=>m.id),inventory.missions[name]);
+ for(const m of ALL_MISSIONS){
+  for(const [field,value] of Object.entries(m)){
+   for(const text of [value].flat())if(typeof text==='string')checkEnglish(t(text,'en'),m.id+'.'+field);
+  }
+  const prefix=String(m.order).padStart(2,'0')+' · ';
+  assert.equal(t(prefix+m.title,'en'),prefix+t(m.title,'en'));
+  assert.equal(t('下一关 · '+m.title,'en'),'Next Mission · '+t(m.title,'en'));
+ }
+ assert.equal(t('重飞本关','en'),'Restart Mission');
+ assert.equal(t('关卡 03 已完成','en'),'Mission 03 completed');
+ assert.match(t('本游戏采用真航向、海拔高度及简化飞行程序。','en'),/sea level/);
+ assert.match(t('云际三二零，请求爬升至巡航高度三万三千英尺。','en'),/flight level/);
+});
+
+test('English catalogs, runtime prompts and accessible fields survive language changes',async()=>{
+ for(const path of ['i18n/en',...['af447','sichuan','qf32','cx780'].map(id=>'history/'+id+'/text')]){
+  const catalog=JSON.parse(await readFile(new URL('../src/'+path+'.json',import.meta.url),'utf8'));
+  for(const [key,text] of Object.entries(catalog))checkEnglish(text,path+' '+key.slice(0,60));
+ }
+ try{
+  for(const locale of ['en','zh','en','zh']){
+   setLanguage(locale);
+   for(const [screen,strings] of Object.entries(inventory.screens))for(const text of strings){
+    const props=localizeProps({children:text,title:text,alt:text,'aria-label':text,'aria-valuetext':text,placeholder:text});
+    for(const [key,value] of Object.entries(props)){
+     if(locale==='en')checkEnglish(value,screen+'.'+key+' '+text);
+     else assert.equal(value,text);
+    }
+   }
+  }
+ }finally{setLanguage('zh');}
+});
+
+test('historical radio and replay lines use the selected language',async()=>{
+ for(const id of ['af447','sichuan','qf32','cx780']){
+  const script=JSON.parse(await readFile(new URL('../src/history/'+id+'/radio-script.json',import.meta.url),'utf8'));
+  for(const [key,{zh,en}] of Object.entries(script)){
+   const line={clip:id+'-'+key,text:zh};
+   checkEnglish(radioLineText(line,'en'),line.clip);
+   assert.equal(radioLineText(line,'en'),en,line.clip);
+   assert.equal(radioLineText(line,'zh'),zh);
+  }
+ }
+});
+
+test('airport, route, historical opening and emergency captions contain no untranslated lines',async()=>{
+ const {RADIO_PACKS}=await import('../src/comms/radio-packs.js');
+ const json=async name=>JSON.parse(await readFile(new URL('../src/'+name+'.json',import.meta.url),'utf8'));
+ const runway=await json('comms/runway-catalogue'),hk=await json('comms/hongkong-radio');
+ const packs={...RADIO_PACKS,us1549:await json('history/radio-script'),hongkong:hk.preparation};
+ for(const [id,pack] of Object.entries({...runway.scripts,...hk.scripts}))packs['rwy-'+id.toLowerCase()]=pack;
+ const opening=await json('history/opening-script');
+ packs['us1549'].zh.opening=opening.zh;
+ for(const [prefix,pack] of Object.entries(packs)){
+  for(const [event,lines] of Object.entries(pack.zh)){
+   for(const [i,[,text]] of lines.entries()){
+    const clip=prefix+'-'+event+'-'+i,line={clip,text};
+    checkEnglish(radioLineText(line,'en'),clip);
+    assert.equal(radioLineText(line,'zh'),text,clip);
+   }
+  }
+ }
+ for(const path of ['failure/script','history/rescue-script']){
+  for(const [key,line] of Object.entries(await json(path)))checkEnglish(t(line.zh,'en'),path+' '+key);
+ }
+});
+
+test('gameplay source literals and JSX text are covered even outside the original inventory',async()=>{
+ const {parse}=await import('@babel/parser');
+ const {readdir}=await import('node:fs/promises');
+ const root=new URL('../src/',import.meta.url);
+ const han=/\p{Script=Han}/u;
+ // The review tools are standalone authoring pages. Browser metadata has its
+ // own locale branches and is checked by the browser at startup and on reload.
+ for(const file of await readdir(root,{recursive:true})){
+  if(!/\.jsx?$/.test(file)||file==='i18n/index.js'||file.endsWith('review.js'))continue;
+  const source=await readFile(new URL(file,root),'utf8');
+  if(!han.test(source)&&!file.endsWith('.jsx'))continue;
+  function visit(node){
+   if(!node||typeof node!=='object')return;
+   if(node.type==='StringLiteral'||node.type==='JSXText'){
+    const text=node.value.trim();
+    if(han.test(text)||node.type==='JSXText')checkEnglish(t(text,'en'),file+':'+node.loc.start.line+' '+text.slice(0,60));
+   }
+   for(const [key,child] of Object.entries(node))if(key!=='loc')visit(child);
+  }
+  visit(parse(source,{sourceType:'module',plugins:['jsx']}).program);
+ }
 });

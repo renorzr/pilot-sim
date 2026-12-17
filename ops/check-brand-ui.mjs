@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {checkEnglishUI} from './check-english-ui.mjs';
 import {connect} from './cdp.mjs';
 
 const url=process.argv[2]||'http://127.0.0.1:18083/';
@@ -27,7 +28,7 @@ async function target(sel){
 async function click(sel){await target(sel);await b.click(sel);}
 async function language(en){
  if(await b.evaluate('document.documentElement.lang==="en"')!==en)await click('.language-switch');
- await b.waitFor('document.title.startsWith("'+(en?'Yunji':'云际')+'")');
+ await b.waitFor('document.title.startsWith("'+(en?'Cloudline':'云际')+'")');
 }
 async function mark(sel){
  await b.waitFor(read(sel)+'?.naturalWidth>0');
@@ -35,7 +36,11 @@ async function mark(sel){
  assert(rect.width>0&&rect.left>=0&&rect.top>=0&&await b.evaluate(rect.right+'<=innerWidth&&'+rect.bottom+'<=innerHeight'),sel);
 }
 async function menu(){
- await b.waitFor('document.activeElement.id==="levels-title"');
+ await language(false);
+ await language(true);
+ await b.send('Page.reload');
+ await b.waitFor('document.title.startsWith("Cloudline") && !!document.querySelector(".level-select") && document.activeElement.id==="levels-title"');
+ await checkEnglishUI(b,'saved English');
  await b.key('Tab','Tab');await b.key('Tab','Tab','keyUp');
  assert(await b.evaluate('document.activeElement.matches(".language-switch")'));
  for(const [width,height] of [[1280,800],[667,375],[375,812]]){
@@ -43,26 +48,43 @@ async function menu(){
   for(const en of [false,true]){
    await click('[data-stage-id=training]');
    await language(en);
+   if(en)await checkEnglishUI(b,'training');
    await mark('.levels-header .game-icon');
-   assert.equal(await b.evaluate(read('.game-name')+'.firstChild.textContent'),en?'Yunji':'云际');
+   assert.equal(await b.evaluate(read('.game-name')+'.firstChild.textContent'),en?'Cloudline':'云际');
    assert.match(await b.evaluate(read('.game-name small')+'.textContent'),/BEYOND THE CLOUDS/);
    await click('[data-stage-id=history]');
    assert.match(await b.evaluate(read('[data-level-id=history-us1549]')+'.textContent'),en?/US Airways/:/全美航空/);
+   if(en)await checkEnglishUI(b,'history');
    await click('[data-stage-id=airline]');
    if(width<=500)await wait('.stacked-map');
-   await mark('.airline-brand');
-   assert.equal(await b.evaluate(read('.airline-brand')+'.alt'),'云际航空 CLOUDLINE AIR');
+   const logo=en?'.airline-brand img':'.airline-brand';
+   await mark(logo);
+   if(en)await checkEnglishUI(b,'route planner');
+   assert.equal(await b.evaluate(read(logo)+'.alt'),en?'Cloudline Air':'云际航空 CLOUDLINE AIR');
    assert(!await b.evaluate('!!document.querySelector(".levels-header .game-icon")'));
-   assert.equal(await b.evaluate(read('[data-airline-livery] option:checked')+'.textContent'),'云际航空 CLOUDLINE AIR');
+   assert.equal(await b.evaluate(read('[data-airline-livery] option:checked')+'.textContent'),en?'Cloudline Air':'云际航空 CLOUDLINE AIR');
    for(const sel of ['.map-zoom','[data-practice-runway]','.swap-airports','[data-route-runway]','[data-airline-aircraft]','.enter-flight'])await target(sel);
    assert(await b.evaluate('document.querySelector(".level-select").scrollWidth<=document.querySelector(".level-select").clientWidth+1'));
    log(width,height,en?'en':'zh','menu and planner');
   }
  }
  await size(1280,800);
+ const model='[data-airline-aircraft]';
+ const tap=async key=>{await b.key(key,key);await b.key(key,key,'keyUp');};
+ const models=await b.evaluate('Array.from('+read(model)+'.options,o=>o.value)');
+ for(const id of [...models,'a320']){
+  await b.evaluate(read(model)+'.focus()');
+  await tap('Home');
+  for(let n=0;n<models.indexOf(id);n++)await tap('ArrowDown');
+  await b.waitFor(read(model)+'.value==='+JSON.stringify(id));
+  await checkEnglishUI(b,id+' liveries');
+  const name=await b.evaluate(read('[data-airline-livery] option[value^=yunji]')+'.textContent');
+  assert.match(name,/^Cloudline Air(?: · A330-342)?$/);
+ }
  await click('.swap-airports');
  await click('.enter-flight');
  await wait('.briefing-card');
+ await checkEnglishUI(b,'route briefing');
  log('flight briefing opened');
 }
 async function icons(){
@@ -79,6 +101,7 @@ async function icons(){
 async function flight(){
  await size(844,390);
  await click('[data-stage-id=training]');
+ await language(true);
  await click('[data-level-id=a380-landing]');
  await b.evaluate(`new Promise(resolve=>{
  const observer=new MutationObserver(()=>{
@@ -93,6 +116,11 @@ async function flight(){
  await wait('.briefing-card .primary-button:enabled');
  assert(b.events.some(e=>e.method==='Runtime.consoleAPICalled'&&e.params.args.map(a=>a.value).join(' ')==='brand-loading true true'));
  log('A380 ready, loading interlock observed');
+ await checkEnglishUI(b,'A380 briefing');
+ await click('.briefing-card .text-button');
+ await wait('.help-panel');
+ await checkEnglishUI(b,'help');
+ await click('.close-help');
  await size(390,844);
  await wait('.orientation-guard');
  assert(await b.evaluate('document.querySelector(".stage").inert'));
@@ -111,6 +139,7 @@ async function flight(){
   await size(width,height);
   for(const en of [false,true]){
    await language(en);
+   if(en)await checkEnglishUI(b,'training result');
    await b.evaluate(read('.level-result .game-icon')+'.scrollIntoView({block:"nearest"})');
    await mark('.level-result .game-icon');
    await target('.level-result .back-to-levels');

@@ -224,6 +224,8 @@ button svg { flex-shrink: 0; }
 /* Progressive training menu uses the existing cockpit's charcoal panels. */
 .level-select { position:absolute;z-index:8;inset:7% 5% 6%;padding:1.8cqw 2cqw;background:#101d29d1;border:1px solid #9cb7cc50;border-radius:1cqw;box-shadow:0 1.5cqw 6cqw #0007;backdrop-filter:blur(18px);display:flex;flex-direction:column;overflow:auto; }
 .levels-header { display:flex;justify-content:space-between;align-items:flex-start;gap:2cqw;margin-bottom:1.6cqw; }
+.airline-brand-en { display:flex;align-items:center;justify-content:flex-end;gap:.4em;font-size:clamp(14px,2.4vw,32px);font-weight:700;white-space:nowrap }
+.airline-brand-en img { width:1.8em;height:1.8em }
 .levels-header .airline-brand { width:min(40vw,420px);max-width:44%;height:auto;margin-left:auto;align-self:center;flex:none; }
 .levels-header h1 { font-size:2.6cqw;line-height:1.2;font-weight:550;margin:.4cqw 0 .65cqw;outline:0; }
 .levels-header h1 span { font-size:.95cqw;color:#97afbf;font-weight:400;margin-left:1.3cqw;vertical-align:middle; }

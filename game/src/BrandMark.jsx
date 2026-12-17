@@ -1,3 +1,4 @@
+import {useLanguage} from './i18n/hooks.js';
 import {siteUrl} from './urls.js';
 
 export function GameIcon(){
@@ -5,6 +6,10 @@ export function GameIcon(){
 }
 
 export function AirlineMark({dark=false}){
+ if(useLanguage()==='en')return <span className="airline-brand airline-brand-en">
+  <img src={siteUrl('assets/brand/cloudline_air_icon.svg')} alt="Cloudline Air"/>
+  <span aria-hidden="true">Cloudline Air</span>
+ </span>;
  const file=dark?'cloudline_air_horizontal_white.svg':'cloudline_air_horizontal.svg';
- return <img className="airline-brand" width="1120" height="180" src={siteUrl('assets/brand/'+file)} translate="no" alt="云际航空 CLOUDLINE AIR"/>;
+ return <img className="airline-brand" width="1120" height="180" src={siteUrl('assets/brand/'+file)} alt="云际航空 CLOUDLINE AIR"/>;
 }

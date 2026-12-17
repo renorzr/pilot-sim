@@ -93,7 +93,20 @@ export function App(){
   const[cabinScale,setCabinScale]=useState(()=>{try{const v=localStorageSafe()?.getItem('pilot-sim.cabin-motion');if(v!==null&&v!==undefined&&[0,.35,1].includes(Number(v)))return Number(v);}catch{}return window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:1;}),cabinScaleRef=useRef(cabinScale),cockpitRig=useRef(null),lastMotion=useRef(null);
   function cycleCabin(){if(cruise.current?.active)return;const next=cabinScale===1?.35:cabinScale===.35?0:1;cabinScaleRef.current=next;setCabinScale(next);try{localStorageSafe()?.setItem('pilot-sim.cabin-motion',String(next));}catch{}}
   const publish=useCallback(()=>setState({...flight.current}),[]);
-  useEffect(()=>{setRadioLanguage(flight.current,language);if(presentation.current?.visual)setRadioLanguage(presentation.current.visual,language);const rescue=cx780Stop.current??presentation.current;if(switchRescueLanguage(rescue,language,sound.current?.rescuePlaybackState()))sound.current?.prepareRescue(rescue);if(switchFailureLanguage(failure.current,language,sound.current?.failurePlaybackState())){sound.current?.prepareFailure(failure.current);setFailureState(failureStatus(failure.current));}publish();},[language,publish]);
+  useEffect(()=>{
+    setRadioLanguage(flight.current,language);
+    if(presentation.current?.visual)setRadioLanguage(presentation.current.visual,language);
+    const rescue=cx780Stop.current??presentation.current;
+    if(switchRescueLanguage(rescue,language,sound.current?.rescuePlaybackState())){
+      sound.current?.prepareRescue(rescue);
+      if(rescue.kind==='cx780-stop')setCx780Caption(rescueLine(rescue));
+    }
+    if(switchFailureLanguage(failure.current,language,sound.current?.failurePlaybackState())){
+      sound.current?.prepareFailure(failure.current);
+      setFailureState(failureStatus(failure.current));
+    }
+    publish();
+  },[language,publish]);
   useEffect(()=>{preloadAf447Speech(flight.current);preloadHistoricalSpeech(flight.current);preloadQf32Speech(flight.current);preloadSichuanSpeech(flight.current);},[state.levelId,language]);
   useEffect(()=>{preloadRescueAudio(flight.current);},[state.levelId,language]);
   useEffect(()=>{preloadFailureAudio(flight.current);},[state.levelId,language]);

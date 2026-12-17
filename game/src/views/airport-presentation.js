@@ -1,3 +1,4 @@
+import {holdHistoricalRadio} from '../comms/radio.js';
 import {advanceFlight}from'../flight.js';
 import {isRealAirport}from '../airports/registry.js';
 import {airportIntro}from '../missions/ground.js';
@@ -14,6 +15,10 @@ export function createAirportPresentation(flight){
  return isRealAirport(flight)&&flight.mode==='landing'&&!flight.airline?{active:true,elapsed:0,duration:AIRPORT_PRESENTATION_SECONDS}:null;
 }
 export function advanceAirportPresentation(presentation,dt,playing=true,options={}){
+ // Opening sequences advance the visual flight outside the normal live loop.
+ if(playing&&presentation?.active&&presentation.kind?.endsWith('-intro')&&presentation.visual&&options.radioMedia){
+  holdHistoricalRadio(presentation.visual,options.radioMedia,Math.min(.5,dt),options.now);
+ }
  if(['qf32-intro','sichuan-intro'].includes(presentation?.kind)){const p=presentation;if(!p.active)return false;if(!playing)return true;const step=Math.max(0,Math.min(dt,.5,p.duration-p.elapsed));p.elapsed+=step;p.accumulator+=step;while(p.accumulator>=.01-1e-9){p.accumulator-=.01;advanceFlight(p.visual,{},.01);options.onStep?.(p.visual);}p.struck=p.visual.qf32?.triggered??p.visual.sichuan?.cracked;if(p.elapsed>=p.duration-1e-9)p.active=false;return true;}
  if(presentation?.kind?.startsWith('history-'))return advanceHistoricalPresentation(presentation,dt,playing,options);
  if(!presentation?.active)return false;

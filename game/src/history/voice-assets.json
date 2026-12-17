@@ -1,5 +1,5 @@
 {
-  "version": "5fc599b31f34c95264a1",
+  "version": "ff6b9f7570580c4b3a32",
   "cast": {
     "en": {
       "pilot": [
@@ -40,16 +40,18 @@
     "zh": {
       "xiaoxiao": {
         "us1549-mayday-0": {
-          "duration": 5.784,
-          "bytes": 34941,
-          "sha256": "ed8c6d71b35f96ba7568c43316575c0c6038dbba350bbd04f52998e8dc812780",
-          "path": "assets/radio/us1549/zh/xiaoxiao/us1549-mayday-0-ed8c6d71b35f96ba.mp3",
+          "duration": 5.76,
+          "bytes": 34797,
+          "sha256": "4d177b7dacbbbc8384866f97f57498d471bc8d89157d8514ea75189033355fcf",
+          "path": "assets/radio/us1549/zh/xiaoxiao/us1549-mayday-0-4d177b7dacbbbc83.mp3",
           "text": "MAYDAY, MAYDAY, MAYDAY. Cactus 1549，遭遇鸟击，双发失去推力。",
           "role": "pilot",
           "channel": "vhf",
           "provider": "edge-tts",
           "referenceId": "zh-CN-XiaoxiaoNeural",
-          "spokenText": "MAYDAY, MAYDAY, MAYDAY. Cactus 一五四九，遭遇鸟击，双发失去推力。"
+          "spokenText": "MAYDAY, MAYDAY, MAYDAY. Cactus 幺五四九，遭遇鸟击，双发失去推力。",
+          "synthesisText": "MAYDAY, MAYDAY, MAYDAY. Cactus 幺五四九，遭遇鸟击，双发失去推力。",
+          "fingerprint": "714ce8d98ed077eee67fc4a508bc398a097a7af3bbb877672d5bab0006e9cc62"
         },
         "us1549-bird-0": {
           "duration": 3.864,
@@ -98,14 +100,16 @@
         "us1549-lga-0": {
           "duration": 5.256,
           "bytes": 31773,
-          "sha256": "9af575ded6a9c850ba78b620212bd3ac56a34edc614ccafa8c6b4786c07415bb",
-          "path": "assets/radio/us1549/zh/xiaoxiao/us1549-lga-0-9af575ded6a9c850.mp3",
+          "sha256": "d2d5455716b1a4d24df9ff3b04ff4196accdc2d2ea5b6ef9bb1dd278321c2292",
+          "path": "assets/radio/us1549/zh/xiaoxiao/us1549-lga-0-d2d5455716b1a4d2.mp3",
           "text": "Cactus 1549，拉瓜迪亚可提供紧急返场跑道。报告意图。",
           "role": "tower",
           "channel": "vhf",
           "provider": "edge-tts",
           "referenceId": "zh-CN-XiaoxiaoNeural",
-          "spokenText": "Cactus 一五四九，拉瓜迪亚可提供紧急返场跑道。报告意图。"
+          "spokenText": "Cactus 幺五四九，拉瓜迪亚可提供紧急返场跑道。报告意图。",
+          "synthesisText": "Cactus 幺五四九，拉瓜迪亚可提供紧急返场跑道。报告意图。",
+          "fingerprint": "2481a3aa1b0d5c5671292192a58daf74850ecb465ed2d6a9d8dce5739d0cfb59"
         },
         "us1549-left-1": {
           "duration": 2.448,
@@ -218,16 +222,18 @@
           "referenceId": "zh-CN-XiaoxiaoNeural"
         },
         "us1549-alternatives-0": {
-          "duration": 4.44,
-          "bytes": 26877,
-          "sha256": "0ddba6b3060321ad70b2767f19c9e89e161ced9dbed7eaecf64b53443a89fa6d",
-          "path": "assets/radio/us1549/zh/xiaoxiao/us1549-alternatives-0-0ddba6b3060321ad.mp3",
+          "duration": 4.416,
+          "bytes": 26733,
+          "sha256": "68f79244295be1a6d9ea0f4580efcf59f92c91b9a8cf4df1cc6238069c7f3862",
+          "path": "assets/radio/us1549/zh/xiaoxiao/us1549-alternatives-0-68f79244295be1a6.mp3",
           "text": "Cactus 1549，也可评估泰特伯勒。报告意图。",
           "role": "tower",
           "channel": "vhf",
           "provider": "edge-tts",
           "referenceId": "zh-CN-XiaoxiaoNeural",
-          "spokenText": "Cactus 一五四九，也可评估泰特伯勒。报告意图。"
+          "spokenText": "Cactus 幺五四九，也可评估泰特伯勒。报告意图。",
+          "synthesisText": "Cactus 幺五四九，也可评估泰特伯勒。报告意图。",
+          "fingerprint": "8006918c1d1384841979eb3c9216bc74b6fb65987db4400a1396f66c13b07801"
         },
         "us1549-river-1": {
           "duration": 2.496,
@@ -329,16 +335,18 @@
           "referenceId": "zh-CN-XiaoxiaoNeural"
         },
         "us1549-hudson-0": {
-          "duration": 3.432,
-          "bytes": 20829,
-          "sha256": "d71199ebab611e1e0828280e978733b3c27f9923476a52b346c51172b21255aa",
-          "path": "assets/radio/us1549/zh/xiaoxiao/us1549-hudson-0-d71199ebab611e1e.mp3",
+          "duration": 3.408,
+          "bytes": 20685,
+          "sha256": "f4a6e1ffdbdf864b06b188f64e89ff355d9b73480886a0c17c3170eb39d83991",
+          "path": "assets/radio/us1549/zh/xiaoxiao/us1549-hudson-0-f4a6e1ffdbdf864b.mp3",
           "text": "Cactus 1549，准备在哈德逊河迫降。",
           "role": "pilot",
           "channel": "vhf",
           "provider": "edge-tts",
           "referenceId": "zh-CN-XiaoxiaoNeural",
-          "spokenText": "Cactus 一五四九，准备在哈德逊河迫降。"
+          "spokenText": "Cactus 幺五四九，准备在哈德逊河迫降。",
+          "synthesisText": "Cactus 幺五四九，准备在哈德逊河迫降。",
+          "fingerprint": "cc15f933baa97ba69e446378685d9c1be1b6a285a99143497e8bf75e86c30454"
         },
         "us1549-hudson-1": {
           "duration": 2.592,
@@ -365,14 +373,16 @@
         "us1549-hudson-unable-0": {
           "duration": 4.584,
           "bytes": 27741,
-          "sha256": "dc67a7fa68d83078d7a2a4f77a976b63404c0021b7df3f0e9ef83145523e7639",
-          "path": "assets/radio/us1549/zh/xiaoxiao/us1549-hudson-unable-0-dc67a7fa68d83078.mp3",
+          "sha256": "dc56ded2c5b5e2d4da346a7d380f3514f8efef69a1a0477a6d6117d9e940ffec",
+          "path": "assets/radio/us1549/zh/xiaoxiao/us1549-hudson-unable-0-dc56ded2c5b5e2d4.mp3",
           "text": "Cactus 1549，无法返回。准备在哈德逊河迫降。",
           "role": "pilot",
           "channel": "vhf",
           "provider": "edge-tts",
           "referenceId": "zh-CN-XiaoxiaoNeural",
-          "spokenText": "Cactus 一五四九，无法返回。准备在哈德逊河迫降。"
+          "spokenText": "Cactus 幺五四九，无法返回。准备在哈德逊河迫降。",
+          "synthesisText": "Cactus 幺五四九，无法返回。准备在哈德逊河迫降。",
+          "fingerprint": "525242dd034fc8a3ba197a2ba6f34e7568c780dd15d9ec6acd4dd61b41a5cfba"
         },
         "us1549-early-0": {
           "duration": 2.304,
@@ -575,16 +585,18 @@
           "referenceId": "41aafb356afe4d46925ab37fbb588c79"
         },
         "us1549-mayday-0": {
-          "duration": 5.184,
-          "bytes": 31341,
-          "sha256": "75d85e20ca2766aa78444b146a1559d8b9db7631db96f1914d906b4ce20842ff",
-          "path": "assets/radio/us1549/zh/e/us1549-mayday-0-75d85e20ca2766aa.mp3",
+          "duration": 4.392,
+          "bytes": 26589,
+          "sha256": "bfebb28bcd614f0a13f68c871e42dd46e928ccfdadb855821ce0bc3616338430",
+          "path": "assets/radio/us1549/zh/e/us1549-mayday-0-bfebb28bcd614f0a.mp3",
           "text": "MAYDAY, MAYDAY, MAYDAY. Cactus 1549，遭遇鸟击，双发失去推力。",
           "role": "pilot",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
           "referenceId": "41aafb356afe4d46925ab37fbb588c79",
-          "spokenText": "MAYDAY, MAYDAY, MAYDAY. Cactus 一五四九，遭遇鸟击，双发失去推力。"
+          "spokenText": "MAYDAY, MAYDAY, MAYDAY. Cactus 幺五四九，遭遇鸟击，双发失去推力。",
+          "synthesisText": "MAYDAY, MAYDAY, MAYDAY. Cactus 幺五四九，遭遇鸟击，双发失去推力。",
+          "fingerprint": "9c4f4494eb89ae2518c82702c14a39cd097bf9e7ce36cf54330a312ee527fac5"
         },
         "us1549-power-0": {
           "duration": 2.448,
@@ -609,16 +621,18 @@
           "referenceId": "41aafb356afe4d46925ab37fbb588c79"
         },
         "us1549-lga-0": {
-          "duration": 4.512,
-          "bytes": 27309,
-          "sha256": "2ec71042ac6d32eaff5b44afff4014bf6e4fe0ebd72515174e0de7c8bb0c1b04",
-          "path": "assets/radio/us1549/zh/e/us1549-lga-0-2ec71042ac6d32ea.mp3",
+          "duration": 4.632,
+          "bytes": 28029,
+          "sha256": "3095fa99580c2dea2dbb2e66c018d38789e2b08aa110bb5dcb7ee4c0bca7173a",
+          "path": "assets/radio/us1549/zh/e/us1549-lga-0-3095fa99580c2dea.mp3",
           "text": "Cactus 1549，拉瓜迪亚可提供紧急返场跑道。报告意图。",
           "role": "tower",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
           "referenceId": "41aafb356afe4d46925ab37fbb588c79",
-          "spokenText": "Cactus 一五四九，拉瓜迪亚可提供紧急返场跑道。报告意图。"
+          "spokenText": "Cactus 幺五四九，拉瓜迪亚可提供紧急返场跑道。报告意图。",
+          "synthesisText": "Cactus 幺五四九，拉瓜迪亚可提供紧急返场跑道。报告意图。",
+          "fingerprint": "c36863ef102238640ae8a839513e6bf2a96b193a140019f0d07d7c0e6e545d98"
         },
         "us1549-left-0": {
           "duration": 2.544,
@@ -742,16 +756,18 @@
           "referenceId": "41aafb356afe4d46925ab37fbb588c79"
         },
         "us1549-alternatives-0": {
-          "duration": 4.152,
-          "bytes": 25149,
-          "sha256": "16cb633793ac061d8bd84ab120b41bb850aa531eb666cdb1204fa79869011fe1",
-          "path": "assets/radio/us1549/zh/e/us1549-alternatives-0-16cb633793ac061d.mp3",
+          "duration": 3.84,
+          "bytes": 23277,
+          "sha256": "baf32a74625d0348e7e6a9de76b7db2dc8a5be10c11da169f6a26c8201e63ab8",
+          "path": "assets/radio/us1549/zh/e/us1549-alternatives-0-baf32a74625d0348.mp3",
           "text": "Cactus 1549，也可评估泰特伯勒。报告意图。",
           "role": "tower",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
           "referenceId": "41aafb356afe4d46925ab37fbb588c79",
-          "spokenText": "Cactus 一五四九，也可评估泰特伯勒。报告意图。"
+          "spokenText": "Cactus 幺五四九，也可评估泰特伯勒。报告意图。",
+          "synthesisText": "Cactus 幺五四九，也可评估泰特伯勒。报告意图。",
+          "fingerprint": "e4ade522ec566530e6abe1f5094a097293dd29af56760cb69057ba1106db863b"
         },
         "us1549-river-0": {
           "duration": 3.096,
@@ -855,14 +871,16 @@
         "us1549-hudson-0": {
           "duration": 2.664,
           "bytes": 16221,
-          "sha256": "c1fa774652899dc2063107e027655baad798c7e9526f7973944663ba7c2c0e92",
-          "path": "assets/radio/us1549/zh/e/us1549-hudson-0-c1fa774652899dc2.mp3",
+          "sha256": "ed1a0887d589fd7dc54c7cec82c798ea65ed65152250a1b8024572e1bab2932f",
+          "path": "assets/radio/us1549/zh/e/us1549-hudson-0-ed1a0887d589fd7d.mp3",
           "text": "Cactus 1549，准备在哈德逊河迫降。",
           "role": "pilot",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
           "referenceId": "41aafb356afe4d46925ab37fbb588c79",
-          "spokenText": "Cactus 一五四九，准备在哈德逊河迫降。"
+          "spokenText": "Cactus 幺五四九，准备在哈德逊河迫降。",
+          "synthesisText": "Cactus 幺五四九，准备在哈德逊河迫降。",
+          "fingerprint": "77cee19064fd7b8275283c4c29793896509b28fad13d0014c1b73ac2287d7c0d"
         },
         "us1549-hudson-1": {
           "duration": 1.944,
@@ -876,16 +894,18 @@
           "referenceId": "41aafb356afe4d46925ab37fbb588c79"
         },
         "us1549-hudson-unable-0": {
-          "duration": 3.864,
-          "bytes": 23421,
-          "sha256": "ab10d45316611f1723ac61e8e2a6fa9e94520ab7df7244f84d6f5bf0f8e084d3",
-          "path": "assets/radio/us1549/zh/e/us1549-hudson-unable-0-ab10d45316611f17.mp3",
+          "duration": 3.744,
+          "bytes": 22701,
+          "sha256": "914dbf590846c14a8ab7e16ad6ca45b4dfe7fdce23cd65e0a2dbc26e73dae237",
+          "path": "assets/radio/us1549/zh/e/us1549-hudson-unable-0-914dbf590846c14a.mp3",
           "text": "Cactus 1549，无法返回。准备在哈德逊河迫降。",
           "role": "pilot",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
           "referenceId": "41aafb356afe4d46925ab37fbb588c79",
-          "spokenText": "Cactus 一五四九，无法返回。准备在哈德逊河迫降。"
+          "spokenText": "Cactus 幺五四九，无法返回。准备在哈德逊河迫降。",
+          "synthesisText": "Cactus 幺五四九，无法返回。准备在哈德逊河迫降。",
+          "fingerprint": "9ccd8023596fd5fadf68850ec66349ae1a55e23db1e259db3772d74247c61b79"
         },
         "us1549-hudson-unable-1": {
           "duration": 1.944,
@@ -1107,16 +1127,18 @@
           }
         },
         "us1549-mayday-0": {
-          "duration": 6.768,
-          "bytes": 40845,
-          "sha256": "a305d93f3ad0a267fda3f67a3d06b1ea3e910035b3c80089bcdddea96bd86457",
-          "path": "assets/radio/us1549/zh/g/us1549-mayday-0-a305d93f3ad0a267.mp3",
+          "duration": 5.832,
+          "bytes": 35229,
+          "sha256": "dc00dba1da997d20e9d3ff1d0f19b1db0eea7af198ee20814771b7b6d90e6d02",
+          "path": "assets/radio/us1549/zh/g/us1549-mayday-0-dc00dba1da997d20.mp3",
           "text": "MAYDAY, MAYDAY, MAYDAY. Cactus 1549，遭遇鸟击，双发失去推力。",
           "role": "pilot",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
           "referenceId": "0a86f2f473514783a93b37dad673613e",
-          "spokenText": "MAYDAY, MAYDAY, MAYDAY. Cactus 一五四九，遭遇鸟击，双发失去推力。"
+          "spokenText": "MAYDAY, MAYDAY, MAYDAY. Cactus 幺五四九，遭遇鸟击，双发失去推力。",
+          "synthesisText": "MAYDAY, MAYDAY, MAYDAY. Cactus 幺五四九，遭遇鸟击，双发失去推力。",
+          "fingerprint": "4f160bd5fc655dc64f777243c595b7388d05f9b48f711e2b1b1d8744e7803788"
         },
         "us1549-power-0": {
           "duration": 2.976,
@@ -1157,16 +1179,18 @@
           }
         },
         "us1549-lga-0": {
-          "duration": 6.168,
-          "bytes": 37245,
-          "sha256": "b5b04166fbb6973c989487247e48ae72deb9aa9b10d6acd98610108a9ee8c9af",
-          "path": "assets/radio/us1549/zh/g/us1549-lga-0-b5b04166fbb6973c.mp3",
+          "duration": 5.64,
+          "bytes": 34077,
+          "sha256": "4b754790831155c3ab14b5d6ae5d011b59f84c2abfc10fc75b25541eb088a290",
+          "path": "assets/radio/us1549/zh/g/us1549-lga-0-4b754790831155c3.mp3",
           "text": "Cactus 1549，拉瓜迪亚可提供紧急返场跑道。报告意图。",
           "role": "tower",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
           "referenceId": "0a86f2f473514783a93b37dad673613e",
-          "spokenText": "Cactus 一五四九，拉瓜迪亚可提供紧急返场跑道。报告意图。"
+          "spokenText": "Cactus 幺五四九，拉瓜迪亚可提供紧急返场跑道。报告意图。",
+          "synthesisText": "Cactus 幺五四九，拉瓜迪亚可提供紧急返场跑道。报告意图。",
+          "fingerprint": "10c4bb44bc2ef636d47e6c11c626266b216eb0d359716cbf399bfb5521922157"
         },
         "us1549-left-0": {
           "duration": 3.336,
@@ -1346,16 +1370,18 @@
           }
         },
         "us1549-alternatives-0": {
-          "duration": 4.584,
-          "bytes": 27741,
-          "sha256": "fff89f2ff117190de96f46402a69f5927a49d7aa0d347a7ab3bbdf394c4d5154",
-          "path": "assets/radio/us1549/zh/g/us1549-alternatives-0-fff89f2ff117190d.mp3",
+          "duration": 3.864,
+          "bytes": 23421,
+          "sha256": "09a61ebae5dac0d11961c87aad03fc64608891302c1d21f955936dd5d05f1fd4",
+          "path": "assets/radio/us1549/zh/g/us1549-alternatives-0-09a61ebae5dac0d1.mp3",
           "text": "Cactus 1549，也可评估泰特伯勒。报告意图。",
           "role": "tower",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
           "referenceId": "0a86f2f473514783a93b37dad673613e",
-          "spokenText": "Cactus 一五四九，也可评估泰特伯勒。报告意图。"
+          "spokenText": "Cactus 幺五四九，也可评估泰特伯勒。报告意图。",
+          "synthesisText": "Cactus 幺五四九，也可评估泰特伯勒。报告意图。",
+          "fingerprint": "ddaaa27029f1b7fde152d878be5fe7437d8908b836fe2b86dabf45355c045b43"
         },
         "us1549-river-0": {
           "duration": 3.936,
@@ -1497,16 +1523,18 @@
           }
         },
         "us1549-hudson-0": {
-          "duration": 3.384,
-          "bytes": 20541,
-          "sha256": "eefb9287c238e07f1d2da093155ea595e3b5ef489c39adec023b24a3fd9feed9",
-          "path": "assets/radio/us1549/zh/g/us1549-hudson-0-eefb9287c238e07f.mp3",
+          "duration": 4.152,
+          "bytes": 25149,
+          "sha256": "e18de2309ef211bd5f9f6a52ef0be00348c5e477ee6456f4d22f0f5e59a730e4",
+          "path": "assets/radio/us1549/zh/g/us1549-hudson-0-e18de2309ef211bd.mp3",
           "text": "Cactus 1549，准备在哈德逊河迫降。",
           "role": "pilot",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
           "referenceId": "0a86f2f473514783a93b37dad673613e",
-          "spokenText": "Cactus 一五四九，准备在哈德逊河迫降。"
+          "spokenText": "Cactus 幺五四九，准备在哈德逊河迫降。",
+          "synthesisText": "Cactus 幺五四九，准备在哈德逊河迫降。",
+          "fingerprint": "b40df35910a31ecf7c47e1dbc4eda6a256cbac2d7509f8663cceedfdc14ce91e"
         },
         "us1549-hudson-1": {
           "duration": 2.304,
@@ -1520,16 +1548,18 @@
           "referenceId": "0a86f2f473514783a93b37dad673613e"
         },
         "us1549-hudson-unable-0": {
-          "duration": 4.152,
-          "bytes": 25149,
-          "sha256": "2a097d737aed9ab34c28e093819b1cb89f691a0a613562a0d84cec43d3d56742",
-          "path": "assets/radio/us1549/zh/g/us1549-hudson-unable-0-2a097d737aed9ab3.mp3",
+          "duration": 5.136,
+          "bytes": 31053,
+          "sha256": "7971f23085986eee24706d5fc67cc28415005dace1625e1f715cce9b7831a364",
+          "path": "assets/radio/us1549/zh/g/us1549-hudson-unable-0-7971f23085986eee.mp3",
           "text": "Cactus 1549，无法返回。准备在哈德逊河迫降。",
           "role": "pilot",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
           "referenceId": "0a86f2f473514783a93b37dad673613e",
-          "spokenText": "Cactus 一五四九，无法返回。准备在哈德逊河迫降。"
+          "spokenText": "Cactus 幺五四九，无法返回。准备在哈德逊河迫降。",
+          "synthesisText": "Cactus 幺五四九，无法返回。准备在哈德逊河迫降。",
+          "fingerprint": "cfc70df9cc944eb48b1b9679d16d604457e9d8dca3764e81084fbc1d8e30f5df"
         },
         "us1549-hudson-unable-1": {
           "duration": 2.304,
@@ -1847,16 +1877,18 @@
           "referenceId": "09f2e5951ea543319af82e7d2219a92c"
         },
         "us1549-mayday-0": {
-          "duration": 6.528,
-          "bytes": 39405,
-          "sha256": "ccaedfde244285a1546a43226ee14a31040db09c773dac63ef76667013d3ea48",
-          "path": "assets/radio/us1549/zh/h/us1549-mayday-0-ccaedfde244285a1.mp3",
+          "duration": 5.64,
+          "bytes": 34077,
+          "sha256": "74647acbbb85ff4befdd745d0bee07b9a533bf11fed05497fc160af68d4f73d5",
+          "path": "assets/radio/us1549/zh/h/us1549-mayday-0-74647acbbb85ff4b.mp3",
           "text": "MAYDAY, MAYDAY, MAYDAY. Cactus 1549，遭遇鸟击，双发失去推力。",
           "role": "pilot",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
           "referenceId": "09f2e5951ea543319af82e7d2219a92c",
-          "spokenText": "MAYDAY, MAYDAY, MAYDAY. Cactus 一五四九，遭遇鸟击，双发失去推力。"
+          "spokenText": "MAYDAY, MAYDAY, MAYDAY. Cactus 幺五四九，遭遇鸟击，双发失去推力。",
+          "synthesisText": "MAYDAY, MAYDAY, MAYDAY. Cactus 幺五四九，遭遇鸟击，双发失去推力。",
+          "fingerprint": "05cdd0bd0e2b3eb6e141142d4d823d1cc86d656cec522ad5422c0e0d5806c52a"
         },
         "us1549-power-0": {
           "duration": 3.504,
@@ -1881,16 +1913,18 @@
           "referenceId": "09f2e5951ea543319af82e7d2219a92c"
         },
         "us1549-lga-0": {
-          "duration": 5.28,
-          "bytes": 31917,
-          "sha256": "4ce1f8e2ae67021c51aec4274b87b77de89f413a89d7f6db5883e5bee43b8d2d",
-          "path": "assets/radio/us1549/zh/h/us1549-lga-0-4ce1f8e2ae67021c.mp3",
+          "duration": 5.64,
+          "bytes": 34077,
+          "sha256": "cabff1d28d1f11c5231a0a9df556c1e1e3b0ee16ad19ae575e4b017ec59061ef",
+          "path": "assets/radio/us1549/zh/h/us1549-lga-0-cabff1d28d1f11c5.mp3",
           "text": "Cactus 1549，拉瓜迪亚可提供紧急返场跑道。报告意图。",
           "role": "tower",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
           "referenceId": "09f2e5951ea543319af82e7d2219a92c",
-          "spokenText": "Cactus 一五四九，拉瓜迪亚可提供紧急返场跑道。报告意图。"
+          "spokenText": "Cactus 幺五四九，拉瓜迪亚可提供紧急返场跑道。报告意图。",
+          "synthesisText": "Cactus 幺五四九，拉瓜迪亚可提供紧急返场跑道。报告意图。",
+          "fingerprint": "3521b51ec0db22987fcc96484a0d11ad7f6f06b6c70c3eaf6684e6ebefb3d1bf"
         },
         "us1549-left-0": {
           "duration": 2.736,
@@ -2014,16 +2048,18 @@
           "referenceId": "09f2e5951ea543319af82e7d2219a92c"
         },
         "us1549-alternatives-0": {
-          "duration": 4.392,
-          "bytes": 26589,
-          "sha256": "0a2481658baa9daa50687625e12489d267c3307a7a5a6dc2c2965fb1aa93e0f3",
-          "path": "assets/radio/us1549/zh/h/us1549-alternatives-0-0a2481658baa9daa.mp3",
+          "duration": 4.68,
+          "bytes": 28317,
+          "sha256": "1a2d306b0cc918679d783ee086d26f4d8c7d5bd50781967186ca9f25558784cf",
+          "path": "assets/radio/us1549/zh/h/us1549-alternatives-0-1a2d306b0cc91867.mp3",
           "text": "Cactus 1549，也可评估泰特伯勒。报告意图。",
           "role": "tower",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
           "referenceId": "09f2e5951ea543319af82e7d2219a92c",
-          "spokenText": "Cactus 一五四九，也可评估泰特伯勒。报告意图。"
+          "spokenText": "Cactus 幺五四九，也可评估泰特伯勒。报告意图。",
+          "synthesisText": "Cactus 幺五四九，也可评估泰特伯勒。报告意图。",
+          "fingerprint": "3c541f7aa080ccf67af89d5086f7dd25e628a8ac36d02c4cdd9d736dda85be79"
         },
         "us1549-river-0": {
           "duration": 3.552,
@@ -2125,16 +2161,18 @@
           "referenceId": "09f2e5951ea543319af82e7d2219a92c"
         },
         "us1549-hudson-0": {
-          "duration": 3.048,
-          "bytes": 18525,
-          "sha256": "70ba945b4fba8e409b15d5de59eacb9c882d71ad8b4f048f8884879051707cf4",
-          "path": "assets/radio/us1549/zh/h/us1549-hudson-0-70ba945b4fba8e40.mp3",
+          "duration": 3.384,
+          "bytes": 20541,
+          "sha256": "aaf572bdca6279b17d76539f514a77517ec95fb9557d2c84ce07942eef6581c7",
+          "path": "assets/radio/us1549/zh/h/us1549-hudson-0-aaf572bdca6279b1.mp3",
           "text": "Cactus 1549，准备在哈德逊河迫降。",
           "role": "pilot",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
           "referenceId": "09f2e5951ea543319af82e7d2219a92c",
-          "spokenText": "Cactus 一五四九，准备在哈德逊河迫降。"
+          "spokenText": "Cactus 幺五四九，准备在哈德逊河迫降。",
+          "synthesisText": "Cactus 幺五四九，准备在哈德逊河迫降。",
+          "fingerprint": "cad103d12c3d06cfeb18e7bd602c9f2253522832ffc5ddab19b3ae62aaedf01a"
         },
         "us1549-hudson-1": {
           "duration": 2.616,
@@ -2148,16 +2186,18 @@
           "referenceId": "09f2e5951ea543319af82e7d2219a92c"
         },
         "us1549-hudson-unable-0": {
-          "duration": 4.992,
-          "bytes": 30189,
-          "sha256": "a6e59cc79d07c4d5559bee44475df802ad4065ca13a0a22558d4c86ead430fe2",
-          "path": "assets/radio/us1549/zh/h/us1549-hudson-unable-0-a6e59cc79d07c4d5.mp3",
+          "duration": 4.824,
+          "bytes": 29181,
+          "sha256": "97a25d346f1f1209edbe79cb346d6d070e667d801b9ab28213eaabc9b61d6d83",
+          "path": "assets/radio/us1549/zh/h/us1549-hudson-unable-0-97a25d346f1f1209.mp3",
           "text": "Cactus 1549，无法返回。准备在哈德逊河迫降。",
           "role": "pilot",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
           "referenceId": "09f2e5951ea543319af82e7d2219a92c",
-          "spokenText": "Cactus 一五四九，无法返回。准备在哈德逊河迫降。"
+          "spokenText": "Cactus 幺五四九，无法返回。准备在哈德逊河迫降。",
+          "synthesisText": "Cactus 幺五四九，无法返回。准备在哈德逊河迫降。",
+          "fingerprint": "704b680ec91ee74c905dd87f0576b84c14699063c24d8e3713e6d98671c1326f"
         },
         "us1549-hudson-unable-1": {
           "duration": 2.616,
@@ -2371,16 +2411,18 @@
           "referenceId": "048222d36be842f199ec8ac71993dce4"
         },
         "us1549-mayday-0": {
-          "duration": 6.912,
-          "bytes": 41709,
-          "sha256": "fc4e2c75888f3377d081ef0512df909ec705cf53baba5a707e034d31b61b12b2",
-          "path": "assets/radio/us1549/zh/j/us1549-mayday-0-fc4e2c75888f3377.mp3",
+          "duration": 8.16,
+          "bytes": 49197,
+          "sha256": "61e52ca1f08876de8c83d87f82f1a9253f0be1a219ec32f8cdc28376443f399f",
+          "path": "assets/radio/us1549/zh/j/us1549-mayday-0-61e52ca1f08876de.mp3",
           "text": "MAYDAY, MAYDAY, MAYDAY. Cactus 1549，遭遇鸟击，双发失去推力。",
           "role": "pilot",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
           "referenceId": "048222d36be842f199ec8ac71993dce4",
-          "spokenText": "MAYDAY, MAYDAY, MAYDAY. Cactus 一五四九，遭遇鸟击，双发失去推力。"
+          "spokenText": "MAYDAY, MAYDAY, MAYDAY. Cactus 幺五四九，遭遇鸟击，双发失去推力。",
+          "synthesisText": "MAYDAY, MAYDAY, MAYDAY. Cactus 幺五四九，遭遇鸟击，双发失去推力。",
+          "fingerprint": "4ea30df7843cd1bf3561a79240df5b285b7d589f7f50700956ad9a8fbee2099e"
         },
         "us1549-power-0": {
           "duration": 3.504,
@@ -2405,16 +2447,18 @@
           "referenceId": "048222d36be842f199ec8ac71993dce4"
         },
         "us1549-lga-0": {
-          "duration": 5.784,
-          "bytes": 34941,
-          "sha256": "9c90edadef1c4b4baefe05d6820727de125ef6390298c8dddc2e3d570cb5db9e",
-          "path": "assets/radio/us1549/zh/j/us1549-lga-0-9c90edadef1c4b4b.mp3",
+          "duration": 5.928,
+          "bytes": 35805,
+          "sha256": "4675de72ac7e0874dbf98dc4b23665deecfb58062223d99175ffe53564837f7d",
+          "path": "assets/radio/us1549/zh/j/us1549-lga-0-4675de72ac7e0874.mp3",
           "text": "Cactus 1549，拉瓜迪亚可提供紧急返场跑道。报告意图。",
           "role": "tower",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
           "referenceId": "048222d36be842f199ec8ac71993dce4",
-          "spokenText": "Cactus 一五四九，拉瓜迪亚可提供紧急返场跑道。报告意图。"
+          "spokenText": "Cactus 幺五四九，拉瓜迪亚可提供紧急返场跑道。报告意图。",
+          "synthesisText": "Cactus 幺五四九，拉瓜迪亚可提供紧急返场跑道。报告意图。",
+          "fingerprint": "db515dedeb28e73cc7ddd7d5e7f7128bafe158222373f63320a6b8d5006a0be3"
         },
         "us1549-left-0": {
           "duration": 3.504,
@@ -2538,16 +2582,18 @@
           "referenceId": "048222d36be842f199ec8ac71993dce4"
         },
         "us1549-alternatives-0": {
-          "duration": 4.992,
-          "bytes": 30189,
-          "sha256": "8eef157f61ce76541d0f21e2581acea7b02342bb412c32ea04ea36f4b3139071",
-          "path": "assets/radio/us1549/zh/j/us1549-alternatives-0-8eef157f61ce7654.mp3",
+          "duration": 5.184,
+          "bytes": 31341,
+          "sha256": "ad7eb7ce38f6ed00003ed0e8498d8d6c8ca8622affc85dd91a4282e18d15b2ff",
+          "path": "assets/radio/us1549/zh/j/us1549-alternatives-0-ad7eb7ce38f6ed00.mp3",
           "text": "Cactus 1549，也可评估泰特伯勒。报告意图。",
           "role": "tower",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
           "referenceId": "048222d36be842f199ec8ac71993dce4",
-          "spokenText": "Cactus 一五四九，也可评估泰特伯勒。报告意图。"
+          "spokenText": "Cactus 幺五四九，也可评估泰特伯勒。报告意图。",
+          "synthesisText": "Cactus 幺五四九，也可评估泰特伯勒。报告意图。",
+          "fingerprint": "f8aea05d5304c35704fd3f6454210718f85bee9b521780a711bf9501306a8c25"
         },
         "us1549-river-0": {
           "duration": 3.504,
@@ -2651,14 +2697,16 @@
         "us1549-hudson-0": {
           "duration": 3.672,
           "bytes": 22269,
-          "sha256": "3c56ee4040fd429bc7925d2f79a7af249d8e8c7ee1cc2ff8593009b62e2d1a24",
-          "path": "assets/radio/us1549/zh/j/us1549-hudson-0-3c56ee4040fd429b.mp3",
+          "sha256": "68def84d27c2ce47c49549603d83b749c33bbb50f0771c4eed87807d33835015",
+          "path": "assets/radio/us1549/zh/j/us1549-hudson-0-68def84d27c2ce47.mp3",
           "text": "Cactus 1549，准备在哈德逊河迫降。",
           "role": "pilot",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
           "referenceId": "048222d36be842f199ec8ac71993dce4",
-          "spokenText": "Cactus 一五四九，准备在哈德逊河迫降。"
+          "spokenText": "Cactus 幺五四九，准备在哈德逊河迫降。",
+          "synthesisText": "Cactus 幺五四九，准备在哈德逊河迫降。",
+          "fingerprint": "83d318fbf301261c1858bb9f29138d5e494723ecd8c88d6e31cc409323dfded1"
         },
         "us1549-hudson-1": {
           "duration": 2.832,
@@ -2683,16 +2731,18 @@
           "referenceId": "048222d36be842f199ec8ac71993dce4"
         },
         "us1549-hudson-unable-0": {
-          "duration": 5.52,
-          "bytes": 33357,
-          "sha256": "7d8cee9590e3628272cf866adeb9796a6db253f4c8dfd6a064f9176a018977e5",
-          "path": "assets/radio/us1549/zh/j/us1549-hudson-unable-0-7d8cee9590e36282.mp3",
+          "duration": 4.824,
+          "bytes": 29181,
+          "sha256": "dc88913f42e6e8455aa73de2bfd0900845017fa253f5c70d8584424efdf73193",
+          "path": "assets/radio/us1549/zh/j/us1549-hudson-unable-0-dc88913f42e6e845.mp3",
           "text": "Cactus 1549，无法返回。准备在哈德逊河迫降。",
           "role": "pilot",
           "channel": "vhf",
           "provider": "s2.1-pro-free",
           "referenceId": "048222d36be842f199ec8ac71993dce4",
-          "spokenText": "Cactus 一五四九，无法返回。准备在哈德逊河迫降。"
+          "spokenText": "Cactus 幺五四九，无法返回。准备在哈德逊河迫降。",
+          "synthesisText": "Cactus 幺五四九，无法返回。准备在哈德逊河迫降。",
+          "fingerprint": "70f7213892af03e587627e4f5f97ee76bb8867a10668b50f82d25ff2e11a46f7"
         },
         "us1549-early-0": {
           "duration": 2.592,
@@ -2886,15 +2936,18 @@
     "en": {
       "guy": {
         "us1549-mayday-0": {
-          "duration": 7.848,
-          "bytes": 47325,
-          "sha256": "f5f9ae0ffaa526c15f089d6ef4dde607b6680b8685a01185e200f6430756e235",
-          "path": "assets/radio/us1549/en/guy/us1549-mayday-0-f5f9ae0ffaa526c1.mp3",
+          "duration": 7.968,
+          "bytes": 48045,
+          "sha256": "19e2a03979683dcf9ac5273ef2b5060a3c4cd14bae3e604b87a602f1c3ea2a38",
+          "path": "assets/radio/us1549/en/guy/us1549-mayday-0-19e2a03979683dcf.mp3",
           "text": "MAYDAY, MAYDAY, MAYDAY. Cactus fifteen forty-nine. Bird strike. Lost thrust in both engines.",
           "role": "pilot",
           "channel": "vhf",
           "provider": "edge-tts",
-          "referenceId": "en-US-GuyNeural"
+          "referenceId": "en-US-GuyNeural",
+          "spokenText": "MAYDAY, MAYDAY, MAYDAY. Cactus WUN FIFE FOW-er NIN-er. Bird strike. Lost thrust in both engines.",
+          "synthesisText": "MAYDAY, MAYDAY, MAYDAY. Cactus one fife fower niner. Bird strike. Lost thrust in both engines.",
+          "fingerprint": "5e185878d82126e1057312ae0b1e3f6619c1a5ae4d05d6d8d0a4d6061f188238"
         },
         "us1549-left-0": {
           "duration": 4.296,
@@ -2985,26 +3038,32 @@
           "referenceId": "en-US-GuyNeural"
         },
         "us1549-hudson-0": {
-          "duration": 4.296,
-          "bytes": 26013,
-          "sha256": "0a809f374ef1f8bbec142d22e2c58563ee96ee339af60be88c71953b413722f7",
-          "path": "assets/radio/us1549/en/guy/us1549-hudson-0-0a809f374ef1f8bb.mp3",
+          "duration": 4.392,
+          "bytes": 26589,
+          "sha256": "f975ff06259285bca72862a5bdabedcf16a904467090a9b8e19b7ff8368841a2",
+          "path": "assets/radio/us1549/en/guy/us1549-hudson-0-f975ff06259285bc.mp3",
           "text": "Cactus fifteen forty-nine. Preparing to ditch in the Hudson.",
           "role": "pilot",
           "channel": "vhf",
           "provider": "edge-tts",
-          "referenceId": "en-US-GuyNeural"
+          "referenceId": "en-US-GuyNeural",
+          "spokenText": "Cactus WUN FIFE FOW-er NIN-er. Preparing to ditch in the Hudson.",
+          "synthesisText": "Cactus one fife fower niner. Preparing to ditch in the Hudson.",
+          "fingerprint": "c1c7919bef37c366464e12c4e5cfcea04f3b2c0773fb2a8f4e05c8b0b9f7b8ef"
         },
         "us1549-hudson-unable-0": {
-          "duration": 6.072,
-          "bytes": 36669,
-          "sha256": "272e591081c3fb2690f09b53616a1b3393142f37a7613477d5feab6bf4df63c0",
-          "path": "assets/radio/us1549/en/guy/us1549-hudson-unable-0-272e591081c3fb26.mp3",
+          "duration": 6.168,
+          "bytes": 37245,
+          "sha256": "ec918fea07dd1d9b6b21b2a00a2139a30d935f1dcf97ee031799066f7d727e81",
+          "path": "assets/radio/us1549/en/guy/us1549-hudson-unable-0-ec918fea07dd1d9b.mp3",
           "text": "Cactus fifteen forty-nine. Unable to return. Preparing to ditch in the Hudson.",
           "role": "pilot",
           "channel": "vhf",
           "provider": "edge-tts",
-          "referenceId": "en-US-GuyNeural"
+          "referenceId": "en-US-GuyNeural",
+          "spokenText": "Cactus WUN FIFE FOW-er NIN-er. Unable to return. Preparing to ditch in the Hudson.",
+          "synthesisText": "Cactus one fife fower niner. Unable to return. Preparing to ditch in the Hudson.",
+          "fingerprint": "bfda3ed41744f29976230ff5a713ba395d75e54415a47d44fe8f11e0ef672278"
         },
         "us1549-early-0": {
           "duration": 3.648,
@@ -3352,26 +3411,32 @@
       },
       "aria": {
         "us1549-lga-0": {
-          "duration": 6.144,
-          "bytes": 37101,
-          "sha256": "61f6def2b51eb9df2159ad0970385becf9977bcf763a2bacdc3604e67e30d8dc",
-          "path": "assets/radio/us1549/en/aria/us1549-lga-0-61f6def2b51eb9df.mp3",
+          "duration": 6.336,
+          "bytes": 38253,
+          "sha256": "4808902ecf8150e0ccce606d71891187300de9eb05bbf1c282adcc938bba427b",
+          "path": "assets/radio/us1549/en/aria/us1549-lga-0-4808902ecf8150e0.mp3",
           "text": "Cactus fifteen forty-nine, LaGuardia is available for an emergency return. Say intentions.",
           "role": "tower",
           "channel": "vhf",
           "provider": "edge-tts",
-          "referenceId": "en-US-AriaNeural"
+          "referenceId": "en-US-AriaNeural",
+          "spokenText": "Cactus WUN FIFE FOW-er NIN-er, LaGuardia is available for an emergency return. Say intentions.",
+          "synthesisText": "Cactus one fife fower niner, LaGuardia is available for an emergency return. Say intentions.",
+          "fingerprint": "ae4311af481a27f35ab7b0d9ac9b7e0576c276c21fae7d143f6f1e0ca6ae21f5"
         },
         "us1549-alternatives-0": {
-          "duration": 5.832,
-          "bytes": 35229,
-          "sha256": "bbe281544be87f9aaab391736b62ba1452971f88c0bb1b4523bcf078af4c96bf",
-          "path": "assets/radio/us1549/en/aria/us1549-alternatives-0-bbe281544be87f9a.mp3",
+          "duration": 6.048,
+          "bytes": 36525,
+          "sha256": "03b239ff74d7be4aef71953f7f1b821456c69e56b6d7d1122ac57dd2176d4218",
+          "path": "assets/radio/us1549/en/aria/us1549-alternatives-0-03b239ff74d7be4a.mp3",
           "text": "Cactus fifteen forty-nine, Teterboro is another option to assess. Say intentions.",
           "role": "tower",
           "channel": "vhf",
           "provider": "edge-tts",
-          "referenceId": "en-US-AriaNeural"
+          "referenceId": "en-US-AriaNeural",
+          "spokenText": "Cactus WUN FIFE FOW-er NIN-er, Teterboro is another option to assess. Say intentions.",
+          "synthesisText": "Cactus one fife fower niner, Teterboro is another option to assess. Say intentions.",
+          "fingerprint": "119ce4754db363906fb0b2981ed4a5c45926f047c6f93dfbb12b45a41480f319"
         },
         "us1549-hudson-1": {
           "duration": 3.864,

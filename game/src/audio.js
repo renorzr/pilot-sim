@@ -51,6 +51,13 @@ export class EngineAudio {
   updateFailure(plan,visible=true){this.failure.update(plan,{audible:visible,muted:this.muted});}
   failurePlaybackState(){return this.failure.state(this.muted);}
   stopFailure(){this.failure.stop();}
+  subscribeRadioEnd(listener){
+    const element=this.comms.radio;
+    // A seek or source change can restart the same recorded line.
+    const events=['ended','playing','seeking','emptied'];
+    for(const event of events)element.addEventListener(event,listener);
+    return ()=>{for(const event of events)element.removeEventListener(event,listener);};
+  }
   radioPlaybackState(){const media=this.comms.radioPlaybackState();return{...media,bypass:this.muted||this.context?.state!=='running'||this.comms.blocked||media.failed};}
   stats(){return {...this.comms.stats(),sichuan:this.sichuan?.stats(),soundscape:this.soundscape?.stats(),alerts:this.alerts?.stats(),failure:this.failure.stats(),rescue:this.rescue.stats(),incapacitation:this.incapacity.stats()};}
   dispose() { this.sichuan?.dispose();this.qf32Failure?.dispose();this.comms.dispose();this.alerts?.dispose();this.soundscape?.dispose();this.cancelSpeech();this.failure.dispose();this.rescue.dispose();this.incapacity.dispose();this.context?.close(); }

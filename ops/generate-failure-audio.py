@@ -5,7 +5,7 @@ live synthesis are needed at runtime.
 """
 from qa_sources import batch_path
 import argparse,asyncio,hashlib,json,pathlib,re,subprocess
-from radio_pronunciation import reading
+from radio_pronunciation import reading, verified_recording
 import edge_tts
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 SCRIPT=ROOT/'game/src/failure/script.json';MANIFEST=ROOT/'game/src/failure/voice-assets.json'
@@ -36,6 +36,8 @@ def history_call_ranges(path,duration):
  return [[0,calls[0][0]+.025],[reports[-1][1]-.02,duration]]
 
 def excerpt(m,lang,voice,ident,source,source_item,text,ranges):
+ prior=m['excerpts'].get(lang,{}).get(voice,{}).get(ident)
+ if prior and prior['text']==text and prior['sourceSha256']==source_item['sha256'] and prior['ranges']==ranges and verified_recording(prior):return
  identity=digest({'source':source_item['sha256'],'ranges':ranges,'normalization':'loudnorm-18-v1'});out=STAGE/(identity+'.mp3')
  if not out.exists():
   filters=[];inputs=[]
@@ -50,14 +52,16 @@ def callsign(m,lang,voice):
  assert phrase['spokenText'].rstrip('，, ')==('云际三两洞' if lang=='zh' else 'Cloudline TREE TOO ZE-RO')
  excerpt(m,lang,voice,'call',ROOT/'public'/phrase['file'],phrase,'云际320，……' if lang=='zh' else 'Cloudline 320…',[[0,phrase['duration']]])
 
-def build_excerpts(m,only_cloudline=False):
- for voice in CAST:callsign(m,'zh',voice)
- callsign(m,'en','aria')
+def build_excerpts(m,only_cloudline=False,history_only=False):
+ if not history_only:
+  for voice in CAST:callsign(m,'zh',voice)
+  callsign(m,'en','aria')
  if only_cloudline:return
  historical=json.loads((ROOT/'game/src/history/voice-assets.json').read_text())['clips'];normal=json.loads((ROOT/'game/src/comms/pilot-voices.json').read_text())['voices'];clean=json.loads((ROOT/'game/src/comms/english-pilot-clean.json').read_text())['clips']
  for voice in CAST:
   h=historical['zh'][voice]['us1549-lga-0'];src=ROOT/'public'/h['path'];ranges=history_call_ranges(src,h['duration'])
   excerpt(m,'zh',voice,'history-call',src,h,'Cactus 1549，……报告意图。',ranges)
+  if history_only:continue
   for ident,key,text in [('ack','crosswind-1','……收到……')]:
    item=normal[voice]['clips'][key];src=ROOT/'public/assets/radio/pilots'/voice/item['file'];pauses=silence(src);end=next((p for p in pauses if .23<p<.9),.55)
    excerpt(m,'zh',voice,ident,src,item,text,[[0,min(item['duration'],end+.025)]])
@@ -65,13 +69,20 @@ def build_excerpts(m,only_cloudline=False):
  qf32=json.loads((ROOT/'game/src/history/qf32/voice-assets.json').read_text())
  for lang,voice in [('zh','e'),('en','aria')]:
   item=qf32['clips'][lang]['search-tower'];src=ROOT/'public'/item['path'];excerpt(m,lang,voice,'qf32-call',src,item,item['text'],[[0,item['duration']]])
- h=historical['en']['aria']['us1549-lga-0'];src=ROOT/'public'/h['path'];pauses=silence(src);cut=next((p for p in pauses if 1.0<p<2.2),1.65);tail=max(0,h['duration']-1.05);excerpt(m,'en','aria','history-call',src,h,'Cactus 1549… report intentions.',[[0,cut+.025],[tail,h['duration']]])
+ h=historical['en']['aria']['us1549-lga-0'];src=ROOT/'public'/h['path'];excerpt(m,'en','aria','history-call',src,h,'Cactus 1549… report intentions.',history_call_ranges(src,h['duration']))
+ if history_only:return
  for ident,key,text,max_end in [('ack','crosswind-1','…Roger…',.65)]:
   src=ROOT/'public/assets/radio/en'/(key+'.mp3');item=info(src);end=next((p for p in silence(src) if .25<p<max_end),max_end);excerpt(m,'en','aria',ident,src,item,text,[[0,end+.025]])
  item=clean['atc-recovered-1'];src=ROOT/'public/assets/radio/en/pilots'/item['file'];end=next((p for p in silence(src) if .25<p<.85),.60);excerpt(m,'en','guy','ack',src,item,'…Roger…',[[0,end+.025]])
  item=historical['en']['andrew']['us1549-teb-1'];src=ROOT/'public'/item['path'];end=next((p for p in silence(src) if .25<p<1.0),.75);excerpt(m,'en','andrew','understood',src,item,'…Understood…',[[0,end+.025]])
 async def main():
- ap=argparse.ArgumentParser();ap.add_argument('--language',action='append',choices=['zh','en']);ap.add_argument('--excerpts-only',action='store_true');ap.add_argument('--cloudline',action='store_true');args=ap.parse_args();script=json.loads(SCRIPT.read_text());m=json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {'schema':1,'speech':{},'excerpts':{}};m['newSpeechVoices']={lang:{role:p['id'] for role,p in roles.items()} for lang,roles in PROFILES.items()};write(m)
+ ap=argparse.ArgumentParser();ap.add_argument('--language',action='append',choices=['zh','en']);ap.add_argument('--excerpts-only',action='store_true');mode=ap.add_mutually_exclusive_group();mode.add_argument('--cloudline',action='store_true');mode.add_argument('--history',action='store_true');args=ap.parse_args();script=json.loads(SCRIPT.read_text());m=json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {'schema':1,'speech':{},'excerpts':{}}
+ if args.history:
+  # Only refreshed excerpts write the manifest. A cache hit preserves the mix version.
+  build_excerpts(m,history_only=True)
+  print('COMPLETE',m['version'],flush=True)
+  return
+ m['newSpeechVoices']={lang:{role:p['id'] for role,p in roles.items()} for lang,roles in PROFILES.items()};write(m)
  if not args.excerpts_only:
   sem=asyncio.Semaphore(2)
   async def job(lang,ident,line):

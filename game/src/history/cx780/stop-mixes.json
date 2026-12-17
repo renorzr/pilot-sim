@@ -1,14 +1,15 @@
 {
   "zh": {
     "controlled": {
-      "path": "assets/history/cx780/speech/zh/stop-controlled-4efeded835334195.mp3",
-      "sha256": "4efeded835334195e4b1e0a8d40d0fce970f7e5bb47c3d3c927736bbe26a5a8b",
-      "bytes": 80733,
-      "duration": 13.416,
+      "path": "assets/history/cx780/speech/zh/stop-controlled-f760c386e784cd89.mp3",
+      "sha256": "f760c386e784cd894901e2fb6daac4f7b8c4e07fcd096d0d7c8ed855e60245a0",
+      "bytes": 83037,
+      "duration": 13.8,
       "events": [
         {
           "id": "shutdown",
           "at": 0,
+          "sourceSha256": "b0ec3f7f1e78cc6f5a9d17e400ff797e5dbeca9931d0974366a5a33998e73e81",
           "duration": 4.872,
           "voice": "copilot",
           "role": "crew",
@@ -18,7 +19,8 @@
         {
           "id": "rescue",
           "at": 5.172,
-          "duration": 5.4,
+          "sourceSha256": "2ef1e662da03e4738b1c41b4d8b44eea75cd6829a3f8361489702fad8b1370b9",
+          "duration": 5.592,
           "voice": "fire",
           "role": "tower",
           "profile": "vhf",
@@ -26,7 +28,8 @@
         },
         {
           "id": "evacuate",
-          "at": 10.872,
+          "at": 11.064,
+          "sourceSha256": "c7c97c6d11611894e968f4bf7a01f3acf3a2ab9e38c43a8facfa844d3089109d",
           "duration": 2.376,
           "voice": "pilot",
           "role": "pa",
@@ -36,14 +39,15 @@
       ]
     },
     "hot": {
-      "path": "assets/history/cx780/speech/zh/stop-hot-f928a96798b25200.mp3",
-      "sha256": "f928a96798b25200a055b2c1fd38d6cc04fd012d1e849e6db04393e1ba931dc1",
-      "bytes": 75117,
-      "duration": 12.48,
+      "path": "assets/history/cx780/speech/zh/stop-hot-c946a0232b3e7090.mp3",
+      "sha256": "c946a0232b3e70903644389caf09ba3ac641c01bf843010c18ee15ee40db20ad",
+      "bytes": 76701,
+      "duration": 12.744,
       "events": [
         {
           "id": "shutdown",
           "at": 0,
+          "sourceSha256": "b0ec3f7f1e78cc6f5a9d17e400ff797e5dbeca9931d0974366a5a33998e73e81",
           "duration": 4.872,
           "voice": "copilot",
           "role": "crew",
@@ -53,7 +57,8 @@
         {
           "id": "hot-brakes",
           "at": 5.172,
-          "duration": 4.44,
+          "sourceSha256": "48f1fbbb1488fc713d88d2e410b8c9c1a6e4caee4db3f372089314de1c76a87e",
+          "duration": 4.536,
           "voice": "fire",
           "role": "tower",
           "profile": "vhf",
@@ -61,7 +66,8 @@
         },
         {
           "id": "evacuate",
-          "at": 9.912,
+          "at": 10.008,
+          "sourceSha256": "c7c97c6d11611894e968f4bf7a01f3acf3a2ab9e38c43a8facfa844d3089109d",
           "duration": 2.376,
           "voice": "pilot",
           "role": "pa",
@@ -71,14 +77,15 @@
       ]
     },
     "fire": {
-      "path": "assets/history/cx780/speech/zh/stop-fire-bc35562ac5aaa6b7.mp3",
-      "sha256": "bc35562ac5aaa6b7d629925a2ba9973ac716342e294bf7548b4179b873e6fbaf",
-      "bytes": 83613,
-      "duration": 13.896,
+      "path": "assets/history/cx780/speech/zh/stop-fire-51495c0a623951be.mp3",
+      "sha256": "51495c0a623951be1affc66ad508f4e354de8c6ff0e11aafd10945f49a9127d4",
+      "bytes": 91677,
+      "duration": 15.24,
       "events": [
         {
           "id": "shutdown",
           "at": 0,
+          "sourceSha256": "b0ec3f7f1e78cc6f5a9d17e400ff797e5dbeca9931d0974366a5a33998e73e81",
           "duration": 4.872,
           "voice": "copilot",
           "role": "crew",
@@ -88,7 +95,8 @@
         {
           "id": "brake-fire",
           "at": 5.172,
-          "duration": 5.856,
+          "sourceSha256": "232d8d151023fd9c7f2c77286fcf1a8db83b572517244b8c8d72ef691c39aaf4",
+          "duration": 7.032,
           "voice": "fire",
           "role": "tower",
           "profile": "vhf",
@@ -96,7 +104,8 @@
         },
         {
           "id": "evacuate",
-          "at": 11.328,
+          "at": 12.504,
+          "sourceSha256": "c7c97c6d11611894e968f4bf7a01f3acf3a2ab9e38c43a8facfa844d3089109d",
           "duration": 2.376,
           "voice": "pilot",
           "role": "pa",
@@ -108,14 +117,15 @@
   },
   "en": {
     "controlled": {
-      "path": "assets/history/cx780/speech/en/stop-controlled-8c09deec3a1b597d.mp3",
-      "sha256": "8c09deec3a1b597dccfebae96a29007deb1786cec2df0d774477c8a621f51288",
-      "bytes": 98733,
-      "duration": 16.416,
+      "path": "assets/history/cx780/speech/en/stop-controlled-43d31e8004fdb7f4.mp3",
+      "sha256": "43d31e8004fdb7f452e81ba79f524f7f0138586f096c82c6d6ab1b42bf394ae5",
+      "bytes": 99597,
+      "duration": 16.56,
       "events": [
         {
           "id": "shutdown",
           "at": 0,
+          "sourceSha256": "36df0afc0fb4c9f89557d532ee6b7bda6109beadae9f5d58fa382c6118dd246d",
           "duration": 3.576,
           "voice": "copilot",
           "role": "crew",
@@ -125,6 +135,7 @@
         {
           "id": "rescue",
           "at": 3.876,
+          "sourceSha256": "2df0cb140b8cd5d4968ef163c901ea02a381d8ca7dfaa089263cd3cf327f1edc",
           "duration": 7.296,
           "voice": "fire",
           "role": "tower",
@@ -134,6 +145,7 @@
         {
           "id": "evacuate",
           "at": 11.472,
+          "sourceSha256": "52e919fdc34d1287945dbeec46c2b728f9eecbf6196c7aa821a28bd6b66037d5",
           "duration": 4.728,
           "voice": "pilot",
           "role": "pa",
@@ -143,14 +155,15 @@
       ]
     },
     "hot": {
-      "path": "assets/history/cx780/speech/en/stop-hot-11e5193b69370923.mp3",
-      "sha256": "11e5193b6937092330500b97816225957698bb99435d30b15e649613a066308b",
-      "bytes": 89229,
-      "duration": 14.832,
+      "path": "assets/history/cx780/speech/en/stop-hot-ec4f7908dc93ea39.mp3",
+      "sha256": "ec4f7908dc93ea399cc56eb8c6155263205afb75fa73d159c9af815d5eb8e580",
+      "bytes": 90093,
+      "duration": 14.976,
       "events": [
         {
           "id": "shutdown",
           "at": 0,
+          "sourceSha256": "36df0afc0fb4c9f89557d532ee6b7bda6109beadae9f5d58fa382c6118dd246d",
           "duration": 3.576,
           "voice": "copilot",
           "role": "crew",
@@ -160,6 +173,7 @@
         {
           "id": "hot-brakes",
           "at": 3.876,
+          "sourceSha256": "819cb4c205990071926c863d383ab097056c14b4ed313566c101cc695ea1a206",
           "duration": 5.712,
           "voice": "fire",
           "role": "tower",
@@ -169,6 +183,7 @@
         {
           "id": "evacuate",
           "at": 9.888,
+          "sourceSha256": "52e919fdc34d1287945dbeec46c2b728f9eecbf6196c7aa821a28bd6b66037d5",
           "duration": 4.728,
           "voice": "pilot",
           "role": "pa",
@@ -178,14 +193,15 @@
       ]
     },
     "fire": {
-      "path": "assets/history/cx780/speech/en/stop-fire-bce0b65bd42402a7.mp3",
-      "sha256": "bce0b65bd42402a71b23dfa344c061b73e00a5fc12fc5f37e7e4958f86dc5d9c",
-      "bytes": 109821,
-      "duration": 18.264,
+      "path": "assets/history/cx780/speech/en/stop-fire-3694ceb84ed39e25.mp3",
+      "sha256": "3694ceb84ed39e25bc9a5f2510ebbe234487b47420052b8becaa349973945098",
+      "bytes": 110685,
+      "duration": 18.408,
       "events": [
         {
           "id": "shutdown",
           "at": 0,
+          "sourceSha256": "36df0afc0fb4c9f89557d532ee6b7bda6109beadae9f5d58fa382c6118dd246d",
           "duration": 3.576,
           "voice": "copilot",
           "role": "crew",
@@ -195,6 +211,7 @@
         {
           "id": "brake-fire",
           "at": 3.876,
+          "sourceSha256": "1ddeaa856226d8021f62755b187c4223899537055c41b3b8236986f3a1c09db5",
           "duration": 9.144,
           "voice": "fire",
           "role": "tower",
@@ -204,6 +221,7 @@
         {
           "id": "evacuate",
           "at": 13.32,
+          "sourceSha256": "52e919fdc34d1287945dbeec46c2b728f9eecbf6196c7aa821a28bd6b66037d5",
           "duration": 4.728,
           "voice": "pilot",
           "role": "pa",

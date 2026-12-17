@@ -19,8 +19,8 @@
     ]
   },
   "en": {
-    "path": "assets/radio/sichuan/en/failure-scene-a4bb312e5193adc0.mp3",
-    "sha256": "a4bb312e5193adc04594afba4927cb37377620c4792c8924d09223714ac64509",
+    "path": "assets/radio/sichuan/en/failure-scene-9f6ce0f5ba9e6d32.mp3",
+    "sha256": "9f6ce0f5ba9e6d3245abb7daeaf8b06fa664e037f88ac7579c770a7604b678ed",
     "bytes": 66621,
     "duration": 11.064,
     "revealAt": 9.8,
@@ -29,7 +29,7 @@
       {
         "id": "sichuan-call",
         "at": 1.5,
-        "duration": 6.792,
+        "duration": 6.816,
         "role": "tower",
         "voice": "aria",
         "text": "Sichuan eight six three three, Chengdu calling. Sichuan eight six three three, acknowledge if you hear us.",

@@ -38,7 +38,7 @@ test('a decision changes live flight demands and the option order is stable only
  const s=start({damageMode:'random',seed:19});triggerQf32(s);s.radio.pending=[];s.radio.active=null;s.time+=2;const q=qf32Question(s);assert.equal(q.id,'stabilize');assert.deepEqual(q,qf32Question(s));assert(chooseQf32(s,'climb'));assert.equal(s.qf32.desiredAltitude,10000);assert.equal(s.qf32.errors,1);assert(!s.result);
 });
 test('fixed crew, digit-spoken callsign and bilingual recordings survive language changes',()=>{
- assert(qf32MediaReady());const s=start({seed:3}),damage=structuredClone(s.qf32.damage);assert.equal(s.radio.pilotVoice,'h');assert.equal(qf32Cast.zh.checker,'j');assert(qf32Clip('qf32-opening-tower','zh').spokenText.includes('澳航三二'));setRadioLanguage(s,'en');assert.deepEqual(s.qf32.damage,damage);assert.equal(s.radio.pilotVoice,'h');assert.equal(qf32Clip('qf32-handover','en').voice,'guy');
+ assert(qf32MediaReady());const s=start({seed:3}),damage=structuredClone(s.qf32.damage);assert.equal(s.radio.pilotVoice,'h');assert.equal(qf32Cast.zh.checker,'j');assert(qf32Clip('qf32-opening-tower','zh').spokenText.includes('澳航三两'));setRadioLanguage(s,'en');assert.deepEqual(s.qf32.damage,damage);assert.equal(s.radio.pilotVoice,'h');assert.equal(qf32Clip('qf32-handover','en').voice,'guy');
 });
 test('shutdown cannot repair severed engine-one control; unsafe exits never report completion',()=>{
  const s=start();triggerQf32(s);s.qf32.stage='ground-exit';assert.equal(qf32SetEngine(s,0,false),false);assert.equal(s.engines[0].status,'running');assert.equal(qf32Disembark(s),false);assert(!s.result);

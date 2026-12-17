@@ -61,14 +61,14 @@
     },
     "en": {
       "wake": {
-        "path": "assets/radio/sichuan/en/incapacitation-wake-244070cebe3b5e45.mp3",
-        "sha256": "244070cebe3b5e456a998656138974d187085470c05a1b31ae9af9c7b4145d43",
+        "path": "assets/radio/sichuan/en/incapacitation-wake-d5d9fdc2a8932e0f.mp3",
+        "sha256": "d5d9fdc2a8932e0f4cfa56947587206525aa3c468a057d8f344ea70982d79970",
         "bytes": 76653,
         "duration": 9.552,
         "events": [],
         "sources": [
           {
-            "path": "assets/radio/sichuan/en/failure-call-7453c7494498ce73.mp3",
+            "path": "assets/radio/sichuan/en/failure-call-190d1f84254d57d4.mp3",
             "at": 1.55,
             "profile": "muffled-radio"
           },
@@ -91,14 +91,14 @@
         "silenceUntil": 1.15
       },
       "lost": {
-        "path": "assets/radio/sichuan/en/incapacitation-lost-885cece243b84172.mp3",
-        "sha256": "885cece243b841729f478bf899e078981e4a8cdf03650526323c6266263b76d2",
+        "path": "assets/radio/sichuan/en/incapacitation-lost-24155cd2995d3093.mp3",
+        "sha256": "24155cd2995d309352642f7a23b2aad7c05c3a1fbc020c945a485a293b48583d",
         "bytes": 76653,
         "duration": 9.552,
         "events": [],
         "sources": [
           {
-            "path": "assets/radio/sichuan/en/failure-call-7453c7494498ce73.mp3",
+            "path": "assets/radio/sichuan/en/failure-call-190d1f84254d57d4.mp3",
             "at": 1.55,
             "profile": "muffled-radio"
           },

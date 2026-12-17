@@ -40,7 +40,7 @@ export default {
     },
     {
       "prefix": "assets/radio/failure/",
-      "path": "packs/radio/failure/84e034b9c682f12f3fb4bf7aa59c4e36d3303801093faf1688b41bdf1cd87673/"
+      "path": "packs/radio/failure/b836ac521e129d7ffb72d2aec2c68597f0c2330b18112e1b47783acdb0baf00c/"
     },
     {
       "prefix": "assets/radio/phrases/",
@@ -48,7 +48,7 @@ export default {
     },
     {
       "prefix": "assets/radio/sichuan/",
-      "path": "packs/radio/sichuan/44a6de3518a669b72cfbfa7adf097ef398a28b56ff55da1dc12e1b74df531f6b/"
+      "path": "packs/radio/sichuan/f4ec863fe9f4cae022d4eb4ede1c9911c827cbb9f1a841deda8d32964521c024/"
     },
     {
       "prefix": "assets/radio/pilots/",
@@ -60,7 +60,7 @@ export default {
     },
     {
       "prefix": "assets/radio/us1549/",
-      "path": "packs/radio/us1549/c5edc2252294419a63640bd0d55c770adc5ebe91b0d0ac48489e412e12fc0d16/"
+      "path": "packs/radio/us1549/56e2212e0b3699628e2be1e505216fd09a03a6c7c3f42a0c2eec468d068d3bf5/"
     },
     {
       "prefix": "assets/cities/jfk/",
@@ -72,7 +72,7 @@ export default {
     },
     {
       "prefix": "assets/radio/qf32/",
-      "path": "packs/radio/qf32/4ae5c7aa3ad78a36eaae183cd74c160fcf1c34ddc40d2d7095599162bc73f675/"
+      "path": "packs/radio/qf32/bc3fd17c6aca705cfaf84a09e45010652cee72b965ee593f5cff7b5df979d61c/"
     },
     {
       "prefix": "assets/radio/en/",

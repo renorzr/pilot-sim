@@ -678,9 +678,9 @@ and precise layout/rebuild contracts are in [the aircraft notes](../game/src/air
 每 42 米一个的桥墩，保留桥下净空；桥体尺寸和引道纵断面仍为游戏估算，非测量资料。
 道路处理缓存包含独立结构版本，已有建筑与树林缓存可继续复用。
 
-### 中文呼号读法
+### 中英文呼号读法
 
-中文录音中的 `1549` 按“一五四九”逐位读出，字幕仍显示数字。
+陆空通话中的 `1549` 按“幺五四九”或 `WUN FIFE FOW-er NIN-er` 逐位读出。中英文字幕分别保留 `Cactus 1549` 和 `Cactus fifteen forty-nine`。
 `ops/generate-us1549-radio.py` 在合成前转换呼号，并把 `spokenText` 纳入缓存身份和
 资源清单。开场与事故通话沿用同音色的新录音片段；句间静音重新测量，不能复用旧录音
 的绝对裁剪时间。资源检查同时验证读法元数据和开场、事故片段引用的当前源录音。

@@ -79,6 +79,24 @@ export function clearRadioEvents(s,prefix){
  const r=s.radio;if(!r)return;r.pending=r.pending.filter(line=>!line.event?.startsWith(prefix));
  if(r.active?.event?.startsWith(prefix)){r.active=null;r.readyAt=s.time+.35;}
 }
+// During catch-up a single rendered frame may consume seconds of simulation.
+// Let each historical take finish before releasing its caption and queue slot.
+// This state belongs to the live media element, never a checkpoint or replay.
+const transmissionProgress=new WeakMap();
+export const hasHistoricalRadio=s=>!!(s.historical||s.qf32||s.sichuan||s.cx780);
+export function holdHistoricalRadio(s,media,step,now){
+ const line=s.radio?.active;
+ if(!line||!hasHistoricalRadio(s))return;
+ if(!media||media.bypass||media.ended||media.failed||media.clip!==line.clip||
+    media.started!==line.started||!Number.isFinite(media.elapsed))return;
+ // Cold decoding gets a separate start window from a stalled playing stream.
+ const previous=transmissionProgress.get(line);
+ if(!previous||previous.started!==line.started||media.elapsed>previous.elapsed){
+  transmissionProgress.set(line,{started:line.started,elapsed:media.elapsed,at:now});
+ }else if(now-previous.at>=(media.elapsed===0?8000:2000))return;
+ // Include the possible partial tick carried from the last frame.
+ line.until=Math.max(line.until,s.time+step+.011);
+}
 export function updateRadio(s){
  const r=s.radio;if(!r)return;
  if(r.active&&s.time>=r.active.until){r.history.push(r.active);if(r.history.length>12)r.history.shift();r.active=null;r.readyAt=s.time+.55;}

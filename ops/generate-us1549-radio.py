@@ -5,6 +5,7 @@ The English cast preserves Guy/Aria and adds Andrew for the first officer.
 from qa_sources import batch_path
 import argparse, asyncio, hashlib, json, pathlib, subprocess, sys, urllib.request
 import edge_tts
+from radio_pronunciation import history_reading, verified_recording
 from fish_credentials import load_fish_credential
 
 ROOT=pathlib.Path(__file__).resolve().parents[1]
@@ -49,9 +50,12 @@ async def main():
   async with sem:
    profile=PROFILES.get(lang,{}).get(voice);model='edge-tts' if profile else 's2.1-pro-free'
    delivery=ZH_COPILOT_DELIVERY if lang=='zh' and role=='copilot' and voice==CREW['zh']['copilot'] else None
-   # Keep numeric captions; literal Mandarin digits avoid integer normalization.
-   spoken_text=text.replace('1549','一五四九') if lang=='zh' else text
-   identity=digest({'language':lang,'voice':voice,'text':text,'profile':profile,'model':model,'normalization':'loudnorm-18-v1',**({'spokenText':spoken_text} if spoken_text!=text else {}),**({'delivery':delivery} if delivery else {})})
+   standard,spoken_text=history_reading('us1549',ident.removeprefix('us1549-'),lang,text,channel)
+   identity=digest({'standard':standard,'language':lang,'voice':voice,'text':text,'profile':profile,'model':model,'normalization':'loudnorm-18-v1',**({'spokenText':spoken_text} if spoken_text!=text else {}),**({'delivery':delivery} if delivery else {})})
+   prior=m['clips'][lang].get(voice,{}).get(ident)
+   if prior and prior['text']==text and prior['role']==role and prior['channel']==channel and prior['provider']==model and prior['referenceId']==(profile['voice'] if profile else REFERENCES[voice]) and verified_recording(prior):
+    if prior.get('fingerprint')==identity and prior.get('synthesisText')==spoken_text:return
+    if standard==text and 'fingerprint' not in prior and (not delivery or prior.get('delivery',{}).get('id')==delivery['id']):return
    raw=STAGE/(identity+'.raw.mp3');out=STAGE/(identity+'.mp3')
    if not raw.exists() or raw.stat().st_size<1000:
     for attempt in range(4):
@@ -75,7 +79,7 @@ async def main():
    folder=ROOT/'public/assets/radio/us1549'/lang/voice;folder.mkdir(parents=True,exist_ok=True);name=ident+'-'+item['sha256'][:16]+'.mp3';target=folder/name
    if not target.exists():target.write_bytes(out.read_bytes())
    item.update({'path':str(target.relative_to(ROOT/'public')),'text':text,'role':role,'channel':channel,'provider':model,'referenceId':profile['voice'] if profile else REFERENCES[voice]})
-   if spoken_text!=text:item['spokenText']=spoken_text
+   if standard!=text:item.update(spokenText=standard,synthesisText=spoken_text,fingerprint=identity)
    if delivery:item['delivery']={'id':delivery['id'],'prosody':delivery['prosody']}
    m['clips'][lang].setdefault(voice,{})[ident]=item;write_manifest(m);print(lang,voice,ident,item['duration'],flush=True)
  await asyncio.gather(*(job(*j) for j in jobs));write_manifest(m);print('COMPLETE',len(jobs),flush=True)

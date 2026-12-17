@@ -15,12 +15,14 @@
         "referenceId": "0a86f2f473514783a93b37dad673613e"
       },
       "mayday": {
-        "path": "assets/history/cx780/speech/zh/mayday-3654a1e8d008a6c9.mp3",
-        "sha256": "3654a1e8d008a6c94692e2b3edf949bf2cfdad17bbbd0d7e5c41a87df990f5fe",
-        "bytes": 24285,
-        "duration": 4.008,
+        "path": "assets/history/cx780/speech/zh/mayday-9f892a131f89a553.mp3",
+        "sha256": "9f892a131f89a553c126ee427d16bf3d808e957dc1b59fed18ac3ea09e0312d8",
+        "bytes": 25005,
+        "duration": 4.128,
         "text": "遇险，遇险，遇险。国泰七八零，双发推力控制异常。",
-        "spokenText": "遇险，遇险，遇险。国泰七八零，双发推力控制异常。",
+        "spokenText": "遇险，遇险，遇险。国泰拐八洞，双发推力控制异常。",
+        "synthesisText": "遇险，遇险，遇险。国泰拐八洞，双发推力控制异常。",
+        "fingerprint": "880ed226b0862bc769af57ac8e7ed95eb4f83083c81c2cbeb54af9ac30238bde",
         "actor": "h",
         "role": "pilot",
         "channel": "vhf",
@@ -41,12 +43,14 @@
         "referenceId": "zh-CN-XiaoxiaoNeural"
       },
       "clearance": {
-        "path": "assets/history/cx780/speech/zh/clearance-3db43db6f6082751.mp3",
-        "sha256": "3db43db6f60827516af09f7f2c76e85efedd1e5e8c282ea2584a880024569e95",
-        "bytes": 17517,
-        "duration": 2.88,
+        "path": "assets/history/cx780/speech/zh/clearance-7ca395e680778f33.mp3",
+        "sha256": "7ca395e680778f3335c3d42ce6b68ee69cb65f99664aced2cf5482b58a2e20f8",
+        "bytes": 19533,
+        "duration": 3.216,
         "text": "国泰七八零，可以在零七左跑道着陆，消防已待命。",
-        "spokenText": "国泰七八零，可以在零七左跑道着陆，消防已待命。",
+        "spokenText": "国泰拐八洞，可以在洞拐左跑道着陆，消防已待命。",
+        "synthesisText": "国泰拐八洞，可以在洞拐左跑道着陆，消防已待命。",
+        "fingerprint": "a189b8043253fc5ef91ca8b46ccb3ae2d4f3aa2e52ae968c9d2374a9375419a7",
         "actor": "e",
         "role": "tower",
         "channel": "vhf",
@@ -54,12 +58,14 @@
         "referenceId": "41aafb356afe4d46925ab37fbb588c79"
       },
       "hot-brakes": {
-        "path": "assets/history/cx780/speech/zh/hot-brakes-bd1a817d437b7ea5.mp3",
-        "sha256": "bd1a817d437b7ea5fbcfef128518e39b87234c25c2733931019080ff0994f12f",
-        "bytes": 26877,
-        "duration": 4.44,
+        "path": "assets/history/cx780/speech/zh/hot-brakes-48f1fbbb1488fc71.mp3",
+        "sha256": "48f1fbbb1488fc713d88d2e410b8c9c1a6e4caee4db3f372089314de1c76a87e",
+        "bytes": 27453,
+        "duration": 4.536,
         "text": "国泰七八零，主轮附近有烟。消防正在冷却机轮。",
-        "spokenText": "国泰七八零，主轮附近有烟。消防正在冷却机轮。",
+        "spokenText": "国泰拐八洞，主轮附近有烟。消防正在冷却机轮。",
+        "synthesisText": "国泰拐八洞，主轮附近有烟。消防正在冷却机轮。",
+        "fingerprint": "5d981b05fb8c9ddaba2ce8430b503901fe0f5efda8ec4b8d14e69983ce60c5c4",
         "actor": "j",
         "role": "tower",
         "channel": "vhf",
@@ -67,12 +73,14 @@
         "referenceId": "048222d36be842f199ec8ac71993dce4"
       },
       "rescue": {
-        "path": "assets/history/cx780/speech/zh/rescue-67fcc31ea9e2abbc.mp3",
-        "sha256": "67fcc31ea9e2abbc6f29d6dc2b289516fcc612f6c1af2ed02e027a922de25905",
-        "bytes": 32637,
-        "duration": 5.4,
+        "path": "assets/history/cx780/speech/zh/rescue-2ef1e662da03e473.mp3",
+        "sha256": "2ef1e662da03e4738b1c41b4d8b44eea75cd6829a3f8361489702fad8b1370b9",
+        "bytes": 33789,
+        "duration": 5.592,
         "text": "国泰七八零，我是消防领队。地面救援已到位，正在检查机轮和出口外侧。",
-        "spokenText": "国泰七八零，我是消防领队。地面救援已到位，正在检查机轮和出口外侧。",
+        "spokenText": "国泰拐八洞，我是消防领队。地面救援已到位，正在检查机轮和出口外侧。",
+        "synthesisText": "国泰拐八洞，我是消防领队。地面救援已到位，正在检查机轮和出口外侧。",
+        "fingerprint": "0e0a1f13bbd5a06da4b938944994ed254bddce1151f0a9770576fc58d01db13b",
         "actor": "j",
         "role": "tower",
         "channel": "vhf",
@@ -106,12 +114,14 @@
         "referenceId": "09f2e5951ea543319af82e7d2219a92c"
       },
       "brake-fire": {
-        "path": "assets/history/cx780/speech/zh/brake-fire-fb49884f7003285f.mp3",
-        "sha256": "fb49884f7003285fff4d621fb8151f4b772b6596db10fc7b3560e3e7b7ba765d",
-        "bytes": 35373,
-        "duration": 5.856,
+        "path": "assets/history/cx780/speech/zh/brake-fire-232d8d151023fd9c.mp3",
+        "sha256": "232d8d151023fd9c7f2c77286fcf1a8db83b572517244b8c8d72ef691c39aaf4",
+        "bytes": 42429,
+        "duration": 7.032,
         "text": "国泰七八零，主轮起火，客舱报告有伤亡。避开火区撤离，消防和医护正在接应。",
-        "spokenText": "国泰七八零，主轮起火，客舱报告有伤亡。避开火区撤离，消防和医护正在接应。",
+        "spokenText": "国泰拐八洞，主轮起火，客舱报告有伤亡。避开火区撤离，消防和医护正在接应。",
+        "synthesisText": "国泰拐八洞，主轮起火，客舱报告有伤亡。避开火区撤离，消防和医护正在接应。",
+        "fingerprint": "553dd7c3847dae177fde70ddf1c7cf9880ba064bda9b555bc53bc57e6d390638",
         "actor": "j",
         "role": "tower",
         "channel": "vhf",
@@ -139,12 +149,14 @@
         "bytes": 37101,
         "duration": 6.144,
         "text": "Mayday, Mayday, Mayday. Cathay seven eight zero, thrust control problems on both engines.",
-        "spokenText": "Mayday, Mayday, Mayday. Cathay seven eight zero, thrust control problems on both engines.",
+        "spokenText": "Mayday, Mayday, Mayday. Cathay SEV-en AIT ZE-RO, thrust control problems on both engines.",
         "actor": "guy",
         "role": "pilot",
         "channel": "vhf",
         "provider": "edge-tts",
-        "referenceId": "en-US-GuyNeural"
+        "referenceId": "en-US-GuyNeural",
+        "synthesisText": "Mayday, Mayday, Mayday. Cathay seven eight zero, thrust control problems on both engines.",
+        "fingerprint": "31b0291556577f9ef3aea8296620f9ff3b1753699bcbb52fd83828402d1a6a7d"
       },
       "fault": {
         "path": "assets/history/cx780/speech/en/fault-757b005382e86285.mp3",
@@ -178,12 +190,14 @@
         "bytes": 38109,
         "duration": 6.312,
         "text": "Cathay seven eight zero, runway zero seven left, cleared to land. Rescue standing by.",
-        "spokenText": "Cathay seven eight zero, runway zero seven left, cleared to land. Rescue standing by.",
+        "spokenText": "Cathay SEV-en AIT ZE-RO, runway ZE-RO SEV-en LEFT, cleared to land. Rescue standing by.",
         "actor": "aria",
         "role": "tower",
         "channel": "vhf",
         "provider": "edge-tts",
-        "referenceId": "en-US-AriaNeural"
+        "referenceId": "en-US-AriaNeural",
+        "synthesisText": "Cathay seven eight zero, runway zero seven left, cleared to land. Rescue standing by.",
+        "fingerprint": "a6c8862d1299d9a59d7499905f4fcdcc93680a2b8ae633668c85e7378d93783a"
       },
       "hot-brakes": {
         "path": "assets/history/cx780/speech/en/hot-brakes-819cb4c205990071.mp3",
@@ -191,12 +205,14 @@
         "bytes": 34509,
         "duration": 5.712,
         "text": "Cathay seven eight zero, smoke around the main wheels. We are cooling the wheels.",
-        "spokenText": "Cathay seven eight zero, smoke around the main wheels. We are cooling the wheels.",
+        "spokenText": "Cathay SEV-en AIT ZE-RO, smoke around the main wheels. We are cooling the wheels.",
         "actor": "christopher",
         "role": "tower",
         "channel": "vhf",
         "provider": "edge-tts",
-        "referenceId": "en-US-ChristopherNeural"
+        "referenceId": "en-US-ChristopherNeural",
+        "synthesisText": "Cathay seven eight zero, smoke around the main wheels. We are cooling the wheels.",
+        "fingerprint": "fa167cbade6fd1c6cddfd69588dda6f6fe9006dae81b7011f75c3fc4711b920b"
       },
       "rescue": {
         "path": "assets/history/cx780/speech/en/rescue-2df0cb140b8cd5d4.mp3",
@@ -204,12 +220,14 @@
         "bytes": 44013,
         "duration": 7.296,
         "text": "Cathay seven eight zero, Rescue Leader. We are in position, checking the wheels and the areas outside your exits.",
-        "spokenText": "Cathay seven eight zero, Rescue Leader. We are in position, checking the wheels and the areas outside your exits.",
+        "spokenText": "Cathay SEV-en AIT ZE-RO, Rescue Leader. We are in position, checking the wheels and the areas outside your exits.",
         "actor": "christopher",
         "role": "tower",
         "channel": "vhf",
         "provider": "edge-tts",
-        "referenceId": "en-US-ChristopherNeural"
+        "referenceId": "en-US-ChristopherNeural",
+        "synthesisText": "Cathay seven eight zero, Rescue Leader. We are in position, checking the wheels and the areas outside your exits.",
+        "fingerprint": "471a5141445dea0c19b13f878dd9dee5a536233339d26777fa6a391d97666acf"
       },
       "evacuate": {
         "path": "assets/history/cx780/speech/en/evacuate-52e919fdc34d1287.mp3",
@@ -243,12 +261,14 @@
         "bytes": 55101,
         "duration": 9.144,
         "text": "Cathay seven eight zero, main gear fire and casualties reported. Evacuate away from the fire. Rescue and medical teams are responding.",
-        "spokenText": "Cathay seven eight zero, main gear fire and casualties reported. Evacuate away from the fire. Rescue and medical teams are responding.",
+        "spokenText": "Cathay SEV-en AIT ZE-RO, main gear fire and casualties reported. Evacuate away from the fire. Rescue and medical teams are responding.",
         "actor": "christopher",
         "role": "tower",
         "channel": "vhf",
         "provider": "edge-tts",
-        "referenceId": "en-US-ChristopherNeural"
+        "referenceId": "en-US-ChristopherNeural",
+        "synthesisText": "Cathay seven eight zero, main gear fire and casualties reported. Evacuate away from the fire. Rescue and medical teams are responding.",
+        "fingerprint": "4add2a073fd0b56f5b5f7de9b2a319ff8e7492a578d054473855b97fc38e3a49"
       },
       "shutdown": {
         "path": "assets/history/cx780/speech/en/shutdown-36df0afc0fb4c9f8.mp3",
@@ -265,5 +285,5 @@
       }
     }
   },
-  "version": "55172440c0463b596fcd"
+  "version": "4d132e1353fa2f87b3f2"
 }

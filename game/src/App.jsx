@@ -42,7 +42,7 @@ import {arrivalPreview,canSkipCruise} from './missions/airline.js';
 import {FlightJourneyPanel} from './FlightJourneyPanel.jsx';
 import {GroundPanel} from './GroundPanel.jsx';
 import {groundActive,groundFrozen,airportIntro,skipAirportIntro} from './missions/ground.js';
-import {useCallback,useEffect,useRef,useState} from 'react';
+import {useCallback,useEffect,useRef,useState,useSyncExternalStore} from 'react';
 import {AirplaneLanding,AirplaneTakeoff,ArrowCounterClockwise,ArrowsOut,CheckCircle,Info,Keyboard,ListChecks,Pause,Play,SpeakerHigh,SpeakerSlash,Warning,X,ArrowUp,ArrowDown,ArrowLeft,ArrowRight} from '@phosphor-icons/react';
 import {createFlight,adjustStick,centerStick,getInstruction,radioAltitude,stepFlaps,toggleGear,toggleAP,toggleApproach,setDetent,cycleAutoBrake,toggleReverse,beginGoAround,confirmChecklist,restoreCheckpoint,acknowledgeLevel,confirmAction,toggleAutoThrust} from './flight.js';
 import {createWorld} from './world.js';
@@ -61,7 +61,7 @@ import {getLevel,flightLevel,nextLevel} from './missions/catalog.js';
 import {loadProgress,saveProgress,recordResult,recommendedLevel} from './missions/progress.js';
 import {useLanguage} from './i18n/hooks.js';
 import {radioLineText,getLanguage,setLanguage,missingTranslations} from './i18n/index.js';
-import {setRadioLanguage} from './comms/radio.js';
+import {hasHistoricalRadio,holdHistoricalRadio,setRadioLanguage} from './comms/radio.js';
 import {siteUrl} from './urls.js';
 import {runwayHeading,airportOf,airportBaseId} from './airports/registry.js';
 
@@ -198,7 +198,7 @@ export function App(){
         if(black&&commitCruiseTransition(p,flight.current)){recording.current.observe(flight.current);handleAirportChange();setState({...flight.current});}
         if(event==='done'){cruise.current=null;setCruiseFrame(null);keys.current.clear();touch.current={};pointerStick.current=null;centerStick(flight.current);}
         if(p.committed&&worlds.current()?.error&&now>=retryAt){retryAt=now+10000;setError('');setLoaded(false);worlds.retry();}
-      }else if(advanceAirportPresentation(presentation.current,dt,running.current&&worlds.ready()&&playbackAllowed,{media:sound.current?.rescuePlaybackState(),flight:flight.current,onStep:s=>recording.current.observe(s)})){
+      }else if(advanceAirportPresentation(presentation.current,dt,running.current&&worlds.ready()&&playbackAllowed,{media:sound.current?.rescuePlaybackState(),radioMedia:presentation.current?.active?sound.current?.radioPlaybackState():null,now,flight:flight.current,onStep:s=>recording.current.observe(s)})){
         if(!presentation.current.active){setPresenting(false);keys.current.clear();touch.current={};pointerStick.current=null;centerStick(flight.current);if(['history-intro','qf32-intro','sichuan-intro'].includes(presentation.current.kind)){recording.current.observe(flight.current);setViewMode(viewState.current,'cockpit');resetCameraTransition(viewState.current);setViewModeUI('cockpit');}if(presentation.current.kind==='history-rescue'){running.current=false;setPlaying(false);}}
       }else if(running.current&&worlds.ready()){
         if(rate.current!==1&&!canSichuanAccelerate(flight.current))resetRate();
@@ -210,6 +210,9 @@ export function App(){
         // throttled. Bound each callback's work; retain the rest for later
         // callbacks instead of dropping ticks or assigning a catch-up pose.
         pendingFlightTime+=elapsed;const flightDt=Math.min(pendingFlightTime,2);pendingFlightTime-=flightDt;
+        if(playbackAllowed&&flight.current.radio?.active){
+          holdHistoricalRadio(flight.current,sound.current?.radioPlaybackState(),flightDt*rate.current,now);
+        }
         advanceAtRate(flight.current,input,flightDt,rate.current,{canEnterArrival:id=>worlds.prepared()?.id===id&&worlds.prepared()?.ready&&worlds.prepared()?.warmed,onStep:(s,input)=>recording.current.observe(s,input)});
         if(wasIncapacitated||flight.current.sichuan?.incapacitation){keys.current.clear();touch.current={};pointerStick.current=null;}
         if(previousAirport!==flight.current.airportId){handleAirportChange({continuous:flight.current.airline?.arrivalMode==='continuous'});setState({...flight.current});}
@@ -225,15 +228,19 @@ export function App(){
         else failureCounts.current.clear();
       }
       const r=replay.current,replaying=!!r&&!replayUI.current.showLevels;
-      let replayVisual=null;
+      let replayVisual=null,waitingForPrelude=false;
       if(replaying){
         if(worlds.current()?.error&&now>=retryAt){retryAt=now+10000;r.settling=false;r.readyKey=null;worlds.retry();}
         const oldIndex=r.index,oldAirport=worlds.current()?.id;
         prepareReplayScenery(worlds,r,replayUI.current.resultPanel);
         if(oldAirport!==worlds.current()?.id){setError('');setLoaded(worlds.ready());}
         const visible=playbackAllowed,f=failure.current;
+        const historicalPrelude=f?.active&&hasHistoricalRadio(flight.current);
         if(f?.active){advanceFailurePrelude(f,dt,{visible,replayReady:!r.planning&&!r.loading,media:sound.current?.failurePlaybackState()});sound.current?.updateFailure(f,visible);}
-        advanceReplay(r,f?.active&&(f.paused||f.revealElapsed<=0)?0:dt,{ready:worlds.ready(),visible});
+        // A historical failure owns the caption until its final report is
+        // finished. Keep the replay cursor and sound together through the fade.
+        waitingForPrelude=f?.active&&(historicalPrelude||f.paused||f.revealElapsed<=0);
+        advanceReplay(r,historicalPrelude||waitingForPrelude?0:dt,{ready:worlds.ready(),visible});
         // Recorded-time discontinuities are handled by the audio cursor; camera cuts do not reset speech.
         replayVisual=replayFrame(r);
       }
@@ -253,7 +260,7 @@ export function App(){
       const opaqueFailure=failure.current?.active&&failure.current.opacity>=.999;
       if(!r?.planning&&(!r||replaying&&worlds.current()?.id===renderState.airportId)&&(!opaqueFailure||r?.loading))worlds.update(renderState,replayVisual?{}:motion,{cinematic,cinematicTime,history:historyFrame,cruise:visual&&!historyVisual?p:null,replay:replayVisual?{...replayVisual.shot,panel:replayUI.current.resultPanel,sampleState:time=>r.recording.sample(replayVisual.clip.segment,time)}:null,view:renderView,dt,render:!document.hidden});
       const insidePresentation=historyFrame?.view==='cockpit',cameraStats=worlds.current()?.view.viewStats?.(),audible=playbackAllowed&&(replayVisual?!r.paused&&!r.loading:historyVisual?running.current&&worlds.ready():visual?true:!p?.active&&running.current&&worlds.ready());
-      const failureAudible=!failure.current?.active||failure.current.revealElapsed>0&&!failure.current.paused;
+      const failureAudible=!waitingForPrelude;
       const rescueActive=!!historyVisual&&presentation.current.kind==='history-rescue';
       const stop=cx780Stop.current;
       if(stop?.active&&playbackAllowed){
@@ -330,6 +337,15 @@ export function App(){
   const historyCover=!started&&!showLevels&&!help&&presentation.current?.active&&['history-intro','qf32-intro','sichuan-intro'].includes(presentation.current.kind);
   useEffect(()=>{const el=scenery.current?.parentElement?.querySelector('.external-camera-input');if(!el)return;const wheel=e=>{e.preventDefault();if(cruise.current?.active)return;zoomView(viewState.current,e.deltaY);};el.addEventListener('wheel',wheel,{passive:false});return()=>el.removeEventListener('wheel',wheel);},[viewMode,showLevels,help,intro]);
   const displayRadio=replayState?.radio||historicalPresentationVisual(presentation.current)?.radio||state.radio;
+  // The audio element may reach its end while a slow frame holds the
+  // simulation clock. Clear only the matching caption, including on replay.
+  const historicalRadio=hasHistoricalRadio(state);
+  const subscribeEnd=useCallback(listener=>historicalRadio?sound.current?.subscribeRadioEnd(listener):undefined,[historicalRadio]);
+  const captionEnded=useSyncExternalStore(subscribeEnd,()=>{
+    if(!historicalRadio||!displayRadio?.active)return false;
+    const media=sound.current?.radioPlaybackState();
+    return !!media?.ended&&!media.bypass&&media.clip===displayRadio.active.clip&&media.started===displayRadio.active.started;
+  });
   const resultActive=!!state.result&&!showLevels&&!rescuing,cutsceneActive=!!cruiseFrame,callout=state.callouts.at(-1),showCard=!cutsceneActive&&!showLevels&&!playing&&!help&&!state.result&&(!started||viewMode==='cockpit'&&!intro),level=flightLevel(state),wind=windReadout(state.airData.wind,runwayHeading(state));
   const displayViewMode=intro||historyCover?historicalPresentationView(presentation.current)??'exterior':viewMode,cockpitIntro=intro&&presentation.current?.kind==='sichuan-intro'&&displayViewMode==='cockpit';
   const attributionAirport=resultActive?(replayState?.airportId??state.airportId):state.airportId;
@@ -359,7 +375,7 @@ export function App(){
     {started&&!showLevels&&!help&&!state.result&&!intro&&!rescuing&&(showProcedure||state.cx780)&&(state.cx780?<Cx780Panel state={state} onAction={act} onRetry={retryStage}/>:state.af447?<Af447Panel state={state}/>:state.sichuan?<SichuanPanel state={state} onAction={act} onSkip={()=>{resetRate();act(requestSichuanSkip);}}/>:state.qf32?<Qf32Panel state={state} onAction={act}/>:state.historical?<HistoryPanel state={state} onAction={act}/>:ground?<GroundPanel state={state} onAction={act} onRetry={retryStage}/>:['climb','cruise-ready','enroute','enroute-descent','arrival'].includes(state.airline?.phase)?<FlightJourneyPanel state={state} onAction={act} onSkipCruise={()=>beginCruise()}/>:state.airline?.phase==='arrival-preview'?null:<ProcedurePanel state={state} onAction={act} onRetry={retryStage}/>)}
     {started&&!showLevels&&!help&&!state.result&&!intro&&!rescuing&&(state.alerts?.items.some(v=>!v.acknowledged)||state.flightEnvelope?.conditions.length>0)&&<button className={`aural-ack ${state.flightEnvelope?.conditions.some(v=>v.level==='warning')?'envelope-warning':''}`} onClick={()=>act(s=>{if(s.alerts?.items.some(v=>!v.acknowledged))confirmAction(s);})} aria-label="确认并消除告警声音">{state.alerts.items.filter(v=>!v.acknowledged||state.flightEnvelope?.conditions.some(c=>c.key===v.key)).map(v=>v.label).join(' · ')} · 确认告警 / C</button>}
     {!state.result&&!showLevels&&started&&callout&&!state.terrain?.level&&state.time-callout.time<5&&!help&&<div className={`callout-banner ${callout.kind}`} aria-live="polite">{callout.text}</div>}
-    {!showLevels&&started&&displayRadio?.active&&!cx780Caption&&!help&&!rescuing&&(!state.result||!failureState?.active)&&<aside className={`radio-caption ${displayRadio.active.role} ${displayRadio.active.emergency||''}`}
+    {!showLevels&&started&&displayRadio?.active&&!captionEnded&&!cx780Caption&&!help&&!rescuing&&(!state.result||!failureState?.active)&&<aside className={`radio-caption ${displayRadio.active.role} ${displayRadio.active.emergency||''}`}
  aria-label="自动无线电通话"><span>{state.cx780?cx780Speaker(displayRadio.active.speaker,language):state.af447?(displayRadio.active.speaker==='pilot'?'操纵副驾驶 · 法航447':'监控副驾驶 · 机内协作'):state.sichuan?(displayRadio.active.speaker==='second'?'第二机长 · 机内协作':displayRadio.active.speaker==='cabin'?'乘务长':displayRadio.active.role==='tower'?'成都空管':displayRadio.active.role==='pilot'?'机长 · 四川8633':'副驾驶 · 机内协作'):state.qf32?(displayRadio.active.speaker==='checker'?'检查机长 · 机内协作':displayRadio.active.speaker==='fire'?'机场消防':displayRadio.active.role==='tower'?'新加坡空管':displayRadio.active.role==='pilot'?'机长 · 澳航32':displayRadio.active.role==='pa'?'客舱广播':'副驾驶 · 机内协作'):displayRadio.active.role==='copilot'?'副驾驶 · 机内协作':displayRadio.active.role==='pa'?'客舱广播':state.historical?(displayRadio.active.role==='tower'?'纽约空管':'机长 · Cactus 1549'):displayRadio.active.role==='tower'?(state.airportId!=='training'?'塔台 · 场景频道':'塔台 · 118.700'):'飞行员 · 云际320'}<small>{displayRadio.active.emergency==='distress'?'遇险通话':displayRadio.active.emergency==='urgency'?'紧迫通话':'自动通话'}</small></span><p>{radioLineText(displayRadio.active,language)}</p></aside>}
     {started&&!showLevels&&!help&&!state.result&&!intro&&!rescuing&&!ground&&!state.sichuan&&state.atc?.clearance&&<aside className={`atc-clearance ${state.atc.terrainPriority?'danger':state.routeProtection?.warning||state.atc.deviation&&state.atc.seconds>=6?'deviation':''}`} aria-label="空管当前许可">
       <span>ATC · 当前许可<small>{state.atc.terrainPriority?'避障优先':'自动通话'}</small></span><strong>{state.atc.clearance.label}</strong>

@@ -171,3 +171,40 @@ For the workbench release, `authoring/cloudline/` contains new audio objects
 by SHA-256. The asset store checks these objects locally and fetches unchanged
 files from the immutable `baseSha256` pack. The new pack hash controls published
 URLs. Uploading or sealing public OSS packs is a separate publication step.
+
+### Historical radio
+
+The historical generators use `history_reading` in `ops/radio_pronunciation.py`.
+The event list identifies the exact spans passed to `readRadio`. Numbered engines,
+crew conversation, PA, independent rescue dispatch and narrative text retain the original delivery. Keep
+`text` as the original caption, `spokenText` as the radio reading and
+`synthesisText` as the rendition sent to the voice engine before acting cues.
+A change of spelling in the pronunciation table can leave the synthesis input
+unchanged, for example in the English Cathay calls.
+
+| Flight | Radio fields | Additional media |
+| --- | --- | --- |
+| US1549 | Cactus 1549 | Opening, Hudson alternatives, controller excerpts in failure mixes |
+| AF447 | None | Seven archival intercom lines excluded from gameplay and replay |
+| QF32 | Qantas 32, 20C | Search call and controller excerpts |
+| 3U8633 | Sichuan 8633, 02R | Both mentions in the Chengdu call, failure scene and two incapacitation montages |
+| CX780 | Cathay 780, 07L | Fire service calls in controlled, hot and fire stop outcomes |
+
+After preparing the pinned assets, run recording tools inside an active QA batch.
+Use the approved cast and both languages for `generate-us1549-radio.py`. The
+QF32, Sichuan and CX780 generators default to both languages. CX780 also renders
+the three stop mixes. Keep the stage cache inside the batch.
+
+1. Run `python3 ops/generate-failure-audio.py --history` after the US1549 and QF32
+   takes. Check the measured callsign and sentence boundaries. Run
+   `python3 ops/generate-history-opening.py` after the excerpts, then
+   `python3 ops/build-failure-mixes.py --changed-sources-only`.
+2. If the US1549 tower or closing line changes, rebuild both water outcomes
+   with `python3 ops/generate-rescue-audio.py`. For a changed Sichuan failure
+   call, render both `ops/build-sichuan-failure.py` and
+   `ops/build-sichuan-incapacitation.py`.
+3. Run `node ops/lock-cloudline.mjs --history` to seed changed radio objects.
+   Track CX780 audio directly under `public/assets/history/cx780/speech`.
+4. Run `node ops/check-history-pronunciation.mjs` for queue and recording
+   fixtures alongside the per-flight media checks. Review real playback for
+   repeated words and clipped callsigns before release.

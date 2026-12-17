@@ -4,7 +4,17 @@ import {readLock,writeLock,packDigest,hashFile,project} from './asset-store.mjs'
 import {readFile,mkdir,copyFile,stat} from 'node:fs/promises';
 import {join,extname} from 'node:path';
 const read=async file=>JSON.parse(await readFile(file));
-const lock=await readLock(),files=await read(join(process.argv[2],'produced.json'));
+const lock=await readLock(),files=[];
+if(process.argv[2]==='--history'){
+ const collect=value=>{
+  if(!value||typeof value!=='object')return;
+  if(value.path?.startsWith('assets/radio/'))files.push(value.path);
+  for(const child of Object.values(value))collect(child);
+ };
+ for(const name of ['voice-assets','opening-assets','rescue-assets','qf32/voice-assets','sichuan/voice-assets','sichuan/failure-assets','sichuan/incapacitation-assets']){
+  collect(await read('game/src/history/'+name+'.json'));
+ }
+}else files.push(...await read(join(process.argv[2],'produced.json')));
 const failure=await read('game/src/failure/voice-assets.json');
 for(const lang of ['zh','en']){
  for(const table of [failure.mixes[lang],failure.speech[lang],...Object.values(failure.excerpts[lang])]){

@@ -44,9 +44,25 @@ export function* regionalLightSections(tile,routes,manifest,include){
 }
 // Keep the soft kernel wider than two pixels to avoid phase flicker as
 // sub-pixel points move. The original airport and vehicle shaders stay intact.
-function districtFade(points,weights,regional=false){
+// Additive lamps contribute transmitted light only. Mixing each lamp with
+// the fog colour would leave a luminous veil even in zero visibility.
+export function staticLightRange(shader,[start,end],near){
+ const varying='varying float lightDistance;\n';
+ shader.vertexShader=varying+shader.vertexShader.replace('#include <logdepthbuf_vertex>',
+  'lightDistance=length(mvPosition.xyz);\n#include <logdepthbuf_vertex>');
+ shader.fragmentShader=varying+shader.fragmentShader.replace('#include <fog_fragment>',`
+  float transmission=1.-smoothstep(${start}.,${end}.,lightDistance);
+  ${near?'transmission*=smoothstep('+near[0]+'.,'+near[1]+'.,lightDistance);':''}
+  #if defined(USE_FOG) && defined(FOG_EXP2)
+   float opticalDepth=lightDistance*fogDensity;
+   transmission*=exp(-.36*opticalDepth*opticalDepth);
+  #endif
+  gl_FragColor.a*=transmission;`);
+}
+function districtFade(points,weights,regional=false,profile){
  const {material,geometry}=points,compile=material.onBeforeCompile;
  const ready={value:new THREE.Vector3(...(regional?[0,0,0]:[1,1,1]))};
+ if(profile)points.name=weights?'LAX street lamps':'LAX district windows';
  if(weights)geometry.setAttribute('lampWeight',new THREE.Float32BufferAttribute(weights,2));
  let previous=performance.now();
  points.userData.advance=(major,full)=>{
@@ -62,25 +78,26 @@ function districtFade(points,weights,regional=false){
    (weights?'attribute vec2 lampWeight;\n':'')+
    shader.vertexShader.replace('#include <logdepthbuf_vertex>',`
     float rangeM=length(mvPosition.xyz);
-    float horizon=1.-smoothstep(10500.,16500.,rangeM);
+    float horizon=${profile?'1.':'1.-smoothstep(10500.,16500.,rangeM)'};
     ${weights?`
     float nearWeight=lampWeight.y>0.5
       ? lampReady.x*(1.-smoothstep(1550.,5100.,rangeM))
       : lampReady.y*(1.-smoothstep(800.,2550.,rangeM));
     lampAlpha=lampReady.z*mix(lampWeight.x*horizon,1.,nearWeight);
     `:`
-    lampAlpha=smoothstep(650.,2450.,rangeM)*horizon;
+    lampAlpha=${profile?'1.':'smoothstep(650.,2450.,rangeM)*horizon'};
     `}
     if(lampAlpha<.001)gl_Position=vec4(2.,2.,2.,1.);
     #include <logdepthbuf_vertex>`);
   shader.fragmentShader='varying float lampAlpha;\n'+shader.fragmentShader.replace(
    '#include <color_fragment>','#include <color_fragment>\n diffuseColor.a*=lampAlpha;');
+  if(profile)staticLightRange(shader,profile.district,weights?null:profile.handover);
  };
- material.customProgramCacheKey=()=>weights?'shanghai-road-range-v1':'shanghai-window-range-v1';
+ material.customProgramCacheKey=()=>profile?'lax-static-'+!!weights:weights?'shanghai-road-range-v1':'shanghai-window-range-v1';
  return points;
 }
-export function districtPoints(parent,positions,colors){
- return districtFade(lamps(parent,positions,colors,1,3.2,.44));
+export function districtPoints(parent,positions,colors,profile){
+ return districtFade(lamps(parent,positions,colors,1,3.2,.44),null,false,profile);
 }
 
 export function roadLamps(parent,sections,options={}){
@@ -91,6 +108,8 @@ export function roadLamps(parent,sections,options={}){
   if(road.tunnel)continue;
   const [spacing,height]=lampProfiles[road.kind]||[34,8];
   const phase=trafficRandom(id,73)*spacing;
+  const stride=height>=10?2:height>=8?3:6;
+  const residue=options.profile?Math.floor(trafficRandom(id,92)*stride):0;
   const side=(road.oneway===-1?-1:1)*(road.width/2+(road.raised?-.15:.6));
   // Half-open intervals: a point on a cut belongs to the following piece.
   for(let i=Math.ceil((offset+start-phase)/spacing);;i++){
@@ -101,16 +120,19 @@ export function roadLamps(parent,sections,options={}){
    // setback on both sides of this seam even if chainage origins differ.
    if(center&&(Math.hypot(p.x-center[0],p.z-center[1])-radius)*(regional?1:-1)<8)continue;
    const x=p.x-p.tz*side,z=p.z+p.tx*side;
+   if(options.exclude?.(x,z))continue;
    if(options.water?.(x,z)&&!(road.raised&&p.y>options.heightAt(p.x,p.z)+.5))continue;
    const major=height>=7;
-   const sparse=major&&distant<(options.regional?540:3600)&&trafficRandom(id,Math.imul(i+1,0x9e3779b1))<(height>=9?.22:.12);
+   const sparse=options.profile
+    ? major&&i%stride===residue
+    : major&&distant<(options.regional?540:3600)&&trafficRandom(id,Math.imul(i+1,0x9e3779b1))<(height>=9?.22:.12);
    if(sparse)distant++;
-   weights.push(sparse?.42:0,major?1:0);
+   weights.push(sparse?(options.profile ? .58 : .42):0,major?1:0);
    positions.push(x,p.y+height,z);
    (height>=10?ivory:amber).toArray(colours,colours.length);
   }
  }
- return districtFade(lamps(parent,positions,colours,2.5,2.8,.64),weights,options.regional&&!options.initial);
+ return districtFade(lamps(parent,positions,colours,2.5,2.8,.64),weights,options.regional&&!options.initial,options.profile);
 }
 
 // The car matrix maps local -Z to travel direction, including deck pitch.

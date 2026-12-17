@@ -320,3 +320,39 @@ test('LAX freeway crosses a tile cut with one continuous set of bulbs through 16
   assert.deepEqual([...tiles],['2:-3','2:-2']);
  }finally{renderer.dispose();}
 });
+
+test('LAX static roads beyond 16.5 km retain one batch as the moving fleet comes into range',async()=>fixture(async({manifest,tile})=>{
+ const root=new THREE.Group(),entries=new Map(),nightFlow=createRegionalFlow({manifest,clock:()=>0}).night;
+ let notify;
+ const layer=regionalLights({root,manifest,airport,entries,routes:new Map(),sourceCache:cache(),
+  nightFlow,profile:airport.scenery.nightLights,heightAt:()=>0,current:()=>true,onChange:()=>notify()});
+ async function arrive(x){
+  const ready=new Promise(resolve=>{notify=resolve;});
+  layer.update({x,z:500},true);
+  await ready;
+ }
+ try{
+  await arrive(-9000);
+  const group=root.children[0],batch=group.children[0];
+  assert(batch&&!nightFlow.lookup('way/123'));
+  const road=prepared(),split=roadLamps(new THREE.Group(),[{road,start:1000,end:2500},{road,start:2500,end:5000}],
+   {profile:airport.scenery.nightLights,regional:true});
+  for(const key of ['position','lampWeight'])assert.deepEqual(batch.geometry.attributes[key].array,split.geometry.attributes[key].array);
+  const weights=batch.geometry.attributes.lampWeight;
+  assert(Array.from({length:weights.count},(_,i)=>weights.getX(i)).filter(Boolean).length>=30);
+  split.material.dispose();split.geometry.dispose();
+  await arrive(0);
+  assert(nightFlow.lookup('way/123'));
+  entries.set(tile.id,{ready:true,tier:'major',sections:[{road,start:1000,end:5000}]});
+  layer.update({x:13000,z:500},true);
+  assert.equal(group.children.length,1);assert.equal(group.children[0],batch);
+  entries.clear();
+  layer.update({x:-12000,z:500},true);
+  assert(!nightFlow.lookup('way/123'));assert.equal(group.children[0],batch);
+  let released=false;
+  batch.geometry.addEventListener('dispose',()=>{released=true;});
+  layer.update({x:-24000,z:500},true);
+  assert(released&&!group.children.length);
+ }finally{layer.dispose();}
+ assert(!root.children.length);
+}));

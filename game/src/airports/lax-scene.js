@@ -1,3 +1,4 @@
+import {shapeEmission} from './lax-landmark-lighting.js';
 import {GROUND_LAYERS as G,surfaceDepth,orderGroundPaint} from './ground-layers.js';
 import {createLaxTerminalDetails}from './lax-terminal-details.js';
 
@@ -53,7 +54,7 @@ export function buildLaxScenery({THREE,group,project,terrainHeight=()=>0,feature
  const themeRoot=new THREE.Group();themeRoot.position.set(themeP.x,themeY,themeP.z);root.add(themeRoot);themeRoot.name='LAX-Theme-Building';
  const localCylinder=(r1,r2,h,y,material)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,48),material);m.position.y=y+h/2;themeRoot.add(m);return m;};
  localCylinder(14,18,9,0,white);localCylinder(5,5,9,9,blue);localCylinder(21,16,6,17,glass);localCylinder(25,22,2,23,white);localCylinder(8,9,2,25,blue);
- const arch=white.clone();
+ const arch=shapeEmission(white.clone(),`(.22+.78*smoothstep(1.,16.,lampWorld.y-(${themeY.toFixed(3)}))*(1.-.55*smoothstep(30.,41.,lampWorld.y-(${themeY.toFixed(3)}))))`);
  for(const angle of[0,Math.PI/2]){
   const ps=[],steps=48;for(let i=0;i<steps;i++){const x0=-45+90*i/steps,x1=-45+90*(i+1)/steps,y0=41*(1-(x0/45)**2),y1=41*(1-(x1/45)**2),width=2.1;
    const corners=[[x0,y0,-width],[x0,y0,width],[x1,y1,-width],[x1,y1,width]];
@@ -74,7 +75,7 @@ export function buildLaxScenery({THREE,group,project,terrainHeight=()=>0,feature
  root.setNight=enabled=>{
   details.palette.glass.emissive.setHex(enabled?0xfff5eb:0);
   details.palette.skylight.emissive.setHex(enabled?0x486474:0);
-  arch.emissive.setHex(enabled?0x678ece:0);
+  arch.emissive.setHex(enabled?0x82afff:0);
   glass.emissive.setHex(enabled?0xffd49b:0);
   blue.emissive.setHex(enabled?0x2663bd:0);
  };

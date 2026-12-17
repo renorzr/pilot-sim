@@ -26,8 +26,17 @@ export const newYork=mapped(()=>import('./jfk-city-world.js').then(m=>m.loadJfkC
 export const hudson=mapped(()=>import('../history/nyc-city.js').then(m=>m.loadHistoricalCity),null,{
   historicalEffects:true,
 });
+export const laxNight={
+ district:[17500,28500],handover:[850,2850],
+ wilshire:[26000,39000],bank:[25000,38000],aon:[23000,35000],gas:[22000,34000],
+ venue:[6500,13500],
+};
+export function updateNightClip(camera,dayFar,profile,night){
+ const far=night?Math.max(dayFar,profile.wilshire[1]+3000):dayFar;
+ if(camera.far!==far){camera.far=far;camera.updateProjectionMatrix();}
+}
 export const lax=mapped(()=>import('./lax-city-world.js').then(m=>m.loadLaxCity),'lax',{
-  fixedNight:true,nightWaterScale:.27,nightWaterGlow:0x091829,vehicleVisibilityFactor:.88,
+  nightLights:laxNight,fixedNight:true,nightWaterScale:.27,nightWaterGlow:0x091829,vehicleVisibilityFactor:.88,
   buildings:'all',water:'all',waterColor:'#446c82',
 });
 export const shuangliu=mapped(()=>import('./shuangliu-city-world.js').then(m=>m.loadShuangliuCity),'shuangliu',{

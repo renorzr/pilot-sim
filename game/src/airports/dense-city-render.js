@@ -120,6 +120,7 @@ export function createDenseCityRenderer({root,data,material,instanceMaterials={}
 }
 
 export function configureDenseCityMaterial(material,{airport,bounds,uniforms,sampleFunction,instanced=false,detail=true}){
+ const handover=airport.scenery?.nightLights?.handover;
  const[s,w,n,e]=bounds,a=airport.unproject(0,0),x=airport.unproject(1,0),z=airport.unproject(0,1),geoU=new THREE.Vector3((x.longitude-a.longitude)/(e-w),(z.longitude-a.longitude)/(e-w),(a.longitude-w)/(e-w)),geoV=new THREE.Vector3((x.latitude-a.latitude)/(n-s),(z.latitude-a.latitude)/(n-s),(a.latitude-s)/(n-s));
  material.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,uniforms,{cityGeoU:{value:geoU},cityGeoV:{value:geoV}});
@@ -169,6 +170,9 @@ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.075,.105,.115),pane*.83);
      float suites=windowLight(bay/3.,footprint/3.,density*.36);
      light+=.38*suites*smoothstep(.18,.55,max(footprint.x,footprint.y));
      vec3 tint=mix(vec3(1.1,.77,.49),vec3(.58,.78,1.),step(home?.72:.32,windowHash(floor(bay/3.)+17.)));
+     // Both compact and detailed meshes have panes. Compact meshes are
+     // ready before world activation, even during a detail cache miss.
+     ${handover?'light*=1.-smoothstep('+handover[0]+'.,'+handover[1]+'.,length(vViewPosition));':''}
      totalEmissiveRadiance+=light*tint;
     }`);
   }
@@ -176,5 +180,5 @@ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.075,.105,.115),pane*.83);
   shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n'+(uniforms.cityNight?
    'if(cityNight && cityFacade.z<2.5){diffuseColor.rgb=vec3(.036,.035,.033);}else{'+dayPattern+'}':dayPattern));
  };
- material.customProgramCacheKey=()=> 'shared-city-v2-'+!!uniforms.cityNight+'-'+instanced+'-'+detail;
+ material.customProgramCacheKey=()=> 'shared-city-v2-'+!!handover+'-'+!!uniforms.cityNight+'-'+instanced+'-'+detail;
 }

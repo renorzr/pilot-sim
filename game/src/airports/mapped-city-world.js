@@ -117,8 +117,9 @@ async function prepareMappedCity(options,{own,release,resources}){
  for(const resource of [stream,cityMaterial,nearMaterial,farMaterial,depthMaterial,denseRenderer])resources.add(resource);
  if(camera){denseRenderer.update(camera);await denseRenderer.settled();}
  let roads=null,woodlands,mask,windows;
+ const exclude=options.staticMask?.(airport,imagery,seaMask,coastMask);
  const water=cityNight?(x,z)=>(mask??=lightWaterMask(airport))(x,z):null;
- if(trafficManifestPath)roads=own(await loadRoadWorld({root,airport,water,path:trafficManifestPath,cache:persistentCache,sourceCache,isCurrent,camera,onChange,onProgress:d=>onProgress({stage:'roads',fraction:.93+.025*d.fraction})}));
+ if(trafficManifestPath)roads=own(await loadRoadWorld({root,airport,water,exclude,path:trafficManifestPath,cache:persistentCache,sourceCache,isCurrent,camera,onChange,onProgress:d=>onProgress({stage:'roads',fraction:.93+.025*d.fraction})}));
  woodlands=own(await loadWoodlands({root,airport,denseData,imagery,textures,camera,cache:persistentCache,sourceCache,season,isCurrent,onChange,onProgress:d=>onProgress({stage:'models',fraction:(roads ? .955 : .93)+(roads ? .035 : .06)*d.completed/Math.max(1,d.total),...d}),extraSourcePath:woodlandSourcePath,extraExclusions:[...(roads?.woodlandExclusions||[]),...(landmarks.exclusions||[])]}));
  if(roads)roads.woodlandExclusions.length=0;
  preparing=false;onProgress({stage:'save',fraction:.99});await Promise.all([persistentCache.settled(),sourceCache.settled()]);
@@ -148,7 +149,7 @@ async function prepareMappedCity(options,{own,release,resources}){
    landmarks.setNight?.(cityNight.value);
    if(!windows){
     windows=new THREE.Group();
-    buildingLights(windows,denseData,water);
+    (options.windowLights??buildingLights)(windows,denseData,water,exclude);
     root.add(windows);
    }
    windows.visible=cityNight.value;

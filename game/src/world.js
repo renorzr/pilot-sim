@@ -1,3 +1,4 @@
+import {updateNightClip} from './airports/scenery-config.js';
 import {TRAINING_RUNWAY_HEIGHT} from './terrain/runway-surface.js';
 import {buildAf447World} from './history/af447/world.js';
 import {createQf32Effects}from'./history/qf32/effects.js';
@@ -57,6 +58,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
   const defaultView=createViewState();
   const reportReady=()=>{if(!disposed&&aircraftReady&&texturesReady&&cityReady&&!loadError&&!readyReported){readyReported=true;airportShotContext(airportId);progress.complete();onReady();}};
   const camera = new THREE.PerspectiveCamera(36, 1, .7, airport.mountainous?180000:30000);
+  const dayFar=camera.far;
   camera.rotation.order = 'YXZ';
   if(airport.event)camera.position.set(airport.viewCenter.x,1400,airport.viewCenter.z);
   const loading = new THREE.LoadingManager();
@@ -340,6 +342,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
       qf32Effects?.update(s,replay?.sampleState);historyEffects?.update(s,history,{sampleState:replay?.sampleState});
       if(aircraftReady)replayDetails?.update(replay?cameraRig.replayShot?.part??'aircraft':null,s,animationDt);
       const night=!!scenery.fixedNight&&s.timeOfDay==='night';
+      if(scenery.nightLights)updateNightClip(camera,dayFar,scenery.nightLights,night);
       city?.update(camera,{night,visibility:s.weather.visibility,time:s.time,presentationTime:cinematicTime??cruise?.elapsed??null,position:cameraRig.sceneryFocus??{x:s.x,y:s.y,z:s.z},velocity:s.velocity});
       if(!render){dirty=true;return;}
       const {atmosphere,surface}=environmentInputs(s.weather,s.time);

@@ -18,7 +18,7 @@ for(const [levelId,runwayId]of [['daxing-takeoff','17R'],['daxing-landing','17R'
  const s=flySelectedAircraft(createFlight(null,{levelId,runwayId,aircraft:spec}));assert(s.result?.levelCleared,JSON.stringify(s.result));assert.equal(s.runwayId,runwayId);if(levelId==='pudong-takeoff'){assert(Math.abs(s.yaw)>6,'source taxi path exercises a full physical heading winding');assert(missionRecord(recordResult(normalizeProgress({}),s),levelId,'a330-342'));}
 });
 for(const skip of[true,false])test(`A330-342 full route with ${skip?'explicit cruise skip':'continuous flight'} preserves mass, damage, paint, checkpoints, replay and records through parking`,()=>{
- const a={...spec,livery:'cathay-bhll-2010'},s=createFlight(null,{levelId:'sha-pvg',aircraft:a}),identity=aircraftIdentity(s.aircraft);let frames=0;
+ const a={...spec,livery:'cathay-bhll-2010'},s=createFlight(null,{randomEvents:false,levelId:'sha-pvg',aircraft:a}),identity=aircraftIdentity(s.aircraft);let frames=0;
  flySelectedAircraft(s,{skip,taxiSkip:false,max:3000,onStep(f){assert.equal(aircraftIdentity(f.aircraft),identity);assert.equal(f.weight,173);frames++;}});
  assert(frames>1000);assert(s.result?.levelCleared,JSON.stringify({result:s.result,airline:s.airline,ground:s.ground}));assert.equal(s.ground.stage,'parked');assert.equal(!!s.airline.cruiseSkipped,skip);assert.deepEqual(s.flightEnvelope.damage,{structure:0,flaps:0,gear:0});assert(s.gates.every(g=>g.passed&&!g.preset));assert.equal(aircraftIdentity(restoreCheckpoint(s).aircraft),identity);
  const r=new FlightRecording();r.observe(s);assert.equal(aircraftIdentity(r.sample(0,s.time).aircraft),identity);
@@ -44,5 +44,5 @@ test('go-around, manual lever takeover and automatic thrust use the same real Tr
  assert(climbed,JSON.stringify({result:s.result,y:s.y,gear:s.gearPosition,speed:s.speed*KT}));assert(s.engines.every(e=>e.status==='running'&&e.spool>0));setLever(s,1);for(let i=0;i<50;i++)advanceFlight(s,{},.02);assert.equal(s.autoThrustActive,false);assert(s.engines.every(e=>e.thrustN>0));
 });
 for(const levelId of ['pkx-hgh','sin-kix'])test(`A330-342 ${levelId} completes departure, explicit skip, destination arrival and parking`,()=>{
- const s=flySelectedAircraft(createFlight(null,{levelId,aircraft:spec}));assert(s.result?.levelCleared,JSON.stringify({result:s.result,airline:s.airline,ground:s.ground}));assert.equal(s.ground.stage,'parked');assert(s.airline.cruiseSkipped);assert(s.gates.every(g=>g.passed&&!g.preset));assert.equal(s.weight,173);assert.deepEqual(s.flightEnvelope.damage,{structure:0,flaps:0,gear:0});
+ const s=flySelectedAircraft(createFlight(null,{randomEvents:false,levelId,aircraft:spec}));assert(s.result?.levelCleared,JSON.stringify({result:s.result,airline:s.airline,ground:s.ground}));assert.equal(s.ground.stage,'parked');assert(s.airline.cruiseSkipped);assert(s.gates.every(g=>g.passed&&!g.preset));assert.equal(s.weight,173);assert.deepEqual(s.flightEnvelope.damage,{structure:0,flaps:0,gear:0});
 });

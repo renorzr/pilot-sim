@@ -18,6 +18,7 @@ import {resolveAircraft} from './aircraft/catalog.js';
 import {aircraftSelectionAvailable,missionSupportsAircraft,airlineAircraftPreset} from './missions/aircraft-selection.js';
 import {aircraftDefinition,DEFAULT_DEFINITION,flapLabels,flapLimits,nominalThrust} from './aircraft/registry.js';
 import {aircraftThrustDetent,detentLever,landingSpeed,managedApproachSpeed} from './aircraft/systems.js';
+import {advanceAirlineEvents,assessAirlineEvents,eventInstruction} from './missions/airline-events.js';
 import {initializeAirline,beforeAirlinePhysics,updateAirline,airlineInstruction,canSkipCruise,arrivalPreview} from './missions/airline.js';
 import {applyTaxiScore} from './missions/taxi-speed.js';
 import {initializeHistorical,advanceHistorical,historicalInstruction,historyReferenceSpeed,historicalApproach,isHistorical} from './history/us1549.js';
@@ -127,7 +128,7 @@ function initialFlight(mode='landing',options={}){
   refreshAirData(s);
   const trim=landing?clamp((s.airData.drag+s.weight*1000*9.80665*Math.sin(s.airData.gamma))/(nominalThrust(s)*Math.pow(s.airData.density/1.225,definition.propulsion.densityExponent)),0,1):0;
   s.engines=createEngines(trim,s);stepEngines(s,Math.max(targetSpeed(s),minimumSelectableSpeed(s))/KT,0);
-  initializeDeparture(s);if(level)initializeAirline(s,level);refreshAirData(s);
+  initializeDeparture(s);if(level)initializeAirline(s,level,options);refreshAirData(s);
   if(level?.kind==='historical')initializeHistorical(s,options.historical);
   if(level?.kind==='qf32')initializeQf32(s,options.qf32);
   if(level?.kind==='sichuan')initializeSichuan(s,options.sichuan);
@@ -349,7 +350,9 @@ export function advanceFlight(s,input,dt,options){
  if(s.result||dt<=0)return;
  const result=advanceFlightStep(s,input,dt,options);
  if(!s.presentationKind&&!arrivalPreview(s)&&!s.sichuan?.incapacitation)updateStallWarning(s,clamp(dt,0,.05),emit);
- updateFlightEnvelope(s,clamp(dt,0,.05),{suspended:arrivalPreview(s)});if(s.af447&&!s.result){assessAf447(s,clamp(dt,0,.05));s.warning=s.stallWarning?.active?'STALL · 失速警告':'';}updateFlightAlerts(s);applyTaxiScore(s);return result;
+ updateFlightEnvelope(s,clamp(dt,0,.05),{suspended:arrivalPreview(s)});if(s.af447&&!s.result){assessAf447(s,clamp(dt,0,.05));s.warning=s.stallWarning?.active?'STALL · 失速警告':'';}
+ if(s.airline)assessAirlineEvents(s);
+ updateFlightAlerts(s);applyTaxiScore(s);return result;
 }
 function advanceFlightStep(s,input,dt,options){
   let RUNWAY=runwayOf(s);
@@ -365,6 +368,7 @@ function advanceFlightStep(s,input,dt,options){
   if(beforeTaxiInPhysics(s,dt)){stepEngines(s,0,dt);refreshAirData(s);updateRadio(s);updateAirline(s,dt,{checkpoint:groundCheckpoint});return;}
   if(beforeGroundPhysics(s,dt,{checkpoint:groundCheckpoint})){stepEngines(s,0,dt);refreshAirData(s);updateNavigation(s);updateRadio(s);return;}
   if(!s.cx780&&!groundActive(s)&&!s.airline?.arrivalReached&&!s.airline?.cruiseSkipped&&!s.radio.fired.takeoff&&!s.radio.fired.approach&&!s.radio.fired['circuit-takeoff'])queueRadio(s,s.airborne?'approach':s.route?'circuit-takeoff':'takeoff');
+  if(s.airline)advanceAirlineEvents(s,radioAltitude(s));
   beforeLevelPhysics(s,{emit,checkpoint:saveCheckpoint,dt});
   if(input.throttle)setLever(s,s.throttle+input.throttle*dt*.22);
   s.brake=Boolean(input.brake);updateStick(s,input,dt);
@@ -459,6 +463,7 @@ export function getInstruction(s){
   if(s.terrain?.level===1)return 'TERRAIN AHEAD · 前方地形升高，检查航线与净空';
   if(s.stallWarning?.level===1)return '迎角接近上限 · 减小后拉，注意速度';
   if(s.cx780)return s.warning||'VHHH · RWY 07L';
+  const eventHint=eventInstruction(s);if(eventHint)return eventHint;
   if(s.routeProtection?.warning&&!s.routeProtection.suspended)return `航路偏离 ${(s.routeProtection.distance/1000).toFixed(1)} km · 按 ND 修正航迹`;
   if(s.atc?.deviation&&s.atc.seconds>=6)return '空管提醒 · '+s.atc.deviation.text;
   const airlineHint=airlineInstruction(s);if(airlineHint)return airlineHint;

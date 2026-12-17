@@ -30,11 +30,11 @@ test('Xiaoshan starts at source stand 251, preserves permissions and permits a c
 });
 for(const id of['xiaoshan-takeoff','xiaoshan-landing'])test(`${id} completes via physical controls with no normal-flight terrain alerts`,()=>{const s=flyLevel(createFlight(null,{levelId:id}),800);assert(s.result?.levelCleared,JSON.stringify(s.result));assert(!s.terrain.events.some(e=>e.level>0));if(id.endsWith('landing'))assert(s.landed&&s.gates.every(g=>g.passed&&!g.preset));});
 for(const id of['pkx-hgh','hgh-pkx'])test(`${id} completes departure, explicit cruise cut, destination preparation and actual landing`,()=>{
- const s=createFlight(null,{levelId:id,pilotVoice:'e',towerVoice:'g',destinationTowerVoice:'g'});let captured=false;
+ const s=createFlight(null,{randomEvents:false,levelId:id,pilotVoice:'e',towerVoice:'g',destinationTowerVoice:'g'});let captured=false;
  until(s,s=>!!s.result,s=>{if(!captured&&canSkipCruise(s)){integratedFixtures.remember(cruiseSpec({levelId:id}),s);captured=true;}return pilotInput(s);},1600);assert(s.result?.levelCleared,JSON.stringify(s.result));assert.equal(s.airportId,s.airline.destination);assert(s.airline.cruiseSkipped&&s.airline.phase==='complete');assert(s.airline.departureEvidence.manualEntryDistance>200);assert(s.landed&&s.touchdown.gearPosition>.98&&s.touchdown.checklistConfirmed);assert.equal(s.gates.filter(g=>g.passed&&!g.preset).length,2);assert(!s.terrain.events.some(e=>e.level>0));assert.equal(s.levelId,id);
 });
 test('cruise skip rejects gate, early climb and an unavailable engine; position is never moved by a rejected skip',()=>{
- const initial=createFlight(null,{levelId:'pkx-hgh'}),p={x:initial.x,y:initial.y,z:initial.z};assert(!skipCruise(initial));assert.deepEqual({x:initial.x,y:initial.y,z:initial.z},p);
+ const initial=createFlight(null,{randomEvents:false,levelId:'pkx-hgh'}),p={x:initial.x,y:initial.y,z:initial.z};assert(!skipCruise(initial));assert.deepEqual({x:initial.x,y:initial.y,z:initial.z},p);
  const s=cruiseReady();setEngineStatus(s,0,'failed');const pos={x:s.x,y:s.y,z:s.z};assert(!skipCruise(s));assert.deepEqual({x:s.x,y:s.y,z:s.z},pos);assert.equal(s.engines[0].status,'failed');assert.equal(s.airportId,'daxing');
 });
 test('cross-airport cut keeps mass, system failures, spool, language and departure evidence, never preconfigures landing',()=>{
@@ -45,7 +45,7 @@ test('arrival preview is pausable and freezes physical motion while radio and in
  const s=cruiseReady();assert(skipCruise(s));const p={x:s.x,y:s.y,z:s.z,velocity:structuredClone(s.velocity)};advanceSimulation(s,{},0);assert.deepEqual({x:s.x,y:s.y,z:s.z,velocity:s.velocity},p);assert(skipAirportIntro(s));assert(s.airline.introSkipped);for(let i=0;i<100;i++)advanceFlight(s,{throttle:1,pitch:1,steer:1},.02);assert.deepEqual({x:s.x,y:s.y,z:s.z,velocity:s.velocity},p);assert.equal(s.flapPosition,0);until(s,s=>s.airline.phase==='arrival',()=>({}));assert(!s.ground);assert.equal(s.airportId,'xiaoshan');
 });
 test('a destination go-around continues the same city flight and still requires a real subsequent landing',()=>{
- const s=createFlight(null,{levelId:'pkx-hgh'});let requested=false,returned=false;for(let i=0;i<100000&&!s.result;i++){const input=pilotInput(s);if(s.airline.phase==='approach'&&(s.y-2.8)*FT<700&&!requested){assert(beginGoAround(s));requested=true;}advanceFlight(s,input,.02);if(s.mission.recovery?.stage==='return')returned=true;}
+ const s=createFlight(null,{randomEvents:false,levelId:'pkx-hgh'});let requested=false,returned=false;for(let i=0;i<100000&&!s.result;i++){const input=pilotInput(s);if(s.airline.phase==='approach'&&(s.y-2.8)*FT<700&&!requested){assert(beginGoAround(s));requested=true;}advanceFlight(s,input,.02);if(s.mission.recovery?.stage==='return')returned=true;}
  assert(requested&&returned);assert(s.result?.levelCleared,JSON.stringify(s.result));assert.equal(s.levelId,'pkx-hgh');assert.equal(s.airportId,'xiaoshan');assert(s.landed&&s.airline.cruiseSkipped);assert(s.airline.departureEvidence.takeoffCleared);
 });
 test('route menus and airport mission briefings have bilingual catalog coverage',()=>{for(const l of[...AIRLINE_ROUTES,...AIRPORT_MISSIONS])for(const x of[l.title,l.category,l.duration,l.goal,l.focus,l.description,l.keys,...l.objectives])assert(!/\p{Script=Han}/u.test(t(x,'en')),x);assert(routeDistance('daxing','xiaoshan')>1000&&routeDistance('daxing','xiaoshan')<1200);assert.equal(routeDistance('daxing','xiaoshan'),routeDistance('xiaoshan','daxing'));});

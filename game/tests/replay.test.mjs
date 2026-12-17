@@ -93,7 +93,7 @@ import {restoreCheckpoint} from '../src/flight.js';
 import {pilotInput} from './pilot.mjs';
 import {groundPilot} from './ground-pilot.mjs';
 function recordedAirline({taxiRetries=0}={}){
- let s=createFlight(null,{levelId:'jfk-pkx'});const r=new FlightRecording();r.observe(s);let retries=0,enteredTaxi=null;
+ let s=createFlight(null,{randomEvents:false,levelId:'jfk-pkx'});const r=new FlightRecording();r.observe(s);let retries=0,enteredTaxi=null;
  for(let i=0;i<200000&&!s.result;i++){
   if(s.ground?.stage==='taxi-in'){
    enteredTaxi??=s.time;

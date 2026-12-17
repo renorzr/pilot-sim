@@ -9,7 +9,7 @@ import {pilotInput} from './pilot.mjs';
 
 // Regression for the former automatic skip: normal navigation now continues.
 for(const route of AIRLINE_ROUTES)test(`${route.id}: physical departure continues without an automatic cut`,()=>{
- const s=createFlight(null,{levelId:route.id});let automaticRequests=0;
+ const s=createFlight(null,{randomEvents:false,levelId:route.id});let automaticRequests=0;
  for(let i=0;i<1500*50&&!s.airline.continuous&&!s.result;i++)advanceFlight(s,pilotInput(s,{skip:false}),.02,{onCruiseSkip:()=>{automaticRequests++;return true;}});
  assert(s.airline.continuous,JSON.stringify({result:s.result,nav:s.airline.navigation}));assert(!s.airline.cruiseSkipped);assert.equal(automaticRequests,0);assert.equal(canAutoSkipCruise(s),false);
  const n=s.airline.departureRouteEvidence;assert(n.endPassed);assert.deepEqual(n.visited,n.points.map((_,i)=>i));assert.equal(n.captures.length,n.points.length);assert(s.airline.departureEvidence.takeoffCleared);
@@ -18,13 +18,13 @@ for(const route of AIRLINE_ROUTES)test(`${route.id}: physical departure continue
  assert(!s.result);assert(!s.terrain.events.some(e=>e.level>0));
 });
 test('a player can still choose an early skip, while automatic requests and failed-engine skips are rejected',()=>{
- const s=createFlight(null,{levelId:'kix-pkx'});for(let i=0;i<75000&&!canSkipCruise(s)&&!s.result;i++)advanceFlight(s,pilotInput(s,{skip:false}),.02);assert(canSkipCruise(s));
+ const s=createFlight(null,{randomEvents:false,levelId:'kix-pkx'});for(let i=0;i<75000&&!canSkipCruise(s)&&!s.result;i++)advanceFlight(s,pilotInput(s,{skip:false}),.02);assert(canSkipCruise(s));
  const copy=structuredClone(s),before={x:s.x,y:s.y,z:s.z,time:s.time};assert(!skipCruise(s,{automatic:true}));assert.deepEqual({x:s.x,y:s.y,z:s.z,time:s.time},before);setEngineStatus(s,0,'failed');assert(!canSkipCruise(s));assert(!skipCruise(s));assert.equal(s.engines[0].status,'failed');
  assert(skipCruise(copy));assert.equal(copy.airline.cruiseSkipMode,'manual');assert.equal(copy.airline.arrivalMode,'skipped');assert.equal(copy.airportId,'daxing');
 });
 
 // Isolated geometry/capture fixtures: these do not manufacture completed flights.
-function geometryFixture(){const s=createFlight(null,{levelId:'kix-pkx'});s.airborne=true;s.y=runwayOf(s).ground+3000/FT;s.airData.groundTrack=0;s.yaw=airlineTarget(s).track;return s;}
+function geometryFixture(){const s=createFlight(null,{randomEvents:false,levelId:'kix-pkx'});s.airborne=true;s.y=runwayOf(s).ground+3000/FT;s.airData.groundTrack=0;s.yaw=airlineTarget(s).track;return s;}
 function sample(s,x,z,seconds=2.1){s.x=x;s.z=z;return advanceAirlineNavigation(s,seconds);}
 test('shortcuts, proximity alone and missing ordered evidence cannot pass the departure terminal',()=>{
  const s=geometryFixture(),n=s.airline.navigation,end=n.points.at(-1);

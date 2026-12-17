@@ -142,6 +142,10 @@ export const testFiles = [
     "domain": "flight"
   },
   {
+    "file": "game/tests/airline-events.test.mjs",
+    "domain": "flight"
+  },
+  {
     "file": "game/tests/airline.test.mjs",
     "domain": "flight"
   },

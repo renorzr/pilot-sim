@@ -35,7 +35,7 @@ export class IntegratedFixtures {
 // Scope is one Node test worker and one invocation. No disk snapshots, no old
 // runs, no shared Three/Audio objects, and no identity rewrites during preparation.
 export const integratedFixtures=new IntegratedFixtures();
-export const cruiseSpec=(options={}, {skip=true}={})=>({scenario:'eligible-cruise-v1',options:{levelId:'kix-pkx',pilotVoice:'e',towerVoice:'g',destinationTowerVoice:'g',...options},dt:.02,maxTicks:75000,driver:'pilotInput-v1/skip-'+skip,weather:'mission-default',seed:'mission-default',faults:'mission-default',language:'zh'});
+export const cruiseSpec=(options={}, {skip=true}={})=>({scenario:'eligible-cruise-v1',options:{randomEvents:false,levelId:'kix-pkx',pilotVoice:'e',towerVoice:'g',destinationTowerVoice:'g',...options},dt:.02,maxTicks:75000,driver:'pilotInput-v1/skip-'+skip,weather:'mission-default',seed:'mission-default',faults:'mission-default',language:'zh'});
 export function integratedCruise(options={},policy={}){
  const spec=cruiseSpec(options,policy);
  return integratedFixtures.get(spec,()=>{

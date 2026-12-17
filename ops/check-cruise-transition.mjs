@@ -22,7 +22,7 @@ try{
  await b.waitFor('!!window.__flightSim&&!!document.querySelector(".stage-tabs")',90000);
  if(await b.evaluate('document.documentElement.lang!=="en"'))await click('.language-switch');
  await b.send('Emulation.setDeviceMetricsOverride',{width:800,height:500,deviceScaleFactor:.5,mobile:false});
- await click('[data-stage-id="airline"]');await click('[data-route-slot="origin"]');await chooseMapAirport(b,origin);await click('[data-route-slot="destination"]');await chooseMapAirport(b,'daxing');await click('.enter-flight');
+ await click('[data-stage-id="airline"]');await click('[data-route-slot="origin"]');await chooseMapAirport(b,origin);await click('[data-route-slot="destination"]');await chooseMapAirport(b,'daxing');await click('.route-events input');await click('.enter-flight');
  await b.waitFor('!!document.querySelector(".flight-card .primary-button")&&!document.querySelector(".flight-card .primary-button").disabled',300000);await click('[data-view-mode="'+viewMode+'"]');await b.send('Emulation.setDeviceMetricsOverride',{width:480,height:300,deviceScaleFactor:.5,mobile:false});await click('.flight-card .primary-button');
  await b.waitFor('window.__flightSim.snapshot().ground.stage==="taxi"',180000);await click('.skip-taxi');await b.waitFor('window.__flightSim.snapshot().ground.stage==="holding"',60000);
  await b.send('Emulation.setDeviceMetricsOverride',{width:480,height:300,deviceScaleFactor:.5,mobile:false});

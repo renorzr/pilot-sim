@@ -2,7 +2,7 @@ import {airPocket} from './cabin-motion.js';
 import {KT,RAD,SEA_LEVEL_DENSITY,clamp} from './constants.js';
 
 export function createWeather(options={}){
- return {referenceHeading:options.referenceHeading??270,ambientTurbulence:options.ambientTurbulence??0,visibility:options.visibility??42000,cloudBase:options.cloudBase??10000,rain:options.rain??0,overcast:options.overcast??0,disturbances:structuredClone(options.disturbances||[]),wind:{speedKt:5,directionDeg:270,vertical:0,...options.wind},gust:{amplitude:0,period:8,seed:27,...options.gust},...(options.approach?{approach:structuredClone(options.approach)}:{}),...(options.timeOffset?{timeOffset:options.timeOffset}:{}),...(options.densityOffset?{densityOffset:options.densityOffset}:{}),...(options.noiseRotation?{noiseRotation:options.noiseRotation}:{}),shear:options.shear?structuredClone(options.shear):null,runwayFriction:clamp(options.runwayFriction??1,.1,1)};
+ return {...(options.routeGust?{routeGust:{...options.routeGust}}:{}),referenceHeading:options.referenceHeading??270,ambientTurbulence:options.ambientTurbulence??0,visibility:options.visibility??42000,cloudBase:options.cloudBase??10000,rain:options.rain??0,overcast:options.overcast??0,disturbances:structuredClone(options.disturbances||[]),wind:{speedKt:5,directionDeg:270,vertical:0,...options.wind},gust:{amplitude:0,period:8,seed:27,...options.gust},...(options.approach?{approach:structuredClone(options.approach)}:{}),...(options.timeOffset?{timeOffset:options.timeOffset}:{}),...(options.densityOffset?{densityOffset:options.densityOffset}:{}),...(options.noiseRotation?{noiseRotation:options.noiseRotation}:{}),shear:options.shear?structuredClone(options.shear):null,runwayFriction:clamp(options.runwayFriction??1,.1,1)};
 }
 const smooth=value=>{const t=clamp(value,0,1);return t*t*(3-2*t);};
 export function windVector(speedKt,relativeBearing,vertical=0){
@@ -61,6 +61,12 @@ export function sampleWeather(weather,position,time){
   const blend=u*u*(3-2*u)*(1-h*h*(3-2*h))*clamp(field.strength??1,0,1);
   disturbanceStrength=Math.max(disturbanceStrength,blend);
   for(const axis of ['x','y','z'])wind[axis]+=(field.wind[axis]||0)*blend;
+ }
+ if(weather.routeGust){
+  const t=simulationTime-weather.routeGust.start;
+  const strength=smooth(t/3)*smooth((weather.routeGust.duration-t)/4);
+  wind.x+=strength*4*Math.sin(t*1.2);
+  wind.y+=strength*.9*Math.sin(t*1.6);
  }
  const density=SEA_LEVEL_DENSITY*Math.exp(-Math.max(0,position.y+(weather.densityOffset||0))/10000);
  const approachWindStrength=sampleApproachWind(weather.approach,position,simulationTime,wind);

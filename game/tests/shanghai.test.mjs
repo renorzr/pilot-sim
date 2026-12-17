@@ -48,8 +48,8 @@ for(const airport of[HONGQIAO,PUDONG])test(`${airport.id}: rendered terminal roo
 });
 for(const airport of['hongqiao','pudong'])test(`${airport}: A380 manual taxi clears the actual terminal index`,()=>{const s=flySelectedAircraft(createFlight(null,{levelId:airport+'-takeoff',aircraft:{model:'a380'}}),{taxiSkip:false});assert(s.result?.levelCleared,JSON.stringify(s.result));assert(!s.ground.skipped&&s.ground.distance>400);});
 for(const model of['a319','a320','a380'])for(const airport of['hongqiao','pudong'])for(const mode of['takeoff','landing'])test(`${model} ${airport} ${mode}: actual controls complete`,()=>{const s=flySelectedAircraft(createFlight(null,{levelId:airport+'-'+mode,aircraft:{model}}));assert(s.result?.levelCleared,JSON.stringify({result:s.result,phase:s.phase,ground:s.ground}));assert.deepEqual(s.flightEnvelope.damage,{structure:0,flaps:0,gear:0});if(mode==='landing')assert(s.gates.length===2&&s.gates.every(g=>g.passed&&!g.preset));});
-for(const model of['a319','a320','a380'])for(const id of['sha-pvg','pvg-sha','hgh-pvg','sha-pkx'])test(`${model} ${id}: gate to gate preserves selected aircraft`,()=>{const s=flySelectedAircraft(createFlight(null,{levelId:id,aircraft:{model}}));assert(s.result?.levelCleared,JSON.stringify({result:s.result,phase:s.airline.phase,nav:s.airline.navigation,ground:s.ground}));assert.equal(s.aircraft.model,model);assert.equal(s.ground.stage,'parked');});
-for(const id of['sha-pvg','pvg-sha'])test(`${id}: real continuous low-altitude transfer`,()=>{const s=flySelectedAircraft(createFlight(null,{levelId:id}),{skip:false,max:2800});assert(s.result?.levelCleared,JSON.stringify({result:s.result,nav:s.airline.navigation}));assert(s.airline.profile.short);assert(s.airline.enrouteEvidence&&s.airline.arrivalMode==='continuous');assert(!s.airline.cruiseSkipped);assert(s.airline.profile.cruiseMSL<10000);});
+for(const model of['a319','a320','a380'])for(const id of['sha-pvg','pvg-sha','hgh-pvg','sha-pkx'])test(`${model} ${id}: gate to gate preserves selected aircraft`,()=>{const s=flySelectedAircraft(createFlight(null,{randomEvents:false,levelId:id,aircraft:{model}}));assert(s.result?.levelCleared,JSON.stringify({result:s.result,phase:s.airline.phase,nav:s.airline.navigation,ground:s.ground}));assert.equal(s.aircraft.model,model);assert.equal(s.ground.stage,'parked');});
+for(const id of['sha-pvg','pvg-sha'])test(`${id}: real continuous low-altitude transfer`,()=>{const s=flySelectedAircraft(createFlight(null,{randomEvents:false,levelId:id}),{skip:false,max:2800});assert(s.result?.levelCleared,JSON.stringify({result:s.result,nav:s.airline.navigation}));assert(s.airline.profile.short);assert(s.airline.enrouteEvidence&&s.airline.arrivalMode==='continuous');assert(!s.airline.cruiseSkipped);assert(s.airline.profile.cruiseMSL<10000);});
 
 import {restoreCheckpoint} from '../src/flight.js';
 import {createDestinationPreview} from '../src/views/destination-preparation.js';
@@ -57,18 +57,18 @@ import {FlightRecording} from '../src/replay/flight-recording.js';
 
 test('night is opt-in for supported practices and routes with two enabled endpoints',()=>{
  for(const levelId of ['lax-takeoff','lax-landing','sha-lax','lax-sha','pvg-lax','lax-pvg','hongqiao-takeoff','pudong-takeoff','hongqiao-landing','pudong-landing','sha-pvg','pvg-sha']){
-  assert.equal(createFlight(null,{levelId}).timeOfDay,'day');
-  const flight=createFlight(null,{levelId,timeOfDay:'night'});
+  assert.equal(createFlight(null,{randomEvents:false,levelId}).timeOfDay,'day');
+  const flight=createFlight(null,{randomEvents:false,levelId,timeOfDay:'night'});
   assert.equal(flight.timeOfDay,'night');
   assert.equal(restoreCheckpoint(flight).timeOfDay,'night');
  }
  for(const levelId of ['lax-jfk','jfk-lax','hgh-pvg','sha-pkx','takeoff','jfk-landing'])
-  assert.equal(createFlight(null,{levelId,timeOfDay:'night'}).timeOfDay,'day');
+  assert.equal(createFlight(null,{randomEvents:false,levelId,timeOfDay:'night'}).timeOfDay,'day');
 });
 
 for(const [levelId,skip] of [['sha-pvg',false],['pvg-sha',false],['sha-pvg',true],['sha-lax',true]]){
  test(`${levelId} night ${skip?'skip':'continuous'} carries lighting through handoff, checkpoint and recording`,()=>{
-  const flight=createFlight(null,{levelId,timeOfDay:'night'}),recording=new FlightRecording();
+  const flight=createFlight(null,{randomEvents:false,levelId,timeOfDay:'night'}),recording=new FlightRecording();
   const destination=flight.airline.destination;
   assert.equal(createDestinationPreview(destination,flight).timeOfDay,'night');
   recording.observe(flight);

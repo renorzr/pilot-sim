@@ -15,7 +15,7 @@ const close=(a,b)=>assert(Math.abs(a-b)<1e-7,`${a} != ${b}`);
 test('all airport practices and flights select only a supported registered aircraft; training and history stay fixed',()=>{
  for(const level of [...AIRPORT_MISSIONS,...AIRLINE_ROUTES])for(const preset of AIRLINE_AIRCRAFT){
   if(!missionSupportsAircraft(level,preset.model)){assert.throws(()=>createFlight(null,{levelId:level.id,aircraft:{model:preset.model}}));continue;}
-  const s=createFlight(null,{levelId:level.id,aircraft:{model:preset.model}}),d=aircraftDefinition(s);
+  const s=createFlight(null,{randomEvents:false,levelId:level.id,aircraft:{model:preset.model}}),d=aircraftDefinition(s);
   assert.equal(s.aircraft.model,preset.model);assert.equal(s.weight,preset.massTonnes);assert.equal(s.engines.length,d.engines.length);assert.equal(s.vapp,d.flaps.vappKt[s.landingConfig]);
   if(level.mode==='takeoff'){if(geometryGroundContact(s)){assert.equal(s.runwayContact,undefined);close(s.y,wheelSupportHeight(s));const wheels=[...d.geometry.contacts.main,...d.geometry.contacts.nose].map(p=>probePosition(s,p));assert(wheels.every(p=>p.y>=-.01));assert(Math.min(...wheels.map(p=>p.y))<.01);assert.equal(bodyGroundContact(s),null);}else{assert(s.runwayContact.supported);assert(s.runwayContact.wheels.every(w=>w.gap===null||w.gap>=-.01));}}else assert.equal(s.arrival.speed,d.operations.arrivalSpeedKt);
   assert(!/\p{Script=Han}/u.test(t(aircraftMissionBriefing(s,level),'en')));
@@ -24,7 +24,7 @@ test('all airport practices and flights select only a supported registered aircr
   assert(!aircraftSelectionAvailable(level));
   for(const {model} of AIRLINE_AIRCRAFT){
    if(model===level.aircraftModel)continue;
-   const create=()=>createFlight(null,{levelId:level.id,aircraft:{model}});
+   const create=()=>createFlight(null,{randomEvents:false,levelId:level.id,aircraft:{model}});
    // CX780 pins the historical aircraft even when the caller supplies a preference.
    if(level.id==='history-cx780'){
     const {aircraft}=create();
@@ -100,12 +100,12 @@ for(const model of ['a319','a380'])for(const airport of AIRPORTS.filter(a=>missi
 });
 const circuit=['pkx-hgh','hgh-sin','sin-kix','kix-jfk','jfk-lax','lax-ctu','ctu-pkx'];
 for(const model of ['a319','a380'])for(const levelId of circuit)test(`${model}: ${levelId} preserves identity across full departure, explicit cruise cut, landing and parking`,()=>{
- const s=createFlight(null,{levelId,aircraft:{model}}),identity=aircraftIdentity(s.aircraft),mass=s.weight;let frames=0;flySelectedAircraft(s,{onStep(f){assert.equal(aircraftIdentity(f.aircraft),identity);assert.equal(f.engines.length,model==='a380'?4:2);frames++;}});
+ const s=createFlight(null,{randomEvents:false,levelId,aircraft:{model}}),identity=aircraftIdentity(s.aircraft),mass=s.weight;let frames=0;flySelectedAircraft(s,{onStep(f){assert.equal(aircraftIdentity(f.aircraft),identity);assert.equal(f.engines.length,model==='a380'?4:2);frames++;}});
  assert(frames>1000);assert(s.result?.levelCleared,JSON.stringify({result:s.result,ground:s.ground,airline:s.airline}));assert(s.airline.cruiseSkipped&&s.airline.phase==='complete');assert.equal(s.weight,mass);assert.equal(s.ground.stage,'parked');assert(s.touchdown.gearPosition>.98&&s.touchdown.checklistConfirmed);assert(s.gates.every(g=>g.passed&&!g.preset));
  const restored=restoreCheckpoint(s);assert.equal(aircraftIdentity(restored.aircraft),identity);const r=new FlightRecording();r.observe(s);assert.equal(aircraftIdentity(r.sample(0,s.time).aircraft),identity);
 });
 for(const levelId of ['lga-jfk','jfk-lga'])test(`A319 continuous ${levelId} retains the selected model through a live runway-frame handoff`,()=>{
- const s=flySelectedAircraft(createFlight(null,{levelId,aircraft:{model:'a319'}}),{skip:false,max:2400});assert(s.result?.levelCleared,JSON.stringify(s.result));assert.equal(s.aircraft.model,'a319');assert.equal(s.airline.arrivalMode,'continuous');assert(!s.airline.cruiseSkipped);assert.equal(s.airportId,getLevel(levelId).destination);
+ const s=flySelectedAircraft(createFlight(null,{randomEvents:false,levelId,aircraft:{model:'a319'}}),{skip:false,max:2400});assert(s.result?.levelCleared,JSON.stringify(s.result));assert.equal(s.aircraft.model,'a319');assert.equal(s.airline.arrivalMode,'continuous');assert(!s.airline.cruiseSkipped);assert.equal(s.airportId,getLevel(levelId).destination);
 });
 
 test('Cloudline menu preferences follow the current revision without changing historical choices',()=>{

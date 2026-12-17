@@ -1,3 +1,4 @@
+import {planAirlineEvents} from './airline-events.js';
 import {installAirlineApproachWeather} from './approach-weather.js';
 import {airportOf,runwayOf,airportRunwayId} from '../airports/registry.js';
 import {airlineSpeedRange} from './aircraft-selection.js';
@@ -11,10 +12,10 @@ export function routeDistance(origin,destination){
  const h=Math.sin(dlat/2)**2+Math.cos(a.latitude*r)*Math.cos(b.latitude*r)*Math.sin(dlon/2)**2;
  return 6371*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));
 }
-export function initializeAirline(s,level){
+export function initializeAirline(s,level,options){
  if(level.kind!=='airline')return;
  const origin=s.airportId,destination=airportRunwayId(level.destination,s.runways?.[level.destination]);
- s.airline={origin,destination,phase:'departure',distanceKm:routeDistance(origin,destination),stableSeconds:0,departureEvidence:null,cruiseSkipped:false,previewStarted:null,introSkipped:false};
+ s.airline={eventPlan:planAirlineEvents(s,options),origin,destination,phase:'departure',distanceKm:routeDistance(origin,destination),stableSeconds:0,departureEvidence:null,cruiseSkipped:false,previewStarted:null,introSkipped:false};
  s.airline.navigation=departureNavigation(origin,destination);
  s.airline.profile=routeProfile(origin,destination,s.airline.distanceKm,s.airline.navigation);
  s.selectedAltitude=s.airline.navigation.altitude;s.autoThrust=true;

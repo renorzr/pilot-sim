@@ -61,7 +61,7 @@ test('pause, completed results and non-airline lessons cannot accumulate new rou
  const training=fixture(20000);delete training.airline;step(training,180);assert(!training.result);assert.deepEqual(training.routeProtection.timers,[0,0,0]);
 });
 test('a real takeoff followed by sustained wrong-route flying fails through the ordinary physical control path',()=>{
- const s=createFlight(null,{levelId:'hgh-pkx'});let ignored=false;
+ const s=createFlight(null,{randomEvents:false,levelId:'hgh-pkx'});let ignored=false;
  for(let i=0;i<700*50&&!s.result;i++){
   let input=groundPilot(s,{skip:true})||{};
   if(s.ground?.takeoffCleared){
@@ -77,7 +77,7 @@ test('a real takeoff followed by sustained wrong-route flying fails through the 
  const p={x:s.x,y:s.y,z:s.z,time:s.time};advanceSimulation(s,{pitch:1},1);assert.deepEqual({x:s.x,y:s.y,z:s.z,time:s.time},p);
 });
 test('cruise eligibility is reached through a normal turn and retry preserves the protection snapshot',()=>{
- const s=createFlight(null,{levelId:'kix-pkx'});
+ const s=createFlight(null,{randomEvents:false,levelId:'kix-pkx'});
  for(let i=0;i<800*50&&!s.result&&!canSkipCruise(s);i++)advanceFlight(s,pilotInput(s),.02);
  assert(canSkipCruise(s),JSON.stringify(s.result));assert.deepEqual(s.routeProtection.timers,[0,0,0]);
  const restored=restoreCheckpoint(s);assert(restored.mission.practice);assert(restored.routeProtection);

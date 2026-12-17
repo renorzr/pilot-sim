@@ -8,7 +8,7 @@ test('CTU appends routes and practices, with stable prior route IDs and a normal
  assert.equal(AIRPORTS.find(airport=>airport.id==='shuangliu'),a);assert.equal(a.iata,'CTU');assert.equal(AIRLINE_ROUTES.filter(r=>r.origin==='shuangliu'||r.destination==='shuangliu').length,(AIRPORTS.length-1)*2);
  assert.deepEqual(AIRLINE_ROUTES.slice(0,6).map(r=>r.id),['pkx-hgh','hgh-pkx','pkx-sin','hgh-sin','sin-pkx','sin-hgh']);
  assert.deepEqual(AIRPORT_MISSIONS.filter(r=>r.airportId==='shuangliu').map(r=>r.id),['shuangliu-takeoff','shuangliu-landing']);
- const s=createFlight(null,{levelId:'ctu-pkx'});assert.equal(s.airportId,'shuangliu');assert.equal(s.aircraft.model,'a320');assert.equal(s.ground.stage,'gate');assert.equal(s.ground.stand,'612');
+ const s=createFlight(null,{randomEvents:false,levelId:'ctu-pkx'});assert.equal(s.airportId,'shuangliu');assert.equal(s.aircraft.model,'a320');assert.equal(s.ground.stage,'gate');assert.equal(s.ground.stand,'612');
  assert.equal(createFlight(null,{levelId:'history-sichuan8633'}).aircraft.model,'a319');
 });
 test('CTU surface clearance follows connected source taxiways and has actual return exits',()=>{
@@ -28,5 +28,5 @@ test('CTU terminal, tower and hangar visuals retain source contact envelopes and
  for(const b of records){const m=root.getObjectByName('Shuangliu-source-terminal-'+b.id),box=new THREE.Box3().setFromObject(m);assert(m);assert(Math.abs(box.max.y-b.topY)<.1);}
 });
 for(const id of['shuangliu-takeoff','shuangliu-landing','ctu-pkx','pkx-ctu'])test(`${id}: force-integrated flight retains clearances and actual landing`,async()=>{
- const{flyLevel}=await import('./pilot.mjs');const s=flyLevel(createFlight(null,{levelId:id}),2400);assert(s.result?.levelCleared,JSON.stringify({result:s.result,airport:s.airportId,stage:s.ground?.stage,position:[s.x,s.y,s.z],route:s.airline?.navigation?.index}));if(id!=='shuangliu-takeoff')assert(s.landed&&s.gates.every(g=>g.passed&&!g.preset));if(s.airline)assert(s.ground?.stage==='parked'&&s.airline.departureEvidence.takeoffCleared);
+ const{flyLevel}=await import('./pilot.mjs');const s=flyLevel(createFlight(null,{randomEvents:false,levelId:id}),2400);assert(s.result?.levelCleared,JSON.stringify({result:s.result,airport:s.airportId,stage:s.ground?.stage,position:[s.x,s.y,s.z],route:s.airline?.navigation?.index}));if(id!=='shuangliu-takeoff')assert(s.landed&&s.gates.every(g=>g.passed&&!g.preset));if(s.airline)assert(s.ground?.stage==='parked'&&s.airline.departureEvidence.takeoffCleared);
 });

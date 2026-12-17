@@ -15,6 +15,13 @@ export function updateFlightAlerts(s){
  const failed=(s.engines||[]).filter(e=>e.status==='failed');
  if(failed.length>0&&failed.length===s.engines.length)wanted.push({key:'dual-engine',label:'ALL ENG FAIL',level:'warning',repeat:ALERT_REPEAT_SECONDS});
  else for(const e of failed)wanted.push({key:'engine-'+e.id,label:`ENG ${e.id+1} FAIL`,level:'caution',repeat:0});
+ for(const e of s.airline?.eventPlan?.events||[]){
+  if(e.status!=='active')continue;
+  if(e.type==='engine'){
+   const alert=wanted.find(v=>v.key==='engine-'+e.engine);
+   if(alert)alert.eventId=e.id;
+  }else wanted.push({key:'route-'+e.id,eventId:e.id,label:e.type==='gust'?'GUST':'A/THR FAIL',level:'caution',repeat:0});
+ }
  if(s.cx780){
   const caution=(key,label)=>wanted.push({key,label,level:'caution',repeat:0});
   for(const e of s.engines){
@@ -39,6 +46,10 @@ export function updateFlightAlerts(s){
 export function acknowledgeAlerts(s){
  const pending=s.alerts?.items.filter(v=>!v.acknowledged)||[];
  for(const v of pending){v.acknowledged=true;v.acknowledgedAt=s.time;}
+ const plan=s.airline?.eventPlan;
+ for(const e of plan?.events||[])if(pending.some(v=>v.eventId===e.id)){
+  e.acknowledgedAt=s.time;plan.revision++;
+ }
  if(pending.length)s.alerts.revision++;
  return pending.length>0;
 }

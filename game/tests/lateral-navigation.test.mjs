@@ -58,7 +58,7 @@ test('swept forward gates interpolate high-speed crossings and reject reverse / 
  const a={x:0,z:0},b={x:0,z:-1000};assert(sweptGate({x:20,z:-990},{x:20,z:-1030},a,b));assert.equal(sweptGate({x:600,z:-990},{x:600,z:-1030},a,b),null);assert.equal(sweptGate({x:0,z:-1010},{x:0,z:-990},a,b),null);
 });
 for(const runway of ['06','07'])test(`hgh-ctu runway ${runway}: real control-only departure, explicit intercept, ordered passage`,()=>{
- const s=createFlight(null,{levelId:'hgh-ctu',runways:{xiaoshan:runway}});let maxCross=0;const samples=[];
+ const s=createFlight(null,{randomEvents:false,levelId:'hgh-ctu',runways:{xiaoshan:runway}});let maxCross=0;const samples=[];
  for(let i=0;i<1800/.02&&!s.result&&!s.airline.continuous;i++){advanceFlight(s,pilotInput(s,{skip:false}),.02);const n=s.airline.navigation,t=airlineTarget(s);if(s.airborne&&t){maxCross=Math.max(maxCross,Math.abs(t.cross));if(i%100===0)samples.push({time:s.time,index:n.index,mode:t.mode,cross:t.cross,x:s.x,z:s.z,track:s.airData.groundTrack,heading:s.yaw});}}
  assert(s.airline.continuous,JSON.stringify({result:s.result,nav:s.airline.navigation}));const n=s.airline.departureRouteEvidence;assert.deepEqual(n.visited,n.points.map((_,i)=>i));assert(n.events.some(e=>e.type==='nav-captured'));assert(!s.atc.violations.some(v=>v.type==='route'));reports.push({case:`hgh-ctu-${runway}`,maxCross,events:n.events,captures:n.captures,samples});
 });

@@ -65,6 +65,7 @@
 .airline-map-stage{overflow-y:auto;overscroll-behavior:contain}
 .airline-map-canvas{flex:1 0 140px;min-height:140px}
 .route-flight-actions{display:grid;grid-template-columns:90px minmax(120px,1fr);align-items:end}
+.route-events{display:flex;align-items:center;gap:5px;grid-column:1/-1;color:#d9e5e7;font-size:12px;cursor:pointer}.route-events input{accent-color:#56d8ba;margin:0}
 .route-flight-actions .enter-flight{grid-column:1/-1}
 .route-livery-control select{width:100%;font-family:inherit}
 

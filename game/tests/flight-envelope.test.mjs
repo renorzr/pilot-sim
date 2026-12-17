@@ -87,7 +87,7 @@ test('checkpoint and time-seeking replay preserve damage, jams, warning state an
  const early=r.sample(0,first),late=r.sample(0,s.time);assert.equal(early.flightEnvelope.flapJam,s.flightEnvelope.flapJam);assert(Math.abs(late.flightEnvelope.damage.structure-.2)<1e-6);assert(late.alerts.items.every(a=>a.acknowledged));assert(!early.alerts.items.every(a=>a.acknowledged));assert(early.flightEnvelope.conditions.length);
 });
 test('destination skip and preview retain cumulative damage and actual jammed positions',()=>{
- const s=createFlight(null,{levelId:'pkx-hgh'});
+ const s=createFlight(null,{randomEvents:false,levelId:'pkx-hgh'});
  for(let i=0;i<50000&&!canSkipCruise(s)&&!s.result;i++)advanceFlight(s,pilotInput(s),.02);
  assert(canSkipCruise(s));Object.assign(s.flightEnvelope,{flapJam:.5,gearJam:0,damage:{structure:.1,flaps:.5,gear:.6}});s.flapPosition=.5;
  const before=structuredClone(s.flightEnvelope.damage);assert(skipCruise(s));assert.deepEqual(s.flightEnvelope.damage,before);assert.equal(s.flapPosition,.5);assert.equal(s.gearPosition,0);

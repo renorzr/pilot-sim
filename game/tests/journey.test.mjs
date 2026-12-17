@@ -14,7 +14,7 @@ import {t} from '../src/i18n/index.js';
 import {IntegratedFixtures} from './helpers/integrated-fixtures.mjs';
 const landedFixtures=new IntegratedFixtures();
 const landedSpec={scenario:'pkx-hgh-first-arrival-v1',aircraft:'a320',runway:'mission-default',dt:.02,driver:'pilotInput/skip-true',weather:'mission-default',seed:'mission-default',faults:'none',voices:['e','g','g']};
-const routeFlight=id=>createFlight(null,{levelId:id,pilotVoice:'e',towerVoice:'g',destinationTowerVoice:'g'});
+const routeFlight=id=>createFlight(null,{randomEvents:false,levelId:id,pilotVoice:'e',towerVoice:'g',destinationTowerVoice:'g'});
 const landedFlight=()=>landedFixtures.get(landedSpec,()=>until(routeFlight('pkx-hgh'),s=>s.ground?.arrival));
 import {updateTaxiSpeed} from '../src/missions/taxi-speed.js';
 function until(s,condition,input=pilotInput,max=2400){let captured=landedFixtures.states.has(landedFixtures.key(landedSpec));for(let i=0;i<max*50&&!s.result&&!condition(s);i++){if(!captured&&s.levelId==='pkx-hgh'&&s.ground?.arrival){landedFixtures.remember(landedSpec,s);captured=true;}advanceFlight(s,input(s),.02);}assert(condition(s),JSON.stringify({result:s.result,phase:s.airline.phase,ground:s.ground,x:s.x,z:s.z}));return s;}
@@ -31,13 +31,13 @@ test('all routes use airport initial departures and enter arrival from the origi
  assert(Math.abs(wrap((cityBearing('lax','jfk')+180-cityBearing('jfk','lax'))*RAD))>.1);
 });
 test('runway-heading climb cannot unlock cruise before joining the outbound route',()=>{
- const s=until(createFlight(null,{levelId:'hgh-pkx'}),s=>s.airborne&&s.airline.navigation.index===0);
+ const s=until(createFlight(null,{randomEvents:false,levelId:'hgh-pkx'}),s=>s.airborne&&s.airline.navigation.index===0);
  assert(!canSkipCruise(s));const pose={x:s.x,y:s.y,z:s.z};assert(!skipCruise(s));assert.deepEqual({x:s.x,y:s.y,z:s.z},pose);
  until(s,canSkipCruise);assert(s.airline.navigation.index===s.airline.navigation.points.length-1);const trk=runwayOf(s).heading+s.airData.groundTrack/RAD;
  assert(Math.abs(wrap((trk-s.airline.navigation.course)*RAD))<15*RAD);assert(!s.atc.violations.length);
 });
 test('ignoring the departure turn produces an observed ATC route deviation',()=>{
- const s=until(createFlight(null,{levelId:'hgh-pkx'}),s=>s.airline.navigation.index===1);
+ const s=until(createFlight(null,{randomEvents:false,levelId:'hgh-pkx'}),s=>s.airline.navigation.index===1);
  until(s,s=>s.atc.violations.some(v=>v.type==='route'),s=>({stick:{pitch:Math.max(-.7,Math.min(.7,(s.guidance.pitch-s.pitch)*10-s.pitchRate*3)),roll:Math.max(-.7,Math.min(.7,-s.roll*8-s.rollRate*3))}}),180);
  assert.equal(s.atc.deviation.type,'route');assert(!canSkipCruise(s));
 });
@@ -88,7 +88,7 @@ test('a past runway-vacated flag cannot authorize a skip after runway re-entry',
 });
 
 test('a departure speeding deduction survives a real cruise cut, checkpoint and final parking score',()=>{
- const s=createFlight(null,{levelId:'sha-pvg'});until(s,s=>s.ground.stage==='taxi',()=>({}));
+ const s=createFlight(null,{randomEvents:false,levelId:'sha-pvg'});until(s,s=>s.ground.stage==='taxi',()=>({}));
  // Sample only the speed monitor at the real taxi start; subsequent motion
  // and all mission evidence come from the physical control path.
  s.airData.groundSpeed=27/KT;for(let i=0;i<410;i++){s.time+=.01;updateTaxiSpeed(s,.01);}assert.equal(s.taxiAssessment.penalty,5);

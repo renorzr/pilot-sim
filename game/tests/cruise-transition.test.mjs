@@ -14,7 +14,7 @@ import {PILOT_VOICE_IDS} from '../src/comms/pilot-voices.js';
 import {createRadio} from '../src/comms/radio.js';
 import {stat} from 'node:fs/promises';
 
-const qualified=createFlight(null,{levelId:'kix-pkx'});
+const qualified=createFlight(null,{randomEvents:false,levelId:'kix-pkx'});
 for(let i=0;i<75000&&!canSkipCruise(qualified)&&!qualified.result;i++)advanceFlight(qualified,pilotInput(qualified),.02);
 assert(canSkipCruise(qualified)&&qualified.airportId==='kansai');
 const flight=()=>structuredClone(qualified);

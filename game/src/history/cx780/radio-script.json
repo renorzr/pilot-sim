@@ -1,6 +1,6 @@
 {
   "fault": {"actor":"copilot","role":"crew","channel":"intercom","zh":"二号发动机转速偏低。检查两侧推力响应。","en":"Number two is below idle. Check both engines for thrust response."},
-  "mayday": {"actor":"pilot","role":"pilot","channel":"vhf","zh":"遇险，遇险，遇险。国泰七八零，双发推力控制异常。","en":"Mayday, Mayday, Mayday. Cathay seven eight zero, thrust control problems on both engines."},
+  "mayday": {"actor":"pilot","role":"pilot","channel":"vhf","zh":"Mayday，Mayday，Mayday。国泰七八零，双发推力控制异常。","en":"Mayday, Mayday, Mayday. Cathay seven eight zero, thrust control problems on both engines."},
   "clearance": {"actor":"tower","role":"tower","channel":"vhf","zh":"国泰七八零，可以在零七左跑道着陆，消防已待命。","en":"Cathay seven eight zero, runway zero seven left, cleared to land. Rescue standing by."},
   "cabin-ready": {"actor":"cabin","role":"crew","channel":"intercom","zh":"客舱已准备好着陆。","en":"Cabin secure for landing."},
   "rescue": {"actor":"fire","role":"tower","channel":"vhf","zh":"国泰七八零，我是消防领队。地面救援已到位，正在检查机轮和出口外侧。","en":"Cathay seven eight zero, Rescue Leader. We are in position, checking the wheels and the areas outside your exits."},

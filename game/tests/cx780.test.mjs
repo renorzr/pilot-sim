@@ -241,6 +241,7 @@ test('brakes heat in proportion to work and fuse release depends on heat soak',(
 
 test('both languages ship hashed recordings and use clip-accurate subtitles',async()=>{
  assert.ok(cx780MediaReady());
+ assert.equal(script.mayday.zh,"Mayday，Mayday，Mayday。国泰七八零，双发推力控制异常。");
  for(const language of ['zh','en']){
   const actors=new Map();
   for(const [id,line] of Object.entries(script)){

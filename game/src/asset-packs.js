@@ -40,7 +40,7 @@ export default {
     },
     {
       "prefix": "assets/radio/failure/",
-      "path": "packs/radio/failure/b836ac521e129d7ffb72d2aec2c68597f0c2330b18112e1b47783acdb0baf00c/"
+      "path": "packs/radio/failure/b6f1e1f53c9550b849520e5f206131a9d70b02574670dbdd92658cc7580db41e/"
     },
     {
       "prefix": "assets/radio/phrases/",

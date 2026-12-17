@@ -325,6 +325,30 @@
         "voice": "xiaoxiao",
         "provider": "edge-tts",
         "referenceId": "zh-CN-XiaoxiaoNeural"
+      },
+      "water-confirm-cx780": {
+        "duration": 4.632,
+        "bytes": 28029,
+        "sha256": "e20d91bcbd3ade773001675291f481c40fb8451cdf9a48cd636384699e615846",
+        "path": "assets/radio/failure/zh-water-confirm-cx780-e20d91bcbd3ade77.mp3",
+        "text": "指挥中心，国泰780，确认坠毁，位置在海面。",
+        "spokenText": "指挥中心，国泰拐八洞，确认坠毁，位置在海面。",
+        "role": "marine",
+        "voice": "xiaoxiao",
+        "provider": "edge-tts",
+        "referenceId": "zh-CN-XiaoxiaoNeural"
+      },
+      "land-confirm-cx780": {
+        "duration": 3.648,
+        "bytes": 22125,
+        "sha256": "a48082ffe4064ae67e5e58c70e4688ef9bc40be39a0b2950ab45ace9d39b7c4d",
+        "path": "assets/radio/failure/zh-land-confirm-cx780-a48082ffe4064ae6.mp3",
+        "text": "指挥中心，国泰780，已确认坠毁。",
+        "spokenText": "指挥中心，国泰拐八洞，已确认坠毁。",
+        "role": "police",
+        "voice": "xiaoxiao",
+        "provider": "edge-tts",
+        "referenceId": "zh-CN-XiaoxiaoNeural"
       }
     },
     "en": {
@@ -651,6 +675,30 @@
         "voice": "andrew",
         "provider": "edge-tts",
         "referenceId": "en-US-AndrewNeural"
+      },
+      "water-confirm-cx780": {
+        "duration": 3.504,
+        "bytes": 21261,
+        "sha256": "2e936457d900a7e29c13082291887ff6b9c070e8be9c7cf3b84a35880f35af19",
+        "path": "assets/radio/failure/en-water-confirm-cx780-2e936457d900a7e2.mp3",
+        "text": "Dispatch, Cathay 780 confirmed down at sea.",
+        "spokenText": "Dispatch, Cathay seven eight zero confirmed down at sea.",
+        "role": "marine",
+        "voice": "andrew",
+        "provider": "edge-tts",
+        "referenceId": "en-US-AndrewNeural"
+      },
+      "land-confirm-cx780": {
+        "duration": 3.144,
+        "bytes": 19101,
+        "sha256": "ef147cd7b65c5fc395ccaa67e272c0c5b1031dd1c0b10ef50897e37c5faac3be",
+        "path": "assets/radio/failure/en-land-confirm-cx780-ef147cd7b65c5fc3.mp3",
+        "text": "Dispatch, Cathay 780 confirmed down.",
+        "spokenText": "Dispatch, Cathay seven eight zero confirmed down.",
+        "role": "police",
+        "voice": "andrew",
+        "provider": "edge-tts",
+        "referenceId": "en-US-AndrewNeural"
       }
     }
   },
@@ -743,6 +791,23 @@
             [
               0,
               2.208
+            ]
+          ]
+        },
+        "cx780-call": {
+          "duration": 0.96,
+          "bytes": 5997,
+          "sha256": "dbfe68db68bc046cb3a6f49be9aa287034ee865acc9b99e3bacab73ce8e49b3b",
+          "path": "assets/radio/failure/zh-e-cx780-call-dbfe68db68bc046c.mp3",
+          "text": "国泰780，……",
+          "voice": "e",
+          "provider": "approved-recording-excerpt",
+          "sourcePath": "assets/history/cx780/speech/zh/clearance-7ca395e680778f33.mp3",
+          "sourceSha256": "7ca395e680778f3335c3d42ce6b68ee69cb65f99664aced2cf5482b58a2e20f8",
+          "ranges": [
+            [
+              0,
+              0.8900830000000001
             ]
           ]
         }
@@ -1117,6 +1182,23 @@
               4.08
             ]
           ]
+        },
+        "cx780-call": {
+          "duration": 1.392,
+          "bytes": 8589,
+          "sha256": "15c74394e1f6a33ea6f610321995d085c03e88636c47c685b1b5c84d7a2b6403",
+          "path": "assets/radio/failure/en-aria-cx780-call-15c74394e1f6a33e.mp3",
+          "text": "Cathay 780…",
+          "voice": "aria",
+          "provider": "approved-recording-excerpt",
+          "sourcePath": "assets/history/cx780/speech/en/clearance-292a6dc9247daaf8.mp3",
+          "sourceSha256": "292a6dc9247daaf8a5e18058844e6e28b61c983832d9500e7c6e85ac752dbd46",
+          "ranges": [
+            [
+              0,
+              1.32467
+            ]
+          ]
         }
       },
       "guy": {
@@ -1173,7 +1255,7 @@
       "responder": "aria"
     }
   },
-  "version": "4c29a8bb5db7dd4647d6",
+  "version": "3039bd9cf186b4e1ecda",
   "mixes": {
     "zh": {
       "procedural.a": {
@@ -12021,6 +12103,990 @@
             "sourcePath": "assets/radio/failure/zh-runway-confirm-2df9401e1befeae8.mp3"
           }
         ]
+      },
+      "land.cx780.e.a.long": {
+        "path": "assets/radio/failure/zh-mix-land.cx780.e.a.long-b6c588d8d4fb92ba.mp3",
+        "bytes": 148653,
+        "sha256": "b6c588d8d4fb92ba3c1b8c9b3de609ed8bcd0e0ba8283dbeba4b41dae077b460",
+        "duration": 18.552,
+        "revealAt": 17.039,
+        "kind": "land",
+        "voices": [
+          "e",
+          "g",
+          "xiaoxiao",
+          "yunjian",
+          "yunxi"
+        ],
+        "events": [
+          {
+            "id": "controller-call",
+            "at": 0.9,
+            "role": "tower",
+            "voice": "e",
+            "text": "国泰780，……",
+            "profile": "controller",
+            "duration": 0.96,
+            "sourcePath": "assets/radio/failure/zh-e-cx780-call-dbfe68db68bc046c.mp3"
+          },
+          {
+            "id": "land-report-a",
+            "at": 2.0,
+            "role": "police",
+            "voice": "xiaoxiao",
+            "text": "指挥中心，目击客机坠落，请求支援。",
+            "profile": "field",
+            "duration": 3.696,
+            "sourcePath": "assets/radio/failure/zh-land-report-a-6df857c242151955.mp3"
+          },
+          {
+            "id": "land-dispatch-a",
+            "at": 5.296,
+            "role": "dispatch",
+            "voice": "yunxi",
+            "text": "指挥中心呼叫，消防三组、救护二组，前往事故区域支援。",
+            "profile": "dispatch",
+            "duration": 5.88,
+            "sourcePath": "assets/radio/failure/zh-land-dispatch-a-8b365747ab825ea5.mp3"
+          },
+          {
+            "id": "land-response-a",
+            "at": 10.776,
+            "role": "rescue",
+            "voice": "yunjian",
+            "text": "消防三组收到，正在前往。",
+            "profile": "responder",
+            "duration": 3.168,
+            "sourcePath": "assets/radio/failure/zh-land-response-a-822e65bfd7410d28.mp3"
+          },
+          {
+            "id": "channel-fragment",
+            "at": 11.426,
+            "role": "background",
+            "voice": "g",
+            "text": "……明白……",
+            "profile": "background",
+            "duration": 0.504,
+            "sourcePath": "assets/radio/failure/zh-g-understood-67753e017933d80b.mp3"
+          },
+          {
+            "id": "late-channel-fragment",
+            "at": 14.434,
+            "role": "background",
+            "voice": "g",
+            "text": "……明白……",
+            "profile": "background",
+            "duration": 0.504,
+            "sourcePath": "assets/radio/failure/zh-g-understood-67753e017933d80b.mp3"
+          },
+          {
+            "id": "land-confirm-cx780",
+            "at": 14.194,
+            "role": "police",
+            "voice": "xiaoxiao",
+            "text": "指挥中心，国泰780，已确认坠毁。",
+            "profile": "confirmation",
+            "duration": 3.648,
+            "sourcePath": "assets/radio/failure/zh-land-confirm-cx780-a48082ffe4064ae6.mp3"
+          }
+        ]
+      },
+      "land.cx780.e.a.short": {
+        "path": "assets/radio/failure/zh-mix-land.cx780.e.a.short-85b0f9946ac385f9.mp3",
+        "bytes": 119469,
+        "sha256": "85b0f9946ac385f970fbbb35a976bd083130d23f6fbde92169d6a27e153f2592",
+        "duration": 14.904,
+        "revealAt": 13.393,
+        "kind": "land",
+        "voices": [
+          "e",
+          "g",
+          "xiaoxiao",
+          "yunjian",
+          "yunxi"
+        ],
+        "events": [
+          {
+            "id": "controller-call",
+            "at": 0.55,
+            "role": "tower",
+            "voice": "e",
+            "text": "国泰780，……",
+            "profile": "controller",
+            "duration": 0.96,
+            "sourcePath": "assets/radio/failure/zh-e-cx780-call-dbfe68db68bc046c.mp3"
+          },
+          {
+            "id": "land-dispatch-a",
+            "at": 1.65,
+            "role": "dispatch",
+            "voice": "yunxi",
+            "text": "指挥中心呼叫，消防三组、救护二组，前往事故区域支援。",
+            "profile": "dispatch",
+            "duration": 5.88,
+            "sourcePath": "assets/radio/failure/zh-land-dispatch-a-8b365747ab825ea5.mp3"
+          },
+          {
+            "id": "land-response-a",
+            "at": 7.13,
+            "role": "rescue",
+            "voice": "yunjian",
+            "text": "消防三组收到，正在前往。",
+            "profile": "responder",
+            "duration": 3.168,
+            "sourcePath": "assets/radio/failure/zh-land-response-a-822e65bfd7410d28.mp3"
+          },
+          {
+            "id": "channel-fragment",
+            "at": 7.78,
+            "role": "background",
+            "voice": "g",
+            "text": "……明白……",
+            "profile": "background",
+            "duration": 0.504,
+            "sourcePath": "assets/radio/failure/zh-g-understood-67753e017933d80b.mp3"
+          },
+          {
+            "id": "late-channel-fragment",
+            "at": 10.788,
+            "role": "background",
+            "voice": "g",
+            "text": "……明白……",
+            "profile": "background",
+            "duration": 0.504,
+            "sourcePath": "assets/radio/failure/zh-g-understood-67753e017933d80b.mp3"
+          },
+          {
+            "id": "land-confirm-cx780",
+            "at": 10.548,
+            "role": "police",
+            "voice": "xiaoxiao",
+            "text": "指挥中心，国泰780，已确认坠毁。",
+            "profile": "confirmation",
+            "duration": 3.648,
+            "sourcePath": "assets/radio/failure/zh-land-confirm-cx780-a48082ffe4064ae6.mp3"
+          }
+        ]
+      },
+      "land.cx780.e.b.long": {
+        "path": "assets/radio/failure/zh-mix-land.cx780.e.b.long-123680e9d9e839b0.mp3",
+        "bytes": 152493,
+        "sha256": "123680e9d9e839b0405bddca0f8ff32f93ca0e10aaa6acac2ce6b2734cd6f4a3",
+        "duration": 19.032,
+        "revealAt": 17.511,
+        "kind": "land",
+        "voices": [
+          "e",
+          "g",
+          "xiaoxiao",
+          "yunjian",
+          "yunxi"
+        ],
+        "events": [
+          {
+            "id": "controller-call",
+            "at": 0.9,
+            "role": "tower",
+            "voice": "e",
+            "text": "国泰780，……",
+            "profile": "controller",
+            "duration": 0.96,
+            "sourcePath": "assets/radio/failure/zh-e-cx780-call-dbfe68db68bc046c.mp3"
+          },
+          {
+            "id": "land-report-b",
+            "at": 2.16,
+            "role": "police",
+            "voice": "xiaoxiao",
+            "text": "巡逻十二报告，发现坠落飞机，请派救援。",
+            "profile": "field",
+            "duration": 3.96,
+            "sourcePath": "assets/radio/failure/zh-land-report-b-8cc32ce8433ed1c9.mp3"
+          },
+          {
+            "id": "land-dispatch-b",
+            "at": 5.72,
+            "role": "dispatch",
+            "voice": "yunxi",
+            "text": "巡逻十二封锁道路，消防三组前往现场支援，保持频道畅通。",
+            "profile": "dispatch",
+            "duration": 6.024,
+            "sourcePath": "assets/radio/failure/zh-land-dispatch-b-ce582dd399657bd6.mp3"
+          },
+          {
+            "id": "land-response-b",
+            "at": 11.344,
+            "role": "rescue",
+            "voice": "yunjian",
+            "text": "救护二组收到，车辆已出发。",
+            "profile": "responder",
+            "duration": 3.072,
+            "sourcePath": "assets/radio/failure/zh-land-response-b-75eb3a218dbffdff.mp3"
+          },
+          {
+            "id": "channel-fragment",
+            "at": 11.994,
+            "role": "background",
+            "voice": "g",
+            "text": "……明白……",
+            "profile": "background",
+            "duration": 0.504,
+            "sourcePath": "assets/radio/failure/zh-g-understood-67753e017933d80b.mp3"
+          },
+          {
+            "id": "late-channel-fragment",
+            "at": 14.906,
+            "role": "background",
+            "voice": "g",
+            "text": "……明白……",
+            "profile": "background",
+            "duration": 0.504,
+            "sourcePath": "assets/radio/failure/zh-g-understood-67753e017933d80b.mp3"
+          },
+          {
+            "id": "land-confirm-cx780",
+            "at": 14.666,
+            "role": "police",
+            "voice": "xiaoxiao",
+            "text": "指挥中心，国泰780，已确认坠毁。",
+            "profile": "confirmation",
+            "duration": 3.648,
+            "sourcePath": "assets/radio/failure/zh-land-confirm-cx780-a48082ffe4064ae6.mp3"
+          }
+        ]
+      },
+      "land.cx780.e.b.short": {
+        "path": "assets/radio/failure/zh-mix-land.cx780.e.b.short-95661840d2fa37ed.mp3",
+        "bytes": 119853,
+        "sha256": "95661840d2fa37ed533bc8678bd37b03af0c67632522257b1c06bf14aa49dc53",
+        "duration": 14.952,
+        "revealAt": 13.441,
+        "kind": "land",
+        "voices": [
+          "e",
+          "g",
+          "xiaoxiao",
+          "yunjian",
+          "yunxi"
+        ],
+        "events": [
+          {
+            "id": "controller-call",
+            "at": 0.55,
+            "role": "tower",
+            "voice": "e",
+            "text": "国泰780，……",
+            "profile": "controller",
+            "duration": 0.96,
+            "sourcePath": "assets/radio/failure/zh-e-cx780-call-dbfe68db68bc046c.mp3"
+          },
+          {
+            "id": "land-dispatch-b",
+            "at": 1.65,
+            "role": "dispatch",
+            "voice": "yunxi",
+            "text": "巡逻十二封锁道路，消防三组前往现场支援，保持频道畅通。",
+            "profile": "dispatch",
+            "duration": 6.024,
+            "sourcePath": "assets/radio/failure/zh-land-dispatch-b-ce582dd399657bd6.mp3"
+          },
+          {
+            "id": "land-response-b",
+            "at": 7.274,
+            "role": "rescue",
+            "voice": "yunjian",
+            "text": "救护二组收到，车辆已出发。",
+            "profile": "responder",
+            "duration": 3.072,
+            "sourcePath": "assets/radio/failure/zh-land-response-b-75eb3a218dbffdff.mp3"
+          },
+          {
+            "id": "channel-fragment",
+            "at": 7.924,
+            "role": "background",
+            "voice": "g",
+            "text": "……明白……",
+            "profile": "background",
+            "duration": 0.504,
+            "sourcePath": "assets/radio/failure/zh-g-understood-67753e017933d80b.mp3"
+          },
+          {
+            "id": "late-channel-fragment",
+            "at": 10.836,
+            "role": "background",
+            "voice": "g",
+            "text": "……明白……",
+            "profile": "background",
+            "duration": 0.504,
+            "sourcePath": "assets/radio/failure/zh-g-understood-67753e017933d80b.mp3"
+          },
+          {
+            "id": "land-confirm-cx780",
+            "at": 10.596,
+            "role": "police",
+            "voice": "xiaoxiao",
+            "text": "指挥中心，国泰780，已确认坠毁。",
+            "profile": "confirmation",
+            "duration": 3.648,
+            "sourcePath": "assets/radio/failure/zh-land-confirm-cx780-a48082ffe4064ae6.mp3"
+          }
+        ]
+      },
+      "water.cx780.e.a.long": {
+        "path": "assets/radio/failure/zh-mix-water.cx780.e.a.long-993f455166b02f0c.mp3",
+        "bytes": 154605,
+        "sha256": "993f455166b02f0c6810394aef0f8f56e3f49af7870af763b22461e3f6fc8866",
+        "duration": 19.296,
+        "revealAt": 17.567,
+        "kind": "water",
+        "voices": [
+          "e",
+          "g",
+          "xiaoxiao",
+          "yunjian",
+          "yunxi"
+        ],
+        "events": [
+          {
+            "id": "controller-call",
+            "at": 0.9,
+            "role": "tower",
+            "voice": "e",
+            "text": "国泰780，……",
+            "profile": "controller",
+            "duration": 0.96,
+            "sourcePath": "assets/radio/failure/zh-e-cx780-call-dbfe68db68bc046c.mp3"
+          },
+          {
+            "id": "water-report-a",
+            "at": 2.0,
+            "role": "marine",
+            "voice": "xiaoxiao",
+            "text": "河面发现飞机落水，请求水上救援。",
+            "profile": "field",
+            "duration": 3.552,
+            "sourcePath": "assets/radio/failure/zh-water-report-a-c3103f35e3612a71.mp3"
+          },
+          {
+            "id": "water-dispatch-a",
+            "at": 5.152,
+            "role": "dispatch",
+            "voice": "yunxi",
+            "text": "水警三号、救援二组，前往河面支援。注意水流。",
+            "profile": "dispatch",
+            "duration": 5.688,
+            "sourcePath": "assets/radio/failure/zh-water-dispatch-a-28471b93523b44f7.mp3"
+          },
+          {
+            "id": "water-response-a",
+            "at": 10.44,
+            "role": "marine",
+            "voice": "yunjian",
+            "text": "水警三号收到，救援艇已出发。",
+            "profile": "responder",
+            "duration": 3.264,
+            "sourcePath": "assets/radio/failure/zh-water-response-a-f751cdc38dd85300.mp3"
+          },
+          {
+            "id": "channel-fragment",
+            "at": 11.09,
+            "role": "background",
+            "voice": "g",
+            "text": "……明白……",
+            "profile": "background",
+            "duration": 0.504,
+            "sourcePath": "assets/radio/failure/zh-g-understood-67753e017933d80b.mp3"
+          },
+          {
+            "id": "late-channel-fragment",
+            "at": 14.194,
+            "role": "background",
+            "voice": "g",
+            "text": "……明白……",
+            "profile": "background",
+            "duration": 0.504,
+            "sourcePath": "assets/radio/failure/zh-g-understood-67753e017933d80b.mp3"
+          },
+          {
+            "id": "water-confirm-cx780",
+            "at": 13.954,
+            "role": "marine",
+            "voice": "xiaoxiao",
+            "text": "指挥中心，国泰780，确认坠毁，位置在海面。",
+            "profile": "confirmation",
+            "duration": 4.632,
+            "sourcePath": "assets/radio/failure/zh-water-confirm-cx780-e20d91bcbd3ade77.mp3"
+          }
+        ]
+      },
+      "water.cx780.e.a.short": {
+        "path": "assets/radio/failure/zh-mix-water.cx780.e.a.short-20750c845544685c.mp3",
+        "bytes": 126573,
+        "sha256": "20750c845544685c20f9e5d8dab71f6132d0acfa8340ba9177a2d8e37cba77d4",
+        "duration": 15.792,
+        "revealAt": 14.065,
+        "kind": "water",
+        "voices": [
+          "e",
+          "g",
+          "xiaoxiao",
+          "yunjian",
+          "yunxi"
+        ],
+        "events": [
+          {
+            "id": "controller-call",
+            "at": 0.55,
+            "role": "tower",
+            "voice": "e",
+            "text": "国泰780，……",
+            "profile": "controller",
+            "duration": 0.96,
+            "sourcePath": "assets/radio/failure/zh-e-cx780-call-dbfe68db68bc046c.mp3"
+          },
+          {
+            "id": "water-dispatch-a",
+            "at": 1.65,
+            "role": "dispatch",
+            "voice": "yunxi",
+            "text": "水警三号、救援二组，前往河面支援。注意水流。",
+            "profile": "dispatch",
+            "duration": 5.688,
+            "sourcePath": "assets/radio/failure/zh-water-dispatch-a-28471b93523b44f7.mp3"
+          },
+          {
+            "id": "water-response-a",
+            "at": 6.938,
+            "role": "marine",
+            "voice": "yunjian",
+            "text": "水警三号收到，救援艇已出发。",
+            "profile": "responder",
+            "duration": 3.264,
+            "sourcePath": "assets/radio/failure/zh-water-response-a-f751cdc38dd85300.mp3"
+          },
+          {
+            "id": "channel-fragment",
+            "at": 7.588,
+            "role": "background",
+            "voice": "g",
+            "text": "……明白……",
+            "profile": "background",
+            "duration": 0.504,
+            "sourcePath": "assets/radio/failure/zh-g-understood-67753e017933d80b.mp3"
+          },
+          {
+            "id": "late-channel-fragment",
+            "at": 10.692,
+            "role": "background",
+            "voice": "g",
+            "text": "……明白……",
+            "profile": "background",
+            "duration": 0.504,
+            "sourcePath": "assets/radio/failure/zh-g-understood-67753e017933d80b.mp3"
+          },
+          {
+            "id": "water-confirm-cx780",
+            "at": 10.452,
+            "role": "marine",
+            "voice": "xiaoxiao",
+            "text": "指挥中心，国泰780，确认坠毁，位置在海面。",
+            "profile": "confirmation",
+            "duration": 4.632,
+            "sourcePath": "assets/radio/failure/zh-water-confirm-cx780-e20d91bcbd3ade77.mp3"
+          }
+        ]
+      },
+      "water.cx780.e.b.long": {
+        "path": "assets/radio/failure/zh-mix-water.cx780.e.b.long-5faaeae3a2a9fd7d.mp3",
+        "bytes": 152301,
+        "sha256": "5faaeae3a2a9fd7d9954e6897c9c934f2c3de0c1907175a2ba72fce1f043c9cc",
+        "duration": 19.008,
+        "revealAt": 17.275,
+        "kind": "water",
+        "voices": [
+          "e",
+          "g",
+          "xiaoxiao",
+          "yunjian",
+          "yunxi"
+        ],
+        "events": [
+          {
+            "id": "controller-call",
+            "at": 0.9,
+            "role": "tower",
+            "voice": "e",
+            "text": "国泰780，……",
+            "profile": "controller",
+            "duration": 0.96,
+            "sourcePath": "assets/radio/failure/zh-e-cx780-call-dbfe68db68bc046c.mp3"
+          },
+          {
+            "id": "water-report-b",
+            "at": 2.16,
+            "role": "marine",
+            "voice": "xiaoxiao",
+            "text": "水上巡逻报告，目击客机落水。",
+            "profile": "field",
+            "duration": 3.168,
+            "sourcePath": "assets/radio/failure/zh-water-report-b-1c2119a701de4c48.mp3"
+          },
+          {
+            "id": "water-dispatch-b",
+            "at": 5.1,
+            "role": "dispatch",
+            "voice": "yunxi",
+            "text": "水警三号前往落水位置，救援二组沿岸接应，保持联络。",
+            "profile": "dispatch",
+            "duration": 5.448,
+            "sourcePath": "assets/radio/failure/zh-water-dispatch-b-fca3ca48d4e8641f.mp3"
+          },
+          {
+            "id": "water-response-b",
+            "at": 10.148,
+            "role": "rescue",
+            "voice": "yunjian",
+            "text": "救援二组收到，正在接近河岸。",
+            "profile": "responder",
+            "duration": 3.264,
+            "sourcePath": "assets/radio/failure/zh-water-response-b-977cd49698bb0b6b.mp3"
+          },
+          {
+            "id": "channel-fragment",
+            "at": 10.798,
+            "role": "background",
+            "voice": "g",
+            "text": "……明白……",
+            "profile": "background",
+            "duration": 0.504,
+            "sourcePath": "assets/radio/failure/zh-g-understood-67753e017933d80b.mp3"
+          },
+          {
+            "id": "late-channel-fragment",
+            "at": 13.902,
+            "role": "background",
+            "voice": "g",
+            "text": "……明白……",
+            "profile": "background",
+            "duration": 0.504,
+            "sourcePath": "assets/radio/failure/zh-g-understood-67753e017933d80b.mp3"
+          },
+          {
+            "id": "water-confirm-cx780",
+            "at": 13.662,
+            "role": "marine",
+            "voice": "xiaoxiao",
+            "text": "指挥中心，国泰780，确认坠毁，位置在海面。",
+            "profile": "confirmation",
+            "duration": 4.632,
+            "sourcePath": "assets/radio/failure/zh-water-confirm-cx780-e20d91bcbd3ade77.mp3"
+          }
+        ]
+      },
+      "water.cx780.e.b.short": {
+        "path": "assets/radio/failure/zh-mix-water.cx780.e.b.short-6c3b9ba6b3beccbc.mp3",
+        "bytes": 124653,
+        "sha256": "6c3b9ba6b3beccbc340a7cf40b7a58dbbe6e1a9ba0b609762654bf2e1510ad47",
+        "duration": 15.552,
+        "revealAt": 13.825,
+        "kind": "water",
+        "voices": [
+          "e",
+          "g",
+          "xiaoxiao",
+          "yunjian",
+          "yunxi"
+        ],
+        "events": [
+          {
+            "id": "controller-call",
+            "at": 0.55,
+            "role": "tower",
+            "voice": "e",
+            "text": "国泰780，……",
+            "profile": "controller",
+            "duration": 0.96,
+            "sourcePath": "assets/radio/failure/zh-e-cx780-call-dbfe68db68bc046c.mp3"
+          },
+          {
+            "id": "water-dispatch-b",
+            "at": 1.65,
+            "role": "dispatch",
+            "voice": "yunxi",
+            "text": "水警三号前往落水位置，救援二组沿岸接应，保持联络。",
+            "profile": "dispatch",
+            "duration": 5.448,
+            "sourcePath": "assets/radio/failure/zh-water-dispatch-b-fca3ca48d4e8641f.mp3"
+          },
+          {
+            "id": "water-response-b",
+            "at": 6.698,
+            "role": "rescue",
+            "voice": "yunjian",
+            "text": "救援二组收到，正在接近河岸。",
+            "profile": "responder",
+            "duration": 3.264,
+            "sourcePath": "assets/radio/failure/zh-water-response-b-977cd49698bb0b6b.mp3"
+          },
+          {
+            "id": "channel-fragment",
+            "at": 7.348,
+            "role": "background",
+            "voice": "g",
+            "text": "……明白……",
+            "profile": "background",
+            "duration": 0.504,
+            "sourcePath": "assets/radio/failure/zh-g-understood-67753e017933d80b.mp3"
+          },
+          {
+            "id": "late-channel-fragment",
+            "at": 10.452,
+            "role": "background",
+            "voice": "g",
+            "text": "……明白……",
+            "profile": "background",
+            "duration": 0.504,
+            "sourcePath": "assets/radio/failure/zh-g-understood-67753e017933d80b.mp3"
+          },
+          {
+            "id": "water-confirm-cx780",
+            "at": 10.212,
+            "role": "marine",
+            "voice": "xiaoxiao",
+            "text": "指挥中心，国泰780，确认坠毁，位置在海面。",
+            "profile": "confirmation",
+            "duration": 4.632,
+            "sourcePath": "assets/radio/failure/zh-water-confirm-cx780-e20d91bcbd3ade77.mp3"
+          }
+        ]
+      },
+      "runway.cx780.e.a.long": {
+        "path": "assets/radio/failure/zh-mix-runway.cx780.e.a.long-ba2046323400e426.mp3",
+        "bytes": 144045,
+        "sha256": "ba2046323400e4267227687742b739718b1ecc6944102fd679f8c18f2e511bad",
+        "duration": 17.976,
+        "revealAt": 16.564,
+        "kind": "runway",
+        "voices": [
+          "e",
+          "g",
+          "xiaoxiao",
+          "yunjian",
+          "yunxi"
+        ],
+        "events": [
+          {
+            "id": "controller-call",
+            "at": 0.9,
+            "role": "tower",
+            "voice": "e",
+            "text": "国泰780，……",
+            "profile": "controller",
+            "duration": 0.96,
+            "sourcePath": "assets/radio/failure/zh-e-cx780-call-dbfe68db68bc046c.mp3"
+          },
+          {
+            "id": "runway-report-a",
+            "at": 2.0,
+            "role": "rescue",
+            "voice": "xiaoxiao",
+            "text": "现场发现事故航空器，请派车辆检查。",
+            "profile": "field",
+            "duration": 3.6,
+            "sourcePath": "assets/radio/failure/zh-runway-report-a-4b88080ac3235cfb.mp3"
+          },
+          {
+            "id": "runway-dispatch-a",
+            "at": 5.2,
+            "role": "dispatch",
+            "voice": "yunxi",
+            "text": "指挥中心呼叫，消防三组、救护二组，前往跑道支援。",
+            "profile": "dispatch",
+            "duration": 5.592,
+            "sourcePath": "assets/radio/failure/zh-runway-dispatch-a-84b7ed4455eec295.mp3"
+          },
+          {
+            "id": "runway-response-a",
+            "at": 10.392,
+            "role": "rescue",
+            "voice": "yunjian",
+            "text": "消防三组收到，正在接近跑道。",
+            "profile": "responder",
+            "duration": 3.432,
+            "sourcePath": "assets/radio/failure/zh-runway-response-a-517695591a7545d1.mp3"
+          },
+          {
+            "id": "channel-fragment",
+            "at": 11.042,
+            "role": "background",
+            "voice": "g",
+            "text": "……明白……",
+            "profile": "background",
+            "duration": 0.504,
+            "sourcePath": "assets/radio/failure/zh-g-understood-67753e017933d80b.mp3"
+          },
+          {
+            "id": "late-channel-fragment",
+            "at": 14.314,
+            "role": "background",
+            "voice": "g",
+            "text": "……明白……",
+            "profile": "background",
+            "duration": 0.504,
+            "sourcePath": "assets/radio/failure/zh-g-understood-67753e017933d80b.mp3"
+          },
+          {
+            "id": "runway-confirm",
+            "at": 14.074,
+            "role": "rescue",
+            "voice": "xiaoxiao",
+            "text": "位置已确认，救援车辆正在接近。",
+            "profile": "confirmation",
+            "duration": 3.192,
+            "sourcePath": "assets/radio/failure/zh-runway-confirm-2df9401e1befeae8.mp3"
+          }
+        ]
+      },
+      "runway.cx780.e.a.short": {
+        "path": "assets/radio/failure/zh-mix-runway.cx780.e.a.short-b5b479f74903bcfd.mp3",
+        "bytes": 115629,
+        "sha256": "b5b479f74903bcfd385c33b9ee7a68216174a7ff8de4efc787294c5906e8f7d8",
+        "duration": 14.424,
+        "revealAt": 13.014,
+        "kind": "runway",
+        "voices": [
+          "e",
+          "g",
+          "xiaoxiao",
+          "yunjian",
+          "yunxi"
+        ],
+        "events": [
+          {
+            "id": "controller-call",
+            "at": 0.55,
+            "role": "tower",
+            "voice": "e",
+            "text": "国泰780，……",
+            "profile": "controller",
+            "duration": 0.96,
+            "sourcePath": "assets/radio/failure/zh-e-cx780-call-dbfe68db68bc046c.mp3"
+          },
+          {
+            "id": "runway-dispatch-a",
+            "at": 1.65,
+            "role": "dispatch",
+            "voice": "yunxi",
+            "text": "指挥中心呼叫，消防三组、救护二组，前往跑道支援。",
+            "profile": "dispatch",
+            "duration": 5.592,
+            "sourcePath": "assets/radio/failure/zh-runway-dispatch-a-84b7ed4455eec295.mp3"
+          },
+          {
+            "id": "runway-response-a",
+            "at": 6.842,
+            "role": "rescue",
+            "voice": "yunjian",
+            "text": "消防三组收到，正在接近跑道。",
+            "profile": "responder",
+            "duration": 3.432,
+            "sourcePath": "assets/radio/failure/zh-runway-response-a-517695591a7545d1.mp3"
+          },
+          {
+            "id": "channel-fragment",
+            "at": 7.492,
+            "role": "background",
+            "voice": "g",
+            "text": "……明白……",
+            "profile": "background",
+            "duration": 0.504,
+            "sourcePath": "assets/radio/failure/zh-g-understood-67753e017933d80b.mp3"
+          },
+          {
+            "id": "late-channel-fragment",
+            "at": 10.764,
+            "role": "background",
+            "voice": "g",
+            "text": "……明白……",
+            "profile": "background",
+            "duration": 0.504,
+            "sourcePath": "assets/radio/failure/zh-g-understood-67753e017933d80b.mp3"
+          },
+          {
+            "id": "runway-confirm",
+            "at": 10.524,
+            "role": "rescue",
+            "voice": "xiaoxiao",
+            "text": "位置已确认，救援车辆正在接近。",
+            "profile": "confirmation",
+            "duration": 3.192,
+            "sourcePath": "assets/radio/failure/zh-runway-confirm-2df9401e1befeae8.mp3"
+          }
+        ]
+      },
+      "runway.cx780.e.b.long": {
+        "path": "assets/radio/failure/zh-mix-runway.cx780.e.b.long-1055d1d6f00f19f9.mp3",
+        "bytes": 146541,
+        "sha256": "1055d1d6f00f19f9641d61836ed43c460126b6cc63b5419bd3ed4cc014b82e92",
+        "duration": 18.288,
+        "revealAt": 16.868,
+        "kind": "runway",
+        "voices": [
+          "e",
+          "g",
+          "xiaoxiao",
+          "yunjian",
+          "yunxi"
+        ],
+        "events": [
+          {
+            "id": "controller-call",
+            "at": 0.9,
+            "role": "tower",
+            "voice": "e",
+            "text": "国泰780，……",
+            "profile": "controller",
+            "duration": 0.96,
+            "sourcePath": "assets/radio/failure/zh-e-cx780-call-dbfe68db68bc046c.mp3"
+          },
+          {
+            "id": "runway-report-b",
+            "at": 2.16,
+            "role": "rescue",
+            "voice": "xiaoxiao",
+            "text": "航空器需要应急支援，救援车辆出动。",
+            "profile": "field",
+            "duration": 3.432,
+            "sourcePath": "assets/radio/failure/zh-runway-report-b-d944e888574ebb5a.mp3"
+          },
+          {
+            "id": "runway-dispatch-b",
+            "at": 5.192,
+            "role": "dispatch",
+            "voice": "yunxi",
+            "text": "消防三组前往航空器位置，救护二组待命，注意跑道交通。",
+            "profile": "dispatch",
+            "duration": 5.544,
+            "sourcePath": "assets/radio/failure/zh-runway-dispatch-b-58c55563c178bcc3.mp3"
+          },
+          {
+            "id": "runway-response-b",
+            "at": 10.336,
+            "role": "rescue",
+            "voice": "yunjian",
+            "text": "救护二组收到，在指定位置待命。",
+            "profile": "responder",
+            "duration": 3.792,
+            "sourcePath": "assets/radio/failure/zh-runway-response-b-e9d8d2d06cb469e1.mp3"
+          },
+          {
+            "id": "channel-fragment",
+            "at": 10.986,
+            "role": "background",
+            "voice": "g",
+            "text": "……明白……",
+            "profile": "background",
+            "duration": 0.504,
+            "sourcePath": "assets/radio/failure/zh-g-understood-67753e017933d80b.mp3"
+          },
+          {
+            "id": "late-channel-fragment",
+            "at": 14.618,
+            "role": "background",
+            "voice": "g",
+            "text": "……明白……",
+            "profile": "background",
+            "duration": 0.504,
+            "sourcePath": "assets/radio/failure/zh-g-understood-67753e017933d80b.mp3"
+          },
+          {
+            "id": "runway-confirm",
+            "at": 14.378,
+            "role": "rescue",
+            "voice": "xiaoxiao",
+            "text": "位置已确认，救援车辆正在接近。",
+            "profile": "confirmation",
+            "duration": 3.192,
+            "sourcePath": "assets/radio/failure/zh-runway-confirm-2df9401e1befeae8.mp3"
+          }
+        ]
+      },
+      "runway.cx780.e.b.short": {
+        "path": "assets/radio/failure/zh-mix-runway.cx780.e.b.short-75bae776a343a377.mp3",
+        "bytes": 118125,
+        "sha256": "75bae776a343a3773f5bc895bb0c1b99831a4b34b25da7e2ecfe29db7cca4926",
+        "duration": 14.736,
+        "revealAt": 13.326,
+        "kind": "runway",
+        "voices": [
+          "e",
+          "g",
+          "xiaoxiao",
+          "yunjian",
+          "yunxi"
+        ],
+        "events": [
+          {
+            "id": "controller-call",
+            "at": 0.55,
+            "role": "tower",
+            "voice": "e",
+            "text": "国泰780，……",
+            "profile": "controller",
+            "duration": 0.96,
+            "sourcePath": "assets/radio/failure/zh-e-cx780-call-dbfe68db68bc046c.mp3"
+          },
+          {
+            "id": "runway-dispatch-b",
+            "at": 1.65,
+            "role": "dispatch",
+            "voice": "yunxi",
+            "text": "消防三组前往航空器位置，救护二组待命，注意跑道交通。",
+            "profile": "dispatch",
+            "duration": 5.544,
+            "sourcePath": "assets/radio/failure/zh-runway-dispatch-b-58c55563c178bcc3.mp3"
+          },
+          {
+            "id": "runway-response-b",
+            "at": 6.794,
+            "role": "rescue",
+            "voice": "yunjian",
+            "text": "救护二组收到，在指定位置待命。",
+            "profile": "responder",
+            "duration": 3.792,
+            "sourcePath": "assets/radio/failure/zh-runway-response-b-e9d8d2d06cb469e1.mp3"
+          },
+          {
+            "id": "channel-fragment",
+            "at": 7.444,
+            "role": "background",
+            "voice": "g",
+            "text": "……明白……",
+            "profile": "background",
+            "duration": 0.504,
+            "sourcePath": "assets/radio/failure/zh-g-understood-67753e017933d80b.mp3"
+          },
+          {
+            "id": "late-channel-fragment",
+            "at": 11.076,
+            "role": "background",
+            "voice": "g",
+            "text": "……明白……",
+            "profile": "background",
+            "duration": 0.504,
+            "sourcePath": "assets/radio/failure/zh-g-understood-67753e017933d80b.mp3"
+          },
+          {
+            "id": "runway-confirm",
+            "at": 10.836,
+            "role": "rescue",
+            "voice": "xiaoxiao",
+            "text": "位置已确认，救援车辆正在接近。",
+            "profile": "confirmation",
+            "duration": 3.192,
+            "sourcePath": "assets/radio/failure/zh-runway-confirm-2df9401e1befeae8.mp3"
+          }
+        ]
       }
     },
     "en": {
@@ -14941,6 +16007,966 @@
           {
             "id": "runway-confirm",
             "at": 10.62,
+            "role": "rescue",
+            "voice": "andrew",
+            "text": "Location confirmed. Emergency vehicles are approaching.",
+            "profile": "confirmation",
+            "duration": 3.456,
+            "sourcePath": "assets/radio/failure/en-runway-confirm-034fda1949b03daa.mp3"
+          }
+        ]
+      },
+      "land.cx780.aria.a.long": {
+        "path": "assets/radio/failure/en-mix-land.cx780.aria.a.long-f5229f03faa9419d.mp3",
+        "bytes": 138285,
+        "sha256": "f5229f03faa9419debf839f82cb1844e4837154e5af79af19fa93a9afc002a3c",
+        "duration": 17.256,
+        "revealAt": 15.852,
+        "kind": "land",
+        "voices": [
+          "andrew",
+          "aria",
+          "guy"
+        ],
+        "events": [
+          {
+            "id": "controller-call",
+            "at": 0.9,
+            "role": "tower",
+            "voice": "aria",
+            "text": "Cathay 780…",
+            "profile": "controller",
+            "duration": 1.392,
+            "sourcePath": "assets/radio/failure/en-aria-cx780-call-15c74394e1f6a33e.mp3"
+          },
+          {
+            "id": "land-report-a",
+            "at": 2.292,
+            "role": "police",
+            "voice": "andrew",
+            "text": "Dispatch, airliner down. Request emergency assistance.",
+            "profile": "field",
+            "duration": 3.84,
+            "sourcePath": "assets/radio/failure/en-land-report-a-7eeeae6b6f2130a0.mp3"
+          },
+          {
+            "id": "land-dispatch-a",
+            "at": 5.732,
+            "role": "dispatch",
+            "voice": "guy",
+            "text": "Fire three, medic two, respond to the crash site.",
+            "profile": "dispatch",
+            "duration": 3.72,
+            "sourcePath": "assets/radio/failure/en-land-dispatch-a-ddf0a09059eaeb83.mp3"
+          },
+          {
+            "id": "land-response-a",
+            "at": 9.052,
+            "role": "rescue",
+            "voice": "aria",
+            "text": "Fire three copies. En route.",
+            "profile": "responder",
+            "duration": 3.648,
+            "sourcePath": "assets/radio/failure/en-land-response-a-898c84f833a48c67.mp3"
+          },
+          {
+            "id": "channel-fragment",
+            "at": 9.702,
+            "role": "background",
+            "voice": "andrew",
+            "text": "…Understood…",
+            "profile": "background",
+            "duration": 0.84,
+            "sourcePath": "assets/radio/failure/en-andrew-understood-c5310d2d2c973e68.mp3"
+          },
+          {
+            "id": "late-channel-fragment",
+            "at": 13.64,
+            "role": "background",
+            "voice": "andrew",
+            "text": "…Understood…",
+            "profile": "background",
+            "duration": 0.84,
+            "sourcePath": "assets/radio/failure/en-andrew-understood-c5310d2d2c973e68.mp3"
+          },
+          {
+            "id": "land-confirm-cx780",
+            "at": 13.4,
+            "role": "police",
+            "voice": "andrew",
+            "text": "Dispatch, Cathay 780 confirmed down.",
+            "profile": "confirmation",
+            "duration": 3.144,
+            "sourcePath": "assets/radio/failure/en-land-confirm-cx780-ef147cd7b65c5fc3.mp3"
+          }
+        ]
+      },
+      "land.cx780.aria.a.short": {
+        "path": "assets/radio/failure/en-mix-land.cx780.aria.a.short-0ea948b9a5f8b64f.mp3",
+        "bytes": 104301,
+        "sha256": "0ea948b9a5f8b64f8a1c0d82da66be679e23091fba1bdabe3342a9b7bf149444",
+        "duration": 13.008,
+        "revealAt": 11.612,
+        "kind": "land",
+        "voices": [
+          "andrew",
+          "aria",
+          "guy"
+        ],
+        "events": [
+          {
+            "id": "controller-call",
+            "at": 0.55,
+            "role": "tower",
+            "voice": "aria",
+            "text": "Cathay 780…",
+            "profile": "controller",
+            "duration": 1.392,
+            "sourcePath": "assets/radio/failure/en-aria-cx780-call-15c74394e1f6a33e.mp3"
+          },
+          {
+            "id": "land-dispatch-a",
+            "at": 1.942,
+            "role": "dispatch",
+            "voice": "guy",
+            "text": "Fire three, medic two, respond to the crash site.",
+            "profile": "dispatch",
+            "duration": 3.72,
+            "sourcePath": "assets/radio/failure/en-land-dispatch-a-ddf0a09059eaeb83.mp3"
+          },
+          {
+            "id": "land-response-a",
+            "at": 5.262,
+            "role": "rescue",
+            "voice": "aria",
+            "text": "Fire three copies. En route.",
+            "profile": "responder",
+            "duration": 3.648,
+            "sourcePath": "assets/radio/failure/en-land-response-a-898c84f833a48c67.mp3"
+          },
+          {
+            "id": "channel-fragment",
+            "at": 5.912,
+            "role": "background",
+            "voice": "andrew",
+            "text": "…Understood…",
+            "profile": "background",
+            "duration": 0.84,
+            "sourcePath": "assets/radio/failure/en-andrew-understood-c5310d2d2c973e68.mp3"
+          },
+          {
+            "id": "late-channel-fragment",
+            "at": 9.4,
+            "role": "background",
+            "voice": "andrew",
+            "text": "…Understood…",
+            "profile": "background",
+            "duration": 0.84,
+            "sourcePath": "assets/radio/failure/en-andrew-understood-c5310d2d2c973e68.mp3"
+          },
+          {
+            "id": "land-confirm-cx780",
+            "at": 9.16,
+            "role": "police",
+            "voice": "andrew",
+            "text": "Dispatch, Cathay 780 confirmed down.",
+            "profile": "confirmation",
+            "duration": 3.144,
+            "sourcePath": "assets/radio/failure/en-land-confirm-cx780-ef147cd7b65c5fc3.mp3"
+          }
+        ]
+      },
+      "land.cx780.aria.b.long": {
+        "path": "assets/radio/failure/en-mix-land.cx780.aria.b.long-da47a35d13c1fca7.mp3",
+        "bytes": 143085,
+        "sha256": "da47a35d13c1fca77279e010f0c0cc80aa2a598856147e381bc1aa9f28308b53",
+        "duration": 17.856,
+        "revealAt": 16.458,
+        "kind": "land",
+        "voices": [
+          "andrew",
+          "aria",
+          "guy"
+        ],
+        "events": [
+          {
+            "id": "controller-call",
+            "at": 0.9,
+            "role": "tower",
+            "voice": "aria",
+            "text": "Cathay 780…",
+            "profile": "controller",
+            "duration": 1.392,
+            "sourcePath": "assets/radio/failure/en-aria-cx780-call-15c74394e1f6a33e.mp3"
+          },
+          {
+            "id": "land-report-b",
+            "at": 2.292,
+            "role": "police",
+            "voice": "andrew",
+            "text": "Patrol twelve, aircraft down. Send rescue units.",
+            "profile": "field",
+            "duration": 3.528,
+            "sourcePath": "assets/radio/failure/en-land-report-b-a66778cc36a842cf.mp3"
+          },
+          {
+            "id": "land-dispatch-b",
+            "at": 5.42,
+            "role": "dispatch",
+            "voice": "guy",
+            "text": "Patrol twelve, close the road. Fire three, respond.",
+            "profile": "dispatch",
+            "duration": 4.992,
+            "sourcePath": "assets/radio/failure/en-land-dispatch-b-57d254d47f0757e5.mp3"
+          },
+          {
+            "id": "land-response-b",
+            "at": 10.012,
+            "role": "rescue",
+            "voice": "aria",
+            "text": "Medic two copies. Responding.",
+            "profile": "responder",
+            "duration": 3.744,
+            "sourcePath": "assets/radio/failure/en-land-response-b-241414c780606cc5.mp3"
+          },
+          {
+            "id": "channel-fragment",
+            "at": 10.662,
+            "role": "background",
+            "voice": "andrew",
+            "text": "…Understood…",
+            "profile": "background",
+            "duration": 0.84,
+            "sourcePath": "assets/radio/failure/en-andrew-understood-c5310d2d2c973e68.mp3"
+          },
+          {
+            "id": "late-channel-fragment",
+            "at": 14.246,
+            "role": "background",
+            "voice": "andrew",
+            "text": "…Understood…",
+            "profile": "background",
+            "duration": 0.84,
+            "sourcePath": "assets/radio/failure/en-andrew-understood-c5310d2d2c973e68.mp3"
+          },
+          {
+            "id": "land-confirm-cx780",
+            "at": 14.006,
+            "role": "police",
+            "voice": "andrew",
+            "text": "Dispatch, Cathay 780 confirmed down.",
+            "profile": "confirmation",
+            "duration": 3.144,
+            "sourcePath": "assets/radio/failure/en-land-confirm-cx780-ef147cd7b65c5fc3.mp3"
+          }
+        ]
+      },
+      "land.cx780.aria.b.short": {
+        "path": "assets/radio/failure/en-mix-land.cx780.aria.b.short-05252e5094a54c8a.mp3",
+        "bytes": 115245,
+        "sha256": "05252e5094a54c8ac6d76dad2b862f39a7d11ce6ebfb626b6010dc71d1422146",
+        "duration": 14.376,
+        "revealAt": 12.98,
+        "kind": "land",
+        "voices": [
+          "andrew",
+          "aria",
+          "guy"
+        ],
+        "events": [
+          {
+            "id": "controller-call",
+            "at": 0.55,
+            "role": "tower",
+            "voice": "aria",
+            "text": "Cathay 780…",
+            "profile": "controller",
+            "duration": 1.392,
+            "sourcePath": "assets/radio/failure/en-aria-cx780-call-15c74394e1f6a33e.mp3"
+          },
+          {
+            "id": "land-dispatch-b",
+            "at": 1.942,
+            "role": "dispatch",
+            "voice": "guy",
+            "text": "Patrol twelve, close the road. Fire three, respond.",
+            "profile": "dispatch",
+            "duration": 4.992,
+            "sourcePath": "assets/radio/failure/en-land-dispatch-b-57d254d47f0757e5.mp3"
+          },
+          {
+            "id": "land-response-b",
+            "at": 6.534,
+            "role": "rescue",
+            "voice": "aria",
+            "text": "Medic two copies. Responding.",
+            "profile": "responder",
+            "duration": 3.744,
+            "sourcePath": "assets/radio/failure/en-land-response-b-241414c780606cc5.mp3"
+          },
+          {
+            "id": "channel-fragment",
+            "at": 7.184,
+            "role": "background",
+            "voice": "andrew",
+            "text": "…Understood…",
+            "profile": "background",
+            "duration": 0.84,
+            "sourcePath": "assets/radio/failure/en-andrew-understood-c5310d2d2c973e68.mp3"
+          },
+          {
+            "id": "late-channel-fragment",
+            "at": 10.768,
+            "role": "background",
+            "voice": "andrew",
+            "text": "…Understood…",
+            "profile": "background",
+            "duration": 0.84,
+            "sourcePath": "assets/radio/failure/en-andrew-understood-c5310d2d2c973e68.mp3"
+          },
+          {
+            "id": "land-confirm-cx780",
+            "at": 10.528,
+            "role": "police",
+            "voice": "andrew",
+            "text": "Dispatch, Cathay 780 confirmed down.",
+            "profile": "confirmation",
+            "duration": 3.144,
+            "sourcePath": "assets/radio/failure/en-land-confirm-cx780-ef147cd7b65c5fc3.mp3"
+          }
+        ]
+      },
+      "water.cx780.aria.a.long": {
+        "path": "assets/radio/failure/en-mix-water.cx780.aria.a.long-384f1da74a2690f9.mp3",
+        "bytes": 141165,
+        "sha256": "384f1da74a2690f94517c01948b54db19318c55b17925bdae04dc329a91adbe4",
+        "duration": 17.616,
+        "revealAt": 16.133,
+        "kind": "water",
+        "voices": [
+          "andrew",
+          "aria",
+          "guy"
+        ],
+        "events": [
+          {
+            "id": "controller-call",
+            "at": 0.9,
+            "role": "tower",
+            "voice": "aria",
+            "text": "Cathay 780…",
+            "profile": "controller",
+            "duration": 1.392,
+            "sourcePath": "assets/radio/failure/en-aria-cx780-call-15c74394e1f6a33e.mp3"
+          },
+          {
+            "id": "water-report-a",
+            "at": 2.292,
+            "role": "marine",
+            "voice": "andrew",
+            "text": "Aircraft down in the water. Request marine rescue.",
+            "profile": "field",
+            "duration": 3.144,
+            "sourcePath": "assets/radio/failure/en-water-report-a-b4cdd4bf3e290f4b.mp3"
+          },
+          {
+            "id": "water-dispatch-a",
+            "at": 5.1,
+            "role": "dispatch",
+            "voice": "guy",
+            "text": "Marine three, rescue two, respond to the river.",
+            "profile": "dispatch",
+            "duration": 3.696,
+            "sourcePath": "assets/radio/failure/en-water-dispatch-a-c0afa34863f542fe.mp3"
+          },
+          {
+            "id": "water-response-a",
+            "at": 8.396,
+            "role": "marine",
+            "voice": "aria",
+            "text": "Marine three copies. Boat underway.",
+            "profile": "responder",
+            "duration": 3.912,
+            "sourcePath": "assets/radio/failure/en-water-response-a-ce121c7f48c8cb05.mp3"
+          },
+          {
+            "id": "channel-fragment",
+            "at": 9.046,
+            "role": "background",
+            "voice": "andrew",
+            "text": "…Understood…",
+            "profile": "background",
+            "duration": 0.84,
+            "sourcePath": "assets/radio/failure/en-andrew-understood-c5310d2d2c973e68.mp3"
+          },
+          {
+            "id": "late-channel-fragment",
+            "at": 13.64,
+            "role": "background",
+            "voice": "andrew",
+            "text": "…Understood…",
+            "profile": "background",
+            "duration": 0.84,
+            "sourcePath": "assets/radio/failure/en-andrew-understood-c5310d2d2c973e68.mp3"
+          },
+          {
+            "id": "water-confirm-cx780",
+            "at": 13.4,
+            "role": "marine",
+            "voice": "andrew",
+            "text": "Dispatch, Cathay 780 confirmed down at sea.",
+            "profile": "confirmation",
+            "duration": 3.504,
+            "sourcePath": "assets/radio/failure/en-water-confirm-cx780-2e936457d900a7e2.mp3"
+          }
+        ]
+      },
+      "water.cx780.aria.a.short": {
+        "path": "assets/radio/failure/en-mix-water.cx780.aria.a.short-722cf38da50282d1.mp3",
+        "bytes": 109101,
+        "sha256": "722cf38da50282d11ac4f71d4f372b530857408edff409a2837fb77b75d550a5",
+        "duration": 13.608,
+        "revealAt": 12.133,
+        "kind": "water",
+        "voices": [
+          "andrew",
+          "aria",
+          "guy"
+        ],
+        "events": [
+          {
+            "id": "controller-call",
+            "at": 0.55,
+            "role": "tower",
+            "voice": "aria",
+            "text": "Cathay 780…",
+            "profile": "controller",
+            "duration": 1.392,
+            "sourcePath": "assets/radio/failure/en-aria-cx780-call-15c74394e1f6a33e.mp3"
+          },
+          {
+            "id": "water-dispatch-a",
+            "at": 1.942,
+            "role": "dispatch",
+            "voice": "guy",
+            "text": "Marine three, rescue two, respond to the river.",
+            "profile": "dispatch",
+            "duration": 3.696,
+            "sourcePath": "assets/radio/failure/en-water-dispatch-a-c0afa34863f542fe.mp3"
+          },
+          {
+            "id": "water-response-a",
+            "at": 5.238,
+            "role": "marine",
+            "voice": "aria",
+            "text": "Marine three copies. Boat underway.",
+            "profile": "responder",
+            "duration": 3.912,
+            "sourcePath": "assets/radio/failure/en-water-response-a-ce121c7f48c8cb05.mp3"
+          },
+          {
+            "id": "channel-fragment",
+            "at": 5.888,
+            "role": "background",
+            "voice": "andrew",
+            "text": "…Understood…",
+            "profile": "background",
+            "duration": 0.84,
+            "sourcePath": "assets/radio/failure/en-andrew-understood-c5310d2d2c973e68.mp3"
+          },
+          {
+            "id": "late-channel-fragment",
+            "at": 9.64,
+            "role": "background",
+            "voice": "andrew",
+            "text": "…Understood…",
+            "profile": "background",
+            "duration": 0.84,
+            "sourcePath": "assets/radio/failure/en-andrew-understood-c5310d2d2c973e68.mp3"
+          },
+          {
+            "id": "water-confirm-cx780",
+            "at": 9.4,
+            "role": "marine",
+            "voice": "andrew",
+            "text": "Dispatch, Cathay 780 confirmed down at sea.",
+            "profile": "confirmation",
+            "duration": 3.504,
+            "sourcePath": "assets/radio/failure/en-water-confirm-cx780-2e936457d900a7e2.mp3"
+          }
+        ]
+      },
+      "water.cx780.aria.b.long": {
+        "path": "assets/radio/failure/en-mix-water.cx780.aria.b.long-a0ace9a8ec6f314b.mp3",
+        "bytes": 150765,
+        "sha256": "a0ace9a8ec6f314b25fd860f10fe7631bcf2b6d6ad6d655cba2a77115eb775b7",
+        "duration": 18.816,
+        "revealAt": 17.331,
+        "kind": "water",
+        "voices": [
+          "andrew",
+          "aria",
+          "guy"
+        ],
+        "events": [
+          {
+            "id": "controller-call",
+            "at": 0.9,
+            "role": "tower",
+            "voice": "aria",
+            "text": "Cathay 780…",
+            "profile": "controller",
+            "duration": 1.392,
+            "sourcePath": "assets/radio/failure/en-aria-cx780-call-15c74394e1f6a33e.mp3"
+          },
+          {
+            "id": "water-report-b",
+            "at": 2.292,
+            "role": "marine",
+            "voice": "andrew",
+            "text": "Marine patrol reporting an airliner entering the water.",
+            "profile": "field",
+            "duration": 3,
+            "sourcePath": "assets/radio/failure/en-water-report-b-7cf33c0a2341bd6a.mp3"
+          },
+          {
+            "id": "water-dispatch-b",
+            "at": 5.1,
+            "role": "dispatch",
+            "voice": "guy",
+            "text": "Marine three, approach the aircraft. Rescue two, stage ashore.",
+            "profile": "dispatch",
+            "duration": 5.52,
+            "sourcePath": "assets/radio/failure/en-water-dispatch-b-285e6994f2ea16fa.mp3"
+          },
+          {
+            "id": "water-response-b",
+            "at": 10.22,
+            "role": "rescue",
+            "voice": "aria",
+            "text": "Rescue two copies. Approaching the bank.",
+            "profile": "responder",
+            "duration": 4.128,
+            "sourcePath": "assets/radio/failure/en-water-response-b-f82109bfa34161ec.mp3"
+          },
+          {
+            "id": "channel-fragment",
+            "at": 10.87,
+            "role": "background",
+            "voice": "andrew",
+            "text": "…Understood…",
+            "profile": "background",
+            "duration": 0.84,
+            "sourcePath": "assets/radio/failure/en-andrew-understood-c5310d2d2c973e68.mp3"
+          },
+          {
+            "id": "late-channel-fragment",
+            "at": 14.838,
+            "role": "background",
+            "voice": "andrew",
+            "text": "…Understood…",
+            "profile": "background",
+            "duration": 0.84,
+            "sourcePath": "assets/radio/failure/en-andrew-understood-c5310d2d2c973e68.mp3"
+          },
+          {
+            "id": "water-confirm-cx780",
+            "at": 14.598,
+            "role": "marine",
+            "voice": "andrew",
+            "text": "Dispatch, Cathay 780 confirmed down at sea.",
+            "profile": "confirmation",
+            "duration": 3.504,
+            "sourcePath": "assets/radio/failure/en-water-confirm-cx780-2e936457d900a7e2.mp3"
+          }
+        ]
+      },
+      "water.cx780.aria.b.short": {
+        "path": "assets/radio/failure/en-mix-water.cx780.aria.b.short-6c3ecf7e228826d7.mp3",
+        "bytes": 125421,
+        "sha256": "6c3ecf7e228826d77b3a6f401effe6ec4bc560625749aed122455170b3fcbf9e",
+        "duration": 15.648,
+        "revealAt": 14.173,
+        "kind": "water",
+        "voices": [
+          "andrew",
+          "aria",
+          "guy"
+        ],
+        "events": [
+          {
+            "id": "controller-call",
+            "at": 0.55,
+            "role": "tower",
+            "voice": "aria",
+            "text": "Cathay 780…",
+            "profile": "controller",
+            "duration": 1.392,
+            "sourcePath": "assets/radio/failure/en-aria-cx780-call-15c74394e1f6a33e.mp3"
+          },
+          {
+            "id": "water-dispatch-b",
+            "at": 1.942,
+            "role": "dispatch",
+            "voice": "guy",
+            "text": "Marine three, approach the aircraft. Rescue two, stage ashore.",
+            "profile": "dispatch",
+            "duration": 5.52,
+            "sourcePath": "assets/radio/failure/en-water-dispatch-b-285e6994f2ea16fa.mp3"
+          },
+          {
+            "id": "water-response-b",
+            "at": 7.062,
+            "role": "rescue",
+            "voice": "aria",
+            "text": "Rescue two copies. Approaching the bank.",
+            "profile": "responder",
+            "duration": 4.128,
+            "sourcePath": "assets/radio/failure/en-water-response-b-f82109bfa34161ec.mp3"
+          },
+          {
+            "id": "channel-fragment",
+            "at": 7.712,
+            "role": "background",
+            "voice": "andrew",
+            "text": "…Understood…",
+            "profile": "background",
+            "duration": 0.84,
+            "sourcePath": "assets/radio/failure/en-andrew-understood-c5310d2d2c973e68.mp3"
+          },
+          {
+            "id": "late-channel-fragment",
+            "at": 11.68,
+            "role": "background",
+            "voice": "andrew",
+            "text": "…Understood…",
+            "profile": "background",
+            "duration": 0.84,
+            "sourcePath": "assets/radio/failure/en-andrew-understood-c5310d2d2c973e68.mp3"
+          },
+          {
+            "id": "water-confirm-cx780",
+            "at": 11.44,
+            "role": "marine",
+            "voice": "andrew",
+            "text": "Dispatch, Cathay 780 confirmed down at sea.",
+            "profile": "confirmation",
+            "duration": 3.504,
+            "sourcePath": "assets/radio/failure/en-water-confirm-cx780-2e936457d900a7e2.mp3"
+          }
+        ]
+      },
+      "runway.cx780.aria.a.long": {
+        "path": "assets/radio/failure/en-mix-runway.cx780.aria.a.long-e6dcae4e12b199a1.mp3",
+        "bytes": 141165,
+        "sha256": "e6dcae4e12b199a1582c04d93fc4660624f14d31f19f95cc4e185eefaa885177",
+        "duration": 17.616,
+        "revealAt": 16.15,
+        "kind": "runway",
+        "voices": [
+          "andrew",
+          "aria",
+          "guy"
+        ],
+        "events": [
+          {
+            "id": "controller-call",
+            "at": 0.9,
+            "role": "tower",
+            "voice": "aria",
+            "text": "Cathay 780…",
+            "profile": "controller",
+            "duration": 1.392,
+            "sourcePath": "assets/radio/failure/en-aria-cx780-call-15c74394e1f6a33e.mp3"
+          },
+          {
+            "id": "runway-report-a",
+            "at": 2.292,
+            "role": "rescue",
+            "voice": "andrew",
+            "text": "Aircraft incident reported. Send emergency vehicles to investigate.",
+            "profile": "field",
+            "duration": 4.008,
+            "sourcePath": "assets/radio/failure/en-runway-report-a-31606c09b60f9817.mp3"
+          },
+          {
+            "id": "runway-dispatch-a",
+            "at": 5.9,
+            "role": "dispatch",
+            "voice": "guy",
+            "text": "Fire three, medic two, respond to the runway.",
+            "profile": "dispatch",
+            "duration": 3.552,
+            "sourcePath": "assets/radio/failure/en-runway-dispatch-a-010b332b542c4927.mp3"
+          },
+          {
+            "id": "runway-response-a",
+            "at": 9.052,
+            "role": "rescue",
+            "voice": "aria",
+            "text": "Fire three copies. Approaching the runway.",
+            "profile": "responder",
+            "duration": 4.152,
+            "sourcePath": "assets/radio/failure/en-runway-response-a-b13df6d916f6ef83.mp3"
+          },
+          {
+            "id": "channel-fragment",
+            "at": 9.702,
+            "role": "background",
+            "voice": "andrew",
+            "text": "…Understood…",
+            "profile": "background",
+            "duration": 0.84,
+            "sourcePath": "assets/radio/failure/en-andrew-understood-c5310d2d2c973e68.mp3"
+          },
+          {
+            "id": "late-channel-fragment",
+            "at": 13.694,
+            "role": "background",
+            "voice": "andrew",
+            "text": "…Understood…",
+            "profile": "background",
+            "duration": 0.84,
+            "sourcePath": "assets/radio/failure/en-andrew-understood-c5310d2d2c973e68.mp3"
+          },
+          {
+            "id": "runway-confirm",
+            "at": 13.454,
+            "role": "rescue",
+            "voice": "andrew",
+            "text": "Location confirmed. Emergency vehicles are approaching.",
+            "profile": "confirmation",
+            "duration": 3.456,
+            "sourcePath": "assets/radio/failure/en-runway-confirm-034fda1949b03daa.mp3"
+          }
+        ]
+      },
+      "runway.cx780.aria.a.short": {
+        "path": "assets/radio/failure/en-mix-runway.cx780.aria.a.short-da9cf303f7f8e34d.mp3",
+        "bytes": 109485,
+        "sha256": "da9cf303f7f8e34db856c381bb491f14f0b4e9c16b7844ea1448e9c736dee4f2",
+        "duration": 13.656,
+        "revealAt": 12.192,
+        "kind": "runway",
+        "voices": [
+          "andrew",
+          "aria",
+          "guy"
+        ],
+        "events": [
+          {
+            "id": "controller-call",
+            "at": 0.55,
+            "role": "tower",
+            "voice": "aria",
+            "text": "Cathay 780…",
+            "profile": "controller",
+            "duration": 1.392,
+            "sourcePath": "assets/radio/failure/en-aria-cx780-call-15c74394e1f6a33e.mp3"
+          },
+          {
+            "id": "runway-dispatch-a",
+            "at": 1.942,
+            "role": "dispatch",
+            "voice": "guy",
+            "text": "Fire three, medic two, respond to the runway.",
+            "profile": "dispatch",
+            "duration": 3.552,
+            "sourcePath": "assets/radio/failure/en-runway-dispatch-a-010b332b542c4927.mp3"
+          },
+          {
+            "id": "runway-response-a",
+            "at": 5.094,
+            "role": "rescue",
+            "voice": "aria",
+            "text": "Fire three copies. Approaching the runway.",
+            "profile": "responder",
+            "duration": 4.152,
+            "sourcePath": "assets/radio/failure/en-runway-response-a-b13df6d916f6ef83.mp3"
+          },
+          {
+            "id": "channel-fragment",
+            "at": 5.744,
+            "role": "background",
+            "voice": "andrew",
+            "text": "…Understood…",
+            "profile": "background",
+            "duration": 0.84,
+            "sourcePath": "assets/radio/failure/en-andrew-understood-c5310d2d2c973e68.mp3"
+          },
+          {
+            "id": "late-channel-fragment",
+            "at": 9.736,
+            "role": "background",
+            "voice": "andrew",
+            "text": "…Understood…",
+            "profile": "background",
+            "duration": 0.84,
+            "sourcePath": "assets/radio/failure/en-andrew-understood-c5310d2d2c973e68.mp3"
+          },
+          {
+            "id": "runway-confirm",
+            "at": 9.496,
+            "role": "rescue",
+            "voice": "andrew",
+            "text": "Location confirmed. Emergency vehicles are approaching.",
+            "profile": "confirmation",
+            "duration": 3.456,
+            "sourcePath": "assets/radio/failure/en-runway-confirm-034fda1949b03daa.mp3"
+          }
+        ]
+      },
+      "runway.cx780.aria.b.long": {
+        "path": "assets/radio/failure/en-mix-runway.cx780.aria.b.long-eed3379e224edbc8.mp3",
+        "bytes": 154221,
+        "sha256": "eed3379e224edbc83dcd28fc080f2f7fc1bc9d0d87303d9ca8833fada0ef174e",
+        "duration": 19.248,
+        "revealAt": 17.782,
+        "kind": "runway",
+        "voices": [
+          "andrew",
+          "aria",
+          "guy"
+        ],
+        "events": [
+          {
+            "id": "controller-call",
+            "at": 0.9,
+            "role": "tower",
+            "voice": "aria",
+            "text": "Cathay 780…",
+            "profile": "controller",
+            "duration": 1.392,
+            "sourcePath": "assets/radio/failure/en-aria-cx780-call-15c74394e1f6a33e.mp3"
+          },
+          {
+            "id": "runway-report-b",
+            "at": 2.292,
+            "role": "rescue",
+            "voice": "andrew",
+            "text": "Aircraft requires emergency assistance. Dispatch rescue vehicles.",
+            "profile": "field",
+            "duration": 4.224,
+            "sourcePath": "assets/radio/failure/en-runway-report-b-74c280484519d5ac.mp3"
+          },
+          {
+            "id": "runway-dispatch-b",
+            "at": 6.116,
+            "role": "dispatch",
+            "voice": "guy",
+            "text": "Fire three, approach the aircraft. Medic two, stand by.",
+            "profile": "dispatch",
+            "duration": 5.208,
+            "sourcePath": "assets/radio/failure/en-runway-dispatch-b-935c9ff635169dcd.mp3"
+          },
+          {
+            "id": "runway-response-b",
+            "at": 10.924,
+            "role": "rescue",
+            "voice": "aria",
+            "text": "Medic two copies. Standing by.",
+            "profile": "responder",
+            "duration": 3.912,
+            "sourcePath": "assets/radio/failure/en-runway-response-b-2f8fc826b152ea96.mp3"
+          },
+          {
+            "id": "channel-fragment",
+            "at": 11.574,
+            "role": "background",
+            "voice": "andrew",
+            "text": "…Understood…",
+            "profile": "background",
+            "duration": 0.84,
+            "sourcePath": "assets/radio/failure/en-andrew-understood-c5310d2d2c973e68.mp3"
+          },
+          {
+            "id": "late-channel-fragment",
+            "at": 15.326,
+            "role": "background",
+            "voice": "andrew",
+            "text": "…Understood…",
+            "profile": "background",
+            "duration": 0.84,
+            "sourcePath": "assets/radio/failure/en-andrew-understood-c5310d2d2c973e68.mp3"
+          },
+          {
+            "id": "runway-confirm",
+            "at": 15.086,
+            "role": "rescue",
+            "voice": "andrew",
+            "text": "Location confirmed. Emergency vehicles are approaching.",
+            "profile": "confirmation",
+            "duration": 3.456,
+            "sourcePath": "assets/radio/failure/en-runway-confirm-034fda1949b03daa.mp3"
+          }
+        ]
+      },
+      "runway.cx780.aria.b.short": {
+        "path": "assets/radio/failure/en-mix-runway.cx780.aria.b.short-af9eef60970a3977.mp3",
+        "bytes": 120813,
+        "sha256": "af9eef60970a39774577728fc0640c746e39ab12cf962597b1dd9851a607836a",
+        "duration": 15.072,
+        "revealAt": 13.608,
+        "kind": "runway",
+        "voices": [
+          "andrew",
+          "aria",
+          "guy"
+        ],
+        "events": [
+          {
+            "id": "controller-call",
+            "at": 0.55,
+            "role": "tower",
+            "voice": "aria",
+            "text": "Cathay 780…",
+            "profile": "controller",
+            "duration": 1.392,
+            "sourcePath": "assets/radio/failure/en-aria-cx780-call-15c74394e1f6a33e.mp3"
+          },
+          {
+            "id": "runway-dispatch-b",
+            "at": 1.942,
+            "role": "dispatch",
+            "voice": "guy",
+            "text": "Fire three, approach the aircraft. Medic two, stand by.",
+            "profile": "dispatch",
+            "duration": 5.208,
+            "sourcePath": "assets/radio/failure/en-runway-dispatch-b-935c9ff635169dcd.mp3"
+          },
+          {
+            "id": "runway-response-b",
+            "at": 6.75,
+            "role": "rescue",
+            "voice": "aria",
+            "text": "Medic two copies. Standing by.",
+            "profile": "responder",
+            "duration": 3.912,
+            "sourcePath": "assets/radio/failure/en-runway-response-b-2f8fc826b152ea96.mp3"
+          },
+          {
+            "id": "channel-fragment",
+            "at": 7.4,
+            "role": "background",
+            "voice": "andrew",
+            "text": "…Understood…",
+            "profile": "background",
+            "duration": 0.84,
+            "sourcePath": "assets/radio/failure/en-andrew-understood-c5310d2d2c973e68.mp3"
+          },
+          {
+            "id": "late-channel-fragment",
+            "at": 11.152,
+            "role": "background",
+            "voice": "andrew",
+            "text": "…Understood…",
+            "profile": "background",
+            "duration": 0.84,
+            "sourcePath": "assets/radio/failure/en-andrew-understood-c5310d2d2c973e68.mp3"
+          },
+          {
+            "id": "runway-confirm",
+            "at": 10.912,
             "role": "rescue",
             "voice": "andrew",
             "text": "Location confirmed. Emergency vehicles are approaching.",

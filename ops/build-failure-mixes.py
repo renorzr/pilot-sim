@@ -30,18 +30,22 @@ def main():
  for lang in ['zh','en']:
   for variant in ['a','b']:
    item=m['speech'][lang]['training-'+variant];events=[{'id':'training-'+variant,'at':.22,'role':'instructor','voice':item['voice'],'text':item['text'],'profile':'instructor','item':item,'pan':0,'gain':.85}];jobs.append((lang,'procedural.'+variant,{'kind':'procedural','events':events,'duration':.22+item['duration']+.45,'revealAt':.22+item['duration']*.82,'seed':int(digest([lang,variant])[:8],16)}))
-  for context in ['history','generic','qf32']:
-   for tower in (['e'] if context=='qf32' else cast) if lang=='zh' else ['aria']:
+  for context in ['history','generic','qf32','cx780']:
+   for tower in (['e'] if context in ('qf32','cx780') else cast) if lang=='zh' else ['aria']:
     chatter=next(v for v in cast if v not in [tower,'xiaoxiao']) if lang=='zh' else 'andrew'
     for kind in ['land','water','runway']:
      for variant in ['a','b']:
       for short in [False,True]:
        ident='.'.join([kind,context,tower,variant,'short' if short else 'long']);events=[]
        def add(key,at,role,voice,item,profile,gain,pan):events.append({'id':key,'at':round(at,3),'role':role,'voice':voice,'text':item['text'],'profile':profile,'item':item,'gain':gain,'pan':pan})
-       call=m['excerpts'][lang][tower]['history-call' if context=='history' else 'qf32-call' if context=='qf32' else 'call'];add('controller-call',.55 if short else .9,'tower',tower,call,'broken',.56,-.22)
+       call=m['excerpts'][lang][tower][context+'-call' if context!='generic' else 'call']
+       call_at=.55 if short else .9
+       add('controller-call',call_at,'tower',tower,call,'controller' if context=='cx780' else 'broken',.56,-.22)
+       # Keep the full CX780 callsign clear of static dropouts and other speakers.
+       clear_at=call_at+call['duration'] if context=='cx780' else 0
        if not short:
-        report=m['speech'][lang][kind+'-report-'+variant];at=2.0+(0.16 if variant=='b' else 0);add(kind+'-report-'+variant,at,'marine' if kind=='water' else 'rescue' if kind=='runway' else 'police',report['voice'],report,'field',.66,.18);dispatch_at=max(5.1,at+report['duration']-.4)
-       else:dispatch_at=1.65
+        report=m['speech'][lang][kind+'-report-'+variant];at=max(clear_at,2.0+(0.16 if variant=='b' else 0));add(kind+'-report-'+variant,at,'marine' if kind=='water' else 'rescue' if kind=='runway' else 'police',report['voice'],report,'field',.66,.18);dispatch_at=max(5.1,at+report['duration']-.4)
+       else:dispatch_at=max(clear_at,1.65)
        dispatch=m['speech'][lang][kind+'-dispatch-'+variant];add(kind+'-dispatch-'+variant,dispatch_at,'dispatch',dispatch['voice'],dispatch,'dispatch',.83,-.3)
        response=m['speech'][lang][kind+'-response-'+variant];response_at=dispatch_at+dispatch['duration']-.4;add(kind+'-response-'+variant,response_at,response['role'],response['voice'],response,'responder',.77,.32)
        confirm_at=max(9.0 if short else 13.4,response_at+response['duration']+.25)
@@ -50,6 +54,7 @@ def main():
        total=confirm_at+confirm['duration']+.65;assert total<19.8,(lang,ident,total,'Shorten dialogue, never accelerate or truncate it');reveal=confirm_at+confirm['duration']*.78;jobs.append((lang,ident,{'kind':kind,'events':events,'duration':total,'revealAt':reveal,'seed':int(digest([lang,ident])[:8],16)}))
  def build(job):
   lang,ident,plan=job
+  if '--cx780-only' in sys.argv and '.cx780.' not in ident:return lang,ident,previous[lang][ident]
   prior=previous.get(lang,{}).get(ident)
   if '--changed-sources-only' in sys.argv and prior and m.get('mixProfile')==MIX_PROFILE and [e['sourcePath'] for e in prior['events']]==[e['item']['path'] for e in plan['events']] and (ROOT/'public'/prior['path']).exists():return lang,ident,prior
   identity=digest({'mix':plan,'profile':MIX_PROFILE});out=STAGE/(identity+'.mp3');bed=STAGE/(identity+'.wav')
@@ -75,7 +80,7 @@ def main():
     filters.append(speech+f'volume={e["gain"]},afade=t=in:d=0.008,afade=t=out:st={max(0,e["item"]["duration"]-.025)}:d=0.025,pan=stereo|c0={left}*c0|c1={right}*c0,adelay={round(e["at"]*1000)}|{round(e["at"]*1000)}[v{i}]');sources.append(f'[v{i}]')
    filters.append(''.join(sources)+f'amix=inputs={len(sources)}:duration=longest:normalize=0,atrim=duration={plan["duration"]},loudnorm=I=-19:TP=-2:LRA=7[out]');cmd+=['-filter_complex',';'.join(filters),'-map','[out]','-ar',str(RATE),'-ac','2','-b:a','64k',str(out)];subprocess.run(cmd,check=True);bed.unlink(missing_ok=True)
   sha=hashlib.sha256(out.read_bytes()).hexdigest();folder=ROOT/'public/assets/radio/failure';target=folder/(lang+'-mix-'+ident+'-'+sha[:16]+'.mp3');target.write_bytes(out.read_bytes());item={'path':str(target.relative_to(ROOT/'public')),'bytes':target.stat().st_size,'sha256':sha,'duration':duration(out),'revealAt':round(plan['revealAt'],3),'kind':plan['kind'],'voices':sorted({e['voice'] for e in plan['events']}),'events':[{**{k:v for k,v in e.items() if k not in ['item','gain','pan']},'duration':e['item']['duration'],'sourcePath':e['item']['path']} for e in plan['events']]};return lang,ident,item
- with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+ with concurrent.futures.ThreadPoolExecutor(max_workers=1 if '--cx780-only' in sys.argv else 2) as pool:
   for lang,ident,item in pool.map(build,jobs):m['mixes'].setdefault(lang,{})[ident]=item;print(lang,ident,item['duration'],flush=True)
  m['mixProfile']=MIX_PROFILE;m['version']=digest({k:v for k,v in m.items() if k!='version'})[:20];tmp=MANIFEST.with_suffix('.tmp');tmp.write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n');tmp.replace(MANIFEST);print('COMPLETE',len(jobs),flush=True)
 if __name__=='__main__':main()

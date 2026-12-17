@@ -45,7 +45,7 @@ def mix_stop_calls(clips,script):
  (SCRIPT.parent/'stop-mixes.json').write_text(json.dumps(mixes,ensure_ascii=False,indent=2)+'\n')
 
 async def main():
- parser=argparse.ArgumentParser();parser.add_argument('--language',choices=['zh','en','all'],default='all');args=parser.parse_args();languages=['zh','en']if args.language=='all'else[args.language]
+ parser=argparse.ArgumentParser();parser.add_argument('--language',choices=['zh','en','all'],default='all');parser.add_argument('--mayday-only',action='store_true');args=parser.parse_args();languages=['zh','en']if args.language=='all'else[args.language]
  credential=load_fish_credential(required='zh'in languages);script=json.loads(SCRIPT.read_text());m=json.loads(MANIFEST.read_text());sem=asyncio.Semaphore(2)
  async def job(lang,key,line):
   async with sem:
@@ -75,5 +75,7 @@ async def main():
    data=out.read_bytes();sha=hashlib.sha256(data).hexdigest();path=pathlib.Path('assets/history/cx780/speech')/lang/(key+'-'+sha[:16]+'.mp3');target=ROOT/'public'/path;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(data)
    duration=round(float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','default=noprint_wrappers=1:nokey=1',str(out)])),3);assert .3<duration<24
    m['clips'][lang][key]={'path':str(path),'sha256':sha,'bytes':len(data),'duration':duration,'text':line[lang],'spokenText':standard,'synthesisText':spoken,'fingerprint':identity,'actor':actor,'role':line['role'],'channel':line['channel'],'provider':'edge-tts' if profile else 's2.1-pro-free','referenceId':profile['voice'] if profile else REF[actor]};save(m);print(lang,key,duration,flush=True)
- await asyncio.gather(*(job(lang,key,line) for lang in languages for key,line in script.items()));save(m);mix_stop_calls(m['clips'],script);print('COMPLETE',flush=True)
+ await asyncio.gather(*(job(lang,key,line) for lang in languages for key,line in script.items() if not args.mayday_only or key=='mayday'));save(m)
+ if not args.mayday_only:mix_stop_calls(m['clips'],script)
+ print('COMPLETE',flush=True)
 if __name__=='__main__':asyncio.run(main())

@@ -152,7 +152,7 @@ export class FlightRecording{
   if(!p||engineCauses(s)!==p.engineCauses)metadata('engines',(s.engines||[]).map(e=>({damageCause:e.damageCause})));
   if((s.calloutSequence||0)>(p?.callout||0))metadata('callouts',s.callouts.filter(c=>c.id>(p?.callout||0)));
   if((s.mission?.events?.length||0)>(p?.faults||0))metadata('mission',s.mission.events.slice(p?.faults||0));
-  if(s.qf32&&p?.qf32Triggered!==!!s.qf32.triggered)metadata('qf32',{triggered:s.qf32.triggered,aerodynamics:structuredClone(s.aerodynamics)});
+  if(s.qf32&&p?.qf32Triggered!==!!s.qf32.triggered)metadata('qf32',{launch:s.qf32.launch,triggered:s.qf32.triggered,aerodynamics:structuredClone(s.aerodynamics)});
   if(s.atc?.issuedAt!==p?.issuedAt)metadata('clearance',s.atc?.clearance??null);
   if(s.result)metadata('result',s.result);
   const events=[];
@@ -234,7 +234,7 @@ export class FlightRecording{
    else if(type==='radio'){const {line,...cast}=structuredClone(e.data);s.radio={...s.radio,...cast,active:line};}
    else if(type==='alerts')s.alerts=structuredClone(e.data);
    else if(type==='envelope')Object.assign(s.flightEnvelope??={},structuredClone(e.data),{damageIncreasing:!!e.data.damageIncreasing});
-   else if(type==='qf32'){if(s.qf32)s.qf32.triggered=e.data.triggered;s.aerodynamics=structuredClone(e.data.aerodynamics);}
+   else if(type==='qf32'){if(s.qf32)Object.assign(s.qf32,{triggered:e.data.triggered,launch:e.data.launch});s.aerodynamics=structuredClone(e.data.aerodynamics);}
    else e.data.forEach((v,i)=>Object.assign(s.engines[i],v));
   }
   if(s.flightEnvelope&&seg.chunks[Math.floor(a/CHUNK)].safety){safetyParts.forEach((path,i)=>{const read=index=>seg.chunks[Math.floor(index/CHUNK)].safety?.[index%CHUNK*safetyPaths.length+i],v=i<3?mix(read(a),read(b),u,false):read(a);put(s.flightEnvelope,path,Number.isFinite(v)?v:i<3?0:null);});}

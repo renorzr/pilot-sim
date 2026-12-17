@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>澳航 32 · 左翼损伤回放</title>
+<style>
+*{box-sizing:border-box}
+body{background:#0c141d;color:#f6f8fc;font:16px/1.65 system-ui,sans-serif;margin:0}
+main{max-width:1280px;margin:auto;padding:4vw}
+small{color:#9cc3d8;letter-spacing:.14em}
+h1{font-size:clamp(26px,4vw,48px);margin:.2em 0}
+h2{font-size:21px;margin:2em 0 .5em}
+p,figcaption{color:#b5c7d7}
+section,article{display:grid;gap:16px;grid-template-columns:1fr 1fr}
+section{grid-template-columns:2fr 1fr;align-items:center;margin-top:2em}
+figure{margin:0}
+img,video{display:block;width:100%;border-radius:6px;aspect-ratio:16/9}
+figcaption{margin-top:.45em}
+button{color:white;background:#23394c;border:1px solid #48627a;border-radius:4px;padding:.6em 1em;cursor:pointer}
+button[aria-pressed=true]{color:#0c141d;background:#99d5fa}
+a{color:#99d5fa}
+@media(max-width:760px){section,article{grid-template-columns:1fr}}
+</style>
+<main>
+<small>QF32　/　VH-OQA　/　A380</small>
+<h1>2 号发动机与左翼损伤</h1>
+<p>历史损伤模式 · 樟宜离场　点击任意画面查看原图。</p>
+<section>
+<video controls playsinline muted loop preload="metadata" poster="side-after.jpg" src="failure.webm"></video>
+<div><strong>故障过程 · 左后下方</strong>
+<p>开场第 14 至 17 秒。约在视频第 1 秒，左翼内侧短舱破裂，碎片向外抛出，烟迹向后延伸。</p>
+<button aria-pressed="true" data-speed="1">原速</button>
+<button aria-pressed="false" data-speed=".5">半速</button>
+<button aria-pressed="false" data-speed=".25">四分之一速</button>
+</div></section>
+<div id="comparisons"></div>
+<h2>左倾与落地</h2>
+<p>左倾画面取自开场末尾。接地和停稳画面来自独立的末进近练习，使用操纵输入和游戏力学积分，未设置飞机位置或落地结果。</p>
+<article id="landing"></article>
+<p>画面使用游戏场景与检查机位。离场回放从浏览器采样状态按 0.01 秒步长重算并核对轨迹。损伤形态参考
+<a href="https://www.faa.gov/sites/faa.gov/files/QantasA380_Accident_Report.pdf#page=74">ATSB 报告图 32</a>
+及 <a href="https://www.faa.gov/lessons_learned/transport_airplane/accidents/VH-OQA">FAA 事故资料</a>，撕裂尺寸、内部结构与烟迹为游戏估算。</p>
+</main>
+<script>
+const video=document.querySelector('video');
+for(const button of document.querySelectorAll('button'))button.onclick=()=>{
+ video.playbackRate=Number(button.dataset.speed);
+ for(const b of document.querySelectorAll('button'))b.setAttribute('aria-pressed',b===button);
+};
+const frame=(id,title)=>`<figure><a href="${id}.jpg"><img alt="${title}" src="${id}.jpg"></a><figcaption>${title}</figcaption></figure>`;
+for(const [id,label] of [['side','左侧 · 短舱后段'],['upper','翼上 · 破口与烟熏'],['lower','翼下 · 蒙皮卷边']]){
+ document.querySelector('#comparisons').insertAdjacentHTML('beforeend',`<h2>${label}</h2><article>${frame(id+'-before','故障前 · 14.90 秒')}${frame(id+'-after','故障后 · 16.80 秒')}</article>`);
+}
+document.querySelector('#landing').innerHTML=frame('turn','离场 · 左倾 14°')+frame('touch','末进近练习 · 主轮接地')+frame('stop','末进近练习 · 进入地面评估');
+</script>
+</html>

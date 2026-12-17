@@ -68,3 +68,91 @@ test('all QF32 interface text and recorded dialogue have English coverage',async
 
 test('practice is explicitly manual and never plays a fresh normal departure or explosion',()=>{const s=start({finalApproach:true});assert(s.mission.practice&&!s.autoPilot);assert.equal(s.qf32.stage,'approach');assert(s.qf32.triggeredAt<0);assert(!s.radio.pending.some(l=>l.clip.includes('opening')));assert.equal(createAirportPresentation(s),null);});
 test('crew decisions save the current stage rather than retrying from the initial fault',()=>{const s=start({damageMode:'random',seed:87});triggerQf32(s);s.time+=2;s.radio.active=null;s.radio.pending=[];chooseQf32(s,'level');const retry=restoreCheckpoint(s);assert.equal(retry.qf32.stage,'engine');assert.equal(retry.qf32.seed,87);assert.deepEqual(retry.qf32.damage,s.qf32.damage);});
+
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {readFile} from 'node:fs/promises';
+import {createAircraftVisual} from '../src/aircraft/visual.js';
+import {createQf32Effects} from '../src/history/qf32/effects.js';
+import {breach} from '../src/history/qf32/damage-visual.js';
+
+test('QF32 shell cut exposes the core and survives checkpoint, approach and restart',async()=>{
+ const data=await readFile(new URL('../../public/assets/aircraft/skyline-380-uv1.glb',import.meta.url));
+ async function build(appearance){
+  const {scene}=await new GLTFLoader().parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'');
+  return createAircraftVisual({THREE,scene,appearance});
+ }
+ const s=start(),model=await build(s.aircraft),get=n=>model.group.getObjectByName(n);
+ const core=get('QF32-engine-core'),hole=get('QF32-wing-puncture');
+ const ray=new THREE.Raycaster(new THREE.Vector3(-17,breach.y,breach.z),new THREE.Vector3(1,0,0));
+ function check(state,on){
+  model.update(state);
+  for(const n of ['Nacelle_outer_2','Reverser_cowl_2','Swept_main_wing_L'])assert.equal(get(n).visible,!on);
+  assert.equal(core.visible,on);assert.equal(hole.visible,on);
+  if(!on)return;
+  const hits=ray.intersectObject(core);
+  assert(hits.length&&hits[0].point.x>breach.x+.35&&hits[0].point.x<-14);
+  for(const group of [core,hole])group.traverse(m=>{
+   if(m.isMesh)assert(m.geometry.attributes.position.array.every(Number.isFinite));
+  });
+ }
+ check(s,false);
+ const vaneCentre=new THREE.Box3().setFromObject(get('QF32-cascades')).getCenter(new THREE.Vector3());
+ assert(vaneCentre.distanceTo(new THREE.Vector3(-12.8,-2.3,-3.6))<.05);
+ const shellHit=ray.intersectObject(get('Nacelle_outer_2'))[0];
+ assert(Math.abs(shellHit.point.x-breach.x)<.05);
+ tick(s,16);check(s,true);check(restoreCheckpoint(s),true);
+ check(start({finalApproach:true}),true);check(start(),false);
+ model.dispose();
+ const normal=await build({model:'a380'});
+ assert(!normal.group.getObjectByName(core.name));
+ normal.dispose();
+});
+
+test('QF32 ejection follows the recorded launch in world space across turns and seeks',()=>{
+ const s=start(),r=new FlightRecording(),scene=new THREE.Scene(),fx=createQf32Effects(scene);
+ const root=scene.children[0],[smoke,...shards]=root.children;
+ while(!s.qf32.triggered){advanceFlight(s,{},.01);r.observe(s);}
+ fx.update(s);
+ const point=new THREE.Vector3().copy(breach).applyEuler(new THREE.Euler(s.pitch,-s.yaw,-s.roll,'YXZ')).add(s);
+ for(const m of shards)assert(m.visible&&m.position.distanceTo(point)<1e-6);
+ for(let i=0;i<300;i++){advanceFlight(s,{},.01);r.observe(s);}
+ const frame=r.sample(0,15.65);
+ fx.update(frame);
+ const positions=shards.map(m=>m.position.clone());
+ const alpha=()=>Math.max(...smoke.geometry.attributes.puffAlpha.array);
+ const peak=alpha();assert(peak>0);
+ fx.update({...frame,roll:.6,yaw:1,x:100});
+ shards.forEach((m,i)=>assert(m.position.equals(positions[i])));
+ fx.update(r.sample(0,14));assert(!root.visible);
+ fx.update(r.sample(0,18));assert(shards.every(m=>!m.visible));
+ fx.update(r.sample(0,15.65));assert.equal(alpha(),peak);
+ shards.forEach((m,i)=>assert(m.visible&&m.position.equals(positions[i])));
+ fx.update({...frame,airborne:false,landed:true,speed:10});assert(alpha()>0&&alpha()<peak);
+ fx.update({...frame,airborne:false,landed:true,speed:0});assert.equal(alpha(),0);
+ fx.update(start({finalApproach:true}));assert(!smoke.visible&&shards.every(m=>!m.visible));
+ delete frame.qf32.launch;
+ fx.update(frame,()=>null);assert(shards.every(m=>!m.visible));
+ fx.dispose();assert(!scene.children.length);
+});
+
+test('QF32 smoke responds to crosswind while old recordings use the sampled launch pose',()=>{
+ const s=start(),scene=new THREE.Scene(),fx=createQf32Effects(scene);
+ triggerQf32(s);
+ const launch=structuredClone(s.qf32.launch);
+ delete s.qf32.launch;
+ tick(s,.5);
+ const sample=time=>{assert.equal(time,launch.time);return launch;};
+ fx.update(s,sample);
+ const [smoke,fragment]=scene.children[0].children;
+ assert(fragment.visible);
+ const first=fragment.position.clone(),before=new THREE.Matrix4(),after=new THREE.Matrix4();
+ smoke.getMatrixAt(0,before);
+ setWeather(s,{wind:{speedKt:35,directionDeg:s.weather.referenceHeading+90}});
+ fx.update(s,sample);smoke.getMatrixAt(0,after);
+ assert(after.elements[12]<before.elements[12]-.5);
+ assert(fragment.position.equals(first));
+ tick(s,100);
+ fx.update(s,sample);assert(!smoke.visible&&!fragment.visible);
+ fx.dispose();
+});

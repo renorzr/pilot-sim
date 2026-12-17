@@ -1,3 +1,4 @@
+import {sampleWeather} from '../../sim/weather.js';
 import {speedLimitedDescent} from '../../sim/flight-envelope.js';
 import {stepConfiguration} from '../../sim/configuration.js';
 import {clamp,FT,KT,RAD,G,wrap}from'../../sim/constants.js';
@@ -26,8 +27,16 @@ export function initializeQf32(s,{damageMode='historical',mode='guided',seed=new
  queueQf32(s,'opening-tower');queueQf32(s,'opening-pilot');s.checkpointLabel='澳航32 · 离场爬升';
  if(finalApproach){triggerQf32(s);const p=qf32Point(-14000,0);Object.assign(s,{x:p.x,z:p.z,y:6+finalAltitude(-14000),yaw:QF32_RUNWAY.yaw,verticalSpeed:-5.4,gear:true,gearPosition:1,flaps:3,flapPosition:3,spoilersArmed:true});Object.assign(q,{stage:'approach',controlSource:'player',crewThrust:false,observed:true,engineIsolated:true,controlChecked:true,planned:true,gearAlternate:!damage.normalGear,gearEverAlternate:!damage.normalGear});s.speed=qf32Performance(s).targetSpeedKt/KT;setMotion(s);s.pitch=trimAlpha(s)+s.airData.gamma;s.autoPilot=false;q.autoDisconnected=true;q.triggeredAt=-600;s.mission.practice=true;s.radio.pending=[];s.radio.active=null;s.radio.fired={};queueQf32(s,'handover');queueQf32(s,'long-final');refreshAirData(s);s.throttle=clamp((s.airData.drag+s.weight*1000*G*Math.sin(s.airData.gamma))/Math.max(1,availableThrust(s)),0,1);for(const e of s.engines)if(e.status==='running')e.spool=s.throttle;stepEngines(s,s.speed,0);}
 }
+// Clock advances before integration. A checkpoint taken inside the trigger
+// and the first rendered frame each need the pose at their own position.
+function launchPose(s){
+ const {time,x,y,z,pitch,yaw,roll,velocity}=s;
+ return {time,x,y,z,pitch,yaw,roll,velocity:{...velocity},wind:sampleWeather(s.weather,s,time).wind};
+}
 export function triggerQf32(s){
- const q=s.qf32;if(q.triggered)return false;q.triggered=true;q.stage='stabilize';q.stageAt=s.time;q.triggeredAt=s.time;s.mission.triggered=true;s.mission.triggerTime=s.time;
+ const q=s.qf32;if(q.triggered)return false;q.triggered=true;q.stage='stabilize';q.stageAt=s.time;q.triggeredAt=s.time;
+ q.launch=launchPose(s);
+ s.mission.triggered=true;s.mission.triggerTime=s.time;
  Object.assign(s.engines[1],{status:'failed',health:0,irrecoverable:true,damageCause:'qf32-uncontained',command:0,thrustN:0});applyQf32Damage(s);queueQf32(s,'failure');event(s,'qf32-engine-failure',{engine:2,seed:q.seed});return true;
 }
 function transition(s,stage,hooks={}){const q=s.qf32;q.stage=stage;q.stageAt=s.time;q.message='';event(s,'qf32-'+stage);if(hooks.checkpoint)hooks.checkpoint(s,'澳航32 · '+stage);else{const{checkpoint,...state}=s;s.checkpointLabel='澳航32 · '+stage;s.checkpoint=structuredClone({...state,checkpointLabel:s.checkpointLabel});}}
@@ -114,7 +123,9 @@ export function advanceQf32(s,input,dt,hooks={}){
  s.brake=q.parkBrake||!!input.brake;const control=q.stage==='control-check'&&q.checkCrew&&q.controlSource==='crew'?{stick:{pitch:clamp((s.guidance.pitch-s.pitch)*4-s.pitchRate,-.8,.8),roll:clamp((s.guidance.roll-s.roll)*2.8-s.rollRate,-.8,.8)}}:input;updateStick(s,control,dt);
  const max=q.triggered?q.damage.flapMax:4;stepConfiguration(s,dt,{flapTarget:Math.min(s.flaps,max),flapRate:q.triggered?q.damage.flapRate:1,gearEnabled:!q.triggered||q.damage.normalGear||q.gearAlternate,gearRate:q.gearAlternate?.34:1});
  guidance(s,hooks);stepEngines(s,s.selectedSpeed/KT,dt);s.thrustMode=q.crewThrust?'CREW THR':'MAN THR';
- const previous={x:s.x,y:s.y,z:s.z,pitch:s.pitch,roll:s.roll,yaw:s.yaw};stepAttitude(s,dt);stepDynamics(s,dt);if(s.result)return;const n=qf32Navigation(s);
+ const previous={x:s.x,y:s.y,z:s.z,pitch:s.pitch,roll:s.roll,yaw:s.yaw};stepAttitude(s,dt);stepDynamics(s,dt);
+ if(q.triggeredAt===s.time)q.launch=launchPose(s);
+ if(s.result)return;const n=qf32Navigation(s);
  const contact=s.runwayContact?.touchdown,touchdown=!!contact&&n.along>=0&&n.along<=QF32_RUNWAY.length&&Math.abs(n.cross)<QF32_RUNWAY.width/2;
  const terrain=s.airborne?sweptContact(previous,s):null,building=s.airborne?sweptCityContact(previous,s):null,impact=building||terrain;
  if(impact&&!touchdown){fail(s,impact.type==='water'?'撞击水面':impact.type==='building'?'撞击建筑':'撞击地形',impact);updateRadio(s);return;}

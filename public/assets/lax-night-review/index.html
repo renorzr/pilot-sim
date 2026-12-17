@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>洛杉矶夜航 · KLAX 25R</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#08111b;color:#f4f7fa;font:16px/1.7 system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:5vh 4vw}
+header,article,section{margin:0 0 3rem}
+small,nav,a{color:#8ad4ff}
+small{font:600 14px ui-monospace,monospace;letter-spacing:.1em}
+h1{font-size:clamp(32px,6vw,58px);margin:.2em 0;letter-spacing:.02em}
+h2{font-size:23px;margin:0 0 .65em}
+p{color:#b6c6d8;margin:.5em 0 1em}
+nav{display:flex;gap:1.5em;flex-wrap:wrap}
+video{display:block;width:100%;aspect-ratio:16/9;background:black;border-radius:8px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+figure{margin:0}
+img{width:100%;display:block;aspect-ratio:16/9}
+figcaption{color:#b6c6d8;font-size:14px}
+@media(max-width:640px){.pair{grid-template-columns:1fr}}
+section{border-top:1px solid #385065;padding-top:2em}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:.65em;border-bottom:1px solid #314657;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:.88em;color:#90cdef}
+div{overflow-x:auto}
+a{text-underline-offset:4px}
+</style>
+<main>
+<header>
+<small>KLAX　/　25R　　·　　A320</small>
+<h1>洛杉矶夜航</h1>
+<p>从 86B 机位出发，越过太平洋海岸。再从市区上空进近，沿灯带回到 25R。</p>
+<nav><a href="#out">滑行与离场</a><a href="#in">进近与拉平</a><a href="#compare">同机位昼夜</a><a href="#data">同航迹对比</a></nav>
+</header>
+<article id="out">
+<h2>01　从航站楼到太平洋</h2>
+<video controls playsinline preload="metadata" src="departure.webm"></video>
+<p>洛杉矶至虹桥航班的离场段。沿绿色引导灯滑行，进入跑道、起飞，随后镜头转向岸线。前 78 帧每帧跨越 3.1 秒，之后每帧 1.2 秒。</p>
+<a href="departure.json">查看飞行与相机记录</a>
+</article>
+<article id="in">
+<h2>02　从 SoFi 体育场到 25R</h2>
+<video controls playsinline preload="metadata" src="approach.webm"></video>
+<p>进近练习。开场右侧可见 SoFi 体育场，前方为高速公路车灯和机场灯带。每帧跨越 1 秒。</p>
+<a href="approach.json">查看飞行与相机记录</a>
+</article>
+<section id="compare"><h2>同机位昼夜</h2><p>点击画面可打开原图。最后一组为上海虹桥对照。</p><div class="pair">
+<figure><a href="lax-apron-day.jpg"><img src="lax-apron-day.jpg" alt="塔台与主题建筑 · 日间"></a><figcaption>塔台与主题建筑 · 日间</figcaption></figure>
+<figure><a href="lax-apron-night.jpg"><img src="lax-apron-night.jpg" alt="塔台与主题建筑 · 夜间"></a><figcaption>塔台与主题建筑 · 夜间</figcaption></figure>
+<figure><a href="lax-approach-day.jpg"><img src="lax-approach-day.jpg" alt="86B 机位 · 日间"></a><figcaption>86B 机位 · 日间</figcaption></figure>
+<figure><a href="lax-approach-night.jpg"><img src="lax-approach-night.jpg" alt="86B 机位 · 夜间"></a><figcaption>86B 机位 · 夜间</figcaption></figure>
+<figure><a href="lax-aerial-day.jpg"><img src="lax-aerial-day.jpg" alt="机场与街区 · 日间"></a><figcaption>机场与街区 · 日间</figcaption></figure>
+<figure><a href="lax-aerial-night.jpg"><img src="lax-aerial-night.jpg" alt="机场与街区 · 夜间"></a><figcaption>机场与街区 · 夜间</figcaption></figure>
+<figure><a href="hongqiao-apron-day.jpg"><img src="hongqiao-apron-day.jpg" alt="虹桥航站楼 · 日间"></a><figcaption>虹桥航站楼 · 日间</figcaption></figure>
+<figure><a href="hongqiao-apron-night.jpg"><img src="hongqiao-apron-night.jpg" alt="虹桥航站楼 · 夜间"></a><figcaption>虹桥航站楼 · 夜间</figcaption></figure>
+</div></section>
+<section id="data">
+<h2>同航迹对比</h2>
+<p>在同一台机器的 Chromium 中使用 Mesa llvmpipe 软件渲染，800 × 450，像素比 1。每次清空站点存储和 HTTP 缓存，预热后从进近第 185 秒开始，按相同操作每 0.1 秒绘制一帧，共 12 帧。计时包括场景更新和 GPU 回读，排除录屏、编码、初始加载及两帧之间的飞行计算。</p>
+<div><table>
+<thead><tr><th>版本</th><th>帧/秒</th><th>平均毫秒/帧</th><th>脚本字节</th><th>其他字节</th></tr></thead>
+<tbody id="rows"></tbody></table></div>
+<p id="delta"></p>
+<h2>冷启动与远景预取</h2>
+<p>三组均从冷缓存进入 25R 进近练习，在第 185 秒的相同机位绘制两帧，再等网络连续 6 秒无新请求完成。点击版本名可查看每条响应的路径、状态码和字节数。</p>
+<div><table>
+<thead><tr><th>版本</th><th>请求数</th><th>总字节</th><th>相对基线增加</th></tr></thead>
+<tbody>
+<tr><td><a href="prefetch-base.json">8e7d0425 日间</a></td><td>41</td><td>251,567,440</td><td>—</td></tr>
+<tr><td><a href="prefetch-day.json">候选日间</a></td><td>41</td><td>251,568,680</td><td>1,240</td></tr>
+<tr><td><a href="prefetch.json">候选夜间</a></td><td>95</td><td>256,720,873</td><td>5,153,433</td></tr>
+</tbody></table></div>
+<p><strong>候选夜间比候选日间多下载 5,152,193 字节（约 4.91 MiB）。</strong>新增的 54 个请求均为已有区域道路分块，供远景车灯使用。不同航迹的分块数量会变化。</p>
+<p>下载量采用本地未额外开启 HTTP 压缩的静态服务的冷启动响应字节，包含响应头和按需请求的道路分块。取证入口与游戏共用场景和物理模块。录像仅在本页加载。</p>
+<a href="measurements.json">查看原始帧时间和请求清单</a>
+</section>
+<footer>
+<p>连续画面由游戏的 WebGL 渲染器逐帧输出。测试飞行员每秒 50 次通过控制接口操作，飞机运动由物理引擎计算。视频以每秒 8 帧加速播放，无声。照明布局和亮度为游戏视觉估算。</p>
+<p>© OpenStreetMap contributors · ODbL / OurAirports / Mapzen / USGS / USDA NAIP 2022</p>
+</footer>
+</main>
+<script>
+fetch('measurements.json').then(r=>r.json()).then(data=>{
+ const format=n=>n.toLocaleString('zh-CN');
+ for(const sample of data){
+  const row=document.querySelector('#rows').insertRow();
+  for(const value of [sample.name,sample.fps.toFixed(3),sample.meanMs.toFixed(1),format(sample.js),format(sample.other)])row.insertCell().textContent=value;
+ }
+ const [base,day,night]=data;
+ document.querySelector('#delta').textContent='仅统计短采样窗口，相对于基线日间，候选日间脚本变化 '+format(day.js-base.js)+' 字节。夜间相对于候选日间，脚本变化 '+format(night.js-day.js)+' 字节，其他响应变化 '+format(night.other-day.other)+' 字节。';
+});
+</script>
+</html>

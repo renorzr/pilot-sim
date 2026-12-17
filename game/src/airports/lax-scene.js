@@ -53,12 +53,13 @@ export function buildLaxScenery({THREE,group,project,terrainHeight=()=>0,feature
  const themeRoot=new THREE.Group();themeRoot.position.set(themeP.x,themeY,themeP.z);root.add(themeRoot);themeRoot.name='LAX-Theme-Building';
  const localCylinder=(r1,r2,h,y,material)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,48),material);m.position.y=y+h/2;themeRoot.add(m);return m;};
  localCylinder(14,18,9,0,white);localCylinder(5,5,9,9,blue);localCylinder(21,16,6,17,glass);localCylinder(25,22,2,23,white);localCylinder(8,9,2,25,blue);
+ const arch=white.clone();
  for(const angle of[0,Math.PI/2]){
   const ps=[],steps=48;for(let i=0;i<steps;i++){const x0=-45+90*i/steps,x1=-45+90*(i+1)/steps,y0=41*(1-(x0/45)**2),y1=41*(1-(x1/45)**2),width=2.1;
    const corners=[[x0,y0,-width],[x0,y0,width],[x1,y1,-width],[x1,y1,width]];
    for(const j of[0,2,1,1,2,3]){const[x,y,z]=corners[j];ps.push(x*Math.cos(angle)+z*Math.sin(angle),y,-x*Math.sin(angle)+z*Math.cos(angle));}
   }
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(ps,3));g.computeVertexNormals();themeRoot.add(new THREE.Mesh(g,white));
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(ps,3));g.computeVertexNormals();themeRoot.add(new THREE.Mesh(g,arch));
  }
  stats.landmarks++;
  // FAA central tower is distinct from the much lower terminal/ramp towers.
@@ -70,5 +71,12 @@ export function buildLaxScenery({THREE,group,project,terrainHeight=()=>0,feature
  // Keep ground contact shadows; thin roof sheets and recessed facade layers
  // do not self-shadow through a kilometre-scale shadow map.
  root.traverse(o=>{if(o.isMesh){o.castShadow=o.name!=='source-apron';o.receiveShadow=o.name==='source-apron';}});
+ root.setNight=enabled=>{
+  details.palette.glass.emissive.setHex(enabled?0xfff5eb:0);
+  details.palette.skylight.emissive.setHex(enabled?0x486474:0);
+  arch.emissive.setHex(enabled?0x678ece:0);
+  glass.emissive.setHex(enabled?0xffd49b:0);
+  blue.emissive.setHex(enabled?0x2663bd:0);
+ };
  root.excludeFeatureIds=[theme?.id,main?.f.id,'way/413226266',...serviceIds].filter(Boolean);orderGroundPaint(root);root.userData.sceneryStats={...stats,...details.stats};return root;
 }

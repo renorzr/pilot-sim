@@ -9,8 +9,8 @@ The user prioritises believable architectural realism over exact construction
 drawings. `lax-terminal-details.js` adds original curtain-wall glazing,
 recessed window bands, opaque metal cladding, projecting structural piers,
 gate canopies, standing-seam metal roofs, rooftop HVAC/fans/ducts and skylights.
-Five small deterministic DataTextures provide facade, panel and roof patterns
-and material roughness; their raw pixels total448KiB before mipmaps. They use
+Six small deterministic DataTextures provide facade, panel and roof patterns
+and material roughness; their raw pixels total 576 KiB before mipmaps. They use
 metre-scaled UVs and require no external images or model downloads.
 Selected low support buildings near86B also use their source outlines and
 the same material/detail family, replacing generic bounding boxes in the
@@ -74,3 +74,30 @@ of source runway/shoulder footprints by the shared airport builder. Shoulder
 rings leave the runway interiors open. This avoids overlapping thin pavements
 competing for depth in aerial views without changing the DEM, contact heights
 or source navigation routes. The same fix applies to all six source airports.
+
+## Fixed night
+
+The shared night batches follow the active runway frame and the selected
+stand, taxi and entry path. Threshold, edge, approach, PAPI and apron lamp
+positions, brightness and colours are visual estimates for the game.
+The curtain-wall emission mask follows the existing five-bay mullions and
+blinds. The Theme Building arches and shaft, tower and saucer glass, roof
+lights and SoFi canopy rim have separate accents. Opaque walls stay unlit.
+
+Both LAX sea rasters derive from the same OSM polygons. Static lamps and
+window samples use the vector boundaries and holes directly. Vehicle bulbs
+are suppressed over water unless above the terrain by more than 0.5 m.
+The last 30% of the LAX weather horizon (0.88 times visibility) fades
+additive light coverage. The normal scene fog still colours the light.
+The shared 16.5 km maximum and 5.5 km body limit remain in force.
+
+For local QA, include scripts/lax-night.html as a Vite build input, use
+local packs and run node ops/check-lax-night.mjs with the loopback base URL
+and one of base, day, night or record. Use the same fixture with baseline
+game sources for base. To measure background road downloads separately,
+run prefetch-base against the baseline and prefetch-day and prefetch against
+the candidate. Each run clears storage, draws the same two warm-up frames at
+185 seconds and waits for six quiet seconds. Compare files.json in each
+qa/lax-night/<mode> directory by URL, response status and encoded byte count.
+The driver uses the flight controls at 50 Hz and
+records the exterior camera, position and simulation time per frame.

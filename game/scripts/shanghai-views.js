@@ -7,11 +7,15 @@ import {departureOf} from '../src/missions/ground.js';
 import {createViewState} from '../src/views/view-state.js';
 
 const params=new URLSearchParams(location.search);
-const id=['hongqiao','xiaoshan'].includes(params.get('airport'))?params.get('airport'):'pudong';
+const id=['hongqiao','xiaoshan','lax'].includes(params.get('airport'))?params.get('airport'):'pudong';
 const airport=airportOf(id),{stand,hold}=departureOf(id);
 const geo=(lon,lat,y)=>{const {x,z}=airport.project(lon,lat);return [x,y,z];};
 // The mapped Hongqiao terminal is across the field from departure stand 410.
-const terminalViews=id==='hongqiao'?{
+const terminalViews=id==='lax'?{
+ apron:[[478,108,-1950],[726,32,-2078],36],
+ approach:[[325,42,-1700],[255,12,-1629],39],
+ aerial:[[1680,800,-5650],[310,15,-3520],46],
+}:id==='hongqiao'?{
  apron:[[-719,25,-1830],[-822,11,-1895],36],
  approach:[[-285,109,-1570],[-945,11,-1930],24],
  aerial:[[1040,1010,-572],[-968,0,-1940],27],

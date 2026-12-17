@@ -118,8 +118,8 @@ test('Shanghai reuses the same world for night and day, even if sky completes at
 import {airportLights} from '../src/airports/shanghai-night-lighting.js';
 import {departureOf} from '../src/missions/ground.js';
 
-test('Shanghai lighting batches follow the selected airport frame and restore day materials',()=>{
- for(const id of ['pudong','hongqiao','hongqiao@36R','pudong@35L']){
+test('Shanghai and LAX lighting batches follow the selected airport frame and restore day materials',()=>{
+ for(const id of ['pudong','hongqiao','hongqiao@36R','pudong@35L','lax','lax@7L','lax@6L','lax@6R','lax@7R','lax@24R','lax@24L','lax@25L']){
   const airport=airportOf(id),group=new THREE.Group(),departurePlan=departureOf(id);
   const water=new THREE.MeshStandardMaterial({color:'#728e8c'}),white=new THREE.MeshBasicMaterial(),yellow=new THREE.MeshBasicMaterial();
   const papi=Array.from({length:4},()=>new THREE.Mesh(new THREE.PlaneGeometry(),new THREE.MeshBasicMaterial()));
@@ -136,10 +136,12 @@ test('Shanghai lighting batches follow the selected airport frame and restore da
   papi[0].material.color.set('#ff5544');
   update(true);
   assert(root.visible);
+  assert.equal(water.emissive.getHex(),id.startsWith('lax')?0x091829:0);
   assert.notEqual(water.color.getHexString(),'728e8c');
   assert.equal(new THREE.Color().fromBufferAttribute(points[1].geometry.attributes.color,0).getHexString(),'ff5544');
   update(false);
   assert(!root.visible);
+  assert.equal(water.emissive.getHex(),0);
   assert.deepEqual([water,white,yellow].map(m=>m.color.getHexString()),['728e8c','e6e5d9','d1b35a']);
  }
 });

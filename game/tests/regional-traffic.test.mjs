@@ -276,3 +276,47 @@ test('Pudong review trace matches the rendered bulbs across both source tiles',a
   assert.deepEqual([...visited],['2:-1','2:0']);
  }finally{renderer.dispose();}
 });
+
+test('LAX freeway crosses a tile cut with one continuous set of bulbs through 16.5 km',async()=>{
+ const asset=path=>readFile(new URL('../../public/'+path,import.meta.url));
+ const m=JSON.parse(await asset('assets/cities/lax/traffic-region-v1.json'));
+ const heightAt=(x,z)=>surfaceHeight(x,z,airport.id);
+ let time=0;
+ const flow=createRegionalFlow({clock:()=>time,manifest:m});
+ const root=new THREE.Group(),camera=new THREE.PerspectiveCamera(45,1,.1,30000);
+ const renderer=createVehicleRenderer(root,flow,{capacity:128,visibilityFactor:airport.scenery.vehicleVisibilityFactor});
+ const id='regional/way/72869196:false:1/2';
+ const tiles=new Set();
+ let previous;
+ try{
+  for(let i=0;i<=64;i++){
+   if(i===0||i===30){
+    const key=i?'2:-2':'2:-3';
+    const tile=JSON.parse(gunzipSync(await asset(m.tiles.find(t=>t.id===key).path)));
+    const route=tile.routes.find(r=>r.id==='way/72869196');
+    flow.night.retain(key,[prepareRegionalRoute(route,airport,m,heightAt)],true);
+   }
+   if(i===34)flow.night.release('2:-3');
+   time=6.9+i*.05;
+   flow.night.advance();
+   const cars=[...flow.night.candidates(new THREE.Vector3(9952,100,-8000),new THREE.Frustum())].filter(v=>v.id===id);
+   assert.equal(cars.length,1);
+   const v=cars[0],p=flow.night.pose(v),distance=100+255*i;
+   tiles.add(regionalTileId(p.x,p.z));
+   if(previous)assert(Math.abs(Math.hypot(p.x-previous.x,p.z-previous.z)-v.speed*.05)<.03);
+   previous=p;
+   camera.position.set(p.x,p.y+distance,p.z+1);camera.lookAt(p.x,p.y,p.z);
+   renderer.update(camera,true,42000);
+   if(distance>=5500)assert.equal(renderer.stats().visible,0);
+   const {attributes:{position},drawRange}=root.getObjectByName('traffic/headlights-and-tails').geometry;
+   let matches=0;
+   for(let j=0;j<drawRange.count;j+=4){
+    let x=0,z=0;
+    for(let k=j;k<j+4;k++){x+=position.getX(k);z+=position.getZ(k);}
+    if(Math.hypot(x/4-p.x,z/4-p.z)<.05)matches++;
+   }
+   assert.equal(matches,1,'distance '+distance);
+  }
+  assert.deepEqual([...tiles],['2:-3','2:-2']);
+ }finally{renderer.dispose();}
+});

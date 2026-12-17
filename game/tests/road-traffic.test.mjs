@@ -242,3 +242,24 @@ test('a full vehicle mesh batch cannot evict a light pair',()=>{
  assert.equal(renderer.stats().lightPoints,8);
  renderer.dispose();
 });
+
+test('LAX visibility changes at pause fade the same distant pair and exclude water below decks',()=>{
+ const root=new THREE.Group(),camera=new THREE.PerspectiveCamera(45,1,.1,30000);
+ const car={...VEHICLE_TYPES[0],major:true,seed:8,type:0,color:0xffffff};
+ let water=false,y=0;
+ const traffic={vehicles:[car],clock:0,pose(v,p){Object.assign(p,{x:0,y,z:0,yaw:0,pitch:0,fade:1});}};
+ const renderer=createVehicleRenderer(root,traffic,{visibilityFactor:airportOf('lax').scenery.vehicleVisibilityFactor,water:()=>water,heightAt:()=>0});
+ camera.position.z=12000;
+ function brightness(visibility){
+  renderer.update(camera,true,visibility);
+  assert.equal(renderer.stats().visible,0);
+  return renderer.stats().lightPoints?root.getObjectByName('traffic/headlights-and-tails').geometry.attributes.color.getW(2):0;
+ }
+ try{
+  const clear=brightness(42000),mist=brightness(16000);
+  assert(clear>mist&&mist>0);
+  assert.equal(brightness(12000),0);
+  water=true;assert.equal(brightness(42000),0);
+  y=7;traffic.clock++;assert(brightness(42000)>0);
+ }finally{renderer.dispose();}
+});

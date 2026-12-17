@@ -55,18 +55,18 @@ import {restoreCheckpoint} from '../src/flight.js';
 import {createDestinationPreview} from '../src/views/destination-preparation.js';
 import {FlightRecording} from '../src/replay/flight-recording.js';
 
-test('night is opt-in for Shanghai practices and local transfers only',()=>{
- for(const levelId of ['hongqiao-takeoff','pudong-takeoff','hongqiao-landing','pudong-landing','sha-pvg','pvg-sha']){
+test('night is opt-in for supported practices and routes with two enabled endpoints',()=>{
+ for(const levelId of ['lax-takeoff','lax-landing','sha-lax','lax-sha','pvg-lax','lax-pvg','hongqiao-takeoff','pudong-takeoff','hongqiao-landing','pudong-landing','sha-pvg','pvg-sha']){
   assert.equal(createFlight(null,{levelId}).timeOfDay,'day');
   const flight=createFlight(null,{levelId,timeOfDay:'night'});
   assert.equal(flight.timeOfDay,'night');
   assert.equal(restoreCheckpoint(flight).timeOfDay,'night');
  }
- for(const levelId of ['hgh-pvg','sha-pkx','takeoff','jfk-landing'])
+ for(const levelId of ['lax-jfk','jfk-lax','hgh-pvg','sha-pkx','takeoff','jfk-landing'])
   assert.equal(createFlight(null,{levelId,timeOfDay:'night'}).timeOfDay,'day');
 });
 
-for(const [levelId,skip] of [['sha-pvg',false],['pvg-sha',false],['sha-pvg',true]]){
+for(const [levelId,skip] of [['sha-pvg',false],['pvg-sha',false],['sha-pvg',true],['sha-lax',true]]){
  test(`${levelId} night ${skip?'skip':'continuous'} carries lighting through handoff, checkpoint and recording`,()=>{
   const flight=createFlight(null,{levelId,timeOfDay:'night'}),recording=new FlightRecording();
   const destination=flight.airline.destination;

@@ -38,7 +38,7 @@ function vehicleMaterial(){
   shader.fragmentShader=shader.fragmentShader.replace('#include <alphatest_fragment>','#include <alphatest_fragment>\nfloat mask=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);if(mask<vehicleFade.x||mask>vehicleFade.y)discard;');
  };m.customProgramCacheKey=()=> 'shared-road-vehicle-v2';return m;
 }
-export function createVehicleRenderer(root,traffic,{viewportHeight=()=>600,capacity=null,lightCapacity=capacity??traffic.vehicles.length,maxDistance=5500}={}){
+export function createVehicleRenderer(root,traffic,{viewportHeight=()=>600,capacity=null,lightCapacity=capacity??traffic.vehicles.length,maxDistance=5500,visibilityFactor,water,heightAt}={}){
  const material=vehicleMaterial(),batches=[],counts=[],palette=new Map(),matrix=new THREE.Matrix4(),position=new THREE.Vector3(),rotation=new THREE.Quaternion(),euler=new THREE.Euler(0,0,0,'YXZ'),unit=new THREE.Vector3(1,1,1),frustum=new THREE.Frustum(),clip=new THREE.Matrix4(),sphere=new THREE.Sphere(),p={};
  for(let type=0;type<VEHICLE_TYPES.length;type++)for(const detail of [true,false]){
   const slots=capacity??traffic.vehicles.filter(v=>v.type===type).length,geometry=vehicleTemplate(type,detail),fade=new Float32Array(slots*2);
@@ -56,9 +56,12 @@ export function createVehicleRenderer(root,traffic,{viewportHeight=()=>600,capac
   batch.fade[2*i]=low;batch.fade[2*i+1]=high;
   counts[index]=i+1;visible++;if(detail)near++;else far++;triangles+=batch.triangles;
  }
- function update(camera,night=false){
+ function update(camera,night=false,visibility=42000){
+  // Fog still controls colour. Fade additive coverage only at the weather
+  // horizon, independent of the body LOD or which tile owns this vehicle.
+  const horizon=night&&visibilityFactor?Math.max(150,visibility)*visibilityFactor:Infinity;
   if(disposed)return false;
-  camera.updateMatrixWorld();const cameraKey=night+':'+camera.matrixWorld.elements.join(',')+':'+camera.projectionMatrix.elements.join(',');if(lastTime===traffic.clock&&lastRevision===(traffic.revision||0)&&lastCamera===cameraKey)return false;lastTime=traffic.clock;lastRevision=traffic.revision||0;lastCamera=cameraKey;
+  camera.updateMatrixWorld();const cameraKey=night+':'+horizon+':'+camera.matrixWorld.elements.join(',')+':'+camera.projectionMatrix.elements.join(',');if(lastTime===traffic.clock&&lastRevision===(traffic.revision||0)&&lastCamera===cameraKey)return false;lastTime=traffic.clock;lastRevision=traffic.revision||0;lastCamera=cameraKey;
   clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(clip);counts.fill(0,0,batches.length);visible=near=far=triangles=0;
   if(night&&!lights)lights=vehicleLights(root,lightCapacity);
   material.emissive.setScalar(night ? .115 : 0);
@@ -79,8 +82,10 @@ export function createVehicleRenderer(root,traffic,{viewportHeight=()=>600,capac
    if(night){
     const major=v.major??(traffic.graph&&isMajorRoad(traffic.graph.roads[traffic.graph.lanes[v.lane].road]));
     const end=lightRange(major,v.seed);
+    if(visibilityFactor&&water?.(p.x,p.z)&&p.y<=heightAt(p.x,p.z)+.5)continue;
     if(distance>=end)continue;
     intensity=p.fade*(1-.62*smooth(distance,3200,5400))*(1-smooth(distance,end===LIGHT_RANGE?10000:end-1400,end));
+    if(distance>horizon*.7)intensity*=1-smooth(distance,horizon*.7,horizon);
    }
    position.set(p.x,p.y,p.z);
    euler.set(p.pitch,-p.yaw,0);
@@ -91,7 +96,7 @@ export function createVehicleRenderer(root,traffic,{viewportHeight=()=>600,capac
     submit(v,v.lod,0,p.fade);
     continue;
    }
-   lights.add(v,matrix,camera.position,intensity);
+   if(intensity>0)lights.add(v,matrix,camera.position,intensity);
    if(distance>=5500||size<=.25)continue;
    const opacity=p.fade*(1-smooth(distance,4900,5500))*smooth(size,.25,.5);
    // Complementary screen-door intervals keep both LODs from adding brightness.

@@ -27,6 +27,7 @@ export const hudson=mapped(()=>import('../history/nyc-city.js').then(m=>m.loadHi
   historicalEffects:true,
 });
 export const lax=mapped(()=>import('./lax-city-world.js').then(m=>m.loadLaxCity),'lax',{
+  fixedNight:true,nightWaterScale:.27,nightWaterGlow:0x091829,vehicleVisibilityFactor:.88,
   buildings:'all',water:'all',waterColor:'#446c82',
 });
 export const shuangliu=mapped(()=>import('./shuangliu-city-world.js').then(m=>m.loadShuangliuCity),'shuangliu',{

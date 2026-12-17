@@ -1,3 +1,4 @@
+import {prepareQf32Damage} from '../history/qf32/damage-visual.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -43,11 +44,14 @@ export function createAircraftVisual({THREE,scene,appearance,paint=null}){
   for(const mesh of meshes){if(!mesh.geometry)continue;mesh.geometry.computeBoundingBox();const center=mesh.geometry.boundingBox.getCenter(new THREE.Vector3()).applyMatrix4(mesh.matrixWorld);carrier.worldToLocal(center);let index=0;wheel.spinAxles.forEach((a,i)=>{if(Math.hypot(a.y-center.y,a.z-center.z)<Math.hypot(wheel.spinAxles[index].y-center.y,wheel.spinAxles[index].z-center.z))index=i;});pivots[index].attach(mesh);}
  }
  scene.updateMatrixWorld(true);
+ const damage=identity.livery==='qantas-vh-oqa-2010'?prepareQf32Damage(named):null;
+ damage?.isolated.forEach(m=>{sourceGeometries.add(m.geometry);materials.add(m.material);});
  // Only the selected static variant enters the shared airframe batch.
  const jointNames=new Set([...rigNodeNames(definition),...spinNames].flatMap(name=>[name,name.replaceAll(' ','_')]));
  const airframe=named.get('Airframe')||scene,animated=new Set([...named.values()].filter(o=>jointNames.has(o.name))),batches=new Map();
+ if(damage)animated.add(damage.vanes);
  scene.traverse(o=>{
-  if(!o.isMesh||Array.isArray(o.material))return;
+  if(!o.isMesh||damage?.isolated.has(o)||Array.isArray(o.material))return;
   let owner=o;while(owner&&!animated.has(owner)&&owner!==airframe)owner=owner.parent;owner??=airframe;
   const key=owner.uuid+':'+o.material.uuid+':'+attributeLayout(o.geometry);if(!batches.has(key))batches.set(key,{owner,material:o.material,meshes:[]});batches.get(key).meshes.push(o);
  });
@@ -60,7 +64,7 @@ export function createAircraftVisual({THREE,scene,appearance,paint=null}){
  group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
  const get=name=>named.get(name)||named.get(name.replaceAll(' ','_')),rig=createAircraftRig(get,definition);
  let currentSummary={};
- function update(s,dt=0){currentSummary=rig.update(s,dt);const damagedGlass=get('Sichuan_right_windshield');if(damagedGlass)damagedGlass.visible=!s.sichuan?.broken;group.updateMatrixWorld(true);}
+ function update(s,dt=0){damage?.show(!!s.qf32?.triggered);currentSummary=rig.update(s,dt);const damagedGlass=get('Sichuan_right_windshield');if(damagedGlass)damagedGlass.visible=!s.sichuan?.broken;group.updateMatrixWorld(true);}
  function stats(){let triangles=0,draws=0;const box=new THREE.Box3();scene.traverseVisible(o=>{if(o.isMesh){triangles+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;draws++;box.expandByObject(o);}});return{appearance:{...identity},...(get('Sichuan_right_windshield')?{damage:{rightWindshieldMissing:!get('Sichuan_right_windshield').visible}}:{}),texture:paint?{width:paint.image?.width,height:paint.image?.height,compressed:!!paint.isCompressedTexture,mipLevels:paint.mipmaps?.length,gpuBytes:paint.mipmaps?.reduce((n,m)=>n+(m.data?.byteLength||0),0)}:null,triangles,draws,materials:materials.size,bounds:{min:box.min.toArray(),max:box.max.toArray()},joints:[...animated].map(o=>o.name),...currentSummary};}
  let released=false;
  function dispose(){if(released)return;released=true;sourceGeometries.forEach(g=>g.dispose());const textures=new Set();if(paint)textures.add(paint);materials.forEach(m=>{for(const value of Object.values(m))if(value?.isTexture)textures.add(value);m.dispose();});textures.forEach(t=>t.dispose());group.removeFromParent();}

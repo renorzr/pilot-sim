@@ -347,7 +347,7 @@ html[lang=en] .help-panel{max-height:86%;overflow-y:auto}
 .history-coming-soon{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;flex:1;min-height:200px;padding:3cqw;background:radial-gradient(ellipse at 85% 10%,#34536a55,transparent 70%);border:1px solid #66879a40;border-radius:8px}
 .history-coming-soon>span{font:12px Consolas,monospace;letter-spacing:.15em;color:#d7bc82}.history-coming-soon h2{font-size:32px;margin:16px 0}.history-coming-soon p{font-size:16px;line-height:1.8;color:#aec3d1;margin:3px 0}.history-coming-soon button{font-size:15px;margin-top:24px}
 .map-attribution{font-size:11px;line-height:1.6;color:#9fb6c5;margin:8px 0 0;flex-shrink:0}.map-attribution a{color:inherit;text-decoration:underline;text-underline-offset:2px}
-.airport-attribution{position:absolute;z-index:5;right:2%;top:10.5%;font-size:10px;line-height:1.6;padding:2px 6px;border-radius:3px;background:#11212d99;color:#bed1db;text-decoration:none}
+.airport-attribution{position:absolute;z-index:5;right:2%;top:10.5%;font-size:10px;line-height:1.6;padding:2px 6px;border-radius:3px;color:#bed1db;text-shadow:0 1px 2px #11212d,0 0 1px #11212d;text-decoration:none}
 .airport-scope-note{font-size:12px;line-height:1.7;color:#c3ba9e;background:#73643c21;border-left:2px solid #b99b5d;padding:8px 10px}
 @media(max-width:600px){.stage-tabs{gap:6px;margin-bottom:14px}.stage-tabs button{padding:10px 8px;gap:5px}.stage-tabs button span{font-size:13px}.stage-tabs button small{font-size:8px;letter-spacing:0}.history-coming-soon{padding:24px 16px;min-height:300px}.history-coming-soon h2{font-size:27px}.history-coming-soon p{font-size:14px}.airport-attribution{font-size:7px;right:2%;top:11%;max-width:80%;text-align:right}.map-attribution{font-size:10px}.airport-scope-note{font-size:10px;padding:5px 7px}}
 
@@ -526,7 +526,7 @@ html[lang=en] .help-panel{max-height:86%;overflow-y:auto}
 /* Mission debrief is a separate presentation surface, independent of pilot view. */
 .result-active .scenery{inset:0}
 .result-active .language-switch{z-index:24;right:110px;top:16px}
-.result-active .airport-attribution{top:auto;left:auto;bottom:110px;width:max-content;max-width:94%;height:auto;white-space:normal;line-height:1.4}
+.result-active .airport-attribution{top:auto;left:auto;bottom:110px;width:max-content;max-width:50%;height:auto;white-space:normal;line-height:1.4;text-align:right}
 .replay-fade{position:absolute;inset:0;background:#000;z-index:10;pointer-events:none}
 .replay-utilities{position:absolute;right:16px;top:14px;z-index:24;display:flex;gap:8px}
 .result-active .level-result{left:2.4%;top:50%;transform:translateY(-50%);width:min(35cqw,530px);max-height:calc(100% - 160px);overflow:auto;z-index:25;box-shadow:0 12px 60px #0006;background:#11222ee8;backdrop-filter:blur(16px);padding:2cqw}
@@ -595,7 +595,7 @@ html[lang=en] .help-panel{max-height:86%;overflow-y:auto}
 
 .aural-ack{position:absolute;top:5.6rem;left:50%;transform:translateX(-50%);z-index:24;border:1px solid #e8af57;border-radius:6px;background:#251c12ed;color:#ffd68e;padding:.45rem .8rem;cursor:pointer;font:inherit;font-size:.75rem;}
 
-.result-active .radio-caption{right:2.5%;bottom:19%;width:45cqw;max-width:50%;background:#1023339c}.result-active .radio-caption p{font-size:clamp(11px,1cqw,16px)}
+.result-active .radio-caption{right:2.5%;bottom:max(19%,134px);width:45cqw;max-width:50%;background:#1023339c}.result-active .radio-caption p{font-size:clamp(11px,1cqw,16px)}
 
 .aural-ack.envelope-warning{border-color:#ff8276;color:#ffc1b7;background:#401b1bee;max-width:90vw;white-space:normal;}
 

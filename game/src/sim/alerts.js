@@ -1,3 +1,4 @@
+import {eventCatalog} from '../missions/event-catalog.js';
 // Aural acknowledgement never changes engine status or system capability.
 // Electronic cues are a game abstraction, not an aircraft-type ECAM trainer.
 export const ALERT_REPEAT_SECONDS=5.7;
@@ -17,10 +18,11 @@ export function updateFlightAlerts(s){
  else for(const e of failed)wanted.push({key:'engine-'+e.id,label:`ENG ${e.id+1} FAIL`,level:'caution',repeat:0});
  for(const e of s.airline?.eventPlan?.events||[]){
   if(e.status!=='active')continue;
-  if(e.type==='engine'){
-   const alert=wanted.find(v=>v.key==='engine-'+e.engine);
-   if(alert)alert.eventId=e.id;
-  }else wanted.push({key:'route-'+e.id,eventId:e.id,label:e.type==='gust'?'GUST':'A/THR FAIL',level:'caution',repeat:0});
+  const def=eventCatalog[e.type],level=def.level===3?'warning':'caution';
+  const key=e.type==='dual'?'dual-engine':e.type==='engine'?'engine-'+e.engine:'route-'+e.id;
+  const existing=wanted.find(v=>v.key===key);
+  if(existing)Object.assign(existing,{eventId:e.id,eventLevel:def.level,level});
+  else wanted.push({key,eventId:e.id,eventLevel:def.level,label:def.label,level,repeat:0});
  }
  if(s.cx780){
   const caution=(key,label)=>wanted.push({key,label,level:'caution',repeat:0});
@@ -41,10 +43,13 @@ export function updateFlightAlerts(s){
  // Persistent envelope violations re-arm after a short acknowledgement. A
  // system-failure acknowledgement retains the established one-shot semantics.
  for(const v of a.items)if(v.acknowledged&&v.rearm&&s.time-v.acknowledgedAt>=v.rearm){v.acknowledged=false;v.started=s.time;v.id=++a.sequence;a.revision++;}
+ if(a.items.length>1)a.items.sort((x,y)=>Number(y.level==='warning')-Number(x.level==='warning')||(y.eventLevel||0)-(x.eventLevel||0));
  return a;
 }
 export function acknowledgeAlerts(s){
- const pending=s.alerts?.items.filter(v=>!v.acknowledged)||[];
+ const alerts=s.alerts?.items.filter(v=>!v.acknowledged)||[];
+ const first=alerts.find(v=>v.eventId);
+ const pending=alerts.filter(v=>!v.eventId||v===first);
  for(const v of pending){v.acknowledged=true;v.acknowledgedAt=s.time;}
  const plan=s.airline?.eventPlan;
  for(const e of plan?.events||[])if(pending.some(v=>v.eventId===e.id)){

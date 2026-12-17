@@ -1,3 +1,4 @@
+import routeSignals from './route-signals.json' with {type:'json'};
 import {cx780Clip,cx780ClipUrl} from '../history/cx780/media.js';
 import hongkongRadio from './hongkong-radio.json' with {type:'json'};
 import {af447Clip,af447ClipUrl} from '../history/af447/media.js';
@@ -18,7 +19,16 @@ import {siteUrl} from '../urls.js';
 import {chooseRadioVoices,radioVoiceFor,voiceClip} from './pilot-voices.js';
 import {historicalClip,historicalClipUrl} from '../history/media.js';
 import {radioPhrasePlan} from './phrases.js';
+// Training scripts name a particular engine, flap detent and runway.
+// Route declarations use the cast's recorded signal and full callsign.
+const routeCalls={
+ 'route-mayday':{signal:'MAYDAY, MAYDAY, MAYDAY',reply:'distress-stall'},
+ 'route-pan':{signal:'PAN PAN, PAN PAN, PAN PAN',reply:'flaps'},
+};
+const signalClip=(id,language,voice)=>routeSignals[language==='en'?'en':voice]?.[id];
 const dialogue=(s,key)=>{
+ const call=routeCalls[key];
+ if(call)return {lines:[['pilot',call.signal+'. 塔台，云际三二零。'],script[call.reply][1]],clips:[key,call.reply+'-1']};
  const airport=airportOf(s),runway=airport.runway.id.replace(/^(\d)([LRC]?)$/,'0$1$2'),dynamic=(airport.baseAirportId||airport.sceneryFamily==='hongkong')&&!s.historical&&!s.qf32&&!s.sichuan?(runwayRadio.scripts[runway]||hongkongRadio.scripts[runway]):null;if(dynamic?.zh[key])return{lines:dynamic.zh[key],prefix:`rwy-${runway.toLowerCase()}-`};
  if(airport.sceneryFamily==='hongkong'&&key==='preparation')return{lines:hongkongRadio.preparation.zh.preparation,prefix:'hongkong-'};
  if(s.airline&&RADIO_PACKS.airline.zh[key])return{lines:RADIO_PACKS.airline.zh[key],prefix:'airline-'};
@@ -34,6 +44,7 @@ export function createRadio({airportId,destinationId,towerVoices={},destinationT
  return{language:'zh',...pair,towerVoices:controllers,fired:{},pending:[],active:null,readyAt:0,sequence:0,history:[],emergency:null,monitor:createEmergencyMonitor()};
 }
 export const radioClipDuration=(id,language,voice=null)=>{
+ const signal=signalClip(id,language,voice);if(signal)return signal.duration+.2;
  if(id.startsWith('cx780-'))return(cx780Clip(id,language)?.duration??5)+.2;
  if(id.startsWith('af447-'))return(af447Clip(id,language)?.duration??5)+.2;
  if(id.startsWith('sichuan-'))return(sichuanClip(id,language)?.duration??5)+.2;
@@ -56,7 +67,7 @@ function enqueue(s,key,priority=0,ttl=60){
   r.pending=r.pending.filter(line=>(line.priority||0)>priority);r.active=null;r.readyAt=s.time+(priority>=3?2.6:priority===2?1.5:.35);
  }
  const custom=dialogue(s,key);
- const lines=custom.lines.map(([role,text],i)=>({clip:`${custom.prefix}${key}-${i}`,event:key,role,text,speakerVoice:radioVoiceFor(r,role),priority,emergency:emergencyLevels[key]||null,expires:s.time+ttl}));
+ const lines=custom.lines.map(([role,text],i)=>({clip:custom.clips?.[i]??`${custom.prefix}${key}-${i}`,event:key,role,text,speakerVoice:radioVoiceFor(r,role),priority,emergency:emergencyLevels[key]||null,expires:s.time+ttl}));
  r.pending.push(...lines);r.pending.sort((a,b)=>(b.priority||0)-(a.priority||0));return true;
 }
 export function queueRadio(s,key,priority=false){
@@ -64,7 +75,7 @@ export function queueRadio(s,key,priority=false){
  const severity=emergencyLevels[key];
  if(key==='engine-stable'&&r.emergency?.event!=='engine')return false;
  if(severity==='distress'&&r.emergency?.level==='distress'&&key.startsWith('distress-'))return false;
- if(severity==='urgency'&&r.emergency?.level==='distress'&&key!=='engine-stable')return false;
+ if(severity==='urgency'&&r.emergency?.level==='distress'&&key!=='engine-stable'&&!(key==='route-pan'&&r.emergency.event==='route-mayday'))return false;
  if(key==='distress-cancel'&&!['distress-wind','distress-terrain','distress-stall'].includes(r.emergency?.event))return false;
  r.fired[key]=true;
  const rank=key==='distress-cancel'?4:Math.max(emergencyPriority(key),priority?2:0);
@@ -113,6 +124,7 @@ export function calloutClip(text=''){
 let speechVersion=0;for(const char of JSON.stringify(script)+JSON.stringify(durations))speechVersion=(Math.imul(speechVersion,31)+char.charCodeAt(0))>>>0;
 let englishSpeechVersion=0;for(const char of JSON.stringify(englishScript)+JSON.stringify(englishDurations))englishSpeechVersion=(Math.imul(englishSpeechVersion,31)+char.charCodeAt(0))>>>0;
 export const clipUrl=(id,language='zh',voice=null,variant='radio')=>{
+ const signal=signalClip(id,language,voice);if(signal)return siteUrl('assets/route-alerts/'+signal.file+'?v='+signal.sha256.slice(0,16));
  if(id.startsWith('cx780-'))return cx780ClipUrl(id,language);
  if(id.startsWith('af447-'))return af447ClipUrl(id,language);
  if(id.startsWith('sichuan-'))return sichuanClipUrl(id,language);

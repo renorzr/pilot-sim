@@ -58,6 +58,20 @@ clearing the runway. The crew handles shutdown; the flight ends on stand. AP1 is
 optional. Routes are simplified game procedures rather than operational charts.
 [Continuous flight and current scenery limitations](docs/CONTINUOUS-FLIGHT.md).
 
+Random events are on by default. Turn them off before the route briefing.
+Each flight independently draws up to one event per level (65%, 20%, 5%).
+Events can overlap during climb or final approach. Press C to acknowledge
+each alert. The procedure panel keeps active instructions visible. Level 1
+disconnects allow re-engagement. Level 2 failures require manual control.
+Go-arounds and checkpoint retries retain the flight plan and event draws.
+
+During an active level 2 or 3 event, the procedure panel offers a return or
+diversion when altitude and remaining power allow. On final, go around and
+climb first. The game models no fuel range and considers the origin and nearest
+compatible alternate within 180 km. Returns, diversions, jammed-flap emergency
+landings and unpowered forced landings require a safe touchdown and stop on
+the runway. They are recorded separately without credit for the original route.
+
 Airline Operations also monitors sustained route deviations: beyond4 km for120 simulation seconds,8 km for45 seconds, or12 km for15 seconds fails the flight. The ATC panel shows distance and remaining time; normal fly-by turns have a grace period and terrain avoidance takes priority.
 
 Airport showcases play in both cockpit and exterior views. Standalone airport

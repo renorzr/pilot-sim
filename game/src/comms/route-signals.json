@@ -1,0 +1,74 @@
+{
+  "e": {
+    "route-mayday": {
+      "file": "e-route-mayday.mp3",
+      "sha256": "3433f99550880149692d85eaef174502af2c28b473f7353751f1d8f4a84c9200",
+      "duration": 3.096
+    },
+    "route-pan": {
+      "file": "e-route-pan.mp3",
+      "sha256": "bd8668ac9a28aab38a671c75e8cb112f508940e4d376e91146e990e8cb614c1f",
+      "duration": 3.552
+    }
+  },
+  "g": {
+    "route-mayday": {
+      "file": "g-route-mayday.mp3",
+      "sha256": "ed30e4bf4fdd9caa415248600ce96789e63c670d9a67123ca20698f7371c73b6",
+      "duration": 3.456
+    },
+    "route-pan": {
+      "file": "g-route-pan.mp3",
+      "sha256": "1953e87ffc76fb4b3696a1ef2e7b38ec77adbcd166f5e5038de0204ff241b7ae",
+      "duration": 3.72
+    }
+  },
+  "h": {
+    "route-mayday": {
+      "file": "h-route-mayday.mp3",
+      "sha256": "f01cb3877bbcefa0f538c37a924e09eec5a56a4c77c1ce133f1abdcd6b6ca287",
+      "duration": 3.216
+    },
+    "route-pan": {
+      "file": "h-route-pan.mp3",
+      "sha256": "f6c9c06007aa3d3b04fb2e36d0375599a7c5f93eceefb1436898470698c40d77",
+      "duration": 3.528
+    }
+  },
+  "j": {
+    "route-mayday": {
+      "file": "j-route-mayday.mp3",
+      "sha256": "724b1e45d3b904143c3a08ec874259c8483b4f5913b2a45d72538e0bff0a4757",
+      "duration": 3.312
+    },
+    "route-pan": {
+      "file": "j-route-pan.mp3",
+      "sha256": "56996ee249411a13e9ca5ddf325977aa363b6e50db18ad6675cad8555d032008",
+      "duration": 4.008
+    }
+  },
+  "xiaoxiao": {
+    "route-mayday": {
+      "file": "xiaoxiao-route-mayday.mp3",
+      "sha256": "ab524ebc73ef638241c806fb678ddd3f3d575e0251937b727625ff13cd47b8af",
+      "duration": 2.736
+    },
+    "route-pan": {
+      "file": "xiaoxiao-route-pan.mp3",
+      "sha256": "163c5550a785fe0481180d570c83a6d3467140e0374b596684bd225315a6a530",
+      "duration": 2.928
+    }
+  },
+  "en": {
+    "route-mayday": {
+      "file": "en-route-mayday.mp3",
+      "sha256": "27327c0dceb312e0a502ee038fb9a102673cf303f9245814a34453187c850c28",
+      "duration": 3.6
+    },
+    "route-pan": {
+      "file": "en-route-pan.mp3",
+      "sha256": "d0267cd1b3ac67ad68f337e47ab9309dc7807e2c15dc0b7491c06db720f904a8",
+      "duration": 4.008
+    }
+  }
+}

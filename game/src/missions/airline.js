@@ -29,7 +29,7 @@ export function cruiseConditions(s,{allowFaults=false}={}){
  const onRoute=n?.kind==='departure'&&n.index===last&&ordered&&t?.mode==='NAV'&&!n.transition&&n.runtime?.captureSeconds>=2&&Math.abs(wrap(s.airData.groundTrack-t.tangent))<15*RAD&&Math.abs(t?.cross??Infinity)<300;
  return !!s.airline&&!s.result&&!n?.restrictionMissed&&s.airborne&&!s.landed&&!s.goAround&&s.ground?.heldShort&&s.ground.lineupComplete&&s.ground.takeoffCleared&&onRoute&&h>=n.altitude-30&&h<=n.altitude+300&&Math.abs(s.verticalSpeed)<=1.5&&Math.abs(s.roll)<10*RAD&&s.speed*KT>=minimum&&s.speed*KT<=maximum&&s.gearPosition<.02&&s.flapPosition<=1.05&&!s.terrain.level&&!s.stallWarning.active&&(allowFaults||s.engines.every(e=>e.status==='running'&&e.health>.5));
 }
-export const canSkipCruise=s=>!!s.airline&&!s.airline.arrivalReached&&!s.airline.cruiseSkipped&&['cruise-ready','enroute','enroute-descent'].includes(s.airline.phase)&&s.airline.stableSeconds>=3&&cruiseConditions(s);
+export const canSkipCruise=s=>!!s.airline&&!s.airline.diversion&&!s.airDataSensors&&!s.airline.arrivalReached&&!s.airline.cruiseSkipped&&['cruise-ready','enroute','enroute-descent'].includes(s.airline.phase)&&s.airline.stableSeconds>=3&&cruiseConditions(s);
 // Compatibility export: waypoint capture never elects a flight skip.
 export const canAutoSkipCruise=()=>false;
 function beginArrival(s,checkpoint){
@@ -87,7 +87,7 @@ export function updateAirline(s,dt,{checkpoint}){
   if(a.phase==='climb'&&a.stableSeconds>=3){a.phase='cruise-ready';queueRadio(s,'cruise-ready');checkpoint(s,'离场稳定 · 可继续飞行或跳过剩余航程');}
  }
  if(['enroute','enroute-descent'].includes(a.phase))a.stableSeconds=cruiseConditions(s)?a.stableSeconds+dt:0;
- if(s.result?.success){
+ if(s.result?.success&&!s.result.disposition){
   const valid=(a.arrivalReached||a.cruiseSkipped)&&a.departureEvidence?.heldShort&&a.departureEvidence?.lineupComplete&&a.departureEvidence?.takeoffCleared&&s.airportId===a.destination&&s.landed&&preparedAtTouchdown(s)&&s.gates.length===2&&s.gates.every(g=>g.passed&&!g.preset)&&a.landingEvidence?.valid&&s.ground?.arrival&&s.ground.stage==='parked';
   s.result.levelCleared=!!valid&&!s.mission.practice;
   if(valid){a.phase='complete';s.result.title='航班执飞完成';s.result.detail='已完成始发离场、航路转向、目的机场进近与着陆，并停靠分配机位。';}

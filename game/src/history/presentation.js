@@ -7,6 +7,8 @@ import {createRescueMedia,advanceRescueMedia} from './rescue-media.js';
 import {advanceFlight} from '../flight.js';
 import {updateRadio} from '../comms/radio.js';
 import {queueHistoricalOpening,historicalOpeningSeconds} from './media.js';
+import {aircraftPoint} from '../replay/shot-geometry.js';
+import {breach} from './qf32/damage-visual.js';
 function visualCopy(s){const{checkpoint,...state}=s;return structuredClone(state);}
 export const HISTORICAL_STRIKE_HOLD_SECONDS=2;
 export function historicalPresentationView(p){if(!p?.active)return null;return p.kind==='sichuan-intro'&&p.elapsed>=(p.cockpitAt??4)?'cockpit':'exterior';}
@@ -55,7 +57,12 @@ export function advanceHistoricalPresentation(p,dt,playing=true,{media,flight,on
 }
 export const historicalPresentationVisual=p=>p?.active&&(p.kind?.startsWith('history-')||p.kind==='qf32-intro'||p.kind==='sichuan-intro')?p.visual:null;
 export function historicalCamera(s,{kind,elapsed,duration}){
- const u=clamp(elapsed/duration,0,1),ease=u*u*(3-2*u),intro=['history-intro','qf32-intro','sichuan-intro'].includes(kind),angle=(intro?.9:.65)+ease*(intro?.7:.45),radius=kind==='qf32-intro'?160:intro?100:95;
+ if(kind==='qf32-intro'){
+  // Stay forward of the outboard nacelle and below the wing, even on skip.
+  const {x,y,z}=breach;
+  return {position:aircraftPoint(s,[x-21,y-2,z-9]),target:aircraftPoint(s,[x,y,z]),fov:26};
+ }
+ const u=clamp(elapsed/duration,0,1),ease=u*u*(3-2*u),intro=['history-intro','sichuan-intro'].includes(kind),angle=(intro?.9:.65)+ease*(intro?.7:.45),radius=intro?100:95;
  const yaw=-s.yaw+angle,position=[s.x+Math.sin(yaw)*radius,s.y+(intro?32:18)+Math.sin(u*Math.PI)*8,s.z+Math.cos(yaw)*radius];
  return{position,target:[s.x,s.y+(intro?1:2),s.z],fov:intro?42:45};
 }

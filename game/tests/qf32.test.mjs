@@ -7,6 +7,8 @@ import{qf32Clip,qf32Cast,qf32MediaReady}from'../src/history/qf32/media.js';
 import{setRadioLanguage}from'../src/comms/radio.js';
 import{availableThrust}from'../src/sim/engines.js';
 import{createAirportPresentation,advanceAirportPresentation}from'../src/views/airport-presentation.js';
+import{historicalCamera,skipHistoricalPrelude}from'../src/history/presentation.js';
+import{FlightCameraRig}from'../src/views/camera-rig.js';
 import{FlightRecording}from'../src/replay/flight-recording.js';
 import{normalizeHistoricalProgress,recordHistoricalResult}from'../src/history/progress.js';
 import{qf32FailureWave}from'../src/audio/qf32-failure.js';
@@ -76,6 +78,50 @@ import {createAircraftVisual} from '../src/aircraft/visual.js';
 import {createQf32Effects} from '../src/history/qf32/effects.js';
 import {breach} from '../src/history/qf32/damage-visual.js';
 
+test('QF32 intro holds the breach in frame through onset and an early skip',()=>{
+ for(const skip of [false,true]){
+  const s=start(),p=createAirportPresentation(s),camera=new THREE.PerspectiveCamera(43,4/3,.7,30000);
+  const rig=new FlightCameraRig(camera,{heightAt:()=>0});
+  const strike=skip?3:15,strikeStep=strike*100;
+  const scene=new THREE.Scene(),fx=createQf32Effects(scene);
+  let launch;
+  for(let i=0;i<strikeStep+200;i++){
+   assert(p.active);
+   if(skip&&i===strikeStep){
+    const before=historicalCamera(s,p);
+    assert(skipHistoricalPrelude(p));
+    assert.deepEqual(historicalCamera(s,p),before);
+   }
+   if(i>=strikeStep-1){
+    rig.update(s,{mode:'exterior'},.01,{history:p});
+    camera.updateMatrixWorld();
+    const impact=new THREE.Vector3().copy(breach).applyEuler(new THREE.Euler(s.pitch,-s.yaw,-s.roll,'YXZ')).add(s);
+    const screen=impact.project(camera);
+    assert(Math.abs(screen.x)<.15&&Math.abs(screen.y)<.15&&Math.abs(screen.z)<1);
+    if(i===strikeStep+20){
+     fx.update(s);
+     const [,...shards]=scene.children[0].children;
+     assert(shards.length>0);
+     for(const shard of shards){
+      const pt=shard.position.clone().project(camera);
+      assert(shard.visible&&Math.abs(pt.x)<1&&Math.abs(pt.y)<1&&Math.abs(pt.z)<1);
+     }
+    }
+   }
+   advanceAirportPresentation(p,.01,true);
+   if(i<strikeStep-1)assert(!p.struck);
+   if(i>=strikeStep){
+    assert(p.struck);
+    launch??=s.qf32.launch;
+    assert.equal(s.qf32.launch,launch);
+   }
+  }
+  fx.dispose();
+  assert(!p.active);
+  assert(Math.abs(launch.time-strike)<.011);
+ }
+});
+
 test('QF32 shell cut exposes the core and survives checkpoint, approach and restart',async()=>{
  const data=await readFile(new URL('../../public/assets/aircraft/skyline-380-uv1.glb',import.meta.url));
  async function build(appearance){
@@ -89,6 +135,13 @@ test('QF32 shell cut exposes the core and survives checkpoint, approach and rest
   model.update(state);
   for(const n of ['Nacelle_outer_2','Reverser_cowl_2','Swept_main_wing_L'])assert.equal(get(n).visible,!on);
   assert.equal(core.visible,on);assert.equal(hole.visible,on);
+  const pose=historicalCamera({x:0,y:0,z:0},{kind:'qf32-intro'});
+  const eye=new THREE.Vector3(...pose.position),visible=[];
+  model.group.traverseVisible(o=>{if(o.isMesh)visible.push(o);});
+  const sight=new THREE.Raycaster(eye,new THREE.Vector3().copy(breach).sub(eye).normalize());
+  const [first]=sight.intersectObjects(visible,false);
+  assert(eye.x<breach.x&&eye.z<breach.z);
+  assert(on ? first.object.parent===core : first.object===get('Nacelle_outer_2'),first.object.name);
   if(!on)return;
   const hits=ray.intersectObject(core);
   assert(hits.length&&hits[0].point.x>breach.x+.35&&hits[0].point.x<-14);

@@ -9,8 +9,8 @@ export function routeProfile(origin,destination,distanceKm,departure){
  const short=distanceKm<=180,initialMSL=departure.altitude+airportOf(origin).elevationM*FT;
  return{kind:short?'terminal':'enroute',short,cruiseMSL:short?initialMSL:Math.max(33000,initialMSL),handoffRadius:65000};
 }
-export function startContinuousRoute(s,arrival){
- const a=s.airline,ap=airportOf(s),geo=ap.unproject(s.x,s.z),to=airportOf(a.destination),entry=to.unproject(arrival.entry.x,arrival.entry.z),distance=geoDistance(geo,entry);
+export function startContinuousRoute(s,arrival,position){
+ const a=s.airline,ap=airportOf(s),geo=position??ap.unproject(s.x,s.z),to=airportOf(a.destination),entry=to.unproject(arrival.entry.x,arrival.entry.z),distance=geoDistance(geo,entry);
  preserveDeparture(s);a.continuousStartedAt=s.time;
  a.arrivalAltitudeMSL=arrival.altitude+to.elevationM*FT;
  a.navigation={kind:'enroute',index:0,origin:{x:s.x,z:s.z},geoOrigin:geo,geoTarget:entry,geo:{...geo},distance,travelled:0,remaining:distance,crossTrack:0,complete:false,altitude:s.selectedAltitude,points:[{x:s.x,z:s.z,name:'航路飞行',alt:s.selectedAltitude}],course:geoBearing(geo,entry),elevationFt:ap.elevationM*FT};

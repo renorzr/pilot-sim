@@ -1,8 +1,21 @@
+import {emergencyOptions,redirectFlight} from './missions/airline-emergency.js';
+import {eventHint} from './missions/event-catalog.js';
+import {indicatedAirspeed} from './sim/air-data-sensors.js';
 import {airportOf,runwayOf} from './airports/registry.js';
 import {canSkipCruise,cruiseConditions} from './missions/airline.js';
-import {selectArrivalClearance,KT} from './flight.js';
+import {saveCheckpoint,selectArrivalClearance,KT} from './flight.js';
 import {airlineTarget,airportAltitude,departureConstraintText} from './missions/airline-navigation.js';
 import {airlineSpeedRange} from './missions/aircraft-selection.js';
+export function RouteActions({state:s,onAction}){
+ if(!s.airline)return null;
+ return <>
+  {s.airline.diversion&&<p className="ground-hint">{s.airline.diversion.kind==='return'?'返航':'备降'} · {airportOf(s.airline.destination).iata} RWY {runwayOf(s.airline.destination).id}</p>}
+  {s.airline.eventPlan?.events.filter(e=>e.status==='active').map(e=><p className="ground-hint" key={e.id}>{eventHint(e.type)}</p>)}
+  {emergencyOptions(s).map(({kind,airport})=><button key={kind} className="checklist-button" onClick={()=>onAction(f=>{
+   if(redirectFlight(f,airport.id))saveCheckpoint(f,kind==='return'?'返航':'备降');
+  })}>{kind==='return'?'返航':'备降'} · {airport.iata} RWY {airport.runway.id}</button>)}
+ </>;
+}
 export function ArrivalClearance({state:s,onAction}){
  const c=s.airline?.approachClearance;
  if(!c||s.goAround||s.landed||s.route?.active||!['arrival','approach'].includes(s.airline.phase))return null;
@@ -29,7 +42,8 @@ export function FlightJourneyPanel({state:s,onAction,onSkipCruise}){
  ];
  return <aside className="procedure-panel journey-panel" aria-label="航班进度">
   <div className="procedure-heading"><span>{airportOf(a.origin).iata} → {to.iata} · {s.aircraft.model.toUpperCase()}</span><b>{arrival?'到港引导':enroute?(a.profile.short?'同城转场':a.phase==='enroute-descent'?'到港下降':'航路飞行'):'离场爬升'}</b></div>
-  <p className="journey-destination">{to.name}</p><div className="ground-data"><span>MSL <b>{Math.round(airportAltitude(s))}</b> ft</span><span>SPD <b>{Math.round(s.speed*KT)}</b> kt</span></div>
+  <RouteActions state={s} onAction={onAction}/>
+  <p className="journey-destination">{to.name}</p><div className="ground-data"><span>MSL <b>{Math.round(airportAltitude(s))}</b> ft</span><span>SPD <b>{Math.round(indicatedAirspeed(s)*KT)}</b> kt</span></div>
   {n.procedure&&<p className="ground-hint">{n.procedure.name}</p>}
   <p className="ground-hint">{target?.mode==='HDG'?'HDG · 保持许可航向':target?.mode==='INTERCEPT'?'INTERCEPT · 模拟雷达引导，截获后沿航路飞行':'NAV · 航迹已建立'}{n.transition?' · 转弯过渡':''}</p>
   {s.lateralControl?.windFeasible===false&&<p className="ground-hint">当前侧风超过可用空速 · 无法建立指定航迹</p>}
@@ -43,6 +57,6 @@ export function FlightJourneyPanel({state:s,onAction,onSkipCruise}){
   <p className="ground-keys">G 收轮 · ⇧F 收襟翼 · L 选择 CL<br/>按 ND / FD 执行离场 · A 可选辅助</p>
   <p className="ground-hint">{n.endPassed?'离场段已完成 · 继续飞往目的机场':'初始离场稳定后可继续飞行或跳过'}</p></>}
   <button className="checklist-button skip-cruise" disabled={!ready} onClick={onSkipCruise}>跳过剩余航程</button></>}
-  <p className="journey-note">{enroute?`距到港入口约 ${Math.round(n.remaining/1000)} km`:`机场间距离约 ${Math.round(a.distanceKm)} km`}</p>
+  {!a.diversion&&<p className="journey-note">{enroute?`距到港入口约 ${Math.round(n.remaining/1000)} km`:`机场间距离约 ${Math.round(a.distanceKm)} km`}</p>}
  </aside>;
 }

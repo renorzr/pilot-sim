@@ -1,3 +1,4 @@
+import {emergencyLanding} from './missions/airline-emergency.js';
 import {readRecordedFrame} from './sim/recorded-frame.js';
 import {prepareCruiseCut} from './missions/arrival-state.js';
 import {approachDeviations,approachDeviationWarning,monitorApproach,ordinaryFinal,resetApproachMonitor} from './missions/approach-monitor.js';
@@ -190,6 +191,7 @@ export function toggleGear(s){
   if(holdConfiguration(s)){message(s,'切变中保持当前构型，脱离后再调整起落架');return false;}
   if(s.gear&&!s.airborne){message(s,'地面保持起落架放下');return false;}
   if(!s.gear&&s.speed*KT>aircraftDefinition(s).gear.extensionLimitKt){message(s,'先减速至 250 kt 以下再放起落架');return false;}
+  if(s.systems.gearFailure&&!s.gear&&s.mission?.goAroundCount>s.systems.gearFailedAttempt)s.systems.alternateGear=true;
   s.gear=!s.gear;message(s,s.gear?'起落架放下中 · 等待三绿灯':'起落架收起中');return true;
 }
 export function selectArrivalClearance(s,type){
@@ -294,8 +296,8 @@ export function confirmChecklist(s){
  if(s.qf32){s.landingChecklistConfirmed=s.gearPosition>.98&&s.flapPosition>=Math.min(3,s.qf32.damage.flapMax)-.05&&s.spoilersArmed;return s.landingChecklistConfirmed;}
   const missing=[];
   if(s.gearPosition<.98)missing.push('起落架');
-  if(Math.abs(s.flapPosition-s.landingConfig)>.05)missing.push('襟翼');
-  if(!s.spoilersArmed)missing.push('扰流板预位');if(s.autoBrake==='OFF')missing.push('自动刹车');
+  if(Math.abs(s.flapPosition-s.landingConfig)>.05&&!(s.airline&&s.systems.flapsJammed))missing.push('襟翼');
+  if(!s.spoilersArmed)missing.push('扰流板预位');if(s.autoBrake==='OFF'&&!s.systems.autoBrakeUnavailable)missing.push('自动刹车');
   if(missing.length){message(s,`检查未完成：${missing.join('、')}`);return false;}
   s.landingChecklistConfirmed=true;emit(s,'着陆检查完成','Landing checklist complete');return true;
 }
@@ -424,7 +426,7 @@ function advanceFlightStep(s,input,dt,options){
   }
   if(!groundActive(s)&&!s.airborne&&s.airData.groundSpeed>3&&Math.abs(s.x)>RUNWAY.width/2)fail(s,'滑出跑道','小幅操纵方向保持中心线，使用刹车减速。');
   if(!groundActive(s)&&!s.airborne&&s.z< -RUNWAY.length&&s.airData.groundSpeed>8)fail(s,'冲出跑道','及时收至 IDLE，确认扰流板、自动刹车或反推工作。');
-  if(s.landed&&!s.goAround&&!s.result&&!taxiInActive(s)){
+  if(s.landed&&!s.goAround&&!s.result&&!taxiInActive(s)&&!emergencyLanding(s)){
     if(s.airline?.arrivalReached||s.airline?.cruiseSkipped){if(initializeTaxiIn(s,scoreLanding(s)))groundCheckpoint(s,'着陆完成 · 手动脱离跑道');}
     else if(s.airData.groundSpeed<.6){s.velocity.x=s.velocity.z=0;refreshAirData(s);s.result={success:true,title:'平安落地',detail:s.gates.some(g=>!g.passed)?'已停稳。下次在稳定检查点前完成构型与速度调整。':'从进近、构型检查到接地停稳，你完成了整段飞行。',score:scoreLanding(s)};}
   }
@@ -474,25 +476,26 @@ export function getInstruction(s){
     if(s.landed){if(s.brake)return '触地复飞 · 松开空格 / 刹车按钮，保持跑道方向';if(s.speed*KT<aircraftDefinition(s).operations.rotationSpeedKt)return `触地复飞 · TOGA 加速，保持中线，${aircraftDefinition(s).operations.rotationSpeedKt} kt 后再抬轮`;return s.pitch>.19?'保持约 12° 姿态，等待离地 · 正爬升后再收轮':'触地复飞 · ↓ 后拉抬轮，离地正爬升后 G 收轮';}
     if(s.verticalSpeed<1)return 'TOGA · 后拉侧杆，跟随 SRS 爬升指引';
     if(s.gear)return '正爬升 · G 收起落架';
-    if(s.flaps>1)return 'Shift + F 逐档收襟翼，保持爬升';
+    if(s.flaps>1&&!s.systems.flapsJammed)return 'Shift + F 逐档收襟翼，保持爬升';
     if(thrustDetent(s)==='TOGA'&&radioAltitude(s)>s.goAroundStartAltitude+300)return '选择 CL 档 · A/THR 控速，继续爬升';
     if(s.touchAndGo?.active&&s.touchAndGo.coastalTurn)return s.airportId!=='training'?`触地复飞 · 按 FD 左转，继续爬升至 ${s.selectedAltitude} ft`:`触地复飞 · 按 FD 左转海侧，继续爬升至 ${s.selectedAltitude} ft`;
     return `保持复飞航向，继续爬升至 ${s.selectedAltitude} ft`;
   }
-  if(s.landed){if(s.throttle>aircraftDefinition(s).thrust.idleThreshold)return '接地 · 推力杆收到 IDLE';if(!s.spoilersDeployed)return 'B 预位扰流板 · 空格刹车';if(!s.reverse&&s.speed*KT>70)return 'V 开启反推，保持跑道中心';return s.speed*KT<70&&s.reverse?'低于 70 kt · V 收反推，继续制动':'保持中线，刹车至完全停稳';}
+  if(s.landed){if(s.throttle>aircraftDefinition(s).thrust.idleThreshold)return '接地 · 推力杆收到 IDLE';if(!s.spoilersDeployed)return 'B 预位扰流板 · 空格刹车';if(!s.reverse&&s.speed*KT>70&&s.engines.some(e=>e.status==='running'))return 'V 开启反推，保持跑道中心';return s.speed*KT<70&&s.reverse?'低于 70 kt · V 收反推，继续制动':'保持中线，刹车至完全停稳';}
   if(s.mode==='takeoff'){if(s.airborne)return s.gear?'正爬升 · G 收起落架':'松键回杆，保持爬升';return s.speed*KT<aircraftDefinition(s).operations.rotationSpeedKt?'推力杆 FLX / TOGA · 保持跑道中心':s.pitch>(aircraftDefinition(s).operations.rotationPitchRad??.19)?(aircraftDefinition(s).operations.rotationPitchRad?'松键保持当前姿态 · 等待离地':'松键保持约 12° 姿态 · 等待离地'):`达到起飞速度 · 按 ↓ 后拉至约 ${Math.round((aircraftDefinition(s).operations.rotationPitchRad??(12*RAD))/RAD)}°`;}
   const ra=radioAltitude(s),nm=s.z/NM;
   if(ra<30)return s.throttle>aircraftDefinition(s).thrust.idleThreshold?'轻按 ↓ 拉平 · 推力收到 IDLE':'保持拉平姿态，准备主轮接地';
   if(ra<200)return '手动操纵 · 跟随指引，30 英尺开始拉平';
+  if(s.airline&&!s.systems.ils.localizer)return 'ILS 已丢失 · 目视手飞对正；无法稳定时 T 复飞';
   if(!s.apprArmed)return 'I / APPR 预位进近 · 按指引截获 ILS';
   if(!s.locCaptured)return s.ilsCapture?.reason||'跟随横向指引，截获航向道';
   if(!s.gsCaptured&&s.glideDeviation>.14)return s.ilsCapture?.reason||'高于下滑道 · 延长航迹或复飞';
-  if(nm<8&&s.flaps<2)return 'F 放襟翼 CONF 2 · 自动推力按构型减速';
+  if(nm<8&&!s.systems.flapsJammed&&s.flaps<2)return 'F 放襟翼 CONF 2 · 自动推力按构型减速';
   if(nm<6&&!s.gear)return 'G 放下起落架 · 等待三绿灯';
-  if(nm<5&&s.flaps<3)return 'F 放襟翼 CONF 3';
-  if(nm<4&&s.flaps<s.landingConfig)return `F 放襟翼 CONF ${flapLabels(s)[s.landingConfig]}`;
+  if(nm<5&&!s.systems.flapsJammed&&s.flaps<3)return 'F 放襟翼 CONF 3';
+  if(nm<4&&!s.systems.flapsJammed&&s.flaps<s.landingConfig)return `F 放襟翼 CONF ${flapLabels(s)[s.landingConfig]}`;
   if(nm<4&&!s.spoilersArmed)return 'B 预位地面扰流板';
-  if(nm<4&&s.autoBrake==='OFF')return 'M 选择自动刹车 LOW / MED';
+  if(nm<4&&s.autoBrake==='OFF'&&!s.systems.autoBrakeUnavailable)return 'M 选择自动刹车 LOW / MED';
   if(nm<4&&!s.landingChecklistConfirmed)return '确认构型到位，完成着陆检查';
   return s.gsCaptured?'ILS 已建立 · 保持航迹与目标速度':'保持高度，从下方截获下滑道';
 }

@@ -29,7 +29,7 @@ export function prepareCruiseCut(s,preset,skipped){
  preset.autoThrust=preset.autoThrustActive=s.autoThrust&&s.systems.autoThrustAvailable;
  if(s.systems.flapsJammed||s.flightEnvelope?.flapJam!=null)preset.flapPosition=s.flapPosition;
  if(s.flightEnvelope?.gearJam!=null)preset.gearPosition=s.flightEnvelope.gearJam;
- Object.assign(preset.radio,{language:s.radio.language,history:structuredClone(s.radio.history)});
+ Object.assign(preset.radio,{language:s.radio.language,emergency:structuredClone(s.radio.emergency),monitor:structuredClone(s.radio.monitor),history:structuredClone(s.radio.history)});
  enterDestination(preset,airportOf(s),'skipped');
 }
 

@@ -6,7 +6,7 @@ export const createEngines=(initial=0,source)=>{
  const d=aircraftDefinition(source),p=d.propulsion;
  return d.engines.map(({id,side,maxThrustN})=>({id,side,status:'running',health:1,lever:null,command:initial,spool:initial,n1:p.idleN1+initial*p.n1Range,thrustN:0,maxThrustN}));
 };
-export const engineCapacity=(s,e,d=aircraftDefinition(s))=>e.status==='running'&&!e.irrecoverable?d.engines[e.id??0].maxThrustN*clamp(e.health,0,1)*Math.pow(s.airData.density/SEA_LEVEL_DENSITY,d.propulsion.densityExponent):0;
+export const engineCapacity=(s,e,d=aircraftDefinition(s))=>e.status==='running'&&!e.irrecoverable?d.engines[e.id??0].maxThrustN*clamp(e.health,0,1)*(s.systems?.thrustLimit??1)*Math.pow(s.airData.density/SEA_LEVEL_DENSITY,d.propulsion.densityExponent):0;
 export const availableThrust=(s,d=aircraftDefinition(s))=>s.engines.reduce((sum,e)=>sum+engineCapacity(s,e,d),0);
 const nominal=d=>d.engines.reduce((sum,e)=>sum+e.maxThrustN,0);
 // Group equal arms so the original twin's (left-right)*arm arithmetic is

@@ -1,5 +1,5 @@
 import {GameIcon} from './BrandMark.jsx';
-import {ArrivalClearance} from './FlightJourneyPanel.jsx';
+import {ArrivalClearance,RouteActions} from './FlightJourneyPanel.jsx';
 import {ilsStarts} from './missions/arrival.js';
 import {Cx780Briefing} from './history/cx780/Panel.jsx';
 import {Af447Briefing} from './history/af447/Panel.jsx';
@@ -89,6 +89,7 @@ export function ProcedurePanel({state:s,onAction,onRetry}){
   ]:checks;
   const stage=['intercept','configure','final','flare','rollout'].indexOf(s.phase)+1;
   return <aside className={`procedure-panel ${ra<500&&!ga&&!special?'compact':''}`} aria-label="飞行流程">
+    <RouteActions state={s} onAction={onAction}/>
     <div className="procedure-heading"><span>{level?`${String(level.order).padStart(2,'0')} · ${level.title}`:ga?'复飞程序':s.mode==='takeoff'?'起飞程序':`进近 ${Math.max(1,stage)} / 5`}</span><b>{PHASES[s.phase]}</b></div>
     <div className="procedure-data"><span>RWY {runwayOf(s).id}</span><span>{ga?'SRS / GA TRK':s.mode==='takeoff'?`目标 ${s.route?.targetAltitude||level?.targetAltitude||500} ft`:`VAPP ${s.vapp} kt`}</span></div>
     {level?.requiresLanding&&s.mission?.recovery&&<p className="recovery-note">复飞已记录 · 继续返场，着陆停稳后才能通关</p>}

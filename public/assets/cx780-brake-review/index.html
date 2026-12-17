@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CX780 · 主轮刹车温度回放</title>
+<style>
+*{box-sizing:border-box}
+body{background:#101819;color:#edf6f6;font:16px/1.6 system-ui,sans-serif;margin:0 auto;padding:3vw;max-width:1420px}
+header,nav,section,.stats{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,section{justify-content:space-between}
+small,footer,p{color:#acc0c2}
+small{letter-spacing:.13em}
+h1{margin:.25em 0 .6em;font-size:clamp(22px,3vw,36px);font-weight:600}
+nav{margin:12px 0}
+button,a{font:inherit;color:inherit}
+button{cursor:pointer;background:transparent;border:1px solid #527071;border-radius:7px;padding:8px 20px}
+button[aria-pressed=true]{background:#97ecdc;color:#0a2425;border-color:transparent}
+video{width:100%;display:block;background:#080d0d;aspect-ratio:3.2}
+.labels{display:grid;grid-template-columns:1fr 1fr;color:#b6d5d4;background:#1b292a;text-align:center;padding:7px;font-size:14px}
+section{padding:14px 0}
+.stats{font-variant-numeric:tabular-nums}
+.stats span{padding-right:14px}
+table{width:100%;table-layout:fixed;border-spacing:4px;font-variant-numeric:tabular-nums;text-align:center}
+th{font-weight:500;color:#bbcbcc}
+td{background:#203334;padding:.42em;border-radius:5px}
+.hot{background:#493523;color:#ffd2a0}
+.fire{background:#632821;color:#ffb7a8}
+p,footer{font-size:14px}
+footer{border-top:1px solid #3d5050;padding:16px 0}
+@media(max-width:580px){button{padding:6px 9px}nav{gap:6px}table{font-size:12px}td{padding:4px 0}.stats{font-size:13px}.labels{font-size:12px}}
+.seeks{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}
+.seeks img{width:100%;border-radius:5px;display:block;margin-bottom:6px}
+.seeks a{font-size:13px;text-decoration:none;color:#c0dcda}
+</style>
+<body>
+<small>CX780　 /　 A330-342　 /　 HONG KONG 07L</small>
+<header>
+<h1>主起落架 · 轮刹热效回放</h1>
+<nav aria-label="停稳结局">
+<button data-id="controlled">正常</button>
+<button data-id="hot">过热未起火</button>
+<button data-id="fire">局部起火</button>
+</nav>
+</header>
+<div class="labels"><span>右主轮近景 · 机头向右</span><span>整机外视</span></div>
+<video controls playsinline muted preload="auto"></video>
+<section><div class="stats"><strong id="phase"></strong><span id="speed"></span><span id="peak"></span></div>
+<a id="download">打开原视频 ↗</a></section>
+<table aria-label="各轮刹车温度，单位摄氏度">
+<thead><tr><th>°C</th><th>前轴外轮</th><th>前轴内轮</th><th>后轴内轮</th><th>后轴外轮</th></tr></thead>
+<tbody><tr><th>左主轮</th><td></td><td></td><td></td><td></td></tr>
+<tr><th>右主轮</th><td></td><td></td><td></td><td></td></tr></tbody>
+</table>
+<p id="result"></p>
+<footer>三段均取自游戏物理引擎按操纵输入积分的飞行记录。使用正式飞机模型、起落架和热效渲染器在 Chromium WebGL 内双机位重放，跑道为简化取证场景。滑跑部分加速采样，6.75 秒起按停稳快照展示。表中温度保留一位小数，按原值着色。橙色表示达到 420°C，红色表示达到 950°C。可拖动视频进度逐帧核对。</footer>
+<h3>回放拖动与阶段重试</h3>
+<p>以下为独立浏览器键鼠测试截图。此轮延迟反推 16 秒，停稳时八轮均达到起火温度。拖回接地再跳至停稳，两次停稳截图逐字节相同。按 K 重试后八轮恢复 25°C。点击可查看原图。</p>
+<div class="seeks">
+<a href="seek-1.png"><img src="seek-1.png" alt="停稳时两侧主轮烟火">停稳及返回停稳 · 962.6°C</a>
+<a href="seek-2.png"><img src="seek-2.png" alt="回到滑跑中段仅有热辉和轻烟">拖回滑跑中段 · 854.9°C</a>
+<a href="seek-3.png"><img src="seek-3.png" alt="接地瞬间无烟火">拖回接地 · 25°C</a>
+<a href="retry.png"><img src="retry.png" alt="重试无残留">重试进近 · 25°C</a>
+</div>
+<script type="module">
+const video=document.querySelector('video'),buttons=[...document.querySelectorAll('button')];
+const cells=[...document.querySelectorAll('td')];
+const notes={
+ controlled:'进近时距入口 7.2 km 关闭双发，滑翔受控停稳。全程最热轮低于过热阈值。',
+ hot:'接地后约 12 秒反推。停稳时八轮均过热，未达到起火温度。',
+ fire:'接地后约 15 秒反推。滑跑末段两侧部分轮位先后越过起火阈值。停稳时左侧四轮均已低于 950°C，仅右侧四轮仍有火焰。'
+};
+const frames=await (await fetch('temperatures.json')).json();
+let id;
+function update(time){
+ const list=frames[id],i=Math.min(list.length-1,Math.floor(time*12+.0001));
+ const [speed,...temps]=list[i];
+ document.querySelector('#phase').textContent=i>=81?'停稳展示':speed<.12?'停稳计时':'滑跑';
+ document.querySelector('#speed').textContent='地速 '+(speed*1.94384).toFixed(1)+' kt';
+ document.querySelector('#peak').textContent='最热轮 '+Math.max(...temps).toFixed(1)+' °C';
+ cells.forEach((cell,j)=>{
+  const t=temps[[0,2,3,1,6,4,5,7][j]];
+  cell.textContent=t.toFixed(1);
+  cell.className=t>=950?'fire':t>=420?'hot':'';
+ });
+}
+function select(key){
+ id=key;
+ for(const b of buttons)b.setAttribute('aria-pressed',b.dataset.id===id);
+ document.querySelector('#result').textContent=notes[id];
+ document.querySelector('#download').href=video.src=id+'.mp4';
+ update(0);
+}
+for(const b of buttons)b.onclick=()=>{select(b.dataset.id);video.play()};
+select(notes[location.hash.slice(1)]?location.hash.slice(1):'fire');
+video.onseeked=()=>update(video.currentTime);
+if(video.requestVideoFrameCallback){
+ const refresh=(_,frame)=>{update(frame.mediaTime);video.requestVideoFrameCallback(refresh)};
+ video.requestVideoFrameCallback(refresh);
+}else video.ontimeupdate=()=>update(video.currentTime);
+</script>
+</body>
+</html>

@@ -330,3 +330,84 @@ test('07L local wind remains within the observed horizontal variation and fades 
  assert.deepEqual(windReadout(sampleWeather(s.weather,{x:0,y:a.runwayGround,z:0},95).wind,s.weather.referenceHeading),
   {speedKt:14,directionDeg:143,verticalFpm:0});
 });
+
+test('CX780 brake carriers, local fire, cooling, seek and retry on the production GLB',async()=>{
+ const THREE=await import('three');
+ const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
+ const {createAircraftVisual}=await import('../src/aircraft/visual.js');
+ const {brakeMounts,brakeAppearance}=await import('../src/history/cx780/brake-effects.js');
+ const {aircraftDefinition}=await import('../src/aircraft/registry.js');
+ const s=newCx780(),d=aircraftDefinition(s);
+ const bytes=await readFile(new URL('../../public/'+d.visual.assetVersions[s.aircraft.assetVersion].path,import.meta.url));
+ const {scene}=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length),'');
+ const v=createAircraftVisual({THREE,scene,appearance:s.aircraft});
+ try{
+  s.gearPosition=1;
+  v.update(s);
+  const cloud=()=>v.group.children.find(o=>o.isInstancedMesh);
+  v.updateBrakes({...s,cx780:null},0,false);
+  assert.equal(cloud(),undefined);
+  const mounts=brakeMounts(d);
+  mounts.forEach(({node,x,y,z},i)=>{
+   const p=d.geometry.contacts.main[i];
+   const center=scene.getObjectByName(node).localToWorld(new THREE.Vector3(x,y,z));
+   assert.ok(center.distanceTo(new THREE.Vector3(p.x,p.y+d.visual.rig.wheelRadius,p.z))<1e-5);
+  });
+  const temps=[25,419.99,420,949.99,950,1020,660,50];
+  s.cx780.wheels.forEach((w,i)=>Object.assign(w,{temperature:temps[i],released:i<2}));
+  const draw=(state,replay=true)=>{
+   v.updateBrakes(state,.1,replay);
+   return Array.from(cloud().instanceMatrix.array.slice(0,cloud().count*16));
+  };
+  const saved=structuredClone(s);
+  const first=draw(s);
+  assert.deepEqual(s,saved);
+  const flames=()=>{
+   const p=cloud().geometry.attributes.puff;
+   return Array.from({length:cloud().count},(_,i)=>i).filter(i=>p.getZ(i)<0);
+  };
+  assert.equal(flames().length,8);
+  for(const j of flames()){
+   const m=new THREE.Matrix4();cloud().getMatrixAt(j,m);
+   assert.ok(Math.abs(m.elements[12]-5.108)<.08);
+   assert.ok([1.25,2.85].some(z=>Math.abs(m.elements[14]-z)<.25));
+  }
+  assert.ok(brakeAppearance(800).glow>brakeAppearance(500).glow);
+  assert.ok(brakeAppearance(420).smoke>0);
+  assert.ok(first.some((x,i)=>i%16===14&&x>12),'trails aft');
+  const cooled=structuredClone(s);
+  cooled.time+=8;
+  cooled.cx780.wheels.forEach(w=>w.temperature=600);
+  draw(cooled);assert.equal(flames().length,0);
+  assert.deepEqual(draw(s),first);
+  Object.assign(cooled,{result:{thermalOutcome:'hot'},velocity:{x:0,z:0}});
+  cooled.airData.wind={x:-5,z:0};
+  const stopped=draw(cooled,false);
+  assert.ok(stopped.some((x,i)=>i%16===12&&x< -8));
+  assert.ok(stopped.some((y,i)=>i%16===13&&y> -1));
+  assert.notDeepEqual(draw(cooled,false),stopped);
+  assert.deepEqual(draw(s),first);
+  assert.deepEqual(draw(newCx780(),false),[]);
+  assert.equal(cloud().visible,false);
+  assert.deepEqual(draw({...s,cx780:null}),[]);
+
+  // Seek across the recorded threshold in both directions on the same rig.
+  const recording=new FlightRecording();
+  recording.observe(saved);
+  const later=structuredClone(saved);
+  later.time+=.1;
+  later.cx780.wheels[4].temperature=940;
+  later.cx780.wheels[5].temperature=940;
+  recording.observe(later);
+  const sample=t=>recording.sample(recording.segments[0].id,t);
+  const before=draw(sample(saved.time));
+  assert.equal(flames().length,8);
+  draw(sample(later.time));
+  assert.equal(flames().length,0);
+  assert.deepEqual(draw(sample(saved.time)),before);
+  s.gearPosition=0;
+  v.update(s);
+  assert.deepEqual(draw(s),[]);
+  assert.equal(cloud().count,0);
+ }finally{v.dispose();}
+});

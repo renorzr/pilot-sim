@@ -1,3 +1,4 @@
+import {createBrakeEffects} from '../history/cx780/brake-effects.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -59,12 +60,18 @@ export function createAircraftVisual({THREE,scene,appearance,paint=null}){
  }
  group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
  const get=name=>named.get(name)||named.get(name.replaceAll(' ','_')),rig=createAircraftRig(get,definition);
- let currentSummary={};
+ let currentSummary={},brakes=null;
+ function updateBrakes(s,dt,replay){
+  if(!brakes&&s.cx780&&identity.model==='a330-342')brakes=createBrakeEffects(THREE,group,get,definition);
+  if(!brakes)return false;
+  group.updateMatrixWorld(true);
+  return brakes.update(s,dt,replay);
+ }
  function update(s,dt=0){currentSummary=rig.update(s,dt);const damagedGlass=get('Sichuan_right_windshield');if(damagedGlass)damagedGlass.visible=!s.sichuan?.broken;group.updateMatrixWorld(true);}
  function stats(){let triangles=0,draws=0;const box=new THREE.Box3();scene.traverseVisible(o=>{if(o.isMesh){triangles+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;draws++;box.expandByObject(o);}});return{appearance:{...identity},...(get('Sichuan_right_windshield')?{damage:{rightWindshieldMissing:!get('Sichuan_right_windshield').visible}}:{}),texture:paint?{width:paint.image?.width,height:paint.image?.height,compressed:!!paint.isCompressedTexture,mipLevels:paint.mipmaps?.length,gpuBytes:paint.mipmaps?.reduce((n,m)=>n+(m.data?.byteLength||0),0)}:null,triangles,draws,materials:materials.size,bounds:{min:box.min.toArray(),max:box.max.toArray()},joints:[...animated].map(o=>o.name),...currentSummary};}
  let released=false;
- function dispose(){if(released)return;released=true;sourceGeometries.forEach(g=>g.dispose());const textures=new Set();if(paint)textures.add(paint);materials.forEach(m=>{for(const value of Object.values(m))if(value?.isTexture)textures.add(value);m.dispose();});textures.forEach(t=>t.dispose());group.removeFromParent();}
- return{group,update,dispose,stats,appearance:identity,detailParts:part=>(definition.visual.details[part==='wheel'?'wheel':'tail']||[]).map(get).filter(Boolean),anchors:aircraftContacts(identity)};
+ function dispose(){if(released)return;released=true;brakes?.dispose();sourceGeometries.forEach(g=>g.dispose());const textures=new Set();if(paint)textures.add(paint);materials.forEach(m=>{for(const value of Object.values(m))if(value?.isTexture)textures.add(value);m.dispose();});textures.forEach(t=>t.dispose());group.removeFromParent();}
+ return{group,update,updateBrakes,dispose,stats,appearance:identity,detailParts:part=>(definition.visual.details[part==='wheel'?'wheel':'tail']||[]).map(get).filter(Boolean),anchors:aircraftContacts(identity)};
 }
 
 export async function loadAircraftVisual({THREE,loadingManager,renderer,appearance,textureSize=aircraftTextureSize(renderer)}){

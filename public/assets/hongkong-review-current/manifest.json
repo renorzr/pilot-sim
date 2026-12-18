@@ -1,11 +1,11 @@
 {
   "version": 2,
-  "runId": "935d74b2-35a0-4de8-bcb1-1171bf12491e",
-  "capturedAt": "2026-12-18T09:18:34.260Z",
-  "sourceCommit": "7ab7ec032dd5898ae79609bd6669f9172c6e70ce",
+  "runId": "101754cb-c07c-485d-94f6-55f6124344d9",
+  "capturedAt": "2026-12-18T16:16:33.055Z",
+  "sourceCommit": "0b288326d5771d25f80b3e1e099c445ba644ed62",
   "browser": "HeadlessChrome/158.0.8127.0",
   "architectureGenerator": "hk-architecture/2.6.0",
-  "sceneFingerprint": "9de596ba632d1720928a8d2d8acd17010297827cb7e966c2aa53bbacbd3467ef",
+  "sceneFingerprint": "1d60fa5a5deac80c6e97c8aa257d8d818c5bfa9aad1973ac46c0bd3ed2fe767c",
   "scenes": [
     {
       "edition": "modern",
@@ -43,7 +43,7 @@
       "manifestHash": "4ea80a89d222a040903f35f08496b16ffaec9f3fa093e77f517935dcb3a9ccbd",
       "semanticHash": "7e29dcd9cc4a5ff52c02e208984ced92448b561a80b55b805404d9e5b398a893",
       "architectureGenerator": "hk-architecture/2.6.0",
-      "sceneFingerprint": "9de596ba632d1720928a8d2d8acd17010297827cb7e966c2aa53bbacbd3467ef",
+      "sceneFingerprint": "1d60fa5a5deac80c6e97c8aa257d8d818c5bfa9aad1973ac46c0bd3ed2fe767c",
       "camera": {
         "position": [
           1985.6448468568879,
@@ -60,8 +60,8 @@
         "aspect": 1.7338416070587228,
         "far": 30000
       },
-      "bytes": 731778,
-      "sha256": "04744905cf3a98c6505f133ec8f039c255f18e6482141dd06caff6317d4dba1c"
+      "bytes": 731808,
+      "sha256": "ce4ecf1cf7b5be0cbff6a7a56c83a96e1e6d696bc232268bd774678643508a0a"
     },
     {
       "file": "modern-terminal.png",
@@ -73,7 +73,7 @@
       "manifestHash": "4ea80a89d222a040903f35f08496b16ffaec9f3fa093e77f517935dcb3a9ccbd",
       "semanticHash": "7e29dcd9cc4a5ff52c02e208984ced92448b561a80b55b805404d9e5b398a893",
       "architectureGenerator": "hk-architecture/2.6.0",
-      "sceneFingerprint": "9de596ba632d1720928a8d2d8acd17010297827cb7e966c2aa53bbacbd3467ef",
+      "sceneFingerprint": "1d60fa5a5deac80c6e97c8aa257d8d818c5bfa9aad1973ac46c0bd3ed2fe767c",
       "camera": {
         "position": [
           -2108.3970460548608,
@@ -90,8 +90,8 @@
         "aspect": 1.7338416070587228,
         "far": 30000
       },
-      "bytes": 787346,
-      "sha256": "ca97f115cfd8a977a29849f13dfc0eb036737357ca468453cfd77e44211db333"
+      "bytes": 787369,
+      "sha256": "8cf484f6c9aa01640f181e5a09a7c7b86a609f84185dd4bc985e3efcb75b879f"
     },
     {
       "file": "modern-gate.png",
@@ -103,7 +103,7 @@
       "manifestHash": "4ea80a89d222a040903f35f08496b16ffaec9f3fa093e77f517935dcb3a9ccbd",
       "semanticHash": "7e29dcd9cc4a5ff52c02e208984ced92448b561a80b55b805404d9e5b398a893",
       "architectureGenerator": "hk-architecture/2.6.0",
-      "sceneFingerprint": "9de596ba632d1720928a8d2d8acd17010297827cb7e966c2aa53bbacbd3467ef",
+      "sceneFingerprint": "1d60fa5a5deac80c6e97c8aa257d8d818c5bfa9aad1973ac46c0bd3ed2fe767c",
       "camera": {
         "position": [
           -776.6680840277526,
@@ -133,7 +133,7 @@
       "manifestHash": "4ea80a89d222a040903f35f08496b16ffaec9f3fa093e77f517935dcb3a9ccbd",
       "semanticHash": "7e29dcd9cc4a5ff52c02e208984ced92448b561a80b55b805404d9e5b398a893",
       "architectureGenerator": "hk-architecture/2.6.0",
-      "sceneFingerprint": "9de596ba632d1720928a8d2d8acd17010297827cb7e966c2aa53bbacbd3467ef",
+      "sceneFingerprint": "1d60fa5a5deac80c6e97c8aa257d8d818c5bfa9aad1973ac46c0bd3ed2fe767c",
       "camera": {
         "position": [
           -1418.175766416886,
@@ -150,8 +150,8 @@
         "aspect": 1.7338416070587228,
         "far": 30000
       },
-      "bytes": 537069,
-      "sha256": "38d3046f971bdddfe9916155dea246aaf2aa6e043e9fc4a7cf6c276ebd14a895"
+      "bytes": 537243,
+      "sha256": "b45b9739ae2e64d3659af57e60f0a776c9ea5f502832476e272d0a4553ee78c7"
     },
     {
       "file": "modern-lantau.png",
@@ -163,7 +163,7 @@
       "manifestHash": "4ea80a89d222a040903f35f08496b16ffaec9f3fa093e77f517935dcb3a9ccbd",
       "semanticHash": "7e29dcd9cc4a5ff52c02e208984ced92448b561a80b55b805404d9e5b398a893",
       "architectureGenerator": "hk-architecture/2.6.0",
-      "sceneFingerprint": "9de596ba632d1720928a8d2d8acd17010297827cb7e966c2aa53bbacbd3467ef",
+      "sceneFingerprint": "1d60fa5a5deac80c6e97c8aa257d8d818c5bfa9aad1973ac46c0bd3ed2fe767c",
       "camera": {
         "position": [
           242.87391080339876,
@@ -193,7 +193,7 @@
       "manifestHash": "4ea80a89d222a040903f35f08496b16ffaec9f3fa093e77f517935dcb3a9ccbd",
       "semanticHash": "7e29dcd9cc4a5ff52c02e208984ced92448b561a80b55b805404d9e5b398a893",
       "architectureGenerator": "hk-architecture/2.6.0",
-      "sceneFingerprint": "9de596ba632d1720928a8d2d8acd17010297827cb7e966c2aa53bbacbd3467ef",
+      "sceneFingerprint": "1d60fa5a5deac80c6e97c8aa257d8d818c5bfa9aad1973ac46c0bd3ed2fe767c",
       "camera": {
         "position": [
           242.87391080339876,
@@ -223,7 +223,7 @@
       "manifestHash": "4ea80a89d222a040903f35f08496b16ffaec9f3fa093e77f517935dcb3a9ccbd",
       "semanticHash": "7e29dcd9cc4a5ff52c02e208984ced92448b561a80b55b805404d9e5b398a893",
       "architectureGenerator": "hk-architecture/2.6.0",
-      "sceneFingerprint": "9de596ba632d1720928a8d2d8acd17010297827cb7e966c2aa53bbacbd3467ef",
+      "sceneFingerprint": "1d60fa5a5deac80c6e97c8aa257d8d818c5bfa9aad1973ac46c0bd3ed2fe767c",
       "camera": {
         "position": [
           242.87391080339876,
@@ -253,7 +253,7 @@
       "manifestHash": "4ea80a89d222a040903f35f08496b16ffaec9f3fa093e77f517935dcb3a9ccbd",
       "semanticHash": "7e29dcd9cc4a5ff52c02e208984ced92448b561a80b55b805404d9e5b398a893",
       "architectureGenerator": "hk-architecture/2.6.0",
-      "sceneFingerprint": "9de596ba632d1720928a8d2d8acd17010297827cb7e966c2aa53bbacbd3467ef",
+      "sceneFingerprint": "1d60fa5a5deac80c6e97c8aa257d8d818c5bfa9aad1973ac46c0bd3ed2fe767c",
       "camera": {
         "position": [
           407.7722371230184,
@@ -270,8 +270,8 @@
         "aspect": 1.7338416070587228,
         "far": 30000
       },
-      "bytes": 430238,
-      "sha256": "3167554287b345f637717d6434145097abdbde54cc4fa6193016f5aa801cba57"
+      "bytes": 430266,
+      "sha256": "2de0d73ad34b3b2193cbe6674ac11f5d2e9cec2d8be4a224ca10891c71c6bbc5"
     },
     {
       "file": "modern-west.png",
@@ -283,7 +283,7 @@
       "manifestHash": "4ea80a89d222a040903f35f08496b16ffaec9f3fa093e77f517935dcb3a9ccbd",
       "semanticHash": "7e29dcd9cc4a5ff52c02e208984ced92448b561a80b55b805404d9e5b398a893",
       "architectureGenerator": "hk-architecture/2.6.0",
-      "sceneFingerprint": "9de596ba632d1720928a8d2d8acd17010297827cb7e966c2aa53bbacbd3467ef",
+      "sceneFingerprint": "1d60fa5a5deac80c6e97c8aa257d8d818c5bfa9aad1973ac46c0bd3ed2fe767c",
       "camera": {
         "position": [
           95.6132662468724,
@@ -300,8 +300,8 @@
         "aspect": 1.7338416070587228,
         "far": 30000
       },
-      "bytes": 332438,
-      "sha256": "e9657cd8ccde73e2f865b700164b275309fd846436a1f98835f3949950d9d109"
+      "bytes": 332439,
+      "sha256": "492c47c22dfbad615b5b226c53c3747246efcd0614977641c938637aaec33c25"
     },
     {
       "file": "modern-n24.png",
@@ -313,7 +313,7 @@
       "manifestHash": "4ea80a89d222a040903f35f08496b16ffaec9f3fa093e77f517935dcb3a9ccbd",
       "semanticHash": "7e29dcd9cc4a5ff52c02e208984ced92448b561a80b55b805404d9e5b398a893",
       "architectureGenerator": "hk-architecture/2.6.0",
-      "sceneFingerprint": "9de596ba632d1720928a8d2d8acd17010297827cb7e966c2aa53bbacbd3467ef",
+      "sceneFingerprint": "1d60fa5a5deac80c6e97c8aa257d8d818c5bfa9aad1973ac46c0bd3ed2fe767c",
       "camera": {
         "position": [
           -844.0023278412607,
@@ -343,7 +343,7 @@
       "manifestHash": "4ea80a89d222a040903f35f08496b16ffaec9f3fa093e77f517935dcb3a9ccbd",
       "semanticHash": "7e29dcd9cc4a5ff52c02e208984ced92448b561a80b55b805404d9e5b398a893",
       "architectureGenerator": "hk-architecture/2.6.0",
-      "sceneFingerprint": "9de596ba632d1720928a8d2d8acd17010297827cb7e966c2aa53bbacbd3467ef",
+      "sceneFingerprint": "1d60fa5a5deac80c6e97c8aa257d8d818c5bfa9aad1973ac46c0bd3ed2fe767c",
       "camera": {
         "position": [
           -765.9995262670609,
@@ -373,7 +373,7 @@
       "manifestHash": "4ea80a89d222a040903f35f08496b16ffaec9f3fa093e77f517935dcb3a9ccbd",
       "semanticHash": "7e29dcd9cc4a5ff52c02e208984ced92448b561a80b55b805404d9e5b398a893",
       "architectureGenerator": "hk-architecture/2.6.0",
-      "sceneFingerprint": "9de596ba632d1720928a8d2d8acd17010297827cb7e966c2aa53bbacbd3467ef",
+      "sceneFingerprint": "1d60fa5a5deac80c6e97c8aa257d8d818c5bfa9aad1973ac46c0bd3ed2fe767c",
       "camera": {
         "position": [
           -1005.9967638377857,
@@ -403,7 +403,7 @@
       "manifestHash": "4ea80a89d222a040903f35f08496b16ffaec9f3fa093e77f517935dcb3a9ccbd",
       "semanticHash": "7e29dcd9cc4a5ff52c02e208984ced92448b561a80b55b805404d9e5b398a893",
       "architectureGenerator": "hk-architecture/2.6.0",
-      "sceneFingerprint": "9de596ba632d1720928a8d2d8acd17010297827cb7e966c2aa53bbacbd3467ef",
+      "sceneFingerprint": "1d60fa5a5deac80c6e97c8aa257d8d818c5bfa9aad1973ac46c0bd3ed2fe767c",
       "camera": {
         "position": [
           -947.8111995524705,
@@ -433,7 +433,7 @@
       "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
       "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
       "architectureGenerator": "hk-architecture/2.6.0",
-      "sceneFingerprint": "9de596ba632d1720928a8d2d8acd17010297827cb7e966c2aa53bbacbd3467ef",
+      "sceneFingerprint": "1d60fa5a5deac80c6e97c8aa257d8d818c5bfa9aad1973ac46c0bd3ed2fe767c",
       "camera": {
         "position": [
           3532.7609028510133,
@@ -450,8 +450,8 @@
         "aspect": 1.7338416070587228,
         "far": 30000
       },
-      "bytes": 427385,
-      "sha256": "b23138c71edd85076e1dba5ab9a040ff28edccc9d8e9af250b32bbb907e159c1"
+      "bytes": 427653,
+      "sha256": "e9da6140b6dc4cf786a48a129184d8ce614122a4e5cda9afbcb12d127416cb94"
     },
     {
       "file": "2010-terminal.png",
@@ -463,7 +463,7 @@
       "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
       "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
       "architectureGenerator": "hk-architecture/2.6.0",
-      "sceneFingerprint": "9de596ba632d1720928a8d2d8acd17010297827cb7e966c2aa53bbacbd3467ef",
+      "sceneFingerprint": "1d60fa5a5deac80c6e97c8aa257d8d818c5bfa9aad1973ac46c0bd3ed2fe767c",
       "camera": {
         "position": [
           -561.287248945524,
@@ -480,8 +480,8 @@
         "aspect": 1.7338416070587228,
         "far": 30000
       },
-      "bytes": 470271,
-      "sha256": "cdc0a86c68f4dd31e615274411bb1aaa61dcf3aa1c515626d66dc81aed08c9e7"
+      "bytes": 470915,
+      "sha256": "1c1115a1ee31ca58eda8f15781721a7743a4f6b9ec9970be4386fb636b728471"
     },
     {
       "file": "2010-gate.png",
@@ -493,7 +493,7 @@
       "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
       "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
       "architectureGenerator": "hk-architecture/2.6.0",
-      "sceneFingerprint": "9de596ba632d1720928a8d2d8acd17010297827cb7e966c2aa53bbacbd3467ef",
+      "sceneFingerprint": "1d60fa5a5deac80c6e97c8aa257d8d818c5bfa9aad1973ac46c0bd3ed2fe767c",
       "camera": {
         "position": [
           770.4207479171039,
@@ -510,8 +510,8 @@
         "aspect": 1.7338416070587228,
         "far": 30000
       },
-      "bytes": 216279,
-      "sha256": "92df4f62ba5490262fba7287185c39906ccd5f9780e47359321975de969916d2"
+      "bytes": 215932,
+      "sha256": "fb255a3d5f9f792d9ae8b09787faeedc1cde578995cd0da30ffa0a96f92502ab"
     },
     {
       "file": "2010-satellite.png",
@@ -523,7 +523,7 @@
       "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
       "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
       "architectureGenerator": "hk-architecture/2.6.0",
-      "sceneFingerprint": "9de596ba632d1720928a8d2d8acd17010297827cb7e966c2aa53bbacbd3467ef",
+      "sceneFingerprint": "1d60fa5a5deac80c6e97c8aa257d8d818c5bfa9aad1973ac46c0bd3ed2fe767c",
       "camera": {
         "position": [
           128.92115624052718,
@@ -540,8 +540,8 @@
         "aspect": 1.7338416070587228,
         "far": 30000
       },
-      "bytes": 336256,
-      "sha256": "841092f92e30c8d1452d92e72fb68a9ed408514cfbdfac7e0210c1b3f57691a5"
+      "bytes": 332806,
+      "sha256": "fa370e991e379997901a72527da02456ba9404e0598309ef3526e848283d70f2"
     },
     {
       "file": "2010-lantau.png",
@@ -553,7 +553,7 @@
       "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
       "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
       "architectureGenerator": "hk-architecture/2.6.0",
-      "sceneFingerprint": "9de596ba632d1720928a8d2d8acd17010297827cb7e966c2aa53bbacbd3467ef",
+      "sceneFingerprint": "1d60fa5a5deac80c6e97c8aa257d8d818c5bfa9aad1973ac46c0bd3ed2fe767c",
       "camera": {
         "position": [
           1790.012477801497,
@@ -583,7 +583,7 @@
       "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
       "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
       "architectureGenerator": "hk-architecture/2.6.0",
-      "sceneFingerprint": "9de596ba632d1720928a8d2d8acd17010297827cb7e966c2aa53bbacbd3467ef",
+      "sceneFingerprint": "1d60fa5a5deac80c6e97c8aa257d8d818c5bfa9aad1973ac46c0bd3ed2fe767c",
       "camera": {
         "position": [
           1790.012477801497,
@@ -613,7 +613,7 @@
       "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
       "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
       "architectureGenerator": "hk-architecture/2.6.0",
-      "sceneFingerprint": "9de596ba632d1720928a8d2d8acd17010297827cb7e966c2aa53bbacbd3467ef",
+      "sceneFingerprint": "1d60fa5a5deac80c6e97c8aa257d8d818c5bfa9aad1973ac46c0bd3ed2fe767c",
       "camera": {
         "position": [
           1790.012477801497,
@@ -643,7 +643,7 @@
       "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
       "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
       "architectureGenerator": "hk-architecture/2.6.0",
-      "sceneFingerprint": "9de596ba632d1720928a8d2d8acd17010297827cb7e966c2aa53bbacbd3467ef",
+      "sceneFingerprint": "1d60fa5a5deac80c6e97c8aa257d8d818c5bfa9aad1973ac46c0bd3ed2fe767c",
       "camera": {
         "position": [
           1954.735487864673,
@@ -660,8 +660,8 @@
         "aspect": 1.7338416070587228,
         "far": 30000
       },
-      "bytes": 284850,
-      "sha256": "fde6982bd1562c5a2c319dbbabf92d7d50e994f2fd77e233aaca54138563d7f3"
+      "bytes": 284853,
+      "sha256": "06bc46b24b60cf41aed4fbac4c1a8d9d44775594707bf08d81e9ac077285350d"
     },
     {
       "file": "2010-west.png",
@@ -673,7 +673,7 @@
       "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
       "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
       "architectureGenerator": "hk-architecture/2.6.0",
-      "sceneFingerprint": "9de596ba632d1720928a8d2d8acd17010297827cb7e966c2aa53bbacbd3467ef",
+      "sceneFingerprint": "1d60fa5a5deac80c6e97c8aa257d8d818c5bfa9aad1973ac46c0bd3ed2fe767c",
       "camera": {
         "position": [
           1642.8257469924215,
@@ -690,8 +690,8 @@
         "aspect": 1.7338416070587228,
         "far": 30000
       },
-      "bytes": 220154,
-      "sha256": "6a1b5ea115b86a2378d05aa6b42569bc017cdaf84e81188a57b4700ee1f8f8d2"
+      "bytes": 220184,
+      "sha256": "e6b8191548bf938d7a62d79cf18d320d7aefaed73f01bfb9cfde2435f9492ba8"
     },
     {
       "file": "modern-v1-terminal.png",
@@ -703,7 +703,7 @@
       "manifestHash": "14f40a6bb61981bcba1b2ad6e3347f12f3e658896a75eabdc046f69fef911b60",
       "semanticHash": "1306d98104cc788c93b0951f1cc08b84c2d48a7b267bd16fc73869d4f62d907d",
       "architectureGenerator": "hk-architecture/2.6.0",
-      "sceneFingerprint": "9de596ba632d1720928a8d2d8acd17010297827cb7e966c2aa53bbacbd3467ef",
+      "sceneFingerprint": "1d60fa5a5deac80c6e97c8aa257d8d818c5bfa9aad1973ac46c0bd3ed2fe767c",
       "camera": {
         "position": [
           -2108.3970460548608,
@@ -720,8 +720,8 @@
         "aspect": 1.7338416070587228,
         "far": 30000
       },
-      "bytes": 592382,
-      "sha256": "61e5c4d19ac0e69aa27502e35c835aaf7309e6a5e41321732386228ed0dd95b3"
+      "bytes": 592560,
+      "sha256": "b45495ae9d7aec0fc1ddcc70329f7a3ecfc8f8c9ad8c098802d97fcad03f76e0"
     },
     {
       "file": "2010-v1-terminal.png",
@@ -733,7 +733,7 @@
       "manifestHash": "51c28629e096a17542e705d120126099dc78a4ca5ba9339ea6572b0ea9b0ec30",
       "semanticHash": "dad7252f63293e9dc953c06402eeb9e1ce18af2f7e49acc3702d041ff30a2e4e",
       "architectureGenerator": "hk-architecture/2.6.0",
-      "sceneFingerprint": "9de596ba632d1720928a8d2d8acd17010297827cb7e966c2aa53bbacbd3467ef",
+      "sceneFingerprint": "1d60fa5a5deac80c6e97c8aa257d8d818c5bfa9aad1973ac46c0bd3ed2fe767c",
       "camera": {
         "position": [
           -561.287248945524,
@@ -750,8 +750,8 @@
         "aspect": 1.7338416070587228,
         "far": 30000
       },
-      "bytes": 417848,
-      "sha256": "a8e84a2177912f9b7e651f6cf2acf355283407bc9ca03dd14ecc7421fb3a549b"
+      "bytes": 419136,
+      "sha256": "e976778d3f8c1aec1f3995d81f091779a1192196ccc071c6dba81f31ee21aa26"
     }
   ]
 }

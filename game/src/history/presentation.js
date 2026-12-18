@@ -7,7 +7,6 @@ import {createRescueMedia,advanceRescueMedia} from './rescue-media.js';
 import {advanceFlight} from '../flight.js';
 import {updateRadio} from '../comms/radio.js';
 import {queueHistoricalOpening,historicalOpeningSeconds} from './media.js';
-import {aircraftPoint} from '../replay/shot-geometry.js';
 function visualCopy(s){const{checkpoint,...state}=s;return structuredClone(state);}
 export const HISTORICAL_STRIKE_HOLD_SECONDS=2;
 export function historicalPresentationView(p){if(!p?.active)return null;return p.kind==='sichuan-intro'&&p.elapsed>=(p.cockpitAt??4)?'cockpit':'exterior';}
@@ -55,14 +54,11 @@ export function advanceHistoricalPresentation(p,dt,playing=true,{media,flight,on
  if(p.elapsed>=p.duration-1e-9)p.active=false;return true;
 }
 export const historicalPresentationVisual=p=>p?.active&&(p.kind?.startsWith('history-')||p.kind==='qf32-intro'||p.kind==='sichuan-intro')?p.visual:null;
-export function historicalCamera(s,{kind,elapsed,duration},aspect=16/9){
- if(kind==='qf32-intro'){
-  // Look past No. 1 from below the port wing. The projected A380 spans
-  // ±0.40 at unit depth. Keep horizontal margins and headroom on ultrawide screens.
-  const fov=2*Math.atan(.435/Math.min(aspect,2.25))/RAD;
-  return {position:aircraftPoint(s,[-91,-25,-33]),target:aircraftPoint(s,[-2.5,6,4.5]),fov};
- }
- const u=clamp(elapsed/duration,0,1),ease=u*u*(3-2*u),intro=['history-intro','sichuan-intro'].includes(kind),angle=(intro?.9:.65)+ease*(intro?.7:.45),radius=intro?100:95;
- const yaw=-s.yaw+angle,position=[s.x+Math.sin(yaw)*radius,s.y+(intro?32:18)+Math.sin(u*Math.PI)*8,s.z+Math.cos(yaw)*radius];
+export function historicalCamera(s,{kind,elapsed,duration}){
+ const qf32=kind==='qf32-intro',intro=qf32||kind==='history-intro'||kind==='sichuan-intro';
+ // Skipping shortens the presentation, but the port-side orbit stays on its original clock.
+ const u=clamp(elapsed/(qf32?17:duration),0,1),ease=u*u*(3-2*u);
+ const angle=(intro?.9:.65)+ease*(intro?.7:.45),radius=qf32?160:intro?100:95;
+ const yaw=-s.yaw+(qf32?-angle:angle),position=[s.x+Math.sin(yaw)*radius,s.y+(intro?32:18)+Math.sin(u*Math.PI)*8,s.z+Math.cos(yaw)*radius];
  return{position,target:[s.x,s.y+(intro?1:2),s.z],fov:intro?42:45};
 }

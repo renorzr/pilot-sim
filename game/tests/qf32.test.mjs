@@ -78,7 +78,7 @@ import {createAircraftVisual} from '../src/aircraft/visual.js';
 import {createQf32Effects} from '../src/history/qf32/effects.js';
 import {breach} from '../src/history/qf32/damage-visual.js';
 
-test('QF32 intro keeps the whole A380 and breach visible through onset and an early skip',()=>{
+test('QF32 intro mirrors the original orbit and frames the A380 through onset and an early skip',()=>{
  // Skyline 380 UV1 mesh extrema in aircraft coordinates, including the wing fences.
  const outline=[
   [0,.04,-32],[0,3.67,40.7],[-.14,18.1,34.5],[.11,18.1,38.8],
@@ -90,7 +90,7 @@ test('QF32 intro keeps the whole A380 and breach visible through onset and an ea
    new FlightCameraRig(new THREE.PerspectiveCamera(43,aspect,.7,30000),{heightAt:()=>0}));
   const strike=skip?3:15,strikeStep=strike*100;
   const scene=new THREE.Scene(),fx=createQf32Effects(scene);
-  const eye=new THREE.Vector3(...historicalCamera({x:0,y:0,z:0},p).position);
+  const up=new THREE.Vector3(0,1,0);
   let launch;
   for(let i=0;i<strikeStep+200;i++){
    assert(p.active);
@@ -100,21 +100,25 @@ test('QF32 intro keeps the whole A380 and breach visible through onset and an ea
     assert.deepEqual(historicalCamera(s,p),before);
    }
    const rotation=new THREE.Quaternion().setFromEuler(new THREE.Euler(s.pitch,-s.yaw,-s.roll,'YXZ'));
-   const inverse=rotation.clone().invert();
+   // Original starboard orbit in heading coordinates, independent of pitch and bank.
+   const u=i/1700,angle=.9+.7*THREE.MathUtils.smoothstep(u,0,1);
+   const starboard=new THREE.Vector3(160*Math.sin(angle),32+8*Math.sin(u*Math.PI),160*Math.cos(angle));
    const world=point=>new THREE.Vector3().copy(point).applyQuaternion(rotation).add(s);
    if(i===strikeStep+20)fx.update(s);
    for(const rig of rigs){
     rig.update(s,{mode:'exterior'},.01,{history:p});
     const {camera}=rig;
     camera.updateMatrixWorld();
-    // The same local sight line tested against the intact and torn meshes below.
-    const localEye=camera.position.clone().sub(s).applyQuaternion(inverse);
-    assert(localEye.distanceTo(eye)<1e-6);
+    const offset=camera.position.clone().sub(s).applyAxisAngle(up,s.yaw);
+    assert(offset.x<0);
+    offset.x*=-1;
+    assert(offset.distanceTo(starboard)<1e-6);
+    assert.equal(camera.fov,42);
+    assert(rig.target.distanceTo(new THREE.Vector3(s.x,s.y+1,s.z))<1e-6);
     const points=outline.map(point=>world(point).project(camera));
     for(const pt of points)assert(Math.abs(pt.x)<.95&&Math.abs(pt.y)<.95&&Math.abs(pt.z)<1);
-    assert(points[4].x-points[0].x>1.4,'keep the aircraft large enough to see the damage');
     const screen=world(breach).project(camera);
-    assert(Math.abs(screen.x)<.2&&Math.abs(screen.y)<.35&&Math.abs(screen.z)<1);
+    assert(Math.abs(screen.x)<.95&&Math.abs(screen.y)<.95&&Math.abs(screen.z)<1);
     if(i===strikeStep+20){
      const [,...shards]=scene.children[0].children;
      assert(shards.length>0);
@@ -151,13 +155,6 @@ test('QF32 shell cut exposes the core and survives checkpoint, approach and rest
   model.update(state);
   for(const n of ['Nacelle_outer_2','Reverser_cowl_2','Swept_main_wing_L'])assert.equal(get(n).visible,!on);
   assert.equal(core.visible,on);assert.equal(hole.visible,on);
-  const pose=historicalCamera({x:0,y:0,z:0},{kind:'qf32-intro'});
-  const eye=new THREE.Vector3(...pose.position),visible=[];
-  model.group.traverseVisible(o=>{if(o.isMesh)visible.push(o);});
-  const sight=new THREE.Raycaster(eye,new THREE.Vector3().copy(breach).sub(eye).normalize());
-  const [first]=sight.intersectObjects(visible,false);
-  assert(eye.x<breach.x&&eye.z<breach.z);
-  assert(on ? first.object.parent===core : first.object===get('Nacelle_outer_2'),first.object.name);
   if(!on)return;
   const hits=ray.intersectObject(core);
   assert(hits.length&&hits[0].point.x>breach.x+.35&&hits[0].point.x<-14);

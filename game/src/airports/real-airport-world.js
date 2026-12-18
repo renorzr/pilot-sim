@@ -1,3 +1,4 @@
+import {arrivalApron} from './arrival-apron.js';
 import {airportLights} from './city-night-lighting.js';
 import {apronPaint} from './hongkong-apron.js';
 import * as airportModels from './airport-models.js';
@@ -100,6 +101,11 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
   if(!positions.length)return;
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.computeVertexNormals();const mesh=new THREE.Mesh(g,material);if(flatY!==null)mesh.name='sea-surface';group.add(mesh);
  };
+ const inbound=arrivalApron(airport);
+ if(inbound){
+  strip(inbound.points,inbound.width,taxi,G.taxi);
+  strip(inbound.points,.35,yellow,G.paint);
+ }
  // The streamed road layer now covers the complete city terrain. Retain any
  // legacy strips beyond that footprint without overlapping streamed pavement.
  const roadReservations=[...reservedRunways,[{x:-30000,z:-30000},{x:30000,z:-30000},{x:30000,z:30000},{x:-30000,z:30000}]];

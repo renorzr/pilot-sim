@@ -800,6 +800,8 @@
   "未经许可进入跑道": "Runway incursion",
   "在 17L 外等待点停稳，听到进入跑道许可后再继续。": "Stop at the 17L holding point. Continue after receiving runway entry clearance.",
   "偏离滑行道": "Left the taxi route",
+  "错过跑道出口": "Missed runway exit",
+  "前方没有可用出口，请重试本阶段。": "No usable exit ahead. Retry this stage.",
   "根据地面导航沿标示路线行驶；可重试本阶段，或跳至跑道外等待点。": "Follow the ground navigation route. Retry this stage, or skip to the holding point.",
   "107 机位 · 自动离位准备，收听地面通话": "Stand 107 · Preparing departure, monitor ground radio",
   "自动离位已完成 · 即将接管滑行": "Departure preparation complete · Take over taxi shortly",

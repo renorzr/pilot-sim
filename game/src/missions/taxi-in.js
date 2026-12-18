@@ -1,3 +1,5 @@
+import {arrivalGeometry} from './arrival-geometry.js';
+import {aircraftContacts} from '../aircraft/contact-anchors.js';
 import hongkongGround from '../airports/data/hongkong-ground.json' with {type:'json'};
 import {initializeRunwayContact} from '../sim/runway-contact.js';
 import runwayGround from '../airports/data/runway-ground.json' with {type:'json'};
@@ -29,13 +31,34 @@ function cancelUnsentSpeedReminder(s){
  // pending exchange only while its initial tower warning is still unsent.
  if(s.radio.pending.some(line=>line.event==='ground-speed'&&line.role==='tower'))s.radio.pending=s.radio.pending.filter(line=>line.event!=='ground-speed');
 }
+// The taxi response in dynamics.js limits yaw rate to .35 rad/s and
+// steering to .65 rad on a 12 m base. Reserve rollout distance to slow
+// before the turn and to recover the actual centreline intercept.
+export function selectArrivalExit(s,pack=aircraftArrival(ARRIVAL_TAXI[s.airportId],s)){
+ const gear=aircraftContacts(s),nose=-gear.nose[0].z;
+ const speed=s.airData.groundSpeed,heading=wrap(s.yaw);
+ const radius=Math.max(12/Math.tan(.65),speed/.35,nose);
+ const runway=runwayOf(s);
+ if(Math.abs(heading)>Math.PI/3||Math.abs(s.x)>runway.width/2)return null;
+ let best=null,cost=Infinity;
+ for(const e of pack.exits){
+  const ahead=s.z-e.z,ps=e.points;
+  const intercept=Math.atan2(-s.x,ahead);
+  if(ahead<radius+speed*2+Math.max(0,speed**2-25)/2+radius*Math.abs(heading-intercept)+2*Math.abs(s.x))continue;
+  const geometry=arrivalGeometry(ps,runway,pack.stand);
+  if(!geometry)continue;
+  const {distance,turns,exitAngle}=geometry;
+  const score=ahead+exitAngle**2*radius*3+turns*8+distance*.08;
+  if(score<cost){best=e;cost=score;}
+ }
+ return best;
+}
+const routeFrom=(s,exit)=>[{x:s.x,z:s.z,name:'着陆滑跑'},...structuredClone(exit.points)];
 export function initializeTaxiIn(s,score){
  if(!(s.airline?.arrivalReached||s.airline?.cruiseSkipped)||!s.landed||s.goAround||s.result||s.ground?.arrival||s.airData.groundSpeed*KT>18||s.throttle>.025)return false;
- const pack=aircraftArrival(ARRIVAL_TAXI[s.airportId],s),available=pack.exits.filter(e=>e.z<s.z-55);
- const forward=available.filter(e=>e.points.slice(1).find(p=>distance(p,e.points[0])>25)?.z<e.z+20);
- const exit=forward[0]||available[0]||pack.exits.filter(e=>e.z<s.z+30).at(-1);
+ const pack=aircraftArrival(ARRIVAL_TAXI[s.airportId],s),exit=selectArrivalExit(s,pack);
  if(!exit)return false; // Missed every exit: ordinary runway-overrun rules remain.
- const points=[{x:s.x,z:s.z,name:'着陆滑跑'},...structuredClone(exit.points)];
+ const points=routeFrom(s,exit);
  s.airline.landingEvidence={score,valid:preparedAtTouchdown(s)&&s.gates.length===2&&s.gates.every(g=>g.passed&&!g.preset),touchdown:structuredClone(s.touchdown),gates:structuredClone(s.gates)};
  s.ground={arrival:true,stage:'runway-exit',since:s.time,stand:pack.stand.ref,stop:structuredClone(pack.stand),exit:exit.ref,points,routeIndex:1,distance:0,steering:0,takeoffCleared:false,entryCleared:false,runwayVacated:false,skipped:false,skippedSeconds:0,offRouteSeconds:0,overspeedSeconds:0,speedReminderSeconds:0,lastReminder:-100,alignedSeconds:0};
  s.airline.phase='taxi-in';s.phase='runway-exit';s.autoPilot=s.autoThrust=false;s.reverse=false;s.spoilersArmed=s.spoilersDeployed=s.autoBrakeActive=false;s.autoBrake='OFF';
@@ -65,9 +88,28 @@ export function beforeTaxiInPhysics(s,dt){
 }
 export function afterTaxiInPhysics(s,previous,dt,{checkpoint}){
  if(!taxiInActive(s)||s.result||s.ground.stage==='parking'||s.ground.stage==='parked')return;
- const g=s.ground,ps=g.points,speed=s.airData.groundSpeed*KT;g.distance+=distance(s,previous);
+ const g=s.ground,speed=s.airData.groundSpeed*KT;g.distance+=distance(s,previous);
  if(g.runwayVacated&&inLandingRunway(s)){repeatRadio(s,'ground-stop',{priority:2});s.result={success:false,title:'未经许可进入跑道',detail:'沿地面导航低速滑行；脱离跑道后可选择跳过剩余滑行。'};return;}
- while(g.routeIndex<ps.length-1&&distance(s,ps[g.routeIndex])<13)g.routeIndex++;
+ if(!g.runwayVacated&&!g.turnStarted){
+  const start=g.points[1],half=runwayOf(s).width/2;
+  const side=Math.sign(g.points.find(p=>Math.abs(p.x)>half)?.x);
+  // A lateral touchdown offset alone is not evidence of steering off.
+  const toward=side*wrap(s.yaw);
+  if(s.z<start.z+8&&(toward>9*RAD||toward>3*RAD&&side*s.x>5))g.turnStarted=true;
+  else if(s.z<start.z-10){
+   const next=selectArrivalExit(s);
+   if(!next){s.result={success:false,title:'错过跑道出口',detail:'前方没有可用出口，请重试本阶段。'};return;}
+   g.points=routeFrom(s,next);g.exit=next.ref;g.routeIndex=1;
+  }
+ }
+ const ps=g.points;
+ // Advance monotonically by along-track projection, including short arc
+ // chords that may never fall inside a fixed waypoint capture circle.
+ while(g.routeIndex<ps.length-1){
+  const a=ps[g.routeIndex-1],b=ps[g.routeIndex];
+  if((s.x-b.x)*(b.x-a.x)+(s.z-b.z)*(b.z-a.z)<0&&distance(s,b)>1)break;
+  g.routeIndex++;
+ }
  if(!g.runwayVacated&&Math.abs(s.x)>runwayOf(s).width/2+40){g.runwayVacated=true;g.stage='taxi-in';g.since=s.time;g.overspeedSeconds=g.speedReminderSeconds=0;s.phase='taxi-in';clearRadioEvents(s,'runway-exit');cancelUnsentSpeedReminder(s);queueRadio(s,'arrival-taxi');checkpoint(s,'跑道已脱离 · 滑行至机位或跳过');}
  updateTaxiSpeed(s,dt,TAXI_IN_SPEED);
  const nearest=Math.min(...ps.slice(1).map((b,i)=>{const a=ps[i],dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((s.x-a.x)*dx+(s.z-a.z)*dz)/(dx*dx+dz*dz||1)));return Math.hypot(s.x-a.x-dx*t,s.z-a.z-dz*t);}));

@@ -106,6 +106,10 @@ export const testFiles = [
     "domain": "scenery"
   },
   {
+    "file": "game/tests/arrival-taxi.test.mjs",
+    "domain": "flight"
+  },
+  {
     "file": "game/tests/arrival-motion.test.mjs",
     "domain": "flight"
   },

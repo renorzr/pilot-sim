@@ -81,7 +81,18 @@ function projectToSegment(s,a,b){
 }
 export function groundRoute(s){return s.ground?.arrival?s.ground.points:s.ground?.stage==='lineup'||s.ground?.stage==='takeoff-clearance'?entryPoints(s):taxiPoints(s);}
 export function groundTarget(s){
- const points=groundRoute(s),g=s.ground,index=points===entryPoints(s)?g.entryIndex:g.routeIndex,b=points[Math.min(index,points.length-1)],a=points[Math.max(0,index-1)],p=projectToSegment(s,a,b);
+ const points=groundRoute(s),g=s.ground,index=!g.arrival&&points===entryPoints(s)?g.entryIndex:g.routeIndex,b=points[Math.min(index,points.length-1)],a=points[Math.max(0,index-1)],p=projectToSegment(s,a,b);
+ if(g.arrival){
+  let left=clamp(s.airData.groundSpeed*3.5,12,23)+p.u*p.length;
+  for(let i=index;i<points.length;i++){
+   const from=points[i-1],to=points[i],length=distance(from,to);
+   if(left<=length||i===points.length-1){
+    const t=Math.min(1,left/(length||1));
+    return{x:from.x+(to.x-from.x)*t,z:from.z+(to.z-from.z)*t,name:to.name,distance:distance(s,to),crossTrack:p.distance,index:i};
+   }
+   left-=length;
+  }
+ }
  const lookahead=clamp(s.airData.groundSpeed*3,8,22),u=clamp(p.u+lookahead/Math.max(p.length,1),0,1);
  return{x:a.x+(b.x-a.x)*u,z:a.z+(b.z-a.z)*u,name:b.name,distance:distance(s,b),crossTrack:p.distance,index};
 }

@@ -23,6 +23,7 @@ try{
    await chooseMapAirport(b,outbound?airport:'lax');
    const route=outbound?'lax-'+code:code+'-lax';
    assert.equal(await b.evaluate('document.querySelector(".enter-flight").dataset.routeId'),route);
+   if(await b.evaluate('document.querySelector(".route-events input").checked'))await click('.route-events input');
    assert.equal(await b.evaluate('document.querySelector("[data-lighting=route]").ariaPressed'),'true');
    await click('[data-lighting=route]:last-child');
    await b.waitFor('document.querySelector("[data-lighting=route]:last-child").ariaPressed==="true"');

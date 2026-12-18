@@ -58,7 +58,12 @@ clearing the runway. The crew handles shutdown; the flight ends on stand. AP1 is
 optional. Routes are simplified game procedures rather than operational charts.
 [Continuous flight and current scenery limitations](docs/CONTINUOUS-FLIGHT.md).
 
-Random events are on by default. Turn them off before the route briefing.
+Random events are on by default. With this option on, day and night are equally
+likely. Flights with a displayed duration of up to 180 minutes use the same
+time of day at both airports. Longer flights draw independently for each airport.
+Turn off random events before the briefing to choose day or night manually.
+Lighting draws do not count toward the event limits or change event probabilities.
+
 Each flight independently draws up to one event per level (65%, 20%, 5%).
 Events can overlap during climb or final approach. Press C to acknowledge
 each alert. The procedure panel keeps active instructions visible. Level 1

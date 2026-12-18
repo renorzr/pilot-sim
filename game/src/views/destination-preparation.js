@@ -1,3 +1,4 @@
+import {arrivalTimeOfDay} from '../missions/arrival-state.js';
 import {createFlight} from '../flight.js';
 import {airportBaseId,runwayOf} from '../airports/registry.js';
 
@@ -8,7 +9,7 @@ export function createDestinationPreview(airportId,flight){
  const baseId=airportBaseId(airportId);
  return createFlight('landing',{
   ...(baseId==='hongkong-2010-v1'?{airportId:baseId,scenario:'full'}:{levelId:airportId==='us1549'?'history-us1549':baseId+'-landing'}),
-  timeOfDay:flight?.timeOfDay,
+  timeOfDay:arrivalTimeOfDay(flight),
   runwayId:runwayOf(airportId).id,
   ...(flight?.airline?{aircraft:flight.aircraft,weight:flight.weight,landingConfig:flight.landingConfig}:{}),
  });

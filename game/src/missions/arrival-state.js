@@ -10,6 +10,8 @@ const flightRecords=[
  'weather','systems','engines','flightEnvelope','alerts','taxiAssessment','approachAttempts','landingAttempts',
 ];
 
+export const arrivalTimeOfDay=s=>s?.airline?.timePlan?.arrival??s?.timeOfDay;
+
 export function preserveDeparture(s,a=s.airline){
  a.departureEvidence??=structuredClone(s.ground);
  a.departureRouteEvidence??=structuredClone(a.navigation);
@@ -39,7 +41,7 @@ export function prepareCruiseCut(s,preset,skipped){
 export function enterDestination(s,from,mode){
  const a=s.airline,to=airportOf(a.destination),angle=(to.runway.heading-from.runway.heading)*RAD;
  const elevationDelta=from.elevationM-to.elevationM,w=s.weather;
- Object.assign(s,{airportId:to.id,airportLayout:layoutIdentity(to),runwayId:to.runway.id,
+ Object.assign(s,{airportId:to.id,timeOfDay:arrivalTimeOfDay(s),airportLayout:layoutIdentity(to),runwayId:to.runway.id,
   mode:'enroute',scenario:'full',ground:null});
  Object.assign(a,{arrivalReached:true,arrivalMode:mode,phase:mode==='continuous'?'arrival':'arrival-preview',waitingForArrival:false});
  s.radio.towerVoice=s.radio.towerVoices?.[a.destination]??s.radio.towerVoice;

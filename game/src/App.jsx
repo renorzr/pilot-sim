@@ -32,13 +32,14 @@ import {aircraftSelectionAvailable} from './missions/aircraft-selection.js';
 import {createReplay,replayClip,advanceReplay,changeReplayClip,replayFrame,replayStatus} from './replay/highlights.js';
 import {ReplayControls} from './replay/ReplayControls.jsx';
 import {createAirportWorldManager}from './views/airport-world-manager.js';
+import {arrivalTimeOfDay} from './missions/arrival-state.js';
 import {createDestinationPreview}from './views/destination-preparation.js';
 import {createCruiseTransition,advanceCruiseTransition,commitCruiseTransition,cruiseVisualFlight}from './views/cruise-transition.js';
 import {LoadingProgress}from './LoadingProgress.jsx';
 import {ViewSelector,ExternalView} from './ExternalView.jsx';
 import {createViewState,setViewMode,orbitView,zoomView,resetView,resetCameraTransition} from './views/view-state.js';
 import {createAirportPresentation,advanceAirportPresentation,finishAirportPresentation,airportPresentationActive}from './views/airport-presentation.js';
-import {arrivalPreview,canSkipCruise} from './missions/airline.js';
+import {airlineRetryOptions,arrivalPreview,canSkipCruise} from './missions/airline.js';
 import {FlightJourneyPanel} from './FlightJourneyPanel.jsx';
 import {GroundPanel} from './GroundPanel.jsx';
 import {groundActive,groundFrozen,airportIntro,skipAirportIntro} from './missions/ground.js';
@@ -157,11 +158,12 @@ export function App(){
     const previousAirport=worldManager.current?.current()?.id??flight.current.airportId;
     resetCameraTransition(viewState.current);cameraPointers.current.clear();
     const previous=flight.current,preserve=previous.levelId===levelId?{pilotVoice:previous.radio.pilotVoice,towerVoice:previous.radio.towerVoice,towerVoices:previous.radio.towerVoices,copilotVoice:previous.radio.copilotVoice}:{};
-    const retryPlan=previous.levelId===levelId&&options.randomEvents===undefined?previous.airline?.eventPlan:null;
-    flight.current=createFlight(mode,{levelId,...preserve,randomEvents:options.randomEvents??retryPlan?.enabled,eventSeed:retryPlan?.seed,timeOfDay:options.timeOfDay??(levelId===previous.levelId?previous.timeOfDay:undefined),arrivalStart:options.arrivalStart??(levelId===previous.levelId?previous.arrival?.start:undefined),runways:options.runways??previous.runways,runwayId:options.runwayId,aircraft:options.aircraft??(previous.levelId===levelId?previous.aircraft:undefined),af447:options.af447??(previous.af447?{mode:previous.af447.mode}:undefined),sichuan:options.sichuan??(previous.sichuan?{mode:previous.sichuan.mode,damageMode:previous.sichuan.damageMode}:undefined),qf32:options.qf32??(previous.qf32?{mode:previous.qf32.mode,damageMode:previous.qf32.damageMode}:undefined),historical:options.historical?{...preserve,...options.historical}:previous.historical?{mode:previous.historical.mode,...preserve}:undefined,landingConfig:options.landingConfig??(levelId===previous.levelId?previous.landingConfig:undefined)});
+    const airlineOptions=previous.levelId===levelId&&options.randomEvents===undefined
+      ?airlineRetryOptions(previous.airline):{randomEvents:options.randomEvents};
+    flight.current=createFlight(mode,{levelId,...preserve,...airlineOptions,timeOfDay:options.timeOfDay??(levelId===previous.levelId?previous.timeOfDay:undefined),arrivalStart:options.arrivalStart??(levelId===previous.levelId?previous.arrival?.start:undefined),runways:options.runways??previous.runways,runwayId:options.runwayId,aircraft:options.aircraft??(previous.levelId===levelId?previous.aircraft:undefined),af447:options.af447??(previous.af447?{mode:previous.af447.mode}:undefined),sichuan:options.sichuan??(previous.sichuan?{mode:previous.sichuan.mode,damageMode:previous.sichuan.damageMode}:undefined),qf32:options.qf32??(previous.qf32?{mode:previous.qf32.mode,damageMode:previous.qf32.damageMode}:undefined),historical:options.historical?{...preserve,...options.historical}:previous.historical?{mode:previous.historical.mode,...preserve}:undefined,landingConfig:options.landingConfig??(levelId===previous.levelId?previous.landingConfig:undefined)});
     if(aircraftIdentity(previous.aircraft)!==aircraftIdentity(flight.current.aircraft)){setLoaded(false);setLoadingProgress({stage:'aircraft',percent:0});setError('');autoStart=false;}
     recording.current=new FlightRecording();if(!flight.current.historical&&!flight.current.qf32&&!flight.current.sichuan||flight.current.mission.practice)recording.current.observe(flight.current);replay.current?.director?.dispose?.();replay.current=null;setReplayState(null);setResultPanel(true);
-    worldManager.current?.retainDestination(flight.current.airline?.destination);setPrefetchProgress(null);
+    worldManager.current?.retainDestination(arrivalTimeOfDay(previous)===arrivalTimeOfDay(flight.current)?flight.current.airline?.destination:null);setPrefetchProgress(null);
     if(previousAirport!==flight.current.airportId){handleAirportChange();autoStart=false;}
     setRadioLanguage(flight.current,getLanguage());
     presentation.current=createAirportPresentation(flight.current);setPresenting(!!presentation.current?.active);startedRef.current=autoStart;

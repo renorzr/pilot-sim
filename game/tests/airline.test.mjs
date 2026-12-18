@@ -3,7 +3,10 @@ import {createFlight,advanceFlight,advanceSimulation,skipCruise,restoreCheckpoin
 import {AIRPORTS,XIAOSHAN,DAXING,airportOf}from'../src/airports/registry.js';
 import {vertexHeight,terrainHeight,terrainConfig}from'../src/terrain/heightfield.js';
 import {departureOf,groundActive,skipTaxi,skipAirportIntro}from'../src/missions/ground.js';
-import {canSkipCruise,arrivalPreview,routeDistance}from'../src/missions/airline.js';
+import {createDestinationPreview} from '../src/views/destination-preparation.js';
+import {FlightRecording} from '../src/replay/flight-recording.js';
+import {createCruiseTransition,cruiseVisualFlight} from '../src/views/cruise-transition.js';
+import {airlineRetryOptions,drawTimePlan,canSkipCruise,arrivalPreview,routeDistance}from'../src/missions/airline.js';
 import {AIRLINE_ROUTES,AIRPORT_MISSIONS,LEVELS,nextLevel}from'../src/missions/catalog.js';
 import {groundPilot}from'./ground-pilot.mjs';import {pilotInput,flyLevel}from'./pilot.mjs';
 import {normalizeProgress,recommendedLevel,recordResult}from'../src/missions/progress.js';
@@ -97,4 +100,66 @@ test('manual cut carries weather, damage and archived assessments through previe
  r.weather.gust.seed++;r.approachAttempts[1].gates.length=0;
  assert.equal(r.checkpoint.weather.gust.seed,88);
  assert.equal(r.checkpoint.approachAttempts[1].gates.length,1);
+});
+
+test('route lighting uses displayed minutes and independent fair draws only above 180',()=>{
+ for(const {estimatedMinutes:m,duration} of AIRLINE_ROUTES){
+  assert.equal(m%5,0);
+  assert.equal(duration,m<60?`全程约 ${m} 分钟`:`全程约 ${Math.floor(m/60)} 小时 ${m%60} 分钟`);
+ }
+ for(const m of [179,180,181]){
+  const counts={};
+  for(let i=0;i<100;i++)for(let j=0;j<100;j++){
+   const draws=[i/100,j/100];
+   const {departure,arrival}=drawTimePlan(m,()=>draws.shift());
+   assert.equal(draws.length,m>180?0:1);
+   assert.equal(departure,i<50?'day':'night');
+   assert.equal(arrival,m<=180?departure:j<50?'day':'night');
+   const key=departure+arrival;
+   counts[key]=(counts[key]??0)+1;
+  }
+  assert.deepEqual(counts,m>180?{dayday:2500,daynight:2500,nightday:2500,nightnight:2500}:{dayday:5000,nightnight:5000});
+ }
+});
+test('manual time applies at both ends without lighting draws or events',()=>{
+ for(const timeOfDay of ['day','night']){
+  const s=createFlight(null,{levelId:'pkx-sin',randomEvents:false,timeOfDay,lightingRandom:()=>assert.fail()});
+  assert.equal(s.timeOfDay,timeOfDay);
+  assert.equal(s.airline.timePlan,undefined);
+  assert.equal(s.airline.eventPlan.events.length,0);
+  assert.equal(createDestinationPreview(s.airline.destination,s).timeOfDay,timeOfDay);
+ }
+});
+test('random lighting persists through cruise cut, go-around, retry, checkpoint and replay seeks',()=>{
+ const draws=[0,.5],levelId='pkx-sin';
+ const s=createFlight(null,{levelId,eventSeed:2,lightingRandom:()=>draws.shift()});
+ assert.equal(draws.length,0);
+ assert.equal(s.timeOfDay,'day');
+ assert.equal(createDestinationPreview(s.airline.destination,s).timeOfDay,'night');
+ const plan={departure:'day',arrival:'night'};
+ assert.deepEqual(restoreCheckpoint(s).airline.timePlan,plan);
+ until(s,canSkipCruise);
+ const r=new FlightRecording(),transition=createCruiseTransition(s);
+ r.observe(s);
+ assert(skipCruise(s));
+ r.observe(s);
+ assert.equal(cruiseVisualFlight(transition).timeOfDay,'day');
+ assert.equal(s.timeOfDay,'night');
+ assert.equal(restoreCheckpoint(s).timeOfDay,'night');
+ for(const index of [1,0,1]){
+  const seg=r.segments[index];
+  assert.equal(r.sample(index,seg.start).timeOfDay,index?'night':'day');
+ }
+ delete r.segments[1].base.timeOfDay;
+ assert.equal(r.sample(1,r.segments[1].start).timeOfDay,'day');
+ until(s,s=>s.airline.phase==='arrival',()=>({}));
+ assert(beginGoAround(s,'unstable'));
+ const restored=restoreCheckpoint(s);
+ assert(restored.goAround);
+ assert.equal(restored.timeOfDay,'night');
+ assert.deepEqual(restored.airline.timePlan,plan);
+ const retry=createFlight(null,{levelId,...airlineRetryOptions(restored.airline),lightingRandom:()=>assert.fail()});
+ assert.equal(retry.timeOfDay,'day');
+ assert.deepEqual(retry.airline.timePlan,plan);
+ assert.equal(retry.airline.eventPlan.seed,2);
 });

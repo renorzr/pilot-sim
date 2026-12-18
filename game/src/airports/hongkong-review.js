@@ -6,7 +6,6 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {PUDONG,HONGQIAO,HONGKONG,HONGKONG_2010,HONGKONG_LEGACY,HONGKONG_2010_LEGACY} from './registry.js';
 import {buildRealAirportWorld} from './real-airport-world.js';
-import {loadHongkongCity} from './hongkong-city-world.js';
 import {departureOf} from '../missions/ground.js';
 const host=document.querySelector('#view'),status=document.querySelector('#status'),era=document.querySelector('#era'),shot=document.querySelector('#shot'),mode=document.querySelector('#mode');
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setClearColor('#9dbccc');host.appendChild(renderer.domElement);
@@ -98,7 +97,9 @@ function batchGround(){
  for(const[material,meshes]of groups){if(meshes.length<2)continue;const parts=meshes.map(m=>{const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();g.applyMatrix4(m.matrixWorld);for(const key of Object.keys(g.attributes))if(!['position','normal',...(material.map?['uv']:[])].includes(key))g.deleteAttribute(key);if(!g.attributes.normal)g.computeVertexNormals();return g;});const geometry=mergeGeometries(parts);parts.forEach(g=>g.dispose());if(geometry){const mesh=new THREE.Mesh(geometry,material);mesh.renderOrder=meshes[0].renderOrder;meshes.forEach(m=>m.removeFromParent());scene.add(mesh);}}
 }
 function disposeScene(){active?.dispose();active=null;diagnosticMaterial?.dispose();diagnosticMaterial=null;if(scene){const geometries=new Set(),materials=new Set(),textures=new Set();scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:o.material?[o.material]:[]){materials.add(m);for(const v of Object.values(m))if(v?.isTexture)textures.add(v);}});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}scene=null;terrain=null;originalMaterial=null;}
+let controller;
 async function load(){
+ controller?.abort();controller=new AbortController();
  cancelPass();
  const shanghai=!!references[era.value];
  shot.hidden=shanghai;
@@ -107,17 +108,17 @@ async function load(){
  const id=++generation;report={ready:false,edition:era.value};document.body.dataset.ready='false';disposeScene();const airport=editions[era.value];scene=new THREE.Scene();scene.background=new THREE.Color('#9dbccc');scene.add(new THREE.HemisphereLight('#e4f1fa','#69725d',2.1));const sun=new THREE.DirectionalLight('#fff0d7',2.8);sun.position.set(-3000,5000,1500);scene.add(sun);setShot();
  try{
   const built=buildRealAirportWorld({scene,airport,asphalt:null,grass:null,mat:(color,extra={})=>new THREE.MeshStandardMaterial({color,roughness:.88,...extra}),departurePlan:departureOf(airport.id)});terrain=built.terrain;originalMaterial=terrain.material;batchGround();
-  const loader=shanghai?(await import('../regions/shanghai-city.js')).loadShanghaiCity:loadHongkongCity;
+  const loader=await airport.scenery.cityLoader();
   if(id!==generation)return;
   let queued=false;
-  const selectedScene=scene,selectedTerrain=terrain,city=await loader({includeRegion:era.value!=='baseline',scene:selectedScene,terrain:selectedTerrain,airport,camera,isCurrent:()=>id===generation,onProgress:p=>{if(id===generation)status.textContent=(airport.data.layoutId||airport.id)+' · '+p.stage+' '+Math.round(p.fraction*100)+'%';},onChange:()=>{
+  const selectedScene=scene,selectedTerrain=terrain,city=await loader({signal:controller.signal,includeRegion:era.value!=='baseline',scene:selectedScene,terrain:selectedTerrain,airport,camera,isCurrent:()=>id===generation,onProgress:p=>{if(id===generation)status.textContent=(airport.data.layoutId||airport.id)+' · '+p.stage+' '+Math.round(p.fraction*100)+'%';},onChange:()=>{
    // Model completion emits many notifications before the root is attached.
    // Draw the accepted scene once per animation frame, never a stale scene.
    if(id!==generation||!active||queued)return;
    queued=true;
    requestAnimationFrame(()=>{queued=false;if(id===generation)draw();});
   }});
-  if(id!==generation){city.dispose();return;}active=city;active.activate();diagnostic();await active.settled();draw();
+  if(id!==generation){city.dispose();return;}active=city;active.activate();diagnostic();await active.settled();if(id!==generation)return;draw();
   report={ready:true,edition:era.value,layoutId:airport.data.layoutId||airport.id,manifestHash:airport.data.manifestHash,semanticHash:airport.data.semanticHash,sceneStats:active.stats()};document.body.dataset.ready='true';status.textContent=`${report.layoutId}\n资源 ${report.sceneStats.region?.id||report.manifestHash||airport.id}\n拖动查看或切换固定视点；保存按钮导出当前画布原图。`;
  }catch(e){if(id!==generation)return;report.error=e.message;status.textContent=e.message;document.body.dataset.error=e.message;console.error(e);}
 }

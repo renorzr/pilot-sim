@@ -135,3 +135,33 @@ test('preview replay seeks across approach installation, activation and archived
  assert.equal(r.sample(0,0).weather.approach,undefined);
  assert.deepEqual(r.sample(0,0).landingAttempts,[]);
 });
+
+import {airportOf} from '../src/airports/registry.js';
+import {layoutIdentity} from '../src/airports/hongkong-layouts.js';
+
+test('seeking dated Hong Kong recordings resolves both visible and prefetched runway worlds',()=>{
+ const ids=['hongkong@07L','hongkong-legacy-v2@07L','hongkong-2010-legacy-v1','hongkong-2010-v1','hongkong-legacy-v1@07L'];
+ const recording=new FlightRecording(),f=sceneryFixture();
+ for(const id of ids){
+  const a=airportOf(id),airportId=a.recordedFrameId||id;
+  const state=createFlight(null,{levelId:a.historicalLayout?'history-cx780':'hongkong-landing'});
+  Object.assign(state,{time:0,airportId,airportLayout:{...layoutIdentity(a),runwayFrame:airportId}});
+  recording.startSegment(state);
+  state.time=5;recording.write(state);
+ }
+ const clips=recording.replaySegments().map(s=>({id:s.id,segment:s.id,airportId:s.airportId,start:0,end:5,duration:5,recordedDuration:5,time:2}));
+ const replay={clips,recording,index:0,elapsed:0,fade:0};
+ try{
+  for(const index of [0,1,2,3,4,3,1,0]){
+   replay.index=index;replay.elapsed=index%2?4.8:.2;
+   prepareReplayScenery(f.worlds,replay,false);
+   for(const r of f.records)if(!r.disposed)r.ready();
+   prepareReplayScenery(f.worlds,replay,false);
+   assert.equal(f.worlds.current().id,ids[index]);
+   assert.equal(f.worlds.prepared().id,ids[(index+1)%ids.length]);
+   assert.deepEqual([...f.installed],[ids[index]]);
+   assert.equal(replayFrame(replay).state.airportLayout.manifestHash,airportOf(ids[index]).data.manifestHash);
+   assert(!replay.loading);
+  }
+ }finally{f.worlds.dispose();}
+});

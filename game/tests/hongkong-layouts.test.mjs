@@ -160,3 +160,115 @@ test('old Hong Kong replay and retry agree on runway, missing weather fields and
  assert(recording.events.some(e=>e.segment===1&&e.type==='fault'&&e.time===1.25));
  assert(recording.timeline.some(e=>e.segment===1&&e.type==='mission'&&e.data[0].type==='fault'));
 });
+
+import {mappedCacheNamespaces} from '../src/airports/city-persistent-cache.js';
+import {airportLights} from '../src/airports/city-night-lighting.js';
+import {loadMappedCity} from '../src/airports/mapped-city-world.js';
+
+const editions=['hongkong','hongkong-2010-v1','hongkong-legacy-v1','hongkong-legacy-v2','hongkong-2010-legacy-v1'];
+test('five VHHH sources share bytes only within an edition and keep all runway models separate',async()=>{
+ const models=new Set(),sources=new Set(),images=new Set();
+ for(const id of editions){
+  const base=airportOf(id),source=base.scenery.citySource,m=await manifest(base);
+  assert.equal(await base.scenery.cityLoader(),loadMappedCity);
+  assert.equal(source.sourceAirportId,id);
+  assert.equal(source.regionalDetail,m.layoutId==='vhhh/modern-v3');
+  assert.equal(base.scenery.fixedNight,false);
+  const shared=mappedCacheNamespaces(base,m,source.id);
+  sources.add(shared.sourceNamespace);images.add(shared.namespaces.images);
+  for(const {id:end} of runwayOptions(id)){
+   const a=airportOf(airportRunwayId(id,end)),keys=mappedCacheNamespaces(a,m,source.id);
+   assert.equal(keys.sourceNamespace,shared.sourceNamespace);
+   assert.equal(keys.namespaces.images,shared.namespaces.images);
+   models.add(keys.namespaces.models);
+   const recorded=a.recordedFrameId||a.id;
+   assert.equal(airportOf({airportId:recorded,airportLayout:{...layoutIdentity(a),runwayFrame:recorded}}).id,a.id);
+  }
+  for(const field of ['layoutId','revision','semanticHash','sha256'])
+   assert.throws(()=>mappedCacheNamespaces(base,{...m,[field]:'wrong'},source.id),/mismatch/);
+ }
+ assert.equal(sources.size,5);assert.equal(images.size,5);assert.equal(models.size,26);
+ await assert.rejects(loadMappedCity({airport:{...HONGKONG,scenery:HONGKONG_2010.scenery}}),/mismatch/);
+});
+
+test('VHHH threshold, approach, pavement edges and water lighting use the selected runway and edition',()=>{
+ for(const base of [HONGKONG,HONGKONG_2010])for(const option of runwayOptions(base.id)){
+  const airport=airportOf(airportRunwayId(base.id,option.id)),{runway,data}=airport;
+  const end=data.runways.flatMap(r=>r.ends).find(e=>e.id===runway.id);
+  const threshold=end.threshold??end,p=airport.project(threshold.longitude,threshold.latitude);
+  assert(Math.hypot(p.x,p.z)<.001);
+  assert(Math.abs(runway.heading-end.trueHeadingDeg)<.2);
+  assert.equal(runway.navigation,data.navigation.find(n=>n.runwayEndId===end.id));
+  assert.equal(runway.navigation.runwayPhysicalId,runway.physicalId);
+  const group=new THREE.Group(),water=new THREE.MeshStandardMaterial(),white=new THREE.MeshBasicMaterial(),yellow=white.clone();
+  const update=airportLights({group,airport,features:[],water,white,yellow,papi:[]});
+  const root=group.children[0],positions=root.children[0].geometry.attributes.position;
+  const lamp=(x,y,z)=>{
+   for(let i=0;i<positions.count;i++)if(Math.hypot(positions.getX(i)-x,positions.getY(i)-y,positions.getZ(i)-z)<.002)return true;
+   return false;
+  };
+  assert(!root.visible);
+  update({night:true});assert(root.visible);assert.equal(water.color.r,airport.scenery.nightLights.water.scale);
+  assert(lamp(-runway.width/2,.45,3)&&lamp(-runway.width/2,.45,-runway.length)&&lamp(0,1.4,900));
+  for(const r of data.runways){
+   const [a,b]=r.ends.map(e=>airport.project(e.longitude,e.latitude));
+   const d=(r.widthM/2+3)/Math.hypot(b.x-a.x,b.z-a.z);
+   for(const side of [-1,1])assert(lamp(a.x-side*d*(b.z-a.z),.75,a.z+side*d*(b.x-a.x)));
+  }
+  update({night:false});assert(!root.visible);assert.equal(water.color.r,1);
+  root.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});
+  for(const m of [water,white,yellow])m.dispose();
+ }
+});
+
+test('a superseded runway preparation cannot publish over a new edition, including late model results',async()=>{
+ const originalFetch=globalThis.fetch,originalBitmap=globalThis.createImageBitmap;
+ const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(),terrain=new THREE.Mesh(new THREE.PlaneGeometry(),new THREE.MeshStandardMaterial());
+ const initial=terrain.geometry;
+ let closed=0,stale=false;
+ globalThis.fetch=async path=>new Response(await readFile(new URL('../../public/'+String(path).replace(/^\//,''),import.meta.url)));
+ globalThis.createImageBitmap=async()=>({close(){closed++;}});
+ try{
+  const options={scene,terrain,camera};
+  const controller=new AbortController();
+  const pending=loadMappedCity({...options,airport:airportOf('hongkong@07C'),signal:controller.signal,onProgress(p){
+   if(p.completed&&!stale){stale=true;controller.abort();}
+  }});
+  await assert.rejects(pending,{name:'AbortError'});
+  assert(stale);assert.equal(closed,1);assert.equal(scene.children.length,0);
+  assert(terrain.geometry===initial&&terrain.material.map===null);
+  for(const id of ['hongkong-2010-v1@25R','hongkong-legacy-v2@07C','hongkong@07L']){
+   const airport=airportOf(id);
+   const city=await loadMappedCity({...options,airport});
+   try{
+    assert.equal(city.stats().airportId,id);
+    assert.equal(city.stats().sourceFrame,airport.terrainFrameId);
+    assert.equal(city.stats().layoutId,airport.data.layoutId);
+    assert.equal(!!city.stats().region,id==='hongkong@07L');
+    assert(!city.stats().active);
+    city.activate();city.activate();assert(city.stats().active);
+    const p=airport.project(113.92,22.252);
+    const ray=new THREE.Raycaster(new THREE.Vector3(p.x,5000,p.z),new THREE.Vector3(0,-1,0));
+    const hit=ray.intersectObject(terrain)[0];
+    assert(hit&&Math.abs(hit.point.y-terrainHeight(p.x,p.z,id))<.03,id);
+    city.update(camera,{night:true});await city.settled();
+    const groups=city.root.getObjectsByProperty('name','District windows');
+    assert(groups.length>0,id);
+    for(const lights of groups){
+     const p=lights.geometry.attributes.position;
+     assert(lights.parent.visible&&p.count>0&&p.array.every(Number.isFinite));
+     for(let i=0;i<p.count;i++)assert(!seaAt(id,p.getX(i),p.getZ(i)),id);
+    }
+    city.update(camera,{night:false});assert(groups.every(l=>!l.parent.visible));
+    city.deactivate();assert(!city.stats().active);
+   }finally{city.dispose();city.dispose();}
+   city.activate();assert(!city.stats().active);
+   assert(terrain.geometry===initial&&terrain.material.map===null);
+   assert.equal(scene.children.length,0);
+  }
+  assert.equal(closed,4);
+ }finally{
+  globalThis.fetch=originalFetch;globalThis.createImageBitmap=originalBitmap;
+  initial.dispose();terrain.material.dispose();
+ }
+});

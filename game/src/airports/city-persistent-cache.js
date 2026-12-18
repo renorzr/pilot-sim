@@ -18,7 +18,18 @@ export function cityCacheNamespaces(airport,manifest){
 export function mappedCacheNamespaces(airport,manifest,regionId){
  const namespaces=cityCacheNamespaces(airport.id,manifest);
  if(regionId)namespaces.models+=':region-'+regionId+'-'+scenerySource(airport).revision;
- const sourceNamespace=regionId?cityCacheNamespaces(regionId,manifest).source:namespaces.source;
+ const shared=regionId?cityCacheNamespaces(regionId,manifest):namespaces;
+ const source=scenerySource(airport);
+ if(source?.layoutId){
+  if(['layoutId','revision','semanticHash'].some(k=>manifest[k]!==source[k])||manifest.sha256!==source.manifestHash||regionId!==source.id)
+   throw Error('City cache layout mismatch');
+  const basis=JSON.stringify([source.sourceAirportId,source.frame.threshold,source.frame.heading,source.semanticHash]);
+  const {longitude,latitude}=airport.unproject(0,0);
+  namespaces.models+=':'+basis+':'+JSON.stringify([longitude,latitude,airport.runway.heading,airport.elevationM]);
+  namespaces.images=shared.images+':'+basis;
+  return {namespaces,sourceNamespace:shared.source+':'+basis};
+ }
+ const sourceNamespace=shared.source;
  return {namespaces,sourceNamespace};
 }
 const TYPES={Uint8Array,Int8Array,Uint16Array,Int16Array,Uint32Array,Int32Array,Float32Array,Float64Array};

@@ -66,7 +66,8 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
  const white=groundPaint(new THREE.MeshBasicMaterial({color:'#e6e5d9'}),11),yellow=groundPaint(new THREE.MeshBasicMaterial({color:'#d1b35a'}));
  const runwayMat=mat('#747b7b',{map:asphalt,...layer(5)});
  const reservedRunways=runwayFootprints(airport);
- if(airport.region)buildRegionalWater({root:group,airport,material:water,surfaceOffset:.15});
+ const regionalWater=airport.region||scenery.regionalWater;
+ if(regionalWater)buildRegionalWater({root:group,airport,material:water,surfaceOffset:.15});
  function stripMesh(positions,material,name='source-ground-strip'){
   if(!positions.length)return;
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.computeVertexNormals();const mesh=new THREE.Mesh(g,material);mesh.name=name;group.add(mesh);
@@ -103,7 +104,7 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
  // legacy strips beyond that footprint without overlapping streamed pavement.
  const roadReservations=[...reservedRunways,[{x:-30000,z:-30000},{x:30000,z:-30000},{x:30000,z:30000},{x:-30000,z:30000}]];
  for(const feature of features){
-  if(airport.region&&isSeaLevelWater(feature))continue;
+  if(regionalWater&&isSeaLevelWater(feature))continue;
   const tags=feature.tags||{},coordinates=feature.geometry;if(!Array.isArray(coordinates)||coordinates.length<2)continue;
   const points=local(coordinates);
   if(scenery.parkingPositions&&tags.aeroway==='parking_position')strip(points,.35,yellow,G.paint);
@@ -186,6 +187,6 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
   const m=new THREE.Mesh(unit,buildingMaterials[i%3]);m.scale.set(Math.max(3,maxX-minX),h,Math.max(3,maxZ-minZ));m.position.set(x,height(x,z)+h/2,z);group.add(m);
  }
  orderGroundPaint(group);
- const updateAirportLights=scenery.fixedNight?airportLights({group,airport,features,local,departurePlan,water,white,yellow,papi,terminal:customScenery}):null;
+ const updateAirportLights=scenery.nightLights?airportLights({group,airport,features,local,departurePlan,water,white,yellow,papi,terminal:customScenery}):null;
  return{exitSigns,approachLighting,runwayMat,papi,terrain,updateAirportLights};
 }

@@ -1,3 +1,4 @@
+import {cityCellStream} from './city-cell-stream.js';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -35,9 +36,9 @@ export function silhouette(objects){
 }
 const bytes=g=>Object.values(g.attributes).reduce((n,a)=>n+a.array.byteLength,g.index?.array.byteLength||0);
 const span=1500,limit=6;
-export function neighborhoodBlocks(objects,root,onChange){
+export function neighborhoodBlocks(objects,root,onChange,isCurrent){
  const cells=new Map(),material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85});
- let ready=true,nearMaterial,disposed=false,pending=Promise.resolve(),resident=0,wanted=new Set();
+ let ready=true,nearMaterial,disposed=false,resident=0,wanted=new Set();
  function add(geometry,mat,name){
   const mesh=new THREE.Mesh(geometry,mat);mesh.name=name;mesh.castShadow=true;
   root.add(mesh);resident+=bytes(geometry);return mesh;
@@ -88,17 +89,18 @@ export function neighborhoodBlocks(objects,root,onChange){
  function release(mesh){
   resident-=bytes(mesh.geometry);mesh.removeFromParent();mesh.geometry.dispose();
  }
+ const stream=cityCellStream(isCurrent);
  function update({x,z}){
+  if(disposed)return;
   const sorted=[...cells.values()];
   for(const c of sorted)c.distance=Math.hypot(x-c.x,z-c.z);
   sorted.sort((a,b)=>a.distance-b.distance);
   const next=new Set(sorted.filter(c=>c.distance<(wanted.has(c)?3200:2600)).slice(0,limit));
   if(next.size===wanted.size&&[...next].every(c=>wanted.has(c)))return;
   wanted=next;ready=false;
-  pending=pending.then(async()=>{
-   if(disposed||wanted!==next)return;
+  stream.schedule(async current=>{
    const module=next.size?await import('./hongkong-near.js'):null;
-   if(disposed||wanted!==next)return;
+   if(!current())return;
    for(const c of sorted)if(c.near&&!next.has(c)){
     c.near.dispose();c.near=null;
    }
@@ -107,14 +109,14 @@ export function neighborhoodBlocks(objects,root,onChange){
     nearMaterial??=module.facadeMaterial();
     c.near=module.closeGeometry(c.objects,colors);
     await new Promise(resolve=>setTimeout(resolve,0));
-    if(disposed||wanted!==next)return;
+    if(!current())return;
    }
    publish();ready=true;onChange();
   });
  }
- return {update,setAirportMeshes,settled:()=>pending,stats:()=>({ready,cells:cells.size,nearCells:[...cells.values()].filter(c=>c.near).length,
+ return {update,setAirportMeshes,settled:stream.settled,stats:()=>({ready,cells:cells.size,nearCells:[...cells.values()].filter(c=>c.near).length,
   bytes:resident+(nearMaterial?5462:0)}),dispose(){
-  disposed=true;
+  disposed=true;stream.dispose();
   if(mesh)release(mesh);
   for(const c of cells.values()){c.far.dispose();c.near?.dispose();}
   material.dispose();nearMaterial?.map.dispose();nearMaterial?.dispose();

@@ -51,6 +51,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
   const label=()=>renderer.domElement.setAttribute('aria-label',t('实时 3D 机场外景'));
   label();const stopLanguage=subscribeLanguage(label);
   const scene = new THREE.Scene();
+  const cityController=new AbortController();
   const hasMappedCity=!!scenery.cityLoader;
   let cityActive=activate;
   let dirty = true, lastView = '',disposed=false,aircraft=null,aircraftReady=false,texturesReady=false,readyReported=false,lastAnimationTime=null,visualOffset=0,replayDetails=null,city=null,cityReady=!hasMappedCity,cityTerrain=null,exitSigns=[];
@@ -287,7 +288,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
       const loadCity=await scenery.cityLoader();
       if(disposed)return;
       const value=await loadCity({
-        scene,terrain:cityTerrain,airport,camera,loadingManager:loading,
+        scene,terrain:cityTerrain,airport,camera,loadingManager:loading,signal:cityController.signal,
         onProgress:detail=>progress.update('city',detail.fraction,detail),
         isCurrent:()=>!disposed,onChange:()=>{dirty=true;},
         maxAnisotropy:renderer.capabilities.getMaxAnisotropy(),
@@ -362,7 +363,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
     stats() { return { calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,rendererMemory:{...renderer.info.memory,programs:renderer.info.programs?.length||0},exitSigns,city:city?.stats()??null,replayDetails:replayDetails?.stats()??null,historyEffects:historyEffects?.stats()??null }; },
     dispose() {
       if(disposed)return;
-      disposed=true;environment.dispose();stopLanguage();resizeObserver.disconnect();contactShadow.dispose();oceanWorld?.dispose();historyEffects?.dispose();qf32Effects?.dispose();replayDetails?.dispose();aircraft?.dispose();city?.dispose();enrouteGround?.dispose();
+      disposed=true;cityController.abort();environment.dispose();stopLanguage();resizeObserver.disconnect();contactShadow.dispose();oceanWorld?.dispose();historyEffects?.dispose();qf32Effects?.dispose();replayDetails?.dispose();aircraft?.dispose();city?.dispose();enrouteGround?.dispose();
       const geometries=new Set(sourceGeometries), materials=new Set(), textures=new Set();
       scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material){for(const m of Array.isArray(o.material)?o.material:[o.material])materials.add(m);}});
       materials.forEach(m=>{for(const value of Object.values(m))if(value?.isTexture)textures.add(value);m.dispose();});

@@ -1,5 +1,6 @@
 import {buildingLights,lightWaterMask} from './city-district-lights.js';
 import {validateSceneryFrame} from '../regions/scenery-source.js';
+import {airportOf} from './registry.js';
 import {loadRunwayCity} from '../regions/runway-city.js';
 import * as THREE from 'three';
 import {mergeGeometries}from 'three/addons/utils/BufferGeometryUtils.js';
@@ -24,12 +25,24 @@ export function batchCityGeometry(root,sourceGeometries){
  for(const[material,meshes]of batches){if(meshes.length<2)continue;const parts=meshes.map(m=>{const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();g.applyMatrix4(inverse.clone().multiply(m.matrixWorld));const keep=['position','normal',...(material.map?['uv']:[]),...(material.vertexColors?['color']:[])];for(const a of Object.keys(g.attributes))if(!keep.includes(a))g.deleteAttribute(a);if(!g.attributes.normal)g.computeVertexNormals();return g;}),merged=mergeGeometries(parts,false);parts.forEach(g=>g.dispose());if(!merged)throw Error('City geometry merge failed');const mesh=new THREE.Mesh(merged,material);mesh.name='city-batch-'+material.name;mesh.renderOrder=meshes[0].renderOrder;mesh.castShadow=meshes.some(m=>m.castShadow);mesh.receiveShadow=meshes.some(m=>m.receiveShadow);root.add(mesh);meshes.forEach(m=>m.removeFromParent());}
 }
 export async function loadMappedCity(options){
- const {airport,isCurrent=()=>true}=options;
+ const {airport,signal,isCurrent:current=()=>true}=options;
+ const isCurrent=()=>!signal?.aborted&&current();
+ options={...options,isCurrent};
  const source=airport.scenery?.citySource;
  if(!isCurrent())throw new DOMException('City load cancelled','AbortError');
- if(airport.sceneryAirportId)return loadRunwayCity(options,loadMappedCity);
+ if(airport.data?.layoutId&&!source?.prepare)throw Error('Missing city layout adapter');
+ if(airport.sceneryAirportId&&!source?.prepare)return loadRunwayCity(options,loadMappedCity);
  if(source){
-  if(source.frame)validateSceneryFrame(airport,source.frame,source.id);
+  const canonical=source.prepare?airportOf(source.sourceAirportId):airport;
+  if(source.frame)validateSceneryFrame(canonical,source.frame,source.id);
+  if(source.prepare){
+   const registered=airportOf(airport.id);
+   if(canonical.scenery.citySource!==source||registered.scenery.citySource!==source||
+      registered.data!==airport.data||registered.runway!==airport.runway||
+      registered.project!==airport.project||registered.unproject!==airport.unproject||registered.elevationM!==airport.elevationM||
+      (airport.terrainFrameId||airport.id)!==canonical.id)throw Error('City layout/frame mismatch');
+   options={...options,canonical};
+  }
   options={...options,...source,regionId:source.id};
  }
  // Keep ownership through download, decoding and preparation, including
@@ -50,7 +63,24 @@ export async function loadMappedCity(options){
   for(const resource of [...resources].reverse())resource.dispose();
   resources.clear();
  }
- try{return await prepareMappedCity(options,{own,release,resources});}
+ const prepare=source?.prepare??prepareMappedCity;
+ try{
+  const city=await prepare(options,{own,resources});
+  if(!isCurrent())throw new DOMException('City load cancelled','AbortError');
+  let active=false;
+  function deactivate(){
+   if(!active)return;
+   active=false;
+   city.deactivate();
+  }
+  return {...city,
+   activate(){if(!released&&!active&&isCurrent()){city.activate();active=true;}},
+   deactivate,
+   update(...args){if(!released&&isCurrent())city.update(...args);},
+   settled:async()=>{if(!released)await city.settled();},
+   dispose(){deactivate();release();},
+  };
+ }
  catch(error){release();throw error;}
 
 }
@@ -84,7 +114,7 @@ async function loadCityBuildings({airport,regionId,buildingManifestPath,sourceAi
  return {buildingManifest,namespaces,sourceNamespace,denseData,sourceCacheHit};
 }
 
-async function prepareMappedCity(options,{own,release,resources}){
+async function prepareMappedCity(options,{own,resources}){
  const {scene,terrain,airport,camera=null,loadingManager,onProgress=()=>{},onChange=()=>{},isCurrent=()=>true,maxAnisotropy=8,regionId=null,season='summer',buildingManifestPath,imageryManifestPath,woodlandSourcePath=null,trafficManifestPath=null,adaptData=null,installContacts=null,materialAirport=airport,createLandmarks=()=>({stats:{triangles:0},records:[]})}=options;
  const persistentCache=createCityPersistentCache(airport.id),sourceCache=regionId?createCityPersistentCache(regionId):persistentCache,imageNamespace=(regionId||airport.id)+':images:1';
  const loadTexture=(record,loader)=>loadCachedCityTexture(record,loader,sourceCache,imageNamespace);
@@ -121,7 +151,7 @@ async function prepareMappedCity(options,{own,release,resources}){
  const uv=terrain.geometry.attributes.uv,p=terrain.geometry.attributes.position;for(let i=0;i<p.count;i++)uv.setXY(i,...geographicUv(airport,imagery.overview.bounds,p.getX(i),p.getZ(i)));uv.needsUpdate=true;
  const material=terrain.material;
  const fallback=new THREE.Color('#a8a18b'),detailLoader=new THREE.TextureLoader(),uniforms={cityRegional:{value:textures[1]},cityRegionRect:{value:new THREE.Vector4(...detailRect(imagery.overview.bounds,imagery.regional.bounds))},citySeaMask:{value:seaMask},citySeaRect:{value:new THREE.Vector4(...detailRect(imagery.overview.bounds,imagery.seaMask?.bounds||imagery.overview.bounds))},cityCoastMask:{value:coastMask},cityCoastRect:{value:new THREE.Vector4(...detailRect(imagery.overview.bounds,imagery.coastMask?.bounds||imagery.regional.bounds))},cityFallback:{value:fallback}};
- const slots=3,capacity=4;let disposed=false;
+ const slots=3,capacity=4;
  for(let i=0;i<slots;i++){uniforms['cityDetail'+i]={value:textures[0]};uniforms['cityRect'+i]={value:new THREE.Vector4(2,2,1,1)};}
  function syncDetails(){
   const active=stream.active();for(let i=0;i<slots;i++){const entry=active[i];uniforms['cityDetail'+i].value=entry?.texture||textures[0];uniforms['cityRect'+i].value.set(...(entry?detailRect(imagery.overview.bounds,entry.tile.bounds):[2,2,1,1]));}onChange();
@@ -191,7 +221,7 @@ async function prepareMappedCity(options,{own,release,resources}){
   uninstallRoads();uninstallDenseCity();uninstallWoodland();
  }
  function activate(){
-  if(disposed||active||!isCurrent())return;
+  if(active||!isCurrent())return;
   if(installContacts)uninstallDenseCity=installContacts(denseData,woodlands.data,roads?.index);
   else{
    uninstallDenseCity=installDenseCity(denseData,airport.id);
@@ -201,7 +231,6 @@ async function prepareMappedCity(options,{own,release,resources}){
   active=true;
  }
  return{root,activate,deactivate,update(camera,timing={}){
-  if(disposed||!isCurrent())return;
   if(cityNight&&cityNight.value!==!!timing.night){
    cityNight.value=!!timing.night;
    landmarks.setNight?.(cityNight.value);
@@ -214,10 +243,5 @@ async function prepareMappedCity(options,{own,release,resources}){
   }
   camera.getWorldDirection(direction);const height=surfaceHeight(camera.position.x,camera.position.z,airport.id),distance=direction.y<-.03?Math.min(6000,Math.max(0,(camera.position.y-height)/-direction.y)):6000;
   focus.copy(camera.position).addScaledVector(direction,distance);stream.update(selectImageryTiles(imagery.tiles,airport,camera.position,focus,slots));denseRenderer.update(camera);woodlands.update(camera);roads?.update(camera,timing);
- },settled:()=>Promise.all([stream.settled(),denseRenderer.settled(),roads?.settled()]),stats(){const info=stream.stats(),urban=denseRenderer.stats(),forest=woodlands.stats(),traffic=roads?.stats(),cached=imagery.tiles.filter(t=>info.cachedDetailIds.includes(t.id));return{...stats,...info,persistentCache:persistentCache.stats(),sharedSourceCache:sourceCache.stats(),urbanStats:urban,woodlandStats:{...forest,sourceCacheHit:woodlands.sourceCacheHit,offlinePrepared:woodlands.offlinePrepared},roadTraffic:traffic,triangles:urban.triangles+landmarks.stats.triangles+forest.triangles+(traffic?traffic.surfaceTriangles+traffic.render.triangles+(traffic.regional?traffic.regional.surfaceTriangles+traffic.regional.render.triangles:0):0),textureCount:textures.length+2+cached.length+proceduralTextures.size,textureBytes:baseBytes+proceduralTextureBytes+cached.reduce((s,r)=>s+r.bytes,0),estimatedTextureGpuBytes:Math.ceil(baseGpuBytes+proceduralTextureBytes*4/3+cached.reduce((s,r)=>s+r.width*r.height*4*4/3,0))};},dispose(){
-  if(disposed)return;
-  disposed=true;
-  deactivate();
-  release();
- }};
+ },settled:()=>Promise.all([stream.settled(),denseRenderer.settled(),roads?.settled()]),stats(){const info=stream.stats(),urban=denseRenderer.stats(),forest=woodlands.stats(),traffic=roads?.stats(),cached=imagery.tiles.filter(t=>info.cachedDetailIds.includes(t.id));return{...stats,...info,persistentCache:persistentCache.stats(),sharedSourceCache:sourceCache.stats(),urbanStats:urban,woodlandStats:{...forest,sourceCacheHit:woodlands.sourceCacheHit,offlinePrepared:woodlands.offlinePrepared},roadTraffic:traffic,triangles:urban.triangles+landmarks.stats.triangles+forest.triangles+(traffic?traffic.surfaceTriangles+traffic.render.triangles+(traffic.regional?traffic.regional.surfaceTriangles+traffic.regional.render.triangles:0):0),textureCount:textures.length+2+cached.length+proceduralTextures.size,textureBytes:baseBytes+proceduralTextureBytes+cached.reduce((s,r)=>s+r.bytes,0),estimatedTextureGpuBytes:Math.ceil(baseGpuBytes+proceduralTextureBytes*4/3+cached.reduce((s,r)=>s+r.width*r.height*4*4/3,0))};}};
 }

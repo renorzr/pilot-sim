@@ -1,3 +1,4 @@
+import {cityCellStream} from './city-cell-stream.js';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import region from './data/hongkong-region.json' with {type:'json'};
@@ -124,42 +125,40 @@ export async function loadRegion(airport,read,isCurrent,onChange){
  mesh.name='hongkong-region';
  let settledMs=0;
  const cells=region.cells.map(c=>({...c,...airport.project(...c.center)}));
- let wanted=[],pending=Promise.resolve(),disposed=false,loadedBytes=0,errors=0;
+ let wanted=[],disposed=false,loadedBytes=0,errors=0;
+ const stream=cityCellStream(isCurrent);
  function update(position){
   if(disposed)return;
   for(const c of cells)c.d=distance(position,c);
   const next=cells.filter(c=>c.d<(wanted.includes(c)?3400:2800)).sort((a,b)=>a.d-b.d).slice(0,10);
   if(next.length===wanted.length&&next.every(c=>wanted.includes(c)))return;
-  for(const c of wanted)if(!next.includes(c))c.controller?.abort();
   const started=performance.now();
   wanted=next;
-  pending=pending.then(async()=>{
-   if(disposed||next!==wanted)return;
+  stream.schedule(async(current,signal)=>{
    for(const c of cells)if(c.geometry&&!next.includes(c)){c.geometry.dispose();c.geometry=null;}
    const queue=next.filter(c=>!c.geometry);
    async function worker(){
-    while(queue.length&&!disposed&&wanted===next&&isCurrent()){
-     const c=queue.shift(),controller=c.controller=new AbortController();
+    while(queue.length&&current()){
+     const c=queue.shift();
      try{
-      const rows=await decode(c,controller.signal);
-      if(!controller.signal.aborted&&isCurrent()){c.geometry=surfaces(airport,rows);loadedBytes+=c.bytes;}
-     }catch(e){if(!controller.signal.aborted){errors++;console.warn('Hong Kong detail unavailable',c.path,e);}}
-     finally{c.controller=null;}
+      const rows=await decode(c,signal);
+      if(current()){c.geometry=surfaces(airport,rows);loadedBytes+=c.bytes;}
+     }catch(e){if(current()){errors++;console.warn('Hong Kong detail unavailable',c.path,e);}}
     }
    }
    await Promise.all([worker(),worker(),worker()]);
-   if(disposed||next!==wanted||!isCurrent())return;
+   if(!current())return;
    const geometry=mergeGeometries([base,...next.map(c=>c.geometry).filter(Boolean)]);
    if(mesh.geometry!==base)mesh.geometry.dispose();
    mesh.geometry=geometry;settledMs=performance.now()-started;onChange();
   });
  }
- return {mesh,blocks,update,contacts,settled:()=>pending,
+ return {mesh,blocks,update,contacts,settled:stream.settled,
   stats:()=>({id:region.sha256,settledMs,buildings:blocks.length,parts:parts.length,coreBytes:region.core.bytes,loadedBytes,
    resident:wanted.filter(c=>c.geometry).length,wanted:wanted.length,errors,gpuBytes:bytes(mesh.geometry)}),
   dispose(){
-   disposed=true;contacts.deactivate();mesh.removeFromParent();material.dispose();
-   for(const c of cells){c.controller?.abort();c.geometry?.dispose();}
+   disposed=true;stream.dispose();contacts.deactivate();mesh.removeFromParent();material.dispose();
+   for(const c of cells){c.geometry?.dispose();}
    if(mesh.geometry!==base)mesh.geometry.dispose();
    base.dispose();
   }};

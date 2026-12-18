@@ -10,6 +10,8 @@ export function sceneFingerprint(root){
  const files=['game/hongkong-review.html','game/package-lock.json',
   ...['urls','missions/ground','missions/taxi-in','regions/scenery-frame','regions/water-world',
    'terrain/heightfield','terrain/mountain-surface','terrain/mountain-material',
+   'regions/scenery-source','airports/scenery-config','airports/mapped-city-world',
+   'airports/city-cell-stream','airports/city-light-profile','airports/city-night-lighting','airports/city-district-lights',
    'airports/registry','airports/real-airport-world','airports/convex-obstacle',
    'airports/city-cached-assets','airports/city-persistent-cache','airports/water-surfaces',
    'airports/polygon-mask'].map(name=>'game/src/'+name+'.js')];

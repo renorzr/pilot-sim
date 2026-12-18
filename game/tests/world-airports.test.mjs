@@ -45,14 +45,16 @@ for(const id of added)test(`${id} missed approach continues in the same frame an
 // Build the actual water mesh and ray-test it, including island holes. Canvas
 // labels are irrelevant here, so supply only the 2D methods their textures use.
 for(const[id,probes]of Object.entries({
+ hongkong:[[113.897,22.327,false],[113.943,22.313,false],[113.885,22.283,true]],
+ 'hongkong-2010-v1':[[113.897,22.327,true],[113.943,22.313,true],[113.92,22.252,false]],
  kansai:[[135.244,34.4273,false],[135.222,34.440,false],[135.3273,34.4056,false],[135.18,34.425,true],[135.10,34.34,true]],
  jfk:[[-73.7781,40.6413,false],[-73.841,40.615,true],[-73.70,40.70,false],[-73.75,40.50,true],[-73.9857,40.7484,false]],
  lax:[[-118.3975,33.9404,false],[-118.4039,33.944,false],[-118.5,33.94,true],[-118.4,33.8,false],[-118.35,33.99,false],[-118.5,34.015,false],[-118.5,34.0,true]]
 }))test(`${id} rendered sea holes match coastal classification and physical water level`,async()=>{
  const{buildRealAirportWorld}=await import('../src/airports/real-airport-world.js'),a=airportOf(id),prior=globalThis.document;
  globalThis.document=canvasDocument();const scene=new THREE.Scene();try{
-  buildRealAirportWorld({scene,airport:a,departurePlan:departureOf(id),mat:(color,extra={})=>new THREE.MeshStandardMaterial({color,...extra})});scene.updateMatrixWorld(true);const waters=[];scene.traverse(o=>{if(o.name==='sea-surface')waters.push(o);});assert(waters.length>0);
-  for(const[lon,lat,expected]of probes){const p=a.project(lon,lat),hit=new THREE.Raycaster(new THREE.Vector3(p.x,10000,p.z),new THREE.Vector3(0,-1,0)).intersectObjects(waters)[0];assert.equal(seaAt(id,p.x,p.z),expected,`${lon},${lat}`);assert.equal(!!hit,expected,`water triangles ${lon},${lat}`);if(expected){assert(Math.abs(hit.point.y+a.elevationM-.15)<.01);assert.equal(surfaceHeight(p.x,p.z,id),-a.elevationM);}}
+  buildRealAirportWorld({scene,airport:a,asphalt:null,grass:null,departurePlan:departureOf(id),mat:(color,extra={})=>new THREE.MeshStandardMaterial({color,...extra})});scene.updateMatrixWorld(true);const waters=[];scene.traverse(o=>{if(o.name==='sea-surface')waters.push(o);});assert(waters.length>0);
+  for(const[lon,lat,expected]of probes){const p=a.project(lon,lat),hit=new THREE.Raycaster(new THREE.Vector3(p.x,10000,p.z),new THREE.Vector3(0,-1,0)).intersectObjects(waters)[0];assert.equal(seaAt(id,p.x,p.z),expected,`${lon},${lat}`);assert.equal(!!hit,expected,`water triangles ${lon},${lat}`);if(expected){assert(Math.abs(hit.point.y+a.elevationM-.15)<.01);const level=surfaceHeight(p.x,p.z,id);if(a.historicalLayout)assert(Math.abs(level+a.elevationM)<1e-12);else assert.equal(level,-a.elevationM);}}
  }finally{globalThis.document=prior;const geometries=new Set(),materials=new Set();scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)materials.add(o.material);});for(const g of geometries)g.dispose();for(const m of materials){m.map?.dispose();m.dispose();}}
 });
 
@@ -60,7 +62,7 @@ test('scenery loaders and airport models follow the recorded frame across runway
  const models=await import('../src/airports/airport-models.js');
  const {runwayOptions}=await import('../src/airports/registry.js');
  const {layoutIdentity}=await import('../src/airports/hongkong-layouts.js');
- const loaders={daxing:'Daxing',xiaoshan:'Xiaoshan',changi:'Changi',kansai:'Kansai',lax:'Lax',jfk:'Jfk',lga:'Jfk',shuangliu:'Shuangliu',hongqiao:'Shanghai',pudong:'Shanghai',hongkong:'Hongkong'};
+ const loaders={daxing:'Daxing',xiaoshan:'Xiaoshan',changi:'Changi',kansai:'Kansai',lax:'Lax',jfk:'Jfk',lga:'Jfk',shuangliu:'Shuangliu',hongqiao:'Shanghai',pudong:'Shanghai',hongkong:'Mapped'};
  for(const {id,scenery} of AIRPORTS){
   assert.equal((await scenery.cityLoader()).name,'load'+loaders[id]+'City');
   assert.equal(typeof models[scenery.airportModel],'function');
@@ -79,7 +81,11 @@ test('scenery loaders and airport models follow the recorded frame across runway
   const a=airportOf(id),airportId=a.recordedFrameId||a.id;
   const restored=airportOf({airportId,airportLayout:{...layoutIdentity(a),runwayFrame:airportId}});
   assert.equal(restored,a);
-  assert.equal(restored.scenery,airportOf('hongkong').scenery);
+  const current=airportOf('hongkong').scenery;
+  assert.equal(await restored.scenery.cityLoader(),await current.cityLoader());
+  assert.notEqual(restored.scenery.citySource,current.citySource);
+  assert.equal(restored.scenery.citySource.layoutId,a.data.layoutId);
+  assert.equal(restored.scenery.citySource.manifestHash,a.data.manifestHash);
  }
  const hudson=airportOf('us1549').scenery;
  assert.equal((await hudson.cityLoader()).name,'loadHistoricalCity');

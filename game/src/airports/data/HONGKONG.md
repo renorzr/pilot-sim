@@ -4,6 +4,27 @@ The ordinary airport is `hongkong`, with one HKG city marker in the route planne
 and 07R as the default runway. Cathay 780 uses the historical `hongkong-2010-v1`
 airport ID, which selects the `vhhh/2010-v2` layout and historical runway 07L.
 
+## City renderer and recording compatibility
+
+The registry binds each of the five retained layouts to its own `citySource`.
+`loadMappedCity` owns preparation, activation and release. Its Hong Kong
+adapter reads the packed terrain in the edition's default runway frame,
+then projects it into the selected flight frame. Buildings, the regional
+obstacle index and the camera use that flight frame directly. Only modern
+v3 enables the regional supplement. Prefetch leaves the index inactive.
+
+The manifest, semantic digest and source frame identify shared terrain
+and imagery. Old compressed bytes must still match the pinned length and
+SHA-256. Prepared geometry additionally depends on the selected runway
+origin, bearing, airport elevation, neighbourhood and architecture version.
+Model format 4 validates the tile identity and array digest on restore.
+Recordings resolve their layout before selecting a world, including modern
+v1/v2 and 2010 v1 under the original airport IDs.
+
+Airport lamps and district windows use the shared lighting profile and
+the edition's runway and water data. The gameplay time-of-day selector
+remains disabled for Hong Kong.
+
 ## Sources and precision
 
 The immutable authoring inputs and their SHA-256 identities are in

@@ -1,12 +1,13 @@
+import {vehicleRange} from './city-light-profile.js';
 import {Box3} from 'three';
-import {lightRange,LIGHT_RANGE} from './shanghai-night-lighting.js';
+import {lightRange} from './city-night-lighting.js';
 import {trafficHash,trafficRandom,sampleRoadPath} from './road-data.js';
 import {VEHICLE_TYPES} from './road-traffic.js';
 import {REGION_ACTIVE_RADIUS,REGION_MINOR_RADIUS} from './regional-traffic-data.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),colors=[0xe7e5dd,0x989e9e,0x30383e,0x536e85,0x9b413b,0xccc4b3,0xd5d6d2,0x50585d,0x77877a];
 // Regional cars have reproducible trajectories in world time. Neither changing
 // tiles nor looking away establishes a new phase or allocates a new random ID.
-export function createRegionalFlow({clock,manifest,contains=()=>true,maxVehicles=3600}){
+export function createRegionalFlow({clock,manifest,contains=()=>true,range=vehicleRange,maxVehicles=3600}){
  const vehicles=[],routes=new Map(),focus={x:0,z:0};let revision=0,lastTick=-1,lastX=Infinity,lastZ=Infinity;
  function ensureCars(route){
   route.ensureLanes?.();
@@ -53,7 +54,7 @@ export function createRegionalFlow({clock,manifest,contains=()=>true,maxVehicles
    for(const lane of road.lanes)for(const v of lane.cars){
     v.lightStart=start;
     entry.all.push(v);
-    if(lightRange(v.major,v.seed)===LIGHT_RANGE)entry.distant.push(v);
+    if(lightRange(v.major,v.seed,range)===range.arterial[1])entry.distant.push(v);
    }
    if(entry.all.length){
     for(const lane of road.lanes)entry.bounds.union(new Box3().setFromArray(lane.positions));
@@ -79,7 +80,7 @@ export function createRegionalFlow({clock,manifest,contains=()=>true,maxVehicles
    for(const {bounds,all,distant} of populated){
     if(!frustum.intersectsBox(bounds))continue;
     const distance=bounds.distanceToPoint(camera);
-    if(distance<LIGHT_RANGE)yield* distance>=10000?distant:all;
+    if(distance<range.arterial[1])yield* distance>=range.local[1]?distant:all;
    }
   },
   advance(){

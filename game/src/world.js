@@ -111,10 +111,10 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
     return mesh;
   }
 
-  let runwayMat,oceanWorld,setNight;
+  let runwayMat,oceanWorld,updateAirportLights;
   const papi=[];
   if(airport.oceanic){oceanWorld=buildAf447World({scene});runwayMat=oceanWorld.runwayMat;cityTerrain=oceanWorld.terrain;}else if(realAirport){
-    const built=airport.event?buildHistoricalWorld({scene,airport,grass}):buildRealAirportWorld({scene,asphalt,grass,mat,airport,textureLoader:new THREE.TextureLoader(loading),terrainSun:environment.sun,departurePlan:departureOf(airport.id)});setNight=built.setNight;runwayMat=built.runwayMat;exitSigns=built.exitSigns||[];cityTerrain=built.terrain;cityTerrain.receiveShadow=scenery.shadows;papi.push(...built.papi);
+    const built=airport.event?buildHistoricalWorld({scene,airport,grass}):buildRealAirportWorld({scene,asphalt,grass,mat,airport,textureLoader:new THREE.TextureLoader(loading),terrainSun:environment.sun,departurePlan:departureOf(airport.id)});updateAirportLights=built.updateAirportLights;runwayMat=built.runwayMat;exitSigns=built.exitSigns||[];cityTerrain=built.terrain;cityTerrain.receiveShadow=scenery.shadows;papi.push(...built.papi);
   }else{
 
   // One small coastal airport, with a smooth continuous terrain mesh. The flat
@@ -342,19 +342,19 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
       qf32Effects?.update(s,replay?.sampleState);historyEffects?.update(s,history,{sampleState:replay?.sampleState});
       if(aircraftReady)replayDetails?.update(replay?cameraRig.replayShot?.part??'aircraft':null,s,animationDt);
       const night=!!scenery.fixedNight&&s.timeOfDay==='night';
+      const {atmosphere,surface}=environmentInputs(s.weather,s.time,night);
       if(scenery.nightLights)updateNightClip(camera,dayFar,scenery.nightLights,night);
-      city?.update(camera,{night,visibility:s.weather.visibility,time:s.time,presentationTime:cinematicTime??cruise?.elapsed??null,position:cameraRig.sceneryFocus??{x:s.x,y:s.y,z:s.z},velocity:s.velocity});
+      city?.update(camera,{...atmosphere,presentationTime:cinematicTime??cruise?.elapsed??null,position:cameraRig.sceneryFocus??{x:s.x,y:s.y,z:s.z},velocity:s.velocity});
       if(!render){dirty=true;return;}
-      const {atmosphere,surface}=environmentInputs(s.weather,s.time);
       const key=[night,history?.elapsed,replay?.elapsed,replay?.index,replay?.panel,cinematic,cinematicTime,view.mode,view.revision,view.resetSerial,s.time,s.x,s.y,s.z,s.pitch,s.yaw,s.roll,atmosphere.visibility,atmosphere.rain,atmosphere.overcast,surface.wetness,motion.x,motion.y,motion.roll,motion.cameraY].join(',');
       if(!dirty&&key===lastView&&!cameraChanged)return;
       dirty=false;lastView=key;
-      environment.update(atmosphere,surface,runwayMat,night);
+      environment.update(atmosphere,surface,runwayMat);
       contactShadow.update(s,cinematic||view.mode!=='cockpit');
       const pathAngle=Math.atan2(s.y-airport.runway.ground,Math.max(s.z+(realAirport?300:180),1))*180/Math.PI;
       const papiOffset=(airport.runway.navigation?.glideSlopeDeg??3)-3,reds=pathAngle>3.4+papiOffset?0:pathAngle>3.1+papiOffset?1:pathAngle>2.7+papiOffset?2:pathAngle>2.3+papiOffset?3:4;
       papi.forEach((p,i)=>p.material.color.set(i<reds?'#ff5544':'#fff5ce'));
-      setNight?.(night);
+      updateAirportLights?.(atmosphere);
       renderer.render(scene,camera);
     },
     viewStats() {const stats=cameraRig.stats();return{...stats,distance:stats.mode.startsWith('cruise-')?stats.aircraftDistance:camera.position.distanceTo(new THREE.Vector3(...stats.target)),visualOffset};},

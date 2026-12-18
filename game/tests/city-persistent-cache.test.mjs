@@ -1,3 +1,4 @@
+import {isDeepStrictEqual} from 'node:util';
 import {loadCityManifest}from '../src/airports/city-cached-assets.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,7 +13,15 @@ const manifest=JSON.parse(await readFile(new URL('../../public/assets/cities/cha
 test('persisted source arrays restore every point and the same courtyard/contact candidates without reindexing',()=>{
  const snapshot=data.snapshot(),restored=restoreDenseCity(structuredClone(snapshot),manifest);
  assert.equal(restored.count,data.count);assert.equal(restored.byteLength,data.byteLength);
- for(const[name,array]of Object.entries(restored.snapshot()))assert.deepEqual(array,snapshot[name]);
+ for(const [name,array] of Object.entries(restored.snapshot())){
+  const original=snapshot[name];
+  assert.equal(array.constructor,original.constructor,name);
+  assert.equal(array.byteLength,original.byteLength,name);
+  const bytes=a=>new Uint8Array(a.buffer??a,a.byteOffset??0,a.byteLength);
+  const a=bytes(array),b=bytes(original),chunk=1024*1024;
+  for(let offset=0;offset<a.length;offset+=chunk)
+   assert(isDeepStrictEqual(a.subarray(offset,offset+chunk),b.subarray(offset,offset+chunk)),name+' at byte '+offset);
+ }
  let holes=0;for(let i=0;i<data.count;i+=97){const b=data.building(i);assert.deepEqual(restored.building(i),b);if(b.ringCount>1)holes++;const a={x:b.cx,y:b.topY+10,z:b.cz},end={...a,y:b.baseY-10};assert.deepEqual([...restored.candidates(a,end,2,3)].map(b=>b.id),[...data.candidates(a,end,2,3)].map(b=>b.id));}assert(holes>0);
 });
 test('corrupt source arrays and changed source manifests are rejected before activation',()=>{
@@ -31,7 +40,11 @@ test('real prepared geometry survives a persistent-array round trip and invalid 
  let a,b,c;try{
   a=await render();assert(a.r.stats().builtTiles>0);const packed=a.root.children.map(g=>packCityModel({meshes:g.children,bytes:0,triangles:0,instances:0}));
   b=await render();assert.equal(b.r.stats().builtTiles,0);assert.equal(b.r.stats().restoredTiles,a.r.stats().builtTiles);
-  assert.deepEqual(b.root.children.map(g=>packCityModel({meshes:g.children,bytes:0,triangles:0,instances:0})),packed);
+  assert.equal(b.root.children.length,packed.length);
+  for(const [i,g] of b.root.children.entries()){
+   const actual=packCityModel({meshes:g.children,bytes:0,triangles:0,instances:0});
+   assert(isDeepStrictEqual(actual,packed[i]),'cached model '+i);
+  }
   const key=records.keys().next().value;records.set(key,{format:-1});c=await render();assert.equal(c.r.stats().builtTiles,1);assert(c.r.stats().restoredTiles>0);
  }finally{for(const x of[a,b,c])x?.r.dispose();material.dispose();}
 });

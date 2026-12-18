@@ -1,4 +1,5 @@
-import {vehicleLights,lightRange,LIGHT_RANGE} from './shanghai-night-lighting.js';
+import {vehicleRange} from './city-light-profile.js';
+import {vehicleLights,lightRange} from './city-night-lighting.js';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {isMajorRoad} from './regional-traffic-data.js';
@@ -38,7 +39,8 @@ function vehicleMaterial(){
   shader.fragmentShader=shader.fragmentShader.replace('#include <alphatest_fragment>','#include <alphatest_fragment>\nfloat mask=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);if(mask<vehicleFade.x||mask>vehicleFade.y)discard;');
  };m.customProgramCacheKey=()=> 'shared-road-vehicle-v2';return m;
 }
-export function createVehicleRenderer(root,traffic,{viewportHeight=()=>600,capacity=null,lightCapacity=capacity??traffic.vehicles.length,maxDistance=5500,visibilityFactor,water,heightAt}={}){
+export function createVehicleRenderer(root,traffic,{viewportHeight=()=>600,capacity=null,lightCapacity=capacity??traffic.vehicles.length,maxDistance=5500,range=vehicleRange,water,heightAt}={}){
+ const {visibilityFactor,excludeWater}=range;
  const material=vehicleMaterial(),batches=[],counts=[],palette=new Map(),matrix=new THREE.Matrix4(),position=new THREE.Vector3(),rotation=new THREE.Quaternion(),euler=new THREE.Euler(0,0,0,'YXZ'),unit=new THREE.Vector3(1,1,1),frustum=new THREE.Frustum(),clip=new THREE.Matrix4(),sphere=new THREE.Sphere(),p={};
  for(let type=0;type<VEHICLE_TYPES.length;type++)for(const detail of [true,false]){
   const slots=capacity??traffic.vehicles.filter(v=>v.type===type).length,geometry=vehicleTemplate(type,detail),fade=new Float32Array(slots*2);
@@ -75,16 +77,16 @@ export function createVehicleRenderer(root,traffic,{viewportHeight=()=>600,capac
    position.set(p.x,p.y+v.height/2,p.z);
    sphere.center.copy(position);sphere.radius=v.length*.65;
    const distance=position.distanceTo(camera.position);
-   if((night&&distance>=LIGHT_RANGE)||!frustum.intersectsSphere(sphere))continue;
+   if((night&&distance>=range.arterial[1])||!frustum.intersectsSphere(sphere))continue;
    const size=v.length*pixels/distance;
    if(!night&&(distance>maxDistance||size<.7))continue;
    let intensity=0;
    if(night){
     const major=v.major??(traffic.graph&&isMajorRoad(traffic.graph.roads[traffic.graph.lanes[v.lane].road]));
-    const end=lightRange(major,v.seed);
-    if(visibilityFactor&&water?.(p.x,p.z)&&p.y<=heightAt(p.x,p.z)+.5)continue;
+    const end=lightRange(major,v.seed,range);
+    if(excludeWater&&water?.(p.x,p.z)&&p.y<=heightAt(p.x,p.z)+.5)continue;
     if(distance>=end)continue;
-    intensity=p.fade*(1-.62*smooth(distance,3200,5400))*(1-smooth(distance,end===LIGHT_RANGE?10000:end-1400,end));
+    intensity=p.fade*(1-.62*smooth(distance,3200,5400))*(1-smooth(distance,end===range.arterial[1]?range.arterial[0]:end-1400,end));
     if(distance>horizon*.7)intensity*=1-smooth(distance,horizon*.7,horizon);
    }
    position.set(p.x,p.y,p.z);

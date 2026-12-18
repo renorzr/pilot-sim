@@ -1,5 +1,5 @@
-import {staticLightRange} from './shanghai-night-lighting.js';
-import {laxNight} from './scenery-config.js';
+import {staticLightRange} from './city-night-lighting.js';
+import {laxNight} from './lax-config.js';
 
 // Use world height for batched meshes as well as unmerged local geometry.
 export function shapeEmission(material,expression){
@@ -84,7 +84,7 @@ export function landmarkLights(THREE){
   add(true,bulbs);
  }
  function tower(parent,{width:w,depth:d,height:h},kind){
-  const range=laxNight[kind];
+  const range=laxNight.landmarks[kind];
   const rectangle=(x,z,y)=>[[-x,y,-z],[x,y,-z],[x,y,z],[-x,y,z],[-x,y,-z]];
   // FAA Daily DOF lighting R, OAS 06-038679, 06-038193 and 06-000857
   // respectively. Fixture positions on the model are estimates.

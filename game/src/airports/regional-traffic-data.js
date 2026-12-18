@@ -1,5 +1,5 @@
 import {roadBridgeProfile} from '../regions/new-york-bridge.js';
-import {scenerySourceId,sceneryCacheId,validateSceneryFrame} from '../regions/scenery-source.js';
+import {scenerySource,scenerySourceId,sceneryCacheId,validateSceneryFrame} from '../regions/scenery-source.js';
 import {siteUrl} from '../urls.js';
 import {lanePath,resampleRoadPath,roadPath,sampleRoadPath,TRAFFIC_PROFILES} from './road-data.js';
 
@@ -12,7 +12,7 @@ export function selectRegionalTiles(manifest,position,velocity={x:0,z:0}){
  return manifest.tiles.filter(t=>distance(t,position)<REGION_ACTIVE_RADIUS+1000||distance(t,ahead)<REGION_ACTIVE_RADIUS).sort((a,b)=>distance(a,position)-distance(b,position)).slice(0,28);
 }
 export async function loadRegionalManifest(airport,path,cache){
- const namespace=sceneryCacheId(airport)+':images:1',key='manifest/'+siteUrl(path),valid=m=>m?.schema===1&&m.airportId===scenerySourceId(airport)&&m.tileSize===REGION_TILE_SIZE&&/^[a-f0-9]{64}$/.test(m.identity)&&Array.isArray(m.tiles)&&m.tiles.every(t=>t.bounds?.length===4&&t.bounds.every(Number.isFinite)&&(airport.region?.trafficTilePrefixes||['assets/cities/'+airport.id+'/traffic-region-v1/']).some(prefix=>t.path.startsWith(prefix)));
+ const namespace=sceneryCacheId(airport)+':images:1',key='manifest/'+siteUrl(path),valid=m=>m?.schema===1&&m.airportId===scenerySourceId(airport)&&m.tileSize===REGION_TILE_SIZE&&/^[a-f0-9]{64}$/.test(m.identity)&&Array.isArray(m.tiles)&&m.tiles.every(t=>t.bounds?.length===4&&t.bounds.every(Number.isFinite)&&(scenerySource(airport)?.trafficTilePrefixes||['assets/cities/'+scenerySourceId(airport)+'/traffic-region-v1/']).some(prefix=>t.path.startsWith(prefix)));
  let value;try{const r=await fetch(siteUrl(path),{cache:'no-cache'});if(!r.ok)throw Error('Regional road metadata unavailable');value=await r.json();if(!valid(value))throw Error('Invalid regional road metadata');cache.put(namespace,key,value);}catch(e){value=await cache.get(namespace,key);if(!valid(value))throw e;}
  validateSceneryFrame(airport,value.frame,'Regional road');return value;
 }

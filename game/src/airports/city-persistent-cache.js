@@ -1,3 +1,4 @@
+import {scenerySource} from '../regions/scenery-source.js';
 // Derived, reproducible assets only. Scores and settings live elsewhere.
 export const CITY_CACHE_DB='pilot-sim-city-cache',CITY_CACHE_CHUNK_BYTES=4*1024*1024;
 export const CITY_SOURCE_CACHE_VERSION=1,CITY_MODEL_CACHE_VERSION=1;
@@ -10,6 +11,15 @@ export function cityCacheNamespaces(airport,manifest){
   models:`${identity}:models:${CITY_MODEL_CACHE_VERSION}:${manifest.sha256}:${JSON.stringify(manifest.architecture||{})}`,
   images:`${identity}:images:1`
  };
+}
+
+// Shared decoded arrays remain in the region frame. Model keys additionally
+// include the airport datum and the revision of the frame transformation.
+export function mappedCacheNamespaces(airport,manifest,regionId){
+ const namespaces=cityCacheNamespaces(airport.id,manifest);
+ if(regionId)namespaces.models+=':region-'+regionId+'-'+scenerySource(airport).revision;
+ const sourceNamespace=regionId?cityCacheNamespaces(regionId,manifest).source:namespaces.source;
+ return {namespaces,sourceNamespace};
 }
 const TYPES={Uint8Array,Int8Array,Uint16Array,Int16Array,Uint32Array,Int32Array,Float32Array,Float64Array};
 let opening;

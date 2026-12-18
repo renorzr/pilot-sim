@@ -1,4 +1,5 @@
-import {buildingLights,lightWaterMask} from './shanghai-district-lights.js';
+import {buildingLights,lightWaterMask} from './city-district-lights.js';
+import {validateSceneryFrame} from '../regions/scenery-source.js';
 import {loadRunwayCity} from '../regions/runway-city.js';
 import * as THREE from 'three';
 import {mergeGeometries}from 'three/addons/utils/BufferGeometryUtils.js';
@@ -7,7 +8,7 @@ import {surfaceHeight}from '../terrain/heightfield.js';
 import {createImageryStream,selectImageryTiles}from './imagery-stream.js';
 import {configureInstanceDepth}from './dense-city-instances.js';
 import {readDenseResponse,restoreDenseCity}from './dense-city-data.js';
-import {createCityPersistentCache,cityCacheNamespaces}from './city-persistent-cache.js';
+import {createCityPersistentCache,mappedCacheNamespaces}from './city-persistent-cache.js';
 import {loadCachedCityTexture,loadCityManifest}from './city-cached-assets.js';
 import {createDenseCityRenderer,configureDenseCityMaterial}from './dense-city-render.js';
 import {installDenseCity,installWoodlands,installRoadTraffic}from '../terrain/city-obstacles.js';
@@ -20,11 +21,17 @@ export function detailRect(overview,tile){const[s,w,n,e]=overview,[ts,tw,tn,te]=
 export function batchCityGeometry(root,sourceGeometries){
  root.updateMatrixWorld(true);const batches=new Map(),inverse=root.matrixWorld.clone().invert();
  root.traverse(o=>{if(o.geometry)sourceGeometries.add(o.geometry);if(!o.isMesh||o.isInstancedMesh||o.userData.cityTile||Array.isArray(o.material))return;if(!batches.has(o.material))batches.set(o.material,[]);batches.get(o.material).push(o);});
- for(const[material,meshes]of batches){if(meshes.length<2)continue;const parts=meshes.map(m=>{const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();g.applyMatrix4(inverse.clone().multiply(m.matrixWorld));const keep=['position','normal',...(material.map?['uv']:[]),...(material.vertexColors?['color']:[])];for(const a of Object.keys(g.attributes))if(!keep.includes(a))g.deleteAttribute(a);if(!g.attributes.normal)g.computeVertexNormals();return g;}),merged=mergeGeometries(parts,false);parts.forEach(g=>g.dispose());if(!merged)throw Error('City geometry merge failed');const mesh=new THREE.Mesh(merged,material);mesh.name='LAX-city-batch-'+material.name;mesh.renderOrder=meshes[0].renderOrder;mesh.castShadow=meshes.some(m=>m.castShadow);mesh.receiveShadow=meshes.some(m=>m.receiveShadow);root.add(mesh);meshes.forEach(m=>m.removeFromParent());}
+ for(const[material,meshes]of batches){if(meshes.length<2)continue;const parts=meshes.map(m=>{const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();g.applyMatrix4(inverse.clone().multiply(m.matrixWorld));const keep=['position','normal',...(material.map?['uv']:[]),...(material.vertexColors?['color']:[])];for(const a of Object.keys(g.attributes))if(!keep.includes(a))g.deleteAttribute(a);if(!g.attributes.normal)g.computeVertexNormals();return g;}),merged=mergeGeometries(parts,false);parts.forEach(g=>g.dispose());if(!merged)throw Error('City geometry merge failed');const mesh=new THREE.Mesh(merged,material);mesh.name='city-batch-'+material.name;mesh.renderOrder=meshes[0].renderOrder;mesh.castShadow=meshes.some(m=>m.castShadow);mesh.receiveShadow=meshes.some(m=>m.receiveShadow);root.add(mesh);meshes.forEach(m=>m.removeFromParent());}
 }
 export async function loadMappedCity(options){
  const {airport,isCurrent=()=>true}=options;
- if(airport.baseAirportId&&airport.sceneryAirportId)return loadRunwayCity(options,loadMappedCity);
+ const source=airport.scenery?.citySource;
+ if(!isCurrent())throw new DOMException('City load cancelled','AbortError');
+ if(airport.sceneryAirportId)return loadRunwayCity(options,loadMappedCity);
+ if(source){
+  if(source.frame)validateSceneryFrame(airport,source.frame,source.id);
+  options={...options,...source,regionId:source.id};
+ }
  // Keep ownership through download, decoding and preparation, including
  // textures that finish after a sibling request failed.
  const resources=new Set();
@@ -48,6 +55,35 @@ export async function loadMappedCity(options){
 
 }
 
+// Decoded footprints live in the source frame. Prepared meshes also depend
+// on the airport datum and region revision, so they stay in the airport cache.
+async function loadCityBuildings({airport,regionId,buildingManifestPath,sourceAirportId,
+ sourceCache,persistentCache,imageNamespace,isCurrent,onProgress}){
+ const expected=sourceAirportId?{
+  airportId:sourceAirportId,
+  validate({frame}){
+   const {longitude,latitude}=frame.threshold;
+   validateSceneryFrame(airport,{threshold:[longitude,latitude],heading:frame.heading},sourceAirportId);
+   return true;
+  },
+ }:null;
+ const buildingManifest=await loadCityManifest(buildingManifestPath,sourceCache,imageNamespace,expected);
+ const {namespaces,sourceNamespace}=mappedCacheNamespaces(airport,buildingManifest,regionId);
+ let denseData=null,sourceCacheHit=false;
+ onProgress({stage:'cache',fraction:.12});
+ let arrays=await sourceCache.getArrays(sourceNamespace,'decoded',{isCurrent,onProgress:d=>onProgress({stage:'cache',fraction:.12+.6*d.completed/Math.max(1,d.total),...d})});
+ if(!arrays&&regionId){arrays=await persistentCache.getArrays(namespaces.source,'decoded',{isCurrent});if(arrays)await sourceCache.putArrays(sourceNamespace,'decoded',arrays,{isCurrent});}
+ if(!isCurrent())throw new DOMException('City load cancelled','AbortError');
+ if(arrays)try{denseData=restoreDenseCity(arrays,buildingManifest);sourceCacheHit=true;}catch{await sourceCache.remove(sourceNamespace,'decoded');}
+ if(!denseData){
+  const buildingResponse=await fetch(siteUrl(buildingManifest.path)+'?v='+buildingManifest.sha256.slice(0,12));if(!buildingResponse.ok)throw Error('City footprints unavailable');
+  denseData=await readDenseResponse(buildingResponse,buildingManifest,{isCurrent,onProgress:detail=>{const ranges={download:[.12,.4],decompress:[.52,.06],decode:[.58,.14]},[start,size]=ranges[detail.stage];onProgress({...detail,fraction:start+size*detail.fraction});}});
+  onProgress({stage:'save',fraction:.72});await sourceCache.putArrays(sourceNamespace,'decoded',denseData.snapshot(),{isCurrent});
+ }
+ if(!isCurrent())throw new DOMException('City load cancelled','AbortError');
+ return {buildingManifest,namespaces,sourceNamespace,denseData,sourceCacheHit};
+}
+
 async function prepareMappedCity(options,{own,release,resources}){
  const {scene,terrain,airport,camera=null,loadingManager,onProgress=()=>{},onChange=()=>{},isCurrent=()=>true,maxAnisotropy=8,regionId=null,season='summer',buildingManifestPath,imageryManifestPath,woodlandSourcePath=null,trafficManifestPath=null,adaptData=null,installContacts=null,materialAirport=airport,createLandmarks=()=>({stats:{triangles:0},records:[]})}=options;
  const persistentCache=createCityPersistentCache(airport.id),sourceCache=regionId?createCityPersistentCache(regionId):persistentCache,imageNamespace=(regionId||airport.id)+':images:1';
@@ -64,22 +100,11 @@ async function prepareMappedCity(options,{own,release,resources}){
  }
  const[seaMask,coastMask]=await Promise.all([loadMask(imagery.seaMask),loadMask(imagery.coastMask)]);
  const root=new THREE.Group();root.name=airport.id+'-city-region';const sourceGeometries=new Set();
- const buildingManifest=await loadCityManifest(buildingManifestPath,sourceCache,imageNamespace),namespaces=cityCacheNamespaces(airport.id,buildingManifest);
- if(regionId)namespaces.models+=':region-'+regionId+'-'+airport.region.revision;
- const sourceNamespace=regionId?cityCacheNamespaces(regionId,buildingManifest).source:namespaces.source;
- let denseData=null,sourceCacheHit=false;
- onProgress({stage:'cache',fraction:.12});
- let arrays=await sourceCache.getArrays(sourceNamespace,'decoded',{isCurrent,onProgress:d=>onProgress({stage:'cache',fraction:.12+.6*d.completed/Math.max(1,d.total),...d})});
- if(!arrays&&regionId){arrays=await persistentCache.getArrays(namespaces.source,'decoded',{isCurrent});if(arrays)await sourceCache.putArrays(sourceNamespace,'decoded',arrays,{isCurrent});}
- if(!isCurrent())throw new DOMException('City load cancelled','AbortError');
- if(arrays)try{denseData=restoreDenseCity(arrays,buildingManifest);sourceCacheHit=true;}catch{await sourceCache.remove(sourceNamespace,'decoded');}
- if(!denseData){
-  const buildingResponse=await fetch(siteUrl(buildingManifest.path)+'?v='+buildingManifest.sha256.slice(0,12));if(!buildingResponse.ok)throw Error('City footprints unavailable');
-  denseData=await readDenseResponse(buildingResponse,buildingManifest,{isCurrent,onProgress:detail=>{const ranges={download:[.12,.4],decompress:[.52,.06],decode:[.58,.14]},[start,size]=ranges[detail.stage];onProgress({...detail,fraction:start+size*detail.fraction});}});
-  onProgress({stage:'save',fraction:.72});await sourceCache.putArrays(sourceNamespace,'decoded',denseData.snapshot(),{isCurrent});
- }
- if(!isCurrent())throw new DOMException('City load cancelled','AbortError');
- if(adaptData)denseData=adaptData(denseData,airport);
+ const {buildingManifest,namespaces,sourceNamespace,denseData:decoded,sourceCacheHit}=await loadCityBuildings({
+  airport,regionId,buildingManifestPath,sourceAirportId:options.sourceAirportId,
+  sourceCache,persistentCache,imageNamespace,isCurrent,onProgress,
+ });
+ const denseData=adaptData?adaptData(decoded,airport):decoded;
  onProgress({stage:'models',fraction:.72,completed:0,total:buildingManifest.tiles.length});
  resources.add({dispose(){
   root.removeFromParent();
@@ -92,9 +117,9 @@ async function prepareMappedCity(options,{own,release,resources}){
   }
   for(const t of maps)t.dispose();
  }});
- const landmarks=createLandmarks({THREE,group:root,project:airport.project,heightAt:(x,z)=>surfaceHeight(x,z,airport.id)});batchCityGeometry(root,sourceGeometries);
+ const landmarks=createLandmarks({airport,THREE,group:root,project:airport.project,heightAt:(x,z)=>surfaceHeight(x,z,airport.id)});batchCityGeometry(root,sourceGeometries);
  const uv=terrain.geometry.attributes.uv,p=terrain.geometry.attributes.position;for(let i=0;i<p.count;i++)uv.setXY(i,...geographicUv(airport,imagery.overview.bounds,p.getX(i),p.getZ(i)));uv.needsUpdate=true;
- const material=terrain.material;material.map=textures[0];material.vertexColors=false;material.color.set('#eeeede');material.roughness=1;
+ const material=terrain.material;
  const fallback=new THREE.Color('#a8a18b'),detailLoader=new THREE.TextureLoader(),uniforms={cityRegional:{value:textures[1]},cityRegionRect:{value:new THREE.Vector4(...detailRect(imagery.overview.bounds,imagery.regional.bounds))},citySeaMask:{value:seaMask},citySeaRect:{value:new THREE.Vector4(...detailRect(imagery.overview.bounds,imagery.seaMask?.bounds||imagery.overview.bounds))},cityCoastMask:{value:coastMask},cityCoastRect:{value:new THREE.Vector4(...detailRect(imagery.overview.bounds,imagery.coastMask?.bounds||imagery.regional.bounds))},cityFallback:{value:fallback}};
  const slots=3,capacity=4;let disposed=false;
  for(let i=0;i<slots;i++){uniforms['cityDetail'+i]={value:textures[0]};uniforms['cityRect'+i]={value:new THREE.Vector4(2,2,1,1)};}
@@ -115,7 +140,11 @@ async function prepareMappedCity(options,{own,release,resources}){
  let preparing=true;
  const denseRenderer=createDenseCityRenderer({persistentCache,modelNamespace:namespaces.models,onProgress:detail=>{if(preparing)onProgress({stage:'models',fraction:.72+.21*(detail.total?detail.completed/detail.total:0),...detail});},root,data:denseData,material:cityMaterial,instanceMaterials:{near:nearMaterial,far:farMaterial},depthMaterial,onChange:()=>{if(root.parent)onChange();},isCurrent});let uninstallDenseCity=()=>{},uninstallWoodland=()=>{},uninstallRoads=()=>{},active=false;
  for(const resource of [stream,cityMaterial,nearMaterial,farMaterial,depthMaterial,denseRenderer])resources.add(resource);
- if(camera){denseRenderer.update(camera);await denseRenderer.settled();}
+ if(camera){
+  denseRenderer.update(camera);
+  await denseRenderer.settled();
+  if(!isCurrent())throw new DOMException('City load cancelled','AbortError');
+ }
  let roads=null,woodlands,mask,windows;
  const exclude=options.staticMask?.(airport,imagery,seaMask,coastMask);
  const water=cityNight?(x,z)=>(mask??=lightWaterMask(airport))(x,z):null;
@@ -125,7 +154,21 @@ async function prepareMappedCity(options,{own,release,resources}){
  preparing=false;onProgress({stage:'save',fraction:.99});await Promise.all([persistentCache.settled(),sourceCache.settled()]);
  if(!isCurrent())throw new DOMException('City load cancelled','AbortError');
  persistentCache.prune([...Object.values(namespaces),woodlands.namespace,...(roads?[roads.namespace,...roads.extraNamespaces]:[])]);if(regionId)sourceCache.prune([sourceNamespace,imageNamespace]);onProgress({stage:'models',fraction:1});
+ // Publish the terrain binding only after every required layer is ready.
+ const previousMap=material.map,previousKey=material.customProgramCacheKey;
+ const previousColor=material.color.clone(),{vertexColors,roughness}=material;
  const terrainDepth=material.onBeforeCompile,terrainDepthKey=material.customProgramCacheKey();
+ resources.add({dispose(){
+  if(material.map!==textures[0])return;
+  material.map=previousMap;
+  material.color.copy(previousColor);
+  material.vertexColors=vertexColors;
+  material.roughness=roughness;
+  material.onBeforeCompile=terrainDepth;
+  material.customProgramCacheKey=previousKey;
+  material.needsUpdate=true;
+ }});
+ material.map=textures[0];material.vertexColors=false;material.color.set('#eeeede');material.roughness=1;
  material.onBeforeCompile=shader=>{
   terrainDepth(shader);
   Object.assign(shader.uniforms,uniforms);
@@ -140,16 +183,31 @@ async function prepareMappedCity(options,{own,release,resources}){
  material.customProgramCacheKey=()=>`${airport.id}-imagery-lod-v3-mask-rect-${slots}-${terrainDepthKey}`;material.needsUpdate=true;scene.add(root);
  const proceduralTextures=new Set();root.traverse(o=>{if(o.material?.map)proceduralTextures.add(o.material.map);});const proceduralTextureBytes=[...proceduralTextures].reduce((sum,t)=>sum+t.image.width*t.image.height*4,0);
  const baseBytes=records.reduce((s,r)=>s+r.bytes,0)+(imagery.seaMask?.bytes||0)+(imagery.coastMask?.bytes||0),baseGpuBytes=records.reduce((s,r)=>s+r.width*r.height*4*4/3,0)+(imagery.seaMask?imagery.seaMask.width*imagery.seaMask.height:1)+(imagery.coastMask?imagery.coastMask.width*imagery.coastMask.height:1);
- const stats={airportId:airport.id,regionId,season,imagery:imagery.label||'USDA NAIP 2022',imageryNativeGsdM:imagery.sourceNativeGsdM,captureDates:imagery.captureDates,overviewBounds:imagery.overview.bounds,availableDetailTiles:imagery.tiles.length,blocks:denseData.count,sourceCacheHit,heightSources:buildingManifest.heightSources,buildingDataBytes:buildingManifest.bytes,buildingDecodedBytes:denseData.byteLength,proceduralTextureCount:proceduralTextures.size,proceduralTextureBytes,landmarks:landmarks.records||[],landmarkStats:landmarks.stats};
+ const stats={airportId:airport.id,regionId,season,imagery:imagery.label||imageryManifestPath,imageryNativeGsdM:imagery.sourceNativeGsdM,captureDates:imagery.captureDates,overviewBounds:imagery.overview.bounds,availableDetailTiles:imagery.tiles.length,blocks:denseData.count,sourceCacheHit,heightSources:buildingManifest.heightSources,buildingDataBytes:buildingManifest.bytes,buildingDecodedBytes:denseData.byteLength,proceduralTextureCount:proceduralTextures.size,proceduralTextureBytes,landmarks:landmarks.records||[],landmarkStats:landmarks.stats};
  const direction=new THREE.Vector3(),focus=new THREE.Vector3();
- return{root,activate(){if(!disposed&&!active){if(installContacts)uninstallDenseCity=installContacts(denseData,woodlands.data,roads?.index);else{uninstallDenseCity=installDenseCity(denseData,airport.id);uninstallWoodland=installWoodlands(woodlands.data,airport.id);if(roads)uninstallRoads=installRoadTraffic(roads.index,airport.id);}active=true;}},deactivate(){if(active){uninstallRoads();uninstallDenseCity();uninstallWoodland();active=false;}},update(camera,timing={}){
-  if(disposed)return;
+ function deactivate(){
+  if(!active)return;
+  active=false;
+  uninstallRoads();uninstallDenseCity();uninstallWoodland();
+ }
+ function activate(){
+  if(disposed||active||!isCurrent())return;
+  if(installContacts)uninstallDenseCity=installContacts(denseData,woodlands.data,roads?.index);
+  else{
+   uninstallDenseCity=installDenseCity(denseData,airport.id);
+   uninstallWoodland=installWoodlands(woodlands.data,airport.id);
+   if(roads)uninstallRoads=installRoadTraffic(roads.index,airport.id);
+  }
+  active=true;
+ }
+ return{root,activate,deactivate,update(camera,timing={}){
+  if(disposed||!isCurrent())return;
   if(cityNight&&cityNight.value!==!!timing.night){
    cityNight.value=!!timing.night;
    landmarks.setNight?.(cityNight.value);
    if(!windows){
     windows=new THREE.Group();
-    (options.windowLights??buildingLights)(windows,denseData,water,exclude);
+    buildingLights(windows,denseData,water,exclude,airport.scenery.nightLights);
     root.add(windows);
    }
    windows.visible=cityNight.value;
@@ -159,7 +217,7 @@ async function prepareMappedCity(options,{own,release,resources}){
  },settled:()=>Promise.all([stream.settled(),denseRenderer.settled(),roads?.settled()]),stats(){const info=stream.stats(),urban=denseRenderer.stats(),forest=woodlands.stats(),traffic=roads?.stats(),cached=imagery.tiles.filter(t=>info.cachedDetailIds.includes(t.id));return{...stats,...info,persistentCache:persistentCache.stats(),sharedSourceCache:sourceCache.stats(),urbanStats:urban,woodlandStats:{...forest,sourceCacheHit:woodlands.sourceCacheHit,offlinePrepared:woodlands.offlinePrepared},roadTraffic:traffic,triangles:urban.triangles+landmarks.stats.triangles+forest.triangles+(traffic?traffic.surfaceTriangles+traffic.render.triangles+(traffic.regional?traffic.regional.surfaceTriangles+traffic.regional.render.triangles:0):0),textureCount:textures.length+2+cached.length+proceduralTextures.size,textureBytes:baseBytes+proceduralTextureBytes+cached.reduce((s,r)=>s+r.bytes,0),estimatedTextureGpuBytes:Math.ceil(baseGpuBytes+proceduralTextureBytes*4/3+cached.reduce((s,r)=>s+r.width*r.height*4*4/3,0))};},dispose(){
   if(disposed)return;
   disposed=true;
-  uninstallRoads();uninstallDenseCity();uninstallWoodland();
+  deactivate();
   release();
  }};
 }

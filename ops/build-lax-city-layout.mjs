@@ -1,7 +1,7 @@
 // Rebuild the compact deterministic runtime contact/instance list from OSM.
 import {readFile,writeFile}from'node:fs/promises';
 import{createHash}from'node:crypto';
-import{CITY_BUILDING_MANIFEST}from'../game/src/airports/dense-city-data.js';
+import {laxSource} from '../game/src/airports/lax-config.js';
 import{LAX,seaAt}from'../game/src/airports/registry.js';
 const file=new URL('../game/src/airports/data/lax-city.json',import.meta.url),source=await readFile(file),data=JSON.parse(source),existing=new Set(LAX.data.osm.features.map(f=>f.id)),landmarkIds=new Set([data.landmarks.sofi,data.landmarks.forum,...data.landmarks.downtown].filter(Boolean).map(f=>f.id));
 const height=tags=>{const value=String(tags.height||'');return Math.min(100,Math.max(3,parseFloat(value)*(value.includes('ft')?.3048:1)||parseFloat(tags['building:levels'])*3.2||(['house','detached','bungalow','residential','semidetached_house','terrace'].includes(tags.building)?6.8:tags.building==='apartments'?13:9)));};
@@ -16,6 +16,6 @@ if(buildings.length<500&&!process.argv.includes('--allow-preview'))throw Error('
 const result={provisional:buildings.length<500,version:1,airportId:'lax',frame:{runway:'25R',heading:LAX.runway.heading,threshold:LAX.unproject(0,0)},sourceSha256:createHash('sha256').update(source).digest('hex'),notes:'OSM oriented envelope blocks; unknown heights are documented visual estimates. Same boxes feed visible instances, contact and obstacle prediction.',buildings,landmarks:data.landmarks};
 await writeFile(new URL('../game/src/airports/data/lax-city-physics.json',import.meta.url),JSON.stringify(result));console.log('LAX source-derived city blocks:',buildings.length,'landmarks:',2+data.landmarks.downtown.length);
 // Dense source assets are prepared offline; ordinary builds only verify them.
-const dense=JSON.parse(await readFile(new URL('../public/'+CITY_BUILDING_MANIFEST,import.meta.url))),denseBytes=await readFile(new URL('../public/'+dense.path,import.meta.url));
+const dense=JSON.parse(await readFile(new URL('../public/'+laxSource.buildingManifestPath,import.meta.url))),denseBytes=await readFile(new URL('../public/'+dense.path,import.meta.url));
 if(dense.buildings<250000||dense.tiles.reduce((n,t)=>n+t.count,0)!==dense.buildings||denseBytes.byteLength!==dense.bytes||createHash('sha256').update(denseBytes).digest('hex')!==dense.sha256)throw Error('Incomplete or corrupted continuous LAX city pack');
 console.log('LAX continuous source footprints:',dense.buildings,'spatial chunks:',dense.tiles.length);

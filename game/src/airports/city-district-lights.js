@@ -1,11 +1,12 @@
+import {cityLights} from './city-light-profile.js';
 import * as THREE from 'three';
 import {createPolygonMask} from './polygon-mask.js';
 import {trafficHash} from './road-data.js';
 import {loadRegionalTile,prepareRegionalRoute,isMajorRoad} from './regional-traffic-data.js';
-import {regionalLightSections,roadLamps,districtPoints} from './shanghai-night-lighting.js';
+import {regionalLightSections,roadLamps,districtPoints} from './city-night-lighting.js';
 
 // Same OSM polygons as the ground, including inland water and island holes.
-// Index once in the Pudong frame instead of testing every shoreline per lamp.
+// Index once in the source frame instead of testing every shoreline per lamp.
 export function lightWaterMask(airport){
  const cells=new Map(),cell=x=>Math.floor(x/1000),key=(x,z)=>x+':'+z;
  const project=ring=>ring.map(p=>airport.project(...p));
@@ -23,36 +24,46 @@ export function lightWaterMask(airport){
  return (x,z)=>cells.get(key(cell(x),cell(z)))?.some(test=>test(x,z))??false;
 }
 
-export function buildingLights(root,data,water){
- const batches=new Map();
+export function buildingLights(root,data,water,exclude,profile=cityLights){
+ const {windows:w}=profile,batches=new Map();
  for(const tile of data.manifest.tiles){
+  // Spread the bounded candidate set across dense residential tiles.
+  const step=w.candidates?Math.max(1,Math.ceil(tile.count/w.candidates)):1;
   let count=0;
-  for(let i=tile.start;i<tile.start+tile.count&&count<160;i++){
+  for(let i=tile.start+trafficHash(tile.id)%step;i<tile.start+tile.count&&count<w.limit;i+=step){
    const b=data.building(i,false),seed=trafficHash(b.id);
-   if(b.height<6||seed%100>=(b.kind==='industrial'?6:b.height>30?48:25))continue;
-   const ring=data.building(i).rings[0],j=2*(seed>>>8) % ring.length,k=(j+2)%ring.length;
-   const x=(ring[j]+ring[k])/2,z=(ring[j+1]+ring[k+1])/2;
-   if(water(x,z))continue;
-   const key=Math.floor(x/8000)+':'+Math.floor(z/8000);
-   if(!batches.has(key))batches.set(key,{positions:[],colors:[]});
-   const batch=batches.get(key);
-   batch.positions.push(x,b.topY-Math.min(b.height*.4,2+(seed>>>16)%8),z);
-   batch.colors.push(...((seed&1)?[1,.76,.53]:[.63,.81,1]));
-   count++;
+   if(b.height<w.minHeight||seed%100>=w.probability(b))continue;
+   const ring=data.building(i).rings[0],j=2*((seed>>>8)%(ring.length/2)),k=(j+2)%ring.length;
+   const x0=ring[j],z0=ring[j+1],x1=ring[k],z1=ring[k+1];
+   const spread=w.spread?.(b,x0,z0,x1,z1);
+   const suites=spread?.suites??1;
+   for(let n=0;n<suites&&count<w.limit;n++){
+    const t=(n+.5)/suites;
+    const x=spread?x0+spread.dx*t:(x0+x1)/2;
+    const z=spread?z0+spread.dz*t:(z0+z1)/2;
+    if(exclude?.(x,z)||water(x,z))continue;
+    const key=Math.floor(x/w.batchSize)+':'+Math.floor(z/w.batchSize);
+    if(!batches.has(key))batches.set(key,{positions:[],colors:[]});
+    const batch=batches.get(key);
+    batch.positions.push(x,w.elevation(b,seed,n),z);
+    batch.colors.push(...w.color(b,seed));
+    count++;
+   }
   }
  }
- for(const {positions,colors} of batches.values())districtPoints(root,positions,colors);
+ for(const {positions,colors} of batches.values())districtPoints(root,positions,colors,profile);
 }
 
 // A lamp tile owns both its distant subset and its close lamps. Surface
 // replacement (major -> full) never replaces this batch or draws it twice.
-export function regionalLights({root,manifest,airport,sourceCache,current,heightAt,water,entries,onChange,routes:loaded,nightFlow,exclude,profile}){
- // Keep vehicle owners within the original 18/21 km prefetch/eviction band.
- const limit=profile?profile.district[1]+1500:18000;
+export function regionalLights({root,manifest,airport,sourceCache,current,heightAt,water,entries,onChange,routes:loaded,nightFlow,exclude,profile=cityLights}){
+ const flowLimit=profile.vehicles.arterial[1]+profile.prefetch;
+ const limit=Math.max(profile.district[1]+profile.prefetch,flowLimit);
+ const localLimit=profile.vehicles.local[1]+profile.prefetch;
  const flowWanted=new Set(),flowReady=new Set();
  const group=new THREE.Group(),tiles=new Map(),retry=new Map();
  root.add(group);
- let queue=[],busy=false,last='',enabled=false,initial=true;
+ let disposed=false,queue=[],busy=false,last='',enabled=false,initial=true;
  const wanted=new Set(),localWanted=new Set(),localReady=new Set();
  const complete=id=>tiles.has(id)&&(!flowWanted.has(id)||flowReady.has(id))&&(!localWanted.has(id)||localReady.has(id));
  function mount(id,sections,local=false){
@@ -61,13 +72,13 @@ export function regionalLights({root,manifest,airport,sourceCache,current,height
   return points;
  }
  async function add(tile){
-  if(!wanted.has(tile.id)||complete(tile.id)||!current())return;
+  if(!wanted.has(tile.id)||complete(tile.id)||disposed||!current())return;
   const routes=new Map(),local=localWanted.has(tile.id);
   let start=performance.now();
   for(const index of new Set(tile.pieces.map(piece=>piece[0]))){
    if(performance.now()-start>5){
     await new Promise(resolve=>setTimeout(resolve,0));
-    if(!current()||!wanted.has(tile.id))return;
+    if(disposed||!current()||!wanted.has(tile.id))return;
     start=performance.now();
    }
    const r=tile.routes[index];
@@ -76,7 +87,7 @@ export function regionalLights({root,manifest,airport,sourceCache,current,height
    if(flowWanted.has(tile.id)&&!road.tunnel)nightFlow?.prepare(road);
    routes.set(r.id,road);
   }
-  if(complete(tile.id)||!wanted.has(tile.id)||!current())return;
+  if(complete(tile.id)||!wanted.has(tile.id)||disposed||!current())return;
   if(!tiles.has(tile.id))mount(tile.id,regionalLightSections(tile,routes,manifest,isMajorRoad));
   if(flowWanted.has(tile.id)){
    nightFlow.retain(tile.id,routes.values());
@@ -87,7 +98,7 @@ export function regionalLights({root,manifest,airport,sourceCache,current,height
   onChange();
  }
  async function pump(){
-  if(busy||!current()||!enabled)return;
+  if(busy||disposed||!current()||!enabled)return;
   while(queue.length){
    const record=queue.shift();
    if(complete(record.id)||retry.get(record.id)>performance.now())continue;
@@ -99,7 +110,7 @@ export function regionalLights({root,manifest,airport,sourceCache,current,height
    catch{retry.set(record.id,performance.now()+15000);}
    finally{busy=false;}
    // Yield between source tiles; don't compete with surface construction.
-   setTimeout(pump,16);
+   if(!disposed)setTimeout(pump,16);
    return;
   }
  }
@@ -108,6 +119,7 @@ export function regionalLights({root,manifest,airport,sourceCache,current,height
  }
  return {
   update(p,night){
+   if(disposed||!current())return;
    enabled=group.visible=night;
    if(!enabled)return;
    // A cold arrival already owns validated paths. Publish those lamps
@@ -136,14 +148,14 @@ export function regionalLights({root,manifest,airport,sourceCache,current,height
     queue=[];wanted.clear();localWanted.clear();flowWanted.clear();
     for(const record of manifest.tiles){
      const d=distance(record),points=tiles.get(record.id);
-     if(nightFlow&&d<18000)flowWanted.add(record.id);
-     if(d>21000&&flowReady.delete(record.id)){
+     if(nightFlow&&d<flowLimit)flowWanted.add(record.id);
+     if(d>flowLimit+profile.eviction&&flowReady.delete(record.id)){
       nightFlow.release(record.id);localReady.delete(record.id);
      }
-     if(points&&d>limit+3000){
+     if(points&&d>limit+profile.eviction){
       release(points);tiles.delete(record.id);localReady.delete(record.id);
      }
-     if(nightFlow&&d<11500)localWanted.add(record.id);
+     if(nightFlow&&d<localLimit)localWanted.add(record.id);
      if(!complete(record.id)&&d<limit){
       wanted.add(record.id);
       queue.push(record);
@@ -164,6 +176,6 @@ export function regionalLights({root,manifest,airport,sourceCache,current,height
   },
   release(e){if(e.local)release(e.local);},
   stats(){return {loaded:tiles.size,pending:queue.length+Number(busy),failed:retry.size};},
-  dispose(){queue=[];for(const [id,points] of tiles){release(points);nightFlow?.release(id);}tiles.clear();group.removeFromParent();},
+  dispose(){disposed=true;queue=[];wanted.clear();for(const [id,points] of tiles){release(points);nightFlow?.release(id);}tiles.clear();group.removeFromParent();},
  };
 }

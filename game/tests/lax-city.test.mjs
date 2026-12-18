@@ -16,7 +16,7 @@ import{buildLaxScenery}from'../src/airports/lax-scene.js';
 import{cameraObstacles}from'../src/views/camera-obstacles.js';
 import{createImageryStream,selectImageryTiles}from'../src/airports/imagery-stream.js';
 import{cityRay,sweptCityContact,predictCityObstacles,installDenseCity}from'../src/terrain/city-obstacles.js';
-import{decodeDenseCity,readDenseResponse,footprintEntry,CITY_BUILDING_MANIFEST}from'../src/airports/dense-city-data.js';
+import{decodeDenseCity,readDenseResponse,footprintEntry}from'../src/airports/dense-city-data.js';
 import{createCityInstances,cityTemplate,buildingFrame}from'../src/airports/dense-city-instances.js';
 import{createDenseGeometry,createDenseCityRenderer}from'../src/airports/dense-city-render.js';
 import{flyLevel}from'./pilot.mjs';
@@ -26,7 +26,7 @@ import{runwayFootprints,clipGroundTriangle}from'../src/airports/ground-footprint
 import{departureOf}from'../src/missions/ground.js';
 const heightAt=(x,z)=>surfaceHeight(x,z,'lax');
 const stadium=()=>cityLayout().landmarks.find(o=>/SoFi/i.test(o.name));
-const denseManifest=JSON.parse(await readFile(new URL('../../public/'+CITY_BUILDING_MANIFEST,import.meta.url))),denseCompressed=await readFile(new URL('../../public/'+denseManifest.path,import.meta.url)),denseRaw=gunzipSync(denseCompressed),dense=decodeDenseCity(denseRaw.buffer.slice(denseRaw.byteOffset,denseRaw.byteOffset+denseRaw.byteLength),denseManifest);
+const denseManifest=JSON.parse(await readFile(new URL('../../public/'+laxSource.buildingManifestPath,import.meta.url))),denseCompressed=await readFile(new URL('../../public/'+denseManifest.path,import.meta.url)),denseRaw=gunzipSync(denseCompressed),dense=decodeDenseCity(denseRaw.buffer.slice(denseRaw.byteOffset,denseRaw.byteOffset+denseRaw.byteLength),denseManifest);
 function dispose(root){const gs=new Set(),ms=new Set();root.traverse(o=>{if(o.geometry)gs.add(o.geometry);if(o.material)ms.add(o.material);});gs.forEach(g=>g.dispose());ms.forEach(m=>{m.map?.dispose();m.dispose();});}
 test('continuous city pack has complete unsampled source coverage, stable heights/colours and verified compact data',async()=>{
  assert.equal((await readDenseResponse(new Response(denseCompressed),denseManifest)).count,dense.count);assert.equal((await readDenseResponse(new Response(denseRaw,{headers:{'Content-Encoding':'gzip'}}),denseManifest)).count,dense.count);assert(dense.count>1000000);assert.equal(denseCompressed.byteLength,denseManifest.bytes);assert.equal(createHash('sha256').update(denseCompressed).digest('hex'),denseManifest.sha256);assert.equal(createHash('sha256').update(denseRaw).digest('hex'),denseManifest.geometrySha256);assert(denseCompressed.byteLength<180*1024*1024);assert(dense.byteLength<400*1024*1024);assert(denseManifest.tiles.length>500);
@@ -63,7 +63,7 @@ test('whole-city preload retains all LOD models across rotations, long revisits 
   for(const m of root.children)for(const child of m.children)child.onBeforeRender();
   view(14010,14000);await cache.settled();assert(cache.stats().gpuReleases>0,'far GPU buffers can be reclaimed without deleting the model');
   const complete=cache.stats().generatedTiles;view(10,0);assert.equal(cache.stats().pendingTiles,0);assert.equal(cache.stats().generatedTiles,complete,'revisiting preserves prepared detail');
-  for(const[name,r]of original){const m=root.getObjectByName(name);assert.equal(m,r.mesh);assert.deepEqual(m.children.map(c=>c.geometry),r.geometries);for(let i=0;i<m.children.length;i++)assert.equal(m.children[i].geometry.attributes.position.array,r.positions[i]);}
+  for(const[name,r]of original){const m=root.getObjectByName(name);assert.equal(m,r.mesh);assert.equal(m.children.length,r.geometries.length);m.children.forEach((c,i)=>assert(c.geometry===r.geometries[i],name+' geometry '+i));for(let i=0;i<m.children.length;i++)assert.equal(m.children[i].geometry.attributes.position.array,r.positions[i]);}
   assert.equal(cache.stats().cachedVariants,8);assert.equal(root.children.length,8);
  }finally{cache.dispose();assert.equal(root.children.length,0);material.dispose();}
  // Cancel an obsolete preload before it can build the entire city.
@@ -220,9 +220,10 @@ test('the true LAX sea polygon overrides coarse shore triangles while all land e
  assert(ocean>100&&land>100);assert(oldProtrusions>0,'fixture crosses actual coarse-grid sand protrusions');
 });
 
-import {laxNight,updateNightClip} from '../src/airports/scenery-config.js';
-import {laxBuildingLights,laxLightMask} from '../src/airports/lax-night-district-lights.js';
-import {lightWaterMask} from '../src/airports/shanghai-district-lights.js';
+import {laxSource,laxNight} from '../src/airports/lax-config.js';
+import {updateNightClip} from '../src/airports/scenery-config.js';
+import {laxLightMask} from '../src/airports/lax-night-district-lights.js';
+import {buildingLights,lightWaterMask} from '../src/airports/city-district-lights.js';
 
 test('LAX static districts are bounded, stable and clear of the coast and aerodrome',()=>{
  const exclude=laxLightMask(LAX,{}),water=lightWaterMask(LAX);
@@ -233,7 +234,7 @@ test('LAX static districts are bounded, stable and clear of the coast and aerodr
   const root=new THREE.Group(),hash=createHash('sha256');
   let distant=0,total=0;
   try{
-   laxBuildingLights(root,dense,water,exclude);
+   buildingLights(root,dense,water,exclude,laxNight);
    for(const batch of root.children){
     const {position,color}=batch.geometry.attributes;
     hash.update(position.array);hash.update(color.array);total+=position.count;
@@ -266,7 +267,7 @@ test('LAX night landmarks survive batching, fade within camera range and reset b
     const points=root.getObjectByName(name+'-lights');
     assert.equal(points.visible,night);
     if(!night)continue;
-    const [start,end]=laxNight[key];
+    const [start,end]=laxNight.landmarks[key];
     if(key!=='venue')assert(end>=30000&&end<=40000&&end<camera.far);
     const shader={...THREE.ShaderLib.points};
     points.material.onBeforeCompile(shader);

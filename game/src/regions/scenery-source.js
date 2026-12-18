@@ -1,5 +1,6 @@
-export const scenerySourceId=airport=>airport.region?.sourceAirportId||airport.id;
-export const sceneryCacheId=airport=>airport.region?.id||airport.id;
+export const scenerySource=airport=>airport.scenery?.citySource??airport.region;
+export const scenerySourceId=airport=>scenerySource(airport)?.sourceAirportId||airport.id;
+export const sceneryCacheId=airport=>scenerySource(airport)?.id||airport.id;
 export const sceneryExtent=airport=>airport.region?.extent||30000;
 
 // The regional source frame is independent of the selected airport/runway.

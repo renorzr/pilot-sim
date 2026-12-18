@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import {siteUrl} from '../urls.js';
-import {configureLaxLighting} from '../airports/lax-lighting.js';
+import {configureMappedLighting} from '../airports/mapped-lighting.js';
 
 // Copy only presentation values. Grip stays in dynamics, independently of wetness.
-export function environmentInputs({visibility,overcast,rain},time){
+export function environmentInputs({visibility,overcast,rain},time,night=false){
   return {
-    atmosphere:{visibility:visibility||42000,overcast:overcast||0,rain:rain||0,time},
+    atmosphere:{night,visibility:visibility||42000,overcast:overcast||0,rain:rain||0,time},
     surface:{wetness:rain||0},
   };
 }
@@ -19,7 +19,7 @@ export function createEnvironmentRenderer({scene,camera,renderer,airport,loader,
   sun.position.set(-2000,4000,1500);
   const ambient=new THREE.HemisphereLight('#d5e9ff','#77745b',lighting.ambient);
   scene.add(sun,ambient);
-  if(shadows)configureLaxLighting({THREE,renderer,scene,sun,airport,shadowResolution});
+  if(shadows)configureMappedLighting({THREE,renderer,scene,sun,airport,shadowResolution});
 
   let sky=null,disposed=false;
   loader.load(siteUrl('assets/sky.jpg'),texture=>{
@@ -42,7 +42,7 @@ export function createEnvironmentRenderer({scene,camera,renderer,airport,loader,
   const rainLines=new THREE.LineSegments(geometry,material);
   camera.add(rainLines);
 
-  function update({visibility,overcast,rain,time},{wetness},runway,nightMode=false){
+  function update({visibility,overcast,rain,time,night:nightMode},{wetness},runway){
     const cloudy=overcast>.2;
     scene.background=oceanSky?night:cloudy?cloud:sky||clear;
     scene.fog.color.set(oceanSky?'#080f1e':cloudy?'#a4afb6':'#bccfda');

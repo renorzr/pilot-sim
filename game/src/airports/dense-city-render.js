@@ -1,3 +1,4 @@
+import {cityLights,glslRange} from './city-light-profile.js';
 import {packCityModel,restoreCityModel}from './city-model-cache.js';
 import * as THREE from 'three';
 
@@ -81,7 +82,7 @@ export function createDenseCityRenderer({root,data,material,instanceMaterials={}
    builtTiles++;if(persistentCache)persistentCache.put(modelNamespace,cacheKey,packCityModel(parts));
   }
   const mesh=new THREE.Group();mesh.add(...parts.meshes);
-  mesh.name=(data.manifest.airportId||'lax')+'-city-tile-'+tile.id+'-lod'+lod;mesh.userData.cityTile=true;
+  mesh.name=(data.manifest.airportId||'mapped')+'-city-tile-'+tile.id+'-lod'+lod;mesh.userData.cityTile=true;
   const entry={tile,lod,mesh,bytes:parts.bytes,triangles:parts.triangles,instances:parts.instances,gpu:false,lastDraw:0,inView:false},drawn=()=>{entry.gpu=true;entry.lastDraw=serial;};
   for(const m of mesh.children){m.userData.cityTile=true;m.onBeforeRender=drawn;m.onBeforeShadow=drawn;if(m.userData.cityInstances&&depthMaterial)m.customDepthMaterial=depthMaterial;}
   models.set(key(tile,lod),entry);root.add(mesh);let current;if(lod===2){for(const member of tile.members)current=select(member);}else current=select(tile);entry.inView=current===entry&&frustum.intersectsBox(bounds(tile));totalBuilt++;onProgress({completed:totalBuilt,total:totalBuilt+queue.length});if(entry.inView)onChange();setTimeout(pump,0);
@@ -120,7 +121,9 @@ export function createDenseCityRenderer({root,data,material,instanceMaterials={}
 }
 
 export function configureDenseCityMaterial(material,{airport,bounds,uniforms,sampleFunction,instanced=false,detail=true}){
- const handover=airport.scenery?.nightLights?.handover;
+ const lights=airport.scenery?.nightLights;
+ const handover=lights?.fadeFacade?lights.handover:null;
+ const density=glslRange(lights?.facade??cityLights.facade);
  const[s,w,n,e]=bounds,a=airport.unproject(0,0),x=airport.unproject(1,0),z=airport.unproject(0,1),geoU=new THREE.Vector3((x.longitude-a.longitude)/(e-w),(z.longitude-a.longitude)/(e-w),(a.longitude-w)/(e-w)),geoV=new THREE.Vector3((x.latitude-a.latitude)/(n-s),(z.latitude-a.latitude)/(n-s),(a.latitude-s)/(n-s));
  material.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,uniforms,{cityGeoU:{value:geoU},cityGeoV:{value:geoV}});
@@ -162,7 +165,8 @@ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.075,.105,.115),pane*.83);
    `+shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
     if(cityNight && cityFacade.z<2.5){
      bool home=cityFacade.z<.5;
-     float density=(home?.31:cityFacade.z<1.5?.06:.45)*mix(.55,1.25,wallSeed);
+     vec3 rates=vec3(${density});
+     float density=(home?rates.x:cityFacade.z<1.5?rates.y:rates.z)*mix(.55,1.25,wallSeed);
      vec2 bay=nightWall/vec2(home?3.8:cityFacade.z<1.5?12.:2.4,3.2);
      vec2 footprint=fwidth(bay);
      float light=windowLight(bay,footprint,density);
@@ -172,7 +176,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.075,.105,.115),pane*.83);
      vec3 tint=mix(vec3(1.1,.77,.49),vec3(.58,.78,1.),step(home?.72:.32,windowHash(floor(bay/3.)+17.)));
      // Both compact and detailed meshes have panes. Compact meshes are
      // ready before world activation, even during a detail cache miss.
-     ${handover?'light*=1.-smoothstep('+handover[0]+'.,'+handover[1]+'.,length(vViewPosition));':''}
+     ${handover?'light*=1.-smoothstep('+glslRange(handover)+',length(vViewPosition));':''}
      totalEmissiveRadiance+=light*tint;
     }`);
   }
@@ -180,5 +184,6 @@ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.075,.105,.115),pane*.83);
   shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n'+(uniforms.cityNight?
    'if(cityNight && cityFacade.z<2.5){diffuseColor.rgb=vec3(.036,.035,.033);}else{'+dayPattern+'}':dayPattern));
  };
- material.customProgramCacheKey=()=> 'shared-city-v2-'+!!handover+'-'+!!uniforms.cityNight+'-'+instanced+'-'+detail;
+ const key=JSON.stringify(['shared-city-v3',handover,density,!!uniforms.cityNight,instanced,detail,sampleFunction]);
+ material.customProgramCacheKey=()=>key;
 }

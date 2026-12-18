@@ -1,5 +1,5 @@
 import {landmarkLights,officeWindows,shapeEmission} from './lax-landmark-lighting.js';
-import {laxNight} from './scenery-config.js';
+import {laxNight} from './lax-config.js';
 // Original recognition geometry, in metres. Geographic plans and heights come
 // from the city pack; architectural subdivisions are documented visual estimates.
 // The layout/envelope functions deliberately do not depend on THREE so physics
@@ -107,7 +107,7 @@ export function buildLaxCityLandmarks({THREE,group,project,heightAt=()=>0,landma
   radial(parent,rx,rz,.87,1,roofAt,palette.roofRim,'SoFi-sweeping-canopy-rim',{rings:4,segments:80,taper:true});
   const height=`((lampWorld.y-(${f.gradeY.toFixed(3)}))/${h.toFixed(3)})`;
   shapeEmission(palette.roof,`(smoothstep(.72,.88,${height})*(1.-smoothstep(.95,1.,${height}))*(.65+.35*cos(lampWorld.x*.21)))`);
-  lights.trace(parent,'SoFi-canopy-ring',laxNight.venue,0x87ceff,[Array.from({length:161},(_,i)=>{
+  lights.trace(parent,'SoFi-canopy-ring',laxNight.landmarks.venue,0x87ceff,[Array.from({length:161},(_,i)=>{
    const a=i*Math.PI/80;
    return point(.87*Math.cos(a),.87*Math.sin(a));
   })]);

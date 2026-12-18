@@ -1,3 +1,5 @@
+import {cityLights,vehicleRange,glslRange} from './city-light-profile.js';
+import {waterLighting} from '../regions/water-world.js';
 import {sampleRoadPath,trafficRandom} from './road-data.js';
 import * as THREE from 'three';
 
@@ -16,18 +18,13 @@ function lamps(parent,positions,colours,size,minPixels,opacity=1,channels=3){
    float radius=length(gl_PointCoord-.5)*2.;
    diffuseColor.a*=(1.-smoothstep(.1,1.,radius))*(.35+1.25*exp(-10.*radius*radius));`);
  };
- material.customProgramCacheKey=()=>'shanghai-lamps-'+minPixels;
+ material.customProgramCacheKey=()=>'city-lamps-'+minPixels;
  const points=new THREE.Points(geometry,material);
- points.name='Shanghai night lights';
+ points.name='City night lights';
  parent.add(points);
  return points;
 }
 
-// Metres along the centreline, then mounting height above the deck.
-const lampProfiles={
- motorway:[48,11],trunk:[44,10],primary:[40,9],secondary:[38,8],tertiary:[42,7],
- residential:[65,6],unclassified:[65,6],living_street:[75,5],service:[85,5],
-};
 export function* coreLightSections({roads,source}){
  const offsets=new Map();
  for(const road of roads){
@@ -46,23 +43,24 @@ export function* regionalLightSections(tile,routes,manifest,include){
 // sub-pixel points move. The original airport and vehicle shaders stay intact.
 // Additive lamps contribute transmitted light only. Mixing each lamp with
 // the fog colour would leave a luminous veil even in zero visibility.
-export function staticLightRange(shader,[start,end],near){
+export function staticLightRange(shader,range,near){
  const varying='varying float lightDistance;\n';
  shader.vertexShader=varying+shader.vertexShader.replace('#include <logdepthbuf_vertex>',
   'lightDistance=length(mvPosition.xyz);\n#include <logdepthbuf_vertex>');
  shader.fragmentShader=varying+shader.fragmentShader.replace('#include <fog_fragment>',`
-  float transmission=1.-smoothstep(${start}.,${end}.,lightDistance);
-  ${near?'transmission*=smoothstep('+near[0]+'.,'+near[1]+'.,lightDistance);':''}
+  float transmission=1.-smoothstep(${glslRange(range)},lightDistance);
+  ${near?'transmission*=smoothstep('+glslRange(near)+',lightDistance);':''}
   #if defined(USE_FOG) && defined(FOG_EXP2)
    float opticalDepth=lightDistance*fogDensity;
    transmission*=exp(-.36*opticalDepth*opticalDepth);
   #endif
   gl_FragColor.a*=transmission;`);
 }
-function districtFade(points,weights,regional=false,profile){
+function districtFade(points,weights,regional=false,profile=cityLights){
  const {material,geometry}=points,compile=material.onBeforeCompile;
  const ready={value:new THREE.Vector3(...(regional?[0,0,0]:[1,1,1]))};
- if(profile)points.name=weights?'LAX street lamps':'LAX district windows';
+ const {district,handover,transmission,roads:{major,minor}}=profile;
+ points.name=weights?'Street lamps':'District windows';
  if(weights)geometry.setAttribute('lampWeight',new THREE.Float32BufferAttribute(weights,2));
  let previous=performance.now();
  points.userData.advance=(major,full)=>{
@@ -78,22 +76,23 @@ function districtFade(points,weights,regional=false,profile){
    (weights?'attribute vec2 lampWeight;\n':'')+
    shader.vertexShader.replace('#include <logdepthbuf_vertex>',`
     float rangeM=length(mvPosition.xyz);
-    float horizon=${profile?'1.':'1.-smoothstep(10500.,16500.,rangeM)'};
+    float horizon=${transmission?'1.':'1.-smoothstep('+glslRange(district)+',rangeM)'};
     ${weights?`
     float nearWeight=lampWeight.y>0.5
-      ? lampReady.x*(1.-smoothstep(1550.,5100.,rangeM))
-      : lampReady.y*(1.-smoothstep(800.,2550.,rangeM));
+      ? lampReady.x*(1.-smoothstep(${glslRange(major)},rangeM))
+      : lampReady.y*(1.-smoothstep(${glslRange(minor)},rangeM));
     lampAlpha=lampReady.z*mix(lampWeight.x*horizon,1.,nearWeight);
     `:`
-    lampAlpha=${profile?'1.':'smoothstep(650.,2450.,rangeM)*horizon'};
+    lampAlpha=${transmission?'1.':'smoothstep('+glslRange(handover)+',rangeM)*horizon'};
     `}
     if(lampAlpha<.001)gl_Position=vec4(2.,2.,2.,1.);
     #include <logdepthbuf_vertex>`);
   shader.fragmentShader='varying float lampAlpha;\n'+shader.fragmentShader.replace(
    '#include <color_fragment>','#include <color_fragment>\n diffuseColor.a*=lampAlpha;');
-  if(profile)staticLightRange(shader,profile.district,weights?null:profile.handover);
+  if(transmission)staticLightRange(shader,district,weights?null:handover);
  };
- material.customProgramCacheKey=()=>profile?'lax-static-'+!!weights:weights?'shanghai-road-range-v1':'shanghai-window-range-v1';
+ const key=JSON.stringify([material.customProgramCacheKey(),!!weights,!!transmission,district,handover,major,minor]);
+ material.customProgramCacheKey=()=>key;
  return points;
 }
 export function districtPoints(parent,positions,colors,profile){
@@ -101,15 +100,16 @@ export function districtPoints(parent,positions,colors,profile){
 }
 
 export function roadLamps(parent,sections,options={}){
+ const {roads}=options.profile??cityLights;
  const weights=[];
  let distant=0;
  const positions=[],colours=[],amber=new THREE.Color('#ffc077'),ivory=new THREE.Color('#ffe2aa'),p={};
  for(const {road,id=road.id,start=0,end=road.path.length,offset=0,center,radius,regional=false} of sections){
   if(road.tunnel)continue;
-  const [spacing,height]=lampProfiles[road.kind]||[34,8];
+  const [spacing,height]=roads.mounts[road.kind]||[34,8];
   const phase=trafficRandom(id,73)*spacing;
-  const stride=height>=10?2:height>=8?3:6;
-  const residue=options.profile?Math.floor(trafficRandom(id,92)*stride):0;
+  const stride=roads.strides?.[height>=10?0:height>=8?1:2];
+  const residue=stride?Math.floor(trafficRandom(id,92)*stride):0;
   const side=(road.oneway===-1?-1:1)*(road.width/2+(road.raised?-.15:.6));
   // Half-open intervals: a point on a cut belongs to the following piece.
   for(let i=Math.ceil((offset+start-phase)/spacing);;i++){
@@ -123,11 +123,11 @@ export function roadLamps(parent,sections,options={}){
    if(options.exclude?.(x,z))continue;
    if(options.water?.(x,z)&&!(road.raised&&p.y>options.heightAt(p.x,p.z)+.5))continue;
    const major=height>=7;
-   const sparse=options.profile
+   const sparse=stride
     ? major&&i%stride===residue
-    : major&&distant<(options.regional?540:3600)&&trafficRandom(id,Math.imul(i+1,0x9e3779b1))<(height>=9?.22:.12);
+    : major&&distant<(options.regional?roads.regionalLimit:roads.coreLimit)&&trafficRandom(id,Math.imul(i+1,0x9e3779b1))<roads.probability[height>=9?0:1];
    if(sparse)distant++;
-   weights.push(sparse?(options.profile ? .58 : .42):0,major?1:0);
+   weights.push(sparse?roads.distantWeight:0,major?1:0);
    positions.push(x,p.y+height,z);
    (height>=10?ivory:amber).toArray(colours,colours.length);
   }
@@ -232,14 +232,13 @@ export function airportLights({group,airport,features,local,departurePlan,water,
  }
  lamps(root,positions,colours,4,3);
  const approach=lamps(root,papi.flatMap(p=>p.position.toArray()),papi.flatMap(()=>[1,1,1]),7,5);
- const dayWater=water.color.clone();
+ const updateWater=waterLighting(water,airport.scenery.nightLights.water);
  let previous;
- return night=>{
+ return ({night})=>{
   if(previous!==night){
    root.visible=previous=night;
    terminal?.setNight?.(night);
-   water.color.copy(dayWater).multiplyScalar(night ? (airport.scenery?.nightWaterScale??.09) : 1);
-   if(airport.scenery?.nightWaterGlow)water.emissive.setHex(night?airport.scenery.nightWaterGlow:0);
+   updateWater(night);
    white.color.set(night?'#949da4':'#e6e5d9');
    yellow.color.set(night?'#ffcb57':'#d1b35a');
   }
@@ -251,10 +250,8 @@ export function airportLights({group,airport,features,local,departurePlan,water,
  };
 }
 
-export const LIGHT_RANGE=16500;
-// Give each car its own exit distance. A stable eighth of arterial traffic
-// survives the local thinning, including when a route is loaded again.
-export function lightRange(major,seed){
- if(major&&seed%8===0)return LIGHT_RANGE;
- return 7000+3000*(seed>>>0)/4294967296;
+// Keep the same arterial subset when a route returns to the active tiles.
+export function lightRange(major,seed,{local,arterial,stride}=vehicleRange){
+ if(major&&seed%stride===0)return arterial[1];
+ return local[0]+(local[1]-local[0])*(seed>>>0)/4294967296;
 }

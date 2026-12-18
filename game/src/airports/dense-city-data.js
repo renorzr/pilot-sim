@@ -1,6 +1,5 @@
 // Compact source geometry shared by rendering, camera rays and flight contact.
 // Nothing in this module depends on WebGL or changes the terrain heightfield.
-export const CITY_BUILDING_MANIFEST='assets/cities/lax/buildings-v2.json';
 export const DENSE_MAGIC=0x3141584c,DENSE_STRIDE=64,DENSE_TILE_SIZE=1500;
 export async function readDenseResponse(response,manifest,{onProgress=()=>{},isCurrent=()=>true}={}){
  if(!response.ok)throw Error('City footprints unavailable');

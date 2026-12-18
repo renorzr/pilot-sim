@@ -1,4 +1,4 @@
-import {coreLightSections} from './shanghai-night-lighting.js';
+import {coreLightSections} from './city-night-lighting.js';
 import {sceneryCacheId,scenerySourceId} from '../regions/scenery-source.js';
 import * as THREE from 'three';
 import {siteUrl} from '../urls.js';
@@ -38,7 +38,7 @@ function validPrepared(arrays,metadata){
  return metadata.obstacles.every(o=>o.kind==='bridge'&&['cx','cz','angle','width','depth','baseY','topY'].every(k=>Number.isFinite(o[k]))&&o.width>0&&o.depth>0&&o.topY>=o.baseY);
 }
 export async function loadRoadWorld({root,airport,water,exclude,path,cache,sourceCache=cache,isCurrent=()=>true,onProgress=()=>{},onChange=()=>{},camera=null}){
- const{source,manifest}=await loadRoadSource({airport,path,cache:sourceCache,isCurrent}),terrainKey=trafficHash(JSON.stringify([airport.data.dem,airport.grading,airport.elevationM,...(airport.id==='shuangliu'?['ctu-terrarium-250m-v1']:[]),...(airport.region?[airport.region.revision]:[])]));
+ const{source,manifest}=await loadRoadSource({airport,path,cache:sourceCache,isCurrent}),terrainKey=trafficHash(JSON.stringify([airport.data.dem,airport.grading,airport.elevationM,...(airport.scenery?.terrainRevision?[airport.scenery.terrainRevision]:[]),...(airport.region?[airport.region.revision]:[])]));
  const namespace=`${airport.id}:roads:${ROAD_DATA_REVISION}:${manifest.sha256}:${terrainKey}`;
  let arrays=await cache.getArrays(namespace,'prepared',{isCurrent}),metadata=await cache.get(namespace,'metadata');
  if(!validPrepared(arrays,metadata)){arrays=null;metadata=null;}
@@ -53,7 +53,10 @@ export async function loadRoadWorld({root,airport,water,exclude,path,cache,sourc
  if(!isCurrent())throw cancelled();
  const group=new THREE.Group();group.name=airport.id+'-roads-and-traffic';root.add(group);let surfaces,vehicles,regional;
  try{
-  surfaces=createRoadMeshes(group,arrays,airport.scenery?.fixedNight?coreLightSections(graph):null,{water,heightAt,exclude,profile:airport.scenery?.nightLights});const traffic=createRoadTraffic(graph);vehicles=createVehicleRenderer(group,traffic,{visibilityFactor:airport.scenery?.vehicleVisibilityFactor,water,heightAt,viewportHeight:()=>globalThis.innerHeight||600});
+  const profile=airport.scenery?.nightLights;
+  surfaces=createRoadMeshes(group,arrays,profile?coreLightSections(graph):null,{water,heightAt,exclude,profile});
+  const traffic=createRoadTraffic(graph);
+  vehicles=createVehicleRenderer(group,traffic,{range:profile?.vehicles,water,heightAt,viewportHeight:()=>globalThis.innerHeight||600});
   const coreIndex=createRoadObstacleIndex(graph,traffic,metadata.obstacles),woodlandExclusions=source.edges.filter(e=>!e.tunnel).map(e=>({id:'traffic/'+e.id,tags:{highway:e.kind,width:e.width},geometry:e.nodes.map(i=>[source.nodes[i][1],source.nodes[i][2]])}));
   // Unit fixtures have no regional manifest; real airport worlds all use it.
   if(airport.data?.airport)regional=await loadRegionalTraffic({root:group,airport,water,exclude,cache,sourceCache,isCurrent,onChange,camera,clock:()=>traffic.clock,onProgress:d=>onProgress({fraction:.95+.05*d.fraction})});

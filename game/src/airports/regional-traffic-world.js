@@ -1,5 +1,6 @@
-import {regionalLightSections} from './shanghai-night-lighting.js';
-import {regionalLights} from './shanghai-district-lights.js';
+import {scenerySource} from '../regions/scenery-source.js';
+import {regionalLightSections} from './city-night-lighting.js';
+import {regionalLights} from './city-district-lights.js';
 import * as THREE from 'three';
 import {surfaceHeight} from '../terrain/heightfield.js';
 import {trafficHash} from './road-data.js';
@@ -12,12 +13,16 @@ import {REGION_MODEL_REVISION,isMajorRoad,selectRegionalTiles,regionalTileId,loa
 const pause=()=>new Promise(r=>setTimeout(r,0));
 function validGeometry(a,m){return !!a&&Number.isFinite(m?.maxY)&&Array.isArray(m?.obstacles)&&m.obstacles.every(o=>['cx','cz','angle','width','depth','baseY','topY'].every(k=>Number.isFinite(o[k]))&&o.width>0&&o.depth>0&&o.topY>=o.baseY)&&['roadGround','roadDecks','roadConcrete','roadPaint'].every(k=>a[k] instanceof Float32Array&&a[k].length%9===0&&a[k].every(Number.isFinite))&&a.roadPaintDistance instanceof Float32Array&&a.roadPaintDistance.length===a.roadPaint.length/3&&a.roadPaintDistance.every(Number.isFinite)&&a.roadPaintTint instanceof Float32Array&&a.roadPaintTint.length===a.roadPaint.length&&a.roadPaintTint.every(Number.isFinite);}
 export async function loadRegionalTraffic({root,airport,water,exclude,cache,sourceCache=cache,isCurrent=()=>true,onChange=()=>{},camera,clock,onProgress=()=>{}}){
- const manifest=await loadRegionalManifest(airport,airport.region?.regionalTrafficManifestPath||`assets/cities/${airport.id}/traffic-region-v1.json`,sourceCache),terrainKey=trafficHash(JSON.stringify([airport.data.dem,airport.grading,airport.elevationM,...(airport.id==='shuangliu'?['ctu-terrarium-250m-v1']:[]),...(airport.region?[airport.region.revision,airport.region.roadStructuresRevision||0]:[])])),namespace=`${airport.id}:regional-roads:${REGION_MODEL_REVISION}:${manifest.identity}:${terrainKey}`;
+ const path=scenerySource(airport)?.regionalTrafficManifestPath||`assets/cities/${airport.id}/traffic-region-v1.json`;
+ const manifest=await loadRegionalManifest(airport,path,sourceCache);
+ const terrainKey=trafficHash(JSON.stringify([airport.data.dem,airport.grading,airport.elevationM,...(airport.scenery?.terrainRevision?[airport.scenery.terrainRevision]:[]),...(airport.region?[airport.region.revision,airport.region.roadStructuresRevision||0]:[])])),namespace=`${airport.id}:regional-roads:${REGION_MODEL_REVISION}:${manifest.identity}:${terrainKey}`;
  const group=new THREE.Group();group.name=airport.id+'-regional-traffic';root.add(group);
  const entries=new Map(),pending=new Map(),tiers=new Map(),routeRefs=new Map(),routes=new Map(),wanted=new Set(),failures=new Map(),heightAt=(x,z)=>surfaceHeight(x,z,airport.id),recordById=new Map(manifest.tiles.map(t=>[t.id,t])),position={x:camera?.position.x??manifest.center[0],y:camera?.position.y??0,z:camera?.position.z??manifest.center[1]};
  let disposed=false,active=0,revision=0,lastFocus='',unavailable=0,cacheHits=0,index=null,indexDirty=true,lastUsed=0;
- const current=()=>!disposed&&isCurrent(),flow=createRegionalFlow({clock,manifest,contains:(x,z,car)=>{const e=entries.get(regionalTileId(x,z));return e?.ready===true&&(car.major||e.tier==='full')&&x>=e.record.bounds[0]&&x<=e.record.bounds[2]&&z>=e.record.bounds[1]&&z<=e.record.bounds[3];}}),vehicles=createVehicleRenderer(group,flow,{capacity:3600,lightCapacity:32768,maxDistance:8500,visibilityFactor:airport.scenery?.vehicleVisibilityFactor,water,heightAt,viewportHeight:()=>globalThis.innerHeight||600});
- const lights=airport.scenery?.fixedNight?regionalLights({root:group,manifest,airport,sourceCache,current,heightAt,water,exclude,profile:airport.scenery.nightLights,entries,onChange,routes,nightFlow:flow.night}):null;
+ const current=()=>!disposed&&isCurrent(),profile=airport.scenery?.nightLights,range=profile?.vehicles;
+ const flow=createRegionalFlow({range,clock,manifest,contains:(x,z,car)=>{const e=entries.get(regionalTileId(x,z));return e?.ready===true&&(car.major||e.tier==='full')&&x>=e.record.bounds[0]&&x<=e.record.bounds[2]&&z>=e.record.bounds[1]&&z<=e.record.bounds[3];}});
+ const vehicles=createVehicleRenderer(group,flow,{capacity:3600,lightCapacity:32768,maxDistance:8500,range,water,heightAt,viewportHeight:()=>globalThis.innerHeight||600});
+ const lights=profile?regionalLights({root:group,manifest,airport,sourceCache,current,heightAt,water,exclude,profile,entries,onChange,routes,nightFlow:flow.night}):null;
  function release(e){
   if(e.released)return;e.released=true;
   lights?.release(e);e.surfaces?.dispose();e.group?.removeFromParent();for(const id of e.routeIds||[]){const n=(routeRefs.get(id)||1)-1;if(n){routeRefs.set(id,n);}else{routeRefs.delete(id);routes.delete(id);flow.remove(id);}}

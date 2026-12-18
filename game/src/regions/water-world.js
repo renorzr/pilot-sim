@@ -9,3 +9,12 @@ export function buildRegionalWater({root,airport,material,name='sea-surface',sur
   const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geometry.computeVertexNormals();const mesh=new THREE.Mesh(geometry,material);mesh.name=name;root.add(mesh);
  }
 }
+
+export function waterLighting(material,{scale,glow}){
+ const color=material.color.clone(),emissive=material.emissive.clone();
+ return night=>{
+  material.color.copy(color).multiplyScalar(night?scale:1);
+  if(night&&glow!=null)material.emissive.setHex(glow);
+  else material.emissive.copy(emissive);
+ };
+}

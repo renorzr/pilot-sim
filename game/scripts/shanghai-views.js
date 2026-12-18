@@ -12,6 +12,9 @@ const airport=airportOf(id),{stand,hold}=departureOf(id);
 const geo=(lon,lat,y)=>{const {x,z}=airport.project(lon,lat);return [x,y,z];};
 // The mapped Hongqiao terminal is across the field from departure stand 410.
 const terminalViews=id==='lax'?{
+ downtown:[geo(-118.282,34.036,860),geo(-118.258,34.05,190),40],
+ venues:[geo(-118.36,33.942,620),geo(-118.339,33.956,32),37],
+ coast:[geo(-118.44,33.916,980),geo(-118.432,33.95,5),55],
  apron:[[478,108,-1950],[726,32,-2078],36],
  approach:[[325,42,-1700],[255,12,-1629],39],
  aerial:[[1680,800,-5650],[310,15,-3520],46],
@@ -93,7 +96,7 @@ window.measure=async(name,timeOfDay,count=6,metres=0,capture=false,step=0)=>{
  const ms=(performance.now()-start)/(count||1);
  const {calls,triangles,city}=world.stats();
  if(capture)window.reviewFrame=gl.canvas.toDataURL("image/jpeg",.97);
- return {id,name,timeOfDay:state.timeOfDay,count,ms,fps:1000/ms,metres,shot,calls,triangles,buildings:city.urbanStats.visibleBuildings};
+ return {id,name,visibility:state.weather.visibility,sourceCacheHit:city.sourceCacheHit,restoredTiles:city.urbanStats.restoredTiles,timeOfDay:state.timeOfDay,count,ms,fps:1000/ms,metres,shot,calls,triangles,buildings:city.urbanStats.visibleBuildings};
 };
 
 // Continuous camera sweep in geographic coordinates, independent of flight UI checks.

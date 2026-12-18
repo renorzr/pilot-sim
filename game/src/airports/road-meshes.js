@@ -1,4 +1,4 @@
-import {roadLamps} from './shanghai-night-lighting.js';
+import {roadLamps} from './city-night-lighting.js';
 import * as THREE from 'three';
 import {sampleRoadPath} from './road-data.js';
 import {createPolygonMask} from './polygon-mask.js';

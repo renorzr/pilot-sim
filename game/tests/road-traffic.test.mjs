@@ -125,7 +125,7 @@ test('LAX departure and landing remain physically clear with actual bridge and v
 test('vehicle and overpass impact messages are bilingual',()=>{for(const text of['撞击车辆','撞击高架道路','飞机已在车辆接触位置停止。注意地面道路，保持安全间隔。','飞机已在高架道路接触位置停止。注意前方障碍，保持安全高度并提前响应 TERRAIN / PULL UP。'])assert(!/\p{Script=Han}/u.test(t(text,'en')));});
 
 import {roadPath} from '../src/airports/road-data.js';
-import {roadLamps,coreLightSections} from '../src/airports/shanghai-night-lighting.js';
+import {roadLamps,coreLightSections} from '../src/airports/city-night-lighting.js';
 
 test('street lamps keep way chainage across junctions, follow deck elevation and skip tunnels',()=>{
  const road={kind:'primary',way:48,width:10,raised:true};
@@ -248,7 +248,7 @@ test('LAX visibility changes at pause fade the same distant pair and exclude wat
  const car={...VEHICLE_TYPES[0],major:true,seed:8,type:0,color:0xffffff};
  let water=false,y=0;
  const traffic={vehicles:[car],clock:0,pose(v,p){Object.assign(p,{x:0,y,z:0,yaw:0,pitch:0,fade:1});}};
- const renderer=createVehicleRenderer(root,traffic,{visibilityFactor:airportOf('lax').scenery.vehicleVisibilityFactor,water:()=>water,heightAt:()=>0});
+ const renderer=createVehicleRenderer(root,traffic,{range:airportOf('lax').scenery.nightLights.vehicles,water:()=>water,heightAt:()=>0});
  camera.position.z=12000;
  function brightness(visibility){
   renderer.update(camera,true,visibility);

@@ -64,7 +64,7 @@ for(const id of ['lax','xiaoshan','changi','jfk','kansai','daxing'])test(id+': g
  let found=false;for(const [i,start,end]of t.pieces.slice(0,100)){const r=prepareRegionalRoute(t.routes[i],a,m,()=>0),part=regionalSurfaceGraph({...t,pieces:[[i,start,end]]},new Map([[r.id,r]]),a,m);if(part.roads.length&&r.lanes.some(l=>l.length>30)){found=true;const p=part.roads[0].path.positions;assert(p.every(Number.isFinite));break;}}assert(found);
 });
 
-import {roadLamps,regionalLightSections,coreLightSections} from '../src/airports/shanghai-night-lighting.js';
+import {roadLamps,regionalLightSections,coreLightSections} from '../src/airports/city-night-lighting.js';
 test('Shanghai lamps keep full-route phase across arbitrary tile cuts and separate core from regional coverage',()=>{
  const road=prepared(),routes=new Map([[road.id,road]]),root=new THREE.Group();
  const positions=sections=>Array.from(roadLamps(root,sections).geometry.attributes.position.array);
@@ -78,7 +78,7 @@ test('Shanghai lamps keep full-route phase across arbitrary tile cuts and separa
  assert(core.length&&outer.length&&outer[0]-core.at(-3)>=16);
 });
 
-import {buildingLights,lightWaterMask} from '../src/airports/shanghai-district-lights.js';
+import {buildingLights,lightWaterMask} from '../src/airports/city-district-lights.js';
 
 test('Shanghai lamp masks preserve islands and exclude ground lamps on inland water, including bridge approaches',()=>{
  const ring=r=>[[-r,-r],[r,-r],[r,r],[-r,r],[-r,-r]];
@@ -123,10 +123,16 @@ test('Shanghai building light sampling is bounded and repeatable and rejects mas
  const points=sample();
  assert.equal(points.count,160);
  assert.deepEqual(points.array,sample().array);
- for(let i=0;i<points.count;i++)assert(points.getX(i)>=100);
+ for(let i=0;i<points.count;i++){
+  const x=points.getX(i),z=points.getZ(i);
+  assert(x>=100);
+  // Each ring is one metre wide and two metres deep. Do not project the
+  // X coordinate onto the other axis when computing its side midpoint.
+  assert(Number.isInteger(x)?z===1:z===0||z===2);
+ }
 });
 
-import {regionalLights} from '../src/airports/shanghai-district-lights.js';
+import {regionalLights} from '../src/airports/city-district-lights.js';
 test('Shanghai cold night uses ready roads immediately, retains a single major batch over upgrades and eviction',()=>{
  const root=new THREE.Group(),major=prepared(),minor=prepared(route('way/14','residential'));
  const entry={sections:[{road:major}],ready:true,tier:'major'};
@@ -284,7 +290,7 @@ test('LAX freeway crosses a tile cut with one continuous set of bulbs through 16
  let time=0;
  const flow=createRegionalFlow({clock:()=>time,manifest:m});
  const root=new THREE.Group(),camera=new THREE.PerspectiveCamera(45,1,.1,30000);
- const renderer=createVehicleRenderer(root,flow,{capacity:128,visibilityFactor:airport.scenery.vehicleVisibilityFactor});
+ const renderer=createVehicleRenderer(root,flow,{capacity:128,range:airport.scenery.nightLights.vehicles});
  const id='regional/way/72869196:false:1/2';
  const tiles=new Set();
  let previous;

@@ -96,16 +96,16 @@ test('late mountain imagery cannot bind to a released terrain material',async()=
   assert.notEqual(shader.uniforms.mountainGround.value,texture);
 });
 
-test('Shanghai reuses the same world for night and day, even if sky completes at night',()=>{
- const {env,scene,ambient,renderer,runway,loaded}=fixture('hongqiao');
+for(const id of ['pudong','hongqiao','lax'])test(id+' reuses the same world for night and day, even if sky completes at night',()=>{
+ const {env,scene,ambient,renderer,runway,loaded}=fixture(id);
  const {atmosphere,surface}=environmentInputs({rain:.4,overcast:.35,visibility:9000},8);
  const read=()=>[scene.fog.color.getHex(),scene.fog.density,env.sun.color.getHex(),env.sun.intensity,ambient.intensity,scene.environmentIntensity,renderer.toneMappingExposure,runway.roughness];
  env.update(atmosphere,surface,runway);
  const day=read();
- env.update(atmosphere,surface,runway,true);
+ env.update({...atmosphere,night:true},surface,runway);
  const sky=new THREE.Texture();
  loaded(sky);
- env.update(atmosphere,surface,runway,true);
+ env.update({...atmosphere,night:true},surface,runway);
  assert.notEqual(scene.background,sky);
  assert(ambient.intensity<day[4]&&renderer.toneMappingExposure<day[6]);
  assert.equal(scene.fog.density,day[1]);
@@ -115,7 +115,7 @@ test('Shanghai reuses the same world for night and day, even if sky completes at
  env.dispose();
 });
 
-import {airportLights} from '../src/airports/shanghai-night-lighting.js';
+import {airportLights} from '../src/airports/city-night-lighting.js';
 import {departureOf} from '../src/missions/ground.js';
 
 test('Shanghai and LAX lighting batches follow the selected airport frame and restore day materials',()=>{
@@ -131,15 +131,15 @@ test('Shanghai and LAX lighting batches follow the selected airport frame and re
   assert(xyz.count>500&&xyz.array.every(Number.isFinite));
   const flood=root.children.find(o=>o.isPointLight);
   assert.deepEqual(flood.position.toArray(),[departurePlan.stand.x,23,departurePlan.stand.z]);
-  update(false);
+  update({night:false});
   assert(!root.visible);
   papi[0].material.color.set('#ff5544');
-  update(true);
+  update({night:true});
   assert(root.visible);
   assert.equal(water.emissive.getHex(),id.startsWith('lax')?0x091829:0);
   assert.notEqual(water.color.getHexString(),'728e8c');
   assert.equal(new THREE.Color().fromBufferAttribute(points[1].geometry.attributes.color,0).getHexString(),'ff5544');
-  update(false);
+  update({night:false});
   assert(!root.visible);
   assert.equal(water.emissive.getHex(),0);
   assert.deepEqual([water,white,yellow].map(m=>m.color.getHexString()),['728e8c','e6e5d9','d1b35a']);

@@ -1,12 +1,12 @@
 <!doctype html><html><head><meta charset="utf-8"><link rel="icon" href="/assets/sky.jpg"><style>body{margin:0;background:#a4c6e0}canvas{display:block}aside{position:fixed;bottom:15px;left:15px;padding:10px 14px;background:#10212cdd;color:#dfedf4;font:13px system-ui;border-radius:5px}small{display:block;color:#b7cbd7;margin-top:4px}</style></head><body><aside><b id="label">Loading city scenery…</b><small>USDA NAIP 2022 · © OpenStreetMap contributors / ODbL · Original simplified landmark geometry</small></aside><script type="module">
 import * as THREE from'three';
-import{configureLaxLighting,LAX_LIGHTING}from'/src/airports/lax-lighting.js';import{LAX}from'/src/airports/registry.js';import{cityLayout}from'/src/airports/city-layout.js';import{departureOf}from'/src/missions/ground.js';
+import{configureMappedLighting,MAPPED_LIGHTING}from'/src/airports/mapped-lighting.js';import{LAX}from'/src/airports/registry.js';import{cityLayout}from'/src/airports/city-layout.js';import{departureOf}from'/src/missions/ground.js';
 import{buildRealAirportWorld}from'/src/airports/real-airport-world.js';
 import{loadLaxCity,batchCityGeometry}from'/src/airports/lax-city-world.js';
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(1000,625);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.88;document.body.prepend(renderer.domElement);
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(43,1.6,.7,30000),sun=new THREE.DirectionalLight('#fff0d7',2.9),ambient=new THREE.HemisphereLight('#d5e9ff','#77745b',2.1);sun.position.set(-2000,4000,1500);scene.add(sun,ambient);scene.fog=new THREE.FogExp2('#bccfda',1.978/42000);
-configureLaxLighting({THREE,renderer,scene,sun,airport:LAX});sun.intensity=LAX_LIGHTING.sun;ambient.intensity=LAX_LIGHTING.ambient;
-const loader=new THREE.TextureLoader(),sky=await loader.loadAsync('/assets/sky.jpg');sky.mapping=THREE.EquirectangularReflectionMapping;sky.colorSpace=THREE.SRGBColorSpace;scene.background=sky;scene.backgroundIntensity=.9;scene.environment=sky;scene.environmentIntensity=LAX_LIGHTING.environment;
+configureMappedLighting({THREE,renderer,scene,sun,airport:LAX});sun.intensity=MAPPED_LIGHTING.sun;ambient.intensity=MAPPED_LIGHTING.ambient;
+const loader=new THREE.TextureLoader(),sky=await loader.loadAsync('/assets/sky.jpg');sky.mapping=THREE.EquirectangularReflectionMapping;sky.colorSpace=THREE.SRGBColorSpace;scene.background=sky;scene.backgroundIntensity=.9;scene.environment=sky;scene.environmentIntensity=MAPPED_LIGHTING.environment;
 const asphalt=await loader.loadAsync('/assets/asphalt.jpg');asphalt.colorSpace=THREE.SRGBColorSpace;asphalt.wrapS=asphalt.wrapT=THREE.RepeatWrapping;asphalt.repeat.set(4,150);
 const built=buildRealAirportWorld({scene,airport:LAX,departurePlan:departureOf('lax'),asphalt,mat:(color,extra={})=>new THREE.MeshStandardMaterial({color,roughness:.88,...extra})});built.terrain.receiveShadow=true;batchCityGeometry(scene,new Set());
 const city=await loadLaxCity({scene,terrain:built.terrain,airport:LAX});

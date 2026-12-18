@@ -55,7 +55,10 @@ export function advanceHistoricalPresentation(p,dt,playing=true,{media,flight,on
 }
 export const historicalPresentationVisual=p=>p?.active&&(p.kind?.startsWith('history-')||p.kind==='qf32-intro'||p.kind==='sichuan-intro')?p.visual:null;
 export function historicalCamera(s,{kind,elapsed,duration}){
- const u=clamp(elapsed/duration,0,1),ease=u*u*(3-2*u),intro=['history-intro','qf32-intro','sichuan-intro'].includes(kind),angle=(intro?.9:.65)+ease*(intro?.7:.45),radius=kind==='qf32-intro'?160:intro?100:95;
- const yaw=-s.yaw+angle,position=[s.x+Math.sin(yaw)*radius,s.y+(intro?32:18)+Math.sin(u*Math.PI)*8,s.z+Math.cos(yaw)*radius];
+ const qf32=kind==='qf32-intro',intro=qf32||kind==='history-intro'||kind==='sichuan-intro';
+ // Skipping shortens the presentation, but the port-side orbit stays on its original clock.
+ const u=clamp(elapsed/(qf32?17:duration),0,1),ease=u*u*(3-2*u);
+ const angle=(intro?.9:.65)+ease*(intro?.7:.45),radius=qf32?160:intro?100:95;
+ const yaw=-s.yaw+(qf32?-angle:angle),position=[s.x+Math.sin(yaw)*radius,s.y+(intro?32:18)+Math.sin(u*Math.PI)*8,s.z+Math.cos(yaw)*radius];
  return{position,target:[s.x,s.y+(intro?1:2),s.z],fov:intro?42:45};
 }

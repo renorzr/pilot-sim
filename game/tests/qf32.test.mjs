@@ -7,6 +7,8 @@ import{qf32Clip,qf32Cast,qf32MediaReady}from'../src/history/qf32/media.js';
 import{setRadioLanguage}from'../src/comms/radio.js';
 import{availableThrust}from'../src/sim/engines.js';
 import{createAirportPresentation,advanceAirportPresentation}from'../src/views/airport-presentation.js';
+import{historicalCamera,skipHistoricalPrelude}from'../src/history/presentation.js';
+import{FlightCameraRig}from'../src/views/camera-rig.js';
 import{FlightRecording}from'../src/replay/flight-recording.js';
 import{normalizeHistoricalProgress,recordHistoricalResult}from'../src/history/progress.js';
 import{qf32FailureWave}from'../src/audio/qf32-failure.js';
@@ -75,6 +77,70 @@ import {readFile} from 'node:fs/promises';
 import {createAircraftVisual} from '../src/aircraft/visual.js';
 import {createQf32Effects} from '../src/history/qf32/effects.js';
 import {breach} from '../src/history/qf32/damage-visual.js';
+
+test('QF32 intro mirrors the original orbit and frames the A380 through onset and an early skip',()=>{
+ // Skyline 380 UV1 mesh extrema in aircraft coordinates, including the wing fences.
+ const outline=[
+  [0,.04,-32],[0,3.67,40.7],[-.14,18.1,34.5],[.11,18.1,38.8],
+  [-39.9,5.2,17.5],[39.9,5.2,17.5],[-12.8,-4.42,-8],[12.8,-4.42,-8],
+ ].map(point=>new THREE.Vector3(...point));
+ for(const skip of [false,true]){
+  const s=start(),p=createAirportPresentation(s);
+  const rigs=[4/3,16/10,16/9,2.6].map(aspect=>
+   new FlightCameraRig(new THREE.PerspectiveCamera(43,aspect,.7,30000),{heightAt:()=>0}));
+  const strike=skip?3:15,strikeStep=strike*100;
+  const scene=new THREE.Scene(),fx=createQf32Effects(scene);
+  const up=new THREE.Vector3(0,1,0);
+  let launch;
+  for(let i=0;i<strikeStep+200;i++){
+   assert(p.active);
+   if(skip&&i===strikeStep){
+    const before=historicalCamera(s,p);
+    assert(skipHistoricalPrelude(p));
+    assert.deepEqual(historicalCamera(s,p),before);
+   }
+   const rotation=new THREE.Quaternion().setFromEuler(new THREE.Euler(s.pitch,-s.yaw,-s.roll,'YXZ'));
+   // Original starboard orbit in heading coordinates, independent of pitch and bank.
+   const u=i/1700,angle=.9+.7*THREE.MathUtils.smoothstep(u,0,1);
+   const starboard=new THREE.Vector3(160*Math.sin(angle),32+8*Math.sin(u*Math.PI),160*Math.cos(angle));
+   const world=point=>new THREE.Vector3().copy(point).applyQuaternion(rotation).add(s);
+   if(i===strikeStep+20)fx.update(s);
+   for(const rig of rigs){
+    rig.update(s,{mode:'exterior'},.01,{history:p});
+    const {camera}=rig;
+    camera.updateMatrixWorld();
+    const offset=camera.position.clone().sub(s).applyAxisAngle(up,s.yaw);
+    assert(offset.x<0);
+    offset.x*=-1;
+    assert(offset.distanceTo(starboard)<1e-6);
+    assert.equal(camera.fov,42);
+    assert(rig.target.distanceTo(new THREE.Vector3(s.x,s.y+1,s.z))<1e-6);
+    const points=outline.map(point=>world(point).project(camera));
+    for(const pt of points)assert(Math.abs(pt.x)<.95&&Math.abs(pt.y)<.95&&Math.abs(pt.z)<1);
+    const screen=world(breach).project(camera);
+    assert(Math.abs(screen.x)<.95&&Math.abs(screen.y)<.95&&Math.abs(screen.z)<1);
+    if(i===strikeStep+20){
+     const [,...shards]=scene.children[0].children;
+     assert(shards.length>0);
+     for(const shard of shards){
+      const pt=shard.position.clone().project(camera);
+      assert(shard.visible&&Math.abs(pt.x)<1&&Math.abs(pt.y)<1&&Math.abs(pt.z)<1);
+     }
+    }
+   }
+   advanceAirportPresentation(p,.01,true);
+   if(i<strikeStep-1)assert(!p.struck);
+   if(i>=strikeStep){
+    assert(p.struck);
+    launch??=s.qf32.launch;
+    assert.equal(s.qf32.launch,launch);
+   }
+  }
+  fx.dispose();
+  assert(!p.active);
+  assert(Math.abs(launch.time-strike)<.011);
+ }
+});
 
 test('QF32 shell cut exposes the core and survives checkpoint, approach and restart',async()=>{
  const data=await readFile(new URL('../../public/assets/aircraft/skyline-380-uv1.glb',import.meta.url));

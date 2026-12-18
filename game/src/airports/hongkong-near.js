@@ -3,7 +3,9 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
-export function facadeMaterial(){
+import {glslRange} from './city-light-profile.js';
+
+export function facadeMaterial(night,profile){
  const pixels=new Uint8Array(32*32*4);
  for(let y=0;y<32;y++)for(let x=0;x<32;x++){
   const glass=y>8&&y<27&&x>2&&x<29&&x!==16;
@@ -12,7 +14,24 @@ export function facadeMaterial(){
  const map=new THREE.DataTexture(pixels,32,32);
  map.wrapS=map.wrapT=THREE.RepeatWrapping;
  map.generateMipmaps=true;map.minFilter=THREE.LinearMipmapLinearFilter;map.needsUpdate=true;
- return new THREE.MeshStandardMaterial({map,vertexColors:true,roughness:.8});
+ const material=new THREE.MeshStandardMaterial({map,vertexColors:true,roughness:.8});
+ if(profile){
+  material.onBeforeCompile=shader=>{
+   shader.uniforms.cityNight=night;
+   shader.fragmentShader='uniform bool cityNight;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',`
+    #include <emissivemap_fragment>
+    if(cityNight){
+     // The reserved white texel masks roofs, works and untextured geometry.
+     float pane=max(0.,sampledDiffuseColor.b-sampledDiffuseColor.r);
+     float seed=fract(52.982*fract(dot(floor(vMapUv),vec2(.06711,.00584))));
+     float fade=1.-smoothstep(${glslRange(profile.handover)},length(vViewPosition));
+     float lit=mix(step(1.-${profile.facade[0]},seed),${profile.facade[0]},smoothstep(.1,.5,fwidth(vMapUv.y)));
+     totalEmissiveRadiance+=vec3(2.3,1.7,1.1)*lit*fade*pane;
+    }`);
+  };
+  material.customProgramCacheKey=()=>JSON.stringify([profile.handover,profile.facade]);
+ }
+ return material;
 }
 
 export function closeGeometry(objects,palette){

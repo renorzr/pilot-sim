@@ -62,5 +62,5 @@ export function buildJfkScenery({THREE,group,project,terrainHeight=()=>0,feature
  // its material batches. No animation hooks or extra aircraft are introduced.
  root.traverse(m=>{if(m.isMesh){m.castShadow=m.material!==apron;m.receiveShadow=true;}});
  const normalized=new Set();root.traverse(m=>{if(!m.isMesh||normalized.has(m.geometry))return;const g=m.geometry,n=g.attributes.position.count;if(!g.index)g.setIndex(Array.from({length:n},(_,i)=>i));if(!g.attributes.uv)g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(n*2),2));normalized.add(g);});orderGroundPaint(root);
- return{group:root,terminalCount,terminalSourceIds:terminals.map(f=>f.id),bridgeCount,towerCount,twaCount,excludeFeatureIds:excluded,staticAircraft:0};
+ return{glass,group:root,terminalCount,terminalSourceIds:terminals.map(f=>f.id),bridgeCount,towerCount,twaCount,excludeFeatureIds:excluded,staticAircraft:0};
 }

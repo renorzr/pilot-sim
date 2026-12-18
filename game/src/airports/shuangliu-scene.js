@@ -37,5 +37,5 @@ export function buildShuangliuScenery({THREE,group,airport=SHUANGLIU}){
  }
  const geometry=new THREE.BoxGeometry(1,1,1),dummy=new THREE.Object3D();
  for(const[key,items]of Object.entries(batches)){const mesh=new THREE.InstancedMesh(geometry,materials[key],items.length);mesh.name='Shuangliu-'+key+'-details';for(const[p,t]of items.entries()){dummy.position.set(t.x,t.y,t.z);dummy.rotation.set(0,t.angle,0);dummy.scale.set(t.w,t.h,t.d);dummy.updateMatrix();mesh.setMatrixAt(p,dummy.matrix);}mesh.castShadow=key==='steel';mesh.receiveShadow=true;group.add(mesh);}
- return{excludeFeatureIds:shuangliuBuildings().map(b=>b.id)};
+ return{glass:materials.glass,excludeFeatureIds:shuangliuBuildings().map(b=>b.id)};
 }

@@ -5,6 +5,20 @@ import {trafficHash} from './road-data.js';
 import {loadRegionalTile,prepareRegionalRoute,isMajorRoad} from './regional-traffic-data.js';
 import {regionalLightSections,roadLamps,districtPoints} from './city-night-lighting.js';
 
+export function imageryWaterMask(airport,imagery,sea,coast){
+ // Same south-up texture storage and water threshold as the terrain shader.
+ function masked({longitude,latitude},record,texture){
+  if(!record)return false;
+  const [s,w,n,e]=record.bounds,{width,height,data}=texture.image;
+  const x=Math.floor(width*(longitude-w)/(e-w)),y=Math.floor(height*(latitude-s)/(n-s));
+  return x>=0&&x<width&&y>=0&&y<height&&data[y*width+x]>249;
+ }
+ return (x,z)=>{
+  const geo=airport.unproject(x,z);
+  return masked(geo,imagery.seaMask,sea)||masked(geo,imagery.coastMask,coast);
+ };
+}
+
 // Same OSM polygons as the ground, including inland water and island holes.
 // Index once in the source frame instead of testing every shoreline per lamp.
 export function lightWaterMask(airport){

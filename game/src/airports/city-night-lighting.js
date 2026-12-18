@@ -180,7 +180,7 @@ export function vehicleLights(parent,capacity){
  };
 }
 
-export function airportLights({group,airport,features,local,departurePlan,water,white,yellow,papi,terminal}){
+export function airportLights({group,airport,features,local,departurePlan,water,white,yellow,papi,approachLighting,terminal}){
  const root=new THREE.Group();
  root.visible=false;
  group.add(root);
@@ -201,7 +201,9 @@ export function airportLights({group,airport,features,local,departurePlan,water,
  }
  for(let d=15;d<length;d+=30)add(0,-d,d>length-300||d>length-900&&d%60===15?red:warm,.2);
  for(let x=-width/2;x<=width/2;x+=3){add(x,3,green);add(x,-length,red);}
- for(let z=30;z<=(airport.scenery.approachLength??900);z+=30){
+ if(approachLighting){
+  for(const {x,y,z} of approachLighting.lamps)add(x,z,warm,y);
+ }else for(let z=30;z<=(airport.scenery.approachLength??900);z+=30){
   const span=z===300?15:4;
   for(let x=-span;x<=span;x+=2)add(x,z,warm,1.4);
  }
@@ -239,6 +241,7 @@ export function airportLights({group,airport,features,local,departurePlan,water,
   if(previous!==night){
    root.visible=previous=night;
    terminal?.setNight?.(night);
+   if(terminal?.glass)terminal.glass.emissive.setHex(night?airport.scenery.nightLights.glass:0);
    updateWater(night);
    white.color.set(night?'#949da4':'#e6e5d9');
    yellow.color.set(night?'#ffcb57':'#d1b35a');

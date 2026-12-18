@@ -1,3 +1,5 @@
+import {roadLamps} from './city-night-lighting.js';
+import {roadPath,resampleRoadPath} from './road-data.js';
 import {cityCellStream} from './city-cell-stream.js';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -28,7 +30,7 @@ export function regionSolids(airport,{buildings,bridges}){
    width:maxX-minX,depth:maxZ-minZ,angle:0});
  }
  // Shared abutments use one elevation even when a carriageway changes OSM way.
- const joints=new Map();
+ const joints=new Map(),spans=[];
  for(const [,,,line,layer] of bridges)for(const p of [line[0],line.at(-1)]){
   const joint=joints.get(String(p))||{count:0,layer:0};
   joint.count++;joint.layer=Math.max(joint.layer,layer);joints.set(String(p),joint);
@@ -45,6 +47,7 @@ export function regionSolids(airport,{buildings,bridges}){
    return {...p,y:(water?-airport.elevationM:ground(airport,p))+.22+rise};
   };
   let a=deck(points[0],0,joints.get(String(line[0])));
+  const deckPoints=[a.x,a.y,a.z];
   for(let i=1;i<points.length;i++){
    const end=points[i],d=distance(a,end);
    if(d<.01)continue;
@@ -52,6 +55,7 @@ export function regionSolids(airport,{buildings,bridges}){
    for(let j=1;j<=steps;j++){
     const s=station+d*j/steps;
     const b=deck(lerp(start,end,j/steps),s,j===steps&&i===points.length-1?joints.get(String(line[i])):null);
+    deckPoints.push(b.x,b.y,b.z);
     parts.push(slab(id+'/deck/'+i+'/'+j,a,b,width,1.25,0,0,kind==='rail'?'lining':'asphalt'));
     if(pier<s){
      const t=1-(s-pier)*steps/d,p=lerp(a,b,t),base=ground(airport,p)-.5,top=a.y+(b.y-a.y)*t-1.2;
@@ -62,9 +66,10 @@ export function regionSolids(airport,{buildings,bridges}){
    }
    station+=d;
   }
+  if(kind==='road')spans.push({road:{id,width,kind:'primary',raised:true,path:roadPath(deckPoints)}});
  }
  const obstacles=parts.map(p=>architectureObstacle(p,{id:p.name,kind:'bridge'}));
- return {blocks,parts,contacts:prepareRegionContacts(airport,[...blocks,...obstacles])};
+ return {blocks,parts,spans,contacts:prepareRegionContacts(airport,[...blocks,...obstacles])};
 }
 
 // Surfaces are decals only. The dated water mask and terrain remain authoritative.
@@ -119,7 +124,7 @@ export async function loadRegion(airport,read,isCurrent,onChange){
  };
  const core=await decode(region.core);
  if(!isCurrent())throw new DOMException('Obsolete region','AbortError');
- const {blocks,parts,contacts}=regionSolids(airport,core);
+ const {blocks,parts,spans,contacts}=regionSolids(airport,core);
  const material=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
  const base=surfaces(airport,core.roads,parts),mesh=new THREE.Mesh(base,material);
  mesh.name='hongkong-region';
@@ -127,22 +132,57 @@ export async function loadRegion(airport,read,isCurrent,onChange){
  const cells=region.cells.map(c=>({...c,...airport.project(...c.center)}));
  let wanted=[],disposed=false,loadedBytes=0,errors=0;
  const stream=cityCellStream(isCurrent);
- function update(position){
+ const profile=airport.scenery.nightLights,point=project(airport);
+ const heightAt=(x,z)=>terrainHeight(x,z,airport.id);
+ function* sections(rows,local){
+  for(const [id,type,width,line] of rows){
+   if(type!=='road')continue;
+   const kind=local?'residential':width>6?'primary':'tertiary';
+   const path=resampleRoadPath(line.map(point).map(p=>[p.x,.21,p.z]),heightAt);
+   yield {road:{id,kind,width,path}};
+  }
+ }
+ let main,bridges,lit=false;
+ function clearCell(c){
+  c.geometry?.dispose();c.geometry=c.rows=null;
+  if(c.lamps){
+   c.lamps.removeFromParent();c.lamps.geometry.dispose();c.lamps.material.dispose();c.lamps=null;
+  }
+ }
+ function lighting(){
+  const options={profile,water:(x,z)=>seaAt(airport,x,z),heightAt};
+  if(lit&&!main){
+   main=roadLamps(mesh,sections(core.roads,false),options);
+   // Deck vertices already include the ramp and the local sea datum.
+   bridges=roadLamps(mesh,spans,{profile});
+  }
+  if(main)main.visible=bridges.visible=lit;
+  for(const c of cells){
+   if(lit&&c.rows&&!c.lamps)c.lamps=roadLamps(mesh,sections(c.rows,true),{...options,regional:true});
+   if(c.lamps){
+    c.lamps.visible=lit;
+    if(lit)c.lamps.userData.advance(true,true);
+   }
+  }
+ }
+ function update(position,night=false){
   if(disposed)return;
+  if(lit!==night){lit=night;material.color.setScalar(lit ? .075 : 1);}
+  lighting();
   for(const c of cells)c.d=distance(position,c);
   const next=cells.filter(c=>c.d<(wanted.includes(c)?3400:2800)).sort((a,b)=>a.d-b.d).slice(0,10);
   if(next.length===wanted.length&&next.every(c=>wanted.includes(c)))return;
   const started=performance.now();
   wanted=next;
   stream.schedule(async(current,signal)=>{
-   for(const c of cells)if(c.geometry&&!next.includes(c)){c.geometry.dispose();c.geometry=null;}
+   for(const c of cells)if(c.geometry&&!next.includes(c))clearCell(c);
    const queue=next.filter(c=>!c.geometry);
    async function worker(){
     while(queue.length&&current()){
      const c=queue.shift();
      try{
       const rows=await decode(c,signal);
-      if(current()){c.geometry=surfaces(airport,rows);loadedBytes+=c.bytes;}
+      if(current()){c.geometry=surfaces(airport,rows);c.rows=rows;loadedBytes+=c.bytes;}
      }catch(e){if(current()){errors++;console.warn('Hong Kong detail unavailable',c.path,e);}}
     }
    }
@@ -150,7 +190,7 @@ export async function loadRegion(airport,read,isCurrent,onChange){
    if(!current())return;
    const geometry=mergeGeometries([base,...next.map(c=>c.geometry).filter(Boolean)]);
    if(mesh.geometry!==base)mesh.geometry.dispose();
-   mesh.geometry=geometry;settledMs=performance.now()-started;onChange();
+   mesh.geometry=geometry;lighting();settledMs=performance.now()-started;onChange();
   });
  }
  return {mesh,blocks,update,contacts,settled:stream.settled,
@@ -158,7 +198,8 @@ export async function loadRegion(airport,read,isCurrent,onChange){
    resident:wanted.filter(c=>c.geometry).length,wanted:wanted.length,errors,gpuBytes:bytes(mesh.geometry)}),
   dispose(){
    disposed=true;stream.dispose();contacts.deactivate();mesh.removeFromParent();material.dispose();
-   for(const c of cells){c.geometry?.dispose();}
+   for(const c of cells)clearCell(c);
+   for(const batch of [main,bridges])if(batch){batch.geometry.dispose();batch.material.dispose();}
    if(mesh.geometry!==base)mesh.geometry.dispose();
    base.dispose();
   }};

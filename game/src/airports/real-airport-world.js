@@ -119,7 +119,10 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
  stripMesh(runwayPaint,yellow,'runway-taxi-centrelines');
  const exitSigns=runwayExitSigns(airport,ARRIVAL_TAXI);buildRunwayExitSigns(group,exitSigns,height,{atlas:scenery.signAtlas});
  function rectangle(x,z,width,length,material,angle=0,y=.22){
-  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(width,length),material);mesh.rotation.set(-Math.PI/2,0,angle);mesh.position.set(x,y,z);group.add(mesh);return mesh;
+  // Bound the span of near-plane triangles on the active asphalt. Keep
+  // the original UV extent and surveyed outline across every subdivision.
+  const segments=material===runwayMat&&scenery.runwaySegmentLength?Math.ceil(length/scenery.runwaySegmentLength):1;
+  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(width,length,1,segments),material);mesh.rotation.set(-Math.PI/2,0,angle);mesh.position.set(x,y,z);group.add(mesh);return mesh;
  }
  const lightWhite=new THREE.MeshBasicMaterial({color:'#fff3cc'}),lightGreen=new THREE.MeshBasicMaterial({color:'#74e0a6'}),lightRed=new THREE.MeshBasicMaterial({color:'#ef7566'}),lightGeo=new THREE.SphereGeometry(.65,5,4);
  const lamp=(x,z,material,y=.75)=>{const m=new THREE.Mesh(lightGeo,material);m.position.set(x,y,z);group.add(m);};
@@ -187,6 +190,6 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
   const m=new THREE.Mesh(unit,buildingMaterials[i%3]);m.scale.set(Math.max(3,maxX-minX),h,Math.max(3,maxZ-minZ));m.position.set(x,height(x,z)+h/2,z);group.add(m);
  }
  orderGroundPaint(group);
- const updateAirportLights=scenery.nightLights?airportLights({group,airport,features,local,departurePlan,water,white,yellow,papi,terminal:customScenery}):null;
+ const updateAirportLights=scenery.nightLights?airportLights({group,airport,features,local,departurePlan,water,white,yellow,papi,approachLighting,terminal:customScenery}):null;
  return{exitSigns,approachLighting,runwayMat,papi,terrain,updateAirportLights};
 }

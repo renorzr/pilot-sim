@@ -174,5 +174,5 @@ export function buildChangiScenery({THREE,group,project,terrainHeight=()=>0,feat
  const normalized=new Set();root.traverse(m=>{if(!m.isMesh||normalized.has(m.geometry))return;const g=m.geometry,n=g.attributes.position.count;if(!g.index)g.setIndex(Array.from({length:n},(_,i)=>i));if(!g.attributes.uv)g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(n*2),2));normalized.add(g);});
  orderGroundPaint(root);
  const center=terminals[0]?.center||jewel?.center||{x:0,z:0};
- return{group:root,terminalCenter:{...center,y:terrainHeight(center.x,center.z)},footprintBased:terminals.length>0,terminalCount:terminals.length,terminalSourceIds:terminals.map(t=>t.f.id),roofTriangles,rooflights,gates,towerCount,jewelCount,jewelTriangles,jewelSourceId:jewel?.f.id||null,staticAircraft:0};
+ return{glass,group:root,terminalCenter:{...center,y:terrainHeight(center.x,center.z)},footprintBased:terminals.length>0,terminalCount:terminals.length,terminalSourceIds:terminals.map(t=>t.f.id),roofTriangles,rooflights,gates,towerCount,jewelCount,jewelTriangles,jewelSourceId:jewel?.f.id||null,staticAircraft:0};
 }

@@ -307,7 +307,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
     }
   }
   const cityLoad=hasMappedCity?requestCity():null;
-  if(scenery.newYorkBridge)buildNewYorkBridge({scene,airport});
+  const bridge=scenery.newYorkBridge?buildNewYorkBridge({scene,airport}):null;
   const historyEffects=scenery.historicalEffects?createHistoricalEffects(scene):null;
   const qf32Effects=scenery.qf32Effects&&!airport.baseAirportId?createQf32Effects(scene):null;
   const contactShadow=createContactShadow(scene);
@@ -355,6 +355,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
       const pathAngle=Math.atan2(s.y-airport.runway.ground,Math.max(s.z+(realAirport?300:180),1))*180/Math.PI;
       const papiOffset=(airport.runway.navigation?.glideSlopeDeg??3)-3,reds=pathAngle>3.4+papiOffset?0:pathAngle>3.1+papiOffset?1:pathAngle>2.7+papiOffset?2:pathAngle>2.3+papiOffset?3:4;
       papi.forEach((p,i)=>p.material.color.set(i<reds?'#ff5544':'#fff5ce'));
+      bridge?.setNight?.(night);
       updateAirportLights?.(atmosphere);
       renderer.render(scene,camera);
     },

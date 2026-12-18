@@ -81,3 +81,55 @@ test('late runway-frame load cannot publish a group or replace terrain UVs',asyn
  await assert.rejects(loadMappedCity(options),{name:'AbortError'});
  geometry.dispose();
 });
+
+import {imageryWaterMask} from '../src/airports/city-district-lights.js';
+import {buildNewYorkBridge} from '../src/regions/new-york-bridge-world.js';
+
+test('mapped districts keep tower windows on the wall and low roofs sparse',()=>{
+ for(const id of ['daxing','xiaoshan','shuangliu','changi','kansai','jfk','lga','hongkong']){
+  const {windows,roads}=airportOf(id).scenery.nightLights;
+  const tower={kind:'commercial',height:126,topY:118};
+  const house={kind:'residential',height:9};
+  assert(windows.probability(tower)>windows.probability(house));
+  assert(windows.probability(house)>windows.probability({...house,kind:'industrial'}));
+  assert(roads.mounts.primary[0]<roads.mounts.residential[0]);
+  const {dx,dz,suites}=windows.spread(tower,90,33,50,83);
+  assert.equal(dx,-40);assert.equal(dz,50);assert(suites>1);
+  for(let i=0;i<suites;i++){
+   const y=windows.elevation(tower,0x74d20ef1,i);
+   assert(y<tower.topY&&y>tower.topY-tower.height);
+  }
+ }
+});
+
+test('raster water suppresses street lamps but preserves raised crossings',()=>{
+ const airport=airportOf('changi'),geo=airport.unproject(0,0);
+ const imagery={seaMask:{bounds:[geo.latitude-.1,geo.longitude-.1,geo.latitude+.1,geo.longitude+.1]}};
+ const water=imageryWaterMask(airport,imagery,{image:{width:1,height:1,data:new Uint8Array([255])}});
+ const profile=airport.scenery.nightLights;
+ for(const raised of [false,true]){
+  const y=raised?14:0;
+  const path={positions:[0,y,0,0,y,500],lengths:[0,500],length:500};
+  const road={id:'crossing',width:8,kind:'primary',raised,path};
+  const batch=roadLamps(new THREE.Group(),[{road}],{profile,water,heightAt:()=>0});
+  const p=batch.geometry.attributes.position;
+  assert.equal(p.count>0,raised);
+  for(let i=0;i<p.count;i++)assert.equal(p.getY(i),y+profile.roads.mounts.primary[1]);
+ }
+});
+
+test('New York tower lights stay on the four modelled roof centres in either frame',()=>{
+ for(const id of ['jfk','lga','us1549']){
+  const root=buildNewYorkBridge({airport:airportOf(id),scene:new THREE.Scene()});
+  const lights=root.getObjectByName('GWB tower beacons');
+  if(id==='us1549'){assert(!lights);continue;}
+  assert(!lights.visible);root.setNight(true);assert(lights.visible);
+  const p=lights.geometry.attributes.position;
+  assert.equal(p.count,4);
+  const towers=root.children.filter(m=>m.name.startsWith('GWB-tower-'));
+  for(const [i,{userData:{bridgeMember:m}}] of towers.entries()){
+   assert(Math.hypot(p.getX(i)-m.cx,p.getZ(i)-m.cz,p.getY(i)-m.topY-.3)<.003);
+  }
+  root.setNight(false);assert(!lights.visible);
+ }
+});

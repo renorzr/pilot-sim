@@ -189,5 +189,5 @@ export function buildDaxingScenery({THREE, group, project, terrainHeight=()=>0, 
     if(!g.attributes.uv)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(n*2),2));
     normalized.add(g);
   });
-  return {group:root,terminalCenter:{...center,y:base},footprintBased:!!sourceOutline,gates,staticAircraft:Math.ceil(gates/4)};
+  return {glass,group:root,terminalCenter:{...center,y:base},footprintBased:!!sourceOutline,gates,staticAircraft:Math.ceil(gates/4)};
 }

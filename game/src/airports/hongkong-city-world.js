@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import {siteUrl} from '../urls.js';
 import {sceneryFrame} from '../regions/scenery-frame.js';
+import {roadPath} from './road-data.js';
+import {roadLamps} from './city-night-lighting.js';
 import {buildingLights,lightWaterMask} from './city-district-lights.js';
 export {loadMappedCity as loadHongkongCity} from './mapped-city-world.js';
 import {loadRegion} from './hongkong-region.js';
@@ -79,14 +81,29 @@ export async function prepareHongkongCity({scene,terrain,airport,canonical,camer
  const buildings=hongkongBuildings(airport.id).concat(region?.blocks||[]),version=neighborhoodHash(airport);
  const streamed=o=>version!=='legacy'&&!o.parts&&!o.terminal;
  const districts=buildings.filter(streamed);
- const blocks=own(neighborhoodBlocks(districts,root,onChange,alive));
+ const blocks=own(neighborhoodBlocks(districts,root,onChange,alive,source.regionalDetail?airport.scenery.nightLights:null));
  let windows;
  function lighting(night){
   if(night&&!windows){
    windows=new THREE.Group();
    own({dispose(){windows.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});}});
-   const tiles=[{id:layoutId,start:0,count:districts.length}];
+   const tiles=[];
+   for(let start=0;start<districts.length;start+=512)
+    tiles.push({id:layoutId+'/'+start,start,count:Math.min(512,districts.length-start)});
    buildingLights(windows,{manifest:{tiles},building:i=>districts[i]},lightWaterMask(airport),null,airport.scenery.nightLights);
+   // The regional export excludes the separately modelled Hong Kong Link
+   // Road. Use its extended island approach and authored vertical profile.
+   if(source.regionalDetail){
+    const sections=[],links=new Map(buildings.filter(b=>b.id.startsWith('hzmb/')).map(b=>[b.id,b]));
+    for(const road of airport.data.link.roads){
+     if(road.tunnel)continue;
+     const {id,points}=links.get('hzmb/'+road.id);
+     const path=roadPath(points.flatMap(p=>[p.x,p.y+canonical.elevationM-airport.elevationM,p.z]));
+     sections.push({road:{id,path,raised:true,kind:road.interchange?'secondary':'motorway',width:road.interchange?6:13.4}});
+    }
+    const link=roadLamps(windows,sections,{profile:airport.scenery.nightLights});
+    link.name='Hong Kong Link Road lamps';
+   }
    root.add(windows);
   }
   if(windows)windows.visible=night;
@@ -128,9 +145,9 @@ export async function prepareHongkongCity({scene,terrain,airport,canonical,camer
  function update(view=camera,timing={}){
   if(!alive())return;
   lighting(!!timing.night);
-  blocks.update(view.position);
+  blocks.update(view.position,!!timing.night);
   if(priming&&(timing.time>0||Math.hypot(view.position.x-airport.viewCenter.x,view.position.z-airport.viewCenter.z)<8000))priming=false;
-  region?.update(priming?opening:view.position);
+  region?.update(priming?opening:view.position,!!timing.night);
   // The entire airport's roof silhouettes stay available on distant final;
   // only repeated facade detail is distance-limited. The bounded core fits the
   // same measured city budget and never becomes a row of absent terminals.

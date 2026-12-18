@@ -1,4 +1,4 @@
-import {buildingLights,lightWaterMask} from './city-district-lights.js';
+import {buildingLights,lightWaterMask,imageryWaterMask} from './city-district-lights.js';
 import {validateSceneryFrame} from '../regions/scenery-source.js';
 import {airportOf} from './registry.js';
 import {loadRunwayCity} from '../regions/runway-city.js';
@@ -177,7 +177,11 @@ async function prepareMappedCity(options,{own,resources}){
  }
  let roads=null,woodlands,mask,windows;
  const exclude=options.staticMask?.(airport,imagery,seaMask,coastMask);
- const water=cityNight?(x,z)=>(mask??=lightWaterMask(airport))(x,z):null;
+ // Coastal raster masks extend beyond the OSM coverage. Treat them as
+ // water, not a hard exclusion, so elevated bridge decks stay illuminated.
+ const coastal=!exclude&&(imagery.seaMask||imagery.coastMask)
+  ?imageryWaterMask(airport,imagery,seaMask,coastMask):null;
+ const water=cityNight?(x,z)=>(mask??=lightWaterMask(airport))(x,z)||!!coastal?.(x,z):null;
  if(trafficManifestPath)roads=own(await loadRoadWorld({root,airport,water,exclude,path:trafficManifestPath,cache:persistentCache,sourceCache,isCurrent,camera,onChange,onProgress:d=>onProgress({stage:'roads',fraction:.93+.025*d.fraction})}));
  woodlands=own(await loadWoodlands({root,airport,denseData,imagery,textures,camera,cache:persistentCache,sourceCache,season,isCurrent,onChange,onProgress:d=>onProgress({stage:'models',fraction:(roads ? .955 : .93)+(roads ? .035 : .06)*d.completed/Math.max(1,d.total),...d}),extraSourcePath:woodlandSourcePath,extraExclusions:[...(roads?.woodlandExclusions||[]),...(landmarks.exclusions||[])]}));
  if(roads)roads.woodlandExclusions.length=0;

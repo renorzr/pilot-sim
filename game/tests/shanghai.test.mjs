@@ -1,6 +1,6 @@
 import test from'node:test';import assert from'node:assert/strict';import{readFile}from'node:fs/promises';import{createHash}from'node:crypto';import{gunzipSync}from'node:zlib';
 import * as THREE from'three';import{buildShanghaiScenery}from'../src/airports/shanghai-scene.js';import{shanghaiTerminals}from'../src/airports/shanghai-buildings.js';import{cityRay}from'../src/terrain/city-obstacles.js';
-import{AIRPORTS,PUDONG,HONGQIAO,airportOf,seaAt}from'../src/airports/registry.js';import{AIRLINE_ROUTES,AIRPORT_MISSIONS}from'../src/missions/catalog.js';import{groupAirports}from'../src/airports/airline-planner.js';import{createFlight}from'../src/flight.js';import{flySelectedAircraft}from'./helpers/selected-aircraft-pilot.mjs';import{terrainHeight}from'../src/terrain/heightfield.js';import{sceneryFrame}from'../src/regions/scenery-frame.js';import{AIRPORT_RADIO}from'../src/comms/radio-packs.js';import{radioPhrasePlan}from'../src/comms/phrases.js';import{decodeDenseCity}from'../src/airports/dense-city-data.js';
+import{AIRPORTS,PUDONG,HONGQIAO,airportOf,seaAt}from'../src/airports/registry.js';import{AIRLINE_ROUTES,AIRPORT_MISSIONS,HISTORICAL_MISSIONS}from'../src/missions/catalog.js';import{groupAirports}from'../src/airports/airline-planner.js';import{createFlight}from'../src/flight.js';import{flySelectedAircraft}from'./helpers/selected-aircraft-pilot.mjs';import{terrainHeight}from'../src/terrain/heightfield.js';import{sceneryFrame}from'../src/regions/scenery-frame.js';import{AIRPORT_RADIO}from'../src/comms/radio-packs.js';import{radioPhrasePlan}from'../src/comms/phrases.js';import{decodeDenseCity}from'../src/airports/dense-city-data.js';
 const sha=b=>createHash('sha256').update(b).digest('hex');
 for(const airport of[HONGQIAO,PUDONG])test(`${airport.id}: terminal windows and skylights switch independently of the glass base`,()=>{
  const built=buildShanghaiScenery({THREE,group:new THREE.Group(),airport,project:airport.project,terrainHeight:()=>0,features:airport.data.osm.features});
@@ -56,17 +56,20 @@ import {createDestinationPreview} from '../src/views/destination-preparation.js'
 import {FlightRecording} from '../src/replay/flight-recording.js';
 
 test('night is opt-in for supported practices and routes with two enabled endpoints',()=>{
- for(const levelId of ['lax-takeoff','lax-landing','sha-lax','lax-sha','pvg-lax','lax-pvg','hongqiao-takeoff','pudong-takeoff','hongqiao-landing','pudong-landing','sha-pvg','pvg-sha']){
+ assert.equal(AIRPORT_MISSIONS.length,22);
+ assert.equal(AIRLINE_ROUTES.length,110);
+ for(const {id:levelId} of [...AIRPORT_MISSIONS,...AIRLINE_ROUTES]){
   assert.equal(createFlight(null,{randomEvents:false,levelId}).timeOfDay,'day');
   const flight=createFlight(null,{randomEvents:false,levelId,timeOfDay:'night'});
-  assert.equal(flight.timeOfDay,'night');
+  assert.equal(flight.timeOfDay,'night',levelId);
+  if(flight.airline)assert.equal(createDestinationPreview(flight.airline.destination,flight).timeOfDay,'night',levelId);
   assert.equal(restoreCheckpoint(flight).timeOfDay,'night');
  }
- for(const levelId of ['lax-jfk','jfk-lax','hgh-pvg','sha-pkx','takeoff','jfk-landing'])
+ for(const levelId of ['takeoff',...HISTORICAL_MISSIONS.map(m=>m.id)])
   assert.equal(createFlight(null,{randomEvents:false,levelId,timeOfDay:'night'}).timeOfDay,'day');
 });
 
-for(const [levelId,skip] of [['sha-pvg',false],['pvg-sha',false],['sha-pvg',true],['sha-lax',true]]){
+for(const [levelId,skip] of [['sha-pvg',false],['pvg-sha',false],['sha-pvg',true],['sha-lax',true],['jfk-lga',false],['hkg-sin',true]]){
  test(`${levelId} night ${skip?'skip':'continuous'} carries lighting through handoff, checkpoint and recording`,()=>{
   const flight=createFlight(null,{randomEvents:false,levelId,timeOfDay:'night'}),recording=new FlightRecording();
   const destination=flight.airline.destination;
@@ -78,14 +81,17 @@ for(const [levelId,skip] of [['sha-pvg',false],['pvg-sha',false],['sha-pvg',true
     arrived=true;
     assert.equal(s.timeOfDay,'night');
     assert.equal(s.airline.arrivalMode,skip?'skipped':'continuous');
-    recording.observe(s);
    }
+   // Record adjacent ticks on each side. A gap >1s starts a skip segment.
+   if(recording.current.airportId!==s.airportId||s.time-recording.current.start<.5)recording.observe(s);
   }});
   assert(arrived&&result.result?.levelCleared,JSON.stringify(result.result));
   assert.equal(restoreCheckpoint(result).timeOfDay,'night');
   assert.equal(recording.segments.length,2);
   for(const segment of recording.segments){
-   assert.equal(recording.sample(segment.id,segment.start).timeOfDay,'night');
+   assert(segment.end>segment.start);
+   for(const time of [segment.end,segment.start,(segment.start+segment.end)/2])
+    assert.equal(recording.sample(segment.id,time).timeOfDay,'night');
    delete segment.base.timeOfDay;
    assert.equal(recording.sample(segment.id,segment.start).timeOfDay,'day');
   }

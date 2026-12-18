@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import {airportOf} from '../src/airports/registry.js';
+import {kansaiApproachLights} from '../src/airports/kansai-approach-lights.js';
+import {AIRPORTS,airportRunwayId,runwayOptions,airportOf} from '../src/airports/registry.js';
 import {createEnvironmentRenderer,environmentInputs} from '../src/views/environment-renderer.js';
 
 function fixture(id='training'){
@@ -96,7 +97,7 @@ test('late mountain imagery cannot bind to a released terrain material',async()=
   assert.notEqual(shader.uniforms.mountainGround.value,texture);
 });
 
-for(const id of ['pudong','hongqiao','lax'])test(id+' reuses the same world for night and day, even if sky completes at night',()=>{
+for(const {id} of AIRPORTS)test(id+' reuses the same world for night and day, even if sky completes at night',()=>{
  const {env,scene,ambient,renderer,runway,loaded}=fixture(id);
  const {atmosphere,surface}=environmentInputs({rain:.4,overcast:.35,visibility:9000},8);
  const read=()=>[scene.fog.color.getHex(),scene.fog.density,env.sun.color.getHex(),env.sun.intensity,ambient.intensity,scene.environmentIntensity,renderer.toneMappingExposure,runway.roughness];
@@ -118,19 +119,28 @@ for(const id of ['pudong','hongqiao','lax'])test(id+' reuses the same world for 
 import {airportLights} from '../src/airports/city-night-lighting.js';
 import {departureOf} from '../src/missions/ground.js';
 
-test('Shanghai and LAX lighting batches follow the selected airport frame and restore day materials',()=>{
- for(const id of ['pudong','hongqiao','hongqiao@36R','pudong@35L','lax','lax@7L','lax@6L','lax@6R','lax@7R','lax@24R','lax@24L','lax@25L']){
+test('lighting batches follow each runway frame and restore day materials',()=>{
+ for(const base of AIRPORTS)for(const end of runwayOptions(base.id)){
+  const id=airportRunwayId(base.id,end.id);
   const airport=airportOf(id),group=new THREE.Group(),departurePlan=departureOf(id);
   const water=new THREE.MeshStandardMaterial({color:'#728e8c'}),white=new THREE.MeshBasicMaterial(),yellow=new THREE.MeshBasicMaterial();
   const papi=Array.from({length:4},()=>new THREE.Mesh(new THREE.PlaneGeometry(),new THREE.MeshBasicMaterial()));
-  const update=airportLights({airport,group,departurePlan,features:airport.data.osm.features,
+  assert(airport.scenery.fixedNight,id);
+  const approachLighting=kansaiApproachLights(airport);
+  const update=airportLights({airport,group,departurePlan,approachLighting,features:airport.data.osm.features,
    local:coords=>coords.map(pair=>airport.project(...pair)),water,white,yellow,papi});
   const root=group.children[0],points=root.children.filter(o=>o.isPoints);
   assert.equal(points.length,2);
   const xyz=points[0].geometry.attributes.position;
   assert(xyz.count>500&&xyz.array.every(Number.isFinite));
+  if(approachLighting){
+   const actual=[];
+   for(let i=0;i<xyz.count;i++)if(Math.abs(xyz.getX(i))<=15&&xyz.getZ(i)>=30&&xyz.getZ(i)<=900&&xyz.getY(i)>1)
+    actual.push([xyz.getX(i),xyz.getY(i),xyz.getZ(i)]);
+   assert.deepEqual(actual,approachLighting.lamps.map(({x,y,z})=>[x,Math.fround(y),z]));
+  }
   const flood=root.children.find(o=>o.isPointLight);
-  assert.deepEqual(flood.position.toArray(),[departurePlan.stand.x,23,departurePlan.stand.z]);
+  if(departurePlan)assert.deepEqual(flood.position.toArray(),[departurePlan.stand.x,23,departurePlan.stand.z]);
   update({night:false});
   assert(!root.visible);
   papi[0].material.color.set('#ff5544');

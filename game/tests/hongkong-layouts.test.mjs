@@ -173,7 +173,7 @@ test('five VHHH sources share bytes only within an edition and keep all runway m
   assert.equal(await base.scenery.cityLoader(),loadMappedCity);
   assert.equal(source.sourceAirportId,id);
   assert.equal(source.regionalDetail,m.layoutId==='vhhh/modern-v3');
-  assert.equal(base.scenery.fixedNight,false);
+  assert.equal(base.scenery.fixedNight,id==='hongkong');
   const shared=mappedCacheNamespaces(base,m,source.id);
   sources.add(shared.sourceNamespace);images.add(shared.namespaces.images);
   for(const {id:end} of runwayOptions(id)){
@@ -259,7 +259,19 @@ test('a superseded runway preparation cannot publish over a new edition, includi
      assert(lights.parent.visible&&p.count>0&&p.array.every(Number.isFinite));
      for(let i=0;i<p.count;i++)assert(!seaAt(id,p.getX(i),p.getZ(i)),id);
     }
-    city.update(camera,{night:false});assert(groups.every(l=>!l.parent.visible));
+    const link=city.root.getObjectByName('Hong Kong Link Road lamps');
+    assert.equal(!!link,id==='hongkong@07L');
+    if(link){
+     const p=link.geometry.attributes.position;
+     assert(p.count>100&&p.array.every(Number.isFinite));
+     assert(Array.from({length:p.count},(_,i)=>seaAt(id,p.getX(i),p.getZ(i))).some(Boolean));
+    }
+    const streets=city.root.getObjectsByProperty('name','Street lamps');
+    if(id==='hongkong@07L'){
+     assert(streets.length>=2);
+     for(const lights of streets)assert(lights.visible&&lights.geometry.attributes.position.array.every(Number.isFinite));
+    }else assert.equal(streets.length,0);
+    city.update(camera,{night:false});assert(streets.every(l=>!l.visible));assert(groups.every(l=>!l.parent.visible));
     city.deactivate();assert(!city.stats().active);
    }finally{city.dispose();city.dispose();}
    city.activate();assert(!city.stats().active);

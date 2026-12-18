@@ -119,5 +119,5 @@ export function buildXiaoshanScenery({THREE,group,project,terrainHeight=()=>0,fe
  const normalized=new Set();root.traverse(mesh=>{if(!mesh.isMesh||normalized.has(mesh.geometry))return;const g=mesh.geometry,n=g.attributes.position.count;if(!g.index)g.setIndex(Array.from({length:n},(_,i)=>i));if(!g.attributes.uv)g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(n*2),2));normalized.add(g);});
  orderGroundPaint(root);
  const center=unique[0]?.center||{x:0,z:0};
- return{group:root,terminalCenter:{...center,y:terrainHeight(center.x,center.z)},footprintBased:unique.length>0,terminalCount:unique.length,roofTriangles,rooflights,gates,towerCount,staticAircraft:0,terminalSourceIds:unique.map(t=>t.f.id)};
+ return{glass,group:root,terminalCenter:{...center,y:terrainHeight(center.x,center.z)},footprintBased:unique.length>0,terminalCount:unique.length,roofTriangles,rooflights,gates,towerCount,staticAircraft:0,terminalSourceIds:unique.map(t=>t.f.id)};
 }

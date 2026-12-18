@@ -1,5 +1,5 @@
 import {SHANGHAI_REGION} from '../regions/shanghai.js';
-import {cityLights} from './city-light-profile.js';
+import {cityLights,nightProfiles} from './city-light-profile.js';
 import {laxNight,laxSource} from './lax-config.js';
 import {MAPPED_LIGHTING} from './mapped-lighting.js';
 
@@ -12,18 +12,24 @@ function mapped(cityLoader,airportModel,options={}){
   return {fixedNight:!!options.nightLights,cityLoader,airportModel,lighting:MAPPED_LIGHTING,shadows:true,
     roads:'city',water:'sea',buildings:'aerodrome',...options};
 }
-export const daxing=mapped(()=>import('./daxing-city-world.js').then(m=>m.loadDaxingCity),'daxing');
+export const daxing=mapped(()=>import('./daxing-city-world.js').then(m=>m.loadDaxingCity),'daxing',{
+  nightLights:nightProfiles.daxing,
+});
 export const xiaoshan=mapped(()=>import('./xiaoshan-city-world.js').then(m=>m.loadXiaoshanCity),'xiaoshan',{
+  nightLights:nightProfiles.xiaoshan,
   roads:'airport',water:'none',
 });
 export const changi=mapped(()=>import('./changi-city-world.js').then(m=>m.loadChangiCity),'changi',{
+  nightLights:nightProfiles.changi,
   buildings:'all',excludeFeatureIds:['way/744520551','way/547383951','way/744653030','way/173010406'],
   qf32Effects:true,
 });
 export const kansai=mapped(()=>import('./kansai-city-world.js').then(m=>m.loadKansaiCity),'kansai',{
+  nightLights:nightProfiles.kansai,
   roadsManagedExternally:true,
 });
 export const newYork=mapped(()=>import('./jfk-city-world.js').then(m=>m.loadJfkCity),'jfk',{
+  nightLights:nightProfiles.newYork,
   newYorkBridge:true,
 });
 export const hudson=mapped(()=>import('../history/nyc-city.js').then(m=>m.loadHistoricalCity),null,{
@@ -34,14 +40,15 @@ export function updateNightClip(camera,dayFar,profile,night){
  if(camera.far!==far){camera.far=far;camera.updateProjectionMatrix();}
 }
 export const lax=mapped(()=>import('./lax-city-world.js').then(m=>m.loadLaxCity),'lax',{
-  citySource:laxSource,nightLights:laxNight,
+  citySource:laxSource,nightLights:laxNight,runwaySegmentLength:60,
   buildings:'all',water:'all',waterColor:'#446c82',
 });
 export const shuangliu=mapped(()=>import('./shuangliu-city-world.js').then(m=>m.loadShuangliuCity),'shuangliu',{
+  nightLights:nightProfiles.shuangliu,
   buildings:'none',water:'all',terrainRevision:'ctu-terrarium-250m-v1',mountainPatch:true,sunOffset:[-5000,3500,5000],
 });
 export const shanghai=mapped(()=>import('../regions/shanghai-city.js').then(m=>m.loadShanghaiCity),'shanghai',{
-  citySource:SHANGHAI_REGION,nightLights:cityLights,water:'all',logarithmicDepthBuffer:true,
+  citySource:SHANGHAI_REGION,nightLights:cityLights,runwaySegmentLength:60,water:'all',logarithmicDepthBuffer:true,
 });
 export const pudong={...shanghai,diagonalHold:true};
 // The packed terrain has one source frame per edition. Its buildings and
@@ -57,7 +64,8 @@ export function hongkong(airport){
   prepare:async(options,owner)=>(await import('./hongkong-city-world.js')).prepareHongkongCity(options,owner),
  });
  return mapped(()=>import('./mapped-city-world.js').then(m=>m.loadMappedCity),'hongkong',{
-  citySource,nightLights:cityLights,fixedNight:false,regionalWater:true,
+  citySource,nightLights:citySource.regionalDetail?nightProfiles.hongkong:cityLights,fixedNight:citySource.regionalDetail,regionalWater:true,
+  runwaySegmentLength:citySource.regionalDetail?60:undefined,
   roads:'airport',water:'all',buildings:'all',parkingPositions:true,signAtlas:true,approachLength:900,
  });
 }

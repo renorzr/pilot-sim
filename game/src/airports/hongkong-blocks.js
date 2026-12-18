@@ -1,3 +1,4 @@
+import {hongkongMaterialColor} from './hongkong-architecture.js';
 import {cityCellStream} from './city-cell-stream.js';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -36,8 +37,29 @@ export function silhouette(objects){
 }
 const bytes=g=>Object.values(g.attributes).reduce((n,a)=>n+a.array.byteLength,g.index?.array.byteLength||0);
 const span=1500,limit=6;
-export function neighborhoodBlocks(objects,root,onChange,isCurrent){
+export function neighborhoodBlocks(objects,root,onChange,isCurrent,profile){
+ const night={value:false};
  const cells=new Map(),material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85});
+ // Cached terminal models retain the source palette. Mark only the
+ // glazing when assembling the shared mesh, without mutating cached arrays.
+ const glazing=['curtain','skylight','glass'].map(key=>hongkongMaterialColor(key).map(Math.fround));
+ function terminalLighting(mat){
+  if(!profile)return mat;
+  const compile=mat.onBeforeCompile,key=mat.customProgramCacheKey();
+  mat.customProgramCacheKey=()=>key+'-terminal-glazing';
+  mat.onBeforeCompile=shader=>{
+   compile.call(mat,shader);
+   shader.uniforms.terminalNight=night;
+   shader.vertexShader='attribute float glazing; varying float glazed;\n'+shader.vertexShader.replace(
+    '#include <begin_vertex>','#include <begin_vertex>\n glazed=glazing;');
+   shader.fragmentShader='uniform bool terminalNight; varying float glazed;\n'+shader.fragmentShader.replace(
+    '#include <emissivemap_fragment>',`
+     #include <emissivemap_fragment>
+     if(terminalNight)totalEmissiveRadiance+=glazed*vec3(.22,.19,.125);`);
+  };
+  return mat;
+ }
+ terminalLighting(material);
  let ready=true,nearMaterial,disposed=false,resident=0,wanted=new Set();
  function add(geometry,mat,name){
   const mesh=new THREE.Mesh(geometry,mat);mesh.name=name;mesh.castShadow=true;
@@ -59,6 +81,13 @@ export function neighborhoodBlocks(objects,root,onChange,isCurrent){
   part.setAttribute('position',g.attributes.position);
   part.setAttribute('normal',g.attributes.normal);
   let color=g.attributes.color;
+  if(profile){
+   const mask=new Uint8Array(count);
+   if(tint)for(let i=0;i<count;i++){
+    if(glazing.some(([r,g,b])=>color.getX(i)===r&&color.getY(i)===g&&color.getZ(i)===b))mask[i]=1;
+   }
+   part.setAttribute('glazing',new THREE.BufferAttribute(mask,1));
+  }
   if(tint){
    color=color.clone();
    for(let i=0;i<count;i++)color.setXYZ(i,color.getX(i)*tint.r,color.getY(i)*tint.g,color.getZ(i)*tint.b);
@@ -90,7 +119,8 @@ export function neighborhoodBlocks(objects,root,onChange,isCurrent){
   resident-=bytes(mesh.geometry);mesh.removeFromParent();mesh.geometry.dispose();
  }
  const stream=cityCellStream(isCurrent);
- function update({x,z}){
+ function update({x,z},enabled=false){
+  night.value=enabled;
   if(disposed)return;
   const sorted=[...cells.values()];
   for(const c of sorted)c.distance=Math.hypot(x-c.x,z-c.z);
@@ -106,7 +136,7 @@ export function neighborhoodBlocks(objects,root,onChange,isCurrent){
    }
    for(const c of next){
     if(c.near)continue;
-    nearMaterial??=module.facadeMaterial();
+    nearMaterial??=terminalLighting(module.facadeMaterial(night,profile));
     c.near=module.closeGeometry(c.objects,colors);
     await new Promise(resolve=>setTimeout(resolve,0));
     if(!current())return;

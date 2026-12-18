@@ -72,7 +72,7 @@ export default {
     },
     {
       "prefix": "assets/radio/qf32/",
-      "path": "packs/radio/qf32/bc3fd17c6aca705cfaf84a09e45010652cee72b965ee593f5cff7b5df979d61c/"
+      "path": "packs/radio/qf32/2dab40509f3edc1fab4a38ec0fbde07fddaec15b7d29b9068592e50b57b8b537/"
     },
     {
       "prefix": "assets/radio/en/",

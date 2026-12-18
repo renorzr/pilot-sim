@@ -5,7 +5,7 @@ import {radioPhrasePlan,radioPhrasePrefetch,phraseSourceUrl,RADIO_PHRASE_VERSION
 import {PhraseAudioCache} from './phrase-audio.js';
 import {siteUrl} from '../urls.js';
 export class CommsPlayback {
- constructor(){this.radio=new Audio();this.callout=new Audio();this.radio.crossOrigin=this.callout.crossOrigin='anonymous';this.radio.preload=this.callout.preload='auto';this.key=null;this.blocked=false;this.played=0;this.running=false;this.requests=new WeakSet();
+ constructor(){this.radio=new Audio();this.callout=new Audio();this.radio.crossOrigin=this.callout.crossOrigin='anonymous';this.radio.preload=this.callout.preload='auto';this.key=null;this.prepared=null;this.blocked=false;this.played=0;this.running=false;this.requests=new WeakSet();
   this.mediaEvents=['playing','pause','ended','emptied','loadeddata','canplay','waiting'];this.onRadioEvent=()=>this.updateEffects();
   for(const event of this.mediaEvents)this.radio.addEventListener?.(event,this.onRadioEvent);
  }
@@ -56,7 +56,27 @@ export class CommsPlayback {
   this.hasRadioLine=!!line;this.cleanPilot=internal||line?.role==='pilot'&&!exterior&&!pa;
   const preset=pa?'pa':'vhf';if(this.effects?.preset!==preset)this.effects?.setPreset?.(preset);this.effects?.setDry?.(this.cleanPilot);this.radioEmergencyPilot=!!line?.emergency&&line.role==='pilot';const key=line?`${this.language}:${actor??''}:${line.id}:${line.clip}:${line.started}`:null;
   this.radioLine=line?{clip:line.clip,started:line.started}:null;
-  if(key!==this.key||seek){this.radio.pause();this.key=key;this.mediaMissing=false;if(line){const url=this.sourceFor(line,actor,{replay});this.phrases?.protect(url);if(url){this.radio.src=url;this.radio.currentTime=replay?Math.max(0,s.time-line.started)*(s.radio?.presentationRate||1):0;}else{this.mediaMissing=true;this.radio.removeAttribute('src');}}else{this.radio.removeAttribute('src');this.phrases?.protect(null);this.assembly=null;this.sourceUrl=null;this.phraseCount=0;}}
+  // Decode the intercom take on the idle player during the two impacts.
+  const preparing=!line&&!replay&&s.qf32&&s.radio.pending?.[0]?.clip==='qf32-failure';
+  const prepared=preparing?clipUrl('qf32-failure',this.language):null;
+  if(key!==this.key||seek||prepared!==this.prepared){
+   this.radio.pause();
+   this.key=key;
+   this.mediaMissing=false;
+   const url=line?this.sourceFor(line,actor,{replay}):prepared;
+   this.phrases?.protect(line?url:null);
+   if(url){
+    if(seek||url!==this.prepared){
+     this.radio.src=url;
+     this.radio.currentTime=replay?Math.max(0,s.time-line.started)*(s.radio?.presentationRate||1):0;
+    }
+   }else{
+    this.mediaMissing=!!line;
+    this.radio.removeAttribute('src');
+   }
+   this.prepared=prepared;
+   if(!line){this.assembly=null;this.sourceUrl=null;this.phraseCount=0;}
+  }
   this.radio.playbackRate=rate*(s.radio?.presentationRate||1);this.callout.playbackRate=rate;
   this.radio.muted=this.callout.muted=muted;
   if(this.callout.src.includes('/call-stall.mp3')&&!s.stallWarning?.active){this.callout.pause();this.callout.removeAttribute('src');this.callout.load?.();this.calloutPriority=0;}
@@ -74,7 +94,7 @@ export class CommsPlayback {
  resume(){this.blocked=false;}
  radioPlaybackState(){return{...this.radioLine,elapsed:this.radio.currentTime,ended:this.radio.ended,failed:!!this.radio.error,rate:this.radio.playbackRate};}
  pause(){this.radio.pause();this.callout.pause();this.effects?.silence();}
- reset(){this.pause();this.key=null;this.replayDomain=null;this.simTime=undefined;this.hasRadioLine=false;this.radioLine=null;this.calloutPriority=0;this.assembly=null;this.sourceUrl=null;this.phraseCount=0;this.warmKey=null;this.phrases?.protect(null);this.radio.removeAttribute('src');this.callout.removeAttribute('src');this.radio.load?.();this.callout.load?.();}
+ reset(){this.pause();this.prepared=null;this.key=null;this.replayDomain=null;this.simTime=undefined;this.hasRadioLine=false;this.radioLine=null;this.calloutPriority=0;this.assembly=null;this.sourceUrl=null;this.phraseCount=0;this.warmKey=null;this.phrases?.protect(null);this.radio.removeAttribute('src');this.callout.removeAttribute('src');this.radio.load?.();this.callout.load?.();}
  stats(){return{language:this.language,pilotVoice:this.pilotVoice,towerVoice:this.towerVoice,copilotVoice:this.copilotVoice,mediaMissing:!!this.mediaMissing,radioClip:this.radioLine?.clip??null,radioAssembly:this.assembly??null,radioPhraseCount:this.phraseCount||0,radioSourceUrl:this.sourceUrl??null,radioPhraseCache:this.phrases?.stats()??null,radioEffect:!!this.effects&&!this.cleanPilot,radioPreset:this.cleanPilot?'dry':this.effects?.preset??null,radioSignalRms:this.effects?.level()||0,radioVolume:this.radio.volume,calloutPriority:this.calloutPriority||0,calloutTime:this.callout.currentTime,calloutDuration:Number.isFinite(this.callout.duration)?this.callout.duration:0,calloutPaused:this.callout.paused,carrierGain:this.effects?.carrierGain.gain.value||0,crackleGain:this.effects?.crackleGain.gain.value||0,pttClicks:this.effects?.clicks||0,radioSrc:this.radio.currentSrc,radioTime:this.radio.currentTime,radioPlaybackRate:this.radio.playbackRate,radioDuration:Number.isFinite(this.radio.duration)?this.radio.duration:0,radioPaused:this.radio.paused,radioReadyState:this.radio.readyState,radioEnded:this.radio.ended,contextState:this.effects?.context.state,calloutSrc:this.callout.currentSrc,played:this.played,blocked:this.blocked};}
  dispose(){this.reset();for(const event of this.mediaEvents)this.radio.removeEventListener?.(event,this.onRadioEvent);this.effects?.dispose();this.phrases?.dispose();}
 }

@@ -49,7 +49,7 @@ test('switching cockpit/exterior changes only the live pilot treatment without s
  try{
   const p=new CommsPlayback(),dry=[],s={time:1,radio:{language:'zh',pilotVoice:'j',towerVoice:'e',active:{id:1,clip:'dual-0',role:'pilot',started:1}}};
   p.effects={preset:'vhf',setDry:value=>dry.push(value),update(){},silence(){},dispose(){},level:()=>0};
-  p.update(s,true,false,1,{exterior:false});assert.equal(dry.at(-1),true);assert(p.radio.src.includes('-clean-'));const src=p.radio.src;p.radio.currentTime=1;
+  p.update(s,true,false,1,{exterior:false});assert.equal(dry.at(-1),true);assert(p.radio.src.includes('/'+RADIO_VOICES.j.clips['dual-0'].clean.file+'?'));const src=p.radio.src;p.radio.currentTime=1;
   p.update(s,true,false,1,{exterior:true});assert.equal(dry.at(-1),false);assert.equal(p.radio.src,src);assert.equal(p.radio.currentTime,1);
   p.update(s,true,false,1,{exterior:false});assert.equal(dry.at(-1),true);assert.equal(p.radio.currentTime,1);
   s.radio.active={id:2,clip:'takeoff-0',role:'tower',started:1};p.update(s,true,false,1,{exterior:false});assert.equal(dry.at(-1),false);assert(!p.radio.src.includes('-clean-'));p.dispose();

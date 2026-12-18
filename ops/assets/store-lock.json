@@ -57956,7 +57956,7 @@
     },
     {
       "prefix": "assets/radio/qf32/",
-      "sha256": "bc3fd17c6aca705cfaf84a09e45010652cee72b965ee593f5cff7b5df979d61c",
+      "sha256": "2dab40509f3edc1fab4a38ec0fbde07fddaec15b7d29b9068592e50b57b8b537",
       "files": [
         {
           "path": "en/assess-c07c9930f8051561.mp3",
@@ -58002,6 +58002,11 @@
           "path": "en/failure-4c740dd9ac86390d.mp3",
           "bytes": 28749,
           "sha256": "4c740dd9ac86390d20177f4b2e78455bc93c816713c33f6440db57f61f1dee96"
+        },
+        {
+          "path": "en/failure-5deb4a09aa626f7d.mp3",
+          "bytes": 22125,
+          "sha256": "5deb4a09aa626f7d8bda3686915957ddeccfa040450ea3ae6b7604b1735ad94e"
         },
         {
           "path": "en/foam-f3d5574e96e17748.mp3",
@@ -58202,6 +58207,11 @@
           "path": "zh/failure-7642c557d0acc63b.mp3",
           "bytes": 28461,
           "sha256": "7642c557d0acc63be5c46be6aa600c016246462ed5f85246265eb15f3e7cb56e"
+        },
+        {
+          "path": "zh/failure-b1a117a4521a0454.mp3",
+          "bytes": 19677,
+          "sha256": "b1a117a4521a0454044713d1bd7120fba3fe6a861fea2cf65c3d00174316403f"
         },
         {
           "path": "zh/foam-eb989be9cc9750ef.mp3",

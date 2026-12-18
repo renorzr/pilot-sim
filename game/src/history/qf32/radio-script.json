@@ -17,8 +17,8 @@
     "actor": "copilot",
     "role": "copilot",
     "channel": "intercom",
-    "zh": "两声爆响。二号发动机温度异常。保持操纵，核对指示。",
-    "en": "Two bangs. Number two engine temperature abnormal. Maintain control and cross-check."
+    "zh": "二号发动机温度异常。保持操纵，核对指示。",
+    "en": "Number two engine temperature abnormal. Maintain control and cross-check."
   },
   "stabilize": {
     "actor": "pilot",

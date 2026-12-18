@@ -14,14 +14,16 @@ export function createEngineSmoke(root){
    if(plume){
     const life=plume.ground?2.5:1.65,t=(age+i*life/COUNT)%life,born=age-t;
     const strength=plume.intensity*(.35*Math.exp(-age/8)+.065*Math.exp(-age/29));
-    const opacity=born<0?0:strength*(1-t/life)*Math.min(1,t/.045)*clamp((95-age)/8);
+    // The initial pressure pulse travels with the first puffs, not the engine.
+    const burst=plume.burst&&born>=0?Math.exp(-born*6):0;
+    const opacity=born<0?0:(strength*Math.min(1,t/.045)+burst*.55)*(1-t/life)*clamp((95-age)/8);
     alpha[i]=opacity;peak=Math.max(peak,opacity);if(opacity>.001)visible++;
-    point.copy(plume.point).addScaledVector(plume.drift,t*(.13+.12*t))
+    point.copy(plume.point).addScaledVector(plume.drift,t*(.13+.12*t+.14*burst))
      .addScaledVector(plume.outward,(1-Math.exp(-t*5))*.7);
     point.x+=t*(Math.sin(i*2.3+born)*.78);
     point.y+=t*(1.12+Math.cos(i*1.7)*.8);
     point.z+=t*Math.sin(i*1.37)*.55;
-    matrix.compose(point,identity,scale.setScalar((1.05+t*(2.9+decay))*(1+.19*Math.sin(i*2.7))));
+    matrix.compose(point,identity,scale.setScalar((1.05+t*(2.9+decay)+burst*(1.7+3*t))*(1+.19*Math.sin(i*2.7))));
     mesh.setMatrixAt(i,matrix);
     continue;
    }

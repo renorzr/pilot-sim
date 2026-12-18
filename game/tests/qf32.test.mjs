@@ -11,7 +11,7 @@ import{historicalCamera,skipHistoricalPrelude}from'../src/history/presentation.j
 import{FlightCameraRig}from'../src/views/camera-rig.js';
 import{FlightRecording}from'../src/replay/flight-recording.js';
 import{normalizeHistoricalProgress,recordHistoricalResult}from'../src/history/progress.js';
-import{qf32FailureWave}from'../src/audio/qf32-failure.js';
+import{qf32FailureWave,Qf32FailureAudio}from'../src/audio/qf32-failure.js';
 import{failureMixKey}from'../src/failure/presentation.js';
 import{flyQf32}from'./helpers/qf32-flight.mjs';
 const start=(qf32={})=>createFlight(null,{levelId:'history-qf32',qf32});
@@ -55,8 +55,41 @@ test('damage modes and assistance modes keep separate historical records and rej
  let progress=normalizeHistoricalProgress(null);for(const damageMode of['historical','random'])for(const mode of['guided','challenge']){const s=start({damageMode,mode,seed:10});s.result={levelCleared:true,physicalSuccess:true,score:80};progress=recordHistoricalResult(progress,s);}assert.equal(Object.keys(progress.records).length,4);assert.deepEqual(normalizeHistoricalProgress(progress),progress);
  const bad=structuredClone(progress);bad.records['history-qf32:random:guided:1'].damageMode='historical';assert.equal(Object.keys(normalizeHistoricalProgress(bad).records).length,3);
 });
+test('QF32 fault report starts once after the second impact and continues into the cockpit',()=>{
+ for(const [language,skip] of [['zh',false],['en',true]]){
+  const s=start(),p=createAirportPresentation(s);
+  setRadioLanguage(s,language);
+  advanceAirportPresentation(p,.5,true);
+  if(skip){assert(s.radio.active);assert(skipHistoricalPrelude(p));}
+  while(!s.qf32.triggered)advanceAirportPresentation(p,.01,true);
+  assert.equal(s.radio.active,null);
+  assert.equal(s.radio.pending[0].clip,'qf32-failure');
+  while(!s.radio.active&&p.active)advanceAirportPresentation(p,.01,true);
+  const report=s.radio.active;
+  assert(p.active&&report?.clip==='qf32-failure');
+  assert(Math.abs(report.started-s.qf32.triggeredAt-.38-1.5)<.011);
+  assert.equal(report.channel,'intercom');
+  assert.equal(qf32Clip(report.clip,language).text,language==='zh'?'二号发动机温度异常。保持操纵，核对指示。':'Number two engine temperature abnormal. Maintain control and cross-check.');
+  while(p.active)advanceAirportPresentation(p,.01,true);
+  tick(s,1);assert.equal(s.radio.active,report);
+  tick(s,5);assert.equal(s.radio.history.filter(l=>l.clip===report.clip).length,1);
+ }
+});
+test('QF32 completed impacts cannot retrigger on a slow cockpit frame but replay can rewind',()=>{
+ const starts=[];
+ const audio=new Qf32FailureAudio({
+  sampleRate:24000,createGain:()=>({gain:{},connect(){},disconnect(){}}),
+  createBuffer:()=>({copyToChannel(){}}),
+  createBufferSource:()=>({connect(){},disconnect(){},stop(){},start:(_,age)=>starts.push(age)}),
+ });
+ const at=age=>audio.update({time:age,qf32:{triggered:true,triggeredAt:0}},true);
+ at(0);at(2);audio.source.onended();at(5);at(6);
+ assert.deepEqual(starts,[0]);
+ at(.25);assert.deepEqual(starts,[0,.25]);
+ at(8);at(0);assert.deepEqual(starts,[0,.25,0]);audio.dispose();
+});
 test('original impact sound has two strong onsets and a quiet decaying tail',()=>{
- const w=qf32FailureWave(),a=w.channels[0],rms=(lo,hi)=>Math.sqrt(a.subarray(lo*w.rate,hi*w.rate).reduce((n,v)=>n+v*v,0)/((hi-lo)*w.rate));assert(a.every(Number.isFinite));assert(rms(.38,.5)>rms(.25,.35)*2);assert(rms(5,6)<rms(0,.2)*.1);
+ const w=qf32FailureWave(),a=w.channels[0],rms=(lo,hi)=>Math.sqrt(a.subarray(lo*w.rate,hi*w.rate).reduce((n,v)=>n+v*v,0)/((hi-lo)*w.rate));assert(a.every(v=>Number.isFinite(v)&&Math.abs(v)<.96));assert(rms(0,.1)>.33);assert(rms(1,1.3)>.04);assert(rms(2,3)<.012);assert(rms(.38,.5)>rms(.25,.35)*2);assert(rms(5,6)<rms(0,.2)*.1);
 });
 test('historical and all three authored random groups can complete through actual integrated flight',()=>{
  const seeds=[];for(const group of['green-wing','brake-wiring','leading-edge']){let seed=0;while(qf32Damage('random',seed).id!==group)seed++;seeds.push(seed);}
@@ -177,14 +210,17 @@ test('QF32 shell cut exposes the core and survives checkpoint, approach and rest
 
 test('QF32 ejection follows the recorded launch in world space across turns and seeks',()=>{
  const s=start(),r=new FlightRecording(),scene=new THREE.Scene(),fx=createQf32Effects(scene);
- const root=scene.children[0],[smoke,...shards]=root.children;
+ const root=scene.children[0],[smoke,flash,...shards]=root.children;
  while(!s.qf32.triggered){advanceFlight(s,{},.01);r.observe(s);}
  fx.update(s);
  const point=new THREE.Vector3().copy(breach).applyEuler(new THREE.Euler(s.pitch,-s.yaw,-s.roll,'YXZ')).add(s);
+ assert(flash.visible&&flash.position.distanceTo(point)<1e-6);
+ assert(smoke.geometry.attributes.puffAlpha.array[0]>.5);
  for(const m of shards)assert(m.visible&&m.position.distanceTo(point)<1e-6);
  for(let i=0;i<300;i++){advanceFlight(s,{},.01);r.observe(s);}
  const frame=r.sample(0,15.65);
  fx.update(frame);
+ assert(!flash.visible);
  const positions=shards.map(m=>m.position.clone());
  const alpha=()=>Math.max(...smoke.geometry.attributes.puffAlpha.array);
  const peak=alpha();assert(peak>0);
@@ -210,7 +246,7 @@ test('QF32 smoke responds to crosswind while old recordings use the sampled laun
  tick(s,.5);
  const sample=time=>{assert.equal(time,launch.time);return launch;};
  fx.update(s,sample);
- const [smoke,fragment]=scene.children[0].children;
+ const [smoke,,fragment]=scene.children[0].children;
  assert(fragment.visible);
  const first=fragment.position.clone(),before=new THREE.Matrix4(),after=new THREE.Matrix4();
  smoke.getMatrixAt(0,before);

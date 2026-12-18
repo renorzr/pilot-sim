@@ -27,6 +27,11 @@ async def main():
    if key=='mayday' and lang=='zh':
     identity=digest({'input':identity,'trimSource':trim_source,'start':.85})
     out=STAGE/(identity+'.mp3')
+   lead=.065 if lang=='zh' else .02
+   onset=f'silenceremove=start_periods=1:start_threshold=-50dB:start_silence={lead},' if key=='failure' else ''
+   if onset:
+    identity=digest({'input':identity,'onset':onset})
+    out=STAGE/(identity+'.mp3')
    if reusable_take(m['clips'][lang].get(key),identity,actor,line[lang],standard,spoken,profile['voice'] if profile else REF[actor]):return
    if not raw.exists():
     for attempt in range(4):
@@ -45,7 +50,7 @@ async def main():
       if attempt==3:raise RuntimeError(f'{lang}/{key}: synthesis failed ({type(error).__name__})') from None
       await asyncio.sleep(2**attempt)
    trim=key=='mayday' and lang=='zh' and hashlib.sha256(raw.read_bytes()).hexdigest()==trim_source
-   filters=('atrim=start=0.85,asetpts=PTS-STARTPTS,' if trim else '')+'loudnorm=I=-18:TP=-2:LRA=7'
+   filters=onset+('atrim=start=0.85,asetpts=PTS-STARTPTS,' if trim else '')+'loudnorm=I=-18:TP=-2:LRA=7'
    if not out.exists():subprocess.run(['ffmpeg','-nostdin','-v','error','-y','-threads','1','-filter_threads','1','-i',str(raw),'-af',filters,'-ar','24000','-ac','1','-b:a','48k',str(out)],check=True)
    data=out.read_bytes();sha=hashlib.sha256(data).hexdigest();path=pathlib.Path('assets/radio/qf32')/lang/(key+'-'+sha[:16]+'.mp3');target=ROOT/'public'/path;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(data)
    duration=round(float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','default=noprint_wrappers=1:nokey=1',str(out)])),3);assert .3<duration<24

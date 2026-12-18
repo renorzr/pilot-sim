@@ -46,12 +46,14 @@
         "referenceId": "09f2e5951ea543319af82e7d2219a92c"
       },
       "failure": {
-        "path": "assets/radio/qf32/zh/failure-7642c557d0acc63b.mp3",
-        "sha256": "7642c557d0acc63be5c46be6aa600c016246462ed5f85246265eb15f3e7cb56e",
-        "bytes": 28461,
-        "duration": 4.704,
-        "text": "两声爆响。二号发动机温度异常。保持操纵，核对指示。",
-        "spokenText": "两声爆响。二号发动机温度异常。保持操纵，核对指示。",
+        "path": "assets/radio/qf32/zh/failure-b1a117a4521a0454.mp3",
+        "sha256": "b1a117a4521a0454044713d1bd7120fba3fe6a861fea2cf65c3d00174316403f",
+        "bytes": 19677,
+        "duration": 3.24,
+        "text": "二号发动机温度异常。保持操纵，核对指示。",
+        "spokenText": "二号发动机温度异常。保持操纵，核对指示。",
+        "synthesisText": "二号发动机温度异常。保持操纵，核对指示。",
+        "fingerprint": "328eff1dee73f93e68b379fa272c3973f197b9a8a2635023080c868c27bc0026",
         "actor": "g",
         "role": "copilot",
         "channel": "intercom",
@@ -467,12 +469,14 @@
         "referenceId": "en-US-GuyNeural"
       },
       "failure": {
-        "path": "assets/radio/qf32/en/failure-4c740dd9ac86390d.mp3",
-        "sha256": "4c740dd9ac86390d20177f4b2e78455bc93c816713c33f6440db57f61f1dee96",
-        "bytes": 28749,
-        "duration": 4.752,
-        "text": "Two bangs. Number two engine temperature abnormal. Maintain control and cross-check.",
-        "spokenText": "Two bangs. Number two engine temperature abnormal. Maintain control and cross-check.",
+        "path": "assets/radio/qf32/en/failure-5deb4a09aa626f7d.mp3",
+        "sha256": "5deb4a09aa626f7d8bda3686915957ddeccfa040450ea3ae6b7604b1735ad94e",
+        "bytes": 22125,
+        "duration": 3.648,
+        "text": "Number two engine temperature abnormal. Maintain control and cross-check.",
+        "spokenText": "Number two engine temperature abnormal. Maintain control and cross-check.",
+        "synthesisText": "Number two engine temperature abnormal. Maintain control and cross-check.",
+        "fingerprint": "2d9d4e37293cdddf5fcf630bca595d3584c96cc9cef83d1f3965c7265807427f",
         "actor": "andrew",
         "role": "copilot",
         "channel": "intercom",
@@ -870,5 +874,5 @@
       }
     }
   },
-  "version": "c32e2015b620356cfe4d"
+  "version": "c352c95f502d32631678"
 }

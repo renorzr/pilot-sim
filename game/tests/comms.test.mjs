@@ -85,3 +85,19 @@ test('the preceding intercom line finishes before CX780 Mayday without changing 
  holdHistoricalRadio(s,media,2,0);
  assert(active.until>4.5);
 });
+test('QF32 arms the localized report silently and keeps the same decoder across the cut',()=>{
+ const p=new CommsPlayback(),line={clip:'qf32-failure',role:'copilot',channel:'intercom',id:3,started:1.88};
+ const s={time:0,qf32:{},radio:{language:'zh',pending:[line]}};
+ const sources=[];
+ Object.defineProperty(p.radio,'src',{set:url=>sources.push(url),get:()=>sources.at(-1)});
+ p.update(s,true,false);
+ assert.match(p.radio.src,/qf32\/zh\/failure-/);assert(p.radio.paused);
+ s.radio.language='en';p.update(s,true,false);
+ assert.match(p.radio.src,/qf32\/en\/failure-/);assert(p.radio.paused);
+ s.radio.active=s.radio.pending.shift();s.time=line.started;
+ p.update(s,true,false,1,{exterior:true});
+ assert(!p.radio.paused);p.radio.currentTime=.12;s.time=2;
+ p.update(s,true,false,1,{exterior:false});
+ assert.equal(sources.length,2);assert.equal(p.radio.currentTime,.12);assert(!p.radio.paused);
+ p.dispose();
+});

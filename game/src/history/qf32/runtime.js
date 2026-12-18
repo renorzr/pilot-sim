@@ -11,7 +11,8 @@ import {updateStick,stepAttitude}from'../../sim/controls.js';
 import {stepDynamics}from'../../sim/dynamics.js';
 import {sweptContact,terrainRadioAltitude}from'../../terrain/heightfield.js';
 import {sweptCityContact}from'../../terrain/city-obstacles.js';
-import {updateRadio}from'../../comms/radio.js';
+import {FAILURE_REPORT} from './timing.js';
+import {clearRadioEvents,updateRadio}from'../../comms/radio.js';
 import {qf32Damage,newDamageSeed,QF32_REVISION}from'./damage.js';
 import {QF32_RUNWAY,qf32Point,qf32Navigation,holdingPoints,returnPoints,finalAltitude}from'./geometry.js';
 import {applyQf32Damage,qf32Performance,updateQf32Fuel}from'./performance.js';
@@ -25,7 +26,7 @@ export function initializeQf32(s,{damageMode='historical',mode='guided',seed=new
  Object.assign(s.radio,{pilotVoice:'h',copilotVoice:'g',towerVoice:'e',towerVoices:{changi:'e'},pending:[],history:[],active:null,fired:{},readyAt:.2});
  Object.assign(s.mission,{kind:'qf32',events:[],practice,triggered:false});s.engines=createEngines(.5,s);setMotion(s);s.pitch=trimAlpha(s)+s.airData.gamma;refreshAirData(s);stepEngines(s,230/KT,0);
  queueQf32(s,'opening-tower');queueQf32(s,'opening-pilot');s.checkpointLabel='澳航32 · 离场爬升';
- if(finalApproach){triggerQf32(s);const p=qf32Point(-14000,0);Object.assign(s,{x:p.x,z:p.z,y:6+finalAltitude(-14000),yaw:QF32_RUNWAY.yaw,verticalSpeed:-5.4,gear:true,gearPosition:1,flaps:3,flapPosition:3,spoilersArmed:true});Object.assign(q,{stage:'approach',controlSource:'player',crewThrust:false,observed:true,engineIsolated:true,controlChecked:true,planned:true,gearAlternate:!damage.normalGear,gearEverAlternate:!damage.normalGear});s.speed=qf32Performance(s).targetSpeedKt/KT;setMotion(s);s.pitch=trimAlpha(s)+s.airData.gamma;s.autoPilot=false;q.autoDisconnected=true;q.triggeredAt=-600;s.mission.practice=true;s.radio.pending=[];s.radio.active=null;s.radio.fired={};queueQf32(s,'handover');queueQf32(s,'long-final');refreshAirData(s);s.throttle=clamp((s.airData.drag+s.weight*1000*G*Math.sin(s.airData.gamma))/Math.max(1,availableThrust(s)),0,1);for(const e of s.engines)if(e.status==='running')e.spool=s.throttle;stepEngines(s,s.speed,0);}
+ if(finalApproach){triggerQf32(s);const p=qf32Point(-14000,0);Object.assign(s,{x:p.x,z:p.z,y:6+finalAltitude(-14000),yaw:QF32_RUNWAY.yaw,verticalSpeed:-5.4,gear:true,gearPosition:1,flaps:3,flapPosition:3,spoilersArmed:true});Object.assign(q,{stage:'approach',controlSource:'player',crewThrust:false,observed:true,engineIsolated:true,controlChecked:true,planned:true,gearAlternate:!damage.normalGear,gearEverAlternate:!damage.normalGear});s.speed=qf32Performance(s).targetSpeedKt/KT;setMotion(s);s.pitch=trimAlpha(s)+s.airData.gamma;s.autoPilot=false;q.autoDisconnected=true;q.triggeredAt=-600;s.radio.readyAt=.2;s.mission.practice=true;s.radio.pending=[];s.radio.active=null;s.radio.fired={};queueQf32(s,'handover');queueQf32(s,'long-final');refreshAirData(s);s.throttle=clamp((s.airData.drag+s.weight*1000*G*Math.sin(s.airData.gamma))/Math.max(1,availableThrust(s)),0,1);for(const e of s.engines)if(e.status==='running')e.spool=s.throttle;stepEngines(s,s.speed,0);}
 }
 // Clock advances before integration. A checkpoint taken inside the trigger
 // and the first rendered frame each need the pose at their own position.
@@ -37,7 +38,12 @@ export function triggerQf32(s){
  const q=s.qf32;if(q.triggered)return false;q.triggered=true;q.stage='stabilize';q.stageAt=s.time;q.triggeredAt=s.time;
  q.launch=launchPose(s);
  s.mission.triggered=true;s.mission.triggerTime=s.time;
- Object.assign(s.engines[1],{status:'failed',health:0,irrecoverable:true,damageCause:'qf32-uncontained',command:0,thrustN:0});applyQf32Damage(s);queueQf32(s,'failure');event(s,'qf32-engine-failure',{engine:2,seed:q.seed});return true;
+ Object.assign(s.engines[1],{status:'failed',health:0,irrecoverable:true,damageCause:'qf32-uncontained',command:0,thrustN:0});applyQf32Damage(s);
+ // Reserve the queue through both impacts, including on an early skip.
+ clearRadioEvents(s,'qf32-opening-');
+ queueQf32(s,'failure');
+ s.radio.readyAt=q.triggeredAt+FAILURE_REPORT;
+ event(s,'qf32-engine-failure',{engine:2,seed:q.seed});return true;
 }
 function transition(s,stage,hooks={}){const q=s.qf32;q.stage=stage;q.stageAt=s.time;q.message='';event(s,'qf32-'+stage);if(hooks.checkpoint)hooks.checkpoint(s,'澳航32 · '+stage);else{const{checkpoint,...state}=s;s.checkpointLabel='澳航32 · '+stage;s.checkpoint=structuredClone({...state,checkpointLabel:s.checkpointLabel});}}
 const options={

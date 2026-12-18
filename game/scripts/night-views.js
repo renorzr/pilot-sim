@@ -45,3 +45,31 @@ window.draw=async(mode,timeOfDay,camera,index,settle)=>{
  const image=gl.canvas.toDataURL('image/jpeg',.96).split(',')[1];
  return {image,triangles,camera:world.viewStats().mode,failed:city.roadTraffic?.regional?.lights?.failed??city.region?.errors??0,error:gl.getError()};
 };
+
+// Exercise the first rendered frame before and after a route handoff, including
+// the hidden destination warm-up. Only the lighting draws and event seed are fixed.
+import {createDestinationPreview} from '../src/views/destination-preparation.js';
+window.routeFrames=async(levelId,draws,skip)=>{
+ await ready;
+ const s=createFlight(null,{levelId,eventSeed:2,lightingRandom:()=>draws.shift()});
+ const frames=[];
+ function capture(state,stage){
+  if(state.airportId!==id)throw Error('Wrong airport '+state.airportId);
+  world.update(state,undefined,{view,cinematic:true,cinematicTime:0});
+  const gl=document.querySelector('canvas').getContext('webgl2');
+  const pixels=new Uint8Array(gl.drawingBufferWidth*gl.drawingBufferHeight*4);
+  gl.readPixels(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+  let total=0;
+  for(let i=0;i<pixels.length;i+=4)total+=pixels[i]+pixels[i+1]+pixels[i+2];
+  frames.push({stage,timeOfDay:state.timeOfDay,brightness:total/(pixels.length*.75),triangles:world.stats().triangles,error:gl.getError()});
+ }
+ if(id===s.airline.origin)capture(s,'departure');
+ else{
+  capture(createDestinationPreview(s.airline.destination,s),'preview');
+  await world.settled();
+  for(let i=0;i<75000&&!s.result&&!s.airline.arrivalReached;i++)advanceFlight(s,selectedAircraftPilot(s,{skip}),.02);
+  if(!s.airline.arrivalReached)throw Error('No arrival at '+s.time+' in '+s.airline.phase);
+  capture(s,s.airline.arrivalMode);
+ }
+ return frames;
+};

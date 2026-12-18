@@ -12,10 +12,25 @@ export function routeDistance(origin,destination){
  const h=Math.sin(dlat/2)**2+Math.cos(a.latitude*r)*Math.cos(b.latitude*r)*Math.sin(dlon/2)**2;
  return 6371*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));
 }
+// Keep lighting independent of both the event seed and the seeded event draws.
+const lightingRandom=()=>crypto.getRandomValues(new Uint32Array(1))[0]/2**32;
+export function drawTimePlan(estimatedMinutes,random=lightingRandom){
+ const draw=()=>random()<.5?'day':'night';
+ const departure=draw();
+ return {departure,arrival:estimatedMinutes>180?draw():departure};
+}
+export function airlineRetryOptions(airline){
+ if(!airline)return {};
+ return {randomEvents:airline.eventPlan.enabled,eventSeed:airline.eventPlan.seed,timePlan:airline.timePlan};
+}
 export function initializeAirline(s,level,options){
  if(level.kind!=='airline')return;
  const origin=s.airportId,destination=airportRunwayId(level.destination,s.runways?.[level.destination]);
  s.airline={eventPlan:planAirlineEvents(s,options),origin,destination,phase:'departure',distanceKm:routeDistance(origin,destination),stableSeconds:0,departureEvidence:null,cruiseSkipped:false,previewStarted:null,introSkipped:false};
+ if(s.airline.eventPlan.enabled){
+  s.airline.timePlan=options.timePlan??drawTimePlan(level.estimatedMinutes,options.lightingRandom);
+  s.timeOfDay=s.airline.timePlan.departure;
+ }
  s.airline.navigation=departureNavigation(origin,destination);
  s.airline.profile=routeProfile(origin,destination,s.airline.distanceKm,s.airline.navigation);
  s.selectedAltitude=s.airline.navigation.altitude;s.autoThrust=true;

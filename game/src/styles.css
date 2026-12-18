@@ -81,6 +81,7 @@
 .lighting-choice{display:flex;align-items:center;gap:4px;color:#b8cdda;font-size:12px;margin-top:7px}
 .lighting-choice span{margin-right:auto;padding-right:6px}
 .lighting-choice button{font:inherit;padding:4px 9px;color:inherit;background:#192f3f;border:1px solid #476270;border-radius:5px}
+.lighting-choice button:disabled{opacity:.55;cursor:default}
 .lighting-choice button[aria-pressed=true]{background:#a8d9dd;color:#102631}
 .airline-map-canvas>.lighting-choice{position:absolute;bottom:33px;left:14px;background:#0d202fee;padding:5px 8px;border-radius:8px}
 .stage[data-time-of-day=night] .cockpit-frame{filter:brightness(.48) saturate(.74)}

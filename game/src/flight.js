@@ -20,7 +20,7 @@ import {aircraftSelectionAvailable,missionSupportsAircraft,airlineAircraftPreset
 import {aircraftDefinition,DEFAULT_DEFINITION,flapLabels,flapLimits,nominalThrust} from './aircraft/registry.js';
 import {aircraftThrustDetent,detentLever,landingSpeed,managedApproachSpeed} from './aircraft/systems.js';
 import {advanceAirlineEvents,assessAirlineEvents,eventInstruction} from './missions/airline-events.js';
-import {initializeAirline,beforeAirlinePhysics,updateAirline,airlineInstruction,canSkipCruise,arrivalPreview} from './missions/airline.js';
+import {airlineRetryOptions,initializeAirline,beforeAirlinePhysics,updateAirline,airlineInstruction,canSkipCruise,arrivalPreview} from './missions/airline.js';
 import {applyTaxiScore} from './missions/taxi-speed.js';
 import {initializeHistorical,advanceHistorical,historicalInstruction,historyReferenceSpeed,historicalApproach,isHistorical} from './history/us1549.js';
 import {departureOf,initializeDeparture,groundActive,groundFrozen,beforeGroundPhysics,afterGroundPhysics,groundInstruction} from './missions/ground.js';
@@ -172,7 +172,7 @@ export function saveCheckpoint(s,label){
   s.checkpointLabel=label;const{checkpoint,...snapshot}=s;s.checkpoint=structuredClone(snapshot);
 }
 export function restoreCheckpoint(s){
-  if(!s.checkpoint)return createFlight(s.mode,{levelId:s.levelId,runways:s.runways,timeOfDay:s.timeOfDay,aircraft:s.aircraft,scenario:s.scenario,landingConfig:s.landingConfig});
+  if(!s.checkpoint)return createFlight(s.mode,{...airlineRetryOptions(s.airline),levelId:s.levelId,runways:s.runways,timeOfDay:s.timeOfDay,aircraft:s.aircraft,scenario:s.scenario,landingConfig:s.landingConfig});
   const restored=readRecordedFrame(structuredClone(s.checkpoint));restored.checkpoint=structuredClone(restored);restored.result=null;restored.aircraft=resolveAircraft(restored.aircraft??airportOf(restored).aircraft);if(restored.mission)restored.mission.practice=true;if(isHistorical(restored)&&s.historical?.earlyTakeover)restored.historical.earlyTakeover=true;centerStick(restored);return restored;
 }
 export function stepFlaps(s,direction=1){

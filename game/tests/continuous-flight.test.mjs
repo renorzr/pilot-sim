@@ -150,3 +150,17 @@ test('continuous arrival checkpoint retains faults, departure evidence and rotat
  const rotated=rotateFlightVector(wind,r.airline.frameHandoff.angle),actual=sampleWeather(r.weather,r,r.time).wind;
  for(const axis of ['x','y','z'])assert(Math.abs(rotated[axis]-actual[axis])<1e-8);
 });
+
+test('continuous arrival adopts the independent destination light at handoff, never while waiting',()=>{
+ const draws=[.5,0];
+ const s=createFlight(null,{levelId:'pkx-sin',eventSeed:2,lightingRandom:()=>draws.shift()});
+ const a=s.airline,to=airportOf(a.destination),nav=arrivalNavigation(a.origin,a.destination);
+ startContinuousRoute(s,nav,to.unproject(nav.entry.x,nav.entry.z));
+ beforeAirlinePhysics(s,{checkpoint:saveCheckpoint,canEnterArrival:()=>false});
+ assert(a.waitingForArrival);
+ assert.equal(s.timeOfDay,'night');
+ beforeAirlinePhysics(s,{checkpoint:saveCheckpoint});
+ assert.equal(a.arrivalMode,'continuous');
+ assert.equal(s.timeOfDay,'day');
+ assert.equal(restoreCheckpoint(s).timeOfDay,'day');
+});

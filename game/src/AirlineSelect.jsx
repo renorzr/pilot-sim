@@ -18,9 +18,9 @@ const storage=()=>{try{return globalThis.localStorage;}catch{return null;}};
 export function AirlineSelect({progress,selectedId,initialAircraftModel,onChoose,airports=AIRPORTS}){
  const [randomEvents,setRandomEvents]=useState(true);
  const [practiceNight,setPracticeNight]=useState(false),[routeNight,setRouteNight]=useState(false);
- const lighting=(scope,night,change)=><div className="lighting-choice" role="group" aria-label={scope==='route'?'航班时段':'练习时段'}>
-  <span>{scope==='route'?'航班时段':'练习时段'}</span>
-  {[false,true].map(value=><button key={String(value)} data-menu-focus data-lighting={scope} aria-pressed={night===value} onClick={()=>change(value)}>{value?'夜间':'日间'}</button>)}
+ const lighting=(scope,night,change,random=false)=><div className="lighting-choice" role="group" aria-label={scope==='route'?'航班时段':'练习时段'}>
+  <span>{random?'时段随机':scope==='route'?'航班时段':'练习时段'}</span>
+  {[false,true].map(value=><button key={String(value)} data-menu-focus data-lighting={scope} disabled={random} aria-pressed={!random&&night===value} onClick={()=>change(value)}>{value?'夜间':'日间'}</button>)}
  </div>;
  const [runways,setRunways]=useState(()=>readRunwayChoices(storage()));
  const selectedRunway=ap=>runwayOptions(ap.id).some(r=>r.id===runways[ap.id])?runways[ap.id]:ap.runway.id;
@@ -75,7 +75,7 @@ export function AirlineSelect({progress,selectedId,initialAircraftModel,onChoose
       {!suitable(airport,true)&&<p className="airline-aircraft-unavailable">{suitability(airport,true).reason}</p>}
      </>:<p className="airport-pick-hint">选择具体机场后，可安排航班或进入机场练习。</p>}
     </aside>
-    {route&&a.scenery?.fixedNight&&b.scenery?.fixedNight&&lighting('route',routeNight,setRouteNight)}
+    {route&&a.scenery?.fixedNight&&b.scenery?.fixedNight&&lighting('route',routeNight,setRouteNight,randomEvents)}
     <div className="map-source-caption"><span><i className="origin-dot"/>始发</span><span><i className="destination-dot"/>目的地</span><small>Natural Earth</small></div>
    </div>
    <div className="map-route-tray" aria-label="当前航线">

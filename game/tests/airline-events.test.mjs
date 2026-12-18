@@ -434,3 +434,13 @@ test('runway excursion cannot settle a diversion as safe',()=>{
  s.touchdown={time:0};s.airborne=false;s.landed=true;s.x=80;s.z=-120;s.airData.groundSpeed=.2;
  emergencyLanding(s);assert.equal(s.result.success,false);
 });
+
+test('time of day never consumes an event draw or changes hits, choices or counts',()=>{
+ for(const levelId of ['sha-pvg','pkx-sin'])for(const seed of [0,2,3,8,73,1181]){
+  const a=route(seed,{levelId,lightingRandom:()=>0});
+  const b=route(seed,{levelId,lightingRandom:()=>.5});
+  assert.notEqual(a.timeOfDay,b.timeOfDay);
+  assert.deepEqual(a.airline.eventPlan,b.airline.eventPlan);
+  assert.deepEqual(a.airline.eventPlan,planAirlineEvents(a,{eventSeed:seed}));
+ }
+});

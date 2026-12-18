@@ -5,6 +5,7 @@ import {drawLevels,candidates,eventInstruction,planAirlineEvents,advanceAirlineE
 import {sampleWeather} from '../src/sim/weather.js';
 import {FlightRecording} from '../src/replay/flight-recording.js';
 import {t} from '../src/i18n/index.js';
+import {flySelectedAircraft} from './helpers/selected-aircraft-pilot.mjs';
 import {pilotInput} from './pilot.mjs';
 
 import {eventCatalog,eventHint} from '../src/missions/event-catalog.js';
@@ -26,9 +27,11 @@ function fly(s,done,max=1500){
 }
 
 test('independent thresholds, disabled switch, isolated missions and engine layouts',()=>{
- for(const offset of [-1e-9,0,1e-9]){
-  const rolls=[.65,.20,.05].map(x=>x+offset);
-  assert.deepEqual(drawLevels(()=>rolls.shift()),Array(3).fill(offset<0));
+ const offsets=[-Number.EPSILON,0,Number.EPSILON];
+ for(const second of offsets)for(const third of offsets){
+  const rolls=[1-Number.EPSILON/2,.4+second,.2+third];
+  assert.deepEqual(drawLevels(()=>rolls.shift()),[true,second<0,third<0]);
+  assert.equal(rolls.length,0);
  }
  const off=route(1181,{randomEvents:false}),on=route(1181);
  assert(!off.airline.eventPlan.enabled);assert.equal(events(off).length,0);
@@ -41,17 +44,18 @@ test('independent thresholds, disabled switch, isolated missions and engine layo
  }
 });
 
+const engineEvent=s=>events(s).find(e=>e.level===3);
 test('single engine failure survives checkpoint and rewind without a second draw',()=>{
- const s=route(266);
+ const s=route(131);
  fly(s,s=>s.airborne&&radioAltitude(s)>300);
  saveCheckpoint(s,'climb');
- const hit=s=>events(s)[0].status==='active';
+ const hit=s=>engineEvent(s).status==='active';
  fly(s,hit,60);
- const e=events(s)[0],before=restoreCheckpoint(s);
- assert.equal(events(before)[0].status,'pending');
+ const e=engineEvent(s),before=restoreCheckpoint(s);
+ assert.equal(engineEvent(before).status,'pending');
  fly(before,hit,60);
- assert.equal(events(before)[0].id,e.id);
- assert.equal(events(before)[0].firedAt,e.firedAt);
+ assert.equal(engineEvent(before).id,e.id);
+ assert.equal(engineEvent(before).firedAt,e.firedAt);
  assert.equal(s.engines[e.engine].thrustN,0);
  assert(s.alerts.items.some(v=>v.eventId===e.id));
  assert.match(t(eventInstruction(s),'en'),/Engine failure/);
@@ -60,8 +64,8 @@ test('single engine failure survives checkpoint and rewind without a second draw
  const after=restoreCheckpoint(s);
  advanceFlight(after,{},.02);
  assert.equal(after.engines[e.engine].status,'failed');
- assert.equal(events(after)[0].acknowledgedAt,e.firedAt);
- assert.equal(events(after)[0].firedAt,e.firedAt);
+ assert.equal(engineEvent(after).acknowledgedAt,e.firedAt);
+ assert.equal(engineEvent(after).firedAt,e.firedAt);
 });
 
 test('gust and alert seeking follows recorded time, including expiration',()=>{
@@ -102,45 +106,84 @@ test('route plan compatibility: legacy replay seeks without generating a plan or
  }
 });
 
+for(const [seed,phase] of [[24,'climb'],[31,'approach']])test('continuous LGA–JFK: level 1 gust during '+phase,t=>{
+ const s=route(seed,{levelId:'lga-jfk',aircraft:{model:'a319'}});
+ const [planned]=events(s);
+ assert.equal(planned.level,1);
+ assert.equal(planned.type,'gust');
+ let observed=false;
+ flySelectedAircraft(s,{skip:false,taxiSkip:false,onStep(f){
+  const e=events(f)[0];
+  if(observed||e.firedAt==null||f.time<e.firedAt+1)return;
+  assert.equal(f.airline.phase,phase);
+  assert.equal(e.id,planned.id);
+  assert(f.alerts.items.some(a=>a.eventId===e.id&&a.label===eventCatalog.gust.label));
+  assert.equal(f.weather.routeCells[e.id].start,e.firedAt);
+  assert.notEqual(sampleWeather(f.weather,f,f.time).wind.x,sampleWeather({...f.weather,routeCells:null},f,f.time).wind.x);
+  observed=true;
+ }});
+ assert(observed);
+ assert.equal(events(s)[0].status,'passed');
+ assert(s.result?.levelCleared,s.result?.title);
+ assert.equal(s.airline.arrivalMode,'continuous');
+ assert.equal(s.airline.phase,'complete');
+ assert(s.touchdown&&s.landed&&s.airportId===s.airline.destination);
+ t.diagnostic(JSON.stringify({seed,phase,firedAt:events(s)[0].firedAt,completedAt:s.time}));
+});
+
 // Reuse real route windows for population testing. Include manual AP-off
-// flights, pending conflicts and every enabled seed, even empty plans.
+// flights, pending conflicts and every enabled seed, including all level combinations.
 test('100k seeded flights: independent hits, conditional uniformity, caps and actual activations',t=>{
  const normal=route(0,{randomEvents:false}),windows=[];
  for(const condition of [s=>s.airborne&&radioAltitude(s)>750,s=>s.mode==='landing'&&s.z<=13000,s=>s.mode==='landing'&&s.z<=3200,s=>s.z<=2000]){
   fly(normal,condition);
+  assert.equal(events(normal).length,0);
+  assert(!normal.alerts.items.some(a=>a.eventId));
   windows.push({height:radioAltitude(normal),phase:normal.airline.phase,time:normal.time,airborne:normal.airborne,
    mode:normal.mode,x:normal.x,z:normal.z,verticalSpeed:normal.verticalSpeed,gear:normal.gear,gearPosition:normal.gearPosition,
    flapPosition:normal.flapPosition,autoPilot:normal.autoPilot,autoThrust:normal.autoThrust,autoThrustActive:normal.autoThrustActive});
  }
- const s=route(0),total=100000,masks=Array(8).fill(0),counts=[{},{},{}],fallback={},conflict={};
- let hit=0,fired=0;
+ const s=route(0),total=100000,masks=Array(8).fill(0),pools=new Map();
+ let fired=0;
+ function count(pool,type){
+  const key=pool.join(',');
+  if(!pools.has(key))pools.set(key,new Map(pool.map(k=>[k,0])));
+  const counts=pools.get(key);
+  assert(counts.has(type),type+' outside '+key);
+  counts.set(type,counts.get(type)+1);
+ }
  for(let eventSeed=0;eventSeed<total;eventSeed++){
   const p=planAirlineEvents(s,{eventSeed}),list=p.events,mask=p.hits.reduce((m,v,i)=>m+(v<<i),0);
-  masks[mask]++;assert(list.length<=3&&new Set(list.map(e=>e.level)).size===list.length);
-  for(const [i,e] of list.entries()){
-   assert(candidates(s,e.level,list.slice(0,i)).includes(e.type));
-   if(!i){const map=counts[e.level-1];map[e.type]=(map[e.type]||0)+1;}
-   if(e.level===2&&list[0].type==='light')conflict[e.type]=(conflict[e.type]||0)+1;
-  }
+  masks[mask]++;
+  assert.equal(list[0]?.level,1);
+  assert.deepEqual(list.map(e=>e.level),[1,2,3].filter(level=>p.hits[level-1]));
+  for(const [i,e] of list.entries())count(candidates(s,e.level,list.slice(0,i)),e.type);
   const live={airline:{eventPlan:p},systems:{...s.systems},engines:s.engines.map(e=>({...e,status:'running'})),
    ground:{takeoffCleared:true},weather:{...s.weather},airData:s.airData,y:s.y,mission:{},landingConfig:s.landingConfig,vapp:s.vapp};
   for(const w of windows){
    Object.assign(live,w);live.airline.phase=w.phase;
    advanceAirlineEvents(live,w.height);
   }
-  hit+=Number(p.hits[0]);fired+=Number(list.some(e=>e.level===1&&e.firedAt!=null));
   const e=list[0];
-  if(e?.originalType==='apOff'&&e.phase==='approach'&&list.length===1)fallback[e.type]=(fallback[e.type]||0)+1;
+  if(e.firedAt!=null)fired++;
+  if(e.originalType==='apOff'&&e.phase==='approach'&&list.length===1){
+   count(candidates(s,1,[]).filter(k=>k!=='apOff'),e.type);
+  }
  }
- t.diagnostic(JSON.stringify({total,hit,fired,masks,counts,conflict,fallback}));
- assert(fired/total>=.60&&Math.abs(hit/total-.65)<.006);
+ t.diagnostic(JSON.stringify({total,fired,masks,pools:pools.size}));
+ assert.equal(fired,total);
+ // Bits 0, 1 and 2 represent levels 1, 2 and 3 respectively.
+ const expectedRates=[0,.48,0,.32,0,.12,0,.08];
  for(const [mask,n] of masks.entries()){
-  const expected=[.65,.20,.05].reduce((m,p,i)=>m*(mask&(1<<i)?p:1-p),total);
-  assert(Math.abs(n-expected)<4*Math.sqrt(expected));
+  const expected=total*expectedRates[mask];
+  if(!expected)assert.equal(n,0);
+  else assert(Math.abs(n-expected)<4*Math.sqrt(expected),'mask '+mask+': '+n);
  }
- for(const [i,map] of [...counts,conflict,fallback].entries()){
-  const values=Object.values(map),mean=values.reduce((a,b)=>a+b,0)/values.length;
-  assert.equal(values.length,[9,11,7,10,8][i]);assert(values.every(n=>Math.abs(n-mean)<4*Math.sqrt(mean)));
+ assert(pools.has(candidates(s,2,[{type:'light'}]).join(',')));
+ assert(pools.has(candidates(s,1,[]).filter(k=>k!=='apOff').join(',')));
+ for(const [key,map] of pools){
+  const values=[...map.values()],mean=values.reduce((a,b)=>a+b,0)/values.length;
+  assert(values.every(n=>Math.abs(n-mean)<4*Math.sqrt(mean)),key+' counts '+values);
  }
 });
 
@@ -328,14 +371,14 @@ test('a pending event survives a real circuit after the first final',()=>{
 });
 
 test('dual loss during an actual airline final ends only after runway contact and deceleration',()=>{
- const s=route(1378);
+ const s=route(949);
  fly(s,f=>!!f.result);
  assert.equal(s.result.disposition,'forced',s.result.title);
  assert(s.touchdown&&s.airData.groundSpeed<.6&&s.radio.fired['route-mayday']);
 });
 
 test('powered diversion and return follow live guidance to their actual runway and stop',()=>{
- const departure=route(608,{levelId:'jfk-pkx'});
+ const departure=route(4,{levelId:'jfk-pkx'});
  fly(departure,s=>radioAltitude(s)>=2700);
  assert.equal(emergencyOptions(departure).length,2);
  for(const {kind,airport} of emergencyOptions(departure)){
@@ -348,13 +391,13 @@ test('powered diversion and return follow live guidance to their actual runway a
 });
 
 test('disabled, missed and ended windows cannot fire and failed equipment only reselects within its level',()=>{
- const s=route(266);
+ const s=route(131);
  Object.assign(s,{airborne:true,verticalSpeed:5});s.airline.phase='climb';s.ground.takeoffCleared=true;
  s.engines.forEach(e=>e.status='running');s.engines[1].status='failed';
- const p=s.airline.eventPlan,id=events(s)[0].id;
- p.enabled=false;advanceAirlineEvents(s,700);assert.equal(events(s)[0].status,'pending');
+ const p=s.airline.eventPlan,id=engineEvent(s).id;
+ p.enabled=false;advanceAirlineEvents(s,700);assert.equal(engineEvent(s).status,'pending');
  p.enabled=true;advanceAirlineEvents(s,700);
- const e=events(s)[0];assert.equal(e.originalType,'engine');assert.equal(e.id,id);
+ const e=engineEvent(s);assert.equal(e.originalType,'engine');assert.equal(e.id,id);
  assert.equal(eventCatalog[e.type].level,3);assert(!['engine','bird','dual'].includes(e.type));
  const late=route(24);late.airline.phase='climb';advanceAirlineEvents(late,3101);
  assert.equal(events(late)[0].status,'missed');
@@ -363,7 +406,7 @@ test('disabled, missed and ended windows cannot fire and failed equipment only r
 });
 
 test('A380: loss of one of four engines leaves three, no false twin-engine distress',()=>{
- const s=route(266,{aircraft:{model:'a380'}});
+ const s=route(131,{aircraft:{model:'a380'}});
  s.airline.phase='climb';s.ground.takeoffCleared=true;s.airborne=true;s.verticalSpeed=5;
  s.engines.forEach(e=>e.status='running');
  const available=()=>s.engines.reduce((n,e)=>n+engineCapacity(s,e),0),before=available();

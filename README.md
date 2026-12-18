@@ -59,7 +59,7 @@ optional. Routes are simplified game procedures rather than operational charts.
 [Continuous flight and current scenery limitations](docs/CONTINUOUS-FLIGHT.md).
 
 Random events are on by default. Turn them off before the route briefing.
-Each flight independently draws up to one event per level (65%, 20%, 5%).
+Each flight draws one level 1 event (100%) and independently draws up to one event each at levels 2 (40%) and 3 (20%).
 Events can overlap during climb or final approach. Press C to acknowledge
 each alert. The procedure panel keeps active instructions visible. Level 1
 disconnects allow re-engagement. Level 2 failures require manual control.

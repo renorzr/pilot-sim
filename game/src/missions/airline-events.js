@@ -5,7 +5,7 @@ import {updateRouteWeather} from '../sim/weather.js';
 import {eventCatalog,eventHint} from './event-catalog.js';
 export {eventNames} from './event-catalog.js';
 
-const probabilities=[.65,.2,.05];
+const probabilities=[1,.4,.2];
 export const drawLevels=draw=>probabilities.map(p=>draw()<p);
 const pools=probabilities.map((_,i)=>Object.keys(eventCatalog).filter(k=>eventCatalog[k].level===i+1));
 const finalDistances={gear:18000,flaps:12700,dual:820,shear:3500,rain:4100,storm:5200,fog:4800,mist:4200,cloud:4600,strong:4700,cross:3600};

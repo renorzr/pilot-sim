@@ -1,3 +1,4 @@
+import '../../ops/lib/recorded-airports.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
@@ -137,10 +138,10 @@ test('preview replay seeks across approach installation, activation and archived
 });
 
 import {airportOf} from '../src/airports/registry.js';
-import {layoutIdentity} from '../src/airports/hongkong-layouts.js';
+import {layoutIdentity} from '../src/airports/layout-identity.js';
 
 test('seeking dated Hong Kong recordings resolves both visible and prefetched runway worlds',()=>{
- const ids=['hongkong@07L','hongkong-legacy-v2@07L','hongkong-2010-legacy-v1','hongkong-2010-v1','hongkong-legacy-v1@07L'];
+ const ids=['hongkong@07L','hongkong-legacy-v2@07L','hongkong-2010-legacy-v1','hongkong-2010-v1','hongkong-legacy-v1@07L','hongkong-legacy-v3@07L'];
  const recording=new FlightRecording(),f=sceneryFixture();
  for(const id of ids){
   const a=airportOf(id),airportId=a.recordedFrameId||id;
@@ -152,7 +153,7 @@ test('seeking dated Hong Kong recordings resolves both visible and prefetched ru
  const clips=recording.replaySegments().map(s=>({id:s.id,segment:s.id,airportId:s.airportId,start:0,end:5,duration:5,recordedDuration:5,time:2}));
  const replay={clips,recording,index:0,elapsed:0,fade:0};
  try{
-  for(const index of [0,1,2,3,4,3,1,0]){
+  for(const index of [0,1,2,3,4,5,3,1,0]){
    replay.index=index;replay.elapsed=index%2?4.8:.2;
    prepareReplayScenery(f.worlds,replay,false);
    for(const r of f.records)if(!r.disposed)r.ready();

@@ -1,14 +1,10 @@
-import {linkBuildings} from './hongkong-link.js';
-import layers from './data/hongkong-neighborhoods.json' with {type:'json'};
+import {linkBuildings} from './city-viaducts.js';
 import {airportOf,seaAt} from './registry.js';
 import {terrainHeight} from '../terrain/heightfield.js';
-import {hongkongArchitecture,hongkongAirbridge,architectureObstacle} from './hongkong-architecture.js';
+import {buildingParts,airbridgeParts,architectureObstacle} from './airport-architecture.js';
 import {sceneryFrame} from '../regions/scenery-frame.js';
-import bridgeRevisions from './data/hongkong-bridge-revisions.json' with {type:'json'};
 const cache=new Map();
-// Modern v3 extends v2 with the link road and port, outside the shared districts.
-const sharedLayoutId=({data:{layoutId}})=>layoutId==='vhhh/modern-v3'?'vhhh/modern-v2':layoutId;
-const neighborhoodLayer=airport=>layers[sharedLayoutId(airport)];
+const neighborhoodLayer=airport=>airport.data.structures?.neighborhood;
 export const neighborhoodHash=airport=>neighborhoodLayer(airport)?.sha256||'legacy';
 const layoutKey=a=>[a.id,a.data.manifestHash,neighborhoodHash(a)].join(':');
 
@@ -37,11 +33,11 @@ function transformBuilding(object,frame,dy){
  if(parts)result.obstacles=parts.map(p=>architectureObstacle(p,result));return result;
 }
 // All detail levels and contact/camera rays use these same closed footprints.
-export function hongkongBuildings(value){
- const airport=airportOf(value);if(airport.sceneryFamily!=='hongkong')return[];
+export function cityStructures(value){
+ const airport=airportOf(value);if(!airport.data?.structures)return[];
  const key=layoutKey(airport);if(cache.has(key))return cache.get(key);
- if(airport.terrainFrameId){const source=airportOf(airport.terrainFrameId);if(source.data.manifestHash!==airport.data.manifestHash)throw Error('Hong Kong building frame/layout mismatch');const frame=sceneryFrame(source,airport),dy=source.elevationM-airport.elevationM,result=hongkongBuildings(source).map(o=>transformBuilding(o,frame,dy));cache.set(key,result);return result;}
- const revisions=bridgeRevisions[sharedLayoutId(airport)];
+ if(airport.terrainFrameId){const source=airportOf(airport.terrainFrameId);if(source.data.manifestHash!==airport.data.manifestHash)throw Error('City building frame/layout mismatch');const frame=sceneryFrame(source,airport),dy=source.elevationM-airport.elevationM,result=cityStructures(source).map(o=>transformBuilding(o,frame,dy));cache.set(key,result);return result;}
+ const revisions=airport.data.structures.bridges;
  const ground=p=>terrainHeight(p.x,p.z,airport.id);
  const result=linkBuildings(airport);
  const additions=neighborhoodLayer(airport)?.features||[];
@@ -53,7 +49,7 @@ export function hongkongBuildings(value){
   const t=f.district?{building:'yes',height:f.height,name:f.name}:f.tags||{},terminal=['terminal','concourse'].includes(t.aeroway)||t.building==='terminal';
   if(t.aeroway==='jet_bridge'&&f.architecture){
    const p=airport.project(...f.geometry[0]),parent={id:f.id,name:'Airbridge '+revision.gate,kind:'building',terminal:false,baseY:terrainHeight(p.x,p.z,airport.id),heightSource:'visual-estimate',angle:0};
-   const parts=hongkongAirbridge(f,airport,parent.baseY,revision,ground),objects=parts.map(p=>architectureObstacle(p,parent));
+   const parts=airbridgeParts(f,airport,parent.baseY,revision,ground),objects=parts.map(p=>architectureObstacle(p,parent));
    if(objects.length){const minX=Math.min(...objects.map(o=>o.minX)),maxX=Math.max(...objects.map(o=>o.maxX)),minZ=Math.min(...objects.map(o=>o.minZ)),maxZ=Math.max(...objects.map(o=>o.maxZ));result.push({...parent,points:f.geometry.map(p=>airport.project(...p)),holes:[],parts,obstacles:objects,minX,maxX,minZ,maxZ,cx:(minX+maxX)/2,cz:(minZ+maxZ)/2,width:maxX-minX,depth:maxZ-minZ,topY:Math.max(...objects.map(o=>o.topY))});}continue;
   }
   if(!(terminal||t.building||t.aeroway==='hangar')||['construction','no'].includes(t.building)||t.building==='roof'&&!airport.data.link?.canopies.includes(Number(f.id.split('/')[1]))||f.geometry.length<4)continue;
@@ -71,7 +67,7 @@ export function hongkongBuildings(value){
    Object.assign(object,{district:f.district,style:f.style,levels:f.levels,baseY,topY,height:topY-baseY,
     relief:ground.high-ground.low,heightSource:f.estimate?(f.levels?'estimated-storeys':'visual-estimate'):'tagged'});
   }
-  object.parts=hongkongArchitecture(object,f,airport,revision,ground);
+  object.parts=buildingParts(object,f,airport,revision,ground);
   if(object.parts){object.obstacles=object.parts.map(p=>architectureObstacle(p,object));object.baseY=Math.min(...object.obstacles.map(o=>o.baseY));object.topY=Math.max(...object.obstacles.map(o=>o.topY));object.height=object.topY-object.baseY;object.minX=Math.min(...object.obstacles.map(o=>o.minX));object.maxX=Math.max(...object.obstacles.map(o=>o.maxX));object.minZ=Math.min(...object.obstacles.map(o=>o.minZ));object.maxZ=Math.max(...object.obstacles.map(o=>o.maxZ));}
   result.push(object);
  }
@@ -98,10 +94,10 @@ export function prepareRegionContacts(airport,objects){
   deactivate(){if(regions.get(key)===index)regions.delete(key);}
  };
 }
-export function* hongkongObstacleCandidates(value,a,b,margin=0,vertical=0){
- const airport=airportOf(value);if(airport.sceneryFamily!=='hongkong')return;
+export function* structureCandidates(value,a,b,margin=0,vertical=0){
+ const airport=airportOf(value);if(!airport.data?.structures)return;
  const key=layoutKey(airport);let cells=indexes.get(key);
- if(!cells){cells=spatialIndex(hongkongBuildings(airport));indexes.set(key,cells);}
+ if(!cells){cells=spatialIndex(cityStructures(airport));indexes.set(key,cells);}
  for(const index of [cells,regions.get(key)])if(index){
  const found=new Set();for(let x=Math.floor((Math.min(a.x,b.x)-margin)/cellSize);x<=Math.floor((Math.max(a.x,b.x)+margin)/cellSize);x++)for(let z=Math.floor((Math.min(a.z,b.z)-margin)/cellSize);z<=Math.floor((Math.max(a.z,b.z)+margin)/cellSize);z++)for(const object of index.get(x+':'+z)||[])if(!found.has(object)&&Math.max(a.y,b.y)+vertical>=object.baseY&&Math.min(a.y,b.y)-vertical<=object.topY){found.add(object);yield object;}
 }

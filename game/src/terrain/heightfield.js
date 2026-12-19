@@ -108,7 +108,7 @@ export function surfaceHeight(x,z,airport){
  const info=airportOf(airport),sample=outerSurface(x,z,info);
  if(sample)return sample.msl-info.elevationM;
  const level=terrainConfig(info).waterLevel;
- if((info.id==='lax'||info.sceneryFamily==='hongkong')&&seaAt(info,x,z))return level;
+ if((info.id==='lax'||info.scenery?.regionalWater)&&seaAt(info,x,z))return level;
  return Math.max(level,terrainHeight(x,z,info));
 }
 export const terrainRadioAltitude=s=>Math.max(0,(s.y-surfaceHeight(s.x,s.z,s)-(airportOf(s).event?0:runwayOf(s).ground)));

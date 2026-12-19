@@ -1,4 +1,4 @@
-import {hongkongMaterialColor} from './hongkong-architecture.js';
+import {structureColor} from './airport-architecture.js';
 import {cityCellStream} from './city-cell-stream.js';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -42,7 +42,7 @@ export function neighborhoodBlocks(objects,root,onChange,isCurrent,profile){
  const cells=new Map(),material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85});
  // Cached terminal models retain the source palette. Mark only the
  // glazing when assembling the shared mesh, without mutating cached arrays.
- const glazing=['curtain','skylight','glass'].map(key=>hongkongMaterialColor(key).map(Math.fround));
+ const glazing=['curtain','skylight','glass'].map(key=>structureColor(key).map(Math.fround));
  function terminalLighting(mat){
   if(!profile)return mat;
   const compile=mat.onBeforeCompile,key=mat.customProgramCacheKey();
@@ -108,7 +108,7 @@ export function neighborhoodBlocks(objects,root,onChange,isCurrent,profile){
   for(const c of cells.values())parts.push(compatible(c.near||c.far));
   const geometry=parts.length?mergeGeometries(parts):null;
   if(mesh)release(mesh);
-  mesh=geometry?add(geometry,nearMaterial||material,'hongkong-buildings/visible'):null;
+  mesh=geometry?add(geometry,nearMaterial||material,'city-buildings/visible'):null;
  }
  function setAirportMeshes(next){
   if(next.length===airportMeshes.length&&next.every((m,i)=>m===airportMeshes[i]))return;
@@ -129,7 +129,7 @@ export function neighborhoodBlocks(objects,root,onChange,isCurrent,profile){
   if(next.size===wanted.size&&[...next].every(c=>wanted.has(c)))return;
   wanted=next;ready=false;
   stream.schedule(async current=>{
-   const module=next.size?await import('./hongkong-near.js'):null;
+   const module=next.size?await import('./city-near.js'):null;
    if(!current())return;
    for(const c of sorted)if(c.near&&!next.has(c)){
     c.near.dispose();c.near=null;

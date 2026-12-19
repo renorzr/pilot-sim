@@ -44,6 +44,7 @@ export const generators = [
 export const testFiles = [
   {"file":"game/tests/hongkong-scenery.test.mjs","domain":"scenery"},
   {"file":"game/tests/region-terrain.test.mjs","domain":"scenery"},
+  {"file":"game/tests/modern-airport-architecture.test.mjs","domain":"scenery"},
   {"file":"game/tests/hongkong-layouts.test.mjs","domain":"scenery"},
   {"file":"game/tests/hongkong-flight.test.mjs","domain":"flight"},
   {"file":"game/tests/a330-cockpit-geometry.test.mjs","domain":"aircraft"},
@@ -506,8 +507,8 @@ export function tasksFor({checkDomains,files=testFiles.map(t=>t.file),build=fals
  return tasks;
 }
 export const generatorOutputs={
- 'ops/build-hongkong-ground.mjs':['game/src/airports/data/hongkong-ground.json'],
- 'ops/compile-hongkong-layouts.mjs':['game/src/airports/data/hongkong-2010-v1.json','game/src/airports/data/hongkong-modern-v1.json','game/src/airports/data/hongkong-2010-v2.json','game/src/airports/data/hongkong-modern-v2.json','game/src/airports/data/hongkong-modern-v3.json','public/assets/cities/hongkong','public/assets/hongkong-radio'],
+ 'ops/build-hongkong-ground.mjs':['game/src/airports/data/runway-ground.json'],
+ 'ops/compile-hongkong-layouts.mjs':['game/src/airports/data/hongkong.json','game/src/replay/recorded-airports.json','public/assets/cities/hongkong','public/assets/hongkong-radio'],
  'ops/build-nyc-region-metadata.mjs':['public/assets/cities/new-york/imagery-v1.json'],
  'ops/build-cockpit-fcu-frame.mjs':['public/assets/cockpit-frame-fcu.svg'],
  'ops/build-lax-city-layout.mjs':['game/src/airports/data/lax-city-physics.json'],

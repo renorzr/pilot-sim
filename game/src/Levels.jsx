@@ -52,7 +52,7 @@ export function LevelSelect({firstMenu,languageSwitch,progress,historyProgress={
   <footer className="levels-footer"><span>所有关卡均可体验 · 阶段重试适合练习，整关完成后记录成绩</span><span>进度保存在当前浏览器</span></footer>
 
   </>}
- {stage==='airline'&&<p className="map-attribution">© OpenStreetMap contributors / ODbL · OurAirports · Mapzen / USGS · Natural Earth · {AIRPORTS.map((ap,i)=><span key={ap.id}>{i>0?' · ':''}<a href={siteUrl(ap.sceneryFamily==='hongkong'?`assets/cities/hongkong/modern-v1/airport.json`:`assets/maps/${ap.id}-source.json`)} target="_blank" rel="noreferrer">{ap.shortName}</a></span>)}</p>}
+ {stage==='airline'&&<p className="map-attribution">© OpenStreetMap contributors / ODbL · OurAirports · Mapzen / USGS · Natural Earth · {AIRPORTS.map((ap,i)=><span key={ap.id}>{i>0?' · ':''}<a href={siteUrl(ap.data.manifestPath?ap.data.manifestPath.replace('manifest.json','airport.json'):`assets/maps/${ap.id}-source.json`)} target="_blank" rel="noreferrer">{ap.shortName}</a></span>)}</p>}
  </section></div>;
 }
 export function LevelResult({state:s,onRetry,onRestart,onNext,onMenu,onClose,onPractice,cx780Caption}){

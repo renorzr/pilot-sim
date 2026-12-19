@@ -86,7 +86,7 @@ export function* poses(points){
 // and any lateral offsets, before admitting an exit to the runtime pack.
 export function clearanceFor(airport,stand,handoff){
  const surface=pavement(airport,handoff);
- const checks=AIRLINE_AIRCRAFT.filter(({model})=>airportSupportsAircraft(airport.id,model))
+ const checks=AIRLINE_AIRCRAFT.filter(({model})=>airportSupportsAircraft(airport.id,model,stand.maxSpanM?stand.ref:undefined))
   .map(({model})=>({model,off:wheelCheck(surface,model)}));
  return exit=>{
   const base={airportId:airport.id,stand,exits:[exit]};

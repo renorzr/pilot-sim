@@ -1,3 +1,4 @@
+import '../../ops/lib/recorded-airports.mjs';
 import {CX780_APPEARANCE} from '../src/history/cx780/runtime.js';
 import{geometryGroundContact,wheelSupportHeight,bodyGroundContact}from'../src/aircraft/ground-contact.js';
 import{probePosition}from'../src/sim/water-contact.js';

@@ -7,4 +7,4 @@ export {buildLaxScenery as lax} from './lax-scene.js';
 export {buildXiaoshanScenery as xiaoshan} from './xiaoshan-scene.js';
 export {buildChangiScenery as changi} from './changi-scene.js';
 export {buildDaxingScenery as daxing} from './daxing-scene.js';
-export const hongkong=({features})=>({excludeFeatureIds:features.filter(f=>f.tags.building||['terminal','concourse','hangar'].includes(f.tags.aeroway)).map(f=>f.id)});
+export const structures=({features})=>({excludeFeatureIds:features.filter(f=>f.tags.building||['terminal','concourse','hangar'].includes(f.tags.aeroway)).map(f=>f.id)});

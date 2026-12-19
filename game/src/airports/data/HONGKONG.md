@@ -4,14 +4,46 @@ The ordinary airport is `hongkong`, with one HKG city marker in the route planne
 and 07R as the default runway. Cathay 780 uses the historical `hongkong-2010-v1`
 airport ID, which selects the `vhhh/2010-v2` layout and historical runway 07L.
 
+## Ordinary airport · revision 4
+
+The ordinary layout is `vhhh/modern-v4`. Its complete inputs are locked in
+`ops/assets/airports/hkg/source-lock.json`. Run from the repository root:
+
+```sh
+node ops/compile-airport.mjs hkg
+PILOT_RUNWAY_AIRPORT=hongkong node ops/build-runway-ground.mjs
+```
+
+The airfield table is the modern CAD transcription. Movement, structures and
+coast are the complete modern feature records separated from the archived
+authoring edits. The final coastline contains the island rings directly. The
+link survey carries vertex elevations and four grade rectangles in metres.
+The immutable SRTM DEM, Landsat mosaic, clipped mesh and district cells are
+reused by digest. Their bytes and the canonical displaced 07R origin remain
+unchanged. There is no baseline expansion or patch execution in this build.
+
+The parking extract uses Geofabrik Hong Kong 2026-12-18, ODbL, © OpenStreetMap
+contributors. Each record preserves the source way ID, ref, tags and WGS84
+nodes. The stop faces the terminal. N24 matches the previous three nodes and
+remains the player gate for A319, A320 and A330-342. N26, N28, N30, N32, N34
+and N36 are limited to 36 m span for simulation. Their routes are available
+through `parkingOptions` and `parkingRoutes` without loading extra paths at
+startup. N34 follows its curved lead. Its 07L and 25R arrivals cannot meet
+the minimum turn radius and are excluded. These limits are simulator checks,
+not published stand assignments.
+
 ## City renderer and recording compatibility
 
-The registry binds each of the five retained layouts to its own `citySource`.
-`loadMappedCity` owns preparation, activation and release. Its Hong Kong
-adapter reads the packed terrain in the edition's default runway frame,
-then projects it into the selected flight frame. Buildings, the regional
-obstacle index and the camera use that flight frame directly. Only modern
-v3 enables the regional supplement. Prefetch leaves the index inactive.
+The surveyed mesh, optional regional stream and architectural components use
+`loadMappedCity`, including its cancellation, activation and disposal rules.
+Regional coordinates use the origin in the data. Solid parts supply both the
+visible mesh and contact planes. Ordinary Hong Kong supports day and night.
+
+Five archived editions are pinned by the recording catalogue. The event
+requests its edition before flight creation. For a retained recording, await
+`prepareRecording` before decoding frames. Each distinct layout is loaded
+once and its digest checked before registration. The original airport and
+runway frame remain valid aliases only for the matching edition.
 
 The manifest, semantic digest and source frame identify shared terrain
 and imagery. Old compressed bytes must still match the pinned length and
@@ -19,15 +51,14 @@ SHA-256. Prepared geometry additionally depends on the selected runway
 origin, bearing, airport elevation, neighbourhood and architecture version.
 Model format 4 validates the tile identity and array digest on restore.
 Recordings resolve their layout before selecting a world, including modern
-v1/v2 and 2010 v1 under the original airport IDs.
+v1/v2/v3 and 2010 v1 under the original airport IDs.
 
 Airport lamps and district windows use the shared lighting profile and
-the edition's runway and water data. The gameplay time-of-day selector
-remains disabled for Hong Kong.
+the edition's runway and water data. Historical events retain their fixed lighting.
 
 ## Sources and precision
 
-The immutable authoring inputs and their SHA-256 identities are in
+The archived authoring inputs and their SHA-256 identities are in
 `ops/assets/hongkong/source-lock.json`. `source-items.json` preserves the two
 selected public STAC records, without signed URLs or credentials.
 
@@ -77,16 +108,14 @@ certified instrument procedure. Ordinary airline departures use explicitly
 labelled simulator vectors after a 5000 ft MSL climb, with intermediate turns
 no larger than 40°, rather than claiming a published SID.
 
-## Maintenance and release format
+## Archived authoring formats
 
 - `layouts/base-2010-v1.json` is the immutable full semantic baseline.
 - `layouts/modern-v1.patch.json` explicitly adds/replaces/removes stable IDs and
   binds the exact baseline hash. It changes navigation, shore, imagery, ground
   network and buildings as well as runways. No array-index patches.
-- `compile-hongkong-layouts.mjs` expands both independently and rejects wrong
-  baselines, missing targets, duplicate IDs and dangling runway/navigation/ground
-  references. It emits complete JSON and resource manifests with compiler,
-  source, patch, semantic and manifest hashes. Identical inputs reproduce bytes.
+- `archived-layouts.mjs` retains the original authoring checks for v1.
+  Release staging verifies the frozen layouts and ground packages directly.
 - Small, immutable derivatives live in `ops/assets/hongkong/resources/` and are
   staged to `public/assets/cities/hongkong/{2010-v1,modern-v1,shared}/` during
   ordinary offline builds. They are part of Backend's static artifact; no OSS
@@ -128,8 +157,8 @@ Normal checkout/build needs Node and the usual pinned assets, no Python/network:
 
 ```sh
 node ops/compile-hongkong-layouts.mjs
+node ops/build-hongkong-ground.mjs
 node ops/check-hongkong-data.mjs
-node ops/build-hongkong-ground.mjs --check
 npm --prefix game run test:hongkong
 npm --prefix game run test:flight
 npm --prefix game run build
@@ -144,10 +173,8 @@ in that batch under `hongkong/sources`. `fetch-hongkong-data.py` acquires the pu
 survey notes, refusing to overwrite changed baseline bytes without the explicit
 `--new-baseline` authoring flag. `--update-modern` changes the modern patch/source lock while retaining the immutable historical baseline. It is **not** a way to move an existing version
 in a release: substantive baseline changes require a new ID and revalidation.
-Compile once with `--bootstrap`, then run `build-hongkong-ground.mjs` and
-`PILOT_HK_PYTHON=<python> node ops/build-hongkong-terrain.mjs`; compile again
-without bootstrap to include the final terrain identities. `--bootstrap` is
-not a releasable manifest and is never used by normal tests/builds.
+This describes the original authoring process. Changes to the ordinary
+airport now require a new survey lock and edition.
 
 `ops/check-hongkong-ui.mjs` uses the real menu and keyboard/pointer input, records
 layout requests, progress, cache recovery and GPU statistics in its QA batch.
@@ -354,7 +381,7 @@ node ops/check-hongkong-ui.mjs "$url" --cx780
 
 ## Modern v3 — Hong Kong Link Road and Hong Kong Port
 
-New ordinary flights select `vhhh/modern-v3`. CX780 remains on `vhhh/2010-v2`
+Archive recordings may select `vhhh/modern-v3`. CX780 remains on `vhhh/2010-v2`
 and historical 07L. Recordings tagged with modern v2 use `hongkong-legacy-v2`
 and its own ground routes. No modern scenery supplement is applied to 2010.
 
@@ -383,10 +410,7 @@ and its own ground routes. No modern scenery supplement is applied to 2010.
 
 Run `python ops/extract-hongkong-link.py PATH_TO_PINNED_PBF` with osmium 4.4.0
 to reproduce the supplement. The compiler checks the parent semantic hash and
-supplement SHA-256 in `source-lock.json.revisions.v3`. To regenerate the v3 mesh
-use `node ops/compile-hongkong-layouts.mjs --bootstrap`, then
-`node ops/qa/run.mjs run -- node ops/build-hongkong-terrain.mjs --modern-only`,
-then compile without bootstrap and run `node ops/build-hongkong-ground.mjs`.
+supplement SHA-256 in `source-lock.json.revisions.v3`. The published v3 mesh and manifest are frozen for recordings.
 The public v3 airport.json includes the derived roads and controls.
 
 Use the seven link views or the two 07R camera passes in hongkong-review.html.
@@ -497,7 +521,7 @@ The call budget alone does not establish smooth hardware performance.
 
 ### Modern apron acceptance (architecture 2.6.0)
 
-Only modern v3 opts into the apron pass. T1 and its fork remain a single
+Modern v3 and v4 opt into the apron pass. T1 and its fork remain a single
 `way/772085062` shell. The north satellite is `way/155502514`. The baseline
 has 9,601 and 679 convex parts respectively in the 07R frame. Door coordinates
 and posts come from the retained modern-v2 bridge revisions. Sky Bridge
@@ -596,7 +620,7 @@ npm --prefix game run build
 Stop the two local processes after capture. The generator accepts completed
 `hongkong/gallery` batches in this checkout. Bridge, link and neighborhood
 runs use separate directories. The shared view list in
-`hongkong-review-views.js` includes the modern v3 and 2010 v2 pairs, terrain
+`hongkong-review-views.js` includes the modern v4 and 2010 v2 pairs, terrain
 diagnostics and two v1 terminal comparisons. The CDP viewport is 1280 × 960
 at scale 1. The loader settles building tiles and nearby detail before capture.
 
@@ -619,7 +643,8 @@ The standalone check also runs before Vite in the normal build.
 The region overlays the frozen modern v3 layout. Its own manifest in
 `hongkong-region.json` binds it to the v3 semantic hash. Existing save IDs,
 runway frames and imagery hashes are unchanged. The region is never selected
-for CX780, v1, or v2. A v3 recording uses current scenery when replayed.
+for CX780, v1, or v2. A v3 recording loads its pinned archive. Revision 4 independently locks
+the same cell data in `ops/assets/airports/hkg/region.json`.
 
 Rebuild with `python ops/build-hongkong-region.py path/to/hong-kong.osm.pbf`
 (osmium and Shapely 2), then `node ops/compile-hongkong-layouts.mjs`.

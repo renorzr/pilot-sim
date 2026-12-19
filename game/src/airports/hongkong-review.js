@@ -1,17 +1,18 @@
 import {createRegionWorld} from '../terrain/region-world.js';
 import {siteUrl} from '../urls.js';
 import {views,apronViews} from './hongkong-review-views.js';
-import {HONGKONG_ARCHITECTURE_VERSION} from './hongkong-architecture.js';
+import {ARCHITECTURE_VERSION} from './airport-architecture.js';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {PUDONG,HONGQIAO,HONGKONG,HONGKONG_2010,HONGKONG_LEGACY,HONGKONG_2010_LEGACY} from './registry.js';
+import {PUDONG,HONGQIAO,HONGKONG} from './registry.js';
 import {buildRealAirportWorld} from './real-airport-world.js';
 import {departureOf} from '../missions/ground.js';
 const host=document.querySelector('#view'),status=document.querySelector('#status'),era=document.querySelector('#era'),shot=document.querySelector('#shot'),mode=document.querySelector('#mode');
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setClearColor('#9dbccc');host.appendChild(renderer.domElement);
 const camera=new THREE.PerspectiveCamera(42,1,.5,30000),controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=false;
-const editions={pudong:PUDONG,hongqiao:HONGQIAO,baseline:HONGKONG,modern:HONGKONG,'2010':HONGKONG_2010,'modern-v1':HONGKONG_LEGACY,'2010-v1':HONGKONG_2010_LEGACY};
+const editions={pudong:PUDONG,hongqiao:HONGQIAO,baseline:HONGKONG,modern:HONGKONG};
+const recorded={'2010':'hongkong-2010-v1','modern-v1':'hongkong-legacy-v1','2010-v1':'hongkong-2010-legacy-v1'};
 // WGS84 lon/lat and AMSL metres, independent of each runway tangent frame.
 const references={
  pudong:[[121.815,31.17,505],[121.802,31.164,15]],
@@ -106,8 +107,16 @@ async function load(){
  shot.hidden=shanghai;
  document.querySelector('#shotLabel').textContent=shanghai?'机场边缘 · 505 m':'视点';
  for(const control of [shot,...document.querySelectorAll('#inbound,#outbound')])control.disabled=shanghai;
- const id=++generation;report={ready:false,edition:era.value};document.body.dataset.ready='false';disposeScene();const airport=editions[era.value];scene=new THREE.Scene();scene.background=new THREE.Color('#9dbccc');scene.add(new THREE.HemisphereLight('#e4f1fa','#69725d',2.1));const sun=new THREE.DirectionalLight('#fff0d7',2.8);sun.position.set(-3000,5000,1500);scene.add(sun);setShot();
+ const id=++generation;report={ready:false,edition:era.value};document.body.dataset.ready='false';disposeScene();
  try{
+ if(!editions[era.value]){
+  const key=era.value;
+  const {prepareRecordedAirport}=await import('../replay/recorded-airports.js');
+  if(id!==generation)return;
+  editions[key]=await prepareRecordedAirport(recorded[key]);
+  if(id!==generation)return;
+ }
+ const airport=editions[era.value];scene=new THREE.Scene();scene.background=new THREE.Color('#9dbccc');scene.add(new THREE.HemisphereLight('#e4f1fa','#69725d',2.1));const sun=new THREE.DirectionalLight('#fff0d7',2.8);sun.position.set(-3000,5000,1500);scene.add(sun);setShot();
   const built=buildRealAirportWorld({scene,airport,asphalt:null,grass:null,mat:(color,extra={})=>new THREE.MeshStandardMaterial({color,roughness:.88,...extra}),departurePlan:departureOf(airport.id)});terrain=built.terrain;originalMaterial=terrain.material;batchGround();regional=createRegionWorld(scene,airport,built.water);
   const loader=await airport.scenery.cityLoader();
   if(id!==generation)return;
@@ -135,7 +144,7 @@ window.__hongkongReviewSettled=async()=>{
  draw();
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
 };
-window.__hongkongReview=()=>({...report,sceneFingerprint:__HK_SCENE_FINGERPRINT__,architectureGenerator:HONGKONG_ARCHITECTURE_VERSION,pass:pass?.name,sceneStats:active?.stats(),shot:shot.value,mode:mode.value,camera:{position:camera.position.toArray(),target:controls.target.toArray(),fov:camera.fov,near:camera.near,aspect:camera.aspect,far:camera.far},calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,resources:performance.getEntriesByType('resource').map(r=>({name:r.name,bytes:r.encodedBodySize,duration:r.duration}))});
+window.__hongkongReview=()=>({...report,sceneFingerprint:__HK_SCENE_FINGERPRINT__,architectureGenerator:ARCHITECTURE_VERSION,pass:pass?.name,sceneStats:active?.stats(),shot:shot.value,mode:mode.value,camera:{position:camera.position.toArray(),target:controls.target.toArray(),fov:camera.fov,near:camera.near,aspect:camera.aspect,far:camera.far},calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,resources:performance.getEntriesByType('resource').map(r=>({name:r.name,bytes:r.encodedBodySize,duration:r.duration}))});
 // Read-only pixel rays identify actual scenery behind a visual defect. CSS
 // coordinates are relative to the canvas, with no camera or scene mutation.
 window.__hongkongReviewRay=(x,y)=>{const bounds=renderer.domElement.getBoundingClientRect(),ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(x/bounds.width*2-1,1-y/bounds.height*2),camera);return ray.intersectObjects(scene.children,true).slice(0,8).map(hit=>({name:hit.object.name,parent:hit.object.parent?.name,distance:hit.distance,point:hit.point.toArray(),normal:hit.face?.normal.toArray(),materialColor:hit.object.material?.color?.getHexString(),map:!!hit.object.material?.map}));};

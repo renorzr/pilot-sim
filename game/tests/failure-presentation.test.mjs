@@ -1,3 +1,4 @@
+import '../../ops/lib/recorded-airports.mjs';
 import test from'node:test';import assert from'node:assert/strict';
 import{createFlight}from'../src/flight.js';
 import{failureKind,preloadFailureAudio,createFailurePrelude,advanceFailurePrelude,finishFailurePrelude,pauseFailurePrelude,failureStatus,switchFailureLanguage}from'../src/failure/presentation.js';

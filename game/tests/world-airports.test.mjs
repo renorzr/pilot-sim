@@ -1,3 +1,4 @@
+import '../../ops/lib/recorded-airports.mjs';
 import{canvasDocument}from'./canvas-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -61,7 +62,7 @@ for(const[id,probes]of Object.entries({
 test('scenery loaders and airport models follow the recorded frame across runway variants and events',async()=>{
  const models=await import('../src/airports/airport-models.js');
  const {runwayOptions}=await import('../src/airports/registry.js');
- const {layoutIdentity}=await import('../src/airports/hongkong-layouts.js');
+ const {layoutIdentity}=await import('../src/airports/layout-identity.js');
  const loaders={daxing:'Daxing',xiaoshan:'Xiaoshan',changi:'Changi',kansai:'Kansai',lax:'Lax',jfk:'Jfk',lga:'Jfk',shuangliu:'Shuangliu',hongqiao:'Shanghai',pudong:'Shanghai',hongkong:'Mapped'};
  for(const {id,scenery} of AIRPORTS){
   assert.equal((await scenery.cityLoader()).name,'load'+loaders[id]+'City');

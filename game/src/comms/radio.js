@@ -1,8 +1,7 @@
+import {selectedRunway,localScripts,scripts} from './runway-radio.js';
 import routeSignals from './route-signals.json' with {type:'json'};
 import {cx780Clip,cx780ClipUrl} from '../history/cx780/media.js';
-import hongkongRadio from './hongkong-radio.json' with {type:'json'};
 import {af447Clip,af447ClipUrl} from '../history/af447/media.js';
-import runwayRadio from './runway-catalogue.json' with {type:'json'};
 import {airportBaseId,airportOf} from '../airports/registry.js';
 import {sichuanClip,sichuanClipUrl}from'../history/sichuan/media.js';
 import {qf32Clip,qf32ClipUrl}from'../history/qf32/media.js';
@@ -29,8 +28,11 @@ const signalClip=(id,language,voice)=>routeSignals[language==='en'?'en':voice]?.
 const dialogue=(s,key)=>{
  const call=routeCalls[key];
  if(call)return {lines:[['pilot',call.signal+'. 塔台，云际三二零。'],script[call.reply][1]],clips:[key,call.reply+'-1']};
- const airport=airportOf(s),runway=airport.runway.id.replace(/^(\d)([LRC]?)$/,'0$1$2'),dynamic=(airport.baseAirportId||airport.sceneryFamily==='hongkong')&&!s.historical&&!s.qf32&&!s.sichuan?(runwayRadio.scripts[runway]||hongkongRadio.scripts[runway]):null;if(dynamic?.zh[key])return{lines:dynamic.zh[key],prefix:`rwy-${runway.toLowerCase()}-`};
- if(airport.sceneryFamily==='hongkong'&&key==='preparation')return{lines:hongkongRadio.preparation.zh.preparation,prefix:'hongkong-'};
+ const airport=airportOf(s),runway=selectedRunway(airport);
+ const dynamic=!s.historical&&!s.qf32&&!s.sichuan&&!s.cx780&&scripts[runway];
+ if(dynamic?.zh[key])return{lines:dynamic.zh[key],prefix:`rwy-${runway.toLowerCase()}-`};
+ const local=localScripts[airport.radioGroup];
+ if(local?.zh[key])return{lines:local.zh[key],prefix:airport.radioGroup+'-'};
  if(s.airline&&RADIO_PACKS.airline.zh[key])return{lines:RADIO_PACKS.airline.zh[key],prefix:'airline-'};
  const pack=AIRPORT_RADIO[airportBaseId(s)];if(pack?.zh[key])return{lines:pack.zh[key],prefix:airportBaseId(s)+'-'};
  if(s.ground&&RADIO_PACKS.ground.zh[key])return{lines:RADIO_PACKS.ground.zh[key],prefix:'ground-'};

@@ -4,7 +4,7 @@ import {prepareCruiseCut} from './missions/arrival-state.js';
 import {approachDeviations,approachDeviationWarning,monitorApproach,ordinaryFinal,resetApproachMonitor} from './missions/approach-monitor.js';
 import {initializeApproachWeather,startApproachWeather} from './missions/approach-weather.js';
 import {CX780_ID,CX780_APPEARANCE,initializeCx780,advanceCx780,cx780Idle,cx780FlapLimit,cx780FlapTarget} from './history/cx780/runtime.js';
-import {layoutIdentity} from './airports/hongkong-layouts.js';
+import {layoutIdentity} from './airports/layout-identity.js';
 import {geometryGroundContact,wheelSupportHeight,bodyGroundContact} from './aircraft/ground-contact.js';
 import {initializeRunwayContact} from './sim/runway-contact.js';
 import {assessAf447} from './history/af447/assessment.js';

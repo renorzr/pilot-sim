@@ -1,15 +1,16 @@
+import {HONGKONG_2010} from '../../ops/lib/recorded-airports.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {gunzipSync} from 'node:zlib';import * as THREE from 'three';
-import {expandHongkong,hashBytes,jsonBytes} from '../../ops/compile-hongkong-layouts.mjs';
-import {AIRPORTS,HONGKONG,HONGKONG_2010,airportOf,airportRunwayId,runwayOptions,runwayOf,seaAt} from '../src/airports/registry.js';
+import {expandHongkong,hashBytes,jsonBytes} from '../../ops/archived-layouts.mjs';
+import {AIRPORTS,HONGKONG,airportOf,airportRunwayId,runwayOptions,runwayOf,seaAt} from '../src/airports/registry.js';
 import {runwayDisplayLength} from '../src/airports/runway-selection.js';
-import {layoutIdentity} from '../src/airports/hongkong-layouts.js';
-import {decodeHongkongTerrain} from '../src/airports/hongkong-terrain.js';
+import {layoutIdentity} from '../src/airports/layout-identity.js';
+import {decodeTerrainMesh} from '../src/airports/city-terrain-mesh.js';
 import {runwayStrips,runwaySurfaceAt} from '../src/terrain/runway-surface.js';
 import {GROUND_LAYERS} from '../src/airports/ground-layers.js';
 import {surfaceHeight,terrainHeight,vertexHeight,sweptContact} from '../src/terrain/heightfield.js';
-import {cityRay} from '../src/terrain/city-obstacles.js';import {hongkongBuildings} from '../src/airports/hongkong-buildings.js';
+import {cityRay} from '../src/terrain/city-obstacles.js';import {cityStructures} from '../src/airports/city-structures.js';
 import {loadCityManifest} from '../src/airports/city-cached-assets.js';import {cityCacheNamespaces} from '../src/airports/city-persistent-cache.js';
-import {loadHongkongCity,validateHongkongManifest,verifiedHongkongResource} from '../src/airports/hongkong-city-world.js';
+import {validateResourceManifest,verifiedCityResource} from '../src/airports/city-cached-assets.js';
 import {createFlight,restoreCheckpoint} from '../src/flight.js';import {FlightRecording} from '../src/replay/flight-recording.js';import {createDestinationPreview} from '../src/views/destination-preparation.js';
 const source=async path=>JSON.parse(await readFile(new URL('../../ops/assets/hongkong/'+path,import.meta.url),'utf8'));
 const manifest=async a=>JSON.parse(await readFile(new URL('../../public/'+a.data.manifestPath,import.meta.url),'utf8'));
@@ -53,18 +54,18 @@ test('all physical pavements support contact in either selected runway frame, in
  }
 });
 for(const airport of [HONGKONG,HONGKONG_2010])test(`${airport.data.layoutId}: clipped rendered land agrees with shared collision triangles, and every rendered obstacle has a contact footprint`,async()=>{
- const m=await manifest(airport),r=m.files.find(f=>f.kind==='terrain'),raw=gunzipSync(await readFile(new URL('../../public/'+r.path,import.meta.url))),g=new THREE.BufferGeometry(),decoded=decodeHongkongTerrain(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength),r);g.setAttribute('position',new THREE.BufferAttribute(decoded.positions,3));if(decoded.index)g.setIndex(new THREE.BufferAttribute(decoded.index,1));const mesh=new THREE.Mesh(g,new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));mesh.updateMatrixWorld();
+ const m=await manifest(airport),r=m.files.find(f=>f.kind==='terrain'),raw=gunzipSync(await readFile(new URL('../../public/'+r.path,import.meta.url))),g=new THREE.BufferGeometry(),decoded=decodeTerrainMesh(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength),r);g.setAttribute('position',new THREE.BufferAttribute(decoded.positions,3));if(decoded.index)g.setIndex(new THREE.BufferAttribute(decoded.index,1));const mesh=new THREE.Mesh(g,new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));mesh.updateMatrixWorld();
  try{for(const[lon,lat]of [[113.897,22.327],[113.943,22.313],[113.92,22.252],[113.90,22.281],[113.88,22.23],[113.95,22.36]]){const p=airport.project(lon,lat),hit=new THREE.Raycaster(new THREE.Vector3(p.x,5000,p.z),new THREE.Vector3(0,-1,0)).intersectObject(mesh)[0];assert.equal(!!hit,!seaAt(airport,p.x,p.z),`${lon},${lat}`);if(hit)assert(Math.abs(hit.point.y-terrainHeight(p.x,p.z,airport))<.03);}}finally{g.dispose();mesh.material.dispose();}
- const buildings=hongkongBuildings(airport);assert(buildings.length>=6);for(const b of buildings){if(b.parts){const part=b.parts[0],p=part.vertices.reduce((v,p)=>({x:v.x+p[0]/part.vertices.length,z:v.z+p[2]/part.vertices.length}),{x:0,z:0});assert(cityRay({...p,y:b.topY+5},{...p,y:b.baseY-1},airport),b.id);continue;}const ring=b.points.slice(0,-1),tri=THREE.ShapeUtils.triangulateShape(ring.map(p=>new THREE.Vector2(p.x,p.z)),[])[0];assert(tri,b.id);const inside={x:tri.reduce((n,i)=>n+ring[i].x/3,0),z:tri.reduce((n,i)=>n+ring[i].z/3,0)};const hit=cityRay({...inside,y:b.topY+5},{...inside,y:b.baseY-1},airport);assert(hit,b.id);}
+ const buildings=cityStructures(airport);assert(buildings.length>=6);for(const b of buildings){if(b.parts){const part=b.parts[0],p=part.vertices.reduce((v,p)=>({x:v.x+p[0]/part.vertices.length,z:v.z+p[2]/part.vertices.length}),{x:0,z:0});assert(cityRay({...p,y:b.topY+5},{...p,y:b.baseY-1},airport),b.id);continue;}const ring=b.points.slice(0,-1),tri=THREE.ShapeUtils.triangulateShape(ring.map(p=>new THREE.Vector2(p.x,p.z)),[])[0];assert(tri,b.id);const inside={x:tri.reduce((n,i)=>n+ring[i].x/3,0),z:tri.reduce((n,i)=>n+ring[i].z/3,0)};const hit=cityRay({...inside,y:b.topY+5},{...inside,y:b.baseY-1},airport);assert(hit,b.id);}
 });
 test('cache restores only the requested full manifest; corrupt bytes are rejected and storage denial cannot select another era',async()=>{
- const modern=await manifest(HONGKONG),old=await manifest(HONGKONG_2010),saved=new Map(),cache={get:async(ns,k)=>saved.get(ns+'|'+k)||null,put(ns,k,v){saved.set(ns+'|'+k,v);}};assert(await validateHongkongManifest(modern));assert(await validateHongkongManifest(old));assert(!await validateHongkongManifest({...old,revision:old.revision+1}));assert.notEqual(cityCacheNamespaces('hongkong',modern).source,cityCacheNamespaces('hongkong',old).source);
+ const modern=await manifest(HONGKONG),old=await manifest(HONGKONG_2010),saved=new Map(),cache={get:async(ns,k)=>saved.get(ns+'|'+k)||null,put(ns,k,v){saved.set(ns+'|'+k,v);}};assert(await validateResourceManifest(modern));assert(await validateResourceManifest(old));assert(!await validateResourceManifest({...old,revision:old.revision+1}));assert.notEqual(cityCacheNamespaces('hongkong',modern).source,cityCacheNamespaces('hongkong',old).source);
  const original=globalThis.fetch;try{
-  const expected={layoutId:old.layoutId,revision:old.revision,sha256:old.sha256,validate:validateHongkongManifest};globalThis.fetch=async()=>new Response(JSON.stringify(old));assert.deepEqual(await loadCityManifest('history',cache,'old',expected),old);
+  const expected={layoutId:old.layoutId,revision:old.revision,sha256:old.sha256,validate:validateResourceManifest};globalThis.fetch=async()=>new Response(JSON.stringify(old));assert.deepEqual(await loadCityManifest('history',cache,'old',expected),old);
   globalThis.fetch=async()=>{throw Error('offline');};assert.deepEqual(await loadCityManifest('history',cache,'old',expected),old);
   for(const key of saved.keys())saved.set(key,modern);await assert.rejects(loadCityManifest('history',cache,'old',expected),/offline/);
-  const bytes=new Uint8Array([1,2,3]),record={path:'test.bin',bytes:3,sha256:hashBytes(bytes)};globalThis.fetch=async()=>new Response(new Uint8Array([9,9,9]));await assert.rejects(verifiedHongkongResource(record,{get:async()=>new Blob([new Uint8Array([0,0,0])]),put(){}},'old'),/checksum/);
-  globalThis.fetch=async()=>new Response(bytes);const result=await verifiedHongkongResource(record,{get:async()=>null,put(){}},'denied');assert.equal(result.size,3);
+  const bytes=new Uint8Array([1,2,3]),record={path:'test.bin',bytes:3,sha256:hashBytes(bytes)};globalThis.fetch=async()=>new Response(new Uint8Array([9,9,9]));await assert.rejects(verifiedCityResource(record,{get:async()=>new Blob([new Uint8Array([0,0,0])]),put(){}},'old'),/checksum/);
+  globalThis.fetch=async()=>new Response(bytes);const result=await verifiedCityResource(record,{get:async()=>null,put(){}},'denied');assert.equal(result.size,3);
  }finally{globalThis.fetch=original;}
 });
 test('checkpoint, destination preparation and replay preserve the exact historical frame and manifest identity',()=>{
@@ -80,13 +81,13 @@ test('a cancelled image decode closes its bitmap and cannot replace the accepted
  try{
   globalThis.fetch=async path=>new Response(await readFile(new URL('../../public/'+String(path).replace(/^\//,''),import.meta.url)));
   globalThis.createImageBitmap=async()=>{current=false;return{close(){closed++;}};};
-  await assert.rejects(loadHongkongCity({scene:new THREE.Scene(),terrain,airport:HONGKONG,camera:new THREE.PerspectiveCamera(),isCurrent:()=>current}),{name:'AbortError'});
+  await assert.rejects(loadMappedCity({scene:new THREE.Scene(),terrain,airport:HONGKONG,camera:new THREE.PerspectiveCamera(),isCurrent:()=>current}),{name:'AbortError'});
   assert.equal(closed,1);assert.equal(terrain.geometry,geometry);assert.equal(material.map,null);
  }finally{globalThis.fetch=previousFetch;globalThis.createImageBitmap=previousBitmap;geometry.dispose();material.dispose();}
 });
 
 test('published modern tower tops are AMSL, use the same rendered/contact roof and never enter 2010',()=>{
- const buildings=hongkongBuildings(HONGKONG),historic=hongkongBuildings(HONGKONG_2010);
+ const buildings=cityStructures(HONGKONG),historic=cityStructures(HONGKONG_2010);
  for(const[id,feet]of [['way/393439479',282.9],['way/280219259',200.6],['way/1340966757',335.1]]){
   const f=HONGKONG.data.osm.features.find(f=>f.id===id),b=buildings.find(b=>b.id===id);assert.equal(f.sourceId,'cad-aip-modern');assert.equal(f.geometrySourceId,'osm-modern');assert.equal(b.heightSource,'cad-aip-top-amsl');assert(Math.abs(b.topY+HONGKONG.elevationM-feet*.3048)<1e-9);
   const p=HONGKONG.project(...f.obstaclePosition),hit=cityRay({...p,y:b.topY+10},{...p,y:b.topY-1},HONGKONG);assert(hit,id);assert(Math.abs(hit.top-b.topY)<.001,id);assert(!historic.some(b=>b.id===id));
@@ -100,7 +101,7 @@ test('runway practice menus show published 3800 m lengths while preserving the l
 });
 
 test('airport and Tung Chung inventories are independent, grounded and date bounded',()=>{
- const current=hongkongBuildings(HONGKONG),old=hongkongBuildings(HONGKONG_2010);
+ const current=cityStructures(HONGKONG),old=cityStructures(HONGKONG_2010);
  for(const [airport,rows,count] of [[HONGKONG,current,193],[HONGKONG_2010,old,50]]){
   const blocks=rows.filter(b=>b.district);
   assert.equal(blocks.length,count);
@@ -126,7 +127,7 @@ test('airport and Tung Chung inventories are independent, grounded and date boun
  assert.equal(current.filter(b=>b.name.includes('Freight Forwarding Centre')).length,2);
  assert(current.find(b=>b.id==='way/390166187').height>35);
  assert(current.find(b=>b.name==='One Citygate').height>current.find(b=>b.id==='way/171780357').height);
- assert(!hongkongBuildings(airportOf('hongkong@07C')).some(b=>b.id.startsWith('hkbcf/')));
+ assert(!cityStructures(airportOf('hongkong@07C')).some(b=>b.id.startsWith('hkbcf/')));
 });
 
 test('old Hong Kong replay and retry agree on runway, missing weather fields and sparse fault evidence',()=>{
@@ -165,15 +166,15 @@ import {mappedCacheNamespaces} from '../src/airports/city-persistent-cache.js';
 import {airportLights} from '../src/airports/city-night-lighting.js';
 import {loadMappedCity} from '../src/airports/mapped-city-world.js';
 
-const editions=['hongkong','hongkong-2010-v1','hongkong-legacy-v1','hongkong-legacy-v2','hongkong-2010-legacy-v1'];
-test('five VHHH sources share bytes only within an edition and keep all runway models separate',async()=>{
+const editions=['hongkong','hongkong-2010-v1','hongkong-legacy-v1','hongkong-legacy-v2','hongkong-legacy-v3','hongkong-2010-legacy-v1'];
+test('six VHHH sources share bytes only within an edition and keep all runway models separate',async()=>{
  const models=new Set(),sources=new Set(),images=new Set();
  for(const id of editions){
   const base=airportOf(id),source=base.scenery.citySource,m=await manifest(base);
   assert.equal(await base.scenery.cityLoader(),loadMappedCity);
   assert.equal(source.sourceAirportId,id);
-  assert.equal(source.regionalDetail,m.layoutId==='vhhh/modern-v3');
-  assert.equal(base.scenery.fixedNight,id==='hongkong');
+  assert.equal(source.regionalDetail,!!base.data.region);
+  assert.equal(base.scenery.fixedNight,!!base.data.region);
   const shared=mappedCacheNamespaces(base,m,source.id);
   sources.add(shared.sourceNamespace);images.add(shared.namespaces.images);
   for(const {id:end} of runwayOptions(id)){
@@ -187,7 +188,7 @@ test('five VHHH sources share bytes only within an edition and keep all runway m
   for(const field of ['layoutId','revision','semanticHash','sha256'])
    assert.throws(()=>mappedCacheNamespaces(base,{...m,[field]:'wrong'},source.id),/mismatch/);
  }
- assert.equal(sources.size,5);assert.equal(images.size,5);assert.equal(models.size,26);
+ assert.equal(sources.size,6);assert.equal(images.size,6);assert.equal(models.size,32);
  await assert.rejects(loadMappedCity({airport:{...HONGKONG,scenery:HONGKONG_2010.scenery}}),/mismatch/);
 });
 

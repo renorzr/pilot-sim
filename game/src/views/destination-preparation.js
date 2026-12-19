@@ -1,6 +1,6 @@
 import {arrivalTimeOfDay} from '../missions/arrival-state.js';
 import {createFlight} from '../flight.js';
-import {airportBaseId,runwayOf} from '../airports/registry.js';
+import {airportBaseId,runwayOf,airportOf} from '../airports/registry.js';
 
 // Mission IDs belong to the airport; the selected runway is a separate frame.
 // Appending "-landing" to e.g. jfk@04L is not a mission and falls back to the
@@ -8,7 +8,7 @@ import {airportBaseId,runwayOf} from '../airports/registry.js';
 export function createDestinationPreview(airportId,flight){
  const baseId=airportBaseId(airportId);
  return createFlight('landing',{
-  ...(baseId==='hongkong-2010-v1'?{airportId:baseId,scenario:'full'}:{levelId:airportId==='us1549'?'history-us1549':baseId+'-landing'}),
+  ...(airportOf(baseId).historicalLayout?{airportId:baseId,scenario:'full'}:{levelId:airportId==='us1549'?'history-us1549':baseId+'-landing'}),
   timeOfDay:arrivalTimeOfDay(flight),
   runwayId:runwayOf(airportId).id,
   ...(flight?.airline?{aircraft:flight.aircraft,weight:flight.weight,landingConfig:flight.landingConfig}:{}),

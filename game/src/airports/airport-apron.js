@@ -1,16 +1,8 @@
-import revisions from './data/hongkong-bridge-revisions.json' with {type:'json'};
-
-// Metres along the wall from each fixed bridge interface. Service bays
-// are visual estimates in the canonical frame, never new aircraft stops.
-const bays={
- 'bridge/way/1113030492':[19,17],
- 'bridge/way/1113030456':[17,15],
- 'bridge/way/1113030494':[17,12]
-};
 export function apronFrontage(airport,id,ring){
- if(airport.data.layoutId!=='vhhh/modern-v3'||!['way/772085062','way/155502514'].includes(id))return null;
+ const {frontages,bridges,bays}=airport.data.structures||{};
+ if(!frontages?.includes(id))return null;
  const doors=[],services=[];
- for(const [key,entry] of Object.entries(revisions['vhhh/modern-v2'])){
+ for(const [key,entry] of Object.entries(bridges)){
   if(entry.building!==id||!entry.door)continue;
   const p=airport.project(...entry.door);
   doors.push(p);
@@ -72,8 +64,8 @@ export function serviceBay(parts,id,{gate,angle,width,at},ground,box){
 
 // Convert canonical bay coordinates into alternate runway frames as needed.
 export function apronPaint(source,target,paint){
- if(target.data.layoutId!=='vhhh/modern-v3')return;
- for(const id of ['way/772085062','way/155502514']){
+ if(target.data!==source.data)return;
+ for(const id of source.data.structures?.frontages||[]){
   const ring=source.data.osm.features.find(f=>f.id===id).geometry.slice(0,-1).map(p=>source.project(...p));
   for(const {at,width} of apronFrontage(source,id,ring).services){
    function mark(style,w,...points){

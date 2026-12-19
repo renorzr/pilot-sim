@@ -9,8 +9,8 @@ import {surfaceHeight}from '../terrain/heightfield.js';
 import {createImageryStream,selectImageryTiles}from './imagery-stream.js';
 import {configureInstanceDepth}from './dense-city-instances.js';
 import {readDenseResponse,restoreDenseCity}from './dense-city-data.js';
-import {createCityPersistentCache,mappedCacheNamespaces}from './city-persistent-cache.js';
-import {loadCachedCityTexture,loadCityManifest}from './city-cached-assets.js';
+import {createCityPersistentCache,mappedCacheNamespaces,cityCacheNamespaces}from './city-persistent-cache.js';
+import {loadCachedCityTexture,loadCityManifest,validateResourceManifest}from './city-cached-assets.js';
 import {createDenseCityRenderer,configureDenseCityMaterial}from './dense-city-render.js';
 import {installDenseCity,installWoodlands,installRoadTraffic}from '../terrain/city-obstacles.js';
 import {loadWoodlands}from './woodland-world.js';
@@ -30,12 +30,12 @@ export async function loadMappedCity(options){
  options={...options,isCurrent};
  const source=airport.scenery?.citySource;
  if(!isCurrent())throw new DOMException('City load cancelled','AbortError');
- if(airport.data?.layoutId&&!source?.prepare)throw Error('Missing city layout adapter');
- if(airport.sceneryAirportId&&!source?.prepare)return loadRunwayCity(options,loadMappedCity);
+ if(airport.data?.layoutId&&!source?.manifestHash)throw Error('Missing city manifest');
+ if(airport.sceneryAirportId&&!source?.manifestHash)return loadRunwayCity(options,loadMappedCity);
  if(source){
-  const canonical=source.prepare?airportOf(source.sourceAirportId):airport;
+  const canonical=source.manifestHash?airportOf(source.sourceAirportId):airport;
   if(source.frame)validateSceneryFrame(canonical,source.frame,source.id);
-  if(source.prepare){
+  if(source.manifestHash){
    const registered=airportOf(airport.id);
    if(canonical.scenery.citySource!==source||registered.scenery.citySource!==source||
       registered.data!==airport.data||registered.runway!==airport.runway||
@@ -63,9 +63,9 @@ export async function loadMappedCity(options){
   for(const resource of [...resources].reverse())resource.dispose();
   resources.clear();
  }
- const prepare=source?.prepare??prepareMappedCity;
+
  try{
-  const city=await prepare(options,{own,resources});
+  const city=await prepareMappedCity(options,{own,resources});
   if(!isCurrent())throw new DOMException('City load cancelled','AbortError');
   let active=false;
   function deactivate(){
@@ -115,6 +115,28 @@ async function loadCityBuildings({airport,regionId,buildingManifestPath,sourceAi
 }
 
 async function prepareMappedCity(options,{own,resources}){
+ if(options.canonical){
+ const {airport,canonical,signal:parentSignal,isCurrent}=options;
+ const started=performance.now(),timings={},cache=createCityPersistentCache(canonical.id);
+ const source=airport.scenery.citySource,controller=new AbortController();
+ const signal=parentSignal?AbortSignal.any([parentSignal,controller.signal]):controller.signal;
+ own({dispose:()=>controller.abort()});
+ const alive=()=>!signal.aborted&&isCurrent();
+ const check=()=>{if(!alive())throw new DOMException('City load cancelled','AbortError');};
+ const {layoutId,revision,manifestHash,semanticHash}=source;
+ check();
+ const manifest=await loadCityManifest(source.manifestPath,cache,canonical.id+':'+manifestHash,
+  {layoutId,revision,sha256:manifestHash,semanticHash,validate:validateResourceManifest},signal);
+ check();timings.manifestMs=performance.now()-started;
+ const {namespaces:namespace,sourceNamespace}=mappedCacheNamespaces(airport,manifest,source.id);
+ const previous=cityCacheNamespaces(airport.id,manifest);
+ const terrainRecord=manifest.files.find(f=>f.kind==='terrain'),imageRecord=manifest.files.find(f=>f.kind==='imagery');
+ if(!terrainRecord||terrainRecord.airportId!==(canonical.recordedFrameId||canonical.id)||terrainRecord.semanticHash!==airport.data.semanticHash)throw Error('City terrain frame mismatch');
+ const {loadMeshLayers}=await import('./city-mesh-layers.js');
+ check();
+ return loadMeshLayers(options,{own,started,timings,cache,source,signal,alive,check,manifest,namespace,sourceNamespace,previous,terrainRecord,imageRecord});
+ }
+
  const {scene,terrain,airport,camera=null,loadingManager,onProgress=()=>{},onChange=()=>{},isCurrent=()=>true,maxAnisotropy=8,regionId=null,season='summer',buildingManifestPath,imageryManifestPath,woodlandSourcePath=null,trafficManifestPath=null,adaptData=null,installContacts=null,materialAirport=airport,createLandmarks=()=>({stats:{triangles:0},records:[]})}=options;
  const persistentCache=createCityPersistentCache(airport.id),sourceCache=regionId?createCityPersistentCache(regionId):persistentCache,imageNamespace=(regionId||airport.id)+':images:1';
  const loadTexture=(record,loader)=>loadCachedCityTexture(record,loader,sourceCache,imageNamespace);

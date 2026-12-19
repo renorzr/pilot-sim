@@ -1,8 +1,23 @@
 # VHHH airport layout verification
 
-The current revision is v2. The original v1 acceptance below is retained for
-comparison and legacy-record support; it does not certify this revision.
-See [v2 verification](hongkong/verification-v2.json) for current outcomes and
+Modern practice uses revision 4. The event retains 2010 revision 2.
+See [source and compatibility notes](../game/src/airports/data/HONGKONG.md)
+for the independent build, gate restrictions and pinned archive catalogue.
+With local assets prepared, the focused checks are:
+
+```sh
+node ops/compile-hongkong-layouts.mjs
+node ops/build-hongkong-ground.mjs
+node ops/check-hongkong-data.mjs
+node --test --test-concurrency=1 game/tests/modern-airport-architecture.test.mjs
+node ops/check-hongkong-gallery.mjs
+```
+
+## Archived revision 2 results
+
+The remaining commands describe the original authoring environment. Do not
+use historical import scripts to update today's surveyed inputs. See
+[v2 verification](hongkong/verification-v2.json) for the historical results and
 [the built scene review](https://flight.awsdev.renorzr.top/hongkong-review.html)
 after Backend publication. This source task does not deploy or replace that site.
 

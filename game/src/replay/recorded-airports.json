@@ -1,0 +1,42 @@
+[
+  {
+    "id": "hongkong-2010-v1",
+    "airportId": "hongkong-2010-v1",
+    "layoutId": "vhhh/2010-v2",
+    "path": "assets/cities/hongkong/2010-v2/recording.json",
+    "bytes": 1616683,
+    "sha256": "59e4466d70d0b93f5c40d0a561f8eb96de1d362fa27e0c6e6ea8ab6dd3d980cc"
+  },
+  {
+    "id": "hongkong-2010-legacy-v1",
+    "airportId": "hongkong-2010-v1",
+    "layoutId": "vhhh/2010-v1",
+    "path": "assets/cities/hongkong/2010-v1/recording.json",
+    "bytes": 1075630,
+    "sha256": "2db12020b191a797f150938c314abfee46287ae4aa9f594dcc5bc57e30698bd8"
+  },
+  {
+    "id": "hongkong-legacy-v1",
+    "airportId": "hongkong",
+    "layoutId": "vhhh/modern-v1",
+    "path": "assets/cities/hongkong/modern-v1/recording.json",
+    "bytes": 2284226,
+    "sha256": "29495f28fb1dcc3687e4a6c0c57eff6271543b7337bca1664ff3b1cf64bc879d"
+  },
+  {
+    "id": "hongkong-legacy-v2",
+    "airportId": "hongkong",
+    "layoutId": "vhhh/modern-v2",
+    "path": "assets/cities/hongkong/modern-v2/recording.json",
+    "bytes": 3043817,
+    "sha256": "8c5493d4f5a936a8ab13069b11471f3b7234bf04a2622cb31c932813b8a6018b"
+  },
+  {
+    "id": "hongkong-legacy-v3",
+    "airportId": "hongkong",
+    "layoutId": "vhhh/modern-v3",
+    "path": "assets/cities/hongkong/modern-v3/recording.json",
+    "bytes": 3087521,
+    "sha256": "3bda1be8505075b5bbd143cecaaf2ae7369192d0a0718df569df63f09f126bcc"
+  }
+]

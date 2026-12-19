@@ -43,7 +43,18 @@ function sourceGrid(source){
  // consult each other's original observations without recursion.
  const heights=new Float32Array(nodes.length).fill(NaN),votes=new Float32Array(nodes.length);
  const margin=(x,z)=>Math.min(halfWidth-Math.abs(x),halfDepth-Math.abs(z));
- const overlap=source.id==='xiaoshan'||source.id==='pudong';
+ // Only skip interior blending when every other projected grid lies outside
+ // this one. Rotated rectangles can share bounds without sharing samples;
+ // compose() still checks the exact footprint at each vertex.
+ const overlap=Object.entries(packs).some(([id,other])=>{
+  if(other===pack)return false;
+  const transform=sceneryFrame(airportOf(id),source);
+  const center=transform.point({x:0,z:0});
+  const width=transform.vector({x:other.halfWidth,z:0});
+  const depth=transform.vector({x:0,z:other.halfDepth});
+  return Math.abs(center.x)<=halfWidth+Math.abs(width.x)+Math.abs(depth.x)
+   &&Math.abs(center.z)<=halfDepth+Math.abs(width.z)+Math.abs(depth.z);
+ });
  function vertex(k){
   if(Number.isNaN(heights[k])){
    const x=k%stride*step-halfWidth,z=Math.floor(k/stride)*step-halfDepth;
@@ -106,8 +117,8 @@ export function regionalWeight(airport,x,z,config){
 }
 
 
-// Only Shanghai and Hangzhou overlap. Favour the nearer source continuously
-// across their bisector, regardless of which airport owns the current scene.
+// Favour the nearer source continuously across the bisector of overlapping
+// grids, regardless of which airport owns the current scene.
 const centers=Object.entries(packs).map(([id,p])=>({id,...p.frame[0]}));
 function candidates(geo){
  const hits=[];

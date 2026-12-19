@@ -1,3 +1,5 @@
+import {GLOBAL_RADIUS} from './terrain/global-terrain.js';
+import {regionTerrain} from './terrain/region-terrain.js';
 import {createRegionWorld} from './terrain/region-world.js';
 import {updateNightClip} from './airports/scenery-config.js';
 import {TRAINING_RUNWAY_HEIGHT} from './terrain/runway-surface.js';
@@ -59,7 +61,8 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
   const progress=createLoadingProgress(value=>{if(!disposed)onProgress(value);},{hasCity:hasMappedCity});progress.update('assets',0);
   const defaultView=createViewState();
   const reportReady=()=>{if(!disposed&&aircraftReady&&texturesReady&&cityReady&&!loadError&&!readyReported){readyReported=true;airportShotContext(airportId);progress.complete();onReady();}};
-  const camera = new THREE.PerspectiveCamera(36, 1, .7, airport.mountainous?180000:30000);
+  const hasGlobal=realAirport&&!airport.event&&!!regionTerrain(airport);
+  const camera = new THREE.PerspectiveCamera(36, 1, .7, hasGlobal?GLOBAL_RADIUS:airport.mountainous?180000:30000);
   const dayFar=camera.far;
   camera.rotation.order = 'YXZ';
   if(airport.event)camera.position.set(airport.viewCenter.x,1400,airport.viewCenter.z);
@@ -284,12 +287,19 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
     parts.forEach(g=>g.dispose());
   }
 
+  // During continuous navigation move the airport and its terrain together
+  // by the small difference between integrated X/Z and the navigation anchor.
+  const airportRoot=hasGlobal?new THREE.Group():scene;
+  if(hasGlobal){
+    for(const child of [...scene.children])if(!child.isLight)airportRoot.add(child);
+    scene.add(airportRoot);
+  }
   async function requestCity(){
     try{
       const loadCity=await scenery.cityLoader();
       if(disposed)return;
       const value=await loadCity({
-        scene,terrain:cityTerrain,airport,camera,loadingManager:loading,signal:cityController.signal,
+        scene:airportRoot,terrain:cityTerrain,airport,camera,loadingManager:loading,signal:cityController.signal,
         onProgress:detail=>progress.update('city',detail.fraction,detail),
         isCurrent:()=>!disposed,onChange:()=>{dirty=true;},
         maxAnisotropy:renderer.capabilities.getMaxAnisotropy(),
@@ -308,7 +318,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
     }
   }
   const cityLoad=hasMappedCity?requestCity():null;
-  const bridge=scenery.newYorkBridge?buildNewYorkBridge({scene,airport}):null;
+  const bridge=scenery.newYorkBridge?buildNewYorkBridge({scene:airportRoot,airport}):null;
   const historyEffects=scenery.historicalEffects?createHistoricalEffects(scene):null;
   const qf32Effects=scenery.qf32Effects&&!airport.baseAirportId?createQf32Effects(scene):null;
   const contactShadow=createContactShadow(scene);
@@ -325,7 +335,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
   const resizeObserver=new ResizeObserver(resize);resizeObserver.observe(host);resize();
   scene.add(camera);
   const regionWorld=realAirport&&!airport.event?createRegionWorld(scene,airport,regionalWater):null;
-  const enrouteGround=realAirport&&!airport.event?createEnrouteGround(scene,airport):null;
+  const enrouteGround=hasGlobal?createEnrouteGround(scene,airport,regionalWater,()=>{dirty=true;}):null;
   return {
     activate(){cityActive=true;city?.activate?.();},
     deactivate(){cityActive=false;city?.deactivate?.();},
@@ -336,7 +346,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
     update(s,motion=sampleCabinMotion(s),{cinematic=false,cinematicTime=null,cruise=null,replay=null,history=null,view=defaultView,dt=.016,render=true}={}) {
       if(disposed)return;
       requestAircraft(s.aircraft??airport.aircraft);
-      enrouteGround?.update(s);oceanWorld?.update(s);
+      oceanWorld?.update(s);
       const animationDt=lastAnimationTime===null?0:Math.max(0,Math.min(.1,s.time-lastAnimationTime));
       if(aircraft&&aircraftReady){lastAnimationTime=s.time;replayDetails?.beforeBase();aircraft.update(s,animationDt);visualOffset=placeAircraft(aircraft.group,s,aircraft.anchors,surfaceHeight);aircraft.group.visible=cinematic||view.mode!=='cockpit';
        if(aircraft.updateBrakes(s,dt,replay)&&aircraft.group.visible)dirty=true;
@@ -359,7 +369,15 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
       papi.forEach((p,i)=>p.material.color.set(i<reds?'#ff5544':'#fff5ce'));
       bridge?.setNight?.(night);
       updateAirportLights?.(atmosphere);
-      regionWorld?.update(camera);
+      const offset=enrouteGround?.update(s,camera);
+      if(offset){
+        airportRoot.visible=offset.home;
+        airportRoot.position.set(offset.x,0,offset.z);
+        if(regionWorld){
+          regionWorld.root.visible=offset.home;
+          if(offset.home)regionWorld.update(camera,offset);
+        }
+      }
       renderer.render(scene,camera);
     },
     viewStats() {const stats=cameraRig.stats();return{...stats,distance:stats.mode.startsWith('cruise-')?stats.aircraftDistance:camera.position.distanceTo(new THREE.Vector3(...stats.target)),visualOffset};},

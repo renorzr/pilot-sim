@@ -7,9 +7,9 @@ export const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
 // Use source bytes, not Git HEAD or Vite chunk names. Compiled layouts also
 // carry the manifest digests checked by the runtime resource loader.
 export function sceneFingerprint(root){
- const files=['game/hongkong-review.html','game/src/terrain/data/regions-v1.json','game/package-lock.json',
+ const files=['game/hongkong-review.html','game/src/terrain/data/regions-v1.json','game/src/terrain/data/global-v1.json','game/package-lock.json',
   ...['urls','missions/ground','missions/taxi-in','regions/scenery-frame','regions/water-world',
-   'terrain/heightfield','terrain/near-terrain','terrain/region-terrain','terrain/region-world','terrain/mountain-surface','terrain/mountain-material',
+   'terrain/heightfield','terrain/global-terrain','terrain/near-terrain','terrain/region-terrain','terrain/region-world','terrain/mountain-surface','terrain/mountain-material',
    'regions/scenery-source','airports/scenery-config','airports/mapped-city-world',
    'airports/city-cell-stream','airports/city-light-profile','airports/city-night-lighting','airports/city-district-lights',
    'airports/registry','airports/real-airport-world','airports/convex-obstacle',

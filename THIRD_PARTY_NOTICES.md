@@ -303,3 +303,13 @@ The permanent-water classification contains modified Copernicus Sentinel data
 (2021) processed by ESA WorldCover consortium, [ESA WorldCover 2021 v200](https://doi.org/10.5281/zenodo.7254221),
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The game resamples,
 aggregates and combines these layers. See [asset notes](ASSETS.md#regional-flight-terrain).
+
+### Global flight terrain
+
+Elevation derives from [GMT Earth Relief](https://www.generic-mapping-tools.org/remote-datasets/earth-relief.html),
+SRTM15+ v2.7, 6 arc-minute gridline registration, filtered by GMT.
+See Tozer et al. (2019), [Global Bathymetry and Topography at 15 Arc Sec:
+SRTM15+](https://doi.org/10.1029/2019EA000658).
+Land and lakes derive from [Natural Earth 1:10m physical vectors](https://www.naturalearthdata.com/downloads/10m-physical-vectors/)
+(public domain). The game rasterizes the masks, estimates lake levels,
+clips bathymetry and repacks the data. See [asset notes](ASSETS.md#global-flight-terrain).

@@ -44,6 +44,7 @@ export const generators = [
 export const testFiles = [
   {"file":"game/tests/hongkong-scenery.test.mjs","domain":"scenery"},
   {"file":"game/tests/region-terrain.test.mjs","domain":"scenery"},
+  {"file":"game/tests/global-terrain.test.mjs","domain":"scenery"},
   {"file":"game/tests/hongkong-layouts.test.mjs","domain":"scenery"},
   {"file":"game/tests/hongkong-flight.test.mjs","domain":"flight"},
   {"file":"game/tests/a330-cockpit-geometry.test.mjs","domain":"aircraft"},

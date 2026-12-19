@@ -12,7 +12,7 @@ import{FlightCameraRig}from'../src/views/camera-rig.js';
 import{createViewState}from'../src/views/view-state.js';
 import{FlightRecording}from'../src/replay/flight-recording.js';
 import {regionTerrain} from '../src/terrain/region-terrain.js';
-import{terrainConfig,surfaceHeight}from'../src/terrain/heightfield.js';
+import{terrainConfig,surfaceHeight,waterAt,terrainRadioAltitude}from'../src/terrain/heightfield.js';
 import{createRadio,queueRadio,updateRadio}from'../src/comms/radio.js';
 import{pilotInput}from'./pilot.mjs';
 import{IntegratedFixtures}from'./helpers/integrated-fixtures.mjs';
@@ -87,7 +87,7 @@ test('controller handoff preserves the speaker of in-flight transmissions and gi
 test('full-flight recording retains continuous geography across the date line without changing old trajectory strides',()=>{
  const s=createFlight(null,{randomEvents:false,levelId:'lax-kix'}),r=new FlightRecording();s.time=1;s.airline.continuous=true;s.airline.phase='enroute';s.airline.navigation={kind:'enroute',geo:{longitude:179.9,latitude:35}};r.observe(s);s.time=1.1;s.airline.navigation.geo.longitude=180.1;r.observe(s);const mid=r.sample(0,1.05);assert.equal(mid.airline.navigation.kind,'enroute');assert(Math.abs(mid.airline.navigation.geo.longitude-180)<1e-9);assert(mid.airline.continuous);assert(r.stats().bytes>=r.segments[0].chunks[0].route.byteLength);
 });
-test('far continuous scenery and contact heights share the same sea-level fallback',()=>{
+test('far continuous scenery and contact heights share the same global relief',()=>{
  const s=createFlight(null,{randomEvents:false,levelId:'pkx-hgh'}),region=regionTerrain(s),msl=-airportOf(s).elevationM;
  s.airline.continuous=true;s.z=0;
  // The old 70 km fallback probe now lies inside Daxing's regional DEM.
@@ -96,7 +96,33 @@ test('far continuous scenery and contact heights share the same sea-level fallba
  assert.equal(surfaceHeight(s.x,s.z,s),msl+62);
  s.x=region.grid.halfWidth+1;
  assert.equal(region.sample(s.x,s.z),null);
- assert.equal(surfaceHeight(s.x,s.z,s),msl);
+ assert.equal(surfaceHeight(s.x,s.z,s),msl+region.grid.extended(s.x,s.z).msl);
+});
+
+test('live arrival promotion preserves surface MSL, water and radio altitude at the handoff',()=>{
+ const classifications=new Set();
+ for(const [levelId,runways,bearing] of [['pkx-hgh',{xiaoshan:'06'},270],['lga-jfk',{jfk:'22L'},180]]){
+  const s=createFlight(null,{levelId,runways,randomEvents:false});
+  const a=s.airline,to=airportOf(a.destination);
+  const geo=geoMove(to.data.airport,bearing,a.profile.handoffRadius-1);
+  startContinuousRoute(s,arrivalNavigation(a.origin,a.destination),geo);
+  Object.assign(s,{airborne:true,y:3000,velocity:{x:20,y:-1,z:-115}});
+  refreshAirData(s);
+  const snapshot=()=>{
+   const h=surfaceHeight(s.x,s.z,s);
+   return {msl:h+airportOf(s).elevationM,water:waterAt(s.x,s.z,s,h),radio:terrainRadioAltitude(s)};
+  };
+  const before=snapshot();
+  beforeAirlinePhysics(s,{checkpoint:()=>{}});
+  assert.equal(a.navigation.kind,'arrival');
+  assert.equal(s.airportId,to.id);
+  const after=snapshot();
+  assert(Math.abs(before.msl-after.msl)<.01,levelId);
+  assert(Math.abs(before.radio-after.radio)<.01,levelId);
+  assert.equal(before.water,after.water,levelId);
+  classifications.add(after.water);
+ }
+ assert.equal(classifications.size,2);
 });
 
 test('continuous arrival and explicit route skip install the same selected-runway wind',()=>{

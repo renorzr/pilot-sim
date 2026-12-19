@@ -36,16 +36,17 @@ export async function loadMeshLayers({scene,terrain,airport,canonical,camera,loa
  if(decoded.index)geometry.setIndex(new THREE.BufferAttribute(decoded.index,1));
  // Refit only the overlap band of the modern clipped mesh. Keep skirts
  // below the shoreline and retain the archived geometry for old recordings.
- if(canonical.id==='hongkong'){
+ const regional=regionTerrain(canonical);
+ if(regional){
   for(let i=0;i<positions.length;i+=3){
    const x=positions[i],z=positions[i+2];
-   if(regionalWeight(canonical,x,z,canonical.terrainConfig)>0&&Math.abs(positions[i+1]-terrainRecord.coastSkirts.bottomY)>.001)
+   if(regionalWeight(canonical,x,z,regional.grid.near)>0&&(!terrainRecord.coastSkirts||Math.abs(positions[i+1]-terrainRecord.coastSkirts.bottomY)>.001))
     positions[i+1]=terrainHeight(x,z,canonical);
   }
  }
  const [west,south,east,north]=imageRecord.bounds;
  for(let i=0;i<positions.length;i+=3){const p=canonical.unproject(positions[i],positions[i+2]);uv[i/3*2]=(p.longitude-west)/(east-west);uv[i/3*2+1]=(p.latitude-south)/(north-south);}
- geometry.setAttribute('uv',new THREE.BufferAttribute(uv,2));geometry.computeVertexNormals();blendFineEdge(geometry,regionTerrain(canonical));if(airport.terrainFrameId)geometry.applyMatrix4(new THREE.Matrix4().fromArray(frame.elements));geometry.computeBoundingSphere();
+ geometry.setAttribute('uv',new THREE.BufferAttribute(uv,2));geometry.computeVertexNormals();blendFineEdge(geometry,regional,!!terrainRecord.coastSkirts);if(airport.terrainFrameId)geometry.applyMatrix4(new THREE.Matrix4().fromArray(frame.elements));geometry.computeBoundingSphere();
  const bitmap=await createImageBitmap(image,{imageOrientation:'flipY'});
  own({dispose:()=>bitmap.close()});check();
  const texture=own(new THREE.Texture(bitmap));

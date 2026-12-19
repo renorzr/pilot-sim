@@ -16,7 +16,7 @@ const shared=[
  'airports/airport-models','airports/city-mesh-layers','airports/airport-apron','airports/airport-architecture',
  'airports/city-structures','airports/city-viaducts','airports/city-region','airports/city-blocks','airports/city-near',
  'airports/city-cached-assets','airports/city-persistent-cache','airports/city-terrain-mesh','airports/arrival-apron',
- 'terrain/heightfield','terrain/city-obstacles','missions/ground','missions/parking','missions/taxi-in','missions/aircraft-ground',
+ 'terrain/heightfield','terrain/near-terrain','terrain/region-terrain','terrain/region-world','terrain/city-obstacles','missions/ground','missions/parking','missions/taxi-in','missions/aircraft-ground',
  'missions/departure-procedures','missions/aircraft-selection','missions/arrival-state','replay/replay-scenery','flight','comms/radio','comms/phrases','comms/runway-radio','i18n/index','sim/recorded-frame','views/destination-preparation'
 ];
 test('shared build, flight and scene modules do not dispatch on a city or layout revision',async()=>{

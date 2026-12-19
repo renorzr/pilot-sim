@@ -14,7 +14,7 @@ import {bearingSurface} from '../src/sim/runway-contact.js';
 import {predictTerrain} from '../src/terrain/awareness.js';
 import packs from '../src/terrain/data/regions-v1.json' with {type:'json'};
 
-test('all 66 source runways: native frames, complete grids, coverage and shared MSL',()=>{
+test('all 66 source runways: native frames, complete grids, coverage and shared MSL',async()=>{
  for(const [id,pack] of Object.entries(packs)){
   const {grid}=regionTerrain(id),bytes=Buffer.from(pack.data,'base64');
   assert.equal(bytes.length,(2*grid.halfWidth/grid.step+1)*(2*grid.halfDepth/grid.step+1)*2);
@@ -35,6 +35,7 @@ test('all 66 source runways: native frames, complete grids, coverage and shared 
   const outside=region.toLocal.point({x:grid.halfWidth+10,z:0});
   assert.equal(continuousCoarseSurface(outside.x,outside.z,state),-airport.elevationM);
  }
+ await import('../../ops/lib/recorded-airports.mjs');
  for(const id of ['hongkong-2010-v1','hongkong-legacy-v2','us1549','af447','training'])assert.equal(regionTerrain(id),null);
 });
 

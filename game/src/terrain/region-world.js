@@ -33,7 +33,7 @@ function slope(grid,x,z,normal){
  return normal.set(h(x-step,z)-h(x+step,z),2*step,h(x,z-step)-h(x,z+step)).normalize();
 }
 
-export function blendFineEdge(g,region){
+export function blendFineEdge(g,region,clippedCoast=false){
  if(!region||region.grid.source.mountainous)return;
  const {grid}=region,{position:p,normal}=g.attributes,edge=grid.near.width/2;
  const fade=new Float32Array(p.count*4),color=new THREE.Color(),n=new THREE.Vector3(),v=new THREE.Vector3();
@@ -42,9 +42,9 @@ export function blendFineEdge(g,region){
   if(distance>=1500)continue;
   const {msl,water}=grid.sample(x,z),weight=1-THREE.MathUtils.smoothstep(distance,0,1500);
   landColor(color,msl).toArray(fade,i*4);
-  // Hong Kong land faces are already clipped to the surveyed shore.
+  // Meshes with coast skirts already follow the surveyed shore.
   // Do not paint a second, coarser channel across a clipped island.
-  const wet=water&&distance<500&&grid.source.sceneryFamily!=='hongkong';
+  const wet=water&&distance<500&&!clippedCoast;
   fade[i*4+3]=wet?-weight:weight;
   v.fromBufferAttribute(normal,i).lerp(slope(grid,x,z,n),weight).normalize();
   normal.setXYZ(i,v.x,v.y,v.z);

@@ -1,3 +1,4 @@
+import {driver,drive} from './traffic-driver.js';
 import {sampleRoadPath,trafficHash,trafficRandom} from './road-data.js';
 
 export const TRAFFIC_STEP=.1;
@@ -13,7 +14,10 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const wrap=v=>Math.atan2(Math.sin(v),Math.cos(v));
 export function trafficGreen(node,lane,time){
  if(node.control!=='traffic_signals')return true;
- const p=sampleRoadPath(lane,lane.length,{}),axis=Math.abs(p.tx)>Math.abs(p.tz)?0:1,phase=(time+trafficHash(node.id)%60)%60;
+ return signalGreen(node.id,sampleRoadPath(lane,lane.length,{}),time);
+}
+export function signalGreen(id,direction,time){
+ const axis=Math.abs(direction.tx)>Math.abs(direction.tz)?0:1,phase=(time+trafficHash(id)%60)%60;
  return axis===0?phase<24:phase>=30&&phase<54;
 }
 export function createRoadTraffic(graph,{maxVehicles=3600,densityScale=1}={}){
@@ -33,7 +37,7 @@ export function createRoadTraffic(graph,{maxVehicles=3600,densityScale=1}={}){
    candidates.push({seed,lane:l.id,s,type,...shape,color:trafficRandom(seed,4)<.08?0xc8a83d:PALETTE[seed%PALETTE.length]});
   }
  }
- candidates.sort((a,b)=>a.seed-b.seed);const vehicles=candidates.slice(0,maxVehicles).map((v,id)=>({...v,id,speed:lanes[v.lane].speed*(.88+trafficRandom(v.seed,5)*.18),speedFactor:.88+trafficRandom(v.seed,5)*.18,phase:'lane',next:-1,turns:0,pose:new Float64Array(6),previous:new Float64Array(6),portal:false,fade:1}));
+ candidates.sort((a,b)=>a.seed-b.seed);const vehicles=candidates.slice(0,maxVehicles).map((v,id)=>({...v,id,...driver(v.seed),speed:0,phase:'lane',next:-1,turns:0,pose:new Float64Array(6),previous:new Float64Array(6),portal:false,fade:1}));
  const buckets=lanes.map(()=>[]),occupied=[],nodeOwner=new Int32Array(nodes.length).fill(-1),entryOwner=new Int32Array(lanes.length).fill(-1),first=new Float32Array(lanes.length).fill(Infinity),scratch={},other={};
  const boundaryEntries=lanes.filter(l=>nodes[l.from].boundary&&eligible[l.id]&&!l.hidden).map(l=>l.id);
  let time=0,clock=0,lastSimulation=null,lastPresentation=null,ticks=0,transitions=0,queued=0,retired=0;
@@ -48,7 +52,7 @@ export function createRoadTraffic(graph,{maxVehicles=3600,densityScale=1}={}){
   }
   v.pose[5]=v.fade;
  }
- for(const v of vehicles){pose(v);v.previous.set(v.pose);}
+ for(const v of vehicles){v.speed=lanes[v.lane].speed*v.speedFactor;pose(v);v.previous.set(v.pose);}
  function chooseNext(v){
   const l=lanes[v.lane],incoming=sampleRoadPath(l,l.length,scratch),options=graph.options[l.id];
   let sum=0;const weighted=[];
@@ -69,15 +73,15 @@ export function createRoadTraffic(graph,{maxVehicles=3600,densityScale=1}={}){
   return trafficGreen(node,l,time)&&(!junction||nodeOwner[l.to]<0||nodeOwner[l.to]===v.id)&&entryOwner[v.next]<0&&first[v.next]>v.length+6;
  }
  function tick(){
-  for(const v of vehicles)v.previous.set(v.pose);
+  for(const v of vehicles){v.previous.set(v.pose);v.previousBrake=v.brake;}
   for(const id of occupied)buckets[id].length=0;occupied.length=0;first.fill(Infinity);queued=0;
   for(const v of vehicles)if(v.phase==='lane'||v.phase==='parked'){if(!buckets[v.lane].length)occupied.push(v.lane);buckets[v.lane].push(v);first[v.lane]=Math.min(first[v.lane],v.s);}
   // Cars already in a junction retain its reservation until their connector ends.
   for(const v of vehicles)if(v.phase==='connector'){
-   v.speed=Math.min(v.speed+2*TRAFFIC_STEP,v.connection.speed);v.s+=v.speed*TRAFFIC_STEP;
+   v.s+=drive(v,TRAFFIC_STEP,v.connection.speed,Infinity,0,Infinity);
    if(v.s>=v.connection.length){
     const node=v.connection.node;if(nodeOwner[node]===v.id)nodeOwner[node]=-1;if(entryOwner[v.next]===v.id)entryOwner[v.next]=-1;
-    const hidden=lanes[v.lane].hidden;v.lane=v.next;v.s=0;v.next=-1;v.connection=null;v.phase='lane';v.portal=hidden;v.turns++;v.entered=ticks;
+    const hidden=lanes[v.lane].hidden;v.lane=v.next;v.speed=Math.min(v.speed,lanes[v.lane].speed);v.s=0;v.next=-1;v.connection=null;v.phase='lane';v.portal=hidden;v.turns++;v.entered=ticks;
     if(!buckets[v.lane].length)occupied.push(v.lane);buckets[v.lane].push(v);first[v.lane]=0;transitions++;
    }
   }
@@ -87,13 +91,13 @@ export function createRoadTraffic(graph,{maxVehicles=3600,densityScale=1}={}){
     if(v.phase==='parked'||v.entered===ticks){leader=v;continue;}
     if(v.next<0)v.next=chooseNext(v);
     const allowed=enterable(v),stop=allowed?lane.length:Math.max(0,lane.length-v.length/2-1),remaining=Math.max(0,stop-v.s);
-    let desired=lane.speed*v.speedFactor;
-    if(!allowed)desired=Math.min(desired,Math.sqrt(2*3.5*remaining));
-    else if(lane.length-v.s<35){const connection=graph.connector(id,v.next);desired=Math.min(desired,Math.sqrt(connection.speed**2+2*3.5*Math.max(0,lane.length-v.s-5)));}
-    let cap=stop;
-    if(leader){const gap=(v.length+leader.length)/2+3.5;cap=Math.min(cap,leader.s-gap);desired=Math.min(desired,Math.max(0,leader.speed+(leader.s-v.s-gap-v.speed*1.2)*.6));}
-    v.speed=Math.max(0,v.speed+clamp(desired-v.speed,-4.5*TRAFFIC_STEP,2*TRAFFIC_STEP));
-    const distance=Math.max(0,Math.min(v.speed*TRAFFIC_STEP,cap-v.s));if(distance<v.speed*TRAFFIC_STEP-.001)v.speed=distance/TRAFFIC_STEP;
+    let limit=lane.speed;
+    if(allowed&&lane.length-v.s<35){
+     const connection=graph.connector(id,v.next);
+     limit=Math.min(limit,Math.sqrt(connection.speed**2+2*v.deceleration*Math.max(0,lane.length-v.s-5)));
+    }
+    const room=leader?leader.s-v.s-(v.length+leader.length)/2-v.clearance:Infinity;
+    const distance=Math.min(remaining,drive(v,TRAFFIC_STEP,limit,room,leader?.speed,allowed?Infinity:remaining));
     v.s+=distance;if(v.speed<.5)queued++;
     if(allowed&&v.s>=lane.length-.001){
      v.connection=graph.connector(id,v.next);v.s=0;v.speed=Math.min(v.speed,v.connection.speed);v.phase='connector';entryOwner[v.next]=v.id;
@@ -123,7 +127,7 @@ export function createRoadTraffic(graph,{maxVehicles=3600,densityScale=1}={}){
  }
  function interpolated(v,out={}){
   const alpha=clamp((clock-time)/TRAFFIC_STEP,0,1),p=v.previous,q=v.pose;
-  out.x=p[0]+(q[0]-p[0])*alpha;out.y=p[1]+(q[1]-p[1])*alpha;out.z=p[2]+(q[2]-p[2])*alpha;out.yaw=p[3]+wrap(q[3]-p[3])*alpha;out.pitch=p[4]+(q[4]-p[4])*alpha;out.fade=p[5]+(q[5]-p[5])*alpha;return out;
+  out.brake=(v.previousBrake??0)*(1-alpha)+v.brake*alpha;out.x=p[0]+(q[0]-p[0])*alpha;out.y=p[1]+(q[1]-p[1])*alpha;out.z=p[2]+(q[2]-p[2])*alpha;out.yaw=p[3]+wrap(q[3]-p[3])*alpha;out.pitch=p[4]+(q[4]-p[4])*alpha;out.fade=p[5]+(q[5]-p[5])*alpha;return out;
  }
  return{graph,vehicles,advanceTo,sync,pose:interpolated,get time(){return time;},get clock(){return clock;},get ticks(){return ticks;},
   stats(){const byClass={},parked=vehicles.filter(v=>v.phase==='parked').length;for(const v of vehicles){const kind=roads[lanes[v.lane].road].kind;byClass[kind]=(byClass[kind]||0)+1;}return{vehicles:vehicles.length,moving:vehicles.length-parked,parked,queued,byClass,ticks,transitions,boundaryRecycles:retired,simulationTime:time};},

@@ -150,7 +150,7 @@ test('night pairs follow the body matrix, freeze, reverse brightness by view and
  const root=new THREE.Group(),camera=new THREE.PerspectiveCamera(60,1,.1,10000);
  const car={...VEHICLE_TYPES[0],type:0,color:0xdddddd};
  const traffic={clock:0,vehicles:[car],pose(v,out){
-  Object.assign(out,{x:0,y:12,z:-this.clock,yaw:0,pitch:.1,fade:this.clock===2?0:1});
+  Object.assign(out,{x:0,y:12,z:-this.clock,yaw:0,pitch:.1,brake:v.brake,fade:this.clock===2?0:1});
  }};
  const renderer=createVehicleRenderer(root,traffic);
  function look(z){camera.position.set(0,13,z);camera.lookAt(0,12,0);return renderer.update(camera,true);}
@@ -161,11 +161,17 @@ test('night pairs follow the body matrix, freeze, reverse brightness by view and
  const nose=new THREE.Vector3(-car.width*.31,car.height*.34,-car.length/2-.07).applyMatrix4(matrix);
  assert(nose.distanceTo(new THREE.Vector3().fromBufferAttribute(position,0))<1e-5);
  assert(color.getW(0)>.9&&color.getW(2)===0);
- const frozen=position.array.slice();
+ const headlight=color.getW(0),frozen=position.array.slice();
  assert.equal(look(-60),false);
  look(60);
  assert.deepEqual(position.array,frozen);
  assert(color.getW(2)>.9&&color.getW(0)===0);
+ const tail=color.getW(2);
+ car.brake=1;traffic.revision=1;look(60);
+ assert(color.getW(2)>tail*2);
+ assert.deepEqual(position.array,frozen);
+ look(-60);assert.equal(color.getW(0),headlight);
+ car.brake=0;
  traffic.clock=1;look(60);assert(Math.abs(position.getZ(0)-frozen[2]+1)<1e-5);
  look(4900);assert(lights.visible&&color.getW(2)>0&&color.getW(2)<.5);
  renderer.update(camera,false);assert(!lights.visible);

@@ -98,7 +98,7 @@ export function createVehicleRenderer(root,traffic,{viewportHeight=()=>600,capac
     submit(v,v.lod,0,p.fade);
     continue;
    }
-   if(intensity>0)lights.add(v,matrix,camera.position,intensity);
+   if(intensity>0)lights.add(v,matrix,camera.position,intensity,p.brake);
    if(distance>=5500||size<=.25)continue;
    const opacity=p.fade*(1-smooth(distance,4900,5500))*smooth(size,.25,.5);
    // Complementary screen-door intervals keep both LODs from adding brightness.

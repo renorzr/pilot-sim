@@ -151,7 +151,7 @@ export function vehicleLights(parent,capacity){
  return {
   get count(){return count;},
   begin(){count=0;},
-  add(v,matrix,camera,fade){
+  add(v,matrix,camera,fade,brake=0){
    if(count+4>position.count)return;
    const m=matrix.elements;
    eye.set(camera.x-m[12],camera.y-m[13],camera.z-m[14]).normalize();
@@ -163,7 +163,7 @@ export function vehicleLights(parent,capacity){
     for(let side=-1;side<=1;side+=2){
      bulb.set(side*v.width*.31,v.height*.34,end*(v.length/2+.07)).applyMatrix4(matrix);
      position.setXYZ(count,bulb.x,bulb.y,bulb.z);
-     color.setXYZW(count++,c.r,c.g,c.b,alpha);
+     color.setXYZW(count++,c.r,c.g,c.b,alpha*(end>0?1+1.6*brake:1));
     }
    }
   },

@@ -97,7 +97,7 @@ export function regionalLights({root,manifest,airport,sourceCache,current,height
    }
    const r=tile.routes[index];
    if(!local&&!isMajorRoad(r))continue;
-   const road=loaded.get(r.id)??nightFlow?.lookup(r.id)??prepareRegionalRoute(r,airport,manifest,heightAt,{lazyLanes:true});
+   const road=loaded.get(r.id)??nightFlow?.reusable(r.id)??prepareRegionalRoute(r,airport,manifest,heightAt,{lazyLanes:true});
    if(flowWanted.has(tile.id)&&!road.tunnel)nightFlow?.prepare(road);
    routes.set(r.id,road);
   }

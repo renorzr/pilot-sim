@@ -37,7 +37,7 @@ export async function loadRegionalTraffic({root,airport,water,exclude,cache,sour
   try{
    const tile=await loadRegionalTile(record,airport,sourceCache,current);if(!current())return;
    const include=r=>tier==='full'||isMajorRoad(r),key=record.id+'/'+tier;
-   for(const r of tile.routes){if(!include(r))continue;if(!routes.has(r.id)){const prepared=flow.night.lookup(r.id)??prepareRegionalRoute(r,airport,manifest,heightAt,{lazyLanes:true});routes.set(r.id,prepared);flow.add(prepared);}routeRefs.set(r.id,(routeRefs.get(r.id)||0)+1);e.routeIds.push(r.id);}
+   for(const r of tile.routes){if(!include(r))continue;if(!routes.has(r.id)){const prepared=flow.night.reusable(r.id)??prepareRegionalRoute(r,airport,manifest,heightAt,{lazyLanes:true});routes.set(r.id,prepared);flow.add(prepared);}routeRefs.set(r.id,(routeRefs.get(r.id)||0)+1);e.routeIds.push(r.id);}
    let arrays=await cache.getArrays(namespace,key+'/prepared',{isCurrent:current}),metadata=await cache.get(namespace,key+'/metadata');
    if(!validGeometry(arrays,metadata)){
     const graph=regionalSurfaceGraph({...tile,pieces:tile.pieces.filter(([i])=>include(tile.routes[i]))},routes,airport,manifest,heightAt),steps=prepareRoadSurfaces(graph,heightAt);let step,last=performance.now();

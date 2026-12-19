@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import {airportOf} from '../src/airports/registry.js';
 import {surfaceHeight} from '../src/terrain/heightfield.js';
 import {createRegionalFlow} from '../src/airports/regional-traffic-flow.js';
-import {prepareRegionalRoute,regionalSurfaceGraph,selectRegionalTiles,regionalTileId} from '../src/airports/regional-traffic-data.js';
+import {loadRegionalManifest,prepareRegionalRoute,regionalSurfaceGraph,selectRegionalTiles,regionalTileId} from '../src/airports/regional-traffic-data.js';
 import {loadRegionalTraffic} from '../src/airports/regional-traffic-world.js';
 import {createVehicleRenderer} from '../src/airports/road-vehicles.js';
 const airport=airportOf('lax'),manifest={schema:1,airportId:'lax',identity:'a'.repeat(64),bounds:[-30000,-30000,30000,30000],tileSize:4000,innerRadiusM:6000,center:[airport.viewCenter.x,airport.viewCenter.z],frame:{threshold:Object.values(airport.unproject(0,0)),heading:airport.runway.heading},drivingSide:'right',bridgeDeckReference:'terrain',tiles:[]};
@@ -202,9 +202,10 @@ test('Shanghai night retains one moving lane through tile cuts, handover, pause 
  const camera=new THREE.Vector3(12000,100,500),frustum=new THREE.Frustum();
  const cars=()=>[...night.candidates(camera,frustum)];
  night.retain('2:0',[r],true);
- const v=cars().find(v=>!v.lane.reverse&&v.phase<1000);
+ const v=cars().filter(v=>!v.lane.reverse&&v.s<995).at(-1);
  assert(v);assert.equal(flow.vehicles.length,0);
- time=(1000-v.phase)/v.speed-.1;
+ while(time<30&&night.pose(v).x<11999)time+=.025;
+ assert(time<30);
  const a=night.pose(v);assert.equal(regionalTileId(a.x,a.z),'2:0');
  night.retain('3:0',[prepared()],true);
  night.retain('3:0',[r],true);
@@ -214,7 +215,7 @@ test('Shanghai night retains one moving lane through tile cuts, handover, pause 
  assert.deepEqual(night.pose(v),a);assert.equal(cars().filter(c=>c.id===v.id).length,1);
  time+=.2;
  const b=night.pose(v);assert.equal(regionalTileId(b.x,b.z),'3:0');
- assert(Math.abs(b.x-a.x-v.speed*.2)<.001);assert.equal(a.yaw,b.yaw);
+ assert(Math.abs(b.x-a.x-v.speed*.2)<.2);assert.equal(a.yaw,b.yaw);
  flow.remove(r.id);
  assert.deepEqual(night.pose(v),b);
  night.release('3:0');assert.equal(cars().length,0);
@@ -240,7 +241,7 @@ test('lamp prefetch supplies distant moving traffic with no surface or collision
  layer.dispose();assert.equal([...night.candidates(camera.position,frustum)].length,0);
 }));
 
-test('Pudong review trace matches the rendered bulbs across both source tiles',async()=>{
+test('Pudong review camera sweep tracks the new seeded vehicle and bulbs across both source tiles',async()=>{
  const asset=async path=>readFile(new URL('../../public/'+path,import.meta.url));
  const review=JSON.parse(await asset('assets/shanghai-night-review/range.json'));
  const m=JSON.parse(await asset('assets/cities/pudong/traffic-region-v1.json')),a=airportOf('pudong');
@@ -255,6 +256,7 @@ test('Pudong review trace matches the rendered bulbs across both source tiles',a
  const root=new THREE.Group(),camera=new THREE.PerspectiveCamera(34,16/9,.7,30000);
  const renderer=createVehicleRenderer(root,flow,{capacity:128,viewportHeight:()=>450});
  const visited=new Set();
+ let previous;
  try{
   assert.equal(review.trace.length,51);
   for(const frame of review.trace){
@@ -266,14 +268,22 @@ test('Pudong review trace matches the rendered bulbs across both source tiles',a
    assert.equal(matches.length,1);
    const pose=flow.night.pose(matches[0]);
    visited.add(regionalTileId(pose.x,pose.z));
-   for(const key of ['x','y','z','yaw'])assert(Math.abs(pose[key]-frame[key])<.001,key+' at frame '+frame.i);
+   // The archived camera sweep predates independent speeds. Check the new
+   // vehicle against its own path and clock, including the paused orbit.
+   if(previous){
+    const dt=time-previous.time;
+    const moved=Math.hypot(pose.x-previous.x,pose.z-previous.z);
+    assert(Math.abs(moved-matches[0].speed*dt)<.02);
+    assert(Math.abs(pose.yaw-previous.yaw)<.01);
+   }else assert(Math.hypot(pose.x-9138.387,pose.z+44.658)<.01);
+   previous={...pose,time};
    // Count actual four-bulb groups, including any duplicates from a second tile.
    const {attributes,drawRange}=root.getObjectByName('traffic/headlights-and-tails').geometry;
    let groups=0;
    for(let i=0;i<drawRange.count;i+=4){
     let x=0,z=0;
     for(let j=i;j<i+4;j++){x+=attributes.position.getX(j);z+=attributes.position.getZ(j);}
-    if(Math.hypot(x/4-frame.x,z/4-frame.z)<.05)groups++;
+    if(Math.hypot(x/4-pose.x,z/4-pose.z)<.05)groups++;
    }
    assert.equal(groups,1,'frame '+frame.i);
    if(frame.eye[1]>5600)assert.equal(renderer.stats().visible,0);
@@ -291,7 +301,7 @@ test('LAX freeway crosses a tile cut with one continuous set of bulbs through 16
  const flow=createRegionalFlow({clock:()=>time,manifest:m});
  const root=new THREE.Group(),camera=new THREE.PerspectiveCamera(45,1,.1,30000);
  const renderer=createVehicleRenderer(root,flow,{capacity:128,range:airport.scenery.nightLights.vehicles});
- const id='regional/way/72869196:false:1/2';
+ const id='regional/way/72869196:false:0/1';
  const tiles=new Set();
  let previous;
  try{
@@ -303,7 +313,7 @@ test('LAX freeway crosses a tile cut with one continuous set of bulbs through 16
     flow.night.retain(key,[prepareRegionalRoute(route,airport,m,heightAt)],true);
    }
    if(i===34)flow.night.release('2:-3');
-   time=6.9+i*.05;
+   time=6.7+i*.05;
    flow.night.advance();
    const cars=[...flow.night.candidates(new THREE.Vector3(9952,100,-8000),new THREE.Frustum())].filter(v=>v.id===id);
    assert.equal(cars.length,1);
@@ -362,3 +372,149 @@ test('LAX static roads beyond 16.5 km retain one batch as the moving fleet comes
  }finally{layer.dispose();}
  assert(!root.children.length);
 }));
+
+import {signalGreen} from '../src/airports/road-traffic.js';
+import {roadPath,trafficRandom} from '../src/airports/road-data.js';
+
+test('driver seeds preserve class density, speed limits and clearance through tier changes and wraps',()=>{
+ let time=0;
+ const flow=createRegionalFlow({manifest,clock:()=>time});
+ const road=prepared({...route(),forward:3,speed:10});
+ const loop=roadPath([11000,0,500,11500,0,500,11500,0,900,11000,0,900,11000,0,500]);
+ const short=roadPath([11000,0,500,11017,0,500]);
+ road.lanes.push({...road.lanes[0],...loop,key:'loop'},{...road.lanes[0],...short,key:'short'});
+ flow.add(road);
+ const tiers=new Set();
+ for(let i=0;i<1200;i++){
+  time=i*.05;
+  const z=[500,3100,5100,3100,500][Math.floor(i/240)];
+  flow.update({x:12000,z});
+  for(const lane of road.lanes){
+   const cars=lane.cars;
+   if(lane.key==='short'){assert.equal(cars.length,0);continue;}
+   if(!i){
+    const n=lane.length*lane.density*.85;
+    assert.equal(cars.length,Math.floor(n)+Number(trafficRandom(lane.key,91)<n%1));
+    assert.equal(lane.closed,lane.key==='loop');
+    assert(cars[0].s>=cars[0].length/2&&cars.at(-1).s+cars.at(-1).length/2<=lane.length);
+    for(const field of ['speedFactor','headway','clearance','acceleration','deceleration','reaction'])
+     assert.equal(new Set(cars.map(v=>v[field])).size,cars.length);
+    const gaps=cars.slice(1).map((v,j)=>v.s-cars[j].s);
+    assert(Math.max(...gaps)>3*Math.min(...gaps));
+   }
+   flow.pose(cars[0]);
+   tiers.add(lane.dt);
+   const at=v=>(v.s+v.move*(time-lane.start)/lane.dt)%lane.length;
+   for(let j=0;j<cars.length;j++){
+    const v=cars[j],leader=cars[(j+1)%cars.length];
+    assert(v.speed>=0&&v.speed<=lane.speed+1e-6&&lane.speed<=10);
+    const gap=(at(leader)-at(v)+lane.length)%lane.length;
+    assert(gap+1e-5>=(v.length+leader.length)/2+v.clearance);
+    if(i)assert((at(v)-v.last+lane.length+1e-6)%lane.length<.46);
+    v.last=at(v);
+   }
+  }
+ }
+ assert.equal(tiers.size,3);
+});
+
+test('source indices map to approaching lanes only, queue at offset red lights and restart in order',()=>{
+ let time=0;
+ const flow=createRegionalFlow({manifest,clock:()=>time});
+ const r=route();
+ const road=prepared(r,{...manifest,signals:{[r.id]:[[1,9,1],[2,2,1],[1,9,-1]]}});
+ road.lanes[0].density=.04; // Rush-hour queue even with large seeded gaps.
+ flow.add(road);
+ const [lane,reverse]=road.lanes;
+ assert.equal(reverse.stops.length,1);
+ const [a,b]=lane.stops;
+ assert(Math.abs(a.line-2996)<.1&&Math.abs(b.line-5996)<.1);
+ assert(!signalGreen(a.id,a,0)&&signalGreen(b.id,b,0));
+ const focus={x:14000,z:500};
+ flow.update(focus);
+ const approaching=lane.cars.filter(v=>v.s+v.length/2<a.line);
+ let queued,lastStart=36;
+ const starts=[];
+ for(let i=1;i<460;i++){
+  time=i/10;
+  flow.update(focus);
+  if(time<36)for(const v of approaching)assert(flow.pose(v).x-11000+v.length/2<=a.line+.002);
+  if(time===35){
+   queued=approaching.filter(v=>v.speed<.1).reverse();
+   assert(queued.length>=3);
+   assert(Math.abs(queued[0].s+queued[0].length/2-a.line)<.01);
+   assert(flow.pose(queued[0]).brake>.99);
+  }
+  if(queued)for(const v of queued)if(v.speed>.1&&!starts.includes(v)){
+   assert(time>lastStart);
+   lastStart=time;
+   starts.push(v);
+  }
+ }
+ assert(starts.length>=3);
+ for(let j=0;j<3;j++)assert.equal(starts[j].id,queued[j].id);
+ assert(flow.pose(queued[0]).brake<.01);
+});
+
+for(const id of ['pudong','shuangliu','daxing'])test(id+': signal records match pinned whole ways and valid approaches',async()=>{
+ const asset=path=>readFile(new URL('../../public/'+path,import.meta.url));
+ const airport=airportOf(id),path='assets/cities/'+id+'/traffic-region-v1.json';
+ const source=JSON.parse(await asset(path)),original=globalThis.fetch;
+ let m;
+ try{
+  globalThis.fetch=async()=>Response.json(source);
+  m=await loadRegionalManifest(airport,path,cache());
+  globalThis.fetch=async()=>Response.json({...source,identity:'f'.repeat(64)});
+  assert(!(await loadRegionalManifest(airport,path,cache())).signals);
+ }finally{globalThis.fetch=original;}
+ const remaining=new Set(Object.keys(m.signals));
+ assert(remaining.size>0);
+ const nodes=new Map();
+ for(const record of m.tiles){
+  const tile=JSON.parse(gunzipSync(await asset(record.path)));
+  for(const r of tile.routes){
+   if(!m.signals[r.id])continue;
+   assert(!r.bridge&&!r.tunnel&&!r.layer);
+   for(const [index,node,direction] of m.signals[r.id]){
+    assert([1,-1].includes(direction)&&direction!==-r.oneway);
+    assert(Number.isSafeInteger(node)&&node>0&&r.points[index-direction]);
+    const [lon,lat,lift]=r.points[index];
+    assert.equal(lift,0);
+    const key=lon+','+lat;
+    if(nodes.has(node))assert.equal(nodes.get(node),key);
+    nodes.set(node,key);
+   }
+   remaining.delete(r.id);
+  }
+ }
+ assert.equal(remaining.size,0);
+});
+
+import {createRoadObstacleIndex} from '../src/airports/road-obstacles.js';
+test('regional contacts match the interpolated lamp fleet across fractional steps and view reversals',()=>{
+ let t=0;
+ const flow=createRegionalFlow({manifest,clock:()=>t}),road=prepared();
+ flow.add(road);
+ flow.night.retain('3:0',[road],true);
+ const index=createRoadObstacleIndex({airportId:'lax',roads:[road]},flow,[]);
+ const focus={x:13000,z:500};
+ flow.update(focus);
+ const v=flow.vehicles[0];
+ const root=new THREE.Group(),camera=new THREE.PerspectiveCamera(50,1,.1,30000);
+ const renderer=createVehicleRenderer(root,flow,{capacity:256});
+ try{
+  for(const distance of [100,2000,-2000,-100]){
+   t+=.035;
+   flow.update(focus);
+   const lamp=flow.night.pose(v);
+   camera.position.set(lamp.x,80,lamp.z+distance);
+   camera.lookAt(lamp.x,lamp.y,lamp.z);
+   renderer.update(camera,true);
+   const hit=[...index.candidates(lamp,lamp,1,1,t)].find(o=>o.id==='traffic/car/'+v.seed);
+   assert(hit);
+   assert.equal(hit.cx,lamp.x);
+   assert.equal(hit.cz,lamp.z);
+   assert.equal(hit.angle,lamp.yaw);
+  }
+ }finally{renderer.dispose();}
+});

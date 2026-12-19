@@ -100,19 +100,40 @@ and lane templates are prepared lazily, avoiding a complete city vehicle fleet.
 The airport fleet continues its existing simulation, so both can overlap the
 transition vicinity without resetting either system.
 
-`regional-traffic-flow.js` uses reproducible per-lane speeds, headways, vehicle
-identities, colours and phases. Position is a function of the shared traffic
-clock. Tile eviction, reloading or camera changes cannot rewind a car. These
-regional flows use lighter junction behavior than the detailed airport network;
-they do not claim exact signal phases, driver priorities or measured local demand.
-Vehicles fade at actual source-route ends and the airport transition, rather
-than restarting at each tile seam. Normal pause and presentation clocks use the
-same rules as airport traffic.
+`regional-traffic-flow.js` retains the class-specific fleet counts. Stable lane
+and vehicle seeds distribute spare length across unequal gaps after reserving
+body lengths and parking clearances. The airport and regional fleets share
+driver parameters, following and reaction delays. Each regional lane owns one
+ordered fleet, including across tile cuts. Near lanes advance at 10 Hz, medium
+lanes every 0.3 s. Distant lanes use one-second steps, with group translation
+for unsignalled traffic. Hysteresis avoids repeated tier changes. Contacts,
+body instances and paired lights use the same interpolated path distance.
+Brake intensity affects only rear lights. Open ways fade and recycle at their
+ends. The last 2,048 released populated routes retain their state. Detailed
+lanes skip old steps after long absences (>12 s), and routes beyond that cache
+reinitialize from their seeds. This is a visual traffic model without overtaking,
+lane changes or regional navigation.
+
+### Regional signal overlays
+
+`ops/regional-signals.py CITY SOURCE.osm.pbf` requires pyosmium and the
+materialized city pack. It checks the locked road manifest, pinned PBF and
+individual compressed and decoded tiles. It writes
+`data/<city>-signals.json` for dynamic import alongside the matching manifest
+identity. This keeps the original published road packs immutable. Each tuple
+is a source vertex index, OSM traffic signal node ID and approach direction
+(+1 along the way, -1 against it). Both way membership and node coordinates
+must match. The exporter excludes bridges, elevated nodes, nonzero layers,
+tunnels and unsupported directions. Stop lines use an estimated setback of
+at least 4 m or half the road width. Phases use the same estimated 60 s cycle
+as airport signals, offset by node ID. No signals are inferred from geometric
+crossings. Pinned overlays currently cover Pudong (shared Shanghai source),
+Shuangliu and Daxing. Missing or mismatched overlays leave following active.
+Derived from © OpenStreetMap contributors under ODbL 1.0.
 
 Regional source blobs and prepared major/full geometry are cached in IndexedDB
-under source/terrain/model identities. In-memory geometry is bounded; previously
-visited districts can reconstruct the same vehicle positions at the current
-clock from their cached data. Missing or cancelled tiles cannot install late
+under source/terrain/model identities. In-memory geometry is bounded; recently
+visited districts can resume their cached lane state. Missing or cancelled tiles cannot install late
 models, and denied storage still permits in-memory play. Static bridge contacts
 and car contacts use the same committed tile geometry and car poses as rendering.
 Initial landing-practice footprints are prepared around the aircraft's starting

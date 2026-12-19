@@ -11,10 +11,21 @@ export function selectRegionalTiles(manifest,position,velocity={x:0,z:0}){
  const distance=(t,p)=>Math.hypot(Math.max(t.bounds[0]-p.x,0,p.x-t.bounds[2]),Math.max(t.bounds[1]-p.z,0,p.z-t.bounds[3]));
  return manifest.tiles.filter(t=>distance(t,position)<REGION_ACTIVE_RADIUS+1000||distance(t,ahead)<REGION_ACTIVE_RADIUS).sort((a,b)=>distance(a,position)-distance(b,position)).slice(0,28);
 }
+const overlays={
+ pudong:()=>import('./data/pudong-signals.json',{with:{type:'json'}}),
+ shuangliu:()=>import('./data/shuangliu-signals.json',{with:{type:'json'}}),
+ daxing:()=>import('./data/daxing-signals.json',{with:{type:'json'}}),
+};
 export async function loadRegionalManifest(airport,path,cache){
  const namespace=sceneryCacheId(airport)+':images:1',key='manifest/'+siteUrl(path),valid=m=>m?.schema===1&&m.airportId===scenerySourceId(airport)&&m.tileSize===REGION_TILE_SIZE&&/^[a-f0-9]{64}$/.test(m.identity)&&Array.isArray(m.tiles)&&m.tiles.every(t=>t.bounds?.length===4&&t.bounds.every(Number.isFinite)&&(scenerySource(airport)?.trafficTilePrefixes||['assets/cities/'+scenerySourceId(airport)+'/traffic-region-v1/']).some(prefix=>t.path.startsWith(prefix)));
  let value;try{const r=await fetch(siteUrl(path),{cache:'no-cache'});if(!r.ok)throw Error('Regional road metadata unavailable');value=await r.json();if(!valid(value))throw Error('Invalid regional road metadata');cache.put(namespace,key,value);}catch(e){value=await cache.get(namespace,key);if(!valid(value))throw e;}
- validateSceneryFrame(airport,value.frame,'Regional road');return value;
+ validateSceneryFrame(airport,value.frame,'Regional road');
+ const load=overlays[value.airportId];
+ if(load){
+  const {default:signals}=await load().catch(()=>({}));
+  if(signals?.identity===value.identity)return {...value,signals:signals.routes};
+ }
+ return value;
 }
 export async function loadRegionalTile(record,airport,cache,isCurrent=()=>true){
  const namespace=sceneryCacheId(airport)+':images:1',key='regional-roads/'+record.sha256;
@@ -30,6 +41,26 @@ export async function loadRegionalTile(record,airport,cache,isCurrent=()=>true){
  if(!tile){if(!isCurrent())throw new DOMException('Regional load cancelled','AbortError');const r=await fetch(siteUrl(record.path)+'?v='+record.sha256.slice(0,12));if(!r.ok)throw Error('Regional road tile unavailable');blob=await r.blob();tile=await decode(blob);cache.put(namespace,key,blob);}return tile;
 }
 export const isMajorRoad=record=>!['residential','unclassified','living_street','service'].includes(record.kind);
+// lanePath samples equal intervals of the centreline. Map the exact source
+// vertex through those intervals so bends and reverse lanes keep their own
+// chainage. The stop line setback is estimated, not surveyed.
+function laneStops(records,points,road,lane){
+ const stops=[];
+ for(const [index,id,direction] of records){
+  if(lane.reverse!==(direction<0))continue;
+  let distance=0;
+  for(let i=1;i<=index;i++)distance+=Math.hypot(points[i][0]-points[i-1][0],points[i][2]-points[i-1][2]);
+  const lengths=lane.lengths,n=lengths.length-1;
+  const ratio=Math.min(1,distance/road.path.length);
+  const u=(lane.reverse?1-ratio:ratio)*n,j=Math.min(n-1,Math.floor(u));
+  const line=lengths[j]+(u-j)*(lengths[j+1]-lengths[j])-Math.max(4,road.width*.5);
+  if(line>7){
+   const {tx,tz}=sampleRoadPath(lane,line);
+   stops.push({line,id,tx,tz});
+  }
+ }
+ return stops;
+}
 export function prepareRegionalRoute(record,airport,manifest,heightAt,{lazyLanes=false}={}){
  const elevationProfile=roadBridgeProfile(record,airport),points=record.points.map(([lon,lat,lift])=>{const p=airport.project(lon,lat);if(lift>0&&manifest.bridgeDeckReference==='airport')lift-=Math.min(0,heightAt(p.x,p.z));return[p.x,lift,p.z];}),path=resampleRoadPath(points,heightAt,elevationProfile?.heights),raised=!!elevationProfile||points.some(p=>p[1]>.05),bounds=[Infinity,Infinity,-Infinity,-Infinity];for(const p of points){bounds[0]=Math.min(bounds[0],p[0]);bounds[1]=Math.min(bounds[1],p[2]);bounds[2]=Math.max(bounds[2],p[0]);bounds[3]=Math.max(bounds[3],p[2]);}const {points:sourcePoints,...properties}=record;const road={...properties,path,raised,elevationProfile:!!elevationProfile,suspension:!!elevationProfile?.suspension,lanes:[],bounds,major:isMajorRoad(record)},hand=manifest.drivingSide==='left'?-1:1,profile=TRAFFIC_PROFILES[record.kind];
  road.ensureLanes=()=>{if(road.lanes.length)return;
@@ -37,7 +68,10 @@ export function prepareRegionalRoute(record,airport,manifest,heightAt,{lazyLanes
   const count=reverse&&!road.oneway?road.backward:road.forward;
   for(let slot=0;slot<count;slot++){
    const offset=(road.oneway?(slot+.5-count/2)*3.25:(slot+.5)*3.25)*hand;
-   road.lanes.push({...lanePath(road,reverse,offset,heightAt,false),key:road.id+':'+reverse+':'+slot,reverse,slot,speed:Math.min(profile.speed,road.speed>0?road.speed*.9:Infinity),density:profile.density,kind:road.kind,major:road.major});
+   const lane={...lanePath(road,reverse,offset,heightAt,false),key:road.id+':'+reverse+':'+slot,reverse,slot,speed:Math.min(profile.speed,road.speed>0?road.speed*.9:Infinity),density:profile.density,kind:road.kind,major:road.major};
+   const signals=manifest.signals?.[road.id];
+   if(signals)lane.stops=laneStops(signals,points,road,lane);
+   road.lanes.push(lane);
   }
  }
  };if(!lazyLanes)road.ensureLanes();return road;

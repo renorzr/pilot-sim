@@ -30,7 +30,7 @@ async function install(record,read){
   id,recordedFrameId:id!==airportId?airportId:null,historicalLayout,
   name:'香港赤鱲角国际机场'+(historicalLayout?' · 2010':''),english:'HONG KONG INTERNATIONAL'+(historicalLayout?' · 2010':''),
   cityId:'hong-kong',city:'香港',shortName:historicalLayout?'香港 · 2010':'香港赤鱲角',
-  groundMaxSpanM:65,vectorClearanceMSL:5000,radioGroup:'hongkong',nightProfile:layout.region?'hongkong':null,
+  groundMaxSpanM:65,vectorClearanceMSL:5000,radioProfile:{group:'hongkong'},nightProfile:layout.region?'hongkong':null,
   sceneryLayers:{terrain:true,airportBuildings:true,woodlands:false,publicRoadTraffic:false},
   terrainConfig:{width:60000,depth:60000,columns:grid,rows:grid,waterLevel:historicalLayout?-6.7056:-8.2296},
   ...(historicalLayout?{arrivalOffsetM:3.5,arrivalLeadId:'game-2010-apron-N24'}:{})

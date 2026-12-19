@@ -1,8 +1,12 @@
+import cityPhysics from './data/lax-city-physics.json' with {type:'json'};
+import detail from './data/shuangliu-mountains-v1.json' with {type:'json'};
+import imagery from './data/sichuan-ground-v1.json' with {type:'json'};
 import {SHANGHAI_REGION} from '../regions/shanghai.js';
 import {cityLights,nightProfiles} from './city-light-profile.js';
 import {laxNight,laxSource} from './lax-config.js';
 import {MAPPED_LIGHTING} from './mapped-lighting.js';
 
+export {detail as defaultMountainPatch};
 export const training={lighting:{sun:2.9,ambient:2.1,environment:.35}};
 export const atlantic={lighting:{sun:.08,ambient:.28,environment:.35},oceanSky:true};
 
@@ -10,7 +14,7 @@ export const atlantic={lighting:{sun:.08,ambient:.28,environment:.35},oceanSky:t
 // sea polygons and building footprints inside its own aerodrome boundary.
 function mapped(cityLoader,airportModel,options={}){
   return {fixedNight:!!options.nightLights,cityLoader,airportModel,lighting:MAPPED_LIGHTING,shadows:true,
-    roads:'city',water:'sea',buildings:'aerodrome',...options};
+    roads:'city',seaLevelMSL:0,water:'sea',buildings:'aerodrome',...options};
 }
 export const daxing=mapped(()=>import('./daxing-city-world.js').then(m=>m.loadDaxingCity),'daxing',{
   nightLights:nightProfiles.daxing,
@@ -22,33 +26,33 @@ export const xiaoshan=mapped(()=>import('./xiaoshan-city-world.js').then(m=>m.lo
 export const changi=mapped(()=>import('./changi-city-world.js').then(m=>m.loadChangiCity),'changi',{
   nightLights:nightProfiles.changi,
   buildings:'all',excludeFeatureIds:['way/744520551','way/547383951','way/744653030','way/173010406'],
-  qf32Effects:true,
+  treeBaseM:14,qf32Effects:true,
 });
 export const kansai=mapped(()=>import('./kansai-city-world.js').then(m=>m.loadKansaiCity),'kansai',{
   nightLights:nightProfiles.kansai,
-  roadsManagedExternally:true,
+  approachFacility:'pier',roadsManagedExternally:true,
 });
 export const newYork=mapped(()=>import('./jfk-city-world.js').then(m=>m.loadJfkCity),'jfk',{
   nightLights:nightProfiles.newYork,
-  newYorkBridge:true,
+  obstacleProviders:['bridgeMembers'],newYorkBridge:true,
 });
 export const hudson=mapped(()=>import('../history/nyc-city.js').then(m=>m.loadHistoricalCity),null,{
-  historicalEffects:true,
+  obstacleProviders:['eventObjects'],eventContacts:true,runwayElevationMSL:true,historicalEffects:true,
 });
 export function updateNightClip(camera,dayFar,profile,night){
  const far=night?Math.max(dayFar,(profile.maxRange??0)+(profile.clipMargin??0)):dayFar;
  if(camera.far!==far){camera.far=far;camera.updateProjectionMatrix();}
 }
 export const lax=mapped(()=>import('./lax-city-world.js').then(m=>m.loadLaxCity),'lax',{
-  citySource:laxSource,nightLights:laxNight,runwaySegmentLength:60,
+  cityPhysics,denseReplacesBlocks:true,staticObstacles:'urbanBlocks',citySource:laxSource,nightLights:laxNight,runwaySegmentLength:60,
   buildings:'all',water:'all',waterColor:'#446c82',
 });
 export const shuangliu=mapped(()=>import('./shuangliu-city-world.js').then(m=>m.loadShuangliuCity),'shuangliu',{
   nightLights:nightProfiles.shuangliu,
-  buildings:'none',water:'all',terrainRevision:'ctu-terrarium-250m-v1',mountainPatch:true,sunOffset:[-5000,3500,5000],
+  buildings:'none',water:'all',terrainRevision:'ctu-terrarium-250m-v1',staticObstacles:'aerodromeBuildings',mountainPatch:detail,mountainImagery:imagery,sunOffset:[-5000,3500,5000],
 });
 export const shanghai=mapped(()=>import('../regions/shanghai-city.js').then(m=>m.loadShanghaiCity),'shanghai',{
-  citySource:SHANGHAI_REGION,nightLights:cityLights,runwaySegmentLength:60,water:'all',logarithmicDepthBuffer:true,
+  obstacleProviders:['terminalLandmarks'],citySource:SHANGHAI_REGION,nightLights:cityLights,runwaySegmentLength:60,water:'all',logarithmicDepthBuffer:true,
 });
 export const pudong={...shanghai,diagonalHold:true};
 // The packed terrain has one source frame per edition. Its buildings and
@@ -63,7 +67,7 @@ export function surveyed(airport){
   regionalDetail:!!airport.data.region,
  });
  return mapped(()=>import('./mapped-city-world.js').then(m=>m.loadMappedCity),'structures',{
-  citySource,nightLights:nightProfiles[airport.nightProfile]||cityLights,fixedNight:!!airport.nightProfile,regionalWater:true,
+  citySource,nightLights:nightProfiles[airport.nightProfile]||cityLights,fixedNight:!!airport.nightProfile,
   runwaySegmentLength:citySource.regionalDetail?60:undefined,
   roads:'airport',water:'all',buildings:'all',parkingPositions:true,signAtlas:true,approachLength:900,
  });

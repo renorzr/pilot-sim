@@ -219,3 +219,107 @@ test('cold modern → event → old recordings → warm modern resolves frames b
  assert.equal(seen.length,5);
  assert(airportOf(modern.id)===modern);
 });
+
+import {parse} from '@babel/parser';
+
+// Propagate literal aliases (including arrays and folded concatenation).
+// The other operand can be any expression, e.g. a split frame ID or a
+// destructured/renamed property. Declarations in the registry are data.
+function identityBranches(code,ids){
+ const nodes=[],bindings=new Map();
+ function visit(node){
+  if(!node?.type)return;
+  nodes.push(node);
+  if(node.type==='VariableDeclarator'&&node.id.type==='Identifier')bindings.set(node.id.name,node.init);
+  if(node.type==='ImportSpecifier'&&ids.has(node.imported.name.toLowerCase()))
+   bindings.set(node.local.name,{type:'StringLiteral',value:node.imported.name});
+  for(const child of Object.values(node))if(Array.isArray(child))child.forEach(visit);else if(child?.type)visit(child);
+ }
+ visit(parse(code,{sourceType:'module'}));
+ function literal(n,depth=0){
+  if(!n||depth>8)return;
+  const next=x=>literal(x,depth+1);
+  if(n.type==='StringLiteral')return n.value;
+  if(n.type==='Identifier'){
+   if(n.name===n.name.toUpperCase()&&ids.has(n.name.toLowerCase()))return n.name;
+   return next(bindings.get(n.name));
+  }
+  if(n.type==='MemberExpression'&&n.property.name==='id')return next(n.object);
+  if(n.type==='NewExpression'&&n.callee.name==='Set')return next(n.arguments[0]);
+  if(n.type==='CallExpression'&&['airportOf','airportBaseId','airportRunwayId'].includes(n.callee.name))return next(n.arguments[0]);
+  if(n.type==='BinaryExpression'&&n.operator==='+'){
+   const a=next(n.left),b=next(n.right);
+   if(a!=null&&b!=null)return a+b;
+  }
+  if(n.type==='ArrayExpression')return n.elements.map(next);
+  if(n.type==='RegExpLiteral')return n.pattern.replace(/\{\d+(,\d*)?\}/g,'');
+  if(n.type==='TemplateLiteral')return n.quasis.map(q=>q.value.raw).join('@');
+ }
+ function identity(value){
+  if(Array.isArray(value))return value.some(identity);
+  return typeof value==='string'&&(/(?:modern|2010)-v\d/i.test(value)||
+   value.toLowerCase().split(/[^a-z0-9-]+/).some(k=>ids.has(k)||/^(?:0?[1-9]|[12]\d|3[0-6])[lrc]?$/.test(k)));
+ }
+ const hits=[];
+ for(const n of nodes){
+  let args=[];
+  if(n.type==='BinaryExpression'&&['==','===','!=','!==','in'].includes(n.operator))args=[n.left,n.right];
+  if(n.type==='SwitchCase')args=[n.test];
+  if(n.type==='CallExpression'&&['startsWith','endsWith','includes','has','match','test','indexOf'].includes(n.callee.property?.name))
+   args=[n.callee.object,...n.arguments];
+  const fixedRevision=args.some(a=>a?.type==='NumericLiteral')&&args.some(a=>/revision$/i.test(a?.name??a?.property?.name));
+  if(fixedRevision||args.some(a=>identity(literal(a))))hits.push(n.loc.start.line);
+ }
+ return hits;
+}
+test('common runtime and compilers reject airport, region, layout and runway dispatch through aliases',async()=>{
+ const {AIRPORTS}=await import('../src/airports/registry.js');
+ const ids=new Set(AIRPORTS.flatMap(a=>[a.id,a.region?.id,a.iata,a.ident,a.cityId]).filter(Boolean).map(x=>x.toLowerCase()));
+ for(const example of [
+  "const key='la'+'x'; if(frame.split('@')[0]===key) act()",
+  "const bases=new Set(['jfk']); if(bases.has(id)) act()",
+  "if(airportBaseId(a)===airportOf('lax').id) act()",
+  "if(scene.revision===4) act()",
+  "const ends=['16L']; const {id:end}=runway; ends.includes(end)",
+  "switch(v){case 'modern-v4':break}", "if(/^jfk@/.test(a)) act()",
+  "const {region:r}=a; if('new-york'===r.id) act()",
+  "import {LAX as field} from './registry.js'; if(field===a) act()"
+ ])assert(identityBranches(example,ids).length,example);
+ const modules=[...shared,'airports/woodland-data','airports/ground-profiles','airports/obstacle-providers',
+  'airports/regional-traffic-data','airports/city-layout','regions/scenery-source','regions/new-york-bridge','regions/water-world','views/enroute-ground','missions/catalog','airports/procedures',
+  'airports/kansai-approach-lights','airports/shanghai-buildings','terrain/mountain-surface','terrain/mountain-material',
+  'terrain/mountain-height-texture','terrain/runway-surface','terrain/awareness','missions/arrival','missions/airline-navigation','world'];
+ for(const path of [...modules.map(m=>'game/src/'+m+'.js'),...['build-runway-ground','build-arrival-taxi','compile-runway-radio','compile-airport','lib/runway-ground','lib/arrival-clearance'].map(m=>'ops/'+m+'.mjs')]){
+  const hits=identityBranches(await source(path),ids);
+  assert.equal(hits.length,0,path+' lines '+hits.join(','));
+ }
+});
+
+test('a new source can opt into sea clipping, an approach pier, taxi offsets and a sector without a city branch',async()=>{
+ const {airportOf,airportRunwayId,registerRecordedAirport,surveyedAirport}=await import('../src/airports/registry.js');
+ const {surfaceHeight}=await import('../src/terrain/heightfield.js');
+ const {approachFacilities}=await import('../src/airports/obstacle-providers.js');
+ const {clearancePath}=await import('../src/missions/aircraft-ground.js');
+ const {initialDeparture}=await import('../src/missions/departure-procedures.js');
+ const base=surveyedAirport({
+  airportId:'isle',layoutId:'sample/isle',defaultRunwayId:'09',airport:{latitude:0,longitude:0,elevationM:10},
+  runways:[{widthM:45,ends:[{id:'09',longitude:0,latitude:0},{id:'27',longitude:.03,latitude:0}]}],
+  osm:{features:[{tags:{water:'sea'},geometry:[[-.01,-.01],[-.001,-.01],[-.001,.01],[-.01,.01],[-.01,-.01]]}]}
+ },{columns:2,rows:2,bounds:[-1,-1,1,1],heights:[10,10,10,10]},{
+  groundProfile:{corridors:[{name:'A',minSpanM:70,x:[0,20],z:[0,10,20,30],offsetX:2}]},
+  departures:{'27':[{before:90,id:'EAST',legs:[]},{id:'OTHER',legs:[]}]},
+ });
+ base.scenery.approachFacility='pier';
+ registerRecordedAirport(base);
+ const opposite=airportOf(airportRunwayId(base,'27'));
+ for(const a of [base,opposite]){
+  const p=a.project(-.0011,0);
+  assert.equal(surfaceHeight(p.x,p.z,a),-10);
+ }
+ assert(approachFacilities[base.scenery.approachFacility].layout(base).pier);
+ assert.equal(initialDeparture(opposite,89).id,'EAST');
+ assert.equal(initialDeparture(opposite,90).id,'OTHER');
+ const path=[{x:10,z:15}];
+ assert.equal(clearancePath(path,base.id,'a380')[0].x,12);
+ assert.equal(clearancePath(path,base.id,'a320')[0].x,10);
+});

@@ -172,3 +172,37 @@ test('an adapted route cannot cross the vacated strip between two outside points
  assert.equal(arrivalGeometry(points,runway,stand),null);
  assert(arrivalGeometry(points,{...runway,length:1470},stand));
 });
+
+test('LAX widebody clears C on departure and the 86B transfer on arrival',async()=>{
+ const {sceneryFrame}=await import('../src/regions/scenery-frame.js');
+ const {apronTransfer}=await import('../src/airports/ground-profiles.js');
+ const base=airportOf('lax'),model='a380',g=aircraftDefinition(model).geometry.cityEnvelope;
+ let outbound=0;
+ for(const {id} of runwayOptions(base)){
+  const airportId=airportRunwayId(base,id),airport=airportOf(airportId),toSource=sceneryFrame(airport,base);
+  const s={airportId,aircraft:{model}},d=departureOf(s);
+  const surface=pavement(airport,d.handoff,d.stand),off=wheelCheck(surface,model),contact=buildings(airport);
+  const transfer=apronTransfer(airport,d.stand,d.handoff);
+  assert.equal(transfer.width,23);
+  const [a,b]=transfer.points;
+  for(let i=0;i<=10;i++)assert(surface(a.x+(b.x-a.x)*i/10,a.z+(b.z-a.z)*i/10));
+  assert.equal(apronTransfer(airport,{ref:'other'},d.handoff),null);
+  const arrival=aircraftArrival(ARRIVAL_TAXI[airportId],s);
+  for(const path of [d.taxiPoints,...arrival.exits.map(e=>e.points)]){
+   let checked=0;
+   for(const pose of poses(path)){
+    const {x,z}=toSource.point(pose);
+    // Arrivals turn onto C6 before the C clearance corridor.
+    if(path===d.taxiPoints){
+     if(x<180||x>215||z< -1640||z> -1409)continue;
+     outbound++;
+    }else if(x<227||x>255||z< -1690||z> -1625)continue;
+    checked++;
+    assert(!off(pose.x,pose.z,pose.yaw),airportId+' wheel '+pose.i);
+    assert(!contact(pose,g),airportId+' building '+pose.i);
+   }
+   if(path!==d.taxiPoints)assert(checked,airportId+' stand transfer');
+  }
+ }
+ assert(outbound);
+});

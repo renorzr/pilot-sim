@@ -1,3 +1,5 @@
+import {procedures,DEPARTURE_SOURCES,approachOffers} from './procedures.js';
+import * as profiles from './ground-profiles.js';
 import * as scenery from './scenery-config.js';
 import {assertLayoutIdentity,layoutIdentity} from './layout-identity.js';
 import survey from './data/hongkong.json' with {type:'json'};
@@ -33,7 +35,7 @@ function makeAirport(data,id,activeRunway,name,english,view){
  const unproject=(x,z)=>{const e=x*c-z*s,n=-x*s-z*c;return{longitude:threshold.longitude+e/longitudeScale,latitude:threshold.latitude+n/latitudeScale};};
  const points=data.runways.flatMap(r=>r.ends.map(e=>project(e.longitude,e.latitude)));
  const grading={minX:Math.min(...points.map(p=>p.x))-350,maxX:Math.max(...points.map(p=>p.x))+350,minZ:Math.min(...points.map(p=>p.z))-350,maxZ:Math.max(...points.map(p=>p.z))+350};
- return{id,...names[id],coastal:data.osm.features.some(f=>f.tags?.water==='sea'),ident:data.airport.ident,iata:data.airport.iata,name,english,elevationM:threshold.elevationM??data.airport.elevationM,
+ return{id,...names[id],coastal:data.osm.features.some(isSeaLevelWater),ident:data.airport.ident,iata:data.airport.iata,name,english,elevationM:threshold.elevationM??data.airport.elevationM,
   runway:{width:source.widthM,length:selectedEnd.declaredDistances?.lda??Math.hypot(east,north),ground:RUNWAY.ground,id:activeRunway,heading:bearing,...(source.physicalId?{physicalId:source.physicalId,pavementLengthM:source.lengthM,declaredDistances:selectedEnd.declaredDistances,thresholdElevationM:threshold.elevationM,displacedThresholdM:selectedEnd.displacedThresholdM,navigation:data.navigation.find(n=>n.runwayEndId===activeRunway),magneticVariationDeg:data.magneticVariationDeg}: {})},data,project,unproject,grading,
   viewCenter:project(view?.longitude??data.airport.longitude,view?.latitude??data.airport.latitude)};
 }
@@ -42,16 +44,16 @@ export const XIAOSHAN=Object.assign(makeAirport(xiaoshan,'xiaoshan','07','杭州
 export const CHANGI=Object.assign(makeAirport(changi,'changi','02L','新加坡樟宜机场','SINGAPORE CHANGI'),{scenery:scenery.changi});
 export const KANSAI=Object.assign(makeAirport(kansai,'kansai','06R','大阪关西国际机场','OSAKA KANSAI'),{scenery:scenery.kansai});
 const newYorkData={...jfk,osm:{...jfk.osm,features:[...jfk.osm.features,...tidalWater.features]}};
-export const JFK=Object.assign(makeAirport(newYorkData,'jfk','22R','纽约肯尼迪国际机场','NEW YORK KENNEDY'),{scenery:scenery.newYork,region:NEW_YORK_REGION});
-export const LAX=Object.assign(makeAirport(lax,'lax','25R','洛杉矶国际机场','LOS ANGELES LAX'),{scenery:scenery.lax});
+export const JFK=Object.assign(makeAirport(newYorkData,'jfk','22R','纽约肯尼迪国际机场','NEW YORK KENNEDY'),{groundProfile:profiles.westApron,scenery:scenery.newYork,region:NEW_YORK_REGION});
+export const LAX=Object.assign(makeAirport(lax,'lax','25R','洛杉矶国际机场','LOS ANGELES LAX'),{groundProfile:profiles.terminalEight,scenery:scenery.lax});
 // Operational flight coordinates stay relative to the selected runway. The
 // shared city and DEM remain in the canonical NYC tangent frame.
 const lgaData={...lga,dem:newYorkData.dem,osm:{...newYorkData.osm,features:[...newYorkData.osm.features,...lga.osm.features]}};
 export const LGA=Object.assign(makeAirport(lgaData,'lga','04','纽约拉瓜迪亚机场','NEW YORK LAGUARDIA'),{scenery:scenery.newYork,region:NEW_YORK_REGION,terrainFrameId:'jfk',sceneryAirportId:'lga-source'});
 JFK.regionAirports=LGA.regionAirports=['jfk','lga'];
 const LGA_SOURCE={...JFK,id:'lga-source',event:true,elevationM:LGA.elevationM,terrainFrameId:'jfk',sceneryAirportId:null,sceneryAirportBoundary:lga.osm.features.filter(f=>f.tags.aeroway==='aerodrome'),runway:{...JFK.runway,id:'—',width:0,length:0},viewCenter:JFK.project(lga.airport.longitude,lga.airport.latitude)};
-export const SHUANGLIU=Object.assign(makeAirport(shuangliu,'shuangliu','02R','成都双流国际机场','CHENGDU SHUANGLIU'),{scenery:scenery.shuangliu,cityId:'chengdu',city:'成都',shortName:'成都双流',mountainous:true,aircraft:{model:'a320'},terrainConfig:{width:320000,depth:260000,columns:640,rows:520,waterLevel:-10000}});
-export const PUDONG=Object.assign(makeAirport(pudong,'pudong','17R','上海浦东国际机场','SHANGHAI PUDONG'),{scenery:scenery.pudong,region:SHANGHAI_REGION});
+export const SHUANGLIU=Object.assign(makeAirport(shuangliu,'shuangliu','02R','成都双流国际机场','CHENGDU SHUANGLIU'),{groundProfile:profiles.follow612,scenery:scenery.shuangliu,cityId:'chengdu',city:'成都',shortName:'成都双流',mountainous:true,aircraft:{model:'a320'},terrainConfig:{width:320000,depth:260000,columns:640,rows:520,waterLevel:-10000}});
+export const PUDONG=Object.assign(makeAirport(pudong,'pudong','17R','上海浦东国际机场','SHANGHAI PUDONG'),{groundProfile:profiles.follow108,scenery:scenery.pudong,region:SHANGHAI_REGION});
 export const HONGQIAO=Object.assign(makeAirport({...hongqiao,dem:pudong.dem,osm:pudong.osm,sceneRunways:pudong.sceneRunways},'hongqiao','18R','上海虹桥国际机场','SHANGHAI HONGQIAO'),{scenery:scenery.shanghai,region:SHANGHAI_REGION,terrainFrameId:'pudong',sceneryAirportId:'hongqiao-source'});
 PUDONG.regionAirports=HONGQIAO.regionAirports=['pudong','hongqiao'];
 const HONGQIAO_SOURCE={...PUDONG,id:'hongqiao-source',event:true,elevationM:HONGQIAO.elevationM,terrainFrameId:'pudong',sceneryAirportId:null,runway:{...PUDONG.runway,id:'—',width:0,length:0}};
@@ -73,11 +75,17 @@ export function surveyedAirport(data,dem,options){
 }
 export const HONGKONG=surveyedAirport(survey,elevation,{
  name:'香港赤鱲角国际机场',english:'HONG KONG INTERNATIONAL',cityId:'hong-kong',city:'香港',shortName:'香港赤鱲角',
- groundMaxSpanM:65,groundOptions:{holdMarginM:5,rounded:true},radioGroup:'hongkong',vectorClearanceMSL:5000,nightProfile:'hongkong',
+ groundMaxSpanM:65,groundOptions:{holdMarginM:5,rounded:true},radioProfile:{group:'hongkong'},vectorClearanceMSL:5000,nightProfile:'hongkong',
  sceneryLayers:{terrain:true,airportBuildings:true,woodlands:false,publicRoadTraffic:false},
  terrainConfig:{width:60000,depth:60000,columns:480,rows:480,waterLevel:-8.2296}
 });
 export const AIRPORTS=[DAXING,XIAOSHAN,CHANGI,KANSAI,JFK,LAX,LGA,SHUANGLIU,HONGQIAO,PUDONG,HONGKONG];
+for(const airport of AIRPORTS){
+ airport.departures=procedures[airport.id];
+ airport.departureSource=DEPARTURE_SOURCES[airport.id];
+ airport.approachOffers=approachOffers[airport.id];
+ airport.radioProfile??={group:airport.id,recordedEnd:airport.runway.id};
+}
 const runwayBases=[...AIRPORTS],recordedLayouts=new Map();
 export function registerRecordedAirport(airport){
  if(airportById.has(airport.id)||recordedLayouts.has(airport.data.layoutId))throw Error('Duplicate archived layout');
@@ -85,7 +93,7 @@ export function registerRecordedAirport(airport){
 }
 // An independent event world shares the NYC horizontal source frame. It has no
 // active runway at the frame origin and uses MSL metres, with river level zero.
-export const HISTORICAL_NYC={...JFK,id:'us1549',scenery:scenery.hudson,event:true,aircraft:US1549_PROFILE.aircraft,viewCenter:JFK.project(US1549_PROFILE.initial.longitude,US1549_PROFILE.initial.latitude),ident:'US1549',iata:null,name:'纽约 · 哈德逊河事件区域',shortName:'哈德逊河',english:'NEW YORK · HUDSON',elevationM:0,coastal:true,grading:{minX:1e9,maxX:1e9,minZ:1e9,maxZ:1e9},runway:{...JFK.runway,id:'—',width:0,length:0},regionGrading:{bounds:JFK.grading,baseMSL:JFK.elevationM},data:{...JFK.data,runways:US1549_PROFILE.runways.map(r=>({widthM:r.widthM,ends:r.ends.map(([longitude,latitude],i)=>({longitude,latitude,id:i?r.opposite:r.id,elevationM:historicalRunwayElevation(r)}))})),osm:JFK.data.osm}};
+export const HISTORICAL_NYC={...JFK,id:'us1549',radioProfile:null,groundProfile:null,departures:null,scenery:scenery.hudson,event:true,aircraft:US1549_PROFILE.aircraft,viewCenter:JFK.project(US1549_PROFILE.initial.longitude,US1549_PROFILE.initial.latitude),ident:'US1549',iata:null,name:'纽约 · 哈德逊河事件区域',shortName:'哈德逊河',english:'NEW YORK · HUDSON',elevationM:0,coastal:true,grading:{minX:1e9,maxX:1e9,minZ:1e9,maxZ:1e9},runway:{...JFK.runway,id:'—',width:0,length:0},regionGrading:{bounds:JFK.grading,baseMSL:JFK.elevationM},data:{...JFK.data,runways:US1549_PROFILE.runways.map(r=>({widthM:r.widthM,ends:r.ends.map(([longitude,latitude],i)=>({longitude,latitude,id:i?r.opposite:r.id,elevationM:historicalRunwayElevation(r)}))})),osm:JFK.data.osm}};
 // Independent Atlantic tangent frame; never inherit NYC sources or training land.
 const oceanLatitude=3.066,oceanLongitude=-30.55,oceanM=earth*rad,oceanCos=Math.cos(oceanLatitude*rad);
 export const AF447_OCEAN={id:'af447',scenery:scenery.atlantic,event:true,oceanic:true,coastal:true,data:null,elevationM:0,ident:'AF447',iata:null,name:'大西洋 · 法航447事件区域',shortName:'大西洋',english:'ATLANTIC OCEAN',viewCenter:{x:0,z:0},terrainConfig:{width:200000,depth:200000,columns:1,rows:1,waterLevel:0},aircraft:{model:'a330-203'},runway:{id:'—',width:0,length:0,ground:0,heading:270},project:(longitude,latitude)=>({x:(latitude-oceanLatitude)*oceanM,z:(longitude-oceanLongitude)*oceanM*oceanCos}),unproject:(x,z)=>({latitude:oceanLatitude+x/oceanM,longitude:oceanLongitude+z/(oceanM*oceanCos)})};
@@ -110,7 +118,7 @@ export function airportOf(value){
  const baseId=airportBaseId(id),base=runwayBases.find(a=>a.id===baseId),key=base?airportRunwayId(id,selected):id;
  if(base&&key!==base.id){if(!runwayAirports.has(key)){const runwayId=key.split('@')[1],variant=makeAirport(base.data,base.id,runwayId,base.name,base.english);runwayAirports.set(key,{...base,...variant,id:key,...(base.recordedFrameId?{recordedFrameId:base.recordedFrameId+'@'+runwayId}:{}),baseAirportId:base.id,defaultRunwayId:base.runway.id,elevationM:base.elevationM,runway:{...variant.runway,thresholdElevationM:variant.elevationM},terrainFrameId:base.terrainFrameId||base.id,sceneryAirportId:base.sceneryAirportId||base.id});}const resolved=runwayAirports.get(key);assertLayoutIdentity(resolved,value?.airportLayout);return resolved;}
  if(base)assertLayoutIdentity(base,value?.airportLayout);
- return id==='af447'?AF447_OCEAN:id==='hongqiao-source'?HONGQIAO_SOURCE:id==='lga-source'?LGA_SOURCE:id==='us1549'?HISTORICAL_NYC:base||training;
+ return direct||base||training;
 }
 export const isRealAirport=value=>!!airportOf(value).data;
 export function migrateRecordedFrame(state){
@@ -133,12 +141,31 @@ export function sampleAirportElevation(value,x,z){
 }
 export const sampleDaxingElevation=(x,z)=>sampleAirportElevation('daxing',x,z);
 
-const seaCache=new Map();
+// A registered source object owns one immutable frame and dataset revision.
+// A new layout (even with the same runway name) gets its own cache entries.
+export function terrainSource(value){
+ const airport=airportOf(value);
+ return airport.terrainFrameId?airportOf(airport.terrainFrameId):airport;
+}
+export function sourcePoint(airport,source,x,z){
+ if(airport===source)return{x,z};
+ const p=airport.unproject(x,z);
+ return source.project(p.longitude,p.latitude);
+}
+const seaCache=new WeakMap();
 export function seaAt(value,x,z){
- const airport=airportOf(value);if(airport.oceanic)return true;if(!airport.coastal)return false;
- const key=airport.data?.layoutId?airport.id+':'+airport.data.manifestHash:airport.region?'region/'+airport.region.id:airport.id;let mask=seaCache.get(key);
- const source=airport.region?airportOf(airport.region.sourceAirportId):airport;
- if(!mask){mask=createPolygonMask(source.data.osm.features.filter(isSeaLevelWater).map(f=>({outer:f.geometry.map(p=>source.project(...p)),holes:(f.holes||[]).map(r=>r.map(p=>source.project(...p)))})));seaCache.set(key,mask);}
- if(airport.terrainFrameId){const geo=airport.unproject(x,z),p=source.project(geo.longitude,geo.latitude);return mask(p.x,p.z);}
- return mask(x,z);
+ const airport=airportOf(value);
+ if(airport.oceanic)return true;
+ const source=terrainSource(airport);
+ if(!source.coastal)return false;
+ let mask=seaCache.get(source);
+ if(!mask){
+  const project=ring=>ring.map(p=>source.project(...p));
+  mask=createPolygonMask(source.data.osm.features.filter(isSeaLevelWater).map(f=>({
+   outer:project(f.geometry),holes:(f.holes||[]).map(project)
+  })));
+  seaCache.set(source,mask);
+ }
+ const p=sourcePoint(airport,source,x,z);
+ return mask(p.x,p.z);
 }

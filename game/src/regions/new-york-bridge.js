@@ -3,7 +3,8 @@ export const newYorkBridge=data;
 const cache=new WeakMap();
 // Rendering and clearance/contact queries share the same source-aligned members.
 export function newYorkBridgeMembers(airport){
- if(airport.region?.id!=='new-york')return[];
+ const data=airport.region?.roadStructures;
+ if(!data)return[];
  if(cache.has(airport))return cache.get(airport);
  const west=airport.project(...data.west),east=airport.project(...data.east),dx=east.x-west.x,dz=east.z-west.z,length=Math.hypot(dx,dz),angle=Math.atan2(dz,dx),elevation=airport.elevationM;
  const make=(id,cx,cz,width,depth,base,height)=>({id,name:'乔治华盛顿大桥',kind:'bridge',cx,cz,width,depth,angle,baseY:base-elevation,topY:base+height-elevation,height});
@@ -12,7 +13,8 @@ export function newYorkBridgeMembers(airport){
  cache.set(airport,result);return result;
 }
 export function roadBridgeProfile(record,airport){
- if(airport.region?.id!=='new-york')return null;
+ const data=airport.region?.roadStructures;
+ if(!data)return null;
  const profile=data.profiles[record.id];if(!profile)return null;
  // A changed OSM way must be re-authored rather than accepting unrelated points.
  if(profile.points.length!==record.points.length||profile.points.some((p,i)=>p.slice(0,3).some((v,j)=>Math.abs(v-record.points[i][j])>1e-8)))throw Error('New York bridge road source changed: '+record.id);

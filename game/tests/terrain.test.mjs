@@ -141,3 +141,47 @@ test('rolling out a modest lateral correction stays an approach alignment issue,
 test('Sichuan manual final uses the actual runway-arrival envelope while enroute, unsafe descent and raised terrain retain warnings',()=>{const s=createFlight(null,{levelId:'history-sichuan8633',sichuan:{finalApproach:true}});Object.assign(s,{x:0,z:2000,y:2.8+115,roll:0,yaw:0});setMotion(s,{speed:151/KT,verticalSpeed:-4,yaw:0});let p=predictTerrain(s);assert(p.landingCorridor);assert.equal(p.level,0,JSON.stringify(p));const ridge=predictTerrain(s,()=>150);assert(ridge.landingCorridor);assert.equal(ridge.level,2);s.sichuan.stage='return';assert(!predictTerrain(s).landingCorridor);s.sichuan.stage='approach';s.gearPosition=0;assert(!predictTerrain(s).landingCorridor);s.gearPosition=1;setMotion(s,{speed:151/KT,verticalSpeed:-10,yaw:0});assert(!predictTerrain(s).landingCorridor);assert.equal(predictTerrain(s).level,2);});
 
 test('urgent terrain assessment is recorded once per episode while emergency speech keeps channel priority',()=>{const s=airborne(4000,-2000);s.time=10;s.terrain.level=2;s.terrain.escapeAltitudeFt=3000;s.atc.lastSent=9;s.radio.active={id:99,event:'distress-terrain',priority:3};const active=s.radio.active;for(let i=0;i<100;i++){s.time+=.02;updateATC(s,.02);}assert.equal(s.atc.violations.filter(v=>v.type==='terrain').length,1);assert.equal(s.radio.active,active);assert.equal(s.atc.lastSent,9);s.terrain.level=1;updateATC(s,.02);s.terrain.level=2;updateATC(s,.02);assert.equal(s.atc.violations.filter(v=>v.type==='terrain').length,2);});
+
+test('all LAX frames agree across the shoreline, runway, radio altitude, prediction and sea contact',async()=>{
+ const {LAX,airportOf,airportRunwayId,runwayOptions,seaAt}=await import('../src/airports/registry.js');
+ const {GROUND_LAYERS}=await import('../src/airports/ground-layers.js');
+ const ends=runwayOptions(LAX);
+ assert.equal(ends.length,8);
+ for(const {id} of ends){
+  const a=airportOf(airportRunwayId(LAX,id));
+  for(const [lon,sea,h] of [[-118.430,true,0],[-118.4295,true,0],[-118.429,false,5.714926],[-118.426,false,22.823391]]){
+   const {x,z}=a.project(lon,33.915),msl=surfaceHeight(x,z,a)+a.elevationM;
+   assert.equal(seaAt(a,x,z),sea,a.id+'/'+lon);
+   if(sea)assert.equal(msl,0,a.id);else assert(Math.abs(msl-h)<.001,a.id+'/'+lon);
+  }
+  assert.equal(surfaceHeight(0,-a.runway.length/2,a),GROUND_LAYERS.runway);
+  const s=createFlight(null,{levelId:'lax-landing',runwayId:id});
+  Object.assign(s,a.project(-118.430,33.915),{y:100+a.runway.ground-a.elevationM,pitch:0,roll:0});
+  assert(Math.abs(terrainRadioAltitude(s)-100)<1e-8);
+  assert(Math.abs(predictTerrain(s).clearanceFt-100*FT)<1e-6);
+  const hit=sweptContact(s,{...s,y:-a.elevationM});
+  assert.equal(hit?.type,'water',id);
+  assert.equal(hit.surface+a.elevationM,0);
+ }
+});
+
+test('every ordinary end uses its canonical DEM, masks and grading in MSL, including shared regions',async()=>{
+ const {AIRPORTS,airportOf,airportRunwayId,runwayOptions,seaAt}=await import('../src/airports/registry.js');
+ let count=0;
+ for(const base of AIRPORTS){
+  const source=airportOf(base.region?.sourceAirportId??base.id);
+  for(const {id} of runwayOptions(base)){
+   const a=airportOf(airportRunwayId(base,id));
+   for(const [x,z] of [[-9000,15000],[12000,8000],[500,-600],[-24000,-9000],...(base.mountainous?[[-55000,12000]]:[])]){
+    const geo=source.unproject(x,z),p=a.project(geo.longitude,geo.latitude);
+    assert.equal(seaAt(a,p.x,p.z),seaAt(source,x,z),a.id);
+    for(const sample of [terrainHeight,surfaceHeight]){
+     const h=sample(p.x,p.z,a)+a.elevationM,expected=sample(x,z,source)+source.elevationM;
+     assert(Math.abs(h-expected)<.001,a.id+'/'+sample.name+'/'+x+'/'+z+' '+h+' vs '+expected);
+    }
+   }
+   count++;
+  }
+ }
+ assert.equal(count,66);
+});

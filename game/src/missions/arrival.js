@@ -9,9 +9,6 @@ const profiles={
  'ils-approach':{x:-1400,z:22000,altitude:3000,speed:210,heading:12},
  'goaround':{x:-700,z:11000,altitude:1500,speed:195,heading:12},
  'dual-glide':{x:-650,z:10500,altitude:2800,speed:185,heading:10},
- 'changi-landing':{x:-1500,z:22000,altitude:3000,speed:210,heading:12},
- 'xiaoshan-landing':{x:-1500,z:22000,altitude:3000,speed:210,heading:12},
- 'daxing-landing':{x:-1500,z:22000,altitude:3000,speed:210,heading:12},
 };
 export const ilsStarts={
  standard:{label:'标准切入',...profiles['ils-approach']},

@@ -2415,8 +2415,6 @@
     "minimumRunwayWidthM": 45,
     "minimumLineupRemainingM": 2800,
     "arrivalArcDirectThresholdDeg": 15,
-    "groundClearanceOffsets": {
-      "lax": 3.5
-    }
+    "groundClearanceOffsets": {}
   }
 }

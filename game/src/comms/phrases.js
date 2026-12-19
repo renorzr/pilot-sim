@@ -18,7 +18,7 @@ export function radioPhrasePrefetch(s){
  const r=s.radio;if(!r)return[];
  const language=r.language||'zh',groups=new Set([airportBaseId(s)||'training','ground',...(s.airline?['airline']:[])]);
  const airport=airportOf(s),selected=selectedRunway(airport);
- if(airport.radioGroup)groups.add(airport.radioGroup);
+ if(airport.radioProfile)groups.add(airport.radioProfile.group);
  return Object.entries(clips).filter(([,p])=>p.language===language&&
   (groups.has(p.group)||p.group==='runways'&&p.runwayId===selected)&&
   (language==='en'||p.actor===(p.role==='pilot'?r.pilotVoice:r.towerVoice)))

@@ -96,11 +96,16 @@ export function arrivalNavigation(origin,destination,{entry=null,aircraft=null,j
  return{kind:'arrival',joinDistance,pathPerformance:planned.performance,index:0,origin:{...start,...(entry?{alt:entry.altitude}:{})},course:(radial+180)%360,radial,altitude,elevationFt:airportOf(destination).elevationM*FT,complete:false,crossTrack:0,points,
   entry:{...start,yaw:entry?.yaw??wrap((radial+180-runwayOf(destination).heading)*RAD),altitude:entry?.altitude??altitude}};
 }
-const clearanceDistances={short:14500,standard:18500,extended:24500};
-const clearanceSpeed=220;
+function arrivalOffer(s){
+ const {origin,destination}=s.airline,airport=airportOf(destination),end=runwayOf(s).id;
+ if(airport.id!==airportOf(s).id)return;
+ return airport.approachOffers?.[end]?.find(rule=>rule.origin===airportBaseId(origin));
+}
 
 function planArrivalClearance(s,type){
- const a=s.airline,n=a.navigation,joinDistance=clearanceDistances[type];
+ const offer=arrivalOffer(s);
+ if(!offer)return {reason:'当前进近无可用许可'};
+ const a=s.airline,n=a.navigation,joinDistance=offer.joinDistances[type],clearanceSpeed=offer.speedLimit;
  const altitude=(s.y-runwayOf(s).ground)*FT,roll=lateralPerformance(s);
  if(roll.bank<8*RAD||Math.abs(s.roll)>25*RAD||s.airData.groundSpeed<45||Math.hypot(s.airData.wind.x,s.airData.wind.z)>30)
   return {reason:'当前风或转弯能力不足'};
@@ -119,7 +124,7 @@ function planArrivalClearance(s,type){
   const remaining=(1-clamp(current.along,0,1))*current.length+n.points.slice(n.index+1).reduce((sum,p,i)=>{
    const prior=n.points[n.index+i];
    return sum+(p.arc?p.arc.angle*p.arc.radius:Math.hypot(p.x-prior.x,p.z-prior.z));
-  },n.joinDistance??18500);
+  },n.joinDistance??offer.joinDistances.standard);
   if(distance+1000>=remaining||
      plan.pathPerformance.length<s.airData.groundSpeed*Math.max(8,(s.speed*KT-clearanceSpeed)/.6)||
      Math.abs(s.roll)>12*RAD||s.speed*KT>clearanceSpeed+30)
@@ -132,8 +137,10 @@ function planArrivalClearance(s,type){
 
 export function offerArrivalClearance(s){
  const a=s.airline,n=a?.navigation;
- if(n?.kind!=='arrival'||a.approachClearance||airportBaseId(a.origin)!=='hongqiao'||airportBaseId(a.destination)!=='pudong'||runwayOf(s).id!=='16L')return;
- a.approachClearance={status:'offered',joinDistance:clearanceDistances.short,altitude:3000,speedLimit:clearanceSpeed,runway:runwayOf(s).id,revision:0};
+ if(n?.kind!=='arrival'||a.approachClearance)return;
+ const offer=arrivalOffer(s);
+ if(!offer)return;
+ a.approachClearance={status:'offered',joinDistance:offer.joinDistances.short,altitude:offer.altitude,speedLimit:offer.speedLimit,runway:runwayOf(s).id,revision:0};
 }
 
 export function changeArrivalClearance(s,type){

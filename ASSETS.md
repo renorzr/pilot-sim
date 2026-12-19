@@ -667,3 +667,36 @@ minimum margin in metres for each planned route. The baseline digest includes
 ordered horizontal points and vector headings. Advisory altitudes depend on
 terrain. Coverage applies to planned tracks and corridors, not arbitrary
 off-route flight or actual wind drift.
+
+### Global flight terrain
+
+Run `python3 ops/build-global-terrain.py` with NumPy, h5py, Pillow and pyshp.
+The compiler verifies downloaded inputs in `qa/global` against
+`ops/assets/global-terrain-sources-v1.json`. [Source credits](THIRD_PARTY_NOTICES.md#global-flight-terrain).
+Use a new version for changed inputs or encoding.
+
+The synchronous atlas in `game/src/terrain/data/global-v1.json` is a
+3600 × 1801 grid of WGS84 sample locations. Rows increase northward from
+90° S, columns eastward from 180° W in 0.1° steps, wrapping at 180° E.
+The high 14 bits of each decoded little-endian uint16 hold nonnegative
+whole metres (nominal MSL, no geoid correction). Low bits 0, 1 and 2 mean
+land, sea and inland water. Missing value 65535 is rejected. In the base64
+stream, words with bit 15 set encode runs of sea in their low 15 bits.
+The DEM is smoothed, with one median level per connected lake. Narrow
+straits, small islands, steep peaks and below-sea-level basins are approximate.
+
+The manifest pins SHA-256 of the decoded atlas and each self-hosted
+`assets/terrain/v1/column-row.bin` display block. Each spans 10° × 10° with
+101 × 101 nodes including the shared north and east borders. Absent keys
+are solid ocean. These small static files travel with the application via
+`siteUrl`; no new OSS pack or external runtime service is required.
+Display blocks refine mid-range terrain and add directional relief shading. Failures leave the synchronous
+mesh, water mask and contact heights intact.
+
+The view keeps a 450 km radius around the camera. The global mesh uses
+50 km blocks with 500 m perimeters and 500 m, 1 km or 2.5 km interiors.
+The last 15 km of the regional grid blend height and water votes at vertices.
+Regional and global triangles share the boundary positions, colours and
+central-difference normals. Flight probes follow the live navigation anchor.
+Use `node --test --test-concurrency=1 game/tests/{global-terrain,region-terrain}.test.mjs`
+to verify data, frame changes, contact, coverage and seams.

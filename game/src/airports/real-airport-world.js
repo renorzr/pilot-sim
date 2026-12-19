@@ -64,14 +64,14 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
  if(scenery.mountainPatch){cutMountainPatchHole(geometry);configureMountainMaterial(material,{airport,textureLoader,sun:terrainSun});}
  const terrain=new THREE.Mesh(geometry,material);terrain.name='shared-DEM-terrain';terrain.onBeforeRender=()=>material.userData.updateMountainSun?.();group.add(terrain);
  if(scenery.mountainPatch){
-  const detail=createMountainPatchGeometry(THREE);paintGeometry(detail);const mesh=new THREE.Mesh(detail,material);mesh.name='Sichuan-shared-250m-terrain';mesh.onBeforeRender=()=>material.userData.updateMountainSun?.();mesh.receiveShadow=true;terrain.add(mesh);
+  const detail=createMountainPatchGeometry(THREE);blendFineEdge(detail,region);paintGeometry(detail);const mesh=new THREE.Mesh(detail,material);mesh.name='Sichuan-shared-250m-terrain';mesh.onBeforeRender=()=>material.userData.updateMountainSun?.();mesh.receiveShadow=true;terrain.add(mesh);
  }
  const layer=surfaceDepth;
  const pavement=mat('#5e6464',{map:asphalt,...layer(4)}),taxi=mat('#777c78',layer(3)),road=mat('#838680',layer(2)),minorRoad=mat('#9d9b8e',layer(2)),water=mat(scenery.waterColor??'#728e8c',{roughness:.3,metalness:.12,...layer(1)});
  const white=groundPaint(new THREE.MeshBasicMaterial({color:'#e6e5d9'}),11),yellow=groundPaint(new THREE.MeshBasicMaterial({color:'#d1b35a'}));
  const runwayMat=mat('#747b7b',{map:asphalt,...layer(5)});
  const reservedRunways=runwayFootprints(airport);
- if(region&&!airport.mountainous)terrainMaterial(material,water,true);
+ if(region)terrainMaterial(material,water,airport.mountainous?'mountain':true);
  if(region)clipToFrame(water,region,config.width,config.depth,true);
  const regionalWater=airport.region||scenery.regionalWater;
  if(regionalWater)buildRegionalWater({root:group,airport,material:water,surfaceOffset:.15});

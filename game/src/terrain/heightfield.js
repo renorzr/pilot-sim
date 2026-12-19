@@ -1,4 +1,5 @@
-import {regionTerrain,regionalWeight} from './region-terrain.js';
+import {terrainGeo,navigationAnchor} from './global-terrain.js';
+import {regionTerrain,regionalWeight,geographicSurface} from './region-terrain.js';
 import {runwaySurfaceAt} from './runway-surface.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
 import {inMountainPatch,mountainSurfaceHeight} from './mountain-surface.js';
@@ -15,8 +16,7 @@ export function vertexHeight(x,z,airport){
   const source=region.grid.source,q=region.point(x,z);
   const weight=regionalWeight(source,q.x,q.z,terrainConfig(source));
   if(weight){
-   const sample=region.grid.sample(q.x,q.z);
-   if(!sample)return -info.elevationM;
+   const sample=region.grid.extended(q.x,q.z);
    const h=sample.msl-info.elevationM;
    return Math.fround(weight===1?h:h*weight+nativeVertex(x,z,airport)*(1-weight));
   }
@@ -57,7 +57,7 @@ function realAirportHeight(x,z,airport){
  const t=terrainConfig(airport),dx=t.width/t.columns,dz=t.depth/t.rows;
  if(Math.abs(x)>t.width/2||Math.abs(z)>t.depth/2){
   const region=regionTerrain(info);
-  return region?(region.grid.sample(x,z)?.msl??0)-info.elevationM:vertexHeight(x,z,id);
+  return region?region.grid.extended(x,z).msl-info.elevationM:vertexHeight(x,z,id);
  }
  if(!airportGrid){airportGrid=new Float32Array((t.columns+1)*(t.rows+1));for(let j=0;j<=t.rows;j++)for(let i=0;i<=t.columns;i++)airportGrid[j*(t.columns+1)+i]=vertexHeight(Math.fround(-t.width/2+i*dx),Math.fround(-t.depth/2+j*dz),id);airportGrids.set(cacheKey,airportGrid);}
 
@@ -66,6 +66,7 @@ function realAirportHeight(x,z,airport){
  return u+v<=1?a+(d-a)*u+(b-a)*v:c+(b-c)*(1-u)+(d-c)*(1-v);
 }
 export function terrainHeight(x,z,airport){
+ if(navigationAnchor(airport))return flightSurface(terrainGeo(airport,x,z),airport).msl-airportOf(airport).elevationM;
  if(airportOf(airport).oceanic)return -1;
  const info=airportOf(airport);if(info.terrainFrameId){const source=airportOf(info.terrainFrameId),p=info.unproject(x,z),q=source.project(p.longitude,p.latitude);return realAirportHeight(q.x,q.z,source.id)+source.elevationM-info.elevationM;}
  if(isRealAirport(airport))return realAirportHeight(x,z,airport);
@@ -75,14 +76,33 @@ export function terrainHeight(x,z,airport){
  const a=grid[k],b=grid[k+TERRAIN.columns+1],c=grid[k+TERRAIN.columns+2],d=grid[k+1];
  return u+v<=1?a+(d-a)*u+(b-a)*v:c+(b-c)*(1-u)+(d-c)*(1-v);
 }
-// Continuous routes have a coarse sea-level world surface outside the authored
-// airport DEM. The route backdrop renders this same surface; no extrapolated
-// edge mountain follows the aircraft across an entire ocean.
+// Navigation integrates displacement independently of the departure tangent
+// plane. Sample probes around the live WGS84 position, including the exact
+// receiving near mesh when a short route hands over inside that mesh.
+export function flightSurface(geo,state){
+ for(const id of [state.airline.destination,state.airportId]){
+  if(!id)continue;
+  const airport=airportOf(id),center=airport.data?.airport;
+  if(!center||Math.abs(center.latitude-geo.latitude)>2.5||Math.abs(center.longitude-geo.longitude)>3)continue;
+  const region=regionTerrain(airport);
+  if(!region)continue;
+  const p=airport.project(geo.longitude,geo.latitude),q=region.point(p.x,p.z),{grid}=region;
+  if(Math.abs(q.x)<=grid.near.width/2&&Math.abs(q.z)<=grid.near.depth/2){
+   const h=surfaceHeight(p.x,p.z,airport),water=waterAt(p.x,p.z,airport,h);
+   return {msl:h+airport.elevationM,water,wet:+water};
+  }
+  // The arrival handoff is 65 km from the airport. Use its exact lattice
+  // even when the track passes through a neighbouring region.
+  if(Math.hypot(p.x,p.z)<80000)return grid.extended(q.x,q.z);
+ }
+ return geographicSurface(geo);
+}
 export function continuousCoarseSurface(x,z,state){
  if(!state?.airline?.continuous||state.airline.arrivalMode==='skipped')return null;
  const region=regionTerrain(state);
- if(region)return region.margin(x,z)<0?-airportOf(state).elevationM:null;
- const t=terrainConfig(state);return Math.abs(x)>t.width/2||Math.abs(z)>t.depth/2?-airportOf(state).elevationM:null;
+ if(!region)return null;
+ if(navigationAnchor(state))return flightSurface(terrainGeo(state,x,z),state).msl-airportOf(state).elevationM;
+ return region.margin(x,z)<0?outerSurface(x,z,state).msl-airportOf(state).elevationM:null;
 }
 // A water classification cannot be inferred from height alone: inland lakes
 // may be above MSL and dry ground may be at MSL.
@@ -91,9 +111,10 @@ export function outerSurface(x,z,airport){
  if(!region)return null;
  const q=region.point(x,z),t=region.grid.near;
  if(Math.abs(q.x)<=t.width/2&&Math.abs(q.z)<=t.depth/2)return null;
- return region.grid.sample(q.x,q.z);
+ return region.grid.extended(q.x,q.z);
 }
 export function waterAt(x,z,airport,height){
+ if(navigationAnchor(airport))return flightSurface(terrainGeo(airport,x,z),airport).water;
  const region=regionTerrain(airport),sample=outerSurface(x,z,airport);
  if(sample)return sample.water;
  if(region?.grid.source.mountainous&&Math.max(Math.abs(x),Math.abs(z))>30000)

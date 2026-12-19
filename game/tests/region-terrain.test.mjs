@@ -9,7 +9,7 @@ import {navigationTurn} from '../src/missions/navigation-turns.js';
 import {pathSolution,legOrigin} from '../src/missions/navigation-path.js';
 import {regionTerrain,TILE_SIZE} from '../src/terrain/region-terrain.js';
 import {createRegionWorld,tileGeometry} from '../src/terrain/region-world.js';
-import {surfaceHeight,sweptContact,terrainRadioAltitude,terrainConfig,terrainHeight,continuousCoarseSurface} from '../src/terrain/heightfield.js';
+import {surfaceHeight,sweptContact,terrainRadioAltitude,terrainConfig,terrainHeight,waterAt,continuousCoarseSurface} from '../src/terrain/heightfield.js';
 import {bearingSurface} from '../src/sim/runway-contact.js';
 import {predictTerrain} from '../src/terrain/awareness.js';
 import packs from '../src/terrain/data/regions-v1.json' with {type:'json'};
@@ -33,13 +33,13 @@ test('all 66 source runways: native frames, complete grids, coverage and shared 
   const state={airportId:id,airline:{continuous:true}};
   assert.equal(continuousCoarseSurface(q.x,q.z,state),null);
   const outside=region.toLocal.point({x:grid.halfWidth+10,z:0});
-  assert.equal(continuousCoarseSurface(outside.x,outside.z,state),-airport.elevationM);
+  assert(Math.abs(continuousCoarseSurface(outside.x,outside.z,state)+airport.elevationM-grid.extended(grid.halfWidth+10,0).msl)<.01);
  }
  await import('../../ops/lib/recorded-airports.mjs');
  for(const id of ['hongkong-2010-v1','hongkong-legacy-v2','us1549','af447','training'])assert.equal(regionTerrain(id),null);
 });
 
-test('continuous fallback switches at all four source edges in each runway frame',()=>{
+test('continuous surface joins global terrain in both directions at all four source edges in each runway frame',()=>{
  let probes=0;
  for(const base of AIRPORTS)for(const runway of runwayOptions(base)){
   const airportId=airportRunwayId(base,runway.id),airport=airportOf(airportId);
@@ -47,25 +47,36 @@ test('continuous fallback switches at all four source edges in each runway frame
   const {grid}=region,{source,halfWidth,halfDepth}=grid;
   // Cross the source boundary through WGS84, independently of the affine
   // transform used by the renderer and the continuous surface queries.
-  for(const sign of [-1,1])for(const offset of [-1,1]){
-   for(const [x,z] of [[sign*(halfWidth+offset),9500],[12500,sign*(halfDepth+offset)]]){
-    const geo=source.unproject(x,z),p=airport.project(geo.longitude,geo.latitude);
-    const label=airportId+' at '+x+','+z;
-    const coarse=continuousCoarseSurface(p.x,p.z,state);
-    const height=surfaceHeight(p.x,p.z,state)+airport.elevationM;
-    if(offset<0){
-     assert.equal(coarse,null,label);
-     assert(Math.abs(height-grid.sample(x,z).msl)<.01,label);
-    }else{
-     assert.equal(region.sample(p.x,p.z),null,label);
-     assert.equal(coarse,-airport.elevationM,label);
-     assert.equal(height,0,label);
+  const distances=[-15001,-15000,-14999,-7500,-1,1,500,10001];
+  for(const sign of [-1,1])for(const axis of ['x','z']){
+   const forward=[];
+   for(const direction of [1,-1]){
+    let last;
+    for(const offset of direction===1?distances:[...distances].reverse()){
+     const [x,z]=axis==='x'?[sign*(halfWidth+offset),9520]:[12580,sign*(halfDepth+offset)];
+     const geo=source.unproject(x,z),p=airport.project(geo.longitude,geo.latitude);
+     const label=airportId+' at '+x+','+z;
+     const coarse=continuousCoarseSurface(p.x,p.z,state);
+     const h=surfaceHeight(p.x,p.z,state),height=h+airport.elevationM;
+     const sample=grid.extended(x,z),water=waterAt(p.x,p.z,state,h);
+     assert(Number.isFinite(height),label);
+     assert.equal(water,sample.water,label);
+     assert(Math.abs(height-terrainHeight(p.x,p.z,airport)-airport.elevationM)<.01,label);
+     if(offset<0)assert.equal(coarse,null,label);
+     else assert(Math.abs(coarse-h)<.01,label);
+     if(!source.mountainous||offset>=0)assert(Math.abs(height-sample.msl)<.01,label);
+     if(last&&Math.abs(offset-last.offset)<=2)assert(Math.abs(height-last.height)<5,label);
+     if(direction===1)forward.push({height,water});
+     else{
+      const back=forward.pop();
+      assert.equal(back.height,height,label);assert.equal(back.water,water,label);
+     }
+     last={height,offset};probes++;
     }
-    probes++;
    }
   }
  }
- assert.equal(probes,528);
+ assert.equal(probes,66*4*2*8);
 });
 
 test('660 departures: route, vector, intercept and turn paths plus 900 m clearance corridor',async()=>{

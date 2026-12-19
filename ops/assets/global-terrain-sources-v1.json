@@ -1,0 +1,5 @@
+{
+  "https://oceania.generic-mapping-tools.org/server/earth/earth_relief/earth_relief_06m_g.grd": "19dd7d422c2e2712d17199fea9488b1e72c9eb76929bd48091fd01de11b3992f",
+  "https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_land.zip": "e547d749445eaa0964aba76738090ec88f5e63c4585122170f98c67a7ea922dc",
+  "https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_lakes.zip": "0803a06f9c3cb4671d89b68c48b142aad9366ba40f665245e12a913fbc61722a"
+}

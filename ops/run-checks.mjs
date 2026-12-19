@@ -11,6 +11,8 @@ import {CheckContext,topologicalTasks} from './lib/check-context.mjs';
 import {selectChanged,selectDomain,inventory} from './lib/select-tests.mjs';
 import {materialize,verifyLocal} from './asset-store.mjs';
 import {checkBuiltSite} from './check-built-site.mjs';
+import {LocalSite} from './lib/local-site.mjs';
+import {timer} from './lib/deploy-metrics.mjs';
 import {startRun} from './qa/run.mjs';
 const project=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 // Hash environment values locally; only the digest is retained. Never emit
@@ -80,7 +82,8 @@ export async function runChecks({mode='full',base,domain,pagesBase=process.env.P
  const requestedConcurrency=concurrency;
  concurrency=workerCount(concurrency);
  if(requestedConcurrency!==concurrency)console.log('Worker limit:',concurrency,'(requested',requestedConcurrency+')');
- const allowDownload=mode==='release'||mode==='deploy';
+ const local=mode==='sites'&&process.env.PILOT_LOCAL_BUILD==='1'&&process.env.VITE_ASSET_ORIGIN==='/_flight-assets';
+ const allowDownload=local||mode==='release'||mode==='deploy';
  let selection={files:testFiles.map(t=>t.file),full:true,reason:'full regression'};
  if(mode==='full')selection.files=allSuiteFiles;
  if(mode==='quick'||mode==='deploy')selection={files:quickFiles,full:false,reason:'quick contract and state checks'};
@@ -98,13 +101,17 @@ export async function runChecks({mode='full',base,domain,pagesBase=process.env.P
  const inventoryMismatch=state.unregistered.length||state.missing.length;
  if(inventoryMismatch&&['impact','deploy','quick'].includes(mode))throw Error('Update the test inventory before '+mode+' checks: '+JSON.stringify(state));
  if(inventoryMismatch){selection={files:[...new Set([...allSuiteFiles,...state.unregistered])].filter(f=>!state.missing.includes(f)),full:true,reason:'manifest inventory mismatch'};}
- if(['build','sites'].includes(mode)&&!inventoryMismatch)selection.files=[];
+ if(['build','sites'].includes(mode)&&!inventoryMismatch)selection={files:[],full:false,reason:mode+' prerequisites'};
  console.log('Selection:',selection.reason,`(${selection.files.length} files)`);
 
  const context=new CheckContext(project),stages=[];const started=performance.now();
  const {tasks,targets,wantsAssets}=planSelection({mode,selection,domain,inventoryMismatch,base:process.env.VITE_BASE_PATH||'/',pagesBase});
  if(list){const plan=topologicalTasks(tasks,targets);console.log(JSON.stringify({selection,tasks:plan},null,2));return {selection,tasks:plan};}
  const run=await startRun({root:project,output:reportDir,kind:'checks:'+mode,inputs:resumeFrom?[{type:'checkpoint',path:resolve(resumeFrom)}]:[]});
+ const site=local?new LocalSite(context):null;
+ // The local builder inventories every non-pack output and checks the exact
+ // pack links separately. Avoid hashing the entire mirror as generic sources.
+ if(site)tasks.find(t=>t.id==='build-oss').outputs=[];
  const rootReport=run.directory;
  const report={version:1,mode,node:process.version,requestedConcurrency,concurrency,selection,stages,assetMetrics:context.assets.metrics,taskMetrics:context.metrics};
  async function command(id,args,{cwd=project,env={}}={}){
@@ -121,13 +128,24 @@ export async function runChecks({mode='full',base,domain,pagesBase=process.env.P
   }finally{await log.close();}
  }
  const node=(id,args,options)=>command(id,[process.execPath,...args],options);
+ async function verifyAssets(id){
+  const finish=timer(id),before=context.assets.metrics.bytes;
+  await verifyLocal({context:context.assets});
+  return finish({hashBytes:context.assets.metrics.bytes-before});
+ }
  async function perform(task){
   const start=performance.now();let details={};
   try{
    if(task.kind==='assets'){
-    const prepareStart=performance.now();details.preparation=await materialize({offline:!allowDownload||offline,context:context.assets});details.preparationSeconds=(performance.now()-prepareStart)/1000;
-    const verifyStart=performance.now();await verifyLocal({context:context.assets});details.verificationSeconds=(performance.now()-verifyStart)/1000;
-   }else if(task.kind==='verify')await verifyLocal({context:context.assets});
+    const prepare=timer('assets-prepare'),prepareStart=performance.now();
+    await site?.start();
+    details.preparation=await materialize({offline:!allowDownload||offline,context:context.assets});details.preparationSeconds=(performance.now()-prepareStart)/1000;
+    prepare({cache:site?.assetReason,hashBytes:context.assets.metrics.bytes+details.preparation.transportBytes,fetched:details.preparation.fetched});
+    const verify=timer('assets-verify'),verifyStart=performance.now(),bytes=context.assets.metrics.bytes;
+    await verifyLocal({context:context.assets});await site?.prepared();
+    details.verificationSeconds=(performance.now()-verifyStart)/1000;
+    verify({hashBytes:context.assets.metrics.bytes-bytes});
+   }else if(task.kind==='verify')details=await verifyAssets(task.id);
    else if(task.kind==='script')details=await node(task.id,[task.script]);
    else if(task.kind==='tests'){
     let pending=task.files,checkpoint={};
@@ -145,11 +163,17 @@ export async function runChecks({mode='full',base,domain,pagesBase=process.env.P
    }else if(task.kind==='build'){
     // A non-hidden manifest survives GitHub artifact transfer, outside published assets/.
     const manifest=task.id==='build-oss'?['--manifest','vite-manifest.json']:[];
-    details=await node(task.id,['node_modules/vite/bin/vite.js','build',...manifest,'--base',task.base,'--outDir',relative(resolve(project,'game'),resolve(project,task.output,'client'))],{cwd:resolve(project,'game')});
-    await node(task.id+'-adapter',['game/scripts/prepare-sites-build.mjs','--dist',task.output]);
+    const vite=()=>node(task.id,['node_modules/vite/bin/vite.js','build',...manifest,'--base',task.base,'--outDir',relative(resolve(project,'game'),resolve(project,task.output,'client'))],{cwd:resolve(project,'game'),env:{PILOT_PUBLIC_PREPARED:site?'1':'0'}});
+    const adapter=()=>node(task.id+'-adapter',['game/scripts/prepare-sites-build.mjs','--dist',task.output]);
+    if(site)await site.build(task,vite,adapter);
+    else{details=await vite();await adapter();}
    }else if(task.kind==='sites'){
+    const worker=timer('sites-worker');
     details=await node(task.id,['--test',...task.files],{env:{PILOT_SITE_DIST:resolve(project,task.output)}});
-    await checkBuiltSite({directory:resolve(project,task.output),base:task.base});
+    worker();
+    const http=timer('sites-http');
+    await checkBuiltSite({directory:resolve(project,task.output),base:task.base,records:site?.records});
+    http({packFiles:site?.records.length});
    }else if(task.kind==='python')details=await command(task.id,['python3','-m','unittest','discover','-s','ops/tests','-p','test_*.py']);
    else throw Error('Unsupported task kind: '+task.kind);
    stages.push({id:task.id,seconds:(performance.now()-start)/1000,status:'passed',...details});
@@ -160,8 +184,10 @@ export async function runChecks({mode='full',base,domain,pagesBase=process.env.P
   await executeTasks(tasks,targets,context,perform);
   // Recheck logical paths and current identities after all potentially mutating
   // children. A source/cache edit during a run cannot be hidden by task memoization.
-  if(wantsAssets){const exitStart=performance.now();await verifyLocal({context:context.assets});stages.push({id:'asset-identity-exit',status:'passed',seconds:(performance.now()-exitStart)/1000});}
+  if(wantsAssets)stages.push({id:'asset-identity-exit',status:'passed',...await verifyAssets('asset-identity-exit')});
   if(inventoryMismatch)throw Error('Unregistered/missing tests: '+JSON.stringify(state));
+  await site?.finish();
+  if(site)console.log('PILOT_HASHES',JSON.stringify({source:context.metrics.sourceBytes,assets:context.assets.metrics.bytes}));
   report.status='passed';
  }catch(error){report.status='failed';report.error=error.message;throw error;}
  finally{

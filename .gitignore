@@ -67,3 +67,4 @@ credentials.json
 /ops/assets/large-files/
 /game/.asset-public/
 ossutil_output/
+/.cache/local-deploy/

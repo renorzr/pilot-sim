@@ -167,3 +167,146 @@ test('a transient OSS connection timeout retries the same read',async t=>{
  assert.equal(await (await fetchOSS(url)).text(),'verified');
  assert.deepEqual(request.mock.calls.map(call=>call.arguments[0]),[url,url]);
 });
+
+test('asset receipt binds file identity, expected digest and preparation inputs',()=>fixture(async dir=>{
+ const {AssetValidationContext}=await import('../../ops/asset-store.mjs');
+ const {receipt,seal}=await import('../../ops/lib/local-site.mjs');
+ const {utimes}=await import('node:fs/promises');
+ const path=join(dir,'object'),proof=join(dir,'verified'),file=record('object','original');
+ await writeFile(path,'original');
+ const initial=new AssetValidationContext();
+ await initial.verify(path,file);
+ await seal(proof,'inputs',[...initial.verified.keys()]);
+ assert.equal((await receipt(proof,'other-tool')).reason,'inputs changed');
+ const reused=new AssetValidationContext();
+ assert(reused.restore((await receipt(proof,'inputs')).value));
+ await reused.verify(path,file);
+ assert.equal(reused.metrics.bytes,0);
+ await assert.rejects(reused.verify(path,record('object','modified')),/checksum/);
+ const time=(await stat(path)).mtime;
+ await writeFile(path,'tampered');await utimes(path,time,time);
+ await assert.rejects(reused.verify(path,file),/checksum/);
+ const altered=JSON.parse(await readFile(proof,'utf8'));altered.value.push('bad');
+ await writeFile(proof,JSON.stringify(altered));
+ assert.equal((await receipt(proof,'inputs')).reason,'checksum mismatch');
+ await writeFile(proof,'{');
+ assert.equal((await receipt(proof,'inputs')).reason,'invalid JSON');
+}));
+
+test('failed collection and publish cannot mark a partial release ready; frozen bytes can roll back',()=>fixture(async dir=>{
+ const {spawnSync}=await import('node:child_process');
+ const {copyFile,lstat}=await import('node:fs/promises');
+ const {seal}=await import('../../ops/lib/local-site.mjs');
+ const script=join(dir,'frozen.mjs'),marker=join(dir,'version.json'),artifact=join(dir,'artifact');
+ await copyFile(new URL('../../.workbench/local-static-deploy.mjs',import.meta.url),script);
+ const src=join(dir,'source'),build=join(src,'client'),site=join(artifact,'site');
+ const run=(phase,target)=>spawnSync(process.execPath,[script,phase,target],{cwd:dir,encoding:'utf8',env:{
+  ...process.env,WORKBENCH_SOURCE_DIR:src,WORKBENCH_ARTIFACT_DIR:artifact,WORKBENCH_DEPLOYMENT_MANIFEST:marker,
+  PILOT_LOCAL_BUILD:'1',VITE_ASSET_ORIGIN:'/_flight-assets',
+ }});
+ const files=[record('data.bin','pack')],lock=makeLock(files);
+ await mkdir(join(src,'game/src'),{recursive:true});await writeLock(src,lock);
+ const pack='_flight-assets/packs/cities/test/'+lock.packs[0].sha256+'/data.bin';
+ const entries=[record(pack,'pack'),record('index.html','entry'),record('aircraft-review.html','review'),
+  ...['uv1','uv1-v2','342-uv1','342-uv1-v2'].map(id=>record('assets/aircraft/skyline-a330-'+id+'.glb','model'))];
+ for(const file of entries){
+  const path=join(build,file.path);await mkdir(join(path,'..'),{recursive:true});
+  if(file.path===pack){await writeFile(join(src,'pack'),'pack');await symlink(join(src,'pack'),path);}
+  else await writeFile(path,file.path==='index.html'?'entry':file.path.endsWith('.html')?'review':'model');
+ }
+ const list=join(artifact,'files.json');
+ await seal(join(src,'.cache/local-deploy/checked.json'),'checked-site',entries);
+ await writeFile(join(build,'index.html'),'wrong');
+ assert.match(run('collect','client').stderr,/checksum mismatch/);
+ await assert.rejects(stat(list),/ENOENT/);
+ await writeFile(join(build,'index.html'),'entry');
+ const result=run('collect','client');assert.equal(result.status,0,result.stderr);
+ assert((await lstat(join(site,pack))).isFile());
+ assert.notEqual((await stat(join(site,pack))).ino,(await stat(join(src,'pack'))).ino);
+ await rm(src,{recursive:true});
+ const version=target=>readFile(join(dir,target,'.workbench-deployment.json'),'utf8');
+ await writeFile(marker,'{"id":1}');
+ const published=run('publish','live');assert.equal(published.status,0,published.stderr);
+ assert.equal(await version('live'),'{"id":1}');
+ assert.notEqual((await stat(join(site,pack))).ino,(await stat(join(dir,'live',pack))).ino);
+ const inventory=await readFile(list,'utf8');
+ await writeFile(list,inventory.replace('index.html','../outside'));
+ assert.match(run('publish','invalid').stderr,/Invalid path/);
+ await writeFile(list,inventory);await writeFile(join(site,pack),'oops');
+ assert.match(run('publish','incomplete').stderr,/checksum mismatch/);
+ await assert.rejects(version('incomplete'),/ENOENT/);
+ await assert.rejects(stat(join(dir,'incomplete/index.html')),/ENOENT/);
+ assert.equal(await readFile(join(dir,'live',pack),'utf8'),'pack');
+ assert.equal(await version('live'),'{"id":1}');
+ await writeFile(join(site,pack),'pack');await writeFile(marker,'{"id":2}');
+ const rollback=run('publish','rollback');assert.equal(rollback.status,0,rollback.stderr);
+ assert.equal(await version('rollback'),'{"id":2}');
+ assert.equal(await readFile(join(dir,'rollback',pack),'utf8'),'pack');
+}));
+
+test('local site independently rebuilds invalid public, Vite and adapter results',()=>fixture(async root=>{
+ const {LocalSite}=await import('../../ops/lib/local-site.mjs');
+ const {CheckContext}=await import('../../ops/lib/check-context.mjs');
+ const {copyFile}=await import('node:fs/promises');
+ const lock=makeLock([record('data','city')]);
+ await writeLock(root,lock);
+ const put=async(path,data)=>{
+  await mkdir(join(root,path,'..'),{recursive:true});
+  await writeFile(join(root,path),data);
+ };
+ await put('game/package.json','{"type":"module"}');
+ const tool='game/node_modules/vite/dist/node/index.js';
+ await put(tool,'export const loadEnv=()=>({})');
+ await put('public/assets/cities/test/data','city');
+ await put('public/assets/small.svg','small');
+ await put('game/index.html','entry');
+ await put('game/worker/index.js','worker');
+ await put('game/.openai/hosting.json','{}');
+ let builds=0,adapters=0;
+ const build=async(fail=false)=>{
+  const site=new LocalSite(new CheckContext(root));
+  await site.start();
+  await site.build({base:'/'},async()=>{
+   builds++;
+   if(fail)throw Error('interrupted');
+   await put('game/dist/client/index.html','built');
+   await copyFile(join(root,'game/.asset-public/assets/small.svg'),join(root,'game/dist/client/small.svg'));
+  },async()=>{
+   adapters++;
+   await put('game/dist/server/index.js','worker');
+   await put('game/dist/.openai/hosting.json','{}');
+  });
+ };
+ await build();await build();
+ assert.equal(builds,1);assert.equal(adapters,1);
+ await put('game/dist/server/index.js','broken');await build();
+ assert.equal(builds,1);assert.equal(adapters,2);
+ await put('game/.asset-public/assets/small.svg','wrong');await build();
+ assert.equal(await readFile(join(root,'game/.asset-public/assets/small.svg'),'utf8'),'small');
+ assert.equal(builds,1);
+ await put('game/dist/client/index.html','wrong');await build();
+ assert.equal(builds,2);
+ await put('game/index.html','other');await assert.rejects(build(true),/interrupted/);await build();
+ assert.equal(builds,4);
+ await put('game/src/untracked.js','export default 1');await build();
+ await put(tool,'export const loadEnv=()=>({}) // version 2');await build();
+ await put('game/.env.production','VITE_INPUT=2');await build();
+ assert.equal(builds,7);
+ await put('.cache/local-deploy/vite.json','{');await build();assert.equal(builds,8);
+ await put('public/assets/small.svg','newer');await build();
+ assert.equal(await readFile(join(root,'game/dist/client/small.svg'),'utf8'),'newer');
+ assert.equal(builds,9);
+}));
+
+
+test('a reclaimed legacy QA object can be replaced without accepting an arbitrary dangling link',()=>fixture(async dir=>{
+ const file=record('data','known'),cache=join(dir,'cache'),lock=makeLock([file]);
+ await mkdir(join(cache,'objects'),{recursive:true});
+ await writeFile(join(cache,'objects',file.sha256),'known');
+ const path=join(dir,'public/assets/cities/test/data');
+ await symlink(join(dir,'qa/runs/00000000-0000-0000-0000-000000000000/asset-cache/objects',file.sha256),path);
+ await materialize({directory:dir,cache,lock,offline:true});
+ assert.equal(await readFile(path,'utf8'),'known');
+ await rm(path);await symlink(join(dir,'unmanaged'),path);
+ await assert.rejects(materialize({directory:dir,cache,lock,offline:true}),/edited asset/);
+}));

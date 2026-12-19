@@ -218,3 +218,19 @@ test('an interrupted or failed batch only credits completed passing files; unmat
  assert.equal(invoke('LAX.1',good).status,0);
  assert.deepEqual(await resumeFiles(dir,'filtered',[good]),[good]);
 }));
+
+test('local HTTP checks follow CSS URLs and require the locked pack version in JS and on disk',()=>fixture(async dir=>{
+ const root=join(dir,'client'),pack='packs/cities/test/'+'a'.repeat(64)+'/',path='_flight-assets/'+pack+'media file';
+ const check=()=>checkBuiltSite({directory:dir,base:'/',records:[{path,bytes:4}]});
+ for(const folder of ['server','.openai','client/assets','client/_flight-assets/'+pack])await mkdir(join(dir,folder),{recursive:true});
+ await writeFile(join(dir,'server/index.js'),'worker');await writeFile(join(dir,'.openai/hosting.json'),'{}');
+ await writeFile(join(root,'index.html'),'<script src="/assets/app.js"></script>');
+ await writeFile(join(root,'assets/app.js'),'const origin="/_flight-assets"');
+ await assert.rejects(check(),/locked pack routes/);
+ await writeFile(join(root,'assets/app.js'),'const url="/_flight-assets/'+pack+'"');
+ await assert.rejects(check(),/Invalid versioned asset/);
+ await writeFile(join(root,path),'city');
+ await writeFile(join(root,'assets/app.css'),'a{background:url("./img.png")}');
+ await assert.rejects(check(),/img.png/);
+ await writeFile(join(root,'assets/img.png'),'image');await check();
+}));

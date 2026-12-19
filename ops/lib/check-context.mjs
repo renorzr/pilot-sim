@@ -1,4 +1,5 @@
 import {readFile,readdir,lstat,realpath,stat} from 'node:fs/promises';
+import {createReadStream} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {resolve,relative} from 'node:path';
 import {AssetValidationContext,fileIdentity} from './asset-validation-context.mjs';
@@ -8,7 +9,7 @@ const digest=value=>createHash('sha256').update(value).digest('hex');
 // about today's bytes. All source bytes are hashed on the first use in a run.
 export class CheckContext {
  constructor(root){this.root=root;this.results=new Map();this.sourceDigests=new Map();this.assets=new AssetValidationContext();this.metrics={executions:{},reuses:{},sourceHashes:0,sourceBytes:0,sourceHits:0};}
- async fingerprint(inputs,env={},{contentOnly=false}={}){
+ async fingerprint(inputs,env={},{contentOnly=false,allEntries=false}={}){
   const records=[];
   // Pinned packs have a separate byte/identity gate. Source snapshots include
   // their lock identities while avoiding re-reading GiB of payloads per task.
@@ -18,19 +19,24 @@ export class CheckContext {
    const full=resolve(this.root,path);
    let info;try{info=await lstat(full);}catch(e){if(e.code==='ENOENT'){records.push([path,'missing']);return;}throw e;}
    if(info.isDirectory()){
-    for(const entry of (await readdir(full)).sort())if(!['node_modules','dist','.asset-public','__pycache__'].includes(entry))await visit(path+'/'+entry);
+    for(const entry of (await readdir(full)).sort())if(allEntries||!['node_modules','dist','.asset-public','__pycache__'].includes(entry))await visit(path+'/'+entry);
    }else {
     // Source symlinks are fingerprinted by target AND content, not pathname.
     const before=await fileIdentity(full),key=before.key+':'+before.logical;let content=this.sourceDigests.get(key);
     if(content)this.metrics.sourceHits++;
     else{
-     const bytes=await readFile(full);content=digest(bytes);const after=await fileIdentity(full);
+     if(before.size>1024*1024){
+      const hash=createHash('sha256');
+      for await(const chunk of createReadStream(full))hash.update(chunk);
+      content=hash.digest('hex');
+     }else content=digest(await readFile(full));
+     const after=await fileIdentity(full);
      if(before.key!==after.key||before.logical!==after.logical)throw Error('Source input changed during fingerprint: '+path);
-     this.sourceDigests.set(key,content);this.metrics.sourceHashes++;this.metrics.sourceBytes+=bytes.length;
+     this.sourceDigests.set(key,content);this.metrics.sourceHashes++;this.metrics.sourceBytes+=before.size;
     }
     // Generators may rewrite identical bytes on resume. Keep identity checks for
     // reading and for the live run, but compare stable contents across invocations.
-    records.push(contentOnly?[path,content]:[path,before.key,before.logical,content]);
+    records.push(contentOnly?[path,content,info.isSymbolicLink()?await realpath(full):null]:[path,before.key,before.logical,content]);
    }
   };
   for(const path of [...new Set(inputs)].sort())await visit(path);

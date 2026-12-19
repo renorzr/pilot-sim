@@ -201,11 +201,44 @@ and inspection of legacy evidence.
 
 ## Optional local static-service deployment
 
-The registered Workbench preview prepares assets and runs `test:sites` once for
-the build and local hosting checks. Its frozen artifact contains `site/` and
-`files.json`, including content-pinned resources under `/_flight-assets/packs/`.
-Collection and publication report progress every 100 files. The publication
-total includes the deployment marker, which is written after the entry page.
+The registered Workbench preview runs a clean locked install and one
+`test:sites` graph through `ops/local-build.mjs`. Only this build opts into
+downloads during site checks. Ordinary local checks remain offline. Each
+checkout keeps its own `.cache/local-deploy/` with immutable objects and
+checksummed, atomically replaced receipts. Losing it costs a cache miss.
+Keep the objects while working links point into them. A fresh checkout, a
+different checkout path or removal of ignored outputs can reduce reuse.
+
+* Asset validation binds expected SHA-256 to the resolved file, device, inode,
+  size and nanosecond modification/change times. Every logical path is still
+  checked. Invalid objects must be repaired from verified bytes. Detached edits
+  remain protected. Receipt checksums detect corruption within a trusted local
+  workspace. They do not authenticate data supplied by another machine.
+* The public stage excludes pinned packs. Vite sees small public assets and
+  compiles the versioned routes. Build keys cover source and generated data,
+  untracked inputs, HTML entries, installed dependency contents, Node, options
+  and environment, including expanded Vite values. Only digests are saved.
+  The Sites adapter checks its own inputs and outputs. Missing receipts or
+  mismatched output inventories force the affected stage to run again.
+* The temporary client tree links each pack file under
+  `/_flight-assets/packs/`. Generators, preflight checks, worker tests and
+  loopback checks still run on hits. Checks include HTML, JS imports, CSS URLs,
+  compiled pack versions and HTTP HEAD with expected length for every pack file.
+* Collection compares every frozen file against the checked build and locked
+  hashes before committing `files.json`. Publication rechecks the isolated
+  copies, writes the entry last among site files and installs the current
+  deployment marker last. Both stages use independent regular files, preferring
+  copy-on-write and falling back to ordinary copies. Progress is reported per
+  100 files. A retained artifact needs only its own frozen recipe, inventory,
+  site and a deployment marker for the new publication.
+
+`PILOT_STAGE` lines report elapsed seconds and Linux logical read/write bytes
+(`/proc/self/io`, including waited-for children, null if unavailable), with
+cache decisions, hashed payload bytes and cloned/copied bytes where applicable.
+`PILOT_HASHES` summarizes source and asset validation. Parent totals include
+their children. Avoid summing overlapping counters or treating them as device
+traffic. The checks report under `qa/runs/` retains generator and check times.
+
 Workbench maps the configured target into an isolated release, checks its local
 inventory and marker, and atomically switches the static service on port 18082.
 The test recipe disables public HTTPS checks and automatic rollback. A failed
@@ -214,6 +247,48 @@ historical artifact using its frozen recipe.
 Do not invoke legacy publication helpers from the primary checkout for that site.
 Source assets under `public/assets/aircraft/` remain versioned; generated application
 and review bundles are ignored. Worktree cleanup cannot remove the live release.
+
+### Local deployment benchmark
+
+Compared with `83476031`, on Node 24.19.0, npm 12.0.2 and ext4. Each row is
+one serial run per version, in order. Both versions used the same pre-seeded
+20,220 immutable objects for 22,147 pack paths and the same npm download cache.
+Cold means no project receipts, staging or build output. The OS page cache was
+left alone. Code adds a log statement to `main.jsx`. Media adds an untracked
+SVG to `public/assets` on top of that change.
+
+| Scenario | Before (s) | After (s) | Saved (s) | Logical read GB, before → after | Logical write GB, before → after |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Cold | 314.17 | 206.94 | 107.2 | 21.56 → 14.23 | 8.78 → 4.90 |
+| Unchanged | 302.03 | 163.45 | 138.6 | 21.58 → 11.89 | 8.76 → 4.50 |
+| Code | 300.12 | 193.18 | 106.9 | 21.58 → 12.25 | 8.76 → 4.75 |
+| Media | 294.12 | 187.75 | 106.4 | 21.58 → 12.38 | 8.76 → 4.88 |
+
+The baseline timed clean install, pull, site checks, collection and isolated
+publication with a stable object directory instead of downloading into a new QA
+directory. The new run timed the registered build including its QA wrapper,
+then isolated publication. Timings exclude fixture setup, network seeding,
+Workbench queuing, external verification and service switching. Mean project
+time fell from 302.61 to 187.83 seconds (114.78 seconds saved). The historical
+9 min 06 s deployment average is outside this comparison.
+
+Selected new stages in seconds (public, Vite, adapter and HTTP are part of Sites):
+
+| Scenario | Install | Prepare packs | Initial verify | Public | Vite | Adapter | HTTP | Sites total | Collect | Publish |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Cold | 5.96 | 26.74 | 3.53 | 1.61 | 33.75 | 0.06 | 5.46 | 147.60 | 28.09 | 25.02 |
+| Unchanged | 6.31 | 6.78 | 3.32 | 2.27 | 8.58 | 0.01 | 5.21 | 106.37 | 25.26 | 25.26 |
+| Code | 6.14 | 6.65 | 3.35 | 2.18 | 34.88 | 0.06 | 5.27 | 133.40 | 27.89 | 25.47 |
+| Media | 6.36 | 6.67 | 3.42 | 1.43 | 34.05 | 0.02 | 5.52 | 128.85 | 26.90 | 25.36 |
+
+On unchanged input all cache stages hit. Vite time includes fingerprinting and
+output validation. Code reused public staging and invalidated Vite and the
+adapter. Media invalidated staging and Vite, with identical adapter inputs.
+Asset validation hashed 1,947,085,061 bytes cold and 76,808,540 on subsequent
+runs, including generator rewrites. Both freeze and publish fell back to
+ordinary copies (about 2.13 GB each, zero cloned bytes). The media inventories
+matched on all 22,826 paths, sizes and digests. The retained baseline also
+republished with a new marker after removing its source checkout.
 
 For a separate, unmanaged static host, `ops/publish-game.sh` is a deployment helper:
 

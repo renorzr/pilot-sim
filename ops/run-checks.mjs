@@ -143,7 +143,9 @@ export async function runChecks({mode='full',base,domain,pagesBase=process.env.P
     }
     if(pending.length)details=await node(task.id,['ops/lib/run-test-files.mjs',String(concurrency),...pending],{env:{NODE_ENV:'test',PILOT_MATCH:'',PILOT_PROGRESS:'',...checkpoint,PILOT_TEST_TIMINGS:resolve(rootReport,task.id+'-cases.json'),PILOT_FIXTURE_TIMINGS:resolve(rootReport,task.id+'-fixtures')}});
    }else if(task.kind==='build'){
-    details=await node(task.id,['node_modules/vite/bin/vite.js','build','--base',task.base,'--outDir',relative(resolve(project,'game'),resolve(project,task.output,'client'))],{cwd:resolve(project,'game')});
+    // A non-hidden manifest survives GitHub artifact transfer, outside published assets/.
+    const manifest=task.id==='build-oss'?['--manifest','vite-manifest.json']:[];
+    details=await node(task.id,['node_modules/vite/bin/vite.js','build',...manifest,'--base',task.base,'--outDir',relative(resolve(project,'game'),resolve(project,task.output,'client'))],{cwd:resolve(project,'game')});
     await node(task.id+'-adapter',['game/scripts/prepare-sites-build.mjs','--dist',task.output]);
    }else if(task.kind==='sites'){
     details=await node(task.id,['--test',...task.files],{env:{PILOT_SITE_DIST:resolve(project,task.output)}});

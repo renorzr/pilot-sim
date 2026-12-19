@@ -13,6 +13,18 @@ import {verifyPublishedAssets} from './verify-game-assets.mjs';
 import {batchOutput, evidenceDirectory} from './qa/run.mjs';
 
 const mime={'.js':'text/javascript','.css':'text/css','.wasm':'application/wasm','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.mp3':'audio/mpeg','.mp4':'video/mp4','.woff2':'font/woff2','.html':'text/html; charset=utf-8'};
+// Vite lists bundle outputs, excluding files copied verbatim from publicDir.
+async function immutableAssets(directory){
+ const manifest=JSON.parse(await readFile(resolve(directory,'vite-manifest.json'),'utf8'));
+ const files=new Set();
+ for(const {file,css=[],assets=[]} of Object.values(manifest)){
+  for(const output of [file,...css,...assets]){
+   if(/^assets\/[^/]+-[\w-]{8}\.[^/.]+$/.test(output))files.add(output.slice('assets/'.length));
+  }
+ }
+ return files;
+}
+
 export async function publishOSS({directory=resolve(project,'game/dist/client'),bucket='oss://pilot-sim-assets',origin='https://yunji.renorzr.top',report,assetLock}={}){
  if(!/^oss:\/\/[a-z0-9-]+$/.test(bucket))throw Error('Expected a bucket root');
  if(new URL(origin).protocol!=='https:')throw Error('Release verification requires HTTPS');
@@ -21,13 +33,14 @@ export async function publishOSS({directory=resolve(project,'game/dist/client'),
  const sourceCommit=process.env.GITHUB_SHA||null;
  if(sourceCommit&&!/^[a-f0-9]{40}$/.test(sourceCommit))throw Error('Invalid source commit');
  if(!html.includes(Buffer.from('src="/assets/')))throw Error('Build with VITE_BASE_PATH=/ for the OSS root site');
+ const immutable=await immutableAssets(directory);
  const upload=args=>runOss(args,{timeout:180000});
  console.log('[OSS] Checking asset pack receipts');
  const {verifiedPacks}=await checkPublished({lock:assetLock});
  console.log('[OSS] Verified packs',verifiedPacks);
  const plan=await planUploads(directory,origin);
  await deployBatch('upload',plan.changed,async path=>{
-  const local=resolve(directory,'assets',path),hashed=/-[\w-]{8}\.(?:js|css|wasm|png|jpe?g|webp|svg|mp3|mp4|woff2)$/.test(path);
+  const local=resolve(directory,'assets',path),hashed=immutable.has(path);
   // Retry individual parts on slow runner connections, keeping the per-file deadline.
   await upload(['cp',local,bucket+'/assets/'+path,
    '--bigfile-threshold','1M','--part-size','512K','--parallel','4','--retry-times','3',

@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,mkdir,writeFile,readFile,rm} from 'node:fs/promises';
-import {join} from 'node:path';
+import {copyFile,readdir,stat,mkdtemp,mkdir,writeFile,readFile,rm} from 'node:fs/promises';
+import {dirname,join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {execFileSync} from 'node:child_process';
 import {createServer} from 'node:https';
 import {getCACertificates,setDefaultCACertificates} from 'node:tls';
 import {publishOSS} from '../publish-oss-site.mjs';
-import {digest,packDigest,packProof,runOss} from '../asset-store.mjs';
+import {project,hashFile,digest,packDigest,packProof,runOss} from '../asset-store.mjs';
 
 async function fixture(run){
  const dir=await mkdtemp(join(tmpdir(),'pilot-oss-release-')),client=join(dir,'client'),store=join(dir,'store'),bin=join(dir,'bin');
@@ -19,6 +19,7 @@ async function fixture(run){
   const cert=await readFile(join(dir,'cert.pem'),'utf8');setDefaultCACertificates([...originalCA,cert]);
   const html='<script type="module" src="/assets/index-AbCd1234.js"></script>';
   await Promise.all([writeFile(join(client,'index.html'),html),writeFile(join(client,'assets/index-AbCd1234.js'),'window.loaded=true;'),writeFile(join(client,'assets/sky.jpg'),'new image'),writeFile(join(store,'index.html'),'previous entry'),writeFile(join(store,'assets/sky.jpg'),'previous image')]);
+  await writeFile(join(client,'vite-manifest.json'),JSON.stringify({'index.html':{file:'assets/index-AbCd1234.js',isEntry:true}}));
   // Model ossutil's default confirmation: with ignored stdin an existing object
   // is skipped successfully unless --force is explicitly supplied.
   await writeFile(join(bin,'ossutil'),`#!/usr/bin/env python3
@@ -80,6 +81,60 @@ test('unattended publishing replaces an existing entry/image and verifies commit
  const entry=operations.findIndex(a=>a[2]==='oss://test-assets/index.html');
  assert(entry>operations.findIndex(a=>a[2].includes('/site-releases/')));
  assert(operations[entry].includes('--force'));
+}));
+
+test('only Vite outputs get immutable caching, even when public names resemble hashes',()=>fixture(async({directory,store,options})=>{
+ // Generate a tiny real bundle with the same manifest option as build-oss.
+ const root=join(directory,'..','source');
+ await mkdir(root);
+ await writeFile(join(root,'index.html'),'<script type="module" src="/main.js"></script>');
+ await writeFile(join(root,'main.js'),"import './main.css';import url from './engine.wasm?url';console.log(url)");
+ await writeFile(join(root,'main.css'),'body{color:blue}');
+ await writeFile(join(root,'engine.wasm'),new Uint8Array(5000));
+ const fixed=['aircraft/liveries/a320-uv1-template.svg'];
+ for(const folder of ['hongkong-review-current','hongkong-review-v2']){
+  for(const era of ['2010','modern'])for(const view of ['terminal','v1-terminal','overview'])fixed.push(folder+'/'+era+'-'+view+'.png');
+ }
+ for(const when of ['before','after'])for(const view of ['homes300','shanghai','xiaoshan'])fixed.push('shanghai-night-review/'+when+'-'+view+'.jpg');
+ for(const airport of ['hongqiao','pudong'])fixed.push('shanghai-night-review/'+airport+'-taxi-day.jpg');
+ for(const path of fixed){
+  const local=join(root,'public/assets',path),remote=join(store,'assets',path);
+  await mkdir(dirname(local),{recursive:true});
+  await mkdir(dirname(remote),{recursive:true});
+  await copyFile(join(project,'public/assets',path),local);
+  await writeFile(remote,'old bytes');
+ }
+ // Root-level files can match Vite's naming pattern too.
+ await writeFile(join(root,'public/assets/helper-AbCd1234.js'),'new helper');
+ await writeFile(join(store,'assets/helper-AbCd1234.js'),'old helper');
+ fixed.push('helper-AbCd1234.js');
+ execFileSync(process.execPath,[join(project,'game/node_modules/vite/bin/vite.js'),'build','--manifest','vite-manifest.json','--outDir',directory,'--emptyOutDir'],{cwd:root,stdio:'inherit'});
+ const outputs=(await readdir(join(directory,'assets'),{withFileTypes:true}))
+  .filter(item=>item.isFile()&&!fixed.includes(item.name)).map(item=>'assets/'+item.name);
+ for(const ext of ['js','css','wasm'])assert(outputs.some(file=>file.endsWith('.'+ext)),ext);
+ await publishOSS(options);
+ const operations=(await readFile(join(store,'operations.jsonl'),'utf8')).trim().split('\n').map(JSON.parse);
+ const check=(file,immutable)=>{
+  const args=operations.find(a=>a[2]==='oss://test-assets/'+file);
+  assert(args,file);
+  assert.equal(args.includes('--force'),!immutable,file);
+  assert.equal(args.includes('--ignore-existing'),immutable,file);
+  assert.equal(args[args.indexOf('--cache-control')+1],immutable?'public,max-age=31536000,immutable':'public,max-age=300',file);
+ };
+ for(const file of outputs)check(file,true);
+ for(const path of fixed){
+  check('assets/'+path,false);
+  const local=join(directory,'assets',path),remote=join(store,'assets',path);
+  assert.equal((await stat(remote)).size,(await stat(local)).size,path);
+  assert.equal(await hashFile(remote),await hashFile(local),path);
+ }
+ assert(!operations.some(a=>a[2].endsWith('/vite-manifest.json')));
+}));
+
+test('a missing build manifest stops publication before uploading',()=>fixture(async({directory,store,options})=>{
+ await rm(join(directory,'vite-manifest.json'));
+ await assert.rejects(publishOSS(options),/ENOENT.*vite-manifest/);
+ await assert.rejects(readFile(join(store,'operations.jsonl')),{code:'ENOENT'});
 }));
 
 test('a corrupt public asset fails verification before the existing entry can change',()=>fixture(async({store,state,options})=>{

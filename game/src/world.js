@@ -1,7 +1,7 @@
 import {GLOBAL_RADIUS} from './terrain/global-terrain.js';
 import {regionTerrain} from './terrain/region-terrain.js';
 import {createRegionWorld} from './terrain/region-world.js';
-import {updateNightClip} from './airports/scenery-config.js';
+import {installEarthFrame} from './views/earth-render-frame.js';
 import {TRAINING_RUNWAY_HEIGHT} from './terrain/runway-surface.js';
 import {buildAf447World} from './history/af447/world.js';
 import {createQf32Effects}from'./history/qf32/effects.js';
@@ -16,7 +16,7 @@ import {cameraObstacles} from './views/camera-obstacles.js';
 import {placeAircraft} from './views/aircraft-pose.js';
 import {createContactShadow} from './views/contact-shadow.js';
 import {createViewState} from './views/view-state.js';
-import {createEnrouteGround} from './views/enroute-ground.js';
+import {airportTranslation,createEnrouteGround} from './views/enroute-ground.js';
 import {cityRay}from './terrain/city-obstacles.js';
 import {surfaceHeight} from './terrain/heightfield.js';
 import {departureOf} from './missions/ground.js';
@@ -29,7 +29,7 @@ import { RUNWAY } from './sim/constants.js';
 import {TERRAIN,vertexHeight,coastline} from './terrain/heightfield.js';
 import {airportOf} from './airports/registry.js';
 import {buildRealAirportWorld} from './airports/real-airport-world.js';
-import {createEnvironmentRenderer,environmentInputs} from './views/environment-renderer.js';
+import {createEnvironmentRenderer,environmentInputs,atmosphereRange} from './views/environment-renderer.js';
 import {buildHistoricalWorld} from './history/nyc-world.js';
 import {createHistoricalEffects} from './history/effects.js';
 
@@ -64,6 +64,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
   const hasGlobal=realAirport&&!airport.event&&!!regionTerrain(airport);
   const camera = new THREE.PerspectiveCamera(36, 1, .7, hasGlobal?GLOBAL_RADIUS:airport.mountainous?180000:30000);
   const dayFar=camera.far;
+  const earthFrame=installEarthFrame(renderer,camera,airport.elevationM,hasGlobal?regionTerrain(airport):null);
   camera.rotation.order = 'YXZ';
   if(airport.event)camera.position.set(airport.viewCenter.x,1400,airport.viewCenter.z);
   const loading = new THREE.LoadingManager();
@@ -109,7 +110,8 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
     return mesh;
   }
   function ground(w, d, material, x, z, y = .02) {
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, d), material);
+    const step=w>10000?500:125;
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w,d,Math.ceil(w/step),Math.ceil(d/step)), material);
     mesh.rotation.x = -Math.PI / 2;
     mesh.position.set(x, y, z);
     scene.add(mesh);
@@ -124,13 +126,23 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
 
   // One small coastal airport, with a smooth continuous terrain mesh. The flat
   // infield and runway use the same world coordinates as the flight model.
-  const terrainGeo = new THREE.PlaneGeometry(TERRAIN.width,TERRAIN.depth,TERRAIN.columns,TERRAIN.rows);
+  // Continue the procedural coast beyond the native contact grid. Keep
+  // the original diagonals and texture scale inside it, with coarser
+  // samples outside. The western margin is already underwater.
+  const margin=64,columns=TERRAIN.columns+margin,rows=TERRAIN.rows+2*margin;
+  const terrainGeo=new THREE.PlaneGeometry(1,1,columns,rows);
   terrainGeo.rotateX(-Math.PI / 2);
   const vertices = terrainGeo.attributes.position;
   const colors = [];
   const color = new THREE.Color();
   for (let i = 0; i < vertices.count; i++) {
-    const x = vertices.getX(i), z = vertices.getZ(i);
+    const u=i%(columns+1),v=Math.floor(i/(columns+1))-margin;
+    const x=Math.fround(u>TERRAIN.columns?TERRAIN.width/2+(u-TERRAIN.columns)*500:
+      -TERRAIN.width/2+u*TERRAIN.width/TERRAIN.columns);
+    const z=Math.fround(v<0?-TERRAIN.depth/2+v*500:v>TERRAIN.rows?
+      TERRAIN.depth/2+(v-TERRAIN.rows)*500:-TERRAIN.depth/2+v*TERRAIN.depth/TERRAIN.rows);
+    vertices.setXYZ(i,x,0,z);
+    terrainGeo.attributes.uv.setXY(i,x/TERRAIN.width+.5,.5-z/TERRAIN.depth);
     const coast=x-coastline(z),y=vertexHeight(x,z);
     vertices.setY(i, y);
     const variation = .96 + Math.sin(x / 280) * Math.cos(z / 470) * .06;
@@ -141,7 +153,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
   terrainGeo.computeVertexNormals();
   const terrain = new THREE.Mesh(terrainGeo, new THREE.MeshStandardMaterial({ map: grass, vertexColors: true, roughness: 1 }));
   terrain.name='shared-DEM-terrain';scene.add(terrain);
-  ground(40000, 60000, new THREE.MeshPhysicalMaterial({ color: '#39798d', roughness: .22, metalness: .16, clearcoat: .8, clearcoatRoughness: .25 }), -20000, 0, TERRAIN.waterLevel);
+  ground(40000, 114000, new THREE.MeshPhysicalMaterial({ color: '#39798d', roughness: .22, metalness: .16, clearcoat: .8, clearcoatRoughness: .25 }), -20000, 0, TERRAIN.waterLevel);
 
   runwayMat = new THREE.MeshStandardMaterial({ map: asphalt, color: '#c3c7c8', roughness: .94 });
   ground(72, RUNWAY.length + 100, mat('#a6a698', { map: asphalt }), 0, -RUNWAY.length / 2, .015);
@@ -291,7 +303,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
   // by the small difference between integrated X/Z and the navigation anchor.
   const airportRoot=hasGlobal?new THREE.Group():scene;
   if(hasGlobal){
-    for(const child of [...scene.children])if(!child.isLight)airportRoot.add(child);
+    for(const child of [...scene.children])if(!child.isLight&&child!==environment.sun.target)airportRoot.add(child);
     scene.add(airportRoot);
   }
   async function requestCity(){
@@ -334,6 +346,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
   }
   const resizeObserver=new ResizeObserver(resize);resizeObserver.observe(host);resize();
   scene.add(camera);
+  const cityCamera=new THREE.PerspectiveCamera();
   const regionWorld=realAirport&&!airport.event?createRegionWorld(scene,airport,regionalWater):null;
   const enrouteGround=hasGlobal?createEnrouteGround(scene,airport,regionalWater,()=>{dirty=true;}):null;
   return {
@@ -356,20 +369,31 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
       if(aircraftReady)replayDetails?.update(replay?cameraRig.replayShot?.part??'aircraft':null,s,animationDt);
       const night=!!scenery.fixedNight&&s.timeOfDay==='night';
       const {atmosphere,surface}=environmentInputs(s.weather,s.time,night);
-      if(scenery.nightLights)updateNightClip(camera,dayFar,scenery.nightLights,night);
-      city?.update(camera,{...atmosphere,presentationTime:cinematicTime??cruise?.elapsed??null,position:cameraRig.sceneryFocus??{x:s.x,y:s.y,z:s.z},velocity:s.velocity});
+      const range=atmosphereRange(camera.position.y+(airport.elevationM??0),atmosphere,dayFar);
+      if(camera.far!==range.far){camera.far=range.far;camera.updateProjectionMatrix();}
+      const translation=hasGlobal?airportTranslation(s,airport):{x:0,z:0};
+      if(city){
+        // Streaming, traffic frusta and texture selection stay in airport metres.
+        const focus=cameraRig.sceneryFocus??s;
+        cityCamera.copy(camera,false);
+        cityCamera.position.x-=translation.x;
+        cityCamera.position.z-=translation.z;
+        cityCamera.updateMatrixWorld();
+        city.update(cityCamera,{...atmosphere,visibility:range.range,presentationTime:cinematicTime??cruise?.elapsed??null,
+          position:{x:focus.x-translation.x,y:focus.y,z:focus.z-translation.z},velocity:s.velocity});
+      }
       if(!render){dirty=true;return;}
       const key=[night,history?.elapsed,replay?.elapsed,replay?.index,replay?.panel,cinematic,cinematicTime,view.mode,view.revision,view.resetSerial,s.time,s.x,s.y,s.z,s.pitch,s.yaw,s.roll,atmosphere.visibility,atmosphere.rain,atmosphere.overcast,surface.wetness,motion.x,motion.y,motion.roll,motion.cameraY].join(',');
       if(!dirty&&key===lastView&&!cameraChanged)return;
       dirty=false;lastView=key;
-      environment.update(atmosphere,surface,runwayMat);
+      environment.update(atmosphere,surface,runwayMat,range);
       contactShadow.update(s,cinematic||view.mode!=='cockpit');
       const pathAngle=Math.atan2(s.y-airport.runway.ground,Math.max(s.z+(realAirport?300:180),1))*180/Math.PI;
       const papiOffset=(airport.runway.navigation?.glideSlopeDeg??3)-3,reds=pathAngle>3.4+papiOffset?0:pathAngle>3.1+papiOffset?1:pathAngle>2.7+papiOffset?2:pathAngle>2.3+papiOffset?3:4;
       papi.forEach((p,i)=>p.material.color.set(i<reds?'#ff5544':'#fff5ce'));
       bridge?.setNight?.(night);
       updateAirportLights?.(atmosphere);
-      const offset=enrouteGround?.update(s,camera);
+      const offset=enrouteGround?.update(s,camera,translation);
       if(offset){
         airportRoot.visible=offset.home;
         airportRoot.position.set(offset.x,0,offset.z);
@@ -378,6 +402,8 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
           if(offset.home)regionWorld.update(camera,offset);
         }
       }
+      earthFrame(offset);
+      environment.alignSun(offset);
       renderer.render(scene,camera);
     },
     viewStats() {const stats=cameraRig.stats();return{...stats,distance:stats.mode.startsWith('cruise-')?stats.aircraftDistance:camera.position.distanceTo(new THREE.Vector3(...stats.target)),visualOffset};},

@@ -13,6 +13,7 @@ vec3 transformed=forestRotate(vec3(p.x*forestSize.x,p.y*forestSize.y,p.z*forestS
 vec3 rootPosition=forestRotate(vec3(forestRoot.x*forestSize.x,0.,forestRoot.y*forestSize.x));
 transformed.y+=dot(rootPosition.xz,forestSize.zw);transformed+=forestPose.xyz;`;
 function configure(material,depth=false,winter=false){
+ if(!depth)material.userData.earthDistrict='trees';
  material.onBeforeCompile=shader=>{
   shader.vertexShader=DECLARATIONS+'\n'+shader.vertexShader.replace('#include <begin_vertex>',POSITION+(winter?'\nif(forestLeaf>.5&&forestTint.a<.5)transformed=forestPose.xyz;':''));
   if(!depth){
@@ -73,7 +74,7 @@ export function createWoodlandRenderer({root,data,camera,onChange=()=>{},season=
  function update(cam){
   if(disposed||!cam)return;if(cam.position.distanceToSquared(last)<900&&1-Math.abs(rotation.dot(cam.quaternion))<.00012)return;
   last.copy(cam.position);rotation.copy(cam.quaternion);cam.updateMatrixWorld();matrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);frustum.setFromProjectionMatrix(matrix);
-  for(const group of groups.values()){const d=distance(group.tile,last);group.far=d>(group.far?6200:7000);group.mesh.visible=group.far;}
+  for(const group of groups.values()){const d=distance(group.tile,last);group.far=d>(group.far?6200:7000);group.mesh.visible=group.far&&d<30500;}
   for(const r of records){const d=distance(r.tile,last);if(d<1800&&!r.near)r.near=mesh(r.tile,2);const fine=d<(r.near?.visible?1050:850),far=r.group?.far??false;r.mid.visible=!far&&!fine;if(r.near)r.near.visible=!far&&fine;}
   onChange();
  }

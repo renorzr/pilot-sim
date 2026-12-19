@@ -1,3 +1,5 @@
+import {installEarthFrame} from '../views/earth-render-frame.js';
+import {regionTerrain} from '../terrain/region-terrain.js';
 import {createRegionWorld} from '../terrain/region-world.js';
 import {siteUrl} from '../urls.js';
 import {views,apronViews} from './hongkong-review-views.js';
@@ -92,7 +94,11 @@ function setShot(){cancelPass();const airport=editions[era.value],p=references[e
  if(!frozen.hidden)frozen.href=siteUrl('assets/hongkong-3701561/'+shot.value+'.webp');
  document.querySelector('#caption').textContent=notes[era.value]||notes[shot.value]||'拖动旋转，滚轮缩放。视点使用固定地理坐标。';
  camera.position.copy(vector(p[0],airport));controls.target.copy(vector(p[1],airport));controls.update();draw();}
-function draw(){if(!scene)return;active?.update(camera);regional?.update(camera);renderer.render(scene,camera);}
+let bend;
+function draw(){if(!scene)return;
+ const source=editions[era.value];
+ bend({source,site:camera.position,heading:source.runway.heading});
+ active?.update(camera);regional?.update(camera);renderer.render(scene,camera);}
 function diagnostic(){if(!terrain||!originalMaterial)return;diagnosticMaterial?.dispose();diagnosticMaterial=null;if(mode.value==='lit')terrain.material=originalMaterial;else{diagnosticMaterial=new THREE.MeshBasicMaterial({map:mode.value==='unlit'?originalMaterial.map:null,color:mode.value==='wireframe'?'#d4e8b7':'#ffffff',wireframe:mode.value==='wireframe'});terrain.material=diagnosticMaterial;}draw();}
 function batchGround(){
  const groups=new Map();scene.updateMatrixWorld(true);scene.traverse(o=>{if(!o.isMesh||o===terrain||Array.isArray(o.material)||o.isInstancedMesh)return;if(!groups.has(o.material))groups.set(o.material,[]);groups.get(o.material).push(o);});
@@ -116,7 +122,9 @@ async function load(){
   editions[key]=await prepareRecordedAirport(recorded[key]);
   if(id!==generation)return;
  }
- const airport=editions[era.value];scene=new THREE.Scene();scene.background=new THREE.Color('#9dbccc');scene.add(new THREE.HemisphereLight('#e4f1fa','#69725d',2.1));const sun=new THREE.DirectionalLight('#fff0d7',2.8);sun.position.set(-3000,5000,1500);scene.add(sun);setShot();
+ const airport=editions[era.value];
+ bend=installEarthFrame(renderer,camera,airport.elevationM,regionTerrain(airport));
+ scene=new THREE.Scene();scene.background=new THREE.Color('#9dbccc');scene.add(new THREE.HemisphereLight('#e4f1fa','#69725d',2.1));const sun=new THREE.DirectionalLight('#fff0d7',2.8);sun.position.set(-3000,5000,1500);scene.add(sun);setShot();
   const built=buildRealAirportWorld({scene,airport,asphalt:null,grass:null,mat:(color,extra={})=>new THREE.MeshStandardMaterial({color,roughness:.88,...extra}),departurePlan:departureOf(airport.id)});terrain=built.terrain;originalMaterial=terrain.material;batchGround();regional=createRegionWorld(scene,airport,built.water);
   const loader=await airport.scenery.cityLoader();
   if(id!==generation)return;

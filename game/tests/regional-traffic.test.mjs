@@ -518,3 +518,57 @@ test('regional contacts match the interpolated lamp fleet across fractional step
   }
  }finally{renderer.dispose();}
 });
+
+test('late headlight batches cannot flash to full intensity after a slow frame',t=>{
+ let elapsed=1000;
+ t.mock.method(performance,'now',()=>elapsed);
+ const flow=createRegionalFlow({clock:()=>0,manifest}),night=flow.night;
+ night.advance();
+ night.retain('3:0',[prepared()]);
+ const eye=new THREE.Vector3(12000,100,500);
+ flow.update(eye,true);
+ const v=[...night.candidates(eye,new THREE.Frustum())].find(v=>flow.pose(v).fade===1);
+ assert(v);
+ const base=flow.pose(v);
+ let last=0;
+ for(let i=0;i<10;i++){
+  elapsed+=1400;
+  night.advance();
+  const {fade,x,z}=night.pose(v);
+  assert.equal(x,base.x);assert.equal(z,base.z);
+  assert(fade>=last&&fade-last<.12,'intensity jump '+last+' -> '+fade);
+  last=fade;
+ }
+ assert.equal(last,1);
+ assert.equal(flow.pose(v).fade,base.fade);
+});
+
+test('staggered headlight batches keep independent fades through a tile handoff and mixed frame times',t=>{
+ let ms=0;
+ t.mock.method(performance,'now',()=>ms);
+ const flow=createRegionalFlow({clock:()=>0,manifest}),{night}=flow;
+ flow.update({x:12000,z:500},true);
+ const first=prepared(),second=prepared(route('way/456','primary',700));
+ const car=road=>road.lanes.flatMap(lane=>lane.cars).find(v=>flow.pose(v).fade===1);
+ const advance=dt=>{ms+=dt;night.advance();};
+ night.retain('2:0',[first]);
+ const a=car(first);
+ advance(16);
+ advance(1200);
+ assert.equal(night.pose(a).fade,116/900);
+ night.retain('3:0',[prepared(),second]);
+ night.release('2:0');
+ assert.equal(night.lookup(first.id)===first,true);
+ const b=car(second);
+ assert.equal(night.pose(b).fade,0);
+ for(const [dt,elapsed] of [[0,0],[33,33],[600,133],[17,150],[950,250]]){
+  advance(dt);
+  assert.equal(night.pose(a).fade,(116+elapsed)/900);
+  assert.equal(night.pose(b).fade,elapsed/900);
+ }
+ for(let i=0;i<6;i++)advance(100);
+ assert.equal(night.pose(a).fade,1);
+ assert.equal(night.pose(b).fade,850/900);
+ advance(50);
+ assert.equal(night.pose(b).fade,1);
+});

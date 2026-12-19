@@ -15,7 +15,7 @@ export function buildHistoricalWorld({scene,airport,grass}){
  buildRegionalWater({root,airport,material:water,name:'source-Hudson-and-NYC-water'});
  const runwayMat=new THREE.MeshStandardMaterial({color:'#62686b',roughness:.93});
  for(const r of eventRunwayStrips){
-  const m=new THREE.Mesh(new THREE.BoxGeometry(r.widthM,.2,r.length),runwayMat);m.rotation.y=-r.heading;m.position.set((r.a.x+r.b.x)/2,r.elevationM-.1,(r.a.z+r.b.z)/2);m.name=r.airport+'-runway-'+r.id;root.add(m);
+  const m=new THREE.Mesh(new THREE.BoxGeometry(r.widthM,.2,r.length,1,1,Math.ceil(r.length/100)),runwayMat);m.rotation.y=-r.heading;m.position.set((r.a.x+r.b.x)/2,r.elevationM-.1,(r.a.z+r.b.z)/2);m.name=r.airport+'-runway-'+r.id;root.add(m);
   const stripeMat=new THREE.MeshBasicMaterial({color:'#d5d9d2'});for(let d=80;d<r.length-50;d+=80){const u=d/r.length,line=new THREE.Mesh(new THREE.PlaneGeometry(1.1,28),stripeMat);line.rotation.set(-Math.PI/2,0,r.heading);line.position.set(r.a.x+(r.b.x-r.a.x)*u,r.elevationM+.015,r.a.z+(r.b.z-r.a.z)*u);root.add(line);}
  }
  buildNewYorkBridge({scene:root,airport});

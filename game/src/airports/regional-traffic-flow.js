@@ -145,7 +145,9 @@ export function createRegionalFlow({clock,manifest,contains=()=>true,range=vehic
  // Lamp tiles reference complete routes. A tile cut is never a new vehicle
  // origin. Keep the surface fleet and its collision grid independent.
  const nightRoutes=new Map(),owners=new Map(),populated=new Set();
- let warming=false,now=0;
+ // Presentation only. Do not advance the lane or contact clock while
+ // compensating for a delayed frame or a newly decoded light batch.
+ let warming=false,now=0,lastFrame=performance.now();
  function retain(id,roads,initial=false){
   let ids=owners.get(id);
   if(!ids)owners.set(id,ids=new Set());
@@ -157,7 +159,7 @@ export function createRegionalFlow({clock,manifest,contains=()=>true,range=vehic
    const existing=nightRoutes.get(road.id);
    if(existing){existing.refs++;continue;}
    ensureCars(road);
-   const start=initial?-Infinity:performance.now();
+   const start=initial?-Infinity:now;
    const entry={road,refs:1,all:[],distant:[],bounds:new Box3()};
    nightRoutes.set(road.id,entry);
    for(const lane of road.lanes)for(const v of lane.cars){
@@ -195,7 +197,9 @@ export function createRegionalFlow({clock,manifest,contains=()=>true,range=vehic
    }
   },
   advance(){
-   now=performance.now();
+   const frame=performance.now();
+   now+=clamp(frame-lastFrame,0,100);
+   lastFrame=frame;
    if(warming)revision++;
    warming=false;
   },

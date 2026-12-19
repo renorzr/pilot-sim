@@ -1,3 +1,4 @@
+import {padTerrainBounds} from './earth-render-frame.js';
 import * as THREE from 'three';
 import {landColor,slope,terrainMaterial} from '../terrain/region-world.js';
 import {regionTerrain} from '../terrain/region-terrain.js';
@@ -80,6 +81,13 @@ function cruiseFrame(state,anchor,heading){
  return {anchor,geoAt,sample:(x,z)=>flightSurface(geoAt(x,z),route)};
 }
 
+export function airportTranslation(state,airport){
+ const geo=navigationAnchor(state);
+ if(!geo)return {x:0,z:0};
+ const point=airport.project(geo.longitude,geo.latitude);
+ return {x:state.x-point.x,z:state.z-point.z};
+}
+
 export function createEnrouteGround(scene,airport,water,onChange=()=>{},request){
  const region=regionTerrain(airport);
  if(!region)return null;
@@ -94,7 +102,7 @@ export function createEnrouteGround(scene,airport,water,onChange=()=>{},request)
    shade(mesh.geometry,frame,loader,elevation);
   last=null;onChange();
  },request);
- function update(state,camera){
+ function update(state,camera,translation=airportTranslation(state,airport)){
   const anchor=navigationAnchor(state),position=camera.position;
   let x=0,z=0,p,next=home;
   const from=anchor&&geoDistance(anchor,airport.data.airport);
@@ -125,17 +133,18 @@ export function createEnrouteGround(scene,airport,water,onChange=()=>{},request)
    p={x:position.x-x,z:position.z-z};
    root.matrix.makeTranslation(x,0,z);
   }else{
-   if(anchor){
-    const geo=terrainGeo(state,state.x,state.z),point=airport.project(geo.longitude,geo.latitude);
-    x=state.x-point.x;z=state.z-point.z;
-   }
    // Cull in the shared source frame and draw in the selected runway frame.
+   x=translation.x;z=translation.z;
    p=region.point(position.x-x,position.z-z);
    root.matrix.fromArray(toLocal.elements);
    root.matrix.elements[12]+=x;root.matrix.elements[14]+=z;
   }
   root.matrixWorldNeedsUpdate=true;
-  const offset={x,z,home:next===home};
+  // The arrival mesh already uses the receiving lattice. Resolve the
+  // geographic basis before the LOD fast path, including between rebuilds.
+  const source=next===home?airport:next.arrival?.source;
+  const site=next===home?{x:position.x-x,z:position.z-z}:p;
+  const offset={x,z,home:next===home,source,site,heading};
   if(next===frame&&last&&Math.hypot(p.x-last.x,p.z-last.z)<10000)return offset;
   const changed=frame!==next;
   frame=next;last=p;
@@ -157,6 +166,7 @@ export function createEnrouteGround(scene,airport,water,onChange=()=>{},request)
     mesh=new THREE.Mesh(geometry,material);mesh.userData.step=step;
     mesh.name='global-'+id;root.add(mesh);
    }
+   padTerrainBounds(mesh,p,10000);
    wanted.set(id,mesh);
    for(const key of mesh.geometry.userData.keys)keys.add(key);
   }

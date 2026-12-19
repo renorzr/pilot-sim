@@ -1,3 +1,4 @@
+import {padTerrainBounds} from '../views/earth-render-frame.js';
 import {TRANSITION} from './global-terrain.js';
 import * as THREE from 'three';
 import {regionTerrain,TILE_SIZE} from './region-terrain.js';
@@ -14,7 +15,7 @@ export function clipToFrame(material,region,width,depth,keepInside){
   shader.uniforms.demExtent={value:new THREE.Vector2(width/2,depth/2)};
   shader.vertexShader=shader.vertexShader.replace('#include <common>',
    '#include <common>\nvarying vec2 demXY; uniform mat4 demFrame;').replace('#include <worldpos_vertex>',
-   '#include <worldpos_vertex>\ndemXY=(demFrame*modelMatrix*vec4(transformed,1.0)).xz;');
+   '#include <worldpos_vertex>\nvec4 demPoint=modelMatrix*vec4(transformed,1.0);\n#ifdef EARTH_FRAME\ndemPoint.xz-=airportOffset;\n#endif\ndemXY=(demFrame*demPoint).xz;');
   shader.fragmentShader=shader.fragmentShader.replace('#include <common>',
    '#include <common>\nvarying vec2 demXY; uniform vec2 demExtent;').replace('#include <clipping_planes_fragment>',
    '#include <clipping_planes_fragment>\nif('+ (keepInside?'!':'')+'all(lessThan(abs(demXY),demExtent))) discard;');
@@ -31,6 +32,13 @@ export function landColor(color,msl){
 export function slope(grid,x,z,normal){
  const {step}=grid,h=(a,b)=>grid.extended(a,b).msl;
  return normal.set(h(x-step,z)-h(x+step,z),2*step,h(x,z-step)-h(x,z+step)).normalize();
+}
+
+// Avoid projecting a rectangular orthophoto onto distant plains. The
+// smooth radial shoulder ends at or before every edge of the DEM. The
+// fragment pass also fades by viewing distance when looking back at a city.
+export function imageryWeight(x,z,half){
+ return 1-THREE.MathUtils.smoothstep(Math.hypot(x,z)/half,.62,1);
 }
 
 export function blendFineEdge(g,region,clippedCoast=false){
@@ -50,15 +58,17 @@ export function blendFineEdge(g,region,clippedCoast=false){
    }
    continue;
   }
-  if(distance>=1500)continue;
-  const {msl,water}=grid.sample(x,z),weight=1-THREE.MathUtils.smoothstep(distance,0,1500);
-  landColor(color,msl).toArray(fade,i*4);
+  const weight=1-imageryWeight(x,z,edge);
+  const sample=distance<1500?grid.sample(x,z):null;
+  landColor(color,sample?.msl??p.getY(i)+grid.source.elevationM).toArray(fade,i*4);
   // Meshes with coast skirts already follow the surveyed shore.
   // Do not paint a second, coarser channel across a clipped island.
-  const wet=water&&distance<500&&!clippedCoast;
+  const wet=sample?.water&&distance<500&&!clippedCoast;
   fade[i*4+3]=wet?-weight:weight;
-  v.fromBufferAttribute(normal,i).lerp(slope(grid,x,z,n),weight).normalize();
-  normal.setXYZ(i,v.x,v.y,v.z);
+  if(sample){
+   v.fromBufferAttribute(normal,i).lerp(slope(grid,x,z,n),1-THREE.MathUtils.smoothstep(distance,0,1500)).normalize();
+   normal.setXYZ(i,v.x,v.y,v.z);
+  }
  }
  g.setAttribute('terrainFade',new THREE.BufferAttribute(fade,4));
 }
@@ -76,7 +86,8 @@ export function terrainMaterial(material,water,fine){
   shader.fragmentShader='uniform vec3 regionalWater,regionalGlow; varying vec4 vFade;\n'+shader.fragmentShader
    .replace(fine==='mountain'?'diffuseColor.rgb=mtColor(length(vViewPosition));':'#include <color_fragment>',`$&
     float blendWeight=${fine?'abs(vFade.a)':'1.0'};
-    float wet=1.-smoothstep(-.1,.1,vFade.a);
+    ${fine===true?'blendWeight=mix(blendWeight,1.,smoothstep(13000.,31000.,length(vViewPosition)));':''}
+    float wet=1.-smoothstep(-.1,${fine===true?'0.':'.1'},vFade.a);
     diffuseColor.rgb=mix(diffuseColor.rgb,mix(vFade.rgb,regionalWater,wet),blendWeight);
     totalEmissiveRadiance+=wet*blendWeight*regionalGlow;`)
    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.3,wet*blendWeight);')
@@ -116,7 +127,7 @@ export function createRegionWorld(scene,airport,water){
   root.matrix.fromArray(toLocal.elements);
   root.matrix.elements[12]+=offset.x;root.matrix.elements[14]+=offset.z;
   root.matrixWorldNeedsUpdate=true;
-  const p=region.point(camera.position.x-offset.x,camera.position.z-offset.z),radius=camera.far+2*TILE_SIZE;
+  const p=region.point(camera.position.x-offset.x,camera.position.z-offset.z),radius=(Math.ceil(camera.far/TILE_SIZE)+2)*TILE_SIZE;
   if(last&&last.radius===radius&&Math.hypot(p.x-last.x,p.z-last.z)<TILE_SIZE)return;
   last={...p,radius};
   const start=q=>Math.floor((q-radius)/TILE_SIZE)*TILE_SIZE;
@@ -130,6 +141,7 @@ export function createRegionWorld(scene,airport,water){
    }
   }
   for(const [key,mesh] of tiles){
+   padTerrainBounds(mesh,p,TILE_SIZE);
    const {x,z}=mesh.userData;
    if(Math.hypot(x+half-p.x,z+half-p.z)>radius+TILE_SIZE){
     mesh.removeFromParent();mesh.geometry.dispose();tiles.delete(key);

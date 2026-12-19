@@ -1,0 +1,162 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {writeFile,mkdir} from 'node:fs/promises';
+import * as THREE from 'three';
+import {AIRPORTS,airportOf,airportRunwayId,runwayOptions} from '../src/airports/registry.js';
+import {departureNavigation} from '../src/missions/airline-navigation.js';
+import {navigationTurn} from '../src/missions/navigation-turns.js';
+import {pathSolution,legOrigin} from '../src/missions/navigation-path.js';
+import {regionTerrain,TILE_SIZE} from '../src/terrain/region-terrain.js';
+import {createRegionWorld,tileGeometry} from '../src/terrain/region-world.js';
+import {surfaceHeight,sweptContact,terrainRadioAltitude,terrainConfig,terrainHeight,continuousCoarseSurface} from '../src/terrain/heightfield.js';
+import {bearingSurface} from '../src/sim/runway-contact.js';
+import {predictTerrain} from '../src/terrain/awareness.js';
+import packs from '../src/terrain/data/regions-v1.json' with {type:'json'};
+
+test('all 66 source runways: native frames, complete grids, coverage and shared MSL',()=>{
+ for(const [id,pack] of Object.entries(packs)){
+  const {grid}=regionTerrain(id),bytes=Buffer.from(pack.data,'base64');
+  assert.equal(bytes.length,(2*grid.halfWidth/grid.step+1)*(2*grid.halfDepth/grid.step+1)*2);
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),pack.sha256,id);
+  const nodes=new Uint16Array(bytes.buffer,bytes.byteOffset,bytes.length/2);
+  assert.equal(nodes.reduce((n,v)=>n+(v&1),0),pack.waterNodes);
+  assert(grid.step>=500&&grid.step<=1000);
+  assert.equal(grid.sample(grid.halfWidth+1,0),null);
+ }
+ for(const a of AIRPORTS)for(const runway of runwayOptions(a)){
+  const id=airportRunwayId(a,runway.id),airport=airportOf(id),region=regionTerrain(id),{grid}=region;
+  assert(grid===regionTerrain(a).grid);
+  assert(region.margin(0,0)>=120000,id);
+  const geo=grid.source.unproject(87214,-65894),q=airport.project(geo.longitude,geo.latitude);
+  assert(Math.abs(terrainHeight(q.x,q.z,id)+airport.elevationM-terrainHeight(87214,-65894,grid.source)-grid.source.elevationM)<.01,id);
+  const state={airportId:id,airline:{continuous:true}};
+  assert.equal(continuousCoarseSurface(q.x,q.z,state),null);
+  const outside=region.toLocal.point({x:grid.halfWidth+10,z:0});
+  assert.equal(continuousCoarseSurface(outside.x,outside.z,state),-airport.elevationM);
+ }
+ for(const id of ['hongkong-2010-v1','hongkong-legacy-v2','us1549','af447','training'])assert.equal(regionTerrain(id),null);
+});
+
+test('continuous fallback switches at all four source edges in each runway frame',()=>{
+ let probes=0;
+ for(const base of AIRPORTS)for(const runway of runwayOptions(base)){
+  const airportId=airportRunwayId(base,runway.id),airport=airportOf(airportId);
+  const state={airportId,airline:{continuous:true}},region=regionTerrain(state);
+  const {grid}=region,{source,halfWidth,halfDepth}=grid;
+  // Cross the source boundary through WGS84, independently of the affine
+  // transform used by the renderer and the continuous surface queries.
+  for(const sign of [-1,1])for(const offset of [-1,1]){
+   for(const [x,z] of [[sign*(halfWidth+offset),9500],[12500,sign*(halfDepth+offset)]]){
+    const geo=source.unproject(x,z),p=airport.project(geo.longitude,geo.latitude);
+    const label=airportId+' at '+x+','+z;
+    const coarse=continuousCoarseSurface(p.x,p.z,state);
+    const height=surfaceHeight(p.x,p.z,state)+airport.elevationM;
+    if(offset<0){
+     assert.equal(coarse,null,label);
+     assert(Math.abs(height-grid.sample(x,z).msl)<.01,label);
+    }else{
+     assert.equal(region.sample(p.x,p.z),null,label);
+     assert.equal(coarse,-airport.elevationM,label);
+     assert.equal(height,0,label);
+    }
+    probes++;
+   }
+  }
+ }
+ assert.equal(probes,528);
+});
+
+test('660 departures: route, vector, intercept and turn paths plus 900 m clearance corridor',async()=>{
+ const report=[],hash=createHash('sha256');
+ for(const airport of AIRPORTS)for(const runway of runwayOptions(airport))for(const dest of AIRPORTS){
+  if(airport===dest)continue;
+  const id=airportRunwayId(airport,runway.id),region=regionTerrain(id),n=departureNavigation(id,dest.id);
+  const tiles=new Set(),legs=[];
+  let margin=Infinity;
+  function segment(a,b){
+   const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz)||1,steps=Math.ceil(len/400);
+   for(let i=0;i<=steps;i++)for(const side of [-900,0,900]){
+    const x=a.x+dx*i/steps+side*dz/len,z=a.z+dz*i/steps-side*dx/len,q=region.point(x,z);
+    const sample=region.grid.sample(q.x,q.z);
+    if(!Number.isFinite(sample?.msl)||!Number.isFinite(terrainHeight(x,z,id)))
+     assert.fail(id+' to '+dest.id+' leg '+n.index+' missing terrain');
+    margin=Math.min(margin,region.grid.margin(q.x,q.z));
+    tiles.add(Math.floor(q.x/TILE_SIZE)+','+Math.floor(q.z/TILE_SIZE));
+   }
+  }
+  for(const [i,p] of n.points.entries()){
+   n.index=i;
+   const a=legOrigin(n),s={airportId:id,x:a.x,z:a.z,speed:115,airData:{groundSpeed:115,horizontal:115}};
+   const leg=pathSolution(s,n);
+   segment(a,p);
+   if(leg.headingMode)segment(leg.a,leg.b);
+   const turn=navigationTurn(s,n);
+   if(turn?.lead)for(let j=1;j<turn.path.length;j++)segment(turn.path[j-1],turn.path[j]);
+   legs.push(leg.contract.id);
+   if(p.kind==='track'&&n.points[i-1]?.kind==='vector')assert(Math.abs(leg.length-30000)<.01);
+   hash.update(JSON.stringify([id,dest.id,p.kind,p.id,p.x,p.z,p.headingTrue]));
+  }
+  report.push({id,runway:runway.id,destination:dest.id,source:region.grid.source.id,legs,marginM:Math.floor(margin),tiles:[...tiles]});
+ }
+ assert.equal(report.length,660);
+ // Baseline f8e99dbf, excluding altitudes which depend on the actual DEM.
+ assert.equal(hash.digest('hex'),'5d02c29c2f63add4d8d70a35d9e498cdffd5de3bca9a8c38073c53cf6f306250');
+ console.log('Minimum terrain margin (m)',Math.min(...report.map(r=>r.marginM)));
+ if(process.env.REGION_REPORT){
+  const dir=new URL('../../qa/',import.meta.url);await mkdir(dir,{recursive:true});
+  await writeFile(new URL('departures.ndjson',dir),report.map(r=>JSON.stringify(r)).join('\n')+'\n');
+ }
+});
+
+test('shared fine edges and adjacent outer triangles agree across seams and runway changes',()=>{
+ for(const a of AIRPORTS){
+  if(a.mountainous)continue;
+  const region=regionTerrain(a),{grid}=region,t=terrainConfig(grid.source);
+  const edge=t.width/2;
+  for(const sign of [-1,1])for(let v=-edge;v<=edge;v+=t.width/t.columns){
+   for(const [x,z] of [[sign*edge,v],[v,sign*edge]]){
+    const q=region.toLocal.point({x,z});
+    assert(Math.abs(terrainHeight(q.x,q.z,a)+a.elevationM-grid.sample(x,z).msl)<.01,a.id+' '+x+','+z);
+   }
+  }
+  const geometry=tileGeometry(grid,edge,0,a.elevationM),mesh=new THREE.Mesh(geometry,new THREE.MeshBasicMaterial());
+  mesh.matrixAutoUpdate=false;mesh.matrix.fromArray(region.toLocal.elements);mesh.updateMatrixWorld(true);
+  for(const [x,z] of [[edge+80,345],[edge+470,343],[edge+9876,9543]]){
+   const p=region.toLocal.point({x,z}),hit=new THREE.Raycaster(new THREE.Vector3(p.x,9000,p.z),new THREE.Vector3(0,-1,0)).intersectObject(mesh)[0];
+   assert(hit&&Math.abs(hit.point.y-surfaceHeight(p.x,p.z,a))<.01,a.id);
+  }
+  const neighbour=tileGeometry(grid,edge+TILE_SIZE,0,a.elevationM),n=TILE_SIZE/grid.step;
+  for(let j=0;j<=n;j++)for(const attr of ['position','normal','terrainFade']){
+   const left=geometry.attributes[attr],right=neighbour.attributes[attr];
+   for(let k=0;k<left.itemSize;k++)assert.equal(left.getComponent(j*(n+1)+n,k),right.getComponent(j*(n+1),k),a.id+' '+attr);
+  }
+  neighbour.dispose();geometry.dispose();mesh.material.dispose();
+ }
+});
+
+test('hand-picked offshore, island, lake and mountain points: collision, radio height, GPWS and mesh cache',()=>{
+ for(const [id,lon,lat,water,min] of [
+  ['lax',-118.6,33.6,true,0],['lax',-118.42,33.385,false,100],
+  ['lax',-117.646,34.289,false,2500],['hongqiao',120.18,31.18,true,0],
+  ['kansai',135.1,33.99,false,50],['kansai',134.9,33.99,true,0],['hongkong',114.15,21.85,true,0]
+ ]){
+  const airport=airportOf(id),{x,z}=airport.project(lon,lat),region=regionTerrain(id),sample=region.sample(x,z);
+  assert.equal(sample.water,water,id+' '+lon);assert(sample.msl>=min,id+' '+sample.msl);
+  const height=surfaceHeight(x,z,id);
+  assert(Math.abs(height+airport.elevationM-sample.msl)<.01);
+  const state={airportId:id,x,z,y:height+airport.runway.ground+25,pitch:0,roll:0,yaw:0,yawRate:0,
+   velocity:{x:0,y:-6,z:0},airData:{groundSpeed:0,groundTrack:0}};
+  assert.equal(!bearingSurface(x,z,state),water);
+  assert(Math.abs(terrainRadioAltitude(state)-25)<.001);
+  assert.equal(predictTerrain(state).level,2);
+  assert.equal(sweptContact(state,{...state,y:height-50})?.type,water?'water':'terrain');
+ }
+ const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(50,1,1,30000);
+ const world=createRegionWorld(scene,airportOf('lax'));
+ camera.position.set(75000,3000,0);world.update(camera);
+ const first=world.root.children[0];assert(first);
+ world.update(camera);assert(world.root.children.includes(first));
+ camera.position.x=-75000;world.update(camera);assert(!first.parent);
+ world.dispose();assert.equal(scene.children.length,0);
+});

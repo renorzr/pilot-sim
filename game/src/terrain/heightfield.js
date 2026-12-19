@@ -1,3 +1,4 @@
+import {regionTerrain,regionalWeight} from './region-terrain.js';
 import {runwaySurfaceAt} from './runway-surface.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
 import {inMountainPatch,mountainSurfaceHeight} from './mountain-surface.js';
@@ -5,11 +6,24 @@ import {inMountainPatch,mountainSurfaceHeight} from './mountain-surface.js';
 // triangles, including the coast. Heights are metres in the flight world.
 import {clamp,RUNWAY} from '../sim/constants.js';
 import {runwayOf,airportOf,isRealAirport,sampleAirportElevation,seaAt} from '../airports/registry.js';
-export const TERRAIN={width:16000,depth:50000,columns:160,rows:360,waterLevel:-2.8};
-const REAL_AIRPORT_TERRAIN={width:60000,depth:60000,columns:240,rows:240,waterLevel:-10000};
-export const terrainConfig=airport=>airportOf(airport).terrainConfig??(airportOf(airport).region?{...REAL_AIRPORT_TERRAIN,width:airportOf(airport).region.extent*2,depth:airportOf(airport).region.extent*2,columns:airportOf(airport).region.extent/125,rows:airportOf(airport).region.extent/125,waterLevel:-airportOf(airport).elevationM}:airportOf(airport).event?{width:80000,depth:80000,columns:320,rows:320,waterLevel:0}:isRealAirport(airport)?(airportOf(airport).coastal?{...REAL_AIRPORT_TERRAIN,waterLevel:-airportOf(airport).elevationM}:REAL_AIRPORT_TERRAIN):TERRAIN);
+import {terrainConfig,TERRAIN} from './near-terrain.js';
+export {terrainConfig,TERRAIN};
 export const coastline=z=>-650+Math.sin(z/1050)*130+Math.sin(z/290)*30;
 export function vertexHeight(x,z,airport){
+ const info=airportOf(airport),region=regionTerrain(info);
+ if(region&&!inMountainPatch(x,z,info.id)){
+  const source=region.grid.source,q=region.point(x,z);
+  const weight=regionalWeight(source,q.x,q.z,terrainConfig(source));
+  if(weight){
+   const sample=region.grid.sample(q.x,q.z);
+   if(!sample)return -info.elevationM;
+   const h=sample.msl-info.elevationM;
+   return Math.fround(weight===1?h:h*weight+nativeVertex(x,z,airport)*(1-weight));
+  }
+ }
+ return nativeVertex(x,z,airport);
+}
+function nativeVertex(x,z,airport){
  if(airportOf(airport).oceanic)return -1;
  if(isRealAirport(airport)){
   // Grade the underlying grid through the shoreline. The dated sea mask
@@ -41,8 +55,12 @@ function realAirportHeight(x,z,airport){
  const info=airportOf(airport),id=info.id,cacheKey=id+':'+(info.data?.manifestHash||'');let airportGrid=airportGrids.get(cacheKey);
  if(inMountainPatch(x,z,id))return mountainSurfaceHeight(x,z);
  const t=terrainConfig(airport),dx=t.width/t.columns,dz=t.depth/t.rows;
+ if(Math.abs(x)>t.width/2||Math.abs(z)>t.depth/2){
+  const region=regionTerrain(info);
+  return region?(region.grid.sample(x,z)?.msl??0)-info.elevationM:vertexHeight(x,z,id);
+ }
  if(!airportGrid){airportGrid=new Float32Array((t.columns+1)*(t.rows+1));for(let j=0;j<=t.rows;j++)for(let i=0;i<=t.columns;i++)airportGrid[j*(t.columns+1)+i]=vertexHeight(Math.fround(-t.width/2+i*dx),Math.fround(-t.depth/2+j*dz),id);airportGrids.set(cacheKey,airportGrid);}
- if(Math.abs(x)>t.width/2||Math.abs(z)>t.depth/2)return vertexHeight(x,z,id);
+
  const gx=clamp((x+t.width/2)/dx,0,t.columns-1e-9),gz=clamp((z+t.depth/2)/dz,0,t.rows-1e-9),i=Math.floor(gx),j=Math.floor(gz),u=gx-i,v=gz-j,k=j*(t.columns+1)+i;
  const a=airportGrid[k],b=airportGrid[k+t.columns+1],c=airportGrid[k+t.columns+2],d=airportGrid[k+1];
  return u+v<=1?a+(d-a)*u+(b-a)*v:c+(b-c)*(1-u)+(d-c)*(1-v);
@@ -62,9 +80,37 @@ export function terrainHeight(x,z,airport){
 // edge mountain follows the aircraft across an entire ocean.
 export function continuousCoarseSurface(x,z,state){
  if(!state?.airline?.continuous||state.airline.arrivalMode==='skipped')return null;
+ const region=regionTerrain(state);
+ if(region)return region.margin(x,z)<0?-airportOf(state).elevationM:null;
  const t=terrainConfig(state);return Math.abs(x)>t.width/2||Math.abs(z)>t.depth/2?-airportOf(state).elevationM:null;
 }
-export const surfaceHeight=(x,z,airport)=>continuousCoarseSurface(x,z,airport)??(runwaySurfaceAt(x,z,airport,true)?.height??((airportOf(airport).id==='lax'||airportOf(airport).sceneryFamily==='hongkong')&&seaAt(airport,x,z)?terrainConfig(airport).waterLevel:Math.max(terrainConfig(airport).waterLevel,terrainHeight(x,z,airport))));
+// A water classification cannot be inferred from height alone: inland lakes
+// may be above MSL and dry ground may be at MSL.
+export function outerSurface(x,z,airport){
+ const region=regionTerrain(airport);
+ if(!region)return null;
+ const q=region.point(x,z),t=region.grid.near;
+ if(Math.abs(q.x)<=t.width/2&&Math.abs(q.z)<=t.depth/2)return null;
+ return region.grid.sample(q.x,q.z);
+}
+export function waterAt(x,z,airport,height){
+ const region=regionTerrain(airport),sample=outerSurface(x,z,airport);
+ if(sample)return sample.water;
+ if(region?.grid.source.mountainous&&Math.max(Math.abs(x),Math.abs(z))>30000)
+  return region.sample(x,z)?.water??false;
+ return seaAt(airport,x,z)||height===terrainConfig(airport).waterLevel;
+}
+export function surfaceHeight(x,z,airport){
+ const coarse=continuousCoarseSurface(x,z,airport);
+ if(coarse!==null)return coarse;
+ const runway=runwaySurfaceAt(x,z,airport,true);
+ if(runway)return runway.height;
+ const info=airportOf(airport),sample=outerSurface(x,z,info);
+ if(sample)return sample.msl-info.elevationM;
+ const level=terrainConfig(info).waterLevel;
+ if((info.id==='lax'||info.sceneryFamily==='hongkong')&&seaAt(info,x,z))return level;
+ return Math.max(level,terrainHeight(x,z,info));
+}
 export const terrainRadioAltitude=s=>Math.max(0,(s.y-surfaceHeight(s.x,s.z,s)-(airportOf(s).event?0:runwayOf(s).ground)));
 function contactAt(p,airport,definition){
  if(airportOf(airport).oceanic){
@@ -75,7 +121,7 @@ function contactAt(p,airport,definition){
  const g=definition.geometry.terrainEnvelope;
  const right={x:Math.cos(p.yaw),z:Math.sin(p.yaw)},forward={x:Math.sin(p.yaw),z:-Math.cos(p.yaw)};
  const probes=[{x:p.x,y:p.y,z:p.z,margin:g.centerMargin},...g.wingStations.map(t=>({x:p.x+t*right.x,y:p.y-t*Math.sin(p.roll),z:p.z+t*right.z,margin:g.wingMargin})),{x:p.x+g.forwardStation*forward.x,y:p.y+g.forwardStation*Math.sin(p.pitch),z:p.z+g.forwardStation*forward.z,margin:g.forwardMargin}];
- for(const q of probes){if(onRunway(q.x,q.z,airport))continue;const ground=surfaceHeight(q.x,q.z,airport);if(q.y<=ground+q.margin)return{...p,surface:ground,type:ground===terrainConfig(airport).waterLevel?'water':'terrain'};}
+ for(const q of probes){if(onRunway(q.x,q.z,airport))continue;const ground=surfaceHeight(q.x,q.z,airport);if(q.y<=ground+q.margin)return{...p,surface:ground,type:waterAt(q.x,q.z,airport,ground)?'water':'terrain'};}
  return null;
 }
 export function sweptContact(previous,current){

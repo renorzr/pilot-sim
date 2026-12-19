@@ -1,3 +1,4 @@
+import {createRegionWorld} from '../terrain/region-world.js';
 import {siteUrl} from '../urls.js';
 import {views,apronViews} from './hongkong-review-views.js';
 import {HONGKONG_ARCHITECTURE_VERSION} from './hongkong-architecture.js';
@@ -62,7 +63,7 @@ const historicShots={
  n24:[[113.9310385, 22.3148803, 10], [113.931449, 22.3148079, 13]],
  satEast:[[113.9310533, 22.3178192, 11], [113.930649, 22.317349, 14]],
 };
-let active=null,generation=0,scene=null,terrain=null,originalMaterial=null,diagnosticMaterial=null,report={ready:false};
+let regional=null,active=null,generation=0,scene=null,terrain=null,originalMaterial=null,diagnosticMaterial=null,report={ready:false};
 const vector=(p,airport)=>{const q=airport.project(p[0],p[1]);return new THREE.Vector3(q.x,p[2]-airport.elevationM,q.z);};
 // Review camera only. The route follows the southern runway extension in
 // both eras. No simulation state, aircraft controls or replay data are used.
@@ -90,13 +91,13 @@ function setShot(){cancelPass();const airport=editions[era.value],p=references[e
  if(!frozen.hidden)frozen.href=siteUrl('assets/hongkong-3701561/'+shot.value+'.webp');
  document.querySelector('#caption').textContent=notes[era.value]||notes[shot.value]||'拖动旋转，滚轮缩放。视点使用固定地理坐标。';
  camera.position.copy(vector(p[0],airport));controls.target.copy(vector(p[1],airport));controls.update();draw();}
-function draw(){if(!scene)return;active?.update(camera);renderer.render(scene,camera);}
+function draw(){if(!scene)return;active?.update(camera);regional?.update(camera);renderer.render(scene,camera);}
 function diagnostic(){if(!terrain||!originalMaterial)return;diagnosticMaterial?.dispose();diagnosticMaterial=null;if(mode.value==='lit')terrain.material=originalMaterial;else{diagnosticMaterial=new THREE.MeshBasicMaterial({map:mode.value==='unlit'?originalMaterial.map:null,color:mode.value==='wireframe'?'#d4e8b7':'#ffffff',wireframe:mode.value==='wireframe'});terrain.material=diagnosticMaterial;}draw();}
 function batchGround(){
  const groups=new Map();scene.updateMatrixWorld(true);scene.traverse(o=>{if(!o.isMesh||o===terrain||Array.isArray(o.material)||o.isInstancedMesh)return;if(!groups.has(o.material))groups.set(o.material,[]);groups.get(o.material).push(o);});
  for(const[material,meshes]of groups){if(meshes.length<2)continue;const parts=meshes.map(m=>{const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();g.applyMatrix4(m.matrixWorld);for(const key of Object.keys(g.attributes))if(!['position','normal',...(material.map?['uv']:[])].includes(key))g.deleteAttribute(key);if(!g.attributes.normal)g.computeVertexNormals();return g;});const geometry=mergeGeometries(parts);parts.forEach(g=>g.dispose());if(geometry){const mesh=new THREE.Mesh(geometry,material);mesh.renderOrder=meshes[0].renderOrder;meshes.forEach(m=>m.removeFromParent());scene.add(mesh);}}
 }
-function disposeScene(){active?.dispose();active=null;diagnosticMaterial?.dispose();diagnosticMaterial=null;if(scene){const geometries=new Set(),materials=new Set(),textures=new Set();scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:o.material?[o.material]:[]){materials.add(m);for(const v of Object.values(m))if(v?.isTexture)textures.add(v);}});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}scene=null;terrain=null;originalMaterial=null;}
+function disposeScene(){regional?.dispose();regional=null;active?.dispose();active=null;diagnosticMaterial?.dispose();diagnosticMaterial=null;if(scene){const geometries=new Set(),materials=new Set(),textures=new Set();scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:o.material?[o.material]:[]){materials.add(m);for(const v of Object.values(m))if(v?.isTexture)textures.add(v);}});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}scene=null;terrain=null;originalMaterial=null;}
 let controller;
 async function load(){
  controller?.abort();controller=new AbortController();
@@ -107,7 +108,7 @@ async function load(){
  for(const control of [shot,...document.querySelectorAll('#inbound,#outbound')])control.disabled=shanghai;
  const id=++generation;report={ready:false,edition:era.value};document.body.dataset.ready='false';disposeScene();const airport=editions[era.value];scene=new THREE.Scene();scene.background=new THREE.Color('#9dbccc');scene.add(new THREE.HemisphereLight('#e4f1fa','#69725d',2.1));const sun=new THREE.DirectionalLight('#fff0d7',2.8);sun.position.set(-3000,5000,1500);scene.add(sun);setShot();
  try{
-  const built=buildRealAirportWorld({scene,airport,asphalt:null,grass:null,mat:(color,extra={})=>new THREE.MeshStandardMaterial({color,roughness:.88,...extra}),departurePlan:departureOf(airport.id)});terrain=built.terrain;originalMaterial=terrain.material;batchGround();
+  const built=buildRealAirportWorld({scene,airport,asphalt:null,grass:null,mat:(color,extra={})=>new THREE.MeshStandardMaterial({color,roughness:.88,...extra}),departurePlan:departureOf(airport.id)});terrain=built.terrain;originalMaterial=terrain.material;batchGround();regional=createRegionWorld(scene,airport,built.water);
   const loader=await airport.scenery.cityLoader();
   if(id!==generation)return;
   let queued=false;

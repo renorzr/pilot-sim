@@ -1,3 +1,5 @@
+import {clipToFrame} from '../terrain/region-world.js';
+import {regionTerrain} from '../terrain/region-terrain.js';
 import * as THREE from 'three';
 import land from '../airports/data/world-land.json' with {type:'json'};
 import{mapLandRings,longitudeNear}from'../airports/map-projection.js';
@@ -17,10 +19,11 @@ function worldTexture(){
 export function createEnrouteGround(scene,airport){
  let texture=null;
  const geometry=new THREE.PlaneGeometry(240000,240000,40,40);geometry.rotateX(-Math.PI/2);const material=new THREE.MeshStandardMaterial({roughness:.92}),extent=terrainConfig(airport);
- material.onBeforeCompile=shader=>{shader.uniforms.routeCoverage={value:new THREE.Vector2(extent.width/2,extent.depth/2)};shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 routeXY;').replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nrouteXY=(modelMatrix*vec4(transformed,1.0)).xz;');shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 routeXY; uniform vec2 routeCoverage;').replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(abs(routeXY.x)<routeCoverage.x && abs(routeXY.y)<routeCoverage.y) discard;');};
- material.customProgramCacheKey=()=> 'continuous-route-ground-v1';const mesh=new THREE.Mesh(geometry,material);mesh.name='coarse-continuous-route-surface';mesh.visible=false;scene.add(mesh);let center=null;
+ const region=regionTerrain(airport),grid=region?.grid;
+ clipToFrame(material,region,grid?grid.halfWidth*2:extent.width,grid?grid.halfDepth*2:extent.depth,false);
+ const mesh=new THREE.Mesh(geometry,material);mesh.name='coarse-continuous-route-surface';mesh.visible=false;scene.add(mesh);let center=null;
  return{update(s){
-  mesh.visible=!!s.airline?.continuous&&s.airline.arrivalMode!=='skipped'&&(Math.abs(s.x)>extent.width/2-8000||Math.abs(s.z)>extent.depth/2-8000);if(!mesh.visible)return;
+  mesh.visible=!!s.airline?.continuous&&s.airline.arrivalMode!=='skipped'&&(region?region.margin(s.x,s.z)<(airport.mountainous?180000:45000):Math.abs(s.x)>extent.width/2-8000||Math.abs(s.z)>extent.depth/2-8000);if(!mesh.visible)return;
   if(!texture){texture=worldTexture();material.map=texture;material.needsUpdate=true;}
   if(center&&Math.hypot(s.x-center.x,s.z-center.z)<10000)return;
   center={x:s.x,z:s.z};mesh.position.set(s.x,-airport.elevationM,s.z);const geo=s.airline.navigation.kind==='enroute'?s.airline.navigation.geo:airportOf(s).unproject(s.x,s.z),positions=geometry.attributes.position,uv=geometry.attributes.uv;

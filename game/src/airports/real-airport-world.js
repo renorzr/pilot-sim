@@ -1,3 +1,5 @@
+import {clipToFrame,blendFineEdge,terrainMaterial} from '../terrain/region-world.js';
+import {regionTerrain} from '../terrain/region-terrain.js';
 import {arrivalApron} from './arrival-apron.js';
 import {airportLights} from './city-night-lighting.js';
 import {apronPaint} from './hongkong-apron.js';
@@ -55,6 +57,8 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
   g.setAttribute('color',new THREE.Float32BufferAttribute(paint,3));
   if(airport.terrainFrameId)g.applyMatrix4(new THREE.Matrix4().fromArray(terrainFrame.elements));
  }
+ const region=regionTerrain(airport);
+ blendFineEdge(geometry,region);
  paintGeometry(geometry);
  const material=new THREE.MeshStandardMaterial({map:airport.mountainous?null:grass,vertexColors:true,roughness:1,...surfaceDepth(-4)});
  if(scenery.mountainPatch){cutMountainPatchHole(geometry);configureMountainMaterial(material,{airport,textureLoader,sun:terrainSun});}
@@ -67,6 +71,8 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
  const white=groundPaint(new THREE.MeshBasicMaterial({color:'#e6e5d9'}),11),yellow=groundPaint(new THREE.MeshBasicMaterial({color:'#d1b35a'}));
  const runwayMat=mat('#747b7b',{map:asphalt,...layer(5)});
  const reservedRunways=runwayFootprints(airport);
+ if(region&&!airport.mountainous)terrainMaterial(material,water,true);
+ if(region)clipToFrame(water,region,config.width,config.depth,true);
  const regionalWater=airport.region||scenery.regionalWater;
  if(regionalWater)buildRegionalWater({root:group,airport,material:water,surfaceOffset:.15});
  function stripMesh(positions,material,name='source-ground-strip'){
@@ -197,5 +203,5 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
  }
  orderGroundPaint(group);
  const updateAirportLights=scenery.nightLights?airportLights({group,airport,features,local,departurePlan,water,white,yellow,papi,approachLighting,terminal:customScenery}):null;
- return{exitSigns,approachLighting,runwayMat,papi,terrain,updateAirportLights};
+ return{exitSigns,approachLighting,runwayMat,papi,terrain,water,updateAirportLights};
 }

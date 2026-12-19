@@ -1,0 +1,131 @@
+import * as THREE from 'three';
+import {regionTerrain,TILE_SIZE} from './region-terrain.js';
+
+// Opposite sides of the same rectangle: cruise fills outside the DEM, old
+// OSM water polygons (often much wider than the city) stop at its inner edge.
+export function clipToFrame(material,region,width,depth,keepInside){
+ const transform=new THREE.Matrix4();
+ if(region)transform.fromArray(region.toSource.elements);
+ const compile=material.onBeforeCompile.bind(material),key=material.customProgramCacheKey();
+ material.customProgramCacheKey=()=>key+'-terrain-clip-'+keepInside;
+ material.onBeforeCompile=(shader,renderer)=>{
+  compile(shader,renderer);
+  shader.uniforms.demFrame={value:transform};
+  shader.uniforms.demExtent={value:new THREE.Vector2(width/2,depth/2)};
+  shader.vertexShader=shader.vertexShader.replace('#include <common>',
+   '#include <common>\nvarying vec2 demXY; uniform mat4 demFrame;').replace('#include <worldpos_vertex>',
+   '#include <worldpos_vertex>\ndemXY=(demFrame*modelMatrix*vec4(transformed,1.0)).xz;');
+  shader.fragmentShader=shader.fragmentShader.replace('#include <common>',
+   '#include <common>\nvarying vec2 demXY; uniform vec2 demExtent;').replace('#include <clipping_planes_fragment>',
+   '#include <clipping_planes_fragment>\nif('+ (keepInside?'!':'')+'all(lessThan(abs(demXY),demExtent))) discard;');
+ };
+}
+
+const plains=new THREE.Color('#929a73'),hills=new THREE.Color('#597551'),rock=new THREE.Color('#928a7c');
+function landColor(color,msl){
+ return color.copy(plains).lerp(hills,Math.min(1,msl/350)).lerp(rock,THREE.MathUtils.smoothstep(msl,1100,2400));
+}
+
+// Use the same central differences on both sides of a tile boundary.
+// Per-geometry normals would omit the triangles in the adjacent chunk.
+function slope(grid,x,z,normal){
+ const {step}=grid,h=(a,b)=>grid.sample(a,b)?.msl??grid.sample(x,z).msl;
+ return normal.set(h(x-step,z)-h(x+step,z),2*step,h(x,z-step)-h(x,z+step)).normalize();
+}
+
+export function blendFineEdge(g,region){
+ if(!region||region.grid.source.mountainous)return;
+ const {grid}=region,{position:p,normal}=g.attributes,edge=grid.near.width/2;
+ const fade=new Float32Array(p.count*4),color=new THREE.Color(),n=new THREE.Vector3(),v=new THREE.Vector3();
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),z=p.getZ(i),distance=edge-Math.max(Math.abs(x),Math.abs(z));
+  if(distance>=1500)continue;
+  const {msl,water}=grid.sample(x,z),weight=1-THREE.MathUtils.smoothstep(distance,0,1500);
+  landColor(color,msl).toArray(fade,i*4);
+  // Hong Kong land faces are already clipped to the surveyed shore.
+  // Do not paint a second, coarser channel across a clipped island.
+  const wet=water&&distance<500&&grid.source.sceneryFamily!=='hongkong';
+  fade[i*4+3]=wet?-weight:weight;
+  v.fromBufferAttribute(normal,i).lerp(slope(grid,x,z,n),weight).normalize();
+  normal.setXYZ(i,v.x,v.y,v.z);
+ }
+ g.setAttribute('terrainFade',new THREE.BufferAttribute(fade,4));
+}
+
+// Share the near water colour (including its night dimmer), specular
+// response and mask threshold. Preserve city imagery inside the blend band.
+export function terrainMaterial(material,water,fine){
+ const compile=material.onBeforeCompile.bind(material),key=material.customProgramCacheKey();
+ material.customProgramCacheKey=()=>key+'-regional-surface-'+fine;
+ material.onBeforeCompile=(shader,renderer)=>{
+  compile(shader,renderer);
+  shader.uniforms.regionalWater={value:water.color};
+  shader.uniforms.regionalGlow={value:water.emissive};
+  shader.vertexShader='attribute vec4 terrainFade; varying vec4 vFade;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvFade=terrainFade;');
+  shader.fragmentShader='uniform vec3 regionalWater,regionalGlow; varying vec4 vFade;\n'+shader.fragmentShader
+   .replace('#include <color_fragment>',`#include <color_fragment>
+    float blendWeight=${fine?'abs(vFade.a)':'1.0'};
+    float wet=1.-smoothstep(-.1,.1,vFade.a);
+    diffuseColor.rgb=mix(diffuseColor.rgb,mix(vFade.rgb,regionalWater,wet),blendWeight);
+    totalEmissiveRadiance+=wet*blendWeight*regionalGlow;`)
+   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.3,wet*blendWeight);')
+   .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,.12,wet*blendWeight);');
+ };
+}
+
+export function tileGeometry(grid,left,top,elevation){
+ const n=TILE_SIZE/grid.step;
+ const g=new THREE.PlaneGeometry(TILE_SIZE,TILE_SIZE,n,n);
+ g.rotateX(-Math.PI/2);
+ g.translate(left+TILE_SIZE/2,0,top+TILE_SIZE/2);
+ const {position:p,normal}=g.attributes,fade=new Float32Array(p.count*4);
+ const color=new THREE.Color(),v=new THREE.Vector3();
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),z=p.getZ(i),{msl,water}=grid.sample(x,z);
+  p.setY(i,msl-elevation);
+  landColor(color,msl).toArray(fade,i*4);
+  fade[i*4+3]=water?-1:1;
+  slope(grid,x,z,v);
+  normal.setXYZ(i,v.x,v.y,v.z);
+ }
+ g.setAttribute('terrainFade',new THREE.BufferAttribute(fade,4));
+ return g;
+}
+
+export function createRegionWorld(scene,airport,water){
+ const region=regionTerrain(airport);
+ if(!region||airport.mountainous)return null;
+ const {grid,toLocal}=region,near=grid.near;
+ const root=new THREE.Group(),tiles=new Map(),material=new THREE.MeshStandardMaterial({roughness:1});
+ root.name='regional-terrain';root.matrixAutoUpdate=false;root.matrix.fromArray(toLocal.elements);scene.add(root);
+ terrainMaterial(material,water??{color:new THREE.Color(airport.scenery.waterColor??'#728e8c'),emissive:new THREE.Color(0)},false);
+ const half=TILE_SIZE/2,look=new THREE.Vector3();
+ function update(camera){
+  const p=region.point(camera.position.x,camera.position.z),radius=camera.far*Math.hypot(1,1/camera.projectionMatrix.elements[0],1/camera.projectionMatrix.elements[5])+TILE_SIZE;
+  camera.getWorldDirection(look);
+  const forward=region.toSource.vector(look);
+  const start=q=>Math.floor((q-radius)/TILE_SIZE)*TILE_SIZE;
+  for(let z=Math.max(-grid.halfDepth,start(p.z));z<Math.min(grid.halfDepth,p.z+radius);z+=TILE_SIZE){
+   for(let x=Math.max(-grid.halfWidth,start(p.x));x<Math.min(grid.halfWidth,p.x+radius);x+=TILE_SIZE){
+    if(Math.abs(x+half)<near.width/2&&Math.abs(z+half)<near.depth/2)continue;
+    const dx=x+half-p.x,dz=z+half-p.z,key=x+','+z;
+    if(tiles.has(key)||Math.hypot(dx,dz)>radius)continue;
+    // Include the entire near hemisphere on turns or downward views.
+    if(dx*forward.x+dz*forward.z < -TILE_SIZE-Math.abs(look.y)*(Math.abs(camera.position.y)+6000))continue;
+    const mesh=new THREE.Mesh(tileGeometry(grid,x,z,airport.elevationM),material);
+    mesh.userData={x,z};mesh.name='terrain-'+key;root.add(mesh);tiles.set(key,mesh);
+   }
+  }
+  for(const [key,mesh] of tiles){
+   const {x,z}=mesh.userData;
+   if(Math.hypot(x+half-p.x,z+half-p.z)>radius+TILE_SIZE){
+    mesh.removeFromParent();mesh.geometry.dispose();tiles.delete(key);
+   }
+  }
+ }
+ return {root,update,dispose(){
+  root.removeFromParent();
+  for(const mesh of tiles.values())mesh.geometry.dispose();
+  tiles.clear();material.dispose();
+ }};
+}

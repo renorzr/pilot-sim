@@ -11,6 +11,7 @@ import{createCruiseTransition,advanceCruiseTransition,commitCruiseTransition}fro
 import{FlightCameraRig}from'../src/views/camera-rig.js';
 import{createViewState}from'../src/views/view-state.js';
 import{FlightRecording}from'../src/replay/flight-recording.js';
+import {regionTerrain} from '../src/terrain/region-terrain.js';
 import{terrainConfig,surfaceHeight}from'../src/terrain/heightfield.js';
 import{createRadio,queueRadio,updateRadio}from'../src/comms/radio.js';
 import{pilotInput}from'./pilot.mjs';
@@ -87,7 +88,15 @@ test('full-flight recording retains continuous geography across the date line wi
  const s=createFlight(null,{randomEvents:false,levelId:'lax-kix'}),r=new FlightRecording();s.time=1;s.airline.continuous=true;s.airline.phase='enroute';s.airline.navigation={kind:'enroute',geo:{longitude:179.9,latitude:35}};r.observe(s);s.time=1.1;s.airline.navigation.geo.longitude=180.1;r.observe(s);const mid=r.sample(0,1.05);assert.equal(mid.airline.navigation.kind,'enroute');assert(Math.abs(mid.airline.navigation.geo.longitude-180)<1e-9);assert(mid.airline.continuous);assert(r.stats().bytes>=r.segments[0].chunks[0].route.byteLength);
 });
 test('far continuous scenery and contact heights share the same sea-level fallback',()=>{
- const s=createFlight(null,{randomEvents:false,levelId:'pkx-hgh'}),t=terrainConfig(s);s.airline.continuous=true;s.x=t.width+10000;s.z=0;assert.equal(surfaceHeight(s.x,s.z,s),-airportOf(s).elevationM);
+ const s=createFlight(null,{randomEvents:false,levelId:'pkx-hgh'}),region=regionTerrain(s),msl=-airportOf(s).elevationM;
+ s.airline.continuous=true;s.z=0;
+ // The old 70 km fallback probe now lies inside Daxing's regional DEM.
+ s.x=terrainConfig(s).width+10000;
+ assert.equal(region.sample(s.x,s.z).msl,62);
+ assert.equal(surfaceHeight(s.x,s.z,s),msl+62);
+ s.x=region.grid.halfWidth+1;
+ assert.equal(region.sample(s.x,s.z),null);
+ assert.equal(surfaceHeight(s.x,s.z,s),msl);
 });
 
 test('continuous arrival and explicit route skip install the same selected-runway wind',()=>{

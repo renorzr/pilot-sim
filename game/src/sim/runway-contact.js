@@ -1,8 +1,8 @@
 import {geometryGroundContact,wheelSupportHeight} from '../aircraft/ground-contact.js';
 import {gearSteering} from '../aircraft/contact-anchors.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
-import {airportOf,seaAt} from '../airports/registry.js';
-import {surfaceHeight,terrainConfig} from '../terrain/heightfield.js';
+import {airportOf} from '../airports/registry.js';
+import {surfaceHeight,waterAt} from '../terrain/heightfield.js';
 import {runwaySurfaceAt,runwayMayIntersect} from '../terrain/runway-surface.js';
 import {bodyPoint,bodyTransform,normalJacobian,interpolatePose} from './body-transform.js';
 import {G,clamp,massOf} from './constants.js';
@@ -11,8 +11,8 @@ export function bodyProbes(s){const d=aircraftDefinition(s),variant=s.aircraft?.
 
 export function bearingSurface(x,z,s){
  const runway=runwaySurfaceAt(x,z,s,true);if(runway)return runway;
- const a=airportOf(s);if(a.event||a.oceanic||seaAt(s,x,z))return null;
- const height=surfaceHeight(x,z,s);if(height===terrainConfig(s).waterLevel)return null;
+ const a=airportOf(s);if(a.event||a.oceanic)return null;
+ const height=surfaceHeight(x,z,s);if(waterAt(x,z,s,height))return null;
  return{type:'ground',id:'ground',height,normal:{x:0,y:1,z:0}};
 }
 export function gearAxle(s,g,p,compression=0){

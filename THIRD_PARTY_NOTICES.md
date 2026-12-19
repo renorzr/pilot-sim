@@ -292,3 +292,14 @@ and the Commons B-HLL underside view (2011-07-31) are visual references only;
 no photo pixels or downloaded logos are included. Cathay Pacific, Swire,
 Airbus and Rolls-Royce names/identities remain their owners' marks and are used
 for identification in the historical reconstruction. See [source table](docs/A330-342.md).
+
+### Regional flight terrain
+
+The 500 m grids in `game/src/terrain/data/regions-v1.json` use
+[Mapzen/Tilezen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)
+(Terrarium z9, elevation data courtesy of USGS and
+[contributing providers](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)).
+The permanent-water classification contains modified Copernicus Sentinel data
+(2021) processed by ESA WorldCover consortium, [ESA WorldCover 2021 v200](https://doi.org/10.5281/zenodo.7254221),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The game resamples,
+aggregates and combines these layers. See [asset notes](ASSETS.md#regional-flight-terrain).

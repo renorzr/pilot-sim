@@ -633,3 +633,37 @@ and pinned hashes in `game/src/aircraft/a330-342-livery-manifest.json`.
 [Aircraft notes](docs/A330-342.md) distinguish official dimensions/ratings,
 dated historical references and visual/game estimates. Reference photos are
 not redistributed. AF447 resources are unchanged and hash-pinned separately.
+
+### Regional flight terrain
+
+Run `python ops/build-region-terrain.py` with Node, NumPy, Pillow and rasterio.
+Only authoring needs network access. The source lock in
+`ops/assets/region-sources-v1.json` records SHA-256 of Terrarium PNGs and of the
+decoded WorldCover v200 16× overview bytes. Use a clean `qa/region-sources`
+for a fresh acquisition. Check for source lock changes before accepting updates.
+[Attribution](THIRD_PARTY_NOTICES.md#regional-flight-terrain).
+
+Each v1 record pins three WGS84 points (origin, +1 km X, +1 km Z), symmetric
+half extents in metres, spacing and the digest of the unpacked binary. Rows go
+from negative to positive source Z, columns from negative to positive X. Each
+little-endian uint16 stores whole metres above mean sea level in the upper
+15 bits and permanent water in bit 0. 65535 is reserved for missing data and
+rejected. Heights use the source DEM's nominal MSL datum without a local
+geoid adjustment. Submerged terrain is raised to sea level. The water vote
+requires at least four class-80 pixels in a 3×3 neighbourhood. Where offshore
+coverage is absent the compiler requires nonpositive Terrarium elevations.
+Small islands, narrow rivers and tidal flats may be unresolved at 500 m.
+
+The synchronous source grid is bundled for navigation before world activation.
+10 km display tiles are built around the camera. The near airport mesh and
+dated coast remain separate, with a 1.5 km overlap for the DEM and imagery.
+The Sichuan mesh retains its own 250 m detail patch. The grid also supplies
+missing corners outside original DEM rectangles. No building, road or lighting
+radius follows the new terrain bounds.
+
+Run `REGION_REPORT=1 node --test game/tests/region-terrain.test.mjs` to save
+`qa/departures.ndjson` with source, leg IDs, signed 10 km tile indices and
+minimum margin in metres for each planned route. The baseline digest includes
+ordered horizontal points and vector headings. Advisory altitudes depend on
+terrain. Coverage applies to planned tracks and corridors, not arbitrary
+off-route flight or actual wind drift.

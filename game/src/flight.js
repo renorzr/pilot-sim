@@ -173,7 +173,19 @@ export function saveCheckpoint(s,label){
 }
 export function restoreCheckpoint(s){
   if(!s.checkpoint)return createFlight(s.mode,{...airlineRetryOptions(s.airline),levelId:s.levelId,runways:s.runways,timeOfDay:s.timeOfDay,aircraft:s.aircraft,scenario:s.scenario,landingConfig:s.landingConfig});
-  const restored=readRecordedFrame(structuredClone(s.checkpoint));restored.checkpoint=structuredClone(restored);restored.result=null;restored.aircraft=resolveAircraft(restored.aircraft??airportOf(restored).aircraft);if(restored.mission)restored.mission.practice=true;if(isHistorical(restored)&&s.historical?.earlyTakeover)restored.historical.earlyTakeover=true;centerStick(restored);return restored;
+  const restored=readRecordedFrame(structuredClone(s.checkpoint));
+  // Older checkpoints may still face the default runway's taxi direction.
+  const g=restored.ground;
+  if(g?.stage==='taxi'&&!g.arrival&&!g.skipped&&g.distance===0&&g.routeIndex===1&&
+     !restored.airborne&&restored.time===g.since&&restored.airData?.groundSpeed===0&&
+     restored.velocity?.x===0&&restored.velocity.z===0){
+    const handoff=departureOf(restored)?.handoff;
+    if(handoff&&restored.x===handoff.x&&restored.z===handoff.z&&restored.yaw!==handoff.yaw){
+      restored.yaw=handoff.yaw;
+      refreshAirData(restored);
+    }
+  }
+  restored.checkpoint=structuredClone(restored);restored.result=null;restored.aircraft=resolveAircraft(restored.aircraft??airportOf(restored).aircraft);if(restored.mission)restored.mission.practice=true;if(isHistorical(restored)&&s.historical?.earlyTakeover)restored.historical.earlyTakeover=true;centerStick(restored);return restored;
 }
 export function stepFlaps(s,direction=1){
   if(isHistorical(s)&&s.historical.controlSource==='copilot')return false;

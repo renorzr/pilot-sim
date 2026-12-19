@@ -1,11 +1,13 @@
+import{AIRLINE_AIRCRAFT,missionSupportsAircraft}from'../src/missions/aircraft-selection.js';
+import{taxiHandoff}from'../../ops/lib/runway-ground.mjs';
 import{readRunwayChoices,saveRunwayChoices}from'../src/airports/runway-selection.js';
 import{test}from'node:test';import assert from'node:assert/strict';
 import{AIRPORTS,airportOf,airportRunwayId,airportBaseId,runwayOptions,runwayOf}from'../src/airports/registry.js';
-import{createFlight,restoreCheckpoint,skipCruise}from'../src/flight.js';
-import{departureOf,afterGroundPhysics}from'../src/missions/ground.js';
+import{createFlight,restoreCheckpoint,skipCruise,advanceFlight,setLever,saveCheckpoint}from'../src/flight.js';
+import{departureOf,afterGroundPhysics,groundTarget,skipTaxi,taxiPoints}from'../src/missions/ground.js';
 import{ARRIVAL_TAXI}from'../src/missions/taxi-in.js';
 import{surfaceHeight}from'../src/terrain/heightfield.js';
-import{AIRLINE_ROUTES}from'../src/missions/catalog.js';
+import{AIRLINE_ROUTES,getLevel}from'../src/missions/catalog.js';
 import{initialDeparture}from'../src/missions/departure-procedures.js';
 import{sceneryFrame}from'../src/regions/scenery-frame.js';
 const all=AIRPORTS.flatMap(base=>runwayOptions(base.id).map(option=>({base,option,id:airportRunwayId(base.id,option.id)})));
@@ -43,4 +45,62 @@ test('a continuous flight between independent alternate runways captures the tra
  assert.equal(s.airline.frameHandoff.kind,'continuous');assert.equal(s.airline.frameHandoff.from.airportId,'hongqiao@36R');
  assert(s.airline.departureRouteEvidence.captures.every((c,i)=>c.index===i));assert(s.landed&&s.ground.stage==='parked');
  assert(!s.atc.violations.some(e=>e.type==='route'));assert(s.gates.every(g=>g.passed&&!g.preset));
+});
+
+function reachStage(s,stage){
+ for(let i=0;i<3000&&!s.result&&s.ground.stage!==stage;i++)advanceFlight(s,{},.02);
+ assert.equal(s.ground.stage,stage,s.airportId);
+}
+function assertPose(s,p){
+ for(const key of ['x','z','yaw'])assert.equal(s[key],p[key],s.airportId+' '+key);
+}
+function assertForward(s,p,minCos=.9999){
+ const dx=p.x-s.x,dz=p.z-s.z;
+ assert(dx*Math.sin(s.yaw)-dz*Math.cos(s.yaw)>minCos*Math.hypot(dx,dz),s.airportId);
+}
+test('departure heading ignores duplicate vertices but respects a short first leg before a bend',()=>{
+ const h={x:0,z:0,yaw:Math.PI},points=[h,h,{x:1,z:0},{x:0,z:-6},{x:30,z:-6}];
+ for(const rounded of [false,true])assert.equal(taxiHandoff(h,points,{rounded}).yaw,0);
+ assert.equal(h.yaw,Math.PI);
+});
+
+for(const base of AIRPORTS)test(base.id+' taxi handoff and checkpoint allow forward roll on every selectable runway',()=>{
+ const levelId=base.id+'-takeoff';
+ for(const {id,option} of all.filter(r=>r.base===base&&departureOf(r.id))){
+  const runwayId=option.id;
+  for(const {model} of AIRLINE_AIRCRAFT){
+   if(!missionSupportsAircraft(getLevel(levelId),model,{runwayId}))continue;
+   const source={airportId:id,aircraft:{model}};
+   assertForward({...departureOf(source).handoff,airportId:id},taxiPoints(source)[1]);
+  }
+  const s=createFlight(null,{levelId,runwayId}),d=departureOf(s);
+  assert.equal(s.airportId,id);assertPose(s,d.stand);assertPose(restoreCheckpoint(s),d.stand);
+  reachStage(s,'taxi');
+  assertPose(s.checkpoint,d.handoff);
+  for(const state of [s,restoreCheckpoint(s)]){
+   assertPose(state,d.handoff);assertForward(state,groundTarget(state));
+   setLever(state,.18);
+   for(let i=0;i<1000&&!state.result&&state.ground.distance<5;i++){
+    advanceFlight(state,{},.02);
+    // The first physics tick can capture vertices within 14 m.
+    if(i===0)assertForward(state,groundTarget(state),.95);
+   }
+   assert.equal(state.result,null,id);assert.equal(state.ground.stage,'taxi');
+   assert(!state.ground.skipped&&state.ground.distance>=5,id);
+   assert((state.x-d.handoff.x)*Math.sin(d.handoff.yaw)-(state.z-d.handoff.z)*Math.cos(d.handoff.yaw)>4.9,id);
+  }
+  assert(skipTaxi(s));reachStage(s,'holding');assertPose(s,d.hold);assertPose(restoreCheckpoint(s),d.hold);
+ }
+});
+
+test('legacy taxi heading is repaired only at the untouched departure checkpoint',()=>{
+ const s=createFlight(null,{levelId:'kansai-takeoff',runwayId:'24R'}),d=departureOf(s);
+ reachStage(s,'taxi');s.checkpoint.yaw+=Math.PI;
+ const restored=restoreCheckpoint(s);
+ assertPose(restored,d.handoff);assertPose(restored.checkpoint,d.handoff);
+ assert.equal(restored.airData.groundTrack,restored.yaw);
+ setLever(restored,.18);
+ for(let i=0;i<600;i++)advanceFlight(restored,{steer:.1},.02);
+ assert(restored.ground.distance>1);saveCheckpoint(restored,'taxi');
+ assertPose(restoreCheckpoint(restored),restored);
 });

@@ -4,6 +4,23 @@ import {clearanceFor} from './arrival-clearance.mjs';
 import {arrivalPaths} from './arrival-path.mjs';
 import {sceneryFrame} from '../../game/src/regions/scenery-frame.js';
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+// Match ground.js pointSet. A fixed lookahead can aim across the first turn.
+export const cleanRoute=points=>points.filter((p,i)=>!i||distance(p,points[i-1])>2);
+export function taxiHandoff(handoff,points,{rounded=false}={}){
+ const [,next,following]=cleanRoute(points);
+ if(!next)throw Error('Missing outbound taxi segment');
+ const heading=p=>Math.atan2(p.x-handoff.x,handoff.z-p.z);
+ const yaw=heading(next),aligned=angle=>Math.cos(yaw-angle)>Math.cos(.25*Math.PI/180);
+ // On a rounded route, retain the longer tangent only when the short
+ // initial sample and its neighbour belong to the same straight.
+ if(rounded){
+  const tangent=following&&distance(next,handoff)<14&&aligned(heading(following))?following:next;
+  return {...handoff,yaw:heading(tangent)};
+ }
+ // Retain already aligned surveyed headings (including frame rounding).
+ return aligned(handoff.yaw)?handoff:{...handoff,yaw};
+}
+
 class Heap{
  constructor(){this.items=[];}
  push(x){const a=this.items;let i=a.length;a.push(x);while(i){const p=(i-1)>>1;if(a[p][0]<=x[0])break;a[i]=a[p];i=p;}a[i]=x;}
@@ -47,12 +64,19 @@ export function buildRunwayGround(airport,base,departure,{holdMarginM=0}={}){
  const takeoff=[];for(const center of axis){const p=nodes[center];if(p.z< -Math.min(1400,L*.38)||L+p.z-175<Math.min(1500,L*.60))continue;const candidate=pair(center);if(candidate)takeoff.push({center,...candidate});}
  takeoff.sort((a,b)=>nodes[b.center].z-nodes[a.center].z||a.cost-b.cost);let dep=null;
  if(takeoff.length){const best=takeoff[0],taxi=path(best.outer,best.hold),entry=path(best.inner,best.hold).reverse();
+  // A snapped junction can briefly double back inside the 14 m waypoint
+  // capture radius. Drop only a reversed spur, not a genuine first turn.
+  const [,first,second]=cleanRoute(taxi);
+  if(second&&distance(first,handoff)<14&&
+     (first.x-handoff.x)*(second.x-handoff.x)+(first.z-handoff.z)*(second.z-handoff.z)<0){
+   taxi.splice(1,taxi.indexOf(first));
+  }
   const p=entry.at(-1),before=entry.at(-2)||{x:p.x-50,z:p.z},dx=p.x-before.x,dz=p.z-before.z,len=Math.hypot(dx,dz)||1;
   // Smooth the surveyed entry tangent to the operational centreline, entirely on pavement.
   const controls=[p,{x:p.x+dx/len*30,z:p.z+dz/len*30},{x:0,z:p.z-75},{x:0,z:p.z-125}];
   for(let n=1;n<=12;n++){const t=n/12,w=[(1-t)**3,3*(1-t)**2*t,3*(1-t)*t*t,t**3];entry.push({x:controls.reduce((v,c,i)=>v+c.x*w[i],0),z:controls.reduce((v,c,i)=>v+c.z*w[i],0),name:airport.runway.id,sourceId:'game-runway-alignment',kind:'game-lineup-alignment'});}
   entry.push({x:0,z:p.z-175,name:airport.runway.id,sourceId:'game-runway-alignment',kind:'runway-centerline'});const hold={...nodes[best.hold],yaw:Math.atan2(entry[1].x-entry[0].x,entry[0].z-entry[1].z),sourceId:entry[1].sourceId,isPublishedHoldingPosition:false},lineup={...entry.at(-1),yaw:0,remainingRunwayM:L+entry.at(-1).z};
-  dep={schemaVersion:1,airportId:airport.id,runwayId:airport.runway.id,coordinateFrame:'Selected runway tangent frame',stand,handoff,taxiPoints:taxi,hold,entryPoints:entry,lineup,taxiDistanceM:taxi.slice(1).reduce((n,p,i)=>n+distance(p,taxi[i]),0),entryDistanceM:entry.slice(1).reduce((n,p,i)=>n+distance(p,entry[i]),0),routeReferences:[...new Set([stand.ref,...taxi.map(p=>p.name).filter(Boolean),airport.runway.id])],sourceFeatureIds:[...new Set([...taxi,...entry].map(p=>p.sourceId).filter(Boolean))],sources:departure.sources,notes:['Bundled OSM taxiway graph; no earlier entry into the selected runway protected strip.','Holding CG offset and final in-runway alignment are game estimates, not published procedures.']};
+  dep={schemaVersion:1,airportId:airport.id,runwayId:airport.runway.id,coordinateFrame:'Selected runway tangent frame',stand,handoff:taxiHandoff(handoff,taxi),taxiPoints:taxi,hold,entryPoints:entry,lineup,taxiDistanceM:taxi.slice(1).reduce((n,p,i)=>n+distance(p,taxi[i]),0),entryDistanceM:entry.slice(1).reduce((n,p,i)=>n+distance(p,entry[i]),0),routeReferences:[...new Set([stand.ref,...taxi.map(p=>p.name).filter(Boolean),airport.runway.id])],sourceFeatureIds:[...new Set([...taxi,...entry].map(p=>p.sourceId).filter(Boolean))],sources:departure.sources,notes:['Bundled OSM taxiway graph; no earlier entry into the selected runway protected strip.','Holding CG offset and final in-runway alignment are game estimates, not published procedures.']};
  }
  const apron=arrivalApron(airport);
  if(apron&&base.data.layoutId==='vhhh/2010-v1'){

@@ -13,6 +13,7 @@ import {sceneryFrame} from '../regions/scenery-frame.js';
 import {buildRegionalWater} from '../regions/water-world.js';
 import {isSeaLevelWater} from './water-surfaces.js';
 import {buildKansaiApproachLights} from './kansai-approach-lights.js';
+import {surfaceTriangles} from '../terrain/surface-triangles.js';
 import * as THREE from 'three';
 import {GROUND_LAYERS as G,surfaceDepth,groundPaint,orderGroundPaint} from './ground-layers.js';
 import {runwayFootprints,clipGroundTriangle}from './ground-footprints.js';
@@ -77,7 +78,7 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
  if(regionalWater)buildRegionalWater({root:group,airport,material:water,surfaceOffset:.15});
  function stripMesh(positions,material,name='source-ground-strip'){
   if(!positions.length)return;
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.computeVertexNormals();const mesh=new THREE.Mesh(g,material);mesh.name=name;group.add(mesh);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(surfaceTriangles(positions,material===water?500:125).vertices,3));g.computeVertexNormals();const mesh=new THREE.Mesh(g,material);mesh.name=name;group.add(mesh);
  }
  const strip=(points,width,material,offset=.08,reservations=reservedRunways,collect=null)=>{
   const positions=[];
@@ -105,7 +106,7 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
   const contour=points.map(p=>new THREE.Vector2(p.x,-p.z)),indices=THREE.ShapeUtils.triangulateShape(contour,holes.map(r=>r.map(p=>new THREE.Vector2(p.x,-p.z)))),allPoints=[...points,...holes.flat()],positions=[];
   for(const triangle of indices)for(const j of triangle){const p=allPoints[j];positions.push(p.x,(flatY??height(p.x,p.z))+offset,p.z);}
   if(!positions.length)return;
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.computeVertexNormals();const mesh=new THREE.Mesh(g,material);if(flatY!==null)mesh.name='sea-surface';group.add(mesh);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(surfaceTriangles(positions,material===water?500:125).vertices,3));g.computeVertexNormals();const mesh=new THREE.Mesh(g,material);if(flatY!==null)mesh.name='sea-surface';group.add(mesh);
  };
  const inbound=arrivalApron(airport);
  if(inbound){
@@ -133,7 +134,7 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
  function rectangle(x,z,width,length,material,angle=0,y=.22){
   // Bound the span of near-plane triangles on the active asphalt. Keep
   // the original UV extent and surveyed outline across every subdivision.
-  const segments=material===runwayMat&&scenery.runwaySegmentLength?Math.ceil(length/scenery.runwaySegmentLength):1;
+  const segments=Math.ceil(length/(scenery.runwaySegmentLength??60));
   const mesh=new THREE.Mesh(new THREE.PlaneGeometry(width,length,1,segments),material);mesh.rotation.set(-Math.PI/2,0,angle);mesh.position.set(x,y,z);group.add(mesh);return mesh;
  }
  const lightWhite=new THREE.MeshBasicMaterial({color:'#fff3cc'}),lightGreen=new THREE.MeshBasicMaterial({color:'#74e0a6'}),lightRed=new THREE.MeshBasicMaterial({color:'#ef7566'}),lightGeo=new THREE.SphereGeometry(.65,5,4);
@@ -158,7 +159,8 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
   // rectangles lose their centimetre separation at aerial-camera distances.
   const outer=[p(-40,-w/2-9),p(len+40,-w/2-9),p(len+40,w/2+9),p(-40,w/2+9)],inner=[p(0,-w/2),p(len,-w/2),p(len,w/2),p(0,w/2)],shoulderPositions=[],shoulderUvs=[];
   for(let i=0;i<4;i++){const j=(i+1)%4,quad=[outer[i],outer[j],inner[j],inner[i]];for(const k of[0,2,1,0,3,2]){const q=quad[k];shoulderPositions.push(q.x,G.shoulder,q.z);const along=(q.x-center.x)*dx+(q.z-center.z)*dz,cross=-(q.x-center.x)*dz+(q.z-center.z)*dx;shoulderUvs.push(cross/(w+18)+.5,.5-along/(len+80));}}
-  const shoulderGeometry=new THREE.BufferGeometry();shoulderGeometry.setAttribute('position',new THREE.Float32BufferAttribute(shoulderPositions,3));shoulderGeometry.setAttribute('uv',new THREE.Float32BufferAttribute(shoulderUvs,2));shoulderGeometry.computeVertexNormals();const shoulder=new THREE.Mesh(shoulderGeometry,pavement);shoulder.name='source-runway-shoulder';group.add(shoulder);
+  const shoulderMesh=surfaceTriangles(shoulderPositions,100,shoulderUvs);
+  const shoulderGeometry=new THREE.BufferGeometry();shoulderGeometry.setAttribute('position',new THREE.Float32BufferAttribute(shoulderMesh.vertices,3));shoulderGeometry.setAttribute('uv',new THREE.Float32BufferAttribute(shoulderMesh.texcoords,2));shoulderGeometry.computeVertexNormals();const shoulder=new THREE.Mesh(shoulderGeometry,pavement);shoulder.name='source-runway-shoulder';group.add(shoulder);
   rectangle(center.x,center.z,w,len,active?runwayMat:pavement,-angle,G.runway);
   for(const cross of[-w/2+1.5,w/2-1.5]){const q=p(len/2,cross);rectangle(q.x,q.z,.7,len-50,white,-angle,G.paint);}
   for(let along=160;along<len-150;along+=65){const q=p(along);rectangle(q.x,q.z,1.2,30,white,-angle,G.paint);}

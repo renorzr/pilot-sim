@@ -1,3 +1,4 @@
+import {tangentPoint} from '../views/earth-render-frame.js';
 import {vehicleRange} from './city-light-profile.js';
 import {vehicleLights,lightRange} from './city-night-lighting.js';
 import * as THREE from 'three';
@@ -75,7 +76,7 @@ export function createVehicleRenderer(root,traffic,{viewportHeight=()=>600,capac
    fleet.pose(v,p);
    if(p.fade<.015)continue;
    position.set(p.x,p.y+v.height/2,p.z);
-   sphere.center.copy(position);sphere.radius=v.length*.65;
+   tangentPoint(position,camera.position,0,sphere.center);sphere.radius=v.length*.65;
    const distance=position.distanceTo(camera.position);
    if((night&&distance>=range.arterial[1])||!frustum.intersectsSphere(sphere))continue;
    const size=v.length*pixels/distance;

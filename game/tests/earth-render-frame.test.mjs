@@ -1,0 +1,112 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+import {EARTH_RADIUS,tangentPoint,geographicBasis,curveProgram,padTerrainBounds} from '../src/views/earth-render-frame.js';
+import {atmosphereRange} from '../src/views/environment-renderer.js';
+import {airportTranslation} from '../src/views/enroute-ground.js';
+import {surfaceTriangles} from '../src/terrain/surface-triangles.js';
+import {airportOf} from '../src/airports/registry.js';
+import {geoMove} from '../src/missions/route-geography.js';
+import {configureInstanceDepth} from '../src/airports/dense-city-instances.js';
+
+const close=(a,b,tolerance=1e-6)=>assert(Math.abs(a-b)<tolerance,`${a} != ${b}`);
+test('sea, deck, tyre, lamps and airborne objects follow a common radial vertical',()=>{
+ const eye={x:12000000,z:-8000000},datum=87;
+ for(const d of [0,60,250,1000,30000,130000,450000]){
+  const place=h=>tangentPoint(Object.freeze({x:eye.x+.6*d,z:eye.z-.8*d,y:h-datum}),eye,datum);
+  const sea=place(0);
+  close(sea.y+datum,6371000*(Math.cos(d/6371000)-1));
+  const up=sea.clone().sub(new THREE.Vector3(eye.x,-datum-EARTH_RADIUS,eye.z)).normalize();
+  for(const h of [.06,.065,.085,12,12.34,160,10000]){
+   const v=place(h).sub(sea);
+   close(v.dot(up),h);close(v.cross(up).length(),0);
+  }
+ }
+});
+
+test('departure and receiving grids recover the same geographic anchor and angular steps',()=>{
+ const geo=geoMove(airportOf('jfk').data.airport,100,32000);
+ for(const id of ['lga','jfk@22L']){
+  const source=airportOf(id),heading=source.runway.heading;
+  const state=Object.freeze({x:282500,z:-781100,airline:{navigation:{kind:'enroute',geo}}});
+  const shift=airportTranslation(state,source);
+  const site={x:state.x-shift.x,z:state.z-shift.z};
+  const axis=new THREE.Vector4(),lat=new THREE.Vector2();
+  geographicBasis({source,site,heading},axis,lat);
+  close(lat.x,Math.sin(geo.latitude*Math.PI/180),1e-10);
+  const dx=35000,dz=-20000,q=source.unproject(site.x+dx,site.z+dz);
+  close((q.longitude-geo.longitude)*Math.PI/180,(axis.x*dx-axis.y*dz)*axis.z,1e-10);
+  close((q.latitude-geo.latitude)*Math.PI/180,(-axis.y*dx-axis.x*dz)*axis.w,1e-10);
+ }
+});
+
+test('surface subdivision keeps winding, area and UVs across long thin faces',()=>{
+ const {vertices:v,texcoords:u}=surfaceTriangles([0,0,0,0,0,100,4000,0,0],100,[0,0,0,1,1,0]);
+ let area=0;
+ for(let i=0;i<v.length;i+=9){
+  const x=v[i],z=v[i+2];
+  const twice=(v[i+5]-z)*(v[i+6]-x)-(v[i+3]-x)*(v[i+8]-z);
+  assert(twice>0);area+=twice/2;
+  for(let j=i;j<i+9;j+=3){
+   assert(Math.abs(v[j]-x)<=100);
+   close(u[j/3*2],v[j]/4000);close(u[j/3*2+1],v[j+2]/100);
+  }
+ }
+ close(area,200000);
+});
+
+test('camera-relative expansion is bounded, never accumulates or changes raycast bounds',()=>{
+ const mesh=new THREE.Mesh(new THREE.PlaneGeometry(50000,50000));
+ mesh.geometry.computeBoundingSphere();
+ const r=mesh.geometry.boundingSphere.radius;
+ for(let i=0;i<2;i++)padTerrainBounds(mesh,{x:400000,z:0},10000);
+ assert(mesh.boundingSphere.radius>r+13000);
+ padTerrainBounds(mesh,{x:0,z:0},10000);
+ assert(mesh.boundingSphere.radius<r+1000);
+ assert.equal(mesh.geometry.boundingSphere.radius,r);
+});
+
+test('depth and lit shaders share the post-instance bend, additive fog has no grey contribution',()=>{
+ function shader(material,lib){
+  const program={...THREE.ShaderLib[lib],uniforms:{}};
+  material.onBeforeCompile(program);
+  curveProgram(program,material,{});
+  assert.equal(program.vertexShader.match(/mvPosition.xyz\+=mat3/g)?.length,1);
+  return program;
+ }
+ const depth=shader(configureInstanceDepth(new THREE.MeshDepthMaterial()),'depth');
+ assert(depth.vertexShader.indexOf('cityRotate(vec3(position')<depth.vertexShader.indexOf('earthLocal='));
+ const lit=shader(new THREE.MeshStandardMaterial(),'standard');
+ assert(lit.vertexShader.includes('worldPosition.xyz+=earthDelta'));
+ const lamp=shader(new THREE.PointsMaterial({blending:THREE.AdditiveBlending}),'points');
+ assert(lamp.fragmentShader.includes('gl_FragColor.a*=exp'));
+ assert(lamp.fragmentShader.includes('gl_FragColor.a*=1.-rim'));
+ assert(!lamp.fragmentShader.includes('#include <fog_fragment>'));
+});
+
+test('clear views extend with MSL and fade within coverage, wet and dark views contract',()=>{
+ const clear={visibility:42000,overcast:0,rain:0};
+ let previous=0;
+ for(const h of [0,1000,3000,10000]){
+  const day=atmosphereRange(h,clear,450000);
+  const night=atmosphereRange(h,{...clear,night:true},450000);
+  const rain=atmosphereRange(h,{visibility:550,overcast:.95,rain:.7},450000);
+  assert(day.far>previous&&day.far<=450000);
+  assert(rain.far<night.far&&night.far<=day.far);
+  assert(rain.density>day.density);
+  assert(day.range<.95*day.far);
+  previous=day.far;
+ }
+ assert(previous>350000);
+});
+
+test('orthophoto strength is independent of bearing and vanishes before all four corners',async()=>{
+ const {imageryWeight}=await import('../src/terrain/region-world.js');
+ for(let i=0;i<72;i++){
+  const a=i*Math.PI/36;
+  const sample=r=>imageryWeight(r*Math.cos(a),r*Math.sin(a),30000);
+  close(sample(16000),1);close(sample(30000),0);close(sample(42000),0);
+  assert(sample(20000)>sample(25000)&&sample(25000)>sample(29000));
+  close(sample(25000),imageryWeight(25000,0,30000));
+ }
+});

@@ -1,6 +1,41 @@
+import {EARTH_RADIUS,tangentPoint} from './earth-render-frame.js';
 import * as THREE from 'three';
 import {siteUrl} from '../urls.js';
 import {configureMappedLighting} from '../airports/mapped-lighting.js';
+
+// Optical range is the distance at which two percent of contrast remains.
+// Keep enough headroom beyond it for elevated terrain and airborne targets.
+export function atmosphereRange(height,{visibility,overcast,rain,night},limit){
+ const h=Math.max(0,height);
+ const horizon=Math.sqrt(h*(2*EARTH_RADIUS+h));
+ const clear=THREE.MathUtils.smoothstep(visibility,5000,42000)*(1-.8*overcast)*(1-.85*rain);
+ const range=Math.min(limit*.88,Math.max(150,visibility)+clear*horizon*(night?.56:.87));
+ const far=Math.min(limit,Math.max(12000,h+5000,range*1.32));
+ return {horizon,range,far,density:1.978/range};
+}
+
+// Fill the sky down to the depressed horizon with the same output colour
+// as fully fogged geometry. Depth testing leaves the terrain untouched.
+function horizonHaze(camera,color){
+ const material=new THREE.ShaderMaterial({
+  transparent:true,depthWrite:false,toneMapped:false,
+  uniforms:{haze:{value:color},dip:{value:0}},
+  vertexShader:`varying vec3 ray;
+   void main(){
+    vec4 p=inverse(projectionMatrix)*vec4(position.xy,0.,1.);
+    ray=transpose(mat3(viewMatrix))*p.xyz;
+    gl_Position=vec4(position.xy,1.,1.);
+   }`,
+  fragmentShader:`varying vec3 ray;uniform vec3 haze;uniform float dip;
+   void main(){
+    gl_FragColor=vec4(haze,1.-smoothstep(.005,.18,normalize(ray).y+dip));
+    #include <colorspace_fragment>
+   }`,
+ });
+ const mesh=new THREE.Mesh(new THREE.PlaneGeometry(2,2),material);
+ mesh.frustumCulled=false;mesh.renderOrder=-10000;camera.add(mesh);
+ return mesh;
+}
 
 // Copy only presentation values. Grip stays in dynamics, independently of wetness.
 export function environmentInputs({visibility,overcast,rain},time,night=false){
@@ -42,11 +77,23 @@ export function createEnvironmentRenderer({scene,camera,renderer,airport,loader,
   const rainLines=new THREE.LineSegments(geometry,material);
   camera.add(rainLines);
 
-  function update({visibility,overcast,rain,time,night:nightMode},{wetness},runway){
+  const haze=horizonHaze(camera,scene.fog.color);
+  const aim=sun.target.position.clone(),direction=sun.position.clone().sub(aim);
+  function alignSun(offset){
+    if(!shadows)return;
+    const target={x:aim.x+(offset?.x??0),y:aim.y,z:aim.z+(offset?.z??0)};
+    tangentPoint(target,camera.position,airport.elevationM,sun.target.position);
+    sun.position.copy(sun.target.position).add(direction);
+    sun.castShadow=!nightActive&&offset?.home!==false;
+  }
+  let nightActive=false;
+  function update({visibility,overcast,rain,time,night:nightMode},{wetness},runway,range){
+    nightActive=nightMode;
+    haze.material.uniforms.dip.value=(range?.horizon??0)/EARTH_RADIUS;
     const cloudy=overcast>.2;
     scene.background=oceanSky?night:cloudy?cloud:sky||clear;
     scene.fog.color.set(oceanSky?'#080f1e':cloudy?'#a4afb6':'#bccfda');
-    scene.fog.density=1.978/Math.max(150,visibility);
+    scene.fog.density=range?.density??1.978/Math.max(150,visibility);
     sun.intensity=lighting.sun*(1-.78*overcast);
     ambient.intensity=lighting.ambient*(1-.35*overcast);
     scene.environmentIntensity=lighting.environment*(1-.7*overcast);
@@ -76,6 +123,7 @@ export function createEnvironmentRenderer({scene,camera,renderer,airport,loader,
   function dispose(){
     if(disposed)return;
     disposed=true;
+    haze.removeFromParent();haze.geometry.dispose();haze.material.dispose();
     rainLines.removeFromParent();
     geometry.dispose();
     material.dispose();
@@ -86,5 +134,5 @@ export function createEnvironmentRenderer({scene,camera,renderer,airport,loader,
     scene.background=scene.environment=null;
     sky?.dispose();
   }
-  return {sun,update,dispose};
+  return {sun,update,alignSun,dispose};
 }

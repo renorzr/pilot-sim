@@ -9,9 +9,9 @@ export const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
 export function sceneFingerprint(root){
  const files=['game/hongkong-review.html','game/src/terrain/data/regions-v1.json','game/src/terrain/data/global-v1.json','game/package-lock.json',
   ...['urls','missions/ground','missions/taxi-in','regions/scenery-frame','regions/water-world',
-   'terrain/heightfield','terrain/global-terrain','terrain/near-terrain','terrain/region-terrain','terrain/region-world','terrain/mountain-surface','terrain/mountain-material',
+   'views/earth-render-frame','terrain/surface-triangles','terrain/heightfield','terrain/global-terrain','terrain/near-terrain','terrain/region-terrain','terrain/region-world','terrain/mountain-surface','terrain/mountain-material',
    'regions/scenery-source','airports/scenery-config','airports/mapped-city-world',
-   'airports/city-cell-stream','airports/city-light-profile','airports/city-night-lighting','airports/city-district-lights',
+   'airports/dense-city-render','airports/city-cell-stream','airports/city-light-profile','airports/city-night-lighting','airports/city-district-lights',
    'airports/registry','airports/real-airport-world','airports/convex-obstacle',
    'airports/city-cached-assets','airports/city-persistent-cache','airports/water-surfaces',
    'airports/polygon-mask'].map(name=>'game/src/'+name+'.js')];

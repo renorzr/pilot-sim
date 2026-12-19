@@ -56,7 +56,7 @@ export function createDenseCityRenderer({root,data,material,instanceMaterials={}
  function select(tile){
   const far=models.get(key(tile,0)),near=models.get(key(tile,1)),districtTile=districtOf.get(tile.id),district=models.get(key(districtTile,2)),previous=selected.get(tile.id),d=distance(tile,lastPosition),wantNear=d<(previous?.lod===1?3000:2200),wantDistrict=distance(districtTile,lastPosition)>(previous?.lod===2?11000:13000),current=wantNear&&near?near:wantDistrict&&district?district:far;
   const inView=frustum.intersectsBox(bounds(tile));
-  for(const r of[far,near,district])if(r){r.mesh.visible=current===r;r.inView=current===r&&(r.lod===2?frustum.intersectsBox(bounds(r.tile)):inView);}
+  for(const r of[far,near,district])if(r){r.mesh.visible=current===r&&distance(r.tile,lastPosition)<30500;r.inView=r.mesh.visible&&(r.lod===2?frustum.intersectsBox(bounds(r.tile)):inView);}
   if(current)selected.set(tile.id,current);return current;
  }
  function trimGpu(){
@@ -85,6 +85,12 @@ export function createDenseCityRenderer({root,data,material,instanceMaterials={}
   mesh.name=(data.manifest.airportId||'mapped')+'-city-tile-'+tile.id+'-lod'+lod;mesh.userData.cityTile=true;
   const entry={tile,lod,mesh,bytes:parts.bytes,triangles:parts.triangles,instances:parts.instances,gpu:false,lastDraw:0,inView:false},drawn=()=>{entry.gpu=true;entry.lastDraw=serial;};
   for(const m of mesh.children){m.userData.cityTile=true;m.onBeforeRender=drawn;m.onBeforeShadow=drawn;if(m.userData.cityInstances&&depthMaterial)m.customDepthMaterial=depthMaterial;}
+  // 30 km district fade plus half a kilometre of scheduling margin.
+  for(const m of mesh.children){
+   if(!m.geometry.boundingSphere)m.geometry.computeBoundingSphere();
+   m.boundingSphere=m.geometry.boundingSphere.clone();
+   m.boundingSphere.radius+=90;
+  }
   models.set(key(tile,lod),entry);root.add(mesh);let current;if(lod===2){for(const member of tile.members)current=select(member);}else current=select(tile);entry.inView=current===entry&&frustum.intersectsBox(bounds(tile));totalBuilt++;onProgress({completed:totalBuilt,total:totalBuilt+queue.length});if(entry.inView)onChange();setTimeout(pump,0);
  }
  function schedule(){if(!running&&queue.length){running=true;setTimeout(pump,0);}}
@@ -122,6 +128,7 @@ export function createDenseCityRenderer({root,data,material,instanceMaterials={}
 
 export function configureDenseCityMaterial(material,{airport,bounds,uniforms,sampleFunction,instanced=false,detail=true}){
  const lights=airport.scenery?.nightLights;
+ material.userData.earthDistrict='buildings';
  const handover=lights?.fadeFacade?lights.handover:null;
  const density=glslRange(lights?.facade??cityLights.facade);
  const[s,w,n,e]=bounds,a=airport.unproject(0,0),x=airport.unproject(1,0),z=airport.unproject(0,1),geoU=new THREE.Vector3((x.longitude-a.longitude)/(e-w),(z.longitude-a.longitude)/(e-w),(a.longitude-w)/(e-w)),geoV=new THREE.Vector3((x.latitude-a.latitude)/(n-s),(z.latitude-a.latitude)/(n-s),(a.latitude-s)/(n-s));
@@ -129,7 +136,7 @@ export function configureDenseCityMaterial(material,{airport,bounds,uniforms,sam
   Object.assign(shader.uniforms,uniforms,{cityGeoU:{value:geoU},cityGeoV:{value:geoV}});
   shader.vertexShader=(instanced?CITY_INSTANCE_DECLARATIONS+'\n':'')+'attribute vec3 citySurface;varying vec3 cityFacade;varying vec2 cityRoofUV;uniform vec3 cityGeoU;uniform vec3 cityGeoV;\n'+shader.vertexShader;
   if(instanced){shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',CITY_INSTANCE_POSITION).replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nobjectNormal=cityRotate(normal/vec3(cityDimensions.x,citySurface.z>2.5?max(.01,cityDimensions.w):cityDimensions.y,cityDimensions.z));').replace('#include <color_vertex>','#include <color_vertex>\nvColor.rgb=citySurface.z>2.5?cityRoofColor:cityWallColor;');}
-  shader.vertexShader=shader.vertexShader.replace(instanced?CITY_INSTANCE_POSITION:'#include <begin_vertex>',(instanced?CITY_INSTANCE_POSITION:'#include <begin_vertex>')+'\n'+(instanced?'cityFacade=vec3(citySurface.x*(abs(normal.x)>.5?cityDimensions.z:cityDimensions.x),citySurface.y*cityDimensions.y,citySurface.z>2.5?3.:cityType);':'cityFacade=vec3(citySurface.xy/16.,citySurface.z);')+'vec4 cityWorld=modelMatrix*vec4(transformed,1.);cityRoofUV=vec2(dot(vec3(cityWorld.xz,1.),cityGeoU),dot(vec3(cityWorld.xz,1.),cityGeoV));');
+  shader.vertexShader=shader.vertexShader.replace(instanced?CITY_INSTANCE_POSITION:'#include <begin_vertex>',(instanced?CITY_INSTANCE_POSITION:'#include <begin_vertex>')+'\n'+(instanced?'cityFacade=vec3(citySurface.x*(abs(normal.x)>.5?cityDimensions.z:cityDimensions.x),citySurface.y*cityDimensions.y,citySurface.z>2.5?3.:cityType);':'cityFacade=vec3(citySurface.xy/16.,citySurface.z);')+'vec4 cityWorld=modelMatrix*vec4(transformed,1.);\n#ifdef EARTH_FRAME\ncityWorld.xz-=airportOffset;\n#endif\ncityRoofUV=vec2(dot(vec3(cityWorld.xz,1.),cityGeoU),dot(vec3(cityWorld.xz,1.),cityGeoV));');
   shader.fragmentShader='varying vec3 cityFacade;varying vec2 cityRoofUV;\n'+sampleFunction+'\n'+shader.fragmentShader;
   const pattern=`
 if(cityFacade.z>2.5){vec4 photo=sampleCityRoof(cityRoofUV);float vegetation=step(photo.r*1.18,photo.g);diffuseColor.rgb=mix(diffuseColor.rgb,photo.rgb,photo.a*(1.-vegetation)*.9);}

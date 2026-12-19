@@ -60,6 +60,7 @@ function districtFade(points,weights,regional=false,profile=cityLights){
  const {material,geometry}=points,compile=material.onBeforeCompile;
  const ready={value:new THREE.Vector3(...(regional?[0,0,0]:[1,1,1]))};
  const {district,handover,transmission,roads:{major,minor}}=profile;
+ material.userData.earthDistrict='lamps';
  points.name=weights?'Street lamps':'District windows';
  if(weights)geometry.setAttribute('lampWeight',new THREE.Float32BufferAttribute(weights,2));
  let previous=performance.now();
@@ -233,8 +234,18 @@ export function airportLights({group,airport,features,local,departurePlan,water,
   flood.position.set(stand.x,23,stand.z);
   root.add(flood);
  }
- lamps(root,positions,colours,4,3);
+ // Minimum pixel sizes are useful on final but merge into a solid
+ // white strip at altitude. Keep the original colours and near intensity.
+ const field=lamps(root,positions,colours,4,3);
  const approach=lamps(root,papi.flatMap(p=>p.position.toArray()),papi.flatMap(()=>[1,1,1]),7,5);
+ for(const points of [field,approach]){
+  const material=points.material,compile=material.onBeforeCompile;
+  const end=airport.scenery.nightLights.maxRange;
+  const range=[points===field?6500:10000,end];
+  const key=material.customProgramCacheKey();
+  material.customProgramCacheKey=()=>key+'-field-'+range.join('-');
+  material.onBeforeCompile=shader=>{compile(shader);staticLightRange(shader,range);};
+ }
  const updateWater=waterLighting(water,airport.scenery.nightLights.water);
  let previous;
  return ({night})=>{

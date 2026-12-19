@@ -60,7 +60,7 @@ export function configureMountainMaterial(material,{airport,textureLoader,sun}={
  material.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,uniforms);
   shader.vertexShader='varying vec3 vMountainPosition;varying vec3 vMountainNormal;\n'+shader.vertexShader;
-  shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvMountainPosition=(modelMatrix*vec4(transformed,1.0)).xyz;vMountainNormal=normal;');
+  shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvMountainPosition=(modelMatrix*vec4(transformed,1.0)).xyz;vMountainNormal=normal;\n#ifdef EARTH_FRAME\nvMountainPosition.xz-=airportOffset;\n#endif\n');
   shader.fragmentShader=functions+shader.fragmentShader;
   shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mtColor(length(vViewPosition));');
   shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>

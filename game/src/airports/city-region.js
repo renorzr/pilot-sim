@@ -3,14 +3,13 @@ import {roadPath,resampleRoadPath} from './road-data.js';
 import {cityCellStream} from './city-cell-stream.js';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import region from './data/hongkong-region.json' with {type:'json'};
 import {seaAt} from './registry.js';
 import {terrainHeight} from '../terrain/heightfield.js';
-import {foundation,prepareRegionContacts} from './hongkong-buildings.js';
-import {box,architectureObstacle,hongkongMaterialColor} from './hongkong-architecture.js';
-import {slab} from './hongkong-link.js';
+import {foundation,prepareRegionContacts} from './city-structures.js';
+import {box,architectureObstacle,structureColor} from './airport-architecture.js';
+import {slab} from './city-viaducts.js';
 
-const project=airport=>([x,y])=>airport.project(113.9+x/1e6,22.3+y/1e6);
+const project=airport=>([x,y])=>airport.project(airport.data.region.origin[0]+x/1e6,airport.data.region.origin[1]+y/1e6);
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const lerp=(a,b,t)=>({x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t});
 const ground=(airport,p)=>terrainHeight(p.x,p.z,airport.id);
@@ -80,7 +79,7 @@ function surfaces(airport,rows,parts=[]){
  };
  for(const part of parts){
   const offset=xyz.length/3;
-  for(const v of part.vertices){xyz.push(...v);rgb.push(...hongkongMaterialColor(part.faceMaterials?.[1]||part.material));}
+  for(const v of part.vertices){xyz.push(...v);rgb.push(...structureColor(part.faceMaterials?.[1]||part.material));}
   for(const i of part.triangles)indices.push(offset+i);
  }
  for(const [,kind,width,line] of rows){
@@ -117,7 +116,8 @@ function surfaces(airport,rows,parts=[]){
 }
 
 export async function loadRegion(airport,read,isCurrent,onChange){
- if(airport.data.semanticHash!==region.layout)throw Error('Regional frame mismatch');
+ const region=airport.data.region;
+ if(!region?.origin||region.layout&&region.layout!==airport.data.semanticHash)throw Error('Regional frame mismatch');
  const decode=async(record,signal)=>{
   const blob=await read(record,region.sha256,signal);
   return new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).json();
@@ -127,7 +127,7 @@ export async function loadRegion(airport,read,isCurrent,onChange){
  const {blocks,parts,spans,contacts}=regionSolids(airport,core);
  const material=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
  const base=surfaces(airport,core.roads,parts),mesh=new THREE.Mesh(base,material);
- mesh.name='hongkong-region';
+ mesh.name='city-region';
  let settledMs=0;
  const cells=region.cells.map(c=>({...c,...airport.project(...c.center)}));
  let wanted=[],disposed=false,loadedBytes=0,errors=0;
@@ -183,7 +183,7 @@ export async function loadRegion(airport,read,isCurrent,onChange){
      try{
       const rows=await decode(c,signal);
       if(current()){c.geometry=surfaces(airport,rows);c.rows=rows;loadedBytes+=c.bytes;}
-     }catch(e){if(current()){errors++;console.warn('Hong Kong detail unavailable',c.path,e);}}
+     }catch(e){if(current()){errors++;console.warn('City detail unavailable',c.path,e);}}
     }
    }
    await Promise.all([worker(),worker(),worker()]);

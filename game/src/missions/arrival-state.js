@@ -1,4 +1,4 @@
-import {layoutIdentity} from '../airports/hongkong-layouts.js';
+import {layoutIdentity} from '../airports/layout-identity.js';
 import {airportOf} from '../airports/registry.js';
 import {RAD} from '../sim/constants.js';
 import {rotateFlightVector} from './route-geography.js';

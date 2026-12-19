@@ -1,18 +1,22 @@
+import {surveyedAirport} from '../../game/src/airports/registry.js';
 import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
 import {join} from 'node:path';
 import {projectRoot} from '../qa/run.mjs';
 import {sceneFingerprint,sha256} from './hongkong-fingerprint.mjs';
 import {views,apronViews,galleryViews,editions} from '../../game/src/airports/hongkong-review-views.js';
-import {HONGKONG,HONGKONG_2010,HONGKONG_LEGACY,HONGKONG_2010_LEGACY} from '../../game/src/airports/registry.js';
-import {HONGKONG_ARCHITECTURE_VERSION} from '../../game/src/airports/hongkong-architecture.js';
+import {ARCHITECTURE_VERSION} from '../../game/src/airports/airport-architecture.js';
 
 export const assets=join(projectRoot,'public/assets');
 export const current='hongkong-review-current';
 export const archive='hongkong-review-v2';
 export const recovery='Rebuild with npm --prefix game run review:hongkong, serve with python3 -m http.server 18943 --bind 127.0.0.1 --directory qa/hongkong-review and run node ops/check-hongkong-scenery-ui.mjs http://127.0.0.1:18943/ then node ops/build-hongkong-gallery.mjs <QA_RUN_ID>.';
-const airports={modern:HONGKONG,'2010':HONGKONG_2010,'modern-v1':HONGKONG_LEGACY,'2010-v1':HONGKONG_2010_LEGACY};
-export const identity={architectureGenerator:HONGKONG_ARCHITECTURE_VERSION,sceneFingerprint:sceneFingerprint(projectRoot)};
+const airports={};
+for(const [edition,key] of Object.entries({modern:'hongkong','2010':'hongkong-2010-v2','modern-v1':'hongkong-modern-v1','2010-v1':'hongkong-2010-v1'})){
+ const layout=JSON.parse(await readFile(join(projectRoot,'game/src/airports/data',key+'.json')));
+ airports[edition]=surveyedAirport(layout,{},{id:key});
+}
+export const identity={architectureGenerator:ARCHITECTURE_VERSION,sceneFingerprint:sceneFingerprint(projectRoot)};
 export const scenes=editions.map(edition=>{
  const {layoutId,manifestHash,semanticHash}=airports[edition].data;
  return {edition,layoutId,manifestHash,semanticHash};

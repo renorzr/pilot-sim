@@ -1,4 +1,3 @@
-import {arrivalApron} from '../../game/src/airports/arrival-apron.js';
 // Routes follow bundled taxiways with estimated runway and apron connections.
 import {clearanceFor} from './arrival-clearance.mjs';
 import {arrivalPaths} from './arrival-path.mjs';
@@ -28,8 +27,8 @@ class Heap{
 }
 export function buildRunwayGround(airport,base,departure,{holdMarginM=0}={}){
  const frame=sceneryFrame(base,airport),angle=(base.runway.heading-airport.runway.heading)*Math.PI/180;
- const transform=p=>base===airport&&base.sceneryFamily!=='hongkong'?p:({...p,...frame.point(p),...(p.yaw!==undefined?{yaw:p.yaw+angle}:{})});
- let stand=transform(departure.stand);
+ const transform=p=>base===airport&&!base.groundOptions?p:({...p,...frame.point(p),...(p.yaw!==undefined?{yaw:p.yaw+angle}:{})});
+ const stand=transform(departure.stand);
  const handoff=transform(departure.handoff),nodes=[],edges=[],keys=new Map(),segments=[],axis=new Set(),holds=new Set(),B=airport.runway.width/2+65+holdMarginM,L=airport.runway.length;
  const protectedPoint=p=>Math.abs(p.x)<B-.05&&p.z<0&&p.z> -L;
  function node(p){const key=p.x.toFixed(1)+':'+p.z.toFixed(1);if(keys.has(key))return keys.get(key);const i=nodes.length;nodes.push(p);edges.push([]);keys.set(key,i);if(Math.abs(Math.abs(p.x)-B)<.2&&p.z<0&&p.z> -L)holds.add(i);return i;}
@@ -78,61 +77,22 @@ export function buildRunwayGround(airport,base,departure,{holdMarginM=0}={}){
   entry.push({x:0,z:p.z-175,name:airport.runway.id,sourceId:'game-runway-alignment',kind:'runway-centerline'});const hold={...nodes[best.hold],yaw:Math.atan2(entry[1].x-entry[0].x,entry[0].z-entry[1].z),sourceId:entry[1].sourceId,isPublishedHoldingPosition:false},lineup={...entry.at(-1),yaw:0,remainingRunwayM:L+entry.at(-1).z};
   dep={schemaVersion:1,airportId:airport.id,runwayId:airport.runway.id,coordinateFrame:'Selected runway tangent frame',stand,handoff:taxiHandoff(handoff,taxi),taxiPoints:taxi,hold,entryPoints:entry,lineup,taxiDistanceM:taxi.slice(1).reduce((n,p,i)=>n+distance(p,taxi[i]),0),entryDistanceM:entry.slice(1).reduce((n,p,i)=>n+distance(p,entry[i]),0),routeReferences:[...new Set([stand.ref,...taxi.map(p=>p.name).filter(Boolean),airport.runway.id])],sourceFeatureIds:[...new Set([...taxi,...entry].map(p=>p.sourceId).filter(Boolean))],sources:departure.sources,notes:['Bundled OSM taxiway graph; no earlier entry into the selected runway protected strip.','Holding CG offset and final in-runway alignment are game estimates, not published procedures.']};
  }
- const apron=arrivalApron(airport);
- if(apron&&base.data.layoutId==='vhhh/2010-v1'){
-  const [,elbow,nose]=apron.points,yaw=Math.atan2(nose.x-elbow.x,elbow.z-nose.z);
-  stand={...stand,x:nose.x-Math.sin(yaw)*15,z:nose.z+Math.cos(yaw)*15,yaw};
+ if(dep&&base.groundOptions?.rounded){
+  dep.taxiPoints=roundTaxi(dep.taxiPoints);
+  dep.handoff=taxiHandoff(dep.handoff,dep.taxiPoints,{rounded:true});
+  alignEntry(dep,airport);
  }
  const lead=stand.sourceLeadInId||stand.sourceId;
  const setback=base.id==='jfk'?40:36;
  const pre={x:stand.x-Math.sin(stand.yaw)*setback,z:stand.z+Math.cos(stand.yaw)*setback,name:stand.ref,sourceId:lead};
  const tail=[pre,stand];
- if(['pudong','shuangliu'].includes(base.id)){
+ if(stand.followLead||['pudong','shuangliu'].includes(base.id)){
   const feature=base.data.osm.features.find(f=>f.id===lead);
   const line=feature.geometry.map(p=>({...airport.project(...p),name:stand.ref,sourceId:lead}));
   if(distance(line.at(-1),handoff)<distance(line[0],handoff))line.reverse();
   tail.unshift(...line.filter(p=>distance(p,handoff)>3&&(stand.x-p.x)*Math.sin(stand.yaw)-(stand.z-p.z)*Math.cos(stand.yaw)>setback+2));
  }
  let inboundGate=nearest.d<3?join:gate;
- if(apron){
-  // The 2010 diagram has crossing centrelines without shared vertices.
-  // Split only the at-grade taxiway junctions used by inbound traffic.
-  function intersection(left,right){
-   const l=segments.filter(e=>e.source.name===left),r=segments.filter(e=>e.source.name===right);
-   for(const u of l)for(const v of r){
-    const a=nodes[u.a],b=nodes[u.b],c=nodes[v.a],d=nodes[v.b];
-    const dx=b.x-a.x,dz=b.z-a.z,ex=d.x-c.x,ez=d.z-c.z,det=dx*ez-dz*ex;
-    if(Math.abs(det)<.001)continue;
-    const t=((c.x-a.x)*ez-(c.z-a.z)*ex)/det,w=((c.x-a.x)*dz-(c.z-a.z)*dx)/det;
-    if(t<=0||t>=1||w<=0||w>=1)continue;
-    const i=node({x:a.x+t*dx,z:a.z+t*dz});
-    reversed[i]??=[];
-    for(const [edge,fraction] of [[u,t],[v,w]]){
-     if(!splits.has(edge))splits.set(edge,[]);
-     splits.get(edge).push({i,t:fraction});
-     for(const j of [edge.a,edge.b]){
-      const cost=distance(nodes[j],nodes[i]),source=edge.source;
-      if(!edge.oneway||j===edge.a)reversed[i].push({to:j,cost,source});
-      if(!edge.oneway||j===edge.b)reversed[j].push({to:i,cost,source});
-     }
-    }
-   }
-  }
-  intersection('A','A10');
-  for(const taxi of ['U','V'])intersection('H',taxi);
-  for(const taxi of ['J2','J8','J9'])intersection('J',taxi);
-  const [start,elbow]=apron.points;
-  inboundGate=node(start);
-  reversed[inboundGate]=[];
-  const lane=segments.find(e=>e.source.sourceId==='taxi/B');
-  // Only approach from the A10 side. The A11 end overlaps Terminal 1.
-  for(const i of [lane.a,...splits.get(lane).map(p=>p.i)]){
-   if(distance(nodes[i],nodes[lane.a])<distance(start,nodes[lane.a])){
-    reversed[inboundGate].push({to:i,cost:distance(nodes[i],start),source:lane.source});
-   }
-  }
-  tail.unshift({...elbow,name:apron.name,sourceId:apron.sourceId});
- }
  // JFK stand 9 has a second apron lead. Approach from the west along
  // its transverse lane so even the A380 can align before its CG stop.
  if(base.id==='jfk'){
@@ -143,7 +103,7 @@ export function buildRunwayGround(airport,base,departure,{holdMarginM=0}={}){
   pre.sourceId='way/1011116769';
  }
  // Consecutive T junctions on a long surveyed segment also connect
- // directly. Going via an endpoint would force a reversal (e.g. VHHH B).
+ // directly. Going via an endpoint would force a reversal.
  for(const [e,list] of splits){
   list.sort((a,b)=>a.t-b.t);
   for(let k=1;k<list.length;k++){
@@ -155,4 +115,20 @@ export function buildRunwayGround(airport,base,departure,{holdMarginM=0}={}){
  }
  const exits=arrivalPaths({airport,nodes,reversed,gate:inboundGate,clearance:clearanceFor(airport,stand,handoff),tail,Heap});
  return{...(process.env.PILOT_RUNWAY_DEBUG?{debug:{axis:[...axis].map(i=>nodes[i]),holds:[...holds].map(i=>({...nodes[i],out:outbound.costs[i],in:inbound.costs[i]})),gate:handoff}}:{}),departure:dep,arrival:exits.length?{schemaVersion:1,airportId:airport.id,runwayId:airport.runway.id,stand,exits,notes:'Bundled source taxiways; game holding/stand offsets. Target runway protected strip is not re-entered.'}:null,...(!dep?{unavailable:'暂无连通且具备足够剩余长度的起飞入口'}:{})};
+}
+
+const interpolate=(a,b,t)=>({...b,x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t});
+function roundTaxi(points){const ps=cleanRoute(points),out=[ps[0]];for(let i=1;i<ps.length-1;i++){const a=ps[i-1],b=ps[i],c=ps[i+1],u=distance(a,b),v=distance(b,c),cut=Math.min(28,u*.35,v*.35),start=interpolate(b,a,cut/u),end=interpolate(b,c,cut/v);out.push(start);for(let j=1;j<=8;j++){const t=j/8;out.push({...b,x:(1-t)**2*start.x+2*t*(1-t)*b.x+t*t*end.x,z:(1-t)**2*start.z+2*t*(1-t)*b.z+t*t*end.z});}}out.push(ps.at(-1));return out;}
+function alignEntry(dep,airport){const side=Math.sign(dep.hold.x),radius=airport.runway.width/2,raw=dep.entryPoints;let i=raw.findIndex(p=>side*p.x<=radius);if(i<1)throw Error('Missing pavement entry');const a=raw[i-1],b=raw[i],start=interpolate(a,b,(side*radius-a.x)/(b.x-a.x)),entry=raw.slice(0,i);entry.push(start);for(let j=1;j<=16;j++){const angle=j/16*Math.PI/2;entry.push({x:side*radius*(1-Math.sin(angle)),z:start.z-radius*(1-Math.cos(angle)),sourceId:'game-runway-lineup',kind:'game-lineup-alignment',name:airport.runway.id});}entry.push({...entry.at(-1),x:0,z:entry.at(-1).z-90});dep.entryPoints=entry;dep.lineup={...entry.at(-1),yaw:0,remainingRunwayM:airport.runway.length+entry.at(-1).z};dep.entryDistanceM=entry.slice(1).reduce((n,p,i)=>n+distance(p,entry[i]),0);}
+
+
+export function standSeed(base,ref=base.data.defaultStand){
+ const f=base.data.osm.features.find(f=>f.tags?.aeroway==='parking_position'&&f.tags.ref===ref);
+ const points=f.geometry.map(p=>base.project(...p));
+ if(f.stopIndex===points.length-1)points.reverse();
+ const stop=points[0],back=points.at(-1),axis=points.length>3?points[1]:back;
+ const yaw=Math.atan2(stop.x-axis.x,axis.z-stop.z);
+ if(Math.hypot(stop.x-back.x,stop.z-back.z)<45)throw Error('Short parking lead '+ref);
+ const stand={x:stop.x-Math.sin(yaw)*15,z:stop.z+Math.cos(yaw)*15,yaw,ref,...(axis!==back?{followLead:true}:{}),sourceId:f.id,maxSpanM:f.maxSpanM,isPublishedNosewheelStop:false};
+ return {stand,handoff:{...back,yaw,sourceId:f.id,name:'APRON '+ref},sources:base.data.sources};
 }

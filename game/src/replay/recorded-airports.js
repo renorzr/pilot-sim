@@ -1,0 +1,64 @@
+import entries from './recorded-airports.json' with {type:'json'};
+import {airportOf,airportBaseId,registerRecordedAirport,surveyedAirport} from '../airports/registry.js';
+import {recordedDepartures} from '../missions/ground.js';
+import {ARRIVAL_TAXI} from '../missions/taxi-in.js';
+import {hash} from '../airports/city-cached-assets.js';
+import {siteUrl} from '../urls.js';
+
+// The chart connector intersects the old hall. Use the recovered apron
+// axis and keep the same inbound strip as the frozen taxi graphs.
+function historicalLead(base){
+ const local=id=>base.data.osm.features.find(f=>f.id===id).geometry.map(p=>base.project(...p));
+ const nose=local('stand/N24').at(-1),[a,b]=local('taxi/B');
+ const elbow={x:nose.x,z:nose.z+145};
+ const join={x:a.x+(b.x-a.x)*(elbow.z-a.z)/(b.z-a.z),z:elbow.z};
+ return {geometry:[join,elbow,nose].map(p=>base.unproject(p.x,p.z)),width:45,name:'APRON N24',sourceId:base.arrivalLeadId};
+}
+const loading=new Map();
+async function download(path){
+ const response=await fetch(siteUrl(path));
+ if(!response.ok)throw Error('Recorded airport unavailable');
+ return response.arrayBuffer();
+}
+async function install(record,read){
+ const bytes=await read(record.path);
+ if(bytes.byteLength!==record.bytes||await hash(bytes)!==record.sha256)throw Error('Recorded airport checksum mismatch');
+ const {layout,dem,routes}=JSON.parse(new TextDecoder().decode(bytes));
+ const {id,airportId}=record,historicalLayout=airportId==='hongkong-2010-v1';
+ const grid=layout.revision===1?240:480;
+ const airport=surveyedAirport(layout,dem,{
+  id,recordedFrameId:id!==airportId?airportId:null,historicalLayout,
+  name:'香港赤鱲角国际机场'+(historicalLayout?' · 2010':''),english:'HONG KONG INTERNATIONAL'+(historicalLayout?' · 2010':''),
+  cityId:'hong-kong',city:'香港',shortName:historicalLayout?'香港 · 2010':'香港赤鱲角',
+  groundMaxSpanM:65,vectorClearanceMSL:5000,radioGroup:'hongkong',nightProfile:layout.region?'hongkong':null,
+  sceneryLayers:{terrain:true,airportBuildings:true,woodlands:false,publicRoadTraffic:false},
+  terrainConfig:{width:60000,depth:60000,columns:grid,rows:grid,waterLevel:historicalLayout?-6.7056:-8.2296},
+  ...(historicalLayout?{arrivalOffsetM:3.5,arrivalLeadId:'game-2010-apron-N24'}:{})
+ });
+ if(historicalLayout)airport.arrivalLead=historicalLead(airport);
+ registerRecordedAirport(airport);
+ for(const [frame,plan] of Object.entries(routes)){
+  recordedDepartures[frame]={...plan.departure,airportId:frame};
+  ARRIVAL_TAXI[frame]={...plan.arrival,airportId:frame};
+ }
+ return airport;
+}
+// Resolve the saved layout before interpreting any runway-relative channels.
+export function prepareRecordedAirport(value,read=download){
+ const layout=value?.airportLayout?.layoutId;
+ const record=entries.find(r=>layout?r.layoutId===layout:r.id===airportBaseId(value));
+ if(!record)return null;
+ if(!loading.has(record.id))loading.set(record.id,install(record,read).catch(error=>{loading.delete(record.id);throw error;}));
+ return loading.get(record.id).then(()=>airportOf(value));
+}
+
+// Imported recordings may contain several airports and multiple editions.
+// Complete all frame checks before sampling motion or planning camera cuts.
+export async function prepareRecording(recording,read){
+ for(const {base} of recording.segments){
+  if(!base?.airportLayout)continue;
+  await prepareRecordedAirport(base,read);
+  airportOf(base);
+ }
+ return recording;
+}

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
-import {archive,assets,checkGallery,current,recovery,validateImages} from './lib/hongkong-gallery.mjs';
+import {archive,assets,checkGallery,current,recovery,scenes,validateImages} from './lib/hongkong-gallery.mjs';
 
 const review=await readFile(new URL('../game/hongkong-review.html',import.meta.url),'utf8');
 for(const name of [current,archive]){
@@ -29,7 +29,9 @@ for(const item of baseline.images){
  assert(page.includes('src="'+item.file+'"')&&page.includes('href="'+item.file+'"'));
  if(item.layoutId){
   const match=live.images.find(i=>i.file===item.file);
-  assert.equal(match.layoutId,item.layoutId);
+  // The immutable reference predates the independent ordinary layout.
+  assert.equal(item.layoutId,'vhhh/modern-v3');
+  assert.equal(match.layoutId,scenes.find(scene=>scene.edition==='modern').layoutId);
   assert.deepEqual(match.camera,item.camera);
   assert(page.includes('src="../'+current+'/'+item.file+'"'));
  }

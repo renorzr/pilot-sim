@@ -1,14 +1,14 @@
 import {ShapeUtils,Vector2} from 'three';
-import {apronFrontage,serviceBay} from './hongkong-apron.js';
+import {apronFrontage,serviceBay} from './airport-apron.js';
 import {convexPart} from './convex-obstacle.js';
 
-export const HONGKONG_ARCHITECTURE_VERSION='hk-architecture/2.6.0';
+export const ARCHITECTURE_VERSION='airport-architecture/3.0.0';
 const faces=[[0,2,1],[3,4,5],[0,1,4,3],[1,2,5,4],[2,0,3,5]];
 const palette={
  curtain:[.075,.19,.245],spandrel:[.038,.092,.13],metal:[.29,.34,.36],
  skylight:[.15,.34,.41],panel:[.69,.74,.76],teal:[.025,.27,.32],amber:[1,.55,.035],
  asphalt:[.19,.22,.24],lining:[.025,.035,.04],roof:[.82,.85,.84],glass:[.24,.40,.46],concrete:[.65,.69,.68],frame:[.86,.88,.86],bridge:[.54,.64,.66]};
-export const hongkongMaterialColor=name=>palette[name]||palette.concrete;
+export const structureColor=name=>palette[name]||palette.concrete;
 function prism(name,ring,baseY,roofY,material='glass',extra={}){
  const v=[...ring.map(p=>[p.x,baseY,p.z]),...ring.map(p=>[p.x,roofY(p),p.z])];
  return convexPart(name,v,faces,material,{faceMaterials:['concrete','roof',material,material,material],...extra});
@@ -113,7 +113,7 @@ function roofParts(object,spec,airport,ground){
  for(const bay of frontage?.services||[])serviceBay(parts,object.id,bay,ground,box);
  return parts;
 }
-export function hongkongArchitecture(object,feature,airport,revision,ground){
+export function buildingParts(object,feature,airport,revision,ground){
  if(feature.tags?.building==='roof'&&airport.data.link?.canopies.includes(Number(feature.id.split('/')[1]))){
   const ring=object.points.slice(0,-1),base=object.baseY;
   const triangles=ShapeUtils.triangulateShape(ring.map(p=>new Vector2(p.x,p.z)),[]);
@@ -137,7 +137,7 @@ export function hongkongArchitecture(object,feature,airport,revision,ground){
   return parts;
  }
  const spec=feature.architecture;if(!spec)return null;
- if(!['hk-roof-v2','hk-tower-v2','hk-bridge-v2'].includes(spec.generator))throw Error('Unsupported Hong Kong building generator');
+ if(!['roof-v2','tower-v2','bridge-v2'].includes(spec.generator))throw Error('Unsupported City building generator');
  if(['wing-wave','barrel','port-wave'].includes(spec.profile))return roofParts(object,spec,airport,ground);
  if(spec.profile==='skybridge')return skyBridge(object,spec,airport,revision,ground);
  if(spec.profile==='tiered-tower'){
@@ -148,7 +148,7 @@ export function hongkongArchitecture(object,feature,airport,revision,ground){
   parts.push(box(object.id+'/cap',p.x,p.z,radius*2.2,radius*2.2,top-3,top,Math.PI/4,'roof'));
   return parts;
  }
- throw Error('Unsupported Hong Kong architectural profile '+spec.profile);
+ throw Error('Unsupported City architectural profile '+spec.profile);
 }
 // Extrude the actual concave plan, including bends and short side links.
 // Split vertically for the metal sill, window ribbon and roof fascia.
@@ -200,7 +200,7 @@ function skyBridge(object,spec,airport,revision,ground){
  return parts;
 }
 
-export function hongkongAirbridge(feature,airport,baseY,revision,ground){
+export function airbridgeParts(feature,airport,baseY,revision,ground){
  const {id,architecture:spec}=feature,points=feature.geometry.map(p=>airport.project(...p));
  const base=baseY+spec.baseAboveGroundM,top=base+spec.heightM,parts=[];
  if(revision.kind==='area'){

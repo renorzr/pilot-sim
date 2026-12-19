@@ -184,7 +184,7 @@ try{
     assert(report.taxiMetres>410&&report.segment.turn>.6&&report.final.ground.stage==='taxi');
    }
    assert(report.taxiMetres>=25&&!report.final.ground.skipped);
-   assert.equal(report.final.airportLayout.layoutId,'vhhh/modern-v3');
+   assert.equal(report.final.airportLayout.layoutId,'vhhh/modern-v4');
   }
   await b.screenshot(`${output}/${segment}-external.png`);
   console.log('External segment passed',report.segment);

@@ -1,3 +1,4 @@
+import {HONGKONG_2010,HONGKONG_2010_LEGACY,HONGKONG_LEGACY,HONGKONG_V2} from '../../ops/lib/recorded-airports.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createFlight,advanceFlight} from '../src/flight.js';
@@ -8,7 +9,7 @@ import {groundPilot} from './ground-pilot.mjs';
 import {groundTarget,departureOf} from '../src/missions/ground.js';
 import {arrivalGeometry} from '../src/missions/arrival-geometry.js';
 import {ARRIVAL_TAXI,initializeTaxiIn,selectArrivalExit,afterTaxiInPhysics} from '../src/missions/taxi-in.js';
-import {AIRPORTS,HONGKONG_2010,HONGKONG_2010_LEGACY,HONGKONG_LEGACY,HONGKONG_V2,airportOf,airportRunwayId,runwayOptions,runwayOf} from '../src/airports/registry.js';
+import {AIRPORTS,airportOf,airportRunwayId,runwayOptions,runwayOf} from '../src/airports/registry.js';
 import {AIRLINE_AIRCRAFT,airportSupportsAircraft} from '../src/missions/aircraft-selection.js';
 import {aircraftArrival} from '../src/missions/aircraft-ground.js';
 import {aircraftDefinition} from '../src/aircraft/registry.js';

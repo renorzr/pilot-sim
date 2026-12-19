@@ -53,18 +53,17 @@ export const shanghai=mapped(()=>import('../regions/shanghai-city.js').then(m=>m
 export const pudong={...shanghai,diagonalHold:true};
 // The packed terrain has one source frame per edition. Its buildings and
 // obstacle index are prepared directly in the selected runway's frame.
-export function hongkong(airport){
+export function surveyed(airport){
  const {layoutId,revision,manifestPath,manifestHash,semanticHash,defaultRunwayId}=airport.data;
- if(airport.runway.id!==defaultRunwayId)throw Error('Hong Kong source runway mismatch');
+ if(airport.runway.id!==defaultRunwayId)throw Error('City source runway mismatch');
  const {longitude,latitude}=airport.unproject(0,0);
  const frame=Object.freeze({threshold:Object.freeze([longitude,latitude]),heading:airport.runway.heading});
  const citySource=Object.freeze({
-  id:'hongkong:'+layoutId,sourceAirportId:airport.id,frame,layoutId,revision,manifestPath,manifestHash,semanticHash,
-  regionalDetail:layoutId==='vhhh/modern-v3',
-  prepare:async(options,owner)=>(await import('./hongkong-city-world.js')).prepareHongkongCity(options,owner),
+  id:airport.data.airportId+':'+layoutId,sourceAirportId:airport.id,frame,layoutId,revision,manifestPath,manifestHash,semanticHash,
+  regionalDetail:!!airport.data.region,
  });
- return mapped(()=>import('./mapped-city-world.js').then(m=>m.loadMappedCity),'hongkong',{
-  citySource,nightLights:citySource.regionalDetail?nightProfiles.hongkong:cityLights,fixedNight:citySource.regionalDetail,regionalWater:true,
+ return mapped(()=>import('./mapped-city-world.js').then(m=>m.loadMappedCity),'structures',{
+  citySource,nightLights:nightProfiles[airport.nightProfile]||cityLights,fixedNight:!!airport.nightProfile,regionalWater:true,
   runwaySegmentLength:citySource.regionalDetail?60:undefined,
   roads:'airport',water:'all',buildings:'all',parkingPositions:true,signAtlas:true,approachLength:900,
  });

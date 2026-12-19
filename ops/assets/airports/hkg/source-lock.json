@@ -1,0 +1,19 @@
+{
+  "airportId": "hongkong",
+  "layoutId": "vhhh/modern-v4",
+  "revision": 4,
+  "defaultRunwayId": "07R",
+  "defaultStand": "N24",
+  "resourceDir": "hongkong",
+  "inputs": {
+    "airfield": "bb0a257271995238851ba2e8da97f60386e26629430ed49fa6d8fbdf0f8cb4f1",
+    "structures": "4cb01a3f8a5a5dd2ec6e565c922def088f236598e7ee9a7613ff2492ecca2a02",
+    "movement": "08b989afce21f575cd7c5c47248f01546fea477dd2b48219187f8283f1618f46",
+    "coast": "004d2267723eb08c750513efadd70a32e51eeff1a5be16b0b710da319da4758d",
+    "stands": "5a4d9628443c52a85aa5911620bf312d64cfba6a13c7a190eab7ab3966116b8c",
+    "region": "287422ce156d049a642a2ec9bd5e6275064b0e75cbb5b50be9d79e422b212a25",
+    "surface": "41865d0e9b716755abecf4181f2875f3910c0e3814fd7030a08ba944cf377bab",
+    "sources": "511d845df61570ce23f74719af5961bb1054e0ecd7364fd41074bef2614a7833",
+    "link": "b0aa32635eb02960a79ccbbfe4aec083d9aee1edb5d22546e737789a6956a647"
+  }
+}

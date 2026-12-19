@@ -1,6 +1,6 @@
 import {arrivalApron} from './arrival-apron.js';
 import {airportLights} from './city-night-lighting.js';
-import {apronPaint} from './hongkong-apron.js';
+import {apronPaint} from './airport-apron.js';
 import * as airportModels from './airport-models.js';
 import {runwayExitSigns} from './runway-exit-signs.js';
 import {buildRunwayExitSigns} from './runway-exit-sign-world.js';
@@ -84,7 +84,7 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
   }
   if(collect)collect.push(...positions);else stripMesh(positions,material);
  };
- if(airport.data.layoutId==='vhhh/modern-v3'){
+ if(airport.data.structures?.frontages){
   const marks={joint:[],white:[],yellow:[]};
   apronPaint(terrainAirport,airport,(style,width,points)=>strip(points,width,null,
    style==='joint'?G.shoulder:G.paint,[],marks[style]));

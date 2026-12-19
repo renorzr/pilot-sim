@@ -1,3 +1,4 @@
+import '../../ops/lib/recorded-airports.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {advanceFlight,restoreCheckpoint,setDetent,toggleAutoThrust,toggleReverse} from '../src/flight.js';

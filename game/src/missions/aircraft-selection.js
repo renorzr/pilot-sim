@@ -16,10 +16,14 @@ export const AIRLINE_AIRCRAFT=Object.freeze([
 ]);
 export const aircraftSelectionAvailable=level=>level?.stage==='airline'&&['airline','takeoff','landing'].includes(level.kind);
 export const airlineAircraftPreset=source=>AIRLINE_AIRCRAFT.find(p=>p.model===aircraftDefinition(source).id);
-export function airportSupportsAircraft(airport,model){
+export function airportSupportsAircraft(airport,model,standRef){
  if(!AIRLINE_AIRCRAFT.some(p=>p.model===model))return false;
  const a=airportOf(airport),span=Math.max(...aircraftDefinition({model}).geometry.silhouette.map(p=>p[0]))-Math.min(...aircraftDefinition({model}).geometry.silhouette.map(p=>p[0]));
  if(a.groundMaxSpanM&&span>a.groundMaxSpanM)return false;
+ if(standRef){
+  const stand=a.data?.osm.features.find(f=>f.tags?.aeroway==='parking_position'&&f.tags.ref===standRef);
+  if(!stand||span>stand.maxSpanM)return false;
+ }
  const limits=aircraftDefinition(model).airportCompatibility;
  return !!a.data&&(!limits||a.runway.length>=limits.minimumRunwayLengthM&&a.runway.width>=limits.minimumRunwayWidthM);
 }

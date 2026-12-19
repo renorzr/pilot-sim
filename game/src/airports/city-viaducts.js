@@ -1,7 +1,7 @@
 // Road sections are convex solids in the canonical runway frame. Keep open
 // spans separate from their columns and never extrude a tunnel centreline.
 import {convexPart} from './convex-obstacle.js';
-import {box,architectureObstacle} from './hongkong-architecture.js';
+import {box,architectureObstacle} from './airport-architecture.js';
 
 const faces=[[0,3,2,1],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]];
 const length=(a,b)=>Math.hypot(b.x-a.x,b.z-a.z);
@@ -24,28 +24,14 @@ function portal(parts,id,p,q){
  // Recessed end of the modelled entrance, behind the open portal.
  parts.push(box(id+'/lining',p.x+6*dx,p.z+6*dz,1,13,p.y-.5,p.y+6,angle,'lining'));
 }
-function elevation([lon,lat],profile){
- if(lon<113.934){
-  if(lon<=profile[0][0])return profile[0][1];
-  for(let i=1;i<profile.length;i++){
-   const [x,h]=profile[i-1],[end,top]=profile[i];
-   if(lon<=end)return h+(top-h)*(lon-x)/(end-x);
-  }
-  return profile.at(-1)[1];
- }
- // A low approach viaduct crosses the channel between the two reclamations.
- if(lat<22.317&&lon>113.9437&&lon<113.9482)
-  return 6+Math.max(0,Math.min(1,(lon-113.9438)/.002,(113.94805-lon)/.0013))*7;
- return 6;
-}
 function roadParts(road,points){
- const parts=[],id='hzmb/'+road.id;
+ const parts=[],id=road.key;
  if(road.tunnel){
   portal(parts,id+'/south',points[0],points[1]);
   portal(parts,id+'/north',points.at(-1),points.at(-2));
   return parts;
  }
- const elevated=road.bridge&&points.some(p=>p.lon<113.949);
+ const elevated=road.elevated;
  let station=0,nextPier=38;
  for(let i=1;i<points.length;i++){
   const a=points[i-1],b=points[i],d=length(a,b);
@@ -59,9 +45,7 @@ function roadParts(road,points){
    const t=(nextPier-station)/d,x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t,top=a.y+(b.y-a.y)*t-2.5;
    parts.push(box(id+'/pier/'+nextPier,x,z,4,5,a.sea-1,top-1,angle,'concrete'),
               box(id+'/cap/'+nextPier,x,z,5,10,top-1.2,top,angle,'frame'));
-   // Stationing along the two oppositely digitized carriageways. Keep
-   // the Sha Lo Wan headland clear with one long span on each side.
-   const headland=road.id==='way/572611768'?5370:road.id==='way/704635448'?3610:Infinity;
+   const headland=road.headland??Infinity;
    if(nextPier===headland)nextPier+=180;
    else nextPier=nextPier<headland&&headland-nextPier<105?headland:nextPier+75;
   }
@@ -74,18 +58,10 @@ export function linkBuildings(airport){
  const link=airport.data.link;
  if(!link)return [];
  return link.roads.map(road=>{
-  let geometry=road.geometry;
-  const island=geometry.some(([lon])=>lon<113.85);
-  if(island){
-   // PBF stops at the boundary. Approach CAD island A from the east.
-   const [lon,lat]=link.islandA,north=geometry[0][0]>geometry.at(-1)[0];
-   geometry=[[lon+.00045,lat+(north ? .00006 : -.00006)],...(north?geometry.slice().reverse():geometry)];
-  }
-  if(road.tunnel&&geometry[0][1]>geometry.at(-1)[1])geometry=geometry.slice().reverse();
-  const sea=-airport.elevationM;
-  const points=geometry.map(p=>({...airport.project(...p),lon:p[0],sea,y:sea+elevation(p,link.profile)+.22}));
-  const parts=roadParts({...road,island},points);
-  const parent={id:'hzmb/'+road.id,name:'Hong Kong Link Road',kind:road.bridge?'bridge':'building',points,holes:[],angle:0,terminal:false,heightSource:'visual-estimate'};
+  const sea=-airport.elevationM,key=link.prefix+road.id;
+  const points=road.geometry.map(([lon,lat,h])=>({...airport.project(lon,lat),sea,y:sea+h}));
+  const parts=roadParts({...road,key},points);
+  const parent={id:key,name:link.name,kind:road.bridge?'bridge':'building',points,holes:[],angle:0,terminal:false,heightSource:'visual-estimate'};
   const obstacles=parts.map(p=>architectureObstacle(p,parent));
   const min=k=>Math.min(...obstacles.map(o=>o[k])),max=k=>Math.max(...obstacles.map(o=>o[k]));
   const minX=min('minX'),minZ=min('minZ'),maxX=max('maxX'),maxZ=max('maxZ'),baseY=min('baseY'),topY=max('topY');

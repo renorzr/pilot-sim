@@ -42,12 +42,12 @@ export function aircraftArrival(base,source){return cached(arrivals,base,source,
  // On the 2010 N24 lead the Code E right wing overlaps the east hall.
  // Move the parking line 3.5 m west within the 45 m apron strip, tapering
  // the offset before the turn from B. Keep the old departure/replay pack.
- const west=base.airportId?.startsWith('hongkong-2010')?3.5:0;
+ const west=airportOf(base.airportId).arrivalOffsetM||0;
  const align=p=>({...p,x:p.x-west*Math.cos(base.stand.yaw),z:p.z-west*Math.sin(base.stand.yaw)});
  const stand=back(west?align(base.stand):base.stand,extra);
  const offset=aircraftDefinition(source).airportCompatibility?.groundClearanceOffsets?.[airportBaseId(base.airportId)]??0;
  const exits=base.exits.map(exit=>{
-  const lead=west?exit.points.map(p=>p.sourceId==='game-2010-apron-N24'?align(p):p):exit.points;
+  const lead=west?exit.points.map(p=>p.sourceId===airportOf(base.airportId).arrivalLeadId?align(p):p):exit.points;
   const points=clearancePath(replace(lead,base.stand,stand),base.airportId,offset);
   return {...exit,points};
  });

@@ -1,5 +1,6 @@
 import {clipToFrame,blendFineEdge,terrainMaterial} from '../terrain/region-world.js';
 import {regionTerrain} from '../terrain/region-terrain.js';
+import {apronTransfer} from './ground-profiles.js';
 import {arrivalApron} from './arrival-apron.js';
 import {airportLights} from './city-night-lighting.js';
 import {apronPaint} from './airport-apron.js';
@@ -8,11 +9,11 @@ import {runwayExitSigns} from './runway-exit-signs.js';
 import {buildRunwayExitSigns} from './runway-exit-sign-world.js';
 import {createMountainPatchGeometry,cutMountainPatchHole} from '../terrain/mountain-surface.js';
 import {configureMountainMaterial} from '../terrain/mountain-material.js';
-import {airportOf} from './registry.js';
+import {terrainSource} from './registry.js';
 import {sceneryFrame} from '../regions/scenery-frame.js';
 import {buildRegionalWater} from '../regions/water-world.js';
 import {isSeaLevelWater} from './water-surfaces.js';
-import {buildKansaiApproachLights} from './kansai-approach-lights.js';
+import {approachFacilities} from './obstacle-providers.js';
 import * as THREE from 'three';
 import {GROUND_LAYERS as G,surfaceDepth,groundPaint,orderGroundPaint} from './ground-layers.js';
 import {runwayFootprints,clipGroundTriangle}from './ground-footprints.js';
@@ -28,7 +29,7 @@ import {createMountainColoring} from '../terrain/mountain-color.js';
 export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,departurePlan=departure,textureLoader,terrainSun}){
  const {scenery}=airport;
  const group=new THREE.Group();group.name=airport.ident;scene.add(group);
- const height=(x,z)=>terrainHeight(x,z,airport.id),terrainAirport=airportOf(airport.terrainFrameId||airport.id),config=terrainConfig(terrainAirport.id),project=airport.project||projectDaxing,terrainFrame=sceneryFrame(terrainAirport,airport);
+ const height=(x,z)=>terrainHeight(x,z,airport.id),terrainAirport=terrainSource(airport),config=terrainConfig(terrainAirport.id),project=airport.project||projectDaxing,terrainFrame=sceneryFrame(terrainAirport,airport);
  const geometry=new THREE.PlaneGeometry(config.width,config.depth,config.columns,config.rows);geometry.rotateX(-Math.PI/2);
  const vertices=geometry.attributes.position,color=new THREE.Color();
  const mountainColor=airport.mountainous?createMountainColoring(terrainAirport.runway.heading):null,cellX=config.width/config.columns,cellZ=config.depth/config.rows;
@@ -59,12 +60,14 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
  }
  const region=regionTerrain(airport);
  blendFineEdge(geometry,region);
+ const patch=terrainAirport.scenery.mountainPatch;
+ if(patch)cutMountainPatchHole(geometry,patch);
  paintGeometry(geometry);
  const material=new THREE.MeshStandardMaterial({map:airport.mountainous?null:grass,vertexColors:true,roughness:1,...surfaceDepth(-4)});
- if(scenery.mountainPatch){cutMountainPatchHole(geometry);configureMountainMaterial(material,{airport,textureLoader,sun:terrainSun});}
+ if(patch){configureMountainMaterial(material,{airport,textureLoader,sun:terrainSun});}
  const terrain=new THREE.Mesh(geometry,material);terrain.name='shared-DEM-terrain';terrain.onBeforeRender=()=>material.userData.updateMountainSun?.();group.add(terrain);
- if(scenery.mountainPatch){
-  const detail=createMountainPatchGeometry(THREE);blendFineEdge(detail,region);paintGeometry(detail);const mesh=new THREE.Mesh(detail,material);mesh.name='Sichuan-shared-250m-terrain';mesh.onBeforeRender=()=>material.userData.updateMountainSun?.();mesh.receiveShadow=true;terrain.add(mesh);
+ if(patch){
+  const detail=createMountainPatchGeometry(THREE,patch);blendFineEdge(detail,region);paintGeometry(detail);const mesh=new THREE.Mesh(detail,material);mesh.name='shared-'+patch.stepM+'m-terrain';mesh.onBeforeRender=()=>material.userData.updateMountainSun?.();mesh.receiveShadow=true;terrain.add(mesh);
  }
  const layer=surfaceDepth;
  const pavement=mat('#5e6464',{map:asphalt,...layer(4)}),taxi=mat('#777c78',layer(3)),road=mat('#838680',layer(2)),minorRoad=mat('#9d9b8e',layer(2)),water=mat(scenery.waterColor??'#728e8c',{roughness:.3,metalness:.12,...layer(1)});
@@ -73,8 +76,8 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
  const reservedRunways=runwayFootprints(airport);
  if(region)terrainMaterial(material,water,airport.mountainous?'mountain':true);
  if(region)clipToFrame(water,region,config.width,config.depth,true);
- const regionalWater=airport.region||scenery.regionalWater;
- if(regionalWater)buildRegionalWater({root:group,airport,material:water,surfaceOffset:.15});
+ const regionalWater=terrainAirport.coastal&&scenery.water!=='none';
+ if(regionalWater)buildRegionalWater({root:group,airport,source:terrainAirport,waterLevel:terrainConfig(airport).waterLevel,material:water,surfaceOffset:.15});
  function stripMesh(positions,material,name='source-ground-strip'){
   if(!positions.length)return;
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.computeVertexNormals();const mesh=new THREE.Mesh(g,material);mesh.name=name;group.add(mesh);
@@ -98,15 +101,17 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
   stripMesh(marks.white,white,'service-bays');
   stripMesh(marks.yellow,yellow,'service-hatching');
  }
- const polygon=(points,material,offset=.1,holes=[],flatY=null)=>{
+ const polygon=(points,material,offset=.1,holes=[])=>{
   const open=ring=>ring.length>1&&Math.hypot(ring[0].x-ring.at(-1).x,ring[0].z-ring.at(-1).z)<.01?ring.slice(0,-1):ring;
   points=open(points);holes=holes.map(open).filter(r=>r.length>=3);
   if(points.length<3)return;
   const contour=points.map(p=>new THREE.Vector2(p.x,-p.z)),indices=THREE.ShapeUtils.triangulateShape(contour,holes.map(r=>r.map(p=>new THREE.Vector2(p.x,-p.z)))),allPoints=[...points,...holes.flat()],positions=[];
-  for(const triangle of indices)for(const j of triangle){const p=allPoints[j];positions.push(p.x,(flatY??height(p.x,p.z))+offset,p.z);}
+  for(const triangle of indices)for(const j of triangle){const p=allPoints[j];positions.push(p.x,height(p.x,p.z)+offset,p.z);}
   if(!positions.length)return;
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.computeVertexNormals();const mesh=new THREE.Mesh(g,material);if(flatY!==null)mesh.name='sea-surface';group.add(mesh);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.computeVertexNormals();const mesh=new THREE.Mesh(g,material);group.add(mesh);
  };
+ const transfer=apronTransfer(airport,departurePlan?.stand,departurePlan?.handoff);
+ if(transfer)strip(transfer.points,transfer.width,taxi,G.taxi);
  const inbound=arrivalApron(airport);
  if(inbound){
   strip(inbound.points,inbound.width,taxi,G.taxi);
@@ -116,7 +121,7 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
  // legacy strips beyond that footprint without overlapping streamed pavement.
  const roadReservations=[...reservedRunways,[{x:-30000,z:-30000},{x:30000,z:-30000},{x:30000,z:30000},{x:-30000,z:30000}]];
  for(const feature of features){
-  if(regionalWater&&isSeaLevelWater(feature))continue;
+  if(isSeaLevelWater(feature))continue;
   const tags=feature.tags||{},coordinates=feature.geometry;if(!Array.isArray(coordinates)||coordinates.length<2)continue;
   const points=local(coordinates);
   if(scenery.parkingPositions&&tags.aeroway==='parking_position')strip(points,.35,yellow,G.paint);
@@ -124,7 +129,7 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
   else if(tags.aeroway==='taxilane')strip(points,.35,yellow,G.paint);
   else if(tags.highway){if(scenery.roads==='city')continue;const major=['motorway','trunk','primary'].includes(tags.highway),width=Number(tags.width)||(['motorway','trunk'].includes(tags.highway)?22:major?14:['secondary','tertiary'].includes(tags.highway)?9:5);strip(points,width,major?road:minorRoad,G.road,roadReservations);}
   else if(tags.waterway){if(scenery.water==='all')strip(points,Number(tags.width)||(['river','canal'].includes(tags.waterway)?24:7),water,.13);}
-  else if(tags.natural==='water'||tags.water||tags.landuse==='reservoir'){if(scenery.water==='all'||(scenery.water==='sea'&&tags.water==='sea'))polygon(points,water,.15,(feature.holes||[]).map(local),tags.water==='sea'?-airport.elevationM:null);}
+  else if(tags.natural==='water'||tags.water||tags.landuse==='reservoir'){if(scenery.water==='all')polygon(points,water,.15,(feature.holes||[]).map(local));}
  }
  const runwayPaint=[];
  for(const marking of runwayTaxiMarkings(airport,departurePlan,ARRIVAL_TAXI[airport.id]))strip(marking.points,TAXI_PAINT.width,yellow,G.paint,[],runwayPaint);
@@ -173,7 +178,7 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
  }
  // Only the selected runway is operational; other source runways are scenery.
  for(let x=-airport.runway.width/2+4;x<=airport.runway.width/2-4;x+=4.3){lamp(x,3,lightGreen);lamp(x,-airport.runway.length,lightRed);}
- const approachLighting=buildKansaiApproachLights({THREE,group,airport,lamp,lightMaterial:lightWhite});
+ const approachLighting=approachFacilities[scenery.approachFacility]?.build({THREE,group,airport,lamp,lightMaterial:lightWhite});
  if(!approachLighting)for(let z=60;z<=(scenery.approachLength??720);z+=60)for(const x of[-4,0,4])lamp(x,z,lightWhite,1.4);
  // Synthetic game holding markings; the route itself follows source taxiways.
  const hold=departurePlan?.hold??{x:airport.runway.width/2+50,z:200};

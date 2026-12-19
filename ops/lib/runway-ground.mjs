@@ -1,3 +1,4 @@
+import {standProfile} from '../../game/src/airports/ground-profiles.js';
 // Routes follow bundled taxiways with estimated runway and apron connections.
 import {clearanceFor} from './arrival-clearance.mjs';
 import {arrivalPaths} from './arrival-path.mjs';
@@ -83,24 +84,23 @@ export function buildRunwayGround(airport,base,departure,{holdMarginM=0}={}){
   alignEntry(dep,airport);
  }
  const lead=stand.sourceLeadInId||stand.sourceId;
- const setback=base.id==='jfk'?40:36;
+ const {setback=36,transverse,followLead}=standProfile(base,stand);
  const pre={x:stand.x-Math.sin(stand.yaw)*setback,z:stand.z+Math.cos(stand.yaw)*setback,name:stand.ref,sourceId:lead};
  const tail=[pre,stand];
- if(stand.followLead||['pudong','shuangliu'].includes(base.id)){
+ if(stand.followLead||followLead){
   const feature=base.data.osm.features.find(f=>f.id===lead);
   const line=feature.geometry.map(p=>({...airport.project(...p),name:stand.ref,sourceId:lead}));
   if(distance(line.at(-1),handoff)<distance(line[0],handoff))line.reverse();
   tail.unshift(...line.filter(p=>distance(p,handoff)>3&&(stand.x-p.x)*Math.sin(stand.yaw)-(stand.z-p.z)*Math.cos(stand.yaw)>setback+2));
  }
  let inboundGate=nearest.d<3?join:gate;
- // JFK stand 9 has a second apron lead. Approach from the west along
- // its transverse lane so even the A380 can align before its CG stop.
- if(base.id==='jfk'){
-  const lane=segments.find(e=>e.source.sourceId==='way/632238144'&&distance(nodes[e.a],nodes[e.b])>100);
-  const a=nodes[lane.a],b=nodes[lane.b],t=60/distance(a,b);
+ if(transverse){
+  const {lane:id,minLength,along,lead}=transverse;
+  const lane=segments.find(e=>e.source.sourceId===id&&distance(nodes[e.a],nodes[e.b])>minLength);
+  const a=nodes[lane.a],b=nodes[lane.b],t=along/distance(a,b);
   inboundGate=node({x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t});
-  reversed[inboundGate]=reversed[lane.a].filter(e=>e.source===lane.source&&e.cost>60).map(e=>({...e,cost:e.cost-60}));
-  pre.sourceId='way/1011116769';
+  reversed[inboundGate]=reversed[lane.a].filter(e=>e.source===lane.source&&e.cost>along).map(e=>({...e,cost:e.cost-along}));
+  pre.sourceId=lead;
  }
  // Consecutive T junctions on a long surveyed segment also connect
  // directly. Going via an endpoint would force a reversal.

@@ -1,4 +1,4 @@
-import {airportBaseId,seaAt} from './registry.js';
+import {seaAt} from './registry.js';
 import {terrainHeight} from '../terrain/heightfield.js';
 
 // Kansai has offshore approach-light maintenance bridges. The existing 720 m
@@ -7,7 +7,7 @@ import {terrainHeight} from '../terrain/heightfield.js';
 // masts/arms remain frangible decoration, like the other airfield light units.
 const layouts=new WeakMap();
 export function kansaiApproachLights(airport){
- if(airportBaseId(airport)!=='kansai')return null;
+ if(!airport.scenery?.approachFacility)return null;
  if(layouts.has(airport))return layouts.get(airport);
  const seaY=-airport.elevationM+.15,pieces=[],lamps=[],stations=[];
  const ground=(x,z)=>terrainHeight(x,z,airport.id);

@@ -11,7 +11,7 @@ const random=(seed,salt)=>woodlandHash(seed+':'+salt)/4294967296;
 const bounds=points=>({minX:Math.min(...points.map(p=>p.x)),maxX:Math.max(...points.map(p=>p.x)),minZ:Math.min(...points.map(p=>p.z)),maxZ:Math.max(...points.map(p=>p.z))});
 export const isWoodland=f=>f.tags?.natural==='wood'||f.tags?.landuse==='forest'||Number.isFinite(f.treeCoverageEstimate)&&f.treeCoverageEstimate>0&&f.treeCoverageEstimate<=1;
 function ring(points,project){return(points||[]).filter(p=>p.length===2&&p.every(Number.isFinite)).map(p=>project(...p));}
-export function woodlandSourceKey(airport,extra=[]){return woodlandHash(JSON.stringify([WOODLAND_SCHEMA,WOODLAND_CELL,WOODLAND_TILE,WOODLAND_DISTRICT,airport.id,airport.elevationM,airport.data.runways,airport.data.dem,airport.data.osm.features,extra,...(airport.region?[airport.region.revision,sceneryExtent(airport),airport.grading,airport.regionGrading||null]:[])])).toString(16);}
+export function woodlandSourceKey(airport,extra=[]){return woodlandHash(JSON.stringify([WOODLAND_SCHEMA,WOODLAND_CELL,WOODLAND_TILE,WOODLAND_DISTRICT,...(airport.scenery?.treeBaseM==null?[]:[airport.scenery.treeBaseM]),airport.id,airport.elevationM,airport.data.runways,airport.data.dem,airport.data.osm.features,extra,...(airport.region?[airport.region.revision,sceneryExtent(airport),airport.grading,airport.regionGrading||null]:[])])).toString(16);}
 
 export function woodlandMasks(airport,extra=[]){
  const woods=[],cells=new Map(),project=airport.project,extent=sceneryExtent(airport),features=[...airport.data.osm.features,...extra];
@@ -73,7 +73,7 @@ export function* generateWoodlandSteps({airport,denseData=null,extraFeatures=[],
    if(!w.contains(x,z)||w.coverage<1&&random(seed,7)>w.coverage)continue;
    if(excluded(x,z)||buildingAt(x,z)){excludedCount++;continue;}
    const y=heightAt(x,z);if(!Number.isFinite(y))continue;
-   const height=Math.max(5,Math.min(26,Number.parseFloat(w.tags.height)|| (airport.id==='changi'?14:11)+random(seed,2)*6)),width=21+random(seed,3)*3,yaw=random(seed,4)*Math.PI*2;
+   const height=Math.max(5,Math.min(26,Number.parseFloat(w.tags.height)|| (airport.scenery?.treeBaseM??11)+random(seed,2)*6)),width=21+random(seed,3)*3,yaw=random(seed,4)*Math.PI*2;
    const co=Math.cos(yaw),si=Math.sin(yaw);
    if(TREE_ROOTS.some(([a,b])=>{const dx=(a*co-b*si)*width,dz=(a*si+b*co)*width;return !w.contains(x+dx,z+dz)||excluded(x+dx,z+dz);})){excludedCount++;continue;}
    const slopeX=(heightAt(x+8,z)-heightAt(x-8,z))/16,slopeZ=(heightAt(x,z+8)-heightAt(x,z-8))/16;

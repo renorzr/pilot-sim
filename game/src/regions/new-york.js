@@ -3,7 +3,7 @@ import bridge from './new-york-bridges.json' with {type:'json'};
 // Scene/mission IDs retain their own contacts, seasons and height datums.
 export const NEW_YORK_REGION=Object.freeze({
  id:'new-york',revision:3,extent:40000,sourceAirportId:'jfk',
- roadStructuresRevision:bridge.fingerprint,
+ roadStructures:bridge,roadStructuresRevision:bridge.fingerprint,
  frame:{threshold:[-73.764702,40.6488],heading:210.6104709446215},
  buildingManifestPath:'assets/cities/jfk/buildings-v1.json',
  imageryManifestPath:'assets/cities/new-york/imagery-v1.json',

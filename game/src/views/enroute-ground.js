@@ -129,6 +129,7 @@ export function createEnrouteGround(scene,airport,water,onChange=()=>{},request)
     const geo=terrainGeo(state,state.x,state.z),point=airport.project(geo.longitude,geo.latitude);
     x=state.x-point.x;z=state.z-point.z;
    }
+   // Cull in the shared source frame and draw in the selected runway frame.
    p=region.point(position.x-x,position.z-z);
    root.matrix.fromArray(toLocal.elements);
    root.matrix.elements[12]+=x;root.matrix.elements[14]+=z;

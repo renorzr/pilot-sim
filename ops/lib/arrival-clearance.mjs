@@ -1,3 +1,4 @@
+import {apronTransfer} from '../../game/src/airports/ground-profiles.js';
 import {arrivalGeometry} from '../../game/src/missions/arrival-geometry.js';
 import {arrivalApron} from '../../game/src/airports/arrival-apron.js';
 import {createPolygonMask} from '../../game/src/airports/polygon-mask.js';
@@ -6,7 +7,7 @@ import {aircraftContacts} from '../../game/src/aircraft/contact-anchors.js';
 import {aircraftArrival} from '../../game/src/missions/aircraft-ground.js';
 import {AIRLINE_AIRCRAFT,airportSupportsAircraft} from '../../game/src/missions/aircraft-selection.js';
 
-export function pavement(airport,handoff){
+export function pavement(airport,handoff,stand={ref:airport.groundProfile?.defaultStand}){
  const grid=new Map(),aprons=[];
  const key=(i,j)=>i*65536+j,cell=x=>Math.floor(x/50);
  function strip(a,b,r){
@@ -28,12 +29,8 @@ export function pavement(airport,handoff){
   if(type==='apron'){aprons.push({outer:ps,holes:f.holes?.map(local)});continue;}
   for(let i=1;i<ps.length;i++)strip(ps[i-1],ps[i],(Number(f.tags.width)||23)/2);
  }
- // LAX's stand 86B lead ends 27 m short of the C6 pushback
- // handoff. The curated apron transfer covers this gap in both directions.
- if(airport.id.split('@')[0]==='lax'){
-  const lead=airport.data.osm.features.find(f=>f.id==='way/1096142912');
-  strip(handoff,airport.project(...lead.geometry[0]),11.5);
- }
+ const transfer=apronTransfer(airport,stand,handoff);
+ if(transfer)strip(...transfer.points,transfer.width/2);
  const inbound=arrivalApron(airport);
  if(inbound)for(let i=1;i<inbound.points.length;i++)strip(inbound.points[i-1],inbound.points[i],inbound.width/2);
  const apron=createPolygonMask(aprons);
@@ -85,7 +82,7 @@ export function* poses(points){
 // Validate the exact derived geometry, including the model's gate setback
 // and any lateral offsets, before admitting an exit to the runtime pack.
 export function clearanceFor(airport,stand,handoff){
- const surface=pavement(airport,handoff);
+ const surface=pavement(airport,handoff,stand);
  const checks=AIRLINE_AIRCRAFT.filter(({model})=>airportSupportsAircraft(airport.id,model,stand.maxSpanM?stand.ref:undefined))
   .map(({model})=>({model,off:wheelCheck(surface,model)}));
  return exit=>{

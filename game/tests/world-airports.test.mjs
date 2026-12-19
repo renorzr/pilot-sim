@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {stat}from 'node:fs/promises';
 import * as THREE from 'three';
-import {AIRPORTS,airportOf,seaAt}from '../src/airports/registry.js';
+import {AIRPORTS,airportOf,seaAt,runwayOptions,airportRunwayId}from '../src/airports/registry.js';
 import {createFlight,advanceFlight,beginGoAround,FT}from '../src/flight.js';
 import {AIRLINE_ROUTES,AIRPORT_MISSIONS,LEVELS}from '../src/missions/catalog.js';
 import {groundActive,departureOf,skipTaxi}from '../src/missions/ground.js';
@@ -50,7 +50,8 @@ for(const[id,probes]of Object.entries({
  'hongkong-2010-v1':[[113.897,22.327,true],[113.943,22.313,true],[113.92,22.252,false]],
  kansai:[[135.244,34.4273,false],[135.222,34.440,false],[135.3273,34.4056,false],[135.18,34.425,true],[135.10,34.34,true]],
  jfk:[[-73.7781,40.6413,false],[-73.841,40.615,true],[-73.70,40.70,false],[-73.75,40.50,true],[-73.9857,40.7484,false]],
- lax:[[-118.3975,33.9404,false],[-118.4039,33.944,false],[-118.5,33.94,true],[-118.4,33.8,false],[-118.35,33.99,false],[-118.5,34.015,false],[-118.5,34.0,true]]
+ ...Object.fromEntries(runwayOptions('lax').map(({id})=>[airportRunwayId('lax',id),[
+  [-118.430,33.915,true],[-118.4295,33.915,true],[-118.429,33.915,false],[-118.3975,33.9404,false],[-118.4039,33.944,false],[-118.5,33.94,true],[-118.4,33.8,false],[-118.35,33.99,false],[-118.5,34.015,false],[-118.5,34.0,true]]]))
 }))test(`${id} rendered sea holes match coastal classification and physical water level`,async()=>{
  const{buildRealAirportWorld}=await import('../src/airports/real-airport-world.js'),a=airportOf(id),prior=globalThis.document;
  globalThis.document=canvasDocument();const scene=new THREE.Scene();try{

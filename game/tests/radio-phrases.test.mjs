@@ -122,3 +122,27 @@ test('Cloudline releases keep complete callsigns and identical dry and fallback 
   }
  }
 });
+
+test('default and alternate end profiles queue matching bilingual approach captions, recordings and prefetch',async()=>{
+ const {AIRPORTS,runwayOptions}=await import('../src/airports/registry.js');
+ const {queueRadio}=await import('../src/comms/radio.js');
+ const {radioPhrasePrefetch}=await import('../src/comms/phrases.js');
+ const {radioLineText}=await import('../src/i18n/index.js');
+ const {AIRPORT_RADIO}=await import('../src/comms/radio-packs.js');
+ const {scripts}=await import('../src/comms/runway-radio.js');
+ for(const base of AIRPORTS)for(const {id} of runwayOptions(base))for(const lang of ['zh','en']){
+  const s=createFlight(null,{levelId:base.id+'-landing',runwayId:id});
+  s.radio.language=lang;
+  const warm=new Set(radioPhrasePrefetch(s).map(p=>p.key));
+  const label=id.replace(/^(\d)([LRC]?)$/,'0$1$2');
+  const pack=id===base.runway.id&&AIRPORT_RADIO[base.id]||scripts[label];
+  assert(queueRadio(s,'approach'),s.airportId);
+  const lines=s.radio.pending.filter(l=>l.event==='approach');
+  assert.equal(lines.length,pack[lang].approach.length);
+  lines.forEach((line,i)=>{
+   const plan=radioPhrasePlan(line.clip,lang,line.speakerVoice);
+   assert(plan&&warm.has(plan.key),line.clip);
+   assert.equal(radioLineText(line,lang),pack[lang].approach[i][1],line.clip);
+  });
+ }
+});

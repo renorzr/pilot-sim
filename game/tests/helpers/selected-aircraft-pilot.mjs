@@ -1,4 +1,4 @@
-import{advanceFlight,setDetent,stepFlaps,radioAltitude,KT}from'../../src/flight.js';
+import{advanceFlight,setDetent,toggleGear,stepFlaps,radioAltitude,KT}from'../../src/flight.js';
 import{aircraftDefinition}from'../../src/aircraft/registry.js';
 import{pilotInput}from'../pilot.mjs';import{groundPilot}from'../ground-pilot.mjs';import{a380PilotInput}from'./a380-pilot.mjs';
 // Observational control driver. Flight motion and successful assessments are
@@ -12,6 +12,9 @@ export function selectedAircraftPilot(s,{skip=true,taxiSkip=true}={}){
   if(radioAltitude(s)>500&&s.flaps>0&&Math.abs(s.flapPosition-s.flaps)<.05)stepFlaps(s,-1);
  }
  if(d.id==='a380'&&s.mission.kind!=='airline')return a380PilotInput(s);
+ // The heavier route preset needs more deceleration distance to sustain
+ // stable airspeed before the 1,000 ft gate. Use the normal gear control.
+ if(d.id==='a380'&&s.mode==='landing'&&s.airborne&&!s.goAround&&!s.gear&&s.z<12500)toggleGear(s);
  return pilotInput(s,{skip});
 }
 export function flySelectedAircraft(s,{max=2400,onStep=()=>{},...options}={}){for(let i=0;i<max*50&&!s.result;i++){advanceFlight(s,selectedAircraftPilot(s,options),.02);onStep(s);}return s;}

@@ -36,3 +36,16 @@ test('regional corridor imagery covers the complete escape route and has a verif
  for(const[lon,lat]of[[102.90,30.65],[103.12,30.65],[103.4,30.65],[103.68699646,30.64830017],[103.95,30.57]]){const[s,w,n,e]=meta.bounds;assert(lon>w&&lon<e&&lat>s&&lat<n);}
  assert(meta.path.startsWith('assets/cities/shuangliu/'));assert(meta.bounds[3]-meta.bounds[1]>2);
 });
+
+test('the source patch boundary rotates with the selected runway frame',async()=>{
+ const {airportOf,airportRunwayId,runwayOptions}=await import('../src/airports/registry.js');
+ const base=airportOf('shuangliu');
+ for(const {id} of runwayOptions(base)){
+  const airport=airportOf(airportRunwayId(base,id));
+  for(const [x,z,expected] of [[-102345,4567,true],[-32000,-553,true],[0,0,false]]){
+   const geo=base.unproject(x,z),point=airport.project(geo.longitude,geo.latitude);
+   assert.equal(inMountainPatch(point.x,point.z,airport.id),expected,airport.id);
+   if(expected)assert(Math.abs(terrainHeight(point.x,point.z,airport)-mountainSurfaceHeight(x,z))<.001);
+  }
+ }
+});

@@ -1,11 +1,12 @@
 import * as THREE from 'three';
-import imagery from '../airports/data/sichuan-ground-v1.json' with {type:'json'};
+import {terrainSource} from '../airports/registry.js';
+import {sceneryFrame} from '../regions/scenery-frame.js';
 import {siteUrl} from '../urls.js';
 import {createMountainHeightTexture} from './mountain-height-texture.js';
 
 // Authored sub-grid rock/snow relief is visual only. Large landforms, rendering
 // vertices, collision and terrain awareness share mountain-surface.js.
-const functions=`
+const functions=imagery=>`
 varying vec3 vMountainPosition;
 varying vec3 vMountainNormal;
 uniform sampler2D mountainGround;
@@ -15,7 +16,9 @@ uniform float mountainElevation;
 uniform float mountainGroundReady;
 uniform sampler2D mountainHeights;
 uniform vec3 mountainSun;
-float mtHeightAt(vec2 p){vec4 c=texture2D(mountainHeights,clamp((p+vec2(160000.0,130000.0))/vec2(320000.0,260000.0),0.0,1.0));return (c.r*65280.0+c.g*255.0)*.25-2000.0;}
+uniform vec2 sourceExtent;
+uniform mat4 sourceFrame;
+float mtHeightAt(vec2 p){vec4 c=texture2D(mountainHeights,clamp((sourceFrame*vec4(p.x,0.,p.y,1.)).xz/sourceExtent+0.5,0.0,1.0));return (c.r*65280.0+c.g*255.0)*.25-2000.0;}
 float mtSunVisibility(){
  vec2 p=vMountainPosition.xz,dir=normalize(mountainSun.xz);float rise=mountainSun.y/max(.01,length(mountainSun.xz)),visible=1.0,d=400.0;
  for(int i=0;i<7;i++){float gap=vMountainPosition.y+d*rise-mtHeightAt(p+dir*d);visible=min(visible,smoothstep(-25.0,100.0,gap));d*=1.85;}
@@ -51,8 +54,11 @@ float mtRelief(){return mountainSurfaceRelief;}
 export function configureMountainMaterial(material,{airport,textureLoader,sun}={}){
  const a=airport.unproject(0,0),east=6378137*Math.PI/180*Math.cos(a.latitude*Math.PI/180),north=6378137*Math.PI/180,angle=airport.runway.heading*Math.PI/180;
  const placeholder=new THREE.DataTexture(new Uint8Array([130,131,114,255]),1,1);placeholder.needsUpdate=true;placeholder.colorSpace=THREE.SRGBColorSpace;
+ const source=terrainSource(airport),imagery=source.scenery.mountainImagery;
  const uniforms={mountainGround:{value:placeholder},mountainGroundReady:{value:0},mountainElevation:{value:airport.elevationM},mountainGeo:{value:new THREE.Vector4(a.longitude,a.latitude,imagery.bounds[1],imagery.bounds[3]-imagery.bounds[1])},mountainProjection:{value:new THREE.Vector4(Math.cos(angle)/east,-Math.sin(angle)/east,-Math.sin(angle)/north,-Math.cos(angle)/north)}};
- const heights=createMountainHeightTexture();uniforms.mountainHeights={value:heights};uniforms.mountainSun={value:new THREE.Vector3(-5000,3500,5000).normalize()};
+ uniforms.sourceFrame={value:new THREE.Matrix4().fromArray(sceneryFrame(airport,source).elements)};
+ uniforms.sourceExtent={value:new THREE.Vector2(source.terrainConfig.width,source.terrainConfig.depth)};
+ const heights=createMountainHeightTexture(source);uniforms.mountainHeights={value:heights};uniforms.mountainSun={value:new THREE.Vector3(-5000,3500,5000).normalize()};
  material.userData.updateMountainSun=()=>{if(sun)uniforms.mountainSun.value.copy(sun.position).sub(sun.target.position).normalize();};
  let texture,disposed=false;
  if(textureLoader){texture=textureLoader.load(siteUrl(imagery.path)+'?v='+imagery.sha256.slice(0,16),()=>{if(disposed)return;uniforms.mountainGround.value=texture;uniforms.mountainGroundReady.value=1;});texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=4;}
@@ -61,7 +67,7 @@ export function configureMountainMaterial(material,{airport,textureLoader,sun}={
   Object.assign(shader.uniforms,uniforms);
   shader.vertexShader='varying vec3 vMountainPosition;varying vec3 vMountainNormal;\n'+shader.vertexShader;
   shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvMountainPosition=(modelMatrix*vec4(transformed,1.0)).xyz;vMountainNormal=normal;');
-  shader.fragmentShader=functions+shader.fragmentShader;
+  shader.fragmentShader=functions(imagery)+shader.fragmentShader;
   shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mtColor(length(vViewPosition));');
   shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
    float mtNear=1.0-smoothstep(7000.0,28000.0,length(vViewPosition));
@@ -78,7 +84,7 @@ export function configureMountainMaterial(material,{airport,textureLoader,sun}={
    reflectedLight.indirectDiffuse*=mix(1.0,.50*(1.0-.72*mtOcclusion),mtMountain);
   `);
  };
- material.customProgramCacheKey=()=> 'sichuan-snow-rock-v3-'+imagery.sha256.slice(0,12);
+ material.customProgramCacheKey=()=> 'mountain-snow-rock-v4-'+imagery.sha256.slice(0,12);
  material.addEventListener('dispose',()=>{if(disposed)return;disposed=true;placeholder.dispose();heights.dispose();texture?.dispose();});
  return material;
 }

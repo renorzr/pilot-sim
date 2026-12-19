@@ -1,5 +1,5 @@
 import source from './data/shanghai-landmarks.json' with {type:'json'};
-import {airportOf} from './registry.js';
+import {airportOf,terrainSource} from './registry.js';
 import {terrainHeight} from '../terrain/heightfield.js';
 import {sceneryFrame} from '../regions/scenery-frame.js';
 import {convexPart} from './convex-obstacle.js';
@@ -81,13 +81,13 @@ export function shanghaiLandmarkModel(record){
 
 const resolve=value=>value?.project?value:airportOf(value);
 export function shanghaiLandmarkPose(record,value='pudong'){
- const sourceAirport=airportOf('pudong'),airport=resolve(value),p=sourceAirport.project(record.longitude,record.latitude),east=sourceAirport.project(record.longitude+.001,record.latitude),yaw=Math.atan2(-(east.z-p.z),east.x-p.x)+record.yawDeg*RAD,co=Math.cos(yaw),si=Math.sin(yaw),frame=sceneryFrame(sourceAirport,airport),baseY=terrainHeight(p.x,p.z,'pudong')+sourceAirport.elevationM-airport.elevationM;
+ const airport=resolve(value),sourceAirport=terrainSource(airport),p=sourceAirport.project(record.longitude,record.latitude),east=sourceAirport.project(record.longitude+.001,record.latitude),yaw=Math.atan2(-(east.z-p.z),east.x-p.x)+record.yawDeg*RAD,co=Math.cos(yaw),si=Math.sin(yaw),frame=sceneryFrame(sourceAirport,airport),baseY=terrainHeight(p.x,p.z,sourceAirport)+sourceAirport.elevationM-airport.elevationM;
  const transform=([x,y,z])=>{const q=frame.point({x:p.x+x*co+z*si,z:p.z-x*si+z*co});return[q.x,baseY+y,q.z];};
  const origin=transform([0,0,0]),right=transform([1,0,0]),back=transform([0,0,1]);
  return{origin,transform,elements:[right[0]-origin[0],0,right[2]-origin[2],0,0,1,0,0,back[0]-origin[0],0,back[2]-origin[2],0,...origin,1]};
 }
 export function shanghaiLandmarkParts(value='pudong'){
- const airport=resolve(value);if(airport.region?.id!=='shanghai')return[];if(worldModels.has(airport.id))return worldModels.get(airport.id);
+ const airport=resolve(value);if(!airport.scenery?.obstacleProviders?.includes('terminalLandmarks'))return[];if(worldModels.has(airport.id))return worldModels.get(airport.id);
  const out=[];
  for(const record of SHANGHAI_LANDMARKS){const pose=shanghaiLandmarkPose(record,airport);for(const part of shanghaiLandmarkModel(record).parts){
   const vertices=part.vertices.map(pose.transform),faces=[];for(let i=0;i<part.triangles.length;i+=3)faces.push(part.triangles.slice(i,i+3));const world=convexPart(part.name,vertices,faces,part.material),xs=vertices.map(v=>v[0]),ys=vertices.map(v=>v[1]),zs=vertices.map(v=>v[2]),minX=Math.min(...xs),maxX=Math.max(...xs),baseY=Math.min(...ys),topY=Math.max(...ys),minZ=Math.min(...zs),maxZ=Math.max(...zs);
@@ -96,7 +96,7 @@ export function shanghaiLandmarkParts(value='pudong'){
 }
 
 export function shanghaiCityData(data,airport){
- const offset=airportOf('pudong').elevationM-airport.elevationM,adapt=b=>{const baseY=b.baseY+offset,height=isShanghaiLandmark(b.id)?0:b.height;return{...b,baseY,height,topY:baseY+height};};
+ const offset=terrainSource(airport).elevationM-airport.elevationM,adapt=b=>{const baseY=b.baseY+offset,height=isShanghaiLandmark(b.id)?0:b.height;return{...b,baseY,height,topY:baseY+height};};
  return{...data,building:(...args)=>adapt(data.building(...args)),candidates:function*(a,b,margin=0,vertical=0,rings=true){
   const all=!a||!b?Array.from({length:data.count},(_,i)=>data.building(i,rings)):data.candidates({...a,y:a.y-offset},{...b,y:b.y-offset},margin,vertical,rings);
   for(const source of all){const record=adapt(source);if(record.height>0)yield record;}

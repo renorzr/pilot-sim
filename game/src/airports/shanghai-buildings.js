@@ -7,7 +7,7 @@ const cached=new Map();
 // Shared by the terminal renderer and physical obstacle queries. City footprints
 // exclude the airfields, so their original terminal meshes need their own index.
 export function shanghaiTerminals(value){
- const airport=airportOf(value);if(airport.region?.id!=='shanghai')return[];
+ const airport=airportOf(value);if(!airport.scenery?.obstacleProviders?.includes('terminalLandmarks'))return[];
  if(cached.has(airport.id))return cached.get(airport.id);
  const records=airport.data.osm.features.filter(f=>(f.tags.aeroway==='terminal'||f.tags.building==='terminal')&&f.geometry.length>3).map(f=>{
   const outer=f.geometry.map(p=>airport.project(...p)),holes=(f.holes||[]).map(r=>r.map(p=>airport.project(...p))),xs=outer.map(p=>p.x),zs=outer.map(p=>p.z),minX=Math.min(...xs),maxX=Math.max(...xs),minZ=Math.min(...zs),maxZ=Math.max(...zs),cx=(minX+maxX)/2,cz=(minZ+maxZ)/2;

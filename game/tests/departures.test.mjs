@@ -56,3 +56,19 @@ test('all new procedure names, restrictions and live instructions have bilingual
  for(const a of AIRPORTS){const profile=initialDeparture(a,200),n=departureNavigation(a.id,a.id==='daxing'?'changi':'daxing');for(const value of [profile.name,...n.points.map(p=>p.name),...n.points.map(departureConstraintText)])assert(!/\p{Script=Han}/u.test(t(value,'en')),value);}
  for(const level of ['hgh-pkx','pkx-sin','sin-pkx','kix-pkx','kix-sin','lax-pkx','jfk-pkx']){const s=airborne(level);for(let i=0;i<s.airline.navigation.points.length;i++){s.airline.navigation.index=i;const text=departureInstruction(s);assert(!/\p{Script=Han}/u.test(t(text,'en')),text);}}
 });
+
+test('only the configured origin, destination and active end can receive the short approach offer',async()=>{
+ const {offerArrivalClearance}=await import('../src/missions/airline-navigation.js');
+ const {airportRunwayId,runwayOptions}=await import('../src/airports/registry.js');
+ for(const origin of AIRPORTS)for(const destination of AIRPORTS)for(const {id} of runwayOptions(destination)){
+  const airportId=airportRunwayId(destination,id);
+  const airline={origin:origin.id,destination:airportId,navigation:{kind:'arrival'}};
+  offerArrivalClearance({airline,airportId});
+  const allowed=origin.id==='hongqiao'&&destination.id==='pudong'&&id==='16L';
+  assert.equal(!!airline.approachClearance,allowed,origin.id+'/'+airportId);
+  if(allowed){
+   const c=airline.approachClearance;
+   assert.equal(c.joinDistance,14500);assert.equal(c.speedLimit,220);assert.equal(c.altitude,3000);
+  }
+ }
+});

@@ -8,7 +8,7 @@ export function runwayStrips(source){
  const a=airportOf(source);if(a.oceanic)return[];if(cache.has(a))return cache.get(a);
  const strips=a.data?(a.data.sceneRunways||a.data.runways).map(r=>{
   const [p,q]=r.ends.map(e=>a.project(e.longitude,e.latitude)),length=Math.hypot(q.x-p.x,q.z-p.z);
-  return{id:r.ends.map(e=>e.id).join('/'),a:p,b:q,length,width:r.widthM,height:a.id==='us1549'?(r.ends[0].elevationM??0):GROUND_LAYERS.runway};
+  return{id:r.ends.map(e=>e.id).join('/'),a:p,b:q,length,width:r.widthM,height:a.scenery?.runwayElevationMSL?(r.ends[0].elevationM??0):GROUND_LAYERS.runway};
  }):[{id:a.runway.id,a:{x:0,z:0},b:{x:0,z:-a.runway.length},length:a.runway.length,width:a.runway.width,height:TRAINING_RUNWAY_HEIGHT}];
  for(const r of strips){r.dx=(r.b.x-r.a.x)/r.length;r.dz=(r.b.z-r.a.z)/r.length;r.normal=Object.freeze({x:0,y:1,z:0});r.type='runway';Object.freeze(r);}
  cache.set(a,strips);return strips;

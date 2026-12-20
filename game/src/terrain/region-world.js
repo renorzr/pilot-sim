@@ -96,15 +96,58 @@ export function terrainMaterial(material,water,fine,surface){
  };
 }
 
+// Split only edges that cross the marine mask. In winding order, a is
+// the odd vertex, and b connects to the midpoint of ca (see triangle).
+export function splitCoast(g,marine,elevation){
+ if(!marine.includes(1)||!marine.includes(0))return g;
+ const source=g.index.array,indices=[],cuts=new Map();
+ const {position,normal,terrainFade}=g.attributes;
+ let p,n,f;
+ function midpoint(a,b){
+  const key=Math.min(a,b)*position.count+Math.max(a,b);
+  if(cuts.has(key))return cuts.get(key);
+  if(!p){
+   p=Array.from(position.array);n=Array.from(normal.array);f=Array.from(terrainFade.array);
+  }
+  const id=p.length/3;
+  p.push((position.getX(a)+position.getX(b))/2,-elevation,(position.getZ(a)+position.getZ(b))/2);
+  for(let k=0;k<3;k++){
+   n.push((normal.getComponent(a,k)+normal.getComponent(b,k))/2);
+   f.push((terrainFade.getComponent(a,k)+terrainFade.getComponent(b,k))/2);
+  }
+  f.push((terrainFade.getW(a)+terrainFade.getW(b))/2);
+  cuts.set(key,id);
+  return id;
+ }
+ for(let i=0;i<source.length;i+=3){
+  let a=source[i],b=source[i+1],c=source[i+2];
+  if(marine[a]===marine[b]&&marine[b]===marine[c]){
+   indices.push(a,b,c);continue;
+  }
+  if(marine[a]===marine[b])[a,b,c]=[c,a,b];
+  else if(marine[a]===marine[c])[a,b,c]=[b,c,a];
+  const ab=midpoint(a,b),ca=midpoint(c,a);
+  indices.push(a,ab,ca,ab,b,ca,b,c,ca);
+ }
+ if(p){
+  g.setIndex(indices);
+  g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
+  g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));
+  g.setAttribute('terrainFade',new THREE.Float32BufferAttribute(f,4));
+ }
+ return g;
+}
+
 export function tileGeometry(grid,left,top,elevation){
  const n=TILE_SIZE/grid.step;
  const g=new THREE.PlaneGeometry(TILE_SIZE,TILE_SIZE,n,n);
  g.rotateX(-Math.PI/2);
  g.translate(left+TILE_SIZE/2,0,top+TILE_SIZE/2);
  const {position:p,normal}=g.attributes,fade=new Float32Array(p.count*4);
- const color=new THREE.Color(),v=new THREE.Vector3();
+ const color=new THREE.Color(),v=new THREE.Vector3(),marine=new Uint8Array(p.count);
  for(let i=0;i<p.count;i++){
-  const x=p.getX(i),z=p.getZ(i),{msl,wet}=grid.sample(x,z);
+  const x=p.getX(i),z=p.getZ(i),{msl,wet,sea}=grid.sample(x,z);
+  marine[i]=+sea;
   p.setY(i,msl-elevation);
   landColor(color,msl).toArray(fade,i*4);
   fade[i*4+3]=1-2*wet;
@@ -113,7 +156,7 @@ export function tileGeometry(grid,left,top,elevation){
  }
  surfaceCoordinates(g,grid.source.unproject);
  g.setAttribute('terrainFade',new THREE.BufferAttribute(fade,4));
- return g;
+ return splitCoast(g,marine,elevation);
 }
 
 export function createRegionWorld(scene,airport,water,surface){

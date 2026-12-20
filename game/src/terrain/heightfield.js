@@ -1,5 +1,6 @@
 import {terrainGeo,navigationAnchor} from './global-terrain.js';
-import {regionTerrain,regionalWeight,geographicSurface} from './region-terrain.js';
+import {regionTerrain,regionalWeight,geographicSurface,arrivalGrid} from './region-terrain.js';
+import {geoDistance} from '../missions/route-geography.js';
 import {runwaySurfaceAt} from './runway-surface.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
 import {patchContains,mountainSurfaceHeight} from './mountain-surface.js';
@@ -26,6 +27,9 @@ export function vertexHeight(x,z,airport){
   const weight=regionalWeight(source,x,z,terrainConfig(source));
   if(weight){
    const sample=region.grid.extended(x,z);
+   // A dry regional corner must not pierce the surveyed near water
+   // polygon in the blend band. Keep the submerged DEM below the face.
+   if(info.coastal&&weight<1&&seaAt(info,x,z))return nativeVertex(x,z,airport);
    const h=sample.msl-info.elevationM;
    return Math.fround(weight===1?h:h*weight+nativeVertex(x,z,airport)*(1-weight));
   }
@@ -99,11 +103,20 @@ export function flightSurface(geo,state){
   const p=airport.project(geo.longitude,geo.latitude),q=region.point(p.x,p.z),{grid}=region;
   if(Math.abs(q.x)<=grid.near.width/2&&Math.abs(q.z)<=grid.near.depth/2){
    const h=surfaceHeight(p.x,p.z,airport),water=waterAt(p.x,p.z,airport,h);
-   return {msl:h+airport.elevationM,water,wet:+water};
+   return {msl:h+airport.elevationM,water,wet:+water,sea:water&&seaAt(airport,p.x,p.z)};
   }
   // The arrival handoff is 65 km from the airport. Use its exact lattice
   // even when the track passes through a neighbouring region.
   if(Math.hypot(p.x,p.z)<80000)return grid.extended(q.x,q.z);
+ }
+ // Follow the displayed departure/arrival triangles through the outer
+ // shared row, even when another airport is geographically closer.
+ const anchor=navigationAnchor(state),home=anchor&&regionTerrain(state)?.grid;
+ if(home){
+  const from=geoDistance(anchor,airportOf(state).data.airport);
+  const grid=arrivalGrid(anchor,from,home,state.airline.destination)??home;
+  const p=grid.source.project(geo.longitude,geo.latitude);
+  if(grid.margin(p.x,p.z)>=-grid.step)return grid.extended(p.x,p.z);
  }
  return geographicSurface(geo);
 }

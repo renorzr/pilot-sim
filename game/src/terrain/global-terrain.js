@@ -28,8 +28,8 @@ export function tileKey({longitude,latitude}){
 }
 
 // Keep the fractional water vote through the regional fade and GPU interpolation.
-export function surface(msl,wet){
- return {msl,wet,water:wet>=.5};
+export function surface(msl,wet,sea=false){
+ return {msl,wet,water:wet>=.5,sea};
 }
 export function globalSample({longitude,latitude}){
  const {columns,rows,samplesPerDegree}=atlas,g=globalNodes();
@@ -43,7 +43,7 @@ export function globalSample({longitude,latitude}){
  // Start the shore slope at the water line, not at the centre of an ocean cell.
  const sea=mix(+(a%4===1),+(b%4===1),+(c%4===1),+(d%4===1));
  const h=mix(a>>2,b>>2,c>>2,d>>2);
- return surface(sea>=.5?0:h*(1-2*sea)/(1-sea),wet);
+ return surface(sea>=.5?0:h*(1-2*sea)/(1-sea),wet,sea>=.5);
 }
 
 export function navigationAnchor(state){

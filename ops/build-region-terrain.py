@@ -23,6 +23,10 @@ def retry(action):
     for attempt in range(5):
         try:
             return action()
+        except urllib.error.HTTPError as exc:
+            if exc.code==404 or attempt==4:
+                raise
+            time.sleep(2**attempt)
         except Exception:
             if attempt == 4:
                 raise
@@ -95,6 +99,58 @@ def water_mask(lon,lat,height,records):
     return result
 
 
+def ocean_mask(lon,lat,water,records):
+    """Copernicus GLO-30 WBM: 1 ocean, 2 lake, 3 river, 0 land."""
+    ocean = np.zeros_like(water)
+    coast_land = np.zeros_like(water)
+    for x in range(int(lon.min()//1),int(lon.max()//1)+1):
+        for y in range(int(lat.min()//1),int(lat.max()//1)+1):
+            m = (lon>=x)&(lon<x+1)&(lat>=y)&(lat<y+1)
+            if not m.any():
+                continue
+            tile = f'Copernicus_DSM_COG_10_{"N" if y>=0 else "S"}{abs(y):02}_00_{"E" if x>=0 else "W"}{abs(x):03}_00'
+            path = CACHE/(tile+'_WBM.tif')
+            if not path.exists():
+                url = manifest['waterBodyMask'].replace('{tile}',tile)
+                try:
+                    path.write_bytes(retry(lambda: urllib.request.urlopen(url,timeout=30).read()))
+                except urllib.error.HTTPError as exc:
+                    if exc.code != 404 or not water[m].all():
+                        raise
+                    records[tile] = 'offshore: WorldCover'
+                    ocean[m] = True
+                    continue
+            records[tile] = hashlib.sha256(path.read_bytes()).hexdigest()
+            with rasterio.open(path) as f:
+                a = f.read(1)
+                r,c = rasterio.transform.rowcol(f.transform,lon[m],lat[m])
+                def at(dz,dx):
+                    return a[np.clip(r+dz,0,f.height-1),np.clip(c+dx,0,f.width-1)]
+                center = at(0,0)
+                if np.any(center>3):
+                    raise ValueError(tile+' unknown water class')
+                ocean[m] = center==1
+                # WorldCover's 3x3 vote can swallow an entire small island.
+                # A dry 30 m centre on a marine shore takes precedence there.
+                coast_land[m] = (center==0) & np.logical_or.reduce([
+                    at(j,i)==1 for i in (-5,0,5) for j in (-5,0,5)])
+    return ocean,coast_land
+
+
+def audit(height,water,sea):
+    # Count isolated peaks separately, including boundary candidates only
+    # when all eight neighbours are known. Also scan clusters and mixed cells.
+    high = height>0
+    flat = water & (height==0)
+    h,w = flat.shape
+    isolated = high[1:-1,1:-1] & np.logical_and.reduce([
+        flat[j:j+h-2,i:i+w-2] for j in range(3) for i in range(3) if (i,j)!=(1,1)])
+    corners = sea[:-1,:-1].astype(int)+sea[1:,:-1]+sea[:-1,1:]+sea[1:,1:]
+    return dict(isolated=int(isolated.sum()),isolatedSea=int((isolated & sea[1:-1,1:-1]).sum()),
+                isolatedDry=int((isolated & ~water[1:-1,1:-1]).sum()),
+                raisedSea=int(((height>0)&sea).sum()),mixedCells=int(((corners>0)&(corners<4)).sum()))
+
+
 def build(name,frame):
     print(name,flush=True)
     w,h = {'jfk':(150,150),'pudong':(180,180),'shuangliu':(160,130)}.get(name,(130,130))
@@ -109,12 +165,26 @@ def build(name,frame):
     # Sea bathymetry is not flight terrain. Preserve elevated inland water.
     height = np.maximum(0,np.rint(height))
     height[water & (height<=2)] = 0
-    packed = (height.astype('<u2')*2+water).astype('<u2')
+    masks = {}
+    ocean,coast_land = ocean_mask(lon,lat,water,masks)
+    # Keep dry WorldCover nodes (including recent reclamation). Never infer
+    # a sea from an inland lake's elevation or from neighbouring zeroes.
+    sea = water & ocean
+    before = audit(height,water,sea)
+    height[sea] = 0
+    coast_land &= water
+    water &= ~coast_land
+    remaining = int(np.count_nonzero(sea & (height>0)))
+    if remaining or np.any(height>=16384):
+        raise ValueError(name+': invalid surface')
+    # Low bits: permanent water, marine. Upper 14 bits: MSL metres.
+    packed = (height.astype('<u2')*4+water+sea.astype('<u2')*2).astype('<u2')
     raw = packed.tobytes()
     meta = dict(frame=frame,halfWidth=w*1000,halfDepth=h*1000,step=500,
-                sha256=hashlib.sha256(raw).hexdigest(),waterNodes=int(water.sum()))
+                sha256=hashlib.sha256(raw).hexdigest(),waterNodes=int(water.sum()),seaNodes=int(sea.sum()))
     print(meta['sha256'],meta['waterNodes'],height.max(),flush=True)
-    return {**meta,'data':base64.b64encode(raw).decode()},dict(terrarium=dem,worldCover=cover)
+    return {**meta,'data':base64.b64encode(raw).decode()},dict(terrarium=dem,worldCover=cover,waterBodyMask=masks,
+        audit=dict(**before,coastLand=int(coast_land.sum()),remainingRaisedSea=remaining,sha256=meta['sha256']))
 
 
 # Existing source hashes pin the snapshot even if an upstream tile is replaced.
@@ -122,17 +192,19 @@ lock = ROOT/'ops/assets/region-sources-v1.json'
 previous = json.loads(lock.read_text()) if lock.exists() else None
 manifest = {
     "version": 1,
+    "encoding": "uint16 LE: metres << 2 | marine << 1 | permanent water",
     "coordinates": "WGS84 in airport source tangent frames",
     "verticalDatum": "nominal MSL metres, source DEM, no local geoid correction",
     "elevation": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/9/{x}/{y}.png",
     "water": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_{tile}_Map.tif",
+    "waterBodyMask": "https://copernicus-dem-30m.s3.amazonaws.com/{tile}_DEM/AUXFILES/{tile}_WBM.tif",
     "overview": 16,
     "nodata": 65535
 }
 grids, sources = {},{}
 for name,frame in frames.items():
     grids[name],sources[name] = build(name,frame)
-    if previous and previous['regions'].get(name) != sources[name]:
+    if previous and any(previous['regions'][name][k]!=sources[name][k] for k in ('terrarium','worldCover','waterBodyMask')):
         raise ValueError(name + ': upstream terrain hashes changed, create a new version')
 manifest['regions'] = sources
 (DEST/'regions-v1.json').write_text(json.dumps(grids,separators=(',',':'))+'\n')

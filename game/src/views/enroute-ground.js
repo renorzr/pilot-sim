@@ -1,7 +1,8 @@
 import {padTerrainBounds} from './earth-render-frame.js';
 import * as THREE from 'three';
-import {landColor,slope,terrainMaterial} from '../terrain/region-world.js';
-import {regionTerrain} from '../terrain/region-terrain.js';
+import {landColor,slope,terrainMaterial,splitCoast} from '../terrain/region-world.js';
+import {regionTerrain,arrivalGrid} from '../terrain/region-terrain.js';
+import {surfaceCoordinates} from '../terrain/surface-color.js';
 import {flightSurface} from '../terrain/heightfield.js';
 import {GLOBAL_RADIUS,navigationAnchor,terrainGeo,tileKey} from '../terrain/global-terrain.js';
 import {createTileLoader} from '../terrain/global-tiles.js';
@@ -14,7 +15,7 @@ const size=50000,edge=500,rad=Math.PI/180;
 // Fan only cells adjoining a finer edge. No skirts, overlapping water or
 // T-junctions, and level changes never move the neighbour's shared vertices.
 export function globalGeometry(frame,left,top,step,elevation){
- const indices=[],positions=[],coordinates=[],normals=[],fade=[],lookup=new Map();
+ const indices=[],positions=[],normals=[],fade=[],marine=[],lookup=new Map();
  const color=new THREE.Color(),normal=new THREE.Vector3(),keys=new Set();
  const {grid,geoAt,sample}=frame;
  const field={step:edge,extended:sample};
@@ -23,18 +24,13 @@ export function globalGeometry(frame,left,top,step,elevation){
   if(lookup.has(key))return lookup.get(key);
   const index=positions.length/3;
   lookup.set(key,index);
-  const {msl,wet}=sample(x,z);
+  const {msl,wet,sea}=sample(x,z);
+  marine.push(+!!sea);
   positions.push(x,msl-elevation,z);
   slope(field,x,z,normal);
   normals.push(normal.x,normal.y,normal.z);
   landColor(color,msl);
   fade.push(color.r,color.g,color.b,1-2*wet);
-  const geo=geoAt(x,z);
-  // Keep date-line triangles local instead of interpolating through every
-  // mapped continent. Tile lookup still uses the wrapped longitude.
-  const turns=frame.anchor?Math.round((frame.anchor.longitude-geo.longitude)/360):0;
-  coordinates.push(geo.longitude+360*turns,geo.latitude);
-  keys.add(tileKey(geo));
   return index;
  }
  for(let z=top;z<top+size;z+=step)for(let x=left;x<left+size;x+=step){
@@ -59,9 +55,17 @@ export function globalGeometry(frame,left,top,step,elevation){
  geometry.setIndex(indices);
  geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
  geometry.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));
- geometry.setAttribute('surfaceGeo',new THREE.Float32BufferAttribute(coordinates,2));
  geometry.setAttribute('terrainFade',new THREE.Float32BufferAttribute(fade,4));
  geometry.userData.keys=keys;
+ splitCoast(geometry,marine,elevation);
+ // Include the new coastline vertices in the cover coordinates and tile lookup.
+ surfaceCoordinates(geometry,(x,z)=>{
+  const geo=geoAt(x,z);
+  keys.add(tileKey(geo));
+  // Keep date-line triangles local while tile lookup uses wrapped longitude.
+  const turns=frame.anchor?Math.round((frame.anchor.longitude-geo.longitude)/360):0;
+  return turns?{longitude:geo.longitude+360*turns,latitude:geo.latitude}:geo;
+ });
  return geometry;
 }
 
@@ -112,16 +116,14 @@ export function createEnrouteGround(scene,airport,water,onChange=()=>{},request,
   const anchor=navigationAnchor(state),position=camera.position;
   let x=0,z=0,p,next=home;
   const from=anchor&&geoDistance(anchor,airport.data.airport);
-  const destination=anchor&&state.airline.destination&&airportOf(state.airline.destination);
-  const arrival=destination&&geoDistance(anchor,destination.data.airport)<Math.min(260000,from)
-   ?regionTerrain(destination)?.grid:null;
-  if(arrival&&arrival!==grid&&from>Math.hypot(grid.near.width,grid.near.depth)/2+10000){
+  const arrival=anchor&&arrivalGrid(anchor,from,grid,state.airline.destination);
+  if(arrival){
    // Align to the receiving source lattice before the 65 km handoff. This
    // avoids resampling a shoreline along a differently rotated diagonal.
    const {source,near}=arrival,geo=terrainGeo(state,state.x,state.z);
    if(frame.arrival===arrival)next=frame;
    else{
-    const route={airportId:state.airportId,airline:{destination:destination.id}};
+    const route={airportId:state.airportId,airline:{destination:state.airline.destination}};
     next={arrival,geoAt:source.unproject,sample:(a,b)=>
      Math.abs(a)<=near.width/2&&Math.abs(b)<=near.depth/2
       ?flightSurface(source.unproject(a,b),route):arrival.extended(a,b)};

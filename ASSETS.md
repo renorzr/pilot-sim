@@ -639,7 +639,10 @@ not redistributed. AF447 resources are unchanged and hash-pinned separately.
 Run `python ops/build-region-terrain.py` with Node, NumPy, Pillow and rasterio.
 Only authoring needs network access. The source lock in
 `ops/assets/region-sources-v1.json` records SHA-256 of Terrarium PNGs and of the
-decoded WorldCover v200 16× overview bytes. Use a clean `qa/region-sources`
+decoded WorldCover v200 16× overview bytes, plus the hashes of the Copernicus
+GLO-30 Water Body Mask GeoTIFFs. The per-source audit counts all formerly
+raised marine nodes, the subset surrounded by eight flat water neighbours,
+dry-centre candidates, corrected coastal classifications and mixed cells. Use a clean `qa/region-sources`
 for a fresh acquisition. Check for source lock changes before accepting updates.
 [Attribution](THIRD_PARTY_NOTICES.md#regional-flight-terrain).
 
@@ -664,12 +667,39 @@ Each v1 record pins three WGS84 points (origin, +1 km X, +1 km Z), symmetric
 half extents in metres, spacing and the digest of the unpacked binary. Rows go
 from negative to positive source Z, columns from negative to positive X. Each
 little-endian uint16 stores whole metres above mean sea level in the upper
-15 bits and permanent water in bit 0. 65535 is reserved for missing data and
+14 bits, permanent water in bit 0 and sea in bit 1. Only word 3 represents
+sea. The source lock describes this encoding. 65535 is reserved for missing data and
 rejected. Heights use the source DEM's nominal MSL datum without a local
 geoid adjustment. Submerged terrain is raised to sea level. The water vote
 requires at least four class-80 pixels in a 3×3 neighbourhood. Where offshore
 coverage is absent the compiler requires nonpositive Terrarium elevations.
-Small islands, narrow rivers and tidal flats may be unresolved at 500 m.
+A permanent-water node classified as ocean by GLO-30 (WBM 1) is set to
+0 m MSL regardless of DEM value. Missing offshore WBM tiles are accepted only
+when every sampled node is WorldCover water. A dry WBM centre within the
+marine shoreline stencil overrides a broad water vote to retain small islands.
+Lake and river classes do not trigger the ocean rule. Small islands, narrow
+rivers and tidal flats may still be unresolved at 500 m. Mixed triangles
+split at the midpoints of edges crossing the marine boundary. The renderer
+and contact sampler use the same diagonal and zero-height shore vertices.
+The last shared row retains the regional ocean mask, even when the global
+atlas puts land there. In overlapping airport grids, each mesh keeps its
+own measured shore vertices. Flight probes follow the displayed departure
+or arrival lattice through the first outside row. For remote overflights
+where two grids disagree about the coast, the closer grid observation
+determines the shore classification.
+
+Source checks at the affected lattice nodes follow. The four decoded Terrarium
+pixels and bilinear weights are in row-major order from the top-left pixel.
+None is nodata (−32768 m). All four nodes have nine WorldCover class-80 votes
+and WBM 1. Each now encodes as 3. Raw pixel values and weights are rounded
+for display.
+
+| Source X/Z (km) | Tile and pixel | Metres | Weights | Old MSL (m) |
+|---|---|---|---|---:|
+| Kansai −35 / 4.5 | 9/447/203 (238,109) | −67.938, −72.031, 1815, −84.098 | .347737, .121512, .393312, .137438 | 670 |
+| Kansai −40 / 11 | 9/447/203 (205,110) | −1800, 1019, −15.594, −15.074 | .210563, .637481, .037729, .114226 | 268 |
+| Kansai −43 / 14.5 | 9/447/203 (187,109) | −19.164, −19.469, 1378, 2861 | .241016, .227633, .273263, .258089 | 1106 |
+| Changi −23 / 21 | 9/403/254 (128,54) | 13, 7, −7.156, 73 | .074816, .292196, .129036, .503951 | 39 |
 
 The synchronous source grid is bundled for navigation before world activation.
 10 km display tiles are built around the camera. The near airport mesh and

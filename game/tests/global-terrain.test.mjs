@@ -84,7 +84,7 @@ test('coarse block and regional tile share every seam vertex, normal and shoreli
    let i=0;
    while(i<pos.count&&(pos.getX(i)!==x||pos.getZ(i)!==j*500))i++;
    assert(i<pos.count,id+' edge '+j);
-   for(const key of ['position','normal','terrainFade']){
+   for(const key of ['position','normal','terrainFade','surfaceGeo']){
     const a=g.attributes[key],b=r.attributes[key];
     for(let k=0;k<a.itemSize;k++)assert.equal(a.getComponent(i,k),b.getComponent(j*21+20,k),key);
    }
@@ -184,4 +184,13 @@ test('bounded display cache evicts the least recent block without changing a ter
   assert(!loader.ready(point));
   assert.equal(globalSample(point).msl,height);
  }finally{loader.dispose();}
+});
+
+test('date-line triangles keep local cover coordinates',()=>{
+ const anchor={longitude:179.9,latitude:34};
+ const g=globalGeometry({anchor,sample:()=>({msl:0,wet:1}),
+  geoAt:x=>({longitude:(anchor.longitude+x/90000+540)%360-180,latitude:34})},0,0,2500,0);
+ const {surfaceGeo}=g.attributes;
+ for(let i=0;i<surfaceGeo.count;i++)assert(Math.abs(surfaceGeo.getX(i)-180)<1);
+ g.dispose();
 });

@@ -1,5 +1,6 @@
 import {GLOBAL_RADIUS} from './terrain/global-terrain.js';
 import {regionTerrain} from './terrain/region-terrain.js';
+import {createSurfaceColor} from './terrain/surface-color.js';
 import {createRegionWorld} from './terrain/region-world.js';
 import {installEarthFrame} from './views/earth-render-frame.js';
 import {TRAINING_RUNWAY_HEIGHT} from './terrain/runway-surface.js';
@@ -84,6 +85,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
   }
   requestAircraft(initialAircraft);
   const loader = new THREE.TextureLoader(loading);
+  const surfaceColor=hasGlobal?createSurfaceColor(loader):null;
   function texture(url, repeatX = 1, repeatY = 1) {
     const t = loader.load(siteUrl(url));
     t.colorSpace = THREE.SRGBColorSpace;
@@ -121,7 +123,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
   let runwayMat,oceanWorld,updateAirportLights;
   const papi=[];
   if(airport.oceanic){oceanWorld=buildAf447World({scene});runwayMat=oceanWorld.runwayMat;cityTerrain=oceanWorld.terrain;}else if(realAirport){
-    const built=airport.event?buildHistoricalWorld({scene,airport,grass}):buildRealAirportWorld({scene,asphalt,grass,mat,airport,textureLoader:new THREE.TextureLoader(loading),terrainSun:environment.sun,departurePlan:departureOf(airport.id)});updateAirportLights=built.updateAirportLights;runwayMat=built.runwayMat;exitSigns=built.exitSigns||[];cityTerrain=built.terrain;regionalWater=built.water;cityTerrain.receiveShadow=scenery.shadows;papi.push(...built.papi);
+    const built=airport.event?buildHistoricalWorld({scene,airport,grass}):buildRealAirportWorld({scene,surfaceColor,asphalt,grass,mat,airport,textureLoader:new THREE.TextureLoader(loading),terrainSun:environment.sun,departurePlan:departureOf(airport.id)});updateAirportLights=built.updateAirportLights;runwayMat=built.runwayMat;exitSigns=built.exitSigns||[];cityTerrain=built.terrain;regionalWater=built.water;cityTerrain.receiveShadow=scenery.shadows;papi.push(...built.papi);
   }else{
 
   // One small coastal airport, with a smooth continuous terrain mesh. The flat
@@ -311,7 +313,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
       const loadCity=await scenery.cityLoader();
       if(disposed)return;
       const value=await loadCity({
-        scene:airportRoot,terrain:cityTerrain,airport,camera,loadingManager:loading,signal:cityController.signal,
+        scene:airportRoot,terrain:cityTerrain,surfaceColor,airport,camera,loadingManager:loading,signal:cityController.signal,
         onProgress:detail=>progress.update('city',detail.fraction,detail),
         isCurrent:()=>!disposed,onChange:()=>{dirty=true;},
         maxAnisotropy:renderer.capabilities.getMaxAnisotropy(),
@@ -347,8 +349,8 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
   const resizeObserver=new ResizeObserver(resize);resizeObserver.observe(host);resize();
   scene.add(camera);
   const cityCamera=new THREE.PerspectiveCamera();
-  const regionWorld=realAirport&&!airport.event?createRegionWorld(scene,airport,regionalWater):null;
-  const enrouteGround=hasGlobal?createEnrouteGround(scene,airport,regionalWater,()=>{dirty=true;}):null;
+  const regionWorld=realAirport&&!airport.event?createRegionWorld(scene,airport,regionalWater,surfaceColor):null;
+  const enrouteGround=hasGlobal?createEnrouteGround(scene,airport,regionalWater,()=>{dirty=true;},undefined,surfaceColor):null;
   return {
     activate(){cityActive=true;city?.activate?.();},
     deactivate(){cityActive=false;city?.deactivate?.();},
@@ -411,7 +413,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
     stats() { return { calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,rendererMemory:{...renderer.info.memory,programs:renderer.info.programs?.length||0},exitSigns,city:city?.stats()??null,replayDetails:replayDetails?.stats()??null,historyEffects:historyEffects?.stats()??null }; },
     dispose() {
       if(disposed)return;
-      disposed=true;cityController.abort();environment.dispose();stopLanguage();resizeObserver.disconnect();contactShadow.dispose();oceanWorld?.dispose();historyEffects?.dispose();qf32Effects?.dispose();replayDetails?.dispose();aircraft?.dispose();city?.dispose();enrouteGround?.dispose();regionWorld?.dispose();
+      disposed=true;cityController.abort();environment.dispose();stopLanguage();resizeObserver.disconnect();contactShadow.dispose();oceanWorld?.dispose();historyEffects?.dispose();qf32Effects?.dispose();replayDetails?.dispose();aircraft?.dispose();city?.dispose();enrouteGround?.dispose();regionWorld?.dispose();surfaceColor?.dispose();
       const geometries=new Set(sourceGeometries), materials=new Set(), textures=new Set();
       scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material){for(const m of Array.isArray(o.material)?o.material:[o.material])materials.add(m);}});
       materials.forEach(m=>{for(const value of Object.values(m))if(value?.isTexture)textures.add(value);m.dispose();});

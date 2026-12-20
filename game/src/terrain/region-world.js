@@ -1,3 +1,4 @@
+import {applySurfaceColor,surfaceCoordinates} from './surface-color.js';
 import {padTerrainBounds} from '../views/earth-render-frame.js';
 import {TRANSITION} from './global-terrain.js';
 import * as THREE from 'three';
@@ -22,7 +23,7 @@ export function clipToFrame(material,region,width,depth,keepInside){
  };
 }
 
-const plains=new THREE.Color('#929a73'),hills=new THREE.Color('#597551'),rock=new THREE.Color('#928a7c');
+const plains=new THREE.Color('#948c79'),hills=new THREE.Color('#597551'),rock=new THREE.Color('#928a7c');
 export function landColor(color,msl){
  return color.copy(plains).lerp(hills,Math.min(1,msl/350)).lerp(rock,THREE.MathUtils.smoothstep(msl,1100,2400));
 }
@@ -34,9 +35,7 @@ export function slope(grid,x,z,normal){
  return normal.set(h(x-step,z)-h(x+step,z),2*step,h(x,z-step)-h(x,z+step)).normalize();
 }
 
-// Avoid projecting a rectangular orthophoto onto distant plains. The
-// smooth radial shoulder ends at or before every edge of the DEM. The
-// fragment pass also fades by viewing distance when looking back at a city.
+// Fade only the detailed near layer. Broad imagery continues across the rim.
 export function imageryWeight(x,z,half){
  return 1-THREE.MathUtils.smoothstep(Math.hypot(x,z)/half,.62,1);
 }
@@ -70,16 +69,18 @@ export function blendFineEdge(g,region,clippedCoast=false){
    normal.setXYZ(i,v.x,v.y,v.z);
   }
  }
+ surfaceCoordinates(g,grid.source.unproject);
  g.setAttribute('terrainFade',new THREE.BufferAttribute(fade,4));
 }
 
 // Share the near water colour (including its night dimmer), specular
 // response and mask threshold. Preserve city imagery inside the blend band.
-export function terrainMaterial(material,water,fine){
+export function terrainMaterial(material,water,fine,surface){
  const compile=material.onBeforeCompile.bind(material),key=material.customProgramCacheKey();
- material.customProgramCacheKey=()=>key+'-regional-surface-'+fine;
+ material.customProgramCacheKey=()=>key+'-regional-surface-'+fine+'-'+!!surface;
  material.onBeforeCompile=(shader,renderer)=>{
   compile(shader,renderer);
+  if(surface)applySurfaceColor(shader,surface);
   shader.uniforms.regionalWater={value:water.color};
   shader.uniforms.regionalGlow={value:water.emissive};
   shader.vertexShader='attribute vec4 terrainFade; varying vec4 vFade;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvFade=terrainFade;');
@@ -88,7 +89,7 @@ export function terrainMaterial(material,water,fine){
     float blendWeight=${fine?'abs(vFade.a)':'1.0'};
     ${fine===true?'blendWeight=mix(blendWeight,1.,smoothstep(13000.,31000.,length(vViewPosition)));':''}
     float wet=1.-smoothstep(-.1,${fine===true?'0.':'.1'},vFade.a);
-    diffuseColor.rgb=mix(diffuseColor.rgb,mix(vFade.rgb,regionalWater,wet),blendWeight);
+    diffuseColor.rgb=mix(diffuseColor.rgb,mix(${surface?'terrainAlbedo(vFade.rgb)':'vFade.rgb'},regionalWater,wet),blendWeight);
     totalEmissiveRadiance+=wet*blendWeight*regionalGlow;`)
    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.3,wet*blendWeight);')
    .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,.12,wet*blendWeight);');
@@ -110,17 +111,18 @@ export function tileGeometry(grid,left,top,elevation){
   slope(grid,x,z,v);
   normal.setXYZ(i,v.x,v.y,v.z);
  }
+ surfaceCoordinates(g,grid.source.unproject);
  g.setAttribute('terrainFade',new THREE.BufferAttribute(fade,4));
  return g;
 }
 
-export function createRegionWorld(scene,airport,water){
+export function createRegionWorld(scene,airport,water,surface){
  const region=regionTerrain(airport);
  if(!region||airport.mountainous)return null;
  const {grid,toLocal}=region,near=grid.near;
  const root=new THREE.Group(),tiles=new Map(),material=new THREE.MeshStandardMaterial({roughness:1});
  root.name='regional-terrain';root.matrixAutoUpdate=false;root.matrix.fromArray(toLocal.elements);scene.add(root);
- terrainMaterial(material,water??{color:new THREE.Color(airport.scenery.waterColor??'#728e8c'),emissive:new THREE.Color(0)},false);
+ terrainMaterial(material,water??{color:new THREE.Color(airport.scenery.waterColor??'#728e8c'),emissive:new THREE.Color(0)},false,surface);
  const half=TILE_SIZE/2;
  let last=null;
  function update(camera,offset={x:0,z:0}){

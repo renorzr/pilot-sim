@@ -643,6 +643,23 @@ decoded WorldCover v200 16× overview bytes. Use a clean `qa/region-sources`
 for a fresh acquisition. Check for source lock changes before accepting updates.
 [Attribution](THIRD_PARTY_NOTICES.md#regional-flight-terrain).
 
+The display-only atlas is rebuilt with `python3 ops/build-terrain-cover.py`
+(NumPy, rasterio and Pillow with WebP). It uses the same 2021 ESA WorldCover
+v200 16× overview and checks the decoded bytes against the regional source lock.
+The two offshore entries without a raster are omitted. The ordered WGS84
+southwest corners in `game/src/terrain/data/cover-v1.json` index 3° cells
+in row-major order. Each 250² north-up tile averages 9×9 samples per texel
+by class (trees, scrub, grass, cropland, settlement, bare ground, snow,
+wetland, mangrove and moss). Water and no-data reduce confidence rather than
+adding a second shoreline. RGB is premultiplied in sRGB by this confidence
+and the outer 20-texel fade. Each side takes three pixels from its neighbours
+for bilinear filtering. The 1536² lossless WebP is named by version and digest
+under `public/assets/terrain/cover/`, outside the city, radio and map packs.
+The runtime shares one atlas and one 120×60 R8 lookup per world. It uses
+the widest already loaded city image (coarser for equal extent) and its
+mipmaps over that base. Beyond the pinned coverage the relief palette remains
+an approximation. No class or colour value is a flight-surface input.
+
 Each v1 record pins three WGS84 points (origin, +1 km X, +1 km Z), symmetric
 half extents in metres, spacing and the digest of the unpacked binary. Rows go
 from negative to positive source Z, columns from negative to positive X. Each

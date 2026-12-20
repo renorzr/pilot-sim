@@ -8,9 +8,9 @@ export const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
 // carry the manifest digests checked by the runtime resource loader.
 export function sceneFingerprint(root){
  const files=['game/src/replay/recorded-airports.js','game/src/replay/recorded-airports.json',
-  'game/hongkong-review.html','game/src/terrain/data/regions-v1.json','game/src/terrain/data/global-v1.json','game/package-lock.json',
+  'game/hongkong-review.html','game/src/terrain/data/regions-v1.json','game/src/terrain/data/global-v1.json','game/src/terrain/data/cover-v1.json','game/package-lock.json',
   ...['urls','missions/ground','missions/taxi-in','regions/scenery-frame','regions/water-world',
-   'views/earth-render-frame','terrain/surface-triangles','terrain/heightfield','terrain/global-terrain','terrain/near-terrain','terrain/region-terrain','terrain/region-world','terrain/mountain-surface','terrain/mountain-material',
+   'views/earth-render-frame','terrain/surface-triangles','terrain/heightfield','terrain/global-terrain','terrain/near-terrain','terrain/region-terrain','terrain/region-world','terrain/surface-color','terrain/mountain-surface','terrain/mountain-material',
    'regions/scenery-source','airports/scenery-config','airports/mapped-city-world',
    'airports/dense-city-render','airports/city-cell-stream','airports/city-light-profile','airports/city-night-lighting','airports/city-district-lights',
    'airports/registry','airports/real-airport-world','airports/convex-obstacle',

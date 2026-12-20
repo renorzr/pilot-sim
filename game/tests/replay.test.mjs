@@ -166,3 +166,60 @@ test('seeking dated Hong Kong recordings resolves both visible and prefetched ru
   }
  }finally{f.worlds.dispose();}
 });
+
+test('a cold cut keeps the previous airport visible and a reversed cut supersedes it',()=>{
+ const f=sceneryFixture(),p=createReplay(twoAirportRecording());p.director.complete();
+ try{
+  f.worlds.useAirport('training');f.records[0].ready();prepareReplayScenery(f.worlds,p,false);
+  advanceReplay(p,.5);
+  const start=p.index;
+  do changeReplayClip(p,1);while(p.clips[p.index].airportId==='training');
+  prepareReplayScenery(f.worlds,p,false);advanceReplay(p,.5);
+  assert(p.loading);assert.equal(p.elapsed,0);assert.equal(f.worlds.current().id,'training');
+  assert(replayFrame(p).opacity<1);assert.deepEqual([...f.installed],['training']);
+  do changeReplayClip(p,-1);while(p.index!==start);
+  p.paused=true;prepareReplayScenery(f.worlds,p,false);
+  f.records[1].ready();prepareReplayScenery(f.worlds,p,false);advanceReplay(p,.5);
+  assert(!p.loading);assert.equal(p.elapsed,0);assert.equal(replayFrame(p).opacity,0);
+  assert.deepEqual([...f.installed],['training']);
+ }finally{f.worlds.dispose();}
+});
+
+test('a late live warm-up cannot replace a prepared replay camera',async()=>{
+ const f=sceneryFixture();let finish;
+ try{
+  f.worlds.useAirport('training');f.records[0].ready();
+  f.worlds.prefetch('lax');f.records[1].ready();
+  const pending=f.worlds.prepared();
+  pending.view.settled=()=>new Promise(resolve=>{finish=resolve;});
+  const live=f.worlds.warmPrepared({airportId:'lax'},{cinematic:true});
+  const state={airportId:'lax'},options={replay:{index:1}};
+  assert(f.worlds.prepareReplayFrame(state,options,'cut'));
+  const count=f.records[1].updates;
+  finish();await live;
+  assert(f.worlds.prepareReplayFrame(state,options,'cut'));
+  assert.equal(f.records[1].updates,count);
+ }finally{f.worlds.dispose();}
+});
+
+test('automatic cuts reuse the prewarmed first frame with the current audio clock',()=>{
+ const f=sceneryFixture(),p=createReplay(twoAirportRecording());p.director.complete();
+ try{
+  f.worlds.useAirport('training');f.records[0].ready();
+  while(p.clips[(p.index+1)%p.clips.length].airportId==='training')changeReplayClip(p,1);
+  prepareReplayScenery(f.worlds,p,false);f.records[1].ready();
+  prepareReplayScenery(f.worlds,p,false);
+  const next=f.records[1];
+  assert.equal(next.updates,1);
+  p.elapsed=p.clips[p.index].duration-.01;
+  advanceReplay(p,.02);
+  const frame=prepareReplayScenery(f.worlds,p,false);
+  assert(frame.committed);assert(!p.loading);assert.equal(next.updates,1);
+  assert.equal(frame.state.time,frame.clip.start);assert.equal(frame.state.replayAudio.epoch,p.audioEpoch);
+  assert.equal(frame.opacity,1);advanceReplay(p,.2);
+  const moving=prepareReplayScenery(f.worlds,p,false);
+  assert.equal(moving.opacity,.5);assert(!moving.committed);
+  assert.equal(moving.state.time,frame.clip.start+.2);
+  assert.equal(next.updates,1);
+ }finally{f.worlds.dispose();}
+});

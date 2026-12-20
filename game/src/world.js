@@ -59,6 +59,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
   const cityController=new AbortController();
   const hasMappedCity=!!scenery.cityLoader;
   let cityActive=activate;
+  let updateCount=0,renderCount=0;
   let dirty = true, lastView = '',disposed=false,aircraft=null,aircraftReady=false,texturesReady=false,readyReported=false,lastAnimationTime=null,visualOffset=0,replayDetails=null,city=null,cityReady=!hasMappedCity,cityTerrain=null,regionalWater=null,exitSigns=[];
   const progress=createLoadingProgress(value=>{if(!disposed)onProgress(value);},{hasCity:hasMappedCity});progress.update('assets',0);
   const defaultView=createViewState();
@@ -338,10 +339,11 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
   const historyEffects=scenery.historicalEffects?createHistoricalEffects(scene):null;
   const qf32Effects=scenery.qf32Effects&&!airport.baseAirportId?createQf32Effects(scene):null;
   const contactShadow=createContactShadow(scene);
-  let width = 0, height = 0;
+  let width = 0, height = 0, frameRevision = 0;
   function resize() {
     const rect = host.getBoundingClientRect();
     if (rect.width !== width || rect.height !== height) {
+      frameRevision++;
       width=rect.width; height=rect.height;
       dirty=true;
       renderer.setSize(width,height,false);
@@ -362,7 +364,9 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
     seedContinuousCamera:(pose,s,angle,view)=>{cameraRig.seedRelative(pose,s,angle,view);dirty=true;},
     update(s,motion=sampleCabinMotion(s),{cinematic=false,cinematicTime=null,cruise=null,replay=null,history=null,view=defaultView,dt=.016,render=true}={}) {
       if(disposed)return;
+      updateCount++;
       requestAircraft(s.aircraft??airport.aircraft);
+      if(replay&&!aircraftReady)return;
       oceanWorld?.update(s);
       const animationDt=lastAnimationTime===null?0:Math.max(0,Math.min(.1,s.time-lastAnimationTime));
       if(aircraft&&aircraftReady){lastAnimationTime=s.time;replayDetails?.beforeBase();aircraft.update(s,animationDt);visualOffset=placeAircraft(aircraft.group,s,aircraft.anchors,surfaceHeight);aircraft.group.visible=cinematic||view.mode!=='cockpit';
@@ -410,9 +414,12 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
       earthFrame(offset);
       environment.alignSun(offset);
       renderer.render(scene,camera);
+      renderCount++;
     },
     viewStats() {const stats=cameraRig.stats();return{...stats,distance:stats.mode.startsWith('cruise-')?stats.aircraftDistance:camera.position.distanceTo(new THREE.Vector3(...stats.target)),visualOffset};},
     aircraftStats() {return aircraft?{...aircraft.stats(),position:aircraft.group.position.toArray(),rotation:[aircraft.group.rotation.x,aircraft.group.rotation.y,aircraft.group.rotation.z],visible:aircraft.group.visible}:null;},
+    frameRevision:()=>frameRevision,
+    frameStats:()=>({airportId,updateCount,renderCount}),
     stats() { return { operations:operations?.stats(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,rendererMemory:{...renderer.info.memory,programs:renderer.info.programs?.length||0},exitSigns,city:city?.stats()??null,replayDetails:replayDetails?.stats()??null,historyEffects:historyEffects?.stats()??null }; },
     dispose() {
       if(disposed)return;

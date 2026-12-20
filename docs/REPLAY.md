@@ -54,7 +54,12 @@ Playback starts with a clip at the resident airport. Cuts reuse its ready base
 scene immediately; high-resolution imagery and near building/road details continue
 streaming without blocking playback. The next distinct airport prepares early in
 the background. Replay swaps the two retained airport scenes instead of rebuilding
-them on each loop; only missing base airport data can hold the fade. Hidden scenes
+them on each loop. A cold cut keeps the last scene visible with a loading
+indicator, holding the incoming clock, captions and speech until the first frame
+is ready. The reveal runs on the browser animation timeline for 400 ms. A
+prepared camera frame is reused once at promotion. During long frames, decoded
+speech can advance the playhead across contiguous shots in the same recording
+segment. Manual changes and recording discontinuities still seek. Hidden scenes
 uninstall contact providers until deliberately reactivated. Live cruise transitions
 keep their existing strict full-detail warming requirement. At most the existing
 active airport plus one prepared airport are retained. Replay does not run flight

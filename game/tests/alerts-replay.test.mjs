@@ -39,3 +39,25 @@ test('electronic cue is bounded, pauses, resumes at recorded time and stops on a
  const sources=[],node=()=>({gain:{value:0},connect(){},disconnect(){}}),context={createGain:node,createBuffer:(n,l)=>({getChannelData:()=>new Float32Array(l)}),createBufferSource:()=>{const v={...node(),playbackRate:{value:1},start(_,offset){this.offset=offset;},stop(){this.onended?.();}};sources.push(v);return v;}};
  const a=new AlertAudio(context,node()),s={time:1,engines:[{id:0,status:'failed'},{id:1,status:'failed'}]};updateFlightAlerts(s);a.update(s,true);a.update(s,true);assert.equal(sources.length,1);a.update(s,false);s.time=1.2;a.update(s,true);assert(Math.abs(sources[1].offset-.2)<1e-8);acknowledgeAlerts(s);a.update(s,true);assert(!a.stats().active);a.dispose();
 });
+
+test('a slow replay frame follows decoded speech across a contiguous camera cut without restarting it',()=>{
+ const old=globalThis.Audio;
+ globalThis.Audio=Media;
+ const p=new CommsPlayback();
+ try{
+  const clips=[0,2,8].map(start=>({segment:0,start,end:start+2,duration:2,recordedDuration:2}));
+  const r={clips,index:0,startIndex:0,elapsed:1,fade:1,cycles:0,audioEpoch:0,loading:false};
+  const state={time:1,replayAudio:{segment:0,attempt:1,epoch:0},radio:{language:'zh',active:{id:1,clip:'route-mayday',speakerVoice:'e',role:'pilot',started:0}}};
+  p.update(state,true,false,1,{replay:true});
+  p.radio.currentTime=2.25;
+  p.radio.seeking=true;assert.equal(p.replayTime(),undefined);
+  p.radio.seeking=false;advanceReplay(r,.5,{mediaTime:p.replayTime()});
+  assert.equal(r.index,1);assert.equal(r.audioEpoch,0);assert.equal(r.elapsed,.25);
+  state.time=2.25;p.radio.currentTime=2.27;
+  p.update(state,true,false,1,{replay:true});
+  assert.equal(p.radio.currentTime,2.27);
+  r.loading=false;advanceReplay(r,.5,{mediaTime:4.25});
+  assert.equal(r.index,2);assert.equal(r.audioEpoch,1);assert.equal(r.elapsed,0);
+  p.update(state,false,false,1,{replay:true});assert.equal(p.replayTime(),undefined);
+ }finally{p.dispose();globalThis.Audio=old;}
+});

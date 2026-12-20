@@ -35,9 +35,19 @@ export class CommsPlayback {
   this.requests.add(media);const p=media.play();
   p?.then(()=>{this.played++;}).catch(e=>{if(e.name==='NotAllowedError')this.blocked=true;}).finally(()=>this.requests.delete(media));
  }
+ // The media clock continues during a long WebGL frame. Only trust a
+ // decoded line in the active replay, never a pending seek or paused replay.
+ replayTime(){
+  if(!this.running||!this.replayDomain||!this.radioLine||this.radio.readyState<2||
+     this.radio.seeking||this.radio.error||this.blocked||this.radio.paused&&!this.radio.ended)return;
+  return this.radioLine.started+this.radio.currentTime/this.radio.playbackRate;
+ }
  update(s,playing,muted,rate=1,{exterior=false,replay=false}={}){
   const domain=replay?`${s.replayAudio?.segment}:${s.replayAudio?.attempt}:${s.replayAudio?.cycle??0}:${s.replayAudio?.epoch??0}`:null;
-  const seek=replay&&(this.replayDomain!==domain||playing&&!muted&&!this.running||this.simTime!==undefined&&(s.time<this.simTime-1e-5||s.time-this.simTime>.8));
+  const jump=replay&&s.time-this.simTime>.8;
+  const aligned=jump&&Math.abs(s.time-this.replayTime())<.15;
+  const seek=replay&&(this.replayDomain!==domain||playing&&!muted&&!this.running||
+   s.time<this.simTime-1e-5||jump&&!aligned);
   this.replayDomain=domain;
   this.simTime=s.time;this.running=playing&&!muted;
   this.language=s.radio?.language||'zh';

@@ -52,7 +52,33 @@ try{
   if(!await b.evaluate('!!document.querySelector(".level-result")'))await b.click('.replay-panel-toggle');
   console.log('Continuing the retained actual UI flight result');
  }
- await b.evaluate('window.__replayLoadQA={samples:[],frames:[],start:null};(()=>{function tick(){const r=window.__flightSim?.replay(),q=window.__replayLoadQA;if(r){q.frames.push({time:performance.now(),loading:r.loading,index:r.index});if(q.frames.length>1000)q.frames.shift();if(r.loading&&q.start===null)q.start=performance.now();if(!r.loading&&q.start!==null){q.samples.push(performance.now()-q.start);q.start=null;}}requestAnimationFrame(tick);}requestAnimationFrame(tick);})()');
+ await b.evaluate(`(()=>{
+  const q=window.__replayLoadQA={samples:[],frames:[],start:null,cuts:[]};
+  function tick(){
+   const sim=window.__flightSim,r=sim?.replay();
+   if(r){
+    const time=performance.now(),last=q.frames.at(-1),fade=document.querySelector('.replay-fade');
+    const frame={time,gap:last?time-last.time:0,loading:r.loading,index:r.index,cycles:r.cycles,elapsed:r.elapsed,
+     recordedTime:r.recordedTime,target:r.airportId,opacity:fade?Number(getComputedStyle(fade).opacity):null,
+     preparedAirport:sim.prefetch()?.airportId,...sim.frameStats()};
+    if(last&&(last.index!==r.index||last.cycles!==r.cycles)){
+     if(q.cuts.length>=50)q.cuts.shift();
+     q.cuts.push({time,frames:q.frames.filter(f=>time-f.time<=500)});
+    }
+    for(const cut of q.cuts){
+     if(cut.end!==undefined)continue;
+     cut.frames.push(frame);
+     if(!r.loading)cut.ready??=time;
+     if(time-cut.ready>=500)cut.end=time;
+    }
+    q.frames.push(frame);if(q.frames.length>1000)q.frames.shift();
+    if(r.loading&&q.start===null)q.start=time;
+    if(!r.loading&&q.start!==null){q.samples.push(time-q.start);q.start=null;}
+   }
+   requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+ })()`);
  await b.waitFor('!!window.__flightSim.snapshot().result',realAirport?600000:240000);report.result=await snapshot();assert.equal(report.result.result.success,!failure,JSON.stringify(report.result.result));
  await b.waitFor('!!document.querySelector(".result-active .level-result")&&window.__flightSim.replay()?.elapsed>.8',60000);
  report.recording=await b.evaluate('window.__flightSim.recording()');report.replay=await b.evaluate('window.__flightSim.replay()');assert(report.recording.frames>(failure?100:400));assert(report.recording.events.some(e=>e.type===(failure?'failure':'takeoff')));assert(report.recording.sealed);assert(report.replay.count>=(failure?1:2));
@@ -75,6 +101,19 @@ try{
  report.bounds=await b.evaluate('(()=>{const q=s=>{const r=document.querySelector(s).getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,bottom:r.bottom,right:r.right};};return {panel:q(".level-result"),footer:q(".replay-footer"),stage:q(".stage")}})()');assert(report.bounds.panel.bottom<=report.bounds.footer.y+2);assert(report.bounds.footer.right<=740);
  await b.click('.language-switch');await b.click('.replay-panel-toggle');
  const cycle=(await b.evaluate('window.__flightSim.replay()')).cycles;await b.waitFor('window.__flightSim.replay().cycles>'+cycle,120000);report.loop=await b.evaluate('window.__flightSim.replay()');const completedDirector=await b.evaluate('window.__flightSim.replayDirector()');assert.equal(completedDirector.reports.find(r=>r.index===report.director.reports[0].index).selected,report.director.reports[0].selected);report.completedDirector=completedDirector;report.loadingSamplesMs=await b.evaluate('window.__replayLoadQA.samples');assert(report.cutObservations.every(c=>c.loadingFrames<=1));
+ report.cuts=await b.evaluate('window.__replayLoadQA.cuts');
+ for(const cut of report.cuts){
+  const gaps=cut.frames.map(f=>f.gap).sort((a,b)=>a-b);
+  cut.p95Ms=gaps[Math.ceil(gaps.length*.95)-1];
+  cut.maxMs=gaps.at(-1);
+  // A reveal can be composited between two slow rAF callbacks. Report
+  // consecutive black observations separately from the loader hold.
+  cut.blackMs=cut.frames.reduce((sum,f,i,frames)=>sum+(f.opacity>=.999&&frames[i-1]?.opacity>=.999?f.gap:0),0);
+  cut.loadingBlackMs=cut.frames.reduce((sum,f,i,frames)=>{
+   const prev=frames[i-1];
+   return sum+(prev?.time>=cut.time&&prev.loading&&prev.opacity>=.999?f.gap:0);
+  },0);
+ }
  if(failure){await b.click('.replay-panel-toggle');await b.click('.level-result .primary-button');await b.waitFor('!window.__flightSim.snapshot().result&&!window.__flightSim.replay()',10000);assert.equal((await b.evaluate('window.__flightSim.recording()')).attempts,2);assert((await b.evaluate('window.__flightSim.recording()')).frames>=report.recording.frames);await tap('KeyP','p');}
  await tap('KeyR','r');await b.waitFor('!window.__flightSim.snapshot().result&&!window.__flightSim.replay()',10000);assert.equal((await b.evaluate('window.__flightSim.recording()')).attempts,1);assert((await b.evaluate('window.__flightSim.recording()')).frames<50);
  report.errors=b.events.filter(e=>(e.method==='Runtime.exceptionThrown'||e.method==='Runtime.consoleAPICalled'&&e.params.type==='error'||e.method==='Log.entryAdded'&&e.params.entry.level==='error')&&(e.params.timestamp??e.params.entry?.timestamp??started)>=started);assert.deepEqual(report.errors,[]);report.passed=true;console.log('Actual mission replay UI passed',JSON.stringify({frames:report.recording.frames,bytes:report.recording.bytes,clips:report.replay.count}));

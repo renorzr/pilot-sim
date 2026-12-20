@@ -58,6 +58,7 @@ export class EngineAudio {
     for(const event of events)element.addEventListener(event,listener);
     return ()=>{for(const event of events)element.removeEventListener(event,listener);};
   }
+  replayTime(){if(!this.muted&&this.context?.state==='running')return this.comms.replayTime();}
   radioPlaybackState(){const media=this.comms.radioPlaybackState();return{...media,bypass:this.muted||this.context?.state!=='running'||this.comms.blocked||media.failed};}
   stats(){return {...this.comms.stats(),sichuan:this.sichuan?.stats(),soundscape:this.soundscape?.stats(),alerts:this.alerts?.stats(),failure:this.failure.stats(),rescue:this.rescue.stats(),incapacitation:this.incapacity.stats()};}
   dispose() { this.sichuan?.dispose();this.qf32Failure?.dispose();this.comms.dispose();this.alerts?.dispose();this.soundscape?.dispose();this.cancelSpeech();this.failure.dispose();this.rescue.dispose();this.incapacity.dispose();this.context?.close(); }

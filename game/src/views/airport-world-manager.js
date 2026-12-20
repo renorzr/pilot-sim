@@ -15,16 +15,16 @@ export function createAirportWorldManager({host,createWorld,aircraftForAirport=(
   return record;
  }
  return{
-  useAirport(id,{retainPrevious=false}={}){
+  useAirport(id,{retainPrevious=false,replay=false}={}){
    if(disposed)return;
    if(active?.id===id)return active;
    const previous=active;
    if(retainPrevious&&previous){previous.foreground=false;previous.host.style.visibility='hidden';previous.host.setAttribute('aria-hidden','true');previous.view.deactivate?.();}
    else release(previous);
    active=null;
-   if(pending?.id===id){active=pending;pending=null;active.foreground=true;active.host.style.visibility='visible';active.host.setAttribute('aria-hidden','false');active.view.activate?.();if(active.error)onError(active.error);notify(active);}
+   if(pending?.id===id){active=pending;pending=null;if(replay)active.requiresWarm=false;active.foreground=true;active.host.style.visibility='visible';active.host.setAttribute('aria-hidden','false');active.view.activate?.();if(active.error)onError(active.error);notify(active);}
    else{release(pending);pending=null;active=create(id,true);}
-   if(retainPrevious&&previous){release(pending);pending=previous;}
+   if(retainPrevious&&previous){release(pending);pending=previous;if(replay)pending.requiresWarm=true;}
    return active;
   },
   // Replay can present a ready airport's existing base LOD immediately. This
@@ -32,20 +32,30 @@ export function createAirportWorldManager({host,createWorld,aircraftForAirport=(
   prepareReplayFrame(state,options,key){
    const r=active?.id===state.airportId?active:pending?.id===state.airportId?pending:null;
    if(!r?.ready||r.error||r.disposed)return false;
-   if(r.replayFrameKey!==key){r.view.update(state,{},options);r.replayFrameKey=key;}
-   if(!r.warmed){r.warmed=true;r.progress={stage:'ready',percent:100};notify(r);}
+   // A live settlement may still be pending when debrief takes over.
+   // Cancel its publication without waiting for optional detail requests.
+   r.warming=null;
+   r.warmed=false;
+   if(r.replayFrameKey!==key){
+    r.view.update(state,{},options);
+    if(r.view.aircraftReady?.()===false){r.replayFrameKey=null;return false;}
+    r.replayFrameKey=key;
+   }
+   if(r.foreground&&r.requiresWarm){r.requiresWarm=false;notify(r);}
    return true;
   },
   prefetch(id){if(disposed||id===active?.id)return;const aircraft=aircraftForAirport(id),key=aircraft?aircraftIdentity(aircraft):null;if(pending?.id===id&&pending.aircraftKey===key)return;release(pending);pending=create(id,false);onPrefetch({...pending.progress,airportId:id,error:pending.error});},
   retainDestination(id){if(pending&&pending.id!==id){release(pending);pending=null;}},
   warmPrepared(state,options){
    const r=!state?.airportId?pending||(active?.requiresWarm?active:null):pending?.id===state.airportId?pending:active?.id===state.airportId&&active.requiresWarm?active:null;if(!r?.ready||r.warmed)return Promise.resolve();if(r.warming)return r.warming;
+   r.replayFrameKey=null;
    r.view.update(state,{},options);
-   r.warming=Promise.resolve(r.view.settled?.()).then(()=>{if(r.disposed)return;r.view.update(state,{},options);r.warmed=true;r.progress={stage:'ready',percent:100};notify(r);}).catch(error=>{if(r.disposed)return;r.error=error.message||String(error);if(r.foreground)onError(r.error);else onPrefetch({...r.progress,airportId:r.id,error:r.error});});
-   return r.warming;
+   const warming=Promise.resolve(r.view.settled?.()).then(()=>{if(r.disposed||r.warming!==warming)return;r.view.update(state,{},options);r.warmed=true;r.progress={stage:'ready',percent:100};notify(r);}).catch(error=>{if(r.disposed||r.warming!==warming)return;r.error=error.message||String(error);if(r.foreground)onError(r.error);else onPrefetch({...r.progress,airportId:r.id,error:r.error});});
+   r.warming=warming;
+   return warming;
   },
   retry(){if(!active?.error)return;const{id,requiresWarm}=active;release(active);active=create(id,true,requiresWarm);},
-  update(...args){active?.view.update(...args);},
+  update(...args){if(active)active.replayFrameKey=null;active?.view.update(...args);},
   ready:()=>ready(active),
   current:()=>active,
   prepared:()=>pending,

@@ -209,7 +209,7 @@ export function standTraffic(s,state,night){
   const plane=movingPlane(s,link,b);
   const towing=['dock','pushback','disconnect'].includes(b.action);
   const gap=b.action==='dock'?6*ease(b.hold/40):b.action==='disconnect'?6*ease(1-b.hold/40):0;
-  const tug=towing?towVehicle(plane,-13*s.length/38,gap,state.time,night,s.id+'/tow'):null;
+  const tug=towing?towVehicle(plane,-13*s.length/38,gap,state.time,night,s.id+'/tow',link,b.distance,s):null;
   return {plane,queued,tug,vacant:!plane};
  }
  if(!t){

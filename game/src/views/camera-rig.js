@@ -57,10 +57,9 @@ export class FlightCameraRig{
    // smooth from its old world pose. Saved player view settings stay untouched.
    this.initialized=false;
   }
-  else if(cinematic&&airport?.data&&!s.historical&&(s.ground?.stage==='leaving'||s.ground?.stage==='gate'&&s.time-s.ground.since<7.5)){
-   // Start on the service side before cutting to the airport overview.
-   // Keep the player's stored orbit and the departure clock untouched.
-   const angle=s.ground.stage==='leaving'?1.78-s.yaw:1.05+(s.time-s.ground.since)*.045-s.yaw;
+  else if(cinematic&&airport?.data&&!s.historical&&s.ground?.stage==='leaving'){
+   // Cut from the airport overview only once the crew has released the stand.
+   const angle=1.78-s.yaw;
    const scale=aircraftDefinition(s).visual.cameraScale??1;
    const origin=new THREE.Vector3(s.x,s.y+1,s.z);
    const desired=origin.clone().addScaledVector(new THREE.Vector3(49*Math.sin(angle),30,49*Math.cos(angle)),scale);

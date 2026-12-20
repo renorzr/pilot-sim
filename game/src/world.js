@@ -28,6 +28,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RUNWAY } from './sim/constants.js';
 import {TERRAIN,vertexHeight,coastline} from './terrain/heightfield.js';
 import {airportOf} from './airports/registry.js';
+import {createAirportOperations} from './airports/airport-operations-world.js';
 import {buildRealAirportWorld} from './airports/real-airport-world.js';
 import {createEnvironmentRenderer,environmentInputs,atmosphereRange} from './views/environment-renderer.js';
 import {buildHistoricalWorld} from './history/nyc-world.js';
@@ -306,6 +307,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
     for(const child of [...scene.children])if(!child.isLight&&child!==environment.sun.target)airportRoot.add(child);
     scene.add(airportRoot);
   }
+  const operations=realAirport&&!airport.event?createAirportOperations(airportRoot,airport):null;
   async function requestCity(){
     try{
       const loadCity=await scenery.cityLoader();
@@ -372,20 +374,21 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
       const range=atmosphereRange(camera.position.y+(airport.elevationM??0),atmosphere,dayFar);
       if(camera.far!==range.far){camera.far=range.far;camera.updateProjectionMatrix();}
       const translation=hasGlobal?airportTranslation(s,airport):{x:0,z:0};
-      if(city){
+      if(city||operations){
         // Streaming, traffic frusta and texture selection stay in airport metres.
         const focus=cameraRig.sceneryFocus??s;
         cityCamera.copy(camera,false);
         cityCamera.position.x-=translation.x;
         cityCamera.position.z-=translation.z;
         cityCamera.updateMatrixWorld();
-        city.update(cityCamera,{...atmosphere,visibility:range.range,presentationTime:cinematicTime??cruise?.elapsed??null,
+        city?.update(cityCamera,{...atmosphere,visibility:range.range,presentationTime:cinematicTime??cruise?.elapsed??null,
           position:{x:focus.x-translation.x,y:focus.y,z:focus.z-translation.z},velocity:s.velocity});
       }
       if(!render){dirty=true;return;}
-      const key=[night,history?.elapsed,replay?.elapsed,replay?.index,replay?.panel,cinematic,cinematicTime,view.mode,view.revision,view.resetSerial,s.time,s.x,s.y,s.z,s.pitch,s.yaw,s.roll,atmosphere.visibility,atmosphere.rain,atmosphere.overcast,surface.wetness,motion.x,motion.y,motion.roll,motion.cameraY].join(',');
+      const key=[s.operationsSeed,night,history?.elapsed,replay?.elapsed,replay?.index,replay?.panel,cinematic,cinematicTime,view.mode,view.revision,view.resetSerial,s.time,s.x,s.y,s.z,s.pitch,s.yaw,s.roll,atmosphere.visibility,atmosphere.rain,atmosphere.overcast,surface.wetness,motion.x,motion.y,motion.roll,motion.cameraY].join(',');
       if(!dirty&&key===lastView&&!cameraChanged)return;
       dirty=false;lastView=key;
+      operations?.update(s,cityCamera,night);
       environment.update(atmosphere,surface,runwayMat,range);
       contactShadow.update(s,cinematic||view.mode!=='cockpit');
       const pathAngle=Math.atan2(s.y-airport.runway.ground,Math.max(s.z+(realAirport?300:180),1))*180/Math.PI;
@@ -408,10 +411,10 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
     },
     viewStats() {const stats=cameraRig.stats();return{...stats,distance:stats.mode.startsWith('cruise-')?stats.aircraftDistance:camera.position.distanceTo(new THREE.Vector3(...stats.target)),visualOffset};},
     aircraftStats() {return aircraft?{...aircraft.stats(),position:aircraft.group.position.toArray(),rotation:[aircraft.group.rotation.x,aircraft.group.rotation.y,aircraft.group.rotation.z],visible:aircraft.group.visible}:null;},
-    stats() { return { calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,rendererMemory:{...renderer.info.memory,programs:renderer.info.programs?.length||0},exitSigns,city:city?.stats()??null,replayDetails:replayDetails?.stats()??null,historyEffects:historyEffects?.stats()??null }; },
+    stats() { return { operations:operations?.stats(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,rendererMemory:{...renderer.info.memory,programs:renderer.info.programs?.length||0},exitSigns,city:city?.stats()??null,replayDetails:replayDetails?.stats()??null,historyEffects:historyEffects?.stats()??null }; },
     dispose() {
       if(disposed)return;
-      disposed=true;cityController.abort();environment.dispose();stopLanguage();resizeObserver.disconnect();contactShadow.dispose();oceanWorld?.dispose();historyEffects?.dispose();qf32Effects?.dispose();replayDetails?.dispose();aircraft?.dispose();city?.dispose();enrouteGround?.dispose();regionWorld?.dispose();
+      disposed=true;cityController.abort();operations?.dispose();environment.dispose();stopLanguage();resizeObserver.disconnect();contactShadow.dispose();oceanWorld?.dispose();historyEffects?.dispose();qf32Effects?.dispose();replayDetails?.dispose();aircraft?.dispose();city?.dispose();enrouteGround?.dispose();regionWorld?.dispose();
       const geometries=new Set(sourceGeometries), materials=new Set(), textures=new Set();
       scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material){for(const m of Array.isArray(o.material)?o.material:[o.material])materials.add(m);}});
       materials.forEach(m=>{for(const value of Object.values(m))if(value?.isTexture)textures.add(value);m.dispose();});

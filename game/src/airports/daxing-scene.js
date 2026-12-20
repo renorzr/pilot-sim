@@ -2,8 +2,8 @@ import {GROUND_LAYERS as G,surfaceDepth,groundPaint} from './ground-layers.js';
 // Geometry-native, deliberately simplified exterior model of Daxing's terminal.
 // This is an original game mesh; no architectural photographs or commercial
 // airport models are bundled. When supplied, OSM footprints anchor its plan.
-// Roof height, glazing, gate equipment and static aircraft are visual estimates.
-export function buildDaxingScenery({THREE, group, project, terrainHeight=()=>0, features=[], terminal=null, materials={}}) {
+// Roof height, glazing and gate equipment are visual estimates.
+export function buildDaxingScenery({THREE, group, project, terrainHeight=()=>0, features=[], terminal=null, materials={}, onBridge}) {
   const root=new THREE.Group();root.name='daxing-terminal-and-aprons';group.add(root);
   const material=(key,color,extra={})=>materials[key]||new THREE.MeshStandardMaterial({color,roughness:.78,...extra});
   // User-selected CCTV / China Daily aerial references: orange-copper roof,
@@ -15,8 +15,6 @@ export function buildDaxingScenery({THREE, group, project, terrainHeight=()=>0, 
   const white=material('daxingWhite','#e0e2df');
   const apron=material('daxingApron','#b8b6a8',surfaceDepth(1));
   const paint=groundPaint(material('daxingPaint','#c4a854'));
-  const blue=material('daxingTail','#4b6984');
-  const red=material('daxingRed','#a95b49');
   const unitBox=new THREE.BoxGeometry(1,1,1);
   function box(w,h,d,mat,x,y,z,parent=root) {
     const m=new THREE.Mesh(unitBox,mat);m.scale.set(w,h,d);m.position.set(x,y+h/2,z);parent.add(m);return m;
@@ -126,18 +124,6 @@ export function buildDaxingScenery({THREE, group, project, terrainHeight=()=>0, 
   function beam(a,b,width,height,mat,y,parent=root){
     const mesh=box(width,height,Math.hypot(b.x-a.x,b.z-a.z),mat,(a.x+b.x)/2,y,(a.z+b.z)/2,parent);mesh.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);return mesh;
   }
-  const aircraftGeo=new THREE.CapsuleGeometry(1.9,31,5,12),engineGeo=new THREE.CylinderGeometry(1.05,.95,3.7,10);
-  const wingGeo=new THREE.BufferGeometry();wingGeo.setAttribute('position',new THREE.Float32BufferAttribute([-17.5,0,6,-2,0,-5,2,0,-5,-17.5,0,6,2,0,-5,17.5,0,6,-17.5,0,6,17.5,0,6,2,0,2],3));wingGeo.computeVertexNormals();
-  const wingMat=new THREE.MeshStandardMaterial({color:'#c8cccb',roughness:.65,side:THREE.DoubleSide});
-  function aircraft(x,z,outward,index){
-    const p=new THREE.Group();p.position.set(x,base+4.6,z);p.rotation.y=Math.atan2(outward.x,outward.z);root.add(p);
-    const fuselage=new THREE.Mesh(aircraftGeo,white);fuselage.rotation.x=Math.PI/2;p.add(fuselage);p.add(new THREE.Mesh(wingGeo,wingMat));
-    const tail=box(.4,7,5.4,index%3?blue:red,0,1,13,p);tail.rotation.x=-.25;
-    box(12,.3,3.5,white,0,1,12,p);
-    for(const x of[-5.4,5.4]){const e=new THREE.Mesh(engineGeo,dark);e.rotation.x=Math.PI/2;e.position.set(x,-1.3,.6);p.add(e);}
-    for(const x of[-2.4,2.4])box(.65,2.3,1.5,dark,x,-4.6,5,p);
-    box(.5,2.5,.8,dark,0,-4.6,-12,p);
-  }
   let gates=0;
   for(let arm=0;arm<pierBearings.length;arm++){
     const dir=bearingVector(pierBearings[arm]),a=Math.atan2(dir.y,dir.x),R=radiusAt(a);
@@ -153,7 +139,7 @@ export function buildDaxingScenery({THREE, group, project, terrainHeight=()=>0, 
       beam(start,end,4.4,3.3,pale,base+5.3);box(7,3.8,7,glass,end.x,base+5,end.z);
       box(1.3,5,1.3,pale,end.x,base,end.z);
       beam({x:end.x+side.x*12,z:end.z+side.z*12},{x:end.x+side.x*65,z:end.z+side.z*65},.7,.002,paint,base+G.paint);
-      if(gates%4===0)aircraft(end.x+side.x*39,end.z+side.z*39,side,gates);
+      onBridge?.(start,end);
       gates++;
     }
   }
@@ -189,5 +175,5 @@ export function buildDaxingScenery({THREE, group, project, terrainHeight=()=>0, 
     if(!g.attributes.uv)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(n*2),2));
     normalized.add(g);
   });
-  return {glass,group:root,terminalCenter:{...center,y:base},footprintBased:!!sourceOutline,gates,staticAircraft:Math.ceil(gates/4)};
+  return {glass,group:root,terminalCenter:{...center,y:base},footprintBased:!!sourceOutline,gates,staticAircraft:0};
 }

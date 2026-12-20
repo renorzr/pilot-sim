@@ -4,7 +4,7 @@ import {GROUND_LAYERS as G,surfaceDepth,groundPaint,orderGroundPaint} from './gr
 // profiles, facade divisions, heights and bridge equipment are visual estimates.
 // Silver airfoil roof sections follow the KIX T1 exterior references; source plans
 // determine footprint placement. No photograph or third-party model is bundled.
-export function buildKansaiScenery({THREE,group,project,terrainHeight=()=>0,features=[],materials={},roadsManagedExternally=false}){
+export function buildKansaiScenery({THREE,group,project,terrainHeight=()=>0,features=[],materials={},roadsManagedExternally=false,onBridge}){
  const root=new THREE.Group();root.name='RJBB-Kansai-terminal-complex';group.add(root);
  const material=(key,color,extra={})=>materials[key]||new THREE.MeshStandardMaterial({color,roughness:.72,...extra});
  const roof=materials.kansaiRoof||new THREE.MeshPhysicalMaterial({color:'#c0cbd0',metalness:.38,roughness:.42,clearcoat:.12,side:THREE.DoubleSide});
@@ -111,6 +111,7 @@ export function buildKansaiScenery({THREE,group,project,terrainHeight=()=>0,feat
    const candidates=unique.flatMap(t=>t.p.map((v,i)=>{const w=t.p[(i+1)%t.p.length],ex=w.x-v.x,ez=w.z-v.z,l=ex*ex+ez*ez,u=l?Math.max(0,Math.min(1,((a.x-v.x)*ex+(a.z-v.z)*ez)/l)):0;return{x:v.x+ex*u,z:v.z+ez*u};}));
    const terminal=candidates.sort((b,c)=>Math.hypot(b.x-a.x,b.z-a.z)-Math.hypot(c.x-a.x,c.z-a.z))[0];if(!terminal)continue;
    const end={x:a.x+dx*3+dz*6,z:a.z+dz*3-dx*6},base=terrainHeight(a.x,a.z);
+   onBridge?.(terminal,end);
    glazedBridge(terminal,end,base);box(5,3,5,glass,end.x,base+4.5,end.z);gates++;
   }
  }

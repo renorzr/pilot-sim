@@ -1,0 +1,71 @@
+# Ordinary airport apron operations
+
+The visual layer uses the ordinary registry only. Airport layouts are estimates for the game. Stand sources are the bundled airport packs (including OpenStreetMap contributors under ODbL, see ASSETS.md). Livery colours, two-letter marks and vehicles are original procedural geometry. There are no additional asset requests.
+
+## Updating the inventory
+
+After changing stands, apron geometry, runway access or terminal structures, regenerate the modern Hong Kong data with `node ops/compile-hongkong-layouts.mjs` and `node ops/build-hongkong-ground.mjs`. Run `node ops/build-airport-operations.mjs` and inspect the counts. Pass `--check` to compare with the committed inventory. Run `NODE_ENV=test node --test game/tests/airport-operations.test.mjs` and inspect apron and taxi views after changing a layout.
+
+The compiler projects departure, entry, arrival and optional Hong Kong routes into the default runway frame. It reserves all candidate assignments throughout the flight. The 47 m corridor includes a 40 m half-span, the LAX lateral adjustment and a tracking allowance. Additional runway and taxiway buffers protect the other paved routes. A 6 km local search excludes the neighbouring airport in shared data. Each accepted stand keeps its lead ID, centre, forward yaw in radians, maximum wingspan and clearance radius. Conflicting candidates are removed before occupancy is calculated.
+
+Hong Kong retains N24 through N36 for the player. Fixed bridge bearings supply the origin of each moving sleeve, with the other end at the forward left door. The surveyed pier aprons aren't represented by the small outlying OSM apron polygons. Remote stands use those polygons and stairs. The seven player lines are never used as background anchors.
+
+## Simulation and resource ownership
+
+Flight, airport, light setting and layout version determine the inventory sample. `world.stats().operations` reports total, reserved, eligible and occupied counts plus the eligible occupancy ratio and visible batch count. The base includes player positions and accepted background positions only. All projections of the same airport use the same sample. Old ordinary recordings default to seed zero. Historical layouts omit the layer.
+
+Each stand has one exclusive service area. Vehicles drive straight in and reverse along the same spur. The baggage tractors keep both trailers aligned. There are no turns, shared sections, runway movements or live aircraft control inputs. The simulation clock determines the work phase even after a seek or a world swap. Outside the local zone the renderer skips vehicle sampling. Instance buffers, meshes and materials belong to the world and are released with it.
+
+## Local targeted verification
+
+The compiler reproduced 761 eligible stands and 17 reserved player positions. The browser review used the actual game world and surveyed city resources on a loopback static server. One apron view and one low taxi perspective per airport were centred on the occupied stand nearest the departure gate. Geometry checks cover the full inventory, including pairs never selected together in these views. The camera checks are representative views, not an exhaustive visual review of every combination.
+
+| Airport | Eligible | Reserved | Sample occupied | Seed |
+| --- | ---: | ---: | ---: | ---: |
+| Daxing | 129 | 1 | 93 | 9 |
+| Xiaoshan | 48 | 1 | 35 | 4 |
+| Changi | 56 | 1 | 40 | 3 |
+| Kansai | 21 | 1 | 15 | 6 |
+| JFK | 58 | 1 | 42 | 12 |
+| LAX | 92 | 1 | 69 | 2 |
+| LGA | 13 | 1 | 9 | 3 |
+| Shuangliu | 126 | 1 | 92 | 18 |
+| Hongqiao | 79 | 1 | 59 | 2 |
+| Pudong | 118 | 1 | 84 | 5 |
+| Hong Kong | 21 | 7 | 15 | 7 (night) |
+
+### Rendering measurements
+
+The reference renderer and terminal builders came from 369e6cbc. Both versions used the same simulation harness, aircraft, site data, antialiasing and default shadow settings in Chromium 158.0.8127.0 with SwiftShader at 800 × 450. Each cold run opened a new browser. The test waited for world readiness, advanced the simulation in 20 ms steps, warmed each view for three renders including a wait for pending city work, then timed eight rendered frames. The Hong Kong night case used 24 frames per version after the first eight-frame comparison exceeded the cockpit target (5.14%). The revised layer simplifies wheels, windows and tail markings beyond 360 m. GPU readback forced completion on every measured frame. FPS is the reciprocal of mean frame time. Absolute rates reflect software rasterization and do not predict device GPU rates.
+
+Daxing used 107 looking into the terminal (operations fully culled), followed by a 64° panorama from 630 m above the airport datum. Day used seed 9 with 93 parked aircraft and night used seed 15 with 92. The loaded cockpit case used the actual Hong Kong N24 taxi handoff following automatic departure, 15 parked aircraft in each light setting and seeds 4 and 7. The camera used the game cockpit rig without DOM instruments. No flight or ATC state was injected.
+
+Total calls are the renderer counter on the final measured frame. Layer calls count visible instanced batches. Memory deltas compare container anonymous memory and Chromium heap plus backing stores after garbage collection in decimal MB. Small negative values reflect measurement noise. Both variants used one test bundle containing both rendering paths. Procedural templates and the inventory require no additional model or texture download. The new inventory itself is approximately 68 KiB uncompressed.
+
+| View | Before ms | After ms | Before FPS | After FPS | FPS drop | Total calls | Layer calls | Δ anon MB | Δ JS MB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| daxing day cockpit | 7286.6 | 7346.0 | 0.1372 | 0.1361 | 0.81% | 572 → 566 | 0 | 1.24 | -0.37 |
+| daxing day overview | 2455.8 | 2494.6 | 0.4072 | 0.4009 | 1.56% | 476 → 480 | 9 | 5.65 | 0.89 |
+| daxing night cockpit | 7015.3 | 7004.9 | 0.1425 | 0.1428 | -0.15% | 571 → 568 | 0 | -4.44 | -0.91 |
+| daxing night overview | 2130.4 | 2166.3 | 0.4694 | 0.4616 | 1.66% | 405 → 416 | 13 | -6.61 | 0.15 |
+| hongkong day cockpit | 1327.3 | 1344.5 | 0.7534 | 0.7438 | 1.28% | 70 → 82 | 11 | 8.02 | 0.46 |
+| hongkong night cockpit | 1114.8 | 1139.0 | 0.8970 | 0.8779 | 2.13% | 70 → 85 | 14 | -8.87 | 0.55 |
+
+<details><summary>Raw frame samples in ms</summary>
+
+```text
+daxing/base/day/8 cockpit 7236 7555 7302 7250 7238 7198 7275 7239
+daxing/base/day/8 overview 2470 2417 2518 2417 2439 2465 2456 2464
+daxing/base/night/8 cockpit 7193 7001 7041 6920 6938 6906 6949 7174
+daxing/base/night/8 overview 2114 2172 2112 2113 2116 2109 2167 2140
+daxing/new/day/8 cockpit 7241 7217 7465 7279 7558 7417 7253 7338
+daxing/new/day/8 overview 2482 2484 2500 2535 2482 2541 2455 2478
+daxing/new/night/8 cockpit 7010 6940 7247 7057 6967 6938 6938 6942
+daxing/new/night/8 overview 2137 2178 2185 2162 2199 2188 2144 2137
+hongkong/base/day/8 cockpit 1315 1282 1355 1314 1280 1335 1450 1287
+hongkong/new/day/8 cockpit 1303 1380 1353 1346 1369 1354 1297 1354
+hongkong/base/night/24 cockpit 1065 1096 1084 1071 1083 1093 1138 1085 1086 1348 1189 1049 1102 1086 1080 1097 1104 1086 1279 1176 1090 1066 1084 1118
+hongkong/new/night/24 cockpit 1071 1094 1113 1146 1093 1111 1130 1076 1109 1338 1235 1076 1107 1133 1084 1158 1126 1152 1116 1361 1177 1104 1118 1109
+```
+
+</details>

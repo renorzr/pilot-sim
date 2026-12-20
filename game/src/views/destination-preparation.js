@@ -9,7 +9,7 @@ export function createDestinationPreview(airportId,flight){
  const baseId=airportBaseId(airportId);
  return createFlight('landing',{
   ...(airportOf(baseId).historicalLayout?{airportId:baseId,scenario:'full'}:{levelId:airportId==='us1549'?'history-us1549':baseId+'-landing'}),
-  timeOfDay:arrivalTimeOfDay(flight),
+  operationsSeed:flight?.operationsSeed,timeOfDay:arrivalTimeOfDay(flight),
   runwayId:runwayOf(airportId).id,
   ...(flight?.airline?{aircraft:flight.aircraft,weight:flight.weight,landingConfig:flight.landingConfig}:{}),
  });

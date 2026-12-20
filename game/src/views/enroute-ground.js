@@ -1,7 +1,7 @@
 import {padTerrainBounds} from './earth-render-frame.js';
 import * as THREE from 'three';
-import {landColor,slope,terrainMaterial} from '../terrain/region-world.js';
-import {regionTerrain} from '../terrain/region-terrain.js';
+import {landColor,slope,terrainMaterial,splitCoast} from '../terrain/region-world.js';
+import {regionTerrain,arrivalGrid} from '../terrain/region-terrain.js';
 import {flightSurface} from '../terrain/heightfield.js';
 import {GLOBAL_RADIUS,navigationAnchor,terrainGeo,tileKey} from '../terrain/global-terrain.js';
 import {createTileLoader} from '../terrain/global-tiles.js';
@@ -14,7 +14,7 @@ const size=50000,edge=500,rad=Math.PI/180;
 // Fan only cells adjoining a finer edge. No skirts, overlapping water or
 // T-junctions, and level changes never move the neighbour's shared vertices.
 export function globalGeometry(frame,left,top,step,elevation){
- const indices=[],positions=[],normals=[],fade=[],lookup=new Map();
+ const indices=[],positions=[],normals=[],fade=[],marine=[],lookup=new Map();
  const color=new THREE.Color(),normal=new THREE.Vector3(),keys=new Set();
  const {grid,geoAt,sample}=frame;
  const field={step:edge,extended:sample};
@@ -23,7 +23,8 @@ export function globalGeometry(frame,left,top,step,elevation){
   if(lookup.has(key))return lookup.get(key);
   const index=positions.length/3;
   lookup.set(key,index);
-  const {msl,wet}=sample(x,z);
+  const {msl,wet,sea}=sample(x,z);
+  marine.push(+!!sea);
   positions.push(x,msl-elevation,z);
   slope(field,x,z,normal);
   normals.push(normal.x,normal.y,normal.z);
@@ -56,7 +57,7 @@ export function globalGeometry(frame,left,top,step,elevation){
  geometry.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));
  geometry.setAttribute('terrainFade',new THREE.Float32BufferAttribute(fade,4));
  geometry.userData.keys=keys;
- return geometry;
+ return splitCoast(geometry,marine,elevation);
 }
 
 function shade(geometry,frame,loader,elevation){
@@ -106,16 +107,14 @@ export function createEnrouteGround(scene,airport,water,onChange=()=>{},request)
   const anchor=navigationAnchor(state),position=camera.position;
   let x=0,z=0,p,next=home;
   const from=anchor&&geoDistance(anchor,airport.data.airport);
-  const destination=anchor&&state.airline.destination&&airportOf(state.airline.destination);
-  const arrival=destination&&geoDistance(anchor,destination.data.airport)<Math.min(260000,from)
-   ?regionTerrain(destination)?.grid:null;
-  if(arrival&&arrival!==grid&&from>Math.hypot(grid.near.width,grid.near.depth)/2+10000){
+  const arrival=anchor&&arrivalGrid(anchor,from,grid,state.airline.destination);
+  if(arrival){
    // Align to the receiving source lattice before the 65 km handoff. This
    // avoids resampling a shoreline along a differently rotated diagonal.
    const {source,near}=arrival,geo=terrainGeo(state,state.x,state.z);
    if(frame.arrival===arrival)next=frame;
    else{
-    const route={airportId:state.airportId,airline:{destination:destination.id}};
+    const route={airportId:state.airportId,airline:{destination:state.airline.destination}};
     next={arrival,geoAt:source.unproject,sample:(a,b)=>
      Math.abs(a)<=near.width/2&&Math.abs(b)<=near.depth/2
       ?flightSurface(source.unproject(a,b),route):arrival.extended(a,b)};

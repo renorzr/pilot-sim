@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {writeFile,mkdir} from 'node:fs/promises';
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import * as THREE from 'three';
 import {AIRPORTS,airportOf,airportRunwayId,runwayOptions} from '../src/airports/registry.js';
 import {departureNavigation} from '../src/missions/airline-navigation.js';
 import {navigationTurn} from '../src/missions/navigation-turns.js';
 import {pathSolution,legOrigin} from '../src/missions/navigation-path.js';
-import {regionTerrain,TILE_SIZE} from '../src/terrain/region-terrain.js';
+import {regionTerrain,geographicSurface,TILE_SIZE} from '../src/terrain/region-terrain.js';
 import {createRegionWorld,tileGeometry} from '../src/terrain/region-world.js';
 import {surfaceHeight,sweptContact,terrainRadioAltitude,terrainConfig,terrainHeight,waterAt,continuousCoarseSurface} from '../src/terrain/heightfield.js';
 import {bearingSurface} from '../src/sim/runway-contact.js';
@@ -171,4 +171,136 @@ test('hand-picked offshore, island, lake and mountain points: collision, radio h
  world.update(camera);assert(world.root.children.includes(first));
  camera.position.x=-75000;world.update(camera);assert(!first.parent);
  world.dispose();assert.equal(scene.children.length,0);
+});
+
+test('marine words and the largest confirmed source errors in every pack',async()=>{
+ const {regions}=JSON.parse(await readFile(new URL('../../ops/assets/region-sources-v1.json',import.meta.url)));
+ // Original peak locations in the source lattices, plus an alpine lake.
+ const controls={
+  daxing:[-110000,-68000,24],xiaoshan:[124500,-75500,734],changi:[-77500,-123500,6105],
+  kansai:[26000,70500,1984],jfk:[-19000,-103000,647],lax:[-56500,52500,333],
+  pudong:[5000,-157500,2109],hongkong:[27500,8000,2947],shuangliu:[-119500,-38000,0]
+ };
+ for(const [id,pack] of Object.entries(packs)){
+  const [x,z,count]=controls[id],{audit}=regions[id],{grid}=regionTerrain(id);
+  assert.equal(pack.sha256,audit.sha256,id);
+  assert.equal(audit.raisedSea,count,id);
+  assert.equal(audit.remainingRaisedSea,0,id);
+  const bytes=Buffer.from(pack.data,'base64');
+  let total=0;
+  for(let i=0;i<bytes.length;i+=2){
+   const word=bytes.readUInt16LE(i);
+   if(!(word&2))continue;
+   if(word!==3)assert.fail(id+' raised or dry marine node '+i/2);
+   total++;
+   const k=i/2,x=k%grid.stride*grid.step-grid.halfWidth,z=Math.floor(k/grid.stride)*grid.step-grid.halfDepth;
+   // The near survey owns the inner rectangle. Outside, check the composed
+   // vertices too, including overlaps and the final shared atlas row.
+   if(Math.abs(x)<=grid.near.width/2&&Math.abs(z)<=grid.near.depth/2)continue;
+   const vertex=grid.sample(x,z);
+   if(!vertex.sea||!vertex.water||vertex.msl!==0)assert.fail(id+' lost marine vertex '+x+','+z);
+  }
+  assert.equal(total,pack.seaNodes,id);
+  const q=grid.sample(x,z,true);
+  assert(q.water,id);
+  assert.equal(q.sea,count>0,id);
+  assert.equal(q.msl,count?0:4626,id);
+ }
+ assert.equal(regions.changi.audit.isolated,70);
+ assert.equal(regions.changi.audit.isolatedSea,43);
+ // A small forested island outvoted by the original 3x3 water mask.
+ const island=regionTerrain('changi').grid.sample(-10500,75500,true);
+ assert(!island.water&&island.msl===386);
+ // Conversely, a coarse ocean vote must not swallow actual terrain in the
+ // outer blend band or flatten inland water on the last shared vertex.
+ for(const [id,x,z,msl,water] of [
+  ['kansai',-72500,-125500,335,false],['pudong',57000,-163500,445,false],
+  ['changi',125500,115000,121,false],['daxing',-93000,-130000,3,true]
+ ]){
+  const q=regionTerrain(id).grid.sample(x,z);
+  assert(!q.sea&&q.water===water&&q.msl===msl,id+' coastline');
+ }
+});
+
+test('overlapping shore grids retain surveyed sea on departure, arrival and remote overflight',()=>{
+ const {grid}=regionTerrain('xiaoshan');
+ for(const [x,z] of [[121000,-128500],[126000,-57000]]){
+  const geo=grid.source.unproject(x,z);
+  const surface=geographicSurface(geo);
+  assert(surface.sea&&surface.water&&surface.msl===0);
+  const tile=tileGeometry(grid,Math.floor(x/TILE_SIZE)*TILE_SIZE,Math.floor(z/TILE_SIZE)*TILE_SIZE,grid.source.elevationM);
+  const mesh=new THREE.Mesh(tile,new THREE.MeshBasicMaterial());
+  try{
+   for(const [dx,dz] of [[0,0],[50,30],[-40,-80]]){
+    const p=grid.source.unproject(x+dx,z+dz);
+    const [hit]=new THREE.Raycaster(new THREE.Vector3(x+dx,2000,z+dz),new THREE.Vector3(0,-1,0)).intersectObject(mesh);
+    assert(hit&&Math.abs(hit.point.y+grid.source.elevationM)<.001);
+    for(const [airportId,destination] of [['xiaoshan','lax'],['lax','xiaoshan']]){
+     const s={airportId,x:0,z:0,airline:{continuous:true,destination,navigation:{kind:'enroute',geo:p}}};
+     const h=surfaceHeight(0,0,s);
+     assert.equal(h+airportOf(s).elevationM,0);
+     assert(waterAt(0,0,s,h));
+    }
+   }
+  }finally{mesh.material.dispose();tile.dispose();}
+ }
+});
+
+test('Kansai and Changi sea peaks stay at MSL through runway transforms, contact and GPWS',()=>{
+ for(const [base,points] of [
+  ['kansai',[[134.952646,34.637658],[134.863362,34.636254],[134.813193,34.637657]]],
+  ['changi',[[103.714497,1.254722]]]
+ ]){
+  for(const runway of runwayOptions(base)){
+   const airportId=airportRunwayId(base,runway.id),ap=airportOf(airportId),region=regionTerrain(ap);
+   for(const [lon,lat] of points){
+    const p=ap.project(lon,lat),center=region.point(p.x,p.z);
+    for(const [dx,dz] of [[0,0],[100,100],[-100,-100],[150,-80],[-80,150],[80,-150],[-150,80]]){
+     const x=center.x+dx,z=center.z+dz,local=region.toLocal.point({x,z});
+     const label=airportId+' '+x+','+z;
+     const q=region.grid.sample(x,z);
+     assert(q.water&&q.sea&&q.msl===0,label);
+     const h=surfaceHeight(local.x,local.z,ap);
+     assert.equal(h+ap.elevationM,0,label);
+     assert(waterAt(local.x,local.z,ap,h),label);
+     const s={airportId,...local,y:h+ap.runway.ground+30,pitch:0,roll:0,yaw:0,yawRate:0,
+      velocity:{x:0,y:0,z:-20},airData:{groundSpeed:20,groundTrack:0}};
+     assert(Math.abs(terrainRadioAltitude(s)-30)<1e-6,label);
+     assert.equal(predictTerrain(s).level,0,label);
+     assert.equal(sweptContact(s,{...s,z:s.z-100}),null,label);
+     assert.equal(sweptContact(s,{...s,y:h-5})?.type,'water',label);
+     const route={...s,airline:{continuous:true,destination:'lax',navigation:{kind:'enroute',geo:region.grid.source.unproject(x,z)}}};
+     assert.equal(surfaceHeight(s.x,s.z,route)+ap.elevationM,0,label);
+    }
+   }
+  }
+ }
+});
+
+test('mixed regional shore triangles match visible faces on both sides of the waterline',()=>{
+ const {grid}=regionTerrain('kansai'),elevation=grid.source.elevationM;
+ const material=new THREE.MeshBasicMaterial();
+ let mixed=0;
+ for(const [left,top] of [[-40000,0],[-50000,10000],[-40000,10000],[20000,70000],[-10000,40000]]){
+  const geometry=tileGeometry(grid,left,top,elevation),mesh=new THREE.Mesh(geometry,material);
+  const {position,terrainFade}=geometry.attributes,index=geometry.index;
+  for(let i=0;i<index.count;i+=3){
+   const a=index.getX(i),b=index.getX(i+1),c=index.getX(i+2);
+   if(Math.max(a,b,c)<(TILE_SIZE/grid.step+1)**2)continue;
+   const center=(attr,k)=>(attr.getComponent(a,k)+attr.getComponent(b,k)+attr.getComponent(c,k))/3;
+   const x=center(position,0),z=center(position,2),q=grid.sample(x,z);
+   assert(Math.abs(q.msl-center(position,1)-elevation)<.001,x+','+z);
+   assert.equal(q.water,center(terrainFade,3)<=0);
+   if(q.sea)assert.equal(q.msl,0);
+   mixed++;
+  }
+  for(const [x,z] of [[-35000,4500],[-40000,11000],[-43000,14500]]){
+   if(x<left||x>=left+10000||z<top||z>=top+10000)continue;
+   const [hit]=new THREE.Raycaster(new THREE.Vector3(x,2000,z),new THREE.Vector3(0,-1,0)).intersectObject(mesh);
+   assert(hit&&Math.abs(hit.point.y+elevation)<.001);
+  }
+  geometry.dispose();
+ }
+ material.dispose();
+ assert(mixed>100);
 });

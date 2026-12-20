@@ -185,3 +185,19 @@ test('bounded display cache evicts the least recent block without changing a ter
   assert.equal(globalSample(point).msl,height);
  }finally{loader.dispose();}
 });
+
+test('Kansai open sea stays flat through the full regional fade and the first global cells',()=>{
+ const {grid}=regionTerrain('kansai'),x=60000;
+ for(const runway of runwayOptions('kansai')){
+  const airportId=airportRunwayId('kansai',runway.id),airport=airportOf(airportId);
+  for(let z=grid.halfDepth-16000;z<=grid.halfDepth+1500;z+=125){
+   const geo=grid.source.unproject(x,z),p=airport.project(geo.longitude,geo.latitude);
+   const state={airportId,airline:{continuous:true}},h=surfaceHeight(p.x,p.z,state);
+   assert.equal(h+airport.elevationM,0,airportId+' '+z);
+   assert(waterAt(p.x,p.z,state,h));
+   const route={...state,x:0,z:0,airline:{continuous:true,destination:'changi',navigation:{kind:'enroute',geo}}};
+   assert.equal(surfaceHeight(0,0,route)+airport.elevationM,0);
+   assert(waterAt(0,0,route,h));
+  }
+ }
+});

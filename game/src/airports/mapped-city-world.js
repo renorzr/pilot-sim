@@ -1,3 +1,4 @@
+import {opaqueCoverage} from '../views/earth-render-frame.js';
 import {buildingLights,lightWaterMask,imageryWaterMask} from './city-district-lights.js';
 import {validateSceneryFrame} from '../regions/scenery-source.js';
 import {airportOf} from './registry.js';
@@ -148,7 +149,9 @@ async function prepareMappedCity(options,{own,resources}){
   if(!record){const t=new THREE.DataTexture(new Uint8Array([0]),1,1,THREE.RedFormat,THREE.UnsignedByteType);t.needsUpdate=true;imageryStep();return own(t);}
   const original=own(await loadTexture(record,loader)),canvas=document.createElement('canvas');canvas.width=record.width;canvas.height=record.height;const context=canvas.getContext('2d',{willReadFrequently:true});context.drawImage(original.image,0,0);const rgba=context.getImageData(0,0,canvas.width,canvas.height).data,red=new Uint8Array(canvas.width*canvas.height);
   for(let y=0;y<canvas.height;y++)for(let x=0;x<canvas.width;x++)red[y*canvas.width+x]=rgba[((canvas.height-1-y)*canvas.width+x)*4];
-  const t=new THREE.DataTexture(red,canvas.width,canvas.height,THREE.RedFormat,THREE.UnsignedByteType);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;resources.delete(original);original.dispose();imageryStep();return own(t);
+  const t=new THREE.DataTexture(red,canvas.width,canvas.height,THREE.RedFormat,THREE.UnsignedByteType);t.generateMipmaps=true;
+  t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;
+  t.anisotropy=Math.min(8,maxAnisotropy);t.needsUpdate=true;resources.delete(original);original.dispose();imageryStep();return own(t);
  }
  const[seaMask,coastMask]=await Promise.all([loadMask(imagery.seaMask),loadMask(imagery.coastMask)]);
  const root=new THREE.Group();root.name=airport.id+'-city-region';const sourceGeometries=new Set();
@@ -213,6 +216,7 @@ async function prepareMappedCity(options,{own,resources}){
  // Publish the terrain binding only after every required layer is ready.
  const previousMap=material.map,previousKey=material.customProgramCacheKey;
  const previousColor=material.color.clone(),{vertexColors,roughness}=material;
+ const previousCoverage=Object.fromEntries(Object.keys(opaqueCoverage).map(k=>[k,material[k]]));
  const terrainDepth=material.onBeforeCompile,terrainDepthKey=material.customProgramCacheKey();
  resources.add({dispose(){
   if(material.map!==textures[0])return;
@@ -220,16 +224,39 @@ async function prepareMappedCity(options,{own,resources}){
   material.color.copy(previousColor);
   material.vertexColors=vertexColors;
   material.roughness=roughness;
+  Object.assign(material,previousCoverage);
   material.onBeforeCompile=terrainDepth;
   material.customProgramCacheKey=previousKey;
   material.needsUpdate=true;
  }});
+ if(options.multisampled&&(imagery.seaMask||imagery.coastMask))Object.assign(material,opaqueCoverage);
  material.map=textures[0];material.vertexColors=false;material.color.set('#eeeede');material.roughness=1;
  if(options.surfaceColor)resources.add({dispose:options.surfaceColor.bind(records,textures,material.color)});
  material.onBeforeCompile=shader=>{
   terrainDepth(shader);
   Object.assign(shader.uniforms,uniforms);
-  let declarations='uniform vec3 cityFallback;uniform sampler2D citySeaMask;uniform sampler2D cityCoastMask;uniform vec4 citySeaRect;uniform vec4 cityCoastRect;uniform sampler2D cityRegional;uniform vec4 cityRegionRect;\n',samples='vec2 cityUV=vMapUv;\nvec2 seaUV=(cityUV-citySeaRect.xy)/citySeaRect.zw;vec2 coastUV=(cityUV-cityCoastRect.xy)/cityCoastRect.zw;if(all(greaterThanEqual(seaUV,vec2(0.)))&&all(lessThanEqual(seaUV,vec2(1.)))&&texture2D(citySeaMask,seaUV).r>.98)discard;if(all(greaterThanEqual(coastUV,vec2(0.)))&&all(lessThanEqual(coastUV,vec2(1.)))&&texture2D(cityCoastMask,coastUV).r>.98)discard;\nvec4 cityColor=vec4(cityFallback,1.);\nif(all(greaterThanEqual(cityUV,vec2(0.)))&&all(lessThanEqual(cityUV,vec2(1.)))){vec4 c=texture2D(map,cityUV);float edge=min(min(cityUV.x,cityUV.y),min(1.-cityUV.x,1.-cityUV.y));cityColor.rgb=mix(cityColor.rgb,c.rgb,c.a*smoothstep(0.,.008,edge));}\n';
+  let declarations='uniform vec3 cityFallback;uniform sampler2D citySeaMask;uniform sampler2D cityCoastMask;uniform vec4 citySeaRect;uniform vec4 cityCoastRect;uniform sampler2D cityRegional;uniform vec4 cityRegionRect;\n';
+  // Keep the original .98 boundary in magnification. In the distance the
+  // filtered mask measures water coverage over the whole pixel footprint.
+  declarations+=`
+float maskedWater(sampler2D mask,vec2 uv){
+ vec2 size=vec2(textureSize(mask,0));
+ float footprint=max(length(dFdx(uv)*size),length(dFdy(uv)*size));
+ float water=texture2D(mask,uv).r;
+ if(any(lessThan(uv,vec2(0.)))||any(greaterThan(uv,vec2(1.))))return 0.;
+ return mix(smoothstep(.96,1.,water),water,smoothstep(1.,4.,footprint));
+}
+`;
+  let samples=`vec2 cityUV=vMapUv;
+float waterCoverage=max(maskedWater(citySeaMask,(cityUV-citySeaRect.xy)/citySeaRect.zw),
+                        maskedWater(cityCoastMask,(cityUV-cityCoastRect.xy)/cityCoastRect.zw));
+#ifdef ALPHA_TO_COVERAGE
+ diffuseColor.a*=1.-waterCoverage;
+#else
+ if(waterCoverage>.5)discard;
+#endif
+`;
+  samples+='vec4 cityColor=vec4(cityFallback,1.);\nif(all(greaterThanEqual(cityUV,vec2(0.)))&&all(lessThanEqual(cityUV,vec2(1.)))){vec4 c=texture2D(map,cityUV);float edge=min(min(cityUV.x,cityUV.y),min(1.-cityUV.x,1.-cityUV.y));cityColor.rgb=mix(cityColor.rgb,c.rgb,c.a*smoothstep(0.,.008,edge));}\n';
   samples+='vec2 regionUV=(cityUV-cityRegionRect.xy)/cityRegionRect.zw;if(all(greaterThanEqual(regionUV,vec2(0.)))&&all(lessThanEqual(regionUV,vec2(1.)))){float edge=min(min(regionUV.x,regionUV.y),min(1.-regionUV.x,1.-regionUV.y));vec4 c=texture2D(cityRegional,regionUV);cityColor.rgb=mix(cityColor.rgb,c.rgb,c.a*smoothstep(0.,.008,edge));}\n';
   for(let i=0;i<slots;i++){
    declarations+=`uniform sampler2D cityDetail${i};uniform vec4 cityRect${i};\n`;
@@ -237,9 +264,9 @@ async function prepareMappedCity(options,{own,resources}){
   }
   shader.fragmentShader=declarations+shader.fragmentShader.replace('#include <map_fragment>',samples+'diffuseColor*=cityColor;');
  };
- material.customProgramCacheKey=()=>`${airport.id}-imagery-lod-v3-mask-rect-${slots}-${terrainDepthKey}`;material.needsUpdate=true;scene.add(root);
+ material.customProgramCacheKey=()=>`${airport.id}-imagery-lod-v4-mask-rect-${slots}-${terrainDepthKey}`;material.needsUpdate=true;scene.add(root);
  const proceduralTextures=new Set();root.traverse(o=>{if(o.material?.map)proceduralTextures.add(o.material.map);});const proceduralTextureBytes=[...proceduralTextures].reduce((sum,t)=>sum+t.image.width*t.image.height*4,0);
- const baseBytes=records.reduce((s,r)=>s+r.bytes,0)+(imagery.seaMask?.bytes||0)+(imagery.coastMask?.bytes||0),baseGpuBytes=records.reduce((s,r)=>s+r.width*r.height*4*4/3,0)+(imagery.seaMask?imagery.seaMask.width*imagery.seaMask.height:1)+(imagery.coastMask?imagery.coastMask.width*imagery.coastMask.height:1);
+ const baseBytes=records.reduce((s,r)=>s+r.bytes,0)+(imagery.seaMask?.bytes||0)+(imagery.coastMask?.bytes||0),baseGpuBytes=records.reduce((s,r)=>s+r.width*r.height*4*4/3,0)+(imagery.seaMask?imagery.seaMask.width*imagery.seaMask.height*4/3:1)+(imagery.coastMask?imagery.coastMask.width*imagery.coastMask.height*4/3:1);
  const stats={airportId:airport.id,regionId,season,imagery:imagery.label||imageryManifestPath,imageryNativeGsdM:imagery.sourceNativeGsdM,captureDates:imagery.captureDates,overviewBounds:imagery.overview.bounds,availableDetailTiles:imagery.tiles.length,blocks:denseData.count,sourceCacheHit,heightSources:buildingManifest.heightSources,buildingDataBytes:buildingManifest.bytes,buildingDecodedBytes:denseData.byteLength,proceduralTextureCount:proceduralTextures.size,proceduralTextureBytes,landmarks:landmarks.records||[],landmarkStats:landmarks.stats};
  const direction=new THREE.Vector3(),focus=new THREE.Vector3();
  function deactivate(){

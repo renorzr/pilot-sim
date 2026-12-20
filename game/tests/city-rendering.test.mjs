@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {airportOf} from '../src/airports/registry.js';
 import {updateNightClip} from '../src/airports/scenery-config.js';
 import {districtPoints,lightRange,roadLamps} from '../src/airports/city-night-lighting.js';
-import {configureDenseCityMaterial} from '../src/airports/dense-city-render.js';
+import {configureDenseCityMaterial,createDenseCityRenderer} from '../src/airports/dense-city-render.js';
 import {mappedCacheNamespaces} from '../src/airports/city-persistent-cache.js';
 import {loadRunwayCity} from '../src/regions/runway-city.js';
 import {loadMappedCity} from '../src/airports/mapped-city-world.js';
@@ -132,4 +132,27 @@ test('New York tower lights stay on the four modelled roof centres in either fra
   }
   root.setNight(false);assert(!lights.visible);
  }
+});
+
+test('district stays whole while member models arrive, then switches once with hysteresis',async()=>{
+ const root=new THREE.Group(),material=new THREE.MeshStandardMaterial(),camera=new THREE.PerspectiveCamera(45,1,.7,30000);
+ const tiles=[0,1].map(i=>({id:i+':0',start:i,count:1,minX:i*100,maxX:i*100+10,minZ:0,maxZ:10,topY:12}));
+ const data={count:2,manifest:{tiles},building:i=>({
+  ...tiles[i],cx:i*100+5,cz:5,baseY:0,height:12,kind:'home',seed:i,ringCount:1,
+  frame:{x:i*100+5,z:5,width:10,depth:10,angle:0,fill:1},roofColor:0x555555,wallColor:0xaaaaaa
+ })};
+ const visible=()=>root.children.filter(m=>m.visible).map(m=>m.name.at(-1)).sort().join('');
+ const move=z=>{camera.position.set(0,30,z);renderer.update(camera);};
+ let intermediate;
+ const renderer=createDenseCityRenderer({root,data,material,onProgress(){
+  if(root.children.length===1&&camera.position.z===14000)move(10000);
+  if(root.children.length===2)intermediate=visible();
+ }});
+ try{
+  move(14000);await renderer.settled();
+  assert.equal(intermediate,'2');assert.equal(visible(),'00');
+  for(const [z,lods] of [[12000,'00'],[14000,'2'],[12000,'2'],[10000,'00'],[1800,'11'],[2500,'11'],[3300,'00']]){
+   move(z);await renderer.settled();assert.equal(visible(),lods);
+  }
+ }finally{renderer.dispose();material.dispose();}
 });

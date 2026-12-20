@@ -2,9 +2,10 @@ import {createPolygonMask} from '../airports/polygon-mask.js';
 import {airportOf} from '../airports/registry.js';
 import {surfaceHeight} from '../terrain/heightfield.js';
 // The archived source pack predates the extended tidal grid. Its bases may
-// stand above newly interpolated banks (verified maximum <23m for this pack).
+// stand above interpolated banks and the regional terrain blend (53.46 m
+// upper bound measured on the JFK pack, near the NE corner).
 // Rebase rendering and contact together without changing source arrays/heights.
-export const NEW_YORK_GROUND_MARGIN=32;
+export const NEW_YORK_GROUND_MARGIN=64;
 export function newYorkCityData(data,airport){
  const airportMask=airport.sceneryAirportBoundary?.length?createPolygonMask(airport.sceneryAirportBoundary.map(f=>({outer:f.geometry.map(p=>airport.project(...p)),holes:(f.holes||[]).map(r=>r.map(p=>airport.project(...p)))}))):null;
  const offset=airportOf('jfk').elevationM-airport.elevationM,bases=Number.isSafeInteger(data.count)?new Float32Array(data.count).fill(NaN):null;

@@ -33,7 +33,7 @@ export const kansai=mapped(()=>import('./kansai-city-world.js').then(m=>m.loadKa
   approachFacility:'pier',roadsManagedExternally:true,
 });
 export const newYork=mapped(()=>import('./jfk-city-world.js').then(m=>m.loadJfkCity),'jfk',{
-  nightLights:nightProfiles.newYork,
+  nightLights:nightProfiles.newYork,logarithmicDepthBuffer:true,
   obstacleProviders:['bridgeMembers'],newYorkBridge:true,
 });
 export const hudson=mapped(()=>import('../history/nyc-city.js').then(m=>m.loadHistoricalCity),null,{

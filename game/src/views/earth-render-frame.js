@@ -96,7 +96,7 @@ export function curveProgram(shader,material,frame){
   .replace('#include <worldpos_vertex>',worldPosition)
   .replace('#include <fog_vertex>','#ifdef USE_FOG\n vFogDepth=length(mvPosition.xyz);\n#endif\n');
  // Fade the last city cells in the source frame, independently of the
- // viewer's heading. Dither opaque coverage so terrain shows through.
+ // viewer's heading. Use depth-writing MSAA coverage for solid geometry.
  const district=material.userData.earthDistrict;
  if(district){
   shader.vertexShader='uniform mat4 cityFrame; uniform vec2 cityExtent; varying float cityCoverage;\n'+shader.vertexShader.replace('gl_Position=projectionMatrix*mvPosition;',`$&
@@ -105,8 +105,8 @@ export function curveProgram(shader,material,frame){
    cityCoverage=1.-smoothstep(.62,1.,length(uv));
    cityCoverage*=1.-smoothstep(18000.,30000.,length(mvPosition.xyz));`);
   shader.fragmentShader='varying float cityCoverage;\n'+shader.fragmentShader.replace('#include <color_fragment>',
-   district==='lamps'?'$&\ndiffuseColor.a*=cityCoverage;':
-   '$&\nif(cityCoverage<fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584)))))discard;');
+   district==='lamps'||material.alphaToCoverage?'$&\ndiffuseColor.a*=cityCoverage;':
+   '$&\nif(cityCoverage<.5)discard;');
  }
  // Keep additive bulbs chromatic. Mixing in the fog colour once per bulb
  // produces a bright rectangular veil over dense districts.
@@ -127,6 +127,14 @@ export function curveProgram(shader,material,frame){
  }
 }
 
+// Alpha selects covered MSAA samples. Keep destination alpha intact on the
+// premultiplied WebGL canvas, or the page shows through opaque silhouettes.
+export const opaqueCoverage=Object.freeze({
+ alphaToCoverage:true,blending:THREE.CustomBlending,
+ blendSrc:THREE.OneFactor,blendDst:THREE.ZeroFactor,
+ blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor,
+});
+
 // Install only on this renderer. Three picks the effective depth material
 // inside WebGLShadowMap (including lazily cloned variants), so intercept the
 // shared draw entry before compilation rather than walking the scene per frame.
@@ -142,11 +150,14 @@ export function installEarthFrame(renderer,camera,elevation=0,region){
   const {width,depth}=region.grid.near;
   frame.cityExtent.value.set(width/2,depth/2);
  }
+ const multisampled=renderer.getContextAttributes().antialias;
  const installed=frames.has(renderer);
  frames.set(renderer,frame);
  const draw=renderer.renderBufferDirect;
  if(!installed)renderer.renderBufferDirect=function(view,scene,geometry,material,object,group){
   if(!patched.has(material)&&!material.isShaderMaterial){
+   const district=material.userData.earthDistrict;
+   if(multisampled&&(district==='buildings'||district==='trees'))Object.assign(material,opaqueCoverage);
    const compile=material.onBeforeCompile,key=material.customProgramCacheKey();
    material.customProgramCacheKey=()=>key+'-earth-'+(material.userData.earthDistrict??'');
    material.onBeforeCompile=function(shader,owner){

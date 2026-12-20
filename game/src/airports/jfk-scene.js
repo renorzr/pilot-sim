@@ -15,9 +15,24 @@ export function buildJfkScenery({THREE,group,project,terrainHeight=()=>0,feature
  function shape(f){return{p:ring(f.geometry),holes:(f.holes||[]).map(ring)};}
  function mesh(ps,mat,name){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(ps,3));g.computeVertexNormals();const m=new THREE.Mesh(g,mat);m.name=name;root.add(m);return m;}
  function upward(ps){const q=[];for(let i=0;i<ps.length;i+=9){const d=(ps[i+5]-ps[i+2])*(ps[i+6]-ps[i])-(ps[i+3]-ps[i])*(ps[i+8]-ps[i+2]);if(Math.abs(d)<1e-6)continue;for(const j of d>0?[0,3,6]:[0,6,3])q.push(ps[i+j],ps[i+j+1],ps[i+j+2]);}return q;}
+ // Bisect only the longest edge. Adjacent faces (and the glazing below)
+ // then sample the same roof curve, regardless of the opposite vertex.
+ const span=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),mid=(a,b)=>({x:(a.x+b.x)/2,z:(a.z+b.z)/2});
+ const roofStep=35;
  function polygon(p,holes,mat,height,name,refine=false){
   const all=[...p,...holes.flat()],triangles=THREE.ShapeUtils.triangulateShape(p.map(v=>new THREE.Vector2(v.x,-v.z)),holes.map(h=>h.map(v=>new THREE.Vector2(v.x,-v.z)))),positions=[];
-  function triangle(a,b,c,depth=0){const edges=[Math.hypot(a.x-b.x,a.z-b.z),Math.hypot(b.x-c.x,b.z-c.z),Math.hypot(c.x-a.x,c.z-a.z)];if(refine&&depth<6&&Math.max(...edges)>35){const ab={x:(a.x+b.x)/2,z:(a.z+b.z)/2},bc={x:(b.x+c.x)/2,z:(b.z+c.z)/2},ca={x:(c.x+a.x)/2,z:(c.z+a.z)/2};triangle(a,ab,ca,depth+1);triangle(ab,b,bc,depth+1);triangle(ca,bc,c,depth+1);triangle(ab,bc,ca,depth+1);}else for(const v of[a,b,c])positions.push(v.x,height(v),v.z);}
+  function triangle(a,b,c){
+   if(refine){
+    const ab=span(a,b),bc=span(b,c),ca=span(c,a),longest=Math.max(ab,bc,ca);
+    if(longest>roofStep){
+     if(longest===bc)[a,b,c]=[b,c,a];
+     else if(longest===ca)[a,b,c]=[c,a,b];
+     const m=mid(a,b);
+     triangle(a,m,c);triangle(m,b,c);return;
+    }
+   }
+   for(const v of[a,b,c])positions.push(v.x,height(v),v.z);
+  }
   for(const t of triangles)triangle(...t.map(i=>all[i]));return mesh(upward(positions),mat,name);
  }
  const terminals=features.filter(f=>f.tags?.aeroway==='terminal'&&f.geometry.length>=4&&!f.tags.construction&&!f.tags.proposed&&!/new terminal/i.test(f.tags.name||''));let terminalCount=0,bridgeCount=0,towerCount=0,twaCount=0;
@@ -28,10 +43,21 @@ export function buildJfkScenery({THREE,group,project,terrainHeight=()=>0,feature
   // remain within their source plans; no simplified bounding-box roof crosses aprons.
   const roofAt=v=>base+h+(isT4?Math.sin((v.x-c.x)*.027)**2*2.7:1.1*Math.sin((v.z-c.z)*.025)**2);
   polygon(p,holes,silver,roofAt,'source-JFK-terminal-roof',isT4);
+  function facade(a,b){
+   if(isT4&&span(a,b)>roofStep){
+    const m=mid(a,b);facade(a,m);facade(m,b);return;
+   }
+   const yA=roofAt(a),yB=roofAt(b);
+   const strip=(loA,loB,hiA,hiB)=>[a.x,loA,a.z,b.x,loB,b.z,a.x,hiA,a.z,b.x,loB,b.z,b.x,hiB,b.z,a.x,hiA,a.z];
+   mesh(strip(base,base,yA-.55,yB-.55),glass,'JFK-terminal-glass');
+   mesh(strip(yA-.55,yB-.55,yA,yB),silver,'JFK-terminal-fascia');
+  }
   for(const boundary of[p,...holes])for(let i=0;i<boundary.length;i++){
-   const a=boundary[i],b=boundary[(i+1)%boundary.length],len=Math.hypot(a.x-b.x,a.z-b.z);if(len<.3)continue;
-   const wall=[a.x,base,a.z,b.x,base,b.z,a.x,roofAt(a)-.4,a.z,b.x,base,b.z,b.x,roofAt(b)-.4,b.z,a.x,roofAt(a)-.4,a.z];mesh(wall,glass,'JFK-terminal-glass');
-   beam(a,b,.65,.65,white,base+2);beam(a,b,.8,.7,silver,Math.min(roofAt(a),roofAt(b))-.1);
+   const a=boundary[i],b=boundary[(i+1)%boundary.length],len=span(a,b);
+   if(len<.01)continue;
+   facade(a,b);
+   if(len<.3)continue;
+   beam(a,b,.65,.65,white,base+2);
    const n=Math.floor(len/16);for(let j=1;j<=n;j++){const t=j/(n+1);box(.5,h-.5,.5,white,a.x+(b.x-a.x)*t,base+.2,a.z+(b.z-a.z)*t);}
   }
   // Source-clipped roof services and rooflights are estimated construction
@@ -50,6 +76,9 @@ export function buildJfkScenery({THREE,group,project,terrainHeight=()=>0,feature
  // JFK's tall concrete shaft supports two offset rectangular glazed cabins.
  const towers=features.filter(f=>(f.tags?.aeroway==='control_tower'||f.tags?.man_made==='tower'&&/control|air traffic/i.test(f.tags.name||''))&&f.geometry.length);
  for(const f of towers.slice(0,1)){const p=ring(f.geometry),c=centroid(p),base=terrainHeight(c.x,c.z),h=Math.max(80,Math.min(110,parseFloat(f.tags.height)||98));excluded.push(f.id);const t=new THREE.Group();t.position.set(c.x,base,c.z);root.add(t);box(11,h-20,11,concrete,0,0,0,t);box(20,9,19,concrete,0,h-20,0,t);box(22,6,21,glass,0,h-11,0,t);box(24,1.5,23,silver,0,h-5,0,t);box(15,10,15,glass,10,h-25,-6,t);box(17,1.2,17,silver,10,h-15,-6,t);box(5,4,5,concrete,0,h-3,0,t);box(.7,7,.7,dark,0,h+1,0,t);towerCount++;}
+ // The source tower node sits inside a separately tagged building way.
+ // The generic airport box would otherwise cover the shaft up to 60 m.
+ if(towers[0]?.id==='node/5561856349')excluded.push('way/284907735');
  // Saarinen's TWA Flight Center: four upturned white shell lobes and dark
  // glazing. Native geometry follows the actual footprint and never ships photos.
  const twa=features.find(f=>/TWA Flight Center|Trans World Flight Center|TWA Terminal Building/i.test(f.tags?.name||'')&&f.geometry.length>=4);

@@ -41,7 +41,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
   const airport=airportOf(airportId),{scenery}=airport,realAirport=!!airport.data;
   let renderer;
   try {
-    // Shanghai's shared city spans centimetre-separated airport surfaces and
+    // Shared Shanghai and New York scenes span centimetre-separated airport surfaces and
     // tens of kilometres. Ordinary depth loses those layers at distance.
     renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: !!scenery.logarithmicDepthBuffer, powerPreference: 'high-performance' });
   } catch {
@@ -318,7 +318,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
         scene:airportRoot,terrain:cityTerrain,surfaceColor,airport,camera,loadingManager:loading,signal:cityController.signal,
         onProgress:detail=>progress.update('city',detail.fraction,detail),
         isCurrent:()=>!disposed,onChange:()=>{dirty=true;},
-        maxAnisotropy:renderer.capabilities.getMaxAnisotropy(),
+        maxAnisotropy:renderer.capabilities.getMaxAnisotropy(),multisampled:renderer.getContextAttributes().antialias,
       });
       if(disposed){value.dispose();return;}
       city=value;

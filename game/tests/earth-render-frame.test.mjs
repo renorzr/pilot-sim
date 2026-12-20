@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import {EARTH_RADIUS,tangentPoint,geographicBasis,curveProgram,padTerrainBounds} from '../src/views/earth-render-frame.js';
+import {EARTH_RADIUS,tangentPoint,geographicBasis,curveProgram,padTerrainBounds,installEarthFrame} from '../src/views/earth-render-frame.js';
 import {atmosphereRange} from '../src/views/environment-renderer.js';
 import {airportTranslation} from '../src/views/enroute-ground.js';
 import {surfaceTriangles} from '../src/terrain/surface-triangles.js';
@@ -108,5 +108,30 @@ test('orthophoto strength is independent of bearing and vanishes before all four
   close(sample(16000),1);close(sample(30000),0);close(sample(42000),0);
   assert(sample(20000)>sample(25000)&&sample(25000)>sample(29000));
   close(sample(25000),imageryWeight(25000,0,30000));
+ }
+});
+
+test('opaque districts use multisample coverage without screen-space discard noise',()=>{
+ for(const type of ['buildings','trees','lamps']){
+  for(const msaa of [false,true]){
+   const renderer={getContextAttributes:()=>({antialias:msaa}),renderBufferDirect(){}};
+   installEarthFrame(renderer,new THREE.PerspectiveCamera());
+   const material=new THREE.MeshStandardMaterial();
+   material.userData.earthDistrict=type;
+   const shader={...THREE.ShaderLib.standard,uniforms:{}};
+   renderer.renderBufferDirect(null,null,null,material);
+   material.onBeforeCompile(shader,renderer);
+   assert.equal(material.alphaToCoverage,msaa&&type!=='lamps');
+   if(material.alphaToCoverage){
+    assert(material.depthWrite&&!material.transparent);
+    assert.equal(material.blending,THREE.CustomBlending);
+    assert.equal(material.blendSrcAlpha,THREE.ZeroFactor);
+    assert.equal(material.blendDstAlpha,THREE.OneFactor);
+   }
+   assert.doesNotMatch(shader.fragmentShader,/gl_FragCoord/);
+   assert(shader.fragmentShader.includes(msaa||type==='lamps'?'diffuseColor.a*=cityCoverage':'if(cityCoverage<.5)discard'));
+   assert(shader.vertexShader.includes('smoothstep(18000.,30000.,length(mvPosition.xyz))'));
+   material.dispose();
+  }
  }
 });

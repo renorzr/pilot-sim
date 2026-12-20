@@ -49,9 +49,9 @@ test('the compressed regional woodland source is shared and a processed cache hi
 });
 
 test('bank-height rebasing keeps immutable sources and raises contact queries to include lowered buildings',()=>{
- const p=jfk.project(-73.90,40.9),ground=surfaceHeight(p.x,p.z,'jfk'),sourceBuilding={index:0,id:'bank-fixture',cx:p.x,cz:p.z,baseY:ground+20,topY:ground+30,height:10};let queried;
+ const p=jfk.project(-73.90,40.9),ground=surfaceHeight(p.x,p.z,'jfk'),sourceBuilding={index:0,id:'bank-fixture',cx:p.x,cz:p.z,baseY:ground+54,topY:ground+64,height:10};let queried;
  const raw={count:1,building:()=>({...sourceBuilding}),candidates:function*(a,b,margin,vertical){queried={a,b,vertical};if(sourceBuilding.baseY<=Math.max(a.y,b.y)+vertical)yield{...sourceBuilding};}};
- const adjusted=newYorkCityData(raw,jfk),b=adjusted.building(0);assert(Math.abs(b.baseY-ground)<1e-4);assert.equal(b.height,10);assert.deepEqual(raw.building(),sourceBuilding);assert.equal([...adjusted.candidates({x:p.x,y:ground+5,z:p.z},{x:p.x,y:ground+6,z:p.z})].length,1);assert(queried.vertical>=20);
+ const adjusted=newYorkCityData(raw,jfk),b=adjusted.building(0);assert(Math.abs(b.baseY-ground)<1e-4);assert.equal(b.height,10);assert.deepEqual(raw.building(),sourceBuilding);assert.equal([...adjusted.candidates({x:p.x,y:ground+5,z:p.z},{x:p.x,y:ground+6,z:p.z})].length,1);assert(queried.vertical>=54);
 });
 
 test('shared NYC terrain keeps the same MSL geometry through the JFK platform as well as river banks',()=>{

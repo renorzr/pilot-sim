@@ -47,17 +47,30 @@ export function createDenseGeometry(data,tile,lod=0,buildingIndices=null){
 // buffers can be released independently without scheduling model construction.
 export const CITY_PRELOAD_RADIUS=3200,CITY_GPU_CACHE_BYTES=256*1024*1024;
 export function createDenseCityRenderer({root,data,material,instanceMaterials={},depthMaterial,persistentCache=null,modelNamespace=null,onProgress=()=>{},onChange=()=>{},isCurrent=()=>true,gpuCacheBytes=CITY_GPU_CACHE_BYTES}){
- const tiles=data.manifest.tiles,models=new Map(),selected=new Map(),frustum=new THREE.Frustum(),matrix=new THREE.Matrix4(),box=new THREE.Box3(),lastPosition=new THREE.Vector3(Infinity,Infinity,Infinity),lastRotation=new THREE.Quaternion(),waiters=[];
+ const tiles=data.manifest.tiles,models=new Map(),frustum=new THREE.Frustum(),matrix=new THREE.Matrix4(),box=new THREE.Box3(),lastPosition=new THREE.Vector3(Infinity,Infinity,Infinity),lastRotation=new THREE.Quaternion(),waiters=[];
  const districts=new Map(),districtOf=new Map();
  for(const tile of tiles){const coords=tile.id.split(':').map(Number),x=coords.length===2?coords[0]:Math.floor((tile.minX+tile.maxX)/3000),z=coords.length===2?coords[1]:Math.floor((tile.minZ+tile.maxZ)/3000),id='district/'+Math.floor(x/2)+':'+Math.floor(z/2);let group=districts.get(id);if(!group){group={id,count:0,minX:Infinity,minZ:Infinity,maxX:-Infinity,maxZ:-Infinity,topY:-Infinity,members:[]};districts.set(id,group);}group.members.push(tile);group.count+=tile.count;group.minX=Math.min(group.minX,tile.minX);group.minZ=Math.min(group.minZ,tile.minZ);group.maxX=Math.max(group.maxX,tile.maxX);group.maxZ=Math.max(group.maxZ,tile.maxZ);group.topY=Math.max(group.topY,tile.topY);districtOf.set(tile.id,group);}
  let queue=[],running=false,disposed=false,serial=0,totalBuilt=0,gpuReleases=0,restoredTiles=0,builtTiles=0;
  const key=(tile,lod)=>tile.id+'/'+lod,distance=(t,p)=>Math.hypot(Math.max(t.minX-p.x,0,p.x-t.maxX),Math.max(t.minZ-p.z,0,p.z-t.maxZ));
  const bounds=t=>{box.min.set(t.minX-150,-500,t.minZ-150);box.max.set(t.maxX+150,t.topY+100,t.maxZ+150);return box;};
- function select(tile){
-  const far=models.get(key(tile,0)),near=models.get(key(tile,1)),districtTile=districtOf.get(tile.id),district=models.get(key(districtTile,2)),previous=selected.get(tile.id),d=distance(tile,lastPosition),wantNear=d<(previous?.lod===1?3000:2200),wantDistrict=distance(districtTile,lastPosition)>(previous?.lod===2?11000:13000),current=wantNear&&near?near:wantDistrict&&district?district:far;
-  const inView=frustum.intersectsBox(bounds(tile));
-  for(const r of[far,near,district])if(r){r.mesh.visible=current===r&&distance(r.tile,lastPosition)<30500;r.inView=r.mesh.visible&&(r.lod===2?frustum.intersectsBox(bounds(r.tile)):inView);}
-  if(current)selected.set(tile.id,current);return current;
+ function show(entry,active,d){
+  if(!entry)return;
+  entry.mesh.visible=active&&d<30500;
+  entry.inView=entry.mesh.visible&&frustum.intersectsBox(bounds(entry.tile));
+ }
+ function selectDistrict(group){
+  const district=models.get(key(group,2)),range=distance(group,lastPosition);
+  // A shared proxy cannot be replaced one member at a time. Keep it until
+  // every member has at least its compact model, including during cache reads.
+  const useDistrict=!!district&&(range>(district.mesh.visible?11000:13000)||
+   group.members.some(tile=>!models.has(key(tile,0))));
+  show(district,useDistrict,range);
+  for(const tile of group.members){
+   const far=models.get(key(tile,0)),near=models.get(key(tile,1)),d=distance(tile,lastPosition);
+   const useNear=!!near&&(d<(near.mesh.visible?3000:2200)||!far);
+   show(far,!useDistrict&&!useNear,d);
+   show(near,!useDistrict&&useNear,d);
+  }
  }
  function trimGpu(){
   let bytes=0;const cold=[];
@@ -91,10 +104,13 @@ export function createDenseCityRenderer({root,data,material,instanceMaterials={}
    m.boundingSphere=m.geometry.boundingSphere.clone();
    m.boundingSphere.radius+=90;
   }
-  models.set(key(tile,lod),entry);root.add(mesh);let current;if(lod===2){for(const member of tile.members)current=select(member);}else current=select(tile);entry.inView=current===entry&&frustum.intersectsBox(bounds(tile));totalBuilt++;onProgress({completed:totalBuilt,total:totalBuilt+queue.length});if(entry.inView)onChange();setTimeout(pump,0);
+  mesh.visible=false;
+  models.set(cacheKey,entry);root.add(mesh);
+  selectDistrict(lod===2?tile:districtOf.get(tile.id));
+  totalBuilt++;onProgress({completed:totalBuilt,total:totalBuilt+queue.length});if(entry.inView)onChange();setTimeout(pump,0);
  }
  function schedule(){if(!running&&queue.length){running=true;setTimeout(pump,0);}}
- function dispose(){disposed=true;queue=[];for(const r of models.values()){for(const m of r.mesh.children)m.geometry.dispose();r.mesh.removeFromParent();}models.clear();selected.clear();finish();}
+ function dispose(){disposed=true;queue=[];for(const r of models.values()){for(const m of r.mesh.children)m.geometry.dispose();r.mesh.removeFromParent();}models.clear();finish();}
  return{
   update(camera){
    if(disposed)return;
@@ -106,11 +122,13 @@ export function createDenseCityRenderer({root,data,material,instanceMaterials={}
     // Prepare all compact middle/district variants before accepting the world.
     if(!models.has(key(tile,0)))tasks.push({tile,lod:0,priority:inView&&d<13000?0:4,distance:d});
     if(d<CITY_PRELOAD_RADIUS&&!models.has(key(tile,1)))tasks.push({tile,lod:1,priority:inView&&d<2200?1:5,distance:d});
-    select(tile);
    }
    // Neighbouring far chunks share one district draw batch. The entire
    // district changes LOD together, avoiding overlap with its member chunks.
-   for(const tile of districts.values())if(!models.has(key(tile,2))){const d=distance(tile,lastPosition),inView=frustum.intersectsBox(bounds(tile));tasks.push({tile,lod:2,priority:inView&&d>13000?0:4,distance:d});}
+   for(const tile of districts.values()){
+    selectDistrict(tile);
+    if(models.has(key(tile,2)))continue;
+    const d=distance(tile,lastPosition),inView=frustum.intersectsBox(bounds(tile));tasks.push({tile,lod:2,priority:inView&&d>13000?0:4,distance:d});}
    queue=tasks.sort((a,b)=>a.priority-b.priority||a.distance-b.distance);onProgress({completed:totalBuilt,total:totalBuilt+queue.length});schedule();trimGpu();onChange();
   },
   settled(){return running||queue.length?new Promise(resolve=>waiters.push(resolve)):Promise.resolve();},
@@ -142,9 +160,12 @@ export function configureDenseCityMaterial(material,{airport,bounds,uniforms,sam
 if(cityFacade.z>2.5){vec4 photo=sampleCityRoof(cityRoofUV);float vegetation=step(photo.r*1.18,photo.g);diffuseColor.rgb=mix(diffuseColor.rgb,photo.rgb,photo.a*(1.-vegetation)*.9);}
 else{diffuseColor.rgb*=.88;float bay=cityFacade.z<.5?3.8:cityFacade.z<1.5?12.:2.4;vec2 grid=fract(cityFacade.xy/vec2(bay,3.2));vec2 aa=max(fwidth(cityFacade.xy/vec2(bay,3.2)),vec2(.002));float pane;
 if(cityFacade.z<.5){pane=smoothstep(.19-aa.x,.19+aa.x,grid.x)*(1.-smoothstep(.67-aa.x,.67+aa.x,grid.x))*smoothstep(.27-aa.y,.27+aa.y,grid.y)*(1.-smoothstep(.79-aa.y,.79+aa.y,grid.y));pane*=smoothstep(.009,.018+aa.x,abs(grid.x-.43))*smoothstep(.009,.018+aa.y,abs(grid.y-.53));}
-else if(cityFacade.z<1.5){pane=smoothstep(.17-aa.x,.17+aa.x,grid.x)*(1.-smoothstep(.58-aa.x,.58+aa.x,grid.x))*step(grid.y,.69);}
+else if(cityFacade.z<1.5){pane=smoothstep(.17-aa.x,.17+aa.x,grid.x)*(1.-smoothstep(.58-aa.x,.58+aa.x,grid.x))*(1.-smoothstep(.69-aa.y,.69+aa.y,grid.y));}
 else{pane=smoothstep(.07-aa.x,.07+aa.x,grid.x)*(1.-smoothstep(.93-aa.x,.93+aa.x,grid.x))*smoothstep(.2-aa.y,.2+aa.y,grid.y)*(1.-smoothstep(.91-aa.y,.91+aa.y,grid.y));}
-diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.075,.105,.115),pane*.83);
+// Below two pixels per bay, converge to the compact wall colour.
+float resolved=1.-smoothstep(.22,.5,max(aa.x,aa.y));
+vec3 glazed=mix(diffuseColor.rgb,vec3(.075,.105,.115),pane*.83);
+diffuseColor.rgb=mix(diffuseColor.rgb*(.73/.88),glazed,resolved);
 }`;
   if(uniforms.cityNight){
    // Both mesh paths project the same metre grid onto the dominant wall

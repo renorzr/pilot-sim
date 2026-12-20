@@ -45,3 +45,35 @@ test('JFK middle/far models prepare before ready and camera reversals/revisits r
  const built=renderer.stats().generatedTiles;camera.rotateOnWorldAxis(new THREE.Vector3(0,1,0),Math.PI);renderer.update(camera);assert.equal(renderer.stats().pendingTiles,0);assert.equal(renderer.stats().generatedTiles,built);
  }finally{renderer.dispose();assert.equal(root.children.length,0);material.dispose();}
 });
+
+test('JFK terminal glazing meets the curved roof trim without duplicate dense buildings',async()=>{
+ const {buildJfkScenery}=await import('../src/airports/jfk-scene.js');
+ const group=new THREE.Group(),features=JFK.data.osm.features;
+ const {terminalSourceIds,excludeFeatureIds}=buildJfkScenery({THREE,group,project:JFK.project,features});
+ const ids=new Set(terminalSourceIds);
+ const tower=features.find(f=>f.id==='node/5561856349');
+ const footprint=features.find(f=>f.id==='way/284907735');
+ assert(footprintContains(...tower.geometry[0],[footprint.geometry.flat()]));
+ ids.add(footprint.id);
+ assert(terminalSourceIds.length>=5);
+ for(const id of ids)assert(excludeFeatureIds.includes(id));
+ for(let i=0;i<data.count;i++)assert(!ids.has(data.building(i,false).id));
+ const roofs=new Set(),glass=[],trim=[],materials=new Set(),geometries=new Set();
+ const point=(p,i)=>[p.getX(i),p.getY(i),p.getZ(i)].join(',');
+ group.traverse(m=>{
+  if(!m.isMesh)return;
+  materials.add(m.material);geometries.add(m.geometry);
+  const p=m.geometry.attributes.position;
+  if(m.name==='source-JFK-terminal-roof')for(let i=0;i<p.count;i++)roofs.add(point(p,i));
+  if(m.name==='JFK-terminal-glass')glass.push(p);
+  if(m.name==='JFK-terminal-fascia')trim.push(p);
+ });
+ try{
+  assert(glass.length>100);assert.equal(glass.length,trim.length);
+  for(const [i,p] of trim.entries()){
+   assert.equal(point(glass[i],2),point(p,0));
+   assert.equal(point(glass[i],4),point(p,1));
+   for(const j of [2,4])assert(roofs.has(point(p,j)),point(p,j));
+  }
+ }finally{for(const g of geometries)g.dispose();for(const m of materials)m.dispose();}
+});

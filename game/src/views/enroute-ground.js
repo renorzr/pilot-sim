@@ -14,7 +14,7 @@ const size=50000,edge=500,rad=Math.PI/180;
 // Fan only cells adjoining a finer edge. No skirts, overlapping water or
 // T-junctions, and level changes never move the neighbour's shared vertices.
 export function globalGeometry(frame,left,top,step,elevation){
- const indices=[],positions=[],normals=[],fade=[],lookup=new Map();
+ const indices=[],positions=[],coordinates=[],normals=[],fade=[],lookup=new Map();
  const color=new THREE.Color(),normal=new THREE.Vector3(),keys=new Set();
  const {grid,geoAt,sample}=frame;
  const field={step:edge,extended:sample};
@@ -29,7 +29,12 @@ export function globalGeometry(frame,left,top,step,elevation){
   normals.push(normal.x,normal.y,normal.z);
   landColor(color,msl);
   fade.push(color.r,color.g,color.b,1-2*wet);
-  keys.add(tileKey(geoAt(x,z)));
+  const geo=geoAt(x,z);
+  // Keep date-line triangles local instead of interpolating through every
+  // mapped continent. Tile lookup still uses the wrapped longitude.
+  const turns=frame.anchor?Math.round((frame.anchor.longitude-geo.longitude)/360):0;
+  coordinates.push(geo.longitude+360*turns,geo.latitude);
+  keys.add(tileKey(geo));
   return index;
  }
  for(let z=top;z<top+size;z+=step)for(let x=left;x<left+size;x+=step){
@@ -54,6 +59,7 @@ export function globalGeometry(frame,left,top,step,elevation){
  geometry.setIndex(indices);
  geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
  geometry.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));
+ geometry.setAttribute('surfaceGeo',new THREE.Float32BufferAttribute(coordinates,2));
  geometry.setAttribute('terrainFade',new THREE.Float32BufferAttribute(fade,4));
  geometry.userData.keys=keys;
  return geometry;
@@ -88,14 +94,14 @@ export function airportTranslation(state,airport){
  return {x:state.x-point.x,z:state.z-point.z};
 }
 
-export function createEnrouteGround(scene,airport,water,onChange=()=>{},request){
+export function createEnrouteGround(scene,airport,water,onChange=()=>{},request,surface){
  const region=regionTerrain(airport);
  if(!region)return null;
  const {grid,toLocal}=region,heading=airport.runway.heading,elevation=airport.elevationM;
  const home={grid,geoAt:grid.source.unproject,sample:grid.extended};
  const root=new THREE.Group(),blocks=new Map(),material=new THREE.MeshStandardMaterial({roughness:1});
  root.name='global-terrain';root.matrixAutoUpdate=false;scene.add(root);
- terrainMaterial(material,water??{color:new THREE.Color(airport.scenery.waterColor??'#728e8c'),emissive:new THREE.Color()},false);
+ terrainMaterial(material,water??{color:new THREE.Color(airport.scenery.waterColor??'#728e8c'),emissive:new THREE.Color()},false,surface);
  let frame=home,last=null;
  const loader=createTileLoader(key=>{
   for(const mesh of blocks.values())if(mesh.geometry.userData.keys.has(key))

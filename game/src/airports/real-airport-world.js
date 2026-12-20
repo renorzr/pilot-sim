@@ -27,7 +27,7 @@ import {createMountainColoring} from '../terrain/mountain-color.js';
 
 // All map geometry is built locally from the bundled, attributed data pack.
 // Pavement/airport grading is shared with the contact and GPWS heightfield.
-export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,departurePlan=departure,textureLoader,terrainSun}){
+export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,departurePlan=departure,textureLoader,terrainSun,surfaceColor}){
  const {scenery}=airport;
  const group=new THREE.Group();group.name=airport.ident;scene.add(group);
  const height=(x,z)=>terrainHeight(x,z,airport.id),terrainAirport=terrainSource(airport),config=terrainConfig(terrainAirport.id),project=airport.project||projectDaxing,terrainFrame=sceneryFrame(terrainAirport,airport);
@@ -75,7 +75,7 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
  const white=groundPaint(new THREE.MeshBasicMaterial({color:'#e6e5d9'}),11),yellow=groundPaint(new THREE.MeshBasicMaterial({color:'#d1b35a'}));
  const runwayMat=mat('#747b7b',{map:asphalt,...layer(5)});
  const reservedRunways=runwayFootprints(airport);
- if(region)terrainMaterial(material,water,airport.mountainous?'mountain':true);
+ if(region)terrainMaterial(material,water,airport.mountainous?'mountain':true,surfaceColor);
  if(region)clipToFrame(water,region,config.width,config.depth,true);
  const regionalWater=terrainAirport.coastal&&scenery.water!=='none';
  if(regionalWater)buildRegionalWater({root:group,airport,source:terrainAirport,waterLevel:terrainConfig(airport).waterLevel,material:water,surfaceOffset:.15});

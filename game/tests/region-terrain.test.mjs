@@ -139,7 +139,7 @@ test('shared fine edges and adjacent outer triangles agree across seams and runw
    assert(hit&&Math.abs(hit.point.y-surfaceHeight(p.x,p.z,a))<.01,a.id);
   }
   const neighbour=tileGeometry(grid,edge+TILE_SIZE,0,a.elevationM),n=TILE_SIZE/grid.step;
-  for(let j=0;j<=n;j++)for(const attr of ['position','normal','terrainFade']){
+  for(let j=0;j<=n;j++)for(const attr of ['position','normal','terrainFade','surfaceGeo']){
    const left=geometry.attributes[attr],right=neighbour.attributes[attr];
    for(let k=0;k<left.itemSize;k++)assert.equal(left.getComponent(j*(n+1)+n,k),right.getComponent(j*(n+1),k),a.id+' '+attr);
   }
@@ -171,4 +171,56 @@ test('hand-picked offshore, island, lake and mountain points: collision, radio h
  world.update(camera);assert(world.root.children.includes(first));
  camera.position.x=-75000;world.update(camera);assert(!first.parent);
  world.dispose();assert.equal(scene.children.length,0);
+});
+
+test('distant image prioritises extent then coarse GSD and shares the existing texture',async()=>{
+ const {distantImage,createSurfaceColor}=await import('../src/terrain/surface-color.js');
+ const wide={bounds:[33.63,-118.76,34.25,-118],width:2048,height:2048};
+ const detail={bounds:[33.87,-118.53,34.09,-118.13],width:4000,height:2650};
+ for(const other of [detail,{...wide,width:4096,height:4096},{...detail,width:512,height:512}]){
+  for(const pair of [[wide,other],[other,wide]])assert.equal(distantImage(pair),wide);
+ }
+ const atlas=new THREE.Texture(),photo=new THREE.Texture(),surface=createSurfaceColor({load:()=>atlas});
+ const release=surface.bind([wide,detail],[photo,new THREE.Texture()],new THREE.Color());
+ assert.equal(surface.uniforms.distantMap.value,photo);
+ const rect=surface.uniforms.distantRect.value;
+ assert(Math.abs((wide.bounds[3]-rect.x)*rect.z-1)<1e-6);
+ assert(Math.abs((wide.bounds[2]-rect.y)*rect.w-1)<1e-6);
+ release();
+ assert.equal(surface.uniforms.distantMap.value,null);
+ surface.dispose();
+});
+
+test('shared source geography survives NYC runway rotation and translation',async()=>{
+ const {blendFineEdge}=await import('../src/terrain/region-world.js');
+ for(const base of ['jfk','lga'])for(const runway of runwayOptions(airportOf(base))){
+  const airport=airportOf(airportRunwayId(airportOf(base),runway.id));
+  const region=regionTerrain(airport),{grid}=region;
+  const geometry=new THREE.PlaneGeometry(grid.near.width,grid.near.depth,4,4).rotateX(-Math.PI/2);
+  blendFineEdge(geometry,region);
+  geometry.applyMatrix4(new THREE.Matrix4().fromArray(region.toLocal.elements));
+  const {position:p,surfaceGeo:g}=geometry.attributes;
+  for(let i=0;i<p.count;i++){
+   const q=airport.project(g.getX(i),g.getY(i));
+   assert(Math.hypot(q.x-p.getX(i),q.z-p.getZ(i))<1,airport.id);
+  }
+  geometry.dispose();
+ }
+});
+
+test('cover atlas matches the complete pinned WorldCover tile set',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const json=async path=>JSON.parse(await readFile(new URL(path,import.meta.url)));
+ const cover=await json('../src/terrain/data/cover-v1.json');
+ const lock=await json('../../ops/assets/region-sources-v1.json');
+ const tiles=new Set(Object.values(lock.regions).flatMap(r=>Object.entries(r.worldCover)
+  .filter(([,digest])=>digest.length===64).map(([name])=>name)));
+ assert.equal(cover.tiles.length,tiles.size);
+ for(const [x,y] of cover.tiles){
+  const label=(v,a,b,n)=>(v<0?a:b)+String(Math.abs(v)).padStart(n,'0');
+  assert(tiles.delete(label(y,'S','N',2)+label(x,'W','E',3)));
+ }
+ const bytes=await readFile(new URL('../../public/'+cover.path,import.meta.url));
+ assert.equal(createHash('sha256').update(bytes).digest('hex'),cover.sha256);
+ assert(cover.path.includes(cover.sha256.slice(0,16)));
 });

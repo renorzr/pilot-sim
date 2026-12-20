@@ -106,11 +106,26 @@ for(const a of AIRPORTS){
   const link=network.links.find(l=>l.stand===id);
   const home={x:s.x,z:s.z};
   const seen=new Set();
-  let interrupted=false,returned=false;
+  let interrupted=false,returned=false,previousTow;
   for(let i=0;i<30000;i++){
    seen.add(b.action);seen.add(b.wait);
    const {job,plane,road,queued,tug}=standTraffic(stand,s,true);
-   if(tug)assert(tug.lights);
+   if(tug){
+    assert(tug.lights);
+    // The dispatched aircraft disc must contain the tug even when detached.
+    for(const x of [-1.2,1.2])for(const z of [0,tug.length]){
+     const corner=offset(tug,x,z);
+     assert(Math.hypot(corner.x-plane.x,corner.z-plane.z)<(stand.span>36?36:24));
+    }
+    const hitch=offset(plane,0,-13*stand.length/38);
+    if(b.action==='pushback')assert(Math.hypot(tug.x-hitch.x,tug.z-hitch.z)<1e-7);
+    if(previousTow){
+     const from=offset(previousTow,0,3.24),to=offset(tug,0,3.24);
+     const mid=(previousTow.yaw+tug.yaw)/2;
+     assert(Math.abs((to.x-from.x)*Math.cos(mid)+(to.z-from.z)*Math.sin(mid))<.002);
+    }
+   }
+   previousTow=tug;
    if(queued&&plane)assert(Math.hypot(plane.x-queued.x,plane.z-queued.z)>48);
    if(['outbound','inbound'].includes(b.action)&&!seen.has('blocked-'+b.action)){
     const d=b.route;

@@ -20,16 +20,33 @@ test('both view modes use the same airport camera while flight time is held, the
  assert(positions[0].distanceTo(positions[1])<1e-9);assert.deepEqual(s,before);
 });
 
-test('departure intro frames the service side without changing the stored orbit',()=>{
+test('departure opens overhead and cuts to the coupled tug only during pushback',()=>{
  for(const airport of AIRPORTS){
   const s=createFlight('takeoff',{airportId:airport.id});
   const view=createViewState('exterior'),selected={...view};
   const camera=new THREE.PerspectiveCamera(42,16/9,.7,30000);
   const rig=new FlightCameraRig(camera,{heightAt:()=>0});
-  rig.update(s,view,.02,{cinematic:true,airport});
+  const render=()=>rig.update(s,view,.02,{cinematic:airportPresentationActive(s,null),airport});
+  for(const elapsed of [0,7,35]){
+   s.time=s.ground.since+elapsed;
+   render();
+   assert.equal(camera.fov,36);
+   assert(camera.position.y>=900);
+   assert.deepEqual(rig.stats().target,[airport.viewCenter.x,25,airport.viewCenter.z]);
+  }
+  s.ground.introSkipped=true;
+  render();
+  assert.equal(rig.stats().mode,'exterior');
+  s.ground.stage='leaving';
+  s.ground.since=s.time;
+  render();
+  assert.equal(camera.fov,42);
   camera.updateMatrixWorld();
   const nose=new THREE.Vector3(s.x+22*Math.sin(s.yaw),s.y,s.z-22*Math.cos(s.yaw)).project(camera);
   assert(Math.abs(nose.x)<1&&Math.abs(nose.y)<1&&nose.z<1,airport.id);
+  s.ground.stage='taxi';
+  render();
+  assert.equal(rig.stats().mode,'exterior');
   assert.deepEqual(view,selected);
  }
 });

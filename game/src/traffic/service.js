@@ -75,5 +75,5 @@ export function crewClear(s){
 export function playerTug(s,night){
  if(s.ground?.stage!=='leaving')return null;
  const gap=7*ease((s.time-s.ground.since-9.6)/1.4);
- return towVehicle(s,aircraftContacts(s).nose[0].z,gap,s.time,night,'player/tow');
+ return towVehicle(s,aircraftContacts(s).nose[0].z,gap,s.time,night,'player/tow',departureOf(s),s.time-s.ground.since);
 }

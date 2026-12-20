@@ -3,7 +3,7 @@ import {terrainHeight} from '../terrain/heightfield.js';
 import {operationsPlan,liveries,vehicleLengths} from './airport-operations.js';
 import {playerService,playerTug,responseFleet} from '../traffic/service.js';
 import {standTraffic} from '../traffic/dispatch.js';
-import {airliner,airbridge,serviceVehicle,registration,footprint,cabinWindows,equipmentBay,distantVehicle} from './operations-models.js';
+import {airliner,airbridge,tugWheel,serviceVehicle,registration,footprint,cabinWindows,equipmentBay,distantVehicle} from './operations-models.js';
 
 export function createAirportOperations(root,airport){
  const group=new THREE.Group();
@@ -21,7 +21,7 @@ export function createAirportOperations(root,airport){
   if(!batches.has(name)){
    // Five berths plus a crossing, two response units and a player crew.
    const fleet=plan.eligible*6+5;
-   const capacity=name==='lights'?fleet*6:['fleet-far','equipment'].includes(name)?fleet:plan.eligible*2+5;
+   const capacity=name==='lights'?fleet*6:name==='tug-wheel'?fleet*2:['fleet-far','equipment'].includes(name)?fleet:plan.eligible*2+5;
    const mesh=new THREE.InstancedMesh(geometry(),material,capacity);
    mesh.name=name;
    mesh.frustumCulled=false; // Per stand, before submitting either LOD.
@@ -66,7 +66,7 @@ export function createAirportOperations(root,airport){
   }
  }
  const base=new THREE.Matrix4();
- let vehicles=0,playerVehicles=0;
+ let vehicles=0,playerVehicles=0,playerTow=null;
  const heights={bus:3.3,baggage:1.72,tug:1.72,patrol:1.85,belt:3.6,stairs:3.6,fire:3.15};
  function drawVehicle(camera,v,night,player=false){
   sphere.center.set(v.x,terrainHeight(v.x,v.z,airport.id)+.07,v.z);
@@ -83,7 +83,13 @@ export function createAirportOperations(root,airport){
    put(batch('fleet-far',distantVehicle),place(s,0,0,0,0,2.2,h,v.length),
     v.kind==='fire'?0xf13921:v.kind==='bus'?0x16888c:0xe3e5db);
   }else{
-   put(batch(detail?v.kind:v.kind+'-mid',()=>serviceVehicle(v.kind,v.length,detail)),base);
+   const steering=detail&&v.kind==='tug';
+   put(batch(detail?v.kind:v.kind+'-mid',()=>serviceVehicle(v.kind,v.length,detail,steering)),base);
+   if(steering)for(const x of [-1,1]){
+    const tangent=Math.tan(v.steer??0),baseLength=v.length*.62;
+    const angle=Math.atan2(baseLength*tangent,baseLength-x*tangent);
+    put(batch('tug-wheel',tugWheel),place(s,x,0,v.length*.19,-angle));
+   }
   }
   if(!v.lights&&!v.beacon)return;
   const bulbs=batch('lights',()=>new THREE.BoxGeometry(1,1,1),lamp);
@@ -111,6 +117,7 @@ export function createAirportOperations(root,airport){
   vehicles=playerVehicles=0;
   for(const job of playerService(state,night))drawVehicle(camera,job,night,true);
   const tow=playerTug(state,night);
+  playerTow=tow;
   if(tow)drawVehicle(camera,tow,night,true);
   const traffic=state.traffic;
   if(traffic?.airport===state.airportId&&traffic){
@@ -156,7 +163,7 @@ export function createAirportOperations(root,airport){
  return {update,stats(){
   if(!plan)return null;
   const {stands,response,...counts}=plan;
-  return {...counts,vehicles,playerVehicles,calls:group.children.filter(m=>m.visible).length};
+  return {...counts,vehicles,playerVehicles,playerTow,calls:group.children.filter(m=>m.visible).length};
  },dispose(){
   group.removeFromParent();
   for(const mesh of batches.values()){mesh.dispose();mesh.geometry.dispose();}

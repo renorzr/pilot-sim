@@ -48,9 +48,57 @@ export function pushPose({stand,handoff,airportId},elapsed,wide=false){
   Math.atan2(Math.sin(delta),Math.cos(delta))*u*u*(3-2*u));
 }
 
-// Vehicle meshes start at the front bumper and extend along local +Z.
-export function towVehicle(p,nose,gap,time,night,id){
- return {...offset(p,0,nose-gap,Math.PI),kind:'tug',length:4,id,state:gap?'reverse':'work',
+// The hitch is at the front bumper. The mesh axles sit at 19% and 81%
+// of body length. Cache by immutable route so seeking and retries give
+// the same steering as continuous playback, independent of render rate.
+const towTracks=new WeakMap();
+const tugLength=4,rear=tugLength*.81,wheelbase=tugLength*.62;
+function towTrack(route,nose,stand){
+ const ai=!!stand,count=ai?Math.ceil(route.length/.05):900;
+ const step=(ai?route.length:9)/count;
+ const headings=new Float64Array(count+1),steering=new Float64Array(count+1);
+ let previous;
+ for(let i=0;i<=count;i++){
+  const pose=ai?aircraftPose(stand,route,Math.min(i*step,route.length)):pushPose(route,i*step,nose< -18);
+  const hitch=offset(pose,0,nose);
+  if(i===0)headings[i]=pose.yaw+Math.PI;
+  else{
+   // Require zero lateral rear-axle travel at the midpoint heading.
+   // Solve the half-angle equation for the known hitch displacement.
+   const yaw=headings[i-1],dx=hitch.x-previous.x,dz=hitch.z-previous.z;
+   const across=dx*Math.cos(yaw)+dz*Math.sin(yaw);
+   const forward=dx*Math.sin(yaw)-dz*Math.cos(yaw);
+   const turn=2*Math.atan2(across,2*rear+forward);
+   headings[i]=yaw+turn;
+   const travel=forward*Math.cos(turn/2)+across*Math.sin(turn/2);
+   steering[i]=Math.atan2(2*wheelbase*Math.sin(turn/2),travel);
+  }
+  previous=hitch;
+ }
+ return {headings,steering,step,count};
+}
+export function towVehicle(p,nose,gap,time,night,id,route,progress,stand){
+ const key=stand??route;
+ let tracks=towTracks.get(key);
+ if(!tracks)towTracks.set(key,tracks=new Map());
+ if(!tracks.has(nose))tracks.set(nose,towTrack(route,nose,stand));
+ const {headings,steering,step,count}=tracks.get(nose);
+ const u=Math.min(count,Math.max(0,progress/step)),i=Math.min(count-1,Math.floor(u));
+ const yaw=headings[i]+(headings[i+1]-headings[i])*(u-i);
+ const hitch=offset(p,0,nose);
+ let steer=u===count?0:steering[i]+(steering[i+1]-steering[i])*(u-i);
+ let body={...hitch,yaw};
+ if(gap){
+  // Reverse away on a constant-radius arc when the rear points inboard.
+  const angle=p.yaw+Math.PI-yaw;
+  const turn=Math.atan2(Math.sin(angle),Math.cos(angle));
+  const k=Math.abs(turn)>1.2?Math.sign(turn)/3:0;
+  const axle=offset(body,0,rear);
+  const end=k?offset(axle,(Math.cos(k*gap)-1)/k,Math.sin(k*gap)/k,k*gap):offset(axle,0,gap);
+  body=offset(end,0,-rear);
+  steer=-Math.atan(k*wheelbase);
+ }
+ return {...body,steer,kind:'tug',length:tugLength,id,state:gap?'reverse':'work',
   lights:night,beacon:time%1.1<.48};
 }
 

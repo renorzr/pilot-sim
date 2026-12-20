@@ -1,11 +1,11 @@
 {
   "version": 2,
-  "runId": "4a6d0828-e564-40b8-a949-4aaf6a7e2704",
-  "capturedAt": "2026-12-20T09:24:22.378Z",
-  "sourceCommit": "a1e5644548b10beef8cb8cb91fb0c7f87ccd8863",
+  "runId": "02ad9501-2dac-450a-afc1-8d8c65cb0104",
+  "capturedAt": "2026-12-20T14:46:30.629Z",
+  "sourceCommit": "f174dab11a0d3af97a59bf033ad10316f90fafe2",
   "browser": "HeadlessChrome/138.0.7204.0",
   "architectureGenerator": "airport-architecture/3.0.0",
-  "sceneFingerprint": "ab147bfe23275e209563cd6ad12ff4a4fd895434a5ae69c70b483170c8d387dc",
+  "sceneFingerprint": "5fe6d08090b463a9d0a81e4f4faa3946ed61c57cc2ae7b5bd57ceea0066fc1a7",
   "scenes": [
     {
       "edition": "modern",
@@ -43,7 +43,7 @@
       "manifestHash": "930c8154805abc99bde32321cc1f7f984c69922f62b5ede47b112b694e52783e",
       "semanticHash": "eafb5f1ec392febea6cd844f69b8e7f6f5eeba38ec83a2a7369fdcf8688efcda",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "ab147bfe23275e209563cd6ad12ff4a4fd895434a5ae69c70b483170c8d387dc",
+      "sceneFingerprint": "5fe6d08090b463a9d0a81e4f4faa3946ed61c57cc2ae7b5bd57ceea0066fc1a7",
       "camera": {
         "position": [
           1985.6448468568879,
@@ -73,7 +73,7 @@
       "manifestHash": "930c8154805abc99bde32321cc1f7f984c69922f62b5ede47b112b694e52783e",
       "semanticHash": "eafb5f1ec392febea6cd844f69b8e7f6f5eeba38ec83a2a7369fdcf8688efcda",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "ab147bfe23275e209563cd6ad12ff4a4fd895434a5ae69c70b483170c8d387dc",
+      "sceneFingerprint": "5fe6d08090b463a9d0a81e4f4faa3946ed61c57cc2ae7b5bd57ceea0066fc1a7",
       "camera": {
         "position": [
           -2108.3970460548603,
@@ -103,7 +103,7 @@
       "manifestHash": "930c8154805abc99bde32321cc1f7f984c69922f62b5ede47b112b694e52783e",
       "semanticHash": "eafb5f1ec392febea6cd844f69b8e7f6f5eeba38ec83a2a7369fdcf8688efcda",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "ab147bfe23275e209563cd6ad12ff4a4fd895434a5ae69c70b483170c8d387dc",
+      "sceneFingerprint": "5fe6d08090b463a9d0a81e4f4faa3946ed61c57cc2ae7b5bd57ceea0066fc1a7",
       "camera": {
         "position": [
           -776.6680840277526,
@@ -133,7 +133,7 @@
       "manifestHash": "930c8154805abc99bde32321cc1f7f984c69922f62b5ede47b112b694e52783e",
       "semanticHash": "eafb5f1ec392febea6cd844f69b8e7f6f5eeba38ec83a2a7369fdcf8688efcda",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "ab147bfe23275e209563cd6ad12ff4a4fd895434a5ae69c70b483170c8d387dc",
+      "sceneFingerprint": "5fe6d08090b463a9d0a81e4f4faa3946ed61c57cc2ae7b5bd57ceea0066fc1a7",
       "camera": {
         "position": [
           -1418.175766416886,
@@ -163,7 +163,7 @@
       "manifestHash": "930c8154805abc99bde32321cc1f7f984c69922f62b5ede47b112b694e52783e",
       "semanticHash": "eafb5f1ec392febea6cd844f69b8e7f6f5eeba38ec83a2a7369fdcf8688efcda",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "ab147bfe23275e209563cd6ad12ff4a4fd895434a5ae69c70b483170c8d387dc",
+      "sceneFingerprint": "5fe6d08090b463a9d0a81e4f4faa3946ed61c57cc2ae7b5bd57ceea0066fc1a7",
       "camera": {
         "position": [
           242.87391080339876,
@@ -193,7 +193,7 @@
       "manifestHash": "930c8154805abc99bde32321cc1f7f984c69922f62b5ede47b112b694e52783e",
       "semanticHash": "eafb5f1ec392febea6cd844f69b8e7f6f5eeba38ec83a2a7369fdcf8688efcda",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "ab147bfe23275e209563cd6ad12ff4a4fd895434a5ae69c70b483170c8d387dc",
+      "sceneFingerprint": "5fe6d08090b463a9d0a81e4f4faa3946ed61c57cc2ae7b5bd57ceea0066fc1a7",
       "camera": {
         "position": [
           242.87391080339876,
@@ -223,7 +223,7 @@
       "manifestHash": "930c8154805abc99bde32321cc1f7f984c69922f62b5ede47b112b694e52783e",
       "semanticHash": "eafb5f1ec392febea6cd844f69b8e7f6f5eeba38ec83a2a7369fdcf8688efcda",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "ab147bfe23275e209563cd6ad12ff4a4fd895434a5ae69c70b483170c8d387dc",
+      "sceneFingerprint": "5fe6d08090b463a9d0a81e4f4faa3946ed61c57cc2ae7b5bd57ceea0066fc1a7",
       "camera": {
         "position": [
           242.87391080339876,
@@ -253,7 +253,7 @@
       "manifestHash": "930c8154805abc99bde32321cc1f7f984c69922f62b5ede47b112b694e52783e",
       "semanticHash": "eafb5f1ec392febea6cd844f69b8e7f6f5eeba38ec83a2a7369fdcf8688efcda",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "ab147bfe23275e209563cd6ad12ff4a4fd895434a5ae69c70b483170c8d387dc",
+      "sceneFingerprint": "5fe6d08090b463a9d0a81e4f4faa3946ed61c57cc2ae7b5bd57ceea0066fc1a7",
       "camera": {
         "position": [
           407.7722371230184,
@@ -283,7 +283,7 @@
       "manifestHash": "930c8154805abc99bde32321cc1f7f984c69922f62b5ede47b112b694e52783e",
       "semanticHash": "eafb5f1ec392febea6cd844f69b8e7f6f5eeba38ec83a2a7369fdcf8688efcda",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "ab147bfe23275e209563cd6ad12ff4a4fd895434a5ae69c70b483170c8d387dc",
+      "sceneFingerprint": "5fe6d08090b463a9d0a81e4f4faa3946ed61c57cc2ae7b5bd57ceea0066fc1a7",
       "camera": {
         "position": [
           95.6132662468724,
@@ -313,7 +313,7 @@
       "manifestHash": "930c8154805abc99bde32321cc1f7f984c69922f62b5ede47b112b694e52783e",
       "semanticHash": "eafb5f1ec392febea6cd844f69b8e7f6f5eeba38ec83a2a7369fdcf8688efcda",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "ab147bfe23275e209563cd6ad12ff4a4fd895434a5ae69c70b483170c8d387dc",
+      "sceneFingerprint": "5fe6d08090b463a9d0a81e4f4faa3946ed61c57cc2ae7b5bd57ceea0066fc1a7",
       "camera": {
         "position": [
           -844.0023278412607,
@@ -343,7 +343,7 @@
       "manifestHash": "930c8154805abc99bde32321cc1f7f984c69922f62b5ede47b112b694e52783e",
       "semanticHash": "eafb5f1ec392febea6cd844f69b8e7f6f5eeba38ec83a2a7369fdcf8688efcda",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "ab147bfe23275e209563cd6ad12ff4a4fd895434a5ae69c70b483170c8d387dc",
+      "sceneFingerprint": "5fe6d08090b463a9d0a81e4f4faa3946ed61c57cc2ae7b5bd57ceea0066fc1a7",
       "camera": {
         "position": [
           -765.9995262670609,
@@ -373,7 +373,7 @@
       "manifestHash": "930c8154805abc99bde32321cc1f7f984c69922f62b5ede47b112b694e52783e",
       "semanticHash": "eafb5f1ec392febea6cd844f69b8e7f6f5eeba38ec83a2a7369fdcf8688efcda",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "ab147bfe23275e209563cd6ad12ff4a4fd895434a5ae69c70b483170c8d387dc",
+      "sceneFingerprint": "5fe6d08090b463a9d0a81e4f4faa3946ed61c57cc2ae7b5bd57ceea0066fc1a7",
       "camera": {
         "position": [
           -1005.9967638377857,
@@ -403,7 +403,7 @@
       "manifestHash": "930c8154805abc99bde32321cc1f7f984c69922f62b5ede47b112b694e52783e",
       "semanticHash": "eafb5f1ec392febea6cd844f69b8e7f6f5eeba38ec83a2a7369fdcf8688efcda",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "ab147bfe23275e209563cd6ad12ff4a4fd895434a5ae69c70b483170c8d387dc",
+      "sceneFingerprint": "5fe6d08090b463a9d0a81e4f4faa3946ed61c57cc2ae7b5bd57ceea0066fc1a7",
       "camera": {
         "position": [
           -947.8111995524705,
@@ -433,7 +433,7 @@
       "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
       "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "ab147bfe23275e209563cd6ad12ff4a4fd895434a5ae69c70b483170c8d387dc",
+      "sceneFingerprint": "5fe6d08090b463a9d0a81e4f4faa3946ed61c57cc2ae7b5bd57ceea0066fc1a7",
       "camera": {
         "position": [
           3532.760902851014,
@@ -463,7 +463,7 @@
       "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
       "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "ab147bfe23275e209563cd6ad12ff4a4fd895434a5ae69c70b483170c8d387dc",
+      "sceneFingerprint": "5fe6d08090b463a9d0a81e4f4faa3946ed61c57cc2ae7b5bd57ceea0066fc1a7",
       "camera": {
         "position": [
           -561.287248945524,
@@ -493,7 +493,7 @@
       "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
       "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "ab147bfe23275e209563cd6ad12ff4a4fd895434a5ae69c70b483170c8d387dc",
+      "sceneFingerprint": "5fe6d08090b463a9d0a81e4f4faa3946ed61c57cc2ae7b5bd57ceea0066fc1a7",
       "camera": {
         "position": [
           770.4207479171039,
@@ -523,7 +523,7 @@
       "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
       "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "ab147bfe23275e209563cd6ad12ff4a4fd895434a5ae69c70b483170c8d387dc",
+      "sceneFingerprint": "5fe6d08090b463a9d0a81e4f4faa3946ed61c57cc2ae7b5bd57ceea0066fc1a7",
       "camera": {
         "position": [
           128.92115624052718,
@@ -553,7 +553,7 @@
       "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
       "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "ab147bfe23275e209563cd6ad12ff4a4fd895434a5ae69c70b483170c8d387dc",
+      "sceneFingerprint": "5fe6d08090b463a9d0a81e4f4faa3946ed61c57cc2ae7b5bd57ceea0066fc1a7",
       "camera": {
         "position": [
           1790.012477801497,
@@ -583,7 +583,7 @@
       "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
       "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "ab147bfe23275e209563cd6ad12ff4a4fd895434a5ae69c70b483170c8d387dc",
+      "sceneFingerprint": "5fe6d08090b463a9d0a81e4f4faa3946ed61c57cc2ae7b5bd57ceea0066fc1a7",
       "camera": {
         "position": [
           1790.012477801497,
@@ -613,7 +613,7 @@
       "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
       "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "ab147bfe23275e209563cd6ad12ff4a4fd895434a5ae69c70b483170c8d387dc",
+      "sceneFingerprint": "5fe6d08090b463a9d0a81e4f4faa3946ed61c57cc2ae7b5bd57ceea0066fc1a7",
       "camera": {
         "position": [
           1790.012477801497,
@@ -643,7 +643,7 @@
       "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
       "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "ab147bfe23275e209563cd6ad12ff4a4fd895434a5ae69c70b483170c8d387dc",
+      "sceneFingerprint": "5fe6d08090b463a9d0a81e4f4faa3946ed61c57cc2ae7b5bd57ceea0066fc1a7",
       "camera": {
         "position": [
           1954.735487864673,
@@ -673,7 +673,7 @@
       "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
       "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "ab147bfe23275e209563cd6ad12ff4a4fd895434a5ae69c70b483170c8d387dc",
+      "sceneFingerprint": "5fe6d08090b463a9d0a81e4f4faa3946ed61c57cc2ae7b5bd57ceea0066fc1a7",
       "camera": {
         "position": [
           1642.8257469924215,
@@ -703,7 +703,7 @@
       "manifestHash": "14f40a6bb61981bcba1b2ad6e3347f12f3e658896a75eabdc046f69fef911b60",
       "semanticHash": "1306d98104cc788c93b0951f1cc08b84c2d48a7b267bd16fc73869d4f62d907d",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "ab147bfe23275e209563cd6ad12ff4a4fd895434a5ae69c70b483170c8d387dc",
+      "sceneFingerprint": "5fe6d08090b463a9d0a81e4f4faa3946ed61c57cc2ae7b5bd57ceea0066fc1a7",
       "camera": {
         "position": [
           -2108.3970460548603,
@@ -733,7 +733,7 @@
       "manifestHash": "51c28629e096a17542e705d120126099dc78a4ca5ba9339ea6572b0ea9b0ec30",
       "semanticHash": "dad7252f63293e9dc953c06402eeb9e1ce18af2f7e49acc3702d041ff30a2e4e",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "ab147bfe23275e209563cd6ad12ff4a4fd895434a5ae69c70b483170c8d387dc",
+      "sceneFingerprint": "5fe6d08090b463a9d0a81e4f4faa3946ed61c57cc2ae7b5bd57ceea0066fc1a7",
       "camera": {
         "position": [
           -561.287248945524,
@@ -751,7 +751,7 @@
         "far": 30000
       },
       "bytes": 395523,
-      "sha256": "2ef1a53a2600074f3a5bca2910cfb70d0a00614358560a459a4e60a0690a9cb2"
+      "sha256": "808e5a7d96b6d47f57c44ae3cc8d83df115fa2b5c01a12e091f6290ab4096c8a"
     }
   ]
 }

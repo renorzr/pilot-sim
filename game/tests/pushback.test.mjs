@@ -1,3 +1,6 @@
+import {footprintEntry} from '../src/airports/dense-city-data.js';
+import {cityRay} from '../src/terrain/city-obstacles.js';
+import {terrainHeight} from '../src/terrain/heightfield.js';
 import inventory from '../src/airports/data/airport-operations.json' with {type:'json'};
 import {sceneryFrame} from '../src/regions/scenery-frame.js';
 import {aircraftDefinition} from '../src/aircraft/registry.js';
@@ -10,6 +13,7 @@ import {departureOf,skipTaxi} from '../src/missions/ground.js';
 import {aircraftContacts} from '../src/aircraft/contact-anchors.js';
 import {AIRLINE_AIRCRAFT,airportSupportsAircraft} from '../src/missions/aircraft-selection.js';
 import {operationsPlan} from '../src/airports/airport-operations.js';
+import {playerRoutes} from '../src/traffic/dispatch.js';
 import {playerTug} from '../src/traffic/service.js';
 import {pushPose,taxiPose,offset} from '../src/traffic/routes.js';
 import {pavement} from '../../ops/lib/arrival-clearance.mjs';
@@ -40,6 +44,9 @@ function checkHandoff(s,turnTime=7){
    assert.equal(c.airData.groundSpeed,0);assert.equal(c.throttle,0);
    assert(c.ground.standReleased&&!c.ground.skipped&&!c.ground.entryCleared&&!c.result);
    assert.equal(c.ground.distance,0);assert.equal(c.ground.routeIndex,1);
+   const [reserved]=playerRoutes(c);
+   assert.equal(reserved[0],d.taxiPoints[0]);
+   assert.equal(reserved[1],d.taxiPoints[1]);
    assert.equal(c.phase,'taxi');assert.equal(c.checkpointLabel,s.checkpointLabel);
    assert.equal(playerTug(c,true),null);
    assert(c.radio.fired.preparation&&c.radio.fired.taxi&&!c.radio.fired.lineup);
@@ -107,6 +114,29 @@ function outsideStrip(p,[origin,end,,edge],margin){
  return Math.hypot(gap(end),gap(edge))>=margin;
 }
 
+// Sweep the full bumper-to-bumper segment with half-width padding.
+function towClearance(airport,stand){
+ const buildings=[];
+ for(const f of airport.data.osm.features){
+  if(!f.tags.building||f.tags.building==='no'||f.geometry.length<3)continue;
+  const points=f.geometry.map(q=>airport.project(...q));
+  const xs=points.map(p=>p.x),zs=points.map(p=>p.z);
+  const left=Math.min(...xs)-6,right=Math.max(...xs)+6,top=Math.min(...zs)-6,bottom=Math.max(...zs)+6;
+  if(left>stand.x+320||right<stand.x-320||top>stand.z+320||bottom<stand.z-320)continue;
+  buildings.push({left,right,top,bottom,id:f.id,rings:[points.flatMap(p=>[p.x,p.z])]});
+ }
+ return (tug,label)=>{
+  const end=offset(tug,0,tug.length);
+  for(const b of buildings){
+   if(tug.x<b.left||tug.x>b.right||tug.z<b.top||tug.z>b.bottom)continue;
+   assert.equal(footprintEntry(tug,end,b.rings,0,1,1.2),null,label+' building '+b.id);
+  }
+  const y=terrainHeight(tug.x,tug.z,airport.id)+1;
+  const hit=cityRay({...tug,y},{...end,y},airport.id,{horizontal:1.2,vertical:1});
+  assert(!hit,label+' structure '+hit?.obstacle.id);
+ };
+}
+
 for(const a of AIRPORTS)test(a.id+' tug, wings and queue clear neighbouring stands',()=>{
  const stands=inventory[a.id].stands;
  const clear=(p,r,nearby)=>nearby.every(q=>Math.hypot(q.x-p.x,q.z-p.z)>q.radius+r);
@@ -114,15 +144,30 @@ for(const a of AIRPORTS)test(a.id+' tug, wings and queue clear neighbouring stan
   const airportId=airportRunwayId(a,runway.id),base=departureOf(airportId);
   if(!base)continue;
   const frame=sceneryFrame(a,airportOf(airportId));
+  const checkTow=towClearance(airportOf(airportId),base.stand);
   const nearby=stands.map(frame.point).filter(p=>Math.hypot(p.x-base.stand.x,p.z-base.stand.z)<320);
   for(const {model} of AIRLINE_AIRCRAFT){
    if(!airportSupportsAircraft(airportId,model))continue;
    const s={airportId,aircraft:{model}},d=departureOf(s);
    const nose=aircraftContacts(s).nose[0].z;
    const silhouette=aircraftDefinition(s).geometry.silhouette;
+   let previous;
    for(let i=0;i<=1100;i++){
     const p=pushPose(d,i/100,nose< -18);
     const tug=playerTug({...s,...p,time:i/100,ground:{stage:'leaving',since:0}},true);
+    const label=airportId+' '+model+' '+i;
+    checkTow(tug,label);
+    const hitch=offset(p,0,nose);
+    const gap=Math.hypot(tug.x-hitch.x,tug.z-hitch.z);
+    if(i<=960)assert(gap<1e-7,label);
+    if(i===1100)assert(gap>5,label);
+    assert(Math.abs(tug.steer)<Math.PI*.4,label);
+    if(previous){
+     const a=offset(previous,0,3.24),b=offset(tug,0,3.24);
+     const mid=(previous.yaw+tug.yaw)/2;
+     assert(Math.abs((b.x-a.x)*Math.cos(mid)+(b.z-a.z)*Math.sin(mid))<1e-6,label);
+    }
+    previous=tug;
     assert(clear(offset(tug,0,2),3,nearby),airportId+' tug '+model+' '+i);
     for(const [x,,z] of silhouette)assert(clear(offset(p,x,z),1,nearby),airportId+' wing '+model+' '+i);
    }

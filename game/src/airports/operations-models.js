@@ -111,7 +111,12 @@ export function airbridge(){
 }
 
 // Front bumper at local zero, rear of the last trailer at +length.
-export function serviceVehicle(kind,length,detail=true){
+export function tugWheel(){
+ const {tire,finish}=model();
+ tire(0,0,.4,.31);
+ return finish();
+}
+export function serviceVehicle(kind,length,detail=true,steerable=false){
  const {box,loft,tire,finish}=model(),train=kind==='baggage',bus=kind==='bus';
  const color=({fire:0xe43129,tug:yellow,baggage:yellow,patrol:0x1855ac,bus:0x16888c})[kind]??white;
  const body=train?2.6:length,low=train||kind==='tug'||kind==='belt'||kind==='stairs';
@@ -120,6 +125,7 @@ export function serviceVehicle(kind,length,detail=true){
  function chassis(z,l,w){
   box(dark,0,.55,z,w,.38,l);
   for(const x of [-w/2,w/2])for(const axle of [-.31,.31]){
+   if(steerable&&axle<0)continue;
    if(detail)tire(x,z+l*axle,.4,.31);
    else box(dark,x,.4,z+l*axle,.31,.8,.8);
   }

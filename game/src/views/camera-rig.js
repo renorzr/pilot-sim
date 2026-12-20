@@ -57,6 +57,20 @@ export class FlightCameraRig{
    // smooth from its old world pose. Saved player view settings stay untouched.
    this.initialized=false;
   }
+  else if(cinematic&&airport?.data&&!s.historical&&s.ground?.stage==='gate'&&s.time-s.ground.since<7.5){
+   // Start on the service side before cutting to the airport overview.
+   // Keep the player's stored orbit and the departure clock untouched.
+   const angle=1.05+(s.time-s.ground.since)*.045-s.yaw;
+   const scale=aircraftDefinition(s).visual.cameraScale??1;
+   const origin=new THREE.Vector3(s.x,s.y+1,s.z);
+   const desired=origin.clone().addScaledVector(new THREE.Vector3(49*Math.sin(angle),30,49*Math.cos(angle)),scale);
+   camera.clearViewOffset();
+   camera.fov=42;
+   camera.position.copy(this.constrain(origin,desired,s));
+   this.target.set(s.x+7*scale*Math.sin(s.yaw),s.y,s.z-7*scale*Math.cos(s.yaw));
+   camera.lookAt(this.target);
+   this.initialized=false;
+  }
   else if(cinematic&&airport?.data){camera.clearViewOffset();const center=airport.viewCenter,u=clamp((cinematicTime??(s.time-(s.airline?.previewStarted??0)))/10,0,1),angle=.55+u*.45;camera.fov=36;camera.position.set(center.x+Math.sin(angle)*2100,1250-u*350,center.z+Math.cos(angle)*2100);this.target.set(center.x,25,center.z);camera.lookAt(this.target);this.initialized=false;}
   else if(view.mode==='cockpit'){
    camera.clearViewOffset();camera.fov=36;placeCockpitCamera(camera,s,{motion,visualOffset});this.initialized=false;

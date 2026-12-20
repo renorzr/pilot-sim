@@ -1,0 +1,69 @@
+import {vehicleLengths} from '../airports/airport-operations.js';
+import {offset} from './routes.js';
+import networks from '../airports/data/operations-network.json' with {type:'json'};
+import {airportBaseId} from '../airports/registry.js';
+import {departureOf} from '../missions/ground.js';
+
+function vehicle(s,lane,kind,state,u,clock,night){
+ const {side,dock,home,z}=lane;
+ const x=side*(home+(dock-home)*u*u*(3-2*u));
+ const id=s.id+'/'+kind+'/'+z;
+ return {...offset(s,x,z,-side*Math.PI/2),id,kind,length:vehicleLengths[kind],
+  state,work:state==='work',lights:night,beacon:(clock+Math.abs(z)*.13)%1.1<.48};
+}
+
+// One complete resource per bay, including its outbound path and depot.
+// No train turns or shares a berth. Adjacent waves meet only at the depot.
+export function servicePhase(s,clock){
+ const cycles=(clock+s.phase)/s.period;
+ return cycles-Math.floor(cycles);
+}
+export function serviceFleet(s,clock,night){
+ const t=servicePhase(s,clock);
+ if(t>=.85)return [];
+ const turn=Math.floor((clock+s.phase)/s.period)%3;
+ const jobs=[];
+ for(const lane of s.bays){
+  let kind=lane.kind;
+  if(kind==='tug'&&turn!==2)continue;
+  if(kind==='fuel'&&turn===2)continue;
+  if(kind==='stairs'&&turn===2)continue;
+  if(kind==='catering'&&turn===2)kind='van';
+  if(kind==='catering'&&turn===1)kind='belt';
+  if(kind==='bus'&&turn===1)continue;
+  // Stagger arrival, complete every reverse before the push window.
+  const start=Math.max(0,jobs.length-1)*.018,end=.85-start;
+  const travel=.26;
+  const u=Math.min(1,(t-start)/travel,(end-t)/travel);
+  if(u<=0)continue;
+  const state=u===1?'work':t<.425?'enter':'reverse';
+  jobs.push(vehicle(s,lane,kind,state,u,clock,night));
+ }
+ return jobs;
+}
+
+export function responseFleet(plan,time,night){
+ return plan.response.map(({base,lane},i)=>{
+  const cycle=lane.kind==='fire'?176:52;
+  const t=(time+i*13)%cycle;
+  const u=Math.min(1,t/16,Math.max(0,(38-t)/16));
+  return vehicle(base,lane,lane.kind,u===0||u===1?'standby':t<16?'enter':'reverse',u,time,night);
+ });
+}
+
+// Before-ground physics can start push at eight seconds even with the intro
+// skipped. Dispatch against that lower bound, never against radio duration.
+export function playerService(s,night){
+ const g=s.ground;
+ if(g?.stage!=='gate'||g.arrival||s.historical)return [];
+ const lanes=networks[airportBaseId(s)]?.players[g.stand];
+ if(!lanes)return [];
+ const stand=departureOf(s.airportId).stand;
+ const base={...stand,id:'player/'+g.stand};
+ const elapsed=s.time-g.since;
+ return lanes.map((lane,i)=>{
+  const start=1.6+i*.55;
+  const u=Math.max(0,Math.min(1,(7.5-elapsed)/(7.5-start)));
+  return vehicle(base,lane,lane.kind,u===1?'work':u?'reverse':'standby',u,elapsed,night);
+ });
+}

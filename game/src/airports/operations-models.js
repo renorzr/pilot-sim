@@ -180,3 +180,20 @@ export function footprint(){
  }
  return finish();
 }
+
+// Normalised equipment parking outline, open toward the aircraft.
+export function equipmentBay(){
+ const {face,finish}=model();
+ for(const side of [-1,1]){
+  const x=side*1.38;
+  face(white,[x,0,0],[x+side*.11,0,0],[x+side*.11,0,1],[x,0,1]);
+ }
+ face(yellow,[-1.48,0,.98],[1.48,0,.98],[1.48,0,1],[-1.48,0,1]);
+ return finish();
+}
+export function distantVehicle(){
+ const {box,finish}=model();
+ box(white,0,.38,.5,1,.76,1);
+ box(white,0,.86,.22,.96,.28,.42);
+ return finish();
+}

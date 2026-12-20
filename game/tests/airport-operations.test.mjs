@@ -128,3 +128,82 @@ test('night lamps, parked transforms and buffers during simultaneous destination
  assert.ok(bytes*2<80e6);
  for(const {scene,layer} of active){layer.dispose();assert.equal(scene.children.length,0);}
 });
+
+test('crew and beacon instances survive distance LOD and are independent of stand culling',()=>{
+ const a=airportOf('daxing'),s=createFlight('takeoff',{airportId:a.id,operationsSeed:9,timeOfDay:'night'});
+ const scene=new THREE.Scene(),layer=createAirportOperations(scene,a);
+ const camera=new THREE.PerspectiveCamera(70,1.78,.1,7000);
+ for(const y of [70,550,1650]){
+  camera.position.set(s.x,y,s.z+10);camera.lookAt(s.x,0,s.z);camera.updateMatrixWorld();
+  layer.update(s,camera,true);
+  assert(layer.stats().playerVehicles>=2);
+  assert(scene.getObjectByName('lights').count>0);
+  if(y===1650)assert(scene.getObjectByName('fleet-far').count>=2);
+  for(const mesh of scene.children[0].children)assert(mesh.count<=mesh.instanceMatrix.count);
+ }
+ layer.dispose();
+});
+
+import {readFile} from 'node:fs/promises';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import networks from '../src/airports/data/operations-network.json' with {type:'json'};
+import {aircraftDefinition} from '../src/aircraft/registry.js';
+import {serviceVehicle,airliner} from '../src/airports/operations-models.js';
+
+// Check the whole reverse interval at once. A straight train's swept
+// volume is contained in the extrusion of its mesh bounds along local X.
+function checkSweeps(scene,lanes,label){
+ const boxes=lanes.map(({side,z,dock,home,kind})=>{
+  const geometry=serviceVehicle(kind,vehicleLengths[kind]);
+  geometry.computeBoundingBox();
+  const bounds=geometry.boundingBox;
+  const a=side*(dock+bounds.min.z),b=side*(home+bounds.max.z);
+  geometry.dispose();
+  return new THREE.Box3(new THREE.Vector3(Math.min(a,b),0,z+bounds.min.x),
+   new THREE.Vector3(Math.max(a,b),bounds.max.y+.1,z+bounds.max.x)).expandByScalar(.05);
+ });
+ scene.updateMatrixWorld(true);
+ scene.traverseVisible(mesh=>{
+  if(!mesh.isMesh)return;
+  const g=mesh.geometry,tri=new THREE.Triangle();
+  if(!g.boundingBox)g.computeBoundingBox();
+  const bounds=g.boundingBox.clone().applyMatrix4(mesh.matrixWorld);
+  const candidates=boxes.filter(b=>b.intersectsBox(bounds));
+  if(!candidates.length)return;
+  for(let i=0;i<(g.index?.count??g.attributes.position.count);i+=3){
+   let j=i;
+   for(const point of [tri.a,tri.b,tri.c]){
+    point.fromBufferAttribute(g.attributes.position,g.index?.getX(j)??j).applyMatrix4(mesh.matrixWorld);
+    j++;
+   }
+   for(const b of candidates)assert(!b.intersectsTriangle(tri),label+' '+mesh.name+' '+lanes[boxes.indexOf(b)].kind);
+  }
+ });
+}
+function uniqueLanes(lanes){
+ const byLane=new Map();
+ for(const l of lanes){
+  const key=[l.kind,l.side,l.z,l.dock].join('/');
+  if(!(byLane.get(key)?.home>=l.home))byLane.set(key,l);
+ }
+ return [...byLane.values()];
+}
+test('vehicle sweeps clear all four departure meshes and all parked fleet templates',async()=>{
+ const players=uniqueLanes(Object.values(networks).flatMap(n=>Object.values(n.players).flat()));
+ for(const model of ['a319','a320','a330-342','a380']){
+  const d=aircraftDefinition(model),asset=d.visual.assetVersions[d.defaultAppearance.assetVersion];
+  const bytes=await readFile(new URL('../../public/'+asset.path,import.meta.url));
+  const {scene}=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
+  scene.position.y=d.airframe.referenceHeight;
+  scene.position.z=Math.max(0,Math.max(...d.geometry.cityEnvelope.longitudinalStations)-15);
+  checkSweeps(scene,players,model);
+ }
+ const lanes=uniqueLanes(Object.values(networks).flatMap(n=>Object.values(n.bays).flat()));
+ for(const [model,[span,length]] of Object.entries(dimensions)){
+  const scene=new THREE.Group();
+  for(const paint of [false,true])scene.add(new THREE.Mesh(airliner(true,paint)));
+  scene.scale.set(span/36,span>36?1.45:1,length/38);
+  const valid=lanes.filter(l=>span<=36||(l.kind==='tug'?l.z===-32:l.dock>=4));
+  checkSweeps(scene,[...valid,...valid.filter(l=>l.kind==='catering').map(l=>({...l,kind:'belt'}))],model);
+ }
+});

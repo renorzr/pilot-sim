@@ -164,3 +164,94 @@ test('JFK 31R protects every candidate until committed and then follows the new 
  assert.equal(playerRoutes(s).length,1);
  assert.equal(playerRoutes(s)[0][0],g.points[0]);
 });
+
+import {playerService,responseFleet,serviceFleet} from '../src/traffic/service.js';
+import {vehicleLengths} from '../src/airports/airport-operations.js';
+import {skipAirportIntro} from '../src/missions/ground.js';
+
+for(const a of AIRPORTS){
+ test(a.id+' complete bay envelopes, staged round trips and independent response crews',()=>{
+  const network=networks[a.id],kinds=new Set(),sizes=new Set();
+  const paths=[];
+  for(const s of plans[a.id].stands){
+   const bays=network.bays[s.id];
+   const lanes=[];
+   for(const l of bays){
+    const tail=l.home+vehicleLengths[l.kind];
+    const p=offset(s,l.side*l.dock,l.z),q=offset(s,l.side*tail,l.z);
+    assert(l.home-l.dock>=4);
+    assert(l.z<=-10&&(!s.bridge||l.side>0));
+    assert(l.dock>s.maxSpan/18||-l.z>(s.maxSpan>36?31:21));
+    for(const old of lanes)assert(Math.abs(l.z-old.z)>=3||l.side!==old.side);
+    lanes.push(l);
+    paths.push({p,q});
+   }
+   const stand={...s,bays,period:50,phase:0};
+   for(let i=0;i<3;i++){
+    const fleet=t=>serviceFleet(stand,i*50+t,true);
+    const working=fleet(21);
+    assert(working.length>=2&&working.length<=5);
+    sizes.add(working.length);
+    assert.equal(new Set(working.map(v=>v.id)).size,working.length);
+    for(const v of working){
+     kinds.add(v.kind);
+     assert(v.work&&v.lights);
+     const at=t=>fleet(t).find(w=>w.id===v.id);
+     const enter=at(5),reverse=at(37.5);
+     assert(enter.state==='enter'&&reverse.state==='reverse');
+     assert(Math.hypot(enter.x-v.x,enter.z-v.z)>.5);
+     assert(Math.hypot(enter.x-reverse.x,enter.z-reverse.z)<1e-6);
+    }
+    assert.equal(fleet(44).length,0);
+   }
+  }
+  for(const kind of ['bus','baggage','fuel','catering','tug','van','belt','stairs'])assert(kinds.has(kind),kind);
+  assert(sizes.size>=2);
+  const plan=operationsPlan(a,11);
+  const start=responseFleet(plan,0,true),later=responseFleet(plan,55,true);
+  for(const [i,v] of start.entries()){
+   assert.equal(later[i].id,v.id);
+   assert.equal(responseFleet(plan,55,false)[i].lights,false);
+   const l=network.response[i];
+   paths.push({p:offset(l.base,l.side*l.dock,l.z),q:offset(l.base,l.side*(l.home+v.length),l.z)});
+  }
+  assert(later.some(v=>v.kind==='fire'&&v.state==='standby'));
+  assert(later.some(v=>v.kind==='patrol'&&v.state==='enter'));
+  // Complete train corridors. Check the interior too, where two long
+  // centre lines could cross without either endpoint being close.
+  for(let i=0;i<paths.length;i++){
+   const {p,q}=paths[i];
+   for(let j=0;j<i;j++){
+    const {p:r,q:t}=paths[j];
+    if(Math.abs(p.x-r.x)>140||Math.abs(p.z-r.z)>140)continue;
+    const n=Math.ceil(Math.hypot(q.x-p.x,q.z-p.z));
+    for(let k=0;k<=n;k++)assert(separation({x:p.x+(q.x-p.x)*k/n,z:p.z+(q.z-p.z)*k/n},r,t)>2.8,a.id+' bay '+i+'/'+j);
+   }
+  }
+ });
+ test(a.id+' departure crew clears before either normal or skipped handoff',()=>{
+  for(const skip of [false,true]){
+   const s=start(a.id);
+   if(skip)skipAirportIntro(s);
+   const first=playerService(s,true);
+   assert(first.length>=2&&first.length<=5&&first.every(v=>v.work));
+   let cleared=false;
+   while(s.ground.stage==='gate'&&s.time<60){
+    const jobs=playerService(s,true);
+    if(s.time>=7.5){
+     assert(jobs.every((v,i)=>v.state==='standby'&&Math.hypot(v.x-first[i].x,v.z-first[i].z)>=1.99));
+     cleared=true;
+    }
+    advanceFlight(s,{},.02);
+   }
+   assert(cleared&&s.ground.stage==='leaving');
+   assert.equal(playerService(s,true).length,0);
+   const last=s.radio.history.filter(l=>l.event==='preparation').at(-1);
+   const ready=Math.max(8,last.until);
+   assert(s.time>=ready&&s.time<ready+.08);
+   for(let i=0;i<50&&s.ground.stage==='leaving';i++)advanceFlight(s,{},.02);
+   assert(s.ground.stage==='taxi'&&s.time<ready+1);
+   assert.equal(s.x,departureOf(s).handoff.x);
+  }
+ });
+}

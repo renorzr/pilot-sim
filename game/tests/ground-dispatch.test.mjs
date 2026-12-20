@@ -1,0 +1,166 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {isDeepStrictEqual} from 'node:util';
+import {AIRPORTS,airportOf,runwayOptions,airportRunwayId} from '../src/airports/registry.js';
+import {sceneryFrame} from '../src/regions/scenery-frame.js';
+import {runwayFootprints} from '../src/airports/ground-footprints.js';
+import plans from '../src/airports/data/airport-operations.json' with {type:'json'};
+import networks from '../src/airports/data/operations-network.json' with {type:'json'};
+import {operationsPlan,dimensions} from '../src/airports/airport-operations.js';
+import {advanceTraffic,standTraffic,playerRoutes} from '../src/traffic/dispatch.js';
+import {aircraftPose,roadPose,offset} from '../src/traffic/routes.js';
+import {createFlight,advanceFlight,saveCheckpoint,restoreCheckpoint} from '../src/flight.js';
+import {AIRLINE_AIRCRAFT,airportSupportsAircraft} from '../src/missions/aircraft-selection.js';
+import {aircraftDefinition} from '../src/aircraft/registry.js';
+import {departureOf} from '../src/missions/ground.js';
+import {ARRIVAL_TAXI} from '../src/missions/taxi-in.js';
+import {pavement} from '../../ops/lib/arrival-clearance.mjs';
+
+function separation(p,a,b){
+ const x=b.x-a.x,z=b.z-a.z;
+ const u=Math.max(0,Math.min(1,((p.x-a.x)*x+(p.z-a.z)*z)/(x*x+z*z||1)));
+ return Math.hypot(p.x-a.x-x*u,p.z-a.z-z*u);
+}
+const step=(s,n=1)=>{for(let i=0;i<n;i++){s.time+=.1;advanceTraffic(s,.1);}};
+const start=id=>createFlight('takeoff',{airportId:id,operationsSeed:11});
+
+for(const a of AIRPORTS){
+ const network=networks[a.id];
+ test(a.id+' ground graph: every sweep, source, runway frame and stand',()=>{
+  assert.equal(network.version,1);
+  assert.equal(network.frame,a.runway.id);
+  assert(network.links.length);
+  const {stands,reserved}=plans[a.id];
+  const zones=new Set();
+  const paved=pavement(a);
+  const paths=[];
+  for(const link of network.links){
+   assert(!zones.has(link.zone));zones.add(link.zone);
+   const s=stands.find(p=>p.id===link.stand);
+   assert(s&&!reserved.includes(s.id)&&link.span===s.maxSpan);
+   const lane=a.data.osm.features.find(f=>f.id===link.lane);
+   assert(['taxiway','taxilane'].includes(lane.tags.aeroway));
+   assert(!lane.tags.bridge&&!lane.tags.tunnel&&!Number(lane.tags.layer));
+   const points=lane.geometry.map(p=>a.project(...p));
+   assert(link.taxi>0&&link.straight>0);
+   const turn=aircraftPose(s,link,link.length-link.taxi);
+   assert(points.some((p,i)=>i&&separation(turn,points[i-1],p)<6));
+   const samples=[];
+   for(let i=0;i<=Math.ceil(link.length);i++){
+    const p=aircraftPose(s,link,Math.min(i,link.length));
+    samples.push({...p,r:s.maxSpan>36?35:23});
+    for(const [span,length] of Object.values(dimensions)){
+     if(span>s.maxSpan)continue;
+     for(const [x,z] of [[0,-13],[-3,2.3],[3,2.3]]){
+      const q=offset(p,x*span/36,z*length/38);
+      assert(paved(q.x,q.z)||(a.id==='hongkong'&&s.bridge&&q.x< -385&&q.x> -1175&&
+       (q.z> -2210&&q.z< -2050||q.z> -2470&&q.z< -2340)),s.id+' gear '+i);
+     }
+    }
+   }
+   for(const side of [-1,1])for(let d=-10;d<=link.half*2+10;d++){
+    const p=roadPose(s,link,d,side);
+    samples.push({...p,r:2});
+    assert(Math.hypot(p.x-s.x,p.z-s.z)>=(s.maxSpan>36?33:24));
+   }
+   paths.push({s,link,samples});
+  }
+  for(const option of runwayOptions(a)){
+   const airportId=airportRunwayId(a,option.id),variant=airportOf(airportId);
+   const frame=sceneryFrame(a,variant),runways=runwayFootprints(variant);
+   const corridors=[];
+   for(const {model} of AIRLINE_AIRCRAFT){
+    if(!airportSupportsAircraft(airportId,model))continue;
+    const state={airportId,aircraft:{model}};
+    const radius=Math.max(...aircraftDefinition(state).geometry.silhouette.map(([x,,z])=>Math.hypot(x,z)));
+    const routes=playerRoutes(state);
+    assert.equal(routes.length,ARRIVAL_TAXI[airportId].exits.length);
+    if(departureOf(state))routes.push(...playerRoutes({...state,ground:{stage:'gate'}}));
+    for(const ps of routes)for(let i=1;i<ps.length;i++)corridors.push({a:ps[i-1],b:ps[i],radius});
+   }
+   for(const {s,link,samples} of paths){
+    const v=frame.vector({x:Math.sin(s.yaw),z:-Math.cos(s.yaw)});
+    const projected={...frame.point(s),yaw:Math.atan2(v.x,-v.z)};
+    const end=aircraftPose(projected,link,link.length),q=frame.point(aircraftPose(s,link,link.length));
+    assert(Math.hypot(q.x-end.x,q.z-end.z)<.5);
+    const nearby=corridors.filter(({a,b})=>separation(projected,a,b)<300);
+    for(const sample of samples){
+     const p=frame.point(sample);
+     for(const {a,b,radius} of nearby)assert(separation(p,a,b)>sample.r+radius+1,airportId+' player '+s.id);
+     for(const ring of runways)for(let i=0;i<4;i++)
+      assert(separation(p,ring[i],ring[(i+1)%4])>sample.r+84,airportId+' runway '+s.id);
+    }
+   }
+   for(const night of [true,false]){
+    const plan=operationsPlan(variant,4,night);
+    assert(plan.stands.some(s=>network.links.some(l=>l.stand===s.id)));
+   }
+  }
+ });
+
+ test(a.id+' conflict: opposite approaches, aircraft priority, player sweep, resume',()=>{
+  const s=start(a.id),plan=operationsPlan(a,11);
+  step(s);
+  const [id,b]=Object.entries(s.traffic.blocks)[0];
+  const stand=plan.stands.find(st=>st.id===id);
+  const link=network.links.find(l=>l.stand===id);
+  const home={x:s.x,z:s.z};
+  const seen=new Set();
+  let interrupted=false,returned=false;
+  for(let i=0;i<2600;i++){
+   seen.add(b.action);seen.add(b.wait);
+   const {job,plane,road}=standTraffic(stand,s,false);
+   if(plane){
+    assert(!job);
+    if(road)assert(road.state==='hold'&&Math.hypot(road.x-plane.x,road.z-plane.z)>stand.radius);
+   }
+   if(b.action==='pushback'&&b.distance>4&&!interrupted){
+    // Approach from outside, then occupy the intersection for 30 s.
+    const p=roadPose(stand,link,link.half,1),d=b.distance;
+    s.x=p.x+180;s.z=p.z;s.velocity.x=-45;
+    step(s);assert.equal(b.wait,'player');
+    s.velocity.x=0;s.x=p.x;
+    step(s,300);assert.equal(b.distance,d);
+    Object.assign(s,home);
+    step(s);assert(b.distance>d);
+    interrupted=true;
+   }
+   if(interrupted&&b.owner==='vehicle'){returned=true;break;}
+   step(s);
+  }
+  for(const action of ['opposing','aircraft','pushback','hold','taxi','enter'])assert(seen.has(action),action);
+  assert(interrupted&&returned);
+  const trip=b.trip;
+  step(s,260);
+  assert(b.trip>trip);
+ });
+}
+
+test('checkpoint restores locks, timers and deterministic tie order, cuts drop stale leases',()=>{
+ const s=start('hongkong');
+ for(let i=0;i<150;i++)advanceFlight(s,{},.02);
+ saveCheckpoint(s,'traffic');
+ const recovered=restoreCheckpoint(s);
+ step(s,100);step(recovered,100);
+ assert(isDeepStrictEqual(recovered.traffic,s.traffic));
+ const original=s.traffic;
+ s.time+=350;
+ step(s);
+ assert.notEqual(original,s.traffic);
+ assert.equal(s.traffic.ticks,1);
+ const destination=start('jfk');
+ destination.traffic=s.traffic;
+ step(destination);
+ assert.equal(destination.traffic.airport,'jfk');
+ assert(!Object.keys(destination.traffic.blocks).some(id=>id.startsWith('G')));
+});
+test('JFK 31R protects every candidate until committed and then follows the new exit',()=>{
+ const airportId='jfk@31R',pack=ARRIVAL_TAXI[airportId],s={airportId,aircraft:{model:'a320'}};
+ const g=s.ground={arrival:true,points:pack.exits[0].points,routeIndex:1,stop:pack.stand};
+ assert.equal(playerRoutes(s).length,pack.exits.length);
+ g.points=pack.exits[1].points;
+ assert.equal(playerRoutes(s).length,pack.exits.length);
+ g.turnStarted=true;
+ assert.equal(playerRoutes(s).length,1);
+ assert.equal(playerRoutes(s)[0][0],g.points[0]);
+});

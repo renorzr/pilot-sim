@@ -14,9 +14,19 @@ Hong Kong retains N24 through N36 for the player. Fixed bridge bearings supply t
 
 Flight, airport, light setting and layout version determine the inventory sample. `world.stats().operations` reports total, reserved, eligible and occupied counts plus the eligible occupancy ratio and visible batch count. The base includes player positions and accepted background positions only. All projections of the same airport use the same sample. Old ordinary recordings default to seed zero. Historical layouts omit the layer.
 
-Each stand has one exclusive service area. Vehicles drive straight in and reverse along the same spur. The baggage tractors keep both trailers aligned. There are no turns, shared sections, runway movements or live aircraft control inputs. The simulation clock determines the work phase even after a seek or a world swap. Outside the local zone the renderer skips vehicle sampling. Instance buffers, meshes and materials belong to the world and are released with it.
+## Ground dispatch
 
-## Local targeted verification
+The inventory compiler also writes `operations-network.json`. Each airport uses its own default runway frame. Each link identifies the stand, the joining OSM taxilane and one exclusive crossing. In version 1 the aircraft path consists of a straight push, a quarter turn (radius and side), and a final straight on the lane. The aircraft holds there for four seconds, taxis forward and re-enters the stand. The transverse service road runs in both directions between waiting points at ±half, at distance cross behind the stand. All distances are metres. These are short local turnaround movements. No background movement has runway authority.
+
+Roads are estimated connectors across the airport pack's apron polygons. Projected highway crossings, elevated ways and tunnels do not create joins. Hong Kong's modern midfield strips are estimates from the G201/G205 and G206/G218 pier posts and lanes 422945739 and 393008562. The compiler samples the full swept envelope, scaled wheel tracks, road edges, trailer extensions and neighbouring stands. It prints rejection counts for gaps, pavement, obstacles, runway and player buffers and overlapping blocks. Rejected stands keep local jobs only. The ordinary draw keeps at least one mobile stand in each sample.
+
+The flight owns the 100 ms dispatcher clock and checkpointable block state. A block covers a complete stand movement, its taxi holding space, a shared single-track road and their crossing. Different blocks have disjoint swept envelopes. Requests acquire the entire block in one operation. The oldest vehicle request wins a tie between approaches in stable side order. Once an aircraft is due, the active vehicle clears with its tail and stand service completes before pushback. Queued vehicles wait outside, with a visible staging position only where the entire train fits. There is no partial acquisition or timeout that can invalidate a live lock. Requests are reconsidered every tick.
+
+The player always has priority. Permanent buffers protect every published lead and runway route. The dispatcher also checks the selected aircraft's adjusted route, all arrival options until turn commitment, and a four-second velocity sweep for deviations. A blocked operation freezes in place and resumes on clearance. A time cut or changed airport resets the block state. Camera culling and destination warm-up only sample state. Recordings without dispatch state display the seeded local service cycle.
+
+Run `NODE_ENV=test node --test --test-concurrency=1 game/tests/ground-dispatch.test.mjs game/tests/airport-operations.test.mjs` for projection, physical bounds, deterministic contention, checkpoint and drawing checks.
+
+## Initial inventory verification
 
 The compiler reproduced 761 eligible stands and 17 reserved player positions. The browser review used the actual game world and surveyed city resources on a loopback static server. One apron view and one low taxi perspective per airport were centred on the occupied stand nearest the departure gate. Geometry checks cover the full inventory, including pairs never selected together in these views. The camera checks are representative views, not an exhaustive visual review of every combination.
 

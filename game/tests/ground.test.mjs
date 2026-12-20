@@ -65,7 +65,20 @@ test('taxi speeding warns and deducts points without ending the attempt',()=>{
 });
 test('ground radio uses bilingual recordings, measured timing and the normal radio DSP URLs',async()=>{
  for(const lang of['zh','en'])for(const[key,lines]of Object.entries(radio[lang]))for(let i=0;i<lines.length;i++){const id=`ground-${key}-${i}`;assert((await stat(new URL(`../../public/assets/radio/${lang==='en'?'en/':''}${id}.mp3`,import.meta.url))).size>1000);assert(radio.durations[lang][id]>0);assert(!/\p{Script=Han}/u.test(t(lines[i][1],'en')));assert(clipUrl(id,lang).includes(radio.version));}
- const s=create();advanceFlight(s,{},.02);assert.equal(s.radio.active.clip,'ground-preparation-0');setRadioLanguage(s,'en');assert(Math.abs(s.radio.active.until-(s.time+radioClipDuration(s.radio.active.clip,'en')))<1e-8);until(s,s=>s.ground.stage==='taxi');assert(s.time>12);
+ const s=create();advanceFlight(s,{},.02);assert.equal(s.radio.active.clip,'ground-preparation-0');setRadioLanguage(s,'en');assert(Math.abs(s.radio.active.until-(s.time+radioClipDuration(s.radio.active.clip,'en')))<1e-8);
+ // Time the actual English exchange, including the inter-line gap and
+ // handoff. A fixed wall-clock floor misses truncated or reordered clips.
+ const firstEnd=s.radio.active.until;
+ until(s,s=>s.ground.stage==='taxi');
+ const lines=s.radio.history.filter(l=>l.event==='preparation');
+ assert.equal(lines.length,2);
+ assert.equal(lines[0].clip,'ground-preparation-0');
+ assert.equal(lines[1].clip,'ground-preparation-1');
+ assert(lines[1].started>=firstEnd+.55);
+ const lastEnd=lines[1].started+radioClipDuration(lines[1].clip,'en',lines[1].speakerVoice);
+ assert.equal(lines[1].until,lastEnd);
+ const handoff=Math.max(8,lastEnd)+.9;
+ assert(s.time>=handoff&&s.time<handoff+.09);
 });
 test('old runway-only Daxing scores expire without affecting training or landing records',()=>{
  const p=normalizeProgress({levels:{takeoff:{bestScore:90},'daxing-takeoff':{bestScore:95},'daxing-landing':{bestScore:92}}});assert(!p.levels['daxing-takeoff']);assert.equal(p.levels.takeoff.bestScore,90);assert.equal(p.levels['daxing-landing'].bestScore,92);

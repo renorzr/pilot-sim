@@ -1,3 +1,4 @@
+import {advanceTraffic} from './traffic/dispatch.js';
 import {emergencyLanding} from './missions/airline-emergency.js';
 import {readRecordedFrame} from './sim/recorded-frame.js';
 import {prepareCruiseCut} from './missions/arrival-state.js';
@@ -363,6 +364,7 @@ function updateApproach(s,dt){
 export function advanceFlight(s,input,dt,options){
  if(s.result||dt<=0)return;
  const result=advanceFlightStep(s,input,dt,options);
+ advanceTraffic(s,Math.min(dt,.05));
  if(!s.presentationKind&&!arrivalPreview(s)&&!s.sichuan?.incapacitation)updateStallWarning(s,clamp(dt,0,.05),emit);
  updateFlightEnvelope(s,clamp(dt,0,.05),{suspended:arrivalPreview(s)});if(s.af447&&!s.result){assessAf447(s,clamp(dt,0,.05));s.warning=s.stallWarning?.active?'STALL · 失速警告':'';}
  if(s.airline)assessAirlineEvents(s);

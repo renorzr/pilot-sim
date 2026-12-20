@@ -9,7 +9,9 @@ import {runwayFootprints} from '../game/src/airports/ground-footprints.js';
 import {sceneryFrame} from '../game/src/regions/scenery-frame.js';
 import ground from '../game/src/airports/data/runway-ground.json' with {type:'json'};
 import {standSeed} from './lib/runway-ground.mjs';
+import {buildNetwork} from './lib/operations-network.mjs';
 
+const networks={};
 const data=new URL('../game/src/airports/data/',import.meta.url);
 const distance=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
 function segment(p,a,b){
@@ -137,6 +139,7 @@ function compile(a){
   }
  }
  console.log(a.id,stands.length,'wide',stands.filter(s=>s.maxSpan>36).length,'reserved',[...reserved],hk?stands.map(s=>s.id):'');
+ networks[a.id]=buildNetwork(a,{stands,features,obstacles,generated,runways,routes,nearest,inside,distance,apron});
  return {reserved:[...reserved],stands};
 }
 const out=Object.fromEntries(AIRPORTS.map(a=>[a.id,compile(a)]));
@@ -145,3 +148,8 @@ const content=JSON.stringify(out).replaceAll('},{','},\n{')+'\n';
 if(process.argv.includes('--check')){
  if(content!==readFileSync(target,'utf8'))throw Error('Rebuild airport operations');
 }else writeFileSync(target,content);
+const graph=new URL('operations-network.json',data);
+const bytes=JSON.stringify(networks).replaceAll('},{','},\n{')+'\n';
+if(process.argv.includes('--check')){
+ if(bytes!==readFileSync(graph,'utf8'))throw Error('Rebuild ground networks');
+}else writeFileSync(graph,bytes);

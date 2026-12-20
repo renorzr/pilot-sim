@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {terrainHeight} from '../terrain/heightfield.js';
-import {operationsPlan,liveries,serviceAt,vehicleLengths} from './airport-operations.js';
+import {operationsPlan,liveries} from './airport-operations.js';
+import {standTraffic} from '../traffic/dispatch.js';
 import {airliner,airbridge,serviceVehicle,registration,footprint,cabinWindows} from './operations-models.js';
 
 export function createAirportOperations(root,airport){
@@ -17,7 +18,7 @@ export function createAirportOperations(root,airport){
  let plan,key;
  function batch(name,geometry,material=solid){
   if(!batches.has(name)){
-   const mesh=new THREE.InstancedMesh(geometry(),material,plan.eligible*(name==='lights'?6:1));
+   const mesh=new THREE.InstancedMesh(geometry(),material,plan.eligible*(name==='lights'?12:2));
    mesh.name=name;
    mesh.frustumCulled=false; // Per stand, before submitting either LOD.
    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -56,10 +57,7 @@ export function createAirportOperations(root,airport){
    }
   }
  }
- function vehicles(s,time,night,detail){
-  const v=serviceAt(s,time,night);
-  if(night)put(batch('cabin',cabinWindows,windows),s.airframe,
-   v.work?0xffdda3:v.state==='idle'?0x514939:0xb99c7c);
+ function vehicles(s,v,night,detail){
   if(v.state==='idle')return;
   const mesh=batch(detail?v.kind:v.kind+'-mid',()=>serviceVehicle(v.kind,v.length,detail));
   put(mesh,place(s,v.x,0,v.z,v.side*Math.PI/2));
@@ -82,17 +80,36 @@ export function createAirportOperations(root,airport){
   for(const mesh of batches.values())mesh.count=0;
   frustum.setFromProjectionMatrix(local.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
   for(const s of plan.stands){
-   sphere.center.set(s.x,s.y+5,s.z);
+   const {plane,job,road}=standTraffic(s,state,night);
+   if(road){
+    sphere.center.set(road.x,terrainHeight(road.x,road.z,airport.id)+.07,road.z);
+    sphere.radius=road.length+2;
+    const d=camera.position.distanceToSquared(sphere.center);
+    if(d<1150**2&&frustum.intersectsSphere(sphere)){
+     // Vehicle geometry has its origin on the front bumper, nose towards -Z.
+     const base=new THREE.Matrix4().makeRotationY(-road.yaw-Math.PI/2).setPosition(sphere.center);
+     vehicles({base},{...road,x:0,z:0,side:1},night,d<360**2);
+    }
+   }
+   let body=s.airframe;
+   const p=plane??s;
+   const y=plane?terrainHeight(p.x,p.z,airport.id)+.07:s.y;
+   sphere.center.set(p.x,y+5,p.z);
    sphere.radius=s.radius+2;
    const d=camera.position.distanceToSquared(sphere.center);
    if(d>6200**2||!frustum.intersectsSphere(sphere))continue;
+   if(plane)body=local.makeRotationY(-p.yaw).scale(scale.set(s.span/36,s.span>36?1.45:1,s.length/38)).setPosition(p.x,y,p.z);
    const near=d<850**2,detail=d<360**2;
-   put(batch(near&&!detail?'body-mid':'body'+near,()=>airliner(near,false,detail)),s.airframe);
-   put(batch('paint'+near,()=>airliner(near,true)),s.airframe,liveries[s.carrier]);
-   if(detail)put(batch(s.carrier,()=>registration(s.carrier)),s.airframe);
-   if(d<1900**2)put(batch('contact',footprint,shadow),s.airframe);
-   if(s.link)put(batch('link',airbridge),s.link);
-   if(d<1150**2)vehicles(s,state.time,night,detail);
+   put(batch(near&&!detail?'body-mid':'body'+near,()=>airliner(near,false,detail)),body);
+   put(batch('paint'+near,()=>airliner(near,true)),body,liveries[s.carrier]);
+   if(detail)put(batch(s.carrier,()=>registration(s.carrier)),body);
+   if(d<1900**2)put(batch('contact',footprint,shadow),body);
+   if(s.link&&!plane)put(batch('link',airbridge),s.link);
+   if(d<1150**2){
+    if(night)put(batch('cabin',cabinWindows,windows),body,
+     job?.work?0xffdda3:job?.state==='idle'?0x514939:0xb99c7c);
+    if(job)vehicles(s,job,night,detail);
+   }
   }
   for(const mesh of batches.values()){
    mesh.visible=mesh.count>0;

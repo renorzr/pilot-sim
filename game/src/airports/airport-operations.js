@@ -1,3 +1,4 @@
+import networks from './data/operations-network.json' with {type:'json'};
 import plans from './data/airport-operations.json' with {type:'json'};
 import {airportBaseId,airportOf} from './registry.js';
 import {sceneryFrame} from '../regions/scenery-frame.js';
@@ -37,8 +38,15 @@ export function operationsPlan(airport,seed=0,night=false){
  const pool=plan.stands.slice(),min=Math.ceil(pool.length*.55),max=Math.floor(pool.length*.75);
  const occupied=min+Math.floor(random()*(max-min+1));
  const stands=[];
+ const mobile=new Set(networks[id].links.map(link=>link.stand));
  for(let i=0;i<occupied;i++){
-  const [stand]=pool.splice(Math.floor(random()*pool.length),1);
+  let index=Math.floor(random()*pool.length);
+  // Keep the original draw unless it would leave the whole airport static.
+  if(i===occupied-1&&!mobile.has(pool[index].id)&&!stands.some(s=>mobile.has(s.id))){
+   const replacement=pool.findIndex(s=>mobile.has(s.id));
+   if(replacement>=0)index=replacement;
+  }
+  const [stand]=pool.splice(index,1);
   const roll=randomStream(key+'/'+stand.id),pick=list=>list[Math.floor(roll()*list.length)];
   const longHaul=stand.maxSpan>36&&roll()<(night?.76:.55);
   const types=longHaul?['a330','b787']:['a320','b738'];

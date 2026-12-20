@@ -336,6 +336,7 @@ test('mixed regional shore triangles match visible faces on both sides of the wa
  for(const [left,top] of [[-40000,0],[-50000,10000],[-40000,10000],[20000,70000],[-10000,40000]]){
   const geometry=tileGeometry(grid,left,top,elevation),mesh=new THREE.Mesh(geometry,material);
   const {position,terrainFade}=geometry.attributes,index=geometry.index;
+  assert.equal(geometry.attributes.surfaceGeo.count,position.count,'cover coordinates include coastline vertices');
   for(let i=0;i<index.count;i+=3){
    const a=index.getX(i),b=index.getX(i+1),c=index.getX(i+2);
    if(Math.max(a,b,c)<(TILE_SIZE/grid.step+1)**2)continue;

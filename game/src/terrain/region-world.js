@@ -154,9 +154,10 @@ export function tileGeometry(grid,left,top,elevation){
   slope(grid,x,z,v);
   normal.setXYZ(i,v.x,v.y,v.z);
  }
- surfaceCoordinates(g,grid.source.unproject);
  g.setAttribute('terrainFade',new THREE.BufferAttribute(fade,4));
- return splitCoast(g,marine,elevation);
+ splitCoast(g,marine,elevation);
+ surfaceCoordinates(g,grid.source.unproject);
+ return g;
 }
 
 export function createRegionWorld(scene,airport,water,surface){

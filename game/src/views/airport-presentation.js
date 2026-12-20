@@ -28,4 +28,4 @@ export function advanceAirportPresentation(presentation,dt,playing=true,options=
  return true;
 }
 export function finishAirportPresentation(presentation){if(!presentation?.active)return false;presentation.active=false;return true;}
-export const airportPresentationActive=(flight,presentation)=>!!(airportIntro(flight)||presentation?.active);
+export const airportPresentationActive=(flight,presentation)=>!!(flight.ground?.stage==='leaving'||airportIntro(flight)||presentation?.active);

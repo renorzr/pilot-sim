@@ -24,7 +24,7 @@ import {advanceAirlineEvents,assessAirlineEvents,eventInstruction} from './missi
 import {airlineRetryOptions,initializeAirline,beforeAirlinePhysics,updateAirline,airlineInstruction,canSkipCruise,arrivalPreview} from './missions/airline.js';
 import {applyTaxiScore} from './missions/taxi-speed.js';
 import {initializeHistorical,advanceHistorical,historicalInstruction,historyReferenceSpeed,historicalApproach,isHistorical} from './history/us1549.js';
-import {departureOf,initializeDeparture,groundActive,groundFrozen,beforeGroundPhysics,afterGroundPhysics,groundInstruction} from './missions/ground.js';
+import {finishPushback,departureOf,initializeDeparture,groundActive,groundFrozen,beforeGroundPhysics,afterGroundPhysics,groundInstruction} from './missions/ground.js';
 import {arrivalNavigation,airlineNavigationActive,changeArrivalClearance} from './missions/airline-navigation.js';
 import {initializeTaxiIn,beforeTaxiInPhysics,afterTaxiInPhysics,taxiInActive} from './missions/taxi-in.js';
 import {updateRouteProtection} from './missions/route-protection.js';
@@ -361,6 +361,11 @@ function updateApproach(s,dt){
   if(oldPhase!==s.phase&&['configure','final','flare'].includes(s.phase))saveCheckpoint(s,PHASES[s.phase]);
 }
 
+const groundCheckpoint=(state,label)=>{refreshAirData(state);saveCheckpoint(state,label);};
+export function skipPushback(s){
+ return finishPushback(s,groundCheckpoint);
+}
+
 export function advanceFlight(s,input,dt,options){
  if(s.result||dt<=0)return;
  const result=advanceFlightStep(s,input,dt,options);
@@ -378,7 +383,6 @@ function advanceFlightStep(s,input,dt,options){
   if(s.qf32){advanceQf32(s,input,dt,{emit,checkpoint:saveCheckpoint});updateTerrainAwareness(s,dt,emit);return;}
   if(isHistorical(s))return advanceHistorical(s,input,dt,{emit});
   refreshAirData(s);
-  const groundCheckpoint=(state,label)=>{refreshAirData(state);saveCheckpoint(state,label);};
   if(beforeAirlinePhysics(s,{checkpoint:groundCheckpoint,dt,canEnterArrival:options?.canEnterArrival})){updateRadio(s);return;}
   RUNWAY=runwayOf(s);startApproachWeather(s);refreshAirData(s);
   if(beforeTaxiInPhysics(s,dt)){stepEngines(s,0,dt);refreshAirData(s);updateRadio(s);updateAirline(s,dt,{checkpoint:groundCheckpoint});return;}

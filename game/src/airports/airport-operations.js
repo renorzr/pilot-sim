@@ -1,3 +1,4 @@
+import {taxiTrack} from '../traffic/routes.js';
 import networks from './data/operations-network.json' with {type:'json'};
 import plans from './data/airport-operations.json' with {type:'json'};
 import {airportBaseId,airportOf} from './registry.js';
@@ -38,7 +39,7 @@ export function operationsPlan(airport,seed=0,night=false){
  const pool=plan.stands.slice(),min=Math.ceil(pool.length*.55),max=Math.floor(pool.length*.75);
  const occupied=min+Math.floor(random()*(max-min+1));
  const stands=[];
- const {bays,response,priority}=networks[id];
+ const {bays,response,priority,taxi,links}=networks[id];
  function project(stand){
   const v=frame.vector({x:Math.sin(stand.yaw),z:-Math.cos(stand.yaw)});
   return {...frame.point(stand),yaw:Math.atan2(v.x,-v.z)};
@@ -50,7 +51,7 @@ export function operationsPlan(airport,seed=0,night=false){
   if(i<priority.length)index=pool.findIndex(s=>s.id===priority[i]);
   const [stand]=pool.splice(index,1);
   const roll=randomStream(key+'/'+stand.id),pick=list=>list[Math.floor(roll()*list.length)];
-  const longHaul=stand.maxSpan>36&&roll()<(night?.76:.55);
+  const longHaul=stand.id!==taxi.stand&&stand.maxSpan>36&&roll()<(night?.76:.55);
   const types=longHaul?['a330','b787']:['a320','b738'];
   const carriers=fleets[id].filter(c=>types.some(type=>operators[type].includes(c)));
   const carrier=roll()<(night?.56:.36)?carriers[0]:pick(carriers);
@@ -58,6 +59,11 @@ export function operationsPlan(airport,seed=0,night=false){
   const [span,length]=dimensions[type];
   stands.push({...project(stand),bays:bays[stand.id],type,carrier,span,length,
    phase:roll()*540,period:42+roll()*16});
+  if(stand.id===taxi.stand){
+   const active=stands.at(-1),link=links.find(l=>l.stand===stand.id);
+   [active.inbound,active.outbound]=taxi.paths.map(path=>
+    taxiTrack(active,link,path.map(([x,z])=>frame.point({x,z}))));
+  }
  }
  const crews=response.map(lane=>({lane,base:project({...lane.base,id:'response'})}));
  return {stands,response:crews,total:pool.length+occupied+plan.reserved.length,reserved:plan.reserved.length,

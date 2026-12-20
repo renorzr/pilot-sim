@@ -1,4 +1,9 @@
 {
+  "牵引后退": "Pushing back",
+  "牵引转弯": "Turning",
+  "停稳 · 牵引车脱离": "Stopped · Disconnecting tug",
+  "跳过推出": "Skip pushback",
+  "自动推出 · 牵引车脱离后接管滑行": "Pushback · Take over after tug disconnects",
   "MAYDAY, MAYDAY, MAYDAY. 塔台，云际三二零。": "MAYDAY, MAYDAY, MAYDAY. Tower, Cloudline three two zero.",
   "PAN PAN, PAN PAN, PAN PAN. 塔台，云际三二零。": "PAN PAN, PAN PAN, PAN PAN. Tower, Cloudline three two zero.",
   "时段随机": "Random time of day",
@@ -52,6 +57,7 @@
   "申请延长航迹": "Request longer vectors",
   "空管短进近已许可": "ATC cleared short approach",
   "空管延长进近已许可": "ATC cleared longer vectors",
+  "当前进近无可用许可": "No clearance available for this approach",
   "当前风或转弯能力不足": "Wind or turn performance outside clearance limits",
   "地形或许可高度余量不足": "Insufficient terrain or altitude margin",
   "当前速度或转弯空间不足以缩短进近": "Speed or turn spacing prevents a shorter approach",

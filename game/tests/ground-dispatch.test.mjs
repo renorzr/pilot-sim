@@ -101,15 +101,26 @@ for(const a of AIRPORTS){
  test(a.id+' conflict: opposite approaches, aircraft priority, player sweep, resume',()=>{
   const s=start(a.id),plan=operationsPlan(a,11);
   step(s);
-  const [id,b]=Object.entries(s.traffic.blocks)[0];
+  const id=network.taxi.stand,b=s.traffic.blocks[id];
   const stand=plan.stands.find(st=>st.id===id);
   const link=network.links.find(l=>l.stand===id);
   const home={x:s.x,z:s.z};
   const seen=new Set();
   let interrupted=false,returned=false;
-  for(let i=0;i<2600;i++){
+  for(let i=0;i<30000;i++){
    seen.add(b.action);seen.add(b.wait);
-   const {job,plane,road}=standTraffic(stand,s,false);
+   const {job,plane,road,queued,tug}=standTraffic(stand,s,true);
+   if(tug)assert(tug.lights);
+   if(queued&&plane)assert(Math.hypot(plane.x-queued.x,plane.z-queued.z)>48);
+   if(['outbound','inbound'].includes(b.action)&&!seen.has('blocked-'+b.action)){
+    const d=b.route;
+    s.x=plane.x;s.z=plane.z;
+    step(s,15);
+    assert.equal(b.route,d);assert.equal(b.wait,'player');
+    Object.assign(s,home);
+    step(s);assert.notEqual(b.route,d);
+    seen.add('blocked-'+b.action);
+   }
    if(plane){
     assert(!job);
     if(road)assert(road.state==='hold'&&Math.hypot(road.x-plane.x,road.z-plane.z)>stand.radius);
@@ -128,8 +139,12 @@ for(const a of AIRPORTS){
    if(interrupted&&b.owner==='vehicle'){returned=true;break;}
    step(s);
   }
-  for(const action of ['opposing','aircraft','pushback','hold','taxi','enter'])assert(seen.has(action),action);
-  assert(interrupted&&returned);
+  for(const action of ['opposing','aircraft','dock','pushback','disconnect','taxi','outbound','exit','inbound','enter','blocked-outbound','blocked-inbound'])assert(seen.has(action),action);
+  assert(interrupted&&returned&&b.queued);
+  const p=roadPose(stand,link,link.half,1),d=b.distance;
+  Object.assign(s,{x:p.x,z:p.z});
+  step(s,30);assert.equal(b.distance,d);assert.equal(b.wait,'player');
+  Object.assign(s,home);
   const trip=b.trip;
   step(s,260);
   assert(b.trip>trip);
@@ -249,8 +264,8 @@ for(const a of AIRPORTS){
    const last=s.radio.history.filter(l=>l.event==='preparation').at(-1);
    const ready=Math.max(8,last.until);
    assert(s.time>=ready&&s.time<ready+.08);
-   for(let i=0;i<50&&s.ground.stage==='leaving';i++)advanceFlight(s,{},.02);
-   assert(s.ground.stage==='taxi'&&s.time<ready+1);
+   for(let i=0;i<560&&s.ground.stage==='leaving';i++)advanceFlight(s,{},.02);
+   assert(s.ground.stage==='taxi'&&s.time>=ready+11&&s.time<ready+11.1);
    assert.equal(s.x,departureOf(s).handoff.x);
   }
  });

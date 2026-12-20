@@ -2,7 +2,8 @@ import networks from '../airports/data/operations-network.json' with {type:'json
 import {airportOf,airportBaseId} from '../airports/registry.js';
 import {operationsPlan,serviceAt,vehicleLengths} from '../airports/airport-operations.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
-import {aircraftPose,roadPose} from './routes.js';
+import {servicePhase,serviceFleet} from './service.js';
+import {aircraftPose,roadPose,offset} from './routes.js';
 import {departureOf} from '../missions/ground.js';
 import {ARRIVAL_TAXI} from '../missions/taxi-in.js';
 import {aircraftArrival} from '../missions/aircraft-ground.js';
@@ -73,10 +74,10 @@ function contextFor(s,id,night){
 // Acquire the approach, intersection AND downstream berth atomically.
 // No job holds one edge while waiting for another. Queued vehicles remain
 // in their depot, with alternating dispatch at the two ends of the road.
-function stepBlock(block,b,blocked,clock,serviceClock,night){
+function stepBlock(block,b,blocked,clock,serviceClock){
  const {stand,link}=block;
  const due=clock>=b.nextPlane;
- const idle=due&&serviceAt(stand,serviceClock,night).state==='idle';
+ const idle=due&&servicePhase(stand,serviceClock)>=.85;
  // Both approaches can queue while the single track is closed. Reconsider
  // the oldest request on every tick, never evict an occupied crossing.
  const side=(b.requests[0]??Infinity)<=(b.requests[1]??Infinity)?0:1;
@@ -143,12 +144,17 @@ export function advanceTraffic(s,dt){
   const near=p=>!s.airborne&&touches(p,s,target,p.r+context.radius+6);
   for(const block of context.blocks){
    const b=t.blocks[block.stand.id];
-   const blocked=block.reserved||(!s.airborne&&touches(block.stand,s,target,300)&&block.samples.some(near));
-   stepBlock(block,b,blocked,time,time-(t.delays[block.stand.id]??0),night);
+   // Deny new grants on reservation. A vehicle already on a validated
+   // crossing clears its tail unless a real deviation threatens the block.
+   const blocked=(block.reserved&&b.owner!=='vehicle')||
+    (!s.airborne&&touches(block.stand,s,target,300)&&block.samples.some(near));
+   stepBlock(block,b,blocked,time,time-(t.delays[block.stand.id]??0));
   }
   for(const stand of context.stands){
    const b=t.blocks[stand.id];
-   if(b?.owner==='aircraft'||b?.wait==='player'||(!s.airborne&&touches(stand,s,target,stand.radius+context.radius+6)))
+   const closing=time>=b?.nextPlane||b?.wait==='player'||(!s.airborne&&touches(stand,s,target,65+context.radius));
+   const clock=time-(t.delays[stand.id]??0);
+   if(b?.owner==='aircraft'||(closing&&servicePhase(stand,clock-tick)>=.85))
     t.delays[stand.id]=(t.delays[stand.id]??0)+tick;
   }
  }
@@ -168,12 +174,16 @@ export function standTraffic(s,state,night){
   if(b.wait!=='aircraft'||side!==link.side||link.half<s.radius+4)return {plane};
   return {plane,road:vehicle(s,link,b,side,0,state,night,'hold')};
  }
- const job=serviceAt(s,clock,night);
- if(b?.owner!=='vehicle')return {job};
- return {job,road:vehicle(s,link,b,b.side?-1:1,b.distance,state,night,b.wait==='player'?'hold':'enter')};
+ if(!t){
+  const job=serviceAt(s,clock,night);
+  return {job,jobs:job.state==='idle'?[]:[{...job,...offset(s,job.x,job.z,-job.side*Math.PI/2)}]};
+ }
+ const jobs=serviceFleet(s,clock,night);
+ if(b?.owner!=='vehicle')return {jobs};
+ return {jobs,road:vehicle(s,link,b,b.side?-1:1,b.distance,state,night,b.wait==='player'?'hold':'enter')};
 }
 function vehicle(s,link,b,side,d,state,night,action){
  const kind=kinds[b.trip%kinds.length];
- return {...roadPose(s,link,d,side),kind,length:vehicleLengths[kind],
+ return {...roadPose(s,link,d,side),id:s.id+'/road/'+kind,kind,length:vehicleLengths[kind],
   lights:night,beacon:state.time%1.1<.48,state:action};
 }

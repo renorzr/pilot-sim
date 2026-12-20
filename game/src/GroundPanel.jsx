@@ -1,5 +1,5 @@
 import {ArrowCounterClockwise} from '@phosphor-icons/react';
-import {PHASES,KT} from './flight.js';
+import {PHASES,KT,skipPushback} from './flight.js';
 import {runwayHeading} from './airports/registry.js';
 import {departureOf,taxiPoints,entryPoints,groundTarget,remainingTaxiDistance,skipTaxi} from './missions/ground.js';
 import {canSkipTaxiIn,skipTaxiIn} from './missions/taxi-in.js';
@@ -59,4 +59,11 @@ function ArrivalGroundPanel({state:s,onAction,onRetry}){
   <div className={`ground-permission ${g.runwayVacated?'cleared':''}`}>{g.runwayVacated?'跑道已脱离 · 已获滑行许可':'按指定出口脱离跑道'}</div>
   {!parking&&<><button className="checklist-button skip-arrival-taxi" disabled={!canSkipTaxiIn(s)} onClick={()=>onAction(skipTaxiIn)}>跳过剩余滑行 · 停靠机位</button><p className="ground-keys">W / S 推力 · ← / → 前轮转向<br/>空格刹车 · 松键转向回中</p><button className="stage-retry" onClick={onRetry}><ArrowCounterClockwise/>重试本阶段</button></>}
  </aside>;
+}
+
+export function PushbackPanel({onAction,elapsed}){
+ return <div className="pushback-panel">
+  <span>{elapsed<5?'牵引后退':elapsed<9?'牵引转弯':'停稳 · 牵引车脱离'}</span>
+  <button className="text-button skip-pushback" onClick={()=>onAction(skipPushback)}>跳过推出</button>
+ </div>;
 }

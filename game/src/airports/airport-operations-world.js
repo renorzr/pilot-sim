@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {terrainHeight} from '../terrain/heightfield.js';
 import {operationsPlan,liveries,vehicleLengths} from './airport-operations.js';
-import {playerService,responseFleet} from '../traffic/service.js';
+import {playerService,playerTug,responseFleet} from '../traffic/service.js';
 import {standTraffic} from '../traffic/dispatch.js';
 import {airliner,airbridge,serviceVehicle,registration,footprint,cabinWindows,equipmentBay,distantVehicle} from './operations-models.js';
 
@@ -110,21 +110,29 @@ export function createAirportOperations(root,airport){
   frustum.setFromProjectionMatrix(local.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
   vehicles=playerVehicles=0;
   for(const job of playerService(state,night))drawVehicle(camera,job,night,true);
+  const tow=playerTug(state,night);
+  if(tow)drawVehicle(camera,tow,night,true);
   const traffic=state.traffic;
   if(traffic?.airport===state.airportId&&traffic){
    for(const crew of responseFleet(plan,traffic.ticks*.1,night))drawVehicle(camera,crew,night);
   }
   for(const s of plan.stands){
-   const {plane,jobs,road}=standTraffic(s,state,night);
+   const {plane,jobs,road,tug,queued,vacant}=standTraffic(s,state,night);
+   if(tug)drawVehicle(camera,tug,night);
+   if(queued)drawAircraft(s,queued);
+   if(vacant)continue;
    if(road)drawVehicle(camera,road,night);
    if(jobs)for(const job of jobs)drawVehicle(camera,job,night);
+   drawAircraft(s,plane,jobs);
+  }
+  function drawAircraft(s,plane,jobs){
    let body=s.airframe;
    const p=plane??s;
    const y=plane?terrainHeight(p.x,p.z,airport.id)+.07:s.y;
    sphere.center.set(p.x,y+5,p.z);
    sphere.radius=s.radius+2;
    const d=camera.position.distanceToSquared(sphere.center);
-   if(d>6200**2||!frustum.intersectsSphere(sphere))continue;
+   if(d>6200**2||!frustum.intersectsSphere(sphere))return;
    if(plane)body=local.makeRotationY(-p.yaw).scale(scale.set(s.span/36,s.span>36?1.45:1,s.length/38)).setPosition(p.x,y,p.z);
    const near=d<850**2,detail=d<360**2;
    put(batch(near&&!detail?'body-mid':'body'+near,()=>airliner(near,false,detail)),body);

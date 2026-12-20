@@ -1,3 +1,4 @@
+import {taxiNetwork} from './taxi-network.mjs';
 import {pavement} from './arrival-clearance.mjs';
 import {aircraftPose,offset,roadPose} from '../../game/src/traffic/routes.js';
 
@@ -231,8 +232,9 @@ export function buildNetwork(a,{taxiOut,departures,stands,features,obstacles,gen
  const gates=Object.values(departures);
  const toGate=s=>Math.min(...gates.map(p=>distance(p,s)));
  const close=stands.slice().sort((a,b)=>toGate(a)-toGate(b));
+ const taxi=taxiNetwork({lanes,links,stands,runways,structures,routes,used,nearest,distance,paved:p=>surface(p.x,p.z)||midfield(p.x,p.z)});
  const preferred=[priority.find(s=>bays[s.id].some(l=>l.kind==='bus')),
-  priority.find(s=>links.some(b=>b.stand===s)),...close.slice(0,2),...priority];
+  stands.find(s=>s.id===taxi.stand),...close.slice(0,2),...priority];
  console.log('bays',a.id,Object.values(bays).flat().length,'response',response.map(r=>r.home));
- return {version:1,frame:a.runway.id,links:links.map(x=>x.link),bays,players,response,priority:[...new Set(preferred.map(s=>s.id))].slice(0,5)};
+ return {taxi,version:1,frame:a.runway.id,links:links.map(x=>x.link),bays,players,response,priority:[...new Set(preferred.map(s=>s.id))].slice(0,5)};
 }

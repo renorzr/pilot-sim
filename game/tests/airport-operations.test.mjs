@@ -5,7 +5,7 @@ import {AIRPORTS,airportOf,runwayOptions} from '../src/airports/registry.js';
 import data from '../src/airports/data/airport-operations.json' with {type:'json'};
 import {operationsPlan,vehicleLengths,dimensions,serviceAt,liveries} from '../src/airports/airport-operations.js';
 import {createAirportOperations} from '../src/airports/airport-operations-world.js';
-import {createFlight,restoreCheckpoint} from '../src/flight.js';
+import {advanceFlight,skipPushback,createFlight,restoreCheckpoint} from '../src/flight.js';
 import {createDestinationPreview} from '../src/views/destination-preparation.js';
 import {FlightRecording} from '../src/replay/flight-recording.js';
 
@@ -206,4 +206,28 @@ test('vehicle sweeps clear all four departure meshes and all parked fleet templa
   const valid=lanes.filter(l=>span<=36||(l.kind==='tug'?l.z===-32:l.dock>=4));
   checkSweeps(scene,[...valid,...valid.filter(l=>l.kind==='catering').map(l=>({...l,kind:'belt'}))],model);
  }
+});
+
+test('night pushback submits a flashing player tug and removes it at handoff',()=>{
+ const a=airportOf('daxing'),s=createFlight('takeoff',{airportId:a.id,operationsSeed:9,timeOfDay:'night'});
+ const scene=new THREE.Scene(),layer=createAirportOperations(scene,a);
+ const camera=new THREE.PerspectiveCamera(70,1.78,.1,7000);
+ const colors=new Set();
+ for(let i=0;i<1500&&colors.size<2;i++){
+  advanceFlight(s,{},.02);
+  if(s.ground.stage!=='leaving')continue;
+  camera.position.set(s.x,60,s.z+10);camera.lookAt(s.x,0,s.z);camera.updateMatrixWorld();
+  layer.update(s,camera,true);
+  assert.equal(layer.stats().playerVehicles,1);
+  assert(scene.getObjectByName('tug').count>=1);
+  // Player vehicles are submitted first. Four end lamps precede the beacon.
+  const color=new THREE.Color();
+  scene.getObjectByName('lights').getColorAt(4,color);
+  colors.add(color.getHex());
+ }
+ assert(colors.has(0xffa000)&&colors.has(0x89430b));
+ assert(skipPushback(s));
+ layer.update(s,camera,true);
+ assert.equal(layer.stats().playerVehicles,0);
+ layer.dispose();
 });

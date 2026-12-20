@@ -225,6 +225,7 @@ async function prepareMappedCity(options,{own,resources}){
   material.needsUpdate=true;
  }});
  material.map=textures[0];material.vertexColors=false;material.color.set('#eeeede');material.roughness=1;
+ if(options.surfaceColor)resources.add({dispose:options.surfaceColor.bind(records,textures,material.color)});
  material.onBeforeCompile=shader=>{
   terrainDepth(shader);
   Object.assign(shader.uniforms,uniforms);

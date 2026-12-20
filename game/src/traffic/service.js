@@ -1,5 +1,6 @@
 import {vehicleLengths} from '../airports/airport-operations.js';
-import {offset} from './routes.js';
+import {aircraftContacts} from '../aircraft/contact-anchors.js';
+import {offset,ease,towVehicle} from './routes.js';
 import networks from '../airports/data/operations-network.json' with {type:'json'};
 import {airportBaseId} from '../airports/registry.js';
 import {departureOf} from '../missions/ground.js';
@@ -66,4 +67,13 @@ export function playerService(s,night){
   const u=Math.max(0,Math.min(1,(7.5-elapsed)/(7.5-start)));
   return vehicle(base,lane,lane.kind,u===1?'work':u?'reverse':'standby',u,elapsed,night);
  });
+}
+
+export function crewClear(s){
+ return playerService(s,false).every(job=>job.state==='standby');
+}
+export function playerTug(s,night){
+ if(s.ground?.stage!=='leaving')return null;
+ const gap=7*ease((s.time-s.ground.since-9.6)/1.4);
+ return towVehicle(s,aircraftContacts(s).nose[0].z,gap,s.time,night,'player/tow');
 }

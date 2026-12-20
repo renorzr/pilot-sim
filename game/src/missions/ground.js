@@ -1,3 +1,5 @@
+import {pushPose,pushSeconds} from '../traffic/routes.js';
+import {crewClear} from '../traffic/service.js';
 export const recordedDepartures={};
 import {initializeRunwayContact} from '../sim/runway-contact.js';
 import runwayGround from '../airports/data/runway-ground.json' with {type:'json'};
@@ -49,25 +51,45 @@ export function skipTaxi(s){
  const g=s.ground;if(!g||g.stage!=='taxi'||s.airborne||s.result)return false;
  g.remainingAtSkip=remainingTaxiDistance(s);g.skipped=true;transition(s,'skip');stop(s);clearRadioEvents(s,'taxi');return true;
 }
+function positionAt(s,p){
+ Object.assign(s,{x:p.x,z:p.z,y:runwayOf(s).ground,yaw:p.yaw,pitch:0,roll:0});
+ stop(s);
+ initializeRunwayContact(s);
+}
+export function finishPushback(s,checkpoint){
+ const g=s.ground;
+ if(g?.stage!=='leaving'||g.arrival||s.airborne||s.result)return false;
+ positionAt(s,departureOf(s).handoff);
+ g.standReleased=true;
+ transition(s,'taxi');
+ queueRadio(s,'taxi');
+ checkpoint(s,'离位完成 · 手动滑行');
+ return true;
+}
 export function beforeGroundPhysics(s,dt,{checkpoint}){
  if(!groundActive(s)||s.ground.arrival)return false;
  const g=s.ground,elapsed=s.time-g.since,departure=departureOf(s),TAXI_POINTS=taxiPoints(s),rw=runwayOf(s).id;
  if(g.stage==='gate'){
   stop(s);stepConfiguration(s,dt,{flapTarget:1});
   if(lineDone(s,'preparation','tower'))s.engines.forEach(e=>{if(e.status==='off')e.status='running';});
-  if(eventDone(s,'preparation')&&elapsed>=8)transition(s,'leaving');
+  if(eventDone(s,'preparation')&&elapsed>=8&&crewClear(s))transition(s,'leaving');
   return true;
  }
- if(g.stage==='leaving'||g.stage==='skip'){
+ if(g.stage==='leaving'){
+  stop(s);
+  if(elapsed>=pushSeconds)finishPushback(s,checkpoint);
+  else Object.assign(s,pushPose(departure,elapsed,aircraftDefinition(s).geometry.contacts.nose[0].z< -18));
+  return true;
+ }
+ if(g.stage==='skip'){
   stop(s);
   if(elapsed>=.9){
-   const skipping=g.stage==='skip',p=skipping?departure.hold:departure.handoff;
-   // Explicit, labelled ground-stage transition. Ordinary taxi and all flight
-   // translation continue to be integrated from forces, never this shortcut.
-   Object.assign(s,{x:p.x,z:p.z,y:runwayOf(s).ground,yaw:p.yaw,pitch:0,roll:0});stop(s);initializeRunwayContact(s);
-   if(skipping){const seconds=g.remainingAtSkip/(12/KT);g.skippedSeconds+=seconds;s.time+=seconds;g.routeIndex=TAXI_POINTS.length-1;g.heldShort=true;transition(s,'holding');queueRadio(s,'lineup');}
-   else{transition(s,'taxi');queueRadio(s,'taxi');}
-   checkpoint(s,skipping?`${rw} 外等待点 · 手动进入跑道`:'离位完成 · 手动滑行');
+   positionAt(s,departure.hold);
+   const seconds=g.remainingAtSkip/(12/KT);
+   g.skippedSeconds+=seconds;s.time+=seconds;
+   g.routeIndex=TAXI_POINTS.length-1;g.heldShort=true;
+   transition(s,'holding');queueRadio(s,'lineup');
+   checkpoint(s,`${rw} 外等待点 · 手动进入跑道`);
   }
   return true;
  }
@@ -137,7 +159,7 @@ export function groundInstruction(s){
  const g=s.ground;if(!g||s.airborne||g.takeoffCleared)return null;const departure=departureOf(s),rw=runwayOf(s).id;
  if(g.arrival){if(g.stage==='runway-exit')return `低速脱离跑道 · 出口 ${g.exit} · 按地面导航滑行`;if(g.stage==='taxi-in')return `滑行至 ${g.stand} 机位 · 可跳过剩余滑行`;return '机位停稳 · 机组自动关车';}
  if(g.stage==='gate')return `${departure.stand.ref} 机位 · 自动离位准备，收听地面通话`;
- if(g.stage==='leaving')return '自动离位已完成 · 即将接管滑行';
+ if(g.stage==='leaving')return '自动推出 · 牵引车脱离后接管滑行';
  if(g.stage==='skip')return `略过长距离滑行 · 转至 ${rw} 外等待点`;
  if(g.stage==='holding')return `${rw} 外等待 · 听到进入许可后再继续`;
  if(g.stage==='takeoff-clearance')return `${rw} 已对正 · 停稳等待起飞许可`;

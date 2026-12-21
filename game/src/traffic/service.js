@@ -1,6 +1,6 @@
 import {vehicleLengths} from '../airports/airport-operations.js';
 import {aircraftContacts} from '../aircraft/contact-anchors.js';
-import {offset,ease,towVehicle} from './routes.js';
+import {offset,pushProfile,towVehicle} from './routes.js';
 import networks from '../airports/data/operations-network.json' with {type:'json'};
 import {airportBaseId} from '../airports/registry.js';
 import {departureOf} from '../missions/ground.js';
@@ -71,8 +71,18 @@ export function playerService(s,night){
 export function crewClear(s){
  return playerService(s,false).every(job=>job.state==='standby');
 }
+export function playerPush(s){
+ return pushProfile(departureOf(s),aircraftContacts(s).nose[0].z< -18);
+}
 export function playerTug(s,night){
- if(s.ground?.stage!=='leaving')return null;
- const gap=7*ease((s.time-s.ground.since-9.6)/1.4);
- return towVehicle(s,aircraftContacts(s).nose[0].z,gap,s.time,night,'player/tow',departureOf(s),s.time-s.ground.since);
+ const g=s.ground;
+ if(!g||g.arrival||s.historical)return null;
+ const parked=g.standReleased;
+ if(!parked&&!['gate','leaving'].includes(g.stage))return null;
+ const route=departureOf(s),profile=playerPush(s);
+ const elapsed=parked?profile.end:g.stage==='gate'?0:s.time-g.since;
+ const tug=towVehicle(parked?route.handoff:s,aircraftContacts(s).nose[0].z,
+  profile.gap(elapsed),s.time,night,'player/tow',route,elapsed);
+ if(parked){tug.state='standby';tug.steer=0;}
+ return tug;
 }

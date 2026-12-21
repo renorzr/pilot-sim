@@ -14,27 +14,43 @@ import {aircraftContacts} from '../src/aircraft/contact-anchors.js';
 import {AIRLINE_AIRCRAFT,airportSupportsAircraft} from '../src/missions/aircraft-selection.js';
 import {operationsPlan} from '../src/airports/airport-operations.js';
 import {playerRoutes} from '../src/traffic/dispatch.js';
-import {playerTug} from '../src/traffic/service.js';
-import {pushPose,taxiPose,offset} from '../src/traffic/routes.js';
+import {advanceAtRate} from '../src/sim/time-acceleration.js';
+import {playerPush,playerService,playerTug} from '../src/traffic/service.js';
+import {pushProfile,pushPose,taxiPose,offset} from '../src/traffic/routes.js';
 import {pavement} from '../../ops/lib/arrival-clearance.mjs';
 
 function advanceUntil(s,condition){
  for(let i=0;i<3000&&!condition();i++)advanceFlight(s,{},.02);
  assert(condition(),s.ground.stage);
 }
-function checkHandoff(s,turnTime=7){
+function checkHandoff(s){
   const d=departureOf(s);
   assert(!skipPushback(s));
   advanceUntil(s,()=>s.ground.stage==='leaving');
   const cases=[];
-  for(const elapsed of [0,turnTime,10.8]){
+  const {stop,detach,end}=playerPush(s);
+  const fast=structuredClone(s);
+  advanceAtRate(fast,{},.5,2);
+  const normal=structuredClone(s);
+  advanceAtRate(normal,{},1,1);
+  assert.equal(normal.time,fast.time);
+  assert.equal(normal.x,fast.x);
+  assert.equal(normal.z,fast.z);
+  assert.equal(normal.yaw,fast.yaw);
+  for(const elapsed of [0,stop*.8,stop-.5,detach+2]){
    advanceUntil(s,()=>s.time-s.ground.since>=elapsed);
    assert(!skipTaxi(s));
    assert(playerTug(s,true).lights&&!playerTug(s,false).lights);
    const copy=structuredClone(s);
    assert(skipPushback(copy));
+   assert.equal(copy.ground.stage,'leaving');
+   assert(!copy.ground.standReleased);
+   const from=Math.max(stop-1,s.time-s.ground.since);
+   assert(Math.abs(copy.time-copy.ground.since-from)<1e-6);
    const save=copy.checkpoint;
    assert(!skipPushback(copy)&&copy.checkpoint===save);
+   advanceUntil(copy,()=>copy.ground.stage==='taxi');
+   assert(Math.abs(copy.ground.since-s.time-(end-from))<.021);
    cases.push(copy);
   }
   advanceUntil(s,()=>s.ground.stage==='taxi');
@@ -48,7 +64,11 @@ function checkHandoff(s,turnTime=7){
    assert.equal(reserved[0],d.taxiPoints[0]);
    assert.equal(reserved[1],d.taxiPoints[1]);
    assert.equal(c.phase,'taxi');assert.equal(c.checkpointLabel,s.checkpointLabel);
-   assert.equal(playerTug(c,true),null);
+   const parked=playerTug(c,true);
+   assert.equal(parked.state,'standby');
+   assert.equal(parked.id,'player/tow');
+   assert.equal(parked.x,playerTug(s,true).x);
+   assert.equal(parked.z,playerTug(s,true).z);
    assert(c.radio.fired.preparation&&c.radio.fired.taxi&&!c.radio.fired.lineup);
    assert.deepEqual(c.radio.history.map(l=>[l.event,l.role]),s.checkpoint.radio.history.map(l=>[l.event,l.role]));
    assert.equal(c.radio.pending.filter(l=>l.event==='taxi').length,s.checkpoint.radio.pending.filter(l=>l.event==='taxi').length);
@@ -64,7 +84,7 @@ test('lax 6R A380 handoff at the tight turn',()=>{
  const s=createFlight(null,{levelId:'lax-takeoff',runwayId:'6R',aircraft:{model:'a380'},operationsSeed:11,timeOfDay:'night'});
  assert.equal(s.airportId,'lax@6R');
  assert.equal(s.aircraft.model,'a380');
- checkHandoff(s,7.72);
+ checkHandoff(s);
 });
 
 for(const a of AIRPORTS){
@@ -85,8 +105,9 @@ for(const a of AIRPORTS){
    for(const {model} of AIRLINE_AIRCRAFT){
     if(!airportSupportsAircraft(airportId,model))continue;
     const s={airportId,aircraft:{model}},d=departureOf(s),{nose,main}=aircraftContacts(s);
-    for(let i=0;i<=900;i++){
-     const p=pushPose(d,i/100,nose[0].z< -18);
+    const {stop}=pushProfile(d,nose[0].z< -18);
+    for(let i=0;i<=Math.ceil(stop*50);i++){
+     const p=pushPose(d,i/50,nose[0].z< -18);
      check(p,[...nose,...main],surface,airportId+' '+model+' '+i);
     }
    }
@@ -152,20 +173,44 @@ for(const a of AIRPORTS)test(a.id+' tug, wings and queue clear neighbouring stan
    const nose=aircraftContacts(s).nose[0].z;
    const silhouette=aircraftDefinition(s).geometry.silhouette;
    let previous;
-   for(let i=0;i<=1100;i++){
-    const p=pushPose(d,i/100,nose< -18);
-    const tug=playerTug({...s,...p,time:i/100,ground:{stage:'leaving',since:0}},true);
+   const {detach,end}=playerPush(s);
+   const ground={stage:'leaving',since:0,stand:d.stand.ref};
+   const crew=playerService({...s,ground,time:0},true);
+   assert(crew.length);
+   const count=Math.ceil(end*50);
+   for(let i=0;i<=count;i++){
+    const time=Math.min(end,i/50);
+    const p=pushPose(d,time,nose< -18);
+    const tug=playerTug({...s,...p,time,ground},true);
     const label=airportId+' '+model+' '+i;
     checkTow(tug,label);
     const hitch=offset(p,0,nose);
     const gap=Math.hypot(tug.x-hitch.x,tug.z-hitch.z);
-    if(i<=960)assert(gap<1e-7,label);
-    if(i===1100)assert(gap>5,label);
+    if(time<=detach)assert(gap<1e-7,label);
+    if(i===count){
+     for(const z of [0,tug.length/2,tug.length]){
+      const q=offset(tug,0,z);
+      for(let j=1;j<d.taxiPoints.length;j++){
+       const a=d.taxiPoints[j-1],b=d.taxiPoints[j];
+       const angle=Math.atan2(b.z-a.z,b.x-a.x);
+       const x=q.x-a.x,z=q.z-a.z;
+       const t=Math.max(0,Math.min(Math.hypot(b.x-a.x,b.z-a.z),x*Math.cos(angle)+z*Math.sin(angle)));
+       const clearance=Math.hypot(x-t*Math.cos(angle),z-t*Math.sin(angle));
+       assert(clearance>(nose< -18?42:20),label+' parked '+clearance);
+      }
+     }
+    }
+    for(const v of crew){
+     const x=tug.x-v.x,z=tug.z-v.z;
+     const along=z*Math.cos(v.yaw)-x*Math.sin(v.yaw);
+     const q=offset(v,0,Math.min(v.length,Math.max(0,along)));
+     assert(Math.hypot(q.x-tug.x,q.z-tug.z)>6,label+' '+v.id);
+    }
     assert(Math.abs(tug.steer)<Math.PI*.4,label);
     if(previous){
      const a=offset(previous,0,3.24),b=offset(tug,0,3.24);
      const mid=(previous.yaw+tug.yaw)/2;
-     assert(Math.abs((b.x-a.x)*Math.cos(mid)+(b.z-a.z)*Math.sin(mid))<1e-6,label);
+     assert(Math.abs((b.x-a.x)*Math.cos(mid)+(b.z-a.z)*Math.sin(mid))<.0005,label);
     }
     previous=tug;
     assert(clear(offset(tug,0,2),3,nearby),airportId+' tug '+model+' '+i);

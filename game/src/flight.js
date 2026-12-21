@@ -24,7 +24,7 @@ import {advanceAirlineEvents,assessAirlineEvents,eventInstruction} from './missi
 import {airlineRetryOptions,initializeAirline,beforeAirlinePhysics,updateAirline,airlineInstruction,canSkipCruise,arrivalPreview} from './missions/airline.js';
 import {applyTaxiScore} from './missions/taxi-speed.js';
 import {initializeHistorical,advanceHistorical,historicalInstruction,historyReferenceSpeed,historicalApproach,isHistorical} from './history/us1549.js';
-import {finishPushback,departureOf,initializeDeparture,groundActive,groundFrozen,beforeGroundPhysics,afterGroundPhysics,groundInstruction} from './missions/ground.js';
+import {departureOf,initializeDeparture,groundActive,groundFrozen,beforeGroundPhysics,afterGroundPhysics,groundInstruction} from './missions/ground.js';
 import {arrivalNavigation,airlineNavigationActive,changeArrivalClearance} from './missions/airline-navigation.js';
 import {initializeTaxiIn,beforeTaxiInPhysics,afterTaxiInPhysics,taxiInActive} from './missions/taxi-in.js';
 import {updateRouteProtection} from './missions/route-protection.js';
@@ -362,9 +362,7 @@ function updateApproach(s,dt){
 }
 
 const groundCheckpoint=(state,label)=>{refreshAirData(state);saveCheckpoint(state,label);};
-export function skipPushback(s){
- return finishPushback(s,groundCheckpoint);
-}
+export {skipPushback} from './missions/ground.js';
 
 export function advanceFlight(s,input,dt,options){
  if(s.result||dt<=0)return;

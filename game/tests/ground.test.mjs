@@ -1,3 +1,4 @@
+import {playerPush} from "../src/traffic/service.js";
 import {updateTaxiSpeed} from '../src/missions/taxi-speed.js';
 import englishPilotClean from '../src/comms/english-pilot-clean.json' with {type:'json'};
 import test from 'node:test';
@@ -77,7 +78,7 @@ test('ground radio uses bilingual recordings, measured timing and the normal rad
  assert(lines[1].started>=firstEnd+.55);
  const lastEnd=lines[1].started+radioClipDuration(lines[1].clip,'en',lines[1].speakerVoice);
  assert.equal(lines[1].until,lastEnd);
- const handoff=Math.max(8,lastEnd)+11;
+ const handoff=Math.max(8,lastEnd)+playerPush(s).end;
  assert(s.time>=handoff&&s.time<handoff+.09);
 });
 test('old runway-only Daxing scores expire without affecting training or landing records',()=>{

@@ -1,7 +1,7 @@
 import {AIRPORTS} from '../game/src/airports/registry.js';
 // Drive the same city -> airport -> practice flow as the player. No pose or
 // result mutation; callers retain their own loading and flight checks.
-export async function chooseAirportPractice(browser,levelId,{keyboard=false,night=false}={}){
+export async function chooseAirportPractice(browser,levelId,{keyboard=false,night=false,runway,model}={}){
  const airportId=levelId.replace(/-(takeoff|landing)$/,''),airport=AIRPORTS.find(a=>a.id===airportId);
  if(!airport)throw new Error('Unknown practice airport: '+airportId);
  async function click(selector){
@@ -23,6 +23,16 @@ export async function chooseAirportPractice(browser,levelId,{keyboard=false,nigh
  if(await browser.evaluate(`!!document.querySelector(${JSON.stringify(option)})`))await click(option);
  const mission=`[data-level-id="${levelId}"]`;
  await browser.waitFor(`!!document.querySelector(${JSON.stringify(mission)})`);
+ async function select(selector,value){
+  const index=await browser.evaluate(`Array.from(document.querySelector('${selector}').options).findIndex(o=>o.value===${JSON.stringify(value)})`);
+  if(index<0)throw Error('Missing option '+value);
+  await browser.evaluate(`document.querySelector('${selector}').focus()`);
+  for(const key of ['Home',...Array(index).fill('ArrowDown'),'Enter']){
+   await browser.key(key,key);await browser.key(key,key,'keyUp');
+  }
+ }
+ if(runway)await select('[data-practice-runway]',runway);
+ if(model)await select('[data-airline-aircraft]',model);
  if(night&&await browser.evaluate(`!!document.querySelector('[data-lighting="practice"]')`))
   await click('[data-lighting="practice"]:last-child');
  await click(mission);

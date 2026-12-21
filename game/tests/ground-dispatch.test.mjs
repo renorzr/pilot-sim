@@ -212,7 +212,7 @@ test('JFK 31R protects every candidate until committed and then follows the new 
  assert.equal(playerRoutes(s)[0][0],g.points[0]);
 });
 
-import {playerService,responseFleet,serviceFleet} from '../src/traffic/service.js';
+import {playerPush,playerService,responseFleet,serviceFleet} from '../src/traffic/service.js';
 import {vehicleLengths} from '../src/airports/airport-operations.js';
 import {skipAirportIntro} from '../src/missions/ground.js';
 
@@ -317,8 +317,9 @@ for(const a of AIRPORTS){
    const last=s.radio.history.filter(l=>l.event==='preparation').at(-1);
    const ready=Math.max(8,last.until);
    assert(s.time>=ready&&s.time<ready+.08);
-   for(let i=0;i<560&&s.ground.stage==='leaving';i++)advanceFlight(s,{},.02);
-   assert(s.ground.stage==='taxi'&&s.time>=ready+11&&s.time<ready+11.1);
+   const duration=playerPush(s).end;
+   for(let i=0;i<duration*50+2&&s.ground.stage==='leaving';i++)advanceFlight(s,{},.02);
+   assert(s.ground.stage==='taxi'&&s.time>=ready+duration&&s.time<ready+duration+.1);
    assert.equal(s.x,departureOf(s).handoff.x);
    for(const [i,v] of playerService(s,true).entries()){
     assert.equal(v.x,parked[i].x);

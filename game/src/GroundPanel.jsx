@@ -1,3 +1,4 @@
+import {playerPush} from './traffic/service.js';
 import {ArrowCounterClockwise} from '@phosphor-icons/react';
 import {PHASES,KT,skipPushback} from './flight.js';
 import {runwayHeading} from './airports/registry.js';
@@ -61,9 +62,10 @@ function ArrivalGroundPanel({state:s,onAction,onRetry}){
  </aside>;
 }
 
-export function PushbackPanel({onAction,elapsed}){
+export function PushbackPanel({onAction,state}){
+ const elapsed=state.time-state.ground.since,profile=playerPush(state);
  return <div className="pushback-panel">
-  <span>{elapsed<5?'牵引后退':elapsed<9?'牵引转弯':'停稳 · 牵引车脱离'}</span>
-  <button className="text-button skip-pushback" onClick={()=>onAction(skipPushback)}>跳过推出</button>
+  <span>{profile.parameter(elapsed)<5?'牵引后退':elapsed<profile.stop?'牵引转弯':'停稳 · 牵引车脱离'}</span>
+  <button className="text-button skip-pushback" disabled={state.ground.pushSkipped} onClick={()=>onAction(skipPushback)}>跳过推出</button>
  </div>;
 }

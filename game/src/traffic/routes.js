@@ -18,7 +18,7 @@ export function roadPose(s,{cross,half},distance,side){
 // The stand scene is time-compressed. The player never has taxi authority
 // here. Keep the initial reverse aligned with the lead, ease to a complete
 // stop at the surveyed handoff, then give the driver time to disconnect.
-export const pushSeconds=11;
+
 export function ease(t){
  const u=Math.max(0,Math.min(1,t));
  return u*u*(3-2*u);
@@ -31,7 +31,7 @@ const bends={
  lga:[[24,0,4]],shuangliu:[[12,3],[12,18,-4]],
  pudong:[[12],[12,6,-16,1,5]],
 };
-export function pushPose({stand,handoff,airportId},elapsed,wide=false){
+function curve({stand,handoff,airportId},parameter,wide){
  const id=airportId.split("@")[0],profile=bends[id];
  const [length,aft=0,side=0,duration=1,lead=0]=profile?.[+wide]??profile?.[0]??[24];
  const dx=handoff.x-stand.x,dz=handoff.z-stand.z;
@@ -40,12 +40,53 @@ export function pushPose({stand,handoff,airportId},elapsed,wide=false){
  const mirror=(id==='changi'&&Math.sin(delta)<0||id==='lga'&&Math.sin(delta)>0)?-1:1;
  // The tighter 125-degree LAX turn passes the adjacent narrow-body stand.
  const lateral=id==='lax'&&wide&&Math.cos(delta)<-.5?side+1:mirror*side;
- const turn=ease((elapsed-5)/4),bow=Math.sin(turn*Math.PI);
+ const turn=ease((parameter-5)/4),bow=Math.sin(turn*Math.PI);
  const depth=dz*c-dx*t,straight=Math.max(0,depth-length);
  const u=Math.min(1,turn/duration);
- return offset(stand,(dx*c+dz*t)*turn+lateral*bow+lead*ease((elapsed-2)/3)*(1-turn),
-  straight*ease(elapsed/5)+(depth-straight)*turn+aft*bow,
+ return offset(stand,(dx*c+dz*t)*turn+lateral*bow+lead*ease((parameter-2)/3)*(1-turn),
+  straight*ease(parameter/5)+(depth-straight)*turn+aft*bow,
   Math.atan2(Math.sin(delta),Math.cos(delta))*u*u*(3-2*u));
+}
+
+// Reparameterise the surveyed curve by travel, charging for angular
+// motion too. A 5 m/s cruise slows down through tight turns. Ramp speed
+// linearly for two seconds at either end without stopping at the join.
+const profiles=new WeakMap();
+const samples=3600;
+export function pushProfile(route,wide=false){
+ let pair=profiles.get(route);
+ if(!pair)profiles.set(route,pair=[]);
+ if(pair[+wide])return pair[+wide];
+ const times=new Float64Array(samples+1);
+ let prev=route.stand;
+ for(let i=1;i<=samples;i++){
+  const p=curve(route,9*i/samples,wide);
+  times[i]=times[i-1]+Math.hypot(p.x-prev.x,p.z-prev.z,22*(p.yaw-prev.yaw))/5;
+  prev=p;
+ }
+ const stop=times[samples]+2;
+ const detach=stop+.9;
+ const distance=wide?53:30;
+ const end=detach+distance/5+2;
+ function parameter(seconds){
+  if(seconds<=0)return 0;
+  if(seconds>=stop)return 9;
+  const t=rampTime(seconds,stop);
+  let lo=0,hi=samples;
+  while(hi-lo>1){
+   const m=(lo+hi)>>1;
+   if(times[m]<t)lo=m;else hi=m;
+  }
+  return 9*(lo+(t-times[lo])/(times[hi]-times[lo]))/samples;
+ }
+ return pair[+wide]={stop,detach,end,parameter,
+  gap:t=>5*rampTime(Math.max(0,Math.min(t,end)-detach),end-detach)};
+}
+function rampTime(t,total){
+ return t<2?t*t/4:t>total-2?total-2-(total-t)**2/4:t-1;
+}
+export function pushPose(route,elapsed,wide=false){
+ return curve(route,pushProfile(route,wide).parameter(elapsed),wide);
 }
 
 // The hitch is at the front bumper. The mesh axles sit at 19% and 81%
@@ -54,12 +95,12 @@ export function pushPose({stand,handoff,airportId},elapsed,wide=false){
 const towTracks=new WeakMap();
 const tugLength=4,rear=tugLength*.81,wheelbase=tugLength*.62;
 function towTrack(route,nose,stand){
- const ai=!!stand,count=ai?Math.ceil(route.length/.05):900;
+ const ai=!!stand,count=ai?Math.ceil(route.length/.05):samples;
  const step=(ai?route.length:9)/count;
  const headings=new Float64Array(count+1),steering=new Float64Array(count+1);
  let previous;
  for(let i=0;i<=count;i++){
-  const pose=ai?aircraftPose(stand,route,Math.min(i*step,route.length)):pushPose(route,i*step,nose< -18);
+  const pose=ai?aircraftPose(stand,route,Math.min(i*step,route.length)):curve(route,i*step,nose< -18);
   const hitch=offset(pose,0,nose);
   if(i===0)headings[i]=pose.yaw+Math.PI;
   else{
@@ -75,28 +116,52 @@ function towTrack(route,nose,stand){
   }
   previous=hitch;
  }
- return {headings,steering,step,count};
+ return {headings,steering,step,count,exit:ai?null:exitTurn(route,nose,headings[count])};
+}
+// Test the whole parked bumper segment against every taxi leg. The
+// nearest turn can double back towards the natural side of the tug.
+function exitTurn(route,nose,yaw){
+ const {handoff,taxiPoints}=route,wide=nose< -18;
+ const delta=yaw-handoff.yaw;
+ const relative=Math.atan2(Math.sin(delta),Math.cos(delta));
+ const quarter=(Math.sign(relative)||1)*Math.PI/2;
+ const turn=quarter-relative;
+ const start={...offset(handoff,0,nose),yaw};
+ const profile=pushProfile(route,wide);
+ const parked=reverseArc(start,turn,profile.gap(profile.end)).body;
+ for(let i=1;i<taxiPoints.length;i++){
+  const a=taxiPoints[i-1],b=taxiPoints[i],dx=b.x-a.x,dz=b.z-a.z;
+  for(const z of [0,tugLength/2,tugLength]){
+   const q=offset(parked,0,z);
+   const u=Math.max(0,Math.min(1,((q.x-a.x)*dx+(q.z-a.z)*dz)/(dx*dx+dz*dz||1)));
+   if(Math.hypot(q.x-a.x-dx*u,q.z-a.z-dz*u)<(wide?42:20))return -quarter-relative;
+  }
+ }
+ return turn;
+}
+function reverseArc(body,turn,gap,ai=false){
+ const k=ai&&Math.abs(turn)<=1.2?0:Math.sign(turn)/3;
+ const arc=ai?gap:Math.min(gap,3*Math.abs(turn));
+ const axle=offset(body,0,rear);
+ const bend=k?offset(axle,(Math.cos(k*arc)-1)/k,Math.sin(k*arc)/k,k*arc):offset(axle,0,arc);
+ const end=offset(bend,0,gap-arc);
+ return {body:offset(end,0,-rear),steer:gap>arc?0:-Math.atan(k*wheelbase)};
 }
 export function towVehicle(p,nose,gap,time,night,id,route,progress,stand){
  const key=stand??route;
  let tracks=towTracks.get(key);
  if(!tracks)towTracks.set(key,tracks=new Map());
  if(!tracks.has(nose))tracks.set(nose,towTrack(route,nose,stand));
- const {headings,steering,step,count}=tracks.get(nose);
- const u=Math.min(count,Math.max(0,progress/step)),i=Math.min(count-1,Math.floor(u));
+ const {headings,steering,step,count,exit}=tracks.get(nose);
+ const u=Math.min(count,Math.max(0,(stand?progress:pushProfile(route,nose< -18).parameter(progress))/step)),i=Math.min(count-1,Math.floor(u));
  const yaw=headings[i]+(headings[i+1]-headings[i])*(u-i);
  const hitch=offset(p,0,nose);
  let steer=u===count?0:steering[i]+(steering[i+1]-steering[i])*(u-i);
  let body={...hitch,yaw};
  if(gap){
-  // Reverse away on a constant-radius arc when the rear points inboard.
   const angle=p.yaw+Math.PI-yaw;
-  const turn=Math.atan2(Math.sin(angle),Math.cos(angle));
-  const k=Math.abs(turn)>1.2?Math.sign(turn)/3:0;
-  const axle=offset(body,0,rear);
-  const end=k?offset(axle,(Math.cos(k*gap)-1)/k,Math.sin(k*gap)/k,k*gap):offset(axle,0,gap);
-  body=offset(end,0,-rear);
-  steer=-Math.atan(k*wheelbase);
+  const turn=exit??Math.atan2(Math.sin(angle),Math.cos(angle));
+  ({body,steer}=reverseArc(body,turn,gap,!!stand));
  }
  return {...body,steer,kind:'tug',length:tugLength,id,state:gap?'reverse':'work',
   lights:night,beacon:time%1.1<.48};

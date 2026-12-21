@@ -38,7 +38,7 @@ import {createCruiseTransition,advanceCruiseTransition,commitCruiseTransition,cr
 import {LoadingProgress}from './LoadingProgress.jsx';
 import {ViewSelector,ExternalView} from './ExternalView.jsx';
 import {createViewState,setViewMode,orbitView,zoomView,resetView,resetCameraTransition} from './views/view-state.js';
-import {createAirportPresentation,advanceAirportPresentation,finishAirportPresentation,airportPresentationActive}from './views/airport-presentation.js';
+import {activeView,onApron,createAirportPresentation,advanceAirportPresentation,finishAirportPresentation,airportPresentationActive}from './views/airport-presentation.js';
 import {airlineRetryOptions,arrivalPreview,canSkipCruise} from './missions/airline.js';
 import {FlightJourneyPanel} from './FlightJourneyPanel.jsx';
 import {GroundPanel,PushbackPanel} from './GroundPanel.jsx';
@@ -195,7 +195,7 @@ export function App(){
   const stepReplay=useCallback(direction=>{if(!replay.current)return;changeReplayClip(replay.current,direction);if(!cx780Stop.current?.active)sound.current?.resetSpeech();setReplayState({...replayStatus(replay.current),opacity:replayOpacity(replay.current)});},[]);
   const toggleRate=useCallback(()=>{
     if(cruise.current?.active)return;
-    if(!canSichuanAccelerate(flight.current)||flight.current.historical||flight.current.af447||!running.current||!loaded||error||rateOrigin.current==='hold'||radioAltitude(flight.current)<=1000||flight.current.goAround)return;
+    if(!canSichuanAccelerate(flight.current)||flight.current.historical||flight.current.af447||!running.current||!loaded||error||rateOrigin.current==='hold'||(flight.current.ground?.stage!=='leaving'&&radioAltitude(flight.current)<=1000)||flight.current.goAround)return;
     rate.current=rate.current===1?2:1;rateOrigin.current=rate.current>1?'keyboard':null;setTimeScale(rate.current);
   },[loaded,error]);
   useEffect(()=>{
@@ -245,9 +245,10 @@ export function App(){
         if(!presentation.current.active){setPresenting(false);keys.current.clear();touch.current={};pointerStick.current=null;centerStick(flight.current);if(['history-intro','qf32-intro','sichuan-intro'].includes(presentation.current.kind)){recording.current.observe(flight.current);setViewMode(viewState.current,'cockpit');resetCameraTransition(viewState.current);setViewModeUI('cockpit');}if(presentation.current.kind==='history-rescue'){running.current=false;setPlaying(false);}}
       }else if(running.current&&worlds.ready()){
         if(rate.current!==1&&!canSichuanAccelerate(flight.current))resetRate();
-        if(rateOrigin.current==='keyboard'&&(radioAltitude(flight.current)<1000||flight.current.goAround))resetRate();
+        if(rateOrigin.current==='keyboard'&&flight.current.ground?.stage!=='leaving'&&(radioAltitude(flight.current)<1000||flight.current.goAround))resetRate();
         const input=flightInput(keys.current,touch.current,pointerStick.current);
         const wasIncapacitated=!!flight.current.sichuan?.incapacitation;
+        const wasPushing=flight.current.ground?.stage==='leaving';
         const wasGroundFrozen=groundFrozen(flight.current)||arrivalPreview(flight.current),previousAirport=flight.current.airportId;
         // Preserve elapsed background time even if a fallback timer is
         // throttled. Bound each callback's work; retain the rest for later
@@ -259,8 +260,9 @@ export function App(){
         advanceAtRate(flight.current,input,flightDt,rate.current,{canEnterArrival:id=>worlds.prepared()?.id===id&&worlds.prepared()?.ready&&worlds.prepared()?.warmed,onStep:(s,input)=>recording.current.observe(s,input)});
         if(wasIncapacitated||flight.current.sichuan?.incapacitation){keys.current.clear();touch.current={};pointerStick.current=null;}
         if(previousAirport!==flight.current.airportId){handleAirportChange({continuous:flight.current.airline?.arrivalMode==='continuous'});setState({...flight.current});}
+        if(wasPushing&&flight.current.ground?.stage!=='leaving'){cameraPointers.current.clear();resetRate();}
         if(wasGroundFrozen&&!groundFrozen(flight.current)&&!arrivalPreview(flight.current)){keys.current.clear();touch.current={};pointerStick.current=null;centerStick(flight.current);}
-        if(rateOrigin.current==='keyboard'&&(radioAltitude(flight.current)<=1000||flight.current.goAround))resetRate();
+        if(rateOrigin.current==='keyboard'&&flight.current.ground?.stage!=='leaving'&&(radioAltitude(flight.current)<=1000||flight.current.goAround))resetRate();
         if(flight.current.result){const rescue=presentation.current?.kind!=='history-rescue'?createHistoricalRescue(flight.current):null;if(rescue){presentation.current=rescue;sound.current?.prepareRescue(rescue);setPresenting(true);}else{running.current=false;setPlaying(false);}resetRate();centerStick(flight.current);keys.current.clear();touch.current={};pointerStick.current=null;setState({...flight.current});}
       }
       if(flight.current.result&&!replay.current&&!(presentation.current?.active&&presentation.current.kind==='history-rescue')){
@@ -301,7 +303,7 @@ export function App(){
       if(!r&&prepared?.ready&&!prepared.warmed&&!prepared.warming){const preview=createDestinationPreview(prepared.id,flight.current);worlds.warmPrepared(preview,{cinematic:true,cinematicTime:0,view:viewState.current,dt:0});}
       const motion=sampleCabinMotion(flight.current,cabinScaleRef.current);lastMotion.current=motion;
       if(cockpitRig.current)cockpitRig.current.style.transform=`translate(${motion.x*100}cqw,${motion.y*100}cqw) rotate(${motion.roll}rad) scale(var(--cockpit-overscan))`;
-      const historyVisual=startedRef.current||['history-intro','qf32-intro','sichuan-intro'].includes(presentation.current?.kind)?historicalPresentationVisual(presentation.current):null,historyFrame=historyVisual?{kind:presentation.current.kind,elapsed:presentation.current.elapsed,duration:presentation.current.duration,strikeAt:presentation.current.strikeAt,view:historicalPresentationView(presentation.current)}:null,visual=cruiseVisualFlight(p)||historyVisual,renderState=replayVisual?.state||visual||flight.current,cinematic=!replayVisual&&!visual&&startedRef.current&&airportPresentationActive(flight.current,presentation.current),cinematicTime=presentation.current?.active?presentation.current.elapsed:null,renderView=replayVisual||visual?{...viewState.current,mode:historyFrame?.view??'exterior'}:viewState.current;
+      const historyVisual=startedRef.current||['history-intro','qf32-intro','sichuan-intro'].includes(presentation.current?.kind)?historicalPresentationVisual(presentation.current):null,historyFrame=historyVisual?{kind:presentation.current.kind,elapsed:presentation.current.elapsed,duration:presentation.current.duration,strikeAt:presentation.current.strikeAt,view:historicalPresentationView(presentation.current)}:null,visual=cruiseVisualFlight(p)||historyVisual,renderState=replayVisual?.state||visual||flight.current,cinematic=!replayVisual&&!visual&&startedRef.current&&airportPresentationActive(flight.current,presentation.current),cinematicTime=presentation.current?.active?presentation.current.elapsed:null,renderView=replayVisual||visual?{...viewState.current,mode:historyFrame?.view??'exterior'}:activeView(flight.current,viewState.current);
       const opaqueFailure=failure.current?.active&&failure.current.opacity>=.999;
       if(!betweenFrames&&!r?.planning&&!r?.loading&&!replayVisual?.committed&&(!r||replaying&&worlds.current()?.id===renderState.airportId)&&!opaqueFailure)worlds.update(renderState,replayVisual?{}:motion,{cinematic,cinematicTime,history:historyFrame,cruise:visual&&!historyVisual?p:null,replay:replayVisual?{...replayVisual.shot,panel:replayUI.current.resultPanel,sampleState:time=>r.recording.sample(replayVisual.clip.segment,time)}:null,view:renderView,dt,render:!document.hidden});
       const insidePresentation=historyFrame?.view==='cockpit',cameraStats=worlds.current()?.view.viewStats?.(),audible=playbackAllowed&&(replayVisual?!r.paused&&!r.loading:historyVisual?running.current&&worlds.ready():visual?true:!p?.active&&running.current&&worlds.ready());
@@ -314,14 +316,14 @@ export function App(){
         setCx780Caption(stop.active?rescueLine(stop):null);
       }
       const stopActive=!!stop?.active;
-      sound.current?.update(renderState,audible&&failureAudible,r||p?.active?1:rate.current,{...(rescueActive||stopActive?{rescue:true,duck:.3}:{}),...(failure.current?.active?{duck:.25}:{}),replay:!!r,exterior:!insidePresentation&&(!!r||!!visual||!cinematic&&viewState.current.mode!=='cockpit'),radioExterior:!insidePresentation&&(!!visual||cinematic||viewState.current.mode!=='cockpit'),distance:cameraStats?.distance??viewState.current.distance,pan:Math.cos(viewState.current.azimuth)});
+      sound.current?.update(renderState,audible&&failureAudible,r||p?.active?1:rate.current,{...(rescueActive||stopActive?{rescue:true,duck:.3}:{}),...(failure.current?.active?{duck:.25}:{}),replay:!!r,exterior:!insidePresentation&&(!!r||!!visual||!cinematic&&renderView.mode!=='cockpit'),radioExterior:!insidePresentation&&(!!visual||cinematic||renderView.mode!=='cockpit'),distance:cameraStats?.distance??renderView.distance,pan:Math.cos(renderView.azimuth)});
       // Time spent compiling the rupture frame preceded the actual audio onset.
       if(Number.isFinite(untilStrike)&&intro.struck)last=performance.now();
       sound.current?.updateRescue(stopActive?stop:rescueActive?presentation.current:null,stopActive?playbackAllowed:audible&&rescueActive);
       if((replayVisual?.committed||now-lastUi>33)&&(r||running.current||p?.active||flight.current.time!==lastPublished)){lastUi=now;lastPublished=flight.current.time;if(!r)setState({...flight.current});else{setReplayState({...replayStatus(r),error:replayVisual?.error||worlds.current()?.error||'',opacity:replayVisual?.opacity??1,radio:r.loading?null:replayVisual?.state.radio,incapacitation:r.loading?null:replayVisual?.state.sichuan?.incapacitation});setFailureState(failureStatus(failure.current));}if(p?.active)setCruiseFrame({phase:p.phase,elapsed:p.elapsed,opacity:p.opacity,committed:p.committed,radio:p.radio.active});}
     }
     const stopFrames=createFrameLoop(tick);
-    window.__flightSim={frameStats:()=>({...worlds.current()?.view.frameStats?.(),previewReady:!!worlds.prepared()?.replayFrameKey}),failurePresentation:()=>failureStatus(failure.current),replayDirector:()=>replay.current?.director?.stats()??null,recording:()=>recording.current.stats(),replay:()=>replayStatus(replay.current),snapshot:()=>{const{checkpoint,...s}=flight.current;return{...s,playing:running.current,timeScale:rate.current};},airportPresentation:()=>presentation.current?{...presentation.current}:null,cruiseTransition:()=>cruise.current?{phase:cruise.current.phase,elapsed:cruise.current.elapsed,opacity:cruise.current.opacity,committed:cruise.current.committed}:null,prefetch:()=>{const p=worlds.prepared();return p?{airportId:p.id,ready:p.ready&&p.warmed,dataReady:p.ready,error:p.error,progress:p.progress,warmed:p.warmed}:null;},stats:()=>worlds.current()?.view.stats?.(),viewStats:()=>({...worlds.current()?.view.viewStats?.(),selection:{...viewState.current}}),aircraftStats:()=>worlds.current()?.view.aircraftStats?.(),audioStats:()=>sound.current?.stats(),motionStats:()=>lastMotion.current,missingTranslations};
+    window.__flightSim={frameStats:()=>({...worlds.current()?.view.frameStats?.(),previewReady:!!worlds.prepared()?.replayFrameKey}),failurePresentation:()=>failureStatus(failure.current),replayDirector:()=>replay.current?.director?.stats()??null,recording:()=>recording.current.stats(),replay:()=>replayStatus(replay.current),snapshot:()=>{const{checkpoint,...s}=flight.current;return{...s,playing:running.current,timeScale:rate.current};},airportPresentation:()=>presentation.current?{...presentation.current}:null,cruiseTransition:()=>cruise.current?{phase:cruise.current.phase,elapsed:cruise.current.elapsed,opacity:cruise.current.opacity,committed:cruise.current.committed}:null,prefetch:()=>{const p=worlds.prepared();return p?{airportId:p.id,ready:p.ready&&p.warmed,dataReady:p.ready,error:p.error,progress:p.progress,warmed:p.warmed}:null;},stats:()=>worlds.current()?.view.stats?.(),viewStats:()=>({...worlds.current()?.view.viewStats?.(),selection:{...viewState.current},displayed:{...activeView(flight.current,viewState.current)}}),aircraftStats:()=>worlds.current()?.view.aircraftStats?.(),audioStats:()=>sound.current?.stats(),motionStats:()=>lastMotion.current,missingTranslations};
     return()=>{alive=false;clearTimeout(introTimer);stopFrames();replay.current?.director?.dispose?.();sound.current?.stopFailure();sound.current?.stopRescue();worlds.dispose();worldManager.current=null;sound.current?.cancelSpeech();delete window.__flightSim;};
   },[resetRate,handleAirportChange,beginCruise]);
   useEffect(()=>()=>{sound.current?.dispose();sound.current=null;},[]);
@@ -374,16 +376,16 @@ export function App(){
   function dragStick(e){const r=e.currentTarget.getBoundingClientRect();pointerStick.current={pointerId:e.pointerId,pitch:Math.max(-1,Math.min(1,(e.clientY-r.top)/r.height*2-1)),roll:Math.max(-1,Math.min(1,(e.clientX-r.left)/r.width*2-1))};}
   const stickPointer={onPointerDown:e=>{if(!running.current||cruise.current?.active)return;e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);dragStick(e);},onPointerMove:e=>{if(pointerStick.current?.pointerId===e.pointerId)dragStick(e);},onPointerUp:e=>{if(pointerStick.current?.pointerId===e.pointerId)pointerStick.current=null;},onPointerCancel:()=>{pointerStick.current=null;},onLostPointerCapture:()=>{pointerStick.current=null;}};
   const orbitPointers={
-    onPointerDown:e=>{if(cruise.current?.active||viewState.current.mode!=='exterior'||e.button!==0)return;e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);cameraPointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});},
-    onPointerMove:e=>{if(cruise.current?.active)return;const previous=cameraPointers.current.get(e.pointerId);if(!previous)return;const others=[...cameraPointers.current.entries()].filter(([id])=>id!==e.pointerId);if(others.length){const other=others[0][1],before=Math.hypot(previous.x-other.x,previous.y-other.y),after=Math.hypot(e.clientX-other.x,e.clientY-other.y);if(before>2&&after>2)zoomView(viewState.current,Math.log(before/after)/.0025);}else orbitView(viewState.current,e.clientX-previous.x,e.clientY-previous.y);cameraPointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});},
+    onPointerDown:e=>{if(cruise.current?.active||activeView(flight.current,viewState.current).mode!=='exterior'||e.button!==0)return;e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);cameraPointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});},
+    onPointerMove:e=>{if(cruise.current?.active)return;const previous=cameraPointers.current.get(e.pointerId);if(!previous)return;const others=[...cameraPointers.current.entries()].filter(([id])=>id!==e.pointerId);if(others.length){const other=others[0][1],before=Math.hypot(previous.x-other.x,previous.y-other.y),after=Math.hypot(e.clientX-other.x,e.clientY-other.y);if(before>2&&after>2)zoomView(activeView(flight.current,viewState.current),Math.log(before/after)/.0025);}else orbitView(activeView(flight.current,viewState.current),e.clientX-previous.x,e.clientY-previous.y);cameraPointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});},
     onPointerUp:e=>{cameraPointers.current.delete(e.pointerId);},onPointerCancel:e=>{cameraPointers.current.delete(e.pointerId);},onLostPointerCapture:e=>{cameraPointers.current.delete(e.pointerId);},
-    onDoubleClick:()=>{if(!cruise.current?.active)resetView(viewState.current);},onContextMenu:e=>e.preventDefault(),
+    onDoubleClick:()=>{if(!cruise.current?.active)resetView(activeView(flight.current,viewState.current));},onContextMenu:e=>e.preventDefault(),
   };
   const rescuing=started&&!showLevels&&!help&&presenting&&presentation.current?.active&&presentation.current.kind==='history-rescue';
-  const pushing=state.ground?.stage==='leaving';
+  const pushing=started&&onApron(state);
   const intro=started&&!showLevels&&!help&&!state.result&&(airportIntro(state)||presenting);
   const historyCover=!started&&!showLevels&&!help&&presentation.current?.active&&['history-intro','qf32-intro','sichuan-intro'].includes(presentation.current.kind);
-  useEffect(()=>{const el=scenery.current?.parentElement?.querySelector('.external-camera-input');if(!el)return;const wheel=e=>{e.preventDefault();if(cruise.current?.active)return;zoomView(viewState.current,e.deltaY);};el.addEventListener('wheel',wheel,{passive:false});return()=>el.removeEventListener('wheel',wheel);},[viewMode,showLevels,help,intro]);
+  useEffect(()=>{const el=scenery.current?.parentElement?.querySelector('.external-camera-input');if(!el)return;const wheel=e=>{e.preventDefault();if(cruise.current?.active)return;zoomView(activeView(flight.current,viewState.current),e.deltaY);};el.addEventListener('wheel',wheel,{passive:false});return()=>el.removeEventListener('wheel',wheel);},[viewMode,showLevels,help,intro,pushing]);
   const displayRadio=replayState?.loading?null:replayState?.radio||historicalPresentationVisual(presentation.current)?.radio||state.radio;
   // The audio element may reach its end while a slow frame holds the
   // simulation clock. Clear only the matching caption, including on replay.
@@ -413,7 +415,7 @@ export function App(){
     {resultActive&&<div key={replayState?.revealId} className="replay-fade" aria-hidden="true"
       ref={replayState?.revealing&&!failureState?.active?revealReplayFrame:null}
       style={{opacity:Math.max(replayState?.opacity??1,failureState?.active?failureState.opacity:0)}}/>}
-    {resultActive&&<div className="replay-utilities"><button className="icon-button" onClick={toggleSound} aria-label={muted?'开启声音':'静音'}>{muted?<SpeakerSlash/>:<SpeakerHigh/>}</button><button className="icon-button" onClick={fullscreen} aria-label="全屏"><ArrowsOut/></button></div>}{!resultActive&&viewMode!=='cockpit'&&!showLevels&&!help&&!intro&&!rescuing&&<div className="external-camera-input" {...orbitPointers} aria-label="机外镜头操作区"/>}{!resultActive&&displayViewMode==='cockpit'&&<div className="cockpit-rig" ref={cockpitRig}><img className="cockpit-frame" src={cockpitFrameAsset(state)} alt="" draggable="false"/><SichuanWindshield state={state}/><Instruments state={state}/>    <FCU state={state} onAction={act} physical/>
+    {resultActive&&<div className="replay-utilities"><button className="icon-button" onClick={toggleSound} aria-label={muted?'开启声音':'静音'}>{muted?<SpeakerSlash/>:<SpeakerHigh/>}</button><button className="icon-button" onClick={fullscreen} aria-label="全屏"><ArrowsOut/></button></div>}{!resultActive&&displayViewMode==='exterior'&&!showLevels&&!help&&!intro&&!rescuing&&<div className="external-camera-input" {...orbitPointers} aria-label="机外镜头操作区"/>}{!resultActive&&displayViewMode==='cockpit'&&<div className="cockpit-rig" ref={cockpitRig}><img className="cockpit-frame" src={cockpitFrameAsset(state)} alt="" draggable="false"/><SichuanWindshield state={state}/><Instruments state={state}/>    <FCU state={state} onAction={act} physical/>
     <AircraftControls state={state} onAction={act} brakePointer={pointer('brake')}/>
 </div>}
     {!resultActive&&!showLevels&&!help&&!pushing&&!intro&&!rescuing&&<ViewSelector exteriorLocked={!exteriorAllowed(state)} mode={viewMode} onSelect={selectView} expanded={externalInstruments} onToggle={()=>setExternalInstruments(v=>!v)}/>}
@@ -435,7 +437,7 @@ export function App(){
     </aside>}
     {started&&!showLevels&&!help&&!state.result&&state.stallWarning?.active&&<div className="stall-alert" role="alert"><strong>STALL · 失速警告</strong>{!state.af447&&!state.cx780&&<span>前推侧杆降低迎角 · 检查速度与推力</span>}</div>}
     {started&&!showLevels&&!help&&!state.result&&state.terrain?.level>0&&<div className={`terrain-alert severity-${state.terrain.level}`} role="alert"><strong>{state.terrain.level===2?'PULL UP':'TERRAIN AHEAD'}</strong><span>{state.terrain.level===2?'地形危险 · 立即避让':'前方地形升高'}</span></div>}
-    {pushing&&started&&!showLevels&&!help&&!state.result&&<PushbackPanel onAction={act} elapsed={state.time-state.ground.since}/>}
+    {state.ground?.stage==='leaving'&&started&&!showLevels&&!help&&!state.result&&<PushbackPanel onAction={act} state={state}/>}
     {intro&&!state.historical&&!state.qf32&&!state.sichuan&&<div className="airport-intro"><p>{airportOf(state).english} · {airportOf(state).ident}</p><h2>{airportOf(state).name}</h2><span>{state.airline?.phase==='arrival-preview'||presenting?'目的机场 · 进近前展示':`${state.ground?.stand} 机位 · 自动离位准备`}</span><button className="text-button skip-intro" onClick={skipIntro}>跳过机场展示</button></div>}
     {(intro&&(state.historical||state.qf32||state.sichuan||state.af447)||rescuing)&&<HistoricalPresentationOverlay presentation={presentation.current} playing={playing} onSkip={skipIntro} onPause={pause}/>}
     {!resultActive&&started&&!loaded&&!showLevels&&!showCard&&<div className="ground-transition"><div className="airport-loading-card"><GameIcon/>{error?<p role="alert">{error}</p>:<><h2>正在准备目标机场…</h2><LoadingProgress progress={loadingProgress}/></>}</div></div>}

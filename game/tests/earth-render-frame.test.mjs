@@ -1,3 +1,4 @@
+import {cityImageryProgram} from '../src/airports/mapped-city-world.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
@@ -162,4 +163,36 @@ test('opaque districts use multisample coverage without screen-space discard noi
    material.dispose();
   }
  }
+});
+
+test('city imagery keeps the terrain in the runway earth frame regardless of first draw timing',()=>{
+ const renderer={getContextAttributes:()=>({antialias:true}),renderBufferDirect(){}};
+ const camera=new THREE.PerspectiveCamera();
+ const update=installEarthFrame(renderer,camera);
+ function compile(material){
+  renderer.renderBufferDirect(null,null,null,material);
+  const shader={...THREE.ShaderLib.standard,uniforms:{}};
+  material.onBeforeCompile(shader,renderer);
+  return shader;
+ }
+ const runway=new THREE.MeshStandardMaterial(surfaceDepth(5));
+ const frame=compile(runway).uniforms.earthEye;
+ assert(frame);
+ for(const early of [true,false]){
+  const terrain=new THREE.MeshStandardMaterial(surfaceDepth(-4));
+  if(early)compile(terrain);
+  const imagery={cityRegionRect:{value:new THREE.Vector4()}};
+  terrain.onBeforeCompile=cityImageryProgram(terrain.onBeforeCompile,imagery,3);
+  const shader=compile(terrain);
+  assert.equal(shader.uniforms.earthEye,frame);
+  assert.equal(shader.uniforms.cityRegionRect,imagery.cityRegionRect);
+  assert.equal(shader.vertexShader.match(/mvPosition.xyz\+=mat3/g)?.length,1);
+  assert.match(shader.fragmentShader,/gl_FragDepth -= -0\.000004/);
+  assert.match(shader.fragmentShader,/cityDetail2/);
+  camera.position.set(12,1250,early?1500:5500);
+  update();
+  assert.equal(shader.uniforms.earthEye.value.z,camera.position.z);
+  terrain.dispose();
+ }
+ runway.dispose();
 });

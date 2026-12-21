@@ -69,7 +69,7 @@ test('scenery loaders and airport models follow the recorded frame across runway
   assert.equal((await scenery.cityLoader()).name,'load'+loaders[id]+'City');
   assert.equal(typeof models[scenery.airportModel],'function');
   assert.equal(scenery.shadows,true);
-  assert.equal(!!scenery.logarithmicDepthBuffer,['hongqiao','pudong','jfk','lga'].includes(id));
+  assert.equal(!!scenery.logarithmicDepthBuffer,['hongqiao','pudong','jfk','lga','lax'].includes(id));
   assert.equal(!!scenery.newYorkBridge,['jfk','lga'].includes(id));
   for(const end of runwayOptions(id))assert.equal(airportOf(id+'@'+end.id).scenery,scenery);
  }

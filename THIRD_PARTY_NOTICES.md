@@ -304,6 +304,11 @@ The permanent-water classification contains modified Copernicus Sentinel data
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The game resamples,
 aggregates and combines these layers. See [asset notes](ASSETS.md#regional-flight-terrain).
 
+The marine mask is derived from the [Copernicus DEM GLO-30 Water Body Mask](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM)
+via [AWS Open Data](https://registry.opendata.aws/copernicus-dem/).
+
+Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+
 ### Global flight terrain
 
 Elevation derives from [GMT Earth Relief](https://www.generic-mapping-tools.org/remote-datasets/earth-relief.html),

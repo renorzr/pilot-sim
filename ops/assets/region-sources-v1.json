@@ -1,9 +1,11 @@
 {
   "version": 1,
+  "encoding": "uint16 LE: metres << 2 | marine << 1 | permanent water",
   "coordinates": "WGS84 in airport source tangent frames",
   "verticalDatum": "nominal MSL metres, source DEM, no local geoid correction",
   "elevation": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/9/{x}/{y}.png",
   "water": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_{tile}_Map.tif",
+  "waterBodyMask": "https://copernicus-dem-30m.s3.amazonaws.com/{tile}_DEM/AUXFILES/{tile}_WBM.tif",
   "overview": 16,
   "nodata": 65535,
   "regions": {
@@ -45,6 +47,32 @@
         "N39E114": "1254b3d5bdd1373739c791a40122dc4e8d03384483de0fa8e22bb0b89154a4ff",
         "N36E117": "9d4adb62356ad9669d933d853f58a15ea18b770c72467b8d8dcf3105563defe7",
         "N39E117": "28c8bb150ecb5ee90b4f1cb692d762401350246173adbcd4246ce0ae355b2675"
+      },
+      "waterBodyMask": {
+        "Copernicus_DSM_COG_10_N38_00_E114_00": "403f32fd61830785dd5635a07386dbfc2988dfa03a692cbd12c1a12e1e1f4207",
+        "Copernicus_DSM_COG_10_N39_00_E114_00": "efef975c6f573983e054d5b37c3810177813debed3fb563693ad414949b42f9c",
+        "Copernicus_DSM_COG_10_N40_00_E114_00": "7956f5e93143a0a7629c87bdace5e07147c5d2aabe9301c92fcb71aa42cb1a22",
+        "Copernicus_DSM_COG_10_N38_00_E115_00": "aac32fd1209581945a347f84c6523289f7e12e91a81d0fd9e499fd308337a6c4",
+        "Copernicus_DSM_COG_10_N39_00_E115_00": "57cb5c2bcaefb9ed4e75db244b0ed60d3cec8b271256f8463bf81fa58eb72abc",
+        "Copernicus_DSM_COG_10_N40_00_E115_00": "02afeb0b20b8872be865a30d27c8503a6c772ad7cf651f04976edb80bc35a265",
+        "Copernicus_DSM_COG_10_N38_00_E116_00": "624f6c6769a7de479cc492ea5de7dc8464642905a4389af4444937dc604a29db",
+        "Copernicus_DSM_COG_10_N39_00_E116_00": "c189d16ebb824ccfa3bbf8a97eecfab2a99ed66fdc051827e83c2efb26f58671",
+        "Copernicus_DSM_COG_10_N40_00_E116_00": "831245fee0fe9ab46dca4092c5c081fea842b73aa98522bee725f439e151c79f",
+        "Copernicus_DSM_COG_10_N38_00_E117_00": "29487d7d1ed150209c229abc03cd8726982db09f12caaaf74b04b9afa04d6cdc",
+        "Copernicus_DSM_COG_10_N39_00_E117_00": "107661bc84807224af4da7878dd33f219031eb0f5ca2a8e3598a867137305ca2",
+        "Copernicus_DSM_COG_10_N40_00_E117_00": "2919caf10dfa345f5bf4ed74592e5cc86c674886a30384281512d44b73cc2306",
+        "Copernicus_DSM_COG_10_N38_00_E118_00": "0f7d694b73a1d4a0c55a7e2e7c405df2bf1fc435517d92cd7cbcc062ea14a7e0",
+        "Copernicus_DSM_COG_10_N39_00_E118_00": "202211dc87e5c09f9fefa3f6c444451c34536959e1af14bb900791ae1e926058"
+      },
+      "audit": {
+        "isolated": 39,
+        "isolatedSea": 0,
+        "isolatedDry": 5,
+        "raisedSea": 24,
+        "mixedCells": 688,
+        "coastLand": 79,
+        "remainingRaisedSea": 0,
+        "sha256": "2376ed2996397aeb08777bd8b616f357bdc7631e5a571e12bf75b51556924209"
       }
     },
     "xiaoshan": {
@@ -91,6 +119,32 @@
         "N30E117": "9d0dc137b4d67dd8fbf8595b3a62e6b611578b8def9819740a4c6e3a77ce2cbc",
         "N27E120": "c9e60edcd9bf087adc5595d6ff491ced4e286d74fe58cb64e2b7a07b193538a7",
         "N30E120": "90761191ec98fbd87dee24a938ec5d2941bf026264b4737c3997240e79cd3361"
+      },
+      "waterBodyMask": {
+        "Copernicus_DSM_COG_10_N30_00_E118_00": "e030c166c6a04f4506db80e7b972c46947e4317682b57a7e699ed66875338eca",
+        "Copernicus_DSM_COG_10_N28_00_E119_00": "f6a16d6c495af2cee0bfadfc6e54592b1f6badf01c109c21a3acf60cef56d496",
+        "Copernicus_DSM_COG_10_N29_00_E119_00": "2ab07b5671bfcb4863cde967aebbb44097b4185d5f729d74417ceb156a1868ea",
+        "Copernicus_DSM_COG_10_N30_00_E119_00": "950981d359d4eea190a251b91153117cffaba1e34c00d000997c64127bb44488",
+        "Copernicus_DSM_COG_10_N31_00_E119_00": "09c425f199f3d94c0026df702d61497194a08666542ba4ba883364549cb0b29c",
+        "Copernicus_DSM_COG_10_N28_00_E120_00": "a0bcdeb679737298f1489a4ea0c44cbb3a089c4594397cf65243496c2833e023",
+        "Copernicus_DSM_COG_10_N29_00_E120_00": "f72c27eb2a7c19197e05d4177679f35356ae66885d01a06f9aa7c25fc54406a6",
+        "Copernicus_DSM_COG_10_N30_00_E120_00": "16d72a7349cc862db591552e39815dce93e49709aa56a63206a53741ca23f0f6",
+        "Copernicus_DSM_COG_10_N31_00_E120_00": "7874114851772972144fe95a324a21e4a6fc24864df3e11c2d7f348d2401042c",
+        "Copernicus_DSM_COG_10_N29_00_E121_00": "55e41b77213d30ffa7068b2ac911c6130afeb8f05b5f6f525c8336b87e5dd7aa",
+        "Copernicus_DSM_COG_10_N30_00_E121_00": "7b7ae9ee4a548b03c5a6377480eb536246fc8e672dcc211131a81c012ab5f845",
+        "Copernicus_DSM_COG_10_N31_00_E121_00": "e8cf4ee9ad01b29e4cf040642f79a8c78ad1b913bde8774f8feb369cbf3a694c",
+        "Copernicus_DSM_COG_10_N29_00_E122_00": "ad0d0309b7589f8bf8595d7600cb3e4a25c0137bffc3dfa6f866f7ec928a2fed",
+        "Copernicus_DSM_COG_10_N30_00_E122_00": "b811d67413750dd9840b5730a719be66c276d3c8cf818e08baee5907f0bec92b"
+      },
+      "audit": {
+        "isolated": 13,
+        "isolatedSea": 7,
+        "isolatedDry": 3,
+        "raisedSea": 734,
+        "mixedCells": 2270,
+        "coastLand": 286,
+        "remainingRaisedSea": 0,
+        "sha256": "fce22b932e6d7bd35790c32ac46b83fa409c1f3f6b5ae273ae340b0a0743bd5c"
       }
     },
     "changi": {
@@ -136,6 +190,31 @@
         "S03E102": "83abd0ed3add804b93a98ea472f3a2a689bae7b397c29f84d93b02d81533e86d",
         "N00E102": "deb419824e665b8167e3723ee434844ffb3b66fa7ee8957ceab3415494d3f2ed",
         "N00E105": "b992ad9b8a580100f98e57a339a68b0cf384051206b0281929c8f696f3fe7739"
+      },
+      "waterBodyMask": {
+        "Copernicus_DSM_COG_10_N00_00_E102_00": "4a276b7b0c3257dd460d908b9481bf579b94aaae515c6e56c0d49ef0b1f55558",
+        "Copernicus_DSM_COG_10_N01_00_E102_00": "b1ad92972706866328e23819533e7f9130505b4f432a1477cecffb93d98a6e75",
+        "Copernicus_DSM_COG_10_N02_00_E102_00": "949ce02d7fab22b966654e2231c4e40510dda6b49912cceb378e9240ca3527ba",
+        "Copernicus_DSM_COG_10_N00_00_E103_00": "1b2b52cdd8470a8195ea1f6a5111bfdb33e3ab56284d33aa0458d38039b23cca",
+        "Copernicus_DSM_COG_10_N01_00_E103_00": "50cec0967e8d2d5dda682a6a62d761f8b4e2921357ea9cbedd14f05d0a183ca8",
+        "Copernicus_DSM_COG_10_N02_00_E103_00": "8631675b64784c105b8e1a6cac2c1361e61374eea12e40abb513fa55faeb9bab",
+        "Copernicus_DSM_COG_10_S01_00_E104_00": "1aaee3d34ccd442b349b86ea7ec0e870e5e0995d09853d9e99294e5e47c7dbc4",
+        "Copernicus_DSM_COG_10_N00_00_E104_00": "60b329c467e9197e7f5a888a634256f33c70b5f02b83f6e9c6f96dba6db35be0",
+        "Copernicus_DSM_COG_10_N01_00_E104_00": "badff8b186c05b6e27062f8f5cff017f73116a1fd12e0fa061d1eac5b1c8a334",
+        "Copernicus_DSM_COG_10_N02_00_E104_00": "ad2a535704e5ff693b3b613502d714492ca68e1f5cd6761e39c0fb7eeab1e5f2",
+        "Copernicus_DSM_COG_10_N00_00_E105_00": "offshore: WorldCover",
+        "Copernicus_DSM_COG_10_N01_00_E105_00": "offshore: WorldCover",
+        "Copernicus_DSM_COG_10_N02_00_E105_00": "b31565f397a989063638ef361ab314b84022a099e93df966e2a8cb471e2873ca"
+      },
+      "audit": {
+        "isolated": 70,
+        "isolatedSea": 43,
+        "isolatedDry": 2,
+        "raisedSea": 6105,
+        "mixedCells": 11276,
+        "coastLand": 1506,
+        "remainingRaisedSea": 0,
+        "sha256": "77d424ade4f2aac22d4be46d86ac410d9f6923fb2fea7d637dafc1c4c4db1fe5"
       }
     },
     "kansai": {
@@ -196,6 +275,34 @@
         "N30E135": "offshore: Terrarium",
         "N33E135": "797f62da92720402c97b16e3df986beabd0fef95b1a7beb1fd89e288bc891226",
         "N36E135": "2f85d8eea675aea417c803059169216e07bcbe896fd095f6f8dafbafcd3914b5"
+      },
+      "waterBodyMask": {
+        "Copernicus_DSM_COG_10_N33_00_E133_00": "8778e05e9b943cb33f42a5d0dd11939ab1e5128af6c5577fba7a189adea53f0d",
+        "Copernicus_DSM_COG_10_N34_00_E133_00": "a97eddfe3cce202b8852465e723c0abb4f368fa6e599ea175f6f8d368f3045d1",
+        "Copernicus_DSM_COG_10_N35_00_E133_00": "2d03ee91e2c424898c82cbdb38ed457e091c0a55ef14288f5a037be9a1db1fb5",
+        "Copernicus_DSM_COG_10_N32_00_E134_00": "offshore: WorldCover",
+        "Copernicus_DSM_COG_10_N33_00_E134_00": "e18fef05f8467a3d7ab6c252732f85a433cabcf712fde05fd96a461802e9733e",
+        "Copernicus_DSM_COG_10_N34_00_E134_00": "2ebd423f9504d2c6f6bc981f958266fa52c949464d09710d1a153229b2a54a52",
+        "Copernicus_DSM_COG_10_N35_00_E134_00": "58c0cb37d23811b5e17f81bc7277e6ec1332cced9884ff4ec197cead57b98032",
+        "Copernicus_DSM_COG_10_N32_00_E135_00": "offshore: WorldCover",
+        "Copernicus_DSM_COG_10_N33_00_E135_00": "b067e83eeeb66a0973a2d7e84ee591997dc90ccf785ca1f0e43659a8f56a1155",
+        "Copernicus_DSM_COG_10_N34_00_E135_00": "44a44353af5bfc3c2fee3d41d2f8ca9551fe2d4c3188a51ee61ef9b3ba015cda",
+        "Copernicus_DSM_COG_10_N35_00_E135_00": "9d7d9d97b8d2c0914b060e8c020a2028cda2250713d0d25cbe717e47a85cb183",
+        "Copernicus_DSM_COG_10_N36_00_E135_00": "c65fa4cee14fb0287c0180b1e655ec53c99c1e45c4fd1beec1f93e286daa6f28",
+        "Copernicus_DSM_COG_10_N33_00_E136_00": "a1b12c1069ea523fb933b24eddd20778d6efd98152ee55d143a52ffa5a3c8974",
+        "Copernicus_DSM_COG_10_N34_00_E136_00": "710f6e4af446e3ecd4c6bf3572cfd762d53e4fe372c617654f082450c4a1a82c",
+        "Copernicus_DSM_COG_10_N35_00_E136_00": "30396a247d9f53cf93651d62cedb2121df4ba3c78c6a706d64558969148aedb4",
+        "Copernicus_DSM_COG_10_N34_00_E137_00": "1d239e9bdd175ed4f1ad43edc6982c6c8bbb0af8b46dbcb90610e8dd33543473"
+      },
+      "audit": {
+        "isolated": 21,
+        "isolatedSea": 12,
+        "isolatedDry": 6,
+        "raisedSea": 1984,
+        "mixedCells": 7126,
+        "coastLand": 755,
+        "remainingRaisedSea": 0,
+        "sha256": "645a79d3e27160c83c581c94cf795642e369d135c4b82f0298fd74b8e2c26df0"
       }
     },
     "jfk": {
@@ -271,6 +378,37 @@
         "N39W075": "6eea0bfc760d400e29b65b89ce67c33295d54e3f534e7e1b7b57c6f89cbe27d9",
         "N42W075": "f88ee70f3b6b180f0ef62372dbb707eb551c422ca8cbe2b765b90c88a7071453",
         "N39W072": "f22c71348b0172a9a42ec5133ccab83e878140d964e05e65f0ecbc99e17d6f7e"
+      },
+      "waterBodyMask": {
+        "Copernicus_DSM_COG_10_N40_00_W077_00": "b696e16d8107346bab783bffbc9b1de415b6331e9df24a82376c11dec8cd8172",
+        "Copernicus_DSM_COG_10_N39_00_W076_00": "d5c9773e5b9d905ec742a0539f8756dff9ea6e09ca033af5d69b90cefc64abfe",
+        "Copernicus_DSM_COG_10_N40_00_W076_00": "9f3410000a96dade2e5f077d4c930a86e7cc988a832fdc918c61155a964c6347",
+        "Copernicus_DSM_COG_10_N41_00_W076_00": "03ab7cbc56cfe2f5463c9554379dd73dab98371bc261086803eb2b9655cb71f4",
+        "Copernicus_DSM_COG_10_N39_00_W075_00": "a306d3a2449cd836c38a192c0956eb48f5634a4e0244c35f3434c885ceeb3f16",
+        "Copernicus_DSM_COG_10_N40_00_W075_00": "675f302d656c562a88aecb3deca3510f30a57fea658085ecbcedb79b37711775",
+        "Copernicus_DSM_COG_10_N41_00_W075_00": "4e0084f0a875de94add86d9a6a5a5cfeaca183627a1fdc040e02ee85e11550ad",
+        "Copernicus_DSM_COG_10_N42_00_W075_00": "c3290fc2e86109d0d327c5067bafe40fb783b64fd22f22574a61db0a2f4397ed",
+        "Copernicus_DSM_COG_10_N38_00_W074_00": "offshore: WorldCover",
+        "Copernicus_DSM_COG_10_N39_00_W074_00": "offshore: WorldCover",
+        "Copernicus_DSM_COG_10_N40_00_W074_00": "ceffb463e9075259771a5aed05c3ea9ea7782af54d5211de5923853d74c6f205",
+        "Copernicus_DSM_COG_10_N41_00_W074_00": "144202b43384e4dbde6376ceacbb981f08252864cfb7c163059c870f5d56a558",
+        "Copernicus_DSM_COG_10_N42_00_W074_00": "68699f48dc0d4c6494cdadcfc54ebd7ac6c834138e417b8098a06a21fcf02679",
+        "Copernicus_DSM_COG_10_N38_00_W073_00": "offshore: WorldCover",
+        "Copernicus_DSM_COG_10_N39_00_W073_00": "offshore: WorldCover",
+        "Copernicus_DSM_COG_10_N40_00_W073_00": "86f7e7ee121c2dcf1365bf5295c50d9def13e20bc74264efa6cbea78c18b2708",
+        "Copernicus_DSM_COG_10_N41_00_W073_00": "599ae58a675698c1c54593ea0945960b81aa282b6e1efe0e575cd6496342e9bb",
+        "Copernicus_DSM_COG_10_N40_00_W072_00": "offshore: WorldCover",
+        "Copernicus_DSM_COG_10_N41_00_W072_00": "0fb3b631fe45806ae356e8d67188a2e52bd47fc03882f556d65c03cd291cef89"
+      },
+      "audit": {
+        "isolated": 28,
+        "isolatedSea": 8,
+        "isolatedDry": 15,
+        "raisedSea": 647,
+        "mixedCells": 5842,
+        "coastLand": 731,
+        "remainingRaisedSea": 0,
+        "sha256": "768444d2d5674e7afda7e1824a45d4dc00d674bb22417afc2e0d5be98a5babd9"
       }
     },
     "lax": {
@@ -306,6 +444,33 @@
         "N33W120": "1e11b720a4792244e1afd590f6cce58065d592ad967621a145f4638f55e46525",
         "N30W117": "0b34753d8eb77470410d3443bbce5ea63ffaa7b32b9c9691aa8e0a27ea46ffbb",
         "N33W117": "a7d38467d713ec60d27ba6bf4b4ef5e1c90d26ad0953f5935df6ad0d41dbce7a"
+      },
+      "waterBodyMask": {
+        "Copernicus_DSM_COG_10_N32_00_W120_00": "offshore: WorldCover",
+        "Copernicus_DSM_COG_10_N33_00_W120_00": "14c4873dd92d05a36c28b9ebc6a93a96a5d27f918e61f3814a167b253cd64cfd",
+        "Copernicus_DSM_COG_10_N34_00_W120_00": "80b66cb4e808d08598ba15bd56c882783c4374f57526ae7915451a14cbedb7b7",
+        "Copernicus_DSM_COG_10_N35_00_W120_00": "a348555f49729d1b2a4c7c896c734e0c65908dcb453d1bb8f915c74f4cd9e702",
+        "Copernicus_DSM_COG_10_N32_00_W119_00": "40d8c09455fccfed2fefcdd0b56f540c90897b83e1ede00402ddb2624b2b3d81",
+        "Copernicus_DSM_COG_10_N33_00_W119_00": "69a358e540bc2ff97f6df75084d16cde5d2834322d59f867eb87bc4d85b4278c",
+        "Copernicus_DSM_COG_10_N34_00_W119_00": "50e641e91ee9a69362bfd70b286d1c15396d0722ef65297b91cd9d679fa06d27",
+        "Copernicus_DSM_COG_10_N35_00_W119_00": "f083b5d722340d396c05137686dd9807fa6c4a154e4b655db154c532e9c59978",
+        "Copernicus_DSM_COG_10_N32_00_W118_00": "058b18f5c524ce4a8fd521834af93ccbb3e6726cd3abf7f98ee59339f6124955",
+        "Copernicus_DSM_COG_10_N33_00_W118_00": "06d24a3c882d3b37de5799dc36afadbef6b66cb60f5170ec738c31ee1bb80bd6",
+        "Copernicus_DSM_COG_10_N34_00_W118_00": "b899b8ec28082fd8dcf1f98fb570470769718c62861ee7639038b63eb1579916",
+        "Copernicus_DSM_COG_10_N35_00_W118_00": "f0c45864e26aec43c0bd0a06d7cd6130d568bbe3cd43fa86657fc7722fa76a0f",
+        "Copernicus_DSM_COG_10_N32_00_W117_00": "58bf1c96370816b3982765192b623bde4adf967346866cc650c21743b2c80f67",
+        "Copernicus_DSM_COG_10_N33_00_W117_00": "53e5534c38caec2e30cfd67ba87288580472098f10d0ad244d7c32690f6df090",
+        "Copernicus_DSM_COG_10_N34_00_W117_00": "a24341fb9cdcaa986062a6d2be89976fc0e9d22b812dc46f058131bc117197b1"
+      },
+      "audit": {
+        "isolated": 2,
+        "isolatedSea": 2,
+        "isolatedDry": 0,
+        "raisedSea": 333,
+        "mixedCells": 1762,
+        "coastLand": 153,
+        "remainingRaisedSea": 0,
+        "sha256": "d812e0131ac43ccd20a117382a2dba54c8abaebd4f22deac673241bb22cd3ad9"
       }
     },
     "shuangliu": {
@@ -367,6 +532,36 @@
         "N30E102": "49b30bfa714f51bf99f7fde8d8bd9ffad5f4cfd868dc1fa120b58d78ee5a9062",
         "N27E105": "9a4f62c911ab8a7bf933ebbfc3925d13e1822da91f1e430665c2bb4f096162b6",
         "N30E105": "c0aeef4ea610c48c5a3975882498aaa891a16f1ea20f919ff80f5bcbbd48567b"
+      },
+      "waterBodyMask": {
+        "Copernicus_DSM_COG_10_N29_00_E101_00": "d747d4adcdd40df4a0bcc1ceb48bdb20b9546cdbffbf1a8478727aea86a98a42",
+        "Copernicus_DSM_COG_10_N30_00_E101_00": "83908f24d29b51c66ed2686974816672efcf9f0c49085a9d51a74b15c63f667d",
+        "Copernicus_DSM_COG_10_N29_00_E102_00": "fd2c64f12302599439fd23a3b11893cb86bce231e81b7f0e885fecc1aa26fc7b",
+        "Copernicus_DSM_COG_10_N30_00_E102_00": "aeb049ef0403243849294b80d46eac278acb1d938e3fb9e8ea2b8d8488303ad4",
+        "Copernicus_DSM_COG_10_N31_00_E102_00": "4e253b1bfaa66fbdc53f6102677cafc7c9243c569716d4251d9bce58ee49dcbc",
+        "Copernicus_DSM_COG_10_N32_00_E102_00": "5452f1f51777dd82616049a4db4ea775c8abee490e2bc9aeb06398dafcdbb546",
+        "Copernicus_DSM_COG_10_N29_00_E103_00": "d7d9caa68d54dc173656bcf92faa008340a339aaa10345ab8258aa79a2a48f4d",
+        "Copernicus_DSM_COG_10_N30_00_E103_00": "90929a1d21e36dc2d5b812872c40bdc885f526fdabf7b81f65a4eb472722cea7",
+        "Copernicus_DSM_COG_10_N31_00_E103_00": "7670a9b5f52d1c29b2b6e014f7b98fcf8f5e776a47547dd8afd3e57abd023b9a",
+        "Copernicus_DSM_COG_10_N32_00_E103_00": "2b02a8226d63a57acf0828da85ec958d5e81949997476a9a553d771f849766af",
+        "Copernicus_DSM_COG_10_N28_00_E104_00": "113776f65d9383d0b677827b1ed4d45a3a15f6121f5580dfac91bc554756994e",
+        "Copernicus_DSM_COG_10_N29_00_E104_00": "e97b4e6886d2693e86a04f0dc475be489e45d8ede67f30151de279ca9e66e4dc",
+        "Copernicus_DSM_COG_10_N30_00_E104_00": "d87c3e1a6f08ed4d979872aada6320bfdc8d917e61911737d1d5e4683d0a904c",
+        "Copernicus_DSM_COG_10_N31_00_E104_00": "d8442448e3e125f177b15a131d2ebc421ee07ffdfe5a6816eadc39e357bc9e6e",
+        "Copernicus_DSM_COG_10_N28_00_E105_00": "a4b05e89c08a685054d493c2f7bec5b1286454f1f553e0f1bfa3cb555c54b4c9",
+        "Copernicus_DSM_COG_10_N29_00_E105_00": "5a49e8a1ffbec15dcc6781bf0148e9a2a9481de855cccbd3abe5b8827f9cc1bd",
+        "Copernicus_DSM_COG_10_N30_00_E105_00": "667d7943fbecabfb615783145a667c6acc8ecf29588d6f965dfc8d26f24844dc",
+        "Copernicus_DSM_COG_10_N31_00_E105_00": "ea18caac99140b3648ef271023ed0ca8b291174ca24d8144bfe75cd3e938d7a0"
+      },
+      "audit": {
+        "isolated": 0,
+        "isolatedSea": 0,
+        "isolatedDry": 0,
+        "raisedSea": 0,
+        "mixedCells": 0,
+        "coastLand": 0,
+        "remainingRaisedSea": 0,
+        "sha256": "05ec8aa24f7c4f58d798d516ec579f8691c5883654102888b7271bfe36470e4b"
       }
     },
     "pudong": {
@@ -444,6 +639,40 @@
         "N27E123": "offshore: Terrarium",
         "N30E123": "faabf65e3e18803f12df1e7ac3f53e5eb33be5d24b86f77b55cd75119605580b",
         "N33E123": "e0aa3363fedf4f55a24729bc5ecd2b53ea03c8109f9c52ded1cc9b15c858ba26"
+      },
+      "waterBodyMask": {
+        "Copernicus_DSM_COG_10_N30_00_E119_00": "950981d359d4eea190a251b91153117cffaba1e34c00d000997c64127bb44488",
+        "Copernicus_DSM_COG_10_N31_00_E119_00": "09c425f199f3d94c0026df702d61497194a08666542ba4ba883364549cb0b29c",
+        "Copernicus_DSM_COG_10_N32_00_E119_00": "27d5e84789a3e18aec40dc01e35bffc1180828cafbdf109a01bb9e6bf94af24c",
+        "Copernicus_DSM_COG_10_N29_00_E120_00": "f72c27eb2a7c19197e05d4177679f35356ae66885d01a06f9aa7c25fc54406a6",
+        "Copernicus_DSM_COG_10_N30_00_E120_00": "16d72a7349cc862db591552e39815dce93e49709aa56a63206a53741ca23f0f6",
+        "Copernicus_DSM_COG_10_N31_00_E120_00": "7874114851772972144fe95a324a21e4a6fc24864df3e11c2d7f348d2401042c",
+        "Copernicus_DSM_COG_10_N32_00_E120_00": "4a1d193bf26f53e272a92c1e947d53a16182923b6336c7b851e3de27ada99f99",
+        "Copernicus_DSM_COG_10_N29_00_E121_00": "55e41b77213d30ffa7068b2ac911c6130afeb8f05b5f6f525c8336b87e5dd7aa",
+        "Copernicus_DSM_COG_10_N30_00_E121_00": "7b7ae9ee4a548b03c5a6377480eb536246fc8e672dcc211131a81c012ab5f845",
+        "Copernicus_DSM_COG_10_N31_00_E121_00": "e8cf4ee9ad01b29e4cf040642f79a8c78ad1b913bde8774f8feb369cbf3a694c",
+        "Copernicus_DSM_COG_10_N32_00_E121_00": "29ed097ae15eb2d8f2e939cce57c97015fc1ec953e9657e0eabfa39eda183f9c",
+        "Copernicus_DSM_COG_10_N29_00_E122_00": "ad0d0309b7589f8bf8595d7600cb3e4a25c0137bffc3dfa6f866f7ec928a2fed",
+        "Copernicus_DSM_COG_10_N30_00_E122_00": "b811d67413750dd9840b5730a719be66c276d3c8cf818e08baee5907f0bec92b",
+        "Copernicus_DSM_COG_10_N31_00_E122_00": "c161f23d751f4696359a055350e354f0d91ea16cb6c107f4fd5bff6c4c64126b",
+        "Copernicus_DSM_COG_10_N32_00_E122_00": "offshore: WorldCover",
+        "Copernicus_DSM_COG_10_N33_00_E122_00": "offshore: WorldCover",
+        "Copernicus_DSM_COG_10_N29_00_E123_00": "offshore: WorldCover",
+        "Copernicus_DSM_COG_10_N30_00_E123_00": "offshore: WorldCover",
+        "Copernicus_DSM_COG_10_N31_00_E123_00": "offshore: WorldCover",
+        "Copernicus_DSM_COG_10_N32_00_E123_00": "offshore: WorldCover",
+        "Copernicus_DSM_COG_10_N33_00_E123_00": "offshore: WorldCover",
+        "Copernicus_DSM_COG_10_N30_00_E124_00": "offshore: WorldCover"
+      },
+      "audit": {
+        "isolated": 45,
+        "isolatedSea": 23,
+        "isolatedDry": 4,
+        "raisedSea": 2109,
+        "mixedCells": 6353,
+        "coastLand": 884,
+        "remainingRaisedSea": 0,
+        "sha256": "24f2e286d0aa6a2aa4b4bea1d000946a239db2e1f904651f64ff0c58708ae6e2"
       }
     },
     "hongkong": {
@@ -483,6 +712,30 @@
         "N18E111": "8735164dd93477cdb03b042230112a6d9c6de2bc718d24cb870033c406615432",
         "N21E111": "53a7d81b4f7dfd3ffdf6e877b91337ea6161faa7fa2c931f83838b42c2dbb991",
         "N21E114": "404d93d17ed6538481f6c33e2aa8cd5f2522787cf3a897a7f86763d4f4a24ac0"
+      },
+      "waterBodyMask": {
+        "Copernicus_DSM_COG_10_N21_00_E112_00": "2ae7ea88c03444345d089c6d08ffeae49fac9f3aea0fbd8f3e607fcc19b40d2e",
+        "Copernicus_DSM_COG_10_N22_00_E112_00": "16ac23df477c211cba98ceda8001996f4e4c7fd17e3ecd492afe851ee664c690",
+        "Copernicus_DSM_COG_10_N23_00_E112_00": "98ea160befc369afbe7fb292722687abf346f921dff5e3a72eb5d47351e90e81",
+        "Copernicus_DSM_COG_10_N20_00_E113_00": "offshore: WorldCover",
+        "Copernicus_DSM_COG_10_N21_00_E113_00": "45cbf459146ebdf087455e1ba1e65ad5085f50abc96022338353fbb1b22f67f3",
+        "Copernicus_DSM_COG_10_N22_00_E113_00": "b9accb26c66298f48fe86b18198251b449e14c5fb6b51f9da66ac44661770d3d",
+        "Copernicus_DSM_COG_10_N23_00_E113_00": "6dfa584dd2d34815d5c04a9b19b3eadfa60b7a15a781c4fed3ab67355bb0d2bf",
+        "Copernicus_DSM_COG_10_N21_00_E114_00": "44ef82b350d032f54871e5787ccd6fa92010edc58ff509823147a7bd41b22618",
+        "Copernicus_DSM_COG_10_N22_00_E114_00": "4493d14116baa3c123a4056a04b89cf2f088fcf0e93bf0b522a0ddf48353f212",
+        "Copernicus_DSM_COG_10_N23_00_E114_00": "940697ed70a575e643664bcc6288c8e9e2669435a174dc7c8c60fdd38ca0a023",
+        "Copernicus_DSM_COG_10_N21_00_E115_00": "offshore: WorldCover",
+        "Copernicus_DSM_COG_10_N22_00_E115_00": "f1a06a8d6a14ffaa653f539d82bd2d18ef613bf6ebede4cec44df031164f0ab1"
+      },
+      "audit": {
+        "isolated": 45,
+        "isolatedSea": 15,
+        "isolatedDry": 7,
+        "raisedSea": 2947,
+        "mixedCells": 4566,
+        "coastLand": 502,
+        "remainingRaisedSea": 0,
+        "sha256": "0a929a87a2a0fcea84401a5b10364cc3fadd8a2e23e2c9015e168350fba2b23e"
       }
     }
   }

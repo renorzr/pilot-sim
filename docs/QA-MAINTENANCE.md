@@ -27,9 +27,8 @@ node ops/qa/probe-us1549-return.mjs LGA-22 4500
 
 包装器以 `PILOT_QA_RUN_DIR` 提供绝对批次路径。作者工具可在同一包装器内顺序
 运行各处理阶段。报告入口允许指定尚不存在的 `qa/runs/<runId>`。恢复报告时
-从旧批次读取检查点，结果写入新批次。香港的原有 CDP target 参数和跑道接触的
+从旧批次读取检查点，结果写入新批次。跑道接触的
 `--resume` 还需要 `PILOT_QA_RESUME_RUN` 指向当前检出内的旧批次 ID。
-香港图集编译使用 `node ops/build-hongkong-gallery.mjs <runId>`。
 迁移后的 `PILOT_*_QA_OUTPUT` 参数接收批次内的路径。保留供续跑的 CDP 标签页时，
 批次保存该标签页的引用。长期证据应转存到正式验收附件。
 

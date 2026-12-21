@@ -2,7 +2,7 @@ import {availableParallelism} from 'node:os';
 import {readFile,writeFile,rename} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {changedPaths,selectChanged} from './select-tests.mjs';
-import {allSuiteFiles,flightChecks,quickFiles,siteFile,toolingFiles} from '../test-manifest.mjs';
+import {allSuiteFiles,quickFiles,siteFile,toolingFiles} from '../test-manifest.mjs';
 
 // Leave headroom for Chromium and the workbench even when the caller requests four workers.
 export function workerCount(requested,cpus=availableParallelism()){
@@ -35,12 +35,9 @@ export async function selectImpact(root,{base,files,paths}={}){
   if(!base)throw Error('Specify --base <previous result commit or main> or --files <registered files>');
   ({paths,base}=changedPaths(root,base));
  }
- const selected=new Set(),checks=new Set(),other=[];
+ const selected=new Set(),other=[];
  for(const path of paths){
   if(/^(?:docs\/.*\.(?:md|png|webp|jpg)|[^/]+\.md)$/.test(path))continue;
-  if(/^public\/assets\/hongkong-review-(?:v\d+|current)\/|^ops\/(?:(?:build|check)-hongkong-gallery|lib\/hongkong-(?:gallery|fingerprint))\.mjs$/.test(path)&&flightChecks.includes('ops/check-hongkong-gallery.mjs')){
-   checks.add('ops/check-hongkong-gallery.mjs');continue;
-  }
   if(/^ops\/qa\/(?:run\.mjs|policy\.json)$/.test(path)){
    selected.add('ops/tests/qa-output-scope.test.mjs');continue;
   }
@@ -53,7 +50,11 @@ export async function selectImpact(root,{base,files,paths}={}){
   }
   const focused=focusedFiles(path);
   if(focused){
-   await readFile(resolve(root,path));
+   try {await readFile(resolve(root,path));}
+   catch(error){
+    if(error.code!=='ENOENT')throw error;
+    throw Error('No automatic full regression: deleted source '+path+'. Inspect changes and specify --files, test:domain or test:sites.');
+   }
    for(const file of focused)selected.add(file);
    continue;
   }
@@ -66,7 +67,7 @@ export async function selectImpact(root,{base,files,paths}={}){
   for(const file of result.files)selected.add(file);
  }
  if(selected.size>12)throw Error('Broad impact ('+selected.size+' files). Inspect dependencies and choose --files or test:domain.');
- return {base,paths,files:[...selected],checks:[...checks],full:false,reason:!paths.length?'no changes':!selected.size&&!checks.size?'documentation only':'affected checks'};
+ return {base,paths,files:[...selected],checks:[],full:false,reason:!paths.length?'no changes':!selected.size?'documentation only':'affected checks'};
 }
 
 export function lightweight(files){

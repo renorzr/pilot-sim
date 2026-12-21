@@ -10,16 +10,13 @@ node ops/compile-hongkong-layouts.mjs
 node ops/build-hongkong-ground.mjs
 node ops/check-hongkong-data.mjs
 node --test --test-concurrency=1 game/tests/modern-airport-architecture.test.mjs
-node ops/check-hongkong-gallery.mjs
 ```
 
 ## Archived revision 2 results
 
 The remaining commands describe the original authoring environment. Do not
 use historical import scripts to update today's surveyed inputs. See
-[v2 verification](hongkong/verification-v2.json) for the historical results and
-[the built scene review](https://flight.awsdev.renorzr.top/hongkong-review.html)
-after Backend publication. This source task does not deploy or replace that site.
+[v2 verification](hongkong/verification-v2.json) for historical results. Links to retired review pages in that record are archival.
 
 V2 source and inventory notes are in
 [`HONGKONG.md`](../game/src/airports/data/HONGKONG.md#revision-2). The complete
@@ -51,12 +48,6 @@ node ops/qa/run.mjs run -- sh -ec '
   npm --prefix game run test:sites
 '
 ```
-
-The fixed-camera browser review uses `ops/check-hongkong-scenery-ui.mjs` against
-an internal frozen static artifact. It captures both revisions and both eras,
-including normal, unlit and wireframe mountain views. It does not move a flight
-or manufacture a completed mission. Actual taxi, departure and landing evidence
-must come from separate flight-input checks.
 
 ## Revision 2 measured acceptance
 
@@ -164,15 +155,6 @@ post-fix flight also exposed stale browser HTTP cache: the server served the
 new entry while the browser still ran the old module. That attempt is excluded.
 The final follow-up disables and clears HTTP cache, reloads, and asserts the
 actual entry module against the production index before accepting input results.
-
-Backend owns publication. The committed 20-image gallery supports original PNG
-access and root/Pages base paths; internal HTTP responses and hashes were
-verified. Public HTTPS verification follows Backend deployment and is not
-claimed by the Developer's loopback checks. The final internal HTTP server and
-task Chrome were stopped; ports 18943 and 19333 were verified closed. No
-public route or Caddy configuration was changed. QA logs, literal input drivers
-and pinned sources remain available; the committed gallery remains for Backend
-publication.
 
 ## Backend deployment repair
 

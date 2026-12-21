@@ -55,8 +55,7 @@ export function planSelection({mode,selection,domain,inventoryMismatch=false,bas
  const tasks=tasksFor({checkDomains,files,build,release:complete,quick:!wantsAssets,base,pagesBase});
  if(mode==='impact'){
   const tests=tasks.find(t=>t.id==='tests');
-  // A single gallery fix needs its manifest + link audit only. A Hong Kong
-  // test file still needs its data checks but not unrelated city/voice audits.
+  // Hong Kong tests need their own data and runway checks.
   if(files.some(f=>f.startsWith('game/tests/hongkong-'))&&files.every(f=>f.startsWith('game/tests/hongkong-')||f==='game/tests/city-persistent-cache.test.mjs')){
    const dependencies=tasksFor({files,checkDomains:['scenery']});
    const required=['ops/check-hongkong-data.mjs','ops/audit-runway-geometry.mjs'];

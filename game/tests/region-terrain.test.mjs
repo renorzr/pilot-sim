@@ -210,9 +210,8 @@ test('shared source geography survives NYC runway rotation and translation',asyn
 
 test('cover atlas matches the complete pinned WorldCover tile set',async()=>{
  const {readFile}=await import('node:fs/promises');
- const json=async path=>JSON.parse(await readFile(new URL(path,import.meta.url)));
- const cover=await json('../src/terrain/data/cover-v1.json');
- const lock=await json('../../ops/assets/region-sources-v1.json');
+ const cover=JSON.parse(await readFile(new URL('../src/terrain/data/cover-v1.json',import.meta.url)));
+ const lock=JSON.parse(await readFile(new URL('../../ops/assets/region-sources-v1.json',import.meta.url)));
  const tiles=new Set(Object.values(lock.regions).flatMap(r=>Object.entries(r.worldCover)
   .filter(([,digest])=>digest.length===64).map(([name])=>name)));
  assert.equal(cover.tiles.length,tiles.size);

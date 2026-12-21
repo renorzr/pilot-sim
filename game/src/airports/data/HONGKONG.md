@@ -296,14 +296,6 @@ retained archive and selected runtime sizes are reported separately in the
 verification record; the 2 MiB scenery metric does not hide the application
 bundle or represent total application traffic.
 
-The `/hongkong-review.html` build entry uses actual runtime source and loaders,
-fixed geographic camera presets and the ordinary game's 30 km far plane,
-normal/unlit/wireframe terrain views and
-original-resolution PNG export. Backend owns its publication with the normal
-site. Browser evidence and final acceptance status belong in
-`docs/hongkong/verification-v2.json`; the v1 results below are retained as prior
-revision evidence, not v2 acceptance.
-
 V2 corrects the historical N24 simulator heading and apron join: the published
 nosewheel coordinate is unchanged, while the estimated stand axis now faces
 the recovered east-hall facade rather than running alongside it. V1 had placed
@@ -327,7 +319,7 @@ The southern offshore regression controls are checked in all ten runway frames.
 
 [Bridge revisions](hongkong-bridge-revisions.json) is keyed by the exact layout
 and source feature ID. Modern v3 shares all 139 referenced v2 features unchanged,
-so both use the modern v2 revisions. The archived gallery retains its v2 identity. Coordinates are WGS84 longitude, latitude. Use the matching
+so both use the modern v2 revisions. Coordinates are WGS84 longitude, latitude. Use the matching
 snapshot's geometry for the full perimeter or the two axis ends. A door marks the
 facade station (default first axis point), posts run towards the aircraft, and
 the final post is inset from the fixed end. Gate references are source labels or
@@ -370,11 +362,9 @@ These OSM-derived data carry the same ODbL attribution as the modern snapshot.
   over the crossing, not approval of A380 operations at N24.
 
 On an internal static QA build, run the following individually with PILOT_CDP_URL
-and the local test URL. The review page also exposes all twelve low views in
-both eras; modern gate names identify comparison locations in 2010.
+and the local test URL.
 
 ```sh
-node ops/check-hongkong-scenery-ui.mjs "$url" --bridges
 node ops/check-hongkong-flight-ui.mjs "$url" hongkong-takeoff --taxi-sample
 node ops/check-hongkong-ui.mjs "$url" --cx780
 ```
@@ -412,11 +402,6 @@ Run `python ops/extract-hongkong-link.py PATH_TO_PINNED_PBF` with osmium 4.4.0
 to reproduce the supplement. The compiler checks the parent semantic hash and
 supplement SHA-256 in `source-lock.json.revisions.v3`. The published v3 mesh and manifest are frozen for recordings.
 The public v3 airport.json includes the derived roads and controls.
-
-Use the seven link views or the two 07R camera passes in hongkong-review.html.
-These are exterior scenery inspections independent of the aircraft simulation.
-The same geographic views are available in 2010. For CDP captures pass the
-local site URL followed by `--link` to ops/check-hongkong-scenery-ui.mjs.
 
 ## Tung Chung and south apron supplement (2010 v2 and modern v2/v3)
 
@@ -492,9 +477,7 @@ Far and near cells swap atomically in one shared terminal and block batch. The s
 is released on disposal. Both the building index and persistent core cache
 include the era's supplemental digest.
 
-Use `PILOT_HK_NEIGHBORHOODS=1` with check-hongkong-scenery-ui.mjs for gate,
-taxi, town, cargo, climb and west views in both editions. The flight check
-accepts `PILOT_HK_SEGMENT=taxi` or `departure` with hongkong-takeoff, or
+The flight check accepts `PILOT_HK_SEGMENT=taxi` or `departure` with hongkong-takeoff, or
 `approach` with hongkong-landing. Departure uses the ordinary skip-to-hold
 button. Taxi separately requires actual travel and rejects a skipped taxi.
 
@@ -539,13 +522,6 @@ identify source bridge bays. They do not create new selectable parking stands.
 | `modern-b7` | Retain open pavement below the bridge, visible bearings and end supports. Verify clearance separately with swept probes. |
 | Pudong 108 and adjacent taxi lane | Compare the original Shanghai terminal's three horizontal rails, 12 m primary rib spacing and corner silhouette at apron height. Hong Kong adds intermediate fins and a darker floor band. |
 
-The current gallery links to `assets/hongkong-apron-reference/index.html`.
-The separate reference manifest records the 2.5.1 baseline with the new
-camera list and two in-game Pudong terminal views. The baseline and live Hong
-Kong PNGs use the same 1280 × 960 viewport, 42° camera and review lighting.
-Pudong uses the airport geometry and ground layers alone, without the distant
-city. The gallery check verifies the reference PNG hashes and paired cameras.
-
 For focused browser checks on a local, offline static **game** build, use
 `PILOT_HK_COLD=1 node ops/check-hongkong-ui.mjs http://127.0.0.1:18941/ --stand`
 for two 60-frame samples with a reload, then
@@ -575,68 +551,6 @@ Software rendering and concurrent build work during the baseline limit the
 timing comparison. These numbers do not establish hardware frame rates or
 a speedup. QA runs were `392ff304-0ff2-4c91-9da3-1cb85929a861` and
 `84d701c6-740e-435e-995b-dbd14b84f900`, respectively.
-
-### Refreshing the Hong Kong review gallery
-
-Run from the repository root with the project Node version. Install with
-`npm --prefix game ci` and populate the locked asset cache once with
-`npm --prefix game run assets:pull`. If the shared cache is read-only, set
-`export PILOT_ASSET_CACHE="$PWD/qa/assets-cache"` before asset preparation
-and keep it set for the build. Some production metadata generators write
-through materialized asset links.
-
-The review build verifies the offline
-cache, compiles layouts and ground routes, then builds only the Vite review
-entry and copies the local Hong Kong city resources into an isolated directory.
-It can run while the published gallery is missing or stale.
-
-In one terminal run
-
-```sh
-npm --prefix game run review:hongkong
-python3 -m http.server 18943 --bind 127.0.0.1 --directory qa/hongkong-review
-```
-
-Start a dedicated WebGL-capable Chromium in a second terminal.
-
-```sh
-chromium --headless --enable-unsafe-swiftshader --remote-debugging-port=19333 \
-  --user-data-dir="$PWD/qa/hongkong-chromium" about:blank
-```
-
-In a third terminal run the capture. Use the final directory name printed
-after `QA batch` as the run ID. If using another CDP port, set
-`PILOT_CDP_URL` to its loopback origin.
-
-```sh
-unset PILOT_HK_NEIGHBORHOODS
-node ops/check-hongkong-scenery-ui.mjs http://127.0.0.1:18943/
-read -r -p 'Completed QA run ID: ' RUN_ID
-node ops/build-hongkong-gallery.mjs "$RUN_ID"
-node ops/check-hongkong-gallery.mjs
-npm --prefix game run build
-```
-
-Stop the two local processes after capture. The generator accepts completed
-`hongkong/gallery` batches in this checkout. Bridge, link and neighborhood
-runs use separate directories. The shared view list in
-`hongkong-review-views.js` includes the modern v4 and 2010 v2 pairs, terrain
-diagnostics and two v1 terminal comparisons. The CDP viewport is 1280 × 960
-at scale 1. The loader settles building tiles and nearby detail before capture.
-
-The manifest records the QA batch's Git base, capture time, browser, camera
-and per-image SHA-256. The scene fingerprint includes working-tree changes
-to rendering code, fixed views, layouts, bridge revisions, buildings and
-terrain resources. Rebuild the review entry and recapture after changing
-those inputs. Documentation and gallery edits alone allow reuse of the
-same batch. Replaying one batch reproduces the manifest and original PNGs.
-Different GPUs and browsers may produce different pixels.
-
-The generator stages and checks the entire set before replacing
-`public/assets/hongkong-review-current/`. For missing current files rerun the
-generator with the matching batch. The v2 archive keeps its pinned manifest
-and original images. Restore damaged archive files from version control.
-The standalone check also runs before Vite in the normal build.
 
 ## Modern approach region v1
 
@@ -687,13 +601,7 @@ approach camera can be over 20 km away, so readiness includes the opening
 airport shot. Detail eviction never removes a solid. Including every detail
 file once gives 2,068,042 bytes with v3, before HTTP overhead and app JS.
 
-Open `hongkong-review.html?shot=town`. Each of the seven labelled regional
-views links to a frozen WebP from 3701561 (architecture 2.4.0, 42° FOV,
-camera records in `assets/hongkong-3701561/cameras.json`). The live v3
-comparison disables just this region, retaining newer airbridge revisions.
-The Shanghai entries run their own scenery loaders at 505 m AMSL. The standalone review build includes the local Shanghai asset mirror. Run `ops/check-hongkong-scenery-ui.mjs
-<url> --region` and `ops/check-hongkong-region-ui.mjs <3701561-url> <url>`
-with a dedicated test browser. The latter clears that browser's HTTP cache
+Run `ops/check-hongkong-region-ui.mjs <3701561-url> <url>` with a dedicated test browser. It clears that browser's HTTP cache
 and test-origin IndexedDB, samples the moving introduction and the first
 eight airborne frames, and records transfers separately from logical size.
 

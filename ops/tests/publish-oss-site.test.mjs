@@ -92,9 +92,6 @@ test('only Vite outputs get immutable caching, even when public names resemble h
  await writeFile(join(root,'main.css'),'body{color:blue}');
  await writeFile(join(root,'engine.wasm'),new Uint8Array(5000));
  const fixed=['aircraft/liveries/a320-uv1-template.svg'];
- for(const folder of ['hongkong-review-current','hongkong-review-v2']){
-  for(const era of ['2010','modern'])for(const view of ['terminal','v1-terminal','overview'])fixed.push(folder+'/'+era+'-'+view+'.png');
- }
  for(const when of ['before','after'])for(const view of ['homes300','shanghai','xiaoshan'])fixed.push('shanghai-night-review/'+when+'-'+view+'.jpg');
  for(const airport of ['hongqiao','pudong'])fixed.push('shanghai-night-review/'+airport+'-taxi-day.jpg');
  for(const path of fixed){

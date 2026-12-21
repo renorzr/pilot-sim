@@ -2,7 +2,6 @@
 // Bounded checks reject inventory drift before execution. Full checks also
 // refuse to pass until the inventory is reconciled.
 export const flightChecks = [
-  "ops/check-hongkong-gallery.mjs",
   "ops/check-hongkong-data.mjs",
   "ops/check-aircraft-liveries.mjs",
   "ops/audit-runway-geometry.mjs",

@@ -42,7 +42,7 @@ A seeded stand keeps its team across waves. The three team assignments vary bagg
 
 Vehicles are culled at their current positions. A 10 m hysteresis band filters camera jitter. Complementary screen-space masks transition wheel and stair detail over 380–460 m, then remove wheels and taper secondary lamps over 870–1030 m. All templates use the same bumper origin, body, payload and trailer geometry. Body and beacon fade together over 2400–2640 m. At night the warning lamps retain a dim phase and scale with distance. `world.stats().operations.vehicles` and `playerVehicles` count submitted vehicles, including possible occlusions. The mesh budgets use the eligible stand count so a later seed or night draw with greater occupancy cannot exhaust an existing batch.
 
-For targeted checks run `node ops/build-airport-operations.mjs --check` and `NODE_ENV=test node --test --test-concurrency=1 game/tests/{ground-dispatch,pushback,airport-operations,airport-presentation,views,ground}.test.mjs` in Bash. The tests include mesh/vehicle extrusion intersections, full berth separation, independent response duty, camera framing and the preparation-to-taxi clock. Changes to airport-prefixed source modules also change the Hong Kong review fingerprint. Follow the gallery rebuild procedure printed by `node ops/check-hongkong-gallery.mjs`.
+For targeted checks run `node ops/build-airport-operations.mjs --check` and `NODE_ENV=test node --test --test-concurrency=1 game/tests/{ground-dispatch,pushback,airport-operations,airport-presentation,views,ground}.test.mjs` in Bash. The tests include mesh/vehicle extrusion intersections, full berth separation, independent response duty, camera framing and the preparation-to-taxi clock.
 
 ## Initial inventory verification
 

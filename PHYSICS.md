@@ -582,8 +582,8 @@ wheel grip and manual brakes. Before takeoff clearance the lever and actual
 engine command are capped at 18%; pitch rotation is inhibited. Left/right stick
 plus rudder controls a simplified nosewheel bicycle yaw target, bounded to
 0.35 rad/s; the original high-speed runway steering remains after clearance.
-Groundspeed rather than IAS controls taxi limits. Speeds above 18 kt receive
-automatic radio reminders. Four seconds above 25 kt deducts 5 points, with a
+Groundspeed rather than IAS controls taxi limits. Aim for 25–30 kt when clear, slowing for turns and traffic. Speeds above 30 kt receive
+automatic radio reminders. Four seconds above 33 kt deducts 5 points, with a
 20-second cooldown and a 25-point cap across departure and arrival. Speed alone
 does not end the task. The flight-wide ledger survives airport transitions and
 checkpoints; final scoring applies it once and shows the deduction. Arrival

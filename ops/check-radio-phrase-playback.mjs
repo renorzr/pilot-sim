@@ -22,6 +22,27 @@ for(const f of fixtures)if(f.airport==='daxing'&&f.role==='pilot')f.clip='ground
 if(process.env.PILOT_RADIO_QA_CONTINUE==='1'){fixtures.length=0;for(const language of ['zh','en'])for(const actor of language==='zh'?['e','g','h','j','xiaoxiao']:[null])for(const role of ['pilot','tower'])fixtures.push({airport:'lga',language,actor,role,clip:`airline-enroute-continue-${role==='tower'?0:1}`});}
 if(process.env.PILOT_RADIO_QA_REVIEWED){fixtures.length=0;const round=process.env.PILOT_RADIO_QA_REVIEWED==='2'?'2':'1',snapshot=JSON.parse(await readFile(new URL(`assets/radio-reviewed/round-${round}.json`,import.meta.url),'utf8'));for(const {item,review}of snapshot.items)if(review.status==='approved')fixtures.push({airport:['training','ground','airline'].includes(item.group)?'daxing':item.group,language:item.language,actor:item.actor,role:item.role,clip:item.clip});}
 if(process.env.PILOT_RADIO_QA_RUNWAYS==='1'){fixtures.length=0;for(const [airport,runway]of[['hongqiao@36R','36r'],['pudong@16L','16l'],['lax@6L','06l']])for(const language of['zh','en'])for(const actor of language==='zh'?['e','g','h','j','xiaoxiao']:[null])for(const role of['pilot','tower'])fixtures.push({airport,language,actor,role,clip:`rwy-${runway}-takeoff-${role==='tower'?0:1}`});}
+if(process.env.PILOT_RADIO_QA_TAXI==='1'){
+ fixtures.length=0;
+ const {AIRPORTS}=await import('../game/src/airports/registry.js');
+ const {createRadio,repeatRadio}=await import('../game/src/comms/radio.js');
+ const {radioPhrasePlan}=await import('../game/src/comms/phrases.js');
+ const {RADIO_VOICE_IDS}=await import('../game/src/comms/pilot-voices.js');
+ const seen=new Set();
+ for(const {id:airport} of AIRPORTS){
+  const s={airportId:airport,ground:{},radio:createRadio(),time:0};
+  assert(repeatRadio(s,'ground-speed'));
+  for(const language of ['zh','en'])for(const actor of language==='zh'?RADIO_VOICE_IDS:[null]){
+   for(const {role,clip} of s.radio.pending){
+    const plan=radioPhrasePlan(clip,language,actor);
+    const key=[language,actor,role,plan.source.sha256,...plan.parts].join('/');
+    if(seen.has(key))continue;
+    seen.add(key);
+    fixtures.push({airport,language,actor,role,clip});
+   }
+  }
+ }
+}
 if(process.env.PILOT_RADIO_QA_BOTH==='1')fixtures.push(...fixtures.map(f=>({...f,cold:true})));
 const js=`import {PhraseAudioCache}from'${root}game/src/comms/phrase-audio.js';import {CommsPlayback} from '${root}game/src/comms/playback.js';import{radioPhrasePlan}from'${root}game/src/comms/phrases.js';
 const fixtures=${JSON.stringify(fixtures)},p=new CommsPlayback();let context,s=null,sequence=0,running=true,muted=false,exterior=false;

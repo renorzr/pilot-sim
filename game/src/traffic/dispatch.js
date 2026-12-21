@@ -238,7 +238,6 @@ export function advanceTraffic(s,dt){
      t.guide&&touches(block.stand,t.guide,t.guide,300))&&block.samples.some(near));
    stepBlock(block,b,blocked,time,time-tick-(t.delays[block.stand.id]??0));
   }
-  if(active)stepGuide(s,tick,p=>occupied(s,context,p,night),p=>stagingClear(context,p));
   for(const stand of context.stands){
    const b=t.blocks[stand.id];
    const closing=stand.outbound&&!b?.queued&&time>=b?.nextPlane||b?.wait==='player'||(!s.airborne&&touches(stand,s,target,65+context.radius));
@@ -247,6 +246,9 @@ export function advanceTraffic(s,dt){
     t.delays[stand.id]=(t.delays[stand.id]??0)+tick;
   }
  }
+ // Unlike the fixed-rate background jobs, the escort shares the aircraft
+ // physics clock so a 100 ms dispatch tick cannot jump through the player.
+ if(active&&(t.guide||t.ticks>0))stepGuide(s,dt,p=>occupied(s,context,p,night),p=>stagingClear(context,p));
 }
 
 // Legacy recordings without a dispatch snapshot retain their original jobs.

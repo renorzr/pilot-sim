@@ -139,7 +139,9 @@ export function outerSurface(x,z,airport){
  if(Math.abs(q.x)<=t.width/2&&Math.abs(q.z)<=t.depth/2)return null;
  return region.grid.extended(q.x,q.z);
 }
+import {height as leveeHeight,waterAt as canal} from '../history/taca110/layout.js';
 export function waterAt(x,z,airport,height){
+ if(airportOf(airport).offField)return canal(x);
  if(navigationAnchor(airport))return flightSurface(terrainGeo(airport,x,z),airport).water;
  const region=regionTerrain(airport),sample=outerSurface(x,z,airport);
  if(sample)return sample.water;
@@ -150,6 +152,7 @@ export function waterAt(x,z,airport,height){
  return seaAt(airport,x,z)||height===terrainConfig(airport).waterLevel;
 }
 export function surfaceHeight(x,z,airport){
+ if(airportOf(airport).offField)return leveeHeight(x,z);
  // Enroute coordinates no longer describe the departure runway frame.
  const runway=!navigationAnchor(airport)&&runwaySurfaceAt(x,z,airport,true);
  if(runway)return runway.height;

@@ -37,6 +37,12 @@ export function stepRestart(s,r,dt){
   if(e.start!=='cranking')continue;
   if(!canLight(s,e,r)){e.start='abort';e.startProgress=0;continue;}
   e.startProgress=Math.min(1,e.startProgress+dt/r.startSeconds);
+  // Water ingestion permits starter-assisted ignition, but no idle.
+  if(s.taca110){
+   if(p.apu==='ready'&&e.startProgress>=.4)s.taca110.ignition=true;
+   if(e.startProgress===1)e.start=p.apu==='ready'?'hung':'abort';
+   continue;
+  }
   if(e.startProgress===1){
    e.status='running';e.spool=0;e.start='running';e.restartable=false;
   }

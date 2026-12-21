@@ -5,6 +5,7 @@ import {readRecordedFrame} from './sim/recorded-frame.js';
 import {prepareCruiseCut} from './missions/arrival-state.js';
 import {approachDeviations,approachDeviationWarning,monitorApproach,ordinaryFinal,resetApproachMonitor} from './missions/approach-monitor.js';
 import {initializeApproachWeather,startApproachWeather} from './missions/approach-weather.js';
+import {initializeTaca,advanceTaca,scoreTaca} from './history/taca110/runtime.js';
 import {CX780_ID,CX780_APPEARANCE,initializeCx780,advanceCx780,cx780Idle,cx780FlapLimit,cx780FlapTarget} from './history/cx780/runtime.js';
 import {layoutIdentity} from './airports/layout-identity.js';
 import {geometryGroundContact,wheelSupportHeight,bodyGroundContact} from './aircraft/ground-contact.js';
@@ -65,7 +66,7 @@ export const FLAPS=DEFAULT_DEFINITION.flaps.labels;
 export const FLAP_LIMITS=DEFAULT_DEFINITION.flaps.limitsKt;
 export const PHASES={'crew-decision':'副驾驶决策','manual-glide':'手动滑翔','water-contact':'首次水面接触','water-run':'水面减速',afloat:'稳定漂浮',evacuation:'撤离准备',complete:'历史任务完成','runway-exit':'脱离跑道','taxi-in':'到港滑行','tow-stop':'自动减速','tow-dock':'牵引车对接','tow-in':'牵引入位','tow-release':'牵引车驶离',parking:'机位关车',parked:'机位停稳',gate:'停机位准备',leaving:'自动离位',taxi:'手动滑行',skip:'略过长滑行',holding:'跑道外等待',lineup:'进入与对正','takeoff-clearance':'等待起飞许可',intercept:'截获进近',configure:'减速与构型',final:'稳定末进近',flare:'拉平与接地',rollout:'着陆滑跑',goaround:'复飞爬升',ready:'起飞准备',enroute:'航路飞行',descent:'到港下降',climb:'离地爬升',departure:'一边 · 离场',crosswind:'二边 · 侧风边',downwind:'三边 · 下风边',base:'四边 · 基地边'};
 const approachAltitude=(z,reference=RUNWAY.ground,airport)=>{const nav=runwayOf(airport).navigation;return reference+(nav?.thresholdCrossingM??15.24)+Math.tan((nav?.glideSlopeDeg??3)*RAD)*z;};
-export const radioAltitude=s=>Math.max(0,(s.y-(s.historical?0:aircraftDefinition(s).airframe.referenceHeight))*FT);
+export const radioAltitude=s=>s.taca110?terrainRadioAltitude(s)*FT:Math.max(0,(s.y-(s.historical?0:aircraftDefinition(s).airframe.referenceHeight))*FT);
 export const minimumSelectableSpeed=s=>{const o=aircraftDefinition(s).operations;return (s.vapp-o.minimumSpeedMarginKt+(s.landingConfig-s.flapPosition)*o.minimumSpeedPerFlapKt)/Math.sqrt(liftIntegrity(s));};
 export function targetSpeed(s){
  if(s.qf32)return s.selectedSpeed||qf32Performance(s).targetSpeedKt;
@@ -94,7 +95,7 @@ export function createFlight(mode,options){
  return s;
 }
 function initialFlight(mode='landing',options={}){
-  const level=getLevel(options.levelId),appearance=resolveAircraft(level?.id===CX780_ID?CX780_APPEARANCE:options.aircraft??(level?{model:level.aircraftModel??'a320'}:undefined)),definition=aircraftDefinition(appearance);
+  const level=getLevel(options.levelId),appearance=resolveAircraft(level?.scenario==='taca110'?{model:'737-300',livery:'taca-n75356'}:level?.id===CX780_ID?CX780_APPEARANCE:options.aircraft??(level?{model:level.aircraftModel??'a320'}:undefined)),definition=aircraftDefinition(appearance);
   if(level&&!missionSupportsAircraft(level,definition.id,definition.airportCompatibility?.requireConnectedGround?options:{}))throw new Error('Mission is not calibrated for aircraft '+definition.id);
   const baseAirportId=level?.airportId??options.airportId??'training',selectableRunway=level?level.stage==='airline':!!options.airportId,runways=selectableRunway?{...options.runways}:{},airportId=airportRunwayId(baseAirportId,selectableRunway?(options.runwayId??runways[baseAirportId]):undefined),runway=runwayOf(airportId);if(baseAirportId!=='training')runways[baseAirportId]=runway.id;const destinationId=level?.destination?airportRunwayId(level.destination,runways[level.destination]):undefined;
   if(level){mode=level.mode;options={...options,scenario:level.scenario,landingConfig:options.landingConfig??level.landingConfig};}
@@ -133,13 +134,14 @@ function initialFlight(mode='landing',options={}){
   const trim=landing?clamp((s.airData.drag+s.weight*1000*9.80665*Math.sin(s.airData.gamma))/(nominalThrust(s)*Math.pow(s.airData.density/1.225,definition.propulsion.densityExponent)),0,1):0;
   s.engines=createEngines(trim,s);stepEngines(s,Math.max(targetSpeed(s),minimumSelectableSpeed(s))/KT,0);
   initializeDeparture(s);if(level)initializeAirline(s,level,options);refreshAirData(s);
+  if(level?.scenario==='taca110')initializeTaca(s,options.taca110);
   if(level?.kind==='historical')initializeHistorical(s,options.historical);
   if(level?.kind==='qf32')initializeQf32(s,options.qf32);
   if(level?.kind==='sichuan')initializeSichuan(s,options.sichuan);
   if(level?.id===CX780_ID)initializeCx780(s);
   if(level?.kind==='af447')initializeAf447(s,options.af447);
   if(!s.airborne)initializeRunwayContact(s);
-  if(s.af447)s.guidance={pitch:0,roll:0,limited:false};else updateNavigation(s);s.atc.clearance=isHistorical(s)||s.af447||s.cx780?null:clearanceFor(s);s.terrain.clearanceFt=isHistorical(s)?s.y*FT:terrainRadioAltitude(s)*FT;return s;
+  if(s.af447||s.taca110)s.guidance={pitch:0,roll:0,limited:false};else updateNavigation(s);s.atc.clearance=isHistorical(s)||s.af447||s.cx780||s.taca110?null:clearanceFor(s);s.terrain.clearanceFt=isHistorical(s)?s.y*FT:terrainRadioAltitude(s)*FT;return s;
 }
 // The explicit cruise cut changes the local airport frame and installs the
 // destination leg's published game entry preset. It is not continuous cruise
@@ -221,6 +223,7 @@ export function selectArrivalClearance(s,type){
 }
 export const approachAvailable=s=>s.mode==='landing'||s.airline?.phase==='arrival';
 export function toggleApproach(s){
+ if(s.taca110)return false;
  if(s.af447)return false;
  if(s.sichuan){message(s,'按双流02R航迹参考手动进近');return false;}
  if(s.qf32){s.flightDirector=!s.flightDirector;message(s,'按樟宜20C返场航迹与下滑参考飞行');return true;}
@@ -267,6 +270,7 @@ export function toggleReverse(s){
   s.reverse=!s.reverse;
 }
 export function beginGoAround(s,reason='主动复飞'){
+ if(s.taca110)return false;
  if(s.af447){setDetent(s,'TOGA');return false;}
  if(s.sichuan)return sichuanGoAround(s);
  if(s.qf32)return qf32GoAround(s);
@@ -375,11 +379,13 @@ export function advanceFlight(s,input,dt,options){
  if(!s.presentationKind&&!arrivalPreview(s)&&!s.sichuan?.incapacitation)updateStallWarning(s,clamp(dt,0,.05),emit);
  updateFlightEnvelope(s,clamp(dt,0,.05),{suspended:arrivalPreview(s)});if(s.af447&&!s.result){assessAf447(s,clamp(dt,0,.05));s.warning=s.stallWarning?.active?'STALL · 失速警告':'';}
  if(s.airline)assessAirlineEvents(s);
+ if(s.taca110&&s.result?.reason==='structural')scoreTaca(s,'structural');
  updateFlightAlerts(s);applyTaxiScore(s);return result;
 }
 function advanceFlightStep(s,input,dt,options,dispatch){
   let RUNWAY=runwayOf(s);
   if(s.result||dt<=0)return;dt=clamp(dt,0,.05);s.time+=dt;
+  if(s.taca110)return advanceTaca(s,input,dt,saveCheckpoint);
   if(s.af447){advanceAf447(s,input,dt);return;}
   if(s.sichuan){advanceSichuan(s,input,dt,{emit,checkpoint:saveCheckpoint});updateTerrainAwareness(s,dt,emit);return;}
   if(s.qf32){advanceQf32(s,input,dt,{emit,checkpoint:saveCheckpoint});updateTerrainAwareness(s,dt,emit);return;}
@@ -498,6 +504,7 @@ function advanceFlightStep(s,input,dt,options,dispatch){
   if(s.stallWarning.active)s.warning='STALL · 失速警告 · 前推侧杆降低迎角';else if(s.warning.startsWith('STALL'))s.warning='';
 }
 export function getInstruction(s){
+ if(s.taca110)return s.stallWarning?.active?'STALL':s.warning||'TACA 110 · MANUAL';
  if(s.cx780)return s.result?.title||s.warning||'VHHH · RWY 07L';
  if(!s.result&&s.flightEnvelope?.conditions.length&&!s.stallWarning?.active&&!s.terrain?.level)return s.flightEnvelope.conditions[0].label;
  if(s.af447)return af447Instruction(s);

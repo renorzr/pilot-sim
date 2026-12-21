@@ -15,7 +15,15 @@ import historicalRadio from '../history/radio-script.json' with {type:'json'};
 import failureScript from '../failure/script.json' with {type:'json'};
 import rescueScript from '../history/rescue-script.json' with {type:'json'};
 import openingScript from '../history/opening-script.json' with {type:'json'};
-const dictionary={...english,...af447Text,...qf32Text,...sichuanText,...cx780Text};
+const dictionary={
+ 'TACA 110 · 雷暴失推与草堤迫降':'TACA 110 · Storm and levee landing',
+ '穿出雷暴，在新奥尔良米舒草堤无动力着陆。':'Glide out of a storm onto the Michoud levee near New Orleans.',
+ '滑翔、选场与方向控制':'Glide, site selection and steering',
+ '暴雨冰雹中保持控制':'Maintain control in heavy rain and hail',
+ '双发重启未果，出云选场':'Choose a site after unsuccessful relights',
+ '在草堤顶面接地并滑停':'Touch down and stop on the crest',
+ '假设 · 水上迫降':'Hypothetical ditching',
+...english,...af447Text,...qf32Text,...sichuanText,...cx780Text};
 for(const line of Object.values(af447Script))dictionary[line.zh]=line.en;
 for(const line of Object.values(sichuanScript))dictionary[line.zh]=line.en;
 for(const line of Object.values(qf32Script))dictionary[line.zh]=line.en;

@@ -97,7 +97,13 @@ export const HISTORICAL_NYC={...JFK,id:'us1549',radioProfile:null,groundProfile:
 // Independent Atlantic tangent frame; never inherit NYC sources or training land.
 const oceanLatitude=3.066,oceanLongitude=-30.55,oceanM=earth*rad,oceanCos=Math.cos(oceanLatitude*rad);
 export const AF447_OCEAN={id:'af447',scenery:scenery.atlantic,event:true,oceanic:true,coastal:true,data:null,elevationM:0,ident:'AF447',iata:null,name:'大西洋 · 法航447事件区域',shortName:'大西洋',english:'ATLANTIC OCEAN',viewCenter:{x:0,z:0},terrainConfig:{width:200000,depth:200000,columns:1,rows:1,waterLevel:0},aircraft:{model:'a330-203'},runway:{id:'—',width:0,length:0,ground:0,heading:270},project:(longitude,latitude)=>({x:(latitude-oceanLatitude)*oceanM,z:(longitude-oceanLongitude)*oceanM*oceanCos}),unproject:(x,z)=>({latitude:oceanLatitude+x/oceanM,longitude:oceanLongitude+z/(oceanM*oceanCos)})};
-const runwayAirports=new Map(),airportById=new Map([...runwayBases.map(a=>[a.id,a]),['training',training],['hongqiao-source',HONGQIAO_SOURCE],['lga-source',LGA_SOURCE],['us1549',HISTORICAL_NYC],['af447',AF447_OCEAN]]);
+const michoud={id:'michoud-1988-v1',event:true,offField:true,scenery:scenery.training,
+ data:null,elevationM:0,ident:'TACA 110',name:'新奥尔良 · 米舒草堤',shortName:'米舒',english:'MICHOUD',
+ viewCenter:{x:0,z:0},terrainConfig:{width:200000,depth:200000,columns:1,rows:1,waterLevel:0},
+ aircraft:{model:'737-300'},runway:{id:'—',width:0,length:0,ground:0,heading:270},
+ project:(lon,lat)=>({x:(lat-30.01028)*oceanM,z:(lon+89.92833)*oceanM*.866}),
+ unproject:(x,z)=>({latitude:30.01028+x/oceanM,longitude:-89.92833+z/(oceanM*.866)})};
+const runwayAirports=new Map(),airportById=new Map([...runwayBases.map(a=>[a.id,a]),['training',training],['hongqiao-source',HONGQIAO_SOURCE],['lga-source',LGA_SOURCE],['us1549',HISTORICAL_NYC],['af447',AF447_OCEAN],[michoud.id,michoud]]);
 export const airportBaseId=value=>(typeof value==='string'?value:value?.airportId??value?.id??'training').split('@')[0];
 export function runwayOptions(value){
  const airport=runwayBases.find(a=>a.id===airportBaseId(value));if(!airport)return[];

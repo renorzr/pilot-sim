@@ -4,7 +4,7 @@ import {resetIls} from './ils.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
 // Capabilities are distinct from crew-selected modes. A failed system cannot
 // be restored by pressing its normal ON button.
-export const createSystems=source=>({...structuredClone(aircraftDefinition(source).capabilities),flapsJammed:false,jammedPosition:null,thrustLocked:false,heldCommands:[],emergencyPower:false,visualReferences:true});
+export const createSystems=source=>({...(aircraftDefinition(source).propulsion.restart?{power:{source:'GEN',apu:'off',progress:0}}:{}),...structuredClone(aircraftDefinition(source).capabilities),flapsJammed:false,jammedPosition:null,thrustLocked:false,heldCommands:[],emergencyPower:false,visualReferences:true});
 export function failAutoThrust(s){
  s.systems.autoThrustAvailable=false;s.systems.thrustLocked=true;s.systems.heldCommands=s.engines.map(e=>e.command);s.autoThrust=false;s.autoThrustActive=false;
 }
@@ -19,7 +19,7 @@ export function loseILS(s){
  s.autoPilot=false;s.flightDirector=false;
 }
 export function jamFlaps(s){s.systems.flapsJammed=true;s.systems.jammedPosition=s.flapPosition;}
-export function toggleAutoThrust(s){if(s.result||!s.systems.autoThrustAvailable)return false;s.autoThrust=!s.autoThrust;return true;}
+export function toggleAutoThrust(s){if(s.result||!s.systems.autoThrustAvailable||s.systems.power&&s.systems.power.source!=='GEN')return false;s.autoThrust=!s.autoThrust;return true;}
 export function updateVisualReferences(s){
  const d=Math.hypot(s.x,Math.max(s.z,0));
  s.systems.visualReferences=s.y-aircraftDefinition(s).airframe.referenceHeight<=(s.weather.cloudBase??10000)&&d<=(s.weather.visibility??42000);

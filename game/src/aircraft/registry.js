@@ -1,3 +1,4 @@
+import classic from './definitions/737-300.json' with {type:'json'};
 import a330342 from './definitions/a330-342.json' with {type:'json'};
 import a330 from './definitions/a330-203.json' with {type:'json'};
 import a319 from './definitions/a319.json' with {type:'json'};
@@ -52,7 +53,7 @@ export function createAircraftRegistry(definitions){
 }
 // Missing identities in old checkpoints/recordings always mean original A320
 // version 1, even if a future release changes the menu's default aircraft.
-export const aircraftRegistry=createAircraftRegistry([a320,a380,a319,a330,a330342]);
+export const aircraftRegistry=createAircraftRegistry([a320,a380,a319,a330,a330342,classic]);
 export const aircraftDefinition=subject=>aircraftRegistry.resolve(subject);
 export const DEFAULT_DEFINITION=aircraftDefinition();
 export const flapLabels=s=>aircraftDefinition(s).flaps.labels;

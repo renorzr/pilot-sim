@@ -234,7 +234,7 @@ export function toggleApproach(s){
 export function toggleAP(s){
   if(isHistorical(s)){message(s,'本关由副驾驶或玩家操纵 · 玩家接管后需手飞');return false;}
   if(s.result||arrivalPreview(s))return;
-  if(!s.systems.apAvailable){message(s,'自动驾驶不可用，保持手飞');return;}
+  if(!s.systems.apAvailable||s.systems.power?.source==='BAT'){message(s,'自动驾驶不可用，保持手飞');return;}
   if(!s.airborne){message(s,'离地后可接通自动驾驶');return;}
   if(!s.autoPilot&&holdConfiguration(s)){message(s,'切变中保持手飞并跟随 FD，脱离后可接通 AP1');return;}
   if(!s.autoPilot&&radioAltitude(s)<aircraftDefinition(s).operations.apMinimumHeightFt&&!s.goAround){message(s,'200 英尺以下由你手动完成着陆');return;}

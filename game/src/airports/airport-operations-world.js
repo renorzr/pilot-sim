@@ -145,10 +145,10 @@ export function createAirportOperations(root,airport){
   for(const mesh of batches.values())mesh.count=0;
   frustum.setFromProjectionMatrix(local.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
   vehicles=playerVehicles=0;
-  for(const job of playerService(state,night))drawVehicle(camera,job,night,true);
   const tow=playerTug(state,night);
   playerTow=tow;
   if(tow)drawVehicle(camera,tow,night,true);
+  for(const job of playerService(state,night))drawVehicle(camera,job,night,true);
   const traffic=state.traffic;
   if(traffic?.airport===state.airportId&&traffic||!traffic&&state.ground&&!state.historical){
    for(const crew of responseFleet(plan,(traffic?.ticks??0)*.1,night))drawVehicle(camera,crew,night);

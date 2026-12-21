@@ -1,5 +1,6 @@
-import {pushPose,pushSeconds} from '../traffic/routes.js';
-import {crewClear} from '../traffic/service.js';
+import {pushPose} from '../traffic/routes.js';
+import {aircraftContacts} from '../aircraft/contact-anchors.js';
+import {crewClear,playerPush} from '../traffic/service.js';
 export const recordedDepartures={};
 import {initializeRunwayContact} from '../sim/runway-contact.js';
 import runwayGround from '../airports/data/runway-ground.json' with {type:'json'};
@@ -27,7 +28,7 @@ const departures={pudong,hongqiao,shuangliu:shuangliuDeparture,lga:lgaDeparture,
 export const departureOf=s=>{const id=typeof s==='string'?s:s?.airportId,base=recordedDepartures[id]??runwayGround.airports[id]?.departure??departures[id];return base&&s?.aircraft?aircraftDeparture(base,s):base;};
 export const groundActive=s=>!!s.ground&&!s.ground.takeoffCleared&&!s.airborne;
 export const groundFrozen=s=>groundActive(s)&&['gate','leaving','skip','parking','parked'].includes(s.ground.stage);
-export const airportIntro=s=>s.ground?.stage==='gate'&&!s.ground.introSkipped||s.airline?.phase==='arrival-preview'&&!s.airline.introSkipped;
+export const airportIntro=s=>s.ground?.stage==='gate'&&!s.ground.introSkipped&&s.time-s.ground.since<5||s.airline?.phase==='arrival-preview'&&!s.airline.introSkipped;
 const cleaned=points=>points.filter((p,i)=>!i||Math.hypot(p.x-points[i-1].x,p.z-points[i-1].z)>2);
 const pointSets=new WeakMap();
 const pointSet=s=>{const d=departureOf(s);if(!pointSets.has(d))pointSets.set(d,{taxi:cleaned(d.taxiPoints),entry:cleaned(d.entryPoints)});return pointSets.get(d);};
@@ -56,10 +57,25 @@ function positionAt(s,p){
  stop(s);
  initializeRunwayContact(s);
 }
-export function finishPushback(s,checkpoint){
+function placePush(s,elapsed){
+ Object.assign(s,pushPose(departureOf(s),elapsed,aircraftContacts(s).nose[0].z< -18));
+}
+export function skipPushback(s){
+ const g=s.ground;
+ if(g?.stage!=='leaving'||g.arrival||s.airborne||s.result||g.pushSkipped)return false;
+ g.pushSkipped=true;
+ const seek=playerPush(s).stop-1;
+ if(s.time-g.since<seek){
+  g.since=s.time-seek;
+  placePush(s,seek);
+ }
+ return true;
+}
+function finishPushback(s,checkpoint){
  const g=s.ground;
  if(g?.stage!=='leaving'||g.arrival||s.airborne||s.result)return false;
  positionAt(s,departureOf(s).handoff);
+ delete g.pushSkipped;
  g.standReleased=true;
  transition(s,'taxi');
  queueRadio(s,'taxi');
@@ -77,8 +93,8 @@ export function beforeGroundPhysics(s,dt,{checkpoint}){
  }
  if(g.stage==='leaving'){
   stop(s);
-  if(elapsed>=pushSeconds)finishPushback(s,checkpoint);
-  else Object.assign(s,pushPose(departure,elapsed,aircraftDefinition(s).geometry.contacts.nose[0].z< -18));
+  if(elapsed>=playerPush(s).end)finishPushback(s,checkpoint);
+  else placePush(s,elapsed);
   return true;
  }
  if(g.stage==='skip'){

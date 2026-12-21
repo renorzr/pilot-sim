@@ -211,7 +211,7 @@ test('vehicle sweeps clear all four departure meshes and all parked fleet templa
  }
 });
 
-test('night pushback submits a flashing player tug and removes it at handoff',()=>{
+test('night pushback submits a flashing player tug and keeps it parked at handoff',()=>{
  const a=airportOf('daxing'),s=createFlight('takeoff',{airportId:a.id,operationsSeed:9,timeOfDay:'night'});
  const scene=new THREE.Scene(),layer=createAirportOperations(scene,a);
  const camera=new THREE.PerspectiveCamera(70,1.78,.1,7000);
@@ -221,7 +221,7 @@ test('night pushback submits a flashing player tug and removes it at handoff',()
   if(s.ground.stage!=='leaving')continue;
   camera.position.set(s.x,60,s.z+10);camera.lookAt(s.x,0,s.z);camera.updateMatrixWorld();
   layer.update(s,camera,true);
-  assert.equal(layer.stats().playerVehicles,1);
+  assert(layer.stats().playerVehicles>=2);
   assert(scene.getObjectByName('tug').count>=1);
   // Player vehicles are submitted first. Four end lamps precede the beacon.
   const color=new THREE.Color();
@@ -231,7 +231,12 @@ test('night pushback submits a flashing player tug and removes it at handoff',()
  assert(colors.has(0xffa000)&&colors.has(0x89430b));
  assert(skipPushback(s));
  layer.update(s,camera,true);
- assert.equal(layer.stats().playerVehicles,0);
+ assert.equal(layer.stats().playerTow.id,'player/tow');
+ while(s.ground.stage==='leaving'&&s.time<120)advanceFlight(s,{},.02);
+ camera.position.set(s.x,85,s.z+10);camera.lookAt(s.x,0,s.z);camera.updateMatrixWorld();
+ layer.update(s,camera,true);
+ assert(layer.stats().playerVehicles>=1);
+ assert.equal(layer.stats().playerTow.state,'standby');
  layer.dispose();
 });
 

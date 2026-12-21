@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {aircraftContacts} from '../game/src/aircraft/contact-anchors.js';
+import {playerPush} from '../game/src/traffic/service.js';
 import {offset} from '../game/src/traffic/routes.js';
 import {connect} from './cdp.mjs';
 import {chooseAirportPractice} from './airport-selection.mjs';
@@ -33,7 +34,7 @@ for(const {id} of AIRPORTS){
  }
  try{
   await b.waitFor('!!window.__flightSim&&!!document.querySelector(".stage-tabs")',60000);
-  await chooseAirportPractice(b,id+'-takeoff',{keyboard:true,night:true});
+  await chooseAirportPractice(b,id+'-takeoff',{keyboard:true,night:true,...(id==='lax'?{runway:'6R',model:'a380'}:{model:'a320'})});
   let progress,changed=Date.now();
   for(;;){
    const status=await b.evaluate(`document.querySelector(".flight-card .primary-button:enabled")?"ready":
@@ -44,71 +45,89 @@ for(const {id} of AIRPORTS){
    await new Promise(r=>setTimeout(r,2000));
   }
   await b.evaluate('document.querySelector(".flight-card .primary-button").scrollIntoView({block:"nearest"})');
-  // Observe the first rendered frame of each phase without changing the simulation.
-  const observe=()=>b.evaluate(`new Promise(resolve=>{
-   const frames={};
-   function sample(){
-    const sim=window.__flightSim,s=sim.snapshot(),stage=s.ground?.stage;
-    if(s.playing&&s.ground){
-     const t=s.time-s.ground.since;
-     const key=stage==='leaving'&&t>=7?'turn':stage;
-     if(!frames[key]){
-      const {mode,fov,position}=sim.viewStats();
-      const {playerTow,playerVehicles}=sim.stats().operations;
-      frames[key]={t,mode,fov,position,playerTow,playerVehicles,x:s.x,z:s.z,yaw:s.yaw};
-     }
-     if(stage==='taxi')return resolve(frames);
-    }
-    requestAnimationFrame(sample);
-   }
-   requestAnimationFrame(sample);
-  })`);
-  let recording=observe();
-  await b.click('.flight-card .primary-button');
-  log('loaded');
+  const tap=async(code,key)=>{await b.key(code,key);await b.key(code,key,'keyUp');};
+  async function rotate(){
+   const point=await b.evaluate(`(()=>{
+    for(let y=115;y<310;y+=40)for(let x=200;x<560;x+=40)
+     if(document.elementFromPoint(x,y)?.matches('.external-camera-input'))return {x,y};
+   })()`);
+   assert(point,'no exterior input');
+   await Promise.all([['mousePressed',0],['mouseMoved',40],['mouseReleased',40]].map(([type,dx])=>
+    b.send('Input.dispatchMouseEvent',{type,x:point.x+dx,y:point.y,button:'left',buttons:type==='mouseReleased'?0:1,clickCount:1})));
+   await b.send('Input.dispatchMouseEvent',{type:'mouseWheel',...point,deltaX:0,deltaY:40});
+  }
+  const initial=await snap();
+  if(id==='lax')assert(initial.airportId==='lax@6R'&&initial.aircraft.model==='a380');
+  const {stop,detach,end}=playerPush(initial);
+  log('loaded',initial.airportId,initial.aircraft.model,{stop,end});
   let reference;
   for(const skip of [false,true]){
    if(skip){
-    await b.key('KeyR','r');await b.key('KeyR','r','keyUp');
+    await tap('KeyR','r');
     await b.waitFor(stage+'==="gate"&&!!document.querySelector(".skip-intro")');
-    recording=observe();
-    await b.click('.skip-intro');
    }
-   await waitStage('leaving','.skip-pushback',60);
-   log('push',skip);
-   const since=await b.evaluate('window.__flightSim.snapshot().ground.since');
-   if(skip){
-    const button=await b.evaluate(`new Promise(resolve=>{
-     function sample(){
-      const s=window.__flightSim.snapshot(),elapsed=s.time-s.ground.since;
-      if(s.ground.stage!=='leaving'||elapsed>3){
-       const r=document.querySelector('.skip-pushback')?.getBoundingClientRect();
-       resolve(r?{x:r.x+r.width/2,y:r.y+r.height/2,elapsed}:null);
-      }else requestAnimationFrame(sample);
+   // Capture the visible flight and submissions on every animation frame.
+   const recording=b.evaluate(`new Promise(resolve=>{
+    const frames=[];
+    function sample(){
+     const sim=window.__flightSim,s=sim.snapshot(),stage=s.ground?.stage;
+     if(s.playing&&s.ground){
+      const {mode,fov,position,displayed}=sim.viewStats();
+      const {playerTow,playerVehicles}=sim.stats().operations;
+      frames.push({stage,t:s.time-s.ground.since,mode,fov,position,displayed,playerTow,playerVehicles,
+       x:s.x,z:s.z,yaw:s.yaw,rate:s.timeScale,skip:s.ground.pushSkipped});
+      if(stage==='taxi'||s.result)return resolve(frames);
      }
-     sample();
-    })`);
-    assert(button);
-    log('skip at',button.elapsed);
-    const {x,y}=button;
-    await Promise.all(['mousePressed','mouseReleased'].map(type=>
-     b.send('Input.dispatchMouseEvent',{type,x,y,button:'left',clickCount:1})));
+     requestAnimationFrame(sample);
+    }
+    requestAnimationFrame(sample);
+   })`);
+   if(skip)await b.click('.skip-intro');
+   else await b.click('.flight-card .primary-button');
+   await b.waitFor('!!document.querySelector(".external-camera-input")',60000);
+   await rotate();
+   await waitStage('leaving','.skip-pushback',60);
+   const since=await b.evaluate('window.__flightSim.snapshot().ground.since');
+   log('push',skip,since);
+   if(skip){
+    await b.waitFor('(()=>{const s=window.__flightSim.snapshot();return s.time-s.ground.since>=2})()',45000);
+    const seek=b.evaluate(`new Promise(resolve=>document.addEventListener('click',()=>{
+     const s=window.__flightSim.snapshot();
+     resolve(s.time-s.ground.since);
+    },{once:true}))`);
+    await b.click('.skip-pushback');
+    assert(Math.abs(await seek-(stop-1))<.001);
+   }else{
+    await rotate();
+    await tap('KeyX','x');
+    await b.waitFor('window.__flightSim.snapshot().timeScale===2');
    }
-   await waitStage('taxi','.skip-taxi',15);
-   const s=await snap();
-   const frames=await recording;
-   log('frames',JSON.stringify(frames));
-   const {gate,leaving,turn,taxi}=frames;
+   await waitStage('taxi','.skip-taxi',end+2);
+   const s=await snap(),frames=await recording;
+   const leaving=frames.filter(f=>f.stage==='leaving'),taxi=frames.at(-1);
+   const apron=frames.find(f=>f.stage==='gate'&&f.mode==='exterior');
+   const moving=leaving.filter(f=>f.t>detach);
+   log('frames',frames.length,JSON.stringify([frames[0],apron,leaving[0],leaving.find(f=>f.t>stop*.8),moving[0],moving.at(-1),taxi]));
    if(!skip){
-    assert(gate.mode==='intro'&&gate.fov===36&&gate.position[1]>=900&&!gate.playerTow);
-    assert(turn.playerTow&&Math.abs(turn.playerTow.yaw-leaving.playerTow.yaw)>.01);
+    assert(frames[0].mode==='intro'&&frames[0].position[1]>=900);
+    assert(leaving.some(f=>f.rate===1)&&leaving.some(f=>f.rate===2&&f.t>stop*.75));
+    assert(leaving.some(f=>Math.abs(f.playerTow.yaw-apron.playerTow.yaw)>.05));
+   }else{
+    const jumped=leaving.find(f=>f.skip);
+    assert(jumped&&jumped.t>=stop-1-.001&&jumped.t<=stop+1.01);
    }
-   assert(leaving.mode==='intro'&&leaving.fov===42&&leaving.playerVehicles===1);
-   const nose=offset(leaving,0,aircraftContacts(s).nose[0].z),tow=leaving.playerTow;
-   assert(tow.lights&&Math.hypot(tow.x-nose.x,tow.z-nose.z)<.01);
-   assert(!taxi.playerTow&&taxi.mode!=='intro');
-   log('push duration',s.ground.since-since);
-   assert.equal(s.ground.since-since<11,skip);
+   assert(apron&&leaving.some(f=>f.displayed.azimuth<1.7&&f.displayed.distance>63));
+   assert(leaving.every(f=>f.mode==='exterior'&&f.playerTow.id==='player/tow'));
+   const nose=offset(apron,0,aircraftContacts(s).nose[0].z);
+   assert(Math.hypot(apron.playerTow.x-nose.x,apron.playerTow.z-nose.z)<.01);
+   assert(moving.length>1&&moving.every(f=>f.playerTow.state==='reverse'));
+   assert(new Set(leaving.map(f=>f.playerTow.beacon)).size===2);
+   assert(leaving.every(f=>f.playerTow.lights===(s.timeOfDay==='night')));
+   assert(taxi.playerTow.state==='standby'&&taxi.mode!=='intro'&&s.timeScale===1);
+   const duration=s.ground.since-since;
+   log('push duration',duration);
+   if(skip)assert(duration<end&&duration>=end-stop+1);
+   else assert(Math.abs(duration-end)<.03);
    assert(!s.result&&s.ground.standReleased&&!s.ground.skipped&&!s.ground.entryCleared);
    assert(s.radio.fired.preparation&&s.radio.fired.taxi);
    assert(s.airData.groundSpeed<.1);

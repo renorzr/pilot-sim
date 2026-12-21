@@ -1,6 +1,7 @@
 import {holdHistoricalRadio} from '../comms/radio.js';
 import {advanceFlight}from'../flight.js';
 import {isRealAirport}from '../airports/registry.js';
+import {createViewState} from './view-state.js';
 import {airportIntro}from '../missions/ground.js';
 import {createHistoricalIntro,advanceHistoricalPresentation} from '../history/presentation.js';
 
@@ -28,4 +29,16 @@ export function advanceAirportPresentation(presentation,dt,playing=true,options=
  return true;
 }
 export function finishAirportPresentation(presentation){if(!presentation?.active)return false;presentation.active=false;return true;}
-export const airportPresentationActive=(flight,presentation)=>!!(flight.ground?.stage==='leaving'||airportIntro(flight)||presentation?.active);
+export const airportPresentationActive=(flight,presentation)=>!!(airportIntro(flight)||presentation?.active);
+
+// The gate and tow share one orbit. Keep the pilot's preferred view
+// intact for the return to manual control.
+const apronViews=new WeakMap();
+export function onApron(s){
+ return s.ground?.stage==='leaving'||s.ground?.stage==='gate'&&!airportIntro(s);
+}
+export function activeView(s,selected){
+ if(!onApron(s))return selected;
+ if(!apronViews.has(s))apronViews.set(s,{...createViewState('exterior'),azimuth:1.78,elevation:.55,distance:63});
+ return apronViews.get(s);
+}

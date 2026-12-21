@@ -5,7 +5,7 @@ import{AIRPORTS}from'../src/airports/registry.js';
 import{createFlight}from'../src/flight.js';
 import{createViewState,orbitView,zoomView}from'../src/views/view-state.js';
 import{FlightCameraRig}from'../src/views/camera-rig.js';
-import{createAirportPresentation,advanceAirportPresentation,finishAirportPresentation,airportPresentationActive,AIRPORT_PRESENTATION_SECONDS}from'../src/views/airport-presentation.js';
+import{activeView,createAirportPresentation,advanceAirportPresentation,finishAirportPresentation,airportPresentationActive,AIRPORT_PRESENTATION_SECONDS}from'../src/views/airport-presentation.js';
 test('all real-airport landing practices get a presentation without mutating flight/configuration/checkpoint state',()=>{
  for(const airport of AIRPORTS){const s=createFlight(null,{levelId:airport.id+'-landing'}),before=structuredClone(s),p=createAirportPresentation(s);assert(p?.active);assert.equal(p.duration,10);assert(airportPresentationActive(s,p));for(let i=0;i<20;i++)assert(advanceAirportPresentation(p,.5));assert.equal(p.elapsed,AIRPORT_PRESENTATION_SECONDS);assert(!p.active);assert(!airportPresentationActive(s,p));assert(!advanceAirportPresentation(p,1));assert.deepEqual(s,before);}
  assert.equal(createAirportPresentation(createFlight(null,{levelId:'ils-approach'})),null);assert.equal(createAirportPresentation(createFlight(null,{levelId:'xiaoshan-takeoff'})),null);
@@ -20,33 +20,39 @@ test('both view modes use the same airport camera while flight time is held, the
  assert(positions[0].distanceTo(positions[1])<1e-9);assert.deepEqual(s,before);
 });
 
-test('departure opens overhead and cuts to the coupled tug only during pushback',()=>{
+test('departure opens overhead and keeps a free apron orbit through pushback',()=>{
  for(const airport of AIRPORTS){
   const s=createFlight('takeoff',{airportId:airport.id});
-  const view=createViewState('exterior'),selected={...view};
+  const view=createViewState('cockpit'),selected={...view};
   const camera=new THREE.PerspectiveCamera(42,16/9,.7,30000);
   const rig=new FlightCameraRig(camera,{heightAt:()=>0});
-  const render=()=>rig.update(s,view,.02,{cinematic:airportPresentationActive(s,null),airport});
-  for(const elapsed of [0,7,35]){
+  const render=()=>rig.update(s,activeView(s,view),.02,{cinematic:airportPresentationActive(s,null),airport});
+  for(const elapsed of [0,2,4]){
    s.time=s.ground.since+elapsed;
    render();
    assert.equal(camera.fov,36);
    assert(camera.position.y>=900);
    assert.deepEqual(rig.stats().target,[airport.viewCenter.x,25,airport.viewCenter.z]);
   }
-  s.ground.introSkipped=true;
+  s.time=5;
   render();
   assert.equal(rig.stats().mode,'exterior');
+  const orbit=activeView(s,view);
+  assert(orbitView(orbit,30,4)&&zoomView(orbit,10));
+  render();
+  const before=camera.position.clone();
   s.ground.stage='leaving';
   s.ground.since=s.time;
   render();
-  assert.equal(camera.fov,42);
+  assert.equal(activeView(s,view),orbit);
+  assert(camera.position.distanceTo(before)<5);
+  assert.equal(camera.fov,43);
   camera.updateMatrixWorld();
   const nose=new THREE.Vector3(s.x+22*Math.sin(s.yaw),s.y,s.z-22*Math.cos(s.yaw)).project(camera);
   assert(Math.abs(nose.x)<1&&Math.abs(nose.y)<1&&nose.z<1,airport.id);
   s.ground.stage='taxi';
   render();
-  assert.equal(rig.stats().mode,'exterior');
+  assert.equal(rig.stats().mode,'cockpit');
   assert.deepEqual(view,selected);
  }
 });

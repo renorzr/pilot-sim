@@ -4,7 +4,10 @@ import {sampleWeather} from './weather.js';
 
 const curve=(values,p)=>{const f=clamp(p,0,values.length-1),i=Math.min(values.length-2,Math.floor(f));return values[i]+(values[i+1]-values[i])*(f-i);};
 export const liftIntegrity=s=>1-(s.flightEnvelope?.damage?.structure??0)*.28;
-export const liftZero=(flaps,polar,d=DEFAULT_DEFINITION)=>polar?.liftZero?curve(polar.liftZero,flaps):d.aerodynamics.liftZeroBase+d.aerodynamics.liftZeroPerFlap*flaps;
+export const liftZero=(flaps,polar,d=DEFAULT_DEFINITION)=>{
+ const table=polar?.liftZero??d.aerodynamics.liftZero;
+ return table?curve(table,flaps):d.aerodynamics.liftZeroBase+d.aerodynamics.liftZeroPerFlap*flaps;
+};
 export const liftMaximum=(flaps,polar,d=DEFAULT_DEFINITION)=>polar?.liftMax?curve(polar.liftMax,flaps):d.aerodynamics.liftMaxBase+d.aerodynamics.liftMaxPerFlap*flaps;
 export const criticalAlpha=(flaps,polar,d=DEFAULT_DEFINITION)=>(liftMaximum(flaps,polar,d)-liftZero(flaps,polar,d))/(polar?.liftSlope??d.aerodynamics.liftSlope);
 export const configurationDrag=(s,d=aircraftDefinition(s))=>s.aerodynamics?.flapDrag?curve(s.aerodynamics.flapDrag,s.flapPosition):d.aerodynamics.flapDragPerNotch*s.flapPosition;

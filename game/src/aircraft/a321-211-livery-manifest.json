@@ -1,0 +1,26 @@
+{
+  "uvLayout": "a321-211-uv1",
+  "revision": 1,
+  "liveries": {
+    "ural-vq-boz-2019": {
+      "revision": 1,
+      "textures": {
+        "2048": {
+          "path": "assets/aircraft/liveries/ural-vq-boz-2019/v1/paint-2048.ktx2",
+          "sha256": "8609b70d4acfa003886b48efa50acdcbbdb038d8c5725850422bcfcc4d850e92",
+          "bytes": 168479,
+          "width": 2048,
+          "height": 2048
+        },
+        "4096": {
+          "path": "assets/aircraft/liveries/ural-vq-boz-2019/v1/paint-4096.ktx2",
+          "sha256": "512ee5f7b727ebf947892cde6f39486baf93305e52bfa97b9349dab4b002a555",
+          "bytes": 350565,
+          "width": 4096,
+          "height": 4096
+        }
+      },
+      "name": "Ural Airlines VQ-BOZ \u00b7 2019"
+    }
+  }
+}

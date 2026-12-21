@@ -42,7 +42,8 @@ export function stepDynamics(s,dt){
    s.velocity.x+=force.x/m*dt;s.velocity.z+=force.z/m*dt;s.velocity.y=0;
    if(s.goAround&&s.pitch>.05&&force.y>m*G*.01){s.airborne=true;s.landed=false;s.noseWheelDown=false;s.velocity.y=wheelSupportVelocity(s)+force.y/m*dt;}
   }else{
-  const brake=(s.ground?.stage==='tow-stop'?1.6:s.brake?6:s.autoBrakeActive?(s.autoBrake==='MED'?3:1.8):0)*(s.systems.brakeEffectiveness??1)*(1-(s.flightEnvelope?.damage.gear??0)*.65);
+  const rates=d.operations.brakingMps2;
+  const brake=(s.ground?.stage==='tow-stop'?1.6:s.brake?(rates?.manual??6):s.autoBrakeActive?(rates?.[s.autoBrake]??(s.autoBrake==='MED'?3:1.8)):0)*(s.systems.brakeEffectiveness??1)*(1-(s.flightEnvelope?.damage.gear??0)*.65);
   const normal=geometric?Math.max(.15*m*G,m*G-Math.max(0,lift)):s.runwayContact?.supportN??Math.max(0,m*G-Math.max(0,lift));
   const resistance=Math.min((brake+.25+ground*.006)*m,mu*normal,geometric?Infinity:ground*m/dt);
   if(ground>.01){force.x-=resistance*s.velocity.x/ground;force.z-=resistance*s.velocity.z/ground;}

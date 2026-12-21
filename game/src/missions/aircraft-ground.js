@@ -3,7 +3,7 @@ import {airportOf} from '../airports/registry.js';
 import {sceneryFrame} from '../regions/scenery-frame.js';
 
 const departures=new WeakMap(),arrivals=new WeakMap();
-const setback=source=>Math.max(0,Math.max(...aircraftDefinition(source).geometry.cityEnvelope.longitudinalStations)-15);
+const setback=source=>aircraftDefinition(source).airportCompatibility?.standSetbackM??Math.max(0,Math.max(...aircraftDefinition(source).geometry.cityEnvelope.longitudinalStations)-15);
 const back=(point,extra)=>({...point,x:point.x-Math.sin(point.yaw)*extra,z:point.z+Math.cos(point.yaw)*extra});
 const replace=(points,from,to)=>points.map(p=>Math.hypot(p.x-from.x,p.z-from.z)<.01?{...p,...to}:p);
 export function clearancePath(points,airportId,model){

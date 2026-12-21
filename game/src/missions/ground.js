@@ -50,6 +50,8 @@ export function initializeDeparture(s){
 export function skipAirportIntro(s){if(s.airline?.phase==='arrival-preview'){s.airline.introSkipped=true;centerControls(s);return true;}if(s.ground?.stage!=='gate')return false;s.ground.introSkipped=true;centerControls(s);return true;}
 export function skipTaxi(s){
  const g=s.ground;if(!g||g.stage!=='taxi'||s.airborne||s.result)return false;
+ delete s.traffic?.guide;
+ delete s.traffic?.withdrawn;
  g.remainingAtSkip=remainingTaxiDistance(s);g.skipped=true;transition(s,'skip');stop(s);clearRadioEvents(s,'taxi');return true;
 }
 function positionAt(s,p){

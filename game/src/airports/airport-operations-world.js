@@ -2,8 +2,9 @@ import * as THREE from 'three';
 import {terrainHeight} from '../terrain/heightfield.js';
 import {operationsPlan,liveries,vehicleLengths} from './airport-operations.js';
 import {playerService,playerTug,responseFleet} from '../traffic/service.js';
+import {guiding} from '../traffic/follow-me.js';
 import {standTraffic} from '../traffic/dispatch.js';
-import {airliner,airbridge,tugWheel,serviceVehicle,registration,footprint,cabinWindows,equipmentBay} from './operations-models.js';
+import {airliner,airbridge,tugWheel,serviceVehicle,followPanel,registration,footprint,cabinWindows,equipmentBay} from './operations-models.js';
 
 // Complementary screen-door masks keep the depth buffer opaque. During
 // a transition exactly one of the two templates owns each shared pixel.
@@ -42,7 +43,7 @@ export function createAirportOperations(root,airport){
  function batch(name,geometry,material=solid){
   if(!batches.has(name)){
    // Five berths plus a crossing, two response units and a player crew.
-   const fleet=plan.eligible*6+5;
+   const fleet=plan.eligible*6+6;
    const capacity=name==='lights'?fleet*6:name==='tug-wheel'?fleet*2:name==='equipment'?fleet:plan.eligible*2+5;
    const mesh=new THREE.InstancedMesh(geometry(),material,capacity);
    if(material===lamp||material===fleetMaterial){
@@ -111,7 +112,7 @@ export function createAirportOperations(root,airport){
   function body(suffix,mask){
    const steering=!suffix&&v.kind==='tug';
    const mesh=batch(v.kind+suffix,()=>serviceVehicle(v.kind,v.length,!suffix,suffix==='-far',steering),fleetMaterial);
-   put(mesh,base,undefined,mask);
+   put(mesh,base,undefined,mask*(v.coverage??1));
    if(steering)for(const x of [-1,1]){
     const tangent=Math.tan(v.steer??0),baseLength=v.length*.62;
     const angle=Math.atan2(baseLength*tangent,baseLength-x*tangent);
@@ -121,18 +122,23 @@ export function createAirportOperations(root,airport){
   if(mid<1)body('',1-mid);
   if(mid>0&&far<1)body('-mid',mid<1?-mid:1-far);
   if(far>0)body('-far',far<1?-far:visible);
+  if(v.kind==='follow'){
+   put(batch('follow-panel',followPanel,lamp),base,0xffed59,visible*v.coverage);
+   put(batch('follow-bar',()=>new THREE.BoxGeometry(1.36,.25,.39),lamp),
+    place(s,0,3.41,v.length-.14),v.beacon?0xffb800:0xa55100,visible*v.coverage);
+  }
   if(!v.lights&&!v.beacon)return;
   const bulbs=batch('lights',()=>new THREE.BoxGeometry(1,1,1),lamp);
   const size=Math.min(2,Math.max(.24,distance*.00135));
   function light(along,y,cross,rgb,k=1,mask=visible){
    const r=size*k;
-   put(bulbs,place(s,cross,y,along,0,r*1.3,r,r),rgb,mask);
+   put(bulbs,place(s,cross,y,along,0,r*1.3,r,r),rgb,mask*(v.coverage??1));
   }
   if(v.lights&&far<1)for(const side of [-1,1]){
    light(-.06,.83,side*.81,0xfff9d0,1,1-far);
    light(v.length,.73,side*.81,v.state==='reverse'?0xffffff:0xff2412,1,1-far);
   }
-  if(v.beacon||night){
+  if(v.kind!=='follow'&&(v.beacon||night)){
    const rgb=v.kind==='fire'?0xff2812:v.kind==='patrol'?0x249cff:0xffa000;
    light(.86,heights[v.kind]??2.68,0,v.beacon?rgb:0x89430b,v.beacon&&night?1.65:1);
   }
@@ -150,6 +156,8 @@ export function createAirportOperations(root,airport){
   if(tow)drawVehicle(camera,tow,night,true);
   for(const job of playerService(state,night))drawVehicle(camera,job,night,true);
   const traffic=state.traffic;
+  if(traffic?.guide&&traffic.airport===state.airportId&&guiding(state))
+   drawVehicle(camera,traffic.guide,night,true);
   if(traffic?.airport===state.airportId&&traffic||!traffic&&state.ground&&!state.historical){
    for(const crew of responseFleet(plan,(traffic?.ticks??0)*.1,night))drawVehicle(camera,crew,night);
   }

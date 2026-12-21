@@ -68,6 +68,8 @@ export function initializeTaxiIn(s,score){
 const inLandingRunway=s=>{const r=runwayOf(s);return Math.abs(s.x)<r.width/2+25&&s.z<=5&&s.z>=-r.length;};
 export function canSkipTaxiIn(s){return taxiInActive(s)&&s.ground.stage==='taxi-in'&&s.ground.runwayVacated&&!inLandingRunway(s)&&!s.result;}
 function park(s){
+ delete s.traffic?.guide;
+ delete s.traffic?.withdrawn;
  const g=s.ground;g.stage='parking';g.since=s.time;s.phase='parking';s.throttle=0;s.reverse=false;s.brake=true;s.velocity.x=s.velocity.z=0;centerControls(s);
  s.engines.forEach(e=>{if(e.status==='running')e.status='off';});
  clearRadioEvents(s,'arrival-taxi');clearRadioEvents(s,'ground-speed');queueRadio(s,'parked');

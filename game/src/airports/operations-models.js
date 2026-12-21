@@ -118,10 +118,11 @@ export function tugWheel(){
 }
 export function serviceVehicle(kind,length,detail=true,far=false,steerable=false){
  const {box,loft,tire,finish}=model(),train=kind==='baggage',bus=kind==='bus';
- const color=({fire:0xe43129,tug:yellow,baggage:yellow,patrol:0x1855ac,bus:0x16888c})[kind]??white;
+ const guide=kind==='follow';
+ const color=({follow:0xffdc00,fire:0xe43129,tug:yellow,baggage:yellow,patrol:0x1855ac,bus:0x16888c})[kind]??white;
  const body=train?2.6:length,low=train||kind==='tug'||kind==='belt'||kind==='stairs';
  const h=low?1.5:bus?3.1:kind==='patrol'?1.65:2.46;
- const cab=bus||kind==='van'||kind==='patrol'||kind==='tug'?body:2;
+ const cab=guide||bus||kind==='van'||kind==='patrol'||kind==='tug'?body:2;
  function chassis(z,l,w){
   box(dark,0,.55,z,w,.38,l);
   if(far)return;
@@ -135,6 +136,17 @@ export function serviceVehicle(kind,length,detail=true,far=false,steerable=false
  box(color,0,h/2+.32,cab/2,2.15,h-.64,cab);
  box(glass,0,h*.76,cab/2,2.18,h*.31,cab+.04);
  box(white,0,h,cab/2,2.2,.12,cab);
+ if(guide){
+  const black=0x101116;
+  box(black,0,2.42,length-.14,2.58,1.59,.32);
+  box(color,0,2.46,2.1,2.23,.14,4.2);
+  box(black,0,3.26,length-.14,1.48,.12,.38);
+  box(yellow,0,3.41,length-.14,1.3,.2,.31);
+  for(const side of [-1,1]){
+   for(let j=0;j<12;j++)box(black,side*1.08,1.01+.38*(j%2),(j+.5)*length/12,.05,.38,length/12);
+   for(let j=0;j<3;j++)box(black,side*(.18+.36*j),1.08+.33*(j%2),length,.36,.33,.06);
+  }
+ }
  if(train)for(const z of [4.55,8.25]){
   chassis(z,3.4,1.85);
   box(metal,0,.42,z-1.92,.15,.12,.55);
@@ -196,5 +208,26 @@ export function equipmentBay(){
   face(white,[x,0,0],[x+side*.11,0,0],[x+side*.11,0,1],[x,0,1]);
  }
  face(yellow,[-1.48,0,.98],[1.48,0,.98],[1.48,0,1],[-1.48,0,1]);
+ return finish();
+}
+
+// Rear-facing emissive pixels, shared across all LODs. M and W need
+// two extra columns to keep the diagonals distinct at taxi distance.
+export function followPanel(){
+ const {face,finish}=model();
+ const wide={W:[17,17,21,21,10],M:[17,27,21,17,17]};
+ for(const [row,word] of ['FOLLOW','ME'].entries()){
+  const pitch=row?.13:.096;
+  let left=-(word.length*4+1)*pitch/2;
+  for(const ch of word){
+   const pixels=wide[ch]??glyphs[ch],width=wide[ch]?5:3;
+   for(let j=0;j<5;j++)for(let k=0;k<width;k++){
+    if(!(Number(pixels[j])&(1<<(width-1-k))))continue;
+    const x=left+k*pitch,y=3.11-row*.72-j*.127;
+    face(white,[x,y,5.04],[x,y-.128,5.04],[x+pitch,y-.128,5.04],[x+pitch,y,5.04]);
+   }
+   left+=(width+1)*pitch;
+  }
+ }
  return finish();
 }

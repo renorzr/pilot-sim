@@ -2,7 +2,8 @@ import networks from '../airports/data/operations-network.json' with {type:'json
 import {airportOf,airportBaseId} from '../airports/registry.js';
 import {operationsPlan,serviceAt,vehicleLengths} from '../airports/airport-operations.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
-import {servicePhase,serviceFleet} from './service.js';
+import {guiding,stepGuide} from './follow-me.js';
+import {servicePhase,serviceFleet,playerTug,playerService,responseFleet} from './service.js';
 import {aircraftPose,roadPose,offset,taxiPose,towVehicle,ease} from './routes.js';
 import {departureOf} from '../missions/ground.js';
 import {ARRIVAL_TAXI} from '../missions/taxi-in.js';
@@ -68,7 +69,7 @@ function contextFor(s,id,night){
   blocks.push({stand,link,samples});
  }
  const radius=4+Math.max(...aircraftDefinition(s).geometry.silhouette.map(([x,,z])=>Math.hypot(x,z)));
- context={identity,blocks,stands:plan.stands,radius};
+ context={identity,plan,blocks,stands:plan.stands,radius};
  cache.set(s,context);
  return context;
 }
@@ -160,6 +161,22 @@ function taxiBlocked(stand,b,near){
 
 }
 
+// The guide yields to jobs already in motion. Check the same transformed
+// poses used for rendering, including parked trailers and queued aircraft.
+function occupied(s,context,p,night){
+ const near=(a,r)=>a&&Math.hypot(a.x-p.x,a.z-p.z)<r;
+ const vehicle=v=>v&&touches(p,v,offset(v,0,v.length),6);
+ if(vehicle(playerTug(s,night))||playerService(s,night).some(vehicle)||
+    responseFleet(context.plan,s.traffic.ticks*tick,night).some(vehicle))return true;
+ for(const stand of context.stands){
+  if(!stand.outbound&&!near(stand,320))continue;
+  const {plane,road,jobs,tug,queued,vacant}=standTraffic(stand,s,night);
+  if(near(queued,30)||!vacant&&near(plane??stand,stand.span>36?38:27)||
+     vehicle(road)||vehicle(tug)||jobs.some(vehicle))return true;
+ }
+ return false;
+}
+
 export function advanceTraffic(s,dt){
  const id=airportBaseId(s);
  if(!links.has(id)||s.historical){delete s.traffic;return;}
@@ -172,6 +189,8 @@ export function advanceTraffic(s,dt){
    owner:null,action:'parked',requests:[0,0],nextPlane:stand.phase%12,trip:0,distance:0,
   };
  }
+ const active=guiding(s);
+ if(!active){delete t.guide;delete t.withdrawn;}
  t.last=s.time;
  t.elapsed+=dt;
  while(t.elapsed+1e-9>=tick){
@@ -179,7 +198,8 @@ export function advanceTraffic(s,dt){
   const time=++t.ticks*tick;
   reservation(s,context);
   const target={x:s.x+4*s.velocity.x,z:s.z+4*s.velocity.z};
-  const near=p=>!s.airborne&&touches(p,s,target,p.r+context.radius+6);
+  const near=p=>!s.airborne&&touches(p,s,target,p.r+context.radius+6)||
+   t.guide&&touches(p,t.guide,offset(t.guide,0,-12),p.r+7);
   for(const block of context.blocks){
    const b=t.blocks[block.stand.id];
    // Deny new grants on reservation. A vehicle already on a validated
@@ -189,6 +209,7 @@ export function advanceTraffic(s,dt){
     (!s.airborne&&touches(block.stand,s,target,300)&&block.samples.some(near));
    stepBlock(block,b,blocked,time,time-tick-(t.delays[block.stand.id]??0));
   }
+  if(active)stepGuide(s,tick,p=>occupied(s,context,p,night));
   for(const stand of context.stands){
    const b=t.blocks[stand.id];
    const closing=stand.outbound&&!b?.queued&&time>=b?.nextPlane||b?.wait==='player'||(!s.airborne&&touches(stand,s,target,65+context.radius));

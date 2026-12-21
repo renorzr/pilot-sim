@@ -241,9 +241,9 @@ test('lamp prefetch supplies distant moving traffic with no surface or collision
  layer.dispose();assert.equal([...night.candidates(camera.position,frustum)].length,0);
 }));
 
-test('Pudong review camera sweep tracks the new seeded vehicle and bulbs across both source tiles',async()=>{
+test('Pudong camera sweep tracks the seeded vehicle and bulbs across both source tiles',async()=>{
  const asset=async path=>readFile(new URL('../../public/'+path,import.meta.url));
- const review=JSON.parse(await asset('assets/shanghai-night-review/range.json'));
+ const review=JSON.parse(await readFile(new URL('./fixtures/pudong-traffic-sweep.json',import.meta.url)));
  const m=JSON.parse(await asset('assets/cities/pudong/traffic-region-v1.json')),a=airportOf('pudong');
  let time=0;
  const flow=createRegionalFlow({clock:()=>time,manifest:m});

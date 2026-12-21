@@ -92,8 +92,12 @@ test('only Vite outputs get immutable caching, even when public names resemble h
  await writeFile(join(root,'main.css'),'body{color:blue}');
  await writeFile(join(root,'engine.wasm'),new Uint8Array(5000));
  const fixed=['aircraft/liveries/a320-uv1-template.svg'];
- for(const when of ['before','after'])for(const view of ['homes300','shanghai','xiaoshan'])fixed.push('shanghai-night-review/'+when+'-'+view+'.jpg');
- for(const airport of ['hongqiao','pudong'])fixed.push('shanghai-night-review/'+airport+'-taxi-day.jpg');
+ // A nested public image can also resemble a content-addressed bundle.
+ const image='photos/frame-AbCd1234.jpg';
+ await mkdir(join(root,'public/assets/photos'),{recursive:true});
+ await mkdir(join(store,'assets/photos'),{recursive:true});
+ await writeFile(join(root,'public/assets',image),'new image');
+ await writeFile(join(store,'assets',image),'old image');
  for(const path of fixed){
   const local=join(root,'public/assets',path),remote=join(store,'assets',path);
   await mkdir(dirname(local),{recursive:true});
@@ -104,7 +108,7 @@ test('only Vite outputs get immutable caching, even when public names resemble h
  // Root-level files can match Vite's naming pattern too.
  await writeFile(join(root,'public/assets/helper-AbCd1234.js'),'new helper');
  await writeFile(join(store,'assets/helper-AbCd1234.js'),'old helper');
- fixed.push('helper-AbCd1234.js');
+ fixed.push(image,'helper-AbCd1234.js');
  execFileSync(process.execPath,[join(project,'game/node_modules/vite/bin/vite.js'),'build','--manifest','vite-manifest.json','--outDir',directory,'--emptyOutDir'],{cwd:root,stdio:'inherit'});
  const outputs=(await readdir(join(directory,'assets'),{withFileTypes:true}))
   .filter(item=>item.isFile()&&!fixed.includes(item.name)).map(item=>'assets/'+item.name);

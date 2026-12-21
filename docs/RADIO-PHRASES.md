@@ -162,10 +162,10 @@ Mutagen. No live credentials or generation are required for playback.
    `python3 ops/build-failure-mixes.py --changed-sources-only` for this
    dialogue-only change. The failure scene uses the entire controller
    callsign WAV. Use a full remix if editing timing or processing.
-5. Run `node ops/lock-cloudline.mjs "$PILOT_QA_RUN_DIR"` and
-   `node ops/build-cloudline-review.mjs`. The [audition page](../public/assets/cloudline-radio-review/index.html)
-   pairs runtime PCM joins and exact fallback bytes. Check the radio, runway,
-   pilot voice and failure manifests with their corresponding `ops/check-*` tools.
+5. Run `node ops/lock-cloudline.mjs "$PILOT_QA_RUN_DIR"`. Check runtime PCM joins
+   and fallback audio with `node --test game/tests/radio-phrases.test.mjs`.
+   Check the radio, runway, pilot voice and failure manifests with their
+   corresponding `ops/check-*` tools.
 
 For the workbench release, `authoring/cloudline/` contains new audio objects
 by SHA-256. The asset store checks these objects locally and fetches unchanged

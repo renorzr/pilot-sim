@@ -210,7 +210,7 @@ ffmpeg -framerate 12 -i "before-$NAME-%d.jpg" -framerate 12 -i "after-$NAME-%d.j
 
 The `bytes` argument instead of airport names clears that test profile's HTTP
 and origin caches before each day/night pair. The normal game does not expose
-these camera fixtures. The gallery lives in assets/shanghai-night-review/.
+these camera fixtures.
 
 Use the same local command with `practice` to capture the live instrument
 panels, retry, restore the checkpoint and reopen each airport by day.

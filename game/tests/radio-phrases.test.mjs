@@ -108,7 +108,11 @@ test('Cloudline releases keep complete callsigns and identical dry and fallback 
    assert(p.budget>=p.duration&&p.budget>=p.fallback.duration);
   }
  }
- for(const [language,actor,id]of [['en','aria','takeoff-0'],['zh','e','takeoff-1']]){
+ // Compare the runtime join with the approved PCM output without publishing sample copies.
+ for(const [language,actor,id,wavHash]of [
+  ['en','aria','takeoff-0','ffce827f297134ece1790660c9a46cb09b7b666ef1cad8fcd3d8b50337e810e6'],
+  ['zh','e','takeoff-1','978a82514a58bbd11a19f570758335568020258b3ced99cbc1446ee98b563b10']
+ ]){
   const plan=radioPhrasePlan(id,language,actor);
   const parts=plan.parts.map(k=>{
    const p=RADIO_PHRASES[k],b=readFileSync(new URL('../../public/'+p.file,import.meta.url));
@@ -116,10 +120,9 @@ test('Cloudline releases keep complete callsigns and identical dry and fallback 
   });
   const wav=joinPhrasePCM(parts,plan.gapMs);
   assert.equal(wav.byteLength-44,Math.round(plan.duration*24000)*2);
-  for(const [digest,ext] of [[hash(Buffer.from(wav)),'wav'],[plan.fallback.sha256,'mp3']]){
-   const bytes=readFileSync(new URL('../../public/assets/cloudline-radio-review/'+digest.slice(0,20)+'.'+ext,import.meta.url));
-   assert.equal(hash(bytes),digest);
-  }
+  assert.equal(hash(Buffer.from(wav)),wavHash);
+  const fallback=readFileSync(new URL('../../public/'+plan.fallback.file,import.meta.url));
+  assert.equal(hash(fallback),plan.fallback.sha256);
  }
 });
 

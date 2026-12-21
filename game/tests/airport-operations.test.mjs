@@ -138,7 +138,7 @@ test('crew and beacon instances survive distance LOD and are independent of stan
   layer.update(s,camera,true);
   assert(layer.stats().playerVehicles>=2);
   assert(scene.getObjectByName('lights').count>0);
-  if(y===1650)assert(scene.getObjectByName('fleet-far').count>=2);
+  if(y===1650)assert(scene.children[0].children.filter(m=>m.name.endsWith('-far')).reduce((n,m)=>n+m.count,0)>=2);
   for(const mesh of scene.children[0].children)assert(mesh.count<=mesh.instanceMatrix.count);
  }
  layer.dispose();
@@ -152,14 +152,14 @@ import {serviceVehicle,airliner} from '../src/airports/operations-models.js';
 
 // Check the whole reverse interval at once. A straight train's swept
 // volume is contained in the extrusion of its mesh bounds along local X.
-function checkSweeps(scene,lanes,label){
+function checkSweeps(scene,lanes,label,push=false){
  const boxes=lanes.map(({side,z,dock,home,kind})=>{
   const geometry=serviceVehicle(kind,vehicleLengths[kind]);
   geometry.computeBoundingBox();
   const bounds=geometry.boundingBox;
   const a=side*(dock+bounds.min.z),b=side*(home+bounds.max.z);
   geometry.dispose();
-  return new THREE.Box3(new THREE.Vector3(Math.min(a,b),0,z+bounds.min.x),
+  return new THREE.Box3(new THREE.Vector3(Math.min(a,b),0,z+bounds.min.x-(push?100:0)),
    new THREE.Vector3(Math.max(a,b),bounds.max.y+.1,z+bounds.max.x)).expandByScalar(.05);
  });
  scene.updateMatrixWorld(true);
@@ -197,6 +197,9 @@ test('vehicle sweeps clear all four departure meshes and all parked fleet templa
   scene.position.y=d.airframe.referenceHeight;
   scene.position.z=Math.max(0,Math.max(...d.geometry.cityEnvelope.longitudinalStations)-15);
   checkSweeps(scene,players,model);
+  // In aircraft coordinates every parked train sweeps forward while the
+  // aircraft backs away. Extrude past the nose, including the last trailer.
+  checkSweeps(scene,players.map(l=>({...l,dock:l.home})),model+' push',true);
  }
  const lanes=uniqueLanes(Object.values(networks).flatMap(n=>Object.values(n.bays).flat()));
  for(const [model,[span,length]] of Object.entries(dimensions)){
@@ -230,4 +233,34 @@ test('night pushback submits a flashing player tug and removes it at handoff',()
  layer.update(s,camera,true);
  assert.equal(layer.stats().playerVehicles,0);
  layer.dispose();
+});
+
+import {vehicleLod} from '../src/airports/airport-operations-world.js';
+test('vehicle detail levels share anchors, transitions have a dead band and fade past 2400 m',()=>{
+ for(const distance of [420,950,2400]){
+  const initial=vehicleLod(distance);
+  for(const delta of [-9,9])assert.deepEqual(vehicleLod(distance+delta,initial.d),initial);
+ }
+ let previous=vehicleLod(0);
+ for(let i=1;i<5400;i++){
+  const next=vehicleLod(2700-Math.abs(2700-i),previous.d);
+  for(const key of ['mid','far','visible'])assert(Math.abs(next[key]-previous[key])<.013);
+  if(i===2400)assert.equal(next.visible,1);
+  if(i===2680)assert.equal(next.visible,0);
+  previous=next;
+ }
+ for(const [kind,length] of Object.entries(vehicleLengths)){
+  const bounds=[];
+  for(const [detail,far] of [[true,false],[false,false],[false,true]]){
+   const geometry=serviceVehicle(kind,length,detail,far);
+   geometry.computeBoundingBox();
+   bounds.push(geometry.boundingBox);
+   geometry.dispose();
+  }
+  for(const box of bounds.slice(1)){
+   assert(Math.abs(box.max.y-bounds[0].max.y)<.15,kind);
+   assert(Math.abs(box.min.z-bounds[0].min.z)<.1,kind);
+   assert(Math.abs(box.max.z-bounds[0].max.z)<.1,kind);
+  }
+ }
 });

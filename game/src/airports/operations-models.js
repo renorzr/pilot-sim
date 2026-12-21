@@ -116,7 +116,7 @@ export function tugWheel(){
  tire(0,0,.4,.31);
  return finish();
 }
-export function serviceVehicle(kind,length,detail=true,steerable=false){
+export function serviceVehicle(kind,length,detail=true,far=false,steerable=false){
  const {box,loft,tire,finish}=model(),train=kind==='baggage',bus=kind==='bus';
  const color=({fire:0xe43129,tug:yellow,baggage:yellow,patrol:0x1855ac,bus:0x16888c})[kind]??white;
  const body=train?2.6:length,low=train||kind==='tug'||kind==='belt'||kind==='stairs';
@@ -124,6 +124,7 @@ export function serviceVehicle(kind,length,detail=true,steerable=false){
  const cab=bus||kind==='van'||kind==='patrol'||kind==='tug'?body:2;
  function chassis(z,l,w){
   box(dark,0,.55,z,w,.38,l);
+  if(far)return;
   for(const x of [-w/2,w/2])for(const axle of [-.31,.31]){
    if(steerable&&axle<0)continue;
    if(detail)tire(x,z+l*axle,.4,.31);
@@ -195,11 +196,5 @@ export function equipmentBay(){
   face(white,[x,0,0],[x+side*.11,0,0],[x+side*.11,0,1],[x,0,1]);
  }
  face(yellow,[-1.48,0,.98],[1.48,0,.98],[1.48,0,1],[-1.48,0,1]);
- return finish();
-}
-export function distantVehicle(){
- const {box,finish}=model();
- box(white,0,.38,.5,1,.76,1);
- box(white,0,.86,.22,.96,.28,.42);
  return finish();
 }

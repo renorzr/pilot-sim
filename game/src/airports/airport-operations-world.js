@@ -3,14 +3,36 @@ import {terrainHeight} from '../terrain/heightfield.js';
 import {operationsPlan,liveries,vehicleLengths} from './airport-operations.js';
 import {playerService,playerTug,responseFleet} from '../traffic/service.js';
 import {standTraffic} from '../traffic/dispatch.js';
-import {airliner,airbridge,tugWheel,serviceVehicle,registration,footprint,cabinWindows,equipmentBay,distantVehicle} from './operations-models.js';
+import {airliner,airbridge,tugWheel,serviceVehicle,registration,footprint,cabinWindows,equipmentBay} from './operations-models.js';
+
+// Complementary screen-door masks keep the depth buffer opaque. During
+// a transition exactly one of the two templates owns each shared pixel.
+function masked(material){
+ material.onBeforeCompile=shader=>{
+  shader.vertexShader='attribute float coverage; varying float mask;\n'+
+   shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nmask=coverage;');
+  shader.fragmentShader='varying float mask;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
+   #include <clipping_planes_fragment>
+   float noise=fract(52.982 * fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+   if(mask<0.0 ? noise < 1.0+mask : noise >= mask) discard;`);
+ };
+ return material;
+}
+export function vehicleLod(distance,previous=distance){
+ // Dead band for slow reversals and camera jitter, no frame-clock dependency.
+ const d=Math.max(distance-10,Math.min(distance+10,previous));
+ const ramp=(start,width)=>Math.min(1,Math.max(0,(d-start)/width));
+ return {d,mid:ramp(380,80),far:ramp(870,160),visible:1-ramp(2400,240)};
+}
 
 export function createAirportOperations(root,airport){
  const group=new THREE.Group();
  group.name='apron-operations';
  root.add(group);
  const solid=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
- const lamp=new THREE.MeshBasicMaterial({toneMapped:false});
+ const fleetMaterial=masked(solid.clone());
+ const lamp=masked(new THREE.MeshBasicMaterial({toneMapped:false}));
+ const distances=new Map();
  const windows=new THREE.MeshBasicMaterial({side:THREE.DoubleSide,toneMapped:false});
  const shadow=new THREE.MeshBasicMaterial({color:0x111522,opacity:.24,transparent:true,
   depthWrite:false,polygonOffset:true,polygonOffsetUnits:-10,side:THREE.DoubleSide});
@@ -21,8 +43,12 @@ export function createAirportOperations(root,airport){
   if(!batches.has(name)){
    // Five berths plus a crossing, two response units and a player crew.
    const fleet=plan.eligible*6+5;
-   const capacity=name==='lights'?fleet*6:name==='tug-wheel'?fleet*2:['fleet-far','equipment'].includes(name)?fleet:plan.eligible*2+5;
+   const capacity=name==='lights'?fleet*6:name==='tug-wheel'?fleet*2:name==='equipment'?fleet:plan.eligible*2+5;
    const mesh=new THREE.InstancedMesh(geometry(),material,capacity);
+   if(material===lamp||material===fleetMaterial){
+    const attr=new THREE.InstancedBufferAttribute(new Float32Array(capacity),1);
+    mesh.geometry.setAttribute('coverage',attr.setUsage(THREE.DynamicDrawUsage));
+   }
    mesh.name=name;
    mesh.frustumCulled=false; // Per stand, before submitting either LOD.
    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -32,7 +58,8 @@ export function createAirportOperations(root,airport){
   }
   return batches.get(name);
  }
- function put(mesh,matrix,tint){
+ function put(mesh,matrix,tint,coverage=1){
+  mesh.geometry.attributes.coverage?.setX(mesh.count,coverage);
   mesh.setMatrixAt(mesh.count,matrix);
   if(tint!==undefined)mesh.setColorAt(mesh.count,color.setHex(tint));
   mesh.count++;
@@ -43,6 +70,7 @@ export function createAirportOperations(root,airport){
  }
  const scale=new THREE.Vector3();
  function prepare(seed,night){
+  distances.clear();
   plan=operationsPlan(airport,seed,night);
   for(const s of plan?.stands??[]){
    s.y=terrainHeight(s.x,s.z,airport.id)+.07;
@@ -71,42 +99,44 @@ export function createAirportOperations(root,airport){
  function drawVehicle(camera,v,night,player=false){
   sphere.center.set(v.x,terrainHeight(v.x,v.z,airport.id)+.07,v.z);
   sphere.radius=v.length+2;
-  const d=camera.position.distanceToSquared(sphere.center);
-  if(d>2400**2||!frustum.intersectsSphere(sphere))return;
+  const distance=camera.position.distanceTo(sphere.center);
+  if(distance>2650||!frustum.intersectsSphere(sphere))return;
+  const {d,mid,far,visible}=vehicleLod(distance,distances.get(v.id));
+  distances.set(v.id,d);
+  if(!visible)return;
   vehicles++;
   if(player)playerVehicles++;
-  const detail=d<420**2,far=d>950**2;
   base.makeRotationY(-v.yaw).setPosition(sphere.center);
   const s={base};
-  if(far){
-   const h=heights[v.kind]??2.6;
-   put(batch('fleet-far',distantVehicle),place(s,0,0,0,0,2.2,h,v.length),
-    v.kind==='fire'?0xf13921:v.kind==='bus'?0x16888c:0xe3e5db);
-  }else{
-   const steering=detail&&v.kind==='tug';
-   put(batch(detail?v.kind:v.kind+'-mid',()=>serviceVehicle(v.kind,v.length,detail,steering)),base);
+  function body(suffix,mask){
+   const steering=!suffix&&v.kind==='tug';
+   const mesh=batch(v.kind+suffix,()=>serviceVehicle(v.kind,v.length,!suffix,suffix==='-far',steering),fleetMaterial);
+   put(mesh,base,undefined,mask);
    if(steering)for(const x of [-1,1]){
     const tangent=Math.tan(v.steer??0),baseLength=v.length*.62;
     const angle=Math.atan2(baseLength*tangent,baseLength-x*tangent);
-    put(batch('tug-wheel',tugWheel),place(s,x,0,v.length*.19,-angle));
+    put(batch('tug-wheel',tugWheel,fleetMaterial),place(s,x,0,v.length*.19,-angle),undefined,mask);
    }
   }
+  if(mid<1)body('',1-mid);
+  if(mid>0&&far<1)body('-mid',mid<1?-mid:1-far);
+  if(far>0)body('-far',far<1?-far:visible);
   if(!v.lights&&!v.beacon)return;
   const bulbs=batch('lights',()=>new THREE.BoxGeometry(1,1,1),lamp);
-  const size=Math.min(2,Math.max(.24,Math.sqrt(d)*.00135));
-  function light(along,y,cross,rgb,k=1){
+  const size=Math.min(2,Math.max(.24,distance*.00135));
+  function light(along,y,cross,rgb,k=1,mask=visible){
    const r=size*k;
-   put(bulbs,place(s,cross,y,along,0,r*1.3,r,r),rgb);
+   put(bulbs,place(s,cross,y,along,0,r*1.3,r,r),rgb,mask);
   }
-  if(v.lights&&!far)for(const side of [-1,1]){
-   light(-.06,.83,side*.81,0xfff9d0);
-   light(v.length,.73,side*.81,v.state==='reverse'?0xffffff:0xff2412);
+  if(v.lights&&far<1)for(const side of [-1,1]){
+   light(-.06,.83,side*.81,0xfff9d0,1,1-far);
+   light(v.length,.73,side*.81,v.state==='reverse'?0xffffff:0xff2412,1,1-far);
   }
   if(v.beacon||night){
    const rgb=v.kind==='fire'?0xff2812:v.kind==='patrol'?0x249cff:0xffa000;
    light(.86,heights[v.kind]??2.68,0,v.beacon?rgb:0x89430b,v.beacon&&night?1.65:1);
   }
-  if(v.work&&night&&!far)light(-.08,1.34,0,0xffcf68);
+  if(v.work&&night&&far<1)light(-.08,1.34,0,0xffcf68,1,1-far);
  }
  function update(state,camera,night){
   const seed=state.operationsSeed??0,next=seed+'/'+night;
@@ -120,17 +150,16 @@ export function createAirportOperations(root,airport){
   playerTow=tow;
   if(tow)drawVehicle(camera,tow,night,true);
   const traffic=state.traffic;
-  if(traffic?.airport===state.airportId&&traffic){
-   for(const crew of responseFleet(plan,traffic.ticks*.1,night))drawVehicle(camera,crew,night);
+  if(traffic?.airport===state.airportId&&traffic||!traffic&&state.ground&&!state.historical){
+   for(const crew of responseFleet(plan,(traffic?.ticks??0)*.1,night))drawVehicle(camera,crew,night);
   }
   for(const s of plan.stands){
    const {plane,jobs,road,tug,queued,vacant}=standTraffic(s,state,night);
    if(tug)drawVehicle(camera,tug,night);
    if(queued)drawAircraft(s,queued);
-   if(vacant)continue;
    if(road)drawVehicle(camera,road,night);
    if(jobs)for(const job of jobs)drawVehicle(camera,job,night);
-   drawAircraft(s,plane,jobs);
+   if(!vacant)drawAircraft(s,plane,jobs);
   }
   function drawAircraft(s,plane,jobs){
    let body=s.airframe;
@@ -156,6 +185,8 @@ export function createAirportOperations(root,airport){
   for(const mesh of batches.values()){
    mesh.visible=mesh.count>0;
    if(!mesh.visible)continue;
+   const coverage=mesh.geometry.attributes.coverage;
+   if(coverage)coverage.needsUpdate=true;
    mesh.instanceMatrix.needsUpdate=true;
    if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
   }
@@ -167,6 +198,6 @@ export function createAirportOperations(root,airport){
  },dispose(){
   group.removeFromParent();
   for(const mesh of batches.values()){mesh.dispose();mesh.geometry.dispose();}
-  solid.dispose();lamp.dispose();windows.dispose();shadow.dispose();batches.clear();
+  solid.dispose();fleetMaterial.dispose();lamp.dispose();windows.dispose();shadow.dispose();batches.clear();
  }};
 }

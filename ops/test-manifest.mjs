@@ -71,6 +71,10 @@ export const testFiles = [
     "domain": "flight"
   },
   {
+    "file": "game/tests/off-field-landing.test.mjs",
+    "domain": "history"
+  },
+  {
     "file": "game/tests/runway-contact.test.mjs",
     "domain": "flight"
   },

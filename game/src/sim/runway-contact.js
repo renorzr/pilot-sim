@@ -1,3 +1,4 @@
+import {strut,wheelImpulse,strutCompression} from './suspension.js';
 import {geometryGroundContact,wheelSupportHeight} from '../aircraft/ground-contact.js';
 import {gearSteering} from '../aircraft/contact-anchors.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
@@ -124,8 +125,8 @@ export function integrateRunwayMotion(s,force,dt,{attitude=false,initializing=fa
   const incoming={vx:s.velocity.x,vy:s.velocity.y,vz:s.velocity.z,pitchRate:s.pitchRate,rollRate:s.rollRate,yawRate:s.yawRate||0};
   const rows=[],groups=new Map();
   for(const g of spec.groups){
-   const axisNormal=Math.max(.001,Math.cos(s.pitch)*Math.cos(s.roll)),old=c.compression[g.id]||0,k=m*G/(spec.groups.length*spec.staticCompression),damp=2*Math.sqrt(k*m/spec.groups.length)*.85,soft=axisNormal*axisNormal/(h*(h*k+damp));
-   groups.set(g.id,{g,k,damp,soft,axisNormal,impulse:0,old});
+   const axisNormal=Math.max(.001,Math.cos(s.pitch)*Math.cos(s.roll)),old=c.compression[g.id]||0;
+   groups.set(g.id,strut(g,spec,m,h,old,axisNormal));
    if(s.gearPosition<.005)continue;
    for(let i=0;i<g.axles.length;i++){
     const q=wheelGeometry(s,g,g.axles[i]),surface=bearingSurface(q.x,q.z,s);if(!surface)continue;
@@ -144,11 +145,7 @@ export function integrateRunwayMotion(s,force,dt,{attitude=false,initializing=fa
   for(let iteration=0;iteration<(bodyRows.length?32:20);iteration++){
    for(const r of rows){
    const group=groups.get(r.g.id),v=s.velocity.y+r.j.pitch*s.pitchRate+r.j.roll*s.rollRate;
-   const bias=(Math.max(r.gap,-r.g.travel*group.axisNormal)+group.old*group.axisNormal*group.damp/(h*group.k+group.damp))/h;
-   // Travel limit becomes a rigid unilateral constraint at bottom-out.
-   const springDelta=-(v+bias+group.soft*group.impulse)/(r.eff+group.soft);
-   const hardDelta=-(v+Math.max(0,r.gap+r.g.travel*group.axisNormal)/h)/r.eff;
-   const next=Math.max(0,r.impulse+Math.max(springDelta,hardDelta)),delta=next-r.impulse;r.impulse=next;group.impulse+=delta;
+   const next=wheelImpulse(r,group,v,h),delta=next-r.impulse;r.impulse=next;group.impulse+=delta;
    s.velocity.y+=delta/m;s.pitchRate+=r.j.pitch*delta/ip;s.rollRate+=r.j.roll*delta/ir;
   }
    for(const r of bodyRows){
@@ -161,7 +158,7 @@ export function integrateRunwayMotion(s,force,dt,{attitude=false,initializing=fa
   if(horizontal>0){s.velocity.x-=bodyDragImpulse/m*s.velocity.x/horizontal;s.velocity.z-=bodyDragImpulse/m*s.velocity.z/horizontal;}
   support=0;c.loads={};
   for(const r of rows){c.loads[r.id]=r.impulse/h;support+=r.impulse/h;if(r.surface.type==='runway'&&r.impulse>m*G*h*.001){wheelTouch=true;}if(wasAirborne&&!firstTouch&&r.surface.type==='runway'&&r.impulse>m*G*h*.001){firstTouch={time:s.time-dt+(step+1)*h,part:(r.g.kind==='main'?'main-':'nose-')+r.id,descent:Math.max(0,-r.velocity),verticalSpeed:Math.min(0,r.velocity),pitch:s.pitch,roll:s.roll,speed:s.speed,position:{x:r.q.x,y:r.surface.height,z:r.q.z},surface:r.surface,impulse:r.impulse};}}
-  for(const [id,g] of groups)c.compression[id]=clamp((g.impulse*g.axisNormal/h+g.damp*g.old/h)/(g.k+g.damp/h),0,g.g.travel);
+  for(const [id,g] of groups)c.compression[id]=strutCompression(g,h);
   for(const axis of ['x','y','z'])s[axis]+=s.velocity[axis]*h;
   if(attitude){s.pitch+=s.pitchRate*h;s.roll+=s.rollRate*h;}
   // Correct only hard bottom-out integration error; ordinary spring compression

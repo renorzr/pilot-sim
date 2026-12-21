@@ -1,6 +1,6 @@
 import {vehicleLengths} from '../airports/airport-operations.js';
 import {aircraftContacts} from '../aircraft/contact-anchors.js';
-import {offset,pushProfile,towVehicle} from './routes.js';
+import {ease,offset,pushProfile,towVehicle} from './routes.js';
 import networks from '../airports/data/operations-network.json' with {type:'json'};
 import {airportBaseId} from '../airports/registry.js';
 import {departureOf} from '../missions/ground.js';
@@ -83,6 +83,13 @@ export function playerTug(s,night){
  const elapsed=parked?profile.end:g.stage==='gate'?0:s.time-g.since;
  const tug=towVehicle(parked?route.handoff:s,aircraftContacts(s).nose[0].z,
   profile.gap(elapsed),s.time,night,'player/tow',route,elapsed);
+ // The stand lead is clear ahead of the hitch. Finish docking before
+ // even the earliest release, including when the preview is skipped.
+ if(g.stage==='gate'){
+  const u=ease((s.time-g.since-4.5)/3.5);
+  Object.assign(tug,offset(tug,0,9*(1-u)));
+  tug.state=u===0?'standby':u<1?'enter':'work';
+ }
  if(parked){tug.state='standby';tug.steer=0;}
  return tug;
 }

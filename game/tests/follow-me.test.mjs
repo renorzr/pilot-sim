@@ -23,11 +23,11 @@ function runUntil(s,done,pilot=groundPilot){
 test('handoff, waiting, priority, resume, restore and skip',()=>{
  const s=createFlight('takeoff',{airportId:'daxing',operationsSeed:12});
  runUntil(s,s=>s.ground.stage==='leaving');
- assert(!s.traffic.guide);
+ assert.equal(s.traffic.guide.state,'hold');
  const skipped=structuredClone(s);
  assert(skipPushback(skipped));
  for(const f of [s,skipped]){
-  runUntil(f,f=>!!f.traffic.guide,()=>({}));
+  runUntil(f,f=>f.ground.standReleased&&!!f.traffic.guide,()=>({}));
   assert.equal(f.ground.stage,'taxi');
   assert(f.radio.fired.taxi&&!f.ground.entryCleared);
   const start=f.traffic.guide.d;
@@ -41,7 +41,7 @@ test('handoff, waiting, priority, resume, restore and skip',()=>{
   saveCheckpoint(f,'taxi');
   const restored=restoreCheckpoint(f);
   stepGuide(f,.1,()=>true);
-  assert(!f.traffic.guide);
+  assert.equal(f.traffic.guide.d,at);
   runUntil(restored,f=>f.traffic.guide.d>at+5);
   assert(skipTaxi(restored));
   assert(!restored.traffic.guide);
@@ -86,7 +86,7 @@ for(const {id} of AIRPORTS)for(const timeOfDay of ['day','night'])for(const inbo
   }
   runUntil(s,f=>f.ground.stage===(inbound?'parking':'holding'),f=>{
    const car=f.traffic?.guide;
-   if(car){
+   if(car&&f.ground.stage===(inbound?'taxi-in':'taxi')){
     assert(inbound?f.ground.runwayVacated:f.ground.standReleased);
     assert.equal(car.kind,'follow');
     const p=offset(car,0,2.5),angle=Math.atan2(p.x-f.x,f.z-p.z)-f.yaw;
@@ -133,7 +133,7 @@ for(const base of AIRPORTS)test('guide clearance '+base.id,()=>{
     checked.add(t);
     const label=airportId+' '+model+' '+(points?.[0].z??'departure');
     assert(t.legs.some(l=>l.turn-l.start>70),label);
-    assert(t.length-t.legs.at(-1).end>=(points?44:9),label);
+    assert(t.length-t.legs.at(-1).turn>=(points?44:9),label);
     for(const leg of t.legs){
      let previous;
      for(let d=leg.start;d<leg.end+1;d++){
@@ -141,7 +141,7 @@ for(const base of AIRPORTS)test('guide clearance '+base.id,()=>{
       for(const r of runwayStrips(airport)){
        const x=p.x-r.a.x,z=p.z-r.a.z,u=x*r.dx+z*r.dz;
        if(u>=-43&&u<=r.length+43&&Math.abs(x*r.dz-z*r.dx)<r.width/2+12)
-        assert.fail(label+' runway '+d);
+        assert(t.crossings.some(c=>c.strip===r.id&&d>=c.from&&d<=c.to&&d<leg.turn),label+' runway '+d);
       }
       if(previous&&Math.cos(previous.yaw-p.yaw)<.86)assert.fail(label+' heading '+d);
       previous=p;
@@ -157,17 +157,17 @@ for(const base of AIRPORTS)test('guide clearance '+base.id,()=>{
  }
 });
 
-test('loss of separation, diversion and airport change release the guide without changing clearance',()=>{
+test('diversion keeps the same guide and airport change releases it',()=>{
  const s=createFlight('takeoff',{airportId:'daxing',operationsSeed:4});
- runUntil(s,f=>!!f.traffic?.guide,()=>({}));
+ runUntil(s,f=>f.ground.standReleased&&!!f.traffic?.guide,()=>({}));
  const {ground,radio}=s;
  const car=s.traffic.guide;
  const close={...s,...offset(car,0,12),traffic:{...s.traffic,guide:{...car}}};
  stepGuide(close,.1,()=>false);
- assert(!close.traffic.guide);
+ assert.equal(close.traffic.guide.id,car.id);
  const diverted={...s,...offset(s,30,0),traffic:{...s.traffic}};
  stepGuide(diverted,.1,()=>false);
- assert(!diverted.traffic.guide);
+ assert.equal(diverted.traffic.guide,car);
  assert.equal(ground.stage,'taxi');
  assert(!ground.entryCleared&&radio.fired.taxi);
  const next=createFlight('takeoff',{airportId:'jfk',operationsSeed:4});
@@ -175,4 +175,76 @@ test('loss of separation, diversion and airport change release the guide without
  advanceFlight(next,{},.04);
  assert.equal(next.traffic.airport,'jfk');
  assert(!next.traffic.guide);
+});
+
+// Synthetic route probes exercise traffic only. They never advance flight
+// physics, award a clearance or report a mission result.
+for(const base of AIRPORTS)test('continuous escort and vacated bay '+base.id,()=>{
+ for(const {id} of runwayOptions(base)){
+  const airportId=airportRunwayId(base,id);
+  if(!departureOf(airportId))continue;
+  const s={airportId,aircraft:{model:'a320'},time:0,velocity:{x:6,z:0},
+   ground:{stage:'taxi',standReleased:true,routeIndex:1},traffic:{}};
+  const track=guideTrack(s);
+  for(const leg of track.legs){
+   const t=s.traffic;
+   let d=leg.start+1,previous;
+   const place=()=>{
+    Object.assign(s,guidePose(track,leg,d));
+    while(track.line[s.ground.routeIndex].d<d)s.ground.routeIndex++;
+   };
+   place();
+   stepGuide(s,.1,()=>false);
+   const car=t.guide;
+   if(!car){
+    assert(leg.turn-leg.start<80,airportId);
+    continue;
+   }
+   stepGuide(s,.1,()=>true);
+   assert.equal(car.state,'hold');
+   assert.equal(t.guide,car);
+   let blocked=0;
+   for(let n=0;t.guide&&n<track.length*3;n++){
+    place();
+    const c=track.crossings.find(c=>c.from>=car.d&&c.from<leg.turn);
+    const obstacle=c&&guidePose(track,leg,c.to+12);
+    previous={...car};
+    stepGuide(s,.1,p=>obstacle&&blocked<10&&Math.hypot(p.x-obstacle.x,p.z-obstacle.z)<3);
+    if(c&&car.state==='hold'&&car.d>=c.from-7){
+     blocked++;
+     assert(car.d<c.from&&!car.reservation);
+    }else d=Math.min(d+.6,car.d-35);
+    assert(Math.hypot(car.x-previous.x,car.z-previous.z)<3,airportId+' jump '+car.d);
+    if(t.guide)assert.equal(car,t.guide);
+    if(track.crossings.some(c=>car.d>=c.from&&car.d<=c.to&&car.d<leg.turn))
+     assert(car.reservation&&car.speed>0,airportId);
+    s.time+=.1;
+   }
+   if(track.crossings.some(c=>c.from>=leg.start&&c.to<leg.turn))assert(blocked>=10,airportId);
+   assert(!t.guide,airportId);
+   const parked=t.parkedGuides.at(-1);
+   assert.equal(parked.id,car.id);
+   assert(!parked.reservation&&!parked.lights&&!parked.beacon);
+   assert.equal(parked.d,leg.end);
+  }
+ }
+});
+
+test('17R crosses the secondary strip, but an entry or a run along its axis grants nothing',()=>{
+ const airportId='daxing@17R';
+ const s={airportId,aircraft:{model:'a320'},ground:{stage:'taxi',standReleased:true}};
+ const t=guideTrack(s);
+ assert.equal(t.legs.length,1);
+ assert.equal(t.crossings.length,1);
+ const c=t.crossings[0];
+ assert.equal(c.strip,'17L/35R');
+ assert(c.from>t.legs[0].start&&c.to+24<t.legs[0].turn);
+ const strip=runwayStrips(airportOf(s)).find(r=>r.id===c.strip);
+ const axis={...strip.a,yaw:Math.atan2(strip.dx,-strip.dz)};
+ const left=offset(axis,-150,-600),middle=offset(axis,0,-600);
+ const far=offset(axis,0,-950),right=offset(axis,150,-950);
+ for(const points of [[left,middle],[left,middle,far,right],[left,middle,left]]){
+  s.ground={arrival:true,points};
+  assert(!guideTrack(s).crossings.some(q=>q.strip===strip.id));
+ }
 });

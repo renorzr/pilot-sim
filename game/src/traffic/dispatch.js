@@ -177,6 +177,21 @@ function occupied(s,context,p,night){
  return false;
 }
 
+// A parked escort must not hold an AI taxi route indefinitely while
+// the player is still at the gate. Include the forward dispatch probe.
+function stagingClear(context,p){
+ for(const stand of context.stands){
+  if(!stand.outbound)continue;
+  for(const track of [stand.outbound,stand.inbound]){
+   const line=track.line;
+   for(let i=1;i<line.length;i++){
+    if(touches(p,line[i-1],line[i],42))return false;
+   }
+  }
+ }
+ return true;
+}
+
 export function advanceTraffic(s,dt){
  const id=airportBaseId(s);
  if(!links.has(id)||s.historical){delete s.traffic;return;}
@@ -191,6 +206,7 @@ export function advanceTraffic(s,dt){
  }
  const active=guiding(s);
  if(!active){delete t.guide;delete t.withdrawn;}
+ if(s.ground?.skipped||!s.ground||s.airborne)delete t.parkedGuides;
  t.last=s.time;
  t.elapsed+=dt;
  while(t.elapsed+1e-9>=tick){
@@ -199,17 +215,20 @@ export function advanceTraffic(s,dt){
   reservation(s,context);
   const target={x:s.x+4*s.velocity.x,z:s.z+4*s.velocity.z};
   const near=p=>!s.airborne&&touches(p,s,target,p.r+context.radius+6)||
-   t.guide&&touches(p,t.guide,offset(t.guide,0,-12),p.r+7);
+   t.guide&&(touches(p,t.guide,offset(t.guide,0,-12),p.r+7)||
+    t.guide.reservation?.path.some(q=>touches(p,q,q,p.r+7)))||
+   t.parkedGuides?.some(q=>touches(p,q,q,p.r+7));
   for(const block of context.blocks){
    const b=t.blocks[block.stand.id];
    // Deny new grants on reservation. A vehicle already on a validated
    // crossing clears its tail unless a real deviation threatens the block.
    const travelling=['outbound','inbound','exit'].includes(b.action);
    const blocked=travelling?taxiBlocked(block.stand,b,near):(block.reserved&&b.owner!=='vehicle')||
-    (!s.airborne&&touches(block.stand,s,target,300)&&block.samples.some(near));
+    ((!s.airborne&&touches(block.stand,s,target,300)||
+     t.guide&&touches(block.stand,t.guide,t.guide,300))&&block.samples.some(near));
    stepBlock(block,b,blocked,time,time-tick-(t.delays[block.stand.id]??0));
   }
-  if(active)stepGuide(s,tick,p=>occupied(s,context,p,night));
+  if(active)stepGuide(s,tick,p=>occupied(s,context,p,night),p=>stagingClear(context,p));
   for(const stand of context.stands){
    const b=t.blocks[stand.id];
    const closing=stand.outbound&&!b?.queued&&time>=b?.nextPlane||b?.wait==='player'||(!s.airborne&&touches(stand,s,target,65+context.radius));

@@ -3,7 +3,7 @@ import assert from'node:assert/strict';
 import * as THREE from'three';
 import{AIRPORTS}from'../src/airports/registry.js';
 import{createFlight}from'../src/flight.js';
-import{createViewState,orbitView,zoomView}from'../src/views/view-state.js';
+import{createViewState,orbitView,zoomView,setViewMode}from'../src/views/view-state.js';
 import{FlightCameraRig}from'../src/views/camera-rig.js';
 import{activeView,createAirportPresentation,advanceAirportPresentation,finishAirportPresentation,airportPresentationActive,AIRPORT_PRESENTATION_SECONDS}from'../src/views/airport-presentation.js';
 test('all real-airport landing practices get a presentation without mutating flight/configuration/checkpoint state',()=>{
@@ -23,7 +23,7 @@ test('both view modes use the same airport camera while flight time is held, the
 test('departure opens overhead and keeps a free apron orbit through pushback',()=>{
  for(const airport of AIRPORTS){
   const s=createFlight('takeoff',{airportId:airport.id});
-  const view=createViewState('cockpit'),selected={...view};
+  const view=createViewState('cockpit');
   const camera=new THREE.PerspectiveCamera(42,16/9,.7,30000);
   const rig=new FlightCameraRig(camera,{heightAt:()=>0});
   const render=()=>rig.update(s,activeView(s,view),.02,{cinematic:airportPresentationActive(s,null),airport});
@@ -50,9 +50,16 @@ test('departure opens overhead and keeps a free apron orbit through pushback',()
   camera.updateMatrixWorld();
   const nose=new THREE.Vector3(s.x+22*Math.sin(s.yaw),s.y,s.z-22*Math.cos(s.yaw)).project(camera);
   assert(Math.abs(nose.x)<1&&Math.abs(nose.y)<1&&nose.z<1,airport.id);
+  const last=camera.position.clone();
   s.ground.stage='taxi';
   render();
+  assert.equal(rig.stats().mode,'exterior');
+  assert.deepEqual(view,orbit);
+  assert(camera.position.distanceTo(last)<5);
+  assert(orbitView(activeView(s,view),20,5));
+  assert.notEqual(view.azimuth,orbit.azimuth);
+  assert(setViewMode(view,'cockpit'));
+  render();
   assert.equal(rig.stats().mode,'cockpit');
-  assert.deepEqual(view,selected);
  }
 });

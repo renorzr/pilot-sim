@@ -281,7 +281,7 @@ test('one FOLLOW ME board and pulsing amber bar persist across vehicle LOD and c
  const scene=new THREE.Scene(),layer=createAirportOperations(scene,a);
  const camera=new THREE.PerspectiveCamera(36,2.6,.7,7000);
  const colors=new Set();
- while(!s.traffic?.guide&&s.time<100)advanceFlight(s,{},.04);
+ while((!s.ground.standReleased||!s.traffic?.guide)&&s.time<100)advanceFlight(s,{},.04);
  const v=s.traffic.guide;
  assert(v);
  for(const d of [50,420,600,950,1200,50]){

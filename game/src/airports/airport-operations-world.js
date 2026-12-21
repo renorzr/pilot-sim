@@ -122,7 +122,7 @@ export function createAirportOperations(root,airport){
   if(mid<1)body('',1-mid);
   if(mid>0&&far<1)body('-mid',mid<1?-mid:1-far);
   if(far>0)body('-far',far<1?-far:visible);
-  if(v.kind==='follow'){
+  if(v.kind==='follow'&&v.state!=='standby'){
    put(batch('follow-panel',followPanel,lamp),base,0xffed59,visible*v.coverage);
    put(batch('follow-bar',()=>new THREE.BoxGeometry(1.36,.25,.39),lamp),
     place(s,0,3.41,v.length-.14),v.beacon?0xffb800:0xa55100,visible*v.coverage);
@@ -158,6 +158,8 @@ export function createAirportOperations(root,airport){
   const traffic=state.traffic;
   if(traffic?.guide&&traffic.airport===state.airportId&&guiding(state))
    drawVehicle(camera,traffic.guide,night,true);
+  if(traffic?.parkedGuides&&traffic.airport===state.airportId&&!state.ground?.skipped)
+   for(const parked of traffic.parkedGuides)drawVehicle(camera,parked,night);
   if(traffic?.airport===state.airportId&&traffic||!traffic&&state.ground&&!state.historical){
    for(const crew of responseFleet(plan,(traffic?.ticks??0)*.1,night))drawVehicle(camera,crew,night);
   }

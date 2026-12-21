@@ -70,6 +70,7 @@ export function canSkipTaxiIn(s){return taxiInActive(s)&&s.ground.stage==='taxi-
 function park(s){
  delete s.traffic?.guide;
  delete s.traffic?.withdrawn;
+ if(s.ground.skipped)delete s.traffic?.parkedGuides;
  const g=s.ground;g.stage='parking';g.since=s.time;s.phase='parking';s.throttle=0;s.reverse=false;s.brake=true;s.velocity.x=s.velocity.z=0;centerControls(s);
  s.engines.forEach(e=>{if(e.status==='running')e.status='off';});
  clearRadioEvents(s,'arrival-taxi');clearRadioEvents(s,'ground-speed');queueRadio(s,'parked');

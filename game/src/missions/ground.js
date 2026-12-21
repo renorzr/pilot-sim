@@ -52,6 +52,7 @@ export function skipTaxi(s){
  const g=s.ground;if(!g||g.stage!=='taxi'||s.airborne||s.result)return false;
  delete s.traffic?.guide;
  delete s.traffic?.withdrawn;
+ delete s.traffic?.parkedGuides;
  g.remainingAtSkip=remainingTaxiDistance(s);g.skipped=true;transition(s,'skip');stop(s);clearRadioEvents(s,'taxi');return true;
 }
 function positionAt(s,p){

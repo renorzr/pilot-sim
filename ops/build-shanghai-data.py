@@ -7,6 +7,7 @@ import osmium
 from qa_sources import batch_path, pinned_map
 from shapely.geometry import Polygon,Point
 from shanghai_departure import pudong_entry
+from shanghai_terminals import terminal_relations, hongqiao_bridges
 ROOT=pathlib.Path(__file__).resolve().parents[1];CACHE=batch_path('shanghai')
 spec=importlib.util.spec_from_file_location('geo',ROOT/'ops/fetch-jfk-data.py');geo=importlib.util.module_from_spec(spec);spec.loader.exec_module(geo)
 PBF=pinned_map('shanghai-261201.osm.pbf', CACHE);sha=hashlib.file_digest(PBF.open('rb'),'sha256').hexdigest();bounds=[30.55,120.8,31.9,122.55];geo.DEM_BOUNDS=bounds
@@ -73,6 +74,9 @@ for ident,airport_id,rwy,box in [('ZSPD','pudong','17R',[31.08,121.75,31.22,121.
  path.with_name(airport_id+'-departure.json').write_text(json.dumps(d,ensure_ascii=False,indent=2)+'\n');print('READY',airport_id,len(near),d['stand']['ref'],d['taxiDistanceM'],flush=True)
 # Both airports are visible in the same world; operational grading stays local.
 paths=[ROOT/f'game/src/airports/data/{name}.json'for name in ['pudong','hongqiao']];packs=[json.loads(p.read_text())for p in paths];shared=list({f['id']:f for p in packs for f in p['osm']['features']}.values());runways=[r for p in packs for r in p['runways']]
+# Append to the shared world after deriving routes so cached ways and lead-ins stay unchanged.
+shared.extend(terminal_relations(PBF))
+shared.extend(list(hongqiao_bridges(shared)))
 for path,p in zip(paths,packs):p['sceneRunways']=runways;p['osm']['features']=shared;path.write_text(json.dumps(p,ensure_ascii=False,separators=(',',':'))+'\n')
 
 path=paths[1];p=json.loads(path.read_text());p.pop('dem',None);p.pop('sceneRunways',None);p['regionalSource']='pudong';p['osm']['features']=[f for f in p['osm']['features']if f['tags'].get('aeroway')or f['tags'].get('building')or f['tags'].get('highway')];path.write_text(json.dumps(p,ensure_ascii=False,separators=(',',':'))+'\n')

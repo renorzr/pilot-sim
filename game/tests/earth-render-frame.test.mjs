@@ -135,3 +135,27 @@ test('opaque districts use multisample coverage without screen-space discard noi
   }
  }
 });
+
+test('shared Shanghai city fade keeps the 410 frontage and both terminals opaque',async()=>{
+ const {regionTerrain}=await import('../src/terrain/region-terrain.js');
+ const airport=airportOf('pudong');
+ const {cityFadeStart,extent}=airport.region;
+ for(const id of ['way/633747369','way/93184730','relation/21913345']){
+  for(const point of airport.data.osm.features.find(f=>f.id===id).geometry){
+   const {x,z}=airport.project(...point);
+   assert(Math.hypot(x,z)<extent*cityFadeStart,id);
+  }
+ }
+ assert(cityFadeStart<1);
+ for(const id of ['pudong','hongqiao','jfk']){
+  const renderer={getContextAttributes:()=>({antialias:true}),renderBufferDirect(){}};
+  installEarthFrame(renderer,new THREE.PerspectiveCamera(),0,regionTerrain(id));
+  const material=new THREE.MeshStandardMaterial();
+  material.userData.earthDistrict='buildings';
+  const shader={...THREE.ShaderLib.standard,uniforms:{}};
+  renderer.renderBufferDirect(null,null,null,material);
+  material.onBeforeCompile(shader,renderer);
+  assert.equal(shader.uniforms.cityFadeStart.value,id==='jfk'?.62:cityFadeStart);
+  assert.match(shader.vertexShader,/smoothstep\(cityFadeStart,1\.,length\(uv\)\)/);
+ }
+});

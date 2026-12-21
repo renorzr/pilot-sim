@@ -47,6 +47,38 @@ camera/aircraft LOD and persistent cache; regional data follows aircraft positio
 Terminal facade bands, roof lights and construction heights are original visual
 estimates based on OSM outlines, not manufacturer CAD or surveyed geometry. The same terminal/roof-light descriptors drive rendering and collision queries; city footprint exclusions do not make terminals pass-through scenery.
 
+### Hongqiao terminal coverage
+
+The pinned 2026-12-01 extract represents T2 as relation/21913345 v1, with
+untagged outer ways 70364442 v21 and 1576050063 v1. The assembled polygon
+has 89 coordinates including closure and no holes. T1 is way/93184730.
+`ops/shanghai_terminals.py` assembles terminal areas from the original PBF
+independently of the way cache. Both packs append these records after route
+generation. Pudong way/39023151 is a separate Terminal 2.
+
+No jet bridge axes are tagged in this extract. The 44 T2 and 13 T1 static
+retracted bridges are estimates. Each derived axis records its source terminal
+and gate node. Apron gate nodes give the direction from the nearest wall,
+with a six metre setback along the nearer edge at corners. For gate nodes
+on the wall the nearest parking node supplies the direction. Estimated lengths
+are capped at 20 m and 18 m respectively. The cab, tunnel, support and rotunda
+use the same oriented boxes for visible surfaces and obstacle queries.
+
+Stand 410 looks west at a separate long apron building (way/633747369).
+Its untagged height uses a 14 m industrial estimate in place of the random
+63 m residential block. Shanghai's 60 km source radius is centred at Pudong.
+Starting the district fade at 82% (49.2 km) keeps the Hongqiao field, about
+44 km from the origin, fully opaque under multisample coverage. The 18–30 km
+camera distance fade still applies. Regional model revision 3 retires old
+generic terminal extrusions while preserving the decoded source arrays.
+
+For WebGL review, `terminalRun(name, timeOfDay, count)` in the fixed-camera
+entry returns frames with camera and aircraft metadata. Use `stand-cockpit`,
+`stand-exterior` and the same suffixes for `taxi` and `landing`. The latter
+two advance the normal simulation using the test pilot. The Hongqiao
+`from410`, `t2` and `t1` cameras supplement these with architectural views.
+The aircraft starts at the default stand for these fixed views.
+
 Four Lujiazui landmarks have original recognition meshes in
 `shanghai-landmarks.js` and `shanghai-landmark-world.js`: Oriental Pearl's spheres,
 tripod and aerial; Shanghai Tower's tapered, 120-degree rotating rounded triangle;

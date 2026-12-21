@@ -17,7 +17,7 @@ export function updateStick(s,input,dt){
  s.controls.rudder+=(clamp((input.rudder||0)+s.controls.rudderTrim,-1,1)-s.controls.rudder)*smooth(dt,.1);
  if(Math.abs(s.controls.rudder)<.001)s.controls.rudder=0;
 }
-function rateServo(s,dt,c){
+function rateServo(s,dt,c,offField){
  // Simplified fly-by-wire rate servos retained for keyboard playability.
  // These change attitude only: all translation is integrated from forces.
  const integrity=1-(s.flightEnvelope?.damage.structure??0)*.55;
@@ -28,7 +28,7 @@ function rateServo(s,dt,c){
  let command=s.autoPilot?clamp((s.guidance.roll-s.roll)*c.apRollGain,-c.rollCommandRate,c.rollCommandRate):s.stickRoll*c.rollCommandRate;
  if(!s.autoPilot&&!s.stickRoll&&Math.abs(s.roll)>c.bankReturnThreshold)command=-Math.sign(s.roll)*c.bankReturnRate;
  command=command*integrity*(s.systems.rollEffectiveness??1)+(s.systems.rollBias??0)+(s.systems.rollBuffetRate??0);s.controls.rollCommand=command;
- const ground=usesGroundAttitude(s);
+ const ground=offField||usesGroundAttitude(s);
  if(ground){
   // Finite elevator torque; wheel reactions oppose the demanded rate.
   // Load feed-forward saturates above small inputs so a partial rate demand
@@ -54,4 +54,4 @@ function rateServo(s,dt,c){
 }
 
 const controlLaws=Object.freeze({[AIRCRAFT_ADAPTERS.controls.rateServo]:rateServo});
-export function stepAttitude(s,dt,d=aircraftDefinition(s)){const c=d.controls;return controlLaws[c.law](s,dt,c);}
+export function stepAttitude(s,dt,d=aircraftDefinition(s),offField=false){const c=d.controls;return controlLaws[c.law](s,dt,c,offField);}

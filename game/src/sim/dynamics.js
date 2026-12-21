@@ -1,3 +1,4 @@
+import {integrateOffField} from '../history/off-field-landing.js';
 import {integrateWheelBrakes} from './ground-brakes.js';
 import {geometryGroundContact,wheelSupportHeight,wheelSupportVelocity} from '../aircraft/ground-contact.js';
 import {integrateRunwayMotion,usesGroundAttitude} from './runway-contact.js';
@@ -5,7 +6,7 @@ import {aircraftDefinition} from '../aircraft/registry.js';
 import {G,RUNWAY,clamp,smooth,massOf} from './constants.js';
 import {refreshAirData} from './aerodynamics.js';
 
-export function stepDynamics(s,dt){
+export function stepDynamics(s,dt,field){
  const geometric=geometryGroundContact(s),d=aircraftDefinition(s),a=refreshAirData(s),m=massOf(s),cp=Math.cos(s.pitch),sp=Math.sin(s.pitch);
  const heading={x:Math.sin(s.yaw),z:-Math.cos(s.yaw)},right={x:Math.cos(s.yaw),z:Math.sin(s.yaw)};
  const thrust=s.totalThrustN;
@@ -25,8 +26,8 @@ export function stepDynamics(s,dt){
  const yawAccel=(engineMoment+rudder*rudderGain)/d.airframe.yawInertia;
  if(s.airborne){
   s.yawRate+=((turnRate-s.yawRate)*2-a.beta*1.4+yawAccel)*dt;
-  s.yaw+=s.yawRate*dt;
-  if(geometric)for(const axis of ['x','y','z'])s.velocity[axis]+=force[axis]/m*dt;
+  if(!field)s.yaw+=s.yawRate*dt;
+  if(geometric&&!field)for(const axis of ['x','y','z'])s.velocity[axis]+=force[axis]/m*dt;
  }else{
   const mu=s.weather.runwayFriction;
   const steer=clamp(s.stickRoll+s.controls.rudder,-1,1),ground=a.groundSpeed;
@@ -34,14 +35,14 @@ export function stepDynamics(s,dt){
   const desired=taxi?clamp(ground/12*Math.tan(steer*.65),-.35,.35):steer*.13*clamp(ground/35,0,1);
   if(taxi)s.ground.steering=steer;
   s.yawRate+=(desired-s.yawRate)*smooth(dt,.15)+(s.cx780?yawAccel*clamp(ground/30,0,1)*.34:yawAccel)*dt;
-  s.yaw+=s.yawRate*dt;
+  if(!field)s.yaw+=s.yawRate*dt;
   s.spoilersDeployed=s.landed&&!s.goAround&&s.spoilersArmed&&(s.cx780?s.engines.every(e=>(e.lever??s.throttle)<.025)||s.reverse:s.throttle<.025||s.reverse);
   s.autoBrakeActive=!s.systems.autoBrakeUnavailable&&s.landed&&s.spoilersDeployed&&s.autoBrake!=='OFF'&&!s.brake;
   if(s.cx780){
    integrateWheelBrakes(s,dt,{force,lift,heading,right,mu});
    s.velocity.x+=force.x/m*dt;s.velocity.z+=force.z/m*dt;s.velocity.y=0;
    if(s.goAround&&s.pitch>.05&&force.y>m*G*.01){s.airborne=true;s.landed=false;s.noseWheelDown=false;s.velocity.y=wheelSupportVelocity(s)+force.y/m*dt;}
-  }else{
+  }else if(!field){
   const brake=(s.ground?.stage==='tow-stop'?1.6:s.brake?6:s.autoBrakeActive?(s.autoBrake==='MED'?3:1.8):0)*(s.systems.brakeEffectiveness??1)*(1-(s.flightEnvelope?.damage.gear??0)*.65);
   const normal=geometric?Math.max(.15*m*G,m*G-Math.max(0,lift)):s.runwayContact?.supportN??Math.max(0,m*G-Math.max(0,lift));
   const resistance=Math.min((brake+.25+ground*.006)*m,mu*normal,geometric?Infinity:ground*m/dt);
@@ -66,7 +67,8 @@ export function stepDynamics(s,dt){
   }
   }
  }
- if(geometric){
+ if(field)integrateOffField(s,force,dt,field);
+ else if(geometric){
   if(!s.airborne)s.y=wheelSupportHeight(s);
   s.x+=s.velocity.x*dt;s.y+=s.velocity.y*dt;s.z+=s.velocity.z*dt;
  }else if(usesGroundAttitude(s))integrateRunwayMotion(s,force,dt,{attitude:true});

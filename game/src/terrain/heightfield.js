@@ -18,6 +18,7 @@ export function terrainConfig(value){
 export const coastline=z=>-650+Math.sin(z/1050)*130+Math.sin(z/290)*30;
 export function vertexHeight(x,z,airport){
  const info=airportOf(airport),source=terrainSource(info);
+ if(info.scenery.heightAt)return info.scenery.heightAt(x,z);
  if(info!==source){
   const p=sourcePoint(info,source,x,z);
   return vertexHeight(p.x,p.z,source)+source.elevationM-info.elevationM;
@@ -82,7 +83,9 @@ function realAirportHeight(x,z,airport){
 export function terrainHeight(x,z,airport){
  if(navigationAnchor(airport))return flightSurface(terrainGeo(airport,x,z),airport).msl-airportOf(airport).elevationM;
  if(airportOf(airport).oceanic)return -1;
- const info=airportOf(airport);if(info.terrainFrameId){const source=terrainSource(info),q=sourcePoint(info,source,x,z);return realAirportHeight(q.x,q.z,source.id)+source.elevationM-info.elevationM;}
+ const info=airportOf(airport);
+ if(info.scenery.heightAt)return info.scenery.heightAt(x,z);
+ if(info.terrainFrameId){const source=terrainSource(info),q=sourcePoint(info,source,x,z);return realAirportHeight(q.x,q.z,source.id)+source.elevationM-info.elevationM;}
  if(isRealAirport(airport))return realAirportHeight(x,z,airport);
  if(Math.abs(x)>8000||Math.abs(z)>25000)return vertexHeight(x,z);
  const gx=clamp((x+8000)/100,0,TERRAIN.columns-1e-9),gz=clamp((z+25000)/(TERRAIN.depth/TERRAIN.rows),0,TERRAIN.rows-1e-9);
@@ -141,6 +144,8 @@ export function outerSurface(x,z,airport){
 }
 export function waterAt(x,z,airport,height){
  if(navigationAnchor(airport))return flightSurface(terrainGeo(airport,x,z),airport).water;
+ const water=airportOf(airport).scenery.waterAt;
+ if(water)return water(x,z);
  const region=regionTerrain(airport),sample=outerSurface(x,z,airport);
  if(sample)return sample.water;
  if(region?.grid.source.mountainous){

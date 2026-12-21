@@ -8,6 +8,7 @@ import {historicalObstacleCandidates} from '../history/obstacles.js';
 import {kansaiApproachLights,buildKansaiApproachLights} from './kansai-approach-lights.js';
 
 export const staticProviders={
+ recordedSolids:base=>base.scenery.solids,
  urbanBlocks:base=>cityLayout(base).all,
  aerodromeBuildings:shuangliuBuildings,
 };

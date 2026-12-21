@@ -747,3 +747,10 @@ Regional and global triangles share the boundary positions, colours and
 central-difference normals. Flight probes follow the live navigation anchor.
 Use `node --test --test-concurrency=1 game/tests/{global-terrain,region-terrain}.test.mjs`
 to verify data, frame changes, contact, coverage and seams.
+
+## 茹科夫斯基 · 乌拉尔航空 178
+
+[2019 年调查资料、坐标、高程和估算范围](ops/assets/airports/zhukovsky/README.md)。
+历史专用布局 `uubw/2019-v1` 采用随 Git 保存的小型 JSON 和程序化网格，
+由独立清单校验，不依赖在线地图或城市资源包。运行
+`node --test game/tests/ural178-scenery.test.mjs` 核对布局、回放及普通目录隔离。

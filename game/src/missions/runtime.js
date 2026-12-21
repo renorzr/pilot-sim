@@ -11,6 +11,7 @@ import {runwayHeading} from '../airports/registry.js';
 export function initializeLevel(s,level,options={}){
  s.levelId=level.id;
  s.mission={kind:level.kind,triggered:false,triggerTime:null,acknowledged:false,responseTime:null,clear:false,avoided:false,stableSeconds:0,practice:false,events:[],initialHeading:0,maxHeadingError:0,minSpeed:999,alert:null};
+ if(level.stage==='history'&&level.kind==='off-field'&&level.offField)s.mission.layoutId=level.offField.id;
  if(level.startZ){
   s.z=level.startZ;s.y=aircraftDefinition(s).airframe.referenceHeight+15.24+Math.tan(3*RAD)*s.z;s.previousRA=(s.y-aircraftDefinition(s).airframe.referenceHeight)*FT;
   s.checkpointLabel='关卡起点';

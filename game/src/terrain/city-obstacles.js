@@ -79,7 +79,11 @@ function probes(p,historical=false,source=p){
 }
 export function sweptCityContact(previous,current){
  if(!supportsCity(current))return null;
- const historical=!!airportOf(current).scenery?.eventContacts,from=probes(previous,historical,current),to=probes(current,historical),margin=aircraftDefinition(current).geometry.cityEnvelope.margin,near=candidates(previous,current,margin,margin,airportIdOf(current),current.time);let first=null;
+ const margin=aircraftDefinition(current).geometry.cityEnvelope.margin;
+ return sweptObstacleContact(previous,current,candidates(previous,current,margin,margin,airportIdOf(current),current.time),!!airportOf(current).scenery?.eventContacts);
+}
+export function sweptObstacleContact(previous,current,near,historical=false){
+ const from=probes(previous,historical,current),to=probes(current,historical);let first=null;
  for(const o of near)for(let i=0;i<from.length;i++){const t=intersect(from[i],to[i],o,from[i].margin,from[i].margin);if(t!==null&&(!first||t<first.t))first={t,o};}
  if(!first)return null;const p={};for(const key of['x','y','z','pitch','roll'])p[key]=previous[key]+(current[key]-previous[key])*first.t;
  p.yaw=previous.yaw+Math.atan2(Math.sin(current.yaw-previous.yaw),Math.cos(current.yaw-previous.yaw))*first.t;

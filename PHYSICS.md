@@ -151,6 +151,49 @@ strength is sampled by both the physics and task controller. Gust/shear/
 friction remain extensible; there is no general weather editor. The photographic cockpit frame and mounted instruments share a small visual
 head-motion transform; the flight state remains separate from that transform.
 
+## Historical off-field contact
+
+A historical mission can select `kind: 'off-field'` and provide an
+`offField` layout with `levelId`, `airportId`, a versioned `id` and a `strip`.
+The live mission and any recorded airport layout must match this identity.
+The flight loop checks the near-ground envelope and swept region before
+passing the layout to dynamics. Runway pavement and US1549 keep their own
+handlers. No ordinary airport opts in.
+
+`history/off-field-surface.js` accepts a local metre profile through
+`landingStrip`. Increasing X stations carry Y heights at Z zero. The optional
+grade is dY/dZ. Each face exposes its four corners for a matching mesh.
+For irregular surveyed boundaries a scene may instead supply a strip with
+`id`, `material` (farmland or grass), `ceiling` (maximum local Y) and three
+synchronous queries in the same frame.
+
+- `sample(x,z)` returns height and upward unit normal, or null outside.
+- `interval(a,b)` returns the first connected in-region segment as
+  `{enter,exit}` fractions from zero to one, or null.
+- `sweep(a,b)` returns the earliest probe hit as `{fraction,gap,normal}`
+  or null. Gap is signed distance from a to the hit plane along its unit normal.
+
+The accepted city index remains active. Layouts may add obstacle boxes in
+the city format or return `{fraction,obstacleId}` or null from
+`sweepObstacles(previous,current)`. A layout's `hazards` are labelled
+rectangles or custom intervals. After contact, crossing a ditch, water
+boundary or strip edge with the aircraft reference point ends the slide.
+Water here is an excursion hazard, independent of Hudson flotation.
+
+`history/off-field-landing.js` uses the runway strut model and aircraft
+body probes at up to 1/240 s per substep. Rolling, brake, lateral grip,
+sliding friction and wear coefficients are gameplay estimates. An optional
+strip `coefficients` object supplies all five as `rolling, brake, grip,
+slide, wear`. Normal impact energy above the tolerance contributes damage
+once per peak. Sliding adds distance and load dependent wear. Success
+requires 1.5 s of support below 0.25 m/s and 0.03 rad/s without critical
+damage. The optional `offField` recording channel preserves contact and
+outcome across seeks and attempts.
+
+The synthetic layouts in `game/tests/helpers/off-field-layouts.mjs` exercise
+the Ural 178 identity (`history-ural178`, `uubw/2019-v1`) and a test-only
+TACA 110 levee. Neither supplies production scenery or surveyed boundaries.
+
 ## Runway contact
 
 `sim/runway-contact.js` integrates near-ground motion in substeps no longer than

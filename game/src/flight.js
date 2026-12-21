@@ -41,6 +41,7 @@ import {createWeather,setWeather} from './sim/weather.js';
 import {refreshAirData,setMotion,trimAlpha,liftIntegrity} from './sim/aerodynamics.js';
 import {createEngines,stepEngines} from './sim/engines.js';
 import {createControls,centerControls,updateStick,stepAttitude} from './sim/controls.js';
+import {activeOffField} from './history/off-field-surface.js';
 import {stepDynamics} from './sim/dynamics.js';
 import {observeIls,resetIls} from './sim/ils.js';
 import {archiveApproach} from './missions/arrival.js';
@@ -407,7 +408,13 @@ function advanceFlightStep(s,input,dt,options,dispatch){
   s.thrustMode=s.systems.thrustLocked?'THR LK':s.autoThrustActive?(s.throttle<.71?'SPEED LMT':'SPEED'):detent==='TOGA'?'MAN TOGA':detent==='FLX'?'MAN FLX':detent==='IDLE'?'IDLE':'MAN THR';
   const previous={x:s.x,y:s.y,z:s.z,pitch:s.pitch,roll:s.roll,yaw:s.yaw};
   if(groundActive(s)){s.stickPitch=0;s.spoilersArmed=false;s.autoBrake='OFF';}
-  stepAttitude(s,dt);stepDynamics(s,dt);observeContinuousMotion(s,previous);
+  const layout=s.mission?.kind==='off-field'?getLevel(s.levelId)?.offField:null;
+  const field=activeOffField(s,layout,dt);
+  stepAttitude(s,dt,undefined,field);stepDynamics(s,dt,field?layout:null);observeContinuousMotion(s,previous);
+  if(field){
+    updateVisualReferences(s);updateRadio(s);
+    return;
+  }
   if(s.ground&&!s.airborne&&!s.ground.skipped){
     // Snapshot only this physical step. Never sweep across a presentation
     // cut, checkpoint restore, or a dispatcher/airport replacement.

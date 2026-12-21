@@ -1,3 +1,5 @@
+import {atTowEntry,beginDock,stepTow} from '../traffic/arrival-tow.js';
+import {refreshAirData} from '../sim/aerodynamics.js';
 import {arrivalGeometry} from './arrival-geometry.js';
 import {aircraftContacts} from '../aircraft/contact-anchors.js';
 
@@ -67,26 +69,61 @@ export function initializeTaxiIn(s,score){
 }
 const inLandingRunway=s=>{const r=runwayOf(s);return Math.abs(s.x)<r.width/2+25&&s.z<=5&&s.z>=-r.length;};
 export function canSkipTaxiIn(s){return taxiInActive(s)&&s.ground.stage==='taxi-in'&&s.ground.runwayVacated&&!inLandingRunway(s)&&!s.result;}
+export function canSkipTow(s){
+ return taxiInActive(s)&&!s.result&&s.ground.stage.startsWith('tow-');
+}
 function park(s){
+ const g=s.ground;
+ if(s.result||['parking','parked'].includes(g.stage)||distance(s,g.stop)>.01||
+    Math.abs(wrap(s.yaw-g.stop.yaw))>.001||Math.hypot(s.velocity.x,s.velocity.z)>.001)return false;
+ delete g.tow;
+ g.routeIndex=g.points.length-1;
+ g.steering=s.yawRate=0;
  delete s.traffic?.guide;
  delete s.traffic?.withdrawn;
- if(s.ground.skipped)delete s.traffic?.parkedGuides;
- const g=s.ground;g.stage='parking';g.since=s.time;s.phase='parking';s.throttle=0;s.reverse=false;s.brake=true;s.velocity.x=s.velocity.z=0;centerControls(s);
+ delete s.traffic?.parkedGuides;
+ g.stage='parking';g.since=s.time;s.phase='parking';s.throttle=0;s.reverse=false;s.brake=true;s.velocity.x=s.velocity.z=0;centerControls(s);
  s.engines.forEach(e=>{if(e.status==='running')e.status='off';});
  clearRadioEvents(s,'arrival-taxi');clearRadioEvents(s,'ground-speed');queueRadio(s,'parked');
+ return true;
+}
+function cutToStand(s){
+ const {stop}=s.ground;
+ Object.assign(s,{x:stop.x,z:stop.z,yaw:stop.yaw,pitch:0,roll:0,yawRate:0});
+ s.velocity={x:0,y:0,z:0};
+ initializeRunwayContact(s);refreshAirData(s);
+ return park(s);
+}
+export function skipTow(s){
+ if(!canSkipTow(s))return false;
+ s.ground.towSkipped=true;
+ return cutToStand(s);
 }
 export function skipTaxiIn(s){
  if(!canSkipTaxiIn(s))return false;
  const g=s.ground;let remaining=distance(s,g.points[g.routeIndex]);for(let i=g.routeIndex;i<g.points.length-1;i++)remaining+=distance(g.points[i],g.points[i+1]);
  g.skipped=true;g.skippedSeconds=remaining/(12/KT);s.time+=g.skippedSeconds;
  // Explicit labelled user-requested cut; normal surface motion stays physical.
- Object.assign(s,{x:g.stop.x,z:g.stop.z,yaw:g.stop.yaw,pitch:0,roll:0});g.routeIndex=g.points.length-1;park(s);initializeRunwayContact(s);return true;
+ return cutToStand(s);
 }
 export function beforeTaxiInPhysics(s,dt){
- if(!taxiInActive(s)||s.ground.stage!=='parking')return false;
+ if(!taxiInActive(s)||s.result)return false;
+ const g=s.ground;
+ if(canSkipTow(s)){
+  s.throttle=0;s.reverse=false;s.brake=g.stage!=='tow-in';
+  if(g.stage==='tow-stop'){
+   if(s.airData.groundSpeed>.001)return false;
+   if(!s.traffic?.guide){
+    centerControls(s);beginDock(s);
+    s.phase=g.stage='tow-dock';g.since=s.time;
+   }
+  }else if(stepTow(s,dt))park(s);
+  return true;
+ }
+ if(g.stage!=='parking')return false;
  s.brake=true;s.throttle=0;
  const r=s.radio,done=r.fired.parked&&r.active?.event!=='parked'&&!r.pending.some(l=>l.event==='parked');
- if(done&&s.time-s.ground.since>3){s.ground.stage='parked';s.result={success:true,title:'航班执飞完成',detail:'已停靠分配机位。',score:s.airline.landingEvidence.score};}
+ if(done&&s.time-s.ground.since>3){s.phase=s.ground.stage='parked';s.result={success:true,title:'航班执飞完成',detail:'已停靠分配机位。',score:s.airline.landingEvidence.score};}
  return true;
 }
 export function afterTaxiInPhysics(s,previous,dt,{checkpoint}){
@@ -118,6 +155,8 @@ export function afterTaxiInPhysics(s,previous,dt,{checkpoint}){
  const nearest=Math.min(...ps.slice(1).map((b,i)=>{const a=ps[i],dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((s.x-a.x)*dx+(s.z-a.z)*dz)/(dx*dx+dz*dz||1)));return Math.hypot(s.x-a.x-dx*t,s.z-a.z-dz*t);}));
  g.offRouteSeconds=nearest>42?g.offRouteSeconds+dt:0;
  if(g.offRouteSeconds>2){s.result={success:false,title:'偏离滑行道',detail:'沿地面导航低速滑行；脱离跑道后可选择跳过剩余滑行。'};return;}
- const atStand=g.runwayVacated&&g.routeIndex===ps.length-1&&distance(s,g.stop)<8&&Math.abs(wrap(s.yaw-g.stop.yaw))<12*RAD&&speed<.8;
- g.alignedSeconds=atStand?g.alignedSeconds+dt:0;if(g.alignedSeconds>.7)park(s);
+ if(atTowEntry(s)){
+  g.stage=s.phase='tow-stop';g.since=s.time;
+  s.throttle=0;s.reverse=false;s.brake=true;centerControls(s);
+ }
 }

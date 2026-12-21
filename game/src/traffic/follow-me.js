@@ -18,7 +18,7 @@ const length=5;
 export function guiding(s){
  const g=s.ground;
  return !s.airborne&&!s.result&&!s.historical&&g&&!g.skipped&&
-  (g.arrival?g.runwayVacated&&g.stage==='taxi-in':g.stage==='gate'||g.stage==='leaving'||g.stage==='taxi'&&g.standReleased);
+  (g.arrival?g.runwayVacated&&(g.stage==='taxi-in'||g.stage==='tow-stop'&&!!s.traffic?.guide):g.stage==='gate'||g.stage==='leaving'||g.stage==='taxi'&&g.standReleased);
 }
 
 // Keep the whole van, including intermediate headings, outside the painted
@@ -224,6 +224,7 @@ export function stepGuide(s,dt,occupied,stagingClear=()=>true){
  const leaving=car.d>=leg.turn;
  const demand=Math.min(limit,speed+(gap-delta)*.45);
  let target=delta<eye+26&&speed>1?Math.max(demand,speed+2):Math.max(0,demand);
+ if(g.stage==='tow-stop')target=8;
  if(staging||error>24)target=0;
  if(leaving)target=Math.min(8,Math.sqrt(7*(leg.end-car.d)));
 

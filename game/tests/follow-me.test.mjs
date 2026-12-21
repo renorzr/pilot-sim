@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import {createFlight,advanceFlight,restoreCheckpoint,saveCheckpoint,skipPushback,setLever} from '../src/flight.js';
 import {groundPilot} from './ground-pilot.mjs';
 import {skipTaxi,departureOf} from '../src/missions/ground.js';
-import {skipTaxiIn,initializeTaxiIn,ARRIVAL_TAXI} from '../src/missions/taxi-in.js';
+import {beforeTaxiInPhysics,skipTaxiIn,initializeTaxiIn,ARRIVAL_TAXI} from '../src/missions/taxi-in.js';
 import {initializeRunwayContact} from '../src/sim/runway-contact.js';
 import {refreshAirData} from '../src/sim/aerodynamics.js';
 import {AIRPORTS,airportOf,runwayOptions,airportRunwayId} from '../src/airports/registry.js';
 import {AIRLINE_AIRCRAFT,airportSupportsAircraft} from '../src/missions/aircraft-selection.js';
 import {aircraftArrival} from '../src/missions/aircraft-ground.js';
-import {guideTrack,guidePose,stepGuide} from '../src/traffic/follow-me.js';
+import {guiding,guideTrack,guidePose,stepGuide} from '../src/traffic/follow-me.js';
 import {runwayStrips} from '../src/terrain/runway-surface.js';
 import {offset} from '../src/traffic/routes.js';
 import {pavement} from '../src/airports/pavement.js';
@@ -247,4 +247,32 @@ test('17R crosses the secondary strip, but an entry or a run along its axis gran
   s.ground={arrival:true,points};
   assert(!guideTrack(s).crossings.some(q=>q.strip===strip.id));
  }
+});
+
+import {playerTug} from '../src/traffic/service.js';
+
+// Isolated dispatch probe: the van is still part-way through its side
+// turn when the aircraft stops. No flight result is produced here.
+test('arrival tug waits until a late FOLLOW ME reaches its bay',()=>{
+ const s=rollout({airportId:'daxing',operationsSeed:12,randomEvents:false});
+ const g=s.ground;
+ Object.assign(g,{runwayVacated:true,stage:'tow-stop',routeIndex:g.points.length-1});
+ Object.assign(s,offset(g.stop,0,25));
+ s.velocity={x:0,y:0,z:0};
+ refreshAirData(s);
+ const track=guideTrack(s),leg=track.legs.at(-1);
+ s.traffic={guide:{start:leg.start,d:leg.turn+1,speed:3,length:5}};
+ let steps=0;
+ while(s.traffic.guide&&steps++<200){
+  assert(guiding(s));
+  assert(beforeTaxiInPhysics(s,.1));
+  assert(!playerTug(s,false));
+  stepGuide(s,.1,()=>false);
+  s.time+=.1;
+ }
+ assert(steps>1&&!guiding(s));
+ assert.equal(s.traffic.parkedGuides.length,1);
+ beforeTaxiInPhysics(s,.1);
+ assert.equal(g.stage,'tow-dock');
+ assert.equal(playerTug(s,false).state,'enter');
 });

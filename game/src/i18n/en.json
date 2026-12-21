@@ -1,4 +1,12 @@
 {
+  "自动减速": "Auto braking",
+  "牵引车对接": "Tug docking",
+  "牵引入位": "Towing to stand",
+  "牵引车驶离": "Tug departing",
+  "自动牵引入位 · 无需操纵": "Automatic tow · No input needed",
+  "跳过牵引入位": "Skip tow to stand",
+  "沿导航接近机位 · 12 kt 以下自动接管": "Follow the route · Auto tow at 12 kt or less",
+  "机位目标航向 {0}°": "Stand heading {0}°",
   "牵引后退": "Pushing back",
   "牵引转弯": "Turning",
   "停稳 · 牵引车脱离": "Stopped · Disconnecting tug",

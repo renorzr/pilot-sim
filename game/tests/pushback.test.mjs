@@ -28,7 +28,9 @@ function checkHandoff(s){
   assert(!skipPushback(s));
   advanceUntil(s,()=>s.ground.stage==='leaving');
   const cases=[];
-  const staged=s.traffic.guide;
+  // The first taxi dispatch tick can move the live van after saving
+  // the handoff. Compare the checkpoint with the original staging pose.
+  const staged=structuredClone(s.traffic.guide);
   assert(staged&&staged.state==='hold');
   const {stop,detach,end}=playerPush(s);
   const fast=structuredClone(s);

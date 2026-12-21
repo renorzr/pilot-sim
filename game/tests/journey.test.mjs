@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createFlight,advanceFlight,skipCruise,restoreCheckpoint,setEngineStatus} from '../src/flight.js';
+import {createFlight,advanceFlight,skipCruise,saveCheckpoint,restoreCheckpoint,setEngineStatus} from '../src/flight.js';
 import {AIRPORTS,runwayOf} from '../src/airports/registry.js';
 import {AIRLINE_ROUTES} from '../src/missions/catalog.js';
 import {cityBearing,arrivalNavigation,departureNavigation} from '../src/missions/airline-navigation.js';
 import {initialDeparture} from '../src/missions/departure-procedures.js';
 import {canSkipCruise} from '../src/missions/airline.js';
-import {ARRIVAL_TAXI,canSkipTaxiIn,skipTaxiIn,afterTaxiInPhysics} from '../src/missions/taxi-in.js';
+import {ARRIVAL_TAXI,canSkipTaxiIn,skipTaxiIn,skipTow,afterTaxiInPhysics} from '../src/missions/taxi-in.js';
 import {pilotInput} from './pilot.mjs';
 import {groundPilot} from './ground-pilot.mjs';
 import {RAD,wrap,KT} from '../src/sim/constants.js';
@@ -41,14 +41,51 @@ test('ignoring the departure turn produces an observed ATC route deviation',()=>
  until(s,s=>s.atc.violations.some(v=>v.type==='route'),s=>({stick:{pitch:Math.max(-.7,Math.min(.7,(s.guidance.pitch-s.pitch)*10-s.pitchRate*3)),roll:Math.max(-.7,Math.min(.7,-s.roll*8-s.rollRate*3))}}),180);
  assert.equal(s.atc.deviation.type,'route');assert(!canSkipCruise(s));
 });
-for(const airport of AIRPORTS)test(`${airport.id}: physical landing, runway exit and full manual taxi finish at its actual stand`,()=>{
+for(const airport of AIRPORTS)test(`${airport.id}: physical landing, runway exit and automatic tow finish at its actual stand`,()=>{
  const origin=airport.id==='daxing'?'xiaoshan':'daxing',id=AIRLINE_ROUTES.find(l=>l.origin===origin&&l.destination===airport.id).id;
  const s=routeFlight(id),stages=new Set();let landing=null;
  until(s,s=>!!s.result,s=>{stages.add(s.ground?.stage);if(s.ground?.arrival){landing??=structuredClone(s.airline.landingEvidence);return groundPilot(s,{skip:false})||{};}return pilotInput(s);},3200);
- assert(s.result.levelCleared,JSON.stringify(s.result));assert(stages.has('runway-exit')&&stages.has('taxi-in')&&stages.has('parking'));
+ assert(s.result.levelCleared,JSON.stringify(s.result));for(const stage of ['runway-exit','taxi-in','tow-stop','tow-dock','tow-in','tow-release','parking'])assert(stages.has(stage),stage);
  assert(!s.ground.skipped);assert(s.ground.runwayVacated);const stop=ARRIVAL_TAXI[airport.id].stand;
- assert(Math.hypot(s.x-stop.x,s.z-stop.z)<8);assert(Math.abs(wrap(s.yaw-stop.yaw))<12*RAD);assert.equal(s.airData.groundSpeed,0);
+ assert(Math.hypot(s.x-stop.x,s.z-stop.z)<.01);assert(Math.abs(wrap(s.yaw-stop.yaw))<.001);assert.equal(s.airData.groundSpeed,0);
  assert.deepEqual(s.airline.landingEvidence,landing);assert(s.engines.every(e=>e.status==='off'));assert(!s.terrain.events.some(e=>e.level));
+});
+test('tow cuts are idempotent throughout the handoff and preserve the actual landing',()=>{
+ const s=landedFlight();
+ const stages=new Set();
+ until(s,f=>!!f.result,f=>{
+  const stage=f.ground.stage;
+  if(stage.startsWith('tow-')&&!stages.has(stage)){
+   stages.add(stage);
+   assert(!f.radio.fired.parked);
+   if(stage==='tow-in'){
+    const snapshot=structuredClone(f);
+    saveCheckpoint(snapshot,'tow');
+    const restored=restoreCheckpoint(snapshot);
+    until(restored,c=>!!c.result,()=>({}),40);
+    assert(restored.result.success&&!restored.result.levelCleared);
+    assert.equal(restored.ground.stage,'parked');
+    assert(!restored.ground.tow);
+    assert.equal(restored.result.score,f.airline.landingEvidence.score);
+   }
+   const cut=structuredClone(f);
+   assert(!skipTaxiIn(cut)&&skipTow(cut)&&!skipTow(cut));
+   assert(!cut.traffic.guide&&!cut.traffic.parkedGuides&&!cut.ground.tow);
+   assert.equal(cut.airData.groundSpeed,0);
+   until(cut,c=>!!c.result,()=>({}),30);
+   assert(cut.result.levelCleared);
+   assert.equal(cut.result.score,f.airline.landingEvidence.score);
+   assert.equal(cut.radio.history.filter(l=>l.event==='parked'&&l.role==='pilot').length,1);
+   const result=cut.result;
+   advanceFlight(cut,{},.02);
+   assert(cut.result===result&&!skipTow(cut));
+  }
+  return groundPilot(f)||{};
+ });
+ assert.equal(stages.size,4);
+ assert(s.result.levelCleared);
+ assert.equal(s.result.score,s.airline.landingEvidence.score);
+ assert.equal(s.radio.history.filter(l=>l.event==='parked'&&l.role==='pilot').length,1);
 });
 test('taxi skip needs actual runway exit, preserves assessed landing and failures; retry remains practice',()=>{
  const initialFlight=routeFlight('pkx-hgh'),initial=structuredClone({x:initialFlight.x,z:initialFlight.z});assert(!skipTaxiIn(initialFlight));assert.deepEqual({x:initialFlight.x,z:initialFlight.z},initial);
@@ -79,7 +116,7 @@ test('arrival taxi gives braking time, ignores brief speed excursions and penali
  exit.x=outside.x;exit.z=outside.z;let saved;tick(exit,27,.01,s=>{saved=structuredClone(s);});assert.equal(exit.ground.stage,'taxi-in');assert.equal(saved.ground.overspeedSeconds,0);assert.equal(saved.ground.speedReminderSeconds,0);assert.equal(exit.ground.overspeedSeconds,0);assert.equal(exit.ground.speedReminderSeconds,0);tick(exit,27,7.8);assert(!warned(exit));assert(!exit.result);
 });
 test('new game navigation and ground status messages translate in English',()=>{
- for(const x of['到港引导','导航 · 航班航路','航路方向 162° · 下一点 3.5 km','出口 A5 · 机位 251','低速脱离跑道 · 出口 A5 · 按地面导航滑行','航班离场 · 转入目的地航路 · 3500 ft','对正最后进近 · 按 ND / FD 飞行，最后进近前保持未构型','跑道方向爬升 / 3500 FT'])assert(!/\p{Script=Han}/u.test(t(x,'en')),x);
+ for(const x of['自动减速','牵引车对接','牵引入位','牵引车驶离','自动牵引入位 · 无需操纵','跳过牵引入位','沿导航接近机位 · 12 kt 以下自动接管','机位目标航向 180°','到港引导','导航 · 航班航路','航路方向 162° · 下一点 3.5 km','出口 A5 · 机位 251','低速脱离跑道 · 出口 A5 · 按地面导航滑行','航班离场 · 转入目的地航路 · 3500 ft','对正最后进近 · 按 ND / FD 飞行，最后进近前保持未构型','跑道方向爬升 / 3500 FT'])assert(!/\p{Script=Han}/u.test(t(x,'en')),x);
 });
 test('a past runway-vacated flag cannot authorize a skip after runway re-entry',()=>{
  const s={airportId:'daxing',ground:{arrival:true,stage:'taxi-in',runwayVacated:true},airborne:false,x:0,z:-1200,result:null};

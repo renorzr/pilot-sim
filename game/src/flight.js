@@ -35,7 +35,7 @@ import {createStallWarning,updateStallWarning} from './sim/stall-warning.js';
 import {requiresLanding,startRecovery,updateRecovery} from './missions/recovery.js';
 // Fixed fictional training scenario. Performance values and tolerances are
 // game presets, not aircraft operating data or a complete A320 flight model.
-import {clamp,RUNWAY,KT,FT,NM,RAD,moveToward} from './sim/constants.js';
+import {wrap,clamp,RUNWAY,KT,FT,NM,RAD,moveToward} from './sim/constants.js';
 import {createWeather,setWeather} from './sim/weather.js';
 import {refreshAirData,setMotion,trimAlpha,liftIntegrity} from './sim/aerodynamics.js';
 import {createEngines,stepEngines} from './sim/engines.js';
@@ -61,7 +61,7 @@ export {setWeather} from './sim/weather.js';
 export {setEngineStatus} from './sim/engines.js';
 export const FLAPS=DEFAULT_DEFINITION.flaps.labels;
 export const FLAP_LIMITS=DEFAULT_DEFINITION.flaps.limitsKt;
-export const PHASES={'crew-decision':'副驾驶决策','manual-glide':'手动滑翔','water-contact':'首次水面接触','water-run':'水面减速',afloat:'稳定漂浮',evacuation:'撤离准备',complete:'历史任务完成','runway-exit':'脱离跑道','taxi-in':'到港滑行',parking:'机位关车',parked:'机位停稳',gate:'停机位准备',leaving:'自动离位',taxi:'手动滑行',skip:'略过长滑行',holding:'跑道外等待',lineup:'进入与对正','takeoff-clearance':'等待起飞许可',intercept:'截获进近',configure:'减速与构型',final:'稳定末进近',flare:'拉平与接地',rollout:'着陆滑跑',goaround:'复飞爬升',ready:'起飞准备',enroute:'航路飞行',descent:'到港下降',climb:'离地爬升',departure:'一边 · 离场',crosswind:'二边 · 侧风边',downwind:'三边 · 下风边',base:'四边 · 基地边'};
+export const PHASES={'crew-decision':'副驾驶决策','manual-glide':'手动滑翔','water-contact':'首次水面接触','water-run':'水面减速',afloat:'稳定漂浮',evacuation:'撤离准备',complete:'历史任务完成','runway-exit':'脱离跑道','taxi-in':'到港滑行','tow-stop':'自动减速','tow-dock':'牵引车对接','tow-in':'牵引入位','tow-release':'牵引车驶离',parking:'机位关车',parked:'机位停稳',gate:'停机位准备',leaving:'自动离位',taxi:'手动滑行',skip:'略过长滑行',holding:'跑道外等待',lineup:'进入与对正','takeoff-clearance':'等待起飞许可',intercept:'截获进近',configure:'减速与构型',final:'稳定末进近',flare:'拉平与接地',rollout:'着陆滑跑',goaround:'复飞爬升',ready:'起飞准备',enroute:'航路飞行',descent:'到港下降',climb:'离地爬升',departure:'一边 · 离场',crosswind:'二边 · 侧风边',downwind:'三边 · 下风边',base:'四边 · 基地边'};
 const approachAltitude=(z,reference=RUNWAY.ground,airport)=>{const nav=runwayOf(airport).navigation;return reference+(nav?.thresholdCrossingM??15.24)+Math.tan((nav?.glideSlopeDeg??3)*RAD)*z;};
 export const radioAltitude=s=>Math.max(0,(s.y-(s.historical?0:aircraftDefinition(s).airframe.referenceHeight))*FT);
 export const minimumSelectableSpeed=s=>{const o=aircraftDefinition(s).operations;return (s.vapp-o.minimumSpeedMarginKt+(s.landingConfig-s.flapPosition)*o.minimumSpeedPerFlapKt)/Math.sqrt(liftIntegrity(s));};
@@ -384,6 +384,10 @@ function advanceFlightStep(s,input,dt,options){
   if(beforeAirlinePhysics(s,{checkpoint:groundCheckpoint,dt,canEnterArrival:options?.canEnterArrival})){updateRadio(s);return;}
   RUNWAY=runwayOf(s);startApproachWeather(s);refreshAirData(s);
   if(beforeTaxiInPhysics(s,dt)){stepEngines(s,0,dt);refreshAirData(s);updateRadio(s);updateAirline(s,dt,{checkpoint:groundCheckpoint});return;}
+  if(s.ground?.stage==='tow-stop'){
+   const stop=s.ground.stop,error=wrap(Math.atan2(stop.x-s.x,s.z-stop.z)-s.yaw);
+   input={brake:true,stick:{pitch:0,roll:clamp(error*1.9-s.yawRate*1.2,-.85,.85)}};
+  }
   if(beforeGroundPhysics(s,dt,{checkpoint:groundCheckpoint})){stepEngines(s,0,dt);refreshAirData(s);updateNavigation(s);updateRadio(s);return;}
   if(!s.cx780&&!groundActive(s)&&!s.airline?.arrivalReached&&!s.airline?.cruiseSkipped&&!s.radio.fired.takeoff&&!s.radio.fired.approach&&!s.radio.fired['circuit-takeoff'])queueRadio(s,s.airborne?'approach':s.route?'circuit-takeoff':'takeoff');
   if(s.airline)advanceAirlineEvents(s,radioAltitude(s));

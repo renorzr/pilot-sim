@@ -2,6 +2,7 @@ import networks from '../airports/data/operations-network.json' with {type:'json
 import {airportOf,airportBaseId} from '../airports/registry.js';
 import {operationsPlan,serviceAt,vehicleLengths} from '../airports/airport-operations.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
+import {towTrack,TOW_BAR,TOW_APPROACH,TOW_EXIT} from './arrival-tow.js';
 import {guiding,stepGuide} from './follow-me.js';
 import {servicePhase,serviceFleet,playerTug,playerService,responseFleet} from './service.js';
 import {aircraftPose,roadPose,offset,taxiPose,towVehicle,ease} from './routes.js';
@@ -32,6 +33,15 @@ export function playerRoutes(s){
   if(g.entryCleared)return [d.entryPoints.slice(g.entryIndex-1)];
   if(['gate','leaving'].includes(g.stage))return [[d.stand,d.handoff,...d.taxiPoints,...d.entryPoints]];
   return [[...d.taxiPoints.slice(g.routeIndex-1),...d.entryPoints]];
+ }
+ if(g?.arrival&&['parking','parked'].includes(g.stage))return [];
+ if(g?.tow){
+  const {line}=towTrack(g.tow);
+  const sweep=line.filter((_,i)=>i%40===0);
+  sweep.push(line.at(-1));
+  const hitches=sweep.map(p=>({...offset(p,0,g.tow.nose),yaw:p.tugYaw}));
+  return [sweep,[offset(hitches[0],0,TOW_BAR+4+TOW_EXIT),...hitches,
+   offset(hitches.at(-1),0,TOW_BAR+4+TOW_APPROACH)]];
  }
  if(g?.turnStarted||g?.runwayVacated)return [[...g.points.slice(g.routeIndex-1),g.stop]];
  const pack=ARRIVAL_TAXI[s.airportId];

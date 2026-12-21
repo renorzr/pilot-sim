@@ -94,6 +94,16 @@ export function pushPose(route,elapsed,wide=false){
 // the same steering as continuous playback, independent of render rate.
 const towTracks=new WeakMap();
 const tugLength=4,rear=tugLength*.81,wheelbase=tugLength*.62;
+export function rollTug(yaw,previous,hitch,bar=0){
+ // Require zero lateral rear-axle travel at the midpoint heading.
+ // Solve the half-angle equation for the known hitch displacement.
+ const dx=hitch.x-previous.x,dz=hitch.z-previous.z;
+ const across=dx*Math.cos(yaw)+dz*Math.sin(yaw);
+ const forward=dx*Math.sin(yaw)-dz*Math.cos(yaw);
+ const turn=2*Math.atan2(across,2*(rear+bar)+forward);
+ const travel=forward*Math.cos(turn/2)+across*Math.sin(turn/2);
+ return {yaw:yaw+turn,steer:Math.atan2(2*wheelbase*Math.sin(turn/2),travel)};
+}
 function towTrack(route,nose,stand){
  const ai=!!stand,count=ai?Math.ceil(route.length/.05):samples;
  const step=(ai?route.length:9)/count;
@@ -104,15 +114,9 @@ function towTrack(route,nose,stand){
   const hitch=offset(pose,0,nose);
   if(i===0)headings[i]=pose.yaw+Math.PI;
   else{
-   // Require zero lateral rear-axle travel at the midpoint heading.
-   // Solve the half-angle equation for the known hitch displacement.
-   const yaw=headings[i-1],dx=hitch.x-previous.x,dz=hitch.z-previous.z;
-   const across=dx*Math.cos(yaw)+dz*Math.sin(yaw);
-   const forward=dx*Math.sin(yaw)-dz*Math.cos(yaw);
-   const turn=2*Math.atan2(across,2*rear+forward);
-   headings[i]=yaw+turn;
-   const travel=forward*Math.cos(turn/2)+across*Math.sin(turn/2);
-   steering[i]=Math.atan2(2*wheelbase*Math.sin(turn/2),travel);
+   const wheel=rollTug(headings[i-1],previous,hitch);
+   headings[i]=wheel.yaw;
+   steering[i]=wheel.steer;
   }
   previous=hitch;
  }
@@ -191,7 +195,7 @@ export function taxiTrack(stand,link,points){
  // Hold a few metres before the access vertex for nose gear clearance.
  return {line,length:length-5};
 }
-export function taxiPose(track,d,inbound=false){
+export function trackSegment(track,d){
  const {line}=track;
  let lo=0,hi=line.length-1;
  while(hi-lo>1){
@@ -199,6 +203,10 @@ export function taxiPose(track,d,inbound=false){
   if(line[m].d<d)lo=m;else hi=m;
  }
  const a=line[lo],b=line[hi],t=Math.max(0,Math.min(1,(d-a.d)/(b.d-a.d)));
+ return {a,b,t};
+}
+export function taxiPose(track,d,inbound=false){
+ const {a,b,t}=trackSegment(track,d);
  const turn=b.yaw-a.yaw;
  return {x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t,
   yaw:a.yaw+Math.atan2(Math.sin(turn),Math.cos(turn))*t+(inbound?Math.PI:0)};

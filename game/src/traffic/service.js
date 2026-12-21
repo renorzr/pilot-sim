@@ -1,3 +1,4 @@
+import {arrivalTug} from './arrival-tow.js';
 import {vehicleLengths} from '../airports/airport-operations.js';
 import {aircraftContacts} from '../aircraft/contact-anchors.js';
 import {ease,offset,pushProfile,towVehicle} from './routes.js';
@@ -76,7 +77,8 @@ export function playerPush(s){
 }
 export function playerTug(s,night){
  const g=s.ground;
- if(!g||g.arrival||s.historical)return null;
+ if(!g||s.historical)return null;
+ if(g.arrival)return arrivalTug(s,night);
  const parked=g.standReleased;
  if(!parked&&!['gate','leaving'].includes(g.stage))return null;
  const route=departureOf(s),profile=playerPush(s);

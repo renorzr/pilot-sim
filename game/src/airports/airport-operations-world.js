@@ -119,6 +119,10 @@ export function createAirportOperations(root,airport){
     put(batch('tug-wheel',tugWheel,fleetMaterial),place(s,x,0,v.length*.19,-angle),undefined,mask);
    }
   }
+  if(v.bar&&mid<1){
+   const bar=batch('tow-bar',()=>new THREE.BoxGeometry(1,1,1),lamp);
+   put(bar,place(s,0,.56,-v.bar/2,0,.18,.16,v.bar),0xffb120,v.coverage*(1-mid));
+  }
   if(mid<1)body('',1-mid);
   if(mid>0&&far<1)body('-mid',mid<1?-mid:1-far);
   if(far>0)body('-far',far<1?-far:visible);

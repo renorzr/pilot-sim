@@ -1,11 +1,11 @@
 {
   "version": 2,
-  "runId": "91bc637a-0b73-4d09-b61a-793b5c97a01e",
-  "capturedAt": "2026-12-21T03:07:32.453Z",
-  "sourceCommit": "7402d8cd14633d40de50c60e759b81c21de04aa8",
-  "browser": "HeadlessChrome/158.0.8127.0",
+  "runId": "eca39674-c462-4714-bd03-a62c3e3e50ae",
+  "capturedAt": "2026-12-21T04:20:51.257Z",
+  "sourceCommit": "a682640a42228b3d16a9c05e5aa7e2e2c63b6286",
+  "browser": "HeadlessChrome/159.0.8154.6",
   "architectureGenerator": "airport-architecture/3.0.0",
-  "sceneFingerprint": "2f3d000ef2bcfb89cf1e1951bacdecfa06df6f20bfd1a23de2b6591a34870575",
+  "sceneFingerprint": "5b1f739465f5029a45fa35c1d44420aed0fe3738d77c862b96d3c9358b85377d",
   "scenes": [
     {
       "edition": "modern",
@@ -43,7 +43,7 @@
       "manifestHash": "930c8154805abc99bde32321cc1f7f984c69922f62b5ede47b112b694e52783e",
       "semanticHash": "eafb5f1ec392febea6cd844f69b8e7f6f5eeba38ec83a2a7369fdcf8688efcda",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "2f3d000ef2bcfb89cf1e1951bacdecfa06df6f20bfd1a23de2b6591a34870575",
+      "sceneFingerprint": "5b1f739465f5029a45fa35c1d44420aed0fe3738d77c862b96d3c9358b85377d",
       "camera": {
         "position": [
           1985.6448468568879,
@@ -60,8 +60,8 @@
         "aspect": 1.7338416070587228,
         "far": 30000
       },
-      "bytes": 721098,
-      "sha256": "3a03ad681edbd0f0f871642f0fc13b670a5f031f52d1bf96b50b6d94888b4f10"
+      "bytes": 728483,
+      "sha256": "a33313de905f9e33f36a3a06580115f99b2650a8710b1310d68146fbd80c5010"
     },
     {
       "file": "modern-terminal.png",
@@ -73,7 +73,7 @@
       "manifestHash": "930c8154805abc99bde32321cc1f7f984c69922f62b5ede47b112b694e52783e",
       "semanticHash": "eafb5f1ec392febea6cd844f69b8e7f6f5eeba38ec83a2a7369fdcf8688efcda",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "2f3d000ef2bcfb89cf1e1951bacdecfa06df6f20bfd1a23de2b6591a34870575",
+      "sceneFingerprint": "5b1f739465f5029a45fa35c1d44420aed0fe3738d77c862b96d3c9358b85377d",
       "camera": {
         "position": [
           -2108.3970460548608,
@@ -90,8 +90,8 @@
         "aspect": 1.7338416070587228,
         "far": 30000
       },
-      "bytes": 773596,
-      "sha256": "def0b0062d778ba6ba51838346f2367d9782c55783e1ed6200e0a22f91684f24"
+      "bytes": 776542,
+      "sha256": "2877d32d3997e109a1ab3df7eda0b3ea1a8bc35f8c328bd68f9b0222f5150cb8"
     },
     {
       "file": "modern-gate.png",
@@ -103,7 +103,7 @@
       "manifestHash": "930c8154805abc99bde32321cc1f7f984c69922f62b5ede47b112b694e52783e",
       "semanticHash": "eafb5f1ec392febea6cd844f69b8e7f6f5eeba38ec83a2a7369fdcf8688efcda",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "2f3d000ef2bcfb89cf1e1951bacdecfa06df6f20bfd1a23de2b6591a34870575",
+      "sceneFingerprint": "5b1f739465f5029a45fa35c1d44420aed0fe3738d77c862b96d3c9358b85377d",
       "camera": {
         "position": [
           -776.6680840277526,
@@ -120,8 +120,8 @@
         "aspect": 1.7338416070587228,
         "far": 30000
       },
-      "bytes": 302821,
-      "sha256": "490431989edd655cd5cff95b4f90de5c9026c0b37fe7c6af151d187ffa6b8a91"
+      "bytes": 309307,
+      "sha256": "6689dab7ef7d7127a7e4cf7b208decd9474c64f1f8ccc4bd17b9ad5218fd0794"
     },
     {
       "file": "modern-satellite.png",
@@ -133,7 +133,7 @@
       "manifestHash": "930c8154805abc99bde32321cc1f7f984c69922f62b5ede47b112b694e52783e",
       "semanticHash": "eafb5f1ec392febea6cd844f69b8e7f6f5eeba38ec83a2a7369fdcf8688efcda",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "2f3d000ef2bcfb89cf1e1951bacdecfa06df6f20bfd1a23de2b6591a34870575",
+      "sceneFingerprint": "5b1f739465f5029a45fa35c1d44420aed0fe3738d77c862b96d3c9358b85377d",
       "camera": {
         "position": [
           -1418.175766416886,
@@ -150,8 +150,8 @@
         "aspect": 1.7338416070587228,
         "far": 30000
       },
-      "bytes": 527209,
-      "sha256": "177614b58203345bffd84db652adebf5c29db61c870c78b624be4366be349216"
+      "bytes": 526265,
+      "sha256": "7625c90ff9a4b5597cc023c4d2c45871965c3a818f1b3ca94b6f804e229fc649"
     },
     {
       "file": "modern-lantau.png",
@@ -163,7 +163,7 @@
       "manifestHash": "930c8154805abc99bde32321cc1f7f984c69922f62b5ede47b112b694e52783e",
       "semanticHash": "eafb5f1ec392febea6cd844f69b8e7f6f5eeba38ec83a2a7369fdcf8688efcda",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "2f3d000ef2bcfb89cf1e1951bacdecfa06df6f20bfd1a23de2b6591a34870575",
+      "sceneFingerprint": "5b1f739465f5029a45fa35c1d44420aed0fe3738d77c862b96d3c9358b85377d",
       "camera": {
         "position": [
           242.87391080339876,
@@ -180,8 +180,8 @@
         "aspect": 1.7338416070587228,
         "far": 30000
       },
-      "bytes": 392035,
-      "sha256": "41019b00ed24b85cbcda77104ba509373ce0e4f60f4b29dbfb4bd61f039bf78a"
+      "bytes": 399864,
+      "sha256": "8c907dbd77ae68d80e3b540f57e4a82fd639ec30af6f14320cf1f9419e1c999d"
     },
     {
       "file": "modern-lantau-unlit.png",
@@ -193,7 +193,7 @@
       "manifestHash": "930c8154805abc99bde32321cc1f7f984c69922f62b5ede47b112b694e52783e",
       "semanticHash": "eafb5f1ec392febea6cd844f69b8e7f6f5eeba38ec83a2a7369fdcf8688efcda",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "2f3d000ef2bcfb89cf1e1951bacdecfa06df6f20bfd1a23de2b6591a34870575",
+      "sceneFingerprint": "5b1f739465f5029a45fa35c1d44420aed0fe3738d77c862b96d3c9358b85377d",
       "camera": {
         "position": [
           242.87391080339876,
@@ -210,8 +210,8 @@
         "aspect": 1.7338416070587228,
         "far": 30000
       },
-      "bytes": 412069,
-      "sha256": "ea5850ae4f35c40477840960684f3972fd7548e436ad5412ccd26e1143343de9"
+      "bytes": 420777,
+      "sha256": "7f1191c9a22c9cd47cf2dfa43f29ae0254eccc3042fc6dd09ea79fe3cf3190df"
     },
     {
       "file": "modern-lantau-wireframe.png",
@@ -223,7 +223,7 @@
       "manifestHash": "930c8154805abc99bde32321cc1f7f984c69922f62b5ede47b112b694e52783e",
       "semanticHash": "eafb5f1ec392febea6cd844f69b8e7f6f5eeba38ec83a2a7369fdcf8688efcda",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "2f3d000ef2bcfb89cf1e1951bacdecfa06df6f20bfd1a23de2b6591a34870575",
+      "sceneFingerprint": "5b1f739465f5029a45fa35c1d44420aed0fe3738d77c862b96d3c9358b85377d",
       "camera": {
         "position": [
           242.87391080339876,
@@ -240,8 +240,8 @@
         "aspect": 1.7338416070587228,
         "far": 30000
       },
-      "bytes": 401463,
-      "sha256": "7fabd3dd10f5685f3abd3717b76d7779c4e2c7a30569391f4e92c9f9129cf46b"
+      "bytes": 385249,
+      "sha256": "bb04f05e2302492c6d0574c5bd1f5738c1aab6f4a2e58e021f444b95bea2b32b"
     },
     {
       "file": "modern-east.png",
@@ -253,7 +253,7 @@
       "manifestHash": "930c8154805abc99bde32321cc1f7f984c69922f62b5ede47b112b694e52783e",
       "semanticHash": "eafb5f1ec392febea6cd844f69b8e7f6f5eeba38ec83a2a7369fdcf8688efcda",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "2f3d000ef2bcfb89cf1e1951bacdecfa06df6f20bfd1a23de2b6591a34870575",
+      "sceneFingerprint": "5b1f739465f5029a45fa35c1d44420aed0fe3738d77c862b96d3c9358b85377d",
       "camera": {
         "position": [
           407.7722371230184,
@@ -270,8 +270,8 @@
         "aspect": 1.7338416070587228,
         "far": 30000
       },
-      "bytes": 416104,
-      "sha256": "09222772f402225fdf6b75f23525c5f991a6061945c0d46d6bdaa3f29d13a282"
+      "bytes": 423432,
+      "sha256": "c749915ade994f83785833a24e5ae8da47a88bfe0e707e724aec5d7dd3076bd7"
     },
     {
       "file": "modern-west.png",
@@ -283,7 +283,7 @@
       "manifestHash": "930c8154805abc99bde32321cc1f7f984c69922f62b5ede47b112b694e52783e",
       "semanticHash": "eafb5f1ec392febea6cd844f69b8e7f6f5eeba38ec83a2a7369fdcf8688efcda",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "2f3d000ef2bcfb89cf1e1951bacdecfa06df6f20bfd1a23de2b6591a34870575",
+      "sceneFingerprint": "5b1f739465f5029a45fa35c1d44420aed0fe3738d77c862b96d3c9358b85377d",
       "camera": {
         "position": [
           95.6132662468724,
@@ -300,8 +300,8 @@
         "aspect": 1.7338416070587228,
         "far": 30000
       },
-      "bytes": 305404,
-      "sha256": "6152dd084f6135ee1a60e009883ccee01b712e11346d62743baaec78bfefd58d"
+      "bytes": 316276,
+      "sha256": "4820a4aec30158e6f13fdcfb3dcbc56e07301c4f344c1e4fa79e6f3488ef80e6"
     },
     {
       "file": "modern-n24.png",
@@ -313,7 +313,7 @@
       "manifestHash": "930c8154805abc99bde32321cc1f7f984c69922f62b5ede47b112b694e52783e",
       "semanticHash": "eafb5f1ec392febea6cd844f69b8e7f6f5eeba38ec83a2a7369fdcf8688efcda",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "2f3d000ef2bcfb89cf1e1951bacdecfa06df6f20bfd1a23de2b6591a34870575",
+      "sceneFingerprint": "5b1f739465f5029a45fa35c1d44420aed0fe3738d77c862b96d3c9358b85377d",
       "camera": {
         "position": [
           -844.0023278412607,
@@ -330,8 +330,8 @@
         "aspect": 1.7338416070587228,
         "far": 30000
       },
-      "bytes": 214349,
-      "sha256": "1dcc1fc01cfc6aca90a7e6b31c21ab3ae4e5d6fee7f89f2bed9d8ef4e63d5a27"
+      "bytes": 221402,
+      "sha256": "c8f278f25c333c81f6fa5138284f61172db79b7eb522060315d4bd4d3842d483"
     },
     {
       "file": "modern-fork.png",
@@ -343,7 +343,7 @@
       "manifestHash": "930c8154805abc99bde32321cc1f7f984c69922f62b5ede47b112b694e52783e",
       "semanticHash": "eafb5f1ec392febea6cd844f69b8e7f6f5eeba38ec83a2a7369fdcf8688efcda",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "2f3d000ef2bcfb89cf1e1951bacdecfa06df6f20bfd1a23de2b6591a34870575",
+      "sceneFingerprint": "5b1f739465f5029a45fa35c1d44420aed0fe3738d77c862b96d3c9358b85377d",
       "camera": {
         "position": [
           -765.9995262670609,
@@ -360,8 +360,8 @@
         "aspect": 1.7338416070587228,
         "far": 30000
       },
-      "bytes": 380510,
-      "sha256": "9d4f34c8301641427f23f7e830cda00dac5ff575f65b236331eaf221e0eb516a"
+      "bytes": 385755,
+      "sha256": "36ec0fb530d01eaae9988819f2f68d7b5af0d06c040a8897bd0e37e1f422ed81"
     },
     {
       "file": "modern-door18.png",
@@ -373,7 +373,7 @@
       "manifestHash": "930c8154805abc99bde32321cc1f7f984c69922f62b5ede47b112b694e52783e",
       "semanticHash": "eafb5f1ec392febea6cd844f69b8e7f6f5eeba38ec83a2a7369fdcf8688efcda",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "2f3d000ef2bcfb89cf1e1951bacdecfa06df6f20bfd1a23de2b6591a34870575",
+      "sceneFingerprint": "5b1f739465f5029a45fa35c1d44420aed0fe3738d77c862b96d3c9358b85377d",
       "camera": {
         "position": [
           -1005.9967638377857,
@@ -390,8 +390,8 @@
         "aspect": 1.7338416070587228,
         "far": 30000
       },
-      "bytes": 185004,
-      "sha256": "d8f3e1c4b92b3ed38667ae69fc75f557b8206cc10c1913d65dab734c6fdc5e95"
+      "bytes": 195252,
+      "sha256": "67de15b9836a905bb4ecbbd66d1bbef817bd5c5de3bf2bcf35ed708956004f1a"
     },
     {
       "file": "modern-b7.png",
@@ -403,7 +403,7 @@
       "manifestHash": "930c8154805abc99bde32321cc1f7f984c69922f62b5ede47b112b694e52783e",
       "semanticHash": "eafb5f1ec392febea6cd844f69b8e7f6f5eeba38ec83a2a7369fdcf8688efcda",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "2f3d000ef2bcfb89cf1e1951bacdecfa06df6f20bfd1a23de2b6591a34870575",
+      "sceneFingerprint": "5b1f739465f5029a45fa35c1d44420aed0fe3738d77c862b96d3c9358b85377d",
       "camera": {
         "position": [
           -947.8111995524705,
@@ -420,8 +420,8 @@
         "aspect": 1.7338416070587228,
         "far": 30000
       },
-      "bytes": 159344,
-      "sha256": "199e32b46364adc25070daa9486f2182c0a25ae006e68689d500253ffe314d2a"
+      "bytes": 170290,
+      "sha256": "fa157eb8ccc633a1590bd54591bd1d6f74a4e589e6739ad886f377fcabbe7ead"
     },
     {
       "file": "2010-overview.png",
@@ -433,7 +433,7 @@
       "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
       "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "2f3d000ef2bcfb89cf1e1951bacdecfa06df6f20bfd1a23de2b6591a34870575",
+      "sceneFingerprint": "5b1f739465f5029a45fa35c1d44420aed0fe3738d77c862b96d3c9358b85377d",
       "camera": {
         "position": [
           3532.7609028510133,
@@ -450,8 +450,8 @@
         "aspect": 1.7338416070587228,
         "far": 30000
       },
-      "bytes": 417620,
-      "sha256": "d6af6e6a4e4a3d2445008724e51b58354f0785c71a7de23dbf34f4de701c7d0f"
+      "bytes": 424918,
+      "sha256": "b3dbdb70d462f680257a4cc25ad9512d1b887c066082fc5b408004776353fca0"
     },
     {
       "file": "2010-terminal.png",
@@ -463,7 +463,7 @@
       "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
       "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "2f3d000ef2bcfb89cf1e1951bacdecfa06df6f20bfd1a23de2b6591a34870575",
+      "sceneFingerprint": "5b1f739465f5029a45fa35c1d44420aed0fe3738d77c862b96d3c9358b85377d",
       "camera": {
         "position": [
           -561.287248945524,
@@ -480,8 +480,8 @@
         "aspect": 1.7338416070587228,
         "far": 30000
       },
-      "bytes": 458880,
-      "sha256": "49e6f231b7a1cfdda333725418e00052b2d25e1a112db4e87ab04a021eddc30a"
+      "bytes": 462004,
+      "sha256": "8631afdc536fcd52fe9fdacbfd538c41f2287c4d7f91fb273a83e66527665959"
     },
     {
       "file": "2010-gate.png",
@@ -493,7 +493,7 @@
       "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
       "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "2f3d000ef2bcfb89cf1e1951bacdecfa06df6f20bfd1a23de2b6591a34870575",
+      "sceneFingerprint": "5b1f739465f5029a45fa35c1d44420aed0fe3738d77c862b96d3c9358b85377d",
       "camera": {
         "position": [
           770.4207479171039,
@@ -510,8 +510,8 @@
         "aspect": 1.7338416070587228,
         "far": 30000
       },
-      "bytes": 203051,
-      "sha256": "befaee9e2133ec6e318ee8587bd49117540d81f720af48e5d29add67368404fc"
+      "bytes": 208123,
+      "sha256": "908895644a103a6e8746ad18f3cc61df56d5228d59eff1564864c658bb37e4af"
     },
     {
       "file": "2010-satellite.png",
@@ -523,7 +523,7 @@
       "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
       "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "2f3d000ef2bcfb89cf1e1951bacdecfa06df6f20bfd1a23de2b6591a34870575",
+      "sceneFingerprint": "5b1f739465f5029a45fa35c1d44420aed0fe3738d77c862b96d3c9358b85377d",
       "camera": {
         "position": [
           128.92115624052718,
@@ -540,8 +540,8 @@
         "aspect": 1.7338416070587228,
         "far": 30000
       },
-      "bytes": 320730,
-      "sha256": "b67917af63026d04a467e5c0e0e8dbeb2087ba364d47103cb67623aba1ae083d"
+      "bytes": 324415,
+      "sha256": "d0ab8efe1cd266b9ff5b812349b558f981c20e263c45f2877625777fa30e05b5"
     },
     {
       "file": "2010-lantau.png",
@@ -553,7 +553,7 @@
       "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
       "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "2f3d000ef2bcfb89cf1e1951bacdecfa06df6f20bfd1a23de2b6591a34870575",
+      "sceneFingerprint": "5b1f739465f5029a45fa35c1d44420aed0fe3738d77c862b96d3c9358b85377d",
       "camera": {
         "position": [
           1790.012477801497,
@@ -570,8 +570,8 @@
         "aspect": 1.7338416070587228,
         "far": 30000
       },
-      "bytes": 257050,
-      "sha256": "a4d46272c572b15d0156a47142013832bb4f97d862b94e910ae23f0f10d1efe1"
+      "bytes": 263836,
+      "sha256": "ce04886ec0d266ce5b66e06081b4b7f3cd5a8d7da5aff23b5a54837ade0fbc58"
     },
     {
       "file": "2010-lantau-unlit.png",
@@ -583,7 +583,7 @@
       "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
       "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "2f3d000ef2bcfb89cf1e1951bacdecfa06df6f20bfd1a23de2b6591a34870575",
+      "sceneFingerprint": "5b1f739465f5029a45fa35c1d44420aed0fe3738d77c862b96d3c9358b85377d",
       "camera": {
         "position": [
           1790.012477801497,
@@ -600,8 +600,8 @@
         "aspect": 1.7338416070587228,
         "far": 30000
       },
-      "bytes": 224023,
-      "sha256": "2d68c9d89903a7c3a28505fd8f705e23a4c394b55009e7f0132d9a2ce867243d"
+      "bytes": 232847,
+      "sha256": "9e628e07b9c4fc4e3a1f63d08479122bc1f999229518443083ec327fa0bb7c6b"
     },
     {
       "file": "2010-lantau-wireframe.png",
@@ -613,7 +613,7 @@
       "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
       "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "2f3d000ef2bcfb89cf1e1951bacdecfa06df6f20bfd1a23de2b6591a34870575",
+      "sceneFingerprint": "5b1f739465f5029a45fa35c1d44420aed0fe3738d77c862b96d3c9358b85377d",
       "camera": {
         "position": [
           1790.012477801497,
@@ -630,8 +630,8 @@
         "aspect": 1.7338416070587228,
         "far": 30000
       },
-      "bytes": 378807,
-      "sha256": "f4c863a4369c3146835e073490ac00378b925b94c8914ade46352ef912e4d0fd"
+      "bytes": 359739,
+      "sha256": "2fc71113d9a87a6bf4c90f39cd86d91ad0c107b35773a782c7a03763f59f0471"
     },
     {
       "file": "2010-east.png",
@@ -643,7 +643,7 @@
       "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
       "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "2f3d000ef2bcfb89cf1e1951bacdecfa06df6f20bfd1a23de2b6591a34870575",
+      "sceneFingerprint": "5b1f739465f5029a45fa35c1d44420aed0fe3738d77c862b96d3c9358b85377d",
       "camera": {
         "position": [
           1954.735487864673,
@@ -660,8 +660,8 @@
         "aspect": 1.7338416070587228,
         "far": 30000
       },
-      "bytes": 272654,
-      "sha256": "6730473302aefb99d5363fda54930ed6e5676b75f895005828e6f0a9a1365366"
+      "bytes": 277518,
+      "sha256": "dcee0889fdeb3179284b45634c7d3be8b2ef97fcbcfb9432ba0ec554c6bef7df"
     },
     {
       "file": "2010-west.png",
@@ -673,7 +673,7 @@
       "manifestHash": "e264b6541a91b01a830903a99368122d3e4c6c84a70b91c58e7bd7849a21b5ef",
       "semanticHash": "95e920ceddb9a143f72ecf8f9f974da731d38f9038339c69ee0f991a1a2d76be",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "2f3d000ef2bcfb89cf1e1951bacdecfa06df6f20bfd1a23de2b6591a34870575",
+      "sceneFingerprint": "5b1f739465f5029a45fa35c1d44420aed0fe3738d77c862b96d3c9358b85377d",
       "camera": {
         "position": [
           1642.8257469924215,
@@ -690,8 +690,8 @@
         "aspect": 1.7338416070587228,
         "far": 30000
       },
-      "bytes": 208209,
-      "sha256": "a702cfaaf2de791374019b078fe08273938120e8a2b53422f8609214e22ece57"
+      "bytes": 217558,
+      "sha256": "8c3272ba403ac4a74458e1c836b27cecaca4f0ae80b18686e0a11ea928a45658"
     },
     {
       "file": "modern-v1-terminal.png",
@@ -703,7 +703,7 @@
       "manifestHash": "14f40a6bb61981bcba1b2ad6e3347f12f3e658896a75eabdc046f69fef911b60",
       "semanticHash": "1306d98104cc788c93b0951f1cc08b84c2d48a7b267bd16fc73869d4f62d907d",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "2f3d000ef2bcfb89cf1e1951bacdecfa06df6f20bfd1a23de2b6591a34870575",
+      "sceneFingerprint": "5b1f739465f5029a45fa35c1d44420aed0fe3738d77c862b96d3c9358b85377d",
       "camera": {
         "position": [
           -2108.3970460548608,
@@ -720,8 +720,8 @@
         "aspect": 1.7338416070587228,
         "far": 30000
       },
-      "bytes": 580905,
-      "sha256": "623a097f4cf81e0a483e9c6b80d080427b1d4e8ea943e38abef3652a0b01e151"
+      "bytes": 583825,
+      "sha256": "a680785cf125c2ab0d4d08b2b4b43c338a9cf192d9a69fef1b771d28fbe429c9"
     },
     {
       "file": "2010-v1-terminal.png",
@@ -733,7 +733,7 @@
       "manifestHash": "51c28629e096a17542e705d120126099dc78a4ca5ba9339ea6572b0ea9b0ec30",
       "semanticHash": "dad7252f63293e9dc953c06402eeb9e1ce18af2f7e49acc3702d041ff30a2e4e",
       "architectureGenerator": "airport-architecture/3.0.0",
-      "sceneFingerprint": "2f3d000ef2bcfb89cf1e1951bacdecfa06df6f20bfd1a23de2b6591a34870575",
+      "sceneFingerprint": "5b1f739465f5029a45fa35c1d44420aed0fe3738d77c862b96d3c9358b85377d",
       "camera": {
         "position": [
           -561.287248945524,
@@ -750,8 +750,8 @@
         "aspect": 1.7338416070587228,
         "far": 30000
       },
-      "bytes": 405482,
-      "sha256": "c3bd6b6c32193c8dfe156fadbf6cf4f4ba871099a0a8809b3866f911635542b5"
+      "bytes": 405732,
+      "sha256": "464d9c31f123087408af27d6183165db5da1d68f1752ec7ec486c82809b2ac30"
     }
   ]
 }

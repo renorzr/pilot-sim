@@ -97,7 +97,7 @@ test('coarse sweep intersects both slopes even with both endpoints outside',()=>
 
 test('fixed flight ticks route only a bound historical layout within its strip',t=>{
  const strip=landingStrip({id:'test-strip',material:'farmland',minZ:-2000,maxZ:200,profile:[[400,0],[600,0]]});
- const offField={...ural178,strip};
+ const offField={...ural178,levelId:'test-off-field',strip};
  const level={id:offField.levelId,airportId:'training',kind:'off-field',stage:'history',mode:'landing',offField};
  ALL_MISSIONS.push(level);
  t.after(()=>ALL_MISSIONS.splice(ALL_MISSIONS.indexOf(level),1));

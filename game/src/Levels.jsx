@@ -1,3 +1,4 @@
+import {UralResult} from './history/ural178/Panel.jsx';
 import {getLanguage} from './i18n/index.js';
 import {GameIcon,AirlineMark} from './BrandMark.jsx';
 import {Cx780Result} from './history/cx780/Panel.jsx';
@@ -56,6 +57,7 @@ export function LevelSelect({firstMenu,languageSwitch,progress,historyProgress={
  </section></div>;
 }
 export function LevelResult({state:s,onRetry,onRestart,onNext,onMenu,onClose,onPractice,cx780Caption}){
+ if(s.ural178)return <UralResult state={s} onRetry={onRetry} onRestart={onRestart} onClose={onClose}/>;
  if(s.cx780)return <Cx780Result caption={cx780Caption} state={s} onRestart={onRestart} onRetry={onRetry} onMenu={onMenu} onClose={onClose}/>;
  if(s.af447)return <Af447Result state={s} onRestart={onRestart} onMenu={onMenu} onClose={onClose}/>;
  if(s.sichuan)return <SichuanResult state={s} onRestart={onRestart} onRetry={onRetry} onMenu={onMenu} onClose={onClose}/>;

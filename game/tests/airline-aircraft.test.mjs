@@ -32,6 +32,10 @@ test('all airport practices and flights select only a supported registered aircr
     assert.equal(aircraftIdentity(aircraft),aircraftIdentity(CX780_APPEARANCE));
     assert.equal(aircraft.model,'a330-342');
     assert.equal(aircraft.livery,'cathay-bhll-2010');
+   }else if(level.id==='history-ural178'){
+    const {aircraft}=create();
+    assert.equal(aircraft.model,'a321-211');
+    assert.equal(aircraft.livery,'ural-vq-boz-2019');
    }else assert.throws(create);
   }
  }

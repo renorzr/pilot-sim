@@ -1,3 +1,5 @@
+import uralText from '../history/ural178/text.json' with {type:'json'};
+import {historicalClip} from '../history/media.js';
 import {scripts,localScripts} from '../comms/runway-radio.js';
 import cx780Text from '../history/cx780/text.json' with {type:'json'};
 import {cx780Clip} from '../history/cx780/media.js';
@@ -15,7 +17,7 @@ import historicalRadio from '../history/radio-script.json' with {type:'json'};
 import failureScript from '../failure/script.json' with {type:'json'};
 import rescueScript from '../history/rescue-script.json' with {type:'json'};
 import openingScript from '../history/opening-script.json' with {type:'json'};
-const dictionary={...english,...af447Text,...qf32Text,...sichuanText,...cx780Text};
+const dictionary={...english,...af447Text,...qf32Text,...sichuanText,...cx780Text,...uralText};
 for(const line of Object.values(af447Script))dictionary[line.zh]=line.en;
 for(const line of Object.values(sichuanScript))dictionary[line.zh]=line.en;
 for(const line of Object.values(qf32Script))dictionary[line.zh]=line.en;
@@ -45,6 +47,7 @@ export const missingTranslations=()=>[...missing];
 // A controller's instruction and a pilot's readback can share Chinese text
 // while requiring different English wording. Resolve runway captions by clip.
 export function radioLineText(line,locale=language){
+ if(line?.clip?.startsWith('us1549-'))return historicalClip(line.clip,locale)?.text??t(line.text,locale);
  if(line?.clip?.startsWith('cx780-'))return cx780Clip(line.clip,locale)?.text??line.text;
  const match=line?.clip?.match(/^rwy-(\d+[lrc]?)-(.+)-(\d+)$/i);
  if(match){const text=scripts[match[1].toUpperCase()]?.[locale]?.[match[2]]?.[Number(match[3])]?.[1];if(text)return text;}

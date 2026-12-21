@@ -50,6 +50,7 @@ export function stepEngines(s,targetSpeed,dt,d=aircraftDefinition(s)){
   e.maxThrustN=engineCapacity(s,e,d);
   e.thrustN=running?e.spool*e.maxThrustN*(reversing?p.reverseFactor:1):0;
   e.n1=running?p.idleN1+e.spool*p.n1Range:Math.max(e.spool*p.n1Range,Math.min(a.tas*p.windmillGain,p.windmillMaxN1));
+  if(s.ural178&&running&&e.damageCause==='bird-strike')e.n1=p.idleN1+e.spool*p.n1Range*Math.sqrt(e.health);
  }
  s.totalThrustN=s.engines.reduce((sum,e)=>sum+e.thrustN,0);
  s.thrust=Math.max(0,s.totalThrustN/totalCapacity);

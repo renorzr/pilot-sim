@@ -29,7 +29,7 @@ const dialogue=(s,key)=>{
  const call=routeCalls[key];
  if(call)return {lines:[['pilot',call.signal+'. 塔台，云际三二零。'],script[call.reply][1]],clips:[key,call.reply+'-1']};
  const airport=airportOf(s),runway=selectedRunway(airport);
- const dynamic=!s.historical&&!s.qf32&&!s.sichuan&&!s.cx780&&scripts[runway];
+ const dynamic=!s.historical&&!s.qf32&&!s.sichuan&&!s.ural178&&!s.cx780&&scripts[runway];
  if(dynamic?.zh[key])return{lines:dynamic.zh[key],prefix:`rwy-${runway.toLowerCase()}-`};
  const group=airport.radioProfile?.group,local=localScripts[group];
  if(local?.zh[key])return{lines:local.zh[key],prefix:group+'-'};
@@ -96,7 +96,7 @@ export function clearRadioEvents(s,prefix){
 // Let each media-timed take finish before releasing its caption and queue slot.
 // This state belongs to the live media element, never a checkpoint or replay.
 const transmissionProgress=new WeakMap();
-export const hasHistoricalRadio=s=>!!(s.historical||s.qf32||s.sichuan||s.cx780);
+export const hasHistoricalRadio=s=>!!(s.historical||s.qf32||s.sichuan||s.ural178||s.cx780);
 export const isGatePreparation=(s,line)=>s.ground?.stage==='gate'&&line?.event==='preparation';
 export function matchesRadioPlayback(radio,media){
  const line=radio?.active;

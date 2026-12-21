@@ -158,7 +158,7 @@ export function App(){
     if(mission?.recordedAirport){
       try{
         const {prepareRecordedAirport}=await import('./replay/recorded-airports.js');
-        await prepareRecordedAirport(mission.airportId);
+        await prepareRecordedAirport({levelId:mission.id,airportId:mission.airportId});
       }catch(error){if(request===selection.current)setError(error.message);return;}
       if(request!==selection.current)return;
     }

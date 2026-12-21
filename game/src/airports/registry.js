@@ -25,10 +25,13 @@ import {US1549_PROFILE,historicalRunwayElevation} from '../history/us1549-profil
 const rad=Math.PI/180,earth=6378137;
 const names={pudong:{cityId:'shanghai',city:'上海',shortName:'上海浦东'},hongqiao:{cityId:'shanghai',city:'上海',shortName:'上海虹桥'},lga:{cityId:'new-york',city:'纽约',shortName:'纽约拉瓜迪亚'},daxing:{cityId:'beijing',city:'北京',shortName:'北京大兴'},xiaoshan:{cityId:'hangzhou',city:'杭州',shortName:'杭州萧山'},changi:{cityId:'singapore',city:'新加坡',shortName:'新加坡樟宜'},kansai:{cityId:'osaka',city:'大阪',shortName:'大阪关西'},jfk:{cityId:'new-york',city:'纽约',shortName:'纽约肯尼迪'},lax:{cityId:'los-angeles',city:'洛杉矶',shortName:'洛杉矶'}};
 const training={id:'training',scenery:scenery.training,name:'海岸训练机场',runway:{...RUNWAY,id:'27',heading:270},elevationM:0};
-function makeAirport(data,id,activeRunway,name,english,view){
+function makeAirport(data,id,activeRunway,name,english,view,calibration){
  const source=data.runways.find(r=>r.ends.some(e=>e.id===activeRunway));if(!source)throw new Error(`${id}: missing runway ${activeRunway}`);
  const selectedEnd=source.ends.find(e=>e.id===activeRunway),otherEnd=source.ends.find(e=>e.id!==activeRunway),threshold={...selectedEnd,...selectedEnd.threshold},opposite={...otherEnd,...otherEnd.threshold};
- const longitudeScale=earth*rad*Math.cos(threshold.latitude*rad),latitudeScale=earth*rad;
+ // Event charts can pin both thresholds as well as the surveyed azimuth.
+ const angle=calibration?.trueHeading*rad;
+ const longitudeScale=calibration?calibration.lengthM*Math.sin(angle)/(opposite.longitude-threshold.longitude):earth*rad*Math.cos(threshold.latitude*rad);
+ const latitudeScale=calibration?calibration.lengthM*Math.cos(angle)/(opposite.latitude-threshold.latitude):earth*rad;
  const east=(opposite.longitude-threshold.longitude)*longitudeScale,north=(opposite.latitude-threshold.latitude)*latitudeScale;
  const bearing=(Math.atan2(east,north)/rad+360)%360,c=Math.cos(bearing*rad),s=Math.sin(bearing*rad);
  const project=(longitude,latitude)=>{const e=(longitude-threshold.longitude)*longitudeScale,n=(latitude-threshold.latitude)*latitudeScale;return{x:e*c-n*s,z:-(e*s+n*c)};};
@@ -87,9 +90,14 @@ for(const airport of AIRPORTS){
  airport.radioProfile??={group:airport.id,recordedEnd:airport.runway.id};
 }
 const runwayBases=[...AIRPORTS],recordedLayouts=new Map();
+export function recordedEventAirport(data,options){
+ const airport=makeAirport(freezeLayout(data),data.airportId,data.defaultRunwayId,options.name,options.english,null,data.runways[0]);
+ return Object.assign(airport,options,{event:true});
+}
 export function registerRecordedAirport(airport){
  if(airportById.has(airport.id)||recordedLayouts.has(airport.data.layoutId))throw Error('Duplicate archived layout');
- runwayBases.push(airport);airportById.set(airport.id,airport);recordedLayouts.set(airport.data.layoutId,airport);
+ if(!airport.event)runwayBases.push(airport);
+ airportById.set(airport.id,airport);recordedLayouts.set(airport.data.layoutId,airport);
 }
 // An independent event world shares the NYC horizontal source frame. It has no
 // active runway at the frame origin and uses MSL metres, with river level zero.
@@ -133,7 +141,9 @@ export const projectDaxing=(longitude,latitude)=>DAXING.project(longitude,latitu
 export const unprojectDaxing=(x,z)=>DAXING.unproject(x,z);
 export const daxingGradingBounds=()=>DAXING.grading;
 export function sampleAirportElevation(value,x,z){
- const airport=airportOf(value),d=airport.data.dem,{longitude,latitude}=airport.unproject(x,z),[south,west,north,east]=d.bounds;
+ const airport=airportOf(value);
+ if(airport.scenery.heightAt)return airport.scenery.heightAt(x,z);
+ const d=airport.data.dem,{longitude,latitude}=airport.unproject(x,z),[south,west,north,east]=d.bounds;
  const gx=Math.max(0,Math.min(d.columns-1.000001,(longitude-west)/(east-west)*(d.columns-1)));
  const gy=Math.max(0,Math.min(d.rows-1.000001,(latitude-south)/(north-south)*(d.rows-1)));
  const i=Math.floor(gx),j=Math.floor(gy),u=gx-i,v=gy-j,k=j*d.columns+i;

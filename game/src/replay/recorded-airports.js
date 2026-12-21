@@ -1,3 +1,4 @@
+import ural from '../history/ural178/manifest.json' with {type:'json'};
 import entries from './recorded-airports.json' with {type:'json'};
 import {airportOf,airportBaseId,registerRecordedAirport,surveyedAirport} from '../airports/registry.js';
 import {recordedDepartures} from '../missions/ground.js';
@@ -23,7 +24,16 @@ async function download(path){
 async function install(record,read){
  const bytes=await read(record.path);
  if(bytes.byteLength!==record.bytes||await hash(bytes)!==record.sha256)throw Error('Recorded airport checksum mismatch');
- const {layout,dem,routes}=JSON.parse(new TextDecoder().decode(bytes));
+ const data=JSON.parse(new TextDecoder().decode(bytes));
+ if(record===ural){
+  const {installUral178}=await import('../history/ural178/scene.js');
+  const airport=installUral178(data,record);
+  registerRecordedAirport(airport);
+  return airport;
+ }
+ return installHongKong(record,data);
+}
+function installHongKong(record,{layout,dem,routes}){
  const {id,airportId}=record,historicalLayout=airportId==='hongkong-2010-v1';
  const grid=layout.revision===1?240:480;
  const airport=surveyedAirport(layout,dem,{
@@ -46,7 +56,10 @@ async function install(record,read){
 // Resolve the saved layout before interpreting any runway-relative channels.
 export function prepareRecordedAirport(value,read=download){
  const layout=value?.airportLayout?.layoutId;
- const record=entries.find(r=>layout?r.layoutId===layout:r.id===airportBaseId(value));
+ const event=layout===ural.layoutId||airportBaseId(value)===ural.id;
+ if(event&&(value?.levelId!==ural.levelId||value.airportId!==ural.id||(layout&&layout!==ural.layoutId)))
+  throw Error('Ural 178 layout requires its historical mission and frame');
+ const record=event?ural:entries.find(r=>layout?r.layoutId===layout:r.id===airportBaseId(value));
  if(!record)return null;
  if(!loading.has(record.id))loading.set(record.id,install(record,read).catch(error=>{loading.delete(record.id);throw error;}));
  return loading.get(record.id).then(()=>airportOf(value));

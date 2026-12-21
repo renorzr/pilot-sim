@@ -115,6 +115,9 @@ All paths below are relative to this file.
   logs and media.
 - A fresh checkout prepares pinned runtime data with `npm --prefix game run
   assets:pull`; this anonymous download needs no credentials or historical QA.
+  In linked Ticket and batch worktrees use the default checkout cache
+  `.cache/local-deploy/` for both checks and deployment. Do not redirect
+  `PILOT_ASSET_CACHE` into disposable QA runs or clean it between stages.
   Tests/build then run offline against the verified cache. Keep the asset lock,
   source/license notices and generation tools in Git; keep large payloads in OSS.
   Never silently overwrite edited source data or rewrite existing asset versions.

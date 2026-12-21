@@ -13,7 +13,8 @@ npm --prefix game run dev -- --host 127.0.0.1 --port 5173
 Large city, map and radio payloads are pinned in `ops/assets/store-lock.json`
 and stored in the dedicated `pilot-sim-assets` OSS bucket. `assets:pull` downloads
 anonymous HTTPS objects, verifies every SHA-256 and materializes local asset paths
-from `~/.cache/pilot-sim/assets` (override with `PILOT_ASSET_CACHE`). Later tests
+from `~/.cache/pilot-sim/assets` in the main checkout or `.cache/local-deploy/`
+in a linked worktree (override with `PILOT_ASSET_CACHE` for isolated tests). Later tests
 and builds work offline. The local `public/` directory retains versioned source
 assets and materialized caches; the Workbench-managed preview serves an independent
 publication directory, not this primary checkout. `game/public/assets` supports local
@@ -206,6 +207,9 @@ The registered Workbench preview runs a clean locked install and one
 downloads during site checks. Ordinary local checks remain offline. Each
 checkout keeps its own `.cache/local-deploy/` with immutable objects and
 checksummed, atomically replaced receipts. Losing it costs a cache miss.
+The standard worktree pull, test runner and local builder share the object
+directory. A verified copy can be seeded from the host user cache when readable.
+A container needs no host home mount. Each checkout writes its own files.
 Keep the objects while working links point into them. A fresh checkout, a
 different checkout path or removal of ignored outputs can reduce reuse.
 

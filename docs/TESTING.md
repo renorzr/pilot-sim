@@ -131,8 +131,10 @@ Within a release, asset preparation and lock-byte validation share this context.
 Metadata guards before building and at exit detect mutation by child tools;
 unchanged bytes are not hashed again. The report distinguishes logical path
 checks, hash executions, bytes hashed and identity hits. Logical guards are
-necessary even when content identities are shared. Cross-run caches hold bytes,
-not trusted passing results.
+necessary even when content identities are shared. A full worktree pull and
+the asset stage of checks write a checksummed identity receipt for a later
+pull or local deployment. Ordinary checks and releases still start with fresh
+byte validation. The receipt never skips a test or certifies a build.
 
 `preparePublic` prunes complete pinned pack directories **before traversing**
 when packs are excluded. It still traverses/copies the entire pack when local

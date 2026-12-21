@@ -310,3 +310,87 @@ test('a reclaimed legacy QA object can be replaced without accepting an arbitrar
  await rm(path);await symlink(join(dir,'unmanaged'),path);
  await assert.rejects(materialize({directory:dir,cache,lock,offline:true}),/edited asset/);
 }));
+
+test('a linked checkout hands verified objects to the local builder without a second copy or hash',()=>fixture(async dir=>{
+ const {cacheFor,pullAssets}=await import('../../ops/asset-store.mjs');
+ const {CheckContext}=await import('../../ops/lib/check-context.mjs');
+ const {LocalSite}=await import('../../ops/lib/local-site.mjs');
+ const {readlink,utimes}=await import('node:fs/promises');
+ await writeFile(join(dir,'.git'),'gitdir: /workbench-git');
+ const cache=join(dir,'.cache/local-deploy'),name=join(dir,'public/assets/cities/test/data');
+ assert.equal(cacheFor(dir,''),cache);
+ assert.equal(cacheFor(dir,join(dir,'override')),join(dir,'override'));
+ const body='warm worktree',lock=makeLock([record('data',body),record('copy',body)]);
+ await writeLock(dir,lock);
+ await writeFile(name,body);
+ await writeFile(join(dir,'public/assets/cities/test/copy'),body);
+ const pull=()=>pullAssets({directory:dir,cache,offline:true});
+ assert.equal((await pull()).fetched,0);
+ const object=join(cache,'objects',digest(body)),before=await stat(object);
+ assert.equal(await readlink(name),object);
+ const deploy=async()=>{
+  const context=new CheckContext(dir),site=new LocalSite(context);
+  await site.start();
+  await materialize({directory:dir,cache:site.cache,context:context.assets,offline:true});
+  await verifyLocal({directory:dir,context:context.assets});
+  await site.prepared();
+  return {reason:site.assetReason,...context.assets.metrics};
+ };
+ const warm=await deploy();
+ assert.equal(warm.reason,'hit');
+ assert.equal(warm.hashes,0);
+ assert.equal((await stat(object)).ino,before.ino);
+ assert.equal((await pull()).hashBytes,0);
+ await writeFile(join(cache,'assets.json'),'{');
+ assert.equal((await deploy()).hashes,1);
+ await writeFile(join(dir,'ops/asset-store.mjs'),'updated');
+ assert.equal((await deploy()).reason,'inputs changed');
+ await writeFile(object,'fake worktree');
+ await utimes(object,before.atime,before.mtime);
+ await assert.rejects(deploy(),/Asset operation failed/);
+ await writeFile(object,body);
+ assert.equal((await deploy()).hashes,1);
+ await editPack({directory:dir,group:'cities/test'});
+ await writeFile(name,'my edits');
+ await assert.rejects(deploy(),/edited asset/);
+ assert.equal(await readFile(name,'utf8'),'my edits');
+}));
+
+test('workspace cache rejects redirected storage and keeps receipts isolated',()=>fixture(async dir=>{
+ const {pullAssets}=await import('../../ops/asset-store.mjs');
+ const cache=join(dir,'.cache/local-deploy');
+ await writeLock(dir,makeLock([record('data','body')]));
+ await mkdir(join(dir,'foreign'));
+ await symlink(join(dir,'foreign'),join(dir,'.cache'),'dir');
+ await assert.rejects(pullAssets({directory:dir,cache,offline:true}),/directory link/);
+ await assert.rejects(stat(join(dir,'foreign/local-deploy')),/ENOENT/);
+}));
+
+test('a worktree seeds offline from verified host bytes and never modifies the host cache',()=>fixture(async dir=>{
+ const {execFileSync}=await import('node:child_process');
+ const {readlink}=await import('node:fs/promises');
+ const body='verified seed',lock=makeLock([record('data',body)]);
+ const source=join(dir,'home/.cache/pilot-sim/assets/objects',digest(body));
+ const target=join(dir,'.cache/local-deploy/objects',digest(body));
+ const path=join(dir,'public/assets/cities/test/data');
+ await mkdir(join(source,'..'),{recursive:true});
+ await writeFile(join(dir,'.git'),'gitdir: /workbench-git');
+ await writeLock(dir,lock);
+ const code=`import {pullAssets} from ${JSON.stringify(new URL('../../ops/asset-store.mjs',import.meta.url).href)};
+ console.log(JSON.stringify(await pullAssets({directory:process.cwd(),offline:true})))`;
+ const pull=()=>JSON.parse(execFileSync(process.execPath,['--input-type=module','-e',code],{
+  cwd:dir,encoding:'utf8',stdio:'pipe',env:{...process.env,HOME:join(dir,'home'),PILOT_ASSET_CACHE:''}
+ }));
+ await writeFile(source,'corrupt bytes');
+ assert.throws(pull,/Missing offline asset/);
+ await assert.rejects(stat(target),/ENOENT/);
+ await writeFile(source,body);
+ assert.equal(pull().seeded,1);
+ assert.notEqual((await stat(source)).ino,(await stat(target)).ino);
+ assert.equal(await readlink(path),target);
+ await writeFile(target,'corrupt bytes');
+ assert.equal(await readFile(source,'utf8'),body);
+ assert.equal(pull().seeded,1);
+ assert.equal(await readFile(path,'utf8'),body);
+ assert.equal(pull().hashBytes,0);
+}));

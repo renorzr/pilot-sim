@@ -1,36 +1,14 @@
-import {mkdir,readFile,writeFile,readdir,rm,rename,lstat,readlink,symlink,realpath} from 'node:fs/promises';
+import {mkdir,readFile,readdir,rm,lstat,readlink,symlink,realpath} from 'node:fs/promises';
 import {dirname,join} from 'node:path';
-import {randomUUID} from 'node:crypto';
+import {receipt,seal,workspaceCache,assetReceipt} from './asset-cache.mjs';
+export {receipt,seal};
 import {isDeepStrictEqual} from 'node:util';
 import {createRequire} from 'node:module';
-import {digest,hashFile,preparePublic,readLock,objectKey,routeModule,selected,concurrent} from '../asset-store.mjs';
+import {hashFile,preparePublic,readLock,objectKey,routeModule,selected,concurrent} from '../asset-store.mjs';
 import {timer} from './deploy-metrics.mjs';
 
 const namespace='_flight-assets';
-const keyFor=value=>digest(JSON.stringify(value));
 const stable={contentOnly:true,allEntries:true};
-
-// Checksummed local hints. Never use receipt paths for filesystem operations.
-export async function receipt(path,key){
- let data;
- try{
-  const info=await lstat(path);
-  if(!info.isFile()||info.size>64*1024*1024)return {reason:'invalid receipt'};
-  data=JSON.parse(await readFile(path,'utf8'));
- }
- catch(e){if(e.code==='ENOENT'||e instanceof SyntaxError)return {reason:e.code?'missing':'invalid JSON'};throw e;}
- if(!data||data.checksum!==keyFor([data.key,data.value]))return {reason:'checksum mismatch'};
- if(data.key!==key)return {reason:'inputs changed'};
- return {value:data.value,reason:'hit'};
-}
-export async function seal(path,key,value){
- const next=path+'.'+randomUUID();
- await mkdir(dirname(path),{recursive:true});
- try{
-  await writeFile(next,JSON.stringify({key,value,checksum:keyFor([key,value])}),{flag:'wx'});
-  await rename(next,path);
- }finally{await rm(next,{force:true});}
-}
 
 async function inventory(root,metrics,omitPacks=false){
  const files=[];
@@ -72,16 +50,16 @@ export class LocalSite {
  constructor(context){
   this.context=context;
   this.root=context.root;
-  this.cache=join(this.root,'.cache/local-deploy');
+  this.cache=workspaceCache(this.root);
   this.dist=join(this.root,'game/dist');
   this.client=join(this.dist,'client');
   this.checked=join(this.cache,'checked.json');
  }
  async start(){
-  for(const dir of [join(this.root,'.cache'),this.cache,join(this.cache,'objects'),this.dist]){
-   await mkdir(dir,{recursive:true});
-   if(await realpath(dir)!==dir)throw Error('Unexpected local build directory link: '+dir);
-  }
+  this.proof=await assetReceipt(this.context);
+  this.assetReason=this.proof.reason;
+  await mkdir(this.dist,{recursive:true});
+  if(await realpath(this.dist)!==this.dist)throw Error('Unexpected local build directory link: '+this.dist);
   await rm(this.checked,{force:true});
   this.lock=await readLock(this.root);
   this.records=selected(this.lock).map(({pack,file})=>({
@@ -90,14 +68,9 @@ export class LocalSite {
   }));
   const routes=await readFile(join(this.root,'game/src/asset-packs.js'),'utf8');
   if(routes!==routeModule(this.lock))throw Error('Runtime pack routes disagree with lock');
-  this.assetKey=await this.context.fingerprint(['ops/assets/store-lock.json','ops/asset-store.mjs','ops/lib/asset-validation-context.mjs','ops/lib/local-site.mjs'],{namespace,cache:this.cache},stable);
-  this.assetFile=join(this.cache,'assets.json');
-  const old=await receipt(this.assetFile,this.assetKey);
-  this.assetReason=old.reason==='hit'&&!this.context.assets.restore(old.value)?'invalid keys':old.reason;
-  await rm(this.assetFile,{force:true});
  }
  async prepared(){
-  await seal(this.assetFile,this.assetKey,[...this.context.assets.proven]);
+  await this.proof.save();
  }
  async build(task,vite,adapter){
   const {root,cache,context,dist,client}=this;

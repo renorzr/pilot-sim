@@ -1,9 +1,10 @@
 // Workbench build only. Keep npm ci as the locked, clean toolchain boundary.
 import {spawnSync} from 'node:child_process';
 import {resolve} from 'node:path';
+import {workspaceCache} from './lib/asset-cache.mjs';
 import {timer} from './lib/deploy-metrics.mjs';
 
-const env={...process.env,PILOT_ASSET_CACHE:resolve('.cache/local-deploy'),PILOT_LOCAL_BUILD:'1',VITE_ASSET_ORIGIN:'/_flight-assets'};
+const env={...process.env,PILOT_ASSET_CACHE:workspaceCache(process.cwd()),PILOT_LOCAL_BUILD:'1',VITE_ASSET_ORIGIN:'/_flight-assets'};
 function run(stage,command,...args){
  const finish=timer(stage);
  const result=spawnSync(command,args,{stdio:'inherit',env});

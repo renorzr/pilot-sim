@@ -1,6 +1,6 @@
 // Versioned public payloads; credentials belong to ossutil, never this catalogue.
 import {fetchOSS} from './lib/oss-fetch.mjs';
-import {createReadStream} from 'node:fs';
+import {createReadStream,lstatSync} from 'node:fs';
 import {mkdir,readFile,writeFile,readdir,stat,lstat,readlink,realpath,rm,rename,unlink,symlink,copyFile,open} from 'node:fs/promises';
 import {createHash,randomUUID} from 'node:crypto';
 import {resolve,dirname,basename,relative,sep,posix} from 'node:path';
@@ -10,11 +10,20 @@ import {spawn} from 'node:child_process';
 import {get as getHTTP} from 'node:http';
 import {get as getHTTPS} from 'node:https';
 import {pipeline} from 'node:stream/promises';
+import {workspaceCache,assetReceipt,ensureWorkspaceCache} from './lib/asset-cache.mjs';
+import {CheckContext} from './lib/check-context.mjs';
 import {AssetValidationContext} from './lib/asset-validation-context.mjs';
 export {AssetValidationContext} from './lib/asset-validation-context.mjs';
 export const project=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const lockPath='ops/assets/store-lock.json';
-export const defaultCache=process.env.PILOT_ASSET_CACHE||resolve(homedir(),'.cache/pilot-sim/assets');
+const userCache=resolve(homedir(),'.cache/pilot-sim/assets');
+// Both Docker and native Workbench agents see the same linked checkout path.
+// Never leave public links pointing into a temporary container HOME.
+export function cacheFor(root,override=process.env.PILOT_ASSET_CACHE){
+ if(override)return resolve(override);
+ return lstatSync(resolve(root,'.git'),{throwIfNoEntry:false})?.isFile()?workspaceCache(root):userCache;
+}
+export const defaultCache=cacheFor(project);
 export const digest=b=>createHash('sha256').update(b).digest('hex');
 export async function hashFile(file){const h=createHash('sha256');for await(const b of createReadStream(file))h.update(b);return h.digest('hex');}
 export function safePath(base,path){if(typeof path!=='string'||path.includes('\\')||path.startsWith('/')||path.split('/').some(p=>!p||p==='.'||p==='..'))throw Error('Invalid asset path: '+path);const result=resolve(base,path);if(!result.startsWith(resolve(base)+sep))throw Error('Asset path escaped root');return result;}
@@ -92,12 +101,15 @@ async function managedCacheLink(path,cache,context,directory){
  // Older Workbench batches pointed at a disposable QA run. A reclaimed
  // batch leaves dangling links which the next verified pull must replace.
  const previous=relative(directory,dirname(target)).split(sep).join('/');
- const legacy=/^qa\/runs\/[0-9a-f-]{36}\/asset-cache\/objects$/.test(previous);
+ const legacy=previous==='qa/assets-cache/objects'||previous==='.cache/local-deploy/objects'||/^qa\/runs\/[0-9a-f-]{36}\/asset-cache\/objects$/.test(previous);
  if((dirname(target)!==resolve(cache,'objects')&&!legacy)||!/^[a-f0-9]{64}$/.test(name))return false;
  try{await context.verify(target,{bytes:Number((await stat(target)).size),sha256:name});return true;}catch(e){if(e.code==='ENOENT')return true;throw e;}
 }
-export async function materialize({directory=project,cache=defaultCache,lock,group,offline=false,context=new AssetValidationContext()}={}){
+export async function materialize({directory=project,cache=cacheFor(directory),lock,group,offline=false,context=new AssetValidationContext()}={}){
  lock=validateLock(lock||await readLock(directory));const items=selected(lock,group);if(!items.length)throw Error('No matching asset group');let fetched=0,reused=0,transportBytes=0;
+ const workspace=resolve(cache)===workspaceCache(directory);
+ if(workspace)await ensureWorkspaceCache(directory);
+ let seeded=0;
  // Deduplicate by content identity before concurrent cache writes.
  const unique=[...new Map(items.map(x=>[x.file.sha256,x])).values()];
  await concurrent(unique,async({pack,file})=>{
@@ -105,6 +117,20 @@ export async function materialize({directory=project,cache=defaultCache,lock,gro
  const info=await exists(cached);
  if(info&&!info.isFile())throw Error('Invalid asset cache entry: '+cached);
  if(info&&await valid(cached)){reused++;return;}
+ // Read the normal checkout cache as a seed only. Verify our own copy
+ // before publication; never share writable files or follow foreign links.
+ if(workspace&&userCache!==resolve(cache)){
+  const source=resolve(userCache,'objects',file.sha256);
+  const seed=await exists(source).catch(e=>{if(e.code!=='EACCES')throw e;});
+  if(seed?.isFile()&&seed.size===file.bytes){
+   const temp=cached+'.partial-'+randomUUID();
+   try{
+    await copyFile(source,temp);
+    if(await valid(temp)){await rename(temp,cached);seeded++;reused++;return;}
+   }catch(e){if(!['ENOENT','EACCES'].includes(e.code))throw e;}
+   finally{await unlink(temp).catch(()=>{});}
+  }
+ }
  const local=safePath(resolve(directory,'public'),pack.prefix+file.path);
  // A radio delta ships new takes in Git. Unchanged objects are still
  // available under the original immutable OSS pack, with the same hashes.
@@ -116,11 +142,23 @@ export async function materialize({directory=project,cache=defaultCache,lock,gro
  const owned=current?.isSymbolicLink()&&resolve(dirname(local),await readlink(local))===cached;
  if(current&&!owned&&!await managedCacheLink(local,cache,context,directory))throw Error('Local asset differs from lock; snapshot intentional edits first: '+local);if(offline)throw Error('Missing offline asset: '+pack.prefix+file.path);await downloadVerified(remoteUrl(lock,pack.baseSha256?{...pack,sha256:pack.baseSha256}:pack,file),cached,file);fetched++;transportBytes+=file.bytes;}
  });
- for(const{pack,file}of items){const local=safePath(resolve(directory,'public'),pack.prefix+file.path),cached=safePath(cache,'objects/'+file.sha256),old=await exists(local);if(old?.isSymbolicLink()&&resolve(dirname(local),await readlink(local))===cached)continue;
- if(old&&!await managedCacheLink(local,cache,context,directory)){try{await context.verify(local,file);}catch(e){throw Error('Refusing to replace edited asset: '+local,{cause:e});}}
- await mkdir(dirname(local),{recursive:true});const temp=local+'.link-'+randomUUID();await symlink(cached,temp);await rename(temp,local);
+ for(const {pack,file} of items){
+  const local=safePath(resolve(directory,'public'),pack.prefix+file.path),cached=safePath(cache,'objects/'+file.sha256),old=await exists(local);
+  if(old?.isSymbolicLink()&&resolve(dirname(local),await readlink(local))===cached)continue;
+  if(old&&!await managedCacheLink(local,cache,context,directory)){try{await context.verify(local,file);}catch(e){throw Error('Refusing to replace edited asset: '+local,{cause:e});}}
+  await mkdir(dirname(local),{recursive:true});const temp=local+'.link-'+randomUUID();await symlink(cached,temp);await rename(temp,local);
  }
- return{files:items.length,fetched,reused,cache,transportHashes:fetched,transportBytes};
+ return{files:items.length,fetched,reused,seeded,cache,transportHashes:fetched,transportBytes};
+}
+
+export async function pullAssets({directory=project,group,offline=false,cache=cacheFor(directory)}={}){
+ if(group||cache!==workspaceCache(directory))return materialize({directory,cache,group,offline});
+ const context=new CheckContext(directory),proof=await assetReceipt(context);
+ const lock=await readLock(directory);
+ const result=await materialize({directory,cache,lock,offline,context:context.assets});
+ await verifyLocal({directory,lock,context:context.assets});
+ await proof.save();
+ return {...result,receipt:proof.reason,hashBytes:context.assets.metrics.bytes};
 }
 // Detach a selected working pack before authoring it; immutable cache objects
 // remain reusable by other checkouts and previous versions.
@@ -215,5 +253,5 @@ export async function preparePublic({directory=project,output=resolve(directory,
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
  const [command,...args]=process.argv.slice(2),option=name=>{const i=args.indexOf('--'+name);return i<0?undefined:args[i+1];},group=option('group');
- try{let result;if(command==='snapshot')result=await snapshot({origin:option('origin'),bucket:option('bucket')});else if(command==='pull')result=await materialize({group,offline:args.includes('--offline')});else if(command==='verify')result=await verifyLocal({group});else if(command==='edit')result=await editPack({group});else if(command==='push')result=await upload({group});else if(command==='verify-remote')result=await verifyRemote({group,seal:args.includes('--seal')});else if(command==='check-published')result=await checkPublished();else if(command==='prepare-public')result=await preparePublic();else throw Error('Usage: asset-store.mjs snapshot [--origin HTTPS_URL --bucket oss://BUCKET/PREFIX] | pull [--group cities/kansai] [--offline] | edit --group cities/kansai | verify | push | verify-remote [--seal] | check-published | prepare-public');console.log(command==='snapshot'?{packs:result.packs.length,files:selected(result).length}:result);}catch(e){console.error(e);process.exitCode=1;}
+ try{let result;if(command==='snapshot')result=await snapshot({origin:option('origin'),bucket:option('bucket')});else if(command==='pull')result=await pullAssets({group,offline:args.includes('--offline')});else if(command==='verify')result=await verifyLocal({group});else if(command==='edit')result=await editPack({group});else if(command==='push')result=await upload({group});else if(command==='verify-remote')result=await verifyRemote({group,seal:args.includes('--seal')});else if(command==='check-published')result=await checkPublished();else if(command==='prepare-public')result=await preparePublic();else throw Error('Usage: asset-store.mjs snapshot [--origin HTTPS_URL --bucket oss://BUCKET/PREFIX] | pull [--group cities/kansai] [--offline] | edit --group cities/kansai | verify | push | verify-remote [--seal] | check-published | prepare-public');console.log(command==='snapshot'?{packs:result.packs.length,files:selected(result).length}:result);}catch(e){console.error(e);process.exitCode=1;}
 }

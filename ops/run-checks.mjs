@@ -9,7 +9,8 @@ import {createHash} from 'node:crypto';
 import {tasksFor,testFiles,quickFiles,sourceInputs,toolingFiles,siteFile,allSuiteFiles} from './test-manifest.mjs';
 import {CheckContext,topologicalTasks} from './lib/check-context.mjs';
 import {selectChanged,selectDomain,inventory} from './lib/select-tests.mjs';
-import {materialize,verifyLocal} from './asset-store.mjs';
+import {workspaceCache,assetReceipt} from './lib/asset-cache.mjs';
+import {defaultCache,materialize,verifyLocal} from './asset-store.mjs';
 import {checkBuiltSite} from './check-built-site.mjs';
 import {LocalSite} from './lib/local-site.mjs';
 import {timer} from './lib/deploy-metrics.mjs';
@@ -138,10 +139,14 @@ export async function runChecks({mode='full',base,domain,pagesBase=process.env.P
    if(task.kind==='assets'){
     const prepare=timer('assets-prepare'),prepareStart=performance.now();
     await site?.start();
-    details.preparation=await materialize({offline:!allowDownload||offline,context:context.assets});details.preparationSeconds=(performance.now()-prepareStart)/1000;
-    prepare({cache:site?.assetReason,hashBytes:context.assets.metrics.bytes+details.preparation.transportBytes,fetched:details.preparation.fetched});
+    // Test runs still perform fresh byte validation. Let a later local
+    // deployment reuse only the proven identities, never the test outcome.
+    const proof=!site&&defaultCache===workspaceCache(project)
+     ?await assetReceipt(context,{restore:false}):null;
+    details.preparation=await materialize({cache:site?.cache??defaultCache,offline:!allowDownload||offline,context:context.assets});details.preparationSeconds=(performance.now()-prepareStart)/1000;
+    prepare({cache:site?.assetReason,hashBytes:context.assets.metrics.bytes+details.preparation.transportBytes,fetched:details.preparation.fetched,seeded:details.preparation.seeded});
     const verify=timer('assets-verify'),verifyStart=performance.now(),bytes=context.assets.metrics.bytes;
-    await verifyLocal({context:context.assets});await site?.prepared();
+    await verifyLocal({context:context.assets});await site?.prepared();await proof?.save();
     details.verificationSeconds=(performance.now()-verifyStart)/1000;
     verify({hashBytes:context.assets.metrics.bytes-bytes});
    }else if(task.kind==='verify')details=await verifyAssets(task.id);

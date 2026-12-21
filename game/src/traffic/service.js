@@ -21,23 +21,22 @@ export function servicePhase(s,clock){
 }
 export function serviceFleet(s,clock,night){
  const t=servicePhase(s,clock);
- if(t>=.85)return [];
- const turn=Math.floor((clock+s.phase)/s.period)%3;
+ // Assign equipment once per seeded stand. Changing the payload every
+ // cycle would replace a visible vehicle in an open parking bay.
+ const team=s.primaryRemote?0:Math.floor(s.phase)%3;
  const jobs=[];
  for(const lane of s.bays){
   let kind=lane.kind;
-  if(kind==='tug'&&turn!==2)continue;
-  if(kind==='fuel'&&turn===2)continue;
-  if(kind==='stairs'&&turn===2)continue;
-  if(kind==='catering'&&turn===2)kind='van';
-  if(kind==='catering'&&turn===1)kind='belt';
-  if(kind==='bus'&&turn===1)continue;
+  if(kind==='bus'&&team===1&&s.bays.length>=4)continue;
+  if(kind==='tug'&&team!==2)continue;
+  if(kind==='fuel'&&team===2&&s.bays.some(l=>l.kind==='tug'))continue;
+  if(kind==='catering'&&team===2)kind='van';
+  if(kind==='catering'&&team===1)kind='belt';
   // Stagger arrival, complete every reverse before the push window.
   const start=Math.max(0,jobs.length-1)*.018,end=.85-start;
   const travel=.26;
-  const u=Math.min(1,(t-start)/travel,(end-t)/travel);
-  if(u<=0)continue;
-  const state=u===1?'work':t<.425?'enter':'reverse';
+  const u=Math.max(0,Math.min(1,(t-start)/travel,(end-t)/travel));
+  const state=u===0?'standby':u===1?'work':t<.425?'enter':'reverse';
   jobs.push(vehicle(s,lane,kind,state,u,clock,night));
  }
  return jobs;
@@ -56,16 +55,16 @@ export function responseFleet(plan,time,night){
 // skipped. Dispatch against that lower bound, never against radio duration.
 export function playerService(s,night){
  const g=s.ground;
- if(g?.stage!=='gate'||g.arrival||s.historical)return [];
+ if(!g||g.arrival||s.historical)return [];
  const lanes=networks[airportBaseId(s)]?.players[g.stand];
  if(!lanes)return [];
  const stand=departureOf(s.airportId).stand;
  const base={...stand,id:'player/'+g.stand};
- const elapsed=s.time-g.since;
+ const elapsed=g.stage==='gate'?s.time-g.since:7.5;
  return lanes.map((lane,i)=>{
   const start=1.6+i*.55;
   const u=Math.max(0,Math.min(1,(7.5-elapsed)/(7.5-start)));
-  return vehicle(base,lane,lane.kind,u===1?'work':u?'reverse':'standby',u,elapsed,night);
+  return vehicle(base,lane,lane.kind,u===1?'work':u?'reverse':'standby',u,s.time,night);
  });
 }
 

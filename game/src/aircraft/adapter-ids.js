@@ -3,5 +3,5 @@
 export const AIRCRAFT_ADAPTERS=Object.freeze({
  controls:Object.freeze({rateServo:'rate-servo-v1'}),
  thrust:Object.freeze({detentAutothrust:'detent-autothrust-v1'}),
- cockpit:Object.freeze({a320:'a320-v1',a380:'a380-v1'}),
+ cockpit:Object.freeze({classic:'737-classic-v1',a320:'a320-v1',a380:'a380-v1'}),
 });

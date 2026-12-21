@@ -1,0 +1,10 @@
+{
+  "version": "737-300-uv1",
+  "projection": "orthographic port then starboard, nose left then right",
+  "pixelsPerMetre": 59,
+  "centerX": 1024,
+  "centerY": 660,
+  "sideHeight": 1024,
+  "finShear": 0.2,
+  "finBlendY": 2
+}

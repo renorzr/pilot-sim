@@ -43,7 +43,8 @@ const transition=(s,stage)=>{s.ground.stage=stage;s.ground.since=s.time;s.phase=
 export function initializeDeparture(s){
  if(!departureOf(s)||s.mode!=='takeoff')return;const departure=departureOf(s);
  Object.assign(s,{x:departure.stand.x,z:departure.stand.z,y:runwayOf(s).ground,yaw:departure.stand.yaw,pitch:0,roll:0,flaps:1,flapPosition:0,gear:true,gearPosition:1,autoThrust:false,autoPilot:false});
- stop(s);s.engines.forEach(e=>{e.status='off';e.spool=e.command=e.thrustN=e.n1=0;});
+ if(s.systems.power){s.systems.power.source='EXT';s.propulsion.availableThrustN=0;}
+ stop(s);s.engines.forEach(e=>{e.status='off';if(s.systems.power){e.start='off';e.maxThrustN=0;}e.spool=e.command=e.thrustN=e.n1=0;});
  s.ground={stage:'gate',since:0,stand:departure.stand.ref,introSkipped:false,routeIndex:1,entryIndex:1,distance:0,manualEntryDistance:0,heldShort:false,entryCleared:false,lineupComplete:false,takeoffCleared:false,skipped:false,skippedSeconds:0,offRouteSeconds:0,overspeedSeconds:0,incursionSeconds:0,lastReminder:-100,lastHoldReminder:-100,alignedSeconds:0,steering:0};
  s.phase='gate';s.checkpointLabel=`${departure.stand.ref} 机位 · 自动离位准备`;queueRadio(s,'preparation');
 }
@@ -90,7 +91,7 @@ export function beforeGroundPhysics(s,dt,{checkpoint}){
  const g=s.ground,elapsed=s.time-g.since,departure=departureOf(s),TAXI_POINTS=taxiPoints(s),rw=runwayOf(s).id;
  if(g.stage==='gate'){
   stop(s);stepConfiguration(s,dt,{flapTarget:1});
-  if(lineDone(s,'preparation','tower'))s.engines.forEach(e=>{if(e.status==='off')e.status='running';});
+  if(lineDone(s,'preparation','tower'))s.engines.forEach(e=>{if(e.status==='off'){e.status='running';if(s.systems.power)e.start='running';}});
   if(eventDone(s,'preparation')&&elapsed>=8&&crewClear(s))transition(s,'leaving');
   return true;
  }

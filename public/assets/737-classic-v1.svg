@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1585 992">
+ <defs>
+  <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#536678"/><stop offset="1" stop-color="#283541"/></linearGradient>
+  <linearGradient id="pad" x2="0" y2="1"><stop stop-color="#42464c"/><stop offset=".2" stop-color="#191e25"/><stop offset="1" stop-color="#101319"/></linearGradient>
+  <pattern id="screws" width="127" height="52" patternUnits="userSpaceOnUse"><circle cx="8" cy="12" r="5" fill="#141c24"/><path stroke="#808791" stroke-width="2" d="M5 14l6-4"/></pattern>
+ </defs>
+ <path fill="url(#steel)" stroke="#161b20" stroke-width="9" d="M-20 240L136 -10H88L-20 98M1230 -10l93 521h55L1278 -10M-10 0h1605v22H-10Z"/>
+ <path fill="url(#steel)" d="M0 515L1585 498V992H0Z"/>
+ <path fill="url(#pad)" d="M0 460Q690 444 1585 467V578H0Z"/>
+ <rect x="407" y="500" width="833" height="76" rx="10" fill="#75818b" stroke="#090f16" stroke-width="6"/>
+ <rect x="421" y="511" width="794" height="61" rx="5" fill="#29333e"/>
+ <path fill="#1b2026" d="M105 579h545v332H105zM662 579h279v332H662zM956 579h282v332H956z"/>
+ <path fill="url(#screws)" d="M0 938h1585v29H0z"/>
+ <g fill="#efead9" font-family="monospace" font-size="19" letter-spacing="3"><text x="150" y="550">BOEING 737-300</text><text x="199" y="933">FLIGHT INSTRUMENTS</text><text x="734" y="933">NAVIGATION</text><text x="1046" y="933">ENGINES</text></g>
+</svg>

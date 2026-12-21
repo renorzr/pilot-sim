@@ -6,6 +6,7 @@ import {GLTFLoader} from '../game/node_modules/three/examples/jsm/loaders/GLTFLo
 import {aircraftRegistry} from '../game/src/aircraft/registry.js';
 const report=[];
 for(const d of aircraftRegistry.list()){
+ if(process.argv.includes('--model')&&d.id!==process.argv[process.argv.indexOf('--model')+1])continue;
  // geometry-v1 models retain their separate GLB/tyre audit in a330-342.test.mjs.
  if(d.geometry.groundContact==='geometry-v1'&&!d.geometry.runwayContact){report.push({model:d.id,profile:'geometry-v1',audit:'game/tests/a330-342.test.mjs'});continue;}
  const path=new URL('../public/'+d.visual.assetVersions[1].path,import.meta.url),bytes=await readFile(path),scene=(await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'')).scene;

@@ -463,3 +463,25 @@ test('a worktree seeds offline from verified host bytes and never modifies the h
  assert.equal(await readFile(path,'utf8'),body);
  assert.equal(pull().hashBytes,0);
 }));
+
+test('locked map copies seed offline before generators without overwriting edits',()=>fixture(async directory=>{
+ const source=join(directory,'game/src/airports/data'),maps=join(directory,'public/assets/maps');
+ await mkdir(source,{recursive:true});
+ const files=[record('hongqiao-source.json','SHA'),record('pudong-source.json','PVG')];
+ const lock=makeLock(files);
+ lock.packs[0].prefix='assets/maps/';
+ const pull=()=>materialize({directory,lock,cache:join(directory,'cache'),offline:true});
+ await writeFile(join(source,'hongqiao.json'),'SHA');
+ await writeFile(join(source,'pudong.json'),'BAD');
+ await assert.rejects(pull(),e=>e.errors?.some(error=>error.message.includes('Missing offline asset: assets/maps/pudong-source.json')));
+ await writeFile(join(source,'pudong.json'),'PVG');
+ await mkdir(maps,{recursive:true});
+ const target=join(maps,'pudong-source.json');
+ await writeFile(target,'edit');
+ await assert.rejects(pull(),/edited asset/);
+ assert.equal(await readFile(target,'utf8'),'edit');
+ await rm(target);
+ assert.equal((await pull()).fetched,0);
+ assert.equal(await readFile(target,'utf8'),'PVG');
+ assert.equal(await readFile(join(maps,'hongqiao-source.json'),'utf8'),'SHA');
+}));

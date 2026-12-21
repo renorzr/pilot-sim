@@ -1,4 +1,5 @@
 // Versioned public payloads; credentials belong to ossutil, never this catalogue.
+import {mapSources} from '../game/scripts/map-sources.mjs';
 import {fetchOSS} from './lib/oss-fetch.mjs';
 import {createReadStream,lstatSync} from 'node:fs';
 import {mkdir,readFile,writeFile,readdir,stat,lstat,readlink,realpath,rm,rename,unlink,symlink,copyFile,open} from 'node:fs/promises';
@@ -135,7 +136,12 @@ export async function materialize({directory=project,cache=cacheFor(directory),l
  // A radio delta ships new takes in Git. Unchanged objects are still
  // available under the original immutable OSS pack, with the same hashes.
  const seed=pack.baseSha256&&safePath(resolve(directory,'authoring/cloudline'),file.sha256.slice(0,2)+'/'+file.sha256+posix.extname(file.path));
- const source=seed&&await valid(seed)?seed:local;
+ // Asset preparation runs before map generation. A fresh checkout can
+ // recover locked copies without requiring the new pack to be public yet.
+ const map=pack.prefix==='assets/maps/'&&mapSources.get(file.path);
+ const candidate=map&&safePath(resolve(directory,'game/src/airports/data'),map);
+ const source=seed&&await valid(seed)?seed:
+  candidate&&(await exists(candidate))?.isFile()&&await realpath(candidate)===candidate&&await valid(candidate)?candidate:local;
  if(source!==local||await valid(local)){await mkdir(dirname(cached),{recursive:true});const temp=cached+'.partial-'+randomUUID();try{await copyFile(source,temp);await context.verify(temp,file);await rename(temp,cached);}catch(e){await unlink(temp).catch(()=>{});throw e;}reused++;}
  else{const current=await exists(local);
  // A broken object behind our own exact link may be repaired by a verified download.

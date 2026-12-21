@@ -28,6 +28,8 @@ function checkHandoff(s){
   assert(!skipPushback(s));
   advanceUntil(s,()=>s.ground.stage==='leaving');
   const cases=[];
+  const staged=s.traffic.guide;
+  assert(staged&&staged.state==='hold');
   const {stop,detach,end}=playerPush(s);
   const fast=structuredClone(s);
   advanceAtRate(fast,{},.5,2);
@@ -64,6 +66,7 @@ function checkHandoff(s){
    assert.equal(reserved[0],d.taxiPoints[0]);
    assert.equal(reserved[1],d.taxiPoints[1]);
    assert.equal(c.phase,'taxi');assert.equal(c.checkpointLabel,s.checkpointLabel);
+   assert.equal(c.traffic.guide.d,staged.d);
    const parked=playerTug(c,true);
    assert.equal(parked.state,'standby');
    assert.equal(parked.id,'player/tow');
@@ -177,6 +180,19 @@ for(const a of AIRPORTS)test(a.id+' tug, wings and queue clear neighbouring stan
    const ground={stage:'leaving',since:0,stand:d.stand.ref};
    const crew=playerService({...s,ground,time:0},true);
    assert(crew.length);
+   let gap=Infinity;
+   for(let i=0;i<=80;i++){
+    const time=i/10;
+    const tug=playerTug({...s,...d.stand,ground:{...ground,stage:'gate'},time},true);
+    const hitch=offset(d.stand,0,nose);
+    const next=Math.hypot(tug.x-hitch.x,tug.z-hitch.z);
+    assert(next<=gap+1e-7&&(!i||gap-next<.4));
+    if(!i)assert(next>8&&tug.state==='standby');
+    gap=next;
+    checkTow(tug,airportId+' approach '+model);
+    assert(clear(offset(tug,0,2),3,nearby));
+   }
+   assert(gap<1e-7);
    const count=Math.ceil(end*50);
    for(let i=0;i<=count;i++){
     const time=Math.min(end,i/50);

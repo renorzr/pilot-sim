@@ -93,15 +93,21 @@ export function clearRadioEvents(s,prefix){
  if(r.active?.event?.startsWith(prefix)){r.active=null;r.readyAt=s.time+.35;}
 }
 // During catch-up a single rendered frame may consume seconds of simulation.
-// Let each historical take finish before releasing its caption and queue slot.
+// Let each media-timed take finish before releasing its caption and queue slot.
 // This state belongs to the live media element, never a checkpoint or replay.
 const transmissionProgress=new WeakMap();
 export const hasHistoricalRadio=s=>!!(s.historical||s.qf32||s.sichuan||s.cx780);
-export function holdHistoricalRadio(s,media,step,now){
+export const isGatePreparation=(s,line)=>s.ground?.stage==='gate'&&line?.event==='preparation';
+export function matchesRadioPlayback(radio,media){
+ const line=radio?.active;
+ return !!line&&!!media&&media.clip===line.clip&&media.started===line.started&&
+  (line.event!=='preparation'||(media.id===line.id&&media.language===radio.language));
+}
+export function holdRadioForPlayback(s,media,step,now){
  const line=s.radio?.active;
- if(!line||!hasHistoricalRadio(s))return;
- if(!media||media.bypass||media.ended||media.failed||media.clip!==line.clip||
-    media.started!==line.started||!Number.isFinite(media.elapsed))return;
+ if(!line||(!isGatePreparation(s,line)&&!hasHistoricalRadio(s)))return;
+ if(!matchesRadioPlayback(s.radio,media)||media.bypass||media.ended||media.failed||
+    !Number.isFinite(media.elapsed))return;
  // Cold decoding gets a separate start window from a stalled playing stream.
  const previous=transmissionProgress.get(line);
  if(!previous||previous.started!==line.started||media.elapsed>previous.elapsed){

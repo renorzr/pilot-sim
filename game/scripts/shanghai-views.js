@@ -1,7 +1,8 @@
 // Standalone WebGL fixture. Only the camera is fixed. Flight controls and
 // mission acceptance are exercised separately in the normal application.
+import {FlightCameraRig} from '../src/views/camera-rig.js';
 import {createWorld} from '../src/world.js';
-import {createFlight} from '../src/flight.js';
+import {advanceFlight,createFlight} from '../src/flight.js';
 import {airportOf} from '../src/airports/registry.js';
 import {departureOf} from '../src/missions/ground.js';
 import {createViewState} from '../src/views/view-state.js';
@@ -10,7 +11,7 @@ const params=new URLSearchParams(location.search);
 const id=['hongqiao','xiaoshan','lax'].includes(params.get('airport'))?params.get('airport'):'pudong';
 const airport=airportOf(id),{stand,hold}=departureOf(id);
 const geo=(lon,lat,y)=>{const {x,z}=airport.project(lon,lat);return [x,y,z];};
-// The mapped Hongqiao terminal is across the field from departure stand 410.
+// SHA 410 faces a separate building north of T2. Keep both in the review.
 const terminalViews=id==='lax'?{
  downtown:[geo(-118.282,34.036,860),geo(-118.258,34.05,190),40],
  venues:[geo(-118.36,33.942,620),geo(-118.339,33.956,32),37],
@@ -19,6 +20,9 @@ const terminalViews=id==='lax'?{
  approach:[[325,42,-1700],[255,12,-1629],39],
  aerial:[[1680,800,-5650],[310,15,-3520],46],
 }:id==='hongqiao'?{
+ t1:[[-610,48,-1650],[-895,10,-1910],36],
+ t2:[[180,86,-1180],[610,10,-1600],34],
+ from410:[[stand.x,8,stand.z],[580,12,-1500],32],
  apron:[[-719,25,-1830],[-822,11,-1895],36],
  approach:[[-285,109,-1570],[-945,11,-1930],24],
  aerial:[[1040,1010,-572],[-968,0,-1940],27],
@@ -58,10 +62,13 @@ function track(name,metres){
  return [target.map((x,i)=>x+metres*delta[i]/Math.hypot(...delta)),target,36];
 }
 let shot;
-class FixedCamera {
- constructor(camera){this.camera=camera;}
- update(){
+class FixedCamera extends FlightCameraRig {
+ update(...args){
+  if(!shot){this.sceneryFocus=null;return super.update(...args);}
+  this.camera.clearViewOffset();this.camera.up.set(0,1,0);
   const [position,target,fov]=shot,camera=this.camera;
+  this.mode='fixed';
+  this.target.set(...target);
   camera.position.set(...position);
   camera.lookAt(...target);
   camera.fov=fov;
@@ -149,4 +156,41 @@ window.trafficRange=async(i,capture=true)=>{
  return {i,time,shot,range:i<=50?range:null,ms,calls,triangles,
   points:r.render.lightPoints+r.regional.render.lightPoints,core:r.render.visible,regional:r.regional.render.visible,lights:r.regional.lights,
   image:capture?gl.canvas.toDataURL('image/jpeg',.97).split(',')[1]:null};
+};
+
+// Render short reproducible segments through the normal camera rig and controls.
+// Fixed architectural views supplement the forward-facing cockpit.
+window.terminalRun=async(name,timeOfDay,count=1)=>{
+ await ready;
+ const {selectedAircraftPilot}=await import('../tests/helpers/selected-aircraft-pilot.mjs');
+ const [stage,mode]=name.split('-'),landing=stage==='landing';
+ const state=createFlight(null,{levelId:id+(landing?'-landing':'-takeoff'),timeOfDay,operationsSeed:410,randomEvents:false});
+ const step=()=>advanceFlight(state,selectedAircraftPilot(state,{taxiSkip:false}),.02);
+ const pending=()=>landing?state.z>1200:stage==='taxi'&&(state.ground.stage!=='taxi'||state.ground.distance<90);
+ for(let i=0;pending()&&i<15000&&!state.result;i++)step();
+ if(pending()||state.result||state.timeOfDay!==timeOfDay)throw Error('Review segment unavailable '+name);
+ shot=terminalViews[name];
+ const cameraView=createViewState(mode||'exterior');
+ if(stage==='taxi'&&mode==='exterior')cameraView.azimuth=state.yaw-.34;
+ cameraView.resetSerial=++view.resetSerial;
+ const draw=()=>world.update(state,undefined,{view:cameraView,dt:.1});
+ draw();await world.settled();await frame();
+ const canvas=document.querySelector('canvas'),rows=[];
+ for(let i=0;i<count;i++){
+  if(i){
+   for(let j=0;j<10;j++)step();
+   cameraView.azimuth+=.04;
+   if(shot)shot=[shot[0].map((x,j)=>j===0?x+2:x),shot[1],shot[2]];
+  }
+  await frame();
+  const start=performance.now();
+  cameraView.revision++;
+  draw();
+  const img=canvas.toDataURL('image/jpeg',.95);
+  const {triangles,city}=world.stats();
+  if(!world.aircraftReady()||triangles<10000||!city.urbanStats.visibleBuildings||state.result)throw Error('Incomplete scene '+name);
+  rows.push({img,ms:Math.round(performance.now()-start),triangles,shot,timeOfDay,model:state.aircraft.model,
+   aircraft:[state.x,state.y,state.z],...world.viewStats()});
+ }
+ return rows;
 };

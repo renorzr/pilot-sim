@@ -12530,7 +12530,7 @@
     },
     {
       "prefix": "assets/maps/",
-      "sha256": "91d795ce5abece9fc48d8b8cb2306146f518062d3f96cd06b0deb6c3b7eb2226",
+      "sha256": "9b98502806f8944ef286f7bc5f27464c29c78c6a6fc404593d700f761e206de9",
       "files": [
         {
           "path": "changi-departure.json",
@@ -12559,8 +12559,8 @@
         },
         {
           "path": "hongqiao-source.json",
-          "bytes": 3430501,
-          "sha256": "4936f95df5a714470df4f453cd159136fc521e03b4058b048c1f6eaa4d7ab88a"
+          "bytes": 3444289,
+          "sha256": "2db4b6e7a6239e00406189a4c20aad2f8c948867f818e788362bdc26e85e2648"
         },
         {
           "path": "jfk-departure.json",
@@ -12619,8 +12619,8 @@
         },
         {
           "path": "pudong-source.json",
-          "bytes": 9909909,
-          "sha256": "d356f1179cd53592167564664dc83d2ed41875533d3dc99c0264f61541fdb96a"
+          "bytes": 9923697,
+          "sha256": "53d0c8d9cd2054d8c98a904c86af10ac25b7df512ca9fea1b4b322da92c9c6e6"
         },
         {
           "path": "shuangliu-departure.json",

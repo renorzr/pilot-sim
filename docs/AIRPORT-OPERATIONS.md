@@ -97,3 +97,26 @@ hongkong/new/night/24 cockpit 1071 1094 1113 1146 1093 1111 1130 1076 1109 1338 
 ```
 
 </details>
+
+### FOLLOW ME
+
+The ordinary dispatcher offers one escort during manual taxi. Departure starts
+after stand release. Arrival uses the committed exit and the selected aircraft's
+adjusted points after runway vacation. The guide never issues a clearance or
+writes flight controls. Its distance, speed and withdrawal state live in the
+traffic checkpoint. Skipping taxi releases the guide immediately.
+
+The driver measures progress near the active mission segment. The normal
+spacing from the cockpit increases from 34 to 48 metres with ground speed.
+The guide brakes for bends and waits when the aircraft stops. It yields to
+existing jobs and releases the lane on a deviation or loss of separation.
+Some aircraft routes cross another runway. The escort turns aside before
+the protected pavement and a new pickup is available beyond the crossing.
+The same rule handles a surveyed reversal too tight for the van. The last
+24 metres of each escort leg use a side path selected on the shared pavement
+mask. The vehicle fades out over its last five metres.
+
+Run `NODE_ENV=test node --test --test-concurrency=1 game/tests/follow-me.test.mjs`
+for ordinary route clearance and daytime and night taxi checks. The arrival
+cases start from rollout fixtures. The tests drive through the public taxi
+controls and stop at the holding point or stand. They do not assess a landing.

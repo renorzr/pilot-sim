@@ -44,10 +44,28 @@ test('canonical source geometry keeps identical collision and rendering after th
 });
 test('actual dense source replacements disappear from every LOD and contact index while other buildings and cached source arrays survive',async()=>{
  const dir=new URL('../../public/assets/cities/pudong/',import.meta.url),m=JSON.parse(await readFile(new URL('buildings-v1.json',dir))),bytes=gunzipSync(await readFile(new URL('buildings-v1.bin.gz',dir))),data=decodeDenseCity(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),m),adapted=shanghaiCityData(data,airportOf('pudong'));let replaced=0;
- for(let i=0;i<data.count;i++){const b=data.building(i,false),next=adapted.building(i,false);if(!SHANGHAI_LANDMARKS.some(r=>r.id===b.id)){assert.equal(next.height,b.height);continue;}replaced++;assert.equal(next.height,0);assert(b.height>0);const tile={start:i,count:1,minX:b.minX,maxX:b.maxX,minZ:b.minZ,maxZ:b.maxZ};for(const lod of [0,1,2]){const g=createDenseGeometry(adapted,tile,lod);assert.equal(g.index.count,0);g.dispose();const instances=createCityInstances(adapted,tile,lod,new THREE.MeshStandardMaterial());assert.equal(instances.instances,0);instances.meshes.forEach(m=>m.geometry.dispose());}}
- assert.equal(replaced,4);const r=record('swfc'),pose=shanghaiLandmarkPose(r),a=point(pose,[0,458,-100]),b=point(pose,[0,458,100]),remove=installDenseCity(adapted,'pudong');try{assert.equal(cityRay(a,b,'pudong'),null);}finally{remove();}
+ for(let i=0;i<data.count;i++){const b=data.building(i,false),next=adapted.building(i,false);if(b.id==='way/633747369'){
+   assert.equal(next.height,14);
+   assert.equal(next.kind,'industrial');
+   continue;
+  }
+  if(!SHANGHAI_LANDMARKS.some(r=>r.id===b.id)&&!['way/93184730','way/469610770','way/1443258835'].includes(b.id)){assert.equal(next.height,b.height);continue;}replaced++;assert.equal(next.height,0);assert(b.height>0);const tile={start:i,count:1,minX:b.minX,maxX:b.maxX,minZ:b.minZ,maxZ:b.maxZ};for(const lod of [0,1,2]){const g=createDenseGeometry(adapted,tile,lod);assert.equal(g.index.count,0);g.dispose();const instances=createCityInstances(adapted,tile,lod,new THREE.MeshStandardMaterial());assert.equal(instances.instances,0);instances.meshes.forEach(m=>m.geometry.dispose());}}
+ assert.equal(replaced,7);const r=record('swfc'),pose=shanghaiLandmarkPose(r),a=point(pose,[0,458,-100]),b=point(pose,[0,458,100]),remove=installDenseCity(adapted,'pudong');try{assert.equal(cityRay(a,b,'pudong'),null);}finally{remove();}
 });
 test('convex plane clipping expands for swept probes and observes early contact without changing the physical state',()=>{
  const part=shanghaiLandmarkModel(record('swfc')).parts.find(p=>p.name==='swfc-sky-bridge'),a={x:0,y:485,z:-40},b={x:0,y:485,z:40},plain=convexEntry(a,b,part.planes),expanded=convexEntry(a,b,part.planes,2,2);assert(plain>0&&expanded<plain);
  const pose=shanghaiLandmarkPose(record('swfc')),start={...point(pose,[-100,300,0]),yaw:0,pitch:0,roll:0,airportId:'pudong'},end={...point(pose,[100,300,0]),yaw:0,pitch:0,roll:0,airportId:'pudong'},before=structuredClone(end),hit=sweptCityContact(start,end);assert(hit&&hit.fraction>0&&hit.fraction<1);assert(hit.obstacleId.startsWith(record('swfc').id));assert.deepEqual(end,before);
+});
+
+test('Shanghai model cache invalidates overlapping terminals without dropping decoded source',async()=>{
+ const {mappedCacheNamespaces}=await import('../src/airports/city-persistent-cache.js');
+ const manifest={sha256:'same-source'};
+ for(const id of ['pudong','hongqiao']){
+  const airport=airportOf(id),source=airport.scenery.citySource;
+  const previous={...airport,scenery:{...airport.scenery,citySource:{...source,revision:2}}};
+  const old=mappedCacheNamespaces(previous,manifest,source.id);
+  const current=mappedCacheNamespaces(airport,manifest,source.id);
+  assert.equal(current.sourceNamespace,old.sourceNamespace);
+  assert.notEqual(current.namespaces.models,old.namespaces.models);
+ }
 });

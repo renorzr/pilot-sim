@@ -5,6 +5,7 @@ import {AIRPORTS,airportOf,runwayOptions} from '../src/airports/registry.js';
 import data from '../src/airports/data/airport-operations.json' with {type:'json'};
 import {operationsPlan,vehicleLengths,dimensions,serviceAt,liveries} from '../src/airports/airport-operations.js';
 import {createAirportOperations} from '../src/airports/airport-operations-world.js';
+import {skipTaxi} from '../src/missions/ground.js';
 import {advanceFlight,skipPushback,createFlight,restoreCheckpoint} from '../src/flight.js';
 import {createDestinationPreview} from '../src/views/destination-preparation.js';
 import {FlightRecording} from '../src/replay/flight-recording.js';
@@ -273,4 +274,32 @@ test('vehicle detail levels share anchors, transitions have a dead band and fade
    assert(Math.abs(box.max.z-bounds[0].max.z)<.1,kind);
   }
  }
+});
+
+test('one FOLLOW ME board and pulsing amber bar persist across vehicle LOD and clear on skip',()=>{
+ const a=airportOf('daxing'),s=createFlight('takeoff',{airportId:a.id,operationsSeed:9,timeOfDay:'night'});
+ const scene=new THREE.Scene(),layer=createAirportOperations(scene,a);
+ const camera=new THREE.PerspectiveCamera(36,2.6,.7,7000);
+ const colors=new Set();
+ while((!s.ground.standReleased||!s.traffic?.guide)&&s.time<100)advanceFlight(s,{},.04);
+ const v=s.traffic.guide;
+ assert(v);
+ for(const d of [50,420,600,950,1200,50]){
+  camera.position.set(v.x-d*Math.sin(v.yaw),5,v.z+d*Math.cos(v.yaw));
+  camera.lookAt(v.x,2,v.z);
+  camera.updateMatrixWorld();
+  layer.update(s,camera,true);
+  assert.equal(scene.getObjectByName('follow-panel').count,1);
+  const bar=scene.getObjectByName('follow-bar'),rgb=new THREE.Color();
+  assert.equal(bar.count,1);
+  bar.getColorAt(0,rgb);
+  colors.add(rgb.getHex());
+  for(let i=0;i<10;i++)advanceFlight(s,{brake:true},.04);
+ }
+ assert(colors.has(0xffb800)&&colors.has(0xa55100));
+ assert(skipTaxi(s));
+ layer.update(s,camera,true);
+ for(const name of ['follow-panel','follow-bar','follow','follow-mid','follow-far'])
+  assert.equal(scene.getObjectByName(name).count,0);
+ layer.dispose();
 });

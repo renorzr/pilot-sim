@@ -82,6 +82,20 @@ test('road surfaces conform to terrain triangles, preserve holes, and share rais
  assert(prepared.obstacles.some(o=>o.id.includes('/deck/')));assert(prepared.obstacles.every(o=>o.topY>=o.baseY));
  const root=new THREE.Group(),meshes=createRoadMeshes(root,prepared.arrays);assert(root.children.length>=4&&root.children.length<20);assert(meshes.triangles<5000);meshes.dispose();assert.equal(root.children.length,0);
 });
+test('approach pavement outlasts paint and fades within regional coverage with fog enabled',()=>{
+ const root=new THREE.Group(),roads=createRoadMeshes(root,surfaces(graphOf()).arrays);
+ try{
+  for(const [layer,lib,near,far] of [['roadGround','standard',3400,5200],['roadPaint','basic',800,2300]]){
+   const material=root.children.find(mesh=>mesh.name.startsWith('traffic/'+layer+'/')).material;
+   const shader={...THREE.ShaderLib[lib]};
+   material.onBeforeCompile(shader);
+   assert(material.fog&&material.depthTest&&!material.depthWrite);
+   assert(shader.fragmentShader.includes('#include <fog_fragment>'));
+   assert(shader.fragmentShader.includes(`smoothstep(${near}.0,${far}.0,roadViewDistance)`));
+   assert.equal(shader.fragmentShader.includes('mod(roadDash'),layer==='roadPaint');
+  }
+ }finally{roads.dispose();}
+});
 test('shared vehicle LOD models retain geometry across camera reversals and point their nose along travel',()=>{
  const traffic=createRoadTraffic(graphOf()),root=new THREE.Group(),camera=new THREE.PerspectiveCamera(50,1.6,.1,6000),renderer=createVehicleRenderer(root,traffic),identities=root.children.map(m=>m.geometry);
  camera.position.set(140,300,180);camera.lookAt(150,0,-150);camera.updateMatrixWorld();renderer.update(camera);assert(renderer.stats().visible>0);assert(renderer.stats().drawCalls<=10);

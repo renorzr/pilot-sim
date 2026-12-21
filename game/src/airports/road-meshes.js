@@ -94,8 +94,12 @@ function fadeMaterial(material,near,far,{marking=false}={}){
  material.customProgramCacheKey=()=>`road-distance-v2-${near}-${far}-${marking}-${depthKey}`;return material;
 }
 export function createRoadMeshes(root,arrays,lightSections=null,lightOptions){
+ // Keep pavement legible beyond the markings. Core and regional pavement
+ // share one fade so a route crossing their seam has the same contrast.
+ // Stay inside the 6 km prefetch radius even between 500 m focus updates.
+ // The scene's exponential fog attenuates contrast sooner in poor visibility.
  const materials={
-  roadGround:fadeMaterial(new THREE.MeshStandardMaterial({color:'#6c6c67',roughness:1,transparent:true,opacity:.57,depthWrite:false,...surfaceDepth(2)}),1600,4600),
+  roadGround:fadeMaterial(new THREE.MeshStandardMaterial({color:'#6c6c67',roughness:1,transparent:true,opacity:.57,depthWrite:false,...surfaceDepth(2)}),3400,5200),
   roadDecks:new THREE.MeshStandardMaterial({color:'#686b68',roughness:.95,side:THREE.DoubleSide}),
   roadConcrete:new THREE.MeshStandardMaterial({color:'#a6a49b',roughness:.94,side:THREE.DoubleSide}),
   roadPaint:fadeMaterial(groundPaint(new THREE.MeshBasicMaterial({color:'#ffffff',vertexColors:true,transparent:true,opacity:.7,depthWrite:false})),800,2300,{marking:true}),

@@ -1,0 +1,250 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createFlight,advanceFlight,restoreCheckpoint,saveCheckpoint,skipPushback,setLever} from '../src/flight.js';
+import {groundPilot} from './ground-pilot.mjs';
+import {skipTaxi,departureOf} from '../src/missions/ground.js';
+import {skipTaxiIn,initializeTaxiIn,ARRIVAL_TAXI} from '../src/missions/taxi-in.js';
+import {initializeRunwayContact} from '../src/sim/runway-contact.js';
+import {refreshAirData} from '../src/sim/aerodynamics.js';
+import {AIRPORTS,airportOf,runwayOptions,airportRunwayId} from '../src/airports/registry.js';
+import {AIRLINE_AIRCRAFT,airportSupportsAircraft} from '../src/missions/aircraft-selection.js';
+import {aircraftArrival} from '../src/missions/aircraft-ground.js';
+import {guideTrack,guidePose,stepGuide} from '../src/traffic/follow-me.js';
+import {runwayStrips} from '../src/terrain/runway-surface.js';
+import {offset} from '../src/traffic/routes.js';
+import {pavement} from '../src/airports/pavement.js';
+import {writeFileSync} from 'node:fs';
+
+function runUntil(s,done,pilot=groundPilot){
+ for(let i=0;i<50000&&!s.result&&!done(s);i++)advanceFlight(s,pilot(s)??{},.04);
+ assert(done(s),[s.airportId,s.ground.stage,s.ground.routeIndex,s.result?.title]);
+}
+
+test('handoff, waiting, priority, resume, restore and skip',()=>{
+ const s=createFlight('takeoff',{airportId:'daxing',operationsSeed:12});
+ runUntil(s,s=>s.ground.stage==='leaving');
+ assert.equal(s.traffic.guide.state,'hold');
+ const skipped=structuredClone(s);
+ assert(skipPushback(skipped));
+ for(const f of [s,skipped]){
+  runUntil(f,f=>f.ground.standReleased&&!!f.traffic.guide,()=>({}));
+  assert.equal(f.ground.stage,'taxi');
+  assert(f.radio.fired.taxi&&!f.ground.entryCleared);
+  const start=f.traffic.guide.d;
+  runUntil(f,f=>f.ground.distance>70);
+  setLever(f,0);
+  runUntil(f,f=>f.airData.groundSpeed<.1&&f.traffic.guide?.state==='hold',()=>({brake:true}));
+  const at=f.traffic.guide.d;
+  assert(at>start);
+  for(let i=0;i<60;i++)advanceFlight(f,{brake:true},.04);
+  assert.equal(f.traffic.guide.d,at);
+  saveCheckpoint(f,'taxi');
+  const restored=restoreCheckpoint(f);
+  stepGuide(f,.1,()=>true);
+  assert.equal(f.traffic.guide.d,at);
+  runUntil(restored,f=>f.traffic.guide.d>at+5);
+  assert(skipTaxi(restored));
+  assert(!restored.traffic.guide);
+  runUntil(restored,f=>f.ground.stage==='holding');
+  assert(!restored.traffic.guide&&!restored.ground.entryCleared);
+ }
+});
+
+// Start from isolated rollout inputs as in arrival-taxi.test.mjs. Only
+// controls drive the aircraft after initialisation. No landing is scored.
+function rollout(options){
+ const s=createFlight('landing',options);
+ Object.assign(s,{x:0,z:-940,yaw:0,roll:0,pitch:0,gear:true,gearPosition:1,airborne:false,landed:true,
+  velocity:{x:0,y:0,z:0},speed:7,verticalSpeed:0,throttle:0,
+  airline:{arrivalReached:true,destination:s.airportId,navigation:{kind:'arrival',inFinal:true}}});
+ initializeRunwayContact(s);
+ s.velocity.z=-7;
+ refreshAirData(s);
+ assert(initializeTaxiIn(s,83));
+ return s;
+}
+
+for(const {id} of AIRPORTS)for(const timeOfDay of ['day','night'])for(const inbound of [false,true]){
+ const label=[id,timeOfDay,inbound?'in':'out'].join('-');
+ test(label,()=>{
+  const options={airportId:id,operationsSeed:12,timeOfDay,randomEvents:false,
+   runwayId:id==='jfk'?'31R':undefined,aircraft:{model:id==='lax'?'a380':'a320'}};
+  const s=inbound?rollout(options):createFlight('takeoff',options);
+  assert.equal(s.timeOfDay,timeOfDay);
+  if(inbound&&id==='jfk'){
+   const first=s.ground.exit;
+   runUntil(s,f=>f.ground.exit!==first,f=>{
+    assert(!f.traffic?.guide);
+    return {...groundPilot(f),stick:{pitch:0,roll:0}};
+   });
+  }
+  const frames={};
+  function keep(name){
+   if(frames[name])return;
+   const {x,y,z,yaw,pitch,roll,time,aircraft,airportId,operationsSeed,ground,traffic,weather}=s;
+   frames[name]=structuredClone({x,y,z,yaw,pitch,roll,time,aircraft,airportId,operationsSeed,ground,traffic,weather,timeOfDay});
+  }
+  runUntil(s,f=>f.ground.stage===(inbound?'parking':'holding'),f=>{
+   const car=f.traffic?.guide;
+   if(car&&f.ground.stage===(inbound?'taxi-in':'taxi')){
+    assert(inbound?f.ground.runwayVacated:f.ground.standReleased);
+    assert.equal(car.kind,'follow');
+    const p=offset(car,0,2.5),angle=Math.atan2(p.x-f.x,f.z-p.z)-f.yaw;
+    assert(Math.hypot(f.x-p.x,f.z-p.z)>(id==='lax'?37:21));
+    if(car.state==='withdraw'&&car.coverage===1)keep('withdraw');
+    else if(car.state==='lead'&&Math.abs(Math.sin(angle))<.1&&Math.cos(car.yaw-f.yaw)>.95&&car.beacon)keep('cockpit');
+    if(car.state==='lead'&&Math.abs(Math.sin(car.yaw-f.yaw))>.38)keep('bend');
+   }
+   return groundPilot(f);
+  });
+  assert(!s.traffic.guide&&!s.ground.skipped);
+  if(process.env.FOLLOW_CAPTURE)writeFileSync(process.env.FOLLOW_CAPTURE+'/'+label+'.json',JSON.stringify(frames));
+  assert(frames.cockpit&&frames.withdraw&&frames.bend,Object.keys(frames).join());
+  if(inbound){
+   assert.equal(s.airline.landingEvidence.score,83);
+   const f=frames.cockpit;
+   assert.equal(f.ground.exit,s.ground.exit);
+   assert(f.traffic.guide.key.includes('/'+s.ground.exit+'/'));
+   const restored=restoreCheckpoint(s);
+   runUntil(restored,f=>!!f.traffic.guide);
+   assert(skipTaxiIn(restored));
+   assert(!restored.traffic.guide);
+   assert.equal(restored.airline.landingEvidence.score,83);
+  }else assert(s.ground.heldShort&&!s.ground.entryCleared&&s.radio.fired.taxi);
+ });
+}
+
+import {buildings} from './ground-buildings.mjs';
+const van={margin:4,centerMargin:3.1,wingStations:[],longitudinalStations:[]};
+for(const base of AIRPORTS)test('guide clearance '+base.id,()=>{
+ for(const {id} of runwayOptions(base)){
+  const airportId=airportRunwayId(base,id),airport=airportOf(airportId);
+  const contact=buildings(airport),departure=departureOf(airportId);
+  const paved=pavement(airport,departure?.handoff,departure?.stand);
+  const checked=new Set();
+  for(const {model} of AIRLINE_AIRCRAFT){
+   if(!airportSupportsAircraft(airportId,model))continue;
+   const s={airportId,aircraft:{model}};
+   const arrival=aircraftArrival(ARRIVAL_TAXI[airportId],s);
+   for(const points of [...departure?[null]:[],...arrival.exits.map(e=>e.points)]){
+    s.ground={arrival:!!points,points};
+    const t=guideTrack(s);
+    if(checked.has(t))continue;
+    checked.add(t);
+    const label=airportId+' '+model+' '+(points?.[0].z??'departure');
+    assert(t.legs.some(l=>l.turn-l.start>70),label);
+    assert(t.length-t.legs.at(-1).turn>=(points?44:9),label);
+    for(const leg of t.legs){
+     let previous;
+     for(let d=leg.start;d<leg.end+1;d++){
+      const p=guidePose(t,leg,Math.min(d,leg.end));
+      for(const r of runwayStrips(airport)){
+       const x=p.x-r.a.x,z=p.z-r.a.z,u=x*r.dx+z*r.dz;
+       if(u>=-43&&u<=r.length+43&&Math.abs(x*r.dz-z*r.dx)<r.width/2+12)
+        assert(t.crossings.some(c=>c.strip===r.id&&d>=c.from&&d<=c.to&&d<leg.turn),label+' runway '+d);
+      }
+      if(previous&&Math.cos(previous.yaw-p.yaw)<.86)assert.fail(label+' heading '+d);
+      previous=p;
+      if(contact(p,van))assert.fail(label+' building '+d);
+      for(const x of [-1.2,1.2])for(const z of [-2.5,2.5]){
+       const q=offset(p,x,z);
+       if(!paved(q.x,q.z))assert.fail(label+' pavement '+d);
+      }
+     }
+    }
+   }
+  }
+ }
+});
+
+test('diversion keeps the same guide and airport change releases it',()=>{
+ const s=createFlight('takeoff',{airportId:'daxing',operationsSeed:4});
+ runUntil(s,f=>f.ground.standReleased&&!!f.traffic?.guide,()=>({}));
+ const {ground,radio}=s;
+ const car=s.traffic.guide;
+ const close={...s,...offset(car,0,12),traffic:{...s.traffic,guide:{...car}}};
+ stepGuide(close,.1,()=>false);
+ assert.equal(close.traffic.guide.id,car.id);
+ const diverted={...s,...offset(s,30,0),traffic:{...s.traffic}};
+ stepGuide(diverted,.1,()=>false);
+ assert.equal(diverted.traffic.guide,car);
+ assert.equal(ground.stage,'taxi');
+ assert(!ground.entryCleared&&radio.fired.taxi);
+ const next=createFlight('takeoff',{airportId:'jfk',operationsSeed:4});
+ next.traffic=s.traffic;
+ advanceFlight(next,{},.04);
+ assert.equal(next.traffic.airport,'jfk');
+ assert(!next.traffic.guide);
+});
+
+// Synthetic route probes exercise traffic only. They never advance flight
+// physics, award a clearance or report a mission result.
+for(const base of AIRPORTS)test('continuous escort and vacated bay '+base.id,()=>{
+ for(const {id} of runwayOptions(base)){
+  const airportId=airportRunwayId(base,id);
+  if(!departureOf(airportId))continue;
+  const s={airportId,aircraft:{model:'a320'},time:0,velocity:{x:6,z:0},
+   ground:{stage:'taxi',standReleased:true,routeIndex:1},traffic:{}};
+  const track=guideTrack(s);
+  for(const leg of track.legs){
+   const t=s.traffic;
+   let d=leg.start+1,previous;
+   const place=()=>{
+    Object.assign(s,guidePose(track,leg,d));
+    while(track.line[s.ground.routeIndex].d<d)s.ground.routeIndex++;
+   };
+   place();
+   stepGuide(s,.1,()=>false);
+   const car=t.guide;
+   if(!car){
+    assert(leg.turn-leg.start<80,airportId);
+    continue;
+   }
+   stepGuide(s,.1,()=>true);
+   assert.equal(car.state,'hold');
+   assert.equal(t.guide,car);
+   let blocked=0;
+   for(let n=0;t.guide&&n<track.length*3;n++){
+    place();
+    const c=track.crossings.find(c=>c.from>=car.d&&c.from<leg.turn);
+    const obstacle=c&&guidePose(track,leg,c.to+12);
+    previous={...car};
+    stepGuide(s,.1,p=>obstacle&&blocked<10&&Math.hypot(p.x-obstacle.x,p.z-obstacle.z)<3);
+    if(c&&car.state==='hold'&&car.d>=c.from-7){
+     blocked++;
+     assert(car.d<c.from&&!car.reservation);
+    }else d=Math.min(d+.6,car.d-35);
+    assert(Math.hypot(car.x-previous.x,car.z-previous.z)<3,airportId+' jump '+car.d);
+    if(t.guide)assert.equal(car,t.guide);
+    if(track.crossings.some(c=>car.d>=c.from&&car.d<=c.to&&car.d<leg.turn))
+     assert(car.reservation&&car.speed>0,airportId);
+    s.time+=.1;
+   }
+   if(track.crossings.some(c=>c.from>=leg.start&&c.to<leg.turn))assert(blocked>=10,airportId);
+   assert(!t.guide,airportId);
+   const parked=t.parkedGuides.at(-1);
+   assert.equal(parked.id,car.id);
+   assert(!parked.reservation&&!parked.lights&&!parked.beacon);
+   assert.equal(parked.d,leg.end);
+  }
+ }
+});
+
+test('17R crosses the secondary strip, but an entry or a run along its axis grants nothing',()=>{
+ const airportId='daxing@17R';
+ const s={airportId,aircraft:{model:'a320'},ground:{stage:'taxi',standReleased:true}};
+ const t=guideTrack(s);
+ assert.equal(t.legs.length,1);
+ assert.equal(t.crossings.length,1);
+ const c=t.crossings[0];
+ assert.equal(c.strip,'17L/35R');
+ assert(c.from>t.legs[0].start&&c.to+24<t.legs[0].turn);
+ const strip=runwayStrips(airportOf(s)).find(r=>r.id===c.strip);
+ const axis={...strip.a,yaw:Math.atan2(strip.dx,-strip.dz)};
+ const left=offset(axis,-150,-600),middle=offset(axis,0,-600);
+ const far=offset(axis,0,-950),right=offset(axis,150,-950);
+ for(const points of [[left,middle],[left,middle,far,right],[left,middle,left]]){
+  s.ground={arrival:true,points};
+  assert(!guideTrack(s).crossings.some(q=>q.strip===strip.id));
+ }
+});

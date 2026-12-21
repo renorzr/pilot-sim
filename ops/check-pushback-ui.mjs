@@ -46,14 +46,21 @@ for(const {id} of AIRPORTS){
   }
   await b.evaluate('document.querySelector(".flight-card .primary-button").scrollIntoView({block:"nearest"})');
   const tap=async(code,key)=>{await b.key(code,key);await b.key(code,key,'keyUp');};
-  async function rotate(){
+  async function rotate(hold=false){
    const point=await b.evaluate(`(()=>{
     for(let y=115;y<310;y+=40)for(let x=200;x<560;x+=40)
      if(document.elementFromPoint(x,y)?.matches('.external-camera-input'))return {x,y};
    })()`);
    assert(point,'no exterior input');
-   await Promise.all([['mousePressed',0],['mouseMoved',40],['mouseReleased',40]].map(([type,dx])=>
-    b.send('Input.dispatchMouseEvent',{type,x:point.x+dx,y:point.y,button:'left',buttons:type==='mouseReleased'?0:1,clickCount:1})));
+   const mouse=(type,dx)=>b.send('Input.dispatchMouseEvent',{type,x:point.x+dx,y:point.y,
+    button:'left',buttons:type==='mouseReleased'?0:1,clickCount:1});
+   await mouse('mousePressed',0);
+   await mouse('mouseMoved',40);
+   if(hold)return async()=>{
+    await mouse('mouseMoved',60);
+    await mouse('mouseReleased',60);
+   };
+   await mouse('mouseReleased',40);
    await b.send('Input.dispatchMouseEvent',{type:'mouseWheel',...point,deltaX:0,deltaY:40});
   }
   const initial=await snap();
@@ -102,9 +109,13 @@ for(const {id} of AIRPORTS){
     await tap('KeyX','x');
     await b.waitFor('window.__flightSim.snapshot().timeScale===2');
    }
+   const finishDrag=await rotate(true);
    await waitStage('taxi','.skip-taxi',end+2);
    const s=await snap(),frames=await recording;
    const leaving=frames.filter(f=>f.stage==='leaving'),taxi=frames.at(-1);
+   await finishDrag();
+   const orbit=await b.evaluate('window.__flightSim.viewStats().displayed');
+   assert(Math.abs(orbit.azimuth-taxi.displayed.azimuth+.14)<1e-5);
    const apron=frames.find(f=>f.stage==='gate'&&f.mode==='exterior');
    const moving=leaving.filter(f=>f.t>detach);
    log('frames',frames.length,JSON.stringify([frames[0],apron,leaving[0],leaving.find(f=>f.t>stop*.8),moving[0],moving.at(-1),taxi]));
@@ -118,12 +129,15 @@ for(const {id} of AIRPORTS){
    }
    assert(apron&&leaving.some(f=>f.displayed.azimuth<1.7&&f.displayed.distance>63));
    assert(leaving.every(f=>f.mode==='exterior'&&f.playerTow.id==='player/tow'));
-   const nose=offset(apron,0,aircraftContacts(s).nose[0].z);
-   assert(Math.hypot(apron.playerTow.x-nose.x,apron.playerTow.z-nose.z)<.01);
+   const nose=offset(leaving[0],0,aircraftContacts(s).nose[0].z);
+   assert(Math.hypot(leaving[0].playerTow.x-nose.x,leaving[0].playerTow.z-nose.z)<.01);
    assert(moving.length>1&&moving.every(f=>f.playerTow.state==='reverse'));
    assert(new Set(leaving.map(f=>f.playerTow.beacon)).size===2);
    assert(leaving.every(f=>f.playerTow.lights===(s.timeOfDay==='night')));
-   assert(taxi.playerTow.state==='standby'&&taxi.mode!=='intro'&&s.timeScale===1);
+   assert(frames.some(f=>f.stage==='gate'&&f.playerTow.state==='enter'));
+   assert.equal(taxi.displayed.azimuth,leaving.at(-1).displayed.azimuth);
+   assert.equal(taxi.displayed.distance,leaving.at(-1).displayed.distance);
+   assert(taxi.playerTow.state==='standby'&&taxi.mode==='exterior'&&s.timeScale===1);
    const duration=s.ground.since-since;
    log('push duration',duration);
    if(skip)assert(duration<end&&duration>=end-stop+1);

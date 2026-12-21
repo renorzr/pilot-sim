@@ -44,6 +44,9 @@ export function updateNightClip(camera,dayFar,profile,night){
  if(camera.far!==far){camera.far=far;camera.updateProjectionMatrix();}
 }
 export const lax=mapped(()=>import('./lax-city-world.js').then(m=>m.loadLaxCity),'lax',{
+  // Resolve the graded DEM, asphalt and markings at grazing angles all
+  // the way to the opposite threshold, including reciprocal approaches.
+  logarithmicDepthBuffer:true,
   cityPhysics,denseReplacesBlocks:true,staticObstacles:'urbanBlocks',citySource:laxSource,nightLights:laxNight,runwaySegmentLength:60,
   buildings:'all',water:'all',waterColor:'#446c82',
 });

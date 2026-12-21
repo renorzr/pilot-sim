@@ -1,3 +1,4 @@
+import {holdRadioForPlayback,updateRadio} from '../src/comms/radio.js';
 import test from 'node:test';import assert from 'node:assert/strict';
 import{CommsPlayback}from'../src/comms/playback.js';
 class Media{
@@ -37,22 +38,21 @@ test('recorded radio enables anonymous CORS before any source or Web Audio conne
 });
 
 test('historical VHF keeps its caption during catch-up, releases on end or stalled audio',async()=>{
- const {holdHistoricalRadio,updateRadio}=await import('../src/comms/radio.js');
  const line={channel:'vhf',started:5,until:11.3,clip:'cx780-mayday'};
  const s={cx780:{},time:11,radio:{active:line,history:[],pending:[]}};
  const media={clip:line.clip,started:5,elapsed:3.4};
  for(const change of [{bypass:true},{failed:true},{started:4},{clip:'cx780-fault'}]){
-  holdHistoricalRadio(s,{...media,...change},2,0);
+  holdRadioForPlayback(s,{...media,...change},2,0);
   assert.equal(line.until,11.3);
  }
- holdHistoricalRadio(s,media,2,0);
+ holdRadioForPlayback(s,media,2,0);
  s.time=13;updateRadio(s);
  assert.equal(s.radio.active,line);
- holdHistoricalRadio(s,{...media,elapsed:5.8},1,2100);
+ holdRadioForPlayback(s,{...media,elapsed:5.8},1,2100);
  s.time=14;updateRadio(s);
  assert.equal(s.radio.active,line);
  for(const [end,at] of [[{ended:true},2200],[{},4200]]){
-  holdHistoricalRadio(s,{...media,elapsed:5.8,...end},1,at);
+  holdRadioForPlayback(s,{...media,elapsed:5.8,...end},1,at);
   assert(line.until<14.1);
  }
  s.time=14.1;updateRadio(s);
@@ -61,28 +61,26 @@ test('historical VHF keeps its caption during catch-up, releases on end or stall
 });
 
 test('a cold historical decoder gets a bounded start window while simulation catches up',async()=>{
- const {holdHistoricalRadio}=await import('../src/comms/radio.js');
  const active={channel:'vhf',clip:'us1549-mayday-0',started:8,until:16.2};
  const media={clip:active.clip,started:8,elapsed:0};
  const s={historical:{},time:10,radio:{active}};
- holdHistoricalRadio(s,media,2,0);
+ holdRadioForPlayback(s,media,2,0);
  s.time=16;
- holdHistoricalRadio(s,media,2,3000);
+ holdRadioForPlayback(s,media,2,3000);
  assert(active.until>18);
  s.time=18;
- holdHistoricalRadio(s,media,2,8100);
+ holdRadioForPlayback(s,media,2,8100);
  assert(active.until<18.1);
 });
 
 test('the preceding intercom line finishes before CX780 Mayday without changing other missions',async()=>{
- const {holdHistoricalRadio}=await import('../src/comms/radio.js');
  const active={channel:'intercom',clip:'cx780-fault',started:0,until:3.8};
  const media={clip:active.clip,started:0,elapsed:1.25};
  const s={time:2.5,radio:{active}};
- holdHistoricalRadio(s,media,2,0);
+ holdRadioForPlayback(s,media,2,0);
  assert.equal(active.until,3.8);
  s.cx780={};
- holdHistoricalRadio(s,media,2,0);
+ holdRadioForPlayback(s,media,2,0);
  assert(active.until>4.5);
 });
 test('QF32 arms the localized report silently and keeps the same decoder across the cut',()=>{
@@ -100,4 +98,47 @@ test('QF32 arms the localized report silently and keeps the same decoder across 
  p.update(s,true,false,1,{exterior:false});
  assert.equal(sources.length,2);assert.equal(p.radio.currentTime,.12);assert(!p.radio.paused);
  p.dispose();
+});
+
+test('gate preparation keeps the same player and position when the intro ends',()=>{
+ const p=new CommsPlayback(),line={id:1,event:'preparation',clip:'ground-preparation-0',role:'pilot',started:.01};
+ const s={time:4.9,radio:{language:'en',active:line,pending:[]}};
+ let loads=0,source='';
+ Object.defineProperty(p.radio,'src',{set:url=>{loads++;source=url;},get:()=>source});
+ p.update(s,true,false,1,{exterior:true});
+ p.radio.currentTime=3.2;
+ s.time=5.1;
+ p.update(s,true,false,1,{exterior:false});
+ assert.equal(loads,1);
+ assert.equal(p.radioPlaybackState().id,line.id);
+ assert.equal(p.radio.currentTime,3.2);
+ assert(!p.radio.paused);
+ p.dispose();
+});
+
+test('only current gate preparation can extend the queue while media loads or progresses',()=>{
+ const active={id:2,event:'preparation',clip:'ground-preparation-1',started:5,until:8};
+ const s={ground:{stage:'gate'},time:7,radio:{active,language:'en'}};
+ const media={id:2,clip:active.clip,started:5,elapsed:0,language:'en'};
+ for(const change of [{id:1},{clip:'ground-preparation-0'},{started:4},{language:'zh'},{bypass:true},{failed:true},{ended:true},{elapsed:NaN}]){
+  holdRadioForPlayback(s,{...media,...change},2,100);
+  assert.equal(active.until,8);
+ }
+ active.event='taxi';
+ holdRadioForPlayback(s,media,2,100);
+ assert.equal(active.until,8);
+ active.event='preparation';
+ holdRadioForPlayback(s,media,2,100);
+ assert(active.until>9);
+ s.time=9;
+ const deadline=active.until;
+ holdRadioForPlayback(s,media,2,8100);
+ assert.equal(active.until,deadline);
+ media.elapsed=1;
+ holdRadioForPlayback(s,media,2,8200);
+ assert(active.until>11);
+ s.time=11;
+ const stalled=active.until;
+ holdRadioForPlayback(s,media,2,10200);
+ assert.equal(active.until,stalled);
 });

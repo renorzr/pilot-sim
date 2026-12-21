@@ -84,7 +84,7 @@ export default {
     },
     {
       "prefix": "assets/maps/",
-      "path": "packs/maps/91d795ce5abece9fc48d8b8cb2306146f518062d3f96cd06b0deb6c3b7eb2226/"
+      "path": "packs/maps/9b98502806f8944ef286f7bc5f27464c29c78c6a6fc404593d700f761e206de9/"
     }
   ]
 };

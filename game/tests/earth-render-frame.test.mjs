@@ -1,3 +1,4 @@
+import {cityImageryProgram} from '../src/airports/mapped-city-world.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
@@ -6,6 +7,9 @@ import {atmosphereRange} from '../src/views/environment-renderer.js';
 import {airportTranslation} from '../src/views/enroute-ground.js';
 import {surfaceTriangles} from '../src/terrain/surface-triangles.js';
 import {airportOf} from '../src/airports/registry.js';
+import {terrainHeight} from '../src/terrain/heightfield.js';
+import {runwayStrips} from '../src/terrain/runway-surface.js';
+import {surfaceDepth,groundPaint} from '../src/airports/ground-layers.js';
 import {geoMove} from '../src/missions/route-geography.js';
 import {configureInstanceDepth} from '../src/airports/dense-city-instances.js';
 
@@ -84,6 +88,31 @@ test('depth and lit shaders share the post-instance bend, additive fog has no gr
  assert(!lamp.fragmentShader.includes('#include <fog_fragment>'));
 });
 
+test('LAX reciprocal final keeps both runway edges above the curved DEM and paint depth-tested',()=>{
+ const airport=airportOf('lax@7R');
+ assert.equal(airport.runway.id,'7R');
+ assert.equal(airport.scenery.logarithmicDepthBuffer,true);
+ const strips=runwayStrips(airport);
+ assert.equal(strips.length,4);
+ for(const strip of strips)for(const eye of [{x:0,z:5500},{x:12,z:1500}]){
+  for(let i=0;i<=100;i++)for(const cross of [-strip.width/2,0,strip.width/2]){
+   const x=strip.a.x+strip.dx*strip.length*i/100-strip.dz*cross;
+   const z=strip.a.z+strip.dz*strip.length*i/100+strip.dx*cross;
+   const height=y=>tangentPoint({x,y,z},eye,airport.elevationM).y;
+   assert(height(strip.height)>height(terrainHeight(x,z,airport.id)),strip.id);
+  }
+ }
+ const paint=groundPaint(new THREE.MeshBasicMaterial());
+ assert(paint.depthTest&&!paint.depthWrite);
+ for(const material of [new THREE.MeshStandardMaterial(surfaceDepth(5)),paint]){
+  const shader={...THREE.ShaderLib[material===paint?'basic':'standard'],uniforms:{}};
+  material.onBeforeCompile(shader);
+  curveProgram(shader,material,{});
+  assert.match(shader.fragmentShader,/#ifdef USE_LOGARITHMIC_DEPTH_BUFFER\s+gl_FragDepth -= /);
+  material.dispose();
+ }
+});
+
 test('clear views extend with MSL and fade within coverage, wet and dark views contract',()=>{
  const clear={visibility:42000,overcast:0,rain:0};
  let previous=0;
@@ -134,4 +163,60 @@ test('opaque districts use multisample coverage without screen-space discard noi
    material.dispose();
   }
  }
+});
+
+test('shared Shanghai city fade keeps the 410 frontage and both terminals opaque',async()=>{
+ const {regionTerrain}=await import('../src/terrain/region-terrain.js');
+ const airport=airportOf('pudong');
+ const {cityFadeStart,extent}=airport.region;
+ for(const id of ['way/633747369','way/93184730','relation/21913345']){
+  for(const point of airport.data.osm.features.find(f=>f.id===id).geometry){
+   const {x,z}=airport.project(...point);
+   assert(Math.hypot(x,z)<extent*cityFadeStart,id);
+  }
+ }
+ assert(cityFadeStart<1);
+ for(const id of ['pudong','hongqiao','jfk']){
+  const renderer={getContextAttributes:()=>({antialias:true}),renderBufferDirect(){}};
+  installEarthFrame(renderer,new THREE.PerspectiveCamera(),0,regionTerrain(id));
+  const material=new THREE.MeshStandardMaterial();
+  material.userData.earthDistrict='buildings';
+  const shader={...THREE.ShaderLib.standard,uniforms:{}};
+  renderer.renderBufferDirect(null,null,null,material);
+  material.onBeforeCompile(shader,renderer);
+  assert.equal(shader.uniforms.cityFadeStart.value,id==='jfk'?.62:cityFadeStart);
+  assert.match(shader.vertexShader,/smoothstep\(cityFadeStart,1\.,length\(uv\)\)/);
+ }
+});
+
+test('city imagery keeps the terrain in the runway earth frame regardless of first draw timing',()=>{
+ const renderer={getContextAttributes:()=>({antialias:true}),renderBufferDirect(){}};
+ const camera=new THREE.PerspectiveCamera();
+ const update=installEarthFrame(renderer,camera);
+ function compile(material){
+  renderer.renderBufferDirect(null,null,null,material);
+  const shader={...THREE.ShaderLib.standard,uniforms:{}};
+  material.onBeforeCompile(shader,renderer);
+  return shader;
+ }
+ const runway=new THREE.MeshStandardMaterial(surfaceDepth(5));
+ const frame=compile(runway).uniforms.earthEye;
+ assert(frame);
+ for(const early of [true,false]){
+  const terrain=new THREE.MeshStandardMaterial(surfaceDepth(-4));
+  if(early)compile(terrain);
+  const imagery={cityRegionRect:{value:new THREE.Vector4()}};
+  terrain.onBeforeCompile=cityImageryProgram(terrain.onBeforeCompile,imagery,3);
+  const shader=compile(terrain);
+  assert.equal(shader.uniforms.earthEye,frame);
+  assert.equal(shader.uniforms.cityRegionRect,imagery.cityRegionRect);
+  assert.equal(shader.vertexShader.match(/mvPosition.xyz\+=mat3/g)?.length,1);
+  assert.match(shader.fragmentShader,/gl_FragDepth -= -0\.000004/);
+  assert.match(shader.fragmentShader,/cityDetail2/);
+  camera.position.set(12,1250,early?1500:5500);
+  update();
+  assert.equal(shader.uniforms.earthEye.value.z,camera.position.z);
+  terrain.dispose();
+ }
+ runway.dispose();
 });

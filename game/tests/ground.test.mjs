@@ -5,10 +5,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {stat}from 'node:fs/promises';
 import {createFlight,advanceFlight,advanceSimulation,setDetent,setLever,stepFlaps,restoreCheckpoint,setEngineStatus,KT}from '../src/flight.js';
-import {DEPARTURE,groundActive,groundFrozen,skipTaxi,skipAirportIntro}from '../src/missions/ground.js';
+import {DEPARTURE,airportIntro,groundActive,groundFrozen,skipTaxi,skipAirportIntro}from '../src/missions/ground.js';
 import {groundPilot}from './ground-pilot.mjs';
 import {pilotInput}from './pilot.mjs';
-import {setRadioLanguage,clipUrl,radioClipDuration}from '../src/comms/radio.js';
+import {holdRadioForPlayback,setRadioLanguage,clipUrl,radioClipDuration}from '../src/comms/radio.js';
 import radio from '../src/comms/ground-radio.json' with{type:'json'};
 import {normalizeProgress}from '../src/missions/progress.js';
 import {refreshAirData}from '../src/sim/aerodynamics.js';
@@ -83,4 +83,25 @@ test('ground radio uses bilingual recordings, measured timing and the normal rad
 });
 test('old runway-only Daxing scores expire without affecting training or landing records',()=>{
  const p=normalizeProgress({levels:{takeoff:{bestScore:90},'daxing-takeoff':{bestScore:95},'daxing-landing':{bestScore:92}}});assert(!p.levels['daxing-takeoff']);assert.equal(p.levels.takeoff.bestScore,90);assert.equal(p.levels['daxing-landing'].bestScore,92);
+});
+
+test('late preparation playback spans the overhead cut and releases pushback in order',()=>{
+ for(const skip of [false,true]){
+  const s=create();
+  advanceFlight(s,{},.02);
+  const pilot=s.radio.active;
+  if(skip)assert(skipAirportIntro(s));
+  for(let n=0;n<300;n++){
+   holdRadioForPlayback(s,{...pilot,language:s.radio.language,elapsed:n*.01},.02,n*20);
+   advanceFlight(s,{},.02);
+  }
+  assert(!airportIntro(s));
+  assert.equal(s.radio.active,pilot);
+  assert.equal(s.ground.stage,'gate');
+  holdRadioForPlayback(s,{...pilot,language:s.radio.language,elapsed:4,ended:true},.02,6000);
+  until(s,s=>s.radio.active?.role==='tower',undefined,1);
+  assert(s.radio.active.started>=6.55);
+  until(s,s=>s.ground.stage==='leaving',undefined,30);
+  assert.deepEqual(s.radio.history.map(l=>l.role),['pilot','tower']);
+ }
 });

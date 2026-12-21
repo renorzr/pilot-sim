@@ -54,7 +54,7 @@ export class EngineAudio {
   subscribeRadioEnd(listener){
     const element=this.comms.radio;
     // A seek or source change can restart the same recorded line.
-    const events=['ended','playing','seeking','emptied'];
+    const events=['ended','playing','seeking','emptied','error'];
     for(const event of events)element.addEventListener(event,listener);
     return ()=>{for(const event of events)element.removeEventListener(event,listener);};
   }

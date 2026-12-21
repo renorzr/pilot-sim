@@ -1,7 +1,9 @@
 // One source/cache region; airport mission and runway frames remain distinct.
 export const SHANGHAI_REGION=Object.freeze({
   "id": "shanghai",
-  "revision": 2,
+  "revision": 3,
+  // Keep SHA (44 km from the PVG origin) inside the opaque district.
+  "cityFadeStart": 0.82,
   "extent": 60000,
   "sourceAirportId": "pudong",
   "frame": {

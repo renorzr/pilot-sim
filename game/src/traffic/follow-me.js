@@ -1,0 +1,266 @@
+import {aircraftContacts} from '../aircraft/contact-anchors.js';
+import inventory from '../airports/data/airport-operations.json' with {type:'json'};
+import {footprintEntry} from '../airports/dense-city-data.js';
+import {sceneryFrame} from '../regions/scenery-frame.js';
+import {airportBaseId,airportOf} from '../airports/registry.js';
+import {aircraftDefinition} from '../aircraft/registry.js';
+import {pavement} from '../airports/pavement.js';
+import {runwayStrips} from '../terrain/runway-surface.js';
+import {departureOf,groundRoute} from '../missions/ground.js';
+import {offset,pushPose,pushProfile,taxiPose,towVehicle} from './routes.js';
+
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
+const plans=new WeakMap();
+const surfaces=new WeakMap();
+const length=5;
+
+export function guiding(s){
+ const g=s.ground;
+ return !s.airborne&&!s.result&&!s.historical&&g&&!g.skipped&&
+  (g.arrival?g.runwayVacated&&g.stage==='taxi-in':g.stage==='gate'||g.stage==='leaving'||g.stage==='taxi'&&g.standReleased);
+}
+
+// Keep the whole van, including intermediate headings, outside the painted
+// shoulders and end extensions of *all* strips in the selected runway frame.
+function protectedArea(strips,p){
+ return strips.some(r=>{
+  const x=p.x-r.a.x,z=p.z-r.a.z,d=x*r.dx+z*r.dz;
+  return d>=-44&&d<=r.length+44&&Math.abs(x*r.dz-z*r.dx)<=r.width/2+13;
+ });
+}
+
+function project(p,a,b){
+ const x=b.x-a.x,z=b.z-a.z;
+ const t=clamp(((p.x-a.x)*x+(p.z-a.z)*z)/(x*x+z*z||1),0,1);
+ return {d:a.d+(b.d-a.d)*t,error:Math.hypot(p.x-a.x-x*t,p.z-a.z-z*t)};
+}
+
+// Keep distances in the mission's frame. Smooth only the driver's position,
+// so the pilot can cut a corner without sending the escort to another lane.
+function centre(track,d){
+ const a=taxiPose(track,d-4),b=taxiPose(track,d+4),p=taxiPose(track,d);
+ return {x:(a.x+b.x+2*p.x)/4,z:(a.z+b.z+2*p.z)/4,yaw:Math.atan2(b.x-a.x,a.z-b.z)};
+}
+const radius=8;
+export function guidePose(track,leg,d){
+ if(d<=leg.turn)return centre(track,d);
+ const u=d-leg.turn,arc=Math.min(u,radius*Math.abs(leg.angle));
+ const angle=Math.sign(leg.angle)*arc/radius;
+ const bend=offset(leg.origin,Math.sign(angle)*radius*(1-Math.cos(angle)),-radius*Math.abs(Math.sin(angle)),angle);
+ return offset(bend,0,arc-u);
+}
+
+function parkingArea(airport){
+ const base=airportBaseId(airport),frame=sceneryFrame(airportOf(base),airport);
+ const stands=inventory[base].stands.map(frame.point);
+ const buildings=[];
+ for(const f of airport.data.osm.features){
+  if(!f.tags?.building||f.tags.building==='no'||f.geometry.length<3)continue;
+  const points=f.geometry.map(q=>airport.project(...q));
+  const xs=points.map(p=>p.x),zs=points.map(p=>p.z);
+  buildings.push({left:Math.min(...xs),right:Math.max(...xs),top:Math.min(...zs),bottom:Math.max(...zs),
+   rings:[points.flatMap(p=>[p.x,p.z])]});
+ }
+ const d=departureOf(airport.id);
+ return {surface:pavement(airport,d?.handoff,d?.stand),stands,buildings};
+}
+
+function withdrawal(track,start,end,{surface,stands,buildings},strips,clearance){
+ for(let turn=end-12;turn>start+65;turn-=4){
+  const origin=centre(track,turn);
+  for(const angle of [90,-90,65,-65,115,-115,45,-45]){
+   const leg={start,turn,origin,angle:angle*Math.PI/180,end:turn+clearance+14};
+   let safe=true;
+   for(let i=.5;i<=leg.end-turn&&safe;i+=.5){
+    const p=guidePose(track,leg,turn+i);
+    if(protectedArea(strips,p)){safe=false;break;}
+    for(const x of [-1.6,1.6])for(const z of [-2.9,0,2.9]){
+     const q=offset(p,x,z);
+     if(!surface(q.x,q.z))safe=false;
+    }
+   }
+   if(!safe)continue;
+   const p=guidePose(track,leg,leg.end);
+   if(track.line.some((b,i)=>i&&b.d>turn-80&&project(p,track.line[i-1],b).error<clearance))continue;
+   const range=clearance+20;
+   const nearby=buildings.filter(b=>origin.x>=b.left-range&&origin.x<=b.right+range&&
+    origin.z>=b.top-range&&origin.z<=b.bottom+range);
+   const bays=stands.filter(q=>distance(q,origin)<range+q.radius);
+   let prev=origin;
+   for(let i=1;i<=leg.end-turn&&safe;i++){
+    const q=guidePose(track,leg,turn+i);
+    if(bays.some(b=>distance(q,b)<b.radius+4)||
+       nearby.some(b=>footprintEntry(prev,q,b.rings,0,1,3.5)!==null))safe=false;
+    prev=q;
+   }
+   if(safe)return leg;
+  }
+ }
+}
+
+// Only a complete side-to-side passage on the assigned taxi line can
+// confer crossing authority. Reject entries, longitudinal running and
+// partial incursions (including the initial landing roll).
+function crossings(track,strips){
+ const spans=[];
+ for(const strip of strips){
+  const lateral=p=>(p.x-strip.a.x)*strip.dz-(p.z-strip.a.z)*strip.dx;
+  for(let d=0;d<track.length;d+=2){
+   if(!protectedArea([strip],taxiPose(track,d)))continue;
+   const from=d-2;
+   while(d<track.length&&protectedArea([strip],taxiPose(track,d)))d+=2;
+   const a=lateral(taxiPose(track,from)),b=lateral(taxiPose(track,d));
+   if(from<0||d>=track.length||a*b>=0||Math.min(Math.abs(a),Math.abs(b))<strip.width/2-6)continue;
+   const sign=Math.sign(b);
+   let valid=true;
+   for(let u=from;u<=d;u++){
+    const p=centre(track,u);
+    if(Math.abs(lateral(p))<strip.width/2+3&&
+      sign*(Math.sin(p.yaw)*strip.dz+Math.cos(p.yaw)*strip.dx)<.25)valid=false;
+   }
+   if(valid)spans.push({from,to:d,strip:strip.id});
+  }
+ }
+ return spans.sort((a,b)=>a.from-b.from);
+}
+export function guideTrack(s){
+ const points=groundRoute(s);
+ const model=aircraftDefinition(s);
+ if(!plans.has(points))plans.set(points,new Map());
+ let track=plans.get(points).get(model.id);
+ if(track)return track;
+ const airport=airportOf(s),strips=runwayStrips(airport);
+ if(!surfaces.has(airport))surfaces.set(airport,parkingArea(airport));
+ const line=[];
+ let total=0;
+ for(const p of points){
+  const a=line.at(-1);
+  if(a)total+=distance(p,a);
+  line.push({x:p.x,z:p.z,d:total,yaw:0});
+ }
+ track={line,length:total,legs:[]};
+ track.crossings=crossings(track,strips);
+ const clearance=Math.ceil(Math.max(...aircraftDefinition(s).geometry.silhouette.map(([x])=>Math.abs(x))))+6;
+ // Do not ask a road vehicle to pivot on a backtracking survey vertex.
+ const folds=new Set();
+ for(let i=1;i<line.length-1;i++){
+  const a=line[i-1],p=line[i],b=line[i+1];
+  if((p.x-a.x)*(b.x-p.x)+(p.z-a.z)*(b.z-p.z)<-.45*(p.d-a.d)*(b.d-p.d))
+   folds.add(Math.floor(p.d/2)*2);
+ }
+ let start=0;
+ for(let d=0;d<total;d+=2){
+  const last=d+2>=total;
+  if(!last&&!folds.has(d)&&(!protectedArea(strips,taxiPose(track,d))||track.crossings.some(c=>d>=c.from&&d<=c.to)))continue;
+  const end=last?total-(s.ground.arrival?45:10):d-8;
+  if(end-start>40){
+   const leg=withdrawal(track,start,end,surfaces.get(airport),strips,clearance);
+   if(leg)track.legs.push(leg);
+  }
+  start=d+8;
+ }
+ plans.get(points).set(model.id,track);
+ return track;
+}
+
+function progress(s,{line}){
+ // Mission advances the target up to 14 m before the vertex.
+ const i=Math.min(s.ground.routeIndex,line.length-1);
+ let best=project(s,line[i-1],line[i]);
+ for(let j=i-1;j>0&&line[i-1].d-line[j].d<20;j--){
+  const candidate=project(s,line[j-1],line[j]);
+  if(candidate.error<best.error)best=candidate;
+ }
+ return best;
+}
+
+// Stage on the outbound centreline beyond the entire push envelope.
+// Charge for the wing tips and intermediate rotation as well as the tug.
+function pickup(s,track,leg,gap,stagingClear){
+ if(track.pickup!==undefined)return track.pickup;
+ const route=departureOf(s),nose=aircraftContacts(s).nose[0].z,wide=nose< -18;
+ const profile=pushProfile(route,wide),sweep=[];
+ const envelope=Math.max(...aircraftDefinition(s).geometry.silhouette.map(([x,,z])=>Math.hypot(x,z)))+5;
+ for(let time=0;time<profile.end+.25;time+=.25){
+  const plane=pushPose(route,time,wide);
+  const tug=towVehicle(plane,nose,profile.gap(time),time,false,'',route,time);
+  sweep.push({plane,tug:offset(tug,0,2)});
+ }
+ for(let d=gap;d<leg.turn;d+=4){
+  const p=centre(track,d);
+  if(sweep.every(q=>distance(q.plane,p)>envelope&&distance(q.tug,p)>8)&&stagingClear(p))
+   return track.pickup=d;
+ }
+ return track.pickup=null;
+}
+
+export function stepGuide(s,dt,occupied,stagingClear=()=>true){
+ const t=s.traffic,g=s.ground,track=guideTrack(s);
+ const staging=!g.arrival&&!g.standReleased;
+ const {d,error}=staging?{d:0,error:0}:progress(s,track);
+ const eye=-aircraftDefinition(s).geometry.cockpitEye.z;
+ const speed=Math.hypot(s.velocity.x,s.velocity.z);
+ const gap=eye+34+Math.min(14,speed*1.7);
+ const key=[s.airportId,g.stand,g.exit,track.length].join('/');
+ let car=t.guide;
+ const leg=track.legs.find(l=>car?l.start===car.start:d>=l.start&&d+eye+12<l.turn);
+ if(!leg||t.withdrawn===key+'/'+leg.start)return;
+ if(!car){
+  if(error>24)return;
+  const first=track.crossings.find(c=>c.to>d);
+  let at=staging?pickup(s,track,leg,gap,stagingClear):d+gap;
+  if(first&&at>first.from-5){
+   if(staging)return;
+   at=first.from-5;
+  }
+  if(at==null||at>=leg.turn||at<d+eye+12||occupied(centre(track,at)))return;
+  const id=leg.start&&!g.arrival?'player/follow/'+leg.start:'player/follow';
+  car=t.guide={key,start:leg.start,d:at,speed:0,id,kind:'follow',length};
+ }
+ const delta=car.d-d;
+ const bend=guidePose(track,leg,car.d+12).yaw-guidePose(track,leg,car.d-4).yaw;
+ const limit=13/(1+2*Math.abs(Math.sin(bend/2)));
+ const leaving=car.d>=leg.turn;
+ const demand=Math.min(limit,speed+(gap-delta)*.45);
+ let target=delta<eye+26&&speed>1?Math.max(demand,speed+2):Math.max(0,demand);
+ if(staging||error>24)target=0;
+ if(leaving)target=Math.min(8,Math.sqrt(7*(leg.end-car.d)));
+
+ // Acquire the crossing and a clear downstream berth together, before
+ // committing the front bumper. Once committed never wait on the strip.
+ if(car.reservation&&car.d>=car.reservation.end)delete car.reservation;
+ const crossing=track.crossings.find(c=>c.to+10>car.d&&c.from<leg.turn);
+ let stop=Infinity;
+ if(crossing&&!staging&&!car.reservation){
+  stop=crossing.from-5;
+  const remaining=stop-car.d;
+  if(remaining<=car.speed**2/7+2&&target>0){
+   const path=[];
+   for(let u=stop;u<=crossing.to+24;u+=3)path.push(centre(track,u));
+   if(!path.some(occupied)){
+    car.reservation={end:crossing.to+10,path};
+    stop=Infinity;
+   }else target=Math.min(target,Math.sqrt(7*Math.max(0,remaining)));
+  }
+ }
+ if(car.reservation)target=Math.max(7,target);
+ let nextSpeed=clamp(target,Math.max(0,car.speed-3.5*dt),car.speed+2.8*dt);
+ let next=Math.min(stop,leg.end,car.d+nextSpeed*dt);
+ if(next<=car.d||occupied(guidePose(track,leg,next))){
+  nextSpeed=0;
+  next=car.d;
+ }
+ const p=guidePose(track,leg,next);
+ Object.assign(car,offset(p,0,-length/2),{
+  d:next,speed:nextSpeed,state:nextSpeed<.1?'hold':leaving?'withdraw':'lead',
+  lights:true,beacon:s.time%.84<.45,coverage:1,
+ });
+ if(car.d>=leg.end){
+  t.withdrawn=key+'/'+leg.start;
+  // The job releases its lane. The body remains at the off-route bay
+  // under normal scenery LOD until the scene changes or the pilot skips.
+  (t.parkedGuides??=[]).push({...car,speed:0,state:'standby',lights:false,beacon:false});
+  delete t.guide;
+ }
+}

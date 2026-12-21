@@ -1,5 +1,6 @@
 // Original geometry follows OSM terminal footprints. Roof profiles, facade
 // divisions and small rooftop equipment are visual estimates, not survey data.
+import {isTerminal} from './shanghai-landmarks.js';
 import {shanghaiTerminals} from './shanghai-buildings.js';
 
 // Local coordinates survive rotation and static batching. Pillars are half a
@@ -46,10 +47,10 @@ function lightFacade(glass){
 export function buildShanghaiScenery({THREE,group,project,terrainHeight,features=[],airport}){
  const root=new THREE.Group();root.name='Shanghai-terminal-complex';group.add(root);
  const roof=new THREE.MeshStandardMaterial({color:'#c4c9cb',metalness:.32,roughness:.5}),glass=new THREE.MeshStandardMaterial({color:'#395762',metalness:.4,roughness:.32}),trim=new THREE.MeshStandardMaterial({color:'#d2d4cd',roughness:.65});
- const skylight=glass.clone();
+ const skylight=glass.clone(),bridgeWindows=glass.clone();
  const windows=lightFacade(glass);
  const uv=facadeUV(THREE);
- const terminals=features.filter(f=>(f.tags.aeroway==='terminal'||f.tags.building==='terminal')&&f.geometry.length>3),ids=[],unit=new THREE.BoxGeometry(1,1,1);let rooflights=0,ribs=0;
+ const terminals=features.filter(isTerminal),ids=[],unit=new THREE.BoxGeometry(1,1,1);let rooflights=0,ribs=0;
  const structures=new Map(shanghaiTerminals(airport.id).map(record=>[record.id,record]));
  function box(x,y,z,w,h,d,material){const mesh=new THREE.Mesh(unit,material);mesh.position.set(x,y,z);mesh.scale.set(w,h,d);root.add(mesh);mesh.castShadow=true;mesh.receiveShadow=true;return mesh;}
  for(const f of terminals){
@@ -62,11 +63,26 @@ export function buildShanghaiScenery({THREE,group,project,terrainHeight,features
   }
   // Roof lights sit inside the footprint, with spacing bounded by roof size.
   for(const {x,z}of record.roofLights){box(x,ground+height+.5,z,8,.7,15,skylight);rooflights++;}
+  for(const part of record.bridges){
+   const {cx,cz,width,depth,baseY,topY,angle,key}=part;
+   function band(bottom,top,material){
+    const mesh=box(cx,(bottom+top)/2,cz,width,top-bottom,depth,material);
+    mesh.name=part.id;
+    mesh.rotation.y=-angle;
+   }
+   if(key==='post')band(baseY,topY,trim);
+   else{
+    band(baseY,topY-2.3,trim);
+    band(topY-2.3,topY-.45,bridgeWindows);
+    band(topY-.45,topY,roof);
+   }
+  }
   ids.push(f.id);
  }
  const first=terminals[0]?.geometry[0],center=first?project(...first):{x:0,z:0};return{group:root,setNight(enabled){
   glass.emissive.set(enabled?'#283340':0);
   windows.set(enabled?'#ba9d79':0);
+  bridgeWindows.emissive.set(enabled?'#b29973':0);
   skylight.emissive.set(enabled?'#344456':0);
   trim.emissive.set(enabled?'#637d99':0);
  },terminalCenter:{...center,y:terrainHeight(center.x,center.z)},terminalCount:terminals.length,terminalSourceIds:ids,excludeFeatureIds:ids,rooflights,ribs,footprintBased:true,staticAircraft:0};

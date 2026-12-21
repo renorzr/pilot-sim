@@ -98,3 +98,48 @@ for(const [levelId,skip] of [['sha-pvg',false],['pvg-sha',false],['sha-pvg',true
   }
  });
 }
+
+for(const airport of [HONGQIAO,PUDONG])test(airport.id+': Hongqiao walls, roofs and retracted jet bridges match contact in both frames',()=>{
+ const group=new THREE.Group(),features=airport.data.osm.features;
+ const built=buildShanghaiScenery({THREE,group,airport,features,project:airport.project,terrainHeight:()=>0});
+ group.updateMatrixWorld(true);
+ const records=shanghaiTerminals(airport);
+ const fromSHA=sceneryFrame(HONGQIAO,airport);
+ function probe(a,b,id,tolerance=.02){
+  const origin=new THREE.Vector3(a.x,a.y,a.z),delta=new THREE.Vector3(b.x,b.y,b.z).sub(origin);
+  const visual=new THREE.Raycaster(origin,delta.clone().normalize(),0,delta.length).intersectObject(group,true)[0];
+  const hit=cityRay(a,b,airport.id);
+  if(!id){assert(!visual&&!hit);return;}
+  assert.equal(hit?.obstacle.id,id);
+  assert(visual&&Math.abs(visual.distance-hit.distance)<tolerance,id+' visual contact');
+ }
+ for(const [id,count] of [['way/93184730',13],['relation/21913345',44]]){
+  const record=records.find(r=>r.id===id);
+  assert(built.excludeFeatureIds.includes(id));
+  assert(record.roofLights.length>0);
+  assert.equal(record.bridges.length,4*count);
+  const wall=built.group.getObjectByName('terminal-'+id);
+  assert(wall.material.depthWrite&&!wall.material.transparent);
+  const ring=record.rings[0];
+  assert.equal(ring[0],ring.at(-2));
+  assert.equal(ring[1],ring.at(-1));
+  if(id.startsWith('relation'))assert.equal(ring.length,178);
+  const p=record.roofLights[0];
+  probe({...p,y:100},{...p,y:0},id+'/rooflight/0');
+  for(const part of record.bridges.filter(b=>b.key==='tunnel')){
+   const q={x:part.cx,z:part.cz};
+   probe({...q,y:100},{...q,y:0},part.id);
+   probe({...q,y:part.baseY-.1},{...q,y:part.baseY-1},null);
+  }
+  const cab=record.bridges.find(b=>b.key==='cab');
+  const panes=built.group.children.find(m=>m.name===cab.id&&Math.abs(m.scale.y-1.85)<.01);
+  for(const night of [true,false]){
+   built.setNight(night);
+   assert.equal(panes.material.emissive.getHex()!==0,night);
+  }
+ }
+ // Thin trim projects up to 30 cm beyond the structural facade.
+ probe(fromSHA.point({x:580,z:-1400,y:12}),fromSHA.point({x:580,z:-1550,y:12}),'relation/21913345',.35);
+ probe(fromSHA.point({x:580,z:-1545,y:100}),fromSHA.point({x:580,z:-1545,y:0}),'relation/21913345',.35);
+ probe(fromSHA.point({x:440,z:-618,y:7}),fromSHA.point({x:500,z:-618,y:7}),null);
+});

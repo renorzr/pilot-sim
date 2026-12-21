@@ -99,10 +99,10 @@ export function curveProgram(shader,material,frame){
  // viewer's heading. Use depth-writing MSAA coverage for solid geometry.
  const district=material.userData.earthDistrict;
  if(district){
-  shader.vertexShader='uniform mat4 cityFrame; uniform vec2 cityExtent; varying float cityCoverage;\n'+shader.vertexShader.replace('gl_Position=projectionMatrix*mvPosition;',`$&
+  shader.vertexShader='uniform mat4 cityFrame; uniform vec2 cityExtent; uniform float cityFadeStart; varying float cityCoverage;\n'+shader.vertexShader.replace('gl_Position=projectionMatrix*mvPosition;',`$&
    vec2 site=earthArc+earthEye.xz-airportOffset;
    vec2 uv=(cityFrame*vec4(site.x,0.,site.y,1.)).xz/cityExtent;
-   cityCoverage=1.-smoothstep(.62,1.,length(uv));
+   cityCoverage=1.-smoothstep(cityFadeStart,1.,length(uv));
    cityCoverage*=1.-smoothstep(18000.,30000.,length(mvPosition.xyz));`);
   shader.fragmentShader='varying float cityCoverage;\n'+shader.fragmentShader.replace('#include <color_fragment>',
    district==='lamps'||material.alphaToCoverage?'$&\ndiffuseColor.a*=cityCoverage;':
@@ -145,6 +145,7 @@ export function installEarthFrame(renderer,camera,elevation=0,region){
  frame.earthLatitude={value:new THREE.Vector2()};
  frame.cityFrame={value:new THREE.Matrix4()};
  frame.cityExtent={value:new THREE.Vector2(30000,30000)};
+ frame.cityFadeStart={value:region?.grid.source?.region?.cityFadeStart??.62};
  if(region){
   frame.cityFrame.value.fromArray(region.toSource.elements);
   const {width,depth}=region.grid.near;

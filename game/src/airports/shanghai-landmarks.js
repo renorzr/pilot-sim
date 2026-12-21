@@ -95,8 +95,19 @@ export function shanghaiLandmarkParts(value='pudong'){
  }}worldModels.set(airport.id,out);return out;
 }
 
+export const isTerminal=f=>(f.tags.aeroway==='terminal'||f.tags.building==='terminal')&&f.geometry.length>3;
+
 export function shanghaiCityData(data,airport){
- const offset=terrainSource(airport).elevationM-airport.elevationM,adapt=b=>{const baseY=b.baseY+offset,height=isShanghaiLandmark(b.id)?0:b.height;return{...b,baseY,height,topY:baseY+height};};
+ const offset=terrainSource(airport).elevationM-airport.elevationM;
+ const terminals=new Set(airport.data.osm.features.filter(isTerminal).map(f=>f.id));
+ const adapt=b=>{
+  const baseY=b.baseY+offset;
+  // Untagged apron building beside 410. Retain its footprint and replace
+  // the random high-rise estimate with a low industrial facade.
+  const apron=b.id==='way/633747369'&&b.heightSource===2;
+  const height=terminals.has(b.id)||isShanghaiLandmark(b.id)?0:apron?14:b.height;
+  return{...b,baseY,height,topY:baseY+height,kind:apron?'industrial':b.kind};
+ };
  return{...data,building:(...args)=>adapt(data.building(...args)),candidates:function*(a,b,margin=0,vertical=0,rings=true){
   const all=!a||!b?Array.from({length:data.count},(_,i)=>data.building(i,rings)):data.candidates({...a,y:a.y-offset},{...b,y:b.y-offset},margin,vertical,rings);
   for(const source of all){const record=adapt(source);if(record.height>0)yield record;}

@@ -21,7 +21,7 @@ import {runwayOf} from '../airports/registry.js';
 import {clamp,KT,RAD,wrap} from '../sim/constants.js';
 import {centerControls} from '../sim/controls.js';
 import {queueRadio,repeatRadio,clearRadioEvents} from '../comms/radio.js';
-import {updateTaxiSpeed} from './taxi-speed.js';
+import {taxiSpeedHigh,updateTaxiSpeed} from './taxi-speed.js';
 
 export const DEPARTURE=departure;
 const departures={pudong,hongqiao,shuangliu:shuangliuDeparture,lga:lgaDeparture,daxing:departure,xiaoshan:xiaoshanDeparture,changi:changiDeparture,kansai:kansaiDeparture,jfk:jfkDeparture,lax:laxDeparture};
@@ -176,13 +176,13 @@ export function afterGroundPhysics(s,previous,dt,{checkpoint}){
 }
 export function groundInstruction(s){
  const g=s.ground;if(!g||s.airborne||g.takeoffCleared)return null;const departure=departureOf(s),rw=runwayOf(s).id;
+ if(taxiSpeedHigh(s)&&(!g.arrival||g.speedReminderSeconds>0))return '滑行速度偏高 · S 收小推力，空格刹车';
  if(g.arrival){if(g.stage==='runway-exit')return `低速脱离跑道 · 出口 ${g.exit} · 按地面导航滑行`;if(g.stage==='taxi-in')return `滑行至 ${g.stand} 机位 · 可跳过剩余滑行`;return '机位停稳 · 机组自动关车';}
  if(g.stage==='gate')return `${departure.stand.ref} 机位 · 自动离位准备，收听地面通话`;
  if(g.stage==='leaving')return '自动推出 · 牵引车脱离后接管滑行';
  if(g.stage==='skip')return `略过长距离滑行 · 转至 ${rw} 外等待点`;
  if(g.stage==='holding')return `${rw} 外等待 · 听到进入许可后再继续`;
  if(g.stage==='takeoff-clearance')return `${rw} 已对正 · 停稳等待起飞许可`;
- if(s.airData.groundSpeed*KT>18)return '滑行速度偏高 · S 收小推力，空格刹车';
  if(g.stage==='lineup')return distance(s,departure.lineup)<30?`对正 ${rw} 中心线 · 收至 IDLE，空格停稳`:`已获进入许可 · 低速转弯，手动对正 ${rw}`;
  if(distance(s,departure.hold)<55)return `前方 ${rw} 等待点 · 收小推力，在线外停稳`;
  return `沿 ${departure.routeReferences.slice(1,3).join(' / ')} 滑行 · 左右转向，W / S 调推力，空格刹车`;

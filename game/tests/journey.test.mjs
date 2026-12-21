@@ -66,17 +66,17 @@ test('arrival taxi gives braking time, ignores brief speed excursions and penali
  const landed=landedFlight();
  const tick=(s,speed,seconds,checkpoint=()=>{})=>{for(let i=0;i<Math.round(seconds*100)&&!s.result;i++){s.time+=.01;s.airData.groundSpeed=speed/KT;afterTaxiInPhysics(s,{x:s.x,z:s.z},.01,{checkpoint});}};
  const warned=s=>s.radio.active?.event==='ground-speed'||s.radio.pending.some(l=>l.event==='ground-speed');
- const s=structuredClone(landed);tick(s,27,7.9);assert(!warned(s));assert(!s.result);assert.equal(s.ground.overspeedSeconds,0);
- tick(s,19,2.9);assert(!warned(s));tick(s,19,.3);assert(warned(s));assert(!s.result);
+ const s=structuredClone(landed);tick(s,34,7.9);assert(!warned(s));assert(!s.result);assert.equal(s.ground.overspeedSeconds,0);
+ tick(s,31,2.9);assert(!warned(s));tick(s,31,.3);assert(warned(s));assert(!s.result);
  // An unsent warning must not appear later after the pilot has slowed down.
  tick(s,15,.1);assert(!warned(s));assert.equal(s.ground.speedReminderSeconds,0);
- const spikes=structuredClone(landed);tick(spikes,15,9);for(let i=0;i<6;i++){tick(spikes,20,2);tick(spikes,17,.1);}assert(!warned(spikes));assert(!spikes.result);
- const excessive=structuredClone(landed);tick(excessive,27,11.8);assert(!excessive.result);assert(warned(excessive));tick(excessive,27,.4);assert(!excessive.result);assert.equal(excessive.taxiAssessment.penalty,5);
+ const spikes=structuredClone(landed);tick(spikes,15,9);for(let i=0;i<6;i++){tick(spikes,32,2);tick(spikes,17,.1);}assert(!warned(spikes));assert(!spikes.result);
+ const excessive=structuredClone(landed);tick(excessive,34,11.8);assert(!excessive.result);assert(warned(excessive));tick(excessive,34,.4);assert(!excessive.result);assert.equal(excessive.taxiAssessment.penalty,5);
  // The runway-exit handoff starts its own grace and resets accumulated speed
  // timers, including the state saved for a phase retry.
- const exit=structuredClone(landed);tick(exit,20,10);assert(!warned(exit));
+ const exit=structuredClone(landed);tick(exit,32,10);assert(!warned(exit));
  const outside=exit.ground.points.find(p=>Math.abs(p.x)>runwayOf(exit).width/2+40);assert(outside);
- exit.x=outside.x;exit.z=outside.z;let saved;tick(exit,27,.01,s=>{saved=structuredClone(s);});assert.equal(exit.ground.stage,'taxi-in');assert.equal(saved.ground.overspeedSeconds,0);assert.equal(saved.ground.speedReminderSeconds,0);assert.equal(exit.ground.overspeedSeconds,0);assert.equal(exit.ground.speedReminderSeconds,0);tick(exit,27,7.8);assert(!warned(exit));assert(!exit.result);
+ exit.x=outside.x;exit.z=outside.z;let saved;tick(exit,34,.01,s=>{saved=structuredClone(s);});assert.equal(exit.ground.stage,'taxi-in');assert.equal(saved.ground.overspeedSeconds,0);assert.equal(saved.ground.speedReminderSeconds,0);assert.equal(exit.ground.overspeedSeconds,0);assert.equal(exit.ground.speedReminderSeconds,0);tick(exit,34,7.8);assert(!warned(exit));assert(!exit.result);
 });
 test('new game navigation and ground status messages translate in English',()=>{
  for(const x of['到港引导','导航 · 航班航路','航路方向 162° · 下一点 3.5 km','出口 A5 · 机位 251','低速脱离跑道 · 出口 A5 · 按地面导航滑行','航班离场 · 转入目的地航路 · 3500 ft','对正最后进近 · 按 ND / FD 飞行，最后进近前保持未构型','跑道方向爬升 / 3500 FT'])assert(!/\p{Script=Han}/u.test(t(x,'en')),x);
@@ -91,7 +91,7 @@ test('a departure speeding deduction survives a real cruise cut, checkpoint and 
  const s=createFlight(null,{randomEvents:false,levelId:'sha-pvg'});until(s,s=>s.ground.stage==='taxi',()=>({}));
  // Sample only the speed monitor at the real taxi start; subsequent motion
  // and all mission evidence come from the physical control path.
- s.airData.groundSpeed=27/KT;for(let i=0;i<410;i++){s.time+=.01;updateTaxiSpeed(s,.01);}assert.equal(s.taxiAssessment.penalty,5);
+ s.airData.groundSpeed=34/KT;for(let i=0;i<410;i++){s.time+=.01;updateTaxiSpeed(s,.01);}assert.equal(s.taxiAssessment.penalty,5);
  until(s,canSkipCruise,s=>pilotInput(s,{skip:false}));assert(skipCruise(s));assert.equal(s.taxiAssessment.penalty,5);
  const restored=restoreCheckpoint(s);assert.deepEqual(restored.taxiAssessment,s.taxiAssessment);
  until(s,canSkipTaxiIn);const landingScore=s.airline.landingEvidence.score;assert(skipTaxiIn(s));until(s,s=>!!s.result,()=>({}));

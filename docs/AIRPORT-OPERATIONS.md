@@ -108,13 +108,18 @@ traffic checkpoint. Skipping taxi releases the guide immediately.
 
 The driver measures progress near the active mission segment. The normal
 spacing from the cockpit increases from 34 to 48 metres with ground speed.
-The guide brakes for bends and waits when the aircraft stops. It yields to
-existing jobs and releases the lane on a deviation or loss of separation.
-Some aircraft routes cross another runway. The escort turns aside before
-the protected pavement and a new pickup is available beyond the crossing.
-The same rule handles a surveyed reversal too tight for the van. The last
-24 metres of each escort leg use a side path selected on the shared pavement
-mask. The vehicle fades out over its last five metres.
+The guide slows for bends, waits for the aircraft and yields to existing jobs.
+Speed and front bumper displacement are capped at 50 km/h (about 27 kt)
+on each physics step, including permitted crossings and withdrawal. Slow down
+to maintain separation even within the recommended 25–30 kt taxi range.
+A full side-to-side crossing requires a reservation through the far side.
+At the end of a leg the van pulls off the route and remains in its bay.
+
+Physical contact with a moving, waiting or parked guide ends the attempt.
+Each ground step sweeps the vehicle body, sign and lights in the aircraft
+frame against separate convex airframe and wheel envelopes. Regenerate
+`guide-hulls.json` with `node ops/guide-contact-geometry.mjs` after updating
+the pinned aircraft meshes. Skips and changes of airport discard the escort.
 
 Run `NODE_ENV=test node --test --test-concurrency=1 game/tests/follow-me.test.mjs`
 for ordinary route clearance and daytime and night taxi checks. The arrival

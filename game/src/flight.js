@@ -1,3 +1,4 @@
+import {guideContact} from './traffic/guide-contact.js';
 import {advanceTraffic} from './traffic/dispatch.js';
 import {emergencyLanding} from './missions/airline-emergency.js';
 import {readRecordedFrame} from './sim/recorded-frame.js';
@@ -366,14 +367,16 @@ export {skipPushback} from './missions/ground.js';
 
 export function advanceFlight(s,input,dt,options){
  if(s.result||dt<=0)return;
- const result=advanceFlightStep(s,input,dt,options);
- advanceTraffic(s,Math.min(dt,.05));
+ let dispatched=false;
+ const dispatch=()=>{advanceTraffic(s,Math.min(dt,.05));dispatched=true;};
+ const result=advanceFlightStep(s,input,dt,options,dispatch);
+ if(!dispatched)dispatch();
  if(!s.presentationKind&&!arrivalPreview(s)&&!s.sichuan?.incapacitation)updateStallWarning(s,clamp(dt,0,.05),emit);
  updateFlightEnvelope(s,clamp(dt,0,.05),{suspended:arrivalPreview(s)});if(s.af447&&!s.result){assessAf447(s,clamp(dt,0,.05));s.warning=s.stallWarning?.active?'STALL · 失速警告':'';}
  if(s.airline)assessAirlineEvents(s);
  updateFlightAlerts(s);applyTaxiScore(s);return result;
 }
-function advanceFlightStep(s,input,dt,options){
+function advanceFlightStep(s,input,dt,options,dispatch){
   let RUNWAY=runwayOf(s);
   if(s.result||dt<=0)return;dt=clamp(dt,0,.05);s.time+=dt;
   if(s.af447){advanceAf447(s,input,dt);return;}
@@ -401,6 +404,22 @@ function advanceFlightStep(s,input,dt,options){
   const previous={x:s.x,y:s.y,z:s.z,pitch:s.pitch,roll:s.roll,yaw:s.yaw};
   if(groundActive(s)){s.stickPitch=0;s.spoilersArmed=false;s.autoBrake='OFF';}
   stepAttitude(s,dt);stepDynamics(s,dt);observeContinuousMotion(s,previous);
+  if(s.ground&&!s.airborne&&!s.ground.skipped){
+    // Snapshot only this physical step. Never sweep across a presentation
+    // cut, checkpoint restore, or a dispatcher/airport replacement.
+    const traffic=s.traffic,car=traffic?.guide,from=car&&{...car};
+    dispatch();
+    const current=s.traffic;
+    if(current&&current===traffic&&current.airport===s.airportId){
+      const hit=car&&guideContact(previous,s,from,car)||
+        current.parkedGuides?.some(v=>guideContact(previous,s,v,v));
+      if(hit){
+        s.throttle=0;s.autoPilot=false;
+        fail(s,'撞上 FOLLOW ME 引导车','飞机与引导车发生接触。滑行时请保持安全间隔，提前减速。');
+        return;
+      }
+    }
+  }
   afterGroundPhysics(s,previous,dt,{checkpoint:groundCheckpoint});
   afterTaxiInPhysics(s,previous,dt,{checkpoint:groundCheckpoint});
   if(s.result||arrivalPreview(s))return;

@@ -14,6 +14,7 @@ const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
 const plans=new WeakMap();
 const surfaces=new WeakMap();
 const length=5;
+export const GUIDE_MAX_SPEED=50/3.6;
 
 export function guiding(s){
  const g=s.ground;
@@ -220,10 +221,9 @@ export function stepGuide(s,dt,occupied,stagingClear=()=>true){
  }
  const delta=car.d-d;
  const bend=guidePose(track,leg,car.d+12).yaw-guidePose(track,leg,car.d-4).yaw;
- const limit=13/(1+2*Math.abs(Math.sin(bend/2)));
+ const limit=GUIDE_MAX_SPEED/(1+2*Math.abs(Math.sin(bend/2)));
  const leaving=car.d>=leg.turn;
- const demand=Math.min(limit,speed+(gap-delta)*.45);
- let target=delta<eye+26&&speed>1?Math.max(demand,speed+2):Math.max(0,demand);
+ let target=clamp(speed+(gap-delta)*.45,0,limit);
  if(staging||error>24)target=0;
  if(leaving)target=Math.min(8,Math.sqrt(7*(leg.end-car.d)));
 
@@ -245,14 +245,26 @@ export function stepGuide(s,dt,occupied,stagingClear=()=>true){
   }
  }
  if(car.reservation)target=Math.max(7,target);
- let nextSpeed=clamp(target,Math.max(0,car.speed-3.5*dt),car.speed+2.8*dt);
+ let nextSpeed=Math.min(GUIDE_MAX_SPEED,clamp(target,Math.max(0,car.speed-3.5*dt),car.speed+2.8*dt));
  let next=Math.min(stop,leg.end,car.d+nextSpeed*dt);
+ // The rendering anchor is the front bumper. On a bend it can travel
+ // farther than the lane centre. Shorten the route step, never warp the pose.
+ const pose=d=>offset(guidePose(track,leg,d),0,-length/2);
+ const from=Number.isFinite(car.x)?car:pose(car.d);
+ const budget=GUIDE_MAX_SPEED*dt;
+ if(distance(from,pose(next))>budget){
+  let lo=car.d,hi=next;
+  for(let i=0;i<20;i++){
+   const mid=(lo+hi)/2;
+   if(distance(from,pose(mid))<=budget)lo=mid;else hi=mid;
+  }
+  next=lo;
+ }
  if(next<=car.d||occupied(guidePose(track,leg,next))){
   nextSpeed=0;
   next=car.d;
  }
- const p=guidePose(track,leg,next);
- Object.assign(car,offset(p,0,-length/2),{
+ Object.assign(car,pose(next),{
   d:next,speed:nextSpeed,state:nextSpeed<.1?'hold':leaving?'withdraw':'lead',
   lights:true,beacon:s.time%.84<.45,coverage:1,
  });

@@ -54,7 +54,7 @@ test('surface departure detects off-route driving and unauthorized runway entry 
  }
 });
 test('taxi speeding warns and deducts points without ending the attempt',()=>{
- const s=atTaxi();s.airData.groundSpeed=27/KT;
+ const s=atTaxi();s.airData.groundSpeed=34/KT;
  // Isolated monitor samples keep route/acceleration failures independent.
  for(let i=0;i<420;i++){s.time+=.01;updateTaxiSpeed(s,.01);}
  assert(!s.result);assert.equal(s.taxiAssessment.penalty,5);assert.equal(s.taxiAssessment.events.length,1);

@@ -14,6 +14,8 @@ import {runwayStrips} from '../src/terrain/runway-surface.js';
 import {offset} from '../src/traffic/routes.js';
 import {pavement} from '../src/airports/pavement.js';
 import {writeFileSync} from 'node:fs';
+import {buildings} from './ground-buildings.mjs';
+import {guideContact} from '../src/traffic/guide-contact.js';
 
 function runUntil(s,done,pilot=groundPilot){
  for(let i=0;i<50000&&!s.result&&!done(s);i++)advanceFlight(s,pilot(s)??{},.04);
@@ -114,7 +116,6 @@ for(const {id} of AIRPORTS)for(const timeOfDay of ['day','night'])for(const inbo
  });
 }
 
-import {buildings} from './ground-buildings.mjs';
 const van={margin:4,centerMargin:3.1,wingStations:[],longitudinalStations:[]};
 for(const base of AIRPORTS)test('guide clearance '+base.id,()=>{
  for(const {id} of runwayOptions(base)){
@@ -214,7 +215,8 @@ for(const base of AIRPORTS)test('continuous escort and vacated bay '+base.id,()=
      blocked++;
      assert(car.d<c.from&&!car.reservation);
     }else d=Math.min(d+.6,car.d-35);
-    assert(Math.hypot(car.x-previous.x,car.z-previous.z)<3,airportId+' jump '+car.d);
+    assert(car.speed<=50/3.6);
+    assert(Math.hypot(car.x-previous.x,car.z-previous.z)<=50/3.6*.1+1e-8,airportId+' jump '+car.d);
     if(t.guide)assert.equal(car,t.guide);
     if(track.crossings.some(c=>car.d>=c.from&&car.d<=c.to&&car.d<leg.turn))
      assert(car.reservation&&car.speed>0,airportId);
@@ -247,4 +249,113 @@ test('17R crosses the secondary strip, but an entry or a run along its axis gran
   s.ground={arrival:true,points};
   assert(!guideTrack(s).crossings.some(q=>q.strip===strip.id));
  }
+});
+
+test('swept guide contact respects bumper, side, height and both motions',()=>{
+ const plane={airportId:'daxing',x:0,y:2.8,z:0,yaw:0,roll:0,pitch:0,aircraft:{model:'a320'}};
+ const hit=(x,z)=>guideContact(plane,plane,{x,z,yaw:0},{x,z,yaw:0});
+ assert(!hit(0,-21.7));
+ assert(hit(0,-21.3));
+ assert(!hit(0,-50));
+ assert(hit(5.35,-7));
+ assert(!hit(10,-7));
+ assert(hit(8,-1));
+ assert(!hit(15,-4));
+ assert(guideContact(plane,{...plane,z:-40},{x:-4,z:-42,yaw:0},{x:4,z:-42,yaw:0}));
+ assert(!guideContact(plane,{...plane,z:-40},{x:0,z:-25,yaw:0},{x:0,z:-65,yaw:0}));
+});
+test('slow contact with a parked guide fails once and retry clears the failed step',()=>{
+ const s=createFlight('takeoff',{airportId:'daxing',operationsSeed:12});
+ runUntil(s,f=>f.ground.standReleased&&!!f.traffic.guide,()=>({}));
+ saveCheckpoint(s,'taxi');
+ const parked={...s.traffic.guide,...offset(s,0,-21.3),state:'standby',speed:0};
+ s.traffic.parkedGuides=[parked];
+ advanceFlight(s,{},.01);
+ assert.equal(s.result?.success,false);
+ assert.match(s.result.title,/FOLLOW ME/);
+ const result=s.result;
+ advanceFlight(s,{},.01);
+ assert.equal(s.result,result);
+ const retry=restoreCheckpoint(s);
+ advanceFlight(retry,{},.01);
+ assert(!retry.result&&!retry.traffic.parkedGuides);
+});
+
+test('catching a moving guide fails on contact, not the spacing threshold',()=>{
+ const s=createFlight('takeoff',{airportId:'daxing',operationsSeed:12});
+ runUntil(s,f=>f.ground.standReleased&&!!f.traffic.guide,()=>({}));
+ const car=s.traffic.guide;
+ // Start a closing run on the straight first segment of Y7.
+ Object.assign(s,offset(car,0,28),{velocity:{x:23,y:0,z:0}});
+ refreshAirData(s);
+ car.speed=50/3.6;
+ for(let n=0;n<200&&!s.result;n++){
+  const x=car.x,z=car.z;
+  advanceFlight(s,{},.01);
+  assert.equal(s.traffic.guide,car);
+  assert(Math.hypot(x-car.x,z-car.z)<=.01*50/3.6+1e-9);
+  assert(car.speed<=50/3.6&&car.speed>0);
+  if(n===30)assert(!s.result);
+ }
+ assert.equal(s.result?.success,false);
+ assert.match(s.result.title,/FOLLOW ME/);
+ assert(!s.ground.entryCleared);
+});
+
+test('all airframes have a contact envelope, with clear space ahead and under high wings',()=>{
+ for(const [model,y] of [['a319',2.8],['a320',2.8],['a330-203',5.2],['a330-342',4.6],['a380',6]]){
+  const s={airportId:'daxing',x:0,y,z:0,yaw:1.2,roll:0,pitch:0,aircraft:{model}};
+  const touch=(x,z)=>{const v=offset(s,x,z);return guideContact(s,s,v,v);};
+  assert(touch(0,-5),model);
+  assert(!touch(0,-50),model);
+  if(model==='a380')assert(!touch(36,13));
+ }
+});
+
+test('fast pursuit keeps the same escort through 17R crossing, bends and withdrawal',()=>{
+ const s={airportId:'daxing@17R',aircraft:{model:'a320'},time:0,velocity:{x:30,z:0},
+  ground:{stage:'taxi',standReleased:true,routeIndex:1},traffic:{}};
+ const track=guideTrack(s),leg=track.legs[0];
+ Object.assign(s,guidePose(track,leg,1));
+ stepGuide(s,.01,()=>false);
+ const car=s.traffic.guide;
+ let crossing=false,slowed=false,top=0;
+ for(let n=0;s.traffic.guide&&n<track.length*3;n++){
+  const d=car.d-23;
+  Object.assign(s,guidePose(track,leg,d));
+  while(track.line[s.ground.routeIndex].d<d)s.ground.routeIndex++;
+  const before={...car};
+  stepGuide(s,.1,()=>false);
+  if(s.traffic.guide)assert.equal(s.traffic.guide,car);
+  else assert.equal(s.traffic.parkedGuides.at(-1).id,car.id);
+  assert(Math.hypot(car.x-before.x,car.z-before.z)<=50/36+1e-8);
+  assert(car.speed<=50/3.6);
+  top=Math.max(top,car.speed);
+  if(car.reservation)crossing=true;
+  if(car.d<leg.turn&&car.speed<top-1&&Math.abs(Math.sin(car.yaw-before.yaw))>.01)slowed=true;
+  s.time+=.1;
+ }
+ assert.equal(top,50/3.6);
+ assert(crossing&&slowed&&!s.traffic.guide);
+});
+
+test('arrival contact on a waiting guide and wingtip clearance use the visible variant',()=>{
+ const s=rollout({airportId:'daxing',operationsSeed:12});
+ runUntil(s,f=>!!f.traffic?.guide);
+ const guide=s.traffic.guide;
+ const taxi=structuredClone(s);
+ Object.assign(s,offset(guide,0,21.2),{velocity:{x:0,y:0,z:0}});
+ guide.speed=0;
+ refreshAirData(s);
+ advanceFlight(s,{brake:true},.01);
+ assert.equal(s.result?.success,false);
+ assert.match(s.result.title,/FOLLOW ME/);
+ assert(skipTaxiIn(taxi));
+ advanceFlight(taxi,{},.01);
+ assert(!taxi.result&&!taxi.traffic?.guide);
+ const plane={airportId:'daxing',x:0,y:2.8,z:0,yaw:0,roll:0,pitch:0,aircraft:{model:'a320',variant:'wingtip-fence'}};
+ const v=offset(plane,18,1.4);
+ assert(guideContact(plane,plane,v,v));
+ plane.aircraft.variant='sharklet';
+ assert(!guideContact(plane,plane,v,v));
 });

@@ -19,3 +19,17 @@ test('both view modes use the same airport camera while flight time is held, the
  for(const mode of['cockpit','exterior']){const camera=new THREE.PerspectiveCamera(43,1.6,.7,30000),rig=new FlightCameraRig(camera,{heightAt:()=>0}),view=createViewState(mode);if(mode==='exterior'){orbitView(view,40,20);zoomView(view,40);}const selected={...view};rig.update(s,view,.016,{cinematic:true,cinematicTime:0,airport});const first=camera.position.clone();rig.update(s,view,.016,{cinematic:true,cinematicTime:4,airport});assert.equal(rig.stats().mode,'intro');assert(camera.position.distanceTo(first)>100);assert.deepEqual(rig.stats().target,[airport.viewCenter.x,25,airport.viewCenter.z]);const paused=camera.position.clone();rig.update(s,view,.5,{cinematic:true,cinematicTime:4,airport});assert(camera.position.distanceTo(paused)<1e-9);positions.push(camera.position.clone());rig.update(s,view,.016,{cinematic:false,airport});assert.equal(rig.stats().mode,mode);assert(camera.position.distanceTo(new THREE.Vector3(s.x,s.y,s.z))<230);assert.deepEqual(view,selected);}
  assert(positions[0].distanceTo(positions[1])<1e-9);assert.deepEqual(s,before);
 });
+
+test('departure intro frames the service side without changing the stored orbit',()=>{
+ for(const airport of AIRPORTS){
+  const s=createFlight('takeoff',{airportId:airport.id});
+  const view=createViewState('exterior'),selected={...view};
+  const camera=new THREE.PerspectiveCamera(42,16/9,.7,30000);
+  const rig=new FlightCameraRig(camera,{heightAt:()=>0});
+  rig.update(s,view,.02,{cinematic:true,airport});
+  camera.updateMatrixWorld();
+  const nose=new THREE.Vector3(s.x+22*Math.sin(s.yaw),s.y,s.z-22*Math.cos(s.yaw)).project(camera);
+  assert(Math.abs(nose.x)<1&&Math.abs(nose.y)<1&&nose.z<1,airport.id);
+  assert.deepEqual(view,selected);
+ }
+});

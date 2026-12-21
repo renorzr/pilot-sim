@@ -41,7 +41,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
   const airport=airportOf(airportId),{scenery}=airport,realAirport=!!airport.data;
   let renderer;
   try {
-    // Shared Shanghai and New York scenes span centimetre-separated airport surfaces and
+    // Mapped scenes can span centimetre-separated airport surfaces and
     // tens of kilometres. Ordinary depth loses those layers at distance.
     renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: !!scenery.logarithmicDepthBuffer, powerPreference: 'high-performance' });
   } catch {

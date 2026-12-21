@@ -6,6 +6,9 @@ import {atmosphereRange} from '../src/views/environment-renderer.js';
 import {airportTranslation} from '../src/views/enroute-ground.js';
 import {surfaceTriangles} from '../src/terrain/surface-triangles.js';
 import {airportOf} from '../src/airports/registry.js';
+import {terrainHeight} from '../src/terrain/heightfield.js';
+import {runwayStrips} from '../src/terrain/runway-surface.js';
+import {surfaceDepth,groundPaint} from '../src/airports/ground-layers.js';
 import {geoMove} from '../src/missions/route-geography.js';
 import {configureInstanceDepth} from '../src/airports/dense-city-instances.js';
 
@@ -82,6 +85,31 @@ test('depth and lit shaders share the post-instance bend, additive fog has no gr
  assert(lamp.fragmentShader.includes('gl_FragColor.a*=exp'));
  assert(lamp.fragmentShader.includes('gl_FragColor.a*=1.-rim'));
  assert(!lamp.fragmentShader.includes('#include <fog_fragment>'));
+});
+
+test('LAX reciprocal final keeps both runway edges above the curved DEM and paint depth-tested',()=>{
+ const airport=airportOf('lax@7R');
+ assert.equal(airport.runway.id,'7R');
+ assert.equal(airport.scenery.logarithmicDepthBuffer,true);
+ const strips=runwayStrips(airport);
+ assert.equal(strips.length,4);
+ for(const strip of strips)for(const eye of [{x:0,z:5500},{x:12,z:1500}]){
+  for(let i=0;i<=100;i++)for(const cross of [-strip.width/2,0,strip.width/2]){
+   const x=strip.a.x+strip.dx*strip.length*i/100-strip.dz*cross;
+   const z=strip.a.z+strip.dz*strip.length*i/100+strip.dx*cross;
+   const height=y=>tangentPoint({x,y,z},eye,airport.elevationM).y;
+   assert(height(strip.height)>height(terrainHeight(x,z,airport.id)),strip.id);
+  }
+ }
+ const paint=groundPaint(new THREE.MeshBasicMaterial());
+ assert(paint.depthTest&&!paint.depthWrite);
+ for(const material of [new THREE.MeshStandardMaterial(surfaceDepth(5)),paint]){
+  const shader={...THREE.ShaderLib[material===paint?'basic':'standard'],uniforms:{}};
+  material.onBeforeCompile(shader);
+  curveProgram(shader,material,{});
+  assert.match(shader.fragmentShader,/#ifdef USE_LOGARITHMIC_DEPTH_BUFFER\s+gl_FragDepth -= /);
+  material.dispose();
+ }
 });
 
 test('clear views extend with MSL and fade within coverage, wet and dark views contract',()=>{

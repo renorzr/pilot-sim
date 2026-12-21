@@ -62,7 +62,7 @@ import {getLevel,flightLevel,nextLevel} from './missions/catalog.js';
 import {loadProgress,saveProgress,recordResult,recommendedLevel} from './missions/progress.js';
 import {useLanguage} from './i18n/hooks.js';
 import {radioLineText,getLanguage,setLanguage,missingTranslations} from './i18n/index.js';
-import {hasHistoricalRadio,holdHistoricalRadio,setRadioLanguage} from './comms/radio.js';
+import {hasHistoricalRadio,isGatePreparation,matchesRadioPlayback,holdRadioForPlayback,setRadioLanguage} from './comms/radio.js';
 import {siteUrl} from './urls.js';
 import {runwayHeading,airportOf,airportBaseId} from './airports/registry.js';
 
@@ -255,7 +255,7 @@ export function App(){
         // callbacks instead of dropping ticks or assigning a catch-up pose.
         pendingFlightTime+=elapsed;const flightDt=Math.min(pendingFlightTime,2);pendingFlightTime-=flightDt;
         if(playbackAllowed&&flight.current.radio?.active){
-          holdHistoricalRadio(flight.current,sound.current?.radioPlaybackState(),flightDt*rate.current,now);
+          holdRadioForPlayback(flight.current,sound.current?.radioPlaybackState(),flightDt*rate.current,now);
         }
         advanceAtRate(flight.current,input,flightDt,rate.current,{canEnterArrival:id=>worlds.prepared()?.id===id&&worlds.prepared()?.ready&&worlds.prepared()?.warmed,onStep:(s,input)=>recording.current.observe(s,input)});
         if(wasIncapacitated||flight.current.sichuan?.incapacitation){keys.current.clear();touch.current={};pointerStick.current=null;}
@@ -389,12 +389,14 @@ export function App(){
   const displayRadio=replayState?.loading?null:replayState?.radio||historicalPresentationVisual(presentation.current)?.radio||state.radio;
   // The audio element may reach its end while a slow frame holds the
   // simulation clock. Clear only the matching caption, including on replay.
-  const historicalRadio=hasHistoricalRadio(state);
-  const subscribeEnd=useCallback(listener=>historicalRadio?sound.current?.subscribeRadioEnd(listener):undefined,[historicalRadio]);
-  const captionEnded=useSyncExternalStore(subscribeEnd,()=>{
-    if(!historicalRadio||!displayRadio?.active)return false;
+  const preparation=!replayState&&isGatePreparation(state,displayRadio?.active);
+  const syncCaption=preparation||hasHistoricalRadio(state);
+  const subscribeEnd=useCallback(listener=>syncCaption?sound.current?.subscribeRadioEnd(listener):undefined,[syncCaption]);
+  const captionHidden=useSyncExternalStore(subscribeEnd,()=>{
+    if(!syncCaption||!displayRadio?.active)return false;
     const media=sound.current?.radioPlaybackState();
-    return !!media?.ended&&!media.bypass&&media.clip===displayRadio.active.clip&&media.started===displayRadio.active.started;
+    if(!matchesRadioPlayback(displayRadio,media)||media.bypass)return false;
+    return media.ended||(preparation&&media.loading);
   });
   const resultActive=!!state.result&&!showLevels&&!rescuing,cutsceneActive=!!cruiseFrame,callout=state.callouts.at(-1),showCard=!cutsceneActive&&!showLevels&&!playing&&!help&&!state.result&&(!started||viewMode==='cockpit'&&!intro),level=flightLevel(state),wind=windReadout(state.airData.wind,runwayHeading(state));
   const displayViewMode=pushing||intro||historyCover?historicalPresentationView(presentation.current)??'exterior':viewMode,cockpitIntro=intro&&presentation.current?.kind==='sichuan-intro'&&displayViewMode==='cockpit';
@@ -427,7 +429,7 @@ export function App(){
     {started&&!showLevels&&!help&&!state.result&&!pushing&&!intro&&!rescuing&&(showProcedure||state.cx780)&&(state.cx780?<Cx780Panel state={state} onAction={act} onRetry={retryStage}/>:state.af447?<Af447Panel state={state}/>:state.sichuan?<SichuanPanel state={state} onAction={act} onSkip={()=>{resetRate();act(requestSichuanSkip);}}/>:state.qf32?<Qf32Panel state={state} onAction={act}/>:state.historical?<HistoryPanel state={state} onAction={act}/>:ground?<GroundPanel state={state} onAction={act} onRetry={retryStage}/>:['climb','cruise-ready','enroute','enroute-descent','arrival'].includes(state.airline?.phase)?<FlightJourneyPanel state={state} onAction={act} onSkipCruise={()=>beginCruise()}/>:state.airline?.phase==='arrival-preview'?null:<ProcedurePanel state={state} onAction={act} onRetry={retryStage}/>)}
     {started&&!showLevels&&!help&&!state.result&&!intro&&!rescuing&&(state.alerts?.items.some(v=>!v.acknowledged)||state.flightEnvelope?.conditions.length>0)&&<button className={`aural-ack ${state.flightEnvelope?.conditions.some(v=>v.level==='warning')?'envelope-warning':''}`} onClick={()=>act(s=>{if(s.alerts?.items.some(v=>!v.acknowledged))confirmAction(s);})} aria-label="确认并消除告警声音">{state.alerts.items.filter(v=>!v.acknowledged||state.flightEnvelope?.conditions.some(c=>c.key===v.key)).map(v=>v.label).join(' · ')} · 确认告警 / C</button>}
     {!state.result&&!showLevels&&started&&callout&&!state.terrain?.level&&state.time-callout.time<5&&!help&&<div className={`callout-banner ${callout.kind}`} aria-live="polite">{callout.text}</div>}
-    {!showLevels&&started&&displayRadio?.active&&!captionEnded&&!cx780Caption&&!help&&!rescuing&&(!state.result||!failureState?.active)&&<aside className={`radio-caption ${displayRadio.active.role} ${displayRadio.active.emergency||''}`}
+    {!showLevels&&started&&displayRadio?.active&&!captionHidden&&!cx780Caption&&!help&&!rescuing&&(!state.result||!failureState?.active)&&<aside className={`radio-caption ${displayRadio.active.role} ${displayRadio.active.emergency||''}`}
  aria-label="自动无线电通话"><span>{state.cx780?cx780Speaker(displayRadio.active.speaker,language):state.af447?(displayRadio.active.speaker==='pilot'?'操纵副驾驶 · 法航447':'监控副驾驶 · 机内协作'):state.sichuan?(displayRadio.active.speaker==='second'?'第二机长 · 机内协作':displayRadio.active.speaker==='cabin'?'乘务长':displayRadio.active.role==='tower'?'成都空管':displayRadio.active.role==='pilot'?'机长 · 四川8633':'副驾驶 · 机内协作'):state.qf32?(displayRadio.active.speaker==='checker'?'检查机长 · 机内协作':displayRadio.active.speaker==='fire'?'机场消防':displayRadio.active.role==='tower'?'新加坡空管':displayRadio.active.role==='pilot'?'机长 · 澳航32':displayRadio.active.role==='pa'?'客舱广播':'副驾驶 · 机内协作'):displayRadio.active.role==='copilot'?'副驾驶 · 机内协作':displayRadio.active.role==='pa'?'客舱广播':state.historical?(displayRadio.active.role==='tower'?'纽约空管':'机长 · Cactus 1549'):displayRadio.active.role==='tower'?(state.airportId!=='training'?'塔台 · 场景频道':'塔台 · 118.700'):'飞行员 · 云际320'}<small>{displayRadio.active.emergency==='distress'?'遇险通话':displayRadio.active.emergency==='urgency'?'紧迫通话':'自动通话'}</small></span><p>{radioLineText(displayRadio.active,language)}</p></aside>}
     {started&&!showLevels&&!help&&!state.result&&!intro&&!rescuing&&!ground&&!state.sichuan&&state.atc?.clearance&&<aside className={`atc-clearance ${state.atc.terrainPriority?'danger':state.routeProtection?.warning||state.atc.deviation&&state.atc.seconds>=6?'deviation':''}`} aria-label="空管当前许可">
       <span>ATC · 当前许可<small>{state.atc.terrainPriority?'避障优先':'自动通话'}</small></span><strong>{state.atc.clearance.label}</strong>

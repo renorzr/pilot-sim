@@ -67,9 +67,61 @@ export function runwayTaxiMarkings(airport,departure,arrival){
   // Clip again after extending the line near a runway end. A marking must
   // remain on the runway/shoulder; it cannot create a strip of new pavement.
   const paths=clippedPaths(rounded(points),width,length);
-  for(const points of paths)records.push({kind,id,side,points});
+  for(const points of paths)records.push({kind,id,side,points,sourceIds:new Set(raw.map(p=>p.sourceId).filter(Boolean))});
  }
  add(departure?.entryPoints,'entry',departure?.runwayId);
  for(const exit of arrival?.exits||[])add(exit.points,'exit',exit.ref||exit.name||String(exit.z));
  return records;
+}
+
+// Match only ways referenced by this operational route. Its synthetic lineup
+// arc can diverge from the surveyed centreline before entering the shoulder.
+export function runwayPaintPaths(markings,ways,footprint){
+ const byId=new Map(ways.filter(w=>w.id).map(w=>[w.id,w.points]));
+ return markings.map(({kind,points,sourceIds})=>{
+  const path=kind==='entry'?points:points.slice().reverse(),end=path[0];
+  let match;
+  for(const id of sourceIds){
+   const line=byId.get(id);
+   if(!line||!footprint)continue;
+   for(let j=0;j<4;j+=2){
+    const a=footprint[j],b=footprint[j+1],side=p=>(b.x-a.x)*(p.z-a.z)-(b.z-a.z)*(p.x-a.x);
+    for(let i=1;i<line.length;i++){
+     const p=line[i-1],q=line[i],s=side(p),t=side(q);
+     if(s*t>0||s===t)continue;
+     const hit=lerp(p,q,s/(s-t)),gap=distance(hit,end);
+     if(gap<Math.abs(end.x)&&(!match||gap<match.gap))match={hit,gap,outside:s<0?p:q};
+    }
+   }
+  }
+  if(!match||Math.abs(end.x)<=TAXI_AXIS_OFFSET)return {points:path,width:TAXI_PAINT.width};
+  // Continue through the cut before clipping the stroke, so the angled end
+  // meets the full width of the exterior stripe. Fade to the unchanged axis.
+  const {hit,outside}=match,span=Math.abs(end.x)-TAXI_AXIS_OFFSET;
+  const approach=lerp(hit,outside,Math.min(1,2/distance(hit,outside)));
+  // A large lineup displacement can reverse the first few segments of
+  // the arc. Rejoin the axis tangentially instead of shearing that arc.
+  if(kind==='entry'&&match.gap>TAXI_PAINT.radius){
+   const stop=path.at(-1),reach=Math.min(span,hit.z-stop.z);
+   if(reach>0){
+    const axis={x:stop.x,z:Math.max(stop.z,Math.min(hit.z-span,stop.z+TAXI_PAINT.parallel))};
+    const lead=lerp(hit,outside,-reach*.5/distance(hit,outside));
+    const tail={x:axis.x,z:axis.z+reach*.5};
+    const curve=[approach,hit];
+    for(let i=1;i<16;i++){
+     const t=i/16,middle=lerp(lead,tail,t);
+     const left=lerp(lerp(hit,lead,t),middle,t),right=lerp(middle,lerp(tail,axis,t),t);
+     curve.push(lerp(left,right,t));
+    }
+    curve.push(axis,stop);
+    return {points:curve,width:TAXI_PAINT.width};
+   }
+  }
+  const adjusted=path.map(p=>{
+   const t=Math.min(1,Math.max(0,(Math.abs(p.x)-TAXI_AXIS_OFFSET)/span));
+   return {x:p.x+(hit.x-end.x)*t,z:p.z+(hit.z-end.z)*t};
+  });
+  adjusted.unshift(approach);
+  return {points:adjusted,width:TAXI_PAINT.width};
+ });
 }

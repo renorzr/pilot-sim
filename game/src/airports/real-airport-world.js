@@ -18,7 +18,8 @@ import {surfaceTriangles} from '../terrain/surface-triangles.js';
 import * as THREE from 'three';
 import {GROUND_LAYERS as G,surfaceDepth,groundPaint,orderGroundPaint} from './ground-layers.js';
 import {runwayFootprints,clipGroundTriangle}from './ground-footprints.js';
-import {runwayTaxiMarkings,TAXI_PAINT} from './runway-taxi-markings.js';
+import {apronJoins,taxiSurfaceGeometry} from './taxi-surface-geometry.js';
+import {runwayTaxiMarkings,runwayPaintPaths,TAXI_PAINT} from './runway-taxi-markings.js';
 import {ARRIVAL_TAXI} from '../missions/taxi-in.js';
 import departure from './data/daxing-departure.json' with {type:'json'};
 import {DAXING,projectDaxing} from './registry.js';
@@ -79,9 +80,9 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
  if(region)clipToFrame(water,region,config.width,config.depth,true);
  const regionalWater=terrainAirport.coastal&&scenery.water!=='none';
  if(regionalWater)buildRegionalWater({root:group,airport,source:terrainAirport,waterLevel:terrainConfig(airport).waterLevel,material:water,surfaceOffset:.15});
- function stripMesh(positions,material,name='source-ground-strip'){
+ function stripMesh(positions,material,name='source-ground-strip',subdivide=true){
   if(!positions.length)return;
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(surfaceTriangles(positions,material===water?500:125).vertices,3));g.computeVertexNormals();const mesh=new THREE.Mesh(g,material);mesh.name=name;group.add(mesh);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(subdivide?surfaceTriangles(positions,material===water?500:125).vertices:positions,3));g.computeVertexNormals();const mesh=new THREE.Mesh(g,material);mesh.name=name;group.add(mesh);
  }
  const strip=(points,width,material,offset=.08,reservations=reservedRunways,collect=null)=>{
   const positions=[];
@@ -112,11 +113,12 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(surfaceTriangles(positions,material===water?500:125).vertices,3));g.computeVertexNormals();const mesh=new THREE.Mesh(g,material);group.add(mesh);
  };
  const transfer=apronTransfer(airport,departurePlan?.stand,departurePlan?.handoff);
- if(transfer)strip(transfer.points,transfer.width,taxi,G.taxi);
+ const pavementPaths=transfer?[transfer]:[],paintPaths=[],lanes=[],aprons=[];
+ const centreline=points=>paintPaths.push({points,width:TAXI_PAINT.width});
  const inbound=arrivalApron(airport);
  if(inbound){
-  strip(inbound.points,inbound.width,taxi,G.taxi);
-  strip(inbound.points,.35,yellow,G.paint);
+  pavementPaths.push(inbound);
+  centreline(inbound.points);
  }
  // The streamed road layer now covers the complete city terrain. Retain any
  // legacy strips beyond that footprint without overlapping streamed pavement.
@@ -125,16 +127,29 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
   if(isSeaLevelWater(feature))continue;
   const tags=feature.tags||{},coordinates=feature.geometry;if(!Array.isArray(coordinates)||coordinates.length<2)continue;
   const points=local(coordinates);
-  if(scenery.parkingPositions&&tags.aeroway==='parking_position')strip(points,.35,yellow,G.paint);
-  else if(tags.aeroway==='taxiway'){strip(points,Number(tags.width)||23,taxi,G.taxi);strip(points,.35,yellow,G.paint);}
-  else if(tags.aeroway==='taxilane')strip(points,.35,yellow,G.paint);
+  if(tags.aeroway==='apron')aprons.push(points);
+  if(scenery.parkingPositions&&tags.aeroway==='parking_position')centreline(points);
+  else if(tags.aeroway==='taxiway'){pavementPaths.push({id:feature.id,points,width:Number(tags.width)||23});centreline(points);}
+  else if(tags.aeroway==='taxilane'){lanes.push(points);centreline(points);}
   else if(tags.highway){if(scenery.roads==='city')continue;const major=['motorway','trunk','primary'].includes(tags.highway),width=Number(tags.width)||(['motorway','trunk'].includes(tags.highway)?22:major?14:['secondary','tertiary'].includes(tags.highway)?9:5);strip(points,width,major?road:minorRoad,G.road,roadReservations);}
   else if(tags.waterway){if(scenery.water==='all')strip(points,Number(tags.width)||(['river','canal'].includes(tags.waterway)?24:7),water,.13);}
   else if(tags.natural==='water'||tags.water||tags.landuse==='reservoir'){if(scenery.water==='all')polygon(points,water,.15,(feature.holes||[]).map(local));}
  }
- const runwayPaint=[];
- for(const marking of runwayTaxiMarkings(airport,departurePlan,ARRIVAL_TAXI[airport.id]))strip(marking.points,TAXI_PAINT.width,yellow,G.paint,[],runwayPaint);
- stripMesh(runwayPaint,yellow,'runway-taxi-centrelines');
+ const toSource=airport.terrainFrameId?sceneryFrame(airport,terrainAirport).point:p=>p;
+ // Subdivide in the DEM frame, retaining the 125 m near-plane limit.
+ const divisions=Math.ceil(Math.max(cellX,cellZ)/125);
+ const grid=p=>{
+  const q=toSource(p);
+  return {u:(q.x+config.width/2)*divisions/cellX,v:(q.z+config.depth/2)*divisions/cellZ};
+ };
+ const joins=apronJoins(pavementPaths,lanes,aprons);
+ stripMesh(taxiSurfaceGeometry(pavementPaths.concat(joins),reservedRunways,grid,height,G.taxi),taxi,'source-ground-strip',false);
+ stripMesh(taxiSurfaceGeometry(paintPaths,reservedRunways,grid,height,G.paint),yellow,'source-ground-strip',false);
+ const markings=runwayTaxiMarkings(airport,departurePlan,ARRIVAL_TAXI[airport.id]);
+ const activeIndex=(airport.data.sceneRunways||airport.data.runways).findIndex(r=>r.ends.some(e=>e.id===airport.runway.id));
+ const footprint=reservedRunways[activeIndex];
+ const guides=runwayPaintPaths(markings,pavementPaths,footprint);
+ stripMesh(taxiSurfaceGeometry(guides,[],grid,height,G.paint,footprint),yellow,'runway-taxi-centrelines',false);
  const exitSigns=runwayExitSigns(airport,ARRIVAL_TAXI);buildRunwayExitSigns(group,exitSigns,height,{atlas:scenery.signAtlas});
  function rectangle(x,z,width,length,material,angle=0,y=.22){
   // Bound the span of near-plane triangles on the active asphalt. Keep

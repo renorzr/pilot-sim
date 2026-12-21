@@ -41,6 +41,7 @@ export const generators = [
   "game/scripts/prepare-map-sources.mjs"
 ];
 export const testFiles = [
+  {"file":"game/tests/taxi-surface-geometry.test.mjs","domain":"scenery"},
   {"file":"game/tests/hongkong-scenery.test.mjs","domain":"scenery"},
   {"file":"game/tests/region-terrain.test.mjs","domain":"scenery"},
   {"file":"game/tests/modern-airport-architecture.test.mjs","domain":"scenery"},

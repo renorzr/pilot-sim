@@ -18,6 +18,13 @@ function splitPolygon(polygon,a,b){
  return{inside,outside};
 }
 
+export function insideFootprint(polygon,footprint){
+ for(let i=0;i<footprint.length&&polygon.length>=3;i++){
+  polygon=splitPolygon(polygon,footprint[i],footprint[(i+1)%footprint.length]).inside;
+ }
+ return polygon;
+}
+
 // Subtract convex footprints from a triangle. Each cut emits disjoint convex
 // fragments; interpolated Y preserves the original surface outside the cut.
 // Input triangles keep their winding, including non-horizontal road segments.

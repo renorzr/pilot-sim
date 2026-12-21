@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {AIRPORTS} from '../src/airports/registry.js';
 import {departureOf} from '../src/missions/ground.js';
 import {ARRIVAL_TAXI} from '../src/missions/taxi-in.js';
-import {runwayTaxiMarkings,TAXI_AXIS_OFFSET,TAXI_PAINT} from '../src/airports/runway-taxi-markings.js';
+import {runwayFootprints} from '../src/airports/ground-footprints.js';
+import {runwayPaintPaths,runwayTaxiMarkings,TAXI_AXIS_OFFSET,TAXI_PAINT} from '../src/airports/runway-taxi-markings.js';
 import {createFlight,advanceFlight,clamp} from '../src/flight.js';
 import {groundPilot} from './ground-pilot.mjs';
 
@@ -21,6 +22,26 @@ for(const airport of AIRPORTS)test(`${airport.id}: runway lead-on/lead-off paint
   }
  }
  assert(Math.abs(TAXI_AXIS_OFFSET-TAXI_PAINT.width/2-TAXI_PAINT.whiteWidth/2-.9)<1e-9);
+});
+
+for(const airport of AIRPORTS)test(airport.id+': runway guides join the referenced taxiways at the surveyed shoulder',()=>{
+ const markings=runwayTaxiMarkings(airport,departureOf(airport.id),ARRIVAL_TAXI[airport.id]);
+ const index=(airport.data.sceneRunways||airport.data.runways).findIndex(r=>r.ends.some(e=>e.id===airport.runway.id));
+ const footprint=runwayFootprints(airport)[index];
+ const ways=airport.data.osm.features.filter(f=>f.tags?.aeroway==='taxiway').map(f=>({id:f.id,points:f.geometry.map(p=>airport.project(...p))}));
+ const side=(p,j)=>{
+  const a=footprint[j],b=footprint[j+1];
+  return ((b.x-a.x)*(p.z-a.z)-(b.z-a.z)*(p.x-a.x))/Math.hypot(b.x-a.x,b.z-a.z);
+ };
+ for(const [i,{points}] of runwayPaintPaths(markings,ways,footprint).entries()){
+  const [outside,hit,next]=points,m=markings[i];
+  assert([0,2].some(j=>side(outside,j)<0&&Math.abs(side(hit,j))<1e-6&&side(next,j)>0),m.id);
+  assert(points.every(p=>Math.abs(p.x)>=TAXI_AXIS_OFFSET-1e-6));
+  assert.deepEqual(points.at(-1),m.points.at(m.kind==='entry'?-1:0));
+  if(m.kind==='entry'&&Math.abs(hit.z-m.points[0].z)>TAXI_PAINT.radius){
+   for(let j=2;j<points.length;j++)assert(points[j].z<=points[j-1].z,'no reversal at a displaced entry');
+  }
+ }
 });
 
 for(const [airportId,model] of [['pudong','a380'],['changi','a320']])test(`${airportId}: following the painted lead-on through real controls reaches the unchanged cleared lineup stop`,()=>{

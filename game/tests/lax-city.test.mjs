@@ -1,5 +1,4 @@
 import {runwaySurfaceAt} from '../src/terrain/runway-surface.js';
-import{canvasDocument}from'./canvas-fixture.mjs';
 import test from'node:test';
 import assert from'node:assert/strict';
 import{readFile}from'node:fs/promises';
@@ -22,8 +21,6 @@ import{createDenseGeometry,createDenseCityRenderer}from'../src/airports/dense-ci
 import{flyLevel}from'./pilot.mjs';
 import{surfaceHeight,terrainHeight}from'../src/terrain/heightfield.js';
 import{createFlight,advanceFlight,setMotion,KT}from'../src/flight.js';
-import{runwayFootprints,clipGroundTriangle}from'../src/airports/ground-footprints.js';
-import{departureOf}from'../src/missions/ground.js';
 const heightAt=(x,z)=>surfaceHeight(x,z,'lax');
 const stadium=()=>cityLayout().landmarks.find(o=>/SoFi/i.test(o.name));
 const denseManifest=JSON.parse(await readFile(new URL('../../public/'+laxSource.buildingManifestPath,import.meta.url))),denseCompressed=await readFile(new URL('../../public/'+denseManifest.path,import.meta.url)),denseRaw=gunzipSync(denseCompressed),dense=decodeDenseCity(denseRaw.buffer.slice(denseRaw.byteOffset,denseRaw.byteOffset+denseRaw.byteLength),denseManifest);
@@ -83,31 +80,6 @@ test('adjacent distant tiles share one draw batch and switch together without du
  const records=[10,1610].map((x,index)=>({index,id:'pooled/'+index,kind:'industrial',seed:1,cx:x,cz:10,minX:x-10,maxX:x+10,minZ:0,maxZ:20,width:20,depth:20,baseY:0,height:8,topY:8,roofColor:0xaaaaaa,wallColor:0xccccbb,ringCount:1,frame:{x,z:10,width:20,depth:20,angle:0,fill:1}})),tiles=records.map((b,i)=>({id:i+':0',start:i,count:1,minX:b.minX,maxX:b.maxX,minZ:0,maxZ:20,topY:8})),root=new THREE.Group(),material=new THREE.MeshStandardMaterial(),cache=createDenseCityRenderer({root,data:{count:2,manifest:{tiles},building:i=>records[i]},material}),camera=new THREE.PerspectiveCamera(43,1.6,.7,30000),view=z=>{camera.position.set(800,100,z);camera.lookAt(800,0,10);cache.update(camera);};
  try{view(-15000);await cache.settled();assert.equal(cache.stats().districtTiles,1);assert.equal(cache.stats().farTiles,2);assert.equal(root.children.filter(m=>m.visible).length,1);const built=cache.stats().generatedTiles;view(-12000);assert.equal(root.children.filter(m=>m.visible).length,1,'district hysteresis');view(-10000);assert.equal(root.children.filter(m=>m.visible).length,2,'both middle batches replace the entire district');assert.equal(cache.stats().generatedTiles,built);assert.equal(cache.stats().pendingTiles,0);assert.equal(cache.stats().visibleBuildings,2);
  }finally{cache.dispose();material.dispose();}
-});
-test('runway clipping removes only the covered ground and preserves sloped surface interpolation',()=>{
- const triangle=[{x:-10,y:-3,z:-10},{x:10,y:17,z:-10},{x:0,y:17,z:10}],cut=[{x:-1,z:-1},{x:1,z:-1},{x:1,z:1},{x:-1,z:1}],fragments=clipGroundTriangle(triangle,[cut]),area=t=>Math.abs((t[1].x-t[0].x)*(t[2].z-t[0].z)-(t[1].z-t[0].z)*(t[2].x-t[0].x))/2;
- assert(Math.abs(fragments.reduce((s,t)=>s+area(t),0)-(area(triangle)-4))<1e-7);
- for(const t of fragments)for(const p of t)assert(Math.abs(p.y-(p.x+p.z*.5+12))<1e-7);
- assert.deepEqual(clipGroundTriangle([{x:-.5,y:0,z:-.5},{x:.5,y:0,z:-.5},{x:0,y:0,z:.5}],[cut]),[]);
- const angle=.73,co=Math.cos(angle),si=Math.sin(angle),rotate=p=>({...p,x:p.x*co-p.z*si,z:p.x*si+p.z*co});
- assert(Math.abs(clipGroundTriangle(triangle.map(rotate),[cut.map(rotate)]).reduce((s,t)=>s+area(t),0)-(area(triangle)-4))<1e-7);
-});
-test('actual LAX taxi surfaces and shoulder rings leave every runway interior open before and after render batching',async()=>{
- const{buildRealAirportWorld}=await import('../src/airports/real-airport-world.js'),previous=globalThis.document,root=new THREE.Group(),sourceGeometries=new Set();
- globalThis.document=canvasDocument();
- try{
-  buildRealAirportWorld({scene:root,airport:LAX,asphalt:new THREE.Texture(),departurePlan:departureOf('lax'),mat:(color,extra={})=>new THREE.MeshStandardMaterial({color,...extra})});root.updateMatrixWorld(true);
-  const strips=[],shoulders=[];root.traverse(o=>{if(o.name==='source-ground-strip')strips.push(o);if(o.name==='source-runway-shoulder')shoulders.push(o);});assert(strips.length>100);assert.equal(shoulders.length,LAX.data.runways.length);assert.equal(runwayFootprints(LAX).length,LAX.data.runways.length);
-  const reserved=[...strips,...shoulders];
-  for(const r of LAX.data.runways){const a=LAX.project(r.ends[0].longitude,r.ends[0].latitude),b=LAX.project(r.ends[1].longitude,r.ends[1].latitude),len=Math.hypot(b.x-a.x,b.z-a.z),dx=(b.x-a.x)/len,dz=(b.z-a.z)/len;
-   for(let along=100;along<len-100;along+=160)for(const cross of[-r.widthM*.3,0,r.widthM*.3]){const origin=new THREE.Vector3(a.x+dx*along-dz*cross,100,a.z+dz*along+dx*cross);assert.equal(new THREE.Raycaster(origin,new THREE.Vector3(0,-1,0)).intersectObjects(reserved,false).length,0,'lower roads/taxiways/shoulders cannot cover the runway');}
-   const cross=r.widthM/2+4,origin=new THREE.Vector3(a.x+dx*len/2-dz*cross,100,a.z+dz*len/2+dx*cross);assert(new THREE.Raycaster(origin,new THREE.Vector3(0,-1,0)).intersectObjects(shoulders,false).length,'shoulder paving is still connected to the runway edge');
-  }
-  // Ground surfaces sharing one material retain their empty runway regions
-  // after the same merge used by scene rendering.
-  const stripRoot=new THREE.Group();strips.forEach(m=>stripRoot.add(m));batchCityGeometry(stripRoot,sourceGeometries);assert(stripRoot.children.length<strips.length);root.add(stripRoot);root.updateMatrixWorld(true);
-  const r=LAX.runway;assert.equal(new THREE.Raycaster(new THREE.Vector3(0,100,-r.length/2),new THREE.Vector3(0,-1,0)).intersectObject(stripRoot,true).length,0);
- }finally{globalThis.document=previous;dispose(root);sourceGeometries.forEach(g=>g.dispose());}
 });
 test('original terminal details keep courtyard openings, valid texture UVs and shadow flags through batching',()=>{
  const group=new THREE.Group(),root=buildLaxScenery({THREE,group,project:(x,z)=>({x,z}),features:[{id:'terminal-fixture',tags:{aeroway:'terminal',height:'12',name:'Terminal 8'},geometry:[[0,0],[40,0],[40,40],[0,40],[0,0]],holes:[[[10,10],[10,30],[30,30],[30,10],[10,10]]]},{id:'bridge-fixture',tags:{aeroway:'jet_bridge'},geometry:[[45,5],[60,5]]}]});

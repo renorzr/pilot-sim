@@ -13,6 +13,7 @@ Versions below are the versions currently recorded in `game/package-lock.json`.
 | [React](https://github.com/facebook/react) | 19.2.0 | MIT | [License text](LICENSES/react-MIT.txt) |
 | [React DOM](https://github.com/facebook/react) | 19.2.0 | MIT | [License text](LICENSES/react-dom-MIT.txt) |
 | [Three.js](https://github.com/mrdoob/three.js) | 0.187.0 | MIT | [License text](LICENSES/three-MIT.txt) |
+| [libtess.js](https://github.com/brendankenny/libtess.js) | 1.2.2 | SGI-B-2.0 | [License text](LICENSES/libtess-SGI-B-2.0.txt) |
 | [Phosphor Icons React](https://github.com/phosphor-icons/react) | 2.1.10 | MIT | [License text](LICENSES/phosphor-icons-MIT.txt) |
 | [Vite](https://github.com/vitejs/vite) | 6.4.2 | MIT, with bundled dependency notices | [License text](LICENSES/vite-LICENSE.md) |
 | [Vite React plugin](https://github.com/vitejs/vite-plugin-react) | 5.0.4 | MIT | [License text](LICENSES/vite-plugin-react-MIT.txt) |

@@ -1,14 +1,30 @@
-import {mkdir,readFile,readdir,rm,lstat,readlink,symlink,realpath} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {constants} from 'node:fs';
+import {cp,mkdir,readFile,readdir,rm,lstat,readlink,symlink,realpath} from 'node:fs/promises';
 import {dirname,join} from 'node:path';
 import {receipt,seal,workspaceCache,assetReceipt} from './asset-cache.mjs';
 export {receipt,seal};
 import {isDeepStrictEqual} from 'node:util';
 import {createRequire} from 'node:module';
 import {hashFile,preparePublic,readLock,objectKey,routeModule,selected,concurrent} from '../asset-store.mjs';
+import {sourceDependencies} from './select-tests.mjs';
 import {timer} from './deploy-metrics.mjs';
 
 const namespace='_flight-assets';
-const stable={contentOnly:true,allEntries:true};
+const stable={contentOnly:true,allEntries:true,portable:true};
+
+// Only audited read-only scripts may skip execution. Both groups run after
+// generators and before the final independent asset and site checks.
+const cities=new Set(['xiaoshan','changi','jfk','kansai','daxing','shuangliu'].map(id=>'ops/check-'+id+'-city-data.mjs'));
+const roads=new Set(['ops/check-woodlands.mjs','ops/check-road-traffic.mjs','ops/check-regional-traffic.mjs']);
+const digest=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
+function environment(root){
+ const transient=['PILOT_QA_RUN_DIR','SHLVL','CODEX_TOOL_CALL_ID','CODEX_THREAD_ID','CODEX_SESSION_ID'];
+ const localPaths=['PWD','OLDPWD','INIT_CWD','PATH','PILOT_ASSET_CACHE','npm_config_local_prefix','npm_package_json'];
+ return Object.fromEntries(Object.entries(process.env)
+  .filter(([key])=>!key.startsWith('WORKBENCH_')&&!transient.includes(key))
+  .map(([key,value])=>[key,localPaths.includes(key)?value.replaceAll(root,'<checkout>'):value]).sort());
+}
 
 async function inventory(root,metrics,omitPacks=false){
  const files=[];
@@ -47,7 +63,9 @@ async function cached(path,key,inspect,action){
 }
 
 export class LocalSite {
- constructor(context){
+ constructor(context,env=process.env){
+  this.env=env;
+  this.checks={};
   this.context=context;
   this.root=context.root;
   this.cache=workspaceCache(this.root);
@@ -57,6 +75,17 @@ export class LocalSite {
  }
  async start(){
   this.proof=await assetReceipt(this.context);
+  const {WORKBENCH_PREVIOUS_ARTIFACT_DIR:prior,WORKBENCH_PROJECT_ID:project,WORKBENCH_PREVIOUS_DEPLOYMENT_ID:id}=this.env;
+  if(prior&&project&&id){
+   try{
+    if(await realpath(prior)===prior){
+     this.previous=(await receipt(join(prior,'local-build.json'),digest([project,id]))).value;
+     this.previousSite=join(prior,'site');
+    }
+   }catch{ /* An unavailable prior deployment is a cold build. */ }
+  }else if(!this.env.WORKBENCH_ARTIFACT_DIR){
+   this.previous=(await receipt(join(this.cache,'local-build.json'),'local')).value;
+  }
   this.assetReason=this.proof.reason;
   await mkdir(this.dist,{recursive:true});
   if(await realpath(this.dist)!==this.dist)throw Error('Unexpected local build directory link: '+this.dist);
@@ -69,8 +98,54 @@ export class LocalSite {
   const routes=await readFile(join(this.root,'game/src/asset-packs.js'),'utf8');
   if(routes!==routeModule(this.lock))throw Error('Runtime pack routes disagree with lock');
  }
+ async check(task,run){
+  const {script}=task;
+  if(task.outputs.length||(!cities.has(script)&&!roads.has(script)))return run();
+  const finish=timer(script);
+  this.dataKey??=await this.context.fingerprint(['ops','public/assets','game/package.json'],environment(this.root),stable);
+  let sourceKey=null;
+  if(roads.has(script)){
+   // The airport registry transitively imports Three. Refuse reuse for
+   // unresolved imports instead of assuming the dependency graph is complete.
+   this.dependencies??=sourceDependencies(this.root,new Set(['three']));
+   let paths;
+   try{paths=await this.dependencies(script);}
+   catch{
+    const result=await run();
+    finish({cache:'unresolved dependencies'});
+    return result;
+   }
+   // Dynamic data URLs under public/ refer to the assets covered above.
+   const inputs=[...paths].filter(path=>!path.startsWith('public/'));
+   sourceKey=await this.context.fingerprint([...inputs,'game/node_modules/three'],{},stable);
+  }
+  const key=digest([task,this.dataKey,sourceKey]);
+  const reused=this.previous?.checks?.[script]===key;
+  const result=reused?{}:await run();
+  this.checks[script]=key;
+  finish({cache:reused?'hit':'miss'});
+  return {...result,reused};
+ }
  async prepared(){
   await this.proof.save();
+ }
+ async restoreClient(metrics){
+  const source=this.previousSite;
+  if(!source||this.previous?.viteKey!==this.viteKey)return false;
+  try{
+   if(!(await lstat(source)).isDirectory())return false;
+   // Enumerate the frozen tree itself. Never use receipt paths for copying.
+   await cp(source,this.client,{recursive:true,mode:constants.COPYFILE_FICLONE,filter:async path=>{
+    if(path===join(source,namespace))return false;
+    const info=await lstat(path);
+    if(!info.isDirectory()&&!info.isFile())throw Error('Invalid frozen entry');
+    return true;
+   }});
+   const files=await inventory(this.client,metrics);
+   if(digest(files)===this.previous.outputHash)return files;
+  }catch{ /* Discard incomplete copies and rebuild below. */ }
+  await rm(this.client,{recursive:true,force:true});
+  return false;
  }
  async build(task,vite,adapter){
   const {root,cache,context,dist,client}=this;
@@ -89,17 +164,20 @@ export class LocalSite {
   // Hash all installed dependencies (including nested dist/) and expanded Vite
   // variables. Per-run QA paths and publication IDs are not compiler inputs.
   const {loadEnv}=createRequire(new URL('../../game/package.json',import.meta.url))('vite');
-  const env=Object.fromEntries(Object.entries(process.env).filter(([k])=>!k.startsWith('WORKBENCH_')&&!['PILOT_QA_RUN_DIR','npm_config_local_prefix','npm_package_json'].includes(k)).sort());
+  const env=environment(root);
   const gameInputs=(await readdir(join(root,'game'))).filter(x=>!['node_modules','dist','.asset-public','public','tests','worker','.openai'].includes(x)).map(x=>'game/'+x);
   const viteKey=await fingerprint([...gameInputs,'ops','game/node_modules'],{
    task,publicKey,env,vite:loadEnv('production',join(root,'game'),'VITE_')
   });
-  const output=await cached(join(cache,'vite.json'),viteKey,()=>inventory(client,compile.metrics,true),async()=>{
+  this.viteKey=viteKey;
+  let restored=false;
+  const output=await cached(join(cache,'vite.json'),viteKey,()=>restored||inventory(client,compile.metrics,true),async()=>{
    await rm(client,{recursive:true,force:true});
-   await vite();
+   restored=await this.restoreClient(compile.metrics);
+   if(!restored)await vite();
   });
   this.outputs=output.value;
-  compile.finish(output.reason);
+  compile.finish(restored?'previous artifact':output.reason);
   const adapt=stage('adapter');
   const adapterInputs=['game/worker/index.js','game/.openai/hosting.json'];
   const adapterKey=await fingerprint([...adapterInputs,'game/scripts/prepare-sites-build.mjs'],{index:this.outputs.find(f=>f.path==='index.html'),dist});
@@ -138,6 +216,11 @@ export class LocalSite {
  }
  async finish(){
   const files=[...this.outputs,...this.records.map(({source,...record})=>record)];
+  const {WORKBENCH_ARTIFACT_DIR:artifact,WORKBENCH_PROJECT_ID:project,WORKBENCH_DEPLOYMENT_ID:id}=this.env;
+  if(!artifact||(project&&id)){
+   await seal(join(artifact||this.cache,'local-build.json'),artifact?digest([project,id]):'local',
+    {checks:this.checks,viteKey:this.viteKey,outputHash:digest(this.outputs)});
+  }
   await seal(this.checked,'checked-site',files);
  }
 }

@@ -299,6 +299,75 @@ test('local site independently rebuilds invalid public, Vite and adapter results
 }));
 
 
+test('local deployment reuses only matching successful checks and intact frozen clients across checkouts',()=>fixture(async first=>fixture(async second=>{
+ const {LocalSite}=await import('../../ops/lib/local-site.mjs');
+ const {CheckContext}=await import('../../ops/lib/check-context.mjs');
+ const {copyFile}=await import('node:fs/promises');
+ const lock=makeLock([record('data','city')]);
+ const prior=join(first,'artifact'),next=join(second,'artifact');
+ for(const root of [first,second]){
+  await writeLock(root,lock);
+  await writeFile(join(root,'public/assets/cities/test/data'),'city');
+  await writeFile(join(root,'game/index.html'),'entry');
+  await symlink(join(root,'game/index.html'),join(root,'game/alias.html'));
+  await writeFile(join(root,'ops/check-regional-traffic.mjs'),"import '../game/src/logic.js';");
+  await writeFile(join(root,'game/src/logic.js'),'export const value=1;');
+ }
+ const city='ops/check-jfk-city-data.mjs',road='ops/check-regional-traffic.mjs';
+ const calls=[];
+ async function build(root,project='test',fail=false){
+  const env={WORKBENCH_PROJECT_ID:project,...(root===first?
+   {WORKBENCH_ARTIFACT_DIR:prior,WORKBENCH_DEPLOYMENT_ID:'one'}:
+   {WORKBENCH_ARTIFACT_DIR:next,WORKBENCH_DEPLOYMENT_ID:'two',WORKBENCH_PREVIOUS_ARTIFACT_DIR:prior,WORKBENCH_PREVIOUS_DEPLOYMENT_ID:'one'})};
+  const site=new LocalSite(new CheckContext(root),env);
+  await site.start();
+  for(const script of [city,road,'unknown']){
+   await site.check({script,outputs:[]},async()=>{
+    calls.push(script);
+    if(fail)throw Error('failed check');
+   });
+  }
+  await site.build({base:'/'},async()=>{
+   calls.push('vite');
+   await mkdir(site.client,{recursive:true});
+   await writeFile(join(site.client,'index.html'),'built');
+  },async()=>{
+   for(const dir of ['server','.openai'])await mkdir(join(site.dist,dir),{recursive:true});
+  });
+  await site.finish();
+  return calls.splice(0);
+ }
+ await assert.rejects(build(first,'test',true),/failed check/);
+ await assert.rejects(readFile(join(prior,'local-build.json')),{code:'ENOENT'});
+ calls.length=0;
+ assert.deepEqual(await build(first),[city,road,'unknown','vite']);
+ const frozen=join(prior,'site/index.html');
+ await mkdir(join(prior,'site/_flight-assets'),{recursive:true});
+ await copyFile(join(first,'game/dist/client/index.html'),frozen);
+ assert.deepEqual(await build(second),['unknown']);
+ const client=join(second,'game/dist/client/index.html');
+ await writeFile(client,'corrupt');
+ assert.equal(await readFile(frozen,'utf8'),'built');
+ await writeFile(frozen,'bad');
+ assert.deepEqual(await build(second),['unknown','vite']);
+ await mkdir(join(second,'game/node_modules/three'),{recursive:true});
+ await writeFile(join(second,'game/node_modules/three/index.js'),'export const version=2;');
+ assert.deepEqual(await build(second),[road,'unknown','vite']);
+ await writeFile(join(second,'game/src/menu.js'),'unrelated');
+ await rm(join(second,'game/node_modules/three'),{recursive:true});
+ assert.deepEqual(await build(second),['unknown','vite']);
+ await writeFile(join(second,'game/src/logic.js'),'export const value=2;');
+ assert.deepEqual(await build(second),[road,'unknown','vite']);
+ assert.deepEqual(await build(second,'other'),[city,road,'unknown']);
+ await writeFile(join(second,'public/assets/local.json'),'{}');
+ assert.deepEqual(await build(second),[city,road,'unknown','vite']);
+ await writeFile(join(prior,'local-build.json'),'{');
+ await rm(join(second,'public/assets/local.json'));
+ await rm(join(second,'game/src/menu.js'));
+ await writeFile(join(second,'game/src/logic.js'),'export const value=1;');
+ assert.deepEqual(await build(second),[city,road,'unknown','vite']);
+})));
+
 test('a reclaimed legacy QA object can be replaced without accepting an arbitrary dangling link',()=>fixture(async dir=>{
  const file=record('data','known'),cache=join(dir,'cache'),lock=makeLock([file]);
  await mkdir(join(cache,'objects'),{recursive:true});

@@ -32,19 +32,10 @@ export function changedPaths(root,base){
  const anchor=base?commit:git(['merge-base','HEAD',commit]);
  return {base:anchor,paths:[...new Set([...git(['diff','--name-only','-z','--no-renames',anchor,'--']).split('\0'),...git(['ls-files','--others','--exclude-standard','-z']).split('\0')].filter(Boolean))]};
 }
-export async function selectChanged(root,{base,paths}={}){
- const all=allSuiteFiles;
- const full=reason=>({files:all,full:true,reason});
- try{
-  const state=await inventory(root);
-  if(state.unregistered.length||state.missing.length)return {files:[...new Set([...all,...state.unregistered])].filter(file=>!state.missing.includes(file)),full:true,reason:'manifest inventory mismatch'};
-  if(!paths)paths=changedPaths(root,base).paths;
-  if(!paths.length)return {files:[],full:false,reason:'no changes'};
-  // These sources define shared physical, navigation, contact and state rules.
-  if(paths.some(p=>/^game\/src\/(flight\.js|sim\/|missions\/|terrain\/|airports\/registry|aircraft\/registry)/.test(p)))return full('shared simulation/navigation/contact dependency');
-  let packageConfig={};try{packageConfig=JSON.parse(await readFile(resolve(root,'game/package.json'),'utf8'));}catch(error){if(error.code!=='ENOENT')throw error;}
-  const packages=new Set([...Object.keys(packageConfig.dependencies||{}),...Object.keys(packageConfig.devDependencies||{})]);
-  const known=new Set(registered()),graph=new Map();
+// With no package allowlist, reject bare imports other than Node builtins.
+// The deployment cache must never guess the inputs of a third-party module.
+export function sourceDependencies(root,packages=new Set()){
+  const graph=new Map();
   async function directDependencies(file){
    if(graph.has(file))return graph.get(file);
    const text=await readFile(resolve(root,file),'utf8'),ast=parse(text,{sourceType:'module',plugins:['jsx','importAttributes']}),deps=new Set();
@@ -96,6 +87,22 @@ export async function selectChanged(root,{base,paths}={}){
    for(const dep of await directDependencies(file)){if(/\.(?:js|mjs|jsx)$/.test(dep))await dependencies(dep,seen);else seen.add(dep);}
    return seen;
   }
+  return dependencies;
+}
+
+export async function selectChanged(root,{base,paths}={}){
+ const all=allSuiteFiles;
+ const full=reason=>({files:all,full:true,reason});
+ try{
+  const state=await inventory(root);
+  if(state.unregistered.length||state.missing.length)return {files:[...new Set([...all,...state.unregistered])].filter(file=>!state.missing.includes(file)),full:true,reason:'manifest inventory mismatch'};
+  if(!paths)paths=changedPaths(root,base).paths;
+  if(!paths.length)return {files:[],full:false,reason:'no changes'};
+  // These sources define shared physical, navigation, contact and state rules.
+  if(paths.some(p=>/^game\/src\/(flight\.js|sim\/|missions\/|terrain\/|airports\/registry|aircraft\/registry)/.test(p)))return full('shared simulation/navigation/contact dependency');
+  let packageConfig={};try{packageConfig=JSON.parse(await readFile(resolve(root,'game/package.json'),'utf8'));}catch(error){if(error.code!=='ENOENT')throw error;}
+  const packages=new Set([...Object.keys(packageConfig.dependencies||{}),...Object.keys(packageConfig.devDependencies||{})]);
+  const known=new Set(registered()),dependencies=sourceDependencies(root,packages);
   // Scope analysis to a known source/test edit. Everything else (including
   // deletion, public data, lockfiles and new tests) falls back rather than guesses.
   for(const path of paths){

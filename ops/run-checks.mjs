@@ -150,7 +150,10 @@ export async function runChecks({mode='full',base,domain,pagesBase=process.env.P
     details.verificationSeconds=(performance.now()-verifyStart)/1000;
     verify({hashBytes:context.assets.metrics.bytes-bytes});
    }else if(task.kind==='verify')details=await verifyAssets(task.id);
-   else if(task.kind==='script')details=await node(task.id,[task.script]);
+   else if(task.kind==='script'){
+    const runScript=()=>node(task.id,[task.script]);
+    details=site?await site.check(task,runScript):await runScript();
+   }
    else if(task.kind==='tests'){
     let pending=task.files,checkpoint={};
     if(mode==='impact'&&pending.length){

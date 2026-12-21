@@ -224,8 +224,18 @@ different checkout path or removal of ignored outputs can reduce reuse.
   and environment, including expanded Vite values. Only digests are saved.
   The Sites adapter checks its own inputs and outputs. Missing receipts or
   mismatched output inventories force the affected stage to run again.
+* A Workbench local build saves a checksummed `local-build.json` outside
+  the published site. Only the previous deployment of the same project can
+  supply it. On a matching Vite key the builder copies the frozen non-pack
+  files into an independent client tree and verifies the complete inventory
+  before use. Missing, unreadable or corrupt copies trigger compilation.
+  Six city data checks key on the scripts, assets, package metadata, runtime
+  and environment after generation. Woodland and both traffic checks also
+  include transitive source imports and the installed Three package. Unresolved
+  imports force execution. Keep the allowlist in sync with script dependencies.
+  Only a successful site run records results. Other scripts and CI still run.
 * The temporary client tree links each pack file under
-  `/_flight-assets/packs/`. Generators, preflight checks, worker tests and
+  `/_flight-assets/packs/`. Generators, asset verification, worker tests and
   loopback checks still run on hits. Checks include HTML, JS imports, CSS URLs,
   compiled pack versions and HTTP HEAD with expected length for every pack file.
 * Collection compares every frozen file against the checked build and locked

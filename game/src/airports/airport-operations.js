@@ -57,7 +57,7 @@ export function operationsPlan(airport,seed=0,night=false){
   const type=pick(types.filter(t=>operators[t].includes(carrier)));
   const [span,length]=dimensions[type];
   stands.push({...project(stand),bays:bays[stand.id],type,carrier,span,length,
-   phase:roll()*540,period:42+roll()*16});
+   primaryRemote:stand.id===priority[0],phase:roll()*540,period:42+roll()*16});
  }
  const crews=response.map(lane=>({lane,base:project({...lane.base,id:'response'})}));
  return {stands,response:crews,total:pool.length+occupied+plan.reserved.length,reserved:plan.reserved.length,

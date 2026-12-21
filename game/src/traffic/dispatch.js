@@ -11,7 +11,9 @@ import {aircraftArrival} from '../missions/aircraft-ground.js';
 const links=new Map(Object.entries(networks).map(([id,n])=>[id,new Map(n.links.map(l=>[l.stand,l]))]));
 const cache=new WeakMap();
 const tick=.1;
-const kinds=['baggage','patrol','van','bus'];
+// Park on the side opposite the aircraft turn, as far into the
+// validated ten-metre road extension as the entire shuttle permits.
+const inset=10-vehicleLengths.van;
 function touches(p,a,b,r){
  const x=b.x-a.x,z=b.z-a.z;
  const t=Math.min(1,Math.max(0,((p.x-a.x)*x+(p.z-a.z)*z)/(x*x+z*z||1)));
@@ -78,16 +80,15 @@ function stepBlock(block,b,blocked,clock,serviceClock){
  const {stand,link}=block;
  const due=clock>=b.nextPlane;
  const idle=due&&servicePhase(stand,serviceClock)>=.85;
- // Both approaches can queue while the single track is closed. Reconsider
- // the oldest request on every tick, never evict an occupied crossing.
- const side=(b.requests[0]??Infinity)<=(b.requests[1]??Infinity)?0:1;
- const queued=clock>=b.requests[side];
+ // A due plane may close the next outbound trip, never the return.
+ const side=b.trip%2; // One physical shuttle, reverse on the return leg.
+ const queued=clock>=b.requests[b.owner==='vehicle'?1-side:side];
  if(!b.owner&&!blocked){
-  if(due&&idle){
+  if(due&&idle&&!side){
    b.owner='aircraft';
    b.action='pushback';
    b.distance=0;
-  }else if(queued&&!due){
+  }else if(queued&&(!due||side)){
    b.side=side;
    b.requests[side]=null;
    b.owner='vehicle';
@@ -100,7 +101,7 @@ function stepBlock(block,b,blocked,clock,serviceClock){
  if(blocked||!b.owner)return;
  if(b.owner==='vehicle'){
   b.distance+=4*tick;
-  if(b.distance>=2*link.half+vehicleLengths[kinds[b.trip%kinds.length]]){
+  if(b.distance>=2*(link.half+inset)+vehicleLengths.van){
    b.trip++;
    b.owner=null;
    b.action='depot';
@@ -148,7 +149,7 @@ export function advanceTraffic(s,dt){
    // crossing clears its tail unless a real deviation threatens the block.
    const blocked=(block.reserved&&b.owner!=='vehicle')||
     (!s.airborne&&touches(block.stand,s,target,300)&&block.samples.some(near));
-   stepBlock(block,b,blocked,time,time-(t.delays[block.stand.id]??0));
+   stepBlock(block,b,blocked,time,time-tick-(t.delays[block.stand.id]??0));
   }
   for(const stand of context.stands){
    const b=t.blocks[stand.id];
@@ -164,26 +165,21 @@ export function advanceTraffic(s,dt){
 export function standTraffic(s,state,night){
  const t=state.traffic?.airport===state.airportId?state.traffic:null;
  const clock=t?t.ticks*tick-(t.delays[s.id]??0):state.time;
- const b=t?.blocks[s.id];
- const link=b&&links.get(airportBaseId(state)).get(s.id);
- if(b?.owner==='aircraft'){
-  const plane=aircraftPose(s,link,b.distance);
-  // Only stage a physical vehicle when its complete train fits beside
-  // the sweep. Shorter spurs keep requests in the depot until granted.
-  const side=b.requests[0]<=b.requests[1]?1:-1;
-  if(b.wait!=='aircraft'||side!==link.side||link.half<s.radius+4)return {plane};
-  return {plane,road:vehicle(s,link,b,side,0,state,night,'hold')};
- }
- if(!t){
+ const link=(t?.blocks[s.id]||(!t&&state.ground))&&links.get(airportBaseId(state))?.get(s.id);
+ const b=link&&(t?.blocks[s.id]??{trip:0});
+ if(!t&&!state.ground){
   const job=serviceAt(s,clock,night);
   return {job,jobs:job.state==='idle'?[]:[{...job,...offset(s,job.x,job.z,-job.side*Math.PI/2)}]};
  }
  const jobs=serviceFleet(s,clock,night);
- if(b?.owner!=='vehicle')return {jobs};
- return {jobs,road:vehicle(s,link,b,b.side?-1:1,b.distance,state,night,b.wait==='player'?'hold':'enter')};
-}
-function vehicle(s,link,b,side,d,state,night,action){
- const kind=kinds[b.trip%kinds.length];
- return {...roadPose(s,link,d,side),id:s.id+'/road/'+kind,kind,length:vehicleLengths[kind],
+ if(!b)return {jobs};
+ const plane=b.owner==='aircraft'?aircraftPose(s,link,b.distance):null;
+ const moving=b.owner==='vehicle',reverse=b.trip%2;
+ const extent=2*(link.half+inset)+vehicleLengths.van;
+ const progress=moving?Math.min(extent,b.distance):0;
+ const d=(reverse?extent-progress:progress)-inset;
+ const action=!moving||b.wait==='player'?'hold':reverse?'reverse':'enter';
+ const road={...roadPose(s,link,d,link.side),id:s.id+'/road/van',kind:'van',length:vehicleLengths.van,
   lights:night,beacon:state.time%1.1<.48,state:action};
+ return {jobs,plane,road};
 }

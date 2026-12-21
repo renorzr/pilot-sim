@@ -49,6 +49,16 @@ for(const a of AIRPORTS){
    for(let i=0;i<=Math.ceil(link.length);i++){
     const p=aircraftPose(s,link,Math.min(i,link.length));
     samples.push({...p,r:s.maxSpan>36?35:23});
+    // The van waits five metres beyond the opposite stop line. At its
+    // roof height only the fuselage, engines and gear can reach it.
+    // Bound those parts for both fleet sizes, with a metre for sampling.
+    for(const [width,length] of [[4,30],[12,7]]){
+     for(const x of [-width,width])for(const z of [-length,length]){
+      const q=offset(p,x,z);
+      const lateral=((q.x-s.x)*Math.cos(s.yaw)+(q.z-s.z)*Math.sin(s.yaw))*link.side;
+      assert(lateral> -link.half-4,s.id+' road standby');
+     }
+    }
     for(const [span,length] of Object.values(dimensions)){
      if(span>s.maxSpan)continue;
      for(const [x,z] of [[0,-13],[-3,2.3],[3,2.3]]){
@@ -106,13 +116,20 @@ for(const a of AIRPORTS){
   const link=network.links.find(l=>l.stand===id);
   const home={x:s.x,z:s.z};
   const seen=new Set();
-  let interrupted=false,returned=false;
+  let interrupted=false,returned=false,previous;
   for(let i=0;i<2600;i++){
    seen.add(b.action);seen.add(b.wait);
-   const {job,plane,road}=standTraffic(stand,s,false);
+   const {jobs,plane,road}=standTraffic(stand,s,false);
+   assert(road);
+   if(previous){
+    assert.equal(previous.id,road.id);
+    assert(Math.hypot(previous.x-road.x,previous.z-road.z)<=.401);
+   }
+   previous=road;
    if(plane){
-    assert(!job);
-    if(road)assert(road.state==='hold'&&Math.hypot(road.x-plane.x,road.z-plane.z)>stand.radius);
+    assert(jobs.every(v=>v.state==='standby'));
+    assert.equal(road.state,'hold');
+    assert.equal(b.trip%2,0);
    }
    if(b.action==='pushback'&&b.distance>4&&!interrupted){
     // Approach from outside, then occupy the intersection for 30 s.
@@ -131,7 +148,7 @@ for(const a of AIRPORTS){
   for(const action of ['opposing','aircraft','pushback','hold','taxi','enter'])assert(seen.has(action),action);
   assert(interrupted&&returned);
   const trip=b.trip;
-  step(s,260);
+  step(s,280);
   assert(b.trip>trip);
  });
 }
@@ -188,7 +205,8 @@ for(const a of AIRPORTS){
    }
    const stand={...s,bays,period:50,phase:0};
    for(let i=0;i<3;i++){
-    const fleet=t=>serviceFleet(stand,i*50+t,true);
+    stand.phase=i;
+    const fleet=t=>serviceFleet(stand,t-i,true);
     const working=fleet(21);
     assert(working.length>=2&&working.length<=5);
     sizes.add(working.length);
@@ -202,12 +220,21 @@ for(const a of AIRPORTS){
      assert(Math.hypot(enter.x-v.x,enter.z-v.z)>.5);
      assert(Math.hypot(enter.x-reverse.x,enter.z-reverse.z)<1e-6);
     }
-    assert.equal(fleet(44).length,0);
+    for(const t of [42.51,44,49.99,50]){
+     const parked=fleet(t);
+     assert(parked.every(v=>v.state==='standby'));
+     assert.deepEqual(parked.map(v=>v.id),working.map(v=>v.id));
+    }
    }
   }
   for(const kind of ['bus','baggage','fuel','catering','tug','van','belt','stairs'])assert(kinds.has(kind),kind);
   assert(sizes.size>=2);
   const plan=operationsPlan(a,11);
+  for(const night of [true,false]){
+   const remote=operationsPlan(a,11,night).stands[0];
+   const crew=serviceFleet(remote,0,night);
+   for(const kind of ['bus','catering','fuel','baggage'])assert(crew.some(v=>v.kind===kind));
+  }
   const start=responseFleet(plan,0,true),later=responseFleet(plan,55,true);
   for(const [i,v] of start.entries()){
    assert.equal(later[i].id,v.id);
@@ -245,13 +272,28 @@ for(const a of AIRPORTS){
     advanceFlight(s,{},.02);
    }
    assert(cleared&&s.ground.stage==='leaving');
-   assert.equal(playerService(s,true).length,0);
+   const parked=playerService(s,true);
+   assert.equal(parked.length,first.length);
+   const base=departureOf(s.airportId).stand;
+   for(const [i,v] of parked.entries()){
+    assert.equal(v.id,first[i].id);
+    assert.equal(v.state,'standby');
+    const l=networks[a.id].players[s.ground.stand][i];
+    for(const d of [0,v.length]){
+     const tail=offset(v,0,d),bay=offset(base,l.side*(l.home+d),l.z);
+     assert(Math.hypot(tail.x-bay.x,tail.z-bay.z)<1e-6);
+    }
+   }
    const last=s.radio.history.filter(l=>l.event==='preparation').at(-1);
    const ready=Math.max(8,last.until);
    assert(s.time>=ready&&s.time<ready+.08);
    for(let i=0;i<50&&s.ground.stage==='leaving';i++)advanceFlight(s,{},.02);
    assert(s.ground.stage==='taxi'&&s.time<ready+1);
    assert.equal(s.x,departureOf(s).handoff.x);
+   for(const [i,v] of playerService(s,true).entries()){
+    assert.equal(v.x,parked[i].x);
+    assert.equal(v.z,parked[i].z);
+   }
   }
  });
 }

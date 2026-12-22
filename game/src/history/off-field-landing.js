@@ -161,7 +161,7 @@ export function integrateOffField(s,force,dt,layout){
   const state=s.offField??={layoutId:layout.id,surface:strip.material,strip:strip.id,damage:c.damage,stable:0};
   // Check the free path only up to first contact. After reaction impulses
   // the remaining path can miss an obstacle or cross a different boundary.
-  const hit=rows[0]?.fraction===0?null:hazard(s,free,layout,state.touchdown);
+  const hit=rows[0]?.fraction===0&&!layout.onLoad?null:hazard(s,free,layout,state.touchdown);
   if(hit&&(!rows.length||hit.fraction<=rows[0].fraction)){
    Object.assign(s,interpolatePose(s,free,hit.fraction));
    terminal(hit,time+h*hit.fraction);
@@ -170,9 +170,17 @@ export function integrateOffField(s,force,dt,layout){
   const ground=rows.length&&strip.sample?.(rows[0].point.x,rows[0].point.z);
   if(ground&&!state.touchdown){state.surface=ground.material;state.strip=ground.id;}
   const soil=ground?.material===strip.material?material:materials[ground?.material]??material;
+  // A grazing, unloaded strut cannot mask a later water probe in this step.
+  const before=hit&&layout.onLoad?{velocity:{...s.velocity},pitchRate:s.pitchRate,rollRate:s.rollRate,
+   noseWheelDown:s.noseWheelDown,runwayContact:{...c,compression:{...c.compression}}}:null;
   solve(s,rows,groups,spec,m,h,c,soil);
   const loaded=rows.filter(r=>r.impulse>m*G*h*.001);
   const first=loaded[0],supported=c.supported||c.bodySupported;
+  if(before&&(!first||hit.fraction<first.fraction)){
+   Object.assign(s,before,interpolatePose(s,free,hit.fraction));
+   terminal(hit,time+h*hit.fraction);
+   break;
+  }
   state.supported=supported;
   if(first){
    const {id,point,normalSpeed,fraction,n}=first;
@@ -187,6 +195,7 @@ export function integrateOffField(s,force,dt,layout){
      break;
     }
    }
+   layout.onLoad?.(s,loaded,time,h,incoming);
    s.landed=true;s.airborne=false;
    const impact=Math.max(...loaded.map(r=>Math.max(0,-r.normalSpeed-(r.group?2:1.4))));
    if(strip.slideNormal&&c.bodySupported)state.bodySlide=true;

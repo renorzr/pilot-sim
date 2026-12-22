@@ -1,4 +1,4 @@
-import {height as leveeHeight,waterAt as canal} from '../history/taca110/surface.js';
+import {surfaceFor} from '../history/taca110/surface.js';
 import {terrainGeo,navigationAnchor} from './global-terrain.js';
 import {regionTerrain,regionalWeight,geographicSurface,arrivalGrid} from './region-terrain.js';
 import {geoDistance} from '../missions/route-geography.js';
@@ -19,6 +19,7 @@ export function terrainConfig(value){
 export const coastline=z=>-650+Math.sin(z/1050)*130+Math.sin(z/290)*30;
 export function vertexHeight(x,z,airport){
  const info=airportOf(airport),source=terrainSource(info);
+ if(info.offField)return surfaceFor(info.id).height(x,z);
  if(info.scenery.heightAt)return info.scenery.heightAt(x,z);
  if(info!==source){
   const p=sourcePoint(info,source,x,z);
@@ -85,6 +86,7 @@ export function terrainHeight(x,z,airport){
  if(navigationAnchor(airport))return flightSurface(terrainGeo(airport,x,z),airport).msl-airportOf(airport).elevationM;
  if(airportOf(airport).oceanic)return -1;
  const info=airportOf(airport);
+ if(info.offField)return surfaceFor(info.id).height(x,z);
  if(info.scenery.heightAt)return info.scenery.heightAt(x,z);
  if(info.terrainFrameId){const source=terrainSource(info),q=sourcePoint(info,source,x,z);return realAirportHeight(q.x,q.z,source.id)+source.elevationM-info.elevationM;}
  if(isRealAirport(airport))return realAirportHeight(x,z,airport);
@@ -144,7 +146,7 @@ export function outerSurface(x,z,airport){
  return region.grid.extended(q.x,q.z);
 }
 export function waterAt(x,z,airport,height){
- if(airportOf(airport).offField)return canal(x);
+ if(airportOf(airport).offField)return surfaceFor(airportOf(airport).id).waterAt(x,z);
  if(navigationAnchor(airport))return flightSurface(terrainGeo(airport,x,z),airport).water;
  const water=airportOf(airport).scenery.waterAt;
  if(water)return water(x,z);
@@ -157,7 +159,7 @@ export function waterAt(x,z,airport,height){
  return seaAt(airport,x,z)||height===terrainConfig(airport).waterLevel;
 }
 export function surfaceHeight(x,z,airport){
- if(airportOf(airport).offField)return leveeHeight(x,z);
+ if(airportOf(airport).offField)return surfaceFor(airportOf(airport).id).height(x,z);
  // Enroute coordinates no longer describe the departure runway frame.
  const runway=!navigationAnchor(airport)&&runwaySurfaceAt(x,z,airport,true);
  if(runway)return runway.height;

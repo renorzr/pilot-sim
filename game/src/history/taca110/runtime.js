@@ -10,7 +10,8 @@ import {stepWaterDynamics,waterEntryQuality,sweptSurfaceContact} from '../../sim
 import {updateRadio} from '../../comms/radio.js';
 import {assignHistoricalCast,historicalRadioScript} from '../media.js';
 import {activeOffField} from '../off-field-surface.js';
-import {layout,height,waterAt} from './layout.js';
+import {storm} from './storm.js';
+import {layoutFor} from './layout.js';
 
 function speak(s,key,index=0){
  const r=s.radio,[role,text,channel]=historicalRadioScript.zh[key][index];
@@ -18,17 +19,11 @@ function speak(s,key,index=0){
  r.fired[key]=true;
  r.pending.push({clip:'us1549-'+key+'-'+index,event:'taca-'+key,role,text,channel,expires:s.time+9});
 }
-function storm(s){
- const h=s.taca110,t=s.time,rain=clamp((42-t)/6,0,1),cloud=clamp((45-t)/4,0,1);
- h.hail=t>=2&&t<32;
- Object.assign(s.weather,{rain,overcast:.45+.55*cloud,visibility:180+8500*(1-cloud),cloudBase:1200-1150*cloud,ambientTurbulence:.35*rain});
- s.weather.gust.amplitude=1.25*rain;
-}
 function failBoth(s){
  for(const i of [0,1])setEngineStatus(s,i,'off');
 }
 export function initializeTaca(s,{mode='guided',practice=null}={}){
- const h=s.taca110={mode,id:s.levelId,revision:1,stage:practice?'visual':'storm',practice,
+ const h=s.taca110={mode,id:s.levelId,revision:1,heading:257,tracks:[],weatherSeed:110,stage:practice?'visual':'storm',practice,
   ignition:!!practice,peakOffset:0};
  delete s.arrival;
  assignHistoricalCast(s.radio);
@@ -38,7 +33,7 @@ export function initializeTaca(s,{mode='guided',practice=null}={}){
  const water=practice==='water',gear=!!practice&&!water,flaps=practice?4:0;
  Object.assign(s,{yaw:0,time:practice?46:0,x:water?-180:practice==='slope'?26:0,z:practice?540:10250,
   y:water?7:practice?22:595,speed:(water?122:practice?142:227)/KT,verticalSpeed:water?-1.5:practice?-3.6:-8,
-  selectedHeading:270,selectedSpeed:140,selectedAltitude:0,gear,gearPosition:Number(gear),flaps,flapPosition:flaps,autoThrust:false,autoThrustActive:false,
+  selectedHeading:h.heading,selectedSpeed:140,selectedAltitude:0,gear,gearPosition:Number(gear),flaps,flapPosition:flaps,autoThrust:false,autoThrustActive:false,
   throttle:0,apprArmed:false,locCaptured:false,gsCaptured:false,flightDirector:false,
   checkpointLabel:practice?'VISUAL':'HAIL',phase:'glide',gates:[],autoBrake:'MED',spoilersArmed:true});
  s.mission.practice=!!practice;
@@ -83,12 +78,13 @@ export function scoreTaca(s,outcome){
  const afloat=outcome==='afloat',success=outcome==='stopped',safe=afloat||success&&f.damage<.85;
  const entry=w?waterEntryQuality(w.firstImpact).total:f?.zone==='crest'?1-f.damage:0;
  const direction=w?Math.max(0,1-Math.abs(w.firstImpact.waterBeta)*5):
-  f?.zone==='crest'&&outcome!=='excursion'?clamp(1-h.peakOffset/16,0,1):0;
+  f?.zone==='crest'&&outcome!=='excursion'?clamp(1-(h.peakDeviation??h.peakOffset/16),0,1):0;
  const scores=[Math.round(30*entry),Math.round(20*direction),success||afloat?20:0,safe?30:0];
  s.result={outcome,success:success&&safe,physicalSuccess:safe,levelCleared:success&&safe&&!s.mission.practice,
   title:w?'DITCHING · WHAT IF':outcome.toUpperCase(),scores,score:scores.reduce((a,b)=>a+b),safe};
 }
 export function advanceTaca(s,input,dt,checkpoint){
+ const layout=layoutFor(s.airportId),{height,waterAt}=layout;
  const h=s.taca110;
  storm(s);
  crew(s,(state,label)=>{
@@ -112,6 +108,8 @@ export function advanceTaca(s,input,dt,checkpoint){
   stepAttitude(s,dt,undefined,field);
   stepDynamics(s,dt,field?layout:null);
   if(s.offField?.touchdown)h.peakOffset=Math.max(h.peakOffset,Math.abs(s.x));
+  if(s.offField?.touchdown&&layout.deviation)
+   h.peakDeviation=Math.max(h.peakDeviation??0,Math.abs(layout.deviation(s.x,s.z)));
   if(s.offField?.outcome)scoreTaca(s,s.offField.outcome);
   if(s.water?.fatal)scoreTaca(s,'impact');
  }

@@ -67,8 +67,8 @@ function engines(c,s){
 }
 function leveeHeading(c,s,w,h){
  c.fillStyle='#0b161d';c.fillRect(0,0,w,h);
- label(c,128,26,'HDG '+Math.round((630+s.yaw*180/Math.PI)%360)+'°',19);
- c.save();c.translate(128,152);c.rotate(-s.yaw);
+ label(c,128,26,'HDG '+Math.round((360+(s.taca110.heading??270)+s.yaw*180/Math.PI)%360)+'°',19);
+ c.save();c.translate(128,152);c.rotate(-s.yaw+(270-(s.taca110.heading??270))*Math.PI/180);
  for(let i=0;i<36;i++){
   c.fillStyle='#d5d7cc';c.fillRect(-1,-100,2,i%3?5:10);
   if(i%3===0)label(c,0,-73,String((27+i)%36),13);

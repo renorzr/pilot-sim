@@ -111,7 +111,16 @@ const michoud={id:'michoud-1988-v1',event:true,offField:true,scenery:scenery.tra
  aircraft:{model:'737-300'},runway:{id:'—',width:0,length:0,ground:0,heading:270},
  project:(lon,lat)=>({x:(lat-30.01028)*oceanM,z:(lon+89.92833)*oceanM*.866}),
  unproject:(x,z)=>({latitude:30.01028+x/oceanM,longitude:-89.92833+z/(oceanM*.866)})};
-const runwayAirports=new Map(),airportById=new Map([...runwayBases.map(a=>[a.id,a]),['training',training],['hongqiao-source',HONGQIAO_SOURCE],['lga-source',LGA_SOURCE],['us1549',HISTORICAL_NYC],['af447',AF447_OCEAN],[michoud.id,michoud]]);
+// USGS Little Woods graticule, west-southwest along the levee.
+const bearing=13*rad,co=Math.cos(bearing),si=Math.sin(bearing);
+const michoudV2={...michoud,id:'michoud-1988-v2',layoutRevision:2,name:'新奥尔良 · 米舒德草堤',shortName:'米舒德',
+ runway:{...michoud.runway,heading:257},
+ project(lon,lat){
+  const n=(lat-30.01165)*oceanM,e=(lon+89.91855)*oceanM*.866;
+  return {x:n*co-e*si,z:e*co+n*si};
+ },
+ unproject:(x,z)=>({latitude:30.01165+(x*co+z*si)/oceanM,longitude:-89.91855+(z*co-x*si)/(oceanM*.866)})};
+const runwayAirports=new Map(),airportById=new Map([...runwayBases.map(a=>[a.id,a]),['training',training],['hongqiao-source',HONGQIAO_SOURCE],['lga-source',LGA_SOURCE],['us1549',HISTORICAL_NYC],['af447',AF447_OCEAN],[michoud.id,michoud],[michoudV2.id,michoudV2]]);
 export const airportBaseId=value=>(typeof value==='string'?value:value?.airportId??value?.id??'training').split('@')[0];
 export function runwayOptions(value){
  const airport=runwayBases.find(a=>a.id===airportBaseId(value));if(!airport)return[];

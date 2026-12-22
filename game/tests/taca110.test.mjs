@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createFlight,advanceFlight,toggleGear,stepFlaps,restoreCheckpoint,radioAltitude,FT} from '../src/flight.js';
+import {createFlight,advanceFlight,toggleGear,stepFlaps,restoreCheckpoint,radioAltitude,targetSpeed,FT} from '../src/flight.js';
 import {FlightRecording} from '../src/replay/flight-recording.js';
 import {createReplay,replayFrame} from '../src/replay/highlights.js';
 import {airportOf} from '../src/airports/registry.js';
@@ -39,6 +39,15 @@ test('complete manual glide, restart sequence, checkpoints and three replay chan
  assert.equal(s.aircraft.livery,'taca-n75356');
  assert.equal(r.segments.length,1);
  const last=r.sample(0,s.time);
+ assert.equal(targetSpeed(last),targetSpeed(s));
+ assert(last.taca110.tracks.length>100);
+ assert.equal(r.sample(0,90).taca110.tracks.length,0);
+ const mid=r.sample(0,105);
+ assert(mid.taca110.tracks.every(p=>p.time<=105&&zone(p)==='crest'));
+ assert(mid.taca110.tracks.length<last.taca110.tracks.length);
+ assert.equal(r.sample(0,105).taca110.tracks.length,mid.taca110.tracks.length);
+ assert(Number.isFinite(r.sample(0,43).airData.wind.y));
+ assert.equal(restoreCheckpoint(s).taca110.tracks.length,0);
  assert.equal(last.offField.outcome,'stopped');assert.equal(last.result.score,s.result.score);
  for(const [time,bus,start] of [[39,'APU','hung'],[4,'GEN','running'],[7,'BAT','cranking'],[21,'BAT','abort'],[33,'APU','cranking'],[48,'APU','off']]){
   const q=r.sample(0,time);
@@ -60,8 +69,8 @@ test('complete manual glide, restart sequence, checkpoints and three replay chan
 });
 test('layout identity, crest, bank, channel and ground clearance',()=>{
  const s=flight();
- assert.throws(()=>airportOf({...s,airportLayout:{...s.airportLayout,revision:2}}));
- for(const [x,y,area] of [[0,5,'crest'],[-28,2.5,'slope'],[-40,0,'slope'],[-41,0,'water'],[-440,0,'rough']]){
+ assert.throws(()=>airportOf({...s,airportLayout:{...s.airportLayout,revision:1}}));
+ for(const [x,y,area] of [[0,4.43,'crest'],[-28,2.165,'slope'],[-40,0,'slope'],[-41,0,'water'],[-294,0,'rough']]){
   s.z=0;s.x=x;
   assert.equal(zone(s),area);assert.equal(surfaceHeight(x,0,s),y);assert.equal(waterAt(x,0,s,y),area==='water');
   assert.equal(radioAltitude(s),(s.y-y)*FT);
@@ -95,7 +104,7 @@ test('rendered faces match collision heights, shoreline limits, roofs and hail c
  for(const [x,z] of [[-500,30],[-440.1,20],[-439.9,0],[-40.1,0],[-39.9,0],[-20,0],[0,0],[18,0],[65,0]]){
   const hits=new T.Raycaster(new T.Vector3(x,100,z),new T.Vector3(0,-1,0)).intersectObjects(scene.children);
   assert(Math.abs(hits[0].point.y-surfaceHeight(x,z,s))<1e-5);
-  assert.equal(hits[0].object!==world.terrain,waterAt(x,0,s));
+  assert.equal(hits[0].object===world.river,waterAt(x,z,s));
  }
  const {cx,cz,topY}=layout.obstacles[0];
  const roof=new T.Raycaster(new T.Vector3(cx,100,cz),new T.Vector3(0,-1,0)).intersectObjects(scene.children)[0];
@@ -123,4 +132,64 @@ test('a single substep straddling the bank chooses the first loaded wheel or wat
    assert.equal(zone(s.offField.touchdown.point),'slope');
   }
  }
+});
+
+test('the chart bend, variable shoulders, side canals and legacy edition stay distinct',async()=>{
+ const {layoutFor}=await import('../src/history/taca110/layout.js');
+ const {sweepStrip}=await import('../src/history/off-field-surface.js');
+ const old=layoutFor('michoud-1988-v1'),s=flight('crest');
+ assert.equal(airportOf(s).runway.heading,257);
+ assert.equal(surfaceHeight(0,0,old.id),5);
+ assert.equal(waterAt(-52,452,old.id),true);
+ assert.equal(waterAt(-52,452,s),false);
+ assert.equal(waterAt(-52,160,s),true);
+ assert.equal(waterAt(300,1120,s),true);
+ assert.equal(waterAt(300,-1200,s),true);
+ assert.equal(waterAt(300,610,s),false);
+ assert.equal(zone({x:-14,z:452}),'slope');
+ assert.equal(zone({x:-14,z:0}),'crest');
+ const hit=sweepStrip(layout.strip,{x:-52,y:0,z:160},{x:-52,y:0,z:806});
+ assert(hit.fraction>0&&hit.fraction<.3);
+ const a={...s,x:-53,y:1,z:452,roll:0,pitch:0},b={...a,z:160};
+ const wet=layout.sweepWater(a,b);
+ assert(wet.fraction>0&&wet.fraction<1);
+ assert.equal(zone(wet.point),'water');
+ const airport=airportOf(s),p=airport.unproject(77,452),q=airport.project(p.longitude,p.latitude);
+ assert(Math.hypot(q.x-77,q.z-452)<1e-6);
+});
+
+test('storm ramps and veil are continuous through hail and breakout boundaries',async()=>{
+ const {storm}=await import('../src/history/taca110/storm.js');
+ const s=flight();
+ for(const time of [2,4,29,32,35,39,42,45,46]){
+  const values=t=>{
+   s.time=t;storm(s);
+   return [s.taca110.hailDensity,s.taca110.cloud,s.weather.rain,s.weather.visibility/8680];
+  };
+  const a=values(time-.001),b=values(time+.001);
+  assert(a.every((v,i)=>Math.abs(v-b[i])<.003));
+ }
+});
+
+test('loaded wheel geometry fades on grass and clears on reverse seek',async()=>{
+ const T=await import('three'),{buildMichoud}=await import('../src/history/taca110/world.js');
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(),world=buildMichoud(scene,camera,new T.Texture());
+ const s=flight('crest');
+ for(let i=0;i<1000&&!s.result&&s.taca110.tracks.length<12;i++)advanceFlight(s,{brake:true},.01);
+ const g=scene.getObjectByName('michoud-wheel-marks').geometry;
+ world.update(s);
+ assert(g.drawRange.count>0);
+ const alpha=g.attributes.color.getW(0);
+ assert(Number.isFinite(alpha)&&alpha>0);
+ const a=g.attributes.position;
+ for(let i=0;i<g.drawRange.count;i++){
+  assert(Math.abs(a.getY(i)-surfaceHeight(a.getX(i),a.getZ(i),s)-.018)<.001);
+ }
+ world.update({...s,time:s.time+20});
+ assert(g.attributes.color.getW(0)<alpha);
+ world.update({...s,time:46});
+ assert.equal(g.drawRange.count,0);
+ world.update(s);
+ assert.equal(g.attributes.color.getW(0),alpha);
+ world.dispose();
 });

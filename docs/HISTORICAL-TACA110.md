@@ -30,3 +30,70 @@ breakout, extend flaps as speed permits, watch vertical speed and flare
 over the crest. Three optional final presets let players practise the crest,
 bank or hypothetical channel entry. Stage retries preserve the accepted
 recording prefix. Only an uninterrupted safe levee stop updates historical records.
+
+## Michoud v2 · reconstruction notes
+
+New departures use `michoud-1988-v2`. The v1 frame is still registered for
+replay and saved-stage restoration. The frame ID and airport layout revision
+select geometry independently of the scoring rules revision. Aim at **257°
+true**, down the strip toward the western slip. Water level is zero in this
+local simulation. Use the change from pale grass to darker sloping grass
+to judge the usable width. The service road inland is outside the crest.
+
+### Evidence and registration
+
+* [FAA, N75356](https://www.faa.gov/lessons_learned/transport_airplane/accidents/N75356)
+  pairs Thomas Moore's copyrighted aerial view with the NTSB ground view
+  from the 1988 accident file. Only visual relationships were used, including
+  the cross-channel, the strip on the right going west, reeds and the
+  grassy fall toward the road. The FAA page gives no precise photo survey
+  or capture date for the aerial. No image pixels are redistributed.
+* [USGS Little Woods, LA, 1:24,000, sheet 332606](https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/PDF/LA/24000/LA_Little%20Woods_332606_1967_24000_geo.pdf)
+  is federal public-domain cartography. The sheet is dated 1967 and revised
+  in 1994. Its revision postdates the event, so small changes between the
+  two epochs cannot be resolved. This is the source for the plan and spot
+  elevations. Modern imagery does not determine the landing corridor.
+* [NASA/MSFC 6864883, 1968](https://commons.wikimedia.org/wiki/File:Aerial_View_of_Michould_Assembly_Facility_(MAF)_-_GPN-2000-000046.jpg)
+  is a US federal public-domain photograph. Looking south from Gentilly
+  Road, it confirms the low, broad assembly roof, contrasting high bay and
+  canal behind. No logos or textures were extracted. The oblique image was
+  used for relative massing only.
+
+To reproduce the manual digitization, render page one at 2.5 pixels per
+PDF point, then use the crop from (1880,3280) to (3100,4320). At map
+scale a pixel is about 3.38 m. Image coordinates (u,v) increase right and
+down. Subtract (628,641), rotate the image east axis by about 13 degrees
+to follow the levee and measure X to the pilot's right, Z aft. The model
+uses X = 3.38 (−0.222 Δu − 0.975 Δv) and
+Z = 3.38 (0.975 Δu − 0.222 Δv). The graticule gives an approximate
+geographic tie at 30.01165 N, 89.91855 W. Sheet distortion, datum and
+hand picking limit absolute accuracy. Allow roughly 100 m for geographic
+registration. This is a working allowance, not a measured confidence bound.
+
+| Feature | Crop pixels | Local X,Z m (rounded) | Model interpretation |
+|---|---|---|---|
+| Western turn and 14 ft label | 334,706 | 6,−1018 | crest ends at 0,−1000 |
+| Eastern turn and 15 ft label | 887,580 | 7,899 | crest ends at 0,880 |
+| Mouth of Michoud Canal | 905,587 | −30,953 | near bank −40,952 |
+| Opposite bank | 790,686 | −270,500 | −273,517 |
+| Assembly hall, south corner | 704,268 | 1172,530 | rotated envelope |
+| Saturn Boulevard bend | 462,575 | 342,−498 | road centre |
+
+The two end residuals are about 19 and 20 m. The playable reach trims
+the turns. Hand-traced water edges are simplified by tens of metres.
+The 14 and 15 ft marks suggest a rise of about 0.30 m over 1.9 km.
+Using these elevations relative to the simulated water, the intervening
+undulations, the 25–32 m crown width, the 8–10 cm crossfall and toe
+positions are estimates. The mapped bank-to-inland-edge envelope and the
+car in the ground photo constrain scale only. They do not resolve an
+exact shoulder, tidal stage or measured transverse slope. Small marsh cuts,
+outlying development, ancillary sheds, roof heights, vegetation and all
+terrain beyond the crop are interpretive. Distant bridge structures are
+outside this reconstruction. No live maps or additional network assets
+are required.
+
+The triangle planes in `surface.js` drive mesh vertices, strut and body
+sweeps, water membership and height queries. Road paint and plants have
+no separate solid volume. The rain and hail clock, cloud shading and
+loaded-axle traces are deterministic. Traces are indexed once per replay
+segment and filtered by simulation time when seeking.

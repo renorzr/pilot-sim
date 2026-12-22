@@ -62,7 +62,7 @@ import {layout as michoud} from '../history/taca110/layout.js';
 HISTORICAL_MISSIONS.push({...base,id:michoud.levelId,aircraftModel:'737-300',stage:'history',
  airportId:michoud.airportId,order:6,title:'TACA 110 · 雷暴失推与草堤迫降',category:'历史重现',
  kind:'off-field',offField:michoud,scenario:'taca110',massTonnes:51,difficulty:3,duration:'约 2 分钟',
- goal:'穿出雷暴，在新奥尔良米舒草堤无动力着陆。',focus:'滑翔、选场与方向控制',
+ goal:'穿出雷暴，在新奥尔良米舒德草堤无动力着陆。',focus:'滑翔、选场与方向控制',
  description:'1988.05.24 · N75356 · 737-300',
  objectives:['暴雨冰雹中保持控制','双发重启未果，出云选场','在草堤顶面接地并滑停'],
  keys:'↑ ↓ PITCH · ← → ROLL · Q/E YAW · G GEAR · F FLAPS · SPACE BRAKE'});

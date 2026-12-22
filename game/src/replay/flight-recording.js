@@ -1,6 +1,8 @@
+import {storm as michoudStorm} from '../history/taca110/storm.js';
 import {powerSignal,writePower,readPower} from './power-channel.js';
 import {sampleWeather,updateRouteWeather} from '../sim/weather.js';
 import {updateVisualReferences} from '../sim/systems.js';
+import {landingSpeed} from '../aircraft/systems.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
 import {resolveAircraft,aircraftIdentity} from '../aircraft/catalog.js';
 import {readRecordedFrame} from '../sim/recorded-frame.js';
@@ -113,8 +115,14 @@ export class FlightRecording{
   // Keep this channel optional so older recordings retain their exact stride.
   if(s.taca110){
    seg.tacaVersion=1;
+   seg.base.landingConfig??=s.landingConfig;
    chunk.taca??=[];
-   chunk.taca[row]=structuredClone({taca110:s.taca110,water:s.water,result:s.result,
+   const {tracks,...taca110}=s.taca110;
+   if(tracks){
+    seg.tacaTracks??=[];
+    while(seg.tacaTracks.length<tracks.length)seg.tacaTracks.push({...tracks[seg.tacaTracks.length]});
+   }
+   chunk.taca[row]=structuredClone({taca110,water:s.water,result:s.result,
     gust:s.weather.gust,warning:s.warning});
   }
   if(s.ural178){
@@ -270,6 +278,13 @@ export class FlightRecording{
    const {gust,...state}=structuredClone(seg.chunks[Math.floor(a/CHUNK)].taca[a%CHUNK]);
    Object.assign(s,state);
    s.weather.gust=gust;
+   s.landingConfig??=aircraftDefinition(s).flaps.defaultLandingConfiguration;
+   s.vapp=landingSpeed(s,s.landingConfig);
+   if(seg.tacaTracks){
+    s.taca110.tracks=seg.tacaTracks.filter(p=>p.time<=s.time).map(p=>({...p}));
+    michoudStorm(s);
+   }
+   s.airData.wind=sampleWeather(s.weather,s,s.time).wind;
   }
   if(seg.trail){
    const {count,...state}=seg.chunks[Math.floor(a/CHUNK)].ural[a%CHUNK];

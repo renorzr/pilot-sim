@@ -125,7 +125,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
 
   let runwayMat,oceanWorld,updateAirportLights,updateEvent;
   const papi=[];
-  if(airport.offField){oceanWorld=buildMichoud(scene,camera,grass);runwayMat=oceanWorld.runwayMat;cityTerrain=oceanWorld.terrain;}else if(airport.oceanic){oceanWorld=buildAf447World({scene});runwayMat=oceanWorld.runwayMat;cityTerrain=oceanWorld.terrain;}else if(realAirport){
+  if(airport.offField){oceanWorld=buildMichoud(scene,camera,grass,airport.id);runwayMat=oceanWorld.runwayMat;cityTerrain=oceanWorld.terrain;}else if(airport.oceanic){oceanWorld=buildAf447World({scene});runwayMat=oceanWorld.runwayMat;cityTerrain=oceanWorld.terrain;}else if(realAirport){
     const built=airport.event?(scenery.buildWorld??buildHistoricalWorld)({scene,airport,grass}):buildRealAirportWorld({scene,surfaceColor,asphalt,grass,mat,airport,textureLoader:new THREE.TextureLoader(loading),terrainSun:environment.sun,departurePlan:departureOf(airport.id)});updateEvent=built.updateEvent;updateAirportLights=built.updateAirportLights;runwayMat=built.runwayMat;exitSigns=built.exitSigns||[];cityTerrain=built.terrain;regionalWater=built.water;cityTerrain.receiveShadow=scenery.shadows;papi.push(...built.papi);
   }else{
 
@@ -397,6 +397,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
       dirty=false;lastView=key;
       operations?.update(s,cityCamera,night);
       environment.update(atmosphere,surface,runwayMat,range);
+      if(s.taca110?.weatherSeed)runwayMat.roughness=.53+.12*(1-atmosphere.rain);
       contactShadow.update(s,cinematic||view.mode!=='cockpit');
       const pathAngle=Math.atan2(s.y-airport.runway.ground,Math.max(s.z+(realAirport?300:180),1))*180/Math.PI;
       const papiOffset=(airport.runway.navigation?.glideSlopeDeg??3)-3,reds=pathAngle>3.4+papiOffset?0:pathAngle>3.1+papiOffset?1:pathAngle>2.7+papiOffset?2:pathAngle>2.3+papiOffset?3:4;

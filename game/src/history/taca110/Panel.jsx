@@ -1,5 +1,5 @@
 import {getLanguage} from '../../i18n/index.js';
-import {waterAt} from './layout.js';
+import {surfaceFor} from './surface.js';
 const tr=(zh,en)=>getLanguage()==='en'?en:zh;
 const source='https://www.faa.gov/lessons_learned/transport_airplane/accidents/N75356';
 export function TacaBriefing({state:s,onReset}){
@@ -9,7 +9,7 @@ export function TacaBriefing({state:s,onReset}){
   <p>{tr('下降遇暴雨冰雹。机组负责重启，你负责手飞。出云后向西沿水道右岸寻找浅绿堤顶。实际航班在草堤停稳，45 人无人受伤。','Heavy rain and hail on descent. Fly manually while the crew attempts a restart. Look west for the light green levee on the right bank. All 45 aboard survived uninjured on the levee.')}</p>
   <small>{tr('末段练习 · 不计纪录','Final practice · unranked')}</small>
   <div className="briefing-config">{[[null,tr('完整','Full')],['crest',tr('草堤','Crest')],['slope',tr('堤坡','Slope')],['water',tr('假设 · 水上','What if · water')]].map(([practice,label])=><button key={label} data-practice={practice||'full'} className={practice===h.practice?'selected':''} onClick={()=>onReset(null,false,{taca110:{mode:h.mode,practice}})}>{label}</button>)}</div>
-  <p className="history-disclaimer"><a href={source} target="_blank" rel="noreferrer">FAA · N75356</a> · {tr('压缩高度和时间，地形为估算，机内通话为补写。水上迫降是假设分支。','Compressed altitude and timing. Estimated terrain and dramatized crew dialogue. Ditching is hypothetical.')}</p>
+  <p className="history-disclaimer"><a href={source} target="_blank" rel="noreferrer">FAA · N75356</a> · {tr('压缩高度和时间，堤宽、坡度、水位与建筑高度为估算，机内通话为补写。水上迫降是假设分支。','Compressed altitude and timing. Estimated crest width, slopes, water level, building heights and dramatized crew dialogue. Ditching is hypothetical.')}</p>
  </>;
 }
 const stages={
@@ -19,9 +19,9 @@ const stages={
  shutdown:['关车 · 准备迫降','Shutdown · forced landing'],visual:['出云 · 目视选场','Visual · select site']
 };
 export function TacaPanel({state:s,onRetry}){
- const h=s.taca110,p=s.systems.power,visual=h.stage==='visual',wet=s.water||waterAt(s.x);
+ const h=s.taca110,p=s.systems.power,visual=h.stage==='visual',wet=s.water||surfaceFor(s.airportId).waterAt(s.x,s.z);
  const hint=s.water?tr('保持机翼水平，等待漂浮稳定','Keep wings level until stable afloat'):s.landed?tr('保持方向 · 按住空格制动','Steer · hold SPACE to brake'):
-  !visual?tr('保持航向 270°。机组先尝试风车重启，再使用 APU 辅助启动。','Hold 270°. Crew will try a windmill relight, then starter assist on APU.'):
+  !visual?tr('保持航向 {hdg}°。机组先尝试风车重启，再使用 APU 辅助启动。','Hold {hdg}°. Crew will try a windmill relight, then starter assist on APU.').replace('{hdg}',h.heading??270):
   wet?tr('假设水上迫降 · 收轮，保持机翼水平','Hypothetical ditching · gear up, wings level'):
   tr('G 放轮，按限速逐级放襟翼。对正浅绿堤顶，约 140 kt、60 ft 开始拉平。','G gear down. Extend flaps within limits. Align with pale grass. Flare near 140 kt and 60 ft.');
  return <aside className="history-panel" data-stage={h.stage}>

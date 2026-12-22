@@ -167,7 +167,8 @@ export function integrateOffField(s,force,dt,layout){
   const state=s.offField??={layoutId:layout.id,surface:strip.material,strip:strip.id,damage:c.damage,stable:0};
   // Check the free path only up to first contact. After reaction impulses
   // the remaining path can miss an obstacle or cross a different boundary.
-  const hit=rows[0]?.fraction===0&&!layout.onLoad?null:hazard(s,free,layout,state.touchdown);
+  const checkUnloaded=layout.onLoad||(layout.sweepWater&&!state.touchdown);
+  const hit=rows[0]?.fraction===0&&!checkUnloaded?null:hazard(s,free,layout,state.touchdown);
   if(hit&&(!rows.length||hit.fraction<=rows[0].fraction)){
    Object.assign(s,interpolatePose(s,free,hit.fraction));
    terminal(hit,time+h*hit.fraction);
@@ -177,11 +178,10 @@ export function integrateOffField(s,force,dt,layout){
   if(ground&&!state.touchdown){state.surface=ground.material;state.strip=ground.id;}
   const soil=ground?.material===strip.material?material:materials[ground?.material]??material;
   // A grazing, unloaded strut cannot mask a later water probe in this step.
-  const before=hit&&layout.onLoad?{velocity:{...s.velocity},pitchRate:s.pitchRate,rollRate:s.rollRate,
+  const before=hit&&checkUnloaded?{velocity:{...s.velocity},pitchRate:s.pitchRate,rollRate:s.rollRate,
    noseWheelDown:s.noseWheelDown,runwayContact:{...c,compression:{...c.compression}}}:null;
   solve(s,rows,groups,spec,m,h,c,soil);
   const loaded=rows.filter(r=>r.impulse>m*G*h*.001);
-  if(layout.scrape)stepScrape(s,h,time+h,loaded,layout,m*G);
   const first=loaded[0],supported=c.supported||c.bodySupported;
   if(before&&(!first||hit.fraction<first.fraction)){
    Object.assign(s,before,interpolatePose(s,free,hit.fraction));
@@ -189,6 +189,7 @@ export function integrateOffField(s,force,dt,layout){
    break;
   }
   state.supported=supported;
+  if(layout.scrape)stepScrape(s,h,time+h,loaded,layout,m*G);
   // A probe may unload and touch again within a single dynamics tick.
   if(layout.recordContact&&(first||state.contacts?.length))
    layout.recordContact(s,loaded,time,h,incoming);

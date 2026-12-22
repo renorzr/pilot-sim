@@ -526,7 +526,9 @@ test('crop follow uses the retained loaded path even when touchdown was off the 
  const retry=structuredClone(s);
  s.time=2;s.ural178.track.push(hit(2,-100,-6000));rec.write(s);
  const replay=createReplay(rec);
- seekRecordedTime(replay,1.5);
+ const clip=replay.clips[0];
+ assert.ok(clip.start<=1.5&&clip.end>=1.5);
+ replay.elapsed=1.5-clip.start;
  const {state,shot}=replayFrame(replay);
  assert.equal(shot.template,'maize-slide');
  assert.equal(state.offField.strip,'land');

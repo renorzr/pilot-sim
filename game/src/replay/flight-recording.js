@@ -131,7 +131,12 @@ export class FlightRecording{
    seg.trail??=[];
    while(seg.trail.length<track.length)seg.trail.push({...track[seg.trail.length]});
    chunk.ural??=[];
-   chunk.ural[row]={...state,count:track.length,river:s.water&&structuredClone(s.water)};
+   // The packed ground stage alone cannot recover the tug clock after a
+   // push skip, or the runway clearance after a gate-start recording.
+   const g=s.ground;
+   const departure=g&&{since:g.since,standReleased:g.standReleased,entryCleared:g.entryCleared,
+    lineupComplete:g.lineupComplete,takeoffCleared:g.takeoffCleared,skipped:g.skipped};
+   chunk.ural[row]={...state,count:track.length,departure,river:s.water&&structuredClone(s.water)};
    if(s.result)seg.offFieldResult={time:s.time,result:structuredClone(s.result)};
   }
   if(s.offField){
@@ -294,7 +299,8 @@ export class FlightRecording{
    s.airData.wind=sampleWeather(s.weather,s,s.time).wind;
   }
   if(seg.trail){
-   const {count,river,...state}=seg.chunks[Math.floor(a/CHUNK)].ural[a%CHUNK];
+   const {count,river,departure,...state}=seg.chunks[Math.floor(a/CHUNK)].ural[a%CHUNK];
+   if(departure)Object.assign(s.ground,departure);
    if(river)s.water=structuredClone(river);
    // Probe transitions can lie between recorder ticks. Untimed legacy
    // samples retain their original frame count.

@@ -21,7 +21,18 @@ hash, frame and station coordinates.
 
 ## Game calibration
 
-Both modes use the same simulation. In the crew panel select reduced thrust,
+Both modes use the same simulation. The v3 layout opens over Zhukovsky
+and moves to stand 3. The stand, pushback, taxi instructions and radio
+dialogue are gameplay reconstructions using the existing paved surfaces.
+The A321 turns northeast during pushback. Follow the apron lead to the
+runway 12 holding point, stop, then wait for tower permission before turning
+onto the runway. Stop on the centreline to obtain takeoff clearance.
+
+Skip pushback retains tug release. Skip taxi stops outside the runway.
+Start lined up in the briefing goes straight to the takeoff clearance call.
+Stage retry (K) restores the current checkpoint, including radio progress.
+Use the flight procedures control to show or hide the crew actions.
+Select reduced thrust,
 then arm rotation at 166 kt. About five seconds after the strike select
 TOGA and choose the maize field to the left. Retract gear descending through
 120 ft. Select idle near the elevated road at station 8.45 km.

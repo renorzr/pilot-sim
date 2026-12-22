@@ -2,7 +2,7 @@ import {pushPose} from '../traffic/routes.js';
 import {aircraftContacts} from '../aircraft/contact-anchors.js';
 import {crewClear,playerPush} from '../traffic/service.js';
 export const recordedDepartures={};
-import {initializeRunwayContact} from '../sim/runway-contact.js';
+import {contactTelemetry,initializeRunwayContact} from '../sim/runway-contact.js';
 import runwayGround from '../airports/data/runway-ground.json' with {type:'json'};
 import pudong from '../airports/data/pudong-departure.json' with {type:'json'};
 import hongqiao from '../airports/data/hongqiao-departure.json' with {type:'json'};
@@ -17,7 +17,7 @@ import laxDeparture from '../airports/data/lax-departure.json' with {type:'json'
 import departure from '../airports/data/daxing-departure.json' with {type:'json'};
 import xiaoshanDeparture from '../airports/data/xiaoshan-departure.json' with {type:'json'};
 import changiDeparture from '../airports/data/changi-departure.json' with {type:'json'};
-import {runwayOf} from '../airports/registry.js';
+import {airportOf,runwayOf} from '../airports/registry.js';
 import {clamp,KT,RAD,wrap} from '../sim/constants.js';
 import {centerControls} from '../sim/controls.js';
 import {queueRadio,repeatRadio,clearRadioEvents} from '../comms/radio.js';
@@ -25,7 +25,12 @@ import {taxiSpeedHigh,updateTaxiSpeed} from './taxi-speed.js';
 
 export const DEPARTURE=departure;
 const departures={pudong,hongqiao,shuangliu:shuangliuDeparture,lga:lgaDeparture,daxing:departure,xiaoshan:xiaoshanDeparture,changi:changiDeparture,kansai:kansaiDeparture,jfk:jfkDeparture,lax:laxDeparture};
-export const departureOf=s=>{const id=typeof s==='string'?s:s?.airportId,base=recordedDepartures[id]??runwayGround.airports[id]?.departure??departures[id];return base&&s?.aircraft?aircraftDeparture(base,s):base;};
+export function departureOf(s){
+ const id=typeof s==='string'?s:s?.airportId;
+ const base=recordedDepartures[id]??runwayGround.airports[id]?.departure??departures[id];
+ if(base?.historyLevel)return s?.levelId===base.historyLevel?base:undefined;
+ return base&&s?.aircraft?aircraftDeparture(base,s):base;
+}
 export const groundActive=s=>!!s.ground&&!s.ground.takeoffCleared&&!s.airborne;
 export const groundFrozen=s=>groundActive(s)&&(s.ground.stage.startsWith('tow-')||['gate','leaving','skip','parking','parked'].includes(s.ground.stage));
 export const airportIntro=s=>s.ground?.stage==='gate'&&!s.ground.introSkipped&&s.time-s.ground.since<5||s.airline?.phase==='arrival-preview'&&!s.airline.introSkipped;
@@ -41,7 +46,7 @@ const eventDone=(s,event)=>!!s.radio.fired[event]&&!s.radio.pending.some(l=>l.ev
 const stop=s=>{s.velocity={x:0,y:0,z:0};s.speed=0;s.verticalSpeed=0;s.yawRate=0;s.throttle=0;s.reverse=false;s.brake=true;centerControls(s);};
 const transition=(s,stage)=>{s.ground.stage=stage;s.ground.since=s.time;s.phase=stage==='ready'?'ready':stage;};
 export function initializeDeparture(s){
- if(!departureOf(s)||s.mode!=='takeoff')return;const departure=departureOf(s);
+ const departure=departureOf(s);if(!departure||s.mode!=='takeoff')return;
  Object.assign(s,{x:departure.stand.x,z:departure.stand.z,y:runwayOf(s).ground,yaw:departure.stand.yaw,pitch:0,roll:0,flaps:1,flapPosition:0,gear:true,gearPosition:1,autoThrust:false,autoPilot:false});
  if(s.systems.power){s.systems.power.source='EXT';s.propulsion.availableThrustN=0;}
  stop(s);s.engines.forEach(e=>{e.status='off';if(s.systems.power){e.start='off';e.maxThrustN=0;}e.spool=e.command=e.thrustN=e.n1=0;});
@@ -62,7 +67,25 @@ function positionAt(s,p){
  initializeRunwayContact(s);
 }
 function placePush(s,elapsed){
+ const old=s.ural178?airportOf(s).scenery.heightAt(s.x,s.z):0;
  Object.assign(s,pushPose(departureOf(s),elapsed,aircraftContacts(s).nose[0].z< -18));
+ if(s.ural178){
+  s.y+=airportOf(s).scenery.heightAt(s.x,s.z)-old;
+  Object.assign(s.runwayContact,contactTelemetry(s));
+ }
+}
+export function positionForTakeoff(s){
+ const g=s.ground;
+ if(!s.ural178||g?.stage!=='gate'||s.result||s.airborne)return false;
+ clearRadioEvents(s,'preparation');
+ Object.assign(g,{standReleased:true,skipped:true,heldShort:true,entryCleared:true,lineupComplete:true,
+  routeIndex:taxiPoints(s).length-1,entryIndex:entryPoints(s).length-1});
+ positionAt(s,departureOf(s).lineup);
+ s.flapPosition=s.flaps=1;
+ for(const e of s.engines)e.status='running';
+ transition(s,'takeoff-clearance');
+ queueRadio(s,'takeoff');
+ return true;
 }
 export function skipPushback(s){
  const g=s.ground;
@@ -114,7 +137,11 @@ export function beforeGroundPhysics(s,dt,{checkpoint}){
   return true;
  }
  if(g.stage==='holding'&&lineDone(s,'lineup','tower')){g.entryCleared=true;transition(s,'lineup');checkpoint(s,`已获进入许可 · 手动对正 ${rw}`);}
- if(g.stage==='takeoff-clearance'&&lineDone(s,'takeoff','tower')){g.takeoffCleared=true;transition(s,'ready');checkpoint(s,`${rw} 对正 · 已获起飞许可`);}
+ if(g.stage==='takeoff-clearance'&&lineDone(s,'takeoff','tower')){
+  g.takeoffCleared=true;
+  if(s.ural178){s.ural178.stage='takeoff';s.ural178.readyAt=s.time;}
+  transition(s,'ready');checkpoint(s,`${rw} 对正 · 已获起飞许可`);
+ }
  return false;
 }
 function projectToSegment(s,a,b){

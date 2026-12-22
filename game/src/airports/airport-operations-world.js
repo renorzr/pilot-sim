@@ -72,7 +72,7 @@ export function createAirportOperations(root,airport){
  const scale=new THREE.Vector3();
  function prepare(seed,night){
   distances.clear();
-  plan=operationsPlan(airport,seed,night);
+  plan=airport.event?{eligible:0,stands:[],response:[]}:operationsPlan(airport,seed,night);
   for(const s of plan?.stands??[]){
    s.y=terrainHeight(s.x,s.z,airport.id)+.07;
    s.base=new THREE.Matrix4().makeRotationY(-s.yaw).setPosition(s.x,s.y,s.z);

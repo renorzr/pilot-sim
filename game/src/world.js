@@ -312,7 +312,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
     for(const child of [...scene.children])if(!child.isLight&&child!==environment.sun.target)airportRoot.add(child);
     scene.add(airportRoot);
   }
-  const operations=realAirport&&!airport.event?createAirportOperations(airportRoot,airport):null;
+  const operations=realAirport&&(!airport.event||scenery.departurePavement)?createAirportOperations(airportRoot,airport):null;
   async function requestCity(){
     try{
       const loadCity=await scenery.cityLoader();

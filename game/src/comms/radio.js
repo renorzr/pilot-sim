@@ -1,3 +1,4 @@
+import uralRadio from '../history/ural178/departure-radio.json' with {type:'json'};
 import {bindFlightLine,startFlightLine,recordContact,localizeFlightLine} from './flight-radio.js';
 import {selectedRunway,localScripts,scripts} from './runway-radio.js';
 import routeSignals from './route-signals.json' with {type:'json'};
@@ -27,6 +28,11 @@ const routeCalls={
 };
 const signalClip=(id,language,voice)=>routeSignals[language==='en'?'en':voice]?.[id];
 const dialogue=(s,key)=>{
+ if(s.ural178){
+  const prefix='ural178-';
+  const lines=Object.entries(uralRadio.zh).filter(([id])=>id.startsWith(prefix+key+'-')).map(([,c])=>[c.role,c.text]);
+  return {prefix,lines:lines.length?lines:null};
+ }
  const call=routeCalls[key];
  if(call)return {lines:[['pilot',call.signal+'. 塔台，云际三二零。'],script[call.reply][1]],clips:[key,call.reply+'-1']};
  const airport=airportOf(s),runway=selectedRunway(airport);
@@ -48,6 +54,7 @@ export function createRadio({airportId,destinationId,towerVoices={},destinationT
 }
 export const radioClipDuration=(id,language,voice=null)=>{
  const signal=signalClip(id,language,voice);if(signal)return signal.duration+.2;
+ if(id.startsWith('ural178-'))return uralRadio[language][id].duration+.2;
  if(id.startsWith('cx780-'))return(cx780Clip(id,language)?.duration??5)+.2;
  if(id.startsWith('af447-'))return(af447Clip(id,language)?.duration??5)+.2;
  if(id.startsWith('sichuan-'))return(sichuanClip(id,language)?.duration??5)+.2;
@@ -142,6 +149,7 @@ export function calloutClip(text=''){
 let speechVersion=0;for(const char of JSON.stringify(script)+JSON.stringify(durations))speechVersion=(Math.imul(speechVersion,31)+char.charCodeAt(0))>>>0;
 let englishSpeechVersion=0;for(const char of JSON.stringify(englishScript)+JSON.stringify(englishDurations))englishSpeechVersion=(Math.imul(englishSpeechVersion,31)+char.charCodeAt(0))>>>0;
 export const clipUrl=(id,language='zh',voice=null,variant='radio')=>{
+ if(id.startsWith('ural178-')){const c=uralRadio[language][id];return siteUrl(c.path)+'?v='+c.sha256.slice(0,16);}
  const signal=signalClip(id,language,voice);if(signal)return siteUrl('assets/route-alerts/'+signal.file+'?v='+signal.sha256.slice(0,16));
  if(id.startsWith('cx780-'))return cx780ClipUrl(id,language);
  if(id.startsWith('af447-'))return af447ClipUrl(id,language);

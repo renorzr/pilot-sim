@@ -27,7 +27,7 @@ import {advanceAirlineEvents,assessAirlineEvents,eventInstruction} from './missi
 import {airlineRetryOptions,initializeAirline,beforeAirlinePhysics,updateAirline,airlineInstruction,canSkipCruise,arrivalPreview} from './missions/airline.js';
 import {applyTaxiScore} from './missions/taxi-speed.js';
 import {initializeHistorical,advanceHistorical,historicalInstruction,historyReferenceSpeed,historicalApproach,isHistorical} from './history/us1549.js';
-import {departureOf,initializeDeparture,groundActive,groundFrozen,beforeGroundPhysics,afterGroundPhysics,groundInstruction} from './missions/ground.js';
+import {positionForTakeoff,departureOf,initializeDeparture,groundActive,groundFrozen,beforeGroundPhysics,afterGroundPhysics,groundInstruction} from './missions/ground.js';
 import {arrivalNavigation,airlineNavigationActive,changeArrivalClearance} from './missions/airline-navigation.js';
 import {initializeTaxiIn,beforeTaxiInPhysics,afterTaxiInPhysics,taxiInActive} from './missions/taxi-in.js';
 import {updateRouteProtection} from './missions/route-protection.js';
@@ -101,6 +101,7 @@ function initialFlight(mode='landing',options={}){
   if(level&&!missionSupportsAircraft(level,definition.id,definition.airportCompatibility?.requireConnectedGround?options:{}))throw new Error('Mission is not calibrated for aircraft '+definition.id);
   const baseAirportId=level?.airportId??options.airportId??'training',selectableRunway=level?level.stage==='airline':!!options.airportId,runways=selectableRunway?{...options.runways}:{},airportId=airportRunwayId(baseAirportId,selectableRunway?(options.runwayId??runways[baseAirportId]):undefined),runway=runwayOf(airportId);if(baseAirportId!=='training')runways[baseAirportId]=runway.id;const destinationId=level?.destination?airportRunwayId(level.destination,runways[level.destination]):undefined;
   if(level){mode=level.mode;options={...options,scenario:level.scenario,landingConfig:options.landingConfig??level.landingConfig};}
+  if(selectableRunway&&airportOf(airportId).scenery.departurePavement)throw new Error('Historical airport requires its mission');
   if(selectableRunway&&mode==='takeoff'&&!departureOf(airportId))throw new Error('No connected departure taxi route for '+airportId);
   const landing=mode==='landing',scenario=options.scenario||'short',full=landing&&scenario==='full';
   const landingConfig=definition.flaps.allowedLandingConfigurations.includes(options.landingConfig)?options.landingConfig:definition.flaps.defaultLandingConfiguration,vapp=landingSpeed(appearance,landingConfig);
@@ -135,9 +136,9 @@ function initialFlight(mode='landing',options={}){
   refreshAirData(s);
   const trim=landing?clamp((s.airData.drag+s.weight*1000*9.80665*Math.sin(s.airData.gamma))/(nominalThrust(s)*Math.pow(s.airData.density/1.225,definition.propulsion.densityExponent)),0,1):0;
   s.engines=createEngines(trim,s);stepEngines(s,Math.max(targetSpeed(s),minimumSelectableSpeed(s))/KT,0);
+  if(level?.id===URAL)initUral(s,options.ural178);
   initializeDeparture(s);if(level)initializeAirline(s,level,options);refreshAirData(s);
   if(level?.scenario==='taca110')initializeTaca(s,options.taca110);
-  if(level?.id===URAL)initUral(s,options.ural178);
   if(level?.kind==='historical')initializeHistorical(s,options.historical);
   if(level?.kind==='qf32')initializeQf32(s,options.qf32);
   if(level?.kind==='sichuan')initializeSichuan(s,options.sichuan);
@@ -193,6 +194,7 @@ export function restoreCheckpoint(s){
       refreshAirData(restored);
     }
   }
+  if(restored.ural178)restored.clock.accumulator=0;
   restored.checkpoint=structuredClone(restored);restored.result=null;restored.aircraft=resolveAircraft(restored.aircraft??airportOf(restored).aircraft);if(restored.mission)restored.mission.practice=true;if(isHistorical(restored)&&s.historical?.earlyTakeover)restored.historical.earlyTakeover=true;centerStick(restored);return restored;
 }
 export function stepFlaps(s,direction=1){
@@ -372,6 +374,12 @@ function updateApproach(s,dt){
 }
 
 const groundCheckpoint=(state,label)=>{refreshAirData(state);saveCheckpoint(state,label);};
+export function skipUralDeparture(s){
+ if(!positionForTakeoff(s))return false;
+ refreshAirData(s);stepEngines(s,0,0);updateNavigation(s);
+ saveCheckpoint(s,'12 已对正 · 等待起飞许可');
+ return true;
+}
 export {skipPushback} from './missions/ground.js';
 
 export function advanceFlight(s,input,dt,options){
@@ -425,9 +433,17 @@ function advanceFlightStep(s,input,dt,options,dispatch){
   const previous={x:s.x,y:s.y,z:s.z,pitch:s.pitch,roll:s.roll,yaw:s.yaw};
   if(groundActive(s)){s.stickPitch=0;s.spoilersArmed=false;s.autoBrake='OFF';}
   const layout=s.ural178?airportOf(s).scenery.landing:s.mission?.kind==='off-field'?getLevel(s.levelId)?.offField:null;
-  const field=activeOffField(s,layout,dt);
+  const field=!(s.ural178&&groundActive(s))&&activeOffField(s,layout,dt);
   stepAttitude(s,dt,undefined,field);stepDynamics(s,dt,field?layout:null);observeContinuousMotion(s,previous);
   if(s.ural178){
+    if(s.ground&&!s.ground.takeoffCleared){
+     if(s.airborne||s.runwayContact.wheels.some(w=>w.surface==null)){
+      settleUral(s,false,'runway');return;
+     }
+     afterGroundPhysics(s,previous,dt,{checkpoint:groundCheckpoint});
+     updateRadio(s);return;
+    }
+    if(s.airborne&&s.ground)s.ground.stage='departure';
     updateVisualReferences(s);s.terrain.clearanceFt=radioAltitude(s);afterUral(s,saveCheckpoint);return;
   }
   if(field){
@@ -518,7 +534,7 @@ function advanceFlightStep(s,input,dt,options,dispatch){
 }
 export function getInstruction(s){
  if(s.taca110)return s.stallWarning?.active?'STALL':s.warning||'TACA 110 · MANUAL';
- if(s.ural178)return "U6 178 · "+s.ural178.stage.toUpperCase();
+ if(s.ural178)return groundInstruction(s)??"U6 178 · "+s.ural178.stage.toUpperCase();
  if(s.cx780)return s.result?.title||s.warning||'VHHH · RWY 07L';
  if(!s.result&&s.flightEnvelope?.conditions.length&&!s.stallWarning?.active&&!s.terrain?.level)return s.flightEnvelope.conditions[0].label;
  if(s.af447)return af447Instruction(s);

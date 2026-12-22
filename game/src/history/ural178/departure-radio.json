@@ -1,0 +1,134 @@
+{
+  "zh": {
+    "ural178-preparation-0": {
+      "role": "pilot",
+      "text": "茹科夫斯基地面，乌拉尔航空幺七八，三号机位，请求推出开车。",
+      "duration": 4.56,
+      "voice": "h",
+      "path": "assets/history/ural178/ural178-preparation-0-zh.mp3",
+      "sha256": "5e17bd4ae0841243e26bbca52f245f139e3a5cc232776a2cd8cbce20f9ffd2ce"
+    },
+    "ural178-preparation-1": {
+      "role": "tower",
+      "text": "乌拉尔航空幺七八，允许推出开车，机头朝东北。",
+      "duration": 2.856,
+      "voice": "e",
+      "path": "assets/history/ural178/ural178-preparation-1-zh.mp3",
+      "sha256": "ddfeccab2a4416c858ef9376b800e603540e53ee2763b38d688522305a019766"
+    },
+    "ural178-taxi-0": {
+      "role": "tower",
+      "text": "乌拉尔航空幺七八，滑行至跑道幺二外等待。",
+      "duration": 2.688,
+      "voice": "e",
+      "path": "assets/history/ural178/ural178-taxi-0-zh.mp3",
+      "sha256": "73e1706ebae76512187bdb9f4024f52270605d677de738835add413e2691777a"
+    },
+    "ural178-lineup-0": {
+      "role": "pilot",
+      "text": "乌拉尔航空幺七八，跑道幺二外等待，准备好。",
+      "duration": 3.144,
+      "voice": "h",
+      "path": "assets/history/ural178/ural178-lineup-0-zh.mp3",
+      "sha256": "64b4c93579c2b4fa7bbec89b27d175f945f121a8d188f9f582f5fd0282eb59eb"
+    },
+    "ural178-lineup-1": {
+      "role": "tower",
+      "text": "乌拉尔航空幺七八，进跑道幺二等待。",
+      "duration": 2.544,
+      "voice": "e",
+      "path": "assets/history/ural178/ural178-lineup-1-zh.mp3",
+      "sha256": "399505dc27848d24f1a9f5c26db2d8293bfe41df97a029c6a0795d048a82b850"
+    },
+    "ural178-takeoff-0": {
+      "role": "tower",
+      "text": "乌拉尔航空幺七八，跑道幺二，可以起飞。",
+      "duration": 2.472,
+      "voice": "e",
+      "path": "assets/history/ural178/ural178-takeoff-0-zh.mp3",
+      "sha256": "806393c3530b2fa39543c9370e7aa5ff2ec2ed59b16d58006d55706d2d2b9b00"
+    },
+    "ural178-ground-speed-0": {
+      "role": "tower",
+      "text": "乌拉尔航空幺七八，减小滑行速度。",
+      "duration": 2.184,
+      "voice": "e",
+      "path": "assets/history/ural178/ural178-ground-speed-0-zh.mp3",
+      "sha256": "1a49f273b0a829b921f9bf2ffe20247a8cb671929031a979a5d7e73dee7ae2f5"
+    },
+    "ural178-ground-stop-0": {
+      "role": "tower",
+      "text": "乌拉尔航空幺七八，立即停下。",
+      "duration": 2.16,
+      "voice": "e",
+      "path": "assets/history/ural178/ural178-ground-stop-0-zh.mp3",
+      "sha256": "2f5275fb5189bf73cbfcc2f66cb059f99938f738bb56b0517475dcb00cb04f4f"
+    }
+  },
+  "en": {
+    "ural178-preparation-0": {
+      "role": "pilot",
+      "text": "Zhukovsky Ground, Ural one seven eight, stand three, request push and start.",
+      "duration": 4.872,
+      "voice": "en-US-GuyNeural",
+      "path": "assets/history/ural178/ural178-preparation-0-en.mp3",
+      "sha256": "0ca91edab4a9a27c0d8f33c4542e40a5ffb20a3973a18553813bb183758a00d2"
+    },
+    "ural178-preparation-1": {
+      "role": "tower",
+      "text": "Ural one seven eight, push and start approved, face northeast.",
+      "duration": 4.368,
+      "voice": "en-US-AriaNeural",
+      "path": "assets/history/ural178/ural178-preparation-1-en.mp3",
+      "sha256": "4ec0cc5b590370121d4fb4c88aa0df56ba6d938f3e8c3ae901c8ee8721559766"
+    },
+    "ural178-taxi-0": {
+      "role": "tower",
+      "text": "Ural one seven eight, taxi to holding point runway one two, hold short.",
+      "duration": 5.04,
+      "voice": "en-US-AriaNeural",
+      "path": "assets/history/ural178/ural178-taxi-0-en.mp3",
+      "sha256": "4ecad9bc604c595b097f614a628eb0382dcd1a9f3cf373005a9b2d89e1d8543a"
+    },
+    "ural178-lineup-0": {
+      "role": "pilot",
+      "text": "Ural one seven eight, holding short runway one two, ready.",
+      "duration": 3.984,
+      "voice": "en-US-GuyNeural",
+      "path": "assets/history/ural178/ural178-lineup-0-en.mp3",
+      "sha256": "338a5241bf77f6ac982796b32d58911c31a9cc689ef1448cda69bea22d00efb2"
+    },
+    "ural178-lineup-1": {
+      "role": "tower",
+      "text": "Ural one seven eight, line up and wait runway one two.",
+      "duration": 4.032,
+      "voice": "en-US-AriaNeural",
+      "path": "assets/history/ural178/ural178-lineup-1-en.mp3",
+      "sha256": "2184057986e76ebca5e63f77dd822e34be04a9a6c92da1bcf85d252768708b18"
+    },
+    "ural178-takeoff-0": {
+      "role": "tower",
+      "text": "Ural one seven eight, runway one two, cleared for takeoff.",
+      "duration": 4.248,
+      "voice": "en-US-AriaNeural",
+      "path": "assets/history/ural178/ural178-takeoff-0-en.mp3",
+      "sha256": "84031e129ba2138d953495b438e77c30679c03b9f8056e1877e736efddcd0d03"
+    },
+    "ural178-ground-speed-0": {
+      "role": "tower",
+      "text": "Ural one seven eight, reduce taxi speed.",
+      "duration": 3.336,
+      "voice": "en-US-AriaNeural",
+      "path": "assets/history/ural178/ural178-ground-speed-0-en.mp3",
+      "sha256": "17da6c90ade2591d0f55d50df6fa694eab6c3bd32401d8090008434322e88725"
+    },
+    "ural178-ground-stop-0": {
+      "role": "tower",
+      "text": "Ural one seven eight, stop immediately.",
+      "duration": 3.192,
+      "voice": "en-US-AriaNeural",
+      "path": "assets/history/ural178/ural178-ground-stop-0-en.mp3",
+      "sha256": "cd7d33630de90d2bc3298c8520c7e5f1caab88f20c473678aa9a05aca1d59790"
+    }
+  }
+}

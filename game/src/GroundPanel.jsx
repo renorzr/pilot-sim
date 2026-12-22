@@ -69,10 +69,12 @@ function ArrivalGroundPanel({state:s,onAction,onRetry}){
  </aside>;
 }
 
-export function PushbackPanel({onAction,state}){
+export function PushbackPanel({onAction,state,onRetry}){
  const elapsed=state.time-state.ground.since,profile=playerPush(state);
  return <div className="pushback-panel">
+  {state.ground.stage==='gate'?<span>U6 178 · {state.ground.stand}</span>:<>
   <span>{profile.parameter(elapsed)<5?'牵引后退':elapsed<profile.stop?'牵引转弯':'停稳 · 牵引车脱离'}</span>
-  <button className="text-button skip-pushback" disabled={state.ground.pushSkipped} onClick={()=>onAction(skipPushback)}>跳过推出</button>
+  <button className="text-button skip-pushback" disabled={state.ground.pushSkipped} onClick={()=>onAction(skipPushback)}>跳过推出</button></>}
+  {state.ural178&&<button className="text-button" onClick={onRetry}>重试本阶段</button>}
  </div>;
 }

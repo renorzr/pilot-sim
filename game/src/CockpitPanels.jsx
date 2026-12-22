@@ -1,4 +1,4 @@
-import {UralBriefing} from './history/ural178/Panel.jsx';
+import {UralActions,UralBriefing} from './history/ural178/Panel.jsx';
 import {GameIcon} from './BrandMark.jsx';
 import {ArrivalClearance,RouteActions} from './FlightJourneyPanel.jsx';
 import {ilsStarts} from './missions/arrival.js';
@@ -75,6 +75,11 @@ export function AircraftControls({state:s,onAction,brakePointer}){
   </section>;
 }
 export function ProcedurePanel({state:s,onAction,onRetry}){
+  if(s.ural178)return <aside className="procedure-panel" aria-label="飞行流程">
+    <div className="procedure-heading"><span>U6 178</span><b>{PHASES[s.phase]}</b></div>
+    <UralActions state={s} onAction={onAction}/>
+    <button className="stage-retry" onClick={onRetry}><ArrowCounterClockwise/>重试本阶段</button>
+  </aside>;
   const checks=landingChecks(s),ra=radioAltitude(s),ga=s.goAround,level=getLevel(s.levelId),special=level&&level.kind!=='landing'&&!(s.airline&&s.mode==='landing');
   const returning=s.mission?.recovery?.stage==='return'&&!s.route?.inFinal;
   const items=returning?[{label:`当前：${s.route.points[s.route.index].name}`,ok:true},{label:`返场目标 ${Math.round(s.route.targetAltitude)} ft`,ok:true},{label:'重新建立构型、完成检查并着陆',ok:false}]:special?levelChecks(s):ga?[
@@ -112,7 +117,7 @@ export function ProcedurePanel({state:s,onAction,onRetry}){
     <button className="stage-retry" onClick={onRetry}><ArrowCounterClockwise/>重试本阶段</button>
   </aside>;
 }
-export function Briefing({state:s,onReset,onStart,onHelp,loaded,error,started,loadingProgress}){
+export function Briefing({state:s,onReset,onStart,onRunway,onHelp,loaded,error,started,loadingProgress}){
   const definition=aircraftDefinition(s),FLAPS=flapLabels(s);
   const level=flightLevel(s),departure=s.airline?.navigation?.procedure?s.airline.navigation:null;
   return <section className="flight-card briefing-card" aria-label={error?'加载失败':started?'已暂停':'进近简报'}>
@@ -136,7 +141,7 @@ export function Briefing({state:s,onReset,onStart,onHelp,loaded,error,started,lo
       <div className="briefing-config"><span>着陆构型</span>{definition.flaps.landingConfigurations.map(c=><button key={c} className={s.landingConfig===c?'selected':''} onClick={()=>onReset('landing',false,{landingConfig:c})}>CONF {FLAPS[c]}</button>)}<small>任务预设 · 64 t · 顶风 5 kt</small></div>
       <p className="card-description">{s.scenario==='full'?'从机场外开始，截获 ILS、减速放襟翼、完成检查，再决定落地或复飞。':'已对准 ILS 并完成着陆构型，专注末进近、拉平和接地减速。'}</p>
     </>:<p className="card-description">{!loaded?'正在加载机场素材…':started?'杆位已回中，飞机姿态保持。准备好后继续。':'FLX / TOGA 加速，125 节后按 ↓ 后拉至约 12° 后松键，离地后收轮。'}</p>}
-    <div className="card-actions"><button className="primary-button" disabled={!loaded||!!error} onClick={onStart}><Play weight="fill"/>{error?'无法启动':!loaded?'加载中':started?'继续飞行':level?'开始关卡':s.mode==='landing'?'开始进近':'开始起飞'}</button><button className="text-button" onClick={onHelp}>操作说明</button></div>
+    <div className="card-actions"><button className="primary-button" disabled={!loaded||!!error} onClick={onStart}><Play weight="fill"/>{error?'无法启动':!loaded?'加载中':started?'继续飞行':level?'开始关卡':s.mode==='landing'?'开始进近':'开始起飞'}</button>{!started&&s.ural178&&s.ground&&<button className="text-button" data-ural="runway" disabled={!loaded||!!error} onClick={onRunway}>直接进入起飞准备</button>}<button className="text-button" onClick={onHelp}>操作说明</button></div>
     {!started&&!s.taca110&&!s.ural178&&!s.cx780&&<p className="assist-note">{s.af447?'全程手动操纵 · 人工推力 · 固定1×':s.sichuan?'恢复供氧、遵守地形 · 面罩 O · 人工推力':s.qf32?'按实际损伤评估与返场 · 等待段可快进':s.historical?'连续滑翔与水面物理 · 正式飞行固定 1×':level?.kind==='dual-glide'?'手飞 + 滑翔 FD · 无推力 / 无自动驾驶':s.route?'手动起飞 · CL 后 A/THR 控速 · AP1 可选辅助':s.mode==='takeoff'?'手动推力 + FD 指引 · 方向舵辅助默认开启':'手飞 + FD 指引 + A/THR 控速 · AP1 可选辅助'} · 松键回杆</p>}
   </section>;
 }

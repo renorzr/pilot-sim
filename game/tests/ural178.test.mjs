@@ -6,7 +6,7 @@ import {readFile} from 'node:fs/promises';
 import * as T from 'three';
 import {prepareUral178Scene} from '../src/history/ural178/index.js';
 import {height,commandUral} from '../src/history/ural178/runtime.js';
-import {createFlight,restoreCheckpoint,advanceFlight,toggleGear,setLever} from '../src/flight.js';
+import {skipUralDeparture,createFlight,restoreCheckpoint,advanceFlight,toggleGear,setLever} from '../src/flight.js';
 import {airportOf} from '../src/airports/registry.js';
 import {FlightRecording} from '../src/replay/flight-recording.js';
 import {createReplay,replayFrame,seekRecordedTime} from '../src/replay/highlights.js';
@@ -15,6 +15,13 @@ import {clipUrl} from '../src/comms/radio.js';
 import {radioLineText} from '../src/i18n/index.js';
 
 const frame=await prepareUral178Scene(null,p=>readFile(new URL('../../public/'+p,import.meta.url)));
+function runwayStart(){
+ const s=createFlight(null,frame);
+ assert.ok(skipUralDeparture(s));
+ for(let i=0;i<600&&!s.ground.takeoffCleared;i++)advanceFlight(s,{},.01);
+ assert.equal(s.ground.stage,'ready');
+ return s;
+}
 test('history only, slope, banks, crop mask and reversible slide',()=>{
  const airport=airportOf(frame),{scenery}=airport,{strip}=scenery.landing;
  for(const station of [2400,8440,8580,9644.3,9647.3,9830]){
@@ -31,7 +38,7 @@ test('history only, slope, banks, crop mask and reversible slide',()=>{
  scene.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose();});
 });
 test('RWY 12 through strike, belly slide, evacuation and recorded outcome',()=>{
- const s=createFlight(null,frame),u=s.ural178,rec=new FlightRecording();
+ const s=runwayStart(),u=s.ural178,rec=new FlightRecording();
  assert.equal(s.aircraft.livery,'ural-vq-boz-2019');
  assert.equal(s.runwayId,'12');assert.equal(s.weight,82.167);
  const checkpoints=new Map();
@@ -172,7 +179,7 @@ test('seek across a retry follows the retained attempt and discards future damag
 });
 
 test('Moskva route from runway 12 records entry, deceleration, flotation and independent credit',()=>{
- const s=createFlight(null,frame),u=s.ural178,rec=new FlightRecording();
+ const s=runwayStart(),u=s.ural178,rec=new FlightRecording();
  const {scenery}=airportOf(frame);
  setLever(s,.75);commandUral(s,'rotate');rec.observe(s);
  for(let i=0;i<16000&&!s.result;i++){
@@ -243,7 +250,7 @@ test('Moskva sweep splits a bank crossing and excludes drainage, hard entry and 
  const {scenery}=airportOf(frame),layout=scenery.landing;
  const z=-6700,level=scenery.heightAt(2140,z),force={x:0,y:0,z:0};
  function approach(x,sink=2){
-  const s=createFlight(null,frame);
+  const s=runwayStart();
   s.ural178.strikeAt=1;
   return Object.assign(s,{x,z,y:level+3.2,time:100,airborne:true,gear:false,gearPosition:0,
    yaw:0,roll:0,pitch:.15,velocity:{x:0,y:-sink,z:-70}});

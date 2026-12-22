@@ -6,7 +6,7 @@ import {GROUND_LAYERS as G,surfaceDepth} from '../../airports/ground-layers.js';
 
 const paths=lines=>lines.map(([x,s,u,v,width])=>({points:[{x,z:-s},{x:u,z:-v}],width}));
 export function airfield(scene,airport,asphalt){
- const {data,scenery:{heightAt},runway:{length,width}}=airport;
+ const {data,scenery:{heightAt,departurePavement},runway:{length,width}}=airport;
  const edge=width/2;
  const strip=[{x:-edge,z:0},{x:-edge,z:-length},{x:edge,z:-length},{x:edge,z:0}];
  function surface(name,ways,color,rank,offset,reservations=[],map=null){
@@ -75,6 +75,8 @@ export function airfield(scene,airport,asphalt){
   for(const x of [88,89])yellow.push([x,s-13,x,s+13,.38]);
  }
  yellow.push([230,220,230,3330,.35],[230,210,690,210,.35],[270,-140,270,360,.35]);
+ // Stand 3 lead and apron connection to the runway 12 holding point.
+ if(departurePavement)yellow.push([300,257,300,285,.35],[295,257,305,257,.48],[230,220,270,220,.35]);
  for(const x of [215,245]){
   let start=246;
   for(const s of data.exits.slice(1,-1)){

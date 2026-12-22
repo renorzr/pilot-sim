@@ -120,9 +120,7 @@
  .route-flight-actions{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(70px,1fr) minmax(154px,2fr)}
  .level-select .level-grid{grid-template-columns:1fr}
 }
-.stage .ural-panel {color:#e2edf5;font-size:clamp(11px,.86cqw,16px);line-height:1.55;max-height:48%;background:#101f2eed}
-.ural-panel p {color:#ffd684;margin:.3em 0}
-.ural-actions {display:grid;grid-template-columns:1fr 1fr;gap:.32em;margin-top:.45em}
+.ural-actions {font-size:clamp(11px,.86cqw,16px);display:grid;grid-template-columns:1fr 1fr;gap:.32em;margin-top:.45em}
 .ural-actions button {background:#244561;border:1px solid #527490;border-radius:.38em;color:white;font:inherit;padding:.35em .1em}
 .ural-actions button[aria-pressed=true] {color:#72edd0;border-color:currentColor}
 .ural-seek {position:absolute;bottom:110%;left:10%;width:80%;accent-color:#5be3ca;pointer-events:auto}

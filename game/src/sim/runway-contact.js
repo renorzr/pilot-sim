@@ -4,7 +4,7 @@ import {gearSteering} from '../aircraft/contact-anchors.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
 import {airportOf} from '../airports/registry.js';
 import {surfaceHeight,waterAt} from '../terrain/heightfield.js';
-import {runwaySurfaceAt,runwayMayIntersect} from '../terrain/runway-surface.js';
+import {runwayStrips,runwaySurfaceAt,runwayMayIntersect} from '../terrain/runway-surface.js';
 import {bodyPoint,bodyTransform,normalJacobian,interpolatePose} from './body-transform.js';
 import {G,clamp,massOf} from './constants.js';
 
@@ -12,7 +12,11 @@ export function bodyProbes(s){const d=aircraftDefinition(s),variant=s.aircraft?.
 
 export function bearingSurface(x,z,s){
  const runway=runwaySurfaceAt(x,z,s,true);if(runway)return runway;
- const a=airportOf(s);if(a.event||a.oceanic)return null;
+ const a=airportOf(s);
+ if(s.ural178&&s.ground&&!s.ground.takeoffCleared&&a.scenery.departurePavement?.(x,z)){
+  return {type:'ground',id:'apron',height:a.scenery.heightAt(x,z),normal:runwayStrips(s)[0].normal};
+ }
+ if(a.event||a.oceanic)return null;
  const height=surfaceHeight(x,z,s);if(waterAt(x,z,s,height))return null;
  return{type:'ground',id:'ground',height,normal:{x:0,y:1,z:0}};
 }
@@ -51,6 +55,7 @@ export function usesGroundAttitude(s){
  const floor=surfaceHeight(s.x,s.z,s);if(s.airborne&&s.y-floor>radius)return false;
  const transform=bodyTransform(s);
  if(a.event){
+  if(s.ural178&&s.ground&&!s.ground.takeoffCleared)return true;
   if(!runwayMayIntersect(s,s,s,radius))return false;
   for(const p of bodyProbes(s)){const q=bodyPoint(s,p,transform),r=runwaySurfaceAt(q.x,q.z,s,true);if(r&&q.y-r.height<2)return true;}
   for(const g of spec.groups)for(const p of g.axles){const q=wheelGeometry(s,g,p),r=runwaySurfaceAt(q.x,q.z,s,true);if(r&&q.y-r.height<2)return true;}

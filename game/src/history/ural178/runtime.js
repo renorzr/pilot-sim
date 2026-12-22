@@ -17,12 +17,13 @@ export function initUral(s,options={}){
  if(!layout||layout.id!==s.airportLayout?.layoutId)throw Error('UUBW layout mismatch');
  s.mission.layoutId=layout.id;
  s.ural178={id:URAL,revision:1,mode:options.mode==='challenge'?'challenge':'guided',
-  stage:'takeoff',track:[],seed:178,assist:false,alternate:false};
+  stage:layout.id==='uubw/2019-v3'?'ground':'takeoff',track:[],seed:178,assist:false,alternate:false};
  s.weather.ambientTurbulence=0;
  s.flightDirector=false;
  s.systems.autoThrustAvailable=false;
  s.checkpointLabel='12 · 起飞';
- assignHistoricalCast(s.radio);
+ assignHistoricalCast(s.radio,{towerVoice:'e'});
+ s.radio.towerVoices[s.airportId]=s.radio.towerVoice;
 }
 function say(s,event){
  const r=s.radio,clip='us1549-'+event+'-0',line=historicalClip(clip,r.language);
@@ -34,7 +35,7 @@ export function commandUral(s,command){
  const u=s.ural178;
  if(s.result||s.landed||s.water)return;
  if(command==='river'&&!airportOf(s).scenery.riverAt)return;
- if(command==='rotate'&&!u.strikeAt)u.assist=true;
+ if(command==='rotate'&&u.stage==='takeoff')u.assist=true;
  if(u.strikeAt&&['corn','straight','river'].includes(command)){
   u.assist=true;u.choice=command;
   if(command!=='corn')u.alternate=true;
@@ -85,7 +86,9 @@ export function afterUral(s,checkpoint){
  const u=s.ural178,h=height(s),f=s.offField;
  if(s.result?.scores||u.stopAt!=null)return;
  if(s.water)return assessRiver(s);
- if(!u.strikeAt&&s.airborne&&h>=1){
+ const cleared=s.ground?s.ground.takeoffCleared&&s.ground.lineupComplete:s.mission.layoutId!=='uubw/2019-v3';
+ if(!u.strikeAt&&cleared&&s.runwayId==='12'&&s.z<0&&s.z>-4600&&Math.abs(s.x)<=35&&
+    s.airborne&&s.runwayContact?.flightEstablished&&h>=1){
   s.aerodynamics={inducedDrag:.064,cleanDrag:.033,liftMax:[1.45,2.12,2.22,2.33,2.5]};
   u.strikeZ=s.z;u.strikeAt=s.time;u.stage='strike';s.phase='climb';
   s.mission.triggered=true;s.mission.triggerTime=s.time;s.mission.events.push({type:'birds',time:s.time});
@@ -116,7 +119,7 @@ export function afterUral(s,checkpoint){
   }else settleUral(s,true,'evacuated');
  }else if(s.result)settleUral(s,false,f?.outcome??s.result.reason??'runway');
  else if((!u.strikeAt&&(-s.z>=4600||Math.abs(s.x)>35))||(s.runwayContact?.touchdown&&u.strikeAt))settleUral(s,false,'runway');
- else if(-s.z>14000||Math.abs(s.x)>9000||s.time>300)settleUral(s,false,'outside');
+ else if(-s.z>14000||Math.abs(s.x)>9000||s.time-(u.readyAt??0)>300)settleUral(s,false,'outside');
 }
 
 // Only a fire keeps the simulation running at rest. Preserve the original

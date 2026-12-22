@@ -65,7 +65,7 @@ export function LevelResult({state:s,onRetry,onRestart,onNext,onMenu,onClose,onP
  return <section className={`flight-card result-card level-result ${s.result.success?'success':''}`} role="dialog" aria-modal="false" aria-labelledby="result-title">
   <button className="icon-button close-result" onClick={onClose} aria-label="收起结算窗口"><X/></button>
   <p className="eyebrow"><GameIcon/>{cleared?<CheckCircle weight="fill"/>:<ArrowCounterClockwise/>}{cleared?`关卡 ${level.order} 已完成`:s.mission.practice?'阶段练习 · 不计整关成绩':'复盘与练习'}</p>
-  {aircraftSelectionAvailable(level)&&<p className="result-aircraft">{s.aircraft.model.toUpperCase()}</p>}<h1 id="result-title">{s.result.title}{s.result.success&&!s.result.disposition&&<span className="score">{s.result.score}<small>分</small></span>}</h1>
+  {aircraftSelectionAvailable(level)&&<p className="result-aircraft">{s.airline?.flight&&s.airline.flight.number+" · "}{s.aircraft.model.toUpperCase()}</p>}<h1 id="result-title">{s.result.title}{s.result.success&&!s.result.disposition&&<span className="score">{s.result.score}<small>分</small></span>}</h1>
   {cleared&&<div className="result-stars" aria-label={`${starsFor(s.result.score)} 星`}>{[1,2,3].map(n=><Star key={n} weight={n<=starsFor(s.result.score)?'fill':'regular'}/>)}</div>}
   <p className="card-description">{s.result.detail}</p>
   {s.airline?.eventPlan?.events.filter(e=>e.firedAt!=null).sort((a,b)=>a.firedAt-b.firedAt).map(e=>

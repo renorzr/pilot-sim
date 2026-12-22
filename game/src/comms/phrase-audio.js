@@ -1,3 +1,4 @@
+import backup from './flight-backup.json' with {type:'json'};
 import {siteUrl} from '../urls.js';
 import {RADIO_PHRASES} from './phrases.js';
 
@@ -31,19 +32,47 @@ export class PhraseAudioCache{
  }
  ready(plan){const item=this.joined.get(plan.key);if(!item?.url)return null;item.used=++this.clock;this.hits++;return item.url;}
  protect(url){this.active=url;this.trim();}
- async part(id){
+ // FLAC shards are independent of the primary WAV URLs. Decode only on a
+ // persistent failure and reconstruct the entire take before starting playback.
+ async backupPart(expected){
+  const location=backup.index[expected.sha256.slice(0,24)];
+  if(!location)throw Error('No flight backup');
+  const [shard,offset]=location;
+  this.downloads++;
+  const response=await this.fetcher(siteUrl(backup.files[shard]));
+  if(!response.ok)throw Error('Flight backup unavailable');
+  const context=new OfflineAudioContext(1,1,24000);
+  const decoded=await context.decodeAudioData(await response.arrayBuffer());
+  const samples=decoded.getChannelData(0).subarray(offset,offset+expected.frames);
+  if(samples.length!==expected.frames)throw Error('Truncated flight backup');
+  const pcm=Int16Array.from(samples,v=>Math.round(v*32768));
+  return new Uint8Array(pcm.buffer);
+ }
+ async part(id,flight=false){
   let item=this.pcm.get(id);
   if(item){item.used=++this.clock;return item.promise;}
   const expected=this.phrases[id];if(!expected)throw Error('Unknown phrase');
   item={used:++this.clock,bytes:0};this.pcm.set(id,item);
-  item.promise=(async()=>{this.downloads++;const response=await this.fetcher(siteUrl(`${expected.file}?v=${expected.sha256.slice(0,16)}`));if(!response.ok)throw Error('Phrase download failed');const bytes=await response.arrayBuffer(),data=phrasePCM(bytes,expected);item.bytes=bytes.byteLength;this.trim();return data;})().catch(error=>{if(this.pcm.get(id)===item)this.pcm.delete(id);throw error;});return item.promise;
+  const download=async retry=>{
+   this.downloads++;
+   const url=siteUrl(`${expected.file}?v=${expected.sha256.slice(0,16)}`);
+   const response=await this.fetcher(url,retry?{cache:'reload'}:{});
+   if(!response.ok)throw Error('Phrase download failed');
+   const bytes=await response.arrayBuffer(),data=phrasePCM(bytes,expected);
+   item.bytes=bytes.byteLength;this.trim();return data;
+  };
+  const first=download(false);
+  item.promise=(flight?first.catch(()=>download(true)).catch(async()=>{
+   const data=await this.backupPart(expected);
+   item.bytes=data.byteLength;this.trim();return data;
+  }):first).catch(error=>{if(this.pcm.get(id)===item)this.pcm.delete(id);throw error;});return item.promise;
  }
  prepare(plan){
   if(this.closed||!plan?.parts.length)return Promise.resolve(null);
   const existing=this.joined.get(plan.key);
   if(existing){existing.used=++this.clock;if(!existing.failedAt||Date.now()-existing.failedAt<15000)return existing.promise;this.joined.delete(plan.key);}
   const item={used:++this.clock,bytes:0};this.joined.set(plan.key,item);
-  item.promise=Promise.all(plan.parts.map(id=>this.part(id))).then(parts=>{
+  item.promise=Promise.all(plan.parts.map(id=>this.part(id,plan.flight))).then(parts=>{
    if(this.closed)return null;
    const bytes=joinPhrasePCM(parts,plan.gapMs);item.url=this.makeURL(new Blob([bytes],{type:'audio/wav'}));item.bytes=bytes.byteLength;this.trim();return this.joined.get(plan.key)===item?item.url:null;
   }).catch(error=>{this.failures++;this.lastError=error.message;item.failedAt=Date.now();this.trim();return null;});return item.promise;

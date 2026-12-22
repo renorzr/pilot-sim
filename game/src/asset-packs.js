@@ -4,7 +4,7 @@ export default {
   "packs": [
     {
       "prefix": "assets/radio/runway-phrases/",
-      "path": "packs/radio/runway-phrases/85b05fd90d08c6f625c5f043fbc00996640c17662c57d6e116a4c3226b8532f1/"
+      "path": "packs/radio/runway-phrases/56b59e2f04949136884d074bb51386220a2a0090207afc9f5c1ff8bfa7c57005/"
     },
     {
       "prefix": "assets/cities/shuangliu/",

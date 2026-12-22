@@ -1,3 +1,4 @@
+import {bindFlightLine,startFlightLine,recordContact,localizeFlightLine} from './flight-radio.js';
 import {selectedRunway,localScripts,scripts} from './runway-radio.js';
 import routeSignals from './route-signals.json' with {type:'json'};
 import {cx780Clip,cx780ClipUrl} from '../history/cx780/media.js';
@@ -60,7 +61,7 @@ const clipDuration=radioClipDuration;
 export function setRadioLanguage(s,language){
  const r=s.radio;if(!r||!['en','zh'].includes(language)||r.language===language)return;
  r.language=language;
- if(r.active){r.active.started=s.time;r.active.until=s.time+clipDuration(r.active.clip,language,r.active.speakerVoice??radioVoiceFor(r,r.active.role));}
+ if(r.active){r.active.started=s.time;if(r.active.flight)return localizeFlightLine(r.active,language);r.active.until=s.time+clipDuration(r.active.clip,language,r.active.speakerVoice??radioVoiceFor(r,r.active.role));}
 }
 function enqueue(s,key,priority=0,ttl=60){
  const r=s.radio;if(!r||!dialogue(s,key).lines)return false;
@@ -70,7 +71,7 @@ function enqueue(s,key,priority=0,ttl=60){
  }
  const custom=dialogue(s,key);
  const lines=custom.lines.map(([role,text],i)=>({clip:custom.clips?.[i]??`${custom.prefix}${key}-${i}`,event:key,role,text,speakerVoice:radioVoiceFor(r,role),priority,emergency:emergencyLevels[key]||null,expires:s.time+ttl}));
- r.pending.push(...lines);r.pending.sort((a,b)=>(b.priority||0)-(a.priority||0));return true;
+ r.pending.push(...lines.map(line=>bindFlightLine(s,line)));r.pending.sort((a,b)=>(b.priority||0)-(a.priority||0));return true;
 }
 export function queueRadio(s,key,priority=false){
  const r=s.radio;if(!r||r.fired[key]||!dialogue(s,key).lines)return false;
@@ -101,11 +102,15 @@ export const isGatePreparation=(s,line)=>s.ground?.stage==='gate'&&line?.event==
 export function matchesRadioPlayback(radio,media){
  const line=radio?.active;
  return !!line&&!!media&&media.clip===line.clip&&media.started===line.started&&
-  (line.event!=='preparation'||(media.id===line.id&&media.language===radio.language));
+  (!line.flight&&line.event!=='preparation'||(media.id===line.id&&media.language===radio.language));
 }
 export function holdRadioForPlayback(s,media,step,now){
  const line=s.radio?.active;
- if(!line||(!isGatePreparation(s,line)&&!hasHistoricalRadio(s)))return;
+ if(!line||(!line.flight&&!isGatePreparation(s,line)&&!hasHistoricalRadio(s)))return;
+ if(line.flight&&matchesRadioPlayback(s.radio,media)&&media.elapsed>0&&!media.loading&&!media.failed){
+  recordContact(s.radio,line);
+  line.audioSource.onset??=Math.max(line.started,s.time-media.elapsed);
+ }
  if(!matchesRadioPlayback(s.radio,media)||media.bypass||media.ended||media.failed||
     !Number.isFinite(media.elapsed))return;
  // Cold decoding gets a separate start window from a stalled playing stream.
@@ -118,9 +123,14 @@ export function holdRadioForPlayback(s,media,step,now){
 }
 export function updateRadio(s){
  const r=s.radio;if(!r)return;
- if(r.active&&s.time>=r.active.until){r.history.push(r.active);if(r.history.length>12)r.history.shift();r.active=null;r.readyAt=s.time+.55;}
+ if(r.active&&s.time>=r.active.until){recordContact(r,r.active);r.history.push(r.active);if(r.history.length>12)r.history.shift();r.active=null;r.readyAt=s.time+.55;}
  r.pending=r.pending.filter(line=>!line.expires||line.expires>s.time);
- if(!r.active&&r.pending.length&&s.time>=r.readyAt){const line=r.pending.shift();r.active={...line,id:++r.sequence,started:s.time,until:s.time+clipDuration(line.clip,r.language,line.speakerVoice??radioVoiceFor(r,line.role))};}
+ if(!r.active&&r.pending.length&&s.time>=r.readyAt){
+  const line=r.pending.shift();
+  r.active={...line,id:++r.sequence,started:s.time};
+  if(line.flight)startFlightLine(r,r.active);
+  else r.active.until=s.time+clipDuration(line.clip,r.language,line.speakerVoice??radioVoiceFor(r,line.role));
+ }
 }
 export function calloutClip(text=''){
  const fixed={'Autopilot on':'ap-on','Autopilot off':'ap-off','Go around':'go-around','Positive climb':'positive','Wind shear, wind shear, wind shear':'wind-shear','Engine one failure':'engine-one','All engines failure':'all-engines','Minimum':'minimum','Landing checklist complete':'checklist','Terrain ahead':'terrain','Terrain, terrain, pull up':'pull-up','Stall, stall':'stall'};

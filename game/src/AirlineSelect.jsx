@@ -79,7 +79,7 @@ export function AirlineSelect({progress,selectedId,initialAircraftModel,onChoose
     <div className="map-source-caption"><span><i className="origin-dot"/>始发</span><span><i className="destination-dot"/>目的地</span><small>Natural Earth</small></div>
    </div>
    <div className="map-route-tray" aria-label="当前航线">
-    <button data-menu-focus className={`route-endpoint ${slot==='origin'?'active':''}`} data-route-slot="origin" aria-pressed={slot==='origin'} onClick={()=>setSlot('origin')}><small>始发机场</small><strong>{a.iata}</strong><span>{a.city}</span><em title={a.name}>{a.name}</em></button>
+    <button data-menu-focus className={`route-endpoint ${slot==='origin'?'active':''}`} data-route-slot="origin" aria-pressed={slot==='origin'} onClick={()=>setSlot('origin')}><small>始发机场{route&&<b> · {route.flight.number}</b>}</small><strong>{a.iata}</strong><span>{a.city}</span><em title={a.name}>{a.name}</em></button>
     <button data-menu-focus className="swap-airports" onClick={()=>{setPlanner(p=>({...p,origin:p.destination,destination:p.origin}));setSlot('origin');}} aria-label="交换起点与终点"><ArrowsLeftRight/></button>
     <button data-menu-focus className={`route-endpoint ${slot==='destination'?'active':''}`} data-route-slot="destination" aria-pressed={slot==='destination'} onClick={()=>setSlot('destination')}><small>目的机场</small><strong>{b.iata}</strong><span>{b.city}</span><em title={b.name}>{b.name}</em></button>
     <div className="route-summary"><b>{route?`${Math.round(routeDistance(a.id,b.id))} km`:'—'}</b><span>{route?.duration}</span><small>{!route?'该航线尚未开放':record?`本机最高 ${record.bestScore} 分`:'巡航阶段可跳过'}</small></div>

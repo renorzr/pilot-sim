@@ -3,10 +3,14 @@ from qa_sources import batch_path
 import os,sys,asyncio,concurrent.futures,hashlib,json,pathlib,subprocess,time,urllib.request,urllib.error,wave,threading,array,math
 import edge_tts
 from fish_credentials import load_fish_credential
-ROOT=pathlib.Path(__file__).resolve().parents[1];WORK=batch_path(os.environ.get('PILOT_RUNWAY_RADIO_WORK') or 'runway-radio/voice')
+ROOT=pathlib.Path(__file__).resolve().parents[1];flight='--flight' in sys.argv;WORK=ROOT/'game/qa/flight/voice' if flight else batch_path(os.environ.get('PILOT_RUNWAY_RADIO_WORK') or 'runway-radio/voice')
+WORK.mkdir(parents=True,exist_ok=True)
 OUT=ROOT/'public/assets/radio/runway-phrases/v1';OUT.mkdir(parents=True,exist_ok=True)
-plan=json.loads((pathlib.Path(os.environ.get('PILOT_RUNWAY_RADIO_PLAN',str(ROOT/'ops/assets/runway-radio/requests.json')))).read_text());cast=json.loads((ROOT/'game/src/comms/pilot-voices.json').read_text())['voices'];key=load_fish_credential(required=True);MODEL='s2.1-pro-free';retry_plain='--retry-plain'in sys.argv;repair='--repair-failed'in sys.argv or retry_plain;lock=threading.Lock();completed=0
+plan=json.loads((pathlib.Path(os.environ.get('PILOT_RUNWAY_RADIO_PLAN',str(ROOT/'ops/assets/runway-radio/requests.json')))).read_text());cast=json.loads((ROOT/'game/src/comms/pilot-voices.json').read_text())['voices'];key=load_fish_credential(required='--edge-only' not in sys.argv);MODEL='s2.1-pro-free';retry_plain='--retry-plain'in sys.argv;repair='--repair-failed'in sys.argv or retry_plain;lock=threading.Lock();completed=0
 edges={'xiaoxiao':{'voice':'zh-CN-XiaoxiaoNeural','rate':'+24%','pitch':'-12Hz'},'guy':{'voice':'en-US-GuyNeural','rate':'+24%','pitch':'-10Hz'},'aria':{'voice':'en-US-AriaNeural','rate':'+22%','pitch':'-6Hz'}}
+if flight:
+ for lang,roles in json.loads((ROOT/'game/src/failure/cast.json').read_text()).items():
+  edges['field-'+lang]={k:v for k,v in roles['field'].items() if k!='id'}
 def digest(x):return hashlib.sha256(x).hexdigest()
 signals=json.loads((ROOT/'ops/assets/pilot-voices/manifest.json').read_text())
 def declaration(actor,signal):
@@ -84,7 +88,13 @@ def generate(item):
   if completed%20==0:print('Generated',completed,'/',len(plan['requests']),flush=True)
  return(item['id'],data)
 jobs=plan['requests']
-if '--cloudline' in sys.argv:
+if flight and not repair:
+ previous=ROOT/'game/src/comms/flight-voices.json'
+ if previous.exists():
+  recorded=json.loads(previous.read_text())['phrases']
+  jobs=[job for job in jobs if job['id'] not in recorded]
+if '--edge-only' in sys.argv:jobs=[item for item in jobs if item['actor'] in edges]
+if flight or '--cloudline' in sys.argv:
  def record(item):
   try:generate(item)
   except Exception as e:print('Failed',item['id'],type(e).__name__,str(e) if isinstance(e,RuntimeError) else '',flush=True);return False

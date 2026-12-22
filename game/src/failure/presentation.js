@@ -1,3 +1,4 @@
+import {flightMix} from './flight-mix.js';
 import sichuanFailure from '../history/sichuan/failure-assets.json'with{type:'json'};
 import assets from './voice-assets.json' with {type:'json'};
 import {siteUrl} from '../urls.js';
@@ -27,17 +28,17 @@ export function failureMixKey(s,{repeat=0,seed=0}={}){
 }
 export function createFailurePrelude(s,{repeat=0,seed=0}={}){
  const key=failureMixKey(s,{repeat,seed});if(!key)return null;
- const language=s.radio?.language||'zh',asset=s.sichuan?sichuanFailure[language]:assets.mixes?.[language]?.[key];
+ const language=s.radio?.language||'zh',flight=s.airline?.flight,asset=s.sichuan?sichuanFailure[language]:flightMix(assets.mixes?.[language]?.[key],flight,language);
  // Invalid/unavailable cast data must never substitute a different speaker.
  if(!asset)return null;
- return{id:`${seed}:${s.levelId}:${s.time}:${repeat}`,key,family:s.sichuan?'sichuan':null,kind:asset.kind,language,towerVoice:failureCast(s).towerVoice,asset,src:siteUrl(asset.path)+'?v='+asset.sha256.slice(0,16),active:true,paused:false,started:false,elapsed:0,preparing:0,revealElapsed:0,opacity:1,waiting:false,skipped:false,languageChanges:0};
+ return{id:`${seed}:${s.levelId}:${s.time}:${repeat}`,key,flight,family:s.sichuan?'sichuan':null,kind:asset.kind,language,towerVoice:failureCast(s).towerVoice,asset,src:asset.dynamic?null:siteUrl(asset.path)+'?v='+asset.sha256.slice(0,16),active:true,paused:false,started:false,elapsed:0,preparing:0,revealElapsed:0,opacity:1,waiting:false,skipped:false,languageChanges:0};
 }
 export function advanceFailurePrelude(p,dt,{visible=true,replayReady=false,media={}}={}){
  if(!p?.active||p.paused||!visible)return;
  const step=clamp(Number.isFinite(dt)?dt:0,0,.5);
  if(!p.started){
   p.preparing+=step;
-  if(!media.ready&&!media.bypass&&p.preparing<2)return;
+  if(!media.ready&&!media.bypass&&p.preparing<(p.asset.dynamic?8:2))return;
   p.started=true;
  }
  if(media.ended)p.elapsed=p.asset.duration;
@@ -57,9 +58,9 @@ export function switchFailureLanguage(p,language,media={}){
  if(Number.isFinite(media.elapsed))p.elapsed=Math.max(p.elapsed,Math.min(p.asset.duration,media.elapsed));
  const current=p.asset.events.filter(e=>p.elapsed>=e.at&&p.elapsed<e.at+e.duration&&e.role!=='background').sort((a,b)=>transmissionRank(b)-transmissionRank(a))[0];
  const parts=p.key.split('.');if(p.kind!=='procedural')parts[2]=language==='en'?'aria':p.towerVoice;
- const key=parts.join('.'),asset=p.family==='sichuan'?sichuanFailure[language]:assets.mixes?.[language]?.[key];if(!asset)return false;
+ const key=parts.join('.'),asset=p.family==='sichuan'?sichuanFailure[language]:flightMix(assets.mixes?.[language]?.[key],p.flight,language);if(!asset)return false;
  const next=current&&asset.events.find(e=>e.id===current.id),elapsed=next?next.at:Math.min(asset.duration,p.elapsed/p.asset.duration*asset.duration);
- Object.assign(p,{key,language,asset,src:siteUrl(asset.path)+'?v='+asset.sha256.slice(0,16),elapsed,started:false,preparing:0,waiting:false,mediaStall:0,lastMediaElapsed:null,mediaBypass:false});p.id+=':'+language+':'+(++p.languageChanges);return true;
+ Object.assign(p,{key,language,asset,src:asset.dynamic?null:siteUrl(asset.path)+'?v='+asset.sha256.slice(0,16),elapsed,started:false,preparing:0,waiting:false,mediaStall:0,lastMediaElapsed:null,mediaBypass:false});p.id+=':'+language+':'+(++p.languageChanges);return true;
 }
 export function failureStatus(p){
  if(!p)return null;

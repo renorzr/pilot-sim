@@ -24,6 +24,7 @@ const numeric=[
  'touchdown.time','touchdown.descent','touchdown.offset','touchdown.z','touchdown.speed','cabin.noseAt',
  'recordedInput.pitch','recordedInput.steer','recordedInput.throttle','recordedInput.rudder',
 ];
+const leftHealth=numeric.indexOf("engines.0.health");
 const booleans=['airborne','landed','gear','autoPilot','autoThrust','flightDirector','reverse','spoilersDeployed','spoilersArmed','brake','controls.rudderAssist','recordedInput.brake','recordedInput.precision','impact','goAround','noseWheelDown','autoThrustActive','systems.autoThrustAvailable','systems.apAvailable','systems.fdAvailable','systems.ils.localizer','systems.ils.glideSlope','systems.flapsJammed','systems.thrustLocked','systems.emergencyPower'];
 const strings=['mode','phase','ground.stage','engines.0.status','engines.1.status','speedMode','autoBrake'];
 // Optional event-only channel leaves the established packed trajectory layout
@@ -65,7 +66,7 @@ function baseState(s){return{operationsSeed:s.operationsSeed??0,timeOfDay:s.time
 function signals(s){return{
  bus:s.systems?.power?.source,power:powerSignal(s),alternateGear:s.systems?.alternateGear,eventRevision:s.airline?.eventPlan?.revision,approach:s.weather?.approach,startedAt:s.weather?.approach?.startedAt,
  approaches:s.approachAttempts?.length,landings:s.landingAttempts?.length,penalty:s.taxiAssessment?.penalty,
- discontinuity:s.sichuan?.discontinuity||0,aircraftKey:aircraftIdentity(s.aircraft),engineCount:s.engines?.length??0,time:s.time,x:s.x,y:s.y,z:s.z,airportId:s.airportId,airborne:s.airborne,landed:s.landed,goAround:s.goAround,roll:s.roll,phase:s.phase,water:s.water?.phase,faults:s.mission?.events?.length||0,turn:s.airline?.navigation?.index,gates:s.gates?.length||0,impact:!!s.impact,radio:radioIdentity(s),emergency:s.radio?.emergency?.event,alerts:s.alerts?.revision,envelope:s.flightEnvelope?.revision,engineCauses:engineCauses(s),qf32Triggered:!!s.qf32?.triggered,cx780Stage:s.cx780?.stage,callout:s.calloutSequence||0,issuedAt:s.atc?.issuedAt};}
+ discontinuity:s.sichuan?.discontinuity||0,aircraftKey:aircraftIdentity(s.aircraft),engineCount:s.engines?.length??0,time:s.time,x:s.x,y:s.y,z:s.z,airportId:s.airportId,airborne:s.airborne,landed:s.landed,goAround:s.goAround,roll:s.roll,phase:s.phase,water:s.water?.phase,faults:s.mission?.events?.length||0,turn:s.airline?.navigation?.index,gates:s.gates?.length||0,impact:!!s.impact,radio:radioIdentity(s),emergency:s.radio?.emergency?.event,alerts:s.alerts?.revision,envelope:s.flightEnvelope?.revision,engineCauses:engineCauses(s),qf32Triggered:!!s.qf32?.triggered,uralStage:s.ural178?.stage,cx780Stage:s.cx780?.stage,callout:s.calloutSequence||0,issuedAt:s.atc?.issuedAt};}
 const radioIdentity=s=>[s.radio?.active?.id,s.radio?.active?.clip,s.radio?.active?.started,JSON.stringify(s.radio?.active?.audioSource||null),s.radio?.language,s.radio?.pilotVoice,s.radio?.copilotVoice,s.radio?.towerVoice,JSON.stringify(s.radio?.towerVoices||{})].join('|');
 const engineCauses=s=>(s.engines||[]).map(e=>e.damageCause||'').join('|');
 function preceding(events,time){let lo=0,hi=events.length;while(lo<hi){const mid=(lo+hi)>>>1;if(events[mid].time<=time)lo=mid+1;else hi=mid;}return events[lo-1];}
@@ -115,6 +116,14 @@ export class FlightRecording{
    chunk.taca??=[];
    chunk.taca[row]=structuredClone({taca110:s.taca110,water:s.water,result:s.result,
     gust:s.weather.gust,warning:s.warning});
+  }
+  if(s.ural178){
+   const {track,...state}=s.ural178;
+   seg.trail??=[];
+   while(seg.trail.length<track.length)seg.trail.push({...track[seg.trail.length]});
+   chunk.ural??=[];
+   chunk.ural[row]={...state,count:track.length};
+   if(s.result)seg.offFieldResult={time:s.time,result:structuredClone(s.result)};
   }
   if(s.offField){
    seg.offFieldVersion=1;
@@ -194,6 +203,7 @@ export class FlightRecording{
    // Acknowledgement or a diversion may revise the plan again while paused.
    if(routeChanged&&p.time<s.time)for(const e of plan.events)if(e.firedAt===s.time)this.event('fault',s,e.id);
    if(Math.abs(s.roll)>.14&&Math.abs(p.roll)<=.14&&s.airborne&&s.time-(this.lastTurn??-100)>20){events.push('turn');this.lastTurn=s.time;}
+   if(s.ural178&&!s.result&&s.ural178.stage!==p.uralStage)events.push(s.ural178.stage==='stopped'?'parked':s.ural178.stage);
    if(s.cx780?.stage!==p.cx780Stage){
     if(s.cx780?.stage==='stopped')events.push('parked');
     if(s.cx780?.stage==='evacuation')events.push('evacuation');
@@ -217,7 +227,7 @@ export class FlightRecording{
   precise.forEach((k,i)=>{s[k]=mix(at(a,i),at(b,i),u,false);});
   // Do not blend a step loss of thrust into the preceding healthy samples.
   const change=seg.base.airline&&preceding(seg.audio?.routeEvents||[],at(b,0));
-  const step=change&&change.time>at(a,0)&&change.data.plan.events.some(e=>e.firedAt===change.time);
+  const step=seg.trail&&value(a,leftHealth)!==value(b,leftHealth)||change&&change.time>at(a,0)&&change.data.plan.events.some(e=>e.firedAt===change.time);
   const changed=seg.powerChannelVersion===1&&readPower(seg,CHUNK,s,a,b,u,this.dictionary);
   paths.forEach((k,i)=>{
    let v=value(a,i);
@@ -260,6 +270,11 @@ export class FlightRecording{
    const {gust,...state}=structuredClone(seg.chunks[Math.floor(a/CHUNK)].taca[a%CHUNK]);
    Object.assign(s,state);
    s.weather.gust=gust;
+  }
+  if(seg.trail){
+   const {count,...state}=seg.chunks[Math.floor(a/CHUNK)].ural[a%CHUNK];
+   s.ural178={...state,track:structuredClone(seg.trail.slice(0,count))};
+   if(seg.offFieldResult?.time<=time)s.result=structuredClone(seg.offFieldResult.result);
   }
   if(seg.offFieldVersion===1){
    const state=seg.chunks[Math.floor(a/CHUNK)].offField?.[a%CHUNK];

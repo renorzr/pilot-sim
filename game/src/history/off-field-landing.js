@@ -27,7 +27,10 @@ function constraints(s,strip,end,spec,m,h,c){
  function probe(id,a,b,j,group){
   const hit=sweepStrip(strip,a,b);
   if(!hit)return;
-  const n=hit.normal;
+  // A sliding fuselage cuts the loose ditch lip. Limit the reaction
+  // gradient after contact, without changing the first intersection.
+  const n=strip.slideNormal&&s.offField?.bodySlide&&!group?
+   strip.slideNormal(hit.normal,a):hit.normal;
   // Pitch about world yaw-right, roll about the pitched longitudinal axis.
   const x=a.x-s.x,y=a.y-s.y,z=a.z-s.z;
   const pitch=j.pitch*n.y+y*(n.z*Math.cos(s.yaw)-n.x*Math.sin(s.yaw));
@@ -108,6 +111,7 @@ function hazard(s,end,layout,contact){
  }
  if(contact){
   const span=interval(strip,s,end),exit=span?.exit??0;
+  if(layout.river?.(s.x,s.z))return {fraction:0,outcome:"excursion",hazard:"river"};
   for(const zone of layout.hazards??[]){
    const crossing=interval(zone,s,end);
    if(crossing&&(!hit||crossing.enter<hit.fraction))
@@ -163,7 +167,10 @@ export function integrateOffField(s,force,dt,layout){
    terminal(hit,time+h*hit.fraction);
    break;
   }
-  solve(s,rows,groups,spec,m,h,c,material);
+  const ground=rows.length&&strip.sample?.(rows[0].point.x,rows[0].point.z);
+  if(ground&&!state.touchdown){state.surface=ground.material;state.strip=ground.id;}
+  const soil=ground?.material===strip.material?material:materials[ground?.material]??material;
+  solve(s,rows,groups,spec,m,h,c,soil);
   const loaded=rows.filter(r=>r.impulse>m*G*h*.001);
   const first=loaded[0],supported=c.supported||c.bodySupported;
   state.supported=supported;
@@ -182,14 +189,16 @@ export function integrateOffField(s,force,dt,layout){
    }
    s.landed=true;s.airborne=false;
    const impact=Math.max(...loaded.map(r=>Math.max(0,-r.normalSpeed-(r.group?2:1.4))));
+   if(strip.slideNormal&&c.bodySupported)state.bodySlide=true;
    const bank=Math.max(0,Math.abs(s.roll)-.09),pitch=Math.max(0,Math.abs(s.pitch-.05)-.12);
-   if(!state.inContact)state.damage+=bank*3+pitch*3+Math.max(0,incoming-76)*.025;
+   if(!state.inContact&&!(strip.slideNormal&&state.charged))state.damage+=bank*3+pitch*3+Math.max(0,incoming-76)*.025;
+   if(strip.slideNormal)state.charged=true;
    // A strut can take several ticks to arrest one impact. Charge only
    // the increase in peak energy until that contact unloads.
    const energy=(impact/4)**2,previous=state.peakEnergy||0;
    state.peakEnergy=Math.max(previous,energy);
    state.damage=clamp(state.damage+Math.max(0,energy-previous)+
-    material.wear*h*incoming*Math.min(1,(c.bodySupportN+.12*c.supportN)/(m*G)),0,1);
+    soil.wear*h*incoming*Math.min(1,(c.bodySupportN+.12*c.supportN)/(m*G)),0,1);
    c.damage=state.damage;
    if(state.damage>=1){
     Object.assign(s,interpolatePose(s,free,fraction));

@@ -1,3 +1,4 @@
+import {landingLayout} from './landing.js';
 import {recordedEventAirport} from '../../airports/registry.js';
 import {buildWorld} from './world.js';
 
@@ -62,6 +63,7 @@ export function installUral178(data,record){
  const scenery={heightAt,surfaceAt,waterAt,stations,solids,runwaySlope:slope,buildWorld,
   staticObstacles:'recordedSolids',eventContacts:true,logarithmicDepthBuffer:true,shadows:true,
   lighting:{sun:2.9,ambient:2.1,environment:.35}};
+ scenery.landing=landingLayout(data,scenery,record);
  return recordedEventAirport({...data,manifestHash:record.sha256,semanticHash:record.sha256},{
   name:'茹科夫斯基 · 2019',english:'ZHUKOVSKY · 2019',shortName:'茹科夫斯基',scenery,
   terrainConfig:{width:28000,depth:36000,columns:280,rows:360,waterLevel:-10000}

@@ -123,10 +123,10 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
     return mesh;
   }
 
-  let runwayMat,oceanWorld,updateAirportLights;
+  let runwayMat,oceanWorld,updateAirportLights,updateEvent;
   const papi=[];
   if(airport.offField){oceanWorld=buildMichoud(scene,camera,grass);runwayMat=oceanWorld.runwayMat;cityTerrain=oceanWorld.terrain;}else if(airport.oceanic){oceanWorld=buildAf447World({scene});runwayMat=oceanWorld.runwayMat;cityTerrain=oceanWorld.terrain;}else if(realAirport){
-    const built=airport.event?(scenery.buildWorld??buildHistoricalWorld)({scene,airport,grass}):buildRealAirportWorld({scene,surfaceColor,asphalt,grass,mat,airport,textureLoader:new THREE.TextureLoader(loading),terrainSun:environment.sun,departurePlan:departureOf(airport.id)});updateAirportLights=built.updateAirportLights;runwayMat=built.runwayMat;exitSigns=built.exitSigns||[];cityTerrain=built.terrain;regionalWater=built.water;cityTerrain.receiveShadow=scenery.shadows;papi.push(...built.papi);
+    const built=airport.event?(scenery.buildWorld??buildHistoricalWorld)({scene,airport,grass}):buildRealAirportWorld({scene,surfaceColor,asphalt,grass,mat,airport,textureLoader:new THREE.TextureLoader(loading),terrainSun:environment.sun,departurePlan:departureOf(airport.id)});updateEvent=built.updateEvent;updateAirportLights=built.updateAirportLights;runwayMat=built.runwayMat;exitSigns=built.exitSigns||[];cityTerrain=built.terrain;regionalWater=built.water;cityTerrain.receiveShadow=scenery.shadows;papi.push(...built.papi);
   }else{
 
   // One small coastal airport, with a smooth continuous terrain mesh. The flat
@@ -285,7 +285,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
     if(o.geometry)sourceGeometries.add(o.geometry);
     // City imagery retains this terrain reference, and the detail child shares
     // its shader/update hook. Keep that hierarchy intact rather than merging it.
-    if(!o.isMesh||o.isInstancedMesh||Array.isArray(o.material)||papi.includes(o)||o===cityTerrain||o.parent===cityTerrain)return;
+    if(!o.isMesh||o.userData.eventAnimated||o.isInstancedMesh||Array.isArray(o.material)||papi.includes(o)||o===cityTerrain||o.parent===cityTerrain)return;
     if(!batches.has(o.material))batches.set(o.material,[]);
     batches.get(o.material).push(o);
   });
@@ -403,6 +403,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
       papi.forEach((p,i)=>p.material.color.set(i<reds?'#ff5544':'#fff5ce'));
       bridge?.setNight?.(night);
       updateAirportLights?.(atmosphere);
+      updateEvent?.(s,camera,renderer,aircraft?.group.visible);
       const offset=enrouteGround?.update(s,camera,translation);
       if(offset){
         airportRoot.visible=offset.home;

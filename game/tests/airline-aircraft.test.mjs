@@ -35,6 +35,10 @@ test('all airport practices and flights select only a supported registered aircr
    }else if(level.id==='history-taca110'){
     const {aircraft}=create();
     assert.equal(aircraftIdentity(aircraft),'737-300:1:1:classic:taca-n75356:1:737-300-uv1');
+   }else if(level.id==='history-ural178'){
+    const {aircraft}=create();
+    assert.equal(aircraft.model,'a321-211');
+    assert.equal(aircraft.livery,'ural-vq-boz-2019');
    }else assert.throws(create);
   }
  }

@@ -1,0 +1,41 @@
+import {interval} from '../off-field-surface.js';
+
+// Preserve chart heights at both ditch lips and road shoulders, even on
+// steps spanning a complete feature. Only the large river is a water hazard.
+export function landingLayout(data,scenery,record){
+ const {heightAt,surfaceAt,stations}=scenery;
+ const bounds={minX:-14000,maxX:14000,minZ:-18000,maxZ:14000};
+ const [l,r,start,end]=data.field.bounds;
+ const breaks=[l,l+10,r-10,r,-3600,-3500,3500,3600];
+ function sample(x,z){
+  const height=heightAt(x,z),dx=(heightAt(x+.01,z)-heightAt(x-.01,z))*50,dz=(heightAt(x,z+.01)-heightAt(x,z-.01))*50;
+  const n=Math.hypot(dx,1,dz),id=surfaceAt(x,z);
+  return {id,height,normal:{x:-dx/n,y:1/n,z:-dz/n},material:id==='corn'?'farmland':'grass'};
+ }
+ function sweep(a,b){
+  const dx=b.x-a.x,dz=b.z-a.z,dy=b.y-a.y;
+  const gap=a.y-heightAt(a.x,a.z);
+  if(gap>4+Math.abs(dy))return null;
+  const cuts=[1];
+  for(const s of stations)if((a.z+s)*(b.z+s)<0)cuts.push((-s-a.z)/dz);
+  for(const x of breaks)if((a.x-x)*(b.x-x)<0)cuts.push((x-a.x)/dx);
+  let t=0,g=gap;
+  for(const u of cuts.sort((a,b)=>a-b)){
+   const h=a.y+dy*u-heightAt(a.x+dx*u,a.z+dz*u);
+   if(g<=0||h<=0){
+    const fraction=g<=0?t:t+(u-t)*g/(g-h);
+    const {normal}=sample(a.x+dx*fraction,a.z+dz*fraction);
+    return {fraction,normal,gap:gap*normal.y};
+   }
+   t=u;g=h;
+  }
+  return null;
+ }
+ return {id:record.layoutId,levelId:record.levelId,airportId:record.id,
+  strip:{...bounds,slideNormal(n,a){
+   if(Math.abs(-a.z-data.field.ditchStation)>7||n.y>.9999)return n;
+   const scale=.012/Math.hypot(n.x,n.z);
+   return {x:n.x*scale,y:Math.sqrt(1-.012**2),z:n.z*scale};
+  },coefficients:{rolling:.095,brake:.23,grip:.3,slide:.92,wear:.00035},id:'plain',material:'farmland',ceiling:0,sample,sweep,interval:(a,b)=>interval(bounds,a,b)},
+  river:(x,z)=>surfaceAt(x,z)==='water'&&!(x>=l&&x<=r&&-z>=start&&-z<=end)};
+}

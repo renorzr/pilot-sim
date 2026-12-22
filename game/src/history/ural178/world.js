@@ -1,3 +1,4 @@
+import {cropTrail,eventEffects} from './effects.js';
 import * as T from 'three';
 import {surfaceDepth,GROUND_LAYERS} from '../../airports/ground-layers.js';
 
@@ -155,6 +156,7 @@ function foliage(){
 function corn(scene,{data:{field:f},scenery:{heightAt}}){
  const [l,r,start,end]=f.bounds,h=f.cropHeight,half=f.ditchWidth/2;
  const rows=batch(scene,'maize rows',heightAt,0,{map:foliage(),alphaTest:.38});
+ const margins=batch(scene,'maize edges',heightAt,0,{map:foliage(),alphaTest:.38});
  const tops=batch(scene,'maize canopy',heightAt,0,{map:grain()});
  for(const [a,b] of [[start,f.ditchStation-half-2],[f.ditchStation+half,end]]){
   for(let x=l;x<r;x+=2){
@@ -166,9 +168,31 @@ function corn(scene,{data:{field:f},scenery:{heightAt}}){
    }
    rows.quad([[x,a,0,0,0],[x,b,0,(b-a)/7,0],[x,b,h,(b-a)/7,1],[x,a,h,0,1]],0x88a33b);
   }
-  for(const s of [a,b])rows.quad([[l,s,0,0,0],[r,s,0,(r-l)/7,0],[r,s,h,(r-l)/7,1],[l,s,h,0,1]],0x88a33b);
+  for(const s of [a,b])margins.quad([[l,s,0,0,0],[r,s,0,(r-l)/7,0],[r,s,h,(r-l)/7,1],[l,s,h,0,1]],0x88a33b);
  }
- tops.finish();rows.finish();
+ const detail=rows.finish(),trail=cropTrail(scene,[tops.finish(),detail,margins.finish()],f,heightAt);
+ // Beyond the near rows only the canopy and field edges are visible.
+ // Each ditch side has the same number of rows in the index buffer.
+ const count=(r-l)/2;
+ const indices=detail.geometry.index;
+ const original=indices.array.slice();
+ let column;
+ return (track,camera)=>{
+  trail(track);
+  if(!camera)return;
+  const i=Math.floor((camera.position.x-l)/32)*16;
+  if(column===i)return;
+  column=i;
+  const first=Math.max(0,i-64),last=Math.min(count,i+80);
+  const size=Math.max(0,last-first)*6;
+  detail.geometry.setDrawRange(0,size*2);
+  if(!size)return;
+  for(const half of [0,1]){
+   const from=(half*count+first)*6;
+   indices.array.set(original.subarray(from,from+size),half*size);
+  }
+  indices.needsUpdate=true;
+ };
 }
 function structures(scene,{solids}){
  const boxes=[],crowns=[];
@@ -186,7 +210,7 @@ function structures(scene,{solids}){
     add(boxes,width+.03,depth+.03,y,1.4,mast?0xeee4cf:0x405762);
   }
  }
- for(const [items,geo,name] of [[boxes,new T.BoxGeometry(),'structures'],[crowns,new T.SphereGeometry(.5,8,6),'crowns']]){
+ for(const [items,geo,name] of [[boxes,new T.BoxGeometry(),'structures'],[crowns,new T.SphereGeometry(.5,4,4),'crowns']]){
   const mesh=new T.InstancedMesh(geo,new T.MeshStandardMaterial({roughness:1,flatShading:true}),items.length);
   const matrix=new T.Matrix4(),color=new T.Color();
   mesh.name=name;mesh.castShadow=mesh.receiveShadow=true;
@@ -199,6 +223,19 @@ function structures(scene,{solids}){
 }
 export function buildWorld({scene,airport}){
  const terrain=land(scene,airport),runwayMat=runway(scene,airport);
- corn(scene,airport);structures(scene,airport.scenery);
- return {terrain,runwayMat,papi:[]};
+ const effects=eventEffects(scene,airport,corn(scene,airport));
+ structures(scene,airport.scenery);
+ // The fixed sunlight covers the terminal only. Reuse the static shadow
+ // map between camera cells unless the visible aircraft enters its volume.
+ let lastCell;
+ function updateEvent(s,camera,renderer,visible){
+  effects(s,camera);
+  if(!renderer)return;
+  const cell=Math.floor(camera.position.x/150)+':'+Math.floor(camera.position.z/150);
+  const moving=visible&&Math.abs(s.z-airport.viewCenter.z)<3200;
+  renderer.shadowMap.autoUpdate=!!moving;
+  if(lastCell!==cell)renderer.shadowMap.needsUpdate=true;
+  lastCell=moving?null:cell;
+ }
+ return {terrain,runwayMat,updateEvent,papi:[]};
 }

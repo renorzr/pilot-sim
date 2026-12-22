@@ -1,0 +1,98 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import * as T from 'three';
+import {prepareUral178Scene} from '../src/history/ural178/index.js';
+import {height,commandUral} from '../src/history/ural178/runtime.js';
+import {createFlight,restoreCheckpoint,advanceFlight,toggleGear,setLever} from '../src/flight.js';
+import {airportOf} from '../src/airports/registry.js';
+import {FlightRecording} from '../src/replay/flight-recording.js';
+import {createReplay,replayFrame,seekRecordedTime} from '../src/replay/highlights.js';
+import {recordHistoricalResult,normalizeHistoricalProgress} from '../src/history/progress.js';
+import {clipUrl} from '../src/comms/radio.js';
+import {radioLineText} from '../src/i18n/index.js';
+
+const frame=await prepareUral178Scene(null,p=>readFile(new URL('../../public/'+p,import.meta.url)));
+test('history only, slope, banks, crop mask and reversible slide',()=>{
+ const airport=airportOf(frame),{scenery}=airport,{strip}=scenery.landing;
+ for(const station of [2400,8440,8580,9644.3,9647.3,9830]){
+  const z=-station,probe=strip.sample(-700,z);
+  assert.equal(probe.height,scenery.heightAt(-700,z));
+  assert.equal(probe.id,scenery.surfaceAt(-700,z));
+ }
+ assert.ok(strip.sweep({x:-650,y:-17,z:-9641},{x:-650,y:-17,z:-9652}));
+ const scene=new T.Scene(),world=scenery.buildWorld({scene,airport}),mesh=scene.getObjectByName('flattened maize');
+ const draw=track=>world.updateEvent({ural178:{track},landed:true});
+ const a={x:-710,z:-9200};draw([a]);const n=mesh.count;
+ draw([a,{x:-711,z:-9203}]);assert.ok(mesh.count>n&&n>100);
+ draw([]);assert.equal(mesh.count,0);draw([a]);assert.equal(mesh.count,n);
+ scene.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose();});
+});
+test('RWY 12 through strike, belly slide, evacuation and recorded outcome',()=>{
+ const s=createFlight(null,frame),u=s.ural178,rec=new FlightRecording();
+ assert.equal(s.aircraft.livery,'ural-vq-boz-2019');
+ assert.equal(s.runwayId,'12');assert.equal(s.weight,82.167);
+ const checkpoints=new Map();
+ setLever(s,.75);commandUral(s,'rotate');
+ for(let i=0;i<19000&&!s.result;i++){
+  if(!checkpoints.has(u.stage)&&['takeoff','strike','final'].includes(u.stage)){
+   const retry=restoreCheckpoint(s);checkpoints.set(u.stage,retry);
+   assert.equal(retry.ural178.stage,u.stage);assert.ok(retry.mission.practice);
+   assert.equal(retry.airportLayout.layoutId,'uubw/2019-v1');
+   assert.equal(retry.aircraft.model,'a321-211');
+  }
+  if(u.strikeAt&&s.time-u.strikeAt>5&&!u.choice){setLever(s,1);commandUral(s,'corn');}
+  if(u.stage==='final'&&height(s)<37&&s.gear)toggleGear(s);
+  if(-s.z>8450)setLever(s,0);
+  advanceFlight(s,{},.01);rec.observe(s);
+ }
+ assert.equal(s.result?.outcome,'evacuated',u.stage);
+ assert.equal(u.evacuated,233);assert.equal(s.result.alternate,false);
+ assert.equal(s.offField.strip,'corn');assert.equal(s.gearPosition,0);
+ assert.ok(s.offField.speed<.25&&u.track.length>80);
+ assert.equal(checkpoints.size,3);
+ const strike=checkpoints.get('strike');
+ assert.ok(strike.engines[0].health<.05&&strike.engines[1].health>.7);
+ assert.equal(strike.radio.pending[0].event,'bird');
+ assert.equal(rec.events.filter(e=>e.type==='complete').length,1);
+ const replay=createReplay(rec),sample=time=>replayFrame({...replay,elapsed:time-replay.clips[0].start}).state;
+ assert.equal(sample(u.stopAt+6).result,null);
+ assert.ok(sample(u.stopAt+6).ural178.evacuated>0);
+ assert.equal(sample(s.time).result.score,s.result.score);
+ assert.equal(sample(u.strikeAt-.1).engines[0].health,1);
+ assert.equal(sample(u.strikeAt+1).radio.active.event,'bird');
+ assert.equal(sample(s.offField.touchdown.time-.2).ural178.track.length,0);
+ assert.ok(sample(s.offField.touchdown.time+1).ural178.track.length>0);
+ assert.equal(sample(u.stopAt+1).ural178.stage,'stopped');
+ assert.equal(sample(u.stopAt+3).ural178.stage,'evacuation');
+ for(const line of s.radio.history){
+  for(const lang of ['zh','en'])assert.ok(clipUrl(line.clip,lang)&&radioLineText(line,lang));
+  assert.notEqual(radioLineText(line,'zh'),radioLineText(line,'en'));
+ }
+ const p=recordHistoricalResult(normalizeHistoricalProgress(null),s);
+ assert.equal(normalizeHistoricalProgress(p).records['history-ural178:guided:1'].bestScore,s.result.score);
+ const bad=checkpoints.get('final'),failure=new FlightRecording();
+ for(let i=0;!bad.result&&i<1200;i++){advanceFlight(bad,{pitch:-1},.01);failure.observe(bad);}
+ assert.equal(bad.result?.outcome,'hard');assert.equal(bad.result.scores.safety,0);
+ assert.equal(failure.sample(0,bad.time).result.success,false);
+ assert.equal(bad.ural178.evacuated,0);
+ commandUral(strike,'straight');assert.ok(strike.ural178.alternate);
+});
+
+test('seek across a retry follows the retained attempt and discards future damage',()=>{
+ const s=createFlight(null,{...frame,ural178:{mode:'challenge'}}),rec=new FlightRecording();
+ rec.observe(s);
+ s.time=10;rec.write(s);
+ s.time=12;s.ural178.alternate=true;rec.write(s);
+ const retry=restoreCheckpoint(s);retry.time=10;
+ rec.retry(retry);
+ retry.time=20;retry.ural178.stage='strike';rec.write(retry);
+ const replay=createReplay(rec);
+ assert.equal(replay.clips.length,2);
+ for(const [time,index] of [[19,1],[8,0],[10,1],[20,1]]){
+  seekRecordedTime(replay,time);
+  const {state}=replayFrame(replay);
+  assert.equal(state.time,time);assert.equal(replay.index,index);
+  assert.equal(state.ural178.alternate,false);assert.equal(state.ural178.mode,'challenge');
+ }
+});

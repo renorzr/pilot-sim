@@ -1,0 +1,58 @@
+# Ural Airlines 178 · 15 August 2019
+
+## Evidence
+
+[MAK accident record](https://mak-iac.org/rassledovaniya/airbus-a-321-211-vq-boz-15-08-2019/)
+and [unofficial English translation of the final report](https://centrostudi-stasa.com/wp-content/uploads/2024/10/MAK.-2022.-FINAL-REPORT-ON-THE-RESULTS-OF-THE-AVIATION-INCIDENT-INVESTIGATION.-Ural-Airlines-178-VQ-BOZ-15-August-2019.pdf).
+The [scene notes](../ops/assets/airports/zhukovsky/README.md) pin the translation
+hash, frame and station coordinates.
+
+* Pages 8 and 134–136 describe the 82,167 kg A321-211, runway 12,
+  CONF 1+F, reduced thrust, VR 166 kt and V2 168 kt. The controller
+  warned of birds. Vibration appeared at around one metre after liftoff.
+* Pages 137–148 and 156–157 describe near-idle left thrust and an initial
+  roughly 20% loss on the right. Following TOGA, right thrust fluctuated
+  and averaged 74.5% of rated takeoff thrust. Peak height was about 315 ft.
+  The crew began gear retraction at about 120 ft. The cycle had not finished
+  when the aircraft touched down at about 136 kt and 8 degrees nose up.
+* Pages 58–61 describe initial nacelle contact, a ditch and about 345 m
+  of sliding. There was no fire. All 226 passengers and seven crew survived,
+  with injuries reported. Simulated safety points do not predict injuries.
+
+## Game calibration
+
+Both modes use the same simulation. In the crew panel select reduced thrust,
+then arm rotation at 166 kt. About five seconds after the strike select
+TOGA and choose the maize field to the left. Retract gear descending through
+120 ft. Select idle near the elevated road at station 8.45 km.
+Stick movement cancels crew assistance. The player can also fly manually.
+A straight-ahead choice or early gear retraction marks a hypothetical run.
+Practice and alternate outcomes do not update historical records.
+
+The reduced lever setting (.75), damaged engine capacity fractions (.026 left,
+.80 right, then .745 with sinusoidal variation), N1 approximation, extra drag,
+lift limits and crew control gains are gameplay estimates. The crew option
+commands pitch and roll through the normal stick servo. It cannot set the
+aircraft position, velocity, contact state or result. The available flight
+energy, steering, gear and idle timing can change the contact point, speed
+and slide length. The simulator simplifies the autopilot sequence, compressor
+stalls, shutdown at contact and gear travel. It does not reproduce recorder
+samples or model nacelle separation.
+
+The solver sweeps body and wheel points against the loaded scene heights.
+After belly support, the soft earthen ditch lip yields under the fuselage
+(lateral reaction gradient limited to .012). Initial contacts and wheels
+retain the terrain normal. Maize slide friction .92 includes ploughing drag.
+Three-metre track samples drive a one-metre crop mask and flattened stalks.
+The two-second shutdown interval, four exit lanes and fourteen-second
+evacuation are compressed visual estimates. Scores allocate 50 points to
+evacuation and damage, 25 to first-contact terrain and 25 to the physical
+contact including bank, normal speed and cumulative damage.
+
+The bilingual intercom and PA reuse complete fixed-cast recordings from the
+existing 1549 and CX780 libraries. The dialogue is dramatized. The thrust
+loss and evacuation are based on reported events. The left-turn instruction
+responds to the player's choice. Guidance is separate on-screen text.
+Checkpoints retain the live crew, fire flags and pending lines. Replay stores
+one trail per segment with a prefix count per sampled frame. Seeking reads
+the recorded state without rerunning ground dynamics.

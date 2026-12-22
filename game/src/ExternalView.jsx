@@ -1,7 +1,6 @@
 import {indicatedAirspeed,indicatedSpeedValid} from './sim/air-data-sensors.js';
 import {altitudeMSLFt} from './sim/altitude.js';
-import {FCU,AircraftControls}from './CockpitPanels.jsx';
-import {Instruments}from './Instruments.jsx';
+import {FCU,AircraftControls,Instruments}from './aircraft/cockpits.jsx';
 import {KT,FT}from './flight.js';
 import {runwayHeading}from './airports/registry.js';
 import {terrainRadioAltitude}from './terrain/heightfield.js';

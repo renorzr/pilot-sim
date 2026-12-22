@@ -1,0 +1,11 @@
+.classic-power{display:flex;gap:4px;pointer-events:auto}
+.fcu-physical .classic-power{position:absolute;bottom:125%;right:0;height:91%;width:55%}
+.classic-power button{flex:1;white-space:nowrap;background:#212934;color:#ffd397;border:1px solid #9aa0a4;border-radius:5px;font:bold clamp(9px,1cqw,17px) monospace;padding:3px}
+.fcu-physical.classic-mcp .fcu-selection output{color:#ffdd94;background:#121417}
+.fcu-physical.classic-mcp .fcu-mode{border-radius:3px;background:#2d3337}
+.stick-pad .classic-yoke{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(1px 2px 2px #000)}
+.classic-replay{position:absolute;top:10%;left:50%;transform:translateX(-50%);z-index:6;font:1.15cqw monospace;color:#ffde9b;background:#10171ddd;white-space:nowrap;padding:.5em;border-radius:4px;pointer-events:none}
+.cockpit-stick-panel:has(.classic-yoke){width:6.3cqw;left:.45cqw}
+.cockpit-stick-panel .stick-pad:has(.classic-yoke){width:5.4cqw;height:5.4cqw;background:radial-gradient(#596775,#23323d)}
+.classic-mcp.fcu-physical .fcu-target-bank,.classic-mcp.fcu-physical .fcu-mode-bank{height:95%!important;top:2.5%!important}
+.classic-mcp.fcu-physical .fcu-selection output{font-size:46cqh}

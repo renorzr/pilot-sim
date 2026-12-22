@@ -14,6 +14,7 @@ export const AIRLINE_AIRCRAFT=Object.freeze([
  Object.freeze({model:'a321-211',massTonnes:76,departureMinKt:170,departureMaxKt:230,enrouteMinKt:170}),
  Object.freeze({model:'a330-342',massTonnes:173,departureMinKt:180,departureMaxKt:230,enrouteMinKt:180}),
  Object.freeze({model:'a380',massTonnes:380,departureMinKt:190,departureMaxKt:245,enrouteMinKt:190}),
+ Object.freeze({model:'737-300',massTonnes:51,departureMinKt:165,departureMaxKt:225,enrouteMinKt:165}),
 ]);
 export const aircraftSelectionAvailable=level=>level?.stage==='airline'&&['airline','takeoff','landing'].includes(level.kind);
 export const airlineAircraftPreset=source=>AIRLINE_AIRCRAFT.find(p=>p.model===aircraftDefinition(source).id);

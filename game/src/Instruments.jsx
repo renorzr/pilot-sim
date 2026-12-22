@@ -30,7 +30,7 @@ function text(c,value,x,y,size=17,color=white,align='left',weight=500) {
 }
 function line(c,x1,y1,x2,y2,color=white,width=1) {c.beginPath();c.strokeStyle=color;c.lineWidth=width;c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();}
 function polygon(c,points,color) {c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=color;c.fill();}
-function Canvas({className,label,width,height,state,draw}) {
+export function Canvas({className,label,width,height,state,draw}) {
   const language=useLanguage();
   const ref=useRef();
   useEffect(()=>{
@@ -106,7 +106,7 @@ function pfd(c,s,w,h) {
   if(s.stallWarning?.level){const active=s.stallWarning.active;c.fillStyle=active?'#741c22':'#49331a';c.fillRect(cx-69,cy+37,138,29);text(c,active?'STALL':'HIGH AOA',cx,cy+52,22,active?'#ff9a91':'#ffce85','center',700);}
   text(c,s.af447?'A330-203':s.mode==='takeoff'?'VR '+aircraftDefinition(s).operations.rotationSpeedKt:'VAPP '+s.vapp,left+5,top+14,11,'#79d3f6');
 }
-function heading(c,s,w,h) {
+export function heading(c,s,w,h) {
   if(s.af447){c.fillStyle='#080f16';c.fillRect(0,0,w,h);text(c,'AF447 / ATLANTIC',12,22,16);text(c,'MANUAL / ALTN LAW',12,50,14,yellow);text(c,Math.round(((s.yaw*DEG+270)%360+360)%360)+'°',w/2,h/2,30,green,'center');text(c,'NO ILS',12,h-24,14,muted);return;}
   if(s.sichuan){sichuanNavigationDisplay(c,s,w,h);return;}
   if(s.qf32){qf32NavigationDisplay(c,s,w,h);return;}

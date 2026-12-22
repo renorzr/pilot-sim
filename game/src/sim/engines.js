@@ -1,10 +1,11 @@
+import {stepRestart,updateBus} from './restart.js';
 import {meteredAuthority,stepMeteredEngine} from '../history/cx780/propulsion.js';
 import {G,SEA_LEVEL_DENSITY,clamp,smooth,massOf} from './constants.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
 
 export const createEngines=(initial=0,source)=>{
  const d=aircraftDefinition(source),p=d.propulsion;
- return d.engines.map(({id,side,maxThrustN})=>({id,side,status:'running',health:1,lever:null,command:initial,spool:initial,n1:p.idleN1+initial*p.n1Range,thrustN:0,maxThrustN}));
+ return d.engines.map(({id,side,maxThrustN})=>({...(p.restart?{restartable:false,start:'running',startProgress:0}:{}),id,side,status:'running',health:1,lever:null,command:initial,spool:initial,n1:p.idleN1+initial*p.n1Range,thrustN:0,maxThrustN}));
 };
 export const engineCapacity=(s,e,d=aircraftDefinition(s))=>e.status==='running'&&!e.irrecoverable?d.engines[e.id??0].maxThrustN*clamp(e.health,0,1)*(s.systems?.thrustLimit??1)*Math.pow(s.airData.density/SEA_LEVEL_DENSITY,d.propulsion.densityExponent):0;
 export const availableThrust=(s,d=aircraftDefinition(s))=>s.engines.reduce((sum,e)=>sum+engineCapacity(s,e,d),0);
@@ -27,10 +28,24 @@ export function setEngineStatus(s,index,status){
  if(!['running','off','failed'].includes(status))throw new Error('Invalid engine status');
  const engine=s.engines[index];if(!engine)throw new Error('Invalid engine index');
  if(engine.irrecoverable&&status==='running')return false;
+ if(s.systems?.power){
+  if(status==='running'&&engine.status!=='running')return false;
+  engine.restartable=status==='off'&&engine.status!=='failed'&&!engine.irrecoverable;
+  if(engine.status==='failed')return false;
+  engine.start=status;engine.startProgress=0;
+  if(status!=='running')engine.maxThrustN=0;
+ }
  engine.status=status;
  if(status!=='running'){engine.command=0;engine.thrustN=0;}
+ if(s.systems?.power){
+  updateBus(s);
+  s.totalThrustN=s.engines.reduce((n,e)=>n+e.thrustN,0);
+  s.thrust=Math.max(0,s.totalThrustN/nominal(aircraftDefinition(s)));
+  s.propulsion.availableThrustN=availableThrust(s);
+ }
 }
 export function stepEngines(s,targetSpeed,dt,d=aircraftDefinition(s)){
+ if(d.propulsion.restart)stepRestart(s,d.propulsion.restart,dt);
  const p=d.propulsion,t=d.thrust,capacity=availableThrust(s,d),a=s.airData,totalCapacity=nominal(d);
  s.autoThrustActive=s.autoThrust&&s.systems.autoThrustAvailable&&s.throttle>t.idleThreshold&&s.throttle<=t.autoLeverMax&&s.airborne&&!s.landed&&capacity>0;
  const ceiling=clamp(s.throttle/t.climbLever*t.autoCommandMax,0,t.autoCommandMax);
@@ -49,7 +64,7 @@ export function stepEngines(s,targetSpeed,dt,d=aircraftDefinition(s)){
   e.spool+=(e.command-e.spool)*smooth(dt,running?p.runningTimeConstant:p.failedTimeConstant);
   e.maxThrustN=engineCapacity(s,e,d);
   e.thrustN=running?e.spool*e.maxThrustN*(reversing?p.reverseFactor:1):0;
-  e.n1=running?p.idleN1+e.spool*p.n1Range:Math.max(e.spool*p.n1Range,Math.min(a.tas*p.windmillGain,p.windmillMaxN1));
+  e.n1=running?p.idleN1+e.spool*p.n1Range:Math.max(e.start==='cranking'?e.startProgress*p.idleN1:0,e.spool*p.n1Range,Math.min(a.tas*p.windmillGain,p.windmillMaxN1));
  }
  s.totalThrustN=s.engines.reduce((sum,e)=>sum+e.thrustN,0);
  s.thrust=Math.max(0,s.totalThrustN/totalCapacity);

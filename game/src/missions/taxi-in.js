@@ -83,7 +83,8 @@ function park(s){
  delete s.traffic?.withdrawn;
  delete s.traffic?.parkedGuides;
  g.stage='parking';g.since=s.time;s.phase='parking';s.throttle=0;s.reverse=false;s.brake=true;s.velocity.x=s.velocity.z=0;centerControls(s);
- s.engines.forEach(e=>{if(e.status==='running')e.status='off';});
+ if(s.systems.power){s.systems.power.source=s.systems.power.apu==='ready'?'APU':'EXT';s.thrust=s.totalThrustN=s.propulsion.availableThrustN=0;}
+ s.engines.forEach(e=>{if(e.status==='running'){e.status='off';if(s.systems.power){e.start='off';e.maxThrustN=e.thrustN=e.command=0;}}});
  clearRadioEvents(s,'arrival-taxi');clearRadioEvents(s,'ground-speed');queueRadio(s,'parked');
  return true;
 }

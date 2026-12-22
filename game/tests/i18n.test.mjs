@@ -160,3 +160,17 @@ test('gameplay source literals and JSX text are covered even outside the origina
   visit(parse(source,{sourceType:'module',plugins:['jsx']}).program);
  }
 });
+
+test('TACA levee terms and U6 river captions keep their own English wording',async()=>{
+ const catalog=async id=>JSON.parse(await readFile(new URL('../src/history/'+id+'/text.json',import.meta.url),'utf8'));
+ const levee=await catalog('taca110'),ural=await catalog('ural178');
+ for(const [name,words] of Object.entries({levee,ural})){
+  for(const [key,value] of Object.entries(words))checkEnglish(value,name+' '+key);
+ }
+ assert.equal(levee['草堤'],'Crest');
+ assert.equal(t('草堤','en'),ural['草堤']);
+ assert.equal(levee['未能稳定漂浮'],'Unstable flotation');
+ assert.equal(t('未能稳定漂浮','en'),ural['未能稳定漂浮']);
+ assert.equal(t('莫斯科河救援 · 假设结局','en'),'Moskva rescue · WHAT IF');
+ assert.equal(t('新奥尔良 · 米舒草堤','en'),'New Orleans · Michoud levee');
+});

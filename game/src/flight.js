@@ -1,4 +1,4 @@
-import {URAL,initUral,uralInput,afterUral,evacuation,height,settleUral} from './history/ural178/runtime.js';
+import {stepRiver,evacuation,URAL,initUral,uralInput,afterUral,height,settleUral} from './history/ural178/runtime.js';
 import {guideContact} from './traffic/guide-contact.js';
 import {advanceTraffic} from './traffic/dispatch.js';
 import {emergencyLanding} from './missions/airline-emergency.js';
@@ -390,6 +390,9 @@ export function advanceFlight(s,input,dt,options){
 function advanceFlightStep(s,input,dt,options,dispatch){
   let RUNWAY=runwayOf(s);
   if(s.result||dt<=0)return;dt=clamp(dt,0,.05);s.time+=dt;
+  if(s.ural178&&s.water){
+   updateStick(s,input,dt);stepEngines(s,0,dt);stepRiver(s,dt);updateVisualReferences(s);return;
+  }
   if(s.taca110)return advanceTaca(s,input,dt,saveCheckpoint);
   if(s.ural178&&evacuation(s,dt))return;
   if(s.af447){advanceAf447(s,input,dt);return;}

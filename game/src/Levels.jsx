@@ -1,5 +1,5 @@
 import {UralResult} from './history/ural178/Panel.jsx';
-import {getLanguage} from './i18n/index.js';
+import {getLanguage,t} from './i18n/index.js';
 import {GameIcon,AirlineMark} from './BrandMark.jsx';
 import {TacaResult} from './history/taca110/Panel.jsx';
 import {Cx780Result} from './history/cx780/Panel.jsx';
@@ -22,14 +22,14 @@ import {radioAltitude,KT} from './flight.js';
 import {siteUrl} from './urls.js';
 import {HistoryResult} from './history/HistoryResult.jsx';
 import {historicalMediaReady} from './history/media.js';
-function HistoricalRecords({level,progress}){const modes=level.kind==='cx780'?[{key:`${level.id}:challenge:${level.revision}`,label:'历史关卡'}]:['qf32','sichuan'].includes(level.kind)?['historical','random'].flatMap(d=>['guided','challenge'].map(mode=>({key:`${level.id}:${d}:${mode}:${level.revision}`,label:(d==='historical'?'历史损伤':'随机挑战')+' · '+(mode==='guided'?'引导':'挑战')}))):['guided','challenge'].map(mode=>({key:`${level.id}:${mode}:${level.revision}`,label:mode==='guided'?'引导':'挑战'}));return <div className="historical-records">{modes.map(({key,label})=><span key={key}>{label}<b>{progress.records[key]?`${progress.records[key].bestScore} 分`:'未完成'}</b></span>)}</div>;}
+function HistoricalRecords({level,progress}){const modes=level.kind==='cx780'?[{key:`${level.id}:challenge:${level.revision}`,label:'历史关卡'}]:['qf32','sichuan'].includes(level.kind)?['historical','random'].flatMap(d=>['guided','challenge'].map(mode=>({key:`${level.id}:${d}:${mode}:${level.revision}`,label:(d==='historical'?'历史损伤':'随机挑战')+' · '+(mode==='guided'?'引导':'挑战')}))):['guided','challenge'].map(mode=>({key:`${level.id}:${mode}:${level.revision}`,label:mode==='guided'?'引导':'挑战'}));if(level.id==='history-ural178')modes.push(...modes.map(({key,label})=>({key:key.replace(level.id,level.id+':river'),label:t(label)+' · '+t('莫斯科河（假设）')})));return <div className="historical-records">{modes.map(({key,label})=><span key={key}>{label}<b>{progress.records[key]?`${progress.records[key].bestScore} 分`:'未完成'}</b></span>)}</div>;}
 export function LevelSelect({firstMenu,languageSwitch,progress,historyProgress={records:{}},currentId,currentAircraft,onChoose,onClose}){
  const recommended=recommendedLevel(progress),[selected,setSelected]=useState(currentId||recommended.id),title=useRef(null),panel=useRef(null);
  const [stage,setStage]=useState(getLevel(currentId)?.stage||'training');
  const levels=stage==='history'?HISTORICAL_MISSIONS:stage==='airline'?AIRLINE_ROUTES:TRAINING_MISSIONS,level=getLevel(selected)||recommended,count=levels.filter(l=>progress.levels[l.id]).length;
  const us1549Ready=historicalMediaReady('zh')&&historicalMediaReady('en');
  const historyReady=us1549Ready||af447MediaReady()||qf32MediaReady()||sichuanMediaReady()||cx780MediaReady();
- const historicalBest=l=>{const keys=['qf32','sichuan'].includes(l.kind)?['historical','random'].flatMap(d=>['guided','challenge'].map(mode=>`${l.id}:${d}:${mode}:${l.revision}`)):['guided','challenge'].map(mode=>`${l.id}:${mode}:${l.revision}`);const records=keys.map(key=>historyProgress.records[key]).filter(Boolean);if(!records.length)return null;const best=records.reduce((a,b)=>a.bestScore>b.bestScore?a:b);return{...best,stars:starsFor(best.bestScore)};};
+ const historicalBest=l=>{const keys=['qf32','sichuan'].includes(l.kind)?['historical','random'].flatMap(d=>['guided','challenge'].map(mode=>`${l.id}:${d}:${mode}:${l.revision}`)):['guided','challenge'].map(mode=>`${l.id}:${mode}:${l.revision}`);if(l.id==='history-ural178')keys.push(...keys.map(key=>key.replace(l.id,l.id+':river')));const records=keys.map(key=>historyProgress.records[key]).filter(Boolean);if(!records.length)return null;const best=records.reduce((a,b)=>a.bestScore>b.bestScore?a:b);return{...best,stars:starsFor(best.bestScore)};};
  const bestFor=l=>l.stage==='history'?historicalBest(l):progress.levels[l.id];
  const record=bestFor(level);
  const stages=[{id:'training',name:'飞行训练',english:'FLIGHT TRAINING'},{id:'airline',name:'航线执飞',english:'AIRLINE OPERATIONS'},{id:'history',name:'历史重现',english:historyReady?'HISTORICAL EVENTS':'COMING SOON'}];

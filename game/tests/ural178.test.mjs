@@ -1,3 +1,4 @@
+import {createHistoricalRescue,advanceHistoricalPresentation} from '../src/history/presentation.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -38,7 +39,7 @@ test('RWY 12 through strike, belly slide, evacuation and recorded outcome',()=>{
   if(!checkpoints.has(u.stage)&&['takeoff','strike','final'].includes(u.stage)){
    const retry=restoreCheckpoint(s);checkpoints.set(u.stage,retry);
    assert.equal(retry.ural178.stage,u.stage);assert.ok(retry.mission.practice);
-   assert.equal(retry.airportLayout.layoutId,'uubw/2019-v2');
+   assert.equal(retry.airportLayout.layoutId,'uubw/2019-v3');
    assert.equal(retry.aircraft.model,'a321-211');
   }
   if(u.strikeAt&&s.time-u.strikeAt>5&&!u.choice){setLever(s,1);commandUral(s,'corn');}
@@ -59,14 +60,25 @@ test('RWY 12 through strike, belly slide, evacuation and recorded outcome',()=>{
  };
  const t=s.offField.touchdown.time+2,first=draw(t);
  assert.ok(first.every(([n])=>n>0));assert.deepEqual(draw(t),first);
- const stopped=draw(u.stopAt+1),walking=draw(u.stopAt+5);
- assert.equal(walking[2][0],0);
- assert.ok(walking[0][0]>stopped[0][0]);
+ const stopped=draw(u.stopAt);
+ const pRescue=createHistoricalRescue(s);
+ assert.equal(s.time,u.stopAt);
+ assert.equal(pRescue.visual.x,s.x);assert.equal(pRescue.visual.yaw,s.yaw);
+ for(let i=0;i<40;i++){
+  advanceHistoricalPresentation(pRescue,.5);
+  world.updateEvent(pRescue.visual);
+  assert.equal(scene.getObjectByName('flattened maize').count,stopped[0][0]);
+  assert.equal(scene.getObjectByName('belly furrows').count,stopped[1][0]);
+ }
+ assert.equal(scene.getObjectByName('earth spray').count,0);
+ const result=s.result;
+ advanceFlight(s,{},.01);rec.observe(s);
+ assert.ok(result===s.result);assert.equal(s.time,u.stopAt);
  assert.deepEqual(draw(u.stopAt+1),stopped);
  assert.ok(draw(t-3).every(([n])=>n===0));
  assert.deepEqual(draw(t),first);
  scene.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose();});
- assert.equal(u.evacuated,233);assert.equal(s.result.alternate,false);
+ assert.equal(u.evacuated,undefined);assert.equal(s.result.alternate,false);
  assert.equal(s.offField.strip,'corn');assert.equal(s.gearPosition,0);
  assert.ok(s.offField.speed<.25&&u.track.length>80);
  assert.equal(checkpoints.size,3);
@@ -75,15 +87,19 @@ test('RWY 12 through strike, belly slide, evacuation and recorded outcome',()=>{
  assert.equal(strike.radio.pending[0].event,'bird');
  assert.equal(rec.events.filter(e=>e.type==='complete').length,1);
  const replay=createReplay(rec),sample=time=>replayFrame({...replay,elapsed:time-replay.clips[0].start}).state;
- assert.equal(sample(u.stopAt+6).result,null);
- assert.ok(sample(u.stopAt+6).ural178.evacuated>0);
+ assert.equal(sample(u.stopAt-.1).result,null);
+ assert.equal(sample(u.stopAt).ural178.track.length,u.track.length);
  assert.equal(sample(s.time).result.score,s.result.score);
  assert.equal(sample(u.strikeAt-.1).engines[0].health,1);
  assert.equal(sample(u.strikeAt+1).radio.active.event,'bird');
  assert.equal(sample(s.offField.touchdown.time-.2).ural178.track.length,0);
  assert.ok(sample(s.offField.touchdown.time+1).ural178.track.length>0);
- assert.equal(sample(u.stopAt+1).ural178.stage,'stopped');
- assert.equal(sample(u.stopAt+3).ural178.stage,'evacuation');
+ assert.equal(sample(u.stopAt).ural178.stage,'complete');
+ replay.loading=false;replay.paused=true;
+ seekRecordedTime(replay,replay.timelineEnd);
+ const end=replayFrame(replay);
+ assert.equal(end.opacity,0);assert.equal(end.state.time,s.time);
+ assert.equal(end.state.x,s.x);assert.equal(end.state.z,s.z);
  for(const line of s.radio.history){
   for(const lang of ['zh','en'])assert.ok(clipUrl(line.clip,lang)&&radioLineText(line,lang));
   assert.notEqual(radioLineText(line,'zh'),radioLineText(line,'en'));
@@ -94,7 +110,7 @@ test('RWY 12 through strike, belly slide, evacuation and recorded outcome',()=>{
  for(let i=0;!bad.result&&i<1200;i++){advanceFlight(bad,{pitch:-1},.01);failure.observe(bad);}
  assert.equal(bad.result?.outcome,'hard');assert.equal(bad.result.scores.safety,0);
  assert.equal(failure.sample(0,bad.time).result.success,false);
- assert.equal(bad.ural178.evacuated,0);
+ assert.equal(createHistoricalRescue(bad),null);
  commandUral(strike,'straight');assert.ok(strike.ural178.alternate);
 });
 
@@ -113,5 +129,133 @@ test('seek across a retry follows the retained attempt and discards future damag
   const {state}=replayFrame(replay);
   assert.equal(state.time,time);assert.equal(replay.index,index);
   assert.equal(state.ural178.alternate,false);assert.equal(state.ural178.mode,'challenge');
+ }
+});
+
+test('Moskva route from runway 12 records entry, deceleration, flotation and independent credit',()=>{
+ const s=createFlight(null,frame),u=s.ural178,rec=new FlightRecording();
+ const {scenery}=airportOf(frame);
+ setLever(s,.75);commandUral(s,'rotate');rec.observe(s);
+ for(let i=0;i<16000&&!s.result;i++){
+  if(u.strikeAt&&s.time-u.strikeAt>5&&!u.choice){
+   setLever(s,1);commandUral(s,'river');toggleGear(s);
+  }
+  if(-s.z>=5500&&s.throttle)setLever(s,0);
+  advanceFlight(s,{},.01);rec.observe(s);
+ }
+ assert.equal(s.result?.outcome,'river-afloat');
+ assert.ok(s.result.alternate&&s.result.levelCleared&&s.result.physicalSuccess);
+ assert.ok(s.water.damage>0&&s.water.damage<1&&s.water.stableSeconds>=3);
+ assert.ok(!s.offField.touchdown&&!u.track.length&&u.strikeAt>0);
+ const {point,time,waterSpeed}=s.water.firstImpact;
+ assert.ok(scenery.riverAt(point.x,point.z));
+ assert.ok(Math.abs(point.y-scenery.heightAt(point.x,point.z)-.015)<.001);
+ assert.ok(s.water.waterSpeed<3&&waterSpeed>60);
+ const key='history-ural178:guided:1',old={version:1,records:{[key]:{mode:'guided',revision:1,bestScore:78}}};
+ const progress=normalizeHistoricalProgress(recordHistoricalResult(old,s));
+ assert.equal(progress.records[key].bestScore,78);
+ assert.equal(progress.records['history-ural178:river:guided:1'].bestScore,s.result.score);
+ assert.equal(recordHistoricalResult(progress,s),progress);
+ assert.equal(recordHistoricalResult(old,{...s,mission:{practice:true}}),old);
+ for(const type of ['water-contact','afloat','complete'])assert.equal(rec.events.filter(e=>e.type===type).length,1);
+ const sample=t=>rec.sample(0,t);
+ for(const t of [s.time,time-.1,time+1,s.time,time-.2]){
+  const r=sample(t);
+  assert.equal(!!r.water,t>=time);
+  assert.equal(r.result?.outcome,t===s.time?'river-afloat':undefined);
+  if(r.water){
+   assert.equal(r.water.firstImpact.time,time);
+   assert.ok(r.water.level<0&&r.water.waterSpeed<waterSpeed);
+   assert.equal(r.water.damage,s.water.damage);
+  }
+ }
+ const scene=new T.Scene(),world=scenery.buildWorld({scene,airport:airportOf(frame)});
+ function draw(t){
+  world.updateEvent(sample(t),null,null,false,sample);
+  return ['ditching-world-foam','ditching-side-spray'].map(name=>scene.getObjectByName(name).count);
+ }
+ const wet=draw(time+.6);
+ assert.ok(wet.every(n=>n>0));
+ const resting=draw(s.time);
+ assert.ok(resting[0]>0&&resting[1]===0);
+ const rescue=createHistoricalRescue(s);
+ for(let i=0;i<18;i++)advanceHistoricalPresentation(rescue,.5);
+ world.updateEvent(rescue.visual);
+ assert.equal(scene.getObjectByName("ditching-world-foam").count,0);
+ assert.deepEqual(draw(time-8),[0,0]);
+ assert.deepEqual(draw(time+.6),wet);
+ scene.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose();});
+ const retry=restoreCheckpoint(s);
+ assert.ok(!retry.water&&!retry.result&&!retry.ural178.track.length);
+ assert.equal(retry.ural178.choice,'river');
+ assert.equal(retry.ural178.stage,'final');
+ for(let i=0;i<6000&&!retry.result;i++){
+  if(-retry.z>=5500&&retry.throttle)setLever(retry,0);
+  advanceFlight(retry,{},.01);
+ }
+ assert.equal(retry.result?.outcome,'river-afloat');
+});
+
+test('Moskva sweep splits a bank crossing and excludes drainage, hard entry and land excursions',async()=>{
+ const {integrateOffField}=await import('../src/history/off-field-landing.js');
+ const {scenery}=airportOf(frame),layout=scenery.landing;
+ const z=-6700,level=scenery.heightAt(2140,z),force={x:0,y:0,z:0};
+ function approach(x,sink=2){
+  const s=createFlight(null,frame);
+  s.ural178.strikeAt=1;
+  return Object.assign(s,{x,z,y:level+3.2,time:100,airborne:true,gear:false,gearPosition:0,
+   yaw:0,roll:0,pitch:.15,velocity:{x:0,y:-sink,z:-70}});
+ }
+ const ditch=approach(-732);
+ ditch.z=-9647.3;ditch.y=-20;
+ assert.ok(scenery.waterAt(ditch.x,ditch.z)&&!scenery.riverAt(ditch.x,ditch.z));
+ assert.equal(layout.sweepWater(ditch,ditch),null);
+ const a={x:1900,z,y:level-1},b={x:2400,z,y:level-1};
+ const left=a.x+500*layout.riverCrossing(a,b);
+ assert.ok(left>2000&&left<2100);
+ const edge={...a,x:left-.1},inside={...a,x:left+.1};
+ assert.equal(layout.strip.sweep(edge,inside).fraction,0);
+ assert.ok(Math.abs(layout.strip.sweep(inside,edge).fraction-.5)<.001);
+ const crash=approach(2140,18);
+ advanceFlight(crash,{},.02);
+ assert.equal(crash.result?.outcome,'water-impact');
+ assert.ok(crash.water.fatal&&!crash.result.levelCleared);
+ const land=approach(left-.1);
+ land.y=level+3.6;land.velocity.x=70;
+ land.offField={touchdown:{roll:0,normalSpeed:-1},damage:0,strip:'land'};
+ integrateOffField(land,force,.004,layout);
+ assert.equal(land.offField.outcome,'excursion');assert.ok(!land.water);
+ const bank=approach(left+10);
+ bank.y=level+3.14;
+ integrateOffField(bank,force,.004,layout);
+ assert.ok(bank.water&&!bank.water.fatal);
+ const rec=new FlightRecording();
+ rec.observe(bank);
+ bank.velocity.x=-50;
+ for(let i=0;i<100&&!bank.result;i++){advanceFlight(bank,{},.01);rec.observe(bank);}
+ assert.equal(bank.result?.outcome,'bank');
+ assert.equal(createHistoricalRescue(bank),null);
+ assert.equal(rec.sample(0,bank.time).water.fatal,'bank');
+ assert.equal(rec.sample(0,100).water.fatal,null);
+ assert.equal(rec.sample(0,bank.time).impact.type,'bank');
+});
+
+test('one U6 substep with main wheels on opposite sides of the west bank chooses the low side',async()=>{
+ const {integrateOffField}=await import('../src/history/off-field-landing.js');
+ const {heightAt,landing}=airportOf(frame).scenery,z=-6700;
+ const x=1900+500*landing.riverCrossing({x:1900,z},{x:2400,z});
+ for(const roll of [-.02,.02]){
+  const s=createFlight(null,frame);
+  Object.assign(s,{airborne:true,x,z,y:heightAt(x,z)+2.92,yaw:0,pitch:0,roll,velocity:{x:0,y:-40,z:-70}});
+  integrateOffField(s,{x:0,y:0,z:0},.004,landing);
+  if(roll<0){
+   assert.ok(!s.water&&s.offField.touchdown);
+   const p=s.offField.touchdown.point;
+   assert.ok(!landing.river(p.x,p.z));
+  }else{
+   assert.ok(s.water&&!s.offField.touchdown);
+   const p=s.water.firstImpact.point;
+   assert.ok(landing.river(p.x,p.z));
+  }
  }
 });

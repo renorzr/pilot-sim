@@ -1,4 +1,4 @@
-import manifest from './manifest-v2.json' with {type:'json'};
+import manifest from './manifest-v3.json' with {type:'json'};
 import {prepareRecordedAirport} from '../../replay/recorded-airports.js';
 import {layoutIdentity} from '../../airports/layout-identity.js';
 

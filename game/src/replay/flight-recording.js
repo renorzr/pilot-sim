@@ -131,7 +131,7 @@ export class FlightRecording{
    seg.trail??=[];
    while(seg.trail.length<track.length)seg.trail.push({...track[seg.trail.length]});
    chunk.ural??=[];
-   chunk.ural[row]={...state,count:track.length};
+   chunk.ural[row]={...state,count:track.length,river:s.water&&structuredClone(s.water)};
    if(s.result)seg.offFieldResult={time:s.time,result:structuredClone(s.result)};
   }
   if(s.offField){
@@ -218,7 +218,7 @@ export class FlightRecording{
    // Acknowledgement or a diversion may revise the plan again while paused.
    if(routeChanged&&p.time<s.time)for(const e of plan.events)if(e.firedAt===s.time)this.event('fault',s,e.id);
    if(Math.abs(s.roll)>.14&&Math.abs(p.roll)<=.14&&s.airborne&&s.time-(this.lastTurn??-100)>20){events.push('turn');this.lastTurn=s.time;}
-   if(s.ural178&&!s.result&&s.ural178.stage!==p.uralStage)events.push(s.ural178.stage==='stopped'?'parked':s.ural178.stage);
+   if(s.ural178&&!s.water&&!s.result&&s.ural178.stage!==p.uralStage)events.push(s.ural178.stage==='stopped'?'parked':s.ural178.stage);
    if(s.cx780?.stage!==p.cx780Stage){
     if(s.cx780?.stage==='stopped')events.push('parked');
     if(s.cx780?.stage==='evacuation')events.push('evacuation');
@@ -294,7 +294,8 @@ export class FlightRecording{
    s.airData.wind=sampleWeather(s.weather,s,s.time).wind;
   }
   if(seg.trail){
-   const {count,...state}=seg.chunks[Math.floor(a/CHUNK)].ural[a%CHUNK];
+   const {count,river,...state}=seg.chunks[Math.floor(a/CHUNK)].ural[a%CHUNK];
+   if(river)s.water=structuredClone(river);
    s.ural178={...state,track:structuredClone(seg.trail.slice(0,count))};
    if(seg.offFieldResult?.time<=time)s.result=structuredClone(seg.offFieldResult.result);
   }

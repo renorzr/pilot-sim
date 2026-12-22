@@ -1,0 +1,34 @@
+{
+  "zh": {
+    "path": "assets/history/ural178/rescue-zh-1-dd7f01eaefab315c.mp3",
+    "sha256": "dd7f01eaefab315cfa86a93b9a13082e8720bc77bf2c28cffc92c3679f3f5902",
+    "duration": 7.686,
+    "events": [
+      {
+        "id": "ural178-river-1",
+        "role": "responder",
+        "profile": "responder",
+        "voice": "yunjian",
+        "text": "救援艇已抵达莫斯科河迫降地点。乘客正在撤离，请派救护车到岸边接应。",
+        "at": 0.55,
+        "duration": 6.936
+      }
+    ]
+  },
+  "en": {
+    "path": "assets/history/ural178/rescue-en-1-e6a523b3f6ece5dd.mp3",
+    "sha256": "e6a523b3f6ece5dd108596df6207792c263979a84fcc3d5c96be76742889b0d5",
+    "duration": 9.054,
+    "events": [
+      {
+        "id": "ural178-river-1",
+        "role": "responder",
+        "profile": "responder",
+        "voice": "aria",
+        "text": "Rescue boats are alongside on the Moskva River. Passengers are evacuating. Send ambulances to the riverbank.",
+        "at": 0.55,
+        "duration": 8.304
+      }
+    ]
+  }
+}

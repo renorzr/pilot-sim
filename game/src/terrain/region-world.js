@@ -160,7 +160,33 @@ export function tileGeometry(grid,left,top,elevation){
  return g;
 }
 
-export function createRegionWorld(scene,airport,water,surface){
+// A short recorded flight can keep its whole horizon resident. The fine
+// insert occupies exactly two tiles, including all possible slide endpoints.
+function recordedRegion(scene,airport,terrain){
+ const {region:{step,radius},heightAt}=airport.scenery;
+ const sample=(x,z)=>({msl:heightAt(x,z)+airport.elevationM,wet:0,sea:false});
+ const grid={step,source:airport,sample,extended:sample};
+ const root=new THREE.Group();
+ root.name='regional-terrain';
+ for(let z=-radius;z<radius;z+=TILE_SIZE)for(let x=-radius;x<radius;x+=TILE_SIZE){
+  if(x===-5000&&(z===-15000||z===-5000))continue;
+  const g=tileGeometry(grid,x,z,airport.elevationM);
+  const {position,uv}=g.attributes;
+  g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(position.count*3).fill(1),3));
+  for(let i=0;i<position.count;i++)uv.setXY(i,position.getX(i)/25,-position.getZ(i)/25);
+  const mesh=new THREE.Mesh(g,terrain.material);
+  mesh.name='terrain-'+x+','+z;
+  root.add(mesh);
+ }
+ scene.add(root);
+ return {root,dispose(){
+  root.removeFromParent();
+  for(const mesh of root.children)mesh.geometry.dispose();
+ }};
+}
+
+export function createRegionWorld(scene,airport,water,surface,terrain){
+ if(airport.event)return airport.scenery.region&&terrain?recordedRegion(scene,airport,terrain):null;
  const region=regionTerrain(airport);
  if(!region||airport.mountainous)return null;
  const {grid,toLocal}=region,near=grid.near;

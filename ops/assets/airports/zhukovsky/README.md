@@ -96,3 +96,52 @@ approximates an easterly August morning. Stalk compression is a visual
 envelope around the body and nacelles. Soil marks use loaded contact
 samples. Replaying the guided controls can produce a different first
 contact part, slide distance and heading from the investigation.
+
+## UUBW 2019 v3
+
+This edition uses the same dated Sentinel acquisition, horizontal fit, event
+coordinates and field survey constraints as v2. The edition is for the
+historical mission only. Its 12/30 chart is independent of operational taxi
+graphs. The short diagonal strip and its service branches are visual pavement.
+The five right exits (stations 220, 1320, 2280, 3330 and 4390 m), breaks in
+the parallel and research aprons were re-read on the TCI grid. Bright cloud
+obscures part of the southern taxiway. Its continuity, widths and all lights,
+stand lines and holding points are estimates. No surveyed lighting plan is
+claimed. The apron and hangar rectangles, bridge on the access road, road
+centre lines and tree belts are interpretive traces. Residential positions
+use the brightest roof-like 10 m pixel per 50 m cell inside selected built-up
+areas. This can miss darker buildings or detect a bright road. Individual
+extents, orientations, uses and heights are inferred. These are game
+obstacles, unsuitable as a building inventory or for navigation.
+
+Rebuild with Python 3.11, passing local downloads of
+[N55E038](https://s3.amazonaws.com/elevation-tiles-prod/skadi/N55/N55E038.hgt.gz)
+and [N55E037](https://s3.amazonaws.com/elevation-tiles-prod/skadi/N55/N55E037.hgt.gz)
+in that order to [edition.py](edition.py). It checks both input hashes and
+writes the new layout and manifest. The self-hosted surface contains modified
+Copernicus Sentinel data 2019. Heights use [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/),
+Skadi, WGS84 one arc-second posts. Global GMTED2010 and SRTM terrain
+data courtesy of the U.S. Geological Survey. See [source attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
+The regional [SRTM source](https://www.usgs.gov/centers/eros/science/usgs-eros-archive-digital-elevation-shuttle-radar-topography-mission-srtm)
+is February 2000, EGM96 orthometric metres. The composite has no local
+per-pixel epoch or vertical transformation to the MAK chart. Only regional
+relief is inferred from it. Bilinear resampling yields the following check
+in metres before grading.
+
+| Point | DEM | Chart or site | DEM minus control |
+|---|---:|---:|---:|
+| 12 | 118.0 | 122.2 | -4.2 |
+| 30 | 109.6 | 114.5 | -4.9 |
+| Impact | 104.0 | 105 | -1.0 |
+| Stop | 104.3 | 105 | -0.7 |
+
+The 281 × 281 decimetre array spans ±35 km at 250 m spacing. Inside
+x = -2750..4000 and station = -2250..10750 the chart profile, floodplain,
+embankment and transverse channel take priority. A 1 km transition joins
+the regional elevations. Two central 10 km tiles contain the high detail
+insert including the 9.82 km stop, slide and reverse view. The other 47
+remain resident for camera turns. Ground under the bridge remains water.
+The deck and piers are solid obstacles, with graded road approaches.
+Buildings and trees use conservative bounding boxes. Paint, glass mullions,
+roof trim, lamps and crop effects are decorative. The maize contact model,
+recorded track and reversible compression are unchanged.

@@ -45,7 +45,6 @@ export function cropTrail(scene,meshes,field,heightAt){
 }
 
 export function eventEffects(scene,airport,trail){
- const evacuate=evacuationScene(scene,airport);
  const birds=new T.Group(),wing=new T.ConeGeometry(.09,.67,3),plumage=new T.MeshBasicMaterial({color:0x423e38});
  for(let i=0;i<48;i++){
   const bird=new T.Group();
@@ -57,52 +56,11 @@ export function eventEffects(scene,airport,trail){
  scene.add(birds);
  return (s,camera)=>{
   const u=s.ural178;
-  trail(u?.track,camera,s.time,s);
-  evacuate(s);
+  trail(u?.track,camera,s.time);
   birds.visible=!!u&&!s.landed&&s.speed>74&&(!u.strikeAt||s.time-u.strikeAt<2);
   if(!birds.visible)return;
   const station=u.strikeZ??Math.min(s.z-40,-2450);
   birds.position.set((station-s.z)*.14,airport.scenery.heightAt(0,station),station);
   birds.children.forEach((b,i)=>b.children.forEach((m,j)=>m.rotation.z=(j?1:-1)*(1.35+.48*Math.sin(i+s.time*15))));
- };
-}
-
-// Exit lanes and walking speed are illustrative. Reconstruct every position
-// from recorded time so a backwards seek cannot leave a crowd on the ground.
-function evacuationScene(scene,{scenery}){
- const group=new T.Group(),mat=new T.MeshStandardMaterial({color:0xe4aa4b});
- scene.add(group);
- const exits=[];
- for(const side of [-1,1])for(const z of [-15,14]){
-  const slide=new T.Mesh(new T.BoxGeometry(5.65,.25,1.45),mat);
-  slide.userData.eventAnimated=true;slide.rotation.z=-side*.42;slide.position.set(side*4.4,1.35,z);
-  group.add(slide);exits.push({side,z});
- }
- const bodies=new T.InstancedMesh(new T.CapsuleGeometry(.23,.8,3,6),new T.MeshStandardMaterial(),233);
- const heads=new T.InstancedMesh(new T.SphereGeometry(.18,6,5),new T.MeshStandardMaterial({color:0x995f42}),233);
- const m=new T.Matrix4(),c=new T.Color();
- for(let i=0;i<233;i++)bodies.setColorAt(i,c.setHSL((i*.383)%1,.45,.32+.15*(i%4)));
- bodies.frustumCulled=heads.frustumCulled=false;
- group.add(bodies,heads);
- return s=>{
-  const u=s.ural178;
-  group.visible=!!u&&['evacuation','complete'].includes(u.stage);
-  if(!group.visible)return;
-  group.rotation.y=-s.yaw;group.position.set(s.x,scenery.heightAt(s.x,s.z),s.z);
-  bodies.count=heads.count=u.evacuated;
-  for(let i=0;i<u.evacuated;i++){
-   const {side,z}=exits[i%4],age=s.time-u.stopAt-2-(i+1)*14/233;
-   const lane=(i>>2)%5,travel=Math.min(1,age/.85);
-   const x=side*(2+5*travel+(lane-2)*.52*travel);
-   let y=2.5*(1-travel)+.76;
-   const along=z+Math.max(0,age-.85)*1.7+Math.sin(i)*.35;
-   if(scenery.plain){
-    const c=Math.cos(s.yaw),d=Math.sin(s.yaw);
-    y+=(scenery.heightAt(s.x+c*x-d*along,s.z+d*x+c*along)-group.position.y)*travel;
-   }
-   bodies.setMatrixAt(i,m.makeTranslation(x,y,along));
-   heads.setMatrixAt(i,m.makeTranslation(x,y+.76,along));
-  }
-  bodies.instanceMatrix.needsUpdate=heads.instanceMatrix.needsUpdate=true;
  };
 }

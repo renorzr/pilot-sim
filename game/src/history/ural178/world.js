@@ -1,6 +1,8 @@
+import {createWaterWake} from '../water-wake.js';
+import {airfield} from './airfield.js';
 import {harvest} from './harvest.js';
 import {floodplainMaterial,drawBanks} from './ground.js';
-import {section} from './floodplain.js';
+import {section,RIVER_OFFSET} from './floodplain.js';
 import {cropTrail,eventEffects} from './effects.js';
 import * as T from 'three';
 import {surfaceDepth,GROUND_LAYERS} from '../../airports/ground-layers.js';
@@ -61,9 +63,15 @@ function land(scene,airport){
  const ground=batch(scene,'shared-DEM-terrain',heightAt,0,{map:grain(),diffuse:!!plain});
  const cuts=(...values)=>[...new Set(values)].sort((a,b)=>a-b);
  const {widthM:width,lengthM:length}=data.runways[0],edge=width/2;
- const xs=cuts(west,west+10,east-10,east,from-100,from,to,to+100,-edge,edge,-14000,-3600,-3500,l,l+10,r-10,r,3500,3600,14000,
+ let xs=cuts(west,west+10,east-10,east,from-100,from,to,to+100,-edge,edge,-14000,-3600,-3500,l,l+10,r-10,r,3500,3600,14000,
   ...Array.from({length:105},(_,i)=>i*75-3900));
- const ss=cuts(...stations,...Array.from({length:189},(_,i)=>-1500+i*75));
+ let ss=cuts(...stations,...Array.from({length:189},(_,i)=>-1500+i*75));
+ if(scenery.region){
+  const lattice=(start,n)=>Array.from({length:n+1},(_,i)=>start+i*250);
+  const [x,a,b,w]=data.bridge;
+  xs=cuts(...xs.filter(t=>Math.abs(t)<5000),...lattice(-5000,40),x-w,x-w/2,x+w/2,x+w);
+  ss=cuts(...ss.filter(t=>t>-5000&&t<15000),...lattice(-5000,80),a-100,a,b,b+100);
+ }
  const palette=[0x869749,0x8a9847,0x959853,0x738b49,0x7a8d45,0xa89a62,0x837f4a];
  for(let j=1;j<ss.length;j++)for(let i=1;i<xs.length;i++){
   const x=xs[i-1],u=xs[i],s=ss[j-1],v=ss[j];
@@ -74,12 +82,31 @@ function land(scene,airport){
   if(s>=start&&v<=end&&x>=l&&u<=r)color=0x625033;
   if(Math.abs((s+v)/2-embankment.station)<=embankment.width/2&&x>=-3500&&u<=3500)color=0x69665a;
   if(plain)color=0xffffff;
+  if(scenery.region&&(x<-2750||u>4000||s<-2250||v>10750)){
+   // The extra chart cuts make rectangular cells inside a DEM square.
+   // Preserve its diagonal when a cut would otherwise cross the crease.
+   const step=scenery.region.step,diagonal=(Math.floor(x/step)-Math.floor(s/step))*step;
+   if(x-v<diagonal&&u-s>diagonal){
+    const points=[[x,s],[u,s],[u,v],[x,v]];
+    for(const side of [-1,1]){
+     const poly=[];
+     for(let k=0;k<4;k++){
+      const a=points[k],b=points[(k+1)%4];
+      const p=a[0]-a[1]-diagonal,q=b[0]-b[1]-diagonal;
+      if(p*side>=0)poly.push(a);
+      if(p*q<0)poly.push(a.map((t,j)=>t+(b[j]-t)*p/(p-q)));
+     }
+     for(let k=2;k<poly.length;k++)ground.quad([poly[0],poly[k-1],poly[k],poly[k]],color);
+    }
+    continue;
+   }
+  }
   ground.rect(x,u,s,v,color);
  }
  const terrain=ground.finish();
  if(plain)floodplainMaterial(terrain,airport);
  const water=batch(scene,'Moskva and drainage',heightAt,1,{roughness:.38});
- if(plain)drawBanks(water,plain);
+ if(plain)drawBanks(water,plain,!!scenery.region);
  else for(let i=1;i<river.length;i++){
   const [x,s]=river[i-1],[u,v]=river[i];
   const breaks=[s,...ss.filter(t=>s<t&&t<v),v];
@@ -91,7 +118,8 @@ function land(scene,airport){
  }
  const half=field.ditchWidth/2-1;
  for(let x=west+10;x<east-10;x+=50)water.rect(x,Math.min(x+50,east-10),field.ditchStation-half,field.ditchStation+half,0x46594b);
- water.finish().position.y=.015;
+ water.finish().position.y=RIVER_OFFSET;
+ if(scenery.region)return terrain;
  const paving=batch(scene,'taxiways and roads',heightAt,1);
  for(const list of [data.pavements,data.roads])for(const [from,s,u,v,w] of list){
   const x=from===0&&s===v&&s>0&&s<length?edge:from;
@@ -258,11 +286,28 @@ function maize(scene,airport){
   detail.geometry.setDrawRange(first,last-first);
  };
 }
-function structures(scene,{solids,plain}){
- const boxes=[],crowns=[];
+function structures(scene,{solids,plain,region}){
+ const boxes=[],crowns=[],roofs=[];
  for(const o of solids){
   const {id,cx,cz,width,depth,baseY,topY}=o,h=topY-baseY;
   const add=(list,w,d,y,t,c)=>list.push([cx,y+t/2,cz,w,t,d,c,id]);
+  if(o.kind==='bridge'||o.kind==='pier'){
+   add(boxes,width,depth,baseY,h,o.kind==='bridge'?0x655f57:0x99938a);
+   continue;
+  }
+  if(id==='tower-shaft'){add(boxes,width,depth,baseY,h,0xeee9d8);continue;}
+  if(region&&id==='tower'){
+   add(boxes,width,depth,topY-6,6,0x2f5261);
+   for(const y of [topY-6,topY-.7])add(boxes,width+.2,depth+.2,y,.7,0xe5e1d7);
+   continue;
+  }
+  if(region&&id.startsWith('terminal')){
+   add(boxes,width,depth,baseY,h,0x405967);
+   for(let y=baseY+1;y<topY-1;y+=4)add(boxes,width+.3,depth+.3,y,.75,0xbfc7c7);
+   for(let z=5;z<depth;z+=8)boxes.push([cx,baseY+h/2,cz-depth/2+z,width+.6,h,.65,0xd4d2c9,id+'-frame']);
+   add(boxes,width+.8,depth+.8,topY-.8,.8,0xd3d2c6);
+   continue;
+  }
   if(o.kind==='tree'){
    add(boxes,1,1,baseY,h*.55,0x58422d);
    add(crowns,width,depth,baseY+h*.18,h*.82,[0x405b31,0x526e34,0x5e7639,0x324e31][boxes.length%4]);
@@ -271,7 +316,8 @@ function structures(scene,{solids,plain}){
    if(plain&&house){
     const tone=[0x946851,0x605e55,0x55716b,0x803935,0x726351][boxes.length%5];
     add(boxes,width,depth,baseY,h*.77,0xc6b998);
-    for(let i=0;i<4;i++)add(boxes,width,depth*(1-i*.23),baseY+h*(.77+i*.0575),h*.0575,tone);
+    if(region)add(roofs,width,depth,baseY+h*.77,h*.23,tone);
+    else for(let i=0;i<4;i++)add(boxes,width,depth*(1-i*.23),baseY+h*(.77+i*.0575),h*.0575,tone);
     continue;
    }
    if(plain&&!mast){
@@ -287,11 +333,21 @@ function structures(scene,{solids,plain}){
     add(boxes,width+.03,depth+.03,y,1.4,mast?0xeee4cf:0x405762);
   }
  }
- for(const [all,geo,name] of [[boxes,new T.BoxGeometry(),'structures'],[crowns,new T.SphereGeometry(.5,4,4),'crowns']]){
+ const parts=[[boxes,new T.BoxGeometry(),'structures'],[crowns,new T.SphereGeometry(.5,4,4),'crowns']];
+ if(roofs.length){
+  const roof=new T.BufferGeometry();
+  roof.setAttribute('position',new T.Float32BufferAttribute([
+   -.5,-.5,-.5,.5,-.5,-.5,-.5,-.5,.5,.5,-.5,.5,-.5,.5,0,.5,.5,0
+  ],3));
+  roof.setIndex([0,4,1,1,4,5,2,3,4,3,5,4,0,2,4,1,5,3]);
+  roof.computeVertexNormals();
+  parts.push([roofs,roof,'gable roofs']);
+ }
+ for(const [all,geo,name] of parts){
   // Split along the route to reject entire villages behind the camera.
   const cells=new Map();
   for(const item of all){
-   const sector=plain?Math.floor(-item[2]/1250):0;
+   const sector=region?Math.floor(item[0]/2000)+':'+Math.floor(item[2]/2000):plain?Math.floor(-item[2]/1250):0;
    if(!cells.has(sector))cells.set(sector,[]);
    cells.get(sector).push(item);
   }
@@ -308,14 +364,17 @@ function structures(scene,{solids,plain}){
   }
  }
 }
-export function buildWorld({scene,airport}){
- const terrain=land(scene,airport),runwayMat=runway(scene,airport);
+export function buildWorld({scene,airport,asphalt}){
+ const terrain=land(scene,airport),runwayMat=airport.scenery.region?airfield(scene,airport,asphalt):runway(scene,airport);
  const effects=eventEffects(scene,airport,airport.scenery.plain?maize(scene,airport):corn(scene,airport));
  structures(scene,airport.scenery);
  // The fixed sunlight covers the terminal only. Reuse the static shadow
  // map between camera cells unless the visible aircraft enters its volume.
  let lastCell;
- function updateEvent(s,camera,renderer,visible){
+ const {riverAt,heightAt}=airport.scenery;
+ const wake=riverAt&&createWaterWake(scene,{waterAt:riverAt,current:{x:0,z:0},levelAt:(x,z)=>heightAt(x,z)+RIVER_OFFSET});
+ function updateEvent(s,camera,renderer,visible,sampleState){
+  if(wake&&s.aircraft)wake.update(s,{sampleState});
   effects(s,camera);
   if(!renderer)return;
   const cell=Math.floor(camera.position.x/150)+':'+Math.floor(camera.position.z/150);

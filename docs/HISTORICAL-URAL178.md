@@ -21,7 +21,30 @@ hash, frame and station coordinates.
 
 ## Game calibration
 
-Both modes use the same simulation. In the crew panel select reduced thrust,
+Both modes use the same simulation. On v3, choose a runway start or crew
+departure. The estimated east apron stand uses the common pushback animation.
+Crew taxi follows the station 220 connector under wheel forces and stops on
+12. Pushback and taxi have separate skips. The departure clock for the
+300-second scenario limit starts at runway readiness.
+
+The game deliberately postpones the recorded one-metre encounter. For a
+straight return, project the ground velocity to the first runway edge.
+Estimate the earliest touchdown by removing lift immediately and omitting
+the flare. Allow 1.5 m/s² horizontal deceleration during that fall and
+the A321's 5.8 m/s² manual brake rate plus 2.5 m/s² for resistance, drag
+and reverse, with immediate full wheel loading. These optimistic allowances
+are gameplay estimates. A strike needs established climbing flight above
+30 m and more distance than remains even under these assumptions.
+
+The flock aims 2.2 s ahead once the margin is within 1.4 s of ground travel.
+Airport-frame positions depend only on the saved prediction, seed and time.
+A swept intersection with an inlet or the forward fuselage commits the
+event at the end of that physics tick. A missed flock clears before any new
+prediction. The increased damaged drag coefficient (.106 clean), earlier
+descent and river turn compensate for extra energy and reduced turning
+distance. All crew guidance continues to use stick inputs.
+
+In the crew panel select reduced thrust,
 then arm rotation at 166 kt. About five seconds after the strike select
 TOGA and choose the maize field to the left. Retract gear descending through
 120 ft. Select idle near the elevated road at station 8.45 km.

@@ -1,3 +1,4 @@
+import {birdAt,birdCount} from './encounter.js';
 import * as T from 'three';
 
 // A one-metre mask clips both the long crop rows and the canopy. Replace
@@ -45,22 +46,28 @@ export function cropTrail(scene,meshes,field,heightAt){
 }
 
 export function eventEffects(scene,airport,trail){
- const birds=new T.Group(),wing=new T.ConeGeometry(.09,.67,3),plumage=new T.MeshBasicMaterial({color:0x423e38});
- for(let i=0;i<48;i++){
+ const birds=new T.Group(),wing=new T.ConeGeometry(.13,.86,3),plumage=new T.MeshBasicMaterial({color:0x423e38});
+ for(let i=0;i<birdCount;i++){
   const bird=new T.Group();
   for(const side of [-1,1]){
-   const part=new T.Mesh(wing,plumage);part.userData.eventAnimated=true;part.position.x=side*.29;bird.add(part);
+   const part=new T.Mesh(wing,plumage);part.userData.eventAnimated=true;part.position.x=side*.38;bird.add(part);
   }
-  bird.position.set(Math.sin(i*71)*23,1+i%6,-i*1.4);birds.add(bird);
+  birds.add(bird);
  }
- scene.add(birds);
+ birds.name='U6 flock';birds.visible=false;scene.add(birds);
  return (s,camera)=>{
   const u=s.ural178;
   trail(u?.track,camera,s.time,s);
-  birds.visible=!!u&&!s.landed&&s.speed>74&&(!u.strikeAt||s.time-u.strikeAt<2);
+  const f=u?.flock;
+  birds.visible=!!f&&s.time>=f.start&&s.time<f.time+3;
   if(!birds.visible)return;
-  const station=u.strikeZ??Math.min(s.z-40,-2450);
-  birds.position.set((station-s.z)*.14,airport.scenery.heightAt(0,station),station);
-  birds.children.forEach((b,i)=>b.children.forEach((m,j)=>m.rotation.z=(j?1:-1)*(1.35+.48*Math.sin(i+s.time*15))));
+  const fade=Math.min(1,(s.time-f.start)*3,(f.time+3-s.time)*2);
+  birds.children.forEach((b,i)=>{
+   const p=birdAt(f,i,s.time);
+   b.position.set(p.x,p.y,p.z);
+   b.scale.setScalar(fade);
+   b.rotation.y=-1.98;
+   b.children.forEach((m,j)=>m.rotation.z=(j?1:-1)*(1.35+.48*Math.sin(i+s.time*15)));
+  });
  };
 }

@@ -12,7 +12,10 @@ export function bodyProbes(s){const d=aircraftDefinition(s),variant=s.aircraft?.
 
 export function bearingSurface(x,z,s){
  const runway=runwaySurfaceAt(x,z,s,true);if(runway)return runway;
- const a=airportOf(s);if(a.event||a.oceanic)return null;
+ const a=airportOf(s);
+ if(['push','taxi'].includes(s.ural178?.stage)&&a.scenery.surfaceAt(x,z)==='concrete')
+  return {type:'ground',id:'apron',height:a.scenery.heightAt(x,z),normal:{x:0,y:1,z:0}};
+ if(a.event||a.oceanic)return null;
  const height=surfaceHeight(x,z,s);if(waterAt(x,z,s,height))return null;
  return{type:'ground',id:'ground',height,normal:{x:0,y:1,z:0}};
 }
@@ -50,6 +53,7 @@ export function usesGroundAttitude(s){
  const radius=contactRadius(spec)+2;
  const floor=surfaceHeight(s.x,s.z,s);if(s.airborne&&s.y-floor>radius)return false;
  const transform=bodyTransform(s);
+ if(s.ural178?.stage==='taxi')return true;
  if(a.event){
   if(!runwayMayIntersect(s,s,s,radius))return false;
   for(const p of bodyProbes(s)){const q=bodyPoint(s,p,transform),r=runwaySurfaceAt(q.x,q.z,s,true);if(r&&q.y-r.height<2)return true;}

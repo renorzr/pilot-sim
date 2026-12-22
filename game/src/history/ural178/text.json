@@ -1,4 +1,8 @@
 {
+  "机位推出与机组滑行": "Pushback and crew taxi",
+  "跑道起飞准备": "Ready on runway",
+  "跳过推出": "Skip pushback",
+  "跳过滑行": "Skip taxi",
   "压缩高度和时间，堤宽、坡度、水位与建筑高度为估算，机内通话为补写。水上迫降是假设分支。": "Compressed altitude and timing. Estimated crest width, slopes, water level, building heights and dramatized crew dialogue. Ditching is hypothetical.",
   "停稳 · 正在撤离": "Stopped · Evacuating",
   "保持航向 {hdg}°。机组先尝试风车重启，再使用 APU 辅助启动。": "Hold {hdg}°. Crew will try a windmill relight, then starter assist on APU.",

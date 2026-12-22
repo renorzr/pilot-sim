@@ -1,3 +1,4 @@
+import {departureStep} from './history/ural178/departure.js';
 import {stepRiver,evacuation,URAL,initUral,uralInput,afterUral,height,settleUral} from './history/ural178/runtime.js';
 import {guideContact} from './traffic/guide-contact.js';
 import {advanceTraffic} from './traffic/dispatch.js';
@@ -390,6 +391,7 @@ export function advanceFlight(s,input,dt,options){
 function advanceFlightStep(s,input,dt,options,dispatch){
   let RUNWAY=runwayOf(s);
   if(s.result||dt<=0)return;dt=clamp(dt,0,.05);s.time+=dt;
+  if(s.ural178&&departureStep(s,saveCheckpoint))return;
   if(s.ural178&&s.water){
    updateStick(s,input,dt);stepEngines(s,0,dt);stepRiver(s,dt);updateVisualReferences(s);return;
   }
@@ -425,10 +427,10 @@ function advanceFlightStep(s,input,dt,options,dispatch){
   const previous={x:s.x,y:s.y,z:s.z,pitch:s.pitch,roll:s.roll,yaw:s.yaw};
   if(groundActive(s)){s.stickPitch=0;s.spoilersArmed=false;s.autoBrake='OFF';}
   const layout=s.ural178?airportOf(s).scenery.landing:s.mission?.kind==='off-field'?getLevel(s.levelId)?.offField:null;
-  const field=activeOffField(s,layout,dt);
+  const field=s.ural178?.stage!=='taxi'&&activeOffField(s,layout,dt);
   stepAttitude(s,dt,undefined,field);stepDynamics(s,dt,field?layout:null);observeContinuousMotion(s,previous);
   if(s.ural178){
-    updateVisualReferences(s);s.terrain.clearanceFt=radioAltitude(s);afterUral(s,saveCheckpoint);return;
+    updateVisualReferences(s);s.terrain.clearanceFt=radioAltitude(s);afterUral(s,saveCheckpoint,previous,dt);return;
   }
   if(field){
     updateVisualReferences(s);updateRadio(s);

@@ -5,8 +5,9 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import * as T from 'three';
 import {prepareUral178Scene} from '../src/history/ural178/index.js';
-import {height,commandUral} from '../src/history/ural178/runtime.js';
-import {createFlight,restoreCheckpoint,advanceFlight,toggleGear,setLever} from '../src/flight.js';
+import {birdAt,returnEnvelope} from '../src/history/ural178/encounter.js';
+import {height,commandUral,afterUral} from '../src/history/ural178/runtime.js';
+import {createFlight,restoreCheckpoint,advanceFlight,toggleGear,setLever,KT} from '../src/flight.js';
 import {airportOf} from '../src/airports/registry.js';
 import {FlightRecording} from '../src/replay/flight-recording.js';
 import {createReplay,replayFrame,seekRecordedTime} from '../src/replay/highlights.js';
@@ -65,6 +66,13 @@ test('RWY 12 through strike, belly slide, evacuation and recorded outcome',()=>{
  };
  const t=s.offField.touchdown.time+2,first=draw(t);
  assert.ok(first.every(([n])=>n>0));assert.deepEqual(draw(t),first);
+ const flock=scene.getObjectByName('U6 flock');
+ for(const dt of [-1,0,.5,-1]){
+  const time=u.strikeAt+dt;
+  draw(time);
+  const p=birdAt(u.flock,u.encounter.bird,time);
+  assert.ok(flock.visible&&flock.children[u.encounter.bird].position.distanceTo(new T.Vector3(p.x,p.y,p.z))<.001);
+ }
  const stopped=draw(u.stopAt);
  const pRescue=createHistoricalRescue(s);
  assert.equal(s.time,u.stopAt);
@@ -90,6 +98,19 @@ test('RWY 12 through strike, belly slide, evacuation and recorded outcome',()=>{
  const strike=checkpoints.get('strike');
  assert.ok(strike.engines[0].health<.05&&strike.engines[1].health>.7);
  assert.equal(strike.radio.pending[0].event,'bird');
+ assert.equal(rec.events.filter(e=>e.type==='strike').length,1);
+ assert.equal(s.mission.events.filter(e=>e.type==='birds').length,1);
+ const impact=rec.sample(0,u.strikeAt),before=rec.sample(0,u.strikeAt-.001);
+ assert.equal(before.engines[0].health,1);
+ assert.equal(impact.mission.triggerTime,u.strikeAt);
+ assert.equal(impact.mission.events.filter(e=>e.type==='birds').length,1);
+ assert.ok(impact.engines[0].health<.05&&impact.totalThrustN<strike.totalThrustN+1);
+ advanceFlight(strike,{},.01);
+ assert.equal(strike.radio.active.event,'bird');
+ const until=strike.radio.active.until;
+ while(strike.time<=until&&!strike.result)advanceFlight(strike,{},.01);
+ assert.equal(strike.mission.events.filter(e=>e.type==='birds').length,1);
+ assert.equal(strike.radio.history.filter(e=>e.event==='bird').length,1);
  assert.equal(rec.events.filter(e=>e.type==='complete').length,1);
  const replay=createReplay(rec),sample=time=>replayFrame({...replay,elapsed:time-replay.clips[0].start}).state;
  const td=s.offField.touchdown,clip=replay.clips[0];
@@ -389,5 +410,58 @@ test('maize shot uses the retained first wheel load and recovers after a blocked
  for(const time of [12,4,9]){
   seekRecordedTime(clean,time);
   assert.equal(replayFrame(clean).shot.template,'air-follow');
+ }
+});
+
+test('RWY 12 departures, skips and retries meet a moving flock beyond the stopping envelope',()=>{
+ for(const [path,power,rotate,pitch] of [
+  ['stand',.75,166,12],['skipPush',.68,170,8],['skipTaxi',.93,175,14]
+ ]){
+  let s=createFlight(null,{...frame,ural178:{fromStand:true}});
+  if(path==='skipPush')commandUral(s,path);
+  while(s.ural178.stage==='push')advanceFlight(s,{},.02);
+  assert.equal(s.ural178.stage,'taxi');
+  if(path==='skipTaxi')commandUral(s,path);
+  while(s.ural178.stage==='taxi'&&!s.result)advanceFlight(s,{},.02);
+  assert.equal(s.ural178.stage,'takeoff',path);
+  assert.ok(Math.abs(s.x)<4&&Math.abs(s.yaw)<.01);
+  if(path==='skipPush')s=restoreCheckpoint(s);
+  setLever(s,power);
+  let rotation=false,approach;
+  while(!s.ural178.strikeAt&&!s.result&&s.time<205){
+   if(!rotation&&s.speed*KT>=rotate){rotation=true;commandUral(s,'rotate');}
+   if(s.ural178.flock&&!approach)approach={time:s.time,z:s.z};
+   const input=rotation&&pitch!==12?{stick:{pitch:(pitch*Math.PI/180-s.pitch)*21,roll:0}}:{};
+   advanceFlight(s,input,.02);
+  }
+  const u=s.ural178,e=u.encounter;
+  assert.ok(e&&e.height>=30&&e.climb>0&&e.required>e.remaining,path);
+  assert.equal(u.strikeAt,s.mission.triggerTime);
+  assert.equal(s.checkpoint.ural178.strikeAt,u.strikeAt);
+  assert.equal(s.mission.events.filter(e=>e.type==='birds').length,1);
+  assert.ok(s.engines.every(e=>e.damageCause==='bird-strike'));
+
+  console.log(path,'station, AGL, kt, climb, remaining, required',
+   ...[-s.z,e.height,e.speed*KT,e.climb,e.remaining,e.required].map(x=>x.toFixed(1)));
+  const pre=birdAt(u.flock,e.bird,approach.time);
+  for(let i=0;i<50;i++)advanceFlight(s,{},.02);
+  const post=birdAt(u.flock,e.bird,s.time);
+  assert.ok(pre.z<approach.z-100&&post.z>s.z+50&&post.x-pre.x>25&&post.z>pre.z);
+  assert.equal(s.mission.events.filter(e=>e.type==='birds').length,1);
+ }
+});
+
+test('runway end distinguishes a real departure from unloaded wheels or an excursion',()=>{
+ const s=createFlight(null,frame);
+ s.velocity.z=-90;
+ s.z=-2200;
+ assert.ok(returnEnvelope(s,1).required<returnEnvelope(s,1).remaining);
+ for(const [x,z,airborne,flightEstablished] of [[0,-4601,false,false],[0,-4601,true,false],[36,-1000,false,false],[0,-4601,true,true]]){
+  const f=structuredClone(s);
+  Object.assign(f,{x,z,airborne,y:airborne?10:0,verticalSpeed:2});
+  Object.assign(f.runwayContact,{flightEstablished,supported:!airborne});
+  afterUral(f,()=>{},s,.01);
+  assert.equal(f.result?.outcome,flightEstablished?undefined:'runway');
+  assert.ok(!f.ural178.strikeAt);
  }
 });

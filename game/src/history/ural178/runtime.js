@@ -1,3 +1,5 @@
+import {encounter,established} from './encounter.js';
+import {startDeparture,taxiInput} from './departure.js';
 import {stepScrape,firePenalty} from '../../sim/ground-scrape-heat.js';
 import {RIVER_OFFSET} from './floodplain.js';
 import {stepWaterDynamics,waterEntryQuality} from '../../sim/water-contact.js';
@@ -23,6 +25,7 @@ export function initUral(s,options={}){
  s.systems.autoThrustAvailable=false;
  s.checkpointLabel='12 · 起飞';
  assignHistoricalCast(s.radio);
+ if(options.fromStand&&layout.id==='uubw/2019-v3')startDeparture(s);
 }
 function say(s,event){
  const r=s.radio,clip='us1549-'+event+'-0',line=historicalClip(clip,r.language);
@@ -33,6 +36,11 @@ function say(s,event){
 export function commandUral(s,command){
  const u=s.ural178;
  if(s.result||s.landed||s.water)return;
+ if(u.stage==='push'||u.stage==='taxi'){
+  if(command==='skipPush'&&u.stage==='push')u.skipPush=true;
+  if(command==='skipTaxi'&&u.stage==='taxi')u.skipTaxi=true;
+  return;
+ }
  if(command==='river'&&!airportOf(s).scenery.riverAt)return;
  if(command==='rotate'&&!u.strikeAt)u.assist=true;
  if(u.strikeAt&&['corn','straight','river'].includes(command)){
@@ -44,6 +52,7 @@ export function commandUral(s,command){
 export const height=s=>s.y-airportOf(s).scenery.heightAt(s.x,s.z)-2.8;
 export function uralInput(s,input){
  const u=s.ural178,h=height(s);
+ if(u.stage==='taxi')return taxiInput(s);
  if(input.pitch||input.steer||input.stick?.pitch||input.stick?.roll)u.assist=false;
  if(u.strikeAt&&!s.landed){
   const t=s.time-u.strikeAt;
@@ -59,8 +68,8 @@ export function uralInput(s,input){
  const course=Math.atan2(targetX-s.x,Math.max(800,10100+s.z));
  const bank=clamp((course-s.airData.groundTrack)*1.6,-.19,.19);
  const distance=Math.max(250,9370+s.z);
- const descent=u.choice?-clamp(h*s.airData.groundSpeed/distance,1.5,4):0;
- const vs=u.strikeAt&&h>0&&s.time-u.strikeAt<16?clamp((90-h)*.22,0,7):descent;
+ const descent=u.choice?-clamp(h*s.airData.groundSpeed/distance,1.5,6):0;
+ const vs=u.strikeAt&&h>0&&s.time-u.strikeAt<5?clamp((90-h)*.22,0,7):descent;
  const pitch=u.strikeAt?trimAlpha(s)+Math.atan2(vs,s.speed)+.005*(vs-s.verticalSpeed):12*RAD;
  return {...input,stick:{pitch:clamp((pitch-s.pitch)*21,-1,1),roll:s.airborne?clamp((bank-s.roll)*4,-1,1):0}};
 }
@@ -81,14 +90,23 @@ function shutdown(s){
  s.ural178.shutdown=true;s.throttle=0;
  for(const e of s.engines){e.status='off';e.irrecoverable=true;}
 }
-export function afterUral(s,checkpoint){
+export function afterUral(s,checkpoint,previous,dt){
  const u=s.ural178,h=height(s),f=s.offField;
  if(s.result?.scores||u.stopAt!=null)return;
+ if(u.stage==='taxi'){
+  if(s.result||s.time>150||s.airborne||-s.z>335)settleUral(s,false,'runway');
+  return;
+ }
  if(s.water)return assessRiver(s);
- if(!u.strikeAt&&s.airborne&&h>=1){
-  s.aerodynamics={inducedDrag:.064,cleanDrag:.033,liftMax:[1.45,2.12,2.22,2.33,2.5]};
+ const {length,width}=airportOf(s).runway;
+ const outside=-s.z>=length||Math.abs(s.x)>width/2;
+ if(!u.strikeAt&&outside&&!established(s))return settleUral(s,false,'runway');
+ const hit=!s.result&&encounter(s,h,previous,dt);
+ if(hit){
+  u.encounter=hit;
+  s.aerodynamics={inducedDrag:.064,cleanDrag:.106,liftMax:[1.45,2.12,2.22,2.33,2.5]};
   u.strikeZ=s.z;u.strikeAt=s.time;u.stage='strike';s.phase='climb';
-  s.mission.triggered=true;s.mission.triggerTime=s.time;s.mission.events.push({type:'birds',time:s.time});
+  s.mission.triggered=true;s.mission.triggerTime=s.time;s.mission.events.push({type:'birds',time:s.time,...hit});
   s.engines.forEach((e,i)=>{
    e.health=i?.8:.026;e.damageCause='bird-strike';
   });
@@ -115,8 +133,8 @@ export function afterUral(s,checkpoint){
    s.result=null;u.stage='stopped';
   }else settleUral(s,true,'evacuated');
  }else if(s.result)settleUral(s,false,f?.outcome??s.result.reason??'runway');
- else if((!u.strikeAt&&(-s.z>=4600||Math.abs(s.x)>35))||(s.runwayContact?.touchdown&&u.strikeAt))settleUral(s,false,'runway');
- else if(-s.z>14000||Math.abs(s.x)>9000||s.time>300)settleUral(s,false,'outside');
+ else if(s.runwayContact?.touchdown)settleUral(s,false,'runway');
+ else if(-s.z>14000||Math.abs(s.x)>9000||s.time-(u.readyAt??0)>300)settleUral(s,false,'outside');
 }
 
 // Only a fire keeps the simulation running at rest. Preserve the original
@@ -138,8 +156,10 @@ export function evacuation(s,dt){
 // Turn onto the long reach east of the runway, then roll out upstream of the bend.
 function riverInput(s,input,h){
  const course=Math.atan2(2010-s.x,Math.max(450,5500+s.z));
- const bank=clamp(((s.z < -5200 ? .14 : course)-s.airData.groundTrack)*3.6,-.56,.56);
- const vs=s.z > -4000 ? clamp((55-h)*.2,-3,4):-clamp((h-1)*s.airData.groundSpeed/Math.max(300,6650+s.z),1.1,3);
+ const centre=2010+(-s.z-5900)*.15;
+ const heading=s.x>1510?clamp(.15+(centre-s.x)/500,-.35,.6):course;
+ const bank=clamp((heading-s.airData.groundTrack)*3.6,-.72,.72);
+ const vs=s.z > -4000 ? clamp((55-h)*.2,-3,4):-clamp((h-1)*s.airData.groundSpeed/Math.max(300,6570+s.z),1.1,9);
  const pitch=trimAlpha(s)+Math.atan2(vs,s.speed)+.005*(vs-s.verticalSpeed);
  return {...input,stick:{pitch:clamp((pitch-s.pitch)*21,-1,1),roll:clamp((bank-s.roll)*4,-1,1)}};
 }

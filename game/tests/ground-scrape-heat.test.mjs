@@ -11,7 +11,7 @@ import {integrateOffField} from '../src/history/off-field-landing.js';
 import {prepareUral178Scene} from '../src/history/ural178/index.js';
 import {afterUral} from '../src/history/ural178/runtime.js';
 import {FlightRecording} from '../src/replay/flight-recording.js';
-import {createReplay,replayFrame,seekRecordedTime} from '../src/replay/highlights.js';
+import {createReplay,replayFrame} from '../src/replay/highlights.js';
 
 const frame=await prepareUral178Scene(null,p=>readFile(new URL('../../public/'+p,import.meta.url)));
 const taca=()=>createFlight(null,{levelId:layout.levelId,operationsSeed:110});
@@ -93,11 +93,15 @@ for(const create of [taca,corn])for(const severe of [false,true]){
   assert.equal(r.events.filter(e=>e.type===(severe?'failure':'complete')).length,1);
   const replay=createReplay(r);
   replay.director?.complete();
-  assert.ok(replay.clips.some(c=>c.type==='ignition'));
+  if(s.ural178){
+   const cues=replay.clips.flatMap(c=>c.markers.map(m=>m.type));
+   assert.ok(cues.includes('ignition')&&cues.includes(change.type));
+   assert.equal(cues.includes('failure'),severe);
+   assert.ok(replay.clips.every((c,i,a)=>!i||a[i-1].end<c.start));
+  }else assert.ok(replay.clips.some(c=>c.type==='ignition'));
   for(const time of [s.time,stopped,0,change.time,s.time]){
-   if(s.ural178)seekRecordedTime(replay,time);
-   else replay.elapsed=time;
-   const sample=replayFrame(replay).state;
+   replay.elapsed=time;
+   const sample=s.ural178?r.sample(0,time):replayFrame(replay).state;
    if(time===0)assert.ok(!sample.offField?.heat);
    else if(time===stopped)assert.ok(isDeepStrictEqual(sample.offField.heat,s.checkpoint.offField.heat));
    else if(time===change.time)assert.equal(sample.offField.heat.events.at(-1).type,change.type);
@@ -137,7 +141,7 @@ test('simultaneous nacelle ignition retains both sources and one Ural highlight'
  const replay=createReplay(r);
  assert.equal(r.events.filter(e=>e.type==='ignition').length,2);
  assert.equal(replay.clips.filter(c=>c.type==='ignition').length,1);
- seekRecordedTime(replay,s.time);
+ replay.elapsed=s.time-replay.clips[0].start;
  assert.ok(isDeepStrictEqual(replayFrame(replay).state.offField.heat,s.offField.heat));
 });
 

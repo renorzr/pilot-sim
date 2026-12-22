@@ -32,7 +32,7 @@ import {prepareReplayScenery,revealReplayFrame} from './replay/replay-scenery.js
 import {FlightRecording} from './replay/flight-recording.js';
 import {aircraftIdentity} from './aircraft/catalog.js';
 import {aircraftSelectionAvailable} from './missions/aircraft-selection.js';
-import {createReplay,replayOpacity,advanceReplay,changeReplayClip,seekRecordedTime,replayStatus} from './replay/highlights.js';
+import {createReplay,replayOpacity,advanceReplay,changeReplayClip,replayStatus} from './replay/highlights.js';
 import {ReplayControls} from './replay/ReplayControls.jsx';
 import {createAirportWorldManager}from './views/airport-world-manager.js';
 import {arrivalTimeOfDay} from './missions/arrival-state.js';
@@ -482,11 +482,7 @@ export function App(){
      {replayState.stage?.toUpperCase()} BUS {replayState.power.source} · APU {replayState.power.apu.toUpperCase()}
      {replayState.engines.map((e,i)=><span key={i}> · {i+1} {e.start.toUpperCase()} N1 {Math.round(e.n1)}% {Math.round(e.thrustN/1000)} kN</span>)}
     </output>}
-    {resultActive&&<ReplayControls flight={state.airline?.flight} onSeek={state.taca110?seekReplay:state.ural178?value=>{
-      const r=replay.current;if(!r)return;
-      seekRecordedTime(r,value);sound.current?.resetSpeech();
-      setReplayState(replayStatus(r));
-    }:null} prelude={failureState} onSkipPrelude={skipFailure} onPausePrelude={pauseFailure} status={replayState} panel={resultPanel} onPanel={toggleResult} onPause={pauseReplay} onStep={stepReplay} onMenu={openLevels} onRestart={()=>reset(state.mode,true)}/>}
+    {resultActive&&<ReplayControls flight={state.airline?.flight} onSeek={state.taca110?seekReplay:null} prelude={failureState} onSkipPrelude={skipFailure} onPausePrelude={pauseFailure} status={replayState} panel={resultPanel} onPanel={toggleResult} onPause={pauseReplay} onStep={stepReplay} onMenu={openLevels} onRestart={()=>reset(state.mode,true)}/>}
   </div>{!state.result&&<aside className="touch-controls" aria-label="触屏操纵" inert={portrait||cutsceneActive}><span>↑ 前推压头 · ↓ 后拉抬头 · 松手回中</span><div className="touch-buttons"><button {...pointer('left')} aria-label="左转"><ArrowLeft/></button><button {...pointer('up')} aria-label="前推压机头"><ArrowUp/></button><button {...pointer('down')} aria-label="后拉抬机头"><ArrowDown/></button><button {...pointer('right')} aria-label="右转"><ArrowRight/></button><button {...pointer('brake')}>刹车</button></div></aside>}{portrait&&!showLevels&&<div className="orientation-guard"><section className="orientation-dialog" role="dialog" aria-modal="true" aria-labelledby="orientation-title" aria-describedby="orientation-description" tabIndex={-1}><div className="orientation-symbol" aria-hidden="true"><ArrowCounterClockwise size={34}/></div><h1 id="orientation-title">请横屏游玩</h1><p id="orientation-description">旋转设备或加宽窗口后继续。</p>{started&&<p className="orientation-paused">飞行已暂停，转回横屏后点击继续。</p>}<button disabled={cutsceneActive} className="orientation-language" onClick={()=>setLanguage(language==='zh'?'en':'zh')}>{language==='zh'?'English':'ZH'}</button></section></div>}</main>;
 }
 

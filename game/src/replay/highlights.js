@@ -48,28 +48,83 @@ function selectScored(pool,engine,{seed,limit=6}={}){
  while(selected.length<limit){const c=best(options);if(!c)break;selected.push(c);}
  return selected.sort((a,b)=>a.segment-b.segment||a.start-b.start).map((c,id)=>({...c,id}));
 }
+const uralLabels={...labels,strike:'双发鸟击',touchdown:'场外接地',parked:'迫降停稳'};
+function uralHighlights(recording){
+ const path=recording.replaySegments(),clips=[];
+ for(const [index,seg] of path.entries()){
+  const last=recording.sample(seg.id,seg.end),water=last.water;
+  const slide=maizeShot(seg,last);
+  const events=recording.events.filter(e=>e.segment===seg.id&&e.time>=seg.start&&e.time<=seg.end);
+  // At a shared checkpoint the replacement owns the boundary. A stage
+  // already active on its first frame won't emit a second transition.
+  const shared=path[index+1]?.start===seg.end;
+  const markers=[];
+  function mark(type,time,before,after){
+   if(!Number.isFinite(time)||time<seg.start||time>seg.end||shared&&time===seg.end)return;
+   if(markers.some(m=>m.time===time&&m.type===type))return;
+   markers.push({type,time,label:uralLabels[type],before,after});
+  }
+  const first=type=>events.find(e=>e.type===type)?.time;
+  const strike=last.ural178?.strikeAt??first('strike');
+  let liftoff=first('takeoff');
+  // Legacy recordings may lack a departure event. Only infer it on the
+  // initial roll: losing support in a rut also sets airborne during rollout.
+  if(liftoff==null&&index===0&&recording.positionSamples){
+   const end=Math.min(seg.end,strike??Infinity,last.offField?.touchdown?.time??Infinity,water?.firstImpact?.time??Infinity);
+   let airborne;
+   for(const p of recording.positionSamples(seg.id,0,{end,motion:true})){
+    if(airborne===false&&p.airborne){liftoff=p.time;break;}
+    if(airborne==null&&p.airborne)break;
+    airborne=p.airborne;
+   }
+  }
+  mark('takeoff',liftoff,3,5);
+  mark('strike',strike,3,7);
+  if(water||first('water-contact')!=null){
+   mark('water-contact',water?.firstImpact?.time??first('water-contact'),4,8);
+   mark('afloat',first('afloat')??(water?.phase==='evacuation'?seg.end:null),6,2);
+  }else{
+   const contact=last.offField?.touchdown?.time??first('slide')??first('touchdown');
+   const stop=last.ural178?.stopAt??first('parked');
+   // Follow the whole loaded slide, including gaps between contact patches.
+   mark('touchdown',contact,4,slide?(stop??seg.end)-contact:7);
+   mark('parked',stop,4,pullbackSeconds+2);
+  }
+  for(const e of events){
+   if(fireLabels[e.type]&&priority[e.type])mark(e.type,e.time,3,4);
+  }
+  mark('failure',first('failure')??(last.result?.success===false?seg.end:null),7,2);
+  if(!markers.length&&index===path.length-1&&(last.airborne||last.result))mark('start',seg.end,6,0);
+
+  // Union windows within one segment only. Keep individual cues so the
+  // caption can change without a cut or restarting speech and effects.
+  const windows=[];
+  for(const m of markers.sort((a,b)=>(a.time-a.before)-(b.time-b.before))){
+   const start=Math.max(seg.start,m.time-m.before),end=Math.min(seg.end,m.time+m.after);
+   const prev=windows.at(-1);
+   if(prev&&start<=prev.end){
+    prev.end=Math.max(prev.end,end);
+    prev.markers.push(m);
+   }else windows.push({start,end,markers:[m]});
+  }
+  for(const w of windows){
+   const {type,time,label}=w.markers.sort((a,b)=>a.time-b.time)[0];
+   const clip=normalize({...w,type,time,label,segment:seg.id,airportId:seg.airportId,
+    camera:{template:'air-follow',kind:'air',side:1},
+    slide:slide&&w.end>=slide.contact.time?slide:null},clips.length);
+   if(w.end===seg.end&&!shared){
+    clip.duration=Math.max(clip.duration,clip.recordedDuration+2);
+    if(clip.slide?.stop!=null)clip.duration=Math.max(clip.duration,clip.slide.stop-w.start+pullbackSeconds+2);
+   }
+   clips.push(clip);
+  }
+ }
+ return clips;
+}
 export function createReplay(recording,{airportId=null,directorOptions={},background=false,preferFailure=false}={}){
  const replay={recording,clips:[],index:0,startIndex:0,elapsed:0,paused:false,planning:true,backgroundPlanning:background,loading:true,fade:0,cycles:0,audioEpoch:0};
- // Retain the complete attempt, including legacy post-stop frames.
  if(recording.segments[0]?.trail){
-  replay.clips=recording.replaySegments().map((seg,i)=>normalize({
-   segment:seg.id,airportId:seg.airportId,start:seg.start,end:seg.end,time:seg.start,
-   label:'U6 178',type:'start',camera:{template:'air-follow',kind:'air'},
-   slide:seg.trail?.length?maizeShot(seg,recording.sample(seg.id,seg.end)):null
-  },i));
-  // Hold the actual last sample before the loop fade. Seeking to the
-  // physical stop must show the aircraft even while replay is paused.
-  const last=replay.clips.at(-1);
-  if(last)last.duration=Math.max(last.duration,last.recordedDuration+2);
-  if(last?.slide?.stop!=null)last.duration=Math.max(last.duration,last.slide.stop-last.start+pullbackSeconds+2);
-  replay.timelineEnd=last?.end;
-  for(const c of eventCandidates(recording)){
-   if(!priority[c.type]||!fireLabels[c.type])continue;
-   // Simultaneous nacelle ignitions still have distinct recorded events.
-   const previous=replay.clips.at(-1);
-   if(previous?.type===c.type&&overlaps(previous,c))continue;
-   replay.clips.push({...c,id:replay.clips.length,camera:{template:'air-follow',kind:'air',side:1}});
-  }
+  replay.clips=uralHighlights(recording);
   replay.planning=false;
   return replay;
  }
@@ -149,15 +204,4 @@ export function replayFrame(replay){
  const opacity=replayOpacity(replay),camera=activeCamera(clip,replay.elapsed);
  return{state,shot:{...camera,session:replay.recording.seed,selectionKey:clip.segment+':'+clip.start,kind:camera?.kind??clip.shot,fallbackKind:clip.shot,anchor,elapsed:replay.elapsed,duration:clip.duration,eventOffset:clip.eventOffset,index:clip.id},opacity,clip};
 }
-// A retry retains the completed prefix. Seek on mission time even when
-// the selected frame belongs to a different physical recording segment.
-export function seekRecordedTime(replay,time){
- if(!replay?.timelineEnd||!Number.isFinite(time))return;
- const index=Math.max(0,replay.clips.findLastIndex(c=>c.type==='start'&&c.start<=time));
- const clip=replay.clips[index];
- replay.index=index;
- replay.elapsed=Math.max(0,Math.min(clip.recordedDuration,time-clip.start));
- replay.audioEpoch++;
- replay.fade=1;
-}
-export function replayStatus(replay){const clip=replayClip(replay);return replay?{timelineEnd:replay.timelineEnd,revealId:replay.revealId,revealing:!replay.loading&&replay.fade<REPLAY_FADE_SECONDS,index:replay.index,count:replay.clips.length,planning:!!replay.planning,segment:clip?.segment,recordedTime:clip?clip.start+Math.min(clip.recordedDuration,replay.elapsed):null,airportId:clip?.airportId,shotTemplate:clip?activeCamera(clip,replay.elapsed)?.template:null,label:clip?.label||'飞行片段',elapsed:replay.elapsed,duration:clip?.duration||0,paused:replay.paused,loading:replay.loading,cycles:replay.cycles}:null;}
+export function replayStatus(replay){const clip=replayClip(replay);return replay?{revealId:replay.revealId,revealing:!replay.loading&&replay.fade<REPLAY_FADE_SECONDS,index:replay.index,count:replay.clips.length,planning:!!replay.planning,segment:clip?.segment,recordedTime:clip?clip.start+Math.min(clip.recordedDuration,replay.elapsed):null,airportId:clip?.airportId,shotTemplate:clip?activeCamera(clip,replay.elapsed)?.template:null,label:clip?.markers?.findLast(m=>m.time<=clip.start+replay.elapsed)?.label||clip?.label||'飞行片段',elapsed:replay.elapsed,duration:clip?.duration||0,paused:replay.paused,loading:replay.loading,cycles:replay.cycles}:null;}

@@ -123,4 +123,3 @@
 .ural-actions {font-size:clamp(11px,.86cqw,16px);display:grid;grid-template-columns:1fr 1fr;gap:.32em;margin-top:.45em}
 .ural-actions button {background:#244561;border:1px solid #527490;border-radius:.38em;color:white;font:inherit;padding:.35em .1em}
 .ural-actions button[aria-pressed=true] {color:#72edd0;border-color:currentColor}
-.ural-seek {position:absolute;bottom:110%;left:10%;width:80%;accent-color:#5be3ca;pointer-events:auto}

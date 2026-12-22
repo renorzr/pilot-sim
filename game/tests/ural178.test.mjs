@@ -9,7 +9,7 @@ import {height,commandUral} from '../src/history/ural178/runtime.js';
 import {skipUralDeparture,createFlight,restoreCheckpoint,advanceFlight,toggleGear,setLever} from '../src/flight.js';
 import {airportOf} from '../src/airports/registry.js';
 import {FlightRecording} from '../src/replay/flight-recording.js';
-import {createReplay,replayFrame,seekRecordedTime} from '../src/replay/highlights.js';
+import {createReplay,replayFrame} from '../src/replay/highlights.js';
 import {recordHistoricalResult,normalizeHistoricalProgress} from '../src/history/progress.js';
 import {clipUrl} from '../src/comms/radio.js';
 import {radioLineText} from '../src/i18n/index.js';
@@ -98,10 +98,14 @@ test('RWY 12 through strike, belly slide, evacuation and recorded outcome',()=>{
  assert.ok(strike.engines[0].health<.05&&strike.engines[1].health>.7);
  assert.equal(strike.radio.pending[0].event,'bird');
  assert.equal(rec.events.filter(e=>e.type==='complete').length,1);
- const replay=createReplay(rec),sample=time=>replayFrame({...replay,elapsed:time-replay.clips[0].start}).state;
- const td=s.offField.touchdown,clip=replay.clips[0];
- assert.equal(clip.start,rec.segments[0].start);
- assert.equal(replay.timelineEnd,s.time);
+ const replay=createReplay(rec),sample=time=>rec.sample(0,time);
+ const td=s.offField.touchdown,clip=replay.clips.at(-1);
+ assert.deepEqual(replay.clips.flatMap(c=>c.markers.map(m=>m.type)),['takeoff','strike','touchdown','parked']);
+ assert.ok(replay.clips[0].start>rec.segments[0].start);
+ assert.ok(replay.clips[0].end<clip.start&&clip.start<td.time-2);
+ assert.equal(clip.end,s.time);
+ assert.ok(clip.duration>=u.stopAt-clip.start+6);
+ replay.index=clip.id;
  const camera=new T.PerspectiveCamera(45,16/9,.7,30000);
  const rig=new FlightCameraRig(camera,{heightAt:airport.scenery.heightAt});
  function view(time){
@@ -142,7 +146,7 @@ test('RWY 12 through strike, belly slide, evacuation and recorded outcome',()=>{
  assert.ok(sample(s.offField.touchdown.time+1).ural178.track.length>0);
  assert.equal(sample(u.stopAt).ural178.stage,'complete');
  replay.loading=false;replay.paused=true;
- seekRecordedTime(replay,replay.timelineEnd);
+ replay.elapsed=clip.recordedDuration;replay.fade=1;
  const end=replayFrame(replay);
  assert.equal(end.opacity,0);assert.equal(end.state.time,s.time);
  assert.equal(end.state.x,s.x);assert.equal(end.state.z,s.z);
@@ -156,24 +160,31 @@ test('RWY 12 through strike, belly slide, evacuation and recorded outcome',()=>{
  for(let i=0;!bad.result&&i<1200;i++){advanceFlight(bad,{pitch:-1},.01);failure.observe(bad);}
  assert.equal(bad.result?.outcome,'hard');assert.equal(bad.result.scores.safety,0);
  assert.equal(failure.sample(0,bad.time).result.success,false);
+ const impact=createReplay(failure).clips.at(-1);
+ assert.equal(impact.end,bad.time);
+ assert.equal(impact.markers.at(-1).type,'failure');
  assert.equal(createHistoricalRescue(bad),null);
  commandUral(strike,'straight');assert.ok(strike.ural178.alternate);
 });
 
-test('seek across a retry follows the retained attempt and discards future damage',()=>{
+test('highlight selection across a retry follows the retained attempt and discards future damage',()=>{
  const s=createFlight(null,{...frame,ural178:{mode:'challenge'}}),rec=new FlightRecording();
  rec.observe(s);
- s.time=10;rec.write(s);
- s.time=12;s.ural178.alternate=true;rec.write(s);
- const retry=restoreCheckpoint(s);retry.time=10;
+ s.time=8;rec.write(s);rec.event('takeoff',s);
+ s.time=10;s.ural178.strikeAt=10;rec.write(s);rec.event('strike',s);
+ s.time=12;s.ural178.alternate=true;rec.write(s);rec.event('ignition',s);rec.event('failure',s);
+ const retry=restoreCheckpoint(s);retry.time=10;retry.ural178.strikeAt=10;
  rec.retry(retry);
  retry.time=20;retry.ural178.stage='strike';rec.write(retry);
  const replay=createReplay(rec);
  assert.equal(replay.clips.length,2);
+ assert.deepEqual(replay.clips.flatMap(c=>c.markers.map(m=>m.type)),['takeoff','strike']);
+ assert.equal(replay.clips[0].end,10);assert.equal(replay.clips[1].start,10);
  for(const [time,index] of [[19,1],[8,0],[10,1],[20,1]]){
-  seekRecordedTime(replay,time);
-  const {state}=replayFrame(replay);
-  assert.equal(state.time,time);assert.equal(replay.index,index);
+  const seg=rec.replaySegments().findLast(c=>c.start<=time&&time<=c.end);
+  assert.equal(seg.id,index);
+  const state=rec.sample(seg.id,time);
+  assert.equal(state.time,time);
   assert.equal(state.ural178.alternate,false);assert.equal(state.ural178.mode,'challenge');
  }
 });
@@ -194,7 +205,12 @@ test('Moskva route from runway 12 records entry, deceleration, flotation and ind
  assert.ok(s.water.damage>0&&s.water.damage<1&&s.water.stableSeconds>=3);
  assert.ok(!s.offField.touchdown&&!u.track.length&&u.strikeAt>0);
  const riverReplay=createReplay(rec);
- seekRecordedTime(riverReplay,s.water.firstImpact.time);
+ assert.deepEqual(riverReplay.clips.flatMap(c=>c.markers.map(m=>m.type)),['takeoff','strike','water-contact','afloat']);
+ assert.ok(riverReplay.clips.every((c,i,a)=>!c.slide&&(!i||a[i-1].end<c.start)));
+ const entry=riverReplay.clips.find(c=>c.type==='water-contact');
+ assert.ok(entry.start<s.water.firstImpact.time&&entry.end>s.water.firstImpact.time);
+ assert.equal(riverReplay.clips.at(-1).end,s.time);
+ riverReplay.index=entry.id;riverReplay.elapsed=entry.eventOffset;
  assert.equal(replayFrame(riverReplay).shot.template,'air-follow');
  const {point,time,waterSpeed}=s.water.firstImpact;
  assert.ok(scenery.riverAt(point.x,point.z));
@@ -380,7 +396,7 @@ test('maize shot uses the retained first wheel load and recovers after a blocked
  s.ural178.track=[{x:s.x,z:s.z,time:9,yaw:0,hits:[{key:'wheel:MainGear_L',...point}]}];
  rec.write(s);
  const replay=createReplay(rec);
- seekRecordedTime(replay,10);
+ replay.elapsed=10-replay.clips[0].start;
  const {state,shot}=replayFrame(replay);
  assert.equal(shot.template,'maize-slide');
  assert.equal(shot.side,-1);
@@ -393,8 +409,35 @@ test('maize shot uses the retained first wheel load and recovers after a blocked
  assert.equal(update().template,'maize-slide');
  rec.retry(retry);retry.time=15;rec.write(retry);
  const clean=createReplay(rec);
- for(const time of [12,4,9]){
-  seekRecordedTime(clean,time);
-  assert.equal(replayFrame(clean).shot.template,'air-follow');
- }
+ assert.ok(clean.clips.every(c=>!c.slide));
+ assert.equal(rec.sample(1,12).ural178.track.length,0);
+});
+
+test('legacy frames recover actual liftoff and strike without replaying the ground roll',()=>{
+ const s=createFlight(null,frame),rec=new FlightRecording();
+ rec.observe(s);
+ s.time=35;rec.write(s);
+ s.time=36;s.airborne=true;rec.write(s);
+ s.time=37;s.ural178.strikeAt=s.time;rec.write(s);
+ s.time=90;rec.write(s);
+ const {clips}=createReplay(rec);
+ assert.equal(clips.length,1);
+ assert.deepEqual(clips[0].markers.map(m=>m.type),['takeoff','strike']);
+ assert.equal(clips[0].start,33);
+ assert.equal(clips[0].end,44);
+});
+
+test('a bounce in the replacement approach never becomes another liftoff',()=>{
+ const s=createFlight(null,frame),rec=new FlightRecording();
+ rec.observe(s);
+ s.time=8;s.airborne=true;rec.write(s);
+ s.time=9;s.ural178.strikeAt=9;s.ural178.stage='strike';rec.write(s);
+ s.time=70;s.ural178.stage='final';rec.write(s);
+ rec.retry(s);
+ s.time=93;s.landed=true;s.airborne=false;s.ural178.stage='slide';rec.write(s);rec.event('slide',s);
+ s.time=94;s.airborne=true;rec.write(s);
+ s.time=98;s.airborne=false;s.ural178.stopAt=98;rec.write(s);
+ const {clips}=createReplay(rec);
+ assert.deepEqual(clips.map(c=>c.segment),[0,1]);
+ assert.deepEqual(clips[1].markers.map(m=>m.type),['touchdown','parked']);
 });

@@ -1,3 +1,6 @@
+import {harvest} from './harvest.js';
+import {floodplainMaterial,drawBanks} from './ground.js';
+import {section} from './floodplain.js';
 import {cropTrail,eventEffects} from './effects.js';
 import * as T from 'three';
 import {surfaceDepth,GROUND_LAYERS} from '../../airports/ground-layers.js';
@@ -39,8 +42,10 @@ function batch(scene,name,heightAt,order=0,options={}){
   for(const [key,array,n] of [['position',positions,3],['color',colors,3],['uv',uv,2]])
    g.setAttribute(key,new T.Float32BufferAttribute(array,n));
   g.setIndex(indices);g.computeVertexNormals();
-  const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.94,side:T.DoubleSide,
-   ...(order?surfaceDepth(order*3):{}),...options});
+  const {diffuse,...finish}=options;
+  const Material=diffuse?T.MeshLambertMaterial:T.MeshStandardMaterial;
+  const m=new Material({vertexColors:true,...(diffuse?{}:{roughness:.94}),side:T.DoubleSide,
+   ...(order?surfaceDepth(order*3):{}),...finish});
   const mesh=new T.Mesh(g,m);
   mesh.name=name;mesh.receiveShadow=true;mesh.renderOrder=order;
   scene.add(mesh);
@@ -48,13 +53,15 @@ function batch(scene,name,heightAt,order=0,options={}){
  }
  return {quad,rect,finish};
 }
-function land(scene,{data,scenery}){
+function land(scene,airport){
+ const {data,scenery}=airport,{plain}=scenery;
  const {heightAt,stations}=scenery,{field,embankment,river}=data;
  const [l,r,start,end]=field.bounds;
- const ground=batch(scene,'shared-DEM-terrain',heightAt,0,{map:grain()});
+ const [west,east]=field.ditchEnds??[l,r],[from,to]=embankment.span??[-3500,3500];
+ const ground=batch(scene,'shared-DEM-terrain',heightAt,0,{map:grain(),diffuse:!!plain});
  const cuts=(...values)=>[...new Set(values)].sort((a,b)=>a-b);
  const {widthM:width,lengthM:length}=data.runways[0],edge=width/2;
- const xs=cuts(-edge,edge,-14000,-3600,-3500,l,l+10,r-10,r,3500,3600,14000,
+ const xs=cuts(west,west+10,east-10,east,from-100,from,to,to+100,-edge,edge,-14000,-3600,-3500,l,l+10,r-10,r,3500,3600,14000,
   ...Array.from({length:105},(_,i)=>i*75-3900));
  const ss=cuts(...stations,...Array.from({length:189},(_,i)=>-1500+i*75));
  const palette=[0x869749,0x8a9847,0x959853,0x738b49,0x7a8d45,0xa89a62,0x837f4a];
@@ -66,11 +73,14 @@ function land(scene,{data,scenery}){
   let color=v<=4675?0x819052:palette[(Math.floor((x+14000)/385)*5+Math.floor(s/420)*3)%palette.length];
   if(s>=start&&v<=end&&x>=l&&u<=r)color=0x625033;
   if(Math.abs((s+v)/2-embankment.station)<=embankment.width/2&&x>=-3500&&u<=3500)color=0x69665a;
+  if(plain)color=0xffffff;
   ground.rect(x,u,s,v,color);
  }
  const terrain=ground.finish();
+ if(plain)floodplainMaterial(terrain,airport);
  const water=batch(scene,'Moskva and drainage',heightAt,1,{roughness:.38});
- for(let i=1;i<river.length;i++){
+ if(plain)drawBanks(water,plain);
+ else for(let i=1;i<river.length;i++){
   const [x,s]=river[i-1],[u,v]=river[i];
   const breaks=[s,...ss.filter(t=>s<t&&t<v),v];
   const at=t=>x+(u-x)*(t-s)/(v-s);
@@ -80,7 +90,7 @@ function land(scene,{data,scenery}){
   }
  }
  const half=field.ditchWidth/2-1;
- for(let x=l+10;x<r-10;x+=50)water.rect(x,Math.min(x+50,r-10),field.ditchStation-half,field.ditchStation+half,0x46594b);
+ for(let x=west+10;x<east-10;x+=50)water.rect(x,Math.min(x+50,east-10),field.ditchStation-half,field.ditchStation+half,0x46594b);
  water.finish().position.y=.015;
  const paving=batch(scene,'taxiways and roads',heightAt,1);
  for(const list of [data.pavements,data.roads])for(const [from,s,u,v,w] of list){
@@ -90,6 +100,17 @@ function land(scene,{data,scenery}){
   const sidePoint=(t,k)=>[x+t*(u-x)+k*dx,s+t*(v-s)+k*ds];
   for(let i=0;i<n;i++)paving.quad([sidePoint(i/n,-1),sidePoint(i/n,1),sidePoint((i+1)/n,1),sidePoint((i+1)/n,-1)],
    list===data.roads?0x827767:0x929187);
+ }
+ if(plain){
+  paving.rect(from,to,embankment.station-4.5,embankment.station+4.5,0x736d62);
+  const lines=batch(scene,'apron guidance',heightAt,2);
+  for(let s=-700;s<4460;s+=20)lines.rect(216.8,217.2,s,s+20,0xf6c74c,.055);
+  for(let s=-623;s<36;s+=61){
+   lines.rect(217,380,s,s+.38,0xedc34a,.055);
+   lines.rect(379,380,s-6,s+6,0xe9e5cc,.055);
+   for(const side of [-24,24])lines.rect(298,396,s+side,s+side+.6,0xe4decd,.055);
+  }
+  lines.finish();
  }
  paving.finish().position.y=GROUND_LAYERS.road;
  return terrain;
@@ -194,7 +215,50 @@ function corn(scene,{data:{field:f},scenery:{heightAt}}){
   indices.needsUpdate=true;
  };
 }
-function structures(scene,{solids}){
+// Folds and silhouettes follow the same piecewise linear field as the
+// sampler. Keep the whole canopy resident. Row geometry extends beyond
+// the shader fade, even when turning across a cell boundary.
+function maize(scene,airport){
+ const {data:{field:f},scenery:{heightAt}}=airport;
+ const [l,r]=f.bounds,[west,east]=f.ditchEnds;
+ const h=f.cropHeight,half=f.ditchWidth/2;
+ const rows=batch(scene,'maize rows',heightAt,0,{diffuse:true,map:foliage(),alphaTest:.43});
+ const rim=batch(scene,'maize edges',heightAt,0,{diffuse:true,map:foliage(),alphaTest:.43});
+ const canopy=batch(scene,'maize canopy',heightAt,0,{diffuse:true,map:grain()});
+ function curtain(mesh,x,s,u,v){
+  const t=Math.hypot(u-x,v-s)/6;
+  mesh.quad([[x,s,0,0,0],[u,v,0,t,0],[u,v,h,t,1],[x,s,h,0,1]],0x91a549);
+ }
+ const index=[];
+ for(let x=l;x<r;x+=f.rowSpacing){
+  const u=x+f.rowSpacing,[a,b]=section(f.sections,x),[c,d]=section(f.sections,u);
+  const near=f.ditchStation-half-2,far=f.ditchStation+half;
+  const spans=x>=west&&x<east?[[a,near,c,near],[far,b,far,d]]:[[a,b,c,d]];
+  for(const [s,v,t,w] of spans){
+   curtain(rows,x,s,x,v);
+   curtain(rim,x,s,u,t);curtain(rim,u,w,x,v);
+   const y=X=>h-.48+.12*Math.sin(X*71);
+   const n=Math.max(1,Math.ceil((v-s)/100));
+   for(let j=0;j<n;j++){
+    const edge=k=>[[x,s+(v-s)*k/n,y(x)],[u,t+(w-t)*k/n,y(u)]];
+    const [p,q]=edge(j),[m,o]=edge(j+1);
+    canopy.quad([p,q,o,m],0x889848,9);
+   }
+  }
+  index.push((index.at(-1)??0)+6*spans.length);
+ }
+ const top=canopy.finish(),detail=rows.finish(),margin=rim.finish();
+ const trail=harvest(scene,[top,detail,margin],airport);
+ return (track,camera,time,state)=>{
+  trail(track,camera,time,state);
+  if(!camera)return;
+  const x=Math.floor((camera.position.x-l)/f.rowSpacing);
+  const first=index[Math.min(index.length-1,x-56)]??0;
+  const last=index[Math.min(index.length-1,x+56)]??0;
+  detail.geometry.setDrawRange(first,last-first);
+ };
+}
+function structures(scene,{solids,plain}){
  const boxes=[],crowns=[];
  for(const o of solids){
   const {id,cx,cz,width,depth,baseY,topY}=o,h=topY-baseY;
@@ -204,26 +268,49 @@ function structures(scene,{solids}){
    add(crowns,width,depth,baseY+h*.18,h*.82,[0x405b31,0x526e34,0x5e7639,0x324e31][boxes.length%4]);
   }else{
    const house=id.startsWith('house'),mast=width<15&&!house;
+   if(plain&&house){
+    const tone=[0x946851,0x605e55,0x55716b,0x803935,0x726351][boxes.length%5];
+    add(boxes,width,depth,baseY,h*.77,0xc6b998);
+    for(let i=0;i<4;i++)add(boxes,width,depth*(1-i*.23),baseY+h*(.77+i*.0575),h*.0575,tone);
+    continue;
+   }
+   if(plain&&!mast){
+    for(let x=-width/2+3;x<width/2-1;x+=8){
+     boxes.push([cx+x,baseY+h*.49,cz,1,h*.98,depth+.24,0xb1a999,id+'-pier']);
+    }
+    for(let z=-depth/2+8;z<depth/2-5;z+=14)
+     boxes.push([cx,baseY+h*.38,cz+z,width+.15,h*.76,11,id.startsWith('hangar')?0x78878a:0x44616c,id+'-bay']);
+   }
    add(boxes,width,depth,baseY,h,mast?0xb3523c:0xc2b9a1);
    add(boxes,width+.02,depth+.02,topY-.65,.65,house?0x874e37:0x51585a);
    if(!house)for(let y=topY-3;y>baseY+1;y-=4)
     add(boxes,width+.03,depth+.03,y,1.4,mast?0xeee4cf:0x405762);
   }
  }
- for(const [items,geo,name] of [[boxes,new T.BoxGeometry(),'structures'],[crowns,new T.SphereGeometry(.5,4,4),'crowns']]){
-  const mesh=new T.InstancedMesh(geo,new T.MeshStandardMaterial({roughness:1,flatShading:true}),items.length);
-  const matrix=new T.Matrix4(),color=new T.Color();
-  mesh.name=name;mesh.castShadow=mesh.receiveShadow=true;
-  mesh.userData.ids=items.map(([x,y,z,w,h,d,c,id],i)=>{
-   mesh.setMatrixAt(i,matrix.makeScale(w,h,d).setPosition(x,y,z));
-   mesh.setColorAt(i,color.set(c));return id;
-  });
-  scene.add(mesh);
+ for(const [all,geo,name] of [[boxes,new T.BoxGeometry(),'structures'],[crowns,new T.SphereGeometry(.5,4,4),'crowns']]){
+  // Split along the route to reject entire villages behind the camera.
+  const cells=new Map();
+  for(const item of all){
+   const sector=plain?Math.floor(-item[2]/1250):0;
+   if(!cells.has(sector))cells.set(sector,[]);
+   cells.get(sector).push(item);
+  }
+  const material=new T.MeshStandardMaterial({roughness:1,flatShading:true});
+  for(const items of cells.values()){
+   const mesh=new T.InstancedMesh(geo,material,items.length);
+   const matrix=new T.Matrix4(),color=new T.Color();
+   mesh.name=name;mesh.castShadow=mesh.receiveShadow=true;
+   mesh.userData.ids=items.map(([x,y,z,w,h,d,c,id],i)=>{
+    mesh.setMatrixAt(i,matrix.makeScale(w,h,d).setPosition(x,y,z));
+    mesh.setColorAt(i,color.set(c));return id;
+   });
+   scene.add(mesh);
+  }
  }
 }
 export function buildWorld({scene,airport}){
  const terrain=land(scene,airport),runwayMat=runway(scene,airport);
- const effects=eventEffects(scene,airport,corn(scene,airport));
+ const effects=eventEffects(scene,airport,airport.scenery.plain?maize(scene,airport):corn(scene,airport));
  structures(scene,airport.scenery);
  // The fixed sunlight covers the terminal only. Reuse the static shadow
  // map between camera cells unless the visible aircraft enters its volume.

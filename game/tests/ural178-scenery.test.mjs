@@ -43,11 +43,16 @@ test('2019 event frame, retry, replay and ordinary catalogues',async()=>{
  assert.throws(()=>prepareRecordedAirport(id),/historical mission/);
  const read=p=>readFile(new URL('../../public/'+p,import.meta.url));
  await assert.rejects(prepareUral178Scene(null,async p=>{const b=await read(p);b[1]^=1;return b;}),/checksum/);
+ await assert.rejects(prepareUral178Scene(null,async p=>{
+  const bytes=await read(p);
+  if(p.endsWith('.bin'))bytes[768]^=1;
+  return bytes;
+ }),/checksum/);
  let calls=0;
  const load=()=>prepareUral178Scene(null,p=>{calls++;return read(p);});
  const [frame]=await Promise.all([load(),load()]);
  const a=airportOf(frame);
- assert.equal(calls,1);
+ assert.equal(calls,2);
  assert.ok(a.event);assert.equal(operationsPlan(a),null);
  ordinary();
  const retry=await prepareUral178Scene(frame,()=>assert.fail('cache miss'));
@@ -58,13 +63,13 @@ test('2019 event frame, retry, replay and ordinary catalogues',async()=>{
  const sample=recording.sample(0,0);
  assert.equal(airportOf(sample),a);close(sample.x,state.x);close(sample.z,state.z);
  assert.equal(sample.runwayId,'12');
- for(const bad of [{levelId:'daxing-takeoff'},{airportId:'daxing'},{airportLayout:{...frame.airportLayout,revision:2}}])
+ for(const bad of [{levelId:'daxing-takeoff'},{airportId:'daxing'},{airportLayout:{...frame.airportLayout,revision:1}}])
   await assert.rejects(prepareRecording({segments:[{base:{...frame,...bad}}]}),/historical mission|mismatch/);
 });
 
-test('chart control points, field edges, render and contact surfaces',async()=>{
- const frame=await prepareUral178Scene(null,p=>readFile(new URL('../../public/'+p,import.meta.url)));
- const a=airportOf(frame),{scenery,data}=a;
+for(const edition of [1,2])test('chart, mesh, field and contacts v'+edition,async()=>{
+ const frame=await prepareUral178Scene({airportId:'ural178-2019-v'+edition},p=>readFile(new URL('../../public/'+p,import.meta.url)));
+ const a=airportOf(frame),{scenery,data,id}=a;
  close(a.runway.heading,131.55806);close(a.runway.width,70);
  for(const [lon,lat,x,s,msl] of [
   [38.127763889,55.563927778,0,0,122.2],[38.182286111,55.536505556,0,4600,114.5],
@@ -91,7 +96,7 @@ test('chart control points, field edges, render and contact surfaces',async()=>{
   close(q.x,x,.1);close(q.z,-s,.1);
  }
  const {surfaceAt}=scenery;
- for(const [x,s,dx,ds] of [[-300,9500,1,0],[-2100,9500,-1,0],[-600,8580,0,-1],[-600,10150,0,1]]){
+ for(const [x,s,dx,ds] of edition===2?[[-380,9500,1,0],[-800,8700,0,-1],[-800,10104,0,1]]:[[-300,9500,1,0],[-2100,9500,-1,0],[-600,8580,0,-1],[-600,10150,0,1]]){
   const p=a.unproject(x,-s),q=a.project(p.longitude,p.latitude);
   close(q.x,x);close(q.z,-s);
   assert.equal(surfaceAt(x-dx,-s+ds),'corn');assert.equal(surfaceAt(x+dx,-s-ds),'land');
@@ -106,7 +111,7 @@ test('chart control points, field edges, render and contact surfaces',async()=>{
  assert.equal(cityRay({x:0,y:1,z:0},{x:0,y:1,z:-4600},id),null);
  for(const name of ['terminal','tower','radar-south','glide','barrier','tree']){
   const o=scenery.solids.find(b=>b.id===name||b.kind===name);
-  const mesh=scene.getObjectByName(name==='tree'?'crowns':'structures');
+  const mesh=scene.children.find(m=>m.name===(name==='tree'?'crowns':'structures')&&m.userData.ids.includes(o.id));
   const matrix=new T.Matrix4();mesh.getMatrixAt(mesh.userData.ids.indexOf(o.id),matrix);
   const box=new T.Box3().setFromObject(new T.Mesh(mesh.geometry)).applyMatrix4(matrix);
   close(box.min.x,o.cx-o.width/2);close(box.max.z,o.cz+o.depth/2);close(box.max.y,o.topY);
@@ -114,8 +119,30 @@ test('chart control points, field edges, render and contact surfaces',async()=>{
   assert.equal(hit(box.min.x+.01)?.obstacle.id,o.id);
   assert.notEqual(hit(box.min.x-.01)?.obstacle.id,o.id);
  }
+ if(edition===2){
+  const bank=scenery.plain.crossing({x:0,z:-3000},{x:1600,z:-3000});
+  assert.ok(bank>.45&&bank<.65);
+  const x=bank*1600;
+  assert.equal(surfaceAt(x-1,-3000),'land');
+  assert.equal(surfaceAt(x+1,-3000),'water');
+  close(ray(scene.getObjectByName('Moskva and drainage'),x+1,3000),scenery.heightAt(x+1,-3000)+.015);
+  assert.ok(scenery.landing.strip.sweep({x:-700,z:-8400,y:-16.2},{x:-700,z:-8500,y:-16.2}).fraction<.4);
+  assert.equal(surfaceAt(-400,-9700),'corn');
+  assert.equal(surfaceAt(-395,-9647.3),'corn');
+ }
  const tower=data.buildings.find(([id])=>id==='tower');
  const over={...pose,x:tower[1],z:-tower[2],y:50};
  assert.equal(sweptCityContact(over,{...over,y:10}).obstacleId,'tower');
  scene.traverse(m=>{m.geometry?.dispose();m.material?.map?.dispose();m.material?.dispose();});
+});
+
+test('archived frame stays pinned after current scene activation',async()=>{
+ const read=p=>readFile(new URL('../../public/'+p,import.meta.url));
+ const old=await prepareUral178Scene({airportId:'ural178-2019-v1'},read);
+ const current=await prepareUral178Scene(null,read);
+ await prepareRecording({segments:[{base:old},{base:current}]},read);
+ assert.equal((await prepareUral178Scene(old)).airportLayout.layoutId,'uubw/2019-v1');
+ assert.equal(airportOf(old).scenery.surfaceAt(-800,-8610),'corn');
+ assert.equal(airportOf(current).scenery.surfaceAt(-800,-8610),'land');
+ assert.throws(()=>prepareRecordedAirport({...old,airportLayout:current.airportLayout}),/historical/);
 });

@@ -3,10 +3,14 @@ import {interval} from '../off-field-surface.js';
 // Preserve chart heights at both ditch lips and road shoulders, even on
 // steps spanning a complete feature. Only the large river is a water hazard.
 export function landingLayout(data,scenery,record){
- const {heightAt,surfaceAt,stations}=scenery;
+ const {heightAt,surfaceAt,stations,plain}=scenery;
  const bounds={minX:-14000,maxX:14000,minZ:-18000,maxZ:14000};
  const [l,r,start,end]=data.field.bounds;
  const breaks=[l,l+10,r-10,r,-3600,-3500,3500,3600];
+ if(plain){
+  const [a,b]=data.embankment.span,[c,d]=data.field.ditchEnds;
+  breaks.push(a-100,a,b,b+100,c,c+10,d-10,d);
+ }
  function sample(x,z){
   const height=heightAt(x,z),dx=(heightAt(x+.01,z)-heightAt(x-.01,z))*50,dz=(heightAt(x,z+.01)-heightAt(x,z-.01))*50;
   const n=Math.hypot(dx,1,dz),id=surfaceAt(x,z);
@@ -15,8 +19,8 @@ export function landingLayout(data,scenery,record){
  function sweep(a,b){
   const dx=b.x-a.x,dz=b.z-a.z,dy=b.y-a.y;
   const gap=a.y-heightAt(a.x,a.z);
-  if(gap>4+Math.abs(dy))return null;
-  const cuts=[1];
+  if(gap>(plain?20:4)+Math.abs(dy))return null;
+  const cuts=plain?[1,...plain.cuts(a,b)]:[1];
   for(const s of stations)if((a.z+s)*(b.z+s)<0)cuts.push((-s-a.z)/dz);
   for(const x of breaks)if((a.x-x)*(b.x-x)<0)cuts.push((x-a.x)/dx);
   let t=0,g=gap;
@@ -37,5 +41,6 @@ export function landingLayout(data,scenery,record){
    const scale=.012/Math.hypot(n.x,n.z);
    return {x:n.x*scale,y:Math.sqrt(1-.012**2),z:n.z*scale};
   },coefficients:{rolling:.095,brake:.23,grip:.3,slide:.92,wear:.00035},id:'plain',material:'farmland',ceiling:0,sample,sweep,interval:(a,b)=>interval(bounds,a,b)},
+  ...(plain?{riverCrossing:plain.crossing,recordContact:true}:{}),
   river:(x,z)=>surfaceAt(x,z)==='water'&&!(x>=l&&x<=r&&-z>=start&&-z<=end)};
 }

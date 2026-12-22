@@ -1,30 +1,36 @@
+import {floodplain} from './floodplain.js';
 import {landingLayout} from './landing.js';
 import {recordedEventAirport} from '../../airports/registry.js';
 import {buildWorld} from './world.js';
 
 // Chart coordinates are [right, station]. Flight z decreases on takeoff.
-export function installUral178(data,record){
+export function installUral178(data,record,albedo){
  if(data.airportId!==record.id||data.layoutId!==record.layoutId)throw Error('Incorrect event layout');
  const {runways:[r],field,embankment:road,river}=data;
  const [left,right,start,end]=field.bounds,origin=r.ends[0].elevationM;
+ const plain=data.revision===2?floodplain(data):null;
+ const [west,east]=field.ditchEnds??[left,right];
+ const [from,to]=road.span??[-3500,3500];
  const slope=(r.ends[1].elevationM-origin)/r.lengthM,flat=field.elevationM-origin;
  const clamp=t=>Math.max(0,Math.min(1,t));
  const ditch=field.ditchStation,half=field.ditchWidth/2;
  const roadEdge=road.width/2;
  const stations=[-14000,0,r.lengthM,7900,road.station-roadEdge-road.shoulder,road.station-roadEdge,
   road.station+roadEdge,road.station+roadEdge+road.shoulder,start,ditch-half-2,ditch-half,ditch-half+1,ditch+half-1,ditch+half,end,18000];
+ if(plain)stations.push(...field.sections.flatMap(([,a,b])=>[a,b]));
  function heightAt(x,z){
   const s=-z;
   if(s<=r.lengthM)return slope*Math.max(0,s);
   const base=flat+(r.lengthM*slope-flat)*clamp((7900-s)/(7900-r.lengthM));
-  const bank=road.height*clamp(1-(Math.abs(s-road.station)-roadEdge)/road.shoulder)*clamp((3600-Math.abs(x))/100);
+  const bank=road.height*clamp(1-(Math.abs(s-road.station)-roadEdge)/road.shoulder)*clamp(1+Math.min(x-from,to-x)/100);
   const lip=.5*clamp((s-ditch+half+2)/2)*clamp(ditch-half+1-s);
   const channel=field.ditchDepth*clamp(half-Math.abs(s-ditch));
-  return base+bank+(lip-channel)*clamp(Math.min(x-left,right-x)/10);
+  return base+bank+(lip-channel)*clamp(Math.min(x-west,east-x)/10);
  }
  function waterAt(x,z){
   const s=-z;
-  if(x>=left+10&&x<=right-10&&Math.abs(s-ditch)<=half-1)return true;
+  if(x>=west+10&&x<=east-10&&Math.abs(s-ditch)<=half-1)return true;
+  if(plain)return plain.inRiver(x,z);
   for(let i=1;i<river.length;i++){
    const [a,b]=river[i-1],[c,d]=river[i];
    if(s>=b&&s<=d)return Math.abs(x-a-(c-a)*(s-b)/(d-b))<=65;
@@ -35,8 +41,8 @@ export function installUral178(data,record){
   const s=-z;
   if(Math.abs(x)<=r.widthM/2&&s>=0&&s<=r.lengthM)return 'concrete';
   if(waterAt(x,z))return 'water';
-  if(x>=left&&x<=right&&s>=start&&s<=end)return Math.abs(s-ditch)<=half?'ditch':'corn';
-  if(Math.abs(s-road.station)<=roadEdge&&Math.abs(x)<=3500)return 'road';
+  if(plain?plain.inField(x,s):x>=left&&x<=right&&s>=start&&s<=end)return x>=west&&x<=east&&Math.abs(s-ditch)<=half?'ditch':'corn';
+  if(Math.abs(s-road.station)<=roadEdge&&x>=from&&x<=to)return 'road';
   return 'land';
  }
  const solids=[];
@@ -50,6 +56,7 @@ export function installUral178(data,record){
  for(const [x,s,cols,rows] of data.settlements){
   for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
    const px=x+i*38+random()*9,ps=s+j*48+random()*9;
+   if(plain&&random()<.19)continue;
    if(!waterAt(px,-ps))solid('house-'+solids.length,px,ps,12+random()*10,10+random()*6,5+random()*6);
   }
  }
@@ -60,9 +67,10 @@ export function installUral178(data,record){
    if(!waterAt(px,-ps))solid('tree-'+solids.length,px,ps,7+random()*6,7+random()*6,9+random()*13,'tree');
   }
  }
- const scenery={heightAt,surfaceAt,waterAt,stations,solids,runwaySlope:slope,buildWorld,
+ const scenery={plain,albedo,heightAt,surfaceAt,waterAt,stations,solids,runwaySlope:slope,buildWorld,
   staticObstacles:'recordedSolids',eventContacts:true,logarithmicDepthBuffer:true,shadows:true,
-  lighting:{sun:2.9,ambient:2.1,environment:.35}};
+  ...(plain?{sunOffset:[-3670,1410,-2850],lighting:{dawn:true,sun:3.8,ambient:2.15,environment:.34}}:
+   {lighting:{sun:2.9,ambient:2.1,environment:.35}})};
  scenery.landing=landingLayout(data,scenery,record);
  return recordedEventAirport({...data,manifestHash:record.sha256,semanticHash:record.sha256},{
   name:'茹科夫斯基 · 2019',english:'ZHUKOVSKY · 2019',shortName:'茹科夫斯基',scenery,

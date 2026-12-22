@@ -38,7 +38,7 @@ test('RWY 12 through strike, belly slide, evacuation and recorded outcome',()=>{
   if(!checkpoints.has(u.stage)&&['takeoff','strike','final'].includes(u.stage)){
    const retry=restoreCheckpoint(s);checkpoints.set(u.stage,retry);
    assert.equal(retry.ural178.stage,u.stage);assert.ok(retry.mission.practice);
-   assert.equal(retry.airportLayout.layoutId,'uubw/2019-v1');
+   assert.equal(retry.airportLayout.layoutId,'uubw/2019-v2');
    assert.equal(retry.aircraft.model,'a321-211');
   }
   if(u.strikeAt&&s.time-u.strikeAt>5&&!u.choice){setLever(s,1);commandUral(s,'corn');}
@@ -47,6 +47,24 @@ test('RWY 12 through strike, belly slide, evacuation and recorded outcome',()=>{
   advanceFlight(s,{},.01);rec.observe(s);
  }
  assert.equal(s.result?.outcome,'evacuated',u.stage);
+ assert.ok(u.track.every(p=>Number.isFinite(p.speed)&&Number.isFinite(p.time)&&p.hits.length));
+ const airport=airportOf(frame),scene=new T.Scene(),world=airport.scenery.buildWorld({scene,airport});
+ const draw=time=>{
+  world.updateEvent(rec.sample(0,time));
+  return ['flattened maize','belly furrows','earth spray'].map(name=>{
+   const m=scene.getObjectByName(name);
+   return [m.count,m.instanceMatrix.array[12]];
+  });
+ };
+ const t=s.offField.touchdown.time+2,first=draw(t);
+ assert.ok(first.every(([n])=>n>0));assert.deepEqual(draw(t),first);
+ const stopped=draw(u.stopAt+1),walking=draw(u.stopAt+5);
+ assert.equal(walking[2][0],0);
+ assert.ok(walking[0][0]>stopped[0][0]);
+ assert.deepEqual(draw(u.stopAt+1),stopped);
+ assert.ok(draw(t-3).every(([n])=>n===0));
+ assert.deepEqual(draw(t),first);
+ scene.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose();});
  assert.equal(u.evacuated,233);assert.equal(s.result.alternate,false);
  assert.equal(s.offField.strip,'corn');assert.equal(s.gearPosition,0);
  assert.ok(s.offField.speed<.25&&u.track.length>80);

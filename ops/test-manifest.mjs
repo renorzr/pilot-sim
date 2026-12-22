@@ -100,6 +100,10 @@ export const testFiles = [
     "domain": "comms"
   },
   {
+    "file": "game/tests/flight-identity.test.mjs",
+    "domain": "comms"
+  },
+  {
     "file": "game/tests/radio-phrases.test.mjs",
     "domain": "comms"
   },

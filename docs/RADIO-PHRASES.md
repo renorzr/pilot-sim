@@ -208,3 +208,35 @@ the three stop mixes. Keep the stage cache inside the batch.
 4. Run `node ops/check-history-pronunciation.mjs` for queue and recording
    fixtures alongside the per-flight media checks. Review real playback for
    repeated words and clipped callsigns before release.
+
+## Scheduled flights
+
+The append-only rows in `game/src/missions/flight-numbers.json` list the two
+airport IDs, outbound and inbound four-digit allocations and region. The
+published bands are 11 (mainland China), 12 (mainland to Hong Kong), 21 (other
+intra-Asia), 31 (transpacific), and 41 (US domestic). The menu and the flight
+snapshot derive both YJ and YJI from this table. Keep progress keyed by mission.
+
+Flight callsigns replace whole continuing or final phrases. Emergency signals,
+the embedded Hong Kong stand request and accident confirmations need their own
+takes. The actor and role must match the rest of the transmission. To extend
+the bank from the repository root with the approved TTS dependencies available:
+
+```sh
+mkdir -p game/qa/flight
+node ops/flight-voice-plan.mjs game/qa/flight/plan.json
+PILOT_RUNWAY_RADIO_PLAN=game/qa/flight/plan.json python3 ops/generate-runway-radio.py --flight
+node ops/compile-flight-voices.mjs
+node ops/flight-voice-backup.mjs
+node ops/lock-cloudline.mjs game/qa/flight --flight
+```
+
+The generator skips recorded identities. Review new takes and run the flight
+identity and playback tests before release. The optional `--edge-only` generation
+and compilation stages create a partial bank for authoring only.
+
+The backup step requires ffmpeg. It appends lossless FLAC shards for new PCM
+sources, decodes each shard and compares every frame before indexing it.
+If a primary WAV is still unavailable after retry, the player recovers the
+same frames from the shard and assembles the complete transmission before
+starting playback. Timing includes the actual frames and inter-part gaps.

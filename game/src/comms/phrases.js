@@ -1,12 +1,13 @@
 import {banks,selectedRunway} from './runway-radio.js';
 import {airportOf,airportBaseId} from '../airports/registry.js';
+import flightBank from './flight-voices.json' with {type:'json'};
 import catalogue from './phrase-catalogue.json' with {type:'json'};
 import {siteUrl} from '../urls.js';
 
 const all=[catalogue,...banks];
 const clips=Object.assign({},...all.map(b=>b.clips));
 export const RADIO_PHRASE_VERSION=all.map(b=>b.fingerprint).join(':');
-export const RADIO_PHRASES=Object.assign({},...all.map(b=>b.phrases));
+export const RADIO_PHRASES=Object.assign({},...all.map(b=>b.phrases),flightBank.phrases);
 export const RADIO_PHRASE_CLIPS=catalogue.clips;
 export function radioPhrasePlan(clip,language='zh',voice=null){
  const actors=language==='zh'?[voice]:['guy','aria'];

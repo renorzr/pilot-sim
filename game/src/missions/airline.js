@@ -3,6 +3,7 @@ import {installAirlineApproachWeather} from './approach-weather.js';
 import {airportOf,runwayOf,airportRunwayId} from '../airports/registry.js';
 import {airlineSpeedRange} from './aircraft-selection.js';
 import {FT,KT,RAD,wrap} from '../sim/constants.js';
+import {bindFlightLine} from '../comms/flight-radio.js';
 import {queueRadio,clearRadioEvents} from '../comms/radio.js';
 import {preparedAtTouchdown} from './arrival.js';
 import {departureNavigation,arrivalNavigation,airlineTarget,advanceAirlineNavigation,departureInstruction,offerArrivalClearance} from './airline-navigation.js';
@@ -26,7 +27,9 @@ export function airlineRetryOptions(airline){
 export function initializeAirline(s,level,options){
  if(level.kind!=='airline')return;
  const origin=s.airportId,destination=airportRunwayId(level.destination,s.runways?.[level.destination]);
- s.airline={eventPlan:planAirlineEvents(s,options),origin,destination,phase:'departure',distanceKm:routeDistance(origin,destination),stableSeconds:0,departureEvidence:null,cruiseSkipped:false,previewStarted:null,introSkipped:false};
+ s.airline={flight:{...level.flight},eventPlan:planAirlineEvents(s,options),origin,destination,phase:'departure',distanceKm:routeDistance(origin,destination),stableSeconds:0,departureEvidence:null,cruiseSkipped:false,previewStarted:null,introSkipped:false};
+ // Departure setup has already queued the initial gate request.
+ s.radio.pending=s.radio.pending.map(line=>bindFlightLine(s,line));
  if(s.airline.eventPlan.enabled){
   s.airline.timePlan=options.timePlan??drawTimePlan(level.estimatedMinutes,options.lightingRandom);
   s.timeOfDay=s.airline.timePlan.departure;

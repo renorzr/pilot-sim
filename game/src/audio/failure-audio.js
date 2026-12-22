@@ -1,3 +1,4 @@
+import {renderFlightMix} from '../failure/flight-mix.js';
 // The overlap, carrier distortion and siren are baked at normal speech speed.
 // One media element gives exact pause/seek, bounded memory and no timed sources
 // left playing after retry, menu navigation or a replay loop.
@@ -7,7 +8,13 @@ export class FailureAudio{
  prepare(plan){
   if(!this.media||!plan||this.id===plan.id)return;
   this.stop();this.id=plan.id;this.plan=plan;this.failed=false;this.blocked=false;this.sourceChanges++;
-  const serial=++this.serial;this.media.onerror=()=>{if(this.serial===serial)this.failed=true;};this.media.src=plan.src;this.media.playbackRate=1;this.media.volume=this.context?1:.8;this.media.load();
+  const serial=++this.serial;this.media.onerror=()=>{if(this.serial===serial)this.failed=true;};this.media.playbackRate=1;this.media.volume=this.context?1:.8;
+  if(plan.asset.dynamic){
+   renderFlightMix(plan.asset).then(blob=>{
+    if(serial!==this.serial)return;
+    this.mixUrl=URL.createObjectURL(blob);this.media.src=this.mixUrl;this.media.load();
+   }).catch(()=>{if(serial===this.serial)this.failed=true;});
+  }else{this.media.src=plan.src;this.media.load();}
  }
  update(plan,{audible=true,muted=false}={}){
   if(!plan?.active){this.stop();return;}this.prepare(plan);if(!this.media)return;
@@ -22,7 +29,7 @@ export class FailureAudio{
   }
  }
  pause(){if(this.gain)this.gain.gain.value=0;this.media?.pause();}
- stop(){if(!this.id)return;this.id=null;this.plan=null;this.pending=false;this.serial++;this.pause();this.media.onerror=null;this.media.removeAttribute('src');this.media.load();}
+ stop(){if(!this.id)return;this.id=null;this.plan=null;this.pending=false;this.serial++;this.pause();this.media.onerror=null;this.media.removeAttribute('src');this.media.load();if(this.mixUrl){URL.revokeObjectURL(this.mixUrl);this.mixUrl=null;}}
  state(muted=false){const a=this.media;return{ready:!!a&&a.readyState>=2,playing:!!a&&!a.paused&&!a.ended,elapsed:a?.currentTime||0,ended:!!a?.ended,bypass:muted||!a||this.failed||this.blocked||!!this.context&&this.context.state!=='running'};}
  stats(){let rms=0;if(this.analyser){this.analyser.getFloatTimeDomainData(this.samples);rms=Math.sqrt(this.samples.reduce((n,v)=>n+v*v,0)/this.samples.length);}const elapsed=this.media?.currentTime||0;return{...this.state(),id:this.id,key:this.plan?.key,src:this.media?.currentSrc||'',sourceChanges:this.sourceChanges,playRequests:this.playRequests,rate:this.media?.playbackRate||1,rms,failed:this.failed,blocked:this.blocked,activeVoices:this.plan?.asset.events.filter(e=>elapsed>=e.at&&elapsed<e.at+e.duration).map(e=>({id:e.id,voice:e.voice,role:e.role,profile:e.profile}))||[]};}
  dispose(){this.stop();this.source?.disconnect();this.gain?.disconnect();this.analyser?.disconnect();}

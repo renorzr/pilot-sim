@@ -15,11 +15,13 @@ if(process.argv[2]==='--history'){
   collect(await read('game/src/history/'+name+'.json'));
  }
 }else files.push(...await read(join(process.argv[2],'produced.json')));
+if(!process.argv.includes('--flight')){
 const failure=await read('game/src/failure/voice-assets.json');
 for(const lang of ['zh','en']){
  for(const table of [failure.mixes[lang],failure.speech[lang],...Object.values(failure.excerpts[lang])]){
   for(const item of Object.values(table))files.push(item.path);
  }
+}
 }
 const dir=join(project,'authoring/cloudline');
 await mkdir(dir,{recursive:true});

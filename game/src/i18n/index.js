@@ -53,6 +53,7 @@ export const missingTranslations=()=>[...missing];
 // A controller's instruction and a pilot's readback can share Chinese text
 // while requiring different English wording. Resolve runway captions by clip.
 export function radioLineText(line,locale=language){
+ if(line?.flight)return line.text;
  if(line?.clip?.startsWith('cx780-'))return cx780Clip(line.clip,locale)?.text??line.text;
  const match=line?.clip?.match(/^rwy-(\d+[lrc]?)-(.+)-(\d+)$/i);
  if(match){const text=scripts[match[1].toUpperCase()]?.[locale]?.[match[2]]?.[Number(match[3])]?.[1];if(text)return text;}

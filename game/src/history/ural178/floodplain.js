@@ -14,10 +14,10 @@ export function section(sections,x){
 function outline(rows){
  return [...rows.map(([x,a])=>[x,a]),...rows.slice().reverse().map(([x,,b])=>[x,b])];
 }
-function edges(poly){
+export function edges(poly){
  return poly.map((p,i)=>[p,poly[(i+1)%poly.length]]);
 }
-function intersections(lines,a,b){
+export function intersections(lines,a,b){
  const dx=b.x-a.x,ds=a.z-b.z,cuts=[];
  for(const [[x,s],[u,v]] of lines){
   const det=dx*(v-s)-ds*(u-x);
@@ -36,10 +36,19 @@ export function floodplain({field,river}){
  });
  const shore=edges([...banks.map(p=>p[0]),...banks.slice().reverse().map(p=>p[1])]);
  const boundary=edges(outline(field.sections));
+ // Limit point-in-water rays to the edges spanning their station.
+ const bands=new Map(),empty=[];
+ for(const line of shore){
+  const [[,a],[,b]]=line;
+  for(let k=Math.floor(Math.min(a,b)/100);k<=Math.floor(Math.max(a,b)/100);k++){
+   if(!bands.has(k))bands.set(k,[]);
+   bands.get(k).push(line);
+  }
+ }
  function inRiver(x,z){
   if(x<100||x>4000)return false;
   let inside=false;
-  for(const [[a,b],[c,d]] of shore)
+  for(const [[a,b],[c,d]] of bands.get(Math.floor(-z/100))??empty)
    if((b>-z)!==(d>-z)&&x<a+(c-a)*(-z-b)/(d-b))inside=!inside;
   return inside;
  }

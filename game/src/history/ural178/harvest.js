@@ -1,22 +1,27 @@
-import {cropEnvelope,maizePlants} from './plants.js';
+import {cropEnvelope,maizePlants,fieldPlants} from './plants.js';
 import * as T from 'three';
 
 // A metre per texel. R clears the canopy, G marks exposed soil. Only
 // upload changed spans (Three's DataTexture ranges are RGBA components).
-export function harvest(scene,meshes,{data:{field},scenery:{surfaceAt,heightAt}},terrain){
- const [l,r,a,b]=field.bounds,w=r-l,h=b-a;
+export function harvest(scene,meshes,{data:{field},scenery},terrain){
+ const {fields,heightAt,surfaceAt}=scenery;
+ const [left,right,start,end]=field.bounds,w=right-left,h=end-start;
+ const origin=new T.Vector2(left,start);
+ let l=left,a=start,r=right,b=end;
+ const planted=(x,z)=>fields?!!fields.at(x,z).crop:surfaceAt(x,z)==='corn';
  const bytes=new Uint8Array(4*w*h),map=new T.DataTexture(bytes,w,h);
  map.minFilter=map.magFilter=T.LinearFilter;map.needsUpdate=true;
- const uv=`(vec2(position.x,-position.z)-vec2(${l}.0,${a}.0))/vec2(${w}.0,${h}.0)`;
- const crop=cropEnvelope(),plants=maizePlants(scene,field,heightAt,surfaceAt,map,uv,crop);
+ const uv=`(vec2(position.x,-position.z)-trailOrigin)/vec2(${w}.0,${h}.0)`;
+ const crop=cropEnvelope(),plants=fields?fieldPlants(scene,scenery,map,origin,crop):maizePlants(scene,field,heightAt,surfaceAt,map,uv,crop);
  // Paint the DEM itself. The raised clods are optional relief, never
  // the source of coverage. Preserve floodplain registration/depth.
  const material=terrain.material,compile=material.onBeforeCompile;
- material.customProgramCacheKey=()=>'harvest-ground-'+field.bounds;
+ material.customProgramCacheKey=()=>'harvest-ground-'+field.bounds+'-'+!!fields;
  material.onBeforeCompile=function(shader,renderer){
   compile.call(this,shader,renderer);
   shader.uniforms.trail={value:map};
-  shader.vertexShader='varying vec2 furrowUV;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+  shader.uniforms.trailOrigin={value:origin};
+  shader.vertexShader='uniform vec2 trailOrigin; varying vec2 furrowUV;\n'+shader.vertexShader.replace('#include <begin_vertex>',
    `#include <begin_vertex>
     furrowUV=${uv};`);
   shader.fragmentShader='varying vec2 furrowUV; uniform sampler2D trail;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
@@ -66,7 +71,7 @@ export function harvest(scene,meshes,{data:{field},scenery:{surfaceAt,heightAt}}
    `);
   };
  }
- meshes[0].material.addEventListener('dispose',()=>map.dispose());
+ material.addEventListener('dispose',()=>{map.dispose();plants.dispose?.();});
  const make=(name,geo,color,n)=>{
   const mesh=new T.InstancedMesh(geo,new T.MeshStandardMaterial({color}),n);
   mesh.name=name;mesh.count=0;mesh.frustumCulled=false;scene.add(mesh);return mesh;
@@ -76,7 +81,8 @@ export function harvest(scene,meshes,{data:{field},scenery:{surfaceAt,heightAt}}
  straw.material.customProgramCacheKey=()=>'stubble-'+field.bounds;
  straw.material.onBeforeCompile=shader=>{
   shader.uniforms.trail={value:map};
-  shader.vertexShader='uniform sampler2D trail;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+  shader.uniforms.trailOrigin={value:origin};
+  shader.vertexShader='uniform vec2 trailOrigin; uniform sampler2D trail;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
    vec3 root=instanceMatrix[3].xyz;
    float soil=texture2D(trail,${uv.replaceAll('position','root')}).g;
@@ -93,7 +99,7 @@ export function harvest(scene,meshes,{data:{field},scenery:{surfaceAt,heightAt}}
    if(i<l||i>=r||j<a||j>=b||bytes[t+(scar?1:0)]===255)continue;
    const distance=Math.sqrt((X-x)**2+(Z-z)**2);
    const strength=scar?Math.min(255,Math.round(255*(radius+.5-distance))):distance<=radius+.17*Math.sin(k*19)?255:0;
-   if(strength<=bytes[t+(scar?1:0)]||surfaceAt(X,Z)!=='corn')continue;
+   if(strength<=bytes[t+(scar?1:0)]||!planted(X,Z))continue;
    const fresh=scar?bytes[t+1]<128:!bytes[t];
    if(!bytes[t])changed.push(k);
    bytes[t]=255;touch(k);
@@ -140,7 +146,7 @@ export function harvest(scene,meshes,{data:{field},scenery:{surfaceAt,heightAt}}
    if(!p.hits?.length||age<0||p.speed<3)continue;
    for(let j=0;j<14&&soil.count<480;j++){
     const hit=p.hits[j%p.hits.length];
-    if(surfaceAt(hit.x,hit.z)!=='corn')continue;
+    if(!planted(hit.x,hit.z))continue;
     const k=p.seed+j*43,side=Math.sin(k)*(.3+p.speed*.092),back=p.speed*(.035+.027*Math.cos(k));
     const x=hit.x+age*(side*Math.cos(p.yaw)-back*Math.sin(p.yaw));
     const z=hit.z+age*(side*Math.sin(p.yaw)+back*Math.cos(p.yaw));
@@ -165,6 +171,13 @@ export function harvest(scene,meshes,{data:{field},scenery:{surfaceAt,heightAt}}
   })){
    for(const k of changed){bytes[4*k]=bytes[4*k+1]=0;touch(k);}
    changed.length=straw.count=scars.count=0;last=[];
+  }
+  // Keep the metre grid local to this landing, even in an outlying plot.
+  // Its origin follows the first loaded sample, never the moving camera.
+  if(fields&&!last.length&&track.length){
+   const p=track[0];
+   l=Math.floor(p.x-w/2);a=Math.floor(-p.z-h/2);
+   r=l+w;b=a+h;origin.set(l,a);
   }
   const firstStraw=straw.count,firstScar=scars.count;
   for(let i=last.length;i<track.length;i++){

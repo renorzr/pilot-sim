@@ -31,7 +31,7 @@ export function switchRescueLanguage(p,language,media={}){
  Object.assign(p,{key,language,asset,duration:asset.duration,src:siteUrl(asset.path)+'?v='+asset.sha256.slice(0,16),elapsed,started:false,preparing:0,mediaBypass:false,lastMediaElapsed:null,mediaStall:0});p.id+=':'+language+':'+(++p.languageChanges);return true;
 }
 export async function preloadRescueAudio(s,{fetchFn=globalThis.fetch}={}){
- if(s.ural178&&fetchFn)return preloadUralRescue(s.radio.language||'zh',fetchFn,s.mission?.layoutId==='uubw/2019-v3');
+ if(s.ural178&&fetchFn)return preloadUralRescue(s.radio.language||'zh',fetchFn,['uubw/2019-v3','uubw/2019-v4'].includes(s.mission?.layoutId));
  if((!s.historical&&!s.cx780)||!fetchFn)return;const language=s.radio.language||'zh',tower=language==='en'?'aria':s.radio.towerVoice;
  const outcomes=s.cx780?['controlled','hot','fire']:['controlled','damaged'];
  await Promise.all(outcomes.map(async outcome=>{const item=s.cx780?cx780StopAsset(outcome,language):assets.mixes[language]?.[tower+'.'+outcome];if(!item)return;try{const r=await fetchFn(siteUrl(item.path)+'?v='+item.sha256.slice(0,16),{cache:'force-cache'});if(r.ok)await r.arrayBuffer();}catch{}}));

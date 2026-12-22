@@ -87,7 +87,7 @@ export function settleUral(s,success,reason){
  if(s.result?.scores)return;
  const u=s.ural178,f=s.offField,t=f?.touchdown;
  const scores={safety:success?Math.round(50-20*f.damage):0,
-  site:f?.strip==='corn'?25:f?.strip==='land'?10:0,
+  site:f?.strip==='corn'?25:['land','meadow','pasture','stubble','cereal'].includes(f?.strip)?10:0,
   contact:t?Math.round(25*clamp(1-f.damage-Math.abs(t.roll)*2-Math.max(0,-t.normalSpeed-2)*.08,0,1)):0};
  u.stage=success?'complete':'impact';
  const penalty=firePenalty(f);

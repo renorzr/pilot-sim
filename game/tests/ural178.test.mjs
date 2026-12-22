@@ -48,7 +48,7 @@ test('RWY 12 through strike, belly slide, evacuation and recorded outcome',()=>{
   if(!checkpoints.has(u.stage)&&['takeoff','strike','final'].includes(u.stage)){
    const retry=restoreCheckpoint(s);checkpoints.set(u.stage,retry);
    assert.equal(retry.ural178.stage,u.stage);assert.ok(retry.mission.practice);
-   assert.equal(retry.airportLayout.layoutId,'uubw/2019-v3');
+   assert.equal(retry.airportLayout.layoutId,'uubw/2019-v4');
    assert.equal(retry.aircraft.model,'a321-211');
   }
   if(u.strikeAt&&s.time-u.strikeAt>5&&!u.choice){setLever(s,1);commandUral(s,'corn');}
@@ -380,9 +380,9 @@ test('loaded parts leave independent soil tracks across tile reload, seek and re
  };
  draw(rec.sample(0,.05));
  const shader={uniforms:{},vertexShader:'',fragmentShader:''};
- scene.getObjectByName('maize canopy').material.onBeforeCompile(shader);
+ scene.getObjectByName('standing maize').material.onBeforeCompile(shader);
  const map=shader.uniforms.trail.value;
- const [l,r,a]=airport.data.field.bounds;
+ const {x:l,y:a}=shader.uniforms.trailOrigin.value,r=l+map.image.width;
  const mud=(x,z)=>map.image.data[4*((-z-a)*(r-l)+x-l)+1];
  assert.ok(mud(-714,-9200)>0);
  assert.equal(mud(-714,-9205),0); // engine unloaded while body remained supported
@@ -396,7 +396,7 @@ test('loaded parts leave independent soil tracks across tile reload, seek and re
  const initial=roots();
  assert.ok(initial.length>0);
  assert.equal(new Set(tiles().map(m=>m.geometry)).size,2);
- draw(s,350);assert.equal(tiles().length,0);assert.ok(mud(-720,-9225)>0);
+ draw(s,350);assert.equal(tiles().length,0);assert.ok(scene.getObjectsByProperty('name','row bundles').some(m=>m.visible));assert.ok(mud(-720,-9225)>0);
  draw(rec.sample(0,.014));assert.equal(mud(-720,-9225),0);
  assert.deepEqual(roots(),initial);
  draw(rec.sample(0,.05));assert.ok(mud(-720,-9225)>0);

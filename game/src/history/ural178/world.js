@@ -247,6 +247,7 @@ function corn(scene,{data:{field:f},scenery:{heightAt}}){
 // sampler. Keep the whole canopy resident.
 function maize(scene,airport,terrain){
  const {data:{field:f},scenery:{heightAt}}=airport;
+ if(airport.scenery.fields)return harvest(scene,[],airport,terrain);
  const [l,r]=f.bounds,[west,east]=f.ditchEnds;
  const h=f.cropHeight,half=f.ditchWidth/2;
  const rim=batch(scene,'maize edges',heightAt,0,{diffuse:true,map:foliage(),alphaTest:.43});
@@ -373,5 +374,7 @@ export function buildWorld({scene,airport,asphalt}){
   if(lastCell!==cell)renderer.shadowMap.needsUpdate=true;
   lastCell=moving?null:cell;
  }
+ const rows=scene.getObjectByName('field rows');
+ if(rows)updateEvent.cropStats=()=>({...rows.userData});
  return {terrain,runwayMat,updateEvent,papi:[]};
 }

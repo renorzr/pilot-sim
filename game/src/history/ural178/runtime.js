@@ -1,5 +1,5 @@
 import {encounter,established} from './encounter.js';
-import {skipTaxi,skipPushback} from '../../missions/ground.js';
+import {departureOf,skipTaxi,skipPushback} from '../../missions/ground.js';
 import {taxiInput} from './departure.js';
 import {stepScrape,firePenalty} from '../../sim/ground-scrape-heat.js';
 import {RIVER_OFFSET} from './floodplain.js';
@@ -19,11 +19,12 @@ export function initUral(s,options={}){
  const layout=airportOf(s).scenery.landing;
  if(!layout||layout.id!==s.airportLayout?.layoutId)throw Error('UUBW layout mismatch');
  s.mission.layoutId=layout.id;
+ const departure=departureOf(s);
  s.ural178={id:URAL,revision:1,mode:options.mode==='challenge'?'challenge':'guided',
-  stage:layout.id==='uubw/2019-v3'?'ground':'takeoff',track:[],seed:178,assist:false,alternate:false};
+  stage:departure?'ground':'takeoff',track:[],seed:178,assist:false,alternate:false};
  // The ordinary start keeps manual taxi. Only an explicit briefing
  // selection requests crew taxi (true) or a lined-up start (false).
- if(layout.id==='uubw/2019-v3'&&options.fromStand!=null){
+ if(departure&&options.fromStand!=null){
   s.ural178.fromStand=options.fromStand;
   if(options.fromStand)s.ural178.stage='push';
  }
@@ -104,7 +105,7 @@ export function afterUral(s,checkpoint,previous,dt){
  const u=s.ural178,h=height(s),f=s.offField;
  if(s.result?.scores||u.stopAt!=null)return;
  if(s.water)return assessRiver(s);
- const cleared=s.ground?s.ground.takeoffCleared&&s.ground.lineupComplete:s.mission.layoutId!=='uubw/2019-v3';
+ const cleared=s.ground?s.ground.takeoffCleared&&s.ground.lineupComplete:!departureOf(s);
  const {length,width}=airportOf(s).runway;
  const outside=-s.z>=length||Math.abs(s.x)>width/2;
  if(!u.strikeAt&&outside&&!established(s))return settleUral(s,false,'runway');

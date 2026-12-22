@@ -21,7 +21,7 @@ hash, frame and station coordinates.
 
 ## Game calibration
 
-Both modes use the same simulation. The v3 layout opens over Zhukovsky
+Both modes use the same simulation. The v4 layout opens over Zhukovsky
 and moves to stand 3. The stand, pushback, taxi instructions and radio
 dialogue are gameplay reconstructions using the existing paved surfaces.
 The A321 turns northeast during pushback. Follow the apron lead to the
@@ -95,7 +95,7 @@ the recorded state without rerunning ground dynamics.
 
 ## Hypothetical Moskva River route
 
-On the 2019 v3 layout use the same reduced takeoff and rotation. At about
+On the 2019 v3 and v4 layouts use the same reduced takeoff and rotation. At about
 five seconds after the strike select TOGA, choose Moskva and retract the gear.
 The crew turns right, then rolls out along the reach between stations 6 and
 7 km. Select idle near 5.5 km. These are gameplay estimates. A late turn,

@@ -224,7 +224,9 @@ export class FlightRecording{
    // Acknowledgement or a diversion may revise the plan again while paused.
    if(routeChanged&&p.time<s.time)for(const e of plan.events)if(e.firedAt===s.time)this.event('fault',s,e.id);
    if(Math.abs(s.roll)>.14&&Math.abs(p.roll)<=.14&&s.airborne&&s.time-(this.lastTurn??-100)>20){events.push('turn');this.lastTurn=s.time;}
-   if(s.ural178&&!s.water&&!s.result&&s.ural178.stage!==p.uralStage)events.push(s.ural178.stage==='stopped'?'parked':s.ural178.stage);
+   // The Ural takeoff stage starts at clearance. Only liftoff above emits the replay event.
+   if(s.ural178&&!s.water&&!s.result&&s.ural178.stage!==p.uralStage&&s.ural178.stage!=='takeoff')
+    events.push(s.ural178.stage==='stopped'?'parked':s.ural178.stage);
    if(s.cx780?.stage!==p.cx780Stage){
     if(s.cx780?.stage==='stopped')events.push('parked');
     if(s.cx780?.stage==='evacuation')events.push('evacuation');

@@ -40,7 +40,7 @@ async function install(record,read){
  if([ural,previous,regional,current].includes(record)){
   const {installUral178}=await import('../history/ural178/scene.js');
   const airport=installUral178(data,record,data.albedo?new Uint8Array(await verified(data.albedo,read)):null);
-  if(record===current){
+  if(airport.scenery.departurePavement){
    const {departure}=await import('../history/ural178/departure.js');
    recordedDepartures[airport.id]={...departure,airportId:airport.id};
   }

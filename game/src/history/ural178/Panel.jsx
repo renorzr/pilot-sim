@@ -7,8 +7,8 @@ import {X} from '@phosphor-icons/react';
 export function UralBriefing({state:s,onReset}){
  return <>
   <div className="briefing-config">{['guided','challenge'].map(mode=><button key={mode} className={s.ural178.mode===mode?'selected':''} data-ural={mode} onClick={()=>onReset(null,false,{ural178:{mode,fromStand:s.ural178.fromStand}})}>{mode==='guided'?'引导':'挑战'}</button>)}</div>
-  {s.mission.layoutId==='uubw/2019-v3'&&<div className="briefing-config">
-   {[false,true].map(fromStand=><button key={String(fromStand)} data-ural={fromStand?'stand':'runway'} className={!!s.ural178.fromStand===fromStand?'selected':''}
+  {s.ground&&<div className="briefing-config">
+   {[false,true].map(fromStand=><button key={String(fromStand)} data-ural={fromStand?'stand':'lineup'} className={s.ural178.fromStand===fromStand?'selected':''}
     onClick={()=>onReset(null,false,{ural178:{mode:s.ural178.mode,fromStand}})}>{t(fromStand?'机位推出与机组滑行':'跑道起飞准备')}</button>)}
   </div>}
   <p className="card-description">{t('机组辅助只操作侧杆，可随时手飞接管。减推力起飞，166 kt 抬轮，鸟击后约 5 秒选 TOGA。左前玉米田在里程 8.58–10.15 km。约 120 ft 收轮，越过公路收慢车。直飞或提前收轮为假设。通话为配音改编。')}</p>

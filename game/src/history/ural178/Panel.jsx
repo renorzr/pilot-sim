@@ -8,7 +8,7 @@ export function UralBriefing({state:s,onReset}){
  return <>
   <div className="briefing-config">{['guided','challenge'].map(mode=><button key={mode} className={s.ural178.mode===mode?'selected':''} data-ural={mode} onClick={()=>onReset(null,false,{ural178:{mode}})}>{mode==='guided'?'引导':'挑战'}</button>)}</div>
   <p className="card-description">{t('机组辅助只操作侧杆，可随时手飞接管。减推力起飞，166 kt 抬轮，鸟击后约 5 秒选 TOGA。左前玉米田在里程 8.58–10.15 km。约 120 ft 收轮，越过公路收慢车。直飞或提前收轮为假设。通话为配音改编。')}</p>
-  {s.mission.layoutId==='uubw/2019-v3'&&<p className="card-description">{t('莫斯科河（假设）')} · {t('鸟击后 5 秒选 TOGA、右转并收轮，5.5 km 收慢车。')}</p>}
+  {['uubw/2019-v3','uubw/2019-v4'].includes(s.mission.layoutId)&&<p className="card-description">{t('莫斯科河（假设）')} · {t('鸟击后 5 秒选 TOGA、右转并收轮，5.5 km 收慢车。')}</p>}
  </>
 }
 export function UralPanel({state:s,onAction,onRetry}){
@@ -32,7 +32,7 @@ export function UralPanel({state:s,onAction,onRetry}){
    </>:<>
     {button('corn',t('左转玉米田'),f=>commandUral(f,'corn'),u.choice==='corn')}
     {button('straight',t('直飞 · 假设'),f=>commandUral(f,'straight'),u.choice==='straight')}
-    {s.mission.layoutId==='uubw/2019-v3'&&button('river',t('莫斯科河（假设）'),f=>commandUral(f,'river'),u.choice==='river')}
+    {['uubw/2019-v3','uubw/2019-v4'].includes(s.mission.layoutId)&&button('river',t('莫斯科河（假设）'),f=>commandUral(f,'river'),u.choice==='river')}
     {button('toga','TOGA · T',f=>setLever(f,1),s.throttle===1)}
     {button('idle','IDLE · Z',f=>setLever(f,0),s.throttle===0)}
     {button('gear',s.gear?'GEAR ↑ · G':'GEAR ↓ · G',toggleGear)}

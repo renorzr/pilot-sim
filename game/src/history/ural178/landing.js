@@ -22,8 +22,8 @@ export function landingLayout(data,scenery,record){
  }
  function sample(x,z){
   const height=heightAt(x,z),dx=(heightAt(x+.01,z)-heightAt(x-.01,z))*50,dz=(heightAt(x,z+.01)-heightAt(x,z-.01))*50;
-  const n=Math.hypot(dx,1,dz),id=surfaceAt(x,z);
-  return {id,height,normal:{x:-dx/n,y:1/n,z:-dz/n},material:id==='corn'?'farmland':'grass'};
+  const n=Math.hypot(dx,1,dz),hit=scenery.fields?.at(x,z),id=hit?.crop??hit??surfaceAt(x,z);
+  return {id,height,plotId:hit?.id,normal:{x:-dx/n,y:1/n,z:-dz/n},material:hit?.crop||id==='corn'?'farmland':'grass'};
  }
  function sweep(a,b,wet=false){
   const offset=wet?RIVER_OFFSET:0;
@@ -32,7 +32,7 @@ export function landingLayout(data,scenery,record){
   if(scenery.region&&Math.min(a.y,b.y)>7&&Math.max(Math.abs(a.x),Math.abs(b.x))<2700&&
    Math.min(a.z,b.z)>-10750&&Math.max(a.z,b.z)<2250)return null;
   if(!scenery.region&&gap>(plain?20:4)+Math.abs(dy))return null;
-  const cuts=plain?[1,...plain.cuts(a,b)]:[1];
+  const cuts=plain?[1,...(scenery.fields??plain).cuts(a,b)]:[1];
   if(scenery.riverAt)cuts.push(...plain.shoreCuts(a,b));
   if(scenery.region){
    const {step}=scenery.region;

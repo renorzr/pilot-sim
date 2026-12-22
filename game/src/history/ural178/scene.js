@@ -1,3 +1,4 @@
+import {fieldIndex} from './fields.js';
 import {regionalHeight,containsStrip} from './region.js';
 import {floodplain} from './floodplain.js';
 import {landingLayout} from './landing.js';
@@ -32,7 +33,7 @@ export function installUral178(data,record,albedo){
   const channel=field.ditchDepth*clamp(half-Math.abs(s-ditch));
   return base+bank+(lip-channel)*clamp(Math.min(x-west,east-x)/10);
  }
- const region=data.revision===3?data.region:null;
+ const region=data.revision>=3?data.region:null;
  const heightAt=region?regionalHeight(region,origin,profile):profile;
  function waterAt(x,z){
   const s=-z;
@@ -45,6 +46,7 @@ export function installUral178(data,record,albedo){
   return false;
  }
  function surfaceAt(x,z){
+  if(fields){const hit=fields.at(x,z);return hit.crop??hit;}
   const s=-z;
   if(Math.abs(x)<=r.widthM/2&&s>=0&&s<=r.lengthM)return 'concrete';
   if(waterAt(x,z))return 'water';
@@ -99,7 +101,8 @@ export function installUral178(data,record,albedo){
    if(!waterAt(px,-ps))solid('tree-'+solids.length,px,ps,7+random()*6,7+random()*6,9+random()*13,'tree');
   }
  }
- const scenery={riverAt:region?plain.inRiver:null,region,plain,albedo,heightAt,surfaceAt,waterAt,stations,solids,runwaySlope:slope,buildWorld,
+ const fields=data.fields?fieldIndex(data,solids,waterAt,plain):null;
+ const scenery={fields,riverAt:region?plain.inRiver:null,region,plain,albedo,heightAt,surfaceAt,waterAt,stations,solids,runwaySlope:slope,buildWorld,
   staticObstacles:'recordedSolids',eventContacts:true,logarithmicDepthBuffer:true,shadows:true,
   ...(plain?{sunOffset:[-3670,1410,-2850],lighting:{dawn:true,sun:3.8,ambient:2.15,environment:.34}}:
    {lighting:{sun:2.9,ambient:2.1,environment:.35}})};

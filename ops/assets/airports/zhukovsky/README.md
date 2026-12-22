@@ -145,3 +145,27 @@ The deck and piers are solid obstacles, with graded road approaches.
 Buildings and trees use conservative bounding boxes. Paint, glass mullions,
 roof trim, lamps and crop effects are decorative. The maize contact model,
 recorded track and reversible compression are unchanged.
+
+### 2019 v4 crop overlay
+
+The v4 manifest pins `public/assets/history/ural178/fields-v4.json`. Its
+`base` pins the v3 layout by SHA-256, including DEM, 2019 Sentinel image
+and infrastructure. Keep both immutable for replay. The first polygon
+follows v3 maize sections, the next four reuse the original drill parcels.
+Additional polygons are visual estimates of coherent agricultural blocks
+on the 10 m image, grouped where individual strips are ambiguous. They
+include the departure corridor, river bends, western plots and fields
+beyond the stop visible on pullback. No agricultural survey or cadastral
+accuracy is implied. The regional DEM outside the image has no mapped
+fields. Crops other than the impact maize, drill directions and plant
+dimensions are artistic estimates.
+
+Ring vertices use [right, station] in metres. For image pixel coordinates
+(i,j) the upper left corner is [-7000 + 10i, -3000 + 10j]. Angle is the
+row normal measured from right towards increasing station in degrees.
+Crop profiles give row spacing, along-row step, minimum and maximum
+height in metres. Earlier plots win overlaps after removing water, paved
+surfaces, roads, drainage and solid footprints. Ground shading samples
+the same classification at photo texel centres. Exact coordinates drive
+plant roots and contact. The four overlapping geometry bands end at
+56, 170, 540 and 1600 m. The last ridges taper into the regional image.

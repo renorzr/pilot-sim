@@ -1,0 +1,635 @@
+{
+ "base": "4f8de963335f03f8817354b990c0f3784f1a9ab75d3201da5e7f273c95b07163",
+ "crops": {
+  "corn": [
+   1,
+   0.5,
+   2.43,
+   3.1
+  ],
+  "cereal": [
+   0.38,
+   0.44,
+   0.68,
+   1.08
+  ],
+  "stubble": [
+   0.45,
+   0.5,
+   0.11,
+   0.25
+  ],
+  "meadow": [
+   0.55,
+   0.55,
+   0.32,
+   0.67
+  ],
+  "pasture": [
+   0.66,
+   0.58,
+   0.14,
+   0.34
+  ]
+ },
+ "plots": [
+  {
+   "id": "impact",
+   "crop": "corn",
+   "angle": 0,
+   "ring": [
+    [-2540,9410],
+    [-2480,9386],
+    [-2340,9330],
+    [-1680,9060],
+    [-800,8700],
+    [-500,8560],
+    [-425,8570],
+    [-380,9500],
+    [-360,9820],
+    [-380,10082],
+    [-425,10084],
+    [-500,10088],
+    [-800,10104],
+    [-1680,10148],
+    [-2340,10180],
+    [-2480,9730]
+   ],
+   "source": "v3 sections"
+  },
+  {
+   "id": "east",
+   "crop": "stubble",
+   "angle": 2,
+   "ring": [
+    [-400,8580],
+    [710,8670],
+    [890,9190],
+    [740,9400],
+    [900,9930],
+    [-340,10060]
+   ],
+   "source": "v3 parcel"
+  },
+  {
+   "id": "west",
+   "crop": "meadow",
+   "angle": -21,
+   "ring": [
+    [-2550,9380],
+    [-2800,8710],
+    [-1220,8040],
+    [-530,8540]
+   ],
+   "source": "v3 parcel"
+  },
+  {
+   "id": "south",
+   "crop": "pasture",
+   "angle": -4,
+   "ring": [
+    [-2190,10200],
+    [440,10070],
+    [-230,10960],
+    [-900,11120],
+    [-1990,10750]
+   ],
+   "source": "v3 parcel"
+  },
+  {
+   "id": "bend",
+   "crop": "cereal",
+   "angle": 12,
+   "ring": [
+    [410,5950],
+    [970,5840],
+    [1000,7590],
+    [360,7980]
+   ],
+   "source": "v3 parcel"
+  },
+  {
+   "id": "departure-west",
+   "crop": "cereal",
+   "angle": 4,
+   "ring": [
+    [-740,4630],
+    [-230,4700],
+    [-260,5970],
+    [-810,5670]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "departure-verge",
+   "crop": "pasture",
+   "angle": -4,
+   "ring": [
+    [-190,4700],
+    [280,4700],
+    [290,5950],
+    [-240,5980]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "left-bank",
+   "crop": "meadow",
+   "angle": 8,
+   "ring": [
+    [370,4930],
+    [800,5250],
+    [960,5890],
+    [350,5920]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "near-west",
+   "crop": "pasture",
+   "angle": -18,
+   "ring": [
+    [-1890,5080],
+    [-880,5600],
+    [-540,6880],
+    [-2010,6370],
+    [-2220,5760]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "near-east",
+   "crop": "cereal",
+   "angle": -13,
+   "ring": [
+    [-830,5690],
+    [-290,5960],
+    [-440,6950],
+    [-530,6900]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "outer-west",
+   "crop": "meadow",
+   "angle": 22,
+   "ring": [
+    [-2740,5260],
+    [-2240,5070],
+    [-2100,5420],
+    [-2280,5750],
+    [-2020,6350],
+    [-3010,6650]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "west-strip",
+   "crop": "cereal",
+   "angle": 21,
+   "ring": [
+    [-2990,6700],
+    [-2030,6400],
+    [-1790,6980],
+    [-3010,7410]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "west-straw",
+   "crop": "stubble",
+   "angle": 21,
+   "ring": [
+    [-2990,7410],
+    [-1790,6980],
+    [-1480,7370],
+    [-2990,7910]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "bank-west",
+   "crop": "cereal",
+   "angle": -23,
+   "ring": [
+    [-1950,6450],
+    [-450,7010],
+    [-10,7560],
+    [-10,8520],
+    [-540,8480],
+    [-1400,7960],
+    [-1700,7120]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "bank-east",
+   "crop": "pasture",
+   "angle": -31,
+   "ring": [
+    [-370,7020],
+    [290,7730],
+    [890,8610],
+    [50,8530],
+    [20,7540]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "road-north",
+   "crop": "meadow",
+   "angle": 4,
+   "ring": [
+    [-260,5990],
+    [300,6000],
+    [310,7670],
+    [-460,6880]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "road-east",
+   "crop": "cereal",
+   "angle": -6,
+   "ring": [
+    [1050,5660],
+    [1750,5740],
+    [1970,6550],
+    [2020,7400],
+    [1100,7810]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "river-straw",
+   "crop": "stubble",
+   "angle": -24,
+   "ring": [
+    [1090,7840],
+    [1700,7760],
+    [1760,8190],
+    [1420,8380]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "river-slope",
+   "crop": "cereal",
+   "angle": -28,
+   "ring": [
+    [1040,8650],
+    [1890,8240],
+    [2090,8500],
+    [1370,8950]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "river-south",
+   "crop": "pasture",
+   "angle": -29,
+   "ring": [
+    [1400,9000],
+    [2140,8640],
+    [2670,8770],
+    [1980,9600]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "east-bank",
+   "crop": "stubble",
+   "angle": -28,
+   "ring": [
+    [2030,7960],
+    [2310,7800],
+    [2920,8290],
+    [2660,8500]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "ditch-east",
+   "crop": "cereal",
+   "angle": -32,
+   "ring": [
+    [1020,8740],
+    [1840,9750],
+    [1420,9910],
+    [770,9600],
+    [980,9300]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "outer-strip",
+   "crop": "cereal",
+   "angle": 22,
+   "ring": [
+    [-3950,8020],
+    [-3090,7690],
+    [-3030,8610],
+    [-4100,9020]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "outer-straw",
+   "crop": "stubble",
+   "angle": 22,
+   "ring": [
+    [-4130,9060],
+    [-3030,8650],
+    [-3120,9400],
+    [-3570,9850],
+    [-3910,9200]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "western-corner",
+   "crop": "pasture",
+   "angle": 11,
+   "ring": [
+    [-3060,9380],
+    [-2490,9150],
+    [-2220,10400],
+    [-3140,9830]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "far-west",
+   "crop": "meadow",
+   "angle": -4,
+   "ring": [
+    [-4980,9070],
+    [-4220,9060],
+    [-3520,10040],
+    [-2300,10440],
+    [-2150,10910],
+    [-4940,10940]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "far-south",
+   "crop": "cereal",
+   "angle": 3,
+   "ring": [
+    [-4950,11030],
+    [-2100,10980],
+    [-1990,11780],
+    [-3470,11600],
+    [-4910,12170]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "beyond-stop",
+   "crop": "pasture",
+   "angle": -4,
+   "ring": [
+    [-2340,10500],
+    [-2160,10570],
+    [-2140,11000],
+    [-3700,10960],
+    [-3390,10220]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "south-grass",
+   "crop": "meadow",
+   "angle": 4,
+   "ring": [
+    [-2110,10810],
+    [-760,11260],
+    [-970,12100],
+    [-2010,12030]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "south-strip",
+   "crop": "cereal",
+   "angle": 18,
+   "ring": [
+    [450,11230],
+    [1130,10600],
+    [1380,10930],
+    [370,12780],
+    [-110,12280]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "right-bank",
+   "crop": "pasture",
+   "angle": 8,
+   "ring": [
+    [890,4030],
+    [2170,4410],
+    [2050,5590],
+    [1360,5220],
+    [640,4590]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "market",
+   "crop": "cereal",
+   "angle": 9,
+   "ring": [
+    [1350,2970],
+    [2580,3260],
+    [2340,4710],
+    [1000,4560]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "island",
+   "crop": "stubble",
+   "angle": 19,
+   "ring": [
+    [2070,2070],
+    [2670,2020],
+    [2590,2700],
+    [1970,2920]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "orchard-side",
+   "crop": "meadow",
+   "angle": -5,
+   "ring": [
+    [3040,3000],
+    [3770,2910],
+    [4210,4770],
+    [3050,4970],
+    [2680,4210]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "north-bank",
+   "crop": "pasture",
+   "angle": -7,
+   "ring": [
+    [660,-1630],
+    [2500,-2130],
+    [2650,-510],
+    [1730,-900],
+    [340,-960]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "north-east",
+   "crop": "cereal",
+   "angle": 3,
+   "ring": [
+    [2170,-250],
+    [2900,-270],
+    [2690,930],
+    [2180,850]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "east-slope",
+   "crop": "stubble",
+   "angle": -10,
+   "ring": [
+    [3890,1950],
+    [4500,1970],
+    [4460,2710],
+    [4010,2790]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "east-farms",
+   "crop": "cereal",
+   "angle": -18,
+   "ring": [
+    [4180,3600],
+    [4970,3680],
+    [5460,4660],
+    [4580,4940]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "east-grass",
+   "crop": "pasture",
+   "angle": -22,
+   "ring": [
+    [4990,4010],
+    [5820,3890],
+    [6000,4690],
+    [5400,5020]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "east-meadow",
+   "crop": "meadow",
+   "angle": -23,
+   "ring": [
+    [5020,5090],
+    [5930,4680],
+    [6220,5350],
+    [5500,5910]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "bend-south",
+   "crop": "meadow",
+   "angle": 5,
+   "ring": [
+    [2750,9080],
+    [3340,8760],
+    [3390,9970],
+    [2580,9750]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "loop",
+   "crop": "pasture",
+   "angle": -3,
+   "ring": [
+    [2110,10100],
+    [3220,10140],
+    [2780,11000],
+    [2290,10940]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "east-south",
+   "crop": "cereal",
+   "angle": -23,
+   "ring": [
+    [5440,9040],
+    [6160,8960],
+    [6700,10090],
+    [5810,10900]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "south-east",
+   "crop": "meadow",
+   "angle": -31,
+   "ring": [
+    [2630,11500],
+    [3390,11590],
+    [4430,11770],
+    [4670,12370],
+    [3470,12880]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "southern-bend",
+   "crop": "cereal",
+   "angle": 14,
+   "ring": [
+    [-2440,12110],
+    [-1110,12110],
+    [-1660,14580],
+    [-3290,14890]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "southern-trace",
+   "crop": "pasture",
+   "angle": 21,
+   "ring": [
+    [-990,12120],
+    [-160,12120],
+    [-800,13750],
+    [-1140,13450]
+   ],
+   "source": "S2B estimate"
+  },
+  {
+   "id": "southern-bank",
+   "crop": "cereal",
+   "angle": 25,
+   "ring": [
+    [30,12500],
+    [980,12370],
+    [620,13580],
+    [-310,14240]
+   ],
+   "source": "S2B estimate"
+  }
+ ]
+}

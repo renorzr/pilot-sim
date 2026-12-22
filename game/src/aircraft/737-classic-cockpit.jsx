@@ -10,10 +10,10 @@ function MCP(props){
  const {state:s,onAction}=props,p=s.systems.power;
  return <FCU {...props} classic>
   <div className="classic-power">
-   <button disabled={p.apu!=='off'} onClick={()=>onAction(startApu)}>APU {p.apu==='starting'?Math.floor(p.progress*100)+'%':p.apu==='ready'?'ON':'START'}</button>
-   {s.engines.map((e,i)=><button key={i} disabled={!s.airborne||s.landed||e.start==='cranking'||e.status==='failed'}
+   <button disabled={!!s.taca110||p.apu!=='off'} onClick={()=>onAction(startApu)}>APU {p.apu==='starting'?Math.floor(p.progress*100)+'%':p.apu==='ready'?'ON':'START'}</button>
+   {s.engines.map((e,i)=><button key={i} disabled={!!s.taca110||!s.airborne||s.landed||e.start==='cranking'||e.status==='failed'}
     onClick={()=>onAction(f=>e.status==='running'?setEngineStatus(f,i,'off'):startEngine(f,i))}>
-    ENG {i+1} {e.status==='running'?'CUT':e.status==='failed'?'FAIL':e.start==='cranking'?Math.floor(e.startProgress*100)+'%':'START'}
+    ENG {i+1} {e.status==='running'?'CUT':e.status==='failed'?'FAIL':s.taca110&&e.start!=='cranking'?e.start.toUpperCase():e.start==='cranking'?Math.floor(e.startProgress*100)+'%':'START'}
    </button>)}
   </div>
  </FCU>;
@@ -65,10 +65,24 @@ function engines(c,s){
  });
  label(c,129,298,'BUS '+s.systems.power.source+' · '+s.systems.power.apu.toUpperCase());
 }
+function leveeHeading(c,s,w,h){
+ c.fillStyle='#0b161d';c.fillRect(0,0,w,h);
+ label(c,128,26,'HDG '+Math.round((630+s.yaw*180/Math.PI)%360)+'°',19);
+ c.save();c.translate(128,152);c.rotate(-s.yaw);
+ for(let i=0;i<36;i++){
+  c.fillStyle='#d5d7cc';c.fillRect(-1,-100,2,i%3?5:10);
+  if(i%3===0)label(c,0,-73,String((27+i)%36),13);
+  c.rotate(Math.PI/18);
+ }
+ c.restore();
+ c.fillStyle='#eeb852';c.fillRect(126,122,4,60);c.fillRect(98,149,60,4);c.fillRect(115,170,26,3);
+ label(c,128,274,s.taca110.hail?'WX · HAIL':s.taca110.stage.toUpperCase(),16,'#ffc374');
+ label(c,128,300,'GS '+Math.round(s.airData.groundSpeed*KT)+' KT',15);
+}
 function Instruments({state}){
  return <>
   <Canvas className="instrument pfd" label="737 ADI / IAS / ALT / V/S" width={514} height={316} state={state} draw={primary}/>
-  <Canvas className="instrument heading-display" label="HSI" width={256} height={316} state={state} draw={heading}/>
+  <Canvas className="instrument heading-display" label="HSI" width={256} height={316} state={state} draw={state.taca110?leveeHeading:heading}/>
   <Canvas className="instrument engine-display" label="CFM56 N1 / kN / APU" width={259} height={316} state={state} draw={engines}/>
  </>;
 }

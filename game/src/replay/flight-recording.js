@@ -110,6 +110,12 @@ export class FlightRecording{
   if(!same&&!row)seg.chunks.push({precise:new Float64Array(CHUNK*precise.length),values:new Float32Array(CHUNK*paths.length)});
   const chunk=seg.chunks.at(-1),source={...s,recordedInput:s.historical?s.recordedInput:input||s.recordedInput};
   // Keep this channel optional so older recordings retain their exact stride.
+  if(s.taca110){
+   seg.tacaVersion=1;
+   chunk.taca??=[];
+   chunk.taca[row]=structuredClone({taca110:s.taca110,water:s.water,result:s.result,
+    gust:s.weather.gust,warning:s.warning});
+  }
   if(s.offField){
    seg.offFieldVersion=1;
    chunk.offField??=[];
@@ -249,6 +255,11 @@ export class FlightRecording{
     const n=groups.length;s.runwayContact={version:1,compression:{},supportN:mix(read(a,n),read(b,n),u,false),damage:mix(read(a,n+1),read(b,n+1),u,false),supported:!!read(a,n+2),bodySupportN:mix(read(a,n+3),read(b,n+3),u,false),bodySupported:!!read(a,n+4),events:(seg.runwayContactEvents||[]).filter(e=>e.time<=s.time).map(e=>{const event=structuredClone(e);if(event.lastAt>event.time)event.slideDistance*=Math.max(0,Math.min(1,(s.time-event.time)/(event.lastAt-event.time)));return event;})};
     groups.forEach((id,i)=>{s.runwayContact.compression[id]=mix(read(a,i),read(b,i),u,false);});
    }
+  }
+  if(seg.tacaVersion===1){
+   const {gust,...state}=structuredClone(seg.chunks[Math.floor(a/CHUNK)].taca[a%CHUNK]);
+   Object.assign(s,state);
+   s.weather.gust=gust;
   }
   if(seg.offFieldVersion===1){
    const state=seg.chunks[Math.floor(a/CHUNK)].offField?.[a%CHUNK];

@@ -52,7 +52,17 @@ export function createReplay(recording,{airportId=null,directorOptions={},backgr
  const seed=directorOptions.seed??recording.seed,startedAt=now();
  function finish(){
   const started=now();replay.clips=selectScored(pool,engine,{seed});const failure=preferFailure?replay.clips.findIndex(c=>c.type==='failure'&&(!airportId||c.airportId===airportId)):-1;replay.index=failure>=0?failure:Math.max(0,replay.clips.findIndex(c=>c.airportId===airportId));replay.startIndex=replay.index;replay.planning=false;phase='ready';
-  candidateReports=engine.stats().reports.map(r=>({...r,event:pool[r.index].type,time:pool[r.index].time,airportId:pool[r.index].airportId,poiId:pool[r.index].poi?.id}));selectedReports=replay.clips.map((c,index)=>({...candidateReports[c.candidateIndex],index,candidateIndex:c.candidateIndex,selected:c.camera.template,framing:c.camera.framing,score:c.camera.score??null,fallback:!!c.fallback}));selectionMs+=now()-started;finishedAt=now();
+  candidateReports=engine.stats().reports.map(r=>({...r,event:pool[r.index].type,time:pool[r.index].time,airportId:pool[r.index].airportId,poiId:pool[r.index].poi?.id}));selectedReports=replay.clips.map((c,index)=>({...candidateReports[c.candidateIndex],index,candidateIndex:c.candidateIndex,selected:c.camera.template,framing:c.camera.framing,score:c.camera.score??null,fallback:!!c.fallback}));// Include each uninterrupted part of the accepted attempt for scrubbing.
+  if(recording.segments[0]?.tacaVersion===1){
+   for(const seg of recording.replaySegments()){
+    const label=recording.sample(seg.id,seg.end).water?'假设 · 水上迫降':'TACA 110';
+    const full=normalize({segment:seg.id,airportId:seg.airportId,start:seg.start,end:seg.end,time:seg.start,type:'start',label},replay.clips.length);
+    replay.clips.push({...full,camera:{template:'air-follow',kind:'air',side:1}});
+    for(const c of replay.clips)if(c.segment===seg.id&&label!=='TACA 110')c.label=label;
+   }
+   replay.index=replay.startIndex=selectedReports.length;
+  }
+  selectionMs+=now()-started;finishedAt=now();
  }
  function step({budgetMs=2,maxSamples=256}={}){
   if(disposed||phase==='ready')return;const start=now();batches++;

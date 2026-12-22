@@ -4,6 +4,7 @@ import {createSurfaceColor} from './terrain/surface-color.js';
 import {createRegionWorld} from './terrain/region-world.js';
 import {installEarthFrame} from './views/earth-render-frame.js';
 import {TRAINING_RUNWAY_HEIGHT} from './terrain/runway-surface.js';
+import {buildMichoud} from './history/taca110/world.js';
 import {buildAf447World} from './history/af447/world.js';
 import {createQf32Effects}from'./history/qf32/effects.js';
 import {buildNewYorkBridge} from './regions/new-york-bridge-world.js';
@@ -124,7 +125,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
 
   let runwayMat,oceanWorld,updateAirportLights;
   const papi=[];
-  if(airport.oceanic){oceanWorld=buildAf447World({scene});runwayMat=oceanWorld.runwayMat;cityTerrain=oceanWorld.terrain;}else if(realAirport){
+  if(airport.offField){oceanWorld=buildMichoud(scene,camera,grass);runwayMat=oceanWorld.runwayMat;cityTerrain=oceanWorld.terrain;}else if(airport.oceanic){oceanWorld=buildAf447World({scene});runwayMat=oceanWorld.runwayMat;cityTerrain=oceanWorld.terrain;}else if(realAirport){
     const built=airport.event?(scenery.buildWorld??buildHistoricalWorld)({scene,airport,grass}):buildRealAirportWorld({scene,surfaceColor,asphalt,grass,mat,airport,textureLoader:new THREE.TextureLoader(loading),terrainSun:environment.sun,departurePlan:departureOf(airport.id)});updateAirportLights=built.updateAirportLights;runwayMat=built.runwayMat;exitSigns=built.exitSigns||[];cityTerrain=built.terrain;regionalWater=built.water;cityTerrain.receiveShadow=scenery.shadows;papi.push(...built.papi);
   }else{
 

@@ -96,7 +96,7 @@ export function clearRadioEvents(s,prefix){
 // Let each media-timed take finish before releasing its caption and queue slot.
 // This state belongs to the live media element, never a checkpoint or replay.
 const transmissionProgress=new WeakMap();
-export const hasHistoricalRadio=s=>!!(s.historical||s.qf32||s.sichuan||s.cx780);
+export const hasHistoricalRadio=s=>!!(s.taca110||s.historical||s.qf32||s.sichuan||s.cx780);
 export const isGatePreparation=(s,line)=>s.ground?.stage==='gate'&&line?.event==='preparation';
 export function matchesRadioPlayback(radio,media){
  const line=radio?.active;

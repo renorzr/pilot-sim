@@ -5,7 +5,7 @@ const cache=new WeakMap();
 // Every rendered source strip in the active coordinate frame, not just the
 // navigation runway. Real airport pavement is authored flat at local Y=.06.
 export function runwayStrips(source){
- const a=airportOf(source);if(a.oceanic)return[];if(cache.has(a))return cache.get(a);
+ const a=airportOf(source);if(a.offField||a.oceanic)return[];if(cache.has(a))return cache.get(a);
  const strips=a.data?(a.data.sceneRunways||a.data.runways).map(r=>{
   const [p,q]=r.ends.map(e=>a.project(e.longitude,e.latitude)),length=Math.hypot(q.x-p.x,q.z-p.z);
   // A calibrated strip lies exactly on -Z. Remove trig residuals at station zero.

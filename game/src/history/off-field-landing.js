@@ -1,3 +1,4 @@
+import {beginWaterContact} from '../sim/water-contact.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
 import {bodyPoint,bodyTransform,interpolatePose,normalJacobian} from '../sim/body-transform.js';
 import {bodyProbes,wheelGeometry} from '../sim/runway-contact.js';
@@ -101,6 +102,10 @@ function hazard(s,end,layout,contact){
   obstacles?.length&&sweptObstacleContact(s,projected,obstacles);
  if(obstacle&&(!hit||obstacle.fraction<hit.fraction))hit=obstacle;
  if(hit)hit={...hit,outcome:'obstacle'};
+ if(layout.sweepWater){
+  const water=layout.sweepWater(s,projected);
+  if(water&&(!hit||water.fraction<hit.fraction))hit={...water,outcome:'water'};
+ }
  if(contact){
   const span=interval(strip,s,end),exit=span?.exit??0;
   for(const zone of layout.hazards??[]){
@@ -122,6 +127,7 @@ function finish(s,state,outcome,time,hit){
   s.impact={type:outcome,time,x:s.x,y:s.y,z:s.z,obstacleId:state.obstacleId,hazard:state.hazard};
   state.impact={...s.impact};
  }
+ if(s.taca110)return; // Scenario owns the single final assessment.
  s.result={success,physicalSuccess:success,levelCleared:success,title:titles[outcome],
   detail:(state.surface==='grass'?'草堤':'农田')+' · '+(state.part??'—')+' · '+state.speed.toFixed(1)+' m/s',
   score:success?Math.round(100*(1-state.damage)):0,outcome};
@@ -135,6 +141,12 @@ export function integrateOffField(s,force,dt,layout){
  if(s.result||!(dt>0&&Number.isFinite(dt)))return;
  const count=Math.ceil(dt*240),h=dt/count;
  const c=s.runwayContact??={version:1,flightEstablished:s.airborne,clearSeconds:0,compression:{},loads:{},events:[],damage:0};
+ function terminal(hit,time){
+  if(hit.outcome==='water'&&!s.offField.touchdown){
+   s.offField.surface='water';
+   beginWaterContact(s,{...hit,time});
+  }else finish(s,s.offField,hit.outcome==='water'?'excursion':hit.outcome,time,hit);
+ }
  for(let i=0;i<count&&!s.result;i++){
   const time=s.time-dt+i*h;
   for(const k of axes)s.velocity[k]+=force[k]*h/m;
@@ -148,7 +160,7 @@ export function integrateOffField(s,force,dt,layout){
   const hit=rows[0]?.fraction===0?null:hazard(s,free,layout,state.touchdown);
   if(hit&&(!rows.length||hit.fraction<=rows[0].fraction)){
    Object.assign(s,interpolatePose(s,free,hit.fraction));
-   finish(s,state,hit.outcome,time+h*hit.fraction,hit);
+   terminal(hit,time+h*hit.fraction);
    break;
   }
   solve(s,rows,groups,spec,m,h,c,material);
@@ -159,6 +171,15 @@ export function integrateOffField(s,force,dt,layout){
    const {id,point,normalSpeed,fraction,n}=first;
    state.part=id;state.normalSpeed=normalSpeed;
    state.touchdown??={time:time+h*fraction,part:id,point,normal:n,normalSpeed,speed:incoming,pitch:s.pitch,roll:s.roll};
+   if(layout.zone){
+    state.zone??=layout.zone(point);
+    const outside=loaded.find(row=>layout.zone(row.point)!=='crest');
+    if(outside){
+     Object.assign(s,interpolatePose(s,free,outside.fraction));
+     finish(s,state,'excursion',time+h*outside.fraction,{hazard:layout.zone(outside.point)});
+     break;
+    }
+   }
    s.landed=true;s.airborne=false;
    const impact=Math.max(...loaded.map(r=>Math.max(0,-r.normalSpeed-(r.group?2:1.4))));
    const bank=Math.max(0,Math.abs(s.roll)-.09),pitch=Math.max(0,Math.abs(s.pitch-.05)-.12);
@@ -182,7 +203,7 @@ export function integrateOffField(s,force,dt,layout){
   const actual=rows.length?hazard(s,end,layout,state.touchdown):null;
   if(actual){
    Object.assign(s,interpolatePose(s,end,actual.fraction));
-   finish(s,state,actual.outcome,time+h*actual.fraction,actual);break;
+   terminal(actual,time+h*actual.fraction);break;
   }
   Object.assign(s,end);
   state.speed=speed(s.velocity);

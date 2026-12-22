@@ -64,7 +64,7 @@ export function stepEngines(s,targetSpeed,dt,d=aircraftDefinition(s)){
   e.spool+=(e.command-e.spool)*smooth(dt,running?p.runningTimeConstant:p.failedTimeConstant);
   e.maxThrustN=engineCapacity(s,e,d);
   e.thrustN=running?e.spool*e.maxThrustN*(reversing?p.reverseFactor:1):0;
-  e.n1=running?p.idleN1+e.spool*p.n1Range:Math.max(e.start==='cranking'?e.startProgress*p.idleN1:0,e.spool*p.n1Range,Math.min(a.tas*p.windmillGain,p.windmillMaxN1));
+  e.n1=running?p.idleN1+e.spool*p.n1Range:Math.max(e.start==='hung'?p.idleN1*.9:e.start==='cranking'?e.startProgress*p.idleN1*(s.taca110?.9:1):0,e.spool*p.n1Range,Math.min(a.tas*p.windmillGain,p.windmillMaxN1));
  }
  s.totalThrustN=s.engines.reduce((sum,e)=>sum+e.thrustN,0);
  s.thrust=Math.max(0,s.totalThrustN/totalCapacity);

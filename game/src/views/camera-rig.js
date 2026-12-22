@@ -33,12 +33,15 @@ export class FlightCameraRig{
    const shot={...replay,visualOffset},key=[replay.selectionKey,replay.index,replay.template,replay.side,replay.terminal?.id,replay.landmark?.id,replay.anchor?.time].join(':');
    let pose=replayCameraPose(s,shot,{heightAt:this.heightAt,panel:replay.panel,aspect:camera.aspect}),desired=new THREE.Vector3(...pose.position),subject=new THREE.Vector3(...pose.subject),close=['wheel','tail','airframe'].includes(pose.part);
    this.position.copy(this.constrain(pose.constraintOrigin?new THREE.Vector3(...pose.constraintOrigin):subject,desired,s,{clearance:pose.cameraClearance??(close?.18:2.5),minSeparation:pose.minSeparation??(close?1.5:42),segmented:true}));
-   if(this.failedReplayShots.has(key)||this.position.distanceTo(desired)>((pose.fixed||pose.fixedPosition)?.01:Math.max(close?2:35,desired.distanceTo(subject)*.12))||aircraftSelfBlocked(s,pose.position,pose.subject,pose.part)||pose.setting&&!settingVisible({...pose,position:this.position.toArray()},camera.aspect)){
-    this.failedReplayShots.add(key);if(this.failedReplayShots.size>32)this.failedReplayShots.delete(this.failedReplayShots.values().next().value);pose=replayCameraPose(s,{...shot,template:'air-follow',kind:'air'},{heightAt:this.heightAt,panel:replay.panel,aspect:camera.aspect});this.position.copy(this.constrain(new THREE.Vector3(...pose.subject),new THREE.Vector3(...pose.position),s,{segmented:true}));
+   const transient=replay.template==='maize-slide';
+   const fallback=this.failedReplayShots.has(key)||this.position.distanceTo(desired)>((pose.fixed||pose.fixedPosition)?.01:Math.max(close?2:35,desired.distanceTo(subject)*.12))||aircraftSelfBlocked(s,pose.position,pose.subject,pose.part)||pose.setting&&!settingVisible({...pose,position:this.position.toArray()},camera.aspect);
+   if(fallback){
+    if(!transient)this.failedReplayShots.add(key);
+    if(this.failedReplayShots.size>32)this.failedReplayShots.delete(this.failedReplayShots.values().next().value);pose=replayCameraPose(s,{...shot,template:'air-follow',kind:'air'},{heightAt:this.heightAt,panel:replay.panel,aspect:camera.aspect});this.position.copy(this.constrain(new THREE.Vector3(...pose.subject),new THREE.Vector3(...pose.position),s,{segmented:true}));
    }
    camera.clearViewOffset();camera.fov=pose.fov;camera.near=pose.near??.7;this.target.set(...pose.target);camera.position.copy(this.position);
    camera.up.set(...(pose.up||[0,1,0]));camera.lookAt(this.target);
-   this.replayShot={template:this.failedReplayShots.has(key)?'air-follow':replay.template,part:pose.part,phase:pose.phase,rollAttached:pose.attitudeAttached??!!pose.up,fixed:!!pose.fixed,fixedPosition:!!pose.fixedPosition,tracking:!!pose.tracking,establishing:!!pose.establishing,entryTime:pose.entryTime,followTime:pose.followTime,fallback:this.failedReplayShots.has(key)};
+   this.replayShot={template:fallback?'air-follow':replay.template,part:pose.part,phase:pose.phase,rollAttached:pose.attitudeAttached??!!pose.up,fixed:!!pose.fixed,fixedPosition:!!pose.fixedPosition,tracking:!!pose.tracking,establishing:!!pose.establishing,entryTime:pose.entryTime,followTime:pose.followTime,fallback};
    // Keep the scene to the right of the open result card without moving the shot.
    if(replay.panel)camera.setViewOffset(camera.aspect*1000,1000,-camera.aspect*170,0,camera.aspect*1000,1000);
    this.initialized=false;

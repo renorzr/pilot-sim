@@ -1,3 +1,4 @@
+import {FlightCameraRig} from '../src/views/camera-rig.js';
 import {createHistoricalRescue,advanceHistoricalPresentation} from '../src/history/presentation.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -91,6 +92,40 @@ test('RWY 12 through strike, belly slide, evacuation and recorded outcome',()=>{
  assert.equal(strike.radio.pending[0].event,'bird');
  assert.equal(rec.events.filter(e=>e.type==='complete').length,1);
  const replay=createReplay(rec),sample=time=>replayFrame({...replay,elapsed:time-replay.clips[0].start}).state;
+ const td=s.offField.touchdown,clip=replay.clips[0];
+ assert.equal(clip.start,rec.segments[0].start);
+ assert.equal(replay.timelineEnd,s.time);
+ const camera=new T.PerspectiveCamera(45,16/9,.7,30000);
+ const rig=new FlightCameraRig(camera,{heightAt:airport.scenery.heightAt});
+ function view(time){
+  const {state,shot}=replayFrame({...replay,elapsed:time-clip.start});
+  rig.update(state,{mode:'exterior'},0,{replay:shot});
+  camera.updateMatrixWorld();
+  return rig.stats();
+ }
+ assert.equal(view(td.time-2).replayShot.template,'air-follow');
+ assert.equal(view(td.time-.5).replayShot.phase,'maize-contact');
+ const contact=view(td.time);
+ assert.equal(contact.replayShot.part,td.part);
+ const point=new T.Vector3(td.point.x,td.point.y,td.point.z);
+ assert.ok(camera.position.distanceTo(point)<30);
+ assert.ok(Math.abs(point.clone().project(camera).x)<.1);
+ for(const [i,p] of u.track.entries()){
+  if(p.break){
+   const middle=(u.track[i-1].time+p.time)/2;
+   assert.equal(sample(middle).ural178.track.length,i);
+   assert.equal(view(middle).replayShot.phase,'maize-contact');
+  }
+  const stats=view(p.time);
+  assert.ok(!stats.replayShot.fallback);
+  assert.ok(camera.position.y>airport.scenery.heightAt(camera.position.x,camera.position.z)+3);
+ }
+ assert.equal(view(u.stopAt+4).replayShot.phase,'maize-overview');
+ for(const p of u.track)for(const h of p.hits){
+  const projected=new T.Vector3(h.x,airport.scenery.heightAt(h.x,h.z),h.z).project(camera);
+  assert.ok(Math.abs(projected.x)<.92&&Math.abs(projected.y)<.8&&projected.z<1);
+ }
+ assert.deepEqual(view(td.time).position,contact.position);
  assert.equal(sample(u.stopAt-.1).result,null);
  assert.equal(sample(u.stopAt).ural178.track.length,u.track.length);
  assert.equal(sample(s.time).result.score,s.result.score);
@@ -151,6 +186,9 @@ test('Moskva route from runway 12 records entry, deceleration, flotation and ind
  assert.ok(s.result.alternate&&s.result.levelCleared&&s.result.physicalSuccess);
  assert.ok(s.water.damage>0&&s.water.damage<1&&s.water.stableSeconds>=3);
  assert.ok(!s.offField.touchdown&&!u.track.length&&u.strikeAt>0);
+ const riverReplay=createReplay(rec);
+ seekRecordedTime(riverReplay,s.water.firstImpact.time);
+ assert.equal(replayFrame(riverReplay).shot.template,'air-follow');
  const {point,time,waterSpeed}=s.water.firstImpact;
  assert.ok(scenery.riverAt(point.x,point.z));
  assert.ok(Math.abs(point.y-scenery.heightAt(point.x,point.z)-.015)<.001);
@@ -322,4 +360,34 @@ test('loaded parts leave independent soil tracks across tile reload, seek and re
  assert.equal(mud(-720,-9200),0);
  assert.equal(mud(-726,-9204),0);
  scene.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose();});
+});
+
+test('maize shot uses the retained first wheel load and recovers after a blocked frame',()=>{
+ const s=createFlight(null,frame),rec=new FlightRecording();
+ rec.observe(s);
+ s.time=5;rec.write(s);
+ const retry=structuredClone(s);
+ const point={x:-724,y:-17.2,z:-9200};
+ Object.assign(s,{time:10,x:-720,z:-9200,y:-14,yaw:0});
+ s.offField={strip:'corn',touchdown:{time:9,part:'MainGear_L-0',point}};
+ s.ural178.track=[{x:s.x,z:s.z,time:9,yaw:0,hits:[{key:'wheel:MainGear_L',...point}]}];
+ rec.write(s);
+ const replay=createReplay(rec);
+ seekRecordedTime(replay,10);
+ const {state,shot}=replayFrame(replay);
+ assert.equal(shot.template,'maize-slide');
+ assert.equal(shot.side,-1);
+ let blocked=true;
+ const rig=new FlightCameraRig(new T.PerspectiveCamera(),{heightAt:()=>-17.2,
+  obstruction:()=>blocked?{distance:5,top:20}:null});
+ const update=()=>{rig.update(state,{mode:'exterior'},0,{replay:shot});return rig.stats().replayShot;};
+ assert.ok(update().fallback);
+ blocked=false;
+ assert.equal(update().template,'maize-slide');
+ rec.retry(retry);retry.time=15;rec.write(retry);
+ const clean=createReplay(rec);
+ for(const time of [12,4,9]){
+  seekRecordedTime(clean,time);
+  assert.equal(replayFrame(clean).shot.template,'air-follow');
+ }
 });

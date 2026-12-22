@@ -48,16 +48,53 @@ function stalk(detailed){
  return geometry;
 }
 
+// The near stalks and distant canopy/ditch curtains must agree where
+// the aircraft intersects both levels of detail.
+export function cropEnvelope(){
+ // The standing crop yields temporarily under the low airframe. Keep
+ // this separate from the recorded mask: only loaded probes leave ruts.
+ const aircraft=new T.Vector3(),heading=new T.Vector4();
+ return {
+  bind(shader){
+   shader.uniforms.planeCenter={value:aircraft};
+   shader.uniforms.planeAxes={value:heading};
+  },
+  update(state){
+   if(Number.isFinite(state?.yaw)){
+    aircraft.set(state.x,state.y,state.z);
+    heading.set(Math.cos(state.yaw),Math.sin(state.yaw),Math.sin(state.pitch||0),Math.sin(state.roll||0));
+   }else aircraft.set(0,1e5,0);
+  },
+  glsl:`uniform vec3 planeCenter;
+  uniform vec4 planeAxes;
+  float cropClearance(vec3 root){
+   // Approximate the swept wing, stabilizer and fuselage in body metres.
+   vec2 delta=root.xz-planeCenter.xz;
+   float span=dot(delta,planeAxes.xy);
+   float aft=dot(delta,vec2(-planeAxes.y,planeAxes.x));
+   float lateral=abs(span);
+   float clearance=planeCenter.y-root.y-aft*planeAxes.z-span*planeAxes.w;
+   float wing=max(lateral-17.,abs(aft-.42*lateral)-4.);
+   float tail=max(lateral-6.,abs(aft-18.)-3.);
+   float hull=max(lateral-2.4,abs(aft)-20.);
+   float engine=max(abs(lateral-5.3)-1.7,abs(aft+3.5)-2.8);
+   return min(clearance-2.+max(0.,min(hull,engine)),clearance-.8+max(0.,min(wing,tail)));
+  }
+  `
+ };
+}
+
 const tile=8,range=40,diagonal=tile/Math.SQRT2;
-export function maizePlants(scene,field,heightAt,surfaceAt,map,uv){
+export function maizePlants(scene,field,heightAt,surfaceAt,map,uv,crop){
  const [left,right,start,end]=field.bounds,spacing=field.rowSpacing;
  const group=new T.Group();scene.add(group);
  const coarse=stalk(false),fine=stalk(true);
  const material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
- material.customProgramCacheKey=()=>'maize-stalk-'+field.bounds;
+ material.customProgramCacheKey=()=>'maize-stalk-v2-'+field.bounds;
  material.onBeforeCompile=shader=>{
+  crop.bind(shader);
   shader.uniforms.trail={value:map};
-  shader.vertexShader='attribute float blade; uniform sampler2D trail;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+  shader.vertexShader=crop.glsl+'attribute float blade; uniform sampler2D trail;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
    vec3 root=instanceMatrix[3].xyz;
    float d=distance(cameraPosition,root);
@@ -69,6 +106,12 @@ export function maizePlants(scene,field,heightAt,surfaceAt,map,uv){
     transformed.xz=vec2(dot(offset,instanceMatrix[0].xz),dot(offset,instanceMatrix[2].xz));
     transformed.y=.026;
    }else if(blade>.5)transformed.xz*=1.-smoothstep(9.,15.,d);
+   float limit=cropClearance(root);
+   float bend=clamp(1.-limit/(3.*instanceMatrix[1].y),0.,.95);
+   if(blade<1.5){
+    transformed.y*=1.-bend;
+    transformed.xz+=vec2(dot(instanceMatrix[0].xz,vec2(-planeAxes.y,planeAxes.x)),dot(instanceMatrix[2].xz,vec2(-planeAxes.y,planeAxes.x)))*bend*max(position.y,0.)*.45;
+   }
    transformed.xz*=fade;
    transformed.y*=min(1.,fade*3.);
    if(cut>.42)transformed=vec3(0.);

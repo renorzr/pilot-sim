@@ -1,4 +1,4 @@
-import {maizePlants} from './plants.js';
+import {cropEnvelope,maizePlants} from './plants.js';
 import * as T from 'three';
 
 // A metre per texel. R clears the canopy, G marks exposed soil. Only
@@ -8,7 +8,7 @@ export function harvest(scene,meshes,{data:{field},scenery:{surfaceAt,heightAt}}
  const bytes=new Uint8Array(4*w*h),map=new T.DataTexture(bytes,w,h);
  map.minFilter=map.magFilter=T.LinearFilter;map.needsUpdate=true;
  const uv=`(vec2(position.x,-position.z)-vec2(${l}.0,${a}.0))/vec2(${w}.0,${h}.0)`;
- const plants=maizePlants(scene,field,heightAt,surfaceAt,map,uv);
+ const crop=cropEnvelope(),plants=maizePlants(scene,field,heightAt,surfaceAt,map,uv,crop);
  // Paint the DEM itself. The raised clods are optional relief, never
  // the source of coverage. Preserve floodplain registration/depth.
  const material=terrain.material,compile=material.onBeforeCompile;
@@ -39,14 +39,16 @@ export function harvest(scene,meshes,{data:{field},scenery:{surfaceAt,heightAt}}
  }
  for(const mesh of meshes){
   const top=mesh===meshes[0];
-  mesh.material.customProgramCacheKey=()=>mesh.name+'-v3'+field.bounds;
+  mesh.material.customProgramCacheKey=()=>mesh.name+'-v4'+field.bounds;
   mesh.material.onBeforeCompile=shader=>{
+   crop.bind(shader);
    shader.uniforms.trail={value:map};
    shader.vertexShader='varying vec3 plot;\n'+shader.vertexShader.replace('#include <begin_vertex>',
     `#include <begin_vertex>
      plot=transformed;`);
-   shader.fragmentShader='varying vec3 plot; uniform sampler2D trail;\n'+shader.fragmentShader.replace('#include <alphatest_fragment>',`
+   shader.fragmentShader=crop.glsl+'varying vec3 plot; uniform sampler2D trail;\n'+shader.fragmentShader.replace('#include <alphatest_fragment>',`
     #include <alphatest_fragment>
+    if(cropClearance(plot)<0.)discard;
     vec2 p=vec2(plot.x,-plot.z);
     if(texture2D(trail,(p-vec2(${l}.0,${a}.0))/vec2(${w}.0,${h}.0)).r>.5)discard;
     float d=distance(cameraPosition,plot);
@@ -152,7 +154,8 @@ export function harvest(scene,meshes,{data:{field},scenery:{surfaceAt,heightAt}}
   soil.instanceMatrix.needsUpdate=true;
  }
  let last=[];
- return (track=[],camera,time)=>{
+ return (track=[],camera,time,state)=>{
+  crop.update(state);
   if(camera)plants(camera);
   spray(track,time);
   if(!last.every((p,i)=>{

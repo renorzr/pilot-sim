@@ -1,3 +1,4 @@
+import {maizePose} from './maize-shot.js';
 import {settingCandidates,settingSidePose,settingGroundPose,settingPairPose,zenithCandidates,settingZenithPose} from './setting-shots.js';
 import {aircraftFocus,aircraftPoint,aircraftVector,clamp,smooth} from './shot-geometry.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
@@ -14,6 +15,7 @@ function basic(s,shot,env){
  else{const angle=(.85+u*.35)*side,radius=(105+u*35)*scale,heading=-s.yaw+angle;position=[s.x+Math.sin(heading)*radius,s.y+(32+u*12)*scale,s.z+Math.cos(heading)*radius];}
  return{position,target,subject:target,subjectRadius:19*scale,part:'aircraft',phase:shot.kind,fov:lens(19*scale,distance(position,target),.36,5,43),near:.7};
 }
+registerShotTemplate({id:'maize-slide',family:'detail',interest:1,cost:.1,candidates:()=>[],pose:maizePose});
 export function legacyShotPose(s,shot,env){return basic(s,shot,env);}
 for(const [id,kind,family]of[['runway-side','ground','ground'],['airport-observer','tower','ground'],['air-follow','air','air']])registerShotTemplate({id,family,part:'aircraft',interest:kind==='air'?.73:.72,cost:.1,candidates:()=>[-1,1].map(side=>({kind,side})),pose:basic});
 for(const [id,nose,leading]of[['wheel-close',false,false],['nose-wheel-close',true,false],['nose-wheel-front',true,true]])registerShotTemplate({id,family:'detail',part:'wheel',interest:nose?.98:.99,cost:.08,

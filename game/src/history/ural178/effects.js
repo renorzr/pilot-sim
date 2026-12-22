@@ -56,7 +56,7 @@ export function eventEffects(scene,airport,trail){
  scene.add(birds);
  return (s,camera)=>{
   const u=s.ural178;
-  trail(u?.track,camera,s.time);
+  trail(u?.track,camera,s.time,s);
   birds.visible=!!u&&!s.landed&&s.speed>74&&(!u.strikeAt||s.time-u.strikeAt<2);
   if(!birds.visible)return;
   const station=u.strikeZ??Math.min(s.z-40,-2450);

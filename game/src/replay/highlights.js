@@ -1,3 +1,4 @@
+import {maizeShot,pullbackSeconds} from './maize-shot.js';
 import {scanLandmarkWindows} from './landmark-discovery.js';
 import {createShotDirector,shotStyle} from './shot-director.js';
 const fireLabels={ignition:'擦地起火',spread:'火势蔓延',extinguished:'明火熄灭',uncontrolled:'火势失控',fireWatch:'停稳观察',evacuated:'安全撤离',evacuationFailed:'撤离受阻'};
@@ -53,12 +54,14 @@ export function createReplay(recording,{airportId=null,directorOptions={},backgr
  if(recording.segments[0]?.trail){
   replay.clips=recording.replaySegments().map((seg,i)=>normalize({
    segment:seg.id,airportId:seg.airportId,start:seg.start,end:seg.end,time:seg.start,
-   label:'U6 178',type:'start',camera:{template:'air-follow',kind:'air'}
+   label:'U6 178',type:'start',camera:{template:'air-follow',kind:'air'},
+   slide:seg.trail?.length?maizeShot(seg,recording.sample(seg.id,seg.end)):null
   },i));
   // Hold the actual last sample before the loop fade. Seeking to the
   // physical stop must show the aircraft even while replay is paused.
   const last=replay.clips.at(-1);
   if(last)last.duration=Math.max(last.duration,last.recordedDuration+2);
+  if(last?.slide?.stop!=null)last.duration=Math.max(last.duration,last.slide.stop-last.start+pullbackSeconds+2);
   replay.timelineEnd=last?.end;
   for(const c of eventCandidates(recording)){
    if(!priority[c.type]||!fireLabels[c.type])continue;
@@ -134,12 +137,17 @@ export function replayOpacity(replay){
  const fade=REPLAY_FADE_SECONDS;
  return Math.max(0,1-replay.fade/fade,1-(replayClip(replay).duration-replay.elapsed)/fade);
 }
+function activeCamera(clip,elapsed){
+ if(clip.slide&&clip.start+elapsed>=clip.slide.contact.time-1.6)
+  return {...clip.slide,hold:Math.max(0,elapsed-clip.recordedDuration)};
+ return clip.camera;
+}
 export function replayFrame(replay){
  const clip=replayClip(replay);if(!clip)return null;
  const time=clip.start+Math.min(clip.recordedDuration,replay.elapsed),state=replay.recording.sample(clip.segment,time),anchor=replay.recording.sample(clip.segment,Math.max(clip.start,Math.min(clip.end,clip.time)));
  if(state?.replayAudio){state.replayAudio.cycle=replay.cycles;state.replayAudio.epoch=replay.audioEpoch||0;}
- const opacity=replayOpacity(replay);
- return{state,shot:{...clip.camera,session:replay.recording.seed,selectionKey:clip.segment+':'+clip.start,kind:clip.camera?.kind??clip.shot,fallbackKind:clip.shot,anchor,elapsed:replay.elapsed,duration:clip.duration,eventOffset:clip.eventOffset,index:clip.id},opacity,clip};
+ const opacity=replayOpacity(replay),camera=activeCamera(clip,replay.elapsed);
+ return{state,shot:{...camera,session:replay.recording.seed,selectionKey:clip.segment+':'+clip.start,kind:camera?.kind??clip.shot,fallbackKind:clip.shot,anchor,elapsed:replay.elapsed,duration:clip.duration,eventOffset:clip.eventOffset,index:clip.id},opacity,clip};
 }
 // A retry retains the completed prefix. Seek on mission time even when
 // the selected frame belongs to a different physical recording segment.
@@ -152,4 +160,4 @@ export function seekRecordedTime(replay,time){
  replay.audioEpoch++;
  replay.fade=1;
 }
-export function replayStatus(replay){const clip=replayClip(replay);return replay?{timelineEnd:replay.timelineEnd,revealId:replay.revealId,revealing:!replay.loading&&replay.fade<REPLAY_FADE_SECONDS,index:replay.index,count:replay.clips.length,planning:!!replay.planning,segment:clip?.segment,recordedTime:clip?clip.start+Math.min(clip.recordedDuration,replay.elapsed):null,airportId:clip?.airportId,shotTemplate:clip?.camera?.template??null,label:clip?.label||'飞行片段',elapsed:replay.elapsed,duration:clip?.duration||0,paused:replay.paused,loading:replay.loading,cycles:replay.cycles}:null;}
+export function replayStatus(replay){const clip=replayClip(replay);return replay?{timelineEnd:replay.timelineEnd,revealId:replay.revealId,revealing:!replay.loading&&replay.fade<REPLAY_FADE_SECONDS,index:replay.index,count:replay.clips.length,planning:!!replay.planning,segment:clip?.segment,recordedTime:clip?clip.start+Math.min(clip.recordedDuration,replay.elapsed):null,airportId:clip?.airportId,shotTemplate:clip?activeCamera(clip,replay.elapsed)?.template:null,label:clip?.label||'飞行片段',elapsed:replay.elapsed,duration:clip?.duration||0,paused:replay.paused,loading:replay.loading,cycles:replay.cycles}:null;}

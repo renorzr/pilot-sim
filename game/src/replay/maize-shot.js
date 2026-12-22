@@ -1,3 +1,4 @@
+import {airportOf} from '../airports/registry.js';
 import {smooth} from './shot-geometry.js';
 
 const mix=(a,b,t)=>a+(b-a)*t;
@@ -7,11 +8,17 @@ export const pullbackSeconds=4;
 // This keeps following the airframe across gaps without bridging the ruts.
 export function maizeShot(seg,end){
  const td=end?.offField?.touchdown,stop=end?.ural178?.stopAt;
- if(end?.water||end?.offField?.strip!=='corn'||!td?.part||
+ if(end?.water||!td?.part||
     ![td.time,td.point?.x,td.point?.z].every(Number.isFinite)||
     td.time<seg.start||td.time>seg.end)return null;
  const trail=seg.trail.filter(p=>p.time>=td.time&&p.time<=seg.end&&p.hits?.length);
  if(!trail.length)return null;
+ // The scoring surface is fixed at touchdown. A later loaded part can
+ // reach a crop even when the first contact was on a verge or road.
+ if(end.offField.strip!=='corn'){
+  const fields=airportOf(end).scenery?.fields;
+  if(!fields||!trail.some(p=>p.hits.some(h=>fields.at(h.x,h.z).crop)))return null;
+ }
  const first=trail[0],yaw=first.yaw;
  if(!Number.isFinite(yaw))return null;
  const lateral=(td.point.x-first.x)*Math.cos(yaw)+(td.point.z-first.z)*Math.sin(yaw);

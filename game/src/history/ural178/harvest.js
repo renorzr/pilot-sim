@@ -1,3 +1,4 @@
+import {trailMask} from './trail-mask.js';
 import {cropEnvelope,maizePlants,fieldPlants} from './plants.js';
 import * as T from 'three';
 
@@ -6,28 +7,21 @@ import * as T from 'three';
 export function harvest(scene,meshes,{data:{field},scenery},terrain){
  const {fields,heightAt,surfaceAt}=scenery;
  const [left,right,start,end]=field.bounds,w=right-left,h=end-start;
- const origin=new T.Vector2(left,start);
- let l=left,a=start,r=right,b=end;
+ const mask=trailMask(field,fields),map=mask.trail.value;
  const planted=(x,z)=>fields?!!fields.at(x,z).crop:surfaceAt(x,z)==='corn';
- const bytes=new Uint8Array(4*w*h),map=new T.DataTexture(bytes,w,h);
- map.minFilter=map.magFilter=T.LinearFilter;map.needsUpdate=true;
  const uv=`(vec2(position.x,-position.z)-trailOrigin)/vec2(${w}.0,${h}.0)`;
- const crop=cropEnvelope(),plants=fields?fieldPlants(scene,scenery,map,origin,crop):maizePlants(scene,field,heightAt,surfaceAt,map,uv,crop);
+ const crop=cropEnvelope(),plants=fields?fieldPlants(scene,scenery,mask,crop):maizePlants(scene,field,heightAt,surfaceAt,map,uv,crop);
  // Paint the DEM itself. The raised clods are optional relief, never
  // the source of coverage. Preserve floodplain registration/depth.
  const material=terrain.material,compile=material.onBeforeCompile;
  material.customProgramCacheKey=()=>'harvest-ground-'+field.bounds+'-'+!!fields;
  material.onBeforeCompile=function(shader,renderer){
   compile.call(this,shader,renderer);
-  shader.uniforms.trail={value:map};
-  shader.uniforms.trailOrigin={value:origin};
-  shader.vertexShader='uniform vec2 trailOrigin; varying vec2 furrowUV;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-   `#include <begin_vertex>
-    furrowUV=${uv};`);
-  shader.fragmentShader='varying vec2 furrowUV; uniform sampler2D trail;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+  mask.bind(shader);
+  shader.fragmentShader=mask.glsl+shader.fragmentShader.replace('#include <color_fragment>',`
    #include <color_fragment>
-   if(all(greaterThanEqual(furrowUV,vec2(0.)))&&all(lessThan(furrowUV,vec2(1.)))){
-    vec2 damage=texture2D(trail,furrowUV).rg;
+   vec2 damage=trailAt(chart);
+   if(damage.r>0.){
     float fibre=sin(chart.x*37.+chart.y*3.7)*sin(chart.y*19.);
     vec3 stubble=vec3(.34,.24,.065)*(.82+.22*fibre);
     vec3 mud=vec3(.078,.037,.016)*(.88+.23*fibre);
@@ -36,12 +30,6 @@ export function harvest(scene,meshes,{data:{field},scenery},terrain){
    }
   `);
  };
- const dirty=new Map();
- function touch(k){
-  const row=Math.floor(k/w),span=dirty.get(row);
-  if(!span)dirty.set(row,[k,k]);
-  else{span[0]=Math.min(span[0],k);span[1]=Math.max(span[1],k);}
- }
  for(const mesh of meshes){
   const top=mesh===meshes[0];
   mesh.material.customProgramCacheKey=()=>mesh.name+'-v4'+field.bounds;
@@ -55,7 +43,7 @@ export function harvest(scene,meshes,{data:{field},scenery},terrain){
     #include <alphatest_fragment>
     if(cropClearance(plot)<0.)discard;
     vec2 p=vec2(plot.x,-plot.z);
-    if(texture2D(trail,(p-vec2(${l}.0,${a}.0))/vec2(${w}.0,${h}.0)).r>.5)discard;
+    if(texture2D(trail,(p-vec2(${left}.0,${start}.0))/vec2(${w}.0,${h}.0)).r>.5)discard;
     float d=distance(cameraPosition,plot);
     ${top?`
      float band=cos(p.x*6.28318+.26*sin(p.y*.88));
@@ -71,41 +59,35 @@ export function harvest(scene,meshes,{data:{field},scenery},terrain){
    `);
   };
  }
- material.addEventListener('dispose',()=>{map.dispose();plants.dispose?.();});
+ material.addEventListener('dispose',()=>{mask.dispose();plants.dispose?.();});
  const make=(name,geo,color,n)=>{
   const mesh=new T.InstancedMesh(geo,new T.MeshStandardMaterial({color}),n);
   mesh.name=name;mesh.count=0;mesh.frustumCulled=false;scene.add(mesh);return mesh;
  };
  const straw=make('flattened maize',new T.BoxGeometry(.14,.045,1.55),0xffffff,24000);
  // Keep overturned straw at the shoulders as the ruts grow under it.
- straw.material.customProgramCacheKey=()=>'stubble-'+field.bounds;
+ straw.material.customProgramCacheKey=()=>'stubble-'+field.bounds+'-'+!!fields;
  straw.material.onBeforeCompile=shader=>{
-  shader.uniforms.trail={value:map};
-  shader.uniforms.trailOrigin={value:origin};
-  shader.vertexShader='uniform vec2 trailOrigin; uniform sampler2D trail;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+  mask.bind(shader);
+  shader.vertexShader=mask.glsl+shader.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
    vec3 root=instanceMatrix[3].xyz;
-   float soil=texture2D(trail,${uv.replaceAll('position','root')}).g;
+   float soil=trailAt(vec2(root.x,-root.z)).g;
    transformed*=1.-smoothstep(.05,.36,soil);
   `);
  };
  const scars=make('belly furrows',new T.OctahedronGeometry(1),0xffffff,12000);
  const soil=make('earth spray',new T.IcosahedronGeometry(1,0),0x6c4729,480);
- const matrix=new T.Matrix4(),changed=[],tint=new T.Color(),scale=new T.Vector3();
+ const matrix=new T.Matrix4(),tint=new T.Color(),scale=new T.Vector3();
  const random=k=>{const v=Math.sin(k*78.233)*43758.545;return v-Math.floor(v);};
  function mark(x,z,radius,angle,scar){
   for(let i=Math.floor(x-radius-.5);i<=x+radius+.5;i++)for(let j=Math.floor(-z-radius-.5);j<=-z+radius+.5;j++){
-   const k=(j-a)*w+i-l,t=4*k,X=i+.5,Z=-j-.5;
-   if(i<l||i>=r||j<a||j>=b||bytes[t+(scar?1:0)]===255)continue;
+   if(!fields&&(i<left||i>=right||j<start||j>=end))continue;
+   const k=(j-start)*w+i-left,X=i+.5,Z=-j-.5;
    const distance=Math.sqrt((X-x)**2+(Z-z)**2);
    const strength=scar?Math.min(255,Math.round(255*(radius+.5-distance))):distance<=radius+.17*Math.sin(k*19)?255:0;
-   if(strength<=bytes[t+(scar?1:0)]||!planted(X,Z))continue;
-   const fresh=scar?bytes[t+1]<128:!bytes[t];
-   if(!bytes[t])changed.push(k);
-   bytes[t]=255;touch(k);
+   if(strength<=0||!planted(X,Z)||!mask.stamp(i,j,strength,scar))continue;
    const mesh=scar?scars:straw;
-   if(scar)bytes[t+1]=strength;
-   if(!fresh||scar&&strength<128)continue;
    if(mesh.count>=mesh.instanceMatrix.count)continue;
    const variation=random(k),twist=random(k+17),length=random(k+85);
    matrix.makeRotationY(angle+(twist-.5)*(scar?.45:1.3));
@@ -130,11 +112,23 @@ export function harvest(scene,meshes,{data:{field},scenery},terrain){
    const wheel=hit.key.startsWith('wheel:'),engine=['left','right'].includes(hit.key);
    const width=wheel?.56:engine?1.02:1.38;
    const dx=hit.x-prev.x,dz=hit.z-prev.z;
-   const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.7));
-   for(let i=1;i<=n;i++){
-    const x=prev.x+dx*i/n,z=prev.z+dz*i/n;
-    mark(x,z,width,angle,true);
-    mark(x,z,width+(wheel?.56:.91),angle,false);
+   const length=Math.hypot(dx,dz);
+   // Classify the open intervals, including narrow crossings with both
+   // endpoints in crops. Clip the footprint itself in mark() as well.
+   const cuts=fields&&length?[...fields.cuts(prev,hit),...scenery.plain.shoreCuts(prev,hit),1].sort((a,b)=>a-b):[1];
+   let from=0;
+   for(const to of cuts){
+    if(to<=from)continue;
+    const mid=(from+to)/2;
+    if(!fields||planted(prev.x+dx*mid,prev.z+dz*mid)){
+     const n=Math.max(1,Math.ceil(length*(to-from)/.7));
+     for(let i=1;i<=n;i++){
+      const t=from+(to-from)*i/n,x=prev.x+dx*t,z=prev.z+dz*t;
+      mark(x,z,width,angle,true);
+      mark(x,z,width+(wheel?.56:.91),angle,false);
+     }
+    }
+    from=to;
    }
   }
  }
@@ -169,31 +163,21 @@ export function harvest(scene,meshes,{data:{field},scenery},terrain){
    return q&&p.x===q.x&&p.z===q.z&&p.time===q.time&&p.yaw===q.yaw&&p.speed===q.speed&&p.break===q.break&&p.seed===q.seed&&
     p.hits?.length===q.hits?.length&&(!p.hits||p.hits.every((h,j)=>h.key===q.hits[j].key&&h.x===q.hits[j].x&&h.z===q.hits[j].z));
   })){
-   for(const k of changed){bytes[4*k]=bytes[4*k+1]=0;touch(k);}
-   changed.length=straw.count=scars.count=0;last=[];
-  }
-  // Keep the metre grid local to this landing, even in an outlying plot.
-  // Its origin follows the first loaded sample, never the moving camera.
-  if(fields&&!last.length&&track.length){
-   const p=track[0];
-   l=Math.floor(p.x-w/2);a=Math.floor(-p.z-h/2);
-   r=l+w;b=a+h;origin.set(l,a);
+   mask.clear();
+   straw.count=scars.count=0;last=[];
   }
   const firstStraw=straw.count,firstScar=scars.count;
   for(let i=last.length;i<track.length;i++){
    const p=track[i];
    draw(p,p.break?p:track[i-1]??p);
   }
-  if(dirty.size){
-   for(const [min,max] of dirty.values())map.addUpdateRange(4*min,4*(max-min+1));
-   dirty.clear();map.needsUpdate=true;
-   for(const mesh of [straw,scars]){
-    const start=mesh===straw?firstStraw:firstScar;
-    if(mesh.count===start)continue;
-    for(const attr of [mesh.instanceMatrix,mesh.instanceColor]){
-     attr.addUpdateRange(start*attr.itemSize,(mesh.count-start)*attr.itemSize);
-     attr.needsUpdate=true;
-    }
+  mask.upload();
+  for(const mesh of [straw,scars]){
+   const start=mesh===straw?firstStraw:firstScar;
+   if(mesh.count===start)continue;
+   for(const attr of [mesh.instanceMatrix,mesh.instanceColor]){
+    attr.addUpdateRange(start*attr.itemSize,(mesh.count-start)*attr.itemSize);
+    attr.needsUpdate=true;
    }
   }
   last=track.slice();

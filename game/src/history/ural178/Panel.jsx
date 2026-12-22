@@ -6,7 +6,11 @@ import {X} from '@phosphor-icons/react';
 
 export function UralBriefing({state:s,onReset}){
  return <>
-  <div className="briefing-config">{['guided','challenge'].map(mode=><button key={mode} className={s.ural178.mode===mode?'selected':''} data-ural={mode} onClick={()=>onReset(null,false,{ural178:{mode}})}>{mode==='guided'?'引导':'挑战'}</button>)}</div>
+  <div className="briefing-config">{['guided','challenge'].map(mode=><button key={mode} className={s.ural178.mode===mode?'selected':''} data-ural={mode} onClick={()=>onReset(null,false,{ural178:{mode,fromStand:s.ural178.fromStand}})}>{mode==='guided'?'引导':'挑战'}</button>)}</div>
+  {s.mission.layoutId==='uubw/2019-v3'&&<div className="briefing-config">
+   {[false,true].map(fromStand=><button key={String(fromStand)} data-ural={fromStand?'stand':'runway'} className={!!s.ural178.fromStand===fromStand?'selected':''}
+    onClick={()=>onReset(null,false,{ural178:{mode:s.ural178.mode,fromStand}})}>{t(fromStand?'机位推出与机组滑行':'跑道起飞准备')}</button>)}
+  </div>}
   <p className="card-description">{t('机组辅助只操作侧杆，可随时手飞接管。减推力起飞，166 kt 抬轮，鸟击后约 5 秒选 TOGA。左前玉米田在里程 8.58–10.15 km。约 120 ft 收轮，越过公路收慢车。直飞或提前收轮为假设。通话为配音改编。')}</p>
   {s.mission.layoutId==='uubw/2019-v3'&&<p className="card-description">{t('莫斯科河（假设）')} · {t('鸟击后 5 秒选 TOGA、右转并收轮，5.5 km 收慢车。')}</p>}
  </>
@@ -14,6 +18,13 @@ export function UralBriefing({state:s,onReset}){
 export function UralActions({state:s,onAction}){
  const u=s.ural178,h=Math.round(height(s)*3.281);
  const button=(id,label,fn,selected)=><button data-ural={id} aria-pressed={selected} onClick={()=>onAction(fn)}>{label}</button>;
+ if(u.stage==='push'||u.stage==='taxi'){
+  const push=u.stage==='push',id=push?'skipPush':'skipTaxi';
+  return <aside className="procedure-panel ural-panel" data-stage={u.stage}>
+   <b>U6 178 · {push?'PUSHBACK':'TAXI'} · CREW</b>
+   <div className="ural-actions">{button(id,t(push?'跳过推出':'跳过滑行'),f=>commandUral(f,id),false)}</div>
+  </aside>;
+ }
  const hint=!u.strikeAt?t('减推力起飞，166 kt 抬轮'):
   !u.choice?t('鸟击 +5 s 选 TOGA，选择迫降地'):
   u.choice==='river'?t('鸟击后 5 秒选 TOGA、右转并收轮，5.5 km 收慢车。'):

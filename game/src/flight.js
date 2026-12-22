@@ -27,7 +27,7 @@ import {advanceAirlineEvents,assessAirlineEvents,eventInstruction} from './missi
 import {airlineRetryOptions,initializeAirline,beforeAirlinePhysics,updateAirline,airlineInstruction,canSkipCruise,arrivalPreview} from './missions/airline.js';
 import {applyTaxiScore} from './missions/taxi-speed.js';
 import {initializeHistorical,advanceHistorical,historicalInstruction,historyReferenceSpeed,historicalApproach,isHistorical} from './history/us1549.js';
-import {positionForTakeoff,departureOf,initializeDeparture,groundActive,groundFrozen,beforeGroundPhysics,afterGroundPhysics,groundInstruction} from './missions/ground.js';
+import {skipPushback,positionForTakeoff,departureOf,initializeDeparture,groundActive,groundFrozen,beforeGroundPhysics,afterGroundPhysics,groundInstruction} from './missions/ground.js';
 import {arrivalNavigation,airlineNavigationActive,changeArrivalClearance} from './missions/airline-navigation.js';
 import {initializeTaxiIn,beforeTaxiInPhysics,afterTaxiInPhysics,taxiInActive} from './missions/taxi-in.js';
 import {updateRouteProtection} from './missions/route-protection.js';
@@ -145,6 +145,7 @@ function initialFlight(mode='landing',options={}){
   if(level?.id===CX780_ID)initializeCx780(s);
   if(level?.kind==='af447')initializeAf447(s,options.af447);
   if(!s.airborne)initializeRunwayContact(s);
+  if(s.ural178?.fromStand===false)skipUralDeparture(s);
   if(s.af447||s.taca110)s.guidance={pitch:0,roll:0,limited:false};else updateNavigation(s);s.atc.clearance=isHistorical(s)||s.af447||s.ural178||s.cx780||s.taca110?null:clearanceFor(s);s.terrain.clearanceFt=isHistorical(s)?s.y*FT:terrainRadioAltitude(s)*FT;return s;
 }
 // The explicit cruise cut changes the local airport frame and installs the
@@ -373,14 +374,18 @@ function updateApproach(s,dt){
   if(oldPhase!==s.phase&&['configure','final','flare'].includes(s.phase))saveCheckpoint(s,PHASES[s.phase]);
 }
 
-const groundCheckpoint=(state,label)=>{refreshAirData(state);saveCheckpoint(state,label);};
+const groundCheckpoint=(state,label)=>{
+ if(state.ural178?.stage==='push'&&state.ground.stage==='taxi')state.ural178.stage='taxi';
+ refreshAirData(state);saveCheckpoint(state,label);
+};
 export function skipUralDeparture(s){
  if(!positionForTakeoff(s))return false;
+ s.ural178.stage='ground';
  refreshAirData(s);stepEngines(s,0,0);updateNavigation(s);
  saveCheckpoint(s,'12 已对正 · 等待起飞许可');
  return true;
 }
-export {skipPushback} from './missions/ground.js';
+export {skipPushback};
 
 export function advanceFlight(s,input,dt,options){
  if(s.result||dt<=0)return;
@@ -398,6 +403,9 @@ export function advanceFlight(s,input,dt,options){
 function advanceFlightStep(s,input,dt,options,dispatch){
   let RUNWAY=runwayOf(s);
   if(s.result||dt<=0)return;dt=clamp(dt,0,.05);s.time+=dt;
+  if(s.ural178?.skipPush&&s.ground.stage==='leaving'){
+   skipPushback(s);delete s.ural178.skipPush;
+  }
   if(s.ural178&&s.water){
    updateStick(s,input,dt);stepEngines(s,0,dt);stepRiver(s,dt);updateVisualReferences(s);return;
   }
@@ -437,14 +445,15 @@ function advanceFlightStep(s,input,dt,options,dispatch){
   stepAttitude(s,dt,undefined,field);stepDynamics(s,dt,field?layout:null);observeContinuousMotion(s,previous);
   if(s.ural178){
     if(s.ground&&!s.ground.takeoffCleared){
-     if(s.airborne||s.runwayContact.wheels.some(w=>w.surface==null)){
+     if(s.airborne||s.runwayContact.wheels.some(w=>w.surface==null)||
+        (s.ural178.stage==='taxi'&&s.time>150)){
       settleUral(s,false,'runway');return;
      }
      afterGroundPhysics(s,previous,dt,{checkpoint:groundCheckpoint});
      updateRadio(s);return;
     }
     if(s.airborne&&s.ground)s.ground.stage='departure';
-    updateVisualReferences(s);s.terrain.clearanceFt=radioAltitude(s);afterUral(s,saveCheckpoint);return;
+    updateVisualReferences(s);s.terrain.clearanceFt=radioAltitude(s);afterUral(s,saveCheckpoint,previous,dt);return;
   }
   if(field){
     updateVisualReferences(s);updateRadio(s);

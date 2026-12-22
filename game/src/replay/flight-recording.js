@@ -127,6 +127,7 @@ export class FlightRecording{
     gust:s.weather.gust,warning:s.warning});
   }
   if(s.ural178){
+   if(s.mission)seg.base.mission??=structuredClone(s.mission);
    const {track,pendingContact,...state}=s.ural178;
    seg.trail??=[];
    while(seg.trail.length<track.length)seg.trail.push({...track[seg.trail.length]});
@@ -254,7 +255,7 @@ export class FlightRecording{
    const hold=changed&&(k==='thrust'?changed.some(Boolean):k.startsWith('engines.')&&changed[parts[i][1]]);
    if(i>=numeric.length+booleans.length)v=this.dictionary[v]??null;
    else if(i>=numeric.length)v=!!v;
-   else v=mix(v,value(b,i),hold||step&&k.startsWith('engines.')?0:u,anglePaths.has(k),k==='weather.wind.directionDeg');
+   else v=mix(v,value(b,i),hold||step&&(k.startsWith('engines.')||seg.trail&&k==='thrust')?0:u,anglePaths.has(k),k==='weather.wind.directionDeg');
    if(v!==null&&(typeof v!=='number'||Number.isFinite(v)))put(s,parts[i],v);
   });
   if(seg.base.historical||seg.base.qf32||seg.base.sichuan){for(let i=0;i<historyPaths.length;i++){const channel=index=>seg.chunks[Math.floor(index/CHUNK)].history?.[index%CHUNK*historyPaths.length+i];let v=channel(a);v=i>=historyNumeric.length?this.dictionary[v]??null:mix(v,channel(b),u,false);if(v!==null&&historyBooleans.has(historyPaths[i]))v=v==='true';if(v!==null&&v!==undefined&&(typeof v!=='number'||Number.isFinite(v)))put(s,historyParts[i],v);}}
@@ -308,6 +309,13 @@ export class FlightRecording{
    while(end<seg.trail.length&&seg.trail[end].time<=s.time)end++;
    while(end>0&&seg.trail[end-1].time>s.time)end--;
    s.ural178={...state,track:structuredClone(seg.trail.slice(0,end))};
+   s.totalThrustN=s.engines.reduce((sum,e)=>sum+e.thrustN,0);
+   if(state.encounter&&state.strikeAt!=null&&s.mission){
+    s.mission.triggered=true;
+    s.mission.triggerTime=state.strikeAt;
+    if(!s.mission.events.some(e=>e.type==='birds'))
+     s.mission.events.push({type:'birds',time:state.strikeAt,...state.encounter});
+   }
    if(seg.offFieldResult?.time<=time)s.result=structuredClone(seg.offFieldResult.result);
   }
   if(seg.offFieldVersion===1){

@@ -32,6 +32,28 @@ Skip pushback retains tug release. Skip taxi stops outside the runway.
 Start lined up in the briefing goes straight to the takeoff clearance call.
 Stage retry (K) restores the current checkpoint, including radio progress.
 Use the flight procedures control to show or hide the crew actions.
+
+Optional crew taxi follows the same route under wheel forces, stopping
+at the holding point and again on runway 12 for clearance. The 300-second
+scenario limit starts at runway readiness.
+
+The game deliberately postpones the recorded one-metre encounter. For a
+straight return, project the ground velocity to the first runway edge.
+Estimate the earliest touchdown by removing lift immediately and omitting
+the flare. Allow 1.5 m/s² horizontal deceleration during that fall and
+the A321's 5.8 m/s² manual brake rate plus 2.5 m/s² for resistance, drag
+and reverse, with immediate full wheel loading. These optimistic allowances
+are gameplay estimates. A strike needs established climbing flight above
+30 m and more distance than remains even under these assumptions.
+
+The flock aims 2.2 s ahead once the margin is within 1.4 s of ground travel.
+Airport-frame positions depend only on the saved prediction, seed and time.
+A swept intersection with an inlet or the forward fuselage commits the
+event at the end of that physics tick. A missed flock clears before any new
+prediction. The increased damaged drag coefficient (.106 clean), earlier
+descent and river turn compensate for extra energy and reduced turning
+distance. All crew guidance continues to use stick inputs.
+
 Select reduced thrust,
 then arm rotation at 166 kt. About five seconds after the strike select
 TOGA and choose the maize field to the left. Retract gear descending through

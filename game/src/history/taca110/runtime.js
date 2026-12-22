@@ -1,3 +1,4 @@
+import {stepScrape,firePenalty} from '../../sim/ground-scrape-heat.js';
 import {FT,KT,clamp} from '../../sim/constants.js';
 import {setMotion,trimAlpha,refreshAirData} from '../../sim/aerodynamics.js';
 import {setEngineStatus,stepEngines} from '../../sim/engines.js';
@@ -80,12 +81,20 @@ export function scoreTaca(s,outcome){
  const direction=w?Math.max(0,1-Math.abs(w.firstImpact.waterBeta)*5):
   f?.zone==='crest'&&outcome!=='excursion'?clamp(1-(h.peakDeviation??h.peakOffset/16),0,1):0;
  const scores=[Math.round(30*entry),Math.round(20*direction),success||afloat?20:0,safe?30:0];
- s.result={outcome,success:success&&safe,physicalSuccess:safe,levelCleared:success&&safe&&!s.mission.practice,
-  title:w?'DITCHING · WHAT IF':outcome.toUpperCase(),scores,score:scores.reduce((a,b)=>a+b),safe};
+ const penalty=firePenalty(f);
+ s.result={penalty,outcome,success:success&&safe,physicalSuccess:safe,levelCleared:success&&safe&&!s.mission.practice,
+  title:w?'DITCHING · WHAT IF':outcome.toUpperCase(),scores,score:Math.max(0,scores.reduce((a,b)=>a+b)-penalty),safe};
 }
 export function advanceTaca(s,input,dt,checkpoint){
  const layout=layoutFor(s.airportId),{height,waterAt}=layout;
  const h=s.taca110;
+ if(h.stopAt!=null){
+  stepScrape(s,dt,s.time);
+  const unsafe=s.offField.heat.unsafe;
+  if(unsafe||s.time-h.stopAt>=12)scoreTaca(s,unsafe?'fire':'stopped');
+  updateRadio(s);
+  return;
+ }
  storm(s);
  crew(s,(state,label)=>{
   checkpoint(state,label);
@@ -110,7 +119,10 @@ export function advanceTaca(s,input,dt,checkpoint){
   if(s.offField?.touchdown)h.peakOffset=Math.max(h.peakOffset,Math.abs(s.x));
   if(s.offField?.touchdown&&layout.deviation)
    h.peakDeviation=Math.max(h.peakDeviation??0,Math.abs(layout.deviation(s.x,s.z)));
-  if(s.offField?.outcome)scoreTaca(s,s.offField.outcome);
+  if(s.offField?.outcome==='stopped'&&s.offField.heat){
+   h.stopAt=s.time;
+   s.warning='EVACUATE';
+  }else if(s.offField?.outcome)scoreTaca(s,s.offField.outcome);
   if(s.water?.fatal)scoreTaca(s,'impact');
  }
  s.terrain.clearanceFt=Math.max(0,s.y-height(s.x,s.z))*FT;

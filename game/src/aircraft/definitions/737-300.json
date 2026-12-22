@@ -226,6 +226,64 @@
     ],
     "controlsClass": "a320-controls"
   },
+  "scrapeHeat": {
+    "capacityMJ": 17,
+    "cooling": 0.028,
+    "ignition": 1,
+    "spreadSeconds": 5,
+    "zones": {
+      "left": [
+        "engine-2",
+        "engine-32",
+        "engine-34",
+        "engine-36",
+        "engine-39",
+        "engine-42",
+        "engine-43",
+        "engine-45",
+        "engine-46",
+        "engine-47"
+      ],
+      "belly": [
+        "belly-3",
+        "belly-4",
+        "belly-5",
+        "belly-6",
+        "belly-7",
+        "belly-8",
+        "belly-9",
+        "belly-10",
+        "belly-11",
+        "belly-12",
+        "belly-13",
+        "belly-14",
+        "belly-15",
+        "belly-16",
+        "belly-17",
+        "belly-21",
+        "belly-22",
+        "belly-23",
+        "belly-24",
+        "belly-25",
+        "belly-26",
+        "belly-27",
+        "belly-28",
+        "belly-29",
+        "belly-30",
+        "belly-31",
+        "belly-38"
+      ],
+      "right": [
+        "engine-18",
+        "engine-33",
+        "engine-35",
+        "engine-37",
+        "engine-44",
+        "engine-48",
+        "engine-49"
+      ]
+    }
+  },
   "geometry": {
     "contacts": {
       "main": [

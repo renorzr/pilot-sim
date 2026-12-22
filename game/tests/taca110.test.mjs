@@ -34,6 +34,7 @@ test('complete manual glide, restart sequence, checkpoints and three replay chan
  }
  assert.equal(labels.join('/'),'HAIL/DUAL FLAMEOUT/APU START/VISUAL');
  assert.equal([...stages].join('/'),'storm/flameout/windmill/apu/starter/hung/shutdown/visual');
+ assert.equal(s.offField.heat,undefined);
  assert(s.result?.levelCleared,s.result?.outcome);
  assert(recordHistoricalResult(normalizeHistoricalProgress(null),s).records['history-taca110:guided:1']);
  assert.equal(s.aircraft.livery,'taca-n75356');
@@ -86,6 +87,7 @@ for(const practice of ['slope','water','crest'])test('challenge '+practice+' con
  assert(first);assert(!first.levelCleared);
  advanceFlight(s,{},.02);assert.equal(s.result,first);
  if(practice==='water'){
+  assert.equal(s.offField?.heat,undefined);
   assert.equal(s.result.outcome,'afloat');assert(s.water);assert.equal(zone(s.water.firstImpact.point),'water');
   assert.equal(r.sample(0,s.time).water.firstImpact.part,s.water.firstImpact.part);
   assert(!r.sample(0,47).water);

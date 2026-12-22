@@ -1,3 +1,4 @@
+import {createScrapeEffects} from './history/scrape-effects.js';
 import {GLOBAL_RADIUS} from './terrain/global-terrain.js';
 import {regionTerrain} from './terrain/region-terrain.js';
 import {createSurfaceColor} from './terrain/surface-color.js';
@@ -337,6 +338,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
   }
   const cityLoad=hasMappedCity?requestCity():null;
   const bridge=scenery.newYorkBridge?buildNewYorkBridge({scene:airportRoot,airport}):null;
+  let scrapeEffects;
   const historyEffects=scenery.historicalEffects?createHistoricalEffects(scene):null;
   const qf32Effects=scenery.qf32Effects&&!airport.baseAirportId?createQf32Effects(scene):null;
   const contactShadow=createContactShadow(scene);
@@ -404,6 +406,8 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
       papi.forEach((p,i)=>p.material.color.set(i<reds?'#ff5544':'#fff5ce'));
       bridge?.setNight?.(night);
       updateAirportLights?.(atmosphere);
+      if(s.offField?.heat)scrapeEffects??=createScrapeEffects(scene);
+      scrapeEffects?.(s);
       updateEvent?.(s,camera,renderer,aircraft?.group.visible);
       const offset=enrouteGround?.update(s,camera,translation);
       if(offset){

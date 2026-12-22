@@ -118,6 +118,21 @@ export class FlightSoundscape {
   target(this.engineNoise.gain.gain,this.targets.engineNoise,t,this.targets.engineNoise<1?.08:.2);
   target(this.engineNoise.filter.frequency,this.targets.engineCutoff,t,.25);
   target(this.wind.gain.gain,this.targets.wind,t);target(this.ground.gain.gain,this.targets.ground,t);
+  const zones=Object.values(s.offField?.heat?.zones??{});
+  let level=0,balance=0;
+  for(const z of zones){
+   const strength=clamp(z.slip/65)*Math.sqrt(z.load);
+   level+=strength;balance+=strength*(z.contact?.x??0)/7;
+  }
+  if(level&&!this.scrape){
+   this.scrapePan=this.context.createStereoPanner();this.scrapePan.connect(this.master);
+   this.scrape=this.noise("bandpass",1600,this.scrapePan);
+  }
+  if(this.scrape){
+   target(this.scrapePan.pan,level?clamp(balance/level,-1,1)*(exterior?pan:1):0,t,.03);
+   target(this.scrape.filter.frequency,800+1300*level,t,.04);
+   target(this.scrape.gain.gain,.24*clamp(level)*distanceGain,t,.015);
+  }
   target(this.water.gain.gain,this.targets.water||0,t,.09);
   target(this.wind.filter.frequency,400+Math.max(0,s.speed||0)*5,t);
   this.engines.forEach((v,i)=>{const e=this.targets.engines[i];

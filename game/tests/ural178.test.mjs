@@ -46,6 +46,7 @@ test('RWY 12 through strike, belly slide, evacuation and recorded outcome',()=>{
   if(-s.z>8450)setLever(s,0);
   advanceFlight(s,{},.01);rec.observe(s);
  }
+ assert.equal(s.offField.heat.peak,0);assert.ok(s.offField.heat.zones.left.wear>0);
  assert.equal(s.result?.outcome,'evacuated',u.stage);
  assert.ok(u.track.every(p=>Number.isFinite(p.speed)&&Number.isFinite(p.time)&&p.hits.length));
  const airport=airportOf(frame),scene=new T.Scene(),world=airport.scenery.buildWorld({scene,airport});

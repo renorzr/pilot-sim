@@ -1,3 +1,4 @@
+import {FireStatus} from '../FireStatus.jsx';
 import {t} from '../../i18n/index.js';
 import {commandUral,height} from './runtime.js';
 import {setLever,toggleGear,KT} from '../../flight.js';
@@ -19,6 +20,7 @@ export function UralPanel({state:s,onAction,onRetry}){
   <div className="procedure-heading"><b>U6 178 · {u.stage.toUpperCase()}</b><span>{u.alternate?t('假设'):t('史实情境')}</span></div>
   <div>{(-s.z/1000).toFixed(2)} km · {Math.max(0,h)} ft · {Math.round(s.speed*KT)} kt</div>
   <div>ENG 1 / 2　{s.engines.map(e=>Math.round(e.thrustN/1000)).join(' / ')} kN</div>
+  <FireStatus state={s}/>
   {s.landed?<><progress max="233" value={u.evacuated}/><div>{u.stopAt?t('关车 · 应急撤离'):t('接地滑行')} · {u.evacuated} / 233</div></>:<>
    <div>{u.strikeAt?`BIRD STRIKE +${Math.floor(s.time-u.strikeAt)} s`:'RWY 12'} · {u.assist?'CREW':'MAN'}</div>
    {u.mode==='guided'&&<p>{hint}</p>}
@@ -37,11 +39,12 @@ export function UralPanel({state:s,onAction,onRetry}){
 }
 export function UralResult({state:s,onRetry,onRestart,onClose}){
  const r=s.result,td=s.offField?.touchdown;
- const reason={hard:t('接地冲击过大'),obstacle:t('撞击障碍物'),excursion:t('越界或入水'),runway:t('未能安全离场'),outside:t('未在场景内迫降'),structural:t('结构损伤')};
+ const reason={fire:t('火势失控，撤离受阻'),hard:t('接地冲击过大'),obstacle:t('撞击障碍物'),excursion:t('越界或入水'),runway:t('未能安全离场'),outside:t('未在场景内迫降'),structural:t('结构损伤')};
  return <section className="flight-card result-card level-result history-result" role="dialog">
   <button className="icon-button close-help" onClick={onClose}><X/></button>
   <p className="eyebrow">U6 178 · {r.alternate?t('假设结局'):t('史实情境')} · {s.mission.practice?t('练习'):s.ural178.mode.toUpperCase()}</p>
   <h2>{r.success?t('233 人撤离'):reason[r.outcome]??r.title} · {r.score}</h2>
+  <FireStatus state={s}/>
   <p>{t('史实中全员生还，有人员受伤。分数仅评估本次模拟。')}</p>
   {td&&<p>{s.offField.strip.toUpperCase()} · {td.part} · {td.normalSpeed.toFixed(1)} m/s · {Math.round(td.speed*KT)} kt</p>}
   <div className="history-score-breakdown">{[[t('乘员安全'),'safety',50],[t('场地选择'),'site',25],[t('接地表现'),'contact',25]].map(([name,key,max])=><div key={key}><span>{name}</span><b>{r.scores[key]} / {max}</b></div>)}</div>

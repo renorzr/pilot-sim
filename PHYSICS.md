@@ -190,6 +190,31 @@ requires 1.5 s of support below 0.25 m/s and 0.03 rad/s without critical
 damage. The optional `offField` recording channel preserves contact and
 outcome across seeks and attempts.
 
+### Scrape heat and evacuation
+
+The Michoud and Zhukovsky layouts opt in with a `scrape` table keyed by
+surface material. Moisture runs from 0 (dry) to 1 (saturated), with a
+point sample taking precedence over the layout. The thermal model also
+accepts pavement for a future contact adapter. Each aircraft's `scrapeHeat`
+binds its audited body probe IDs to left nacelle, belly and right nacelle.
+
+For each zone, sum normal impulse (N s) times local tangential speed
+(m/s) times the material's sliding coefficient and wet heat retention.
+Limit the supported load to one aircraft weight per zone to separate the
+brief impact from sustained sliding. Divide the retained work by the
+configured capacity to get a dimensionless temperature rise. Exponential
+cooling continues in flight and during evacuation. Peak impact and cumulative
+abrasion determine a leak index. Hot leaking zones ignite, then neighbouring
+zones integrate exposure to flame. A combined intensity of 1.55 blocks
+evacuation. All coefficients are illustrative gameplay estimates.
+
+A loaded belly or nacelle stop on the levee adds a 12 s evacuation window.
+Ural uses its existing 233-person evacuation clock. An uncontrolled fire
+before evacuation ends overrides the stop. The score retains a penalty for
+peak fire even when flames die out. Thermal state, event times, contact
+anchors and wind travel with the optional off-field snapshot. Presentation
+reconstructs the plume at recorded time without storing particle history.
+
 The synthetic layouts in `game/tests/helpers/off-field-layouts.mjs` exercise
 the Ural 178 identity (`history-ural178`, `uubw/2019-v1`) and a test-only
 TACA 110 levee. Neither supplies production scenery or surveyed boundaries.

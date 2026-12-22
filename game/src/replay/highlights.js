@@ -1,7 +1,8 @@
 import {scanLandmarkWindows} from './landmark-discovery.js';
 import {createShotDirector,shotStyle} from './shot-director.js';
-const labels={takeoff:'抬轮离地',touchdown:'主轮接地','water-contact':'首次入水',afloat:'稳定漂浮',turn:'航迹转弯',fault:'异常处置',goaround:'复飞爬升',final:'最后进近',parked:'停靠机位',complete:'任务收尾',failure:'任务结束前',start:'飞行片段'};
-const priority={failure:100,touchdown:95,takeoff:90,goaround:85,fault:80,final:80,turn:60,complete:30,start:10};
+const fireLabels={ignition:'擦地起火',spread:'火势蔓延',extinguished:'明火熄灭',uncontrolled:'火势失控',fireWatch:'停稳观察',evacuated:'安全撤离',evacuationFailed:'撤离受阻'};
+const labels={...fireLabels,takeoff:'抬轮离地',touchdown:'主轮接地','water-contact':'首次入水',afloat:'稳定漂浮',turn:'航迹转弯',fault:'异常处置',goaround:'复飞爬升',final:'最后进近',parked:'停靠机位',complete:'任务收尾',failure:'任务结束前',start:'飞行片段'};
+const priority={ignition:105,spread:102,uncontrolled:104,extinguished:88,failure:100,touchdown:95,takeoff:90,goaround:85,fault:80,final:80,turn:60,complete:30,start:10};
 const now=()=>globalThis.performance?.now?.()??Date.now();
 const hash=s=>{let n=2166136261;for(const c of String(s))n=Math.imul(n^c.charCodeAt(0),16777619);return n>>>0;};
 function normalize(c,id){return{...c,id,recordedDuration:c.end-c.start,duration:Math.max(3,c.end-c.start),eventOffset:c.time-c.start,shot:['takeoff','touchdown'].includes(c.type)?'ground':['final','failure'].includes(c.type)?'tower':'air'};}
@@ -29,7 +30,7 @@ function selectScored(pool,engine,{seed,limit=6}={}){
   if(!usable.length&&c.type!=='landmark'&&!c.discovered)options.push({...cameraClip(c,engine.plan(index)),candidateIndex:index,fallback:true});
  }
  const selected=[],origin=pool[0]?.airportId;
- const coverage=c=>({failure:6,'water-contact':5,afloat:4,touchdown:5,takeoff:4,goaround:3,fault:3,final:2}[c.type]||(c.type==='turn'&&c.airportId===origin?1:0));
+ const coverage=c=>({ignition:8,spread:7,uncontrolled:7,extinguished:5,failure:6,'water-contact':5,afloat:4,touchdown:5,takeoff:4,goaround:3,fault:3,final:2}[c.type]||(c.type==='turn'&&c.airportId===origin?1:0));
  const key=c=>c.type+':'+c.airportId;
  function eligible(c){return!selected.some(p=>overlaps(p,c))&&!selected.some(p=>c.type!=='landmark'&&key(p)===key(c))&&(!c.poi||selected.filter(p=>p.airportId===c.airportId&&p.poi?.id===c.poi.id).length<2)&&!selected.some(p=>c.poi&&p.poi?.id===c.poi.id&&p.airportId===c.airportId&&shotStyle(p.camera)===shotStyle(c.camera));}
  function quality(c){
@@ -56,6 +57,13 @@ export function createReplay(recording,{airportId=null,directorOptions={},backgr
    label:'U6 178',type:'start',camera:{template:'air-follow',kind:'air'}
   },i));
   replay.timelineEnd=replay.clips.at(-1)?.end;
+  for(const c of eventCandidates(recording)){
+   if(!priority[c.type]||!fireLabels[c.type])continue;
+   // Simultaneous nacelle ignitions still have distinct recorded events.
+   const previous=replay.clips.at(-1);
+   if(previous?.type===c.type&&overlaps(previous,c))continue;
+   replay.clips.push({...c,id:replay.clips.length,camera:{template:'air-follow',kind:'air',side:1}});
+  }
   replay.planning=false;
   return replay;
  }
@@ -134,7 +142,7 @@ export function replayFrame(replay){
 // the selected frame belongs to a different physical recording segment.
 export function seekRecordedTime(replay,time){
  if(!replay?.timelineEnd||!Number.isFinite(time))return;
- const index=Math.max(0,replay.clips.findLastIndex(c=>c.start<=time));
+ const index=Math.max(0,replay.clips.findLastIndex(c=>c.type==='start'&&c.start<=time));
  const clip=replay.clips[index];
  replay.index=index;
  replay.elapsed=Math.max(0,Math.min(clip.recordedDuration,time-clip.start));

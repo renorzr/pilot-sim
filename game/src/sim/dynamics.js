@@ -1,3 +1,4 @@
+import {stepScrape} from './ground-scrape-heat.js';
 import {integrateOffField} from '../history/off-field-landing.js';
 import {integrateWheelBrakes} from './ground-brakes.js';
 import {geometryGroundContact,wheelSupportHeight,wheelSupportVelocity} from '../aircraft/ground-contact.js';
@@ -68,6 +69,7 @@ export function stepDynamics(s,dt,field){
   }
   }
  }
+ if(!field&&s.offField?.heat)stepScrape(s,dt,s.time);
  if(field)integrateOffField(s,force,dt,field);
  else if(geometric){
   if(!s.airborne)s.y=wheelSupportHeight(s);

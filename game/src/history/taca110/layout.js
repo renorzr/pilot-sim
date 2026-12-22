@@ -29,6 +29,7 @@ export const roads=[
 const obstacles=buildings.map(([cx,cz,width,depth,topY,angle],i)=>
  ({id:'maf-'+i,cx,cz,width,depth,angle,baseY:height(cx,cz),topY}));
 export const layout={levelId:legacy.levelId,airportId:frame,id:frame,strip,obstacles,zone,height,waterAt,deviation,
+ scrape:{grass:{moisture:.65}},
  onLoad(s,loaded,time,dt,speed){
   if(speed<1||!s.taca110?.tracks)return;
   const {tracks}=s.taca110;

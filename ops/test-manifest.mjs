@@ -76,6 +76,10 @@ export const testFiles = [
     "domain": "history"
   },
   {
+    "file": "game/tests/ground-scrape-heat.test.mjs",
+    "domain": "history"
+  },
+  {
     "file": "game/tests/off-field-landing.test.mjs",
     "domain": "history"
   },

@@ -36,6 +36,7 @@ export function landingLayout(data,scenery,record){
   return null;
  }
  return {id:record.layoutId,levelId:record.levelId,airportId:record.id,
+  scrape:{farmland:{moisture:.25},grass:{moisture:.38}},
   strip:{...bounds,slideNormal(n,a){
    if(Math.abs(-a.z-data.field.ditchStation)>7||n.y>.9999)return n;
    const scale=.012/Math.hypot(n.x,n.z);

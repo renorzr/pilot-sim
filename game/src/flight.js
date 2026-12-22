@@ -391,7 +391,7 @@ function advanceFlightStep(s,input,dt,options,dispatch){
   let RUNWAY=runwayOf(s);
   if(s.result||dt<=0)return;dt=clamp(dt,0,.05);s.time+=dt;
   if(s.taca110)return advanceTaca(s,input,dt,saveCheckpoint);
-  if(s.ural178&&evacuation(s))return;
+  if(s.ural178&&evacuation(s,dt))return;
   if(s.af447){advanceAf447(s,input,dt);return;}
   if(s.sichuan){advanceSichuan(s,input,dt,{emit,checkpoint:saveCheckpoint});updateTerrainAwareness(s,dt,emit);return;}
   if(s.qf32){advanceQf32(s,input,dt,{emit,checkpoint:saveCheckpoint});updateTerrainAwareness(s,dt,emit);return;}

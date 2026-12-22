@@ -1,3 +1,7 @@
+import {aircraftContacts} from '../../aircraft/contact-anchors.js';
+import {probePosition} from '../../sim/water-contact.js';
+import {interpolatePose} from '../../sim/body-transform.js';
+import {RIVER_OFFSET} from './floodplain.js';
 import {interval} from '../off-field-surface.js';
 
 // Preserve chart heights at both ditch lips and road shoulders, even on
@@ -20,13 +24,15 @@ export function landingLayout(data,scenery,record){
   const n=Math.hypot(dx,1,dz),id=surfaceAt(x,z);
   return {id,height,normal:{x:-dx/n,y:1/n,z:-dz/n},material:id==='corn'?'farmland':'grass'};
  }
- function sweep(a,b){
+ function sweep(a,b,wet=false){
+  const offset=wet?RIVER_OFFSET:0;
   const dx=b.x-a.x,dz=b.z-a.z,dy=b.y-a.y;
-  const gap=a.y-heightAt(a.x,a.z);
+  const gap=a.y-offset-heightAt(a.x,a.z);
   if(scenery.region&&Math.min(a.y,b.y)>7&&Math.max(Math.abs(a.x),Math.abs(b.x))<2700&&
    Math.min(a.z,b.z)>-10750&&Math.max(a.z,b.z)<2250)return null;
   if(!scenery.region&&gap>(plain?20:4)+Math.abs(dy))return null;
   const cuts=plain?[1,...plain.cuts(a,b)]:[1];
+  if(scenery.riverAt)cuts.push(...plain.shoreCuts(a,b));
   if(scenery.region){
    const {step}=scenery.region;
    // DEM grid boundaries and the shared diagonal, even for long sweeps.
@@ -37,8 +43,11 @@ export function landingLayout(data,scenery,record){
   for(const x of breaks)if((a.x-x)*(b.x-x)<0)cuts.push((x-a.x)/dx);
   let t=0,g=gap;
   for(const u of cuts.sort((a,b)=>a-b)){
-   const h=a.y+dy*u-heightAt(a.x+dx*u,a.z+dz*u);
-   if(g<=0||h<=0){
+   const h=a.y-offset+dy*u-heightAt(a.x+dx*u,a.z+dz*u);
+   // Shore cuts give each open interval exactly one material. A probe
+   // already below the profile strikes the new material at its edge.
+   const mid=(t+u)/2;
+   if(u>t&&(g<=0||h<=0)&&(!scenery.riverAt||scenery.riverAt(a.x+dx*mid,a.z+dz*mid)===wet)){
     const fraction=g<=0?t:t+(u-t)*g/(g-h);
     const {normal}=sample(a.x+dx*fraction,a.z+dz*fraction);
     return {fraction,normal,gap:gap*normal.y};
@@ -46,6 +55,19 @@ export function landingLayout(data,scenery,record){
    t=u;g=h;
   }
   return null;
+ }
+ function sweepProbes(a,b,wet){
+  if(wet&&(Math.max(a.x,b.x)<70||Math.min(a.y,b.y)>21))return null;
+  let first=null;
+  for(const p of aircraftContacts(b).water){
+   if(p.gear&&b.gearPosition<.5)continue;
+   const start=probePosition(a,p),end=probePosition(b,p);
+   const hit=sweep(start,end,wet);
+   if(!hit||first&&hit.fraction>=first.fraction)continue;
+   const pose=interpolatePose(a,b,hit.fraction),point=probePosition(pose,p);
+   first={...pose,fraction:hit.fraction,part:p.id,point,surface:heightAt(point.x,point.z)+RIVER_OFFSET};
+  }
+  return first;
  }
  // Retain the historical airborne control transition over the flight path.
  // Away from the surveyed core, allow contacts above the runway datum.
@@ -60,5 +82,6 @@ export function landingLayout(data,scenery,record){
    return {x:n.x*scale,y:Math.sqrt(1-.012**2),z:n.z*scale};
   },coefficients:{rolling:.095,brake:.23,grip:.3,slide:.92,wear:.00035},id:'plain',material:'farmland',ceiling,...(scenery.region?{ceilingAt}:{}),sample,sweep,interval:(a,b)=>interval(bounds,a,b)},
   ...(plain?{riverCrossing:plain.crossing,recordContact:true}:{}),
-  river:(x,z)=>surfaceAt(x,z)==='water'&&!(x>=l&&x<=r&&-z>=start&&-z<=end)};
+  ...(scenery.riverAt?{sweepWater:(a,b)=>sweepProbes(a,b,true),sweepBank:(a,b)=>sweepProbes(a,b,false)}:{}),
+  river:scenery.riverAt??((x,z)=>surfaceAt(x,z)==='water'&&!(x>=l&&x<=r&&-z>=start&&-z<=end))};
 }

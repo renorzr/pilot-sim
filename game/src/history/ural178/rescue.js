@@ -1,9 +1,11 @@
+import riverCalls from './river.json' with {type:'json'};
 import calls from './rescue.json' with {type:'json'};
 import {siteUrl} from '../../urls.js';
 
 const url=asset=>siteUrl(asset.path)+'?v='+asset.sha256.slice(0,16);
-export async function preloadUralRescue(language,fetchFn){
- await Promise.all(calls[language].map(async asset=>{
+export async function preloadUralRescue(language,fetchFn,river=false){
+ const assets=river?[...calls[language],riverCalls[language]]:calls[language];
+ await Promise.all(assets.map(async asset=>{
   try{
    const response=await fetchFn(url(asset),{cache:'force-cache'});
    if(response.ok)await response.arrayBuffer();
@@ -13,11 +15,11 @@ export async function preloadUralRescue(language,fetchFn){
 
 // Each shot owns one media element source. The next one is only prepared
 // after ended, so a slow frame cannot leak the next call on skip.
-export function uralCall(language,index=0){
- const asset=calls[language][index];
+export function uralCall(language,index=0,river=false){
+ const asset=river&&index===1?riverCalls[language]:calls[language][index];
  if(!asset)return null;
  const key=asset.events[0].id;
- return {language,index,asset,key,id:key+':'+language,src:url(asset),
+ return {river,language,index,asset,key,id:key+':'+language,src:url(asset),
   duration:asset.duration,started:false,preparing:0,elapsed:0,mediaBypass:false,
   mediaStall:0,lastMediaElapsed:null};
 }
@@ -51,7 +53,7 @@ export function advanceUralRescue(p,step,media){
  if(p.finishing&&(p.mediaBypass||media?.bypass))p.elapsed=p.duration;
  p.visual.time=p.baseTime+p.elapsed;
  if(p.elapsed<p.duration)return;
- const next=!p.finishing&&uralCall(p.language,p.index+1);
+ const next=!p.finishing&&uralCall(p.language,p.index+1,p.river);
  if(next)Object.assign(p,next,{baseTime:p.visual.time});
  else p.active=false;
 }

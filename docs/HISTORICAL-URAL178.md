@@ -27,7 +27,7 @@ TOGA and choose the maize field to the left. Retract gear descending through
 120 ft. Select idle near the elevated road at station 8.45 km.
 Stick movement cancels crew assistance. The player can also fly manually.
 A straight-ahead choice or early gear retraction marks a hypothetical run.
-Practice and alternate outcomes do not update historical records.
+Practice and alternate landings on land do not update historical records.
 
 The reduced lever setting (.75), damaged engine capacity fractions (.026 left,
 .80 right, then .745 with sinusoidal variation), N1 approximation, extra drag,
@@ -59,3 +59,22 @@ responds to the player's choice. Guidance is separate on-screen text.
 Checkpoints retain the live crew, fire flags and pending lines. Replay stores
 one trail per segment with a prefix count per sampled frame. Seeking reads
 the recorded state without rerunning ground dynamics.
+
+## Hypothetical Moskva River route
+
+On the 2019 v3 layout use the same reduced takeoff and rotation. At about
+five seconds after the strike select TOGA, choose Moskva and retract the gear.
+The crew turns right, then rolls out along the reach between stations 6 and
+7 km. Select idle near 5.5 km. These are gameplay estimates. A late turn,
+gear left down or an excessive descent can still cause a loss.
+
+Only the charted river polygon supports ditching. Its surface follows the
+scene profile with the same 15 mm offset as the mesh. Local current is
+assumed zero. A321 water probes compete with solid ground and obstacle
+contacts. The first land contact disqualifies subsequent water entry.
+The field drain remains part of the terrain. While afloat the simulation
+continues checking the banks and obstacles and requires three continuous
+seconds of stable flotation after deceleration. Scoring assigns up to 50
+points for evacuation capacity, 25 for staying on the river through the stop
+and 25 for entry quality. A successful rescue earns separate river credit
+for the selected mode. The middle rescue shot uses a dedicated radio call.

@@ -1,3 +1,7 @@
+import {RIVER_OFFSET} from './floodplain.js';
+import {stepWaterDynamics,waterEntryQuality} from '../../sim/water-contact.js';
+import {sweptCityContact} from '../../terrain/city-obstacles.js';
+import {interpolatePose} from '../../sim/body-transform.js';
 import {stepEngines} from '../../sim/engines.js';
 import {airportOf} from '../../airports/registry.js';
 import {trimAlpha} from '../../sim/aerodynamics.js';
@@ -26,11 +30,12 @@ function say(s,event){
 }
 export function commandUral(s,command){
  const u=s.ural178;
- if(s.result||s.landed)return;
+ if(s.result||s.landed||s.water)return;
+ if(command==='river'&&!airportOf(s).scenery.riverAt)return;
  if(command==='rotate'&&!u.strikeAt)u.assist=true;
- if(u.strikeAt&&['corn','straight'].includes(command)){
+ if(u.strikeAt&&['corn','straight','river'].includes(command)){
   u.assist=true;u.choice=command;
-  if(command==='straight')u.alternate=true;
+  if(command!=='corn')u.alternate=true;
   else say(s,'left');
  }
 }
@@ -47,6 +52,7 @@ export function uralInput(s,input){
  if(!u.assist||s.landed||!u.strikeAt&&s.speed*KT<166)return input;
  // Crew aid drives the same rate-limited sticks. Insufficient energy,
  // untimely configuration or a late turn can still miss the field.
+ if(u.choice==='river')return riverInput(s,input,h);
  const targetX=u.choice==='corn'?-800:0;
  const course=Math.atan2(targetX-s.x,Math.max(800,10100+s.z));
  const bank=clamp((course-s.airData.groundTrack)*1.6,-.19,.19);
@@ -66,8 +72,14 @@ export function settleUral(s,success,reason){
   outcome:reason,alternate:u.alternate||!success||f?.strip!=='corn'||s.gearPosition>.1,
   title:success?'全员撤离':'迫降失败',detail:reason};
 }
+function shutdown(s){
+ if(s.ural178.shutdown)return;
+ s.ural178.shutdown=true;s.throttle=0;
+ for(const e of s.engines){e.status='off';e.irrecoverable=true;}
+}
 export function afterUral(s,checkpoint){
  const u=s.ural178,h=height(s),f=s.offField;
+ if(s.water)return assessRiver(s);
  if(!u.strikeAt&&s.airborne&&h>=1){
   s.aerodynamics={inducedDrag:.064,cleanDrag:.033,liftMax:[1.45,2.12,2.22,2.33,2.5]};
   u.strikeZ=s.z;u.strikeAt=s.time;u.stage='strike';s.phase='climb';
@@ -78,7 +90,8 @@ export function afterUral(s,checkpoint){
   stepEngines(s,168/KT,0);
   say(s,'bird');checkpoint(s,'双发鸟击');
  }
- if(u.stage==='strike'&&(-s.z>7100||s.time-u.strikeAt>18&&h<50)){
+ const finalStation=u.choice==='river'?5400:7100;
+ if(u.stage==='strike'&&(-s.z>finalStation||s.time-u.strikeAt>18&&h<50)){
   u.stage='final';s.phase='final';say(s,'brace');checkpoint(s,'场外迫降');
  }
  if(f?.touchdown){
@@ -92,10 +105,7 @@ export function afterUral(s,checkpoint){
    }
    if(!f.supported)u.detached=true;
   }else if(!prev||f.supported&&Math.hypot(prev.x-s.x,prev.z-s.z)>3)u.track.push({x:s.x,z:s.z});
-  if(!u.shutdown){
-   u.shutdown=true;s.throttle=0;
-   for(const e of s.engines){e.status='off';e.irrecoverable=true;}
-  }
+  shutdown(s);
  }
  updateRadio(s);
  if(f?.outcome==='stopped'){
@@ -103,4 +113,41 @@ export function afterUral(s,checkpoint){
  }else if(s.result)settleUral(s,false,f?.outcome??s.result.reason??'runway');
  else if((!u.strikeAt&&(-s.z>=4600||Math.abs(s.x)>35))||(s.runwayContact?.touchdown&&u.strikeAt))settleUral(s,false,'runway');
  else if(-s.z>14000||Math.abs(s.x)>9000||s.time>300)settleUral(s,false,'outside');
+}
+
+// Turn onto the long reach east of the runway, then roll out upstream of the bend.
+function riverInput(s,input,h){
+ const course=Math.atan2(2010-s.x,Math.max(450,5500+s.z));
+ const bank=clamp(((s.z < -5200 ? .14 : course)-s.airData.groundTrack)*3.6,-.56,.56);
+ const vs=s.z > -4000 ? clamp((55-h)*.2,-3,4):-clamp((h-1)*s.airData.groundSpeed/Math.max(300,6650+s.z),1.1,3);
+ const pitch=trimAlpha(s)+Math.atan2(vs,s.speed)+.005*(vs-s.verticalSpeed);
+ return {...input,stick:{pitch:clamp((pitch-s.pitch)*21,-1,1),roll:clamp((bank-s.roll)*4,-1,1)}};
+}
+
+export function stepRiver(s,dt){
+ const before={...s},scenery=airportOf(s).scenery;
+ s.water.level=scenery.heightAt(s.x,s.z)+RIVER_OFFSET;
+ stepWaterDynamics(s,dt);
+ const bank=scenery.landing.sweepBank(before,s),solid=sweptCityContact(before,s);
+ const hit=solid&&(!bank||solid.fraction<=bank.fraction)?solid:bank;
+ if(hit){
+  Object.assign(s,interpolatePose(before,s,hit.fraction));
+  s.water.fatal=hit===bank?'bank':'obstacle';
+  s.offField.impact=s.impact={type:s.water.fatal,x:s.x,y:s.y,z:s.z,time:s.time-dt*(1-hit.fraction),obstacleId:hit.obstacleId};
+ }
+ assessRiver(s);
+}
+
+function assessRiver(s){
+ const u=s.ural178,w=s.water;
+ shutdown(s);u.alternate=true;
+ u.stage=w.phase;
+ updateRadio(s);
+ const success=!w.fatal&&w.phase==='evacuation';
+ if(!success&&!w.fatal&&w.elapsed<90)return;
+ const outcome=success?'river-afloat':w.fatal==='bank'||w.fatal==='obstacle'?w.fatal:w.elapsed===0?'water-impact':'unstable';
+ const scores={safety:success?Math.round(w.evacuationAvailable/2):0,site:success?25:0,contact:Math.round(25*waterEntryQuality(w.firstImpact).total)};
+ u.stage=success?'complete':'impact';u.stopAt=s.time;
+ s.result={success,levelCleared:success,physicalSuccess:success,scores,score:scores.safety+scores.site+scores.contact,
+  outcome,alternate:true,title:success?'莫斯科河迫降 · 假设结局':'水上迫降失败',detail:outcome};
 }

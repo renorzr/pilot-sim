@@ -65,11 +65,15 @@ export function historicalCamera(s,{kind,elapsed,duration,index}){
  const u=clamp(elapsed/(qf32?17:duration),0,1),ease=u*u*(3-2*u);
  if(kind==='history-rescue'&&s.ural178){
   // Follow the furrows in from behind, cut to the cabin, then pull up.
-  const [bearing,radius,height,behind]=[
+  const [bearing,radius,height,behind]=(s.water?[
+   [.3+.4*ease,100-26*ease,20-12*ease,5],
+   [-1.55-.55*ease,59,6+6*ease,0],
+   [2.6+.3*ease,70+38*ease,40+52*ease,0]
+  ]:[
    [.42+.22*ease,114-28*ease,43-15*ease,18],
    [1.82+.38*ease,62,9+4*ease,0],
    [-.98+.32*ease,78+46*ease,32+39*ease,8+18*ease]
-  ][index??0];
+  ])[index??0];
   const yaw=bearing-s.yaw;
   return {position:[s.x+radius*Math.sin(yaw),s.y+height,s.z+radius*Math.cos(yaw)],
    target:[s.x-behind*Math.sin(s.yaw),s.y+1,s.z+behind*Math.cos(s.yaw)],fov:40};

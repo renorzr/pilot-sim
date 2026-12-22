@@ -403,7 +403,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
       papi.forEach((p,i)=>p.material.color.set(i<reds?'#ff5544':'#fff5ce'));
       bridge?.setNight?.(night);
       updateAirportLights?.(atmosphere);
-      updateEvent?.(s,camera,renderer,aircraft?.group.visible);
+      updateEvent?.(s,camera,renderer,aircraft?.group.visible,replay?.sampleState);
       const offset=enrouteGround?.update(s,camera,translation);
       if(offset){
         airportRoot.visible=offset.home;

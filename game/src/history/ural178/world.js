@@ -1,7 +1,8 @@
+import {createWaterWake} from '../water-wake.js';
 import {airfield} from './airfield.js';
 import {harvest} from './harvest.js';
 import {floodplainMaterial,drawBanks} from './ground.js';
-import {section} from './floodplain.js';
+import {section,RIVER_OFFSET} from './floodplain.js';
 import {cropTrail,eventEffects} from './effects.js';
 import * as T from 'three';
 import {surfaceDepth,GROUND_LAYERS} from '../../airports/ground-layers.js';
@@ -117,7 +118,7 @@ function land(scene,airport){
  }
  const half=field.ditchWidth/2-1;
  for(let x=west+10;x<east-10;x+=50)water.rect(x,Math.min(x+50,east-10),field.ditchStation-half,field.ditchStation+half,0x46594b);
- water.finish().position.y=.015;
+ water.finish().position.y=RIVER_OFFSET;
  if(scenery.region)return terrain;
  const paving=batch(scene,'taxiways and roads',heightAt,1);
  for(const list of [data.pavements,data.roads])for(const [from,s,u,v,w] of list){
@@ -370,7 +371,10 @@ export function buildWorld({scene,airport,asphalt}){
  // The fixed sunlight covers the terminal only. Reuse the static shadow
  // map between camera cells unless the visible aircraft enters its volume.
  let lastCell;
- function updateEvent(s,camera,renderer,visible){
+ const {riverAt,heightAt}=airport.scenery;
+ const wake=riverAt&&createWaterWake(scene,{waterAt:riverAt,current:{x:0,z:0},levelAt:(x,z)=>heightAt(x,z)+RIVER_OFFSET});
+ function updateEvent(s,camera,renderer,visible,sampleState){
+  if(wake&&s.aircraft)wake.update(s,{sampleState});
   effects(s,camera);
   if(!renderer)return;
   const cell=Math.floor(camera.position.x/150)+':'+Math.floor(camera.position.z/150);

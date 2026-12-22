@@ -148,9 +148,9 @@ export function integrateOffField(s,force,dt,layout){
  const count=Math.ceil(dt*240),h=dt/count;
  const c=s.runwayContact??={version:1,flightEstablished:s.airborne,clearSeconds:0,compression:{},loads:{},events:[],damage:0};
  function terminal(hit,time){
-  if(hit.outcome==='water'&&!s.offField.touchdown){
+  if(hit.outcome==='water'&&!s.offField.touchdown&&(!s.ural178||s.airborne&&!s.landed&&!s.runwayContact?.touchdown)){
    s.offField.surface='water';
-   beginWaterContact(s,{...hit,time});
+   beginWaterContact(s,{...hit,time},{level:hit.surface??0});
   }else finish(s,s.offField,hit.outcome==='water'?'excursion':hit.outcome,time,hit);
  }
  for(let i=0;i<count&&!s.result;i++){

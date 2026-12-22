@@ -83,3 +83,31 @@ test('U6 178 skip before speech, during speech, retry and unavailable clocks',()
   assert.ok(!r.active);
  }
 });
+
+test('Moskva rescue replaces the field call across language changes and skip',async()=>{
+ for(const language of ['zh','en']){
+  const s=stopped(language);
+  s.result.outcome='river-afloat';
+  s.mission={layoutId:'uubw/2019-v3'};
+  const urls=[];
+  await preloadRescueAudio(s,{fetchFn:async url=>{urls.push(url);return {ok:false};}});
+  for(const skip of [false,true]){
+   const p=createHistoricalRescue(s),end=()=>advanceHistoricalPresentation(p,.1,true,{media:{ready:true,ended:true}});
+   end();
+   assert.equal(p.index,1);
+   assert.ok(p.river&&urls.includes(p.src));
+   const bytes=await readFile(new URL('../../public/'+p.asset.path,import.meta.url));
+   assert.equal(createHash('sha256').update(bytes).digest('hex'),p.asset.sha256);
+   assert.match(p.asset.events[0].text,language==='zh'?/莫斯科河/:/Moskva River/);
+   assert.ok(switchRescueLanguage(p,language==='zh'?'en':'zh'));
+   const media={ready:true,playing:true,elapsed:2};
+   advanceHistoricalPresentation(p,.1,true,{media});
+   assert.equal(rescueLine(p).id,'ural178-river-1');
+   if(skip)assert.ok(skipUralRescue(p,media));
+   end();
+   if(!skip){assert.equal(p.index,2);end();}
+   assert.equal(p.active,false);
+   assert.equal(advanceHistoricalPresentation(p,.1),false);
+  }
+ }
+});

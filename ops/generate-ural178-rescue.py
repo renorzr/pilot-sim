@@ -21,6 +21,12 @@ LINES = [
 ]
 
 
+RIVER = {
+    'zh': '救援艇已抵达莫斯科河迫降地点。乘客正在撤离，请派救护车到岸边接应。',
+    'en': 'Rescue boats are alongside on the Moskva River. Passengers are evacuating. Send ambulances to the riverbank.',
+}
+
+
 async def render(language, index, role, text):
     profile = CAST[language][role].copy()
     voice = profile.pop('id')
@@ -54,9 +60,12 @@ async def render(language, index, role, text):
 
 async def main():
     STAGE.mkdir(exist_ok=True, parents=True)
-    calls = {}
+    calls, river = {}, {}
     for language, column in [('zh', 1), ('en', 2)]:
         calls[language] = [await render(language, i, line[0], line[column]) for i, line in enumerate(LINES)]
+        river[language] = await render(language, 1, 'responder', RIVER[language])
+        river[language]['events'][0]['id'] = 'ural178-river-1'
+    (ROOT / 'game/src/history/ural178/river.json').write_text(json.dumps(river, ensure_ascii=False, indent=2)+'\n')
     (ROOT / 'game/src/history/ural178/rescue.json').write_text(json.dumps(calls, ensure_ascii=False, indent=2)+'\n')
 
 

@@ -1,3 +1,5 @@
+export const RIVER_OFFSET=.015;
+
 // Linear sections [x, near station, far station] in runway metres.
 // Keep end caps in the outline too, including the narrow eastern tip.
 export function section(sections,x){
@@ -50,5 +52,5 @@ export function floodplain({field,river}){
   if(Math.max(a.x,b.x)<100)return Infinity;
   return Math.min(...intersections(shore,a,b));
  }
- return {banks,inRiver,inField,crossing,cuts:(a,b)=>intersections(boundary,a,b)};
+ return {shoreCuts:(a,b)=>Math.max(a.x,b.x)<100?[]:intersections(shore,a,b),banks,inRiver,inField,crossing,cuts:(a,b)=>intersections(boundary,a,b)};
 }

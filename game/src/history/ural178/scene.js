@@ -99,7 +99,7 @@ export function installUral178(data,record,albedo){
    if(!waterAt(px,-ps))solid('tree-'+solids.length,px,ps,7+random()*6,7+random()*6,9+random()*13,'tree');
   }
  }
- const scenery={region,plain,albedo,heightAt,surfaceAt,waterAt,stations,solids,runwaySlope:slope,buildWorld,
+ const scenery={riverAt:region?plain.inRiver:null,region,plain,albedo,heightAt,surfaceAt,waterAt,stations,solids,runwaySlope:slope,buildWorld,
   staticObstacles:'recordedSolids',eventContacts:true,logarithmicDepthBuffer:true,shadows:true,
   ...(plain?{sunOffset:[-3670,1410,-2850],lighting:{dawn:true,sun:3.8,ambient:2.15,environment:.34}}:
    {lighting:{sun:2.9,ambient:2.1,environment:.35}})};

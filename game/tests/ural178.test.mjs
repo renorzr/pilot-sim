@@ -38,7 +38,7 @@ test('RWY 12 through strike, belly slide, evacuation and recorded outcome',()=>{
   if(!checkpoints.has(u.stage)&&['takeoff','strike','final'].includes(u.stage)){
    const retry=restoreCheckpoint(s);checkpoints.set(u.stage,retry);
    assert.equal(retry.ural178.stage,u.stage);assert.ok(retry.mission.practice);
-   assert.equal(retry.airportLayout.layoutId,'uubw/2019-v2');
+   assert.equal(retry.airportLayout.layoutId,'uubw/2019-v3');
    assert.equal(retry.aircraft.model,'a321-211');
   }
   if(u.strikeAt&&s.time-u.strikeAt>5&&!u.choice){setLever(s,1);commandUral(s,'corn');}

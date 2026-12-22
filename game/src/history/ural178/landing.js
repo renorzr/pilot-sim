@@ -11,6 +11,10 @@ export function landingLayout(data,scenery,record){
   const [a,b]=data.embankment.span,[c,d]=data.field.ditchEnds;
   breaks.push(a-100,a,b,b+100,c,c+10,d-10,d);
  }
+ if(data.bridge){
+  const [x,,,w]=data.bridge;
+  breaks.push(x-w,x-w/2,x+w/2,x+w);
+ }
  function sample(x,z){
   const height=heightAt(x,z),dx=(heightAt(x+.01,z)-heightAt(x-.01,z))*50,dz=(heightAt(x,z+.01)-heightAt(x,z-.01))*50;
   const n=Math.hypot(dx,1,dz),id=surfaceAt(x,z);
@@ -19,8 +23,16 @@ export function landingLayout(data,scenery,record){
  function sweep(a,b){
   const dx=b.x-a.x,dz=b.z-a.z,dy=b.y-a.y;
   const gap=a.y-heightAt(a.x,a.z);
-  if(gap>(plain?20:4)+Math.abs(dy))return null;
+  if(scenery.region&&Math.min(a.y,b.y)>7&&Math.max(Math.abs(a.x),Math.abs(b.x))<2700&&
+   Math.min(a.z,b.z)>-10750&&Math.max(a.z,b.z)<2250)return null;
+  if(!scenery.region&&gap>(plain?20:4)+Math.abs(dy))return null;
   const cuts=plain?[1,...plain.cuts(a,b)]:[1];
+  if(scenery.region){
+   const {step}=scenery.region;
+   // DEM grid boundaries and the shared diagonal, even for long sweeps.
+   for(const [p,q] of [[a.x,b.x],[a.z,b.z],[a.x+a.z,b.x+b.z]])
+    for(let k=Math.floor(Math.min(p,q)/step)+1;k*step<Math.max(p,q);k++)cuts.push((k*step-p)/(q-p));
+  }
   for(const s of stations)if((a.z+s)*(b.z+s)<0)cuts.push((-s-a.z)/dz);
   for(const x of breaks)if((a.x-x)*(b.x-x)<0)cuts.push((x-a.x)/dx);
   let t=0,g=gap;
@@ -35,12 +47,18 @@ export function landingLayout(data,scenery,record){
   }
   return null;
  }
+ // Retain the historical airborne control transition over the flight path.
+ // Away from the surveyed core, allow contacts above the runway datum.
+ const ceiling=scenery.region?Math.max(7,scenery.region.dm.reduce((a,b)=>Math.max(a,b),0)/10-data.runways[0].ends[0].elevationM):0;
+ function ceilingAt(s,margin){
+  return Math.abs(s.x)+margin<2700&&s.z+margin<0&&s.z-margin>-10750?0:ceiling;
+ }
  return {id:record.layoutId,levelId:record.levelId,airportId:record.id,
   strip:{...bounds,slideNormal(n,a){
    if(Math.abs(-a.z-data.field.ditchStation)>7||n.y>.9999)return n;
    const scale=.012/Math.hypot(n.x,n.z);
    return {x:n.x*scale,y:Math.sqrt(1-.012**2),z:n.z*scale};
-  },coefficients:{rolling:.095,brake:.23,grip:.3,slide:.92,wear:.00035},id:'plain',material:'farmland',ceiling:0,sample,sweep,interval:(a,b)=>interval(bounds,a,b)},
+  },coefficients:{rolling:.095,brake:.23,grip:.3,slide:.92,wear:.00035},id:'plain',material:'farmland',ceiling,...(scenery.region?{ceilingAt}:{}),sample,sweep,interval:(a,b)=>interval(bounds,a,b)},
   ...(plain?{riverCrossing:plain.crossing,recordContact:true}:{}),
   river:(x,z)=>surfaceAt(x,z)==='water'&&!(x>=l&&x<=r&&-z>=start&&-z<=end)};
 }

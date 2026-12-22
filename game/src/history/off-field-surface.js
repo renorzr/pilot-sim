@@ -72,7 +72,8 @@ export function activeOffField(s,layout,dt){
  if(!spec)return false;
  // Keep the airborne control law above the swept aircraft envelope.
  const radius=Math.max(...spec.body.map(p=>Math.hypot(p.x,p.y,p.z)));
- if(s.y+Math.min(0,s.velocity.y*dt)>layout.strip.ceiling+radius+2)return false;
+ const ceiling=layout.strip.ceilingAt?.(s,radius+dt*Math.hypot(s.velocity.x,s.velocity.z))??layout.strip.ceiling;
+ if(s.y+Math.min(0,s.velocity.y*dt)>ceiling+radius+2)return false;
  const end={x:s.x+s.velocity.x*dt,z:s.z+s.velocity.z*dt};
  return !!interval(layout.strip,s,end);
 }

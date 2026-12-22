@@ -1,3 +1,4 @@
+import {createRegionWorld} from '../src/terrain/region-world.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -67,7 +68,7 @@ test('2019 event frame, retry, replay and ordinary catalogues',async()=>{
   await assert.rejects(prepareRecording({segments:[{base:{...frame,...bad}}]}),/historical mission|mismatch/);
 });
 
-for(const edition of [1,2])test('chart, mesh, field and contacts v'+edition,async()=>{
+for(const edition of [1,2,3])test('chart, mesh, field and contacts v'+edition,async()=>{
  const frame=await prepareUral178Scene({airportId:'ural178-2019-v'+edition},p=>readFile(new URL('../../public/'+p,import.meta.url)));
  const a=airportOf(frame),{scenery,data,id}=a;
  close(a.runway.heading,131.55806);close(a.runway.width,70);
@@ -89,14 +90,14 @@ for(const edition of [1,2])test('chart, mesh, field and contacts v'+edition,asyn
  // No underlying coplanar grass or taxi surfaces under the strip.
  for(const s of [10,65,2800,4470])for(const mesh of [terrain,scene.getObjectByName('taxiways and roads')])
   assert.equal(ray(mesh,15,s),undefined);
- close(ray(scene.getObjectByName('taxiways and roads'),60,2800),terrainHeight(60,-2800,a)+.03);
+ close(ray(scene.getObjectByName('taxiways and roads'),60,edition===3?2280:2800),terrainHeight(60,edition===3?-2280:-2800,a)+(edition===3?.04:.03));
  for(const [lon,lat,x,s] of [[38.251526,55.526900,-2100,8580],[38.270135,55.517541,-2100,10150],
   [38.232612,55.514797,-300,8580],[38.251221,55.505437,-300,10150]]){
   const q=a.project(lon,lat);
   close(q.x,x,.1);close(q.z,-s,.1);
  }
  const {surfaceAt}=scenery;
- for(const [x,s,dx,ds] of edition===2?[[-380,9500,1,0],[-800,8700,0,-1],[-800,10104,0,1]]:[[-300,9500,1,0],[-2100,9500,-1,0],[-600,8580,0,-1],[-600,10150,0,1]]){
+ for(const [x,s,dx,ds] of edition>=2?[[-380,9500,1,0],[-800,8700,0,-1],[-800,10104,0,1]]:[[-300,9500,1,0],[-2100,9500,-1,0],[-600,8580,0,-1],[-600,10150,0,1]]){
   const p=a.unproject(x,-s),q=a.project(p.longitude,p.latitude);
   close(q.x,x);close(q.z,-s);
   assert.equal(surfaceAt(x-dx,-s+ds),'corn');assert.equal(surfaceAt(x+dx,-s-ds),'land');
@@ -119,7 +120,7 @@ for(const edition of [1,2])test('chart, mesh, field and contacts v'+edition,asyn
   assert.equal(hit(box.min.x+.01)?.obstacle.id,o.id);
   assert.notEqual(hit(box.min.x-.01)?.obstacle.id,o.id);
  }
- if(edition===2){
+ if(edition>=2){
   const bank=scenery.plain.crossing({x:0,z:-3000},{x:1600,z:-3000});
   assert.ok(bank>.45&&bank<.65);
   const x=bank*1600;
@@ -129,6 +130,27 @@ for(const edition of [1,2])test('chart, mesh, field and contacts v'+edition,asyn
   assert.ok(scenery.landing.strip.sweep({x:-700,z:-8400,y:-16.2},{x:-700,z:-8500,y:-16.2}).fraction<.4);
   assert.equal(surfaceAt(-400,-9700),'corn');
   assert.equal(surfaceAt(-395,-9647.3),'corn');
+ }
+ if(edition===3){
+  const {strip}=scenery.landing;
+  assert.equal(strip.ceilingAt({x:-700,z:-9500},30),0);
+  assert.ok(strip.ceilingAt({x:650,z:600},30)>=7);
+  const region=createRegionWorld(scene,a,null,null,terrain);
+  assert.equal(region.root.children.length,47);
+  for(const [x,s] of [[-3010,3320],[-4782,9330],[4999,3810],[4500,14050]])
+   close(ray(terrain,x,s),surfaceHeight(x,-s,a));
+  for(const [x,s] of [[5001,3810],[-5012,9310],[320,15040]]){
+   const mesh=region.root.children.find(m=>ray(m,x,s)!==undefined);
+   close(ray(mesh,x,s),surfaceHeight(x,-s,a));
+  }
+  region.dispose();
+  close(ray(scene.getObjectByName('local roads'),-732,8440),-16+.03);
+  assert.equal(surfaceAt(80,-2280),'concrete');
+  assert.equal(surfaceAt(230,-1100),'concrete');
+  assert.equal(surfaceAt(650,640),'water');
+  assert.equal(cityRay({x:650,y:20,z:640},{x:650,y:1,z:640},id)?.obstacle.id,'bridge-deck');
+  assert.equal(cityRay({x:650,y:5,z:654},{x:650,y:0,z:654},id)?.obstacle.kind,'pier');
+  assert.ok(scene.getObjectByName('airfield lights').count>500);
  }
  const tower=data.buildings.find(([id])=>id==='tower');
  const over={...pose,x:tower[1],z:-tower[2],y:50};
@@ -140,7 +162,9 @@ test('archived frame stays pinned after current scene activation',async()=>{
  const read=p=>readFile(new URL('../../public/'+p,import.meta.url));
  const old=await prepareUral178Scene({airportId:'ural178-2019-v1'},read);
  const current=await prepareUral178Scene(null,read);
- await prepareRecording({segments:[{base:old},{base:current}]},read);
+ const previous=await prepareUral178Scene({airportId:'ural178-2019-v2'},read);
+ assert.equal(previous.airportLayout.layoutId,'uubw/2019-v2');
+ await prepareRecording({segments:[{base:old},{base:previous},{base:current}]},read);
  assert.equal((await prepareUral178Scene(old)).airportLayout.layoutId,'uubw/2019-v1');
  assert.equal(airportOf(old).scenery.surfaceAt(-800,-8610),'corn');
  assert.equal(airportOf(current).scenery.surfaceAt(-800,-8610),'land');

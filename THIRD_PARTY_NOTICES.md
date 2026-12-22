@@ -325,3 +325,9 @@ clips bathymetry and repacks the data. See [asset notes](ASSETS.md#global-flight
 Contains modified Copernicus Sentinel data 2019 (20 August, Sentinel-2B
 L2A 37UDB via Element 84). See [source and processing notes](ops/assets/airports/zhukovsky/README.md)
 and the [Copernicus terms](https://dataspace.copernicus.eu/terms-and-conditions).
+
+### Zhukovsky historical scenery v3
+
+Contains modified Copernicus Sentinel data 2019. Regional elevations from
+Mapzen Terrain Tiles (Skadi). Global GMTED2010 and SRTM terrain data courtesy
+of the U.S. Geological Survey. See [source credits and transformations](ops/assets/airports/zhukovsky/README.md#uubw-2019-v3).

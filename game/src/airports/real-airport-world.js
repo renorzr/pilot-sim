@@ -1,3 +1,4 @@
+import {runwayStripes,runwayEdgeLights,runwayEndLights} from './runway-furniture.js';
 import {clipToFrame,blendFineEdge,terrainMaterial} from '../terrain/region-world.js';
 import {regionTerrain} from '../terrain/region-terrain.js';
 import {apronTransfer} from './ground-profiles.js';
@@ -182,8 +183,9 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
   const shoulderMesh=surfaceTriangles(shoulderPositions,100,shoulderUvs);
   const shoulderGeometry=new THREE.BufferGeometry();shoulderGeometry.setAttribute('position',new THREE.Float32BufferAttribute(shoulderMesh.vertices,3));shoulderGeometry.setAttribute('uv',new THREE.Float32BufferAttribute(shoulderMesh.texcoords,2));shoulderGeometry.computeVertexNormals();const shoulder=new THREE.Mesh(shoulderGeometry,pavement);shoulder.name='source-runway-shoulder';group.add(shoulder);
   rectangle(center.x,center.z,w,len,active?runwayMat:pavement,-angle,G.runway);
-  for(const cross of[-w/2+1.5,w/2-1.5]){const q=p(len/2,cross);rectangle(q.x,q.z,.7,len-50,white,-angle,G.paint);}
-  for(let along=160;along<len-150;along+=65){const q=p(along);rectangle(q.x,q.z,1.2,30,white,-angle,G.paint);}
+  runwayStripes(w,len,(along,cross,width,length)=>{
+   const q=p(along,cross);rectangle(q.x,q.z,width,length,white,-angle,G.paint);
+  });
   for(const end of[0,1]){
    const sourceEnd=runway.ends[end],thr=sourceEnd.threshold?project(sourceEnd.threshold.longitude,sourceEnd.threshold.latitude):null,from=thr?(thr.x-a.x)*dx+(thr.z-a.z)*dz:end?len:0,sign=end?-1:1,label=sourceEnd.id,number=p(from+sign*130);
    paintedNumber(label,number.x,number.z,-angle+(end?Math.PI:0));
@@ -191,10 +193,10 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
    for(let cross=-w/2+7;cross<w/2-4;cross+=6){if(Math.abs(cross)<4)continue;const q=p(from+sign*32,cross);rectangle(q.x,q.z,3.4,36,white,-angle,G.paint);}
    for(const cross of[-w*.31,w*.31]){const q=p(from+sign*310,cross);rectangle(q.x,q.z,6,45,white,-angle,G.paint);}
   }
-  for(let along=0;along<=len;along+=60)for(const cross of[-w/2-3,w/2+3]){const q=p(along,cross);lamp(q.x,q.z,lightWhite);}
+  runwayEdgeLights(w,len,(along,cross)=>{const q=p(along,cross);lamp(q.x,q.z,lightWhite);});
  }
  // Only the selected runway is operational; other source runways are scenery.
- for(let x=-airport.runway.width/2+4;x<=airport.runway.width/2-4;x+=4.3){lamp(x,3,lightGreen);lamp(x,-airport.runway.length,lightRed);}
+ runwayEndLights(airport.runway,(x,z,start)=>lamp(x,z,start?lightGreen:lightRed));
  const approachLighting=approachFacilities[scenery.approachFacility]?.build({THREE,group,airport,lamp,lightMaterial:lightWhite});
  if(!approachLighting)for(let z=60;z<=(scenery.approachLength??720);z+=60)for(const x of[-4,0,4])lamp(x,z,lightWhite,1.4);
  // Synthetic game holding markings; the route itself follows source taxiways.

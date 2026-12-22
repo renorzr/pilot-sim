@@ -1,3 +1,5 @@
+import {surfaceDepth} from '../../airports/ground-layers.js';
+import {surfaceTriangles} from '../../terrain/surface-triangles.js';
 import * as T from 'three';
 
 // The first 768 bytes hold an RGB palette. Texture coordinates are chart
@@ -30,6 +32,10 @@ export function floodplainMaterial(mesh,{data:{albedo,parcels},scenery}){
  map.minFilter=T.LinearMipmapLinearFilter;map.magFilter=T.LinearFilter;map.anisotropy=4;map.needsUpdate=true;
  mesh.material.addEventListener('dispose',()=>map.dispose());
  mesh.material.onBeforeCompile=shader=>{
+  // At oblique angles MSAA samples on a coarse triangle can win depth
+  // over a coplanar, much finer road or shoreline. Bias soil alone, never
+  // the surveyed vertices or the depth relationship of paint and aircraft.
+  if(scenery.region)surfaceDepth(-100).onBeforeCompile(shader);
   shader.uniforms.floodplain={value:map};
   shader.vertexShader='varying vec2 chart;\n'+shader.vertexShader.replace('#include <begin_vertex>',
    '#include <begin_vertex>\nchart=vec2(position.x,-position.z);');
@@ -49,7 +55,7 @@ export function floodplainMaterial(mesh,{data:{albedo,parcels},scenery}){
 
 // Intersect a shoreline ribbon with each change of grade so neither bank
 // bridges the slope break at the end of the runway.
-export function drawBanks(water,{banks}){
+export function drawBanks(water,{banks},fine=false){
  function clip(poly,s,k){
   const out=[];
   for(let i=0;i<poly.length;i++){
@@ -63,7 +69,15 @@ export function drawBanks(water,{banks}){
   const [a,b]=banks[i-1],[c,d]=banks[i];
   for(const [lo,hi] of [[-14000,0],[0,4600],[4600,7900],[7900,18000]]){
    const p=clip(clip([a,b,d,c],lo,1),hi,-1);
-   for(let j=2;j<p.length;j++)water.quad([p[0],p[j-1],p[j],p[j]],0x345558);
+   for(let j=2;j<p.length;j++){
+    if(!fine){water.quad([p[0],p[j-1],p[j],p[j]],0x345558);continue;}
+    // Bound curvature error without moving the contact shoreline.
+    const {vertices:v}=surfaceTriangles([p[0],p[j-1],p[j]].flatMap(([x,s])=>[x,0,s]),50);
+    for(let k=0;k<v.length;k+=9){
+     const point=i=>[v[k+i],v[k+i+2]];
+     water.quad([point(0),point(3),point(6),point(6)],0x345558);
+    }
+   }
   }
  }
 }

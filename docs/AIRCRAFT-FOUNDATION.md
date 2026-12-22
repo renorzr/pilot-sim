@@ -1,6 +1,6 @@
 # Aircraft foundation
 
-The shipped A319, A320 and [A380](A380.md) use the shared aircraft runtime. Adding
+The shipped A319, A320, [A321-211](A321-211.md) and [A380](A380.md) use the shared aircraft runtime. Adding
 another model requires its own calibrated definition, authored
 geometry and verified systems; the foundation does not make an A320 preset an
 accurate C919, 737 or widebody.

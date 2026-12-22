@@ -51,6 +51,7 @@ export const testFiles = [
   {"file":"game/tests/hongkong-flight.test.mjs","domain":"flight"},
   {"file":"game/tests/a330-cockpit-geometry.test.mjs","domain":"aircraft"},
   {"file":"game/tests/cx780.test.mjs","domain":"flight"},
+  {"file":"game/tests/a321-211.test.mjs","domain":"aircraft"},
   {"file":"game/tests/a330-342.test.mjs","domain":"aircraft"},
   {"file":"game/tests/a330-342-flight.test.mjs","domain":"flight"},
   {

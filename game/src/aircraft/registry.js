@@ -1,3 +1,4 @@
+import a321 from './definitions/a321-211.json' with {type:'json'};
 import a330342 from './definitions/a330-342.json' with {type:'json'};
 import a330 from './definitions/a330-203.json' with {type:'json'};
 import a319 from './definitions/a319.json' with {type:'json'};
@@ -18,6 +19,8 @@ export function validateAircraftDefinition(d){
  d.engines.forEach((e,i)=>{if(e.id!==i||!Number.isFinite(e.yawArmM)||!Number.isFinite(e.audioPan)||e.reverseAvailable!==undefined&&typeof e.reverseAvailable!=='boolean')throw new Error('Invalid aircraft engine '+i);positive(e.maxThrustN,'engine thrust');});
  const f=d.flaps,n=f?.labels?.length;
  if(!n||n<2||['limitsKt','angles','vappKt','managedSpeedKt'].some(k=>f[k]?.length!==n||f[k].some(v=>!Number.isFinite(v))))throw new Error('Invalid aircraft flap table');
+ const lift=d.aerodynamics?.liftZero;
+ if(lift!==undefined&&(!Array.isArray(lift)||lift.length!==n||!lift.every(Number.isFinite)))throw new Error('Invalid aircraft flap lift table');
  for(const i of [...f.allowedLandingConfigurations,...f.landingConfigurations,f.defaultLandingConfiguration])if(!Number.isInteger(i)||i<0||i>=n)throw new Error('Invalid aircraft landing configuration');
  if(!Object.values(AIRCRAFT_ADAPTERS.controls).includes(d.controls?.law)||!Object.values(AIRCRAFT_ADAPTERS.thrust).includes(d.thrust?.law)||!Object.values(AIRCRAFT_ADAPTERS.cockpit).includes(d.cockpit?.adapter))throw new Error('Unsupported aircraft system adapter');
  for(const k of ['pitchCommandRate','rollCommandRate','pitchTimeConstant','rollTimeConstant'])positive(d.controls[k],'control '+k);
@@ -52,7 +55,7 @@ export function createAircraftRegistry(definitions){
 }
 // Missing identities in old checkpoints/recordings always mean original A320
 // version 1, even if a future release changes the menu's default aircraft.
-export const aircraftRegistry=createAircraftRegistry([a320,a380,a319,a330,a330342]);
+export const aircraftRegistry=createAircraftRegistry([a320,a380,a319,a330,a330342,a321]);
 export const aircraftDefinition=subject=>aircraftRegistry.resolve(subject);
 export const DEFAULT_DEFINITION=aircraftDefinition();
 export const flapLabels=s=>aircraftDefinition(s).flaps.labels;

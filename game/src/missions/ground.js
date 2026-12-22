@@ -151,11 +151,12 @@ export function afterGroundPhysics(s,previous,dt,{checkpoint}){
  const moved=Math.hypot(s.x-previous.x,s.z-previous.z);g.distance+=moved;if(g.stage==='lineup')g.manualEntryDistance+=moved;
  const speed=s.airData.groundSpeed*KT;
  updateTaxiSpeed(s,dt);
- const noseX=s.x+Math.sin(s.yaw)*Math.max(...aircraftDefinition(s).geometry.cityEnvelope.longitudinalStations),side=Math.sign(departure.hold.x)||-1,protectedX=runwayOf(s).width/2+50,nearEntry=Math.abs(s.z-departure.hold.z)<300;
+ const geometry=aircraftDefinition(s).geometry,nose=geometry.noseStationM??Math.max(...geometry.cityEnvelope.longitudinalStations);
+ const noseX=s.x+Math.sin(s.yaw)*nose,side=Math.sign(departure.hold.x)||-1,protectedX=runwayOf(s).width/2+50,nearEntry=Math.abs(s.z-departure.hold.z)<300;
  if(!g.entryCleared&&side*noseX<protectedX+15&&side*noseX>=protectedX&&nearEntry&&speed>2&&s.time-g.lastHoldReminder>15){g.lastHoldReminder=s.time;repeatRadio(s,'ground-stop',{priority:2});}
  // A route can approach from the opposite side or pass around a threshold.
  // Protect the finite runway strip, rather than the entire holding-point side.
- const noseZ=s.z-Math.cos(s.yaw)*Math.max(...aircraftDefinition(s).geometry.cityEnvelope.longitudinalStations),insideStrip=Math.abs(noseX)<protectedX&&noseZ<50&&noseZ>-runwayOf(s).length-50;
+ const noseZ=s.z-Math.cos(s.yaw)*nose,insideStrip=Math.abs(noseX)<protectedX&&noseZ<50&&noseZ>-runwayOf(s).length-50;
  g.incursionSeconds=!g.entryCleared&&insideStrip&&nearEntry?g.incursionSeconds+dt:0;
  if(g.incursionSeconds>.1){repeatRadio(s,'ground-stop',{priority:2});groundFail(s,'未经许可进入跑道',`在 ${rw} 外等待点停稳，听到进入跑道许可后再继续。`);return;}
  const points=groundRoute(s),entry=points===ENTRY_POINTS,indexKey=entry?'entryIndex':'routeIndex';

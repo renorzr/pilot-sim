@@ -5,7 +5,9 @@ import * as THREE from '../game/node_modules/three/build/three.module.js';
 import {GLTFLoader} from '../game/node_modules/three/examples/jsm/loaders/GLTFLoader.js';
 import {aircraftRegistry} from '../game/src/aircraft/registry.js';
 const report=[];
-for(const d of aircraftRegistry.list()){
+const modelIndex=process.argv.indexOf('--model');
+const definitions=modelIndex<0?aircraftRegistry.list():[aircraftRegistry.resolve(process.argv[modelIndex+1]??'')];
+for(const d of definitions){
  // geometry-v1 models retain their separate GLB/tyre audit in a330-342.test.mjs.
  if(d.geometry.groundContact==='geometry-v1'&&!d.geometry.runwayContact){report.push({model:d.id,profile:'geometry-v1',audit:'game/tests/a330-342.test.mjs'});continue;}
  const path=new URL('../public/'+d.visual.assetVersions[1].path,import.meta.url),bytes=await readFile(path),scene=(await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'')).scene;
@@ -25,8 +27,16 @@ for(const d of aircraftRegistry.list()){
    let probe=Infinity;for(const p of probes)probe=Math.min(probe,(-p.x*sr+p.y*cr)*cp-p.z*sp);error=Math.max(error,Math.abs(probe-min));
   }
   generated[variant]=[...selected.values()].map((p,i)=>({id:(/engine|cowl|nacelle|fan|pylon/i.test(p.mesh)?'engine':Math.abs(p.x)>d.authoring.dimensionsM.span*.2?'wing':p.z>Math.max(...d.geometry.runwayContact.groups.flatMap(g=>g.axles.map(a=>a.z)))+3?'tail':'belly')+'-'+i,x:p.x,y:p.y,z:p.z}));
+  // Nacelles can mask the keel in a whole-aircraft support sweep. Keep
+  // local low points for runway edges and uneven terrain as well.
+  for(const z of d.authoring.bellyStationsM??[]){
+   const p=points.filter(p=>Math.abs(p.x)<.1&&Math.abs(p.z-z)<.25).sort((a,b)=>a.y-b.y||Math.abs(a.z-z)-Math.abs(b.z-z))[0];
+   if(!p)throw Error('Missing keel vertex near '+z);
+   generated[variant].push({id:'belly-keel-'+z,x:p.x,y:p.y,z:p.z});
+   error=Math.max(error,Math.min(...probes.map(q=>Math.hypot(q.x-p.x,q.y-p.y,q.z-p.z))));
+  }
   if(!process.argv.includes('--write')&&error>.01)throw Error(d.id+'/'+variant+' visible body/model support mismatch '+error+' m');
-  report.push({model:d.id,variant,vertices:points.length,probes:selected.size,maximumSupportErrorM:error});
+  report.push({model:d.id,variant,vertices:points.length,probes:generated[variant].length,maximumSupportErrorM:error});
  }
  if(process.argv.includes('--write')){
   const file=new URL('../game/src/aircraft/definitions/'+d.id+'.json',import.meta.url),definition=JSON.parse(await readFile(file));

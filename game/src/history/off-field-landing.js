@@ -1,3 +1,4 @@
+import {stepScrape} from '../sim/ground-scrape-heat.js';
 import {beginWaterContact} from '../sim/water-contact.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
 import {bodyPoint,bodyTransform,interpolatePose,normalJacobian} from '../sim/body-transform.js';
@@ -24,7 +25,7 @@ function projectedPose(s,h){
 
 function constraints(s,strip,end,spec,m,h,c){
  const rows=[],groups=[],t=bodyTransform(s),next=bodyTransform(end);
- function probe(id,a,b,j,group){
+ function probe(id,a,b,j,group,anchor){
   const hit=sweepStrip(strip,a,b);
   if(!hit)return;
   // A sliding fuselage cuts the loose ditch lip. Limit the reaction
@@ -40,7 +41,10 @@ function constraints(s,strip,end,spec,m,h,c){
   // at each probe while the impulse solver couples translation, pitch and roll.
   const yawSpeed=s.yawRate*(n.z*x-n.x*z);
   const normalSpeed=dot(s.velocity,n)+pitch*s.pitchRate+roll*s.rollRate+yawSpeed;
-  rows.push({gap:hit.gap,fraction:hit.fraction,n,id,group,pitch,roll,eff,normalSpeed,yawSpeed,impulse:0,
+  // Probe displacement includes yaw, pitch and roll at this contact.
+  const along=anchor?axes.map(k=>(b[k]-a[k])/h):null;
+  const slip=anchor?Math.hypot(...along.map((v,i)=>v-normalSpeed*n[axes[i]])):0;
+  rows.push({anchor,slip,gap:hit.gap,fraction:hit.fraction,n,id,group,pitch,roll,eff,normalSpeed,yawSpeed,impulse:0,
    point:{x:a.x+(b.x-a.x)*hit.fraction,y:a.y+(b.y-a.y)*hit.fraction,z:a.z+(b.z-a.z)*hit.fraction}});
  }
  if(s.gearPosition>.005){
@@ -56,7 +60,7 @@ function constraints(s,strip,end,spec,m,h,c){
  }
  for(const p of bodyProbes(s)){
   const a=bodyPoint(s,p,t),b=bodyPoint(end,p,next);
-  probe(p.id,a,b,normalJacobian(s,p));
+  probe(p.id,a,b,normalJacobian(s,p),null,p);
  }
  rows.sort((a,b)=>a.fraction-b.fraction);
  return {rows,groups};
@@ -151,7 +155,7 @@ export function integrateOffField(s,force,dt,layout){
    beginWaterContact(s,{...hit,time});
   }else finish(s,s.offField,hit.outcome==='water'?'excursion':hit.outcome,time,hit);
  }
- for(let i=0;i<count&&!s.result;i++){
+ for(let i=0;i<count&&!s.result&&!s.offField?.outcome;i++){
   const time=s.time-dt+i*h;
   for(const k of axes)s.velocity[k]+=force[k]*h/m;
   s.pitchRate+=(s.controls.pitchAcceleration||0)*h;
@@ -172,6 +176,7 @@ export function integrateOffField(s,force,dt,layout){
   const soil=ground?.material===strip.material?material:materials[ground?.material]??material;
   solve(s,rows,groups,spec,m,h,c,soil);
   const loaded=rows.filter(r=>r.impulse>m*G*h*.001);
+  if(layout.scrape)stepScrape(s,h,time+h,loaded,layout,m*G);
   const first=loaded[0],supported=c.supported||c.bodySupported;
   state.supported=supported;
   if(first){

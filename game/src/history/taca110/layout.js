@@ -9,7 +9,7 @@ for(let row=0;row<4;row++)for(let i=0;i<14;i++){
  obstacles.push({id:'bay-'+row+'-'+i,cx,cz,width:54+row*22,depth:105+i%4*20,
   angle:0,baseY:1,topY:7+(i*7+row)%11});
 }
-export const layout={levelId:'history-taca110',airportId:frame,id:frame,strip,obstacles,
+export const layout={levelId:'history-taca110',airportId:frame,id:frame,strip,obstacles,scrape:{grass:{moisture:.65}},
  sweepObstacles(a,b){
   // 22 m encloses all 737 probe arms at any attitude.
   const near=obstacles.filter(o=>Math.abs(o.cx-a.x)<o.width/2+22+Math.abs(b.x-a.x)&&

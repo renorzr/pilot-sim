@@ -1,3 +1,4 @@
+import {stepScrape,firePenalty} from '../../sim/ground-scrape-heat.js';
 import {stepEngines} from '../../sim/engines.js';
 import {airportOf} from '../../airports/registry.js';
 import {trimAlpha} from '../../sim/aerodynamics.js';
@@ -58,17 +59,20 @@ export function uralInput(s,input){
  return {...input,stick:{pitch:clamp((pitch-s.pitch)*21,-1,1),roll:s.airborne?clamp((bank-s.roll)*4,-1,1):0}};
 }
 export function settleUral(s,success,reason){
+ if(s.result?.scores)return;
  const u=s.ural178,f=s.offField,t=f?.touchdown;
  const scores={safety:success?Math.round(50-20*f.damage):0,
   site:f?.strip==='corn'?25:f?.strip==='land'?10:0,
   contact:t?Math.round(25*clamp(1-f.damage-Math.abs(t.roll)*2-Math.max(0,-t.normalSpeed-2)*.08,0,1)):0};
  u.stage=success?'complete':'impact';
- s.result={success,levelCleared:success,physicalSuccess:success,scores,score:scores.safety+scores.site+scores.contact,
+ const penalty=firePenalty(f);
+ s.result={penalty,success,levelCleared:success,physicalSuccess:success,scores,score:Math.max(0,scores.safety+scores.site+scores.contact-penalty),
   outcome:reason,alternate:u.alternate||!success||f?.strip!=='corn'||s.gearPosition>.1,
   title:success?'全员撤离':'迫降失败',detail:reason};
 }
 export function afterUral(s,checkpoint){
  const u=s.ural178,h=height(s),f=s.offField;
+ if(s.result?.scores||u.stopAt!=null)return;
  if(!u.strikeAt&&s.airborne&&h>=1){
   s.aerodynamics={inducedDrag:.064,cleanDrag:.033,liftMax:[1.45,2.12,2.22,2.33,2.5]};
   u.strikeZ=s.z;u.strikeAt=s.time;u.stage='strike';s.phase='climb';
@@ -98,9 +102,14 @@ export function afterUral(s,checkpoint){
  else if((!u.strikeAt&&(-s.z>=4600||Math.abs(s.x)>35))||(s.runwayContact?.touchdown&&u.strikeAt))settleUral(s,false,'runway');
  else if(-s.z>14000||Math.abs(s.x)>9000||s.time>300)settleUral(s,false,'outside');
 }
-export function evacuation(s){
+export function evacuation(s,dt){
  const u=s.ural178;
  if(!['stopped','evacuation'].includes(u.stage))return false;
+ stepScrape(s,dt,s.time);
+ if(u.evacuated<233&&s.offField.heat?.unsafe){
+  settleUral(s,false,'fire');
+  return true;
+ }
  const t=s.time-u.stopAt;
  if(t>=2&&u.stage==='stopped'){
   u.stage='evacuation';queueCx780(s,'evacuate');queueCx780(s,'leave-bags');

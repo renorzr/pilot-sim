@@ -66,6 +66,7 @@ function baseState(s){return{operationsSeed:s.operationsSeed??0,timeOfDay:s.time
 function signals(s){return{
  bus:s.systems?.power?.source,power:powerSignal(s),alternateGear:s.systems?.alternateGear,eventRevision:s.airline?.eventPlan?.revision,approach:s.weather?.approach,startedAt:s.weather?.approach?.startedAt,
  approaches:s.approachAttempts?.length,landings:s.landingAttempts?.length,penalty:s.taxiAssessment?.penalty,
+ heatEvents:s.offField?.heat?.events.length||0,stopped:s.offField?.outcome==='stopped',
  discontinuity:s.sichuan?.discontinuity||0,aircraftKey:aircraftIdentity(s.aircraft),engineCount:s.engines?.length??0,time:s.time,x:s.x,y:s.y,z:s.z,airportId:s.airportId,airborne:s.airborne,landed:s.landed,goAround:s.goAround,roll:s.roll,phase:s.phase,water:s.water?.phase,faults:s.mission?.events?.length||0,turn:s.airline?.navigation?.index,gates:s.gates?.length||0,impact:!!s.impact,radio:radioIdentity(s),emergency:s.radio?.emergency?.event,alerts:s.alerts?.revision,envelope:s.flightEnvelope?.revision,engineCauses:engineCauses(s),qf32Triggered:!!s.qf32?.triggered,uralStage:s.ural178?.stage,cx780Stage:s.cx780?.stage,callout:s.calloutSequence||0,issuedAt:s.atc?.issuedAt};}
 const radioIdentity=s=>[s.radio?.active?.id,s.radio?.active?.clip,s.radio?.active?.started,JSON.stringify(s.radio?.active?.audioSource||null),s.radio?.language,s.radio?.pilotVoice,s.radio?.copilotVoice,s.radio?.towerVoice,JSON.stringify(s.radio?.towerVoices||{})].join('|');
 const engineCauses=s=>(s.engines||[]).map(e=>e.damageCause||'').join('|');
@@ -193,6 +194,12 @@ export class FlightRecording{
   if(s.result)metadata('result',s.result);
   const events=[];
   if(p){
+   const heat=s.offField?.heat;
+   if(heat){
+    for(const event of heat.events.slice(p.heatEvents))events.push(event.type);
+    if(!p.stopped&&s.offField.outcome==='stopped')events.push('fireWatch');
+    if(s.result&&s.offField.outcome==='stopped')events.push(s.result.physicalSuccess?'evacuated':'evacuationFailed');
+   }
    if(p.bus==='GEN'&&s.systems?.power?.source==='BAT'&&!routeChanged)events.push('fault');
    if(s.water?.phase&&!p.water)events.push('water-contact');
    if(s.water?.phase==='evacuation'&&p.water!=='evacuation')events.push('afloat');

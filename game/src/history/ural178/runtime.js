@@ -1,3 +1,4 @@
+import {appendContact} from './contact-trail.js';
 import {stepEngines} from '../../sim/engines.js';
 import {airportOf} from '../../airports/registry.js';
 import {trimAlpha} from '../../sim/aerodynamics.js';
@@ -86,12 +87,8 @@ export function afterUral(s,checkpoint){
   u.stage='slide';s.phase='rollout';
   const prev=u.track.at(-1);
   if(airportOf(s).scenery.plain){
-   if(!prev||f.supported&&Math.hypot(prev.x-s.x,prev.z-s.z)>1.5){
-    u.track.push({x:s.x,z:s.z,time:s.time,yaw:s.yaw,speed:f.speed??s.speed,
-     hits:f.contacts,seed:u.seed+u.track.length*137,break:!!u.detached});
-    u.detached=false;
-   }
-   if(!f.supported)u.detached=true;
+   if(f.outcome==='stopped'&&f.contacts?.length)
+    appendContact(u,{x:s.x,z:s.z,time:s.time,yaw:s.yaw,speed:f.speed,hits:f.contacts});
   }else if(!prev||f.supported&&Math.hypot(prev.x-s.x,prev.z-s.z)>3)u.track.push({x:s.x,z:s.z});
   if(!u.shutdown){
    u.shutdown=true;s.throttle=0;

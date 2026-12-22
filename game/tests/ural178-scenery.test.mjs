@@ -79,7 +79,21 @@ for(const edition of [1,2,3])test('chart, mesh, field and contacts v'+edition,as
   const p=a.project(lon,lat);close(p.x,x);close(-p.z,s);
   close(surfaceHeight(x,-s,a)+a.elevationM,msl);
  }
- const scene=new T.Scene(),{terrain}=scenery.buildWorld({scene,airport:a});
+ const scene=new T.Scene(),{terrain,updateEvent}=scenery.buildWorld({scene,airport:a});
+ // Historical v1 only saved positions. V2 and original V3 saved
+ // timed hits under the coarser body/left/right identifiers.
+ const saved=Object.assign(createFlight(null,{levelId:'takeoff'}),frame,{ural178:{track:[]}});
+ const replay=new FlightRecording();replay.observe(saved);
+ const point={x:-732,z:-9500};
+ saved.ural178.track.push(edition===1?point:{...point,time:.015,yaw:0,speed:32,seed:178,hits:[{key:'body',...point}]});
+ saved.time=.05;replay.write(saved);
+ assert.equal(replay.sample(0,.01).ural178.track.length,0);
+ assert.equal(replay.sample(0,.02).ural178.track.length,edition===1?0:1);
+ assert.equal(replay.sample(0,.05).ural178.track.length,1);
+ updateEvent(replay.sample(0,.05));
+ assert.ok(scene.getObjectByName('flattened maize').count>0);
+ updateEvent(replay.sample(0,.01));
+ assert.equal(scene.getObjectByName('flattened maize').count,0);
  scene.updateMatrixWorld(true);
  const ray=(mesh,x,s)=>new T.Raycaster(new T.Vector3(x,100,-s),new T.Vector3(0,-1,0)).intersectObject(mesh,false)[0]?.point.y;
  for(const s of [0,1200,2300,4599,4600]){

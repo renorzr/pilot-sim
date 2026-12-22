@@ -200,3 +200,14 @@ test('lateral slope and bank change normal speed, drift and damage',()=>{
  const cross=run(fixture(tilted,{side:4,roll:.06}),tilted,[],undefined,ural178);
  assert.notEqual(cross.offField.touchdown.normalSpeed,s.offField.touchdown.normalSpeed);
 });
+
+test('wheel loads retain gear identity in a field with contact recording enabled',async()=>{
+ const {recordContact}=await import('../src/history/ural178/contact-trail.js');
+ const s=fixture(farm,{gear:true});
+ const groups=new Set();
+ run(s,farm,[],null,{...ural178,recordContact(...args){
+  recordContact(...args);
+  for(const hit of s.offField.contacts)groups.add(hit.key);
+ }});
+ assert.ok([...groups].filter(key=>key.startsWith('wheel:')).length>=3);
+});

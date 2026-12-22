@@ -1,3 +1,4 @@
+import {recordContact} from './contact-trail.js';
 import {interval} from '../off-field-surface.js';
 
 // Preserve chart heights at both ditch lips and road shoulders, even on
@@ -59,6 +60,6 @@ export function landingLayout(data,scenery,record){
    const scale=.012/Math.hypot(n.x,n.z);
    return {x:n.x*scale,y:Math.sqrt(1-.012**2),z:n.z*scale};
   },coefficients:{rolling:.095,brake:.23,grip:.3,slide:.92,wear:.00035},id:'plain',material:'farmland',ceiling,...(scenery.region?{ceilingAt}:{}),sample,sweep,interval:(a,b)=>interval(bounds,a,b)},
-  ...(plain?{riverCrossing:plain.crossing,recordContact:true}:{}),
+  ...(plain?{riverCrossing:plain.crossing,recordContact}:{}),
   river:(x,z)=>surfaceAt(x,z)==='water'&&!(x>=l&&x<=r&&-z>=start&&-z<=end)};
 }

@@ -24,7 +24,7 @@ function projectedPose(s,h){
 
 function constraints(s,strip,end,spec,m,h,c){
  const rows=[],groups=[],t=bodyTransform(s),next=bodyTransform(end);
- function probe(id,a,b,j,group){
+ function probe(id,a,b,j,group,localX){
   const hit=sweepStrip(strip,a,b);
   if(!hit)return;
   // A sliding fuselage cuts the loose ditch lip. Limit the reaction
@@ -40,7 +40,7 @@ function constraints(s,strip,end,spec,m,h,c){
   // at each probe while the impulse solver couples translation, pitch and roll.
   const yawSpeed=s.yawRate*(n.z*x-n.x*z);
   const normalSpeed=dot(s.velocity,n)+pitch*s.pitchRate+roll*s.rollRate+yawSpeed;
-  rows.push({gap:hit.gap,fraction:hit.fraction,n,id,group,pitch,roll,eff,normalSpeed,yawSpeed,impulse:0,
+  rows.push({gap:hit.gap,fraction:hit.fraction,n,id,group,localX,pitch,roll,eff,normalSpeed,yawSpeed,impulse:0,
    point:{x:a.x+(b.x-a.x)*hit.fraction,y:a.y+(b.y-a.y)*hit.fraction,z:a.z+(b.z-a.z)*hit.fraction}});
  }
  if(s.gearPosition>.005){
@@ -56,7 +56,7 @@ function constraints(s,strip,end,spec,m,h,c){
  }
  for(const p of bodyProbes(s)){
   const a=bodyPoint(s,p,t),b=bodyPoint(end,p,next);
-  probe(p.id,a,b,normalJacobian(s,p));
+  probe(p.id,a,b,normalJacobian(s,p),null,p.x);
  }
  rows.sort((a,b)=>a.fraction-b.fraction);
  return {rows,groups};
@@ -176,18 +176,11 @@ export function integrateOffField(s,force,dt,layout){
   const loaded=rows.filter(r=>r.impulse>m*G*h*.001);
   const first=loaded[0],supported=c.supported||c.bodySupported;
   state.supported=supported;
+  // A probe may unload and touch again within a single dynamics tick.
+  if(layout.recordContact&&(first||state.contacts?.length))
+   layout.recordContact(s,loaded,time,h,incoming);
   if(first){
    const {id,point,normalSpeed,fraction,n}=first;
-   if(layout.recordContact){
-    // The first loaded probe need not be the only scraping part.
-    // Keep the strongest load on each nacelle and on the body.
-    const contacts={};
-    for(const row of loaded){
-     const key=row.id.startsWith('engine-')?(row.point.x<s.x?'left':'right'):'body';
-     if(!contacts[key]||contacts[key].impulse<row.impulse)contacts[key]=row;
-    }
-    state.contacts=Object.entries(contacts).map(([key,{point:{x,z}}])=>({key,x,z}));
-   }
    state.part=id;state.normalSpeed=normalSpeed;
    state.touchdown??={time:time+h*fraction,part:id,point,normal:n,normalSpeed,speed:incoming,pitch:s.pitch,roll:s.roll};
    if(layout.zone){

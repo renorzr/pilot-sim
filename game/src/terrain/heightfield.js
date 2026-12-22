@@ -1,3 +1,4 @@
+import {height as leveeHeight,waterAt as canal} from '../history/taca110/surface.js';
 import {terrainGeo,navigationAnchor} from './global-terrain.js';
 import {regionTerrain,regionalWeight,geographicSurface,arrivalGrid} from './region-terrain.js';
 import {geoDistance} from '../missions/route-geography.js';
@@ -142,7 +143,6 @@ export function outerSurface(x,z,airport){
  if(Math.abs(q.x)<=t.width/2&&Math.abs(q.z)<=t.depth/2)return null;
  return region.grid.extended(q.x,q.z);
 }
-import {height as leveeHeight,waterAt as canal} from '../history/taca110/layout.js';
 export function waterAt(x,z,airport,height){
  if(airportOf(airport).offField)return canal(x);
  if(navigationAnchor(airport))return flightSurface(terrainGeo(airport,x,z),airport).water;

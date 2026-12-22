@@ -57,3 +57,42 @@ Use `prepareUral178Scene()` from the history module, retain the returned
 frame for recording and pass it on retry. Resolve recordings with
 `prepareRecording` before sampling. The future playable mission can use
 `ural178Scene` as its scene descriptor. No ordinary stand or taxi graph.
+
+## UUBW 2019 v2
+
+Contains modified Copernicus Sentinel data 2019. The
+[20 August TCI](https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/37/U/DB/2019/8/S2B_37UDB_20190820_1_L2A/TCI.tif)
+is Sentinel-2B L2A, 37UDB, 10 m, from the [Element 84 COG archive](https://registry.opendata.aws/sentinel-2-l2a-cogs/).
+[Copernicus terms](https://dataspace.copernicus.eu/terms-and-conditions)
+allow modification and redistribution with credit. This view is five days
+after the flight. Local clouds and cast shadows were softened with nearby
+samples. Field boundaries, road bends, river banks, pavement and vegetation
+were read visually against a 500 m grid in the runway frame. Narrow paths,
+row directions, villages, structures and heights are approximations, with
+possible tens to hundreds of metres of error. The report controls above
+take priority. Its chart and photos remain reference only.
+
+The v2 albedo covers x = -7000..7000 and station = -3000..15000 m.
+For station s and right offset x use EPSG:32637 metres
+
+    E = 444990.373 + 0.73968880 s - 0.67250186 x
+    N = 6157893.012 - 0.67250186 s - 0.73968880 x
+
+This two-point fit gives zero threshold residual by construction. Compared
+with independently projecting the two site coordinates as WGS84, residuals
+are 6.2 m at impact and 6.8 m at rest, before pixel and datum uncertainty.
+These are transform consistency checks, not survey accuracy. Samples use
+the containing TCI pixel. After colour balancing and a 0.62 pixel blur,
+floodplain-v2.bin stores 256 RGB triples followed by 1400 × 1800 byte
+indices with increasing station. The layout pins the raster by length and
+SHA-256. The v2 manifest in turn pins the layout. No online tile access.
+
+Field sections are [x, near, far] with linear interpolation. The old four
+corners above apply only to v1. In v2 the maize starts at 8560 m near
+x = -500, but at 8700 m near x = -800. The transverse channel and road
+crossing retain the estimated stations on the approach. Their ends taper.
+The river uses centre samples with perpendicular half widths. Sun direction
+approximates an easterly August morning. Stalk compression is a visual
+envelope around the body and nacelles. Soil marks use loaded contact
+samples. Replaying the guided controls can produce a different first
+contact part, slide distance and heading from the investigation.

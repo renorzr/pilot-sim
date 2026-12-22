@@ -50,7 +50,7 @@ export function createEnvironmentRenderer({scene,camera,renderer,airport,loader,
   const clear=new THREE.Color('#a4c6e0'),cloud=new THREE.Color('#a4afb6'),night=new THREE.Color('#030813');
   scene.background=clear;
   scene.fog=new THREE.FogExp2('#bccfda',airport.mountainous?.000008:.000047);
-  const sun=new THREE.DirectionalLight('#fff0d7',lighting.sun);
+  const sun=new THREE.DirectionalLight(lighting.dawn?'#ffdaab':'#fff0d7',lighting.sun);
   sun.position.set(-2000,4000,1500);
   const ambient=new THREE.HemisphereLight('#d5e9ff','#77745b',lighting.ambient);
   scene.add(sun,ambient);
@@ -94,6 +94,11 @@ export function createEnvironmentRenderer({scene,camera,renderer,airport,loader,
     scene.background=oceanSky?night:cloudy?cloud:sky||clear;
     scene.fog.color.set(oceanSky?'#080f1e':cloudy?'#a4afb6':'#bccfda');
     scene.fog.density=range?.density??1.978/Math.max(150,visibility);
+    if(lighting.dawn){
+      scene.fog.color.set('#e0d6c5');
+      scene.fog.density=Math.max(scene.fog.density,.000165);
+      scene.backgroundIntensity=.76;
+    }
     sun.intensity=lighting.sun*(1-.78*overcast);
     ambient.intensity=lighting.ambient*(1-.35*overcast);
     scene.environmentIntensity=lighting.environment*(1-.7*overcast);

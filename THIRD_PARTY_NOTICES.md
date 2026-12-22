@@ -319,3 +319,9 @@ SRTM15+](https://doi.org/10.1029/2019EA000658).
 Land and lakes derive from [Natural Earth 1:10m physical vectors](https://www.naturalearthdata.com/downloads/10m-physical-vectors/)
 (public domain). The game rasterizes the masks, estimates lake levels,
 clips bathymetry and repacks the data. See [asset notes](ASSETS.md#global-flight-terrain).
+
+### Zhukovsky and the Moskva floodplain, historical U6 178
+
+Contains modified Copernicus Sentinel data 2019 (20 August, Sentinel-2B
+L2A 37UDB via Element 84). See [source and processing notes](ops/assets/airports/zhukovsky/README.md)
+and the [Copernicus terms](https://dataspace.copernicus.eu/terms-and-conditions).

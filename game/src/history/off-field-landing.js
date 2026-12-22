@@ -112,6 +112,8 @@ function hazard(s,end,layout,contact){
  if(contact){
   const span=interval(strip,s,end),exit=span?.exit??0;
   if(layout.river?.(s.x,s.z))return {fraction:0,outcome:"excursion",hazard:"river"};
+  const bank=layout.riverCrossing?.(s,end);
+  if(bank<=1&&(!hit||bank<hit.fraction))hit={fraction:bank,outcome:'excursion',hazard:'river'};
   for(const zone of layout.hazards??[]){
    const crossing=interval(zone,s,end);
    if(crossing&&(!hit||crossing.enter<hit.fraction))
@@ -184,6 +186,16 @@ export function integrateOffField(s,force,dt,layout){
   state.supported=supported;
   if(first){
    const {id,point,normalSpeed,fraction,n}=first;
+   if(layout.recordContact){
+    // The first loaded probe need not be the only scraping part.
+    // Keep the strongest load on each nacelle and on the body.
+    const contacts={};
+    for(const row of loaded){
+     const key=row.id.startsWith('engine-')?(row.point.x<s.x?'left':'right'):'body';
+     if(!contacts[key]||contacts[key].impulse<row.impulse)contacts[key]=row;
+    }
+    state.contacts=Object.entries(contacts).map(([key,{point:{x,z}}])=>({key,x,z}));
+   }
    state.part=id;state.normalSpeed=normalSpeed;
    state.touchdown??={time:time+h*fraction,part:id,point,normal:n,normalSpeed,speed:incoming,pitch:s.pitch,roll:s.roll};
    if(layout.zone){

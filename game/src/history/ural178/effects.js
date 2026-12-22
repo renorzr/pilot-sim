@@ -57,7 +57,7 @@ export function eventEffects(scene,airport,trail){
  scene.add(birds);
  return (s,camera)=>{
   const u=s.ural178;
-  trail(u?.track,camera);
+  trail(u?.track,camera,s.time,s);
   evacuate(s);
   birds.visible=!!u&&!s.landed&&s.speed>74&&(!u.strikeAt||s.time-u.strikeAt<2);
   if(!birds.visible)return;
@@ -94,8 +94,12 @@ function evacuationScene(scene,{scenery}){
    const {side,z}=exits[i%4],age=s.time-u.stopAt-2-(i+1)*14/233;
    const lane=(i>>2)%5,travel=Math.min(1,age/.85);
    const x=side*(2+5*travel+(lane-2)*.52*travel);
-   const y=2.5*(1-travel)+.76;
+   let y=2.5*(1-travel)+.76;
    const along=z+Math.max(0,age-.85)*1.7+Math.sin(i)*.35;
+   if(scenery.plain){
+    const c=Math.cos(s.yaw),d=Math.sin(s.yaw);
+    y+=(scenery.heightAt(s.x+c*x-d*along,s.z+d*x+c*along)-group.position.y)*travel;
+   }
    bodies.setMatrixAt(i,m.makeTranslation(x,y,along));
    heads.setMatrixAt(i,m.makeTranslation(x,y+.76,along));
   }

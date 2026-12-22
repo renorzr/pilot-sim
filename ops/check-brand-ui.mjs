@@ -60,9 +60,9 @@ async function menu(){
    const logo=en?'.airline-brand img':'.airline-brand';
    await mark(logo);
    if(en)await checkEnglishUI(b,'route planner');
-   assert.equal(await b.evaluate(read(logo)+'.alt'),en?'Cloudline Air':'云际航空 CLOUDLINE AIR');
+   assert.equal(await b.evaluate(read(logo)+'.alt'),en?'CLOUDLINE AIR':'云际航空 CLOUDLINE AIR');
    assert(!await b.evaluate('!!document.querySelector(".levels-header .game-icon")'));
-   assert.equal(await b.evaluate(read('[data-airline-livery] option:checked')+'.textContent'),en?'Cloudline Air':'云际航空 CLOUDLINE AIR');
+   assert.equal(await b.evaluate(read('[data-airline-livery] option:checked')+'.textContent'),en?'CLOUDLINE AIR':'云际航空 CLOUDLINE AIR');
    for(const sel of ['.map-zoom','[data-practice-runway]','.swap-airports','[data-route-runway]','[data-airline-aircraft]','.enter-flight'])await target(sel);
    assert(await b.evaluate('document.querySelector(".level-select").scrollWidth<=document.querySelector(".level-select").clientWidth+1'));
    log(width,height,en?'en':'zh','menu and planner');
@@ -78,8 +78,11 @@ async function menu(){
   for(let n=0;n<models.indexOf(id);n++)await tap('ArrowDown');
   await b.waitFor(read(model)+'.value==='+JSON.stringify(id));
   await checkEnglishUI(b,id+' liveries');
-  const name=await b.evaluate(read('[data-airline-livery] option[value^=yunji]')+'.textContent');
-  assert.match(name,/^Cloudline Air(?: · A330-342)?$/);
+  const historical={'a321-211':['ural-vq-boz-2019','Ural Airlines VQ-BOZ · 2019'],'737-300':['taca-n75356','TACA N75356 · 1988']}[id];
+  const option=historical?'option:checked':'option[value^=yunji]';
+  const paint=read('[data-airline-livery] '+option);
+  if(historical)assert.deepEqual(await b.evaluate('['+paint+'.value,'+paint+'.textContent]'),historical);
+  else assert.match(await b.evaluate(paint+'.textContent'),/^CLOUDLINE AIR(?: · A330-342)?$/);
  }
  await click('.swap-airports');
  await click('.enter-flight');

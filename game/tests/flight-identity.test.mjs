@@ -38,7 +38,7 @@ test('fixed allocations cover 55 regional pairs independently of display order',
 
 const flight=model=>createFlight(null,{levelId:'pkx-sha',randomEvents:false,aircraft:{model},pilotVoice:'xiaoxiao',towerVoice:'g'});
 test('first contacts, frequency changes, same tower go-around, alternate and replay',()=>{
- for(const id of ['a319','a320','a321','737-300'])assert.equal(wakeFor(id),null);
+ for(const id of ['a319','a320','a321','a321-211','737-300'])assert.equal(wakeFor(id),null);
  const s=flight('a330-342'),r=s.radio;
  updateRadio(s);
  assert.match(r.active.text,/云际一一零一重型/);

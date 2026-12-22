@@ -26,12 +26,15 @@ test('all airport practices and flights select only a supported registered aircr
   for(const {model} of AIRLINE_AIRCRAFT){
    if(model===level.aircraftModel)continue;
    const create=()=>createFlight(null,{randomEvents:false,levelId:level.id,aircraft:{model}});
-   // CX780 pins the historical aircraft even when the caller supplies a preference.
+   // These missions pin the historical aircraft even with a saved preference.
    if(level.id==='history-cx780'){
     const {aircraft}=create();
     assert.equal(aircraftIdentity(aircraft),aircraftIdentity(CX780_APPEARANCE));
     assert.equal(aircraft.model,'a330-342');
     assert.equal(aircraft.livery,'cathay-bhll-2010');
+   }else if(level.id==='history-taca110'){
+    const {aircraft}=create();
+    assert.equal(aircraftIdentity(aircraft),'737-300:1:1:classic:taca-n75356:1:737-300-uv1');
    }else assert.throws(create);
   }
  }

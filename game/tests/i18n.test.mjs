@@ -51,11 +51,12 @@ test('game, cockpit and airline names are independent of saved paint identities'
  assert.equal(t('越过云际。BEYOND THE CLOUDS.','en'),'BEYOND THE CLOUDS.');
  assert.equal(t('云际 / FLIGHT EXPERIENCE','en'),'Cloudline / FLIGHT EXPERIENCE');
  assert.equal(t('云际航空 CLOUDLINE AIR','zh'),'云际航空 CLOUDLINE AIR');
- assert.equal(t('云际航空 CLOUDLINE AIR','en'),'Cloudline Air');
+ assert.equal(t('云际航空 CLOUDLINE AIR','en'),'CLOUDLINE AIR');
  for(const d of aircraftRegistry.list()){
   const heading=t(d.cockpit.title,'en');
   checkEnglish(heading,d.id);
-  assert.ok(heading.startsWith(d.id==='a330-203'?'AIR FRANCE':'Cloudline'),d.id);
+  if(d.id==='737-300')assert.equal(heading,'737-300 / N75356');
+  else assert.ok(heading.startsWith(d.id==='a330-203'?'AIR FRANCE':'Cloudline'),d.id);
   for(const paint of aircraftLiveries(d.id)){
    checkEnglish(t(paint.name,'en'),paint.id);
    if(!paint.id.startsWith('yunji'))continue;

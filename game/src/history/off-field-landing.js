@@ -44,7 +44,7 @@ function constraints(s,strip,end,spec,m,h,c){
   // Probe displacement includes yaw, pitch and roll at this contact.
   const along=anchor?axes.map(k=>(b[k]-a[k])/h):null;
   const slip=anchor?Math.hypot(...along.map((v,i)=>v-normalSpeed*n[axes[i]])):0;
-  rows.push({anchor,slip,gap:hit.gap,fraction:hit.fraction,n,id,group,pitch,roll,eff,normalSpeed,yawSpeed,impulse:0,
+  rows.push({anchor,slip,localX:anchor?.x,gap:hit.gap,fraction:hit.fraction,n,id,group,pitch,roll,eff,normalSpeed,yawSpeed,impulse:0,
    point:{x:a.x+(b.x-a.x)*hit.fraction,y:a.y+(b.y-a.y)*hit.fraction,z:a.z+(b.z-a.z)*hit.fraction}});
  }
  if(s.gearPosition>.005){
@@ -189,18 +189,11 @@ export function integrateOffField(s,force,dt,layout){
    break;
   }
   state.supported=supported;
+  // A probe may unload and touch again within a single dynamics tick.
+  if(layout.recordContact&&(first||state.contacts?.length))
+   layout.recordContact(s,loaded,time,h,incoming);
   if(first){
    const {id,point,normalSpeed,fraction,n}=first;
-   if(layout.recordContact){
-    // The first loaded probe need not be the only scraping part.
-    // Keep the strongest load on each nacelle and on the body.
-    const contacts={};
-    for(const row of loaded){
-     const key=row.id.startsWith('engine-')?(row.point.x<s.x?'left':'right'):'body';
-     if(!contacts[key]||contacts[key].impulse<row.impulse)contacts[key]=row;
-    }
-    state.contacts=Object.entries(contacts).map(([key,{point:{x,z}}])=>({key,x,z}));
-   }
    state.part=id;state.normalSpeed=normalSpeed;
    state.touchdown??={time:time+h*fraction,part:id,point,normal:n,normalSpeed,speed:incoming,pitch:s.pitch,roll:s.roll};
    if(layout.zone){

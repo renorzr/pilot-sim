@@ -244,26 +244,26 @@ function corn(scene,{data:{field:f},scenery:{heightAt}}){
  };
 }
 // Folds and silhouettes follow the same piecewise linear field as the
-// sampler. Keep the whole canopy resident. Row geometry extends beyond
-// the shader fade, even when turning across a cell boundary.
-function maize(scene,airport){
+// sampler. Keep the whole canopy resident.
+function maize(scene,airport,terrain){
  const {data:{field:f},scenery:{heightAt}}=airport;
  const [l,r]=f.bounds,[west,east]=f.ditchEnds;
  const h=f.cropHeight,half=f.ditchWidth/2;
- const rows=batch(scene,'maize rows',heightAt,0,{diffuse:true,map:foliage(),alphaTest:.43});
  const rim=batch(scene,'maize edges',heightAt,0,{diffuse:true,map:foliage(),alphaTest:.43});
  const canopy=batch(scene,'maize canopy',heightAt,0,{diffuse:true,map:grain()});
  function curtain(mesh,x,s,u,v){
   const t=Math.hypot(u-x,v-s)/6;
   mesh.quad([[x,s,0,0,0],[u,v,0,t,0],[u,v,h,t,1],[x,s,h,0,1]],0x91a549);
  }
- const index=[];
- for(let x=l;x<r;x+=f.rowSpacing){
-  const u=x+f.rowSpacing,[a,b]=section(f.sections,x),[c,d]=section(f.sections,u);
+ // Row phase lives in the material, so the distant sheet only needs
+ // chart breaklines and enough subdivisions for Earth curvature.
+ const cuts=[...new Set([...f.sections.map(([x])=>x),west,east,west+10,east-10])].sort((a,b)=>a-b);
+ for(let x=l,u;x<r;x=u){
+  u=Math.min(x+12,cuts.find(edge=>edge>x));
+  const [a,b]=section(f.sections,x),[c,d]=section(f.sections,u);
   const near=f.ditchStation-half-2,far=f.ditchStation+half;
   const spans=x>=west&&x<east?[[a,near,c,near],[far,b,far,d]]:[[a,b,c,d]];
   for(const [s,v,t,w] of spans){
-   curtain(rows,x,s,x,v);
    curtain(rim,x,s,u,t);curtain(rim,u,w,x,v);
    const y=X=>h-.48+.12*Math.sin(X*71);
    const n=Math.max(1,Math.ceil((v-s)/100));
@@ -273,18 +273,8 @@ function maize(scene,airport){
     canopy.quad([p,q,o,m],0x889848,9);
    }
   }
-  index.push((index.at(-1)??0)+6*spans.length);
  }
- const top=canopy.finish(),detail=rows.finish(),margin=rim.finish();
- const trail=harvest(scene,[top,detail,margin],airport);
- return (track,camera,time,state)=>{
-  trail(track,camera,time,state);
-  if(!camera)return;
-  const x=Math.floor((camera.position.x-l)/f.rowSpacing);
-  const first=index[Math.min(index.length-1,x-56)]??0;
-  const last=index[Math.min(index.length-1,x+56)]??0;
-  detail.geometry.setDrawRange(first,last-first);
- };
+ return harvest(scene,[canopy.finish(),rim.finish()],airport,terrain);
 }
 function structures(scene,{solids,plain,region}){
  const boxes=[],crowns=[],roofs=[];
@@ -366,7 +356,7 @@ function structures(scene,{solids,plain,region}){
 }
 export function buildWorld({scene,airport,asphalt}){
  const terrain=land(scene,airport),runwayMat=airport.scenery.region?airfield(scene,airport,asphalt):runway(scene,airport);
- const effects=eventEffects(scene,airport,airport.scenery.plain?maize(scene,airport):corn(scene,airport));
+ const effects=eventEffects(scene,airport,airport.scenery.plain?maize(scene,airport,terrain):corn(scene,airport));
  structures(scene,airport.scenery);
  // The fixed sunlight covers the terminal only. Reuse the static shadow
  // map between camera cells unless the visible aircraft enters its volume.

@@ -49,6 +49,10 @@ test('RWY 12 through strike, belly slide, evacuation and recorded outcome',()=>{
  }
  assert.equal(s.offField.heat.peak,0);assert.ok(s.offField.heat.zones.left.wear>0);
  assert.equal(s.result?.outcome,'evacuated',u.stage);
+ assert.equal(u.track[0].time,s.offField.touchdown.time);
+ assert.equal(u.track.at(-1).time,u.stopAt);
+ assert.ok(u.track.some(p=>p.break));
+ assert.ok(u.track.some(p=>p.hits.some(h=>h.key==="right")));
  assert.ok(u.track.every(p=>Number.isFinite(p.speed)&&Number.isFinite(p.time)&&p.hits.length));
  const airport=airportOf(frame),scene=new T.Scene(),world=airport.scenery.buildWorld({scene,airport});
  const draw=time=>{
@@ -258,4 +262,64 @@ test('one U6 substep with main wheels on opposite sides of the west bank chooses
    assert.ok(landing.river(p.x,p.z));
   }
  }
+});
+
+test('loaded parts leave independent soil tracks across tile reload, seek and retry',()=>{
+ const airport=airportOf(frame),scene=new T.Scene(),camera=new T.PerspectiveCamera();
+ const world=airport.scenery.buildWorld({scene,airport}),s=createFlight(null,frame);
+ const {recordContact}=airport.scenery.landing,rec=new FlightRecording();
+ rec.observe(s);
+ const {track}=s.ural178;
+ s.offField={};
+ const row=(id,x,z,localX,gear)=>({id,point:{x,z},fraction:0,impulse:2,localX,group:gear?{g:{id:gear}}:null});
+ const body=z=>row('belly-5',-720,z);
+ const left=z=>row('engine-50',-714,z,-5);
+ const wheel=z=>row('MainGear_L-0',-726,z,0,'MainGear_L');
+ function step(t,z,rows){
+  Object.assign(s,{x:-720,z,yaw:Math.PI,time:t});
+  recordContact(s,rows,t,.003,10);
+ }
+ step(.01,-9200,[body(-9200),left(-9200)]);
+ step(.012,-9200.1,[body(-9200.1)]);
+ step(.015,-9200.2,[body(-9200.2),wheel(-9200.2)]);
+ step(.02,-9210,[body(-9210),wheel(-9210),left(-9210)]);
+ step(.03,-9211,[]);
+ assert.equal(s.offField.contacts.length,0);
+ step(.04,-9225,[body(-9225)]);
+ assert.equal(track.at(-1).break,true);
+ assert.equal(track[0].hits[1].key,'left');
+ assert.equal(track[2].hits[1].key,'wheel:MainGear_L');
+ s.time=.05;rec.write(s);
+ assert.equal(rec.sample(0,.014).ural178.track.length,2);
+ assert.equal(rec.sample(0,.009).ural178.track.length,0);
+ const draw=(state,h=5)=>{
+  camera.position.set(-720,airport.scenery.heightAt(-720,-9200)+h,-9200);
+  world.updateEvent(state,camera);
+ };
+ draw(rec.sample(0,.05));
+ const shader={uniforms:{},vertexShader:'',fragmentShader:''};
+ scene.getObjectByName('maize canopy').material.onBeforeCompile(shader);
+ const map=shader.uniforms.trail.value;
+ const [l,r,a]=airport.data.field.bounds;
+ const mud=(x,z)=>map.image.data[4*((-z-a)*(r-l)+x-l)+1];
+ assert.ok(mud(-714,-9200)>0);
+ assert.equal(mud(-714,-9205),0); // engine unloaded while body remained supported
+ assert.equal(mud(-720,-9217),0); // whole aircraft airborne
+ for(let j=9201;j<9210;j++){
+  assert.ok(mud(-720,-j)>0);
+  assert.ok(mud(-726,-j)>0);
+ }
+ const tiles=()=>scene.getObjectsByProperty('name','standing maize').filter(m=>m.visible&&m.count);
+ const roots=()=>tiles().map(m=>m.instanceMatrix.array[12]).sort();
+ const initial=roots();
+ assert.ok(initial.length>0);
+ assert.equal(new Set(tiles().map(m=>m.geometry)).size,2);
+ draw(s,350);assert.equal(tiles().length,0);assert.ok(mud(-720,-9225)>0);
+ draw(rec.sample(0,.014));assert.equal(mud(-720,-9225),0);
+ assert.deepEqual(roots(),initial);
+ draw(rec.sample(0,.05));assert.ok(mud(-720,-9225)>0);
+ const retry=restoreCheckpoint(s);rec.retry(retry);draw(retry);
+ assert.equal(mud(-720,-9200),0);
+ assert.equal(mud(-726,-9204),0);
+ scene.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose();});
 });

@@ -127,7 +127,7 @@ export class FlightRecording{
     gust:s.weather.gust,warning:s.warning});
   }
   if(s.ural178){
-   const {track,...state}=s.ural178;
+   const {track,pendingContact,...state}=s.ural178;
    seg.trail??=[];
    while(seg.trail.length<track.length)seg.trail.push({...track[seg.trail.length]});
    chunk.ural??=[];
@@ -296,7 +296,12 @@ export class FlightRecording{
   if(seg.trail){
    const {count,river,...state}=seg.chunks[Math.floor(a/CHUNK)].ural[a%CHUNK];
    if(river)s.water=structuredClone(river);
-   s.ural178={...state,track:structuredClone(seg.trail.slice(0,count))};
+   // Probe transitions can lie between recorder ticks. Untimed legacy
+   // samples retain their original frame count.
+   let end=count;
+   while(end<seg.trail.length&&seg.trail[end].time<=s.time)end++;
+   while(end>0&&seg.trail[end-1].time>s.time)end--;
+   s.ural178={...state,track:structuredClone(seg.trail.slice(0,end))};
    if(seg.offFieldResult?.time<=time)s.result=structuredClone(seg.offFieldResult.result);
   }
   if(seg.offFieldVersion===1){

@@ -1,3 +1,4 @@
+import {createHistoricalRescue,advanceHistoricalPresentation} from '../src/history/presentation.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -58,14 +59,25 @@ test('RWY 12 through strike, belly slide, evacuation and recorded outcome',()=>{
  };
  const t=s.offField.touchdown.time+2,first=draw(t);
  assert.ok(first.every(([n])=>n>0));assert.deepEqual(draw(t),first);
- const stopped=draw(u.stopAt+1),walking=draw(u.stopAt+5);
- assert.equal(walking[2][0],0);
- assert.ok(walking[0][0]>stopped[0][0]);
+ const stopped=draw(u.stopAt);
+ const pRescue=createHistoricalRescue(s);
+ assert.equal(s.time,u.stopAt);
+ assert.equal(pRescue.visual.x,s.x);assert.equal(pRescue.visual.yaw,s.yaw);
+ for(let i=0;i<40;i++){
+  advanceHistoricalPresentation(pRescue,.5);
+  world.updateEvent(pRescue.visual);
+  assert.equal(scene.getObjectByName('flattened maize').count,stopped[0][0]);
+  assert.equal(scene.getObjectByName('belly furrows').count,stopped[1][0]);
+ }
+ assert.equal(scene.getObjectByName('earth spray').count,0);
+ const result=s.result;
+ advanceFlight(s,{},.01);rec.observe(s);
+ assert.ok(result===s.result);assert.equal(s.time,u.stopAt);
  assert.deepEqual(draw(u.stopAt+1),stopped);
  assert.ok(draw(t-3).every(([n])=>n===0));
  assert.deepEqual(draw(t),first);
  scene.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose();});
- assert.equal(u.evacuated,233);assert.equal(s.result.alternate,false);
+ assert.equal(u.evacuated,undefined);assert.equal(s.result.alternate,false);
  assert.equal(s.offField.strip,'corn');assert.equal(s.gearPosition,0);
  assert.ok(s.offField.speed<.25&&u.track.length>80);
  assert.equal(checkpoints.size,3);
@@ -74,15 +86,19 @@ test('RWY 12 through strike, belly slide, evacuation and recorded outcome',()=>{
  assert.equal(strike.radio.pending[0].event,'bird');
  assert.equal(rec.events.filter(e=>e.type==='complete').length,1);
  const replay=createReplay(rec),sample=time=>replayFrame({...replay,elapsed:time-replay.clips[0].start}).state;
- assert.equal(sample(u.stopAt+6).result,null);
- assert.ok(sample(u.stopAt+6).ural178.evacuated>0);
+ assert.equal(sample(u.stopAt-.1).result,null);
+ assert.equal(sample(u.stopAt).ural178.track.length,u.track.length);
  assert.equal(sample(s.time).result.score,s.result.score);
  assert.equal(sample(u.strikeAt-.1).engines[0].health,1);
  assert.equal(sample(u.strikeAt+1).radio.active.event,'bird');
  assert.equal(sample(s.offField.touchdown.time-.2).ural178.track.length,0);
  assert.ok(sample(s.offField.touchdown.time+1).ural178.track.length>0);
- assert.equal(sample(u.stopAt+1).ural178.stage,'stopped');
- assert.equal(sample(u.stopAt+3).ural178.stage,'evacuation');
+ assert.equal(sample(u.stopAt).ural178.stage,'complete');
+ replay.loading=false;replay.paused=true;
+ seekRecordedTime(replay,replay.timelineEnd);
+ const end=replayFrame(replay);
+ assert.equal(end.opacity,0);assert.equal(end.state.time,s.time);
+ assert.equal(end.state.x,s.x);assert.equal(end.state.z,s.z);
  for(const line of s.radio.history){
   for(const lang of ['zh','en'])assert.ok(clipUrl(line.clip,lang)&&radioLineText(line,lang));
   assert.notEqual(radioLineText(line,'zh'),radioLineText(line,'en'));
@@ -93,7 +109,7 @@ test('RWY 12 through strike, belly slide, evacuation and recorded outcome',()=>{
  for(let i=0;!bad.result&&i<1200;i++){advanceFlight(bad,{pitch:-1},.01);failure.observe(bad);}
  assert.equal(bad.result?.outcome,'hard');assert.equal(bad.result.scores.safety,0);
  assert.equal(failure.sample(0,bad.time).result.success,false);
- assert.equal(bad.ural178.evacuated,0);
+ assert.equal(createHistoricalRescue(bad),null);
  commandUral(strike,'straight');assert.ok(strike.ural178.alternate);
 });
 

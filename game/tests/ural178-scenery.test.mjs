@@ -78,7 +78,16 @@ for(const edition of [1,2])test('chart, mesh, field and contacts v'+edition,asyn
   const p=a.project(lon,lat);close(p.x,x);close(-p.z,s);
   close(surfaceHeight(x,-s,a)+a.elevationM,msl);
  }
- const scene=new T.Scene(),{terrain}=scenery.buildWorld({scene,airport:a});
+ const scene=new T.Scene(),{terrain,updateEvent}=scenery.buildWorld({scene,airport:a});
+ const legacy={x:-710,z:-9200,yaw:0,time:0,landed:true,
+  ural178:{stage:'stopped',stopAt:0,track:[{x:-710,z:-9200}]}};
+ updateEvent(legacy);
+ const flattened=scene.getObjectByName('flattened maize').count;
+ assert.ok(flattened>0);
+ legacy.time=20;Object.assign(legacy.ural178,{stage:'evacuation',evacuated:233});
+ updateEvent(legacy);
+ assert.equal(scene.getObjectByName('flattened maize').count,flattened);
+ scene.traverse(o=>assert.ok(!o.isInstancedMesh||o.instanceMatrix.count!==233));
  scene.updateMatrixWorld(true);
  const ray=(mesh,x,s)=>new T.Raycaster(new T.Vector3(x,100,-s),new T.Vector3(0,-1,0)).intersectObject(mesh,false)[0]?.point.y;
  for(const s of [0,1200,2300,4599,4600]){

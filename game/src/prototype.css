@@ -653,3 +653,8 @@ html[lang=en] .help-panel{max-height:86%;overflow-y:auto}
 }
 .pushback-panel{position:absolute;bottom:7%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:1.5em;white-space:nowrap;z-index:5;padding:.6em 1em;background:#081b2dda;border-radius:.7em;color:#fff;font-size:clamp(12px,1.3cqw,20px)}
 .pushback-panel span{min-width:13em;text-align:center}.pushback-panel .skip-pushback{color:#9be6ff;border:1px solid #9be6ff80;padding:.65em 1em;border-radius:.5em}
+.historical-presentation[data-ural-rescue]{padding-top:6cqh}
+.historical-presentation[data-ural-rescue] h2{font-size:clamp(20px,5cqh,36px)}
+.historical-presentation[data-finishing]{background:#060a0e}
+.historical-presentation[data-finishing]>div{visibility:hidden}
+.stage .historical-presentation[data-ural-rescue]+.radio-caption{z-index:46;bottom:5%;left:6%;right:auto;width:48cqw;max-width:48%}

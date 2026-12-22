@@ -37,3 +37,49 @@ test('muted, unavailable or stalled media cannot trap a rescue and language swit
 test('preloading fetches only this controllers two outcomes and tolerates denied storage/network',async()=>{
  const s=successful(),urls=[];await preloadRescueAudio(s,{fetchFn:async(url,options)=>{urls.push(url);assert.equal(options.cache,'force-cache');throw Error('offline');}});assert.equal(urls.length,2);assert(urls.every(url=>url.includes('zh-mix-'+s.radio.towerVoice+'.')));
 });
+
+import {skipUralRescue} from '../src/history/ural178/rescue.js';
+import {createHash} from 'node:crypto';
+import {readFile} from 'node:fs/promises';
+const stopped=language=>({time:120,ural178:{stage:'complete'},result:{physicalSuccess:true},radio:{language}});
+test('U6 178 plays only its three measured calls through ended, with matching preload and captions',async()=>{
+ for(const language of ['zh','en']){
+  const s=stopped(language),p=createHistoricalRescue(s),urls=[];
+  await preloadRescueAudio(s,{fetchFn:async url=>{urls.push(url);return {ok:false};}});
+  assert.equal(urls.length,3);
+  for(const [index,url] of urls.entries()){
+   assert.equal(p.src,url);assert.equal(p.index,index);
+   assert.ok(p.asset.path.startsWith('assets/history/ural178/'));
+   const bytes=await readFile(new URL('../../public/'+p.asset.path,import.meta.url));
+   assert.equal(createHash('sha256').update(bytes).digest('hex'),p.asset.sha256);
+   const line=p.asset.events[0];
+   assert.ok(line.at+line.duration<p.duration);
+   advanceHistoricalPresentation(p,.1,true,{media:{ready:true,elapsed:line.at+.1}});
+   assert.equal(rescueLine(p).id,'ural178-'+index);
+   assert.equal(/\p{Script=Han}/u.test(line.text),language==='zh');
+   advanceHistoricalPresentation(p,.5,true,{media:{ready:true,elapsed:p.duration}});
+   assert.equal(p.index,index);assert.ok(p.active);
+   advanceHistoricalPresentation(p,.1,true,{media:{ended:true}});
+  }
+  assert.ok(!p.active);assert.equal(rescueLine(p),null);
+ }
+});
+test('U6 178 skip before speech, during speech, retry and unavailable clocks',()=>{
+ const make=()=>createHistoricalRescue(stopped('zh'));
+ const p=make();
+ assert.ok(!skipUralRescue(p,{elapsed:0}));assert.ok(finishAirportPresentation(p));
+ const q=make(),media={ready:true,playing:true,elapsed:2};
+ advanceHistoricalPresentation(q,.1,true,{media});
+ assert.ok(skipUralRescue(q,media));assert.ok(skipUralRescue(q,media));
+ assert.ok(!switchRescueLanguage(q,'en'));
+ advanceHistoricalPresentation(q,.5,true,{media:{...media,elapsed:3}});
+ assert.ok(q.active&&rescueLine(q));
+ advanceHistoricalPresentation(q,.5,true,{media:{ended:true}});
+ assert.ok(!q.active);assert.equal(q.index,0);
+ const retry=make();assert.ok(!retry.finishing&&switchRescueLanguage(retry,'en'));
+ for(const clock of [{bypass:true},{ready:false},media,{ready:true,elapsed:0}]){
+  const r=make();
+  for(let i=0;i<85;i++)advanceHistoricalPresentation(r,.5,true,{media:clock});
+  assert.ok(!r.active);
+ }
+});

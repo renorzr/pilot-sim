@@ -19,7 +19,7 @@ export function UralPanel({state:s,onAction,onRetry}){
   <div className="procedure-heading"><b>U6 178 · {u.stage.toUpperCase()}</b><span>{u.alternate?t('假设'):t('史实情境')}</span></div>
   <div>{(-s.z/1000).toFixed(2)} km · {Math.max(0,h)} ft · {Math.round(s.speed*KT)} kt</div>
   <div>ENG 1 / 2　{s.engines.map(e=>Math.round(e.thrustN/1000)).join(' / ')} kN</div>
-  {s.landed?<><progress max="233" value={u.evacuated}/><div>{u.stopAt?t('关车 · 应急撤离'):t('接地滑行')} · {u.evacuated} / 233</div></>:<>
+  {s.landed?<div>{t('接地滑行')}</div>:<>
    <div>{u.strikeAt?`BIRD STRIKE +${Math.floor(s.time-u.strikeAt)} s`:'RWY 12'} · {u.assist?'CREW':'MAN'}</div>
    {u.mode==='guided'&&<p>{hint}</p>}
    <div className="ural-actions">{!u.strikeAt?<>

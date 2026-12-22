@@ -48,14 +48,17 @@ function selectScored(pool,engine,{seed,limit=6}={}){
 }
 export function createReplay(recording,{airportId=null,directorOptions={},background=false,preferFailure=false}={}){
  const replay={recording,clips:[],index:0,startIndex:0,elapsed:0,paused:false,planning:true,backgroundPlanning:background,loading:true,fade:0,cycles:0,audioEpoch:0};
- // Keep the complete active attempt seekable, including the interval
- // between the physical stop and the evacuation result.
+ // Retain the complete attempt, including legacy post-stop frames.
  if(recording.segments[0]?.trail){
   replay.clips=recording.replaySegments().map((seg,i)=>normalize({
    segment:seg.id,airportId:seg.airportId,start:seg.start,end:seg.end,time:seg.start,
    label:'U6 178',type:'start',camera:{template:'air-follow',kind:'air'}
   },i));
-  replay.timelineEnd=replay.clips.at(-1)?.end;
+  // Hold the actual last sample before the loop fade. Seeking to the
+  // physical stop must show the aircraft even while replay is paused.
+  const last=replay.clips.at(-1);
+  if(last)last.duration=Math.max(last.duration,last.recordedDuration+2);
+  replay.timelineEnd=last?.end;
   replay.planning=false;
   return replay;
  }

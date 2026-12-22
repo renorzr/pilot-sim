@@ -43,14 +43,17 @@ The solver sweeps body and wheel points against the loaded scene heights.
 After belly support, the soft earthen ditch lip yields under the fuselage
 (lateral reaction gradient limited to .012). Initial contacts and wheels
 retain the terrain normal. Maize slide friction .92 includes ploughing drag.
-Three-metre track samples drive a one-metre crop mask and flattened stalks.
-The two-second shutdown interval, four exit lanes and fourteen-second
-evacuation are compressed visual estimates. Scores allocate 50 points to
+Contact samples drive the crop mask and flattened stalks. The physical stop
+seals the result. Three shots of the stopped aircraft accompany a compressed
+evacuation report before the result and replay open. Skipping lets a call
+already in progress finish over black. Scores allocate 50 points to
 evacuation and damage, 25 to first-contact terrain and 25 to the physical
 contact including bank, normal speed and cumulative damage.
 
-The bilingual intercom and PA reuse complete fixed-cast recordings from the
-existing 1549 and CX780 libraries. The dialogue is dramatized. The thrust
+In-flight calls reuse fixed-cast recordings from the 1549 library. The
+dedicated bilingual rescue calls use the dispatch and responder voices from
+the emergency cast. Rebuild them with ops/generate-ural178-rescue.py
+(edge-tts and FFmpeg). The dialogue is dramatized. The thrust
 loss and evacuation are based on reported events. The left-turn instruction
 responds to the player's choice. Guidance is separate on-screen text.
 Checkpoints retain the live crew, fire flags and pending lines. Replay stores

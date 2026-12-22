@@ -110,32 +110,20 @@ export function harvest(scene,meshes,{data:{field},scenery:{surfaceAt,heightAt}}
   }
   soil.instanceMatrix.needsUpdate=true;
  }
- let last=[],cleared=-1;
- return (track=[],camera,time,state)=>{
-  const u=state?.ural178;
-  const walk=['evacuation','complete'].includes(u?.stage)?Math.ceil(Math.max(0,time-u.stopAt-2.85)*1.7):-1;
+ let last=[];
+ return (track=[],camera,time)=>{
   spray(track,time);
-  if(walk<cleared||!last.every((p,i)=>{
+  if(!last.every((p,i)=>{
    const q=track[i];
    return q&&p.x===q.x&&p.z===q.z&&p.time===q.time&&p.yaw===q.yaw&&p.speed===q.speed&&p.break===q.break&&p.seed===q.seed&&
     p.hits?.length===q.hits?.length&&(!p.hits||p.hits.every((h,j)=>h.key===q.hits[j].key&&h.x===q.hits[j].x&&h.z===q.hits[j].z));
   })){
    for(const k of changed){bytes[4*k]=bytes[4*k+1]=0;touch(k);}
-   changed.length=straw.count=scars.count=0;last=[];cleared=-1;
+   changed.length=straw.count=scars.count=0;last=[];
   }
   for(let i=last.length;i<track.length;i++){
    const p=track[i];
    draw(p,p.break?p:track[i-1]??p);
-  }
-  // Open the same lanes that the four slides and walking groups occupy.
-  if(walk>cleared){
-   const c=Math.cos(state.yaw),d=Math.sin(state.yaw);
-   const step=(x,z)=>mark(state.x+x*c-z*d,state.z+x*d+z*c,2,-state.yaw,false);
-   for(const side of [-1,1])for(const z of [-15,14]){
-    if(cleared<0)for(let x=2;x<7;x++)step(side*x,z);
-    for(let i=cleared+1;i<=walk;i++)step(side*7,z+i);
-   }
-   cleared=walk;
   }
   if(dirty.size){
    for(const [min,max] of dirty.values())map.addUpdateRange(4*min,4*(max-min+1));

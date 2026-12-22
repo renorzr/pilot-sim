@@ -3,7 +3,6 @@ import {airportOf} from '../../airports/registry.js';
 import {trimAlpha} from '../../sim/aerodynamics.js';
 import {clamp,KT,RAD} from '../../sim/constants.js';
 import {historicalClip,assignHistoricalCast} from '../media.js';
-import {queueCx780} from '../cx780/media.js';
 import {updateRadio} from '../../comms/radio.js';
 
 export const URAL='history-ural178';
@@ -12,7 +11,7 @@ export function initUral(s,options={}){
  if(!layout||layout.id!==s.airportLayout?.layoutId)throw Error('UUBW layout mismatch');
  s.mission.layoutId=layout.id;
  s.ural178={id:URAL,revision:1,mode:options.mode==='challenge'?'challenge':'guided',
-  stage:'takeoff',track:[],evacuated:0,seed:178,assist:false,alternate:false};
+  stage:'takeoff',track:[],seed:178,assist:false,alternate:false};
  s.weather.ambientTurbulence=0;
  s.flightDirector=false;
  s.systems.autoThrustAvailable=false;
@@ -100,20 +99,8 @@ export function afterUral(s,checkpoint){
  }
  updateRadio(s);
  if(f?.outcome==='stopped'){
-  s.result=null;u.stage='stopped';u.stopAt=s.time;
+  u.stopAt=s.time;settleUral(s,true,"evacuated");
  }else if(s.result)settleUral(s,false,f?.outcome??s.result.reason??'runway');
  else if((!u.strikeAt&&(-s.z>=4600||Math.abs(s.x)>35))||(s.runwayContact?.touchdown&&u.strikeAt))settleUral(s,false,'runway');
  else if(-s.z>14000||Math.abs(s.x)>9000||s.time>300)settleUral(s,false,'outside');
-}
-export function evacuation(s){
- const u=s.ural178;
- if(!['stopped','evacuation'].includes(u.stage))return false;
- const t=s.time-u.stopAt;
- if(t>=2&&u.stage==='stopped'){
-  u.stage='evacuation';queueCx780(s,'evacuate');queueCx780(s,'leave-bags');
- }
- u.evacuated=clamp(Math.floor((t-2)*233/14),0,233);
- updateRadio(s);
- if(u.evacuated===233&&!s.radio.active&&!s.radio.pending.length)settleUral(s,true,'evacuated');
- return true;
 }

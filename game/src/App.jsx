@@ -1,3 +1,4 @@
+import {skipUralRescue} from './history/ural178/rescue.js';
 import {UralPanel} from './history/ural178/Panel.jsx';
 import {taxiRange} from './missions/taxi-speed.js';
 import {GameIcon} from './BrandMark.jsx';
@@ -191,9 +192,25 @@ export function App(){
     presentation.current=null;setPresenting(false);startedRef.current=true;
     flight.current=restoreCheckpoint(flight.current);setRadioLanguage(flight.current,getLanguage());pauseMask(flight.current);recording.current.retry(flight.current);replay.current?.director?.dispose?.();replay.current=null;setReplayState(null);setResultPanel(true);if(worldManager.current?.current()?.id!==flight.current.airportId)handleAirportChange();setRadioLanguage(flight.current,getLanguage());lastSpoken.current=flight.current.calloutSequence;sound.current?.resetSpeech();resetRate();setState({...flight.current});setStarted(true);setHelp(false);updatePlaying(true);sound.current?.start().catch(()=>{});
   },[updatePlaying,resetRate,handleAirportChange,clearCx780Stop]);
-  const skipIntro=useCallback(()=>{if(cruise.current?.active)return;if(['history-intro','qf32-intro','sichuan-intro'].includes(presentation.current?.kind)){skipHistoricalPrelude(presentation.current);publish();return;}if(finishAirportPresentation(presentation.current)){const kind=presentation.current.kind;setPresenting(false);keys.current.clear();touch.current={};pointerStick.current=null;centerStick(flight.current);if(kind==='history-rescue'){running.current=false;setPlaying(false);sound.current?.resetSpeech();}publish();}else act(skipAirportIntro);},[act,publish]);
+  const skipIntro=useCallback(()=>{if(cruise.current?.active)return;if(['history-intro','qf32-intro','sichuan-intro'].includes(presentation.current?.kind)){skipHistoricalPrelude(presentation.current);publish();return;}if(skipUralRescue(presentation.current,sound.current?.rescuePlaybackState())){
+      if(!running.current)updatePlaying(true);
+      publish();return;
+    }
+    if(finishAirportPresentation(presentation.current)){const kind=presentation.current.kind;setPresenting(false);keys.current.clear();touch.current={};pointerStick.current=null;centerStick(flight.current);if(kind==='history-rescue'){running.current=false;setPlaying(false);sound.current?.resetSpeech();}publish();}else act(skipAirportIntro);},[act,publish,updatePlaying]);
   const openLevels=useCallback(()=>{if(cruise.current?.active)return;clearCx780Stop();skipFailure();updatePlaying(false);setHelp(false);setFirstMenu(false);setShowLevels(true);},[updatePlaying,skipFailure,clearCx780Stop]);
-  useEffect(()=>{if(state.result?.levelCleared&&(state.taca110||state.historical||state.qf32||state.sichuan||state.af447||state.ural178||state.cx780)){setHistoryProgress(previous=>{const p=recordHistoricalResult(previous,state);saveHistoricalProgress(localStorageSafe(),p);return p;});}if(state.result?.levelCleared){setProgress(previous=>{const updated=recordResult(previous,state);saveProgress(localStorageSafe(),updated);return updated;});}},[state.result,state.levelId]);
+  // The result object belongs to one attempt. Keep storage writes outside
+  // React state updaters, which may be invoked twice in StrictMode.
+  const savedResult=useRef(null);
+  useEffect(()=>{
+    if(!state.result?.levelCleared||savedResult.current===state.result||state.ural178&&presenting)return;
+    savedResult.current=state.result;
+    if(state.taca110||state.historical||state.qf32||state.sichuan||state.af447||state.ural178||state.cx780){
+      const next=recordHistoricalResult(historyProgress,state);
+      setHistoryProgress(next);saveHistoricalProgress(localStorageSafe(),next);
+    }
+    const updated=recordResult(progress,state);
+    setProgress(updated);saveProgress(localStorageSafe(),updated);
+  },[state.result,state.levelId,presenting]);
   const toggleResult=useCallback(()=>setResultPanel(v=>!v),[]);
   const pauseReplay=useCallback(()=>{const r=replay.current;if(!r)return;r.paused=!r.paused;if(r.paused&&!cx780Stop.current?.active)sound.current?.cancelSpeech();else sound.current?.start().catch(()=>{});setReplayState(prev=>({...prev,...replayStatus(r),opacity:replayOpacity(r)}));},[]);
   const seekReplay=elapsed=>{
@@ -314,7 +331,7 @@ export function App(){
       if(!r&&prepared?.ready&&!prepared.warmed&&!prepared.warming){const preview=createDestinationPreview(prepared.id,flight.current);worlds.warmPrepared(preview,{cinematic:true,cinematicTime:0,view:viewState.current,dt:0});}
       const motion=sampleCabinMotion(flight.current,cabinScaleRef.current);lastMotion.current=motion;
       if(cockpitRig.current)cockpitRig.current.style.transform=`translate(${motion.x*100}cqw,${motion.y*100}cqw) rotate(${motion.roll}rad) scale(var(--cockpit-overscan))`;
-      const historyVisual=startedRef.current||['history-intro','qf32-intro','sichuan-intro'].includes(presentation.current?.kind)?historicalPresentationVisual(presentation.current):null,historyFrame=historyVisual?{kind:presentation.current.kind,elapsed:presentation.current.elapsed,duration:presentation.current.duration,strikeAt:presentation.current.strikeAt,view:historicalPresentationView(presentation.current)}:null,visual=cruiseVisualFlight(p)||historyVisual,renderState=replayVisual?.state||visual||flight.current,cinematic=!replayVisual&&!visual&&startedRef.current&&airportPresentationActive(flight.current,presentation.current),cinematicTime=presentation.current?.active?presentation.current.elapsed:null,renderView=replayVisual||visual?{...viewState.current,mode:historyFrame?.view??'exterior'}:activeView(flight.current,viewState.current);
+      const historyVisual=startedRef.current||['history-intro','qf32-intro','sichuan-intro'].includes(presentation.current?.kind)?historicalPresentationVisual(presentation.current):null,historyFrame=historyVisual?{kind:presentation.current.kind,index:presentation.current.index,elapsed:presentation.current.elapsed,duration:presentation.current.duration,strikeAt:presentation.current.strikeAt,view:historicalPresentationView(presentation.current)}:null,visual=cruiseVisualFlight(p)||historyVisual,renderState=replayVisual?.state||visual||flight.current,cinematic=!replayVisual&&!visual&&startedRef.current&&airportPresentationActive(flight.current,presentation.current),cinematicTime=presentation.current?.active?presentation.current.elapsed:null,renderView=replayVisual||visual?{...viewState.current,mode:historyFrame?.view??'exterior'}:activeView(flight.current,viewState.current);
       const opaqueFailure=failure.current?.active&&failure.current.opacity>=.999;
       if(!betweenFrames&&!r?.planning&&!r?.loading&&!replayVisual?.committed&&(!r||replaying&&worlds.current()?.id===renderState.airportId)&&!opaqueFailure)worlds.update(renderState,replayVisual?{}:motion,{cinematic,cinematicTime,history:historyFrame,cruise:visual&&!historyVisual?p:null,replay:replayVisual?{...replayVisual.shot,panel:replayUI.current.resultPanel,sampleState:time=>r.recording.sample(replayVisual.clip.segment,time)}:null,view:renderView,dt,render:!document.hidden});
       const insidePresentation=historyFrame?.view==='cockpit',cameraStats=worlds.current()?.view.viewStats?.(),audible=playbackAllowed&&(replayVisual?!r.paused&&!r.loading:historyVisual?running.current&&worlds.ready():visual?true:!p?.active&&running.current&&worlds.ready());
@@ -345,7 +362,7 @@ export function App(){
     const controlled=new Set(['Digit1','Digit2','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyS','KeyG','KeyF','Space','KeyP','KeyR','Escape','KeyH','ShiftLeft','ShiftRight','KeyA','KeyD','KeyU','KeyI','KeyT','KeyB','KeyM','KeyV','KeyC','KeyZ','KeyL','KeyJ','KeyN','KeyY','KeyK','KeyX','KeyQ','KeyE','KeyO']);
     function down(e){
       if(cruise.current?.active||flight.current.sichuan?.skipAt!=null||!!flight.current.sichuan?.incapacitation){if(controlled.has(e.code)||e.code==='Tab')e.preventDefault();return;}
-      if(presentation.current?.active&&presentation.current.kind==='history-rescue'){if(controlled.has(e.code))e.preventDefault();if(e.repeat)return;if(e.code==='KeyP')pause();else if(e.code==='Escape')skipIntro();return;}
+      if(presentation.current?.active&&presentation.current.kind==='history-rescue'){if(controlled.has(e.code))e.preventDefault();if(e.repeat)return;if(e.code==='KeyP')pause();else if(e.code==='Escape')skipIntro();else if(e.code==='KeyK'&&flight.current.ural178)retryStage();return;}
       if(flight.current.result&&!showLevels){
         if(window.matchMedia('(orientation: portrait)').matches)return;
         if(['Tab','Space','KeyP','ArrowLeft','ArrowRight','Escape','KeyR','KeyK'].includes(e.code)){

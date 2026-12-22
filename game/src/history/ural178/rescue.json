@@ -1,0 +1,102 @@
+{
+  "zh": [
+    {
+      "path": "assets/history/ural178/rescue-zh-0-bf9db6820fd19a5e.mp3",
+      "sha256": "bf9db6820fd19a5e54375f6778b57d3bd4b5053cb1fb55922d25f3abea9751bf",
+      "duration": 7.176,
+      "events": [
+        {
+          "id": "ural178-0",
+          "role": "dispatch",
+          "profile": "dispatch",
+          "voice": "yunxi",
+          "text": "各救援单位，乌拉尔幺七八在机场外迫降。立即前往现场。",
+          "at": 1,
+          "duration": 5.976
+        }
+      ]
+    },
+    {
+      "path": "assets/history/ural178/rescue-zh-1-8b4561469f4814b1.mp3",
+      "sha256": "8b4561469f4814b1ad7e87c465c2a397b712e2ff9f64c07ed8e6cbe818c7ecf3",
+      "duration": 6.126,
+      "events": [
+        {
+          "id": "ural178-1",
+          "role": "responder",
+          "profile": "responder",
+          "voice": "yunjian",
+          "text": "现场报告，乘客正在撤离。请派救护车到田边接应。",
+          "at": 0.55,
+          "duration": 5.376
+        }
+      ]
+    },
+    {
+      "path": "assets/history/ural178/rescue-zh-2-d0cab4eb1074f777.mp3",
+      "sha256": "d0cab4eb1074f777418bad3966a3ea51a81a7c4fb2b4981feb105e153178d191",
+      "duration": 7.758,
+      "events": [
+        {
+          "id": "ural178-2",
+          "role": "responder",
+          "profile": "responder",
+          "voice": "yunjian",
+          "text": "乌拉尔幺七八，客舱已清空。两百三十三人全部撤离，伤员正在接受救治。",
+          "at": 0.55,
+          "duration": 7.008
+        }
+      ]
+    }
+  ],
+  "en": [
+    {
+      "path": "assets/history/ural178/rescue-en-0-fcad09386e74327a.mp3",
+      "sha256": "fcad09386e74327a4a6e7ffaffff945971ac88123a4c0095ec5c6db25645bba3",
+      "duration": 7.32,
+      "events": [
+        {
+          "id": "ural178-0",
+          "role": "dispatch",
+          "profile": "dispatch",
+          "voice": "guy",
+          "text": "All units, Ural one seven eight is down outside the airport. Respond immediately.",
+          "at": 1,
+          "duration": 6.12
+        }
+      ]
+    },
+    {
+      "path": "assets/history/ural178/rescue-en-1-93bc1c2d1ab8bd51.mp3",
+      "sha256": "93bc1c2d1ab8bd511f5a0d38517cfa23ef0e30397129a3822a3dbd3d0730b5ae",
+      "duration": 7.614,
+      "events": [
+        {
+          "id": "ural178-1",
+          "role": "responder",
+          "profile": "responder",
+          "voice": "aria",
+          "text": "On scene. Passengers are evacuating. Send ambulances to the edge of the field.",
+          "at": 0.55,
+          "duration": 6.864
+        }
+      ]
+    },
+    {
+      "path": "assets/history/ural178/rescue-en-2-c7c257e5049457d5.mp3",
+      "sha256": "c7c257e5049457d5451d31eac2d5206efc3373249ae37b425ebb6c402b0ebbd2",
+      "duration": 8.886,
+      "events": [
+        {
+          "id": "ural178-2",
+          "role": "responder",
+          "profile": "responder",
+          "voice": "aria",
+          "text": "Ural one seven eight, cabin clear. All two hundred thirty-three evacuated. Medics are treating the injured.",
+          "at": 0.55,
+          "duration": 8.136
+        }
+      ]
+    }
+  ]
+}

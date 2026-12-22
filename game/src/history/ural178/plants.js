@@ -229,7 +229,7 @@ function plantGeometry(vertices,colors){
 // negative tile indices. Distance is per root, independent of tile turnover.
 const bands=[[0,0,38,56,0,0],[35,53,125,170,1,2],[120,165,410,540,3,7],[400,530,1200,1600,10,24]];
 const side=24,capacity=side*side;
-export function fieldPlants(scene,{fields,heightAt,landing},map,origin,crop){
+export function fieldPlants(scene,{fields,heightAt,landing},mask,crop){
  const group=new T.Group(),matrix=new T.Matrix4(),tint=new T.Color();
  group.name='field rows';scene.add(group);
  const geometries=new Map(),bundle=ridge();
@@ -240,8 +240,7 @@ export function fieldPlants(scene,{fields,heightAt,landing},map,origin,crop){
   material.customProgramCacheKey=()=>'field-v4-'+level;
   material.onBeforeCompile=shader=>{
    crop.bind(shader);
-   shader.uniforms.trail={value:map};
-   shader.uniforms.trailOrigin={value:origin};
+   mask.bind(shader);
    shader.vertexShader=crop.glsl+'attribute float blade; varying vec2 fieldPoint;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
     #include <begin_vertex>
     vec3 root=instanceMatrix[3].xyz;
@@ -257,10 +256,9 @@ export function fieldPlants(scene,{fields,heightAt,landing},map,origin,crop){
     fieldPoint=vec2(point.x,-point.z);
     if(weight<=0.)transformed=vec3(0.);
    `);
-   shader.fragmentShader='varying vec2 fieldPoint; uniform sampler2D trail; uniform vec2 trailOrigin;\n'+shader.fragmentShader.replace('#include <alphatest_fragment>',`
+   shader.fragmentShader=mask.glsl+'varying vec2 fieldPoint;\n'+shader.fragmentShader.replace('#include <alphatest_fragment>',`
     #include <alphatest_fragment>
-    vec2 trailUV=(fieldPoint-trailOrigin)/vec2(${map.image.width}.,${map.image.height}.);
-    if(all(greaterThanEqual(trailUV,vec2(0.)))&&all(lessThan(trailUV,vec2(1.)))&&texture2D(trail,trailUV).r>.42)discard;
+    if(trailAt(fieldPoint).r>.42)discard;
    `);
   };
   return material;

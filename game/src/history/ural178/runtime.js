@@ -103,8 +103,11 @@ export function afterUral(s,checkpoint){
   u.stage='slide';s.phase='rollout';
   const prev=u.track.at(-1);
   if(airportOf(s).scenery.plain){
-   if(f.outcome==='stopped'&&f.contacts?.length)
-    appendContact(u,{x:s.x,z:s.z,time:s.time,yaw:s.yaw,speed:f.speed,hits:f.contacts});
+   if(f.outcome&&f.contacts?.length){
+    if(f.outcome==='stopped')appendContact(u,{x:s.x,z:s.z,time:s.time,yaw:s.yaw,speed:f.speed,hits:f.contacts});
+    else if(u.pendingContact)appendContact(u,u.pendingContact);
+    u.pendingContact=null;
+   }
   }else if(!prev||f.supported&&Math.hypot(prev.x-s.x,prev.z-s.z)>3)u.track.push({x:s.x,z:s.z});
   shutdown(s);
  }

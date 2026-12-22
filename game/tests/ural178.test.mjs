@@ -1,3 +1,4 @@
+import {damageAt} from './helpers/ural-trail.mjs';
 import {FlightCameraRig} from '../src/views/camera-rig.js';
 import {createHistoricalRescue,advanceHistoricalPresentation} from '../src/history/presentation.js';
 import test from 'node:test';
@@ -337,9 +338,7 @@ test('loaded parts leave independent soil tracks across tile reload, seek and re
  draw(rec.sample(0,.05));
  const shader={uniforms:{},vertexShader:'',fragmentShader:''};
  scene.getObjectByName('standing maize').material.onBeforeCompile(shader);
- const map=shader.uniforms.trail.value;
- const {x:l,y:a}=shader.uniforms.trailOrigin.value,r=l+map.image.width;
- const mud=(x,z)=>map.image.data[4*((-z-a)*(r-l)+x-l)+1];
+ const mud=(x,z)=>damageAt(shader.uniforms,x,-z);
  assert.ok(mud(-714,-9200)>0);
  assert.equal(mud(-714,-9205),0); // engine unloaded while body remained supported
  assert.equal(mud(-720,-9217),0); // whole aircraft airborne
@@ -390,4 +389,25 @@ test('maize shot uses the retained first wheel load and recovers after a blocked
   seekRecordedTime(clean,time);
   assert.equal(replayFrame(clean).shot.template,'air-follow');
  }
+});
+
+test('crop follow uses the retained loaded path even when touchdown was off the plot',()=>{
+ const s=createFlight(null,frame),rec=new FlightRecording();
+ rec.observe(s);
+ const hit=(time,x,z)=>({x,z,time,yaw:0,hits:[{key:'left',x,z}]});
+ const first=hit(1,-100,-5976);
+ s.offField={strip:'land',touchdown:{time:1,part:'engine-1',point:first}};
+ s.time=1;s.ural178.track.push(first);rec.write(s);
+ assert.equal(createReplay(rec).clips[0].slide,null);
+ const retry=structuredClone(s);
+ s.time=2;s.ural178.track.push(hit(2,-100,-6000));rec.write(s);
+ const replay=createReplay(rec);
+ seekRecordedTime(replay,1.5);
+ const {state,shot}=replayFrame(replay);
+ assert.equal(shot.template,'maize-slide');
+ assert.equal(state.offField.strip,'land');
+ assert.equal(state.ural178.track.length,1);
+ rec.retry(retry);
+ retry.time=3;rec.write(retry);
+ assert.ok(createReplay(rec).clips.every(c=>!c.slide));
 });

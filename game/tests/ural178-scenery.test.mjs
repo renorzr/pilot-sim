@@ -1,3 +1,4 @@
+import {damageAt} from './helpers/ural-trail.mjs';
 import {createRegionWorld} from '../src/terrain/region-world.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -256,12 +257,70 @@ test('v4 standing crops and relief rows straddle 40 m, survive reload and share 
    }
    const shader={uniforms:{},vertexShader:'',fragmentShader:''};
    mesh.material.onBeforeCompile(shader);
-   const {trailOrigin,trail:mask}=shader.uniforms;
+   const {trail:mask}=shader.uniforms;
    if(trail)assert.ok(mask.value===trail);
    trail=mask.value;
-   const {width,data}=trail.image;
-   assert.ok(data[4*((s-trailOrigin.value.y)*width+x-trailOrigin.value.x)+1]>0);
+   assert.ok(damageAt(shader.uniforms,x,s)>0);
   }
  }
  scene.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose();});
+});
+
+test('long loaded sweeps keep both sides of plot and tile seams, excluding roads, banks and drainage',async()=>{
+ const frame=await prepareUral178Scene(null,p=>readFile(new URL('../../public/'+p,import.meta.url)));
+ const airport=airportOf(frame),scene=new T.Scene(),world=airport.scenery.buildWorld({scene,airport});
+ const shader={uniforms:{},vertexShader:'',fragmentShader:''};
+ world.terrain.material.onBeforeCompile(shader);
+ const track=[];
+ function sweep(x,a,b){
+  for(const station of [a,b]){
+   const hit={key:'wheel:MainGear_L',x,z:-station};
+   track.push({...hit,time:track.length,yaw:0,speed:0,break:station===a,hits:[hit]});
+  }
+  world.updateEvent({time:track.length,ural178:{track}});
+  for(let i=a;i<b;i++){
+   const planted=!!airport.scenery.fields.at(x,-i-.5).crop;
+   for(const channel of [0,1])assert.equal(damageAt(shader.uniforms,x,i,channel)>0,planted,[x,i,channel].join('/'));
+  }
+ }
+ sweep(-399.5,6100,8100); // Cereal directly into meadow, then road and another cereal plot
+ sweep(-699.5,8100,10000);
+ sweep(1690.5,4900,6150);
+ sweep(.5,4250,5200);
+ // A wheel travelling along a road edge must not crush nearby roots.
+ sweep(-720.5,8443.5,8444.5);
+ assert.equal(damageAt(shader.uniforms,-721,8445,0),0);
+ assert.ok(damageAt(shader.uniforms,-400,7900)>0);
+ world.updateEvent({ural178:{track:track.slice(0,1)}});
+ assert.equal(damageAt(shader.uniforms,-400,7900),0);
+ assert.ok(damageAt(shader.uniforms,-400,6100)>0);
+ scene.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose();});
+});
+
+test('soil survives atlas growth and the limit on raised debris',async()=>{
+ const {harvest}=await import('../src/history/ural178/harvest.js');
+ const frame=await prepareUral178Scene(null,p=>readFile(new URL('../../public/'+p,import.meta.url)));
+ const airport=airportOf(frame),scene=new T.Scene(),terrain=new T.Mesh();
+ const draw=harvest(scene,[],airport,terrain);
+ const shader={uniforms:{},vertexShader:'',fragmentShader:''};
+ terrain.material.onBeforeCompile(shader);
+ const {uniforms}=shader,initial=uniforms.trail.value.image.height;
+ const track=[];
+ function line(x,a,b){
+  for(const station of [a,b]){
+   const hit={key:'body',x,z:-station};
+   track.push({...hit,time:track.length,yaw:0,speed:0,break:station===a,hits:[hit]});
+  }
+  draw(track,null,track.length);
+ }
+ for(let x=-1800;x<=-600;x+=80)line(x,9300,9970);
+ const debris=scene.getObjectByName('belly furrows');
+ assert.equal(debris.count,debris.instanceMatrix.count);
+ line(610,6400,7200);
+ assert.ok(uniforms.trail.value.image.height>initial);
+ for(const [x,s] of [[-1800,9400],[610,7090]])assert.ok(damageAt(uniforms,x,s)>0);
+ draw([],null,0);
+ assert.equal(damageAt(uniforms,610,7090),0);
+ terrain.material.dispose();terrain.geometry.dispose();
+ scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});
 });

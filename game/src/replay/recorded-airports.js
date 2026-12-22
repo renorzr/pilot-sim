@@ -1,5 +1,6 @@
 import ural from '../history/ural178/manifest.json' with {type:'json'};
-import current from '../history/ural178/manifest-v2.json' with {type:'json'};
+import previous from '../history/ural178/manifest-v2.json' with {type:'json'};
+import current from '../history/ural178/manifest-v3.json' with {type:'json'};
 import entries from './recorded-airports.json' with {type:'json'};
 import {airportOf,airportBaseId,registerRecordedAirport,surveyedAirport} from '../airports/registry.js';
 import {recordedDepartures} from '../missions/ground.js';
@@ -30,7 +31,7 @@ async function verified(record,read){
 async function install(record,read){
  const bytes=await verified(record,read);
  const data=JSON.parse(new TextDecoder().decode(bytes));
- if(record===ural||record===current){
+ if([ural,previous,current].includes(record)){
   const {installUral178}=await import('../history/ural178/scene.js');
   const airport=installUral178(data,record,data.albedo?new Uint8Array(await verified(data.albedo,read)):null);
   registerRecordedAirport(airport);
@@ -61,7 +62,7 @@ function installHongKong(record,{layout,dem,routes}){
 // Resolve the saved layout before interpreting any runway-relative channels.
 export function prepareRecordedAirport(value,read=download){
  const layout=value?.airportLayout?.layoutId;
- const event=[ural,current].find(r=>layout===r.layoutId||airportBaseId(value)===r.id);
+ const event=[ural,previous,current].find(r=>layout===r.layoutId||airportBaseId(value)===r.id);
  if(event&&(value?.levelId!==event.levelId||value.airportId!==event.id||(layout&&layout!==event.layoutId)))
   throw Error('Ural 178 layout requires its historical mission and frame');
  const record=event??entries.find(r=>layout?r.layoutId===layout:r.id===airportBaseId(value));

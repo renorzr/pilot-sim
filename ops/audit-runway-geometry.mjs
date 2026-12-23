@@ -10,7 +10,7 @@ const definitions=modelIndex<0?aircraftRegistry.list():[aircraftRegistry.resolve
 for(const d of definitions){
  // geometry-v1 models retain their separate GLB/tyre audit in a330-342.test.mjs.
  if(d.geometry.groundContact==='geometry-v1'&&!d.geometry.runwayContact){report.push({model:d.id,profile:'geometry-v1',audit:'game/tests/a330-342.test.mjs'});continue;}
- const path=new URL('../public/'+d.visual.assetVersions[1].path,import.meta.url),bytes=await readFile(path),scene=(await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'')).scene;
+ const path=new URL('../public/'+d.visual.assetVersions[d.defaultAppearance.assetVersion].path,import.meta.url),bytes=await readFile(path),scene=(await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'')).scene;
  scene.updateMatrixWorld(true);const all=[],v=new THREE.Vector3(),owners=new Map();
  for(const [variant,spec]of Object.entries(d.visual.variants))for(const name of spec.nodes)owners.set(name,variant);
  scene.getObjectByName('Airframe').traverse(o=>{

@@ -90,7 +90,7 @@ test('GLB matches plan dimensions, steering, partial retraction and suspension t
  const {aircraftDefinition}=await import('../src/aircraft/registry.js');
  const {gearAxle}=await import('../src/sim/runway-contact.js');
  const d=aircraftDefinition(aircraft);
- const file=await readFile(new URL('../../public/'+d.visual.assetVersions[1].path,import.meta.url));
+ const file=await readFile(new URL('../../public/'+d.visual.assetVersions[d.defaultAppearance.assetVersion].path,import.meta.url));
  const {scene}=await new GLTFLoader().parseAsync(file.buffer.slice(file.byteOffset,file.byteOffset+file.byteLength),'');
  const view=createAircraftVisual({THREE,scene,appearance:aircraft});
  try{
@@ -130,4 +130,29 @@ test('seek across liftoff with the runway fixture and no discontinuity',async()=
  assert.equal(before.aircraft.livery,after.aircraft.livery);
  assert.equal(after.systems.power.source,'GEN');
  assert(Math.abs(before.y-after.y)<.1);
+});
+
+test('737-300 keeps model and window paint paired across missions, checkpoints and replay',()=>{
+ for(const levelId of ['pvg-pkx','history-taca110']){
+  const s=flight(levelId);
+  assert.equal(s.aircraft.assetVersion,2);
+  assert.equal(s.aircraft.liveryVersion,2);
+ }
+ for(const version of [1,2]){
+  const spec={...aircraft,assetVersion:version,livery:'taca-n75356'};
+  assert.throws(()=>aircraftResources({...spec,liveryVersion:3-version}),/Incompatible/);
+  const s=createFlight(null,{levelId:'pvg-pkx',aircraft:spec,operationsSeed:733,randomEvents:false});
+  saveCheckpoint(s,'appearance');
+  const recording=new FlightRecording();
+  recording.observe(s);
+  for(const state of [s,restoreCheckpoint(s),recording.sample(0,s.time)]){
+   assert.equal(state.aircraft.liveryVersion,version);
+   for(const size of [2048,4096]){
+    const {asset,paint}=aircraftResources(state.aircraft,size);
+    assert.equal(asset.path,`assets/aircraft/737-300-v${version}.glb`);
+    assert.equal(paint.path,`assets/aircraft/liveries/taca-n75356/v${version}/paint-${size}.ktx2`);
+    assert(paint.url.endsWith('?v='+paint.sha256.slice(0,16)));
+   }
+  }
+ }
 });

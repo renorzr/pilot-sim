@@ -101,3 +101,63 @@ for(const id of ['a319','a320','a321-211','737-300','a330-203','a330-342','a380'
   }finally{v.dispose();}
  });
 }
+
+test('737-300 has mirrored forward glazing, sealed frames and unobstructed side panes',async()=>{
+ const d=aircraftDefinition('737-300'),appearance=d.defaultAppearance;
+ const asset=d.visual.assetVersions[appearance.assetVersion];
+ const bytes=await readFile(new URL('../../public/'+asset.path,import.meta.url));
+ const {scene}=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
+ scene.updateMatrixWorld(true);
+ const centers=[];
+ for(const name of ['Windshield','SlidingWindow','AftWindow']){
+  const panes=['L','R'].map(k=>{
+   assert(scene.getObjectByName(name+'Frame_'+k)?.children.length);
+   const o=scene.getObjectByName(name+'_'+k);
+   assert.equal(o.material.name,'CockpitGlass');
+   const box=new THREE.Box3().setFromObject(o,true);
+   centers.push(box.getCenter(new THREE.Vector3()));
+   return box;
+  });
+  const [left,right]=panes;
+  for(const point of [left.min,left.max])point.x*=-1;
+  [left.min.x,left.max.x]=[left.max.x,left.min.x];
+  assert(left.equals(right),name);
+  if(name==='Windshield'){
+   assert(right.min.x>.02&&right.min.x<.06,'narrow centre post');
+   assert(right.max.x>.8&&right.min.z<-12.9);
+  }
+ }
+ // Join by physical position across material and UV seams. Each edge
+ // around the nose must occur twice with opposite winding.
+ const edges=new Map();
+ for(const k of ['L','R'])scene.getObjectByName('Fuselage_'+k).traverse(o=>{
+  if(!o.isMesh)return;
+  const g=o.geometry,p=g.attributes.position;
+  const at=i=>new THREE.Vector3().fromBufferAttribute(p,g.index?g.index.getX(i):i).applyMatrix4(o.matrixWorld);
+  for(let i=0;i<(g.index?.count??p.count);i+=3){
+   const points=[at(i),at(i+1),at(i+2)];
+   if(points.every(v=>v.z>-10))continue;
+   for(let j=0;j<3;j++){
+    const a=points[j],b=points[(j+1)%3];
+    if(a.z>-10&&b.z>-10)continue;
+    const x=a.toArray().join(),y=b.toArray().join();
+    assert.notEqual(x,y);
+    const key=x<y?x+'/'+y:y+'/'+x;
+    const pair=edges.get(key)??[0,0];
+    pair[x<y?0:1]++;
+    edges.set(key,pair);
+   }
+  }
+ });
+ for(const [edge,[forward,reverse]] of edges)assert(forward===1&&reverse===1,edge);
+ const v=createAircraftVisual({THREE,scene,appearance});
+ try{
+  const hit=(origin,direction)=>new THREE.Raycaster(origin,direction.normalize()).intersectObject(v.group)[0]?.object.material.name;
+  const {x,y,z}=d.geometry.cockpitEye;
+  assert.equal(hit(new THREE.Vector3(x,y,z),new THREE.Vector3(0,0,-1)),'CockpitGlass');
+  for(const center of centers){
+   const outward=new THREE.Vector3(Math.sign(center.x),.25,Math.abs(center.x)<.6?-2:-.4);
+   assert.equal(hit(center.clone().add(outward),outward.negate()),'CockpitGlass');
+  }
+ }finally{v.dispose();}
+});

@@ -1,7 +1,7 @@
 // Offline only. NODE_PATH points at the authoring installation.
 const {createCanvas}=require('@napi-rs/canvas'),fs=require('node:fs'),{execFileSync}=require('node:child_process');
 const uv=require('../assets/aircraft/737-300-uv1.json');
-const dir='assets/aircraft/liveries/taca-n75356/v1',textures={};
+const dir='assets/aircraft/liveries/taca-n75356/v2',textures={};
 fs.mkdirSync('public/'+dir,{recursive:true});
 const glyphs={T:'11111001000010000100001000010000100',A:'01110110111000111111111111000110001',C:'01111110001000010000100001100001111',N:'10001110011100110101100111001110001',7:'11111000010001000100010000100001000',5:'11111100001000011110000010000111110',3:'11110000010000101110000010000111110',6:'01110100001000011110100011000101110'};
 function render(size){
@@ -30,7 +30,6 @@ function render(size){
    c.beginPath();c.roundRect(x,x===-71?-34:-67,x===-71?34:44,x===-71?60:115,7);
    c.strokeStyle='#929ca9';c.lineWidth=2;c.stroke();rect('#9da3aa',x+9,-1,14,3);
   }
-  for(let j=0;j<3;j++)poly('#192637',[-903+j*32,-20],[-881+j*32,-41],[-856+j*31,-41],[-874+j*32,-20]);
   rect(navy,490,-67,46,25);rect(white,490,-59,46,9);
   poly(red,[-674,-57],[-635,-77],[-503,-74],[-554,-60],[-490,-42],[-622,-44]);
   poly(gold,[-662,-65],[-612,-65],[-575,-76],[-589,-59],[-564,-45],[-617,-55],[-667,-55]);
@@ -47,5 +46,11 @@ function render(size){
  textures[size]={path,width:size,height:size,bytes:bytes.length,sha256:require('node:crypto').createHash('sha256').update(bytes).digest('hex')};
 }
 for(const size of [2048,4096])render(size);
-for(const path of ['game/src/aircraft/737-300-livery-manifest.json','public/assets/aircraft/liveries/737-300-manifest.json'])
- fs.writeFileSync(path,JSON.stringify({uvLayout:uv.version,liveries:{'taca-n75356':{name:'TACA N75356 · 1988',revision:1,textures}}},null,2)+'\n');
+const source='game/src/aircraft/737-300-livery-manifest.json';
+const catalog=JSON.parse(fs.readFileSync(source,'utf8')),entry=catalog.liveries['taca-n75356'];
+const original=entry.versions?.[1]??entry;
+if(catalog.uvLayout!==uv.version||original.revision!==1)throw Error('Missing v1 TACA atlas');
+const current={name:entry.name,revision:2,textures};
+catalog.liveries['taca-n75356']={name:entry.name,revision:2,versions:{1:original,2:current}};
+for(const path of [source,'public/assets/aircraft/liveries/737-300-manifest.json'])
+ fs.writeFileSync(path,JSON.stringify(catalog,null,2)+'\n');

@@ -1,4 +1,4 @@
-import {stepRiver,evacuation,URAL,initUral,uralInput,afterUral,height,settleUral} from './history/ural178/runtime.js';
+import {stepRiver,evacuation,URAL,initUral,uralInput,afterUral,height,settleUral,failDeparture,checkDeparturePavement} from './history/ural178/runtime.js';
 import {guideContact} from './traffic/guide-contact.js';
 import {advanceTraffic} from './traffic/dispatch.js';
 import {emergencyLanding} from './missions/airline-emergency.js';
@@ -390,7 +390,10 @@ export function advanceFlight(s,input,dt,options){
  if(!dispatched)dispatch();
  if(!s.presentationKind&&!arrivalPreview(s)&&!s.sichuan?.incapacitation)updateStallWarning(s,clamp(dt,0,.05),emit);
  updateFlightEnvelope(s,clamp(dt,0,.05),{suspended:arrivalPreview(s)});if(s.af447&&!s.result){assessAf447(s,clamp(dt,0,.05));s.warning=s.stallWarning?.active?'STALL · 失速警告':'';}
- if(s.ural178&&s.result&&!s.result.scores)settleUral(s,false,s.result.reason);
+ if(s.ural178&&s.result&&!s.result.scores){
+   if(s.ural178.strikeAt)settleUral(s,false,s.result.reason);
+   else failDeparture(s,s.result.title??'未能安全离场',s.result.detail);
+ }
  if(s.airline)assessAirlineEvents(s);
  if(s.taca110&&s.result?.reason==='structural')scoreTaca(s,'structural');
  updateFlightAlerts(s);applyTaxiScore(s);return result;
@@ -433,13 +436,12 @@ function advanceFlightStep(s,input,dt,options,dispatch){
   const previous={x:s.x,y:s.y,z:s.z,pitch:s.pitch,roll:s.roll,yaw:s.yaw};
   if(groundActive(s)){s.stickPitch=0;s.spoilersArmed=false;s.autoBrake='OFF';}
   const layout=s.ural178?airportOf(s).scenery.landing:s.mission?.kind==='off-field'?getLevel(s.levelId)?.offField:null;
-  const field=!(s.ural178&&groundActive(s))&&activeOffField(s,layout,dt);
+  const field=(!s.ural178||s.ural178.strikeAt!=null)&&activeOffField(s,layout,dt);
   stepAttitude(s,dt,undefined,field);stepDynamics(s,dt,field?layout:null);observeContinuousMotion(s,previous);
   if(s.ural178){
     if(s.ground&&!s.ground.takeoffCleared){
-     if(s.airborne||s.runwayContact.wheels.some(w=>w.surface==null)){
-      settleUral(s,false,'runway');return;
-     }
+     checkDeparturePavement(s,dt);
+     if(s.result)return;
      afterGroundPhysics(s,previous,dt,{checkpoint:groundCheckpoint});
      updateRadio(s);return;
     }

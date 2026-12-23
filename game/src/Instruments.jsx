@@ -14,7 +14,7 @@ import {airlineNavigationActive,airlineTarget} from './missions/airline-navigati
 import {terrainRadioAltitude} from './terrain/heightfield.js';
 import {glideInfo} from './missions/expanded.js';
 import {windReadout} from './sim/weather.js';
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import {t} from './i18n/index.js';
 import {runwayOf,runwayHeading} from './airports/registry.js';
 import {useLanguage} from './i18n/hooks.js';
@@ -30,14 +30,15 @@ function text(c,value,x,y,size=17,color=white,align='left',weight=500) {
 }
 function line(c,x1,y1,x2,y2,color=white,width=1) {c.beginPath();c.strokeStyle=color;c.lineWidth=width;c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();}
 function polygon(c,points,color) {c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=color;c.fill();}
-export function Canvas({className,label,width,height,state,draw}) {
+export function Canvas({className,label,width,height,state,draw,minDpr=1}) {
   const language=useLanguage();
   const ref=useRef();
-  useEffect(()=>{
-    const el=ref.current;const dpr=Math.min(window.devicePixelRatio||1,2);
+  // Keep needles and drums in the same paint as the MCP and numeric HUD.
+  useLayoutEffect(()=>{
+    const el=ref.current;const dpr=Math.min(Math.max(window.devicePixelRatio||1,minDpr),2);
     el.width=width*dpr;el.height=height*dpr;
     const c=el.getContext('2d');c.scale(dpr,dpr);draw(c,state,width,height);
-  },[state,width,height,draw,language]);
+  },[state,width,height,draw,language,minDpr]);
   return <canvas ref={ref} className={className} role="img" aria-label={label}/>;
 }
 function pfd(c,s,w,h) {

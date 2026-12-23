@@ -1,3 +1,4 @@
+import {hasMainPower,mcpDigits} from '../src/aircraft/classic-scales.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createFlight,advanceFlight,toggleGear,stepFlaps,restoreCheckpoint,radioAltitude,targetSpeed,FT} from '../src/flight.js';
@@ -53,6 +54,9 @@ test('complete manual glide, restart sequence, checkpoints and three replay chan
  for(const [time,bus,start] of [[39,'APU','hung'],[4,'GEN','running'],[7,'BAT','cranking'],[21,'BAT','abort'],[33,'APU','cranking'],[48,'APU','off']]){
   const q=r.sample(0,time);
   assert.equal(q.systems.power.source,bus);assert.equal(q.engines[0].start,start);
+  const mcp=mcpDigits('hdg',q.selectedHeading,hasMainPower(q.systems.power.source));
+  assert.equal(mcp.trim().length,bus==='BAT'?0:3);
+  assert(Number.isFinite(q.engines[0].n1));
   assert.equal(q.taca110.hail,time<32);
   if(time>=7)assert.equal(q.totalThrustN,0);
   if(time===39)assert(q.taca110.ignition&&q.engines.every(e=>e.n1<22));

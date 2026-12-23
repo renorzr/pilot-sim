@@ -7,6 +7,7 @@ import {FlightRecording} from '../src/replay/flight-recording.js';
 import {flySelectedAircraft} from './helpers/selected-aircraft-pilot.mjs';
 import {sweptRunwayBody} from '../src/sim/runway-contact.js';
 import {aircraftResources} from '../src/aircraft/catalog.js';
+import {altitudeAngle,altitudeDrums,airspeedAngle,counterWheel,verticalAngle,radioAngle,fanAngle,thrustAngle,N1_LIMIT,hasMainPower,mcpDigits,segments} from '../src/aircraft/classic-scales.js';
 const aircraft={model:'737-300'};
 const flight=levelId=>createFlight(null,{levelId,aircraft,randomEvents:false,operationsSeed:733});
 const close=(x,y)=>assert(Math.abs(x-y)<.001, x+' vs '+y);
@@ -130,4 +131,50 @@ test('seek across liftoff with the runway fixture and no discontinuity',async()=
  assert.equal(before.aircraft.livery,after.aircraft.livery);
  assert.equal(after.systems.power.source,'GEN');
  assert(Math.abs(before.y-after.y)<.1);
+});
+
+test('Classic dial landmarks, units and two directions of travel',()=>{
+ for(const [kt,angle] of [[0,0],[60,0],[80,30],[120,90],[140,120],[200,181],[300,250],[400,317]])close(airspeedAngle(kt),angle);
+ for(const [rate,arc] of [[0,0],[500,30],[1000,60],[2000,107],[4000,137],[6000,180],[8000,180]]){
+  close(verticalAngle(rate),-90+arc);
+  close(verticalAngle(-rate),-90-arc);
+ }
+ for(const [ft,angle] of [[0,-150],[100,-60],[200,0],[500,60],[1000,100],[2500,150]])close(radioAngle(ft),angle);
+ close(fanAngle(60),180);close(fanAngle(N1_LIMIT),283.5);
+ assert(thrustAngle(-30)<thrustAngle(0)&&thrustAngle(0)<thrustAngle(89));
+});
+
+test('Classic paired 20 ft drum carries and reverses without hysteresis',()=>{
+ const digits=feet=>altitudeDrums(feet).map(w=>w.current).join('');
+ assert.equal(digits(9980),'09980');assert.equal(digits(10000),'10000');assert.equal(digits(10020),'10020');
+ assert.equal(digits(-120),'00120');
+ for(const ft of [9980,9985,9990,9999.99,10000,10000.01,10020,10000,9999.99,9990,9985,9980]){
+  const drums=altitudeDrums(ft);
+  if(ft<10000){
+   assert.equal(drums.map(w=>w.next).join(''),'10000');
+   for(const w of drums)close(w.travel,(ft-9980)/20);
+  }else for(const w of drums.slice(0,3))close(w.travel,0);
+  close(altitudeAngle(ft)-altitudeAngle(10000),(ft-10000)*.36);
+ }
+ for(const [ft,expected] of [[50,[0,0,0,.5]],[90,[0,0,.5,.5]],[990,[0,.5,.5,.5]],[10010,[0,0,0,.5]]])
+  altitudeDrums(ft).forEach((w,i)=>close(w.travel,expected[i]));
+ for(const place of [100,10,1])close(counterWheel(199.5,place).travel,.5);
+ assert.equal(counterWheel(199.5,1).next,'0');
+});
+
+test('Classic MCP formatting, individual segments and bus transfer',()=>{
+ assert.equal(flight('pkx-hgh').systems.power.source,'EXT');
+ for(const source of ['EXT','GEN','BAT','APU','GEN']){
+  const on=hasMainPower(source);
+  assert.equal(on,source!=='BAT');
+  assert.equal(mcpDigits('spd',95,on),on?' 95':'   ');
+  assert.equal(mcpDigits('hdg',4,on),on?'004':'   ');
+  assert.equal(mcpDigits('alt',3017,on),on?'03017':'     ');
+ }
+ assert.equal(mcpDigits('hdg',360,true),'000');
+ assert.equal(mcpDigits('hdg',-5,true),'355');
+ assert.equal(mcpDigits('spd',NaN,true),'   ');
+ assert.equal(mcpDigits('alt',-1,true),'     ');
+ assert.equal(new Set(segments).size,10);
+ assert.equal(segments.map(v=>v.length).join(''),'6255456376');
 });

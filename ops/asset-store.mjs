@@ -1,6 +1,6 @@
 // Versioned public payloads; credentials belong to ossutil, never this catalogue.
 import {mapSources} from '../game/scripts/map-sources.mjs';
-import {fetchOSS} from './lib/oss-fetch.mjs';
+import {fetchOSS,transientStatus} from './lib/oss-fetch.mjs';
 import {createReadStream,lstatSync} from 'node:fs';
 import {mkdir,readFile,writeFile,readdir,stat,lstat,readlink,realpath,rm,rename,unlink,symlink,copyFile,open} from 'node:fs/promises';
 import {createHash,randomUUID} from 'node:crypto';
@@ -11,6 +11,7 @@ import {spawn} from 'node:child_process';
 import {get as getHTTP} from 'node:http';
 import {get as getHTTPS} from 'node:https';
 import {pipeline} from 'node:stream/promises';
+import {setTimeout as delay} from 'node:timers/promises';
 import {workspaceCache,assetReceipt,ensureWorkspaceCache} from './lib/asset-cache.mjs';
 import {CheckContext} from './lib/check-context.mjs';
 import {AssetValidationContext} from './lib/asset-validation-context.mjs';
@@ -73,28 +74,74 @@ export async function verifyLocal({directory=project,lock,group,context=new Asse
 // Native HTTP streams avoid the Node 24 bundled Undici parser's fatal
 // paused-at-EOF assertion observed with response-to-disk backpressure. Unlike a
 // process-level fetch crash, stream errors reject normally and clean the temp.
-async function downloadStream(url,redirects=0){
+async function downloadStream(url,signal,redirects=0){
  const parsed=new URL(url);if(!['http:','https:'].includes(parsed.protocol))throw Error('Unsupported asset protocol');
- return new Promise((ok,fail)=>{
-  const request=(parsed.protocol==='https:'?getHTTPS:getHTTP)(parsed,{headers:{'Accept-Encoding':'identity'},signal:AbortSignal.timeout(240000)},response=>{
-   if([301,302,303,307,308].includes(response.statusCode)&&response.headers.location){
-    response.destroy();if(redirects>=5){fail(Error('Too many asset redirects'));return;}
-    downloadStream(new URL(response.headers.location,parsed),redirects+1).then(ok,fail);return;
-   }
-   if(response.statusCode<200||response.statusCode>=300){response.destroy();fail(Error('Asset HTTP '+response.statusCode+': '+url));return;}
-   ok(response);
-  });request.once('error',fail);
+ const response=await new Promise((ok,fail)=>{
+  const get=parsed.protocol==='https:'?getHTTPS:getHTTP;
+  get(parsed,{headers:{'Accept-Encoding':'identity'},signal},ok).once('error',fail);
  });
+ const {statusCode,headers}=response;
+ if(statusCode>=200&&statusCode<300)return response;
+ response.destroy();
+ if([301,302,303,307,308].includes(statusCode)&&headers.location){
+  if(redirects>=5)throw Error('Too many asset redirects');
+  return downloadStream(new URL(headers.location,parsed),signal,redirects+1);
+ }
+ throw Object.assign(Error('Asset HTTP '+statusCode),{statusCode});
 }
-// Interrupted/corrupt downloads never replace a complete cache entry or local file.
-export async function downloadVerified(url,target,record){
- await mkdir(dirname(target),{recursive:true});const temp=target+'.partial-'+randomUUID();let response;
+
+// Each attempt owns a new file and digest. Attach the pipeline as soon as the
+// response arrives so even a reset during the first write is observed.
+async function downloadAttempt(url,target,record,signal){
+ const temp=target+'.partial-'+randomUUID();
+ const handle=await open(temp,'wx');
  try{
-  response=await downloadStream(url);
-  const h=createHash('sha256');let bytes=0;const handle=await open(temp,'wx');
-  try{await pipeline(response,async function*(source){for await(const chunk of source){bytes+=chunk.length;if(bytes>record.bytes)throw Error('Asset exceeds recorded size');h.update(chunk);yield chunk;}},handle.createWriteStream());}finally{await handle.close().catch(()=>{});}
-  if(bytes!==record.bytes||h.digest('hex')!==record.sha256)throw Error('Asset checksum mismatch: '+url);await rename(temp,target);
- }catch(e){response?.destroy();await unlink(temp).catch(()=>{});throw e;}
+  const h=createHash('sha256');let bytes=0;
+  try{
+   const response=await downloadStream(url,signal);
+   await pipeline(response,async function*(source){
+    for await(const chunk of source){
+     bytes+=chunk.length;
+     if(bytes>record.bytes)throw Error('Asset exceeds recorded size');
+     h.update(chunk);yield chunk;
+    }
+   },handle.createWriteStream());
+  }finally{await handle.close();}
+  if(bytes!==record.bytes)throw Error('Asset size mismatch');
+  if(h.digest('hex')!==record.sha256)throw Error('Asset checksum mismatch');
+  await rename(temp,target);
+ }catch(error){
+  await unlink(temp);
+  throw error;
+ }
+}
+
+const downloadBackoff=[250,500,1000];
+const transientCodes=new Set(['ECONNRESET','ETIMEDOUT','EAI_AGAIN','EPIPE','ERR_STREAM_PREMATURE_CLOSE']);
+export async function downloadVerified(url,target,record,path=record.path){
+ await mkdir(dirname(target),{recursive:true});
+ // Share the four-minute attempt timeout across redirects and cap the entire
+ // transfer at five minutes, including backoff.
+ const deadline=performance.now()+300000;
+ const attempts=downloadBackoff.length+1;
+ for(let attempt=1;;attempt++){
+  const remaining=Math.max(0,Math.ceil(deadline-performance.now()));
+  const signal=AbortSignal.timeout(Math.min(240000,remaining));
+  try{
+   await downloadAttempt(url,target,record,signal);
+   return;
+  }catch(error){
+   const timeout=signal.aborted&&error.code==='ABORT_ERR';
+   const transient=timeout||transientCodes.has(error.code)||transientStatus(error.statusCode);
+   const reason=timeout?'ETIMEDOUT':error.code||error.message;
+   const message=`[OSS] Download failed ${path} attempt ${attempt}/${attempts}: ${reason}`;
+   console.warn(message);
+   if(!transient||attempt===attempts)throw Error(message,{cause:error});
+   const wait=downloadBackoff[attempt-1]+Math.floor(Math.random()*100);
+   if(performance.now()+wait>=deadline)throw Error(message,{cause:error});
+   await delay(wait);
+  }
+ }
 }
 async function managedCacheLink(path,cache,context,directory){
  const info=await exists(path);if(!info?.isSymbolicLink())return false;
@@ -146,7 +193,10 @@ export async function materialize({directory=project,cache=cacheFor(directory),l
  else{const current=await exists(local);
  // A broken object behind our own exact link may be repaired by a verified download.
  const owned=current?.isSymbolicLink()&&resolve(dirname(local),await readlink(local))===cached;
- if(current&&!owned&&!await managedCacheLink(local,cache,context,directory))throw Error('Local asset differs from lock; snapshot intentional edits first: '+local);if(offline)throw Error('Missing offline asset: '+pack.prefix+file.path);await downloadVerified(remoteUrl(lock,pack.baseSha256?{...pack,sha256:pack.baseSha256}:pack,file),cached,file);fetched++;transportBytes+=file.bytes;}
+ if(current&&!owned&&!await managedCacheLink(local,cache,context,directory))throw Error('Local asset differs from lock; snapshot intentional edits first: '+local);if(offline)throw Error('Missing offline asset: '+pack.prefix+file.path);
+ const url=remoteUrl(lock,pack.baseSha256?{...pack,sha256:pack.baseSha256}:pack,file);
+ await downloadVerified(url,cached,file,pack.prefix+file.path);
+ fetched++;transportBytes+=file.bytes;}
  });
  for(const {pack,file} of items){
   const local=safePath(resolve(directory,'public'),pack.prefix+file.path),cached=safePath(cache,'objects/'+file.sha256),old=await exists(local);
@@ -195,7 +245,7 @@ export async function upload({directory=project,lock,group}={}){
  // Lock is uploaded last. It is immutable too; local source pin is the release switch.
  const id=digest(JSON.stringify(lock));await runOss(['cp',resolve(directory,lockPath),lock.bucket+'/locks/'+id+'.json','--ignore-existing','--acl','public-read','--cache-control','public,max-age=31536000,immutable','--no-progress']);return {...summary,id};
 }
-export async function verifyRemote({directory=project,lock,group,seal=false}={}){
+export async function verifyRemote({directory=project,lock,group,seal=false,cache=defaultCache}={}){
  lock=lock||await readLock(directory);let checked=0;const items=selected(lock,group);
  await concurrent(items,async({pack,file})=>{
  const response=await fetchOSS(remoteUrl(lock,pack,file),{headers:{Origin:'https://flight.awsdev.renorzr.top'},signal:AbortSignal.timeout(240000)});
@@ -205,7 +255,7 @@ export async function verifyRemote({directory=project,lock,group,seal=false}={})
  if(++checked%1000===0)console.log('Verified public bytes',checked,'/',items.length);
  },16);
  if(seal)for(const pack of lock.packs.filter(p=>!group||p.prefix==='assets/'+group.replace(/\/$/,'')+'/')){
-  const proof=packProof(pack),path=resolve(defaultCache,'receipts',pack.sha256+'.json');await mkdir(dirname(path),{recursive:true});await writeFile(path,JSON.stringify(proof));
+  const proof=packProof(pack),path=resolve(cache,'receipts',pack.sha256+'.json');await mkdir(dirname(path),{recursive:true});await writeFile(path,JSON.stringify(proof));
   await runOss(['cp',path,lock.bucket+'/'+proofKey(pack),'--ignore-existing','--acl','public-read','--cache-control','public,max-age=31536000,immutable','--no-progress']);
  }
  return{files:checked,bytes:items.reduce((s,x)=>s+x.file.bytes,0),sealed:seal};

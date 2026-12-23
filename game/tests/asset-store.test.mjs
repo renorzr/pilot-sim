@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,mkdir,writeFile,readFile,stat,rm,symlink,rename} from 'node:fs/promises';
+import {mkdtemp,mkdir,writeFile,readFile,readdir,stat,rm,symlink,rename} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {createServer} from 'node:http';
-import {digest,packDigest,validateLock,materialize,verifyLocal,downloadVerified,safePath,preparePublic,routesFor,writeLock,editPack} from '../../ops/asset-store.mjs';
+import {digest,hashFile,packDigest,validateLock,materialize,verifyLocal,downloadVerified,safePath,preparePublic,routesFor,writeLock,editPack} from '../../ops/asset-store.mjs';
 const record=(path,body)=>({path,bytes:Buffer.byteLength(body),sha256:digest(body)});
 const makeLock=files=>({version:1,origin:'https://assets.example.test/flight',bucket:'oss://test-assets/flight',packs:[{prefix:'assets/cities/test/',sha256:packDigest(files),files}]});
 async function fixture(fn){const dir=await mkdtemp(join(tmpdir(),'pilot-oss-'));try{await mkdir(join(dir,'game/src'),{recursive:true});await mkdir(join(dir,'public/assets/cities/test'),{recursive:true});await fn(dir);}finally{await rm(dir,{recursive:true,force:true});}}
@@ -23,11 +23,45 @@ test('offline materialization is byte exact, survives an independent checkout, a
 test('missing offline data fails explicitly without fetching or leaving incomplete targets',()=>fixture(async dir=>{
  const lock=makeLock([record('absent.bin','missing')]);await assert.rejects(materialize({directory:dir,cache:join(dir,'cache'),lock,offline:true}),/Asset operation failed/);await assert.rejects(stat(join(dir,'public/assets/cities/test/absent.bin')),/ENOENT/);
 }));
-test('downloads verify hashes and never publish corrupt or truncated bytes',async()=>{
- const dir=await mkdtemp(join(tmpdir(),'pilot-oss-http-')),server=createServer((req,res)=>{res.end(req.url==='/good'?'complete':'bad');});await new Promise(ok=>server.listen(0,'127.0.0.1',ok));try{
- const url='http://127.0.0.1:'+server.address().port,target=join(dir,'data'),r=record('data','complete');await downloadVerified(url+'/good',target,r);assert.equal(await readFile(target,'utf8'),'complete');await assert.rejects(downloadVerified(url+'/bad',target,r),/checksum/);assert.equal(await readFile(target,'utf8'),'complete');
- }finally{await new Promise(ok=>server.close(ok));await rm(dir,{recursive:true,force:true});}
+async function withDownloadServer(handler,run){
+ const dir=await mkdtemp(join(tmpdir(),'pilot-stream-')),server=createServer(handler);
+ await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
+ try{await run('http://127.0.0.1:'+server.address().port,dir,join(dir,'download'));}
+ finally{server.closeAllConnections();await new Promise(ok=>server.close(ok));await rm(dir,{recursive:true,force:true});}
+}
+
+test('completed invalid downloads and permanent failures stop immediately and preserve the target',async t=>{
+ const warnings=t.mock.method(console,'warn',()=>{}),requests=[];
+ await withDownloadServer((req,res)=>{
+  requests.push(req.url);
+  switch(req.url){
+   case '/short':res.end('bad');return;
+   case '/long':res.end('too many bytes');return;
+   case '/corrupt':res.end('tampered');return;
+   case '/invalid':res.writeHead(302,{Location:'http://['});res.end();return;
+   case '/denied':res.writeHead(403);res.end();return;
+   case '/missing':res.writeHead(404);res.end();return;
+   default:res.end('complete');
+  }
+ },async(origin,dir,target)=>{
+  const item=record('download','complete');
+  await downloadVerified(origin+'/good',target,item);
+  for(const [path,reason] of [['/short',/size mismatch/],['/long',/exceeds recorded size/],['/corrupt',/checksum mismatch/],
+   ['/denied',/HTTP 403/],['/missing',/HTTP 404/],['/invalid',/ERR_INVALID_URL/]]){
+   await assert.rejects(downloadVerified(origin+path,target,item),reason);
+   assert.equal(requests.filter(x=>x===path).length,1);
+   assert.equal(await readFile(target,'utf8'),'complete');
+   assert.deepEqual(await readdir(dir),['download']);
+  }
+  await mkdir(join(dir,'folder'));
+  await assert.rejects(downloadVerified(origin+'/local',join(dir,'folder'),item),/EISDIR/);
+  assert.equal(requests.filter(x=>x==='/local').length,1);
+  assert.deepEqual((await readdir(dir)).sort(),['download','folder']);
+  assert.equal(warnings.mock.callCount(),7);
+  for(const call of warnings.mock.calls)assert.match(call.arguments[0],/download attempt 1\/4/);
+ });
 });
+
 test('build staging excludes OSS payloads and historical bundles, preserving small source media',()=>fixture(async dir=>{
  const lock=makeLock([record('data.json','city')]);await writeLock(dir,lock);await writeFile(join(dir,'public/assets/cities/test/data.json'),'city');await writeFile(join(dir,'public/assets/index-old.js'),'old bundle');await writeFile(join(dir,'public/assets/sky.jpg'),'sky');
  await rename(join(dir,'public/assets/cities'),join(dir,'external-cities'));await symlink(join(dir,'external-cities'),join(dir,'public/assets/cities'),'dir');
@@ -118,21 +152,99 @@ test('a failed asset verification is never cached as success after a repair',()=
  assert.equal(context.metrics.hashes,2);
 }));
 
-test('streamed downloads survive backpressure plus connection-close, follow redirects and clean interrupted bodies',async()=>{
- const {readdir}=await import('node:fs/promises');const dir=await mkdtemp(join(tmpdir(),'pilot-stream-')),body=Buffer.alloc(2*1024*1024,71),target=join(dir,'download'),item=record('download',body);
- const server=createServer((req,res)=>{
+test('streamed downloads survive backpressure and retry transient HTTP and connection failures',async t=>{
+ const warnings=t.mock.method(console,'warn',()=>{});
+ const body=Buffer.alloc(2*1024*1024,71),item=record('download',body);
+ let requests=0,loops=0;
+ await withDownloadServer((req,res)=>{
   assert.equal(req.headers['accept-encoding'],'identity');
   if(req.url==='/redirect'){res.writeHead(302,{Location:'/large'});res.end();return;}
-  if(req.url==='/loop'){res.writeHead(302,{Location:'/loop'});res.end();return;}
-  if(req.url==='/interrupted'){res.writeHead(200,{'Content-Length':body.length});res.write(body.subarray(0,1024));setImmediate(()=>res.destroy());return;}
+  if(req.url==='/loop'){loops++;res.writeHead(302,{Location:'/loop'});res.end();return;}
+  if(++requests===1){res.destroy();return;}
+  if(requests===2){res.writeHead(503);res.end();return;}
   res.writeHead(200,{'Content-Length':body.length,Connection:'close'});res.end(body);
+ },async(origin,dir,target)=>{
+  await downloadVerified(origin+'/redirect',target,item);
+  assert.equal(requests,3);
+  assert.match(warnings.mock.calls[0].arguments[0],/1\/4: ECONNRESET/);
+  assert.match(warnings.mock.calls[1].arguments[0],/2\/4: Asset HTTP 503/);
+  await assert.rejects(downloadVerified(origin+'/loop',target,item),/redirects/);
+  assert.equal(loops,6);
+  assert.equal((await stat(target)).size,item.bytes);
+  assert.equal(await hashFile(target),item.sha256);
+  assert.deepEqual(await readdir(dir),['download']);
  });
- await new Promise(ok=>server.listen(0,'127.0.0.1',ok));const origin='http://127.0.0.1:'+server.address().port;
- try{
-  await downloadVerified(origin+'/redirect',target,item);assert.deepEqual(await readFile(target),body);
-  await assert.rejects(downloadVerified(origin+'/interrupted',target,item));assert.deepEqual(await readFile(target),body);
-  await assert.rejects(downloadVerified(origin+'/loop',target,item),/redirects/);assert.deepEqual(await readdir(dir),['download']);
- }finally{await new Promise(ok=>server.close(ok));await rm(dir,{recursive:true,force:true});}
+});
+
+test('a request timeout retries within the shared deadline',async t=>{
+ // Trigger the timeout after the server has observed the first request.
+ const controller=new AbortController();
+ const signals=t.mock.method(AbortSignal,'timeout');
+ signals.mock.mockImplementationOnce(()=>controller.signal);
+ const warnings=t.mock.method(console,'warn',()=>{});
+ let requests=0,elapsed=0;
+ t.mock.method(performance,'now',()=>elapsed);
+ await withDownloadServer((req,res)=>{
+  if(++requests===1){elapsed=240000;controller.abort();return;}
+  res.end('ok');
+ },async(origin,dir,target)=>{
+  await downloadVerified(origin,target,record('download','ok'));
+  assert.equal(requests,2);
+  assert.equal(signals.mock.calls[0].arguments[0],240000);
+  assert.equal(signals.mock.calls[1].arguments[0],60000);
+  assert.match(warnings.mock.calls[0].arguments[0],/1\/4: ETIMEDOUT/);
+  assert.equal(await readFile(target,'utf8'),'ok');
+ });
+});
+
+test('an exhausted download budget stops before another backoff and preserves the cause',async t=>{
+ let requests=0,elapsed=0;
+ t.mock.method(performance,'now',()=>elapsed);
+ await withDownloadServer((req,res)=>{
+  elapsed=++requests===1?240000:299900;
+  res.writeHead(429);res.end();
+ },async(origin,dir,target)=>{
+  await assert.rejects(downloadVerified(origin,target,record('download','ok')),error=>error.cause.statusCode===429);
+  assert.equal(requests,2);
+  assert.deepEqual(await readdir(dir),[]);
+ });
+});
+
+test('interrupted bodies retry with fresh files, clean up each attempt and preserve the last good target',async t=>{
+ const warnings=t.mock.method(console,'warn',()=>{});
+ const item=record('download','complete'),partials=[];
+ let directory,requests=0;
+ await withDownloadServer(async(req,res)=>{
+  requests++;
+  if(req.url==='/recover'&&requests===2){res.end('complete');return;}
+  res.writeHead(200,{'Content-Length':item.bytes});res.write('part');
+  // Wait until the prefix has reached disk before resetting the connection.
+  try{
+   const files=(await readdir(directory)).filter(name=>name.includes('.partial-'));
+   assert.equal(files.length,1);
+   partials.push(files[0]);
+   const file=join(directory,files[0]);
+   for(let i=0;i<100&&(await stat(file)).size===0;i++)await new Promise(ok=>setTimeout(ok,5));
+   assert.equal(await readFile(file,'utf8'),'part');
+  }finally{res.destroy();}
+ },async(origin,dir,target)=>{
+  directory=dir;
+  await downloadVerified(origin+'/recover',target,item);
+  assert.equal(requests,2);
+  assert.equal(await readFile(target,'utf8'),'complete');
+  requests=0;warnings.mock.resetCalls();
+  await assert.rejects(downloadVerified(origin+'/interrupted',target,item),error=>{
+   assert.match(error.message,/download attempt 4\/4/);
+   assert.match(error.cause.code,/ECONNRESET|ERR_STREAM_PREMATURE_CLOSE/);
+   return true;
+  });
+  assert.equal(requests,4);
+  assert.equal(new Set(partials).size,5);
+  assert.equal(warnings.mock.callCount(),4);
+  for(const [i,call] of warnings.mock.calls.entries())assert.ok(call.arguments[0].includes('attempt '+(i+1)+'/4'));
+  assert.equal(await readFile(target,'utf8'),'complete');
+  assert.deepEqual(await readdir(dir),['download']);
+ });
 });
 
 test('radio publication selects only missing delta receipts and rejects invalid proofs',async t=>{

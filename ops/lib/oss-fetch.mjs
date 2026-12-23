@@ -1,5 +1,7 @@
 import {setTimeout as delay} from 'node:timers/promises';
 
+export const transientStatus=status=>[408,429,500,502,503,504].includes(status);
+
 // Retry transient failures while opening public GETs within the caller's deadline.
 // Receipt validation and response hashing stay outside this retry loop.
 export async function fetchOSS(url,{headers,cache,signal}={}){
@@ -7,7 +9,7 @@ export async function fetchOSS(url,{headers,cache,signal}={}){
   let reason;
   try{
    const response=await fetch(url,{headers,cache,signal});
-   if(attempt===3||![408,429,500,502,503,504].includes(response.status))return response;
+   if(attempt===3||!transientStatus(response.status))return response;
    reason='HTTP '+response.status;
    await response.body?.cancel();
   }catch(error){

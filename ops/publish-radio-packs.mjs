@@ -15,16 +15,16 @@ export async function pendingRadioPacks(lock){
  return {...lock,packs:missing};
 }
 
-export async function publishRadioPacks(){
- const lock=await pendingRadioPacks(await readLock());
+export async function publishRadioPacks({root=project,cache}={}){
+ const lock=await pendingRadioPacks(await readLock(root));
  if(!lock.packs.length){console.log('[OSS] No pending radio packs');return;}
  const items=selected(lock);
  console.log('[OSS] Preparing',items.length,'files for',lock.packs.map(p=>p.prefix));
  const directory=await mkdtemp(join(tmpdir(),'pilot-radio-'));
  try{
   // Materialize into an isolated tree, including unchanged takes from the base pack.
-  await symlink(join(project,'authoring'),join(directory,'authoring'),'dir');
-  await materialize({directory,lock});
+  await symlink(join(root,'authoring'),join(directory,'authoring'),'dir');
+  await materialize({directory,lock,cache});
   const stage=join(directory,'stage'),context=new AssetValidationContext();
   await concurrent(items,async({pack,file})=>{
    const target=safePath(stage,objectKey(pack,file));
@@ -37,7 +37,7 @@ export async function publishRadioPacks(){
    '--ignore-existing','--acl','public-read','--cache-control','public,max-age=31536000,immutable',
    '--no-progress','--retry-times','3'],{timeout:900000});
   console.log('[OSS] Verifying public radio files and CORS');
-  console.log('[OSS] Radio verification',await verifyRemote({lock,seal:true}));
+  console.log('[OSS] Radio verification',await verifyRemote({lock,seal:true,cache}));
  }finally{
   await rm(directory,{recursive:true,force:true});
  }

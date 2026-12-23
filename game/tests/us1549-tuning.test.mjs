@@ -2,6 +2,7 @@
 // UI controls separately; none of these fixture placements is an end-to-end flight.
 import test from 'node:test';import assert from 'node:assert/strict';
 import{createFlight,advanceFlight,stepFlaps,toggleGear,setMotion,targetSpeed,KT,FT,RAD}from'../src/flight.js';
+import {stepConfiguration} from '../src/sim/configuration.js';
 import{trimAlpha,refreshAirData}from'../src/sim/aerodynamics.js';
 import{setWeather}from'../src/sim/weather.js';
 import{impactDamage,waterEntryQuality,beginWaterContact}from'../src/sim/water-contact.js';
@@ -35,7 +36,7 @@ test('flap and gear drag consume actual energy and the event polar does not alte
  const a=start();takeHistoricalControl(a,{early:true});a.y=1800;setMotion(a,{speed:195/KT,verticalSpeed:-5});a.pitch=trimAlpha(a)+a.airData.gamma;const b=structuredClone(a);stepFlaps(b);stepFlaps(b);toggleGear(b);
  for(let n=0;n<2000;n++){advanceFlight(a,{},.01);advanceFlight(b,{},.01);}
  assert(b.speed<a.speed-10/KT);assert(b.airData.energy<a.airData.energy);assert.equal(b.totalThrustN,0);
- const c=start();c.flapPosition=2;assert(historyReferenceSpeed(c,{approach:true})<150);takeHistoricalControl(c,{early:true});selectHistoricalTarget(c,'river');c.y=150;assert.equal(targetSpeed(c),historyReferenceSpeed(c,{approach:true}));c.historical.manualTarget='river';c.y=20;assert(historyReferenceSpeed(c,{approach:true})<135);
+ const c=start();c.flaps=2;stepConfiguration(c,15);assert.equal(c.slatAngle,22);assert.equal(c.flapPosition,2);assert(historyReferenceSpeed(c,{approach:true})<150);takeHistoricalControl(c,{early:true});selectHistoricalTarget(c,'river');c.y=150;assert.equal(targetSpeed(c),historyReferenceSpeed(c,{approach:true}));c.historical.manualTarget='river';c.y=20;assert(historyReferenceSpeed(c,{approach:true})<135);
 });
 test('six runway directions share three physical strips and contact follows actual travel direction',()=>{
  assert.equal(eventRunways.length,6);assert.equal(eventRunwayStrips.length,3);

@@ -20,6 +20,12 @@ export function validateAircraftDefinition(d){
  d.engines.forEach((e,i)=>{if(e.id!==i||!Number.isFinite(e.yawArmM)||!Number.isFinite(e.audioPan)||e.reverseAvailable!==undefined&&typeof e.reverseAvailable!=='boolean')throw new Error('Invalid aircraft engine '+i);positive(e.maxThrustN,'engine thrust');});
  const f=d.flaps,n=f?.labels?.length;
  if(!n||n<2||['limitsKt','angles','vappKt','managedSpeedKt'].some(k=>f[k]?.length!==n||f[k].some(v=>!Number.isFinite(v))))throw new Error('Invalid aircraft flap table');
+ if(f.confOne){
+  const r=f.confOne,a=r.slatDegrees;
+  if(f.labels.join()!=='0,1,2,3,FULL'||a?.length!==n||a[0]!==0||a[1]<=0||a.some((v,i)=>!Number.isFinite(v)||v<a[i-1]))throw new Error('Invalid slat schedule');
+  for(const k of ['extendKt','retractKt','limitKt','slatsOnlyManagedKt','slatRateDegS'])positive(r[k],k);
+  if(!(r.extendKt<r.retractKt&&r.retractKt<r.limitKt&&r.limitKt<f.limitsKt[1]))throw new Error('Invalid CONF 1 speeds');
+ }
  const lift=d.aerodynamics?.liftZero;
  if(lift!==undefined&&(!Array.isArray(lift)||lift.length!==n||!lift.every(Number.isFinite)))throw new Error('Invalid aircraft flap lift table');
  for(const i of [...f.allowedLandingConfigurations,...f.landingConfigurations,f.defaultLandingConfiguration])if(!Number.isInteger(i)||i<0||i>=n)throw new Error('Invalid aircraft landing configuration');
@@ -41,7 +47,7 @@ export function validateAircraftDefinition(d){
  if(!d.visual?.assetVersions||!d.visual.variants?.[d.visual.defaultVariant])throw new Error('Missing aircraft visual assets');
  const asset=d.visual.assetVersions[d.defaultAppearance.assetVersion];if(!asset||asset.uvLayout!==d.defaultAppearance.uvLayout||!asset.root||!asset.path||!asset.paintMaterial)throw new Error('Incompatible aircraft asset/UV contract');
  for(const group of Object.values(d.geometry.contacts))for(const p of group)if(['x','y','z'].some(k=>!Number.isFinite(p[k])))throw new Error('Invalid aircraft contact point');
- const signals=new Set(['gearPosition','retractedGear','gearDoor','flapPosition','flapAngle','slatFraction','pitch','roll','rudder','steer','spoiler',...d.engines.map(e=>'reverse'+e.id)]);
+ const signals=new Set(['gearPosition','retractedGear','gearDoor','flapPosition','flapAngle','slatAngle','slatFraction','pitch','roll','rudder','steer','spoiler',...d.engines.map(e=>'reverse'+e.id)]);
  for(const t of d.visual.rig.transforms)if(!t.node||!['x','y','z'].includes(t.axis)||!['rotation','position'].includes(t.property)||!signals.has(t.signal)||!Number.isFinite(t.scale)||t.offset!==undefined&&!Number.isFinite(t.offset)||t.visible&&(!signals.has(t.visible.signal)||!Number.isFinite(t.visible.above)))throw new Error('Invalid aircraft rig transform');
  for(const fan of d.visual.rig.fans)if(!d.engines[fan.engine])throw new Error('Invalid aircraft fan binding');
  return d;

@@ -413,3 +413,15 @@ test('CX780 brake carriers, local fire, cooling, seek and retry on the productio
   assert.equal(cloud().count,0);
  }finally{v.dispose();}
 });
+
+import {stepFlaps,KT} from '../src/flight.js';
+import {stepConfiguration} from '../src/sim/configuration.js';
+import {updateCx780Relief} from '../src/history/cx780/runtime.js';
+test('CX780 F RELIEF leaves CONF 2 slats extended and holds eight degrees down to the release threshold',()=>{
+ const s=newCx780();assert(stepFlaps(s));
+ for(const [kt,relief] of [[210,true],[201,true],[199,false],[204,false],[205,true]]){
+  s.speed=kt/KT;updateCx780Relief(s);stepConfiguration(s,15);
+  assert.equal(s.cx780.flapRelief,relief);assert.equal(s.flaps,2);assert.equal(s.slatAngle,20);
+  assert.equal(s.flapPosition,relief?1:2);
+ }
+});

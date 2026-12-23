@@ -14,7 +14,7 @@ import {t} from '../src/i18n/index.js';
 
 // Numerical fixtures exercise sustained hazards without pretending to be
 // end-to-end flight evidence. Runtime path coverage below uses real integrators.
-function fixture(){const s=createFlight('landing');Object.assign(s,{y:4000,flaps:0,flapPosition:0,gear:false,gearPosition:0,pitch:0,roll:0});s.airData.ias=200/KT;s.airData.loadFactor=1;s.verticalSpeed=0;return s;}
+function fixture(){const s=createFlight('landing');Object.assign(s,{y:4000,flaps:0,flapPosition:0,slatAngle:0,gear:false,gearPosition:0,pitch:0,roll:0});s.airData.ias=200/KT;s.airData.loadFactor=1;s.verticalSpeed=0;return s;}
 function hold(s,seconds){for(let i=0;i<Math.round(seconds*100)&&!s.result;i++){s.time+=.01;updateFlightEnvelope(s,.01);updateFlightAlerts(s);}return s;}
 const active=(s,key)=>s.alerts.items.some(a=>a.key===key);
 
@@ -77,7 +77,7 @@ test('ground, water, presentation and incapacitation cannot accumulate new envel
  }
 });
 for(const levelId of [null,'history-us1549','history-qf32','history-sichuan8633'])test(`shared runtime safety runs after ${levelId??'ordinary flight'} integrator`,()=>{
- const s=levelId?createFlight(null,{levelId}):fixture();s.autoPilot=false;s.flaps=s.flapPosition=0;s.gear=false;s.gearPosition=0;
+ const s=levelId?createFlight(null,{levelId}):fixture();s.autoPilot=false;s.flaps=s.flapPosition=s.slatAngle=0;s.gear=false;s.gearPosition=0;
  setMotion(s,{speed:405/KT,verticalSpeed:0});for(let i=0;i<70&&!s.result;i++)advanceFlight(s,{},.01);
  assert(!s.result);assert(active(s,'envelope-overspeed'));assert(s.flightEnvelope.timers.overspeed.on<.72,'one safety pass per physics tick');
 });

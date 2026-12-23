@@ -1,3 +1,4 @@
+import {configurationPosition} from './configuration.js';
 import {cx780FlapLimit} from '../history/cx780/profile.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
 import {airportOf} from '../airports/registry.js';
@@ -13,8 +14,9 @@ export function flightLimits(s){
  const sound=Math.sqrt(1.4*287.05*(288.15-.0065*Math.min(11000,altitude)));
  const machLimitKt=e.maxMach*sound*KT*Math.sqrt((s.airData?.density??SEA_LEVEL_DENSITY)/SEA_LEVEL_DENSITY);
  const airframeKt=Math.min(e.maxIasKt,machLimitKt);
- const flapIndex=Math.ceil(clamp(s.flapPosition-.01,0,d.flaps.limitsKt.length-1));
- const flapKt=flapIndex>0?(s.cx780?cx780FlapLimit(s,flapIndex):d.flaps.limitsKt[flapIndex]):Infinity;
+ const flapIndex=Math.ceil(clamp(configurationPosition(s)-.01,0,d.flaps.limitsKt.length-1));
+ const plusF=flapIndex===1&&s.slatAngle!=null&&s.flapPosition>.001;
+ const flapKt=!flapIndex?Infinity:plusF?d.flaps.confOne.limitKt:s.cx780?cx780FlapLimit(s,flapIndex):d.flaps.limitsKt[flapIndex];
  const gearKt=s.gearPosition>.01?d.gear.extensionLimitKt:Infinity;
  const extended=flapIndex>0;
  return{airframeKt,flapKt,gearKt,maxKt:Math.min(airframeKt,flapKt,gearKt),maxG:extended?e.extendedMaxG:e.maxG,minG:extended?e.extendedMinG:e.minG};

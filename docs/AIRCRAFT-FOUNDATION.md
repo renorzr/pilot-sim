@@ -166,3 +166,56 @@ Other definitions must supply the complete runway contact contract and retain
 its validation. Both adapters render the actual physical pose without lifting.
 The GLB/tyre audit for geometry-v1 is in `game/tests/a330-342.test.mjs`; the shared
 runway support-vertex audit reports that separate owner explicitly.
+
+## Airbus high lift
+
+The five lever detents are 0, 1, 2, 3 and FULL. On departure use F or the
++ button to set takeoff flaps. Shift+F or − retracts one detent. FLAPS shows
+the lever, CONF the surfaces. Only the trailing edge moves automatically
+between 1 and 1+F. The lever stays at 1.
+
+| Model | Slat ° at 1 / 2 / 3 / FULL | Flap ° at 1+F / 2 / 3 / FULL | Retract ≥ kt | Extend ≤ kt | VFE 1 / 1+F kt |
+| --- | --- | --- | ---: | ---: | --- |
+| A319 | 18 / 22 / 22 / 27 | 10 / 15 / 20 / 40 | 210 | 100 | 230 / 215 |
+| A320 | 18 / 22 / 22 / 27 | 10 / 15 / 20 / 35 | 210 | 100 | 230 / 215 |
+| A321-211 | 18 / 22 / 22 / 27 | 10 / 14 / 21 / 25 | 210 | 100 | 235 / 225 |
+| A330-203 | 16 / 20 / 23 / 23 | 8 / 14 / 22 / 32 | 200 | 100 | 240 / 215 |
+| A330-342 | 16 / 20 / 23 / 23 | 8 / 14 / 22 / 32 | 200 | 100 | 240 / 215 |
+| A380-800 | 20 / 20 / 23 / 23 | 8 / 17 / 26 / 33 | 212 | 205 | 263 / 222 |
+
+References and assumptions for these game profiles
+
+- [EASA.A.064, sections 1–3](https://www.easa.europa.eu/en/downloads/16507/en)
+  supplies the narrowbody schedules. The A320 uses the 35° FULL option.
+  A321-211 uses the higher VFE option consistent with its existing 235 kt
+  placard. [ATA 27 training, extension and retraction in flight](https://pdfcoffee.com/a319-a320-a321-technical-training-manual-mechanics-electrics-amp-avionics-course-27-flight-controls-4-pdf-free.html)
+  gives the 100/210 kt logic. The game includes equality at the lower edge.
+- [A330 FCOM 1.27.50](https://cockpitseeker.com/wp-content/uploads/goodies/ac/A330/330FCOM1.pdf#page=507)
+  gives the 200 kt retraction and 100 kt reset. Both engine variants use
+  the [A330-200/-300 VFE table](https://openairdocs.org/files/sha256/f7/92/f7921ce6875fc2fc8c3f765a120e7938eb14ca2bde58743687b0c6913825a0ee#page=34)
+  with the 16/8/0 option for 1+F. CX780 retains its separate CONF 2
+  load relief and warning schedule.
+- [A380 Flight Deck and Systems Briefing, Slats and Flaps](https://studylib.net/doc/25256268/a380-briefing-for-pilots-part-2)
+  specifies automatic extension in CONF 1 at 205 kt and retraction in
+  1+F at 212 kt. The [briefing's speed table](https://www.scribd.com/document/904053576/A380-FD-Systems-Briefing)
+  supplies the angles. Slowing just below 212 kt retains CONF 1.
+
+The simulator uses indicated airspeed as a low-speed CAS approximation.
+In the band between the two thresholds, selecting 1 on the ground or from
+2 commands 1+F. Extending from 0 in flight commands 1. With the lever held,
+the last command survives liftoff and speed reversals. Above the upper edge
+even a 2→1 selects slats only. Extension commands still check the lever
+speed table. Other detents retain the game's existing speed limits.
+
+The calibrated polars represent coupled detents. The model allocates 35%
+of the first notch to slats, using the difference between actual slat angle
+and the angle expected at the current trailing-edge position. QF32 already
+accounts for lost slat authority in its damaged polar. The split, actuator
+rates and 5 kt managed-speed increment for slats alone are gameplay
+estimates. These profiles do not model the full SFCC or aircraft-specific
+options beyond the selected schedules.
+
+Checkpoints store the lever, last processed lever, 1+F command, slat degrees
+and continuous flap position. The recording preserves the packed flap
+columns and adds an optional high-lift channel. Commands step and physical
+positions interpolate. Legacy recordings retain the coupled animation.

@@ -1,3 +1,4 @@
+import {configurationPosition} from '../../sim/configuration.js';
 import {installApproachWeather} from '../../missions/approach-weather.js';
 import {approachDeviations,approachDeviationWarning,monitorApproach,resetApproachMonitor} from '../../missions/approach-monitor.js';
 import {aircraftDefinition} from '../../aircraft/registry.js';
@@ -66,11 +67,9 @@ export function selectCx780Lever(s,index,value){
 }
 export const cx780Idle=s=>s.engines.every(e=>(e.lever??s.throttle)<.025);
 export {cx780FlapLimit} from './profile.js';
-export function cx780FlapTarget(s){
+export function updateCx780Relief(s){
  // Report CONF 2 selected with trailing-edge flaps at 8° instead of 14°.
- const relief=s.flaps===2&&(s.speed*KT>204||(s.cx780.flapRelief&&s.speed*KT>199));
- s.cx780.flapRelief=relief;
- return relief?1.38:s.flaps;
+ s.cx780.flapRelief=s.flaps===2&&(s.speed*KT>204||(s.cx780.flapRelief&&s.speed*KT>199));
 }
 function fail(s,reason,title,detail){
  s.cx780.failure=reason;
@@ -175,7 +174,7 @@ export function advanceCx780(s,dt,{checkpoint,emit=()=>{}}){
   if(s.weather.approach&&h.stage==='approach'&&!s.goAround&&s.z>0&&(s.y-hSupport)*FT>=50){
    // The report gives a 158 kt VLS and a 240 kt Vmax before CONF 2.
    // Flap relief retains the CONF 1 warning limit while CONF 2 is selected.
-   const configuration=s.flaps===2&&h.flapRelief?1:Math.ceil(s.flapPosition);
+   const configuration=s.flaps===2&&h.flapRelief?1:Math.ceil(configurationPosition(s));
    const deviations=approachDeviations(s,[158,cx780FlapLimit(s,configuration)]);
    deviations.lateral||=Math.abs(wrap(s.airData.groundTrack))>=4*RAD;
    monitorApproach(s,dt,deviations,emit);

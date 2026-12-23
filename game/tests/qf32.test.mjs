@@ -258,3 +258,11 @@ test('QF32 smoke responds to crosswind while old recordings use the sampled laun
  fx.update(s,sample);assert(!smoke.visible&&!fragment.visible);
  fx.dispose();
 });
+
+import {stepFlaps,KT} from '../src/flight.js';
+test('QF32 disabled slats stay in while the slow trailing edge travels',()=>{
+ const s=start();triggerQf32(s);s.speed=190/KT;assert(stepFlaps(s));assert(stepFlaps(s));
+ tick(s,1);assert.equal(s.slatAngle,0);assert.equal(s.flaps,2);
+ assert(Math.abs(s.flapPosition-.08)<1e-6);
+ const r=new FlightRecording();r.observe(s);assert.equal(r.sample(0,s.time).slatAngle,0);
+});

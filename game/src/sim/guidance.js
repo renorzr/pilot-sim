@@ -1,3 +1,4 @@
+import {configurationPosition} from '../sim/configuration.js';
 import {speedLimitedDescent} from './flight-envelope.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
 import {KT,G,FT,RAD,clamp,wrap,massOf} from './constants.js';
@@ -37,5 +38,5 @@ export function computeGuidance(s,approachAltitude){
  if(vs>0)vs=Math.min(vs,maxClimb);
  if(!s.cx780)vs=speedLimitedDescent(s,vs);
  s.guidance.verticalSpeed=vs;
- s.guidance.pitch=clamp(trimAlpha(s)+Math.atan2(vs-a.wind.y,Math.max(a.horizontal,20))+(vs-s.verticalSpeed)*.009+(glide?(s.speed*KT-((s.flapPosition>=.5)?165:185))*.006:0),-.18,.28);
+ s.guidance.pitch=clamp(trimAlpha(s)+Math.atan2(vs-a.wind.y,Math.max(a.horizontal,20))+(vs-s.verticalSpeed)*.009+(glide?(s.speed*KT-((configurationPosition(s)>=.5)?165:185))*.006:0),-.18,.28);
 }

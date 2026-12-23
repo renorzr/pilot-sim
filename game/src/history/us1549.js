@@ -1,4 +1,4 @@
-import {stepConfiguration} from '../sim/configuration.js';
+import {aerodynamicPosition,configurationPosition,stepConfiguration} from '../sim/configuration.js';
 import {resolveAircraft} from '../aircraft/catalog.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
 import {US1549_PROFILE as P} from './us1549-profile.js';
@@ -21,7 +21,7 @@ const event=(s,type,data={})=>s.mission.events.push({type,time:s.time,controlSou
 export const historyHeight=s=>Math.max(0,s.y-P.water.levelMSL)*FT;
 export function historyReferenceSpeed(s,{approach=false}={}){
  const cd=P.aerodynamics.cleanDrag+configurationDrag(s)+2*P.aerodynamics.failedEngineDrag;
- const max=liftMaximum(s.flapPosition,s.aerodynamics,aircraftDefinition(s)),stall=Math.sqrt(2*massOf(s)*G/(SEA_LEVEL_DENSITY*aircraftDefinition(s).airframe.wingArea*max))*KT;
+ const max=liftMaximum(aerodynamicPosition(s),s.aerodynamics,aircraftDefinition(s)),stall=Math.sqrt(2*massOf(s)*G/(SEA_LEVEL_DENSITY*aircraftDefinition(s).airframe.wingArea*max))*KT;
  if(approach){const flare=!selectedHistoricalRunway(s)&&s.historical?.manualTarget!=='free'?clamp((250-historyHeight(s))/200,0,1):0;return stall*(1.18-.12*flare);}
  return Math.sqrt(2*massOf(s)*G/(SEA_LEVEL_DENSITY*aircraftDefinition(s).airframe.wingArea*Math.sqrt(cd/P.aerodynamics.inducedDrag)))*KT;
 }
@@ -31,7 +31,7 @@ export function selectHistoricalTarget(s,target){
  if(h.manualTarget===target)return false;h.manualTarget=target;h.strategy=target==='river'?'river':runway?'runway':'hold';h.heldHeading=s.yaw;
  event(s,'manual-navigation-target',{target,runway:runway?.id,airport:runway?.airport});return true;
 }
-export const historicalApproach=s=>s.historical.controlSource==='player'&&(selectedHistoricalRunway(s)?s.flapPosition>.01: s.historical.manualTarget!=='free'&&historyHeight(s)<800);
+export const historicalApproach=s=>s.historical.controlSource==='player'&&(selectedHistoricalRunway(s)?configurationPosition(s)>.01: s.historical.manualTarget!=='free'&&historyHeight(s)<800);
 export function initializeHistorical(s,{mode='guided',practice=false,finalApproach=false,decisionSeed=historicalDecisionSeed(),...voices}={}){
  const p=eventProject(P.initial.longitude,P.initial.latitude);
  s.aircraft=resolveAircraft(P.aircraft);
@@ -157,7 +157,7 @@ export function historicalPilotInput(s,{approach=false}={}){
  const windCross=a.wind.x*Math.cos(heading)+a.wind.z*Math.sin(heading);heading-=Math.asin(clamp(windCross/Math.max(a.tas,30),-.3,.3));
  const limit=h.controlSource==='copilot'&&h.execution?.bankLimit|| (runway?32:24),bank=clamp(wrap(heading-s.yaw)*1.2,-limit*RAD,limit*RAD),gamma=-Math.atan2(a.drag,massOf(s)*G);
  let descent=gamma;
- if(runway){const g=runwayGeometry(s,runway);if(s.gearPosition>.1||s.flapPosition>.1){const path=runway.elevationM+3+Math.max(0,250-g.along)*Math.tan(3*RAD),sink=-a.groundSpeed*Math.tan(3*RAD)-clamp((s.y-path)*.04,-3,5);descent=Math.atan2(clamp(sink,-9,-.7),Math.max(30,a.horizontal));}}
+ if(runway){const g=runwayGeometry(s,runway);if(s.gearPosition>.1||configurationPosition(s)>.1){const path=runway.elevationM+3+Math.max(0,250-g.along)*Math.tan(3*RAD),sink=-a.groundSpeed*Math.tan(3*RAD)-clamp((s.y-path)*.04,-3,5);descent=Math.atan2(clamp(sink,-9,-.7),Math.max(30,a.horizontal));}}
  const pitch=clamp(trimAlpha(s,target)+descent+(a.ias-target)*.0045,-.16,.24);
  s.guidance={pitch,roll:bank,verticalSpeed:-a.drag*a.tas/(massOf(s)*G)};
  return{pitch:clamp((pitch-s.pitch)*3.2-s.pitchRate*2,-1,1),steer:clamp((bank-s.roll)*2.3-s.rollRate*.7,-1,1),throttle:0,rudder:0,brake:false};

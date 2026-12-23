@@ -13,7 +13,7 @@ export function Qf32Panel({state:s,onAction}){
   <p className="qf32-control">{s.autoPilot?'AP保持飞行':'人工操纵'} · {q.crewThrust?'机组管理推力':'人工推力'}</p>
   {q.triggered&&<details className="qf32-capability" open={!['approach','rollout'].includes(q.stage)}><summary>剩余能力</summary><dl>
    <div><dt>发动机 1 / 2 / 3 / 4</dt><dd>{s.engines.map(e=>e.status==='running'?'ON':e.status==='failed'?'FAIL':'OFF').join(' / ')}</dd></div>
-   {q.observed?<><div><dt>前缘缝翼</dt><dd>{q.damage.slats===0?'不可用':'部分可用'}</dd></div><div><dt>后缘襟翼</dt><dd>{q.damage.flapRate<.7?'慢速动作':'可用'} · CONF {s.flapPosition.toFixed(1)}</dd></div><div><dt>放轮方式</dt><dd>{q.damage.normalGear?'正常可用':'需备用放轮'}</dd></div><div><dt>制动 / 扰流板</dt><dd>能力下降</dd></div><div><dt>放油</dt><dd>不可用</dd></div></>:<p>损伤待评估 · 根据机组和仪表核对</p>}
+   {q.observed?<><div><dt>前缘缝翼</dt><dd>{q.damage.slats===0?'不可用':'部分可用'}</dd></div><div><dt>后缘襟翼</dt><dd>{q.damage.flapRate<.7?'慢速动作':'可用'} · F {s.flapPosition.toFixed(1)}</dd></div><div><dt>放轮方式</dt><dd>{q.damage.normalGear?'正常可用':'需备用放轮'}</dd></div><div><dt>制动 / 扰流板</dt><dd>能力下降</dd></div><div><dt>放油</dt><dd>不可用</dd></div></>:<p>损伤待评估 · 根据机组和仪表核对</p>}
    <div><dt>起落架实际位置</dt><dd>{s.gearPosition>.98?'DOWN':s.gearPosition<.02?'UP':`${Math.round(s.gearPosition*100)}%`}</dd></div>
   </dl></details>}
   {q.observed&&(q.mode==='guided'||q.planned)&&<div className="qf32-performance"><strong>着陆性能 · 估算</strong><div className="history-metrics"><span>目标 <b>{p.targetSpeedKt} kt</b></span><span>构型 <b>CONF {p.configuration}</b></span></div><p>{`所需 ${p.requiredM} m / 跑道 ${p.runwayM} m`}</p><p className={p.marginM<0?'qf32-caution':''}>{s.landed?`剩余跑道 ${p.remainingM} m`:`预计余量 ${p.marginM} m`}</p><small>按当前重量、可用反推和最大制动估算，接地偏晚会减少余量。</small></div>}

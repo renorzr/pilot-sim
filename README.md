@@ -161,7 +161,7 @@ Play in landscape. Portrait orientation pauses flight and shows a rotation promp
 | Q / E | Rudder left / right; assistance is on by default |
 | W / S | Increase / decrease thrust lever |
 | Z / L / T | IDLE / CL / TOGA; T also starts a go-around or touch-and-go |
-| F / Shift+F | Extend / retract flaps one detent |
+| F / Shift+F | Move the flap lever one detent. Airbus departures start at 0. Select the takeoff setting before the roll. |
 | G | Landing gear |
 | I / A | Arm APPR / toggle AP1 |
 | D / U | Flight director / autothrust |

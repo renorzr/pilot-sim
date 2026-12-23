@@ -1,3 +1,4 @@
+import {highLiftStatus} from './sim/configuration.js';
 import {routeTarget} from './missions/route.js';
 import {indicatedAirspeed,indicatedSpeedValid} from './sim/air-data-sensors.js';
 import {flightLimits} from './sim/flight-envelope.js';
@@ -7,7 +8,7 @@ import {SHUANGLIU}from'./airports/registry.js';
 import {escapeRoute,msl}from'./history/sichuan/geometry.js';
 import {surfaceHeight}from'./terrain/heightfield.js';
 import {QF32_RUNWAY,holdingPoints,returnPoints,qf32Navigation}from'./history/qf32/geometry.js';
-import {aircraftDefinition,flapLabels} from './aircraft/registry.js';
+import {aircraftDefinition} from './aircraft/registry.js';
 import {groundActive,groundRoute,departureOf,remainingTaxiDistance} from './missions/ground.js';
 import {effectivePathPoints,pathSolution,legOrigin} from './missions/navigation-path.js';
 import {airlineNavigationActive,airlineTarget} from './missions/airline-navigation.js';
@@ -209,7 +210,9 @@ function engine(c,s,w,h) {
   const gearMoving=Math.abs(s.gearPosition-(s.gear?1:0))>.02;
   text(c,'GEAR',14,positions.gear??169,13);text(c,gearMoving?'移动中':s.gearPosition>.98?'DOWN':'UP',w-14,positions.gear??169,13,gearMoving?'#ffbf78':s.gearPosition>.98?green:muted,'right');
   for(let i=0;i<aircraftDefinition(s).gear.lights;i++){c.beginPath();c.fillStyle=gearMoving?'#ffbf78':s.gearPosition>.98?green:'#35414a';c.arc(w/2-(aircraftDefinition(s).gear.lights-1)*8+i*16,positions.gearLights??188,4,0,2*Math.PI);c.fill();}
-  text(c,'FLAPS',14,positions.flaps??214,13);text(c,s.systems.flapsJammed?'CONF '+flapLabels(s)[Math.round(s.flapPosition)]+' JAM':'CONF '+flapLabels(s)[s.flaps]+(Math.abs(s.flapPosition-s.flaps)>.05?' …':''),w-14,positions.flaps??214,13,green,'right');
+  const lift=highLiftStatus(s),status=lift.jam?' JAM':lift.relief?' RELIEF':lift.moving?' …':lift.limited?' LIM':'';
+  text(c,'FLAPS '+lift.lever,14,positions.flaps??214,13);
+  text(c,'CONF '+lift.conf+status,w-14,positions.flaps??214,13,lift.jam||lift.limited?'#ffbf78':green,'right');
   text(c,'SPLRS',14,positions.spoilers??245,13);text(c,s.spoilersDeployed?'DEPLOY':s.spoilersArmed?'ARM':'OFF',w-14,positions.spoilers??245,13,s.spoilersArmed?green:muted,'right');
   text(c,'A/BRK',14,positions.autobrake??274,13);text(c,s.autoBrake+(s.autoBrakeActive?' ON':''),w-14,positions.autobrake??274,13,s.autoBrake!=='OFF'?green:muted,'right');
   const reverseActive=s.cx780?s.engines.some(e=>e.reversePosition>.95):s.reverse;

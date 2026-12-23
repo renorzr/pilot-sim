@@ -1,3 +1,4 @@
+import {aerodynamicPosition} from '../../sim/configuration.js';
 import{clamp,RAD,KT}from'../../sim/constants.js';
 import{surfaceHeight}from'../../terrain/heightfield.js';
 import{refreshAirData,setMotion,trimAlpha,criticalAlpha}from'../../sim/aerodynamics.js';
@@ -33,7 +34,7 @@ export function commitAwakening(s){const q=s.sichuan,t=q.incapacitation;if(!t||t
  t.skippedSeconds=Math.max(t.skippedSeconds,drop/Math.max(45,origin.speed*.55));
  s.time+=t.skippedSeconds;
  Object.assign(s,{x,z,y,yaw:heading,roll:sign*c.roll,pitch:0,verticalSpeed:c.vs,pitchRate:0,rollRate:0,yawRate:0,airborne:true,landed:false,autoPilot:false,throttle:origin.throttle??.35});
- refreshAirData(s);setMotion(s,{speed:c.ias/KT,verticalSpeed:c.vs,yaw:heading});s.pitch=kind==='stall'?s.airData.gamma+criticalAlpha(s.flapPosition,s.aerodynamics)*1.06:clamp(trimAlpha(s)+s.airData.gamma,-1.2,.2);refreshAirData(s);
+ refreshAirData(s);setMotion(s,{speed:c.ias/KT,verticalSpeed:c.vs,yaw:heading});s.pitch=kind==='stall'?s.airData.gamma+criticalAlpha(aerodynamicPosition(s),s.aerodynamics)*1.06:clamp(trimAlpha(s)+s.airData.gamma,-1.2,.2);refreshAirData(s);
  // Consciousness can briefly return without curing hypoxia or cold. Low cabin
  // altitude/oxygen must subsequently earn physiological recovery in updateOxygen.
  q.cabinAltitude=msl(s);q.hypoxiaRateAt=null;q.coldPitch=q.coldRoll=0;q.handsAway=0;q.recoveryKind=kind;q.discontinuity=(q.discontinuity||0)+1;q.wokeAt=s.time;q.awakeUntil=s.time+12;

@@ -1,5 +1,5 @@
 import {resolveAircraft} from '../../aircraft/catalog.js';
-import {speedLimitedDescent} from '../../sim/flight-envelope.js';
+import {speedLimitedDescent,flightLimits} from '../../sim/flight-envelope.js';
 import {hasImmediateFlightHazard} from '../../sim/alerts.js';
 import {stepConfiguration} from '../../sim/configuration.js';
 import{updateSichuanEnvironment,coldControlScale}from'./environment.js';
@@ -50,7 +50,7 @@ function guide(s){
  const q=s.sichuan,a=s.airData,point=escapeRoute[Math.min(q.routeIndex,escapeRoute.length-1)];
  if(q.broken&&q.stage!=='approach'&&!s.landed&&Math.hypot(s.x-point.x,s.z-point.z)<2000){q.routeIndex++;if(q.routeIndex>=escapeRoute.length){q.stage='approach';q.crewFly=q.crewThrust=false;queueSichuan(s,'handover');queueSichuan(s,'clearance');save(s,'手动末进近');}else save(s,'返场航路');}
  let alt=q.broken?Math.max(Math.min(point.altitude,msl(s)-800),terrainFloor(s)):SICHUAN_START_ALTITUDE,heading=q.broken?Math.atan2(point.x-s.x,-(point.z-s.z)):wrap((270-A.runway.heading)*RAD),speed=q.broken?250:280;
- if(q.routeIndex>=2)speed=210;if(q.routeIndex>=3)speed=185;if(q.goArounds&&s.flapPosition>0)speed=Math.min(speed,aircraftDefinition(s).flaps.limitsKt[Math.ceil(s.flapPosition)]-10);
+ if(q.routeIndex>=2)speed=210;if(q.routeIndex>=3)speed=185;if(q.goArounds)speed=Math.min(speed,flightLimits(s).flapKt-10);
  if(q.stage==='approach'){alt=A.elevationM+finalY(s.z)-2.8;heading=Math.atan2(-s.x,Math.max(1000,Math.min(5000,s.z)));speed=151;}
  if(q.broken)heading-=Math.asin(clamp((a.wind.x*Math.cos(heading)+a.wind.z*Math.sin(heading))/Math.max(30,a.horizontal),-.3,.3));
  const targetY=alt-A.elevationM+2.8,vs=speedLimitedDescent(s,q.stage==='approach'?clamp(-a.groundSpeed*Math.tan(3*RAD)+(targetY-s.y)*.12,-8,4):clamp((targetY-s.y)*.1,q.broken?-45:-3,4));

@@ -1,3 +1,4 @@
+import {configurationPosition,aerodynamicPosition} from '../sim/configuration.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
 import {recoveryInstruction} from './recovery.js';
 import {FT,KT,RAD,RUNWAY,clamp,wrap} from '../sim/constants.js';
@@ -68,7 +69,7 @@ export function onExpandedGoAround(s){
 }
 export function glideInfo(s){
  const height=ra(s)/FT,q=s.airData.q,weight=s.weight*1000*9.80665;
- const cl=weight/Math.max(q*aircraftDefinition(s).airframe.wingArea,1),cd=.022+.008*s.flapPosition+.022*s.gearPosition+.043*cl*cl+.016;
+ const cl=weight/Math.max(q*aircraftDefinition(s).airframe.wingArea,1),cd=.022+.008*aerodynamicPosition(s)+.022*s.gearPosition+.043*cl*cl+.016;
  const ratio=cl/Math.max(cd,.01),range=Math.max(0,height-15)*ratio*Math.max(.5,s.airData.groundSpeed/Math.max(s.airData.tas,1));
  return{range,margin:range-Math.max(s.z,0),ratio};
 }
@@ -100,7 +101,7 @@ export function expandedChecks(s){
  if(s.goAround){const maxFlaps=s.systems.flapsJammed?s.systems.jammedPosition:1;return[{label:'识别情景并选择复飞',ok:s.goAround&&!m.lateDecision},{label:'正爬升 / 足够推力',ok:s.verticalSpeed>0},{label:'起落架收起',ok:s.gearPosition<.02},{label:s.systems.flapsJammed?'保持卡阻的实际 CONF 2':'襟翼收至 1 或以下',ok:s.flapPosition<=maxFlaps+.05},{label:`${goAroundAltitude(s)} ft 附近，150–220 kt`,ok:ra(s)>=goAroundAltitude(s)-30&&s.speed*KT>=150&&s.speed*KT<=220}];}
  if(s.route?.active&&!s.route.inFinal)return[{label:'已离地并收轮',ok:s.airborne&&s.gearPosition<.02},{label:`当前：${s.route.points[s.route.index].name}`,ok:true},{label:`航段进度 ${s.route.visited.length} / 4`,ok:s.route.visited.length===4},{label:'按 ND 航线返场，不跳段',ok:Math.abs(s.route.crossTrack)<1500},...(m.kind==='engine-return'?[{label:'确认左发失效，使用剩余动力',ok:m.triggered&&m.acknowledged}]:[])];
  if(m.kind==='low-visibility'&&!m.recovery)return[{label:'识别最低高度 / 引导失效',ok:m.triggered||m.avoided},{label:'及时选择复飞',ok:s.goAround&&!m.lateDecision},{label:'起落架收起 / 襟翼 ≤1',ok:s.gearPosition<.02&&s.flapPosition<=1.05},{label:'3000 ft 附近，150–220 kt',ok:ra(s)>=2970&&s.speed*KT>=150&&s.speed*KT<=220},{label:'稳定 3 秒',ok:m.stableSeconds>=3}];
- if(m.kind==='dual-glide')return[{label:'确认双发失效',ok:m.triggered&&m.acknowledged},{label:'保持 165–200 kt，避免失速',ok:s.speed*KT>=165&&s.speed*KT<=200&&!s.airData.stalled},{label:'跑道预计可达（仅估算）',ok:glideInfo(s).margin>=-200},{label:'起落架放下、CONF 1',ok:s.gearPosition>.98&&Math.abs(s.flapPosition-1)<.05},{label:'在跑道接地并制动停稳',ok:s.landed&&s.airData.groundSpeed<.6}];
+ if(m.kind==='dual-glide')return[{label:'确认双发失效',ok:m.triggered&&m.acknowledged},{label:'保持 165–200 kt，避免失速',ok:s.speed*KT>=165&&s.speed*KT<=200&&!s.airData.stalled},{label:'跑道预计可达（仅估算）',ok:glideInfo(s).margin>=-200},{label:'起落架放下、CONF 1',ok:s.gearPosition>.98&&Math.abs(configurationPosition(s)-1)<.05},{label:'在跑道接地并制动停稳',ok:s.landed&&s.airData.groundSpeed<.6}];
  return[...(m.fault?[{label:'识别并确认故障',ok:m.triggered&&m.acknowledged}]:[]),...(m.kind==='athr-failure'?[{label:'匹配推力杆，解除 THR LK',ok:m.manualTakenOver},{label:'手动控速保持 10 秒',ok:(m.manualBest||0)>=10}]:[]),{label:`目标速度 ${s.vapp} kt`,ok:Math.abs(s.speed*KT-s.vapp)<10},{label:'起落架三绿灯 / 实际着陆构型',ok:s.gearPosition>.98&&Math.abs(s.flapPosition-s.landingConfig)<.05},{label:'着陆检查完成',ok:s.landingChecklistConfirmed},{label:'保持跑道方向和下降率',ok:Math.abs(s.locDeviation)<.5&&s.verticalSpeed>-5.5}];
 }
 export function expandedInstruction(s){
@@ -113,7 +114,7 @@ export function expandedInstruction(s){
   if(ra(s)<80)return '无动力末进近 · 提前柔和拉平，控制下降率';
   if(s.z>3000)return `滑翔目标 185 kt · 预计可达 ${(glideInfo(s).range/1000).toFixed(1)} km`;
   if(s.gearPosition<.98)return '接近跑道 · G 放轮，监控剩余能量';
-  if(s.flapPosition<.95)return '约 2 km · F 放至 CONF 1，目标 165 kt';
+  if(configurationPosition(s)<.95)return '约 2 km · F 放至 CONF 1，目标 165 kt';
   return null;
  }
  if(m.kind==='athr-failure'&&m.triggered){

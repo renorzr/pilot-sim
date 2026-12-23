@@ -28,6 +28,42 @@ function foldTrentBands(mesh){
  mesh.geometry.setAttribute('uv',uv);
 }
 
+// Each high-lift mesh is authored in chord sections at constant local X.
+// Its single X pivot would swing the swept tip away from the wing. Move
+// each section's pivot to its own hinge (aft edge for slats, forward for
+// flaps). Two relative GPU offsets supply R^-1 h - h before joint rotation.
+// This preserves the authored UVs, draw batches and the recorded joint angle.
+function sweptHinges(THREE,definition,get){
+ const bindings=[];
+ if(!definition.flaps.confOne)return bindings;
+ for(const {node,signal} of definition.visual.rig.transforms){
+  if(signal!=='slatAngle'&&signal!=='flapAngle')continue;
+  const joint=get(node),slat=signal==='slatAngle';
+  for(const mesh of joint?.children??[]){
+   if(!mesh.isMesh)continue;
+   const g=mesh.geometry,p=g.attributes.position,sections=new Map();
+   for(let i=0;i<p.count;i++){
+    const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+    const h=sections.get(x)??{bottom:y,top:y,z};
+    h.bottom=Math.min(h.bottom,y);h.top=Math.max(h.top,y);
+    h.z=slat?Math.max(h.z,z):Math.min(h.z,z);
+    sections.set(x,h);
+   }
+   const sine=new THREE.BufferAttribute(new Float32Array(p.count*3),3);
+   const cosine=new THREE.BufferAttribute(new Float32Array(p.count*3),3);
+   for(let i=0;i<p.count;i++){
+    const h=sections.get(p.getX(i)),y=(h.bottom+h.top)/2;
+    sine.setXYZ(i,0,h.z,-y);cosine.setXYZ(i,0,y,h.z);
+   }
+   g.computeBoundingBox();g.computeBoundingSphere();
+   g.morphTargetsRelative=true;g.morphAttributes.position=[sine,cosine];
+   mesh.updateMorphTargets();
+   bindings.push({joint,weights:mesh.morphTargetInfluences});
+  }
+ }
+ return bindings;
+}
+
 // The caller owns world position/attitude and camera state. This module reads
 // flight state and changes only the authored visual joints inside the model.
 export function createAircraftVisual({THREE,scene,appearance,paint=null}){
@@ -64,6 +100,7 @@ export function createAircraftVisual({THREE,scene,appearance,paint=null}){
  }
  group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
  const get=name=>named.get(name)||named.get(name.replaceAll(' ','_')),rig=createAircraftRig(get,definition);
+ const hinges=sweptHinges(THREE,definition,get);
  let currentSummary={},brakes=null;
  function updateBrakes(s,dt,replay){
   if(!brakes&&s.cx780&&identity.model==='a330-342')brakes=createBrakeEffects(THREE,group,get,definition);
@@ -71,7 +108,12 @@ export function createAircraftVisual({THREE,scene,appearance,paint=null}){
   group.updateMatrixWorld(true);
   return brakes.update(s,dt,replay);
  }
- function update(s,dt=0){damage?.show(!!s.qf32?.triggered);currentSummary=rig.update(s,dt);const damagedGlass=get('Sichuan_right_windshield');if(damagedGlass)damagedGlass.visible=!s.sichuan?.broken;group.updateMatrixWorld(true);}
+ function update(s,dt=0){damage?.show(!!s.qf32?.triggered);currentSummary=rig.update(s,dt);
+  for(const {joint,weights} of hinges){
+   const angle=s.slatAngle==null?0:joint.rotation.x;
+   weights[0]=Math.sin(angle);weights[1]=Math.cos(angle)-1;
+  }
+  const damagedGlass=get('Sichuan_right_windshield');if(damagedGlass)damagedGlass.visible=!s.sichuan?.broken;group.updateMatrixWorld(true);}
  function stats(){let triangles=0,draws=0;const box=new THREE.Box3();scene.traverseVisible(o=>{if(o.isMesh){triangles+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;draws++;box.expandByObject(o);}});return{appearance:{...identity},...(get('Sichuan_right_windshield')?{damage:{rightWindshieldMissing:!get('Sichuan_right_windshield').visible}}:{}),texture:paint?{width:paint.image?.width,height:paint.image?.height,compressed:!!paint.isCompressedTexture,mipLevels:paint.mipmaps?.length,gpuBytes:paint.mipmaps?.reduce((n,m)=>n+(m.data?.byteLength||0),0)}:null,triangles,draws,materials:materials.size,bounds:{min:box.min.toArray(),max:box.max.toArray()},joints:[...animated].map(o=>o.name),...currentSummary};}
  let released=false;
  function dispose(){if(released)return;released=true;brakes?.dispose();sourceGeometries.forEach(g=>g.dispose());const textures=new Set();if(paint)textures.add(paint);materials.forEach(m=>{for(const value of Object.values(m))if(value?.isTexture)textures.add(value);m.dispose();});textures.forEach(t=>t.dispose());group.removeFromParent();}

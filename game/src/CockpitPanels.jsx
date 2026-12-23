@@ -1,3 +1,4 @@
+import {highLiftStatus} from './sim/configuration.js';
 import {FireStatus} from './history/FireStatus.jsx';
 import {UralBriefing} from './history/ural178/Panel.jsx';
 import {GameIcon} from './BrandMark.jsx';
@@ -59,9 +60,9 @@ export function FCU({state:s,onAction,children,physical=false,classic=false}){
 }
 export function AircraftControls({state:s,onAction,brakePointer}){
   const definition=aircraftDefinition(s),FLAPS=flapLabels(s);
-  const configLocked=holdConfiguration(s)||groundActive(s),flapsLocked=configLocked||s.systems.flapsJammed;
+  const lift=highLiftStatus(s),hold=holdConfiguration(s),configLocked=hold||groundActive(s);
+  const flapsLocked=hold||groundActive(s)&&s.ground.arrival||lift.jam;
   const movingGear=Math.abs(s.gearPosition-(s.gear?1:0))>.02;
-  const movingFlaps=Math.abs(s.flapPosition-s.flaps)>.04;
   return <section className={`controls ${definition.cockpit.controlsClass}`} aria-label="飞机构型与推力">
     <div className="throttle-control"><label htmlFor="throttle">推力杆</label><output>{groundActive(s)?`${Math.round(s.throttle*100)}%`:thrustDetent(s)}</output>
       <div className="throttle-track"><input id="throttle" type="range" min="0" max={groundActive(s)?definition.thrust.taxiLeverMax*100:100} value={Math.round(s.throttle*100)} disabled={!!s.result||groundFrozen(s)} aria-label="推力杆位置" onChange={e=>onAction(f=>setLever(f,Number(e.target.value)/100))}/><span className="lever-mark cl-mark">{groundActive(s)?'TAXI':'CL'}</span></div>
@@ -69,7 +70,7 @@ export function AircraftControls({state:s,onAction,brakePointer}){
     </div>
     <div className="switches">
       <button onClick={()=>onAction(toggleGear)} className={`cockpit-switch ${movingGear?'moving':''}`} disabled={!!s.result||configLocked} aria-pressed={s.gear} aria-label="起落架 G"><span>起落架 <kbd>G</kbd></span><span className="gear-lights" aria-hidden="true">{Array.from({length:definition.gear.lights},(_,i)=>i).map(i=><i key={i} className={movingGear?'transit':s.gearPosition>.98?'on':''}/>)}</span><small>{movingGear?'移动中':s.gearPosition>.98?'已放下':'已收起'}</small></button>
-      <div className="cockpit-switch flaps-switch"><span>襟翼 <kbd>F / ⇧F</kbd></span><strong className="flap-status">{s.systems.flapsJammed?`${FLAPS[Math.round(s.flapPosition)]} 卡阻`:FLAPS[s.flaps]}<small>{configLocked?' 保持构型':!s.systems.flapsJammed&&s.cx780?.flapRelief?' F RELIEF':movingFlaps?' 移动中':''}</small></strong><div className="flap-buttons"><button disabled={!!s.result||flapsLocked||s.flaps===0} onClick={()=>onAction(f=>stepFlaps(f,-1))} aria-label="襟翼收一档">−</button><span>CONF</span><button disabled={!!s.result||flapsLocked||s.flaps===FLAPS.length-1} onClick={()=>onAction(f=>stepFlaps(f,1))} aria-label="襟翼放一档">+</button></div></div>
+      <div className="cockpit-switch flaps-switch"><span>襟翼 <kbd>F / ⇧F</kbd></span><strong className="flap-status">{lift.lever} <small>{lift.jam?'JAM':lift.relief?'F RELIEF':lift.moving?'移动中':lift.limited?'SLAT LIM':flapsLocked?'保持构型':''}</small></strong><div className="flap-buttons"><button disabled={!!s.result||flapsLocked||s.flaps===0} onClick={()=>onAction(f=>stepFlaps(f,-1))} aria-label="襟翼收一档">−</button><span>CONF {lift.conf}</span><button disabled={!!s.result||flapsLocked||s.flaps===FLAPS.length-1} onClick={()=>onAction(f=>stepFlaps(f,1))} aria-label="襟翼放一档">+</button></div></div>
       <div className="systems-pair"><button className={`cockpit-switch ${s.spoilersArmed?'armed':''}`} onClick={()=>onAction(f=>{f.spoilersArmed=!f.spoilersArmed;})} aria-pressed={s.spoilersArmed} aria-label="扰流板预位 B"><span>扰流板</span><small>{s.spoilersDeployed?'已展开':s.spoilersArmed?'预位 ARM':'未预位'}</small></button><button className={`cockpit-switch ${s.autoBrake!=='OFF'?'armed':''}`} onClick={()=>onAction(cycleAutoBrake)} aria-label="自动刹车 M"><span>自动刹车</span><small>{s.autoBrakeActive?'制动中':s.autoBrake}</small></button></div>
       <div className="systems-pair"><button className={`cockpit-switch ${s.reverse?'engaged':''}`} onClick={()=>onAction(toggleReverse)} aria-pressed={s.reverse} aria-label="反推 V"><span>反推</span><small>{s.cx780?(s.engines.some(e=>e.reversePosition>.95)?'REV':s.reverse?'SEL':'V'):s.reverse?'REV':'V'}</small></button><button {...brakePointer} className={`cockpit-switch brake-switch ${s.brake?'engaged':''}`} aria-label="按住刹车" aria-pressed={s.brake}><span>刹车</span><small>空格</small></button></div>
     </div>

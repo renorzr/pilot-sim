@@ -38,9 +38,9 @@ test('taxi limits actual engine demand, keeps wheels down, and accepts manual fl
  assert(s.engines.every(e=>e.command<=.18));assert(Math.abs(s.pitch)<.01);assert(s.noseWheelDown&&s.runwayContact.supportN>0);assert(s.runwayContact.wheels.every(w=>w.gap===null||w.gap>=-.01));assert(!s.airborne);assert.equal(s.flaps,1);assert.equal(s.flapPosition,1);
 });
 for(const skip of[false,true])test(`${skip?'skipped':'complete'} taxi, stopped hold, manual lineup, separate clearances and takeoff complete through controls`,()=>{
- const s=create();let stages=new Set();until(s,s=>s.ground.takeoffCleared,s=>{stages.add(s.ground.stage);return groundPilot(s,{skip})||{};},600);
+ const s=create();if(skip)assert(stepFlaps(s));let stages=new Set();until(s,s=>s.ground.takeoffCleared,s=>{stages.add(s.ground.stage);return groundPilot(s,{skip})||{};},600);
  assert(stages.has('holding')&&stages.has('lineup')&&stages.has('takeoff-clearance'));assert(s.ground.manualEntryDistance>200);assert(s.ground.heldShort&&s.ground.lineupComplete);assert(Math.abs(s.x)<6&&Math.abs(s.yaw)<5*Math.PI/180);assert(s.airData.groundSpeed<1/KT);
- assert.equal(s.ground.skipped,skip);if(!skip)assert(s.ground.distance>1500);
+ assert.equal(s.flaps,Number(skip));assert.equal(s.flapPosition,Number(skip));assert.equal(s.slatAngle,skip?18:0);assert.equal(s.ground.skipped,skip);if(!skip)assert(s.ground.distance>1500);
  until(s,s=>!!s.result,pilotInput,150);assert(s.result.levelCleared);assert(s.airborne&&s.gearPosition<.02);assert(!s.terrain.events.some(e=>e.level));
 });
 test('entry clearance alone never authorizes TOGA or grants lineup completion',()=>{

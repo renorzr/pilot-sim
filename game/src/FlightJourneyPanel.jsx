@@ -1,3 +1,4 @@
+import {configurationPosition} from './sim/configuration.js';
 import {emergencyOptions,redirectFlight} from './missions/airline-emergency.js';
 import {eventHint} from './missions/event-catalog.js';
 import {indicatedAirspeed} from './sim/air-data-sensors.js';
@@ -34,7 +35,7 @@ export function ArrivalClearance({state:s,onAction}){
 }
 export function FlightJourneyPanel({state:s,onAction,onSkipCruise}){
  const a=s.airline,to=airportOf(a.destination),ready=canSkipCruise(s),n=a.navigation,target=airlineTarget(s),arrival=n.kind==='arrival',enroute=n.kind==='enroute',from=n.index?n.points[n.index-1]:n.origin,leg=n.points[n.index],legCourse=(runwayOf(s).heading+(target?.tangent??Math.atan2(leg.x-from.x,-(leg.z-from.z)))*180/Math.PI+360)%360,[minimum,maximum]=airlineSpeedRange(s),checks=[
-  {label:'正爬升后收轮并收起襟翼',ok:s.gearPosition<.02&&s.flapPosition<.02},
+  {label:'正爬升后收轮并收起襟翼',ok:s.gearPosition<.02&&configurationPosition(s)<.02},
   {label:`空速 ${minimum}–${maximum} kt · 机翼平稳`,ok:s.speed*KT>=minimum&&s.speed*KT<=maximum&&Math.abs(s.roll)<.175},
   {label:'完成初始离场并建立航迹',ok:n.index===n.points.length-1&&n.visited?.length>=n.points.length-1&&target?.mode==='NAV'&&!n.transition&&Math.abs(n.crossTrack)<300},
   {label:`海拔 ${Math.round(n.altitude+(n.elevationFt||0))} ft 附近稳定平飞`,ok:cruiseConditions(s)},

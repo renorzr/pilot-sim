@@ -26,7 +26,7 @@ export function initializeArrival(s,level,variant){
 }
 export function preparedAtTouchdown(s){
  const t=s.touchdown;
- return !!t&&t.gearPosition>.98&&Math.abs(t.flapPosition-s.landingConfig)<.05&&(s.mission?.kind==='dual-glide'||t.checklistConfirmed);
+ return !!t&&t.gearPosition>.98&&Math.abs((t.configurationPosition??t.flapPosition)-s.landingConfig)<.05&&(s.mission?.kind==='dual-glide'||t.checklistConfirmed);
 }
 
 // Each attempt keeps its own gate and capture evidence through a return.

@@ -77,7 +77,9 @@ test('A321 instrument limits use actual flap positions and landing speed',()=>{
  const s=runwayFixture({model,mode:'landing'});
  assert.equal(s.vapp,148);
  assert.equal(minimumSelectableSpeed(s),143);
- for(const [i,limit] of [235,215,195,190].entries()){
+ s.flapPosition=0;s.slatAngle=18;assert.equal(flightLimits(s).flapKt,235);
+ for(const [i,limit] of [225,215,195,190].entries()){
+  s.slatAngle=d.flaps.confOne.slatDegrees[i+1];
   s.flapPosition=i+1;
   assert.equal(flightLimits(s).maxKt,limit);
  }

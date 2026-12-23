@@ -1,4 +1,5 @@
 import {departureLimit} from '../aircraft/flaps.js';
+import {configurationPosition} from '../sim/configuration.js';
 import {planAirlineEvents} from './airline-events.js';
 import {installAirlineApproachWeather} from './approach-weather.js';
 import {airportOf,runwayOf,airportRunwayId} from '../airports/registry.js';
@@ -73,7 +74,7 @@ export function beforeAirlinePhysics(s,{checkpoint,dt=.01,canEnterArrival=()=>tr
   if(event==='departure-leg')checkpoint(s,'离场航点已通过 · 继续按程序飞行');
   if(event==='departure-end')checkpoint(s,'离场末点已通过 · 继续飞往目的机场');
   const a=s.airline;
-  if(a.navigation.kind==='departure'&&a.navigation.endPassed&&s.flapPosition<.02&&a.stableSeconds>=3&&cruiseConditions(s,{allowFaults:true})){
+  if(a.navigation.kind==='departure'&&a.navigation.endPassed&&configurationPosition(s)<.02&&a.stableSeconds>=3&&cruiseConditions(s,{allowFaults:true})){
    startContinuousRoute(s,arrivalNavigation(a.origin,a.destination,{aircraft:s.aircraft}));
    if(!a.profile.short)queueRadio(s,'cruise-climb');
    checkpoint(s,a.profile.short?'离场完成 · 继续同城转场':'离场完成 · 按航路继续飞行');

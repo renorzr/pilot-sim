@@ -29,7 +29,9 @@ export function prepareCruiseCut(s,preset,skipped){
  Object.assign(a,{cruiseSkipped:true,cruiseSkipMode:'manual',skippedCruiseSeconds:skipped,
   previewStarted:preset.time,introSkipped:false,stableSeconds:0});
  preset.autoThrust=preset.autoThrustActive=s.autoThrust&&s.systems.autoThrustAvailable;
- if(s.systems.flapsJammed||s.flightEnvelope?.flapJam!=null){preset.flapPosition=s.flapPosition;preset.flaps=s.flaps;}
+ if(s.systems.flapsJammed||s.flightEnvelope?.flapJam!=null){
+  for(const key of ['flaps','flapPosition','slatAngle','highLiftLever','plusF'])preset[key]=s[key];
+ }
  if(s.flightEnvelope?.gearJam!=null)preset.gearPosition=s.flightEnvelope.gearJam;
  Object.assign(preset.radio,{contacts:structuredClone(s.radio.contacts),sequence:s.radio.sequence,language:s.radio.language,emergency:structuredClone(s.radio.emergency),monitor:structuredClone(s.radio.monitor),history:structuredClone(s.radio.history)});
  enterDestination(preset,airportOf(s),'skipped');

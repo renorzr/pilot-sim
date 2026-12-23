@@ -4,7 +4,10 @@ import {readFile} from 'node:fs/promises';
 import * as THREE from 'three';
 import {aircraftRegistry,aircraftDefinition,createAircraftRegistry,DEFAULT_DEFINITION,validateAircraftDefinition} from '../src/aircraft/registry.js';
 import {resolveAircraft,DEFAULT_AIRCRAFT} from '../src/aircraft/catalog.js';
-import {createFlight,advanceFlight,restoreCheckpoint,saveCheckpoint,cycleAutoBrake,toggleGear,stepFlaps,setEngineStatus} from '../src/flight.js';
+import {KT,createFlight,advanceFlight,restoreCheckpoint,saveCheckpoint,setMotion,minimumSelectableSpeed,cycleAutoBrake,toggleGear,stepFlaps,setEngineStatus} from '../src/flight.js';
+import {flightLimits} from '../src/sim/flight-envelope.js';
+import {highLiftStatus,stepConfiguration} from '../src/sim/configuration.js';
+import {managedApproachSpeed} from '../src/aircraft/systems.js';
 import {refreshAirData} from '../src/sim/aerodynamics.js';
 import {stepEngines,engineYawMoment} from '../src/sim/engines.js';
 import {stepAttitude} from '../src/sim/controls.js';
@@ -35,6 +38,11 @@ test('undamaged takeoff, approach, engine-out, go-around and historical trajecto
  // Keep the archived file intact; exact air and water fixtures still guard regression.
  delete expected.takeoff;delete actual.takeoff;
  expected.approach=expected.approach.filter(frame=>frame.y>8);actual.approach=actual.approach.slice(0,expected.approach.length);
+ // The archived single-engine dive still held 1+F at 234 kt. Retain the
+ // exact trace through 30 s, then verify the physical ARS transition.
+ const dive=actual['single-engine'].at(-1);
+ assert(dive.speed*KT>210&&dive.flapPosition>0&&dive.flapPosition<1);
+ for(const trace of [actual,expected])trace['single-engine']=trace['single-engine'].filter(frame=>frame.speed*KT<210);
  compare(expected,actual,'baseline');
 });
 
@@ -79,9 +87,9 @@ test('additional engines replay their sampled state and an appearance change sta
  s.time=.2;s.aircraft.variant='wingtip-fence';r.observe(s);assert.equal(r.segments.length,2);assert.equal(r.sample(0,.1).aircraft.variant,'sharklet');assert.equal(r.sample(1,.2).aircraft.variant,'wingtip-fence');
 });
 
-for(const d of aircraftRegistry.list())test(d.id+' starts clean and moves the actual takeoff surfaces independently of the lever',()=>{
+for(const d of aircraftRegistry.list())test(d.id+' v'+d.version+' starts clean and moves the actual takeoff surfaces independently of the lever',()=>{
  for(const airportId of [undefined,'daxing']){
-  const s=createFlight('takeoff',{aircraft:{model:d.id},airportId});
+  const s=createFlight('takeoff',{aircraft:{model:d.id,definitionVersion:d.version},airportId});
   assert.equal(s.ground?.stage,airportId?'gate':undefined);
   assert.ok(['0','UP'].includes(d.flaps.labels[0]));
   advanceFlight(s,{},.05);
@@ -91,7 +99,7 @@ for(const d of aircraftRegistry.list())test(d.id+' starts clean and moves the ac
   assert.ok(stepFlaps(s));assert.equal(s.flapPosition,0);
   s.spoilersArmed=true;cycleAutoBrake(s);
   advanceFlight(s,{},.05);
-  const increment=.05*d.flaps.rate;
+  const increment=.05*d.flaps.rate/(d.flaps.stroke?.[1]??1);
   assert.equal(s.flapPosition,increment);
   saveCheckpoint(s,'moving');
   const recording=new FlightRecording();recording.observe(s);
@@ -109,5 +117,95 @@ for(const d of aircraftRegistry.list())test(d.id+' starts clean and moves the ac
   rig.update(restored);const moving=read();
   assert.ok(stepFlaps(restored,-1));rig.update(restored);assert.equal(read(),moving);
   advanceFlight(restored,{},.05);rig.update(restored);assert.notEqual(read(),moving);
+ }
+});
+
+const oneProfiles=[
+ // model, ARS, AES, slat, flap, VFE 1, VFE 1+F
+ ['a319',210,100,18,10,230,215],
+ ['a320',210,100,18,10,230,215],
+ ['a321-211',210,100,18,10,235,225],
+ ['a330-203',200,100,16,8,240,215],
+ ['a330-342',200,100,16,8,240,215],
+ ['a380',212,205,20,8,263,222],
+];
+for(const [model,ars,aes,slat,flap,vfe,plusLimit] of oneProfiles)test(model+' independent CONF 1 and 1+F surfaces, hysteresis, retry and recording',()=>{
+ const s=createFlight('takeoff',{aircraft:{model}}),d=aircraftDefinition(s);
+ assert.deepEqual(d.flaps.labels,['0','1','2','3','FULL']);
+ assert.equal(s.flaps,0);assert.equal(s.slatAngle,0);assert.equal(s.flapPosition,0);
+ const joints=new Map(['Slat_L','Flap_L_0'].map(k=>[k,new THREE.Group()]));
+ const rig=createAircraftRig(k=>joints.get(k),d);
+ function advance(kt,dt=15){
+  setMotion(s,{speed:kt/KT});stepConfiguration(s,dt);refreshAirData(s);s.time+=dt;
+ }
+ function check(q,plus,moving=false){
+  assert.equal(q.flaps,1);assert.equal(q.slatAngle,slat);
+  assert.equal(highLiftStatus(q).conf,plus?'1+F':'1');assert.equal(highLiftStatus(q).moving,moving);
+  assert.equal(flightLimits(q).flapKt,plus?plusLimit:vfe);
+  if(!moving)assert.equal(q.flapPosition,Number(plus));
+  rig.update(q,0);
+  assert(Math.abs(joints.get('Flap_L_0').rotation.x-q.flapPosition*flap*Math.PI/180)<1e-6);
+  assert(joints.get('Slat_L').position.z<0);
+  assert(Math.abs(joints.get('Slat_L').rotation.x+slat*Math.PI/180)<1e-6);
+ }
+ function retry(plus,moving=false){
+  saveCheckpoint(s,'high lift');const restored=restoreCheckpoint(s);
+  check(restored,plus,moving);assert.equal(restored.plusF,s.plusF);
+  const recording=new FlightRecording();recording.observe(s);
+  const frame=recording.sample(0,s.time);check(frame,plus,moving);
+  assert.equal(frame.plusF,s.plusF);assert(Math.abs(frame.airData.cl-s.airData.cl)<1e-6);
+  recording.retry(restored);check(recording.sample(1,s.time),plus,moving);
+  return restored;
+ }
+ assert(!stepFlaps(s,.5));
+ assert(stepFlaps(s));advance(0);check(s,true);
+ const legacy=rig.update({...s,slatAngle:undefined},0);
+ assert.equal(legacy.slatFraction,1);assert.equal(legacy.flapAngle,.12);
+ s.airborne=true;advance(ars-.1);check(s,true);
+ const withFlaps={cl:s.airData.cl,cd:s.airData.cd,min:minimumSelectableSpeed(s),managed:managedApproachSpeed(s)};
+ const z=joints.get('Slat_L').position.z;
+ advance(ars,1);assert(!s.plusF);check(s,true,true);
+ assert(s.flapPosition>0&&s.flapPosition<1);
+ const mid=retry(true,true);
+ mid.speed=(ars-.1)/KT;stepConfiguration(mid,15);check(mid,false);
+ advance(ars+.1);check(s,false);
+ advance(ars-.1);check(s,false);assert.equal(joints.get('Slat_L').position.z,z);
+ assert(s.airData.cl<withFlaps.cl&&s.airData.cd<withFlaps.cd);
+ assert(minimumSelectableSpeed(s)>withFlaps.min&&managedApproachSpeed(s)>withFlaps.managed);
+ retry(false);
+ advance(aes+.1);check(s,false);advance(aes);check(s,true);advance(aes-.1);check(s,true);
+ advance(ars-.1);check(s,true);
+ assert(stepFlaps(s,-1));advance(ars-.1);assert.equal(s.slatAngle,0);assert.equal(s.flapPosition,0);
+ const clean=s.airData.cl;
+ assert(stepFlaps(s));advance(ars-.1);check(s,false);assert(s.airData.cl>clean);
+ advance(180);assert(stepFlaps(s));advance(180);assert.equal(s.flapPosition,2);
+ assert(stepFlaps(s,-1));advance(ars-.1);check(s,true);const down=retry(true);
+ stepConfiguration(down,10);check(down,true);
+ assert(stepFlaps(s,-1));advance(vfe+1);assert(!stepFlaps(s));
+ advance(aes-.1);assert(stepFlaps(s));advance(aes-.1);check(s,true);
+});
+
+test('hydraulics slow both high lift actuators, jams freeze both even across automatic retraction',()=>{
+ const s=createFlight('takeoff');s.systems.hydraulicFailure=true;stepFlaps(s);stepConfiguration(s,1);
+ assert(Math.abs(s.flapPosition-.22*.35)<1e-6);assert(Math.abs(s.slatAngle-3.96*.35)<1e-6);
+ const actual=[s.slatAngle,s.flapPosition];s.systems.flapsJammed=true;s.airborne=true;s.speed=212/KT;
+ stepConfiguration(s,10);assert.deepEqual([s.slatAngle,s.flapPosition],actual);assert(highLiftStatus(s).jam);assert(!stepFlaps(s,-1));
+ s.systems.flapsJammed=false;s.flightEnvelope.flapJam=s.flapPosition;stepConfiguration(s,10);assert.deepEqual([s.slatAngle,s.flapPosition],actual);
+});
+
+test('all five detents retain their angular schedules, rapid selections retain direction',()=>{
+ for(const [model,full] of [['a319',40],['a320',35],['a321-211',25],['a330-203',32],['a330-342',32],['a380',33]]){
+  const s=createFlight('takeoff',{aircraft:{model}}),d=aircraftDefinition(s),rig=createAircraftRig(()=>null,d);
+  for(let i=1;i<=4;i++){
+   assert(stepFlaps(s));stepConfiguration(s,20);
+   assert.equal(s.flaps,i);assert.equal(s.flapPosition,i);assert.equal(s.slatAngle,d.flaps.confOne.slatDegrees[i]);
+   assert.equal(highLiftStatus(s).moving,false);
+  }
+  assert(!stepFlaps(s));assert(Math.abs(rig.update(s).flapAngle*180/Math.PI-full)<1e-4);
+  s.airborne=true;s.speed=d.flaps.confOne.retractKt/KT;
+  for(let i=0;i<3;i++)assert(stepFlaps(s,-1));
+  stepConfiguration(s,30);assert.equal(s.flaps,1);assert.equal(s.flapPosition,0);
+  s.speed=180/KT;assert(stepFlaps(s));assert(stepFlaps(s,-1));stepConfiguration(s,10);
+  assert.equal(highLiftStatus(s).conf,'1+F');
  }
 });

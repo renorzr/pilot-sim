@@ -101,3 +101,35 @@ for(const id of ['a319','a320','a321-211','737-300','a330-203','a330-342','a380'
   }finally{v.dispose();}
  });
 }
+
+import {stepFlaps} from '../src/flight.js';
+import {stepConfiguration} from '../src/sim/configuration.js';
+for(const id of ['a320','a330-342','a380','a319','a321-211','a330-203'])test(id+' swept hinges retain the authored span during extension and ARS',async()=>{
+ const d=aircraftDefinition(id),s=createFlight('takeoff',{aircraft:{model:id}});
+ const path=d.visual.assetVersions[s.aircraft.assetVersion].path.split('?')[0];
+ const b=await readFile(new URL('../../public/'+path,import.meta.url));
+ const {scene}=await new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'');
+ const v=createAircraftVisual({THREE,scene,appearance:s.aircraft});
+ try{
+  stepFlaps(s);stepConfiguration(s,10);v.update(s);
+  for(const side of ['L','R'])for(const node of ['Slat_'+side,'Flap_'+side+'_0','Flap_'+side+'_1']){
+   const joint=v.group.getObjectByName(node),mesh=joint.children[0],p=mesh.geometry.attributes.position;
+   const slat=node.startsWith('Slat'),angle=joint.rotation.x;
+   assert(Math.abs(angle-(slat?-s.slatAngle*Math.PI/180:d.flaps.angles[1]))<1e-6);
+   const sections=new Map();
+   for(let i=0;i<p.count;i++){
+    const x=p.getX(i),prev=sections.get(x);
+    if(prev==null||(slat?p.getZ(i)>p.getZ(prev):p.getZ(i)<p.getZ(prev)))sections.set(x,i);
+   }
+   assert(sections.size>10);
+   for(const i of sections.values()){
+    const before=new THREE.Vector3().fromBufferAttribute(p,i);
+    const after=mesh.getVertexPosition(i,new THREE.Vector3()).applyQuaternion(joint.quaternion);
+    // Only the skin thickness should rotate around the local hinge.
+    assert(before.distanceTo(after)<.35,node+' at '+before.x);
+   }
+  }
+  s.airborne=true;s.speed=120;stepConfiguration(s,10);v.update(s);
+  assert.equal(v.stats().flapAngle,0);assert(v.stats().slatAngle>0);
+ }finally{v.dispose();}
+});

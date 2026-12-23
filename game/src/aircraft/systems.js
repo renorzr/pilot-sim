@@ -14,5 +14,9 @@ export const detentLever=(s,id)=>aircraftDefinition(s).thrust.detents.find(d=>d.
 export const landingSpeed=(source,configuration)=>aircraftDefinition(source).flaps.vappKt[configuration];
 export function managedApproachSpeed(s){
  const f=aircraftDefinition(s).flaps;
+ if(s.flaps===1&&s.slatAngle!=null){
+  const fraction=Math.min(1,s.flapPosition);
+  return f.managedSpeedKt[1]+(1-fraction)*(f.confOne.slatsOnlyManagedKt-f.managedSpeedKt[1]);
+ }
  return f.managedVappAlways.includes(s.flaps)||f.managedVappAtLanding.includes(s.flaps)&&s.flaps===s.landingConfig?s.vapp:f.managedSpeedKt[s.flaps];
 }

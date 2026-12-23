@@ -7,7 +7,7 @@ import {G,RAD,wrap} from '../src/sim/constants.js';
 
 function airborne(options={}){
  const s=createFlight('landing',{scenario:'full',weather:{wind:{speedKt:0}},...options});
- s.y=1500;s.z=22000;s.x=0;s.roll=s.yaw=0;s.gear=false;s.gearPosition=0;s.flaps=s.flapPosition=0;s.autoThrust=false;s.autoPilot=false;
+ s.y=1500;s.z=22000;s.x=0;s.roll=s.yaw=0;s.gear=false;s.gearPosition=0;s.flaps=s.highLiftLever=s.slatAngle=s.flapPosition=0;s.plusF=false;s.autoThrust=false;s.autoPilot=false;
  setMotion(s,{speed:90,verticalSpeed:0,yaw:0});s.pitch=trimAlpha(s);refreshAirData(s);return s;
 }
 function fly(s,seconds,input={}){for(let i=0;i<seconds*100&&!s.result;i++)advanceFlight(s,typeof input==='function'?input(s):input,.01);return s;}

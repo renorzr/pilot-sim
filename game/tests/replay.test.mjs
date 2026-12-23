@@ -223,3 +223,25 @@ test('automatic cuts reuse the prewarmed first frame with the current audio cloc
   assert.equal(next.updates,1);
  }finally{f.worlds.dispose();}
 });
+
+import {stepFlaps,KT} from '../src/flight.js';
+import {stepConfiguration,highLiftStatus} from '../src/sim/configuration.js';
+test('lever and automatic selection step, both surfaces interpolate across seeks and old chunks remain coupled',()=>{
+ const s=fixture(),r=new FlightRecording();r.observe(s);
+ s.time=.02;stepFlaps(s);r.observe(s);
+ s.time=.07;stepConfiguration(s,.05);r.observe(s);
+ const q=r.sample(0,.045);
+ assert.equal(r.sample(0,.019).flaps,0);assert.equal(q.flaps,1);assert(q.plusF);
+ for(const k of ['slatAngle','flapPosition'])assert(Math.abs(q[k]-s[k]/2)<1e-6);
+ s.airborne=true;s.speed=190/KT;
+ for(let i=1;i<=20;i++){s.time=i/2;stepConfiguration(s,.5);r.observe(s);}
+ s.time=10.01;s.speed=210/KT;stepConfiguration(s,.01);r.observe(s);
+ for(let i=1;i<=12;i++){s.time=10+i/2;stepConfiguration(s,.5);r.observe(s);}
+ for(const t of [16,10.005,10.01,16,12,10.005]){
+  const f=r.sample(0,t);assert.equal(f.flaps,1);assert.equal(f.slatAngle,18);assert.equal(f.plusF,t<10.01);
+  assert.equal(highLiftStatus(f).conf,t===16?'1':'1+F');
+ }
+ delete r.segments[0].chunks[0].highLift;
+ const legacy=r.sample(0,10);assert.equal(legacy.slatAngle,undefined);assert.equal(legacy.flapPosition,1);
+ assert.equal(highLiftStatus(legacy).conf,'1');
+});

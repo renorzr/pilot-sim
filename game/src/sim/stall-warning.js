@@ -1,3 +1,4 @@
+import {aerodynamicPosition} from './configuration.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
 import {KT} from './constants.js';
 import {criticalAlpha} from './aerodynamics.js';
@@ -5,7 +6,7 @@ export const createStallWarning=()=>({level:0,active:false,ratio:0,clearSeconds:
 // A game AoA warning, ahead of the synthetic lift peak. Hysteresis prevents
 // flicker; neither altitude nor landing configuration disables an airborne alert.
 export function updateStallWarning(s,dt,emit){
- const w=s.stallWarning??=createStallWarning(),critical=criticalAlpha(s.flapPosition,s.aerodynamics,aircraftDefinition(s));
+ const w=s.stallWarning??=createStallWarning(),critical=criticalAlpha(aerodynamicPosition(s),s.aerodynamics,aircraftDefinition(s));
  w.ratio=s.airData.alpha/critical;
  if(s.af447){
   const sources=(s.airDataSensors?.sources||[]).filter(v=>v.valid===true&&v.aoaValid===true&&Number.isFinite(v.ias)&&v.ias*KT>=60&&Number.isFinite(v.mach)),usable=sources.length>0;

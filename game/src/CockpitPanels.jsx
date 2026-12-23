@@ -1,3 +1,4 @@
+import {highLiftStatus} from './sim/configuration.js';
 import {FireStatus} from './history/FireStatus.jsx';
 import {UralBriefing} from './history/ural178/Panel.jsx';
 import {GameIcon} from './BrandMark.jsx';
@@ -61,16 +62,18 @@ export function FCU({state:s,onAction,children,physical=false,classic=false,read
 export function FlapControl({state:s,onAction}){
   const f=aircraftDefinition(s).flaps,disabled=flapSelectionLocked(s);
   const departure=f.manualDeparture&&!s.airborne&&!s.landed&&!s.ground?.arrival;
+  const lift=f.confOne?highLiftStatus(s):null;
   const {selected,actual,status,leading,slats}=flapIndication(s);
   return <div className="cockpit-switch flaps-switch">
     <span>襟翼 <kbd>F / ⇧F</kbd></span>
     {f.leadingFlap?<strong className="flap-status classic-flaps" data-status={status}>
       <span>SEL {selected} · TE {actual}</span>
       <small>LE {leading} · SL {slats}</small>
-    </strong>:<strong className="flap-status">{flapsJammed(s)?`${f.labels[Math.round(s.flapPosition)]} 卡阻`:selected}<small>{disabled&&!flapsJammed(s)?' 保持构型':s.cx780?.flapRelief?' F RELIEF':status==='TRANSIT'?' 移动中':''}</small></strong>}
+    </strong>:lift?<strong className="flap-status">{lift.lever} <small>{lift.jam?'JAM':lift.relief?'F RELIEF':lift.moving?'移动中':lift.limited?'SLAT LIM':disabled?'保持构型':''}</small></strong>
+    :<strong className="flap-status">{flapsJammed(s)?`${f.labels[Math.round(s.flapPosition)]} 卡阻`:selected}<small>{disabled&&!flapsJammed(s)?' 保持构型':s.cx780?.flapRelief?' F RELIEF':status==='TRANSIT'?' 移动中':''}</small></strong>}
     <div className="flap-buttons">
       <button disabled={disabled||s.flaps===0} onClick={()=>onAction(f=>stepFlaps(f,-1))} aria-label="襟翼收一档">−</button>
-      <span>{f.leadingFlap&&status?status:departure&&takeoffFlapsReady(s)?'T/O':'CONF'}</span>
+      <span>{lift?`CONF ${lift.conf}`:f.leadingFlap&&status?status:departure&&takeoffFlapsReady(s)?'T/O':'CONF'}</span>
       <button disabled={disabled||s.flaps===f.labels.length-1} onClick={()=>onAction(f=>stepFlaps(f,1))} aria-label="襟翼放一档">+</button>
     </div>
   </div>;

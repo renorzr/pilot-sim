@@ -40,7 +40,7 @@ function until(s,done,input=()=>({}),seconds=65){
 function retry(s){
  const r=restoreCheckpoint(s);
  for(const key of ['stage','entryCleared','takeoffCleared','lineupComplete'])assert.equal(r.ground[key],s.ground[key]);
- for(const key of ['x','z','yaw','flaps','flapPosition','spoilersArmed','autoBrake','gearPosition'])assert.equal(r[key],s.checkpoint[key]);
+ for(const key of ['x','z','yaw','flaps','flapPosition','slatAngle','highLiftLever','plusF','spoilersArmed','autoBrake','gearPosition'])assert.equal(r[key],s.checkpoint[key]);
  assert.equal(r.radio.pending[0]?.clip,s.checkpoint.radio.pending[0]?.clip);
  assert.equal(r.radio.active?.clip,s.checkpoint.radio.active?.clip);
  assert.ok(r.mission.practice);
@@ -98,8 +98,8 @@ test('Ural ground recordings and captions use the same whole callsign in both la
   assert.equal(createHash('sha256').update(await read(line.path)).digest('hex'),line.sha256);
  }
 });
-test('skips retain the tug disconnect and independent clearance checkpoints',()=>{
- const s=retry(create());setRadioLanguage(s,'en');
+for(const manual of [false,true])test('skips retain the tug disconnect and independent clearance checkpoints, manual='+manual,()=>{
+ const s=retry(create());if(manual)assert(stepFlaps(s));setRadioLanguage(s,'en');
  advanceFlight(s,{},.02);const first=s.radio.active;
  assert.ok(airportIntro(s)&&skipAirportIntro(s)&&!airportIntro(s));
  assert.equal(s.radio.active,first);
@@ -109,7 +109,8 @@ test('skips retain the tug disconnect and independent clearance checkpoints',()=
  until(s,()=>s.ground.stage==='taxi');
  const d=departureOf(s);
  assert.equal(s.x,d.handoff.x);assert.equal(s.yaw,d.handoff.yaw);
- assert.ok(s.engines.every(e=>e.status==='running')&&s.flaps===0&&s.flapPosition===0);
+ assert.ok(s.engines.every(e=>e.status==='running'));
+ assert.equal(s.flaps,Number(manual));assert.equal(s.flapPosition,Number(manual));assert.equal(s.slatAngle,manual?18:0);
  const taxi=retry(s);
  const clock=taxi.traffic.ticks;
  assert.ok(skipTaxi(taxi));
@@ -125,7 +126,10 @@ test('skips retain the tug disconnect and independent clearance checkpoints',()=
  assert.equal(held.radio.history.at(-1).role,'tower');
 });
 test('direct departure waits for the tower and retry arms exactly one strike',()=>{
- const s=create();assert.ok(stepFlaps(s));assert.ok(skipUralDeparture(s)&&!skipUralDeparture(s));
+ const s=create();assert.equal(s.flaps,0);assert(stepFlaps(s));advanceFlight(s,{},.02);
+ const travel=[s.flapPosition,s.slatAngle];assert(travel[0]>0&&travel[0]<.01);
+ assert.ok(skipUralDeparture(s)&&!skipUralDeparture(s));
+ assert.deepEqual([s.flapPosition,s.slatAngle],travel);
  assert.equal(s.z,departureOf(s).lineup.z);assert.equal(s.x,0);assert.equal(s.yaw,0);
  assert.ok(s.ground.lineupComplete&&!s.ground.takeoffCleared);
  assert.equal(s.radio.pending.length,1);assert.equal(s.radio.pending[0].event,'takeoff');
@@ -138,7 +142,9 @@ test('direct departure waits for the tower and retry arms exactly one strike',()
  assert.ok(ready.engines.every(e=>e.status==='running'));
  assert.equal(ready.flaps,1);
  assert.ok(ready.flapPosition>0&&ready.flapPosition<1);
- until(ready,()=>ready.flapPosition===1,()=>({brake:true}),5);
+ assert.ok(ready.flapPosition>travel[0]&&ready.slatAngle>travel[1]);
+ assert.ok(Math.abs(ready.flapPosition-Math.min(1,(ready.time-.02)*.22))<1e-6);
+ until(ready,()=>ready.flapPosition===1&&ready.slatAngle===18,()=>({brake:true}),5);
  setLever(ready,.75);
  until(ready,()=>birds(ready)>0,()=>{assert.ok(!ready.ural178.strikeAt);return ready.speed*KT<166?{}:{stick:{pitch:(Math.PI/15-ready.pitch)*21,roll:0}};});
  assert.ok(ready.airborne&&height(ready)>=1&&ready.runwayContact.flightEstablished);
@@ -172,10 +178,10 @@ test('airborne state alone cannot cause a strike without a runway departure',()=
  }
 });
 
-for(const push of [false,true])for(const taxi of [false,true]){
- test(`Ural departure via push skip=${push}, taxi skip=${taxi} can stop beyond the lineup marker`,()=>{
+for(const push of [false,true])for(const taxi of [false,true])for(const manual of (push?[false,true]:[false])){
+ test(`Ural departure via push skip=${push}, taxi skip=${taxi}, manual=${manual} can stop beyond the lineup marker`,()=>{
   const s=create();
-  if(push){assert.ok(stepFlaps(s));assert.ok(stepFlaps(s));}
+  if(manual){assert.ok(stepFlaps(s));assert.ok(stepFlaps(s));}
   until(s,()=>s.ground.stage==='leaving');
   if(push)assert.ok(skipPushback(s));
   assert.equal(!!s.ground.pushSkipped,push);
@@ -201,7 +207,7 @@ for(const push of [false,true])for(const taxi of [false,true]){
   const ready=retry(lined);
   assert.ok(ready.ground.entryCleared&&ready.ground.lineupComplete&&ready.ground.takeoffCleared);
   assert.ok(ready.engines.every(e=>e.status==='running')&&ready.gearPosition===1);
-  assert.equal(ready.flaps,push?2:0);assert.equal(ready.flapPosition,ready.flaps);
+  assert.equal(ready.flaps,manual?2:0);assert.equal(ready.flapPosition,ready.flaps);
   assert.ok(ready.radio.history.some(l=>l.clip==='ural178-takeoff-0')&&!birds(ready));
  });
 }
@@ -403,4 +409,9 @@ for(const manual of [false,true])test('direct U6 178 departure and retry keep th
  advanceFlight(ready,{},.02);
  assert.equal(ready.flapPosition,previous+position);
  assert.equal(ready.spoilersDeployed,false);assert.equal(ready.autoBrakeActive,false);
+});
+
+test('U6 178 direct start leaves an untouched lever clean',()=>{
+ const s=create();assert(skipUralDeparture(s));
+ for(const q of [s,retry(s)])assert.deepEqual([q.flaps,q.slatAngle,q.flapPosition],[0,0,0]);
 });

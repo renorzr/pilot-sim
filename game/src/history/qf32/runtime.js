@@ -1,5 +1,5 @@
 import {sampleWeather} from '../../sim/weather.js';
-import {speedLimitedDescent} from '../../sim/flight-envelope.js';
+import {speedLimitedDescent,flightLimits} from '../../sim/flight-envelope.js';
 import {stepConfiguration} from '../../sim/configuration.js';
 import {clamp,FT,KT,RAD,G,wrap}from'../../sim/constants.js';
 import {aircraftDefinition}from'../../aircraft/registry.js';
@@ -107,7 +107,7 @@ function guidance(s,hooks){
  }else{
   target=holdingPoints[q.holdIndex];if(Math.hypot(target.x-s.x,target.z-s.z)<1800)q.holdIndex=(q.holdIndex+1)%holdingPoints.length;
  }
- if(q.goArounds&&q.stage==='return'&&s.flapPosition>.05)speed=Math.min(speed,aircraftDefinition(s).flaps.limitsKt[Math.ceil(s.flapPosition)]-8);
+ if(q.goArounds&&q.stage==='return')speed=Math.min(speed,flightLimits(s).flapKt-8);
  if(q.altitudeOverride!=null)alt=q.altitudeOverride;if(q.speedOverride!=null)speed=q.speedOverride;
  let heading=q.headingOverride!=null?(q.headingOverride-CHANGI.runway.heading)*RAD:Math.atan2(target.x-s.x,-(target.z-s.z)),roll=clamp(wrap(heading-s.yaw)*1.25,-(q.steepReturn?.5:.27),q.steepReturn?.5:.27);
  if(q.stage==='control-check'&&q.checkCrew)roll=Math.sin((s.time-q.stageAt)*.35)*7*RAD;
@@ -127,7 +127,7 @@ export function advanceQf32(s,input,dt,hooks={}){
  if(input.throttle){q.crewThrust=false;s.throttle=clamp(s.throttle+input.throttle*dt*.22,0,1);}
  if(Math.abs(input.pitch||0)+Math.abs(input.steer||0)+Math.abs(input.stick?.pitch||0)+Math.abs(input.stick?.roll||0)>.01){s.autoPilot=false;q.controlSource='player';}
  s.brake=q.parkBrake||!!input.brake;const control=q.stage==='control-check'&&q.checkCrew&&q.controlSource==='crew'?{stick:{pitch:clamp((s.guidance.pitch-s.pitch)*4-s.pitchRate,-.8,.8),roll:clamp((s.guidance.roll-s.roll)*2.8-s.rollRate,-.8,.8)}}:input;updateStick(s,control,dt);
- const max=q.triggered?q.damage.flapMax:4;stepConfiguration(s,dt,{flapTarget:Math.min(s.flaps,max),flapRate:q.triggered?q.damage.flapRate:1,gearEnabled:!q.triggered||q.damage.normalGear||q.gearAlternate,gearRate:q.gearAlternate?.34:1});
+ stepConfiguration(s,dt,{flapRate:q.triggered?q.damage.flapRate:1,gearEnabled:!q.triggered||q.damage.normalGear||q.gearAlternate,gearRate:q.gearAlternate?.34:1});
  guidance(s,hooks);stepEngines(s,s.selectedSpeed/KT,dt);s.thrustMode=q.crewThrust?'CREW THR':'MAN THR';
  const previous={x:s.x,y:s.y,z:s.z,pitch:s.pitch,roll:s.roll,yaw:s.yaw};stepAttitude(s,dt);stepDynamics(s,dt);
  if(q.triggeredAt===s.time)q.launch=launchPose(s);

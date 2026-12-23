@@ -100,8 +100,11 @@ hongkong/new/night/24 cockpit 1071 1094 1113 1146 1093 1111 1130 1076 1109 1338 
 
 ### FOLLOW ME
 
-The ordinary dispatcher offers one escort during manual taxi. Departure starts
-after stand release. Arrival uses the committed exit and the selected aircraft's
+The ordinary dispatcher offers one escort during manual taxi. Departures of
+200 m or less skip the escort, including staging. Measure the full taxi path
+from pushback handoff to the external hold for the chosen runway and aircraft.
+Longer departures can stage a van before stand release and retain their
+normal withdrawal points. Arrival uses the committed exit and the selected aircraft's
 adjusted points after runway vacation. The guide never issues a clearance or
 writes flight controls. Its distance, speed and withdrawal state live in the
 traffic checkpoint. Skipping taxi releases the guide immediately.

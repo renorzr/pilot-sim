@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {terrainHeight} from '../terrain/heightfield.js';
 import {operationsPlan,liveries,vehicleLengths} from './airport-operations.js';
 import {playerService,playerTug,responseFleet} from '../traffic/service.js';
-import {guiding} from '../traffic/follow-me.js';
+import {guideEligible,guiding} from '../traffic/follow-me.js';
 import {standTraffic} from '../traffic/dispatch.js';
 import {airliner,airbridge,apronNose,tractorBody,tugWheel,serviceVehicle,followPanel,registration,footprint,cabinWindows,equipmentBay} from './operations-models.js';
 
@@ -193,7 +193,7 @@ export function createAirportOperations(root,airport){
   const traffic=state.traffic;
   if(traffic?.guide&&traffic.airport===state.airportId&&guiding(state))
    drawVehicle(camera,traffic.guide,night,true);
-  if(traffic?.parkedGuides&&traffic.airport===state.airportId&&!state.ground?.skipped)
+  if(traffic?.parkedGuides&&traffic.airport===state.airportId&&guideEligible(state))
    for(const parked of traffic.parkedGuides)drawVehicle(camera,parked,night);
   if(traffic?.airport===state.airportId&&traffic||!traffic&&state.ground&&!state.historical){
    for(const crew of responseFleet(plan,(traffic?.ticks??0)*.1,night))drawVehicle(camera,crew,night);

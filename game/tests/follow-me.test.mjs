@@ -2,15 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createFlight,advanceFlight,restoreCheckpoint,saveCheckpoint,skipPushback,setLever} from '../src/flight.js';
 import {groundPilot} from './ground-pilot.mjs';
-import {skipTaxi,departureOf} from '../src/missions/ground.js';
+import {skipTaxi,departureOf,recordedDepartures,departureTaxiDistance,taxiPoints,remainingTaxiDistance} from '../src/missions/ground.js';
 import {beforeTaxiInPhysics,skipTaxiIn,initializeTaxiIn,ARRIVAL_TAXI} from '../src/missions/taxi-in.js';
 import {initializeRunwayContact} from '../src/sim/runway-contact.js';
 import {refreshAirData} from '../src/sim/aerodynamics.js';
 import {AIRPORTS,airportOf,runwayOptions,airportRunwayId} from '../src/airports/registry.js';
 import {AIRLINE_AIRCRAFT,airportSupportsAircraft} from '../src/missions/aircraft-selection.js';
 import {aircraftArrival} from '../src/missions/aircraft-ground.js';
-import {playerTug} from '../src/traffic/service.js';
-import {guiding,guideTrack,guidePose,stepGuide} from '../src/traffic/follow-me.js';
+import {playerService,playerTug} from '../src/traffic/service.js';
+import {guideEligible,guiding,guideTrack,guidePose,stepGuide} from '../src/traffic/follow-me.js';
 import {runwayStrips} from '../src/terrain/runway-surface.js';
 import {offset} from '../src/traffic/routes.js';
 import {pavement} from '../src/airports/pavement.js';
@@ -22,6 +22,116 @@ function runUntil(s,done,pilot=groundPilot){
  for(let i=0;i<50000&&!s.result&&!done(s);i++)advanceFlight(s,pilot(s)??{},.04);
  assert(done(s),[s.airportId,s.ground.stage,s.ground.routeIndex,s.result?.title]);
 }
+
+test('departure escort uses the unrounded handoff-to-hold path, excluding push and entry',t=>{
+ const airportId='test-escort',s={airportId,ground:{stage:'gate'}};
+ t.after(()=>delete recordedDepartures[airportId]);
+ for(const length of [199.99,200,200.01]){
+  const handoff={x:0,z:0},bend={x:100,z:0},hold={x:100,z:length-100};
+  for(const points of [[bend],[handoff,bend,hold]]){
+   recordedDepartures[airportId]={stand:{x:-300,z:0},handoff,hold,taxiPoints:points,entryPoints:[hold,{x:500,z:0}]};
+   assert.equal(departureTaxiDistance(s),length);
+   for(const stage of ['gate','leaving','taxi']){
+    s.ground={stage,standReleased:stage==='taxi'};
+    assert.equal(guiding(s),length>200);
+   }
+  }
+ }
+});
+
+test('escort eligibility follows the selected runway and adjusted aircraft path',()=>{
+ const s={ground:{stage:'gate'}};
+ for(const base of AIRPORTS)for(const {id} of runwayOptions(base)){
+  s.airportId=airportRunwayId(base,id);
+  if(!departureOf(s.airportId))continue;
+  for(const {model} of AIRLINE_AIRCRAFT){
+   if(!airportSupportsAircraft(s.airportId,model))continue;
+   s.aircraft={model};
+   const d=departureOf(s),points=[d.handoff,...taxiPoints(s),d.hold];
+   const length=points.slice(1).reduce((m,p,i)=>m+Math.hypot(p.x-points[i].x,p.z-points[i].z),0);
+   assert.equal(departureTaxiDistance(s),length,s.airportId+' '+model);
+   assert.equal(guiding(s),length>200);
+  }
+ }
+});
+
+test('changing aircraft or runway can cross the threshold at the same stand',t=>{
+ const d=departureOf('changi'),handoff=offset(d.handoff,0,-15);
+ recordedDepartures.changi={...d,handoff,taxiPoints:[handoff,...d.taxiPoints.slice(1)]};
+ t.after(()=>delete recordedDepartures.changi);
+ const s={airportId:'changi',aircraft:{model:'a320'},ground:{stage:'gate'}};
+ assert(guiding(s));
+ s.aircraft={model:'a380'};
+ assert(!guiding(s));
+ s.airportId='changi@02C';
+ assert(guiding(s));
+ s.airportId='changi';
+ assert(!guiding(s));
+});
+
+test('short taxi keeps the tractor and tower, ignores stale contact and cleans retry and skips',t=>{
+ // Use the preceding V9 vertex as the hold. No shipping departure is this short.
+ const d=departureOf('changi'),hold={...d.hold,...d.taxiPoints.at(-2)};
+ recordedDepartures.changi={...d,hold,taxiPoints:d.taxiPoints.slice(0,-1),entryPoints:[hold,...d.entryPoints]};
+ t.after(()=>delete recordedDepartures.changi);
+ const s=createFlight('takeoff',{airportId:'changi',operationsSeed:12});
+ assert(departureTaxiDistance(s)<200);
+ const clear=f=>{
+  assert(!f.traffic?.guide&&!f.traffic?.parkedGuides&&!f.traffic?.withdrawn);
+  assert(!guiding(f));
+ };
+ assert(playerService(s,false).length>0);
+ runUntil(s,f=>f.ground.stage==='leaving',f=>{clear(f);return {};});
+ assert(playerTug(s,false));
+ const skipped=structuredClone(s);
+ assert(skipPushback(skipped));
+ for(const f of [s,skipped]){
+  runUntil(f,a=>a.ground.standReleased,a=>{clear(a);return {};});
+  clear(f);
+  assert.equal(f.ground.stage,'taxi');
+  assert(f.radio.fired.taxi&&!f.ground.entryCleared);
+ }
+ const car={...offset(s,0,-5),kind:'follow',length:5,speed:0};
+ assert(guideContact(s,s,car,car));
+ Object.assign(s.traffic,{guide:car,parkedGuides:[car],withdrawn:'old'});
+ saveCheckpoint(s,'taxi');
+ const retry=restoreCheckpoint(s);
+ clear(retry);
+ advanceFlight(s,{},.02);
+ clear(s);
+ assert(!s.result);
+ assert(skipTaxi(retry));
+ runUntil(retry,f=>f.ground.stage==='holding');
+ clear(retry);
+ assert(!retry.ground.entryCleared);
+ runUntil(s,f=>f.ground.stage==='holding',f=>{clear(f);return groundPilot(f);});
+ assert(s.ground.heldShort&&!s.ground.skipped&&!s.ground.entryCleared);
+ runUntil(s,f=>f.ground.entryCleared);
+ clear(s);
+ assert(!s.ground.takeoffCleared);
+});
+
+test('Changi A16 detour keeps its escort across 200 m remaining and parks at the normal bay',()=>{
+ const s=createFlight('takeoff',{airportId:'changi',operationsSeed:12});
+ const {handoff,hold}=departureOf(s);
+ assert(Math.hypot(hold.x-handoff.x,hold.z-handoff.z)<200);
+ assert(departureTaxiDistance(s)>200);
+ runUntil(s,f=>f.ground.stage==='leaving');
+ assert.equal(s.traffic.guide.state,'hold');
+ const car=s.traffic.guide;
+ runUntil(s,f=>f.ground.standReleased);
+ assert(remainingTaxiDistance(s)>200);
+ // The safe staging position is ahead of the bend. The van can still be
+ // waiting for the aircraft when the remaining distance drops below 200 m.
+ runUntil(s,f=>remainingTaxiDistance(f)<150,f=>{
+  assert(f.traffic.guide===car&&guiding(f));
+  return groundPilot(f);
+ });
+ assert(s.traffic.guide===car&&car.state==='lead'&&car.speed>0);
+ runUntil(s,f=>f.ground.stage==='holding');
+ assert(guideEligible(s)&&!guiding(s));
+ assert.equal(s.traffic.parkedGuides.at(-1).d,guideTrack(s).legs.at(-1).end);
+});
 
 test('handoff, waiting, priority, resume, restore and skip',()=>{
  const s=createFlight('takeoff',{airportId:'daxing',operationsSeed:12});

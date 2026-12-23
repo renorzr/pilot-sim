@@ -4,7 +4,7 @@ import {airportOf,airportBaseId} from '../airports/registry.js';
 import {operationsPlan,serviceAt,vehicleLengths} from '../airports/airport-operations.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
 import {towTrack,TOW_APPROACH,TOW_EXIT} from './arrival-tow.js';
-import {guiding,stepGuide} from './follow-me.js';
+import {clearIneligibleGuides,guiding,stepGuide} from './follow-me.js';
 import {servicePhase,serviceFleet,playerTug,playerService,responseFleet} from './service.js';
 import {coupledBody,aircraftPose,roadPose,offset,taxiPose,towVehicle,ease} from './routes.js';
 import {departureOf} from '../missions/ground.js';
@@ -228,7 +228,7 @@ export function advanceTraffic(s,dt){
  }
  const active=!eventPlan&&guiding(s);
  if(!active){delete t.guide;delete t.withdrawn;}
- if(s.ground?.skipped||!s.ground||s.airborne)delete t.parkedGuides;
+ if(t.parkedGuides)clearIneligibleGuides(s);
  t.last=s.time;
  t.elapsed+=dt;
  while(t.elapsed+1e-9>=tick){

@@ -42,6 +42,24 @@ export const TAXI_POINTS=pointSet('daxing').taxi,ENTRY_POINTS=pointSet('daxing')
 export const taxiPoints=s=>pointSet(s).taxi;
 export const entryPoints=s=>pointSet(s).entry;
 const distance=(s,p)=>Math.hypot(s.x-p.x,s.z-p.z);
+export const FOLLOW_ME_EXEMPT_DISTANCE_M=200;
+// Use the same vertices as manual taxi. The adjusted departure is stable
+// for a runway and aircraft, unlike the player's position or route index.
+const taxiLengths=new WeakMap();
+export function departureTaxiDistance(s){
+ const d=departureOf(s);
+ if(!d)return 0;
+ if(!taxiLengths.has(d)){
+  let previous=d.handoff,total=0;
+  for(const p of taxiPoints(s)){
+   total+=distance(previous,p);
+   previous=p;
+  }
+  // Shared endpoints contribute zero. Cleaning can omit a close final stop.
+  taxiLengths.set(d,total+distance(previous,d.hold));
+ }
+ return taxiLengths.get(d);
+}
 const lineDone=(s,event,role)=>s.radio.history.some(line=>line.event===event&&(!role||line.role===role));
 const eventDone=(s,event)=>!!s.radio.fired[event]&&!s.radio.pending.some(l=>l.event===event)&&s.radio.active?.event!==event;
 const stop=s=>{s.velocity={x:0,y:0,z:0};s.speed=0;s.verticalSpeed=0;s.yawRate=0;s.throttle=0;s.reverse=false;s.brake=true;centerControls(s);};

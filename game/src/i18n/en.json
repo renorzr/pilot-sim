@@ -845,6 +845,7 @@
   "低速进入 · 对正中心线后停稳": "Enter slowly · Stop aligned with the centerline",
   "建议滑行": "Taxi target",
   "保持车距，转弯减速": "Keep clear, slow for turns",
+  "转弯减速": "Slow for turns",
   "撞上 FOLLOW ME 引导车": "Collision with FOLLOW ME vehicle",
   "飞机与引导车发生接触。滑行时请保持安全间隔，提前减速。": "Your aircraft struck the guide vehicle. Keep a safe distance and slow down early.",
   "已获进入许可 · 尚无起飞许可": "Entry cleared · Takeoff NOT yet cleared",

@@ -1,5 +1,6 @@
 import {stepRiver,evacuation,URAL,initUral,uralInput,afterUral,height,settleUral,failDeparture,checkDeparturePavement} from './history/ural178/runtime.js';
 import {guideContact} from './traffic/guide-contact.js';
+import {clearIneligibleGuides,guideEligible} from './traffic/follow-me.js';
 import {advanceTraffic} from './traffic/dispatch.js';
 import {emergencyLanding} from './missions/airline-emergency.js';
 import {readRecordedFrame} from './sim/recorded-frame.js';
@@ -184,6 +185,7 @@ export function saveCheckpoint(s,label){
 export function restoreCheckpoint(s){
   if(!s.checkpoint)return createFlight(s.mode,{...airlineRetryOptions(s.airline),operationsSeed:s.operationsSeed,levelId:s.levelId,runways:s.runways,timeOfDay:s.timeOfDay,aircraft:s.aircraft,scenario:s.scenario,landingConfig:s.landingConfig});
   const restored=readRecordedFrame(structuredClone(s.checkpoint));
+  clearIneligibleGuides(restored);
   // Older checkpoints may still face the default runway's taxi direction.
   const g=restored.ground;
   if(g?.stage==='taxi'&&!g.arrival&&!g.skipped&&g.distance===0&&g.routeIndex===1&&
@@ -461,7 +463,7 @@ function advanceFlightStep(s,input,dt,options,dispatch){
     updateVisualReferences(s);updateRadio(s);
     return;
   }
-  if(s.ground&&!s.airborne&&!s.ground.skipped){
+  if(guideEligible(s)){
     // Snapshot only this physical step. Never sweep across a presentation
     // cut, checkpoint restore, or a dispatcher/airport replacement.
     const traffic=s.traffic,car=traffic?.guide,from=car&&{...car};

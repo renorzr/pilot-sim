@@ -1,13 +1,14 @@
 import {taxiRange} from './missions/taxi-speed.js';
 import {playerPush} from './traffic/service.js';
+import {guideEligible} from './traffic/follow-me.js';
 import {ArrowCounterClockwise} from '@phosphor-icons/react';
 import {PHASES,KT,skipPushback} from './flight.js';
 import {runwayHeading} from './airports/registry.js';
 import {departureOf,taxiPoints,entryPoints,groundTarget,remainingTaxiDistance,skipTaxi} from './missions/ground.js';
 import {canSkipTaxiIn,skipTaxiIn,canSkipTow,skipTow} from './missions/taxi-in.js';
 
-function TaxiHint(){
- return <>{'建议滑行'} {taxiRange} · {'保持车距，转弯减速'}</>;
+function TaxiHint({escort=true}){
+ return <>{'建议滑行'} {taxiRange} · {escort?'保持车距，转弯减速':'转弯减速'}</>;
 }
 
 export function GroundPanel({state:s,onAction,onRetry}){
@@ -22,7 +23,7 @@ export function GroundPanel({state:s,onAction,onRetry}){
  return <aside className="procedure-panel ground-panel" aria-label="地面滑行导航">
   <div className="procedure-heading"><span>{DEPARTURE.routeReferences.slice(0,4).join(' → ')} → {DEPARTURE.runwayId}</span><b>{PHASES[g.stage]}</b></div>
   <div className="ground-data"><span>GS <b>{(s.airData.groundSpeed*KT).toFixed(1)}</b> kt</span><span>{entry?'对正目标':'等待点'} <b>{Math.round(distance)}</b> m</span></div>
-  <p className="ground-hint">{gate?'发动机、构型与离位由机组自动完成。':entry?'低速进入 · 对正中心线后停稳':<TaxiHint/>}</p>
+  <p className="ground-hint">{gate?'发动机、构型与离位由机组自动完成。':entry?'低速进入 · 对正中心线后停稳':<TaxiHint escort={guideEligible(s)}/>}</p>
   {!!s.taxiAssessment?.penalty&&<p className="ground-hint" role="status">{`滑行超速累计扣 ${s.taxiAssessment.penalty} 分`}</p>}
   {g.stage==='taxi'&&<button className="checklist-button skip-taxi" onClick={()=>onAction(skipTaxi)}>跳至跑道外等待点</button>}
   {!gate&&<svg className="ground-map" viewBox="0 0 300 212" role="img" aria-label="滑行路线、等待点和飞机位置">

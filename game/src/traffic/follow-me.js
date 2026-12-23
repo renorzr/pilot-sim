@@ -7,7 +7,7 @@ import {airportBaseId,airportOf} from '../airports/registry.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
 import {pavement} from '../airports/pavement.js';
 import {runwayStrips} from '../terrain/runway-surface.js';
-import {departureOf,groundRoute} from '../missions/ground.js';
+import {departureOf,departureTaxiDistance,FOLLOW_ME_EXEMPT_DISTANCE_M,groundRoute} from '../missions/ground.js';
 import {offset,pushPose,pushProfile,taxiPose,towVehicle} from './routes.js';
 
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -17,10 +17,25 @@ const surfaces=new WeakMap();
 const length=5;
 export const GUIDE_MAX_SPEED=50/3.6;
 
+// A withdrawn van still occupies its bay after active guidance ends.
+export function guideEligible(s){
+ const g=s.ground;
+ return !!g&&!g.skipped&&!s.airborne&&!s.historical&&!s.ural178&&
+  (g.arrival||departureTaxiDistance(s)>FOLLOW_ME_EXEMPT_DISTANCE_M);
+}
+
 export function guiding(s){
  const g=s.ground;
- return !s.airborne&&!s.result&&!s.historical&&g&&!g.skipped&&
+ return !s.result&&guideEligible(s)&&
   (g.arrival?g.runwayVacated&&(g.stage==='taxi-in'||g.stage==='tow-stop'&&!!s.traffic?.guide):g.stage==='gate'||g.stage==='leaving'||g.stage==='taxi'&&g.standReleased);
+}
+
+export function clearIneligibleGuides(s){
+ const t=s.traffic;
+ if(!t||guideEligible(s))return;
+ delete t.guide;
+ delete t.withdrawn;
+ delete t.parkedGuides;
 }
 
 // Keep the whole van, including intermediate headings, outside the painted

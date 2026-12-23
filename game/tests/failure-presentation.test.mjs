@@ -112,3 +112,67 @@ test('other accident calls keep their original flight identities in both languag
   }
  }
 });
+
+function taca(outcome,water){
+ return {levelId:'history-taca110',taca110:{},time:53,radio:{language:'zh'},
+  result:{outcome,success:false,physicalSuccess:false},water};
+}
+test('TACA uses the actual impact surface and never a generic procedural failure',()=>{
+ for(const outcome of ['excursion','hard','fire','obstacle','structural','stopped']){
+  const s=taca(outcome);
+  assert.equal(failureKind(s),'land');
+  s.result.physicalSuccess=true;
+  assert.equal(createFailurePrelude(s),null);
+ }
+ for(const fatal of ['BANK','IMPACT'])assert.equal(failureKind(taca('impact',{fatal})),'water');
+ assert.equal(failureKind(taca('unstable',{firstImpact:{}})),'water');
+ assert.equal(failureKind(taca('afloat',{firstImpact:{}})),null);
+ assert.equal(failureKind(taca('unknown')),null);
+});
+test('TACA only preloads the two matching local mixes and switches at the current line',async()=>{
+ for(const language of ['zh','en']){
+  const s=taca('excursion'),paths=[];
+  s.radio.language=language;
+  await preloadFailureAudio(s,{fetchFn:async path=>{paths.push(path);return {ok:false};}});
+  assert.equal(paths.length,2);
+  for(const state of [s,{...s,...taca('impact',{fatal:'BANK'}),radio:s.radio}]){
+   const p=createFailurePrelude(state,{repeat:1});
+   assert(paths.includes(p.src));
+   assert(p.src.startsWith('/assets/history/taca110/'+p.kind+'-'+language));
+   assert.match(p.asset.events[0].text,/TACA 110/);
+   assert.equal(p.asset.events.map(e=>e.role).join(','),'tower,dispatch,'+(p.kind==='water'?'marine':'rescue'));
+   assert.equal(p.asset.revealAt,p.asset.duration);
+   let end=0;
+   for(const e of p.asset.events){
+    assert(e.at>end&&e.duration>1);
+    end=e.at+e.duration;
+   }
+   assert(end<p.asset.duration);
+   advance(p,1);
+   advanceFailurePrelude(p,.02,{media:{playing:true,elapsed:p.asset.events[1].at+.1}});
+   pauseFailurePrelude(p);
+   assert(switchFailureLanguage(p,language==='zh'?'en':'zh'));
+   assert.equal(p.elapsed,p.asset.events[1].at);
+   assert.equal(failureStatus(p).line.text,p.asset.events[1].text);
+   assert(p.paused&&!p.started&&!paths.includes(p.src));
+  }
+ }
+});
+test('TACA fades before playback, holds until the end and reveals even on a failed replay or missing media',()=>{
+ const p=createFailurePrelude(taca('hard'));
+ advance(p,.4);
+ assert(p.opacity>0&&p.opacity<1&&!p.started&&p.elapsed===0);
+ advance(p,1);
+ assert(p.started&&p.opacity===1);
+ advanceFailurePrelude(p,.01,{replayReady:true,media:{playing:true,elapsed:p.asset.duration-.1}});
+ assert.equal(p.revealElapsed,0);
+ advanceFailurePrelude(p,.1,{replayReady:false,replayFailed:true,media:{ended:true}});
+ assert(p.replayUnavailable&&p.opacity<1);
+ advance(p,1,{replayReady:false});
+ assert(!p.active&&p.opacity===0);
+ for(const media of [{ready:false},{bypass:true},{ready:true,playing:true,elapsed:1}]){
+  const q=createFailurePrelude(taca('impact',{fatal:'BANK'}));
+  advance(q,26,{replayReady:false,media});
+  assert(!q.active&&q.opacity===0);
+ }
+});

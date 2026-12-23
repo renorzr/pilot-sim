@@ -32,7 +32,7 @@ import {prepareReplayScenery,revealReplayFrame} from './replay/replay-scenery.js
 import {FlightRecording} from './replay/flight-recording.js';
 import {aircraftIdentity} from './aircraft/catalog.js';
 import {aircraftSelectionAvailable} from './missions/aircraft-selection.js';
-import {createReplay,replayOpacity,advanceReplay,changeReplayClip,replayStatus} from './replay/highlights.js';
+import {REPLAY_FADE_SECONDS,createReplay,replayOpacity,advanceReplay,changeReplayClip,replayStatus} from './replay/highlights.js';
 import {ReplayControls} from './replay/ReplayControls.jsx';
 import {createAirportWorldManager}from './views/airport-world-manager.js';
 import {arrivalTimeOfDay} from './missions/arrival-state.js';
@@ -210,7 +210,10 @@ export function App(){
     const updated=recordResult(progress,state);
     setProgress(updated);saveProgress(localStorageSafe(),updated);
   },[state.result,state.levelId,presenting]);
-  const toggleResult=useCallback(()=>setResultPanel(v=>!v),[]);
+  const toggleResult=useCallback(()=>{
+    if(flight.current.taca110&&failure.current?.active)return;
+    setResultPanel(v=>!v);
+  },[]);
   const pauseReplay=useCallback(()=>{const r=replay.current;if(!r)return;r.paused=!r.paused;if(r.paused&&!cx780Stop.current?.active)sound.current?.cancelSpeech();else sound.current?.start().catch(()=>{});setReplayState(prev=>({...prev,...replayStatus(r),opacity:replayOpacity(r)}));},[]);
   const seekReplay=elapsed=>{
     const r=replay.current;
@@ -296,26 +299,42 @@ export function App(){
         const stop=flight.current.cx780&&createCx780StopMedia(flight.current);
         recording.current.observe(flight.current);replay.current=createReplay(recording.current,{airportId:worlds.current()?.id,background:true,preferFailure:!flight.current.result.success&&!stop});setResultPanel(true);setReplayState({...replayStatus(replay.current),opacity:replayOpacity(replay.current)});sound.current?.resetSpeech();
         if(stop){cx780Stop.current=stop;sound.current?.prepareRescue(stop);}
-        if(!flight.current.taca110&&!flight.current.ural178&&!flight.current.result.success&&!stop){const key=flight.current.levelId+':'+failureKind(flight.current),repeat=failureCounts.current.get(key)||0;failure.current=createFailurePrelude(flight.current,{repeat,seed:recording.current.seed});if(failure.current){failureCounts.current.set(key,repeat+1);sound.current?.prepareFailure(failure.current);setFailureState(failureStatus(failure.current));}}
+        const kind=!flight.current.ural178&&!stop&&failureKind(flight.current);
+        if(kind){
+          const key=flight.current.levelId+':'+kind,repeat=failureCounts.current.get(key)||0;
+          failure.current=createFailurePrelude(flight.current,{repeat,seed:recording.current.seed});
+          if(failure.current){
+            failureCounts.current.set(key,repeat+1);
+            sound.current?.prepareFailure(failure.current);
+            setFailureState(failureStatus(failure.current));
+          }
+        }
         else failureCounts.current.clear();
       }
       const r=replay.current,replaying=!!r&&!replayUI.current.showLevels;
       let replayVisual=null,waitingForPrelude=false;
       if(replaying){
         const oldAirport=worlds.current()?.id;
+        const replayFailed=!!worlds.current()?.error;
         if(now>=retryAt){
-          if(worlds.current()?.error){retryAt=now+10000;r.loading=true;worlds.retry();}
+          if(replayFailed){retryAt=now+10000;r.loading=true;worlds.retry();}
           else if(worlds.prepared()?.error){retryAt=now+10000;worlds.retainDestination(null);}
         }
         const visible=playbackAllowed,f=failure.current;
         const historicalPrelude=f?.active&&hasHistoricalRadio(flight.current);
-        if(f?.active){advanceFailurePrelude(f,dt,{visible,replayReady:!r.planning&&!r.loading,media:sound.current?.failurePlaybackState()});sound.current?.updateFailure(f,visible);}
+        if(f?.active){
+          advanceFailurePrelude(f,dt,{visible,replayReady:!r.planning&&!r.loading,replayFailed,media:sound.current?.failurePlaybackState()});
+          sound.current?.updateFailure(f,visible);
+          // The handoff already reveals the first shot. Don't fade back to black.
+          if(f.family==='taca110'&&f.revealElapsed>0&&!r.loading)r.fade=REPLAY_FADE_SECONDS;
+        }
         // A historical failure owns the caption until its final report is
         // finished. Keep the replay cursor and sound together through the fade.
         waitingForPrelude=f?.active&&(historicalPrelude||f.paused||f.revealElapsed<=0);
         advanceReplay(r,historicalPrelude||waitingForPrelude?0:dt,{ready:worlds.ready(),visible,mediaTime:sound.current?.replayTime()});
         // Recorded-time discontinuities are handled by the audio cursor; camera cuts do not reset speech.
-        replayVisual=prepareReplayScenery(worlds,r,replayUI.current.resultPanel);
+        // Preserve the last live frame until the incident fade covers it.
+        if(!f?.active||f.opacity===1||f.revealElapsed>0)replayVisual=prepareReplayScenery(worlds,r,replayUI.current.resultPanel);
         if(oldAirport!==worlds.current()?.id){setError('');setLoaded(worlds.ready());}
       }
       p=cruise.current;
@@ -426,13 +445,17 @@ export function App(){
     return media.ended||((preparation||displayRadio.active.flight)&&media.loading);
   });
   const resultActive=!!state.result&&!showLevels&&!rescuing,cutsceneActive=!!cruiseFrame,callout=state.callouts.at(-1),showCard=!cutsceneActive&&!showLevels&&!playing&&!help&&!state.result&&(!started||viewMode==='cockpit'&&!intro),level=flightLevel(state),wind=windReadout(state.airData.wind,runwayHeading(state));
+  const tacaPrelude=state.taca110&&failureState?.active;
+  const replayUnavailable=state.taca110&&replayState?.loading&&(failureState?.replayUnavailable||replayState.error);
+  const fadeOpacity=tacaPrelude?failureState.opacity:replayUnavailable ? .35 :
+    Math.max(replayState?.opacity??1,failureState?.active?failureState.opacity:0);
   const displayViewMode=pushing||intro||historyCover?historicalPresentationView(presentation.current)??'exterior':viewMode,cockpitIntro=intro&&presentation.current?.kind==='sichuan-intro'&&displayViewMode==='cockpit';
   const attributionAirport=resultActive?(replayState?.airportId??state.airportId):state.airportId;
   const attributionSource=airportBaseId(attributionAirport),attributionData=airportOf(attributionAirport).data,attributionLayout=attributionData?.layoutId;
   const ground=groundActive(state),destinationProgress=cruiseFrame?.committed?{...loadingProgress,airportId:state.airline?.destination,error}:prefetchProgress;
   const blockTransitionInput=e=>{if(cruise.current?.active||flight.current.sichuan?.incapacitation){e.preventDefault();e.stopPropagation();}};
   const languageSwitch=<button data-menu-focus={showLevels} className="language-switch" onClick={()=>setLanguage(language==='zh'?'en':'zh')} aria-label={language==='zh'?'Switch to English':'Switch to Chinese'} title={language==='zh'?'English interface and radio':'Chinese interface and radio'}>{language==='zh'?'EN':'ZH'}</button>;
-  return <main className="sim-shell" data-airport-layout={state.airportLayout?.layoutId}><div onClickCapture={blockTransitionInput} onPointerDownCapture={blockTransitionInput} data-cruise-transition={cruiseFrame?.phase} style={{'--hypoxia-blur':`${!resultActive&&state.sichuan?sichuanSymptoms(state).blur:0}px`,'--hypoxia-color':!resultActive&&state.sichuan?sichuanSymptoms(state).desaturation:1}} className={`stage ${!resultActive&&state.sichuan?'sichuan-symptoms':''} ${!resultActive&&state.sichuan?.incapacitation?'sichuan-unconscious':''} ${resultActive?'result-active':''} ${cutsceneActive?'cruise-active':''} ${intro||rescuing||historyCover?'ground-cinematic':''} ${cockpitIntro?'cockpit-intro':''} ${displayViewMode!=='cockpit'?'view-exterior':''} ${viewMode==='exterior'&&externalInstruments?'instruments-expanded':''}`} data-time-of-day={state.timeOfDay} data-active-view={displayViewMode} inert={portrait&&!showLevels}>
+  return <main className="sim-shell" data-airport-layout={state.airportLayout?.layoutId}><div onClickCapture={blockTransitionInput} onPointerDownCapture={blockTransitionInput} data-cruise-transition={cruiseFrame?.phase} style={{'--result-opacity':tacaPrelude?1-failureState.opacity:1,'--hypoxia-blur':`${!resultActive&&state.sichuan?sichuanSymptoms(state).blur:0}px`,'--hypoxia-color':!resultActive&&state.sichuan?sichuanSymptoms(state).desaturation:1}} className={`stage ${!resultActive&&state.sichuan?'sichuan-symptoms':''} ${!resultActive&&state.sichuan?.incapacitation?'sichuan-unconscious':''} ${resultActive?'result-active':''} ${cutsceneActive?'cruise-active':''} ${intro||rescuing||historyCover?'ground-cinematic':''} ${cockpitIntro?'cockpit-intro':''} ${displayViewMode!=='cockpit'?'view-exterior':''} ${viewMode==='exterior'&&externalInstruments?'instruments-expanded':''}`} data-time-of-day={state.timeOfDay} data-active-view={displayViewMode} inert={portrait&&!showLevels}>
     {cutsceneActive&&<div ref={cutsceneOverlay} className="cruise-cutscene" role="status" aria-label="爬升至巡航高度 · 航程略过" data-phase={cruiseFrame.phase} style={{backgroundColor:`rgba(0,0,0,${cruiseFrame.opacity})`}}>
       {!cruiseFrame.committed&&cruiseFrame.radio&&<aside className="cruise-radio" style={{opacity:cruiseFrame.phase==='black'?1:1-cruiseFrame.opacity}}><small>{cruiseFrame.radio.role==='tower'?'空管':'飞行员'}</small><p>{cruiseFrame.radio.text}</p></aside>}
       <DestinationProgress progress={destinationProgress}/>
@@ -443,7 +466,7 @@ export function App(){
     <div className="scenery" ref={scenery}/>{resultActive&&replayState?.incapacitation&&<div className="sichuan-incapacitation" style={{background:`rgba(0,0,0,${incapacityVisual({sichuan:{incapacitation:replayState.incapacitation}}).opacity})`,pointerEvents:"none"}} aria-hidden="true"/>}<SichuanVision state={state} active={started&&!resultActive&&!showLevels&&!help&&!intro}/><SichuanMaskTask state={state} onAction={act} motionScale={cabinScale} active={started&&playing&&!resultActive&&!showLevels&&!help&&!intro&&viewMode==='cockpit'}/>
     {resultActive&&<div key={replayState?.revealId} className="replay-fade" aria-hidden="true"
       ref={replayState?.revealing&&!failureState?.active?revealReplayFrame:null}
-      style={{opacity:Math.max(replayState?.opacity??1,failureState?.active?failureState.opacity:0)}}/>}
+      style={{opacity:fadeOpacity}}/>}
     {resultActive&&<div className="replay-utilities"><button className="icon-button" onClick={toggleSound} aria-label={muted?'开启声音':'静音'}>{muted?<SpeakerSlash/>:<SpeakerHigh/>}</button><button className="icon-button" onClick={fullscreen} aria-label="全屏"><ArrowsOut/></button></div>}{!resultActive&&displayViewMode==='exterior'&&!showLevels&&!help&&!intro&&!rescuing&&<div className="external-camera-input" {...orbitPointers} aria-label="机外镜头操作区"/>}{!resultActive&&displayViewMode==='cockpit'&&<div className="cockpit-rig" ref={cockpitRig}><img className="cockpit-frame" src={cockpitFrameAsset(state)} alt="" draggable="false"/><SichuanWindshield state={state}/><Instruments state={state}/>    <FCU state={state} onAction={act} physical/>
     <AircraftControls state={state} onAction={act} brakePointer={pointer('brake')}/>
 </div>}
@@ -473,7 +496,7 @@ export function App(){
     {started&&!showLevels&&!help&&!state.result&&state.ground?.stage==='skip'&&<div className="ground-transition"><span>{getInstruction(state)}</span></div>}
     {viewMode!=='cockpit'&&started&&!playing&&!showLevels&&!help&&!state.result&&!intro&&!rescuing&&<div className="external-paused">已暂停 · 镜头仍可操作</div>}
     {showCard&&<Briefing state={state} onReset={reset} onStart={started?pause:start} onRunway={()=>{act(skipUralDeparture);start();}} onHelp={()=>setHelp(true)} loaded={loaded} error={error} started={started} loadingProgress={loadingProgress}/>}
-    {!showLevels&&state.result&&resultPanel&&!help&&!rescuing&&<LevelResult cx780Caption={cx780Caption} onPractice={()=>reset(null,false,{historical:{mode:state.historical?.mode,practice:true,finalApproach:true}})} onClose={toggleResult} state={state} onRetry={retryStage} onRestart={()=>reset(state.mode,true)} onNext={()=>reset(null,false,{levelId:nextLevel(state.levelId,aircraftSelectionAvailable(level)?state.aircraft.model:undefined,{runways:state.runways}).id,...(aircraftSelectionAvailable(level)?{aircraft:state.aircraft}:{})})} onMenu={openLevels}/>}
+    {!showLevels&&state.result&&resultPanel&&(!tacaPrelude||failureState.revealing)&&!help&&!rescuing&&<LevelResult cx780Caption={cx780Caption} onPractice={()=>reset(null,false,{historical:{mode:state.historical?.mode,practice:true,finalApproach:true}})} onClose={toggleResult} state={state} onRetry={retryStage} onRestart={()=>reset(state.mode,true)} onNext={()=>reset(null,false,{levelId:nextLevel(state.levelId,aircraftSelectionAvailable(level)?state.aircraft.model:undefined,{runways:state.runways}).id,...(aircraftSelectionAvailable(level)?{aircraft:state.aircraft}:{})})} onMenu={openLevels}/>}
     {showLevels&&<LevelSelect firstMenu={firstMenu} languageSwitch={languageSwitch} key={state.levelId} progress={progress} historyProgress={historyProgress} currentId={state.levelId} currentAircraft={state.aircraft} onChoose={(id,options={})=>reset(null,false,{...options,levelId:id})} onClose={()=>{selection.current++;setShowLevels(false);}}/>}
     {help&&<section className="help-panel a320-help" role="dialog" aria-modal="true" aria-labelledby="help-title"><button className="icon-button close-help" onClick={()=>setHelp(false)} aria-label="关闭操作说明"><X/></button><p className="eyebrow">手飞、引导与进近程序</p><h2 id="help-title">飞行由你掌握。</h2><p className="help-level-note">当前：{level.title} · {level.keys}</p><div className="help-grid">{[['1 / 2','驾驶舱 / 机外'],['↑ / ↓','前推压头 / 后拉抬头'],['← / →','滚入 / 反向改平'],['Shift','按住精细操纵'],['W / S','增减推力杆'],['F / ⇧F','襟翼放 / 收一档'],['G','起落架'],['Q / E','方向舵左 / 右（默认辅助）'],['I / A','APPR 预位 / AP1'],['D / U','FD / 自动推力'],['B / M','扰流板预位 / 自动刹车'],['Z / L','IDLE / CL 档'],['T / V','TOGA 复飞 / 反推'],['空格','手动刹车'],...(state.sichuan?[['O','佩戴氧气面罩']]:[])].filter(([key])=>!state.historical&&!state.sichuan&&!state.af447||!['I / A','D / U','B / M','Z / L','T / V'].includes(key)).map(([key,label])=><div key={key}><kbd>{key}</kbd><span>{label}</span></div>)}</div>{state.af447?null:state.sichuan?<p className="help-tip"><strong>保持飞机，权衡供氧与下降时机。</strong><br/>按O打开或放下面罩。按住操纵区稳住飞机，再松手完成释放、拉近、贴合固定与供氧检查。失误需要重来；按住操纵区不能同时操作面罩。暂停会松开操作，飞机不会自动代飞。有效供氧前不能切机外视角；低温影响独立累积，沿安全航路下降后逐步缓解。副驾驶始终无法协助操纵；第二机长只协助导航、通信和检查，全程由你手飞。手动推力W / S，接地Z收怠速并按空格人工制动，自动刹车和反推不可用。</p>:state.qf32?<p className="help-tip"><strong>先稳定，再评估剩余能力。</strong><br/>处置阶段可使用AP并由机组管理推力。按实际重量与受损构型准备返场，备用放轮需要时间。手动接管后用W / S控速，接地后收推力、反推和人工制动。T或流程面板可中止进近并重新安排，损伤与燃油状态继续保留。停稳后核对消防报告与安全出口。</p>:state.historical?<p className="help-tip"><strong>决策阶段由副驾驶操纵，确认水上迫降后由你手飞。</strong><br/>保持收轮，按能量逐级选择 CONF 2。用姿态管理空速，顺河对正，保持机翼平稳并轻柔拉平。入水后由水阻减速，等待漂浮稳定与撤离。提前接管和末进近均为练习，不计正式成绩。<br/>手动阶段可选择自由操纵、河面或具体跑道导航。空速稳定仍在消耗高度；为放轮、襟翼和制动保留余量。</p>:<p className="help-tip"><strong>松键回杆，飞机保留已有姿态；反向操纵逐步改平。</strong><br/>完整进近：I 预位，按指引减速放襟翼、放轮并完成着陆检查。AP1 可辅助截获与跟踪，200 英尺以下手动接管。30 英尺附近拉平，Z 收到 IDLE，接地后反推与制动。不稳定时按 T 复飞；着陆关卡随后按 ND 继续返场，最终落地停稳才通关。</p>}<button className="text-button rudder-assist-toggle" aria-pressed={state.controls.rudderAssist} onClick={()=>act(f=>{f.controls.rudderAssist=!f.controls.rudderAssist;})}>方向舵辅助：{state.controls.rudderAssist?'开启':'关闭'} · Q / E 手动修正</button><button className="text-button cabin-motion-toggle" onClick={cycleCabin}>驾驶舱颠簸：{cabinScale===1?'标准':cabinScale===.35?'减弱':'关闭'}</button><button className="primary-button" onClick={()=>{setHelp(false);if(!state.result)start();}} disabled={!loaded||!!error}><Play weight="fill"/>明白，开始飞行</button><p className="help-tip">机外方向键始终按飞机自身方向操纵。机外视角默认从机尾跟随；拖动画面空白处环绕，滚轮或双指缩放，双击回到机尾。暂停时仍可观察。</p>{!state.historical&&!state.af447&&<p className="help-tip">底部快进：按住 2×，上拖 4×，长距离上拖 8×，松开恢复正常速度。</p>}<p className="help-shortcuts">{state.historical||state.af447?'P 暂停 · R 重试完整关卡 · 杆位框可拖动':'P 暂停 · R 从头重试 · K 重试阶段 · X 高空 2× · 杆位框可拖动'}</p></section>}
     {!resultActive&&!rescuing&&<footer className="cockpit-footer"><span className="flight-label"><span className="status-dot"/>{state.weight.toFixed(1)} t · 风 {Math.round(wind.directionDeg)}° / {Math.round(wind.speedKt)} kt</span><div className="keyboard-legend"><Keyboard/><span><kbd>↑↓←→</kbd>侧杆</span>{state.sichuan&&<span><kbd>O</kbd>面罩</span>}<span><kbd>F / ⇧F</kbd>襟翼</span><span><kbd>G</kbd>起落架</span><span><kbd>Z</kbd>怠速</span>{!state.historical&&!state.af447&&<span><kbd>T</kbd>{state.sichuan?'重新进近':'TOGA'}</span>}<span><kbd>空格</kbd>刹车</span></div>{!state.historical&&!state.af447&&<FastForwardButton scale={timeScale} onChange={setHeldRate} cancelKey={fastForwardReset} disabled={!playing||!loaded||showLevels||help||!!error||!!state.result||!canSichuanAccelerate(state)}/>}<button className="retry-button" onClick={()=>reset(state.mode,true)} disabled={!loaded||!!error} title="从头重试 · R"><ArrowCounterClockwise/></button></footer>}

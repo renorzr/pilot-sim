@@ -195,3 +195,25 @@ test('loaded wheel geometry fades on grass and clears on reverse seek',async()=>
  assert.equal(g.attributes.color.getW(0),alpha);
  world.dispose();
 });
+
+test('incident playback preserves each scored field, eligibility and progress across physical outcomes',async()=>{
+ const {createFailurePrelude,advanceFailurePrelude}=await import('../src/failure/presentation.js');
+ for(const [practice,input,outcome,kind] of [
+  ['slope',{},'excursion','land'],['crest',{pitch:-1},'hard','land'],
+  ['water',{pitch:-1},'impact','water'],['crest',{brake:true},'stopped',null],
+  ['water',{},'afloat',null]
+ ]){
+  const s=flight(practice);
+  for(let i=0;i<4000&&!s.result;i++)advanceFlight(s,input,.02);
+  assert.equal(s.result?.outcome,outcome,practice);
+  const result=structuredClone(s.result),progress=()=>recordHistoricalResult(normalizeHistoricalProgress(null),s);
+  const before=progress(),p=createFailurePrelude(s);
+  assert.equal(p?.kind??null,kind);
+  if(p){
+   for(let i=0;i<200&&p.active;i++)advanceFailurePrelude(p,.1,{replayReady:true,media:{bypass:true}});
+   assert(!p.active);
+  }
+  assert.deepEqual(s.result,result);
+  assert.deepEqual(progress(),before);
+ }
+});

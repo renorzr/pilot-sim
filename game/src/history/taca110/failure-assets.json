@@ -1,0 +1,154 @@
+{
+  "zh": {
+    "land": {
+      "path": "assets/history/taca110/land-zh-f5c8ea284d832f30.mp3",
+      "sha256": "f5c8ea284d832f30f96b144427bcf18cbd8f3e61901123acabf8ab8394888339",
+      "bytes": 120813,
+      "kind": "land",
+      "events": [
+        {
+          "id": "call",
+          "role": "tower",
+          "at": 1.396,
+          "duration": 3.17,
+          "text": "TACA 110，新奥尔良进近，收到请回答！",
+          "spokenText": "塔卡幺幺洞，新奥尔良进近，收到请回答！",
+          "voice": "xiaoxiao"
+        },
+        {
+          "id": "dispatch",
+          "role": "dispatch",
+          "at": 5.116,
+          "duration": 4.595,
+          "text": "消防、急救，飞机在运河边的草堤出事了，立即出动！",
+          "spokenText": "消防、急救，飞机在运河边的草堤出事了，立即出动！",
+          "voice": "yunxi"
+        },
+        {
+          "id": "reply",
+          "role": "rescue",
+          "at": 10.261,
+          "duration": 3.615,
+          "text": "消防一号收到。正沿堤边公路赶往现场。",
+          "spokenText": "消防一号收到。正沿堤边公路赶往现场。",
+          "voice": "yunjian"
+        }
+      ],
+      "duration": 15.096,
+      "revealAt": 15.096
+    },
+    "water": {
+      "path": "assets/history/taca110/water-zh-e93d7e3a4de5342b.mp3",
+      "sha256": "e93d7e3a4de5342b5e0aacdf780d7f52799f8b2721b43a735897190f5a786edb",
+      "bytes": 113133,
+      "kind": "water",
+      "events": [
+        {
+          "id": "call",
+          "role": "tower",
+          "at": 1.396,
+          "duration": 3.17,
+          "text": "TACA 110，新奥尔良进近，收到请回答！",
+          "spokenText": "塔卡幺幺洞，新奥尔良进近，收到请回答！",
+          "voice": "xiaoxiao"
+        },
+        {
+          "id": "dispatch",
+          "role": "dispatch",
+          "at": 5.116,
+          "duration": 3.791,
+          "text": "水上救援，飞机落水，立即派艇搜索运河！",
+          "spokenText": "水上救援，飞机落水，立即派艇搜索运河！",
+          "voice": "yunxi"
+        },
+        {
+          "id": "reply",
+          "role": "marine",
+          "at": 9.457,
+          "duration": 3.459,
+          "text": "救援艇收到。我们沿河岸搜索落水人员。",
+          "spokenText": "救援艇收到。我们沿河岸搜索落水人员。",
+          "voice": "yunjian"
+        }
+      ],
+      "duration": 14.136,
+      "revealAt": 14.136
+    }
+  },
+  "en": {
+    "land": {
+      "path": "assets/history/taca110/land-en-99239b5df05a68ed.mp3",
+      "sha256": "99239b5df05a68ed1877d9ac811546db453c8d85896e0dcea0369b8a70300e71",
+      "bytes": 126765,
+      "kind": "land",
+      "events": [
+        {
+          "id": "call",
+          "role": "tower",
+          "at": 1.396,
+          "duration": 3.946,
+          "text": "TACA 110, New Orleans Approach. Do you read?",
+          "spokenText": "Taca one one zero, New Orleans approach. Do you read?",
+          "voice": "aria"
+        },
+        {
+          "id": "dispatch",
+          "role": "dispatch",
+          "at": 5.893,
+          "duration": 4.903,
+          "text": "Fire and EMS, aircraft down at the canal levee. Respond immediately.",
+          "spokenText": "Fire and EMS, aircraft down at the canal levee. Respond immediately.",
+          "voice": "guy"
+        },
+        {
+          "id": "reply",
+          "role": "rescue",
+          "at": 11.345,
+          "duration": 3.282,
+          "text": "Engine One, copy. Approaching the levee by the service road.",
+          "spokenText": "Engine One, copy. Approaching the levee by the service road.",
+          "voice": "andrew"
+        }
+      ],
+      "duration": 15.84,
+      "revealAt": 15.84
+    },
+    "water": {
+      "path": "assets/history/taca110/water-en-25648ccfba29fe0d.mp3",
+      "sha256": "25648ccfba29fe0d0172e09c2cb1b0b36e032fd8e178ac5398bfd5b1e22877db",
+      "bytes": 121389,
+      "kind": "water",
+      "events": [
+        {
+          "id": "call",
+          "role": "tower",
+          "at": 1.396,
+          "duration": 3.946,
+          "text": "TACA 110, New Orleans Approach. Do you read?",
+          "spokenText": "Taca one one zero, New Orleans approach. Do you read?",
+          "voice": "aria"
+        },
+        {
+          "id": "dispatch",
+          "role": "dispatch",
+          "at": 5.893,
+          "duration": 4.308,
+          "text": "Marine rescue, aircraft in the canal. Launch search boats now.",
+          "spokenText": "Marine rescue, aircraft in the canal. Launch search boats now.",
+          "voice": "guy"
+        },
+        {
+          "id": "reply",
+          "role": "marine",
+          "at": 10.75,
+          "duration": 3.209,
+          "text": "Rescue boat copies. Searching along the bank for survivors.",
+          "spokenText": "Rescue boat copies. Searching along the bank for survivors.",
+          "voice": "andrew"
+        }
+      ],
+      "duration": 15.168,
+      "revealAt": 15.168
+    }
+  }
+}

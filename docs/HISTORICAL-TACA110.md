@@ -31,6 +31,24 @@ over the crest. Three optional final presets let players practise the crest,
 bank or hypothetical channel entry. Stage retries preserve the accepted
 recording prefix. Only an uninterrupted safe levee stop updates historical records.
 
+## Emergency radio after an accident
+
+The fictional controller, dispatcher and rescue unit speak after the flight
+recording is sealed. A levee excursion or destructive landing sends crews to
+the service road. Fatal water contact, including a subsequent bank collision,
+or an unstable float calls for boats. A safe stop and a survivable ditching
+go directly to the debrief, even though the latter does not clear the mission.
+
+The fade and transmission clock leave the replay cursor at its initial sample.
+Press P to pause the radio, Space to skip to the debrief, K to retry the stage
+or R to start the whole flight again. Switching language repeats the current
+transmission. The four local mixes use the emergency cast in
+`game/src/failure/cast.json`. To author a new edition, run
+`node ops/qa/run.mjs run -- python3 ops/build-taca-failure.py` with
+`ops/requirements-tts.txt`, FFmpeg and ffprobe installed. Commit the generated
+`failure-assets.json` with its content-addressed audio. The generator measures
+MP3 encoder delay before assigning the subtitle offsets.
+
 ## Michoud v2 · reconstruction notes
 
 New departures use `michoud-1988-v2`. The v1 frame is still registered for

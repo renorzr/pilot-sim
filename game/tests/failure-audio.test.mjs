@@ -11,3 +11,19 @@ test('unmute seeks to the current sequence time and cannot replay an old announc
 test('an aborted old playback promise cannot block or restart a later result',async()=>{
  const old=globalThis.Audio;globalThis.Audio=FakeAudio;try{const a=new FailureAudio();let reject;a.media.play=()=>new Promise((_,r)=>{reject=r;});a.update(plan('old'));a.stop();a.media.play=FakeAudio.prototype.play;a.update(plan('new'));reject(Object.assign(new Error('old aborted'),{name:'AbortError'}));await Promise.resolve();await Promise.resolve();assert.equal(a.id,'new');assert(!a.pending&&!a.blocked);}finally{globalThis.Audio=old;}
 });
+
+test('TACA rescue tracks ship with their exact byte counts and versioned content hashes',async()=>{
+ const {stat}=await import('node:fs/promises');
+ const {createReadStream}=await import('node:fs');
+ const {createHash}=await import('node:crypto');
+ const {default:tracks}=await import('../src/history/taca110/failure-assets.json',{with:{type:'json'}});
+ for(const lang of ['zh','en'])for(const kind of ['land','water']){
+  const item=tracks[lang][kind];
+  assert.equal(item.path,`assets/history/taca110/${kind}-${lang}-${item.sha256.slice(0,16)}.mp3`);
+  const file=new URL('../../public/'+item.path,import.meta.url);
+  assert.equal((await stat(file)).size,item.bytes);
+  const hash=createHash('sha256');
+  for await(const chunk of createReadStream(file))hash.update(chunk);
+  assert.equal(hash.digest('hex'),item.sha256);
+ }
+});

@@ -33,6 +33,7 @@ export function departureOf(s){
  return base&&s?.aircraft?aircraftDeparture(base,s):base;
 }
 export const groundActive=s=>!!s.ground&&!s.ground.takeoffCleared&&!s.airborne;
+export const groundFlapsLocked=s=>groundActive(s)&&(!!s.ground.arrival||!aircraftDefinition(s).flaps.manualDeparture);
 export const groundFrozen=s=>groundActive(s)&&(s.ground.stage.startsWith('tow-')||['gate','leaving','skip','parking','parked'].includes(s.ground.stage));
 export const airportIntro=s=>s.ground?.stage==='gate'&&!s.ground.introSkipped&&s.time-s.ground.since<5||s.airline?.phase==='arrival-preview'&&!s.airline.introSkipped;
 const cleaned=points=>points.filter((p,i)=>!i||Math.hypot(p.x-points[i-1].x,p.z-points[i-1].z)>2);
@@ -66,7 +67,7 @@ const stop=s=>{s.velocity={x:0,y:0,z:0};s.speed=0;s.verticalSpeed=0;s.yawRate=0;
 const transition=(s,stage)=>{s.ground.stage=stage;s.ground.since=s.time;s.phase=stage==='ready'?'ready':stage;};
 export function initializeDeparture(s){
  const departure=departureOf(s);if(!departure||s.mode!=='takeoff')return;
- Object.assign(s,{x:departure.stand.x,z:departure.stand.z,y:runwayOf(s).ground,yaw:departure.stand.yaw,pitch:0,roll:0,flaps:1,flapPosition:0,gear:true,gearPosition:1,autoThrust:false,autoPilot:false});
+ Object.assign(s,{x:departure.stand.x,z:departure.stand.z,y:runwayOf(s).ground,yaw:departure.stand.yaw,pitch:0,roll:0,flaps:aircraftDefinition(s).flaps.manualDeparture?0:1,flapPosition:0,gear:true,gearPosition:1,autoThrust:false,autoPilot:false});
  if(s.systems.power){s.systems.power.source='EXT';s.propulsion.availableThrustN=0;}
  stop(s);s.engines.forEach(e=>{e.status='off';if(s.systems.power){e.start='off';e.maxThrustN=0;}e.spool=e.command=e.thrustN=e.n1=0;});
  s.ground={tractor:pushTractor(s).id,stage:'gate',since:0,stand:departure.stand.ref,introSkipped:false,routeIndex:1,entryIndex:1,distance:0,manualEntryDistance:0,heldShort:false,entryCleared:false,lineupComplete:false,takeoffCleared:false,skipped:false,skippedSeconds:0,offRouteSeconds:0,overspeedSeconds:0,incursionSeconds:0,lastReminder:-100,lastHoldReminder:-100,alignedSeconds:0,steering:0};
@@ -134,8 +135,9 @@ function finishPushback(s,checkpoint){
 export function beforeGroundPhysics(s,dt,{checkpoint}){
  if(!groundActive(s)||s.ground.arrival)return false;
  const g=s.ground,elapsed=s.time-g.since,departure=departureOf(s),TAXI_POINTS=taxiPoints(s),rw=runwayOf(s).id;
+ if((g.stage==='leaving'||g.stage==='skip')&&aircraftDefinition(s).flaps.manualDeparture)stepConfiguration(s,dt);
  if(g.stage==='gate'){
-  stop(s);stepConfiguration(s,dt,{flapTarget:1});
+  stop(s);stepConfiguration(s,dt);
   if(lineDone(s,'preparation','tower'))s.engines.forEach(e=>{if(e.status==='off'){e.status='running';if(s.systems.power)e.start='running';}});
   g.coupling=gearMotion(playerTug(s,false));
   if(eventDone(s,'preparation')&&elapsed>=8&&crewClear(s))transition(s,'leaving');

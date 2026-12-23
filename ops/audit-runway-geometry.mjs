@@ -10,7 +10,7 @@ const definitions=modelIndex<0?aircraftRegistry.list():[aircraftRegistry.resolve
 for(const d of definitions){
  // geometry-v1 models retain their separate GLB/tyre audit in a330-342.test.mjs.
  if(d.geometry.groundContact==='geometry-v1'&&!d.geometry.runwayContact){report.push({model:d.id,profile:'geometry-v1',audit:'game/tests/a330-342.test.mjs'});continue;}
- const path=new URL('../public/'+d.visual.assetVersions[1].path,import.meta.url),bytes=await readFile(path),scene=(await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'')).scene;
+ const path=new URL('../public/'+d.visual.assetVersions[d.defaultAppearance.assetVersion].path,import.meta.url),bytes=await readFile(path),scene=(await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'')).scene;
  scene.updateMatrixWorld(true);const all=[],v=new THREE.Vector3(),owners=new Map();
  for(const [variant,spec]of Object.entries(d.visual.variants))for(const name of spec.nodes)owners.set(name,variant);
  scene.getObjectByName('Airframe').traverse(o=>{
@@ -35,10 +35,10 @@ for(const d of definitions){
    generated[variant].push({id:'belly-keel-'+z,x:p.x,y:p.y,z:p.z});
    error=Math.max(error,Math.min(...probes.map(q=>Math.hypot(q.x-p.x,q.y-p.y,q.z-p.z))));
   }
-  if(!process.argv.includes('--write')&&error>.01)throw Error(d.id+'/'+variant+' visible body/model support mismatch '+error+' m');
+  if((d.version!==1||!process.argv.includes('--write'))&&error>.01)throw Error(d.id+'/'+variant+' visible body/model support mismatch '+error+' m');
   report.push({model:d.id,variant,vertices:points.length,probes:generated[variant].length,maximumSupportErrorM:error});
  }
- if(process.argv.includes('--write')){
+ if(process.argv.includes('--write')&&d.version===1){
   const file=new URL('../game/src/aircraft/definitions/'+d.id+'.json',import.meta.url),definition=JSON.parse(await readFile(file));
   definition.geometry.runwayContact.body=generated[d.visual.defaultVariant];delete generated[d.visual.defaultVariant];
   definition.geometry.runwayContact.bodyByVariant=generated;

@@ -1,3 +1,4 @@
+import {aircraftDefinition} from '../aircraft/registry.js';
 import {resetIls} from '../sim/ils.js';
 import {lateralPerformance} from '../sim/lateral-guidance.js';
 import {G,FT,RAD,RUNWAY,clamp} from '../sim/constants.js';
@@ -39,7 +40,8 @@ export function advanceRoute(s,{emit,checkpoint,radio}){
 }
 export function routeSpeed(s){
  if(s.route.index<=1)return 175;
- if(s.route.index===2)return s.flaps>=2?160:175;
- if(s.route.index===3)return s.flaps>=3?s.vapp:160;
+ const steps=aircraftDefinition(s).flaps.approachSteps;
+ if(s.route.index===2)return s.flaps>=(steps?Math.min(steps[0],s.landingConfig):2)?160:175;
+ if(s.route.index===3)return s.flaps>=(steps?Math.min(steps[1],s.landingConfig):3)?s.vapp:160;
  return s.vapp;
 }

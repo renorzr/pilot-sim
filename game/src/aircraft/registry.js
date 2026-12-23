@@ -1,4 +1,5 @@
 import a321 from './definitions/a321-211.json' with {type:'json'};
+import classicV2 from './definitions/737-300-v2.js';
 import classic from './definitions/737-300.json' with {type:'json'};
 import a330342 from './definitions/a330-342.json' with {type:'json'};
 import a330 from './definitions/a330-203.json' with {type:'json'};
@@ -20,9 +21,11 @@ export function validateAircraftDefinition(d){
  d.engines.forEach((e,i)=>{if(e.id!==i||!Number.isFinite(e.yawArmM)||!Number.isFinite(e.audioPan)||e.reverseAvailable!==undefined&&typeof e.reverseAvailable!=='boolean')throw new Error('Invalid aircraft engine '+i);positive(e.maxThrustN,'engine thrust');});
  const f=d.flaps,n=f?.labels?.length;
  if(!n||n<2||['limitsKt','angles','vappKt','managedSpeedKt'].some(k=>f[k]?.length!==n||f[k].some(v=>!Number.isFinite(v))))throw new Error('Invalid aircraft flap table');
- const lift=d.aerodynamics?.liftZero;
- if(lift!==undefined&&(!Array.isArray(lift)||lift.length!==n||!lift.every(Number.isFinite)))throw new Error('Invalid aircraft flap lift table');
- for(const i of [...f.allowedLandingConfigurations,...f.landingConfigurations,f.defaultLandingConfiguration])if(!Number.isInteger(i)||i<0||i>=n)throw new Error('Invalid aircraft landing configuration');
+ for(const table of [d.aerodynamics?.liftZero,d.aerodynamics?.liftMax,d.aerodynamics?.flapDrag,f.stroke,f.leadingFlap,f.slatFraction,f.flapTravel]){
+  if(table!==undefined&&(!Array.isArray(table)||table.length!==n||!table.every(Number.isFinite)))throw new Error('Invalid aircraft flap lift table or actuator curve');
+ }
+ if(f.stroke?.some((v,i)=>i&&v<=f.stroke[i-1]))throw new Error('Invalid flap stroke');
+ for(const i of [...(f.takeoffConfigurations??[]),...(f.approachSteps??[]),...(f.legacyIndices??[]),...f.allowedLandingConfigurations,...f.landingConfigurations,f.defaultLandingConfiguration])if(!Number.isInteger(i)||i<0||i>=n)throw new Error('Invalid aircraft landing configuration');
  if(!Object.values(AIRCRAFT_ADAPTERS.controls).includes(d.controls?.law)||!Object.values(AIRCRAFT_ADAPTERS.thrust).includes(d.thrust?.law)||!Object.values(AIRCRAFT_ADAPTERS.cockpit).includes(d.cockpit?.adapter))throw new Error('Unsupported aircraft system adapter');
  for(const k of ['pitchCommandRate','rollCommandRate','pitchTimeConstant','rollTimeConstant'])positive(d.controls[k],'control '+k);
  for(const key of ['maxIasKt','maxMach','maxG','extendedMaxG'])positive(d.envelope?.[key],'envelope '+key);
@@ -41,22 +44,22 @@ export function validateAircraftDefinition(d){
  if(!d.visual?.assetVersions||!d.visual.variants?.[d.visual.defaultVariant])throw new Error('Missing aircraft visual assets');
  const asset=d.visual.assetVersions[d.defaultAppearance.assetVersion];if(!asset||asset.uvLayout!==d.defaultAppearance.uvLayout||!asset.root||!asset.path||!asset.paintMaterial)throw new Error('Incompatible aircraft asset/UV contract');
  for(const group of Object.values(d.geometry.contacts))for(const p of group)if(['x','y','z'].some(k=>!Number.isFinite(p[k])))throw new Error('Invalid aircraft contact point');
- const signals=new Set(['gearPosition','retractedGear','gearDoor','flapPosition','flapAngle','slatFraction','pitch','roll','rudder','steer','spoiler',...d.engines.map(e=>'reverse'+e.id)]);
+ const signals=new Set(['gearPosition','retractedGear','gearDoor','flapPosition','flapAngle','flapTravel','leadingFlap','slatFraction','pitch','roll','rudder','steer','spoiler',...d.engines.map(e=>'reverse'+e.id)]);
  for(const t of d.visual.rig.transforms)if(!t.node||!['x','y','z'].includes(t.axis)||!['rotation','position'].includes(t.property)||!signals.has(t.signal)||!Number.isFinite(t.scale)||t.offset!==undefined&&!Number.isFinite(t.offset)||t.visible&&(!signals.has(t.visible.signal)||!Number.isFinite(t.visible.above)))throw new Error('Invalid aircraft rig transform');
  for(const fan of d.visual.rig.fans)if(!d.engines[fan.engine])throw new Error('Invalid aircraft fan binding');
  return d;
 }
-export function createAircraftRegistry(definitions){
+export function createAircraftRegistry(definitions,defaults={}){
  const entries=new Map();
  for(const definition of definitions){const d=freezeDefinition(validateAircraftDefinition(structuredClone(definition))),key=d.id+':'+d.version;if(entries.has(key))throw new Error('Duplicate aircraft definition '+key);entries.set(key,d);}
  return Object.freeze({
-  resolve(subject){const spec=typeof subject==='string'?{model:subject}:subject?.aircraft??subject??{},model=spec.model??'a320',version=spec.definitionVersion??1,d=entries.get(model+':'+version);if(!d)throw new Error('Unsupported aircraft definition '+model+':'+version);return d;},
+  resolve(subject){const spec=typeof subject==='string'?{model:subject}:subject?.aircraft??subject??{},model=spec.model??'a320',version=spec.definitionVersion??(spec.assetVersion===1?1:defaults[model]??1),d=entries.get(model+':'+version);if(!d)throw new Error('Unsupported aircraft definition '+model+':'+version);return d;},
   list:()=>[...entries.values()],
  });
 }
 // Missing identities in old checkpoints/recordings always mean original A320
 // version 1, even if a future release changes the menu's default aircraft.
-export const aircraftRegistry=createAircraftRegistry([a320,a380,a319,a330,a330342,a321,classic]);
+export const aircraftRegistry=createAircraftRegistry([a320,a380,a319,a330,a330342,a321,classic,classicV2],{'737-300':2});
 export const aircraftDefinition=subject=>aircraftRegistry.resolve(subject);
 export const DEFAULT_DEFINITION=aircraftDefinition();
 export const flapLabels=s=>aircraftDefinition(s).flaps.labels;

@@ -28,7 +28,9 @@ a proxy for occupant safety. It cannot predict injury counts.
 Guided and challenge share the same dynamics. Aim west, lower the gear on
 breakout, extend flaps as speed permits, watch vertical speed and flare
 over the crest. Three optional final presets let players practise the crest,
-bank or hypothetical channel entry. Stage retries preserve the accepted
+bank or hypothetical channel entry. The full scenario begins with flaps UP.
+All three practices start at [Flaps 30](737-300.md#flaps-and-leading-edge-devices).
+Stage retries preserve the accepted
 recording prefix. Only an uninterrupted safe levee stop updates historical records.
 
 ## Michoud v2 · reconstruction notes

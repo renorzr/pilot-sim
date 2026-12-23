@@ -1,12 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createFlight,advanceFlight,restoreCheckpoint,saveCheckpoint,setEngineStatus,KT} from '../src/flight.js';
+import {stepFlaps,minimumSelectableSpeed,createFlight,advanceFlight,restoreCheckpoint,saveCheckpoint,setEngineStatus,KT} from '../src/flight.js';
 import {stepEngines,availableThrust} from '../src/sim/engines.js';
 import {startApu,startEngine} from '../src/sim/restart.js';
 import {FlightRecording} from '../src/replay/flight-recording.js';
 import {flySelectedAircraft} from './helpers/selected-aircraft-pilot.mjs';
 import {sweptRunwayBody} from '../src/sim/runway-contact.js';
 import {aircraftResources} from '../src/aircraft/catalog.js';
+import {aircraftDefinition} from '../src/aircraft/registry.js';
+import {flapIndication,flapSurfaces,presetFlapPosition,takeoffFlapsReady} from '../src/aircraft/flaps.js';
+import {stepConfiguration} from '../src/sim/configuration.js';
+import {liftMaximum,configurationDrag,refreshAirData,setMotion} from '../src/sim/aerodynamics.js';
+import {flightLimits,updateFlightEnvelope} from '../src/sim/flight-envelope.js';
+import {readAirlineAppearance} from '../src/missions/aircraft-selection.js';
 const aircraft={model:'737-300'};
 const flight=levelId=>createFlight(null,{levelId,aircraft,randomEvents:false,operationsSeed:733});
 const close=(x,y)=>assert(Math.abs(x-y)<.001, x+' vs '+y);
@@ -67,10 +73,20 @@ test('runway support, slung nacelles and tail clearance',()=>{
 });
 for(const id of ['pudong-takeoff','pudong-landing','pkx-hgh'])test(id+' integrated controls and recording',()=>{
  const s=flight(id),r=new FlightRecording();
+ assert.equal(s.landingConfig,7);
+ assert.equal(s.flaps,0);assert.equal(s.flapPosition,0);
+ if(s.mode==='takeoff'){
+  assert.equal(s.ground.stage,'gate');
+  for(let i=0;i<3;i++)assert(stepFlaps(s));
+ }
  let touch=null;
  if(id==='pkx-hgh')startApu(s);
  flySelectedAircraft(s,{onStep(f){
   r.observe(f);
+  if(f.mode==='takeoff'&&!f.airborne){
+   assert.equal(f.flaps,3);
+   if(f.ground.takeoffCleared)assert(takeoffFlapsReady(f));
+  }
   if(f.landed&&!touch)touch=[r.current.id,f.time];
  }});
  assert(s.result?.levelCleared,JSON.stringify(s.result)?.slice(0,450)??s.phase);
@@ -78,6 +94,7 @@ for(const id of ['pudong-takeoff','pudong-landing','pkx-hgh'])test(id+' integrat
  if(id==='pkx-hgh'){assert(s.airline.cruiseSkipped);assert.equal(s.systems.power.source,'APU');assert.equal(s.totalThrustN,0);}
  if(id!=='pudong-takeoff'){
   assert(touch);const f=r.sample(...touch);
+  assert.equal(f.landingConfig,7);close(f.flapPosition,7);
   assert(f.landed);assert.equal(f.aircraft.model,aircraft.model);assert(f.runwayContact);
  }
 });
@@ -90,12 +107,23 @@ test('GLB matches plan dimensions, steering, partial retraction and suspension t
  const {aircraftDefinition}=await import('../src/aircraft/registry.js');
  const {gearAxle}=await import('../src/sim/runway-contact.js');
  const d=aircraftDefinition(aircraft);
- const file=await readFile(new URL('../../public/'+d.visual.assetVersions[1].path,import.meta.url));
+ const file=await readFile(new URL('../../public/'+d.visual.assetVersions[d.defaultAppearance.assetVersion].path,import.meta.url));
  const {scene}=await new GLTFLoader().parseAsync(file.buffer.slice(file.byteOffset,file.byteOffset+file.byteLength),'');
  const view=createAircraftVisual({THREE,scene,appearance:aircraft});
  try{
   const s=createFlight('takeoff',{aircraft});
   view.update(s,0);
+  for(const p of [0,.5,1,2,3,3.5,4,5,6,7,8,0]){
+   s.flapPosition=p;view.update(s,0);
+   const surfaces=flapSurfaces(d.flaps,p);
+   for(const side of ['L','R']){
+    const joint=name=>view.group.getObjectByName(name+'_'+side);
+    close(joint('Krueger').rotation.x,-.78*surfaces.leadingFlap);
+    close(joint('Slat').position.z,-.31*surfaces.slatFraction);
+    close(joint('Flap').rotation.x,surfaces.flapAngle);
+    close(joint('OuterFlap').position.z,.36*surfaces.flapTravel);
+   }
+  }
   const box=new THREE.Box3().setFromObject(view.group,true);
   close(box.max.x-box.min.x,28.88);close(box.max.z-box.min.z,33.4);
   close(-10.65-box.min.z,4.01);
@@ -130,4 +158,130 @@ test('seek across liftoff with the runway fixture and no discontinuity',async()=
  assert.equal(before.aircraft.livery,after.aircraft.livery);
  assert.equal(after.systems.power.source,'GEN');
  assert(Math.abs(before.y-after.y)<.1);
+});
+
+test('nine detents, aerodynamic calibration and IAS boundaries in both directions',()=>{
+ const s=createFlight('takeoff',{aircraft}),d=aircraftDefinition(s);
+ assert.equal(readAirlineAppearance(null,aircraft.model).definitionVersion,2);
+ assert.equal(s.flaps,0);assert.equal(s.flapPosition,0);assert(!stepFlaps(s,-1));
+ assert.equal(d.flaps.labels.join('/'),'UP/1/2/5/10/15/25/30/40');
+ assert.equal(d.flaps.limitsKt.join('/'),'340/230/230/225/210/195/190/185/158');
+ let last=[0,0,-1];
+ s.airborne=true;s.gearPosition=0;s.gear=false;s.y=1000;
+ for(const [i,limit] of d.flaps.limitsKt.entries()){
+  if(i){
+   s.speed=(limit+.01)/KT;assert(!stepFlaps(s));assert.equal(s.flaps,i-1);
+   s.speed=limit/KT;assert(stepFlaps(s));assert.equal(s.flaps,i);
+   stepConfiguration(s,5);
+  }
+  close(s.flapPosition,i);
+  assert.equal(flightLimits(s).maxKt,limit);
+  assert.equal(takeoffFlapsReady(s),[1,3,5].includes(i));
+  setMotion(s,{speed:limit/KT});updateFlightEnvelope(s,.4);
+  assert(!s.flightEnvelope.conditions.some(c=>c.key==='envelope-overspeed'));
+  setMotion(s,{speed:(limit+4)/KT});updateFlightEnvelope(s,.4);
+  assert(s.flightEnvelope.conditions.some(c=>c.key==='envelope-overspeed'));
+  setMotion(s,{speed:150/KT});updateFlightEnvelope(s,1);
+  const {lift}=refreshAirData(s);
+  const now=[lift,liftMaximum(i,null,d),configurationDrag(s)];
+  assert(now.every((v,j)=>v>last[j]));last=now;
+  close(minimumSelectableSpeed(s),[165,162,160.5,157.5,153.75,150,142.5,135,127.5][i]);
+  const a=flapIndication(s);
+  assert.equal(a.actual,d.flaps.labels[i]);assert.equal(a.leading,i?'EXT':'UP');
+  assert.equal(a.slats,i===0?'UP':i<=3?'EXT':'FULL');
+ }
+ assert(!stepFlaps(s));
+ for(let i=7;i>=0;i--){assert(stepFlaps(s,-1));stepConfiguration(s,5);assert.equal(s.flaps,i);close(s.flapPosition,i);}
+ assert(!stepFlaps(s,-1));
+});
+
+test('pinned five-detent records and catalog migration preserve physical positions',()=>{
+ const current=aircraftDefinition(aircraft),legacy={...aircraft,definitionVersion:1};
+ const f=current.flaps;
+ for(const [i,target] of [0,3,5,6,7].entries()){
+  assert.equal(presetFlapPosition(f,i),target);
+  const s=createFlight('takeoff',{aircraft:legacy}),r=new FlightRecording();
+  s.flaps=s.flapPosition=i;r.observe(s);saveCheckpoint(s,'old');
+  for(const frame of [restoreCheckpoint(s),r.sample(0,0)]){
+   assert.equal(frame.aircraft.assetVersion,1);assert.equal(frame.flaps,i);
+   assert.equal(flapIndication(frame).actual,['0','5','15','25','30'][i]);
+   assert.equal(frame.flapPosition,i);
+  }
+ }
+ const s=createFlight('takeoff',{aircraft:legacy}),r=new FlightRecording();
+ s.flaps=4;s.flapPosition=3.5;saveCheckpoint(s,'old moving');r.observe(s);
+ for(const frame of [restoreCheckpoint(s),r.sample(0,0)]){
+  assert.equal(frame.flapPosition,3.5);assert.equal(flapIndication(frame).selected,'30');
+ }
+ assert.equal(presetFlapPosition(f,3.5),6.5);
+ assert.equal(createFlight('landing',{aircraft,landingConfig:8}).vapp,135);
+ const other=createFlight('takeoff');assert.equal(other.flaps,1);
+ assert(stepFlaps(other));stepConfiguration(other,10);assert.equal(other.flapPosition,2);
+});
+
+test('handle steps are discrete on seek, actual surfaces interpolate and freeze at damage',()=>{
+ const s=createFlight('takeoff',{aircraft,landingConfig:8}),r=new FlightRecording();
+ const record=dt=>{s.time+=dt;stepConfiguration(s,dt);r.observe(s);};
+ r.observe(s);
+ for(let i=1;i<=8;i++){
+  s.time+=.01;assert(stepFlaps(s));r.observe(s);
+  const t=s.time;
+  record(.1);saveCheckpoint(s,'moving');
+  const mid=r.sample(0,t+.05),restored=restoreCheckpoint(s);
+  assert.equal(r.sample(0,t-.001).flaps,i-1);assert.equal(mid.flaps,i);
+  assert.equal(restored.flaps,i);close(restored.flapPosition,s.flapPosition);
+  close(mid.flapPosition,(s.flapPosition+i-1)/2);
+  if(i===1||i===4)assert.equal(flapIndication(mid).slats,'MOV');
+  if(i===4){
+   const jam=restoreCheckpoint(s),tape=new FlightRecording();
+   tape.observe(jam);jam.time+=.01;jam.flightEnvelope.flapJam=jam.flapPosition;tape.observe(jam);
+   saveCheckpoint(jam,'jam');assert(!stepFlaps(jam,-1));stepConfiguration(jam,5);
+   for(const frame of [restoreCheckpoint(jam),tape.sample(0,jam.time)]){
+    assert.equal(flapIndication(frame).status,'JAM');close(frame.flapPosition,s.flapPosition);assert.equal(frame.flaps,4);
+   }
+   assert.equal(flapIndication(tape.sample(0,jam.time-.001)).status,'TRANSIT');
+  }
+  for(let j=0;j<10;j++)record(.5);
+  saveCheckpoint(s,'set');
+  for(const frame of [restoreCheckpoint(s),r.sample(0,s.time)]){
+   assert.equal(frame.flaps,i);assert.equal(frame.flapPosition,i);assert.equal(frame.landingConfig,8);
+  }
+  close(r.sample(0,t+.05).flapPosition,mid.flapPosition);
+ }
+});
+
+test('manual stand choice survives pushback, taxi skip and retry without a default detent',async()=>{
+ const {skipPushback,skipTaxi}=await import('../src/missions/ground.js');
+ const s=flight('pudong-takeoff');
+ const until=stage=>{
+  for(let i=0;i<1800&&s.ground.stage!==stage&&!s.result;i++)advanceFlight(s,{},.05);
+  assert.equal(s.ground.stage,stage);
+ };
+ until('leaving');assert.equal(s.flaps,0);assert.equal(s.flapPosition,0);
+ assert(stepFlaps(s));assert(skipPushback(s));advanceFlight(s,{},.05);
+ assert(s.flapPosition>0&&s.flapPosition<1);
+ until('taxi');assert.equal(s.flaps,1);assert(skipTaxi(s));
+ until('holding');assert.equal(s.flaps,1);assert.equal(restoreCheckpoint(s).flaps,1);
+ assert(stepFlaps(s,-1));assert.equal(s.flaps,0);
+ const a320=createFlight(null,{levelId:'pudong-takeoff'});
+ assert(!stepFlaps(a320));assert.equal(a320.flaps,1);
+});
+
+test('landing choices, speed schedule and return guidance name physical detents',async()=>{
+ const {routeSpeed}=await import('../src/missions/route.js');
+ const {recoveryInstruction}=await import('../src/missions/recovery.js');
+ const {targetSpeed}=await import('../src/flight.js');
+ const s=flight('pudong-landing');
+ for(const [i,kt] of [210,190,180,170,160,150,145,140,135].entries()){
+  s.flaps=i;assert.equal(targetSpeed(s),kt);
+ }
+ for(const [landingConfig,kt] of [[5,155],[6,145],[7,140],[8,135]]){
+  const frame=createFlight('landing',{aircraft,landingConfig});
+  assert.equal(frame.vapp,kt);assert.equal(targetSpeed(frame),kt);
+  assert.equal(frame.flapPosition,landingConfig);
+ }
+ s.route={active:true,index:2};s.mission.recovery={stage:'return'};s.flaps=3;
+ assert.equal(routeSpeed(s),175);assert.match(recoveryInstruction(s),/CONF 15/);
+ s.flaps=5;assert.equal(routeSpeed(s),160);s.route.index=3;
+ assert.equal(routeSpeed(s),160);s.flaps=6;assert.equal(routeSpeed(s),140);
 });

@@ -1,3 +1,4 @@
+import {flapLabels} from '../../aircraft/registry.js';
 import {stepScrape,firePenalty} from '../../sim/ground-scrape-heat.js';
 import {FT,KT,clamp} from '../../sim/constants.js';
 import {setMotion,trimAlpha,refreshAirData} from '../../sim/aerodynamics.js';
@@ -31,7 +32,7 @@ export function initializeTaca(s,{mode='guided',practice=null}={}){
  s.radio.pending=[];s.radio.readyAt=0;
  s.weather.gust.seed=110;
  s.weather.wind.speedKt=0;
- const water=practice==='water',gear=!!practice&&!water,flaps=practice?4:0;
+ const water=practice==='water',gear=!!practice&&!water,flaps=practice?flapLabels(s).indexOf('30'):0;
  Object.assign(s,{yaw:0,time:practice?46:0,x:water?-180:practice==='slope'?26:0,z:practice?540:10250,
   y:water?7:practice?22:595,speed:(water?122:practice?142:227)/KT,verticalSpeed:water?-1.5:practice?-3.6:-8,
   selectedHeading:h.heading,selectedSpeed:140,selectedAltitude:0,gear,gearPosition:Number(gear),flaps,flapPosition:flaps,autoThrust:false,autoThrustActive:false,

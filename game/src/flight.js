@@ -14,8 +14,9 @@ import {geometryGroundContact,wheelSupportHeight,bodyGroundContact} from './airc
 import {initializeRunwayContact} from './sim/runway-contact.js';
 import {assessAf447} from './history/af447/assessment.js';
 import {initializeAf447,advanceAf447,af447Instruction} from './history/af447/runtime.js';
-import {createFlightEnvelope,updateFlightEnvelope} from './sim/flight-envelope.js';
-import {stepConfiguration} from './sim/configuration.js';
+import {createFlightEnvelope,updateFlightEnvelope,flightLimits} from './sim/flight-envelope.js';
+import {presetFlapPosition,departureLimit,flapsJammed} from './aircraft/flaps.js';
+import {stepConfiguration,remainingFlapStroke} from './sim/configuration.js';
 import {initializeSichuan,advanceSichuan,sichuanInstruction,sichuanGoAround}from'./history/sichuan/runtime.js';
 import {initializeQf32,advanceQf32,qf32Instruction,qf32GoAround} from './history/qf32/runtime.js';
 import {qf32Performance} from './history/qf32/performance.js';
@@ -28,7 +29,7 @@ import {advanceAirlineEvents,assessAirlineEvents,eventInstruction} from './missi
 import {airlineRetryOptions,initializeAirline,beforeAirlinePhysics,updateAirline,airlineInstruction,canSkipCruise,arrivalPreview} from './missions/airline.js';
 import {applyTaxiScore} from './missions/taxi-speed.js';
 import {initializeHistorical,advanceHistorical,historicalInstruction,historyReferenceSpeed,historicalApproach,isHistorical} from './history/us1549.js';
-import {skipPushback,positionForTakeoff,departureOf,initializeDeparture,groundActive,groundFrozen,beforeGroundPhysics,afterGroundPhysics,groundInstruction} from './missions/ground.js';
+import {skipPushback,positionForTakeoff,departureOf,initializeDeparture,groundActive,groundFlapsLocked,groundFrozen,beforeGroundPhysics,afterGroundPhysics,groundInstruction} from './missions/ground.js';
 import {arrivalNavigation,airlineNavigationActive,changeArrivalClearance} from './missions/airline-navigation.js';
 import {initializeTaxiIn,beforeTaxiInPhysics,afterTaxiInPhysics,taxiInActive} from './missions/taxi-in.js';
 import {updateRouteProtection} from './missions/route-protection.js';
@@ -69,7 +70,7 @@ export const FLAP_LIMITS=DEFAULT_DEFINITION.flaps.limitsKt;
 export const PHASES={'crew-decision':'副驾驶决策','manual-glide':'手动滑翔','water-contact':'首次水面接触','water-run':'水面减速',afloat:'稳定漂浮',evacuation:'撤离准备',complete:'历史任务完成','runway-exit':'脱离跑道','taxi-in':'到港滑行','tow-stop':'自动减速','tow-dock':'牵引车对接','tow-in':'牵引入位','tow-release':'牵引车驶离',parking:'机位关车',parked:'机位停稳',gate:'停机位准备',leaving:'自动离位',taxi:'手动滑行',skip:'略过长滑行',holding:'跑道外等待',lineup:'进入与对正','takeoff-clearance':'等待起飞许可',intercept:'截获进近',configure:'减速与构型',final:'稳定末进近',flare:'拉平与接地',rollout:'着陆滑跑',goaround:'复飞爬升',ready:'起飞准备',enroute:'航路飞行',descent:'到港下降',climb:'离地爬升',departure:'一边 · 离场',crosswind:'二边 · 侧风边',downwind:'三边 · 下风边',base:'四边 · 基地边'};
 const approachAltitude=(z,reference=RUNWAY.ground,airport)=>{const nav=runwayOf(airport).navigation;return reference+(nav?.thresholdCrossingM??15.24)+Math.tan((nav?.glideSlopeDeg??3)*RAD)*z;};
 export const radioAltitude=s=>s.taca110?terrainRadioAltitude(s)*FT:s.ural178?Math.max(0,height(s)*FT):Math.max(0,(s.y-(s.historical?0:aircraftDefinition(s).airframe.referenceHeight))*FT);
-export const minimumSelectableSpeed=s=>{const o=aircraftDefinition(s).operations;return (s.vapp-o.minimumSpeedMarginKt+(s.landingConfig-s.flapPosition)*o.minimumSpeedPerFlapKt)/Math.sqrt(liftIntegrity(s));};
+export const minimumSelectableSpeed=s=>{const o=aircraftDefinition(s).operations;return (s.vapp-o.minimumSpeedMarginKt+remainingFlapStroke(s)*o.minimumSpeedPerFlapKt)/Math.sqrt(liftIntegrity(s));};
 export function targetSpeed(s){
  if(s.ural178)return s.airborne?168:166;
  if(s.qf32)return s.selectedSpeed||qf32Performance(s).targetSpeedKt;
@@ -101,11 +102,12 @@ function initialFlight(mode='landing',options={}){
   const level=getLevel(options.levelId),appearance=resolveAircraft(level?.scenario==='taca110'?{model:'737-300',livery:'taca-n75356'}:level?.id===URAL?{model:level.aircraftModel}:level?.id===CX780_ID?CX780_APPEARANCE:options.aircraft??(level?{model:level.aircraftModel??'a320'}:undefined)),definition=aircraftDefinition(appearance);
   if(level&&!missionSupportsAircraft(level,definition.id,definition.airportCompatibility?.requireConnectedGround?options:{}))throw new Error('Mission is not calibrated for aircraft '+definition.id);
   const baseAirportId=level?.airportId??options.airportId??'training',selectableRunway=level?level.stage==='airline':!!options.airportId,runways=selectableRunway?{...options.runways}:{},airportId=airportRunwayId(baseAirportId,selectableRunway?(options.runwayId??runways[baseAirportId]):undefined),runway=runwayOf(airportId);if(baseAirportId!=='training')runways[baseAirportId]=runway.id;const destinationId=level?.destination?airportRunwayId(level.destination,runways[level.destination]):undefined;
-  if(level){mode=level.mode;options={...options,scenario:level.scenario,landingConfig:options.landingConfig??level.landingConfig};}
+  if(level){mode=level.mode;options={...options,scenario:level.scenario,landingConfig:options.landingConfig??presetFlapPosition(definition.flaps,level.landingConfig)};}
   if(selectableRunway&&airportOf(airportId).scenery.departurePavement)throw new Error('Historical airport requires its mission');
   if(selectableRunway&&mode==='takeoff'&&!departureOf(airportId))throw new Error('No connected departure taxi route for '+airportId);
   const landing=mode==='landing',scenario=options.scenario||'short',full=landing&&scenario==='full';
   const landingConfig=definition.flaps.allowedLandingConfigurations.includes(options.landingConfig)?options.landingConfig:definition.flaps.defaultLandingConfiguration,vapp=landingSpeed(appearance,landingConfig);
+  const initialFlaps=full?presetFlapPosition(definition.flaps,1):landing?landingConfig:definition.flaps.manualDeparture?0:1;
   const night=selectableRunway&&options.timeOfDay==='night'&&airportOf(airportId).scenery.fixedNight&&(!destinationId||airportOf(destinationId).scenery.fixedNight);
   const s={mode,scenario,operationsSeed:options.operationsSeed??crypto.getRandomValues(new Uint32Array(1))[0],timeOfDay:night?'night':'day',airportId,...(layoutIdentity(airportOf(airportId))?{airportLayout:layoutIdentity(airportOf(airportId))}:{}),runwayId:runway.id,runways,aircraft:{...appearance},landingConfig,vapp,weight:options.weight??level?.massTonnes??(aircraftSelectionAvailable(level)?airlineAircraftPreset(appearance)?.massTonnes:undefined)??definition.operations.defaultMassTonnes,headwind:5,windDirection:runway.heading,
     flightEnvelope:createFlightEnvelope(),systems:createSystems(appearance),radio:createRadio({pilotVoice:options.pilotVoice,towerVoice:options.towerVoice,towerVoices:options.towerVoices,destinationTowerVoice:options.destinationTowerVoice,airportId,destinationId}),atc:createATC(),terrain:createTerrainAwareness(),impact:null,stallWarning:createStallWarning(),cabin:{noseAt:null},weather:createWeather({...options.weather,referenceHeading:runway.heading,wind:{directionDeg:runway.heading,...options.weather?.wind}}),engines:createEngines(0,appearance),controls:createControls(),velocity:{x:0,y:0,z:0},yawRate:0,clock:{accumulator:0},
@@ -114,7 +116,7 @@ function initialFlight(mode='landing',options={}){
     pitch:0,roll:0,yaw:full?-.012:0,pitchRate:0,rollRate:0,stickPitch:0,stickRoll:0,
     throttle:landing?.78:0,thrust:landing?(full?.36:.43):0,
     gear:!full,gearPosition:!full?1:0,
-    flaps:full?1:landing?landingConfig:1,flapPosition:full?1:landing?landingConfig:1,
+    flaps:initialFlaps,flapPosition:initialFlaps,
     autoThrust:landing,autoThrustActive:landing,autoPilot:false,flightDirector:true,
     apprArmed:landing&&!full,locCaptured:landing&&!full,gsCaptured:landing&&!full,gsCaptureEligible:landing&&!full,
     speedMode:'managed',selectedSpeed:full?190:vapp,selectedHeading:Math.round(runway.heading),selectedAltitude:3000,
@@ -209,8 +211,11 @@ export function restoreCheckpoint(s){
 }
 export function stepFlaps(s,direction=1){
   if(isHistorical(s)&&s.historical.controlSource==='copilot')return false;
-  if(groundActive(s)){message(s,s.ground.arrival?'落地后构型由机组自动处理':'滑行阶段已自动准备起飞构型');return false;}
-  if(s.result||arrivalPreview(s))return false;if(s.systems.flapsJammed||s.flightEnvelope?.flapJam!=null){message(s,'襟翼卡阻，保持实际构型并按新目标速度进近');return false;}if(holdConfiguration(s)){message(s,'切变中保持当前构型，脱离后再调整襟翼');return false;}const next=clamp(s.flaps+direction,0,flapLabels(s).length-1);
+  if(groundFlapsLocked(s)){message(s,s.ground.arrival?'落地后构型由机组自动处理':'滑行阶段已自动准备起飞构型');return false;}
+  if(s.result||arrivalPreview(s)||!Number.isFinite(direction))return false;
+  if(flapsJammed(s)){message(s,'襟翼卡阻，保持实际构型并按新目标速度进近');return false;}
+  if(holdConfiguration(s)){message(s,'切变中保持当前构型，脱离后再调整襟翼');return false;}
+  const next=clamp(s.flaps+Math.sign(direction),0,flapLabels(s).length-1);
   if(next===s.flaps)return false;
   if(next>s.flaps&&!(s.cx780&&next===2)&&s.speed*KT>(s.cx780?cx780FlapLimit(s,next):flapLimits(s)[next])){message(s,`先减速至 ${flapLimits(s)[next]} kt 以下，再放 CONF ${flapLabels(s)[next]}`);return false;}
   s.flaps=next;message(s,`襟翼选择 CONF ${flapLabels(s)[next]} · 等待到位`);return true;
@@ -379,7 +384,7 @@ function updateApproach(s,dt){
   const configurationIssue=!s.landingChecklistConfirmed||checks.some(c=>!['speed','path'].includes(c.key)&&!c.ok);
   s.warning=approachDeviationWarning(s)||(monitor&&ra>=50&&ra<500&&(s.weather.approach?configurationIssue:issues.length)?'进近不稳定 · T 复飞':s.speed*KT<s.vapp-8?'速度偏低 · 检查推力':
     s.verticalSpeed< -6?'下降过快 · 轻按 ↓ 后拉抬头':ra<700&&s.gearPosition<.98?'起落架未到位 · G 放下':
-    s.speed*KT>flapLimits(s)[Math.ceil(s.flapPosition)]&&s.flapPosition>.1?'襟翼速度超限 · 减速':'');
+    s.speed*KT>flightLimits(s).flapKt?'襟翼速度超限 · 减速':'');
   if(oldPhase!==s.phase&&['configure','final','flare'].includes(s.phase))saveCheckpoint(s,PHASES[s.phase]);
 }
 
@@ -531,7 +536,7 @@ function advanceFlightStep(s,input,dt,options,dispatch){
     s.phase='goaround';s.warning='';
     if(s.verticalSpeed>.5&&!s.positiveClimbCalled){s.positiveClimbCalled=true;emit(s,'正爬升 · G 收起落架','Positive climb','action');}
     const targetRA=s.selectedAltitude-30;
-    if(!requiresLanding(s)&&(!s.levelId||s.mission.kind==='landing')&&radioAltitude(s)>=targetRA&&s.verticalSpeed>-.5&&s.gearPosition<.02&&s.flapPosition<=1.05&&s.speed*KT>=150){
+    if(!requiresLanding(s)&&(!s.levelId||s.mission.kind==='landing')&&radioAltitude(s)>=targetRA&&s.verticalSpeed>-.5&&s.gearPosition<.02&&s.flapPosition<=departureLimit(s)+.05&&s.speed*KT>=150){
       s.result={success:true,title:'复飞成功',detail:'你选择了重新建立进近，完成爬升、收轮和构型调整。',score:s.gates.some(g=>!g.passed)?100:95};
     }
   }else if(s.mode==='landing'&&!s.result&&(!s.route?.active||s.route.inFinal))updateApproach(s,dt);
@@ -574,7 +579,7 @@ export function getInstruction(s){
     if(s.landed){if(s.brake)return '触地复飞 · 松开空格 / 刹车按钮，保持跑道方向';if(s.speed*KT<aircraftDefinition(s).operations.rotationSpeedKt)return `触地复飞 · TOGA 加速，保持中线，${aircraftDefinition(s).operations.rotationSpeedKt} kt 后再抬轮`;return s.pitch>.19?'保持约 12° 姿态，等待离地 · 正爬升后再收轮':'触地复飞 · ↓ 后拉抬轮，离地正爬升后 G 收轮';}
     if(s.verticalSpeed<1)return 'TOGA · 后拉侧杆，跟随 SRS 爬升指引';
     if(s.gear)return '正爬升 · G 收起落架';
-    if(s.flaps>1&&!s.systems.flapsJammed)return 'Shift + F 逐档收襟翼，保持爬升';
+    if(s.flaps>departureLimit(s)&&!flapsJammed(s))return 'Shift + F 逐档收襟翼，保持爬升';
     if(thrustDetent(s)==='TOGA'&&radioAltitude(s)>s.goAroundStartAltitude+300)return '选择 CL 档 · A/THR 控速，继续爬升';
     if(s.touchAndGo?.active&&s.touchAndGo.coastalTurn)return s.airportId!=='training'?`触地复飞 · 按 FD 左转，继续爬升至 ${s.selectedAltitude} ft`:`触地复飞 · 按 FD 左转海侧，继续爬升至 ${s.selectedAltitude} ft`;
     return `保持复飞航向，继续爬升至 ${s.selectedAltitude} ft`;
@@ -588,10 +593,15 @@ export function getInstruction(s){
   if(!s.apprArmed)return 'I / APPR 预位进近 · 按指引截获 ILS';
   if(!s.locCaptured)return s.ilsCapture?.reason||'跟随横向指引，截获航向道';
   if(!s.gsCaptured&&s.glideDeviation>.14)return s.ilsCapture?.reason||'高于下滑道 · 延长航迹或复飞';
-  if(nm<8&&!s.systems.flapsJammed&&s.flaps<2)return 'F 放襟翼 CONF 2 · 自动推力按构型减速';
+  const steps=aircraftDefinition(s).flaps.approachSteps;
+  if(steps&&!flapsJammed(s)){
+    const target=Math.min(s.landingConfig,nm<4?s.landingConfig:nm<5?steps[1]:nm<8?steps[0]:0);
+    if(s.flaps<target)return `F 放襟翼 CONF ${flapLabels(s)[target]}`;
+  }
+  if(!steps&&nm<8&&!s.systems.flapsJammed&&s.flaps<2)return 'F 放襟翼 CONF 2 · 自动推力按构型减速';
   if(nm<6&&!s.gear)return 'G 放下起落架 · 等待三绿灯';
-  if(nm<5&&!s.systems.flapsJammed&&s.flaps<3)return 'F 放襟翼 CONF 3';
-  if(nm<4&&!s.systems.flapsJammed&&s.flaps<s.landingConfig)return `F 放襟翼 CONF ${flapLabels(s)[s.landingConfig]}`;
+  if(!steps&&nm<5&&!s.systems.flapsJammed&&s.flaps<3)return 'F 放襟翼 CONF 3';
+  if(!steps&&nm<4&&!s.systems.flapsJammed&&s.flaps<s.landingConfig)return `F 放襟翼 CONF ${flapLabels(s)[s.landingConfig]}`;
   if(nm<4&&!s.spoilersArmed)return 'B 预位地面扰流板';
   if(nm<4&&s.autoBrake==='OFF'&&!s.systems.autoBrakeUnavailable)return 'M 选择自动刹车 LOW / MED';
   if(nm<4&&!s.landingChecklistConfirmed)return '确认构型到位，完成着陆检查';

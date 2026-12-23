@@ -15,7 +15,7 @@ test('complete manual glide, restart sequence, checkpoints and three replay chan
  r.observe(s);
  for(let i=0;i<15000&&!s.result;i++){
   if(s.time>44&&!s.gear)assert(toggleGear(s));
-  if(s.gear&&i%20===0)stepFlaps(s);
+  if(s.gear&&s.flaps<s.landingConfig&&i%20===0)stepFlaps(s);
   const angle=s.y<26?4.25:s.time>45?-1.2:-1.22;
   const input={stick:{pitch:s.landed?0:(angle-s.pitch*57)*.65,roll:0},brake:true};
   advanceFlight(s,input,.01);r.observe(s,input);
@@ -194,4 +194,19 @@ test('loaded wheel geometry fades on grass and clears on reverse seek',async()=>
  world.update(s);
  assert.equal(g.attributes.color.getW(0),alpha);
  world.dispose();
+});
+
+for(const practice of [null,'crest','slope','water'])test('TACA flap selection, retry and seek '+(practice||'full'),()=>{
+ const s=flight(practice),r=new FlightRecording(),initial=practice?7:0;
+ assert.equal(s.aircraft.definitionVersion,2);assert.equal(s.aircraft.assetVersion,2);
+ assert.equal(s.flaps,initial);assert.equal(s.flapPosition,initial);
+ r.observe(s);advanceFlight(s,{},.02);assert(stepFlaps(s));r.observe(s);
+ const t=s.time;
+ advanceFlight(s,{},.05);r.observe(s);
+ assert.equal(r.sample(0,t-.001).flaps,initial);
+ const after=r.sample(0,t+.025);
+ assert.equal(after.flaps,initial+1);assert(after.flapPosition>initial&&after.flapPosition<initial+1);
+ assert(stepFlaps(s,-1));const retry=restoreCheckpoint(s);r.retry(retry);
+ assert.equal(retry.taca110.practice,practice);
+ assert.equal(retry.flaps,initial);assert.equal(r.sample(1,retry.time).flapPosition,initial);
 });

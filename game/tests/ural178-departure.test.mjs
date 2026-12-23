@@ -1,14 +1,15 @@
+import {guiding} from '../src/traffic/follow-me.js';
 import {groundPilot} from './ground-pilot.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-import {createFlight,advanceFlight,restoreCheckpoint,skipPushback,skipUralDeparture,setLever} from '../src/flight.js';
+import {createFlight,advanceFlight,restoreCheckpoint,skipPushback,skipUralDeparture,setLever,KT} from '../src/flight.js';
 import {airportOf,AIRPORTS} from '../src/airports/registry.js';
 import {AIRPORT_MISSIONS,AIRLINE_ROUTES} from '../src/missions/catalog.js';
 import {prepareUral178Scene} from '../src/history/ural178/index.js';
 import {FlightRecording} from '../src/replay/flight-recording.js';
-import {commandUral,height,afterUral,checkDeparturePavement} from '../src/history/ural178/runtime.js';
+import {height,afterUral,checkDeparturePavement} from '../src/history/ural178/runtime.js';
 import {bearingSurface,contactTelemetry} from '../src/sim/runway-contact.js';
 import {departureOf,airportIntro,skipAirportIntro,skipTaxi} from '../src/missions/ground.js';
 import {playerPush,playerTug} from '../src/traffic/service.js';
@@ -30,7 +31,10 @@ const create=()=>createFlight(null,frame);
 const {scenery,id}=airportOf(frame);
 const birds=s=>s.mission.events.filter(e=>e.type==='birds').length;
 function until(s,done,input=()=>({}),seconds=65){
- for(let i=0;i<seconds*50&&!done()&&!s.result;i++)advanceFlight(s,input(s),.02);
+ for(let i=0;i<seconds*50&&!done()&&!s.result;i++){
+  advanceFlight(s,input(s),.02);
+  if(s.ural178)assert.ok(!guiding(s)&&!s.traffic?.guide&&!s.traffic?.parkedGuides?.length);
+ }
  assert.ok(done(),[s.ground.stage,s.time,s.x,s.z,s.yaw,s.result?.title].join(' '));
 }
 function retry(s){
@@ -132,8 +136,8 @@ test('direct departure waits for the tower and retry arms exactly one strike',()
  assert.equal(recording.sample(0,s.time).ground.takeoffCleared,true);
  const ready=retry(s);assert.equal(ready.airData.groundSpeed,0);
  assert.ok(ready.engines.every(e=>e.status==='running')&&ready.flapPosition===1);
- setLever(ready,.75);commandUral(ready,'rotate');
- until(ready,()=>birds(ready)>0,()=>{assert.ok(!ready.ural178.strikeAt);return {};});
+ setLever(ready,.75);
+ until(ready,()=>birds(ready)>0,()=>{assert.ok(!ready.ural178.strikeAt);return ready.speed*KT<166?{}:{stick:{pitch:(Math.PI/15-ready.pitch)*21,roll:0}};});
  assert.ok(ready.airborne&&height(ready)>=1&&ready.runwayContact.flightEstablished);
  const strike=retry(ready);
  assert.equal(strike.engines[0].damageCause,'bird-strike');
@@ -144,7 +148,8 @@ test('ordinary city route still starts overhead and can skip both ground legs',(
  const s=createFlight(null,{levelId:'pkx-hgh'});
  assert.ok(s.airline&&airportIntro(s));skipAirportIntro(s);
  until(s,()=>s.ground.stage==='leaving');assert.ok(skipPushback(s));
- until(s,()=>s.ground.stage==='taxi');assert.ok(skipTaxi(s));
+ until(s,()=>s.ground.stage==='taxi');
+ assert.ok(guiding(s)&&s.traffic.guide);assert.ok(skipTaxi(s));
  until(s,()=>s.ground.stage==='lineup');
  assert.ok(!s.ural178&&s.radio.history.every(l=>!l.clip.startsWith('ural178-')));
 });
@@ -327,4 +332,49 @@ test('UUBW crossing waits for the aircraft, yields to deviations and survives a 
   previous=now;
  }
  assert.ok(passed&&s.traffic.blocks.east.trip>=2);
+});
+
+for(const mode of ['guided','challenge'])test(mode+' gives the pilot full control after tug disconnect and retry',()=>{
+ const s=createFlight(null,{...frame,ural178:{mode,fromStand:true}});
+ until(s,()=>s.ground.stage==='leaving');
+ if(mode==='challenge')assert.ok(skipPushback(s));
+ until(s,()=>s.ground.stage==='taxi');
+ const {handoff}=departureOf(s);
+ assert.equal(s.ground.coupling,undefined);
+ until(s,()=>s.time>155,()=>({}),160);
+ assert.ok(Math.hypot(s.x-handoff.x,s.z-handoff.z)<.1&&s.airData.groundSpeed<.01);
+ assert.equal(s.throttle,0);
+ Object.assign(s.checkpoint.ural178,{stage:'taxi',assist:true,choice:'river'});
+ const r=retry(s);
+ assert.equal(r.ural178.mode,mode);
+ assert.equal(r.ural178.assist,undefined);
+ assert.equal(r.ural178.choice,undefined);
+ until(r,()=>r.time>r.ground.since+2);
+ assert.equal(r.throttle,0);
+ assert.equal(r.airData.groundSpeed,0);
+ for(let i=0;i<30;i++)advanceFlight(r,{throttle:1,steer:1},.02);
+ assert.ok(r.throttle>.1&&r.stickRoll>.5);
+ for(let i=0;i<25;i++)advanceFlight(r,{},.02);
+ assert.ok(r.throttle>.1&&!r.brake&&r.stickRoll===0);
+ advanceFlight(r,{brake:true},.02);
+ assert.ok(r.brake);
+});
+
+for(const mode of ['guided','challenge'])test(mode+' does not rotate or steer without input, including legacy strike retries',()=>{
+ const s=createFlight(null,{...frame,ural178:{mode,fromStand:false}});
+ until(s,()=>s.ground.takeoffCleared);
+ setLever(s,.75);
+ until(s,()=>s.speed*KT>167);
+ assert.ok(!s.airborne&&s.stickPitch===0&&s.stickRoll===0);
+ until(s,()=>birds(s)===1,()=>({stick:{pitch:(Math.PI/15-s.pitch)*21,roll:0}}));
+ Object.assign(s.checkpoint.ural178,{assist:true,choice:'river'});
+ const r=retry(s);
+ advanceFlight(r,{stick:{pitch:-.25,roll:.4}},.02);
+ assert.ok(r.stickPitch<0&&r.stickRoll>0);
+ for(let i=0;i<30;i++)advanceFlight(r,{},.02);
+ assert.equal(r.stickPitch,0);
+ assert.equal(r.stickRoll,0);
+ assert.equal(r.throttle,.75);
+ assert.equal(r.ural178.stage,'strike');
+ assert.equal(birds(r),1);
 });

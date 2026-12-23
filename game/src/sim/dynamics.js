@@ -32,7 +32,7 @@ export function stepDynamics(s,dt,field){
  }else{
   const mu=s.weather.runwayFriction;
   const steer=clamp(s.stickRoll+s.controls.rudder,-1,1),ground=a.groundSpeed;
-  const taxi=s.ural178?.stage==='taxi'||!!s.ground&&!s.ground.takeoffCleared;
+  const taxi=!!s.ground&&!s.ground.takeoffCleared;
   const desired=taxi?clamp(ground/12*Math.tan(steer*.65),-.35,.35):steer*.13*clamp(ground/35,0,1);
   if(taxi&&s.ground)s.ground.steering=steer;
   s.yawRate+=(desired-s.yawRate)*smooth(dt,.15)+(s.cx780?yawAccel*clamp(ground/30,0,1)*.34:yawAccel)*dt;

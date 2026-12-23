@@ -1,4 +1,4 @@
-import {stepRiver,evacuation,URAL,initUral,uralInput,afterUral,height,settleUral,failDeparture,checkDeparturePavement} from './history/ural178/runtime.js';
+import {stepRiver,evacuation,URAL,initUral,updateUralDamage,afterUral,height,settleUral,failDeparture,checkDeparturePavement} from './history/ural178/runtime.js';
 import {guideContact} from './traffic/guide-contact.js';
 import {advanceTraffic} from './traffic/dispatch.js';
 import {emergencyLanding} from './missions/airline-emergency.js';
@@ -145,7 +145,7 @@ function initialFlight(mode='landing',options={}){
   if(level?.id===CX780_ID)initializeCx780(s);
   if(level?.kind==='af447')initializeAf447(s,options.af447);
   if(!s.airborne)initializeRunwayContact(s);
-  if(s.ural178?.fromStand===false)skipUralDeparture(s);
+  if(s.ural178&&options.ural178?.fromStand===false)skipUralDeparture(s);
   if(s.af447||s.taca110)s.guidance={pitch:0,roll:0,limited:false};else updateNavigation(s);s.atc.clearance=isHistorical(s)||s.af447||s.ural178||s.cx780||s.taca110?null:clearanceFor(s);s.terrain.clearanceFt=isHistorical(s)?s.y*FT:terrainRadioAltitude(s)*FT;return s;
 }
 // The explicit cruise cut changes the local airport frame and installs the
@@ -195,7 +195,14 @@ export function restoreCheckpoint(s){
       refreshAirData(restored);
     }
   }
-  if(restored.ural178)restored.clock.accumulator=0;
+  if(restored.ural178){
+    restored.clock.accumulator=0;
+    const u=restored.ural178;
+    if(['push','taxi'].includes(u.stage))u.stage='ground';
+    delete u.assist;
+    delete u.choice;
+    delete u.skipPush;
+  }
   restored.checkpoint=structuredClone(restored);restored.result=null;restored.aircraft=resolveAircraft(restored.aircraft??airportOf(restored).aircraft);if(restored.mission)restored.mission.practice=true;if(isHistorical(restored)&&s.historical?.earlyTakeover)restored.historical.earlyTakeover=true;centerStick(restored);return restored;
 }
 export function stepFlaps(s,direction=1){
@@ -375,7 +382,6 @@ function updateApproach(s,dt){
 }
 
 const groundCheckpoint=(state,label)=>{
- if(state.ural178?.stage==='push'&&state.ground.stage==='taxi')state.ural178.stage='taxi';
  refreshAirData(state);saveCheckpoint(state,label);
 };
 export function skipUralDeparture(s){
@@ -406,9 +412,6 @@ export function advanceFlight(s,input,dt,options){
 function advanceFlightStep(s,input,dt,options,dispatch){
   let RUNWAY=runwayOf(s);
   if(s.result||dt<=0)return;dt=clamp(dt,0,.05);s.time+=dt;
-  if(s.ural178?.skipPush&&s.ground.stage==='leaving'){
-   skipPushback(s);delete s.ural178.skipPush;
-  }
   if(s.ural178&&s.water){
    updateStick(s,input,dt);stepEngines(s,0,dt);stepRiver(s,dt);updateVisualReferences(s);return;
   }
@@ -429,7 +432,7 @@ function advanceFlightStep(s,input,dt,options,dispatch){
   if(beforeGroundPhysics(s,dt,{checkpoint:groundCheckpoint})){stepEngines(s,0,dt);refreshAirData(s);updateNavigation(s);updateRadio(s);return;}
   if(!s.ural178&&!s.cx780&&!groundActive(s)&&!s.airline?.arrivalReached&&!s.airline?.cruiseSkipped&&!s.radio.fired.takeoff&&!s.radio.fired.approach&&!s.radio.fired['circuit-takeoff'])queueRadio(s,s.airborne?'approach':s.route?'circuit-takeoff':'takeoff');
   if(s.airline)advanceAirlineEvents(s,radioAltitude(s));
-  if(s.ural178)input=uralInput(s,input);
+  if(s.ural178)updateUralDamage(s);
   else beforeLevelPhysics(s,{emit,checkpoint:saveCheckpoint,dt});
   if(input.throttle)setLever(s,s.throttle+input.throttle*dt*.22);
   s.brake=Boolean(input.brake);updateStick(s,input,dt);
@@ -450,7 +453,6 @@ function advanceFlightStep(s,input,dt,options,dispatch){
     if(s.ground&&!s.ground.takeoffCleared){
      checkDeparturePavement(s,dt);
      if(s.result)return;
-     if(s.ural178.stage==='taxi'&&s.time>150)return failDeparture(s,'未能安全离场');
      afterGroundPhysics(s,previous,dt,{checkpoint:groundCheckpoint});
      updateRadio(s);return;
     }
@@ -545,7 +547,6 @@ function advanceFlightStep(s,input,dt,options,dispatch){
 }
 export function getInstruction(s){
  if(s.taca110)return s.stallWarning?.active?'STALL':s.warning||'TACA 110 · MANUAL';
- if(s.ural178)return groundInstruction(s)??"U6 178 · "+s.ural178.stage.toUpperCase();
  if(s.cx780)return s.result?.title||s.warning||'VHHH · RWY 07L';
  if(!s.result&&s.flightEnvelope?.conditions.length&&!s.stallWarning?.active&&!s.terrain?.level)return s.flightEnvelope.conditions[0].label;
  if(s.af447)return af447Instruction(s);
@@ -559,6 +560,7 @@ export function getInstruction(s){
   if(s.terrain?.level===1)return 'TERRAIN AHEAD · 前方地形升高，检查航线与净空';
   if(s.stallWarning?.level===1)return '迎角接近上限 · 减小后拉，注意速度';
   if(s.cx780)return s.warning||'VHHH · RWY 07L';
+  if(s.ural178)return s.warning||(s.messageUntil>s.time?s.message:'U6 178 · '+s.ural178.stage.toUpperCase());
   const eventHint=eventInstruction(s);if(eventHint)return eventHint;
   if(s.routeProtection?.warning&&!s.routeProtection.suspended)return `航路偏离 ${(s.routeProtection.distance/1000).toFixed(1)} km · 按 ND 修正航迹`;
   if(s.atc?.deviation&&s.atc.seconds>=6)return '空管提醒 · '+s.atc.deviation.text;

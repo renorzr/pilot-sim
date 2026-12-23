@@ -1,4 +1,5 @@
-import {UralActions,UralBriefing} from './history/ural178/Panel.jsx';
+import {FireStatus} from './history/FireStatus.jsx';
+import {UralBriefing} from './history/ural178/Panel.jsx';
 import {GameIcon} from './BrandMark.jsx';
 import {ArrivalClearance,RouteActions} from './FlightJourneyPanel.jsx';
 import {ilsStarts} from './missions/arrival.js';
@@ -48,7 +49,7 @@ export function FCU({state:s,onAction,children,physical=false,classic=false}){
     <div className="fcu-selection"><span className="fcu-label">HDG</span><FCUTarget value={Math.round(s.selectedHeading)%360} decreaseLabel="目标航向减少" increaseLabel="目标航向增加" onDecrease={()=>change('selectedHeading',-5,-5,360)} onIncrease={()=>change('selectedHeading',5,-5,360)}/></div>
     <div className="fcu-selection altitude-selection"><span className="fcu-label">ALT <small>MSL</small></span><FCUTarget value={Math.round(selectedAltitudeMSLFt(s))} decreaseLabel="目标高度减少" increaseLabel="目标高度增加" onDecrease={()=>change('selectedAltitude',-500,1000,6000)} onIncrease={()=>change('selectedAltitude',500,1000,6000)}/></div>
     </div><div className="fcu-mode-bank" style={physical?FCU_STYLES.modes:undefined}>
-    <button className={`fcu-mode ${s.autoPilot?'on':''}`} disabled={!s.systems.apAvailable||s.systems.power?.source==='BAT'} onClick={()=>onAction(toggleAP)} aria-pressed={s.autoPilot} aria-label="自动驾驶 AP1">{classic?'CMD A':'AP1'}<small>A</small></button>
+    <button className={`fcu-mode ${s.autoPilot?'on':''}`} disabled={!!s.ural178||!s.systems.apAvailable||s.systems.power?.source==='BAT'} onClick={()=>onAction(toggleAP)} aria-pressed={s.autoPilot} aria-label="自动驾驶 AP1">{classic?'CMD A':'AP1'}<small>A</small></button>
     <button className={`fcu-mode ${s.flightDirector?'on':''}`} disabled={!s.systems.fdAvailable} onClick={()=>onAction(f=>{if(f.systems.fdAvailable)f.flightDirector=!f.flightDirector;})} aria-pressed={s.flightDirector} aria-label="飞行指引 FD">FD<small>D</small></button>
     <button className={`fcu-mode ${s.autoThrust?'on':''}`} disabled={!s.systems.autoThrustAvailable||classic&&s.systems.power.source!=='GEN'} onClick={()=>onAction(toggleAutoThrust)} aria-pressed={s.autoThrust} aria-label="自动推力 A/THR">{classic?'A/T':'A/THR'}<small>{s.systems.autoThrustAvailable?'U':'FAULT'}</small></button>
     <button className={`fcu-mode ${s.apprArmed?'on':''}`} disabled={s.goAround||!approachAvailable(s)||!s.systems.ils.localizer||!s.systems.ils.glideSlope} onClick={()=>onAction(toggleApproach)} aria-pressed={s.apprArmed} aria-label="进近预位 APPR">{classic?'APP':'APPR'}<small>I</small></button>
@@ -75,11 +76,6 @@ export function AircraftControls({state:s,onAction,brakePointer}){
   </section>;
 }
 export function ProcedurePanel({state:s,onAction,onRetry}){
-  if(s.ural178)return <aside className="procedure-panel" aria-label="飞行流程">
-    <div className="procedure-heading"><span>U6 178</span><b>{PHASES[s.phase]}</b></div>
-    <UralActions state={s} onAction={onAction}/>
-    <button className="stage-retry" onClick={onRetry}><ArrowCounterClockwise/>重试本阶段</button>
-  </aside>;
   const checks=landingChecks(s),ra=radioAltitude(s),ga=s.goAround,level=getLevel(s.levelId),special=level&&level.kind!=='landing'&&!(s.airline&&s.mode==='landing');
   const returning=s.mission?.recovery?.stage==='return'&&!s.route?.inFinal;
   const items=returning?[{label:`当前：${s.route.points[s.route.index].name}`,ok:true},{label:`返场目标 ${Math.round(s.route.targetAltitude)} ft`,ok:true},{label:'重新建立构型、完成检查并着陆',ok:false}]:special?levelChecks(s):ga?[
@@ -94,14 +90,17 @@ export function ProcedurePanel({state:s,onAction,onRetry}){
     {label:`速度达到 ${aircraftDefinition(s).operations.rotationSpeedKt} kt`,ok:s.speed*KT>=aircraftDefinition(s).operations.rotationSpeedKt},
     {label:'离地并收起落架',ok:s.airborne&&s.gearPosition<.02},
   ]:checks;
+  const phase=s.ural178?.stage==='strike'?'双发鸟击':s.ural178?.stage==='final'?'场外迫降':s.ural178&&s.airborne&&!s.water?'离地爬升':PHASES[s.phase];
   const stage=['intercept','configure','final','flare','rollout'].indexOf(s.phase)+1;
   return <aside className={`procedure-panel ${ra<500&&!ga&&!special?'compact':''}`} aria-label="飞行流程">
     <RouteActions state={s} onAction={onAction}/>
-    <div className="procedure-heading"><span>{level?`${String(level.order).padStart(2,'0')} · ${level.title}`:ga?'复飞程序':s.mode==='takeoff'?'起飞程序':`进近 ${Math.max(1,stage)} / 5`}</span><b>{PHASES[s.phase]}</b></div>
-    <div className="procedure-data"><span>RWY {runwayOf(s).id}</span><span>{ga?'SRS / GA TRK':s.mode==='takeoff'?`目标 ${s.route?.targetAltitude||level?.targetAltitude||500} ft`:`VAPP ${s.vapp} kt`}</span></div>
+    <div className="procedure-heading"><span>{s.ural178?'U6 178':level?`${String(level.order).padStart(2,'0')} · ${level.title}`:ga?'复飞程序':s.mode==='takeoff'?'起飞程序':`进近 ${Math.max(1,stage)} / 5`}</span><b>{phase}</b></div>
+    <div className="procedure-data"><span>RWY {runwayOf(s).id}</span><span>{s.ural178?`RA ${Math.round(ra)} ft`:ga?'SRS / GA TRK':s.mode==='takeoff'?`目标 ${s.route?.targetAltitude||level?.targetAltitude||500} ft`:`VAPP ${s.vapp} kt`}</span></div>
     {level?.requiresLanding&&s.mission?.recovery&&<p className="recovery-note">复飞已记录 · 继续返场，着陆停稳后才能通关</p>}
     {s.mission?.alert&&<p className="mission-alert" role="alert">{s.mission.alert}</p>}
-    <ul>{items.map(c=><li key={c.label} className={c.ok?'checked':''}><CheckCircle weight={c.ok?'fill':'regular'}/><span>{c.label}</span></li>)}</ul>
+    {s.ural178&&<FireStatus state={s}/>}
+    {s.water&&s.ural178&&<div className="procedure-data"><span>{Math.round(s.water.waterSpeed*KT)} kt</span><span>损伤 {Math.round(s.water.damage*100)}%</span></div>}
+    {!!items.length&&<ul>{items.map(c=><li key={c.label} className={c.ok?'checked':''}><CheckCircle weight={c.ok?'fill':'regular'}/><span>{c.label}</span></li>)}</ul>}
     {s.mode==='landing'&&!ga&&<>
       {s.apprArmed&&<p className="recovery-note">APPR · LOC {s.locCaptured?'已截获':'预位'} / G/S {s.gsCaptured?'已截获':'预位'}</p>}
       {s.apprArmed&&s.ilsCapture?.reason&&<p className="ground-hint" role="status">{s.ilsCapture.reason}</p>}

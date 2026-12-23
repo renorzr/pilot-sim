@@ -1,6 +1,5 @@
 import {encounter,established} from './encounter.js';
-import {departureOf,skipTaxi,skipPushback} from '../../missions/ground.js';
-import {taxiInput} from './departure.js';
+import {departureOf} from '../../missions/ground.js';
 import {stepScrape,firePenalty} from '../../sim/ground-scrape-heat.js';
 import {RIVER_OFFSET} from './floodplain.js';
 import {stepWaterDynamics,waterEntryQuality} from '../../sim/water-contact.js';
@@ -9,8 +8,7 @@ import {interpolatePose} from '../../sim/body-transform.js';
 import {appendContact} from './contact-trail.js';
 import {stepEngines} from '../../sim/engines.js';
 import {airportOf,runwayOf} from '../../airports/registry.js';
-import {trimAlpha} from '../../sim/aerodynamics.js';
-import {clamp,KT,RAD} from '../../sim/constants.js';
+import {clamp,KT} from '../../sim/constants.js';
 import {historicalClip,assignHistoricalCast} from '../media.js';
 import {updateRadio} from '../../comms/radio.js';
 
@@ -21,13 +19,7 @@ export function initUral(s,options={}){
  s.mission.layoutId=layout.id;
  const departure=departureOf(s);
  s.ural178={id:URAL,revision:1,mode:options.mode==='challenge'?'challenge':'guided',
-  stage:departure?'ground':'takeoff',track:[],seed:178,assist:false,alternate:false};
- // The ordinary start keeps manual taxi. Only an explicit briefing
- // selection requests crew taxi (true) or a lined-up start (false).
- if(departure&&options.fromStand!=null){
-  s.ural178.fromStand=options.fromStand;
-  if(options.fromStand)s.ural178.stage='push';
- }
+  stage:departure?'ground':'takeoff',track:[],seed:178,alternate:false};
  s.weather.ambientTurbulence=0;
  s.flightDirector=false;
  s.systems.autoThrustAvailable=false;
@@ -41,48 +33,13 @@ function say(s,event){
  r.fired[clip]=true;
  r.pending.push({clip,event,role:line.role,channel:line.channel,text:line.text,expires:s.time+15});
 }
-export function commandUral(s,command){
- const u=s.ural178;
- if(s.result||s.landed||s.water)return;
- if(u.stage==='push'||u.stage==='taxi'){
-  if(command==='skipPush'&&u.stage==='push'){
-   if(s.ground.stage==='gate')u.skipPush=true;
-   else skipPushback(s);
-  }
-  if(command==='skipTaxi'&&u.stage==='taxi')skipTaxi(s);
-  return;
- }
- if(command==='river'&&!airportOf(s).scenery.riverAt)return;
- if(command==='rotate'&&u.stage==='takeoff')u.assist=true;
- if(u.strikeAt&&['corn','straight','river'].includes(command)){
-  u.assist=true;u.choice=command;
-  if(command!=='corn')u.alternate=true;
-  else say(s,'left');
- }
-}
 export const height=s=>s.y-airportOf(s).scenery.heightAt(s.x,s.z)-2.8;
-export function uralInput(s,input){
- const u=s.ural178,h=height(s);
- if(u.stage==='taxi')return taxiInput(s);
- if(input.pitch||input.steer||input.stick?.pitch||input.stick?.roll)u.assist=false;
- if(u.strikeAt&&!s.landed){
-  const t=s.time-u.strikeAt;
-  const right=s.engines[1];
-  right.health=t<22?.8:.745+.075*Math.sin(t*2.7+u.seed);
-  if(!s.gear&&(h>45||u.stage!=='final'))u.alternate=true;
- }
- if(!u.assist||s.landed||!u.strikeAt&&s.speed*KT<166)return input;
- // Crew aid drives the same rate-limited sticks. Insufficient energy,
- // untimely configuration or a late turn can still miss the field.
- if(u.choice==='river')return riverInput(s,input,h);
- const targetX=u.choice==='corn'?-800:0;
- const course=Math.atan2(targetX-s.x,Math.max(800,10100+s.z));
- const bank=clamp((course-s.airData.groundTrack)*1.6,-.19,.19);
- const distance=Math.max(250,9370+s.z);
- const descent=u.choice?-clamp(h*s.airData.groundSpeed/distance,1.5,6):0;
- const vs=u.strikeAt&&h>0&&s.time-u.strikeAt<5?clamp((90-h)*.22,0,7):descent;
- const pitch=u.strikeAt?trimAlpha(s)+Math.atan2(vs,s.speed)+.005*(vs-s.verticalSpeed):12*RAD;
- return {...input,stick:{pitch:clamp((pitch-s.pitch)*21,-1,1),roll:s.airborne?clamp((bank-s.roll)*4,-1,1):0}};
+export function updateUralDamage(s){
+ const u=s.ural178;
+ if(!u.strikeAt||s.landed)return;
+ const t=s.time-u.strikeAt;
+ s.engines[1].health=t<22?.8:.745+.075*Math.sin(t*2.7+u.seed);
+ if(!s.gear&&(height(s)>45||u.stage!=='final'))u.alternate=true;
 }
 export function failDeparture(s,title,detail=title){
  s.ural178.stage='departure-failed';
@@ -141,7 +98,7 @@ export function afterUral(s,checkpoint,previous,dt){
  if(hit){
   u.encounter=hit;
   s.aerodynamics={inducedDrag:.064,cleanDrag:.106,liftMax:[1.45,2.12,2.22,2.33,2.5]};
-  u.strikeZ=s.z;u.strikeAt=s.time;u.stage='strike';s.phase='climb';
+  u.strikeX=s.x;u.strikeZ=s.z;u.strikeAt=s.time;u.stage='strike';s.phase='climb';
   s.mission.triggered=true;s.mission.triggerTime=s.time;s.mission.events.push({type:'birds',time:s.time,...hit});
   s.engines.forEach((e,i)=>{
    e.health=i?.8:.026;e.damageCause='bird-strike';
@@ -150,8 +107,12 @@ export function afterUral(s,checkpoint,previous,dt){
   say(s,'bird');checkpoint(s,'双发鸟击');
  }
  if(!u.strikeAt){updateRadio(s);return;}
- const finalStation=u.choice==='river'?5400:7100;
- if(u.stage==='strike'&&(-s.z>finalStation||s.time-u.strikeAt>18&&h<50)){
+ // Respond only to a turn already flown. Neither the call nor the
+ // checkpoint selects a surface for the contact solver.
+ const dx=s.x-(u.strikeX??0);
+ if(u.stage==='strike'&&established(s)&&dx< -60&&s.velocity.x< -5)say(s,'left');
+ const distance=Math.hypot(dx,s.z-u.strikeZ);
+ if(u.stage==='strike'&&established(s)&&s.verticalSpeed<0&&h<55&&(distance>1000||h<25)){
   u.stage='final';s.phase='final';say(s,'brace');checkpoint(s,'场外迫降');
  }
  if(f?.touchdown){
@@ -191,17 +152,6 @@ export function evacuation(s,dt){
   settleUral(s,true,'evacuated');
  }
  return true;
-}
-
-// Turn onto the long reach east of the runway, then roll out upstream of the bend.
-function riverInput(s,input,h){
- const course=Math.atan2(2010-s.x,Math.max(450,5500+s.z));
- const centre=2010+(-s.z-5900)*.15;
- const heading=s.x>1510?clamp(.15+(centre-s.x)/500,-.35,.6):course;
- const bank=clamp((heading-s.airData.groundTrack)*3.6,-.72,.72);
- const vs=s.z > -4000 ? clamp((55-h)*.2,-3,4):-clamp((h-1)*s.airData.groundSpeed/Math.max(300,6570+s.z),1.1,9);
- const pitch=trimAlpha(s)+Math.atan2(vs,s.speed)+.005*(vs-s.verticalSpeed);
- return {...input,stick:{pitch:clamp((pitch-s.pitch)*21,-1,1),roll:clamp((bank-s.roll)*4,-1,1)}};
 }
 
 export function stepRiver(s,dt){

@@ -1,3 +1,7 @@
+import {groundPilot} from './ground-pilot.mjs';
+import {skipTaxi} from '../src/missions/ground.js';
+import {trimAlpha} from '../src/sim/aerodynamics.js';
+import {clamp, RAD} from '../src/sim/constants.js';
 import {damageAt} from './helpers/ural-trail.mjs';
 import {FlightCameraRig} from '../src/views/camera-rig.js';
 import {createHistoricalRescue,advanceHistoricalPresentation} from '../src/history/presentation.js';
@@ -7,8 +11,8 @@ import {readFile} from 'node:fs/promises';
 import * as T from 'three';
 import {prepareUral178Scene} from '../src/history/ural178/index.js';
 import {birdAt,returnEnvelope} from '../src/history/ural178/encounter.js';
-import {height,commandUral,afterUral} from '../src/history/ural178/runtime.js';
-import {skipUralDeparture,createFlight,restoreCheckpoint,advanceFlight,toggleGear,setLever,KT} from '../src/flight.js';
+import {height,afterUral} from '../src/history/ural178/runtime.js';
+import {skipPushback,skipUralDeparture,createFlight,restoreCheckpoint,advanceFlight,toggleGear,setLever,KT} from '../src/flight.js';
 import {airportOf} from '../src/airports/registry.js';
 import {FlightRecording} from '../src/replay/flight-recording.js';
 import {createReplay,replayFrame} from '../src/replay/highlights.js';
@@ -17,8 +21,32 @@ import {clipUrl} from '../src/comms/radio.js';
 import {radioLineText} from '../src/i18n/index.js';
 
 const frame=await prepareUral178Scene(null,p=>readFile(new URL('../../public/'+p,import.meta.url)));
-function runwayStart(){
- const s=createFlight(null,frame);
+// Test pilot only. Use the same lever, gear and two-axis stick as the cockpit.
+// No changes to the aircraft, event state, contact or result.
+function flightInput(s,river=false){
+ const u=s.ural178,h=height(s),v=s.airData.groundSpeed;
+ if(!u.strikeAt)return s.speed*KT<166?{}:{stick:{pitch:clamp((12*RAD-s.pitch)*21,-1,1),roll:0}};
+ if(s.water||s.landed)return {};
+ const turning=s.time-u.strikeAt>5;
+ if(turning){
+  setLever(s,-s.z>=(river?5700:8450)?0:1);
+  if(s.gear&&(river||h<37&&s.verticalSpeed<0))toggleGear(s);
+ }
+ let heading=Math.atan2((turning?-800:0)-s.x,Math.max(800,10100+s.z));
+ let vs=turning?-clamp(h*v/Math.max(250,9370+s.z),1.5,6):clamp((90-h)*.22,0,7);
+ const east=river&&turning;
+ if(east){
+  const centre=2010+(-s.z-5900)*.15;
+  heading=s.x>1510?clamp(.15+(centre-s.x)/500,-.35,.6):Math.atan2(2010-s.x,Math.max(450,5500+s.z));
+  vs=s.z> -4000?clamp((55-h)*.2,-3,4):-clamp((h-1)*v/Math.max(300,6570+s.z),1.1,9);
+ }
+ const limit=east?.72:.19;
+ const bank=east&&s.z< -6200?0:clamp((heading-s.airData.groundTrack)*(east?3.6:1.6),-limit,limit);
+ const pitch=trimAlpha(s)+Math.atan2(vs,s.speed)+.005*(vs-s.verticalSpeed);
+ return {stick:{pitch:clamp((pitch-s.pitch)*21,-1,1),roll:clamp((bank-s.roll)*4,-1,1)}};
+}
+function runwayStart(mode='guided'){
+ const s=createFlight(null,{...frame,ural178:{mode}});
  assert.ok(skipUralDeparture(s));
  for(let i=0;i<600&&!s.ground.takeoffCleared;i++)advanceFlight(s,{},.01);
  assert.equal(s.ground.stage,'ready');
@@ -44,7 +72,7 @@ test('RWY 12 through strike, belly slide, evacuation and recorded outcome',()=>{
  assert.equal(s.aircraft.livery,'ural-vq-boz-2019');
  assert.equal(s.runwayId,'12');assert.equal(s.weight,82.167);
  const checkpoints=new Map();
- setLever(s,.75);commandUral(s,'rotate');
+ setLever(s,.75);
  for(let i=0;i<19000&&!s.result;i++){
   if(!checkpoints.has(u.stage)&&['takeoff','strike','final'].includes(u.stage)){
    const retry=restoreCheckpoint(s);checkpoints.set(u.stage,retry);
@@ -52,11 +80,11 @@ test('RWY 12 through strike, belly slide, evacuation and recorded outcome',()=>{
    assert.equal(retry.airportLayout.layoutId,'uubw/2019-v4');
    assert.equal(retry.aircraft.model,'a321-211');
   }
-  if(u.strikeAt&&s.time-u.strikeAt>5&&!u.choice){setLever(s,1);commandUral(s,'corn');}
-  if(u.stage==='final'&&height(s)<37&&s.gear)toggleGear(s);
-  if(-s.z>8450)setLever(s,0);
-  advanceFlight(s,{},.01);rec.observe(s);
+  advanceFlight(s,flightInput(s),.01);rec.observe(s);
  }
+ assert.equal(s.radio.history.filter(line=>line.event==='left').length,1);
+ assert.ok(s.radio.history.some(line=>line.event==='brace'));
+ console.log('maize',s.result?.score,s.offField?.strip,s.time);
  assert.equal(s.offField.heat.peak,0);assert.ok(s.offField.heat.zones.left.wear>0);
  assert.equal(s.result?.outcome,'evacuated',u.stage);
  assert.equal(u.track[0].time,s.offField.touchdown.time);
@@ -186,7 +214,7 @@ test('RWY 12 through strike, belly slide, evacuation and recorded outcome',()=>{
  assert.equal(failureClip.end,bad.time);
  assert.equal(failureClip.markers.at(-1).type,'failure');
  assert.equal(createHistoricalRescue(bad),null);
- commandUral(strike,'straight');assert.ok(strike.ural178.alternate);
+ toggleGear(strike);advanceFlight(strike,{},.01);assert.ok(strike.ural178.alternate);
 });
 
 test('highlight selection across a retry follows the retained attempt and discards future damage',()=>{
@@ -212,16 +240,15 @@ test('highlight selection across a retry follows the retained attempt and discar
 });
 
 test('Moskva route from runway 12 records entry, deceleration, flotation and independent credit',()=>{
- const s=runwayStart(),u=s.ural178,rec=new FlightRecording();
+ const s=runwayStart('challenge'),u=s.ural178,rec=new FlightRecording();
  const {scenery}=airportOf(frame);
- setLever(s,.75);commandUral(s,'rotate');rec.observe(s);
+ setLever(s,.75);rec.observe(s);
  for(let i=0;i<16000&&!s.result;i++){
-  if(u.strikeAt&&s.time-u.strikeAt>5&&!u.choice){
-   setLever(s,1);commandUral(s,'river');toggleGear(s);
-  }
-  if(-s.z>=5500&&s.throttle)setLever(s,0);
-  advanceFlight(s,{},.01);rec.observe(s);
+  advanceFlight(s,flightInput(s,true),.01);rec.observe(s);
  }
+ console.log('river',s.result?.score,s.water?.phase,s.time);
+ assert.ok(!s.radio.history.some(line=>line.event==='left'));
+ assert.ok(s.radio.history.some(line=>line.event==='brace'));
  assert.equal(s.result?.outcome,'river-afloat');
  assert.ok(s.result.alternate&&s.result.levelCleared&&s.result.physicalSuccess);
  assert.ok(s.water.damage>0&&s.water.damage<1&&s.water.stableSeconds>=3);
@@ -241,7 +268,7 @@ test('Moskva route from runway 12 records entry, deceleration, flotation and ind
  const key='history-ural178:guided:1',old={version:1,records:{[key]:{mode:'guided',revision:1,bestScore:78}}};
  const progress=normalizeHistoricalProgress(recordHistoricalResult(old,s));
  assert.equal(progress.records[key].bestScore,78);
- assert.equal(progress.records['history-ural178:river:guided:1'].bestScore,s.result.score);
+ assert.equal(progress.records['history-ural178:river:challenge:1'].bestScore,s.result.score);
  assert.equal(recordHistoricalResult(progress,s),progress);
  assert.equal(recordHistoricalResult(old,{...s,mission:{practice:true}}),old);
  for(const type of ['water-contact','afloat','complete'])assert.equal(rec.events.filter(e=>e.type===type).length,1);
@@ -274,11 +301,10 @@ test('Moskva route from runway 12 records entry, deceleration, flotation and ind
  scene.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose();});
  const retry=restoreCheckpoint(s);
  assert.ok(!retry.water&&!retry.result&&!retry.ural178.track.length);
- assert.equal(retry.ural178.choice,'river');
+ assert.equal(retry.ural178.choice,undefined);
  assert.equal(retry.ural178.stage,'final');
  for(let i=0;i<6000&&!retry.result;i++){
-  if(-retry.z>=5500&&retry.throttle)setLever(retry,0);
-  advanceFlight(retry,{},.01);
+  advanceFlight(retry,flightInput(retry,true),.01);
  }
  assert.equal(retry.result?.outcome,'river-afloat');
 });
@@ -467,20 +493,22 @@ test('RWY 12 departures, skips and retries meet a moving flock beyond the stoppi
   ['stand',.75,166,12],['skipPush',.68,170,8],['skipTaxi',.93,175,14]
  ]){
   let s=createFlight(null,{...frame,ural178:{fromStand:true}});
-  if(path==='skipPush')commandUral(s,path);
-  while(s.ural178.stage==='push')advanceFlight(s,{},.02);
-  assert.equal(s.ural178.stage,'taxi');
-  if(path==='skipTaxi')commandUral(s,path);
-  while(s.ural178.stage==='taxi'&&!s.result)advanceFlight(s,{},.02);
+  while(s.ground.stage==='gate'&&s.time<60)advanceFlight(s,{},.02);
+  if(path==='skipPush')assert.ok(skipPushback(s));
+  while(s.ground.stage==='leaving'&&s.time<120)advanceFlight(s,{},.02);
+  assert.equal(s.ground.stage,'taxi');
+  if(path==='skipTaxi')assert.ok(skipTaxi(s));
+  while(!s.ground.takeoffCleared&&!s.result&&s.time<260)advanceFlight(s,groundPilot(s),.02);
   assert.equal(s.ural178.stage,'takeoff',path);
   assert.ok(Math.abs(s.x)<4&&Math.abs(s.yaw)<.01);
   if(path==='skipPush')s=restoreCheckpoint(s);
   setLever(s,power);
   let rotation=false,approach;
-  while(!s.ural178.strikeAt&&!s.result&&s.time<205){
-   if(!rotation&&s.speed*KT>=rotate){rotation=true;commandUral(s,'rotate');}
+  const start=s.time;
+  while(!s.ural178.strikeAt&&!s.result&&s.time-start<85){
+   if(s.speed*KT>=rotate)rotation=true;
    if(s.ural178.flock&&!approach)approach={time:s.time,z:s.z};
-   const input=rotation&&pitch!==12?{stick:{pitch:(pitch*Math.PI/180-s.pitch)*21,roll:0}}:{};
+   const input=rotation?{stick:{pitch:(pitch*Math.PI/180-s.pitch)*21,roll:0}}:{};
    advanceFlight(s,input,.02);
   }
   const u=s.ural178,e=u.encounter;

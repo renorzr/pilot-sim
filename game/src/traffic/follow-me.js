@@ -19,7 +19,7 @@ export const GUIDE_MAX_SPEED=50/3.6;
 
 export function guiding(s){
  const g=s.ground;
- return !s.airborne&&!s.result&&!s.historical&&g&&!g.skipped&&
+ return !s.airborne&&!s.result&&!s.historical&&!s.ural178&&g&&!g.skipped&&
   (g.arrival?g.runwayVacated&&(g.stage==='taxi-in'||g.stage==='tow-stop'&&!!s.traffic?.guide):g.stage==='gate'||g.stage==='leaving'||g.stage==='taxi'&&g.standReleased);
 }
 

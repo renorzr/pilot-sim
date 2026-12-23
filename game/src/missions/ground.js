@@ -139,7 +139,7 @@ export function beforeGroundPhysics(s,dt,{checkpoint}){
  if(g.stage==='holding'&&lineDone(s,'lineup','tower')){g.entryCleared=true;transition(s,'lineup');checkpoint(s,`已获进入许可 · 手动对正 ${rw}`);}
  if(g.stage==='takeoff-clearance'&&lineDone(s,'takeoff','tower')){
   g.takeoffCleared=true;
-  if(s.ural178){s.ural178.stage='takeoff';s.ural178.readyAt=s.time;}
+  if(s.ural178)s.ural178.stage='takeoff';
   transition(s,'ready');checkpoint(s,`${rw} 对正 · 已获起飞许可`);
  }
  return false;
@@ -149,8 +149,16 @@ function projectToSegment(s,a,b){
  return{distance:Math.hypot(s.x-a.x-dx*u,s.z-a.z-dz*u),u,length};
 }
 export function groundRoute(s){return s.ground?.arrival?s.ground.points:s.ground?.stage==='lineup'||s.ground?.stage==='takeoff-clearance'?entryPoints(s):taxiPoints(s);}
+// At UUBW the final marker is a preferred stopping point on a continuous
+// runway. Once past it, measure lateral error, not distance back to the marker.
+function pastLineup(s){
+ if(!s.ural178||s.ground.stage!=='lineup'||!s.ground.entryCleared)return false;
+ const r=runwayOf(s);
+ return s.z<departureOf(s).lineup.z&&s.z>=-r.length&&Math.abs(s.x)<=r.width/2;
+}
 export function groundTarget(s){
  const points=groundRoute(s),g=s.ground,index=!g.arrival&&points===entryPoints(s)?g.entryIndex:g.routeIndex,b=points[Math.min(index,points.length-1)],a=points[Math.max(0,index-1)],p=projectToSegment(s,a,b);
+ if(pastLineup(s))return {x:0,z:s.z,name:b.name,distance:Math.abs(s.x),crossTrack:Math.abs(s.x),index};
  if(g.arrival){
   let left=clamp(s.airData.groundSpeed*3.5,12,23)+p.u*p.length;
   for(let i=index;i<points.length;i++){
@@ -192,14 +200,14 @@ export function afterGroundPhysics(s,previous,dt,{checkpoint}){
   let i=Math.min(g[indexKey],points.length-1);
   while(i<points.length-1&&distance(s,points[i])<14){i++;g[indexKey]=i;}
   const nearest=Math.min(...points.slice(1).map((b,j)=>projectToSegment(s,points[j],b).distance));
-  g.offRouteSeconds=nearest>34?g.offRouteSeconds+dt:0;
+  g.offRouteSeconds=!pastLineup(s)&&nearest>34?g.offRouteSeconds+dt:0;
   if(g.offRouteSeconds>1.5){groundFail(s,'偏离滑行道','根据地面导航沿标示路线行驶；可重试本阶段，或跳至跑道外等待点。');return;}
  }
  if(g.stage==='taxi'&&g.routeIndex>=TAXI_POINTS.length-2&&distance(s,departure.hold)<17&&Math.abs(wrap(s.yaw-departure.hold.yaw))<25*RAD&&speed<1){
   g.heldShort=true;transition(s,'holding');queueRadio(s,'lineup');checkpoint(s,`${rw} 外等待点 · 等待进入许可`);
  }
  if(g.stage==='lineup'){
-  const aligned=g.entryIndex===ENTRY_POINTS.length-1&&distance(s,departure.lineup)<24&&Math.abs(s.x)<6&&Math.abs(wrap(s.yaw))<5*RAD&&speed<1&&g.manualEntryDistance>Math.min(120,departure.entryDistanceM*.65);
+  const aligned=g.entryIndex===ENTRY_POINTS.length-1&&(pastLineup(s)||distance(s,departure.lineup)<24)&&Math.abs(s.x)<6&&Math.abs(wrap(s.yaw))<5*RAD&&speed<1&&g.manualEntryDistance>Math.min(120,departure.entryDistanceM*.65);
   g.alignedSeconds=aligned?g.alignedSeconds+dt:0;
   if(g.alignedSeconds>=.7){g.lineupComplete=true;transition(s,'takeoff-clearance');queueRadio(s,'takeoff');checkpoint(s,`${rw} 已对正 · 等待起飞许可`);}
  }
@@ -213,7 +221,7 @@ export function groundInstruction(s){
  if(g.stage==='skip')return `略过长距离滑行 · 转至 ${rw} 外等待点`;
  if(g.stage==='holding')return `${rw} 外等待 · 听到进入许可后再继续`;
  if(g.stage==='takeoff-clearance')return `${rw} 已对正 · 停稳等待起飞许可`;
- if(g.stage==='lineup')return distance(s,departure.lineup)<30?`对正 ${rw} 中心线 · 收至 IDLE，空格停稳`:`已获进入许可 · 低速转弯，手动对正 ${rw}`;
+ if(g.stage==='lineup')return pastLineup(s)||distance(s,departure.lineup)<30?`对正 ${rw} 中心线 · 收至 IDLE，空格停稳`:`已获进入许可 · 低速转弯，手动对正 ${rw}`;
  if(distance(s,departure.hold)<55)return `前方 ${rw} 等待点 · 收小推力，在线外停稳`;
  return `沿 ${departure.routeReferences.slice(1,3).join(' / ')} 滑行 · 左右转向，W / S 调推力，空格刹车`;
 }

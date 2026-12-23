@@ -8,7 +8,7 @@ import {sweptCityContact} from '../../terrain/city-obstacles.js';
 import {interpolatePose} from '../../sim/body-transform.js';
 import {appendContact} from './contact-trail.js';
 import {stepEngines} from '../../sim/engines.js';
-import {airportOf} from '../../airports/registry.js';
+import {airportOf,runwayOf} from '../../airports/registry.js';
 import {trimAlpha} from '../../sim/aerodynamics.js';
 import {clamp,KT,RAD} from '../../sim/constants.js';
 import {historicalClip,assignHistoricalCast} from '../media.js';
@@ -84,6 +84,25 @@ export function uralInput(s,input){
  const pitch=u.strikeAt?trimAlpha(s)+Math.atan2(vs,s.speed)+.005*(vs-s.verticalSpeed):12*RAD;
  return {...input,stick:{pitch:clamp((pitch-s.pitch)*21,-1,1),roll:s.airborne?clamp((bank-s.roll)*4,-1,1):0}};
 }
+export function failDeparture(s,title,detail=title){
+ s.ural178.stage='departure-failed';
+ s.result={success:false,physicalSuccess:false,levelCleared:false,alternate:true,score:0,
+  scores:{safety:0,site:0,contact:0},outcome:'departure',title,detail};
+}
+
+export function checkDeparturePavement(s,dt){
+ const g=s.ground,r=runwayOf(s);
+ // A single tyre can briefly lose a surface sample at a pavement joint.
+ // Never grant the same grace to a complete loss of pavement.
+ const wheels=s.runwayContact.wheels;
+ let missing=0;
+ for(const wheel of wheels)if(wheel.surface==null)missing++;
+ g.pavementGap=missing? (g.pavementGap??0)+dt:0;
+ if(-s.z>=r.length)return failDeparture(s,'冲出跑道');
+ if(missing===wheels.length||g.pavementGap>=.1)return failDeparture(s,'滑出铺面');
+ if(s.airborne)return failDeparture(s,'未经许可起飞');
+}
+
 export function settleUral(s,success,reason){
  if(s.result?.scores)return;
  const u=s.ural178,f=s.offField,t=f?.touchdown;
@@ -104,12 +123,21 @@ function shutdown(s){
 export function afterUral(s,checkpoint,previous,dt){
  const u=s.ural178,h=height(s),f=s.offField;
  if(s.result?.scores||u.stopAt!=null)return;
- if(s.water)return assessRiver(s);
+ if(u.strikeAt&&s.water)return assessRiver(s);
  const cleared=s.ground?s.ground.takeoffCleared&&s.ground.lineupComplete:!departureOf(s);
- const {length,width}=airportOf(s).runway;
- const outside=-s.z>=length||Math.abs(s.x)>width/2;
- if(!u.strikeAt&&outside&&!established(s))return settleUral(s,false,'runway');
- const hit=!s.result&&cleared&&s.runwayId==='12'&&s.z<0&&encounter(s,h,previous,dt);
+ if(!u.strikeAt){
+  if(s.result)return;
+  const r=runwayOf(s);
+  const overrun=-s.z>=r.length;
+  const outside=overrun||s.z>0||Math.abs(s.x)>r.width/2;
+  if(outside&&!established(s)){
+   // Keep the physical outcome here. advanceFlight reports pre-strike failures as departures.
+   s.result={success:false,outcome:'runway',title:overrun?'冲出跑道':'滑出跑道'};
+   return;
+  }
+  if(s.runwayContact?.touchdown)return failDeparture(s,'未能安全离场');
+ }
+ const hit=!u.strikeAt&&cleared&&s.runwayId==='12'&&s.z<0&&encounter(s,h,previous,dt);
  if(hit){
   u.encounter=hit;
   s.aerodynamics={inducedDrag:.064,cleanDrag:.106,liftMax:[1.45,2.12,2.22,2.33,2.5]};
@@ -121,6 +149,7 @@ export function afterUral(s,checkpoint,previous,dt){
   stepEngines(s,168/KT,0);
   say(s,'bird');checkpoint(s,'双发鸟击');
  }
+ if(!u.strikeAt){updateRadio(s);return;}
  const finalStation=u.choice==='river'?5400:7100;
  if(u.stage==='strike'&&(-s.z>finalStation||s.time-u.strikeAt>18&&h<50)){
   u.stage='final';s.phase='final';say(s,'brace');checkpoint(s,'场外迫降');
@@ -145,7 +174,7 @@ export function afterUral(s,checkpoint,previous,dt){
   }else settleUral(s,true,'evacuated');
  }else if(s.result)settleUral(s,false,f?.outcome??s.result.reason??'runway');
  else if(s.runwayContact?.touchdown)settleUral(s,false,'runway');
- else if(-s.z>14000||Math.abs(s.x)>9000||s.time-(u.readyAt??0)>300)settleUral(s,false,'outside');
+ else if(-s.z>14000||Math.abs(s.x)>9000||s.time-u.strikeAt>300)settleUral(s,false,'outside');
 }
 
 // Only a fire keeps the simulation running at rest. Preserve the original

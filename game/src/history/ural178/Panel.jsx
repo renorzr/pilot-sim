@@ -55,12 +55,14 @@ export function UralResult({state:s,onRetry,onRestart,onClose}){
  return <section className="flight-card result-card level-result history-result" role="dialog">
   <button className="icon-button close-help" onClick={onClose}><X/></button>
   <p className="eyebrow">U6 178 · {r.alternate?t('假设结局'):t('史实情境')} · {s.mission.practice?t('练习'):s.ural178.mode.toUpperCase()}</p>
-  <h2>{r.outcome==='river-afloat'?t('莫斯科河迫降 · 233 人获救'):r.success?t('233 人撤离'):reason[r.outcome]??r.title} · {r.score}</h2>
+  <h2>{r.outcome==='river-afloat'?t('莫斯科河迫降 · 233 人获救'):r.success?t('233 人撤离'):reason[r.outcome]??t(r.title)} · {r.score}</h2>
+  {r.outcome==='departure'?<p>{r.detail===r.title?t('未能安全离场'):t(r.detail)}</p>:<>
   <FireStatus state={s}/>
   <p>{t('史实中全员生还，有人员受伤。分数仅评估本次模拟。')}</p>
   {s.water&&<p>{t('接水')} · {s.water.firstImpact.sinkMps.toFixed(1)} m/s · {Math.round(s.water.firstImpact.waterSpeed*KT)} kt · {t('损伤')} {Math.round(s.water.damage*100)}%</p>}
   {td&&<p>{s.offField.strip.toUpperCase()} · {td.part} · {td.normalSpeed.toFixed(1)} m/s · {Math.round(td.speed*KT)} kt</p>}
   <div className="history-score-breakdown">{[[t('乘员安全'),'safety',50],[t('场地选择'),'site',25],[t('接地表现'),'contact',25]].map(([name,key,max])=><div key={key}><span>{name}</span><b>{r.scores[key]} / {max}</b></div>)}</div>
+  </>}
   <div className="card-actions"><button className="primary-button" onClick={onRestart}>重试完整关卡</button><button className="text-button" onClick={onRetry}>{t('阶段重试')}</button></div>
  </section>;
 }

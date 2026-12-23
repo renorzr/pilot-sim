@@ -1,3 +1,4 @@
+import {groundPilot} from './ground-pilot.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -7,7 +8,7 @@ import {airportOf,AIRPORTS} from '../src/airports/registry.js';
 import {AIRPORT_MISSIONS,AIRLINE_ROUTES} from '../src/missions/catalog.js';
 import {prepareUral178Scene} from '../src/history/ural178/index.js';
 import {FlightRecording} from '../src/replay/flight-recording.js';
-import {commandUral,height,afterUral} from '../src/history/ural178/runtime.js';
+import {commandUral,height,afterUral,checkDeparturePavement} from '../src/history/ural178/runtime.js';
 import {bearingSurface,contactTelemetry} from '../src/sim/runway-contact.js';
 import {departureOf,airportIntro,skipAirportIntro,skipTaxi} from '../src/missions/ground.js';
 import {playerPush,playerTug} from '../src/traffic/service.js';
@@ -121,7 +122,7 @@ test('ordinary city route still starts overhead and can skip both ground legs',(
 test('airborne state alone cannot cause a strike without a runway departure',()=>{
  for(const fault of ['clearance','lineup','contact','runway','height','offset']){
   const s=create();skipUralDeparture(s);
-  s.time=320;s.ural178.readyAt=319;s.airborne=true;s.ground.takeoffCleared=true;
+  s.time=320;s.airborne=true;s.ground.takeoffCleared=true;
   s.runwayContact.flightEstablished=true;s.y+=4;
   if(fault==='clearance')s.ground.takeoffCleared=false;
   if(fault==='lineup')s.ground.lineupComplete=false;
@@ -132,4 +133,89 @@ test('airborne state alone cannot cause a strike without a runway departure',()=
   afterUral(s,()=>assert.fail(fault));
   assert.equal(birds(s),0);
  }
+});
+
+for(const push of [false,true])for(const taxi of [false,true]){
+ test(`Ural departure via push skip=${push}, taxi skip=${taxi} can stop beyond the lineup marker`,()=>{
+  const s=create();
+  until(s,()=>s.ground.stage==='leaving');
+  if(push)assert.ok(skipPushback(s));
+  assert.equal(!!s.ground.pushSkipped,push);
+  until(s,()=>s.ground.stage==='taxi');
+  assert.ok(s.ground.standReleased&&!s.ground.pushSkipped);
+  if(taxi)assert.ok(skipTaxi(s));
+  until(s,()=>s.ground.stage==='holding',groundPilot,100);
+  assert.equal(s.ground.skipped,taxi);
+  assert.ok(!s.ground.entryCleared&&!s.ground.takeoffCleared);
+  until(s,()=>s.ground.stage==='lineup',groundPilot);
+  assert.ok(s.ground.entryCleared&&!s.ground.lineupComplete);
+  until(s,()=>s.z<-310,groundPilot,120);
+  until(s,()=>s.z<-400,()=>{
+   setLever(s,s.airData.groundSpeed<4?.12:0);
+   return {};
+  });
+  assert.ok(!s.ground.takeoffCleared&&!birds(s));
+  setLever(s,0);
+  until(s,()=>s.ground.lineupComplete,()=>({brake:true}));
+  const lined=retry(s);
+  assert.ok(!lined.ground.takeoffCleared&&lined.z<-400);
+  until(lined,()=>lined.ground.takeoffCleared,()=>({brake:true}));
+  const ready=retry(lined);
+  assert.ok(ready.ground.entryCleared&&ready.ground.lineupComplete&&ready.ground.takeoffCleared);
+  assert.ok(ready.engines.every(e=>e.status==='running')&&ready.gearPosition===1&&ready.flapPosition===1);
+  assert.ok(ready.radio.history.some(l=>l.clip==='ural178-takeoff-0')&&!birds(ready));
+ });
+}
+
+test('a transient surface gap is not a departure failure, but sustained loss and unauthorized flight are',()=>{
+ const s=create();
+ skipUralDeparture(s);
+ const wheel=s.runwayContact.wheels[0],surface=wheel.surface;
+ wheel.surface=null;
+ checkDeparturePavement(s,.02);
+ wheel.surface=surface;
+ checkDeparturePavement(s,.02);
+ assert.ok(!s.result&&s.ground.pavementGap===0);
+ wheel.surface=null;
+ for(let i=0;i<5;i++)checkDeparturePavement(s,.02);
+ assert.equal(s.result.title,'滑出铺面');
+ const airborne=create();
+ skipUralDeparture(airborne);
+ airborne.airborne=true;
+ checkDeparturePavement(airborne,.02);
+ assert.equal(airborne.result.title,'未经许可起飞');
+ assert.equal(birds(airborne),0);
+});
+
+test('waiting after clearance does not start the forced landing clock or mask actual runway exits',()=>{
+ const s=create();
+ skipUralDeparture(s);
+ until(s,()=>s.ground.takeoffCleared);
+ s.time+=310;
+ advanceFlight(s,{brake:true},.02);
+ assert.ok(!s.result&&!s.airborne&&!birds(s));
+ const r=airportOf(s).runway;
+ for(const [x,z,title] of [[r.width/2+1,-410,'滑出跑道'],[0,-r.length-1,'冲出跑道']]){
+  const exit=retry(s);
+  Object.assign(exit,{x,z,y:exit.y+scenery.heightAt(x,z)-scenery.heightAt(exit.x,exit.z)});
+  advanceFlight(exit,{},.02);
+  assert.equal(exit.result?.outcome,'departure');
+  assert.equal(exit.result.title,title);
+  assert.ok(!exit.offField?.touchdown&&!birds(exit));
+ }
+});
+
+test('Ural preserves the ground controller failure instead of scoring a forced landing',()=>{
+ const s=create();
+ until(s,()=>s.ground.stage==='leaving');
+ assert.ok(skipPushback(s));
+ until(s,()=>s.ground.stage==='taxi');
+ assert.ok(skipTaxi(s));
+ until(s,()=>s.ground.stage==='holding');
+ // Put the nose inside the protected strip before entry clearance.
+ s.x=departureOf(s).hold.x-20;
+ until(s,()=>!!s.result,()=>({brake:true}),1);
+ assert.equal(s.result.outcome,'departure');
+ assert.equal(s.result.title,'未经许可进入跑道');
+ assert.ok(!s.ground.entryCleared&&!s.airborne&&!birds(s));
 });

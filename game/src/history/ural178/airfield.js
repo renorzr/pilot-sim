@@ -1,8 +1,9 @@
 import * as T from 'three';
 import {taxiSurfaceGeometry} from '../../airports/taxi-surface-geometry.js';
-import {runwayTaxiMarkings,runwayPaintPaths,TAXI_PAINT} from '../../airports/runway-taxi-markings.js';
+import {runwayTaxiMarkings,runwayPaintPaths} from '../../airports/runway-taxi-markings.js';
 import {runwayStripes,runwayEdgeLights,runwayEndLights} from '../../airports/runway-furniture.js';
 import {GROUND_LAYERS as G,surfaceDepth} from '../../airports/ground-layers.js';
+import {recordedDepartures} from '../../missions/ground.js';
 
 const paths=lines=>lines.map(([x,s,u,v,width])=>({points:[{x,z:-s},{x:u,z:-v}],width}));
 export function airfield(scene,airport,asphalt){
@@ -68,10 +69,15 @@ export function airfield(scene,airport,asphalt){
    }
   }
  }
- const exits=data.exits.map(s=>({points:[{x:0,z:-s},{x:230,z:-s}]}));
- const leads=runwayPaintPaths(runwayTaxiMarkings(airport,null,{exits}),[]);
+ const route=recordedDepartures[airport.id];
+ const departure=route?.runwayId===airport.runway.id?route:null;
+ const exits=data.exits.filter(s=>-s!==departure?.hold.z)
+  .map(s=>({points:[{x:0,z:-s},{x:230,z:-s}]}));
+ const leads=runwayPaintPaths(runwayTaxiMarkings(airport,departure,{exits}),[]);
+ // Both kinds start at the shoulder cut. Extend each stroke from the
+ // apron so the straight and the turn share the exact clipped vertex.
+ for(const {points} of leads)points.unshift({x:230,z:points[0].z});
  for(const s of data.exits){
-  yellow.push([44,s,230,s,TAXI_PAINT.width]);
   for(const x of [88,89])yellow.push([x,s-13,x,s+13,.38]);
  }
  yellow.push([230,220,230,3330,.35],[230,210,690,210,.35],[270,-140,270,360,.35]);

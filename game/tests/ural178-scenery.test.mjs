@@ -16,6 +16,8 @@ import {departureOf} from '../src/missions/ground.js';
 import {ARRIVAL_TAXI} from '../src/missions/taxi-in.js';
 import {surfaceHeight,terrainHeight,waterAt,sweptContact} from '../src/terrain/heightfield.js';
 import {runwaySurfaceAt} from '../src/terrain/runway-surface.js';
+import {TAXI_AXIS_OFFSET} from '../src/airports/runway-taxi-markings.js';
+import {GROUND_LAYERS} from '../src/airports/ground-layers.js';
 import {cityRay,sweptCityContact} from '../src/terrain/city-obstacles.js';
 
 const id=ural178Scene.airportId;
@@ -175,6 +177,33 @@ for(const edition of [1,2,3,4])test('chart, mesh, field and contacts v'+edition,
   assert.equal(cityRay({x:650,y:20,z:640},{x:650,y:1,z:640},id)?.obstacle.id,'bridge-deck');
   assert.equal(cityRay({x:650,y:5,z:654},{x:650,y:0,z:654},id)?.obstacle.kind,'pier');
   assert.ok(scene.getObjectByName('airfield lights').count>500);
+  const paint=scene.getObjectByName('apron guidance'),departure=departureOf(frame);
+  assert.equal(departure.airportId,id);
+  assert.equal(departure.runwayId,a.runway.id);
+  const painted=(x,s)=>close(ray(paint,x,s),scenery.heightAt(x,-s)+GROUND_LAYERS.paint);
+  const bare=(x,s)=>assert.equal(ray(paint,x,s),undefined,`unexpected yellow at ${x}, ${s}`);
+  // Follow the actual entry from the hold across the shoulder cut and
+  // through the bend. The final run parallels the white centreline.
+  const axis=TAXI_AXIS_OFFSET;
+  for(const x of [229,departure.hold.x,44.01,44,43.99,36])painted(x,220);
+  for(const {x,z} of departure.entryPoints.slice(1,-1))painted(Math.max(axis,x),-z);
+  for(const s of [260,290,330,-departure.lineup.z-.01]){
+   painted(axis,s);
+   bare(0,s);
+   bare(axis-.2,s);
+   bare(axis+.2,s);
+  }
+  bare(axis,160);
+  bare(19,220);
+  for(const s of [220,1320,2280,3330,4390]){
+   for(const x of [88,89])for(const offset of [-12,12])painted(x,s+offset);
+   if(s===220)continue;
+   painted(axis,s-60);
+   painted(6.175,s-4.5);
+   painted(44,s);
+   painted(115,s);
+   bare(axis,s+60);
+  }
  }
  const tower=data.buildings.find(([id])=>id==='tower');
  const over={...pose,x:tower[1],z:-tower[2],y:50};

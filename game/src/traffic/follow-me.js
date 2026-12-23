@@ -1,3 +1,4 @@
+import {pushTractor} from './service.js';
 import {aircraftContacts} from '../aircraft/contact-anchors.js';
 import inventory from '../airports/data/airport-operations.json' with {type:'json'};
 import {footprintEntry} from '../airports/dense-city-data.js';
@@ -181,16 +182,16 @@ function progress(s,{line}){
 function pickup(s,track,leg,gap,stagingClear){
  if(track.pickup!==undefined)return track.pickup;
  const route=departureOf(s),nose=aircraftContacts(s).nose[0].z,wide=nose< -18;
- const profile=pushProfile(route,wide),sweep=[];
+ const profile=pushProfile(route,wide),sweep=[],spec=pushTractor(s);
  const envelope=Math.max(...aircraftDefinition(s).geometry.silhouette.map(([x,,z])=>Math.hypot(x,z)))+5;
  for(let time=0;time<profile.end+.25;time+=.25){
   const plane=pushPose(route,time,wide);
-  const tug=towVehicle(plane,nose,profile.gap(time),time,false,'',route,time);
-  sweep.push({plane,tug:offset(tug,0,2)});
+  const tug=towVehicle(plane,nose,profile.gap(time),time,false,'',route,time,spec);
+  sweep.push({plane,tug:offset(tug,0,(spec.length-spec.bar)/2)});
  }
  for(let d=gap;d<leg.turn;d+=4){
   const p=centre(track,d);
-  if(sweep.every(q=>distance(q.plane,p)>envelope&&distance(q.tug,p)>8)&&stagingClear(p))
+  if(sweep.every(q=>distance(q.plane,p)>envelope&&distance(q.tug,p)>5+Math.hypot(spec.length+spec.bar,spec.width)/2)&&stagingClear(p))
    return track.pickup=d;
  }
  return track.pickup=null;

@@ -1,3 +1,4 @@
+import {tractors,apronGear} from '../src/traffic/tractors.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {isDeepStrictEqual} from 'node:util';
@@ -59,9 +60,9 @@ for(const a of AIRPORTS){
       assert(lateral> -link.half-4,s.id+' road standby');
      }
     }
-    for(const [span,length] of Object.values(dimensions)){
+    for(const [type,[span,length]] of Object.entries(dimensions)){
      if(span>s.maxSpan)continue;
-     for(const [x,z] of [[0,-13],[-3,2.3],[3,2.3]]){
+     for(const [x,z] of [[0,apronGear[type].z*38/length],[-3,2.3],[3,2.3]]){
       const q=offset(p,x*span/36,z*length/38);
       assert(paved(q.x,q.z)||(a.id==='hongkong'&&s.bridge&&q.x< -385&&q.x> -1175&&
        (q.z> -2210&&q.z< -2050||q.z> -2470&&q.z< -2340)),s.id+' gear '+i);
@@ -123,14 +124,14 @@ for(const a of AIRPORTS){
    if(tug){
     assert(tug.lights);
     // The dispatched aircraft disc must contain the tug even when detached.
-    for(const x of [-1.2,1.2])for(const z of [0,tug.length]){
+    for(const x of [-tug.width/2,tug.width/2])for(const z of [0,tug.length]){
      const corner=offset(tug,x,z);
      assert(Math.hypot(corner.x-plane.x,corner.z-plane.z)<(stand.span>36?36:24));
     }
-    const hitch=offset(plane,0,-13*stand.length/38);
-    if(b.action==='pushback')assert(Math.hypot(tug.x-hitch.x,tug.z-hitch.z)<1e-7);
+    const spec=tractors[tug.tractor],hitch=offset(plane,0,apronGear[stand.type].z),axle=offset(tug,0,-spec.pin);
+    if(b.action==='pushback')assert(Math.hypot(axle.x-hitch.x,axle.z-hitch.z)<1e-7);
     if(previousTow){
-     const from=offset(previousTow,0,3.24),to=offset(tug,0,3.24);
+     const from=offset(previousTow,0,spec.rear),to=offset(tug,0,spec.rear);
      const mid=(previousTow.yaw+tug.yaw)/2;
      assert(Math.abs((to.x-from.x)*Math.cos(mid)+(to.z-from.z)*Math.sin(mid))<.002);
     }
@@ -212,7 +213,7 @@ test('JFK 31R protects every candidate until committed and then follows the new 
  assert.equal(playerRoutes(s)[0][0],g.points[0]);
 });
 
-import {playerPush,playerService,responseFleet,serviceFleet} from '../src/traffic/service.js';
+import {pushTractor,playerTug,playerPush,playerService,responseFleet,serviceFleet} from '../src/traffic/service.js';
 import {vehicleLengths} from '../src/airports/airport-operations.js';
 import {skipAirportIntro} from '../src/missions/ground.js';
 
@@ -296,7 +297,12 @@ for(const a of AIRPORTS){
    while(s.ground.stage==='gate'&&s.time<60){
     const jobs=playerService(s,true);
     if(s.time>=7.5){
-     assert(jobs.every((v,i)=>v.state==='standby'&&Math.hypot(v.x-first[i].x,v.z-first[i].z)>=1.99));
+     assert(jobs.every((v,i)=>{
+      const lane=networks[a.id].players[s.ground.stand][i];
+      const margin=tractors[s.ground.tractor].width/2+.18;
+      const travel=Math.hypot(v.x-first[i].x,v.z-first[i].z);
+      return v.state==='standby'&&travel>0&&travel>=lane.home-Math.max(margin,lane.dock)-1e-6;
+     }));
      cleared=true;
     }
     advanceFlight(s,{},.02);
@@ -328,3 +334,54 @@ for(const a of AIRPORTS){
   }
  });
 }
+
+test('working vans leave the tractor approach open across the fleet',()=>{
+ for(const a of AIRPORTS)for(const {model} of AIRLINE_AIRCRAFT){
+  if(!airportSupportsAircraft(a.id,model))continue;
+  const s={airportId:a.id,aircraft:{model}},d=departureOf(s);
+  if(!d)continue;
+  Object.assign(s,d.stand,{time:0,ground:{stage:'gate',stand:d.stand.ref,since:0}});
+  const spec=pushTractor(s);
+  s.ground.tractor=spec.id;
+  for(let i=0;i<=80;i++){
+   s.time=i/10;
+   const tug=playerTug(s,false);
+   for(const job of playerService(s,false)){
+    const dx=job.x-tug.x,dz=job.z-tug.z;
+    const across=Math.abs(dx*Math.cos(tug.yaw)+dz*Math.sin(tug.yaw));
+    const along=dz*Math.cos(tug.yaw)-dx*Math.sin(tug.yaw);
+    assert(across>spec.width/2+.05||along< -spec.bar-1.3||along>spec.length+1.3,
+     [a.id,model,s.time,job.id,across,along].join(' '));
+   }
+  }
+ }
+});
+
+import {FlightRecording} from '../src/replay/flight-recording.js';
+test('dispatch checkpoint and recorded samples preserve both apron nose anchors',()=>{
+ const seen=new Set();
+ for(let seed=0;seed<30&&seen.size<2;seed++){
+  const airportId='daxing',stand=operationsPlan(airportOf(airportId),seed).stands.find(s=>s.outbound);
+  if(seen.has(stand.type))continue;
+  const s=createFlight('takeoff',{airportId,operationsSeed:seed});
+  const stages=new Set();
+  for(let i=0;i<5000&&stages.size<3;i++){
+   step(s);
+   const b=s.traffic.blocks[stand.id];
+   if(!['dock','pushback','disconnect'].includes(b.action)||stages.has(b.action))continue;
+   if(b.action==='pushback'?b.distance<12:b.hold!==10)continue;
+   const {tug}=standTraffic(stand,s,false);
+   saveCheckpoint(s,'apron');
+   const rec=new FlightRecording();rec.observe(s);
+   for(const state of [rec.sample(0,s.time),restoreCheckpoint(s)]){
+    const q=standTraffic(stand,state,false).tug;
+    assert.equal(q.tractor,tug.tractor);
+    for(const key of ['x','z','yaw','lift','clamp','steer'])assert.equal(q[key],tug[key]);
+   }
+   stages.add(b.action);
+  }
+  assert.equal(stages.size,3);
+  seen.add(stand.type);
+ }
+ assert(seen.has('a320')&&seen.has('b738'));
+});

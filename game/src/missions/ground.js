@@ -1,6 +1,7 @@
+import {gearMotion} from '../traffic/tractors.js';
 import {pushPose} from '../traffic/routes.js';
 import {aircraftContacts} from '../aircraft/contact-anchors.js';
-import {crewClear,playerPush} from '../traffic/service.js';
+import {crewClear,playerPush,pushTractor,playerTug} from '../traffic/service.js';
 export const recordedDepartures={};
 import {contactTelemetry,initializeRunwayContact} from '../sim/runway-contact.js';
 import runwayGround from '../airports/data/runway-ground.json' with {type:'json'};
@@ -50,7 +51,7 @@ export function initializeDeparture(s){
  Object.assign(s,{x:departure.stand.x,z:departure.stand.z,y:runwayOf(s).ground,yaw:departure.stand.yaw,pitch:0,roll:0,flaps:1,flapPosition:0,gear:true,gearPosition:1,autoThrust:false,autoPilot:false});
  if(s.systems.power){s.systems.power.source='EXT';s.propulsion.availableThrustN=0;}
  stop(s);s.engines.forEach(e=>{e.status='off';if(s.systems.power){e.start='off';e.maxThrustN=0;}e.spool=e.command=e.thrustN=e.n1=0;});
- s.ground={stage:'gate',since:0,stand:departure.stand.ref,introSkipped:false,routeIndex:1,entryIndex:1,distance:0,manualEntryDistance:0,heldShort:false,entryCleared:false,lineupComplete:false,takeoffCleared:false,skipped:false,skippedSeconds:0,offRouteSeconds:0,overspeedSeconds:0,incursionSeconds:0,lastReminder:-100,lastHoldReminder:-100,alignedSeconds:0,steering:0};
+ s.ground={tractor:pushTractor(s).id,stage:'gate',since:0,stand:departure.stand.ref,introSkipped:false,routeIndex:1,entryIndex:1,distance:0,manualEntryDistance:0,heldShort:false,entryCleared:false,lineupComplete:false,takeoffCleared:false,skipped:false,skippedSeconds:0,offRouteSeconds:0,overspeedSeconds:0,incursionSeconds:0,lastReminder:-100,lastHoldReminder:-100,alignedSeconds:0,steering:0};
  s.phase='gate';s.checkpointLabel=`${departure.stand.ref} 机位 · 自动离位准备`;queueRadio(s,'preparation');
 }
 export function skipAirportIntro(s){if(s.airline?.phase==='arrival-preview'){s.airline.introSkipped=true;centerControls(s);return true;}if(s.ground?.stage!=='gate')return false;s.ground.introSkipped=true;centerControls(s);return true;}
@@ -69,6 +70,7 @@ function positionAt(s,p){
 function placePush(s,elapsed){
  const old=s.ural178?airportOf(s).scenery.heightAt(s.x,s.z):0;
  Object.assign(s,pushPose(departureOf(s),elapsed,aircraftContacts(s).nose[0].z< -18));
+ s.ground.coupling=gearMotion(playerTug(s,false));
  if(s.ural178){
   s.y+=airportOf(s).scenery.heightAt(s.x,s.z)-old;
   Object.assign(s.runwayContact,contactTelemetry(s));
@@ -80,6 +82,7 @@ export function positionForTakeoff(s){
  clearRadioEvents(s,'preparation');
  Object.assign(g,{standReleased:true,skipped:true,heldShort:true,entryCleared:true,lineupComplete:true,
   routeIndex:taxiPoints(s).length-1,entryIndex:entryPoints(s).length-1});
+ delete g.coupling;
  positionAt(s,departureOf(s).lineup);
  s.flapPosition=s.flaps=1;
  for(const e of s.engines)e.status='running';
@@ -101,6 +104,7 @@ export function skipPushback(s){
 function finishPushback(s,checkpoint){
  const g=s.ground;
  if(g?.stage!=='leaving'||g.arrival||s.airborne||s.result)return false;
+ delete g.coupling;
  positionAt(s,departureOf(s).handoff);
  delete g.pushSkipped;
  g.standReleased=true;
@@ -115,6 +119,7 @@ export function beforeGroundPhysics(s,dt,{checkpoint}){
  if(g.stage==='gate'){
   stop(s);stepConfiguration(s,dt,{flapTarget:1});
   if(lineDone(s,'preparation','tower'))s.engines.forEach(e=>{if(e.status==='off'){e.status='running';if(s.systems.power)e.start='running';}});
+  g.coupling=gearMotion(playerTug(s,false));
   if(eventDone(s,'preparation')&&elapsed>=8&&crewClear(s))transition(s,'leaving');
   return true;
  }

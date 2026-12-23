@@ -41,7 +41,7 @@ export function aircraftDeparture(base,source){return cached(departures,base,sou
  // Remove a near-duplicate surveyed vertex before the final stop so the
  // shared route cleaner retains the actual widebody holding anchor.
  if(taxiPoints.length>2&&Math.hypot(taxiPoints.at(-2).x-hold.x,taxiPoints.at(-2).z-hold.z)<=2)taxiPoints.splice(-2,1);
- return{...base,stand,hold,taxiPoints,entryPoints};
+ return{...base,stand,hold,taxiPoints,entryPoints,noseReach:-aircraftDefinition(source).geometry.contacts.nose[0].z};
 });}
 export function aircraftArrival(base,source){return cached(arrivals,base,source,extra=>{
  // On the 2010 N24 lead the Code E right wing overlaps the east hall.

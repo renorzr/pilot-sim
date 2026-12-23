@@ -1,4 +1,5 @@
-import {atTowEntry,beginDock,stepTow} from '../traffic/arrival-tow.js';
+import {gearMotion} from '../traffic/tractors.js';
+import {atTowEntry,beginDock,stepTow,arrivalTug} from '../traffic/arrival-tow.js';
 import {refreshAirData} from '../sim/aerodynamics.js';
 import {arrivalGeometry} from './arrival-geometry.js';
 import {aircraftContacts} from '../aircraft/contact-anchors.js';
@@ -77,6 +78,7 @@ function park(s){
  if(s.result||['parking','parked'].includes(g.stage)||distance(s,g.stop)>.01||
     Math.abs(wrap(s.yaw-g.stop.yaw))>.001||Math.hypot(s.velocity.x,s.velocity.z)>.001)return false;
  delete g.tow;
+ delete g.coupling;
  g.routeIndex=g.points.length-1;
  g.steering=s.yawRate=0;
  delete s.traffic?.guide;
@@ -119,6 +121,7 @@ export function beforeTaxiInPhysics(s,dt){
     s.phase=g.stage='tow-dock';g.since=s.time;
    }
   }else if(stepTow(s,dt))park(s);
+  if(g.tow)g.coupling=gearMotion(arrivalTug(s,false));
   return true;
  }
  if(g.stage!=='parking')return false;

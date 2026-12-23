@@ -113,6 +113,26 @@ export class FlightRecording{
   // Forced event samples replace an identical timestamp instead of duplicating it.
   if(!same&&!row)seg.chunks.push({precise:new Float64Array(CHUNK*precise.length),values:new Float32Array(CHUNK*paths.length)});
   const chunk=seg.chunks.at(-1),source={...s,recordedInput:s.historical?s.recordedInput:input||s.recordedInput};
+  // Optional apron channel. Keep job endpoints and clocks, never the
+  // sampled track or the full checkpoint. AI grants change at 10 Hz.
+  const ground=s.ground;
+  if(ground&&!s.airborne&&(ground.tractor||ground.tow||ground.arrival)){
+   const {since,stand,standReleased,arrival,tractor,tow,coupling,skipped}=ground;
+   chunk.apron??=[];
+   const t=s.traffic;
+   let traffic;
+   if(t&&!s.airborne&&!ground.takeoffCleared){
+    const last=chunk.apron[row-1]?.traffic;
+    traffic=last?.ticks===t.ticks?last:{airport:t.airport,ticks:t.ticks,delays:{...t.delays},blocks:{}};
+    if(traffic!==last)for(const [id,b] of Object.entries(t.blocks)){
+     if(!b.owner&&!b.queued)continue;
+     const {owner,action,distance,route,trip,hold,queued,tractor,wait}=b;
+     traffic.blocks[id]={owner,action,distance,route,trip,hold,queued,tractor,wait};
+    }
+   }
+   chunk.apron[row]={since,stand,standReleased,arrival,tractor,skipped,traffic,
+    tow:tow&&{...tow},coupling:coupling&&{...coupling}};
+  }
   // Keep this channel optional so older recordings retain their exact stride.
   if(s.taca110){
    seg.tacaVersion=1;
@@ -260,6 +280,17 @@ export class FlightRecording{
    else v=mix(v,value(b,i),hold||step&&(k.startsWith('engines.')||seg.trail&&k==='thrust')?0:u,anglePaths.has(k),k==='weather.wind.directionDeg');
    if(v!==null&&(typeof v!=='number'||Number.isFinite(v)))put(s,parts[i],v);
   });
+  const apron=i=>seg.chunks[Math.floor(i/CHUNK)].apron?.[i%CHUNK];
+  if(apron(a)){
+   const {traffic,...ground}=apron(a),next=apron(b);
+   Object.assign(s.ground,structuredClone(ground));
+   if(traffic)s.traffic=structuredClone(traffic);
+   if(next?.since===ground.since){
+    if(ground.tow&&next.tow)s.ground.tow.left=mix(ground.tow.left,next.tow.left,u);
+    if(ground.coupling&&next.coupling)for(const key of ['lift','angle','spin'])
+     s.ground.coupling[key]=mix(ground.coupling[key],next.coupling[key],u);
+   }
+  }
   if(seg.base.historical||seg.base.qf32||seg.base.sichuan){for(let i=0;i<historyPaths.length;i++){const channel=index=>seg.chunks[Math.floor(index/CHUNK)].history?.[index%CHUNK*historyPaths.length+i];let v=channel(a);v=i>=historyNumeric.length?this.dictionary[v]??null:mix(v,channel(b),u,false);if(v!==null&&historyBooleans.has(historyPaths[i]))v=v==='true';if(v!==null&&v!==undefined&&(typeof v!=='number'||Number.isFinite(v)))put(s,historyParts[i],v);}}
   if(seg.cx780ChannelVersion===1&&seg.chunks[Math.floor(a/CHUNK)].cx780){
    const stride=cx780Parts.length;

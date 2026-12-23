@@ -1,10 +1,11 @@
+import {tractors,TMX,apronGear} from '../traffic/tractors.js';
 import * as THREE from 'three';
 import {terrainHeight} from '../terrain/heightfield.js';
 import {operationsPlan,liveries,vehicleLengths} from './airport-operations.js';
 import {playerService,playerTug,responseFleet} from '../traffic/service.js';
 import {guiding} from '../traffic/follow-me.js';
 import {standTraffic} from '../traffic/dispatch.js';
-import {airliner,airbridge,tugWheel,serviceVehicle,followPanel,registration,footprint,cabinWindows,equipmentBay} from './operations-models.js';
+import {airliner,airbridge,apronNose,tractorBody,tugWheel,serviceVehicle,followPanel,registration,footprint,cabinWindows,equipmentBay} from './operations-models.js';
 
 // Complementary screen-door masks keep the depth buffer opaque. During
 // a transition exactly one of the two templates owns each shared pixel.
@@ -44,7 +45,7 @@ export function createAirportOperations(root,airport){
   if(!batches.has(name)){
    // Five berths plus a crossing, two response units and a player crew.
    const fleet=plan.eligible*6+6;
-   const capacity=name==='lights'?fleet*6:name==='tug-wheel'?fleet*2:name==='equipment'?fleet:plan.eligible*2+5;
+   const capacity=name==='lights'?fleet*6:name.startsWith('tug-wheel')?fleet*4:name.startsWith('tow-')?fleet*3:name==='equipment'?fleet:plan.eligible*2+5;
    const mesh=new THREE.InstancedMesh(geometry(),material,capacity);
    if(material===lamp||material===fleetMaterial){
     const attr=new THREE.InstancedBufferAttribute(new Float32Array(capacity),1);
@@ -94,12 +95,12 @@ export function createAirportOperations(root,airport){
    }
   }
  }
- const base=new THREE.Matrix4();
+ const base=new THREE.Matrix4(),spin=new THREE.Matrix4();
  let vehicles=0,playerVehicles=0,playerTow=null;
  const heights={bus:3.3,baggage:1.72,tug:1.72,patrol:1.85,belt:3.6,stairs:3.6,fire:3.15};
  function drawVehicle(camera,v,night,player=false){
-  sphere.center.set(v.x,terrainHeight(v.x,v.z,airport.id)+.07,v.z);
-  sphere.radius=v.length+2;
+  sphere.center.set(v.x,v.deck??(terrainHeight(v.x,v.z,airport.id)+(v.kind==='tug'?0:.07)),v.z);
+  sphere.radius=v.length+(v.bar||2);
   const distance=camera.position.distanceTo(sphere.center);
   if(distance>2650||!frustum.intersectsSphere(sphere))return;
   const {d,mid,far,visible}=vehicleLod(distance,distances.get(v.id));
@@ -109,19 +110,47 @@ export function createAirportOperations(root,airport){
   if(player)playerVehicles++;
   base.makeRotationY(-v.yaw).setPosition(sphere.center);
   const s={base};
+  const spec=v.kind==='tug'?(tractors[v.tractor]??TMX):null;
   function body(suffix,mask){
-   const steering=!suffix&&v.kind==='tug';
-   const mesh=batch(v.kind+suffix,()=>serviceVehicle(v.kind,v.length,!suffix,suffix==='-far',steering),fleetMaterial);
+   const name=spec&&spec!==TMX?spec.id:v.kind;
+   const mesh=batch(name+suffix,()=>spec?tractorBody(spec,!suffix):serviceVehicle(v.kind,v.length,!suffix,suffix==='-far'),fleetMaterial);
    put(mesh,base,undefined,mask*(v.coverage??1));
-   if(steering)for(const x of [-1,1]){
-    const tangent=Math.tan(v.steer??0),baseLength=v.length*.62;
-    const angle=Math.atan2(baseLength*tangent,baseLength-x*tangent);
-    put(batch('tug-wheel',tugWheel,fleetMaterial),place(s,x,0,v.length*.19,-angle),undefined,mask);
-   }
   }
-  if(v.bar&&mid<1){
-   const bar=batch('tow-bar',()=>new THREE.BoxGeometry(1,1,1),lamp);
-   put(bar,place(s,0,.56,-v.bar/2,0,.18,.16,v.bar),0xffb120,v.coverage*(1-mid));
+  if(spec){
+   const {front,rear,track,wheelbase,radius,opening,pin}=spec;
+   const mask=visible*(v.coverage??1);
+   for(const side of [-1,1])for(const axle of [front,rear]){
+    const x=side*track/2,tangent=Math.tan(v.steer??0);
+    const angle=axle===rear?0:Math.atan2(wheelbase*tangent,wheelbase-x*tangent);
+    const m=place(s,x,0,axle,-angle);
+    if(v.travel)m.multiply(spin.makeTranslation(0,radius,0)).multiply(spin.makeRotationX(v.travel/radius)).multiply(spin.makeTranslation(0,-radius,0));
+    put(batch('tug-wheel-'+spec.id,()=>tugWheel(spec),fleetMaterial),m,undefined,mask);
+   }
+   if(v.bar){
+    const h=2*v.r+.12;
+    const joint={base:base.clone().multiply(spin.makeRotationY(-(v.hinge??0)))};
+    const bar=batch('tow-bar',()=>new THREE.BoxGeometry(),lamp);
+    put(bar,place(joint,0,h,-pin/2,0,.125,.11,pin),0xffb120,mask);
+    // Clevis cheeks bridge the rake of the steering strut above the tyre.
+    // The split socket closes around the eye only after the approach.
+    for(const side of [-1,1]){
+     put(bar,place(joint,side*(.12+.06*(1-v.clamp)),h,-pin-.035,0,.04,.13,.36),0x66737f,mask);
+    }
+    for(const z of [-pin,0])put(batch('tow-joint',()=>new THREE.CylinderGeometry(.095,.095,.2,12),lamp),
+     place(joint,0,h,z),0x87949b,mask);
+   }else if(opening){
+    // Opposed rollers tangent to the tyre. Split rear gate retracts into
+    // the arms before the vehicle moves away. Both supports rise together.
+    const roller=batch('tow-roller',()=>new THREE.CylinderGeometry(.09,.09,1,16).rotateZ(Math.PI/2),lamp);
+    const d=Math.sqrt((v.r+.09)**2-(v.r-.13)**2),y=.13+v.lift;
+    put(roller,place(s,0,y,-pin+d,0,opening+.16),0xe8a123,mask);
+    for(const side of [-1,1]){
+     const span=.08+opening/2*v.clamp;
+     put(roller,place(s,side*(opening/2+.08-span/2),y,-pin-d,0,span),0xe8a123,mask);
+     put(batch('tow-lift',()=>new THREE.BoxGeometry(),lamp),
+      place(s,side*(opening/2+.085),y+.06,-pin,0,.16,.24,2*d+.23),0x586670,mask);
+    }
+   }
   }
   if(mid<1)body('',1-mid);
   if(mid>0&&far<1)body('-mid',mid<1?-mid:1-far);
@@ -139,12 +168,12 @@ export function createAirportOperations(root,airport){
    put(bulbs,place(s,cross,y,along,0,r*1.3,r,r),rgb,mask*(v.coverage??1));
   }
   if(v.lights&&far<1)for(const side of [-1,1]){
-   light(-.06,.83,side*.81,0xfff9d0,1,1-far);
-   light(v.length,.73,side*.81,v.state==='reverse'?0xffffff:0xff2412,1,1-far);
+   light(-.06,.83,side*(spec?spec.width/2-.27:.81),0xfff9d0,1,1-far);
+   light(v.length,.73,side*(spec?spec.width/2-.27:.81),v.state==='reverse'?0xffffff:0xff2412,1,1-far);
   }
   if(v.kind!=='follow'&&(v.beacon||night)){
    const rgb=v.kind==='fire'?0xff2812:v.kind==='patrol'?0x249cff:0xffa000;
-   light(.86,heights[v.kind]??2.68,0,v.beacon?rgb:0x89430b,v.beacon&&night?1.65:1);
+   light(spec?(spec.bar?1.45:spec.lift>.2?4.5:3.87):.86,spec?spec.height+.12:heights[v.kind]??2.68,0,v.beacon?rgb:0x89430b,v.beacon&&night?1.65:1);
   }
   if(v.work&&night&&far<1)light(-.08,1.34,0,0xffcf68,1,1-far);
  }
@@ -169,13 +198,13 @@ export function createAirportOperations(root,airport){
   }
   for(const s of plan.stands){
    const {plane,jobs,road,tug,queued,vacant}=standTraffic(s,state,night);
-   if(tug)drawVehicle(camera,tug,night);
+   if(tug)drawVehicle(camera,{...tug,deck:terrainHeight(plane.x,plane.z,airport.id)+.07},night);
    if(queued)drawAircraft(s,queued);
    if(road)drawVehicle(camera,road,night);
    if(jobs)for(const job of jobs)drawVehicle(camera,job,night);
-   if(!vacant)drawAircraft(s,plane,jobs);
+   if(!vacant)drawAircraft(s,plane,jobs,tug);
   }
-  function drawAircraft(s,plane,jobs){
+  function drawAircraft(s,plane,jobs,tug){
    let body=s.airframe;
    const p=plane??s;
    const y=plane?terrainHeight(p.x,p.z,airport.id)+.07:s.y;
@@ -185,6 +214,12 @@ export function createAirportOperations(root,airport){
    if(d>6200**2||!frustum.intersectsSphere(sphere))return;
    if(plane)body=local.makeRotationY(-p.yaw).scale(scale.set(s.span/36,s.span>36?1.45:1,s.length/38)).setPosition(p.x,y,p.z);
    const near=d<850**2,detail=d<360**2;
+   if(near){
+    const gear=apronGear[s.type];
+    base.makeRotationY(-p.yaw).setPosition(p.x,y+(tug?.lift??0),p.z);
+    const nose=base.multiply(spin.makeTranslation(0,0,gear.z));
+    put(batch('nose-'+s.type,()=>apronNose(gear,s.span>36)),nose);
+   }
    put(batch(near&&!detail?'body-mid':'body'+near,()=>airliner(near,false,detail)),body);
    put(batch('paint'+near,()=>airliner(near,true)),body,liveries[s.carrier]);
    if(detail)put(batch(s.carrier,()=>registration(s.carrier)),body);

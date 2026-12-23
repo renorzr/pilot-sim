@@ -1,3 +1,4 @@
+import {tractors,apronGear} from '../src/traffic/tractors.js';
 import {footprintEntry} from '../src/airports/dense-city-data.js';
 import {cityRay} from '../src/terrain/city-obstacles.js';
 import {terrainHeight} from '../src/terrain/heightfield.js';
@@ -123,7 +124,7 @@ for(const a of AIRPORTS){
    assert(track.length>100);
    for(let i=0;i<=Math.ceil(track.length);i++){
     const p=taxiPose(track,Math.min(i,track.length),track===st.inbound);
-    for(const length of [37.6,39.5])check(p,[{x:0,z:-13*length/38},{x:-3,z:2.3*length/38},{x:3,z:2.3*length/38}],paved,'AI '+i);
+    for(const [length,type] of [[37.6,'a320'],[39.5,'b738']])check(p,[{x:0,z:apronGear[type].z},{x:-3,z:2.3*length/38},{x:3,z:2.3*length/38}],paved,'AI '+i);
     for(const ring of runways)assert(outsideStrip(p,ring,107),a.id+' runway buffer '+i);
    }
   }
@@ -155,10 +156,10 @@ function towClearance(airport,stand){
   const end=offset(tug,0,tug.length);
   for(const b of buildings){
    if(tug.x<b.left||tug.x>b.right||tug.z<b.top||tug.z>b.bottom)continue;
-   assert.equal(footprintEntry(tug,end,b.rings,0,1,1.2),null,label+' building '+b.id);
+   assert.equal(footprintEntry(tug,end,b.rings,0,1,tug.width/2),null,label+' building '+b.id);
   }
   const y=terrainHeight(tug.x,tug.z,airport.id)+1;
-  const hit=cityRay({...tug,y},{...end,y},airport.id,{horizontal:1.2,vertical:1});
+  const hit=cityRay({...tug,y},{...end,y},airport.id,{horizontal:tug.width/2,vertical:1});
   assert(!hit,label+' structure '+hit?.obstacle.id);
  };
 }
@@ -187,12 +188,13 @@ for(const a of AIRPORTS)test(a.id+' tug, wings and queue clear neighbouring stan
     const time=i/10;
     const tug=playerTug({...s,...d.stand,ground:{...ground,stage:'gate'},time},true);
     const hitch=offset(d.stand,0,nose);
-    const next=Math.hypot(tug.x-hitch.x,tug.z-hitch.z);
+    const pin=offset({...tug,yaw:tug.yaw+tug.hinge},0,-tractors[tug.tractor].pin);
+    const next=Math.hypot(pin.x-hitch.x,pin.z-hitch.z);
     assert(next<=gap+1e-7&&(!i||gap-next<.4));
     if(!i)assert(next>8&&tug.state==='standby');
     gap=next;
     checkTow(tug,airportId+' approach '+model);
-    assert(clear(offset(tug,0,2),3,nearby));
+    assert(clear(offset(tug,0,tug.length/2),Math.hypot(tug.length,tug.width)/2,nearby));
    }
    assert(gap<1e-7);
    const count=Math.ceil(end*50);
@@ -203,7 +205,8 @@ for(const a of AIRPORTS)test(a.id+' tug, wings and queue clear neighbouring stan
     const label=airportId+' '+model+' '+i;
     checkTow(tug,label);
     const hitch=offset(p,0,nose);
-    const gap=Math.hypot(tug.x-hitch.x,tug.z-hitch.z);
+    const spec=tractors[tug.tractor],pin=offset({...tug,yaw:tug.yaw+tug.hinge},0,-spec.pin);
+    const gap=Math.hypot(pin.x-hitch.x,pin.z-hitch.z);
     if(time<=detach)assert(gap<1e-7,label);
     if(i===count){
      for(const z of [0,tug.length/2,tug.length]){
@@ -224,14 +227,14 @@ for(const a of AIRPORTS)test(a.id+' tug, wings and queue clear neighbouring stan
      const q=offset(v,0,Math.min(v.length,Math.max(0,along)));
      assert(Math.hypot(q.x-tug.x,q.z-tug.z)>6,label+' '+v.id);
     }
-    assert(Math.abs(tug.steer)<Math.PI*.4,label);
+    assert(Math.abs(tug.steer)<spec.limit,label+" steering "+tug.steer);
     if(previous){
-     const a=offset(previous,0,3.24),b=offset(tug,0,3.24);
+     const a=offset(previous,0,spec.rear),b=offset(tug,0,spec.rear);
      const mid=(previous.yaw+tug.yaw)/2;
      assert(Math.abs((b.x-a.x)*Math.cos(mid)+(b.z-a.z)*Math.sin(mid))<.0005,label);
     }
     previous=tug;
-    assert(clear(offset(tug,0,2),3,nearby),airportId+' tug '+model+' '+i);
+    assert(clear(offset(tug,0,tug.length/2),Math.hypot(tug.length,tug.width)/2,nearby),airportId+' tug '+model+' '+i);
     for(const [x,,z] of silhouette)assert(clear(offset(p,x,z),1,nearby),airportId+' wing '+model+' '+i);
    }
   }
@@ -245,4 +248,34 @@ for(const a of AIRPORTS)test(a.id+' tug, wings and queue clear neighbouring stan
    if(track===active.inbound)assert(Math.hypot(queued.x-p.x,queued.z-p.z)>48);
   }
  }
+});
+
+import {FlightRecording} from '../src/replay/flight-recording.js';
+import {saveCheckpoint} from '../src/flight.js';
+for(const model of [...AIRLINE_AIRCRAFT.map(a=>a.model),'a330-203'])test('push coupling '+model,()=>{
+ const s=createFlight('takeoff',{airportId:'daxing',aircraft:{model},operationsSeed:11});
+ advanceUntil(s,()=>s.ground.stage==='leaving');
+ const {stop}=playerPush(s);
+ advanceUntil(s,()=>s.time-s.ground.since>=stop-3);
+ const v=playerTug(s,true),spec=tractors[v.tractor];
+ assert.equal(v.tractor,model==='a380'?'tpx500-v1':model.startsWith('a330')?'tpx200-v1':'tmx150-v1');
+ assert.equal(v.lift,spec.lift);
+ assert.equal(s.ground.coupling.lift,v.lift);
+ saveCheckpoint(s,'push');
+ const r=restoreCheckpoint(s),recording=new FlightRecording();
+ recording.observe(s);
+ for(const copy of [r,recording.sample(0,s.time)]){
+  const q=playerTug(copy,true);
+  assert.equal(q.tractor,v.tractor);
+  assert.equal(q.lift,v.lift);
+  assert(Math.hypot(q.x-v.x,q.z-v.z)<.0001);
+  assert(Math.abs(q.hinge-v.hinge)<.0001);
+ }
+ assert(skipPushback(r));
+ for(const copy of [s,r]){
+  advanceUntil(copy,()=>copy.ground.stage==='taxi');
+  assert(!copy.ground.coupling&&copy.ground.standReleased);
+  assert.equal(playerTug(copy,false).lift,0);
+ }
+ assert.equal(s.x,r.x);assert.equal(s.z,r.z);assert.equal(s.yaw,r.yaw);
 });

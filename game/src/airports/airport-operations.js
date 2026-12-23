@@ -1,3 +1,4 @@
+import {TMX} from '../traffic/tractors.js';
 import {taxiTrack} from '../traffic/routes.js';
 import networks from './data/operations-network.json' with {type:'json'};
 import plans from './data/airport-operations.json' with {type:'json'};
@@ -72,7 +73,7 @@ export function operationsPlan(airport,seed=0,night=false){
 
 const remote=['stairs','bus','baggage','belt','fuel','catering','van','tug','patrol','fire'];
 const gate=remote.filter(k=>k!=='stairs'&&k!=='bus');
-export const vehicleLengths={stairs:6,bus:10,baggage:10,belt:6,fuel:8,catering:7,van:5,tug:4,patrol:4.5,fire:8};
+export const vehicleLengths={stairs:6,bus:10,baggage:10,belt:6,fuel:8,catering:7,van:5,tug:TMX.length,patrol:4.5,fire:8};
 // Single-job fallback for legacy recordings without dispatch state.
 // Front bumper travels on a straight spur. Reverse out on the same track,
 // including both drawbars and carts. Only one job owns a stand at a time.
@@ -84,7 +85,7 @@ export function serviceAt(s,time,night){
  const u=state==='enter'?t/.23:state==='work'?1:state==='reverse'?(.85-t)/.23:0;
  const wide=s.span>36,tug=kind==='tug',side=kind==='stairs'||kind==='bus'?-1:1;
  const dock=tug?0:['bus','fire','patrol'].includes(kind)?8:wide?3.6:2.2;
- const start=tug?7:wide?18:11;
+ const start=tug?11-length:wide?18:11;
  const x=side*(start+(dock-start)*u*u*(3-2*u));
  const z=tug?-s.length/2-2.4:-s.length*(kind==='belt'||kind==='baggage'?.28:.346);
  return {kind,state,x,z,side,length,lights:night&&state!=='idle',work:state==='work',

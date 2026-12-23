@@ -33,8 +33,8 @@ The compiler derives equipment bays from the bundled parking leads, the selected
 Each network keeps its version 1 aircraft and road links and adds these fields.
 
 - `bays` maps every accepted stand to its equipment lanes. Outside the stand's protected disc the compiler checks both edges, existing strips, neighbouring aircraft, mobile blocks, structures and runway and player buffers.
-- `players` is indexed by departure reference. The coordinates are relative to the unadjusted lead so aircraft-specific setbacks preserve the nose clearance. The first five seconds show the airport from above. A single free exterior orbit then follows the aircraft until taxi handoff. Drag and zoom affect this orbit independently of the saved pilot view. Skipping the camera does not affect the crew. A crew starts at work, reverses to its bays and waits clear by 7.5 seconds, before the earliest departure at 8 seconds. It stays parked during leaving and taxi. Once preparation radio has finished, the gate transition checks all crew positions before changing the stage. The player tug is already coupled to the nose gear at the stand. Both player and AI tugs follow the nose gear with a pivot at the front bumper. The heading solver constrains the rear axle to roll along the body and derives the steering angles for the front wheels. The player trajectory uses a 5 m/s cruise with two-second acceleration and braking ramps. The time calculation includes angular travel so tight turns slow down. The X shortcut toggles 2× during pushback. Manual taxi starts at 1×.
-  Skip pushback seeks once to the last second of braking and never rewinds the stop or disconnect. The aircraft holds still for 0.9 seconds before the tug backs out on an arc and then a straight leg. The departure track determines which side has wing clearance for parking. The player retains the stand until the tug has cleared the route. The tug remains parked in standby after release. Both full and skipped pushback set the same stationary checkpoint and queue the taxi call once. Skip taxi remains independent.
+- `players` is indexed by departure reference. The coordinates are relative to the unadjusted lead so aircraft-specific setbacks preserve the nose clearance. The first five seconds show the airport from above. A single free exterior orbit then follows the aircraft until taxi handoff. Drag and zoom affect this orbit independently of the saved pilot view. Skipping the camera does not affect the crew. A crew starts at work, reverses to its bays and waits clear by 7.5 seconds, before the earliest departure at 8 seconds. It stays parked during leaving and taxi. Once preparation radio has finished, the gate transition checks all crew positions before changing the stage. The assigned tractor approaches during preparation and finishes coupling by the earliest push clearance. The heading solver constrains the rear axle to roll along the body and derives the steering angles for the front wheels. The player trajectory uses a 5 m/s cruise with two-second acceleration and braking ramps. The time calculation includes angular travel so tight turns slow down. The X shortcut toggles 2× during pushback. Manual taxi starts at 1×.
+  Skip pushback seeks once to the last second of braking and never rewinds the stop or disconnect. The aircraft holds still for 0.9 seconds before the tug withdraws clear of the tyre, backs out on an arc and then a straight leg. The departure track determines which side has wing clearance for parking. The player retains the stand until the tug has cleared the route. The tug remains parked in standby after release. Both full and skipped pushback set the same stationary checkpoint and queue the taxi call once. Skip taxi remains independent.
 - `response` describes independent, permanently allocated patrol and fire strips. The search follows the departure taxi route for nearby apron pavement. If there is no such strip it reserves space at a static stand and removes that bay from dispatch. Each unit has its own motion and standby clock.
 - `priority` preserves nearby occupied positions, a remote bus stand and a mobile aircraft within the original seeded occupancy budget.
 
@@ -125,3 +125,32 @@ Run `NODE_ENV=test node --test --test-concurrency=1 game/tests/follow-me.test.mj
 for ordinary route clearance and daytime and night taxi checks. The arrival
 cases start from rollout fixtures. The tests drive through the public taxi
 controls and stop at the holding point or stand. They do not assess a landing.
+
+
+## Tractor assignments
+
+The following metre values are simulation estimates for the authored models.
+Manufacturer pages describe the equipment classes and aircraft compatibility.
+The pin is signed from the aircraft nose axle towards the cab end, so negative
+values put the axle inside the open fork.
+
+| Equipment | Length × width × cab height | Wheelbase | Pin | Opening | Lift |
+|---|---|---|---|---|---|
+| [TMX-150](https://www.tld-group.com/products/conventional-aircraft-tractors/tmx-150/) | 4.60 × 2.35 × 1.68 | 2.76 | 2.70 | — | — |
+| [TPX-200-MTX-E](https://www.tld-group.com/products/towbarless-aircraft-tractors/tpx-200-mtx-e/) | 7.15 × 3.15 × 1.78 | 2.92 | −1.15 | 1.66 | 0.18 |
+| [TPX-500-S](https://www.tld-group.com/products/towbarless-aircraft-tractors/tpx-500-s/) | 8.55 × 4.10 × 1.96 | 3.64 | −1.40 | 2.04 | 0.24 |
+
+A319, A320 and A321-211 (including U6 178) prefer TMX for
+departure and TPX-200 for arrival. The alternative must clear the same
+stand and path. The low belly of the 737-300 requires TMX for both operations. Both A330 definitions use TPX-200 with TPX-500 as backup.
+A380 always uses TPX-500. The A330-203 remains a historical aircraft outside
+the selectable airline roster. The background network dispatches A320 and
+737-800 from its mobile stand and reserves a swept disc along the link.
+
+The tractor ID includes its geometry revision. Gate and arrival jobs keep it
+through checkpoint restore. Replay samples store the job clock, remaining
+distance and nose suspension state. The two hinged bar pins follow the axle
+and bumper independently. In a cradle, the split rollers close before lifting
+the nose strut, then lower together before opening. The main gear remains
+loaded. Decorative equipment in service bays uses the conventional chassis
+without a deployed bar.

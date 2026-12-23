@@ -1,3 +1,4 @@
+import {tacaClip} from '../history/taca110/media.js';
 import tacaText from '../history/taca110/text.json' with {type:'json'};
 import uralRadio from '../history/ural178/departure-radio.json' with {type:'json'};
 import uralText from '../history/ural178/text.json' with {type:'json'};
@@ -61,6 +62,7 @@ export const missingTranslations=()=>[...missing];
 // A controller's instruction and a pilot's readback can share Chinese text
 // while requiring different English wording. Resolve runway captions by clip.
 export function radioLineText(line,locale=language){
+ if(line?.clip?.startsWith('taca110-'))return tacaClip(line.clip,locale).text;
  if(line?.clip?.startsWith('ural178-'))return uralRadio[locale][line.clip].text;
  if(line?.flight)return line.text;
  if(line?.clip?.startsWith('us1549-'))return historicalClip(line.clip,locale)?.text??t(line.text,locale);

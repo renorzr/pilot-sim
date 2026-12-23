@@ -12,9 +12,22 @@ See also the [NTSB brief](https://www.faa.gov/sites/faa.gov/files/2022-11/NTSB_T
 The game compresses the descent into the last 595 m of height and starts at
 227 kt. Automatic crew actions leave the pilot free to steer, configure and
 flare. Rain, hail, gusts and visibility follow simulation time. The alternate
-water outcome is hypothetical. Four bilingual crew lines (power, restart,
-assess and brace) are dramatizations from the existing recorded voice library
-with its fixed crew voices. None are attributed to the actual cockpit recorder.
+water outcome is hypothetical. At dual flameout, the captain declares Mayday three times, identifies
+TACA 110, reports loss of thrust in both engines and announces a forced
+landing. New Orleans ATC acknowledges and gives the flight priority.
+Both lines and the four existing crew lines (power, restart, assess and
+brace) are dramatizations, not cockpit or ATC transcripts.
+
+The dry bilingual takes in `public/assets/history/taca110/` use the existing
+captain (Fish h / Guy) and a separate controller (Fish e / Aria). They use
+the historical voice processing chain (−18 LUFS target, mono 24 kHz MP3,
+live cockpit/VHF routing). The script, spoken callsign, measured durations
+and content identities live in `game/src/history/taca110/voice-assets.json`.
+The exchange waits for the current transmission without delaying engine
+work. The flameout checkpoint includes the queued pair. The APU checkpoint
+retains playback progress. Final practice skips the encounter. The default
+replay presents the accepted flight and omits extra camera cuts that would
+repeat part of the exchange.
 
 The v1 westbound local frame uses the [approximate site](https://en.wikipedia.org/wiki/TACA_Flight_110)
 at 30.01028 N, 89.92833 W. The straightened waterway on the left, repeated

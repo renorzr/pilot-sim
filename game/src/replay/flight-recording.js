@@ -103,6 +103,8 @@ export class FlightRecording{
    this.spans=this.spans.filter(span=>this.segments[span.segment].start<span.until);
   }else this.spans=[];
   this.sealed=false;this.attempt++;this.lastTurn=undefined;this.startSegment(s,'retry');
+  // A retry during a transmission owns its very first frame too.
+  if(s.taca110&&s.radio.active)this.observe(s);
  }
  replaySegments(){return this.spans.map(span=>{const seg=this.segments[span.segment];return{...seg,airportId:airportOf(seg.base).id,end:Math.min(seg.end,span.until)};}).filter(seg=>seg.end>seg.start);}
 

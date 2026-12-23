@@ -1,0 +1,57 @@
+{
+  "version": "a56a83752bf4bf7bb627",
+  "clips": {
+    "zh": {
+      "taca110-mayday": {
+        "role": "pilot",
+        "channel": "vhf",
+        "actor": "h",
+        "text": "MAYDAY, MAYDAY, MAYDAY. TACA 110，双发失去推力，准备迫降。",
+        "synthesisText": "Mayday, Mayday, Mayday. 塔卡幺幺洞，双发失去推力，准备迫降。",
+        "provider": "s2.1-pro-free",
+        "duration": 4.68,
+        "bytes": 28317,
+        "sha256": "2648abdb37ee273e308f247890c71ff3134790228c8669fa55d25b5328247097",
+        "path": "assets/history/taca110/taca110-mayday-zh-2648abdb37ee273e.mp3"
+      },
+      "taca110-ack": {
+        "role": "tower",
+        "channel": "vhf",
+        "actor": "e",
+        "text": "TACA 110，收到遇险呼叫。优先迫降，救援已通知。",
+        "synthesisText": "塔卡幺幺洞，收到遇险呼叫。优先迫降，救援已通知。",
+        "provider": "s2.1-pro-free",
+        "duration": 3.744,
+        "bytes": 22701,
+        "sha256": "c712f87adbe0eb038feb3e6f034f44783505318e0a6f77a05c5048a1ba169f0a",
+        "path": "assets/history/taca110/taca110-ack-zh-c712f87adbe0eb03.mp3"
+      }
+    },
+    "en": {
+      "taca110-mayday": {
+        "role": "pilot",
+        "channel": "vhf",
+        "actor": "guy",
+        "text": "Mayday, Mayday, Mayday. TACA 110. Lost thrust in both engines. Preparing for a forced landing.",
+        "synthesisText": "Mayday, Mayday, Mayday. Taca one one zero. Lost thrust in both engines. Preparing for a forced landing.",
+        "provider": "edge-tts",
+        "duration": 6.336,
+        "bytes": 38253,
+        "sha256": "fd6838fdfda0b3eb6eff3819bb09539f6f8186e7925af94e60eada6eed6b8722",
+        "path": "assets/history/taca110/taca110-mayday-en-fd6838fdfda0b3eb.mp3"
+      },
+      "taca110-ack": {
+        "role": "tower",
+        "channel": "vhf",
+        "actor": "aria",
+        "text": "TACA 110, roger Mayday. You have priority. Emergency services notified.",
+        "synthesisText": "Taca one one zero, roger Mayday. You have priority. Emergency services notified.",
+        "provider": "edge-tts",
+        "duration": 5.184,
+        "bytes": 31341,
+        "sha256": "678bd4b192071488a21e912272cd07e80e4b3e3d3d9578a69e7f8d84fc97f3ac",
+        "path": "assets/history/taca110/taca110-ack-en-678bd4b192071488.mp3"
+      }
+    }
+  }
+}

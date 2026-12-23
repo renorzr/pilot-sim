@@ -121,6 +121,20 @@ function uralHighlights(recording){
  }
  return clips;
 }
+// TACA starts with the full accepted flight below. A second short fault
+// camera over that same exchange would repeat it and cut off the response.
+function outsideTacaExchange(path,clips){
+ const windows=[];
+ for(const {seg,radio} of path){
+  for(const [i,e] of radio.entries()){
+   if(e.time>=seg.end)break;
+   if(e.data.line?.event!=='taca110-mayday')continue;
+   windows.push({segment:seg.id,start:e.time,end:Math.min(seg.end,radio[i+1]?.time??seg.end)});
+  }
+ }
+ return clips.filter(c=>!windows.some(w=>w.segment===c.segment&&c.end>w.start&&c.start<w.end))
+  .map((c,id)=>({...c,id}));
+}
 export function createReplay(recording,{airportId=null,directorOptions={},background=false,preferFailure=false}={}){
  const replay={recording,clips:[],index:0,startIndex:0,elapsed:0,paused:false,planning:true,backgroundPlanning:background,loading:true,fade:0,cycles:0,audioEpoch:0};
  if(recording.segments[0]?.trail){
@@ -131,12 +145,24 @@ export function createReplay(recording,{airportId=null,directorOptions={},backgr
  const pool=eventCandidates(recording),discovery={},scanner=scanLandmarkWindows(recording,{contextFor:directorOptions.contextFor,includeActions:true,stats:discovery});let timer=null,disposed=false,phase='discovery',engine=null,scanMs=0,selectionMs=0,batches=0,maxBatchMs=0,finishedAt=null,candidateReports=[],selectedReports=[];
  const seed=directorOptions.seed??recording.seed,startedAt=now();
  function finish(){
-  const started=now();replay.clips=selectScored(pool,engine,{seed});const failure=preferFailure?replay.clips.findIndex(c=>c.type==='failure'&&(!airportId||c.airportId===airportId)):-1;replay.index=failure>=0?failure:Math.max(0,replay.clips.findIndex(c=>c.airportId===airportId));replay.startIndex=replay.index;replay.planning=false;phase='ready';
+  const started=now();replay.clips=selectScored(pool,engine,{seed});
+  const tacaPath=recording.segments[0]?.tacaVersion===1&&recording.replaySegments().map(seg=>({
+   seg,radio:seg.audio?.radio??recording.timeline.filter(e=>e.segment===seg.id&&e.type==='radio')
+  }));
+  if(tacaPath)replay.clips=outsideTacaExchange(tacaPath,replay.clips);
+  const failure=preferFailure?replay.clips.findIndex(c=>c.type==='failure'&&(!airportId||c.airportId===airportId)):-1;replay.index=failure>=0?failure:Math.max(0,replay.clips.findIndex(c=>c.airportId===airportId));replay.startIndex=replay.index;replay.planning=false;phase='ready';
   candidateReports=engine.stats().reports.map(r=>({...r,event:pool[r.index].type,time:pool[r.index].time,airportId:pool[r.index].airportId,poiId:pool[r.index].poi?.id}));selectedReports=replay.clips.map((c,index)=>({...candidateReports[c.candidateIndex],index,candidateIndex:c.candidateIndex,selected:c.camera.template,framing:c.camera.framing,score:c.camera.score??null,fallback:!!c.fallback}));// Include each uninterrupted part of the accepted attempt for scrubbing.
-  if(recording.segments[0]?.tacaVersion===1){
-   for(const seg of recording.replaySegments()){
+  if(tacaPath){
+   for(const {seg,radio} of tacaPath){
     const label=recording.sample(seg.id,seg.end).water?'假设 · 水上迫降':'TACA 110';
     const full=normalize({segment:seg.id,airportId:seg.airportId,start:seg.start,end:seg.end,time:seg.start,type:'start',label},replay.clips.length);
+    // Land on the recorded start even when a long frame spans the first
+    // syllable. A restored, already playing line is not a new start.
+    full.radioStarts=radio.filter(e=>e.time<seg.end&&e.data.line?.started===e.time)
+     .map(e=>e.time-seg.start);
+    const previous=replay.clips.at(-1);
+    full.radioSpan=previous?.end===seg.start&&previous.radioSpan!=null&&seg.reason==='retry'
+     ?previous.radioSpan:seg.id;
     replay.clips.push({...full,camera:{template:'air-follow',kind:'air',side:1}});
     for(const c of replay.clips)if(c.segment===seg.id&&label!=='TACA 110')c.label=label;
    }
@@ -169,14 +195,37 @@ export function createReplay(recording,{airportId=null,directorOptions={},backgr
 // same planner in bounded frame batches through prepareReplayScenery.
 export function buildHighlights(recording,{contextFor,...directorOptions}={}){const replay=createReplay(recording,{directorOptions:{...directorOptions,contextFor}});replay.director?.complete();return replay.clips;}
 export function replayClip(replay){return replay?.clips[replay.index]??null;}
-export function changeReplayClip(replay,direction,{continuous=false}={}){if(replay?.planning||!replay?.clips.length)return;const previous=replayClip(replay);replay.index=(replay.index+direction+replay.clips.length)%replay.clips.length;const next=replayClip(replay);if(!continuous||previous.segment!==next.segment||Math.abs(previous.end-next.start)>1e-5)replay.audioEpoch=(replay.audioEpoch||0)+1;replay.elapsed=0;replay.fade=0;replay.loading=true;}
-export function advanceReplay(replay,dt,{ready=true,visible=true,mediaTime}={}){
+export function changeReplayClip(replay,direction,{continuous=false}={}){
+ if(replay?.planning||!replay?.clips.length)return;
+ const previous=replayClip(replay);
+ replay.index=(replay.index+direction+replay.clips.length)%replay.clips.length;
+ const next=replayClip(replay);
+ // Only adjacent accepted checkpoint spans can share a running take.
+ // Manual steps and timeline seeks still start a new audio epoch.
+ const joined=previous.radioSpan!=null&&previous.radioSpan===next.radioSpan;
+ if(!continuous||(!joined&&previous.segment!==next.segment)||Math.abs(previous.end-next.start)>1e-5)
+  replay.audioEpoch=(replay.audioEpoch||0)+1;
+ replay.elapsed=0;replay.fade=0;replay.loading=true;
+}
+export function advanceReplay(replay,dt,{ready=true,visible=true,mediaTime,radioMedia}={}){
  if(!replay||replay.planning||!visible||!ready||replay.loading||!replay.clips.length)return;
  const step=Math.max(0,Math.min(.5,dt));replay.fade=Math.min(1,replay.fade+step);if(replay.paused)return;
  const clip=replayClip(replay),audioStep=mediaTime-clip.start-replay.elapsed;
  // Never replay speech to compensate for a delayed animation frame.
  const correct=step>0&&Number.isFinite(audioStep)&&audioStep>0&&(Math.abs(audioStep-step)>.08||replay.elapsed+audioStep>=clip.duration);
- replay.elapsed+=correct?audioStep:step;
+ let target=replay.elapsed+(correct?audioStep:step);
+ // Cold decode may be slower in replay than in flight. Keep a TACA take
+ // on screen until its media clock catches up, with bounded stall recovery.
+ if(clip.radioSpan!=null&&radioMedia?.clip&&!radioMedia.bypass&&!radioMedia.failed&&!radioMedia.ended){
+  const {started,elapsed}=radioMedia,prev=replay.radioProgress;
+  const stalled=prev?.started===started&&prev.elapsed===elapsed?prev.stalled+step:0;
+  replay.radioProgress={started,elapsed,stalled};
+  if(Number.isFinite(elapsed)&&stalled<(elapsed===0?8:2)){
+   target=Math.max(replay.elapsed,Math.min(target,started+elapsed-clip.start));
+  }
+ }else replay.radioProgress=null;
+ const onset=clip.radioStarts?.find(t=>t>replay.elapsed&&t<=target);
+ replay.elapsed=onset??target;
  if(replay.elapsed>=clip.duration){
   const overflow=replay.elapsed-clip.duration,epoch=replay.audioEpoch;
   if((replay.index+1)%replay.clips.length===replay.startIndex)replay.cycles++;
@@ -200,7 +249,11 @@ function activeCamera(clip,elapsed){
 export function replayFrame(replay){
  const clip=replayClip(replay);if(!clip)return null;
  const time=clip.start+Math.min(clip.recordedDuration,replay.elapsed),state=replay.recording.sample(clip.segment,time),anchor=replay.recording.sample(clip.segment,Math.max(clip.start,Math.min(clip.end,clip.time)));
- if(state?.replayAudio){state.replayAudio.cycle=replay.cycles;state.replayAudio.epoch=replay.audioEpoch||0;}
+ if(state?.replayAudio){
+  if(clip.radioSpan!=null)state.replayAudio.radioSpan=clip.radioSpan;
+  state.replayAudio.cycle=replay.cycles;
+  state.replayAudio.epoch=replay.audioEpoch||0;
+ }
  const opacity=replayOpacity(replay),camera=activeCamera(clip,replay.elapsed);
  return{state,shot:{...camera,session:replay.recording.seed,selectionKey:clip.segment+':'+clip.start,kind:camera?.kind??clip.shot,fallbackKind:clip.shot,anchor,elapsed:replay.elapsed,duration:clip.duration,eventOffset:clip.eventOffset,index:clip.id},opacity,clip};
 }

@@ -61,3 +61,51 @@ test('a slow replay frame follows decoded speech across a contiguous camera cut 
   p.update(state,false,false,1,{replay:true});assert.equal(p.replayTime(),undefined);
  }finally{p.dispose();globalThis.Audio=old;}
 });
+
+test('a restored TACA reply starts at the saved media position, then runs freely',()=>{
+ const old=globalThis.Audio;globalThis.Audio=Media;
+ const p=new CommsPlayback();
+ try{
+  const line={id:2,clip:'taca110-ack',role:'tower',channel:'vhf',started:12.1,played:3.45};
+  const s={time:16,taca110:{},radio:{language:'en',active:line}};
+  p.update(s,true,false);
+  assert.equal(p.radio.currentTime,3.45);
+  assert.match(p.radio.src,/taca110-ack-en/);
+  assert(!p.cleanPilot);
+  p.radio.currentTime=3.58;s.time+=.15;
+  p.update(s,true,false);
+  assert.equal(p.radio.currentTime,3.58);
+  p.update({...s,replayAudio:{segment:1,attempt:2}},true,false,1,{replay:true});
+  assert(Math.abs(p.radio.currentTime-(s.time-line.started))<1e-5);
+ }finally{globalThis.Audio=old;}
+});
+
+test('an accepted checkpoint cut preserves the current take and explicit seeks still reposition it',()=>{
+ const old=globalThis.Audio;globalThis.Audio=Media;
+ const p=new CommsPlayback();
+ try{
+  const active={id:2,clip:'taca110-ack',role:'tower',started:12};
+  const state={time:15.9,taca110:{},replayAudio:{segment:0,attempt:1,radioSpan:0},radio:{language:'en',active}};
+  p.update(state,true,false,1,{replay:true});p.radio.currentTime=3.81;
+  state.time=16;state.replayAudio={segment:1,attempt:2,radioSpan:0};
+  p.update(state,true,false,1,{replay:true});
+  assert.equal(p.radio.currentTime,3.81);
+  state.replayAudio.epoch=1;
+  p.update(state,true,false,1,{replay:true});
+  assert.equal(p.radio.currentTime,4);
+ }finally{globalThis.Audio=old;}
+});
+
+test('TACA replay waits for cold audio and slow tails, but releases on end, mute or stall',()=>{
+ const replay={index:0,clips:[{radioSpan:0,start:0,duration:20}],elapsed:5,fade:1};
+ const media={clip:'taca110-mayday',started:5,elapsed:0};
+ const tick=()=>advanceReplay(replay,.5,{radioMedia:media,mediaTime:media.started+media.elapsed});
+ tick();tick();assert.equal(replay.elapsed,5);
+ media.elapsed=4.35;tick();assert.equal(replay.elapsed,9.35);
+ tick();assert.equal(replay.elapsed,9.35);
+ media.ended=true;tick();assert.equal(replay.elapsed,9.85);
+ media.ended=false;media.bypass=true;tick();assert.equal(replay.elapsed,10.35);
+ media.bypass=false;
+ for(let i=0;i<6;i++)tick();
+ assert(replay.elapsed>10.35);
+});

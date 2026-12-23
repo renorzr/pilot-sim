@@ -115,23 +115,30 @@ export class FlightRecording{
   const chunk=seg.chunks.at(-1),source={...s,recordedInput:s.historical?s.recordedInput:input||s.recordedInput};
   // Optional apron channel. Keep job endpoints and clocks, never the
   // sampled track or the full checkpoint. AI grants change at 10 Hz.
-  const ground=s.ground;
-  if(ground&&!s.airborne&&(ground.tractor||ground.tow||ground.arrival)){
-   const {since,stand,standReleased,arrival,tractor,tow,coupling,skipped}=ground;
+  const ground=s.ground,t=s.traffic;
+  const recordGround=ground&&!s.airborne&&(ground.tractor||ground.tow||ground.arrival);
+  // UUBW keeps dispatching the through aircraft and road fleet beyond
+  // takeoff clearance and liftoff, independently of the player's tug.
+  const recordTraffic=t&&(s.ural178||(recordGround&&!ground.takeoffCleared));
+  if(recordGround||recordTraffic){
    chunk.apron??=[];
-   const t=s.traffic;
-   let traffic;
-   if(t&&!s.airborne&&!ground.takeoffCleared){
+   const frame=chunk.apron[row]={};
+   if(recordGround){
+    const {since,stand,standReleased,arrival,tractor,tow,coupling,skipped}=ground;
+    Object.assign(frame,{since,stand,standReleased,arrival,tractor,skipped,
+     tow:tow&&{...tow},coupling:coupling&&{...coupling}});
+   }
+   if(recordTraffic){
     const last=chunk.apron[row-1]?.traffic;
-    traffic=last?.ticks===t.ticks?last:{airport:t.airport,ticks:t.ticks,delays:{...t.delays},blocks:{}};
+    const traffic=last?.ticks===t.ticks?last:{airport:t.airport,ticks:t.ticks,delays:{...t.delays},blocks:{}};
     if(traffic!==last)for(const [id,b] of Object.entries(t.blocks)){
      if(!b.owner&&!b.queued)continue;
      const {owner,action,distance,route,trip,hold,queued,tractor,wait}=b;
      traffic.blocks[id]={owner,action,distance,route,trip,hold,queued,tractor,wait};
     }
+    // Road interpolation advances between grants. Share only the tick data.
+    frame.traffic=s.ural178?{...traffic,elapsed:t.elapsed}:traffic;
    }
-   chunk.apron[row]={since,stand,standReleased,arrival,tractor,skipped,traffic,
-    tow:tow&&{...tow},coupling:coupling&&{...coupling}};
   }
   // Keep this channel optional so older recordings retain their exact stride.
   if(s.taca110){
@@ -283,9 +290,9 @@ export class FlightRecording{
   const apron=i=>seg.chunks[Math.floor(i/CHUNK)].apron?.[i%CHUNK];
   if(apron(a)){
    const {traffic,...ground}=apron(a),next=apron(b);
-   Object.assign(s.ground,structuredClone(ground));
+   if(s.ground)Object.assign(s.ground,structuredClone(ground));
    if(traffic)s.traffic=structuredClone(traffic);
-   if(next?.since===ground.since){
+   if(next&&next.since===ground.since){
     if(ground.tow&&next.tow)s.ground.tow.left=mix(ground.tow.left,next.tow.left,u);
     if(ground.coupling&&next.coupling)for(const key of ['lift','angle','spin'])
      s.ground.coupling[key]=mix(ground.coupling[key],next.coupling[key],u);

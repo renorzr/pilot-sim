@@ -21,6 +21,10 @@ export function bearingSurface(x,z,s){
  return{type:'ground',id:'ground',height,normal:{x:0,y:1,z:0}};
 }
 export function gearAxle(s,g,p,compression=0){
+ if(g.id==='NoseGear'&&s.ground?.coupling){
+  const {angle,lift}=s.ground.coupling;
+  return {x:p.x*Math.cos(angle),y:p.y+compression+lift,z:p.z+p.x*Math.sin(angle)};
+ }
  const a=(1-s.gearPosition)*g.retractionAngle,c=Math.cos(a),sn=Math.sin(a),sx=p.x-g.pivot.x,y=p.y-g.pivot.y,sz=p.z-g.pivot.z,steer=(g.steeringAngle||0)*gearSteering(s),x=sx*Math.cos(steer)+sz*Math.sin(steer),z=-sx*Math.sin(steer)+sz*Math.cos(steer);
  return{x:g.pivot.x+(g.retractionAxis==='z'?x*c-y*sn:x),y:g.pivot.y+(g.retractionAxis==='z'?x*sn+y*c:y*c-z*sn)+compression,z:g.pivot.z+(g.retractionAxis==='x'?y*sn+z*c:z)};
 }

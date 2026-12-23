@@ -67,6 +67,25 @@ test('UUBW departure belongs only to the accepted historical layout',()=>{
   for(let j=0;j<=n;j++)sweep({x:a.x+(b.x-a.x)*j/n,z:a.z+(b.z-a.z)*j/n,yaw:(a.yaw??d.handoff.yaw)+((b.yaw??d.handoff.yaw)-(a.yaw??d.handoff.yaw))*j/n});
  }
 });
+test('U6 178 towbar and parked tractor clear the historical apron',()=>{
+ const s=create();
+ assert.equal(s.ground.tractor,'tmx150-v1');
+ let stopped;
+ const d=departureOf(s),{stop,end}=playerPush(s);
+ for(let t=0;t<=end+8;t+=.1){
+  s.time=t;
+  if(t>=8){s.ground.stage='leaving';s.ground.since=8;Object.assign(s,pushPose(d,t-8));}
+  const v=playerTug(s,false);
+  assert.equal(v.lift,0);
+  if(t<8)assert.equal(Math.abs(v.noseTravel),0);
+  if(t>stop+8)assert.equal(v.noseTravel,stopped??v.noseTravel);
+  if(t>stop+8)stopped=v.noseTravel;
+  for(const b of scenery.solids){
+   const gap=Math.hypot(Math.max(0,Math.abs(v.x-b.cx)-b.width/2),Math.max(0,Math.abs(v.z-b.cz)-b.depth/2));
+   assert(gap>Math.hypot(v.length,v.width/2),b.id);
+  }
+ }
+});
 test('Ural ground recordings and captions use the same whole callsign in both languages',async()=>{
  for(const lang of ['zh','en'])for(const [clip,line] of Object.entries(calls[lang])){
   assert.equal(radioLineText({clip},lang),line.text);

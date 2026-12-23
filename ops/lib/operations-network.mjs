@@ -1,3 +1,4 @@
+import {TMX,apronGear} from '../../game/src/traffic/tractors.js';
 import {taxiNetwork} from './taxi-network.mjs';
 import {pavement} from './arrival-clearance.mjs';
 import {aircraftPose,offset,roadPose} from '../../game/src/traffic/routes.js';
@@ -60,9 +61,10 @@ export function buildNetwork(a,{taxiOut,departures,stands,features,obstacles,gen
   // Normalised gear offsets from operations-models.js, scaled to both
   // fuselage lengths in each eligible span class.
   const gear=[[0,0]];
-  for(const [span,length] of [[35.8,37.6],[35.8,39.5],[60.3,58.8],[60.1,56.7]]){
+  for(const [span,length,type] of [[35.8,37.6,'a320'],[35.8,39.5,'b738'],[60.3,58.8,'a330'],[60.1,56.7,'b787']]){
    if(span>s.maxSpan)continue;
-   for(const [x,z] of [[0,-13],[-3,2.3],[3,2.3]])gear.push([x*span/36,z*length/38]);
+   gear.push([0,apronGear[type].z]);
+   for(const [x,z] of [[-3,2.3],[3,2.3]])gear.push([x*span/36,z*length/38]);
   }
   for(let i=0;i<=Math.ceil(link.length);i++){
    const d=Math.min(i,link.length),p=aircraftPose(s,link,d);
@@ -157,7 +159,7 @@ export function buildNetwork(a,{taxiOut,departures,stands,features,obstacles,gen
     const dock=ahead?0:4;
     const points=strip(s,z,side,dock,24,true);
     const room=dock+points.length-1;
-    const lengths={tug:4,baggage:10,belt:6,van:5};
+    const lengths={tug:TMX.length,baggage:10,belt:6,van:5};
     const order=ahead?['van','tug']:['baggage','belt','van','tug'];
     const kind=order.find(k=>!lanes.some(l=>l.kind===k)&&room>=dock+2+lengths[k]);
     if(!kind)continue;
@@ -176,7 +178,7 @@ export function buildNetwork(a,{taxiOut,departures,stands,features,obstacles,gen
   const lanes=bays[s.id]=[];
   const wide=s.maxSpan>36;
   const rows=[[1,-10,10,'baggage'],[1,-14,7,'catering'],[1,-18,8,'fuel'],
-   [-1,-10,10,'bus'],[-1,-14,6,'stairs'],[1,wide?-32:-22,4,'tug']];
+   [-1,-10,10,'bus'],[-1,-14,6,'stairs'],[1,wide?-32:-22,TMX.length,'tug']];
   for(const [side,z,length,kind] of rows){
    if(s.bridge&&side<0)continue;
    const dock=z<=-22?0:wide?4:3;
@@ -224,7 +226,7 @@ export function buildNetwork(a,{taxiOut,departures,stands,features,obstacles,gen
   // A constrained apron can instead dedicate an unused nose bay on a
   // static stand. Remove it from the service pool in every draw.
   const candidates=fixed.flatMap(s=>bays[s.id].filter(l=>l.kind==='tug')
-   .map(l=>({s,l,home:l.home+4-length}))).filter(c=>c.home>=3);
+   .map(l=>({s,l,home:l.home+TMX.length-length}))).filter(c=>c.home>=3);
   const {s,l,home}=candidates.find(c=>c.home>20)??candidates[0];
   response.push({base:{x:s.x,z:s.z,yaw:s.yaw},...l,home,kind});
   bays[s.id].splice(bays[s.id].indexOf(l),1);

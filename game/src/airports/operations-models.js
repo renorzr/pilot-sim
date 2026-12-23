@@ -1,3 +1,4 @@
+import {HEAVY,TMX} from '../traffic/tractors.js';
 import * as THREE from 'three';
 
 // One vertex-colour batch per template. All dimensions in metres, nose -Z.
@@ -29,12 +30,12 @@ function model(){
    face(color,point(a,i),point(a,i+1),point(b,i+1),point(b,i));
   }
  }
- function tire(x,z,r,w){
+ function tire(x,z,r,w,segments=8){
   function rim(side,i,size){
-   const a=i*Math.PI/4;
+   const a=i*2*Math.PI/segments;
    return [x+side*w/2,r+size*Math.sin(a),z+size*Math.cos(a)];
   }
-  for(let i=0;i<8;i++){
+  for(let i=0;i<segments;i++){
    face(dark,rim(-1,i,r),rim(-1,i+1,r),rim(1,i+1,r),rim(1,i,r));
    for(const side of [-1,1]){
     face(dark,rim(side,i,r),rim(side,i+1,r),rim(side,i+1,r/2),rim(side,i,r/2));
@@ -85,12 +86,6 @@ export function airliner(near,paint,detail=near){
    box(glass,i*2.06,4.4,z,.03,.37,.28);
   }
  }
- if(near){
-  box(metal,0,1.48,-13,.22,2.4,.22);
-  if(detail)tire(0,-13,.43,.67);
-  else box(dark,0,.43,-13,.67,.86,.86);
-
- }
  return finish();
 }
 
@@ -111,18 +106,74 @@ export function airbridge(){
 }
 
 // Front bumper at local zero, rear of the last trailer at +length.
-export function tugWheel(){
- const {tire,finish}=model();
- tire(0,0,.4,.31);
+// Cab and power unit sit behind the open fork. The centre of the throat
+// stays empty even in the distant mesh. Actuators and wheels are instanced.
+export function tractorBody(v,detail=true){
+ const {box,finish}=model(),{length:l,width:w,height:h,opening:o}=v;
+ const heavy=v===HEAVY,cab=v.bar?1.45:heavy?4.5:3.87;
+ const paint=v.bar?yellow:heavy?0xf18b23:0x1294ad;
+ const deck=heavy?1.26:v.bar?.97:1.04;
+ const start=o? -v.pin+1.18:0;
+ // Leave wheel wells clear across the complete steering range.
+ for(const z of [v.front,v.rear])box(metal,0,v.radius,z,v.track,.13,.15);
+ const well=Math.hypot(v.radius,(w-v.track)/2)+.035;
+ box(dark,0,deck/2+.14,(start+l)/2,v.track-2*well,deck-.28,l-start);
+ for(const [a,b] of [[start,v.front-well],[v.front+well,v.rear-well],[v.rear+well,l]]){
+  if(b>a)box(dark,0,.55,(a+b)/2,w-.13,.46,b-a);
+ }
+ box(white,0,deck-.018,(start+l)/2,w,.114,l-start);
+ box(paint,0,deck+.08,l-.85,w-.16,.18,1.62);
+ if(o)for(const side of [-1,1]){
+  const x=side*(w+o)/4;
+  box(paint,x,.36,start/2,(w-o)/2,.32,start);
+  box(white,x,.54,start/2,(w-o)/2,.1,start);
+  box(dark,side*(o/2+.09),.38,start/2,.15,.18,start);
+ }
+ const cw=v.bar?w-.38:heavy?2.26:1.84;
+ box(white,0,deck+.07,cab,cw,.19,1.59);
+ box(glass,0,(h+deck)/2+.04,cab,cw-.06,h-deck-.14,1.51);
+ box(white,0,h-.06,cab,cw+.08,.12,1.66);
+ box(dark,0,h+.025,cab,.21,.05,.21);
+ box(0xffa321,0,h+.12,cab,.16,.15,.16);
+ if(detail){
+  for(const side of [-1,1]){
+   for(const z of [-.748,0,.748])box(white,side*(cw/2-.024),(h+deck)/2,cab+z,.07,h-deck,.064);
+   box(dark,side*(cw/2+.075),h-.24,cab-.64,.16,.2,.09);
+   for(let i=0;i<6;i++)box(dark,side*(w/2-.06),deck+.08,l-.33-i*.2,.06,.115,.09);
+   if(heavy)box(white,side*1.58,deck+.19,5.15,.69,.41,2.68);
+   for(const z of [.09,l-.09]){
+    box(dark,side*(w/2-.27),.51,z,.51,.29,.18);
+    box(z<1?0xfffadc:0xcb2714,side*(w/2-.27),.52,z,.31,.14,.2);
+   }
+  }
+  for(let i=-4;i<=4;i++)box(dark,i*.17,.55,l,.075,.3,.026);
+  if(v.bar)box(metal,0,.81,.08,.41,.23,.21);
+ }
+ return finish();
+}
+export function tugWheel(spec){
+ const {tire,box,finish}=model(),r=spec.radius,w=spec.width-spec.track;
+ tire(0,0,r,w,32);
+ for(const side of [-1,1]){
+  box(dark,side*w/2,r,0,.04,.14,.14);
+  for(let j=0;j<8;j++)box(white,side*w/2,r+r*.36*Math.cos(j*Math.PI/4),r*.36*Math.sin(j*Math.PI/4),.03,.038,.038);
+ }
+ return finish();
+}
+export function apronNose(gear,wide){
+ const {box,tire,finish}=model(),h=wide?3.8:2.6;
+ box(metal,0,(h+gear.r)/2,0,.19,h-gear.r,.19);
+ for(const side of [-1,1])tire(side*gear.r*.56,0,gear.r,gear.r*.56);
  return finish();
 }
 export function serviceVehicle(kind,length,detail=true,far=false,steerable=false){
+ if(kind==='tug')return tractorBody(TMX,detail);
  const {box,loft,tire,finish}=model(),train=kind==='baggage',bus=kind==='bus';
  const guide=kind==='follow';
- const color=({follow:0xffdc00,fire:0xe43129,tug:yellow,baggage:yellow,patrol:0x1855ac,bus:0x16888c})[kind]??white;
- const body=train?2.6:length,low=train||kind==='tug'||kind==='belt'||kind==='stairs';
+ const color=({follow:0xffdc00,fire:0xe43129,baggage:yellow,patrol:0x1855ac,bus:0x16888c})[kind]??white;
+ const body=train?2.6:length,low=train||kind==='belt'||kind==='stairs';
  const h=low?1.5:bus?3.1:kind==='patrol'?1.65:2.46;
- const cab=guide||bus||kind==='van'||kind==='patrol'||kind==='tug'?body:2;
+ const cab=guide||bus||kind==='van'||kind==='patrol'?body:2;
  function chassis(z,l,w){
   box(dark,0,.55,z,w,.38,l);
   if(far)return;

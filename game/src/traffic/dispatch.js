@@ -1,11 +1,12 @@
+import {apronGear,tractors,chooseTractor} from './tractors.js';
 import networks from '../airports/data/operations-network.json' with {type:'json'};
 import {airportOf,airportBaseId} from '../airports/registry.js';
 import {operationsPlan,serviceAt,vehicleLengths} from '../airports/airport-operations.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
-import {towTrack,TOW_BAR,TOW_APPROACH,TOW_EXIT} from './arrival-tow.js';
+import {towTrack,TOW_APPROACH,TOW_EXIT} from './arrival-tow.js';
 import {guiding,stepGuide} from './follow-me.js';
 import {servicePhase,serviceFleet,playerTug,playerService,responseFleet} from './service.js';
-import {aircraftPose,roadPose,offset,taxiPose,towVehicle,ease} from './routes.js';
+import {coupledBody,aircraftPose,roadPose,offset,taxiPose,towVehicle,ease} from './routes.js';
 import {departureOf} from '../missions/ground.js';
 import {ARRIVAL_TAXI} from '../missions/taxi-in.js';
 import {aircraftArrival} from '../missions/aircraft-ground.js';
@@ -36,12 +37,12 @@ export function playerRoutes(s){
  }
  if(g?.arrival&&['parking','parked'].includes(g.stage))return [];
  if(g?.tow){
-  const {line}=towTrack(g.tow);
+  const {line}=towTrack(g.tow),spec=tractors[g.tow.tractor],reach=spec.length;
   const sweep=line.filter((_,i)=>i%40===0);
   sweep.push(line.at(-1));
-  const hitches=sweep.map(p=>({...offset(p,0,g.tow.nose),yaw:p.tugYaw}));
-  return [sweep,[offset(hitches[0],0,TOW_BAR+4+TOW_EXIT),...hitches,
-   offset(hitches.at(-1),0,TOW_BAR+4+TOW_APPROACH)]];
+  const hitches=sweep.map(p=>coupledBody(offset(p,0,g.tow.nose),p.tugYaw,p.barYaw,spec));
+  return [sweep,[offset(hitches[0],0,reach+TOW_EXIT),...hitches.map(h=>offset(h,0,reach)),
+   offset(hitches.at(-1),0,reach+TOW_APPROACH)]];
  }
  if(g?.turnStarted||g?.runwayVacated)return [[...g.points.slice(g.routeIndex-1),g.stop]];
  const pack=ARRIVAL_TAXI[s.airportId];
@@ -99,6 +100,7 @@ function stepBlock(block,b,blocked,clock,serviceClock){
   if(due&&idle&&!side){
    b.owner='aircraft';
    b.action='dock';
+   b.tractor=dispatchTractor(stand).id;
    b.hold=40;
    b.distance=0;
   }else if(queued&&(!due||side)){
@@ -176,9 +178,14 @@ function taxiBlocked(stand,b,near){
 
 // The guide yields to jobs already in motion. Check the same transformed
 // poses used for rendering, including parked trailers and queued aircraft.
+function vehicleHits(p,v,margin){
+ if(!v)return false;
+ const end=offset(v,0,v.length),r=margin+(v.width??2)/2;
+ return touches(p,v,end,r)||v.bar>0&&touches(p,v,offset({...v,yaw:v.yaw+(v.hinge??0)},0,-v.bar),margin+.14);
+}
 function occupied(s,context,p,night){
  const near=(a,r)=>a&&Math.hypot(a.x-p.x,a.z-p.z)<r;
- const vehicle=v=>v&&touches(p,v,offset(v,0,v.length),6);
+ const vehicle=v=>vehicleHits(p,v,5);
  if(vehicle(playerTug(s,night))||playerService(s,night).some(vehicle)||
     responseFleet(context.plan,s.traffic.ticks*tick,night).some(vehicle))return true;
  for(const stand of context.stands){
@@ -229,7 +236,9 @@ export function advanceTraffic(s,dt){
   const time=++t.ticks*tick;
   reservation(s,context);
   const target={x:s.x+4*s.velocity.x,z:s.z+4*s.velocity.z};
+  const tug=!s.airborne&&s.ground&&playerTug(s,night);
   const near=p=>!s.airborne&&touches(p,s,target,p.r+context.radius+6)||
+   vehicleHits(p,tug,p.r+2)||
    t.guide&&(touches(p,t.guide,offset(t.guide,0,-12),p.r+7)||
     t.guide.reservation?.path.some(q=>touches(p,q,q,p.r+7)))||
    t.parkedGuides?.some(q=>touches(p,q,q,p.r+7));
@@ -240,7 +249,8 @@ export function advanceTraffic(s,dt){
    const travelling=['outbound','inbound','exit'].includes(b.action);
    const blocked=travelling?taxiBlocked(block.stand,b,near):(block.reserved&&b.owner!=='vehicle')||
     ((!s.airborne&&touches(block.stand,s,target,300)||
-     t.guide&&touches(block.stand,t.guide,t.guide,300))&&block.samples.some(near));
+     t.guide&&touches(block.stand,t.guide,t.guide,300)||
+     tug&&touches(block.stand,tug,tug,300))&&block.samples.some(near));
    stepBlock(block,b,blocked,time,time-tick-(t.delays[block.stand.id]??0));
   }
   for(const stand of context.stands){
@@ -256,11 +266,17 @@ export function advanceTraffic(s,dt){
  if(active&&(t.guide||t.ticks>0))stepGuide(s,dt,p=>occupied(s,context,p,night),p=>stagingClear(context,p));
 }
 
+// The compiler reserves the full stand disc at every sample of the link.
+const staging=3.4;
+function dispatchTractor(s){
+ const available=(s.span>36?36:24)+apronGear[s.type].z-staging;
+ return chooseTractor(s.type,'dispatch',v=>Math.hypot(v.length+v.pin,v.width/2)<available,s.id);
+}
 // Legacy recordings without a dispatch snapshot retain their original jobs.
 export function standTraffic(s,state,night){
  const t=state.traffic?.airport===state.airportId?state.traffic:null;
  const clock=t?t.ticks*tick-(t.delays[s.id]??0):state.ural178?0:state.time;
- const link=(t?.blocks[s.id]||(!t&&state.ground))&&(s.crossing??links.get(airportBaseId(state))?.get(s.id));
+ const link=(t||state.ground)&&(s.crossing??links.get(airportBaseId(state))?.get(s.id));
  const b=link&&(t?.blocks[s.id]??{trip:0});
  const queued=b?.queued?taxiPose(s.outbound,s.outbound.length):null;
  if(!t&&!state.ground){
@@ -278,7 +294,9 @@ export function standTraffic(s,state,night){
  const road={...roadPose(s,link,d,link.side),id:s.id+'/road/van',kind:'van',length:vehicleLengths.van,
   lights:night,beacon:state.time%1.1<.48,state:action};
  const towing=['dock','pushback','disconnect'].includes(b.action);
- const gap=b.action==='dock'?6*ease(b.hold/40):b.action==='disconnect'?6*ease(1-b.hold/40):0;
- const tug=towing?towVehicle(plane,-13*s.length/38,gap,state.time,night,s.id+'/tow',link,b.distance,s):null;
+ const dock=b.action==='dock',u=dock?40-b.hold:b.action==='disconnect'?b.hold:40;
+ const gap=staging*ease(1-u/28),engaged=ease((u-28)/12);
+ const gear=apronGear[s.type];
+ const tug=towing?towVehicle(plane,gear.z,gap,state.time,night,s.id+'/tow',link,b.distance,tractors[b.tractor]??dispatchTractor(s),gear.r,engaged,s):null;
  return {jobs,plane,road,queued,tug,vacant:b.action==='exit'||!!(link.through&&queued)};
 }

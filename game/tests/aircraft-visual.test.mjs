@@ -69,3 +69,35 @@ test('aircraft batching keeps incompatible UV layouts and storage formats in sep
 });
 test('self-hosted exterior model has airliner dimensions, finite geometry and named moving systems',async()=>{const v=await model();try{const s=createFlight(null,{levelId:'takeoff'});v.update(s,0);const st=v.stats();assert(st.triangles>20000&&st.triangles<120000);assert(st.draws<100);const width=st.bounds.max[0]-st.bounds.min[0],length=st.bounds.max[2]-st.bounds.min[2];assert(width>35&&width<37);assert(length>37&&length<39);for(const name of['NoseGear','NoseSteering','MainGear_L','MainGear_R','Flap_L_0','Rudder','Fan_L','Fan_R'])assert(st.joints.includes(name),name);v.group.traverse(o=>{if(o.geometry)for(const name of Object.keys(o.geometry.attributes))assert([...o.geometry.attributes[name].array].every(Number.isFinite),o.name);});for(const p of[...AIRCRAFT_CONTACTS.main,...AIRCRAFT_CONTACTS.nose])assert.equal(p.y,-2.8);}finally{v.dispose();}});
 test('visual animation follows actual actuator positions and cannot repair or change engine state',async()=>{const v=await model();try{const s=createFlight(null,{levelId:'ils-approach'});s.gear=true;s.gearPosition=.35;s.flaps=4;s.flapPosition=1.6;s.engines[0].status='failed';s.engines[0].spool=0;s.engines[0].n1=0;s.time=5;const before=structuredClone(s);v.update(s,.02);assert.deepEqual(s,before);const st=v.stats();assert.equal(st.gearPosition,.35);assert.equal(st.flapPosition,1.6);assert.equal(st.engines[0].status,'failed');assert.equal(st.engines[0].spool,0);s.time+=.1;v.update(s,.1);const later=v.stats();assert.equal(later.fanAngles.L,st.fanAngles.L);assert.notEqual(later.fanAngles.R,st.fanAngles.R);const paused=structuredClone(later.fanAngles);v.update(s,0);assert.deepEqual(v.stats().fanAngles,paused);}finally{v.dispose();}});
+
+import {aircraftDefinition} from '../src/aircraft/registry.js';
+import {chooseTractor,noseRadius} from '../src/traffic/tractors.js';
+for(const id of ['a319','a320','a321-211','737-300','a330-203','a330-342','a380']){
+ test('authored nose tyres stay centred during coupling '+id,async()=>{
+  const d=aircraftDefinition(id),appearance=d.defaultAppearance;
+  const asset=d.visual.assetVersions[appearance.assetVersion];
+  const bytes=await readFile(new URL('../../public/'+asset.path,import.meta.url));
+  const {scene}=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
+  const v=createAircraftVisual({THREE,scene,appearance});
+  try{
+   const steering=scene.getObjectByName(d.visual.rig.transforms.find(t=>t.signal==='steer').node);
+   const carriers=d.visual.rig.wheels.map(w=>scene.getObjectByName(w.node)).filter(w=>w.parent===steering);
+   assert(carriers.length);
+   const anchor=v.anchors.nose[0],r=noseRadius(id);
+   for(const op of ['push','arrival']){
+    const spec=chooseTractor(id,op);
+    for(const t of [0,.5,1,.5,0]){
+     const lift=t*spec.lift,angle=spec.bar?t*.86:0;
+     v.update({gear:true,gearPosition:1,ground:{coupling:{lift,angle,spin:0}}});
+     const bounds=new THREE.Box3();
+     for(const mesh of carriers)bounds.expandByObject(mesh,true);
+     const center=bounds.getCenter(new THREE.Vector3());
+     assert(Math.abs(center.x)<.01&&Math.abs(center.z-anchor.z)<.01,id+' axle');
+     assert(Math.abs(center.y-anchor.y-lift-r)<.005,id+' height');
+     assert(Math.abs(bounds.min.y-anchor.y-lift)<.006,id+' support');
+     if(spec.opening)assert(bounds.max.x<spec.opening/2-.1&&bounds.min.x> -spec.opening/2+.1);
+    }
+   }
+  }finally{v.dispose();}
+ });
+}

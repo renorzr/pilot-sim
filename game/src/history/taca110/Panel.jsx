@@ -12,7 +12,7 @@ export function TacaBriefing({state:s,onReset}){
   <p>{tr('下降遇暴雨冰雹。机组负责重启，你负责手飞。出云后向西沿水道右岸寻找浅绿堤顶。实际航班在草堤停稳，45 人无人受伤。')}</p>
   <small>{tr('末段练习 · 不计纪录')}</small>
   <div className="briefing-config">{[[null,tr('完整')],['crest',tr('草堤')],['slope',tr('堤坡')],['water',tr('假设 · 水上')]].map(([practice,label])=><button key={label} data-practice={practice||'full'} className={practice===h.practice?'selected':''} onClick={()=>onReset(null,false,{taca110:{mode:h.mode,practice}})}>{label}</button>)}</div>
-  <p className="history-disclaimer"><a href={source} target="_blank" rel="noreferrer">FAA · N75356</a> · {tr('压缩高度和时间，堤宽、坡度、水位与建筑高度为估算，机内通话为补写。水上迫降是假设分支。')}</p>
+  <p className="history-disclaimer"><a href={source} target="_blank" rel="noreferrer">FAA · N75356</a> · {tr('压缩高度和时间，堤宽、坡度、水位与建筑高度为估算，机组与管制通话为情景改编。水上迫降是假设分支。')}</p>
  </>;
 }
 const stages={

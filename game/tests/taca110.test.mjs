@@ -2,9 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createFlight,advanceFlight,toggleGear,stepFlaps,restoreCheckpoint,radioAltitude,targetSpeed,FT} from '../src/flight.js';
 import {FlightRecording} from '../src/replay/flight-recording.js';
-import {createReplay,replayFrame} from '../src/replay/highlights.js';
+import {createReplay,replayFrame,advanceReplay} from '../src/replay/highlights.js';
 import {airportOf} from '../src/airports/registry.js';
 import {surfaceHeight,waterAt} from '../src/terrain/heightfield.js';
+import {createHash} from 'node:crypto';
+import {readFile,stat} from 'node:fs/promises';
+import {clipUrl,radioClipDuration,setRadioLanguage,holdRadioForPlayback} from '../src/comms/radio.js';
+import {tacaClip,tacaSpeaker} from '../src/history/taca110/media.js';
 import {historicalClip} from '../src/history/media.js';
 import {radioLineText} from '../src/i18n/index.js';
 import {layout,zone} from '../src/history/taca110/layout.js';
@@ -57,9 +61,14 @@ test('complete manual glide, restart sequence, checkpoints and three replay chan
   if(time>=7)assert.equal(q.totalThrustN,0);
   if(time===39)assert(q.taca110.ignition&&q.engines.every(e=>e.n1<22));
  }
- assert.equal(s.radio.history.length,4);
+ assert.equal(s.radio.history.map(l=>l.event).join('/'),
+  'taca110-mayday/taca110-mayday/taca-power/taca-restart/taca-assess/taca-brace');
+ for(const [i,line] of s.radio.history.entries()){
+  if(i)assert(line.started>=s.radio.history[i-1].until+.54);
+  assert.equal(r.sample(0,line.started+.1).radio.active.clip,line.clip);
+ }
  for(const line of s.radio.history)for(const lang of ['zh','en']){
-  const c=historicalClip(line.clip,lang);
+  const c=tacaClip(line.clip,lang)??historicalClip(line.clip,lang);
   assert.equal(radioLineText(line,lang),c.text);
   assert(c.duration>0&&c.sha256.length===64);
  }
@@ -84,7 +93,7 @@ for(const practice of ['slope','water','crest'])test('challenge '+practice+' con
   advanceFlight(s,{brake:true,rudder:practice==='crest'&&s.landed?1:0},.02);r.observe(s);
  }
  const first=s.result;
- assert(first);assert(!first.levelCleared);
+ assert(first);assert(!first.levelCleared);assert(!s.radio.fired['taca110-mayday']);
  advanceFlight(s,{},.02);assert.equal(s.result,first);
  if(practice==='water'){
   assert.equal(s.offField?.heat,undefined);
@@ -194,4 +203,150 @@ test('loaded wheel geometry fades on grass and clears on reverse seek',async()=>
  world.update(s);
  assert.equal(g.attributes.color.getW(0),alpha);
  world.dispose();
+});
+
+function flyTo(s,time,r){
+ while(s.time<time&&!s.result){
+  advanceFlight(s,{},.01);
+  r?.observe(s);
+ }
+ assert(s.time>=time);
+}
+const exchange=['taca110-mayday','taca110-ack'];
+for(const lang of ['zh','en'])test(lang+' distress takes, actual order and both sides of the flameout checkpoint',async()=>{
+ const initial=flight(null,'challenge');
+ flyTo(initial,4.9);
+ assert(!initial.radio.active&&!initial.radio.pending.length);
+ const s=restoreCheckpoint(initial);
+ setRadioLanguage(s,lang);
+ flyTo(s,5.1);
+ assert.equal(s.checkpointLabel,'DUAL FLAMEOUT');
+ assert.equal(s.checkpoint.propulsion.availableThrustN,0);
+ assert(s.checkpoint.radio.fired[exchange[0]]);
+ assert.equal(s.checkpoint.radio.pending.map(l=>l.clip).join(),exchange.join());
+ assert.equal(s.radio.active.started,s.checkpoint.time);
+ flyTo(s,11);
+ const retry=restoreCheckpoint(s);
+ flyTo(retry,23);
+ assert.equal(retry.radio.history.map(l=>l.clip).join(),[...exchange,'us1549-power-0'].join());
+ for(const [i,id] of exchange.entries()){
+  const line=retry.radio.history[i],c=tacaClip(id,lang);
+  assert.equal(line.role,i?'tower':'pilot');
+  assert.equal(c.role,line.role);
+  assert.equal(c.channel,'vhf');
+  assert.equal(line.channel,c.channel);
+  assert.equal(c.actor,lang==='zh'?line.speakerVoice:i?'aria':'guy');
+  assert.equal(line.emergency,'distress');
+  assert.equal(radioLineText(line,lang),c.text);
+  assert.match(tacaSpeaker(line.role,lang),i?/空管|ATC/:/CAPT/);
+  assert.doesNotMatch(c.text+c.synthesisText+tacaSpeaker(line.role,lang),/1549|cactus|鸟击|bird|hudson/i);
+  assert.match(c.text,/TACA 110/);
+  assert.match(c.synthesisText,/塔卡幺幺洞|Taca one one zero/);
+  if(!i){
+   for(const t of [c.text,c.synthesisText]){
+    assert.equal(t.match(/mayday/ig)?.length,3);
+    assert.match(t,/双发失去推力.*迫降|lost thrust in both engines.*forced landing/i);
+   }
+  }else assert.match(c.text,/收到遇险呼叫|roger mayday/i);
+  assert.equal(clipUrl(id,lang),'/'+c.path+'?v='+c.sha256.slice(0,16));
+  const url=new URL('../../public/'+c.path,import.meta.url);
+  assert.equal((await stat(url)).size,c.bytes);
+  assert.equal(createHash('sha256').update(await readFile(url)).digest('hex'),c.sha256);
+  assert.equal(radioClipDuration(id,lang),c.duration+.2);
+  assert(retry.radio.history[i+1].started>=line.started+c.duration+.74);
+ }
+});
+
+test('a busy channel delays the intact pair ahead of ordinary traffic without delaying engine work',()=>{
+ const s=flight();
+ s.radio.active={id:1,clip:'busy',started:0,until:17};
+ s.radio.pending.push({clip:'us1549-assess-0',role:'pilot'});
+ flyTo(s,16.1);
+ assert.equal(s.radio.active.clip,'busy');
+ assert.equal(s.taca110.stage,'apu');
+ assert.equal(s.systems.power.apu,'starting');
+ assert.equal(s.radio.pending.map(l=>l.clip).join(),[...exchange,'us1549-assess-0','us1549-power-0'].join());
+ flyTo(s,18);
+ assert.equal(s.radio.active.clip,exchange[0]);
+ assert(Math.abs(s.radio.active.started-17.55)<.03);
+ flyTo(s,34);
+ assert.equal(s.radio.history.slice(0,5).map(l=>l.clip).join(),['busy',...exchange,'us1549-assess-0','us1549-power-0'].join());
+});
+
+test('APU retry keeps recorded media progress and excludes superseded dialogue from default highlights',()=>{
+ const r=new FlightRecording(),s=flight();
+ setRadioLanguage(s,'en');r.observe(s);
+ flyTo(s,15.95,r);
+ assert.equal(s.radio.active.clip,exchange[1]);
+ holdRadioForPlayback(s,{...s.radio.active,elapsed:3.45},.1,16000);
+ flyTo(s,16.1,r);
+ setRadioLanguage(s,'zh');flyTo(s,22,r);
+ const a=restoreCheckpoint(s);r.retry(a);
+ assert.equal(a.radio.active.played,3.45);
+ holdRadioForPlayback(a,{},1.8,18000);
+ assert(a.radio.active.until>a.time+1.8);
+ assert.equal(a.radio.active.clip,exchange[1]);
+ assert.equal(a.radio.language,'en');
+ assert.equal(r.sample(1,a.time).radio.active.played,3.45);
+ flyTo(a,24,r);
+ assert.equal(a.radio.history.map(l=>l.clip).join(),[...exchange,'us1549-power-0'].join());
+ const replay=createReplay(r);replay.director.complete();
+ const path=replay.clips.slice(replay.startIndex);
+ assert.equal(path.length,2);
+ assert.equal(path[0].end,path[1].start);
+ assert.equal(path[1].segment,1);
+ replay.loading=false;
+ for(const [index,clip] of exchange.entries()){
+  const line=a.radio.history[index];
+  replay.elapsed=line.started-.19;
+  advanceReplay(replay,.5);
+  const frame=replayFrame(replay);
+  assert.equal(frame.state.radio.active.clip,clip);
+  assert.equal(frame.state.time,line.started);
+ }
+ replay.elapsed=path[0].duration-.1;
+ advanceReplay(replay,.15);
+ assert.equal(replay.audioEpoch,0);
+ assert.equal(replayFrame(replay).state.radio.active.clip,exchange[1]);
+ for(const clip of replay.clips.slice(0,replay.startIndex)){
+  assert(clip.end<=5||clip.start>=17.5);
+ }
+ for(const [i,t,clip] of [[0,6,exchange[0]],[0,14,exchange[1]],[1,16.4,exchange[1]],[1,19,'us1549-power-0']]){
+  replay.index=replay.startIndex+i;replay.elapsed=t-path[i].start;
+  const radio=replayFrame(replay).state.radio;
+  assert.equal(radio.language,'en');
+  assert.equal(radio.active.clip,clip);
+ }
+ replay.director.dispose();
+});
+
+test('legacy TACA timeline without distress metadata still reads its original intercom',()=>{
+ const s=flight(),r=new FlightRecording();
+ r.observe(s);
+ s.radio.active={clip:'us1549-power-0',role:'copilot',id:1,started:.5};
+ s.time=.5;r.observe(s);s.time=1;r.observe(s);
+ delete r.segments[0].audio;
+ const replay=createReplay(r);replay.director.complete();replay.elapsed=.7;
+ assert.equal(replayFrame(replay).state.radio.active.clip,'us1549-power-0');
+ replay.director.dispose();
+});
+
+test('the replacement owns the entire exchange at the dual flameout boundary',()=>{
+ const s=flight(),r=new FlightRecording();
+ r.observe(s);flyTo(s,8,r);
+ const a=restoreCheckpoint(s);setRadioLanguage(a,'en');r.retry(a);
+ flyTo(a,22,r);
+ const p=createReplay(r);p.director.complete();
+ const path=p.clips.slice(p.startIndex);
+ assert.equal(path.length,2);
+ assert.equal(path[0].end,s.checkpoint.time);
+ assert.equal(path[0].radioStarts.length,0);
+ assert.equal(path[1].radioStarts.length,3);
+ p.index++;p.loading=false;
+ advanceReplay(p,.5);
+ const frame=replayFrame(p);
+ assert.equal(frame.state.radio.language,'en');
+ assert.equal(frame.state.radio.active.clip,exchange[0]);
+ assert.equal(frame.state.time,frame.state.radio.active.started);
+ p.director.dispose();
 });

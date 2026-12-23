@@ -120,3 +120,14 @@
  .route-flight-actions{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(70px,1fr) minmax(154px,2fr)}
  .level-select .level-grid{grid-template-columns:1fr}
 }
+
+/* Keep TACA transmissions clear of the right-hand checklist and glareshield. */
+.stage:not(.result-active) .radio-caption.taca110{
+ left:2.5%;right:auto;bottom:55%;width:44%;max-width:44%;background:#102333e6
+}
+.radio-caption.taca110>span,.radio-caption.taca110 small{font-size:clamp(10px,1cqw,14px)}
+.radio-caption.taca110 p{font-size:clamp(12px,1.3cqw,18px);line-height:1.4}
+@media(max-height:440px){
+ .stage:not(.result-active) .radio-caption.taca110{bottom:50%;width:48%;max-width:48%}
+ .radio-caption.taca110 p{font-size:clamp(10px,1.55cqw,12px)}
+}

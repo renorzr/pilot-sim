@@ -2,6 +2,7 @@ import {skipUralRescue} from './history/ural178/rescue.js';
 import {taxiRange} from './missions/taxi-speed.js';
 import {GameIcon} from './BrandMark.jsx';
 import {flightInput} from './sim/input.js';
+import {preloadTacaSpeech,tacaSpeaker} from './history/taca110/media.js';
 import {TacaPanel} from './history/taca110/Panel.jsx';
 import {Cx780Panel} from './history/cx780/Panel.jsx';
 import {toggleCx780Park,toggleCx780SpeedBrake} from './history/cx780/runtime.js';
@@ -112,7 +113,7 @@ export function App(){
     }
     publish();
   },[language,publish]);
-  useEffect(()=>{preloadAf447Speech(flight.current);preloadHistoricalSpeech(flight.current);preloadQf32Speech(flight.current);preloadSichuanSpeech(flight.current);},[state.levelId,language]);
+  useEffect(()=>{preloadTacaSpeech(flight.current);preloadAf447Speech(flight.current);preloadHistoricalSpeech(flight.current);preloadQf32Speech(flight.current);preloadSichuanSpeech(flight.current);},[state.levelId,language]);
   useEffect(()=>{preloadRescueAudio(flight.current);},[state.levelId,language]);
   useEffect(()=>{preloadFailureAudio(flight.current);},[state.levelId,language]);
   const resetRate=useCallback(()=>{rate.current=1;rateOrigin.current=null;setTimeScale(1);setFastForwardReset(n=>n+1);},[]);
@@ -313,7 +314,7 @@ export function App(){
         // A historical failure owns the caption until its final report is
         // finished. Keep the replay cursor and sound together through the fade.
         waitingForPrelude=f?.active&&(historicalPrelude||f.paused||f.revealElapsed<=0);
-        advanceReplay(r,historicalPrelude||waitingForPrelude?0:dt,{ready:worlds.ready(),visible,mediaTime:sound.current?.replayTime()});
+        advanceReplay(r,historicalPrelude||waitingForPrelude?0:dt,{ready:worlds.ready(),visible,mediaTime:sound.current?.replayTime(),radioMedia:flight.current.taca110?sound.current?.radioPlaybackState():null});
         // Recorded-time discontinuities are handled by the audio cursor; camera cuts do not reset speech.
         replayVisual=prepareReplayScenery(worlds,r,replayUI.current.resultPanel);
         if(oldAirport!==worlds.current()?.id){setError('');setLoaded(worlds.ready());}
@@ -423,7 +424,7 @@ export function App(){
     if(!syncCaption||!displayRadio?.active)return false;
     const media=sound.current?.radioPlaybackState();
     if(!matchesRadioPlayback(displayRadio,media)||media.bypass)return false;
-    return media.ended||((preparation||displayRadio.active.flight)&&media.loading);
+    return media.ended||((preparation||state.taca110||displayRadio.active.flight)&&media.loading);
   });
   const resultActive=!!state.result&&!showLevels&&!rescuing,cutsceneActive=!!cruiseFrame,callout=state.callouts.at(-1),showCard=!cutsceneActive&&!showLevels&&!playing&&!help&&!state.result&&(!started||viewMode==='cockpit'&&!intro),level=flightLevel(state),wind=windReadout(state.airData.wind,runwayHeading(state));
   const displayViewMode=pushing||intro||historyCover?historicalPresentationView(presentation.current)??'exterior':viewMode,cockpitIntro=intro&&presentation.current?.kind==='sichuan-intro'&&displayViewMode==='cockpit';
@@ -456,8 +457,8 @@ export function App(){
     {started&&!showLevels&&!help&&!state.result&&!pushing&&!intro&&!rescuing&&(showProcedure||state.cx780)&&(state.taca110?<TacaPanel state={state} onRetry={retryStage}/>:state.cx780?<Cx780Panel state={state} onAction={act} onRetry={retryStage}/>:state.af447?<Af447Panel state={state}/>:state.sichuan?<SichuanPanel state={state} onAction={act} onSkip={()=>{resetRate();act(requestSichuanSkip);}}/>:state.qf32?<Qf32Panel state={state} onAction={act}/>:state.historical?<HistoryPanel state={state} onAction={act}/>:ground?<GroundPanel state={state} onAction={act} onRetry={retryStage}/>:['climb','cruise-ready','enroute','enroute-descent','arrival'].includes(state.airline?.phase)?<FlightJourneyPanel state={state} onAction={act} onSkipCruise={()=>beginCruise()}/>:state.airline?.phase==='arrival-preview'?null:<ProcedurePanel state={state} onAction={act} onRetry={retryStage}/>)}
     {started&&!showLevels&&!help&&!state.result&&!intro&&!rescuing&&(state.alerts?.items.some(v=>!v.acknowledged)||state.flightEnvelope?.conditions.length>0)&&<button className={`aural-ack ${state.flightEnvelope?.conditions.some(v=>v.level==='warning')?'envelope-warning':''}`} onClick={()=>act(s=>{if(s.alerts?.items.some(v=>!v.acknowledged))confirmAction(s);})} aria-label="确认并消除告警声音">{state.alerts.items.filter(v=>!v.acknowledged||state.flightEnvelope?.conditions.some(c=>c.key===v.key)).map(v=>v.label).join(' · ')} · 确认告警 / C</button>}
     {!state.result&&!showLevels&&started&&callout&&!state.terrain?.level&&state.time-callout.time<5&&!help&&<div className={`callout-banner ${callout.kind}`} aria-live="polite">{callout.text}</div>}
-    {!cutsceneActive&&!showLevels&&started&&displayRadio?.active&&!captionHidden&&!cx780Caption&&!help&&!rescuing&&(!state.result||!failureState?.active)&&<aside className={`radio-caption ${displayRadio.active.role} ${displayRadio.active.emergency||''}`}
- aria-label="自动无线电通话"><span>{state.taca110?(displayRadio.active.role==='copilot'?'TACA 110 · F/O':'TACA 110 · CAPT'):state.ural178?(displayRadio.active.role==='tower'?(language==='zh'?'茹科夫斯基 · 空管':'Zhukovsky · ATC'):(language==='zh'?'乌拉尔航空 178':'Ural Airlines 178')):state.cx780?cx780Speaker(displayRadio.active.speaker,language):state.af447?(displayRadio.active.speaker==='pilot'?'操纵副驾驶 · 法航447':'监控副驾驶 · 机内协作'):state.sichuan?(displayRadio.active.speaker==='second'?'第二机长 · 机内协作':displayRadio.active.speaker==='cabin'?'乘务长':displayRadio.active.role==='tower'?'成都空管':displayRadio.active.role==='pilot'?'机长 · 四川8633':'副驾驶 · 机内协作'):state.qf32?(displayRadio.active.speaker==='checker'?'检查机长 · 机内协作':displayRadio.active.speaker==='fire'?'机场消防':displayRadio.active.role==='tower'?'新加坡空管':displayRadio.active.role==='pilot'?'机长 · 澳航32':displayRadio.active.role==='pa'?'客舱广播':'副驾驶 · 机内协作'):displayRadio.active.role==='copilot'?'副驾驶 · 机内协作':displayRadio.active.role==='pa'?'客舱广播':state.historical?(displayRadio.active.role==='tower'?'纽约空管':'机长 · Cactus 1549'):displayRadio.active.role==='tower'?(state.airportId!=='training'?'塔台 · 场景频道':'塔台 · 118.700'):displayRadio.active.flight?(language==='en'?'Pilot · ':'飞行员 · ')+displayRadio.active.flight.number:'飞行员 · 云际320'}<small>{displayRadio.active.event==='ground-speed'?taxiRange:displayRadio.active.emergency==='distress'?'遇险通话':displayRadio.active.emergency==='urgency'?'紧迫通话':'自动通话'}</small></span><p>{radioLineText(displayRadio.active,language)}</p></aside>}
+    {!cutsceneActive&&!showLevels&&started&&displayRadio?.active&&!captionHidden&&!cx780Caption&&!help&&!rescuing&&(!state.result||!failureState?.active)&&<aside className={`radio-caption ${state.taca110?'taca110 ':''}${displayRadio.active.role} ${displayRadio.active.emergency||''}`}
+ aria-label="自动无线电通话"><span>{state.taca110?tacaSpeaker(displayRadio.active.role,language):state.ural178?(displayRadio.active.role==='tower'?(language==='zh'?'茹科夫斯基 · 空管':'Zhukovsky · ATC'):(language==='zh'?'乌拉尔航空 178':'Ural Airlines 178')):state.cx780?cx780Speaker(displayRadio.active.speaker,language):state.af447?(displayRadio.active.speaker==='pilot'?'操纵副驾驶 · 法航447':'监控副驾驶 · 机内协作'):state.sichuan?(displayRadio.active.speaker==='second'?'第二机长 · 机内协作':displayRadio.active.speaker==='cabin'?'乘务长':displayRadio.active.role==='tower'?'成都空管':displayRadio.active.role==='pilot'?'机长 · 四川8633':'副驾驶 · 机内协作'):state.qf32?(displayRadio.active.speaker==='checker'?'检查机长 · 机内协作':displayRadio.active.speaker==='fire'?'机场消防':displayRadio.active.role==='tower'?'新加坡空管':displayRadio.active.role==='pilot'?'机长 · 澳航32':displayRadio.active.role==='pa'?'客舱广播':'副驾驶 · 机内协作'):displayRadio.active.role==='copilot'?'副驾驶 · 机内协作':displayRadio.active.role==='pa'?'客舱广播':state.historical?(displayRadio.active.role==='tower'?'纽约空管':'机长 · Cactus 1549'):displayRadio.active.role==='tower'?(state.airportId!=='training'?'塔台 · 场景频道':'塔台 · 118.700'):displayRadio.active.flight?(language==='en'?'Pilot · ':'飞行员 · ')+displayRadio.active.flight.number:'飞行员 · 云际320'}<small>{displayRadio.active.event==='ground-speed'?taxiRange:displayRadio.active.emergency==='distress'?'遇险通话':displayRadio.active.emergency==='urgency'?'紧迫通话':'自动通话'}</small></span><p translate="no">{radioLineText(displayRadio.active,state.taca110?displayRadio.language:language)}</p></aside>}
     {started&&!showLevels&&!help&&!state.result&&!intro&&!rescuing&&!ground&&!state.sichuan&&state.atc?.clearance&&<aside className={`atc-clearance ${state.atc.terrainPriority?'danger':state.routeProtection?.warning||state.atc.deviation&&state.atc.seconds>=6?'deviation':''}`} aria-label="空管当前许可">
       <span>ATC · 当前许可<small>{state.atc.terrainPriority?'避障优先':'自动通话'}</small></span><strong>{state.atc.clearance.label}</strong>
       <p>{state.atc.clearance.altitude!==null?`${state.atc.clearance.climb?'爬升 / 保持':'保持'} ${Math.round(state.atc.clearance.altitude+(state.atc.clearance.elevationFt||0))} ft MSL`:'按进近 / 滑翔路径飞行'}{state.atc.clearance.heading!=null?` · 航向 ${Math.round(state.atc.clearance.heading)}°`:''}</p>

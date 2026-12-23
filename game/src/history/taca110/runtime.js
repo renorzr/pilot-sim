@@ -11,6 +11,7 @@ import {stepWaterDynamics,waterEntryQuality,sweptSurfaceContact} from '../../sim
 import {updateRadio} from '../../comms/radio.js';
 import {assignHistoricalCast,historicalRadioScript} from '../media.js';
 import {activeOffField} from '../off-field-surface.js';
+import {queueTacaDistress,tacaClip} from './media.js';
 import {storm} from './storm.js';
 import {layoutFor} from './layout.js';
 
@@ -18,7 +19,7 @@ function speak(s,key,index=0){
  const r=s.radio,[role,text,channel]=historicalRadioScript.zh[key][index];
  if(r.fired[key])return;
  r.fired[key]=true;
- r.pending.push({clip:'us1549-'+key+'-'+index,event:'taca-'+key,role,text,channel,expires:s.time+9});
+ r.pending.push({clip:'us1549-'+key+'-'+index,event:'taca-'+key,role,text,channel});
 }
 function failBoth(s){
  for(const i of [0,1])setEngineStatus(s,i,'off');
@@ -27,7 +28,7 @@ export function initializeTaca(s,{mode='guided',practice=null}={}){
  const h=s.taca110={mode,id:s.levelId,revision:1,heading:257,tracks:[],weatherSeed:110,stage:practice?'visual':'storm',practice,
   ignition:!!practice,peakOffset:0};
  delete s.arrival;
- assignHistoricalCast(s.radio);
+ assignHistoricalCast(s.radio,{towerVoice:tacaClip('taca110-ack').actor});
  s.radio.pending=[];s.radio.readyAt=0;
  s.weather.gust.seed=110;
  s.weather.wind.speedKt=0;
@@ -54,6 +55,7 @@ function crew(s,checkpoint){
  const h=s.taca110,t=s.time;
  if(h.stage==='storm'&&t>=5){
   failBoth(s);h.stage='flameout';
+  queueTacaDistress(s);
   checkpoint(s,'DUAL FLAMEOUT');
  }else if(h.stage==='flameout'&&t>=6){
   h.stage='windmill';s.engines.forEach((_,i)=>startEngine(s,i));

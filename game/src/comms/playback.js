@@ -65,7 +65,9 @@ export class CommsPlayback {
   return (this.radioLine.onset??this.radioLine.started)+this.radio.currentTime/this.radio.playbackRate;
  }
  update(s,playing,muted,rate=1,{exterior=false,replay=false}={}){
-  const domain=replay?`${s.replayAudio?.segment}:${s.replayAudio?.attempt}:${s.replayAudio?.cycle??0}:${s.replayAudio?.epoch??0}`:null;
+  const audio=s.replayAudio;
+  const span=audio?.radioSpan!=null?'taca:'+audio.radioSpan:audio?.segment+':'+audio?.attempt;
+  const domain=replay?`${span}:${audio?.cycle??0}:${audio?.epoch??0}`:null;
   const jump=replay&&s.time-this.simTime>.8;
   const aligned=jump&&Math.abs(s.time-this.replayTime())<.15;
   const seek=replay&&(this.replayDomain!==domain||playing&&!muted&&!this.running||
@@ -100,7 +102,7 @@ export class CommsPlayback {
    if(url){
     if(seek||url!==this.prepared){
      this.radio.src=url;
-     this.radio.currentTime=replay?Math.max(0,s.time-(line.audioSource?.onset??line.started))*(s.radio?.presentationRate||1):0;
+     this.radio.currentTime=replay?Math.max(0,s.time-(line.audioSource?.onset??line.started))*(s.radio?.presentationRate||1):(line?.played??0);
     }
    }else{
     this.mediaMissing=!!line&&!this.loading;

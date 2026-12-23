@@ -33,6 +33,7 @@ export function departureOf(s){
  return base&&s?.aircraft?aircraftDeparture(base,s):base;
 }
 export const groundActive=s=>!!s.ground&&!s.ground.takeoffCleared&&!s.airborne;
+export const groundFlapsLocked=s=>groundActive(s)&&!!s.ground.arrival;
 export const groundFrozen=s=>groundActive(s)&&(s.ground.stage.startsWith('tow-')||['gate','leaving','skip','parking','parked'].includes(s.ground.stage));
 export const airportIntro=s=>s.ground?.stage==='gate'&&!s.ground.introSkipped&&s.time-s.ground.since<5||s.airline?.phase==='arrival-preview'&&!s.airline.introSkipped;
 const cleaned=points=>points.filter((p,i)=>!i||Math.hypot(p.x-points[i-1].x,p.z-points[i-1].z)>2);

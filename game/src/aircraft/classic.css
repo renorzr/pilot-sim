@@ -18,3 +18,12 @@
 .stage[data-time-of-day=night] .classic-mcp .fcu-selection output{color:#ffc179;background:#100e0e}
 .stage[data-time-of-day=night] .classic-digits{filter:drop-shadow(0 0 1.1px #ff952a80)}
 .stage[data-time-of-day=night] .classic-face{filter:brightness(.87) sepia(.19)}
+.flaps-switch .classic-flaps{display:grid;gap:.12em;text-align:center;font:bold .88cqw/1.1 monospace;white-space:nowrap}
+.flaps-switch .classic-flaps small{font:inherit;color:#b7e7ff}
+.classic-flaps:not([data-status=""]),.classic-flaps:not([data-status=""])+.flap-buttons span{color:#ffbf65}
+.external-control-deck .classic-flaps,.external-control-deck .classic-flaps small{font:9px/1 monospace}
+.apron-controls .classic-flaps,.apron-controls .classic-flaps small{font-size:clamp(10px,.9cqw,15px)}
+.cockpit-rig .flaps-switch:has(.classic-flaps){gap:.08cqw;padding:.1cqw}
+.cockpit-rig .flaps-switch .classic-flaps{font-size:.86cqw;line-height:1;gap:.06em}
+.cockpit-rig .flaps-switch .classic-flaps small{font-size:.76cqw}
+.cockpit-rig .flaps-switch:has(.classic-flaps)>span:first-child{font-size:.85cqw;line-height:1}

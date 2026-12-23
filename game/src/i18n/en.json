@@ -1,4 +1,9 @@
 {
+  "驾驶 {0} 从机位出发，手动选择起飞襟翼（F / Shift+F，建议 Flaps 5）。取得许可后进入跑道并对正，获准起飞后约 {1} kt 抬轮。正爬升收轮，按 ND / FD 离场并逐档收襟翼。": "Start the {0} at the stand. Select takeoff flaps manually (F / Shift+F, Flaps 5 suggested). Enter and line up when cleared. After takeoff clearance, rotate near {1} kt. Gear up on positive climb, follow ND / FD and retract flaps in stages.",
+  "驾驶 {0} 从跑道侧方开始，3000 ft / {1} kt，起落架和襟翼收起。逐档放襟翼，按所选着陆构型完成检查，200 ft 以下手动接管。": "Start the {0} offset at 3000 ft / {1} kt with gear and flaps up. Extend flaps in stages, check the selected landing configuration and take over below 200 ft.",
+  "返场三边 · F 放至 CONF {0}，按航线减速": "Return downwind · F select CONF {0}, slow for route",
+  "襟翼收至 {0} 或以下": "Retract flaps to {0} or less",
+  "起落架收起 / 襟翼 0": "Gear up / flaps 0",
   "自动减速": "Auto braking",
   "牵引车对接": "Tug docking",
   "牵引入位": "Towing to stand",

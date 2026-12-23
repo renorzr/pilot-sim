@@ -2,7 +2,7 @@
 import * as T from '../../game/node_modules/three/build/three.module.js';
 import {GLTFExporter} from '../../game/node_modules/three/examples/jsm/exporters/GLTFExporter.js';
 import {writeFileSync} from 'node:fs';
-import d from '../../game/src/aircraft/definitions/737-300.json' with {type:'json'};
+import d from '../../game/src/aircraft/definitions/737-300-v2.js';
 import uv from '../assets/aircraft/737-300-uv1.json' with {type:'json'};
 globalThis.FileReader=class{
  async readAsArrayBuffer(blob){this.result=await blob.arrayBuffer();this.onloadend();}
@@ -58,8 +58,25 @@ for(const [i,k] of ['L','R'].entries()){
   strip(owner,'',rows.map(([x,y,z,l,h])=>[[0,0],[.07,.7],[.32,1],[1,.06],[1,-.06],[.3,-.7],[.06,-.45],[0,0]].map(([u,v])=>[s*x,y+h*v,z+l*u])),m);
  }
  panel(air,[[1.3,-.8,-3.3,6.1,.48],[5,-.42,-.64,3.42,.29],[10,.28,2.54,1.93,.17],[14.44,.54,5.41,1.1,.08]],grey);
+ // Align the local X rotation axis with each swept hinge. Keep the
+ // original wing stations in model space, including dihedral.
+ function hinge(name,rows,front=false){
+  const [x,y,z,l]=rows[0], [end,,tip,last]=rows.at(-1);
+  const pivot=z+(front?l:0),sweep=Math.atan2(tip+(front?last:0)-pivot,end-x);
+  const frame=add(air,name+'Frame_'+k,s*x,y,pivot);
+  frame.rotation.y=-s*sweep;
+  const joint=add(frame,name+'_'+k);
+  const skin=add(joint,'',-s*x,-y,-pivot);
+  const basis=add(joint,'');
+  basis.rotation.y=s*sweep;
+  basis.add(skin);
+  for(let j=1;j<rows.length;j++)panel(skin,rows.slice(j-1,j+1),light);
+ }
+ hinge('Flap',[[1.85,-.8,2.72,1.1,.08],[5,-.42,2.72,.95,.07]]);
+ hinge('OuterFlap',[[5,-.42,2.72,.95,.07],[10,.28,4.44,.64,.055]]);
+ hinge('Krueger',[[1.92,-.77,-2.88,.53,.095],[3.25,-.63,-1.93,.48,.085],[4.48,-.49,-1.04,.42,.075]],true);
+ hinge('Slat',[[5.23,-.39,-.54,.49,.11],[8,-.0,1.21,.40,.09],[10,.28,2.49,.34,.075],[13.94,.51,5.035,.21,.047]],true);
  for(const [name,x,y,z,rows]of [
-  ['Flap',0,-.8,2.72,[[1.85,0,0,1.1,.08],[5,.38,0,.95,.07],[10,1.08,1.72,.64,.055]]],
   ['Spoiler',0,-.39,1.95,[[3,.02,0,.6,.04],[5,.25,.1,.6,.04],[9,.74,1.52,.48,.03]]],
   ['Aileron',0,.28,4.46,[[10,0,0,.64,.06],[14.44,.26,2.04,.38,.04]]],
   ['Elevator',0,1.8,15.74,[[.55,0,0,.82,.08],[6.35,.6,2.53,.47,.04]]]
@@ -100,4 +117,4 @@ for(const g of d.geometry.runwayContact.groups){
  }
 }
 const bytes=await new GLTFExporter().parseAsync(scene,{binary:true});
-writeFileSync('public/'+d.visual.assetVersions[1].path,new Uint8Array(bytes));
+writeFileSync('public/'+d.visual.assetVersions[d.defaultAppearance.assetVersion].path,new Uint8Array(bytes));

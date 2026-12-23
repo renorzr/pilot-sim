@@ -50,8 +50,9 @@ export function pilotInput(s,{skip=true}={}){
   }else{
    if(s.scenario==='full'||s.arrival){
     if(!s.apprArmed&&s.systems.ils.localizer)toggleApproach(s);
-    if(s.z<14800&&s.flaps<2)stepFlaps(s,1);if(s.z<11000&&!s.gear)toggleGear(s);
-    if(s.z<9250&&s.flaps<3)stepFlaps(s,1);if(s.z<7400&&s.flaps<s.landingConfig)stepFlaps(s,1);
+    const [first,second]=aircraftDefinition(s).flaps.approachSteps??[2,3];
+    if(s.z<14800&&s.flaps<Math.min(first,s.landingConfig))stepFlaps(s,1);if(s.z<11000&&!s.gear)toggleGear(s);
+    if(s.z<9250&&s.flaps<Math.min(second,s.landingConfig))stepFlaps(s,1);if(s.z<7400&&s.flaps<s.landingConfig)stepFlaps(s,1);
     if(s.z<7400){s.spoilersArmed=true;s.autoBrake='MED';if(s.gearPosition>.98&&Math.abs(s.flapPosition-s.landingConfig)<.05)confirmChecklist(s);}
    }
    if(ra<20)setDetent(s,'IDLE');

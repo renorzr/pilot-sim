@@ -704,8 +704,8 @@ speed and visit order. A missed crossing restriction is not repaired by a later
 climb. No normal-flight aircraft motion is assigned by navigation.
 
 A cruise cut requires the initial departure's final segment, track within15
-degrees of that segment, cross-track under1500 m, gear retracted, flaps at1 or
-less,165–225 kt within the procedure speed limit, bank under10 degrees, vertical
+degrees of that segment, cross-track under1500 m, gear retracted, flaps at or below
+CONF 1 (Flaps 5 on the nine-detent 737-300), 165–225 kt within the procedure speed limit, bank under10 degrees, vertical
 speed within1.5 m/s, clearance height minus30/plus300 ft and3 seconds stable,
 with both engines available and no terrain alert. The city great-circle bearing
 is retained for cruise/arrival geometry, not used as the initial departure

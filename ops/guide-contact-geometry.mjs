@@ -7,7 +7,7 @@ import {aircraftRegistry} from '../game/src/aircraft/registry.js';
 
 const result={};
 for(const d of aircraftRegistry.list()){
- const bytes=await readFile(new URL('../public/'+d.visual.assetVersions[1].path,import.meta.url));
+ const bytes=await readFile(new URL('../public/'+d.visual.assetVersions[d.defaultAppearance.assetVersion].path,import.meta.url));
  const {scene}=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
  scene.updateMatrixWorld(true);
  const parts=result[d.id]={};

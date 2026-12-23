@@ -34,7 +34,7 @@ test('all airport practices and flights select only a supported registered aircr
     assert.equal(aircraft.livery,'cathay-bhll-2010');
    }else if(level.id==='history-taca110'){
     const {aircraft}=create();
-    assert.equal(aircraftIdentity(aircraft),'737-300:1:1:classic:taca-n75356:1:737-300-uv1');
+    assert.equal(aircraftIdentity(aircraft),'737-300:2:2:classic:taca-n75356:1:737-300-uv1');
    }else if(level.id==='history-ural178'){
     const {aircraft}=create();
     assert.equal(aircraft.model,'a321-211');

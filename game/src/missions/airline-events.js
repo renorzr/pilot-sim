@@ -1,3 +1,4 @@
+import {remainingFlapStroke} from '../sim/configuration.js';
 import {setEngineStatus} from '../sim/engines.js';
 import {failAutoThrust,jamFlaps,loseILS} from '../sim/systems.js';
 import {createAirDataSensors,updateAirDataSensors} from '../sim/air-data-sensors.js';
@@ -74,7 +75,7 @@ function activate(s,e){
   case 'apOff':s.autoPilot=false;break;
   case 'athrOff':s.autoThrust=s.autoThrustActive=false;break;
   case 'thrust':failAutoThrust(s);break;
-  case 'flaps':jamFlaps(s);s.vapp+=Math.ceil((s.landingConfig-s.flapPosition)*8);break;
+  case 'flaps':jamFlaps(s);s.vapp+=Math.ceil(remainingFlapStroke(s)*8);break;
   case 'gear':sys.gearFailure=true;sys.gearFailedAttempt=s.mission.goAroundCount||0;break;
   case 'brake':sys.autoBrakeUnavailable=true;s.autoBrake='OFF';s.autoBrakeActive=false;break;
   case 'ils':loseILS(s);break;

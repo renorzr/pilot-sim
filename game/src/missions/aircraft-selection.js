@@ -63,8 +63,10 @@ export function readAirlineAircraft(storage,fallback='a320'){try{const model=sto
 export function saveAirlineAircraft(storage,model){try{if(AIRLINE_AIRCRAFT.some(p=>p.model===model))storage?.setItem(KEY,model);}catch{}}
 export function aircraftMissionBriefing(s,level){
  const d=aircraftDefinition(s),model=d.id.toUpperCase();
+ if(d.flaps.manualDeparture&&level.mode==='takeoff')return `驾驶 ${model} 从机位出发，手动选择起飞襟翼（F / Shift+F，建议 Flaps 5）。取得许可后进入跑道并对正，获准起飞后约 ${d.operations.rotationSpeedKt} kt 抬轮。正爬升收轮，按 ND / FD 离场并逐档收襟翼。`;
  if(level.kind==='airline')return `驾驶 ${model} 从始发机位出发，按 F 设置起飞襟翼，按需用 U 开启自动推力，取得地面及起飞许可。抬轮参考 ${d.operations.rotationSpeedKt} kt，正爬升收轮并按 ND / FD 离场。默认连续飞往目的机场，也可在稳定后跳过剩余航程。到港后完成进近、构型、检查和手动着陆，再滑行停靠机位。`;
  if(level.kind==='takeoff')return `驾驶 ${model} 从机位开始，自动推出，按 F 设置起飞襟翼。按地面导航滑行，或跳至跑道外等待点。取得进入许可后手动对正、停稳，等待单独的起飞许可。抬轮参考 ${d.operations.rotationSpeedKt} kt；正爬升收轮，在500 ft以上保持稳定。`;
+ if(d.flaps.manualDeparture)return `驾驶 ${model} 从跑道侧方开始，3000 ft / ${d.operations.arrivalSpeedKt} kt，起落架和襟翼收起。逐档放襟翼，按所选着陆构型完成检查，200 ft 以下手动接管。`;
  return `驾驶 ${model} 从跑道侧方开始，机场以上3000 ft、空速 ${d.operations.arrivalSpeedKt} kt，起落架收起、襟翼0。按 ND / FD 截获进近，逐级完成构型和检查。AP1可选，200 ft以下手动接管，通过稳定检查点后接地、制动停稳。`;
 }
 

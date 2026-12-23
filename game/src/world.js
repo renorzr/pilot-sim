@@ -370,7 +370,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
       updateCount++;
       requestAircraft(s.aircraft??airport.aircraft);
       if(replay&&!aircraftReady)return;
-      oceanWorld?.update(s);
+      oceanWorld?.update(s,replay?.sampleState);
       const animationDt=lastAnimationTime===null?0:Math.max(0,Math.min(.1,s.time-lastAnimationTime));
       if(aircraft&&aircraftReady){lastAnimationTime=s.time;replayDetails?.beforeBase();aircraft.update(s,animationDt);visualOffset=placeAircraft(aircraft.group,s,aircraft.anchors,surfaceHeight);aircraft.group.visible=cinematic||view.mode!=='cockpit';
        if(aircraft.updateBrakes(s,dt,replay)&&aircraft.group.visible)dirty=true;
@@ -430,7 +430,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
     stats() { return { crops:updateEvent?.cropStats?.(),operations:operations?.stats(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,rendererMemory:{...renderer.info.memory,programs:renderer.info.programs?.length||0},exitSigns,city:city?.stats()??null,replayDetails:replayDetails?.stats()??null,historyEffects:historyEffects?.stats()??null }; },
     dispose() {
       if(disposed)return;
-      disposed=true;cityController.abort();operations?.dispose();environment.dispose();stopLanguage();resizeObserver.disconnect();contactShadow.dispose();oceanWorld?.dispose();historyEffects?.dispose();qf32Effects?.dispose();replayDetails?.dispose();aircraft?.dispose();city?.dispose();enrouteGround?.dispose();regionWorld?.dispose();surfaceColor?.dispose();
+      disposed=true;cityController.abort();operations?.dispose();environment.dispose();stopLanguage();resizeObserver.disconnect();contactShadow.dispose();oceanWorld?.dispose();updateEvent?.dispose?.();historyEffects?.dispose();qf32Effects?.dispose();replayDetails?.dispose();aircraft?.dispose();city?.dispose();enrouteGround?.dispose();regionWorld?.dispose();surfaceColor?.dispose();
       const geometries=new Set(sourceGeometries), materials=new Set(), textures=new Set();
       scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material){for(const m of Array.isArray(o.material)?o.material:[o.material])materials.add(m);}});
       materials.forEach(m=>{for(const value of Object.values(m))if(value?.isTexture)textures.add(value);m.dispose();});

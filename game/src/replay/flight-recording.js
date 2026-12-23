@@ -190,6 +190,9 @@ export class FlightRecording{
    });
   }
   if(s.af447||s.airline&&s.airDataSensors){chunk.af447??=new Float32Array(CHUNK*af447Paths.length);af447Parts.forEach((path,i)=>{const v=get(source,path);chunk.af447[row*af447Paths.length+i]=i<af447Numeric.length?v??NaN:this.word(v);});}
+  // The Hudson channel stores scalar history only. Keep the fixed contact
+  // point once per attempt without changing the stride of saved recordings.
+  if(s.historical&&s.water?.firstImpact?.point)seg.waterPoint??={...s.water.firstImpact.point};
   if(s.historical||s.qf32||s.sichuan){chunk.history??=new Float32Array(CHUNK*historyPaths.length);historyPaths.forEach((k,i)=>{const v=get(source,historyParts[i]);chunk.history[row*historyPaths.length+i]=i>=historyNumeric.length?this.word(v):v??NaN;});}
   if(s.sichuan){chunk.sichuanCrackAt??=new Float32Array(CHUNK);chunk.sichuanCrackAt[row]=s.sichuan.crackAt;}
   if(s.flightEnvelope){chunk.safety??=new Float32Array(CHUNK*safetyPaths.length);safetyParts.forEach((path,i)=>{chunk.safety[row*safetyPaths.length+i]=get(s.flightEnvelope,path)??NaN;});}
@@ -368,6 +371,7 @@ export class FlightRecording{
   }
   if(!s.touchdown?.time&&s.touchdown?.time!==0)delete s.touchdown;
   if(!s.water?.phase)delete s.water;
+  else if(seg.waterPoint&&s.water.firstImpact)s.water.firstImpact.point={...seg.waterPoint};
   for(const type of sparseChannels){
    // Older exported sessions have only the sparse timeline. Cache its index once.
    seg.audio??=Object.fromEntries(sparseChannels.map(k=>[k,this.timeline.filter(e=>e.segment===seg.id&&e.type===k)]));

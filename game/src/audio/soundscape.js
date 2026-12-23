@@ -21,7 +21,7 @@ export function soundTargets(s){
     return {running,rumble:running?.5:0,fan:(running?.015+e.spool*.035:(s.historical||s.cx780)?Math.max(0,e.n1)*.00015:0)*(voice.fanGainScale??1),
     frequency:(48+e.n1*.75)*(voice.frequencyScale??1),reverse:reverse?1.4*Math.sqrt(spool):0};
   }),
-  ...(s.historical?{water:s.water?.phase&&s.water.phase!=='complete'?.035*clamp((s.water.waterSpeed||0)/35,0,1.8):0}:{}),
+  ...(s.historical||s.water?{water:s.water?.phase&&s.water.phase!=='complete'?.035*clamp((s.water.waterSpeed||0)/35,0,1.8):0}:{}),
  };
 }
 

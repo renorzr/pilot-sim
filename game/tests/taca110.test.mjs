@@ -195,3 +195,23 @@ test('loaded wheel geometry fades on grass and clears on reverse seek',async()=>
  assert.equal(g.attributes.color.getW(0),alpha);
  world.dispose();
 });
+
+test('both Michoud revisions render the 737 water replay, reset on retry and release the wake',async()=>{
+ const T=await import('three'),{buildMichoud}=await import('../src/history/taca110/world.js');
+ const {frame:legacy}=await import('../src/history/taca110/legacy-layout.js');
+ const s=flight('water','challenge'),r=new FlightRecording();
+ r.observe(s);
+ while(!s.result&&s.time<90){advanceFlight(s,{brake:true},.02);r.observe(s);}
+ const sampleState=time=>r.sample(0,time),entry=s.water.firstImpact.time;
+ for(const id of [layout.id,legacy]){
+  const scene=new T.Scene(),world=buildMichoud(scene,new T.PerspectiveCamera(),new T.Texture(),id);
+  const foam=scene.getObjectByName('ditching-world-foam'),spray=scene.getObjectByName('ditching-side-spray');
+  world.update(sampleState(entry+.6),sampleState);
+  assert(foam.visible&&spray.visible);
+  const p=new T.Vector3().setFromMatrixPosition(new T.Matrix4().fromArray(foam.instanceMatrix.array));
+  assert(Number.isFinite(p.x)&&Math.abs(p.x-s.x)<50&&p.y>0&&p.y<.2);
+  world.update(sampleState(entry-1),sampleState);assert(!spray.visible);
+  world.update(flight());assert(!foam.visible&&!spray.visible);
+  world.dispose();assert(!foam.parent&&!spray.parent);
+ }
+});

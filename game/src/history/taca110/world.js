@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {buildMichoud as legacy} from './legacy-world.js';
-import {layout,roads} from './layout.js';
+import {createWaterWake} from '../water-wake.js';
+import {layout,layoutFor,roads} from './layout.js';
 import {faces,height,zone,section,frame} from './surface.js';
 
 const palette={water:0x618681,marsh:0x687d54,reeds:0x979659,rough:0x90a376,slope:0x99ac61,crest:0xcddd81};
@@ -131,7 +132,16 @@ function wheelMarks(scene){
 }
 
 export function buildMichoud(scene,camera,grass,id=frame){
- if(id!==frame)return legacy(scene,camera,grass);
+ const site=layoutFor(id);
+ const world=site===layout?buildCurrent(scene,camera,grass):legacy(scene,camera,grass);
+ const wake=createWaterWake(scene,{waterAt:site.waterAt,levelAt:site.height,current:{x:0,z:0}});
+ return {...world,update(s,sampleState){
+  world.update(s);
+  wake.update(s,{sampleState});
+ },dispose(){wake.dispose();world.dispose();}};
+}
+
+function buildCurrent(scene,camera,grass){
  const terrain=ground(scene,grass,false);
  terrain.name='shared-DEM-terrain'; // Camera rig samples this surface directly.
  const river=ground(scene,grass,true);industry(scene);banks(scene);

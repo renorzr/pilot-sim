@@ -32,3 +32,40 @@ test('wake allocation remains bounded through a long moving contact and historic
  const {wake}=setup();for(let i=0;i<600;i++)wake.update(fixture(i*.05,{wet:i*.05>=1}));const stats=wake.stats();assert(stats.foam+stats.spray<=stats.capacity);assert(stats.bufferBytes<180000);assert(stats.waterCells<=4096);wake.dispose();
  const s=fixture(1.5,{wet:true}),before=structuredClone(s),scene=new THREE.Scene(),fx=createHistoricalEffects(scene);fx.update(s,null);assert(fx.stats().wake.foam>=0);assert.deepEqual(s,before);fx.dispose();assert.equal(scene.children.length,0);
 });
+
+test('a shoreline crossing the original 4 m cell clips fragments, preserving the wet side',()=>{
+ const scene=new THREE.Scene(),waterAt=x=>x>.25;
+ const wake=createWaterWake(scene,{waterAt,current:{x:0,z:0},levelAt:()=>-8});
+ const at=time=>({...fixture(time,{wet:true}),x:1,z:-65*time,y:-6,yaw:0,velocity:{x:0,z:-65}});
+ wake.update(at(1));wake.update(at(1.2));
+ const foam=scene.getObjectByName('ditching-world-foam');
+ assert(foam.count>0&&wake.stats().spray>0);
+ assert(foam.material.uniforms.clipShore.value);
+ const {data,width}=foam.material.uniforms.shore.value.image;
+ const row=(width-65)*width;
+ assert.equal(data[row],255);
+ assert.equal(data[row+width-1],0);
+ assert(Math.abs(position(foam).y+8)<.2);
+ wake.update({...at(0),x:-5});assert.equal(foam.count,0);
+ wake.dispose();
+});
+
+test('seeking never imports spray from a discarded attempt',()=>{
+ const {wake}=setup();
+ const state={...fixture(3,{height:30}),replayAudio:{segment:2,attempt:2}};
+ wake.update(state,{sampleState:t=>({...fixture(t,{wet:t>=1}),replayAudio:{segment:1,attempt:1}})});
+ assert.equal(wake.stats().foam,0);
+ wake.dispose();
+});
+
+test('open water only uploads the accumulated mask when a bank enters the trail',()=>{
+ const scene=new THREE.Scene();
+ const wake=createWaterWake(scene,{waterAt:x=>x>0,current:{x:0,z:0},levelAt:()=>0});
+ const {clipShore,shore}=scene.getObjectByName('ditching-side-spray').material.uniforms;
+ const sample=(time,x)=>({...fixture(time,{wet:true}),x,z:-60*time,yaw:0,velocity:{x:0,z:-60}});
+ wake.update(sample(1,90));wake.update(sample(1.5,60));
+ assert(!clipShore.value);assert.equal(shore.value.version,0);
+ wake.update(sample(2,10));wake.update(sample(2.2,2));
+ assert(clipShore.value);assert(shore.value.version>0);
+ wake.dispose();
+});

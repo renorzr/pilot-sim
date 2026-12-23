@@ -31,11 +31,11 @@ onto the runway. Stop on the centreline to obtain takeoff clearance.
 Skip pushback retains tug release. Skip taxi stops outside the runway.
 Start lined up in the briefing goes straight to the takeoff clearance call.
 Stage retry (K) restores the current checkpoint, including radio progress.
-Use the flight procedures control to show or hide the crew actions.
-
-Optional crew taxi follows the same route under wheel forces, stopping
-at the holding point and again on runway 12 for clearance. The 300-second
-scenario limit starts at runway readiness.
+The shared procedures panel shows the taxi map, permissions and stage retry.
+No FOLLOW ME vehicle is dispatched at this historical airport. After tug
+release the aircraft waits for pilot input. Both modes use manual thrust,
+steering, braking and flight controls. The 300-second emergency limit starts
+at the strike, independent of the time spent taxiing or waiting for clearance.
 
 The game deliberately postpones the recorded one-metre encounter. For a
 straight return, project the ground velocity to the first runway edge.
@@ -52,21 +52,16 @@ A swept intersection with an inlet or the forward fuselage commits the
 event at the end of that physics tick. A missed flock clears before any new
 prediction. The increased damaged drag coefficient (.106 clean), earlier
 descent and river turn compensate for extra energy and reduced turning
-distance. All crew guidance continues to use stick inputs.
+distance.
 
-Select reduced thrust,
-then arm rotation at 166 kt. About five seconds after the strike select
-TOGA and choose the maize field to the left. Retract gear descending through
-120 ft. Select idle near the elevated road at station 8.45 km.
-Stick movement cancels crew assistance. The player can also fly manually.
-A straight-ahead choice or early gear retraction marks a hypothetical run.
-Practice and alternate landings on land do not update historical records.
+The final checkpoint follows a low descending flight path after the strike.
+Neither a button nor the checkpoint selects the landing surface. Early gear
+retraction marks a hypothetical run. Practice and alternate landings on
+land do not update historical records.
 
-The reduced lever setting (.75), damaged engine capacity fractions (.026 left,
-.80 right, then .745 with sinusoidal variation), N1 approximation, extra drag,
-lift limits and crew control gains are gameplay estimates. The crew option
-commands pitch and roll through the normal stick servo. It cannot set the
-aircraft position, velocity, contact state or result. The available flight
+The damaged engine capacity fractions (.026 left, .80 right, then .745
+with sinusoidal variation), N1 approximation, extra drag and lift limits
+are gameplay estimates. The available flight
 energy, steering, gear and idle timing can change the contact point, speed
 and slide length. The simulator simplifies the autopilot sequence, compressor
 stalls, shutdown at contact and gear travel. It does not reproduce recorder
@@ -88,18 +83,15 @@ dedicated bilingual rescue calls use the dispatch and responder voices from
 the emergency cast. Rebuild them with ops/generate-ural178-rescue.py
 (edge-tts and FFmpeg). The dialogue is dramatized. The thrust
 loss and evacuation are based on reported events. The left-turn instruction
-responds to the player's choice. Guidance is separate on-screen text.
+follows an actual left turn away from the runway track.
 Checkpoints retain the live crew, fire flags and pending lines. Replay stores
 one trail per segment with a prefix count per sampled frame. Seeking reads
 the recorded state without rerunning ground dynamics.
 
 ## Hypothetical Moskva River route
 
-On the 2019 v3 and v4 layouts use the same reduced takeoff and rotation. At about
-five seconds after the strike select TOGA, choose Moskva and retract the gear.
-The crew turns right, then rolls out along the reach between stations 6 and
-7 km. Select idle near 5.5 km. These are gameplay estimates. A late turn,
-gear left down or an excessive descent can still cause a loss.
+On the 2019 v3 and v4 layouts the pilot can fly to the Moskva River.
+Water entry is assessed from the actual flight path and configuration.
 
 Only the charted river polygon supports ditching. Its surface follows the
 scene profile with the same 15 mm offset as the mesh. Local current is

@@ -1,14 +1,14 @@
+import {guiding} from './traffic/follow-me.js';
 import {taxiRange} from './missions/taxi-speed.js';
 import {playerPush} from './traffic/service.js';
-import {guideEligible} from './traffic/follow-me.js';
 import {ArrowCounterClockwise} from '@phosphor-icons/react';
 import {PHASES,KT,skipPushback} from './flight.js';
 import {runwayHeading} from './airports/registry.js';
 import {departureOf,taxiPoints,entryPoints,groundTarget,remainingTaxiDistance,skipTaxi} from './missions/ground.js';
 import {canSkipTaxiIn,skipTaxiIn,canSkipTow,skipTow} from './missions/taxi-in.js';
 
-function TaxiHint({escort=true}){
- return <>{'建议滑行'} {taxiRange} · {escort?'保持车距，转弯减速':'转弯减速'}</>;
+function TaxiHint({state}){
+ return <>{'建议滑行'} {taxiRange} · {guiding(state)?'保持车距，转弯减速':'沿标线滑行，转弯减速'}</>;
 }
 
 export function GroundPanel({state:s,onAction,onRetry}){
@@ -23,7 +23,7 @@ export function GroundPanel({state:s,onAction,onRetry}){
  return <aside className="procedure-panel ground-panel" aria-label="地面滑行导航">
   <div className="procedure-heading"><span>{DEPARTURE.routeReferences.slice(0,4).join(' → ')} → {DEPARTURE.runwayId}</span><b>{PHASES[g.stage]}</b></div>
   <div className="ground-data"><span>GS <b>{(s.airData.groundSpeed*KT).toFixed(1)}</b> kt</span><span>{entry?'对正目标':'等待点'} <b>{Math.round(distance)}</b> m</span></div>
-  <p className="ground-hint">{gate?'发动机、构型与离位由机组自动完成。':entry?'低速进入 · 对正中心线后停稳':<TaxiHint escort={guideEligible(s)}/>}</p>
+  <p className="ground-hint">{gate?'发动机、构型与离位由机组自动完成。':entry?'低速进入 · 对正中心线后停稳':<TaxiHint state={s}/>}</p>
   {!!s.taxiAssessment?.penalty&&<p className="ground-hint" role="status">{`滑行超速累计扣 ${s.taxiAssessment.penalty} 分`}</p>}
   {g.stage==='taxi'&&<button className="checklist-button skip-taxi" onClick={()=>onAction(skipTaxi)}>跳至跑道外等待点</button>}
   {!gate&&<svg className="ground-map" viewBox="0 0 300 212" role="img" aria-label="滑行路线、等待点和飞机位置">
@@ -52,7 +52,7 @@ function ArrivalGroundPanel({state:s,onAction,onRetry}){
  return <aside className="procedure-panel ground-panel arrival-ground-panel" aria-label="到港滑行导航">
   <div className="procedure-heading"><span>{`出口 ${g.exit} · 机位 ${g.stand}`}</span><b>{PHASES[g.stage]}</b></div>
   <div className="ground-data"><span>GS <b>{(s.airData.groundSpeed*KT).toFixed(1)}</b> kt</span><span>{'剩余'} <b>{Math.round(remaining)}</b> m</span></div>
-  <p className="ground-hint">{parking?'机位停稳 · 机组自动关车':towing?'自动牵引入位 · 无需操纵':g.runwayVacated?<TaxiHint/>:'先低速脱离跑道 · 再滑行至机位'}</p>
+  <p className="ground-hint">{parking?'机位停稳 · 机组自动关车':towing?'自动牵引入位 · 无需操纵':g.runwayVacated?<TaxiHint state={s}/>:'先低速脱离跑道 · 再滑行至机位'}</p>
   {!!s.taxiAssessment?.penalty&&<p className="ground-hint" role="status">{`滑行超速累计扣 ${s.taxiAssessment.penalty} 分`}</p>}
   {!parking&&!towing&&<svg className="ground-map" viewBox="0 0 300 212" role="img" aria-label="到港滑行路线与停机位">
    <rect width="300" height="212" rx="6" fill="#10232d"/>

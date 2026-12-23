@@ -12,7 +12,7 @@ import * as T from 'three';
 import {prepareUral178Scene} from '../src/history/ural178/index.js';
 import {birdAt,returnEnvelope} from '../src/history/ural178/encounter.js';
 import {height,afterUral} from '../src/history/ural178/runtime.js';
-import {skipPushback,skipUralDeparture,createFlight,restoreCheckpoint,advanceFlight,toggleGear,setLever,KT} from '../src/flight.js';
+import {stepFlaps,skipPushback,skipUralDeparture,createFlight,restoreCheckpoint,advanceFlight,toggleGear,setLever,KT} from '../src/flight.js';
 import {airportOf} from '../src/airports/registry.js';
 import {FlightRecording} from '../src/replay/flight-recording.js';
 import {createReplay,replayFrame} from '../src/replay/highlights.js';
@@ -47,6 +47,7 @@ function flightInput(s,river=false){
 }
 function runwayStart(mode='guided'){
  const s=createFlight(null,{...frame,ural178:{mode}});
+ assert.ok(stepFlaps(s));
  assert.ok(skipUralDeparture(s));
  for(let i=0;i<600&&!s.ground.takeoffCleared;i++)advanceFlight(s,{},.01);
  assert.equal(s.ground.stage,'ready');
@@ -493,6 +494,7 @@ test('RWY 12 departures, skips and retries meet a moving flock beyond the stoppi
   ['stand',.75,166,12],['skipPush',.68,170,8],['skipTaxi',.93,175,14]
  ]){
   let s=createFlight(null,{...frame,ural178:{fromStand:true}});
+  assert.ok(stepFlaps(s));
   while(s.ground.stage==='gate'&&s.time<60)advanceFlight(s,{},.02);
   if(path==='skipPush')assert.ok(skipPushback(s));
   while(s.ground.stage==='leaving'&&s.time<120)advanceFlight(s,{},.02);

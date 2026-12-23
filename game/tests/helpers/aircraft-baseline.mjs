@@ -1,11 +1,12 @@
 // Deterministic control fixtures, separate from browser flight evidence. The
 // reference values were captured before the aircraft-definition refactor.
-import {createFlight,advanceFlight,toggleGear,beginGoAround,setEngineStatus,KT} from '../../src/flight.js';
+import {createFlight,advanceFlight,stepFlaps,toggleGear,beginGoAround,setEngineStatus,KT} from '../../src/flight.js';
 const sample=s=>({time:s.time,x:s.x,y:s.y,z:s.z,speed:s.speed,verticalSpeed:s.verticalSpeed,pitch:s.pitch,roll:s.roll,yaw:s.yaw,pitchRate:s.pitchRate,rollRate:s.rollRate,yawRate:s.yawRate,gearPosition:s.gearPosition,flapPosition:s.flapPosition,velocity:{...s.velocity},lift:s.airData.lift,drag:s.airData.drag,alpha:s.airData.alpha,thrust:s.totalThrustN,engines:s.engines.map(e=>({status:e.status,spool:e.spool,n1:e.n1,thrustN:e.thrustN})),airborne:s.airborne,landed:s.landed,result:s.result?.title??null,water:s.water?{phase:s.water.phase,damage:s.water.damage,flooding:s.water.flooding,waterSpeed:s.water.waterSpeed}:null});
 export function captureAircraftBaseline(){
  const output={};
  for(const name of ['takeoff','approach','single-engine','go-around','history','history-final']){
   const history=name.startsWith('history'),s=createFlight(name==='takeoff'?'takeoff':'landing',{...(history?{levelId:'history-us1549',historical:{decisionSeed:123,finalApproach:name==='history-final'}}:{}),scenario:name==='single-engine'?'full':'short',pilotVoice:'h',towerVoice:'g',weather:{seed:23}});
+  if(name==='takeoff')stepFlaps(s);
   if(name==='approach')s.autoPilot=true;
   if(name==='single-engine')setEngineStatus(s,0,'failed');
   if(name==='go-around'){beginGoAround(s);s.autoPilot=true;}

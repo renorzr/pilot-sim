@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import * as THREE from 'three';
 import {aircraftRegistry,aircraftDefinition,createAircraftRegistry,DEFAULT_DEFINITION,validateAircraftDefinition} from '../src/aircraft/registry.js';
 import {resolveAircraft,DEFAULT_AIRCRAFT} from '../src/aircraft/catalog.js';
-import {createFlight,advanceFlight,restoreCheckpoint,setEngineStatus} from '../src/flight.js';
+import {createFlight,advanceFlight,restoreCheckpoint,saveCheckpoint,cycleAutoBrake,toggleGear,stepFlaps,setEngineStatus} from '../src/flight.js';
 import {refreshAirData} from '../src/sim/aerodynamics.js';
 import {stepEngines,engineYawMoment} from '../src/sim/engines.js';
 import {stepAttitude} from '../src/sim/controls.js';
@@ -77,4 +77,37 @@ test('additional engines replay their sampled state and an appearance change sta
  s.time=.1;s.engines[2].spool=.6;s.engines[2].n1=68.8;s.engines[3].status='failed';s.engines[3].thrustN=0;r.observe(s);
  const sampled=r.sample(0,.1);assert.equal(sampled.engines.length,4);assert(Math.abs(sampled.engines[2].spool-.6)<1e-6);assert.equal(sampled.engines[3].status,'failed');assert(r.segments[0].chunks[0].extraEngines.byteLength>0);
  s.time=.2;s.aircraft.variant='wingtip-fence';r.observe(s);assert.equal(r.segments.length,2);assert.equal(r.sample(0,.1).aircraft.variant,'sharklet');assert.equal(r.sample(1,.2).aircraft.variant,'wingtip-fence');
+});
+
+for(const d of aircraftRegistry.list())test(d.id+' starts clean and moves the actual takeoff surfaces independently of the lever',()=>{
+ for(const airportId of [undefined,'daxing']){
+  const s=createFlight('takeoff',{aircraft:{model:d.id},airportId});
+  assert.equal(s.ground?.stage,airportId?'gate':undefined);
+  assert.ok(['0','UP'].includes(d.flaps.labels[0]));
+  advanceFlight(s,{},.05);
+  assert.equal(s.flaps,0);assert.equal(s.flapPosition,0);
+  assert.equal(s.spoilersArmed,false);assert.equal(s.autoBrake,'OFF');assert.equal(s.autoThrust,false);
+  assert.equal(toggleGear(s),false);
+  assert.ok(stepFlaps(s));assert.equal(s.flapPosition,0);
+  s.spoilersArmed=true;cycleAutoBrake(s);
+  advanceFlight(s,{},.05);
+  const increment=.05*d.flaps.rate;
+  assert.equal(s.flapPosition,increment);
+  saveCheckpoint(s,'moving');
+  const recording=new FlightRecording();recording.observe(s);
+  assert.ok(stepFlaps(s,-1));advanceFlight(s,{},.05);assert.equal(s.flapPosition,0);
+  const restored=restoreCheckpoint(s),frame=recording.sample(0,restored.time);
+  for(const state of [restored,frame]){
+   assert.equal(state.flaps,1);assert.ok(Math.abs(state.flapPosition-increment)<1e-6);
+   assert.equal(state.spoilersArmed,true);assert.equal(state.autoBrake,s.autoBrake);
+  }
+  advanceFlight(restored,{},.05);
+  assert.equal(restored.flapPosition,2*increment);
+  const flap=d.visual.rig.transforms.find(t=>t.signal==='flapAngle'||t.signal==='flapPosition');
+  const joint=new THREE.Group(),rig=createAircraftRig(name=>name===flap.node?joint:null,d);
+  const read=()=>joint[flap.property][flap.axis];
+  rig.update(restored);const moving=read();
+  assert.ok(stepFlaps(restored,-1));rig.update(restored);assert.equal(read(),moving);
+  advanceFlight(restored,{},.05);rig.update(restored);assert.notEqual(read(),moving);
+ }
 });

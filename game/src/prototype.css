@@ -651,6 +651,13 @@ html[lang=en] .help-panel{max-height:86%;overflow-y:auto}
  .stage-tabs button span{font-size:12px;overflow-wrap:anywhere}
  .level-grid{grid-template-columns:1fr}
 }
+.apron-controls{position:absolute;z-index:5;top:15%;left:1.6%;display:grid;grid-template-columns:1.35fr 2fr .9fr;gap:5px;width:clamp(315px,36cqw,490px);background:#081b2dda;color:white;padding:6px;border-radius:8px}
+.apron-controls .cockpit-switch>span:first-child,.apron-controls .fcu-mode{font-size:clamp(10px,1cqw,14px)}
+.apron-controls .flap-status{font-size:clamp(12px,1.1cqw,16px)}
+.apron-controls small{font-size:clamp(10px,.85cqw,13px)}
+.apron-controls .flap-buttons{width:100%}
+.apron-controls .flap-buttons span{font-size:8px}
+.apron-controls .flap-buttons button{font-size:16px;min-width:30px;min-height:30px}
 .pushback-panel{position:absolute;bottom:7%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:1.5em;white-space:nowrap;z-index:5;padding:.6em 1em;background:#081b2dda;border-radius:.7em;color:#fff;font-size:clamp(12px,1.3cqw,20px)}
 .pushback-panel span{min-width:13em;text-align:center}.pushback-panel .skip-pushback{color:#9be6ff;border:1px solid #9be6ff80;padding:.65em 1em;border-radius:.5em}
 .historical-presentation[data-ural-rescue]{padding-top:6cqh}

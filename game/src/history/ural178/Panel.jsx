@@ -5,7 +5,7 @@ import {X} from '@phosphor-icons/react';
 export function UralBriefing({state:s,onReset}){
  return <>
   <div className="briefing-config">{['guided','challenge'].map(mode=><button key={mode} className={s.ural178.mode===mode?'selected':''} data-ural={mode} onClick={()=>onReset(null,false,{ural178:{mode}})}>{mode==='guided'?'引导':'挑战'}</button>)}</div>
-  <p className="card-description">{t('牵引车脱离后由你操纵。通话为改编录音，水上迫降为假设情境。')}</p>
+  <p className="card-description">{t('牵引车脱离后手动滑行。按 F 设置起飞襟翼。通话为改编录音，水上迫降为假设情境。')}</p>
  </>
 }
 export function UralResult({state:s,onRetry,onRestart,onClose}){

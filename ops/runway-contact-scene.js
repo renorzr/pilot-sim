@@ -1,7 +1,7 @@
 // Browser-only, explicit pre-flight QA fixture. Not imported by the application.
 import * as THREE from '../game/node_modules/three/build/three.module.js';
 import {runwayFixture} from '../game/tests/helpers/runway-fixture.mjs';
-import {advanceSimulation,setDetent,toggleGear,beginGoAround,adjustStick} from '../game/src/flight.js';
+import {advanceSimulation,stepFlaps,setDetent,toggleGear,beginGoAround,adjustStick} from '../game/src/flight.js';
 import {flightInput} from '../game/src/sim/input.js';
 import {loadAircraftVisual} from '../game/src/aircraft/visual.js';
 import {placeAircraft,placeCockpitCamera} from '../game/src/views/aircraft-pose.js';
@@ -38,7 +38,7 @@ if(taxi){
 }
 window.__runwayQA={snapshot:taxi?()=>({...snapshot(),taxi:taxiSnapshot()}):snapshot,logs:()=>logs,milestones:()=>milestones};
 document.querySelector('#start').onclick=()=>{playing=true;previous=performance.now();};
-addEventListener('keydown',e=>{e.preventDefault();if(!playing||s.result)return;const actions={KeyT:()=>s.mode==='landing'?beginGoAround(s):setDetent(s,'TOGA'),KeyZ:()=>setDetent(s,'IDLE'),KeyG:()=>toggleGear(s)};if(actions[e.code]){if(!e.repeat)actions[e.code]();return;}if(!e.repeat){const n={ArrowDown:.08,ArrowUp:-.08}[e.code];if(n)adjustStick(s,n,0);}keys.add(e.code);});addEventListener('keyup',e=>keys.delete(e.code));
+addEventListener('keydown',e=>{e.preventDefault();if(!playing||s.result)return;const actions={KeyF:()=>stepFlaps(s),KeyT:()=>s.mode==='landing'?beginGoAround(s):setDetent(s,'TOGA'),KeyZ:()=>setDetent(s,'IDLE'),KeyG:()=>toggleGear(s)};if(actions[e.code]){if(!e.repeat)actions[e.code]();return;}if(!e.repeat){const n={ArrowDown:.08,ArrowUp:-.08}[e.code];if(n)adjustStick(s,n,0);}keys.add(e.code);});addEventListener('keyup',e=>keys.delete(e.code));
 function frame(now){const elapsed=Math.min(.5,(now-previous)/1000);previous=now;const before={y:s.y,vy:s.velocity.y,pitch:s.pitch};if(playing&&!s.result)advanceSimulation(s,flightInput(keys,{},pointerStick),elapsed,{onStep:state=>{if(!lastTick.airborne&&state.airborne&&!liftoff)liftoff={time:state.time,yBefore:lastTick.y,yAfter:state.y,vyBefore:lastTick.vy,vyAfter:state.velocity.y,pitchBefore:lastTick.pitch,pitchAfter:state.pitch};maxDy=Math.max(maxDy,Math.abs(state.y-lastTick.y));lastTick={y:state.y,vy:state.velocity.y,airborne:state.airborne,pitch:state.pitch};}});
  visual.update(s,elapsed);placeAircraft(visual.group,s);placeCockpitCamera(cockpit,s);visual.group.updateMatrixWorld(true);
  if(playing&&contactSpec&&s.time-lastLogged>=.05){

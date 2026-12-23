@@ -52,7 +52,7 @@ import {skipUralDeparture,createFlight,adjustStick,centerStick,getInstruction,ra
 import {createWorld} from './world.js';
 import {EngineAudio} from './audio.js';
 import {Instruments,FCU,AircraftControls} from './aircraft/cockpits.jsx';
-import {ProcedurePanel,Briefing} from './CockpitPanels.jsx';
+import {ProcedurePanel,Briefing,ConfigurationControls} from './CockpitPanels.jsx';
 import {cockpitFrameAsset} from './views/fcu-layout.js';
 import {StickReadout} from './StickReadout.jsx';
 import {FastForwardButton} from './FastForwardButton.jsx';
@@ -466,6 +466,7 @@ export function App(){
     </aside>}
     {started&&!showLevels&&!help&&!state.result&&state.stallWarning?.active&&<div className="stall-alert" role="alert"><strong>STALL · 失速警告</strong>{!state.af447&&!state.cx780&&<span>前推侧杆降低迎角 · 检查速度与推力</span>}</div>}
     {started&&!showLevels&&!help&&!state.result&&state.terrain?.level>0&&<div className={`terrain-alert severity-${state.terrain.level}`} role="alert"><strong>{state.terrain.level===2?'PULL UP':'TERRAIN AHEAD'}</strong><span>{state.terrain.level===2?'地形危险 · 立即避让':'前方地形升高'}</span></div>}
+    {pushing&&!intro&&!showLevels&&!help&&!state.result&&<div className="apron-controls"><ConfigurationControls state={state} onAction={act} apron/></div>}
     {(state.ground?.stage==='leaving'||state.ural178&&state.ground?.stage==='gate'&&!intro)&&started&&!showLevels&&!help&&!state.result&&<PushbackPanel onRetry={retryStage} onAction={act} state={state}/>}
     {intro&&!state.historical&&!state.qf32&&!state.sichuan&&<div className="airport-intro"><p>{airportOf(state).english} · {airportOf(state).ident}</p><h2>{airportOf(state).name}</h2><span>{state.airline?.phase==='arrival-preview'||presenting?'目的机场 · 进近前展示':`${state.ground?.stand} 机位 · 自动离位准备`}</span><button className="text-button skip-intro" onClick={skipIntro}>跳过机场展示</button></div>}
     {(intro&&(state.historical||state.qf32||state.sichuan||state.af447)||rescuing)&&<HistoricalPresentationOverlay presentation={presentation.current} playing={playing} onSkip={skipIntro} onPause={pause}/>}

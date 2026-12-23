@@ -39,7 +39,7 @@ try{
   })()`);
   const r=samples.rendered;assert(r.both.left>r['left-failed'].left*1.4);assert(r['left-failed'].right>r.none.right*1.5);assert(r.none.left>0,'wind remains');assert(r.reverse.left>r.roll.left,'reverse roar adds energy over the same ground roll / RPM baseline');assert(r.contact.impact>r.idle.impact,'brief impact adds energy above the restored landing idle engine/wind bed');assert.equal(r.paused.left,0);console.log('Offline rendered waveform: both / one / no engines, wind, contact, reverse and pause passed',r);
  }
- await choose('engine-out');await tap('KeyT','t');
+ await choose('engine-out');await tap('KeyF','f');await tap('KeyU','u');await tap('KeyT','t');
  await b.waitFor('window.__flightSim.snapshot().engines.every(e=>e.spool>.8)',15000);samples.both=await audio();
  await b.waitFor('window.__flightSim.snapshot().speed*1.94384>126',90000);await b.key('ArrowDown','ArrowDown');
  await b.waitFor('window.__flightSim.snapshot().pitch>.18',15000);await b.key('ArrowDown','ArrowDown','keyUp');

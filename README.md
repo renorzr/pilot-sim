@@ -24,7 +24,10 @@ with one airport selects it directly. Pick two airports in sequence to set depar
 pair starts a new route. The airport card opens takeoff/approach practice.
 Selection keeps the map view fixed. Great-circle
 routes cross the date line correctly; route focus includes polar arcs. Flights
-start at a real stand with an airport aerial view and automatic crew preparation.
+start with an aerial view of the airport and automatic pushback from the stand.
+For all ground starts, including U6 178, flaps start retracted. Use F / Shift+F
+to extend or retract them one step at a time. Set spoilers (B), autobrake (M)
+and autothrust (U) as needed where available. Skipping taxi keeps your selections.
 Select departure and arrival runways independently; see [multi-runway coverage and exit signs](docs/MULTI-RUNWAY.md) for route limitations.
 
 Taxi manually or skip to the runway-external holding point; entry, lineup and

@@ -95,7 +95,7 @@ try{for(const c of cases){
  }
  const snap=()=>b.evaluate('window.__runwayQA.snapshot()'),tap=async(code,key)=>{await b.key(code,key);await b.key(code,key,'keyUp');};
  let dragging=false;const pad=await b.evaluate('(()=>{const r=document.querySelector("#stick").getBoundingClientRect();return{x:r.x+r.width/2,y:r.y,h:r.height};})()');const stick=async pitch=>{await b.send('Input.dispatchMouseEvent',{type:dragging?'mouseMoved':'mousePressed',x:pad.x,y:pad.y+(pitch+1)*pad.h/2,button:'left',buttons:1,clickCount:1});dragging=true;};
- await b.click('#start');let initial=await snap();assert(initial.frames>0);if(c.kind!=='touch-and-go')await tap('KeyT','t');
+ await b.click('#start');let initial=await snap();assert(initial.frames>0);if(c.kind!=='touch-and-go'){await tap('KeyF','f');await tap('KeyT','t');}
  let rotated=false,released=false,touched=false,toga=false,complete=false,td=null;const deadline=Date.now()+140000;
  while(Date.now()<deadline){const s=await snap();if(s.result){assert(c.kind==='excess',JSON.stringify({case:c,result:s.result}));assert(s.runwayContact.events.length);complete=true;break;}
   if(c.kind==='touch-and-go'){

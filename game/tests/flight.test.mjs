@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createFlight, advanceFlight, adjustStick, centerStick, RUNWAY,setMotion } from '../src/flight.js';
+import { createFlight, advanceFlight, stepFlaps, adjustStick, centerStick, RUNWAY,setMotion } from '../src/flight.js';
 
 function fly(state, controls, seconds=120) {
   for(let i=0;i<seconds*50&&!state.result;i++)advanceFlight(state,controls(state),.02);
   return state;
 }
 test('takeoff reaches a stable climb rather than touching down at liftoff',()=>{
-  const s=fly(createFlight('takeoff'),s=>({throttle:1,pitch:s.speed>64&&s.pitch<.20?1:0}));
+  const s=createFlight('takeoff');assert(stepFlaps(s));
+  fly(s,s=>({throttle:1,pitch:s.speed>64&&s.pitch<.20?1:0}));
   assert.equal(s.result?.success,true);
   assert.equal(s.result?.title,'起飞成功');
   assert(s.y>85);

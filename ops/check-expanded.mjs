@@ -42,7 +42,7 @@ try{
    samples[id]=await snap();await b.screenshot(`${evidence}/expanded-${id}-fault.png`);await tap('KeyP','p');console.log('Real event, keyboard handling and unavailable system UI:',id);
   }
  }else if(mode==='engine-out'||mode==='dual-glide'){
-  const id=mode;await choose(id);await start();if(id==='engine-out')await tap('KeyT','t');
+  const id=mode;await choose(id);await start();if(id==='engine-out'){await tap('KeyF','f');await tap('KeyU','u');await tap('KeyT','t');}
   let lastStage=-1,lastLog=-1,braking=false;const deadline=Date.now()+850000;
   while(Date.now()<deadline){
    let s=await snap();if(s.result)break;if(!s.playing)throw Error('Unexpected pause');

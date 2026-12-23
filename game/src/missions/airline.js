@@ -36,7 +36,7 @@ export function initializeAirline(s,level,options){
  }
  s.airline.navigation=departureNavigation(origin,destination);
  s.airline.profile=routeProfile(origin,destination,s.airline.distanceKm,s.airline.navigation);
- s.selectedAltitude=s.airline.navigation.altitude;s.autoThrust=true;
+ s.selectedAltitude=s.airline.navigation.altitude;
 }
 export const arrivalPreview=s=>s.airline?.phase==='arrival-preview';
 const radioDone=(s,event)=>s.radio.fired[event]&&!s.radio.pending.some(l=>l.event===event)&&s.radio.active?.event!==event;

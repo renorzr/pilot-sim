@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-import {createFlight,advanceFlight,restoreCheckpoint,skipPushback,skipUralDeparture,setLever,KT} from '../src/flight.js';
+import {createFlight,advanceFlight,restoreCheckpoint,stepFlaps,cycleAutoBrake,skipPushback,skipUralDeparture,setLever,KT} from '../src/flight.js';
 import {airportOf,AIRPORTS} from '../src/airports/registry.js';
 import {AIRPORT_MISSIONS,AIRLINE_ROUTES} from '../src/missions/catalog.js';
 import {prepareUral178Scene} from '../src/history/ural178/index.js';
@@ -40,7 +40,7 @@ function until(s,done,input=()=>({}),seconds=65){
 function retry(s){
  const r=restoreCheckpoint(s);
  for(const key of ['stage','entryCleared','takeoffCleared','lineupComplete'])assert.equal(r.ground[key],s.ground[key]);
- for(const key of ['x','z','yaw','flapPosition','gearPosition'])assert.equal(r[key],s.checkpoint[key]);
+ for(const key of ['x','z','yaw','flaps','flapPosition','spoilersArmed','autoBrake','gearPosition'])assert.equal(r[key],s.checkpoint[key]);
  assert.equal(r.radio.pending[0]?.clip,s.checkpoint.radio.pending[0]?.clip);
  assert.equal(r.radio.active?.clip,s.checkpoint.radio.active?.clip);
  assert.ok(r.mission.practice);
@@ -109,7 +109,7 @@ test('skips retain the tug disconnect and independent clearance checkpoints',()=
  until(s,()=>s.ground.stage==='taxi');
  const d=departureOf(s);
  assert.equal(s.x,d.handoff.x);assert.equal(s.yaw,d.handoff.yaw);
- assert.ok(s.engines.every(e=>e.status==='running')&&s.flapPosition===1);
+ assert.ok(s.engines.every(e=>e.status==='running')&&s.flaps===0&&s.flapPosition===0);
  const taxi=retry(s);
  const clock=taxi.traffic.ticks;
  assert.ok(skipTaxi(taxi));
@@ -125,7 +125,7 @@ test('skips retain the tug disconnect and independent clearance checkpoints',()=
  assert.equal(held.radio.history.at(-1).role,'tower');
 });
 test('direct departure waits for the tower and retry arms exactly one strike',()=>{
- const s=create();assert.ok(skipUralDeparture(s)&&!skipUralDeparture(s));
+ const s=create();assert.ok(stepFlaps(s));assert.ok(skipUralDeparture(s)&&!skipUralDeparture(s));
  assert.equal(s.z,departureOf(s).lineup.z);assert.equal(s.x,0);assert.equal(s.yaw,0);
  assert.ok(s.ground.lineupComplete&&!s.ground.takeoffCleared);
  assert.equal(s.radio.pending.length,1);assert.equal(s.radio.pending[0].event,'takeoff');
@@ -135,7 +135,10 @@ test('direct departure waits for the tower and retry arms exactly one strike',()
  recording.write(s);
  assert.equal(recording.sample(0,s.time).ground.takeoffCleared,true);
  const ready=retry(s);assert.equal(ready.airData.groundSpeed,0);
- assert.ok(ready.engines.every(e=>e.status==='running')&&ready.flapPosition===1);
+ assert.ok(ready.engines.every(e=>e.status==='running'));
+ assert.equal(ready.flaps,1);
+ assert.ok(ready.flapPosition>0&&ready.flapPosition<1);
+ until(ready,()=>ready.flapPosition===1,()=>({brake:true}),5);
  setLever(ready,.75);
  until(ready,()=>birds(ready)>0,()=>{assert.ok(!ready.ural178.strikeAt);return ready.speed*KT<166?{}:{stick:{pitch:(Math.PI/15-ready.pitch)*21,roll:0}};});
  assert.ok(ready.airborne&&height(ready)>=1&&ready.runwayContact.flightEstablished);
@@ -172,6 +175,7 @@ test('airborne state alone cannot cause a strike without a runway departure',()=
 for(const push of [false,true])for(const taxi of [false,true]){
  test(`Ural departure via push skip=${push}, taxi skip=${taxi} can stop beyond the lineup marker`,()=>{
   const s=create();
+  if(push){assert.ok(stepFlaps(s));assert.ok(stepFlaps(s));}
   until(s,()=>s.ground.stage==='leaving');
   if(push)assert.ok(skipPushback(s));
   assert.equal(!!s.ground.pushSkipped,push);
@@ -196,7 +200,8 @@ for(const push of [false,true])for(const taxi of [false,true]){
   until(lined,()=>lined.ground.takeoffCleared,()=>({brake:true}));
   const ready=retry(lined);
   assert.ok(ready.ground.entryCleared&&ready.ground.lineupComplete&&ready.ground.takeoffCleared);
-  assert.ok(ready.engines.every(e=>e.status==='running')&&ready.gearPosition===1&&ready.flapPosition===1);
+  assert.ok(ready.engines.every(e=>e.status==='running')&&ready.gearPosition===1);
+  assert.equal(ready.flaps,push?2:0);assert.equal(ready.flapPosition,ready.flaps);
   assert.ok(ready.radio.history.some(l=>l.clip==='ural178-takeoff-0')&&!birds(ready));
  });
 }
@@ -362,6 +367,7 @@ for(const mode of ['guided','challenge'])test(mode+' gives the pilot full contro
 
 for(const mode of ['guided','challenge'])test(mode+' does not rotate or steer without input, including legacy strike retries',()=>{
  const s=createFlight(null,{...frame,ural178:{mode,fromStand:false}});
+ assert.ok(stepFlaps(s));
  until(s,()=>s.ground.takeoffCleared);
  setLever(s,.75);
  until(s,()=>s.speed*KT>167);
@@ -377,4 +383,24 @@ for(const mode of ['guided','challenge'])test(mode+' does not rotate or steer wi
  assert.equal(r.throttle,.75);
  assert.equal(r.ural178.stage,'strike');
  assert.equal(birds(r),1);
+});
+
+for(const manual of [false,true])test('direct U6 178 departure and retry keep the actual flap travel, manual='+manual,()=>{
+ const s=create();
+ if(manual){
+  assert.ok(stepFlaps(s)&&stepFlaps(s));s.spoilersArmed=true;cycleAutoBrake(s);
+ }
+ advanceFlight(s,{},.02);
+ const position=s.flapPosition;
+ assert.equal(position,manual?.22*.02:0);
+ assert.ok(skipUralDeparture(s));assert.equal(s.flapPosition,position);
+ const r=retry(s);
+ advanceFlight(r,{},.02);assert.equal(r.flapPosition,2*position);
+ until(r,()=>r.ground.takeoffCleared);
+ const ready=retry(r);assert.equal(ready.flaps,manual?2:0);
+ assert.equal(ready.spoilersArmed,manual);assert.equal(ready.autoBrake,s.autoBrake);
+ const previous=ready.flapPosition;
+ advanceFlight(ready,{},.02);
+ assert.equal(ready.flapPosition,previous+position);
+ assert.equal(ready.spoilersDeployed,false);assert.equal(ready.autoBrakeActive,false);
 });

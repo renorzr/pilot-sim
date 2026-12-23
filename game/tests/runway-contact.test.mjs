@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {runwayFixture} from './helpers/runway-fixture.mjs';
 import {aircraftDefinition,validateAircraftDefinition} from '../src/aircraft/registry.js';
-import {advanceFlight,advanceSimulation,createFlight,beginGoAround,setDetent,setMotion,KT,restoreCheckpoint,saveCheckpoint} from '../src/flight.js';
+import {advanceFlight,advanceSimulation,createFlight,stepFlaps,beginGoAround,setDetent,setMotion,KT,restoreCheckpoint,saveCheckpoint} from '../src/flight.js';
 import {bodyPoint} from '../src/sim/body-transform.js';
 import {contactTelemetry,sweptRunwayBody,integrateRunwayMotion,initializeRunwayContact} from '../src/sim/runway-contact.js';
 import {runwaySurfaceAt,runwayStrips} from '../src/terrain/runway-surface.js';
@@ -19,7 +19,7 @@ import {eventRunwayStrips} from '../src/history/event-world.js';
 const models=['a319','a320','a321-211','a330-203','a380'],evidence=[];
 const finite=s=>[s.y,s.velocity.y,s.pitch,s.pitchRate,s.roll,s.rollRate].every(Number.isFinite);
 for(const model of models)test(model+' supports, rotates, unloads and leaves continuously at actual tyre clearance',()=>{
- const s=runwayFixture({model,airportId:model==='a330-203'?'lax@6L':'changi'});setDetent(s,'TOGA');let nose=false,liftoff=null,minGap=0,maxCorrection=0,previous=s.airborne;const samples=[];
+ const s=runwayFixture({model,airportId:model==='a330-203'?'lax@6L':'changi'});assert(stepFlaps(s));setDetent(s,'TOGA');let nose=false,liftoff=null,minGap=0,maxCorrection=0,previous=s.airborne;const samples=[];
  for(let i=0;i<7000&&!s.result&&!liftoff;i++){
   const before={y:s.y,vy:s.velocity.y,pitch:s.pitch};
   advanceFlight(s,{pitch:s.speed*KT>(model==='a321-211'?142:model==='a319'||model==='a320'?125:model==='a330-203'?155:145)&&s.pitch<(model==='a330-203'?.12:.15)?1:0},.01);assert(finite(s));

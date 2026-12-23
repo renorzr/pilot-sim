@@ -5,8 +5,12 @@ import {trimAlpha,criticalAlpha} from '../src/sim/aerodynamics.js';
 import {aircraftDefinition} from '../src/aircraft/registry.js';
 // Test pilot: observes flight/visual geometry and uses the public control path.
 // It does not assign aircraft position, velocity or a successful result.
-import {advanceFlight,radioAltitude,clamp,toggleGear,stepFlaps,setDetent,setLever,toggleAP,toggleApproach,confirmAction,confirmChecklist,beginGoAround,targetSpeed,KT} from '../src/flight.js';
+import {advanceFlight,radioAltitude,clamp,toggleGear,stepFlaps,toggleAutoThrust,setDetent,setLever,toggleAP,toggleApproach,confirmAction,confirmChecklist,beginGoAround,targetSpeed,KT} from '../src/flight.js';
 import {holdConfiguration} from '../src/missions/runtime.js';
+export function configureTakeoff(s){
+ if(s.flaps===0)stepFlaps(s);
+ if((s.airline||s.route)&&!s.autoThrust)toggleAutoThrust(s);
+}
 export function pilotInput(s,{skip=true}={}){
  if(arrivalPreview(s))return{};if(skip&&canSkipCruise(s)){skipCruise(s);return{};}
  if(!skip&&s.airline&&s.airborne&&s.flaps>0&&s.mode!=='landing'&&radioAltitude(s)>500&&Math.abs(s.flapPosition-s.flaps)<.05)stepFlaps(s,-1);
@@ -14,7 +18,7 @@ export function pilotInput(s,{skip=true}={}){
  const ground=groundPilot(s,{skip:true});if(ground)return ground;
  const kind=s.mission?.kind,ra=radioAltitude(s),route=s.route,preFinal=route?.active&&!route.inFinal;
  if(s.mission?.fault&&!s.mission.acknowledged)confirmAction(s);
- if(!s.airborne&&!s.landed){if(s.throttle<.9)setDetent(s,'TOGA');return {pitch:s.speed*KT>=125&&s.pitch<.16?1:0};}
+ if(!s.airborne&&!s.landed){configureTakeoff(s);if(s.throttle<.9)setDetent(s,'TOGA');return {pitch:s.speed*KT>=125&&s.pitch<.16?1:0};}
  if(s.mode==='takeoff'&&!s.landed&&s.gear&&s.verticalSpeed>.5)toggleGear(s);
  // Follow the developing flight path while retaining AoA margin, rather than
  // holding a shallow fixed attitude or pulling through the warning threshold.

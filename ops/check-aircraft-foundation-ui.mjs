@@ -22,7 +22,7 @@ try{
  await choose('engine-out');
  const start=await snap();assert.equal(start.aircraft.definitionVersion,1);assert.equal(start.engines.length,2);assert.equal(start.aircraft.livery,'yunji');report.initial=start.aircraft;
  await b.screenshot(output+'/cockpit.png');await raster(false);
- await tap('KeyT','t');await b.waitFor('window.__flightSim.snapshot().engines.every(e=>e.spool>.8)&&window.__flightSim.audioStats().soundscape.outputRms>.001',20000);report.normalAudio=await audio();
+ await tap('KeyF','f');await tap('KeyU','u');await tap('KeyT','t');await b.waitFor('window.__flightSim.snapshot().engines.every(e=>e.spool>.8)&&window.__flightSim.audioStats().soundscape.outputRms>.001',20000);report.normalAudio=await audio();
  await b.waitFor('window.__flightSim.snapshot().speed*1.94384>126',120000);
  await b.key('ArrowDown','ArrowDown');await b.waitFor('window.__flightSim.snapshot().pitch>.18',20000);await b.key('ArrowDown','ArrowDown','keyUp');
  await b.waitFor('window.__flightSim.snapshot().mission.triggered&&window.__flightSim.snapshot().stickPitch===0',30000);

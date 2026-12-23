@@ -4,7 +4,7 @@ import englishPilotClean from '../src/comms/english-pilot-clean.json' with {type
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {stat}from 'node:fs/promises';
-import {createFlight,advanceFlight,advanceSimulation,setDetent,setLever,stepFlaps,restoreCheckpoint,setEngineStatus,KT}from '../src/flight.js';
+import {createFlight,advanceFlight,advanceSimulation,setDetent,setLever,stepFlaps,skipPushback,cycleAutoBrake,toggleAutoThrust,restoreCheckpoint,setEngineStatus,KT}from '../src/flight.js';
 import {DEPARTURE,airportIntro,groundActive,groundFrozen,skipTaxi,skipAirportIntro}from '../src/missions/ground.js';
 import {groundPilot}from './ground-pilot.mjs';
 import {pilotInput}from './pilot.mjs';
@@ -25,17 +25,17 @@ test('real stand 107 starts stopped, unpowered and with no runway permission; tr
 });
 test('airport view can be skipped independently of automatic preparation and permission',()=>{
  const s=create();assert(skipAirportIntro(s));assert(s.ground.introSkipped);assert.equal(s.ground.stage,'gate');assert(!s.ground.entryCleared);const before=structuredClone(s);advanceSimulation(s,{},0);assert.deepEqual(s,before);
- until(s,s=>s.ground.stage==='taxi');assert.equal(s.x,DEPARTURE.handoff.x);assert.equal(s.flapPosition,1);assert(s.engines.every(e=>e.status==='running'));assert.equal(s.throttle,0);assert(!s.radio.fired.takeoff);
+ until(s,s=>s.ground.stage==='taxi');assert.equal(s.x,DEPARTURE.handoff.x);assert.equal(s.flaps,0);assert.equal(s.flapPosition,0);assert(s.engines.every(e=>e.status==='running'));assert.equal(s.throttle,0);assert(!s.radio.fired.takeoff);
 });
 test('skip transfers only to a stationary external hold, preserves failures and requires manual entry',()=>{
  const s=atTaxi();setEngineStatus(s,0,'failed');setEngineStatus(s,1,'off');setLever(s,.1);advanceFlight(s,{steer:.7},.02);assert(skipTaxi(s));assert(groundFrozen(s));until(s,s=>s.ground.stage==='holding');
  assert.equal(s.x,DEPARTURE.hold.x);assert.equal(s.z,DEPARTURE.hold.z);assert.equal(s.airData.groundSpeed,0);assert.equal(s.throttle,0);assert.equal(s.stickRoll,0);assert(s.ground.heldShort);assert(!s.ground.entryCleared&&!s.ground.lineupComplete&&!s.ground.takeoffCleared);assert(!s.radio.fired.takeoff);assert(s.ground.skippedSeconds>200);assert.equal(s.engines[0].status,'failed');assert.equal(s.engines[1].status,'off');
  const restored=restoreCheckpoint(s);assert.equal(restored.x,s.x);assert.equal(restored.ground.stage,'holding');assert(!restored.ground.entryCleared);assert.equal(restored.engines[0].status,'failed');
 });
-test('taxi limits actual engine demand, keeps wheels down, and automatically retains takeoff configuration',()=>{
- const s=atTaxi();assert(!stepFlaps(s));setDetent(s,'TOGA');assert.equal(s.throttle,0);setLever(s,1);assert.equal(s.throttle,.18);
+test('taxi limits actual engine demand, keeps wheels down, and accepts manual flap selection',()=>{
+ const s=atTaxi();assert(stepFlaps(s));setDetent(s,'TOGA');assert.equal(s.throttle,0);setLever(s,1);assert.equal(s.throttle,.18);
  for(let i=0;i<300;i++)advanceFlight(s,{pitch:1},.02);
- assert(s.engines.every(e=>e.command<=.18));assert(Math.abs(s.pitch)<.01);assert(s.noseWheelDown&&s.runwayContact.supportN>0);assert(s.runwayContact.wheels.every(w=>w.gap===null||w.gap>=-.01));assert(!s.airborne);assert.equal(s.flaps,1);
+ assert(s.engines.every(e=>e.command<=.18));assert(Math.abs(s.pitch)<.01);assert(s.noseWheelDown&&s.runwayContact.supportN>0);assert(s.runwayContact.wheels.every(w=>w.gap===null||w.gap>=-.01));assert(!s.airborne);assert.equal(s.flaps,1);assert.equal(s.flapPosition,1);
 });
 for(const skip of[false,true])test(`${skip?'skipped':'complete'} taxi, stopped hold, manual lineup, separate clearances and takeoff complete through controls`,()=>{
  const s=create();let stages=new Set();until(s,s=>s.ground.takeoffCleared,s=>{stages.add(s.ground.stage);return groundPilot(s,{skip})||{};},600);
@@ -104,4 +104,65 @@ test('late preparation playback spans the overhead cut and releases pushback in 
   until(s,s=>s.ground.stage==='leaving',undefined,30);
   assert.deepEqual(s.radio.history.map(l=>l.role),['pilot','tower']);
  }
+});
+
+for(const skipPush of [false,true])for(const skip of [false,true])for(const manual of [false,true]){
+ test(`airline configuration through runway clearance: skipPush=${skipPush}, skipTaxi=${skip}, manual=${manual}`,()=>{
+  const s=createFlight(null,{levelId:'pkx-hgh',randomEvents:false,operationsSeed:17});
+  assert.equal(s.flaps,0);assert.equal(s.flapPosition,0);
+  if(manual){
+   assert.ok(stepFlaps(s)&&stepFlaps(s));s.spoilersArmed=true;cycleAutoBrake(s);toggleAutoThrust(s);
+  }
+  const brake=s.autoBrake,stages=new Set();
+  assert.equal(brake!=='OFF',manual);
+  const check=f=>{
+   assert.equal(f.flaps,manual?2:0);assert.equal(f.spoilersArmed,manual);assert.equal(f.autoBrake,brake);
+   assert.equal(f.autoThrust,manual);assert.ok(!f.autoThrustActive&&!f.autoBrakeActive&&!f.spoilersDeployed);
+   assert.ok(f.gear&&f.gearPosition===1);
+   if(!manual)assert.equal(f.flapPosition,0);
+  };
+  until(s,f=>f.ground.takeoffCleared,f=>{
+   const stage=f.ground.stage;
+   if(!stages.has(stage)){
+    stages.add(stage);check(f);
+    if(stage==='leaving'&&skipPush)assert.ok(skipPushback(f));
+    if(stage!=='gate'&&stage!=='leaving'&&stage!=='skip'){
+     const r=restoreCheckpoint(f);check(r);advanceFlight(r,{brake:true},.02);check(r);
+    }
+   }
+   return groundPilot(f,{skip})||{};
+  });
+  for(const stage of ['gate','leaving','taxi','holding','lineup','takeoff-clearance'])assert.ok(stages.has(stage),stage);
+  assert.equal(stages.has('skip'),skip);assert.ok(s.ground.heldShort&&s.ground.entryCleared&&s.ground.lineupComplete);
+  assert.ok(s.ground.manualEntryDistance>120);assert.equal(s.flapPosition,s.flaps);check(s);
+  const ready=restoreCheckpoint(s);check(ready);setDetent(ready,'TOGA');assert.equal(ready.throttle,1);
+ });
+}
+
+test('the frozen push and skip advance one actuator tick and preserve an in-transit hold checkpoint',()=>{
+ const s=create();
+ until(s,f=>f.ground.stage==='leaving');
+ assert.ok(stepFlaps(s));advanceFlight(s,{},.02);assert.equal(s.flapPosition,.22*.02);
+ assert.ok(skipPushback(s));assert.equal(s.flapPosition,.22*.02);
+ until(s,f=>f.ground.stage==='taxi');
+ assert.ok(stepFlaps(s,-1));until(s,f=>f.flapPosition===0);
+ assert.ok(skipTaxi(s));assert.ok(stepFlaps(s));
+ const start=s.time;
+ until(s,f=>f.ground.stage==='holding');
+ assert.ok(Math.abs(s.flapPosition-(s.time-s.ground.skippedSeconds-start)*.22)<1e-8);
+ const r=restoreCheckpoint(s);assert.equal(r.flaps,1);assert.equal(r.flapPosition,s.flapPosition);
+ advanceFlight(r,{},.02);assert.equal(r.flapPosition,s.flapPosition+.22*.02);
+});
+
+test('legacy gate snapshots keep separate targets and actual positions; taxi-in stays crew controlled',()=>{
+ const s=create();
+ Object.assign(s.checkpoint,{flaps:1,flapPosition:.4,autoBrake:'MED',spoilersArmed:true});
+ delete s.checkpoint.aircraft.definitionVersion;
+ const r=restoreCheckpoint(s);
+ assert.equal(r.flaps,1);assert.equal(r.flapPosition,.4);
+ advanceFlight(r,{},.02);assert.equal(r.flapPosition,.4+.22*.02);
+ assert.ok(r.spoilersArmed);assert.equal(r.autoBrake,'MED');
+ const arrival=createFlight('landing');
+ arrival.airborne=false;arrival.landed=true;arrival.ground={arrival:true,stage:'taxi-in'};
+ assert.equal(stepFlaps(arrival,-1),false);assert.equal(arrival.flaps,arrival.landingConfig);
 });

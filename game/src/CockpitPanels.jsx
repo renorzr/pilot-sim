@@ -18,7 +18,7 @@ import {getLevel,flightLevel} from './missions/catalog.js';
 import {runwayOf,airportOf} from './airports/registry.js';
 import {levelChecks,holdConfiguration} from './missions/runtime.js';
 import { AirplaneLanding, ArrowCounterClockwise, CheckCircle, Play, Warning } from '@phosphor-icons/react';
-import { clamp, KT, NM, PHASES, radioAltitude, thrustDetent, targetSpeed, landingChecks, stepFlaps, toggleGear, toggleAP, toggleApproach, approachAvailable, setDetent, setLever, cycleAutoBrake, toggleReverse, beginGoAround, confirmChecklist,toggleAutoThrust,confirmAction } from './flight.js';
+import { clamp, KT, NM, PHASES, radioAltitude, thrustDetent, targetSpeed, landingChecks, flapSelectionLocked, stepFlaps, toggleGear, toggleAP, toggleApproach, approachAvailable, setDetent, setLever, cycleAutoBrake, toggleReverse, beginGoAround, confirmChecklist,toggleAutoThrust,confirmAction } from './flight.js';
 
 function FCUTarget({value,onDecrease,onIncrease,decreaseLabel,increaseLabel,disabled=false}){
  return <div className="fcu-value-control"><output>{value}</output><div className="fcu-step-buttons"><button aria-label={increaseLabel} disabled={disabled} onClick={onIncrease}>+</button><button aria-label={decreaseLabel} disabled={disabled} onClick={onDecrease}>−</button></div></div>;
@@ -51,26 +51,37 @@ export function FCU({state:s,onAction,children,physical=false,classic=false,read
     </div><div className="fcu-mode-bank" style={physical?FCU_STYLES.modes:undefined}>
     <button className={`fcu-mode ${s.autoPilot?'on':''}`} disabled={!!s.ural178||!s.systems.apAvailable||s.systems.power?.source==='BAT'} onClick={()=>onAction(toggleAP)} aria-pressed={s.autoPilot} aria-label="自动驾驶 AP1">{classic?'CMD A':'AP1'}<small>A</small></button>
     <button className={`fcu-mode ${s.flightDirector?'on':''}`} disabled={!s.systems.fdAvailable} onClick={()=>onAction(f=>{if(f.systems.fdAvailable)f.flightDirector=!f.flightDirector;})} aria-pressed={s.flightDirector} aria-label="飞行指引 FD">FD<small>D</small></button>
-    <button className={`fcu-mode ${s.autoThrust?'on':''}`} disabled={!s.systems.autoThrustAvailable||classic&&s.systems.power.source!=='GEN'} onClick={()=>onAction(toggleAutoThrust)} aria-pressed={s.autoThrust} aria-label="自动推力 A/THR">{classic?'A/T':'A/THR'}<small>{s.systems.autoThrustAvailable?'U':'FAULT'}</small></button>
+    <AutoThrustSwitch state={s} onAction={onAction} classic={classic}/>
     <button className={`fcu-mode ${s.apprArmed?'on':''}`} disabled={s.goAround||!approachAvailable(s)||!s.systems.ils.localizer||!s.systems.ils.glideSlope} onClick={()=>onAction(toggleApproach)} aria-pressed={s.apprArmed} aria-label="进近预位 APPR">{classic?'APP':'APPR'}<small>I</small></button>
     </div>
     {children}
   </section>;
 }
+function AutoThrustSwitch({state:s,onAction,classic}){
+  return (
+    <button className={`fcu-mode ${s.autoThrust?'on':''}`} disabled={!s.systems.autoThrustAvailable||classic&&s.systems.power.source!=='GEN'} onClick={()=>onAction(toggleAutoThrust)} aria-pressed={s.autoThrust} aria-label="自动推力 A/THR">{classic?'A/T':'A/THR'}<small>{s.systems.autoThrustAvailable?'U':'FAULT'}</small></button>
+  );
+}
+export function ConfigurationControls({state:s,onAction,apron=false}){
+  const FLAPS=flapLabels(s),flapsLocked=flapSelectionLocked(s);
+  const movingFlaps=s.flapPosition!==s.flaps;
+  return <>
+      <div className="cockpit-switch flaps-switch"><span>襟翼 <kbd>F / ⇧F</kbd></span><strong className="flap-status">{s.systems.flapsJammed?`${FLAPS[Math.round(s.flapPosition)]} 卡阻`:FLAPS[s.flaps]}<small>{flapsLocked&&!s.systems.flapsJammed?' 保持构型':!s.systems.flapsJammed&&s.cx780?.flapRelief?' F RELIEF':movingFlaps?' 移动中':''}</small></strong><div className="flap-buttons"><button disabled={flapsLocked||s.flaps===0} onClick={()=>onAction(f=>stepFlaps(f,-1))} aria-label="襟翼收一档">−</button><span>CONF</span><button disabled={flapsLocked||s.flaps===FLAPS.length-1} onClick={()=>onAction(f=>stepFlaps(f,1))} aria-label="襟翼放一档">+</button></div></div>
+      <div className="systems-pair"><button className={`cockpit-switch ${s.spoilersArmed?'armed':''}`} onClick={()=>onAction(f=>{f.spoilersArmed=!f.spoilersArmed;})} aria-pressed={s.spoilersArmed} aria-label="扰流板预位 B"><span>扰流板</span><small>{s.spoilersDeployed?'已展开':s.spoilersArmed?'预位 ARM':'未预位'}</small></button><button className={`cockpit-switch ${s.autoBrake!=='OFF'?'armed':''}`} onClick={()=>onAction(cycleAutoBrake)} aria-label="自动刹车 M"><span>自动刹车</span><small>{s.autoBrakeActive?'制动中':s.autoBrake}</small></button></div>
+      {apron&&<AutoThrustSwitch state={s} onAction={onAction} classic={!!s.systems.power}/>}
+  </>;
+}
 export function AircraftControls({state:s,onAction,brakePointer}){
-  const definition=aircraftDefinition(s),FLAPS=flapLabels(s);
-  const configLocked=holdConfiguration(s)||groundActive(s),flapsLocked=configLocked||s.systems.flapsJammed;
+  const definition=aircraftDefinition(s),gearLocked=holdConfiguration(s)||groundActive(s);
   const movingGear=Math.abs(s.gearPosition-(s.gear?1:0))>.02;
-  const movingFlaps=Math.abs(s.flapPosition-s.flaps)>.04;
   return <section className={`controls ${definition.cockpit.controlsClass}`} aria-label="飞机构型与推力">
     <div className="throttle-control"><label htmlFor="throttle">推力杆</label><output>{groundActive(s)?`${Math.round(s.throttle*100)}%`:thrustDetent(s)}</output>
       <div className="throttle-track"><input id="throttle" type="range" min="0" max={groundActive(s)?definition.thrust.taxiLeverMax*100:100} value={Math.round(s.throttle*100)} disabled={!!s.result||groundFrozen(s)} aria-label="推力杆位置" onChange={e=>onAction(f=>setLever(f,Number(e.target.value)/100))}/><span className="lever-mark cl-mark">{groundActive(s)?'TAXI':'CL'}</span></div>
       <div className="detent-buttons"><button disabled={groundActive(s)} onClick={()=>onAction(f=>setDetent(f,'CL'))} title="CL 档 · L" aria-label="推力杆 CL">CL</button><button onClick={()=>onAction(f=>setDetent(f,'IDLE'))} title="IDLE · Z" aria-label="推力杆 IDLE">IDLE</button></div>
     </div>
     <div className="switches">
-      <button onClick={()=>onAction(toggleGear)} className={`cockpit-switch ${movingGear?'moving':''}`} disabled={!!s.result||configLocked} aria-pressed={s.gear} aria-label="起落架 G"><span>起落架 <kbd>G</kbd></span><span className="gear-lights" aria-hidden="true">{Array.from({length:definition.gear.lights},(_,i)=>i).map(i=><i key={i} className={movingGear?'transit':s.gearPosition>.98?'on':''}/>)}</span><small>{movingGear?'移动中':s.gearPosition>.98?'已放下':'已收起'}</small></button>
-      <div className="cockpit-switch flaps-switch"><span>襟翼 <kbd>F / ⇧F</kbd></span><strong className="flap-status">{s.systems.flapsJammed?`${FLAPS[Math.round(s.flapPosition)]} 卡阻`:FLAPS[s.flaps]}<small>{configLocked?' 保持构型':!s.systems.flapsJammed&&s.cx780?.flapRelief?' F RELIEF':movingFlaps?' 移动中':''}</small></strong><div className="flap-buttons"><button disabled={!!s.result||flapsLocked||s.flaps===0} onClick={()=>onAction(f=>stepFlaps(f,-1))} aria-label="襟翼收一档">−</button><span>CONF</span><button disabled={!!s.result||flapsLocked||s.flaps===FLAPS.length-1} onClick={()=>onAction(f=>stepFlaps(f,1))} aria-label="襟翼放一档">+</button></div></div>
-      <div className="systems-pair"><button className={`cockpit-switch ${s.spoilersArmed?'armed':''}`} onClick={()=>onAction(f=>{f.spoilersArmed=!f.spoilersArmed;})} aria-pressed={s.spoilersArmed} aria-label="扰流板预位 B"><span>扰流板</span><small>{s.spoilersDeployed?'已展开':s.spoilersArmed?'预位 ARM':'未预位'}</small></button><button className={`cockpit-switch ${s.autoBrake!=='OFF'?'armed':''}`} onClick={()=>onAction(cycleAutoBrake)} aria-label="自动刹车 M"><span>自动刹车</span><small>{s.autoBrakeActive?'制动中':s.autoBrake}</small></button></div>
+      <button onClick={()=>onAction(toggleGear)} className={`cockpit-switch ${movingGear?'moving':''}`} disabled={!!s.result||gearLocked} aria-pressed={s.gear} aria-label="起落架 G"><span>起落架 <kbd>G</kbd></span><span className="gear-lights" aria-hidden="true">{Array.from({length:definition.gear.lights},(_,i)=>i).map(i=><i key={i} className={movingGear?'transit':s.gearPosition>.98?'on':''}/>)}</span><small>{movingGear?'移动中':s.gearPosition>.98?'已放下':'已收起'}</small></button>
+      <ConfigurationControls state={s} onAction={onAction}/>
       <div className="systems-pair"><button className={`cockpit-switch ${s.reverse?'engaged':''}`} onClick={()=>onAction(toggleReverse)} aria-pressed={s.reverse} aria-label="反推 V"><span>反推</span><small>{s.cx780?(s.engines.some(e=>e.reversePosition>.95)?'REV':s.reverse?'SEL':'V'):s.reverse?'REV':'V'}</small></button><button {...brakePointer} className={`cockpit-switch brake-switch ${s.brake?'engaged':''}`} aria-label="按住刹车" aria-pressed={s.brake}><span>刹车</span><small>空格</small></button></div>
     </div>
   </section>;
@@ -85,7 +96,7 @@ export function ProcedurePanel({state:s,onAction,onRetry}){
     {label:'空速至少 150 kt',ok:s.speed*KT>=150},
     {label:`爬升至 ${s.selectedAltitude} ft 附近`,ok:ra>=s.selectedAltitude-30},
   ]:s.mode==='takeoff'?[
-    {label:'襟翼起飞档',ok:s.flaps>=1&&s.flaps<=3},
+    {label:'襟翼起飞档',ok:s.flaps>=1&&s.flaps<=3&&s.flapPosition===s.flaps},
     {label:'推力 FLX / TOGA',ok:s.throttle>.87},
     {label:`速度达到 ${aircraftDefinition(s).operations.rotationSpeedKt} kt`,ok:s.speed*KT>=aircraftDefinition(s).operations.rotationSpeedKt},
     {label:'离地并收起落架',ok:s.airborne&&s.gearPosition<.02},
@@ -141,6 +152,6 @@ export function Briefing({state:s,onReset,onStart,onRunway,onHelp,loaded,error,s
       <p className="card-description">{s.scenario==='full'?'从机场外开始，截获 ILS、减速放襟翼、完成检查，再决定落地或复飞。':'已对准 ILS 并完成着陆构型，专注末进近、拉平和接地减速。'}</p>
     </>:<p className="card-description">{!loaded?'正在加载机场素材…':started?'杆位已回中，飞机姿态保持。准备好后继续。':'FLX / TOGA 加速，125 节后按 ↓ 后拉至约 12° 后松键，离地后收轮。'}</p>}
     <div className="card-actions"><button className="primary-button" disabled={!loaded||!!error} onClick={onStart}><Play weight="fill"/>{error?'无法启动':!loaded?'加载中':started?'继续飞行':level?'开始关卡':s.mode==='landing'?'开始进近':'开始起飞'}</button>{!started&&s.ural178&&s.ground&&<button className="text-button" data-ural="runway" disabled={!loaded||!!error} onClick={onRunway}>直接进入起飞准备</button>}<button className="text-button" onClick={onHelp}>操作说明</button></div>
-    {!started&&!s.taca110&&!s.ural178&&!s.cx780&&<p className="assist-note">{s.af447?'全程手动操纵 · 人工推力 · 固定1×':s.sichuan?'恢复供氧、遵守地形 · 面罩 O · 人工推力':s.qf32?'按实际损伤评估与返场 · 等待段可快进':s.historical?'连续滑翔与水面物理 · 正式飞行固定 1×':level?.kind==='dual-glide'?'手飞 + 滑翔 FD · 无推力 / 无自动驾驶':s.route?'手动起飞 · CL 后 A/THR 控速 · AP1 可选辅助':s.mode==='takeoff'?'手动推力 + FD 指引 · 方向舵辅助默认开启':'手飞 + FD 指引 + A/THR 控速 · AP1 可选辅助'} · 松键回杆</p>}
+    {!started&&!s.taca110&&!s.ural178&&!s.cx780&&<p className="assist-note">{s.af447?'全程手动操纵 · 人工推力 · 固定1×':s.sichuan?'恢复供氧、遵守地形 · 面罩 O · 人工推力':s.qf32?'按实际损伤评估与返场 · 等待段可快进':s.historical?'连续滑翔与水面物理 · 正式飞行固定 1×':level?.kind==='dual-glide'?'手飞 + 滑翔 FD · 无推力 / 无自动驾驶':s.route?'F 设置起飞襟翼 · U 开启 A/THR · AP1 可选辅助':s.mode==='takeoff'?'手动推力 + FD 指引 · 方向舵辅助默认开启':'手飞 + FD 指引 + A/THR 控速 · AP1 可选辅助'} · 松键回杆</p>}
   </section>;
 }

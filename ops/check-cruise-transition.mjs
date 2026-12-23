@@ -24,7 +24,7 @@ try{
  await b.send('Emulation.setDeviceMetricsOverride',{width:800,height:500,deviceScaleFactor:.5,mobile:false});
  await click('[data-stage-id="airline"]');await click('[data-route-slot="origin"]');await chooseMapAirport(b,origin);await click('[data-route-slot="destination"]');await chooseMapAirport(b,'daxing');await click('.route-events input');await click('.enter-flight');
  await b.waitFor('!!document.querySelector(".flight-card .primary-button")&&!document.querySelector(".flight-card .primary-button").disabled',300000);await click('[data-view-mode="'+viewMode+'"]');await b.send('Emulation.setDeviceMetricsOverride',{width:480,height:300,deviceScaleFactor:.5,mobile:false});await click('.flight-card .primary-button');
- await b.waitFor('window.__flightSim.snapshot().ground.stage==="taxi"',180000);await click('.skip-taxi');await b.waitFor('window.__flightSim.snapshot().ground.stage==="holding"',60000);
+ await b.waitFor('window.__flightSim.snapshot().ground.stage==="taxi"',180000);await tap('KeyF','f');await tap('KeyU','u');await click('.skip-taxi');await b.waitFor('window.__flightSim.snapshot().ground.stage==="holding"',60000);
  await b.send('Emulation.setDeviceMetricsOverride',{width:480,height:300,deviceScaleFactor:.5,mobile:false});
  if(viewMode==='exterior'){
   const p=await b.evaluate('(()=>{for(let y=60;y<260;y+=10)for(let x=20;x<450;x+=10)if(document.elementFromPoint(x,y)?.classList.contains("external-camera-input"))return{x,y};})()');assert(p);

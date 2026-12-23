@@ -18,7 +18,7 @@ export function initializeExpanded(s,l){
  if(l.initialSpeed)s.speed=l.initialSpeed/KT;
  if(l.startAltitude){s.y=aircraftDefinition(s).airframe.referenceHeight+l.startAltitude/FT;s.previousRA=l.startAltitude;}
  if(l.kind==='circuit'||l.kind==='engine-return'){
-  s.route=createRoute();s.autoThrust=true;s.selectedAltitude=1500;s.landingChecklistConfirmed=false;s.gates=[];
+  s.route=createRoute();s.selectedAltitude=1500;s.landingChecklistConfirmed=false;s.gates=[];
  }
  if(l.kind==='crosswind'){
   Object.assign(s.weather,{wind:{speedKt:8,directionDeg:180,vertical:0},gust:{amplitude:1,period:11,seed:27},runwayFriction:.4,rain:.55,overcast:.7,visibility:18000});
@@ -128,7 +128,7 @@ export function expandedInstruction(s){
  if(s.route?.active&&!s.route.inFinal){
   if(!s.airborne)return null;
   if(s.gear)return '正爬升后 G 收轮 · 按 ND 航线飞行';
-  if(s.throttle>.85&&ra(s)>300)return 'L 选择 CL，A/THR 控速 · A 可辅助航线';
+  if(s.throttle>.85&&ra(s)>300)return 'L 选择 CL，U 可开启 A/THR · A 可辅助航线';
   if(s.route.index>=2&&s.flaps<2)return '进入三边 · F 放至 CONF 2，按航线减速';
   if(s.route.index>=3&&(!s.gear||s.flaps<s.landingConfig))return '四边准备着陆 · G 放轮，F 放至着陆构型';
   return `${s.route.points[s.route.index].name} · 目标 ${Math.round(s.route.targetAltitude)} ft · 按 ND 转弯`;

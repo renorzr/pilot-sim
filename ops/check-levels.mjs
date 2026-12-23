@@ -17,7 +17,7 @@ const choose=async id=>{
 const start=()=>b.click('.flight-card .primary-button');
 const retract=async()=>{await b.key('ShiftLeft','Shift');await tap('KeyF','f');await b.key('ShiftLeft','Shift','keyUp');};
 async function takeoff(){
- await start();await tap('KeyT','t');assert.equal((await snap()).throttle,1);
+ await start();await tap('KeyF','f');await tap('KeyT','t');assert.equal((await snap()).throttle,1);
  await b.waitFor('window.__flightSim.snapshot().speed*1.94384>=125',120000);
  await b.key('ArrowDown','ArrowDown');await b.waitFor('window.__flightSim.snapshot().pitch>.195',20000);
  await b.key('ArrowDown','ArrowDown','keyUp');

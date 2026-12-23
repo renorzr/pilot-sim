@@ -18,7 +18,7 @@ test('all airport practices and flights select only a supported registered aircr
   if(!missionSupportsAircraft(level,preset.model)){assert.throws(()=>createFlight(null,{levelId:level.id,aircraft:{model:preset.model}}));continue;}
   const s=createFlight(null,{randomEvents:false,levelId:level.id,aircraft:{model:preset.model}}),d=aircraftDefinition(s);
   assert.equal(s.aircraft.model,preset.model);assert.equal(s.weight,preset.massTonnes);assert.equal(s.engines.length,d.engines.length);assert.equal(s.vapp,d.flaps.vappKt[s.landingConfig]);
-  if(level.mode==='takeoff'){if(geometryGroundContact(s)){assert.equal(s.runwayContact,undefined);close(s.y,wheelSupportHeight(s));const wheels=[...d.geometry.contacts.main,...d.geometry.contacts.nose].map(p=>probePosition(s,p));assert(wheels.every(p=>p.y>=-.01));assert(Math.min(...wheels.map(p=>p.y))<.01);assert.equal(bodyGroundContact(s),null);}else{assert(s.runwayContact.supported);assert(s.runwayContact.wheels.every(w=>w.gap===null||w.gap>=-.01));}}else assert.equal(s.arrival.speed,d.operations.arrivalSpeedKt);
+  if(level.mode==='takeoff'){assert.equal(s.flaps,0);assert.equal(s.flapPosition,0);assert.equal(s.autoThrust,false);if(geometryGroundContact(s)){assert.equal(s.runwayContact,undefined);close(s.y,wheelSupportHeight(s));const wheels=[...d.geometry.contacts.main,...d.geometry.contacts.nose].map(p=>probePosition(s,p));assert(wheels.every(p=>p.y>=-.01));assert(Math.min(...wheels.map(p=>p.y))<.01);assert.equal(bodyGroundContact(s),null);}else{assert(s.runwayContact.supported);assert(s.runwayContact.wheels.every(w=>w.gap===null||w.gap>=-.01));}}else assert.equal(s.arrival.speed,d.operations.arrivalSpeedKt);
   assert(!/\p{Script=Han}/u.test(t(aircraftMissionBriefing(s,level),'en')));
  }
  for(const level of [...TRAINING_MISSIONS,...HISTORICAL_MISSIONS]){
@@ -128,4 +128,23 @@ test('Cloudline menu preferences follow the current revision without changing hi
   assert.equal(stored.livery,period);
   assert.equal(stored.liveryVersion,1);
  }
+});
+
+test('airborne and historical landing presets remain independent of clean runway starts',()=>{
+ const check=(s,setting)=>{
+  assert.ok(s.airborne,s.levelId);assert.equal(s.flaps,setting,s.levelId);assert.equal(s.flapPosition,setting,s.levelId);
+ };
+ check(createFlight('landing'),4);
+ check(createFlight('landing',{scenario:'full'}),1);
+ for(const level of TRAINING_MISSIONS.filter(l=>l.mode==='takeoff')){
+  const s=createFlight(null,{levelId:level.id});
+  assert.equal(s.flaps,0);assert.equal(s.flapPosition,0);assert.equal(s.autoThrust,false);
+ }
+ for(const level of HISTORICAL_MISSIONS.filter(l=>l.id!=='history-ural178')){
+  check(createFlight(null,{levelId:level.id}),level.id==='history-cx780'?1:0);
+ }
+ check(createFlight(null,{levelId:'history-us1549',historical:{finalApproach:true}}),2);
+ check(createFlight(null,{levelId:'history-taca110',taca110:{practice:'slope'}}),4);
+ check(createFlight(null,{levelId:'history-qf32',qf32:{finalApproach:true}}),3);
+ check(createFlight(null,{levelId:'history-sichuan8633',sichuan:{finalApproach:true}}),3);
 });

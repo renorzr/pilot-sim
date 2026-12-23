@@ -1,3 +1,6 @@
+import {isDeepStrictEqual} from 'node:util';
+import {advanceTraffic} from '../src/traffic/dispatch.js';
+import {createAirportOperations} from '../src/airports/airport-operations-world.js';
 import {damageAt} from './helpers/ural-trail.mjs';
 import {createRegionWorld} from '../src/terrain/region-world.js';
 import test from 'node:test';
@@ -57,7 +60,10 @@ test('2019 event frame, retry, replay and ordinary catalogues',async()=>{
  const [frame]=await Promise.all([load(),load()]);
  const a=airportOf(frame);
  assert.equal(calls,3);
- assert.ok(a.event);assert.equal(operationsPlan(a),null);
+ assert.ok(a.event);
+ const plan=operationsPlan(a);
+ assert.equal(plan.reserved,1);
+ assert.ok(plan.stands.some(s=>s.outbound));
  ordinary();
  const retry=await prepareUral178Scene(frame,()=>assert.fail('cache miss'));
  assert.equal(airportOf(retry),a);
@@ -74,6 +80,7 @@ test('2019 event frame, retry, replay and ordinary catalogues',async()=>{
 for(const edition of [1,2,3,4])test('chart, mesh, field and contacts v'+edition,async()=>{
  const frame=await prepareUral178Scene({airportId:'ural178-2019-v'+edition},p=>readFile(new URL('../../public/'+p,import.meta.url)));
  const a=airportOf(frame),{scenery,data,id}=a;
+ assert.equal(!!operationsPlan(a),edition===4);
  close(a.runway.heading,131.55806);close(a.runway.width,70);
  for(const [lon,lat,x,s,msl] of [
   [38.127763889,55.563927778,0,0,122.2],[38.182286111,55.536505556,0,4600,114.5],
@@ -171,6 +178,10 @@ for(const edition of [1,2,3,4])test('chart, mesh, field and contacts v'+edition,
   }
   region.dispose();
   close(ray(scene.getObjectByName('local roads'),-732,8440),-16+.03);
+  if(edition===4){
+   for(const x of [647.36,652.64])for(const s of [-930,-894,-829,-434,-389,-353,-345,-310,-50,130])
+    close(ray(scene.getObjectByName('local roads'),x,s),scenery.heightAt(x,-s)+.03,.008);
+  }
   assert.equal(surfaceAt(80,-2280),'concrete');
   assert.equal(surfaceAt(230,-1100),'concrete');
   assert.equal(surfaceAt(650,640),'water');
@@ -352,4 +363,42 @@ test('soil survives atlas growth and the limit on raised debris',async()=>{
  assert.equal(damageAt(uniforms,610,7090),0);
  terrain.material.dispose();terrain.geometry.dispose();
  scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});
+});
+
+test('v4 apron and street batches follow the checkpoint independently of the camera',async()=>{
+ const frame=await prepareUral178Scene(null,p=>readFile(new URL('../../public/'+p,import.meta.url)));
+ const airport=airportOf(frame),state=createFlight(null,{...frame,operationsSeed:178});
+ const root=new T.Group(),ops=createAirportOperations(root,airport);
+ const camera=new T.PerspectiveCamera(65,16/9,.1,5000);
+ camera.position.set(420,700,-240);
+ camera.lookAt(420,0,-240);camera.updateMatrixWorld();
+ const sample=()=>{
+  ops.update(state,camera,false);
+  const positions=[];
+  root.traverse(m=>{
+   if(!m.isInstancedMesh)return;
+   assert.ok(m.count<=m.instanceMatrix.count,m.name);
+   if(!m.name.startsWith('traffic/cars/')&&!m.name.startsWith('body'))return;
+   for(let i=0;i<m.count;i++){
+    const p=new T.Vector3().setFromMatrixPosition(new T.Matrix4().fromArray(m.instanceMatrix.array,i*16));
+    positions.push([m.name,p.x,p.y,p.z]);
+   }
+  });
+  // A rewind recreates the road batches after the apron batches.
+  return positions.sort(([a],[b])=>a.localeCompare(b));
+ };
+ for(let i=0;i<82;i++){state.time+=.1;advanceTraffic(state,.1);}
+ const saved=structuredClone(state.traffic),first=sample(),stats=ops.stats();
+ assert.ok(stats.roads.visible>0&&stats.vehicles>15);
+ assert.equal(first.filter(([name])=>name.startsWith('body')).length,10);
+ assert.ok(first.some(([name,x,,z])=>name.startsWith('body')&&x===420&&z<-110));
+ camera.lookAt(-900,620,0);camera.updateMatrixWorld();sample();
+ camera.lookAt(420,0,-240);camera.updateMatrixWorld();
+ assert.ok(isDeepStrictEqual(sample(),first));
+ for(let i=0;i<20;i++){state.time+=.1;advanceTraffic(state,.1);}
+ assert.ok(!isDeepStrictEqual(sample(),first));
+ state.traffic=saved;state.time=saved.last;
+ assert.ok(isDeepStrictEqual(sample(),first));
+ ops.dispose();
+ assert.equal(root.children.length,0);
 });

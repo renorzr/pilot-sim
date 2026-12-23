@@ -71,10 +71,11 @@ function contextFor(s,id,night){
  if(!plan)return null;
  const blocks=[];
  for(const stand of plan.stands){
-  const link=links.get(id).get(stand.id);
+  const link=stand.crossing??links.get(id)?.get(stand.id);
   if(!link)continue;
   const samples=[];
-  for(let d=0;d<link.length+4;d+=4)samples.push({...aircraftPose(stand,link,Math.min(d,link.length)),r:stand.span>36?36:24});
+  if(link.through)samples.push(...stand.outbound.line.map(p=>({...p,r:24})));
+  else for(let d=0;d<link.length+4;d+=4)samples.push({...aircraftPose(stand,link,Math.min(d,link.length)),r:stand.span>36?36:24});
   for(let d=-10;d<=link.half*2+10;d+=2)samples.push({...roadPose(stand,link,d,1),r:4});
   blocks.push({stand,link,samples});
  }
@@ -135,7 +136,9 @@ function stepBlock(block,b,blocked,clock,serviceClock){
   if(b.route===stand.outbound.length){
    // One terminal slot. No runway grant and no further departure until
    // the scene changes. The cleared stand is now reserved for an arrival.
-   b.queued=true;b.action='exit';b.route=stand.inbound.length;b.hold=30;
+   b.queued=true;
+   if(link.through){b.owner=null;b.action='parked';return;}
+   b.action='exit';b.route=stand.inbound.length;b.hold=30;
   }
  }else if(b.action==='exit'){
   if(--b.hold===0)b.action='inbound';
@@ -191,7 +194,7 @@ function occupied(s,context,p,night){
 // the player is still at the gate. Include the forward dispatch probe.
 function stagingClear(context,p){
  for(const stand of context.stands){
-  if(!stand.outbound)continue;
+  if(!stand.inbound)continue;
   for(const track of [stand.outbound,stand.inbound]){
    const line=track.line;
    for(let i=1;i<line.length;i++){
@@ -204,17 +207,19 @@ function stagingClear(context,p){
 
 export function advanceTraffic(s,dt){
  const id=airportBaseId(s);
- if(!links.has(id)||s.historical){delete s.traffic;return;}
+ const eventPlan=s.ural178&&airportOf(s).scenery.apronPlan;
+ if(!links.has(id)&&!eventPlan||s.historical){delete s.traffic;return;}
  const night=s.timeOfDay==='night',context=contextFor(s,id,night);
  if(!context){delete s.traffic;return;}
  let t=s.traffic;
- if(t?.identity!==context.identity||Math.abs(s.time-t.last-dt)>.1){
+ if(t?.identity!==context.identity||(!eventPlan&&Math.abs(s.time-t.last-dt)>.1)){
   t=s.traffic={identity:context.identity,airport:s.airportId,last:s.time,elapsed:0,ticks:0,delays:{},blocks:{}};
-  for(const {stand} of context.blocks)t.blocks[stand.id]={
+  for(const {stand,link} of context.blocks)t.blocks[stand.id]={
    owner:null,action:'parked',requests:[0,0],nextPlane:stand.phase%12,trip:0,distance:0,
+   ...(link.through?{owner:'aircraft',action:'outbound',route:0}:{}),
   };
  }
- const active=guiding(s);
+ const active=!eventPlan&&guiding(s);
  if(!active){delete t.guide;delete t.withdrawn;}
  if(s.ground?.skipped||!s.ground||s.airborne)delete t.parkedGuides;
  t.last=s.time;
@@ -254,8 +259,8 @@ export function advanceTraffic(s,dt){
 // Legacy recordings without a dispatch snapshot retain their original jobs.
 export function standTraffic(s,state,night){
  const t=state.traffic?.airport===state.airportId?state.traffic:null;
- const clock=t?t.ticks*tick-(t.delays[s.id]??0):state.time;
- const link=(t?.blocks[s.id]||(!t&&state.ground))&&links.get(airportBaseId(state))?.get(s.id);
+ const clock=t?t.ticks*tick-(t.delays[s.id]??0):state.ural178?0:state.time;
+ const link=(t?.blocks[s.id]||(!t&&state.ground))&&(s.crossing??links.get(airportBaseId(state))?.get(s.id));
  const b=link&&(t?.blocks[s.id]??{trip:0});
  const queued=b?.queued?taxiPose(s.outbound,s.outbound.length):null;
  if(!t&&!state.ground){
@@ -275,5 +280,5 @@ export function standTraffic(s,state,night){
  const towing=['dock','pushback','disconnect'].includes(b.action);
  const gap=b.action==='dock'?6*ease(b.hold/40):b.action==='disconnect'?6*ease(1-b.hold/40):0;
  const tug=towing?towVehicle(plane,-13*s.length/38,gap,state.time,night,s.id+'/tow',link,b.distance,s):null;
- return {jobs,plane,road,queued,tug,vacant:b.action==='exit'};
+ return {jobs,plane,road,queued,tug,vacant:b.action==='exit'||!!(link.through&&queued)};
 }

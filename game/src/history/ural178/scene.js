@@ -3,6 +3,8 @@ import {regionalHeight,containsStrip} from './region.js';
 import {floodplain} from './floodplain.js';
 import {landingLayout} from './landing.js';
 import {recordedEventAirport} from '../../airports/registry.js';
+import current from './manifest-v4.json' with {type:'json'};
+import {apronPlan,roadFleet} from './operations.js';
 import {buildWorld} from './world.js';
 
 // Chart coordinates are [right, station]. Flight z decreases on takeoff.
@@ -107,6 +109,7 @@ export function installUral178(data,record,albedo){
   staticObstacles:'recordedSolids',eventContacts:true,logarithmicDepthBuffer:true,shadows:true,
   ...(plain?{sunOffset:[-3670,1410,-2850],lighting:{dawn:true,sun:3.8,ambient:2.15,environment:.34}}:
    {lighting:{sun:2.9,ambient:2.1,environment:.35}})};
+ if(record.layoutId===current.layoutId)Object.assign(scenery,{apronPlan,roadFleet});
  scenery.landing=landingLayout(data,scenery,record);
  return recordedEventAirport({...data,manifestHash:record.sha256,semanticHash:record.sha256},{
   name:'茹科夫斯基 · 2019',english:'ZHUKOVSKY · 2019',shortName:'茹科夫斯基',scenery,

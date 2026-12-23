@@ -177,7 +177,7 @@ export function serviceVehicle(kind,length,detail=true,far=false,steerable=false
 const glyphs={
  A:'25755',B:'65656',C:'34443',D:'65556',E:'74647',F:'74644',H:'55755',
  J:'11152',L:'44447',M:'57755',N:'57775',O:'75557',Q:'25573',R:'65655',
- S:'74317',T:'72222',U:'55557',W:'55772',X:'55255',Z:'71247',3:'71317',6:'44757',
+ S:'74317',T:'72222',U:'55557',W:'55772',X:'55255',Z:'71247',3:'71317',6:'44757',7:'71122',
 };
 export function registration(code){
  const {face,finish}=model();

@@ -175,6 +175,9 @@ export function towVehicle(p,nose,gap,time,night,id,route,progress,stand){
 // before measuring arc length, then sample in either direction at taxi speed.
 export function taxiTrack(stand,link,points){
  const start=aircraftPose(stand,link,link.length-link.taxi);
+ return taxiPath(start,points);
+}
+export function taxiPath(start,points){
  let line=[start,offset(start,0,-6),...points];
  for(let i=0;i<3;i++){
   const next=[start];

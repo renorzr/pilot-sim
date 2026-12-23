@@ -6,6 +6,7 @@ import {sceneryFrame} from '../regions/scenery-frame.js';
 
 // Stylised fleet colours, weighted towards the local base carrier.
 export const liveries={
+ U6:0x174688,SU:0x254062,S7:0x8ec526,
  CA:0xcb2536,MU:0x234194,CZ:0x38acd7,HU:0xe94329,MF:0x167cc7, '3U':0xd41f37,
  SQ:0x11274b,TR:0xffcc00,JL:0xbd1434,NH:0x1456bd,MM:0xb52e99,CX:0x006558,
  UO:0x803da1,AA:0x839ab4,UA:0x174b99,DL:0x192c54,B6:0x19499a,WN:0x3349af,
@@ -32,8 +33,9 @@ function randomStream(key){
  };
 }
 export function operationsPlan(airport,seed=0,night=false){
+ if(airport.event)return airport.scenery?.apronPlan?.(seed)??null;
  const id=airportBaseId(airport),plan=plans[id];
- if(!plan||airport.event||airport.data!==airportOf(id).data)return null;
+ if(!plan||airport.data!==airportOf(id).data)return null;
  const frame=sceneryFrame(airportOf(id),airport);
  const key=`1/${seed}/${id}/${night}`,random=randomStream(key);
  const pool=plan.stands.slice(),min=Math.ceil(pool.length*.55),max=Math.floor(pool.length*.75);

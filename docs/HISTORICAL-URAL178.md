@@ -111,3 +111,20 @@ seconds of stable flotation after deceleration. Scoring assigns up to 50
 points for evacuation capacity, 25 for staying on the river through the stop
 and 25 for entry quality. A successful rescue earns separate river credit
 for the selected mode. The middle rescue shot uses a dedicated radio call.
+
+
+## Zhukovsky ground traffic
+
+Only the accepted 2019 v4 event layout supplies this plan. The nine remote
+airliners, markings on their tails and service teams are estimates for the
+game. The through aircraft follows the east apron from station 90 to 330 m,
+420 m right of runway 12. It owns the crossing at station 210 m until it
+parks. The shuttle then runs in both directions. Neither job needs runway
+authority. The stand 3 tug, aircraft and radio keep the normal departure
+checkpoints.
+
+The terminal access road, bridge and clear stretches of the perimeter road
+use the same traffic and vehicle models as ordinary airports. The traffic
+clock advances with the dispatcher, excluding time added by explicit skips.
+A rewind rebuilds the road traffic to the restored tick. To inspect the
+crossing, zoom out and lower the exterior camera during pushback.

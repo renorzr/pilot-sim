@@ -39,6 +39,7 @@ export function createAirportOperations(root,airport){
   depthWrite:false,polygonOffset:true,polygonOffsetUnits:-10,side:THREE.DoubleSide});
  const batches=new Map(),frustum=new THREE.Frustum(),sphere=new THREE.Sphere();
  const local=new THREE.Matrix4(),world=new THREE.Matrix4(),color=new THREE.Color();
+ const roads=airport.scenery?.roadFleet?.(group,airport);
  let plan,key;
  function batch(name,geometry,material=solid){
   if(!batches.has(name)){
@@ -72,7 +73,7 @@ export function createAirportOperations(root,airport){
  const scale=new THREE.Vector3();
  function prepare(seed,night){
   distances.clear();
-  plan=airport.event?{eligible:0,stands:[],response:[]}:operationsPlan(airport,seed,night);
+  plan=operationsPlan(airport,seed,night)??(airport.event?{eligible:0,stands:[],response:[]}:null);
   for(const s of plan?.stands??[]){
    s.y=terrainHeight(s.x,s.z,airport.id)+.07;
    s.base=new THREE.Matrix4().makeRotationY(-s.yaw).setPosition(s.x,s.y,s.z);
@@ -152,6 +153,7 @@ export function createAirportOperations(root,airport){
   const seed=state.operationsSeed??0,next=seed+'/'+night;
   if(next!==key){prepare(seed,night);key=next;}
   if(!plan)return;
+  roads?.update(state,camera,night);
   for(const mesh of batches.values())mesh.count=0;
   frustum.setFromProjectionMatrix(local.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
   vehicles=playerVehicles=0;
@@ -208,8 +210,9 @@ export function createAirportOperations(root,airport){
  return {update,stats(){
   if(!plan)return null;
   const {stands,response,...counts}=plan;
-  return {...counts,vehicles,playerVehicles,playerTow,calls:group.children.filter(m=>m.visible).length};
+  return {...counts,roads:roads?.stats(),vehicles,playerVehicles,playerTow,calls:group.children.filter(m=>m.visible).length};
  },dispose(){
+  roads?.dispose();
   group.removeFromParent();
   for(const mesh of batches.values()){mesh.dispose();mesh.geometry.dispose();}
   solid.dispose();fleetMaterial.dispose();lamp.dispose();windows.dispose();shadow.dispose();batches.clear();

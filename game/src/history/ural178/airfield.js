@@ -31,9 +31,12 @@ export function airfield(scene,airport,asphalt){
   mesh.name=name;mesh.receiveShadow=true;mesh.renderOrder=rank;scene.add(mesh);
   return mesh.material;
  }
- const [bridgeX,start]=data.bridge;
+ const [bridgeX,start,end]=data.bridge;
  const roads=data.roads.flatMap(([x,s,u,v,w])=>{
   if(x===bridgeX&&u===x&&s===start)return [[x,s,u,s-100,w],[u,s-100,u,v,w]];
+  // Preserve the near ramp toe at the change of grade as well.
+  if(x===bridgeX&&u===x&&s>end+100&&v<end+100)
+   return [[x,s,u,end+100,w],[u,end+100,u,v,w]];
   return [[x,s,u,v,w]];
  });
  const {station,span:[from,to],width:roadWidth}=data.embankment;

@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import {AIRPORTS,airportOf,runwayOptions} from '../src/airports/registry.js';
 import data from '../src/airports/data/airport-operations.json' with {type:'json'};
 import {operationsPlan,vehicleLengths,dimensions,serviceAt,liveries} from '../src/airports/airport-operations.js';
+import {apronPlan} from '../src/history/ural178/operations.js';
 import {createAirportOperations} from '../src/airports/airport-operations-world.js';
 import {skipTaxi} from '../src/missions/ground.js';
 import {advanceFlight,skipPushback,createFlight,restoreCheckpoint} from '../src/flight.js';
@@ -208,6 +209,8 @@ test('vehicle sweeps clear all four departure meshes and all parked fleet templa
   for(const paint of [false,true])scene.add(new THREE.Mesh(airliner(true,paint)));
   scene.scale.set(span/36,span>36?1.45:1,length/38);
   const valid=lanes.filter(l=>span<=36||(l.kind==='tug'?l.z===-32:l.dock>=4));
+  const eventLanes=apronPlan(178).stands.filter(s=>s.type===model).flatMap(s=>s.bays);
+  valid.push(...uniqueLanes(eventLanes));
   checkSweeps(scene,[...valid,...valid.filter(l=>l.kind==='catering').map(l=>({...l,kind:'belt'}))],model);
  }
 });

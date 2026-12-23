@@ -1,6 +1,6 @@
 # Ordinary airport apron operations
 
-The visual layer uses the ordinary registry only. Airport layouts are estimates for the game. Stand sources are the bundled airport packs (including OpenStreetMap contributors under ODbL, see ASSETS.md). Livery colours, two-letter marks and vehicles are original procedural geometry. There are no additional asset requests.
+Ordinary inventories come from the airport registry. A recorded event can supply its own layout-specific plan. Airport layouts are estimates for the game. Stand sources are the bundled airport packs (including OpenStreetMap contributors under ODbL, see ASSETS.md). Livery colours, two-letter marks and vehicles are original procedural geometry. There are no additional asset requests.
 
 ## Updating the inventory
 
@@ -12,7 +12,7 @@ Hong Kong retains N24 through N36 for the player. Fixed bridge bearings supply t
 
 ## Simulation and resource ownership
 
-Flight, airport, light setting and layout version determine the inventory sample. `world.stats().operations` reports total, reserved, eligible and occupied counts plus the eligible occupancy ratio and visible batch count. The base includes player positions and accepted background positions only. All projections of the same airport use the same sample. Old ordinary recordings default to seed zero. Historical layouts omit the layer.
+Flight, airport, light setting and layout version determine the inventory sample. `world.stats().operations` reports total, reserved, eligible and occupied counts plus the eligible occupancy ratio and visible batch count. The base includes player positions and accepted background positions only. All projections of the same airport use the same sample. Old ordinary recordings default to seed zero. Historical layouts omit the layer unless they opt in. See [Ural 178](HISTORICAL-URAL178.md) for the v4 event plan.
 
 ## Ground dispatch
 

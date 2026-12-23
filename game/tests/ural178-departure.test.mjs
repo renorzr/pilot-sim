@@ -12,10 +12,17 @@ import {commandUral,height,afterUral,checkDeparturePavement} from '../src/histor
 import {bearingSurface,contactTelemetry} from '../src/sim/runway-contact.js';
 import {departureOf,airportIntro,skipAirportIntro,skipTaxi} from '../src/missions/ground.js';
 import {playerPush,playerTug} from '../src/traffic/service.js';
-import {pushPose} from '../src/traffic/routes.js';
+import {pushPose,offset,roadPose,taxiPose} from '../src/traffic/routes.js';
 import {radioLineText} from '../src/i18n/index.js';
 import {clipUrl,setRadioLanguage} from '../src/comms/radio.js';
 import calls from '../src/history/ural178/departure-radio.json' with {type:'json'};
+
+import {operationsPlan,vehicleLengths} from '../src/airports/airport-operations.js';
+import {advanceTraffic,standTraffic} from '../src/traffic/dispatch.js';
+import {accessGraph} from '../src/history/ural178/operations.js';
+import {sampleRoadPath} from '../src/airports/road-data.js';
+import {createRoadTraffic} from '../src/airports/road-traffic.js';
+import {containsStrip} from '../src/history/ural178/region.js';
 
 const read=p=>readFile(new URL('../../public/'+p,import.meta.url));
 const frame=await prepareUral178Scene(null,read);
@@ -81,9 +88,12 @@ test('skips retain the tug disconnect and independent clearance checkpoints',()=
  assert.equal(s.x,d.handoff.x);assert.equal(s.yaw,d.handoff.yaw);
  assert.ok(s.engines.every(e=>e.status==='running')&&s.flapPosition===1);
  const taxi=retry(s);
+ const clock=taxi.traffic.ticks;
  assert.ok(skipTaxi(taxi));
  until(taxi,()=>taxi.ground.stage==='holding');
  const held=retry(taxi);
+ assert.ok(held.traffic.ticks>=clock+8&&held.traffic.ticks<=clock+10);
+ assert.equal(held.traffic.blocks.east.route,held.checkpoint.traffic.blocks.east.route);
  assert.equal(held.x,d.hold.x);assert.equal(held.airData.groundSpeed,0);
  assert.ok(!held.ground.entryCleared&&!held.ground.takeoffCleared);
  assert.equal(held.radio.pending[0].event,'lineup');
@@ -218,4 +228,84 @@ test('Ural preserves the ground controller failure instead of scoring a forced l
  assert.equal(s.result.outcome,'departure');
  assert.equal(s.result.title,'未经许可进入跑道');
  assert.ok(!s.ground.entryCleared&&!s.airborne&&!birds(s));
+});
+
+test('UUBW v4 remote aircraft, equipment and crossing stay inside clear pavement',()=>{
+ const state=create(),airport=airportOf(state),route=departureOf(state);
+ const {stands}=operationsPlan(airport,178);
+ const player=[...route.taxiPoints,...route.entryPoints];
+ for(let t=0;t<=playerPush(state).stop;t+=.1)player.push(pushPose(route,t));
+ const solids=scenery.solids.filter(o=>o.cx+o.width/2>200&&o.cx-o.width/2<500&&Math.abs(o.cz)<750);
+ function clear(p,r,stand){
+  assert.ok(p.x-r>150);
+  for(const b of solids)assert.ok(Math.hypot(Math.max(0,Math.abs(p.x-b.cx)-b.width/2),
+   Math.max(0,Math.abs(p.z-b.cz)-b.depth/2))>r,b.id);
+  for(const q of player)assert.ok(Math.hypot(q.x-p.x,q.z-p.z)>30+r,stand.id);
+  for(const q of stands)if(q!==stand)assert.ok(Math.hypot(q.x-p.x,q.z-p.z)>24+r,stand.id+' '+q.id);
+  for(let i=0;i<36;i++){
+   const x=p.x+r*Math.sin(i*Math.PI/18),z=p.z+r*Math.cos(i*Math.PI/18);
+   assert.ok(containsStrip(airport.data.pavements,x,-z),stand.id+' '+x+' '+z);
+  }
+ }
+ for(const stand of stands){
+  clear(stand,21,stand);
+  for(const l of stand.bays){
+   for(let d=l.dock;d<=l.home+vehicleLengths[l.kind];d+=.5)clear(offset(stand,l.side*d,l.z),1.5,stand);
+   for(const m of stand.bays)if(m!==l&&l.side===m.side)assert.ok(Math.abs(l.z-m.z)>3);
+  }
+  if(!stand.crossing)continue;
+  for(let d=0;d<=stand.outbound.length;d+=.5)clear(taxiPose(stand.outbound,d),21,stand);
+  for(let d=-10;d<=stand.crossing.half*2+10;d+=.5)clear(roadPose(stand,stand.crossing,d,1),1.5,stand);
+ }
+});
+
+test('UUBW access traffic follows opposite lanes, bridge deck and ramp grades without apron entry',()=>{
+ const airport=airportOf(frame),graph=accessGraph(airport),[x,a,b,,deck]=airport.data.bridge;
+ const obstacles=scenery.solids.filter(o=>o.cx>250&&o.cx<800&&Math.abs(o.cz)<2800&&o.kind!=='bridge'&&o.kind!=='pier');
+ const cars=createRoadTraffic(graph,{maxVehicles:84});
+ assert.ok(cars.vehicles.length>30);
+ for(const lane of graph.lanes){
+  for(let d=1;d<lane.length-1;d++){
+   const p=sampleRoadPath(lane,d),over=p.z>=-b&&p.z<=-a;
+   assert.ok(Math.abs(p.y-.05-(over?deck:scenery.heightAt(p.x,p.z)))<.002);
+   for(const sign of [-1,1]){
+    const u=p.x+sign*p.tz*1.1,v=p.z-sign*p.tx*1.1;
+    assert.ok(over?Math.abs(u-x)<7:containsStrip(airport.data.roads,u,-v));
+    assert.ok(!containsStrip(airport.data.pavements,u,-v));
+   }
+   for(const o of obstacles)assert.ok(Math.hypot(Math.max(0,Math.abs(p.x-o.cx)-o.width/2),
+    Math.max(0,Math.abs(p.z-o.cz)-o.depth/2))>1.5,o.id);
+  }
+ }
+ cars.advanceTo(190);
+ assert.ok(cars.stats().boundaryRecycles>0);
+ assert.equal(cars.stats().parked,0);
+});
+
+test('UUBW crossing waits for the aircraft, yields to deviations and survives a time cut',()=>{
+ const s=create(),stand=operationsPlan(airportOf(s),s.operationsSeed).stands.find(a=>a.crossing);
+ const tick=()=>{s.time+=.1;advanceTraffic(s,.1);return standTraffic(stand,s,false);};
+ const start=tick();
+ assert.equal(start.road.state,'hold');
+ assert.equal(s.traffic.blocks.east.wait,'aircraft');
+ const position={x:s.x,z:s.z};
+ s.x=420;s.z=-135;
+ const stopped=tick();
+ assert.equal(s.traffic.blocks.east.wait,'player');
+ assert.equal(stopped.plane.z,start.plane.z);
+ Object.assign(s,position);
+ let previous=stopped,passed=false;
+ for(let i=0;i<950;i++){
+  if(i===170)s.time+=180;
+  const now=tick(),p=now.plane??now.queued,last=previous.plane??previous.queued;
+  assert.ok(Math.abs(p.z-last.z)<=.801);
+  assert.ok(Math.abs(now.road.x-previous.road.x)<=.401);
+  assert.ok(Math.hypot(now.road.x-p.x,now.road.z-p.z)>29);
+  if(now.road.state!=='hold'){
+   assert.ok(now.vacant&&now.queued&&p.z===-330);
+   passed=true;
+  }
+  previous=now;
+ }
+ assert.ok(passed&&s.traffic.blocks.east.trip>=2);
 });

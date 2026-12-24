@@ -1,3 +1,4 @@
+import {returnLegs,stopInstruction} from '../missions/return-legs.js';
 import {tacaClip} from '../history/taca110/media.js';
 import tacaText from '../history/taca110/text.json' with {type:'json'};
 import uralRadio from '../history/ural178/departure-radio.json' with {type:'json'};
@@ -42,6 +43,11 @@ openingScript.zh.forEach(([,text],i)=>{dictionary[text]=openingScript.en[i][1];}
 for(const [key,lines]of Object.entries(historicalRadio.zh))lines.forEach(([,text],i)=>{dictionary[text]=historicalRadio.en[key][i][1];});
 for(const [key,lines]of Object.entries(chineseRadio))lines.forEach(([,text],i)=>{dictionary[text]=englishRadio[key][i][1];});
 for(const pack of [...Object.values(RADIO_PACKS),...Object.values(scripts),...Object.values(localScripts)])for(const [key,lines]of Object.entries(pack.zh))lines.forEach(([,text],i)=>{dictionary[text]=pack.en[key][i][1];});
+// Bind the entire leg before compiling patterns. A generic {0} · {1} ft
+// matcher would split a multi-part leg at its first separator.
+for(const sides of Object.values(returnLegs))for(const name of Object.values(sides)){
+ dictionary[stopInstruction(name,'{0}')]=english[stopInstruction('{0}','{1}')].replace('{0}',english[name]).replace('{1}','{0}');
+}
 const han=/\p{Script=Han}/u,escape=value=>value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const patterns=Object.entries(dictionary).filter(([key])=>/\{\d+\}/.test(key)).sort((a,b)=>b[0].replace(/\{\d+\}/g,'').length-a[0].replace(/\{\d+\}/g,'').length).map(([key,value])=>({
  expression:new RegExp('^'+key.split(/\{\d+\}/).map(escape).join('(.*?)')+'$'),value,
@@ -75,6 +81,9 @@ export function t(value,locale=language,depth=0){
  if(typeof value!=='string'||locale!=='en'||!han.test(value))return value;
  const source=value.trim(),leading=value.match(/^\s*/)[0],trailing=value.match(/\s*$/)[0];
  if(dictionary[source]!==undefined)return leading+dictionary[source]+trailing;
+ // A numeric runway is not a mission number. Only accept vector procedures here.
+ const vectors=source.match(/^(\d{2}[LRC]?) · (跑道方向雷达引导|爬升后雷达引导)$/);
+ if(vectors)return leading+dictionary['{0} · '+vectors[2]].replace('{0}',vectors[1])+trailing;
  // Unwrap the mission label before matching the runway templates inside its title.
  const mission=source.match(/^(下一关|\d{2,3}) · (.+)$/);
  if(mission&&depth<6)return leading+t(mission[1],locale,depth+1)+' · '+t(mission[2],locale,depth+1)+trailing;

@@ -9,8 +9,8 @@
     "model": "737-300",
     "variant": "classic",
     "livery": "taca-n75356",
-    "assetVersion": 2,
-    "liveryVersion": 2,
+    "assetVersion": 1,
+    "liveryVersion": 1,
     "uvLayout": "737-300-uv1",
     "definitionVersion": 1
   },
@@ -1303,13 +1303,6 @@
         "uvLayout": "737-300-uv1",
         "paintMaterial": "TACA",
         "liveryVersion": 1
-      },
-      "2": {
-        "path": "assets/aircraft/737-300-v2.glb",
-        "root": "Classic733",
-        "uvLayout": "737-300-uv1",
-        "paintMaterial": "TACA",
-        "liveryVersion": 2
       }
     },
     "defaultVariant": "classic",

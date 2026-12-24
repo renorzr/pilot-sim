@@ -1,5 +1,5 @@
-// Share immutable v1 airframe, paint, systems and contact anchors. Only v2
-// has the split wing joints. Calibration and sources in docs/737-300.md.
+// Share v1 airframe, UV layout, systems and contact anchors. The v2 mesh
+// has split wing joints and glazed windows, so it needs the windowless atlas.
 import original from './737-300.json' with {type:'json'};
 
 const degrees=[0,1,2,5,10,15,25,30,40];
@@ -18,8 +18,8 @@ const joints=['L','R'].flatMap(side=>{
 const {visual}=original;
 export default {
  ...original,version:2,
- defaultAppearance:{...original.defaultAppearance,definitionVersion:2,assetVersion:2},
- visual:{...visual,assetVersions:{2:{...visual.assetVersions[1],path:'assets/aircraft/737-300-v2.glb'}},
+ defaultAppearance:{...original.defaultAppearance,definitionVersion:2,assetVersion:2,liveryVersion:2},
+ visual:{...visual,assetVersions:{2:{...visual.assetVersions[1],path:'assets/aircraft/737-300-v2.glb',liveryVersion:2}},
   rig:{...visual.rig,transforms:[...visual.rig.transforms,...joints]}},
  aerodynamics:{
   ...original.aerodynamics,

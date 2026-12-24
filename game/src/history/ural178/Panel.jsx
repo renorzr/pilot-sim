@@ -1,5 +1,6 @@
 import {FireStatus} from '../FireStatus.jsx';
 import {t} from '../../i18n/index.js';
+import {KT} from '../../sim/constants.js';
 import {X} from '@phosphor-icons/react';
 
 export function UralBriefing({state:s,onReset}){

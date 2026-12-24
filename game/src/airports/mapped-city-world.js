@@ -142,7 +142,9 @@ async function prepareMappedCity(options,{own,resources}){
  const persistentCache=createCityPersistentCache(airport.id),sourceCache=regionId?createCityPersistentCache(regionId):persistentCache,imageNamespace=(regionId||airport.id)+':images:1';
  const loadTexture=(record,loader)=>loadCachedCityTexture(record,loader,sourceCache,imageNamespace);
  onProgress({stage:'imagery',fraction:0});let imageryDone=0;const imageryStep=()=>onProgress({stage:'imagery',fraction:.12*(++imageryDone/4)});
- const imagery=await loadCityManifest(imageryManifestPath,sourceCache,imageNamespace),loader=new THREE.TextureLoader(loadingManager),records=[imagery.overview,imagery.regional];
+ const catalog=await loadCityManifest(imageryManifestPath,sourceCache,imageNamespace);
+ const imagery=options.extraDetailTiles?{...catalog,tiles:[...catalog.tiles,...options.extraDetailTiles]}:catalog;
+ const loader=new THREE.TextureLoader(loadingManager),records=[imagery.overview,imagery.regional];
  const textures=await Promise.all(records.map(async item=>{const t=own(await loadTexture(item,loader));t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;t.anisotropy=8;imageryStep();return t;}));
  for(const t of textures){t.anisotropy=Math.min(8,maxAnisotropy);t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;}
  async function loadMask(record){

@@ -110,7 +110,9 @@ and [USGS collection description](https://www.usgs.gov/centers/eros/science/usgs
 The original city derivatives are dated2022-05-11. The expanded imagery levels
 retain114 source catalog records dated2022-04-24 through2022-05-13.
 `assets/cities/lax/imagery.json` and `imagery-lod.json` retain source COG URLs,
-STAC fingerprints, capture dates and output checksums. All runtime imagery is
+STAC fingerprints, capture dates and output checksums. The local Mount Lee
+detail tile `assets/terrain/lax-mount-lee.webp` uses USDA FSA NAIP 2022
+item `ca_m_3411854_sw_11_060_20220511` from the same catalog. All runtime imagery is
 self-hosted; no Esri imagery or service credentials are bundled.
 
 The2026-11-14 OpenStreetMap city geometry, sampled building layout and coastal

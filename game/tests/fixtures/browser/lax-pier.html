@@ -1,0 +1,62 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="icon" href="/assets/sky.jpg">
+<style>html,body,main,canvas{margin:0;width:100%;height:100%;overflow:hidden}</style>
+<main></main>
+<script type="module">
+// Independent inspection camera in the game world. Never modifies flight state.
+import {createWorld} from '/src/world.js';
+import {createFlight} from '/src/flight.js';
+import {LAX} from '/src/airports/registry.js';
+import {surfaceHeight} from '/src/terrain/heightfield.js';
+import {pierLayout} from '/src/airports/lax-pier-layout.js';
+import {CatmullRomCurve3,Vector3} from 'three';
+const layout=pierLayout({...LAX,heightAt:(x,z)=>surfaceHeight(x,z,LAX)});
+const position=([u,h,v])=>{
+ const {x,z}=layout.point(u,v);
+ return new Vector3(x,layout.sea+h,z);
+};
+const shots={
+ coast:[[310,155,-407],[150,5,0]],
+ sea:[[590,107,-191],[187,7,0]],
+};
+const path=new CatmullRomCurve3([
+ [700,158,-794],[525,66,-436],[385,12,-186],[332,4,-94],[321,17,-59],
+ [318,52,13],[254,73,122],[100,106,283],[20,173,790],
+].map(position));
+let eye,aim;
+class PierCamera {
+ constructor(camera){this.camera=camera;}
+ update(){
+  this.camera.position.copy(eye);
+  this.camera.lookAt(aim);
+  this.sceneryFocus=eye;
+  return true;
+ }
+}
+const host=document.querySelector('main');
+const flights=Object.fromEntries(['day','night'].map(timeOfDay=>[timeOfDay,
+ createFlight(null,{levelId:'lax-takeoff',operationsSeed:742,timeOfDay})]));
+const world=createWorld(host,()=>window.ready=true,message=>window.failure=message,
+ 'lax',p=>window.progress=[p.stage,p.fraction],{CameraRig:PierCamera,aircraft:flights.day.aircraft});
+window.inspectPier=async(shot,period='day',prepare=false)=>{
+ if(typeof shot==='number'){
+  eye=path.getPoint(shot);
+  aim=position([241+11*Math.sin(shot*Math.PI),12,-21]);
+ }else [eye,aim]=shots[shot].map(position);
+ const flight=flights[period];
+ if(flight.timeOfDay!==period)throw Error('Unexpected lighting mode');
+ if(prepare){
+  world.update(flight,{}, {render:false});
+  await world.settled();
+ }
+ const start=performance.now();
+ world.update(flight);
+ const url=host.firstElementChild.toDataURL('image/png');
+ const {city,calls,triangles}=world.stats();
+ return {url,eye:eye.toArray(),aim:aim.toArray(),period,shot,ms:performance.now()-start,
+  ...city.landmarkStats.pier,calls,triangles,failed:city.failedDetails,pending:city.urbanStats.pendingTiles,
+  sourceCache:city.sourceCacheHit,restored:city.urbanStats.restoredTiles};
+};
+window.closePier=()=>world.dispose();
+</script>

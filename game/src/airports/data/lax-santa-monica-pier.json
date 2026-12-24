@@ -1,0 +1,45 @@
+{
+  "hippodrome": [-118.496144, 34.010084],
+  "arcade": [-118.497477, 34.009005],
+  "deckMSL": 8.2,
+  "wheel": {"u":255, "v":-40, "yawDegrees":-44, "diameterFt":85, "hub":16.6, "gondolas":20},
+  "panels": [
+    ["Pier Bridge",-182,-44,20,32],
+    ["Front walk",-44,-16,-16,32],
+    ["Pleasure Pier",-16,56,-59,32],
+    ["Parking deck",56,156,-59,32],
+    ["Pacific Park",156,289,-59,32],
+    ["North terrace",88,113,32,51],
+    ["Municipal Pier",289,390,21,32],
+    ["Fishing deck",315,341,15,21],
+    ["Fishing deck",315,341,32,38],
+    ["Harbor office and pier head",390,439,9,54],
+    ["Lower landing",411,445,54,64],
+    ["West rail",439,445,27,54]
+  ],
+  "buildings": [
+    ["Looff Hippodrome",0,0,31,31,10,"#f2dec2","#a44834"],
+    ["Ocean View",29,2,15,24,7,"#e7c797","#a95338"],
+    ["Surf Ranch",43,2,12,24,6,"#b05e44","#654a41"],
+    ["Pier Seafood",54,2,9,24,5,"#e4d7ad","#789fa0"],
+    ["North restaurant",99,39,22,13,7,"#ac5638","#6b7983"],
+    ["Pier maintenance",103,-2,13,21,4,"#93b1ae","#eee4cf"],
+    ["Police substation",115,0,10,26,5,"#f2ede0","#55828d"],
+    ["Restrooms",126,0,7,26,4,"#d49a6a","#e8e4dc"],
+    ["Pier Burger",146,6,10,17,5,"#ba5748","#efdbba"],
+    ["Playland Arcade",172,0,24,31,7,"#e9b253","#c7ccc9"],
+    ["Game booths",209,-23,34,5,4,"#429ea4","#faf2de"],
+    ["Park pavilion",223,-11,16,13,6,"#e6aa50","#d95a4e"],
+    ["Food court",227,9,23,9,5,"#f2d498","#af483a"],
+    ["West shops",261,7,18,10,5,"#deb57c","#5397a5"],
+    ["Pier dining",271,-7,14,15,6,"#f0e2c8","#ba6749"],
+    ["Harbor Office",414,18,27,9,5,"#dad5c2","#497978"],
+    ["Mariasol",414,40,26,19,7,"#edba80","#ae4831"]
+  ],
+  "replacedFootprints": [
+    "way/336889636","way/336889635","way/336889638","way/742043692","way/742378401",
+    "way/742332162","way/351951681","way/351951682","way/351951683","way/336889642",
+    "way/742378868","way/336889637","way/336557575","way/742372973","way/742374278",
+    "way/742377151","way/336889645","way/336889646","relation/10263886"
+  ]
+}

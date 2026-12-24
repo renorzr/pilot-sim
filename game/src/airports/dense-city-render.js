@@ -51,7 +51,7 @@ export function createDenseCityRenderer({root,data,material,instanceMaterials={}
  const districts=new Map(),districtOf=new Map();
  for(const tile of tiles){const coords=tile.id.split(':').map(Number),x=coords.length===2?coords[0]:Math.floor((tile.minX+tile.maxX)/3000),z=coords.length===2?coords[1]:Math.floor((tile.minZ+tile.maxZ)/3000),id='district/'+Math.floor(x/2)+':'+Math.floor(z/2);let group=districts.get(id);if(!group){group={id,count:0,minX:Infinity,minZ:Infinity,maxX:-Infinity,maxZ:-Infinity,topY:-Infinity,members:[]};districts.set(id,group);}group.members.push(tile);group.count+=tile.count;group.minX=Math.min(group.minX,tile.minX);group.minZ=Math.min(group.minZ,tile.minZ);group.maxX=Math.max(group.maxX,tile.maxX);group.maxZ=Math.max(group.maxZ,tile.maxZ);group.topY=Math.max(group.topY,tile.topY);districtOf.set(tile.id,group);}
  let queue=[],running=false,disposed=false,serial=0,totalBuilt=0,gpuReleases=0,restoredTiles=0,builtTiles=0;
- const key=(tile,lod)=>tile.id+'/'+lod,distance=(t,p)=>Math.hypot(Math.max(t.minX-p.x,0,p.x-t.maxX),Math.max(t.minZ-p.z,0,p.z-t.maxZ));
+ const key=(tile,lod)=>tile.id+'/'+lod+(data.modelVariant?.(tile)||''),distance=(t,p)=>Math.hypot(Math.max(t.minX-p.x,0,p.x-t.maxX),Math.max(t.minZ-p.z,0,p.z-t.maxZ));
  const bounds=t=>{box.min.set(t.minX-150,-500,t.minZ-150);box.max.set(t.maxX+150,t.topY+100,t.maxZ+150);return box;};
  function show(entry,active,d){
   if(!entry)return;

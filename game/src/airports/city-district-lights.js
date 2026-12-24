@@ -88,6 +88,7 @@ export function regionalLights({root,manifest,airport,sourceCache,current,height
  async function add(tile){
   if(!wanted.has(tile.id)||complete(tile.id)||disposed||!current())return;
   const routes=new Map(),local=localWanted.has(tile.id);
+  const replaced=airport.scenery?.citySource?.replacedRoads?.[tile.id];
   let start=performance.now();
   for(const index of new Set(tile.pieces.map(piece=>piece[0]))){
    if(performance.now()-start>5){
@@ -96,7 +97,7 @@ export function regionalLights({root,manifest,airport,sourceCache,current,height
     start=performance.now();
    }
    const r=tile.routes[index];
-   if(!local&&!isMajorRoad(r))continue;
+   if(replaced?.includes(r.id)||(!local&&!isMajorRoad(r)))continue;
    const road=loaded.get(r.id)??nightFlow?.reusable(r.id)??prepareRegionalRoute(r,airport,manifest,heightAt,{lazyLanes:true});
    if(flowWanted.has(tile.id)&&!road.tunnel)nightFlow?.prepare(road);
    routes.set(r.id,road);

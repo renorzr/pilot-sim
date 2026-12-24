@@ -36,7 +36,9 @@ export async function loadRegionalTraffic({root,airport,water,exclude,cache,sour
   const previous=entries.get(record.id),e={record,tier,ready:false,used:++lastUsed,routeIds:[]};if(!previous)entries.set(record.id,e);pending.set(record.id,e);active++;
   try{
    const tile=await loadRegionalTile(record,airport,sourceCache,current);if(!current())return;
-   const include=r=>tier==='full'||isMajorRoad(r),key=record.id+'/'+tier;
+   const replaced=scenerySource(airport)?.replacedRoads?.[record.id];
+   const include=r=>(tier==='full'||isMajorRoad(r))&&!replaced?.includes(r.id);
+   const key=record.id+'/'+tier+(replaced?'/'+trafficHash(replaced.join(',')):'');
    for(const r of tile.routes){if(!include(r))continue;if(!routes.has(r.id)){const prepared=flow.night.reusable(r.id)??prepareRegionalRoute(r,airport,manifest,heightAt,{lazyLanes:true});routes.set(r.id,prepared);flow.add(prepared);}routeRefs.set(r.id,(routeRefs.get(r.id)||0)+1);e.routeIds.push(r.id);}
    let arrays=await cache.getArrays(namespace,key+'/prepared',{isCurrent:current}),metadata=await cache.get(namespace,key+'/metadata');
    if(!validGeometry(arrays,metadata)){

@@ -250,3 +250,28 @@ test('LAX night landmarks survive batching, fade within camera range and reset b
   }
  }finally{dispose(root);for(const g of sources)g.dispose();}
 });
+
+import pierPlan from '../src/airports/data/lax-santa-monica-pier.json' with {type:'json'};
+import {pierCityData} from '../src/airports/lax-santa-monica-pier.js';
+import {pierLayout} from '../src/airports/lax-pier-layout.js';
+test('Santa Monica replacement IDs belong to the pier and leave adjacent LAX blocks installed',()=>{
+ const filtered=pierCityData(dense),layout=pierLayout({...LAX,heightAt});
+ const a={...layout.point(-30,0),y:0},b={...layout.point(300,0),y:0};
+ const found=new Set(),remaining=new Set();
+ for(const item of filtered.candidates(a,b,80,100))remaining.add(item.id);
+ for(const source of dense.candidates(a,b,80,100)){
+  const {index,id,cx,cz}=source;
+  if(!pierPlan.replacedFootprints.includes(id)){
+   assert.ok(remaining.has(id)&&filtered.building(index).height>0);
+   continue;
+  }
+  const dx=cx-layout.origin.x,dz=cz-layout.origin.z,c=Math.cos(layout.angle),s=Math.sin(layout.angle);
+  const u=c*dx+s*dz,v=-s*dx+c*dz;
+  assert.ok(layout.panels.some(({a,b,l,r})=>u>=a&&u<=b&&v>=l&&v<=r),id);
+  const tile=denseManifest.tiles.find(t=>index>=t.start&&index<t.start+t.count);
+  assert.ok(filtered.modelVariant(tile)&&!remaining.has(id)&&filtered.building(index).height===0,id);
+  found.add(id);
+ }
+ assert.deepEqual(pierPlan.replacedFootprints.filter(id=>!found.has(id)),[]);
+ assert.ok(remaining.size>0);
+});

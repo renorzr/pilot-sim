@@ -10,7 +10,7 @@ import {terrainRadioAltitude}from './terrain/heightfield.js';
 export function ViewSelector({mode,onSelect,expanded,onToggle,exteriorLocked=false}){
  return <nav className="view-selector" aria-label="观察视角">{[['cockpit','1','驾驶舱'],['exterior','2','机外']].map(([id,key,label])=><button key={id} data-view-mode={id} disabled={id==='exterior'&&exteriorLocked} aria-pressed={mode===id} onClick={()=>onSelect(id)}><kbd>{key}</kbd>{label}</button>)}{mode!=='cockpit'&&<button className="external-instruments-toggle" aria-pressed={expanded} onClick={onToggle}>仪表</button>}</nav>;
 }
-export function ExternalView({state:s,onAction,brakePointer,stick,expanded}){
+export function ExternalView({state:s,onAction,brakePointer,stick,expanded,instrumentActive}){
  const lift=aircraftDefinition(s).flaps.confOne?highLiftStatus(s):null;
  const flap=lift?null:flapIndication(s);
  const configuration=lift
@@ -20,6 +20,6 @@ export function ExternalView({state:s,onAction,brakePointer,stick,expanded}){
  return <>
   {!expanded&&<section className="external-flight-data" aria-label="机外飞行数据"><div className="external-metrics">{metrics.map(([label,value,unit])=><div key={label}><small>{label}</small><output data-external-metric={label}>{value}</output><span>{unit}</span></div>)}</div><div className="external-status"><span>{s.autoPilot?'AP1':'手动'} · {s.thrustMode}</span>{s.engines.map((e,i)=><span key={i} className={e.status==='running'?'':'fault'}>ENG {i+1} {e.status==='failed'?'FAIL':e.status==='off'?'OFF':e.n1.toFixed(0)+'%'}</span>)}<span>{configuration}</span></div><p className="external-camera-hint">拖动环绕 · 滚轮 / 双指缩放 · 双击回到机尾 · 松键回杆</p></section>}
   <section className="external-control-deck" aria-label="机外操纵面板">{stick}<AircraftControls state={s} onAction={onAction} brakePointer={brakePointer}/></section>
-  {expanded&&<section className="external-instruments" aria-label="机外展开仪表"><FCU state={s} onAction={onAction}/><div className="external-canvases"><Instruments state={s}/></div></section>}
+  {expanded&&<section className="external-instruments" aria-label="机外展开仪表"><FCU state={s} onAction={onAction}/><div className="external-canvases"><Instruments state={s} onAction={instrumentActive?onAction:null}/></div></section>}
  </>;
 }

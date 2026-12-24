@@ -8,8 +8,10 @@ import {FlightRecording} from '../src/replay/flight-recording.js';
 import {flySelectedAircraft} from './helpers/selected-aircraft-pilot.mjs';
 import {sweptRunwayBody} from '../src/sim/runway-contact.js';
 import {aircraftResources} from '../src/aircraft/catalog.js';
-import {altitudeAngle,altitudeDrums,airspeedAngle,counterWheel,verticalAngle,radioAngle,radioDrums,fanAngle,thrustAngle,N1_LIMIT,hasMainPower,mcpDigits,segments} from '../src/aircraft/classic-scales.js';
-import {primary,radio} from '../src/aircraft/classic-instruments.js';
+import {altitudeAngle,altitudeDrums,airspeedAngle,counterWheel,verticalAngle,radioAngle,fanAngle,thrustAngle,N1_LIMIT,hasMainPower,mcpDigits,segments} from '../src/aircraft/classic-scales.js';
+import {radioIndication,decisionHeight,stepDecisionHeight} from '../src/aircraft/classic-radio-altimeter.js';
+import {surfaceHeight,terrainRadioAltitude} from '../src/terrain/heightfield.js';
+import {primary} from '../src/aircraft/classic-instruments.js';
 import {aircraftDefinition} from '../src/aircraft/registry.js';
 import {flapIndication,flapSurfaces,presetFlapPosition,takeoffFlapsReady} from '../src/aircraft/flaps.js';
 import {stepConfiguration} from '../src/sim/configuration.js';
@@ -169,7 +171,7 @@ test('Classic dial landmarks, units and two directions of travel',()=>{
   close(verticalAngle(rate),-90+arc);
   close(verticalAngle(-rate),-90-arc);
  }
- for(const [ft,angle] of [[0,-150],[100,-60],[200,0],[500,60],[1000,100],[2500,150]])close(radioAngle(ft),angle);
+ for(const [ft,angle] of [[0,-150],[100,-60],[200,0],[300,30],[500,60],[1000,100],[2500,150]])close(radioAngle(ft),angle);
  close(fanAngle(60),180);close(fanAngle(N1_LIMIT),283.5);
  assert(thrustAngle(-30)<thrustAngle(0)&&thrustAngle(0)<thrustAngle(89));
 });
@@ -192,26 +194,9 @@ test('Classic paired 20 ft drum carries and reverses without hysteresis',()=>{
  assert.equal(counterWheel(199.5,1).next,'0');
 });
 
-test('Classic RA rolls each foot through leading blanks and reverses on the same path',()=>{
- for(const boundary of [10,100,1000,2000]){
-  const from=String(boundary-1).padStart(4),to=String(boundary).padStart(4);
-  for(const delta of [-1.25,-1,-.99,-.5,-.01,0,.25,0,-.01,-.5,-.99,-1,-1.25]){
-   const ft=boundary+delta,drums=radioDrums(ft);
-   assert.equal(drums.map(w=>w.current).join(''),String(Math.floor(ft)).padStart(4));
-   drums.forEach((w,i)=>{
-    const carrying=delta>=-1&&delta<0&&from[i]!==to[i];
-    close(w.travel,carrying?1+delta:i===3?ft-Math.floor(ft):0);
-    if(carrying)assert.equal(w.next,to[i]);
-   });
-  }
- }
- assert.equal(radioDrums(0).map(w=>w.current).join(''),'   0');
- assert.equal(radioDrums(2500).map(w=>w.current).join(''),'2500');
-});
-
-function counterFace(label,draw){
+function dialFace(label,draw){
  const calls=[];
- const c=new Proxy({createLinearGradient:()=>({addColorStop(){}})},{
+ const c=new Proxy({createLinearGradient:()=>({addColorStop(i,color){calls.push(['stop',color]);}})},{
   get:(target,key)=>target[key]??((...args)=>calls.push([key,...args])),
   set(target,key,value){
    if(key.startsWith('shadow'))calls.push([key,value]);
@@ -220,8 +205,8 @@ function counterFace(label,draw){
   }
  });
  draw(c);
- const width={KNOTS:43,ALT:70,'RA FT':46}[label];
- const start=calls.findIndex(([op,x,y,w])=>op==='roundRect'&&w===width+3);
+ const width={KNOTS:43,ALT:70}[label];
+ const start=label==='RA FT'?calls.findIndex(([op,x,y])=>op==='translate'&&x===81&&y===237):calls.findIndex(([op,x,y,w])=>op==='roundRect'&&w===width+3);
  const end=calls.findIndex(([op,x,y,r],i)=>i>start&&op==='arc'&&r===70);
  assert(start>=0&&end>start,label);
  const face=calls.slice(start,end);
@@ -274,56 +259,109 @@ test('Classic hands cross the counters above the drums and below the hub',()=>{
  const s=flight('pkx-hgh'),datum=altitudeMSLFt(s)-s.y*FT;
  for(const kt of [130.25,198.75,299.5]){
   s.speed=kt/KT;
-  const face=counterFace('KNOTS',c=>primary(c,s));
+  const face=dialFace('KNOTS',c=>primary(c,s));
   checkCounter(face,airspeedAngle(kt),[100,10,1].map(place=>counterWheel(kt,place)));
  }
  for(const ft of [11740.5,11999.5,12000.25,12260.5]){
   s.y=(ft-datum)/FT;
-  checkCounter(counterFace('ALT',c=>primary(c,s)),altitudeAngle(ft),altitudeDrums(ft));
- }
- // The RA sweep ends on opposite sides of the window, never at six o'clock.
- for(const ft of [0.25,29.5,75.5,899.5,1999.75,2499.5]){
-  checkCounter(counterFace('RA FT',c=>radio(c,ft,true)),radioAngle(ft),radioDrums(ft));
+  checkCounter(dialFace('ALT',c=>primary(c,s)),altitudeAngle(ft),altitudeDrums(ft));
  }
 });
 
-test('Classic RA parks visibly above range and hides the hand only on power or signal loss',()=>{
- const s=flight('pkx-hgh'),ground=aircraftDefinition(s).airframe.referenceHeight;
- function draw(feet,source,signal){
-  s.y=ground+feet/FT;s.systems.power.source=source;
-  const face=counterFace('RA FT',c=>{
-   if(signal===undefined)primary(c,s);
-   else radio(c,signal,hasMainPower(source));
-  });
-  const clips=face.filter(([op])=>op==='clip');
-  const text=face.slice(0,face.findIndex(([op])=>op==='strokeText')).filter(([op])=>op==='fillText');
-  return {face,clips,text};
+test('Classic RA prints the non-linear scale through the last tick',()=>{
+ const face=dialFace('RA FT',c=>primary(c,flight('history-taca110')));
+ const ticks=face.filter(([op,x,y])=>op==='fillRect'&&y===-67);
+ const heights=[...Array.from({length:20},(_,i)=>10*i),
+  200,250,300,350,400,450,500,600,700,800,900,1000,1250,1500,1750,2000,2250,2500];
+ assert.equal(ticks.length,heights.length);
+ ticks.forEach((tick,i)=>{
+  const turn=face[face.indexOf(tick)-1];
+  assert.equal(turn[0],'rotate');
+  close(turn[1]*180/Math.PI,radioAngle(heights[i]));
+ });
+ assert.deepEqual(face.filter(([op])=>op==='strokeText').map(row=>row[1]),
+  [0,50,100,150,200,300,500,1000,1500,2500]);
+});
+
+// Check the actual foreground after the printed scale, not just a mode enum.
+function checkRadio(s,reading,flag,light,test=false){
+ const indication=radioIndication(s,test);
+ assert.equal(indication.flag,flag);
+ assert.equal(indication.light,light);
+ if(reading===null)assert.equal(indication.reading,null);
+ else close(indication.reading,reading);
+ const face=dialFace('RA FT',c=>primary(c,s,test));
+ assert(!face.some(([op])=>op==='rect'||op==='clip'));
+ // Only the two case plates and, if set, the red OFF flag are rectangular.
+ assert.deepEqual(face.filter(([op])=>op==='roundRect').map(row=>row[3]),flag?[154,152,40]:[154,152]);
+ assert.equal(face.some(([op,text])=>op==='fillText'&&text==='OFF'),flag);
+ assert.equal(face.some(([op,color])=>op==='stop'&&color==='#ffb000'),light);
+ assert(face.some(([op,x,y,r])=>op==='arc'&&x<0&&y<0&&r===10));
+ const foreground=face.slice(face.findLastIndex(([op])=>op==='strokeText'));
+ const turns=foreground.filter(([op])=>op==='rotate');
+ assert.equal(turns.length,reading===null?1:2);
+ close(turns[0][1]*180/Math.PI,radioAngle(decisionHeight(s)));
+ const tip=foreground.findIndex(([op,x,y])=>op==='lineTo'&&x===0&&y===-67);
+ assert.equal(tip>=0,reading!==null);
+ if(reading!==null){
+  close(turns[1][1]*180/Math.PI,radioAngle(reading));
+  assert(tip<foreground.findIndex(([op,x,y,r])=>op==='arc'&&r===6));
  }
- for(const [ft,source,expected,signal] of [
-  [3100,'GEN','park'],[2500.01,'GEN','park'],[2500,'GEN','live'],[2499.99,'GEN','live'],
-  [2500,'GEN','live'],[2500.01,'GEN','park'],
-  [2600,'BAT','OFF'],[2601,'APU','park'],[2602,'APU','OFF',NaN],[2603,'APU','park'],
-  [999.5,'GEN','live'],[998,'BAT','OFF'],[997.25,'APU','live'],
-  [996,'GEN','OFF',Infinity],[995.75,'GEN','live'],[99.25,'GEN','live'],[0,'EXT','live']
- ]){
-  const {face,clips,text}=draw(ft,source,signal);
-  const rotations=face.filter(([op])=>op==='rotate');
-  assert.equal(rotations.length,expected==='OFF'?0:1);
-  if(expected!=='live'){
-   assert.equal(clips.length,0);
-   assert.deepEqual(text.map(row=>row[1]),expected==='OFF'?['OFF']:[]);
-   if(expected==='park'){
-    checkCounter(face,180,[]);
-    assert(rotations[0][1]*180/Math.PI>radioAngle(2500));
-   }else{
-    assert(!face.some(([op])=>op==='moveTo'));
-   }
-   continue;
-  }
-  assert.equal(clips.length,4);
-  checkCounter(face,radioAngle(ft),radioDrums(ft));
-  close(radioAltitude(s),ft);
+}
+
+for(const id of ['pkx-hgh','history-taca110'])test('Classic RA terrain, mask, DH, test and recovery · '+id,()=>{
+ const s=flight(id);
+ const ground=surfaceHeight(s.x,s.z,s)+(s.taca110?0:aircraftDefinition(s).airframe.referenceHeight);
+ const setFt=ft=>{s.y=ground+ft/FT;};
+ assert.equal(decisionHeight(s),200);
+ for(const ft of [3100,2500.01,2500,2499.99,201,199,0,199,201,2499.99,2500,2500.01]){
+  setFt(ft);
+  checkRadio(s,ft>2500?null:ft,false,ft<200);
  }
+ s.systems.radioAltitudeValid=false;
+ checkRadio(s,null,false,false);
+ s.systems.power.source='BAT';
+ checkRadio(s,null,true,false,true);
+ s.systems.power.source='APU';
+ checkRadio(s,null,false,false);
+ setFt(150);
+ const physical=radioAltitude(s),sequence=s.calloutSequence;
+ checkRadio(s,null,true,false);
+ s.systems.radioAltitudeValid=true;
+ checkRadio(s,150,false,true);
+ for(let i=0;i<9;i++)stepDecisionHeight(s,-1);
+ for(const dh of [110,100,90]){
+  assert.equal(decisionHeight(s),dh);
+  checkRadio(s,100,true,dh>=100,true);
+  checkRadio(s,150,false,false);
+  stepDecisionHeight(s,-1);
+ }
+ assert.equal(radioAltitude(s),physical);assert.equal(s.calloutSequence,sequence);
+ saveCheckpoint(s,'DH');
+ for(let i=0;i<10;i++)stepDecisionHeight(s,-1);
+ assert.equal(decisionHeight(s),0);
+ for(let i=0;i<251;i++)stepDecisionHeight(s,1);
+ assert.equal(decisionHeight(s),2500);
+ assert.equal(decisionHeight(restoreCheckpoint(s)),80);
+ s.systems.power.source='BAT';
+ checkRadio(s,null,true,false);
+ setFt(124.5);
+ s.systems.power.source='GEN';
+ checkRadio(s,124.5,false,true);
+ setFt(NaN);
+ checkRadio(s,null,true,false);
+ setFt(3000);
+ checkRadio(s,100,true,true,true);
+ checkRadio(s,null,false,false);
+});
+
+test('Classic RA at airline approach reads terrain independently of runway callouts',()=>{
+ const s=flight('pudong-landing');
+ s.y=500/FT+aircraftDefinition(s).airframe.referenceHeight;
+ const ft=terrainRadioAltitude(s)*FT;
+ assert(Math.abs(radioAltitude(s)-ft)>1);
+ checkRadio(s,ft,false,false);
+ close(radioAltitude(s),500);
 });
 
 test('Classic MCP formatting, individual segments and bus transfer',()=>{

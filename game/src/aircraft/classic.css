@@ -27,3 +27,19 @@
 .cockpit-rig .flaps-switch .classic-flaps{font-size:.86cqw;line-height:1;gap:.06em}
 .cockpit-rig .flaps-switch .classic-flaps small{font-size:.76cqw}
 .cockpit-rig .flaps-switch:has(.classic-flaps)>span:first-child{font-size:.85cqw;line-height:1}
+/* Lower left 162 × 158 of the 514 × 316 primary panel, also in exterior view. */
+.external-canvases .instrument.classic-primary{position:relative;inset:auto;aspect-ratio:514/316}
+.classic-primary canvas{display:block;width:100%;height:100%;border-radius:inherit}
+.classic-ra-controls{position:absolute;left:0;bottom:0;width:31.52%;height:50%;display:flex;justify-content:space-between;align-items:end;container-type:inline-size}
+.classic-ra-controls button{pointer-events:auto;touch-action:none;user-select:none;display:grid;place-items:center;background:none;padding:0;border:none;width:24%;height:24%;font:bold 11cqw/1 Arial,sans-serif;color:#fff7df}
+.classic-ra-controls button span{display:grid;place-items:center;width:16cqw;height:16cqw;border-radius:50%;background:radial-gradient(circle at 45% 35%,#43494a,#191c1e 62%,#53595a 66%,#0e1215 76%);box-shadow:0 1cqw 2cqw #000c}
+.classic-ra-controls button[aria-pressed]{width:32%;font-size:5.6cqw}
+.classic-ra-controls button[aria-pressed] span{width:20cqw;height:12cqw;border-radius:5cqw;background:linear-gradient(#424849,#15191a);border:.8cqw solid #666e70}
+.classic-ra-controls button:is(:active,[aria-pressed=true]) span{color:#ffca74;box-shadow:inset 0 1cqw 2cqw #000}
+/* Keep the bezel graphics to scale, but share the full lower strip between
+   the three touch targets on a small landscape display. */
+@container (max-width:100px){
+ .classic-ra-controls button::before{content:"";position:absolute;bottom:0;width:33.333%;height:24px;left:0}
+ .classic-ra-controls button[aria-pressed]::before{left:33.333%}
+ .classic-ra-controls button:last-child::before{left:66.666%}
+}

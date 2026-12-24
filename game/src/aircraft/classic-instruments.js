@@ -2,8 +2,9 @@ import {FT,KT,RAD,clamp,SEA_LEVEL_DENSITY} from '../sim/constants.js';
 import {indicatedAirspeed,indicatedSpeedValid} from '../sim/air-data-sensors.js';
 import {altitudeMSLFt} from '../sim/altitude.js';
 import {flightLimits} from '../sim/flight-envelope.js';
-import {radioAltitude,targetSpeed} from '../flight.js';
-import {airspeedAngle,altitudeAngle,altitudeDrums,counterWheel,verticalAngle,radioAngle,radioDrums,fanAngle,thrustAngle,N1_LIMIT,hasMainPower} from './classic-scales.js';
+import {radioIndication,RA_LIMIT} from './classic-radio-altimeter.js';
+import {targetSpeed} from '../flight.js';
+import {airspeedAngle,altitudeAngle,altitudeDrums,counterWheel,verticalAngle,radioAngle,fanAngle,thrustAngle,N1_LIMIT,hasMainPower} from './classic-scales.js';
 
 const ivory='#fff7df',amber='#ffc56a',red='#ff5747',green='#a3f7ae',black='#090c0e';
 function gradient(c,y,r,colors){
@@ -160,26 +161,35 @@ function verticalSpeed(c,fpm,valid){
   if(!valid)flag(c,'OFF',22,2);
  });
 }
-export function radio(c,ft,powered){
- const valid=powered&&Number.isFinite(ft),live=valid&&ft<=2500;
+function radio(c,{dh,reading,flag:failed,light}){
  face(c,81,237,75,(r,legend)=>{
-  for(let v=0;v<=2500;v+=v<200?10:v<500?50:v<1000?100:250){
+  // Fixed lower mask. Do not draw a parked hand or even its shadow.
+  c.beginPath();c.moveTo(0,0);c.arc(0,0,r+2,73*RAD,107*RAD);c.closePath();
+  c.fillStyle=gradient(c,32,34,['#111417','#30373b','#171c21']);c.fill();
+  for(let v=0;v<=RA_LIMIT;v+=v<200?10:v<500?50:v<1000?100:250){
    const a=radioAngle(v),major=[0,50,100,150,200,300,500,1000,1500,2500].includes(v);
    mark(c,a,r,major?11:5,major?2.4:1.3);
-   if(major)legend(a,v>=1000?42:47,v,13,v>=1000?25:19);
+   if(major){
+    // Separate the four-digit legends from each other and the DH mask.
+    const offset=({1000:-5,1500:1,2500:-4})[v]??0;
+    legend(a+offset,v===1000||v===1500?42:47,v,13,v>=1000?25:19);
+   }
   }
   print(c,0,-21,'RA FT',13);
-  const pitch=11.5,width=4*pitch,height=18,y=18;
-  windowBox(c,0,y,width,height);
-  if(!valid){
-   flag(c,'OFF',0,y);
-  }else if(live){
-   radioDrums(ft).forEach((drum,i)=>wheel(c,(i-1.5)*pitch,y,pitch-.5,height,drum));
-  }
+  print(c,0,38,'DH',10,amber);
  },r=>{
-  // Park midway between the 2500 and 0 marks on the ungraduated arc.
-  if(valid)needle(c,live?radioAngle(ft):180,r);
+  // The rim of the cursor stays visible when the hand is directly on DH.
+  c.save();c.rotate(radioAngle(dh)*RAD);
+  c.beginPath();c.moveTo(-7,-r-6);c.lineTo(7,-r-6);c.lineTo(7,-r);
+  c.lineTo(0,-r+7);c.lineTo(-7,-r);c.closePath();
+  c.lineWidth=1.6;c.strokeStyle=black;c.stroke();c.fillStyle=amber;c.fill();c.restore();
+  if(reading!==null)needle(c,radioAngle(reading),r);
   cap(c);
+  if(failed)flag(c,'OFF',0,18);
+  // Recessed amber lens in the upper left of the instrument case.
+  disc(c,-64,-64,12,'#15181b');
+  disc(c,-64,-64,10,gradient(c,-64,10,light?['#fff9ba','#ffb000']:['#775435','#362515']));
+  print(c,-64,-63,'DH',10,light?'#522400':'#b39671');
  });
 }
 
@@ -230,7 +240,7 @@ function panel(c,s,width){
  c.fillStyle=gradient(c,158,158,s.timeOfDay==='night'?['#263139','#131b22']:['#586b7a','#394956']);
  c.fillRect(0,0,width,316);
 }
-export function primary(c,s){
+export function primary(c,s,testing=false){
  panel(c,s,514);
  const main=hasMainPower(s.systems.power.source),ft=altitudeMSLFt(s),ias=indicatedAirspeed(s)*KT;
  // Same density and ISA temperature approximation as the simulated VMO/MMO.
@@ -238,7 +248,7 @@ export function primary(c,s){
  const mach=ias/KT/Math.sqrt(s.airData.density/SEA_LEVEL_DENSITY)/sound;
  airspeed(c,ias,mach,flightLimits(s).airframeKt,targetSpeed(s),main&&indicatedSpeedValid(s)&&Number.isFinite(ias));
  altimeter(c,ft,main&&Number.isFinite(ft));
- radio(c,radioAltitude(s),main);
+ radio(c,radioIndication(s,testing));
  verticalSpeed(c,s.verticalSpeed*FT*60,main&&Number.isFinite(s.verticalSpeed));
  horizon(c,s,main);
 }

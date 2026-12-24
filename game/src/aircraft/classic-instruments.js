@@ -177,8 +177,8 @@ export function radio(c,ft,powered){
    radioDrums(ft).forEach((drum,i)=>wheel(c,(i-1.5)*pitch,y,pitch-.5,height,drum));
   }
  },r=>{
-  if(live)needle(c,radioAngle(ft),r);
-  // Above range the needle parks behind the mask. The hub remains exposed.
+  // Park midway between the 2500 and 0 marks on the ungraduated arc.
+  if(valid)needle(c,live?radioAngle(ft):180,r);
   cap(c);
  });
 }

@@ -287,7 +287,7 @@ test('Classic hands cross the counters above the drums and below the hub',()=>{
  }
 });
 
-test('Classic RA keeps its hub through range crossings, bus transfers and signal failures',()=>{
+test('Classic RA parks visibly above range and hides the hand only on power or signal loss',()=>{
  const s=flight('pkx-hgh'),ground=aircraftDefinition(s).airframe.referenceHeight;
  function draw(feet,source,signal){
   s.y=ground+feet/FT;s.systems.power.source=source;
@@ -308,10 +308,16 @@ test('Classic RA keeps its hub through range crossings, bus transfers and signal
  ]){
   const {face,clips,text}=draw(ft,source,signal);
   const rotations=face.filter(([op])=>op==='rotate');
-  assert.equal(rotations.length,expected==='live'?1:0);
+  assert.equal(rotations.length,expected==='OFF'?0:1);
   if(expected!=='live'){
    assert.equal(clips.length,0);
    assert.deepEqual(text.map(row=>row[1]),expected==='OFF'?['OFF']:[]);
+   if(expected==='park'){
+    checkCounter(face,180,[]);
+    assert(rotations[0][1]*180/Math.PI>radioAngle(2500));
+   }else{
+    assert(!face.some(([op])=>op==='moveTo'));
+   }
    continue;
   }
   assert.equal(clips.length,4);

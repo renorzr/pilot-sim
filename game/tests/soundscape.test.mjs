@@ -46,3 +46,17 @@ test('harder contacts are stronger; repeats, checkpoint restoration and initial 
  c.reset();assert.deepEqual(c.update(s),[]);
  s.time=20;s.touchdown={time:12,descent:3};assert.deepEqual(c.update(s),[],'old contacts do not replay');
 });
+
+test('river and canal contact sounds play once and the water bed fades at rest',()=>{
+ for(const levelId of ['history-ural178','history-taca110']){
+  const s=createFlight('takeoff'),events=new ContactSounds();
+  s.levelId=levelId;
+  events.update(s);
+  s.time+=.1;s.water={phase:'water-run',firstImpact:{time:s.time,sinkMps:2},waterSpeed:55};
+  assert.equal(events.update(s).filter(e=>e.kind==='water').length,1);
+  assert(soundTargets(s).water>0);
+  assert.equal(events.update(s).length,0);
+  s.water.waterSpeed=0;assert.equal(soundTargets(s).water,0);
+  events.reset();assert.equal(events.update(s).length,0);
+ }
+});

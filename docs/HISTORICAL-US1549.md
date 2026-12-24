@@ -643,7 +643,15 @@ sets water contact. Actual `water.firstImpact` starts the much denser foam and
 low side spray. Emission strength follows actual water-relative speed and the
 initial impact; it stops as the hull slows. Previously emitted foam stays in world
 space, drifts with the river current, widens sideways and fades over up to eight
-seconds. Shore cells are checked conservatively against the same source water.
+seconds. US1549, U6 178 and both TACA 110 layouts share this effect. Each
+scene supplies its own water boundary, height and current. The Moskva mask
+excludes field drains. A one-metre grid clips individual fragments near a
+bank, retaining the wet part of each patch. Open water skips the mask lookup.
+
+The first fan starts at the recorded impact point. Continuous emission uses
+the rearmost loaded belly probe, falling back to the airframe's aft belly
+probe when loads are absent. Both shaders include the Three.js common vertex
+functions required by the logarithmic depth buffer in the Moskva scene.
 
 Two bounded instanced quad layers with procedural soft edges/noise replace the
 old aircraft-relative circles. No new bitmap assets or fluid simulation are used.

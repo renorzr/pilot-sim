@@ -137,6 +137,7 @@ test('continuous control-only fixture reaches Hudson, hands over with energy lef
  }
  assert(s.result?.levelCleared,JSON.stringify(s.result));assert(s.result.physicalSuccess);assert(!s.landed);assert(s.time>180);assert(maxStep<2);assert(snapshot);assert.deepEqual(snapshot,s.water.firstImpact);
  const impact=r.events.find(e=>e.type==='water-contact');assert(impact);assert(r.events.some(e=>e.type==='afloat'));assert(r.timeline.some(e=>e.type==='mission'&&e.data.some(x=>x.type==='water-contact')));
+ assert.deepEqual(r.sample(impact.segment,impact.time).water.firstImpact.point,snapshot.point);
  const replay=r.sample(impact.segment,impact.time);near(replay.water.firstImpact.sinkMps,snapshot.sinkMps,.001);assert.equal(replay.historical.controlSource,'player');assert(replay.water.damage>0);
 });
 test('slow and fast frame batches retain the same physical ticks and guided/challenge use the same dynamics',()=>{

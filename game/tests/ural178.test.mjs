@@ -299,6 +299,7 @@ test('Moskva route from runway 12 records entry, deceleration, flotation and ind
  assert.equal(scene.getObjectByName("ditching-world-foam").count,0);
  assert.deepEqual(draw(time-8),[0,0]);
  assert.deepEqual(draw(time+.6),wet);
+ world.updateEvent.dispose();assert(!scene.getObjectByName("ditching-world-foam"));
  scene.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose();});
  const retry=restoreCheckpoint(s);
  assert.ok(!retry.water&&!retry.result&&!retry.ural178.track.length);

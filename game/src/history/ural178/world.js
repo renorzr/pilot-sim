@@ -374,6 +374,7 @@ export function buildWorld({scene,airport,asphalt}){
   if(lastCell!==cell)renderer.shadowMap.needsUpdate=true;
   lastCell=moving?null:cell;
  }
+ updateEvent.dispose=()=>wake?.dispose();
  const rows=scene.getObjectByName('field rows');
  if(rows)updateEvent.cropStats=()=>({...rows.userData});
  return {terrain,runwayMat,updateEvent,papi:[]};

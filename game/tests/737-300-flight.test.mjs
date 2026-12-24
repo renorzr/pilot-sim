@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {stepFlaps,minimumSelectableSpeed,createFlight,advanceFlight,restoreCheckpoint,saveCheckpoint,setEngineStatus,KT,FT,radioAltitude} from '../src/flight.js';
+import {altitudeMSLFt} from '../src/sim/altitude.js';
 import {stepEngines,availableThrust} from '../src/sim/engines.js';
 import {startApu,startEngine} from '../src/sim/restart.js';
 import {FlightRecording} from '../src/replay/flight-recording.js';
@@ -208,21 +209,94 @@ test('Classic RA rolls each foot through leading blanks and reverses on the same
  assert.equal(radioDrums(2500).map(w=>w.current).join(''),'2500');
 });
 
+function counterFace(label,draw){
+ const calls=[];
+ const c=new Proxy({createLinearGradient:()=>({addColorStop(){}})},{
+  get:(target,key)=>target[key]??((...args)=>calls.push([key,...args])),
+  set(target,key,value){
+   if(key.startsWith('shadow'))calls.push([key,value]);
+   target[key]=value;
+   return true;
+  }
+ });
+ draw(c);
+ const width={KNOTS:43,ALT:70,'RA FT':46}[label];
+ const start=calls.findIndex(([op,x,y,w])=>op==='roundRect'&&w===width+3);
+ const end=calls.findIndex(([op,x,y,r],i)=>i>start&&op==='arc'&&r===70);
+ assert(start>=0&&end>start,label);
+ const face=calls.slice(start,end);
+ const hub=face.filter(([op,x,y,r])=>op==='arc'&&x===0&&y===0&&r===6);
+ assert.equal(hub.length,1);
+ return face;
+}
+
+function checkCounter(face,angle,drums){
+ const frame=face.filter(([op])=>op==='roundRect')[1];
+ const [,left,top,width,height]=frame;
+ const clips=face.filter(([op])=>op==='clip');
+ assert.equal(clips.length,drums.length);
+ let edge=left;
+ for(const [i,clip] of clips.entries()){
+  const index=face.indexOf(clip);
+  assert(index>face.indexOf(frame));
+  assert.deepEqual(clip,['clip']);
+  const [op,x,y,w,h]=face[index-1];
+  assert.equal(op,'rect');
+  assert(x>=edge&&x+w<=left+width&&y>=top&&y+h<=top+height);
+  edge=x+w;
+  const {current,next,travel}=drums[i];
+  const rows=face.slice(index+1,index+3);
+  for(const [j,[method,text,cx,cy,maxWidth]] of rows.entries()){
+   assert.equal(method,'fillText');
+   assert.equal(text,j?next:current);
+   close(cx,x+w/2);assert(maxWidth<=w);
+   close(cy,y+h/2+.6+(travel-j)*h);
+  }
+ }
+ const turn=face.findLastIndex(([op])=>op==='rotate');
+ assert(turn>face.findLastIndex(([op])=>op==='fillText'||op==='clip'));
+ close(face[turn][1]*180/Math.PI,angle);
+ const hand=face.slice(turn,face.findIndex(([op])=>op==='arc')-1);
+ assert.deepEqual(hand.filter(([op])=>op.startsWith('shadow')),[
+  ['shadowColor','#000'],['shadowBlur',3],['shadowOffsetY',2]
+ ]);
+ assert.deepEqual(hand.slice(hand.findIndex(([op])=>op==='beginPath')),[
+  ['beginPath'],['moveTo',-2,6],['lineTo',-1.3,-55],['lineTo',-3.5,-55],
+  ['lineTo',0,-67],['lineTo',3.5,-55],['lineTo',1.3,-55],['lineTo',2,6],
+  ['closePath'],['stroke'],['fill'],['restore']
+ ]);
+ let depth=0;
+ for(const [op] of face.slice(0,turn))depth+=Number(op==='save')-Number(op==='restore');
+ assert.equal(depth,1); // Only the hand's own save remains open.
+}
+
+test('Classic hands cross the counters above the drums and below the hub',()=>{
+ const s=flight('pkx-hgh'),datum=altitudeMSLFt(s)-s.y*FT;
+ for(const kt of [130.25,198.75,299.5]){
+  s.speed=kt/KT;
+  const face=counterFace('KNOTS',c=>primary(c,s));
+  checkCounter(face,airspeedAngle(kt),[100,10,1].map(place=>counterWheel(kt,place)));
+ }
+ for(const ft of [11740.5,11999.5,12000.25,12260.5]){
+  s.y=(ft-datum)/FT;
+  checkCounter(counterFace('ALT',c=>primary(c,s)),altitudeAngle(ft),altitudeDrums(ft));
+ }
+ // The RA sweep ends on opposite sides of the window, never at six o'clock.
+ for(const ft of [0.25,29.5,75.5,899.5,1999.75,2499.5]){
+  checkCounter(counterFace('RA FT',c=>radio(c,ft,true)),radioAngle(ft),radioDrums(ft));
+ }
+});
+
 test('Classic RA keeps its hub through range crossings, bus transfers and signal failures',()=>{
  const s=flight('pkx-hgh'),ground=aircraftDefinition(s).airframe.referenceHeight;
  function draw(feet,source,signal){
   s.y=ground+feet/FT;s.systems.power.source=source;
-  const calls=[];
-  const c=new Proxy({createLinearGradient:()=>({addColorStop(){}})},{
-   get:(target,key)=>target[key]??((...args)=>calls.push([key,...args]))
+  const face=counterFace('RA FT',c=>{
+   if(signal===undefined)primary(c,s);
+   else radio(c,signal,hasMainPower(source));
   });
-  if(signal===undefined)primary(c,s);
-  else radio(c,signal,hasMainPower(source));
-  const start=calls.findIndex(([op,text])=>op==='fillText'&&text==='RA FT');
-  assert(start>=0);
-  const face=calls.slice(start+1,calls.findIndex(([op],i)=>i>start&&op==='strokeText'));
-  const clips=face.filter(([op])=>op==='clip'),text=face.filter(([op])=>op==='fillText');
-  assert.equal(face.filter(([op,x,y,r])=>op==='arc'&&x===0&&y===0&&r===6).length,1);
+  const clips=face.filter(([op])=>op==='clip');
+  const text=face.slice(0,face.findIndex(([op])=>op==='strokeText')).filter(([op])=>op==='fillText');
   return {face,clips,text};
  }
  for(const [ft,source,expected,signal] of [
@@ -240,23 +314,9 @@ test('Classic RA keeps its hub through range crossings, bus transfers and signal
    assert.deepEqual(text.map(row=>row[1]),expected==='OFF'?['OFF']:[]);
    continue;
   }
-  assert.equal(clips.length,5);
-  assert.equal(clips.at(-1)[1],'evenodd');
-  const rects=face.filter(([op])=>op==='rect');
-  const [,left,top,width,height]=rects.at(-1);
-  const drums=radioDrums(ft);
-  let edge=left;
-  for(const [i,drum] of drums.entries()){
-   const [,x,y,w,h]=rects[i];
-   assert(x>=edge&&x+w<=left+width&&y>=top&&y+h<=top+height);
-   edge=x+w;
-   const [,current,cx,cy,maxWidth]=text[2*i],[,next,nx,ny]=text[2*i+1];
-   assert.equal(current,drum.current);assert.equal(next,drum.next);
-   close(cx,x+w/2);close(nx,cx);assert(maxWidth<=w);
-   close(cy-ny,h);close(cy,y+h/2+.6+drum.travel*h);
-  }
+  assert.equal(clips.length,4);
+  checkCounter(face,radioAngle(ft),radioDrums(ft));
   close(radioAltitude(s),ft);
-  close(rotations[0][1]*180/Math.PI,radioAngle(ft));
  }
 });
 

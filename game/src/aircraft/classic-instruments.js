@@ -24,14 +24,14 @@ function print(c,x,y,text,size,color=ivory,width=200){
 function mark(c,deg,r,length,width=1.25,color=ivory){
  c.save();c.rotate(deg*RAD);c.fillStyle=color;c.fillRect(-width/2,-r,width,length);c.restore();
 }
-// Keep the fine keyline around the printed numerals above a passing hand.
+// Fine keyline around the printed numerals.
 function numeral(c,deg,r,text,size=14,width=22){
  const x=r*Math.sin(deg*RAD),y=-r*Math.cos(deg*RAD);
  c.textAlign='center';c.textBaseline='middle';c.font='bold '+size+'px Arial, sans-serif';
  c.strokeStyle=black;c.lineWidth=2;c.strokeText(text,x,y,width);
  c.fillStyle=ivory;c.fillText(text,x,y,width);
 }
-function face(c,x,y,r,draw){
+function face(c,x,y,r,draw,foreground){
  c.save();c.translate(x,y);
  plate(c,-r-2,-r-2,2*r+4,2*r+5,11,'#121a20');
  plate(c,-r-1,-r-1,2*r+2,2*r+1,10,gradient(c,0,r,['#72808b','#404d59','#293540']));
@@ -47,6 +47,8 @@ function face(c,x,y,r,draw){
  const legends=[];
  draw(r-8,(...args)=>legends.push(args));
  for(const args of legends)numeral(c,...args);
+ // Counter instruments carry the hand above both the drums and printed scale.
+ foreground?.(r-8);
  const glint=c.createLinearGradient(-r,-r*.7,r,r);
  glint.addColorStop(0,'#d9f2ff35');glint.addColorStop(.32,'#cee8ff08');glint.addColorStop(.33,'#daedff00');
  disc(c,0,0,r-5,glint);c.restore();
@@ -55,15 +57,12 @@ function cap(c){
  disc(c,1,1,7,'#000a');disc(c,0,0,6,gradient(c,0,6,['#8e979b','#191e20']));
  disc(c,0,0,4.2,'#121517');disc(c,-.4,-.7,1.8,'#aaaa9d');
 }
-function pointer(c,angle,length,color=ivory,aperture){
- needle(c,angle,length,color,aperture);
+function pointer(c,angle,length,color=ivory){
+ needle(c,angle,length,color);
  cap(c);
 }
-function needle(c,angle,length,color,aperture){
+function needle(c,angle,length,color=ivory){
  c.save();
- if(aperture){
-  c.beginPath();c.rect(-75,-75,150,150);c.rect(...aperture);c.clip('evenodd');
- }
  c.rotate(angle*RAD);c.lineJoin='round';
  c.shadowColor='#000';c.shadowBlur=3;c.shadowOffsetY=2;
  c.beginPath();c.moveTo(-2,6);c.lineTo(-1.3,-length+12);c.lineTo(-3.5,-length+12);
@@ -105,8 +104,8 @@ function altimeter(c,ft,valid){
   }
   wheel(c,7,-17,13,20,hundred);
   wheel(c,24,-17,20,18,pair);
-  // Leave the drum aperture readable even with the needle at twelve.
-  pointer(c,altitudeAngle(ft),r,ivory,[-36,-30,72,25]);
+ },r=>{
+  if(valid)pointer(c,altitudeAngle(ft),r);
  });
 }
 function airspeed(c,kt,mach,limit,target,valid){
@@ -138,7 +137,8 @@ function airspeed(c,kt,mach,limit,target,valid){
   }
   c.restore();
   mark(c,airspeedAngle(target),r+5,11,5,amber);
-  pointer(c,airspeedAngle(kt),r,ivory,[-23,12,46,20]);
+ },r=>{
+  if(valid)pointer(c,airspeedAngle(kt),r);
  });
 }
 function verticalSpeed(c,fpm,valid){
@@ -161,6 +161,7 @@ function verticalSpeed(c,fpm,valid){
  });
 }
 export function radio(c,ft,powered){
+ const valid=powered&&Number.isFinite(ft),live=valid&&ft<=2500;
  face(c,81,237,75,(r,legend)=>{
   for(let v=0;v<=2500;v+=v<200?10:v<500?50:v<1000?100:250){
    const a=radioAngle(v),major=[0,50,100,150,200,300,500,1000,1500,2500].includes(v);
@@ -170,12 +171,13 @@ export function radio(c,ft,powered){
   print(c,0,-21,'RA FT',13);
   const pitch=11.5,width=4*pitch,height=18,y=18;
   windowBox(c,0,y,width,height);
-  if(!powered||!Number.isFinite(ft)){
+  if(!valid){
    flag(c,'OFF',0,y);
-  }else if(ft<=2500){
+  }else if(live){
    radioDrums(ft).forEach((drum,i)=>wheel(c,(i-1.5)*pitch,y,pitch-.5,height,drum));
-   needle(c,radioAngle(ft),r,ivory,[-width/2-1.5,y-height/2-1.5,width+3,height+3]);
   }
+ },r=>{
+  if(live)needle(c,radioAngle(ft),r);
   // Above range the needle parks behind the mask. The hub remains exposed.
   cap(c);
  });

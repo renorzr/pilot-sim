@@ -19,7 +19,12 @@ export function resolveAircraft(spec=DEFAULT_AIRCRAFT){
  const definition=aircraftDefinition(spec),value={...definition.defaultAppearance,...spec},asset=definition.visual.assetVersions[String(value.assetVersion)];
  // An explicit paint ID without a recorded revision uses its own current
  // revision, which may differ from the model's default (e.g. N106US).
- if(spec.livery&&spec.liveryVersion===undefined)value.liveryVersion=paintCatalogs[value.uvLayout]?.liveries[spec.livery]?.revision;
+ // The 737 moved its windows from the atlas into the mesh without
+ // changing UVs. A pinned model needs its matching generation of paint.
+ if(asset?.liveryVersion!==undefined){
+  if(spec.liveryVersion!==undefined&&spec.liveryVersion!==asset.liveryVersion)throw new Error('Incompatible aircraft model and livery versions');
+  value.liveryVersion=asset.liveryVersion;
+ }else if(spec.livery&&spec.liveryVersion===undefined)value.liveryVersion=paintCatalogs[value.uvLayout]?.liveries[spec.livery]?.revision;
  if(!asset||value.uvLayout!==asset.uvLayout||!paintVersion(value.uvLayout,value.livery,value.liveryVersion)||!definition.visual.variants[value.variant])throw new Error('Unsupported aircraft appearance: '+JSON.stringify(value));
  return value;
 }

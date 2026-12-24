@@ -34,7 +34,7 @@ test('all airport practices and flights select only a supported registered aircr
     assert.equal(aircraft.livery,'cathay-bhll-2010');
    }else if(level.id==='history-taca110'){
     const {aircraft}=create();
-    assert.equal(aircraftIdentity(aircraft),'737-300:2:2:classic:taca-n75356:1:737-300-uv1');
+    assert.equal(aircraftIdentity(aircraft),'737-300:2:2:classic:taca-n75356:2:737-300-uv1');
    }else if(level.id==='history-ural178'){
     const {aircraft}=create();
     assert.equal(aircraft.model,'a321-211');
@@ -144,7 +144,7 @@ test('airborne and historical landing presets remain independent of clean runway
   check(createFlight(null,{levelId:level.id}),level.id==='history-cx780'?1:0);
  }
  check(createFlight(null,{levelId:'history-us1549',historical:{finalApproach:true}}),2);
- check(createFlight(null,{levelId:'history-taca110',taca110:{practice:'slope'}}),4);
+ check(createFlight(null,{levelId:'history-taca110',taca110:{practice:'slope'}}),7);
  check(createFlight(null,{levelId:'history-qf32',qf32:{finalApproach:true}}),3);
  check(createFlight(null,{levelId:'history-sichuan8633',sichuan:{finalApproach:true}}),3);
 });

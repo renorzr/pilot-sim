@@ -3,21 +3,47 @@
   "liveries": {
     "taca-n75356": {
       "name": "TACA N75356 · 1988",
-      "revision": 1,
-      "textures": {
-        "2048": {
-          "path": "assets/aircraft/liveries/taca-n75356/v1/paint-2048.ktx2",
-          "width": 2048,
-          "height": 2048,
-          "bytes": 44548,
-          "sha256": "edeaac6f92d6478c31d2877d6ee24e25e2acfe855c4941e27821fa996000d2f5"
+      "revision": 2,
+      "versions": {
+        "1": {
+          "name": "TACA N75356 · 1988",
+          "revision": 1,
+          "textures": {
+            "2048": {
+              "path": "assets/aircraft/liveries/taca-n75356/v1/paint-2048.ktx2",
+              "width": 2048,
+              "height": 2048,
+              "bytes": 44548,
+              "sha256": "edeaac6f92d6478c31d2877d6ee24e25e2acfe855c4941e27821fa996000d2f5"
+            },
+            "4096": {
+              "path": "assets/aircraft/liveries/taca-n75356/v1/paint-4096.ktx2",
+              "width": 4096,
+              "height": 4096,
+              "bytes": 98657,
+              "sha256": "e2add4735a978bf1915081e44d67cef06b37e400ce7d9d05d2a4bf7ceb4e2d76"
+            }
+          }
         },
-        "4096": {
-          "path": "assets/aircraft/liveries/taca-n75356/v1/paint-4096.ktx2",
-          "width": 4096,
-          "height": 4096,
-          "bytes": 98657,
-          "sha256": "e2add4735a978bf1915081e44d67cef06b37e400ce7d9d05d2a4bf7ceb4e2d76"
+        "2": {
+          "name": "TACA N75356 · 1988",
+          "revision": 2,
+          "textures": {
+            "2048": {
+              "path": "assets/aircraft/liveries/taca-n75356/v2/paint-2048.ktx2",
+              "width": 2048,
+              "height": 2048,
+              "bytes": 43531,
+              "sha256": "d9743758aa0c7f922abaf952d679479d62b09fc889299f2d1830fe11f46befd1"
+            },
+            "4096": {
+              "path": "assets/aircraft/liveries/taca-n75356/v2/paint-4096.ktx2",
+              "width": 4096,
+              "height": 4096,
+              "bytes": 96493,
+              "sha256": "c62da8481b6b49e55e988c8446d8255d06437268d34aa30a4c00bfc342cb1e5e"
+            }
+          }
         }
       }
     }

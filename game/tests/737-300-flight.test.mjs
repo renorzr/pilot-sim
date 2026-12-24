@@ -334,3 +334,28 @@ test('landing choices, speed schedule and return guidance name physical detents'
  s.flaps=5;assert.equal(routeSpeed(s),160);s.route.index=3;
  assert.equal(routeSpeed(s),160);s.flaps=6;assert.equal(routeSpeed(s),140);
 });
+
+test('737-300 keeps model and window paint paired across missions, checkpoints and replay',()=>{
+ for(const levelId of ['pvg-pkx','history-taca110']){
+  const s=flight(levelId);
+  assert.equal(s.aircraft.assetVersion,2);
+  assert.equal(s.aircraft.liveryVersion,2);
+ }
+ for(const version of [1,2]){
+  const spec={...aircraft,assetVersion:version,livery:'taca-n75356'};
+  assert.throws(()=>aircraftResources({...spec,liveryVersion:3-version}),/Incompatible/);
+  const s=createFlight(null,{levelId:'pvg-pkx',aircraft:spec,operationsSeed:733,randomEvents:false});
+  saveCheckpoint(s,'appearance');
+  const recording=new FlightRecording();
+  recording.observe(s);
+  for(const state of [s,restoreCheckpoint(s),recording.sample(0,s.time)]){
+   assert.equal(state.aircraft.liveryVersion,version);
+   for(const size of [2048,4096]){
+    const {asset,paint}=aircraftResources(state.aircraft,size);
+    assert.equal(asset.path,`assets/aircraft/737-300-v${version}.glb`);
+    assert.equal(paint.path,`assets/aircraft/liveries/taca-n75356/v${version}/paint-${size}.ktx2`);
+    assert(paint.url.endsWith('?v='+paint.sha256.slice(0,16)));
+   }
+  }
+ }
+});

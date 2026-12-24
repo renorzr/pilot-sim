@@ -15,6 +15,11 @@ const snap=()=>b.evaluate('window.__flightSim.snapshot()');
 const tap=async(code,key)=>{await b.key(code,key);await b.key(code,key,'keyUp');};
 const wait=(condition,timeout)=>b.waitFor(`(()=>{const s=window.__flightSim.snapshot();return ${condition};})()`,timeout);
 
+async function click(selector){
+ await b.evaluate(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({block:'nearest'})`);
+ await b.click(selector);
+}
+
 async function checkChallenge(variant){
  const wait=(expr,timeout)=>b.waitFor(`((s)=>s.result||(${expr}))(window.__flightSim.snapshot())`,timeout);
  let accelerated=false;
@@ -28,10 +33,6 @@ async function checkChallenge(variant){
   }
   accelerated=on;
  }
- const click=async selector=>{
-  await b.evaluate(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({block:'nearest'})`);
-  await b.click(selector);
- };
  try{
   await b.send('Network.enable');
   await b.waitFor('!!document.querySelector("[data-level-id=ils-approach]")',60000);
@@ -46,7 +47,7 @@ async function checkChallenge(variant){
   if(variant==='late'){
    await wait('s.ilsCapture?.reason',5000);
    samples.late=await snap();assert(!samples.late.locCaptured&&!samples.late.gsCaptured);
-   await b.click('.goaround-button');
+   await click('.goaround-button');
    samples.toga=await snap();assert(samples.toga.goAround&&samples.toga.throttle===1);
    await wait('s.y > '+(samples.toga.y+95),90000);
    await tap('KeyL','l');
@@ -135,7 +136,7 @@ async function checkWind(strong){
     if(!samples.deviation)await delay(200);
    }
    assert(samples.deviation,'Sustained IAS excursion never appeared in the cockpit status');
-   await b.click('.goaround-button');
+   await click('.goaround-button');
    await wait('s.goAround && s.positiveClimbCalled && s.verticalSpeed>1 && !s.approachMonitor',25000);
    await tap('KeyG','g');
    await wait('s.goAround && s.verticalSpeed>1 && s.gearPosition<.02 && s.y>s.goAroundStartAltitude/3.28084+60',30000);
@@ -204,7 +205,7 @@ async function checkLax(runway){
   await verify('approach','approach');
   if(runway==='25R')return;
   await tap('KeyA','a');
-  await tap('KeyT','t');
+  await click('.goaround-button');
   await wait('s.goAround && s.autoPilot && s.atc.clearance.kind==="heading"',15000);
   await verify('climb','heading');
   if(await b.evaluate("document.querySelector('.external-instruments-toggle').ariaPressed==='true'"))await b.click('.external-instruments-toggle');

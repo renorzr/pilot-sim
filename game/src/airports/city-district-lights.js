@@ -21,12 +21,14 @@ export function imageryWaterMask(airport,imagery,sea,coast){
 
 // Same OSM polygons as the ground, including inland water and island holes.
 // Index once in the source frame instead of testing every shoreline per lamp.
-export function lightWaterMask(airport){
+function indexedMask(airport,features,include,polygons=[]){
  const cells=new Map(),cell=x=>Math.floor(x/1000),key=(x,z)=>x+':'+z;
  const project=ring=>ring.map(p=>airport.project(...p));
- for(const {tags,geometry,holes=[]} of airport.data.osm.features){
-  if(!(tags?.natural==='water'||tags?.water||tags?.landuse==='reservoir')||!geometry||geometry.length<3)continue;
-  const outer=project(geometry),mask=createPolygonMask([{outer,holes:holes.map(project)}]);
+ for(const {tags,geometry,holes=[]} of features){
+  if(include(tags)&&geometry?.length>=3)polygons.push({outer:project(geometry),holes:holes.map(project)});
+ }
+ for(const polygon of polygons){
+  const {outer}=polygon,mask=createPolygonMask([polygon]);
   const xs=outer.map(p=>cell(p.x)),zs=outer.map(p=>cell(p.z));
   const x1=Math.max(...xs),z1=Math.max(...zs),z0=Math.min(...zs);
   for(let x=Math.min(...xs);x<=x1;x++)for(let z=z0;z<=z1;z++){
@@ -38,34 +40,77 @@ export function lightWaterMask(airport){
  return (x,z)=>cells.get(key(cell(x),cell(z)))?.some(test=>test(x,z))??false;
 }
 
+export function lightWaterMask(airport){
+ return indexedMask(airport,airport.data.osm.features,t=>t?.natural==='water'||t?.water||t?.landuse==='reservoir');
+}
+
+// Shanghai supplies apron polygons and runway ends without an aerodrome
+// polygon. Keep those clear even where a road crosses under the pavement.
+export function airfieldLightMask(airport,features=airport.data.osm.features){
+ const strips=[];
+ for(const rw of airport.data.sceneRunways||airport.data.runways){
+  const [a,b]=rw.ends.map(e=>airport.project(e.longitude,e.latitude));
+  const dx=b.x-a.x,dz=b.z-a.z,scale=(rw.widthM/2+8)/Math.hypot(dx,dz);
+  const side=(p,s)=>({x:p.x-s*dz*scale,z:p.z+s*dx*scale});
+  strips.push({outer:[side(a,1),side(b,1),side(b,-1),side(a,-1)]});
+ }
+ return indexedMask(airport,features,t=>t?.aeroway==='aerodrome'||t?.aeroway==='apron',strips);
+}
+
+// A coprime stride visits each record at most once and spreads even a small
+// point budget over a whole tile, independent of camera and model LOD.
+function tileStride(count){
+ let stride=Math.max(1,Math.round(count*.618));
+ for(;;stride--){
+  let a=count,b=stride;
+  while(b){const r=a%b;a=b;b=r;}
+  if(a===1)return stride;
+ }
+}
+
 export function buildingLights(root,data,water,exclude,profile=cityLights){
  const {windows:w}=profile,batches=new Map();
  for(const tile of data.manifest.tiles){
-  // Spread the bounded candidate set across dense residential tiles.
-  const step=w.candidates?Math.max(1,Math.ceil(tile.count/w.candidates)):1;
-  let count=0;
-  for(let i=tile.start+trafficHash(tile.id)%step;i<tile.start+tile.count&&count<w.limit;i+=step){
-   const b=data.building(i,false),seed=trafficHash(b.id);
+  if(!tile.count)continue;
+  const step=w.perimeter?tileStride(tile.count):Math.max(1,Math.ceil(tile.count/(w.candidates||tile.count)));
+  let index=trafficHash(tile.id)%(w.perimeter?tile.count:step),count=0;
+  const candidates=w.perimeter?Math.min(tile.count,w.candidates):Math.ceil((tile.count-index)/step);
+  for(let c=0;c<candidates&&count<w.limit;c++,index=(index+step)%tile.count){
+   const i=tile.start+index,b=data.building(i,false),seed=trafficHash(b.id);
    if(b.height<w.minHeight||seed%100>=w.probability(b))continue;
-   const ring=data.building(i).rings[0],j=2*((seed>>>8)%(ring.length/2)),k=(j+2)%ring.length;
-   const x0=ring[j],z0=ring[j+1],x1=ring[k],z1=ring[k+1];
-   const spread=w.spread?.(b,x0,z0,x1,z1);
+   const ring=data.building(i).rings[0];
+   let length=ring.length;
+   if(w.perimeter&&ring[0]===ring[length-2]&&ring[1]===ring[length-1])length-=2;
+   const first=2*((seed>>>8)%(length/2)),next=(first+2)%length;
+   const spread=w.spread?.(b,ring[first],ring[first+1],ring[next],ring[next+1]);
    const suites=spread?.suites??1;
    for(let n=0;n<suites&&count<w.limit;n++){
-    const t=(n+.5)/suites;
-    const x=spread?x0+spread.dx*t:(x0+x1)/2;
-    const z=spread?z0+spread.dz*t:(z0+z1)/2;
+    let x,z;
+    if(w.perimeter){
+     // Distribute floor bands around the outline, away from corners.
+     const j=(first+2*Math.floor(n*length/(2*suites)))%length,k=(j+2)%length;
+     const t=.2+((seed>>>12)+n*37)%60/100;
+     x=ring[j]+(ring[k]-ring[j])*t;
+     z=ring[j+1]+(ring[k+1]-ring[j+1])*t;
+    }else{
+     // Preserve legacy and Los Angeles proxy coordinates exactly.
+     const t=(n+.5)/suites;
+     x=spread?ring[first]+spread.dx*t:(ring[first]+ring[next])/2;
+     z=spread?ring[first+1]+spread.dz*t:(ring[first+1]+ring[next+1])/2;
+    }
     if(exclude?.(x,z)||water(x,z))continue;
     const key=Math.floor(x/w.batchSize)+':'+Math.floor(z/w.batchSize);
     if(!batches.has(key))batches.set(key,{positions:[],colors:[]});
     const batch=batches.get(key);
-    batch.positions.push(x,w.elevation(b,seed,n),z);
+    batch.positions.push(x,w.elevation(b,seed,n,suites),z);
     batch.colors.push(...w.color(b,seed));
+    // Several floors can fall on one pixel. Grow total energy sublinearly.
+    if(w.perimeter)batch.colors.push(Math.min(1,1.35/Math.sqrt(suites)));
     count++;
    }
   }
  }
- for(const {positions,colors} of batches.values())districtPoints(root,positions,colors,profile);
+ for(const {positions,colors} of batches.values())districtPoints(root,positions,colors,profile,w.perimeter?4:3);
 }
 
 // A lamp tile owns both its distant subset and its close lamps. Surface

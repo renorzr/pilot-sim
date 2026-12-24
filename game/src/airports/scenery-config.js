@@ -55,7 +55,7 @@ export const shuangliu=mapped(()=>import('./shuangliu-city-world.js').then(m=>m.
   buildings:'none',water:'all',terrainRevision:'ctu-terrarium-250m-v1',staticObstacles:'aerodromeBuildings',mountainPatch:detail,mountainImagery:imagery,sunOffset:[-5000,3500,5000],
 });
 export const shanghai=mapped(()=>import('../regions/shanghai-city.js').then(m=>m.loadShanghaiCity),'shanghai',{
-  obstacleProviders:['terminalLandmarks'],citySource:SHANGHAI_REGION,nightLights:cityLights,runwaySegmentLength:60,water:'all',logarithmicDepthBuffer:true,
+  obstacleProviders:['terminalLandmarks'],citySource:SHANGHAI_REGION,nightLights:nightProfiles.shanghai,runwaySegmentLength:60,water:'all',logarithmicDepthBuffer:true,
 });
 export const pudong={...shanghai,diagonalHold:true};
 // The packed terrain has one source frame per edition. Its buildings and

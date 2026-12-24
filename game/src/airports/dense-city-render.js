@@ -149,6 +149,14 @@ export function configureDenseCityMaterial(material,{airport,bounds,uniforms,sam
  material.userData.earthDistrict='buildings';
  const handover=lights?.fadeFacade?lights.handover:null;
  const density=glslRange(lights?.facade??cityLights.facade);
+ // Above the low roofs, integrate unresolved suites on the wall itself.
+ // A stable wall tint avoids sparkling as individual panes become subpixel.
+ const upperFloors=handover&&lights.windows?.perimeter?`
+     float rangeM=length(vViewPosition);
+     float upper=smoothstep(15.,34.,cityFacade.y);
+     float remote=smoothstep(${glslRange(handover)},rangeM)*(1.-smoothstep(${glslRange(lights.district)},rangeM));
+     vec3 wallTint=mix(vec3(1.,.69,.39),vec3(.58,.78,1.),step((${lights.windows.warm}.-(home?0.:28.))*.01,wallSeed));
+     totalEmissiveRadiance+=.052*upper*remote*density*wallTint;` : '';
  const[s,w,n,e]=bounds,a=airport.unproject(0,0),x=airport.unproject(1,0),z=airport.unproject(0,1),geoU=new THREE.Vector3((x.longitude-a.longitude)/(e-w),(z.longitude-a.longitude)/(e-w),(a.longitude-w)/(e-w)),geoV=new THREE.Vector3((x.latitude-a.latitude)/(n-s),(z.latitude-a.latitude)/(n-s),(a.latitude-s)/(n-s));
  material.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,uniforms,{cityGeoU:{value:geoU},cityGeoV:{value:geoV}});
@@ -206,12 +214,13 @@ diffuseColor.rgb=mix(diffuseColor.rgb*(.73/.88),glazed,resolved);
      // ready before world activation, even during a detail cache miss.
      ${handover?'light*=1.-smoothstep('+glslRange(handover)+',length(vViewPosition));':''}
      totalEmissiveRadiance+=light*tint;
+     ${upperFloors}
     }`);
   }
   const dayPattern=detail?pattern:'if(cityFacade.z<2.5)diffuseColor.rgb*=.73;';
   shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n'+(uniforms.cityNight?
    'if(cityNight && cityFacade.z<2.5){diffuseColor.rgb=vec3(.036,.035,.033);}else{'+dayPattern+'}':dayPattern));
  };
- const key=JSON.stringify(['shared-city-v3',handover,density,!!uniforms.cityNight,instanced,detail,sampleFunction]);
+ const key=JSON.stringify(['shared-city-v4',handover,density,upperFloors,!!uniforms.cityNight,instanced,detail,sampleFunction]);
  material.customProgramCacheKey=()=>key;
 }

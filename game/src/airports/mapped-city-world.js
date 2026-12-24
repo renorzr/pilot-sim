@@ -1,5 +1,5 @@
 import {opaqueCoverage} from '../views/earth-render-frame.js';
-import {buildingLights,lightWaterMask,imageryWaterMask} from './city-district-lights.js';
+import {airfieldLightMask,buildingLights,lightWaterMask,imageryWaterMask} from './city-district-lights.js';
 import {validateSceneryFrame} from '../regions/scenery-source.js';
 import {airportOf} from './registry.js';
 import {loadRunwayCity} from '../regions/runway-city.js';
@@ -203,10 +203,21 @@ async function prepareMappedCity(options,{own,resources}){
   if(!isCurrent())throw new DOMException('City load cancelled','AbortError');
  }
  let roads=null,woodlands,mask,windows;
- const exclude=options.staticMask?.(airport,imagery,seaMask,coastMask);
+ const staticMask=options.staticMask?.(airport,imagery,seaMask,coastMask);
+ let field;
+ function onAirfield(x,z){
+  if(!field){
+   // A secondary airport can supply additional apron polygons. Always
+   // project the union into the canonical frame, whichever approach loaded it.
+   const features=airport.regionAirports?.flatMap(id=>airportOf(id).data.osm.features);
+   field=airfieldLightMask(airport,features);
+  }
+  return field(x,z);
+ }
+ const exclude=staticMask??(airport.scenery.nightLights?.windows.perimeter?onAirfield:null);
  // Coastal raster masks extend beyond the OSM coverage. Treat them as
  // water, not a hard exclusion, so elevated bridge decks stay illuminated.
- const coastal=!exclude&&(imagery.seaMask||imagery.coastMask)
+ const coastal=!staticMask&&(imagery.seaMask||imagery.coastMask)
   ?imageryWaterMask(airport,imagery,seaMask,coastMask):null;
  const water=cityNight?(x,z)=>(mask??=lightWaterMask(airport))(x,z)||!!coastal?.(x,z):null;
  if(trafficManifestPath)roads=own(await loadRoadWorld({root,airport,water,exclude,path:trafficManifestPath,cache:persistentCache,sourceCache,isCurrent,camera,onChange,onProgress:d=>onProgress({stage:'roads',fraction:.93+.025*d.fraction})}));

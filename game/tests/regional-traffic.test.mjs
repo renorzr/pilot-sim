@@ -572,3 +572,22 @@ test('staggered headlight batches keep independent fades through a tile handoff 
  advance(50);
  assert.equal(night.pose(b).fade,1);
 });
+
+test('mapped arterial bands retain the same lamp stations across cuts without extending car lights',()=>{
+ for(const id of ['daxing','xiaoshan','changi','kansai','jfk','lga','shuangliu','hongqiao','pudong','hongkong']){
+  const profile=airportOf(id).scenery.nightLights;
+  assert(profile.district[1]>profile.vehicles.arterial[1]);
+  const road=prepared(route('way/777','motorway'));
+  const build=sections=>roadLamps(new THREE.Group(),sections,{profile,regional:true});
+  const a=build([{road}]),b=build([{road,end:2100},{road,start:2100}]);
+  for(const attr of ['position','lampWeight']){
+   const left=a.geometry.attributes[attr].array,right=b.geometry.attributes[attr].array;
+   assert(left.length===right.length&&left.every((v,i)=>v===right[i]));
+  }
+  const weights=a.geometry.attributes.lampWeight;
+  let bright=0;
+  for(let i=0;i<weights.count;i++)if(weights.getX(i)>0)bright++;
+  assert(Math.abs(bright-weights.count/2)<=.5);
+  for(const o of [a,b]){o.geometry.dispose();o.material.dispose();}
+ }
+});

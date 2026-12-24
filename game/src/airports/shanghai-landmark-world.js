@@ -46,7 +46,7 @@ export function buildShanghaiLandmarks({THREE,group,airport}){
     float bandAA=clamp(.5*footprint.y,.05,1.8);
     float band=(1.-smoothstep(.5-bandAA,.5+bandAA,floorEdge))
                *(1.-smoothstep(.55,2.2,footprint.y));
-    float rim=pow(clamp(1.-abs(dot(normal,normalize(vViewPosition))),0.,1.),4.);
+    float glassRim=pow(clamp(1.-abs(dot(normal,normalize(vViewPosition))),0.,1.),4.);
     float side=1.-smoothstep(.25,.65,towerLocal.w);
     // Eight narrow beams in local metres spread upward and die out at 105 m.
     vec2 p=abs(towerLocal.xz);
@@ -54,7 +54,7 @@ export function buildShanghaiLandmarks({THREE,group,airport}){
     float height=towerLocal.y;
     float beam=(1.-smoothstep(0.,6.+.12*height,axisDistance))
               *exp(-height/39.)*(1.-smoothstep(72.,105.,height));
-    totalEmissiveRadiance*=side*(.56*rim+1.25*band+1.65*detail+baseGain*beam);
+    totalEmissiveRadiance*=side*(.56*glassRim+1.25*band+1.65*detail+baseGain*beam);
    `);
   };
  }

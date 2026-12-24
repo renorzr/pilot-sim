@@ -22,7 +22,8 @@ test('city clipping and traffic follow independent ranges without named landmark
  for(const id of ['pudong','hongqiao','lax']){
   const lights=airportOf(id).scenery.nightLights;
   assert.equal(lightRange(true,8,lights.vehicles),16500);
-  assert.equal(lights.district[1],id==='lax'?28500:16500);
+  assert.equal(lights.district[1],28500);
+  assert.equal(lights.fieldRange??lights.maxRange,id==='lax'?39000:16500);
  }
 });
 
@@ -82,11 +83,11 @@ test('late runway-frame load cannot publish a group or replace terrain UVs',asyn
  geometry.dispose();
 });
 
-import {imageryWaterMask} from '../src/airports/city-district-lights.js';
+import {airfieldLightMask,buildingLights,imageryWaterMask} from '../src/airports/city-district-lights.js';
 import {buildNewYorkBridge} from '../src/regions/new-york-bridge-world.js';
 
 test('mapped districts keep tower windows on the wall and low roofs sparse',()=>{
- for(const id of ['daxing','xiaoshan','shuangliu','changi','kansai','jfk','lga','hongkong']){
+ for(const id of ['daxing','xiaoshan','shuangliu','changi','kansai','jfk','lga','hongkong','hongqiao','pudong']){
   const {windows,roads}=airportOf(id).scenery.nightLights;
   const tower={kind:'commercial',height:126,topY:118};
   const house={kind:'residential',height:9};
@@ -155,4 +156,105 @@ test('district stays whole while member models arrive, then switches once with h
    move(z);await renderer.settled();assert.equal(visible(),lods);
   }
  }finally{renderer.dispose();material.dispose();}
+});
+
+import {sceneryFrame} from '../src/regions/scenery-frame.js';
+
+test('shared night profiles put a tower on multiple floors and walls in both runway frames',()=>{
+ for(const [source,other] of [['pudong','hongqiao@18L'],['jfk','lga']]){
+  const a=airportOf(source),b=airportOf(other),profile=a.scenery.nightLights;
+  assert.equal(profile,b.scenery.nightLights);
+  assert(profile.transmission&&profile.fadeFacade);
+  const local=sceneryFrame(a,b),back=sceneryFrame(b,a);
+  const ring=[9001,31,9031,31,9031,67,9001,67,9001,31];
+  const tower={id:'way/304',kind:'commercial',height:150,topY:136,rings:[ring]};
+  const data={manifest:{tiles:[{id:'6:0',start:0,count:1}]},building:()=>tower};
+  const root=new THREE.Group();
+  buildingLights(root,data,()=>false,null,profile);
+  const {position:p,color}=root.children[0].geometry.attributes;
+  assert.equal(color.itemSize,4);
+  assert(color.getW(0)>0&&color.getW(0)<1);
+  const floors=new Set(),sides=new Set();
+  for(let i=0;i<p.count;i++){
+   const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+   const point=back.point(local.point({x,y,z}));
+   assert(Math.hypot(point.x-x,point.z-z)<.01);
+   assert(y<tower.topY&&y>tower.topY-tower.height);
+   floors.add(y);
+   assert(x===9001||x===9031||z===31||z===67);
+   sides.add(x===9001||x===9031?x:z);
+  }
+  assert.equal(sides.size,4);
+  assert.equal(floors.size,p.count);
+  for(const rw of a.data.sceneRunways||a.data.runways){
+   const [start,end]=rw.ends.map(e=>a.project(e.longitude,e.latitude));
+   assert(airfieldLightMask(a)((start.x+end.x)/2,(start.z+end.z)/2));
+  }
+ }
+});
+
+test('a full window budget spreads over source order and respects water, aprons and the candidate cap',()=>{
+ const profile=airportOf('hongqiao').scenery.nightLights;
+ const tile={id:'test',start:0,count:3200};
+ const collect=()=>{
+  const root=new THREE.Group(),visited=new Set();
+  buildingLights(root,{manifest:{tiles:[tile]},building(i,rings=true){
+   if(!rings){assert(!visited.has(i));visited.add(i);}
+   const x=2*i;
+   return {id:'way/'+i,kind:'commercial',height:120,topY:120,rings:[[x,0,x+1,0,x+1,1,x,1]]};
+  }},x=>x<1000,x=>x>5500,profile);
+  const p=root.children[0].geometry.attributes.position;
+  assert.equal(p.count,profile.windows.limit);
+  assert(visited.size<=profile.windows.candidates);
+  let first=Infinity,last=0;
+  for(let i=0;i<p.count;i++){
+   first=Math.min(first,p.getX(i));last=Math.max(last,p.getX(i));
+  }
+  assert(first>=1000&&first<1300&&last<=5500&&last>5200);
+  return p.array;
+ };
+ const a=collect(),b=collect();
+ assert(a.every((x,i)=>x===b[i]));
+});
+
+import {buildShanghaiLandmarks} from '../src/airports/shanghai-landmark-world.js';
+import {curveProgram} from '../src/views/earth-render-frame.js';
+
+test('Shanghai glass and spherical fog compose without conflicting fragment declarations',()=>{
+ const group=new THREE.Group(),airport=airportOf('pudong');
+ const landmarks=buildShanghaiLandmarks({THREE,group,airport});
+ const materials=new Set();
+ group.traverse(o=>{if(o.isMesh)materials.add(o.material);});
+ const glasses=[...materials].filter(m=>m.map);
+ assert.equal(glasses.length,3);
+ for(const m of glasses){
+  const shader={...THREE.ShaderLib.standard,uniforms:{}};
+  m.onBeforeCompile(shader);
+  curveProgram(shader,m,{});
+  assert.equal(shader.fragmentShader.match(/float rim=/g)?.length,1);
+  assert.match(shader.fragmentShader,/glassRim/);
+  landmarks.setNight(true);
+  assert(m.emissive.getHex()>0);
+  landmarks.setNight(false);
+  assert.equal(m.emissive.getHex(),0);
+ }
+});
+
+test('upper floors and static points share both distance ramps on compact and detailed meshes',()=>{
+ const airport=airportOf('hongqiao'),profile=airport.scenery.nightLights;
+ const point=districtPoints(new THREE.Group(),[0,0,0],[1,1,1],profile);
+ const bulb={...THREE.ShaderLib.points,uniforms:{}};
+ point.material.onBeforeCompile(bulb);
+ for(const instanced of [true,false])for(const detail of [false,true]){
+  const wall=new THREE.MeshStandardMaterial();
+  configureDenseCityMaterial(wall,{airport,bounds:[30,121,32,122],uniforms:{cityNight:{value:true}},sampleFunction:'',instanced,detail});
+  const shader={...THREE.ShaderLib.standard,uniforms:{}};
+  wall.onBeforeCompile(shader);
+  for(const [a,b] of [profile.handover,profile.district]){
+   const ramp='smoothstep('+a+'.,'+b+'.,';
+   assert(shader.fragmentShader.includes(ramp)&&bulb.fragmentShader.includes(ramp));
+  }
+  assert(shader.fragmentShader.includes('if(cityNight && cityFacade.z<2.5)'));
+  assert(shader.fragmentShader.includes('upper*remote*density'));
+ }
 });

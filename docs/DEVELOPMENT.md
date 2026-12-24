@@ -91,6 +91,15 @@ Run checks sequentially from the repository root. Bringing another tab to the
 front can pause a running flight. Helpers print the batch path under
 `qa/runs/` and use real keyboard/pointer inputs for flight checks.
 
+For night-view captures on ANGLE Vulkan with Mesa llvmpipe, check consecutive
+frames at the same camera position. If only the terrain survives and even the
+sky and aircraft disappear, check depth preservation across a pixel readback.
+Draw a far triangle, read a pixel and draw a nearer triangle with depth testing
+enabled. The nearer triangle must win. On affected software renderers launch
+the test browser with `--disable-angle-features=supportsDynamicRendering` and
+repeat the check. This selects Vulkan render passes while retaining WebGL 2
+and MSAA. Use the same browser settings for both versions in a comparison.
+
 ```bash
 node ops/check-bilingual.mjs http://127.0.0.1:5173/
 node ops/check-airline-map.mjs http://127.0.0.1:5173/

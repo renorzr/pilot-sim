@@ -7,7 +7,7 @@ import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUt
 import {sceneryFrame} from '../regions/scenery-frame.js';
 import {roadPath} from './road-data.js';
 import {roadLamps} from './city-night-lighting.js';
-import {buildingLights,lightWaterMask} from './city-district-lights.js';
+import {airfieldLightMask,buildingLights,lightWaterMask} from './city-district-lights.js';
 
 import {loadRegion} from './city-region.js';
 import {neighborhoodBlocks} from './city-blocks.js';
@@ -68,7 +68,7 @@ export async function loadMeshLayers({scene,terrain,airport,canonical,camera,loa
    const tiles=[];
    for(let start=0;start<districts.length;start+=512)
     tiles.push({id:layoutId+'/'+start,start,count:Math.min(512,districts.length-start)});
-   buildingLights(windows,{manifest:{tiles},building:i=>districts[i]},lightWaterMask(airport),null,airport.scenery.nightLights);
+   buildingLights(windows,{manifest:{tiles},building:i=>districts[i]},lightWaterMask(airport),airfieldLightMask(airport),airport.scenery.nightLights);
    const route=airport.data.link;
    if(route){
     const sections=[],links=new Map(buildings.filter(b=>b.id.startsWith(route.prefix)).map(b=>[b.id,b]));

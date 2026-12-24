@@ -86,7 +86,7 @@ function districtFade(points,weights,regional=false,profile=cityLights){
     `:`
     lampAlpha=${transmission?'1.':'smoothstep('+glslRange(handover)+',rangeM)*horizon'};
     `}
-    if(lampAlpha<.001)gl_Position=vec4(2.,2.,2.,1.);
+    if(lampAlpha<.001||rangeM>=${glslRange([district[1]])})gl_Position=vec4(2.,2.,2.,1.);
     #include <logdepthbuf_vertex>`);
   shader.fragmentShader='varying float lampAlpha;\n'+shader.fragmentShader.replace(
    '#include <color_fragment>','#include <color_fragment>\n diffuseColor.a*=lampAlpha;');
@@ -96,8 +96,8 @@ function districtFade(points,weights,regional=false,profile=cityLights){
  material.customProgramCacheKey=()=>key;
  return points;
 }
-export function districtPoints(parent,positions,colors,profile){
- return districtFade(lamps(parent,positions,colors,1,3.2,.44),null,false,profile);
+export function districtPoints(parent,positions,colors,profile,channels=3){
+ return districtFade(lamps(parent,positions,colors,1,3.2,.44,channels),null,false,profile);
 }
 
 export function roadLamps(parent,sections,options={}){
@@ -240,7 +240,8 @@ export function airportLights({group,airport,features,local,departurePlan,water,
  const approach=lamps(root,papi.flatMap(p=>p.position.toArray()),papi.flatMap(()=>[1,1,1]),7,5);
  for(const points of [field,approach]){
   const material=points.material,compile=material.onBeforeCompile;
-  const end=airport.scenery.nightLights.maxRange;
+  const {fieldRange,maxRange}=airport.scenery.nightLights;
+  const end=fieldRange??maxRange;
   const range=[points===field?6500:10000,end];
   const key=material.customProgramCacheKey();
   material.customProgramCacheKey=()=>key+'-field-'+range.join('-');

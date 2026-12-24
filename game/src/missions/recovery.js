@@ -1,3 +1,4 @@
+import {stopInstruction} from './return-legs.js';
 import {departureLimit,flapsJammed} from '../aircraft/flaps.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
 import {resetIls} from '../sim/ils.js';
@@ -41,5 +42,5 @@ export function recoveryInstruction(s){
  const f=aircraftDefinition(s).flaps,first=Math.min(f.approachSteps?.[0]??2,s.landingConfig);
  if(s.route.index>=2&&s.flaps<first&&!flapsJammed(s))return `返场三边 · F 放至 CONF ${f.labels[first]}，按航线减速`;
  if(s.route.index>=3&&(!s.gear||s.flaps<s.landingConfig))return '返场四边 · G 放轮，F 完成着陆构型，B / M / C 检查';
- return `${s.route.points[s.route.index].name} · ${Math.round(s.route.targetAltitude)} ft · 复飞后仍需落地停稳`;
+ return stopInstruction(s.route.points[s.route.index].name,Math.round(s.route.targetAltitude));
 }

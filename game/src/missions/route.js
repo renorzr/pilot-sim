@@ -1,3 +1,4 @@
+import {returnPoint} from './return-legs.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
 import {resetIls} from '../sim/ils.js';
 import {lateralPerformance} from '../sim/lateral-guidance.js';
@@ -12,13 +13,15 @@ export function createRecoveryRoute(s){
  // Continue the actual recovery heading before turning. A westbound coastal
  // climb must not be sent back to an already-behind, fixed short first leg.
  const first={x:s.x+Math.sin(s.yaw)*space,z:s.z-Math.cos(s.yaw)*space},second=westbound?{x:first.x,z:first.z+space*1.75}:{x:first.x-space*1.75,z:first.z};
- r.points=[{...first,alt:3000,name:'复飞 · 左转海侧'},
- {...second,alt:2500,name:'海侧 · 下降准备'},
- {x:second.x,z:Math.max(far,second.z+space*1.75),alt:2200,name:'三边 · 返场下风'},
- {x:0,z:Math.max(far,second.z+space*1.75),alt:baseAlt,name:'四边 · 返场截获'},
- {x:0,z:0,alt:50,name:'五边 · 再次进近'}];
+ const side=s.airportId==='training'?'coast':'left',downwindEnd=Math.max(far,second.z+space*1.75);
+ r.points=[
+  returnPoint('turn',side,first,3000),
+  returnPoint('descent',side,second,2500),
+  returnPoint('downwind',side,{x:second.x,z:downwindEnd},2200),
+  returnPoint('intercept',side,{x:0,z:downwindEnd},baseAlt),
+  returnPoint('approach',side,{x:0,z:0},50),
+ ];
  r.points.forEach((p,i)=>{if(i===r.points.length-1)return;const from=i?r.points[i-1]:r.origin;p.terrainFloorFt=navigationTerrainFloor(s.airportId,from,p);p.alt=Math.max(p.alt,p.terrainFloorFt);});
- if(s.airportId!=='training')r.points.forEach(p=>{p.name=p.name.replaceAll('海侧','左侧');});
  return r;
 }
 export function routeTarget(s){

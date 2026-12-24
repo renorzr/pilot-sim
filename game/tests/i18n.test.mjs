@@ -186,3 +186,103 @@ test('crossing review switches languages without replacing the target with the o
   }
  }finally{setLanguage(original);}
 });
+
+test('return legs retain complete labels, instructions and clearances across live language changes',async()=>{
+ const {createFlight,getInstruction}=await import('../src/flight.js');
+ const {createRecoveryRoute}=await import('../src/missions/route.js');
+ const {clearanceFor}=await import('../src/comms/atc.js');
+ const {recoveryInstruction}=await import('../src/missions/recovery.js');
+ try{
+  for(const coast of [false,true]){
+   const s=createFlight(null,coast?{levelId:'ils-approach'}:{levelId:'lax-landing',runwayId:'7R'});
+   s.route=createRecoveryRoute(s);
+   s.mission.recovery={stage:'return'};
+   const legs=[
+    coast?['复飞 · 左转海侧','Go-around · Left turn over coast']:['复飞 · 左转','Go-around · Turn left'],
+    coast?['海侧 · 下降准备','Coast · Descent preparation']:['左侧 · 下降准备','Left side · Descent preparation'],
+    ['三边 · 返场下风','Return downwind',coast?'三边 · 海侧返场下风':'三边 · 左侧返场下风',coast?'Coastal return · Downwind':'Left-side return · Downwind'],
+    ['四边 · 返场截获','Base · Return intercept',coast?'四边 · 海侧返场截获':'四边 · 左侧返场截获',coast?'Coastal return · Base intercept':'Left-side return · Base intercept'],
+    ['五边 · 再次进近','Final · New approach','五边 · 对正跑道','Final · Align with runway'],
+   ];
+   for(const [index,[zh,en,atcZh=zh,atcEn=en]] of legs.entries()){
+    const r=s.route,point=r.points[index],feet=point.alt;
+    r.index=index;r.targetAltitude=feet;r.inFinal=index===4;
+    const c=clearanceFor(s);
+    assert.equal(c.label,atcZh);
+    if(!coast&&index===1){
+     assert.equal(feet,2500);
+     assert.equal(Math.round(c.altitude+c.elevationFt),2594);
+    }
+    if(index===2)assert.equal(t(getInstruction(s),'en'),'Return downwind · F select CONF 2, slow for route');
+    if(index===3){s.gear=true;s.flaps=s.landingConfig;}
+    if(index===2)s.flaps=2;
+    const hint=getInstruction(s);
+    for(const locale of ['zh','en','zh','en']){
+     setLanguage(locale);
+     const english=locale==='en',name=english?en:zh;
+     assert.equal(t(point.name),name);
+     assert.equal(t(c.label),english?atcEn:atcZh);
+     assert.equal(t(`当前：${point.name}`),english?'Current: '+en:'当前：'+zh);
+     assert.equal(t(`${point.name} / ${feet} FT`),`${name} / ${feet} FT`);
+     assert.equal(t(`进入${point.name} · 按航线指引飞行`),english?`Entering ${en} · Follow route guidance`:`进入${zh} · 按航线指引飞行`);
+     if(!r.inFinal)assert.equal(t(hint),english?`${en} · ${feet} ft · Land and stop to finish`:`${zh} · ${feet} ft · 复飞后仍需落地停稳`);
+     else assert.equal(recoveryInstruction(s),null);
+    }
+   }
+  }
+ }finally{setLanguage('zh');}
+});
+
+test('selected runway titles and vector procedures stay distinct from mission numbers',async()=>{
+ const {flightLevel}=await import('../src/missions/catalog.js');
+ const {AIRPORTS,airportRunwayId,runwayOptions,airportOf}=await import('../src/airports/registry.js');
+ const {initialDeparture}=await import('../src/missions/departure-procedures.js');
+ const {departureOf}=await import('../src/missions/ground.js');
+ const numeric=[],unavailable=[];
+ let count=0;
+ for(const ap of AIRPORTS)for(const {id} of runwayOptions(ap)){
+  const airportId=airportRunwayId(ap,id);
+  count++;
+  if(!departureOf(airportId))unavailable.push(airportId);
+  for(const kind of ['takeoff','landing']){
+   const level=flightLevel({levelId:ap.id+'-'+kind,airportId});
+   const number=String(level.order).padStart(2,'0');
+   for(const text of [level.title,level.goal,...level.objectives])checkEnglish(t(text,'en'),airportId+' '+text);
+   assert.ok(level.title.includes(' · '+id+' '));
+   assert.equal(t(number+' · '+level.title,'en'),number+' · '+t(level.title,'en'));
+   if(ap.id==='daxing')assert.equal(t(level.title,'en'),`Daxing · Runway ${id} ${kind==='takeoff'?'Takeoff':'Approach'}`);
+   if(airportId==='lax@7R'&&kind==='landing')assert.equal(t(number+' · '+level.title,'en'),'12 · Los Angeles · Runway 7R arrival');
+  }
+  const procedure=initialDeparture(airportOf(airportId),90);
+  checkEnglish(t(procedure.name,'en'),airportId+' '+procedure.name);
+  if(/^\d{2} · 跑道方向雷达引导$/.test(procedure.name)){
+   if(departureOf(airportId))numeric.push(ap.id+id);
+   assert.equal(t(procedure.name,'en'),id+' · Radar vectors on runway heading');
+  }
+ }
+ assert.equal(count,66);
+ assert.deepEqual(unavailable,['lga@22','shuangliu@20L']);
+ assert.deepEqual(numeric.sort(),['xiaoshan06','xiaoshan24','xiaoshan25','lga13','lga31','pudong15','pudong33'].sort());
+});
+
+test('live flight captions switch both ways while the recorded transmission keeps its language',async()=>{
+ const {createFlight}=await import('../src/flight.js');
+ const {FlightRecording}=await import('../src/replay/flight-recording.js');
+ const s=createFlight(null,{levelId:'pkx-sha',randomEvents:false,aircraft:{model:'a330-342'},pilotVoice:'xiaoxiao',towerVoice:'g'});
+ updateRadio(s);
+ const line=s.radio.active,recording=new FlightRecording(),original=line.text;
+ assert.match(original,/云际一一零一重型/);
+ recording.observe(s);s.time+=.3;recording.observe(s);
+ try{
+  for(const locale of ['en','zh','en','zh']){
+   setLanguage(locale);setRadioLanguage(s,locale);
+   assert.equal(s.radio.active.id,line.id);
+   const current=radioLineText(s.radio.active);
+   if(locale==='zh')assert.equal(current,original);
+   else{checkEnglish(current,'YJ1101');assert.match(current,/CLOUDLINE one one zero one HEAVY/);}
+   const recorded=recording.sample(0,.2).radio;
+   assert.equal(recorded.language,'zh');
+   assert.equal(radioLineText(recorded.active),original);
+  }
+ }finally{setLanguage('zh');}
+});

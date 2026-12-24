@@ -1,3 +1,4 @@
+import {routeClearance} from '../missions/return-legs.js';
 // ATC observes the flown aircraft. A readback never moves it or clears a
 // deviation; only actual recovery does. All tolerances are game presets.
 import {FT,KT,RUNWAY,wrap,RAD} from '../sim/constants.js';
@@ -13,7 +14,7 @@ function nominalClearance(s){
  if(target){const n=s.airline.navigation;return{key:`airline-${n.kind}-${n.index}-${s.airline.approachClearance?.revision??0}`,kind:'airline-route',mode:target.mode,heading:target.headingMode?(runwayHeading(s)+target.track/RAD+360)%360:null,altitude:target.altitude,minMSL:target.minMSL,maxMSL:target.maxMSL,speedLimit:target.speedLimit??(n.kind==='arrival'&&s.airline.approachClearance?.revision?s.airline.approachClearance.speedLimit:null),elevationFt:n.elevationFt||0,climb:n.kind==='departure'||n.kind==='enroute',turnGrace:n.kind==='departure'&&n.index>0?75:40,label:target.headingMode?`${target.name} · HDG · 保持许可航向`:target.mode==='INTERCEPT'?'INTERCEPT · 模拟雷达引导，截获后沿航路飞行':`${target.name} · NAV · 航迹已建立`};}
  if(s.route?.active){
   const r=s.route,leg=r.points[r.index];
-  return{key:`route-${r.index}`,kind:r.inFinal?'approach':'route',altitude:r.inFinal?null:leg.alt,leg:r.index,climb:r.index===0,label:r.inFinal?'五边 · 对正跑道':`${leg.name} · ${s.airportId!=='training'?'左侧返场':'海侧航线'}`};
+  return{key:`route-${r.index}`,kind:r.inFinal?'approach':'route',altitude:r.inFinal?null:leg.alt,leg:r.index,climb:r.index===0,label:r.inFinal?'五边 · 对正跑道':routeClearance(leg)};
  }
  if(s.mission?.kind==='dual-glide')return{key:'glide',kind:'glide',altitude:null,label:'应急滑翔 · 优先避障与落点'};
  if(s.mode==='landing'){

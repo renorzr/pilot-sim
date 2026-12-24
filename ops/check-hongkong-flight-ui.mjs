@@ -151,7 +151,7 @@ try{
   }
 
   if(copy.gear!==s.gear)tapQueued('KeyG');if(copy.flaps>s.flaps)tapQueued('KeyF');if(copy.spoilersArmed!==s.spoilersArmed)tapQueued('KeyB');if(copy.autoBrake!==s.autoBrake)tapQueued('KeyM');if(copy.landingChecklistConfirmed&&!s.landingChecklistConfirmed)tapQueued('KeyC');if(copy.apprArmed&&!s.apprArmed)tapQueued('KeyI');
-  if(!ground&&!alignment&&copy.throttle>.98&&s.throttle<.98)tapQueued('KeyT');else if(!ground&&!alignment&&copy.throttle<.005&&s.throttle>.01)tapQueued('KeyZ');
+  if(!ground&&!alignment&&copy.throttle<.005&&s.throttle>.01)tapQueued('KeyZ');
   if(ground&&['taxi','lineup'].includes(s.ground.stage)&&Math.abs(input.stick?.roll||input.steer||0)>.45){input.brake=s.airData.groundSpeed>2;copy.throttle=.18;}
   // Steering needs wheel travel. Do not hold the brakes at the final
   // lineup point while a small heading error still needs correcting.
@@ -165,7 +165,7 @@ try{
    }else if(distance<24&&Math.abs(yaw)>3*Math.PI/180){input.brake=s.airData.groundSpeed>1.2;copy.throttle=.18;}
   }
   if(taxiBend&&ground&&s.ground.stage==='taxi')bendControls(s,input,copy);
-  key('KeyW',false);key('KeyS',false);if(ground||alignment){await lever(copy.throttle,ground?18:100,s.throttle);
+  key('KeyW',!ground&&!alignment&&copy.throttle>.98&&s.throttle<1);key('KeyS',false);if(ground||alignment){await lever(copy.throttle,ground?18:100,s.throttle);
   }else{lastLever=-1;lastLeverMax=-1;}key('Space',!!input.brake);
   const height=(s.y-2.8)*3.28084,stage=s.ground?.stage||s.phase;let pitch=input.stick?.pitch??(input.pitch||0),roll=input.stick?.roll??(input.steer||0);if(s.mode==='landing'&&!s.landed){if(height>250&&!s.autoPilot)tapQueued('KeyA');if(height>250||s.autoPilot){pitch=roll=0;}else{const desired=height<30?Math.max(.10,s.guidance.pitch):s.guidance.pitch;pitch=Math.max(-.4,Math.min(.4,(desired-s.pitch)*3-s.pitchRate*2));roll=Math.max(-.35,Math.min(.35,(s.guidance.roll-s.roll)*2-s.rollRate*2));}}
   if(s.mode==='takeoff'&&!ground&&!alignment&&!s.airborne){const yaw=Math.atan2(Math.sin(s.yaw),Math.cos(s.yaw));pitch=s.speed*1.94384>=130?Math.max(-.3,Math.min(.8,(.18-s.pitch)*6-s.pitchRate*3)):0;roll=Math.max(-.14,Math.min(.14,-s.x*.01-s.velocity.x*.05-yaw*1.8-s.yawRate*2));}

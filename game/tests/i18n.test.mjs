@@ -174,3 +174,14 @@ test('TACA levee terms and U6 river captions keep their own English wording',asy
  assert.equal(t('莫斯科河救援 · 假设结局','en'),'Moskva rescue · WHAT IF');
  assert.equal(t('新奥尔良 · 米舒草堤','en'),'New Orleans · Michoud levee');
 });
+
+test('mission prompts and translated controls no longer advertise T or R shortcuts',async()=>{
+ const catalog=JSON.parse(await readFile(new URL('../src/i18n/en.json',import.meta.url),'utf8'));
+ for(const text of [...Object.keys(catalog),...Object.values(catalog),...inventory.strings,...inventory.templates]){
+  assert.doesNotMatch(text,/(?:^|[\s，。·]|按)[TR](?=\s|键|，|$)/u);
+ }
+ for(const file of ['App.jsx','CockpitPanels.jsx','replay/ReplayControls.jsx']){
+  const source=await readFile(new URL('../src/'+file,import.meta.url),'utf8');
+  assert(!/Key[TR]\b|<kbd>[TR]<\/kbd>/.test(source),file);
+ }
+});

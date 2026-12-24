@@ -392,7 +392,7 @@ function updateApproach(s,dt){
   s.previousRA=ra;
   if(s.landed){s.warning='';return;}
   const configurationIssue=!s.landingChecklistConfirmed||checks.some(c=>!['speed','path'].includes(c.key)&&!c.ok);
-  s.warning=approachDeviationWarning(s)||(monitor&&ra>=50&&ra<500&&(s.weather.approach?configurationIssue:issues.length)?'进近不稳定 · T 复飞':s.speed*KT<s.vapp-8?'速度偏低 · 检查推力':
+  s.warning=approachDeviationWarning(s)||(monitor&&ra>=50&&ra<500&&(s.weather.approach?configurationIssue:issues.length)?'进近不稳定 · 点击复飞':s.speed*KT<s.vapp-8?'速度偏低 · 检查推力':
     s.verticalSpeed< -6?'下降过快 · 轻按 ↓ 后拉抬头':ra<700&&s.gearPosition<.98?'起落架未到位 · G 放下':
     s.speed*KT>flightLimits(s).flapKt?'襟翼速度超限 · 减速':'');
   if(oldPhase!==s.phase&&['configure','final','flare'].includes(s.phase))saveCheckpoint(s,PHASES[s.phase]);
@@ -577,7 +577,7 @@ export function getInstruction(s){
   if(isHistorical(s))return historicalInstruction(s);
   const groundHint=groundInstruction(s);if(groundHint)return groundHint;
   if(s.stallWarning?.active)return 'STALL · 失速警告 · 前推侧杆降低迎角';
-  if(s.terrain?.level===2)return s.engines.every(e=>e.status!=='running')?'PULL UP · 前方地形，无动力转向可达低地':'PULL UP · 地形危险，T TOGA、↓ 后拉爬升并避开山体';
+  if(s.terrain?.level===2)return s.engines.every(e=>e.status!=='running')?'PULL UP · 前方地形，无动力转向可达低地':'PULL UP · 地形危险，推至 TOGA、↓ 后拉爬升并避开山体';
   if(s.terrain?.level===1)return 'TERRAIN AHEAD · 前方地形升高，检查航线与净空';
   if(s.stallWarning?.level===1)return '迎角接近上限 · 减小后拉，注意速度';
   if(s.cx780)return s.warning||'VHHH · RWY 07L';
@@ -603,7 +603,7 @@ export function getInstruction(s){
   const ra=radioAltitude(s),nm=s.z/NM;
   if(ra<30)return s.throttle>aircraftDefinition(s).thrust.idleThreshold?'轻按 ↓ 拉平 · 推力收到 IDLE':'保持拉平姿态，准备主轮接地';
   if(ra<200)return '手动操纵 · 跟随指引，30 英尺开始拉平';
-  if(s.airline&&!s.systems.ils.localizer)return 'ILS 已丢失 · 目视手飞对正；无法稳定时 T 复飞';
+  if(s.airline&&!s.systems.ils.localizer)return 'ILS 已丢失 · 目视手飞对正；无法稳定时点击复飞';
   if(!s.apprArmed)return 'I / APPR 预位进近 · 按指引截获 ILS';
   if(!s.locCaptured)return s.ilsCapture?.reason||'跟随横向指引，截获航向道';
   if(!s.gsCaptured&&s.glideDeviation>.14)return s.ilsCapture?.reason||'高于下滑道 · 延长航迹或复飞';

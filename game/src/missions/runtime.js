@@ -45,7 +45,7 @@ export function beforeLevelPhysics(s,{emit,checkpoint,dt=0}){
  if(!s.mission||s.result)return;
  const m=s.mission,ra=height(s);
  if(m.kind==='goaround'&&!m.triggered&&(ra<=800||s.goAround)){
-  m.triggered=true;m.triggerTime=s.time;m.alert='复飞指令 · T 选择 TOGA';event(s,'goaround-command','复飞指令 · 中止进近，选择 TOGA','Go around',emit);
+  m.triggered=true;m.triggerTime=s.time;m.alert='复飞指令 · 推至 TOGA';event(s,'goaround-command','复飞指令 · 中止进近，选择 TOGA','Go around',emit);
  }
  if(m.kind==='engine-out'&&!m.triggered&&s.airborne&&ra>=180){
   m.triggered=true;m.triggerTime=s.time;m.initialHeading=0;m.minSpeed=s.speed*KT;s.autoPilot=false;
@@ -53,7 +53,7 @@ export function beforeLevelPhysics(s,{emit,checkpoint,dt=0}){
   event(s,'engine-failure','ENG 1 FAIL · 左发失效，保持操纵','Engine one failure',emit);checkpoint(s,'单发失效 · 稳定操纵');
  }
  if(m.kind==='windshear'&&!m.triggered&&windStrength(s)>.045){
-  m.triggered=true;m.clear=false;m.avoided=false;m.triggerTime=s.time;m.alert='WINDSHEAR · T TOGA · 保持构型';
+  m.triggered=true;m.clear=false;m.avoided=false;m.triggerTime=s.time;m.alert='WINDSHEAR · 推至 TOGA · 保持构型';
   event(s,'windshear','WINDSHEAR · TOGA，脱离前保持构型','Wind shear, wind shear, wind shear',emit);checkpoint(s,'风切变 · 脱离处置');
  }
  if(m.kind==='windshear'&&m.triggered&&!m.clear&&s.goAround&&windStrength(s)<.025){
@@ -115,16 +115,16 @@ export function levelInstruction(s){
  if(m.kind==='engine-out'&&m.triggered){
   if(!m.acknowledged)return 'ENG 1 失效 · 先保持操纵，C 确认故障';
   if(s.speed*KT>r.engine[1])return `速度偏高 · S 收小剩余推力，减速至 ${r.engine[1]} kt 以下`;
-  if(s.throttle<.9&&(height(s)<500||s.speed*KT<160||s.verticalSpeed<.5))return '剩余发动机需要推力 · T 选择 TOGA';
+  if(s.throttle<.9&&(height(s)<500||s.speed*KT<160||s.verticalSpeed<.5))return '剩余发动机需要推力 · 推至 TOGA';
   if(s.gearPosition>.02)return '保持空速和方向 · 正爬升后 G 收轮';
   if(s.engines.length>2)return s.speed*KT<r.engine[0]?'空速偏低 · 减小爬升姿态，保持能量':'一发失效 · 使用其余三台发动机，跟随 FD 保持爬升';
   return s.speed*KT<r.engine[0]?'空速偏低 · 减小爬升姿态，保持能量':`单发爬升 · 保持航向，爬升至 1000 ft · 稳定 ${Math.min(5,m.stableSeconds).toFixed(0)}/5 s`;
  }
  if(m.kind==='windshear'&&!m.avoided){
-  if(m.triggered&&!m.clear)return s.goAround?'TOGA · 跟随 FD，机翼平稳 · 脱离前保持构型':'WINDSHEAR · T 选择 TOGA，中止进近';
+  if(m.triggered&&!m.clear)return s.goAround?'TOGA · 跟随 FD，机翼平稳 · 脱离前保持构型':'WINDSHEAR · 推至 TOGA，中止进近';
  }
  if(s.goAround&&s.speed*KT>r.go[1])return '速度偏高 · L 选择 CL，让 A/THR 减速';
- if(m.kind==='goaround'&&!s.goAround&&m.triggered)return '复飞指令 · T 选择 TOGA，中止进近';
+ if(m.kind==='goaround'&&!s.goAround&&m.triggered)return '复飞指令 · 推至 TOGA，中止进近';
  if(m.kind==='takeoff'&&s.speed*KT>r.takeoff[1])return '速度偏高 · S 收小推力，保持稳定爬升';
  if(m.kind==='takeoff'&&height(s)>=500&&s.gearPosition<.02)return '保持空速与航向 · 稳定爬升 3 秒';
  return null;

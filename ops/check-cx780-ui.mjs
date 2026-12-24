@@ -219,7 +219,7 @@ try{
   assert.equal(neutral.gsCaptured,false);
   assert.ok(neutral.x<-800&&Math.abs(neutral.airData.groundTrack)>.15);
   await mark('neutral');
-  await tap('KeyR');
+  await b.restartMission();
   await wait('s.playing&&s.time<2',12000);
   const pilot=await flyManual();
   report.pilot=pilot;

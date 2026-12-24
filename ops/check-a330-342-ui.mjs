@@ -48,7 +48,7 @@ try{
    if(s.ground&&!s.ground.takeoffCleared){const input=groundPilot(s,{skip:false});if(s.ground.stage==='lineup'){const end=departureOf(s).lineup,near=Math.hypot(s.x-end.x,s.z-end.z)<14&&Math.abs(s.x)<5.5;if(near){if(Math.abs(s.yaw)>.055){input.brake=s.airData.groundSpeed>1.3;input.stick={pitch:0,roll:clamp(-s.yaw*1.2-s.yawRate*1.8)};s.throttle=.11;}else{input.brake=true;input.stick={pitch:0,roll:0};s.throttle=0;}}}
     if(input&&Math.abs(s.throttle-(await snapshot()).throttle)>.012){await release();const r=await b.evaluate('(()=>{const e=document.querySelector("#throttle"),r=e.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y,h:r.height,max:+e.max}})()'),point={x:r.x,y:r.y+6+(r.h-12)*(1-s.throttle*100/r.max)};await b.send('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',buttons:1,clickCount:1});await b.send('Input.dispatchMouseEvent',{type:'mouseReleased',...point,button:'left',buttons:0,clickCount:1});}
     if(input?.stick)await stick(input.stick.pitch,input.stick.roll);if(!!input?.brake!==brake){await b.key('Space',' ',input?.brake?'keyDown':'keyUp');brake=!!input?.brake;}
-   }else{if(brake){await b.key('Space',' ','keyUp');brake=false;}if(s.throttle<.95)await tap('KeyT','t');
+   }else{if(brake){await b.key('Space',' ','keyUp');brake=false;}if(s.throttle<.95)await b.advanceThrust();
     if(!s.airborne){await release();if(s.speed*1.94384>=140&&s.pitch<.175)await b.key('ArrowDown','ArrowDown');else await b.key('ArrowDown','ArrowDown','keyUp');}
     else{await b.key('ArrowDown','ArrowDown','keyUp');if(s.gear&&s.verticalSpeed>.5)await tap('KeyG','g');await stick(clamp((.21-s.pitch)*8-s.pitchRate*3),clamp(-s.roll*8-s.rollRate*3));}
    }await sleep(90);

@@ -9,11 +9,13 @@ const tap=async(code,key)=>{await b.key(code,key);await b.key(code,key,'keyUp');
 const retract=async()=>{await b.key('ShiftLeft','Shift');await tap('KeyF','f');await b.key('ShiftLeft','Shift','keyUp');};
 const samples={};
 try{
- await b.waitFor('window.__flightSim && !document.querySelector(".primary-button").disabled',30000);
- await b.click('.scenario-choice button:nth-child(2)');
- await b.click('.flight-card .primary-button');await tap('KeyA','a');await tap('KeyT','t');
+ await b.waitFor('window.__flightSim && !!document.querySelector(".level-select")',30000);
+ await b.click('[data-stage-id="training"]');
+ await b.click('[data-level-id="goaround"]');await b.click('.enter-level');
+ await b.waitFor('document.querySelector(".briefing-card .primary-button")?.disabled===false',60000);
+ await b.click('.flight-card .primary-button');await tap('KeyA','a');await b.click('.goaround-button');
  samples.initiated=await snap();assert(samples.initiated.goAround&&!samples.initiated.locCaptured&&!samples.initiated.gsCaptured&&!samples.initiated.result);
- await retract();await b.waitFor('window.__flightSim.snapshot().verticalSpeed>1',20000);await tap('KeyG','g');
+ await b.waitFor('window.__flightSim.snapshot().verticalSpeed>1',20000);if((await snap()).gear)await tap('KeyG','g');
  let stage=-1;const deadline=Date.now()+360000;
  while(Date.now()<deadline){
   const s=await snap();if(s.result)break;
@@ -23,11 +25,11 @@ try{
   if(ra>s.goAroundStartAltitude+300&&s.throttle>.8)await tap('KeyL','l');
   await new Promise(r=>setTimeout(r,200));
  }
- samples.finished=await snap();assert.equal(samples.finished.result?.title,'复飞成功');
+ samples.finished=await snap();assert(samples.finished.result?.levelCleared);
  assert((samples.finished.y-2.8)*3.28084>=samples.finished.selectedAltitude-30);
  assert(samples.finished.gearPosition<.02&&samples.finished.flapPosition<=1.05);
  await b.screenshot(`${evidence}/a320-goaround-result.png`);
- await b.click('.result-card .primary-button');
+ await tap('KeyK','k');
  const retried=await snap();assert.equal(retried.result,null);assert.equal(retried.stickPitch,0);assert.equal(retried.stickRoll,0);assert(retried.goAround);
  const errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||(e.method==='Log.entryAdded'&&e.params.entry.level==='error'));assert.deepEqual(errors,[]);
  await writeEvidence(`${evidence}/a320-goaround-check.json`,JSON.stringify({url,viewport:{width:1024,height:640},samples,errors},null,2));

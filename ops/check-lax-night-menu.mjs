@@ -41,12 +41,12 @@ try{
  await skipIntro();
  const moving='__flightSim.snapshot().time>0';
  await b.waitFor(moving,120000);
- for(const code of ['KeyK','KeyR']){
+ for(const code of ['KeyK','restart']){
   assert.equal(await b.evaluate('__flightSim.snapshot().timeOfDay'),'night');
   await b.waitFor('__flightSim.snapshot().time>6',120000);
   const before=await b.evaluate('__flightSim.snapshot().time');
-  await b.key(code,code.at(-1).toLowerCase());
-  await b.key(code,code.at(-1).toLowerCase(),'keyUp');
+  if(code==='restart')await b.click('.retry-button');
+  else{await b.key(code,'k');await b.key(code,'k','keyUp');}
   const after=await b.evaluate('__flightSim.snapshot().time');
   console.log({before,after});
   assert(after<before);

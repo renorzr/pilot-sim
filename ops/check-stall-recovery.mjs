@@ -18,7 +18,7 @@ try{
   while(Date.now()<deadline){const s=await snap();if(s.result)break;assert(s.playing);const ra=(s.y-2.8)*3.28084,kt=s.speed*1.94384,pre=s.route?.active&&!s.route.inFinal;
    if(Math.floor(s.time/60)!==last){last=Math.floor(s.time/60);console.log('Return flight',Math.round(s.time),Math.round(ra),'ft',Math.round(kt),'kt',s.mission.recovery?.stage,s.route?.index,s.autoPilot?'AP':'manual');}
    if(ra>1050&&s.timeScale===1&&!s.goAround)await tap('KeyX','x');
-   if(!ga&&!s.goAround&&ra<700){await tap('KeyT','t');ga=true;samples.goaround=await snap();assert.equal(samples.goaround.result,null);await b.screenshot(`${evidence}/landing-goaround-continues.png`);}
+   if(!ga&&!s.goAround&&ra<700){await release();await b.click('.goaround-button');ga=true;samples.goaround=await snap();assert(samples.goaround.goAround);assert.equal(samples.goaround.result,null);await b.screenshot(`${evidence}/landing-goaround-continues.png`);}
    if(s.goAround){if(s.gear&&s.verticalSpeed>.5)await tap('KeyG','g');if(ra>s.goAroundStartAltitude+300&&s.throttle>.85)await tap('KeyL','l');}
    if(s.goAround&&s.flaps>1&&Math.abs(s.flapPosition-s.flaps)<.05&&kt>150){await b.key('ShiftLeft','Shift');await tap('KeyF','f');await b.key('ShiftLeft','Shift','keyUp');}
    if(s.mission.recovery?.stage==='return'&&!seenReturn){seenReturn=true;samples.returning=s;assert.equal(s.result,null);assert(s.airborne);assert(await b.evaluate('!!document.querySelector(".recovery-note")'));await b.screenshot(`${evidence}/landing-return-in-progress.png`);}

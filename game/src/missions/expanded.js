@@ -51,7 +51,7 @@ export function beforeExpanded(s,h){
   fault(s,'dual','ALL ENG FAIL · C 确认，保持滑翔速度','All engines failure',h);
  }
  if(m.kind==='low-visibility'&&!m.triggered&&ra(s)<=200){
-  m.triggered=true;m.triggerTime=s.time;m.decisionHeight=ra(s);m.alert='MINIMUM · 未建立目视参考，T 复飞';m.events.push({type:'minimum',time:s.time});
+  m.triggered=true;m.triggerTime=s.time;m.decisionHeight=ra(s);m.alert='MINIMUM · 未建立目视参考，点击复飞';m.events.push({type:'minimum',time:s.time});
   h.emit(s,m.alert,'Minimum','warning');queueRadio(s,'minimum',true);h.checkpoint(s,'最低高度 · 复飞决断');
  }
  if(m.kind==='low-visibility'&&!s.goAround&&!m.recovery&&ra(s)<100)m.lateDecision=true;
@@ -122,10 +122,10 @@ export function expandedInstruction(s){
   if(s.speed*KT>s.vapp+7)return '手动推力 · S 小幅减推力，保持目标速度';
   if(s.speed*KT<s.vapp-5)return '手动推力 · W 小幅加推力，保持目标速度';
  }
- if(m.kind==='ils-loss'&&m.triggered&&!s.goAround)return 'ILS 已丢失 · 目视手飞对正；无法稳定时 T 复飞';
+ if(m.kind==='ils-loss'&&m.triggered&&!s.goAround)return 'ILS 已丢失 · 目视手飞对正；无法稳定时点击复飞';
  if(m.kind==='flap-jam'&&!m.triggered&&s.apprArmed&&s.locCaptured)return 'F 逐级放襟翼 · 监控实际位置；G 放轮，B / M 预位';
  if(m.kind==='flap-jam'&&m.triggered&&!s.landingChecklistConfirmed)return '按实际 CONF 2 / 165 kt 进近 · 放轮后 C 完成检查';
- if(m.kind==='low-visibility'&&!s.goAround&&!m.recovery&&m.triggered)return 'MINIMUM · 未建立目视参考，T 复飞';
+ if(m.kind==='low-visibility'&&!s.goAround&&!m.recovery&&m.triggered)return 'MINIMUM · 未建立目视参考，点击复飞';
  if(s.route?.active&&!s.route.inFinal){
   if(!s.airborne)return null;
   if(s.gear)return '正爬升后 G 收轮 · 按 ND 航线飞行';

@@ -54,6 +54,7 @@ export const testFiles = [
   {"file":"game/tests/a321-211.test.mjs","domain":"aircraft"},
   {"file":"game/tests/a330-342.test.mjs","domain":"aircraft"},
   {"file":"game/tests/737-300-flight.test.mjs","domain":"flight"},
+  {"file":"game/tests/airbus-fcu.test.mjs","domain":"flight"},
   {"file":"game/tests/a330-342-flight.test.mjs","domain":"flight"},
   {
     "file": "game/tests/flight.test.mjs",

@@ -1,11 +1,40 @@
 <!doctype html><html><head><meta charset="utf-8"><link rel="icon" href="/assets/sky.jpg"></head><body><div id="root"></div><script type="module">
-import React,{useState}from'react';import{createRoot}from'react-dom/client';
-import{ExternalView}from'/src/ExternalView.jsx';import{FCU,AircraftControls}from'/src/CockpitPanels.jsx';import{Instruments}from'/src/Instruments.jsx';import{StickReadout}from'/src/StickReadout.jsx';import{createFlight}from'/src/flight.js';
-import{FCU_LAYOUT,FCU_FRAME_ASSET}from'/src/views/fcu-layout.js';import{getLanguage,setLanguage,missingTranslations}from'/src/i18n/index.js';import'/src/prototype.css';
-const h=React.createElement;
-function Fixture(){const[s,set]=useState(()=>createFlight(null,{levelId:'ils-approach'})),[version,refresh]=useState(0),[outside,setOutside]=useState(false);const act=fn=>set(old=>{const next=structuredClone(old);fn(next);return next});
-window.__fcuFit={ready:true,layout:FCU_LAYOUT,exterior:()=>setOutside(true),snapshot:()=>structuredClone(s),language:l=>{setLanguage(l);refresh(n=>n+1)},missing:missingTranslations};
-if(outside)return h('main',{className:'sim-shell'},h('div',{className:'stage view-exterior instruments-expanded'},h(ExternalView,{state:s,onAction:act,brakePointer:{},expanded:true,stick:h(StickReadout,{pitch:s.stickPitch,roll:s.stickRoll,pointer:{}})})));
-return h('main',{className:'sim-shell'},h('div',{className:'stage'},h('div',{className:'cockpit-rig'},h('img',{className:'cockpit-frame',src:FCU_FRAME_ASSET,alt:''}),h(Instruments,{state:s}),h(FCU,{state:s,onAction:act,physical:true}),h(AircraftControls,{state:s,onAction:act,brakePointer:{}})),h('div',{className:'cockpit-stick-panel'},h(StickReadout,{pitch:s.stickPitch,roll:s.stickRoll,pointer:{}}))));}
+import React,{useState} from 'react';
+import {createRoot} from 'react-dom/client';
+import {ExternalView} from '/src/ExternalView.jsx';
+import {FCU,AircraftControls,Instruments} from '/src/aircraft/cockpits.jsx';
+import {StickReadout} from '/src/StickReadout.jsx';
+import {createFlight,advanceFlight} from '/src/flight.js';
+import {selectedAltitudeMSLFt} from '/src/sim/altitude.js';
+import {FCU_LAYOUT,cockpitFrameAsset} from '/src/views/fcu-layout.js';
+import {setLanguage,missingTranslations} from '/src/i18n/index.js';
+import '/src/styles.css';
+
+const h=React.createElement,params=new URLSearchParams(location.search);
+function initial(){
+ const model=params.get('model');
+ return model?createFlight('landing',{aircraft:{model},airportId:'daxing',scenario:'full',
+  timeOfDay:params.get('time'),operationsSeed:32}):createFlight(null,{levelId:'ils-approach'});
+}
+function Fixture(){
+ const [s,set]=useState(initial),[,refresh]=useState(0),[outside,setOutside]=useState(false);
+ const act=fn=>set(old=>{const next=structuredClone(old);fn(next);return next});
+ window.__fcuFit={
+  ready:true,layout:FCU_LAYOUT,exterior:()=>setOutside(true),
+  snapshot:()=>({...structuredClone(s),altitudeMSL:selectedAltitudeMSLFt(s)}),
+  language:l=>{setLanguage(l);refresh(n=>n+1)},missing:missingTranslations,
+  // Deterministic recording clock. All input still goes through the panel.
+  tick:()=>act(next=>{for(let i=0;i<5;i++)advanceFlight(next,{},.02)}),
+ };
+ const stick=h(StickReadout,{pitch:s.stickPitch,roll:s.stickRoll,pointer:{}});
+ const cockpit=h('div',{className:'cockpit-rig'},
+  h('img',{className:'cockpit-frame',src:cockpitFrameAsset(s),alt:''}),
+  h(Instruments,{state:s}),h(FCU,{state:s,onAction:act,physical:true}),
+  h(AircraftControls,{state:s,onAction:act,brakePointer:{}}));
+ return h('main',{className:'sim-shell'},h('div',{
+  className:outside?'stage view-exterior instruments-expanded':'stage','data-time-of-day':s.timeOfDay,
+ },outside?h(ExternalView,{state:s,onAction:act,brakePointer:{},expanded:true,stick}):
+  h(React.Fragment,null,cockpit,h('div',{className:'cockpit-stick-panel'},stick))));
+}
 createRoot(document.querySelector('#root')).render(h(Fixture));
 </script></body></html>

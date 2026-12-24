@@ -8,6 +8,8 @@ import {TacaBriefing} from './history/taca110/Panel.jsx';
 import {Cx780Briefing} from './history/cx780/Panel.jsx';
 import {Af447Briefing} from './history/af447/Panel.jsx';
 import {SichuanBriefing}from'./history/sichuan/Panel.jsx';
+import {airbusFcu,fcuFamily,toggleFcuPower} from './aircraft/airbus-fcu.js';
+import {AirbusWindow} from './aircraft/AirbusWindow.jsx';
 import {selectedAltitudeMSLFt} from './sim/altitude.js';
 import {aircraftSelectionAvailable,aircraftMissionBriefing} from './missions/aircraft-selection.js';
 import {Qf32Briefing}from'./history/qf32/Panel.jsx';
@@ -26,8 +28,12 @@ function FCUTarget({value,onDecrease,onIncrease,decreaseLabel,increaseLabel,disa
  return <div className="fcu-value-control"><output>{value}</output><div className="fcu-step-buttons"><button aria-label={increaseLabel} disabled={disabled} onClick={onIncrease}>+</button><button aria-label={decreaseLabel} disabled={disabled} onClick={onDecrease}>−</button></div></div>;
 }
 
-export function FCU({state:s,onAction,children,physical=false,classic=false,readout=(_,value)=>value}){
+export function FCU({state:s,onAction,children,physical=false,classic=false,readout}){
   const FCU_STYLES=cockpitLayoutFor(s).styles,speedRange=aircraftDefinition(s).operations.selectedSpeedRangeKt;
+  const display=classic?null:airbusFcu(s);
+  const windowFor=id=>display?<AirbusWindow id={id} {...display[id]}/>:readout(id,{
+    spd:Math.round(targetSpeed(s)),hdg:Math.round(s.selectedHeading)%360,alt:Math.round(selectedAltitudeMSLFt(s)),
+  }[id]);
   const change=(key,delta,min,max)=>onAction(f=>{
     if(f.qf32){
       if(key==='selectedSpeed'){f.qf32.speedOverride=clamp((f.qf32.speedOverride??f.selectedSpeed)+delta,min,max);f.speedMode='selected';}
@@ -45,11 +51,19 @@ export function FCU({state:s,onAction,children,physical=false,classic=false,read
     f.speedMode=f.speedMode==='managed'?'selected':'managed';
     if(f.qf32&&f.speedMode==='managed')f.qf32.speedOverride=null;
   };
-  return <section className={`fcu-panel${classic?' classic-mcp':''}${physical?' fcu-physical':''}`} style={physical?FCU_STYLES.panel:undefined} aria-label={classic?'737 MCP':'飞行控制面板 FCU'}>
+  return <section className={`fcu-panel${classic?' classic-mcp':' airbus-fcu'}${physical?' fcu-physical':''}`}
+    data-family={display?fcuFamily[s.aircraft.model]:undefined} data-powered={display?.powered}
+    style={physical?FCU_STYLES.panel:undefined} aria-label={classic?'737 MCP':'飞行控制面板 FCU'}>
     <div className="fcu-target-bank" style={physical?FCU_STYLES.targets:undefined}>
-    <div className="fcu-selection"><button className="fcu-label" disabled={!!s.af447} onClick={()=>onAction(toggleSpeedMode)} title="切换管理 / 选择速度">SPD <small>{s.speedMode==='managed'?'管理':'选择'}</small></button><FCUTarget disabled={!!s.af447} value={readout('spd',s.af447?'---':Math.round(targetSpeed(s)))} decreaseLabel="目标速度减少" increaseLabel="目标速度增加" onDecrease={()=>change('selectedSpeed',-5,...speedRange)} onIncrease={()=>change('selectedSpeed',5,...speedRange)}/></div>
-    <div className="fcu-selection"><span className="fcu-label">HDG</span><FCUTarget value={readout('hdg',Math.round(s.selectedHeading)%360)} decreaseLabel="目标航向减少" increaseLabel="目标航向增加" onDecrease={()=>change('selectedHeading',-5,-5,360)} onIncrease={()=>change('selectedHeading',5,-5,360)}/></div>
-    <div className="fcu-selection altitude-selection"><span className="fcu-label">ALT <small>MSL</small></span><FCUTarget value={readout('alt',Math.round(selectedAltitudeMSLFt(s)))} decreaseLabel="目标高度减少" increaseLabel="目标高度增加" onDecrease={()=>change('selectedAltitude',-500,1000,6000)} onIncrease={()=>change('selectedAltitude',500,1000,6000)}/></div>
+    <div className="fcu-selection"><button className="fcu-label" disabled={!!s.af447} onClick={()=>onAction(toggleSpeedMode)} title="切换管理 / 选择速度">SPD {(classic||display.powered&&!s.af447)&&<small>{s.speedMode==='managed'?'管理':'选择'}</small>}</button><FCUTarget disabled={!!s.af447} value={windowFor('spd')} decreaseLabel="目标速度减少" increaseLabel="目标速度增加" onDecrease={()=>change('selectedSpeed',-5,...speedRange)} onIncrease={()=>change('selectedSpeed',5,...speedRange)}/></div>
+    <div className="fcu-selection"><span className="fcu-label">HDG</span><FCUTarget value={windowFor('hdg')} decreaseLabel="目标航向减少" increaseLabel="目标航向增加" onDecrease={()=>change('selectedHeading',-5,-5,360)} onIncrease={()=>change('selectedHeading',5,-5,360)}/></div>
+    <div className="fcu-selection altitude-selection"><span className="fcu-label">ALT <small>MSL</small></span><FCUTarget value={windowFor('alt')} decreaseLabel="目标高度减少" increaseLabel="目标高度增加" onDecrease={()=>change('selectedAltitude',-500,1000,6000)} onIncrease={()=>change('selectedAltitude',500,1000,6000)}/></div>
+    {display&&<>
+      <div className="fcu-selection vs-selection"><span className="fcu-label">V/S</span><output>{windowFor('vs')}</output></div>
+      <button className="fcu-power" title="FCU 面板电源" aria-label="FCU 面板电源" aria-pressed={display.powered} disabled={s.systems.emergencyPower} onClick={()=>onAction(toggleFcuPower)}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 3v9M7 6a8.5 8.5 0 1 0 10 0"/></svg>
+      </button>
+    </>}
     </div><div className="fcu-mode-bank" style={physical?FCU_STYLES.modes:undefined}>
     <button className={`fcu-mode ${s.autoPilot?'on':''}`} disabled={!!s.ural178||!s.systems.apAvailable||s.systems.power?.source==='BAT'} onClick={()=>onAction(toggleAP)} aria-pressed={s.autoPilot} aria-label="自动驾驶 AP1">{classic?'CMD A':'AP1'}<small>A</small></button>
     <button className={`fcu-mode ${s.flightDirector?'on':''}`} disabled={!s.systems.fdAvailable} onClick={()=>onAction(f=>{if(f.systems.fdAvailable)f.flightDirector=!f.flightDirector;})} aria-pressed={s.flightDirector} aria-label="飞行指引 FD">FD<small>D</small></button>

@@ -219,3 +219,30 @@ Checkpoints store the lever, last processed lever, 1+F command, slat degrees
 and continuous flap position. The recording preserves the packed flap
 columns and adds an optional high-lift channel. Commands step and physical
 positions interpolate. Legacy recordings retain the coupled animation.
+
+## Airbus FCU
+
+The simplified cockpit keeps the existing photographic aperture. The A319,
+A320 and A321-211 share one grid, the A330-203 and A330-342 share a second,
+and the A380 uses a third. The grids redistribute width between readouts
+while keeping the same step keys and mode bank. All use these windows from
+left to right.
+
+| Window | Cells | Selected value | Managed or unavailable |
+| --- | --- | --- | --- |
+| SPD | 3 + dot | Knots, padded to three digits | Managed shows `---` and a dot. AF447 shows `---` without a dot. |
+| HDG | 3 + dot | Rounded degrees wrapped to 000–359 | Active lateral path or LOC capture shows `---` and a dot. Arming APPR alone leaves HDG visible. |
+| ALT | 5 + dot | Zero-padded MSL feet | Managed vertical path or G/S capture adds a dot and keeps the number. |
+| V/S | sign + 4 | FD/AP command converted from m/s to ft/min, including `+0000` | `----` on a managed vertical path or without a usable command. |
+
+The simulation has no independent V/S selector. The PFD and exterior metrics
+continue to report measured vertical speed. QF32 overrides take precedence
+before the next guidance update. The FCU switch controls only the panel feed
+(`systems.fcuPowered`, default on). The game treats emergency electrical
+operation as loss of this feed. The 737-300 uses its own bus and MCP rules.
+
+For a focused visual check, use the local game test fixture and CDP described
+in [Development](DEVELOPMENT.md). Run `node ops/check-fcu-fit.mjs` for shared
+geometry and `node ops/check-airbus-fcu.mjs a319 a320 a321-211 a330-203 a330-342 a380 737-300`
+for model checks. The latter accepts individual models for retries. It saves
+the actual panel frames and corresponding state readings under the QA run.

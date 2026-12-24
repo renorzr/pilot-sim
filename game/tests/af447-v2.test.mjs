@@ -1,3 +1,4 @@
+import {airbusFcu} from '../src/aircraft/airbus-fcu.js';
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';
 import {createFlight,advanceFlight,setMotion,confirmAction,KT,RAD} from '../src/flight.js';
 import {indicatedAirspeed,indicatedSpeedValid,updateAirDataSensors} from '../src/sim/air-data-sensors.js';
@@ -81,5 +82,5 @@ test('briefing owns teaching; flight panel, shared warning and HUD cannot expose
  for(const text of ['持续失真','降低迎角','响应延迟','20秒','IAS或Mach','告警静默'])assert(brief.includes(text),text);
  assert(!/stableSeconds|airData\.alpha|sources|降低迎角|af447Instruction/.test(flight));
  const hud=await readFile(new URL('../src/ExternalView.jsx',import.meta.url),'utf8');assert(hud.includes('indicatedSpeedValid(s)'));assert(!/s\.speed\s*\*\s*KT/.test(hud));
- const fcu=await readFile(new URL('../src/CockpitPanels.jsx',import.meta.url),'utf8');assert(fcu.includes("value={s.af447?'---':Math.round(targetSpeed(s))}"));
+ for(const mode of ['guided','challenge'])assert.deepEqual(airbusFcu(make(mode)).spd,{digits:'---',dot:false});
 });

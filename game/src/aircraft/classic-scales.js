@@ -52,5 +52,4 @@ export function mcpDigits(window,value,powered){
  return String(number).padStart(width,window==='spd'?' ':'0');
 }
 
-// abcdef clockwise from top, g across the middle.
-export const segments=['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg','abcdfg'];
+export {segments} from './seven-segment.js';

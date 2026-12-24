@@ -189,6 +189,10 @@ control displays the 2x/4x/8x drag stops and highlights the selected rate.
 - **External instruments:** compact flight/engine/configuration data, the same physical controls, and optional live PFD/ND/FCU. Camera changes preserve the aircraft and mission.
 - **PFD / ND / ECAM / FCU:** live flight data, vertical speed, ILS deviations,
   engine N1, actual gear/flap positions, targets and autoflight controls.
+- **Airbus FCU** uses amber windows. Press SPD to switch speed modes.
+  Dashes and a dot indicate managed speed or heading. ALT keeps the selected
+  MSL altitude. V/S shows the active vertical command in ft/min when available.
+  The power button beside V/S blanks the panel and preserves targets and modes.
 - **Shared terrain:** the displayed terrain also drives collision and terrain
   warnings. Stall alerts derive from angle of attack and actual flap position.
 - **Independent engines and wind:** spool delay, asymmetric thrust, air-relative

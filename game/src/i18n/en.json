@@ -261,6 +261,7 @@
   "切变中保持当前构型，脱离后再调整起落架": "Hold gear configuration in windshear; change only after escape",
   "切变中保持手飞并跟随 FD，脱离后可接通 AP1": "Hand fly and follow FD in windshear; AP1 can be engaged after escape",
   "切换模拟速度": "Change simulation speed",
+  "FCU 面板电源": "FCU panel power",
   "切换管理 / 选择速度": "Toggle managed / selected speed",
   "制动中": "Braking",
   "制动至完全停稳": "Brake to a full stop",

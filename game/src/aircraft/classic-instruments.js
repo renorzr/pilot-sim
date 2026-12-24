@@ -3,7 +3,7 @@ import {indicatedAirspeed,indicatedSpeedValid} from '../sim/air-data-sensors.js'
 import {altitudeMSLFt} from '../sim/altitude.js';
 import {flightLimits} from '../sim/flight-envelope.js';
 import {radioAltitude,targetSpeed} from '../flight.js';
-import {airspeedAngle,altitudeAngle,altitudeDrums,counterWheel,verticalAngle,radioAngle,fanAngle,thrustAngle,N1_LIMIT,hasMainPower} from './classic-scales.js';
+import {airspeedAngle,altitudeAngle,altitudeDrums,counterWheel,verticalAngle,radioAngle,radioDrums,fanAngle,thrustAngle,N1_LIMIT,hasMainPower} from './classic-scales.js';
 
 const ivory='#fff7df',amber='#ffc56a',red='#ff5747',green='#a3f7ae',black='#090c0e';
 function gradient(c,y,r,colors){
@@ -164,11 +164,12 @@ function radio(c,ft,powered){
    if(major)legend(a,v>=1000?42:47,v,13,v>=1000?25:19);
   }
   print(c,0,-21,'RA FT',13);
-  windowBox(c,0,18,46,17);
+  const pitch=11.5,width=4*pitch,height=18,y=18;
+  windowBox(c,0,y,width,height);
   if(!powered||!Number.isFinite(ft)){flag(c,'OFF',0,18);return;}
   if(ft>2500)return;
-  pointer(c,radioAngle(ft),r,ivory,[-24,9,48,18]);
-  print(c,0,19,Math.round(ft),17);
+  radioDrums(ft).forEach((drum,i)=>wheel(c,(i-1.5)*pitch,y,pitch-.5,height,drum));
+  pointer(c,radioAngle(ft),r,ivory,[-width/2-1.5,y-height/2-1.5,width+3,height+3]);
  });
 }
 

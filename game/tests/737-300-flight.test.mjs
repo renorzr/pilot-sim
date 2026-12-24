@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {stepFlaps,minimumSelectableSpeed,createFlight,advanceFlight,restoreCheckpoint,saveCheckpoint,setEngineStatus,KT} from '../src/flight.js';
+import {stepFlaps,minimumSelectableSpeed,createFlight,advanceFlight,restoreCheckpoint,saveCheckpoint,setEngineStatus,KT,FT,radioAltitude} from '../src/flight.js';
 import {stepEngines,availableThrust} from '../src/sim/engines.js';
 import {startApu,startEngine} from '../src/sim/restart.js';
 import {FlightRecording} from '../src/replay/flight-recording.js';
 import {flySelectedAircraft} from './helpers/selected-aircraft-pilot.mjs';
 import {sweptRunwayBody} from '../src/sim/runway-contact.js';
 import {aircraftResources} from '../src/aircraft/catalog.js';
-import {altitudeAngle,altitudeDrums,airspeedAngle,counterWheel,verticalAngle,radioAngle,fanAngle,thrustAngle,N1_LIMIT,hasMainPower,mcpDigits,segments} from '../src/aircraft/classic-scales.js';
+import {altitudeAngle,altitudeDrums,airspeedAngle,counterWheel,verticalAngle,radioAngle,radioDrums,fanAngle,thrustAngle,N1_LIMIT,hasMainPower,mcpDigits,segments} from '../src/aircraft/classic-scales.js';
+import {primary} from '../src/aircraft/classic-instruments.js';
 import {aircraftDefinition} from '../src/aircraft/registry.js';
 import {flapIndication,flapSurfaces,presetFlapPosition,takeoffFlapsReady} from '../src/aircraft/flaps.js';
 import {stepConfiguration} from '../src/sim/configuration.js';
@@ -188,6 +189,65 @@ test('Classic paired 20 ft drum carries and reverses without hysteresis',()=>{
   altitudeDrums(ft).forEach((w,i)=>close(w.travel,expected[i]));
  for(const place of [100,10,1])close(counterWheel(199.5,place).travel,.5);
  assert.equal(counterWheel(199.5,1).next,'0');
+});
+
+test('Classic RA rolls each foot through leading blanks and reverses on the same path',()=>{
+ for(const boundary of [10,100,1000,2000]){
+  const from=String(boundary-1).padStart(4),to=String(boundary).padStart(4);
+  for(const delta of [-1.25,-1,-.99,-.5,-.01,0,.25,0,-.01,-.5,-.99,-1,-1.25]){
+   const ft=boundary+delta,drums=radioDrums(ft);
+   assert.equal(drums.map(w=>w.current).join(''),String(Math.floor(ft)).padStart(4));
+   drums.forEach((w,i)=>{
+    const carrying=delta>=-1&&delta<0&&from[i]!==to[i];
+    close(w.travel,carrying?1+delta:i===3?ft-Math.floor(ft):0);
+    if(carrying)assert.equal(w.next,to[i]);
+   });
+  }
+ }
+ assert.equal(radioDrums(0).map(w=>w.current).join(''),'   0');
+ assert.equal(radioDrums(2500).map(w=>w.current).join(''),'2500');
+});
+
+test('Classic RA clips four drums, clears the needle and restores the live reading after OFF',()=>{
+ const s=flight('pkx-hgh'),ground=aircraftDefinition(s).airframe.referenceHeight;
+ function draw(feet,source='GEN'){
+  s.y=ground+feet/FT;s.systems.power.source=source;
+  const calls=[];
+  const c=new Proxy({createLinearGradient:()=>({addColorStop(){}})},{
+   get:(target,key)=>target[key]??((...args)=>calls.push([key,...args]))
+  });
+  primary(c,s);
+  const start=calls.findIndex(([op,text])=>op==='fillText'&&text==='RA FT');
+  assert(start>=0);
+  const face=calls.slice(start+1,calls.findIndex(([op],i)=>i>start&&op==='strokeText'));
+  const clips=face.filter(([op])=>op==='clip'),text=face.filter(([op])=>op==='fillText');
+  return {face,clips,text};
+ }
+ for(const [ft,power,flag] of [[2500.01,'GEN',false],[2501,'BAT',true],[NaN,'GEN',true],[999.5,'BAT',true]]){
+  const {clips,text}=draw(ft,power);
+  assert.equal(clips.length,0);
+  assert.equal(text.map(row=>row[1]).join(''),flag?'OFF':'');
+ }
+ for(const ft of [999.5,99.25,0,2500]){
+  const {face,clips,text}=draw(ft,'APU');
+  assert.equal(clips.length,5);
+  assert.equal(clips.at(-1)[1],'evenodd');
+  const rects=face.filter(([op])=>op==='rect');
+  const [,left,top,width,height]=rects.at(-1);
+  const drums=radioDrums(ft);
+  let edge=left;
+  for(const [i,drum] of drums.entries()){
+   const [,x,y,w,h]=rects[i];
+   assert(x>=edge&&x+w<=left+width&&y>=top&&y+h<=top+height);
+   edge=x+w;
+   const [,current,cx,cy,maxWidth]=text[2*i],[,next,nx,ny]=text[2*i+1];
+   assert.equal(current,drum.current);assert.equal(next,drum.next);
+   close(cx,x+w/2);close(nx,cx);assert(maxWidth<=w);
+   close(cy-ny,h);close(cy,y+h/2+.6+drum.travel*h);
+  }
+  close(radioAltitude(s),ft);
+  close(face.find(([op])=>op==='rotate')[1]*180/Math.PI,radioAngle(ft));
+ }
 });
 
 test('Classic MCP formatting, individual segments and bus transfer',()=>{

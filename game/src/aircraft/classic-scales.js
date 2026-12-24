@@ -33,6 +33,14 @@ export function altitudeDrums(feet){
  const magnitude=Math.abs(feet);
  return [10000,1000,100,20].map(place=>counterWheel(magnitude,place,20));
 }
+export function radioDrums(feet){
+ return [1000,100,10,1].map(place=>{
+  const drum=counterWheel(feet,place);
+  // Keep the incoming 1 on the drum when rolling out of a leading blank.
+  if(place>1&&feet<place)drum.current=' ';
+  return drum;
+ });
+}
 export const hasMainPower=source=>['EXT','GEN','APU'].includes(source);
 
 export function mcpDigits(window,value,powered){

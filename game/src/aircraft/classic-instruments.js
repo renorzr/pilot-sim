@@ -56,6 +56,10 @@ function cap(c){
  disc(c,0,0,4.2,'#121517');disc(c,-.4,-.7,1.8,'#aaaa9d');
 }
 function pointer(c,angle,length,color=ivory,aperture){
+ needle(c,angle,length,color,aperture);
+ cap(c);
+}
+function needle(c,angle,length,color,aperture){
  c.save();
  if(aperture){
   c.beginPath();c.rect(-75,-75,150,150);c.rect(...aperture);c.clip('evenodd');
@@ -64,7 +68,7 @@ function pointer(c,angle,length,color=ivory,aperture){
  c.shadowColor='#000';c.shadowBlur=3;c.shadowOffsetY=2;
  c.beginPath();c.moveTo(-2,6);c.lineTo(-1.3,-length+12);c.lineTo(-3.5,-length+12);
  c.lineTo(0,-length);c.lineTo(3.5,-length+12);c.lineTo(1.3,-length+12);c.lineTo(2,6);c.closePath();
- c.strokeStyle=black;c.lineWidth=1.6;c.stroke();c.fillStyle=color;c.fill();c.restore();cap(c);
+ c.strokeStyle=black;c.lineWidth=1.6;c.stroke();c.fillStyle=color;c.fill();c.restore();
 }
 function flag(c,text,x=0,y=0){
  plate(c,x-20,y-9,40,18,1,'#a9261e');print(c,x,y+.5,text,14);
@@ -156,7 +160,7 @@ function verticalSpeed(c,fpm,valid){
   if(!valid)flag(c,'OFF',22,2);
  });
 }
-function radio(c,ft,powered){
+export function radio(c,ft,powered){
  face(c,81,237,75,(r,legend)=>{
   for(let v=0;v<=2500;v+=v<200?10:v<500?50:v<1000?100:250){
    const a=radioAngle(v),major=[0,50,100,150,200,300,500,1000,1500,2500].includes(v);
@@ -166,10 +170,14 @@ function radio(c,ft,powered){
   print(c,0,-21,'RA FT',13);
   const pitch=11.5,width=4*pitch,height=18,y=18;
   windowBox(c,0,y,width,height);
-  if(!powered||!Number.isFinite(ft)){flag(c,'OFF',0,18);return;}
-  if(ft>2500)return;
-  radioDrums(ft).forEach((drum,i)=>wheel(c,(i-1.5)*pitch,y,pitch-.5,height,drum));
-  pointer(c,radioAngle(ft),r,ivory,[-width/2-1.5,y-height/2-1.5,width+3,height+3]);
+  if(!powered||!Number.isFinite(ft)){
+   flag(c,'OFF',0,y);
+  }else if(ft<=2500){
+   radioDrums(ft).forEach((drum,i)=>wheel(c,(i-1.5)*pitch,y,pitch-.5,height,drum));
+   needle(c,radioAngle(ft),r,ivory,[-width/2-1.5,y-height/2-1.5,width+3,height+3]);
+  }
+  // Above range the needle parks behind the mask. The hub remains exposed.
+  cap(c);
  });
 }
 

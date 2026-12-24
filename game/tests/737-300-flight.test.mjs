@@ -8,7 +8,7 @@ import {flySelectedAircraft} from './helpers/selected-aircraft-pilot.mjs';
 import {sweptRunwayBody} from '../src/sim/runway-contact.js';
 import {aircraftResources} from '../src/aircraft/catalog.js';
 import {altitudeAngle,altitudeDrums,airspeedAngle,counterWheel,verticalAngle,radioAngle,radioDrums,fanAngle,thrustAngle,N1_LIMIT,hasMainPower,mcpDigits,segments} from '../src/aircraft/classic-scales.js';
-import {primary} from '../src/aircraft/classic-instruments.js';
+import {primary,radio} from '../src/aircraft/classic-instruments.js';
 import {aircraftDefinition} from '../src/aircraft/registry.js';
 import {flapIndication,flapSurfaces,presetFlapPosition,takeoffFlapsReady} from '../src/aircraft/flaps.js';
 import {stepConfiguration} from '../src/sim/configuration.js';
@@ -208,28 +208,38 @@ test('Classic RA rolls each foot through leading blanks and reverses on the same
  assert.equal(radioDrums(2500).map(w=>w.current).join(''),'2500');
 });
 
-test('Classic RA clips four drums, clears the needle and restores the live reading after OFF',()=>{
+test('Classic RA keeps its hub through range crossings, bus transfers and signal failures',()=>{
  const s=flight('pkx-hgh'),ground=aircraftDefinition(s).airframe.referenceHeight;
- function draw(feet,source='GEN'){
+ function draw(feet,source,signal){
   s.y=ground+feet/FT;s.systems.power.source=source;
   const calls=[];
   const c=new Proxy({createLinearGradient:()=>({addColorStop(){}})},{
    get:(target,key)=>target[key]??((...args)=>calls.push([key,...args]))
   });
-  primary(c,s);
+  if(signal===undefined)primary(c,s);
+  else radio(c,signal,hasMainPower(source));
   const start=calls.findIndex(([op,text])=>op==='fillText'&&text==='RA FT');
   assert(start>=0);
   const face=calls.slice(start+1,calls.findIndex(([op],i)=>i>start&&op==='strokeText'));
   const clips=face.filter(([op])=>op==='clip'),text=face.filter(([op])=>op==='fillText');
+  assert.equal(face.filter(([op,x,y,r])=>op==='arc'&&x===0&&y===0&&r===6).length,1);
   return {face,clips,text};
  }
- for(const [ft,power,flag] of [[2500.01,'GEN',false],[2501,'BAT',true],[NaN,'GEN',true],[999.5,'BAT',true]]){
-  const {clips,text}=draw(ft,power);
-  assert.equal(clips.length,0);
-  assert.equal(text.map(row=>row[1]).join(''),flag?'OFF':'');
- }
- for(const ft of [999.5,99.25,0,2500]){
-  const {face,clips,text}=draw(ft,'APU');
+ for(const [ft,source,expected,signal] of [
+  [3100,'GEN','park'],[2500.01,'GEN','park'],[2500,'GEN','live'],[2499.99,'GEN','live'],
+  [2500,'GEN','live'],[2500.01,'GEN','park'],
+  [2600,'BAT','OFF'],[2601,'APU','park'],[2602,'APU','OFF',NaN],[2603,'APU','park'],
+  [999.5,'GEN','live'],[998,'BAT','OFF'],[997.25,'APU','live'],
+  [996,'GEN','OFF',Infinity],[995.75,'GEN','live'],[99.25,'GEN','live'],[0,'EXT','live']
+ ]){
+  const {face,clips,text}=draw(ft,source,signal);
+  const rotations=face.filter(([op])=>op==='rotate');
+  assert.equal(rotations.length,expected==='live'?1:0);
+  if(expected!=='live'){
+   assert.equal(clips.length,0);
+   assert.deepEqual(text.map(row=>row[1]),expected==='OFF'?['OFF']:[]);
+   continue;
+  }
   assert.equal(clips.length,5);
   assert.equal(clips.at(-1)[1],'evenodd');
   const rects=face.filter(([op])=>op==='rect');
@@ -246,7 +256,7 @@ test('Classic RA clips four drums, clears the needle and restores the live readi
    close(cy-ny,h);close(cy,y+h/2+.6+drum.travel*h);
   }
   close(radioAltitude(s),ft);
-  close(face.find(([op])=>op==='rotate')[1]*180/Math.PI,radioAngle(ft));
+  close(rotations[0][1]*180/Math.PI,radioAngle(ft));
  }
 });
 

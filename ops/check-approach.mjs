@@ -2,11 +2,14 @@ import assert from 'node:assert/strict';
 import {evidenceDirectory,writeEvidence} from './qa/run.mjs';
 import {setTimeout as delay} from 'node:timers/promises';
 
+import {chooseAirportPractice} from './airport-selection.mjs';
+import {t} from '../game/src/i18n/index.js';
 import {connect} from './cdp.mjs';
 const evidence = await evidenceDirectory('check-approach', 'check-approach');
 const url=process.argv[2]||'http://127.0.0.1:18083/';
-const b=await connect(url,1024,640),samples={};
 const mode=process.argv[3];
+const lax=mode==='lax-7R'||mode==='lax-default';
+const b=await connect(url,mode==='lax-7R'?1280:1024,mode==='lax-7R'?800:640),samples={};
 const prefix=`${evidence}/${mode||'physics-full'}`;
 const snap=()=>b.evaluate('window.__flightSim.snapshot()');
 const tap=async(code,key)=>{await b.key(code,key);await b.key(code,key,'keyUp');};
@@ -158,7 +161,81 @@ async function checkWind(strong){
   await b.close();
  }
 }
-if(mode==='wind-normal'||mode==='wind-strong'){
+async function checkLax(runway){
+ const started=Date.now(),elapsed=()=>Math.round((Date.now()-started)/1000);
+ async function verify(stage,kind){
+  for(const lang of ['zh','en']){
+   if(await b.evaluate('document.documentElement.lang.slice(0,2)')!==lang)await b.click('.language-switch');
+   await b.waitFor(`document.documentElement.lang.startsWith('${lang}') && !!document.querySelector('.atc-clearance strong')`);
+   const ui=await b.evaluate(`(()=>{
+    const text=selector=>document.querySelector(selector).innerText.trim();
+    const s=__flightSim.snapshot();
+    return {top:text('.current-level-title'),panel:text('.procedure-heading span'),rwy:text('.procedure-data span'),atc:text('.atc-clearance strong'),
+     id:s.levelId,phase:s.phase,time:s.time,practice:!!s.mission.practice,clearance:s.atc.clearance};
+   })()`);
+   console.log(elapsed(),stage,lang,ui);
+   samples[stage+'-'+lang]=ui;
+   const title=lang==='zh'?`12 · 洛杉矶 · ${runway} 进近着陆`:`12 · Los Angeles · Runway ${runway} arrival`;
+   assert.equal(ui.id,'lax-landing');
+   assert.equal(ui.practice,stage==='retry');
+   assert.equal(ui.top,title+(ui.practice?t(' · 阶段练习',lang):''));
+   assert.equal(ui.panel,title);
+   assert.equal(ui.rwy,'RWY '+runway);
+   assert.equal(ui.clearance.kind,kind);
+   assert.equal(ui.atc,t(ui.clearance.label,lang));
+   if(kind==='approach')assert.ok(ui.atc.endsWith(' '+runway));
+   if(kind==='route'){
+    assert.equal(ui.phase,'crosswind');
+    assert.equal(ui.clearance.leg,1);
+   }
+   if(stage==='return')await b.screenshot(`${prefix}-${stage}-${lang}.png`);
+  }
+ }
+ try{
+  await b.waitFor('!!document.querySelector(".stage-tabs")',90000);
+  await chooseAirportPractice(b,'lax-landing',{runway:runway==='7R'?runway:undefined});
+  console.log(elapsed(),'loading LAX');
+  await b.waitFor('!!document.querySelector(".flight-card .primary-button:not(:disabled)")',180000);
+  console.log(elapsed(),'ready');
+  await b.click('[data-view-mode="exterior"]');
+  await b.click('.flight-card .primary-button');
+  if(await b.evaluate('!!document.querySelector(".skip-intro")'))await b.click('.skip-intro');
+  await wait('s.time>.2',60000);
+  await verify('approach','approach');
+  if(runway==='25R')return;
+  await tap('KeyA','a');
+  await tap('KeyT','t');
+  await wait('s.goAround && s.autoPilot && s.atc.clearance.kind==="heading"',15000);
+  await verify('climb','heading');
+  if(await b.evaluate("document.querySelector('.external-instruments-toggle').ariaPressed==='true'"))await b.click('.external-instruments-toggle');
+  const p=await b.evaluate('(()=>{const r=document.querySelector(".fast-forward-button").getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2};})()');
+  await b.send('Input.dispatchMouseEvent',{type:'mousePressed',...p,button:'left',buttons:1,clickCount:1});
+  await b.send('Input.dispatchMouseEvent',{type:'mouseMoved',x:p.x,y:p.y-210,button:'left',buttons:1});
+  await wait('s.y*3.28084>s.goAroundStartAltitude+320',90000);
+  await tap('KeyL','l');
+  await wait('s.phase==="crosswind" || s.result',240000);
+  await b.send('Input.dispatchMouseEvent',{type:'mouseReleased',...p,button:'left',buttons:0,clickCount:1});
+  // Hold the same crosswind leg for both captures even on slow renderers.
+  await tap('KeyP','p');
+  await wait('!s.playing && s.atc.clearance.leg===1',30000);
+  await verify('return','route');
+  await tap('KeyK','k');
+  await wait('s.mission.practice && s.playing && s.atc.clearance.leg===1',60000);
+  await verify('retry','route');
+ }catch(error){
+  console.error(await b.evaluate('document.body.innerText.slice(0,850)'));
+  console.error('Last LAX stage:',Object.keys(samples).at(-1));
+  throw error;
+ }finally{
+  console.log('elapsed seconds',elapsed());
+  await writeEvidence(prefix+'.json',JSON.stringify(samples,null,2));
+  await b.close();
+ }
+}
+
+if(lax){
+ await checkLax(mode==='lax-7R'?'7R':'25R');
+}else if(mode==='wind-normal'||mode==='wind-strong'){
  await checkWind(mode==='wind-strong');
 }else if(!mode||mode==='standard'||mode==='late'){
  await checkChallenge(mode||'standard');

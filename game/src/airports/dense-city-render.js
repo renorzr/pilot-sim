@@ -83,16 +83,16 @@ export function createDenseCityRenderer({root,data,material,instanceMaterials={}
   if(disposed||!isCurrent()){dispose();return;}let task;
   while(queue.length){const next=queue.shift();if(!models.has(key(next.tile,next.lod))){task=next;break;}}
   if(!task){finish();return;}
-  const{tile,lod}=task,cacheKey=key(tile,lod),instanceMaterial=instanceMaterials[lod===1?'near':'far']||material;let parts=null;
+  const{tile,lod}=task,cacheKey=key(tile,lod),persistentKey=cacheKey+(data.modelRevision?.(tile)??''),instanceMaterial=instanceMaterials[lod===1?'near':'far']||material;let parts=null;
   if(persistentCache&&persistentCache.stats().available!==false){
-   const record=await persistentCache.get(modelNamespace,cacheKey);
+   const record=await persistentCache.get(modelNamespace,persistentKey);
    if(disposed||!isCurrent()){dispose();return;}
-   if(record)try{parts=restoreCityModel(record,instanceMaterial);for(const m of parts.meshes)if(!m.userData.cityInstances)m.material=material;restoredTiles++;}catch{persistentCache.remove(modelNamespace,cacheKey);}
+   if(record)try{parts=restoreCityModel(record,instanceMaterial);for(const m of parts.meshes)if(!m.userData.cityInstances)m.material=material;restoredTiles++;}catch{persistentCache.remove(modelNamespace,persistentKey);}
   }
   if(!parts){
    parts=createCityInstances(data,tile,lod,instanceMaterial);
    if(parts.exceptions.length){const geometry=createDenseGeometry(data,tile,lod===1?1:0,parts.exceptions),m=new THREE.Mesh(geometry,material);m.position.set(geometry.userData.origin.x,0,geometry.userData.origin.z);m.castShadow=lod===1;delete geometry.userData.ranges;parts.meshes.push(m);parts.bytes+=geometry.userData.bytes;parts.triangles+=geometry.index.count/3;}
-   builtTiles++;if(persistentCache)persistentCache.put(modelNamespace,cacheKey,packCityModel(parts));
+   builtTiles++;if(persistentCache)persistentCache.put(modelNamespace,persistentKey,packCityModel(parts));
   }
   const mesh=new THREE.Group();mesh.add(...parts.meshes);
   mesh.name=(data.manifest.airportId||'mapped')+'-city-tile-'+tile.id+'-lod'+lod;mesh.userData.cityTile=true;

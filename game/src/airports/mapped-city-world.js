@@ -254,6 +254,7 @@ async function prepareMappedCity(options,{own,resources}){
   active=true;
  }
  return{root,activate,deactivate,update(camera,timing={}){
+  landmarks.update?.(camera);
   if(cityNight&&cityNight.value!==!!timing.night){
    cityNight.value=!!timing.night;
    landmarks.setNight?.(cityNight.value);

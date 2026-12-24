@@ -250,3 +250,91 @@ test('LAX night landmarks survive batching, fade within camera range and reset b
   }
  }finally{dispose(root);for(const g of sources)g.dispose();}
 });
+
+import {griffithId,replaceGriffith} from '../src/airports/lax-griffith.js';
+import {buildGriffith} from '../src/airports/lax-griffith-model.js';
+
+test('Griffith replaces only the observatory footprint across district, middle, near, night and contact data',()=>{
+ const site=cityLayout().griffith,{x,z}=site.origin;
+ const tiles=denseManifest.tiles.filter(t=>t.minX<x+80&&t.maxX>x-80&&t.minZ<z+80&&t.maxZ>z-80);
+ assert.equal(tiles.map(t=>t.id).join(','),'12:6');
+ const data=replaceGriffith(dense),tile=tiles[0];
+ const removed=[],kept=[];
+ for(let i=tile.start;i<tile.start+tile.count;i++){
+  const b=data.building(i,false);
+  if(!b.height)removed.push(b.id);
+  else if(Math.hypot(b.cx-x,b.cz-z)<75)kept.push(b.id);
+ }
+ assert.equal(removed.join(','),griffithId);
+ assert.equal(kept.sort().join(','),'way/422131197,way/481608931');
+ assert(data.modelRevision(tile)&&data.modelRevision({members:tiles}));
+ assert.equal(data.modelRevision(denseManifest.tiles[0]),'');
+ const material=new THREE.MeshBasicMaterial();
+ for(const lod of [0,1,2]){
+  const parts=createCityInstances(data,tile,lod,material);
+  assert.equal(parts.represented+parts.exceptions.length,tile.count-1);
+  parts.meshes.forEach(m=>m.geometry.dispose());
+ }
+ material.dispose();
+ const a={x,z,y:350},b={x,z,y:100};
+ assert([...dense.candidates(a,b)].some(o=>o.id===griffithId));
+ assert(![...data.candidates(a,b)].some(o=>o.id===griffithId));
+ // Force a light candidate even if this source's random seed would skip it.
+ const profile={...laxNight,windows:{...laxNight.windows,probability:()=>100}};
+ const index=tile.start+1;
+ assert.equal(dense.building(index).id,griffithId);
+ for(const source of [dense,data]){
+  const root=new THREE.Group();
+  const manifest={tiles:[{...tile,start:index,count:1}]};
+  buildingLights(root,{...source,manifest},()=>false,null,profile);
+  assert.equal(root.children.length>0,source===dense);
+  dispose(root);
+ }
+ const uninstall=installDenseCity(data);
+ try{
+  for(const dome of site.domes){
+   const center=site.point(dome.x,dome.z);
+   const hit=cityRay({...center,y:350},{...center,y:100});
+   assert(hit.obstacle.id.startsWith(griffithId+'/dome'));
+   assert(Math.abs(hit.top-site.grade-dome.h)<.001);
+  }
+  const west=site.point(-26,19);
+  assert(!cityRay({...west,y:site.grade+15},{...west,y:site.grade-2}));
+ }finally{uninstall();}
+});
+
+test('Griffith true axes, terrace clearances, dome heights and batched detail visibility',()=>{
+ const site=cityLayout().griffith;
+ const geo=(x,z)=>{const p=site.point(x,z);return LAX.unproject(p.x,p.z);};
+ assert(Math.abs(geo(0,29).latitude-34.11811)<.00001);
+ assert(Math.abs(geo(0,29).longitude+118.30037)<.00001);
+ assert(geo(29,0).longitude>geo(-29,0).longitude);
+ assert(Math.abs(geo(29,0).latitude-geo(-29,0).latitude)<1e-7);
+ for(const t of site.decks){
+  for(let i=-10;i<=10;i++)for(let j=-10;j<=10;j++){
+   if(t.round&&i*i+j*j>100)continue;
+   const p=site.point(t.x+t.w*i/20,t.z+t.d*j/20),h=heightAt(p.x,p.z);
+   assert(t.low<h&&h<t.y+site.grade);
+  }
+ }
+ const group=new THREE.Group(),sources=new Set();
+ const model=buildGriffith({THREE,group,airport:LAX},site);
+ try{
+  group.updateMatrixWorld(true);
+  for(const {x} of site.domes){
+   const bounds=new THREE.Box3().setFromObject(group.getObjectByName('Griffith-dome-'+x));
+   assert(Math.abs(bounds.max.y-site.grade-(x?55:77)*.3048)<.001);
+  }
+  batchCityGeometry(group,sources);
+  const windows=group.getObjectByName('city-batch-Griffith-windows').material;
+  for(const distance of [900,419,421,100]){
+   model.update({position:model.root.position.clone().add(new THREE.Vector3(distance,0,0))});
+   assert.equal(windows.visible,distance<420);
+   assert(group.getObjectByName('city-batch-Griffith-copper').material.visible);
+  }
+  for(const night of [true,false]){
+   model.setNight(night);
+   assert.equal(!!windows.emissive.getHex(),night);
+  }
+ }finally{dispose(group);sources.forEach(g=>g.dispose());}
+});

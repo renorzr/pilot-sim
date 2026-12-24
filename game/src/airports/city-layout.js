@@ -1,3 +1,4 @@
+import {griffithSite} from './lax-griffith.js';
 import {LAX,airportOf}from './registry.js';
 import {surfaceHeight}from '../terrain/heightfield.js';
 import {landmarkEnvelopes}from './lax-city-landmarks.js';
@@ -13,7 +14,8 @@ export function cityLayout(airport=LAX.id){
   const heightAt=(x,z)=>surfaceHeight(x,z,source);
   const buildings=data.buildings.map(b=>{const angle=b.angle||0,co=Math.cos(angle),si=Math.sin(angle),gradeY=heightAt(b.cx,b.cz),baseY=Math.min(gradeY,...[[-.5,-.5],[-.5,.5],[.5,-.5],[.5,.5]].map(([u,v])=>heightAt(b.cx+u*b.width*co-v*b.depth*si,b.cz+u*b.width*si+v*b.depth*co)))-.05,topY=gradeY+b.height;return{...b,baseY,topY,height:topY-baseY,angle};});
   const landmarks=landmarkEnvelopes({project:source.project,heightAt,landmarks:data.landmarks}).map(b=>({...b,angle:0,kind:'landmark'}));
-  cache.set(source,{buildings,landmarks,all:[...buildings,...landmarks]});
+  const griffith=source===LAX?griffithSite(source.project,heightAt):null;
+  cache.set(source,{buildings,landmarks,griffith,all:[...buildings,...landmarks,...(griffith?.colliders||[])]});
  }
  return cache.get(source);
 }

@@ -1155,6 +1155,8 @@
   "离场段已完成 · 等待状态稳定": "Initial departure complete · Stabilize the aircraft",
   "初始离场稳定后可申请巡航爬升": "Request cruise climb after establishing the initial departure",
   "未满足离场过点限制": "Departure crossing restriction missed",
+  "{0} · {1} · 实际海拔 {2} ft": "{0} · {1} · Actual {2} ft MSL",
+  "{0} · {1} · 实际海拔 {2} ft · {3} kt / {4} kt": "{0} · {1} · Actual {2} ft MSL · {3} kt / {4} kt",
   "实际海拔 {0} ft": "Actual {0} ft MSL",
   "高于过点限制 · 不得高于海拔 {0} ft": "Above crossing restriction · Remain at or below {0} ft MSL",
   "超过离场限速 · 减速至 {0} kt 以下": "Departure speed limit · Reduce below {0} kt",

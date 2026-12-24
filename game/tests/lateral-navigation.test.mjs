@@ -1,10 +1,12 @@
+import {arrivalMiss} from './crossing-fixture.mjs';
+import {t} from '../src/i18n/index.js';
 import {batchOutput, projectRoot} from '../../ops/qa/run.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {lateralFixture} from './lateral-fixture.mjs';
 import {createFlight,advanceFlight,toggleAP,FT,KT} from '../src/flight.js';
-import {airlineTarget,advanceAirlineNavigation,departureNavigation,arrivalNavigation} from '../src/missions/airline-navigation.js';
+import {crossingRestrictionDetail,airlineTarget,advanceAirlineNavigation,departureNavigation,arrivalNavigation} from '../src/missions/airline-navigation.js';
 import {legContract,effectivePathPoints,sweptGate,CAPTURE} from '../src/missions/navigation-path.js';
 import {navigationTurn} from '../src/missions/navigation-turns.js';
 import {AIRPORTS,runwayOptions,airportRunwayId} from '../src/airports/registry.js';
@@ -106,3 +108,17 @@ test('an actual overspeed gate crossing fails there and cannot be repaired by sl
 });
 
 test.after(saveReport);
+
+test('arrival restriction details use interpolated gate evidence with and without a speed limit',()=>{
+ for(const [limits,zh,en] of [
+  [{minMSL:5200},'过点不低于海拔 5200 ft','Cross at or above 5200 ft MSL'],
+  [{maxMSL:4800},'过点不高于海拔 4800 ft','Cross at or below 4800 ft MSL'],
+  [{minMSL:4000,maxMSL:4800,speedLimit:200},'过点海拔 4000–4800 ft','Cross at 4000–4800 ft MSL'],
+ ]){
+  const s=arrivalMiss(limits),e=s.result.restrictionMissed,speed=limits.speedLimit?' · 220 kt / 200 kt':'';
+  assert.equal(s.result.title,'未满足到港过点限制');
+  assert.equal(Math.round(s.speed*KT),222);
+  assert.equal(crossingRestrictionDetail(e,x=>t(x,'zh')),`FIX01 · ${zh} · 实际海拔 5000 ft${speed}`);
+  assert.equal(crossingRestrictionDetail(e,x=>t(x,'en')),`FIX01 · ${en} · Actual 5000 ft MSL${speed}`);
+ }
+});

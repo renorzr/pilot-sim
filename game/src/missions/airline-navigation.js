@@ -76,6 +76,14 @@ export function departureConstraintText(point){
  return point.kind==='handoff'?'初始离场交接段':point.simulated?'管制引导段':'按航点飞行';
 }
 
+export function crossingRestrictionDetail(evidence,translate){
+ const {point,targetMSL,altitudeMSL,speedKt,speedLimit}=evidence;
+ const name=translate(point),constraint=translate(departureConstraintText({...evidence,altitudeMSL:targetMSL}));
+ return speedLimit
+  ?translate(`${name} · ${constraint} · 实际海拔 ${Math.round(altitudeMSL)} ft · ${Math.round(speedKt)} kt / ${speedLimit} kt`)
+  :translate(`${name} · ${constraint} · 实际海拔 ${Math.round(altitudeMSL)} ft`);
+}
+
 export function departureInstruction(s){
  const n=s.airline?.navigation;if(n?.kind!=='departure'||!n.procedure)return null;
  const b=n.points[n.index],heading=b.headingMag===undefined?'':`航向 ${Math.round(b.headingMag)}°M · `;
@@ -171,8 +179,8 @@ function recordPass(s,n,b,gate,type){
  const previous=n.runtime.previous,ratio=gate?.fraction??1,msl=previous?previous.altitudeMSL+(airportAltitude(s)-previous.altitudeMSL)*ratio:airportAltitude(s),speedKt=previous?previous.speedKt+(s.speed*KT-previous.speedKt)*ratio:s.speed*KT;
  const speedLimit=b.speedLimit??(n.kind==='departure'?n.speedLimit:null),inLimits=(b.minMSL===undefined||msl>=b.minMSL-CROSSING_TOLERANCE_FT)&&(b.maxMSL===undefined||msl<=b.maxMSL+CROSSING_TOLERANCE_FT)&&(!speedLimit||speedKt<=speedLimit+10);
  if(!inLimits){
-  n.restrictionMissed={point:b.id||b.name,altitudeMSL:msl,minMSL:b.minMSL,maxMSL:b.maxMSL,speedKt,speedLimit};
-  s.result={success:false,levelCleared:false,title:n.kind==='departure'?'未满足离场过点限制':'未满足到港过点限制',detail:`${b.id||b.name} · ${departureConstraintText(b)} · 实际海拔 ${Math.round(msl)} ft${speedLimit?` · ${Math.round(speedKt)} kt / ${speedLimit} kt`:''}`};return false;
+  n.restrictionMissed={point:b.id||b.name,kind:b.kind,simulated:b.simulated,targetMSL:b.altitudeMSL,altitudeMSL:msl,minMSL:b.minMSL,maxMSL:b.maxMSL,speedKt,speedLimit};
+  s.result={success:false,levelCleared:false,title:n.kind==='departure'?'未满足离场过点限制':'未满足到港过点限制',restrictionMissed:n.restrictionMissed};return false;
  }
  if(n.visited.length!==n.index||!n.visited.every((value,i)=>value===i)||n.visited.includes(n.index))return false;
  const capture={index:n.index,id:b.id||b.kind||b.name,time:s.time,x:gate?.x??s.x,z:gate?.z??s.z,altitudeMSL:msl,speedKt,speedLimit,flyBy:type==='fly-by',type,clearanceSource:n.runtime.directToFix?'simulated-direct':n.simulatedGuidance?'simulated-intercept':'procedure'};

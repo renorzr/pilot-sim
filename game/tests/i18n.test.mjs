@@ -1,3 +1,4 @@
+import {crossingRestrictionDetail} from '../src/missions/airline-navigation.js';
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile,stat} from 'node:fs/promises';import {join} from 'node:path';
 import {ALL_MISSIONS,TRAINING_MISSIONS,AIRPORT_MISSIONS,AIRLINE_ROUTES,HISTORICAL_MISSIONS} from '../src/missions/catalog.js';
 import {aircraftRegistry} from '../src/aircraft/registry.js';
@@ -173,4 +174,15 @@ test('TACA levee terms and U6 river captions keep their own English wording',asy
  assert.equal(t('未能稳定漂浮','en'),ural['未能稳定漂浮']);
  assert.equal(t('莫斯科河救援 · 假设结局','en'),'Moskva rescue · WHAT IF');
  assert.equal(t('新奥尔良 · 米舒草堤','en'),'New Orleans · Michoud levee');
+});
+
+test('crossing review switches languages without replacing the target with the observed altitude',()=>{
+ const original=getLanguage(),e={point:'按航向爬升',kind:'altitude',targetMSL:3094,altitudeMSL:3101,speedKt:329,speedLimit:250};
+ try{
+  for(const locale of ['zh','en','zh']){
+   setLanguage(locale);
+   const detail=localizeProps({children:crossingRestrictionDetail(e,t)}).children;
+   assert.equal(detail,locale==='en'?'Heading climb · Continue at 3094 ft MSL · Actual 3101 ft MSL · 329 kt / 250 kt':'按航向爬升 · 达到海拔 3094 ft 后继续 · 实际海拔 3101 ft · 329 kt / 250 kt');
+  }
+ }finally{setLanguage(original);}
 });

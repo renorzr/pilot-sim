@@ -1,4 +1,5 @@
 import {UralResult} from './history/ural178/Panel.jsx';
+import {crossingRestrictionDetail} from './missions/airline-navigation.js';
 import {getLanguage,t} from './i18n/index.js';
 import {GameIcon,AirlineMark} from './BrandMark.jsx';
 import {TacaResult} from './history/taca110/Panel.jsx';
@@ -71,7 +72,7 @@ export function LevelResult({state:s,onRetry,onRestart,onNext,onMenu,onClose,onP
   <p className="eyebrow"><GameIcon/>{cleared?<CheckCircle weight="fill"/>:<ArrowCounterClockwise/>}{cleared?`关卡 ${level.order} 已完成`:s.mission.practice?'阶段练习 · 不计整关成绩':'复盘与练习'}</p>
   {aircraftSelectionAvailable(level)&&<p className="result-aircraft">{s.airline?.flight&&s.airline.flight.number+" · "}{s.aircraft.model.toUpperCase()}</p>}<h1 id="result-title">{s.result.title}{s.result.success&&!s.result.disposition&&<span className="score">{s.result.score}<small>分</small></span>}</h1>
   {cleared&&<div className="result-stars" aria-label={`${starsFor(s.result.score)} 星`}>{[1,2,3].map(n=><Star key={n} weight={n<=starsFor(s.result.score)?'fill':'regular'}/>)}</div>}
-  <p className="card-description">{s.result.detail}</p>
+  <p className="card-description">{s.result.restrictionMissed?crossingRestrictionDetail(s.result.restrictionMissed,t):s.result.detail}</p>
   {s.airline?.eventPlan?.events.filter(e=>e.firedAt!=null).sort((a,b)=>a.firedAt-b.firedAt).map(e=>
    <p className="card-description" key={e.id}>
     {e.level&&<span>L{e.level} · </span>}<span>{e.phase==='takeoff'?'起飞':'进近'}</span> · <span>{eventNames[e.type]}</span> · <span>{e.acknowledgedAt!=null?'已确认':'未确认'}</span> · <span>{e.status==='passed'?'影响已结束':e.status==='manual'?'已接管推力':e.status==='restored'?'已恢复':'持续生效'}</span>

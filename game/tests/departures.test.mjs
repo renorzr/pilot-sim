@@ -1,8 +1,9 @@
+import {headingClimbMiss} from './crossing-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {AIRPORTS,airportOf} from '../src/airports/registry.js';
-import {createFlight,FT} from '../src/flight.js';
-import {departureNavigation,airlineTarget,advanceAirlineNavigation,departureTurnLead,departureConstraintText,departureInstruction,airportAltitude} from '../src/missions/airline-navigation.js';
+import {createFlight,FT,radioAltitude} from '../src/flight.js';
+import {crossingRestrictionDetail,departureNavigation,airlineTarget,advanceAirlineNavigation,departureTurnLead,departureConstraintText,departureInstruction,airportAltitude} from '../src/missions/airline-navigation.js';
 import {initialDeparture} from '../src/missions/departure-procedures.js';
 import {computeGuidance} from '../src/sim/guidance.js';
 import {t} from '../src/i18n/index.js';
@@ -71,4 +72,13 @@ test('only the configured origin, destination and active end can receive the sho
    assert.equal(c.joinDistance,14500);assert.equal(c.speedLimit,220);assert.equal(c.altitude,3000);
   }
  }
+});
+
+test('YJ3112 heading climb retains the MSL target and crossing separately from current altitude',()=>{
+ const s=headingClimbMiss(),e=s.result.restrictionMissed;
+ assert.equal(s.airline.flight.number,'YJ3112');assert.equal(s.aircraft.model,'737-300');
+ assert.equal(s.result.title,'未满足离场过点限制');assert.equal(e,s.airline.navigation.restrictionMissed);
+ assert.equal(Math.round(radioAltitude(s)),3000);
+ assert.equal(crossingRestrictionDetail(e,x=>t(x,'zh')),'按航向爬升 · 达到海拔 3094 ft 后继续 · 实际海拔 3094 ft · 329 kt / 250 kt');
+ assert.equal(crossingRestrictionDetail(e,x=>t(x,'en')),'Heading climb · Continue at 3094 ft MSL · Actual 3094 ft MSL · 329 kt / 250 kt');
 });

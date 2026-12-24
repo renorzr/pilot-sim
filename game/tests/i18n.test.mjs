@@ -197,3 +197,50 @@ test('mission prompts and translated controls no longer advertise T or R shortcu
   assert(!/Key[TR]\b|<kbd>[TR]<\/kbd>/.test(source),file);
  }
 });
+
+test('LAX level 12 keeps the active runway through go-around, retry and final in both languages',async()=>{
+ const {createFlight,advanceFlight,beginGoAround,restoreCheckpoint,RAD}=await import('../src/flight.js');
+ const {flightLevel,getLevel}=await import('../src/missions/catalog.js');
+ const {runwayOf,runwayHeading}=await import('../src/airports/registry.js');
+ const {pilotInput}=await import('./pilot.mjs');
+ const levelId='lax-landing';
+ for(const runway of ['25R','7R']){
+  let s=createFlight(null,runway==='25R'?{levelId}:{levelId,runwayId:runway});
+  function check(kind){
+   const level=flightLevel(s),c=s.atc.clearance;
+   assert.equal(s.levelId,levelId);
+   assert.equal(level.order,12);
+   assert.equal(runwayOf(s).id,runway);
+   assert.equal(c.kind,kind);
+   for(const lang of ['zh','en']){
+    const title=lang==='zh'?`洛杉矶 · ${runway} 进近着陆`:`Los Angeles · Runway ${runway} arrival`;
+    assert.equal(t(level.title,lang),title);
+    assert.equal(t(`${level.order} · ${level.title}`,lang),`12 · ${title}`);
+    const label=t(c.label,lang);
+    if(c.key==='approach')assert.equal(label,lang==='zh'?`进近 · 跑道 ${runway}`:`Approach · Runway ${runway}`);
+    for(const [,id] of label.matchAll(/(?:跑道|Runway)\s*(\d+[LRC]?)/g))assert.equal(id,runway);
+   }
+   if(kind==='heading')assert.equal(c.heading,(runwayHeading(s)+s.goAroundHeading/RAD+360)%360);
+   if(kind==='route')assert.equal(c.leg,s.route.index);
+  }
+  function flyUntil(done){
+   for(let i=0;i<25000&&!s.result&&!done();i++)advanceFlight(s,pilotInput(s),.02);
+   assert.ok(done(),`${runway} stopped at ${s.phase}`);
+  }
+  advanceFlight(s,{},.02);
+  check('approach');
+  assert.ok(beginGoAround(s));
+  advanceFlight(s,{},.02);
+  check('heading');
+  flyUntil(()=>s.phase==='crosswind');
+  assert.equal(s.mission.recovery.stage,'return');
+  check('route');
+  s=restoreCheckpoint(s);
+  assert.ok(s.mission.practice);
+  advanceFlight(s,pilotInput(s),.02);
+  check('route');
+  flyUntil(()=>s.route.inFinal);
+  check('approach');
+  assert.equal(getLevel(levelId).title,'洛杉矶 · 25R 进近着陆');
+ }
+});

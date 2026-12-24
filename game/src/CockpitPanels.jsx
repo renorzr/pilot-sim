@@ -18,7 +18,7 @@ import {aircraftDefinition,flapLabels} from './aircraft/registry.js';
 import {LoadingProgress}from './LoadingProgress.jsx';
 import {groundActive,groundFrozen} from './missions/ground.js';
 import {cockpitLayoutFor} from './views/fcu-layout.js';
-import {getLevel,flightLevel} from './missions/catalog.js';
+import {flightLevel} from './missions/catalog.js';
 import {runwayOf,airportOf} from './airports/registry.js';
 import {levelChecks,holdConfiguration} from './missions/runtime.js';
 import { AirplaneLanding, ArrowCounterClockwise, CheckCircle, Play, Warning } from '@phosphor-icons/react';
@@ -120,7 +120,7 @@ export function AircraftControls({state:s,onAction,brakePointer}){
   </section>;
 }
 export function ProcedurePanel({state:s,onAction,onRetry}){
-  const checks=landingChecks(s),ra=radioAltitude(s),ga=s.goAround,level=getLevel(s.levelId),special=level&&level.kind!=='landing'&&!(s.airline&&s.mode==='landing');
+  const checks=landingChecks(s),ra=radioAltitude(s),ga=s.goAround,level=flightLevel(s),special=level&&level.kind!=='landing'&&!(s.airline&&s.mode==='landing');
   const returning=s.mission?.recovery?.stage==='return'&&!s.route?.inFinal;
   const items=returning?[{label:`当前：${s.route.points[s.route.index].name}`,ok:true},{label:`返场目标 ${Math.round(s.route.targetAltitude)} ft`,ok:true},{label:'重新建立构型、完成检查并着陆',ok:false}]:special?levelChecks(s):ga?[
     {label:'TOGA / 爬升',ok:s.verticalSpeed>1},

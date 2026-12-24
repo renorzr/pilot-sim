@@ -171,7 +171,7 @@ const state=async()=>await b.evaluate('window.__flightSim.snapshot()');
    await capture('traffic-resumed');
    break;
   }
-  await tap('KeyR','r');
+  await b.restartMission();
   assert.equal((await state()).timeOfDay,'night');
   await tap('KeyK','k');
   assert.equal((await state()).timeOfDay,'night');

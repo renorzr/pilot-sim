@@ -8,7 +8,7 @@ let liftoffCapture=null;
 try{
  await b.send('Emulation.setDeviceMetricsOverride',{width:1000,height:600,deviceScaleFactor:.35,mobile:false});await b.send('Network.enable');await b.send('Page.navigate',{url});
  await b.waitFor('!!window.__flightSim&&!!document.querySelector(".level-select")',60000);await b.click('[data-stage-id=training]');await b.click('[data-level-id=takeoff]');await b.click('.enter-level');
- await b.waitFor('document.querySelector(".briefing-card .primary-button")&&!document.querySelector(".briefing-card .primary-button").disabled',60000);await b.click('.briefing-card .primary-button');await tap('Digit2','2');await tap('KeyF','f');await tap('KeyT','t');
+ await b.waitFor('document.querySelector(".briefing-card .primary-button")&&!document.querySelector(".briefing-card .primary-button").disabled',60000);await b.click('.briefing-card .primary-button');await tap('Digit2','2');await tap('KeyF','f');await b.advanceThrust();
  let rotated=false,released=false,nose=false,liftoff=false,gearUp=false,lowering=false;const logs=report.logs;let previous=null;const deadline=Date.now()+220000;
  while(Date.now()<deadline){const s=await snap();logs.push({time:s.time,y:s.y,vy:s.velocity.y,pitch:s.pitch,pitchRate:s.pitchRate,stickPitch:s.stickPitch,released,airborne:s.airborne,noseWheelDown:s.noseWheelDown,contact:s.runwayContact});if(s.result){assert.equal(s.result.success,true,JSON.stringify(s.result));report.final=s;break;}
   if(!s.noseWheelDown&&s.runwayContact.supported)nose=true;

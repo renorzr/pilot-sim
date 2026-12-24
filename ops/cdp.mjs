@@ -22,6 +22,14 @@ export async function connect(url='http://127.0.0.1:18083/', width=1586, height=
   },
   async click(selector){const bounds=await evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});if(!e)throw new Error('Element missing');const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()`);await send('Input.dispatchMouseEvent',{type:'mousePressed',...bounds,button:'left',clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseReleased',...bounds,button:'left',clickCount:1});},
   async key(code,key,type='keyDown'){await send('Input.dispatchKeyEvent',{type,code,key,...(code==='Enter'&&type==='keyDown'?{text:'\r',unmodifiedText:'\r'}:{}),windowsVirtualKeyCode:({Enter:13,Tab:9,Home:36,End:35,ArrowUp:38,ArrowDown:40,ArrowLeft:37,ArrowRight:39,Space:32,KeyW:87,KeyS:83,KeyG:71,KeyF:70,KeyP:80,KeyR:82,Escape:27,ShiftLeft:16,ShiftRight:16})[code]});},
+  async advanceThrust(){
+   await this.key('KeyW','w');
+   try{await this.waitFor('window.__flightSim.snapshot().throttle===1',60000);}
+   finally{await this.key('KeyW','w','keyUp');}
+  },
+  async restartMission(){
+   await this.click(await evaluate('!!window.__flightSim.snapshot().result')?'.replay-restart':'.retry-button');
+  },
   disconnect(){ws.close();},
   async close(){ws.close();await fetch(CDP_ENDPOINT+'/json/close/'+target.id);}
  };

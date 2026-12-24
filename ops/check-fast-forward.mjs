@@ -30,7 +30,7 @@ try{
  await down(p);await move({x:p.x,y:p.y-28});await speed(4);await tap('KeyP','p');await normal();assert(!(await snap()).playing);await up(p);assert(await b.evaluate('document.querySelector(".fast-forward-button").disabled'));
  await tap('KeyP','p');await b.waitFor('window.__flightSim.snapshot().playing');
  // Retry stays playing, so cancellation cannot rely only on disabled changes.
- p=await point();await down(p);await speed(2);await tap('KeyR','r');await normal();await move({x:p.x,y:p.y-30});await normal();await up(p);
+ p=await point();await down(p);await speed(2);await tap('KeyR','r');await speed(2);await tap('KeyK','k');await normal();await move({x:p.x,y:p.y-30});await normal();await up(p);
  // Touch cancellation should restore the icon without leaving 4x behind.
  await b.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});p=await point();
  await b.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...p,id:1}]});await speed(2);

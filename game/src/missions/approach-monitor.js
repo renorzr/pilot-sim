@@ -48,7 +48,7 @@ export function approachDeviationWarning(s){
  if(!issues?.length)return '';
  const list=issues.join(' / ');
  return s.cx780&&s.engines.every(e=>!e.master)?`进近不稳定 · ${list} · 保持滑翔，管理落点`
-  :`进近不稳定 · ${list} · 修正，无法稳定则 T 复飞`;
+  :`进近不稳定 · ${list} · 修正，无法稳定则点击复飞`;
 }
 
 export function ordinaryFinal(s){

@@ -1,3 +1,4 @@
+import {flightInput} from '../src/sim/input.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {pilotInput} from './pilot.mjs';
@@ -121,4 +122,24 @@ test('a gate records a sustained excursion that has only just returned within li
  assert(beginGoAround(s));
  assert.equal(s.approachMonitor,undefined);
  assert.equal(restoreCheckpoint(s).approachMonitor,undefined);
+});
+
+test('holding and pressing W again on approach creates one TOGA checkpoint and one radio exchange',()=>{
+ const s=createFlight(null,{levelId:'short-landing'});
+ const up=flightInput(new Set(['KeyW']));
+ for(let i=0;i<200&&!s.goAround;i++)advanceFlight(s,up,.01);
+ assert(s.goAround);
+ const checkpoint=s.checkpoint;
+ assert.equal(checkpoint.checkpointLabel,'复飞起点');
+ const exchange=()=>[...s.radio.history,s.radio.active,...s.radio.pending].filter(line=>line?.event==='goaround').map(line=>line.clip);
+ const clips=exchange();
+ assert(clips.length>0);
+ for(const input of [up,flightInput(new Set(['KeyS'])),up]){
+  for(let i=0;i<50;i++)advanceFlight(s,input,.01);
+  assert(s.checkpoint===checkpoint);
+  assert.equal(s.approachAttempts.length,1);
+  assert.deepEqual(exchange(),clips);
+ }
+ assert.equal(s.throttle,1);
+ assert.equal(restoreCheckpoint(s).time,checkpoint.time);
 });

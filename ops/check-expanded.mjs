@@ -37,12 +37,12 @@ try{
    }else if(id==='ils-loss'){
     assert(!s.locCaptured&&!s.gsCaptured&&!s.flightDirector&&!s.autoPilot);await tap('KeyI','i');assert(!(await snap()).apprArmed);assert(await b.evaluate(`document.querySelector('[aria-label="进近预位 APPR"]').disabled`));
    }else{
-    assert(s.engines.every(e=>e.status==='failed'&&e.thrustN===0));await tap('KeyA','a');await tap('KeyT','t');assert(!(await snap()).autoPilot&&!(await snap()).goAround);assert(await b.evaluate(`document.querySelector('[aria-label="自动驾驶 AP1"]').disabled`));
+    assert(s.engines.every(e=>e.status==='failed'&&e.thrustN===0));await tap('KeyA','a');await tap('KeyT','t');assert(await b.evaluate('document.querySelector(".goaround-button").disabled'));assert(!(await snap()).autoPilot&&!(await snap()).goAround);assert(await b.evaluate(`document.querySelector('[aria-label="自动驾驶 AP1"]').disabled`));
    }
    samples[id]=await snap();await b.screenshot(`${evidence}/expanded-${id}-fault.png`);await tap('KeyP','p');console.log('Real event, keyboard handling and unavailable system UI:',id);
   }
  }else if(mode==='engine-out'||mode==='dual-glide'){
-  const id=mode;await choose(id);await start();if(id==='engine-out'){await tap('KeyF','f');await tap('KeyU','u');await tap('KeyT','t');}
+  const id=mode;await choose(id);await start();if(id==='engine-out'){await tap('KeyF','f');await tap('KeyU','u');await b.advanceThrust();}
   let lastStage=-1,lastLog=-1,braking=false;const deadline=Date.now()+850000;
   while(Date.now()<deadline){
    let s=await snap();if(s.result)break;if(!s.playing)throw Error('Unexpected pause');

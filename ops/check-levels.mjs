@@ -2,7 +2,7 @@ import {evidenceDirectory, finishEvidence, writeEvidence} from './qa/run.mjs';
 import assert from 'node:assert/strict';
 
 import {connect} from './cdp.mjs';
-import {LEVELS} from '../game/src/missions/catalog.js';
+import {LEVELS,TRAINING_MISSIONS} from '../game/src/missions/catalog.js';
 const evidence = await evidenceDirectory('check-levels', 'check-levels');
 if(process.argv[3]==='engine-out'){await import('./check-expanded.mjs');await finishEvidence();process.exit(process.exitCode || 0);}
 const url=process.argv[2]||'http://127.0.0.1:18083/',mode=process.argv[3]||'menu';
@@ -17,7 +17,7 @@ const choose=async id=>{
 const start=()=>b.click('.flight-card .primary-button');
 const retract=async()=>{await b.key('ShiftLeft','Shift');await tap('KeyF','f');await b.key('ShiftLeft','Shift','keyUp');};
 async function takeoff(){
- await start();await tap('KeyF','f');await tap('KeyT','t');assert.equal((await snap()).throttle,1);
+ await start();await tap('KeyF','f');await b.advanceThrust();assert.equal((await snap()).throttle,1);
  await b.waitFor('window.__flightSim.snapshot().speed*1.94384>=125',120000);
  await b.key('ArrowDown','ArrowDown');await b.waitFor('window.__flightSim.snapshot().pitch>.195',20000);
  await b.key('ArrowDown','ArrowDown','keyUp');
@@ -26,7 +26,7 @@ async function takeoff(){
 try{
  await b.waitFor('window.__flightSim && !!document.querySelector(".level-select")',60000);
  console.log('Curriculum loaded:',mode);
- assert.equal(await b.evaluate('document.querySelectorAll(".level-tile").length'),13);
+ assert.equal(await b.evaluate('document.querySelectorAll(".level-tile").length'),TRAINING_MISSIONS.length);
  if(mode==='menu'){
   await b.screenshot(`${evidence}/levels-browser-menu.png`);
   for(const id of LEVELS.map(l=>l.id)){await choose(id);assert.equal((await snap()).playing,false);}
@@ -51,7 +51,7 @@ try{
   await b.waitFor('window.__flightSim.snapshot().mission.triggered',120000);samples.encounter=await snap();assert(samples.encounter.airData.disturbanceStrength>.045);assert(samples.encounter.autoPilot);
   await b.screenshot(`${evidence}/levels-windshear-alert.png`);
   const gear=samples.encounter.gear,flaps=samples.encounter.flaps;await tap('KeyG','g');await retract();assert.equal((await snap()).gear,gear);assert.equal((await snap()).flaps,flaps);
-  await tap('KeyT','t');assert((await snap()).goAround);
+  await b.click('.goaround-button');assert((await snap()).goAround);
   await b.waitFor('window.__flightSim.snapshot().mission.clear',150000);samples.clear=await snap();assert.equal(samples.clear.gear,gear);assert.equal(samples.clear.flaps,flaps);
   await tap('KeyG','g');
   let stage=-1;const deadline=Date.now()+210000;

@@ -34,7 +34,7 @@ try{
  }else{
   await choose(mode==='takeoff'?'daxing-takeoff':'daxing-landing');if(await b.evaluate('document.documentElement.lang!=="zh-CN"'))await b.click('.language-switch');
   samples.initial=await snap();await b.evaluate('document.querySelector(".flight-card .primary-button").scrollIntoView({block:"nearest"})');await b.click('.flight-card .primary-button');
-  if(mode==='takeoff')await tap('KeyT','t');
+  if(mode==='takeoff')await b.advanceThrust();
   else{await tap('KeyI','i');await tap('KeyA','a');await tap('KeyB','b');await tap('KeyM','m');await tap('KeyM','m');await tap('KeyX','x');}
   let braking=false,lastLog=-1,closeup=false,radioSeen=false;
   const deadline=Date.now()+540000;

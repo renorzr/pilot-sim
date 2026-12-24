@@ -24,8 +24,8 @@ async function installCruiseUIPilot(cutMode,pointerId,geometry){
      const d=departureOf(s),t=groundTarget(s),distance=Math.hypot(d.lineup.x-s.x,d.lineup.z-s.z),speed=s.airData.groundSpeed,desired=distance<12?0:Math.atan2(t.x-s.x,-(t.z-s.z)),error=Math.atan2(Math.sin(desired-s.yaw),Math.cos(desired-s.yaw)),target=Math.min(6/1.94384,Math.sqrt(Math.max(0,distance-4)*.65));
      range((.25+speed*.006+clamp((target-speed)*.65,-1,1))*s.weight*1000/Math.max(s.propulsion.availableThrustN,1));key('Space',distance<8||speed>target+.8);stick(0,clamp(error*1.9-s.yawRate*1.2,-.85,.85));
     }else{key('Space',true);stick(0,0);}
-   }else if(!s.airborne){key('Space',false);if(s.throttle<.9)tap('KeyT');key('ArrowDown',kt>=125&&s.pitch<.2);stick(kt>=125&&s.pitch<.2?1:0,clamp(-s.x*.035-s.velocity.x*.12-s.yaw*.8,-.5,.5));}
-   else{key('Space',false);key('ArrowDown',false);if(s.gear&&s.verticalSpeed>.5&&ra>70)tap('KeyG');if(ra>500&&s.throttle>.845)tap('KeyL');if(!s.autoThrust&&s.systems.autoThrustAvailable)tap('KeyU');if(ra>200&&!s.autoPilot){release();tap('KeyA');}else if(!s.autoPilot)stick(clamp((s.guidance.pitch-s.pitch)*8-s.pitchRate*3,-.5,.5),clamp((s.guidance.roll-s.roll)*3-s.rollRate*2,-.4,.4));
+   }else if(!s.airborne){key('Space',false);key('KeyW',s.throttle<1);key('ArrowDown',kt>=125&&s.pitch<.2);stick(kt>=125&&s.pitch<.2?1:0,clamp(-s.x*.035-s.velocity.x*.12-s.yaw*.8,-.5,.5));}
+   else{key('Space',false);key('KeyW',false);key('ArrowDown',false);if(s.gear&&s.verticalSpeed>.5&&ra>70)tap('KeyG');if(ra>500&&s.throttle>.845)tap('KeyL');if(!s.autoThrust&&s.systems.autoThrustAvailable)tap('KeyU');if(ra>200&&!s.autoPilot){release();tap('KeyA');}else if(!s.autoPilot)stick(clamp((s.guidance.pitch-s.pitch)*8-s.pitchRate*3,-.5,.5),clamp((s.guidance.roll-s.roll)*3-s.rollRate*2,-.4,.4));
     if(geometry.night&&ra>350&&s.flaps>0&&Math.abs(s.flapPosition-s.flaps)<.05){
      key('ShiftLeft',true);tap('KeyF');key('ShiftLeft',false);
     }

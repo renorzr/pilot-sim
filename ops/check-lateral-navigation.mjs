@@ -128,7 +128,7 @@ try{
     const power=clamp((.25+speed*.006+clamp((speedTarget-speed)*.65,-1,1))*s.weight*1000/Math.max(s.propulsion.availableThrustN,1),0,.18);
     if(short)await taxiPower(power,s.throttle);else await throttle(power);await brake(distance<8&&aligned||speed>speedTarget+.8);await stick(0,clamp(error*1.9-s.yawRate*1.2,-.85,.85));
    }else{await release();await brake(true);}
-  }else if(!s.airborne){await brake(false);if(s.throttle<.9)await tap('KeyT','t');await stick(s.speed*1.94384>=125?clamp((.19-s.pitch)/(.09*Math.max(1,s.time-lastTime)),0,.7):0,clamp(-s.x*.035-s.velocity.x*.12-s.yaw*.8,-.5,.5));}
+  }else if(!s.airborne){await brake(false);if(s.throttle<.9)await b.advanceThrust();await stick(s.speed*1.94384>=125?clamp((.19-s.pitch)/(.09*Math.max(1,s.time-lastTime)),0,.7):0,clamp(-s.x*.035-s.velocity.x*.12-s.yaw*.8,-.5,.5));}
   else{
    await brake(false);if(s.mode!=='landing'&&!configuringExtended&&s.gear&&s.verticalSpeed>.5)await tap('KeyG','g');if(ra>500&&s.throttle>.845)await tap('KeyL','l');if(s.mode!=='landing'&&!configuringExtended&&ra>500&&s.flaps>0&&Math.abs(s.flapPosition-s.flaps)<.05){await b.key('ShiftLeft','Shift');await tap('KeyF','f');await b.key('ShiftLeft','Shift','keyUp');}
    const fd=pilot==='fd'&&n.kind==='departure',ready=(pilot==='continuous'?n.kind==='arrival':n.kind==='departure')&&n.runtime?.mode==='NAV'&&(pilot==='continuous'||n.index===n.points.length-1)&&!n.transition&&Math.abs(n.crossTrack)<=300&&n.solution.trackError<=5*Math.PI/180;

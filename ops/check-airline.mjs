@@ -181,7 +181,7 @@ try{
      await throttle(demand);await brake(distance<8||speed>speedTarget+.8);await stick(0,clamp(error*1.9-s.yawRate*1.2,-.85,.85));
     }else{await release();await brake(true);}
    }else if(['departure','climb','cruise-ready'].includes(phase)){
-    await brake(false);if(!s.airborne){if(s.throttle<.9)await tap('KeyT','t');await stick(kt>=125&&s.pitch<.2?1:0,clamp(-s.x*.035-s.velocity.x*.12-Math.atan2(Math.sin(s.yaw),Math.cos(s.yaw))*.8,-.5,.5));}
+    await brake(false);if(!s.airborne){if(s.throttle<.9)await b.advanceThrust();await stick(kt>=125&&s.pitch<.2?1:0,clamp(-s.x*.035-s.velocity.x*.12-Math.atan2(Math.sin(s.yaw),Math.cos(s.yaw))*.8,-.5,.5));}
     else{
      if(s.verticalSpeed>.5&&s.gear)await tap('KeyG','g');if(ra>500&&s.throttle>.845)await tap('KeyL','l');if(mode==='continuous'&&ra>500&&s.flaps>0&&Math.abs(s.flapPosition-s.flaps)<.05){await b.key('ShiftLeft','Shift');await tap('KeyF','f');await b.key('ShiftLeft','Shift','keyUp');}
      if(mode==='route-deviation'&&s.airline.navigation.index===1){if(s.autoPilot){await release();await tap('KeyA','a');}await stick(clamp((s.guidance.pitch-s.pitch)*8-s.pitchRate*3,-.5,.5),clamp(-s.roll*5-s.rollRate*2,-.5,.5));}

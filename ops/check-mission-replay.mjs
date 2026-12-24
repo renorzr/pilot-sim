@@ -41,7 +41,7 @@ try{
  await b.evaluate(`(()=>{const failure=${failure},held=new Set(),clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
  const key=(code,on)=>{if(on===held.has(code))return;on?held.add(code):held.delete(code);window.dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{code,bubbles:true,cancelable:true}));},tap=code=>{key(code,true);key(code,false);};
  window.__replayPilot={active:true};function tick(){const s=window.__flightSim.snapshot();if(!window.__replayPilot.active||s.result){window.__replayPilot.active=false;for(const code of held)key(code,false);return;}
- if(s.playing){let p=0;if(failure)p=-1;else if(!s.airborne){if(s.throttle<.9)tap('KeyT');p=s.speed*1.94384>=125&&s.pitch<.2?1:0;}else{if(s.gear&&s.verticalSpeed>.5)tap('KeyG');p=clamp((.22-s.pitch)*8-s.pitchRate*3,-.5,.5);}
+ if(s.playing){let p=0;if(failure)p=-1;else if(!s.airborne){key('KeyW',s.throttle<1);p=s.speed*1.94384>=125&&s.pitch<.2?1:0;}else{key('KeyW',false);if(s.gear&&s.verticalSpeed>.5)tap('KeyG');p=clamp((.22-s.pitch)*8-s.pitchRate*3,-.5,.5);}
  const e=document.querySelector('.stick-pad'),r=e.getBoundingClientRect();e.dispatchEvent(new PointerEvent('pointermove',{pointerId:window.__replayPointerId,pointerType:'mouse',clientX:r.x+r.width/2,clientY:r.y+(p+1)*r.height/2,buttons:1,bubbles:true}));}
  requestAnimationFrame(tick);}requestAnimationFrame(tick);})()`);
  console.log('Real '+level+' UI flight engaged');
@@ -115,7 +115,7 @@ try{
   },0);
  }
  if(failure){await b.click('.replay-panel-toggle');await b.click('.level-result .primary-button');await b.waitFor('!window.__flightSim.snapshot().result&&!window.__flightSim.replay()',10000);assert.equal((await b.evaluate('window.__flightSim.recording()')).attempts,2);assert((await b.evaluate('window.__flightSim.recording()')).frames>=report.recording.frames);await tap('KeyP','p');}
- await tap('KeyR','r');await b.waitFor('!window.__flightSim.snapshot().result&&!window.__flightSim.replay()',10000);assert.equal((await b.evaluate('window.__flightSim.recording()')).attempts,1);assert((await b.evaluate('window.__flightSim.recording()')).frames<50);
+ await b.restartMission();await b.waitFor('!window.__flightSim.snapshot().result&&!window.__flightSim.replay()',10000);assert.equal((await b.evaluate('window.__flightSim.recording()')).attempts,1);assert((await b.evaluate('window.__flightSim.recording()')).frames<50);
  report.errors=b.events.filter(e=>(e.method==='Runtime.exceptionThrown'||e.method==='Runtime.consoleAPICalled'&&e.params.type==='error'||e.method==='Log.entryAdded'&&e.params.entry.level==='error')&&(e.params.timestamp??e.params.entry?.timestamp??started)>=started);assert.deepEqual(report.errors,[]);report.passed=true;console.log('Actual mission replay UI passed',JSON.stringify({frames:report.recording.frames,bytes:report.recording.bytes,clips:report.replay.count}));
 }catch(error){report.failure=error.stack;await b.screenshot(`${evidence}/replay-browser-failure.png`).catch(()=>{});throw error;}
 finally{report.target=b.target.id;await writeEvidence(`${evidence}/replay-`+(failure?'failure-':'')+'browser.json',JSON.stringify(report,null,2));if(report.passed)await b.close();else console.log('Retained browser target',b.target.id);}

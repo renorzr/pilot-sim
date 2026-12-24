@@ -63,10 +63,10 @@ try{
  await b.send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1,mobile:false});await b.send('Emulation.setTouchEmulationEnabled',{enabled:true});await fly('challenge','touch');await b.send('Emulation.setTouchEmulationEnabled',{enabled:false});await b.screenshot(out+'/challenge-complete.png');
  await click('.back-to-levels');await choose('challenge');await fly('challenge','keyboard');
  await click('.back-to-levels');await choose('challenge');
- await tap('KeyR','r');await b.waitFor('!window.__flightSim.snapshot().result&&window.__flightSim.snapshot().af447.mode==="challenge"');assert((await snap()).airData.stalled);assert((await snap()).airDataSensors.age<59);
+ await b.restartMission();await b.waitFor('!window.__flightSim.snapshot().result&&window.__flightSim.snapshot().af447.mode==="challenge"');assert((await snap()).airData.stalled);assert((await snap()).airDataSensors.age<59);
  // Deliberate dive uses actual stick input until real swept ocean contact.
  await hold('ArrowUp','ArrowUp',true);await hold('KeyW','w',true);await b.waitFor('!!window.__flightSim.snapshot().result',180000);await release();const failed=await snap();assert.equal(failed.result.reason,'water');assert.equal(failed.impact.type,'water');report.failure={...failed.result,damage:failed.flightEnvelope.damage};assert(failed.flightEnvelope.damage.structure>.1,'A real dive must cause overspeed damage');
- await tap('KeyR','r');await b.waitFor('!window.__flightSim.snapshot().result');await tap('KeyP','p');await click('[data-view-mode="exterior"]');await b.screenshot(out+'/a330-exterior.png');
+ await b.restartMission();await b.waitFor('!window.__flightSim.snapshot().result');await tap('KeyP','p');await click('[data-view-mode="exterior"]');await b.screenshot(out+'/a330-exterior.png');
  await b.send('Page.reload',{ignoreCache:true});await b.waitFor('!!window.__flightSim&&!!document.querySelector(".level-select")',120000);report.progress=await b.evaluate('JSON.parse(localStorage.getItem("pilot-sim.history.us1549.v1"))');for(const mode of ['guided','challenge'])assert(report.progress.records['history-af447:'+mode+':2']);
  }
  await click('[data-stage-id="history"]');await click('[data-level-id="history-af447"]');if(await b.evaluate('document.querySelector(".language-switch").textContent.trim()==="EN"'))await click('.language-switch');await b.send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1,mobile:false});await b.screenshot(out+'/english-landscape.png');

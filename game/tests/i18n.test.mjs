@@ -186,3 +186,14 @@ test('crossing review switches languages without replacing the target with the o
   }
  }finally{setLanguage(original);}
 });
+
+test('mission prompts and translated controls no longer advertise T or R shortcuts',async()=>{
+ const catalog=JSON.parse(await readFile(new URL('../src/i18n/en.json',import.meta.url),'utf8'));
+ for(const text of [...Object.keys(catalog),...Object.values(catalog),...inventory.strings,...inventory.templates]){
+  assert.doesNotMatch(text,/(?:^|[\s，。·]|按)[TR](?=\s|键|，|$)/u);
+ }
+ for(const file of ['App.jsx','CockpitPanels.jsx','replay/ReplayControls.jsx']){
+  const source=await readFile(new URL('../src/'+file,import.meta.url),'utf8');
+  assert(!/Key[TR]\b|<kbd>[TR]<\/kbd>/.test(source),file);
+ }
+});

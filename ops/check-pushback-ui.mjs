@@ -6,7 +6,7 @@ import {connect} from './cdp.mjs';
 import {chooseAirportPractice} from './airport-selection.mjs';
 import {AIRPORTS} from '../game/src/airports/registry.js';
 
-// Serial, real-input practice sessions. R retains the player's runway,
+// Serial, real-input practice sessions. Restart retains the player's runway,
 // aircraft and lighting while restarting the normal radio sequence.
 for(const {id} of AIRPORTS){
  if(process.argv.length>3&&!process.argv.slice(3).includes(id))continue;
@@ -70,7 +70,7 @@ for(const {id} of AIRPORTS){
   let reference;
   for(const skip of [false,true]){
    if(skip){
-    await tap('KeyR','r');
+    await b.restartMission();
     await b.waitFor(stage+'==="gate"&&!!document.querySelector(".skip-intro")');
    }
    // Capture the visible flight and submissions on every animation frame.

@@ -137,7 +137,7 @@ try{
    await throttle(demand);await brake(distance<8||speed>speedTarget+.8);await stick(0,clamp(error*1.9-s.yawRate*1.2,-.85,.85));
   }else if(!g.takeoffCleared){await release();await brake(true);}
   else{
-   await brake(false);if(s.throttle<.9)await tap('KeyT','t');
+   await brake(false);if(s.throttle<.9)await b.advanceThrust();
    if(s.airborne&&s.verticalSpeed>.5&&s.gear)await tap('KeyG','g');
    if(s.airborne)await stick(clamp((.22-s.pitch)*8-s.pitchRate*3,-.5,.5),clamp(-s.roll*5,-.4,.4));
    else await stick(s.speed*1.94384>=125&&s.pitch<.2?1:0,clamp(-s.x*.035-s.velocity.x*.12-s.yaw*.8,-.5,.5));

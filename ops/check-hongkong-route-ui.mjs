@@ -107,7 +107,7 @@ try{
 
   if(s.ground?.arrival&&s.ground.stage==='runway-exit'&&s.ground.routeIndex===1&&Math.abs(s.z-s.ground.points[1].z)>130){const yaw=Math.atan2(Math.sin(s.yaw),Math.cos(s.yaw));input.stick={pitch:0,roll:Math.max(-.15,Math.min(.15,-s.x*.008-yaw*.35-s.yawRate*.5))};}
   if(copy.gear!==s.gear)tapQueued('KeyG');if(copy.flaps>s.flaps)tapQueued('KeyF');else if(copy.flaps<s.flaps){key('ShiftLeft',true);tapQueued('KeyF');key('ShiftLeft',false);}if(copy.spoilersArmed!==s.spoilersArmed)tapQueued('KeyB');if(copy.autoBrake!==s.autoBrake)tapQueued('KeyM');if(copy.landingChecklistConfirmed&&!s.landingChecklistConfirmed)tapQueued('KeyC');if(copy.apprArmed&&!s.apprArmed)tapQueued('KeyI');
-  if(!ground&&!alignment&&copy.throttle>.98&&s.throttle<.98)tapQueued('KeyT');else if(!ground&&!alignment&&copy.throttle<.005&&s.throttle>.01)tapQueued('KeyZ');else if(!ground&&!alignment&&copy.throttle>.5&&copy.throttle<.85&&s.throttle>.85)tapQueued('KeyL');
+  if(!ground&&!alignment&&copy.throttle<.005&&s.throttle>.01)tapQueued('KeyZ');else if(!ground&&!alignment&&copy.throttle>.5&&copy.throttle<.85&&s.throttle>.85)tapQueued('KeyL');
   if(ground&&['taxi','lineup','runway-exit','taxi-in'].includes(s.ground.stage)&&Math.abs(input.stick?.roll||input.steer||0)>.45){input.brake=s.airData.groundSpeed>2;copy.throttle=.18;}
   // Steering needs wheel travel. Do not hold the brakes at the final
   // lineup point while a small heading error still needs correcting.
@@ -133,7 +133,7 @@ try{
    const limit=exitStraight?6:s.ground.stage==='lineup'?1.5:s.ground.stage==='runway-exit'?2:3;
    input.brake=!!input.brake||standStop||taxiStop||s.airData.groundSpeed>limit;
   }
-  key('KeyW',false);key('KeyS',false);
+  key('KeyW',!ground&&!alignment&&copy.throttle>.98&&s.throttle<1);key('KeyS',false);
   if(ground||alignment){
    const max=ground?18:100,pageStep=Math.max(1,Math.round(max/10)),percent=copy.throttle<.025?0:max===18?Math.min(18,Math.round(copy.throttle*100/pageStep)*pageStep):20;
    const change=percent!==lastLever||max!==lastLeverMax||Math.abs(s.throttle-percent/100)>=.012;

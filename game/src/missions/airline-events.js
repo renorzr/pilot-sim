@@ -153,7 +153,7 @@ export function eventInstruction(s){
  const active=events.filter(e=>e.status==='active'&&e.acknowledgedAt==null).sort((a,b)=>b.level-a.level);
  if(s.airborne&&s.mode==='landing'&&s.terrain?.clearanceFt<=200&&!s.systems.visualReferences&&
   s.engines.some(e=>e.status==='running')&&events.some(e=>e.status==='active'&&['fog','mist','cloud','storm','rain','ils'].includes(e.type)))
-  return 'MINIMUM · 未建立目视参考，T 复飞';
+  return 'MINIMUM · 未建立目视参考，点击复飞';
  if(active.length&&!s.landed)return eventHint(active[0].type);
  if(s.airborne&&s.engines.every(e=>e.status!=='running'))return eventHint('dual');
  if(s.systems.gearFailure&&!s.systems.alternateGear&&s.gear)return eventHint('gear');

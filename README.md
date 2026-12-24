@@ -163,7 +163,8 @@ Play in landscape. Portrait orientation pauses flight and shows a rotation promp
 | Drag the sidestick pad | Mouse/touch pitch and roll |
 | Q / E | Rudder left / right; assistance is on by default |
 | W / S | Increase / decrease thrust lever |
-| Z / L / T | IDLE / CL / TOGA; T also starts a go-around or touch-and-go |
+| Z / L | IDLE / CL |
+| Go Around button | On a normal approach or after touchdown, click for a go-around or touch-and-go. You can also hold W or move the lever to TOGA. |
 | F / Shift+F | Move the flap lever one detent. Airbus departures start at 0. Select the takeoff setting before the roll. |
 | G | Landing gear |
 | I / A | Arm APPR / toggle AP1 |
@@ -174,7 +175,7 @@ Play in landscape. Portrait orientation pauses flight and shows a rotation promp
 | 1 / 2 | Cockpit / exterior view |
 | Drag empty scenery / wheel or pinch | Orbit camera / exterior camera distance |
 | P / H | Pause / help |
-| R / K | Restart whole lesson / retry phase |
+| K | Retry this phase. Use the restart button to restart the whole lesson. |
 | X | 2× simulation above 1000 ft, outside a go-around |
 
 Releasing the arrows centers the **stick**, not the aircraft attitude. Use

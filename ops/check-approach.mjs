@@ -43,7 +43,7 @@ async function checkChallenge(variant){
   if(variant==='late'){
    await wait('s.ilsCapture?.reason',5000);
    samples.late=await snap();assert(!samples.late.locCaptured&&!samples.late.gsCaptured);
-   await tap('KeyT','t');
+   await b.click('.goaround-button');
    samples.toga=await snap();assert(samples.toga.goAround&&samples.toga.throttle===1);
    await wait('s.y > '+(samples.toga.y+95),90000);
    await tap('KeyL','l');
@@ -132,7 +132,7 @@ async function checkWind(strong){
     if(!samples.deviation)await delay(200);
    }
    assert(samples.deviation,'Sustained IAS excursion never appeared in the cockpit status');
-   await tap('KeyT','t');
+   await b.click('.goaround-button');
    await wait('s.goAround && s.positiveClimbCalled && s.verticalSpeed>1 && !s.approachMonitor',25000);
    await tap('KeyG','g');
    await wait('s.goAround && s.verticalSpeed>1 && s.gearPosition<.02 && s.y>s.goAroundStartAltitude/3.28084+60',30000);

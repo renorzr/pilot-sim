@@ -8,7 +8,7 @@ export function ReplayControls({flight,status,panel,onSeek,onPanel,onPause,onSte
    {!(intro&&prelude.family==='taca110')&&<button className="replay-panel-toggle" onClick={onPanel} aria-expanded={panel}><ChartBar/><kbd>Tab</kbd><span>{panel?'收起结算':'打开结算'}</span></button>}
    {intro?<><button className="failure-skip" onClick={onSkipPrelude}><Play weight="fill"/><kbd>空格</kbd><span>进入回放</span></button><button className="failure-pause" onClick={onPausePrelude} aria-label={prelude.paused?'继续声音':'暂停声音'}>{prelude.paused?<Play weight="fill"/>:<Pause weight="fill"/>}<kbd>P</kbd><span>{prelude.paused?'继续声音':'暂停声音'}</span></button></>:<><button className="replay-pause" onClick={onPause} aria-label={status?.paused?'继续回放':'暂停回放'} disabled={!status?.count}>{status?.paused?<Play weight="fill"/>:<Pause weight="fill"/>}<kbd>空格</kbd><span>{status?.paused?'继续回放':'暂停回放'}</span></button><button className="replay-previous" onClick={()=>onStep(-1)} aria-label="上一个片段" disabled={!status?.count}><ArrowLeft/><kbd>←</kbd><span>上一段</span></button><button className="replay-next" onClick={()=>onStep(1)} aria-label="下一个片段" disabled={!status?.count}><ArrowRight/><kbd>→</kbd><span>下一段</span></button></>}
    <button className="replay-menu" onClick={onMenu}><ListChecks/><kbd>Esc</kbd><span>关卡选择</span></button>
-   <button className="replay-restart" onClick={onRestart}><ArrowCounterClockwise/><kbd>R</kbd><span>重试整关</span></button>
+   <button className="replay-restart" onClick={onRestart}><ArrowCounterClockwise/><span>重试整关</span></button>
   </nav>
  </footer>;
 }

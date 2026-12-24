@@ -44,7 +44,7 @@ try{
  report.asset=await b.evaluate('window.__flightSim.aircraftStats()');assert.equal(report.asset.engines.length,4);assert.equal(report.asset.texture.width,2048);assert(report.asset.texture.compressed);assert.equal(report.asset.appearance.definitionVersion,1);
  await click('.briefing-card .primary-button');await click('[data-view-mode=exterior]');
  await b.send('Input.dispatchMouseEvent',{type:'mousePressed',x:400,y:170,button:'left',buttons:1,clickCount:1});await b.send('Input.dispatchMouseEvent',{type:'mouseMoved',x:750,y:170,button:'left',buttons:1});await b.send('Input.dispatchMouseEvent',{type:'mouseReleased',x:750,y:170,button:'left',buttons:0,clickCount:1});
- await tap('KeyP','p');await capture('exterior');await click('[data-view-mode=cockpit]');await tap('KeyP','p');await tap('KeyF','f');await tap('KeyT','t');
+ await tap('KeyP','p');await capture('exterior');await click('[data-view-mode=cockpit]');await tap('KeyP','p');await tap('KeyF','f');await b.advanceThrust();
  await b.waitFor('window.__flightSim.snapshot().engines.every(e=>e.spool>.9)&&window.__flightSim.audioStats().soundscape.engines.every(e=>e.rms>.0001)',30000);report.fourEngineAudio=await audio();
  await b.waitFor('window.__flightSim.snapshot().speed*1.94384>=150',150000);await b.key('ArrowDown','ArrowDown');await b.waitFor('window.__flightSim.snapshot().pitch>=.17',15000);await b.key('ArrowDown','ArrowDown','keyUp');
  await b.waitFor('window.__flightSim.snapshot().airborne&&window.__flightSim.snapshot().verticalSpeed>.5',30000);await tap('KeyG','g');

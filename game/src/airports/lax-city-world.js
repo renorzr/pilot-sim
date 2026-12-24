@@ -1,5 +1,6 @@
 import {replaceGriffith} from './lax-griffith.js';
 import {buildGriffith} from './lax-griffith-model.js';
+import {buildSantaMonicaPier,pierCityData} from './lax-santa-monica-pier.js';
 import {laxLightMask} from './lax-night-district-lights.js';
 import {loadMappedCity}from './mapped-city-world.js';
 import {cityLayout}from './city-layout.js';
@@ -33,9 +34,16 @@ function createLandmarks(args){
  const {x,y,z}=root.position;
  records.push({id:'hollywood',name:root.name,x,y,z,height:sign[4].topY-sign[4].bottom});
  stats.hollywood={letters:sign.length,triangles,get detail(){return lod.getCurrentLevel()===0;}};
+ const pier=buildSantaMonicaPier(args);
+ const {wheel}=pier;
+ records.push({id:'santa-monica-pier',name:pier.root.name,x:wheel.cx,y:wheel.baseY,z:wheel.cz,height:wheel.height});
+ stats.landmarks++;
+ stats.triangles+=pier.stats.triangles;
+ stats.pier=pier.stats;
  return {...result,records,colliders:[...result.colliders,...site.colliders],
-  exclusions:observatory.exclusions,update:observatory.update,
-  setNight(enabled){result.setNight(enabled);observatory.setNight(enabled);},
+  exclusions:observatory.exclusions,
+  update(camera){observatory.update(camera);pier.update(camera);},
+  setNight(enabled){result.setNight(enabled);observatory.setNight(enabled);pier.setNight(enabled);},
  };
 }
 // Local NAIP chip outside the pack's airport and downtown detail footprints.
@@ -46,5 +54,6 @@ export const mountLee={
  bytes:779604,sha256:'f0ab4143bb2e5b4086755e815800cb5df8c83ad874f0e2fd7ee8a0cee00c3cf0',
 };
 export function loadLaxCity(options){
- return loadMappedCity({...options,adaptData:replaceGriffith,staticMask:laxLightMask,extraDetailTiles:[mountLee],createLandmarks});
+ const adaptData=data=>pierCityData(replaceGriffith(data));
+ return loadMappedCity({...options,adaptData,staticMask:laxLightMask,extraDetailTiles:[mountLee],createLandmarks});
 }

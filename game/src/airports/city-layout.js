@@ -2,6 +2,7 @@ import {griffithSite} from './lax-griffith.js';
 import {LAX,airportOf}from './registry.js';
 import {surfaceHeight}from '../terrain/heightfield.js';
 import {hollywoodLayout} from './lax-hollywood-layout.js';
+import {pierLayout} from './lax-pier-layout.js';
 import {landmarkEnvelopes}from './lax-city-landmarks.js';
 
 // One compact, source-derived layout feeds rendering, camera and flight contact.
@@ -17,8 +18,9 @@ export function cityLayout(airport=LAX.id){
   const landmarks=landmarkEnvelopes({project:source.project,heightAt,landmarks:data.landmarks}).map(b=>({...b,angle:0,kind:'landmark'}));
   const griffith=source===LAX?griffithSite(source.project,heightAt):null;
   const sign=hollywoodLayout(source.project,heightAt);
+  const pier=source===LAX?pierLayout({project:source.project,heightAt,elevationM:source.elevationM}).obstacles:[];
   cache.set(source,{buildings,landmarks,griffith,sign,
-   all:[...buildings,...landmarks,...(griffith?.colliders||[]),...sign.map(l=>l.obstacle)]});
+   all:[...buildings,...landmarks,...(griffith?.colliders||[]),...sign.map(l=>l.obstacle),...pier]});
  }
  return cache.get(source);
 }

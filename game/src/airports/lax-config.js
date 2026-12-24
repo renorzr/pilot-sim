@@ -2,6 +2,8 @@ import {cityLights} from './city-light-profile.js';
 
 export const laxSource={
  sourceAirportId:'lax',
+ // The pier supplies the bridge, front walk and parking deck at their own grades.
+ replacedRoads:{'2:-3':['way/181418934','way/443668574','way/196182506','way/43050694','way/43050693']},
  buildingManifestPath:'assets/cities/lax/buildings-v2.json',
  imageryManifestPath:'assets/cities/lax/imagery-lod.json',
  woodlandSourcePath:'assets/cities/lax/woodlands-v1.json',

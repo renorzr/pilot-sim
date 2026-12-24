@@ -295,6 +295,10 @@ export const testFiles = [
     "domain": "scenery"
   },
   {
+    "file": "game/tests/lax-santa-monica-pier.test.mjs",
+    "domain": "scenery"
+  },
+  {
     "file": "game/tests/lax-city.test.mjs",
     "domain": "scenery"
   },

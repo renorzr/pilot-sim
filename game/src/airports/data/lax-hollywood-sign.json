@@ -1,0 +1,11 @@
+[
+  {"letter":"H", "longitude":-118.3221377, "latitude":34.1340267, "heading":179.2, "widthFt":33.5,  "clearance":0.8},
+  {"letter":"O", "longitude":-118.3219925, "latitude":34.1339958, "heading":181.3, "widthFt":33,    "clearance":0.5},
+  {"letter":"L", "longitude":-118.3218594, "latitude":34.1340148, "heading":172.3, "widthFt":31,    "clearance":0.8},
+  {"letter":"L", "longitude":-118.3217490, "latitude":34.1340282, "heading":170.4, "widthFt":31,    "clearance":0.85},
+  {"letter":"Y", "longitude":-118.3216354, "latitude":34.1340456, "heading":169.3, "widthFt":35,    "clearance":0.65},
+  {"letter":"W", "longitude":-118.3215027, "latitude":34.1340890, "heading":171.3, "widthFt":39.75, "clearance":0.55},
+  {"letter":"O", "longitude":-118.3213711, "latitude":34.1341012, "heading":175.3, "widthFt":33,    "clearance":1.55},
+  {"letter":"O", "longitude":-118.3212364, "latitude":34.1341203, "heading":174.4, "widthFt":33,    "clearance":2.1},
+  {"letter":"D", "longitude":-118.3210975, "latitude":34.1340812, "heading":181.3, "widthFt":33,    "clearance":2.7}
+]

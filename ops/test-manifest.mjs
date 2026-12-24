@@ -291,6 +291,10 @@ export const testFiles = [
     "domain": "aircraft"
   },
   {
+    "file": "game/tests/lax-hollywood-sign.test.mjs",
+    "domain": "scenery"
+  },
+  {
     "file": "game/tests/lax-city.test.mjs",
     "domain": "scenery"
   },

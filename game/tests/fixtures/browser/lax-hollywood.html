@@ -1,0 +1,53 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="icon" href="/assets/sky.jpg">
+<style>html, body, main {margin:0; width:100%; height:100%; overflow:hidden}</style>
+<main></main>
+<script type="module">
+import {Vector3} from 'three';
+import {createWorld} from '/src/world.js';
+import {createFlight} from '/src/flight.js';
+import {LAX} from '/src/airports/registry.js';
+
+// Render the LAX practice world with an independent inspection camera.
+// The aircraft stays in its original takeoff state throughout the capture.
+const flight=createFlight(null,{levelId:'lax-takeoff',timeOfDay:'day'});
+const east=LAX.project(-118.32,34.134),west=LAX.project(-118.33,34.134);
+const right=new Vector3(east.x-west.x,0,east.z-west.z).normalize();
+const south=new Vector3(-right.z,0,right.x);
+let eye,target,fov;
+class SurveyCamera {
+ constructor(camera){this.camera=camera;}
+ update(){
+  this.camera.position.copy(eye);
+  this.camera.lookAt(target);
+  this.camera.fov=fov;
+  this.camera.updateProjectionMatrix();
+  this.sceneryFocus=eye;
+  return true;
+ }
+}
+const survey=window.survey={};
+const world=createWorld(document.querySelector('main'),()=>{
+ const {city}=world.stats();
+ const sign=city.landmarks.find(o=>o.id==='hollywood');
+ const origin=new Vector3(sign.x,sign.y,sign.z);
+ survey.ready={airport:city.airportId,blocks:city.blocks,sign,cache:city.sourceCacheHit};
+ survey.render=async([east,up,distance,angle,aim=0,raise=0])=>{
+  target=origin.clone().addScaledVector(right,aim);
+  target.y+=raise;
+  eye=origin.clone().addScaledVector(right,east).addScaledVector(south,distance);
+  eye.y+=up;
+  fov=angle;
+  world.update(flight,undefined,{render:false});
+  await world.settled();
+  world.update(flight);
+  const {calls,triangles,city}=world.stats();
+  return {distance:eye.distanceTo(origin),...city.landmarkStats.hollywood,
+   calls,sceneTriangles:triangles,frame:world.frameStats().renderCount,
+   tiles:city.activeDetailIds,pending:city.urbanStats.pendingTiles,failed:city.failedDetails};
+ };
+},message=>survey.error=message,LAX.id,p=>survey.progress=[p.stage,p.percent],
+ {CameraRig:SurveyCamera,aircraft:flight.aircraft});
+survey.dispose=()=>world.dispose();
+</script>

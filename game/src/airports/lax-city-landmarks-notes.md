@@ -47,7 +47,7 @@ are visual estimates, not surveyed construction drawings.
 No historical entrance pylon ring is added. LAWA's
 [15 January 2026 removal announcement](https://www.lawa.org/news-releases/2026/lax-bids-farewell-to-iconic-pylons-to-make-way-for-major-roadway-improvements)
 places that old installation outside the current city snapshot's assumptions.
-Santa Monica Pier and Hollywood Sign are outside this module.
+Santa Monica Pier is outside this module.
 
 ## Griffith Observatory
 
@@ -85,6 +85,72 @@ captured on 11 May 2022. No external imagery is fetched during play.
   exposes `griffith.shot(east, height, south, night)` and `griffith.frame(t)`
   for a continuous north-to-south pass over -1 through 1 at 42 km visibility.
   Both use real airport and city loaders, with no active flight state.
+
+## Hollywood Sign, Mount Lee
+
+The current nine panels are separate from the footprint-based buildings.
+[Hollywood Sign Trust](https://www.hollywoodsign.org/faq) locates them in
+Griffith Park and describes the unlit night appearance. The
+[City assessment, PDF p. 39](https://planning.lacity.org/odocument/f8757487-8144-4d69-9f68-0d896183649f/ENV-2019-500-F.pdf#page=39)
+describes 45 ft letters, 27 inch sheet strips and steel on concrete.
+Its summary length of 450 ft (137 m) exceeds the visible H–D span in the
+orthophotos. The model preserves the measured layout, about 106 m (349 ft)
+across, consistent with the [2012 repaint report](https://goldenglobes.com/articles/hollywood-sign-gets-facelift/).
+
+- The latitude and longitude table uses estimates from USDA FSA
+  [NAIP](https://planetarycomputer.microsoft.com/dataset/naip) 60 cm RGB,
+  tile 3411854 SW, 6 May 2024, checked against 11 May 2022 and 5 May 2020.
+  For reproduction, use the 360 × 200 window at column 8362, row 10204
+  in `ca_m_3411854_sw_11_060_20240506` (NAD83 / UTM 11N).
+  The upper left corner is E 378019.2, N 3777879.6 m. Read each bright
+  strip along the dark shadow edge, interpolate breaks in the two Ls
+  and Y, and convert the centres to longitude/latitude. Headings are
+  outward normals clockwise from true north. The near-vertical sheets
+  have image displacement between years. Allow several metres of position
+  uncertainty. [OSM relation 1706337](https://www.openstreetmap.org/relation/1706337)
+  (© OpenStreetMap contributors, ODbL) provided an independent order
+  and span check. The reference photos are not redistributed.
+- The small local ground tile uses USDA FSA NAIP 11 May 2022, item
+  `ca_m_3411854_sw_11_060_20220511` from the existing LAX catalog.
+  Bilinearly sample its RGB at the 1536² pixel centres of the north-up
+  geographic bounds in `mountLee`, then encode WebP Q89. This fills the
+  gap outside the airport and downtown detail coverage via the same
+  cache, distance selection and GPU texture slots. The DEM is unchanged.
+- The [letter measurements, p. 2](https://www.cryan.com/pdf/Hollywoodsign.pdf#page=2)
+  inform the widths and strokes. The last two Os use the first O's width
+  to fit their visible outlines and separation. The
+  [front and side view](https://commons.wikimedia.org/wiki/File:Hollywood_sign_(8485145044).jpg)
+  informs the polygonal counters and relative bottom heights. The
+  [rear view](https://commons.wikimedia.org/wiki/File:Hollywood_Sign_from_behind.jpg)
+  shows horizontal rails, upright pairs, extra centre posts and ladders.
+  Clearances, 8 cm panel depth, truss sections, rakes and concrete pads
+  are visual estimates adapted to the game's 250 m DEM.
+
+| Panel | NAIP centre in window (px) | Normal (°) | Width (m) | Eastward gap before (m) |
+| --- | --- | ---: | ---: | ---: |
+| H | 120.5, 122.5 | 179.2 | 10.21 | — |
+| O | 142.75, 128.5 | 181.3 | 10.06 | 3.28 |
+| L | 163.25, 125.25 | 172.3 | 9.45 | 2.58 |
+| L | 180.25, 123 | 170.4 | 9.45 | 0.86 |
+| Y | 197.75, 120 | 169.3 | 10.67 | 0.59 |
+| W | 218.25, 112.25 | 171.3 | 12.12 | 1.03 |
+| O | 238.5, 110.25 | 175.3 | 10.06 | 1.15 |
+| O | 259.25, 107 | 174.4 | 10.06 | 2.42 |
+| D | 280.5, 114.5 | 181.3 | 10.06 | 2.79 |
+
+`cityLayout().sign` supplies one oriented contact box per letter and
+its rear frame, including the open areas, independent of render distance.
+The panels and main frames each use one continuous batch. A 64 × 1 pixel
+procedural texture adds ribs and seams to the panels. Alongside the office
+facade, this brings the city total to two procedural maps. The additional
+detail tile brings the LAX catalog to 20 without increasing the four-entry
+imagery cache. A third batch
+adds ladder rungs and lower ties inside 360 m and leaves beyond 400 m
+(THREE.LOD at unit zoom). Each pad extends 25 cm below its own ground
+sample. The sign is constructed at city load outside the dense tile cache.
+Use `game/tests/lax-hollywood-sign.test.mjs` for geometry and contact and
+`ops/check-lax-hollywood.mjs` for the game camera pass. The camera moves
+independently of the aircraft in the LAX takeoff world.
 
 ## API and collision contract
 

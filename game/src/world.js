@@ -1,3 +1,4 @@
+import {cockpitLighting} from './views/cockpit-lighting.js';
 import {createScrapeEffects} from './history/scrape-effects.js';
 import {GLOBAL_RADIUS} from './terrain/global-terrain.js';
 import {regionTerrain} from './terrain/region-terrain.js';
@@ -62,7 +63,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
   const cityController=new AbortController();
   const hasMappedCity=!!scenery.cityLoader;
   let cityActive=activate;
-  let cloudField=null;
+  let cloudField=null,cockpitLight=null;
   let updateCount=0,renderCount=0;
   let dirty = true, lastView = '',disposed=false,aircraft=null,aircraftReady=false,texturesReady=false,readyReported=false,lastAnimationTime=null,visualOffset=0,replayDetails=null,city=null,cityReady=!hasMappedCity,cityTerrain=null,regionalWater=null,exitSigns=[];
   const progress=createLoadingProgress(value=>{if(!disposed)onProgress(value);},{hasCity:hasMappedCity});progress.update('assets',0);
@@ -400,7 +401,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
           position:{x:focus.x-translation.x,y:focus.y,z:focus.z-translation.z},velocity:s.velocity});
       }
       if(!render){dirty=true;return;}
-      const key=[s.operationsSeed,cloudQuality.limit,night,history?.elapsed,replay?.elapsed,replay?.index,cinematic,cinematicTime,view.mode,view.revision,view.resetSerial,s.time,s.x,s.y,s.z,s.pitch,s.yaw,s.roll,atmosphere.visibility,atmosphere.rain,atmosphere.overcast,surface.wetness,motion.x,motion.y,motion.roll,motion.cameraY].join(',');
+      const key=[s.operationsSeed,cloudQuality.limit,night,atmosphere.twilight,history?.elapsed,replay?.elapsed,replay?.index,cinematic,cinematicTime,view.mode,view.revision,view.resetSerial,s.time,s.x,s.y,s.z,s.pitch,s.yaw,s.roll,atmosphere.visibility,atmosphere.rain,atmosphere.overcast,surface.wetness,motion.x,motion.y,motion.roll,motion.cameraY].join(',');
       if(!dirty&&key===lastView&&!cameraChanged){if(cityActive)cloudQuality.interrupt();return;}
       dirty=false;lastView=key;
       operations?.update(s,cityCamera,night);
@@ -432,6 +433,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
       }
       earthFrame(offset);
       environment.alignSun(offset);
+      cockpitLight=view.mode==='cockpit'?cockpitLighting(s,environment.sun,atmosphere,cloudField,scenery):null;
       // ResizeObserver can run after the final overview draw. Changing the
       // buffer clears it, so always pair that change with the next paint.
       if(bufferRevision!==frameRevision){
@@ -443,6 +445,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
     },
     viewStats(includeProjection=false) {const stats=cameraRig.stats();return{...stats,...(includeProjection?{orientation:camera.quaternion.toArray(),projection:camera.projectionMatrix.toArray()}:{}),distance:stats.mode.startsWith('cruise-')?stats.aircraftDistance:camera.position.distanceTo(new THREE.Vector3(...stats.target)),visualOffset};},
     aircraftStats() {return aircraft?{...aircraft.stats(),position:aircraft.group.position.toArray(),rotation:[aircraft.group.rotation.x,aircraft.group.rotation.y,aircraft.group.rotation.z],visible:aircraft.group.visible}:null;},
+    cockpitLight:()=>cockpitLight,
     frameRevision:()=>frameRevision,
     frameStats:()=>({airportId,updateCount,renderCount}),
     stats() { return { clouds:cloudField&&{...cloudField,detail:cloudQuality.detail,limit:cloudQuality.limit},crops:updateEvent?.cropStats?.(),operations:operations?.stats(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,rendererMemory:{...renderer.info.memory,programs:renderer.info.programs?.length||0},exitSigns,city:city?.stats()??null,replayDetails:replayDetails?.stats()??null,historyEffects:historyEffects?.stats()??null }; },

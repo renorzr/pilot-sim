@@ -1,5 +1,6 @@
 // Rebuild the compact deterministic runtime contact/instance list from OSM.
-import {readFile,writeFile}from'node:fs/promises';
+import {writeGenerated} from './lib/generated-file.mjs';
+import {readFile}from'node:fs/promises';
 import{createHash}from'node:crypto';
 import {laxSource} from '../game/src/airports/lax-config.js';
 import{LAX,seaAt}from'../game/src/airports/registry.js';
@@ -14,7 +15,7 @@ for(const f of data.features){if(!f.tags?.building||existing.has(f.id)||landmark
 }
 if(buildings.length<500&&!process.argv.includes('--allow-preview'))throw Error('City building selection is incomplete');
 const result={provisional:buildings.length<500,version:1,airportId:'lax',frame:{runway:'25R',heading:LAX.runway.heading,threshold:LAX.unproject(0,0)},sourceSha256:createHash('sha256').update(source).digest('hex'),notes:'OSM oriented envelope blocks; unknown heights are documented visual estimates. Same boxes feed visible instances, contact and obstacle prediction.',buildings,landmarks:data.landmarks};
-await writeFile(new URL('../game/src/airports/data/lax-city-physics.json',import.meta.url),JSON.stringify(result));console.log('LAX source-derived city blocks:',buildings.length,'landmarks:',2+data.landmarks.downtown.length);
+await writeGenerated(new URL('../game/src/airports/data/lax-city-physics.json',import.meta.url),JSON.stringify(result));console.log('LAX source-derived city blocks:',buildings.length,'landmarks:',2+data.landmarks.downtown.length);
 // Dense source assets are prepared offline; ordinary builds only verify them.
 const dense=JSON.parse(await readFile(new URL('../public/'+laxSource.buildingManifestPath,import.meta.url))),denseBytes=await readFile(new URL('../public/'+dense.path,import.meta.url));
 if(dense.buildings<250000||dense.tiles.reduce((n,t)=>n+t.count,0)!==dense.buildings||denseBytes.byteLength!==dense.bytes||createHash('sha256').update(denseBytes).digest('hex')!==dense.sha256)throw Error('Incomplete or corrupted continuous LAX city pack');

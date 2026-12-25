@@ -1,6 +1,7 @@
 // Deterministic registration of an image-generated recess into the original
 // cockpit background. SVG preserves the windshield alpha and lower bays;
 // adjacent original texture replaces the intentionally removed amber lamp.
+import {writeGenerated} from './lib/generated-file.mjs';
 import fs from 'node:fs/promises';
 const root=new URL('../',import.meta.url),base=await fs.readFile(new URL('public/assets/cockpit-frame.png',root)),patch=await fs.readFile(new URL('public/assets/cockpit-fcu-recess.png',root)),meta=JSON.parse(await fs.readFile(new URL('ops/assets/cockpit-fcu-recess.json',root),'utf8'));
 const {width,height,bounds:[left,top,right,bottom]}=meta;
@@ -26,5 +27,5 @@ const svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.or
 <svg x="${e.x}" y="${e.y}" width="${e.width}" height="${e.height}" viewBox="${e.sourceX} ${e.sourceY} ${e.width} ${e.height}" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#cockpit-source"/></svg>
 <svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${left} ${top} ${right-left} ${bottom-top}" preserveAspectRatio="none" overflow="hidden"><image width="${width}" height="${height}" xlink:href="data:image/png;base64,${patch.toString('base64')}"/></svg>
 </svg>\n`;
-await fs.writeFile(new URL('public/assets/cockpit-frame-fcu.svg',root),svg);
+await writeGenerated(new URL('public/assets/cockpit-frame-fcu.svg',root),svg);
 console.log('Cockpit frame: unchanged original alpha/geometry + authored inset', {x,y,width:w,height:h,bytes:Buffer.byteLength(svg)});

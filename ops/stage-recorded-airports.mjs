@@ -1,5 +1,6 @@
 // Preserve published digests. Never regenerate a recording from the current graph.
-import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {writeGenerated} from './lib/generated-file.mjs';
+import {readFile,mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 const root=new URL('../',import.meta.url);
@@ -11,7 +12,7 @@ export async function stageRecordedAirports({check=false}={}){
  async function emit(path,bytes){
   const url=new URL(path,root);
   if(check){if(!(await readFile(url)).equals(Buffer.from(bytes)))throw Error('Stale archive '+path);return;}
-  await mkdir(new URL('.',url),{recursive:true});await writeFile(url,bytes);
+  await mkdir(new URL('.',url),{recursive:true});await writeGenerated(url,bytes);
  }
  const ground=(await json(data+'ground.json')).airports,bridges=await json(data+'bridge-revisions.json'),districts=await json(data+'neighborhoods.json');
  const catalogue=[];

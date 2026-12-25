@@ -1,3 +1,5 @@
+import {standDirectory,layoutDirectories} from './lib/hongkong-outputs.mjs';
+import {mapSources} from '../game/scripts/map-sources.mjs';
 // The single inventory used by local entry points, selectors and release CI.
 // Bounded checks reject inventory drift before execution. Full checks also
 // refuse to pass until the inventory is reconciled.
@@ -547,10 +549,11 @@ export function tasksFor({checkDomains,files=testFiles.map(t=>t.file),build=fals
  const add=(id,kind,deps=[],extra={})=>tasks.push({id,kind,domain:kind==='tests'?'selected':kind==='sites'?'hosting':kind==='script'?checkDomain(id):'tooling',deps,inputs:sourceInputs,outputs:[],assertions:['docs/testing/coverage-map.json#'+id],...extra});
  add('assets','assets',[],{inputs:['ops/assets/store-lock.json','ops/asset-store.mjs','ops/lib/asset-validation-context.mjs','ops/lib/asset-cache.mjs','ops/lib/check-context.mjs','ops/lib/local-site.mjs']});
  const selectedGenerators=quick?[]:(build||release?generators:generators.slice(0,3));
- for(const script of selectedGenerators)add(script,'script',['assets',...(script==='ops/build-shot-anchors.mjs'?['ops/build-lax-city-layout.mjs']:script==='ops/build-hongkong-ground.mjs'?['ops/compile-hongkong-layouts.mjs']:[])],{script,outputs:generatorOutputs[script]});
+ for(const script of selectedGenerators)add(script,'script',['assets',...(['ops/build-shot-anchors.mjs','game/scripts/prepare-map-sources.mjs'].includes(script)?['ops/build-lax-city-layout.mjs']:script==='ops/build-hongkong-ground.mjs'?['ops/compile-hongkong-layouts.mjs']:[])],{script,inputs:generatorInputs[script],outputs:generatorOutputs[script]});
  const generated=selectedGenerators;
  const checks=quick||smoke?[]:[...new Set([...flightChecks,...(build||release?buildChecks:[])])].filter(id=>!checkDomains||checkDomains.includes(checkDomain(id)));
- for(const script of checks)add(script,'script',['assets',...generated],{script});
+ for(const script of checks)add(script,'script',['assets',...generated],{script,...(buildChecks.includes(script)?
+  {dataInputs:['ops/assets/store-lock.json','public/assets/cities/hongkong','game/package.json','ops/lib/local-site.mjs']}: {})});
  const preflight=quick?[]:['assets',...generated,...checks];
  add('tests','tests',smoke?[]:preflight,{files});
  if(build||release){
@@ -565,9 +568,23 @@ export function tasksFor({checkDomains,files=testFiles.map(t=>t.file),build=fals
  }
  return tasks;
 }
+// Data read through fs (including computed URLs). Module imports are walked
+// separately. The ground compiler owns the nested stands, the layout compiler
+// owns the rest of the Hong Kong tree. Recorded editions are checked inputs.
+export {standDirectory};
+export const generatorInputs={
+ 'ops/compile-hongkong-layouts.mjs':['ops/assets/airports/hkg','ops/assets/hongkong','game/src/replay/recorded-airports.json',
+  ...['ground','bridge-revisions','neighborhoods','region','2010-v1','2010-v2','modern-v1','modern-v2','modern-v3'].map(id=>'game/src/airports/data/hongkong-'+id+'.json')],
+ 'ops/build-hongkong-ground.mjs':['game/src/airports/data/hongkong.json'],
+ 'ops/build-nyc-region-metadata.mjs':['public/assets/cities/us1549/imagery-river-v1.json'],
+ 'ops/build-cockpit-fcu-frame.mjs':['public/assets/cockpit-frame.png','public/assets/cockpit-fcu-recess.png','ops/assets/cockpit-fcu-recess.json','game/src/views/fcu-layout.json'],
+ 'ops/build-lax-city-layout.mjs':['game/src/airports/data/lax-city.json','public/assets/cities/lax/buildings-v2.json','public/assets/cities/lax/buildings-v2.bin.gz'],
+ 'ops/build-shot-anchors.mjs':['game/src/airports/data/lax-city-physics.json'],
+ 'game/scripts/prepare-map-sources.mjs':[...mapSources.values()].map(name=>'game/src/airports/data/'+name),
+};
 export const generatorOutputs={
- 'ops/build-hongkong-ground.mjs':['game/src/airports/data/runway-ground.json'],
- 'ops/compile-hongkong-layouts.mjs':['game/src/airports/data/hongkong.json','game/src/replay/recorded-airports.json','public/assets/cities/hongkong','public/assets/hongkong-radio'],
+ 'ops/build-hongkong-ground.mjs':['game/src/airports/data/runway-ground.json',standDirectory],
+ 'ops/compile-hongkong-layouts.mjs':['game/src/airports/data/hongkong.json',...layoutDirectories],
  'ops/build-nyc-region-metadata.mjs':['public/assets/cities/new-york/imagery-v1.json'],
  'ops/build-cockpit-fcu-frame.mjs':['public/assets/cockpit-frame-fcu.svg'],
  'ops/build-lax-city-layout.mjs':['game/src/airports/data/lax-city-physics.json'],

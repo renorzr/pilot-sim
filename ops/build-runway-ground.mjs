@@ -1,5 +1,6 @@
+import {writeGenerated} from './lib/generated-file.mjs';
 import {createHash} from 'node:crypto';
-import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {readFile,mkdir} from 'node:fs/promises';
 import {AIRPORTS,airportOf,airportRunwayId,runwayOptions} from '../game/src/airports/registry.js';
 import {departureOf} from '../game/src/missions/ground.js';
 import {buildRunwayGround,standSeed} from './lib/runway-ground.mjs';
@@ -12,7 +13,7 @@ async function emit(url,bytes){
   if(!(await readFile(url)).equals(bytes))throw Error('Stale runway ground routes '+url.pathname);
  }else{
   await mkdir(new URL('.',url),{recursive:true});
-  await writeFile(url,bytes);
+  await writeGenerated(url,bytes);
  }
 }
 async function connectedStands(base,airport,player){

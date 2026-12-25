@@ -1,13 +1,17 @@
 import {createHash} from 'node:crypto';
-import {constants} from 'node:fs';
-import {cp,mkdir,readFile,readdir,rm,lstat,readlink,symlink,realpath} from 'node:fs/promises';
+import {constants,readlinkSync} from 'node:fs';
+import {cp,mkdir,readFile,readdir,rm,lstat,symlink,realpath} from 'node:fs/promises';
 import {dirname,join} from 'node:path';
 import {receipt,seal,workspaceCache,assetReceipt} from './asset-cache.mjs';
 export {receipt,seal};
 import {isDeepStrictEqual} from 'node:util';
 import {createRequire} from 'node:module';
-import {hashFile,preparePublic,readLock,objectKey,routeModule,selected,concurrent} from '../asset-store.mjs';
+import {readLock,objectKey,routeModule,selected,concurrent} from '../asset-store.mjs';
 import {sourceDependencies} from './select-tests.mjs';
+import {GeneratorCache} from './generator-cache.mjs';
+import {generatorInputs} from '../test-manifest.mjs';
+import {inventory,publicFiles,syncMedia} from './site-files.mjs';
+import {viteFingerprint} from './vite-inputs.mjs';
 import {timer} from './deploy-metrics.mjs';
 
 const namespace='_flight-assets';
@@ -24,26 +28,6 @@ function environment(root){
  return Object.fromEntries(Object.entries(process.env)
   .filter(([key])=>!key.startsWith('WORKBENCH_')&&!transient.includes(key))
   .map(([key,value])=>[key,localPaths.includes(key)?value.replaceAll(root,'<checkout>'):value]).sort());
-}
-
-async function inventory(root,metrics,omitPacks=false){
- const files=[];
- async function visit(prefix){
-  for(const file of (await readdir(join(root,prefix),{withFileTypes:true})).sort((a,b)=>a.name<b.name?-1:1)){
-   const path=prefix+file.name;
-   if(omitPacks&&path===namespace)continue;
-   if(file.isDirectory())await visit(path+'/');
-   else if(file.isFile()){
-    const full=join(root,path);
-    const bytes=(await lstat(full)).size;
-    files.push({path,bytes,sha256:await hashFile(full)});
-    metrics.hashBytes+=bytes;
-   }else throw Error('Unexpected site link or special file: '+path);
-  }
- }
- if(!(await lstat(root)).isDirectory())throw Error('Expected directory: '+root);
- await visit('');
- return files;
 }
 
 async function cached(path,key,inspect,action){
@@ -74,7 +58,11 @@ export class LocalSite {
   this.checked=join(this.cache,'checked.json');
  }
  async start(){
+  this.generators=new GeneratorCache(this.context);
   this.proof=await assetReceipt(this.context);
+  const digests=await receipt(join(this.cache,'digests.json'),'identities-v1');
+  if(Array.isArray(digests.value)&&digests.value.every(pair=>Array.isArray(pair)&&pair.length===2&&typeof pair[0]==='string'&&/^[a-f0-9]{64}$/.test(pair[1])))
+   this.context.priorDigests=new Map(digests.value);
   const {WORKBENCH_PREVIOUS_ARTIFACT_DIR:prior,WORKBENCH_PROJECT_ID:project,WORKBENCH_PREVIOUS_DEPLOYMENT_ID:id}=this.env;
   if(prior&&project&&id){
    try{
@@ -100,9 +88,10 @@ export class LocalSite {
  }
  async check(task,run){
   const {script}=task;
+  if(task.outputs.length&&generatorInputs[script])return this.generators.execute(task,run);
   if(task.outputs.length||(!cities.has(script)&&!roads.has(script)))return run();
   const finish=timer(script);
-  this.dataKey??=await this.context.fingerprint(['ops','public/assets','game/package.json'],environment(this.root),stable);
+  this.dataKey??=await this.context.fingerprint(task.dataInputs??['ops','public/assets','game/package.json'],environment(this.root),stable);
   let sourceKey=null;
   if(roads.has(script)){
    // The airport registry transitively imports Three. Refuse reuse for
@@ -119,7 +108,7 @@ export class LocalSite {
    const inputs=[...paths].filter(path=>!path.startsWith('public/'));
    sourceKey=await this.context.fingerprint([...inputs,'game/node_modules/three'],{},stable);
   }
-  const key=digest([task,this.dataKey,sourceKey]);
+  const key=digest([task,this.dataKey,sourceKey,await this.context.fingerprint([script],{},stable)]);
   const reused=this.previous?.checks?.[script]===key;
   const result=reused?{}:await run();
   this.checks[script]=key;
@@ -141,7 +130,8 @@ export class LocalSite {
     if(!info.isDirectory()&&!info.isFile())throw Error('Invalid frozen entry');
     return true;
    }});
-   const files=await inventory(this.client,metrics);
+   const files=inventory(this.context,this.client);
+   metrics.copiedBytes+=files.reduce((sum,f)=>sum+f.bytes,0);
    if(digest(files)===this.previous.outputHash)return files;
   }catch{ /* Discard incomplete copies and rebuild below. */ }
   await rm(this.client,{recursive:true,force:true});
@@ -149,39 +139,92 @@ export class LocalSite {
  }
  async build(task,vite,adapter){
   const {root,cache,context,dist,client}=this;
-  const fingerprint=(inputs,env)=>context.fingerprint(inputs,env,stable);
-  const publicDir=join(root,'game/.asset-public');
   const stage=name=>{
-   const start=timer(name),before=context.metrics.sourceBytes,metrics={hashBytes:0};
-   return {metrics,finish:cache=>start({cache,hashBytes:metrics.hashBytes+context.metrics.sourceBytes-before})};
+   const start=timer(name),before=context.metrics.sourceBytes,hits=context.metrics.sourceHits;
+   const metrics={copiedBytes:0,reused:0,removed:0};
+   return {metrics,finish:cache=>start({cache,...metrics,hashBytes:context.metrics.sourceBytes-before,digestHits:context.metrics.sourceHits-hits})};
   };
-  const prepare=stage('public');
-  const publicKey=await fingerprint(['public/assets','ops/asset-store.mjs','ops/assets/store-lock.json','ops/lib/local-site.mjs'],{namespace});
-  const media=await cached(join(cache,'public.json'),publicKey,()=>inventory(publicDir,prepare.metrics),()=>preparePublic({directory:root}));
-  prepare.finish(media.reason);
+  const prepare=stage('public'),publicDir=join(root,'game/.asset-public');
+  const media=await publicFiles(context,this.lock);
+  let staged=[];
+  try{staged=inventory(context,publicDir);}
+  catch{
+   await rm(publicDir,{recursive:true,force:true});
+   await mkdir(publicDir);
+  }
+  syncMedia(context,publicDir,media,staged,prepare.metrics);
+  prepare.finish(prepare.metrics.reused===media.length&&!prepare.metrics.removed?'hit':'synchronized');
 
-  const compile=stage('vite');
-  // Hash all installed dependencies (including nested dist/) and expanded Vite
-  // variables. Per-run QA paths and publication IDs are not compiler inputs.
-  const {loadEnv}=createRequire(new URL('../../game/package.json',import.meta.url))('vite');
-  const env=environment(root);
-  const gameInputs=(await readdir(join(root,'game'))).filter(x=>!['node_modules','dist','.asset-public','public','tests','worker','.openai'].includes(x)).map(x=>'game/'+x);
-  const viteKey=await fingerprint([...gameInputs,'ops','game/node_modules'],{
-   task,publicKey,env,vite:loadEnv('production',join(root,'game'),'VITE_')
-  });
-  this.viteKey=viteKey;
-  let restored=false;
-  const output=await cached(join(cache,'vite.json'),viteKey,()=>restored||inventory(client,compile.metrics,true),async()=>{
+  const compile=stage('vite'),proof=join(cache,'vite.json'),graph=join(cache,'vite-inputs.json');
+  const {value:old,reason}=await receipt(proof,'vite-v2');
+  const split=task.splitPublic;
+  const keyFor=async paths=>{
+   if(split)return viteFingerprint(context,task,media,paths);
+   // Callers without a graph producer can only reuse the complete combined tree.
+   const {loadEnv}=createRequire(new URL('../../game/package.json',import.meta.url))('vite');
+   const gameInputs=(await readdir(join(root,'game'))).filter(x=>!['dist','.asset-public','public','tests','worker','.openai'].includes(x)).map(x=>'game/'+x);
+   return context.fingerprint([...gameInputs,'ops'],{task,media,env:environment(root),vite:loadEnv('production',join(root,'game'),'VITE_')},stable);
+  };
+  const keyTimer=timer('vite-fingerprint');
+  this.paths=old?.paths??this.previous?.paths;
+  this.viteKey=await keyFor(this.paths);
+  keyTimer({dependencies:this.paths?.length??0});
+  let result=old?'inputs changed':reason,files,existing=[];
+  if(this.viteKey&&old?.key===this.viteKey){
+   try{
+    const current=inventory(context,client,true);
+    const names=new Set(old.media);
+    const compiled=current.filter(f=>!names.has(f.path));
+    if(isDeepStrictEqual(compiled,old.compiled)){
+     files=compiled;
+     existing=current.filter(f=>names.has(f.path));
+     result='hit';
+    }else result='output mismatch';
+   }catch{result='output missing or invalid';}
+  }
+  if(!files){
+   await rm(proof,{force:true});
    await rm(client,{recursive:true,force:true});
-   restored=await this.restoreClient(compile.metrics);
-   if(!restored)await vite();
-  });
-  this.outputs=output.value;
-  compile.finish(restored?'previous artifact':output.reason);
+   const restored=this.viteKey&&await this.restoreClient(compile.metrics);
+   if(restored){
+    const names=new Set(this.previous.media);
+    files=restored.filter(f=>!names.has(f.path));
+    existing=restored.filter(f=>names.has(f.path));
+    result='previous artifact';
+   }else{
+    await rm(graph,{force:true});
+    await vite();
+    files=inventory(context,client,true);
+    if(split){
+     this.paths=await readFile(graph,'utf8').then(JSON.parse).catch(()=>null);
+     const key=await keyFor(this.paths);
+     if(this.viteKey&&isDeepStrictEqual(this.paths,old?.paths)&&key!==this.viteKey)
+      throw Error('Vite inputs changed during compilation');
+     this.viteKey=key;
+     if(!this.viteKey)result='unresolved dependencies';
+    }
+   }
+  }
+  compile.finish(result);
+  const sync=stage('client-media');
+  this.media=split?media.map(f=>f.path):[];
+  if(split){
+   const names=new Set(this.media);
+   for(const file of files)if(names.has(file.path))throw Error('Public asset collides with Vite output: '+file.path);
+   syncMedia(context,client,media,existing,sync.metrics);
+  }
+  this.outputs=split?[...files,...media].sort((a,b)=>a.path<b.path?-1:1):files;
+  if(this.viteKey){
+   const save=()=>seal(proof,'vite-v2',{key:this.viteKey,paths:this.paths,compiled:files,media:this.media});
+   if(split)this.saveCompiler=save;
+   else await save();
+  }
+  sync.finish(sync.metrics.copiedBytes||sync.metrics.removed?'synchronized':'hit');
+
   const adapt=stage('adapter');
-  const adapterInputs=['game/worker/index.js','game/.openai/hosting.json'];
-  const adapterKey=await fingerprint([...adapterInputs,'game/scripts/prepare-sites-build.mjs'],{index:this.outputs.find(f=>f.path==='index.html'),dist});
-  const inspect=async()=>[...await inventory(join(dist,'server'),adapt.metrics),...await inventory(join(dist,'.openai'),adapt.metrics)];
+  const adapterInputs=['game/worker/index.js','game/.openai/hosting.json','game/scripts/prepare-sites-build.mjs'];
+  const adapterKey=await context.fingerprint(adapterInputs,{index:files.find(f=>f.path==='index.html'),dist},stable);
+  const inspect=async()=>['server','.openai'].flatMap(folder=>inventory(context,join(dist,folder)).map(f=>({...f,path:folder+'/'+f.path})));
   const adapted=await cached(join(cache,'adapter.json'),adapterKey,inspect,async()=>{
    for(const folder of ['server','.openai'])await rm(join(dist,folder),{force:true,recursive:true});
    await adapter();
@@ -200,7 +243,7 @@ export class LocalSite {
    for(const entry of await readdir(dir,{withFileTypes:true})){
     const path=join(dir,entry.name);
     if(entry.isDirectory()){if(!await matches(path))return false;}
-    else if(!entry.isSymbolicLink()||await readlink(path)!==expected.get(path))return false;
+    else if(!entry.isSymbolicLink()||readlinkSync(path)!==expected.get(path))return false;
     else expected.delete(path);
    }
    return true;
@@ -215,12 +258,15 @@ export class LocalSite {
   finish({cache:hit?'hit':'missing or changed',files:this.records.length});
  }
  async finish(){
-  const files=[...this.outputs,...this.records.map(({source,...record})=>record)];
+  await this.saveCompiler?.();
+  const files=[...this.outputs,...this.records.map(({source,...record})=>({...record,identity:this.identities?.get(source)}))];
   const {WORKBENCH_ARTIFACT_DIR:artifact,WORKBENCH_PROJECT_ID:project,WORKBENCH_DEPLOYMENT_ID:id}=this.env;
   if(!artifact||(project&&id)){
    await seal(join(artifact||this.cache,'local-build.json'),artifact?digest([project,id]):'local',
-    {checks:this.checks,viteKey:this.viteKey,outputHash:digest(this.outputs)});
+    {checks:this.checks,viteKey:this.viteKey,outputHash:digest(this.outputs),paths:this.paths,media:this.media});
   }
   await seal(this.checked,'checked-site',files);
+  const digests=[...this.context.sourceDigests].filter(([key])=>!key.startsWith(join(this.root,'game/node_modules')+'/'));
+  await seal(join(this.cache,'digests.json'),'identities-v1',digests);
  }
 }

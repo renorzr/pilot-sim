@@ -34,7 +34,7 @@ export function changedPaths(root,base){
 }
 // With no package allowlist, reject bare imports other than Node builtins.
 // The deployment cache must never guess the inputs of a third-party module.
-export function sourceDependencies(root,packages=new Set()){
+export function sourceDependencies(root,packages=new Set(),{modulesOnly=false}={}){
   const graph=new Map();
   async function directDependencies(file){
    if(graph.has(file))return graph.get(file);
@@ -59,7 +59,7 @@ export function sourceDependencies(root,packages=new Set()){
     if(node.type==='CallExpression'&&(node.callee.type==='Import'||node.callee.type==='Identifier'&&node.callee.name==='require'))add(node.arguments[0]);
     // Literal source/data URLs also cover source-text assertions (for example
     // JSX panels), which are not JavaScript import statements.
-    if(node.type==='NewExpression'&&node.callee.name==='URL'&&node.arguments[1]?.type==='MemberExpression'&&node.arguments[1].object.type==='MetaProperty'){
+    if(!modulesOnly&&node.type==='NewExpression'&&node.callee.name==='URL'&&node.arguments[1]?.type==='MemberExpression'&&node.arguments[1].object.type==='MetaProperty'){
      const first=node.arguments[0];
      if(literal(first)!==null)add(first,{url:true});
      else {

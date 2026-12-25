@@ -1,8 +1,8 @@
 // Run through WORKBENCH_DEPLOY_SCRIPTS_DIR. Publish uses the frozen artifact
 // and the Workbench-mapped destination, independently of the source worktree.
-import { createReadStream, constants, readFileSync } from 'node:fs';
+import { constants, readFileSync, openSync, closeSync, readSync, writeSync, statSync, lstatSync, realpathSync, mkdirSync, copyFileSync, renameSync } from 'node:fs';
 import {
-  mkdir, readFile, writeFile, copyFile, rename, readdir, realpath, stat, lstat, rm,
+  readFile, writeFile, readdir, realpath, stat, lstat, rm,
 } from 'node:fs/promises';
 import { createHash, randomUUID } from 'node:crypto';
 import { resolve, join, dirname } from 'node:path';
@@ -13,6 +13,7 @@ if (!artifact || !marker) throw Error('Workbench deployment environment is missi
 
 const site = join(artifact, 'site');
 const inventoryPath = join(artifact, 'files.json');
+const identitiesPath = join(artifact, 'frozen-identities.json');
 const markerName = '.workbench-deployment.json';
 const [phase, argument] = process.argv.slice(2);
 const requiredFiles = [
@@ -36,7 +37,7 @@ async function listFiles(root, links = false) {
       const path = join(prefix, entry.name);
       if (entry.isSymbolicLink() && (!links || !path.startsWith('_flight-assets/packs/')))
         throw Error('Unexpected static link: ' + path);
-      const kind = entry.isSymbolicLink() ? await stat(join(root, path)) : entry;
+      const kind = entry.isSymbolicLink() ? statSync(join(root, path)) : entry;
       if (entry.isSymbolicLink() && !kind.isFile()) throw Error('Invalid pack link: ' + path);
       if (kind.isDirectory()) await visit(path);
       else if (kind.isFile()) paths.push(path);
@@ -48,7 +49,7 @@ async function listFiles(root, links = false) {
   return paths.sort();
 }
 
-const metrics = { hashBytes: 0, clonedBytes: 0, copiedBytes: 0 };
+const metrics = { hashBytes: 0, digestHits: 0, reusedBytes: 0, clonedBytes: 0, copiedBytes: 0 };
 const started = performance.now();
 function counters() {
   try {
@@ -57,52 +58,107 @@ function counters() {
 }
 const [readStart, writeStart] = counters();
 
-let largeRead = Promise.resolve();
-async function describeFile(file, path) {
-  if ((await stat(file)).size < 8 * 1024 * 1024) return hashFile(file, path);
-  const work = largeRead.then(() => hashFile(file, path));
-  largeRead = work.catch(() => {});
-  return work;
+// Standalone frozen recipe. Each destination owns its inode. Read the bytes
+// written back independently, even when the kernel supplied a CoW clone.
+const buffer = Buffer.allocUnsafe(256 * 1024);
+const directories = new Set();
+const proven = new Map();
+const noClone = new Set();
+const identity = s => [s.dev, s.ino, s.size, s.mtimeNs, s.ctimeNs].join(':');
+
+function ensureDirectory(dir) {
+  if (directories.has(dir)) return;
+  mkdirSync(dir, {recursive: true});
+  if (realpathSync.native(dir) !== dir) throw Error('Unexpected deployment directory link: ' + dir);
+  directories.add(dir);
 }
 
-async function hashFile(file, path) {
+function stream(file, path, destination) {
+  const fd = openSync(file, 'r');
   const hash = createHash('sha256');
-  let bytes = 0;
-  for await (const chunk of createReadStream(file)) {
-    hash.update(chunk);
-    bytes += chunk.length;
+  let out, bytes = 0;
+  try {
+    if (destination) out = openSync(destination, 'wx');
+    for (let n; (n = readSync(fd, buffer));) {
+      hash.update(buffer.subarray(0, n));
+      bytes += n;
+      if (destination) {
+        let offset = 0;
+        while (offset < n) {
+          const count = writeSync(out, buffer, offset, n - offset);
+          if (!count) throw Error('Short write: ' + path);
+          offset += count;
+        }
+      }
+    }
+  } finally {
+    closeSync(fd);
+    if (out !== undefined) closeSync(out);
   }
   metrics.hashBytes += bytes;
-  return { path, bytes, sha256: hash.digest('hex') };
+  return {path, bytes, sha256: hash.digest('hex')};
+}
+
+function clone(source, target, info) {
+  if (noClone.has(info.dev)) return false;
+  try {
+    copyFileSync(source, target, constants.COPYFILE_FICLONE_FORCE | constants.COPYFILE_EXCL);
+    metrics.clonedBytes += Number(info.size);
+    return true;
+  } catch (error) {
+    if (!['ENOTSUP', 'EOPNOTSUPP', 'ENOSYS', 'EXDEV', 'EINVAL', 'ENOTTY'].includes(error.code)) throw error;
+    noClone.add(info.dev);
+    metrics.cloneFallback = error.code;
+    return false;
+  }
+}
+
+// An interrupted attempt may already have independent files inside this
+// release. Never adopt a link, a shared inode, or an unchecked source.
+function reusable(source, target, path, expected) {
+  if (!expected) return false;
+  const file = lstatSync(target, {throwIfNoEntry:false});
+  if (!file?.isFile() || file.nlink !== 1 || file.size !== expected.bytes) return false;
+  const current = statSync(source, {bigint:true});
+  if (!current.isFile() || BigInt(file.ino) === current.ino && BigInt(file.dev) === current.dev) return false;
+  if (identity(current) !== expected.identity) compare(stream(source, path), expected);
+  const result = stream(target, path);
+  if (result.sha256 !== expected.sha256 || result.bytes !== expected.bytes) return false;
+  metrics.reusedBytes += file.size;
+  return result;
+}
+
+function materialize(source, target, path, expected) {
+  const before = statSync(source, {bigint:true});
+  if (!before.isFile() || expected && expected.bytes !== Number(before.size)) throw Error('Size mismatch: ' + path);
+  const key = identity(before);
+  let sourceRecord = expected?.identity === key ? expected : proven.get(key);
+  if (!clone(source, target, before)) {
+    if (sourceRecord) {
+      metrics.digestHits++;
+      copyFileSync(source, target, constants.COPYFILE_EXCL);
+    } else {
+      sourceRecord = stream(source, path, target);
+    }
+    metrics.copiedBytes += Number(before.size);
+  }
+  if (identity(statSync(source, {bigint:true})) !== key) throw Error('Changed during copy: ' + path);
+  const result = stream(target, path);
+  if (sourceRecord) compare(result, sourceRecord);
+  if (expected) compare(result, expected);
+  if (!sourceRecord) proven.set(key, result);
+  return result;
 }
 
 async function replaceFile(target, write) {
   const next = target + '.' + randomUUID() + '.next';
   try {
     await write(next);
-    await rename(next, target);
+    renameSync(next, target);
   } catch (error) {
     await rm(next, { force: true }).catch(() => {});
     throw error;
   }
-}
-
-let tryClone = true;
-async function copy(source, target, expected) {
-  const size = (await stat(source)).size;
-  if (expected && expected.bytes !== size) throw Error('Size mismatch: ' + expected.path);
-  if (tryClone) {
-    try {
-      await copyFile(source, target, constants.COPYFILE_FICLONE_FORCE);
-      metrics.clonedBytes += size;
-      return;
-    } catch (error) {
-      if (!['ENOTSUP', 'EOPNOTSUPP', 'ENOSYS', 'EXDEV', 'EINVAL', 'ENOTTY'].includes(error.code)) throw error;
-      tryClone = false;
-    }
-  }
-  await copyFile(source, target);
-  metrics.copiedBytes += size;
 }
 
 function compare(actual, expected) {
@@ -191,18 +247,32 @@ if (phase === 'collect') {
   }
   if (paths.some(path => path === markerName || path.startsWith(markerName + '/') || path.includes('\\'))) throw Error('Build contains the reserved deployment marker');
 
-  // A retried collection replaces only its own generated site and inventory.
-  await rm(site, { recursive: true, force: true });
+  // Reuse only this artifact's partial site, and only when its entire tree
+  // consists of expected regular files. Clear unknown entries before copying.
+  let retry = false;
+  try {
+    retry = expected && (await lstat(site)).isDirectory() &&
+      (await listFiles(site)).every(path => available.has(path));
+  } catch { /* Start clean below. */ }
+  if (!retry) await rm(site, { recursive: true, force: true });
   const inventory = new Array(paths.length);
+  const identities = new Array(paths.length);
   const progress = fileProgress(paths.length, '收集文件');
   await progress.run(paths, async (path, index) => {
     const frozen = join(site, path);
-    await mkdir(dirname(frozen), { recursive: true });
-    await copy(join(source, path), frozen, expected?.get(path));
-    inventory[index] = await describeFile(frozen, path);
-    if (expected) compare(inventory[index], expected.get(path));
+    ensureDirectory(dirname(frozen));
+    const input = join(source, path), record = expected?.get(path);
+    inventory[index] = retry && reusable(input, frozen, path, record);
+    if (!inventory[index]) {
+      if (retry) await rm(frozen, {force:true, recursive:true});
+      inventory[index] = materialize(input, frozen, path, record);
+    }
+    identities[index] = identity(statSync(frozen, {bigint:true}));
   });
   await checkLocalPacks(inventory);
+  // Optional hints, never the authority. Old artifacts and changed inodes
+  // use the streaming fallback. files.json remains the final commit point.
+  await replaceFile(identitiesPath, next => writeFile(next, JSON.stringify(identities)));
   await replaceFile(inventoryPath, next => writeFile(next, JSON.stringify(inventory)));
   progress.finish();
   console.log('Collected static build:', inventory.length, 'files');
@@ -212,14 +282,19 @@ if (phase === 'collect') {
   const paths = new Set();
   const expected = new Map();
   if (!(await lstat(site)).isDirectory() || !Array.isArray(inventory)) throw Error('Invalid frozen site');
-  for (const item of inventory) {
+  let identities;
+  try {
+    if ((await lstat(identitiesPath)).isFile() && (await stat(identitiesPath)).size < 8 * 1024 * 1024)
+      identities = JSON.parse(await readFile(identitiesPath, 'utf8'));
+  } catch { /* The independently verified destination must match files.json. */ }
+  for (const [index,item] of inventory.entries()) {
     const { path, bytes, sha256 } = item;
     if (!Number.isSafeInteger(bytes) || bytes < 0 || !/^[0-9a-f]{64}$/.test(sha256)) throw Error('Invalid inventory record');
     if (typeof path !== 'string' || path === markerName || path.startsWith(markerName + '/') || path.includes('\\') ||
         path.split('/').some(part => !part || part === '.' || part === '..') || paths.has(path))
       throw Error('Invalid path in static inventory: ' + path);
     paths.add(path);
-    expected.set(path, item);
+    expected.set(path, {...item, identity: Array.isArray(identities) ? identities[index] : undefined});
   }
   const frozen = await listFiles(site);
   if (frozen.length !== paths.size || frozen.some(path => !paths.has(path)) || requiredFiles.some(path => !paths.has(path)))
@@ -234,14 +309,17 @@ if (phase === 'collect') {
   const progress = fileProgress(total, '发布文件');
   async function publish(path) {
     const destination = join(target, path);
-    await mkdir(dirname(destination), { recursive: true });
+    ensureDirectory(dirname(destination));
+    const record = expected.get(path);
+    const input = path === markerName ? marker : join(site, path);
+    if (path !== markerName && !path.endsWith('.html') && reusable(input, destination, path, record)) return;
     await replaceFile(destination, async next => {
-      const record = expected.get(path);
-      await copy(path === markerName ? marker : join(site, path), next, record);
-      compare(await describeFile(next, path), record);
+      materialize(input, next, path, record);
     });
   }
-  await progress.run([...paths], publish);
+  const entries = [...paths].filter(path => path.endsWith('.html'));
+  await progress.run([...paths].filter(path => !path.endsWith('.html')), publish);
+  await progress.run(entries, publish);
   await progress.run(['index.html'], publish);
   await progress.run([markerName], publish);
   progress.finish();

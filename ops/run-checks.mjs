@@ -21,6 +21,24 @@ const project=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 // invalidate rather than silently reusing a check with a changed tool context.
 const resultEnvironment=()=>Object.fromEntries(Object.entries(process.env).filter(([key])=>!['PILOT_TEST_TIMINGS','PILOT_FIXTURE_TIMINGS','PILOT_QA_RUN_DIR'].includes(key)));
 
+// Local Sites has a fresh context and a single topological pass. Each
+// generator has its own input/output proof, so take the complete snapshot
+// once after generation and guard it through the worker and HTTP checks.
+async function executeLocalSite(tasks,targets,context,perform){
+ const inputs=[...sourceInputs,'game/index.html','game/aircraft-review.html'];
+ let snapshot;
+ for(const task of topologicalTasks(tasks,targets)){
+  if(!snapshot&&task.kind!=='assets'&&!task.outputs.length){
+   const finish=timer('source-fingerprint'),{sourceBytes,sourceHits}=context.metrics;
+   snapshot=await context.fingerprint(inputs);
+   finish({hashBytes:context.metrics.sourceBytes-sourceBytes,digestHits:context.metrics.sourceHits-sourceHits});
+  }
+  context.metrics.executions[task.id]=1;
+  await perform(task);
+ }
+ if(!snapshot||snapshot!==await context.fingerprint(inputs))throw Error('Source inputs changed during checks; rerun against stable inputs');
+}
+
 export async function executeTasks(tasks,targets,context,perform,{env=resultEnvironment()}={}){
  const plan=topologicalTasks(tasks,targets),results=new Map();
  if(plan.some(t=>t.kind==='assets')&&context.results.has('assets'))await verifyLocal({directory:context.root,context:context.assets});
@@ -111,7 +129,7 @@ export async function runChecks({mode='full',base,domain,pagesBase=process.env.P
  const site=local?new LocalSite(context):null;
  // The local builder inventories every non-pack output and checks the exact
  // pack links separately. Avoid hashing the entire mirror as generic sources.
- if(site)tasks.find(t=>t.id==='build-oss').outputs=[];
+ if(site)Object.assign(tasks.find(t=>t.id==='build-oss'),{outputs:[],splitPublic:true});
  const rootReport=run.directory;
  const report={version:1,mode,node:process.version,requestedConcurrency,concurrency,selection,stages,assetMetrics:context.assets.metrics,taskMetrics:context.metrics};
  async function command(id,args,{cwd=project,env={}}={}){
@@ -129,9 +147,11 @@ export async function runChecks({mode='full',base,domain,pagesBase=process.env.P
  }
  const node=(id,args,options)=>command(id,[process.execPath,...args],options);
  async function verifyAssets(id){
-  const finish=timer(id),before=context.assets.metrics.bytes;
-  await verifyLocal({context:context.assets});
-  return finish({hashBytes:context.assets.metrics.bytes-before});
+  const finish=timer(id),before=context.assets.metrics.bytes,hits=context.assets.metrics.hits;
+  const identities=site&&id==='asset-identity-exit'?new Map():undefined;
+  await verifyLocal({context:context.assets,identities});
+  if(identities)site.identities=identities;
+  return finish({hashBytes:context.assets.metrics.bytes-before,digestHits:context.assets.metrics.hits-hits});
  }
  async function perform(task){
   const start=performance.now();let details={};
@@ -151,7 +171,12 @@ export async function runChecks({mode='full',base,domain,pagesBase=process.env.P
     verify({hashBytes:context.assets.metrics.bytes-bytes});
    }else if(task.kind==='verify')details=await verifyAssets(task.id);
    else if(task.kind==='script'){
-    const runScript=()=>node(task.id,[task.script]);
+    const runScript=async()=>{
+     const finish=timer('run:'+task.script);
+     const result=await node(task.id,[task.script]);
+     finish({status:0});
+     return result;
+    };
     details=site?await site.check(task,runScript):await runScript();
    }
    else if(task.kind==='tests'){
@@ -170,7 +195,7 @@ export async function runChecks({mode='full',base,domain,pagesBase=process.env.P
    }else if(task.kind==='build'){
     // A non-hidden manifest survives GitHub artifact transfer, outside published assets/.
     const manifest=task.id==='build-oss'?['--manifest','vite-manifest.json']:[];
-    const vite=()=>node(task.id,['node_modules/vite/bin/vite.js','build',...manifest,'--base',task.base,'--outDir',relative(resolve(project,'game'),resolve(project,task.output,'client'))],{cwd:resolve(project,'game'),env:{PILOT_PUBLIC_PREPARED:site?'1':'0'}});
+    const vite=()=>node(task.id,['node_modules/vite/bin/vite.js','build',...manifest,'--base',task.base,'--outDir',relative(resolve(project,'game'),resolve(project,task.output,'client'))],{cwd:resolve(project,'game'),env:{PILOT_PUBLIC_PREPARED:site?'1':'0',PILOT_SPLIT_PUBLIC:site?'1':'0'}});
     const adapter=()=>node(task.id+'-adapter',['game/scripts/prepare-sites-build.mjs','--dist',task.output]);
     if(site)await site.build(task,vite,adapter);
     else{details=await vite();await adapter();}
@@ -188,7 +213,8 @@ export async function runChecks({mode='full',base,domain,pagesBase=process.env.P
   }catch(error){stages.push({id:task.id,seconds:(performance.now()-start)/1000,status:'failed',error:error.message});throw error;}
  }
  try{
-  await executeTasks(tasks,targets,context,perform);
+  if(site)await executeLocalSite(tasks,targets,context,perform);
+  else await executeTasks(tasks,targets,context,perform);
   // Recheck logical paths and current identities after all potentially mutating
   // children. A source/cache edit during a run cannot be hidden by task memoization.
   if(wantsAssets)stages.push({id:'asset-identity-exit',status:'passed',...await verifyAssets('asset-identity-exit')});

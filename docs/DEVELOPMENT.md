@@ -227,33 +227,51 @@ different checkout path or removal of ignored outputs can reduce reuse.
   checked. Invalid objects must be repaired from verified bytes. Detached edits
   remain protected. Receipt checksums detect corruption within a trusted local
   workspace. They do not authenticate data supplied by another machine.
-* The public stage excludes pinned packs. Vite sees small public assets and
-  compiles the versioned routes. Build keys cover source and generated data,
-  untracked inputs, HTML entries, installed dependency contents, Node, options
-  and environment, including expanded Vite values. Only digests are saved.
-  The Sites adapter checks its own inputs and outputs. Missing receipts or
-  mismatched output inventories force the affected stage to run again.
-* A Workbench local build saves a checksummed `local-build.json` outside
-  the published site. Only the previous deployment of the same project can
-  supply it. On a matching Vite key the builder copies the frozen non-pack
-  files into an independent client tree and verifies the complete inventory
-  before use. Missing, unreadable or corrupt copies trigger compilation.
-  Six city data checks key on the scripts, assets, package metadata, runtime
-  and environment after generation. Woodland and both traffic checks also
-  include transitive source imports and the installed Three package. Unresolved
-  imports force execution. Keep the allowlist in sync with script dependencies.
-  Only a successful site run records results. Other scripts and CI still run.
-* The temporary client tree links each pack file under
-  `/_flight-assets/packs/`. Generators, asset verification, worker tests and
-  loopback checks still run on hits. Checks include HTML, JS imports, CSS URLs,
-  compiled pack versions and HTTP HEAD with expected length for every pack file.
-* Collection compares every frozen file against the checked build and locked
-  hashes before committing `files.json`. Publication rechecks the isolated
-  copies, writes the entry last among site files and installs the current
-  deployment marker last. Both stages use independent regular files, preferring
-  copy-on-write and falling back to ordinary copies. Progress is reported per
-  100 files. A retained artifact needs only its own frozen recipe, inventory,
-  site and a deployment marker for the new publication.
+* A fresh local Sites graph has one topological pass. Only that graph may
+  restore file digests and seven generator receipts. A match requires the
+  script, transitive imports, declared data and upstream outputs, runtime,
+  options, tool inputs and a complete output fingerprint. Changed file
+  identities are rehashed with a bounded buffer. Unresolved imports force
+  execution. An interrupted generator cannot issue a new receipt. The
+  Hong Kong ground task owns the active stands directory. The layout task
+  owns the remaining generated Hong Kong files and checks the committed
+  recording catalogue. Obsolete generated files are moved outside the site.
+  Writers preserve identical files and replace changed links without writing
+  through them into immutable objects.
+* The public stage enumerates non-pack media and synchronizes additions,
+  changes and deletions. Only the local recipe disables Vite's bulk public
+  copy. Vite still resolves public URLs. The compiler receipt covers both
+  HTML entries, source and generated modules, the configuration and its
+  dependencies, Rollup's watched files, installed compiler packages, lock,
+  Node, options, expanded Vite values and referenced media. An unknown graph
+  prevents reuse. Public files and compiled outputs are checked separately
+  against their current inventories. The adapter checks the client entry,
+  worker, hosting configuration and adapter script, then verifies both
+  output directories. Other builds continue to use Vite's public copy.
+* A successful local build saves a checksummed `local-build.json` outside
+  the site. Workbench can provide the previous artifact for the same project
+  and deployment ID. A matching client tree is restored by independent copy
+  and verified against its complete non-pack inventory before media sync.
+  Six city and three vegetation/traffic checks use the pack lock, generated
+  Hong Kong data, checks, runtime and environment. Traffic and woodland
+  checks also fingerprint transitive modules and Three. Unresolved imports
+  force execution. The remaining prerequisite checks always run.
+* The temporary client tree links every versioned pack file. All locked
+  paths are checked after preparation, before compilation and at exit.
+  Sites worker tests and loopback checks always run, covering HTML, JS
+  imports, CSS URLs, compiled pack versions and HTTP HEAD lengths for
+  every locked path.
+* Collection verifies each independent frozen file against the checked
+  inventory and pack lock before committing `files.json`. The standalone
+  recipe prefers reflinks. On a filesystem without reflinks it can use
+  kernel copies for identity hits and otherwise hashes while copying.
+  It streams each destination back through SHA-256 in either case. Within
+  a retry, matching independent files can be kept after verification.
+  Frozen file identities are optional hints. Missing or invalid hints never
+  bypass destination verification. Never hard-link releases. Publish
+  dependencies first, then HTML, the main entry and the deployment marker.
+  A retained artifact can be reissued with its own frozen recipe, inventory,
+  site and a new marker while the checkout is unavailable.
 
 `PILOT_STAGE` lines report elapsed seconds and Linux logical read/write bytes
 (`/proc/self/io`, including waited-for children, null if unavailable), with
@@ -271,7 +289,132 @@ Do not invoke legacy publication helpers from the primary checkout for that site
 Source assets under `public/assets/aircraft/` remain versioned; generated application
 and review bundles are ignored. Worktree cleanup cannot remove the live release.
 
-### Local deployment benchmark
+### Local deployment benchmark against ec5b833a
+
+One serial run per row on the same ext4 volume, Node 22.24.0, npm 10.9.9,
+3 CPUs and a 7 GiB container limit. A is `ec5b833a`. B is the incremental
+builder. Each series starts cold with the same 22,790 pre-seeded objects,
+24,717 locked paths and npm download cache. It keeps the OS page cache,
+clears project receipts, generated Hong Kong directories, staging, installed
+dependencies and build output, then runs these scenarios in order.
+
+1. **0** starts from the clean inputs.
+2. **1** changes nothing.
+3. **2** appends `console.log('incremental-bench');` to `game/src/main.jsx`.
+4. **3** keeps that line and adds a 97-byte untracked circle SVG at
+   `public/assets/incremental-bench.svg`.
+
+Each measurement includes the QA wrapper, locked install, one Sites graph,
+collection and publication through the frozen script into a new isolated
+directory. The preceding same-project artifact was available to subsequent
+runs. Both series used the same workspace GNU time executable because the
+container lacked `/usr/bin/time`. The parent sampled summed process-tree RSS
+every 100 ms. Shared pages can appear in more than one process. Logical
+read/write GB use the outer Linux I/O counters, including waited-for children.
+Queueing, pre-seeding, fixture preparation, comparisons, external verification
+and Backend service switching are outside the timer. All measured commands
+exited 0. No measured build fetched objects.
+
+The [stage log](testing/local-build-metrics.csv) retains seconds, bytes,
+cache decisions, fallback and exit data. Empty fields mean unavailable or
+inapplicable. The baseline check report supplies elapsed times where no
+per-script I/O counters existed. Do not add nested rows. For example,
+`run:` is the child of its generator or check, `collect` is inside `freeze`,
+and `vite-fingerprint` is inside `vite`.
+
+| Scenario | A total s | B total s | Saved s | Target s | Above upper bound s | Read GB A → B | Write GB A → B | RSS MiB A → B |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Cold | 242.35 | 226.69 | 15.65 | — | — | 15.84 → 15.65 | 5.53 → 5.48 | 3662 → 3561 |
+| Unchanged | 167.74 | 135.19 | 32.55 | 30–60 | 75.19 | 12.14 → 11.18 | 5.19 → 5.11 | 1311 → 884 |
+| Code | 202.82 | 159.18 | 43.64 | 60–90 | 69.18 | 12.47 → 11.52 | 5.43 → 5.35 | 3512 → 3667 |
+| Media | 235.59 | 126.53 | 109.06 | 90–120 | 6.53 | 13.67 → 11.02 | 5.52 → 5.11 | 3549 → 889 |
+
+Stage times in seconds. Checks covers the 17 always-run prerequisite
+scripts. Data covers the nine conditionally reusable checks. Orchestration
+includes snapshots and runner overhead. Freeze includes collection. The
+raw stage log gives the individual check times.
+
+| Run | Install | Prepare | Verify | Generate | Checks | Data | Orchestration | Pre-build verify | Exit verify | Sites total | Freeze | Publish |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| A0 | 5.43 | 20.49 | 3.27 | 12.20 | 26.96 | 34.07 | 8.21 | 3.26 | 3.22 | 168.54 | 40.41 | 27.76 |
+| B0 | 4.90 | 31.67 | 2.37 | 14.58 | 27.23 | 31.48 | 1.62 | 2.14 | 2.23 | 152.45 | 46.62 | 22.53 |
+| A1 | 5.64 | 6.70 | 3.16 | 12.84 | 32.20 | 2.18 | 7.77 | 3.30 | 3.15 | 89.64 | 45.39 | 26.87 |
+| B1 | 5.87 | 10.85 | 2.35 | 1.24 | 34.02 | 0.86 | 0.56 | 2.11 | 2.22 | 63.83 | 41.92 | 23.38 |
+| A2 | 5.59 | 6.86 | 3.13 | 12.45 | 32.11 | 2.17 | 7.44 | 3.24 | 3.15 | 119.42 | 50.89 | 26.73 |
+| B2 | 5.95 | 2.80 | 2.41 | 1.20 | 32.59 | 0.86 | 0.51 | 2.08 | 2.12 | 86.57 | 44.57 | 21.88 |
+| A3 | 5.12 | 6.72 | 3.15 | 12.59 | 33.13 | 38.80 | 7.18 | 3.44 | 3.26 | 156.72 | 46.70 | 26.85 |
+| B3 | 6.28 | 2.81 | 2.72 | 1.18 | 32.45 | 0.84 | 0.51 | 2.08 | 2.12 | 54.29 | 41.44 | 24.32 |
+
+The following stages are included in Sites. Sync is client media sync,
+previously part of Vite. Hash counts in decimal MB cover lock verification
+and the source fingerprint context. The CSV reports separate copy and
+hash byte counts per stage.
+
+| Run | Public s | Vite s | Sync s | Adapter s | Mount s | Worker s | HTTP s | Generator hits / 7 | Data hits / 9 | Vite decision | Lock MB | Source MB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| A0 | 1.62 | 46.09 | — | 0.12 | 1.60 | 0.20 | 6.90 | 0 | 0 | missing | 2294.67 | 375.17 |
+| B0 | 0.71 | 29.14 | 0.56 | 0.05 | 1.57 | 0.19 | 6.61 | 0 | 0 | unresolved dependencies | 2256.24 | 484.19 |
+| A1 | 1.74 | 7.89 | — | 0.00 | 1.72 | 0.17 | 6.54 | 0 | 9 | hit | 76.86 | 406.50 |
+| B1 | 0.17 | 1.72 | 0.00 | 0.01 | 0.64 | 0.19 | 6.57 | 7 | 9 | hit | 0.00 | 236.61 |
+| A2 | 2.22 | 37.73 | — | 0.06 | 1.58 | 0.21 | 6.75 | 0 | 9 | inputs changed | 76.86 | 406.50 |
+| B2 | 0.20 | 32.08 | 0.99 | 0.13 | 1.47 | 0.18 | 6.61 | 7 | 9 | inputs changed | 0.00 | 236.61 |
+| A3 | 1.45 | 38.03 | — | 0.00 | 1.57 | 0.23 | 6.83 | 0 | 0 | inputs changed | 76.86 | 406.50 |
+| B3 | 0.18 | 1.31 | 0.00 | 0.02 | 0.72 | 0.19 | 6.79 | 7 | 9 | hit | 0.00 | 75.94 |
+
+B0 finished and produced an identical site, but initially declined to save
+a compiler receipt. Two relative watch IDs identified Three's Basis JS and
+WASM. After resolving relative IDs from the Vite root, an isolated compile
+took 32.43 s, recorded 4,577 external and entry paths including both inputs,
+and matched all 25,720 cold inventory entries. B1 used that verified receipt.
+B0 above is the measured original cold run, without the new graph receipt.
+The diagnostic and replay were timed separately. They are not added to B0.
+The replay changed client identities, so B1 rehashed those outputs once.
+B0 pack preparation took 31.67 s versus 20.49 s on A0. No OS page-cache
+reset was performed. A single observation cannot isolate the cause of that
+cold difference.
+
+On B1–B3 all seven generator receipts and all nine data checks hit. Lock
+verification hashed zero payload bytes after checking current identities
+on every path. A1–A3 hashed 76,863,692 bytes each. The code edit invalidated
+Vite and the adapter. Recreating the client for B2 still copied 89,060,815
+media bytes, with no public staging writes. The SVG invalidated Vite and
+all nine data checks on A3. On B3 each media directory reused 969 files
+and copied 97 bytes. Vite and the adapter both hit. B2 peak tree RSS rose
+155 MiB against A2. GNU time recorded 2,114 versus 2,088 MiB for the Vite
+command. The aggregate samples do not attribute the rest of the increase.
+No heap limit, CPU allocation or worker count was increased.
+
+Both versions wrote independent files. This volume returned `ENOTSUP`
+for reflinks. The previous artifact is readable, but there is no contract
+to share writable inodes or a pre-populated release tree. Each fresh
+destination still required roughly 2.456 GB of copies and SHA-256 readback.
+B reused all 24,717 source pack identities at collection and all frozen
+identities at publication. B also hashes unproven sources during fallback
+copies. A retry with a partially intact destination can reuse verified
+files, as tested in an isolated fixture. No fresh run claimed those savings.
+
+The three incremental targets remain open. Collection plus publication
+alone took 65.30–66.45 s. Always-run checks took another 32.45–34.02 s
+and HTTP took 6.57–6.79 s. B1 also spent 10.85 s on pack preparation
+versus 2.80–2.81 s on B2 and B3, with zero downloaded or rehashed bytes
+in each case. The single observations do not establish the reason for
+this timing variation. B2 spent 32.08 s rebuilding Vite. Further savings
+on fresh releases would need cheaper independent copies or a managed
+immutable storage contract. Retaining shared writable files would break
+version isolation.
+
+All four pairs had identical complete inventories by path, size and
+SHA-256 (25,720 entries for 0–2 and 25,721 for 3). All eight Sites runs
+passed the worker checks and every locked HTTP HEAD length. Markers were
+compared against each run's own manifest separately. With the benchmark
+checkout and cache unavailable, the B0 frozen recipe reissued all 25,720
+files plus a new marker into an isolated target in 52.47 s. Loopback HTTP
+verified each B entry, all six directly referenced assets and its marker,
+then verified the reissue. The entry SHA-256 prefix changed from
+`af0c26ccfc52` (B3) back to `8915eb4265e7` (B0). The live service,
+external HTTPS and automatic rollback were outside this experiment.
+
+### Historical local deployment benchmark
 
 Compared with `83476031`, on Node 24.19.0, npm 12.0.2 and ext4. Each row is
 one serial run per version, in order. Both versions used the same pre-seeded

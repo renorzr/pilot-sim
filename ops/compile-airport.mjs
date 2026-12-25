@@ -1,6 +1,7 @@
 // Independent surveyed airports. The input list, not a previous edition,
 // defines the entire scene, including the canonical contact mesh.
-import {readFile,writeFile,mkdir,stat} from 'node:fs/promises';
+import {writeGenerated} from './lib/generated-file.mjs';
+import {readFile,mkdir,stat} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 const root=new URL('../',import.meta.url);
@@ -36,7 +37,7 @@ export async function compileAirport(name,{check=false}={}){
   if(check){
    if(!(await readFile(url)).equals(Buffer.from(bytes)))throw Error('Stale airport output '+path);
   }else{
-   await mkdir(new URL('.',url),{recursive:true});await writeFile(url,bytes);
+   await mkdir(new URL('.',url),{recursive:true});await writeGenerated(url,bytes);
   }
  }
  async function asset(folder,file,record,path){

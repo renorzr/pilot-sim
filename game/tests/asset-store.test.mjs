@@ -327,6 +327,7 @@ test('failed collection and publish cannot mark a partial release ready; frozen 
   else await writeFile(path,file.path==='index.html'?'entry':file.path.endsWith('.html')?'review':'model');
  }
  const list=join(artifact,'files.json');
+ const metrics=result=>JSON.parse(result.stdout.split('\n').find(line=>line.startsWith('PILOT_STAGE ')).slice(12));
  await seal(join(src,'.cache/local-deploy/checked.json'),'checked-site',entries);
  await writeFile(join(build,'index.html'),'wrong');
  assert.match(run('collect','client').stderr,/checksum mismatch/);
@@ -335,12 +336,24 @@ test('failed collection and publish cannot mark a partial release ready; frozen 
  const result=run('collect','client');assert.equal(result.status,0,result.stderr);
  assert((await lstat(join(site,pack))).isFile());
  assert.notEqual((await stat(join(site,pack))).ino,(await stat(join(src,'pack'))).ino);
+ await writeFile(join(site,pack),'oops');
+ const retry=run('collect','client');
+ assert.equal(retry.status,0,retry.stderr);
+ assert(metrics(retry).reusedBytes>0);
+ assert.equal(metrics(retry).copiedBytes+metrics(retry).clonedBytes,4);
+ assert.equal(await readFile(join(site,pack),'utf8'),'pack');
  await rm(src,{recursive:true});
  const version=target=>readFile(join(dir,target,'.workbench-deployment.json'),'utf8');
  await writeFile(marker,'{"id":1}');
  const published=run('publish','live');assert.equal(published.status,0,published.stderr);
  assert.equal(await version('live'),'{"id":1}');
  assert.notEqual((await stat(join(site,pack))).ino,(await stat(join(dir,'live',pack))).ino);
+ await writeFile(join(artifact,'frozen-identities.json'),'{');
+ await writeFile(join(dir,'live',pack),'oops');
+ const resumed=run('publish','live');
+ assert.equal(resumed.status,0,resumed.stderr);
+ assert(metrics(resumed).reusedBytes>0);
+ assert.equal(await readFile(join(dir,'live',pack),'utf8'),'pack');
  const inventory=await readFile(list,'utf8');
  await writeFile(list,inventory.replace('index.html','../outside'));
  assert.match(run('publish','invalid').stderr,/Invalid path/);
@@ -596,4 +609,54 @@ test('locked map copies seed offline before generators without overwriting edits
  assert.equal((await pull()).fetched,0);
  assert.equal(await readFile(target,'utf8'),'PVG');
  assert.equal(await readFile(join(maps,'hongqiao-source.json'),'utf8'),'SHA');
+}));
+
+test('split client synchronizes untracked media while compiler inputs and missing chunks invalidate Vite',()=>fixture(async root=>{
+ const {LocalSite}=await import('../../ops/lib/local-site.mjs');
+ const {CheckContext}=await import('../../ops/lib/check-context.mjs');
+ const put=async(path,text)=>{
+  await mkdir(join(root,path,'..'),{recursive:true});
+  await writeFile(join(root,path),text);
+ };
+ await writeLock(root,makeLock([record('data','city')]));
+ await put('public/assets/cities/test/data','city');
+ await put('game/package-lock.json','{"packages":{}}');
+ await put('game/index.html','<img src="/assets/icon.svg">');
+ await put('game/aircraft-review.html','review');
+ await put('game/src/main.js','main');
+ const dep='game/node_modules/pkg/lib.js';
+ await put(dep,'v1');
+ let builds=0;
+ const build=async()=>{
+  const site=new LocalSite(new CheckContext(root));
+  await site.start();
+  await site.build({base:'/',splitPublic:true},async()=>{
+   builds++;
+   await put('game/dist/client/index.html','built');
+   await put('game/dist/client/assets/main.js','chunk');
+   await put('.cache/local-deploy/vite-inputs.json',JSON.stringify([dep]));
+  },async()=>{
+   await put('game/dist/server/index.js','worker');
+   await put('game/dist/.openai/hosting.json','{}');
+  });
+  await site.finish();
+ };
+ await build();
+ const source='public/assets/extra.svg',out='game/dist/client/assets/extra.svg';
+ await put(source,'small');await build();
+ assert.equal(await readFile(join(root,out),'utf8'),'small');
+ await put(source,'newer');await build();
+ assert.equal(await readFile(join(root,out),'utf8'),'newer');
+ await put(out,'wrong');await build();
+ assert.equal(await readFile(join(root,out),'utf8'),'newer');
+ await rm(join(root,source));await build();
+ await assert.rejects(stat(join(root,out)),/ENOENT/);
+ assert.equal(builds,1);
+ await put('public/assets/icon.svg','icon');await build();
+ await put('public/assets/icon.svg','edit');await build();
+ await rm(join(root,'public/assets/icon.svg'));await build();
+ await put(dep,'v2');await build();
+ await put('game/aircraft-review.html','changed');await build();
+ await rm(join(root,'game/dist/client/assets/main.js'));await build();
+ assert.equal(builds,7);
 }));

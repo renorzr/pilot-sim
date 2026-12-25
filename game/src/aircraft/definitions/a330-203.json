@@ -123,7 +123,9 @@
       }
     ]
   },
+  "warningProfile": "a330",
   "flaps": {
+    "takeoffConfigurations": [1, 2, 3],
     "labels": [
       "0",
       "1",

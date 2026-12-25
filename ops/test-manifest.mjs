@@ -499,6 +499,10 @@ export const testFiles = [
     "domain": "history"
   },
   {
+    "file": "game/tests/configuration-alerts.test.mjs",
+    "domain": "flight"
+  },
+  {
     "file": "game/tests/alerts-replay.test.mjs",
     "domain": "presentation"
   },

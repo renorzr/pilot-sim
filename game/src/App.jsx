@@ -72,6 +72,26 @@ import {siteUrl} from './urls.js';
 import {runwayHeading,airportOf,airportBaseId} from './airports/registry.js';
 
 const localStorageSafe=()=>{try{return window.localStorage;}catch{return null;}};
+function AlertButton({state,act}){
+ const visible=state.alerts?.items.filter(v=>!v.acknowledged||state.flightEnvelope?.conditions.some(c=>c.key===v.key))??[];
+ if(!visible.length)return null;
+ const config=visible.filter(v=>v.configuration),other=visible.filter(v=>!v.configuration);
+ const quiet=config.length>0&&config.every(v=>v.silenced);
+ const tone=config.find(v=>v.sound==='master'||v.sound?.endsWith('Horn'));
+ const title=tone?.sound==='master'?(state.airborne?'ECAM · MASTER WARN · L/G':'ECAM · MASTER WARN · T.O CONFIG'):
+  tone?.sound==='takeoffHorn'?'TAKEOFF CONFIG · 间歇喇叭':tone?'LANDING GEAR · 持续喇叭':'GPWS';
+ const ack=()=>act(s=>{
+  // A click on a disappearing configuration warning cannot acknowledge the next fault.
+  if(s.alerts?.items.some(v=>!v.acknowledged&&(!config.length||config.some(c=>c.id===v.id))))confirmAction(s);
+ });
+ return <button className={`aural-ack ${config.length?'configuration-warning ':''}${config.length||state.flightEnvelope?.conditions.some(v=>v.level==='warning')?'envelope-warning':''}`}
+  onClick={ack} aria-label={config.length?'仅抑制当前构型告警重复声音':'确认并消除告警声音'}>
+  {config.length>0&&<strong>{title} · {config.map(v=>v.label).join(' · ')}</strong>}
+  {other.length>0&&<span>{other.map(v=>v.label).join(' · ')} · </span>}
+  {quiet?'构型重复声音已抑制':config.length?'抑制重复声音 / C':'确认告警 / C'}
+ </button>;
+}
+
 export function App(){
   const language=useLanguage();
   const[portrait,setPortrait]=useState(()=>window.matchMedia('(orientation: portrait)').matches);
@@ -480,7 +500,7 @@ export function App(){
     <div className={`instruction ${state.warning||state.flightEnvelope?.conditions.length||state.mission?.alert||state.terrain?.level||state.routeProtection?.warning||state.atc?.deviation&&(state.atc.seconds>=6||state.atc.terrainPriority)?'caution':''}`} role="status">{state.warning||state.flightEnvelope?.conditions.length?<Warning weight="fill"/>:<span className="status-dot"/>}<span>{getInstruction(state)}</span></div>
     <div className="toolbar-actions"><button className={`icon-button ${showProcedure?'active':''}`} onClick={()=>setShowProcedure(v=>!v)} aria-label="显示或隐藏飞行流程" title="飞行流程"><ListChecks/></button><button className="icon-button" onClick={()=>{updatePlaying(false);setHelp(true);}} aria-label="操作说明" title="操作说明 · H"><Info/></button><button className="icon-button sound-button" onClick={toggleSound} aria-label={muted?'开启声音':'静音'}>{muted?<SpeakerSlash/>:<SpeakerHigh/>}</button><button className="icon-button fullscreen-button" onClick={fullscreen} aria-label="全屏"><ArrowsOut/></button><button className="icon-button pause-button" onClick={pause} disabled={!loaded||!!error||!!state.result} aria-label={playing?'暂停':'继续飞行'}>{playing?<Pause weight="fill"/>:<Play weight="fill"/>}</button></div></header>}
     {started&&!showLevels&&!help&&!state.result&&!pushing&&!intro&&!rescuing&&(showProcedure||state.cx780)&&(state.taca110?<TacaPanel state={state} onRetry={retryStage}/>:state.cx780?<Cx780Panel state={state} onAction={act} onRetry={retryStage}/>:state.af447?<Af447Panel state={state}/>:state.sichuan?<SichuanPanel state={state} onAction={act} onSkip={()=>{resetRate();act(requestSichuanSkip);}}/>:state.qf32?<Qf32Panel state={state} onAction={act}/>:state.historical?<HistoryPanel state={state} onAction={act}/>:ground?<GroundPanel state={state} onAction={act} onRetry={retryStage}/>:['climb','cruise-ready','enroute','enroute-descent','arrival'].includes(state.airline?.phase)?<FlightJourneyPanel state={state} onAction={act} onSkipCruise={()=>beginCruise()}/>:state.airline?.phase==='arrival-preview'?null:<ProcedurePanel state={state} onAction={act} onRetry={retryStage}/>)}
-    {started&&!showLevels&&!help&&!state.result&&!intro&&!rescuing&&(state.alerts?.items.some(v=>!v.acknowledged)||state.flightEnvelope?.conditions.length>0)&&<button className={`aural-ack ${state.flightEnvelope?.conditions.some(v=>v.level==='warning')?'envelope-warning':''}`} onClick={()=>act(s=>{if(s.alerts?.items.some(v=>!v.acknowledged))confirmAction(s);})} aria-label="确认并消除告警声音">{state.alerts.items.filter(v=>!v.acknowledged||state.flightEnvelope?.conditions.some(c=>c.key===v.key)).map(v=>v.label).join(' · ')} · 确认告警 / C</button>}
+    {started&&!showLevels&&!help&&!state.result&&!intro&&!rescuing&&<AlertButton state={state} act={act}/>}
     {!state.result&&!showLevels&&started&&callout&&!state.terrain?.level&&state.time-callout.time<5&&!help&&<div className={`callout-banner ${callout.kind}`} aria-live="polite">{callout.text}</div>}
     {!cutsceneActive&&!showLevels&&started&&displayRadio?.active&&!captionHidden&&!cx780Caption&&!help&&!rescuing&&(!state.result||!failureState?.active)&&<aside className={`radio-caption ${state.taca110?'taca110 ':''}${displayRadio.active.role} ${displayRadio.active.emergency||''}`}
  aria-label="自动无线电通话"><span>{state.taca110?tacaSpeaker(displayRadio.active.role,language):state.ural178?(displayRadio.active.role==='tower'?(language==='zh'?'茹科夫斯基 · 空管':'Zhukovsky · ATC'):(language==='zh'?'乌拉尔航空 178':'Ural Airlines 178')):state.cx780?cx780Speaker(displayRadio.active.speaker,language):state.af447?(displayRadio.active.speaker==='pilot'?'操纵副驾驶 · 法航447':'监控副驾驶 · 机内协作'):state.sichuan?(displayRadio.active.speaker==='second'?'第二机长 · 机内协作':displayRadio.active.speaker==='cabin'?'乘务长':displayRadio.active.role==='tower'?'成都空管':displayRadio.active.role==='pilot'?'机长 · 四川8633':'副驾驶 · 机内协作'):state.qf32?(displayRadio.active.speaker==='checker'?'检查机长 · 机内协作':displayRadio.active.speaker==='fire'?'机场消防':displayRadio.active.role==='tower'?'新加坡空管':displayRadio.active.role==='pilot'?'机长 · 澳航32':displayRadio.active.role==='pa'?'客舱广播':'副驾驶 · 机内协作'):displayRadio.active.role==='copilot'?'副驾驶 · 机内协作':displayRadio.active.role==='pa'?'客舱广播':state.historical?(displayRadio.active.role==='tower'?'纽约空管':'机长 · Cactus 1549'):displayRadio.active.role==='tower'?(state.airportId!=='training'?'塔台 · 场景频道':'塔台 · 118.700'):displayRadio.active.flight?(language==='en'?'Pilot · ':'飞行员 · ')+displayRadio.active.flight.number:'飞行员 · 云际320'}<small>{displayRadio.active.event==='ground-speed'?taxiRange:displayRadio.active.emergency==='distress'?'遇险通话':displayRadio.active.emergency==='urgency'?'紧迫通话':'自动通话'}</small></span><p translate="no">{radioLineText(displayRadio.active,state.taca110?displayRadio.language:language)}</p></aside>}

@@ -91,3 +91,12 @@ export function stepConfiguration(s,dt,{flapTarget,flapRate=1,gearEnabled=true,g
  }
  if(gearEnabled&&damage?.gearJam==null)s.gearPosition=moveToward(s.gearPosition,s.gear?1:0,dt*d.gear.rate*gearRate);
 }
+
+// Actual ground-device inputs exposed by the system adapters. Wheel braking,
+// ground-spoiler arming and rudder trim are independent of these sensors.
+export function groundDevices(s){
+ return {
+  parkBrake:s.cx780?.parkBrake??s.qf32?.parkBrake??s.sichuan?.parkBrake,
+  speedBrake:(s.cx780?.speedBrakePosition??0)>.001||!!s.spoilersDeployed,
+ };
+}

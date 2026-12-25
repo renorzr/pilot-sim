@@ -20,7 +20,7 @@ import {stepConfiguration,remainingFlapStroke,initializeHighLift,updateHighLift,
 import {initializeSichuan,advanceSichuan,sichuanInstruction,sichuanGoAround}from'./history/sichuan/runtime.js';
 import {initializeQf32,advanceQf32,qf32Instruction,qf32GoAround} from './history/qf32/runtime.js';
 import {qf32Performance} from './history/qf32/performance.js';
-import {updateFlightAlerts,acknowledgeAlerts} from './sim/alerts.js';
+import {updateFlightAlerts,acknowledgeAlerts,silenceConfiguration} from './sim/alerts.js';
 import {resolveAircraft} from './aircraft/catalog.js';
 import {aircraftSelectionAvailable,missionSupportsAircraft,airlineAircraftPreset} from './missions/aircraft-selection.js';
 import {aircraftDefinition,DEFAULT_DEFINITION,flapLabels,flapLimits,nominalThrust} from './aircraft/registry.js';
@@ -343,7 +343,12 @@ export function landingChecks(s){
     {key:'descent',label:'下降率 / 坡度',ok:s.verticalSpeed<-.2&&s.verticalSpeed>-5.1&&Math.abs(s.roll)<10*RAD},
   ];
 }
-export function confirmAction(s){const silenced=acknowledgeAlerts(s);if(s.mission?.triggered&&(s.mission.fault||s.mission.kind==='engine-out')&&!s.mission.acknowledged)return acknowledgeLevel(s);return silenced||confirmChecklist(s);}
+export function confirmAction(s){
+ if(silenceConfiguration(s))return true;
+ const silenced=acknowledgeAlerts(s);
+ if(s.mission?.triggered&&(s.mission.fault||s.mission.kind==='engine-out')&&!s.mission.acknowledged)return acknowledgeLevel(s);
+ return silenced||confirmChecklist(s);
+}
 export function confirmChecklist(s){
  if(s.af447)return false;
  if(s.qf32){s.landingChecklistConfirmed=s.gearPosition>.98&&s.flapPosition>=Math.min(3,s.qf32.damage.flapMax)-.05&&s.spoilersArmed;return s.landingChecklistConfirmed;}
@@ -427,7 +432,7 @@ export function advanceFlight(s,input,dt,options){
  }
  if(s.airline)assessAirlineEvents(s);
  if(s.taca110&&s.result?.reason==='structural')scoreTaca(s,'structural');
- updateFlightAlerts(s);applyTaxiScore(s);return result;
+ updateFlightAlerts(s,{suspended:arrivalPreview(s)});applyTaxiScore(s);return result;
 }
 function advanceFlightStep(s,input,dt,options,dispatch){
   let RUNWAY=runwayOf(s);

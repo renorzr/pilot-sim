@@ -1,3 +1,4 @@
+import {warningProfiles} from './warning-profiles.js';
 import a321 from './definitions/a321-211.json' with {type:'json'};
 import classicV2 from './definitions/737-300-v2.js';
 import classic from './definitions/737-300.json' with {type:'json'};
@@ -24,6 +25,7 @@ export function validateAircraftDefinition(d){
  for(const table of [d.aerodynamics?.liftZero,d.aerodynamics?.liftMax,d.aerodynamics?.flapDrag,f.stroke,f.leadingFlap,f.slatFraction,f.flapTravel]){
   if(table!==undefined&&(!Array.isArray(table)||table.length!==n||!table.every(Number.isFinite)))throw new Error('Invalid aircraft flap lift table or actuator curve');
  }
+ if(!Object.hasOwn(warningProfiles,d.warningProfile)||!f.takeoffConfigurations?.length||f.takeoffConfigurations.includes(0))throw new Error('Invalid configuration warning profile');
  if(f.stroke?.some((v,i)=>i&&v<=f.stroke[i-1]))throw new Error('Invalid flap stroke');
  for(const i of [...(f.takeoffConfigurations??[]),...(f.approachSteps??[]),...(f.legacyIndices??[]),...f.allowedLandingConfigurations,...f.landingConfigurations,f.defaultLandingConfiguration])if(!Number.isInteger(i)||i<0||i>=n)throw new Error('Invalid aircraft landing configuration');
  if(f.confOne){

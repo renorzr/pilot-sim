@@ -10,11 +10,27 @@ export function curve(values,position){
 export const presetFlapPosition=(f,p)=>f.legacyIndices&&p!=null?curve(f.legacyIndices,p):p;
 export const flapsJammed=s=>s.systems?.flapsJammed||s.flightEnvelope?.flapJam!=null;
 export const departureLimit=s=>aircraftDefinition(s).flaps.departureMax??1;
+export function takeoffHighLift(s){
+ const f=aircraftDefinition(s).flaps,p=s.flapPosition;
+ const selected=f.takeoffConfigurations.includes(s.flaps);
+ const jam=!!flapsJammed(s);
+ const trailing=selected?Math.abs(p-s.flaps)<.001:f.takeoffConfigurations.some(i=>Math.abs(p-i)<.001);
+ // With an invalid selection still report retracted/moving leading edges.
+ // Old coupled Airbus frames and the simplified v1 Classic have no separate sensor.
+ const allowed=selected?[s.flaps]:f.takeoffConfigurations;
+ let leading;
+ if(f.confOne){
+  const schedule=f.confOne.slatDegrees,angle=s.slatAngle??curve(schedule,p);
+  leading=allowed.some(i=>Math.abs(angle-schedule[i])<.01);
+ }else if(f.leadingFlap){
+  const actual=flapSurfaces(f,p);
+  leading=allowed.some(i=>Math.abs(actual.leadingFlap-f.leadingFlap[i])<.001&&Math.abs(actual.slatFraction-f.slatFraction[i])<.001);
+ }else leading=flapSurfaces(f,p).slatFraction>=.999;
+ return {selected,trailing,leading,jam};
+}
 export function takeoffFlapsReady(s){
- const f=aircraftDefinition(s).flaps;
- return f.takeoffConfigurations
-  ?f.takeoffConfigurations.includes(s.flaps)&&Math.abs(s.flapPosition-s.flaps)<.001&&!flapsJammed(s)
-  :s.flaps>=1&&s.flaps<=3;
+ const {selected,trailing,leading,jam}=takeoffHighLift(s);
+ return selected&&trailing&&leading!==false&&!jam;
 }
 
 // All three wing surfaces are mechanically sequenced from actual travel.

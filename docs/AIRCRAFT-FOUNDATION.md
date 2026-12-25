@@ -5,6 +5,8 @@ another model requires its own calibrated definition, authored
 geometry and verified systems; the foundation does not make an A320 preset an
 accurate C919, 737 or widebody.
 
+See [configuration warnings](CONFIGURATION-ALERTS.md) for takeoff and approach inputs, model-specific thresholds and aural acknowledgement.
+
 ## Definition and adapters
 
 `game/src/aircraft/definitions/` owns each model's synthetic performance

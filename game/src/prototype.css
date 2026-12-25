@@ -697,3 +697,10 @@ html[lang=en] .help-panel{max-height:86%;overflow-y:auto}
 .historical-presentation[data-finishing]{background:#060a0e}
 .historical-presentation[data-finishing]>div{visibility:hidden}
 .stage .historical-presentation[data-ural-rescue]+.radio-caption{z-index:46;bottom:5%;left:6%;right:auto;width:48cqw;max-width:48%}
+
+.aural-ack.configuration-warning {
+ top:13%; width:max-content; max-width:65%; padding:.45cqw .85cqw;
+ font-size:clamp(10px,1.05cqw,16px); line-height:1.35; white-space:normal;
+}
+.configuration-warning strong { display:block; color:#fff1ec; letter-spacing:.02em; }
+.configuration-warning span { color:#ffd68e; }

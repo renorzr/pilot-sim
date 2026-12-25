@@ -104,10 +104,23 @@ The ordinary dispatcher offers one escort during manual taxi. Departures of
 200 m or less skip the escort, including staging. Measure the full taxi path
 from pushback handoff to the external hold for the chosen runway and aircraft.
 Longer departures can stage a van before stand release and retain their
-normal withdrawal points. Arrival uses the committed exit and the selected aircraft's
-adjusted points after runway vacation. The guide never issues a clearance or
-writes flight controls. Its distance, speed and withdrawal state live in the
-traffic checkpoint. Skipping taxi releases the guide immediately.
+normal withdrawal points.
+
+On arrival the first rollout dispatch stages one van on the aircraft-adjusted
+exit route. The waiting position must be paved, outside protected strips,
+clear of traffic and beyond the turning airframe. The normal vehicle mask
+ramps up over two seconds during rollout. The body participates in dispatch
+and contact checks while it waits. Runway vacation permits the existing
+driver to lead. It never creates another van. An occupied waiting point
+moves the search farther along the route. With no safe pickup, the pilot
+continues on the assigned taxi line without an escort.
+
+After a missed exit the driver travels along the original surveyed route to
+a common approach to the stand. Remaining distances to the stand align the
+two tracks. If there is no usable shared section, the driver withdraws at
+the original bay. The guide never issues a clearance or writes flight
+controls. Its route, pose, speed and crossing lease live in the traffic
+checkpoint. Skipping taxi releases the guide immediately.
 
 The driver measures progress near the active mission segment. The normal
 spacing from the cockpit increases from 34 to 48 metres with ground speed.
@@ -128,6 +141,22 @@ Run `NODE_ENV=test node --test --test-concurrency=1 game/tests/follow-me.test.mj
 for ordinary route clearance and daytime and night taxi checks. The arrival
 cases start from rollout fixtures. The tests drive through the public taxi
 controls and stop at the holding point or stand. They do not assess a landing.
+
+For a rendered arrival review prepare the pinned Shanghai city pack
+(`node ops/asset-store.mjs pull --group cities/pudong`). From the repo root
+run `NODE_ENV=test node ops/check-arrival-escort.mjs prepare`. This uses
+the control pilot with the departure taxi and cruise skips to capture
+a real PKX–SHA touchdown, and bundles a standalone game scene. Serve
+`qa/escort/site` on loopback port 18083 with a CDP browser on 19333.
+Run `node ops/check-arrival-escort.mjs cockpit`, then `exterior` and
+`missed` in separate runs. Each starts at that same touchdown. Mouse X
+and Y control steering and taxi thrust. M cycles the autobrake and Space brakes. The normal world,
+cameras, contact checks and 100 Hz integrator run in the browser. Each
+folder under `qa/escort` pairs numbered images with `samples.jsonl`.
+`sample` measures the initial eight frames. For an interrupted capture
+with the same build and inputs, set `ESCORT_RESUME=1` to verify the saved
+positions before appending more frames. The review scene uses a 512 px
+shadow map to limit software rendering cost.
 
 
 ## Tractor assignments

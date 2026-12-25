@@ -3,7 +3,7 @@ import {aircraftContacts} from '../aircraft/contact-anchors.js';
 import inventory from '../airports/data/airport-operations.json' with {type:'json'};
 import {footprintEntry} from '../airports/dense-city-data.js';
 import {sceneryFrame} from '../regions/scenery-frame.js';
-import {airportBaseId,airportOf} from '../airports/registry.js';
+import {airportBaseId,airportOf,runwayOf} from '../airports/registry.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
 import {pavement} from '../airports/pavement.js';
 import {runwayStrips} from '../terrain/runway-surface.js';
@@ -20,19 +20,27 @@ export const GUIDE_MAX_SPEED=50/3.6;
 // A withdrawn van still occupies its bay after active guidance ends.
 export function guideEligible(s){
  const g=s.ground;
- return !!g&&!g.skipped&&!s.airborne&&!s.historical&&!s.ural178&&
+ return !!g&&!g.skipped&&!s.goAround&&!s.airborne&&!s.historical&&!s.ural178&&
   (g.arrival||departureTaxiDistance(s)>FOLLOW_ME_EXEMPT_DISTANCE_M);
+}
+
+// Waiting and repositioning are physical traffic, even without a lead.
+export function guideOnDuty(s){
+ const g=s.ground;
+ return !s.result&&guideEligible(s)&&(g.arrival?
+  g.stage==='runway-exit'||g.stage==='taxi-in'||g.stage==='tow-stop'&&!!s.traffic?.guide:
+  g.stage==='gate'||g.stage==='leaving'||g.stage==='taxi'&&g.standReleased);
 }
 
 export function guiding(s){
  const g=s.ground;
- return !s.result&&guideEligible(s)&&
-  (g.arrival?g.runwayVacated&&(g.stage==='taxi-in'||g.stage==='tow-stop'&&!!s.traffic?.guide):g.stage==='gate'||g.stage==='leaving'||g.stage==='taxi'&&g.standReleased);
+ const car=s.traffic?.guide;
+ return guideOnDuty(s)&&(!g.arrival||g.runwayVacated&&!!car&&car.d>=(car.join??0));
 }
 
 export function clearIneligibleGuides(s){
  const t=s.traffic;
- if(!t||guideEligible(s))return;
+ if(!t||guideEligible(s)&&!s.result)return;
  delete t.guide;
  delete t.withdrawn;
  delete t.parkedGuides;
@@ -141,8 +149,7 @@ function crossings(track,strips){
  }
  return spans.sort((a,b)=>a.from-b.from);
 }
-export function guideTrack(s){
- const points=groundRoute(s);
+export function guideTrack(s,points=groundRoute(s)){
  const model=aircraftDefinition(s);
  if(!plans.has(points))plans.set(points,new Map());
  let track=plans.get(points).get(model.id);
@@ -212,15 +219,73 @@ function pickup(s,track,leg,gap,stagingClear){
  return track.pickup=null;
 }
 
+// Reserve room for the whole turning airframe up to the vacation line,
+// including the van's half diagonal and the distance needed to accelerate.
+function arrivalPickup(s,track,occupied,stagingClear){
+ const boundary=runwayOf(s).width/2+40;
+ const geometry=aircraftDefinition(s).geometry;
+ const clearance=Math.max(...geometry.silhouette.map(([x,,z])=>Math.hypot(x,z)))+6;
+ const airport=airportOf(s),strips=runwayStrips(airport),{surface}=surfaces.get(airport);
+ const sweep=[];
+ let vacated=0;
+ while(vacated<track.length){
+  const p=taxiPose(track,vacated);
+  sweep.push(p);
+  if(Math.abs(p.x)>boundary)break;
+  vacated+=2;
+ }
+ for(const leg of track.legs){
+  const first=Math.max(leg.start,vacated+48-geometry.cockpitEye.z);
+  for(let d=first;d<leg.turn-12;d+=5){
+   const p=centre(track,d);
+   if(sweep.some(q=>distance(p,q)<clearance)||!stagingClear(p)||occupied(p))continue;
+   if(track.crossings.some(c=>d>=c.from-6&&d<=c.to+10))continue;
+   if(!vanClear(p,surface,strips))continue;
+   return {leg,d};
+  }
+ }
+}
+
+function vanClear(p,surface,strips){
+ for(const x of [-1.5,0,1.5])for(const z of [-2.8,0,2.8]){
+  const q=offset(p,x,z);
+  if(protectedArea(strips,q)||!surface(q.x,q.z))return false;
+ }
+ return true;
+}
+
+// Changing exit never changes the driver's lane. Measure the common
+// approach to the stand backwards, allowing for survey rounding. If the
+// lanes only meet at the stand, continue straight to the original bay.
+function rendezvous(track,route,leg){
+ const shift=route.length-track.length;
+ let join=track.length;
+ for(let d=join-2;d>=leg.start&&d+shift>=0;d-=2){
+  if(distance(centre(track,d),centre(route,d+shift))>1)break;
+  join=d;
+ }
+ return join+20<leg.turn?join+5:leg.end;
+}
+
 export function stepGuide(s,dt,occupied,stagingClear=()=>true){
- const t=s.traffic,g=s.ground,track=guideTrack(s);
+ const t=s.traffic,g=s.ground;
+ let car=t.guide;
+ const waiting=g.arrival&&!g.runwayVacated;
+ // Never introduce a vehicle on vacation, after a cut or on a later leg.
+ if(g.arrival&&!car&&(!waiting||g.turnStarted||t.withdrawn||s.time-g.since>dt+1e-6))return;
+ const route=guideTrack(s),track=car?.points&&car.points!==g.points?guideTrack(s,car.points):route;
  const staging=!g.arrival&&!g.standReleased;
- const {d,error}=staging?{d:0,error:0}:progress(s,track);
+ const progressOnRoute=staging?{d:0,error:0}:progress(s,route);
+ const d=progressOnRoute.d+(track.length-route.length),error=progressOnRoute.error;
  const eye=-aircraftDefinition(s).geometry.cockpitEye.z;
  const speed=Math.hypot(s.velocity.x,s.velocity.z);
  const gap=eye+34+Math.min(14,speed*1.7);
- const key=[s.airportId,g.stand,g.exit,track.length].join('/');
- let car=t.guide;
+ const key=[s.airportId,g.stand,g.exit,route.length].join('/');
+ if(!car&&g.arrival){
+  const slot=arrivalPickup(s,track,occupied,stagingClear);
+  if(!slot)return;
+  car=t.guide={key,points:g.points,start:slot.leg.start,d:slot.d,speed:0,id:'player/follow',kind:'follow',length,coverage:0};
+ }
  const leg=track.legs.find(l=>car?l.start===car.start:d>=l.start&&d+eye+12<l.turn);
  if(!leg||t.withdrawn===key+'/'+leg.start)return;
  if(!car){
@@ -232,15 +297,22 @@ export function stepGuide(s,dt,occupied,stagingClear=()=>true){
    at=first.from-5;
   }
   if(at==null||at>=leg.turn||at<d+eye+12||occupied(centre(track,at)))return;
-  const id=leg.start&&!g.arrival?'player/follow/'+leg.start:'player/follow';
+  const id=leg.start?'player/follow/'+leg.start:'player/follow';
   car=t.guide={key,start:leg.start,d:at,speed:0,id,kind:'follow',length};
  }
+ if(g.arrival&&car.points&&car.key!==key){
+  car.join=rendezvous(track,route,leg);
+  car.key=key;
+ }
+ const joining=car.d<car.join;
  const delta=car.d-d;
  const bend=guidePose(track,leg,car.d+12).yaw-guidePose(track,leg,car.d-4).yaw;
  const limit=GUIDE_MAX_SPEED/(1+2*Math.abs(Math.sin(bend/2)));
  const leaving=car.d>=leg.turn;
  let target=clamp(speed+(gap-delta)*.45,0,limit);
  if(g.stage==='tow-stop')target=Math.min(8,limit);
+ if(waiting)target=0;
+ if(joining)target=Math.min(limit,Math.sqrt(7*(car.join-car.d)));
  if(staging||error>24)target=0;
  if(leaving)target=Math.min(8,Math.sqrt(7*(leg.end-car.d)));
 
@@ -277,15 +349,23 @@ export function stepGuide(s,dt,occupied,stagingClear=()=>true){
   }
   next=lo;
  }
- if(next<=car.d||occupied(guidePose(track,leg,next))){
+ const destination=guidePose(track,leg,next);
+ // Check the full body through a changed exit's approach, including
+ // intermediate headings. Only an existing crossing lease admits a strip.
+ const rerouting=joining&&!leaving&&!car.reservation;
+ if(next<=car.d||occupied(destination)||rerouting&&
+    !vanClear(destination,surfaces.get(airportOf(s)).surface,runwayStrips(s))){
   nextSpeed=0;
   next=car.d;
  }
  Object.assign(car,pose(next),{
-  d:next,speed:nextSpeed,state:nextSpeed<.1?'hold':leaving?'withdraw':'lead',
-  lights:true,beacon:s.time%.84<.45,coverage:1,
+  d:next,speed:nextSpeed,state:nextSpeed<.1?'hold':leaving?'withdraw':joining||waiting?'join':'lead',
+  // Ease into the distant scene during rollout, before the turn.
+  lights:true,beacon:s.time%.84<.45,coverage:Math.min(1,(car.coverage??1)+dt/2),
  });
  if(car.d>=leg.end){
+  delete car.reservation;
+  delete car.points;
   t.withdrawn=key+'/'+leg.start;
   // The job releases its lane. The body remains at the off-route bay
   // under normal scenery LOD until the scene changes or the pilot skips.

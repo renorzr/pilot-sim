@@ -4,7 +4,7 @@ import {airportOf,airportBaseId} from '../airports/registry.js';
 import {operationsPlan,serviceAt,vehicleLengths} from '../airports/airport-operations.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
 import {towTrack,TOW_APPROACH,TOW_EXIT} from './arrival-tow.js';
-import {clearIneligibleGuides,guiding,stepGuide} from './follow-me.js';
+import {clearIneligibleGuides,guideOnDuty,stepGuide} from './follow-me.js';
 import {servicePhase,serviceFleet,playerTug,playerService,responseFleet} from './service.js';
 import {coupledBody,aircraftPose,roadPose,offset,taxiPose,towVehicle,ease} from './routes.js';
 import {departureOf} from '../missions/ground.js';
@@ -226,7 +226,7 @@ export function advanceTraffic(s,dt){
    ...(link.through?{owner:'aircraft',action:'outbound',route:0}:{}),
   };
  }
- const active=!eventPlan&&guiding(s);
+ const active=!eventPlan&&guideOnDuty(s);
  if(!active){delete t.guide;delete t.withdrawn;}
  if(t.parkedGuides)clearIneligibleGuides(s);
  t.last=s.time;
@@ -263,7 +263,7 @@ export function advanceTraffic(s,dt){
  }
  // Unlike the fixed-rate background jobs, the escort shares the aircraft
  // physics clock so a 100 ms dispatch tick cannot jump through the player.
- if(active&&(t.guide||t.ticks>0))stepGuide(s,dt,p=>occupied(s,context,p,night),p=>stagingClear(context,p));
+ if(active&&(t.guide||s.ground.arrival||t.ticks>0))stepGuide(s,dt,p=>occupied(s,context,p,night),p=>stagingClear(context,p));
 }
 
 // The compiler reserves the full stand disc at every sample of the link.

@@ -424,6 +424,7 @@ export function advanceFlight(s,input,dt,options){
  const dispatch=()=>{advanceTraffic(s,Math.min(dt,.05));dispatched=true;};
  const result=advanceFlightStep(s,input,dt,options,dispatch);
  if(!dispatched)dispatch();
+ if(s.result&&s.ground?.arrival)clearIneligibleGuides(s);
  if(!s.presentationKind&&!arrivalPreview(s)&&!s.sichuan?.incapacitation)updateStallWarning(s,clamp(dt,0,.05),emit);
  updateFlightEnvelope(s,clamp(dt,0,.05),{suspended:arrivalPreview(s)});if(s.af447&&!s.result){assessAf447(s,clamp(dt,0,.05));s.warning=s.stallWarning?.active?'STALL · 失速警告':'';}
  if(s.ural178&&s.result&&!s.result.scores){
@@ -550,7 +551,12 @@ function advanceFlightStep(s,input,dt,options,dispatch){
   if(!groundActive(s)&&!s.airborne&&s.airData.groundSpeed>3&&Math.abs(s.x)>RUNWAY.width/2)fail(s,'滑出跑道','小幅操纵方向保持中心线，使用刹车减速。');
   if(!groundActive(s)&&!s.airborne&&s.z< -RUNWAY.length&&s.airData.groundSpeed>8)fail(s,'冲出跑道','及时收至 IDLE，确认扰流板、自动刹车或反推工作。');
   if(s.landed&&!s.goAround&&!s.result&&!taxiInActive(s)&&!emergencyLanding(s)){
-    if(s.airline?.arrivalReached||s.airline?.cruiseSkipped){if(initializeTaxiIn(s,scoreLanding(s)))groundCheckpoint(s,'着陆完成 · 手动脱离跑道');}
+    if(s.airline?.arrivalReached||s.airline?.cruiseSkipped){
+      if(initializeTaxiIn(s,scoreLanding(s))){
+        dispatch();
+        groundCheckpoint(s,'着陆完成 · 手动脱离跑道');
+      }
+    }
     else if(s.airData.groundSpeed<.6){s.velocity.x=s.velocity.z=0;refreshAirData(s);s.result={success:true,title:'平安落地',detail:s.gates.some(g=>!g.passed)?'已停稳。下次在稳定检查点前完成构型与速度调整。':'从进近、构型检查到接地停稳，你完成了整段飞行。',score:scoreLanding(s)};}
   }
   if(s.mode!=='landing'||s.route?.active&&!s.route.inFinal||s.landed||s.result)resetApproachMonitor(s);

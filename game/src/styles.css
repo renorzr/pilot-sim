@@ -131,3 +131,7 @@
  .stage:not(.result-active) .radio-caption.taca110{bottom:50%;width:48%;max-width:48%}
  .radio-caption.taca110 p{font-size:clamp(10px,1.55cqw,12px)}
 }
+
+.flight-controls { display: contents; }
+.flight-controls:disabled :is(button, input, select, .stick-pad),
+.touch-controls[inert] button { cursor: not-allowed; opacity: .55; }

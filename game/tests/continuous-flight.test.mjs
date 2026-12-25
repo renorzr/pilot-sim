@@ -255,3 +255,19 @@ test('cloud field and twilight survive a continuous handoff, rotated exterior ca
  for(const k of ['altitude','base','top','u','v','coverage','inside'])assert(Math.abs(before[k]-after[k])<1e-6,k);
  assert.deepEqual(read(restoreCheckpoint(s),rotated),after);
 });
+
+test('Hongqiao 18R departure and approach use the same cloud field at 2950 ft',()=>{
+ const s=createFlight(null,{levelId:'sha-pvg',randomEvents:false,operationsSeed:2945});
+ const read=(time,z,mode)=>{
+  const state={...s,mode,time,x:13,y:2950/FT,z};
+  return sampleClouds(state,state);
+ };
+ for(const [time,z] of [[384,-14150],[388,-14530],[394,-15112]]){
+  const f=read(time,z,'takeoff');
+  assert.equal(f.inside,read(time,z,'landing').inside);
+  assert(f.level>.3&&f.level<.4&&f.coverage<.12);
+  if(time===384)assert(f.inside>.95);
+  if(time===388)assert(f.inside>0&&f.inside<.95);
+  if(time===394)assert.equal(f.inside,0);
+ }
+});

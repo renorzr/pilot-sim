@@ -163,13 +163,15 @@ import {createFlight,FT} from '../src/flight.js';
 import {updateVisualReferences} from '../src/sim/systems.js';
 
 test('airport overview clears both cloud passes without clearing weather or changing the next flight frame',()=>{
- const airport=airportOf('daxing'),s=createFlight(null,{levelId:'pkx-pvg',operationsSeed:170,randomEvents:false});
+ const airport=airportOf('daxing'),s=createFlight(null,{levelId:'pkx-pvg',operationsSeed:2,randomEvents:false});
  const {scene,camera,env,runway,loaded}=fixture(airport.id);
  const sky=new THREE.Texture();
  loaded(sky);
  const mesh=camera.getObjectByName('dynamic-clouds'),u=mesh.material.uniforms;
  const eye={x:airport.viewCenter.x+Math.sin(.55)*2100,y:1250,z:airport.viewCenter.z+Math.cos(.55)*2100};
  const live=sampleClouds(s,eye,airport),overview=sampleClouds(s,eye,airport,true);
+ // The former height-only whiteout at this same eye is actually a gap.
+ assert.equal(sampleClouds({...s,operationsSeed:170},eye,airport).inside,0);
  assert.equal(live.inside,1);
  assert(live.mid>0);
  for(const k of ['base','top','level','altitude','coverage','u','v','shear'])assert.equal(overview[k],live[k],k);
@@ -197,6 +199,82 @@ test('airport overview clears both cloud passes without clearing weather or chan
  assert(Number.isFinite(hiddenTerrainBelow(sampleClouds(wet,high,airport))));
  assert.equal(hiddenTerrainBelow(sampleClouds(wet,high,airport,true)),-Infinity);
  env.dispose();
+});
+
+test('LAX 7R cloud edges and gaps restore the weather fog at constant altitude in either direction',()=>{
+ const s=createFlight(null,{levelId:'lax-landing',runwayId:'7R',operationsSeed:2587});
+ const {camera,scene,env,runway}=fixture(s.airportId);
+ const u=camera.getObjectByName('dynamic-clouds').material.uniforms;
+ const along=t=>sampleClouds({...s,time:t},{x:s.x+24*t,y:s.y,z:s.z-110*t});
+ const forward=Array.from({length:301},(_,i)=>along(i/20));
+ assert(forward.every(f=>f.level>.38&&f.level<.62&&f.coverage<.12));
+ assert.equal(forward[0].inside,1);
+ assert.equal(forward.at(-1).inside,0);
+ for(let i=1;i<forward.length;i++){
+  assert(Math.abs(forward[i-1].inside-forward[i].inside)<.1);
+  assert.equal(along((300-i)/20).inside,forward[300-i].inside);
+ }
+ const edge=forward.find(f=>f.inside>.3&&f.inside<.7);
+ assert(edge);
+ for(const visibility of [42000,550])for(const detail of [0,1]){
+  const {atmosphere,surface}=environmentInputs({...s.weather,visibility},0);
+  const range=atmosphereRange(edge.altitude,atmosphere,450000);
+  const draw=f=>env.update(atmosphere,surface,runway,range,f,detail);
+  draw(null);
+  const clear=scene.fog.color.clone();
+  for(const f of [forward[0],edge,forward.at(-1)]){
+   draw(f);
+   assert.equal(u.inside.value,f.inside);
+   assert.equal(u.level.value,f.level);
+   assert.equal(u.detail.value,detail);
+   assert.equal(scene.fog.density,Math.hypot(range.density,.009*f.inside));
+   assert(scene.fog.color.equals(clear.clone().lerp(new THREE.Color('#d8e0e6'),f.inside)));
+   assert(u.haze.value.equals(scene.fog.color));
+  }
+  assert.equal(scene.fog.density,range.density);
+  assert(scene.fog.color.equals(clear));
+ }
+ env.dispose();
+});
+
+test('increasing cloud cover fills the same patch without moving the noise or clearing cruise cover',()=>{
+ const s=createFlight(null,{levelId:'lax-landing',runwayId:'7R',operationsSeed:2587});
+ s.time=8;s.x+=192;s.z-=880;
+ const at=overcast=>{
+  const state={...s,weather:{...s.weather,overcast}};
+  const f=sampleClouds(state,s);
+  return sampleClouds(state,{...s,y:s.y-f.mid});
+ };
+ const light=at(0),medium=at(.5),heavy=at(1);
+ for(const k of ['u','v','shear']){
+  assert.equal(light[k],medium[k]);
+  assert.equal(light[k],heavy[k]);
+ }
+ assert(light.inside<medium.inside&&medium.inside<heavy.inside);
+ assert(heavy.inside>.95);
+ const cruise=createFlight(null,{levelId:'takeoff',operationsSeed:44,weather:{overcast:1}});
+ const high=sampleClouds(cruise,{...cruise,y:10000});
+ assert.equal(high.inside,0);
+ assert.equal(high.blanket,1);
+ assert.equal(hiddenTerrainBelow(high),high.base-100);
+});
+
+test('cloud density is continuous across repeated texture edges and wind shear wraps',()=>{
+ const s=createFlight(null,{levelId:'takeoff',operationsSeed:0,weather:{wind:{speedKt:0}}});
+ const at=(u,v,time=0)=>{
+  const airport={...airportOf(s),unproject:()=>({longitude:u*360/1024,latitude:v*360/1024})};
+  const state={...s,time},f=sampleClouds(state,s,airport);
+  return sampleClouds(state,{...s,y:(f.base+f.top)/2-airport.elevationM},airport).inside;
+ };
+ for(const sample of [(p,d)=>at(d,p),(p,d)=>at(p,d),(p,d)=>at(p,p,4800+d)]){
+  let edges=0;
+  for(let i=0;i<64;i++){
+   const p=i/64,a=sample(p,-1e-8),b=sample(p,1e-8);
+   if(a>.05&&a<.95)edges++;
+   assert(Math.abs(a-b)<1e-4);
+  }
+  assert(edges>0);
+ }
 });
 
 test('seeded cloud floor, depth and drift stay continuous through both faces in either direction',()=>{

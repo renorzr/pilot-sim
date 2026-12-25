@@ -76,6 +76,13 @@ state. The coordinate, seed, wind and clock come from the sampled flight. The
 optional recorded time plan lets long routes finish their sky transition before
 changing airport frames.
 
+Within the vertical cloud envelope, two bilinear reads of the shared noise
+texture locate the eye in the wind-driven bank and its rotated wisps. The
+coverage-adjusted density drives scene fog, fog colour and the sky veil in
+both detail tiers. Gaps retain the mission's atmospheric range. To compare
+live and replay frames, check the camera position and simulation time along
+with `inside`, `fogDensity` and `fogColor` in `window.__flightSim.stats().clouds`.
+
 The help panel's cloud detail limit persists locally. Medium permits three
 near-field density samples. Low retains both distant layers and crossing fog.
 A two-second window of foreground draws selects low below 30 FPS after at least

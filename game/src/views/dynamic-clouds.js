@@ -8,6 +8,28 @@ import {EARTH_RADIUS} from './earth-render-frame.js';
 const {smoothstep:step,lerp}=THREE.MathUtils;
 const circumference=2*Math.PI*EARTH_RADIUS,period=circumference/1024;
 const fract=x=>x-Math.floor(x);
+const bodyWeight=.74,coverScale=.38,edge=.35,core=.57;
+
+// Sample the red channel exactly as a repeating, linearly filtered texture
+// at level zero. Texel centres are half a texel in from the tile boundary.
+function noiseHeight(u,v){
+ const data=cloudNoise(),x=u*size-.5,y=v*size-.5;
+ const i=Math.floor(x),j=Math.floor(y);
+ const left=i&(size-1),right=(i+1)&(size-1);
+ const a=(j&(size-1))*size,b=((j+1)&(size-1))*size;
+ return lerp(lerp(data[2*(a+left)],data[2*(a+right)],x-i),
+             lerp(data[2*(b+left)],data[2*(b+right)],x-i),y-j)/255;
+}
+
+// At the eye the ray offset is zero. Use the same rotated second octave
+// and coverage threshold as the visible bank, independent of detail tier.
+function localDensity(u,v,shear,coverage){
+ const body=noiseHeight(u,v),wisps=noiseHeight(4*u-3*v,3*u+4*v+shear);
+ const shape=lerp(wisps,body,bodyWeight)+coverScale*(coverage-.5);
+ // Even a small fraction of dense fog obscures distant terrain. Let thin
+ // fringes fade back to the weather's optical range before the clear gap.
+ return step(shape,edge,core)**2;
+}
 
 // Follow the aircraft's geographic anchor even for a distant replay camera.
 // Offset the eye in compass metres, independent of the current runway datum.
@@ -55,12 +77,14 @@ export function sampleClouds(s,eye,airport=airportOf(s),airportOverview=false){
  // Keep the airport overview looking out from below the deck. Both scene
  // fog and the sky shader consume inside, and terrain culling uses blanket.
  // Leave the actual heights, weather visibility and wind drift intact.
- const inside=airportOverview?0:step(level,-.12,.38)*(1-step(level,.62,1.12));
+ const vertical=airportOverview?0:step(level,-.12,.38)*(1-step(level,.62,1.12));
  const coverage=.5+.26*front+.14*wave+.5*storm;
+ const u=fract(x),v=fract(y),shear=fract(s.time/4800);
+ const inside=vertical>0?vertical*localDensity(u,v,shear,coverage):0;
  const blanket=airportOverview?0:step(coverage,.69,.87)*step(altitude-top,100,900);
  const mid=altitude-(base+top)/2;
  return {base,top,altitude,level,inside,coverage,blanket,eastScale,mid:airportOverview?Math.min(mid,-120):mid,
-  u:fract(x),v:fract(y),shear:fract(s.time/4800),heading:airport.runway.heading*RAD};
+  u,v,shear,heading:airport.runway.heading*RAD};
 }
 
 // Only cull terrain whose entire height interval lies behind the opaque
@@ -146,7 +170,7 @@ const fragmentShader=`
  uniform sampler2D clouds;
  uniform vec3 haze,zenith,shade,light;
  uniform vec2 origin,axis;
- uniform float eastScale,shear,mid,inside,coverage,blanket,dip,detail;
+ uniform float eastScale,shear,mid,level,inside,coverage,blanket,dip,detail;
  uniform mat4 projectionMatrix;
  #ifdef USE_LOGARITHMIC_DEPTH_BUFFER
   uniform float logDepthBufFC;
@@ -182,7 +206,7 @@ const fragmentShader=`
   // integer rotation keeps the two scales seamless across tile boundaries.
   vec2 face=uv-slope*(body.r-.45)*210./max(.10,facing);
   vec2 wisps=texture2D(clouds,mat2(4.,3.,-3.,4.)*face+vec2(0.,shear)).rg;
-  float height=body.r*.74+wisps.r*.26;
+  float height=mix(wisps.r,body.r,${bodyWeight});
   float relief=body.g*.65+wisps.g*.35;
   // Only the medium tier integrates local density through the cloud face.
   if(detail>0. && path<16000. && facing>0.){
@@ -196,24 +220,28 @@ const fragmentShader=`
    float weight=detail*(1.-smoothstep(5000.,16000.,path))*smoothstep(0.,.12,facing);
    relief+=weight*(density/3.-.4)*.36;
   }
-  float shape=height+mix(.38,.24,above)*(coverage-.5);
-  float opacity=mix(smoothstep(.35,.57,shape),smoothstep(.055,.29,shape),above);
+  // Keep holes open within the layer. Ease into the denser cruise view
+  // only at the top, and fade the projected sheet through its depth flip.
+  float topView=above*smoothstep(.9,1.12,level);
+  float sheet=smoothstep(0.,120.,abs(mid));
+  float shape=height+mix(${coverScale},.24,topView)*(coverage-.5);
+  float opacity=mix(smoothstep(${edge},${core},shape),smoothstep(.055,.29,shape),topView);
   opacity=mix(opacity,1.,blanket);
   float lit=mix(.54-.32*height,.14+.81*height,above)+1.02*(relief-.5);
   vec3 bank=mix(shade,light,clamp(lit,0.,1.));
   float horizon=smoothstep(.0,.10,facing-dip*above);
   bank=mix(haze,bank,horizon*(1.-smoothstep(20000.,110000.,path)));
-  vec3 color=mix(sky,bank,opacity*smoothstep(0.,.06,facing));
+  vec3 color=mix(sky,bank,sheet*opacity*smoothstep(0.,.06,facing));
   float alpha=1.;
   if(above>0. && d.y<0.){
-   color=bank;
-   alpha=mix(1.,opacity,horizon);
+   color=mix(haze,bank,sheet);
+   alpha=sheet*mix(1.,opacity,horizon);
   }
   // The mist follows the wind even when the deck fills the entire view.
   vec2 mistUV=origin*23.+en*.31+vec2(d.y*.29,shear);
   float mist=inside>0.?texture2D(clouds,mistUV).r:.5;
-  // Terrain converges to unmodulated haze at the horizon. Also keep
-  // downward rays identical on both sides of the mid-plane depth change.
+  // Terrain converges to unmodulated haze at the horizon. Keep the eye
+  // veil independent of the projected sheet, even at full opacity.
   vec3 veil=haze*(1.+.2*(mist-.5)*smoothstep(0.,.22,d.y));
   gl_FragColor=vec4(mix(color,veil,inside),mix(alpha,1.,inside));
   #include <colorspace_fragment>
@@ -226,7 +254,7 @@ export function createCloudSky(camera,haze){
  noise.generateMipmaps=true;noise.needsUpdate=true;
  const uniforms={clouds:{value:noise},haze:{value:haze},origin:{value:new THREE.Vector2()},axis:{value:new THREE.Vector2()}};
  for(const key of ['zenith','shade','light'])uniforms[key]={value:new THREE.Color()};
- for(const key of ['eastScale','shear','mid','inside','coverage','blanket','dip','detail'])uniforms[key]={value:0};
+ for(const key of ['eastScale','shear','mid','level','inside','coverage','blanket','dip','detail'])uniforms[key]={value:0};
  const material=new THREE.ShaderMaterial({uniforms,vertexShader,fragmentShader,transparent:true,depthWrite:false,toneMapped:false});
  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(2,2),material);
  mesh.name='dynamic-clouds';mesh.frustumCulled=false;mesh.renderOrder=20;
@@ -242,7 +270,7 @@ export function createCloudSky(camera,haze){
    uniforms.mid.value=f.mid;
    uniforms.detail.value=detail;
    uniforms.dip.value=(range?.horizon??0)/EARTH_RADIUS;
-   for(const key of ['eastScale','shear','inside','coverage','blanket'])uniforms[key].value=f[key];
+   for(const key of ['eastScale','shear','level','inside','coverage','blanket'])uniforms[key].value=f[key];
    uniforms.zenith.value.set(dawn?'#8098bd':'#3476b4').lerp(grey,storm).lerp(nightSky,night);
    uniforms.shade.value.set(dawn?'#897f8b':'#7389a1').lerp(nightShade,night);
    uniforms.light.value.set(dawn?'#ffe4bc':'#fffefa').lerp(grey,.65*storm).lerp(nightLight,night);

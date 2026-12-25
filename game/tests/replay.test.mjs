@@ -299,3 +299,22 @@ test('cloud sampling seeks directly and old recordings fall back without route c
  assert(Object.values(field).every(Number.isFinite));
  assert.deepEqual(sampleClouds(r.sample(0,0),legacy),field);
 });
+
+test('cloud core, edge and gap reproduce at the recorded eye after out-of-order seeks',()=>{
+ const s=createFlight(null,{levelId:'lax-landing',runwayId:'7R',operationsSeed:2587});
+ const recording=new FlightRecording(),live=[];
+ const {x,z}=s;
+ for(let i=0;i<=300;i++){
+  s.time=i/20;s.x=x+24*s.time;s.z=z-110*s.time;
+  recording.observe(s);
+  live.push(sampleClouds(s,s).inside);
+ }
+ assert.equal(live[0],1);
+ assert.equal(live[300],0);
+ const edge=live.findIndex(v=>v>.3&&v<.7);
+ assert(edge>0);
+ for(const i of [300,edge,0,edge,300]){
+  const frame=recording.sample(0,i/20);
+  assert(Math.abs(sampleClouds(frame,frame).inside-live[i])<1e-6);
+ }
+});

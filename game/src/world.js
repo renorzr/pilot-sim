@@ -448,7 +448,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
     cockpitLight:()=>cockpitLight,
     frameRevision:()=>frameRevision,
     frameStats:()=>({airportId,updateCount,renderCount}),
-    stats() { return { clouds:cloudField&&{...cloudField,detail:cloudQuality.detail,limit:cloudQuality.limit},crops:updateEvent?.cropStats?.(),operations:operations?.stats(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,rendererMemory:{...renderer.info.memory,programs:renderer.info.programs?.length||0},exitSigns,city:city?.stats()??null,replayDetails:replayDetails?.stats()??null,historyEffects:historyEffects?.stats()??null }; },
+    stats() { return { clouds:cloudField&&{...cloudField,fogDensity:scene.fog.density,fogColor:scene.fog.color.getHexString(),detail:cloudQuality.detail,limit:cloudQuality.limit},crops:updateEvent?.cropStats?.(),operations:operations?.stats(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,rendererMemory:{...renderer.info.memory,programs:renderer.info.programs?.length||0},exitSigns,city:city?.stats()??null,replayDetails:replayDetails?.stats()??null,historyEffects:historyEffects?.stats()??null }; },
     dispose() {
       if(disposed)return;
       disposed=true;cityController.abort();operations?.dispose();environment.dispose();stopLanguage();resizeObserver.disconnect();contactShadow.dispose();oceanWorld?.dispose();updateEvent?.dispose?.();historyEffects?.dispose();qf32Effects?.dispose();replayDetails?.dispose();aircraft?.dispose();city?.dispose();enrouteGround?.dispose();regionWorld?.dispose();surfaceColor?.dispose();

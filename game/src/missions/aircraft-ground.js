@@ -3,7 +3,8 @@ import {airportOf} from '../airports/registry.js';
 import {sceneryFrame} from '../regions/scenery-frame.js';
 
 const departures=new WeakMap(),arrivals=new WeakMap();
-const setback=source=>aircraftDefinition(source).airportCompatibility?.standSetbackM??Math.max(0,Math.max(...aircraftDefinition(source).geometry.cityEnvelope.longitudinalStations)-15);
+const envelopeSetback=source=>Math.max(0,Math.max(...aircraftDefinition(source).geometry.cityEnvelope.longitudinalStations)-15);
+const setback=source=>aircraftDefinition(source).airportCompatibility?.standSetbackM??envelopeSetback(source);
 const back=(point,extra)=>({...point,x:point.x-Math.sin(point.yaw)*extra,z:point.z+Math.cos(point.yaw)*extra});
 const replace=(points,from,to)=>points.map(p=>Math.hypot(p.x-from.x,p.z-from.z)<.01?{...p,...to}:p);
 export function clearancePath(points,airportId,model){
@@ -49,7 +50,9 @@ export function aircraftArrival(base,source){return cached(arrivals,base,source,
  // the offset before the turn from B. Keep the old departure/replay pack.
  const west=airportOf(base.airportId).arrivalOffsetM||0;
  const align=p=>({...p,x:p.x-west*Math.cos(base.stand.yaw),z:p.z-west*Math.sin(base.stand.yaw)});
- const stand=back(west?align(base.stand):base.stand,extra);
+ // On this offset lead the surveyed nose-wheel setback alone can leave
+ // the forward fuselage inside T1. Keep the same clearance as the A320.
+ const stand=west?back(align(base.stand),Math.max(extra,envelopeSetback(source))):back(base.stand,extra);
  const exits=base.exits.map(exit=>{
   const lead=west?exit.points.map(p=>p.sourceId===airportOf(base.airportId).arrivalLeadId?align(p):p):exit.points;
   const points=clearancePath(replace(lead,base.stand,stand),base.airportId,source);

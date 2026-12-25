@@ -123,15 +123,19 @@ export function updateAirline(s,dt,{checkpoint}){
   else{s.result.levelCleared=false;s.result.title='已停稳 · 航班目标待完成';s.result.detail='完成始发离场、目的机场两个稳定检查点和机位停靠后才能通关。';}
  }
 }
-export function airlineInstruction(s){
+export function airlineInstruction(s,taskVisible=false){
  const a=s.airline;if(!a)return null;
  if(arrivalPreview(s))return '目标机场展示 · 自动进近简报';
- if(a.phase==='arrival')return `${a.navigation.points[a.navigation.index].name} · 按 ND / FD 飞行，按需提前减速和准备构型`;
+ if(a.phase==='arrival')return taskVisible?'按 ND / FD 飞行，提前减速和准备构型':`${a.navigation.points[a.navigation.index].name} · 按 ND / FD 飞行，按需提前减速和准备构型`;
  if(['climb','cruise-ready'].includes(a.phase)){
   if(a.navigation.endPassed)return '离场段已完成 · 保持稳定后继续飞往目的机场';
   if(s.gear)return '航班离场 · 正爬升后 G 收轮';
   if((s.y-runwayOf(s).ground)*FT>500&&s.throttle>.845)return '航班离场 · L 选择 CL，继续爬升至许可高度';
   if(a.phase==='cruise-ready'&&canSkipCruise(s))return a.profile.short?'离场已稳定 · 继续同城转场，也可跳过剩余航程':'离场已稳定 · 继续飞行，也可跳过剩余航程';
+  if(taskVisible){
+   const mode=s.atc?.clearance?.mode;
+   return mode==='HDG'?'保持许可航向':mode==='INTERCEPT'?'按雷达引导截获航路':'按 ND / FD 继续离场';
+  }
   return departureInstruction(s)||`航班离场 · ${a.navigation.index?'转入目的地航路':'保持跑道方向爬升'} · ${a.navigation.altitude} ft`;
  }
  if(['enroute','enroute-descent'].includes(a.phase))return a.waitingForArrival?'保持航路 · 等待进近引导':a.phase==='enroute-descent'?'到港下降 · 按 ND / FD 飞行，也可跳过剩余航程':a.profile.short?'同城转场 · 按许可高度继续飞往目的机场':'航路飞行 · 按 ND / FD 飞行，也可跳过剩余航程';

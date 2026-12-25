@@ -238,9 +238,15 @@ export function afterGroundPhysics(s,previous,dt,{checkpoint}){
   if(g.alignedSeconds>=.7){g.lineupComplete=true;transition(s,'takeoff-clearance');queueRadio(s,'takeoff');checkpoint(s,`${rw} 已对正 · 等待起飞许可`);}
  }
 }
-export function groundInstruction(s){
+export function groundInstruction(s,taskVisible=false){
  const g=s.ground;if(!g||s.airborne||g.takeoffCleared)return null;const departure=departureOf(s),rw=runwayOf(s).id;
  if(taxiSpeedHigh(s)&&(!g.arrival||g.speedReminderSeconds>0))return '滑行速度偏高 · S 收小推力，空格刹车';
+ if(taskVisible){
+  if(g.stage==='holding'||g.stage==='takeoff-clearance')return '保持刹车，等待塔台指令';
+  if(g.stage==='lineup'&&!pastLineup(s)&&distance(s,departure.lineup)>=30)return '低速转弯，手动对正跑道';
+  if(g.stage==='runway-exit')return '低速脱离跑道，注意让行';
+  if(g.stage==='taxi-in')return '沿导航接近机位 · 12 kt 以下自动接管';
+ }
  if(g.arrival){if(g.stage.startsWith('tow-'))return '自动牵引入位 · 无需操纵';if(g.stage==='runway-exit')return `低速脱离跑道 · 出口 ${g.exit} · 按地面导航滑行`;if(g.stage==='taxi-in')return `滑行至 ${g.stand} 机位 · 可跳过剩余滑行`;return '机位停稳 · 机组自动关车';}
  if(g.stage==='gate')return `${departure.stand.ref} 机位 · 自动离位准备，收听地面通话`;
  if(g.stage==='leaving')return '自动推出 · 牵引车脱离后接管滑行';

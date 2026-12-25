@@ -580,7 +580,7 @@ function advanceFlightStep(s,input,dt,options,dispatch){
   observeEmergency(s,dt,queueRadio);
   if(s.stallWarning.active)s.warning='STALL · 失速警告 · 前推侧杆降低迎角';else if(s.warning.startsWith('STALL'))s.warning='';
 }
-export function getInstruction(s){
+export function getInstruction(s,taskVisible=false){
  if(s.taca110)return s.stallWarning?.active?'STALL':s.warning||'TACA 110 · MANUAL';
  if(s.cx780)return s.result?.title||s.warning||'VHHH · RWY 07L';
  if(!s.result&&s.flightEnvelope?.conditions.length&&!s.stallWarning?.active&&!s.terrain?.level)return s.flightEnvelope.conditions[0].label;
@@ -589,7 +589,7 @@ export function getInstruction(s){
  if(s.qf32)return qf32Instruction(s);
   if(s.result)return s.result.title;
   if(isHistorical(s))return historicalInstruction(s);
-  const groundHint=groundInstruction(s);if(groundHint)return groundHint;
+  const groundHint=groundInstruction(s,taskVisible);if(groundHint)return groundHint;
   if(s.stallWarning?.active)return 'STALL · 失速警告 · 前推侧杆降低迎角';
   if(s.terrain?.level===2)return s.engines.every(e=>e.status!=='running')?'PULL UP · 前方地形，无动力转向可达低地':'PULL UP · 地形危险，推至 TOGA、↓ 后拉爬升并避开山体';
   if(s.terrain?.level===1)return 'TERRAIN AHEAD · 前方地形升高，检查航线与净空';
@@ -597,9 +597,9 @@ export function getInstruction(s){
   if(s.cx780)return s.warning||'VHHH · RWY 07L';
   if(s.ural178)return s.warning||(s.messageUntil>s.time?s.message:'U6 178 · '+s.ural178.stage.toUpperCase());
   const eventHint=eventInstruction(s);if(eventHint)return eventHint;
-  if(s.routeProtection?.warning&&!s.routeProtection.suspended)return `航路偏离 ${(s.routeProtection.distance/1000).toFixed(1)} km · 按 ND 修正航迹`;
+  if(s.routeProtection?.warning&&!s.routeProtection.suspended)return taskVisible?'按 ND 修正航迹':`航路偏离 ${(s.routeProtection.distance/1000).toFixed(1)} km · 按 ND 修正航迹`;
   if(s.atc?.deviation&&s.atc.seconds>=6)return '空管提醒 · '+s.atc.deviation.text;
-  const airlineHint=airlineInstruction(s);if(airlineHint)return airlineHint;
+  const airlineHint=airlineInstruction(s,taskVisible);if(airlineHint)return airlineHint;
   const missionHint=levelInstruction(s);if(missionHint)return missionHint;
   if(s.warning)return s.warning;
   if(s.messageUntil>s.time)return s.message;
@@ -613,6 +613,7 @@ export function getInstruction(s){
     return `保持复飞航向，继续爬升至 ${s.selectedAltitude} ft`;
   }
   if(s.landed){if(s.throttle>aircraftDefinition(s).thrust.idleThreshold)return '接地 · 推力杆收到 IDLE';if(!s.spoilersDeployed)return 'B 预位扰流板 · 空格刹车';if(!s.reverse&&s.speed*KT>70&&s.engines.some(e=>e.status==='running'))return 'V 开启反推，保持跑道中心';return s.speed*KT<70&&s.reverse?'低于 70 kt · V 收反推，继续制动':'保持中线，刹车至完全停稳';}
+  if(taskVisible&&s.mode==='takeoff'&&!s.airborne&&!s.flaps&&s.throttle<.87&&!flapsJammed(s))return '按 F 设置起飞襟翼，再加推力';
   if(s.mode==='takeoff'){if(s.airborne)return s.gear?'正爬升 · G 收起落架':'松键回杆，保持爬升';return s.speed*KT<aircraftDefinition(s).operations.rotationSpeedKt?'推力杆 FLX / TOGA · 保持跑道中心':s.pitch>(aircraftDefinition(s).operations.rotationPitchRad??.19)?(aircraftDefinition(s).operations.rotationPitchRad?'松键保持当前姿态 · 等待离地':'松键保持约 12° 姿态 · 等待离地'):`达到起飞速度 · 按 ↓ 后拉至约 ${Math.round((aircraftDefinition(s).operations.rotationPitchRad??(12*RAD))/RAD)}°`;}
   const ra=radioAltitude(s),nm=s.z/NM;
   if(ra<30)return s.throttle>aircraftDefinition(s).thrust.idleThreshold?'轻按 ↓ 拉平 · 推力收到 IDLE':'保持拉平姿态，准备主轮接地';

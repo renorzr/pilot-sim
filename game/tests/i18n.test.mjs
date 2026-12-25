@@ -344,3 +344,15 @@ test('live flight captions switch both ways while the recorded transmission keep
   }
  }finally{setLanguage('zh');}
 });
+
+test('flight task labels distinguish ATC, crossing restrictions and rotation targets',()=>{
+ for(const [label,english] of Object.entries({
+  '许可高度':'Cleared altitude','许可限速':'ATC speed limit','过点限速':'Crossing speed limit',
+  '过点高度':'Crossing altitude','管制航向':'Assigned heading','计划航迹':'Planned track',
+  '按 ND 修正航迹':'Correct track using ND','尚无进入许可':'Entry NOT yet cleared',
+  '转段高度':'Leg ends at','已获起飞许可':'Cleared for takeoff','抬轮参考':'Rotation speed',
+ })){
+  assert.equal(t(label,'zh'),label);
+  assert.equal(t(label,'en'),english);
+ }
+});

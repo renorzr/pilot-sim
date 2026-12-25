@@ -2,13 +2,21 @@ import {guiding} from './traffic/follow-me.js';
 import {taxiRange} from './missions/taxi-speed.js';
 import {playerPush} from './traffic/service.js';
 import {ArrowCounterClockwise} from '@phosphor-icons/react';
-import {PHASES,KT,skipPushback} from './flight.js';
+import {PHASES,skipPushback} from './flight.js';
 import {runwayHeading} from './airports/registry.js';
 import {departureOf,taxiPoints,entryPoints,groundTarget,remainingTaxiDistance,skipTaxi} from './missions/ground.js';
 import {canSkipTaxiIn,skipTaxiIn,canSkipTow,skipTow} from './missions/taxi-in.js';
 
 function TaxiHint({state}){
  return <>{'建议滑行'} {taxiRange} · {guiding(state)?'保持车距，转弯减速':'沿标线滑行，转弯减速'}</>;
+}
+
+function TaxiDetails({heading}){
+ return <details className="task-details">
+  <summary>滑行操作</summary>
+  {heading!=null&&<p className="ground-keys">机位目标航向 {heading}°T</p>}
+  <p className="ground-keys">W / S 推力 · ← / → 前轮转向<br/>空格刹车 · 松键转向回中</p>
+ </details>;
 }
 
 export function GroundPanel({state:s,onAction,onRetry}){
@@ -20,12 +28,16 @@ export function GroundPanel({state:s,onAction,onRetry}){
  const path=ps=>ps.map(p=>{const v=map(p);return`${v.x},${v.y}`;}).join(' '),p=map(s),hold=map(DEPARTURE.hold),target=groundTarget(s),aim=map(target);
  const distance=entry?Math.hypot(s.x-DEPARTURE.lineup.x,s.z-DEPARTURE.lineup.z):remainingTaxiDistance(s);
  const gate=['gate','leaving','skip'].includes(g.stage);
- return <aside className="procedure-panel ground-panel" aria-label="地面滑行导航">
-  <div className="procedure-heading"><span>{DEPARTURE.routeReferences.slice(0,4).join(' → ')} → {DEPARTURE.runwayId}</span><b>{PHASES[g.stage]}</b></div>
-  <div className="ground-data"><span>GS <b>{(s.airData.groundSpeed*KT).toFixed(1)}</b> kt</span><span>{entry?'对正目标':'等待点'} <b>{Math.round(distance)}</b> m</span></div>
-  <p className="ground-hint">{gate?'发动机、构型与离位由机组自动完成。':entry?'低速进入 · 对正中心线后停稳':<TaxiHint state={s}/>}</p>
+ return <aside tabIndex={0} key={g.stage} className="procedure-panel task-panel ground-panel" aria-label="地面滑行导航">
+  <div className="procedure-heading"><span>{DEPARTURE.routeReferences.join(' → ')}</span><b>{PHASES[g.stage]}</b></div>
+  <div className={`ground-permission ${g.entryCleared?'cleared':''}`}>ATC · {g.entryCleared?'已获进入许可 · 尚无起飞许可':g.stage==='holding'?'尚无进入许可':'跑道外等待 · 尚无进入许可'}</div>
+  <div className="ground-data">
+   {target.index<points.length-1&&<span>{target.name} · {Math.round(target.distance)} m</span>}
+   <span>{entry?'对正目标':'等待点'} {Math.round(distance)} m</span>
+  </div>
+  {g.stage==='taxi'&&<p className="ground-hint"><TaxiHint state={s}/></p>}
   {!!s.taxiAssessment?.penalty&&<p className="ground-hint" role="status">{`滑行超速累计扣 ${s.taxiAssessment.penalty} 分`}</p>}
-  {g.stage==='taxi'&&<button className="checklist-button skip-taxi" onClick={()=>onAction(skipTaxi)}>跳至跑道外等待点</button>}
+  {g.stage==='taxi'&&<button data-menu-focus className="checklist-button skip-taxi" onClick={()=>onAction(skipTaxi)}>跳至跑道外等待点</button>}
   {!gate&&<svg className="ground-map" viewBox="0 0 300 212" role="img" aria-label="滑行路线、等待点和飞机位置">
    <rect width="300" height="212" rx="6" fill="#10232d"/>
    <path d={`M ${map({x:0,z:bounds.z}).x} 5 V 207`} stroke="#52616a" strokeWidth={entry?40:13}/>
@@ -38,9 +50,8 @@ export function GroundPanel({state:s,onAction,onRetry}){
    {!entry&&<><text x="30" y="175" fill="#c5d6db" fontSize="11">{DEPARTURE.routeReferences[1]}</text><text x="133" y="104" fill="#c5d6db" fontSize="11">{DEPARTURE.routeReferences[2]}</text></>}
    <g transform={`translate(${p.x} ${p.y}) rotate(${s.yaw*180/Math.PI})`}><path d="M 0 -9 L 6 7 L 0 4 L -6 7 Z" fill="#b7eeff" stroke="#10232d" strokeWidth="1"/></g>
   </svg>}
-  <div className={`ground-permission ${g.entryCleared?'cleared':''}`}>{g.entryCleared?'已获进入许可 · 尚无起飞许可':'跑道外等待 · 尚无进入许可'}</div>
-  {!gate&&<p className="ground-keys">W / S 推力 · ← / → 前轮转向<br/>空格刹车 · 松键转向回中</p>}
-  <button className="stage-retry" onClick={onRetry}><ArrowCounterClockwise/>重试本阶段</button>
+  {!gate&&<TaxiDetails/>}
+  <button data-menu-focus className="stage-retry" onClick={onRetry}><ArrowCounterClockwise/>重试本阶段</button>
  </aside>;
 }
 
@@ -48,11 +59,17 @@ function ArrivalGroundPanel({state:s,onAction,onRetry}){
  const towing=canSkipTow(s);
  const g=s.ground,ps=g.points,remaining=remainingTaxiDistance(s),parking=['parking','parked'].includes(g.stage),standHeading=Math.round((runwayHeading(s)+g.stop.yaw*180/Math.PI+360)%360);
  const xs=ps.map(p=>p.x),zs=ps.map(p=>p.z),minX=Math.min(...xs)-60,minZ=Math.min(...zs)-60,w=Math.max(150,Math.max(...xs)-minX+60),h=Math.max(150,Math.max(...zs)-minZ+60);
- const map=p=>({x:20+(p.x-minX)/w*260,y:15+(p.z-minZ)/h*180}),plane=map(s),stand=map(g.stop),target=map(groundTarget(s));
- return <aside className="procedure-panel ground-panel arrival-ground-panel" aria-label="到港滑行导航">
+ const map=p=>({x:20+(p.x-minX)/w*260,y:15+(p.z-minZ)/h*180}),plane=map(s),stand=map(g.stop),next=groundTarget(s),target=map(next);
+ return <aside tabIndex={0} key={g.stage} className="procedure-panel task-panel ground-panel arrival-ground-panel" aria-label="到港滑行导航">
   <div className="procedure-heading"><span>{`出口 ${g.exit} · 机位 ${g.stand}`}</span><b>{PHASES[g.stage]}</b></div>
-  <div className="ground-data"><span>GS <b>{(s.airData.groundSpeed*KT).toFixed(1)}</b> kt</span><span>{'剩余'} <b>{Math.round(remaining)}</b> m</span></div>
-  <p className="ground-hint">{parking?'机位停稳 · 机组自动关车':towing?'自动牵引入位 · 无需操纵':g.runwayVacated?<TaxiHint state={s}/>:'先低速脱离跑道 · 再滑行至机位'}</p>
+  {!parking&&!towing&&<>
+   <div className={`ground-permission ${g.runwayVacated?'cleared':''}`}>ATC · {g.runwayVacated?'跑道已脱离 · 已获滑行许可':'按指定出口脱离跑道'}</div>
+   <div className="ground-data">
+    {next.index<ps.length-1&&<span>{next.name} · {Math.round(next.distance)} m</span>}
+    <span>剩余 {Math.round(remaining)} m</span>
+   </div>
+   {g.runwayVacated&&<p className="ground-hint"><TaxiHint state={s}/></p>}
+  </>}
   {!!s.taxiAssessment?.penalty&&<p className="ground-hint" role="status">{`滑行超速累计扣 ${s.taxiAssessment.penalty} 分`}</p>}
   {!parking&&!towing&&<svg className="ground-map" viewBox="0 0 300 212" role="img" aria-label="到港滑行路线与停机位">
    <rect width="300" height="212" rx="6" fill="#10232d"/>
@@ -63,10 +80,12 @@ function ArrivalGroundPanel({state:s,onAction,onRetry}){
    <text x={stand.x+8} y={stand.y} fill="#dce9ed" fontSize="11">{g.stand}</text>
    <g transform={`translate(${plane.x} ${plane.y}) rotate(${s.yaw*180/Math.PI})`}><path d="M 0 -9 L 6 7 L 0 4 L -6 7 Z" fill="#b7eeff"/></g>
   </svg>}
-  {!parking&&!towing&&g.runwayVacated&&<p className="ground-hint">沿导航接近机位 · 12 kt 以下自动接管</p>}
-  {!parking&&!towing&&<p className="ground-keys">{`机位目标航向 ${standHeading}°`}</p>}
-  {towing?<button className="checklist-button skip-tow" onClick={()=>onAction(skipTow)}>跳过牵引入位</button>:<div className={`ground-permission ${g.runwayVacated?'cleared':''}`}>{g.runwayVacated?'跑道已脱离 · 已获滑行许可':'按指定出口脱离跑道'}</div>}
-  {!parking&&!towing&&<><button className="checklist-button skip-arrival-taxi" disabled={!canSkipTaxiIn(s)} onClick={()=>onAction(skipTaxiIn)}>跳过剩余滑行 · 停靠机位</button><p className="ground-keys">W / S 推力 · ← / → 前轮转向<br/>空格刹车 · 松键转向回中</p><button className="stage-retry" onClick={onRetry}><ArrowCounterClockwise/>重试本阶段</button></>}
+  {towing&&<button data-menu-focus className="checklist-button skip-tow" onClick={()=>onAction(skipTow)}>跳过牵引入位</button>}
+  {!parking&&!towing&&<>
+   <button data-menu-focus className="checklist-button skip-arrival-taxi" disabled={!canSkipTaxiIn(s)} onClick={()=>onAction(skipTaxiIn)}>跳过剩余滑行 · 停靠机位</button>
+   <TaxiDetails heading={standHeading}/>
+   <button data-menu-focus className="stage-retry" onClick={onRetry}><ArrowCounterClockwise/>重试本阶段</button>
+  </>}
  </aside>;
 }
 

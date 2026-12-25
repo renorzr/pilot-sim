@@ -2,6 +2,7 @@ import {highLiftStatus} from './sim/configuration.js';
 import {FireStatus} from './history/FireStatus.jsx';
 import {UralBriefing} from './history/ural178/Panel.jsx';
 import {GameIcon} from './BrandMark.jsx';
+import {Clearance,TaskGoals} from './TaskPanel.jsx';
 import {ArrivalClearance,RouteActions} from './FlightJourneyPanel.jsx';
 import {ilsStarts} from './missions/arrival.js';
 import {TacaBriefing} from './history/taca110/Panel.jsx';
@@ -119,10 +120,10 @@ export function AircraftControls({state:s,onAction,brakePointer}){
     </div>
   </section>;
 }
-export function ProcedurePanel({state:s,onAction,onRetry}){
-  const checks=landingChecks(s),ra=radioAltitude(s),ga=s.goAround,level=flightLevel(s),special=level&&level.kind!=='landing'&&!(s.airline&&s.mode==='landing');
+export function ProcedurePanel({state:s,onAction,onRetry,instruction}){
+  const checks=landingChecks(s),ra=radioAltitude(s),ga=s.goAround,level=flightLevel(s),special=level&&level.kind!=='landing'&&!s.airline;
   const returning=s.mission?.recovery?.stage==='return'&&!s.route?.inFinal;
-  const items=returning?[{label:`当前：${s.route.points[s.route.index].name}`,ok:true},{label:`返场目标 ${Math.round(s.route.targetAltitude)} ft`,ok:true},{label:'重新建立构型、完成检查并着陆',ok:false}]:special?levelChecks(s):ga?[
+  const items=returning?[{label:'重新建立构型、完成检查并着陆',ok:false}]:special?levelChecks(s):ga?[
     {label:'TOGA / 爬升',ok:s.verticalSpeed>1},
     {label:'起落架收起',ok:s.gearPosition<.02},
     {label:`襟翼收至 ${flapLabels(s)[departureLimit(s)]} 或以下`,ok:s.flapPosition<=departureLimit(s)+.05},
@@ -131,33 +132,42 @@ export function ProcedurePanel({state:s,onAction,onRetry}){
   ]:s.mode==='takeoff'?[
     {label:'襟翼起飞档',ok:takeoffFlapsReady(s)&&s.flapPosition===s.flaps},
     {label:'推力 FLX / TOGA',ok:s.throttle>.87},
-    {label:`速度达到 ${aircraftDefinition(s).operations.rotationSpeedKt} kt`,ok:s.speed*KT>=aircraftDefinition(s).operations.rotationSpeedKt},
     {label:'离地并收起落架',ok:s.airborne&&s.gearPosition<.02},
-  ]:checks;
+  ]:checks.filter(c=>c.key!=='speed');
+  const takeoff=s.mode==='takeoff'&&!ga&&!s.airborne;
+  const speedCheck=checks.find(c=>c.key==='speed');
   const phase=s.ural178?.stage==='strike'?'双发鸟击':s.ural178?.stage==='final'?'场外迫降':s.ural178&&s.airborne&&!s.water?'离地爬升':PHASES[s.phase];
   const stage=['intercept','configure','final','flare','rollout'].indexOf(s.phase)+1;
-  return <aside className={`procedure-panel ${ra<500&&!ga&&!special?'compact':''}`} aria-label="飞行流程">
-    <RouteActions state={s} onAction={onAction}/>
+  return <aside className="procedure-panel task-panel" tabIndex={0} key={ga?'goaround':s.mode} aria-label="飞行流程">
     <div className="procedure-heading"><span>{s.ural178?'U6 178':level?`${String(level.order).padStart(2,'0')} · ${level.title}`:ga?'复飞程序':s.mode==='takeoff'?'起飞程序':`进近 ${Math.max(1,stage)} / 5`}</span><b>{phase}</b></div>
-    <div className="procedure-data"><span>RWY {runwayOf(s).id}</span><span>{s.ural178?`RA ${Math.round(ra)} ft`:ga?'SRS / GA TRK':s.mode==='takeoff'?`目标 ${s.route?.targetAltitude||level?.targetAltitude||500} ft`:`VAPP ${s.vapp} kt`}</span></div>
+    <div className="procedure-data">
+      <span>RWY {runwayOf(s).id}</span>
+      {takeoff&&s.ground?.takeoffCleared&&<strong>已获起飞许可</strong>}
+      {takeoff?<span>抬轮参考 {aircraftDefinition(s).operations.rotationSpeedKt} kt</span>:ga?<span>SRS / GA TRK</span>:
+       s.mode==='landing'&&!s.ural178&&<span>VAPP {s.vapp} kt{!special&&speedCheck?.ok?' ✓':''}</span>}
+    </div>
+    <Clearance state={s}/>
+    <RouteActions state={s} onAction={onAction} instruction={instruction}/>
     {level?.requiresLanding&&s.mission?.recovery&&<p className="recovery-note">复飞已记录 · 继续返场，着陆停稳后才能通关</p>}
-    {s.mission?.alert&&<p className="mission-alert" role="alert">{s.mission.alert}</p>}
+    {s.mission?.alert&&!instruction?.includes(s.mission.alert)&&<p className="mission-alert" role="alert">{s.mission.alert}</p>}
     {s.ural178&&<FireStatus state={s}/>}
-    {s.water&&s.ural178&&<div className="procedure-data"><span>{Math.round(s.water.waterSpeed*KT)} kt</span><span>损伤 {Math.round(s.water.damage*100)}%</span></div>}
-    {!!items.length&&<ul>{items.map(c=><li key={c.label} className={c.ok?'checked':''}><CheckCircle weight={c.ok?'fill':'regular'}/><span>{c.label}</span></li>)}</ul>}
+    {s.water&&s.ural178&&<div className="procedure-data"><span>损伤 {Math.round(s.water.damage*100)}%</span></div>}
+    <TaskGoals items={items}/>
     {s.mode==='landing'&&!ga&&<>
       {s.apprArmed&&<p className="recovery-note">APPR · LOC {s.locCaptured?'已截获':'预位'} / G/S {s.gsCaptured?'已截获':'预位'}</p>}
-      {s.apprArmed&&s.ilsCapture?.reason&&<p className="ground-hint" role="status">{s.ilsCapture.reason}</p>}
-      <ArrivalClearance state={s} onAction={onAction}/>
+      {s.apprArmed&&s.ilsCapture?.reason&&instruction!==s.ilsCapture.reason&&<p className="ground-hint" role="status">{s.ilsCapture.reason}</p>}
 
       {!special&&<div className="gate-history">{[1000,500].map(height=>{const gate=s.gates.find(g=>g.height===height);return <span key={height} className={gate?(gate.passed?'passed':'missed'):''}>{height} ft <b>{gate?(gate.preset?'预设完成':gate.passed?'稳定':'不稳定'):'待检查'}</b></span>;})}</div>}
       {s.landed&&s.engines.some(e=>e.status==='running')&&<p className="recovery-note">需要再次起飞时点击“触地复飞”，松开刹车后加速抬轮。</p>}
-      {(!special||s.mission?.fault||s.route?.inFinal||s.arrival&&level?.kind!=='dual-glide')&&<button className={`checklist-button ${s.landingChecklistConfirmed?'complete':''}`} disabled={s.landingChecklistConfirmed} onClick={()=>onAction(confirmAction)}>{s.landingChecklistConfirmed?'着陆检查完成':'完成着陆检查 · C'}</button>}
-      <button className={`goaround-button ${s.warning.includes('不稳定')?'recommended':''}`} disabled={!!s.result||(!s.airborne&&!s.landed)||s.engines.every(e=>e.status!=='running')} onClick={()=>onAction(f=>beginGoAround(f,s.warning||'主动复飞'))}><AirplaneLanding/>{s.landed?'触地复飞':'复飞'} TOGA</button>
+      <div className="landing-actions">
+      {(!special||s.mission?.fault||s.route?.inFinal||s.arrival&&level?.kind!=='dual-glide')&&<button data-menu-focus className={`checklist-button ${s.landingChecklistConfirmed?'complete':''}`} disabled={s.landingChecklistConfirmed} onClick={()=>onAction(confirmAction)}>{s.landingChecklistConfirmed?'着陆检查完成':'完成着陆检查 · C'}</button>}
+      <button data-menu-focus className={`goaround-button ${s.warning.includes('不稳定')?'recommended':''}`} disabled={!!s.result||(!s.airborne&&!s.landed)||s.engines.every(e=>e.status!=='running')} onClick={()=>onAction(f=>beginGoAround(f,s.warning||'主动复飞'))}><AirplaneLanding/>{s.landed?'触地复飞':'复飞'} TOGA</button>
+      </div>
+      <ArrivalClearance state={s} onAction={onAction}/>
     </>}
-    {(s.mission?.kind==='engine-out'||s.mission?.fault)&&s.mission.triggered&&<button className="checklist-button" disabled={s.mission.acknowledged} onClick={()=>onAction(confirmAction)}>{s.mission.acknowledged?'故障已确认 · 保持操纵':'确认故障提示 · C'}</button>}
-    {ga&&<button className="checklist-button" disabled={holdConfiguration(s)} onClick={()=>onAction(f=>setDetent(f,'CL'))}>{holdConfiguration(s)?'保持 TOGA · 等待脱离':'推力杆 CL · L'}</button>}
-    <button className="stage-retry" onClick={onRetry}><ArrowCounterClockwise/>重试本阶段</button>
+    {(s.mission?.kind==='engine-out'||s.mission?.fault)&&s.mission.triggered&&<button data-menu-focus className="checklist-button" disabled={s.mission.acknowledged} onClick={()=>onAction(confirmAction)}>{s.mission.acknowledged?'故障已确认 · 保持操纵':'确认故障提示 · C'}</button>}
+    {ga&&<button data-menu-focus className="checklist-button" disabled={holdConfiguration(s)} onClick={()=>onAction(f=>setDetent(f,'CL'))}>{holdConfiguration(s)?'保持 TOGA · 等待脱离':'推力杆 CL · L'}</button>}
+    <button data-menu-focus className="stage-retry" onClick={onRetry}><ArrowCounterClockwise/>重试本阶段</button>
   </aside>;
 }
 export function Briefing({state:s,onReset,onStart,onRunway,onHelp,loaded,error,started,loadingProgress}){

@@ -167,11 +167,13 @@ async function checkLax(runway){
  async function verify(stage,kind){
   for(const lang of ['zh','en']){
    if(await b.evaluate('document.documentElement.lang.slice(0,2)')!==lang)await b.click('.language-switch');
-   await b.waitFor(`document.documentElement.lang.startsWith('${lang}') && !!document.querySelector('.atc-clearance strong')`);
+   await b.waitFor(`document.documentElement.lang.startsWith('${lang}') && !!document.querySelector('.atc-clearance .clearance-values')`);
    const ui=await b.evaluate(`(()=>{
     const text=selector=>document.querySelector(selector).innerText.trim();
     const s=__flightSim.snapshot();
-    return {top:text('.current-level-title'),panel:text('.procedure-heading span'),rwy:text('.procedure-data span'),atc:text('.atc-clearance strong'),
+    const atc=document.querySelector('.atc-clearance');
+    return {top:text('.current-level-title'),panel:text('.procedure-heading span'),rwy:text('.procedure-data span'),
+     atc:atc.querySelector('strong')?.innerText.trim()??atc.getAttribute('aria-label'),values:text('.clearance-values'),
      id:s.levelId,phase:s.phase,time:s.time,practice:!!s.mission.practice,clearance:s.atc.clearance};
    })()`);
    console.log(elapsed(),stage,lang,ui);
@@ -184,7 +186,10 @@ async function checkLax(runway){
    assert.equal(ui.rwy,'RWY '+runway);
    assert.equal(ui.clearance.kind,kind);
    assert.equal(ui.atc,t(ui.clearance.label,lang));
-   if(kind==='approach')assert.ok(ui.atc.endsWith(' '+runway));
+   if(kind==='approach'){
+    assert.ok(ui.atc.endsWith(' '+runway));
+    assert.ok(ui.values.includes(t('按进近 / 滑翔路径飞行',lang)));
+   }
    if(kind==='route'){
     assert.equal(ui.phase,'crosswind');
     assert.equal(ui.clearance.leg,1);

@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {stat}from'node:fs/promises';import * as THREE from'three';
-import {createFlight,advanceFlight,advanceSimulation,skipCruise,restoreCheckpoint,beginGoAround,setEngineStatus,FT}from'../src/flight.js';
+import {createFlight,advanceFlight,advanceSimulation,stepFlaps,KT,skipCruise,restoreCheckpoint,beginGoAround,setEngineStatus,FT}from'../src/flight.js';
 import {AIRPORTS,XIAOSHAN,DAXING,airportOf}from'../src/airports/registry.js';
 import {vertexHeight,terrainHeight,terrainConfig}from'../src/terrain/heightfield.js';
 import {departureOf,groundActive,skipTaxi,skipAirportIntro}from'../src/missions/ground.js';
@@ -34,7 +34,14 @@ test('Xiaoshan starts at source stand 251, preserves permissions and permits a c
 for(const id of['xiaoshan-takeoff','xiaoshan-landing'])test(`${id} completes via physical controls with no normal-flight terrain alerts`,()=>{const s=flyLevel(createFlight(null,{levelId:id}),800);assert(s.result?.levelCleared,JSON.stringify(s.result));assert(!s.terrain.events.some(e=>e.level>0));if(id.endsWith('landing'))assert(s.landed&&s.gates.every(g=>g.passed&&!g.preset));});
 for(const id of['pkx-hgh','hgh-pkx'])test(`${id} completes departure, explicit cruise cut, destination preparation and actual landing`,()=>{
  const s=createFlight(null,{randomEvents:false,levelId:id,pilotVoice:'e',towerVoice:'g',destinationTowerVoice:'g'});let captured=false;
- until(s,s=>!!s.result,s=>{if(!captured&&canSkipCruise(s)){integratedFixtures.remember(cruiseSpec({levelId:id}),s);captured=true;}return pilotInput(s);},1600);assert(s.result?.levelCleared,JSON.stringify(s.result));assert.equal(s.airportId,s.airline.destination);assert(s.airline.cruiseSkipped&&s.airline.phase==='complete');assert(s.airline.departureEvidence.manualEntryDistance>200);assert(s.landed&&s.touchdown.gearPosition>.98&&s.touchdown.checklistConfirmed);assert.equal(s.gates.filter(g=>g.passed&&!g.preset).length,2);assert(!s.terrain.events.some(e=>e.level>0));assert.equal(s.levelId,id);
+ until(s,s=>!!s.result,s=>{
+  if(!captured&&canSkipCruise(s)){integratedFixtures.remember(cruiseSpec({levelId:id}),s);captured=true;}
+  // Follow the same early CONF 1 selection as the browser pilot. The
+  // clean A320 needs room to slow down before the 1,000 ft gate.
+  if(s.airline.phase==='approach'&&!s.landed&&!s.flaps&&s.z<19500&&s.speed*KT<228)stepFlaps(s);
+  return pilotInput(s);
+ },1600);
+ assert(s.result?.levelCleared,JSON.stringify({result:s.result,gates:s.gates}));assert.equal(s.airportId,s.airline.destination);assert(s.airline.cruiseSkipped&&s.airline.phase==='complete');assert(s.airline.departureEvidence.manualEntryDistance>200);assert(s.landed&&s.touchdown.gearPosition>.98&&s.touchdown.checklistConfirmed);assert.equal(s.gates.filter(g=>g.passed&&!g.preset).length,2);assert(!s.terrain.events.some(e=>e.level>0));assert.equal(s.levelId,id);
 });
 test('cruise skip rejects gate, early climb and an unavailable engine; position is never moved by a rejected skip',()=>{
  const initial=createFlight(null,{randomEvents:false,levelId:'pkx-hgh'}),p={x:initial.x,y:initial.y,z:initial.z};assert(!skipCruise(initial));assert.deepEqual({x:initial.x,y:initial.y,z:initial.z},p);

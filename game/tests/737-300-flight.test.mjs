@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {stepFlaps,minimumSelectableSpeed,createFlight,advanceFlight,restoreCheckpoint,saveCheckpoint,setEngineStatus,KT,FT,radioAltitude} from '../src/flight.js';
+import {stepFlaps,setDetent,toggleAP,toggleGear,minimumSelectableSpeed,createFlight,advanceFlight,restoreCheckpoint,saveCheckpoint,setEngineStatus,KT,FT,radioAltitude} from '../src/flight.js';
 import {altitudeMSLFt} from '../src/sim/altitude.js';
 import {stepEngines,availableThrust} from '../src/sim/engines.js';
 import {startApu,startEngine} from '../src/sim/restart.js';
@@ -16,7 +16,9 @@ import {aircraftDefinition} from '../src/aircraft/registry.js';
 import {flapIndication,flapSurfaces,presetFlapPosition,takeoffFlapsReady} from '../src/aircraft/flaps.js';
 import {stepConfiguration} from '../src/sim/configuration.js';
 import {liftMaximum,configurationDrag,refreshAirData,setMotion} from '../src/sim/aerodynamics.js';
-import {flightLimits,updateFlightEnvelope} from '../src/sim/flight-envelope.js';
+import {audibleAlert} from '../src/audio/alerts.js';
+import {updateFlightAlerts} from '../src/sim/alerts.js';
+import {flightLimits,flapDamageLimitKt,updateFlightEnvelope} from '../src/sim/flight-envelope.js';
 import {readAirlineAppearance} from '../src/missions/aircraft-selection.js';
 const aircraft={model:'737-300'};
 const flight=levelId=>createFlight(null,{levelId,aircraft,randomEvents:false,operationsSeed:733});
@@ -414,6 +416,78 @@ test('nine detents, aerodynamic calibration and IAS boundaries in both direction
  assert(!stepFlaps(s));
  for(let i=7;i>=0;i--){assert(stepFlaps(s,-1));stepConfiguration(s,5);assert.equal(s.flaps,i);close(s.flapPosition,i);}
  assert(!stepFlaps(s,-1));
+});
+
+test('Flaps 30 to 40 at 180 kt: protected selection and physical travel have separate limits',t=>{
+ const s=createFlight('landing',{aircraft,landingConfig:7});
+ assert.equal(s.aircraft.definitionVersion,2);
+ setMotion(s,{speed:180/KT,verticalSpeed:0});
+ assert(!stepFlaps(s));assert.match(s.message,/158 kt/);
+ assert.equal(s.flaps,7);assert.equal(s.flapPosition,7);
+ // Controlled actuator fixture bypasses only the lever interlock.
+ s.flaps=8;s.airData.loadFactor=1;
+ const trace=[];
+ for(let i=1;i<=1500;i++){
+  stepConfiguration(s,.01);s.time=i/100;
+  const f=updateFlightEnvelope(s,.01);
+  trace.push({time:s.time,position:s.flapPosition,limit:flapDamageLimitKt(s),
+   warningLimit:flightLimits(s).flapKt,exposure:f.exposure.flaps[2],damage:f.damage.flaps});
+  if(f.damage.flaps>0)break;
+ }
+ const arrival=trace.find(x=>x.position===8),start=trace.find(x=>180>x.limit*1.10);
+ assert(arrival&&start&&start.time<arrival.time);
+ assert.equal(arrival.limit,158);assert.equal(arrival.damage,0);
+ assert(trace.some(x=>x.warningLimit===158&&x.limit>180));
+ for(const x of trace){
+  close(x.limit,185-27*(x.position-7));
+  close(x.exposure,Math.min(8,Math.max(0,x.time-start.time+.01)));
+  if(x.time<start.time+8-1e-8)assert.equal(x.damage,0);
+ }
+ assert(trace.at(-1).damage>0);close(trace.at(-1).time,start.time+8);
+ t.diagnostic(`10% band from ${start.time}s, arrival ${arrival.time}s, first damage ${trace.at(-1).time}s`);
+});
+
+test('Flaps 40 at 160.9 kt warns promptly above 158 kt without damage for 60 seconds',()=>{
+ const s=createFlight('landing',{aircraft,landingConfig:8});
+ setMotion(s,{speed:160.9/KT,verticalSpeed:0});s.airData.loadFactor=1;
+ assert.equal(flightLimits(s).maxKt,158);assert.equal(flapDamageLimitKt(s),158);
+ for(let i=1;i<=6000;i++){
+  s.time=i/100;stepConfiguration(s,.01);updateFlightEnvelope(s,.01);updateFlightAlerts(s);
+  if(i===29)assert.equal(audibleAlert(s),null);
+  if(i===30)assert.equal(audibleAlert(s)?.item.key,'envelope-overspeed');
+  assert(!s.flightEnvelope.damageIncreasing);
+ }
+ assert(s.alerts.items.some(a=>a.key==='envelope-overspeed'));
+ assert.deepEqual(s.flightEnvelope.damage,{structure:0,flaps:0,gear:0});
+ assert(s.flightEnvelope.exposure.flaps.every(x=>x===0));
+});
+
+test('737 go-around with Flaps 40: live airspeed, warning, damage and replay stay in order',t=>{
+ const s=createFlight('landing',{aircraft,landingConfig:7,weather:{seed:23}});
+ assert(stepFlaps(s));setDetent(s,'TOGA');toggleAP(s);
+ const recording=new FlightRecording();
+ let warning,damage;
+ for(let i=0;i<4500&&!s.result;i++){
+  if(s.gear&&s.verticalSpeed>1)toggleGear(s);
+  advanceFlight(s,{},.01);recording.observe(s);
+  if(!warning&&audibleAlert(s)?.item.key==='envelope-overspeed'){
+   warning=s.time;
+   const kt=s.speed*KT;
+   assert(kt>158);assert.equal(s.flightEnvelope.damage.flaps,0);
+   checkCounter(dialFace('KNOTS',c=>primary(c,s)),airspeedAngle(kt),[100,10,1].map(place=>counterWheel(kt,place)));
+  }
+  if(s.flightEnvelope.damage.flaps>0)damage??=s.time;
+  // The 20 Hz numeric channel needs the next sample to bracket onset.
+  if(damage&&recording.current.end>=damage)break;
+ }
+ assert(!s.result);assert(warning&&damage>warning+1);
+ assert.equal(s.flapPosition,8);
+ const atWarning=recording.sample(0,warning),atDamage=recording.sample(0,damage);
+ assert(atWarning.alerts.items.some(a=>a.key==='envelope-overspeed'));
+ assert.equal(atWarning.flightEnvelope.damage.flaps,0);
+ assert(atDamage.flightEnvelope.damage.flaps>0);
+ close(recording.sample(0,s.time).flightEnvelope.damage.flaps,s.flightEnvelope.damage.flaps);
+ t.diagnostic(`737 go-around warning ${warning.toFixed(2)}s, damage ${damage.toFixed(2)}s`);
 });
 
 test('pinned five-detent records and catalog migration preserve physical positions',()=>{

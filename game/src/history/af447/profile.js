@@ -100,9 +100,11 @@ export const AF447_CHALLENGE_SNAPSHOT={
       }
     },
     "exposure": {
-      "structure": 0,
-      "flaps": 0,
-      "gear": 0
+      "structure": [0, 0, 0, 0, 0],
+      "flaps": [0, 0, 0, 0, 0],
+      "gear": [0, 0, 0, 0, 0],
+      "positiveLoad": 0,
+      "negativeLoad": 0
     },
     "damage": {
       "structure": 0,

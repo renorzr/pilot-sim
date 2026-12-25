@@ -69,7 +69,7 @@ test('a real dive damages the aircraft; reverse seeking preserves damage and ret
 });
 test('terminal score includes the final force-integrated tick of load damage (isolated observation-window fixture)',()=>{
  const s=make('guided');s.y=2000;s.pitch=7.3*RAD;s.roll=0;s.systems.thrustLocked=false;
- s.flightEnvelope.damage.structure=.09;s.flightEnvelope.exposure.structure=3;setMotion(s,{speed:321/KT,verticalSpeed:0});s.af447.stableSeconds=19.99;
+ s.flightEnvelope.damage.structure=.09;s.flightEnvelope.exposure.positiveLoad=2;setMotion(s,{speed:321/KT,verticalSpeed:0});s.af447.stableSeconds=19.99;
  const before=s.flightEnvelope.damage.structure;advanceFlight(s,{},.02);
  assert(s.result?.success);assert(s.flightEnvelope.damage.structure>before);
  assert.equal(s.result.score,Math.round(100-s.flightEnvelope.damage.structure*50));assert(s.result.score<Math.round(100-before*50));

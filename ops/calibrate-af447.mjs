@@ -19,7 +19,7 @@ export function trajectory({delay=0,visible=false,strategy='alpha',wrong}={}){
  const s=createFlight(null,{levelId:'history-af447',af447:{mode:'challenge'}}),pilot=createVisibleRecoveryPilot();let maximumOverspeed=0;
  for(let i=0;i<30000&&!s.result;i++){
   const u=wrong?wrong(s):s.time<delay?{stick:{pitch:.12,roll:0}}:visible?pilot(visibleObservation(s)):recoveryPilot(s,strategy);
-  advanceFlight(s,u,.01);maximumOverspeed=Math.max(maximumOverspeed,s.flightEnvelope.exposure.structure);
+  advanceFlight(s,u,.01);maximumOverspeed=Math.max(maximumOverspeed,...s.flightEnvelope.exposure.structure);
  }
  return{success:!!s.result?.success,reason:s.result?.reason,time:s.time,loss:s.af447.startAltitude-s.af447.minimumAltitude,minimumAltitude:s.af447.minimumAltitude,stallSeconds:s.af447.stallSeconds,stallEntries:s.af447.stallEntries,damage:s.flightEnvelope.damage.structure,maximumOverspeed,score:s.result?.score};
 }

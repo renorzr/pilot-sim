@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import {createFlight,advanceFlight,setMotion,saveCheckpoint,restoreCheckpoint,beginGoAround,toggleGear,skipCruise,minimumSelectableSpeed,KT} from '../src/flight.js';
 import {canSkipCruise} from '../src/missions/airline.js';
 import {pilotInput} from './pilot.mjs';
-import {flightLimits,updateFlightEnvelope,speedLimitedDescent} from '../src/sim/flight-envelope.js';
+import {aircraftRegistry} from '../src/aircraft/registry.js';
+import {stepDynamics} from '../src/sim/dynamics.js';
+import {flightLimits,flapDamageLimitKt,createFlightEnvelope,updateFlightEnvelope,speedLimitedDescent} from '../src/sim/flight-envelope.js';
 import {updateFlightAlerts,acknowledgeAlerts} from '../src/sim/alerts.js';
 import {stepConfiguration} from '../src/sim/configuration.js';
 import {refreshAirData,trimAlpha} from '../src/sim/aerodynamics.js';
@@ -14,7 +16,7 @@ import {t} from '../src/i18n/index.js';
 
 // Numerical fixtures exercise sustained hazards without pretending to be
 // end-to-end flight evidence. Runtime path coverage below uses real integrators.
-function fixture(){const s=createFlight('landing');Object.assign(s,{y:4000,flaps:0,flapPosition:0,slatAngle:0,gear:false,gearPosition:0,pitch:0,roll:0});s.airData.ias=200/KT;s.airData.loadFactor=1;s.verticalSpeed=0;return s;}
+function fixture(d){const s=createFlight('landing',{aircraft:d?.defaultAppearance});Object.assign(s,{y:4000,flaps:0,flapPosition:0,slatAngle:0,gear:false,gearPosition:0,pitch:0,roll:0});s.airData.ias=200/KT;s.airData.loadFactor=1;s.verticalSpeed=0;return s;}
 function hold(s,seconds){for(let i=0;i<Math.round(seconds*100)&&!s.result;i++){s.time+=.01;updateFlightEnvelope(s,.01);updateFlightAlerts(s);}return s;}
 const active=(s,key)=>s.alerts.items.some(a=>a.key===key);
 
@@ -51,7 +53,14 @@ test('severe sustained speed exceedance can cause structural failure without fak
 });
 test('leaving landing flaps extended at TOGA during a go-around now causes actual flap damage',()=>{
  const s=createFlight('landing',{pilotVoice:'h',towerVoice:'g',weather:{seed:23}});beginGoAround(s);s.autoPilot=true;
- for(let i=0;i<2400&&!s.result;i++){if(s.airborne&&s.verticalSpeed>1&&s.gear)toggleGear(s);advanceFlight(s,{},.01);}
+ for(let i=1;i<=2700&&!s.result;i++){
+  if(s.airborne&&s.verticalSpeed>1&&s.gear)toggleGear(s);
+  advanceFlight(s,{},.01);
+  if(i===2400){
+   assert(active(s,'envelope-overspeed'));assert.equal(s.flightEnvelope.damage.flaps,0);
+   assert(s.flightEnvelope.exposure.flaps[3]>0&&s.flightEnvelope.exposure.flaps[3]<4);
+  }
+ }
  assert(s.flightEnvelope.damage.flaps>0);assert(active(s,'envelope-overspeed'));assert(!s.result);
 });
 test('flap and gear overspeed jam actual actuators, preserve selections and combine with scripted failures',()=>{
@@ -113,10 +122,149 @@ test('early actual damage reports its effects and a later jam or escalation re-a
 });
 
 test('ongoing damage is observational, clears when growth stops and survives time-seeking replay',()=>{
- const s=fixture();s.flightEnvelope.damage.structure=.2;s.flightEnvelope.exposure.structure=3;const r=new FlightRecording();r.observe(s);
+ const s=fixture();s.flightEnvelope.damage.structure=.2;s.flightEnvelope.exposure.positiveLoad=2;const r=new FlightRecording();r.observe(s);
  s.time=.1;s.airData.loadFactor=2.6;const position=[s.x,s.y,s.z,...Object.values(s.velocity)];updateFlightEnvelope(s,.1);r.observe(s);
  assert(s.flightEnvelope.damageIncreasing);assert.deepEqual([s.x,s.y,s.z,...Object.values(s.velocity)],position);
  const damage=s.flightEnvelope.damage.structure;s.time=.2;s.airData.loadFactor=1;updateFlightEnvelope(s,.1);r.observe(s);
  assert(!s.flightEnvelope.damageIncreasing);assert.equal(s.flightEnvelope.damage.structure,damage);
  assert(r.sample(0,.1).flightEnvelope.damageIncreasing);assert(!r.sample(0,.2).flightEnvelope.damageIncreasing);
+});
+
+const near=(actual,expected)=>assert(Math.abs(actual-expected)<1e-9,`${actual} vs ${expected}`);
+function configure(s,d,part){
+ s.flightEnvelope=createFlightEnvelope();
+ s.gearPosition=part==='gear'?1:0;
+ s.flapPosition=part==='flaps'?d.flaps.labels.length-1:0;
+ s.slatAngle=d.flaps.confOne?.slatDegrees[s.flapPosition];
+ return {structure:d.envelope.maxIasKt,gear:d.gear.extensionLimitKt,flaps:d.flaps.limitsKt.at(-1)}[part];
+}
+function expose(s,kt,seconds,g=1){
+ s.airData.ias=kt/KT;s.airData.loadFactor=g;
+ return updateFlightEnvelope(s,seconds);
+}
+for(const d of aircraftRegistry.list()){
+ const name=d.id+' v'+d.version;
+ for(const part of ['structure','flaps','gear']){
+  test(name+' '+part+' inclusive upper bounds, sub-tick onset and recovery',()=>{
+   const s=fixture(d);
+   for(const [percent,at,above] of [[3,null,30],[5,30,15],[10,15,8],[20,8,4],[30,4,1.5]]){
+    for(const side of [-.0001,0,.0001]){
+     const limit=configure(s,d,part),delay=side>0?above:at,kt=limit*(1+(percent+side)/100);
+     const f=expose(s,kt,.31);
+     assert(f.conditions.some(c=>c.key==='envelope-overspeed'));
+     expose(s,kt,(delay??60)-.31);
+     assert.equal(f.damage[part],0,`${percent+side}% at ${delay??60}s`);
+     if(!delay)continue;
+     expose(s,kt,.01);
+     const u=kt/limit-1.015,rate=part==='structure'?.8*u*u:.15*u+1.2*u*u;
+     near(f.damage[part],rate*.01);
+     assert(f.damageIncreasing);
+     const damage=f.damage[part];
+     expose(s,limit*1.02,1);
+     assert.equal(f.damage[part],damage);assert(!f.damageIncreasing);
+     expose(s,limit,20);
+     assert(f.exposure[part].every(v=>v===0));
+     assert.equal(f.damage[part],damage);
+    }
+   }
+   const limit=configure(s,d,part),severe=limit*1.35;
+   // A timely reduction clears risk gradually. Mild time cannot shorten
+   // the severe grace period, but a brief return below it retains some risk.
+   const f=expose(s,limit*1.04,29);
+   expose(s,severe,1.4);assert.equal(f.damage[part],0);
+   expose(s,limit,.2);near(f.exposure[part].at(-1),1);
+   expose(s,severe,.45);assert.equal(f.damage[part],0);
+   expose(s,severe,.1);
+   const u=.35-.015;
+   near(f.damage[part],.05*(part==='structure'?.8*u*u:.15*u+1.2*u*u));
+   expose(s,severe,1);assert(f.damage[part]>.05);
+   configure(s,d,part);
+   for(let i=0;i<4;i++){expose(s,severe,1.49);expose(s,limit,1);}
+   assert.equal(s.flightEnvelope.damage[part],0);
+  });
+ }
+ test(name+' signed load and overspeed do not share grace periods',()=>{
+  const s=fixture(d),limit=d.envelope.maxIasKt,high=d.envelope.maxG+1,low=d.envelope.minG-.5;
+  for(let i=0;i<3;i++){
+   expose(s,limit*1.35,1.4);
+   expose(s,limit,1.9,high);
+   expose(s,limit,1.9,low);
+   assert.equal(s.flightEnvelope.damage.structure,0);
+  }
+  for(const g of [high,low]){
+   expose(s,limit,2);
+   const f=expose(s,limit,2,g),before=f.damage.structure;
+   expose(s,limit,.1,g);assert(f.damage.structure>before);
+   const after=f.damage.structure;
+   expose(s,limit*1.35,1.5);assert.equal(f.damage.structure,after);
+  }
+  configure(s,d,'structure');
+  // For 0.5 s only speed qualifies. Then the stronger load dominates.
+  const f=expose(s,limit*1.35,2.25,high);
+  near(f.damage.structure,.8*(.335**2*.5+(1/d.envelope.maxG)**2*.25));
+ });
+ test(name+' actuator travel, reversal, jams and damage limits',()=>{
+  const s=fixture(d),{limitsKt,confOne,rate,stroke}=d.flaps;
+  // A reversal through 0 must still command 1+F, even in flight.
+  s.speed=((confOne?.extendKt??130)-1)/KT;
+  assert.equal(flapDamageLimitKt(s),Infinity);
+  for(let i=1;i<limitsKt.length;i++){
+   s.flaps=i;
+   const travel=(stroke?stroke[i]-stroke[i-1]:1)/rate;
+   const from=i===2&&confOne?confOne.limitKt:limitsKt[i-1];
+   const to=i===1&&confOne?confOne.limitKt:limitsKt[i];
+   stepConfiguration(s,travel/2);near(s.flapPosition,i-.5);
+   near(flapDamageLimitKt(s),(from+to)/2);
+   s.flaps=i-1;stepConfiguration(s,travel/4);near(s.flapPosition,i-.75);
+   near(flapDamageLimitKt(s),from+(to-from)/4);
+   s.flaps=i;stepConfiguration(s,travel);near(flapDamageLimitKt(s),to);
+  }
+  s.flaps=0;stepConfiguration(s,60);assert.equal(flapDamageLimitKt(s),Infinity);
+  if(confOne){
+   s.slatAngle=confOne.slatDegrees[1];near(flapDamageLimitKt(s),limitsKt[1]);
+   s.flapPosition=.5;near(flapDamageLimitKt(s),(limitsKt[1]+confOne.limitKt)/2);
+   s.flightEnvelope.flapJam=.5;stepConfiguration(s,5);
+   near(flapDamageLimitKt(s),(limitsKt[1]+confOne.limitKt)/2);
+   s.flightEnvelope.flapJam=null;stepConfiguration(s,10);
+  }
+  const kt=d.gear.extensionLimitKt*1.24,travel=1/d.gear.rate;
+  s.gear=true;const f=expose(s,kt,10);assert.equal(f.damage.gear,0);
+  stepConfiguration(s,travel/2);near(s.gearPosition,.5);
+  expose(s,kt,4.1);assert.equal(f.damage.gear,0);
+  s.gear=false;stepConfiguration(s,travel/4);near(s.gearPosition,.25);
+  expose(s,kt,2);near(f.exposure.gear[2],.1);
+  s.gear=true;stepConfiguration(s,travel);near(s.gearPosition,1);
+  expose(s,kt,4);assert.equal(f.damage.gear,0);
+  expose(s,kt,.1);assert(f.damage.gear>0);
+  s.gear=false;stepConfiguration(s,travel);near(s.gearPosition,0);
+  const damage=f.damage.gear;expose(s,kt,10);assert.equal(f.damage.gear,damage);
+  assert(f.exposure.gear.every(t=>t===0));
+ });
+}
+
+test('checkpoint resumes each speed band and discards only ambiguous legacy exposure',()=>{
+ const s=fixture();expose(s,490,1.25);saveCheckpoint(s,'exposure');
+ const r=restoreCheckpoint(s);expose(r,490,.25);assert.equal(r.flightEnvelope.damage.structure,0);
+ expose(r,490,.05);assert(r.flightEnvelope.damage.structure>0);
+ Object.assign(s.flightEnvelope,{exposure:{structure:20,gear:20,flaps:20},
+  damage:{structure:.1,gear:.6,flaps:.5},flapJam:.4,gearJam:.6});
+ saveCheckpoint(s,'legacy');
+ const old=restoreCheckpoint(s),f=expose(old,490,.1);
+ assert.deepEqual(f.damage,s.flightEnvelope.damage);
+ assert.equal(f.flapJam,.4);assert.equal(f.gearJam,.6);
+ near(f.exposure.structure.at(-1),.1);assert.equal(f.exposure.positiveLoad,0);
+});
+
+test('overspeed gear damage still reduces braking after deceleration',()=>{
+ const s=fixture();s.gear=true;s.gearPosition=1;
+ const f=expose(s,330,6);
+ assert(f.damage.gear>=.55);assert.equal(f.gearJam,1);
+ const run=damage=>{
+  const ground=createFlight('takeoff',{weather:{seed:23}});
+  ground.flightEnvelope.damage.gear=damage;ground.brake=true;
+  ground.weather.runwayFriction=1;setMotion(ground,{speed:60/KT,verticalSpeed:0});
+  stepDynamics(ground,.01);
+  return ground.airData.groundSpeed;
+ };
+ assert(run(f.damage.gear)>run(0));
 });

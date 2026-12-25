@@ -502,6 +502,21 @@ warning clearance needs 0.8 seconds. C acknowledges a current cue without
 repairing anything; an unresolved envelope violation re-arms after six seconds.
 Persistent damage remains visible even after acknowledgement. Actual damage first reports at 2% with its performance effects; later structural escalation or actuator jamming re-arms the cue once, without a per-frame notification loop.
 
+Overspeed warns after 0.3 seconds above the indicated limit. The damage
+calculation uses unrounded IAS. Up to 3% excess only warns. For excess in
+(3%, 5%], (5%, 10%], (10%, 20%], (20%, 30%] and above 30%, damage starts
+after 30, 15, 8, 4 and 1.5 seconds respectively. Each part tracks time above
+each threshold separately, capped at its grace period. Time below a threshold
+removes two seconds of exposure per second. Only the portion of a step past
+the current band's grace period contributes damage. Positive and negative
+overload have independent two-second clocks.
+
+During travel the conservative cockpit limits and selection interlocks stay
+in effect. Flap damage limits interpolate by actual travel between adjacent
+detents, including the separate slat and trailing-edge contributions at
+CONF 1 and 1+F. Gear extension scales the fractional excess above the gear
+limit from zero when stowed to the full excess when down.
+
 Sustained airframe overspeed or excessive positive/negative load accumulates
 structural damage, reducing lift and control authority and increasing parasite drag. Trim guidance
 and the selectable-speed floor use the reduced lift capability as well.

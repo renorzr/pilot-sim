@@ -158,7 +158,7 @@ test('acknowledging or mixing a flight hazard with permanent damage cannot bypas
 });
 test('damage still increasing below the alert debounce cancels a requested skip without moving or repairing',()=>{
  const s=safeReturn();s.flightEnvelope.damage.structure=.2;updateFlightEnvelope(s,.01);updateFlightAlerts(s);assert(requestSichuanSkip(s));
- s.airData.loadFactor=2.6;s.flightEnvelope.exposure.structure=3;updateFlightEnvelope(s,.1);updateFlightAlerts(s);acknowledgeAlerts(s);
+ s.airData.loadFactor=2.6;s.flightEnvelope.exposure.positiveLoad=2;updateFlightEnvelope(s,.1);updateFlightAlerts(s);acknowledgeAlerts(s);
  assert(s.flightEnvelope.damageIncreasing);assert(!s.flightEnvelope.conditions.some(c=>c.key==='envelope-load'));
  const position=[s.x,s.y,s.z],damage=s.flightEnvelope.damage.structure;s.time+=.6;assert(!commitSichuanSkip(s));assert.deepEqual([s.x,s.y,s.z],position);assert.equal(s.flightEnvelope.damage.structure,damage);
  s.airData.loadFactor=1;updateFlightEnvelope(s,.1);updateFlightAlerts(s);assert(!s.flightEnvelope.damageIncreasing);assert(canSichuanSkip(s));assert.equal(s.flightEnvelope.damage.structure,damage);

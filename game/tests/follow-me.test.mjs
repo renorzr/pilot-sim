@@ -441,7 +441,7 @@ test('arrival tug waits until a late FOLLOW ME reaches its bay',()=>{
  while(s.traffic.guide&&steps++<200){
   assert(guiding(s));
   assert(beforeTaxiInPhysics(s,.1));
-  assert(!playerTug(s,false));
+  assert.equal(playerTug(s,false).state,'standby');
   stepGuide(s,.1,()=>false);
   s.time+=.1;
  }

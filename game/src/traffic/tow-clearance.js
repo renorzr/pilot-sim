@@ -21,13 +21,17 @@ export function towClearance(s,origin){
   const points=f.geometry.map(p=>airport.project(...p));
   if(points.some(near))buildings.push([points.flatMap(p=>[p.x,p.z])]);
  }
- return (p,spec)=>{
-  const a=offset(p,0,-spec.bar),b=offset(p,0,spec.length),r=spec.width/2+.12;
+ const clear=(p,spec)=>{
+  const a=offset({...p,yaw:p.yaw+(p.hinge??0)},0,-spec.bar),b=offset(p,0,spec.length),r=spec.width/2+.12;
   for(const q of stands){
-   const d=(q.z-a.z)*Math.cos(a.yaw)-(q.x-a.x)*Math.sin(a.yaw);
-   const v=offset(a,0,Math.max(0,Math.min(d,spec.length+spec.bar)));
+   const dx=b.x-a.x,dz=b.z-a.z;
+   const u=Math.max(0,Math.min(1,((q.x-a.x)*dx+(q.z-a.z)*dz)/(dx*dx+dz*dz)));
+   const v={x:a.x+dx*u,z:a.z+dz*u};
    if(Math.hypot(q.x-v.x,q.z-v.z)<q.radius+r)return false;
   }
   return !buildings.some(rings=>footprintEntry(a,b,rings,0,1,r)!==null);
  };
+ clear.point=(p,r)=>stands.every(q=>Math.hypot(p.x-q.x,p.z-q.z)>q.radius+r)&&
+  buildings.every(rings=>footprintEntry(p,p,rings,0,1,r)===null);
+ return clear;
 }

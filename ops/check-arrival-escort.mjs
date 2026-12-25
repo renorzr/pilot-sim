@@ -28,7 +28,7 @@ if(mode==='prepare'||mode==='bundle'){
  await writeFile(root+'/site/index.html','<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/scene.css"><script type="module" src="/scene.js"></script>');
  if(!await lstat(root+'/site/assets').catch(()=>null))await symlink('../../../public/assets',root+'/site/assets');
  execFileSync('game/node_modules/.bin/esbuild',['game/scripts/arrival-escort.jsx','--bundle','--format=esm','--splitting',
-  '--target=esnext','--jsx=automatic','--outdir='+root+'/site','--entry-names=scene','--minify',
+  '--target=esnext','--jsx=automatic','--jsx-import-source='+process.cwd()+'/game/src/i18n','--outdir='+root+'/site','--entry-names=scene','--minify',
   '--define:import.meta.env={"BASE_URL":"/","VITE_ASSET_ORIGIN":""}'],{stdio:'inherit',env:{...process.env,NODE_ENV:'production',GOMAXPROCS:'2'}});
 }else{
  assert(['sample','cockpit','exterior','missed'].includes(mode));

@@ -156,6 +156,10 @@ export class FlightRecording{
     }
     // Road interpolation advances between grants. Share only the tick data.
     frame.traffic=s.ural178?{...traffic,elapsed:t.elapsed}:traffic;
+    if(ground?.arrival&&(t.guide||t.parkedGuides)){
+     const {points,reservation,...guide}=t.guide??{};
+     frame.traffic={...frame.traffic,guide:t.guide&&guide,parkedGuides:t.parkedGuides?.slice()};
+    }
    }
   }
   // Keep this channel optional so older recordings retain their exact stride.
@@ -326,7 +330,9 @@ export class FlightRecording{
    if(s.ground)Object.assign(s.ground,structuredClone(ground));
    if(traffic)s.traffic=structuredClone(traffic);
    if(next&&next.since===ground.since){
-    if(ground.tow&&next.tow)s.ground.tow.left=mix(ground.tow.left,next.tow.left,u);
+    if(ground.tow?.start&&next.tow?.start)for(const k of ['left','elapsed']){
+     if(ground.tow[k]!=null)s.ground.tow[k]=mix(ground.tow[k],next.tow[k],u);
+    }
     if(ground.coupling&&next.coupling)for(const key of ['lift','angle','spin'])
      s.ground.coupling[key]=mix(ground.coupling[key],next.coupling[key],u);
    }

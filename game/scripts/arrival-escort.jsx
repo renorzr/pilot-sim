@@ -1,13 +1,17 @@
 // Standalone browser review, like runway-contact-scene. Start only from
 // a recorded touchdown. The driver has keyboard/pointer inputs and a clock,
 // no API for assigning flight, traffic, clearance or assessment state.
+import {GroundPanel} from '../src/GroundPanel.jsx';
+import {standProgress,standInstruction} from '../src/missions/stand-guidance.js';
+import {playerTug} from '../src/traffic/service.js';
+import {setLanguage} from '../src/i18n/index.js';
 import {createRoot} from 'react-dom/client';
 import {flushSync} from 'react-dom';
 import {Instruments} from '../src/Instruments.jsx';
 import {advanceSimulation,setLever,cycleAutoBrake} from '../src/flight.js';
 import {flightInput} from '../src/sim/input.js';
 import {createWorld} from '../src/world.js';
-import {createViewState,orbitView,zoomView} from '../src/views/view-state.js';
+import {createViewState,setViewMode,orbitView,zoomView} from '../src/views/view-state.js';
 import {cockpitFrameAsset} from '../src/views/fcu-layout.js';
 import {guideOnDuty,guiding,GUIDE_MAX_SPEED} from '../src/traffic/follow-me.js';
 import {groundPilot} from '../tests/ground-pilot.mjs';
@@ -24,11 +28,19 @@ const keys=new Set();
 let stick=null;
 addEventListener('keydown',e=>{
  if(s&&e.code==='KeyM'&&!e.repeat)cycleAutoBrake(s);
+ if(review&&e.code==='KeyC'){
+  setViewMode(view,view.mode==='cockpit'?'exterior':'cockpit');
+  stage.className='stage view-'+view.mode;
+  rig.hidden=view.mode!=='cockpit';
+ }
  keys.add(e.code);
 });
 addEventListener('keyup',e=>keys.delete(e.code));
-const seed=await (await fetch('./touchdown.json')).json();
-if(!seed.landed||seed.ground||seed.result||!seed.touchdown?.checklistConfirmed)throw Error('Expected prepared landing');
+const review=new URLSearchParams(location.search).get('stand');
+const seed=await (await fetch('./'+(review||'touchdown')+'.json')).json();
+const panel=review&&createRoot(stage.appendChild(document.createElement('div')));
+if(review)setLanguage(review==='lax'?'en':'zh');
+if(!seed.landed||(review?!seed.ground?.tow:seed.ground)||seed.result||!seed.touchdown?.checklistConfirmed)throw Error('Expected prepared landing');
 let s,world,view,previous,seen,frames;
 addEventListener('pointermove',e=>{
  if(!s?.ground)return;
@@ -39,13 +51,23 @@ await new Promise((ready,reject)=>{
  world=createWorld(host,ready,reject,seed.airportId,p=>window.progress=p,{aircraft:seed.aircraft,shadowResolution:512});
 });
 const frame=()=>new Promise(requestAnimationFrame);
+let tug,steps,maxStep;
 function checkStep(){
+ if(review){
+  const v=playerTug(s,false);
+  if(!v||v.coverage!==1||v.id!==tug.id||v.tractor!==tug.tractor)throw Error('Lost tug');
+  const step=Math.hypot(v.x-tug.x,v.z-tug.z);
+  if(!(step<.18)||Math.cos(tug.yaw-v.yaw)<.99)throw Error('Tug jump '+step);
+  if(s.traffic?.guide&&v.state!=='standby')throw Error('Early approach');
+  maxStep=Math.max(maxStep,step);
+  tug=v;steps++;
+ }
  const t=s.traffic,car=t?.guide??t?.parkedGuides?.[0];
  if(s.result&&!s.result.success)throw Error(s.result.title);
  if(!car&&seen&&!['parking','parked'].includes(s.ground?.stage))throw Error('Lost guide');
  if(!car)return;
  if((t.parkedGuides?.length??0)+Number(!!t.guide)!==1||car.id!=='player/follow')throw Error('Duplicate guide');
- if(!seen&&s.ground.runwayVacated)throw Error('Late pickup');
+ if(!review&&!seen&&s.ground.runwayVacated)throw Error('Late pickup');
  if(previous&&Math.hypot(car.x-previous.x,car.z-previous.z)>.01*GUIDE_MAX_SPEED+1e-7)throw Error('Guide jump');
  if(!s.ground.runwayVacated&&guiding(s))throw Error('Premature lead');
  seen=true;
@@ -56,25 +78,32 @@ function snapshot(){
  const copy={...s,systems:{...s.systems}},input=groundPilot(copy)??{brake:true};
  return {time:s.time,elapsed:s.time-seed.time,x:s.x,z:s.z,yaw:s.yaw,speed:s.airData.groundSpeed,
   stage:g?.stage??s.phase,exit:g?.exit,exitAhead:g&&s.z-g.points[1].z,vacated:g?.runwayVacated,
+  ...(review&&{...standProgress(s),hint:standInstruction(s),mode:view.mode,tug,steps,maxStep,failed:g.towFailed,success:s.result?.success}),
   stand:g?.stand,remaining:g&&Math.hypot(s.x-g.stop.x,s.z-g.stop.z),
   guide:v&&{id:v.id,x:v.x,z:v.z,yaw:v.yaw,speed:v.speed,state:v.state,coverage:v.coverage,
    active:guideOnDuty(s),guiding:guiding(s),reserved:!!v.reservation},
   control:{brake:!!input.brake,lever:copy.throttle,roll:input.stick?.roll??0}};
 }
 function draw(){
+ if(review)flushSync(()=>panel.render(<GroundPanel state={{...s}}/>));
  if(view.mode==='cockpit')flushSync(()=>instruments.render(<>
   <img className="cockpit-frame" src={cockpitFrameAsset(s)}/><Instruments state={{...s}}/>
  </>));
  world.update(s,undefined,{view,dt:.1});
  const {triangles,operations}=world.stats();
  if(!world.aircraftReady()||triangles<10000||!operations)throw Error('Incomplete scene');
+ if(review){
+  const drawn=operations.playerTow;
+  if(!drawn||drawn.id!==tug.id||Math.hypot(drawn.x-tug.x,drawn.z-tug.z)>.001)throw Error('Tug diverged in view');
+ }
  return {triangles,playerVehicles:operations.playerVehicles,frame:frames++};
 }
 window.escortReview={
  async start(mode){
   s=structuredClone(seed);previous=null;seen=false;frames=0;stick=null;keys.clear();
   view=createViewState(mode);
-  orbitView(view,105,52);
+  if(review){tug=playerTug(s,false);steps=maxStep=0;}
+  orbitView(view,review?-90:105,review?40:52);
   zoomView(view,150);
   stage.className='stage view-'+mode;
   rig.hidden=mode!=='cockpit';

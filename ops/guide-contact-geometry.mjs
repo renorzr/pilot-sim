@@ -12,7 +12,8 @@ for(const d of aircraftRegistry.list()){
  scene.updateMatrixWorld(true);
  const parts=result[d.id]={};
  scene.traverse(o=>{
-  if(!o.geometry||!/tyre|strut|sharklet|wingtip_fence|pressure_shell|nacelle|wing_body|wing_fairing|main_wing|swept_wing|_slat_|_flap_|flap_track_boat|reverser_sleeve|reverser_cowl|exhaust_nozzle|outboard_aileron/i.test(o.name))return;
+  const classic=d.id==="737-300"&&(/^Skin_/.test(o.name)||/Gear/.test(o.parent?.name));
+  if(!o.geometry||!classic&&!/tyre|strut|sharklet|wingtip_fence|pressure_shell|nacelle|wing_body|wing_fairing|main_wing|swept_wing|_slat_|_flap_|flap_track_boat|reverser_sleeve|reverser_cowl|exhaust_nozzle|outboard_aileron/i.test(o.name))return;
   const attr=o.geometry.attributes.position,points=[];
   for(let i=0;i<attr.count;i++)points.push(new Vector3().fromBufferAttribute(attr,i).applyMatrix4(o.matrixWorld));
   if(points.every(p=>p.y+d.airframe.referenceHeight>4.5))return;

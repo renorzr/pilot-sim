@@ -1,5 +1,7 @@
 import {gearMotion} from '../traffic/tractors.js';
-import {atTowEntry,beginDock,stepTow,arrivalTug} from '../traffic/arrival-tow.js';
+import {towOccupied} from '../traffic/dispatch.js';
+import {standProgress} from './stand-guidance.js';
+import {stageTug,atTowEntry,beginDock,stepTow,arrivalTug} from '../traffic/arrival-tow.js';
 import {refreshAirData} from '../sim/aerodynamics.js';
 import {arrivalGeometry} from './arrival-geometry.js';
 import {aircraftContacts} from '../aircraft/contact-anchors.js';
@@ -64,6 +66,7 @@ export function initializeTaxiIn(s,score){
  const points=routeFrom(s,exit);
  s.airline.landingEvidence={score,valid:preparedAtTouchdown(s)&&s.gates.length===2&&s.gates.every(g=>g.passed&&!g.preset),touchdown:structuredClone(s.touchdown),gates:structuredClone(s.gates)};
  s.ground={arrival:true,stage:'runway-exit',since:s.time,stand:pack.stand.ref,stop:structuredClone(pack.stand),exit:exit.ref,points,routeIndex:1,distance:0,steering:0,takeoffCleared:false,entryCleared:false,runwayVacated:false,skipped:false,skippedSeconds:0,offRouteSeconds:0,overspeedSeconds:0,speedReminderSeconds:0,lastReminder:-100,alignedSeconds:0};
+ stageTug(s);
  s.airline.phase='taxi-in';s.phase='runway-exit';s.autoPilot=s.autoThrust=false;s.reverse=false;s.spoilersArmed=s.spoilersDeployed=s.autoBrakeActive=false;s.autoBrake='OFF';
  if(!s.systems.flapsJammed)s.flaps=0;
  clearRadioEvents(s,'atc-');queueRadio(s,'runway-exit');return true;
@@ -77,13 +80,17 @@ function park(s){
  const g=s.ground;
  if(s.result||['parking','parked'].includes(g.stage)||distance(s,g.stop)>.01||
     Math.abs(wrap(s.yaw-g.stop.yaw))>.001||Math.hypot(s.velocity.x,s.velocity.z)>.001)return false;
- delete g.tow;
+ if(g.skipped||g.towSkipped)delete g.tow;
+ delete g.towFailed;
+ delete g.checkAfter;
+ delete g.towIssue;
+ delete g.blockedSince;
  delete g.coupling;
  g.routeIndex=g.points.length-1;
  g.steering=s.yawRate=0;
  delete s.traffic?.guide;
  delete s.traffic?.withdrawn;
- delete s.traffic?.parkedGuides;
+ if(g.skipped||g.towSkipped)delete s.traffic?.parkedGuides;
  g.stage='parking';g.since=s.time;s.phase='parking';s.throttle=0;s.reverse=false;s.brake=true;s.velocity.x=s.velocity.z=0;centerControls(s);
  if(s.systems.power){s.systems.power.source=s.systems.power.apu==='ready'?'APU':'EXT';s.thrust=s.totalThrustN=s.propulsion.availableThrustN=0;}
  s.engines.forEach(e=>{if(e.status==='running'){e.status='off';if(s.systems.power){e.start='off';e.maxThrustN=e.thrustN=e.command=0;}}});
@@ -116,12 +123,33 @@ export function beforeTaxiInPhysics(s,dt){
   s.throttle=0;s.reverse=false;s.brake=g.stage!=='tow-in';
   if(g.stage==='tow-stop'){
    if(s.airData.groundSpeed>.001)return false;
-   if(!s.traffic?.guide){
-    centerControls(s);beginDock(s);
-    s.phase=g.stage='tow-dock';g.since=s.time;
+   if(g.towFailed)return true;
+   g.blockedSince??=s.time;
+   if(s.time-g.blockedSince>20){
+    g.towIssue='通道持续受阻 · 已刹停，请重试本阶段';
+    g.towFailed=true;
+    return true;
    }
+   if(s.traffic?.guide)return true;
+   if(g.checkAfter>s.time)return true;
+   g.checkAfter=s.time+.25;
+   const p=standProgress(s);
+   if(p.depth< -16||!g.tow?.start&&!beginDock(s)){
+    g.towIssue=p.depth<0?'推回路径不安全 · 已刹停，请重试本阶段':'对接路径不安全 · 已刹停，请重试本阶段';
+    g.towFailed=true;
+    return true;
+   }
+   if(towOccupied(s)){
+    g.towIssue='牵引通道被占用 · 已刹停，等待让行';
+    return true;
+   }
+   delete g.towIssue;
+   delete g.blockedSince;
+   delete g.checkAfter;
+   centerControls(s);
+   s.phase=g.stage='tow-dock';g.since=s.time;
   }else if(stepTow(s,dt))park(s);
-  if(g.tow)g.coupling=gearMotion(arrivalTug(s,false));
+  if(g.tow&&g.stage!=='parking')g.coupling=gearMotion(arrivalTug(s,false));
   return true;
  }
  if(g.stage!=='parking')return false;

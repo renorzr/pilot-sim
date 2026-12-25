@@ -60,16 +60,21 @@ function ClassicPrimary({state,onAction}){
  useEffect(()=>{
   setHold(null);
   if(!onAction)return;
+  const heldKeys=new Set();
   function down(e){
    if(e.altKey||e.metaKey||e.ctrlKey||e.defaultPrevented)return;
-   if(e.code==='BracketLeft'||e.code==='BracketRight')
+   if(e.code==='BracketLeft'||e.code==='BracketRight'){
+    if(e.repeat&&!heldKeys.has(e.code))return;
+    heldKeys.add(e.code);
     onAction(s=>stepDecisionHeight(s,e.code==='BracketLeft'?-1:1));
+   }
    else if(e.code==='KeyT'&&powered&&!e.repeat)setHold({systems,control:'test',id:'T'});
   }
   function up(e){
+   heldKeys.delete(e.code);
    if(e.code==='KeyT')setHold(h=>h?.id==='T'?null:h);
   }
-  const cancel=()=>setHold(null);
+  const cancel=()=>{heldKeys.clear();setHold(null);};
   window.addEventListener('keydown',down);
   window.addEventListener('keyup',up);
   window.addEventListener('blur',cancel);

@@ -235,3 +235,23 @@ test('a return with an en-route leg uses the new bearing, selected home runway a
  assert.equal(s.airline.skippedCruiseFuelKg,remaining/830000*2300);
  assert(s.systems.hydraulicFailure&&!canSkipCruise(s));
 });
+
+import {sampleClouds,skyNight} from '../src/views/dynamic-clouds.js';
+test('cloud field and twilight survive a continuous handoff, rotated exterior camera and retry',()=>{
+ const s=createFlight(null,{levelId:'pkx-sin',operationsSeed:123,eventSeed:2,timePlan:{departure:'night',arrival:'day'}});
+ const a=s.airline,to=airportOf(a.destination);
+ startContinuousRoute(s,arrivalNavigation(a.origin,a.destination),geoMove(to.data.airport,270,160000));
+ assert(skyNight(s)>0&&skyNight(s)<1);
+ a.navigation.geo=geoMove(to.data.airport,270,64990);
+ const offset={x:81,y:17,z:35};
+ const read=(state,p)=>sampleClouds(state,{x:state.x+p.x,y:state.y+p.y,z:state.z+p.z});
+ const before=read(s,offset);
+ assert.equal(skyNight(s),0);
+ beforeAirlinePhysics(s,{checkpoint:saveCheckpoint});
+ assert.equal(s.airportId,to.id);
+ assert.equal(skyNight(s),0);
+ const rotated=rotateFlightVector(offset,a.frameHandoff.angle);
+ const after=read(s,rotated);
+ for(const k of ['altitude','base','top','u','v','coverage','inside'])assert(Math.abs(before[k]-after[k])<1e-6,k);
+ assert.deepEqual(read(restoreCheckpoint(s),rotated),after);
+});

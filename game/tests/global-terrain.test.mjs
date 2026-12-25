@@ -110,6 +110,11 @@ test('450 km cover before any tile resolves, through turns and remote cruise, wi
  }
  try{
   cover();camera.rotateY(Math.PI);cover();assert(signals.length);
+  world.occlude(1000);
+  assert(world.root.children.some(m=>!m.visible));
+  for(const m of world.root.children)assert.equal(m.visible,m.geometry.userData.maxMSL>=1000);
+  world.occlude(-Infinity);
+  assert(world.root.children.every(m=>m.visible));
   s.airline={continuous:true,destination:'lax',navigation:{kind:'enroute',geo:{longitude:179.99,latitude:64}}};
   s.x=3500000;camera.position.x=s.x;cover();
   s.airline.navigation.geo.longitude=180.01;cover();

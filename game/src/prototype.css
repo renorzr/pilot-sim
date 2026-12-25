@@ -311,6 +311,7 @@ button svg { flex-shrink: 0; }
    3.5% covers the touchdown/rotation envelope, including small-screen AA. */
 .cockpit-rig{--cockpit-overscan:1.035;position:absolute;inset:0;z-index:1;pointer-events:none;transform:scale(var(--cockpit-overscan));transform-origin:50% 50%;will-change:transform}
 .cockpit-rig .fcu-panel,.cockpit-rig .controls{pointer-events:auto}
+.cloud-quality-toggle{float:right;font-size:.85cqw;color:#b7cbd9}
 .cabin-motion-toggle{font-size:.85cqw;display:block;margin:.6cqw 0 1cqw;color:#b7cbd9}
 @media(prefers-reduced-motion:reduce){.cockpit-rig{will-change:auto}}
 

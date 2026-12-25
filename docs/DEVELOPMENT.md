@@ -57,6 +57,45 @@ quick/domain/changed/full entry points and the unified release gate.
 
 See [PHYSICS.md](../PHYSICS.md) for equations, conventions and model boundaries.
 
+## Clouds and visibility
+
+Ordinary worlds use one camera quad and a 256 × 256 two-channel noise texture
+with mipmaps. The texture data is generated once. Each world owns its GPU
+texture, geometry and material and releases them on disposal. The sky photograph
+continues to light reflective materials. Historical event worlds retain their
+own atmosphere, including the Michoud and Atlantic storm effects.
+
+`views/dynamic-clouds.js` samples the camera in metres above sea level. It uses
+the continuous navigation anchor when available, the runway projection otherwise,
+and a fixed origin in coastal training. Longitude wraps over an integer number
+of periods. The base follows the bilinear global relief independently of arriving
+display tiles. Ordinary clear-weather reference values are 2,040–5,960 ft above
+that surface and 1,520–4,280 ft thick. Wet weather and explicit low ceilings
+can lower the bank. The renderer never writes to the weather or visual-reference
+state. The coordinate, seed, wind and clock come from the sampled flight. The
+optional recorded time plan lets long routes finish their sky transition before
+changing airport frames.
+
+The help panel's cloud detail limit persists locally. Medium permits three
+near-field density samples. Low retains both distant layers and crossing fog.
+A two-second window of foreground draws selects low below 30 FPS after at least
+three seconds and allows recovery above 48 FPS after at least twelve seconds.
+The detail weight changes over 600 ms. Pauses, hidden tabs, skipped draws and
+airport preparation interrupt sampling. Cloud positions use simulation time
+only. Fully opaque cover can suppress individual global terrain meshes whose
+highest point is below the deck, with 100 m clearance. Drawing resumes at least
+1,500 m above the cloud top with extra lead during descent. Loading, terrain
+queries, collision and navigation continue throughout.
+
+For hardware comparisons pin the browser, integrated GPU, power profile,
+viewport, DPR, quality limit, flight options and recorded camera path. Use
+identical warm-up and windows for climb, cruise and descent on both revisions.
+Compare rendered FPS, median and P95 frame intervals, long frames during
+crossings, browser process-tree peak memory and the system GPU memory counters.
+Log the selected weight via `window.__flightSim.stats().clouds.detail` alongside
+the frame count in `window.__flightSim.frameStats()`. Three.js object counts
+and software rendering timings cannot establish GPU memory or performance limits.
+
 ## Airline map selection
 
 `AirlineSelect.jsx` combines city-to-city flights and airport practice on one

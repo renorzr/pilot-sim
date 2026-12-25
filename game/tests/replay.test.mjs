@@ -245,3 +245,25 @@ test('lever and automatic selection step, both surfaces interpolate across seeks
  const legacy=r.sample(0,10);assert.equal(legacy.slatAngle,undefined);assert.equal(legacy.flapPosition,1);
  assert.equal(highLiftStatus(legacy).conf,'1');
 });
+
+import {sampleClouds,skyNight} from '../src/views/dynamic-clouds.js';
+import {geoMove} from '../src/missions/route-geography.js';
+test('cloud sampling seeks directly and old recordings fall back without route columns',()=>{
+ const s=createFlight(null,{levelId:'pkx-sin',operationsSeed:48,timePlan:{departure:'night',arrival:'day'}});
+ const r=new FlightRecording();
+ s.airline.navigation={kind:'enroute',geo:geoMove(airportOf(s.airline.destination).data.airport,270,155000)};
+ s.weather.wind.directionDeg=245;
+ r.observe(s);
+ const first=sampleClouds(s,s),initialNight=skyNight(s);
+ s.time+=.1;s.airline.navigation.geo.longitude+=.001;r.observe(s);
+ const later=r.sample(0,s.time);
+ assert.notEqual(sampleClouds(later,later).u,first.u);
+ const earlier=r.sample(0,0);
+ assert.deepEqual(sampleClouds(earlier,earlier),first);
+ assert.equal(skyNight(earlier),initialNight);
+ delete r.segments[0].chunks[0].route;
+ delete r.segments[0].base.airline.timePlan;
+ const legacy=r.sample(0,0),field=sampleClouds(legacy,legacy);
+ assert(Object.values(field).every(Number.isFinite));
+ assert.deepEqual(sampleClouds(r.sample(0,0),legacy),field);
+});

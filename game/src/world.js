@@ -3,6 +3,7 @@ import {GLOBAL_RADIUS} from './terrain/global-terrain.js';
 import {regionTerrain} from './terrain/region-terrain.js';
 import {createSurfaceColor} from './terrain/surface-color.js';
 import {createRegionWorld} from './terrain/region-world.js';
+import {createCloudQuality,hiddenTerrainBelow,sampleClouds,skyNight} from './views/dynamic-clouds.js';
 import {installEarthFrame} from './views/earth-render-frame.js';
 import {TRAINING_RUNWAY_HEIGHT} from './terrain/runway-surface.js';
 import {buildMichoud} from './history/taca110/world.js';
@@ -39,7 +40,7 @@ import {createHistoricalEffects} from './history/effects.js';
 
 const rand = (seed) => { let n = seed; return () => { n = (n * 1664525 + 1013904223) >>> 0; return n / 4294967296; }; };
 
-export function createWorld(host, onReady, onError, airportId='training',onProgress=()=>{},{activate=true,shadowResolution=2048,aircraft:initialAircraft,CameraRig=FlightCameraRig}={}) {
+export function createWorld(host, onReady, onError, airportId='training',onProgress=()=>{},{activate=true,cloudQuality=createCloudQuality(),shadowResolution=2048,aircraft:initialAircraft,CameraRig=FlightCameraRig}={}) {
   const airport=airportOf(airportId),{scenery}=airport,realAirport=!!airport.data;
   let renderer;
   try {
@@ -61,6 +62,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
   const cityController=new AbortController();
   const hasMappedCity=!!scenery.cityLoader;
   let cityActive=activate;
+  let cloudField=null;
   let updateCount=0,renderCount=0;
   let dirty = true, lastView = '',disposed=false,aircraft=null,aircraftReady=false,texturesReady=false,readyReported=false,lastAnimationTime=null,visualOffset=0,replayDetails=null,city=null,cityReady=!hasMappedCity,cityTerrain=null,regionalWater=null,exitSigns=[];
   const progress=createLoadingProgress(value=>{if(!disposed)onProgress(value);},{hasCity:hasMappedCity});progress.update('assets',0);
@@ -365,7 +367,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
     aircraftReady:()=>aircraftReady&&!loadError,
     relativeCamera:()=>cameraRig.relativePose(),
     seedContinuousCamera:(pose,s,angle,view)=>{cameraRig.seedRelative(pose,s,angle,view);dirty=true;},
-    update(s,motion=sampleCabinMotion(s),{cinematic=false,cinematicTime=null,cruise=null,replay=null,history=null,view=defaultView,dt=.016,render=true}={}) {
+    update(s,motion=sampleCabinMotion(s),{cinematic=false,cinematicTime=null,cruise=null,replay=null,history=null,view=defaultView,dt=.016,render=true,frameTime=null}={}) {
       if(disposed)return;
       updateCount++;
       requestAircraft(s.aircraft??airport.aircraft);
@@ -380,6 +382,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
       if(aircraftReady)replayDetails?.update(replay?cameraRig.replayShot?.part??'aircraft':null,s,animationDt);
       const night=!!scenery.fixedNight&&s.timeOfDay==='night';
       const {atmosphere,surface}=environmentInputs(s.weather,s.time,night);
+      atmosphere.twilight=scenery.fixedNight?skyNight(s):0;
       const range=atmosphereRange(camera.position.y+(airport.elevationM??0),atmosphere,dayFar);
       if(camera.far!==range.far){camera.far=range.far;camera.updateProjectionMatrix();}
       const translation=hasGlobal?airportTranslation(s,airport):{x:0,z:0};
@@ -394,11 +397,16 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
           position:{x:focus.x-translation.x,y:focus.y,z:focus.z-translation.z},velocity:s.velocity});
       }
       if(!render){dirty=true;return;}
-      const key=[s.operationsSeed,night,history?.elapsed,replay?.elapsed,replay?.index,replay?.panel,cinematic,cinematicTime,view.mode,view.revision,view.resetSerial,s.time,s.x,s.y,s.z,s.pitch,s.yaw,s.roll,atmosphere.visibility,atmosphere.rain,atmosphere.overcast,surface.wetness,motion.x,motion.y,motion.roll,motion.cameraY].join(',');
-      if(!dirty&&key===lastView&&!cameraChanged)return;
+      const key=[s.operationsSeed,cloudQuality.limit,night,history?.elapsed,replay?.elapsed,replay?.index,replay?.panel,cinematic,cinematicTime,view.mode,view.revision,view.resetSerial,s.time,s.x,s.y,s.z,s.pitch,s.yaw,s.roll,atmosphere.visibility,atmosphere.rain,atmosphere.overcast,surface.wetness,motion.x,motion.y,motion.roll,motion.cameraY].join(',');
+      if(!dirty&&key===lastView&&!cameraChanged){if(cityActive)cloudQuality.interrupt();return;}
       dirty=false;lastView=key;
       operations?.update(s,cityCamera,night);
-      environment.update(atmosphere,surface,runwayMat,range);
+      cloudField=sampleClouds(s,camera.position,airport);
+      if(cityActive){
+        if(cloudField&&readyReported&&frameTime!==null&&width&&height)cloudQuality.frame(frameTime);
+        else cloudQuality.interrupt();
+      }
+      environment.update(atmosphere,surface,runwayMat,range,cloudField,cloudQuality.detail,atmosphere.twilight);
       if(s.taca110?.weatherSeed)runwayMat.roughness=.53+.12*(1-atmosphere.rain);
       contactShadow.update(s,cinematic||view.mode!=='cockpit');
       const pathAngle=Math.atan2(s.y-airport.runway.ground,Math.max(s.z+(realAirport?300:180),1))*180/Math.PI;
@@ -411,6 +419,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
       updateEvent?.(s,camera,renderer,aircraft?.group.visible,replay?.sampleState);
       const offset=enrouteGround?.update(s,camera,translation);
       if(offset){
+        enrouteGround.occlude(hiddenTerrainBelow(cloudField,s.velocity?.y));
         airportRoot.visible=offset.home;
         airportRoot.position.set(offset.x,0,offset.z);
         if(regionWorld){
@@ -427,7 +436,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
     aircraftStats() {return aircraft?{...aircraft.stats(),position:aircraft.group.position.toArray(),rotation:[aircraft.group.rotation.x,aircraft.group.rotation.y,aircraft.group.rotation.z],visible:aircraft.group.visible}:null;},
     frameRevision:()=>frameRevision,
     frameStats:()=>({airportId,updateCount,renderCount}),
-    stats() { return { crops:updateEvent?.cropStats?.(),operations:operations?.stats(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,rendererMemory:{...renderer.info.memory,programs:renderer.info.programs?.length||0},exitSigns,city:city?.stats()??null,replayDetails:replayDetails?.stats()??null,historyEffects:historyEffects?.stats()??null }; },
+    stats() { return { clouds:cloudField&&{...cloudField,detail:cloudQuality.detail,limit:cloudQuality.limit},crops:updateEvent?.cropStats?.(),operations:operations?.stats(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,rendererMemory:{...renderer.info.memory,programs:renderer.info.programs?.length||0},exitSigns,city:city?.stats()??null,replayDetails:replayDetails?.stats()??null,historyEffects:historyEffects?.stats()??null }; },
     dispose() {
       if(disposed)return;
       disposed=true;cityController.abort();operations?.dispose();environment.dispose();stopLanguage();resizeObserver.disconnect();contactShadow.dispose();oceanWorld?.dispose();updateEvent?.dispose?.();historyEffects?.dispose();qf32Effects?.dispose();replayDetails?.dispose();aircraft?.dispose();city?.dispose();enrouteGround?.dispose();regionWorld?.dispose();surfaceColor?.dispose();

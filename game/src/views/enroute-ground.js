@@ -18,6 +18,7 @@ export function globalGeometry(frame,left,top,step,elevation){
  const indices=[],positions=[],normals=[],fade=[],marine=[],lookup=new Map();
  const color=new THREE.Color(),normal=new THREE.Vector3(),keys=new Set();
  const {grid,geoAt,sample}=frame;
+ let maxMSL=0; // splitCoast may add vertices at sea level.
  const field={step:edge,extended:sample};
  function vertex(x,z){
   const key=(z-top)*(size+1)+x-left;
@@ -25,6 +26,7 @@ export function globalGeometry(frame,left,top,step,elevation){
   const index=positions.length/3;
   lookup.set(key,index);
   const {msl,wet,sea}=sample(x,z);
+  maxMSL=Math.max(maxMSL,msl);
   marine.push(+!!sea);
   positions.push(x,msl-elevation,z);
   slope(field,x,z,normal);
@@ -57,6 +59,7 @@ export function globalGeometry(frame,left,top,step,elevation){
  geometry.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));
  geometry.setAttribute('terrainFade',new THREE.Float32BufferAttribute(fade,4));
  geometry.userData.keys=keys;
+ geometry.userData.maxMSL=maxMSL;
  splitCoast(geometry,marine,elevation);
  // Include the new coastline vertices in the cover coordinates and tile lookup.
  surfaceCoordinates(geometry,(x,z)=>{
@@ -189,7 +192,15 @@ export function createEnrouteGround(scene,airport,water,onChange=()=>{},request,
   for(const key of keys)loader.load(key);
   return offset;
  }
- return {root,update,dispose(){
+ // Keep streaming and contact data live. A new block must pass the same
+ // conservative height test on its very first frame.
+ let hiddenBelow=-Infinity;
+ function occlude(below){
+  if(below===-Infinity&&hiddenBelow===below)return;
+  hiddenBelow=below;
+  for(const mesh of blocks.values())mesh.visible=!(mesh.geometry.userData.maxMSL<below);
+ }
+ return {root,update,occlude,dispose(){
   loader.dispose();root.removeFromParent();
   for(const mesh of blocks.values())mesh.geometry.dispose();
   blocks.clear();material.dispose();

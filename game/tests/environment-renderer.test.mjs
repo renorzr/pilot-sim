@@ -17,7 +17,7 @@ function fixture(id='training'){
     const {atmosphere,surface}=environmentInputs(Object.freeze(weather),time);
     env.update(Object.freeze(atmosphere),Object.freeze(surface),runway);
   };
-  return {scene,renderer,runway,env,ambient,lines:camera.children[0],update,loaded,changes:()=>changes};
+  return {camera,scene,renderer,runway,env,ambient,lines:camera.children[0],update,loaded,changes:()=>changes};
 }
 
 test('day and wet training match the original camera rain, fog and light curves',()=>{
@@ -27,7 +27,7 @@ test('day and wet training match the original camera rain, fog and light curves'
   const sky=new THREE.Texture();
   loaded(sky);update({});
   assert.equal(changes(),1);
-  assert.equal(scene.background,sky);
+  assert.equal(scene.background.getHexString(),'a4c6e0');
   assert.equal(scene.environment,sky);
   assert.equal(scene.backgroundIntensity,.9);
   assert.equal(scene.fog.density,1.978/42000);
@@ -52,7 +52,7 @@ test('day and wet training match the original camera rain, fog and light curves'
   assert.deepEqual(environmentInputs(weather,0),environmentInputs({...weather,runwayFriction:1},0));
   env.update({visibility:50,rain:0,overcast:0,time:1},{wetness:1},runway);
   assert.equal(scene.fog.density,1.978/150);
-  assert.equal(scene.background,sky);
+  assert.equal(scene.background.getHexString(),'a4c6e0');
   assert.equal(lines.visible,false);
   assert.equal(runway.roughness,.94-.45);
   env.dispose();
@@ -153,5 +153,80 @@ test('lighting batches follow each runway frame and restore day materials',()=>{
   assert(!root.visible);
   assert.equal(water.emissive.getHex(),0);
   assert.deepEqual([water,white,yellow].map(m=>m.color.getHexString()),['728e8c','e6e5d9','d1b35a']);
+ }
+});
+
+import {createCloudQuality,hiddenTerrainBelow,sampleClouds} from '../src/views/dynamic-clouds.js';
+import {createFlight,FT} from '../src/flight.js';
+import {updateVisualReferences} from '../src/sim/systems.js';
+
+test('seeded cloud floor, depth and drift stay continuous through both faces in either direction',()=>{
+ const s=createFlight(null,{levelId:'takeoff',operationsSeed:44});
+ const initial=sampleClouds(s,s);
+ for(let operationsSeed=0;operationsSeed<100;operationsSeed++){
+  const f=sampleClouds({...s,operationsSeed},s);
+  assert(f.base*FT>=2000&&f.base*FT<=6000);
+  assert((f.top-f.base)*FT>=1500&&(f.top-f.base)*FT<=4500);
+ }
+ assert.notEqual(initial.u,sampleClouds({...s,operationsSeed:45},s).u);
+ const moved=sampleClouds({...s,time:10},s);
+ assert.notEqual(initial.u,moved.u);
+ assert.deepEqual(initial,sampleClouds(s,s));
+ const {camera,env,scene,runway}=fixture();
+ const mesh=camera.getObjectByName('dynamic-clouds'),uniforms=mesh.material.uniforms;
+ const {atmosphere,surface}=environmentInputs(s.weather,0);
+ const at=level=>{
+  const y=initial.base+(initial.top-initial.base)*level;
+  const f=sampleClouds(s,{x:s.x,z:s.z,y});
+  env.update(atmosphere,surface,runway,null,f,0);
+  return scene.fog.density;
+ };
+ const levels=[-.2,0,.2,.5,.8,1,1.2];
+ const samples=levels.map(at);
+ assert(samples[0]<samples[1]&&samples[1]<samples[2]&&samples[2]<samples[3]);
+ assert(samples[3]>.008&&samples[4]>samples[5]&&samples[5]>samples[6]);
+ assert.deepEqual(levels.reverse().map(at),samples.reverse());
+ for(let i=-20;i<120;i++)assert(Math.abs(at(i/100)-at((i+1)/100))<.0003);
+ assert.equal(uniforms.detail.value,0);
+ let freed=0;
+ for(const item of [uniforms.clouds.value,mesh.geometry,mesh.material])item.addEventListener('dispose',()=>freed++);
+ env.dispose();env.dispose();assert.equal(freed,3);assert.equal(mesh.parent,null);
+});
+
+test('foreground FPS, hysteresis, minimum residence, interruptions and user cap',()=>{
+ const quality=createCloudQuality();
+ let now=0;
+ const frames=(n,ms)=>{for(let i=0;i<n;i++)quality.frame(now+=ms);};
+ for(let i=0;i<4;i++){frames(25,50);quality.interrupt();now+=30000;}
+ assert.equal(quality.detail,1);
+ frames(65,50);assert.equal(quality.detail,0);
+ frames(500,16);assert.equal(quality.detail,0);
+ frames(240,25);assert.equal(quality.detail,0);
+ frames(200,16);assert.equal(quality.detail,1);
+ frames(300,25);assert.equal(quality.detail,1);
+ quality.setLimit('low');frames(1200,16);assert.equal(quality.detail,0);
+});
+
+test('holes, unknown cover and approaching descent never suppress terrain',()=>{
+ const field={altitude:6000,top:2000,base:950,blanket:1};
+ assert.equal(hiddenTerrainBelow(field),850);
+ for(const f of [null,{...field,blanket:.99999},{...field,altitude:3499}])assert.equal(hiddenTerrainBelow(f),-Infinity);
+ assert.equal(hiddenTerrainBelow({...field,altitude:3800},-15),-Infinity);
+});
+
+test('ordinary cloud sampling leaves decision height, visibility and dedicated storm layers alone',()=>{
+ const s=createFlight(null,{levelId:'low-visibility'});
+ Object.freeze(s.weather);
+ for(const [y,z,expected] of [[120,300,false],[80,600,false],[80,300,true]]){
+  Object.assign(s,{x:0,y,z});updateVisualReferences(s);
+  assert.equal(s.systems.visualReferences,expected);
+  Object.freeze(s.systems);
+  assert.equal(sampleClouds(s,s).base,110);
+  s.systems={...s.systems};
+ }
+ for(const airportId of ['af447','michoud-1988-v2']){
+  const f=fixture(airportId);
+  assert.equal(sampleClouds({airportId},s),null);
+  assert(!f.camera.getObjectByName('dynamic-clouds'));f.env.dispose();
  }
 });

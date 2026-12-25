@@ -1,15 +1,16 @@
 import {EARTH_RADIUS,tangentPoint} from './earth-render-frame.js';
+import {createCloudSky} from './dynamic-clouds.js';
 import * as THREE from 'three';
 import {siteUrl} from '../urls.js';
 import {configureMappedLighting} from '../airports/mapped-lighting.js';
 
 // Optical range is the distance at which two percent of contrast remains.
 // Keep enough headroom beyond it for elevated terrain and airborne targets.
-export function atmosphereRange(height,{visibility,overcast,rain,night},limit){
+export function atmosphereRange(height,{visibility,overcast,rain,night,twilight=+!!night},limit){
  const h=Math.max(0,height);
  const horizon=Math.sqrt(h*(2*EARTH_RADIUS+h));
  const clear=THREE.MathUtils.smoothstep(visibility,5000,42000)*(1-.8*overcast)*(1-.85*rain);
- const range=Math.min(limit*.88,Math.max(150,visibility)+clear*horizon*(night?.56:.87));
+ const range=Math.min(limit*.88,Math.max(150,visibility)+clear*horizon*THREE.MathUtils.lerp(.87,.56,twilight));
  const far=Math.min(limit,Math.max(12000,h+5000,range*1.32));
  return {horizon,range,far,density:1.978/range};
 }
@@ -77,7 +78,10 @@ export function createEnvironmentRenderer({scene,camera,renderer,airport,loader,
   const rainLines=new THREE.LineSegments(geometry,material);
   camera.add(rainLines);
 
-  const haze=horizonHaze(camera,scene.fog.color);
+  const haze=airport.event?horizonHaze(camera,scene.fog.color):null;
+  const clouds=haze?null:createCloudSky(camera,scene.fog.color);
+  const nightHaze=new THREE.Color('#152340'),moon=new THREE.Color('#8fb9ff');
+  if(clouds)rainLines.renderOrder=21;
   const aim=sun.target.position.clone(),direction=sun.position.clone().sub(aim);
   function alignSun(offset){
     if(!shadows)return;
@@ -87,12 +91,13 @@ export function createEnvironmentRenderer({scene,camera,renderer,airport,loader,
     sun.castShadow=!nightActive&&offset?.home!==false;
   }
   let nightActive=false;
-  function update({visibility,overcast,rain,time,night:nightMode},{wetness},runway,range){
+  function update({visibility,overcast,rain,time,night:nightMode},{wetness},runway,range,field,detail=0,twilight=+nightMode){
     nightActive=nightMode;
-    haze.material.uniforms.dip.value=(range?.horizon??0)/EARTH_RADIUS;
+    if(haze)haze.material.uniforms.dip.value=(range?.horizon??0)/EARTH_RADIUS;
     const cloudy=overcast>.2;
-    scene.background=oceanSky?night:cloudy?cloud:sky||clear;
+    scene.background=oceanSky?night:cloudy?cloud:clear;
     scene.fog.color.set(oceanSky?'#080f1e':cloudy?'#a4afb6':'#bccfda');
+    if(clouds)scene.fog.color.set('#bccfda').lerp(cloud,THREE.MathUtils.smoothstep(overcast,0,.7));
     scene.fog.density=range?.density??1.978/Math.max(150,visibility);
     if(lighting.dawn){
       scene.fog.color.set('#e0d6c5');
@@ -104,16 +109,16 @@ export function createEnvironmentRenderer({scene,camera,renderer,airport,loader,
     scene.environmentIntensity=lighting.environment*(1-.7*overcast);
     if(airport.scenery.fixedNight){
       sun.castShadow=shadows&&!nightMode;
-      renderer.toneMappingExposure=nightMode ? .72 : .88;
-      sun.color.set(nightMode?'#8fb9ff':'#fff0d7');
-      if(nightMode){
-        scene.background=night;
-        scene.fog.color.set('#152340');
-        ambient.intensity*=.16;
-        sun.intensity*=.045;
-        scene.environmentIntensity*=.045;
-      }
+      renderer.toneMappingExposure=THREE.MathUtils.lerp(.88,.72,twilight);
+      sun.color.set('#fff0d7').lerp(moon,twilight);
+      if(nightMode)scene.background=night;
+      scene.fog.color.lerp(nightHaze,twilight);
+      ambient.intensity*=THREE.MathUtils.lerp(1,.16,twilight);
+      sun.intensity*=THREE.MathUtils.lerp(1,.045,twilight);
+      scene.environmentIntensity*=THREE.MathUtils.lerp(1,.045,twilight);
     }
+    clouds?.update(field,range,twilight,Math.max(overcast,rain),detail,lighting.dawn);
+    if(field)scene.fog.density=Math.hypot(scene.fog.density,field.inside*.009);
     runway.roughness=.94-wetness*.45;
     runway.color.set(airport.data?'#747b7b':'#ffffff').multiplyScalar(1-wetness*.25);
     rainLines.visible=rain>0;
@@ -128,7 +133,8 @@ export function createEnvironmentRenderer({scene,camera,renderer,airport,loader,
   function dispose(){
     if(disposed)return;
     disposed=true;
-    haze.removeFromParent();haze.geometry.dispose();haze.material.dispose();
+    clouds?.dispose();
+    if(haze){haze.removeFromParent();haze.geometry.dispose();haze.material.dispose();}
     rainLines.removeFromParent();
     geometry.dispose();
     material.dispose();

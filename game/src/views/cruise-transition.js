@@ -17,7 +17,7 @@ export function createCruiseTransition(flight,{automatic=false}={}){
  // finish the exchange under black before replacing the source airport.
  radio.presentationRate=1;
  updateRadio({...source,radio});
- return{id:++sequence,active:true,automatic,phase:'follow',elapsed:0,phaseElapsed:0,opacity:0,source,radio,committed:false};
+ return{id:++sequence,active:true,automatic,phase:'follow',elapsed:0,phaseElapsed:0,opacity:0,source,radio,destination:flight.airline.destination,committed:false};
 }
 export function cruiseVisualFlight(p){
  if(!p||p.committed)return null;
@@ -56,8 +56,7 @@ export function advanceCruiseTransition(p,dt,{ready=false,visible=true,media=nul
 export function commitCruiseTransition(p,flight){
  if(!p?.active||p.phase!=='black'||p.opacity!==1||p.committed||!canSkipCruise(flight))return false;
  if(p.radio.active||p.radio.pending.length||p.source.time+p.elapsed<p.radio.readyAt)return false;
- flight.radio.contacts=p.radio.contacts;flight.radio.sequence=p.radio.sequence;
- flight.radio.history.push(...p.radio.history);flight.radio.history=flight.radio.history.slice(-12);Object.assign(flight.radio.fired,p.radio.fired);
- if(!skipCruise(flight,{automatic:p.automatic}))return false;
+ if(p.destination!==flight.airline.destination)return false;
+ if(!skipCruise(flight,{automatic:p.automatic,transitionRadio:p.radio}))return false;
  p.committed=true;return true;
 }

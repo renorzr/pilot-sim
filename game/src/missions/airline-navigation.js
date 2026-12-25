@@ -89,10 +89,10 @@ export function departureInstruction(s){
  const b=n.points[n.index],heading=b.headingMag===undefined?'':`航向 ${Math.round(b.headingMag)}°M · `;
  return `${b.name} · ${heading}${departureConstraintText(b)}`;
 }
-export function arrivalNavigation(origin,destination,{entry=null,aircraft=null,joinDistance=18500,performance={}}={}){
+export function arrivalNavigation(origin,destination,{entry=null,arrivalRadial,aircraft=null,joinDistance=18500,performance={}}={}){
  // Model-aware tangent arcs also avoid the widebody near-coincident-fix
  // dogleg without deleting fixes from a separate legacy arrival polygon.
- const radial=entry?(runwayOf(destination).heading+180-Math.atan2(entry.x,entry.z)/RAD+360)%360:cityBearing(destination,origin),angle=entry?Math.atan2(entry.x,entry.z):wrap((180-(radial-runwayOf(destination).heading))*RAD);
+ const radial=entry?(runwayOf(destination).heading+180-Math.atan2(entry.x,entry.z)/RAD+360)%360:arrivalRadial??cityBearing(destination,origin),angle=entry?Math.atan2(entry.x,entry.z):wrap((180-(radial-runwayOf(destination).heading))*RAD);
  const start=entry?{x:entry.x,z:entry.z}:{...polar(angle,28000)},entryHeading=entry?.yaw??wrap((radial+180-runwayOf(destination).heading)*RAD),planned=syntheticArrivalPath(start,{x:0,z:joinDistance},{heading:entryHeading,endHeading:0,aircraft,altitude:entry?.altitude??5000,...performance}),points=planned.points;
  // Work backwards: retain room to descend at a modest 3-degree game slope.
  const lastPoint=points.at(-1),lastFloor=lastPoint.arc?Math.max(...lastPoint.arc.path.slice(1).map((q,j)=>terrainFloor(destination,lastPoint.arc.path[j],q))):terrainFloor(destination,points.at(-2)||start,lastPoint);

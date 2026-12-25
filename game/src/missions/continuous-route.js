@@ -13,7 +13,7 @@ export function startContinuousRoute(s,arrival,position){
  const a=s.airline,ap=airportOf(s),geo=position??ap.unproject(s.x,s.z),to=airportOf(a.destination),entry=to.unproject(arrival.entry.x,arrival.entry.z),distance=geoDistance(geo,entry);
  preserveDeparture(s);a.continuousStartedAt=s.time;
  a.arrivalAltitudeMSL=arrival.altitude+to.elevationM*FT;
- a.navigation={kind:'enroute',index:0,origin:{x:s.x,z:s.z},geoOrigin:geo,geoTarget:entry,geo:{...geo},distance,travelled:0,remaining:distance,crossTrack:0,complete:false,altitude:s.selectedAltitude,points:[{x:s.x,z:s.z,name:'航路飞行',alt:s.selectedAltitude}],course:geoBearing(geo,entry),elevationFt:ap.elevationM*FT};
+ a.navigation={kind:'enroute',index:0,origin:{x:s.x,z:s.z},geoOrigin:geo,geoTarget:entry,arrivalRadial:arrival.radial,geo:{...geo},distance,travelled:0,remaining:distance,crossTrack:0,complete:false,altitude:s.selectedAltitude,points:[{x:s.x,z:s.z,name:'航路飞行',alt:s.selectedAltitude}],course:geoBearing(geo,entry),elevationFt:ap.elevationM*FT};
  a.phase='enroute';a.continuous=true;updateContinuousNavigation(s);return a.navigation;
 }
 export function observeContinuousMotion(s,previous){

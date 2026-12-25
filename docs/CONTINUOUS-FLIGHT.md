@@ -4,7 +4,10 @@ Airline Operations defaults to uninterrupted flight. Complete the existing
 initial departure in order, retract the gear and flaps, then establish stable
 flight at the displayed clearance. Guidance continues from the aircraft's actual
 position. A player may instead choose **Skip remaining flight** when stable;
-automatic cruise cuts have been removed.
+automatic cruise cuts have been removed. A manual skip requires three consecutive
+seconds meeting the current leg's stability and equipment checks. A fault may
+allow departure to continue without qualifying for a skip. A diversion starts
+that timer over on the new route. A return already in arrival has no skip.
 
 Routes up to 180 km use a terminal-transfer profile, retaining their departure
 clearance rather than requesting FL330. Longer routes request climb, continue
@@ -28,9 +31,13 @@ The origin's departure/ground evidence remains attached to the flight. Continuou
 and explicitly skipped arrivals both require actual approach gates, touchdown,
 runway exit and parking assessment. An optional skip remains a labelled game
 transition with the B camera and a remaining-distance time estimate; it preserves
-mass, failures, cast and assessment evidence. Short-transfer dialogue uses the
-shared route phrases and does not request a cruise flight level. Queued radio
-lines retain their original speaker through a controller handoff.
+mass, failures, cast and assessment evidence. The cut measures metres to the
+planned arrival entry, including on short transfers. It records simulated
+seconds at 830 km/h and estimated fuel in kg using a fixed whole-aircraft
+hourly rate per model. Neither estimate changes handling or emergency scoring.
+Short-transfer dialogue uses the shared route phrases and does not request a
+cruise flight level. Queued radio lines retain their original speaker through a
+controller handoff.
 
 ## Coverage and limitations
 
@@ -39,9 +46,10 @@ LGA and JFK share New York source geography. Outside detailed terrain coverage,
 continuous flight currently uses a self-hosted, coarse Natural Earth land/sea
 texture on a sea-level surface, with matching contact height. This is a visual
 and physical fallback, not worldwide detailed terrain, buildings, mountains or
-real airway coverage. Fuel burn/range and real intermediate airspace clearances
-are not simulated. In-flight replay data stays in memory; an optional geographic
-channel retains the full journey without changing the packed trajectory format.
+real airway coverage. Continuous fuel burn, tank range and real intermediate
+airspace clearances are not simulated. In-flight replay data stays in memory.
+An optional geographic channel retains the full journey without changing the
+packed trajectory format.
 
 `tests/auto-cruise.test.mjs` exercises all 42 initial departures without an
 automatic cut. `tests/continuous-flight.test.mjs` flies LGA→JFK, JFK→LGA and

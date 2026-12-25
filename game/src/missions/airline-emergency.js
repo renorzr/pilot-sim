@@ -1,7 +1,7 @@
 import {AIRPORTS,airportOf,airportBaseId,runwayOf} from '../airports/registry.js';
 import {airportSupportsAircraft} from './aircraft-selection.js';
 import {continuousCoordinates,startContinuousRoute,routeProfile} from './continuous-route.js';
-import {geoDistance} from './route-geography.js';
+import {geoBearing,geoDistance} from './route-geography.js';
 import {preserveDeparture} from './arrival-state.js';
 import {arrivalNavigation} from './airline-navigation.js';
 import {archiveApproach} from './arrival.js';
@@ -39,7 +39,7 @@ export function redirectFlight(s,id){
  clearRadioEvents(s,'atc-');
  a.diversion={kind:choice.kind,original:a.destination,target:id,time:s.time};
  a.eventPlan.revision++;
- Object.assign(a,{destination:id,arrivalReached:false,cruiseSkipped:false,approachClearance:null,descentStarted:false,stableSeconds:0});
+ Object.assign(a,{destination:id,arrivalReached:false,cruiseSkipped:false,approachClearance:null,descentStarted:false,waitingForArrival:false,stableSeconds:0,departureStableSeconds:0});
  if(id===from.id){
   const entry={x:s.x,z:s.z,yaw:s.yaw,altitude:(s.y-runwayOf(s).ground)*FT};
   a.navigation=arrivalNavigation(a.origin,id,{entry,aircraft:s.aircraft});
@@ -50,7 +50,7 @@ export function redirectFlight(s,id){
  }else{
   a.distanceKm=geoDistance(geo,to.data.airport)/1000;
   a.profile=routeProfile(from.id,id,a.distanceKm,{altitude:5000});
-  const arrival=arrivalNavigation(from.id,id,{aircraft:s.aircraft});
+  const arrival=arrivalNavigation(from.id,id,{arrivalRadial:geoBearing(to.data.airport,geo),aircraft:s.aircraft});
   startContinuousRoute(s,arrival,geo);
  }
  return true;

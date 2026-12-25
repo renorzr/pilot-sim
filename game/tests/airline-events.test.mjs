@@ -1,6 +1,9 @@
+import {canSkipCruise,updateAirline} from '../src/missions/airline.js';
+import {geoBearing,geoDistance} from '../src/missions/route-geography.js';
+import {createCruiseTransition,advanceCruiseTransition,commitCruiseTransition} from '../src/views/cruise-transition.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createFlight,advanceFlight,saveCheckpoint,restoreCheckpoint,confirmAction,beginGoAround,getInstruction,setDetent,radioAltitude,toggleAP,toggleAutoThrust,cycleAutoBrake,stepFlaps,toggleGear} from '../src/flight.js';
+import {createFlight,advanceFlight,skipCruise,saveCheckpoint,restoreCheckpoint,confirmAction,beginGoAround,getInstruction,setDetent,radioAltitude,toggleAP,toggleAutoThrust,cycleAutoBrake,stepFlaps,toggleGear} from '../src/flight.js';
 import {drawLevels,candidates,eventInstruction,planAirlineEvents,advanceAirlineEvents,assessAirlineEvents} from '../src/missions/airline-events.js';
 import {sampleWeather} from '../src/sim/weather.js';
 import {FlightRecording} from '../src/replay/flight-recording.js';
@@ -444,3 +447,64 @@ test('time of day never consumes an event draw or changes hits, choices or count
   assert.deepEqual(a.airline.eventPlan,planAirlineEvents(a,{eventSeed:seed}));
  }
 });
+
+for(const [levelId,target] of [['jfk-pkx','lga'],['hgh-pkx','hongqiao']]){
+ test(levelId+' diversion resets qualification, preserves failures and settles once at the new runway',()=>{
+  const s=route(495,{levelId});
+  fly(s,canSkipCruise);
+  const original=s.airline.destination;
+  const alternate=emergencyOptions(s).find(o=>o.kind==='divert')?.airport;
+  assert.equal(alternate?.id,target);
+  const direct=structuredClone(s);
+  assert(redirectFlight(direct,s.airline.origin));
+  assert(direct.airline.arrivalReached&&direct.airline.phase==='arrival');
+  assert(!canSkipCruise(direct)&&!createCruiseTransition(direct)&&!skipCruise(direct));
+
+  assert(redirectFlight(s,target));
+  const a=s.airline,n=a.navigation,tick=dt=>updateAirline(s,dt,{checkpoint:()=>{}});
+  assert.equal(a.stableSeconds,0);assert(!canSkipCruise(s));
+  assert.equal(a.diversion.original,original);
+  assert.equal(n.arrivalRadial,geoBearing(alternate.data.airport,n.geoOrigin));
+  tick(2.99);assert(!canSkipCruise(s)&&!createCruiseTransition(s)&&!skipCruise(s));
+  s.engines[0].health=.5;tick(.01);assert.equal(a.stableSeconds,0);
+  s.engines[0].health=.8;tick(2.99);assert(!canSkipCruise(s));
+  tick(.01);assert(canSkipCruise(s));
+  s.airDataSensors={};tick(.01);delete s.airDataSensors;
+  assert.equal(a.stableSeconds,0);assert(!canSkipCruise(s));
+  s.flightEnvelope.damage.structure=.12;
+  if(target==='lga')s.flightEnvelope.gearJam=0;
+  // The same-city route may hand off as soon as its scenery warms.
+  for(let i=0;i<160;i++)advanceFlight(s,{},.02,{canEnterArrival:()=>false});
+  assert(canSkipCruise(s)&&!a.cruiseSkipped&&s.systems.hydraulicFailure);
+  assert(!createCruiseTransition(s,{automatic:true})&&!skipCruise(s,{automatic:true}));
+  const p=createCruiseTransition(s),time=s.time,distance=geoDistance(n.geo,n.geoTarget);
+  assert(Math.abs(distance-n.distanceToAirport)>100);
+  for(let i=0;i<1000&&(p.phase!=='black'||p.radio.active||p.radio.pending.length||p.source.time+p.elapsed<p.radio.readyAt);i++)advanceCruiseTransition(p,.1);
+  const sequence=s.radio.sequence,history=s.radio.history.length;
+  s.terrain.level=1;assert(!commitCruiseTransition(p,s));s.terrain.level=0;
+  assert.equal(s.time,time);assert.equal(a.skippedCruiseFuelKg,undefined);
+  assert.equal(s.radio.sequence,sequence);assert.equal(s.radio.history.length,history);
+  assert(commitCruiseTransition(p,s));
+  const cut=s.airline,elapsed=distance/830000*3600;
+  assert(Math.abs(s.time-time-elapsed)<1e-6);
+  assert(Math.abs(cut.skippedCruiseFuelKg-elapsed*2500/3600)<1e-6);
+  assert.equal(cut.cruiseSkipMode,'manual');assert.equal(cut.navigation.radial,n.arrivalRadial);
+  assert.equal(s.airportId,target);assert.equal(s.runwayId,alternate.runway.id);
+  assert(geoDistance(alternate.unproject(s.x,s.z),n.geoTarget)<.01);
+  assert.equal(s.checkpoint.airportId,target);assert.equal(s.checkpoint.airline.diversion.target,target);
+  assert(s.radio.pending.some(l=>l.event==='arrival-brief'&&l.unit===target+':approach'));
+  assert.equal(s.radio.emergency.event,'route-pan');assert(s.systems.hydraulicFailure);
+  assert.equal(s.engines[0].health,.8);if(target==='lga')assert.equal(s.flightEnvelope.gearJam,0);
+  assert.equal(s.flightEnvelope.damage.structure,.12);
+  assert.deepEqual(cut.eventPlan,a.eventPlan);assert.deepEqual(cut.diversion,a.diversion);
+  assert(!commitCruiseTransition(p,s)&&!skipCruise(s));assert.equal(s.time,cut.previewStarted);
+  assert.equal(cut.skippedCruiseFuelKg,s.checkpoint.airline.skippedCruiseFuelKg);
+  fly(s,f=>f.airline.phase==='arrival');
+  assert.equal(s.airline.navigation.kind,'arrival');assert.equal(s.airportId,target);
+  if(target==='hongqiao'){
+   fly(s,f=>!!f.result);
+   assert.equal(s.result.disposition,'divert',s.result.title);
+   assert(s.touchdown&&s.result.physicalSuccess&&!s.result.levelCleared&&s.result.score===0);
+  }
+ });
+}

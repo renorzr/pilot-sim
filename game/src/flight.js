@@ -33,7 +33,8 @@ import {skipPushback,positionForTakeoff,departureOf,initializeDeparture,groundAc
 import {arrivalNavigation,airlineNavigationActive,changeArrivalClearance} from './missions/airline-navigation.js';
 import {initializeTaxiIn,beforeTaxiInPhysics,afterTaxiInPhysics,taxiInActive} from './missions/taxi-in.js';
 import {updateRouteProtection} from './missions/route-protection.js';
-import {observeContinuousMotion} from './missions/continuous-route.js';
+import {geoDistance} from './missions/route-geography.js';
+import {continuousCoordinates,observeContinuousMotion} from './missions/continuous-route.js';
 import {observeEmergency} from './comms/emergency.js';
 import {runwayOf,airportOf,airportBaseId,airportRunwayId} from './airports/registry.js';
 import {createStallWarning,updateStallWarning} from './sim/stall-warning.js';
@@ -155,18 +156,20 @@ function initialFlight(mode='landing',options={}){
 // The explicit cruise cut changes the local airport frame and installs the
 // destination leg's published game entry preset. It is not continuous cruise
 // integration. Failures, mass, practice state and departure evidence survive.
-export function skipCruise(s,{automatic=false}={}){
+export function skipCruise(s,{automatic=false,transitionRadio}={}){
  if(automatic||!canSkipCruise(s))return false;
- const {origin,destination,navigation,distanceKm}=s.airline;
- const skipped=(navigation.kind==='enroute'?(navigation.distanceToAirport??navigation.remaining)/1000:distanceKm)/830*3600;
+ const {origin,destination,navigation}=s.airline;
+ const approach=arrivalNavigation(origin,destination,{arrivalRadial:navigation.arrivalRadial,aircraft:s.aircraft});
+ const entry=approach.entry;
+ const remainingM=navigation.kind==='enroute'?navigation.remaining:
+  geoDistance(continuousCoordinates(s),airportOf(destination).unproject(entry.x,entry.z));
  const {pilotVoice,towerVoice,towerVoices}=s.radio;
  const arrival=initialFlight('landing',{
   levelId:airportBaseId(destination)+'-landing',runwayId:runwayOf(destination).id,runways:s.runways,
   aircraft:s.aircraft,weight:s.weight,landingConfig:s.landingConfig,pilotVoice,towerVoice,towerVoices,
  });
- prepareCruiseCut(s,arrival,skipped);
- arrival.airline.navigation=arrivalNavigation(origin,destination,{aircraft:s.aircraft});
- const entry=arrival.airline.navigation.entry;
+ prepareCruiseCut(s,arrival,remainingM,transitionRadio);
+ arrival.airline.navigation=approach;
  Object.assign(arrival,{x:entry.x,z:entry.z,y:aircraftDefinition(arrival).airframe.referenceHeight+entry.altitude/FT,yaw:entry.yaw,selectedAltitude:entry.altitude,previousRA:entry.altitude});
  arrival.arrival={...arrival.arrival,x:entry.x,z:entry.z,altitude:entry.altitude,heading:entry.yaw/RAD};
  setMotion(arrival);

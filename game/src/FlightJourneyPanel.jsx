@@ -12,7 +12,7 @@ export function RouteActions({state:s,onAction}){
  return <>
   {s.airline.diversion&&<p className="ground-hint">{s.airline.diversion.kind==='return'?'返航':'备降'} · {airportOf(s.airline.destination).iata} RWY {runwayOf(s.airline.destination).id}</p>}
   {s.airline.eventPlan?.events.filter(e=>e.status==='active').map(e=><p className="ground-hint" key={e.id}>{eventHint(e.type)}</p>)}
-  {emergencyOptions(s).map(({kind,airport})=><button key={kind} className="checklist-button" onClick={()=>onAction(f=>{
+  {emergencyOptions(s).map(({kind,airport})=><button key={kind} data-redirect={kind} className="checklist-button" onClick={()=>onAction(f=>{
    if(redirectFlight(f,airport.id))saveCheckpoint(f,kind==='return'?'返航':'备降');
   })}>{kind==='return'?'返航':'备降'} · {airport.iata} RWY {airport.runway.id}</button>)}
  </>;
@@ -58,6 +58,6 @@ export function FlightJourneyPanel({state:s,onAction,onSkipCruise}){
   <p className="ground-keys">G 收轮 · ⇧F 收襟翼 · L 选择 CL<br/>按 ND / FD 执行离场 · A 可选辅助</p>
   <p className="ground-hint">{n.endPassed?'离场段已完成 · 继续飞往目的机场':'初始离场稳定后可继续飞行或跳过'}</p></>}
   <button className="checklist-button skip-cruise" disabled={!ready} onClick={onSkipCruise}>跳过剩余航程</button></>}
-  {!a.diversion&&<p className="journey-note">{enroute?`距到港入口约 ${Math.round(n.remaining/1000)} km`:`机场间距离约 ${Math.round(a.distanceKm)} km`}</p>}
+  {!arrival&&<p className="journey-note">{enroute?`距到港入口约 ${Math.round(n.remaining/1000)} km`:`机场间距离约 ${Math.round(a.distanceKm)} km`}</p>}
  </aside>;
 }

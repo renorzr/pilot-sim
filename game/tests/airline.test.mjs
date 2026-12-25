@@ -6,7 +6,7 @@ import {departureOf,groundActive,skipTaxi,skipAirportIntro}from'../src/missions/
 import {createDestinationPreview} from '../src/views/destination-preparation.js';
 import {FlightRecording} from '../src/replay/flight-recording.js';
 import {createCruiseTransition,cruiseVisualFlight} from '../src/views/cruise-transition.js';
-import {airlineRetryOptions,drawTimePlan,canSkipCruise,arrivalPreview,routeDistance}from'../src/missions/airline.js';
+import {airlineRetryOptions,drawTimePlan,updateAirline,canSkipCruise,arrivalPreview,routeDistance}from'../src/missions/airline.js';
 import {AIRLINE_ROUTES,AIRPORT_MISSIONS,LEVELS,nextLevel}from'../src/missions/catalog.js';
 import {groundPilot}from'./ground-pilot.mjs';import {pilotInput,flyLevel}from'./pilot.mjs';
 import {normalizeProgress,recommendedLevel,recordResult}from'../src/missions/progress.js';
@@ -162,4 +162,23 @@ test('random lighting persists through cruise cut, go-around, retry, checkpoint 
  assert.equal(retry.timeOfDay,'day');
  assert.deepEqual(retry.airline.timePlan,plan);
  assert.equal(retry.airline.eventPlan.seed,2);
+});
+
+test('departure progression with faults does not qualify a manual skip until three uninterrupted healthy seconds',()=>{
+ const s=cruiseReady(),a=s.airline,tick=dt=>updateAirline(s,dt,{checkpoint:()=>{}});
+ assert.equal(a.phase,'cruise-ready');
+ for(const block of [
+  ()=>{s.engines[0].health=.5;},
+  ()=>{s.airDataSensors={};},
+  ()=>{s.terrain.level=1;},
+  ()=>{s.stallWarning.active=true;},
+ ]){
+  block();tick(4);
+  assert.equal(a.stableSeconds,0);
+  if(s.engines[0].health===.5||s.airDataSensors)assert(a.departureStableSeconds>=3);
+  s.engines[0].health=1;delete s.airDataSensors;s.terrain.level=0;s.stallWarning.active=false;
+  for(let i=0;i<299;i++)tick(.01);
+  assert(!canSkipCruise(s)&&!createCruiseTransition(s)&&!skipCruise(s));
+  tick(.01);assert.equal(a.stableSeconds,3);assert(canSkipCruise(s));
+ }
 });

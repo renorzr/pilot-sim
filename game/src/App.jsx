@@ -346,6 +346,8 @@ export function App(){
         const prepared=worlds.prepared();
         if(prepared?.error&&now>=retryAt){retryAt=now+10000;worlds.retainDestination(null);}
         worlds.prefetch(flight.current.airline.destination);
+      }else if(!r&&flight.current.airline?.arrivalMode==='return'&&worlds.prepared()){
+        worlds.retainDestination(null);
       }
       const prepared=worlds.prepared()||(p?.committed?worlds.current():null);
       if(!r&&prepared?.ready&&!prepared.warmed&&!prepared.warming){const preview=createDestinationPreview(prepared.id,flight.current);worlds.warmPrepared(preview,{cinematic:true,cinematicTime:0,view:viewState.current,dt:0});}
@@ -461,7 +463,7 @@ export function App(){
       {!cruiseFrame.committed&&cruiseFrame.radio&&<aside className="cruise-radio" style={{opacity:cruiseFrame.phase==='black'?1:1-cruiseFrame.opacity}}><small>{cruiseFrame.radio.role==='tower'?'空管':'飞行员'}</small><p>{cruiseFrame.radio.text}</p></aside>}
       <DestinationProgress progress={destinationProgress}/>
     </div>}
-    {!cutsceneActive&&!showLevels&&state.airline&&!state.airline.cruiseSkipped&&prefetchProgress&&<DestinationProgress progress={prefetchProgress}/>}
+    {!cutsceneActive&&!showLevels&&state.airline&&!state.airline.arrivalReached&&prefetchProgress?.airportId===state.airline.destination&&<DestinationProgress progress={prefetchProgress}/>}
     {!state.taca110&&!state.ural178&&attributionAirport!=='training'&&attributionAirport!=='af447'&&!showLevels&&<a className="airport-attribution" href={siteUrl(attributionLayout?airportOf(attributionAirport).data.manifestPath.replace('manifest.json','airport.json'):['xiaoshan','changi','jfk','kansai','daxing','shuangliu'].includes(attributionSource)?`assets/cities/${attributionSource}/sources-v${attributionSource==='xiaoshan'?2:1}.json`:`assets/maps/${attributionSource==='lax'?'lax-city':attributionSource}-source.json`)} target="_blank" rel="noreferrer">{attributionLayout?<>{airportOf(attributionAirport).ident} · {airportOf(attributionAirport).historicalLayout?'2010 双跑道':'现代 三跑道'} · CAD Hong Kong · USGS Landsat · SRTM{attributionData.sources.some(source=>source.id==='osm-modern')?' · © OpenStreetMap / ODbL':''}</>:<>{airportOf(attributionAirport).ident} · © OpenStreetMap contributors / ODbL · OurAirports · Mapzen / USGS{attributionSource==='lax'?' · USDA NAIP 2022':attributionSource==='xiaoshan'?' · Sentinel-2 · EAB':attributionSource==='changi'?' · Sentinel-2':['jfk','us1549'].includes(attributionSource)?' · USDA NAIP 2022':attributionSource==='kansai'?' · GSI · Microsoft':['daxing','shuangliu'].includes(attributionSource)?' · S2 · EAB':''}</>}</a>}
     {!showLevels&&languageSwitch}
     <div className="scenery" ref={scenery}/>{resultActive&&replayState?.incapacitation&&<div className="sichuan-incapacitation" style={{background:`rgba(0,0,0,${incapacityVisual({sichuan:{incapacitation:replayState.incapacitation}}).opacity})`,pointerEvents:"none"}} aria-hidden="true"/>}<SichuanVision state={state} active={started&&!resultActive&&!showLevels&&!help&&!intro}/><SichuanMaskTask state={state} onAction={act} motionScale={cabinScale} active={started&&playing&&!resultActive&&!showLevels&&!help&&!intro&&viewMode==='cockpit'}/>

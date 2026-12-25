@@ -3,7 +3,8 @@ import{createFlight,advanceFlight,selectArrivalClearance,restoreCheckpoint,saveC
 import{refreshAirData}from'../src/sim/aerodynamics.js';
 import{sampleWeather}from'../src/sim/weather.js';
 import{airportOf,runwayOf}from'../src/airports/registry.js';
-import{canSkipCruise,beforeAirlinePhysics}from'../src/missions/airline.js';
+import{canSkipCruise,beforeAirlinePhysics,updateAirline}from'../src/missions/airline.js';
+import {redirectFlight} from '../src/missions/airline-emergency.js';
 import{geoDistance,geoBearing,geoMove,geoTrack,rotateFlightVector}from'../src/missions/route-geography.js';
 import{startContinuousRoute,observeContinuousMotion,rebaseContinuousArrival}from'../src/missions/continuous-route.js';
 import{arrivalNavigation,navigationTerrainFloor}from'../src/missions/airline-navigation.js';
@@ -62,10 +63,20 @@ test('Pudong 16L short clearance produces a high-side join and longer vectors re
  assert(!s.routeProtection.warning&&!s.terrain.events.some(e=>e.level>0));
 });
 test('an en-route player-requested skip uses remaining distance and preserves actual departures, mass, health and the selected cast',()=>{
- const s=prefixes.get(enrouteSpec(),()=>fly(start('pkx-hgh'),s=>s.airline.navigation.kind==='enroute'&&s.airline.navigation.travelled>50000&&canSkipCruise(s)));const before={weight:s.weight,health:s.engines.map(e=>e.health),pilot:s.radio.pilotVoice,departure:structuredClone(s.airline.departureRouteEvidence)},p=createCruiseTransition(s);assert(p);assert(p.radio.pending.every(l=>l.event!=='cruise-climb'));for(let i=0;i<1000&&(p.phase!=='black'||p.radio.active||p.radio.pending.length||p.source.time+p.elapsed<p.radio.readyAt);i++)advanceCruiseTransition(p,.1);assert(commitCruiseTransition(p,s));assert(s.airline.skippedCruiseSeconds<s.airline.distanceKm/830*3600);assert.equal(s.airline.arrivalMode,'skipped');assert.equal(s.weight,before.weight);assert.deepEqual(s.engines.map(e=>e.health),before.health);assert.equal(s.radio.pilotVoice,before.pilot);assert.deepEqual(s.airline.departureRouteEvidence,before.departure);
+ const s=prefixes.get(enrouteSpec(),()=>fly(start('pkx-hgh'),s=>s.airline.navigation.kind==='enroute'&&s.airline.navigation.travelled>50000&&canSkipCruise(s)));const remaining=geoDistance(s.airline.navigation.geo,s.airline.navigation.geoTarget);const before={weight:s.weight,health:s.engines.map(e=>e.health),pilot:s.radio.pilotVoice,departure:structuredClone(s.airline.departureRouteEvidence)},p=createCruiseTransition(s);assert(p);assert(p.radio.pending.every(l=>l.event!=='cruise-climb'));for(let i=0;i<1000&&(p.phase!=='black'||p.radio.active||p.radio.pending.length||p.source.time+p.elapsed<p.radio.readyAt);i++)advanceCruiseTransition(p,.1);assert(commitCruiseTransition(p,s));assert(Math.abs(s.airline.skippedCruiseSeconds-remaining/830000*3600)<1e-6);
+ assert(Math.abs(s.airline.skippedCruiseFuelKg-remaining/830000*2500)<1e-6);assert.equal(s.airline.arrivalMode,'skipped');assert.equal(s.weight,before.weight);assert.deepEqual(s.engines.map(e=>e.health),before.health);assert.equal(s.radio.pilotVoice,before.pilot);assert.deepEqual(s.airline.departureRouteEvidence,before.departure);
 });
 test('short skip dialogue uses terminal routing phrases and contains no FL330 clearance',()=>{
  const s=shortPrefix('lga-jfk'),p=createCruiseTransition(s);assert(p);const lines=[p.radio.active,...p.radio.pending].filter(Boolean);assert(lines.length>=2);assert(lines.every(l=>l.event==='enroute-continue'&&!/三万|three three zero/.test(l.text)));
+});
+test('a short transfer skip uses the distance from the live departure to its approach entry',()=>{
+ const s=shortPrefix('lga-jfk'),from=airportOf(s).unproject(s.x,s.z),time=s.time;
+ assert(!skipCruise(s,{automatic:true}));assert(skipCruise(s));
+ const distance=geoDistance(from,airportOf(s).unproject(s.x,s.z));
+ assert.equal(s.airline.skippedCruiseDistanceM,distance);
+ assert(Math.abs(s.time-time-distance/830000*3600)<1e-6);
+ assert.equal(s.airline.skippedCruiseFuelKg,distance/830000*2500);
+ assert.equal(s.airportId,'jfk');assert(!canSkipCruise(s));
 });
 test('arrival waits for accepted scenery readiness without teleporting or silently skipping',()=>{
  const s=createFlight(null,{randomEvents:false,levelId:'lga-jfk'});for(let i=0;i<1200*50&&!s.airline.waitingForArrival&&!s.result;i++)advanceFlight(s,pilotInput(s,{skip:false}),.02,{canEnterArrival:()=>false});assert(s.airline.waitingForArrival);assert.equal(s.airportId,'lga');const before={x:s.x,y:s.y,z:s.z,time:s.time};for(let i=0;i<300*50&&!s.result;i++)advanceFlight(s,pilotInput(s,{skip:false}),.02,{canEnterArrival:()=>false});assert(!s.result,JSON.stringify(s.result));assert(s.airline.navigation.holding);assert(s.time>before.time&&Math.hypot(s.x-before.x,s.z-before.z)>50);assert(!s.airline.cruiseSkipped);advanceFlight(s,pilotInput(s,{skip:false}),.02,{canEnterArrival:()=>true});assert.equal(s.airportId,'jfk');assert.equal(s.airline.arrivalMode,'continuous');
@@ -198,4 +209,29 @@ test('continuous arrival adopts the independent destination light at handoff, ne
  assert.equal(a.arrivalMode,'continuous');
  assert.equal(s.timeOfDay,'day');
  assert.equal(restoreCheckpoint(s).timeOfDay,'day');
+});
+
+test('a return with an en-route leg uses the new bearing, selected home runway and aircraft fuel rate',()=>{
+ // Coordinate fixture after continuous handoff, with the departure airport
+ // still in range. This return has a leg, unlike a local departure turnback.
+ const s=createFlight(null,{levelId:'pvg-hgh',runways:{pudong:'16L'},aircraft:{model:'a319'},eventSeed:495});
+ const a=s.airline,home=airportOf(a.origin),to=airportOf(a.destination);
+ const inbound=arrivalNavigation(a.origin,a.destination,{aircraft:s.aircraft});
+ startContinuousRoute(s,inbound,to.unproject(inbound.entry.x,inbound.entry.z));
+ Object.assign(s,{airborne:true,gear:false,gearPosition:0,y:runwayOf(s).ground+5000/FT,velocity:{x:0,y:0,z:-110}});
+ s.engines.forEach(e=>{e.status='running';e.master=true;});
+ refreshAirData(s);
+ beforeAirlinePhysics(s,{checkpoint:saveCheckpoint});
+ assert.equal(s.airportId,to.id);
+ const fault=a.eventPlan.events.find(e=>e.type==='hyd');
+ fault.status='active';fault.firedAt=s.time;s.systems.hydraulicFailure=true;
+ assert(redirectFlight(s,home.id));
+ assert.equal(a.diversion.kind,'return');assert.equal(a.navigation.kind,'enroute');
+ const {remaining,geoOrigin}=a.navigation;
+ const tick=dt=>updateAirline(s,dt,{checkpoint:saveCheckpoint});
+ tick(2.99);assert(!skipCruise(s));tick(.01);assert(skipCruise(s));
+ assert.equal(s.airportId,home.id);assert.equal(s.runwayId,'16L');
+ assert.equal(s.airline.navigation.radial,geoBearing(home.data.airport,geoOrigin));
+ assert.equal(s.airline.skippedCruiseFuelKg,remaining/830000*2300);
+ assert(s.systems.hydraulicFailure&&!canSkipCruise(s));
 });

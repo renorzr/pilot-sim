@@ -1,3 +1,4 @@
+import {configurationPosition} from '../src/sim/configuration.js';
 import {canSkipCruise,arrivalPreview} from '../src/missions/airline.js';
 import {skipCruise} from '../src/flight.js';
 import {groundPilot} from './ground-pilot.mjs';
@@ -13,7 +14,7 @@ export function configureTakeoff(s){
 }
 export function pilotInput(s,{skip=true}={}){
  if(arrivalPreview(s))return{};if(skip&&canSkipCruise(s)){skipCruise(s);return{};}
- if(!skip&&s.airline&&s.airborne&&s.flaps>0&&s.mode!=='landing'&&radioAltitude(s)>500&&Math.abs(s.flapPosition-s.flaps)<.05)stepFlaps(s,-1);
+ if(!skip&&s.airline&&s.airborne&&s.flaps>0&&s.mode!=='landing'&&radioAltitude(s)>500&&Math.abs(configurationPosition(s)-s.flaps)<.05)stepFlaps(s,-1);
  if(s.airline&&s.airborne&&s.mode==='takeoff'&&radioAltitude(s)>500&&s.throttle>.845)setDetent(s,'CL');
  const ground=groundPilot(s,{skip:true});if(ground)return ground;
  const kind=s.mission?.kind,ra=radioAltitude(s),route=s.route,preFinal=route?.active&&!route.inFinal;

@@ -29,7 +29,7 @@ export function airlineRetryOptions(airline){
 export function initializeAirline(s,level,options){
  if(level.kind!=='airline')return;
  const origin=s.airportId,destination=airportRunwayId(level.destination,s.runways?.[level.destination]);
- s.airline={flight:{...level.flight},eventPlan:planAirlineEvents(s,options),origin,destination,phase:'departure',distanceKm:routeDistance(origin,destination),stableSeconds:0,departureEvidence:null,cruiseSkipped:false,previewStarted:null,introSkipped:false};
+ s.airline={flight:{...level.flight},eventPlan:planAirlineEvents(s,options),origin,destination,phase:'departure',distanceKm:routeDistance(origin,destination),stableSeconds:0,departureStableSeconds:0,departureEvidence:null,cruiseSkipped:false,previewStarted:null,introSkipped:false};
  // Departure setup has already queued the initial gate request.
  s.radio.pending=s.radio.pending.map(line=>bindFlightLine(s,line));
  if(s.airline.eventPlan.enabled){
@@ -42,14 +42,19 @@ export function initializeAirline(s,level,options){
 }
 export const arrivalPreview=s=>s.airline?.phase==='arrival-preview';
 const radioDone=(s,event)=>s.radio.fired[event]&&!s.radio.pending.some(l=>l.event===event)&&s.radio.active?.event!==event;
+const enginesReady=s=>s.engines.every(e=>e.status==='running'&&e.health>.5);
 export function cruiseConditions(s,{allowFaults=false}={}){
  const h=(s.y-runwayOf(s).ground)*FT,n=s.airline?.navigation,t=airlineTarget(s),[minimum,maximum]=airlineSpeedRange(s,n?.kind==='enroute');
- if(n?.kind==='enroute')return !!s.airline.departureEvidence&&s.airborne&&!s.landed&&!s.result&&!s.goAround&&h>1500&&Math.abs(t.cross)<2500&&Math.abs(s.roll)<20*RAD&&s.speed*KT>=minimum&&s.speed*KT<=maximum&&s.gearPosition<.02&&s.flapPosition<=departureLimit(s)+.05&&!s.terrain.level&&!s.stallWarning.active&&(allowFaults||s.engines.every(e=>e.status==='running'&&e.health>.5));
+ if(n?.kind==='enroute')return !!s.airline.departureEvidence&&s.airborne&&!s.landed&&!s.result&&!s.goAround&&h>1500&&!!t&&Math.abs(t.cross)<2500&&Math.abs(s.roll)<20*RAD&&s.speed*KT>=minimum&&s.speed*KT<=maximum&&s.gearPosition<.02&&s.flapPosition<=departureLimit(s)+.05&&!s.terrain.level&&!s.stallWarning.active&&(allowFaults||enginesReady(s));
  const last=n?.points.length-1,ordered=n?.visited?.length>=last&&n.visited.slice(0,last).every((value,i)=>value===i);
  const onRoute=n?.kind==='departure'&&n.index===last&&ordered&&t?.mode==='NAV'&&!n.transition&&n.runtime?.captureSeconds>=2&&Math.abs(wrap(s.airData.groundTrack-t.tangent))<15*RAD&&Math.abs(t?.cross??Infinity)<300;
- return !!s.airline&&!s.result&&!n?.restrictionMissed&&s.airborne&&!s.landed&&!s.goAround&&s.ground?.heldShort&&s.ground.lineupComplete&&s.ground.takeoffCleared&&onRoute&&h>=n.altitude-30&&h<=n.altitude+300&&Math.abs(s.verticalSpeed)<=1.5&&Math.abs(s.roll)<10*RAD&&s.speed*KT>=minimum&&s.speed*KT<=maximum&&s.gearPosition<.02&&s.flapPosition<=departureLimit(s)+.05&&!s.terrain.level&&!s.stallWarning.active&&(allowFaults||s.engines.every(e=>e.status==='running'&&e.health>.5));
+ return !!s.airline&&!s.result&&!n?.restrictionMissed&&s.airborne&&!s.landed&&!s.goAround&&s.ground?.heldShort&&s.ground.lineupComplete&&s.ground.takeoffCleared&&onRoute&&h>=n.altitude-30&&h<=n.altitude+300&&Math.abs(s.verticalSpeed)<=1.5&&Math.abs(s.roll)<10*RAD&&s.speed*KT>=minimum&&s.speed*KT<=maximum&&s.gearPosition<.02&&s.flapPosition<=departureLimit(s)+.05&&!s.terrain.level&&!s.stallWarning.active&&(allowFaults||enginesReady(s));
 }
-export const canSkipCruise=s=>!!s.airline&&!s.airline.diversion&&!s.airDataSensors&&!s.airline.arrivalReached&&!s.airline.cruiseSkipped&&['cruise-ready','enroute','enroute-descent'].includes(s.airline.phase)&&s.airline.stableSeconds>=3&&cruiseConditions(s);
+const skipAvailable=s=>!s.airDataSensors&&!s.airline.arrivalReached&&!s.airline.cruiseSkipped;
+export const canSkipCruise=s=>!!s.airline&&['cruise-ready','enroute','enroute-descent'].includes(s.airline.phase)&&
+ skipAvailable(s)&&s.airline.stableSeconds>=3&&cruiseConditions(s);
+// 300 physics ticks of .01 s can add up to slightly less than 3 s.
+const addStableTime=(seconds,dt)=>Math.abs(seconds+dt-3)<1e-10?3:seconds+dt;
 // Compatibility export: waypoint capture never elects a flight skip.
 export const canAutoSkipCruise=()=>false;
 function beginArrival(s,checkpoint){
@@ -74,7 +79,7 @@ export function beforeAirlinePhysics(s,{checkpoint,dt=.01,canEnterArrival=()=>tr
   if(event==='departure-leg')checkpoint(s,'离场航点已通过 · 继续按程序飞行');
   if(event==='departure-end')checkpoint(s,'离场末点已通过 · 继续飞往目的机场');
   const a=s.airline;
-  if(a.navigation.kind==='departure'&&a.navigation.endPassed&&configurationPosition(s)<.02&&a.stableSeconds>=3&&cruiseConditions(s,{allowFaults:true})){
+  if(a.navigation.kind==='departure'&&a.navigation.endPassed&&configurationPosition(s)<.02&&a.departureStableSeconds>=3&&cruiseConditions(s,{allowFaults:true})){
    startContinuousRoute(s,arrivalNavigation(a.origin,a.destination,{aircraft:s.aircraft}));
    if(!a.profile.short)queueRadio(s,'cruise-climb');
    checkpoint(s,a.profile.short?'离场完成 · 继续同城转场':'离场完成 · 按航路继续飞行');
@@ -102,11 +107,15 @@ export function beforeAirlinePhysics(s,{checkpoint,dt=.01,canEnterArrival=()=>tr
 export function updateAirline(s,dt,{checkpoint}){
  const a=s.airline;if(!a)return;
  if(a.phase==='departure'&&s.airborne){a.phase='climb';queueRadio(s,'departure-climb');checkpoint(s,'航班离场 · 爬升至许可高度');}
- if(['climb','cruise-ready'].includes(a.phase)){
-  a.stableSeconds=cruiseConditions(s,{allowFaults:true})?a.stableSeconds+dt:0;
-  if(a.phase==='climb'&&a.stableSeconds>=3){a.phase='cruise-ready';queueRadio(s,'cruise-ready');checkpoint(s,'离场稳定 · 可继续飞行或跳过剩余航程');}
+ const departing=['climb','cruise-ready'].includes(a.phase);
+ // Continuous departure may progress with a fault. Only fully qualified
+ // seconds count towards a manual cut, including while still climbing.
+ const stable=(departing||['enroute','enroute-descent'].includes(a.phase))&&cruiseConditions(s,{allowFaults:true});
+ a.stableSeconds=stable&&skipAvailable(s)&&enginesReady(s)?addStableTime(a.stableSeconds,dt):0;
+ if(departing){
+  a.departureStableSeconds=stable?addStableTime(a.departureStableSeconds??0,dt):0;
+  if(a.phase==='climb'&&a.departureStableSeconds>=3){a.phase='cruise-ready';queueRadio(s,'cruise-ready');checkpoint(s,'离场稳定 · 可继续飞行或跳过剩余航程');}
  }
- if(['enroute','enroute-descent'].includes(a.phase))a.stableSeconds=cruiseConditions(s)?a.stableSeconds+dt:0;
  if(s.result?.success&&!s.result.disposition){
   const valid=(a.arrivalReached||a.cruiseSkipped)&&a.departureEvidence?.heldShort&&a.departureEvidence?.lineupComplete&&a.departureEvidence?.takeoffCleared&&s.airportId===a.destination&&s.landed&&preparedAtTouchdown(s)&&s.gates.length===2&&s.gates.every(g=>g.passed&&!g.preset)&&a.landingEvidence?.valid&&s.ground?.arrival&&s.ground.stage==='parked';
   s.result.levelCleared=!!valid&&!s.mission.practice;

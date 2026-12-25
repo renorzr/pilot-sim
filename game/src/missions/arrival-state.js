@@ -18,22 +18,36 @@ export function preserveDeparture(s,a=s.airline){
  a.departureCut??={x:s.x,y:s.y,z:s.z,time:s.time};
 }
 
-export function prepareCruiseCut(s,preset,skipped){
+// Game estimates at 830 km/h, in kg/hour for the whole aircraft. This
+// ledger is independent of the calibrated landing mass and flight controls.
+const cruiseKgPerHour={a319:2300,a320:2500,'a321-211':2800,'737-300':2400,'a330-342':5800,a380:12000};
+export function prepareCruiseCut(s,preset,remainingM,transitionRadio){
  // The transition camera retains a shallow source frame through black.
  // Detach flight records before changing navigation or rotating weather.
  for(const key of flightRecords)if(key in s)preset[key]=structuredClone(s[key]);
  const a=preset.airline;
  preserveDeparture(s,a);
+ const hours=remainingM/830000,skipped=hours*3600;
  preset.time=s.time+skipped;
  preset.mission.stableSeconds=0;
  Object.assign(a,{cruiseSkipped:true,cruiseSkipMode:'manual',skippedCruiseSeconds:skipped,
+  skippedCruiseDistanceM:remainingM,skippedCruiseFuelKg:hours*cruiseKgPerHour[s.aircraft.model],
   previewStarted:preset.time,introSkipped:false,stableSeconds:0});
  preset.autoThrust=preset.autoThrustActive=s.autoThrust&&s.systems.autoThrustAvailable;
  if(s.systems.flapsJammed||s.flightEnvelope?.flapJam!=null){
   for(const key of ['flaps','flapPosition','slatAngle','highLiftLever','plusF'])preset[key]=s[key];
  }
  if(s.flightEnvelope?.gearJam!=null)preset.gearPosition=s.flightEnvelope.gearJam;
- Object.assign(preset.radio,{contacts:structuredClone(s.radio.contacts),sequence:s.radio.sequence,language:s.radio.language,emergency:structuredClone(s.radio.emergency),monitor:structuredClone(s.radio.monitor),history:structuredClone(s.radio.history)});
+ const radio=transitionRadio??s.radio;
+ Object.assign(preset.radio,{contacts:structuredClone(radio.contacts),sequence:radio.sequence,language:s.radio.language,
+  emergency:structuredClone(s.radio.emergency),monitor:structuredClone(s.radio.monitor),
+  history:structuredClone([...s.radio.history,...(transitionRadio?.history??[])].slice(-12))});
+ // Keep unfinished emergency calls, but discard obsolete route clearances.
+ for(const line of [s.radio.active,...s.radio.pending]){
+  if(!line?.emergency)continue;
+  preset.radio.pending.push({...structuredClone(line),expires:preset.time+120});
+ }
+ if(s.radio.emergency)preset.radio.fired[s.radio.emergency.event]=true;
  enterDestination(preset,airportOf(s),'skipped');
 }
 

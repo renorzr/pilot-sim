@@ -83,3 +83,20 @@ test('leading nose-wheel shot looks aft at the front gear and inherits the aircr
 test('leading tail variant views the same tail aftwards and inherits pitch/roll without changing the original',()=>{
  const {r,s,clip}=fixture(),original=libraryShotPose(s,{template:'tail-bank',side:1},env),before=structuredClone(s),p=libraryShotPose(s,{template:'tail-bank-front',side:1},env),axis=new THREE.Vector3(...p.target).sub(new THREE.Vector3(...p.position)).normalize(),inverse=new THREE.Quaternion().setFromEuler(new THREE.Euler(s.pitch,-s.yaw,-s.roll,'YXZ')).invert(),local=axis.clone().applyQuaternion(inverse);assert(local.z>.95);assert(Math.abs(local.x)>.2&&Math.abs(local.x)<.3);assert.deepEqual(p.subject,original.subject);assert.deepEqual(p.up,original.up);assert.equal(p.phase,'tail-front');assert(!aircraftSelfBlocked(s,p.position,p.subject,p.part));const cam=new THREE.PerspectiveCamera(36,1.6,.7,30000),rig=new FlightCameraRig(cam,{heightAt:()=>0});rig.update(s,createViewState('exterior'),0,{replay:{template:'tail-bank-front',kind:'tail',side:1,anchor:s,index:1,elapsed:3,duration:8}});assert(!rig.stats().replayShot.fallback);assert(rig.stats().replayShot.rollAttached);assert.deepEqual(s,before);assert.deepEqual(libraryShotPose(s,{template:'tail-bank',side:1},env),original);const c={...clip,allowedTemplates:['tail-bank-front']},d=plan(r,[c]);assert(!d.stats().reports[0].fallback);assert.equal(c.camera.template,'tail-bank-front');
 });
+
+test('maize pullback fits the same full canvas with the result visible or hidden',()=>{
+ const {s}=fixture(),shot={template:'maize-slide',side:1,focus:[{time:0,right:2,back:1}],
+  center:{x:0,z:-450},radius:150,contact:{time:0,part:'body'},stop:4};
+ for(const aspect of [1.1,1.6,16/9]){
+  for(const time of [0,5,6,8]){
+   const state={...s,time},pose=libraryShotPose(state,shot,{aspect});
+   for(const panel of [true,false,true]){
+    assert.deepEqual(libraryShotPose(state,{...shot,panel},{aspect,panel}),pose);
+   }
+   if(time===8){
+    const distance=new THREE.Vector3(...pose.position).distanceTo(new THREE.Vector3(...pose.target));
+    assert(Math.abs(distance-shot.radius/(Math.sin(Math.PI/8)*Math.min(1,aspect*.84)))<1e-8);
+   }
+  }
+ }
+});

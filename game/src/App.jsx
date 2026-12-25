@@ -104,13 +104,13 @@ export function App(){
   const [firstMenu,setFirstMenu]=useState(true);
   const[progress,setProgress]=useState(()=>loadProgress(localStorageSafe())),[showLevels,setShowLevels]=useState(true);
   if(!flight.current)flight.current=createFlight(null,{levelId:recommendedLevel(progress).id});
-  const recording=useRef(null),replay=useRef(null),replayUI=useRef(null);
+  const recording=useRef(null),replay=useRef(null),levelsVisible=useRef(showLevels);
   if(!recording.current){recording.current=new FlightRecording();if(!flight.current.historical&&!flight.current.qf32&&!flight.current.sichuan||flight.current.mission.practice)recording.current.observe(flight.current);}
   const[resultPanel,setResultPanel]=useState(true),[replayState,setReplayState]=useState(null);
   const cx780Stop=useRef(null),[cx780Caption,setCx780Caption]=useState(null);
   const clearCx780Stop=useCallback(()=>{if(!cx780Stop.current)return;cx780Stop.current=null;sound.current?.stopRescue();setCx780Caption(null);},[]);
   const failure=useRef(null),failureCounts=useRef(new Map()),[failureState,setFailureState]=useState(null);
-  replayUI.current={showLevels,resultPanel};
+  levelsVisible.current=showLevels;
   const worldManager=useRef(null),cruise=useRef(null),cutsceneOverlay=useRef(null);
   const[cruiseFrame,setCruiseFrame]=useState(null),[prefetchProgress,setPrefetchProgress]=useState(null);
   const presentation=useRef(undefined),startedRef=useRef(false);if(presentation.current===undefined)presentation.current=createAirportPresentation(flight.current);
@@ -361,7 +361,7 @@ export function App(){
         }
         else failureCounts.current.clear();
       }
-      const r=replay.current,replaying=!!r&&!replayUI.current.showLevels;
+      const r=replay.current,replaying=!!r&&!levelsVisible.current;
       let replayVisual=null,waitingForPrelude=false;
       if(replaying){
         const oldAirport=worlds.current()?.id;
@@ -384,7 +384,7 @@ export function App(){
         advanceReplay(r,historicalPrelude||waitingForPrelude?0:dt,{ready:worlds.ready(),visible,mediaTime:sound.current?.replayTime(),radioMedia:flight.current.taca110?sound.current?.radioPlaybackState():null});
         // Recorded-time discontinuities are handled by the audio cursor; camera cuts do not reset speech.
         // Preserve the last live frame until the incident fade covers it.
-        if(!f?.active||f.opacity===1||f.revealElapsed>0)replayVisual=prepareReplayScenery(worlds,r,replayUI.current.resultPanel);
+        if(!f?.active||f.opacity===1||f.revealElapsed>0)replayVisual=prepareReplayScenery(worlds,r);
         if(oldAirport!==worlds.current()?.id){setError('');setLoaded(worlds.ready());}
       }
       p=cruise.current;
@@ -406,7 +406,7 @@ export function App(){
       const measure=!betweenFrames&&!document.hidden&&playbackAllowed&&worlds.ready()&&(!prepared?.warming||prepared.warmed)&&
         !visual&&!cinematic&&!opaqueFailure&&(r?replaying&&!r.paused&&!r.planning&&!r.loading&&!replayVisual?.committed:running.current);
       if(!measure&&!betweenFrames)cloudQuality.interrupt();
-      if(!betweenFrames&&!r?.planning&&!r?.loading&&!replayVisual?.committed&&(!r||replaying&&worlds.current()?.id===renderState.airportId)&&!opaqueFailure)worlds.update(renderState,replayVisual?{}:motion,{cinematic,cinematicTime,history:historyFrame,cruise:visual&&!historyVisual?p:null,replay:replayVisual?{...replayVisual.shot,panel:replayUI.current.resultPanel,sampleState:time=>r.recording.sample(replayVisual.clip.segment,time)}:null,view:renderView,dt,render:!document.hidden,frameTime:measure?now:null});
+      if(!betweenFrames&&!r?.planning&&!r?.loading&&!replayVisual?.committed&&(!r||replaying&&worlds.current()?.id===renderState.airportId)&&!opaqueFailure)worlds.update(renderState,replayVisual?{}:motion,{cinematic,cinematicTime,history:historyFrame,cruise:visual&&!historyVisual?p:null,replay:replayVisual?{...replayVisual.shot,sampleState:time=>r.recording.sample(replayVisual.clip.segment,time)}:null,view:renderView,dt,render:!document.hidden,frameTime:measure?now:null});
       const insidePresentation=historyFrame?.view==='cockpit',cameraStats=worlds.current()?.view.viewStats?.(),audible=playbackAllowed&&(replayVisual?!r.paused&&!r.loading:historyVisual?running.current&&worlds.ready():visual?true:!p?.active&&running.current&&worlds.ready());
       const failureAudible=!waitingForPrelude;
       const rescueActive=!!historyVisual&&presentation.current.kind==='history-rescue';
@@ -424,7 +424,7 @@ export function App(){
       if((replayVisual?.committed||now-lastUi>33)&&(r||running.current||p?.active||flight.current.time!==lastPublished)){lastUi=now;lastPublished=flight.current.time;if(!r)setState({...flight.current});else{setReplayState({...replayStatus(r),error:replayVisual?.error||worlds.current()?.error||'',opacity:replayVisual?.opacity??1,stage:replayVisual?.state.taca110?.stage,flap:replayVisual?.state.systems?.power?flapIndication(replayVisual.state):null,power:r.loading?null:replayVisual?.state.systems?.power,engines:r.loading?null:replayVisual?.state.engines,radio:r.loading?null:replayVisual?.state.radio,incapacitation:r.loading?null:replayVisual?.state.sichuan?.incapacitation});setFailureState(failureStatus(failure.current));}if(p?.active)setCruiseFrame({phase:p.phase,elapsed:p.elapsed,opacity:p.opacity,committed:p.committed,radio:p.radio.active});}
     }
     const stopFrames=createFrameLoop(tick);
-    window.__flightSim={frameStats:()=>({...worlds.current()?.view.frameStats?.(),previewReady:!!worlds.prepared()?.replayFrameKey}),failurePresentation:()=>failureStatus(failure.current),replayDirector:()=>replay.current?.director?.stats()??null,recording:()=>recording.current.stats(),replay:()=>replayStatus(replay.current),snapshot:()=>{const{checkpoint,...s}=flight.current;return{...s,playing:running.current,timeScale:rate.current};},airportPresentation:()=>presentation.current?{...presentation.current}:null,cruiseTransition:()=>cruise.current?{phase:cruise.current.phase,elapsed:cruise.current.elapsed,opacity:cruise.current.opacity,committed:cruise.current.committed}:null,prefetch:()=>{const p=worlds.prepared();return p?{airportId:p.id,ready:p.ready&&p.warmed,dataReady:p.ready,error:p.error,progress:p.progress,warmed:p.warmed}:null;},stats:()=>worlds.current()?.view.stats?.(),viewStats:()=>({...worlds.current()?.view.viewStats?.(),selection:{...viewState.current},displayed:{...activeView(flight.current,viewState.current)}}),aircraftStats:()=>worlds.current()?.view.aircraftStats?.(),audioStats:()=>sound.current?.stats(),motionStats:()=>lastMotion.current,missingTranslations};
+    window.__flightSim={frameStats:()=>({...worlds.current()?.view.frameStats?.(),previewReady:!!worlds.prepared()?.replayFrameKey}),failurePresentation:()=>failureStatus(failure.current),replayDirector:()=>replay.current?.director?.stats()??null,recording:()=>recording.current.stats(),replay:()=>replayStatus(replay.current),snapshot:()=>{const{checkpoint,...s}=flight.current;return{...s,playing:running.current,timeScale:rate.current};},airportPresentation:()=>presentation.current?{...presentation.current}:null,cruiseTransition:()=>cruise.current?{phase:cruise.current.phase,elapsed:cruise.current.elapsed,opacity:cruise.current.opacity,committed:cruise.current.committed}:null,prefetch:()=>{const p=worlds.prepared();return p?{airportId:p.id,ready:p.ready&&p.warmed,dataReady:p.ready,error:p.error,progress:p.progress,warmed:p.warmed}:null;},stats:()=>worlds.current()?.view.stats?.(),viewStats:()=>({...worlds.current()?.view.viewStats?.(true),selection:{...viewState.current},displayed:{...activeView(flight.current,viewState.current)}}),aircraftStats:()=>worlds.current()?.view.aircraftStats?.(),audioStats:()=>sound.current?.stats(),motionStats:()=>lastMotion.current,missingTranslations};
     return()=>{alive=false;clearTimeout(introTimer);stopFrames();replay.current?.director?.dispose?.();sound.current?.stopFailure();sound.current?.stopRescue();worlds.dispose();worldManager.current=null;sound.current?.cancelSpeech();delete window.__flightSim;};
   },[resetRate,handleAirportChange,beginCruise,cloudQuality]);
   useEffect(()=>()=>{sound.current?.dispose();sound.current=null;},[]);

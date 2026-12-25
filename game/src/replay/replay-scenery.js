@@ -2,29 +2,29 @@ import {REPLAY_FADE_SECONDS,replayClip,replayFrame,replayOpacity} from './highli
 
 // Each planned clip belongs to one immutable recording segment (including
 // its aircraft and dated runway layout). Keep only the next sampled shot.
-function shotFor(replay,index,panel,record,elapsed=0){
+function shotFor(replay,index,record,elapsed=0){
  const clip=replay.clips[index],preview=replay.preview;
  if(!elapsed&&preview?.recording===replay.recording&&preview.clip===clip&&preview.camera===clip.camera&&
-    preview.panel===panel&&preview.revision===record?.view.frameRevision?.())return preview;
+    preview.revision===record?.view.frameRevision?.())return preview;
  const frame=replayFrame({...replay,index,elapsed});
- return {key:Symbol(),recording:replay.recording,clip,camera:clip.camera,panel,revision:record?.view.frameRevision?.(),frame};
+ return {key:Symbol(),recording:replay.recording,clip,camera:clip.camera,revision:record?.view.frameRevision?.(),frame};
 }
 
 function prepare(worlds,replay,shot){
- const {frame,panel}=shot;
- const options={view:{mode:'exterior'},dt:0,replay:{...frame.shot,panel,
+ const {frame}=shot;
+ const options={view:{mode:'exterior'},dt:0,replay:{...frame.shot,
   sampleState:time=>replay.recording.sample(frame.clip.segment,time)}};
  return worlds.prepareReplayFrame(frame.state,options,shot.key);
 }
 
-function prefetchNext(worlds,replay,panel,airportId,deferDraw){
+function prefetchNext(worlds,replay,airportId,deferDraw){
  for(let offset=1;offset<replay.clips.length;offset++){
   const index=(replay.index+offset)%replay.clips.length,next=replay.clips[index];
   if(next.airportId===airportId)continue;
   worlds.prefetch(next.airportId);
   const pending=worlds.prepared();
   if(!deferDraw&&pending?.ready&&!pending.error){
-   replay.preview=shotFor(replay,index,panel,pending);
+   replay.preview=shotFor(replay,index,pending);
    prepare(worlds,replay,replay.preview);
   }
   return;
@@ -33,7 +33,7 @@ function prefetchNext(worlds,replay,panel,airportId,deferDraw){
 
 // Called after advancing the cursor so automatic cuts and manual seeks
 // commit the same first sample. Never promote a loading canvas.
-export function prepareReplayScenery(worlds,replay,panel){
+export function prepareReplayScenery(worlds,replay){
  if(!replay)return;
  if(!replay.planning||!replay.backgroundPlanning)replay.director?.step({startIndex:replay.clips.length?(replay.index+1)%replay.clips.length:0});
  if(replay.planning){replay.loading=true;return;}
@@ -46,7 +46,7 @@ export function prepareReplayScenery(worlds,replay,panel){
  const cut=cross||replay.loading||replay.presented!==clip;
  let frame;
  if(cut){
-  const shot=shotFor(replay,replay.index,panel,target,replay.elapsed);
+  const shot=shotFor(replay,replay.index,target,replay.elapsed);
   frame=shot.frame;
   replay.loading=!prepare(worlds,replay,shot);
   if(replay.loading){
@@ -62,7 +62,7 @@ export function prepareReplayScenery(worlds,replay,panel){
   frame={...frame,opacity:replayOpacity(replay),committed:true};
  }else frame=replayFrame(replay);
  // Do not submit two airports to the GPU on the cut itself.
- prefetchNext(worlds,replay,panel,clip.airportId,cut);
+ prefetchNext(worlds,replay,clip.airportId,cut);
  return frame;
 }
 

@@ -40,7 +40,8 @@ available source duration without inventing motion. Playback loops with brief fa
 including runway-side, elevated observation and airborne tracking shots.
 Camera constraints reuse the scene's terrain and
 building checks. The original selected cockpit/exterior camera is unchanged.
-The result card shifts the frame composition but does not change recorded motion.
+The result card is a centered overlay. Showing or hiding it leaves the full
+canvas projection, camera path, playhead and prewarmed frames unchanged.
 
 The debrief hides instruments, flight controls, status panels and live warnings.
 The card can be hidden/reopened; bottom controls support pointer and touch, with

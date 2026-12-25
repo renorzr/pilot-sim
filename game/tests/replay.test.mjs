@@ -47,7 +47,33 @@ test('ground cameras are fixed, air shots track, and terrain constraints cannot 
  const{r}=track(),s=r.sample(0,13),a=r.sample(0,10),t={kind:'ground',anchor:a,elapsed:1,duration:8,index:0};
  const pose=replayCameraPose(s,t),later={...s,z:s.z-300};assert.deepEqual(pose.position,replayCameraPose(later,{...t,elapsed:5}).position);assert.notDeepEqual(pose.target,replayCameraPose(later,t).target);
  const air=replayCameraPose({...s,y:600},{...t,kind:'air'});assert(Math.hypot(air.position[0]-s.x,air.position[2]-s.z)<145);
- const before=structuredClone(s),view=createViewState('cockpit'),selected={...view},cam=new THREE.PerspectiveCamera(36,1.6,.7,30000),rig=new FlightCameraRig(cam,{heightAt:()=>45});rig.update(s,view,.1,{replay:{...t,panel:true}});assert.equal(rig.stats().mode,'replay-ground');assert(cam.position.y>=47.5);assert.deepEqual(s,before);assert.deepEqual(view,selected);assert(cam.view.enabled);rig.update(s,view,.1,{replay:{...t,panel:false}});assert.equal(cam.view?.enabled,false);
+ const before=structuredClone(s),view=createViewState('cockpit'),selected={...view},cam=new THREE.PerspectiveCamera(36,1.6,.7,30000),rig=new FlightCameraRig(cam,{heightAt:()=>45});cam.setViewOffset(1600,1000,40,70,1600,1000);
+ rig.update(s,view,.1,{replay:t});assert.equal(rig.stats().mode,'replay-ground');assert(cam.position.y>=47.5);assert.deepEqual(s,before);assert.deepEqual(view,selected);assert.equal(cam.view.enabled,false);
+});
+test('playing and paused replay retain full-canvas framing across panel toggles',()=>{
+ const {r}=track(),p=createReplay(r),view=createViewState('exterior');
+ p.director.complete();p.loading=false;
+ const makeRig=()=>new FlightCameraRig(new THREE.PerspectiveCamera(36,1.6,.7,30000),{heightAt:()=>0});
+ const baseline=makeRig(),actual=makeRig();
+ function sample(rig,frame,panel){
+  const {state,shot}=frame,cam=rig.camera;
+  // Even callers using the old panel flag must get the same full frame.
+  rig.update(state,view,.1,{replay:panel===undefined?shot:{...shot,panel}});
+  return {position:cam.position.toArray(),orientation:cam.quaternion.toArray(),fov:cam.fov,
+   projection:cam.projectionMatrix.toArray(),target:rig.target.toArray()};
+ }
+ for(const paused of [false,true]){
+  p.paused=paused;
+  const start=replayStatus(p);
+  for(const panel of [true,false,true,false,true]){
+   advanceReplay(p,.1);
+   const frame=replayFrame(p);
+   assert.deepEqual(sample(actual,frame,panel),sample(baseline,frame));
+   assert.equal(p.index,start.index);
+   if(paused)assert.deepEqual(replayStatus(p),start);
+  }
+  if(!paused)assert.equal(p.elapsed,start.elapsed+.5);
+ }
 });
 test('one full hour retains every sample in compact memory without browser persistence',()=>{
  const s=fixture(),r=new FlightRecording();r.observe(s);for(let i=1;i<=3600*RECORDING_HZ;i++){s.time=i/RECORDING_HZ;s.z=-s.time*90;r.observe(s);}const stats=r.stats();assert.equal(stats.frames,72001);assert.equal(stats.duration,3600);assert(stats.bytes<40*1024*1024,stats.bytes+' bytes');assert.equal(r.sample(0,3599.975).time,3599.975);assert.equal(r.segments.length,1);
@@ -75,18 +101,18 @@ function sceneryFixture(){
 function twoAirportRecording(){const{r,s}=track(35);s.airportId='lax';s.time+=600;s.x+=5000;r.observe(s);for(let i=0;i<1000;i++){s.time+=.01;s.z-=.7;r.observe(s);}s.result={success:true};r.observe(s);return r;}
 test('ready airport clips cut immediately even when optional city work never settles',()=>{
  const f=sceneryFixture(),{r}=track(),p=createReplay(r);p.director.complete();f.worlds.useAirport('training');f.records[0].ready();
- for(let i=0;i<12;i++){prepareReplayScenery(f.worlds,p,false);assert(!p.loading);advanceReplay(p,.2);changeReplayClip(p,1);}
+ for(let i=0;i<12;i++){prepareReplayScenery(f.worlds,p);assert(!p.loading);advanceReplay(p,.2);changeReplayClip(p,1);}
  assert.equal(f.detailWaits(),0);assert.equal(f.records.length,1);assert.equal(f.records[0].disposed,0);f.worlds.dispose();
 });
 test('replay starts in the resident airport, prepares the other early and swaps two retained worlds across loops',()=>{
- const f=sceneryFixture(),r=twoAirportRecording(),p=createReplay(r,{airportId:'lax'});p.director.complete();assert.equal(p.clips[p.index].airportId,'lax');f.worlds.useAirport('lax');f.records[0].ready();prepareReplayScenery(f.worlds,p,false);
- assert(!p.loading);assert.equal(f.records.length,2);assert.equal(f.worlds.prepared().id,'training');assert.deepEqual([...f.installed],['lax']);f.records[1].ready();prepareReplayScenery(f.worlds,p,false);
- for(let i=0;i<18;i++){changeReplayClip(p,1);prepareReplayScenery(f.worlds,p,false);assert(!p.loading);assert.equal(f.records.length,2);assert.equal(f.host.children.length,2);assert.deepEqual([...f.installed],[p.clips[p.index].airportId]);}
+ const f=sceneryFixture(),r=twoAirportRecording(),p=createReplay(r,{airportId:'lax'});p.director.complete();assert.equal(p.clips[p.index].airportId,'lax');f.worlds.useAirport('lax');f.records[0].ready();prepareReplayScenery(f.worlds,p);
+ assert(!p.loading);assert.equal(f.records.length,2);assert.equal(f.worlds.prepared().id,'training');assert.deepEqual([...f.installed],['lax']);f.records[1].ready();prepareReplayScenery(f.worlds,p);
+ for(let i=0;i<18;i++){changeReplayClip(p,1);prepareReplayScenery(f.worlds,p);assert(!p.loading);assert.equal(f.records.length,2);assert.equal(f.host.children.length,2);assert.deepEqual([...f.installed],[p.clips[p.index].airportId]);}
  assert(f.records.every(r=>!r.disposed));assert.equal(f.detailWaits(),0);assert(f.records.some(r=>r.deactivated));f.worlds.retainDestination(null);assert.equal(f.host.children.length,1);f.worlds.dispose();assert.equal(f.host.children.length,0);assert.equal(f.installed.size,0);
 });
 test('base data still gates a newly encountered airport, while live destination warming remains strict',()=>{
- const f=sceneryFixture(),p=createReplay(twoAirportRecording());p.director.complete();f.worlds.useAirport('training');prepareReplayScenery(f.worlds,p,false);assert(p.loading);f.records[0].ready();prepareReplayScenery(f.worlds,p,false);assert(!p.loading);
- changeReplayClip(p,1);while(p.clips[p.index].airportId==='training')changeReplayClip(p,1);prepareReplayScenery(f.worlds,p,false);assert(p.loading);f.records[1].ready();prepareReplayScenery(f.worlds,p,false);assert(!p.loading);assert.equal(f.detailWaits(),0);f.worlds.dispose();
+ const f=sceneryFixture(),p=createReplay(twoAirportRecording());p.director.complete();f.worlds.useAirport('training');prepareReplayScenery(f.worlds,p);assert(p.loading);f.records[0].ready();prepareReplayScenery(f.worlds,p);assert(!p.loading);
+ changeReplayClip(p,1);while(p.clips[p.index].airportId==='training')changeReplayClip(p,1);prepareReplayScenery(f.worlds,p);assert(p.loading);f.records[1].ready();prepareReplayScenery(f.worlds,p);assert(!p.loading);assert.equal(f.detailWaits(),0);f.worlds.dispose();
  const live=sceneryFixture();live.worlds.useAirport('training');live.records[0].ready();live.worlds.prefetch('lax');live.records[1].ready();live.worlds.warmPrepared({airportId:'lax'},{});live.worlds.useAirport('lax');assert(!live.worlds.ready());assert.equal(live.detailWaits(),1);live.worlds.dispose();
 });
 
@@ -155,9 +181,9 @@ test('seeking dated Hong Kong recordings resolves both visible and prefetched ru
  try{
   for(const index of [0,1,2,3,4,5,3,1,0]){
    replay.index=index;replay.elapsed=index%2?4.8:.2;
-   prepareReplayScenery(f.worlds,replay,false);
+   prepareReplayScenery(f.worlds,replay);
    for(const r of f.records)if(!r.disposed)r.ready();
-   prepareReplayScenery(f.worlds,replay,false);
+   prepareReplayScenery(f.worlds,replay);
    assert.equal(f.worlds.current().id,ids[index]);
    assert.equal(f.worlds.prepared().id,ids[(index+1)%ids.length]);
    assert.deepEqual([...f.installed],[ids[index]]);
@@ -170,16 +196,16 @@ test('seeking dated Hong Kong recordings resolves both visible and prefetched ru
 test('a cold cut keeps the previous airport visible and a reversed cut supersedes it',()=>{
  const f=sceneryFixture(),p=createReplay(twoAirportRecording());p.director.complete();
  try{
-  f.worlds.useAirport('training');f.records[0].ready();prepareReplayScenery(f.worlds,p,false);
+  f.worlds.useAirport('training');f.records[0].ready();prepareReplayScenery(f.worlds,p);
   advanceReplay(p,.5);
   const start=p.index;
   do changeReplayClip(p,1);while(p.clips[p.index].airportId==='training');
-  prepareReplayScenery(f.worlds,p,false);advanceReplay(p,.5);
+  prepareReplayScenery(f.worlds,p);advanceReplay(p,.5);
   assert(p.loading);assert.equal(p.elapsed,0);assert.equal(f.worlds.current().id,'training');
   assert(replayFrame(p).opacity<1);assert.deepEqual([...f.installed],['training']);
   do changeReplayClip(p,-1);while(p.index!==start);
-  p.paused=true;prepareReplayScenery(f.worlds,p,false);
-  f.records[1].ready();prepareReplayScenery(f.worlds,p,false);advanceReplay(p,.5);
+  p.paused=true;prepareReplayScenery(f.worlds,p);
+  f.records[1].ready();prepareReplayScenery(f.worlds,p);advanceReplay(p,.5);
   assert(!p.loading);assert.equal(p.elapsed,0);assert.equal(replayFrame(p).opacity,0);
   assert.deepEqual([...f.installed],['training']);
  }finally{f.worlds.dispose();}
@@ -207,17 +233,23 @@ test('automatic cuts reuse the prewarmed first frame with the current audio cloc
  try{
   f.worlds.useAirport('training');f.records[0].ready();
   while(p.clips[(p.index+1)%p.clips.length].airportId==='training')changeReplayClip(p,1);
-  prepareReplayScenery(f.worlds,p,false);f.records[1].ready();
-  prepareReplayScenery(f.worlds,p,false);
-  const next=f.records[1];
-  assert.equal(next.updates,1);
+  prepareReplayScenery(f.worlds,p);f.records[1].ready();
+  prepareReplayScenery(f.worlds,p);
+  const next=f.records[1],preview=p.preview,reveal=p.revealId;
+  for(const panel of [true,false,true]){
+   const held=prepareReplayScenery(f.worlds,p,panel);
+   assert.equal(p.preview,preview);
+   assert.equal(p.revealId,reveal);
+   assert(!held.committed&&!p.loading);
+   assert.equal(next.updates,1);
+  }
   p.elapsed=p.clips[p.index].duration-.01;
   advanceReplay(p,.02);
-  const frame=prepareReplayScenery(f.worlds,p,false);
+  const frame=prepareReplayScenery(f.worlds,p);
   assert(frame.committed);assert(!p.loading);assert.equal(next.updates,1);
   assert.equal(frame.state.time,frame.clip.start);assert.equal(frame.state.replayAudio.epoch,p.audioEpoch);
   assert.equal(frame.opacity,1);advanceReplay(p,.2);
-  const moving=prepareReplayScenery(f.worlds,p,false);
+  const moving=prepareReplayScenery(f.worlds,p);
   assert.equal(moving.opacity,.5);assert(!moving.committed);
   assert.equal(moving.state.time,frame.clip.start+.2);
   assert.equal(next.updates,1);

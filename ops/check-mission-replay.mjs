@@ -10,6 +10,79 @@ const snapshot=()=>b.evaluate('window.__flightSim.snapshot()');
 const realAirport=level.endsWith('-landing')&&level!=='short-landing';
 async function click(selector){await b.evaluate('document.querySelector('+JSON.stringify(selector)+').scrollIntoView({block:"nearest"})');await b.click(selector);}
 async function attribution(){return b.evaluate('(()=>{const e=document.querySelector(".airport-attribution");if(!e)return null;const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {height:r.height,width:r.width,top:r.top,bottom:r.bottom,cssTop:s.top,text:e.textContent};})()');}
+async function checkPanel(paused){
+ const sample=()=>b.evaluate(`new Promise(resolve=>requestAnimationFrame(()=>{
+  const sim=window.__flightSim,r=sim.replay(),v=sim.viewStats(),canvas=document.querySelector('.airport-world canvas');
+  const rect=canvas.getBoundingClientRect(),toggle=document.querySelector('.replay-panel-toggle');
+  window.__replayLoadQA.panelCanvas??=canvas;
+  resolve({sameCanvas:window.__replayLoadQA.panelCanvas===canvas,bounds:[rect.x,rect.y,rect.width,rect.height,canvas.width,canvas.height],
+   panel:!!document.querySelector('.level-result'),expanded:toggle.getAttribute('aria-expanded'),focus:document.activeElement===toggle,
+   index:r.index,cycles:r.cycles,reveal:r.revealId,elapsed:r.elapsed,time:r.recordedTime,paused:r.paused,loading:r.loading,
+   position:v.position,orientation:v.orientation,fov:v.fov,projection:v.projection,distance:v.distance,phase:v.replayShot?.phase});
+ }))`);
+ const frames=[await sample()];
+ await b.click('.close-result');frames.push(await sample());
+ await tap('Tab','Tab');frames.push(await sample());
+ await tap('Tab','Tab');frames.push(await sample());
+ await b.click('.replay-panel-toggle');frames.push(await sample());
+ const first=frames[0];
+ assert.equal(first.projection.length,16);
+ for(const [i,f] of frames.entries()){
+  assert(f.sameCanvas&&!f.loading);
+  assert.equal(f.paused,paused);assert.equal(f.panel,i%2===0);
+  assert.equal(f.expanded,String(f.panel));if(!f.panel)assert(f.focus);
+  assert(Math.abs(f.projection[8])<1e-10);
+  assert.deepEqual(f.bounds,first.bounds);
+  if(paused){
+   for(const key of ['index','cycles','reveal','time','elapsed','position','orientation','fov','projection','distance'])
+    assert.deepEqual(f[key],first[key],key);
+  }else if(i){
+   const prev=frames[i-1];
+   if(prev.reveal===f.reveal)assert(f.elapsed>prev.elapsed);
+   else assert.equal(f.index,(prev.index+1)%report.replay.count);
+  }
+ }
+ return frames;
+}
+async function checkSmallPanel(){
+ const layout=await b.evaluate(`(()=>{
+  const el=document.querySelector('.level-result'),r=el.getBoundingClientRect();
+  const f=document.querySelector('.replay-footer').getBoundingClientRect();
+  return {center:[r.x+r.width/2,r.y+r.height/2],bottom:r.bottom,footer:f.y,width:r.width,
+   overflow:el.scrollWidth-el.clientWidth,scroll:el.scrollHeight-el.clientHeight,buttons:el.querySelectorAll('button,a').length};
+ })()`);
+ assert(Math.abs(layout.center[0]-370)<1&&Math.abs(layout.center[1]-195)<1);
+ assert(layout.width<=740&&layout.bottom<=layout.footer&&layout.overflow===0);
+ const reachable=await b.evaluate(`(()=>{
+  const controls=document.querySelectorAll('.level-result button,.level-result a,.replay-footer button,.replay-footer input');
+  return [...controls].map(el=>{
+   el.scrollIntoView({block:'nearest'});
+   const r=el.getBoundingClientRect();
+   return !el.disabled&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+  });
+ })()`);
+ assert(reachable.every(Boolean),'Unreachable result or footer action: '+reachable);
+ return {...layout,reachable};
+}
+async function checkTouchPanel(){
+ await b.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+ try{
+  await b.evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))');
+  for(const selector of ['.close-result','.replay-panel-toggle']){
+   const point=await b.evaluate(`(()=>{
+    const el=document.querySelector(${JSON.stringify(selector)});
+    el.scrollIntoView({block:'nearest'});
+    const r=el.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};
+   })()`);
+   await b.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
+   await b.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+   await b.waitFor('!!document.querySelector(".level-result")==='+(selector==='.replay-panel-toggle'));
+  }
+  return await checkSmallPanel();
+ }finally{
+  await b.send('Emulation.setTouchEmulationEnabled',{enabled:false});
+ }
+}
 async function cut(selector){
  // Software WebGL can spend seconds drawing a frame. Check the loader against
  // actual replay frames and canvas residency rather than CDP round-trip time.
@@ -88,9 +161,11 @@ try{
  assert(!await b.evaluate('/全程回放|Full.flight replay/.test(document.body.innerText)'));
  report.attribution=await attribution();if(realAirport){assert(report.attribution);assert(report.attribution.height<40,'Source credit stretched to '+report.attribution.height+'px');}
  await b.screenshot(`${evidence}/replay-results-open.png`);
+ report.playingPanel=await checkPanel(false);
  await b.click('.close-result');assert(!await b.evaluate('!!document.querySelector(".level-result")'));await b.screenshot(`${evidence}/replay-results-hidden.png`);
  await tap('Tab','Tab');assert(await b.evaluate('!!document.querySelector(".level-result")'));
  await b.click('.replay-pause');const paused=await b.evaluate('window.__flightSim.replay()');await wait(700);assert.equal((await b.evaluate('window.__flightSim.replay()')).elapsed,paused.elapsed);assert((await b.evaluate('window.__flightSim.replay()')).paused);
+ report.pausedPanel=await checkPanel(true);
  report.cutObservations=[await cut('.replay-next')];assert.equal((await b.evaluate('window.__flightSim.replay()')).elapsed,0);
  report.cutObservations.push(await cut('.replay-previous'));await b.click('.replay-pause');await b.waitFor('window.__flightSim.replay().elapsed>.8',30000);
  const physical=await snapshot();assert.deepEqual(physical,report.result);assert.equal((await b.evaluate('window.__flightSim.recording()')).frames,report.recording.frames);
@@ -99,6 +174,9 @@ try{
  await b.click('.language-switch');await b.waitFor('document.documentElement.lang==="en"',10000);assert.deepEqual(await b.evaluate('document.body.innerText.split("\\n").filter(x=>/\\p{Script=Han}/u.test(x))'),[]);report.missingTranslations=await b.evaluate('window.__flightSim.missingTranslations()');assert.deepEqual(report.missingTranslations,[]);await b.screenshot(`${evidence}/replay-results-en.png`);
  await b.send('Emulation.setDeviceMetricsOverride',{width:740,height:390,deviceScaleFactor:1,mobile:false});await wait(500);report.smallAttribution=await attribution();if(realAirport)assert(report.smallAttribution.height<40);await b.screenshot(`${evidence}/replay-results-small.png`);
  report.bounds=await b.evaluate('(()=>{const q=s=>{const r=document.querySelector(s).getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,bottom:r.bottom,right:r.right};};return {panel:q(".level-result"),footer:q(".replay-footer"),stage:q(".stage")}})()');assert(report.bounds.panel.bottom<=report.bounds.footer.y+2);assert(report.bounds.footer.right<=740);
+ report.smallPanel=await checkSmallPanel();
+ await b.screenshot(`${evidence}/replay-results-small-actions.png`);
+ report.touchPanel=await checkTouchPanel();
  await b.click('.language-switch');await b.click('.replay-panel-toggle');
  const cycle=(await b.evaluate('window.__flightSim.replay()')).cycles;await b.waitFor('window.__flightSim.replay().cycles>'+cycle,120000);report.loop=await b.evaluate('window.__flightSim.replay()');const completedDirector=await b.evaluate('window.__flightSim.replayDirector()');assert.equal(completedDirector.reports.find(r=>r.index===report.director.reports[0].index).selected,report.director.reports[0].selected);report.completedDirector=completedDirector;report.loadingSamplesMs=await b.evaluate('window.__replayLoadQA.samples');assert(report.cutObservations.every(c=>c.loadingFrames<=1));
  report.cuts=await b.evaluate('window.__replayLoadQA.cuts');

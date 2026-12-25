@@ -64,13 +64,13 @@ export function maizePose(s,shot,{heightAt,aspect}){
  const reveal=stop==null?0:smooth((time+(shot.hold??0)-stop)/pullbackSeconds);
  const target=[mix(x-sn*wake,center.x,reveal),mix(ground+1.6+Math.max(0,-age)*1.5,heightAt(center.x,center.z,s),reveal),mix(z+c*wake,center.z,reveal)];
  // Rotate out of the rear quarter towards a broadside, elevated overview.
- // Fit the track including the aircraft, leaving room for the result card.
+ // Fit the full track and aircraft to the canvas.
  // Bound the eye relative to the wing even on a tail-first impact.
  // Otherwise the wing crosses into the distant flat canopy.
  const offset=mix(13,10,follow)-side*right;
  const behind=Math.max(5,19-back-wake);
  const angle=s.yaw+side*Math.atan2(behind,offset)*(1-reveal);
- const range=radius/(Math.sin(Math.PI/8)*Math.min(1,aspect*(shot.panel ? .59 : .84)));
+ const range=radius/(Math.sin(Math.PI/8)*Math.min(1,aspect*.84));
  const across=mix(Math.hypot(offset,behind),range*.6,reveal);
  const px=target[0]+side*Math.cos(angle)*across,pz=target[2]+side*Math.sin(angle)*across;
  const py=Math.max(heightAt(px,pz,s)+4,target[1]+mix(4.8+2*follow,range*.8,reveal));

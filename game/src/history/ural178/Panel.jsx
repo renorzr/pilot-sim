@@ -12,10 +12,10 @@ export function UralBriefing({state:s,onReset}){
 export function UralResult({state:s,onRetry,onRestart,onClose}){
  const r=s.result,td=s.offField?.touchdown;
  const reason={fire:t('火势失控，撤离受阻'),'water-impact':t('接水冲击过大'),bank:t('撞击河岸'),unstable:t('未能稳定漂浮'),hard:t('接地冲击过大'),obstacle:t('撞击障碍物'),excursion:t('越界或入水'),runway:t('未能安全离场'),outside:t('未在场景内迫降'),structural:t('结构损伤')};
- return <section className="flight-card result-card level-result history-result" role="dialog">
-  <button className="icon-button close-help" onClick={onClose}><X/></button>
+ return <section className={`flight-card result-card level-result history-result ${r.success?'success':''}`} role="dialog" aria-labelledby="result-title">
+  <button className="icon-button close-result" aria-label="收起结算窗口" onClick={onClose}><X/></button>
   <p className="eyebrow">U6 178 · {r.alternate?t('假设结局'):t('史实情境')} · {s.mission.practice?t('练习'):s.ural178.mode.toUpperCase()}</p>
-  <h2>{r.outcome==='river-afloat'?t('莫斯科河迫降 · 233 人获救'):r.success?t('233 人撤离'):reason[r.outcome]??t(r.title)} · {r.score}</h2>
+  <h2 id="result-title">{r.outcome==='river-afloat'?t('莫斯科河迫降 · 233 人获救'):r.success?t('233 人撤离'):reason[r.outcome]??t(r.title)} · {r.score}</h2>
   {r.outcome==='departure'?<p>{r.detail===r.title?t('未能安全离场'):t(r.detail)}</p>:<>
   <FireStatus state={s}/>
   <p>{t('史实中全员生还，有人员受伤。分数仅评估本次模拟。')}</p>

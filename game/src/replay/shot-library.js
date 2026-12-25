@@ -40,4 +40,4 @@ registerShotTemplate({id:'landmark-zenith',family:'setting',part:'aircraft',inte
 // Read-only compatibility for already exported manifests; never new candidates.
 registerShotTemplate({id:'terminal-pair',family:'setting',interest:.9,cost:.25,candidates:()=>[],pose:settingPairPose});
 registerShotTemplate({id:'landmark-pass',family:'setting',interest:.9,cost:.25,candidates:()=>[],pose:(s,t,e)=>settingSidePose(s,t,e,false)});
-export function libraryShotPose(s,shot,{heightAt=()=>0,panel=false,aspect=1.6}={}){const env={heightAt,aspect},template=shotTemplate(shot.template);const pose=template?template.pose(s,shot,env):basic(s,shot,env);return{...pose,fov:pose.maxAspect&&aspect>pose.maxAspect?2*Math.atan(Math.tan(pose.fov*Math.PI/360)*pose.maxAspect/aspect)*180/Math.PI:pose.fov,panel};}
+export function libraryShotPose(s,shot,{heightAt=()=>0,aspect=1.6}={}){const env={heightAt,aspect},template=shotTemplate(shot.template);const pose=template?template.pose(s,shot,env):basic(s,shot,env);return{...pose,fov:pose.maxAspect&&aspect>pose.maxAspect?2*Math.atan(Math.tan(pose.fov*Math.PI/360)*pose.maxAspect/aspect)*180/Math.PI:pose.fov};}

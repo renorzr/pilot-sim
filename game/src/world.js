@@ -400,7 +400,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
           position:{x:focus.x-translation.x,y:focus.y,z:focus.z-translation.z},velocity:s.velocity});
       }
       if(!render){dirty=true;return;}
-      const key=[s.operationsSeed,cloudQuality.limit,night,history?.elapsed,replay?.elapsed,replay?.index,replay?.panel,cinematic,cinematicTime,view.mode,view.revision,view.resetSerial,s.time,s.x,s.y,s.z,s.pitch,s.yaw,s.roll,atmosphere.visibility,atmosphere.rain,atmosphere.overcast,surface.wetness,motion.x,motion.y,motion.roll,motion.cameraY].join(',');
+      const key=[s.operationsSeed,cloudQuality.limit,night,history?.elapsed,replay?.elapsed,replay?.index,cinematic,cinematicTime,view.mode,view.revision,view.resetSerial,s.time,s.x,s.y,s.z,s.pitch,s.yaw,s.roll,atmosphere.visibility,atmosphere.rain,atmosphere.overcast,surface.wetness,motion.x,motion.y,motion.roll,motion.cameraY].join(',');
       if(!dirty&&key===lastView&&!cameraChanged){if(cityActive)cloudQuality.interrupt();return;}
       dirty=false;lastView=key;
       operations?.update(s,cityCamera,night);
@@ -441,7 +441,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
       renderer.render(scene,camera);
       renderCount++;
     },
-    viewStats() {const stats=cameraRig.stats();return{...stats,distance:stats.mode.startsWith('cruise-')?stats.aircraftDistance:camera.position.distanceTo(new THREE.Vector3(...stats.target)),visualOffset};},
+    viewStats(includeProjection=false) {const stats=cameraRig.stats();return{...stats,...(includeProjection?{orientation:camera.quaternion.toArray(),projection:camera.projectionMatrix.toArray()}:{}),distance:stats.mode.startsWith('cruise-')?stats.aircraftDistance:camera.position.distanceTo(new THREE.Vector3(...stats.target)),visualOffset};},
     aircraftStats() {return aircraft?{...aircraft.stats(),position:aircraft.group.position.toArray(),rotation:[aircraft.group.rotation.x,aircraft.group.rotation.y,aircraft.group.rotation.z],visible:aircraft.group.visible}:null;},
     frameRevision:()=>frameRevision,
     frameStats:()=>({airportId,updateCount,renderCount}),

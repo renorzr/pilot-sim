@@ -29,3 +29,8 @@ const svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.or
 </svg>\n`;
 await writeGenerated(new URL('public/assets/cockpit-frame-fcu.svg',root),svg);
 console.log('Cockpit frame: unchanged original alpha/geometry + authored inset', {x,y,width:w,height:h,bytes:Buffer.byteLength(svg)});
+
+// SVG images loaded as cockpit backgrounds cannot fetch external resources.
+// Embed the same neutral material once and reuse it for each Classic crop.
+const classic=await fs.readFile(new URL('ops/assets/737-classic-frame.svg',root),'utf8');
+await writeGenerated(new URL('public/assets/737-classic-v1.svg',root),classic.replace('{{texture}}',base.toString('base64')));

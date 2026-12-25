@@ -7,7 +7,11 @@ import {connect} from './cdp.mjs';
 import {evidenceDirectory,writeEvidence} from './qa/run.mjs';
 import {segments} from '../game/src/aircraft/seven-segment.js';
 
+// A frame-only change needs the real panel geometry and hit tests on every
+// layout, without re-recording the unrelated 75-step segment animation.
 const models=process.argv.slice(2);
+const fitOnly=models[0]==='--fit-only';
+if(fitOnly)models.shift();
 assert(models.length,'Specify aircraft model(s)');
 const base=process.env.FCU_TEST_URL||'http://127.0.0.1:18083/';
 const root=await evidenceDirectory('airbus-fcu','fcu');
@@ -59,6 +63,55 @@ function verify(s){
  }
 }
 
+// Test hit centres after overscan, with the same frame and yoke as the game.
+function alignment(){
+ const box=selector=>document.querySelector(selector).getBoundingClientRect();
+ const frame=box('.cockpit-frame'),inputs=document.querySelectorAll('.cockpit-rig :is(button,input):enabled');
+ const missed=[...inputs].filter(el=>{
+  const r=el.getBoundingClientRect();
+  return !el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+ }).map(el=>el.ariaLabel||el.textContent||el.id);
+ const bays=['.pfd','.heading-display','.engine-display'].map(selector=>{
+  const r=box(selector);
+  return [(r.left-frame.left)*1585/frame.width,(r.top-frame.top)*992/frame.height,
+   r.width*1585/frame.width,r.height*992/frame.height];
+ });
+ return {missed,bays};
+}
+
+async function checkControls(b,model,render,click){
+ const classic=model==='737-300';
+ const state=()=>b.evaluate(`(()=>{
+  const {systems,flightDirector,throttle}=window.__fcuFit.snapshot();
+  return {dh:systems.decisionHeightFt??200,flightDirector,throttle};
+ })()`);
+ for(const [width,height] of [[844,390],[1585,992]]){
+  await b.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+  await render();
+  const {missed,bays}=await b.evaluate('('+alignment.toString()+')()');
+  assert.deepEqual(missed,[],model+' '+width+' missed '+missed.join(', '));
+  const expected=[[120,583,514,316],[674,583,256,316],[968,583,259,316]];
+  bays.forEach((r,i)=>r.forEach((value,j)=>assert(Math.abs(value-expected[i][j])<1,model+' bay '+i)));
+  if(classic){
+   const before=await state();
+   await click('.classic-ra-controls button:last-child');
+   assert.equal((await state()).dh,before.dh+10);
+   await click('.classic-ra-controls button:first-child');
+   await click('Flight director FD');
+   assert.notEqual((await state()).flightDirector,before.flightDirector);
+   await click('Flight director FD');
+  }
+  const before=await state();
+  await b.click('#throttle');await render();
+  const after=await state();
+  assert(Math.abs(after.throttle-.5)<.03);
+  assert.notEqual(after.throttle,before.throttle);
+  // Move the lever off its centre for the other viewport.
+  const p=await b.evaluate(`(()=>{const r=document.querySelector('#throttle').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height*.24}})()`);
+  for(const type of ['mousePressed','mouseReleased'])await b.send('Input.dispatchMouseEvent',{type,...p,button:'left',clickCount:1});
+  await render();assert((await state()).throttle>.7);
+ }
+}
 for(const model of models){
  assert(/^(a319|a320|a321-211|a330-203|a330-342|a380|737-300)$/.test(model));
  const start=performance.now(),dir=root+'/'+model,frames=[];
@@ -81,6 +134,7 @@ for(const model of models){
    const initial=await sample();
    console.log(model,time,'ready ms',Math.round(performance.now()-start));
    assert.equal(initial.model,model);assert.equal(initial.timeOfDay,time);
+   if(time==='day'&&(model==='737-300'||model==='a320'))await checkControls(b,model,render,click);
    if(model==='737-300'){
     const names=async()=>(await sample()).windows.map(w=>w.label);
     assert.equal(initial.bus,'GEN');
@@ -100,6 +154,11 @@ for(const model of models){
      await click('Increase target speed');await click('Increase target altitude');
      await b.evaluate('window.__fcuFit.tick()');await render();
      const night=await sample();verify(night);frames.push(night);await capture('night');
+    }else if(fitOnly){
+     await click('Increase target heading');
+     const day=await sample();verify(day);frames.push(day);
+     assert.equal(day.selectedHeading,(initial.selectedHeading+5)%360);
+     await capture('day');
     }else{
      for(let i=0;i<75;i++){
       const action=actions.get(i);

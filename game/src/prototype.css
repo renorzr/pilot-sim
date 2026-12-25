@@ -12,7 +12,23 @@ button svg { flex-shrink: 0; }
 .stage { width: min(100vw, calc(100dvh * 1.59778)); aspect-ratio: 1585 / 992; flex-shrink: 0; position: relative; overflow: hidden; background: #080f16; container-type: inline-size; isolation: isolate; }
 .scenery { position: absolute; inset: -2px -2px calc(39% - 2px) -2px; z-index: 0; }
 .scenery canvas { width: 100%; height: 100%; display: block; }
-.cockpit-frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; user-select: none; }
+.cockpit-trim, .cockpit-frame, .cockpit-sun { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; user-select:none }
+.cockpit-trim { z-index:1 }
+/* Initial paint before the first world frame. Inline lighting replaces this value. */
+.stage[data-time-of-day=night] .cockpit-trim { --frame-light:brightness(.54) hue-rotate(-165deg) sepia(.29) hue-rotate(165deg) }
+.cockpit-frame { filter:var(--frame-light,brightness(1)) }
+.cockpit-sun { mask-size:100% 100%; mask-repeat:no-repeat; opacity:var(--sun-strength,0); overflow:hidden }
+/* The registered alpha stays still. Slide a soft pool across the posts and
+   a narrower reflection across the glare shield, clear of the MCP/FCU. */
+.cockpit-sun::before, .cockpit-sun::after {
+ content:""; position:absolute; width:100%; left:0; top:0; height:50%;
+ transform:var(--sun-position,none);
+ background:radial-gradient(ellipse 25% 49% at center, #ffdfa58c, #ffdfa542 54%, transparent 100%);
+}
+.cockpit-sun::after {
+ top:44%; height:8%; transform:translate3d(var(--glare-x,0%),0,0);
+ background:radial-gradient(ellipse 29% 47% at center, #ffe6ba8a, #ffdfac45 53%, transparent);
+}
 .instrument { position: absolute; z-index: 2; display: block; border-radius: .6cqw; }
 .pfd { left: 7.6%; top: 58.8%; width: 32.42%; height: 31.86%; }
 .heading-display { left: 42.53%; top: 58.8%; width: 16.15%; height: 31.86%; }

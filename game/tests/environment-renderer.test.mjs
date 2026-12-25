@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
+import {cockpitLighting,applyCockpitLighting} from '../src/views/cockpit-lighting.js';
+import {placeAircraft} from '../src/views/aircraft-pose.js';
 import {kansaiApproachLights} from '../src/airports/kansai-approach-lights.js';
 import {AIRPORTS,airportRunwayId,runwayOptions,airportOf} from '../src/airports/registry.js';
 import {atmosphereRange,createEnvironmentRenderer,environmentInputs} from '../src/views/environment-renderer.js';
@@ -266,4 +268,82 @@ test('ordinary cloud sampling leaves decision height, visibility and dedicated s
   assert.equal(sampleClouds({airportId},s),null);
   assert(!f.camera.getObjectByName('dynamic-clouds'));f.env.dispose();
  }
+});
+
+const level={pitch:0,roll:0,yaw:0},clearDay={twilight:0,overcast:0,rain:0};
+const light=(s,sun,weather={},field=null,id='training')=>
+ cockpitLighting(s,sun,{...clearDay,...weather},field,airportOf(id).scenery);
+
+test('cockpit sun follows the aircraft basis through a turn, not the camera or shadow target',()=>{
+ const {env}=fixture('jfk'),{sun}=env;
+ const pose={...level,x:100,y:200,z:300,pitch:.16,yaw:1.3,roll:-.4};
+ const group=new THREE.Group();
+ placeAircraft(group,pose);
+ for(const side of [-1,1]){
+  const ray=new THREE.Vector3(side,1,-1).applyQuaternion(group.quaternion);
+  sun.position.copy(sun.target.position).add(ray);
+  const result=light(pose,sun);
+  assert(side*(result.x-50)>35&&result.direct>.95);
+  const shift=new THREE.Vector3(18000,11,-53000);
+  sun.target.position.add(shift);sun.position.add(shift);
+  assert(Math.abs(result.x-light(pose,sun).x)<1e-8);
+ }
+ let prev;
+ for(let i=0;i<=720;i++){
+  const next=light({...level,yaw:i*Math.PI/360},sun);
+  if(prev)assert(Math.abs(next.x-prev.x)<1.2&&Math.abs(next.direct-prev.direct)<.03);
+  prev=next;
+ }
+ env.dispose();
+});
+
+test('cockpit direct light vanishes in night, rain, cloud, ocean darkness and the TACA veil',()=>{
+ const {env}=fixture(),sun=env.sun;
+ const noon=light(level,sun);
+ assert(noon.direct>0);
+ for(const weather of [{twilight:1},{overcast:.8},{rain:.2}]){
+  const dim=light(level,sun,weather);
+  assert.equal(dim.direct,0);assert(dim.brightness<noon.brightness&&dim.cool>0);
+ }
+ assert.equal(light(level,sun,{},null,'af447').direct,0);
+ assert.equal(light({...level,taca110:{cloud:1}},sun).direct,0);
+ const deck={level:-1,coverage:.92,inside:0};
+ assert.equal(light(level,sun,{},deck).direct,0);
+ assert.equal(light(level,sun,{},{...deck,level:1.25}).direct,noon.direct);
+ assert.equal(light(level,sun,{},{...deck,coverage:.2,inside:.9}).direct,0);
+ env.dispose();
+});
+
+test('twilight and cloud fades are continuous and repeated paused frames do not touch styles',()=>{
+ const {env}=fixture(),sun=env.sun;
+ for(const sample of [
+  t=>light(level,sun,{twilight:t}),t=>light(level,sun,{overcast:t}),
+  t=>light(level,sun,{rain:t}),t=>light(level,sun,{},{inside:t,coverage:.25,level:t}),
+ ]){
+  let last=sample(0);
+  for(let i=1;i<=1000;i++){
+   const next=sample(i/1000);
+   for(const k of ['brightness','warm','cool','direct'])assert(Math.abs(next[k]-last[k])<.014);
+   assert(next.direct<=last.direct);
+   last=next;
+  }
+ }
+ const map=new Map();let writes=0;
+ const el={style:{getPropertyValue:k=>map.get(k),setProperty:(k,v)=>{writes++;map.set(k,v);}}};
+ applyCockpitLighting(el,light(level,sun));const first=writes;
+ applyCockpitLighting(el,light(level,sun));assert(first>0&&writes===first);
+ applyCockpitLighting(el,light(level,sun,{twilight:1}));assert.equal(+map.get('--sun-strength'),0);
+ env.dispose();
+});
+
+test('leaving cloud does not rotate the base paint as the cool tint reaches zero',()=>{
+ const {env}=fixture(),map=new Map();
+ const el={style:{getPropertyValue:k=>map.get(k),setProperty:(k,v)=>map.set(k,v)}};
+ for(const inside of [.85,.01,.0001,0]){
+  const field={inside,coverage:.3,level:0};
+  applyCockpitLighting(el,light(level,env.sun,{},field));
+  const rotations=map.get('--frame-light').matchAll(/hue-rotate\((-?\d+)deg\)/g);
+  assert.equal([...rotations].reduce((sum,m)=>sum+Number(m[1]),0),0);
+ }
+ env.dispose();
 });

@@ -56,7 +56,8 @@ import {EngineAudio} from './audio.js';
 import {Instruments,FCU,AircraftControls} from './aircraft/cockpits.jsx';
 import {flapIndication} from './aircraft/flaps.js';
 import {ProcedurePanel,Briefing,ConfigurationControls} from './CockpitPanels.jsx';
-import {cockpitFrameAsset} from './views/fcu-layout.js';
+import {CockpitFrame} from './views/CockpitFrame.jsx';
+import {applyCockpitLighting} from './views/cockpit-lighting.js';
 import {StickReadout} from './StickReadout.jsx';
 import {FastForwardButton} from './FastForwardButton.jsx';
 import {advanceAtRate} from './sim/time-acceleration.js';
@@ -129,7 +130,7 @@ export function App(){
   },[]);
   const[loadingProgress,setLoadingProgress]=useState({stage:'assets',percent:0});
   const[fastForwardReset,setFastForwardReset]=useState(0);
-  const[cabinScale,setCabinScale]=useState(()=>{try{const v=localStorageSafe()?.getItem('pilot-sim.cabin-motion');if(v!==null&&v!==undefined&&[0,.35,1].includes(Number(v)))return Number(v);}catch{}return window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:1;}),cabinScaleRef=useRef(cabinScale),cockpitRig=useRef(null),lastMotion=useRef(null);
+  const[cabinScale,setCabinScale]=useState(()=>{try{const v=localStorageSafe()?.getItem('pilot-sim.cabin-motion');if(v!==null&&v!==undefined&&[0,.35,1].includes(Number(v)))return Number(v);}catch{}return window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:1;}),cabinScaleRef=useRef(cabinScale),cockpitRig=useRef(null),cockpitTrim=useRef(null),lastMotion=useRef(null);
   const [cloudLimit,setCloudLimit]=useState(()=>{
     try{if(localStorageSafe()?.getItem('pilot-sim.cloud-quality')==='low')return 'low';}catch{}
     return 'medium';
@@ -406,6 +407,7 @@ export function App(){
         !visual&&!cinematic&&!opaqueFailure&&(r?replaying&&!r.paused&&!r.planning&&!r.loading&&!replayVisual?.committed:running.current);
       if(!measure&&!betweenFrames)cloudQuality.interrupt();
       if(!betweenFrames&&!r?.planning&&!r?.loading&&!replayVisual?.committed&&(!r||replaying&&worlds.current()?.id===renderState.airportId)&&!opaqueFailure)worlds.update(renderState,replayVisual?{}:motion,{cinematic,cinematicTime,history:historyFrame,cruise:visual&&!historyVisual?p:null,replay:replayVisual?{...replayVisual.shot,panel:replayUI.current.resultPanel,sampleState:time=>r.recording.sample(replayVisual.clip.segment,time)}:null,view:renderView,dt,render:!document.hidden,frameTime:measure?now:null});
+      if(cockpitTrim.current)applyCockpitLighting(cockpitTrim.current,worlds.current()?.view.cockpitLight?.());
       const insidePresentation=historyFrame?.view==='cockpit',cameraStats=worlds.current()?.view.viewStats?.(),audible=playbackAllowed&&(replayVisual?!r.paused&&!r.loading:historyVisual?running.current&&worlds.ready():visual?true:!p?.active&&running.current&&worlds.ready());
       const failureAudible=!waitingForPrelude;
       const rescueActive=!!historyVisual&&presentation.current.kind==='history-rescue';
@@ -542,7 +544,7 @@ export function App(){
       style={{opacity:fadeOpacity}}/>}
     {resultActive&&<div className="replay-utilities"><button className="icon-button" onClick={toggleSound} aria-label={muted?'开启声音':'静音'}>{muted?<SpeakerSlash/>:<SpeakerHigh/>}</button><button className="icon-button" onClick={fullscreen} aria-label="全屏"><ArrowsOut/></button></div>}{!resultActive&&displayViewMode==='exterior'&&!showLevels&&!help&&!intro&&!rescuing&&<div className="external-camera-input" {...orbitPointers} aria-label="机外镜头操作区"/>}
     <fieldset {...flightControls}>
-    {!resultActive&&displayViewMode==='cockpit'&&<div className="cockpit-rig" ref={cockpitRig}><img className="cockpit-frame" src={cockpitFrameAsset(state)} alt="" draggable="false"/><SichuanWindshield state={state}/><Instruments state={state} onAction={playing&&!showLevels&&!help&&!cutsceneActive&&!intro?act:null}/>    <FCU state={state} onAction={act} physical/>
+    {!resultActive&&displayViewMode==='cockpit'&&<div className="cockpit-rig" ref={cockpitRig}><CockpitFrame state={state} frameRef={cockpitTrim}/><SichuanWindshield state={state}/><Instruments state={state} onAction={playing&&!showLevels&&!help&&!cutsceneActive&&!intro?act:null}/>    <FCU state={state} onAction={act} physical/>
     <AircraftControls key={inputReset} state={state} onAction={act} brakePointer={pointer('brake')}/>
 </div>}
     {!resultActive&&viewMode!=='cockpit'&&!pushing&&!showLevels&&!help&&!intro&&!rescuing&&<ExternalView inputReset={inputReset} state={state} onAction={act} instrumentActive={playing&&!cutsceneActive} brakePointer={pointer('brake')} expanded={externalInstruments} stick={<StickReadout yoke={!!state.systems.power} ground={ground} pitch={state.stickPitch} roll={state.stickRoll} pointer={stickPointer}/>}/>}

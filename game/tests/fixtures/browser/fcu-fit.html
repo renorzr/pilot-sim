@@ -6,7 +6,8 @@ import {FCU,AircraftControls,Instruments} from '/src/aircraft/cockpits.jsx';
 import {StickReadout} from '/src/StickReadout.jsx';
 import {createFlight,advanceFlight} from '/src/flight.js';
 import {selectedAltitudeMSLFt} from '/src/sim/altitude.js';
-import {FCU_LAYOUT,cockpitFrameAsset} from '/src/views/fcu-layout.js';
+import {CockpitFrame} from '/src/views/CockpitFrame.jsx';
+import {FCU_LAYOUT} from '/src/views/fcu-layout.js';
 import {setLanguage,missingTranslations} from '/src/i18n/index.js';
 import '/src/styles.css';
 
@@ -26,10 +27,10 @@ function Fixture(){
   // Deterministic recording clock. All input still goes through the panel.
   tick:()=>act(next=>{for(let i=0;i<5;i++)advanceFlight(next,{},.02)}),
  };
- const stick=h(StickReadout,{pitch:s.stickPitch,roll:s.stickRoll,pointer:{}});
+ const stick=h(StickReadout,{yoke:!!s.systems.power,pitch:s.stickPitch,roll:s.stickRoll,pointer:{}});
  const cockpit=h('div',{className:'cockpit-rig'},
-  h('img',{className:'cockpit-frame',src:cockpitFrameAsset(s),alt:''}),
-  h(Instruments,{state:s}),h(FCU,{state:s,onAction:act,physical:true}),
+  h(CockpitFrame,{state:s}),
+  h(Instruments,{state:s,onAction:act}),h(FCU,{state:s,onAction:act,physical:true}),
   h(AircraftControls,{state:s,onAction:act,brakePointer:{}}));
  return h('main',{className:'sim-shell'},h('div',{
   className:outside?'stage view-exterior instruments-expanded':'stage','data-time-of-day':s.timeOfDay,

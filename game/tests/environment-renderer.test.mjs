@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {kansaiApproachLights} from '../src/airports/kansai-approach-lights.js';
 import {AIRPORTS,airportRunwayId,runwayOptions,airportOf} from '../src/airports/registry.js';
-import {createEnvironmentRenderer,environmentInputs} from '../src/views/environment-renderer.js';
+import {atmosphereRange,createEnvironmentRenderer,environmentInputs} from '../src/views/environment-renderer.js';
 
 function fixture(id='training'){
   const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(),renderer={shadowMap:{}};
@@ -159,6 +159,43 @@ test('lighting batches follow each runway frame and restore day materials',()=>{
 import {createCloudQuality,hiddenTerrainBelow,sampleClouds} from '../src/views/dynamic-clouds.js';
 import {createFlight,FT} from '../src/flight.js';
 import {updateVisualReferences} from '../src/sim/systems.js';
+
+test('airport overview clears both cloud passes without clearing weather or changing the next flight frame',()=>{
+ const airport=airportOf('daxing'),s=createFlight(null,{levelId:'pkx-pvg',operationsSeed:170,randomEvents:false});
+ const {scene,camera,env,runway,loaded}=fixture(airport.id);
+ const sky=new THREE.Texture();
+ loaded(sky);
+ const mesh=camera.getObjectByName('dynamic-clouds'),u=mesh.material.uniforms;
+ const eye={x:airport.viewCenter.x+Math.sin(.55)*2100,y:1250,z:airport.viewCenter.z+Math.cos(.55)*2100};
+ const live=sampleClouds(s,eye,airport),overview=sampleClouds(s,eye,airport,true);
+ assert.equal(live.inside,1);
+ assert(live.mid>0);
+ for(const k of ['base','top','level','altitude','coverage','u','v','shear'])assert.equal(overview[k],live[k],k);
+ for(const night of [false,true])for(const visibility of [42000,550]){
+  const {atmosphere,surface}=environmentInputs({visibility},0,night);
+  const range=atmosphereRange(live.altitude,atmosphere,300000);
+  const draw=field=>env.update(atmosphere,surface,runway,range,field,+night);
+  draw(live);
+  const density=scene.fog.density,light=scene.environmentIntensity;
+  assert(density>.009);
+  draw(overview);
+  assert.equal(scene.fog.density,range.density);
+  assert.equal(scene.environment,sky);
+  assert.equal(scene.environmentIntensity,light);
+  assert(mesh.visible&&u.mid.value<0);
+  assert.equal(u.inside.value,0);
+  assert.equal(u.blanket.value,0);
+  draw(sampleClouds(s,eye,airport));
+  assert.equal(scene.fog.density,density);
+  assert.equal(u.inside.value,1);
+  assert.equal(u.mid.value,live.mid);
+ }
+ const wet={...s,weather:{...s.weather,overcast:1},operationsSeed:42};
+ const high={...eye,y:8000};
+ assert(Number.isFinite(hiddenTerrainBelow(sampleClouds(wet,high,airport))));
+ assert.equal(hiddenTerrainBelow(sampleClouds(wet,high,airport,true)),-Infinity);
+ env.dispose();
+});
 
 test('seeded cloud floor, depth and drift stay continuous through both faces in either direction',()=>{
  const s=createFlight(null,{levelId:'takeoff',operationsSeed:44});

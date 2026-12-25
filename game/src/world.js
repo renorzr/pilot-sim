@@ -344,14 +344,13 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
   const historyEffects=scenery.historicalEffects?createHistoricalEffects(scene):null;
   const qf32Effects=scenery.qf32Effects&&!airport.baseAirportId?createQf32Effects(scene):null;
   const contactShadow=createContactShadow(scene);
-  let width = 0, height = 0, frameRevision = 0;
+  let width = 0, height = 0, frameRevision = 0, bufferRevision = 0;
   function resize() {
     const rect = host.getBoundingClientRect();
     if (rect.width !== width || rect.height !== height) {
       frameRevision++;
       width=rect.width; height=rect.height;
       dirty=true;
-      renderer.setSize(width,height,false);
       camera.aspect=width/height; camera.updateProjectionMatrix();
     }
   }
@@ -377,7 +376,11 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
       if(aircraft&&aircraftReady){lastAnimationTime=s.time;replayDetails?.beforeBase();aircraft.update(s,animationDt);visualOffset=placeAircraft(aircraft.group,s,aircraft.anchors,surfaceHeight);aircraft.group.visible=cinematic||view.mode!=='cockpit';
        if(aircraft.updateBrakes(s,dt,replay)&&aircraft.group.visible)dirty=true;
       }
+      const wasOverview=realAirport&&cameraRig.mode==='intro';
       const cameraChanged=cameraRig.update(s,view,dt,{motion,cinematic,cinematicTime,cruise,replay,history,airport,visualOffset});
+      const airportOverview=realAirport&&cinematic&&cameraRig.mode==='intro';
+      // The cockpit and the full-screen overview use different aspect ratios.
+      if(airportOverview!==wasOverview)resize();
       qf32Effects?.update(s,replay?.sampleState);historyEffects?.update(s,history,{sampleState:replay?.sampleState});
       if(aircraftReady)replayDetails?.update(replay?cameraRig.replayShot?.part??'aircraft':null,s,animationDt);
       const night=!!scenery.fixedNight&&s.timeOfDay==='night';
@@ -401,7 +404,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
       if(!dirty&&key===lastView&&!cameraChanged){if(cityActive)cloudQuality.interrupt();return;}
       dirty=false;lastView=key;
       operations?.update(s,cityCamera,night);
-      cloudField=sampleClouds(s,camera.position,airport);
+      cloudField=sampleClouds(s,camera.position,airport,airportOverview);
       if(cityActive){
         if(cloudField&&readyReported&&frameTime!==null&&width&&height)cloudQuality.frame(frameTime);
         else cloudQuality.interrupt();
@@ -429,6 +432,12 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
       }
       earthFrame(offset);
       environment.alignSun(offset);
+      // ResizeObserver can run after the final overview draw. Changing the
+      // buffer clears it, so always pair that change with the next paint.
+      if(bufferRevision!==frameRevision){
+        renderer.setSize(width,height,false);
+        bufferRevision=frameRevision;
+      }
       renderer.render(scene,camera);
       renderCount++;
     },

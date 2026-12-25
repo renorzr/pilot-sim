@@ -31,7 +31,7 @@ export function skyNight(s){
  return lerp(+(plan.arrival==='night'),night,step(distance,75000,280000));
 }
 
-export function sampleClouds(s,eye,airport=airportOf(s)){
+export function sampleClouds(s,eye,airport=airportOf(s),airportOverview=false){
  if(airport.event||airport.offField||airport.oceanic)return null;
  const geo=cloudCoordinates(s,eye,airport),w=s.weather,wind=w.wind;
  const seed=Math.imul(s.operationsSeed??0,2654435761)>>>0;
@@ -52,10 +52,14 @@ export function sampleClouds(s,eye,airport=airportOf(s)){
  const thickness=(2900+920*wave-460*front+200*storm)/FT;
  const top=base+thickness,altitude=eye.y+airport.elevationM;
  const level=(altitude-base)/thickness;
- const inside=step(level,-.12,.38)*(1-step(level,.62,1.12));
+ // Keep the airport overview looking out from below the deck. Both scene
+ // fog and the sky shader consume inside, and terrain culling uses blanket.
+ // Leave the actual heights, weather visibility and wind drift intact.
+ const inside=airportOverview?0:step(level,-.12,.38)*(1-step(level,.62,1.12));
  const coverage=.5+.26*front+.14*wave+.5*storm;
- const blanket=step(coverage,.69,.87)*step(altitude-top,100,900);
- return {base,top,altitude,level,inside,coverage,blanket,eastScale,
+ const blanket=airportOverview?0:step(coverage,.69,.87)*step(altitude-top,100,900);
+ const mid=altitude-(base+top)/2;
+ return {base,top,altitude,level,inside,coverage,blanket,eastScale,mid:airportOverview?Math.min(mid,-120):mid,
   u:fract(x),v:fract(y),shear:fract(s.time/4800),heading:airport.runway.heading*RAD};
 }
 
@@ -235,7 +239,7 @@ export function createCloudSky(camera,haze){
    if(!f)return;
    uniforms.origin.value.set(f.u,f.v);
    uniforms.axis.value.set(Math.cos(f.heading),Math.sin(f.heading));
-   uniforms.mid.value=f.altitude-(f.base+f.top)/2;
+   uniforms.mid.value=f.mid;
    uniforms.detail.value=detail;
    uniforms.dip.value=(range?.horizon??0)/EARTH_RADIUS;
    for(const key of ['eastScale','shear','inside','coverage','blanket'])uniforms[key].value=f[key];

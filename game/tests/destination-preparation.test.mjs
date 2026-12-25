@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {AIRPORTS,airportRunwayId,runwayOptions,runwayOf} from '../src/airports/registry.js';
+import {PerspectiveCamera} from 'three';
+import {AIRPORTS,airportOf,airportRunwayId,runwayOptions,runwayOf} from '../src/airports/registry.js';
+import {FlightCameraRig} from '../src/views/camera-rig.js';
+import {createViewState} from '../src/views/view-state.js';
+import {sampleClouds} from '../src/views/dynamic-clouds.js';
 import {AIRLINE_ROUTES} from '../src/missions/catalog.js';
 import {createFlight} from '../src/flight.js';
 import {createDestinationPreview} from '../src/views/destination-preparation.js';
@@ -8,11 +12,16 @@ import {createAirportWorldManager} from '../src/views/airport-world-manager.js';
 
 const route=AIRLINE_ROUTES.find(r=>r.origin==='shuangliu'&&r.destination==='jfk');
 
-test('destination previews use the exact selected frame at all sixty runway ends',()=>{
+test('destination previews warm a clear overview in the selected frame at every runway end',()=>{
  let count=0;
  for(const airport of AIRPORTS)for(const runway of runwayOptions(airport.id)){
-  const id=airportRunwayId(airport.id,runway.id),preview=createDestinationPreview(id);
+  const id=airportRunwayId(airport.id,runway.id),preview=createDestinationPreview(id,{operationsSeed:170});
   assert.equal(preview.airportId,id);assert.equal(preview.runwayId,runway.id);
+  const frame=airportOf(id),camera=new PerspectiveCamera(),rig=new FlightCameraRig(camera);
+  rig.update(preview,createViewState('cockpit'),0,{cinematic:true,cinematicTime:0,airport:frame});
+  assert.equal(rig.mode,'intro',id);
+  const field=sampleClouds(preview,camera.position,frame,true);
+  assert(field.mid<0&&field.inside===0&&field.blanket===0,id);
   assert.equal(preview.levelId,airport.id+'-landing');count++;
  }
  assert.equal(count,66);

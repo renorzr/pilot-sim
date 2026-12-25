@@ -163,8 +163,8 @@ export async function runChecks({mode='full',base,domain,pagesBase=process.env.P
     // deployment reuse only the proven identities, never the test outcome.
     const proof=!site&&defaultCache===workspaceCache(project)
      ?await assetReceipt(context,{restore:false}):null;
-    details.preparation=await materialize({cache:site?.cache??defaultCache,offline:!allowDownload||offline,context:context.assets});details.preparationSeconds=(performance.now()-prepareStart)/1000;
-    prepare({cache:site?.assetReason,hashBytes:context.assets.metrics.bytes+details.preparation.transportBytes,fetched:details.preparation.fetched,seeded:details.preparation.seeded});
+    details.preparation=await materialize({cache:site?.cache??defaultCache,previousSite:site?.previousSite,offline:!allowDownload||offline,context:context.assets});details.preparationSeconds=(performance.now()-prepareStart)/1000;
+    prepare({cache:site?.assetReason,hashBytes:context.assets.metrics.bytes+details.preparation.transportBytes,fetched:details.preparation.fetched,seeded:details.preparation.seeded,previousHits:details.preparation.previousHits,previousBytes:details.preparation.previousBytes});
     const verify=timer('assets-verify'),verifyStart=performance.now(),bytes=context.assets.metrics.bytes;
     await verifyLocal({context:context.assets});await site?.prepared();await proof?.save();
     details.verificationSeconds=(performance.now()-verifyStart)/1000;

@@ -233,10 +233,17 @@ async function checkLocalPacks(inventory) {
   console.log('Checked', count, 'content-pinned local pack files under', localPackBase);
 }
 
-if (!argument || !['collect', 'publish'].includes(phase))
-  throw Error('Usage: local-static-deploy.mjs collect <build-dir> | publish <serve-dir>');
+if (phase !== 'verify' && (!argument || !['collect', 'publish'].includes(phase)))
+  throw Error('Usage: local-static-deploy.mjs collect <build-dir> | publish <serve-dir> | verify');
 
-if (phase === 'collect') {
+if (phase === 'verify') {
+  // The backend checks the public entry and full marker after this smoke test.
+  const response = await fetch(new URL('/aircraft-review.html', process.env.WORKBENCH_DEPLOY_URL), {
+    headers: {'cache-control': 'no-cache'}, signal: AbortSignal.timeout(20000), redirect: 'error',
+  });
+  if (!response.ok || !Buffer.from(await response.arrayBuffer()).equals(await readFile(join(site, 'aircraft-review.html'))))
+    throw Error('Public aircraft review differs from the frozen build');
+} else if (phase === 'collect') {
   const source = resolve(process.env.WORKBENCH_SOURCE_DIR, argument);
   await rm(inventoryPath, { force: true });
   const paths = await listFiles(source, true);
@@ -328,6 +335,6 @@ if (phase === 'collect') {
 
 const [readEnd, writeEnd] = counters();
 console.log('PILOT_STAGE ' + JSON.stringify({
-  stage: phase, seconds: (performance.now() - started) / 1000,
+  stage: phase, deploymentId: process.env.WORKBENCH_DEPLOYMENT_ID, processMaxRssKiB: process.resourceUsage().maxRSS, seconds: (performance.now() - started) / 1000,
   readBytes: readEnd - readStart, writeBytes: writeEnd - writeStart, ...metrics,
 }));

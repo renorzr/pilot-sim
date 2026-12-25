@@ -17,14 +17,21 @@ import {timer} from './deploy-metrics.mjs';
 const namespace='_flight-assets';
 const stable={contentOnly:true,allEntries:true,portable:true};
 
-// Only audited read-only scripts may skip execution. Both groups run after
+// Only audited default read-only invocations may reuse results. They run after
 // generators and before the final independent asset and site checks.
 const cities=new Set(['xiaoshan','changi','jfk','kansai','daxing','shuangliu'].map(id=>'ops/check-'+id+'-city-data.mjs'));
 const roads=new Set(['ops/check-woodlands.mjs','ops/check-road-traffic.mjs','ops/check-regional-traffic.mjs']);
+// These scripts read data via dynamic URLs. Cover the full source and data
+// trees, including Three and the Hong Kong ground mesh tessellator.
+const fixed=new Set(['audit-runway-geometry','check-nyc-region','check-runway-radio',
+ 'check-hongkong-data','check-radio-phrases'].map(name=>'ops/'+name+'.mjs'));
 const digest=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 function environment(root){
  const transient=['PILOT_QA_RUN_DIR','SHLVL','CODEX_TOOL_CALL_ID','CODEX_THREAD_ID','CODEX_SESSION_ID'];
- const localPaths=['PWD','OLDPWD','INIT_CWD','PATH','PILOT_ASSET_CACHE','npm_config_local_prefix','npm_package_json'];
+ // npm --prefix exports these paths even without a project npmrc. Their
+ // checkout prefix varies for every batch. Preserve all non-local values.
+ const localPaths=['npm_config_prefix','npm_config_global_prefix','npm_config_globalconfig',
+  'npm_config_global_ignore_file','PWD','OLDPWD','INIT_CWD','PATH','PILOT_ASSET_CACHE','npm_config_local_prefix','npm_package_json'];
  return Object.fromEntries(Object.entries(process.env)
   .filter(([key])=>!key.startsWith('WORKBENCH_')&&!transient.includes(key))
   .map(([key,value])=>[key,localPaths.includes(key)?value.replaceAll(root,'<checkout>'):value]).sort());
@@ -50,6 +57,7 @@ export class LocalSite {
  constructor(context,env=process.env){
   this.env=env;
   this.checks={};
+  this.dataKeys=new Map();
   this.context=context;
   this.root=context.root;
   this.cache=workspaceCache(this.root);
@@ -89,16 +97,24 @@ export class LocalSite {
  async check(task,run){
   const {script}=task;
   if(task.outputs.length&&generatorInputs[script])return this.generators.execute(task,run);
-  if(task.outputs.length||(!cities.has(script)&&!roads.has(script)))return run();
+  if(task.outputs.length||(!cities.has(script)&&!roads.has(script)&&!fixed.has(script)))return run();
   const finish=timer(script);
-  this.dataKey??=await this.context.fingerprint(task.dataInputs??['ops','public/assets','game/package.json'],environment(this.root),stable);
+  // Don't let the first task silently define the inputs of every later check.
+  const data=fixed.has(script)?['ops','public/assets','game/src','game/package.json','game/package-lock.json','game/node_modules/three','game/node_modules/libtess']:
+   task.dataInputs??['ops','public/assets','game/package.json'];
+  const group=JSON.stringify(data);
+  if(!this.dataKeys.has(group))this.dataKeys.set(group,await this.context.fingerprint(data,environment(this.root),stable));
+  const dataKey=this.dataKeys.get(group);
   let sourceKey=null;
-  if(roads.has(script)){
+  if(roads.has(script)||fixed.has(script)){
    // The airport registry transitively imports Three. Refuse reuse for
    // unresolved imports instead of assuming the dependency graph is complete.
    this.dependencies??=sourceDependencies(this.root,new Set(['three']));
+   // Dynamic file reads in the five fixed checks are covered by the full
+   // data trees above. Still reject unknown imports and external aliases.
+   this.fixedDependencies??=sourceDependencies(this.root,new Set(['three','libtess']),{modulesOnly:true});
    let paths;
-   try{paths=await this.dependencies(script);}
+   try{paths=await (fixed.has(script)?this.fixedDependencies:this.dependencies)(script);}
    catch{
     const result=await run();
     finish({cache:'unresolved dependencies'});
@@ -106,13 +122,15 @@ export class LocalSite {
    }
    // Dynamic data URLs under public/ refer to the assets covered above.
    const inputs=[...paths].filter(path=>!path.startsWith('public/'));
-   sourceKey=await this.context.fingerprint([...inputs,'game/node_modules/three'],{},stable);
+   sourceKey=await this.context.fingerprint(fixed.has(script)?inputs:[...inputs,'game/node_modules/three'],{},stable);
   }
-  const key=digest([task,this.dataKey,sourceKey,await this.context.fingerprint([script],{},stable)]);
+  const scriptKey=await this.context.fingerprint([script],{},stable);
+  const key=digest([task,dataKey,sourceKey,scriptKey]);
   const reused=this.previous?.checks?.[script]===key;
   const result=reused?{}:await run();
   this.checks[script]=key;
-  finish({cache:reused?'hit':'miss'});
+  const reason=!this.previous?'no prior receipt':!this.previous.checks?.[script]?'no prior check':'inputs changed';
+  finish({cache:reused?'hit':'miss',reason:reused?undefined:reason,dataKey,sourceKey,scriptKey});
   return {...result,reused};
  }
  async prepared(){

@@ -7,7 +7,6 @@
   "timeoutSeconds": 1800,
   "build": "node ops/qa/run.mjs run -- node ops/local-build.mjs",
   "deploy": { "type": "static" },
-  "verify": false,
-  "rollback": false,
+  "verify": "node \"$WORKBENCH_DEPLOY_SCRIPTS_DIR/local-static-deploy.mjs\" verify",
   "artifactExecution": true
 }

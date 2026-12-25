@@ -1,7 +1,7 @@
 // Versioned public payloads; credentials belong to ossutil, never this catalogue.
 import {mapSources} from '../game/scripts/map-sources.mjs';
 import {fetchOSS,transientStatus} from './lib/oss-fetch.mjs';
-import {createReadStream,lstatSync,readlinkSync} from 'node:fs';
+import {createReadStream,lstatSync,readlinkSync,realpathSync,renameSync,symlinkSync,mkdirSync,unlinkSync,constants} from 'node:fs';
 import {mkdir,readFile,writeFile,readdir,stat,lstat,readlink,realpath,rm,rename,unlink,symlink,copyFile,open} from 'node:fs/promises';
 import {createHash,randomUUID} from 'node:crypto';
 import {resolve,dirname,basename,relative,sep,posix} from 'node:path';
@@ -157,11 +157,14 @@ async function managedCacheLink(path,cache,context,directory){
  if((dirname(target)!==resolve(cache,'objects')&&!legacy)||!/^[a-f0-9]{64}$/.test(name))return false;
  try{await context.verify(target,{bytes:Number((await stat(target)).size),sha256:name});return true;}catch(e){if(e.code==='ENOENT')return true;throw e;}
 }
-export async function materialize({directory=project,cache=cacheFor(directory),lock,group,offline=false,context=new AssetValidationContext()}={}){
+export async function materialize({directory=project,cache=cacheFor(directory),lock,group,offline=false,previousSite,context=new AssetValidationContext()}={}){
  lock=lock?validateLock(lock):await readLock(directory);const items=selected(lock,group);if(!items.length)throw Error('No matching asset group');let fetched=0,reused=0,transportBytes=0;
  const workspace=resolve(cache)===workspaceCache(directory);
  if(workspace)await ensureWorkspaceCache(directory);
- let seeded=0;
+ let seeded=0,previousHits=0,previousBytes=0;
+ // Previous releases are read-only seeds. Derive paths solely from this
+ // checkout's validated lock, never from an external receipt or inventory.
+ const previous=workspace&&previousSite&&resolve(previousSite,'_flight-assets');
  // Deduplicate by content identity before concurrent cache writes.
  const unique=[...new Map(items.map(x=>[x.file.sha256,x])).values()];
  await concurrent(unique,async({pack,file})=>{
@@ -169,6 +172,23 @@ export async function materialize({directory=project,cache=cacheFor(directory),l
  const info=lstatSync(cached,{throwIfNoEntry:false});
  if(info&&!info.isFile())throw Error('Invalid asset cache entry: '+cached);
  if(info&&await valid(cached)){reused++;return;}
+ if(previous){
+  const source=safePath(previous,objectKey(pack,file));
+  const temp=cached+'.partial-'+randomUUID();
+  let created=false;
+  try{
+   const stat=lstatSync(source,{throwIfNoEntry:false});
+   if(stat?.isFile()&&stat.size===file.bytes&&realpathSync.native(source)===source){
+    await copyFile(source,temp,constants.COPYFILE_EXCL|constants.COPYFILE_FICLONE);
+    created=true;
+    if(await valid(temp)){
+     renameSync(temp,cached);created=false;
+     previousHits++;previousBytes+=file.bytes;reused++;return;
+    }
+   }
+  }catch(e){if(!['ENOENT','ENOTDIR','EACCES','ELOOP','EIO','EPERM'].includes(e.code))throw e;}
+  finally{if(created)unlinkSync(temp);}
+ }
  // Read the normal checkout cache as a seed only. Verify our own copy
  // before publication; never share writable files or follow foreign links.
  if(workspace&&userCache!==resolve(cache)){
@@ -202,13 +222,17 @@ export async function materialize({directory=project,cache=cacheFor(directory),l
  await downloadVerified(url,cached,file,pack.prefix+file.path);
  fetched++;transportBytes+=file.bytes;}
  });
+ const parents=new Set();
  for(const {pack,file} of items){
   const local=safePath(resolve(directory,'public'),pack.prefix+file.path),cached=safePath(cache,'objects/'+file.sha256),old=lstatSync(local,{throwIfNoEntry:false});
   if(old?.isSymbolicLink()&&resolve(dirname(local),readlinkSync(local))===cached)continue;
   if(old&&!await managedCacheLink(local,cache,context,directory)){try{await context.verify(local,file);}catch(e){throw Error('Refusing to replace edited asset: '+local,{cause:e});}}
-  await mkdir(dirname(local),{recursive:true});const temp=local+'.link-'+randomUUID();await symlink(cached,temp);await rename(temp,local);
+  const parent=dirname(local);
+  if(!parents.has(parent)){mkdirSync(parent,{recursive:true});parents.add(parent);}
+  if(!old){symlinkSync(cached,local);continue;}
+  const temp=local+'.link-'+randomUUID();await symlink(cached,temp);await rename(temp,local);
  }
- return{files:items.length,fetched,reused,seeded,cache,transportHashes:fetched,transportBytes};
+ return{files:items.length,fetched,reused,seeded,previousHits,previousBytes,cache,transportHashes:fetched,transportBytes};
 }
 
 export async function pullAssets({directory=project,group,offline=false,cache=cacheFor(directory)}={}){

@@ -469,6 +469,20 @@ test('local deployment reuses only matching successful checks and intact frozen 
  const frozen=join(prior,'site/index.html');
  await mkdir(join(prior,'site/_flight-assets'),{recursive:true});
  await copyFile(join(first,'game/dist/client/index.html'),frozen);
+ const prefixes=['npm_config_prefix','npm_config_global_prefix','npm_config_globalconfig','npm_config_global_ignore_file'];
+ const saved=prefixes.map(key=>process.env[key]);
+ try{
+  for(const root of [first,second]){
+   for(const key of prefixes)process.env[key]=join(root,'game',key);
+   const calls=await build(root);
+   if(root===second)assert.deepEqual(calls,['unknown']);
+  }
+  process.env.npm_config_prefix='/different/toolchain';
+  assert.deepEqual(await build(second),[city,road,'unknown','vite']);
+ }finally{
+  prefixes.forEach((key,i)=>{if(saved[i]===undefined)delete process.env[key];else process.env[key]=saved[i];});
+ }
+ await build(first);
  assert.deepEqual(await build(second),['unknown']);
  const client=join(second,'game/dist/client/index.html');
  await writeFile(client,'corrupt');
@@ -659,4 +673,81 @@ test('split client synchronizes untracked media while compiler inputs and missin
  await put('game/aircraft-review.html','changed');await build();
  await rm(join(root,'game/dist/client/assets/main.js'));await build();
  assert.equal(builds,7);
+}));
+
+test('previous frozen packs seed independent objects, reject bad digests and ignore links',()=>fixture(async dir=>{
+ const {objectKey}=await import('../../ops/asset-store.mjs');
+ const file=record('tile','prior tile'),lock=makeLock([file]),cache=join(dir,'.cache/local-deploy');
+ const previousSite=join(dir,'old'),source=join(previousSite,'_flight-assets',objectKey(lock.packs[0],file));
+ const target=join(cache,'objects',file.sha256);
+ const pull=()=>materialize({directory:dir,lock,cache,offline:true,previousSite});
+ await mkdir(join(source,'..'),{recursive:true});
+ await writeFile(source,'wrong tile');
+ await assert.rejects(pull(),/Asset operation failed/);
+ assert.deepEqual(await readdir(join(cache,'objects')),[]);
+ await rename(source,source+'.real');
+ await writeFile(source+'.real','prior tile');
+ await symlink(source+'.real',source);
+ await assert.rejects(pull(),/Asset operation failed/);
+ await rename(source+'.real',source);
+ const result=await pull();
+ assert.equal(result.previousHits,1);
+ assert.equal(result.previousBytes,file.bytes);
+ assert.notEqual((await stat(target)).ino,(await stat(source)).ino);
+ await rm(previousSite,{recursive:true});
+ assert.equal((await verifyLocal({directory:dir,lock})).files,1);
+}));
+
+test('fixed checks invalidate after data or code changes even when an earlier check uses narrower inputs',()=>fixture(async root=>{
+ const {LocalSite}=await import('../../ops/lib/local-site.mjs');
+ const {CheckContext}=await import('../../ops/lib/check-context.mjs');
+ await writeLock(root,makeLock([record('data','city')]));
+ for(const name of ['check-runway-radio','audit-runway-geometry'])await writeFile(join(root,'ops',name+'.mjs'),'export const v=1;');
+ const run=async previous=>{
+  const site=new LocalSite(new CheckContext(root),{});
+  site.previous=previous;
+  const calls=[];
+  for(const task of [{script:'ops/check-jfk-city-data.mjs',dataInputs:['game/package.json']},
+   {script:'ops/check-runway-radio.mjs'},{script:'ops/audit-runway-geometry.mjs'}]){
+   await site.check({...task,outputs:[]},async()=>calls.push(task.script));
+  }
+  return {checks:site.checks,calls};
+ };
+ const cold=await run();
+ assert.equal(cold.calls.length,3);
+ assert.deepEqual((await run(cold)).calls,[]);
+ await writeFile(join(root,'game/src/registry.js'),'changed');
+ const changed=await run(cold);
+ assert.equal(changed.calls.length,2);
+ await writeFile(join(root,'public/assets/model.glb'),'new model');
+ const media=await run(changed);
+ assert.equal(media.calls.length,2);
+ await mkdir(join(root,'game/node_modules/libtess'),{recursive:true});
+ await writeFile(join(root,'game/node_modules/libtess/index.js'),'new tessellator');
+ assert.equal((await run(media)).calls.length,2);
+ await writeFile(join(root,'ops/check-runway-radio.mjs'),"import 'unknown-module';");
+ const unresolved=await run(media);
+ assert.deepEqual((await run(unresolved)).calls,['ops/check-runway-radio.mjs']);
+}));
+
+test('frozen verification requires the actual review page and works without the source worktree',()=>fixture(async dir=>{
+ const {execFile}=await import('node:child_process');
+ const {promisify}=await import('node:util');
+ const {copyFile}=await import('node:fs/promises');
+ const script=join(dir,'verify.mjs');
+ await copyFile(new URL('../../.workbench/local-static-deploy.mjs',import.meta.url),script);
+ await mkdir(join(dir,'site'));
+ await writeFile(join(dir,'site/aircraft-review.html'),'expected');
+ let response='expected';
+ await withDownloadServer((request,res)=>{
+  assert.equal(request.url,'/aircraft-review.html');
+  res.end(response);
+ },async url=>{
+  const verify=()=>promisify(execFile)(process.execPath,[script,'verify'],{
+   cwd:dir,env:{WORKBENCH_ARTIFACT_DIR:dir,WORKBENCH_DEPLOYMENT_MANIFEST:join(dir,'manifest.json'),WORKBENCH_DEPLOY_URL:url}
+  });
+  await verify();
+  response='stale';
+  await assert.rejects(verify(),/differs from the frozen build/);
+ });
 }));

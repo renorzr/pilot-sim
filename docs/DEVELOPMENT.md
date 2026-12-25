@@ -217,7 +217,11 @@ downloads during site checks. Ordinary local checks remain offline. Each
 checkout keeps its own `.cache/local-deploy/` with immutable objects and
 checksummed, atomically replaced receipts. Losing it costs a cache miss.
 The standard worktree pull, test runner and local builder share the object
-directory. A verified copy can be seeded from the host user cache when readable.
+directory. Workbench can seed missing objects from the previous project
+artifact. Only regular files at paths derived from the current pack lock
+are eligible. Each seed is independently copied, checked for length and
+SHA-256 and renamed into the checkout. Missing or corrupt seeds fall back
+to the host cache and normal locked sources. No checkout links to a release.
 A container needs no host home mount. Each checkout writes its own files.
 Keep the objects while working links point into them. A fresh checkout, a
 different checkout path or removal of ignored outputs can reduce reuse.
@@ -255,7 +259,14 @@ different checkout path or removal of ignored outputs can reduce reuse.
   Six city and three vegetation/traffic checks use the pack lock, generated
   Hong Kong data, checks, runtime and environment. Traffic and woodland
   checks also fingerprint transitive modules and Three. Unresolved imports
-  force execution. The remaining prerequisite checks always run.
+  force execution. The default read-only geometry audit, NYC region, Hong Kong
+  data, runway radio and phrase checks additionally fingerprint all of ops,
+  game/src, public assets (including locked pack identities), game manifests,
+  installed Three and libtess, and resolve transitive imports. Each distinct
+  set of data inputs gets its own key. The local npm prefix, global config
+  and ignore paths are normalized across checkouts. Other environment values
+  remain part of the key. Unexpected imports and missing receipts cause a run.
+  The remaining prerequisite checks always run.
 * The temporary client tree links every versioned pack file. All locked
   paths are checked after preparation, before compilation and at exit.
   Sites worker tests and loopback checks always run, covering HTML, JS
@@ -273,7 +284,16 @@ different checkout path or removal of ignored outputs can reduce reuse.
   A retained artifact can be reissued with its own frozen recipe, inventory,
   site and a new marker while the checkout is unavailable.
 
-`PILOT_STAGE` lines report elapsed seconds and Linux logical read/write bytes
+The managed publisher checks the switched aircraft review page against the
+frozen HTML, then verifies the public entry and deployment marker. Omitting
+the rollback override enables the registered host's pointer recovery on
+failure. Keep the previous artifact available during verification.
+
+`PILOT_STAGE` lines include deployment or QA identifiers when available.
+`previousHits` counts distinct frozen objects copied into a new checkout.
+`previousBytes` measures their logical size. RSS is the reporting process's
+high-water mark in KiB. Available bytes refer to the artifact filesystem.
+The lines report elapsed seconds and Linux logical read/write bytes
 (`/proc/self/io`, including waited-for children, null if unavailable), with
 cache decisions, hashed payload bytes and cloned/copied bytes where applicable.
 `PILOT_HASHES` summarizes source and asset validation. Parent totals include

@@ -44,6 +44,32 @@ Vehicles are culled at their current positions. A 10 m hysteresis band filters c
 
 For targeted checks run `node ops/build-airport-operations.mjs --check` and `NODE_ENV=test node --test --test-concurrency=1 game/tests/{ground-dispatch,pushback,airport-operations,airport-presentation,views,ground}.test.mjs` in Bash. The tests include mesh/vehicle extrusion intersections, full berth separation, independent response duty, camera framing and the preparation-to-taxi clock.
 
+## Arrival stand handoff
+
+Runway exit selection assigns the arrival tractor and a bay alongside the
+aircraft-specific stop. The bay and path use the same runway frame as
+the arrival route. At Hongqiao stand 410 the pavement and Shanghai scene
+also include an estimated 26 m wide service strip beyond the lead. It
+provides space to manoeuvre in front of a nose that has passed the mark.
+
+The last 100 m use the stop heading to distinguish distance to the line
+from distance past it on final. The normal handoff requires alignment,
+braking room and at most 12 kt. Once stationary, a plane up to 16 m past
+the line may be pushed back if the approach, coupling, return and exit
+all fit. A blocked grant holds the brake and offers a retry after 20 s.
+The parked escort remains an obstacle. The tractor stays in view after
+release until the flight ends.
+
+Use `game/tests/arrival-tow.test.mjs` for the geometry matrix. For the
+browser check, run `node ops/check-stand-arrival.mjs prepare sha` or
+`prepare lax` from the root, then `node ops/check-arrival-escort.mjs bundle`.
+Serve `qa/escort/site` locally with the required aircraft and city assets.
+With the project's CDP browser, run
+`node ops/check-stand-arrival.mjs normal,deviation,overrun sha` or
+`node ops/check-stand-arrival.mjs normal lax`. The optional last argument
+overrides the local scene URL. The driver saves screenshots and simulation
+samples in `qa/escort`.
+
 ## Initial inventory verification
 
 The compiler reproduced 761 eligible stands and 17 reserved player positions. The browser review used the actual game world and surveyed city resources on a loopback static server. One apron view and one low taxi perspective per airport were centred on the occupied stand nearest the departure gate. Geometry checks cover the full inventory, including pairs never selected together in these views. The camera checks are representative views, not an exhaustive visual review of every combination.

@@ -1,3 +1,4 @@
+import {standProgress,standInstruction} from './stand-guidance.js';
 import {gearMotion} from '../traffic/tractors.js';
 import {pushPose} from '../traffic/routes.js';
 import {aircraftContacts} from '../aircraft/contact-anchors.js';
@@ -200,7 +201,7 @@ export function groundTarget(s){
  return{x:a.x+(b.x-a.x)*u,z:a.z+(b.z-a.z)*u,name:b.name,distance:distance(s,b),crossTrack:p.distance,index};
 }
 export function remainingTaxiDistance(s){
- if(s.ground?.tow)return s.ground.tow.left;
+ if(s.ground?.arrival){const p=standProgress(s);return p.passed?-p.distance:p.distance;}
  const TAXI_POINTS=s.ground?.arrival?s.ground.points:taxiPoints(s),g=s.ground,index=Math.min(g.routeIndex,TAXI_POINTS.length-1);let remaining=distance(s,TAXI_POINTS[index]);
  for(let i=index;i<TAXI_POINTS.length-1;i++)remaining+=Math.hypot(TAXI_POINTS[i+1].x-TAXI_POINTS[i].x,TAXI_POINTS[i+1].z-TAXI_POINTS[i].z);
  return remaining;
@@ -241,13 +242,17 @@ export function afterGroundPhysics(s,previous,dt,{checkpoint}){
 export function groundInstruction(s,taskVisible=false){
  const g=s.ground;if(!g||s.airborne||g.takeoffCleared)return null;const departure=departureOf(s),rw=runwayOf(s).id;
  if(taxiSpeedHigh(s)&&(!g.arrival||g.speedReminderSeconds>0))return '滑行速度偏高 · S 收小推力，空格刹车';
+ if(g.arrival){
+  const hint=['parking','parked'].includes(g.stage)?null:standInstruction(s);
+  if(hint)return hint;
+  if(g.stage==='runway-exit')return taskVisible?'低速脱离跑道，注意让行':`低速脱离跑道 · 出口 ${g.exit} · 按地面导航滑行`;
+  if(g.stage==='taxi-in')return taskVisible?'沿导航接近机位 · 12 kt 以下自动接管':`滑行至 ${g.stand} 机位 · 可跳过剩余滑行`;
+  return '机位停稳 · 机组自动关车';
+ }
  if(taskVisible){
   if(g.stage==='holding'||g.stage==='takeoff-clearance')return '保持刹车，等待塔台指令';
   if(g.stage==='lineup'&&!pastLineup(s)&&distance(s,departure.lineup)>=30)return '低速转弯，手动对正跑道';
-  if(g.stage==='runway-exit')return '低速脱离跑道，注意让行';
-  if(g.stage==='taxi-in')return '沿导航接近机位 · 12 kt 以下自动接管';
  }
- if(g.arrival){if(g.stage.startsWith('tow-'))return '自动牵引入位 · 无需操纵';if(g.stage==='runway-exit')return `低速脱离跑道 · 出口 ${g.exit} · 按地面导航滑行`;if(g.stage==='taxi-in')return `滑行至 ${g.stand} 机位 · 可跳过剩余滑行`;return '机位停稳 · 机组自动关车';}
  if(g.stage==='gate')return `${departure.stand.ref} 机位 · 自动离位准备，收听地面通话`;
  if(g.stage==='leaving')return '自动推出 · 牵引车脱离后接管滑行';
  if(g.stage==='skip')return `略过长距离滑行 · 转至 ${rw} 外等待点`;

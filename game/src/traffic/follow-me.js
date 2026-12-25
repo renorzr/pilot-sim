@@ -48,7 +48,7 @@ export function clearIneligibleGuides(s){
 
 // Keep the whole van, including intermediate headings, outside the painted
 // shoulders and end extensions of *all* strips in the selected runway frame.
-function protectedArea(strips,p){
+export function protectedArea(strips,p){
  return strips.some(r=>{
   const x=p.x-r.a.x,z=p.z-r.a.z,d=x*r.dx+z*r.dz;
   return d>=-44&&d<=r.length+44&&Math.abs(x*r.dz-z*r.dx)<=r.width/2+13;

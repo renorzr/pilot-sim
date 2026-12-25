@@ -254,7 +254,7 @@ export function trackSegment(track,d){
   const m=(hi+lo)>>1;
   if(line[m].d<d)lo=m;else hi=m;
  }
- const a=line[lo],b=line[hi],t=Math.max(0,Math.min(1,(d-a.d)/(b.d-a.d)));
+ const a=line[lo],b=line[hi],t=Math.max(0,Math.min(1,(d-a.d)/(b.d-a.d||1)));
  return {a,b,t};
 }
 export function taxiPose(track,d,inbound=false){

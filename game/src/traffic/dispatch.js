@@ -3,7 +3,7 @@ import networks from '../airports/data/operations-network.json' with {type:'json
 import {airportOf,airportBaseId} from '../airports/registry.js';
 import {operationsPlan,serviceAt,vehicleLengths} from '../airports/airport-operations.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
-import {towTrack,TOW_APPROACH,TOW_EXIT} from './arrival-tow.js';
+import {towTrack,approachTrack,TOW_APPROACH,TOW_EXIT} from './arrival-tow.js';
 import {clearIneligibleGuides,guideOnDuty,stepGuide} from './follow-me.js';
 import {servicePhase,serviceFleet,playerTug,playerService,responseFleet} from './service.js';
 import {coupledBody,aircraftPose,roadPose,offset,taxiPose,towVehicle,ease} from './routes.js';
@@ -36,23 +36,25 @@ export function playerRoutes(s){
   return [[...d.taxiPoints.slice(g.routeIndex-1),...d.entryPoints]];
  }
  if(g?.arrival&&['parking','parked'].includes(g.stage))return [];
- if(g?.tow){
+ if(g?.tow?.start){
   const {line}=towTrack(g.tow),spec=tractors[g.tow.tractor],reach=spec.length;
   const sweep=line.filter((_,i)=>i%40===0);
   sweep.push(line.at(-1));
   const hitches=sweep.map(p=>coupledBody(offset(p,0,g.tow.nose),p.tugYaw,p.barYaw,spec));
-  return [sweep,[offset(hitches[0],0,reach+TOW_EXIT),...hitches.map(h=>offset(h,0,reach)),
+  const approach=g.tow.bay?[g.tow.bay,...approachTrack(g.tow).line.slice().reverse()]:[];
+  return [sweep,approach,[offset(hitches[0],0,reach+TOW_EXIT),...hitches.map(h=>offset(h,0,reach)),
    offset(hitches.at(-1),0,reach+TOW_APPROACH)]];
  }
- if(g?.turnStarted||g?.runwayVacated)return [[...g.points.slice(g.routeIndex-1),g.stop]];
+ const bay=g?.tow?.bay?[[g.tow.bay,offset(g.tow.bay,0,tractors[g.tow.tractor].length)]]:[];
+ if(g?.turnStarted||g?.runwayVacated)return [[...g.points.slice(g.routeIndex-1),g.stop],...bay];
  const pack=ARRIVAL_TAXI[s.airportId];
  if(!pack)return [];
  const {stand,exits}=aircraftArrival(pack,s);
- return exits.map(e=>[...e.points,stand]);
+ return [...exits.map(e=>[...e.points,stand]),...bay];
 }
 function reservation(s,context){
  const g=s.ground;
- const key=[g?.stage,g?.exit,g?.turnStarted,g?.routeIndex,g?.entryIndex,g?.takeoffCleared,g?.stand].join('/');
+ const key=[g?.stage,g?.exit,g?.turnStarted,g?.routeIndex,g?.entryIndex,!!g?.tow?.start,g?.takeoffCleared,g?.stand].join('/');
  if(context.key!==key||context.points!==g?.points){
   context.key=key;
   context.points=g?.points;
@@ -193,6 +195,41 @@ function occupied(s,context,p,night){
   const {plane,road,jobs,tug,queued,vacant}=standTraffic(stand,s,night);
   if(near(queued,30)||!vacant&&near(plane??stand,stand.span>36?38:27)||
      vehicle(road)||vehicle(tug)||jobs.some(vehicle))return true;
+ }
+ return false;
+}
+
+// Grant the entire manoeuvre before moving the tug out of its bay. Include
+// the escort after withdrawal and vehicles already inside a reserved block.
+export function towOccupied(s){
+ const job=s.ground.tow,spec=tractors[job.tractor],night=s.timeOfDay==='night';
+ const vehicles=[...(s.traffic?.parkedGuides??[])],planes=[];
+ if(s.traffic?.guide)return true;
+ if(s.traffic?.blocks){
+  const context=contextFor(s,airportBaseId(s),night);
+  vehicles.push(...responseFleet(context.plan,s.traffic.ticks*tick,night));
+  for(const stand of context.stands){
+   if(!stand.outbound&&!touches(job.stop,stand,stand,220))continue;
+   const {road,tug,jobs,plane,queued}=standTraffic(stand,s,night);
+   vehicles.push(road,tug,...jobs);
+   if(plane)planes.push(plane);
+   if(queued)planes.push(queued);
+  }
+ }
+ const near=vehicles.filter(v=>v&&touches(job.stop,v,v,120+v.length));
+ const blocked=(p,r)=>near.some(v=>vehicleHits(p,v,r))||planes.some(q=>touches(p,q,q,r+25));
+ const tug=p=>{
+  for(let d=-spec.bar;d<=spec.length+1;d++)if(blocked(offset(p,0,d),spec.width/2+.8))return true;
+  return false;
+ };
+ for(let d=0;d<=job.backup;d++)if(tug(offset(job.bay,0,d)))return true;
+ if(approachTrack(job).line.some(tug))return true;
+ const hull=aircraftDefinition(s).geometry.silhouette;
+ const {line}=towTrack(job);
+ for(let i=0;i<line.length;i+=8){
+  const p=line[i],body=coupledBody(offset(p,0,job.nose),p.tugYaw,p.barYaw,spec);
+  if(tug(body)||hull.some(([x,,z])=>blocked(offset(p,x,z),3)))return true;
+  if(!i)for(let d=1;d<=TOW_EXIT+1;d++)if(tug(offset(body,0,d)))return true;
  }
  return false;
 }

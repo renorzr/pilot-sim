@@ -1,5 +1,6 @@
 import {stepRiver,evacuation,URAL,initUral,updateUralDamage,afterUral,height,settleUral,failDeparture,checkDeparturePavement} from './history/ural178/runtime.js';
-import {guideContact} from './traffic/guide-contact.js';
+import {tractors} from './traffic/tractors.js';
+import {guideContact,tugContact} from './traffic/guide-contact.js';
 import {clearIneligibleGuides,guideEligible} from './traffic/follow-me.js';
 import {advanceTraffic} from './traffic/dispatch.js';
 import {emergencyLanding} from './missions/airline-emergency.js';
@@ -500,6 +501,12 @@ function advanceFlightStep(s,input,dt,options,dispatch){
     dispatch();
     const current=s.traffic;
     if(current&&current===traffic&&current.airport===s.airportId){
+      const tow=s.ground.arrival&&s.ground.tow;
+      if(tow?.bay&&tugContact(previous,s,tow.bay,tow.bay,tractors[tow.tractor])){
+        s.throttle=0;s.autoPilot=false;
+        fail(s,'撞上等候的牵引车','偏离机位引导线，请重试本阶段。');
+        return;
+      }
       const hit=car&&guideContact(previous,s,from,car)||
         current.parkedGuides?.some(v=>guideContact(previous,s,v,v));
       if(hit){

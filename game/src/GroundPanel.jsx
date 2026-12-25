@@ -1,8 +1,9 @@
+import {standProgress,standInstruction} from './missions/stand-guidance.js';
 import {guiding} from './traffic/follow-me.js';
 import {taxiRange} from './missions/taxi-speed.js';
 import {playerPush} from './traffic/service.js';
 import {ArrowCounterClockwise} from '@phosphor-icons/react';
-import {PHASES,skipPushback} from './flight.js';
+import {PHASES,getInstruction,skipPushback} from './flight.js';
 import {runwayHeading} from './airports/registry.js';
 import {departureOf,taxiPoints,entryPoints,groundTarget,remainingTaxiDistance,skipTaxi} from './missions/ground.js';
 import {canSkipTaxiIn,skipTaxiIn,canSkipTow,skipTow} from './missions/taxi-in.js';
@@ -57,18 +58,21 @@ export function GroundPanel({state:s,onAction,onRetry}){
 
 function ArrivalGroundPanel({state:s,onAction,onRetry}){
  const towing=canSkipTow(s);
- const g=s.ground,ps=g.points,remaining=remainingTaxiDistance(s),parking=['parking','parked'].includes(g.stage),standHeading=Math.round((runwayHeading(s)+g.stop.yaw*180/Math.PI+360)%360);
+ const g=s.ground,ps=g.points,progress=standProgress(s),parking=['parking','parked'].includes(g.stage),standHeading=Math.round((runwayHeading(s)+g.stop.yaw*180/Math.PI+360)%360);
+ // The standalone arrival review has no action handlers or instruction bar.
+ const hint=parking?null:standInstruction(s,progress);
  const xs=ps.map(p=>p.x),zs=ps.map(p=>p.z),minX=Math.min(...xs)-60,minZ=Math.min(...zs)-60,w=Math.max(150,Math.max(...xs)-minX+60),h=Math.max(150,Math.max(...zs)-minZ+60);
  const map=p=>({x:20+(p.x-minX)/w*260,y:15+(p.z-minZ)/h*180}),plane=map(s),stand=map(g.stop),next=groundTarget(s),target=map(next);
  return <aside tabIndex={0} key={g.stage} className="procedure-panel task-panel ground-panel arrival-ground-panel" aria-label="到港滑行导航">
   <div className="procedure-heading"><span>{`出口 ${g.exit} · 机位 ${g.stand}`}</span><b>{PHASES[g.stage]}</b></div>
-  {!parking&&!towing&&<>
-   <div className={`ground-permission ${g.runwayVacated?'cleared':''}`}>ATC · {g.runwayVacated?'跑道已脱离 · 已获滑行许可':'按指定出口脱离跑道'}</div>
+  {!parking&&<>
+   {!towing&&<div className={`ground-permission ${g.runwayVacated?'cleared':''}`}>ATC · {g.runwayVacated?'跑道已脱离 · 已获滑行许可':'按指定出口脱离跑道'}</div>}
    <div className="ground-data">
-    {next.index<ps.length-1&&<span>{next.name} · {Math.round(next.distance)} m</span>}
-    <span>剩余 {Math.round(remaining)} m</span>
+    {!towing&&next.index<ps.length-1&&<span>{next.name} · {Math.round(next.distance)} m</span>}
+    <span>{progress.passed?'已滑过':'剩余'} {Math.round(progress.distance)} m</span>
    </div>
-   {g.runwayVacated&&<p className="ground-hint"><TaxiHint state={s}/></p>}
+   {hint&&(!onAction||hint!==getInstruction(s,true))&&<p className="ground-hint">{hint}</p>}
+   {!hint&&g.runwayVacated&&<p className="ground-hint"><TaxiHint state={s}/></p>}
   </>}
   {!!s.taxiAssessment?.penalty&&<p className="ground-hint" role="status">{`滑行超速累计扣 ${s.taxiAssessment.penalty} 分`}</p>}
   {!parking&&!towing&&<svg className="ground-map" viewBox="0 0 300 212" role="img" aria-label="到港滑行路线与停机位">
@@ -84,8 +88,8 @@ function ArrivalGroundPanel({state:s,onAction,onRetry}){
   {!parking&&!towing&&<>
    <button data-menu-focus className="checklist-button skip-arrival-taxi" disabled={!canSkipTaxiIn(s)} onClick={()=>onAction(skipTaxiIn)}>跳过剩余滑行 · 停靠机位</button>
    <TaxiDetails heading={standHeading}/>
-   <button data-menu-focus className="stage-retry" onClick={onRetry}><ArrowCounterClockwise/>重试本阶段</button>
   </>}
+  {!parking&&(!towing||g.towIssue)&&<button data-menu-focus className="stage-retry" onClick={onRetry}><ArrowCounterClockwise/>重试本阶段</button>}
  </aside>;
 }
 

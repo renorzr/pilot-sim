@@ -2,7 +2,7 @@ import {runwayStripes,runwayEdgeLights,runwayEndLights} from './runway-furniture
 import {clipToFrame,blendFineEdge,terrainMaterial} from '../terrain/region-world.js';
 import {regionTerrain} from '../terrain/region-terrain.js';
 import {apronTransfer} from './ground-profiles.js';
-import {arrivalApron} from './arrival-apron.js';
+import {arrivalApron,tugApron} from './arrival-apron.js';
 import {airportLights} from './city-night-lighting.js';
 import {apronPaint} from './airport-apron.js';
 import * as airportModels from './airport-models.js';
@@ -116,6 +116,8 @@ export function buildRealAirportWorld({scene,asphalt,grass,mat,airport=DAXING,de
  const transfer=apronTransfer(airport,departurePlan?.stand,departurePlan?.handoff);
  const pavementPaths=transfer?[transfer]:[],paintPaths=[],lanes=[],aprons=[];
  const centreline=points=>paintPaths.push({points,width:TAXI_PAINT.width});
+ const tug=tugApron(airport);
+ if(tug)pavementPaths.push(tug);
  const inbound=arrivalApron(airport);
  if(inbound){
   pavementPaths.push(inbound);

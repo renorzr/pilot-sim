@@ -1,5 +1,5 @@
 import {apronTransfer} from './ground-profiles.js';
-import {arrivalApron} from './arrival-apron.js';
+import {arrivalApron,tugApron} from './arrival-apron.js';
 import {createPolygonMask} from './polygon-mask.js';
 import {runwayStrips} from '../terrain/runway-surface.js';
 
@@ -27,6 +27,8 @@ export function pavement(airport,handoff,stand={ref:airport.groundProfile?.defau
  }
  const transfer=apronTransfer(airport,stand,handoff);
  if(transfer)strip(...transfer.points,transfer.width/2);
+ const tug=tugApron(airport);
+ if(tug)strip(...tug.points,tug.width/2);
  const inbound=arrivalApron(airport);
  if(inbound)for(let i=1;i<inbound.points.length;i++)strip(inbound.points[i-1],inbound.points[i],inbound.width/2);
  const apron=createPolygonMask(aprons);

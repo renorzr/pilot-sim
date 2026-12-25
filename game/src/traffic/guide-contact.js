@@ -29,9 +29,9 @@ function airframe(d,variant=d.visual.defaultVariant){
 }
 
 // Work in aircraft coordinates so the convex sweep contains both motions.
-function vehicle(plane,car,airport){
+function vehicle(plane,car,airport,bounds){
  const t=bodyTransform(plane),base=terrainHeight(car.x,car.z,airport)+.07;
- return boxes.map(([w,bottom,top,front,rear])=>{
+ return bounds.map(([w,bottom,top,front,rear])=>{
   const corners=[];
   for(const side of [-w,w])for(const end of [front,rear]){
    const p=offset(car,side,end),x=p.x-t.x,z=p.z-t.z;
@@ -82,15 +82,25 @@ function intersects(a,b){
 }
 
 export function guideContact(previous,s,from,to){
+ return vehicleContact(previous,s,from,to,boxes);
+}
+
+export function tugContact(previous,s,from,to,spec){
+ const bounds=[[spec.width/2,0,spec.height,0,spec.length]];
+ if(spec.bar)bounds.push([.2,.65,1,-spec.bar,0]);
+ return vehicleContact(previous,s,from,to,bounds);
+}
+
+function vehicleContact(previous,s,from,to,bounds){
  const d=aircraftDefinition(s);
  const travel=Math.hypot(s.x-previous.x,s.z-previous.z)+Math.hypot(to.x-from.x,to.z-from.z);
- if(Math.hypot(s.x-to.x,s.z-to.z)>d.geometry.cityEnvelope.margin+7+travel)return false;
+ if(Math.hypot(s.x-to.x,s.z-to.z)>d.geometry.cityEnvelope.margin+10+travel)return false;
  const turn=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
  const steps=Math.max(1,Math.ceil((turn(from.yaw,to.yaw)+turn(previous.yaw,s.yaw))/.025));
- let start=vehicle(previous,from,s.airportId);
+ let start=vehicle(previous,from,s.airportId,bounds);
  for(let i=1;i<=steps;i++){
-  const end=vehicle(interpolatePose(previous,s,i/steps),interpolatePose(from,to,i/steps),s.airportId);
-  for(let j=0;j<boxes.length;j++){
+  const end=vehicle(interpolatePose(previous,s,i/steps),interpolatePose(from,to,i/steps),s.airportId,bounds);
+  for(let j=0;j<bounds.length;j++){
    const sweep=start[j].concat(end[j]);
    if(airframe(d,s.aircraft?.variant).some(shape=>intersects(shape,sweep)))return true;
   }

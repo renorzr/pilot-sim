@@ -237,7 +237,16 @@ try{
    return sum+(prev?.time>=cut.time&&prev.loading&&prev.opacity>=.999?f.gap:0);
   },0);
  }
- if(failure){await b.click('.replay-panel-toggle');await b.click('.level-result .primary-button');await b.waitFor('!window.__flightSim.snapshot().result&&!window.__flightSim.replay()',10000);assert.equal((await b.evaluate('window.__flightSim.recording()')).attempts,2);assert((await b.evaluate('window.__flightSim.recording()')).frames>=report.recording.frames);await tap('KeyP','p');}
+ if(failure){
+  await b.click('.replay-panel-toggle');await click('.level-result .primary-button');
+  await b.waitFor('!window.__flightSim.snapshot().result&&!window.__flightSim.replay()',10000);
+  assert.equal((await b.evaluate('window.__flightSim.recording()')).attempts,2);
+  assert((await b.evaluate('window.__flightSim.recording()')).frames>=report.recording.frames);
+  await tap('KeyP','p');
+  await b.waitFor('!!document.querySelector(".pause-menu")&&!window.__flightSim.snapshot().playing');
+  await b.click('.pause-menu .menu-primary');
+  await b.waitFor('window.__flightSim.snapshot().playing&&!!document.querySelector(".retry-button:enabled")');
+ }
  await b.restartMission();await b.waitFor('!window.__flightSim.snapshot().result&&!window.__flightSim.replay()',10000);assert.equal((await b.evaluate('window.__flightSim.recording()')).attempts,1);assert((await b.evaluate('window.__flightSim.recording()')).frames<50);
  report.errors=b.events.filter(e=>(e.method==='Runtime.exceptionThrown'||e.method==='Runtime.consoleAPICalled'&&e.params.type==='error'||e.method==='Log.entryAdded'&&e.params.entry.level==='error')&&(e.params.timestamp??e.params.entry?.timestamp??started)>=started);assert.deepEqual(report.errors,[]);report.passed=true;console.log('Actual mission replay UI passed',JSON.stringify({frames:report.recording.frames,bytes:report.recording.bytes,clips:report.replay.count}));
  }

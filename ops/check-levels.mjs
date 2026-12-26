@@ -53,16 +53,16 @@ async function flightReturn(){
  assert.equal((await snap()).mission.practice,false);
  console.log('Practice, flight return and switch confirmation OK',before);
  await takeoff();
- await b.waitFor('!!document.querySelector(".back-to-levels")',120000);
+ await b.waitFor('!!document.querySelector(".level-result .next-level")',120000);
  samples.takeoff=await snap();assert(samples.takeoff.result.levelCleared);
- await click('.back-to-levels');await b.waitFor('!!document.querySelector(".catalog")');
+ await click('.replay-menu');await b.waitFor('!!document.querySelector(".catalog")');
  assert.deepEqual(await position(),before);
  await b.waitFor('!!document.querySelector("[data-level-id=takeoff] .tile-stars")');
  await b.screenshot(evidence+'/flight-return.png');
  await click('.category-list button:first-child');
  assert(await b.evaluate('!!document.querySelector("[data-level-id=short-landing] .tile-recommended")'));
  await click('.category-list button:nth-child(5)');
- await click('.menu-home');await click('[data-stage-id=records]');await click('.flight-log button');
+ await click('.menu-home');await click('[data-stage-id=records]');await click('.log-completed button');
  assert.equal((await position())[1],'takeoff');
  console.log('Scored takeoff, result return and explicit logbook navigation OK');
 }

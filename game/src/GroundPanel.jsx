@@ -12,11 +12,22 @@ function TaxiHint({state}){
  return <>{'建议滑行'} {taxiRange} · {guiding(state)?'保持车距，转弯减速':'沿标线滑行，转弯减速'}</>;
 }
 
-function TaxiDetails({heading}){
+export function GroundPermission({state:s}){
+ const g=s.ground;
+ if(g.arrival){
+  if(canSkipTow(s)||['parking','parked'].includes(g.stage))return null;
+  return <div className={`ground-permission ${g.runwayVacated?'cleared':''}`}>ATC · {g.runwayVacated?'跑道已脱离 · 已获滑行许可':'按指定出口脱离跑道'}</div>;
+ }
+ return <div className={`ground-permission ${g.entryCleared?'cleared':''}`}>ATC · {g.entryCleared?'已获进入许可 · 尚无起飞许可':g.stage==='holding'?'尚无进入许可':'跑道外等待 · 尚无进入许可'}</div>;
+}
+
+function TaxiDetails({heading,children,onRetry}){
  return <details className="task-details">
-  <summary>滑行操作</summary>
+  <summary>滑行图与操作</summary>
+  {children}
   {heading!=null&&<p className="ground-keys">机位目标航向 {heading}°T</p>}
   <p className="ground-keys">W / S 推力 · ← / → 前轮转向<br/>空格刹车 · 松键转向回中</p>
+  {onRetry&&<button data-menu-focus className="stage-retry" onClick={onRetry}><ArrowCounterClockwise/>重试本阶段</button>}
  </details>;
 }
 
@@ -31,7 +42,7 @@ export function GroundPanel({state:s,onAction,onRetry}){
  const gate=['gate','leaving','skip'].includes(g.stage);
  return <aside tabIndex={0} key={g.stage} className="procedure-panel task-panel ground-panel" aria-label="地面滑行导航">
   <div className="procedure-heading"><span>{DEPARTURE.routeReferences.join(' → ')}</span><b>{PHASES[g.stage]}</b></div>
-  <div className={`ground-permission ${g.entryCleared?'cleared':''}`}>ATC · {g.entryCleared?'已获进入许可 · 尚无起飞许可':g.stage==='holding'?'尚无进入许可':'跑道外等待 · 尚无进入许可'}</div>
+  <GroundPermission state={s}/>
   <div className="ground-data">
    {target.index<points.length-1&&<span>{target.name} · {Math.round(target.distance)} m</span>}
    <span>{entry?'对正目标':'等待点'} {Math.round(distance)} m</span>
@@ -39,7 +50,8 @@ export function GroundPanel({state:s,onAction,onRetry}){
   {g.stage==='taxi'&&<p className="ground-hint"><TaxiHint state={s}/></p>}
   {!!s.taxiAssessment?.penalty&&<p className="ground-hint" role="status">{`滑行超速累计扣 ${s.taxiAssessment.penalty} 分`}</p>}
   {g.stage==='taxi'&&<button data-menu-focus className="checklist-button skip-taxi" onClick={()=>onAction(skipTaxi)}>跳至跑道外等待点</button>}
-  {!gate&&<svg className="ground-map" viewBox="0 0 300 212" role="img" aria-label="滑行路线、等待点和飞机位置">
+  {!gate&&<TaxiDetails onRetry={onRetry}>
+   <svg className="ground-map" viewBox="0 0 300 212" role="img" aria-label="滑行路线、等待点和飞机位置">
    <rect width="300" height="212" rx="6" fill="#10232d"/>
    <path d={`M ${map({x:0,z:bounds.z}).x} 5 V 207`} stroke="#52616a" strokeWidth={entry?40:13}/>
    <polyline points={path(points)} fill="none" stroke="#edc56a" strokeWidth="3" strokeLinejoin="round"/>
@@ -50,9 +62,9 @@ export function GroundPanel({state:s,onAction,onRetry}){
    <text x={map({x:0,z:0}).x+10} y="26" fill="#c5d6db" fontSize="12">{DEPARTURE.runwayId}</text>
    {!entry&&<><text x="30" y="175" fill="#c5d6db" fontSize="11">{DEPARTURE.routeReferences[1]}</text><text x="133" y="104" fill="#c5d6db" fontSize="11">{DEPARTURE.routeReferences[2]}</text></>}
    <g transform={`translate(${p.x} ${p.y}) rotate(${s.yaw*180/Math.PI})`}><path d="M 0 -9 L 6 7 L 0 4 L -6 7 Z" fill="#b7eeff" stroke="#10232d" strokeWidth="1"/></g>
-  </svg>}
-  {!gate&&<TaxiDetails/>}
-  <button data-menu-focus className="stage-retry" onClick={onRetry}><ArrowCounterClockwise/>重试本阶段</button>
+   </svg>
+  </TaxiDetails>}
+  {gate&&<button data-menu-focus className="stage-retry" onClick={onRetry}><ArrowCounterClockwise/>重试本阶段</button>}
  </aside>;
 }
 
@@ -66,7 +78,7 @@ function ArrivalGroundPanel({state:s,onAction,onRetry}){
  return <aside tabIndex={0} key={g.stage} className="procedure-panel task-panel ground-panel arrival-ground-panel" aria-label="到港滑行导航">
   <div className="procedure-heading"><span>{`出口 ${g.exit} · 机位 ${g.stand}`}</span><b>{PHASES[g.stage]}</b></div>
   {!parking&&<>
-   {!towing&&<div className={`ground-permission ${g.runwayVacated?'cleared':''}`}>ATC · {g.runwayVacated?'跑道已脱离 · 已获滑行许可':'按指定出口脱离跑道'}</div>}
+   <GroundPermission state={s}/>
    <div className="ground-data">
     {!towing&&next.index<ps.length-1&&<span>{next.name} · {Math.round(next.distance)} m</span>}
     <span>{progress.passed?'已滑过':'剩余'} {Math.round(progress.distance)} m</span>
@@ -75,7 +87,8 @@ function ArrivalGroundPanel({state:s,onAction,onRetry}){
    {!hint&&g.runwayVacated&&<p className="ground-hint"><TaxiHint state={s}/></p>}
   </>}
   {!!s.taxiAssessment?.penalty&&<p className="ground-hint" role="status">{`滑行超速累计扣 ${s.taxiAssessment.penalty} 分`}</p>}
-  {!parking&&!towing&&<svg className="ground-map" viewBox="0 0 300 212" role="img" aria-label="到港滑行路线与停机位">
+  {!parking&&!towing&&<TaxiDetails heading={standHeading} onRetry={onRetry}>
+   <svg className="ground-map" viewBox="0 0 300 212" role="img" aria-label="到港滑行路线与停机位">
    <rect width="300" height="212" rx="6" fill="#10232d"/>
    <polyline points={ps.map(p=>{const v=map(p);return`${v.x},${v.y}`;}).join(' ')} fill="none" stroke="#edc56a" strokeWidth="3" strokeLinejoin="round"/>
    <circle cx={target.x} cy={target.y} r="4" fill="#87dcaa"/>
@@ -83,13 +96,13 @@ function ArrivalGroundPanel({state:s,onAction,onRetry}){
    <g transform={`translate(${stand.x} ${stand.y}) rotate(${g.stop.yaw*180/Math.PI})`}><path d="M 0 13 V -13 M -4 -8 L 0 -13 L 4 -8" fill="none" stroke="#87dcaa" strokeWidth="2"/></g>
    <text x={stand.x+8} y={stand.y} fill="#dce9ed" fontSize="11">{g.stand}</text>
    <g transform={`translate(${plane.x} ${plane.y}) rotate(${s.yaw*180/Math.PI})`}><path d="M 0 -9 L 6 7 L 0 4 L -6 7 Z" fill="#b7eeff"/></g>
-  </svg>}
+   </svg>
+  </TaxiDetails>}
   {towing&&<button data-menu-focus className="checklist-button skip-tow" onClick={()=>onAction(skipTow)}>跳过牵引入位</button>}
   {!parking&&!towing&&<>
    <button data-menu-focus className="checklist-button skip-arrival-taxi" disabled={!canSkipTaxiIn(s)} onClick={()=>onAction(skipTaxiIn)}>跳过剩余滑行 · 停靠机位</button>
-   <TaxiDetails heading={standHeading}/>
   </>}
-  {!parking&&(!towing||g.towIssue)&&<button data-menu-focus className="stage-retry" onClick={onRetry}><ArrowCounterClockwise/>重试本阶段</button>}
+  {!parking&&towing&&g.towIssue&&<button data-menu-focus className="stage-retry" onClick={onRetry}><ArrowCounterClockwise/>重试本阶段</button>}
  </aside>;
 }
 

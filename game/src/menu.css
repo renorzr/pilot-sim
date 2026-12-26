@@ -30,7 +30,7 @@ body:has(.cloud-menu){overflow:hidden}
 .menu-primary:enabled:hover,.briefing-card .primary-button:hover,.result-active .level-result .primary-button:hover,.menu-dialog .primary-button:hover{
  color:white;background:#004dcf;
 }
-:is(.cloud-menu,.menu-dialog,.briefing-card,.result-active .level-result) :is(button,input,a,select,[role=button],[tabindex="0"]):focus-visible {
+:is(.cloud-menu,.menu-dialog,.toolbar,.briefing-card,.result-active .level-result) :is(button,input,a,select,[role=button],[tabindex="0"]):focus-visible {
  outline:3px solid #003faf;outline-offset:2px;box-shadow:0 0 0 2px white;
 }
 .menu-header {display:flex;flex:none;align-items:center;justify-content:space-between;min-height:10.3dvh;padding:5px 0}
@@ -155,7 +155,7 @@ html[lang=en] .home-links button{font-size:clamp(15px,1.34vw,30px)}
 }
 
 /* Light glass surfaces share controls with the route planner. */
-dialog.menu-dialog,.stage .flight-card.briefing-card{
+.menu-dialog,.stage .flight-card.briefing-card{
  padding:clamp(16px,2vw,32px);border:1px solid #fff;border-radius:16px;
  box-shadow:0 14px 60px #15366535;background:#f8fbfff0;backdrop-filter:blur(18px);
  font-size:clamp(14px,1.1vw,18px);line-height:1.55;overflow:auto;
@@ -261,4 +261,26 @@ dialog.menu-dialog.help-panel{width:min(760px,93vw);max-height:91dvh}
  .planner .airline-map-canvas>.lighting-choice{top:160px;bottom:auto;left:8px}
  .planner .stacked-map .map-source-caption{top:205px}
  .planner .route-aircraft-control:not(.route-livery-control){grid-column:1/-1}
+}
+
+/* A non-modal dialog keeps the scene outside the card available for camera gestures. */
+.stage .pause-menu {
+ position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;
+ display:grid;gap:.7em;width:min(clamp(300px,23cqw,340px),48cqw);max-height:88%;
+ padding:clamp(12px,1.5cqw,24px);font-size:clamp(12px,1.1cqw,18px);text-align:center;
+}
+.external-camera-input:active ~ .pause-menu { opacity:.08 }
+.pause-menu h2 { margin:0;display:flex;align-items:center;justify-content:center;gap:.45em;font-size:1.35em }
+.pause-menu h2 svg { color:var(--blue) }
+.pause-menu>div { display:flex;gap:.5em }
+.pause-menu>div button { flex:1;background:#e7effc;color:var(--ink);gap:.34em }
+.pause-menu kbd { font:500 .85em system-ui;opacity:.86 }
+.stage[data-time-of-day=night] .pause-menu {
+ --ink:#e6f1ff;--blue:#246bf2;background:#0b203df5;border-color:#6480a4;
+}
+.stage[data-time-of-day=night] .pause-menu>div button { background:#203e66 }
+@container (max-width:750px) {
+ .stage .pause-menu { gap:.45em }
+ .pause-menu .menu-button { min-height:34px }
+ .pause-menu>div svg { display:none }
 }

@@ -17,10 +17,10 @@ const landedSpec={scenario:'pkx-hgh-first-arrival-v1',aircraft:'a320',runway:'mi
 const routeFlight=id=>createFlight(null,{randomEvents:false,levelId:id,pilotVoice:'e',towerVoice:'g',destinationTowerVoice:'g'});
 const landedFlight=()=>landedFixtures.get(landedSpec,()=>until(routeFlight('pkx-hgh'),s=>s.ground?.arrival));
 import {updateTaxiSpeed} from '../src/missions/taxi-speed.js';
-// The Xiaoshan fixture needs the gear drag before the first speed gate.
-// Use identical inputs when a previous journey supplies the cached landing.
+// Give the A320 time to decelerate before the 1000 ft gate on every arrival.
+// Use the same gear schedule as the cached Xiaoshan landing.
 function journeyPilot(s){
- if(s.levelId==='pkx-hgh'&&s.mode==='landing'&&s.airborne&&s.airline.phase==='approach'&&s.z<16000&&!s.gear)toggleGear(s);
+ if(s.mode==='landing'&&s.airborne&&s.airline.phase==='approach'&&s.z<16000&&!s.gear)toggleGear(s);
  return pilotInput(s);
 }
 function until(s,condition,input=journeyPilot,max=2400){let captured=landedFixtures.states.has(landedFixtures.key(landedSpec));for(let i=0;i<max*50&&!s.result&&!condition(s);i++){if(!captured&&s.levelId==='pkx-hgh'&&s.ground?.arrival){landedFixtures.remember(landedSpec,s);captured=true;}advanceFlight(s,input(s),.02);}assert(condition(s),JSON.stringify({result:s.result,phase:s.airline.phase,ground:s.ground,x:s.x,z:s.z}));return s;}
@@ -51,7 +51,7 @@ for(const airport of AIRPORTS)test(`${airport.id}: physical landing, runway exit
  const origin=airport.id==='daxing'?'xiaoshan':'daxing',id=AIRLINE_ROUTES.find(l=>l.origin===origin&&l.destination===airport.id).id;
  const s=routeFlight(id),stages=new Set();let landing=null;
  until(s,s=>!!s.result,s=>{stages.add(s.ground?.stage);if(s.ground?.arrival){landing??=structuredClone(s.airline.landingEvidence);return groundPilot(s,{skip:false})||{};}return journeyPilot(s);},3200);
- assert(s.result.levelCleared,JSON.stringify(s.result));for(const stage of ['runway-exit','taxi-in','tow-stop','tow-dock','tow-in','tow-release','parking'])assert(stages.has(stage),stage);
+ assert(s.result.levelCleared,JSON.stringify({title:s.result.title,gates:s.gates.map(g=>[g.height,g.issues])}));for(const stage of ['runway-exit','taxi-in','tow-stop','tow-dock','tow-in','tow-release','parking'])assert(stages.has(stage),stage);
  assert(!s.ground.skipped);assert(s.ground.runwayVacated);const stop=ARRIVAL_TAXI[airport.id].stand;
  assert(Math.hypot(s.x-stop.x,s.z-stop.z)<.01);assert(Math.abs(wrap(s.yaw-stop.yaw))<.001);assert.equal(s.airData.groundSpeed,0);
  assert.deepEqual(s.airline.landingEvidence,landing);assert(s.engines.every(e=>e.status==='off'));assert(!s.terrain.events.some(e=>e.level));

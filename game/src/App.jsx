@@ -47,10 +47,10 @@ import {activeView,onApron,createAirportPresentation,advanceAirportPresentation,
 import {airlineRetryOptions,arrivalPreview,canSkipCruise} from './missions/airline.js';
 import {Clearance} from './TaskPanel.jsx';
 import {FlightJourneyPanel} from './FlightJourneyPanel.jsx';
-import {GroundPanel,PushbackPanel} from './GroundPanel.jsx';
+import {GroundPanel,GroundPermission,PushbackPanel} from './GroundPanel.jsx';
 import {groundActive,groundFrozen,airportIntro,skipAirportIntro} from './missions/ground.js';
 import {useCallback,useEffect,useRef,useState,useSyncExternalStore} from 'react';
-import {AirplaneLanding,AirplaneTakeoff,ArrowCounterClockwise,ArrowsOut,CheckCircle,Info,Keyboard,ListChecks,Pause,Play,SpeakerHigh,SpeakerSlash,Warning,X,ArrowUp,ArrowDown,ArrowLeft,ArrowRight} from '@phosphor-icons/react';
+import {AirplaneLanding,AirplaneTakeoff,ArrowCounterClockwise,ArrowsOut,CheckCircle,Info,Keyboard,ListChecks,SquaresFour,Pause,Play,SpeakerHigh,SpeakerSlash,Warning,X,ArrowUp,ArrowDown,ArrowLeft,ArrowRight} from '@phosphor-icons/react';
 import {skipUralDeparture,createFlight,adjustStick,centerStick,getInstruction,radioAltitude,stepFlaps,toggleGear,toggleAP,toggleApproach,setDetent,cycleAutoBrake,toggleReverse,confirmChecklist,restoreCheckpoint,acknowledgeLevel,confirmAction,toggleAutoThrust} from './flight.js';
 import {createWorld} from './world.js';
 import {EngineAudio} from './audio.js';
@@ -67,7 +67,7 @@ import {sampleCabinMotion} from './sim/cabin-motion.js';
 import {windReadout} from './sim/weather.js';
 import {readLogbook,logStart} from './missions/logbook.js';
 import {HomeMenu} from './HomeMenu.jsx';
-import {MenuDialog} from './MenuComponents.jsx';
+import {MenuButton,MenuDialog,PauseMenu} from './MenuComponents.jsx';
 import {LevelResult} from './Levels.jsx';
 import {getLevel,flightLevel,nextLevel} from './missions/catalog.js';
 import {loadProgress,saveProgress,recordResult,recommendedLevel} from './missions/progress.js';
@@ -447,11 +447,12 @@ export function App(){
   useEffect(()=>{
     const last=state.callouts.at(-1);if(last&&last.id>lastSpoken.current){lastSpoken.current=last.id;if(playing)sound.current?.say(last.spoken);}
   },[state.calloutSequence,playing]);
+  const openHelp=useCallback(()=>{updatePlaying(false);setHelp(true);},[updatePlaying]);
   useEffect(()=>{
     const controlled=new Set(['Digit1','Digit2','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyS','KeyG','KeyF','Space','KeyP','Escape','KeyH','ShiftLeft','ShiftRight','KeyA','KeyD','KeyU','KeyI','KeyB','KeyM','KeyV','KeyC','KeyZ','KeyL','KeyJ','KeyN','KeyY','KeyK','KeyX','KeyQ','KeyE','KeyO']);
     function down(e){
       if(e.defaultPrevented||help||showLevels)return;
-      if(e.target.closest?.('[data-menu-focus]')&&['Enter','Space'].includes(e.code))return;
+      if(e.target.closest?.('[data-menu-focus="true"],summary')&&['Enter','Space'].includes(e.code))return;
       if(cruise.current?.active||flight.current.sichuan?.skipAt!=null||!!flight.current.sichuan?.incapacitation){if(controlled.has(e.code)||e.code==='Tab')e.preventDefault();return;}
       if(presentation.current?.active&&presentation.current.kind==='history-rescue'){if(controlled.has(e.code))e.preventDefault();if(e.repeat)return;if(e.code==='KeyP')pause();else if(e.code==='Escape')skipIntro();else if(e.code==='KeyK'&&flight.current.ural178)retryStage();return;}
       if(flight.current.result&&!showLevels){
@@ -468,10 +469,11 @@ export function App(){
       // press can add one back after pause, view changes or focus loss.
       if(e.repeat)return;
       if(['Digit1','Digit2'].includes(e.code)){selectView({Digit1:'cockpit',Digit2:'exterior'}[e.code]);return;}
+      if(e.code==='Escape'&&!startedRef.current){openLevels();return;}
       if(e.code==='KeyP'||e.code==='Escape'){pause();return;}
-      if(e.code==='KeyK'){retryStage();return;}
-      if(e.code==='KeyH'){updatePlaying(false);setHelp(v=>!v);return;}
+      if(e.code==='KeyH'){openHelp();return;}
       if(!running.current||flight.current.result||presentation.current?.active)return;
+      if(e.code==='KeyK'){retryStage();return;}
       const shifted=e.shiftKey||keys.current.has('ShiftLeft')||keys.current.has('ShiftRight');
       if(e.code==='KeyO'){act(s=>{if(!s.sichuan?.maskTask)sichuanMask(s);else{pauseMask(s);s.sichuan.maskTask=null;}});return;}
       if(flight.current.cx780){
@@ -489,7 +491,7 @@ export function App(){
     const up=e=>{keys.current.delete(e.code);},blur=()=>{releaseControls();cameraPointers.current.clear();if(running.current){centerStick(flight.current);pauseMask(flight.current);resetRate();}},visibility=()=>{if(document.hidden)blur();};
     window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',blur);document.addEventListener('visibilitychange',visibility);
     return()=>{window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',visibility);};
-  },[pause,retryStage,help,showLevels,resetRate,releaseControls,act,publish,toggleRate,selectView,toggleResult,pauseReplay,stepReplay,openLevels,skipIntro,skipFailure,pauseFailure]);
+  },[pause,retryStage,openHelp,help,showLevels,resetRate,releaseControls,act,publish,toggleRate,selectView,toggleResult,pauseReplay,stepReplay,openLevels,skipIntro,skipFailure,pauseFailure]);
   function fullscreen(){if(cruise.current?.active)return;if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});else document.documentElement.requestFullscreen?.().catch(()=>{});}
   function toggleSound(){if(cruise.current?.active)return;setMuted(v=>{sound.current.muted=!v;if(!v)sound.current.cancelSpeech();return!v;});sound.current?.start().catch(()=>{});}
   const pointer=key=>({disabled:paused,onPointerDown:e=>{if(!running.current||presentation.current?.active||cruise.current?.active)return;e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);const nudge={up:[-.08,0],down:[.08,0],right:[0,.08],left:[0,-.08]}[key];if(nudge){adjustStick(flight.current,...nudge);publish();}touch.current[key]=true;},onPointerUp:()=>{touch.current[key]=false;},onPointerCancel:()=>{touch.current[key]=false;},onLostPointerCapture:()=>{touch.current[key]=false;}});
@@ -518,7 +520,7 @@ export function App(){
     if(!matchesRadioPlayback(displayRadio,media)||media.bypass)return false;
     return media.ended||((preparation||state.taca110||displayRadio.active.flight)&&media.loading);
   });
-  const resultActive=!!state.result&&!showLevels&&!rescuing,cutsceneActive=!!cruiseFrame,callout=state.callouts.at(-1),showCard=!cutsceneActive&&!showLevels&&!playing&&!state.result&&(!started||viewMode==='cockpit'&&!intro),level=flightLevel(state),wind=windReadout(state.airData.wind,runwayHeading(state));
+  const resultActive=!!state.result&&!showLevels&&!rescuing,cutsceneActive=!!cruiseFrame,callout=state.callouts.at(-1),showCard=!cutsceneActive&&!showLevels&&!started&&!state.result,level=flightLevel(state),wind=windReadout(state.airData.wind,runwayHeading(state));
   const tacaPrelude=state.taca110&&failureState?.active;
   const replayUnavailable=state.taca110&&replayState?.loading&&(failureState?.replayUnavailable||replayState.error);
   const fadeOpacity=tacaPrelude?failureState.opacity:replayUnavailable ? .35 :
@@ -544,6 +546,8 @@ export function App(){
     },
     onPointerCancelCapture:e=>pressedButtons.current.delete(e.target.closest('button')),
     onClickCapture:e=>{
+      // Reading the checklist or taxi map is safe while its actions stay disabled.
+      if(e.target.closest('.task-details > summary'))return;
       const button=e.target.closest('button');
       if(flightPaused()||button&&e.detail>0&&!pressedButtons.current.delete(button)){
         e.preventDefault();
@@ -572,10 +576,21 @@ export function App(){
     {!resultActive&&viewMode!=='cockpit'&&!pushing&&!showLevels&&!help&&!intro&&!rescuing&&<ExternalView inputReset={inputReset} state={state} onAction={act} instrumentActive={playing&&!cutsceneActive} brakePointer={pointer('brake')} expanded={externalInstruments} stick={<StickReadout yoke={!!state.systems.power} ground={ground} pitch={state.stickPitch} roll={state.stickRoll} pointer={stickPointer}/>}/>}
     {!resultActive&&viewMode==='cockpit'&&!showLevels&&!help&&!pushing&&!intro&&!rescuing&&<div className="cockpit-stick-panel"><StickReadout yoke={!!state.systems.power} ground={ground} pitch={state.stickPitch} roll={state.stickRoll} pointer={stickPointer}/></div>}
     </fieldset>
-    {!resultActive&&!showLevels&&!help&&!pushing&&!intro&&!rescuing&&<ViewSelector exteriorLocked={!exteriorAllowed(state)} mode={viewMode} onSelect={selectView} expanded={externalInstruments} onToggle={()=>setExternalInstruments(v=>!v)}/>}
-    {!resultActive&&!rescuing&&<header className="toolbar"><div className="mode-switch level-toolbar"><button data-menu-focus={!playing} className="selected level-menu-button" onClick={openLevels} aria-label="选择关卡"><ListChecks/><span>关卡</span></button><span className="current-level-title">{state.airline?.flight?.number??String(level.order).padStart(2,'0')} · {level.title}{state.mission?.practice&&<small> · 阶段练习</small>}</span></div>
-    <div className={`instruction ${state.warning||state.flightEnvelope?.conditions.length||state.mission?.alert||state.terrain?.level||state.routeProtection?.warning||state.atc?.deviation&&(state.atc.seconds>=6||state.atc.terrainPriority)?'caution':''}`} role="status">{state.warning||state.flightEnvelope?.conditions.length?<Warning weight="fill"/>:<span className="status-dot"/>}<span>{instruction}</span></div>
-    <div className="toolbar-actions"><button className={`icon-button ${showProcedure?'active':''}`} onClick={()=>setShowProcedure(v=>!v)} aria-label="显示或隐藏飞行流程" title="飞行流程"><ListChecks/></button><button data-menu-focus={!playing} className="icon-button" onClick={()=>{updatePlaying(false);setHelp(true);}} aria-label="操作说明" title="操作说明 · H"><Info/></button><button className="icon-button sound-button" onClick={toggleSound} aria-label={muted?'开启声音':'静音'}>{muted?<SpeakerSlash/>:<SpeakerHigh/>}</button><button className="icon-button fullscreen-button" onClick={fullscreen} aria-label="全屏"><ArrowsOut/></button><button className="icon-button pause-button" onClick={pause} disabled={!loaded||!!error||!!state.result} aria-label={playing?'暂停':'继续飞行'}>{playing?<Pause weight="fill"/>:<Play weight="fill"/>}</button></div></header>}
+    {!resultActive&&!rescuing&&<header className="toolbar">
+      {!showLevels&&!help&&!pushing&&!intro&&<ViewSelector exteriorLocked={!exteriorAllowed(state)} mode={viewMode} onSelect={selectView} expanded={externalInstruments} onToggle={()=>setExternalInstruments(v=>!v)}/>}
+      <div className="level-toolbar">
+        <MenuButton data-menu-focus={!playing} className="level-menu-button" onClick={openLevels} aria-label="选择关卡" title="选择关卡"><SquaresFour weight="fill"/></MenuButton>
+        <span className="current-level-title">{state.airline?.flight?.number??String(level.order).padStart(2,'0')} · {level.title}{state.mission?.practice&&<small> · 阶段练习</small>}</span>
+      </div>
+      <div className={`instruction ${state.warning||state.flightEnvelope?.conditions.length||state.mission?.alert||state.terrain?.level||state.routeProtection?.warning||state.atc?.deviation&&(state.atc.seconds>=6||state.atc.terrainPriority)?'caution':''}`} role="status">{state.warning||state.flightEnvelope?.conditions.length?<Warning weight="fill"/>:<span className="status-dot"/>}<span>{instruction}</span></div>
+      <div className="toolbar-actions">
+        <MenuButton data-menu-focus={!playing} aria-pressed={!!(showProcedure||state.cx780)} disabled={!!state.cx780} onClick={()=>setShowProcedure(v=>!v)} aria-label="显示或隐藏飞行流程" title="飞行流程"><ListChecks/></MenuButton>
+        <MenuButton data-menu-focus={!playing} onClick={openHelp} aria-label="操作说明" title="操作说明 · H"><Info/></MenuButton>
+        <MenuButton data-menu-focus={!playing} className="sound-button" onClick={toggleSound} aria-label={muted?'开启声音':'静音'}>{muted?<SpeakerSlash/>:<SpeakerHigh/>}</MenuButton>
+        <MenuButton data-menu-focus={!playing} className="fullscreen-button" onClick={fullscreen} aria-label="全屏"><ArrowsOut/></MenuButton>
+        <MenuButton data-menu-focus={!playing} primary className="pause-button" onClick={pause} disabled={!loaded||!!error||!!state.result} aria-label={playing?'暂停':'继续飞行'}>{playing?<Pause weight="fill"/>:<Play weight="fill"/>}</MenuButton>
+      </div>
+    </header>}
     <fieldset {...flightControls}>
     {showTask&&(state.taca110?<TacaPanel state={state} onRetry={retryStage}/>:state.cx780?<Cx780Panel key={inputReset} state={state} onAction={act} onRetry={retryStage}/>:state.af447?<Af447Panel state={state}/>:state.sichuan?<SichuanPanel state={state} onAction={act} onSkip={()=>act(f=>{resetRate();requestSichuanSkip(f);})}/>:state.qf32?<Qf32Panel state={state} onAction={act}/>:state.historical?<HistoryPanel state={state} onAction={act}/>:ground?<GroundPanel state={state} onAction={act} onRetry={retryStage}/>:['climb','cruise-ready','enroute','enroute-descent','arrival'].includes(state.airline?.phase)?<FlightJourneyPanel instruction={instruction} state={state} onAction={act} onSkipCruise={()=>beginCruise()}/>:state.airline?.phase==='arrival-preview'?null:<ProcedurePanel instruction={instruction} state={state} onAction={act} onRetry={retryStage}/>)}
     {started&&!showLevels&&!help&&!state.result&&!intro&&!rescuing&&<AlertButton state={state} act={act}/>}
@@ -583,6 +598,8 @@ export function App(){
     {!state.result&&!showLevels&&started&&callout&&!state.terrain?.level&&state.time-callout.time<5&&!help&&<div className={`callout-banner ${callout.kind}`} aria-live="polite">{callout.text}</div>}
     {!cutsceneActive&&!showLevels&&started&&displayRadio?.active&&!captionHidden&&!cx780Caption&&!help&&!rescuing&&(!state.result||!failureState?.active)&&<aside className={`radio-caption ${state.taca110?'taca110 ':''}${displayRadio.active.role} ${displayRadio.active.emergency||''}`}
  aria-label="自动无线电通话"><span>{state.taca110?tacaSpeaker(displayRadio.active.role,language):state.ural178?(displayRadio.active.role==='tower'?(language==='zh'?'茹科夫斯基 · 空管':'Zhukovsky · ATC'):(language==='zh'?'乌拉尔航空 178':'Ural Airlines 178')):state.cx780?cx780Speaker(displayRadio.active.speaker,language):state.af447?(displayRadio.active.speaker==='pilot'?'操纵副驾驶 · 法航447':'监控副驾驶 · 机内协作'):state.sichuan?(displayRadio.active.speaker==='second'?'第二机长 · 机内协作':displayRadio.active.speaker==='cabin'?'乘务长':displayRadio.active.role==='tower'?'成都空管':displayRadio.active.role==='pilot'?'机长 · 四川8633':'副驾驶 · 机内协作'):state.qf32?(displayRadio.active.speaker==='checker'?'检查机长 · 机内协作':displayRadio.active.speaker==='fire'?'机场消防':displayRadio.active.role==='tower'?'新加坡空管':displayRadio.active.role==='pilot'?'机长 · 澳航32':displayRadio.active.role==='pa'?'客舱广播':'副驾驶 · 机内协作'):displayRadio.active.role==='copilot'?'副驾驶 · 机内协作':displayRadio.active.role==='pa'?'客舱广播':state.historical?(displayRadio.active.role==='tower'?'纽约空管':'机长 · Cactus 1549'):displayRadio.active.role==='tower'?(state.airportId!=='training'?'塔台 · 场景频道':'塔台 · 118.700'):displayRadio.active.flight?(language==='en'?'Pilot · ':'飞行员 · ')+displayRadio.active.flight.number:'飞行员 · 云际320'}<small>{displayRadio.active.event==='ground-speed'?taxiRange:displayRadio.active.emergency==='distress'?'遇险通话':displayRadio.active.emergency==='urgency'?'紧迫通话':'自动通话'}</small></span><p translate="no">{radioLineText(displayRadio.active,state.taca110?displayRadio.language:language)}</p></aside>}
+    {started&&!showLevels&&!help&&!state.result&&!intro&&!rescuing&&ground&&!pushing&&!showTask&&
+      <div className="atc-stack"><GroundPermission state={state}/></div>}
     {started&&!showLevels&&!help&&!state.result&&!intro&&!rescuing&&!ground&&!state.sichuan&&atc?.clearance&&(!taskVisible||deviation||offRoute||atc.terrainPriority)&&<div className="atc-stack">
       {(deviation||offRoute||atc.terrainPriority)&&<aside className={`atc-advisory ${atc.terrainPriority?'danger':''}`} role="alert">
         {atc.terrainPriority&&<strong>避障优先</strong>}
@@ -601,8 +618,9 @@ export function App(){
     {(intro&&(state.historical||state.qf32||state.sichuan||state.af447)||rescuing)&&<HistoricalPresentationOverlay presentation={presentation.current} playing={playing} onSkip={skipIntro} onPause={pause}/>}
     {!resultActive&&started&&!loaded&&!showLevels&&!showCard&&<div className="ground-transition"><div className="airport-loading-card"><GameIcon/>{error?<p role="alert">{error}</p>:<><h2>正在准备目标机场…</h2><LoadingProgress progress={loadingProgress}/></>}</div></div>}
     {started&&!showLevels&&!help&&!state.result&&state.ground?.stage==='skip'&&<div className="ground-transition"><span>{getInstruction(state)}</span></div>}
-    {viewMode!=='cockpit'&&started&&!playing&&!showLevels&&!help&&!state.result&&!intro&&!rescuing&&<div className="external-paused">已暂停 · 镜头仍可操作</div>}
-    {showCard&&<Briefing state={state} onReset={reset} onStart={started?pause:start} onRunway={()=>{act(skipUralDeparture);start();}} onHelp={()=>setHelp(true)} loaded={loaded} error={error} started={started} loadingProgress={loadingProgress}/>}
+    {paused&&!portrait&&!showLevels&&!help&&!intro&&!rescuing&&!cutsceneActive&&loaded&&!error&&
+      <PauseMenu onResume={pause} onHelp={openHelp} onMenu={openLevels}/>}
+    {showCard&&<Briefing state={state} onReset={reset} onStart={start} onRunway={()=>{act(skipUralDeparture);start();}} onHelp={openHelp} loaded={loaded} error={error} loadingProgress={loadingProgress}/>}
     {!showLevels&&state.result&&resultPanel&&(!tacaPrelude||failureState.revealing)&&!help&&!rescuing&&<LevelResult cx780Caption={cx780Caption} onPractice={()=>reset(null,false,{historical:{mode:state.historical?.mode,practice:true,finalApproach:true}})} onClose={toggleResult} state={state} onRetry={retryStage} onRestart={()=>reset(state.mode,true)} onNext={()=>reset(null,false,{levelId:nextLevel(state.levelId,aircraftSelectionAvailable(level)?state.aircraft.model:undefined,{runways:state.runways}).id,...(aircraftSelectionAvailable(level)?{aircraft:state.aircraft}:{})})} onMenu={openLevels}/>}
     {!resultActive&&!rescuing&&<footer className="cockpit-footer"><span className="flight-label"><span className="status-dot"/>{state.weight.toFixed(1)} t · 风 {Math.round(wind.directionDeg)}° / {Math.round(wind.speedKt)} kt</span><div className="keyboard-legend"><Keyboard/><span><kbd>↑↓←→</kbd>侧杆</span>{state.sichuan&&<span><kbd>O</kbd>面罩</span>}<span><kbd>F / ⇧F</kbd>襟翼</span><span><kbd>G</kbd>起落架</span><span><kbd>Z</kbd>怠速</span><span><kbd>W/S</kbd>推力杆</span><span><kbd>空格</kbd>刹车</span></div>{!state.historical&&!state.af447&&<FastForwardButton scale={timeScale} onChange={setHeldRate} cancelKey={fastForwardReset} disabled={!playing||!loaded||showLevels||help||!!error||!!state.result||!canSichuanAccelerate(state)}/>}<fieldset {...flightControls}><button className="retry-button" onClick={()=>reset(state.mode,true)} disabled={!loaded||!!error} title="从头重试"><ArrowCounterClockwise/></button></fieldset></footer>}
     {resultActive&&<FailureOverlay status={failureState}/>}
@@ -620,7 +638,7 @@ export function App(){
       onChoose={(id,options={})=>reset(null,false,{...options,levelId:id})}
       onResume={()=>{setShowLevels(false);updatePlaying(true);sound.current?.start().catch(()=>{});}}
       onClose={()=>{selection.current++;setSelectionError('');setShowLevels(false);}}/>}
-    {help&&<MenuDialog name="help" title="操作说明" onClose={()=>setHelp(false)}><p className="help-level-note">当前：{level.title} · {level.keys}</p><div className="help-grid">{[['1 / 2','驾驶舱 / 机外'],['↑ / ↓','前推压头 / 后拉抬头'],['← / →','滚入 / 反向改平'],['Shift','按住精细操纵'],['W / S','增减推力杆'],['F / ⇧F','襟翼放 / 收一档'],['G','起落架'],['Q / E','方向舵左 / 右（默认辅助）'],['I / A','APPR 预位 / AP1'],['D / U','FD / 自动推力'],['B / M','扰流板预位 / 自动刹车'],['Z / L','IDLE / CL 档'],['V','反推'],['空格','手动刹车'],...(state.sichuan?[['O','佩戴氧气面罩']]:[])].filter(([key])=>!state.historical&&!state.sichuan&&!state.af447||!['I / A','D / U','B / M','Z / L','V'].includes(key)).map(([key,label])=><div key={key}><kbd>{key}</kbd><span>{label}</span></div>)}</div>{state.af447?null:state.sichuan?<p className="help-tip"><strong>保持飞机，权衡供氧与下降时机。</strong><br/>按O打开或放下面罩。按住操纵区稳住飞机，再松手完成释放、拉近、贴合固定与供氧检查。失误需要重来；按住操纵区不能同时操作面罩。暂停会松开操作，飞机不会自动代飞。有效供氧前不能切机外视角；低温影响独立累积，沿安全航路下降后逐步缓解。副驾驶始终无法协助操纵；第二机长只协助导航、通信和检查，全程由你手飞。手动推力W / S，接地Z收怠速并按空格人工制动，自动刹车和反推不可用。</p>:state.qf32?<p className="help-tip"><strong>先稳定，再评估剩余能力。</strong><br/>处置阶段可使用AP并由机组管理推力。按实际重量与受损构型准备返场，备用放轮需要时间。手动接管后用W / S控速，接地后收推力、反推和人工制动。T或流程面板可中止进近并重新安排，损伤与燃油状态继续保留。停稳后核对消防报告与安全出口。</p>:state.historical?<p className="help-tip"><strong>决策阶段由副驾驶操纵，确认水上迫降后由你手飞。</strong><br/>保持收轮，按能量逐级选择 CONF 2。用姿态管理空速，顺河对正，保持机翼平稳并轻柔拉平。入水后由水阻减速，等待漂浮稳定与撤离。提前接管和末进近均为练习，不计正式成绩。<br/>手动阶段可选择自由操纵、河面或具体跑道导航。空速稳定仍在消耗高度；为放轮、襟翼和制动保留余量。</p>:<p className="help-tip"><strong>松键回杆，飞机保留已有姿态；反向操纵逐步改平。</strong><br/>完整进近：I 预位，按指引减速放襟翼、放轮并完成着陆检查。AP1 可辅助截获与跟踪，200 英尺以下手动接管。30 英尺附近拉平，Z 收到 IDLE，接地后反推与制动。不稳定时点击复飞或将推力杆推至 TOGA；着陆关卡随后按 ND 继续返场，最终落地停稳才通关。</p>}{!showLevels&&<button data-menu-focus className="text-button rudder-assist-toggle" disabled={paused} aria-pressed={state.controls.rudderAssist} onClick={()=>act(f=>{f.controls.rudderAssist=!f.controls.rudderAssist;})}>方向舵辅助：{state.controls.rudderAssist?'开启':'关闭'} · Q / E 手动修正</button>}<button data-menu-focus className="text-button cloud-quality-toggle" onClick={()=>cycleClouds()}>{cloudLimit==='low'?'云层画质上限 · 低':'云层画质上限 · 中'}</button><button data-menu-focus className="text-button cabin-motion-toggle" onClick={()=>cycleCabin()}>驾驶舱颠簸：{cabinScale===1?'标准':cabinScale===.35?'减弱':'关闭'}</button>{!showLevels&&<button data-menu-focus className="primary-button" onClick={()=>{setHelp(false);if(!state.result)start();}} disabled={!loaded||!!error}><Play weight="fill"/>明白，开始飞行</button>}<p className="help-tip">机外方向键始终按飞机自身方向操纵。机外视角默认从机尾跟随；拖动画面空白处环绕，滚轮或双指缩放，双击回到机尾。暂停时仍可观察。</p>{!state.historical&&!state.af447&&<p className="help-tip">底部快进：按住 2×，上拖 4×，长距离上拖 8×，松开恢复正常速度。</p>}<p className="help-shortcuts">{state.historical||state.af447?'P 暂停 · 杆位框可拖动':'P 暂停 · K 重试阶段 · X 高空 2× · 杆位框可拖动'}</p></MenuDialog>}
+    {help&&<MenuDialog name="help" title="操作说明" onClose={()=>setHelp(false)}><p className="help-level-note">当前：{level.title} · {level.keys}</p><div className="help-grid">{[['1 / 2','驾驶舱 / 机外'],['↑ / ↓','前推压头 / 后拉抬头'],['← / →','滚入 / 反向改平'],['Shift','按住精细操纵'],['W / S','增减推力杆'],['F / ⇧F','襟翼放 / 收一档'],['G','起落架'],['Q / E','方向舵左 / 右（默认辅助）'],['I / A','APPR 预位 / AP1'],['D / U','FD / 自动推力'],['B / M','扰流板预位 / 自动刹车'],['Z / L','IDLE / CL 档'],['V','反推'],['空格','手动刹车'],...(state.sichuan?[['O','佩戴氧气面罩']]:[])].filter(([key])=>!state.historical&&!state.sichuan&&!state.af447||!['I / A','D / U','B / M','Z / L','V'].includes(key)).map(([key,label])=><div key={key}><kbd>{key}</kbd><span>{label}</span></div>)}</div>{state.af447?null:state.sichuan?<p className="help-tip"><strong>保持飞机，权衡供氧与下降时机。</strong><br/>按O打开或放下面罩。按住操纵区稳住飞机，再松手完成释放、拉近、贴合固定与供氧检查。失误需要重来；按住操纵区不能同时操作面罩。暂停会松开操作，飞机不会自动代飞。有效供氧前不能切机外视角；低温影响独立累积，沿安全航路下降后逐步缓解。副驾驶始终无法协助操纵；第二机长只协助导航、通信和检查，全程由你手飞。手动推力W / S，接地Z收怠速并按空格人工制动，自动刹车和反推不可用。</p>:state.qf32?<p className="help-tip"><strong>先稳定，再评估剩余能力。</strong><br/>处置阶段可使用AP并由机组管理推力。按实际重量与受损构型准备返场，备用放轮需要时间。手动接管后用W / S控速，接地后收推力、反推和人工制动。T或流程面板可中止进近并重新安排，损伤与燃油状态继续保留。停稳后核对消防报告与安全出口。</p>:state.historical?<p className="help-tip"><strong>决策阶段由副驾驶操纵，确认水上迫降后由你手飞。</strong><br/>保持收轮，按能量逐级选择 CONF 2。用姿态管理空速，顺河对正，保持机翼平稳并轻柔拉平。入水后由水阻减速，等待漂浮稳定与撤离。提前接管和末进近均为练习，不计正式成绩。<br/>手动阶段可选择自由操纵、河面或具体跑道导航。空速稳定仍在消耗高度；为放轮、襟翼和制动保留余量。</p>:<p className="help-tip"><strong>松键回杆，飞机保留已有姿态；反向操纵逐步改平。</strong><br/>完整进近：I 预位，按指引减速放襟翼、放轮并完成着陆检查。AP1 可辅助截获与跟踪，200 英尺以下手动接管。30 英尺附近拉平，Z 收到 IDLE，接地后反推与制动。不稳定时点击复飞或将推力杆推至 TOGA；着陆关卡随后按 ND 继续返场，最终落地停稳才通关。</p>}{!showLevels&&<button data-menu-focus className="text-button rudder-assist-toggle" disabled={paused} aria-pressed={state.controls.rudderAssist} onClick={()=>act(f=>{f.controls.rudderAssist=!f.controls.rudderAssist;})}>方向舵辅助：{state.controls.rudderAssist?'开启':'关闭'} · Q / E 手动修正</button>}<button data-menu-focus className="text-button cloud-quality-toggle" onClick={()=>cycleClouds()}>{cloudLimit==='low'?'云层画质上限 · 低':'云层画质上限 · 中'}</button><button data-menu-focus className="text-button cabin-motion-toggle" onClick={()=>cycleCabin()}>驾驶舱颠簸：{cabinScale===1?'标准':cabinScale===.35?'减弱':'关闭'}</button>{!showLevels&&<button data-menu-focus className="primary-button" onClick={()=>{setHelp(false);if(!state.result)pause();}} disabled={!loaded||!!error}><Play weight="fill"/>{started?'继续飞行':'明白，开始飞行'}</button>}<p className="help-tip">机外方向键始终按飞机自身方向操纵。机外视角默认从机尾跟随；拖动画面空白处环绕，滚轮或双指缩放，双击回到机尾。暂停时仍可观察。</p>{!state.historical&&!state.af447&&<p className="help-tip">底部快进：按住 2×，上拖 4×，长距离上拖 8×，松开恢复正常速度。</p>}<p className="help-shortcuts">{state.historical||state.af447?'P 暂停 · 杆位框可拖动':'P 暂停 · K 重试阶段 · X 高空 2× · 杆位框可拖动'}</p></MenuDialog>}
   </main>;
 }
 

@@ -58,7 +58,13 @@
 
 .af447-panel{max-height:65vh;overflow:auto}.af447-teaching{border-left:2px solid #71cbd8;padding-left:.7em}.af447-teaching small{display:block}.history-disclaimer{color:#c4cedb;font-size:.85rem}.af447-panel .history-metrics{flex-wrap:wrap}
 
-.stage[data-active-view="cockpit"] .af447-panel{max-height:35vh}
+@container (max-width:950px){
+ .af447-panel { padding:6px 10px;font-size:13px;line-height:1.35 }
+ .af447-panel header { margin-bottom:4px }
+ .af447-panel .history-metrics { gap:3px 10px }
+ .af447-panel .history-metrics b { display:inline;font-size:12px }
+ .af447-panel p { margin-top:4px }
+}
 
 .route-livery-control select{max-width:190px}
 /* Keep both appearance controls reachable on short landscape screens. */

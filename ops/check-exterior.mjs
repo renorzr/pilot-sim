@@ -92,19 +92,62 @@ async function checkCompactControls(){
 async function startFlight(language){
  await b.waitFor('!!window.__flightSim&&!!document.querySelector(".stage-tabs")',60000);
  if(!await b.evaluate(`document.documentElement.lang.startsWith('${language}')`))await b.click('.language-switch');
- await b.click('[data-level-id="ils-approach"]');
+ await b.click('[data-stage-id="training"]');
+ const lesson='[data-level-id="ils-approach"]';
+ await b.waitFor('!!document.querySelector('+JSON.stringify(lesson)+')');
+ await b.evaluate('document.querySelector('+JSON.stringify(lesson)+').scrollIntoView({block:"nearest"})');
+ await b.click(lesson);
  await b.click('.enter-level');
  await b.waitFor('!!document.querySelector(".flight-card .primary-button:enabled")',60000);
  await b.click('[data-view-mode="exterior"]');
  await b.click('.flight-card .primary-button');
  await b.waitFor('window.__flightSim.snapshot().time>1',60000);
  await tap('KeyP','p');
- await b.waitFor('!!document.querySelector(".external-paused")&&!document.querySelector(".flight-card")');
+ await b.waitFor('!!document.querySelector(".pause-menu")&&!document.querySelector(".flight-card")');
  samples.paused=await snap();
  assert.equal(samples.paused.playing,false);
  assert.equal(await b.evaluate('document.querySelectorAll("[data-view-mode]").length'),2);
  console.log('Paused after',Math.round(performance.now()-started),'ms');
 }
+async function checkPauseMenu(){
+ const before=await snap();
+ for(const [key,mode] of [['Digit1','cockpit'],['Digit2','exterior']]){
+  await tap(key,key.slice(-1));
+  await b.waitFor('document.querySelector(".stage").dataset.activeView==='+JSON.stringify(mode));
+  assert(await b.evaluate(`(()=>{
+   const r=document.querySelector('.pause-menu').getBoundingClientRect();
+   return Math.abs(r.left+r.right-innerWidth)<2&&Math.abs(r.top+r.bottom-innerHeight)<2
+    &&!document.querySelector('.briefing-card,dialog[open]');
+  })()`),'Centered non-modal pause in '+mode);
+  await point('.pause-menu .menu-primary');
+  await point('[data-view-mode="'+mode+'"]');
+  await b.screenshot(evidence+'/pause-'+mode+'.png');
+ }
+ await tap('KeyK','k');
+ await tap('KeyH','h');
+ await b.waitFor('document.activeElement.id==="help-title"');
+ for(const [code,key] of [['KeyK','k'],['KeyP','p'],['Digit1','1']])await tap(code,key);
+ assert.equal(await b.evaluate('document.querySelector(".stage").dataset.activeView'),'exterior');
+ await tap('Escape','Escape');
+ await b.waitFor('document.activeElement.id==="pause-title"');
+ await frozen(before,'pause and help');
+ await b.click('.pause-menu .menu-primary');
+ await nextTick();
+ await tap('Escape','Escape');
+ await b.waitFor('!!document.querySelector(".pause-menu")');
+ await tap('KeyH','h');
+ await b.waitFor('!!document.querySelector(".help-panel")');
+ await tap('KeyH','h');
+ await b.waitFor('!!document.querySelector(".pause-menu")');
+ await tap('Escape','Escape');
+ await nextTick();
+ await b.click('.pause-button');
+ await b.waitFor('!!document.querySelector(".pause-menu")');
+ samples.paused=await snap();
+ assert.equal(samples.paused.playing,false);
+ console.log('Pause, view and help shortcuts passed');
+}
+
 async function checkViews(){
  const before=samples.paused;
  await clean();
@@ -185,7 +228,7 @@ async function point(selector,rx=.5,ry=.5){
 }
 async function pauseFlight(){
  await tap('KeyP','p');
- await b.waitFor('!!document.querySelector(".external-paused")');
+ await b.waitFor('!!document.querySelector(".pause-menu")');
  const s=await snap();
  assert(!s.playing);
  return s;
@@ -222,15 +265,15 @@ async function checkControls(){
  await tap('KeyH','h');
  await b.click('.rudder-assist-toggle');
  await tap('Escape','Escape');
- await b.waitFor('!!document.querySelector(".external-paused")');
+ await b.waitFor('!!document.querySelector(".pause-menu")');
  await frozen(before,'keyboard');
- const target=await point(heading);
  const grip=await point('#throttle');
  await mouse('mousePressed',grip);
  await mouse('mouseMoved',await point('#throttle',.5,.85));
  await mouse('mouseReleased',grip);
  for(const selector of [heading,gear,flaps,idle,'.fcu-power','.brake-switch','.retry-button','.stage-retry']){
   if(selector==='.stage-retry'){
+   await b.click('.task-details summary');
    await b.send('Input.dispatchMouseEvent',{type:'mouseWheel',...await point('.procedure-panel'),deltaY:300,deltaX:0});
    await b.waitFor(`(()=>{const el=document.querySelector('.stage-retry'),r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));})()`);
   }
@@ -241,6 +284,9 @@ async function checkControls(){
  for(let i=0;i<3;i++)await b.click(heading);
  await frozen(before,'mouse clicks');
  await b.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});
+ // The touch control strip changes the stage bounds and moves the FCU.
+ await b.waitFor('document.querySelector(".touch-controls").offsetHeight>0');
+ const target=await point(heading);
  for(let i=0;i<3;i++){
   await touch('touchStart',target);
   await touch('touchEnd');
@@ -263,10 +309,12 @@ async function checkControls(){
  await touch('touchEnd');
  await b.waitFor(`window.__flightSim.snapshot().selectedHeading===${(before.selectedHeading+5)%360}`);
  await b.send('Emulation.setTouchEmulationEnabled',{enabled:false});
+ await b.waitFor('document.querySelector(".touch-controls").offsetHeight===0');
  console.log('Paused controls and touch passed');
 
  // A click is generated on release. Hold it through the same pause as the keys.
- await mouse('mousePressed',target);
+ const mouseTarget=await point(heading);
+ await mouse('mousePressed',mouseTarget);
  await b.key('KeyS','s');
  await b.key('ArrowLeft','ArrowLeft');
  await b.waitFor(`window.__flightSim.snapshot().throttle<${before.throttle}&&window.__flightSim.snapshot().stickRoll<0`);
@@ -275,7 +323,7 @@ async function checkControls(){
  await repeat('ArrowLeft','ArrowLeft');
  await frozen(held,'keyboard hold');
  await resumeFlight(held);
- await mouse('mouseReleased',target);
+ await mouse('mouseReleased',mouseTarget);
  await repeat('KeyS','s');
  await repeat('ArrowLeft','ArrowLeft');
  await neutral(held,'held since flight');
@@ -366,14 +414,14 @@ async function checkBlur(){
  assert.equal((await snap()).stickPitch,0);
  await b.key('ArrowDown','ArrowDown','keyUp');
  await b.click('.pause-button');
- await b.waitFor('!!document.querySelector(".external-paused")');
+ await b.waitFor('!!document.querySelector(".pause-menu")');
  samples.afterInputs=await snap();
  await b.screenshot(`${evidence}/exterior-inputs.png`);
 }
 
 try{
  const checks={
-  '--views-only':checkViews,'--resume-only':checkResume,'--controls-only':checkControls,
+  '--menu-only':checkPauseMenu,'--views-only':checkViews,'--resume-only':checkResume,'--controls-only':checkControls,
   '--drags-only':checkDrags,'--stick-only':checkStick,'--blur-only':checkBlur
  };
  for(const name of selected)assert(Object.hasOwn(checks,name),name);

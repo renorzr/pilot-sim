@@ -46,13 +46,12 @@ export function FlightJourneyPanel({state:s,onAction,onSkipCruise,instruction}){
   {label:'保持稳定 3 秒',ok:a.stableSeconds>=3},
  ];
  return <aside className="procedure-panel task-panel journey-panel" tabIndex={0} key={n.kind} aria-label="航班进度">
-  <div className="procedure-heading"><span>{airportOf(a.origin).iata} → {to.iata} · {s.aircraft.model.toUpperCase()}</span><b>{arrival?'到港引导':enroute?(a.profile.short?'同城转场':a.phase==='enroute-descent'?'到港下降':'航路飞行'):'离场爬升'}</b></div>
+  <div className="procedure-heading"><span>{airportOf(a.origin).iata} → {to.iata}</span><b>{arrival?'到港引导':enroute?(a.profile.short?'同城转场':a.phase==='enroute-descent'?'到港下降':'航路飞行'):'离场爬升'}</b></div>
   <Clearance state={s} target={target}/>
   <RouteActions state={s} onAction={onAction} instruction={instruction}/>
   {s.lateralControl?.windFeasible===false&&<p className="ground-hint">当前侧风超过可用空速 · 无法建立指定航迹</p>}
   {n.simulatedGuidance&&<p className="ground-hint">模拟雷达引导已替代部分程序 · 原航点限制继续有效</p>}
   {n.unflyable&&<p className="ground-hint">转弯空间不足 · 通过原航点后模拟引导截获</p>}
-  {arrival?<ArrivalClearance state={s} onAction={onAction}/>:<button data-menu-focus className="checklist-button skip-cruise" disabled={!ready} onClick={onSkipCruise}>跳过剩余航程</button>}
   <TaskGoals items={checks}>
    <p className="ground-keys">{to.name}{n.procedure&&<> · {n.procedure.name}</>}</p>
    {arrival?<p className="ground-keys">A 可选辅助 · I 预位 APPR<br/>减速、构型与着陆检查由你完成</p>:enroute?
@@ -60,5 +59,6 @@ export function FlightJourneyPanel({state:s,onAction,onSkipCruise,instruction}){
     <p className="ground-keys">G 收轮 · ⇧F 收襟翼 · L 选择 CL<br/>按 ND / FD 执行离场 · A 可选辅助</p>}
    {!arrival&&<p className="journey-note">{`机场间距离约 ${Math.round(a.distanceKm)} km`}</p>}
   </TaskGoals>
+  {arrival?<ArrivalClearance state={s} onAction={onAction}/>:<button data-menu-focus className="checklist-button skip-cruise" hidden={!ready} disabled={!ready} onClick={onSkipCruise}>跳过剩余航程</button>}
  </aside>;
 }

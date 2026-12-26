@@ -33,22 +33,47 @@ button svg { flex-shrink: 0; }
 .pfd { left: 7.6%; top: 58.8%; width: 32.42%; height: 31.86%; }
 .heading-display { left: 42.53%; top: 58.8%; width: 16.15%; height: 31.86%; }
 .engine-display { left: 61.08%; top: 58.8%; width: 16.34%; height: 31.86%; }
-.toolbar { position: absolute; top: 1.8%; left: 1.6%; right: 1.6%; z-index: 4; display: flex; align-items: flex-start; justify-content: space-between; gap: 1cqw; }
-.mode-switch, .instruction, .icon-button { background: #141d279e; border: 1px solid #ffffff26; backdrop-filter: blur(6px); box-shadow: 0 2px 5px #00000015; }
-.mode-switch { display: flex; padding: .25cqw; border-radius: .75cqw; gap: .15cqw; }
-.mode-switch button { display: flex; align-items: center; gap: .55cqw; border: 0; background: transparent; border-radius: .5cqw; padding: .64cqw .8cqw; font-size: 1.04cqw; color: #b2c1cf; white-space: nowrap; }
-.mode-switch button.selected { background: #ffffff18; color: #fff; }
-.mode-switch button:hover { background: #ffffff20; }
-.mode-switch svg { width: 1.45cqw; height: 1.45cqw; }
-.instruction { display: flex; align-items: center; justify-content: center; gap: .7cqw; padding: .92cqw 1.5cqw; border-radius: .75cqw; font-size: 1.25cqw; font-weight: 500; letter-spacing: .035em; min-width: 28cqw; white-space: nowrap; }
+.stage {
+ --flight-surface:rgb(9 32 61 / 91%);--flight-line:#bedbff52;--flight-text:#f5f9ff;
+ --tool-size:clamp(30px,2.8cqw,46px);--tool-gap:clamp(4px,.45cqw,8px);
+}
+.stage[data-time-of-day=night] {
+ --flight-surface:rgb(7 20 39 / 94%);--flight-line:#8eaed94d;--flight-text:#dbeaff;
+}
+.toolbar {
+ position:absolute;top:1.4%;left:1.6%;right:1.6%;z-index:6;display:grid;
+ grid-template-columns:26% minmax(0,1fr) auto;grid-template-areas:"title instruction actions" "views instruction .";
+ gap:var(--tool-gap);align-items:start;pointer-events:none;
+}
+.toolbar>*,.stage:not(.result-active)>.language-switch,.stage .procedure-panel.task-panel,.atc-stack>* {
+ background:var(--flight-surface);border:1px solid var(--flight-line);border-radius:8px;
+ color:var(--flight-text);box-shadow:0 2px 8px #00132d30;backdrop-filter:blur(8px);
+}
+.toolbar>* { pointer-events:auto;min-width:0 }
+.level-toolbar,.toolbar-actions { display:flex;align-items:center;justify-self:start }
+.level-toolbar { grid-area:title;max-width:100%;padding-right:.6em }
+.current-level-title { font-size:clamp(11px,.97cqw,16px);line-height:1.24;overflow-wrap:anywhere }
+.toolbar-actions { grid-area:actions;margin-right:calc(var(--tool-size) + var(--tool-gap) + 2px) }
+.stage:not(.result-active)>.language-switch {
+ top:1.4%;width:calc(var(--tool-size) + 2px);height:calc(var(--tool-size) + 2px);font-size:clamp(11px,.9cqw,16px);
+}
+.toolbar .menu-button {
+ flex:none;width:var(--tool-size);height:var(--tool-size);min-height:0;
+ font-size:clamp(14px,1.2cqw,20px);color:var(--flight-text);
+}
+.toolbar .menu-button[aria-pressed=true],.toolbar .menu-button:enabled:hover { background:#dceaff;color:#004fc9 }
+.toolbar .level-menu-button { color:#a9d1ff }
+.toolbar .instruction {
+ grid-area:instruction;justify-self:center;display:flex;align-items:center;gap:.55em;min-height:calc(var(--tool-size) + 2px);
+ font-size:clamp(12px,1.08cqw,18px);line-height:1.35;font-weight:550;padding:.32em .8em;overflow-wrap:anywhere;
+}
+.toolbar .instruction svg { width:1.2em;height:1.2em;flex:none }
+.toolbar .instruction.caution { color:#ffdb96;background:#382719f5;border-color:#f6b85e99 }
+.icon-button { background:#141d279e;border:1px solid #ffffff26;backdrop-filter:blur(6px);box-shadow:0 2px 5px #00000015 }
 .status-dot { display: inline-block; width: .45cqw; height: .45cqw; background: #9ee2a2; border-radius: 50%; flex-shrink: 0; }
-.instruction.caution { color: #ffce83; background: #2b2219cc; border-color: #f6b85e55; }
-.instruction svg { width: 1.4cqw; height: 1.4cqw; }
-.toolbar-actions { display: flex; gap: .5cqw; }
 .icon-button { padding: .8cqw; display: flex; align-items: center; justify-content: center; border-radius: .75cqw; }
 .icon-button svg { width: 1.6cqw; height: 1.6cqw; }
 .icon-button:hover { background: #334354bb; }
-.pause-button { margin-left: .2cqw; }
 .master-caution { position: absolute; z-index: 3; top: 52.3%; left: 60.7%; width: 3.35%; height: 2.1%; border-radius: .4cqw; background: #1b1711aa; pointer-events: none; }
 .master-caution.lit { background: #e7a23a; box-shadow: 0 0 1.5cqw #ffc16677, inset 0 0 .5cqw #f2d191; }
 .stick-readout { position: absolute; z-index: 3; left: 8%; top: 51.15%; width: 47.5%; height: 6%; display: grid; grid-template-columns: 4.2cqw 2.7cqw 1fr 1fr; align-items: center; gap: 1.2cqw; padding: .45cqw .8cqw; background: #111a2299; border: 1px solid #7c8c9a55; border-radius: .45cqw; }
@@ -195,8 +220,6 @@ button svg { flex-shrink: 0; }
 .lever-mark { position:absolute;font:.5cqw Consolas,monospace;color:#ccd9e0;left:75%; }
 .cl-mark { bottom:76%; }
 .throttle-track { position:relative; }
-.toolbar .instruction { font-size:1.05cqw;min-width:29cqw;max-width:43cqw;padding:.95cqw 1cqw; }
-.icon-button.active { border-color:#8ca7ba; }
 .procedure-panel { position:absolute;z-index:4;left:19.5%;top:13%;width:20cqw;max-height:37%;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#668496 #142430;background:#142230a3;border:1px solid #91b0c03b;border-radius:.65cqw;padding:1cqw 1.1cqw;backdrop-filter:blur(6px);box-shadow:0 .4cqw 2cqw #0002; }
 .procedure-heading { display:flex;justify-content:space-between;align-items:center;gap:.5cqw;font-size:.72cqw;color:#9db6c8; }
 .procedure-heading b { font-size:.95cqw;color:#e4edf4;font-weight:550; }
@@ -238,10 +261,6 @@ button svg { flex-shrink: 0; }
 /* Progressive training menu uses the existing cockpit's charcoal panels. */
 .airline-brand-en { display:flex;align-items:center;justify-content:flex-end;gap:.4em;font-size:clamp(14px,2.4vw,32px);font-weight:700;white-space:nowrap }
 .airline-brand-en img { width:1.8em;height:1.8em }
-.level-toolbar { align-items:center; }
-.current-level-title { padding:0 .65cqw;color:#c0d1dc;font-size:.85cqw;white-space:nowrap; }
-.toolbar .instruction { max-width:43cqw;min-width:20cqw;font-size:1.03cqw; }
-.toolbar .instruction>span:last-child { white-space:normal;overflow-wrap:anywhere; }
 .level-brief-description { line-height:1.9!important; }
 .level-brief-objectives { display:grid;gap:.55cqw;padding:0;margin:.9cqw 0;list-style:none;color:#bdceda;font-size:.85cqw; }
 .level-brief-objectives li { display:flex;gap:.5cqw;align-items:center; }
@@ -257,14 +276,15 @@ button svg { flex-shrink: 0; }
 @media(max-width:600px) and (orientation:portrait){
  .current-level-title{font-size:1.5cqw}.level-result{width:78cqw}.level-brief-objectives,.level-key-hint{font-size:1.6cqw}.level-brief-objectives svg{width:1.8cqw;height:1.8cqw}.mission-alert{font-size:1.5cqw}.help-level-note{font-size:1.4cqw}
 }
-.current-level-title small { font-size:.75cqw;color:#dfbd85; }
+.current-level-title small { font-size:.94em;color:#dfbd85; }
 .radio-caption{position:absolute;z-index:4;right:2.5%;bottom:52%;width:29cqw;background:#102333a3;border:1px solid #8db8d050;border-left:3px solid #89c9e5;border-radius:.55cqw;padding:.7cqw 1cqw;backdrop-filter:blur(6px);pointer-events:none}
 .radio-caption.pilot{border-left-color:#a6d9b4}.radio-caption>span{display:flex;align-items:center;justify-content:space-between;gap:.5cqw;font-size:.75cqw;color:#a9d4e7}.radio-caption.pilot>span{color:#b6d9be}.radio-caption small{font-size:.65cqw;color:#91aab9}.radio-caption p{font-size:.95cqw;line-height:1.8;margin:.45cqw 0 0;color:#e2edf4}
 @media(max-width:600px) and (orientation:portrait){.radio-caption{width:37cqw;right:1%;padding:1cqw}.radio-caption p{font-size:1.7cqw}.radio-caption>span{font-size:1.4cqw}.radio-caption small{display:none}}
 
 .atc-stack { position:absolute;z-index:4;right:2.5%;top:13%;width:26cqw;pointer-events:none;overflow-wrap:anywhere;font-size:max(10px,.92cqw);line-height:1.4 }
-.atc-stack>* { padding:.65cqw .8cqw;background:#102333ce;border:1px solid #8db8d050;border-radius:.55cqw }
-.atc-advisory { color:#ffd08c;border-color:#e6ae62;background:#332518e6 }
+.atc-stack>* { padding:.6em .75em }
+.atc-stack>.ground-permission { font-size:inherit }
+.atc-stack>.atc-advisory { color:#ffd08c;border-color:#e6ae62;background:#332518e6 }
 .atc-stack .danger { border-color:#ed8277;color:#ffaaa0 }
 .clearance-row { display:flex;align-items:baseline;flex-wrap:wrap;gap:.1em .8em;color:#c3dfeb }
 .clearance-row b { color:#83cbea }
@@ -301,10 +321,9 @@ html[lang=en] .help-panel{width:54cqw}
 html[lang=en] .help-tip{line-height:1.55}
 @media(max-width:600px) and (orientation:portrait){.language-switch{font-size:2cqw;min-width:6cqw;padding:1cqw;bottom:6.8%;right:2%}html[lang=en] .briefing-card{width:84cqw}html[lang=en] .help-panel{width:92cqw}}
 .language-switch{top:1.8%;bottom:auto;height:3.2cqw;min-width:3.2cqw;padding:0 .45cqw}
-.toolbar-actions{margin-right:4.2cqw}
 html[lang=en] .briefing-card{max-height:77%;overflow-y:auto}
 html[lang=en] .help-panel{max-height:86%;overflow-y:auto}
-@media(max-width:600px) and (orientation:portrait){.language-switch{top:1.8%;bottom:auto;right:1.6%;height:4.5cqw;min-width:5cqw;font-size:1.6cqw}.toolbar-actions{margin-right:6cqw}}
+@media(max-width:600px) and (orientation:portrait){.language-switch{top:1.8%;bottom:auto;right:1.6%;height:4.5cqw;min-width:5cqw;font-size:1.6cqw}}
 @media(max-width:600px) and (orientation:portrait){.language-switch{position:fixed;top:18px;right:80px;height:38px;min-width:38px;padding:0 6px;font-size:12px}}
 
 /* Training, airline operations and the planned historical scenarios. */
@@ -382,8 +401,24 @@ html[lang=en] .help-panel{max-height:86%;overflow-y:auto}
 }
 
 /* Aircraft views share flight controls; only the camera and presentation change. */
-.view-selector{position:absolute;z-index:4;left:1.6%;top:8%;display:flex;gap:3px;padding:4px;border:1px solid #9db7c333;border-radius:7px;background:#10202b99;backdrop-filter:blur(6px)}
-.view-selector button{display:flex;align-items:center;gap:6px;padding:6px 9px;border:0;border-radius:4px;background:transparent;color:#adbfca;font-size:clamp(9px,.85cqw,13px);white-space:nowrap}.view-selector button[aria-pressed=true]{background:#42657888;color:#f0f6fa}.view-selector kbd{color:#83a1b2;font:11px Consolas,monospace}.view-selector .external-instruments-toggle{border-left:1px solid #8aa2ae44;border-radius:0}
+.view-selector { grid-area:views;display:flex;justify-self:start;padding:2px;gap:2px }
+.view-selector button {
+ display:flex;align-items:center;gap:5px;padding:0 .65em;min-height:clamp(25px,2cqw,36px);
+ border:0;border-radius:5px;background:transparent;font-size:clamp(11px,.9cqw,15px);white-space:nowrap;
+}
+.view-selector button[aria-pressed=true] { background:#005ff5;color:white }
+.view-selector button:enabled:hover { background:#174883 }
+.view-selector kbd { font:inherit;opacity:.8 }
+@container (max-width:950px) {
+ .toolbar { grid-template-columns:auto 1fr auto;grid-template-areas:"title title actions" "views instruction instruction";row-gap:3px }
+ .view-selector button { padding:0 .45em;gap:3px }
+ .toolbar .instruction { justify-self:stretch;font-size:11.5px;min-height:31px;padding:.2em .55em }
+}
+@container (max-width:560px) {
+ .view-selector kbd { display:none }
+ .view-selector button { padding:0 .3em }
+ .toolbar .instruction { font-size:11px }
+}
 .view-exterior .scenery{inset:0}.external-camera-input{position:absolute;inset:0;z-index:1;touch-action:none;cursor:grab}.external-camera-input:active{cursor:grabbing}
 .external-flight-data{position:absolute;z-index:3;left:1.6%;bottom:7%;width:calc(96% - clamp(180px,24cqw,320px));max-width:760px;padding:12px;background:#0c1b259e;border:1px solid #a7bdc833;border-radius:8px;backdrop-filter:blur(6px);pointer-events:none}
 .external-metrics{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}.external-metrics>div{display:flex;flex-direction:column;gap:2px}.external-metrics small{font-size:clamp(8px,.8cqw,12px);color:#8eadbe}.external-metrics output{font:600 clamp(13px,1.6cqw,25px)/1.2 Consolas,monospace;color:#e2f1f5;letter-spacing:-.03em}.external-metrics span{font-size:clamp(7px,.65cqw,10px);color:#7d9dac}.external-status{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font:clamp(8px,.82cqw,12px) Consolas,monospace;color:#a9d1b9}.external-status .fault{color:#ffb873}.external-camera-hint{font-size:clamp(8px,.72cqw,11px);color:#809cab;margin:8px 0 0}
@@ -391,15 +426,13 @@ html[lang=en] .help-panel{max-height:86%;overflow-y:auto}
 .external-control-deck .stick-readout{position:static;width:100%;height:48px;display:grid;grid-template-columns:48px 1fr 1fr;gap:10px;padding:0;border:0;background:transparent;margin-bottom:8px}.external-control-deck .stick-title{display:none}.external-control-deck .stick-pad{width:48px;height:48px}.external-control-deck .stick-pad-position{width:6px;height:6px}.external-control-deck .stick-axis-label{font-size:10px}.external-control-deck .stick-axis-label small{display:none}.external-control-deck .stick-axis-label output{font-size:11px}.external-control-deck .controls{position:static;width:100%;height:124px;display:grid;grid-template-columns:48px 1fr;gap:8px;padding:0}.external-control-deck .throttle-control{padding:0}.external-control-deck .throttle-control label{font-size:10px}.external-control-deck .throttle-control output{font-size:12px}.external-control-deck .throttle-track{padding:5px 0}.external-control-deck .throttle-track input{width:8px}.external-control-deck .throttle-track input::-webkit-slider-thumb{width:29px;height:15px}.external-control-deck .lever-mark,.external-control-deck .control-key{display:none}.external-control-deck .detent-buttons{gap:2px}.external-control-deck .detent-buttons button{font-size:9px;padding:3px}.external-control-deck .switches{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:0}.external-control-deck .cockpit-switch{min-height:0;padding:3px;gap:1px;border-radius:4px;border-bottom-width:2px}.external-control-deck .cockpit-switch>span:first-child{font-size:10px}.external-control-deck .cockpit-switch small,.external-control-deck .cockpit-switch kbd{font-size:8px}.external-control-deck .gear-lights{gap:5px;margin:2px 0}.external-control-deck .gear-lights i{width:5px;height:5px}.external-control-deck .flap-status{font-size:10px}.external-control-deck .flap-control-buttons button{font-size:10px;padding:0 5px}
 .external-instruments{position:absolute;z-index:4;left:1.6%;top:auto;bottom:7%;width:calc(96% - clamp(180px,24cqw,320px));max-width:750px;max-height:40%;overflow:auto;padding:8px;background:#0c1823a3;border:1px solid #91a9ba55;border-radius:8px}.external-instruments .fcu-panel{position:static;display:flex;flex-wrap:wrap;width:100%;height:auto;padding:5px;gap:5px;border:0}.external-instruments .fcu-selection{min-width:64px}.external-instruments .fcu-label{font-size:10px}.external-instruments .fcu-selection output{font-size:15px}.external-instruments .fcu-selection button{font-size:11px}.external-instruments .fcu-mode{height:37px;min-width:42px;font-size:11px;padding:4px}.external-instruments .fcu-mode small{font-size:9px}.external-canvases{display:grid;grid-template-columns:2fr 1fr 1fr;gap:5px;margin-top:6px}.external-canvases .instrument{position:static;width:100%;height:100%;border-radius:4px}
 .view-exterior .radio-caption{bottom:39%;max-width:31%;right:1.6%}.view-exterior .atc-stack{right:1.6%;top:15%;max-width:28%}.view-exterior .procedure-panel,.view-exterior .ground-panel,.view-exterior .journey-panel{top:15%;left:1.6%;max-height:42%;width:23cqw}.view-exterior .cockpit-footer{pointer-events:none}.view-exterior .cockpit-footer button,.view-exterior .cockpit-footer a{pointer-events:auto}
-@media(max-width:850px){.view-selector{top:9%;padding:2px}.view-selector button{padding:4px 6px;gap:3px}.view-selector kbd{font-size:9px}.external-metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.external-flight-data{padding:8px}.external-status{gap:6px;margin-top:7px}.external-camera-hint{line-height:1.4;margin-top:6px}.external-control-deck{padding:6px}.external-control-deck .controls{height:94px;grid-template-columns:40px 1fr;gap:4px}.external-control-deck .stick-readout{height:38px;grid-template-columns:38px 1fr 1fr;gap:5px;margin-bottom:5px}.external-control-deck .stick-pad{width:38px;height:38px}.external-control-deck .stick-axis-label{font-size:8px}.external-control-deck .stick-axis-label output{font-size:9px}.external-control-deck .cockpit-switch>span:first-child{font-size:8px}.external-control-deck .cockpit-switch small,.external-control-deck .cockpit-switch kbd{font-size:7px}.external-control-deck .throttle-control label{font-size:8px}.view-exterior .radio-caption{bottom:59%;font-size:1.4cqw;max-width:39%}.view-exterior .atc-stack{max-width:34%;top:15%}.external-instruments{max-height:40%;padding:6px}.view-exterior .procedure-panel,.view-exterior .ground-panel,.view-exterior .journey-panel{max-height:34%;width:29cqw}}
+@media(max-width:850px){.external-metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.external-flight-data{padding:8px}.external-status{gap:6px;margin-top:7px}.external-camera-hint{line-height:1.4;margin-top:6px}.external-control-deck{padding:6px}.external-control-deck .controls{height:94px;grid-template-columns:40px 1fr;gap:4px}.external-control-deck .stick-readout{height:38px;grid-template-columns:38px 1fr 1fr;gap:5px;margin-bottom:5px}.external-control-deck .stick-pad{width:38px;height:38px}.external-control-deck .stick-axis-label{font-size:8px}.external-control-deck .stick-axis-label output{font-size:9px}.external-control-deck .cockpit-switch>span:first-child{font-size:8px}.external-control-deck .cockpit-switch small,.external-control-deck .cockpit-switch kbd{font-size:7px}.external-control-deck .throttle-control label{font-size:8px}.view-exterior .radio-caption{bottom:59%;font-size:1.4cqw;max-width:39%}.view-exterior .atc-stack{max-width:34%;top:15%}.external-instruments{max-height:40%;padding:6px}.view-exterior .procedure-panel,.view-exterior .ground-panel,.view-exterior .journey-panel{max-height:34%;width:29cqw}}
 
-.external-paused{position:absolute;z-index:3;left:50%;top:10%;transform:translateX(-50%);padding:6px 12px;border:1px solid #b9cbd644;border-radius:5px;background:#11202b99;color:#b6cbd8;font-size:clamp(9px,.9cqw,13px);pointer-events:none}
 .stage.view-exterior .procedure-panel,.stage.view-exterior .ground-panel,.stage.view-exterior .journey-panel{left:1.6%;top:15%;max-height:42%;width:23cqw}
 @media(max-width:850px){.stage.view-exterior .procedure-panel,.stage.view-exterior .ground-panel,.stage.view-exterior .journey-panel{max-height:34%;width:29cqw}}
 .external-control-deck .controls{grid-template-columns:48px minmax(0,1fr)}.external-control-deck .switches{min-width:0;grid-template-columns:repeat(2,minmax(0,1fr))}.external-control-deck .systems-pair{display:contents}.external-control-deck .cockpit-switch{min-width:0}.external-control-deck .flap-buttons{width:100%;gap:2px}.external-control-deck .flap-buttons button{min-width:15px;font-size:10px;padding:0 3px}.external-control-deck .flap-buttons span{font-size:7px}.external-control-deck .systems-pair .cockpit-switch>span:first-child{white-space:normal;line-height:1.15}
 @media(max-width:850px){.external-control-deck .controls{grid-template-columns:40px minmax(0,1fr)}}
 
-@media(max-width:850px){.external-paused{left:auto;right:1.6%;top:9%;transform:none;max-width:44%;font-size:8px;padding:4px 5px;text-align:right}}
 
 .external-control-deck .controls{height:144px}.external-control-deck .throttle-control{display:grid;grid-template-rows:12px 18px minmax(36px,1fr) 34px;gap:2px;justify-items:center}.external-control-deck .throttle-control label{white-space:nowrap;font-size:8px;line-height:12px}.external-control-deck .throttle-control output{line-height:18px}.external-control-deck .throttle-track{height:100%;min-height:36px;padding:3px 0}.external-control-deck .throttle-track input{height:100%;min-height:30px}.external-control-deck .detent-buttons{height:34px}.external-control-deck .detent-buttons button{height:16px;line-height:14px;padding:0}
 @media(max-width:850px){.external-control-deck .controls{height:124px}}
@@ -598,7 +631,6 @@ html[lang=en] .help-panel{max-height:86%;overflow-y:auto}
 .history-manual-nav{margin-top:8px;font-size:11px}.history-manual-nav label{display:grid;gap:4px;color:#bfd0d4}.history-manual-nav select{width:100%;min-height:30px;padding:4px 7px;background:#20343f;color:#edf2f1;border:1px solid #ffffff35;border-radius:5px;font:inherit}.history-manual-nav p{margin:5px 0;font-size:10px;line-height:1.4}.history-manual-nav small{display:block;font-size:10px;color:#acc0c5;line-height:1.4}
 @media(max-height:520px){.history-panel-manual{max-height:210px}.history-manual-nav{margin-top:6px}.history-manual-nav select{min-height:28px}}
 /* Reserve the lower control deck on short landscape screens. */
-.view-selector{z-index:6}
 .airport-attribution{max-width:60%;font-size:clamp(7px,.75cqw,10px)}
 @media(max-height:520px){
  .history-panel-manual{top:20%;max-height:24%;padding:6px 8px}
@@ -678,25 +710,34 @@ html[lang=en] .help-panel{max-height:86%;overflow-y:auto}
 .configuration-warning strong { display:block; color:#fff1ec; letter-spacing:.02em; }
 .configuration-warning span { color:#ffd68e; }
 
-/* Keep flight tasks between the view selector and the instrument deck. */
-.stage .procedure-panel.task-panel {
- left:1.6%;top:max(14%,calc(8% + 38px));width:26cqw;max-height:36%;
- padding:.65cqw .85cqw;background:#102333ce;font-size:clamp(11px,.92cqw,15px);line-height:1.38;
- overflow-wrap:anywhere;overscroll-behavior:contain;scrollbar-gutter:stable;
+/* The deck begins at 51% in the cockpit and 53% with exterior instruments open. */
+.stage { --task-top:calc(1.4% + var(--tool-size) + clamp(25px,2cqw,36px) + 2 * var(--tool-gap) + 8px) }
+.stage .history-panel:not(.history-panel-manual),.stage .procedure-panel.cx780-panel {
+ top:var(--task-top);max-height:calc(50% - var(--task-top));
+}
+.stage .procedure-panel.task-panel,.stage.view-exterior .procedure-panel.task-panel {
+ left:1.6%;top:var(--task-top);width:26cqw;max-height:calc(50% - var(--task-top));
+ padding:.55em .8em;font-size:clamp(12px,1cqw,16px);line-height:1.35;
+ overflow-wrap:anywhere;overscroll-behavior:contain;
  scrollbar-color:#9bb9cb #142430;scroll-padding-block:6px;font-variant-numeric:tabular-nums;
 }
-.stage.view-exterior .procedure-panel.task-panel { max-height:38% }
-.stage.view-exterior.instruments-expanded .task-panel { max-height:34% }
+.stage:not(:has(.task-panel,.history-panel,.cx780-panel)) .atc-stack {
+ top:var(--task-top);left:1.6%;right:auto;width:29cqw;max-width:none;font-size:clamp(11px,1cqw,16px);
+}
+.stage:not(.result-active,.ground-cinematic) .radio-caption:not(.taca110) { background:var(--flight-surface) }
+.stage .external-flight-data,.stage .external-control-deck,.stage .external-instruments { background:var(--flight-surface) }
+.task-panel .fix-name,.atc-stack .fix-name { font-weight:700;color:#fff }
+.task-panel .takeoff-cleared { color:#a4dfb3 }
 .task-panel :is(.procedure-heading,.procedure-data,.ground-data) { flex-wrap:wrap;gap:.15em .6em;align-items:baseline }
 .task-panel :is(.procedure-data,.ground-data,.ground-hint,.ground-keys,.ground-permission,.journey-note,.recovery-note,.mission-alert,ul) { margin:.32em 0;line-height:inherit }
 .task-panel :is(.procedure-data,.ground-data,.ground-hint,.ground-keys,.ground-permission,.recovery-note,.mission-alert,li,button,.gate-history span,.gate-history b) { font:inherit }
-.task-panel .procedure-heading { font-size:.95em;color:#bad1df;flex-direction:row-reverse;text-align:right }
-.task-panel .procedure-heading b { font-size:1.15em;font-weight:650;color:white;text-align:left }
+.task-panel .procedure-heading { font-size:.95em;color:#bad1df;text-align:right }
+.task-panel .procedure-heading b { font-size:1.15em;font-weight:650;color:var(--flight-text);text-align:left }
 .task-panel .procedure-data { color:#e7edf3 }
 .task-panel .procedure-data strong,.task-panel li.checked { color:#a4dfb3 }
 .task-panel .ground-map { max-height:9cqw;margin:.4em auto }
 .task-panel .ground-permission { padding:0 0 .35em }
-.task-panel .inline-clearance { margin:.35em 0;padding:.35em 0;border-block:1px solid #a4c8d733 }
+.task-panel .inline-clearance { margin:.25em 0;padding:.25em 0;border-block:1px solid #a4c8d733 }
 .task-panel ~ .aural-ack { max-width:43%;white-space:normal;overflow-wrap:anywhere }
 .task-panel ul { gap:.18em }
 .task-panel li { align-items:baseline;color:#d4e3ec }
@@ -710,11 +751,31 @@ html[lang=en] .help-panel{max-height:86%;overflow-y:auto}
 .task-details summary { cursor:pointer;color:#b7daed;padding:.35em 0 }
 .task-panel:focus-visible,.task-panel :focus-visible { outline:2px solid #a2dfff;outline-offset:-2px }
 @container (max-width:950px){
- .stage .procedure-panel.task-panel { width:34cqw;top:calc(9% + 34px);max-height:calc(42% - 34px);padding:6px 8px }
- .stage.view-exterior .procedure-panel.task-panel { max-height:calc(41% - 34px) }
- .task-panel ~ .aural-ack { left:58%;max-width:42% }
+ .stage .procedure-panel.task-panel,.stage.view-exterior .procedure-panel.task-panel,
+ .stage:not(:has(.task-panel,.history-panel,.cx780-panel)) .atc-stack { width:40cqw;padding:2px 6px;font-size:11px;line-height:1.22 }
+ .stage .apron-controls,.stage .atc-stack,.stage .terrain-alert { top:var(--task-top) }
+ .stage .stall-alert { top:calc(var(--task-top) + 35px) }
+ .stage:not(.result-active) .airport-attribution { top:var(--task-top);max-width:54%;text-align:right }
+ .stage:not(.result-active,.ground-cinematic) .radio-caption:not(.taca110) { width:37%;max-width:37% }
+ .stage:not(.result-active,.ground-cinematic) .radio-caption:not(.taca110) p { font-size:11px;line-height:1.32 }
+ .stage:not(.result-active,.ground-cinematic) .radio-caption:not(.taca110)>span { font-size:10px }
+ .stage:not(.result-active,.ground-cinematic) .radio-caption:not(.taca110) small { font-size:9px }
+ .stage:not(.result-active) .callout-banner { top:var(--task-top);left:53%;max-width:26%;white-space:normal;font-size:11px }
+ .task-panel :is(.ground-hint,.ground-data,.ground-permission,ul) { margin:.15em 0 }
+ .task-panel .inline-clearance { margin:.12em 0;padding:.18em 0 }
+ .task-panel .clearance-row { gap:0 .55em }
+ .task-panel .procedure-heading { font-size:1em;gap:.1em .35em }
+ .task-panel .procedure-heading b { font-size:1em }
+ .task-panel .landing-actions { display:grid;grid-template-columns:1.45fr 1fr;gap:.3em }
+ .task-panel .landing-actions button:only-child { grid-column:1/-1 }
+ .task-panel .landing-actions button { width:auto;line-height:1.16 }
+ .task-panel button,.task-details summary { padding:.22em;margin:0 }
+ .task-panel ~ .aural-ack { left:61%;max-width:40% }
  .task-panel .ground-map { max-height:105px }
- .task-panel .landing-actions { flex-wrap:wrap }
- .task-panel .goaround-button { width:100% }
- .task-panel button,.task-details summary { min-height:28px }
+ .task-panel .ground-permission { padding-bottom:0 }
+ .task-panel.ground-panel:has(.skip-taxi):not(:has(details[open])) {
+  display:grid;grid-template-columns:1.3fr 1fr;column-gap:.3em;
+ }
+ .ground-panel :is(.procedure-heading,.ground-permission,.ground-data,.ground-hint) { grid-column:1/-1 }
+ .task-panel button,.task-details summary { min-height:25px }
 }

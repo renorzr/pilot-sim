@@ -1,5 +1,5 @@
 import {useLayoutEffect,useRef} from 'react';
-import {ArrowLeft,Gear,SpeakerHigh,SpeakerSlash,X} from '@phosphor-icons/react';
+import {ArrowLeft,Gear,Info,Pause,Play,SquaresFour,SpeakerHigh,SpeakerSlash,X} from '@phosphor-icons/react';
 import {CloudlineMark} from './BrandMark.jsx';
 
 export function MenuButton({className='',primary=false,...props}){
@@ -28,6 +28,20 @@ export function MenuHeader({onHome,onReturn,onSettings,languageSwitch,...sound})
  </header>;
 }
 
+// Keep the view selector and exterior camera live while flight controls are disabled.
+export function PauseMenu({onResume,onHelp,onMenu}){
+ const title=useRef(null);
+ useLayoutEffect(()=>{title.current.focus({preventScroll:true});},[]);
+ return <section className="menu-dialog pause-menu" role="dialog" aria-labelledby="pause-title">
+  <h2 id="pause-title" ref={title} tabIndex={-1}><Pause weight="fill"/>飞行已暂停</h2>
+  <MenuButton primary onClick={onResume}><Play weight="fill"/>继续飞行 <kbd>P / Esc</kbd></MenuButton>
+  <div>
+   <MenuButton onClick={onHelp}><Info/>操作说明 <kbd>H</kbd></MenuButton>
+   <MenuButton onClick={onMenu}><SquaresFour/>选择关卡</MenuButton>
+  </div>
+ </section>;
+}
+
 // The native modal stack makes the covered window inert and restores its trigger.
 export function MenuDialog({name,title,onClose,children}){
  const ref=useRef(null);
@@ -39,7 +53,7 @@ export function MenuDialog({name,title,onClose,children}){
  },[]);
  function keys(e){
   e.stopPropagation();
-  if(e.key==='Escape'){
+  if(e.key==='Escape'||(name==='help'&&e.code==='KeyH')){
    e.preventDefault();
    if(!e.repeat)onClose();
   }

@@ -42,11 +42,11 @@ function Logbook({logbook,progress,historyProgress,open}){
  </div>;
 }
 
-export function HomeMenu({firstMenu,state,started,progress,historyProgress,logbook,onClose,onChoose,onResume,
+export function HomeMenu({catalogViews,firstMenu,state,started,progress,historyProgress,logbook,onClose,onChoose,onResume,
  languageSwitch,settings,onHelp,onNavigate,selectionError}){
  const current=getLevel(state.levelId);
  const [page,setPage]=useState(firstMenu?'home':current.stage??'training');
- const [entry,setEntry]=useState(firstMenu?null:{id:current.id});
+ const [entry,setEntry]=useState(firstMenu||catalogViews.current[current.stage??'training']?null:{id:current.id});
  const [preferences,setPreferences]=useState(false),[pending,setPending]=useState(null);
  const root=useRef(null),previous=useRef(null);
  const home=page==='home',active=started&&!state.result,recent=logbook.entries[0];
@@ -101,7 +101,7 @@ export function HomeMenu({firstMenu,state,started,progress,historyProgress,logbo
    {selectionError&&<p role="alert">{selectionError}</p>}
    {page==='records'?<Logbook {...{logbook,progress,historyProgress,open}}/>:
     <LevelSelect key={page} stage={page} progress={progress} historyProgress={historyProgress}
-     currentId={entry?.id} initialModel={entry?.model} currentAircraft={state.aircraft} onChoose={choose}/>}
+     catalogViews={catalogViews} currentId={entry?.id} initialModel={entry?.model} currentAircraft={state.aircraft} onChoose={choose}/>}
   </>}
   {preferences&&<Settings {...settings} onClose={()=>setPreferences(false)} onHelp={onHelp}/>}
   {pending&&<MenuDialog name="confirm" title={pending.options?.practice?'阶段练习':'切换任务'} onClose={()=>setPending(null)}>

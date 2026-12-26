@@ -105,6 +105,7 @@ export function App(){
   const viewState=useRef(null);if(!viewState.current){let mode='cockpit';try{mode=localStorageSafe()?.getItem('pilot-sim.view')||mode;}catch{}viewState.current=createViewState(mode);}
   const[viewMode,setViewModeUI]=useState(viewState.current.mode),[externalInstruments,setExternalInstruments]=useState(true),cameraPointers=useRef(new Map());
   const[historyProgress,setHistoryProgress]=useState(()=>loadHistoricalProgress(localStorageSafe()));
+  const catalogViews=useRef({});
   const [firstMenu,setFirstMenu]=useState(true);
   const [logbook,setLogbook]=useState(()=>readLogbook(localStorageSafe()));
   const [selectionError,setSelectionError]=useState('');
@@ -613,7 +614,7 @@ export function App(){
     </output>}
     {resultActive&&<ReplayControls flight={state.airline?.flight} onSeek={state.taca110?seekReplay:null} prelude={failureState} onSkipPrelude={skipFailure} onPausePrelude={pauseFailure} status={replayState} panel={resultPanel} onPanel={toggleResult} onPause={pauseReplay} onStep={stepReplay} onMenu={openLevels} onRestart={()=>reset(state.mode,true)}/>}
   </div>{!state.result&&<aside className="touch-controls" aria-label="触屏操纵" inert={showLevels||portrait||cutsceneActive||paused}><span>↑ 前推压头 · ↓ 后拉抬头 · 松手回中</span><div className="touch-buttons"><button {...pointer('left')} aria-label="左转"><ArrowLeft/></button><button {...pointer('up')} aria-label="前推压机头"><ArrowUp/></button><button {...pointer('down')} aria-label="后拉抬机头"><ArrowDown/></button><button {...pointer('right')} aria-label="右转"><ArrowRight/></button><button {...pointer('brake')}>刹车</button></div></aside>}{portrait&&!showLevels&&<div className="orientation-guard"><section className="orientation-dialog" role="dialog" aria-modal="true" aria-labelledby="orientation-title" aria-describedby="orientation-description" tabIndex={-1}><div className="orientation-symbol" aria-hidden="true"><ArrowCounterClockwise size={34}/></div><h1 id="orientation-title">请横屏游玩</h1><p id="orientation-description">旋转设备或加宽窗口后继续。</p>{started&&<p className="orientation-paused">飞行已暂停，转回横屏后点击继续。</p>}<button disabled={cutsceneActive} className="orientation-language" onClick={()=>setLanguage(language==='zh'?'en':'zh')}>{language==='zh'?'English':'ZH'}</button></section></div>}
-    {showLevels&&<HomeMenu {...{firstMenu,state,started,progress,historyProgress,languageSwitch,logbook,selectionError}}
+    {showLevels&&<HomeMenu {...{catalogViews,firstMenu,state,started,progress,historyProgress,languageSwitch,logbook,selectionError}}
       settings={{muted,toggleSound,cloudLimit,changeClouds:cycleClouds,cabinScale,changeCabin:cycleCabin}}
       onHelp={()=>setHelp(true)}
       onNavigate={()=>{selection.current++;setSelectionError('');}}

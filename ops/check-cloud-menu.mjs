@@ -56,6 +56,7 @@ async function matrix(width,height,en){
  const prefix=(en?'en':'zh')+'-'+width+'-';
  if(mode==='matrix')await capture(prefix+'home');
  await stage('training');
+ await click('.category-list button:first-child');
  assert.equal(await b.evaluate('document.querySelectorAll(".level-tile").length'),TRAINING_MISSIONS.length);
  await capture(prefix+'training');await checkCards();
  await click('.level-tile:last-child');await focus('.level-tile:last-child');
@@ -174,9 +175,77 @@ async function planner(){
  assert.equal(await snapshot('levelId'),'pkx-hgh');
  await capture('route-briefing');
 }
+const tile=id=>'[data-level-id="'+id+'"]';
+const position=()=>b.evaluate(`(()=>{
+ const grid=document.querySelector('.level-grid'),detail=document.querySelector('.detail-scroll');
+ return {category:document.querySelector('.category-list [aria-pressed=true]').textContent,
+  selected:document.querySelector('.level-tile.selected').dataset.levelId,grid:grid.scrollTop,detail:detail.scrollTop};
+})()`);
+async function remember(id){
+ await click(tile(id));await tick();
+ await b.evaluate('document.querySelector(".detail-scroll").scrollBy(0,85)');
+ await tick();
+ const before=await position();
+ assert.equal(before.selected,id);
+ return before;
+}
+async function returnFromBriefing(before){
+ await click('.enter-level');await wait('.briefing-card');
+ assert.equal(await snapshot('levelId'),before.selected);
+ await click('.level-menu-button');await wait('.catalog');await tick();
+ assert.deepEqual(await position(),before);
+ console.log(Date.now()-start,'Briefing return',before);
+}
+async function catalog(){
+ await language(false);await size(844,390);await stage('training');
+ await click('.category-list button:nth-child(4)');
+ const training=await remember('flap-jam');
+ assert(training.grid>0&&training.detail>0);
+ await home();await stage('history');
+ await click('.category-list button:nth-child(2)');
+ const history=await remember('history-ural178');
+ assert(history.grid>0&&history.detail>0);
+ await home();await stage('training');await tick();
+ assert.deepEqual(await position(),training);
+ await home();await stage('history');await tick();
+ assert.deepEqual(await position(),history);
+ await click('.category-list button:first-child');await home();
+}
+async function catalogLayout(){
+ for(const [w,h] of [[1672,941],[844,390],[375,812]]){
+  await size(w,h);
+  for(const en of [false,true]){
+   await language(en);
+   const prefix=(en?'en':'zh')+'-'+w+'-';
+   if(mode==='catalog'){
+    await stage('training');await click('.category-list button:first-child');
+    await click(tile('takeoff'));await click(tile('ils-approach'));
+    await capture(prefix+'training');await checkCards();
+    await home();
+   }
+   await stage('history');
+   await click(tile('history-us1549'));await click(tile('history-sichuan8633'));
+   await capture(prefix+'history');await checkCards();
+   assert(await b.evaluate('getComputedStyle(document.querySelector(".historical-records")).fontSize===getComputedStyle(document.querySelector(".detail-scroll")).fontSize'));
+   await home();
+  }
+ }
+}
+async function smoke(){
+ await size(844,390);await stage('training');
+ await click('.category-list button:last-child');
+ const before=await remember('dual-glide');
+ assert(before.grid>0&&before.detail>0,JSON.stringify(before));
+ await returnFromBriefing(before);
+}
 try{
  await b.waitFor('window.__flightSim&&!!document.querySelector(".home-menu")',60000);
- if(mode==='actions')await interactions();
+ if(mode==='smoke')await smoke();
+ else if(mode==='catalog'||mode==='history-layout'){
+  if(mode==='catalog')await catalog();
+  await catalogLayout();
+ }
+ else if(mode==='actions')await interactions();
  else if(mode==='route')await planner();
  else if(mode==='progress'){
   await language(false);

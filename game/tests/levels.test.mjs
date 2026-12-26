@@ -121,7 +121,7 @@ test('progress retains unchanged lessons but invalidates old climb-only engine s
  const s=createFlight(null,{levelId:'engine-out'});s.result={success:true,levelCleared:true,score:95};const next=recordResult(p,s);assert.equal(next.levels['engine-out'].revision,2);assert.equal(next.levels['engine-out'].bestScore,95);
 });
 test('best records persist without decreasing and phase practice cannot overwrite them',()=>{
- const values=new Map(),store={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};let p=loadProgress(store);const s=createFlight(null,{levelId:'takeoff'});s.result={success:true,levelCleared:true,score:94};p=recordResult(p,s);assert(saveProgress(store,p));assert.deepEqual(loadProgress(store),p);assert.equal(recommendedLevel(p).id,'short-landing');s.result.score=70;assert.equal(recordResult(p,s),p);s.mission.practice=true;s.result.score=100;assert.equal(recordResult(p,s),p);
+ const values=new Map(),store={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};let p=loadProgress(store);const s=createFlight(null,{levelId:'takeoff'});s.result={success:true,levelCleared:true,score:94};p=recordResult(p,s);assert(saveProgress(store,p));assert.deepEqual(loadProgress(store),p);assert.equal(p.levels.takeoff.stars,3);assert.equal(recommendedLevel(p).id,'short-landing');s.result.score=70;assert.equal(recordResult(p,s),p);s.mission.practice=true;s.result.score=100;assert.equal(recordResult(p,s),p);
 });
 test('corrupt or denied local storage never blocks flight or creates achievements',()=>{
  const bad={getItem:()=>{throw Error();},setItem:()=>{throw Error();}};assert.deepEqual(loadProgress(bad),normalizeProgress(null));assert(!saveProgress(bad,normalizeProgress(null)));assert.deepEqual(normalizeProgress({levels:{unknown:{bestScore:100},takeoff:{bestScore:NaN}}}),normalizeProgress(null));
@@ -145,4 +145,31 @@ test('logbook records genuine starts, separates practice, filters obsolete entri
  const rows=bestFlights(old,{records:{}});
  assert.equal(rows[0].stars,3);
  assert.equal(rows[0].model,'a320');
+});
+
+test('menu categories always select a visible mission and explicit logbook targets take priority',async()=>{
+ const {TRAINING_MISSIONS,HISTORICAL_MISSIONS}=await import('../src/missions/catalog.js');
+ const {trainingCategories,historyCategories,catalogSelection,trainingCovers}=await import('../src/missions/menu-catalog.js');
+ for(const [list,categories] of [[TRAINING_MISSIONS,trainingCategories],[HISTORICAL_MISSIONS,historyCategories]]){
+  assert.equal(list.filter(categories[0][1]).length,list.length);
+  for(const [category,[,matches]] of categories.entries()){
+   assert(list.some(matches));
+   for(const selected of ['removed',...list.map(l=>l.id)]){
+    const view=catalogSelection(list,categories,TRAINING_MISSIONS[0],{category,selected});
+    assert(list.some(l=>matches(l)&&l.id===view.selected));
+    if(list.some(l=>matches(l)&&l.id===selected))assert.equal(view.selected,selected);
+   }
+   for(const target of list){
+    const view=catalogSelection(list,categories,null,{category,selected:'removed'},target.id);
+    assert.equal(view.selected,target.id);
+    assert.equal(view.category,matches(target)?category:0);
+   }
+  }
+ }
+ for(const l of TRAINING_MISSIONS){
+  assert(trainingCovers[l.id],l.id);
+  assert((await stat(new URL('../../public/assets/brand/'+trainingCovers[l.id]+'.webp',import.meta.url))).size>0);
+  assert([1,2,3].includes(l.difficulty));
+ }
+ for(const l of HISTORICAL_MISSIONS)assert.equal(new Date(l.eventDate).toISOString().slice(0,10),l.eventDate);
 });

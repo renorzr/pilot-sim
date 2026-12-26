@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {stat}from 'node:fs/promises';
 import {createFlight,advanceFlight,advanceSimulation,setDetent,setLever,stepFlaps,skipPushback,cycleAutoBrake,toggleAutoThrust,restoreCheckpoint,setEngineStatus,KT}from '../src/flight.js';
-import {DEPARTURE,airportIntro,groundActive,groundFrozen,skipTaxi,skipAirportIntro}from '../src/missions/ground.js';
+import {afterGroundPhysics,groundTarget,remainingTaxiDistance,entryPoints,recordedDepartures,DEPARTURE,airportIntro,groundActive,groundFrozen,skipTaxi,skipAirportIntro}from '../src/missions/ground.js';
 import {groundPilot}from './ground-pilot.mjs';
 import {pilotInput}from './pilot.mjs';
 import {holdRadioForPlayback,setRadioLanguage,clipUrl,radioClipDuration}from '../src/comms/radio.js';
@@ -165,4 +165,100 @@ test('legacy gate snapshots keep separate targets and actual positions; taxi-in 
  const arrival=createFlight('landing');
  arrival.airborne=false;arrival.landed=true;arrival.ground={arrival:true,stage:'taxi-in'};
  assert.equal(stepFlaps(arrival,-1),false);assert.equal(arrival.flaps,arrival.landingConfig);
+});
+
+// Local metre coordinates keep intersection and return-lane cases away
+// from the protected runway. Feed consecutive motion samples, not indices.
+function routeFixture(t,vertices){
+ const s=create();
+ const taxiPoints=vertices.map(([x,z])=>({x:x-500,z:z-500}));
+ recordedDepartures.daxing={...DEPARTURE,taxiPoints};
+ t.after(()=>delete recordedDepartures.daxing);
+ s.ground.stage='taxi';
+ s.airData.groundSpeed=5;
+ return s;
+}
+function sample(s,dx,dz,n=1){
+ for(let j=0;j<n;j++){
+  const previous={x:s.x,z:s.z};
+  s.x+=dx;s.z+=dz;s.time+=.1;
+  afterGroundPhysics(s,previous,.1,{checkpoint(){}});
+ }
+}
+for(const side of [-1,1])test('recover a missed '+(side<0?'left':'right')+' turn after parallel drift',t=>{
+ const s=routeFixture(t,[[0,80],[0,0],[side*100,0]]);
+ Object.assign(s,{x:-500+side*20,z:-482,yaw:side*Math.PI/2});
+ sample(s,.5*side,0,10);
+ assert.equal(s.ground.routeIndex,1);
+ sample(s,0,-.5,36);
+ sample(s,.5*side,0,3);
+ assert.equal(s.ground.routeIndex,1);
+ sample(s,.5*side,0,7);
+ const target=groundTarget(s);
+ assert.equal(target.index,2);
+ assert.equal(target.crossTrack,0);
+ assert.equal((target.x-s.x)*side,15);
+ assert.equal(remainingTaxiDistance(s),70);
+ assert(!s.ground.heldShort&&!s.ground.entryCleared&&!s.result);
+ sample(s,.5*side,0,10);
+ assert.equal(remainingTaxiDistance(s),65);
+});
+
+test('rejoining after short bends measures the route but skip still charges the direct leg',t=>{
+ const s=routeFixture(t,[[0,80],[0,0],[6,0],[10,-4],[10,-70],[90,-70]]);
+ Object.assign(s,{x:-487,z:-525,yaw:0});
+ sample(s,0,-.5,10);
+ const target=groundTarget(s);
+ assert.equal(target.index,4);
+ assert.equal(target.crossTrack,3);
+ assert.equal(target.x,-490);
+ assert.equal(target.z,s.z-15);
+ assert(Math.abs(remainingTaxiDistance(s)-(40+80))<1e-6);
+ assert(skipTaxi(s));
+ assert(Math.abs(s.ground.remainingAtSkip-(Math.hypot(3,40)+80))<1e-6);
+});
+
+test('rejoin requires movement, heading and continuous forward samples',t=>{
+ const s=routeFixture(t,[[0,70],[0,0],[80,0]]);
+ Object.assign(s,{x:-470,z:-500,yaw:Math.PI/2});
+ sample(s,0,0,20);
+ sample(s,-.5,0,10);
+ s.yaw=-Math.PI/2;
+ sample(s,.5,0,10);
+ sample(s,-.5,0,10);
+ s.yaw=Math.PI/2;
+ sample(s,.5,0,4);
+ sample(s,0,0);
+ sample(s,.5,0,4);
+ assert.equal(s.ground.routeIndex,1);
+ sample(s,.5,0,2);
+ assert.equal(s.ground.routeIndex,2);
+});
+
+for(const [label,vertices] of [
+ ['crossing',[[0,50],[0,0],[50,0],[30,25],[30,-30]]],
+ ['parallel',[[0,50],[0,0],[60,0],[60,8],[0,8]]],
+ ['distant loop',[[0,50],[0,0],[-120,0],[-120,90],[10,90],[10,0],[70,0]]],
+])test('rejoin rejects a '+label+' within the route corridor',t=>{
+ const s=routeFixture(t,vertices);
+ Object.assign(s,{x:-475,z:-500,yaw:Math.PI/2});
+ sample(s,.5,0,16);
+ assert.equal(s.ground.routeIndex,1);
+ assert(!s.result);
+});
+
+test('rejoin across short entry chords cannot grant lineup or takeoff clearance',()=>{
+ const s=atHold();
+ until(s,s=>s.ground.entryCleared);
+ const taxi=s.ground.routeIndex;
+ Object.assign(s,{x:0,z:-113,yaw:0});
+ s.airData.groundSpeed=5;
+ sample(s,0,-.5,10);
+ assert.equal(s.ground.entryIndex,entryPoints(s).length-1);
+ assert.equal(s.ground.routeIndex,taxi);
+ assert(groundTarget(s).z<s.z&&Math.abs(remainingTaxiDistance(s)-57)<.1);
+ sample(s,0,-.5,100);
+ s.airData.groundSpeed=0;sample(s,0,0,10);
+ assert.equal(s.ground.stage,'lineup');
+ assert(!s.ground.lineupComplete&&!s.ground.takeoffCleared&&!s.radio.fired.takeoff);
 });

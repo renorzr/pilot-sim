@@ -195,7 +195,7 @@ function groundNavigation(c,s,w,h){
   if(entry){const p=map(DEPARTURE.lineup);line(c,p[0]-7,p[1],p[0]+7,p[1],green,3);text(c,rw,p[0]+9,p[1],11,green);}
   polygon(c,[[cx,py-13],[cx-9,py+8],[cx,py+3],[cx+9,py+8]],yellow);c.restore();
   line(c,12,271,w-12,271,'#2c3b47');text(c,g.arrival?'TAXI TO STAND':entry?'LINE UP':'HOLD SHORT',12,289,12,g.arrival||g.entryCleared?green:'#ffbf78');
-  const distance=entry?Math.hypot(s.x-DEPARTURE.lineup.x,s.z-DEPARTURE.lineup.z):remainingTaxiDistance(s);text(c,Math.round(distance)+' M',w-12,289,14,green,'right');
+  text(c,Math.round(remainingTaxiDistance(s))+' M',w-12,289,14,green,'right');
   text(c,g.arrival?g.runwayVacated?'RUNWAY VACATED':'VACATE VIA '+g.exit:g.entryCleared?'ENTRY CLEARED':'HOLD SHORT OF '+rw,12,309,10,g.arrival||g.entryCleared?green:'#ffbf78');
 }
 function engine(c,s,w,h) {

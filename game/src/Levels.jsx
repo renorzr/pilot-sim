@@ -1,6 +1,8 @@
 import {UralResult} from './history/ural178/Panel.jsx';
 import {crossingRestrictionDetail} from './missions/airline-navigation.js';
-import {getLanguage,t} from './i18n/index.js';
+import {t} from './i18n/index.js';
+import {FlightReport,ReportRoute,ReportScore} from './FlightReport.jsx';
+import {flightReport} from './missions/flight-report.js';
 import {GameIcon} from './BrandMark.jsx';
 import {TacaResult} from './history/taca110/Panel.jsx';
 import {Cx780Result} from './history/cx780/Panel.jsx';
@@ -17,8 +19,8 @@ import {MenuButton} from './MenuComponents.jsx';
 import {bestFlights} from './missions/logbook.js';
 import {AirlineSelect} from './AirlineSelect.jsx';
 import {useLayoutEffect,useRef,useState} from 'react';
-import {ArrowRight,ArrowCounterClockwise,CheckCircle,Star,X} from '@phosphor-icons/react';
-import {TRAINING_MISSIONS,AIRPORT_MISSIONS,AIRLINE_ROUTES,HISTORICAL_MISSIONS,flightLevel,getLevel,nextLevel,starsFor} from './missions/catalog.js';
+import {ArrowRight,CheckCircle,Star} from '@phosphor-icons/react';
+import {TRAINING_MISSIONS,HISTORICAL_MISSIONS,flightLevel,getLevel,nextLevel} from './missions/catalog.js';
 import {recommendedLevel} from './missions/progress.js';
 import {aircraftSelectionAvailable} from './missions/aircraft-selection.js';
 import {radioAltitude,KT} from './flight.js';
@@ -120,7 +122,7 @@ function Catalog({stage,progress,historyProgress,currentId,onChoose}){
   </aside>
  </div>;
 }
-export function LevelResult({state:s,onRetry,onRestart,onNext,onMenu,onClose,onPractice,cx780Caption}){
+export function LevelResult({state:s,onRetry,onRestart,onNext,onMenu,onClose,onPractice,cx780Caption,prelude}){
  if(s.taca110)return <TacaResult {...{state:s,onRetry,onRestart,onMenu,onClose}}/>;
  if(s.ural178)return <UralResult state={s} onRetry={onRetry} onRestart={onRestart} onClose={onClose}/>;
  if(s.cx780)return <Cx780Result caption={cx780Caption} state={s} onRestart={onRestart} onRetry={onRetry} onMenu={onMenu} onClose={onClose}/>;
@@ -128,20 +130,37 @@ export function LevelResult({state:s,onRetry,onRestart,onNext,onMenu,onClose,onP
  if(s.sichuan)return <SichuanResult state={s} onRestart={onRestart} onRetry={onRetry} onMenu={onMenu} onClose={onClose}/>;
  if(s.qf32)return <Qf32Result state={s} onRestart={onRestart} onRetry={onRetry} onMenu={onMenu} onClose={onClose}/>;
  if(s.historical)return <HistoryResult state={s} onRestart={onRestart} onPractice={onPractice} onMenu={onMenu} onClose={onClose}/>;
- const level=flightLevel(s),next=nextLevel(s.levelId,aircraftSelectionAvailable(getLevel(s.levelId))?s.aircraft?.model:undefined,{runways:s.runways}),cleared=s.result.levelCleared&&!s.mission?.practice;
- return <section className={`flight-card result-card level-result ${s.result.success?'success':''}`} role="dialog" aria-modal="false" aria-labelledby="result-title">
-  <button className="icon-button close-result" onClick={onClose} aria-label="收起结算窗口"><X/></button>
-  <p className="eyebrow"><GameIcon/>{cleared?<CheckCircle weight="fill"/>:<ArrowCounterClockwise/>}{cleared?`关卡 ${level.order} 已完成`:s.mission.practice?'阶段练习 · 不计整关成绩':'复盘与练习'}</p>
-  {aircraftSelectionAvailable(level)&&<p className="result-aircraft">{s.airline?.flight&&s.airline.flight.number+" · "}{s.aircraft.model.toUpperCase()}</p>}<h1 id="result-title">{s.result.title}{s.result.success&&!s.result.disposition&&<span className="score">{s.result.score}<small>分</small></span>}</h1>
-  {cleared&&<div className="result-stars" aria-label={`${starsFor(s.result.score)} 星`}>{[1,2,3].map(n=><Star key={n} weight={n<=starsFor(s.result.score)?'fill':'regular'}/>)}</div>}
-  <p className="card-description">{s.result.restrictionMissed?crossingRestrictionDetail(s.result.restrictionMissed,t):s.result.detail}</p>
+ const level=flightLevel(s),r=s.result;
+ const {route,score,stars,cleared,metrics,hasContact,gates}=flightReport(s);
+ const next=cleared&&nextLevel(s.levelId,aircraftSelectionAvailable(level)?s.aircraft?.model:undefined,{runways:s.runways});
+ const identity=[route?.number,s.aircraft?.model.toUpperCase()].filter(Boolean).join(' · ');
+ if(!hasContact){
+  metrics.push(['当前高度',Math.round(radioAltitude(s)),'ft'],['空速',Math.round(s.speed*KT),'kt']);
+ }
+ return <FlightReport success={r.success} onClose={onClose} identity={identity}>
+  {route?<ReportRoute route={route}/>:<p className="report-mission"><GameIcon/>{level.title}</p>}
+  {s.mission.practice&&<p className="report-practice">阶段练习 · 不计整关成绩</p>}
+  {score!==null&&<ReportScore score={score} stars={stars}/>}
+  <h1 id="result-title">{r.title}</h1>
+  <p className="card-description">{r.restrictionMissed?crossingRestrictionDetail(r.restrictionMissed,t):r.detail}</p>
+  {!cleared&&hasContact&&gates?.length>0&&<p className="card-description">稳定检查点 <b>{gates.filter(g=>g.passed).length} / {gates.length}</b></p>}
   {s.airline?.eventPlan?.events.filter(e=>e.firedAt!=null).sort((a,b)=>a.firedAt-b.firedAt).map(e=>
    <p className="card-description" key={e.id}>
     {e.level&&<span>L{e.level} · </span>}<span>{e.phase==='takeoff'?'起飞':'进近'}</span> · <span>{eventNames[e.type]}</span> · <span>{e.acknowledgedAt!=null?'已确认':'未确认'}</span> · <span>{e.status==='passed'?'影响已结束':e.status==='manual'?'已接管推力':e.status==='restored'?'已恢复':'持续生效'}</span>
    </p>)}
   {!!s.result.penalties?.taxiSpeed&&<p className="card-description">{`滑行超速扣 ${s.result.penalties.taxiSpeed} 分 · 已计入总分`}</p>}
-  {s.touchdown?<div className="result-metrics"><span>接地下降率<b>{Math.round(s.touchdown.descent*196.85)} ft/min</b></span><span>中心线偏差<b>{s.touchdown.offset.toFixed(1)} m</b></span><span>稳定检查点<b>{s.gates.filter(g=>g.passed).length} / {s.gates.length}</b></span></div>:<div className="result-metrics"><span>当前高度<b>{Math.round(radioAltitude(s))} ft</b></span><span>空速<b>{Math.round(s.speed*KT)} kt</b></span><span>{getLanguage()==='en'?'Mission':'关卡'}<b>{String(level.order).padStart(2,'0')} / {level.kind==='airline'?AIRLINE_ROUTES.length:level.stage==='airline'?AIRPORT_MISSIONS.length:TRAINING_MISSIONS.length}</b></span></div>}
-  <div className="card-actions">{cleared?<button className="primary-button next-level" onClick={next?onNext:onMenu}>{next?`下一关 · ${next.title}`:'返回关卡选择'}<ArrowRight/></button>:<button className="primary-button" onClick={onRetry}><ArrowCounterClockwise/>重试本阶段</button>}<button className="text-button restart-level" onClick={onRestart}>重试整关</button></div>
-  {(!cleared||!!next)&&<button className="text-button back-to-levels" onClick={onMenu}>返回关卡选择</button>}
- </section>;
+  <div className="report-stub">
+   {metrics.length>0&&<dl className="report-metrics">
+    {metrics.map(([label,value,unit])=><div key={label}><dt>{label}</dt><dd>{value} <small>{unit}</small></dd></div>)}
+   </dl>}
+   <div className="report-actions">
+    <MenuButton className="view-replay" onClick={onClose}>{prelude?'收起结算':'查看回放'}</MenuButton>
+    <MenuButton className="restart-level" onClick={onRestart}>{cleared?'再飞一次':'重试整关'}</MenuButton>
+    {cleared?<MenuButton primary className={next?'primary-button next-level':'primary-button back-to-levels'}
+     title={next?.title} onClick={next?onNext:onMenu}>{next?route?'下一航班':'下一关':'返回关卡选择'}<ArrowRight/></MenuButton>
+     :<MenuButton primary className="primary-button" onClick={onRetry}>重试本阶段</MenuButton>}
+   </div>
+   {!cleared&&<MenuButton className="back-to-levels" onClick={onMenu}>返回关卡选择</MenuButton>}
+  </div>
+ </FlightReport>;
 }

@@ -1,9 +1,10 @@
+import {FlightReport} from '../../FlightReport.jsx';
 import {qf32Question,chooseQf32,qf32AlternateGear,qf32TakeControl,qf32SetEngine,completeQf32Check,qf32Disembark,qf32GoAround,qf32Instruction}from'./runtime.js';
 import {qf32Performance}from'./performance.js';
 import {qf32Navigation,QF32_RUNWAY}from'./geometry.js';
 import {KT}from'../../sim/constants.js';
 import {altitudeMSLFt}from'../../sim/altitude.js';
-import {X,ArrowCounterClockwise}from'@phosphor-icons/react';
+import {ArrowCounterClockwise}from'@phosphor-icons/react';
 export function Qf32Panel({state:s,onAction}){
  const q=s.qf32,p=qf32Performance(s),n=qf32Navigation(s),question=qf32Question(s),act=fn=>e=>{e.currentTarget.blur();onAction(fn);};
  return <aside className={`qf32-panel history-panel ${['approach','rollout'].includes(q.stage)?'qf32-manual':''}`} aria-label="澳航32机组协作">
@@ -37,8 +38,8 @@ export function Qf32Briefing({state:s,onReset}){const q=s.qf32;return <>
  <div className="briefing-config" role="group" aria-label="澳航32引导设置">{[['guided','引导'],['challenge','挑战']].map(([mode,label])=><button key={mode} data-qf32-mode={mode} className={q.mode===mode?'selected':''} onClick={()=>onReset(null,false,{qf32:{damageMode:q.damageMode,mode,seed:q.seed}})}>{label}</button>)}<button data-qf32-practice onClick={()=>onReset(null,false,{qf32:{damageMode:q.damageMode,mode:q.mode,seed:q.seed,finalApproach:true}})}>末进近练习 · 不计成绩</button></div>
  <p className="assist-note">{q.damageMode==='random'?'随机挑战基于历史事件改编；每次完整重开生成新损伤，阶段重试保留原损伤。':'历史损伤依据调查资料，性能系数为游戏估算。'}</p>
  </>;}
-export function Qf32Result({state:s,onRestart,onRetry,onMenu,onClose}){const q=s.qf32,r=s.result;return <section className={`flight-card result-card level-result history-result ${r.success?'success':''}`} role="dialog" aria-modal="false" aria-labelledby="result-title">
- <button className="icon-button close-result" onClick={onClose} aria-label="收起结算窗口"><X/></button><p className="eyebrow">{q.damageMode==='random'?'澳航32 · 随机挑战':'澳航32 · 历史损伤'} · {s.mission.practice?'练习反馈 · 不计正式成绩':q.mode==='guided'?'引导':'挑战'}</p><h1 id="result-title">{r.title}</h1><p className="card-description">{r.detail}</p>
+export function Qf32Result({state:s,onRestart,onRetry,onMenu,onClose}){const q=s.qf32,r=s.result;return <FlightReport history success={s.result.success} onClose={onClose}>
+  <p className="eyebrow">{q.damageMode==='random'?'澳航32 · 随机挑战':'澳航32 · 历史损伤'} · {s.mission.practice?'练习反馈 · 不计正式成绩':q.mode==='guided'?'引导':'挑战'}</p><h1 id="result-title">{r.title}</h1><p className="card-description">{r.detail}</p>
  {r.success&&<strong className="score">{r.score} / 100</strong>}{r.scores&&<div className="history-score-breakdown">{[['decision','稳定与处置',20],['preparation','返场准备',20],['landing','进近与停稳',40],['ground','地面安全',20]].map(([key,label,max])=><div key={key}><span>{label}</span><b>{r.scores[key]} / {max}</b></div>)}</div>}
  {s.touchdown&&<div className="result-metrics"><span>接地空速<b>{Math.round(s.touchdown.speed*KT)} kt</b></span><span>接地下降率<b>{s.touchdown.descent.toFixed(1)} m/s</b></span><span>停止后剩余跑道<b>{Math.round(q.stopRemaining??0)} m</b></span></div>}
- <div className="card-actions"><button className="primary-button restart-level" onClick={onRestart}><ArrowCounterClockwise/>重试完整关卡</button><button className="text-button" onClick={onRetry}>重试本阶段 · 保留损伤</button></div><button className="text-button back-to-levels" onClick={onMenu}>返回关卡选择</button></section>;}
+ <div className="card-actions"><button className="primary-button restart-level" onClick={onRestart}><ArrowCounterClockwise/>重试完整关卡</button><button className="text-button" onClick={onRetry}>重试本阶段 · 保留损伤</button></div><button className="text-button back-to-levels" onClick={onMenu}>返回关卡选择</button></FlightReport>;}

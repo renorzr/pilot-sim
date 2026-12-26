@@ -262,3 +262,97 @@ dialog.menu-dialog.help-panel{width:min(760px,93vw);max-height:91dvh}
  .planner .stacked-map .map-source-caption{top:205px}
  .planner .route-aircraft-control:not(.route-livery-control){grid-column:1/-1}
 }
+
+/* Flight report. Only the paper blurs the live replay behind it. */
+.report-brand{position:absolute;top:3%;left:2.5%;z-index:22;color:var(--ink,#072448);pointer-events:none}
+.report-brand .cloudline-mark{font-size:clamp(13px,1.6cqw,26px);filter:drop-shadow(0 0 4px #fff)}
+.stage[data-time-of-day=night] .report-brand{color:white;text-shadow:0 2px 4px #001634}
+.result-active:has(.radio-caption,.failure-caption) .report-brand{display:none}
+.result-active .level-result{
+ --inset:clamp(16px,2.8cqw,42px);--accent:#0059e8;
+ font-size:clamp(14px,1.24cqw,19px);line-height:1.4;
+ scrollbar-color:#34598461 transparent;
+}
+.report-header{
+ display:flex;align-items:baseline;gap:1em;padding-bottom:.55em;
+ border-bottom:1px solid #ffffffdf;margin-bottom:.8em;
+}
+.report-header strong{font-size:1.82em;line-height:1.15;letter-spacing:.05em}
+.report-header small{font-size:.88em;letter-spacing:.15em;font-weight:600}
+.result-active .report-header .result-aircraft{
+ margin:0 0 0 auto;color:var(--ink);font:650 .85em/1.25 system-ui;letter-spacing:.04em;
+}
+.result-active .level-result .close-result{
+ align-self:center;background:none;color:var(--ink);padding:0;min-height:34px;width:34px;
+ margin:-4px -5px -4px auto;font-size:1.18em;border:none;
+}
+.report-header .result-aircraft+.close-result{margin-left:0}
+.boarding-pass{text-align:center;font-variant-numeric:tabular-nums}
+.report-route{display:grid;grid-template-columns:1fr .95fr 1fr;align-items:start;font-weight:700}
+.report-route b{display:block;font-size:2.55em;font-weight:800;letter-spacing:.04em;line-height:1.08}
+.report-route span{display:block;font-size:1.13em;line-height:1.2}
+.report-path,.report-mission{display:flex;align-items:center;justify-content:center;gap:.45em}
+.report-path{font-size:1.3em;height:2.1em}
+.report-path svg{transform:rotate(45deg)}
+.report-path::before,.report-path::after{content:"";flex:1;border-top:.15em dotted currentColor}
+.report-mission{margin:0;font-size:1.25em;font-weight:700}
+.report-mission .game-icon{width:2.25em;background:none;padding:0}
+.report-diversion,.report-practice{font-size:.96em;margin:.55em 0 0;font-weight:650}
+.report-practice{color:#683000}
+.result-active .level-result>strong.score{
+ display:block;text-align:center;margin:.08em 0 0;color:var(--accent);
+ font:800 4.55em/1.07 system-ui;letter-spacing:-.045em;text-shadow:0 1px 5px #ffffffc9;
+}
+.result-active .history-result>strong.score{font-size:2.1em}
+.result-active .level-result .result-stars{
+ justify-content:center;gap:.35em;margin:.2em 0 .32em;font-size:1.28em;
+ color:#ffba08;filter:drop-shadow(0 1px 0 #a66200) drop-shadow(0 0 2px #fff);
+}
+.result-active .level-result .result-stars svg{width:1.3em;height:1.3em}
+.result-active .boarding-pass h1{
+ justify-content:center;font-size:1.38em;font-weight:750;margin:.35em 0 .24em;
+}
+.boarding-pass h1::before,.boarding-pass h1::after{content:"";width:2em;flex-shrink:0;border-top:1px solid #123e7855}
+.result-active .boarding-pass:not(.success) h1{color:#842a12}
+.result-active .level-result .card-description{margin:.25em 0;color:var(--ink);font-size:.94em;line-height:1.45}
+.report-stub{position:relative;margin:1em -.5em 0;border-top:2px dashed #21487550;padding:.8em .5em 0}
+.report-stub::before,.report-stub::after{
+ content:"";position:absolute;top:-.68em;width:.65em;height:1.25em;
+ border:1px solid white;background:#102d4e40;
+}
+.report-stub::before{left:calc(.5em - var(--inset));border-radius:0 1em 1em 0;border-left:0}
+.report-stub::after{right:calc(.5em - var(--inset));border-radius:1em 0 0 1em;border-right:0}
+.report-metrics,.report-actions{display:flex;align-items:stretch}
+.report-metrics{margin:0 0 1.15em;font-weight:650}
+.report-metrics div{flex:1}
+.report-metrics div+div{border-left:1px solid #002e623d}
+.report-metrics dd{margin:.12em 0 0;line-height:1.2;font-weight:750;font-size:1.72em}
+.report-metrics small{font-size:.64em;font-weight:550;white-space:nowrap}
+.report-actions{gap:.8em}
+.result-active .report-actions .menu-button{
+ flex:1;gap:.4em;min-height:2.6em;padding:.45em .25em;font-size:1.06em;
+ border:1px solid #fff9;font-weight:700;
+}
+.result-active .report-actions .menu-button:not(.primary-button){color:var(--ink);border-color:#25477442;background:#ffffff94}
+.result-active .report-actions .menu-button:not(.primary-button):hover{background:white;color:var(--blue)}
+.result-active .boarding-pass>.report-stub>.back-to-levels{margin-top:.35em;min-height:32px}
+.result-active .history-result .card-actions{border-top:2px dashed #21487550;margin-top:1em;padding-top:1em}
+.result-active .history-result :is(.eyebrow,.assist-note,.history-score-breakdown>div,.result-metrics span){color:var(--ink);letter-spacing:normal}
+@container (max-width:1050px){
+ .report-header{gap:.7em;margin-bottom:.6em}
+ .result-active .boarding-pass>strong.score{font-size:3.6em}
+ .report-metrics{margin-bottom:.8em}
+}
+@container (max-width:750px){
+ .report-header strong{font-size:1.45em}
+ .report-route b{font-size:1.9em}
+ .report-path{height:1.5em}
+ .report-stub{margin-top:.6em;padding-top:.55em}
+ .report-actions{gap:.4em}
+ .result-active .report-actions .menu-button{font-size:14px}
+ .report-metrics dd{font-size:1.35em}
+}
+@container (max-width:540px){
+ .report-header small,.report-brand{display:none}
+ .report-metrics{font-size:12px}
+}

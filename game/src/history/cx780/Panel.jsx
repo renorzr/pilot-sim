@@ -1,6 +1,7 @@
+import {FlightReport} from '../../FlightReport.jsx';
 import {useLanguage} from '../../i18n/hooks.js';
 import {cx780Speaker} from './media.js';
-import {ArrowCounterClockwise,X} from '@phosphor-icons/react';
+import {ArrowCounterClockwise} from '@phosphor-icons/react';
 import {KT} from '../../sim/constants.js';
 import {selectEngineMaster} from './propulsion.js';
 import {selectCx780Lever,toggleCx780Park,toggleCx780SpeedBrake} from './runtime.js';
@@ -48,9 +49,8 @@ export function Cx780Panel({state:s,onAction,onRetry}){
 
 export function Cx780Result({state:s,onRestart,onRetry,onMenu,onClose,caption}){
  const language=useLanguage(),{touchdown,result}=s,h=s.cx780;
- return <section className={`flight-card result-card level-result ${s.result.success?'success':''}`} role="dialog" aria-labelledby="result-title">
-  <button className="icon-button close-result" onClick={onClose} aria-label="收起结算窗口"><X/></button>
-  <p className="eyebrow">{result.disposition==='glide'?'替代处置 · 滑翔着陆':s.mission.practice?'阶段练习 · 不计整关成绩':'国泰780 · 模拟结局'}</p>
+ return <FlightReport history success={s.result.success} onClose={onClose}>
+  <p className="eyebrow">{result.disposition==='glide'?'替代处置 · 滑翔着陆':'国泰780 · 模拟结局'}{s.mission.practice&&<span>阶段练习 · 不计整关成绩</span>}</p>
   <h1 id="result-title">{s.result.title}{Number.isFinite(result.score)&&<span className="score">{s.result.score}<small>分</small></span>}</h1>
   <p className="card-description">{s.result.detail}</p>
   {touchdown&&<div className="result-metrics">
@@ -67,5 +67,5 @@ export function Cx780Result({state:s,onRestart,onRetry,onMenu,onClose,caption}){
    <button className="text-button" onClick={onRetry}>重试本阶段</button>
    <button className="text-button" onClick={onMenu}>选择关卡</button>
   </div>
- </section>;
+ </FlightReport>;
 }

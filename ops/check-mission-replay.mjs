@@ -21,6 +21,10 @@ async function checkPanel(paused){
    position:v.position,orientation:v.orientation,fov:v.fov,projection:v.projection,distance:v.distance,phase:v.replayShot?.phase});
  }))`);
  const frames=[await sample()];
+ if(paused)await b.screenshot(`${evidence}/replay-paused-open.png`);
+ await click('.view-replay');frames.push(await sample());
+ if(paused)await b.screenshot(`${evidence}/replay-paused-hidden.png`);
+ await b.click('.replay-panel-toggle');frames.push(await sample());
  await b.click('.close-result');frames.push(await sample());
  await tap('Tab','Tab');frames.push(await sample());
  await tap('Tab','Tab');frames.push(await sample());
@@ -96,10 +100,12 @@ try{
  await b.send('Emulation.setDeviceMetricsOverride',realAirport?{width:800,height:500,deviceScaleFactor:.35,mobile:false}:{width:1100,height:680,deviceScaleFactor:.6,mobile:false});
  if(!existing){
  await b.waitFor('!!window.__flightSim&&!!document.querySelector(".stage-tabs")',60000);
+ if(await b.evaluate('document.documentElement.lang!=="zh-CN"'))await b.click('.language-switch');
  if(realAirport)await chooseAirportPractice(b,level);else{await click('[data-stage-id="training"]');await click('[data-level-id="'+level+'"]');await click('.enter-level');}
  await b.waitFor('!!document.querySelector(".flight-card .primary-button")&&!document.querySelector(".flight-card .primary-button").disabled',300000);
  if(realAirport)await click('[data-view-mode="exterior"]');
- await b.click('.flight-card .primary-button');
+ await click('.flight-card .primary-button');
+ if(level==='takeoff'&&!failure)await tap('KeyF','f');
  if(realAirport){
   await b.waitFor('!!document.querySelector(".skip-intro")',10000);await click('.skip-intro');
   // A real overhead orbit limits the visible city footprint on software GPUs.
@@ -161,11 +167,18 @@ try{
  assert(!await b.evaluate('/全程回放|Full.flight replay/.test(document.body.innerText)'));
  report.attribution=await attribution();if(realAirport){assert(report.attribution);assert(report.attribution.height<40,'Source credit stretched to '+report.attribution.height+'px');}
  await b.screenshot(`${evidence}/replay-results-open.png`);
+ const panelStart=Date.now();
  report.playingPanel=await checkPanel(false);
+ report.playingPanelMs=Date.now()-panelStart;
+ console.log('Replay loaded and playing panel checked',Date.now()-started,report.playingPanelMs);
  await b.click('.close-result');assert(!await b.evaluate('!!document.querySelector(".level-result")'));await b.screenshot(`${evidence}/replay-results-hidden.png`);
  await tap('Tab','Tab');assert(await b.evaluate('!!document.querySelector(".level-result")'));
  await b.click('.replay-pause');const paused=await b.evaluate('window.__flightSim.replay()');await wait(700);assert.equal((await b.evaluate('window.__flightSim.replay()')).elapsed,paused.elapsed);assert((await b.evaluate('window.__flightSim.replay()')).paused);
+ const pausedStart=Date.now();
  report.pausedPanel=await checkPanel(true);
+ report.pausedPanelMs=Date.now()-pausedStart;
+ const progress=await b.evaluate('document.querySelector(".replay-progress").getAttribute("aria-valuenow")');
+ assert.equal(Number(progress),Math.round(100*paused.elapsed/paused.duration));
  report.cutObservations=[await cut('.replay-next')];assert.equal((await b.evaluate('window.__flightSim.replay()')).elapsed,0);
  report.cutObservations.push(await cut('.replay-previous'));await b.click('.replay-pause');await b.waitFor('window.__flightSim.replay().elapsed>.8',30000);
  const physical=await snapshot();assert.deepEqual(physical,report.result);assert.equal((await b.evaluate('window.__flightSim.recording()')).frames,report.recording.frames);

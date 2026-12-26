@@ -1,7 +1,7 @@
 import {UralResult} from './history/ural178/Panel.jsx';
 import {crossingRestrictionDetail} from './missions/airline-navigation.js';
 import {getLanguage,t} from './i18n/index.js';
-import {GameIcon,AirlineMark} from './BrandMark.jsx';
+import {GameIcon} from './BrandMark.jsx';
 import {TacaResult} from './history/taca110/Panel.jsx';
 import {Cx780Result} from './history/cx780/Panel.jsx';
 import {cx780MediaReady} from './history/cx780/media.js';
@@ -13,9 +13,11 @@ import {Qf32Result}from'./history/qf32/Panel.jsx';
 import {qf32MediaReady}from'./history/qf32/media.js';
 import {AIRPORTS} from './airports/registry.js';
 import {eventNames} from './missions/airline-events.js';
+import {MenuButton} from './MenuComponents.jsx';
+import {bestFlights} from './missions/logbook.js';
 import {AirlineSelect} from './AirlineSelect.jsx';
-import {useEffect,useRef,useState} from 'react';
-import {ArrowRight,ArrowCounterClockwise,CheckCircle,Star,X,Play} from '@phosphor-icons/react';
+import {useLayoutEffect,useRef,useState} from 'react';
+import {ArrowRight,ArrowCounterClockwise,CheckCircle,Star,X} from '@phosphor-icons/react';
 import {TRAINING_MISSIONS,AIRPORT_MISSIONS,AIRLINE_ROUTES,HISTORICAL_MISSIONS,flightLevel,getLevel,nextLevel,starsFor} from './missions/catalog.js';
 import {recommendedLevel} from './missions/progress.js';
 import {aircraftSelectionAvailable} from './missions/aircraft-selection.js';
@@ -24,39 +26,99 @@ import {siteUrl} from './urls.js';
 import {HistoryResult} from './history/HistoryResult.jsx';
 import {historicalMediaReady} from './history/media.js';
 function HistoricalRecords({level,progress}){const modes=level.kind==='cx780'?[{key:`${level.id}:challenge:${level.revision}`,label:'历史关卡'}]:['qf32','sichuan'].includes(level.kind)?['historical','random'].flatMap(d=>['guided','challenge'].map(mode=>({key:`${level.id}:${d}:${mode}:${level.revision}`,label:(d==='historical'?'历史损伤':'随机挑战')+' · '+(mode==='guided'?'引导':'挑战')}))):['guided','challenge'].map(mode=>({key:`${level.id}:${mode}:${level.revision}`,label:mode==='guided'?'引导':'挑战'}));if(level.id==='history-ural178')modes.push(...modes.map(({key,label})=>({key:key.replace(level.id,level.id+':river'),label:t(label)+' · '+t('莫斯科河（假设）')})));return <div className="historical-records">{modes.map(({key,label})=><span key={key}>{label}<b>{progress.records[key]?`${progress.records[key].bestScore} 分`:'未完成'}</b></span>)}</div>;}
-export function LevelSelect({firstMenu,languageSwitch,progress,historyProgress={records:{}},currentId,currentAircraft,onChoose,onClose}){
- const recommended=recommendedLevel(progress),[selected,setSelected]=useState(currentId||recommended.id),title=useRef(null),panel=useRef(null);
- const [stage,setStage]=useState(getLevel(currentId)?.stage||'training');
- const levels=stage==='history'?HISTORICAL_MISSIONS:stage==='airline'?AIRLINE_ROUTES:TRAINING_MISSIONS,level=getLevel(selected)||recommended,count=levels.filter(l=>progress.levels[l.id]).length;
- const us1549Ready=historicalMediaReady('zh')&&historicalMediaReady('en');
- const historyReady=us1549Ready||af447MediaReady()||qf32MediaReady()||sichuanMediaReady()||cx780MediaReady();
- const historicalBest=l=>{const keys=['qf32','sichuan'].includes(l.kind)?['historical','random'].flatMap(d=>['guided','challenge'].map(mode=>`${l.id}:${d}:${mode}:${l.revision}`)):['guided','challenge'].map(mode=>`${l.id}:${mode}:${l.revision}`);if(l.id==='history-ural178')keys.push(...keys.map(key=>key.replace(l.id,l.id+':river')));const records=keys.map(key=>historyProgress.records[key]).filter(Boolean);if(!records.length)return null;const best=records.reduce((a,b)=>a.bestScore>b.bestScore?a:b);return{...best,stars:starsFor(best.bestScore)};};
- const bestFor=l=>l.stage==='history'?historicalBest(l):progress.levels[l.id];
- const record=bestFor(level);
- const stages=[{id:'training',name:'飞行训练',english:'FLIGHT TRAINING'},{id:'airline',name:'航线执飞',english:'AIRLINE OPERATIONS'},{id:'history',name:'历史重现',english:historyReady?'HISTORICAL EVENTS':'COMING SOON'}];
- const chooseStage=id=>{setStage(id);setSelected(id==='history'?HISTORICAL_MISSIONS[0].id:id==='airline'?AIRLINE_ROUTES[0].id:recommended.id);};
- const selectLevel=id=>{setSelected(id);if(window.matchMedia('(max-width:600px) and (orientation:portrait)').matches)requestAnimationFrame(()=>panel.current?.querySelector('.level-detail')?.scrollIntoView({block:'nearest',behavior:'smooth'}));};
- useEffect(()=>{title.current?.focus();panel.current?.querySelector(`[data-level-id="${selected}"]`)?.scrollIntoView({block:'nearest'});},[]);
- const trapFocus=e=>{if(e.key!=='Tab')return;const items=[...panel.current.querySelectorAll('button:not(:disabled):not([tabindex="-1"]),a[href],input:not(:disabled),select:not(:disabled),[tabindex="0"]')],first=items[0],last=items.at(-1);if(!items.length){e.preventDefault();title.current?.focus();return;}if(e.shiftKey&&(document.activeElement===first||document.activeElement===title.current)){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}};
- return <div className="level-select-backdrop"><section className="level-select" ref={panel} onKeyDown={trapFocus} role="dialog" aria-modal="true" aria-labelledby="levels-title">
-  <header className="levels-header">{stage!=='airline'&&<GameIcon/>}
-   <div className="level-heading"><div className="game-name">云际{firstMenu&&stage==='training'&&<small>越过云际。BEYOND THE CLOUDS.</small>}</div><h1 id="levels-title" ref={title} tabIndex={-1}>{stages.find(s=>s.id===stage).name}{stage==='training'&&<span>{count} / {levels.length} 已完成</span>}</h1><p>{stage==='training'?'按推荐顺序练习，也可以直接挑战任意一关。':stage==='airline'?'选择城市安排航班，或进入机场练习':'回到关键时刻，面对真实航班中的抉择。'}</p></div>
-   {stage==='airline'&&<AirlineMark dark/>}
-   {languageSwitch}
-   <button data-menu-focus className="icon-button" aria-label="关闭关卡选择" onClick={onClose}><X/></button></header>
-  <div className="stage-tabs" role="tablist" aria-label="飞行阶段">{stages.map((s,i)=><button data-menu-focus key={s.id} role="tab" aria-selected={stage===s.id} data-stage-id={s.id} className={stage===s.id?'selected':''} onClick={()=>chooseStage(s.id)}><span>{String(i+1).padStart(2,'0')} · {s.name}</span><small>{s.english}</small></button>)}</div>
-  {stage==='history'&&!historyReady&&!import.meta.env.DEV?<div className="history-coming-soon" role="tabpanel"><span>COMING SOON</span><h2>历史重现</h2><p>体验关键时刻的判断、机组协作与应急处置。</p><p>历史事件阶段正在规划，暂未开放。</p><button data-menu-focus className="text-button" onClick={()=>chooseStage('airline')}>选择真实机场航线</button></div>:stage==='airline'?<AirlineSelect progress={progress} selectedId={selected} initialAircraftModel={aircraftSelectionAvailable(getLevel(currentId))?currentAircraft?.model:undefined} onChoose={onChoose}/>:<>
-  <div className="levels-body"><div className="level-grid" role="group" aria-label="从简单到困难的关卡">
-   {levels.map(l=>{const best=bestFor(l);return <button data-menu-focus key={l.id} data-level-id={l.id} className={`level-tile ${l.id===level.id?'selected':''} ${best?'completed':''}`} aria-pressed={l.id===level.id} onClick={()=>selectLevel(l.id)}>
-    <span className="level-tile-top"><span className="level-number">{String(l.order).padStart(2,'0')}</span>{stage==='training'&&<span className="level-aircraft" aria-label={`机型 ${l.aircraftModel.toUpperCase()}`} data-aircraft-model={l.aircraftModel}>{l.aircraftModel.toUpperCase()}</span>}<span>{l.category}</span><span className="difficulty" aria-label={`难度 ${l.difficulty} / 3`}>{[1,2,3].map(n=><i key={n} className={n<=l.difficulty?'filled':''}/>)}</span></span>
-    <strong>{l.title}</strong><span className="level-focus">{l.focus}</span><span className="level-tile-bottom"><span>{l.duration}</span><span className={best?'record':''}>{best?<><Star weight="fill"/>{best.stars} · {best.bestScore} 分</>:l.id===recommended.id?'推荐下一关':'未完成'}<ArrowRight/></span></span>
-   </button>;})}
-  </div><aside className="level-detail"><p className="eyebrow">{level.id===recommended.id?'推荐下一关':`关卡 ${String(level.order).padStart(2,'0')}`} / {level.category}</p><h2>{level.title}</h2><p className="level-goal">{level.goal}</p>{stage==='history'&&<HistoricalRecords level={level} progress={historyProgress}/>}<ol>{level.objectives.map(o=><li key={o}><CheckCircle/>{o}</li>)}</ol><div className="level-detail-bottom"><p>{record?`本机最高 ${record.bestScore} 分 · ${record.stars} 星`:'完成后记录本机最高分与星级。'}</p>{level.kind==='af447'&&!af447MediaReady()&&<small role="status">机组语音资源未准备完整，暂不可进入。</small>}<button data-menu-focus className="primary-button enter-level" disabled={level.kind==='historical'&&!us1549Ready||level.kind==='af447'&&!af447MediaReady()||level.kind==='qf32'&&!qf32MediaReady()||level.kind==='sichuan'&&!sichuanMediaReady()||level.kind==='cx780'&&!cx780MediaReady()} onClick={()=>onChoose(level.id)}><Play weight="fill"/>进入简报<ArrowRight/></button></div></aside></div>
-  <footer className="levels-footer"><span>所有关卡均可体验 · 阶段重试适合练习，整关完成后记录成绩</span><span>进度保存在当前浏览器</span></footer>
+const categories=[
+ ['全部',()=>true],['基础操纵',l=>l.category==='操纵基础'],['起飞训练',l=>l.mode==='takeoff'],
+ ['进近着陆',l=>l.mode==='landing'&&l.kind!=='dual-glide'],['特殊天气',l=>['crosswind','low-visibility','windshear'].includes(l.kind)],
+ ['应急处置',l=>['系统异常','综合异常','应急挑战'].includes(l.category)||l.kind==='engine-out']
+];
+const art={
+ takeoff:'takeoff','short-landing':'coast','ils-approach':'final',goaround:'climb',circuit:'clouds',
+ crosswind:'rain','low-visibility':'final','athr-failure':'coast','ils-loss':'clouds','flap-jam':'final',
+ 'engine-out':'climb',windshear:'rain','dual-glide':'glide','a380-takeoff':'heavy','a380-landing':'heavy-final','a380-engine-out':'heavy'
+};
+function Scene({level}){
+ return <img className="mission-scene" alt="" src={siteUrl('assets/brand/'+(art[level.id]||'clouds')+'.webp')}/>;
+}
+const number=l=>String(l.order).padStart(2,'0');
+const readiness={
+ historical:()=>historicalMediaReady('zh')&&historicalMediaReady('en'),af447:af447MediaReady,
+ qf32:qf32MediaReady,sichuan:sichuanMediaReady,cx780:cx780MediaReady
+};
 
-  </>}
- {stage==='airline'&&<p className="map-attribution">© OpenStreetMap contributors / ODbL · OurAirports · Mapzen / USGS · Natural Earth · {AIRPORTS.map((ap,i)=><span key={ap.id}>{i>0?' · ':''}<a href={siteUrl(ap.data.manifestPath?ap.data.manifestPath.replace('manifest.json','airport.json'):`assets/maps/${ap.id}-source.json`)} target="_blank" rel="noreferrer">{ap.shortName}</a></span>)}</p>}
- </section></div>;
+export function TrainingCount({progress}){
+ const done=TRAINING_MISSIONS.filter(l=>progress.levels[l.id]).length;
+ return <span className="training-count" aria-label={`${done} / ${TRAINING_MISSIONS.length} 已完成`}><b>{done}</b> / {TRAINING_MISSIONS.length}</span>;
+}
+
+export function LevelSelect({stage,progress,historyProgress,currentId,currentAircraft,initialModel,onChoose}){
+ if(stage==='airline')return <div className="planner level-select">
+  <AirlineSelect progress={progress} selectedId={currentId} restoreModel={initialModel}
+   initialAircraftModel={aircraftSelectionAvailable(getLevel(currentId))?currentAircraft?.model:undefined} onChoose={onChoose}/>
+  <p className="map-attribution">© OpenStreetMap contributors / ODbL · OurAirports · Mapzen / USGS · Natural Earth · {AIRPORTS.map((ap,i)=><span key={ap.id}>{i>0?' · ':''}<a href={siteUrl(ap.data.manifestPath?ap.data.manifestPath.replace('manifest.json','airport.json'):`assets/maps/${ap.id}-source.json`)} target="_blank" rel="noreferrer">{ap.shortName}</a></span>)}</p>
+ </div>;
+ return <Catalog {...{stage,progress,historyProgress,currentId,onChoose}}/>;
+}
+
+function Catalog({stage,progress,historyProgress,currentId,onChoose}){
+ const history=stage==='history';
+ const recommended=recommendedLevel(progress);
+ const levels=history?HISTORICAL_MISSIONS:TRAINING_MISSIONS;
+ const records=history?bestFlights({levels:{}},historyProgress):[];
+ function bestFor(l){
+  if(!history)return progress.levels[l.id];
+  return records.filter(r=>r.id===l.id).sort((a,b)=>b.bestScore-a.bestScore)[0];
+ }
+ const [category,setCategory]=useState(0);
+ const [selected,setSelected]=useState(currentId||(history?levels[0]:recommended).id);
+ const filtered=levels.filter(categories[category][1]);
+ const level=getLevel(selected),record=bestFor(level),ready=readiness[level.kind]?.()??true;
+ const grid=useRef(null),detail=useRef(null);
+ useLayoutEffect(()=>{
+  grid.current.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
+ },[category]);
+ useLayoutEffect(()=>{detail.current.scrollTop=0;},[selected]);
+ function filter(i){
+  setCategory(i);
+  const matches=categories[i][1];
+  if(!matches(level))setSelected((matches(recommended)?recommended:levels.find(matches)).id);
+ }
+ return <div className="level-select catalog">
+  <div className="catalog-left">
+   {!history&&<nav className="category-list" aria-label="训练分类">
+    {categories.map(([name],i)=><MenuButton key={name} aria-pressed={category===i} onClick={()=>filter(i)}>{name}</MenuButton>)}
+   </nav>}
+   <div className="level-grid" ref={grid}>
+    {filtered.map(l=>{
+     const best=bestFor(l);
+     return <MenuButton key={l.id} data-level-id={l.id} data-aircraft-model={l.aircraftModel}
+      className={`level-tile ${l.id===selected?'selected':''} ${best?'completed':''}`}
+      aria-pressed={l.id===selected} onClick={()=>setSelected(l.id)}>
+      {!history&&<Scene level={l}/>}
+      <span className="tile-label"><b>{number(l)}</b><strong>{l.title}</strong>
+       {best&&<span className="tile-stars" aria-label={`${best.stars} 星`}>{Array.from({length:best.stars},(_,i)=><Star key={i} weight="fill"/>)}</span>}
+      </span>
+      {history&&<span>{l.focus}</span>}
+     </MenuButton>;
+    })}
+   </div>
+  </div>
+  <aside className="level-detail">
+   <div className="detail-scroll" ref={detail} tabIndex={0}>
+    {!history&&<Scene level={level}/>}
+    <h2>{number(level)}　{level.title}</h2>
+    <p className="mission-meta">{level.aircraftModel.toUpperCase()}　·　{level.duration}
+     {level.id===recommended.id&&<small>推荐下一关</small>}</p>
+    {history&&<><p>{level.goal}</p><HistoricalRecords level={level} progress={historyProgress}/></>}
+    <ul>{level.objectives.map(o=><li key={o}><CheckCircle/>{o}</li>)}</ul>
+    {record&&<p>{`本机最高 ${record.bestScore} 分 · ${record.stars} 星`}</p>}
+   </div>
+   {!ready&&<small role="status">机组语音资源未准备完整，暂不可进入。</small>}
+   <footer>
+    <MenuButton primary className="enter-level" disabled={!ready} onClick={()=>onChoose(level.id)}>{history?'进入简报':'开始训练'}<ArrowRight/></MenuButton>
+    {!history&&<MenuButton className="practice" onClick={()=>onChoose(level.id,{practice:true})}>阶段练习</MenuButton>}
+   </footer>
+  </aside>
+ </div>;
 }
 export function LevelResult({state:s,onRetry,onRestart,onNext,onMenu,onClose,onPractice,cx780Caption}){
  if(s.taca110)return <TacaResult {...{state:s,onRetry,onRestart,onMenu,onClose}}/>;

@@ -14,7 +14,7 @@ const choose=async id=>{
  await b.evaluate(`document.querySelector('[data-level-id="${id}"]').scrollIntoView({block:'nearest'})`);await b.click(`[data-level-id="${id}"]`);await b.click('.enter-level');
  await b.waitFor('!document.querySelector(".flight-card .primary-button").disabled',30000);assert.equal((await snap()).levelId,id);
 };
-const start=()=>b.click('.flight-card .primary-button');
+const start=async()=>{await b.evaluate('document.querySelector(".flight-card .primary-button").scrollIntoView({block:"nearest"})');await b.click('.flight-card .primary-button');};
 const retract=async()=>{await b.key('ShiftLeft','Shift');await tap('KeyF','f');await b.key('ShiftLeft','Shift','keyUp');};
 async function takeoff(){
  await start();await tap('KeyF','f');await b.advanceThrust();assert.equal((await snap()).throttle,1);
@@ -24,7 +24,7 @@ async function takeoff(){
  await b.waitFor('window.__flightSim.snapshot().airborne && window.__flightSim.snapshot().verticalSpeed>.5',30000);await tap('KeyG','g');
 }
 try{
- await b.waitFor('window.__flightSim && !!document.querySelector(".level-select")',60000);
+ await b.waitFor('window.__flightSim && !!document.querySelector(".home-menu")',60000);await b.click('[data-stage-id=training]');
  console.log('Curriculum loaded:',mode);
  assert.equal(await b.evaluate('document.querySelectorAll(".level-tile").length'),TRAINING_MISSIONS.length);
  if(mode==='menu'){
@@ -35,7 +35,7 @@ try{
   await b.waitFor('JSON.parse(localStorage.getItem("pilot-sim.levels.v1")).levels.takeoff');
   await b.screenshot(`${evidence}/levels-normal-result.png`);
   await b.click('.next-level');assert.equal((await snap()).levelId,'short-landing');
-  await b.send('Page.reload');await b.waitFor('window.__flightSim && !!document.querySelector(".level-select")',60000);
+  await b.send('Page.reload');await b.waitFor('window.__flightSim && !!document.querySelector(".home-menu")',60000);await b.click('[data-stage-id=training]');
   assert.equal((await snap()).levelId,'short-landing');assert(await b.evaluate('document.querySelector("[data-level-id=takeoff]").classList.contains("completed")'));
   await b.screenshot(`${evidence}/levels-progress.png`);console.log('Thirteen tasks, normal takeoff, next-level flow and persisted recommendation passed.');
  }else if(mode==='engine-out'){

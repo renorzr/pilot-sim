@@ -38,6 +38,7 @@ try{
   await b.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});await settle();
   for(const ap of AIRPORTS){await chooseMapAirport(b,ap.id);assert.equal(await b.evaluate('document.querySelector(".map-airport-card").dataset.selectedAirport'),ap.id);}
   const practices=await b.evaluate('(()=>{const card=document.querySelector(".map-airport-card").getBoundingClientRect();return [...document.querySelectorAll(".airport-practice-actions button")].every(e=>{const r=e.getBoundingClientRect();return r.top>=card.top&&r.bottom<=card.bottom+1})})()');assert(practices,'Both compact practice actions must be visible');
+  await b.evaluate('document.querySelector(".enter-flight").scrollIntoView({block:"nearest"})');await settle();
   const rect=await b.evaluate('document.querySelector(".enter-flight").getBoundingClientRect().toJSON()');assert(rect.top>=0&&rect.bottom<=height&&rect.right<=width);await english();await b.screenshot(`${evidence}/${width}-en.png`);await click('.language-switch');await b.screenshot(`${evidence}/${width}-zh.png`);await click('.language-switch');
  }
  await b.send('Emulation.setDeviceMetricsOverride',{width:1360,height:820,deviceScaleFactor:1,mobile:false});await settle();

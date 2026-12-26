@@ -39,36 +39,36 @@ async function menu(){
  await language(false);
  await language(true);
  await b.send('Page.reload');
- await b.waitFor('document.title.startsWith("Cloudline") && !!document.querySelector(".level-select") && document.activeElement.id==="levels-title"');
+ await b.waitFor('document.title.startsWith("Cloudline") && !!document.querySelector(".home-menu") && document.activeElement.matches(".home-actions h1")');
  await checkEnglishUI(b,'saved English');
  await b.key('Tab','Tab');await b.key('Tab','Tab','keyUp');
- assert(await b.evaluate('document.activeElement.matches(".language-switch")'));
+ assert(await b.evaluate('document.activeElement.matches(".home-start")'));
  for(const [width,height] of [[1280,800],[667,375],[375,812]]){
   await size(width,height);
   for(const en of [false,true]){
    await click('[data-stage-id=training]');
    await language(en);
    if(en)await checkEnglishUI(b,'training');
-   await mark('.levels-header .game-icon');
-   assert.equal(await b.evaluate(read('.game-name')+'.firstChild.textContent'),en?'Cloudline':'云际');
-   assert.match(await b.evaluate(read('.game-name small')+'.textContent'),/BEYOND THE CLOUDS/);
+   await mark('.cloudline-mark img');
+   assert.equal(await b.evaluate(read('.cloudline-mark')+'.textContent'),en?'CLOUDLINE':'云际CLOUDLINE');
+   await click('.menu-home');
    await click('[data-stage-id=history]');
    assert.match(await b.evaluate(read('[data-level-id=history-us1549]')+'.textContent'),en?/US Airways/:/全美航空/);
    if(en)await checkEnglishUI(b,'history');
+   await click('.menu-home');
    await click('[data-stage-id=airline]');
    if(width<=500)await wait('.stacked-map');
-   const logo=en?'.airline-brand img':'.airline-brand';
-   await mark(logo);
+   await mark('.cloudline-mark img');
    if(en)await checkEnglishUI(b,'route planner');
-   assert.equal(await b.evaluate(read(logo)+'.alt'),en?'CLOUDLINE AIR':'云际航空 CLOUDLINE AIR');
-   assert(!await b.evaluate('!!document.querySelector(".levels-header .game-icon")'));
    assert.equal(await b.evaluate(read('[data-airline-livery] option:checked')+'.textContent'),en?'CLOUDLINE AIR':'云际航空 CLOUDLINE AIR');
    for(const sel of ['.map-zoom','[data-practice-runway]','.swap-airports','[data-route-runway]','[data-airline-aircraft]','.enter-flight'])await target(sel);
    assert(await b.evaluate('document.querySelector(".level-select").scrollWidth<=document.querySelector(".level-select").clientWidth+1'));
    log(width,height,en?'en':'zh','menu and planner');
+   await click('.menu-home');
   }
  }
  await size(1280,800);
+ await click('[data-stage-id=airline]');
  const model='[data-airline-aircraft]';
  const tap=async key=>{await b.key(key,key);await b.key(key,key,'keyUp');};
  const models=await b.evaluate('Array.from('+read(model)+'.options,o=>o.value)');
@@ -180,7 +180,7 @@ for(const mode of modes){
  assert(Object.hasOwn(checks,mode),'Expected icons, menu, flight or touch');
  b=await connect(mode==='icons'?review:url,1024,640);
  try{
-  if(mode!=='icons')await wait('.level-select');
+  if(mode!=='icons')await wait('.home-menu');
   await checks[mode]();
  }catch(error){
   log(await b.evaluate('[document.title,document.querySelector(".flight-card")?.innerText,window.__flightSim?.snapshot().time]'));

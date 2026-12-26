@@ -126,3 +126,23 @@ test('best records persist without decreasing and phase practice cannot overwrit
 test('corrupt or denied local storage never blocks flight or creates achievements',()=>{
  const bad={getItem:()=>{throw Error();},setItem:()=>{throw Error();}};assert.deepEqual(loadProgress(bad),normalizeProgress(null));assert(!saveProgress(bad,normalizeProgress(null)));assert.deepEqual(normalizeProgress({levels:{unknown:{bestScore:100},takeoff:{bestScore:NaN}}}),normalizeProgress(null));
 });
+
+test('logbook records genuine starts, separates practice, filters obsolete entries and keeps legacy bests',async()=>{
+ const {logStart,readLogbook,bestFlights}=await import('../src/missions/logbook.js');
+ const values=new Map(),storage={getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value)};
+ const s=createFlight(null,{levelId:'takeoff'});
+ const log=logStart(storage,readLogbook(storage),s);
+ assert.equal(log.entries[0].id,'takeoff');
+ assert.equal(readLogbook(storage).entries[0].practice,false);
+ s.mission.practice=true;
+ const denied=logStart(null,readLogbook(null),s);
+ assert.equal(denied.available,false);
+ assert.equal(denied.entries[0].practice,true);
+ assert.equal(readLogbook(storage).entries.length,1);
+ storage.setItem('pilot-sim.recent.v1',JSON.stringify([{...log.entries[0],revision:0},null,{id:'missing'}]));
+ assert.equal(readLogbook(storage).entries.length,0);
+ const old=normalizeProgress({version:1,levels:{takeoff:{bestScore:95}}});
+ const rows=bestFlights(old,{records:{}});
+ assert.equal(rows[0].stars,3);
+ assert.equal(rows[0].model,'a320');
+});

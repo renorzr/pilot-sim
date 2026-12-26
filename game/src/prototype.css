@@ -236,43 +236,8 @@ button svg { flex-shrink: 0; }
 .rudder-assist-toggle { display:block;margin:0 0 .8cqw;font-size:.85cqw; }
 
 /* Progressive training menu uses the existing cockpit's charcoal panels. */
-.level-select { position:absolute;z-index:8;inset:7% 5% 6%;padding:1.8cqw 2cqw;background:#101d29d1;border:1px solid #9cb7cc50;border-radius:1cqw;box-shadow:0 1.5cqw 6cqw #0007;backdrop-filter:blur(18px);display:flex;flex-direction:column;overflow:auto; }
-.levels-header { display:flex;justify-content:space-between;align-items:flex-start;gap:2cqw;margin-bottom:1.6cqw; }
 .airline-brand-en { display:flex;align-items:center;justify-content:flex-end;gap:.4em;font-size:clamp(14px,2.4vw,32px);font-weight:700;white-space:nowrap }
 .airline-brand-en img { width:1.8em;height:1.8em }
-.levels-header .airline-brand { width:min(40vw,420px);max-width:44%;height:auto;margin-left:auto;align-self:center;flex:none; }
-.levels-header h1 { font-size:2.6cqw;line-height:1.2;font-weight:550;margin:.4cqw 0 .65cqw;outline:0; }
-.levels-header h1 span { font-size:.95cqw;color:#97afbf;font-weight:400;margin-left:1.3cqw;vertical-align:middle; }
-.levels-header p:last-child { font-size:1cqw;color:#a9bdcb;margin:0; }
-.levels-header .icon-button { padding:.6cqw; }
-.levels-body { display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:1.6cqw;flex:1;min-height:0; }
-.level-grid { display:grid;grid-template-columns:1fr 1fr;gap:.9cqw;min-width:0; }
-.level-tile { text-align:left;display:flex;flex-direction:column;gap:.55cqw;padding:1.05cqw 1.15cqw;min-width:0;background:#1c2b37;border:1px solid #9bb4c125;border-radius:.6cqw;transition:background .15s,border-color .15s; }
-.level-tile:hover { background:#293d4b;border-color:#a8cada85; }
-.level-tile.selected { background:#293f4d;border-color:#b6dbea;box-shadow:inset 0 0 0 1px #b6dbea40; }
-.level-tile-top { display:flex;align-items:center;gap:.65cqw;font-size:.72cqw;color:#9fb5c4; }
-.level-number { font:600 1.15cqw Consolas,monospace;color:#d6e8f2; }
-.level-aircraft { display:inline-flex;align-items:center;flex-shrink:0;padding:.12em .5em;border:1px solid #83b3ca66;border-radius:4px;background:#233e4e;color:#d3eaf5;font-weight:600;letter-spacing:.03em;line-height:1.4; }
-.difficulty { display:flex;gap:2px;align-items:flex-end;margin-left:auto; }
-.difficulty i { display:block;width:.3cqw;height:.4cqw;background:#51616c; }
-.difficulty i:nth-child(2){height:.65cqw}.difficulty i:nth-child(3){height:.9cqw}.difficulty i.filled{background:#9cc3d5}
-.level-tile strong { font-size:1.35cqw;font-weight:550;line-height:1.3; }
-.level-focus { font-size:.82cqw;color:#b4c5d1; }
-.level-tile-bottom { display:flex;justify-content:space-between;align-items:center;gap:.5cqw;font-size:.72cqw;color:#829dab;margin-top:auto;padding-top:.7cqw; }
-.level-tile-bottom>span:last-child { display:flex;align-items:center;gap:.3cqw; }
-.level-tile-bottom svg { width:.9cqw;height:.9cqw; }
-.level-tile-bottom .record { color:#acd8af; }
-.level-detail { background:#0d1822;border:1px solid #9bb4c125;border-radius:.6cqw;padding:1.6cqw;display:flex;flex-direction:column;min-width:0; }
-.level-detail h2 { font-size:2cqw;line-height:1.3;font-weight:550;margin:.5cqw 0 .8cqw; }
-.level-goal { font-size:1.05cqw;line-height:1.9;color:#b9ccd8;margin:0 0 1.6cqw; }
-.level-detail ol { list-style:none;padding:0;margin:0;display:grid;gap:1.2cqw; }
-.level-detail li { display:flex;align-items:flex-start;gap:.65cqw;font-size:.95cqw;color:#c6d6e0;line-height:1.65; }
-.level-detail li svg { width:1.2cqw;height:1.2cqw;flex-shrink:0;color:#83aabd;margin-top:.2cqw; }
-.level-detail-bottom { margin-top:auto;padding-top:2cqw; }
-.level-detail-bottom p { font-size:.8cqw;color:#91a8b8;line-height:1.6; }
-.enter-level { width:100%;justify-content:center; }
-.enter-level svg:last-child { margin-left:auto; }
-.levels-footer { display:flex;justify-content:space-between;gap:1cqw;margin-top:1.3cqw;color:#91a8b8;font-size:.72cqw;line-height:1.7; }
 .level-toolbar { align-items:center; }
 .current-level-title { padding:0 .65cqw;color:#c0d1dc;font-size:.85cqw;white-space:nowrap; }
 .toolbar .instruction { max-width:43cqw;min-width:20cqw;font-size:1.03cqw; }
@@ -290,31 +255,12 @@ button svg { flex-shrink: 0; }
 .level-result .card-actions { flex-wrap:wrap; }
 .help-level-note { color:#a9bdcb;font-size:.8cqw;line-height:1.6;margin:0 0 1cqw; }
 @media(max-width:600px) and (orientation:portrait){
- .level-select{inset:2% 2%;padding:2.5cqw;overflow:auto}.levels-header{margin-bottom:2cqw}.levels-header h1{font-size:4cqw}.levels-header h1 span,.levels-header p:last-child{font-size:1.7cqw}.levels-body{grid-template-columns:1.7fr 1fr;gap:1.5cqw}.level-grid{gap:1.1cqw}.level-tile{padding:1.5cqw;gap:.7cqw}.level-tile strong{font-size:2cqw}.level-tile-top,.level-focus,.level-tile-bottom{font-size:1.25cqw}.level-number{font-size:1.7cqw}.level-detail{padding:1.5cqw}.level-detail h2{font-size:2.7cqw}.level-goal,.level-detail li{font-size:1.6cqw}.level-detail-bottom p,.levels-footer{font-size:1.2cqw}.level-detail li svg{width:1.8cqw;height:1.8cqw}.level-detail .primary-button{font-size:1.8cqw;padding:1.6cqw 1cqw}.current-level-title{font-size:1.5cqw}.level-result{width:78cqw}.level-brief-objectives,.level-key-hint{font-size:1.6cqw}.level-brief-objectives svg{width:1.8cqw;height:1.8cqw}.mission-alert{font-size:1.5cqw}.help-level-note{font-size:1.4cqw}
+ .current-level-title{font-size:1.5cqw}.level-result{width:78cqw}.level-brief-objectives,.level-key-hint{font-size:1.6cqw}.level-brief-objectives svg{width:1.8cqw;height:1.8cqw}.mission-alert{font-size:1.5cqw}.help-level-note{font-size:1.4cqw}
 }
-.level-select-backdrop { position:absolute;inset:0;z-index:8;background:#07121a45; }
 .current-level-title small { font-size:.75cqw;color:#dfbd85; }
-@media(max-width:600px) and (orientation:portrait){
- .sim-shell:has(.level-select-backdrop){height:100dvh;min-height:100dvh}
- .sim-shell:has(.level-select-backdrop) .touch-controls{display:none}
- .stage:has(.level-select-backdrop){overflow:visible;z-index:10}
- .level-select-backdrop{top:calc((100% - 100dvh)/2);bottom:auto;height:100dvh}
- .level-select{inset:0;padding:18px;border-radius:0;height:100%;overflow:auto}
- .levels-header{gap:12px;margin-bottom:16px}.levels-header .eyebrow,.level-detail .eyebrow{font-size:10px}
- .levels-header h1{font-size:27px;margin:6px 0 8px}.levels-header h1 span{font-size:12px;margin-left:8px}.levels-header p:last-child{font-size:12px;line-height:1.7}
- .levels-header .icon-button{padding:8px}.levels-header .icon-button svg{width:20px;height:20px}
- .levels-body{display:flex;flex-direction:column;gap:14px;flex:none}
- .level-grid{gap:10px}.level-tile{min-height:118px;padding:12px;gap:7px;border-radius:7px}
- .level-tile-top{font-size:10px;gap:7px}.level-number{font-size:14px}.level-tile strong{font-size:16px}.level-focus{font-size:11px;line-height:1.6}.level-tile-bottom{font-size:10px;padding-top:5px}.level-tile-bottom svg{width:12px;height:12px}
- .difficulty{gap:2px}.difficulty i{width:3px;height:4px}.difficulty i:nth-child(2){height:7px}.difficulty i:nth-child(3){height:10px}
- .level-detail{padding:16px;border-radius:7px}.level-detail h2{font-size:23px;margin:7px 0 10px}.level-goal{font-size:14px;margin-bottom:14px}.level-detail ol{gap:10px}.level-detail li{font-size:13px;gap:8px}.level-detail li svg{width:16px;height:16px}.level-detail-bottom{padding-top:14px}.level-detail-bottom p{font-size:11px}
- .level-detail .primary-button{font-size:14px;padding:12px;gap:8px}.level-detail .primary-button svg{width:18px;height:18px}
- .levels-footer{display:block;font-size:10px;margin-top:14px;line-height:1.8}.levels-footer span{display:block}.current-level-title small{font-size:1.2cqw}
-}
-.level-grid{grid-auto-rows:minmax(11.7cqw,auto);align-content:start;overflow-y:auto;padding-right:.3cqw;scrollbar-color:#668496 #142430;scrollbar-width:thin}
 .radio-caption{position:absolute;z-index:4;right:2.5%;bottom:52%;width:29cqw;background:#102333a3;border:1px solid #8db8d050;border-left:3px solid #89c9e5;border-radius:.55cqw;padding:.7cqw 1cqw;backdrop-filter:blur(6px);pointer-events:none}
 .radio-caption.pilot{border-left-color:#a6d9b4}.radio-caption>span{display:flex;align-items:center;justify-content:space-between;gap:.5cqw;font-size:.75cqw;color:#a9d4e7}.radio-caption.pilot>span{color:#b6d9be}.radio-caption small{font-size:.65cqw;color:#91aab9}.radio-caption p{font-size:.95cqw;line-height:1.8;margin:.45cqw 0 0;color:#e2edf4}
-@media(max-width:600px) and (orientation:portrait){.level-grid{grid-auto-rows:auto;overflow:visible;padding:0}.radio-caption{width:37cqw;right:1%;padding:1cqw}.radio-caption p{font-size:1.7cqw}.radio-caption>span{font-size:1.4cqw}.radio-caption small{display:none}}
+@media(max-width:600px) and (orientation:portrait){.radio-caption{width:37cqw;right:1%;padding:1cqw}.radio-caption p{font-size:1.7cqw}.radio-caption>span{font-size:1.4cqw}.radio-caption small{display:none}}
 
 .atc-stack { position:absolute;z-index:4;right:2.5%;top:13%;width:26cqw;pointer-events:none;overflow-wrap:anywhere;font-size:max(10px,.92cqw);line-height:1.4 }
 .atc-stack>* { padding:.65cqw .8cqw;background:#102333ce;border:1px solid #8db8d050;border-radius:.55cqw }
@@ -350,12 +296,10 @@ button svg { flex-shrink: 0; }
 .language-switch{position:absolute;right:1.6%;bottom:10.5%;z-index:10;min-width:3cqw;padding:.5cqw .7cqw;border:1px solid #8ca8bb66;border-radius:.4cqw;background:#1322309e;color:#d7e8f5;font:600 .9cqw/1.2 system-ui;cursor:pointer;box-shadow:0 .2cqw .6cqw #0004}
 .language-switch:focus-visible{outline:2px solid #8bd6ff;outline-offset:2px}
 html[lang=en] .procedure-panel{width:23cqw;left:17%}
-html[lang=en] .level-focus{line-height:1.4}
-html[lang=en] .level-tile strong{font-size:1.12cqw}
 html[lang=en] .briefing-card{width:39cqw}
 html[lang=en] .help-panel{width:54cqw}
 html[lang=en] .help-tip{line-height:1.55}
-@media(max-width:600px) and (orientation:portrait){.language-switch{font-size:2cqw;min-width:6cqw;padding:1cqw;bottom:6.8%;right:2%}html[lang=en] .level-tile strong{font-size:2.7cqw}html[lang=en] .briefing-card{width:84cqw}html[lang=en] .help-panel{width:92cqw}}
+@media(max-width:600px) and (orientation:portrait){.language-switch{font-size:2cqw;min-width:6cqw;padding:1cqw;bottom:6.8%;right:2%}html[lang=en] .briefing-card{width:84cqw}html[lang=en] .help-panel{width:92cqw}}
 .language-switch{top:1.8%;bottom:auto;height:3.2cqw;min-width:3.2cqw;padding:0 .45cqw}
 .toolbar-actions{margin-right:4.2cqw}
 html[lang=en] .briefing-card{max-height:77%;overflow-y:auto}
@@ -364,16 +308,10 @@ html[lang=en] .help-panel{max-height:86%;overflow-y:auto}
 @media(max-width:600px) and (orientation:portrait){.language-switch{position:fixed;top:18px;right:80px;height:38px;min-width:38px;padding:0 6px;font-size:12px}}
 
 /* Training, airline operations and the planned historical scenarios. */
-.stage-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 18px;flex-shrink:0}
-.stage-tabs button{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:12px 16px;border:1px solid #526d805e;border-radius:7px;background:#142634;color:#aabfcc;text-align:left;cursor:pointer}
-.stage-tabs button span{font-size:15px;font-weight:550}.stage-tabs button small{font-size:10px;letter-spacing:.08em;color:#7e9aab}
-.stage-tabs button.selected{background:#294456;border-color:#83b3ca;color:#f0f4f6}.stage-tabs button:focus-visible{outline:2px solid #b1dff3;outline-offset:3px}
-.history-coming-soon{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;flex:1;min-height:200px;padding:3cqw;background:radial-gradient(ellipse at 85% 10%,#34536a55,transparent 70%);border:1px solid #66879a40;border-radius:8px}
-.history-coming-soon>span{font:12px Consolas,monospace;letter-spacing:.15em;color:#d7bc82}.history-coming-soon h2{font-size:32px;margin:16px 0}.history-coming-soon p{font-size:16px;line-height:1.8;color:#aec3d1;margin:3px 0}.history-coming-soon button{font-size:15px;margin-top:24px}
 .map-attribution{font-size:11px;line-height:1.6;color:#9fb6c5;margin:8px 0 0;flex-shrink:0}.map-attribution a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .airport-attribution{position:absolute;z-index:5;right:2%;top:10.5%;font-size:10px;line-height:1.6;padding:2px 6px;border-radius:3px;color:#bed1db;text-shadow:0 1px 2px #11212d,0 0 1px #11212d;text-decoration:none}
 .airport-scope-note{font-size:12px;line-height:1.7;color:#c3ba9e;background:#73643c21;border-left:2px solid #b99b5d;padding:8px 10px}
-@media(max-width:600px){.stage-tabs{gap:6px;margin-bottom:14px}.stage-tabs button{padding:10px 8px;gap:5px}.stage-tabs button span{font-size:13px}.stage-tabs button small{font-size:8px;letter-spacing:0}.history-coming-soon{padding:24px 16px;min-height:300px}.history-coming-soon h2{font-size:27px}.history-coming-soon p{font-size:14px}.airport-attribution{font-size:7px;right:2%;top:11%;max-width:80%;text-align:right}.map-attribution{font-size:10px}.airport-scope-note{font-size:10px;padding:5px 7px}}
+@media(max-width:600px){.airport-attribution{font-size:7px;right:2%;top:11%;max-width:80%;text-align:right}.map-attribution{font-size:10px}.airport-scope-note{font-size:10px;padding:5px 7px}}
 
 /* Ground departure keeps flight instruments mounted; only the airport introduction
    uses a separate outside camera. The transition never changes flight controls. */
@@ -394,8 +332,6 @@ html[lang=en] .help-panel{max-height:86%;overflow-y:auto}
 .airport-loading-card{width:min(460px,70cqw);padding:24px;border:1px solid #7292a64d;border-radius:9px;background:#192c3b}
 .airport-loading-card h2{font-size:18px;margin:0 0 20px;font-weight:500}
 @media(max-width:600px) and (orientation:portrait){.ground-panel,html[lang=en] .ground-panel{display:block;width:30cqw;max-height:37%;left:1%;padding:1cqw}.ground-data,.ground-hint,.ground-keys,.ground-permission{font-size:1.4cqw}.ground-data b{font-size:1.8cqw}.ground-map{max-height:22cqw}.airport-intro h2{font-size:4cqw}.airport-intro p,.airport-intro>span,.airport-intro button{font-size:1.6cqw}.ground-panel .checklist-button,.ground-panel .stage-retry{font-size:1.4cqw}}
-/* Longer ground objectives must stay inside the menu's scrollable detail pane. */
-.level-detail{min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#668496 #142430}.level-detail>*{flex-shrink:0}
 /* Flights and individual-airport practice share one map and stable viewport. */
 .airline-select{display:flex;flex:1;min-height:0;flex-direction:column;overflow:hidden}
 .airline-map-stage{display:flex;flex:1;min-height:0;flex-direction:column;border:1px solid #7893a448;border-radius:10px;overflow:hidden;background:#112735}
@@ -418,18 +354,6 @@ html[lang=en] .help-panel{max-height:86%;overflow-y:auto}
 
 /* A short landscape display gives the unified map the full viewport width. */
 @media(max-height:520px) and (orientation:landscape){
- .stage:has(.unified-airline-map){overflow:visible;z-index:10}
- .level-select-backdrop:has(.unified-airline-map){left:calc((100% - 100vw)/2);width:100vw;right:auto}
- .level-select:has(.unified-airline-map){inset:2%;padding:10px 14px;overflow:hidden}
- .level-select:has(.unified-airline-map) .levels-header{margin-bottom:8px;flex-shrink:0}
- .level-select:has(.unified-airline-map) .levels-header .eyebrow{font-size:8px;margin:0}
- .level-select:has(.unified-airline-map) .levels-header h1{font-size:20px;margin:3px 0 5px}
- .level-select:has(.unified-airline-map) .levels-header p:last-child{font-size:10px}
- .level-select:has(.unified-airline-map) .stage-tabs{margin-bottom:9px;gap:7px}
- .level-select:has(.unified-airline-map) .stage-tabs button{padding:6px 10px;gap:3px}
- .level-select:has(.unified-airline-map) .stage-tabs button span{font-size:12px}
- .level-select:has(.unified-airline-map) .stage-tabs button small{font-size:8px;letter-spacing:.03em}
- .level-select:has(.unified-airline-map) .map-attribution{font-size:8px;line-height:1.5;margin-top:5px;max-height:24px;overflow:auto}
  .airline-map-canvas{min-height:110px}
  .route-map-heading p{font-size:10px;max-width:180px}
  .route-endpoint>span{font-size:11px}
@@ -732,40 +656,6 @@ html[lang=en] .help-panel{max-height:86%;overflow-y:auto}
 /* The three-colour symbol needs a light field on the dark flight panels. */
 .game-icon{width:clamp(22px,2.2cqw,36px);height:auto;flex:none;background:#f4fafc;border-radius:23%;padding:.12em}
 .airport-loading-card .game-icon{float:left;margin-right:12px}
-.levels-header{gap:clamp(8px,1.2cqw,22px);flex:none}
-.level-heading{flex:1;min-width:0}
-.levels-header .game-icon{width:clamp(42px,5.8cqw,88px);align-self:center}
-.game-name{display:flex;align-items:center;flex-wrap:wrap;gap:3px 14px;font-size:clamp(14px,1.32cqw,22px);font-weight:650;letter-spacing:.06em;color:#def3fc}
-.game-name small{font-size:clamp(10px,.78cqw,13px);font-weight:500;color:#aed0e1;letter-spacing:.08em}
-.levels-header .language-switch,.levels-header .icon-button{position:static;display:grid;place-items:center;min-width:36px;min-height:36px;padding:0;font-size:13px}
-.levels-header .icon-button svg{width:20px;height:20px}
-.sim-shell:has(.level-select) .touch-controls{display:none}
-@media(max-height:520px) and (orientation:landscape){
- .stage:has(.level-select){overflow:visible}
- .stage .level-select-backdrop{inset:calc((100% - 100dvh)/2) auto auto calc((100% - 100vw)/2);width:100vw;height:100dvh}
- .level-select .levels-header h1{font-size:20px;margin:2px 0}
- .level-select .levels-header p:last-child,.levels-header h1 span{font-size:10px}
- .level-select .stage-tabs{margin-bottom:8px}
- .level-select .stage-tabs button{padding:6px 8px;min-height:36px}
- .level-select .stage-tabs button span{font-size:12px}
- .level-select .stage-tabs button small{display:none}
- .level-select .levels-header .airline-brand{width:min(37vw,290px)}
-}
-@media(max-width:600px) and (orientation:portrait){
- .levels-header{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:center}
- .levels-header .game-icon{width:38px}
- .level-heading{display:contents}
- .game-name{grid-column:2;grid-row:1;letter-spacing:.02em}
- .game-name small{letter-spacing:0}
- .levels-header .language-switch{grid-column:3;grid-row:1}
- .levels-header .icon-button{grid-column:4;grid-row:1}
- .levels-header h1,.levels-header p:last-child{grid-column:1/-1;margin:0}
- .levels-header .airline-brand{grid-area:1/1/2/3;width:100%;max-width:260px;margin:0}
- .levels-header:has(.airline-brand) .game-name{display:none}
- .stage-tabs button small{display:none}
- .stage-tabs button span{font-size:12px;overflow-wrap:anywhere}
- .level-grid{grid-template-columns:1fr}
-}
 .apron-controls{position:absolute;z-index:5;top:15%;left:1.6%;display:grid;grid-template-columns:1.35fr 2fr .9fr;gap:5px;width:clamp(315px,36cqw,490px);background:#081b2dda;color:white;padding:6px;border-radius:8px}
 .apron-controls .cockpit-switch>span:first-child,.apron-controls .fcu-mode{font-size:clamp(10px,1cqw,14px)}
 .apron-controls .flap-status{font-size:clamp(12px,1.1cqw,16px)}

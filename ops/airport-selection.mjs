@@ -9,7 +9,10 @@ export async function chooseAirportPractice(browser,levelId,{keyboard=false,nigh
   await browser.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');
   await browser.click(selector);
  }
- await click('[data-stage-id="airline"]');
+ if(!await browser.evaluate('!!document.querySelector(".world-route-map")')){
+  if(await browser.evaluate('!!document.querySelector(".menu-home")'))await click('.menu-home');
+  await click('[data-stage-id="airline"]');
+ }
  await browser.waitFor('!!document.querySelector(".world-route-map")');
  const marker=`[data-city-id="${airport.cityId||airport.id}"] circle:last-of-type`;
  if(!await browser.evaluate(`!!document.querySelector(${JSON.stringify(marker)})`))await click('.map-zoom');

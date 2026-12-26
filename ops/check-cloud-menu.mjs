@@ -1,0 +1,201 @@
+// Run in a dedicated QA browser with node ops/qa/run.mjs run -- node ops/check-cloud-menu.mjs URL
+import assert from 'node:assert/strict';
+import {connect} from './cdp.mjs';
+import {checkEnglishUI} from './check-english-ui.mjs';
+import {TRAINING_MISSIONS,HISTORICAL_MISSIONS} from '../game/src/missions/catalog.js';
+import {evidenceDirectory,finishEvidence} from './qa/run.mjs';
+
+const url=process.argv[2]||'http://127.0.0.1:18083/';
+const mode=process.argv[3]||'matrix';
+const out=await evidenceDirectory('cloud-menu','cloud-menu');
+const start=Date.now(),b=await connect(url,1280,800);
+const query=sel=>'document.querySelector('+JSON.stringify(sel)+')';
+const wait=sel=>b.waitFor('!!'+query(sel));
+const tick=()=>b.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))');
+async function click(sel,touch=false){
+ await wait(sel);
+ await b.evaluate(query(sel)+'.scrollIntoView({block:"nearest",inline:"nearest"})');
+ const point=await b.evaluate(`(()=>{
+  const el=${query(sel)},r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
+  return !el.disabled&&el.contains(document.elementFromPoint(x,y))?{x,y}:null;
+ })()`);
+ assert(point,'Unreachable '+sel);
+ if(!touch)await b.click(sel);
+ else{
+  await b.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
+  await b.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ }
+}
+async function key(code,value=code){
+ await b.key(code,value);await b.key(code,value,'keyUp');
+}
+async function focus(sel){
+ assert(await b.evaluate('document.activeElement.matches('+JSON.stringify(sel)+')'),'Focus '+sel);
+}
+async function language(en){
+ if(await b.evaluate('document.documentElement.lang==="en"')!==en)await click('.language-switch');
+ await b.waitFor('document.documentElement.lang==='+JSON.stringify(en?'en':'zh-CN'));
+}
+async function capture(name){
+ await tick();
+ await b.evaluate('Promise.all([...document.querySelectorAll(".cloud-menu img")].map(i=>i.decode())).then(()=>true)');
+ if(await b.evaluate('document.documentElement.lang==="en"'))await checkEnglishUI(b,name);
+ const overflow=await b.evaluate(`[...document.querySelectorAll('.cloud-menu,.cloud-menu :is(button,.level-grid,.level-detail,.detail-scroll,.planner,.map-route-tray,.map-airport-card,.airline-map-stage),dialog[open],dialog button,.briefing-card')].filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+2).map(e=>[e.className,e.scrollWidth,e.clientWidth]).slice(0,4)`);
+ await b.screenshot(out+'/'+name+'.png');
+ console.log(Date.now()-start,name,JSON.stringify(overflow));
+ assert.equal(overflow.length,0,'Horizontal overflow in '+name);
+}
+async function size(width,height){
+ await b.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});await tick();
+}
+const stage=id=>click('[data-stage-id='+id+']');
+const home=()=>click('.menu-home');
+const snapshot=expr=>b.evaluate('window.__flightSim.snapshot().'+expr);
+async function matrix(width,height,en){
+ await size(width,height);await language(en);
+ const prefix=(en?'en':'zh')+'-'+width+'-';
+ if(mode==='matrix')await capture(prefix+'home');
+ await stage('training');
+ assert.equal(await b.evaluate('document.querySelectorAll(".level-tile").length'),TRAINING_MISSIONS.length);
+ await capture(prefix+'training');await checkCards();
+ await click('.level-tile:last-child');await focus('.level-tile:last-child');
+ await click('.category-list button:last-child');
+ assert(await b.evaluate('document.querySelectorAll(".level-tile").length<'+TRAINING_MISSIONS.length));
+ await click('.practice');
+ await focus('#confirm-title');
+ if(mode==='matrix')await capture(prefix+'confirm');
+ await click('.confirm-panel footer button:first-child');await focus('.practice');
+ await home();await stage('history');
+ assert.equal(await b.evaluate('document.querySelectorAll(".level-tile").length'),HISTORICAL_MISSIONS.length);
+ await click('[data-level-id=history-sichuan8633]');
+ await capture(prefix+'history');await checkCards();
+ if(mode==='matrix'||width===375&&en){await home();await stage('records');await capture(prefix+'records');}
+ await home();await stage('airline');await capture(prefix+'airline');
+ await click('.swap-airports');await click('.route-events');
+ await capture(prefix+'runways');await home();
+ if(mode==='layout'&&!(width===375&&en))return;
+ await click('.menu-settings');await focus('#settings-title');
+ await capture(prefix+'settings');await key('Tab');await focus('.close-settings');
+ await click('.open-help');await focus('#help-title');await capture(prefix+'help');
+ await key('Escape');await focus('.open-help');await key('Escape');await focus('.menu-settings');
+}
+async function checkCards(){
+ const overlaps=await b.evaluate(`(()=>{
+  const tiles=[...document.querySelectorAll('.level-tile')];
+  const rects=tiles.map(e=>e.getBoundingClientRect());
+  return tiles.filter((e,i)=>{
+   const a=rects[i];
+   return e.scrollHeight>e.clientHeight+2||rects.slice(i+1).some(r=>a.x<r.right&&a.right>r.x&&a.y<r.bottom&&a.bottom>r.y);
+  }).map(e=>e.dataset.levelId);
+ })()`);
+ assert.equal(overlaps.length,0,'Overlapping or clipped cards '+overlaps.join());
+}
+
+async function select(sel,value){
+ const index=await b.evaluate(`(()=>{const e=${query(sel)};e.focus();return [...e.options].findIndex(o=>o.value===${JSON.stringify(value)})})()`);
+ assert(index>=0);
+ await key('Home');
+ for(let n=0;n<index;n++)await key('ArrowDown');
+ // Arrow keys commit immediately. Enter would open the native popup.
+ assert.equal(await b.evaluate(query(sel)+'.value'),value);
+}
+
+async function interactions(){
+ await language(true);
+ await size(844,390);
+ await b.send('Emulation.setTouchEmulationEnabled',{enabled:true});
+ await click('.menu-settings',true);await wait('.settings-panel');
+ const muted=()=>b.evaluate('document.querySelector(".menu-header .sound-button").ariaLabel');
+ const initial=await muted();
+ await click('.settings-panel .sound-button');assert.notEqual(await muted(),initial);
+ await select('.settings-panel label:nth-of-type(1) select','low');
+ await select('.settings-panel label:nth-of-type(2) select','0.35');
+ await key('Escape');await focus('.menu-settings');
+ await click('.menu-header .sound-button');assert.equal(await muted(),initial);
+ assert.equal(await b.evaluate('localStorage.getItem("pilot-sim.cabin-motion")'),'0.35');
+ assert.equal(await b.evaluate('localStorage.getItem("pilot-sim.cloud-quality")'),'low');
+ await click('[data-stage-id=training]',true);await wait('.level-grid');
+ await click('.category-list button:nth-child(3)',true);await tick();
+ await click('[data-level-id=takeoff]',true);await tick();
+ await key('KeyH','h');await wait('.help-panel');
+ await key('KeyK','k');await key('KeyP','p');await key('KeyG','g');await key('Escape');
+ assert.equal(await snapshot('playing'),false);await focus('[data-level-id=takeoff]');
+ await click('.practice');await key('Escape');await focus('.practice');
+ await click('.practice');await click('.confirm-panel .menu-primary');
+ await wait('.briefing-card .primary-button:enabled');
+ assert.equal(await snapshot('mission.practice'),true);
+ await capture('practice-briefing');
+ await click('.briefing-card .primary-button');await b.waitFor('window.__flightSim.snapshot().playing');
+ await click('.level-menu-button');await wait('.catalog');
+ assert.equal(await snapshot('playing'),false);
+ const time=await snapshot('time');
+ await click('.enter-level');await wait('.confirm-panel');await key('Escape');
+ await key('KeyP','p');await key('KeyK','k');assert.equal(await snapshot('time'),time);
+ await home();await capture('resume');
+ await click('.home-start');await b.waitFor('window.__flightSim.snapshot().playing');
+ await click('.level-menu-button');await wait('.catalog');
+ await click('.enter-level');await click('.confirm-panel .menu-primary');
+ await wait('.briefing-card');assert.equal(await snapshot('mission.practice'),false);
+ await key('KeyH','h');await wait('.help-panel');await key('Escape');await wait('.briefing-card');
+ await click('.level-menu-button');await wait('.catalog');await key('Escape');await wait('.briefing-card');
+ await click('.level-menu-button');await home();await stage('records');await capture('actual-start');
+ await b.send('Page.reload');await wait('.home-menu');
+ assert.equal(await b.evaluate('document.documentElement.lang'),'en');
+ await focus('.home-actions h1');
+ assert.equal(await b.evaluate('document.querySelector(".home-start").innerText.trim()'),'Last mission');
+ await language(false);await size(1672,941);
+ await capture('home-recent');await click('.home-start');
+ assert.equal(await b.evaluate('document.querySelector(".level-tile.selected").dataset.levelId'),'takeoff');
+}
+
+async function planner(){
+ await size(1280,800);await language(true);await stage('airline');
+ const route=()=>b.evaluate('document.querySelector(".enter-flight").dataset.routeId');
+ await click('[data-route-slot=origin]');
+ await b.evaluate('document.querySelector("[data-city-id=new-york]").focus()');
+ await key('Enter');await wait('[role=option]');await key('ArrowDown');await key('Escape');
+ await focus('.airport-picker-trigger');
+ await click('.airport-picker-trigger');await click('[data-airport-option=jfk]');
+ await click('[data-airport-id=lax] circle:last-of-type');assert.equal(await route(),'jfk-lax');
+ await click('.swap-airports');assert.equal(await route(),'lax-jfk');
+ await click('.map-zoom');await click('.map-zoom');
+ await click('[data-route-slot=origin]');
+ await click('[data-airport-id=daxing] circle:last-of-type');
+ await click('[data-airport-id=xiaoshan] circle:last-of-type');
+ assert.equal(await route(),'pkx-hgh');
+ await select('[data-airline-aircraft]','a380');await capture('aircraft');
+ await select('[data-airline-aircraft]','a320');
+ const alternate=await b.evaluate('document.querySelector("[data-route-runway=daxing]").options[1].value');
+ await select('[data-route-runway=daxing]',alternate);
+ assert.equal(await b.evaluate('document.querySelector("[data-route-runway=daxing]").value'),alternate);
+ await capture('route-selection');
+ if(await b.evaluate('document.querySelector(".enter-flight").disabled'))await select('[data-route-runway=daxing]','17L');
+ await click('.enter-flight');await wait('.briefing-card');
+ assert.equal(await snapshot('levelId'),'pkx-hgh');
+ await capture('route-briefing');
+}
+try{
+ await b.waitFor('window.__flightSim&&!!document.querySelector(".home-menu")',60000);
+ if(mode==='actions')await interactions();
+ else if(mode==='route')await planner();
+ else if(mode==='progress'){
+  await language(false);
+  await size(1672,941);await stage('training');
+  assert.equal(await b.evaluate('document.querySelectorAll(".level-tile.completed").length'),2);
+  assert.equal(await b.evaluate('document.querySelector(".level-tile.selected").dataset.levelId'),'ils-approach');
+  await capture('training-progress');await checkCards();
+  await home();await stage('records');await capture('saved-scores');
+  await language(true);await size(844,390);await capture('scores-en');
+ }else if(mode==='layout'||mode==='matrix'){
+  for(const [w,h] of [[375,812],[844,390],[1280,800]]){
+   for(const en of [true,false])await matrix(w,h,en);
+  }
+ }
+ else throw Error('Unknown menu check: '+mode);
+ const errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||e.method==='Log.entryAdded'&&e.params.entry.level==='error');
+ assert.equal(errors.length,0,JSON.stringify(errors.slice(0,2)).slice(0,450));
+} catch(error){
+ await b.screenshot(out+'/failure.png');
+ console.log(await b.evaluate('[document.activeElement?.className,document.body.innerText.slice(0,360)]'));
+ throw error;
+}finally{await b.close();await finishEvidence();}

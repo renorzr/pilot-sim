@@ -1,13 +1,16 @@
 # Asset provenance
 
-## 云际 · Yunji
+## 云际 · Cloudline
 
-游戏名为「云际」，英文界面使用 Yunji。公司名为「云际航空 CLOUDLINE AIR」。
+游戏名为「云际」，英文界面使用 Cloudline。公司名为「云际航空 CLOUDLINE AIR」。
 品牌口号为「越过云际。BEYOND THE CLOUDS.」。
 
-[图标](public/assets/brand/cloudline_air_icon.svg)用于浏览器标签。
+首页、菜单、载入窗口与浏览器标签使用[云翼图标](public/assets/brand/cloud-wing.svg)，按用户提供的游戏首页参考图绘制。
+`public/assets/brand/apron.webp` 由 ImageGen 以首页参考图为底图移除界面后生成。其余九张训练 WebP 插图由 ImageGen 参考飞行训练图生成，按场景复用。所有课程、航班、时间和成绩均由游戏单独绘制。
+
+航空公司涂装沿用[独立标识](public/assets/brand/cloudline_air_icon.svg)。
 [标准横版](public/assets/brand/cloudline_air_horizontal.svg)用于浅底，
-[反白横版](public/assets/brand/cloudline_air_horizontal_white.svg)用于航线执飞菜单等深底。
+[反白横版](public/assets/brand/cloudline_air_horizontal_white.svg)用于深底。
 [对照页](public/assets/brand/review.html)可查看原尺寸 SVG 和 16、32 像素图标。
 保留母版的完整画布和留白。三条路径按云朵、上波纹、下波纹的顺序绘制，
 色值依次为 `#A8D7E5`、`#2587B9`、`#102C46`。反白版只将填色改为白色。

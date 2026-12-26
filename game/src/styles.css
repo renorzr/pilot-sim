@@ -104,20 +104,9 @@
  .route-flight-actions{grid-template-columns:66px 66px 66px minmax(100px,1fr)}
  .route-flight-actions select{width:100%;min-height:32px;padding:3px}
 }
-@media(max-height:520px) and (orientation:landscape){
- .level-select .level-tile strong,.level-select .level-detail h2{font-size:14px}
- .level-select .level-tile-top,.level-select .level-tile-bottom,.level-select .level-detail-bottom p,.level-select .level-focus,.levels-footer{font-size:10px}
- .level-select .level-goal,.level-select .level-detail li{font-size:11px}
- .level-select .enter-level,.level-select .enter-flight{font-size:12px;min-height:36px}
- .level-select .levels-header:has(.airline-brand) p:last-child{display:none}
- .level-select .level-grid{grid-auto-rows:auto}
- .level-select .level-tile-top,.level-select .level-tile-bottom{flex-wrap:wrap}
- .level-select .route-livery-control select{font-size:10px}
-}
 @media(max-width:650px) and (orientation:landscape){
  .map-route-tray{grid-template-columns:1fr 28px 1fr}
  .route-flight-actions{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(70px,1fr) minmax(154px,2fr)}
- .level-select .level-grid{grid-template-columns:1fr}
 }
 
 /* Keep TACA transmissions clear of the right-hand checklist and glareshield. */

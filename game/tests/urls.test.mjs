@@ -66,7 +66,8 @@ test('brand entry points link to the published SVG files',async()=>{
  // Vite adds the deployment base to root-relative HTML assets.
  const icon=entry.match(/<link\b[^>]*rel="icon"[^>]*>/)?.[0];
  assert.match(icon,/type="image\/svg\+xml"/);
- assert.match(icon,/href="\/assets\/brand\/cloudline_air_icon\.svg"/);
+ assert.match(icon,/href="\/assets\/brand\/cloud-wing\.svg"/);
+ assert.match(await readFile(new URL('cloud-wing.svg',brand),'utf8'),/^<svg\b/);
  const expected=new Set(['cloudline_air_icon.svg','cloudline_air_horizontal.svg','cloudline_air_horizontal_white.svg']);
  for(const attr of ['src','href']){
   const paths=Array.from(review.matchAll(new RegExp(attr+'="([^"]+)"','g')),m=>m[1]);
@@ -93,6 +94,6 @@ test('Vite emits the favicon under both hosting bases',async()=>{
   const {output}=await build({root:new URL('../',import.meta.url).pathname,configFile:false,base,logLevel:'error',
    build:{write:false,copyPublicDir:false,rollupOptions:{external:['/src/main.jsx']}}});
   const html=output.find(asset=>asset.fileName==='index.html').source;
-  assert.ok(html.includes('href="'+base+'assets/brand/cloudline_air_icon.svg"'));
+  assert.ok(html.includes('href="'+base+'assets/brand/cloud-wing.svg"'));
  }
 });

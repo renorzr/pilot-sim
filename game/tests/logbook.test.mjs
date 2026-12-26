@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createFlight,advanceFlight,restoreCheckpoint,saveCheckpoint,skipCruise} from '../src/flight.js';
 import {getLevel} from '../src/missions/catalog.js';
 import {normalizeProgress,recordResult} from '../src/missions/progress.js';
-import {bestFlights,logResult,logStart,readLogbook,summarizeFlights} from '../src/missions/logbook.js';
+import {bestFlights,logResult,logStart,readLogbook,recentFlight,summarizeFlights} from '../src/missions/logbook.js';
 import {startContinuousRoute,rebaseContinuousArrival} from '../src/missions/continuous-route.js';
 import {arrivalNavigation} from '../src/missions/airline-navigation.js';
 import {refreshAirData} from '../src/sim/aerodynamics.js';
@@ -20,10 +20,13 @@ function flight(levelId='takeoff',model='a320'){
 
 test('empty, legacy best scores and v1 starts never imply flight quantities or a landing',()=>{
  const storage=store(),empty=readLogbook(storage);
+ assert.equal(recentFlight(empty),null);
  assert.equal(empty.entries.length+empty.completed.length,0);
  storage.setItem('pilot-sim.recent.v1',JSON.stringify([{id:'takeoff',model:'a320',at:1000,practice:true,revision:1}]));
  const book=readLogbook(storage);
  assert.equal(book.entries[0].practice,true);
+ assert.equal(recentFlight(book).practice,true);
+ assert.equal(recentFlight(book).number,undefined);
  const old=normalizeProgress({levels:{'pkx-hgh':{bestScore:89},'xiaoshan-landing':{bestScore:80}},
   aircraftRecords:{'pkx-hgh:a380':{bestScore:94},'hgh-pkx:a319':{bestScore:95}}});
  const scores=bestFlights(old,{records:{'history-af447:guided:2':{revision:2,bestScore:77,mode:'guided'}}});
@@ -32,6 +35,27 @@ test('empty, legacy best scores and v1 starts never imply flight quantities or a
  assert.deepEqual(stats.routes,['PKX → HGH','HGH → PKX']);
  assert.deepEqual(stats.models.sort(),['a319','a320','a330-203','a380']);
  assert.equal(stats.seconds,null);assert.equal(stats.meters,null);assert.equal(stats.best,null);
+});
+
+test('home selects one validated event by time without combining separate flights or writing storage',()=>{
+ const storage=store(),s=flight('ctu-sha');
+ const start=logStart(storage,readLogbook(storage),s);
+ assert.equal(recentFlight(start).number,getLevel('ctu-sha').flight.number);
+ assert.equal(recentFlight(start).origin,'CTU');
+ assert.equal(recentFlight(start).planned,'SHA');
+ assert.equal(recentFlight(start).actual,undefined);
+ s.airportId='hongqiao';s.result=success(90);
+ const completed=logResult(storage,start,s).completed[0];
+ storage.setItem('pilot-sim.recent.v1','[]');
+ assert.equal(recentFlight(readLogbook(storage)).actual,'SHA');
+ const entry={id:s.levelId,model:s.aircraft.model,revision:completed.revision,at:completed.at+1};
+ const data=JSON.stringify([{...entry,id:'removed'}, {...entry,at:completed.at-1,actual:'CTU'},entry]);
+ storage.setItem('pilot-sim.recent.v1',data);
+ const book=readLogbook(storage);
+ assert.equal(recentFlight(book).actual,undefined);
+ assert.equal(recentFlight(book).at,entry.at);
+ assert.equal(recentFlight({...book,entries:book.entries.slice(0,1)}).actual,'SHA');
+ assert.equal(storage.getItem('pilot-sim.recent.v1'),data);
 });
 
 test('a replay or duplicate submit is idempotent, independent lower scores count beyond recent limit',()=>{
@@ -86,6 +110,7 @@ test('returns and diversions keep planned and actual endpoints without credit fo
  s.result={success:true,physicalSuccess:true,disposition:'return',levelCleared:false,score:0};
  book=logResult(storage,book,s);
  assert.equal(readLogbook(storage).entries[0].actual,'PKX');assert.equal(book.completed.length,0);
+ assert.equal(recentFlight(readLogbook(storage)).actual,'PKX');
  const diverted=flight('pkx-hgh');
  book=logStart(storage,book,diverted);
  diverted.airportId='pudong';diverted.result=success(77);

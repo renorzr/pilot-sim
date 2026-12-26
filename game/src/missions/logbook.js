@@ -65,6 +65,19 @@ export function readLogbook(storage){
  const completed=readCompleted(storage);
  return {entries:recent.rows.slice(0,20),completed:completed.rows,available:recent.available&&completed.available};
 }
+
+// Starts have no persistent session ID. Choose one dated event, never join
+// separate attempts by mission/model or infer a date from a personal best.
+export function recentFlight({entries,completed}){
+ const newer=(latest,row)=>!latest||row.at>latest.at?row:latest;
+ const row=completed.reduce(newer,entries.reduce(newer,null));
+ if(!row)return null;
+ const level=getLevel(row.id);
+ if(!level.origin)return row;
+ return {...row,number:row.number??level.flight.number,origin:code(level.origin),
+  planned:code(level.destination),actual:row.actual??row.destination};
+}
+
 function save(storage,book,key,rows){
  try{storage.setItem(key,JSON.stringify(rows));return book;}
  catch{return {...book,available:false};}

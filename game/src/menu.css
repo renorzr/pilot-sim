@@ -42,19 +42,25 @@ body:has(.cloud-menu){overflow:hidden}
 .menu-header nav svg{width:1.55em;height:1.55em}
 .menu-header .language-switch{box-shadow:none;backdrop-filter:none;margin-right:-1.9vw}
 .menu-header .language-switch:has(+button){margin-right:0}
-.page-home {
- background:linear-gradient(90deg,#f8f9fea8,#f9faff66 19%,transparent 37%),linear-gradient(#ffffff36,transparent 25%),var(--apron) center/cover;
- background-color:#eef5ff;
+.home-scene,.page-home::before {
+ position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
+}
+.home-scene {z-index:-2;object-fit:cover;object-position:41% center}
+.page-home::before {
+ content:"";z-index:-1;
+ background:linear-gradient(90deg,#f8f9fe 0%,#f9faffed 13%,#f8f9fec9 21%,transparent 39%),
+  linear-gradient(#eef6ff80,transparent 20%);
 }
 .home-menu{display:grid;flex:1;grid-template-rows:1fr auto;align-items:center;justify-items:start}
 .home-actions{padding-block:2vh;max-width:46vw}
 .home-actions h1{margin:0 0 .46em;font-size:clamp(34px,min(4.65vw,8.6dvh),110px);font-weight:800;line-height:1.22;letter-spacing:.04em}
 .home-start{font-size:clamp(17px,1.66vw,36px);width:max(19.6vw,10.9em);min-height:max(42px,7dvh)}
-.home-links{display:grid;margin-top:2.6dvh;width:calc(100% - 1.5vw);max-width:max-content;min-width:18vw}
-.home-links button{justify-content:start;border-radius:0;gap:1em;padding:0 .55em;min-height:max(42px,7.65dvh);font-weight:700;font-size:clamp(16px,1.58vw,34px)}
+.home-links{display:grid;margin-top:2.6dvh;width:max-content;max-width:100%;min-width:18vw}
+.home-links button{justify-content:start;text-align:left;border-radius:0;gap:1em;padding:0 .55em;min-height:max(42px,7.65dvh);font-weight:700;font-size:clamp(16px,1.58vw,34px)}
 .home-links button+button{border-top:1px solid var(--rule)}
 .home-links svg{height:1.43em;width:1.43em}
-.recent-flight{justify-content:start;flex-wrap:wrap;gap:.35em 1.1em;max-width:100%;font-size:clamp(13px,1.18vw,24px);min-height:6.5dvh;padding:.7em 1.05em;background:#ffffff8c;backdrop-filter:blur(12px);border-radius:.7em}
+.recent-flight{justify-content:start;flex-wrap:wrap;gap:.35em 1.1em;max-width:100%;font-size:clamp(13px,1.18vw,24px);min-height:6.5dvh;padding:.7em 1.05em;background:#ffffffbf;backdrop-filter:blur(12px);border-radius:.7em}
+.recent-flight:enabled:hover{background-color:#fffffff0}
 .recent-flight>*+*{border-left:1px solid var(--rule);padding-left:1.1em}
 html[lang=en] .home-actions h1{font-size:clamp(30px,min(4.25vw,8dvh),95px);letter-spacing:-.035em}
 html[lang=en] .home-links button{font-size:clamp(15px,1.34vw,30px)}
@@ -150,7 +156,9 @@ html[lang=en] .home-links button{font-size:clamp(15px,1.34vw,30px)}
  .home-actions h1{margin-bottom:.3em}
  .home-links{margin-top:1.2dvh}
  .home-links button{min-height:40px}
- .recent-flight{min-height:36px;padding:.5em .85em}
+ .recent-flight{min-height:36px;padding:.5em .85em;column-gap:.7em}
+ .recent-flight>*+*{padding-left:.7em}
+ .page-home::before{background:linear-gradient(90deg,#f8f9fe,#f9faffdf 21%,transparent 42%)}
  .level-detail footer{padding-bottom:0}
  .level-detail footer .menu-primary{padding:.48em .6em}
  .category-list{margin-bottom:1dvh}
@@ -167,12 +175,18 @@ html[lang=en] .home-links button{font-size:clamp(15px,1.34vw,30px)}
  .category-list button{flex:1 0 28%}
  .level-grid{grid-template-columns:1fr;grid-auto-rows:max-content}
  .level-tile .mission-scene{flex:auto;aspect-ratio:2.3;height:auto}
- .page-home{background-position:35% center}
  .level-detail footer .menu-primary{padding-inline:.45em;font-size:14px}
+}
+@media(max-height:370px) and (orientation:landscape){
+ .home-actions{padding-block:0}
+ .home-actions h1{font-size:28px}
+ .home-links button{min-height:34px}
+ .home-start{min-height:38px;padding-block:.4em}
 }
 @media(max-width:600px) and (orientation:portrait){
  .cloud-menu{padding:1dvh 4vw 2dvh}
- .page-home{background-size:cover,cover,auto 68%;background-repeat:no-repeat;background-position:center,center,52% top;background-color:#f6f9ff}
+ .home-scene{height:56%;object-position:62% center}
+ .page-home::before{background:linear-gradient(#f6f9ffbd,transparent 14% 36%,#f6f9ff 56%)}
  .menu-header{min-height:52px}
  .menu-header nav button{width:37px}
  .cloudline-mark{font-size:12px;gap:.3em;letter-spacing:.04em}

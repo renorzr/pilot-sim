@@ -11,8 +11,10 @@ import {US1549_PROFILE} from '../src/history/us1549-profile.js';
 import {createHistoricalIntro,createHistoricalRescue} from '../src/history/presentation.js';
 import {FlightRecording} from '../src/replay/flight-recording.js';
 import manifest from '../src/aircraft/livery-manifest.json' with {type:'json'};
-const bytes=await readFile(new URL('../../public/assets/aircraft/skyline-320-uv1.glb',import.meta.url));
-const model=()=>new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
+async function model(){
+ const bytes=await readFile(new URL('../../public'+aircraftResources().model,import.meta.url));
+ return new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
+}
 
 test('authored paint surfaces have finite UVs; left/right titles are not mirrored and the rudder matches the fin',async()=>{
  const {scene}=await model();scene.updateMatrixWorld(true);
@@ -58,7 +60,7 @@ test('flight, cover, checkpoint, final practice, rescue and recording pin the sa
 });
 
 test('runtime atlas bindings match manifests; sizing and unknown versions fail explicitly',()=>{
- assert.throws(()=>resolveAircraft({livery:'missing'}));assert.throws(()=>resolveAircraft({assetVersion:2}));assert.throws(()=>resolveAircraft({uvLayout:'repacked'}));assert.throws(()=>aircraftResources(undefined,1024));
+ assert.throws(()=>resolveAircraft({livery:'missing'}));assert.throws(()=>resolveAircraft({assetVersion:999}));assert.throws(()=>resolveAircraft({uvLayout:'repacked'}));assert.throws(()=>aircraftResources(undefined,1024));
  for(const [livery,entry] of Object.entries(manifest.liveries))for(const version of Object.values(entry.versions??[entry]))for(const [size,t] of Object.entries(version.textures)){
   if(version.revision===entry.revision)assert.equal(aircraftResources({livery},+size).paint.path,t.path);
   // Published bytes/magic/dimensions/mips are owned by check-aircraft-liveries.
@@ -82,31 +84,81 @@ test('QF32 pins its own Qantas A380 paint through opening, practice, checkpoint 
 
 test('A319 ordinary flights use Yunji v2, history pins Sichuan, and v1 replays resolve unchanged',()=>{
  const normal=createFlight(null,{levelId:'pkx-hgh',aircraft:{model:'a319'}});
- assert.equal(normal.aircraft.livery,'yunji-a319');assert.equal(normal.aircraft.assetVersion,2);
- assert.match(aircraftResources(normal.aircraft).model,/skyline-319-uv1-v2.glb/);
+ assert.equal(normal.aircraft.livery,'yunji-a319');assert.equal(normal.aircraft.assetVersion,3);
+ assert.match(aircraftResources(normal.aircraft).model,/skyline-319-uv1-v3.glb/);
  assert.equal(aircraftIdentity(restoreCheckpoint(normal).aircraft),aircraftIdentity(normal.aircraft));
  const history=createFlight(null,{levelId:'history-sichuan8633'});
- assert.equal(history.aircraft.livery,'sichuan-b6419-2018');assert.equal(history.aircraft.assetVersion,2);
+ assert.equal(history.aircraft.livery,'sichuan-b6419-2018');assert.equal(history.aircraft.assetVersion,3);
  const old=resolveAircraft({model:'a319',assetVersion:1,livery:'sichuan-b6419-2018'});
  assert.match(aircraftResources(old).model,/skyline-319-uv1.glb/);
  const recording=new FlightRecording();recording.observe(normal);
  assert.equal(aircraftIdentity(recording.sample(0,0).aircraft),aircraftIdentity(normal.aircraft));
 });
 
-test('A319 v2 glass covers the real shell aperture and disappears independently on damage',async()=>{
- const b=await readFile(new URL('../../public/assets/aircraft/skyline-319-uv1-v2.glb',import.meta.url));
- const {scene}=await new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'');scene.updateMatrixWorld(true);
- const shell=scene.getObjectByName('Fuselage_shaped_pressure_shell'),glass=scene.getObjectByName('Sichuan_right_windshield');assert(shell);assert(glass);
- const ray=new THREE.Raycaster();ray.far=8;let holes=0;
- for(let z=-13.12;z<-12.24;z+=.02)for(let q=.09;q<1.07;q+=.02){
-  const direction=new THREE.Vector3(Math.sin(q),Math.cos(q),0);
-  ray.set(new THREE.Vector3(0,.87,z).addScaledVector(direction,8),direction.clone().negate());
-  if(!ray.intersectObject(shell).length){holes++;assert(ray.intersectObject(glass).length,`uncovered aperture z=${z} q=${q}`);}
+test('A319 glass covers the aperture head-on and obliquely, with only the right pane lost',async()=>{
+ const flight=createFlight(null,{levelId:'history-sichuan8633'});
+ const b=await readFile(new URL('../../public'+aircraftResources(flight.aircraft).model,import.meta.url));
+ const {scene}=await new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'');
+ scene.updateMatrixWorld(true);
+ const shell=scene.getObjectByName('Fuselage_shaped_pressure_shell'),glass=scene.getObjectByName('Sichuan_right_windshield');
+ const center=new THREE.Box3().setFromObject(glass).getCenter(new THREE.Vector3());
+ const ray=new THREE.Raycaster();
+ // Count entry surfaces only. The renderer draws both sides of the
+ // shell, including the cabin wall beyond the opening.
+ shell.material.side=THREE.FrontSide;
+ ray.far=5;
+ for(const angle of [0,Math.PI/4]){
+  const dir=new THREE.Vector3(-Math.sin(angle),0,Math.cos(angle));
+  const right=new THREE.Vector3(dir.z,0,-dir.x);
+  let holes=0;
+  for(let i=-38;i<=38;i++)for(let j=-16;j<=16;j++){
+   const origin=center.clone().addScaledVector(dir,-2).addScaledVector(right,i*.02);
+   origin.y+=j*.02;
+   ray.set(origin,dir);
+   if(ray.intersectObject(shell).length)continue;
+   // A grazing ray can miss the whole nose. Only classify an opening
+   // where the same ray hits the intact port side of the shell.
+   const mirror=new THREE.Vector3(-1,1,1);
+   ray.set(origin.clone().multiply(mirror),dir.clone().multiply(mirror));
+   if(!ray.intersectObject(shell).length)continue;
+   ray.set(origin,dir);
+   assert(ray.intersectObject(glass).length,`uncovered at ${angle} rad, ${i}/${j}`);
+   holes++;
+  }
+  assert(holes>700,`substantial opening behind glass at ${angle}, hits ${holes}`);
  }
- assert(holes>100,'real aperture remains behind complete glass');
- const visual=createAircraftVisual({THREE,scene,appearance:resolveAircraft({model:'a319'})});
- try{visual.update(createFlight(null,{levelId:'history-sichuan8633'}),0);assert(!visual.stats().damage.rightWindshieldMissing);
- const state=createFlight(null,{levelId:'history-sichuan8633'});state.sichuan.broken=true;visual.update(state,0);assert(visual.stats().damage.rightWindshieldMissing);}finally{visual.dispose();}
+ const visual=createAircraftVisual({THREE,scene,appearance:flight.aircraft});
+ try{
+  visual.update(flight,0);
+  const intact=visual.stats();
+  assert(!intact.damage.rightWindshieldMissing);
+  flight.sichuan.broken=true;
+  visual.update(flight,0);
+  const damaged=visual.stats();
+  assert(damaged.damage.rightWindshieldMissing);
+  assert.equal(intact.triangles-damaged.triangles,glass.geometry.index.count/3);
+ }finally{visual.dispose();}
+});
+
+for(const [model,levelId,version] of [
+ ['a319','history-sichuan8633',3],['a320','history-us1549',2],['a321-211','history-ural178',2]
+])test(model+' new flights and historical missions use corrected glass, older recordings keep their own GLB',()=>{
+ const route=createFlight(null,{levelId:'pkx-hgh',aircraft:{model}});
+ const history=createFlight(null,{levelId});
+ for(const s of [route,history]){
+  assert.equal(s.aircraft.model,model);
+  assert.equal(s.aircraft.assetVersion,version);
+  const current=aircraftResources(s.aircraft);
+  assert(current.model.endsWith('-v'+version+'.glb'));
+  for(let assetVersion=1;assetVersion<version;assetVersion++){
+   const r=new FlightRecording();
+   r.observe({...s,aircraft:{...s.aircraft,assetVersion}});
+   const old=aircraftResources(r.sample(0,s.time).aircraft);
+   assert.equal(old.appearance.assetVersion,assetVersion);
+   assert.equal(old.model.split('?')[0],current.model.replace('-v'+version+'.glb',assetVersion===1?'.glb':'-v'+assetVersion+'.glb'));
+   assert.equal(old.paint.path,current.paint.path);
+  }
+ }
 });
 
 test('A320 Cloudline changes only new flight paint, retaining both recorded identities',()=>{

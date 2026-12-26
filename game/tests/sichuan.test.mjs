@@ -17,7 +17,7 @@ import{sichuanMediaReady}from'../src/history/sichuan/media.js';import{stepEngine
 import{flySichuan}from'./helpers/sichuan-flight.mjs';import{t}from'../src/i18n/index.js';
 const start=(options={})=>createFlight(null,{levelId:'history-sichuan8633',sichuan:options}),tick=(s,n)=>{for(let i=0;i<Math.round(n*100);i++)advanceFlight(s,{},.01);};
 test('A319 is a separately authored short body with preserved wing span, matching contacts, eye and removable right pane',async()=>{
- const s=start(),d=aircraftDefinition(s),b=await readFile(new URL('../../public/assets/aircraft/skyline-319-uv1.glb',import.meta.url)),g=await new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'');
+ const s=start(),d=aircraftDefinition(s),b=await readFile(new URL('../../public/'+d.visual.assetVersions[s.aircraft.assetVersion].path,import.meta.url)),g=await new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'');
  const bounds=new THREE.Box3().setFromObject(g.scene),size=bounds.getSize(new THREE.Vector3());assert(Math.abs(size.z-33.84)<.02);assert(Math.abs(size.x-35.8)<.02);assert.equal(d.geometry.contacts.nose[0].z,-10.450000000000001);assert.equal(d.geometry.cockpitEye.z,-11.55);assert.equal(s.aircraft.livery,'sichuan-b6419-2018');
  const v=createAircraftVisual({THREE,scene:g.scene,appearance:s.aircraft}),pane=g.scene.getObjectByName('Sichuan_right_windshield');assert(pane);v.update(s);assert(pane.visible);const before=structuredClone(s);breakWindshield(s);v.update(s);assert(!pane.visible);assert.equal(s.x,before.x);assert.equal(s.y,before.y);v.dispose();
 });

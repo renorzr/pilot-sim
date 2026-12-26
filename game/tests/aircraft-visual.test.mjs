@@ -5,16 +5,59 @@ import * as THREE from 'three';
 import {GLTFLoader}from 'three/addons/loaders/GLTFLoader.js';
 import {createAircraftVisual,AIRCRAFT_CONTACTS}from '../src/aircraft/visual.js';
 import {createFlight}from '../src/flight.js';
-import {COCKPIT_EYE,placeCockpitCamera}from '../src/views/aircraft-pose.js';
-async function model(){const b=await readFile(new URL('../../public/assets/aircraft/skyline-320-uv1.glb',import.meta.url));const gltf=await new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'');return createAircraftVisual({THREE,scene:gltf.scene});}
-test('captain eye looks through the authored front windshield rather than the flight reference',async()=>{
- const v=await model();try{
-  v.group.updateMatrixWorld(true);const glazing=[];v.group.traverse(o=>{if(o.isMesh&&/glazing/i.test(o.material?.name))glazing.push(o);});
-  const cam=new THREE.PerspectiveCamera(),s={x:0,y:0,z:0,pitch:0,roll:0,yaw:0};placeCockpitCamera(cam,s);cam.updateMatrixWorld(true);
-  assert.deepEqual(cam.position.toArray(),[COCKPIT_EYE.x,COCKPIT_EYE.y,COCKPIT_EYE.z]);
-  const ray=new THREE.Raycaster(cam.position,cam.getWorldDirection(new THREE.Vector3())),hit=ray.intersectObjects(glazing)[0];
-  assert(hit,'Forward eye ray must pass through model glazing');assert(hit.point.z> -14.91&&hit.point.z< -14.09);assert(hit.distance>1&&hit.distance<3);
- }finally{v.dispose();}
+import {aircraftResources} from '../src/aircraft/catalog.js';
+import {placeCockpitCamera}from '../src/views/aircraft-pose.js';
+async function model(){const b=await readFile(new URL('../../public'+aircraftResources().model,import.meta.url));const gltf=await new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'');return createAircraftVisual({THREE,scene:gltf.scene});}
+for(const [id,version,eye] of [
+ ['a319',3,[-.55,2.3,-11.55]],['a320',2,[-.55,2.3,-13.4]],['a321-211',2,[-.55,2.32,-16.37]]
+])test(id+' cockpit panes follow the shell, mirror across X and remain in the captain sightline',async()=>{
+ const appearance={model:id},resource=aircraftResources(appearance);
+ assert.equal(resource.appearance.assetVersion,version);
+ const b=await readFile(new URL('../../public'+resource.model,import.meta.url));
+ const {scene}=await new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'');
+ const root=scene.getObjectByName(resource.asset.root);
+ assert.equal(root.userData.assetRevision,version);
+ assert.equal(root.userData.uvLayout,resource.asset.uvLayout);
+ const shell=scene.getObjectByName('Fuselage_shaped_pressure_shell');
+ scene.updateMatrixWorld(true);
+ const panes=[];
+ for(const name of ['Forward','Sliding','Aft']){
+  const left=scene.getObjectByName('Flight_deck_'+name+'_L');
+  const right=scene.getObjectByName(id==='a319'&&name==='Forward'?'Sichuan_right_windshield':'Flight_deck_'+name+'_R');
+  const a=left.geometry.attributes,b=right.geometry.attributes;
+  assert.equal(a.position.count,b.position.count);
+  const mirror=new THREE.Vector3(-1,1,1);
+  const vertices=new Map();
+  const key=p=>p.toArray().map(x=>Math.round(x*1e5)).join(',');
+  for(let i=0;i<a.position.count;i++){
+   const p=new THREE.Vector3().fromBufferAttribute(a.position,i).multiply(mirror);
+   vertices.set(key(p),new THREE.Vector3().fromBufferAttribute(a.normal,i).multiply(mirror));
+  }
+  for(let i=0;i<b.position.count;i++){
+   const p=new THREE.Vector3().fromBufferAttribute(b.position,i);
+   const n=new THREE.Vector3().fromBufferAttribute(b.normal,i);
+   assert(vertices.get(key(p))?.dot(n)>.999,name+' mirror');
+   assert(n.dot(new THREE.Vector3(p.x,p.y-1,-1))>0,name+' outward normal');
+   // The port shell is intact even on the A319.
+   const ray=new THREE.Raycaster(p.multiply(mirror),n.multiply(mirror).negate(),0,.03);
+   const hit=ray.intersectObject(shell)[0];
+   assert(hit&&hit.distance>.002,name+' surface clearance');
+  }
+  panes.push(new THREE.Box3().setFromObject(right));
+ }
+ const [front,sliding,aft]=panes;
+ assert(front.min.x>.03&&front.min.x<.07&&front.max.x<1);
+ const heights=panes.map(p=>p.max.y-p.min.y);
+ assert(Math.min(...heights)>.48&&Math.max(...heights)<.69);
+ assert(sliding.max.z<aft.min.z+.10&&aft.max.z-aft.min.z>.6);
+ const cam=new THREE.PerspectiveCamera();
+ placeCockpitCamera(cam,{aircraft:appearance,x:0,y:0,z:0,pitch:0,roll:0,yaw:0});
+ assert.deepEqual(cam.position.toArray(),eye);
+ const ray=new THREE.Raycaster(cam.position,cam.getWorldDirection(new THREE.Vector3()));
+ const pane=scene.getObjectByName('Flight_deck_Forward_L');
+ pane.material.side=THREE.DoubleSide;
+ const hit=ray.intersectObject(pane)[0];
+ assert(hit&&hit.distance>1&&hit.distance<3);
 });
 test('aircraft batching preserves authored UV channels, tangent frames and vertex colours',()=>{
  const scene=new THREE.Group(),airframe=new THREE.Group();airframe.name='Airframe';scene.add(airframe);airframe.rotation.y=.3;

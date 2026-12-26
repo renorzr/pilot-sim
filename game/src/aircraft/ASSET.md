@@ -13,7 +13,7 @@ definition, template and UV/paint contract through the same runtime.
 
 ## Runtime contract
 
-- `public/assets/aircraft/skyline-320-uv1.glb`: texture-free geometry with named
+- `public/assets/aircraft/skyline-320-uv1-v2.glb`: texture-free geometry with named
   animation joints, UVs, sharklets and small wingtip fences. Only the selected
   wingtip meshes enter the static airframe batch. UVs and animation joints are
   preserved during batching.
@@ -128,7 +128,7 @@ Python CairoSVG/Pillow (DejaVu Sans installed), and KTX-Software `toktx` 4.4.2:
 ```sh
 python3 ops/build-aircraft-liveries.py --toktx /path/to/toktx
 blender -b --python ops/build-aircraft.py -- --model a320 --output-dir /tmp/aircraft-review
-node ops/build-aircraft-check.mjs /tmp/aircraft-review/skyline-320-uv1.glb
+node ops/build-aircraft-check.mjs /tmp/aircraft-review/skyline-320-uv1-v2.glb
 node --test game/tests/aircraft-visual.test.mjs game/tests/aircraft-livery.test.mjs
 ```
 
@@ -176,19 +176,33 @@ is not a GPU-memory estimate. The 2K KTX2 downloads are approximately 31 KB for
 YUNJI and 40 KB for N106US, plus the decoder on its first use. Repeated swaps and
 release return the fixture's texture/geometry counts to baseline.
 
-A319 version 2 (`skyline-319-uv1-v2.glb`) keeps the version 1 UV contract,
-short-body transform, rig and contacts. Ordinary flights default to `yunji-a319`
-revision 2. Sichuan initialization pins `sichuan-b6419-2018` revision 1 with
-geometry version 2 before checkpoint creation. Version 1 remains registered for
-existing recordings. Rebuild with `blender -b --python ops/build-aircraft.py --
---model a319 --skip-preview`; the author reads the definition's target asset
-version. The pressure-shell aperture is clipped against the shared forward-pane
-contour with a small inset under the glass edge, retaining a real hole when the
-independent right windshield is hidden. Other cockpit and cabin glazing retains
-the same shortened surface transform as its underlying shell. Validate with
-`node ops/build-aircraft-check.mjs public/assets/aircraft/skyline-319-uv1-v2.glb`;
-the native checker selects family contacts, body length and wingtip span from
-the model and its default variant, retaining the A320 validation path.
+## A320 family exterior glazing
+
+A319 v3, A320 v2 and A321-211 v2 retain each aircraft's UV1 layout, paint
+revisions, contacts and cockpit eye. Earlier GLBs remain available for recorded
+flights. Sichuan 8633 pins A319 v3 with B-6419 paint v1, US1549 pins A320 v2
+with N106US paint v1, and Ural 178 uses A321-211 v2 with VQ-BOZ paint v1.
+
+The following photos were used for visual proportions only. Camera distance
+and elevation vary. The dimensions are game estimates, not surveyed station
+data. No source images are included in the assets.
+
+- A319 [front](https://commons.wikimedia.org/wiki/File%3AG-EZBR_easyJet_Airbus_A319-111_-_cn_3088_taxiing_14july2013.JPG), [quarter](https://depositphotos.com/editorial/the-front-nose-and-cockpit-of-apassenger-plane-the-cockpit-glazing-blue-sky-in-the-338101072.html), [side](https://community.infiniteflight.com/t/my-first-plane-spotting-paris-orly-ory-lfpo/575475)
+- A320 [front](https://newsaero.info/airlines/tunisair-renforce-sa-flotte-avec-deux-a320-en-location-acmi?true=8469), [quarter](https://www.vozpopuli.com/economia/transporte/el-shock-del-petroleo-borra-20000-millones-en-bolsa-a-las-grandes-aerolineas-en-dos-meses.html), [side](https://www.unionesarda.it/news/mondo/airbus-ferma-migliaia-di-aerei-collegamenti-a-rischio-possibili-danni-da-radiazioni-solari-l1s9znqk)
+- A321-211 [front](https://www.flightaware.com/photos/view/photo/1001473-fd621b85c2aed44a63c7bdec129c109f687924a7/staffpicksmonth/size/vga), [quarter](https://photoenrichments.com/products/delta-air-lines-airbus-a321-nose-close-up-color-photograph-appm10052), [side](https://www.aeroinside.com/13571/ural-a321-at-moscow-on-aug-15th-2019-bird-strike-into-both-engines-forces-landing-in-corn-field) ([N390DN variant](https://www.flightradar24.com/data/aircraft/n390dn))
+
+Each definition's `authoring.cockpitPanes` gives the front pane in (X,Y),
+the sliding pane's aft edge and the aft pane in (distance aft of nose,Y), in
+metres. The sliding pane starts 115 mm aft of the front pane's outboard edge.
+The loft is sampled in those projections and mirrored. The crown of the
+radome seam passes below the glazing. On A319 the shell is clipped 35 mm
+inside the front contour in projection before the same shortening transform
+is applied to the cut edges. Only the starboard forward patch is bound to
+`Sichuan_right_windshield`.
+
+Run the family Blender command above with `--model a319`, `--model a320` or
+`--model a321-211` and `--skip-preview`. Pass the resulting versioned GLB path
+to `node ops/build-aircraft-check.mjs` to regenerate its validation report.
 
 Generate Yunji paint using `python ops/build-a319-livery.py --yunji-v2 --toktx /path/to/toktx`
 (CairoSVG, Pillow and KTX-Software 4.4.2). Both paint authors merge their own

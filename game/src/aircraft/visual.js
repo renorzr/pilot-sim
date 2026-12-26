@@ -10,7 +10,7 @@ import {aircraftDefinition,DEFAULT_DEFINITION} from './registry.js';
 import {createAircraftRig,rigNodeNames} from './rig.js';
 export {AIRCRAFT_CONTACTS};
 
-export const AIRCRAFT_ASSET=siteUrl(DEFAULT_DEFINITION.visual.assetVersions['1'].path);
+export const AIRCRAFT_ASSET=siteUrl(DEFAULT_DEFINITION.visual.assetVersions[DEFAULT_DEFINITION.defaultAppearance.assetVersion].path);
 // Preserve authored UVs, tangents and colours. Different attribute layouts or
 // storage formats need separate batches, even when they share a material.
 const attributeLayout=geometry=>JSON.stringify(Object.keys(geometry.attributes).sort().map(name=>{

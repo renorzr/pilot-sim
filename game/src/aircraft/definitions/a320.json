@@ -9,7 +9,7 @@
     "model": "a320",
     "variant": "sharklet",
     "livery": "yunji",
-    "assetVersion": 1,
+    "assetVersion": 2,
     "liveryVersion": 2,
     "uvLayout": "a320-uv1",
     "definitionVersion": 1
@@ -2038,6 +2038,12 @@
         "root": "Skyline320",
         "uvLayout": "a320-uv1",
         "paintMaterial": "Livery paint a320-uv1"
+      },
+      "2": {
+        "path": "assets/aircraft/skyline-320-uv1-v2.glb",
+        "root": "Skyline320",
+        "uvLayout": "a320-uv1",
+        "paintMaterial": "Livery paint a320-uv1"
       }
     },
     "defaultVariant": "sharklet",
@@ -2509,6 +2515,11 @@
   "authoring": {
     "template": "a320",
     "uvContract": "ops/assets/aircraft/uv1.json",
+    "cockpitPanes": [
+      [[0.048, 1.91], [0.048, 2.396], [0.825, 2.443], [0.96, 1.933]],
+      [[2.61, 1.835], [2.78, 2.443]],
+      [[2.75, 1.825], [2.92, 2.443], [3.45, 2.434], [3.49, 1.795]]
+    ],
     "fuselageStations": [
       [
         -16.5,

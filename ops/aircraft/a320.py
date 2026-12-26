@@ -28,6 +28,9 @@ M={
 }
 geometry=AircraftGeometry(M);empty=geometry.empty;mesh=geometry.mesh;box=geometry.box;tube=geometry.tube;loft=geometry.loft
 ASSET_VERSION=str(options.asset_version or DEFINITION['defaultAppearance']['assetVersion'])
+if int(ASSET_VERSION)!=DEFINITION['defaultAppearance']['assetVersion']:
+ raise ValueError('Archived versions must be rebuilt with their original template')
+stem=pathlib.Path(DEFINITION['visual']['assetVersions'][ASSET_VERSION]['path']).stem
 AIR=empty(DEFINITION['visual']['assetVersions'][ASSET_VERSION]['root']);BODY=empty('Airframe',parent=AIR);geometry.body=BODY;parts=geometry.parts
 ST=DEFINITION['authoring']['fuselageStations']
 ST=[(z,rx,1.68 if z==12.7 else 1.40 if z==14.2 else 1.15 if z==16.1 else ry,cy+.87)for z,rx,ry,cy in ST]
@@ -53,7 +56,37 @@ def rounded_rect(z,y,w,h,r=.07,steps=4):
  for cz,cy,start in[(z-w/2+r,y-h/2+r,math.pi),(z+w/2-r,y-h/2+r,-math.pi/2),(z+w/2-r,y+h/2-r,0),(z-w/2+r,y+h/2-r,math.pi/2)]:
   for j in range(steps+1):q=start+j*math.pi/2/steps;out.append((cz+r*math.cos(q),cy+r*math.sin(q)))
  return out
-WINDSHIELD_PANES=[[(-14.9,.12),(-14.9,.79),(-14.10,1.02),(-14.10,.15)],[(-14.0,.72),(-14.0,1.10),(-13.14,1.18),(-13.14,.79)],[(-13.04,.81),(-13.04,1.18),(-12.67,1.18),(-12.67,.86)]]
+# Metres in the front (x,y) and side (z,y) projections. Side stations are
+# measured aft of the nose tip, before the A319 cabin plugs are removed.
+# Corners run from lower inboard/forward, up, across, then down.
+front,divider,rear=DEFINITION['authoring']['cockpitPanes']
+nose=ST[0][0]
+clearance=.012
+def mix(a,b,t):return a+(b-a)*t
+def edge(a,b,t):return tuple(mix(i,j,t) for i,j in zip(a,b))
+def windshield_z(x,y):
+ # Intersect a longitudinal ray with the expanded elliptical nose loft.
+ lo,hi=nose,nose+3.45
+ for _ in range(24):
+  z=(lo+hi)/2
+  rx,ry,cy=profile(z)
+  if (x/(rx+clearance))**2+((y-cy)/(ry+clearance))**2>1:lo=z
+  else:hi=z
+ return hi
+def pane_point(index,u,v,side):
+ if index==0:
+  x,y=edge(edge(front[0],front[1],v),edge(front[3],front[2],v),u)
+  return side*x,y,windshield_z(x,y)
+ if index==1:
+  # Track the outer edge of the windscreen all the way down the post.
+  x,y=edge(front[3],front[2],v)
+  z,y=edge((windshield_z(x,y)-nose+.115,y),edge(*divider,v),u)
+ else:
+  z,y=edge(edge(rear[0],rear[1],v),edge(rear[3],rear[2],v),u)
+ z+=nose
+ rx,ry,cy=profile(z)
+ return side*(rx+clearance)*math.sqrt(1-((y-cy)/(ry+clearance))**2),y,z
+cockpit_glass={}
 for side in[-1,1]:
  for i in range(43):
   z=-11.0+i*.55
@@ -65,18 +98,34 @@ for side in[-1,1]:
    tube(label+' frame',skin(*p[j],side,.025),skin(*p[(j+1)%len(p)],side,.025),.011,'wing',segments=5)
   tube(label+' handle',skin(z-.13,1.09,side,.04),skin(z+.13,1.09,side,.04),.015,'metal',segments=6)
  # Each cockpit pane follows a separate curved patch, retaining white mullions.
- for pane in WINDSHIELD_PANES:
+ for index,label in enumerate(('Forward','Sliding','Aft')):
   pts=[];faces=[];sub=8
   for i in range(sub+1):
-   u=i/sub
    for j in range(sub+1):
-    v=j/sub;z=(pane[0][0]*(1-v)+pane[1][0]*v)*(1-u)+(pane[3][0]*(1-v)+pane[2][0]*v)*u;q=(pane[0][1]*(1-v)+pane[1][1]*v)*(1-u)+(pane[3][1]*(1-v)+pane[2][1]*v)*u;rx,ry,cy=profile(z);pts.append((side*(rx+.027)*math.sin(q),cy+(ry+.027)*math.cos(q),z))
+    u,v=i/sub,j/sub
+    # Ease the sharp corners without widening the mullions.
+    if i in (0,sub) and j in (0,sub):
+     u=mix(u,.5,.04);v=mix(v,.5,.05)
+    # The aft pane has a clipped upper rear corner.
+    if index==2 and i+j>=2*sub-1:
+     bevel=.075 if i+j==2*sub else .048
+     u-=bevel;v-=bevel
+    pts.append(pane_point(index,u,v,side))
   for i in range(sub):
-   for j in range(sub):a=i*(sub+1)+j;faces.append((a,a+1,a+sub+2,a+sub+1))
-  mesh('Flight deck windshield pane',pts,faces,'glass',smooth=True)
+   for j in range(sub):
+    a=i*(sub+1)+j
+    face=(a,a+1,a+sub+2,a+sub+1)
+    faces.append(face if side==1 else face[::-1])
+  name='Flight deck '+label+('_L' if side<0 else '_R')
+  cockpit_glass[side,index]=mesh(name,pts,faces,'glass',smooth=True)
 # Radome joint, landing lights and small Pitot/antenna silhouette details.
+def radome_point(q):
+ # Keep the joint below the windscreen and clear of the A319 opening.
+ z=nose+.92
+ rx,ry,cy=profile(z)
+ return rx*math.sin(q),cy+ry*math.cos(q),z
 for i in range(80):
- q=i*math.tau/80;q2=(i+1)*math.tau/80;rx,ry,cy=profile(-15.05);tube('Radome joint',(rx*math.sin(q),cy+ry*math.cos(q),-15.05),(rx*math.sin(q2),cy+ry*math.cos(q2),-15.05),.007,'wing',segments=4)
+ tube('Radome joint',radome_point(i*math.tau/80),radome_point((i+1)*math.tau/80),.007,'wing',segments=4)
 for side in[-1,1]:tube('Pitot probe',(side*1.67,.62,-14.25),(side*1.75,.61,-15.0),.018,'metal',segments=8)
 # Airline titles and registration live in the stable UV1 paint atlas.
 # The fairing wraps the lower pressure shell, using its current raised datum.
@@ -250,17 +299,17 @@ for obj in parts:
     u=unit(z,*UV['domains']['fuselageZ']);u=u if side=='left' else 1-u
     uv=atlas('fuselage-'+side,u,q/math.pi)
    layer.data[loop_index].uv=uv
-AIR['uvLayout']=UV['version'];AIR['assetRevision']=1
+AIR['uvLayout']=UV['version'];AIR['assetRevision']=int(ASSET_VERSION)
 # Correct every closed mesh winding after conversion to logical coordinates.
 # Two-sided flat airfoils/spoilers are deliberately retained as thin surfaces.
 for obj in parts:
- if obj.type!='MESH':continue
+ if obj.type!='MESH' or obj in cockpit_glass.values():continue
  bpy.context.view_layer.objects.active=obj;obj.select_set(True)
  # Recalculate outward normals for closed pieces, retaining authored smoothness.
  bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.mesh.normals_make_consistent(inside=False);bpy.ops.object.mode_set(mode='OBJECT');obj.select_set(False)
 # Export +Y-up glTF, carrying semantic animation node names.
 bpy.ops.object.select_all(action='SELECT')
-bpy.ops.export_scene.gltf(filepath=str(OUT/'skyline-320-uv1.glb'),export_format='GLB',export_yup=True,export_apply=True,export_animations=False,export_materials='EXPORT',export_extras=True,export_cameras=False,export_lights=False)
+bpy.ops.export_scene.gltf(filepath=str(OUT/(stem+'.glb')),export_format='GLB',export_yup=True,export_apply=True,export_animations=False,export_materials='EXPORT',export_extras=True,export_cameras=False,export_lights=False)
 # Bind external paint only after exporting the texture-free GLB.
 image=bpy.data.images.load(str(ROOT/'public/assets/aircraft/liveries'/options.preview_livery/'v1/paint-2048.png'))
 node=M['paint'].node_tree.nodes.new('ShaderNodeTexImage');node.image=image;M['paint'].node_tree.links.new(node.outputs['Color'],M['paint'].node_tree.nodes.get('Principled BSDF').inputs['Base Color'])
@@ -272,7 +321,7 @@ world=bpy.data.worlds.new('Studio world');bpy.context.scene.world=world;world.us
 bpy.ops.object.light_add(type='AREA',location=(25,-25,35));light=bpy.context.object;light.data.energy=5200;light.data.shape='DISK';light.data.size=30
 bpy.ops.object.light_add(type='AREA',location=(-25,5,20));bpy.context.object.data.energy=3700;bpy.context.object.data.size=25
 bpy.ops.object.camera_add(location=V((48,25,-43)));cam=bpy.context.object;target=Vector(V((0,0,1)));cam.rotation_euler=(target-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.type='ORTHO';cam.data.ortho_scale=52;bpy.context.scene.camera=cam
-scene=bpy.context.scene;scene.render.engine='BLENDER_EEVEE';scene.render.resolution_x=1400;scene.render.resolution_y=900;scene.render.resolution_percentage=100;scene.render.image_settings.file_format='PNG';scene.render.film_transparent=False;scene.view_settings.view_transform='AgX';scene.render.filepath=str(OUT/('skyline-320-uv1-'+options.preview_livery+'-preview.png'))
+scene=bpy.context.scene;scene.render.engine='BLENDER_EEVEE';scene.render.resolution_x=1400;scene.render.resolution_y=900;scene.render.resolution_percentage=100;scene.render.image_settings.file_format='PNG';scene.render.film_transparent=False;scene.view_settings.view_transform='AgX';scene.render.filepath=str(OUT/(stem+'-'+options.preview_livery+'-preview.png'))
 if not options.skip_preview:bpy.ops.render.render(write_still=True)
 # Recompute mesh bounds and triangle budget from final exported source objects.
-bpy.context.view_layer.update();tris=sum(sum(len(p.vertices)-2 for p in o.data.polygons)for o in parts if o.type=='MESH');report={'triangles':tris,'materials':len(M),'meshObjects':len(parts),'logicalCoordinateFrame':'X right, Y up, nose -Z','dimensionsM':{'length':37.57,'span':35.8,'tailHeightAboveGround':11.76},'contacts':{'main':[{'x':x,'y':-2.8,'z':2.5}for x in[-2.85,-2.35,2.35,2.85]],'nose':[{'x':-.24,'y':-2.8,'z':-12.3},{'x':.24,'y':-2.8,'z':-12.3}]},'originalAsset':True};(OUT/'skyline-320-uv1-metadata.json').write_text(json.dumps(report,indent=2)+'\n');print('AIRCRAFT_REPORT',json.dumps(report))
+bpy.context.view_layer.update();tris=sum(sum(len(p.vertices)-2 for p in o.data.polygons)for o in parts if o.type=='MESH');report={'triangles':tris,'materials':len(M),'meshObjects':len(parts),'logicalCoordinateFrame':'X right, Y up, nose -Z','dimensionsM':{'length':37.57,'span':35.8,'tailHeightAboveGround':11.76},'contacts':{'main':[{'x':x,'y':-2.8,'z':2.5}for x in[-2.85,-2.35,2.35,2.85]],'nose':[{'x':-.24,'y':-2.8,'z':-12.3},{'x':.24,'y':-2.8,'z':-12.3}]},'originalAsset':True};(OUT/(stem+'-metadata.json')).write_text(json.dumps(report,indent=2)+'\n');print('AIRCRAFT_REPORT',json.dumps(report))

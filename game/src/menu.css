@@ -243,6 +243,27 @@ html[lang=en] .home-links button{font-size:clamp(15px,1.34vw,30px)}
  .level-detail footer{padding-bottom:0}
 }
 
+/* Training stages share one scrollport. Equal end margins let both
+   terminal cards reach the same center as every interior card. */
+.page-training .category-list{flex-wrap:nowrap}
+.page-training .category-list button{flex:1;min-width:0}
+.training-strip{
+ --edge:14%;
+ display:flex;align-items:center;gap:clamp(12px,1.45vw,32px);
+ overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;
+ padding:8px 0;scroll-padding:0;user-select:none;cursor:grab;
+}
+.training-strip .level-tile{
+ flex:0 0 calc(100% - 2 * var(--edge));min-width:0;min-height:0;max-height:100%;
+ aspect-ratio:1.48;cursor:inherit;
+}
+.training-strip .level-tile:first-child{margin-left:var(--edge)}
+.training-strip .level-tile:last-child{margin-right:var(--edge)}
+.training-strip:active{cursor:grabbing}
+.training-strip .mission-scene{flex:1;min-height:0;height:0;pointer-events:none}
+.training-strip .tile-label{flex:none;flex-wrap:nowrap}
+.training-strip .tile-stars{flex:none}
+
 /* Light glass surfaces share controls with the route planner. */
 .menu-dialog,.stage .flight-card.briefing-card{
  padding:clamp(16px,2vw,32px);border:1px solid #fff;border-radius:16px;

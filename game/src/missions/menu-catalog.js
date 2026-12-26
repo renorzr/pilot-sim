@@ -1,10 +1,15 @@
-// Filters overlap deliberately. For example, windshear is also an emergency.
-const all=['全部',()=>true];
-export const trainingCategories=[
- all,['基础操纵',l=>l.category==='操纵基础'],['起飞训练',l=>l.mode==='takeoff'],
- ['进近着陆',l=>l.mode==='landing'&&l.kind!=='dual-glide'],['特殊天气',l=>['crosswind','low-visibility','windshear'].includes(l.kind)],
- ['应急处置',l=>['系统异常','综合异常','应急挑战'].includes(l.category)||l.kind==='engine-out']
+// Display order only. Progress, numbering and nextLevel follow the mission catalog.
+export const trainingStages=[
+ ['基础操纵',['takeoff','short-landing']],
+ ['进阶操作',['ils-approach','goaround','circuit','crosswind','low-visibility','a380-takeoff','a380-landing']],
+ ['应急处置',['athr-failure','ils-loss','flap-jam','engine-out','windshear','dual-glide','a380-engine-out']]
 ];
+export const trainingOrder=trainingStages.flatMap(([,ids])=>ids);
+export function trainingSelection(recommended,saved,requestedId){
+ return [requestedId,saved?.selected,recommended?.id].find(id=>trainingOrder.includes(id))??trainingOrder[0];
+}
+
+const all=['全部',()=>true];
 export const historyCategories=[
  all,['事件重现',l=>l.category==='历史重现'],['历史改编',l=>l.category==='历史改编']
 ];

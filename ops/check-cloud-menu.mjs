@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {connect} from './cdp.mjs';
 import {checkEnglishUI} from './check-english-ui.mjs';
+import {trainingStages,trainingOrder} from '../game/src/missions/menu-catalog.js';
 import {TRAINING_MISSIONS,HISTORICAL_MISSIONS,getLevel} from '../game/src/missions/catalog.js';
 import {evidenceDirectory,finishEvidence} from './qa/run.mjs';
 
@@ -52,7 +53,7 @@ async function capture(name){
  })()`);
  assert(brand,'Cloudline icon source, colour or bounds in '+name);
  if(await b.evaluate('document.documentElement.lang==="en"'))await checkEnglishUI(b,name);
- const overflow=await b.evaluate(`[...document.querySelectorAll('.cloud-menu,.cloud-menu :is(button,.level-grid,.level-detail,.detail-scroll,.planner,.route-panel,.route-options,.airport-search),dialog[open],dialog button,.briefing-card')].filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+2).map(e=>[e.className,e.scrollWidth,e.clientWidth]).slice(0,4)`);
+ const overflow=await b.evaluate(`[...document.querySelectorAll('.cloud-menu,.cloud-menu :is(button,.level-grid:not(.training-strip),.level-detail,.detail-scroll,.planner,.route-panel,.route-options,.airport-search),dialog[open],dialog button,.briefing-card')].filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+2).map(e=>[e.className,e.scrollWidth,e.clientWidth]).slice(0,4)`);
  await b.screenshot(out+'/'+name+'.png');
  console.log(Date.now()-start,name,JSON.stringify(overflow));
  assert.equal(overflow.length,0,'Horizontal overflow in '+name);
@@ -133,12 +134,12 @@ async function matrix(width,height,en){
  const prefix=(en?'en':'zh')+'-'+width+'-';
  if(mode==='matrix')await capture(prefix+'home');
  await stage('training');
- await click('.category-list button:first-child');
+ await click('.category-list button:first-child');await centered('takeoff');
  assert.equal(await b.evaluate('document.querySelectorAll(".level-tile").length'),TRAINING_MISSIONS.length);
  await capture(prefix+'training');await checkCards();
  await click('.level-tile:last-child');await focus('.level-tile:last-child');
  await click('.category-list button:last-child');
- assert(await b.evaluate('document.querySelectorAll(".level-tile").length<'+TRAINING_MISSIONS.length));
+ await centered('athr-failure');
  await click('.practice');
  await focus('#confirm-title');
  if(mode==='matrix')await capture(prefix+'confirm');
@@ -193,7 +194,7 @@ async function interactions(){
  assert.equal(await b.evaluate('localStorage.getItem("pilot-sim.cabin-motion")'),'0.35');
  assert.equal(await b.evaluate('localStorage.getItem("pilot-sim.cloud-quality")'),'low');
  await click('[data-stage-id=training]',true);await wait('.level-grid');
- await click('.category-list button:nth-child(3)',true);await tick();
+ await click('.category-list button:first-child',true);await centered('takeoff');
  await click('[data-level-id=takeoff]',true);await tick();
  await key('KeyH','h');await wait('.help-panel');
  await key('KeyK','k');await key('KeyP','p');await key('KeyG','g');await key('Escape');
@@ -276,10 +277,127 @@ const tile=id=>'[data-level-id="'+id+'"]';
 const position=()=>b.evaluate(`(()=>{
  const grid=document.querySelector('.level-grid'),detail=document.querySelector('.detail-scroll');
  return {category:document.querySelector('.category-list [aria-pressed=true]').textContent,
-  selected:document.querySelector('.level-tile.selected').dataset.levelId,grid:grid.scrollTop,detail:detail.scrollTop};
+  selected:document.querySelector('.level-tile.selected').dataset.levelId,grid:grid.classList.contains('training-strip')?grid.scrollLeft:grid.scrollTop,detail:detail.scrollTop};
 })()`);
+async function centered(id){
+ await b.waitFor(`(()=>{
+  const list=document.querySelector('.training-strip');
+  const tile=list.querySelector('.selected[aria-pressed=true]');
+  const center=e=>{const r=e.getBoundingClientRect();return r.left+r.width/2};
+  return tile.dataset.levelId===${JSON.stringify(id)}&&Math.abs(center(tile)-center(list))<=1;
+ })()`,5000);
+ const info=await b.evaluate(`(()=>{
+  const grid=document.querySelector('.training-strip'),cards=[...grid.children],tile=grid.querySelector('.selected');
+  const bounds=grid.getBoundingClientRect(),r=tile.getBoundingClientRect();
+  const partial=el=>{
+   if(!el)return false;
+   const a=el.getBoundingClientRect(),width=Math.min(bounds.right,a.right)-Math.max(bounds.left,a.left);
+   return width>4&&width<a.width;
+  };
+  const tabs=[...document.querySelectorAll('.category-list button')];
+  return {ids:cards.map(el=>el.dataset.levelId),pressed:tabs.map(el=>el.ariaPressed==='true'),
+   full:r.left>=bounds.left&&r.right<=bounds.right&&r.top>=bounds.top&&r.bottom<=bounds.bottom,
+   single:cards.every(el=>Math.abs(el.getBoundingClientRect().y-r.y)<1),
+   neighbors:[partial(tile.previousElementSibling),partial(tile.nextElementSibling)],
+   title:document.querySelector('.level-detail h2').textContent.endsWith(tile.querySelector('strong').textContent),
+   scene:document.querySelector('.level-detail img').src===tile.querySelector('img').src};
+ })()`);
+ assert.deepEqual(info.ids,trainingOrder);
+ assert.deepEqual(info.pressed,trainingStages.map(([,ids])=>ids.includes(id)));
+ assert.deepEqual(info.neighbors,[id!==trainingOrder[0],id!==trainingOrder.at(-1)]);
+ assert(info.single&&info.full&&info.title&&info.scene,JSON.stringify(info));
+}
+async function swipe(touch=false){
+ const {x,y,width}=await b.evaluate(`(()=>{
+  const r=document.querySelector('.training-strip').getBoundingClientRect();
+  return {x:r.left+r.width*.2,y:r.y+r.height/2,width:r.width};
+ })()`);
+ async function input(type,step){
+  const point={x:x+width*.6*step/8,y};
+  if(touch)await b.send('Input.dispatchTouchEvent',{type:'touch'+type,touchPoints:type==='End'?[]:[point]});
+  else await b.send('Input.dispatchMouseEvent',{type:'mouse'+({Start:'Pressed',Move:'Moved',End:'Released'})[type],
+   ...point,button:'left',buttons:type==='End'?0:1,clickCount:1});
+ }
+ await input('Start',0);
+ for(let i=1;i<=8;i++){
+  await input('Move',i);
+  await new Promise(r=>setTimeout(r,25));
+ }
+ // Release without a fling so that the expected nearest tile is deterministic.
+ await new Promise(r=>setTimeout(r,180));
+ await input('End',8);
+ await centered('a380-landing');
+}
+async function trainingSmoke(){
+ await language(false);await stage('training');
+ await click('.category-list button:last-child');await centered('athr-failure');
+ await swipe();
+ await capture('desktop-cross-stage');
+ await home();await stage('training');await centered('a380-landing');
+ console.log(Date.now()-start,'Desktop drag across stage and return');
+}
+// Hit the exposed edge directly. The generic click helper scrolls a target
+// into view first, which would hide bugs in adjacent-card hit testing.
+async function adjacent(id){
+ const point=await b.evaluate(`(()=>{
+  const el=${query(tile(id))},r=el.getBoundingClientRect();
+  const list=el.parentElement.getBoundingClientRect();
+  const x=(Math.max(r.left,list.left)+Math.min(r.right,list.right))/2,y=r.y+r.height/2;
+  return el.contains(document.elementFromPoint(x,y))?{x,y}:null;
+ })()`);
+ assert(point,id);
+ for(const type of ['mousePressed','mouseReleased'])await b.send('Input.dispatchMouseEvent',{type,...point,button:'left',clickCount:1});
+ await centered(id);
+}
+async function trainingInput(){
+ await language(false);await stage('training');
+ const tab=i=>click('.category-list button:nth-child('+i+')');
+ await tab(1);await centered('takeoff');await capture('desktop-first');
+ await adjacent('short-landing');await adjacent('ils-approach');
+ await key('ArrowLeft');await centered('short-landing');await focus(tile('short-landing'));
+ await key('ArrowRight');await centered('ils-approach');
+ await tab(3);await tab(1);await tab(2);await centered('ils-approach');
+ await tab(3);await key('ArrowLeft');await centered('a380-landing');
+ await key('ArrowRight');await centered('athr-failure');
+ for(let i=0;i<6;i++)await key('ArrowRight');
+ await centered('a380-engine-out');await capture('desktop-last');
+ await checkCards();
+ for(const [width,height] of [[844,390],[375,812]]){
+  await size(width,height);await centered('a380-engine-out');await capture(width+'-last');
+  await language(width===844);await tab(1);await centered('takeoff');await capture(width+'-first');
+  await tab(3);await centered('athr-failure');
+  if(width===844){
+   await b.send('Emulation.setTouchEmulationEnabled',{enabled:true});
+   await swipe(true);
+   await b.send('Emulation.setTouchEmulationEnabled',{enabled:false});
+  }
+  await capture(width+'-middle');await checkCards();
+  await b.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+  await key('ArrowLeft');await centered(width===844?'a380-takeoff':'a380-landing');
+  for(let i=0;i<(width===844?8:7);i++)await key('ArrowRight');
+  await centered('a380-engine-out');
+  await b.send('Emulation.setEmulatedMedia',{features:[]});
+ }
+}
+async function trainingEntry(){
+ await catalog();
+ console.log(Date.now()-start,'History and training positions restored');
+ const [progress]=await records();
+ await smoke();await centered('dual-glide');
+ assert.equal(await snapshot('mission.practice'),false);
+ await click('.practice');await focus('#confirm-title');
+ await key('ArrowRight');await key('Escape');await focus('.practice');await centered('dual-glide');
+ await click('.practice');await click('.confirm-panel .menu-primary');
+ await wait('.briefing-card .primary-button:enabled');
+ assert.equal(await snapshot('levelId'),'dual-glide');
+ assert.equal(await snapshot('mission.practice'),true);
+ await capture('phase-practice');
+ await click('.level-menu-button');await centered('dual-glide');
+ assert.equal((await records())[0],progress);
+}
 async function remember(id){
  await click(tile(id));await tick();
+ if(!id.startsWith('history-'))await centered(id);
  await b.evaluate('document.querySelector(".detail-scroll").scrollBy(0,85)');
  await tick();
  const before=await position();
@@ -295,7 +413,7 @@ async function returnFromBriefing(before){
 }
 async function catalog(){
  await language(false);await size(844,390);await stage('training');
- await click('.category-list button:nth-child(4)');
+ await click('.category-list button:last-child');await centered('athr-failure');
  const training=await remember('flap-jam');
  assert(training.grid>0&&training.detail>0);
  await home();await stage('history');
@@ -316,7 +434,7 @@ async function catalogLayout(){
    const prefix=(en?'en':'zh')+'-'+w+'-';
    if(mode==='catalog'){
     await stage('training');await click('.category-list button:first-child');
-    await click(tile('takeoff'));await click(tile('ils-approach'));
+    await centered('takeoff');await click('.category-list button:nth-child(2)');await centered('ils-approach');
     await capture(prefix+'training');await checkCards();
     await home();
    }
@@ -330,14 +448,17 @@ async function catalogLayout(){
 }
 async function smoke(){
  await size(844,390);await stage('training');
- await click('.category-list button:last-child');
+ await click('.category-list button:last-child');await centered('athr-failure');
  const before=await remember('dual-glide');
  assert(before.grid>0&&before.detail>0,JSON.stringify(before));
  await returnFromBriefing(before);
 }
 try{
  await b.waitFor('window.__flightSim&&!!document.querySelector(".home-menu")',60000);
- if(mode==='home-smoke')await homeSmoke();
+ if(mode==='training-smoke')await trainingSmoke();
+ else if(mode==='training-input')await trainingInput();
+ else if(mode==='training-entry')await trainingEntry();
+ else if(mode==='home-smoke')await homeSmoke();
  else if(mode==='home-saved')await savedHome();
  else if(mode==='smoke')await smoke();
  else if(mode==='catalog'||mode==='history-layout'){
@@ -371,9 +492,20 @@ try{
   await size(1672,941);await stage('training');
   assert.equal(await b.evaluate('document.querySelectorAll(".level-tile.completed").length'),2);
   assert.equal(await b.evaluate('document.querySelector(".level-tile.selected").dataset.levelId'),'ils-approach');
+  await centered('ils-approach');
+  const [progress]=await records();
+  const saved=JSON.parse(progress).levels;
+  assert.equal(await label('.training-count'),'2 / '+TRAINING_MISSIONS.length);
+  for(const id of ['takeoff','short-landing']){
+   assert.equal(await b.evaluate(query(tile(id))+'.querySelectorAll(".tile-stars svg").length'),saved[id].stars);
+  }
   await capture('training-progress');await checkCards();
   await home();await stage('records');await capture('saved-scores');
   await language(true);await size(844,390);await capture('scores-en');
+  const id=await b.evaluate('document.querySelector(".log-scores button").textContent.includes("Takeoff")?"takeoff":"short-landing"');
+  await click('.log-scores button');await centered(id);
+  assert((await label('.detail-scroll')).includes(String(saved[id].bestScore)));
+  assert.equal((await records())[0],progress);
  }else if(mode==='layout'||mode==='matrix'){
   for(const [w,h] of [[375,812],[844,390],[1280,800]]){
    for(const en of [true,false])await matrix(w,h,en);

@@ -26,3 +26,20 @@ test('two consecutive airport picks set origin then destination and restart for 
  const third=pickPlannerAirport(second.state,second.nextSlot,'changi');assert.equal(third.state.origin,'changi');assert.equal(third.state.destination,'lax');
  const pending=pickCityAirport(groupAirports(future)[0],'destination',first.state);assert.equal(pending.nextSlot,'destination');assert.equal(pending.state,first.state);
 });
+
+import {searchAirports,restorePlanner} from '../src/airports/airline-planner.js';
+test('city and airport search use the same concrete IDs in either language',()=>{
+ const ids=text=>searchAirports(AIRPORTS,text).map(a=>a.id);
+ for(const key of ['上海','Shang Hai','shanghai'])assert.deepEqual(ids(key),['hongqiao','pudong']);
+ for(const key of ['New York','纽约'])assert.deepEqual(ids(key),['jfk','lga']);
+ for(const key of [' cTu ','成都双流','ZUUU','Chengdu','shuangliu'])assert.deepEqual(ids(key),['shuangliu']);
+ for(const key of ['虹桥','Hongqiao','zsss','sha'])assert.deepEqual(ids(key),['hongqiao']);
+ assert.deepEqual(ids('unused'),[]);
+});
+test('valid route preferences and viewport survive a briefing round trip',()=>{
+ const saved={origin:'shuangliu',destination:'hongqiao',focused:'hongqiao',bounds:{west:101,east:125,north:33,south:28},night:true,randomEvents:false};
+ assert.deepEqual(restorePlanner(AIRPORTS,null,saved),saved);
+ const stale=restorePlanner(AIRPORTS,null,{...saved,destination:'gone'});
+ assert.equal(stale.origin,saved.origin);assert.equal(stale.bounds,null);assert(!stale.night);assert(!stale.randomEvents);
+ assert(restorePlanner(AIRPORTS,null,null).randomEvents);
+});

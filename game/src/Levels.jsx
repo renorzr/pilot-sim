@@ -50,11 +50,11 @@ export function TrainingCount({progress}){
  return <span className="training-count" aria-label={`${done} / ${TRAINING_MISSIONS.length} 已完成`}><b>{done}</b> / {TRAINING_MISSIONS.length}</span>;
 }
 
-export function LevelSelect({stage,progress,historyProgress,currentId,currentAircraft,initialModel,onChoose}){
+export function LevelSelect({airlineDraft,stage,progress,historyProgress,currentId,currentAircraft,initialModel,onChoose}){
  if(stage==='airline')return <div className="planner level-select">
-  <AirlineSelect progress={progress} selectedId={currentId} restoreModel={initialModel}
+  <AirlineSelect draft={airlineDraft} progress={progress} selectedId={currentId} restoreModel={initialModel}
    initialAircraftModel={aircraftSelectionAvailable(getLevel(currentId))?currentAircraft?.model:undefined} onChoose={onChoose}/>
-  <p className="map-attribution">© OpenStreetMap contributors / ODbL · OurAirports · Mapzen / USGS · Natural Earth · {AIRPORTS.map((ap,i)=><span key={ap.id}>{i>0?' · ':''}<a href={siteUrl(ap.data.manifestPath?ap.data.manifestPath.replace('manifest.json','airport.json'):`assets/maps/${ap.id}-source.json`)} target="_blank" rel="noreferrer">{ap.shortName}</a></span>)}</p>
+  <details className="map-attribution"><summary>Natural Earth · 地图来源</summary><p>© OpenStreetMap contributors / ODbL · OurAirports · Mapzen / USGS · Natural Earth · {AIRPORTS.map((ap,i)=><span key={ap.id}>{i>0?' · ':''}<a href={siteUrl(ap.data.manifestPath?ap.data.manifestPath.replace('manifest.json','airport.json'):`assets/maps/${ap.id}-source.json`)} target="_blank" rel="noreferrer">{ap.shortName}</a></span>)}</p></details>
  </div>;
  return <Catalog {...{stage,progress,historyProgress,currentId,onChoose}}/>;
 }

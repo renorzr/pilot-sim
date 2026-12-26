@@ -40,7 +40,7 @@ async function capture(name){
  await tick();
  await b.evaluate('Promise.all([...document.querySelectorAll(".cloud-menu img")].map(i=>i.decode())).then(()=>true)');
  if(await b.evaluate('document.documentElement.lang==="en"'))await checkEnglishUI(b,name);
- const overflow=await b.evaluate(`[...document.querySelectorAll('.cloud-menu,.cloud-menu :is(button,.level-grid,.level-detail,.detail-scroll,.planner,.map-route-tray,.map-airport-card,.airline-map-stage),dialog[open],dialog button,.briefing-card')].filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+2).map(e=>[e.className,e.scrollWidth,e.clientWidth]).slice(0,4)`);
+ const overflow=await b.evaluate(`[...document.querySelectorAll('.cloud-menu,.cloud-menu :is(button,.level-grid,.level-detail,.detail-scroll,.planner,.route-panel,.route-options,.airport-search),dialog[open],dialog button,.briefing-card')].filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+2).map(e=>[e.className,e.scrollWidth,e.clientWidth]).slice(0,4)`);
  await b.screenshot(out+'/'+name+'.png');
  console.log(Date.now()-start,name,JSON.stringify(overflow));
  assert.equal(overflow.length,0,'Horizontal overflow in '+name);
@@ -151,14 +151,14 @@ async function interactions(){
 async function planner(){
  await size(1280,800);await language(true);await stage('airline');
  const route=()=>b.evaluate('document.querySelector(".enter-flight").dataset.routeId');
- await click('[data-route-slot=origin]');
+ await click('.map-zoom');await click('[data-route-slot=origin]');
  await b.evaluate('document.querySelector("[data-city-id=new-york]").focus()');
  await key('Enter');await wait('[role=option]');await key('ArrowDown');await key('Escape');
- await focus('.airport-picker-trigger');
- await click('.airport-picker-trigger');await click('[data-airport-option=jfk]');
+ await focus('.airport-search input');
+ await click('[data-city-id=new-york] circle:last-of-type');await click('[data-airport-option=jfk]');
  await click('[data-airport-id=lax] circle:last-of-type');assert.equal(await route(),'jfk-lax');
  await click('.swap-airports');assert.equal(await route(),'lax-jfk');
- await click('.map-zoom');await click('.map-zoom');
+ await click('.map-zoom');
  await click('[data-route-slot=origin]');
  await click('[data-airport-id=daxing] circle:last-of-type');
  await click('[data-airport-id=xiaoshan] circle:last-of-type');

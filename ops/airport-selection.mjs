@@ -16,7 +16,7 @@ export async function chooseAirportPractice(browser,levelId,{keyboard=false,nigh
  await browser.waitFor('!!document.querySelector(".world-route-map")');
  const marker=`[data-city-id="${airport.cityId||airport.id}"] circle:last-of-type`;
  if(!await browser.evaluate(`!!document.querySelector(${JSON.stringify(marker)})`))await click('.map-zoom');
- const alreadySelected=await browser.evaluate(`document.querySelector('.map-airport-card')?.dataset.selectedAirport===${JSON.stringify(airportId)}`);
+ const alreadySelected=await browser.evaluate(`document.querySelector('.practice-entry')?.dataset.selectedAirport===${JSON.stringify(airportId)}`);
  if(!alreadySelected&&keyboard){
   // Close markers can share a hit area on small landscape maps.
   await browser.evaluate(`document.querySelector(${JSON.stringify(marker)}).closest('[data-city-id]').focus()`);
@@ -24,6 +24,7 @@ export async function chooseAirportPractice(browser,levelId,{keyboard=false,nigh
  }else if(!alreadySelected)await click(marker);
  const option=`[data-airport-option="${airportId}"]`;
  if(await browser.evaluate(`!!document.querySelector(${JSON.stringify(option)})`))await click(option);
+ if(!await browser.evaluate('document.querySelector(".practice-entry").open'))await click('.practice-entry summary');
  const mission=`[data-level-id="${levelId}"]`;
  await browser.waitFor(`!!document.querySelector(${JSON.stringify(mission)})`);
  async function select(selector,value){
@@ -45,6 +46,8 @@ export async function chooseMapAirport(browser,airportId){
  const airport=AIRPORTS.find(a=>a.id===airportId);if(!airport)throw Error('Unknown airport: '+airportId);
  const settle=()=>browser.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');
  async function click(selector){await browser.evaluate(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({block:'nearest'})`);await settle();await browser.click(selector);await settle();}
- const marker=`[data-city-id="${airport.cityId||airport.id}"] circle:last-of-type`;await click(marker);
+ const marker=`[data-city-id="${airport.cityId||airport.id}"] circle:last-of-type`;
+ if(!await browser.evaluate(`!!document.querySelector(${JSON.stringify(marker)})`))await click('.map-zoom');
+ await click(marker);
  const option=`[data-airport-option="${airportId}"]`;if(await browser.evaluate(`!!document.querySelector(${JSON.stringify(option)})`))await click(option);
 }

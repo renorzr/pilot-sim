@@ -148,3 +148,25 @@ test('airborne and historical landing presets remain independent of clean runway
  check(createFlight(null,{levelId:'history-qf32',qf32:{finalApproach:true}}),3);
  check(createFlight(null,{levelId:'history-sichuan8633',sichuan:{finalApproach:true}}),3);
 });
+
+import {dispatchAvailability} from '../src/missions/aircraft-selection.js';
+test('dispatch checks both selected runway frames and reports the failing end',()=>{
+ const route=getLevel('ctu-sha'),runways={shuangliu:'02L',hongqiao:'36L'};
+ for(const id of ['ctu-sha','sha-ctu']){
+  const level=getLevel(id);
+  assert(dispatchAvailability(level,'a319',{runways}).available);
+  const s=createFlight(null,{levelId:id,aircraft:{model:'a319',livery:'sichuan-b6419-2018'},runways,randomEvents:false,timeOfDay:'night'});
+  assert.equal(runwayOf(s.airline.origin).id,runways[level.origin]);
+  assert.equal(runwayOf(s.airline.destination).id,runways[level.destination]);
+  assert.equal(s.timeOfDay,'night');assert(!s.airline.eventPlan.enabled);
+  assert.equal(s.aircraft.livery,'sichuan-b6419-2018');
+  assert(dispatchAvailability(level,s.aircraft.model,s).available);
+ }
+ const bad=dispatchAvailability(route,'a320',{runways,runwayId:'20L'});
+ assert(!bad.available);assert.equal(bad.airport,'shuangliu');assert.equal(bad.runway,'20L');assert.match(bad.reason,/起飞滑行/);
+ assert(dispatchAvailability(getLevel('shuangliu-landing'),'a320',{runwayId:'20L'}).available);
+ const wide=dispatchAvailability(getLevel('ctu-hkg'),'a380');
+ assert(!wide.available);assert.equal(wide.iata,'HKG');assert.match(wide.reason,/翼展/);
+ assert(!dispatchAvailability(null,'a319').available);
+ for(const failure of [bad,wide])assert(!/\p{Script=Han}/u.test(t(failure.reason,'en')));
+});

@@ -12,7 +12,9 @@ import {SichuanBriefing}from'./history/sichuan/Panel.jsx';
 import {airbusFcu,fcuFamily,toggleFcuPower} from './aircraft/airbus-fcu.js';
 import {AirbusWindow} from './aircraft/AirbusWindow.jsx';
 import {selectedAltitudeMSLFt} from './sim/altitude.js';
-import {aircraftSelectionAvailable,aircraftMissionBriefing} from './missions/aircraft-selection.js';
+import {aircraftLiveries} from './aircraft/catalog.js';
+import {DispatchWarning} from './DispatchWarning.jsx';
+import {dispatchAvailability,aircraftSelectionAvailable,aircraftMissionBriefing} from './missions/aircraft-selection.js';
 import {Qf32Briefing}from'./history/qf32/Panel.jsx';
 import {flapIndication,flapsJammed,departureLimit,takeoffFlapsReady} from './aircraft/flaps.js';
 import {aircraftDefinition,flapLabels} from './aircraft/registry.js';
@@ -170,9 +172,51 @@ export function ProcedurePanel({state:s,onAction,onRetry,instruction}){
     <button data-menu-focus className="stage-retry" onClick={onRetry}><ArrowCounterClockwise/>重试本阶段</button>
   </aside>;
 }
-export function Briefing({state:s,onReset,onStart,onRunway,onHelp,loaded,error,started,loadingProgress}){
+export function Briefing({state:s,onEditRoute,onReset,onStart,onRunway,onHelp,loaded,error,started,loadingProgress}){
   const definition=aircraftDefinition(s),FLAPS=flapLabels(s);
   const level=flightLevel(s),departure=s.airline?.navigation?.procedure?s.airline.navigation:null;
+  if(!started&&s.airline){
+    const {flight,origin,destination,timePlan,eventPlan,distanceKm}=s.airline;
+    const status=dispatchAvailability(level,definition.id,s);
+    const paint=aircraftLiveries(s.aircraft).find(p=>p.id===s.aircraft.livery);
+    const stop=(frame,time)=>{
+      const ap=airportOf(frame);
+      return <div><strong>{ap.iata}</strong><span>{ap.shortName}</span>
+        <small>{ap.ident} · RWY {ap.runway.id} · {time==='night'?'夜间':'日间'}</small></div>;
+    };
+    return <section className="flight-card briefing-card dispatch-card" aria-label="航班简报">
+      <header><h1>航班简报</h1><b>{flight.number} · FPL {flight.planId}</b></header>
+      <div className="brief-route">
+        {stop(origin,timePlan?.departure??s.timeOfDay)}
+        <div><span>{Math.round(distanceKm)} km</span><b>✈</b><small>{level.duration}</small></div>
+        {stop(destination,timePlan?.arrival??s.timeOfDay)}
+      </div>
+      <div className="brief-spec" data-briefing-model={definition.id}>
+        <span>机型 <b>{definition.id.toUpperCase()} · {s.weight.toFixed(1)} t</b></span>
+        <span>涂装 <b>{paint?.name??s.aircraft.livery}</b></span>
+        <span>随机事件 <b>{eventPlan.enabled?'开启':'关闭'}</b></span>
+      </div>
+      <div className="brief-spec">
+        <span>抬轮参考 <b>{definition.operations.rotationSpeedKt} kt</b></span>
+        {departure&&<span>许可海拔 <b>{Math.round(departure.altitude+departure.elevationFt)} ft MSL</b></span>}
+        <span>着陆构型 <b>CONF {FLAPS[s.landingConfig]}</b></span>
+      </div>
+      {definition.flaps.manualDeparture&&<div className="briefing-config"><span>着陆构型</span>{definition.flaps.landingConfigurations.map(c=><button data-menu-focus key={c} className={s.landingConfig===c?'selected':''} onClick={()=>onReset(s.mode,false,{landingConfig:c})}>CONF {FLAPS[c]}</button>)}</div>}
+      <p className="level-brief-description">{aircraftMissionBriefing(s,level)}</p>
+      <details><summary>任务目标</summary>
+       <ul className="level-brief-objectives">{level.objectives.map(o=><li key={o}><CheckCircle/>{o}</li>)}</ul>
+       <p>{level.keys}</p><p>按初始离场程序飞行，遵守海拔高度和转弯条件。</p>
+      </details>
+      {!loaded&&!error&&<LoadingProgress progress={loadingProgress}/>}
+      {error&&<p role="alert">{error}</p>}
+      <DispatchWarning status={status}/>
+      <div className="card-actions">
+        <button data-menu-focus className="text-button edit-route" onClick={onEditRoute}>返回修改</button>
+        <button data-menu-focus className="text-button" onClick={onHelp}>操作说明</button>
+        <button data-menu-focus className="primary-button" disabled={!loaded||!!error||!status.available} onClick={onStart}><Play weight="fill"/>{error?'无法启动':!loaded?'加载中':'开始飞行'}</button>
+      </div>
+    </section>;
+  }
   return <section className="flight-card briefing-card" aria-label={error?'加载失败':started?'已暂停':'进近简报'}>
     <p className="eyebrow">{s.mission?.practice&&<span>阶段练习 · 不计整关成绩</span>}{(!loaded||error)&&<GameIcon/>}{s.airline?.flight&&<strong>{s.airline.flight.number} · FPL {s.airline.flight.planId} · </strong>}{level?`关卡 ${String(level.order).padStart(2,'0')} / ${level.category}`:definition.cockpit.title}</p>
     <h1>{error?'暂时无法起飞':!loaded?'正在准备驾驶舱':started?'飞行已暂停':level?level.title:s.mode==='landing'?'准备进近跑道 27。':'完成一次客机起飞。'}</h1>

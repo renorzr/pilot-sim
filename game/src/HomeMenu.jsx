@@ -42,7 +42,7 @@ function Logbook({logbook,progress,historyProgress,open}){
  </div>;
 }
 
-export function HomeMenu({firstMenu,state,started,progress,historyProgress,logbook,onClose,onChoose,onResume,
+export function HomeMenu({airlineDraft,firstMenu,state,started,progress,historyProgress,logbook,onClose,onChoose,onResume,
  languageSwitch,settings,onHelp,onNavigate,selectionError}){
  const current=getLevel(state.levelId);
  const [page,setPage]=useState(firstMenu?'home':current.stage??'training');
@@ -67,7 +67,7 @@ export function HomeMenu({firstMenu,state,started,progress,historyProgress,logbo
  }
  useEffect(()=>{
   function menuKeys(e){
-   if(e.defaultPrevented||e.repeat||document.querySelector('dialog[open]'))return;
+   if(e.target.matches?.('input[type=search]')||e.defaultPrevented||e.repeat||document.querySelector('dialog[open]'))return;
    if(e.key==='Escape'){
     e.preventDefault();
     if(!firstMenu)onClose();
@@ -78,7 +78,7 @@ export function HomeMenu({firstMenu,state,started,progress,historyProgress,logbo
   return ()=>window.removeEventListener('keydown',menuKeys);
  });
  return <section ref={root} className={'cloud-menu page-'+page}
-  style={{'--apron':`url("${siteUrl('assets/brand/apron.webp')}")`}}>
+  style={{'--sky':`url("${siteUrl('assets/sky.jpg')}")`,'--apron':`url("${siteUrl('assets/brand/apron.webp')}")`}}>
   <MenuHeader onHome={home?null:back} onReturn={firstMenu?null:onClose}
    languageSwitch={languageSwitch} onSettings={()=>setPreferences(true)} {...settings}/>
   {home?<div className="home-menu">
@@ -100,7 +100,7 @@ export function HomeMenu({firstMenu,state,started,progress,historyProgress,logbo
    </h1>
    {selectionError&&<p role="alert">{selectionError}</p>}
    {page==='records'?<Logbook {...{logbook,progress,historyProgress,open}}/>:
-    <LevelSelect key={page} stage={page} progress={progress} historyProgress={historyProgress}
+    <LevelSelect airlineDraft={airlineDraft} key={page} stage={page} progress={progress} historyProgress={historyProgress}
      currentId={entry?.id} initialModel={entry?.model} currentAircraft={state.aircraft} onChoose={choose}/>}
   </>}
   {preferences&&<Settings {...settings} onClose={()=>setPreferences(false)} onHelp={onHelp}/>}

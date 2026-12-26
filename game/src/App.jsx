@@ -49,7 +49,7 @@ import {Clearance} from './TaskPanel.jsx';
 import {FlightJourneyPanel} from './FlightJourneyPanel.jsx';
 import {GroundPanel,GroundPermission,PushbackPanel} from './GroundPanel.jsx';
 import {groundActive,groundFrozen,airportIntro,skipAirportIntro} from './missions/ground.js';
-import {useCallback,useEffect,useRef,useState,useSyncExternalStore} from 'react';
+import {useCallback,useEffect,useLayoutEffect,useRef,useState,useSyncExternalStore} from 'react';
 import {AirplaneLanding,AirplaneTakeoff,ArrowCounterClockwise,ArrowsOut,CheckCircle,Info,Keyboard,ListChecks,SquaresFour,Pause,Play,SpeakerHigh,SpeakerSlash,Warning,X,ArrowUp,ArrowDown,ArrowLeft,ArrowRight} from '@phosphor-icons/react';
 import {skipUralDeparture,createFlight,adjustStick,centerStick,getInstruction,radioAltitude,stepFlaps,toggleGear,toggleAP,toggleApproach,setDetent,cycleAutoBrake,toggleReverse,confirmChecklist,restoreCheckpoint,acknowledgeLevel,confirmAction,toggleAutoThrust} from './flight.js';
 import {createWorld} from './world.js';
@@ -99,6 +99,13 @@ function AlertButton({state,act}){
  </button>;
 }
 
+// Pointer activation has finished by click. Keep native pointer capture, Tab
+// traversal and Enter activation intact until flight takes the keyboard back.
+function releaseGameFocus(){
+  const active=document.activeElement;
+  if(active?.closest('.stage, .touch-controls'))active.blur();
+}
+
 export function App(){
   const airlineDraft=useRef(null);
   const language=useLanguage();
@@ -133,12 +140,15 @@ export function App(){
   });
   const paused=started&&!playing&&!state.result;
   const flightPaused=useCallback(()=>startedRef.current&&!running.current&&!flight.current.result,[]);
+  const spaceHandled=useRef(false);
   const pressedButtons=useRef(new WeakSet());
   const [inputReset,setInputReset]=useState(0);
   const releaseControls=useCallback(()=>{
     keys.current.clear();
     touch.current={};
     pointerStick.current=null;
+    cameraPointers.current.clear();
+    if(!flight.current.result)centerStick(flight.current);
     pressedButtons.current=new WeakSet();
     // Detach native range inputs so a captured drag cannot follow us into a new session.
     setInputReset(n=>n+1);
@@ -183,18 +193,18 @@ export function App(){
     }
     resetCameraTransition(viewState.current);setLoaded(false);setLoadingProgress({stage:'assets',percent:0});setError('');
     lastSpoken.current=0;resetRate();sound.current?.resetSpeech();
-    cameraPointers.current.clear();keys.current.clear();touch.current={};pointerStick.current=null;centerStick(flight.current);
+    releaseControls();
     worldManager.current?.useAirport(flight.current.airportId);
-  },[resetRate]);
+  },[resetRate,releaseControls]);
   const beginCruise=useCallback((s=flight.current,options={})=>{
     if(!running.current||cruise.current?.active)return false;
     if(!canSkipCruise(s))return false;centerStick(s);
     const next=createCruiseTransition(s,options);if(!next)return false;
-    cruise.current=next;scenery.current?.parentElement?.classList.add('cruise-active');resetRate();keys.current.clear();touch.current={};pointerStick.current=null;cameraPointers.current.clear();centerStick(s);
-    document.activeElement?.blur?.();sound.current?.resetSpeech();sound.current?.start().catch(()=>{});lastSpoken.current=s.calloutSequence;
+    cruise.current=next;scenery.current?.parentElement?.classList.add('cruise-active');resetRate();releaseControls();
+    releaseGameFocus();sound.current?.resetSpeech();sound.current?.start().catch(()=>{});lastSpoken.current=s.calloutSequence;
     worldManager.current?.prefetch(s.airline.destination);
     setCruiseFrame({phase:next.phase,elapsed:0,opacity:0,committed:false,radio:null});publish();return true;
-  },[resetRate,publish]);
+  },[resetRate,publish,releaseControls]);
   const setHeldRate=useCallback(value=>{
     if(cruise.current?.active)return;
     if(value!==1&&(!running.current||flight.current.historical||flight.current.af447||!canSichuanAccelerate(flight.current)))return;
@@ -204,15 +214,29 @@ export function App(){
     if(cruise.current?.active)return;
     if(next&&window.matchMedia('(orientation: portrait)').matches)return;
     running.current=next;setPlaying(next);releaseControls();
-    if(!next){pauseMask(flight.current);if(failure.current?.active){pauseFailurePrelude(failure.current,sound.current?.failurePlaybackState());setFailureState(failureStatus(failure.current));}resetRate();cameraPointers.current.clear();centerStick(flight.current);setState({...flight.current});sound.current?.cancelSpeech();}
+    if(!next){pauseMask(flight.current);if(failure.current?.active){pauseFailurePrelude(failure.current,sound.current?.failurePlaybackState());setFailureState(failureStatus(failure.current));}resetRate();setState({...flight.current});sound.current?.cancelSpeech();}
   },[resetRate,releaseControls]);
+  // Closing a native dialog can restore its trigger during React cleanup.
+  // Include retries that resume at a checkpoint without changing playing.
+  useLayoutEffect(()=>{
+    if(playing&&!showLevels&&!help&&!portrait)releaseGameFocus();
+  },[playing,showLevels,help,portrait,inputReset]);
   useEffect(()=>{const media=window.matchMedia('(orientation: portrait)'),sync=()=>{setPortrait(media.matches);if(media.matches)updatePlaying(false);};media.addEventListener('change',sync);sync();return()=>media.removeEventListener('change',sync);},[updatePlaying]);
   useEffect(()=>{if(portrait&&!showLevels)document.querySelector('.orientation-dialog')?.focus();},[portrait,showLevels]);
   const selectView=useCallback(mode=>{if(cruise.current?.active||flight.current.sichuan?.skipAt!=null||!!flight.current.sichuan?.incapacitation||flight.current.result||mode==='exterior'&&!exteriorAllowed(flight.current))return;if(!setViewMode(viewState.current,mode))return;
-    cameraPointers.current.clear();
-    if(running.current){releaseControls();centerStick(flight.current);}
+    if(running.current)releaseControls();else cameraPointers.current.clear();
     setViewModeUI(mode);try{localStorageSafe()?.setItem('pilot-sim.view',mode);}catch{}publish();},[publish,releaseControls]);
-  const act=useCallback(fn=>{if(flightPaused()||cruise.current?.active||flight.current.sichuan?.skipAt!=null||!!flight.current.sichuan?.incapacitation)return;if(!(startedRef.current&&presentation.current?.active)&&!flight.current.result&&(!arrivalPreview(flight.current)||fn===skipAirportIntro)){const airport=flight.current.airportId;fn(flight.current);recording.current.observe(flight.current);if(airport!==flight.current.airportId)handleAirportChange();if(groundFrozen(flight.current)){if(!onApron(flight.current))cameraPointers.current.clear();keys.current.clear();touch.current={};pointerStick.current=null;centerStick(flight.current);}publish();}},[flightPaused,publish,handleAirportChange]);
+  const act=useCallback(fn=>{
+    const s=flight.current;
+    if(flightPaused()||cruise.current?.active||s.sichuan?.skipAt!=null||s.sichuan?.incapacitation)return;
+    if(startedRef.current&&presentation.current?.active||s.result||arrivalPreview(s)&&fn!==skipAirportIntro)return;
+    const airport=s.airportId,frozen=groundFrozen(s),source=s.historical?.controlSource;
+    fn(s);
+    recording.current.observe(s);
+    if(airport!==s.airportId)handleAirportChange();
+    else if(frozen!==groundFrozen(s)||source!==s.historical?.controlSource||s.sichuan?.skipAt!=null)releaseControls();
+    publish();
+  },[flightPaused,publish,handleAirportChange,releaseControls]);
   const start=useCallback(()=>{
     const s=flight.current;
     if(!startedRef.current&&s.airline&&!dispatchAvailability(getLevel(s.levelId),s.aircraft.model,s).available)return;
@@ -266,7 +290,7 @@ export function App(){
       if(!running.current)updatePlaying(true);
       publish();return;
     }
-    if(finishAirportPresentation(presentation.current)){const kind=presentation.current.kind;setPresenting(false);keys.current.clear();touch.current={};pointerStick.current=null;centerStick(flight.current);if(kind==='history-rescue'){running.current=false;setPlaying(false);sound.current?.resetSpeech();}publish();}else act(skipAirportIntro);},[act,publish,updatePlaying,flightPaused]);
+    if(finishAirportPresentation(presentation.current)){const kind=presentation.current.kind;setPresenting(false);releaseControls();if(kind==='history-rescue'){running.current=false;setPlaying(false);sound.current?.resetSpeech();}publish();}else act(skipAirportIntro);},[act,publish,updatePlaying,flightPaused,releaseControls]);
   const openLevels=useCallback(()=>{if(cruise.current?.active)return;clearCx780Stop();skipFailure();updatePlaying(false);setHelp(false);setFirstMenu(false);setShowLevels(true);},[updatePlaying,skipFailure,clearCx780Stop]);
   // The result object belongs to one attempt. Keep storage writes outside
   // React state updaters, which may be invoked twice in StrictMode.
@@ -327,7 +351,7 @@ export function App(){
         introTimer=setTimeout(bridgeIntroFrames,80);
       }
       if(!flight.current.result&&!exteriorAllowed(flight.current)&&viewState.current.mode!=='cockpit'){setViewMode(viewState.current,'cockpit');resetCameraTransition(viewState.current);setViewModeUI('cockpit');}
-      if(running.current&&flight.current.sichuan?.skipAt!=null&&document.querySelector('[data-sichuan-skip="black"]')){commitSichuanSkip(flight.current);recording.current.observe(flight.current);publish();}
+      if(running.current&&flight.current.sichuan?.skipAt!=null&&document.querySelector('[data-sichuan-skip="black"]')){commitSichuanSkip(flight.current);releaseControls();recording.current.observe(flight.current);publish();}
       if(!alive)return;const elapsed=Math.max(0,(now-last)/1000);
       const untilStrike=intro?.kind==='qf32-intro'&&!intro.struck?intro.strikeAt-intro.elapsed:Infinity;
       const dt=Math.min(elapsed,.5,Math.max(.01,untilStrike+.01));
@@ -343,17 +367,17 @@ export function App(){
         // Let React paint a fully opaque frame before replacing either world.
         const black=p.phase==='black'&&!p.committed&&cutsceneOverlay.current?.dataset.phase==='black';
         if(black&&commitCruiseTransition(p,flight.current)){recording.current.observe(flight.current);handleAirportChange();setState({...flight.current});}
-        if(event==='done'){cruise.current=null;setCruiseFrame(null);keys.current.clear();touch.current={};pointerStick.current=null;centerStick(flight.current);}
+        if(event==='done'){cruise.current=null;setCruiseFrame(null);releaseControls();}
         if(p.committed&&worlds.current()?.error&&now>=retryAt){retryAt=now+10000;setError('');setLoaded(false);worlds.retry();}
       }else if(advanceAirportPresentation(presentation.current,dt,running.current&&worlds.ready()&&playbackAllowed,{media:sound.current?.rescuePlaybackState(),radioMedia:presentation.current?.active?sound.current?.radioPlaybackState():null,now,flight:flight.current,onStep:s=>recording.current.observe(s)})){
-        if(!presentation.current.active){setPresenting(false);keys.current.clear();touch.current={};pointerStick.current=null;centerStick(flight.current);if(['history-intro','qf32-intro','sichuan-intro'].includes(presentation.current.kind)){recording.current.observe(flight.current);setViewMode(viewState.current,'cockpit');resetCameraTransition(viewState.current);setViewModeUI('cockpit');}if(presentation.current.kind==='history-rescue'){running.current=false;setPlaying(false);}}
+        if(!presentation.current.active){setPresenting(false);releaseControls();if(['history-intro','qf32-intro','sichuan-intro'].includes(presentation.current.kind)){recording.current.observe(flight.current);setViewMode(viewState.current,'cockpit');resetCameraTransition(viewState.current);setViewModeUI('cockpit');}if(presentation.current.kind==='history-rescue'){running.current=false;setPlaying(false);}}
       }else if(running.current&&worlds.ready()){
         if(rate.current!==1&&!canSichuanAccelerate(flight.current))resetRate();
         if(rateOrigin.current==='keyboard'&&flight.current.ground?.stage!=='leaving'&&(radioAltitude(flight.current)<1000||flight.current.goAround))resetRate();
         const input=flightInput(keys.current,touch.current,pointerStick.current);
         const wasIncapacitated=!!flight.current.sichuan?.incapacitation;
         const wasPushing=flight.current.ground?.stage==='leaving';
-        const wasGroundFrozen=groundFrozen(flight.current)||arrivalPreview(flight.current),previousAirport=flight.current.airportId;
+        const wasGroundFrozen=!!(groundFrozen(flight.current)||arrivalPreview(flight.current)),previousAirport=flight.current.airportId;
         // Preserve elapsed background time even if a fallback timer is
         // throttled. Bound each callback's work; retain the rest for later
         // callbacks instead of dropping ticks or assigning a catch-up pose.
@@ -362,12 +386,12 @@ export function App(){
           holdRadioForPlayback(flight.current,sound.current?.radioPlaybackState(),flightDt*rate.current,now);
         }
         advanceAtRate(flight.current,input,flightDt,rate.current,{canEnterArrival:id=>worlds.prepared()?.id===id&&worlds.prepared()?.ready&&worlds.prepared()?.warmed,onStep:(s,input)=>recording.current.observe(s,input)});
-        if(wasIncapacitated||flight.current.sichuan?.incapacitation){keys.current.clear();touch.current={};pointerStick.current=null;}
+        if(wasIncapacitated!==!!flight.current.sichuan?.incapacitation)releaseControls();
         if(previousAirport!==flight.current.airportId){handleAirportChange({continuous:flight.current.airline?.arrivalMode==='continuous'});setState({...flight.current});}
         if(wasPushing&&flight.current.ground?.stage!=='leaving'){setViewModeUI(activeView(flight.current,viewState.current).mode);resetRate();}
-        if(wasGroundFrozen&&!groundFrozen(flight.current)&&!arrivalPreview(flight.current)){keys.current.clear();touch.current={};pointerStick.current=null;centerStick(flight.current);}
+        if(wasGroundFrozen!==!!(groundFrozen(flight.current)||arrivalPreview(flight.current)))releaseControls();
         if(rateOrigin.current==='keyboard'&&flight.current.ground?.stage!=='leaving'&&(radioAltitude(flight.current)<=1000||flight.current.goAround))resetRate();
-        if(flight.current.result){const rescue=presentation.current?.kind!=='history-rescue'?createHistoricalRescue(flight.current):null;if(rescue){presentation.current=rescue;sound.current?.prepareRescue(rescue);setPresenting(true);}else{running.current=false;setPlaying(false);}resetRate();centerStick(flight.current);keys.current.clear();touch.current={};pointerStick.current=null;setState({...flight.current});}
+        if(flight.current.result){const rescue=presentation.current?.kind!=='history-rescue'?createHistoricalRescue(flight.current):null;if(rescue){presentation.current=rescue;sound.current?.prepareRescue(rescue);setPresenting(true);}else{running.current=false;setPlaying(false);}resetRate();releaseControls();setState({...flight.current});}
       }
       if(flight.current.result&&!replay.current&&!(presentation.current?.active&&presentation.current.kind==='history-rescue')){
         const stop=flight.current.cx780&&createCx780StopMedia(flight.current);
@@ -451,32 +475,39 @@ export function App(){
     const stopFrames=createFrameLoop(tick);
     window.__flightSim={frameStats:()=>({...worlds.current()?.view.frameStats?.(),previewReady:!!worlds.prepared()?.replayFrameKey}),failurePresentation:()=>failureStatus(failure.current),replayDirector:()=>replay.current?.director?.stats()??null,recording:()=>recording.current.stats(),replay:()=>replayStatus(replay.current),snapshot:()=>{const{checkpoint,...s}=flight.current;return{...s,playing:running.current,timeScale:rate.current};},airportPresentation:()=>presentation.current?{...presentation.current}:null,cruiseTransition:()=>cruise.current?{phase:cruise.current.phase,elapsed:cruise.current.elapsed,opacity:cruise.current.opacity,committed:cruise.current.committed}:null,prefetch:()=>{const p=worlds.prepared();return p?{airportId:p.id,ready:p.ready&&p.warmed,dataReady:p.ready,error:p.error,progress:p.progress,warmed:p.warmed}:null;},stats:()=>worlds.current()?.view.stats?.(),viewStats:()=>({...worlds.current()?.view.viewStats?.(true),selection:{...viewState.current},displayed:{...activeView(flight.current,viewState.current)}}),aircraftStats:()=>worlds.current()?.view.aircraftStats?.(),audioStats:()=>sound.current?.stats(),motionStats:()=>lastMotion.current,missingTranslations};
     return()=>{alive=false;clearTimeout(introTimer);stopFrames();replay.current?.director?.dispose?.();sound.current?.stopFailure();sound.current?.stopRescue();worlds.dispose();worldManager.current=null;sound.current?.cancelSpeech();delete window.__flightSim;};
-  },[resetRate,handleAirportChange,beginCruise,cloudQuality]);
+  },[resetRate,releaseControls,handleAirportChange,beginCruise,cloudQuality]);
   useEffect(()=>()=>{sound.current?.dispose();sound.current=null;},[]);
   useEffect(()=>{
     const last=state.callouts.at(-1);if(last&&last.id>lastSpoken.current){lastSpoken.current=last.id;if(playing)sound.current?.say(last.spoken);}
   },[state.calloutSequence,playing]);
   const openHelp=useCallback(()=>{updatePlaying(false);setHelp(true);},[updatePlaying]);
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     const controlled=new Set(['Digit1','Digit2','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyS','KeyG','KeyF','Space','KeyP','Escape','KeyH','ShiftLeft','ShiftRight','KeyA','KeyD','KeyU','KeyI','KeyB','KeyM','KeyV','KeyC','KeyZ','KeyL','KeyJ','KeyN','KeyY','KeyK','KeyX','KeyQ','KeyE','KeyO']);
     function down(e){
-      if(e.defaultPrevented||help||showLevels)return;
-      if(e.target.closest?.('[data-menu-focus="true"],summary')&&['Enter','Space'].includes(e.code))return;
+      if(e.code==='Space'){
+        if(e.repeat&&spaceHandled.current){e.preventDefault();return;}
+        spaceHandled.current=false;
+      }
+      if(e.defaultPrevented||e.isComposing||help||showLevels)return;
+      // Briefings and pause retain native keyboard navigation. In flight and
+      // replay, mode takes precedence over the focused control's default action.
+      if(window.matchMedia('(orientation: portrait)').matches)return;
+      if(!running.current&&!flight.current.result&&!['Digit1','Digit2','KeyP','Escape','KeyH'].includes(e.code))return;
+      if(e.code==='Space')spaceHandled.current=true;
       if(cruise.current?.active||flight.current.sichuan?.skipAt!=null||!!flight.current.sichuan?.incapacitation){if(controlled.has(e.code)||e.code==='Tab')e.preventDefault();return;}
       if(presentation.current?.active&&presentation.current.kind==='history-rescue'){if(controlled.has(e.code))e.preventDefault();if(e.repeat)return;if(e.code==='KeyP')pause();else if(e.code==='Escape')skipIntro();else if(e.code==='KeyK'&&flight.current.ural178)retryStage();return;}
       if(flight.current.result&&!showLevels){
-        if(window.matchMedia('(orientation: portrait)').matches)return;
         if(['Tab','Space','KeyP','ArrowLeft','ArrowRight','Escape','KeyK'].includes(e.code)){
           e.preventDefault();if(e.repeat)return;
           if(e.code==='Tab')toggleResult();else if(e.code==='Space'){if(failure.current?.active)skipFailure();else pauseReplay();}else if(e.code==='KeyP'){if(failure.current?.active)pauseFailure();else pauseReplay();}else if(e.code==='ArrowLeft'||e.code==='ArrowRight'){if(failure.current?.active)skipFailure();stepReplay(e.code==='ArrowLeft'?-1:1);}else if(e.code==='Escape')openLevels();else if(e.code==='KeyK')retryStage();
         }return;
       }
       if(!controlled.has(e.code)||(['KeyJ','KeyN','KeyY'].includes(e.code)&&!flight.current.cx780))return;
-      if(window.matchMedia('(orientation: portrait)').matches){e.preventDefault();return;}
       e.preventDefault();
       // Continuous commands are sampled from keys each tick. Only a fresh
       // press can add one back after pause, view changes or focus loss.
       if(e.repeat)return;
+      if(running.current&&['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyS'].includes(e.code))releaseGameFocus();
       if(['Digit1','Digit2'].includes(e.code)){selectView({Digit1:'cockpit',Digit2:'exterior'}[e.code]);return;}
       if(e.code==='Escape'&&!startedRef.current){openLevels();return;}
       if(e.code==='KeyP'||e.code==='Escape'){pause();return;}
@@ -497,7 +528,20 @@ export function App(){
       const nudge={ArrowUp:[-.08,0],ArrowDown:[.08,0],ArrowRight:[0,.08],ArrowLeft:[0,-.08]}[e.code];if(nudge){adjustStick(flight.current,...nudge.map(v=>v*(shifted?.5:1)));publish();}
       keys.current.add(e.code);
     }
-    const up=e=>{keys.current.delete(e.code);},blur=()=>{releaseControls();cameraPointers.current.clear();if(running.current){centerStick(flight.current);pauseMask(flight.current);resetRate();}},visibility=()=>{if(document.hidden)blur();};
+    function up(e){
+      keys.current.delete(e.code);
+      // Some controls activate on keyup. Focus or mode may have changed
+      // since keydown, including a pause while the brake was held.
+      if(e.code==='Space'&&spaceHandled.current){
+        e.preventDefault();
+        spaceHandled.current=false;
+      }
+    }
+    function blur(){
+      releaseControls();
+      if(running.current){pauseMask(flight.current);resetRate();}
+    }
+    const visibility=()=>{if(document.hidden)blur();};
     window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',blur);document.addEventListener('visibilitychange',visibility);
     return()=>{window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',visibility);};
   },[pause,retryStage,openHelp,help,showLevels,resetRate,releaseControls,act,publish,toggleRate,selectView,toggleResult,pauseReplay,stepReplay,openLevels,skipIntro,skipFailure,pauseFailure]);
@@ -565,7 +609,10 @@ export function App(){
     }
   };
   const languageSwitch=<button data-menu-focus={showLevels} className="language-switch" onClick={()=>setLanguage(language==='zh'?'en':'zh')} aria-label={language==='zh'?'切换至英语':'Switch to Chinese'} title={language==='zh'?'切换至英文界面和英语通话':'Chinese interface and radio'}>{language==='zh'?'EN':'ZH'}</button>;
-  return <main className="sim-shell" data-airport-layout={state.airportLayout?.layoutId}><div onClickCapture={blockTransitionInput} onPointerDownCapture={blockTransitionInput} data-cruise-transition={cruiseFrame?.phase} style={{'--result-opacity':tacaPrelude?1-failureState.opacity:1,'--hypoxia-blur':`${!resultActive&&state.sichuan?sichuanSymptoms(state).blur:0}px`,'--hypoxia-color':!resultActive&&state.sichuan?sichuanSymptoms(state).desaturation:1}} className={`stage ${!resultActive&&state.sichuan?'sichuan-symptoms':''} ${!resultActive&&state.sichuan?.incapacitation?'sichuan-unconscious':''} ${resultActive?'result-active':''} ${cutsceneActive?'cruise-active':''} ${intro||rescuing||historyCover?'ground-cinematic':''} ${cockpitIntro?'cockpit-intro':''} ${displayViewMode!=='cockpit'?'view-exterior':''} ${viewMode==='exterior'&&externalInstruments?'instruments-expanded':''}`} data-time-of-day={resultActive?replayState?.timeOfDay??state.timeOfDay:state.timeOfDay} data-active-view={displayViewMode} inert={portrait||showLevels}>
+  function finishActivation(e){
+    if(e.detail>0&&running.current&&!e.target.closest('select'))releaseGameFocus();
+  }
+  return <main onClick={finishActivation} className="sim-shell" data-airport-layout={state.airportLayout?.layoutId}><div onClickCapture={blockTransitionInput} onPointerDownCapture={blockTransitionInput} data-cruise-transition={cruiseFrame?.phase} style={{'--result-opacity':tacaPrelude?1-failureState.opacity:1,'--hypoxia-blur':`${!resultActive&&state.sichuan?sichuanSymptoms(state).blur:0}px`,'--hypoxia-color':!resultActive&&state.sichuan?sichuanSymptoms(state).desaturation:1}} className={`stage ${!resultActive&&state.sichuan?'sichuan-symptoms':''} ${!resultActive&&state.sichuan?.incapacitation?'sichuan-unconscious':''} ${resultActive?'result-active':''} ${cutsceneActive?'cruise-active':''} ${intro||rescuing||historyCover?'ground-cinematic':''} ${cockpitIntro?'cockpit-intro':''} ${displayViewMode!=='cockpit'?'view-exterior':''} ${viewMode==='exterior'&&externalInstruments?'instruments-expanded':''}`} data-time-of-day={resultActive?replayState?.timeOfDay??state.timeOfDay:state.timeOfDay} data-active-view={displayViewMode} inert={portrait||showLevels}>
     {cutsceneActive&&<div ref={cutsceneOverlay} className="cruise-cutscene" role="status" aria-label="爬升至巡航高度 · 航程略过" data-phase={cruiseFrame.phase} style={{backgroundColor:`rgba(0,0,0,${cruiseFrame.opacity})`}}>
       {!cruiseFrame.committed&&cruiseFrame.radio&&<aside className="cruise-radio" style={{opacity:cruiseFrame.phase==='black'?1:1-cruiseFrame.opacity}}><small>{cruiseFrame.radio.role==='tower'?'空管':'飞行员'}</small><p>{cruiseFrame.radio.text}</p></aside>}
       <DestinationProgress progress={destinationProgress}/>

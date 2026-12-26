@@ -96,8 +96,9 @@ export function aircraftMissionBriefing(s,level){
 const PAINT_KEY='pilot-sim.airline-livery.v1.';
 export function readAirlineAppearance(storage,model){
  let livery;try{livery=storage?.getItem(PAINT_KEY+model);}catch{}
- const paint=aircraftLiveries(model).find(l=>l.id===livery);
- return resolveAircraft({model,...(paint?{livery:paint.id,liveryVersion:paint.version}:{})});
+ const paints=aircraftLiveries(model);
+ const paint=paints.find(l=>l.id===livery)??paints.find(l=>l.id==='yunji'||l.id==='yunji-'+model);
+ return resolveAircraft({model,livery:paint.id,liveryVersion:paint.version});
 }
 export function saveAirlineAppearance(storage,spec){
  const a=resolveAircraft(spec);try{storage?.setItem(PAINT_KEY+a.model,a.livery);}catch{}

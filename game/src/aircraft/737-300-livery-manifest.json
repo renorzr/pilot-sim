@@ -46,6 +46,26 @@
           }
         }
       }
+    },
+    "yunji-737-300": {
+      "name": "云际",
+      "revision": 2,
+      "textures": {
+        "2048": {
+          "path": "assets/aircraft/liveries/yunji-737-300/v2/paint-2048.ktx2",
+          "width": 2048,
+          "height": 2048,
+          "bytes": 48787,
+          "sha256": "18e61d6c339ea32dec15104b0870a84c2f77059e86eec2e9f79fe33db9f8d51d"
+        },
+        "4096": {
+          "path": "assets/aircraft/liveries/yunji-737-300/v2/paint-4096.ktx2",
+          "width": 4096,
+          "height": 4096,
+          "bytes": 111083,
+          "sha256": "a0eab5d6f772dee708d20a5ff3e4e23adac9b0f877f5c90f043399a6d980d895"
+        }
+      }
     }
   }
 }

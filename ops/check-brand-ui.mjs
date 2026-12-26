@@ -1,3 +1,5 @@
+import {AIRLINE_AIRCRAFT} from '../game/src/missions/aircraft-selection.js';
+import {selectFleet} from './fleet-selection.mjs';
 import assert from 'node:assert/strict';
 import {checkEnglishUI} from './check-english-ui.mjs';
 import {connect} from './cdp.mjs';
@@ -60,8 +62,8 @@ async function menu(){
    if(width<=500)await wait('.stacked-map');
    await mark('.cloudline-mark img');
    if(en)await checkEnglishUI(b,'route planner');
-   assert.equal(await b.evaluate(read('[data-airline-livery] option:checked')+'.textContent'),en?'CLOUDLINE AIR':'云际航空 CLOUDLINE AIR');
-   for(const sel of ['.map-zoom','[data-practice-runway]','.swap-airports','[data-route-runway]','[data-airline-aircraft]','.enter-flight'])await target(sel);
+   assert.equal(await b.evaluate(read('.fleet-caption span')+'.textContent'),en?'CLOUDLINE AIR':'云际航空 CLOUDLINE AIR');
+   for(const sel of ['.map-zoom','[data-practice-runway]','.swap-airports','[data-route-runway]','.fleet-next','.enter-flight'])await target(sel);
    assert(await b.evaluate('document.querySelector(".level-select").scrollWidth<=document.querySelector(".level-select").clientWidth+1'));
    log(width,height,en?'en':'zh','menu and planner');
    await click('.menu-home');
@@ -69,20 +71,17 @@ async function menu(){
  }
  await size(1280,800);
  await click('[data-stage-id=airline]');
- const model='[data-airline-aircraft]';
- const tap=async key=>{await b.key(key,key);await b.key(key,key,'keyUp');};
- const models=await b.evaluate('Array.from('+read(model)+'.options,o=>o.value)');
- for(const id of [...models,'a320']){
-  await b.evaluate(read(model)+'.focus()');
-  await tap('Home');
-  for(let n=0;n<models.indexOf(id);n++)await tap('ArrowDown');
-  await b.waitFor(read(model)+'.value==='+JSON.stringify(id));
+ for(const id of [...AIRLINE_AIRCRAFT.map(p=>p.model),'a320']){
+  const state=await selectFleet(b,{model:id});
   await checkEnglishUI(b,id+' liveries');
+  assert.equal(state.livery,id==='a320'?'yunji':'yunji-'+id);
+  assert.match(await b.evaluate(read('.fleet-caption span')+'.textContent'),/^CLOUDLINE AIR(?: · A330-342)?$/);
   const historical={'a321-211':['ural-vq-boz-2019','Ural Airlines VQ-BOZ · 2019'],'737-300':['taca-n75356','TACA N75356 · 1988']}[id];
-  const option=historical?'option:checked':'option[value^=yunji]';
-  const paint=read('[data-airline-livery] '+option);
-  if(historical)assert.deepEqual(await b.evaluate('['+paint+'.value,'+paint+'.textContent]'),historical);
-  else assert.match(await b.evaluate(paint+'.textContent'),/^CLOUDLINE AIR(?: · A330-342)?$/);
+  if(historical){
+   await selectFleet(b,{livery:historical[0]});
+   assert.equal(await b.evaluate(read('.fleet-caption span')+'.textContent'),historical[1]);
+   await selectFleet(b,{livery:state.livery});
+  }
  }
  await click('.swap-airports');
  await click('.enter-flight');

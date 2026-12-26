@@ -95,7 +95,16 @@ windows and all four engines use the bands. QF32 retains VH-OQA v1.
 Use `--yunji-v2` with `ops/build-a319-livery.py`, `ops/build-a330-342-liveries.py`
 or `ops/build-a380-livery.py` to generate only that model's current Cloudline
 paint. Pass `--output-dir` to stage a review without updating runtime catalogs.
-Menu preferences store a paint ID, while recordings pin the paint revision.
+Run `python3 ops/build-cloudline-narrowbody.py` from the repository root with
+`basisu` 1.16.3 on PATH and its authoring dependencies on NODE_PATH
+(`@resvg/resvg-js` 2.6.2 and `dejavu-fonts-ttf` 2.37.3). It uses the A321
+UV1 panels for Cloudline v1 and the two side projections for the glazed
+737-300 v2. Only the v2 Classic can use this paint. Historical missions
+retain Ural and TACA. Menu preferences store a paint ID, while recordings
+pin the paint revision. Use `node ops/check-fleet-preview.mjs <url>` with
+a clean CDP browser profile to exercise selection, verify the loaded aircraft
+and return from each unstarted briefing. Append `briefing` and optional model
+IDs to check just that portion.
 
 Open `aircraft-review.html?model=a319` (also `a320`, `a330-342` or `a380`) for synced v1/v2 views and original
 PNG links. The A330 cockpit group compares model versions with fixed paint.

@@ -5,7 +5,7 @@ import{probePosition}from'../src/sim/water-contact.js';
 import test from'node:test';import assert from'node:assert/strict';
 import{AIRPORTS,runwayOf,airportOf}from'../src/airports/registry.js';import{AIRPORT_MISSIONS,AIRLINE_ROUTES,TRAINING_MISSIONS,HISTORICAL_MISSIONS,getLevel,nextLevel}from'../src/missions/catalog.js';
 import{readAirlineAppearance,saveAirlineAppearance,AIRLINE_AIRCRAFT,aircraftSelectionAvailable,airlineAircraftPreset,missionSupportsAircraft,airlineSpeedRange,readAirlineAircraft,saveAirlineAircraft,aircraftMissionBriefing}from'../src/missions/aircraft-selection.js';
-import{createFlight,restoreCheckpoint,KT}from'../src/flight.js';import{aircraftDefinition}from'../src/aircraft/registry.js';import{aircraftIdentity}from'../src/aircraft/catalog.js';
+import{createFlight,restoreCheckpoint,KT}from'../src/flight.js';import{aircraftDefinition}from'../src/aircraft/registry.js';import{aircraftIdentity,aircraftLiveries,aircraftResources}from'../src/aircraft/catalog.js';
 import{departureOf,taxiPoints,entryPoints}from'../src/missions/ground.js';import{aircraftArrival}from'../src/missions/aircraft-ground.js';import{ARRIVAL_TAXI}from'../src/missions/taxi-in.js';
 import{normalizeProgress,recordResult,missionRecord,loadProgress,saveProgress}from'../src/missions/progress.js';import{FlightRecording}from'../src/replay/flight-recording.js';import{t}from'../src/i18n/index.js';
 import{flySelectedAircraft}from'./helpers/selected-aircraft-pilot.mjs';
@@ -169,4 +169,28 @@ test('dispatch checks both selected runway frames and reports the failing end',(
  assert(!wide.available);assert.equal(wide.iata,'HKG');assert.match(wide.reason,/翼展/);
  assert(!dispatchAvailability(null,'a319').available);
  for(const failure of [bad,wide])assert(!/\p{Script=Han}/u.test(t(failure.reason,'en')));
+});
+
+test('each fleet entry starts in Cloudline, remembers only its own paint and dispatches the same identity',()=>{
+ const values=new Map(),store={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};
+ for(const {model} of AIRLINE_AIRCRAFT){
+  const initial=readAirlineAppearance(store,model);
+  assert.equal(initial.livery,model==='a320'?'yunji':'yunji-'+model);
+  assert.deepEqual(readAirlineAppearance({getItem:()=> 'obsolete'},model),initial);
+  assert.deepEqual(readAirlineAppearance({getItem(){throw Error('denied');}},model),initial);
+  const paints=aircraftLiveries(model);
+  assert(paints.length>=2);
+  for(const paint of paints){
+   saveAirlineAppearance(store,{model,livery:paint.id});
+   const aircraft=readAirlineAppearance(store,model);
+   assert.equal(aircraft.livery,paint.id);
+   assert.equal(aircraft.liveryVersion,paint.version);
+   for(const size of [2048,4096])assert.equal(aircraftResources(aircraft,size).paint.path,
+    'assets/aircraft/liveries/'+paint.id+'/v'+paint.version+'/paint-'+size+'.ktx2');
+   assert.equal(aircraftIdentity(createFlight(null,{levelId:'pkx-hgh',aircraft}).aircraft),aircraftIdentity(aircraft));
+  }
+ }
+ const legacy={model:'737-300',assetVersion:1};
+ assert.deepEqual(aircraftLiveries(legacy).map(p=>[p.id,p.version]),[['taca-n75356',1]]);
+ assert.throws(()=>aircraftResources({...legacy,livery:'yunji-737-300'}));
 });

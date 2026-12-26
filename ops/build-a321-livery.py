@@ -52,6 +52,9 @@ for side in ('left','right'):
 key='ural-vq-boz-2019'
 paint=encode(args,key,1,parts)
 paint['name']='Ural Airlines VQ-BOZ · 2019'
-data=json.dumps(dict(uvLayout=layout['version'],revision=1,liveries={key:paint}),indent=2)+'\n'
+manifest=json.loads((ROOT/'game/src/aircraft/a321-211-livery-manifest.json').read_text())
+assert manifest['uvLayout']==layout['version']
+manifest['liveries'][key]=paint
+data=json.dumps(manifest,indent=2,ensure_ascii=False)+'\n'
 (ROOT/'game/src/aircraft/a321-211-livery-manifest.json').write_text(data)
 (OUTPUT/'a321-211-manifest.json').write_text(data)

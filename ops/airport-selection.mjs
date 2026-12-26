@@ -1,3 +1,4 @@
+import {selectFleet} from './fleet-selection.mjs';
 import {AIRPORTS} from '../game/src/airports/registry.js';
 // Drive the same city -> airport -> practice flow as the player. No pose or
 // result mutation; callers retain their own loading and flight checks.
@@ -36,7 +37,7 @@ export async function chooseAirportPractice(browser,levelId,{keyboard=false,nigh
   }
  }
  if(runway)await select('[data-practice-runway]',runway);
- if(model)await select('[data-airline-aircraft]',model);
+ if(model)await selectFleet(browser,{model});
  if(night&&await browser.evaluate(`!!document.querySelector('[data-lighting="practice"]')`))
   await click('[data-lighting="practice"]:last-child');
  await click(mission);

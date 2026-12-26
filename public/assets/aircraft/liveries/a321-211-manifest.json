@@ -20,7 +20,27 @@
           "height": 4096
         }
       },
-      "name": "Ural Airlines VQ-BOZ \u00b7 2019"
+      "name": "Ural Airlines VQ-BOZ · 2019"
+    },
+    "yunji-a321-211": {
+      "name": "云际",
+      "revision": 1,
+      "textures": {
+        "2048": {
+          "path": "assets/aircraft/liveries/yunji-a321-211/v1/paint-2048.ktx2",
+          "width": 2048,
+          "height": 2048,
+          "bytes": 58747,
+          "sha256": "bb9f3fa751292b7ea23974ab25fd9c8ec3de43100d438572cef9eff3ea753c6c"
+        },
+        "4096": {
+          "path": "assets/aircraft/liveries/yunji-a321-211/v1/paint-4096.ktx2",
+          "width": 4096,
+          "height": 4096,
+          "bytes": 128245,
+          "sha256": "ae81897c9fcac2d31fbe2c3d9fd4a2148977c795910b0ff3a8ffdf9a4d34e346"
+        }
+      }
     }
   }
 }

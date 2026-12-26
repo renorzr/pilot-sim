@@ -1,3 +1,4 @@
+import {selectFleet} from './fleet-selection.mjs';
 // Run in a dedicated QA browser with node ops/qa/run.mjs run -- node ops/check-cloud-menu.mjs URL
 import assert from 'node:assert/strict';
 import {connect} from './cdp.mjs';
@@ -109,7 +110,7 @@ async function savedHome(){
  await click('.home-start');await wait('[data-level-id=short-landing].selected');
  await home();
  for(const [id,sel] of Object.entries({training:'.level-grid',airline:'.enter-flight',history:'[data-level-id=history-sichuan8633]',records:'.flight-log'})){
-  await stage(id);await wait(sel);await checkScene(false,count);
+  await stage(id);await wait(sel);await checkScene(false,count+Number(id==='airline'));
   await home();await focus('[data-stage-id='+id+']');await checkScene(true,count);
  }
  await click('.recent-flight');await wait('.log-starts button');await home();await focus('.recent-flight');
@@ -249,8 +250,8 @@ async function planner(){
  await click('[data-airport-id=daxing] circle:last-of-type');
  await click('[data-airport-id=xiaoshan] circle:last-of-type');
  assert.equal(await route(),'pkx-hgh');
- await select('[data-airline-aircraft]','a380');await capture('aircraft');
- await select('[data-airline-aircraft]','a320');
+ await selectFleet(b,{model:'a380'});await capture('aircraft');
+ await selectFleet(b,{model:'a320'});
  const alternate=await b.evaluate('document.querySelector("[data-route-runway=daxing]").options[1].value');
  await select('[data-route-runway=daxing]',alternate);
  assert.equal(await b.evaluate('document.querySelector("[data-route-runway=daxing]").value'),alternate);

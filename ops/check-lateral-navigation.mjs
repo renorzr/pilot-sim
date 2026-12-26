@@ -1,3 +1,4 @@
+import {selectFleet} from './fleet-selection.mjs';
 // Real UI flight: read-only telemetry, native keyboard/pointer controls. No
 // debug flight setters, raster suppression, synthetic completion or pose writes.
 import {evidenceDirectory, writeEvidence} from './qa/run.mjs';
@@ -47,7 +48,7 @@ try{
  await b.send('Network.enable');if(!process.env.PILOT_LATERAL_TARGET){console.log('waiting for flight menu');await b.waitFor('!!window.__flightSim&&!!document.querySelector(".stage-tabs")',60000);
  console.log('flight menu ready');await click('[data-stage-id="airline"]');await click('[data-route-slot="origin"]');await chooseMapAirport(b,origin);await click('[data-route-slot="destination"]');await chooseMapAirport(b,destination);
  report.menu=await b.evaluate('({route:document.querySelector(".enter-flight")?.dataset.routeId,runways:Array.from(document.querySelectorAll("[data-route-runway]"),e=>e.dataset.routeRunway)})');console.log('menu',JSON.stringify(report.menu));await select(`[data-route-runway="${origin}"]`,runway);if(arrivalRunway)await select(`[data-route-runway="${destination}"]`,arrivalRunway);
- if(process.env.PILOT_LATERAL_MODEL)await select('[data-airline-aircraft]',process.env.PILOT_LATERAL_MODEL);assert.equal(await b.evaluate('document.querySelector(".enter-flight").dataset.routeId'),route);try{await click('.enter-flight');}catch(error){
+ if(process.env.PILOT_LATERAL_MODEL)await selectFleet(b,{model:process.env.PILOT_LATERAL_MODEL});assert.equal(await b.evaluate('document.querySelector(".enter-flight").dataset.routeId'),route);try{await click('.enter-flight');}catch(error){
   if(!short||error.message!=='CDP click did not complete')throw error;
   console.log('Waiting for the entered flight after the click acknowledgement timed out.');
   await b.waitFor('window.__flightSim.snapshot().levelId==='+JSON.stringify(route),45000);

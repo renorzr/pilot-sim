@@ -58,11 +58,12 @@ test('game, cockpit and airline names are independent of saved paint identities'
   checkEnglish(heading,d.id);
   if(d.id==='737-300')assert.equal(heading,'737-300 / N75356');
   else assert.ok(heading.startsWith(d.id==='a330-203'?'AIR FRANCE':'Cloudline'),d.id);
-  for(const paint of aircraftLiveries(d.id)){
+  for(const paint of aircraftLiveries(d.defaultAppearance)){
    checkEnglish(t(paint.name,'en'),paint.id);
    if(!paint.id.startsWith('yunji'))continue;
-   for(const liveryVersion of [1,2]){
-    const r=aircraftResources({model:d.id,livery:paint.id,liveryVersion});
+   const revisions=['yunji-a321-211','yunji-737-300'].includes(paint.id)?[paint.version]:[1,2];
+   for(const liveryVersion of revisions){
+    const r=aircraftResources({...d.defaultAppearance,livery:paint.id,liveryVersion});
     assert.ok(r.paint.path.includes('/'+paint.id+'/v'+liveryVersion+'/'),r.paint.path);
    }
   }

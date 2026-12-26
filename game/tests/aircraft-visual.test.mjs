@@ -193,3 +193,31 @@ test('737-300 has mirrored forward glazing, sealed frames and unobstructed side 
   }
  }finally{v.dispose();}
 });
+
+import {frameAircraft} from '../src/views/fleet-preview.js';
+import {AIRLINE_AIRCRAFT,readAirlineAppearance} from '../src/missions/aircraft-selection.js';
+for(const {model} of AIRLINE_AIRCRAFT)test(model+' Cloudline preview frames and releases the actual paint surface',async()=>{
+ const appearance=readAirlineAppearance(null,model);
+ const asset=aircraftDefinition(appearance).visual.assetVersions[appearance.assetVersion];
+ const bytes=await readFile(new URL('../../public/'+asset.path,import.meta.url));
+ const {scene}=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
+ const paint=new THREE.Texture();
+ let disposals=0,painted=0;
+ paint.addEventListener('dispose',()=>disposals++);
+ const v=createAircraftVisual({THREE,scene,appearance,paint});
+ try{
+  v.update({gearPosition:0,airborne:true});
+  const {radius,height}=frameAircraft(v.group);
+  assert(radius>14&&radius<50&&height>4&&height<28);
+  v.group.updateMatrixWorld(true);
+  v.group.traverseVisible(o=>{
+   if(o.material?.name===asset.paintMaterial){painted++;assert(o.material.map===paint);}
+  });
+  assert(painted>0);
+  for(const angle of [0,Math.PI/2,Math.PI,2.05]){
+   const eye=new THREE.Vector3(Math.sin(angle),Math.tan(.32),Math.cos(angle)).multiplyScalar(100);
+   assert(new THREE.Raycaster(eye,eye.clone().negate().normalize()).intersectObject(v.group).length,angle);
+  }
+ }finally{v.dispose();v.dispose();}
+ assert.equal(disposals,1);
+});

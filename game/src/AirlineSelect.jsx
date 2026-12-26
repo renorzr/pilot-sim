@@ -1,5 +1,5 @@
 import {DispatchWarning} from './DispatchWarning.jsx';
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useMemo,useRef,useState} from 'react';
 import {ArrowsDownUp,ArrowRight,AirplaneTakeoff,AirplaneLanding,CaretDown,MapPin,MagnifyingGlass,X} from '@phosphor-icons/react';
 import {MenuSelect,MenuButton} from './MenuComponents.jsx';
 import {RouteMap,focusRoute} from './RouteMap.jsx';
@@ -11,12 +11,11 @@ import {groupAirports,restorePlanner,pickPlannerAirport,pickCityAirport,readPlan
 import {aircraftLiveries,resolveAircraft} from './aircraft/catalog.js';
 import {AIRLINE_AIRCRAFT,readAirlineAppearance,saveAirlineAppearance,dispatchAvailability,readAirlineAircraft,saveAirlineAircraft} from './missions/aircraft-selection.js';
 import {missionRecord} from './missions/progress.js';
-import {siteUrl} from './urls.js';
+import {FleetPreview} from './views/FleetPreview.jsx';
 import {t} from './i18n/index.js';
 
 const storage=()=>{try{return globalThis.localStorage;}catch{return null;}};
 const routeFor=(a,b)=>AIRLINE_ROUTES.find(r=>r.origin===a&&r.destination===b);
-const paintName=p=>p.name==='云际'?'云际航空 CLOUDLINE AIR':p.name;
 
 function AirportSearch({airports,slot,city,closeCity,select,availability}){
  const [query,setQuery]=useState(''),[open,setOpen]=useState(false);
@@ -97,7 +96,8 @@ export function AirlineSelect({progress,selectedId,restoreModel,initialAircraftM
  const [model,setModel]=useState(()=>restoreModel??saved?.model??readAirlineAircraft(storage(),initialAircraftModel));
  const [paints,setPaints]=useState(()=>saved?.paints??{});
  const [slot,setSlot]=useState('origin'),[city,setCity]=useState(null);
- const appearance=paints[model]??readAirlineAppearance(storage(),model);
+ const appearance=useMemo(()=>paints[model]??readAirlineAppearance(storage(),model),[model,paints]);
+ const liveries=aircraftLiveries(model),paintIndex=liveries.findIndex(p=>p.id===appearance.livery);
  const find=id=>airports.find(ap=>ap.id===id);
  const a=find(planner.origin),b=find(planner.destination),airport=find(planner.focused);
  const route=routeFor(a.id,b.id),record=route&&missionRecord(progress,route,model);
@@ -114,7 +114,14 @@ export function AirlineSelect({progress,selectedId,restoreModel,initialAircraftM
   const next={...runways,[ap.id]:id};
   setRunways(next);saveRunwayChoices(storage(),next);
  }
- function choosePaint(livery){
+ function stepModel(direction){
+  setModel(current=>{
+   const index=AIRLINE_AIRCRAFT.findIndex(p=>p.model===current);
+   return AIRLINE_AIRCRAFT[(index+direction+AIRLINE_AIRCRAFT.length)%AIRLINE_AIRCRAFT.length].model;
+  });
+ }
+ function nextPaint(){
+  const livery=liveries[(paintIndex+1)%liveries.length].id;
   const spec=resolveAircraft({model,livery});
   setPaints({...paints,[model]:spec});saveAirlineAppearance(storage(),spec);
  }
@@ -155,13 +162,7 @@ export function AirlineSelect({progress,selectedId,restoreModel,initialAircraftM
      <MenuButton className="swap-airports" onClick={()=>accept({state:{...planner,origin:b.id,destination:a.id,focused:b.id},nextSlot:'origin'})} aria-label="交换起点与终点"><ArrowsDownUp/></MenuButton>
     </div>
     {route&&<div className="route-info"><b>{route.flight.number}</b><span>{Math.round(routeDistance(a.id,b.id))} km</span><span>{route.duration}</span>{record&&<span>{`最高 ${record.bestScore} 分`}</span>}</div>}
-    <img className="fleet-preview" src={siteUrl(`assets/brand/fleet/${model}-${appearance.livery}.webp`)} alt={model.toUpperCase()+' · '+t(paintName(aircraftLiveries(model).find(p=>p.id===appearance.livery)))}/>
-    <label>机型<MenuSelect data-airline-aircraft aria-label="选择执飞机型" value={model} onChange={e=>setModel(e.target.value)}>
-     {AIRLINE_AIRCRAFT.map(({model})=><option key={model} value={model}>{model.toUpperCase()}</option>)}
-    </MenuSelect></label>
-    <label>涂装<MenuSelect data-airline-livery aria-label="选择涂装" value={appearance.livery} onChange={e=>choosePaint(e.target.value)}>
-     {aircraftLiveries(model).map(p=><option key={p.id} value={p.id}>{paintName(p)}</option>)}
-    </MenuSelect></label>
+    <FleetPreview appearance={appearance} paint={liveries[paintIndex]} stepModel={stepModel} nextPaint={nextPaint}/>
     <div className="runway-pair">{[[a,'起飞跑道'],[b,'着陆跑道']].map(([ap,label])=><label key={label}>{label}
      <MenuSelect data-route-runway={ap.id} aria-label={label} value={selectedRunway(ap)} onChange={e=>selectRunway(ap,e.target.value)}>
       {runwayOptions(ap.id).map(r=><option key={r.id} value={r.id}>{r.id}</option>)}

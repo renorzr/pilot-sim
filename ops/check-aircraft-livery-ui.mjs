@@ -1,3 +1,4 @@
+import {selectFleet} from './fleet-selection.mjs';
 // Real menus, controls and an actual failed flight produce the replay. No pose,
 // engine, clock or result setters are used. Run against a completed static build
 // (a simultaneous Vite authoring rebuild would reset its menu through HMR).
@@ -30,21 +31,15 @@ async function ordinaryCover(model='a320'){
  await b.waitFor('!!window.__flightSim&&!!document.querySelector("[data-stage-id=airline]")',90000);
  await click('[data-stage-id=airline]');
  await b.waitFor('!!document.querySelector(".enter-flight[data-route-id]")');
- if(ordinary){
-  const index=await b.evaluate(`(()=>{const e=document.querySelector('[data-airline-aircraft]');e.focus();return [...e.options].findIndex(o=>o.value===${JSON.stringify(model)})})()`);
-  assert(index>=0,model);
-  for(const key of ['Home',...Array(index).fill('ArrowDown'),'Enter']){
-   await b.key(key,key);await b.key(key,key,'keyUp');
-  }
-  await b.waitFor(`!!document.querySelector('.enter-flight[data-selected-model="${model}"]:enabled')`);
- }
+ await selectFleet(b,{model});
+ await b.waitFor(`!!document.querySelector('.enter-flight[data-selected-model="${model}"]:enabled')`);
  report.route=await b.evaluate('document.querySelector(".enter-flight").dataset.routeId');
  await click('.enter-flight[data-route-id]');
  await b.waitFor('!!document.querySelector(".briefing-card .primary-button:enabled")',120000);
  await click('[data-view-mode=exterior]');
  await b.waitFor('!!document.querySelector(".external-camera-input")');
  const flight=(await snapshot()).aircraft,visual=await b.evaluate('window.__flightSim.aircraftStats()');
- assert.equal(flight.model,model);assert.equal(flight.livery,model==='a320'?'yunji':'yunji-'+model);assert.equal(flight.liveryVersion,2);
+ assert.equal(flight.model,model);assert.equal(flight.livery,model==='a320'?'yunji':'yunji-'+model);assert.equal(flight.liveryVersion,model==='a321-211'?1:2);
  assert.deepEqual(visual.appearance,flight);if(model==='a320')assert.equal(flight.variant,'sharklet');assert(visual.texture.compressed);
  report.ordinary={flight,visual,readyMs:Date.now()-started};
  console.log(model,report.route,report.ordinary.readyMs,'ms to briefing');

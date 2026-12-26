@@ -1,8 +1,6 @@
 """Cloudline UV1 vector paint. Positions along the fuselage are in aircraft metres."""
 import hashlib, json, pathlib, subprocess
 import xml.etree.ElementTree as ET
-import cairosvg
-from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUTPUT = ROOT/'public/assets/aircraft/liveries'
@@ -33,6 +31,9 @@ def path(d, color):
 # A319: between -9.75 entry and -0.9 exit. A330: first two doors.
 # A380: above the upper windows, between the -22 and -8 upper doors.
 FITS = {
+    # A321: between the forward doors at -14.3 and -5.5 m.
+    'a321-211-uv1': ((-13.5, -6.3, 13, .91), (14.3, 148, 21, 'YJ-321'),
+                     (805, 279, 1420, 1630, 1800), (156, 207, .61, 1.04)),
     'a319-uv1': ((-8.95, -1.65, 10, .93), (7.4, 149, 25, 'YJ-319'),
                  (770, 279, 1290, 1510, 1690), (165, 208, .61, 1.04)),
     'a330-342-uv1': ((-22, -10.6, 18, .88), (18.7, 161, 19, 'A330-342'),
@@ -108,6 +109,8 @@ def cloudline(layout, side):
             *(panel('wing-'+side+'-'+face,'',PEARL) for face in ['top','bottom'])]
 
 def encode(args,key,revision,parts):
+    import cairosvg
+    from PIL import Image
     folder=args.output_dir/key/f'v{revision}'
     folder.mkdir(parents=True,exist_ok=True)
     svg='<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="2048" viewBox="0 0 2048 2048">'+''.join(parts)+'</svg>'

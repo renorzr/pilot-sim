@@ -45,5 +45,8 @@ export function aircraftTextureSize(renderer,{width=globalThis.innerWidth||0,hei
 // still rejects unknown/retired identities rather than substituting a paint.
 export function aircraftLiveries(source){
  const d=aircraftDefinition(source),layout=d.defaultAppearance.uvLayout;
- return Object.entries(paintCatalogs[layout].liveries).map(([id,l])=>({id,name:l.name??({'yunji':'云际','yunji-a319':'云际','yunji-a380':'云际','us-airways-n106us-2009':'US Airways N106US · 2009','qantas-vh-oqa-2010':'Qantas VH-OQA · 2010','sichuan-b6419-2018':'Sichuan B-6419 · 2018','air-france-fgzcp-2009':'Air France F-GZCP · 2009'}[id]??id),version:l.revision??Math.max(...Object.keys(l.versions).map(Number))}));
+ const pinned=d.visual.assetVersions[d.defaultAppearance.assetVersion].liveryVersion;
+ return Object.entries(paintCatalogs[layout].liveries)
+  .filter(([id])=>pinned===undefined||paintVersion(layout,id,pinned))
+  .map(([id,l])=>({id,name:l.name??({'yunji':'云际','yunji-a319':'云际','yunji-a380':'云际','us-airways-n106us-2009':'US Airways N106US · 2009','qantas-vh-oqa-2010':'Qantas VH-OQA · 2010','sichuan-b6419-2018':'Sichuan B-6419 · 2018','air-france-fgzcp-2009':'Air France F-GZCP · 2009'}[id]??id),version:pinned??l.revision??Math.max(...Object.keys(l.versions).map(Number))}));
 }

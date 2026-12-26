@@ -1,39 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1585" height="992" viewBox="0 0 1585 992">
  <defs>
-  <image id="texture" width="1585" height="992" xlink:href="data:image/png;base64,{{texture}}"/>
-  <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#536678"/><stop offset="1" stop-color="#283541"/></linearGradient>
-  <linearGradient id="pad" x2="0" y2="1"><stop stop-color="#42464c"/><stop offset=".2" stop-color="#191e25"/><stop offset="1" stop-color="#101319"/></linearGradient>
+  {{source}}
+  <linearGradient id="steel" x2="0" y2="1">
+   <stop stop-color="#4c5e70" stop-opacity="0"/>
+   <stop offset=".06" stop-color="#4a5b6c" stop-opacity=".33"/>
+   <stop offset="1" stop-color="#283541" stop-opacity=".33"/>
+  </linearGradient>
   <pattern id="screws" width="127" height="52" patternUnits="userSpaceOnUse"><circle cx="8" cy="12" r="5" fill="#141c24"/><path stroke="#808791" stroke-width="2" d="M5 14l6-4"/></pattern>
-  <!-- Map the two gasket edges independently to the Classic post angles.
-       All cuts are inside pattern fills so only the original paths set alpha. -->
-  <pattern id="posts" width="1585" height="992" patternUnits="userSpaceOnUse">
-   <rect width="1585" height="520" fill="url(#steel)"/>
-   <svg width="200" height="250" overflow="hidden">
-    <use xlink:href="#texture" transform="matrix(.49 0 -.587 .69 98 -90)"/>
-   </svg>
-   <svg x="1200" width="205" height="490" overflow="hidden">
-    <use xlink:href="#texture" transform="matrix(.395 0 .089 1.34 5 -133)"/>
-   </svg>
-   <svg width="1585" height="22" overflow="hidden">
-    <use xlink:href="#texture" transform="matrix(1.4 0 0 .45 -614 0)"/>
-   </svg>
-   <path fill="#52799b" fill-opacity=".21" d="M0 0h1585v520H0z"/>
-  </pattern>
-  <pattern id="shield" width="1585" height="992" patternUnits="userSpaceOnUse">
-   <rect width="1585" height="580" fill="url(#pad)"/>
-   <use xlink:href="#texture" transform="matrix(2.65 0 0 1.15 -900 -78)"/>
-   <rect width="1585" height="580" fill="#213c56" fill-opacity=".22"/>
-  </pattern>
  </defs>
- <path fill="url(#posts)" stroke="#161b20" stroke-width="9" d="M-20 240L136 -10H88L-20 98M1230 -10l93 521h55L1278 -10M-10 0h1605v22H-10Z"/>
- <path fill="url(#steel)" d="M0 515L1585 498V992H0Z"/>
- <svg y="578" width="1585" height="414" overflow="hidden"><use xlink:href="#texture" y="-578" opacity=".67"/></svg>
- <path fill="url(#shield)" d="M0 460Q690 444 1585 467V578H0Z"/>
- <rect x="407" y="500" width="833" height="76" rx="10" fill="#75818b" stroke="#090f16" stroke-width="6"/>
- <rect x="421" y="511" width="794" height="61" rx="5" fill="#29333e"/>
+ <!-- Keep the entire windshield and glare shield in native coordinates. -->
+ <use xlink:href="#cockpit-source"/>
+ <!-- The MCP covers the source lamp. Only the lower panel gets steel trim. -->
+ <rect y="578" width="1585" height="414" fill="url(#steel)"/>
+ <rect x="407" y="515" width="833" height="61" rx="10" fill="#75818b" stroke="#090f16" stroke-width="6"/>
+ <rect x="421" y="520" width="794" height="51" rx="5" fill="#29333e"/>
  <path fill="#1b2026" d="M105 579h545v332H105zM662 579h279v332H662zM956 579h282v332H956z"/>
  <path fill="url(#screws)" d="M0 938h1585v29H0z"/>
- <rect x="126" y="520" width="270" height="43" rx="5" fill="#1a252e" stroke="#637281" stroke-width="2"/>
+ <rect x="126" y="537" width="255" height="28" rx="5" fill="#1a252e" stroke="#637281" stroke-width="2"/>
  <path d="M105 912h1134v26H105z" fill="#303e4b"/>
- <g fill="#efead9" font-family="monospace" font-size="19" letter-spacing="3"><text x="150" y="550">BOEING 737-300</text><text x="199" y="933">FLIGHT INSTRUMENTS</text><text x="734" y="933">NAVIGATION</text><text x="1046" y="933">ENGINES</text></g>
+ <g fill="#efead9" font-family="monospace" font-size="19" letter-spacing="3"><text x="150" y="558">BOEING 737-300</text><text x="199" y="933">FLIGHT INSTRUMENTS</text><text x="734" y="933">NAVIGATION</text><text x="1046" y="933">ENGINES</text></g>
 </svg>

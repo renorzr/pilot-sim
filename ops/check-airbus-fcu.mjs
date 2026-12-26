@@ -6,6 +6,7 @@ import {mkdir} from 'node:fs/promises';
 import {connect} from './cdp.mjs';
 import {evidenceDirectory,writeEvidence} from './qa/run.mjs';
 import {segments} from '../game/src/aircraft/seven-segment.js';
+import {FCU_FRAME_ASSET} from '../game/src/views/fcu-layout.js';
 
 // A frame-only change needs the real panel geometry and hit tests on every
 // layout, without re-recording the unrelated 75-step segment animation.
@@ -63,6 +64,32 @@ function verify(s){
  }
 }
 
+// Compare decoded SVG pixels before CSS lighting or viewport resampling.
+async function compareGlazing(reference){
+ const frame=document.querySelector('.cockpit-frame'),airbus=new Image();
+ airbus.src=reference;
+ await Promise.all([airbus.decode(),frame.decode()]);
+ const {width,height}=window.__fcuFit.layout.artboard;
+ const canvas=document.createElement('canvas');
+ canvas.width=width;canvas.height=height;
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});
+ function pixels(img){
+  if(img.naturalWidth!==width||img.naturalHeight!==height)throw Error('Unexpected frame size');
+  ctx.clearRect(0,0,width,height);
+  ctx.drawImage(img,0,0);
+  return ctx.getImageData(0,0,width,height).data;
+ }
+ const a=pixels(airbus),b=pixels(frame);
+ // Below the central shield leave room for the MCP and left nameplate.
+ let differences=0;
+ for(let y=0;y<578;y++)for(let x=0;x<width;x++){
+  if(y>=512&&x>=404&&x<1243||y>=536&&x>=125&&x<382)continue;
+  const i=4*(y*width+x);
+  if(a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2]||a[i+3]!==b[i+3])differences++;
+ }
+ return {differences,mask:getComputedStyle(document.querySelector('.cockpit-sun')).maskImage,src:frame.currentSrc};
+}
+
 // Test hit centres after overscan, with the same frame and yoke as the game.
 function alignment(){
  const box=selector=>document.querySelector(selector).getBoundingClientRect();
@@ -97,11 +124,12 @@ async function checkControls(b,model,render,click){
    await click('.classic-ra-controls button:last-child');
    assert.equal((await state()).dh,before.dh+10);
    await click('.classic-ra-controls button:first-child');
-   await click('Flight director FD');
-   assert.notEqual((await state()).flightDirector,before.flightDirector);
-   await click('Flight director FD');
   }
   const before=await state();
+  await click('Flight director FD');
+  assert.notEqual((await state()).flightDirector,before.flightDirector);
+  await click('Flight director FD');
+  assert.equal((await state()).flightDirector,before.flightDirector);
   await b.click('#throttle');await render();
   const after=await state();
   assert(Math.abs(after.throttle-.5)<.03);
@@ -134,6 +162,13 @@ for(const model of models){
    const initial=await sample();
    console.log(model,time,'ready ms',Math.round(performance.now()-start));
    assert.equal(initial.model,model);assert.equal(initial.timeOfDay,time);
+   if(model==='737-300'){
+    const reference=new URL(FCU_FRAME_ASSET.slice(1),base).href;
+    const {differences,mask,src}=await b.evaluate('('+compareGlazing.toString()+')('+JSON.stringify(reference)+')');
+    assert.notEqual(src,reference);
+    assert.equal(mask,'url("'+src+'")');
+    assert.equal(differences,0,'Classic windshield, seals or shield differ from A320');
+   }
    if(time==='day'&&(model==='737-300'||model==='a320'))await checkControls(b,model,render,click);
    if(model==='737-300'){
     const names=async()=>(await sample()).windows.map(w=>w.label);

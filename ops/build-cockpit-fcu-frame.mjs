@@ -19,8 +19,11 @@ if(x<s.x||y<s.y||x+w>s.x+s.width||y+h>s.y+s.height)throw new Error('FCU aperture
 if(t.x<=x||t.y<=y||t.x+t.width>=x+w||t.y+t.height>=y+h)throw new Error('FCU controls outside aperture');
 if(m.x<=x||m.y<=y||m.x+m.width>=x+w||m.y+m.height>=y+h)throw new Error('Mode keys outside aperture');
 const e=layout.lampErase;
+// Embed the same native-size layer in both self-contained SVGs. The Classic
+// panel covers the lamp directly and needs neither Airbus overlay.
+const source=`<image id="cockpit-source" width="1585" height="992" xlink:href="data:image/png;base64,${base.toString('base64')}"/>`;
 const svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1585" height="992" viewBox="0 0 1585 992">
-<defs><image id="cockpit-source" width="1585" height="992" xlink:href="data:image/png;base64,${base.toString('base64')}"/></defs>
+<defs>${source}</defs>
 <use xlink:href="#cockpit-source"/>
 <!-- Replace the former decorative lamp with adjacent original panel texture.
      This is native SVG composition, with no change to windshield alpha. -->
@@ -30,7 +33,5 @@ const svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.or
 await writeGenerated(new URL('public/assets/cockpit-frame-fcu.svg',root),svg);
 console.log('Cockpit frame: unchanged original alpha/geometry + authored inset', {x,y,width:w,height:h,bytes:Buffer.byteLength(svg)});
 
-// SVG images loaded as cockpit backgrounds cannot fetch external resources.
-// Embed the same neutral material once and reuse it for each Classic crop.
 const classic=await fs.readFile(new URL('ops/assets/737-classic-frame.svg',root),'utf8');
-await writeGenerated(new URL('public/assets/737-classic-v1.svg',root),classic.replace('{{texture}}',base.toString('base64')));
+await writeGenerated(new URL('public/assets/737-classic-v1.svg',root),classic.replace('{{source}}',source));

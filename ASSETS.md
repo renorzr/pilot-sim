@@ -44,7 +44,7 @@ of the contributors' rights. Third-party package rights are documented in
 | `public/assets/cockpit-frame.png` | 1585 × 992 RGBA | Selected realistic cockpit concept. Local ImageGen diffuse-light edits on the right post and left glare shield preserve the original windshield alpha and instrument panel pixels |
 | `public/assets/cockpit-fcu-recess.png` | 1586 × 992 RGBA | ImageGen-authored empty inset bezel matching the lower instrument bays; transparent padding surrounds the horizontal aperture |
 | `public/assets/cockpit-frame-fcu.svg` | 1585 × 992 | Registered cockpit background: inset FCU aperture and original texture replacing the old decorative lamp; preserves the windshield alpha and lower instrument registration |
-| `public/assets/737-classic-v1.svg` | 1585 × 992 | Classic window paths, blue-grey trim, MCP, gauge openings and labels from `ops/assets/737-classic-frame.svg`. The generator embeds and crops the same neutral frame texture for the header, raked pillars, glare shield and panel |
+| `public/assets/737-classic-v1.svg` | 1585 × 992 | The same full-size `cockpit-frame.png` supplies both posts, header, seals, windshield alpha and glare shield. `ops/assets/737-classic-frame.svg` overlays the Classic MCP and nameplate below the shield, with blue-grey trim, gauge openings and labels from row 578 down |
 | `public/assets/asphalt.jpg` | 1254 × 1254 | Seamless, evenly lit airport asphalt texture without markings |
 | `public/assets/grass.jpg` | 1254 × 1254 | Seamless olive/sage airfield grass texture |
 | `public/assets/sky.jpg` | 1774 × 887 | Equirectangular sunny sky and cloud panorama |

@@ -9,7 +9,7 @@
     "model": "a319",
     "variant": "wingtip-fence",
     "livery": "yunji-a319",
-    "assetVersion": 2,
+    "assetVersion": 3,
     "liveryVersion": 2,
     "uvLayout": "a319-uv1",
     "definitionVersion": 1
@@ -1840,6 +1840,12 @@
         "root": "Skyline319",
         "uvLayout": "a319-uv1",
         "paintMaterial": "Livery paint a319-uv1"
+      },
+      "3": {
+        "path": "assets/aircraft/skyline-319-uv1-v3.glb",
+        "root": "Skyline319",
+        "uvLayout": "a319-uv1",
+        "paintMaterial": "Livery paint a319-uv1"
       }
     },
     "defaultVariant": "wingtip-fence",
@@ -2312,6 +2318,11 @@
   "authoring": {
     "template": "a319",
     "uvContract": "ops/assets/aircraft/a319-uv1.json",
+    "cockpitPanes": [
+      [[0.048, 1.91], [0.048, 2.394], [0.82, 2.439], [0.955, 1.931]],
+      [[2.59, 1.835], [2.76, 2.441]],
+      [[2.73, 1.825], [2.9, 2.441], [3.43, 2.433], [3.47, 1.797]]
+    ],
     "fuselageStations": [
       [
         -16.5,

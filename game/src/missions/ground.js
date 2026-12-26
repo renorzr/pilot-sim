@@ -80,7 +80,10 @@ export function skipTaxi(s){
  delete s.traffic?.guide;
  delete s.traffic?.withdrawn;
  delete s.traffic?.parkedGuides;
- g.remainingAtSkip=remainingTaxiDistance(s);g.skipped=true;transition(s,'skip');stop(s);clearRadioEvents(s,'taxi');return true;
+ // Charge the direct leg to the next waypoint plus the taxi legs to HOLD.
+ const points=taxiPoints(s),stations=routeStations(points);
+ g.remainingAtSkip=distance(s,points[g.routeIndex])+stations.at(-1)-stations[g.routeIndex];
+ g.skipped=true;transition(s,'skip');stop(s);clearRadioEvents(s,'taxi');return true;
 }
 function positionAt(s,p){
  Object.assign(s,{x:p.x,z:p.z,y:runwayOf(s).ground,yaw:p.yaw,pitch:0,roll:0});
@@ -176,6 +179,78 @@ function projectToSegment(s,a,b){
  return{distance:Math.hypot(s.x-a.x-dx*u,s.z-a.z-dz*u),u,length};
 }
 export function groundRoute(s){return s.ground?.arrival?s.ground.points:s.ground?.stage==='lineup'||s.ground?.stage==='takeoff-clearance'?entryPoints(s):taxiPoints(s);}
+// Distances use the same cleaned vertices as the map and the guide track.
+const stationCache=new WeakMap();
+function routeStations(points){
+ if(!stationCache.has(points)){
+  const d=[0];
+  for(let i=1;i<points.length;i++)d.push(d[i-1]+distance(points[i-1],points[i]));
+  stationCache.set(points,d);
+ }
+ return stationCache.get(points);
+}
+const capture=14,routeTolerance=34;
+const rejoinLookahead=180,rejoinWidth=6,confirmationDistance=2;
+export function departureProgress(s,points=groundRoute(s)){
+ const g=s.ground,index=Math.min(points===entryPoints(s)?g.entryIndex:g.routeIndex,points.length-1);
+ const stations=routeStations(points);
+ const p=projectToSegment(s,points[index-1],points[index]);
+ let d=stations[index-1]+p.u*p.length,error=p.distance;
+ // The target can advance before the wheels reach a turn. Count the
+ // approach once, without jumping the escort ahead by the capture radius.
+ for(let j=index-1;j>0&&stations[index-1]-stations[j]<capture;j--){
+  const prior=projectToSegment(s,points[j-1],points[j]);
+  const along=stations[j-1]+prior.u*prior.length;
+  if(prior.distance<error&&stations[index-1]-along<=20){
+   d=along;error=prior.distance;
+  }
+ }
+ return {index,d,error,remaining:stations.at(-1)-d,along:Math.max(0,d-stations[index-1]),length:p.length};
+}
+
+// Only a sustained forward track can recover a missed turn. A nearby
+// crossing or return lane must not substitute for the intervening route.
+function advanceRoute(s,previous,moved,points,key){
+ const g=s.ground,last=points.length-1;
+ let i=g[key];
+ const pending=g.rejoin;
+ delete g.rejoin;
+ if(i>=last||moved<1e-5)return;
+ const vx=(s.x-previous.x)/moved,vz=(s.z-previous.z)/moved;
+ const hx=Math.sin(s.yaw),hz=-Math.cos(s.yaw);
+ function forward(j,cosine){
+  const a=points[j-1],b=points[j],x=b.x-a.x,z=b.z-a.z,min=cosine*Math.hypot(x,z);
+  return vx*x+vz*z>min&&hx*x+hz*z>min;
+ }
+ while(i<last&&distance(s,points[i])<capture&&(forward(i,.1)||forward(i+1,.1)))i++;
+ if(i!==g[key]){g[key]=i;return;}
+ const stations=routeStations(points),current=projectToSegment(s,points[i-1],points[i]);
+ if(current.distance<=rejoinWidth||current.length*(1-current.u)>routeTolerance)return;
+ // Bound the search by path length, not the number of survey points.
+ const limit=stations[i]+rejoinLookahead;
+ // Allow a right-angle shortcut but not a long loop back to a nearby lane.
+ const maxDetour=1.6*distance(s,points[i])+8;
+ let best;
+ for(let j=i+1;j<=last&&stations[j-1]<limit;j++){
+  const p=projectToSegment(s,points[j-1],points[j]);
+  if(p.distance>rejoinWidth||!forward(j,.8))continue;
+  const d=stations[j-1]+p.u*p.length;
+  if(d>limit||d-stations[i]>maxDetour)continue;
+  if(!best||p.distance<best.error)best={index:j,d,error:p.distance};
+ }
+ if(!best)return;
+ // Adjacent short chords share a projection near a vertex. Distinct
+ // stations within the same corridor are ambiguous, even on a parallel.
+ for(let j=1;j<=last;j++){
+  if(j===best.index)continue;
+  const p=projectToSegment(s,points[j-1],points[j]);
+  if(p.distance<10&&Math.abs(stations[j-1]+p.u*p.length-best.d)>capture)return;
+ }
+ const continuous=pending?.key===key&&best.d>pending.d&&best.d-pending.d<=moved+1;
+ const travel=continuous?pending.travel+moved:0;
+ if(travel>=confirmationDistance)g[key]=best.index;
+ else g.rejoin={key,d:best.d,travel};
+}
 // At UUBW the final marker is a preferred stopping point on a continuous
 // runway. Once past it, measure lateral error, not distance back to the marker.
 function pastLineup(s){
@@ -184,9 +259,9 @@ function pastLineup(s){
  return s.z<departureOf(s).lineup.z&&s.z>=-r.length&&Math.abs(s.x)<=r.width/2;
 }
 export function groundTarget(s){
- const points=groundRoute(s),g=s.ground,index=!g.arrival&&points===entryPoints(s)?g.entryIndex:g.routeIndex,b=points[Math.min(index,points.length-1)],a=points[Math.max(0,index-1)],p=projectToSegment(s,a,b);
- if(pastLineup(s))return {x:0,z:s.z,name:b.name,distance:Math.abs(s.x),crossTrack:Math.abs(s.x),index};
+ const points=groundRoute(s),g=s.ground;
  if(g.arrival){
+  const index=g.routeIndex,p=projectToSegment(s,points[index-1],points[index]);
   let left=clamp(s.airData.groundSpeed*3.5,12,23)+p.u*p.length;
   for(let i=index;i<points.length;i++){
    const from=points[i-1],to=points[i],length=distance(from,to);
@@ -197,14 +272,15 @@ export function groundTarget(s){
    left-=length;
   }
  }
- const lookahead=clamp(s.airData.groundSpeed*3,8,22),u=clamp(p.u+lookahead/Math.max(p.length,1),0,1);
- return{x:a.x+(b.x-a.x)*u,z:a.z+(b.z-a.z)*u,name:b.name,distance:distance(s,b),crossTrack:p.distance,index};
+ const {index,along,length,error}=departureProgress(s,points),a=points[index-1],b=points[index];
+ if(pastLineup(s))return {x:0,z:s.z,name:b.name,distance:Math.abs(s.x),crossTrack:Math.abs(s.x),index};
+ const lookahead=clamp(s.airData.groundSpeed*3,8,22),u=clamp((along+lookahead)/Math.max(length,1),0,1);
+ return{x:a.x+(b.x-a.x)*u,z:a.z+(b.z-a.z)*u,name:b.name,distance:distance(s,b),crossTrack:error,index};
 }
 export function remainingTaxiDistance(s){
  if(s.ground?.arrival){const p=standProgress(s);return p.passed?-p.distance:p.distance;}
- const TAXI_POINTS=s.ground?.arrival?s.ground.points:taxiPoints(s),g=s.ground,index=Math.min(g.routeIndex,TAXI_POINTS.length-1);let remaining=distance(s,TAXI_POINTS[index]);
- for(let i=index;i<TAXI_POINTS.length-1;i++)remaining+=Math.hypot(TAXI_POINTS[i+1].x-TAXI_POINTS[i].x,TAXI_POINTS[i+1].z-TAXI_POINTS[i].z);
- return remaining;
+ if(pastLineup(s))return Math.abs(s.x);
+ return departureProgress(s).remaining;
 }
 function groundFail(s,title,detail){s.result={success:false,title,detail};s.throttle=0;s.autoPilot=false;centerControls(s);}
 export function afterGroundPhysics(s,previous,dt,{checkpoint}){
@@ -224,10 +300,9 @@ export function afterGroundPhysics(s,previous,dt,{checkpoint}){
  if(g.incursionSeconds>.1){repeatRadio(s,'ground-stop',{priority:2});groundFail(s,'未经许可进入跑道',`在 ${rw} 外等待点停稳，听到进入跑道许可后再继续。`);return;}
  const points=groundRoute(s),entry=points===ENTRY_POINTS,indexKey=entry?'entryIndex':'routeIndex';
  if(['taxi','lineup'].includes(g.stage)){
-  let i=Math.min(g[indexKey],points.length-1);
-  while(i<points.length-1&&distance(s,points[i])<14){i++;g[indexKey]=i;}
+  advanceRoute(s,previous,moved,points,indexKey);
   const nearest=Math.min(...points.slice(1).map((b,j)=>projectToSegment(s,points[j],b).distance));
-  g.offRouteSeconds=!pastLineup(s)&&nearest>34?g.offRouteSeconds+dt:0;
+  g.offRouteSeconds=!pastLineup(s)&&nearest>routeTolerance?g.offRouteSeconds+dt:0;
   if(g.offRouteSeconds>1.5){groundFail(s,'偏离滑行道','根据地面导航沿标示路线行驶；可重试本阶段，或跳至跑道外等待点。');return;}
  }
  if(g.stage==='taxi'&&g.routeIndex>=TAXI_POINTS.length-2&&distance(s,departure.hold)<17&&Math.abs(wrap(s.yaw-departure.hold.yaw))<25*RAD&&speed<1){

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createFlight,advanceFlight,restoreCheckpoint,saveCheckpoint,skipPushback,setLever} from '../src/flight.js';
 import {groundPilot} from './ground-pilot.mjs';
-import {skipTaxi,departureOf,recordedDepartures,departureTaxiDistance,taxiPoints,remainingTaxiDistance} from '../src/missions/ground.js';
+import {afterGroundPhysics,groundTarget,skipTaxi,departureOf,recordedDepartures,departureTaxiDistance,taxiPoints,remainingTaxiDistance} from '../src/missions/ground.js';
 import {beforeTaxiInPhysics,skipTaxiIn,initializeTaxiIn,ARRIVAL_TAXI} from '../src/missions/taxi-in.js';
 import {initializeRunwayContact} from '../src/sim/runway-contact.js';
 import {refreshAirData} from '../src/sim/aerodynamics.js';
@@ -596,4 +596,33 @@ test('rollout retry keeps the staged body, go-around and scene changes discard i
   advanceTraffic(copy,.04);
   assert(!copy.traffic?.guide&&!copy.traffic?.parkedGuides);
  }
+});
+
+test('missed bend stops the guide, then the same van waits for clearance and accelerates without snapping',()=>{
+ const s=createFlight('takeoff',{airportId:'daxing',operationsSeed:12});
+ Object.assign(s.ground,{stage:'taxi',standReleased:true});
+ Object.assign(s,{x:-190,z:-951,yaw:Math.PI,velocity:{x:0,y:0,z:5}});
+ s.airData.groundSpeed=5;
+ const car={id:'player/follow',start:0,d:421,speed:3};
+ s.traffic={guide:car};
+ for(let j=0;j<12;j++)stepGuide(s,.1,()=>false);
+ assert.equal(car.speed,0);
+ const at=car.d;
+ for(let j=0;j<10;j++){
+  const previous={x:s.x,z:s.z};
+  s.z+=.5;s.time+=.1;
+  afterGroundPhysics(s,previous,.1,{});
+  stepGuide(s,.1,()=>true);
+ }
+ assert.equal(groundTarget(s).index,4);
+ assert(groundTarget(s).crossTrack<1&&groundTarget(s).z>s.z);
+ assert.equal(car.d,at);
+ for(let j=0;j<10;j++){
+  const {x,z,speed}=car;
+  stepGuide(s,.1,()=>false);
+  assert.equal(s.traffic.guide,car);
+  assert(car.speed>speed&&car.speed-speed<=.280001);
+  assert(Math.hypot(car.x-x,car.z-z)<=car.speed*.1+1e-6);
+ }
+ assert(car.d>at&&!s.ground.heldShort&&!s.ground.entryCleared);
 });

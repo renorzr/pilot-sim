@@ -13,7 +13,7 @@ import {aircraftPose,roadPose,offset} from '../src/traffic/routes.js';
 import {createFlight,advanceFlight,saveCheckpoint,restoreCheckpoint} from '../src/flight.js';
 import {AIRLINE_AIRCRAFT,airportSupportsAircraft} from '../src/missions/aircraft-selection.js';
 import {aircraftDefinition} from '../src/aircraft/registry.js';
-import {departureOf} from '../src/missions/ground.js';
+import {afterGroundPhysics,departureOf} from '../src/missions/ground.js';
 import {ARRIVAL_TAXI} from '../src/missions/taxi-in.js';
 import {pavement} from '../../ops/lib/arrival-clearance.mjs';
 
@@ -384,4 +384,23 @@ test('dispatch checkpoint and recorded samples preserve both apron nose anchors'
   seen.add(stand.type);
  }
  assert(seen.has('a320')&&seen.has('b738'));
+});
+
+test('departure keeps the old reservation until rejoin confirmation and protects the entry route',()=>{
+ const s=start('daxing'),d=departureOf(s);
+ Object.assign(s.ground,{stage:'taxi',standReleased:true});
+ Object.assign(s,{x:-190,z:-951,yaw:Math.PI});
+ s.airData.groundSpeed=5;
+ const before=playerRoutes(s)[0];
+ for(let i=0;i<8;i++){
+  const previous={x:s.x,z:s.z};
+  s.time+=.1;s.z+=.5;
+  afterGroundPhysics(s,previous,.1,{});
+  const path=playerRoutes(s)[0];
+  if(i<4)assert.equal(path[0],before[0]);
+  assert(path.includes(d.taxiPoints.at(-1))&&d.entryPoints.every(p=>path.includes(p)));
+ }
+ assert.equal(s.ground.routeIndex,4);
+ assert(!s.ground.heldShort&&!s.ground.entryCleared);
+ assert.equal(playerRoutes(s)[0][0],d.taxiPoints[3]);
 });

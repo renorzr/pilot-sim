@@ -7,7 +7,7 @@ import {airportBaseId,airportOf,runwayOf} from '../airports/registry.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
 import {pavement} from '../airports/pavement.js';
 import {runwayStrips} from '../terrain/runway-surface.js';
-import {departureOf,departureTaxiDistance,FOLLOW_ME_EXEMPT_DISTANCE_M,groundRoute} from '../missions/ground.js';
+import {departureOf,departureProgress,departureTaxiDistance,FOLLOW_ME_EXEMPT_DISTANCE_M,groundRoute} from '../missions/ground.js';
 import {offset,pushPose,pushProfile,taxiPose,towVehicle} from './routes.js';
 
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -188,8 +188,7 @@ export function guideTrack(s,points=groundRoute(s)){
  return track;
 }
 
-function progress(s,{line}){
- // Mission advances the target up to 14 m before the vertex.
+function arrivalProgress(s,{line}){
  const i=Math.min(s.ground.routeIndex,line.length-1);
  let best=project(s,line[i-1],line[i]);
  for(let j=i-1;j>0&&line[i-1].d-line[j].d<20;j--){
@@ -275,7 +274,7 @@ export function stepGuide(s,dt,occupied,stagingClear=()=>true){
  if(g.arrival&&!car&&(!waiting||g.turnStarted||t.withdrawn||s.time-g.since>dt+1e-6))return;
  const route=guideTrack(s),track=car?.points&&car.points!==g.points?guideTrack(s,car.points):route;
  const staging=!g.arrival&&!g.standReleased;
- const progressOnRoute=staging?{d:0,error:0}:progress(s,route);
+ const progressOnRoute=staging?{d:0,error:0}:g.arrival?arrivalProgress(s,route):departureProgress(s);
  const d=progressOnRoute.d+(track.length-route.length),error=progressOnRoute.error;
  const eye=-aircraftDefinition(s).geometry.cockpitEye.z;
  const speed=Math.hypot(s.velocity.x,s.velocity.z);

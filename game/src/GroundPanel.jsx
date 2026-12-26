@@ -38,7 +38,7 @@ export function GroundPanel({state:s,onAction,onRetry}){
  const bounds={x:minX,z:minZ,w:Math.max(140,Math.max(...xs)-minX+50),h:Math.max(160,Math.max(...zs)-minZ+50)};
  const map=p=>({x:24+(p.x-bounds.x)/bounds.w*252,y:16+(p.z-bounds.z)/bounds.h*180});
  const path=ps=>ps.map(p=>{const v=map(p);return`${v.x},${v.y}`;}).join(' '),p=map(s),hold=map(DEPARTURE.hold),target=groundTarget(s),aim=map(target);
- const distance=entry?Math.hypot(s.x-DEPARTURE.lineup.x,s.z-DEPARTURE.lineup.z):remainingTaxiDistance(s);
+ const distance=remainingTaxiDistance(s);
  const gate=['gate','leaving','skip'].includes(g.stage);
  return <aside tabIndex={0} key={g.stage} className="procedure-panel task-panel ground-panel" aria-label="地面滑行导航">
   <div className="procedure-heading"><span>{DEPARTURE.routeReferences.join(' → ')}</span><b>{PHASES[g.stage]}</b></div>

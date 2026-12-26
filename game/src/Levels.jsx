@@ -18,7 +18,7 @@ import {eventNames} from './missions/airline-events.js';
 import {MenuButton} from './MenuComponents.jsx';
 import {bestFlights} from './missions/logbook.js';
 import {AirlineSelect} from './AirlineSelect.jsx';
-import {useLayoutEffect,useRef,useState} from 'react';
+import {useCallback,useLayoutEffect,useRef,useState} from 'react';
 import {ArrowRight,CheckCircle,Star} from '@phosphor-icons/react';
 import {TRAINING_MISSIONS,HISTORICAL_MISSIONS,flightLevel,getLevel,nextLevel} from './missions/catalog.js';
 import {recommendedLevel} from './missions/progress.js';
@@ -27,7 +27,7 @@ import {radioAltitude,KT} from './flight.js';
 import {siteUrl} from './urls.js';
 import {HistoryResult} from './history/HistoryResult.jsx';
 import {historicalMediaReady} from './history/media.js';
-import {catalogSelection,trainingCategories,historyCategories,trainingCovers} from './missions/menu-catalog.js';
+import {catalogSelection,trainingStages,trainingOrder,trainingSelection,historyCategories,trainingCovers} from './missions/menu-catalog.js';
 
 function HistoricalRecords({level,progress}){
  const modes=[];
@@ -75,63 +75,200 @@ export function LevelSelect({catalogViews,airlineDraft,stage,progress,historyPro
  return <Catalog {...{catalogViews,stage,progress,historyProgress,currentId,onChoose}}/>;
 }
 
+const trainingLevels=trainingOrder.map(id=>getLevel(id));
+function centerX(element){
+ const rect=element.getBoundingClientRect();
+ return rect.left+rect.width/2;
+}
+function centerTile(list,tile,smooth=true){
+ const left=list.scrollLeft+centerX(tile)-centerX(list);
+ const animate=smooth&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ list.scrollTo({left,behavior:animate?'smooth':'instant'});
+}
+
+function TrainingList({selected,onSelect,children}){
+ const grid=useRef(null),target=useRef(null);
+ const drag=useRef(null),timer=useRef(null),touching=useRef(false);
+ function choose(id,focus=false){
+  const list=grid.current,tile=list.children[trainingOrder.indexOf(id)];
+  clearTimeout(timer.current);
+  target.current=tile;
+  onSelect(id);
+  if(focus||list.contains(document.activeElement))tile.focus({preventScroll:true});
+  centerTile(list,tile);
+  if(Math.abs(centerX(tile)-centerX(list))<=1)target.current=null;
+ }
+ useLayoutEffect(()=>{
+  const list=grid.current;
+  const active=()=>list.querySelector('[aria-pressed=true]');
+  function restore(){
+   clearTimeout(timer.current);
+   target.current=null;
+   centerTile(list,active(),false);
+  }
+  restore();
+  const resize=new ResizeObserver(restore);
+  resize.observe(list);
+  function move(e){
+   if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||document.querySelector('dialog[open]'))return;
+   if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+   e.preventDefault();
+   const current=active();
+   const next=e.key==='ArrowLeft'?current.previousElementSibling:current.nextElementSibling;
+   choose((next??current).dataset.levelId,true);
+  }
+  window.addEventListener('keydown',move);
+  return ()=>{
+   clearTimeout(timer.current);
+   resize.disconnect();
+   window.removeEventListener('keydown',move);
+  };
+ },[onSelect]);
+
+ // Let native scrolling (including touch momentum) finish before changing
+ // the details. A new smooth jump can cancel a previous one mid-strip.
+ function settle(){
+  clearTimeout(timer.current);
+  const list=grid.current;
+  if(!list||drag.current?.moved||touching.current)return;
+  const middle=centerX(list);
+  let nearest,offset=Infinity;
+  for(const tile of list.children){
+   const distance=Math.abs(centerX(tile)-middle);
+   if(distance<offset){nearest=tile;offset=distance;}
+  }
+  if(offset>1||nearest.getAttribute('aria-pressed')!=='true')choose(nearest.dataset.levelId);
+ }
+ function afterScroll(){
+  clearTimeout(timer.current);
+  // Slow frames during a long jump must not select an intermediate tile.
+  if(target.current){
+   if(Math.abs(centerX(target.current)-centerX(grid.current))<=1)target.current=null;
+   return;
+  }
+  timer.current=setTimeout(settle,130);
+ }
+ function endTouch(){
+  touching.current=false;
+  afterScroll();
+ }
+ function interrupt(){
+  if(target.current){
+   const list=grid.current;
+   list.scrollTo({left:list.scrollLeft,behavior:'instant'});
+   target.current=null;
+   afterScroll();
+  }
+ }
+ function startDrag(e){
+  interrupt();
+  if(e.pointerType!=='mouse'||e.button!==0)return;
+  const list=e.currentTarget;
+  drag.current={x:e.clientX,left:list.scrollLeft};
+  e.target.setPointerCapture(e.pointerId);
+ }
+ function dragMove(e){
+  const start=drag.current;
+  if(!start||e.pointerType!=='mouse')return;
+  const delta=e.clientX-start.x;
+  if(!start.moved&&Math.abs(delta)<5)return;
+  if(!start.moved){
+   // Capture on the strip before release so a drag never clicks a card.
+   e.currentTarget.setPointerCapture(e.pointerId);
+   start.moved=true;
+  }
+  e.currentTarget.scrollLeft=start.left-delta;
+ }
+ function endDrag(){
+  if(!drag.current)return;
+  const {moved}=drag.current;
+  drag.current=null;
+  if(moved)settle();
+ }
+ return <>
+  <nav className="category-list" aria-label="训练阶段">
+   {trainingStages.map(([name,ids])=><MenuButton key={name} aria-pressed={ids.includes(selected)}
+    onClick={()=>choose(ids[0])}>{name}</MenuButton>)}
+  </nav>
+  <div className="level-grid training-strip" ref={grid} onScroll={afterScroll} onWheel={interrupt}
+   onTouchStart={()=>{touching.current=true;}} onTouchEnd={endTouch} onTouchCancel={endTouch}
+   onPointerDown={startDrag} onPointerMove={dragMove} onPointerUp={endDrag}
+   onPointerCancel={()=>{drag.current=null;afterScroll();}} onDragStart={e=>e.preventDefault()}>
+   {children(choose)}
+  </div>
+ </>;
+}
+
 function Catalog({catalogViews,stage,progress,historyProgress,currentId,onChoose}){
  const history=stage==='history';
  const recommended=recommendedLevel(progress);
- const levels=history?HISTORICAL_MISSIONS:TRAINING_MISSIONS;
+ const levels=history?HISTORICAL_MISSIONS:trainingLevels;
  const records=history?bestFlights({levels:{}},historyProgress):[];
  function bestFor(l){
   if(!history)return progress.levels[l.id];
   return records.filter(r=>r.id===l.id).sort((a,b)=>b.bestScore-a.bestScore)[0];
  }
- const categories=history?historyCategories:trainingCategories;
  const [saved]=useState(()=>catalogViews.current[stage]);
- const [{category,selected},setView]=useState(()=>catalogSelection(levels,categories,recommended,saved,currentId));
- const filtered=levels.filter(categories[category][1]);
+ const [{category,selected},setView]=useState(()=>history?
+  catalogSelection(levels,historyCategories,recommended,saved,currentId):
+  {selected:trainingSelection(recommended,saved,currentId)});
+ const selectTraining=useCallback(selected=>setView({selected}),[]);
+ const filtered=history?levels.filter(historyCategories[category][1]):levels;
  const level=filtered.find(l=>l.id===selected),record=bestFor(level),ready=readiness[level.kind]?.()??true;
  const grid=useRef(null),detail=useRef(null);
  // Save while the full menu is laid out. Removing the page title during
  // navigation can expand both panes and clamp scrollTop before unmount.
  function savePosition(){
+  if(!history){
+   catalogViews.current.training={selected,detail:detail.current.scrollTop};
+   return;
+  }
   const list=grid.current,top=list.getBoundingClientRect().top;
   const anchor=Array.from(list.children).find(tile=>tile.getBoundingClientRect().bottom>top);
   catalogViews.current[stage]={category,selected,anchor:anchor?.dataset.levelId,
    offset:anchor?anchor.getBoundingClientRect().top-top:0,detail:detail.current.scrollTop};
  }
  useLayoutEffect(()=>{
-  grid.current.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
+  grid.current?.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
  },[category]);
  useLayoutEffect(()=>{detail.current.scrollTop=0;},[selected]);
  useLayoutEffect(()=>{
   if(currentId||!saved||selected!==saved.selected||category!==saved.category)return;
-  const list=grid.current,anchor=Array.from(list.children).find(tile=>tile.dataset.levelId===saved.anchor);
-  if(anchor)list.scrollTop+=anchor.getBoundingClientRect().top-list.getBoundingClientRect().top-saved.offset;
+  if(history){
+   const list=grid.current,anchor=Array.from(list.children).find(tile=>tile.dataset.levelId===saved.anchor);
+   if(anchor)list.scrollTop+=anchor.getBoundingClientRect().top-list.getBoundingClientRect().top-saved.offset;
+  }
   detail.current.scrollTop=saved.detail;
  },[]);
  useLayoutEffect(savePosition,[category,selected]);
  function filter(category){
-  setView(catalogSelection(levels,categories,recommended,{category,selected}));
+  setView(catalogSelection(levels,historyCategories,recommended,{category,selected}));
+ }
+ function tiles(choose){
+  return filtered.map(l=>{
+   const best=bestFor(l);
+   return <MenuButton key={l.id} data-level-id={l.id} data-aircraft-model={l.aircraftModel}
+    className={`level-tile ${l.id===selected?'selected':''} ${best?'completed':''}`}
+    aria-pressed={l.id===selected} tabIndex={history||l.id===selected?0:-1} onClick={()=>choose(l.id)}>
+    {history?<time dateTime={l.eventDate}>{l.eventDate}</time>:<Scene level={l}/>}
+    {!best&&l.id===recommended.id&&<span className="tile-recommended">推荐</span>}
+    <span className="tile-label">{!history&&<b>{number(l)}</b>}<strong>{l.title}</strong>
+     {best&&<span className="tile-stars" aria-label={`${best.stars} 星`}>{Array.from({length:best.stars},(_,i)=><Star key={i} weight="fill"/>)}</span>}
+    </span>
+    {history&&<span className="event-focus">{l.focus}</span>}
+   </MenuButton>;
+  });
  }
  return <div className="level-select catalog">
   <div className="catalog-left">
-   <nav className="category-list" aria-label={history?'事件分类':'训练分类'}>
-    {categories.map(([name],i)=><MenuButton key={name} aria-pressed={category===i} onClick={()=>filter(i)}>{name}</MenuButton>)}
-   </nav>
-   <div className="level-grid" ref={grid} onScroll={savePosition}>
-    {filtered.map(l=>{
-     const best=bestFor(l);
-     return <MenuButton key={l.id} data-level-id={l.id} data-aircraft-model={l.aircraftModel}
-      className={`level-tile ${l.id===selected?'selected':''} ${best?'completed':''}`}
-      aria-pressed={l.id===selected} onClick={()=>setView({category,selected:l.id})}>
-      {history?<time dateTime={l.eventDate}>{l.eventDate}</time>:<Scene level={l}/>}
-      {!best&&l.id===recommended.id&&<span className="tile-recommended">推荐</span>}
-      <span className="tile-label">{!history&&<b>{number(l)}</b>}<strong>{l.title}</strong>
-       {best&&<span className="tile-stars" aria-label={`${best.stars} 星`}>{Array.from({length:best.stars},(_,i)=><Star key={i} weight="fill"/>)}</span>}
-      </span>
-      {history&&<span className="event-focus">{l.focus}</span>}
-     </MenuButton>;
-    })}
-   </div>
+   {history?<>
+    <nav className="category-list" aria-label="事件分类">
+     {historyCategories.map(([name],i)=><MenuButton key={name} aria-pressed={category===i} onClick={()=>filter(i)}>{name}</MenuButton>)}
+    </nav>
+    <div className="level-grid" ref={grid} onScroll={savePosition}>
+     {tiles(id=>setView({category,selected:id}))}
+    </div>
+   </>:<TrainingList selected={selected} onSelect={selectTraining}>{tiles}</TrainingList>}
   </div>
   <aside className="level-detail">
    <div className="detail-scroll" ref={detail} onScroll={savePosition} tabIndex={0}>

@@ -20,7 +20,7 @@ test('VQ-BOZ shares the A320 panel and pins independent assets and wheel station
  const values=new Map(),store={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};
  saveAirlineAppearance(store,d.defaultAppearance);
  const a=readAirlineAppearance(store,model);
- assert.equal(aircraftIdentity(a),'a321-211:1:1:wingtip-fence:ural-vq-boz-2019:1:a321-211-uv1');
+ assert.equal(aircraftIdentity(a),'a321-211:1:2:wingtip-fence:ural-vq-boz-2019:1:a321-211-uv1');
  for(const size of [2048,4096])assert.equal(aircraftResources(a,size).paint.width,size);
  const {main,nose}=d.geometry.contacts;
  close(main[0].z-nose[0].z,16.9,'wheelbase');

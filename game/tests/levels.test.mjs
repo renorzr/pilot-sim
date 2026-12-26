@@ -148,25 +148,46 @@ test('logbook records genuine starts, separates practice, filters obsolete entri
  assert.equal(rows[0].model,'a320');
 });
 
-test('menu categories always select a visible mission and explicit logbook targets take priority',async()=>{
- const {TRAINING_MISSIONS,HISTORICAL_MISSIONS}=await import('../src/missions/catalog.js');
- const {trainingCategories,historyCategories,catalogSelection,trainingCovers}=await import('../src/missions/menu-catalog.js');
- for(const [list,categories] of [[TRAINING_MISSIONS,trainingCategories],[HISTORICAL_MISSIONS,historyCategories]]){
-  assert.equal(list.filter(categories[0][1]).length,list.length);
-  for(const [category,[,matches]] of categories.entries()){
-   assert(list.some(matches));
-   for(const selected of ['removed',...list.map(l=>l.id)]){
-    const view=catalogSelection(list,categories,TRAINING_MISSIONS[0],{category,selected});
-    assert(list.some(l=>matches(l)&&l.id===view.selected));
-    if(list.some(l=>matches(l)&&l.id===selected))assert.equal(view.selected,selected);
-   }
-   for(const target of list){
-    const view=catalogSelection(list,categories,null,{category,selected:'removed'},target.id);
-    assert.equal(view.selected,target.id);
-    assert.equal(view.category,matches(target)?category:0);
-   }
+test('training stages are continuous, unique and keep the mission order within each stage',async()=>{
+ const {TRAINING_MISSIONS}=await import('../src/missions/catalog.js');
+ const {trainingStages,trainingOrder,trainingSelection}=await import('../src/missions/menu-catalog.js');
+ assert.deepEqual(trainingStages.map(([name,ids])=>[name,ids[0]]),[
+  ['基础操纵','takeoff'],['进阶操作','ils-approach'],['应急处置','athr-failure']
+ ]);
+ assert.deepEqual(trainingStages.map(([,ids])=>ids.length),[2,7,7]);
+ const ids=TRAINING_MISSIONS.map(l=>l.id);
+ assert.deepEqual(trainingOrder.toSorted(),ids.toSorted());
+ for(const [,group] of trainingStages)assert.deepEqual(group,ids.filter(id=>group.includes(id)));
+ assert.deepEqual(trainingStages[1][1],['ils-approach','goaround','circuit','crosswind','low-visibility','a380-takeoff','a380-landing']);
+ for(const l of TRAINING_MISSIONS){
+  assert.equal(trainingSelection(l,{selected:'removed'}),l.id);
+  assert.equal(trainingSelection(TRAINING_MISSIONS[0],{selected:l.id}),l.id);
+  assert.equal(trainingSelection(null,{selected:'dual-glide'},l.id),l.id);
+ }
+});
+
+test('history filters keep the selection visible and explicit logbook targets take priority',async()=>{
+ const {HISTORICAL_MISSIONS:list,TRAINING_MISSIONS}=await import('../src/missions/catalog.js');
+ const {historyCategories:categories,catalogSelection}=await import('../src/missions/menu-catalog.js');
+ assert.equal(list.filter(categories[0][1]).length,list.length);
+ for(const [category,[,matches]] of categories.entries()){
+  assert(list.some(matches));
+  for(const selected of ['removed',...list.map(l=>l.id)]){
+   const view=catalogSelection(list,categories,TRAINING_MISSIONS[0],{category,selected});
+   assert(list.some(l=>matches(l)&&l.id===view.selected));
+   if(list.some(l=>matches(l)&&l.id===selected))assert.equal(view.selected,selected);
+  }
+  for(const target of list){
+   const view=catalogSelection(list,categories,null,{category,selected:'removed'},target.id);
+   assert.equal(view.selected,target.id);
+   assert.equal(view.category,matches(target)?category:0);
   }
  }
+});
+
+test('training covers and historical dates are available for the menu',async()=>{
+ const {TRAINING_MISSIONS,HISTORICAL_MISSIONS}=await import('../src/missions/catalog.js');
+ const {trainingCovers}=await import('../src/missions/menu-catalog.js');
  for(const l of TRAINING_MISSIONS){
   assert(trainingCovers[l.id],l.id);
   assert((await stat(new URL('../../public/assets/brand/'+trainingCovers[l.id]+'.webp',import.meta.url))).size>0);

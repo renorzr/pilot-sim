@@ -6,7 +6,7 @@ import {refreshAirData} from '../src/sim/aerodynamics.js';
 import {initializeRunwayContact} from '../src/sim/runway-contact.js';
 import {wrap,RAD} from '../src/sim/constants.js';
 import {groundPilot} from './ground-pilot.mjs';
-import {groundTarget,departureOf} from '../src/missions/ground.js';
+import {groundTarget,departureOf,remainingTaxiDistance} from '../src/missions/ground.js';
 import {arrivalGeometry} from '../src/missions/arrival-geometry.js';
 import {ARRIVAL_TAXI,initializeTaxiIn,selectArrivalExit,afterTaxiInPhysics} from '../src/missions/taxi-in.js';
 import {AIRPORTS,airportOf,airportRunwayId,runwayOptions,runwayOf} from '../src/airports/registry.js';
@@ -176,4 +176,18 @@ test('LAX widebody clears C on departure and the 86B transfer on arrival',async(
   }
  }
  assert(outbound);
+});
+
+test('arrival remaining distance keeps its sign beyond the stand',()=>{
+ const s=rollout(940);
+ assert(initializeTaxiIn(s,0));
+ const g=s.ground;
+ g.routeIndex=g.points.length-1;
+ g.runwayVacated=true;
+ g.stage='taxi-in';
+ for(const depth of [4,-4]){
+  s.x=g.stop.x-Math.sin(g.stop.yaw)*depth;
+  s.z=g.stop.z+Math.cos(g.stop.yaw)*depth;
+  assert(Math.abs(remainingTaxiDistance(s)-depth)<1e-6);
+ }
 });

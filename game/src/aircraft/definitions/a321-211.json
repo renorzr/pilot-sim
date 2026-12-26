@@ -9,7 +9,7 @@
     "model": "a321-211",
     "variant": "wingtip-fence",
     "livery": "ural-vq-boz-2019",
-    "assetVersion": 1,
+    "assetVersion": 2,
     "liveryVersion": 1,
     "uvLayout": "a321-211-uv1",
     "definitionVersion": 1
@@ -1526,6 +1526,12 @@
         "root": "Skyline321211",
         "uvLayout": "a321-211-uv1",
         "paintMaterial": "Livery paint a321-211-uv1"
+      },
+      "2": {
+        "path": "assets/aircraft/skyline-321-211-uv1-v2.glb",
+        "root": "Skyline321211",
+        "uvLayout": "a321-211-uv1",
+        "paintMaterial": "Livery paint a321-211-uv1"
       }
     },
     "defaultVariant": "wingtip-fence",
@@ -1987,6 +1993,11 @@
       13
     ],
     "uvContract": "ops/assets/aircraft/a321-211-uv1.json",
+    "cockpitPanes": [
+      [[0.048, 1.917], [0.048, 2.404], [0.827, 2.448], [0.961, 1.94]],
+      [[2.63, 1.839], [2.8, 2.448]],
+      [[2.77, 1.829], [2.94, 2.448], [3.47, 2.438], [3.51, 1.797]]
+    ],
     "fuselageStations": [
       [
         -19.47,

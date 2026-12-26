@@ -7,7 +7,7 @@ import {GLTFLoader}from '../game/node_modules/three/examples/jsm/loaders/GLTFLoa
 import {createAircraftVisual}from '../game/src/aircraft/visual.js';
 import {resolveAircraft} from '../game/src/aircraft/catalog.js';
 import {aircraftDefinition} from '../game/src/aircraft/registry.js';
-const file=process.argv[2]?pathToFileURL(process.argv[2]):new URL('../public/assets/aircraft/skyline-320-uv1.glb',import.meta.url),data=await fs.readFile(file),gltf=await new Promise((r,j)=>new GLTFLoader().parse(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'',r,j));
+const file=process.argv[2]?pathToFileURL(process.argv[2]):new URL('../public/'+aircraftDefinition('a320').visual.assetVersions[resolveAircraft().assetVersion].path,import.meta.url),data=await fs.readFile(file),gltf=await new Promise((r,j)=>new GLTFLoader().parse(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'',r,j));
 if(gltf.scene.getObjectByName('SkylineA330342')||gltf.scene.getObjectByName('SkylineA330')){
  const d=aircraftDefinition(gltf.scene.getObjectByName('SkylineA330342')?'a330-342':'a330-203'),v=createAircraftVisual({THREE,scene:gltf.scene,appearance:{model:d.id}});
  try{

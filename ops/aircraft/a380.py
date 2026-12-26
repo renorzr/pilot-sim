@@ -27,7 +27,7 @@ rings=[]
 for a,b in zip(ST,ST[1:]):
  for j in range(max(3,math.ceil((b[0]-a[0])/.5))):
   z=a[0]+(b[0]-a[0])*j/max(3,math.ceil((b[0]-a[0])/.5));rings.append((z,*profile(z)))
-rings.append(ST[-1]);loft('Double deck pressure shell',rings,'paint',segments=64)
+rings.append(ST[-1]);pressure_shell=loft('Double deck pressure shell',rings,'paint',segments=64)
 def skin(z,y,side,offset=.02):
  rx,ry,cy=profile(z);return(side*(rx*math.sqrt(max(0,1-((y-cy)/ry)**2))+offset),y,z)
 def rounded_rect(z,y,w,h,r=.09):
@@ -45,17 +45,59 @@ for side in [-1,1]:
    p=rounded_rect(z,y-.43,.92,1.85,.14)
    for j in range(len(p)):tube('Entry door seam',skin(*p[j],side,.03),skin(*p[(j+1)%len(p)],side,.03),.012,'wing',segments=4)
    tube('Entry door handle',skin(z-.14,y-.37,side,.05),skin(z+.14,y-.37,side,.05),.018,'metal',segments=6)
- # Distinct forward windshield patches beneath the prominent upper forehead.
- for pane in [[(-30.4,.55),(-29.4,.82),(-29.2,1.9),(-30.25,1.65)],[(-29.25,.83),(-27.9,.8),(-27.8,1.85),(-29.1,1.91)],[(-27.75,.8),(-26.9,.74),(-26.8,1.66),(-27.65,1.85)]]:
-  vs=[];fs=[];n=7
-  for i in range(n+1):
-   u=i/n
-   for j in range(n+1):
-    v=j/n;z=(pane[0][0]*(1-u)+pane[1][0]*u)*(1-v)+(pane[3][0]*(1-u)+pane[2][0]*u)*v;y=(pane[0][1]*(1-u)+pane[1][1]*u)*(1-v)+(pane[3][1]*(1-u)+pane[2][1]*u)*v;vs.append(skin(z,y,side,.035))
-  for i in range(n):
-   for j in range(n):a=i*(n+1)+j;fs.append((a,a+1,a+n+2,a+n+1))
-  mesh('Flight deck windshield',vs,fs,'glass',smooth=True)
  tube('Pitot probe',(side*2.2,-.1,-29.1),(side*2.35,-.15,-30.1),.027,'metal',segments=8)
+
+# Clip a thin offset copy of the actual pressure shell. In the upper nose
+# quadrant u increases from the centreline around to the cabin, even where
+# the old (z,y) side projection becomes singular. Coordinates in metres.
+def nose_u(p):return p.x+.7*(p.z+30)
+def clip(points,distance):
+ result=[]
+ for a,b in zip(points[-1:]+points[:-1],points):
+  da,db=distance(a),distance(b)
+  # Interpolate from the inside so adjacent triangles share the same vertex.
+  if da*db<0:result.append(a.lerp(b,da/(da-db)) if da>0 else b.lerp(a,db/(db-da)))
+  if db>=0:result.append(b)
+ return result
+
+def glazing(shell):
+ # Counterclockwise outlines in (u,y). Leave the painted shell visible
+ # between panes. The front inboard edge is clipped separately in X.
+ panes={
+  'Windshield':[(-1,.99),(1.23,.94),(1.31,.98),(1.45,1.71),(1.39,1.77),(-1,1.85)],
+  'SlidingWindow':[(1.48,.94),(2.94,.73),(3.02,.79),(3.07,1.64),(2.99,1.71),(1.61,1.76),(1.55,1.71),(1.42,1.01)],
+  'AftWindow':[(3.15,.77),(3.21,.71),(4.12,.69),(4.18,.75),(4.19,1.36),(3.97,1.59),(3.28,1.69),(3.21,1.64)]
+ }
+ shell.calc_loop_triangles()
+ triangles=[]
+ for tri in shell.loop_triangles:
+  if any(shell.vertices[i].co.y<27 or shell.vertices[i].co.x<-.0001 for i in tri.vertices):continue
+  points=[]
+  for index in tri.vertices:
+   v=shell.vertices[index]
+   x,back,up=v.co+v.normal*.008
+   points.append(Vector((x,up,-back)))
+  triangles.append(points)
+ for name,outline in panes.items():
+  vertices=[];indices={};faces=[]
+  def vertex(p):
+   key=tuple(p)
+   if key not in indices:
+    indices[key]=len(vertices);vertices.append(key)
+   return indices[key]
+  for points in triangles:
+   if name=='Windshield':
+    # Half of the 110 mm centre post, then bevel the two inner corners.
+    points=clip(points,lambda p:p.x-.055)
+    points=clip(points,lambda p:p.y-1.10+.42*p.x)
+    points=clip(points,lambda p:1.74+.60*p.x-p.y)
+   for (u,y),(u1,y1) in zip(outline[-1:]+outline[:-1],outline):
+    points=clip(points,lambda p:(u1-u)*(p.y-y)-(y1-y)*(nose_u(p)-u))
+    if len(points)<3:break
+   if len(points)>=3:faces.append(tuple(vertex(p) for p in points))
+  mesh(name+'_R',vertices,faces,'glass',smooth=True)
+  mesh(name+'_L',[(-x,y,z) for x,y,z in vertices],[f[::-1] for f in faces],'glass',smooth=True)
+
 # Rounded wing/body fairing, with no exposed slab below the pressure shell.
 loft('Wing body fairing',[(-12,2.5,1.5,-1.8),(-8,3.4,2,-1.8),(0,4.25,2.1,-1.7),(10,4.3,1.9,-1.55),(17,3.4,1.6,-1.3),(20,2.6,1.3,-1.0)],'paint',segments=48)
 def wing_at(x):return interpolate(WS,abs(x))
@@ -169,11 +211,15 @@ for o in g.parts:
    else:
     rx,ry,cy=profile(z);q=math.acos(max(-1,min(1,(y-cy)/ry)));u=unit(z,*UV['domains']['fuselageZ']);uv=atlas('fuselage-'+side,u if side=='left'else 1-u,q/math.pi)
    layer.data[idx].uv=uv
-AIR['uvLayout']='a380-uv1';AIR['assetRevision']=1;AIR['wheelCount']=22;AIR['decks']=2
+revision=D['defaultAppearance']['assetVersion']
+model=OUT/pathlib.Path(D['visual']['assetVersions'][str(revision)]['path']).name
+AIR['uvLayout']='a380-uv1';AIR['assetRevision']=revision;AIR['wheelCount']=22;AIR['decks']=2
 for o in g.parts:
  bpy.context.view_layer.objects.active=o;o.select_set(True);bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.mesh.normals_make_consistent(inside=False);bpy.ops.object.mode_set(mode='OBJECT');o.select_set(False)
-bpy.ops.object.select_all(action='SELECT');bpy.ops.export_scene.gltf(filepath=str(OUT/'skyline-380-uv1.glb'),export_format='GLB',export_yup=True,export_apply=True,export_animations=False,export_materials='EXPORT',export_extras=True,export_cameras=False,export_lights=False)
-report={'originalAsset':True,'dimensionsM':D['authoring']['dimensionsM'],'wheelCount':wheel_index,'decks':2,'engines':4,'reversers':[2,3],'triangles':sum(sum(len(p.vertices)-2 for p in o.data.polygons)for o in g.parts),'materials':len(M),'meshObjects':len(g.parts),'contacts':D['geometry']['contacts'],'logicalCoordinateFrame':'X right, Y up, nose -Z'};(OUT/'skyline-380-uv1-metadata.json').write_text(json.dumps(report,indent=2)+'\n');print('AIRCRAFT_REPORT',json.dumps({k:v for k,v in report.items()if k!='contacts'}))
+# Inherit the final outward normals and tessellation before mirroring.
+glazing(pressure_shell.data)
+bpy.ops.object.select_all(action='SELECT');bpy.ops.export_scene.gltf(filepath=str(model),export_format='GLB',export_yup=True,export_apply=True,export_animations=False,export_materials='EXPORT',export_extras=True,export_cameras=False,export_lights=False)
+report={'originalAsset':True,'dimensionsM':D['authoring']['dimensionsM'],'wheelCount':wheel_index,'decks':2,'engines':4,'reversers':[2,3],'triangles':sum(sum(len(p.vertices)-2 for p in o.data.polygons)for o in g.parts),'materials':len(M),'meshObjects':len(g.parts),'contacts':D['geometry']['contacts'],'logicalCoordinateFrame':'X right, Y up, nose -Z'};model.with_name(model.stem+'-metadata.json').write_text(json.dumps(report,indent=2)+'\n');print('AIRCRAFT_REPORT',json.dumps({k:v for k,v in report.items()if k!='contacts'}))
 if not options.skip_preview:
  image=bpy.data.images.load(str(ROOT/'public/assets/aircraft/liveries/yunji-a380/v1/paint-2048.png'));node=M['paint'].node_tree.nodes.new('ShaderNodeTexImage');node.image=image;M['paint'].node_tree.links.new(node.outputs['Color'],M['paint'].node_tree.nodes.get('Principled BSDF').inputs['Base Color'])
  world=bpy.data.worlds.new('Studio');bpy.context.scene.world=world;world.use_nodes=True;world.node_tree.nodes['Background'].inputs[0].default_value=(.16,.23,.3,1);world.node_tree.nodes['Background'].inputs[1].default_value=.7

@@ -35,7 +35,7 @@ body:has(.cloud-menu){overflow:hidden}
 }
 .menu-header {display:flex;flex:none;align-items:center;justify-content:space-between;min-height:10.3dvh;padding:5px 0}
 .cloudline-mark {display:flex;align-items:center;gap:.58em;font-size:clamp(15px,1.55vw,32px);font-weight:750;letter-spacing:.09em}
-.cloudline-mark img{width:3.8em}
+.cloudline-mark img{width:2.25em;height:auto;flex:none}
 .menu-header nav{display:flex;align-items:center}
 .menu-header nav button{position:relative;inset:auto;font-size:clamp(15px,1.4vw,26px);font-weight:500;width:max(42px,4.9vw);height:max(40px,3.2vw)}
 .menu-header nav button+button::before{content:"";position:absolute;left:0;height:50%;border-left:1px solid #123c6b50}
@@ -108,7 +108,6 @@ html[lang=en] .home-links button{font-size:clamp(15px,1.34vw,30px)}
 }
 .cloud-menu.page-history::before{background:linear-gradient(transparent,#0c141e),var(--apron) center 18%/cover;opacity:.1;filter:grayscale(1)}
 .page-history *{scrollbar-color:#8194a466 transparent}
-.page-history .cloudline-mark img{filter:brightness(0) invert(1)}
 .page-history .menu-header nav button+button::before{border-color:var(--rule)}
 .page-history .menu-button:enabled:hover,.page-history .language-switch:hover{background:#ffffff12}
 .page-history .category-list{justify-content:start;gap:2vw;margin-bottom:1.6dvh}
@@ -244,6 +243,27 @@ html[lang=en] .home-links button{font-size:clamp(15px,1.34vw,30px)}
  .level-detail footer{padding-bottom:0}
 }
 
+/* Training stages share one scrollport. Equal end margins let both
+   terminal cards reach the same center as every interior card. */
+.page-training .category-list{flex-wrap:nowrap}
+.page-training .category-list button{flex:1;min-width:0}
+.training-strip{
+ --edge:14%;
+ display:flex;align-items:center;gap:clamp(12px,1.45vw,32px);
+ overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;
+ padding:8px 0;scroll-padding:0;user-select:none;cursor:grab;
+}
+.training-strip .level-tile{
+ flex:0 0 calc(100% - 2 * var(--edge));min-width:0;min-height:0;max-height:100%;
+ aspect-ratio:1.48;cursor:inherit;
+}
+.training-strip .level-tile:first-child{margin-left:var(--edge)}
+.training-strip .level-tile:last-child{margin-right:var(--edge)}
+.training-strip:active{cursor:grabbing}
+.training-strip .mission-scene{flex:1;min-height:0;height:0;pointer-events:none}
+.training-strip .tile-label{flex:none;flex-wrap:nowrap}
+.training-strip .tile-stars{flex:none}
+
 /* Light glass surfaces share controls with the route planner. */
 .menu-dialog,.stage .flight-card.briefing-card{
  padding:clamp(16px,2vw,32px);border:1px solid #fff;border-radius:16px;
@@ -280,6 +300,10 @@ dialog.menu-dialog.help-panel{width:min(760px,93vw);max-height:91dvh}
  color:var(--muted);font-size:.92em;line-height:1.5
 }
 .briefing-card .level-brief-objectives svg,.briefing-card .eyebrow{color:#004bb9}
+/* Keep the loading mark below the two-row cockpit toolbar on short screens. */
+@container (max-width:950px){
+ .briefing-card .eyebrow:has(.game-icon){padding-top:max(0px,60px - 7cqw)}
+}
 .briefing-card h1{font-size:1.6em}
 .briefing-card .briefing-config{flex-wrap:wrap}
 .briefing-card .briefing-config button{min-height:34px;background:white;padding:.4em .8em}

@@ -1,5 +1,6 @@
 import test from'node:test';import assert from'node:assert/strict';
 import{createFlight,advanceFlight,restoreCheckpoint,toggleGear,setWeather}from'../src/flight.js';
+import {aircraftResources} from '../src/aircraft/catalog.js';
 import{qf32Damage}from'../src/history/qf32/damage.js';
 import{triggerQf32,qf32SetEngine,qf32AlternateGear,qf32Question,chooseQf32,qf32Disembark}from'../src/history/qf32/runtime.js';
 import{qf32Performance,applyQf32Damage}from'../src/history/qf32/performance.js';
@@ -176,12 +177,13 @@ test('QF32 intro mirrors the original orbit and frames the A380 through onset an
 });
 
 test('QF32 shell cut exposes the core and survives checkpoint, approach and restart',async()=>{
- const data=await readFile(new URL('../../public/assets/aircraft/skyline-380-uv1.glb',import.meta.url));
+ const s=start(),{asset}=aircraftResources(s.aircraft);
+ const data=await readFile(new URL('../../public/'+asset.path,import.meta.url));
  async function build(appearance){
   const {scene}=await new GLTFLoader().parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'');
   return createAircraftVisual({THREE,scene,appearance});
  }
- const s=start(),model=await build(s.aircraft),get=n=>model.group.getObjectByName(n);
+ const model=await build(s.aircraft),get=n=>model.group.getObjectByName(n);
  const core=get('QF32-engine-core'),hole=get('QF32-wing-puncture');
  const ray=new THREE.Raycaster(new THREE.Vector3(-17,breach.y,breach.z),new THREE.Vector3(1,0,0));
  function check(state,on){

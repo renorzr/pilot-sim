@@ -488,10 +488,10 @@ acknowledgements are curated excerpts of the existing approved recordings;
 ranges. The flight's selected controller is retained. These are game
 performances, not historical accident or police recordings.
 
-The active manifest references 223 content-addressed files in
-`public/assets/radio/failure/`, including 148 pre-rendered mixes (about 20 MiB
-for the active pack). Earlier
-published versions remain available to open sessions. Each mix retains
+The failure manifest contains 196 mixes. Four instructor-only cues remain dry.
+The other 192 share field-recorded vehicle beds with the TACA 110 incident
+mixes and US1549 rescue sequence. Earlier published versions remain available
+to open sessions. Each mix retains
 normal speech speed while combining distinct voices, narrow-band distortion,
 carrier dropouts, synthetic noise and distant siren/boat ambience. The final
 confirmation has less masking as the background continuously fades. Field
@@ -501,11 +501,50 @@ ambience. Dispatch includes brief noisy dropouts while a slightly wider radio
 band preserves the distinction between the three principal speakers. Runtime
 streams a single mix and uses its measured cue timeline for captions.
 
-To regenerate, install `ops/requirements-tts.txt`, run
-`ops/generate-failure-audio.py`, then `ops/build-failure-mixes.py` and
-`node ops/check-failure-audio.mjs`. Upgrade the mix profile identity when
-changing DSP. Ordinary checkout tests/builds use the bundled media and do not
-call a synthesis service or require credentials.
+[Recording credits, licenses, versions and excerpt times](THIRD_PARTY_NOTICES.md#emergency-vehicle-field-recordings)
+cover both premixed and flight-number-specific audio. Police alternate high
+notes, the fire engine uses a lower horn with the 30 Hz cab rumble filtered
+out, and the ambulance has a natural passing pitch change. The excerpts
+contain no discernible speech or music. Kevin.B’s [Edinburgh ambulance video](https://commons.wikimedia.org/wiki/File:Ambulance_responding_sirens_in_Edinburgh_%282019%29.webm)
+(2020-04-01 upload) was auditioned and excluded. Its late peak overloads
+on decode and the existing speech rights do not establish permission to
+release the combined mix under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+The Sichuan subjective blackout is a separate in-flight effect, outside
+the incident and rescue sequences.
+
+`game/src/failure/sirens.json` pins three uninterrupted stereo MP3 stems.
+Each cue lists vehicle, entrance, closest approach, exit, initial and final
+pan, level, and distant and near filter cutoffs. The runway engine arrives
+first. On water, vehicles stay on the far bank under the boat and wash.
+A shared envelope leads transmissions by 160 ms, holds at 36% gain across
+overlaps and recovers over 420 ms. The dynamic route mixer applies it after
+resolving the flight number and moving the cues. Each result plays through
+one media clock. TACA's ten dialogue sources in `authoring/taca110/` were
+recovered from the 2bb3ba89 mixes by subtracting the original deterministic
+siren (1,105 samples of MP3 delay, measured gain 0.95063), trimming at the
+caption boundaries and fading 4 ms at each edge. The original cast, carrier
+texture and cue offsets are retained.
+
+To update the beds, install FFmpeg, ffprobe and `ops/requirements-tts.txt`,
+prepare the pinned assets and put the three source files above in a local
+input folder with their original filenames. The script verifies SHA-256
+before editing. Run from the repository root.
+
+```sh
+node ops/qa/run.mjs run -- python3 ops/rescue_sirens.py INPUT_FOLDER
+node ops/qa/run.mjs run -- python3 ops/build-failure-mixes.py --changed-sources-only
+node ops/qa/run.mjs run -- python3 ops/generate-rescue-audio.py
+node ops/qa/run.mjs run -- python3 ops/build-taca-failure.py
+node ops/lock-cloudline.mjs --sirens
+node ops/check-failure-audio.mjs
+node ops/check-rescue-audio.mjs
+python3 ops/check-siren-mixes.py
+```
+
+The profile keys include the stem hashes, timeline and duck settings. Bump
+the profile for changes to the mixing algorithm. Existing speech can be
+reused without TTS. Regenerate changed failure lines separately with
+`ops/generate-failure-audio.py`. Normal play reads only self-hosted media.
 
 ### Fixed historical crew and successful water rescue
 
@@ -524,7 +563,7 @@ successful-ditching field reports, dispatch and responding units. They reuse
 the emergency cast in `game/src/failure/cast.json`, the selected controller's
 existing rescue call and the fixed first officer's existing closing line.
 Eight 19-second mixes cover both languages, eligible controllers and controlled /
-damaged survival. The active source/mix set is about 1.5 MiB. Synthetic distant
+damaged survival. The active source/mix set is about 1.5 MiB. Distant recorded
 shore sirens, water wash and approaching boat engines fade under the dry closing
 line. Other transmissions have individual radio band-limiting, distortion,
 carrier noise and squelch; dispatch contains a short interference burst.

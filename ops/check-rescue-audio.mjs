@@ -1,13 +1,20 @@
 import assert from'node:assert/strict';
-import{readFile}from'node:fs/promises';
-import{createHash}from'node:crypto';
+import{stat}from'node:fs/promises';
+import{hashFile}from'./asset-store.mjs';
 import assets from'../game/src/history/rescue-assets.json'with{type:'json'};
 import script from'../game/src/history/rescue-script.json'with{type:'json'};
 import actors from'../game/src/failure/cast.json'with{type:'json'};
 import crew from'../game/src/history/crew-cast.json'with{type:'json'};
 import historical from'../game/src/history/voice-assets.json'with{type:'json'};
 let bytes=0;const checked=new Set();
-async function verify(item){assert(item.duration>0&&item.duration<20);const data=await readFile(new URL('../public/'+item.path,import.meta.url));assert.equal(data.length,item.bytes);assert.equal(createHash('sha256').update(data).digest('hex'),item.sha256);if(!checked.has(item.path)){checked.add(item.path);bytes+=data.length;}}
+async function verify(item){
+ assert(item.duration>0&&item.duration<20);
+ if(checked.has(item.path))return;
+ const path=new URL('../public/'+item.path,import.meta.url);
+ assert.equal((await stat(path)).size,item.bytes,item.path);
+ assert.equal(await hashFile(path),item.sha256,item.path);
+ checked.add(item.path);bytes+=item.bytes;
+}
 for(const lang of['zh','en']){
  for(const[id,line]of Object.entries(script)){const item=assets.speech[lang][id];await verify(item);assert.equal(item.text,line[lang]);assert.equal(item.role,line.role);assert.equal(item.voice,actors[lang][line.speaker].id);assert.equal(item.referenceId,actors[lang][line.speaker].voice);}
  const towers=historical.cast[lang].tower.filter(v=>!Object.values(crew[lang]).includes(v));assert.equal(Object.keys(assets.mixes[lang]).length,towers.length*2);

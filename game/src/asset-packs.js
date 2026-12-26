@@ -40,7 +40,7 @@ export default {
     },
     {
       "prefix": "assets/radio/failure/",
-      "path": "packs/radio/failure/b6f1e1f53c9550b849520e5f206131a9d70b02574670dbdd92658cc7580db41e/"
+      "path": "packs/radio/failure/064ec81b37876fdb181d5509334c69578d69264ac03a07d58f716d02df225624/"
     },
     {
       "prefix": "assets/radio/phrases/",
@@ -56,7 +56,7 @@ export default {
     },
     {
       "prefix": "assets/radio/rescue/",
-      "path": "packs/radio/rescue/009e5374d25d6dbe1061fd4079f524f06722181edb22e9968b662aad6abd9e40/"
+      "path": "packs/radio/rescue/9a8a0dc101280ea3fda41ff23bd3891cc996936582d3d6fbe6c2765858e09c14/"
     },
     {
       "prefix": "assets/radio/us1549/",

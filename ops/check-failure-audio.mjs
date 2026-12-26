@@ -4,6 +4,19 @@ import{hashFile}from'./asset-store.mjs';
 import script from'../game/src/failure/script.json'with{type:'json'};
 import assets from'../game/src/failure/voice-assets.json'with{type:'json'};
 import cast from'../game/src/failure/cast.json'with{type:'json'};
+import sirens from '../game/src/failure/sirens.json' with {type:'json'};
+for(const kind of ['land','runway','water']){
+ const stem=sirens.stems[kind];
+ assert.equal(stem.path,`assets/radio/failure/sirens-${kind}-${stem.sha256.slice(0,16)}.mp3`);
+ const path=new URL('../public/'+stem.path,import.meta.url);
+ assert.equal((await stat(path)).size,stem.bytes);
+ assert.equal(await hashFile(path),stem.sha256);
+ assert.equal(new Set(stem.timeline.map(cue=>cue[0])).size,3);
+ for(const [,start,apex,end,left,right,level,far,near] of stem.timeline){
+  assert(start>=0&&start<apex&&apex<end&&end*24000<=stem.frames);
+  assert(Math.abs(left)<=1&&Math.abs(right)<=1&&left!==right&&level>0&&far<near);
+ }
+}
 const history=JSON.parse(await readFile(new URL('../game/src/history/voice-assets.json',import.meta.url)));
 const approved=new Set(['e','g','h','j','xiaoxiao','guy','aria','andrew',...Object.values(cast).flatMap(roles=>Object.values(roles).map(p=>p.id))]),checked=new Set(),sources=new Map();let bytes=0;
 async function verify(item){assert(item&&item.duration>0&&item.duration<20&&item.sha256?.length===64);assert(item.path.startsWith('assets/radio/failure/'));if(checked.has(item.path))return;const path=new URL('../public/'+item.path,import.meta.url);assert.equal((await stat(path)).size,item.bytes,item.path);assert.equal(await hashFile(path),item.sha256,item.path);assert(approved.has(item.voice)||Array.isArray(item.voices));checked.add(item.path);bytes+=item.bytes;}

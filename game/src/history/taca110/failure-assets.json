@@ -1,9 +1,9 @@
 {
   "zh": {
     "land": {
-      "path": "assets/history/taca110/land-zh-f5c8ea284d832f30.mp3",
-      "sha256": "f5c8ea284d832f30f96b144427bcf18cbd8f3e61901123acabf8ab8394888339",
-      "bytes": 120813,
+      "path": "assets/history/taca110/land-zh-9e54f914459e2033.mp3",
+      "sha256": "9e54f914459e2033f8b2efd6217a0d15cc1b29b17e5c77dc97dc6df1e5ee7ae6",
+      "bytes": 151724,
       "kind": "land",
       "events": [
         {
@@ -34,13 +34,13 @@
           "voice": "yunjian"
         }
       ],
-      "duration": 15.096,
-      "revealAt": 15.096
+      "duration": 15.076,
+      "revealAt": 15.076
     },
     "water": {
-      "path": "assets/history/taca110/water-zh-e93d7e3a4de5342b.mp3",
-      "sha256": "e93d7e3a4de5342b5e0aacdf780d7f52799f8b2721b43a735897190f5a786edb",
-      "bytes": 113133,
+      "path": "assets/history/taca110/water-zh-4080cf88cf70ae23.mp3",
+      "sha256": "4080cf88cf70ae23bbc2177f0c08ea7161807809e4dda2c8b6b21d12ca4ddddf",
+      "bytes": 142124,
       "kind": "water",
       "events": [
         {
@@ -71,15 +71,15 @@
           "voice": "yunjian"
         }
       ],
-      "duration": 14.136,
-      "revealAt": 14.136
+      "duration": 14.116,
+      "revealAt": 14.116
     }
   },
   "en": {
     "land": {
-      "path": "assets/history/taca110/land-en-99239b5df05a68ed.mp3",
-      "sha256": "99239b5df05a68ed1877d9ac811546db453c8d85896e0dcea0369b8a70300e71",
-      "bytes": 126765,
+      "path": "assets/history/taca110/land-en-02b06a7480f7d5e7.mp3",
+      "sha256": "02b06a7480f7d5e78d9bc8dbee4b54b9fd71b48ce8e6e0684d2030c6107b2da6",
+      "bytes": 159164,
       "kind": "land",
       "events": [
         {
@@ -110,13 +110,13 @@
           "voice": "andrew"
         }
       ],
-      "duration": 15.84,
-      "revealAt": 15.84
+      "duration": 15.827,
+      "revealAt": 15.827
     },
     "water": {
-      "path": "assets/history/taca110/water-en-25648ccfba29fe0d.mp3",
-      "sha256": "25648ccfba29fe0d0172e09c2cb1b0b36e032fd8e178ac5398bfd5b1e22877db",
-      "bytes": 121389,
+      "path": "assets/history/taca110/water-en-5fc709c7af15bc93.mp3",
+      "sha256": "5fc709c7af15bc93bae5e3677514e6c7bc073be38bc48f14b410a7afe08a8099",
+      "bytes": 152444,
       "kind": "water",
       "events": [
         {
@@ -147,8 +147,8 @@
           "voice": "andrew"
         }
       ],
-      "duration": 15.168,
-      "revealAt": 15.168
+      "duration": 15.159,
+      "revealAt": 15.159
     }
   }
 }

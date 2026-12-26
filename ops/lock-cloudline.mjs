@@ -5,7 +5,13 @@ import {readFile,mkdir,copyFile,stat} from 'node:fs/promises';
 import {join,extname} from 'node:path';
 const read=async file=>JSON.parse(await readFile(file));
 const lock=await readLock(),files=[];
-if(process.argv[2]==='--history'){
+if(process.argv[2]==='--sirens'){
+ const {stems}=await read('game/src/failure/sirens.json');
+ const {mixes}=await read('game/src/history/rescue-assets.json');
+ for(const table of [stems,mixes.en,mixes.zh]){
+  for(const item of Object.values(table))files.push(item.path);
+ }
+}else if(process.argv[2]==='--history'){
  const collect=value=>{
   if(!value||typeof value!=='object')return;
   if(value.path?.startsWith('assets/radio/'))files.push(value.path);

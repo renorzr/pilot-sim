@@ -1,0 +1,62 @@
+{
+  "zh-call": {
+    "at": 1.396,
+    "voice": "xiaoxiao",
+    "spokenText": "塔卡幺幺洞，新奥尔良进近，收到请回答！",
+    "sha256": "1944a17113b088dcae5174f377a8b53454678156f123e0827ecdf13c2ea5ae76"
+  },
+  "zh-land-dispatch": {
+    "at": 5.116,
+    "voice": "yunxi",
+    "spokenText": "消防、急救，飞机在运河边的草堤出事了，立即出动！",
+    "sha256": "9b14f59f0e826be2b5444927b9301bfac41dd0bfa969508c18263c1fdb24634f"
+  },
+  "zh-land-reply": {
+    "at": 10.261,
+    "voice": "yunjian",
+    "spokenText": "消防一号收到。正沿堤边公路赶往现场。",
+    "sha256": "9259cc55efc1a8ae3799ccd572eef20ebfe8fe6b6a7f733f1f2bed41fdebc09c"
+  },
+  "zh-water-dispatch": {
+    "at": 5.116,
+    "voice": "yunxi",
+    "spokenText": "水上救援，飞机落水，立即派艇搜索运河！",
+    "sha256": "b394c551cec28938f319fe83eb50c593a815ba2bfb9dd1bba64d1b99cdb6462c"
+  },
+  "zh-water-reply": {
+    "at": 9.457,
+    "voice": "yunjian",
+    "spokenText": "救援艇收到。我们沿河岸搜索落水人员。",
+    "sha256": "8cdb2dadf5c1eff85203e06f656a270b8f93624ec9ac693e0d6f80ac76d58ec4"
+  },
+  "en-call": {
+    "at": 1.396,
+    "voice": "aria",
+    "spokenText": "Taca one one zero, New Orleans approach. Do you read?",
+    "sha256": "e3d43218b49aacf75d2932457ce95c531844fbfecd21119ca92c7f6afea1c942"
+  },
+  "en-land-dispatch": {
+    "at": 5.893,
+    "voice": "guy",
+    "spokenText": "Fire and EMS, aircraft down at the canal levee. Respond immediately.",
+    "sha256": "da97ead6489d34ad321cb1413c17b7daab21a0306bbc3f3d974e6899e491d990"
+  },
+  "en-land-reply": {
+    "at": 11.345,
+    "voice": "andrew",
+    "spokenText": "Engine One, copy. Approaching the levee by the service road.",
+    "sha256": "dbf7f5bfa0321cd9a9891fd535f427fb7378e3e1b4146f1480d2908756bd9a4c"
+  },
+  "en-water-dispatch": {
+    "at": 5.893,
+    "voice": "guy",
+    "spokenText": "Marine rescue, aircraft in the canal. Launch search boats now.",
+    "sha256": "6044cc51bb848fb6a18165c5a473be9d78e20331beb793a021435faf48eb52d2"
+  },
+  "en-water-reply": {
+    "at": 10.75,
+    "voice": "andrew",
+    "spokenText": "Rescue boat copies. Searching along the bank for survivors.",
+    "sha256": "4b7014589476d2405f373741742196193eac2d9bf07c45e05da98d51eeb183a8"
+  }
+}

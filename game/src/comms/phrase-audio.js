@@ -1,3 +1,5 @@
+import {pcmWave as joinPhrasePCM} from '../audio/pcm-wave.js';
+export {joinPhrasePCM};
 import backup from './flight-backup.json' with {type:'json'};
 import {siteUrl} from '../urls.js';
 import {RADIO_PHRASES} from './phrases.js';
@@ -17,14 +19,6 @@ export function phrasePCM(bytes,expected){
  }
  if(!format||format.codec!==1||format.channels!==1||format.rate!==24000||format.bits!==16||!data||data.length!==expected.frames*2||bytes.byteLength!==expected.bytes)throw Error('Phrase format or identity mismatch');
  return data;
-}
-export function joinPhrasePCM(parts,gapMs,rate=24000){
- const gap=Math.round(gapMs/1000*rate)*2,length=parts.reduce((n,p)=>n+p.byteLength,0)+gap*Math.max(0,parts.length-1);
- if(!parts.length||!Number.isSafeInteger(length)||length>rate*2*120)throw Error('Invalid phrase recipe');
- const bytes=new ArrayBuffer(44+length),view=new DataView(bytes),str=(at,s)=>[...s].forEach((c,i)=>view.setUint8(at+i,c.charCodeAt(0)));
- str(0,'RIFF');view.setUint32(4,36+length,true);str(8,'WAVE');str(12,'fmt ');view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);view.setUint32(24,rate,true);view.setUint32(28,rate*2,true);view.setUint16(32,2,true);view.setUint16(34,16,true);str(36,'data');view.setUint32(40,length,true);
- const output=new Uint8Array(bytes);let offset=44;
- parts.forEach((part,index)=>{output.set(part,offset);offset+=part.byteLength+(index<parts.length-1?gap:0);});return bytes;
 }
 export class PhraseAudioCache{
  constructor({fetcher=(...args)=>globalThis.fetch(...args),makeURL=blob=>URL.createObjectURL(blob),revokeURL=url=>URL.revokeObjectURL(url),phrases=RADIO_PHRASES,maxPCMBytes=16*1024*1024,maxJoinedBytes=16*1024*1024,maxJoined=40}={}){

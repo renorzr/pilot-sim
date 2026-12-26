@@ -111,3 +111,17 @@ test('Moskva rescue replaces the field call across language changes and skip',as
   }
  }
 });
+
+import sirens from '../src/failure/sirens.json' with {type:'json'};
+test('shore vehicles are staggered, quieter and more distant than their passing road counterparts',()=>{
+ const {land,water,runway}=sirens.stems;
+ assert.equal(land.timeline[0][0],'police');
+ assert.equal(runway.timeline[0][0],'fire');
+ assert.equal(new Set(water.timeline.map(c=>c[2])).size,3);
+ for(const [vehicle,,,end,left,right,level,,cutoff] of water.timeline){
+  const road=land.timeline.find(c=>c[0]===vehicle);
+  assert(road&&level<road[6]&&cutoff<road[8]);
+  assert(Math.abs(right-left)<Math.abs(road[5]-road[4]));
+  assert(end*24000<=water.frames);
+ }
+});

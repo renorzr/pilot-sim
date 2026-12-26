@@ -1,5 +1,6 @@
+import sirens from './sirens.json' with {type:'json'};
 import bank from '../comms/flight-voices.json' with {type:'json'};
-import {joinPhrasePCM} from '../comms/phrase-audio.js';
+import {pcmWave} from '../audio/pcm-wave.js';
 import {siteUrl} from '../urls.js';
 
 // Generic accident mixes already contain two spoken identifiers and overlapping
@@ -18,27 +19,74 @@ export function flightMix(asset,flight,language){
  return {kind:asset.kind,events,dynamic:true,duration:last.at+last.duration+.65,revealAt:last.at+last.duration*.78};
 }
 
-export async function renderFlightMix(asset){
- const rate=24000,context=new OfflineAudioContext(1,Math.ceil(rate*asset.duration),rate);
+// Same envelope as ops/rescue_sirens.py. Apply after callsign substitution,
+// never multiply overlapping envelopes or cut off a vehicle at a short ending.
+export function sirenEnvelope(events, frames, rate){
+ const {attack,release,floor,fade}=sirens.duck;
+ const gain=new Float32Array(frames).fill(1);
+ const fadeAt=events.at(-1).at-.2;
+ for(const {at,duration} of events){
+  const end=at+duration;
+  const limit=Math.min(frames,Math.ceil((end+release)*rate));
+  for(let i=Math.max(0,Math.ceil((at-attack)*rate));i<limit;i++){
+   const t=i/rate,gap=Math.max(0,(at-t)/attack,(t-end)/release);
+   gain[i]=Math.min(gain[i],floor+(1-floor)*gap);
+  }
+ }
+ for(let i=Math.max(0,Math.floor((fadeAt-fade)*rate));i<frames;i++){
+  gain[i]=Math.min(gain[i],Math.max(0,(fadeAt-i/rate)/fade));
+ }
+ return gain;
+}
+
+async function decodeTracks(context,paths,signal){
+ const tracks=new Map(),queue=[...new Set(paths)];
+ async function worker(){
+  while(queue.length){
+   signal?.throwIfAborted();
+   const path=queue.shift(),response=await fetch(siteUrl(path),{signal});
+   if(!response.ok)throw Error('Missing flight prelude recording: '+path);
+   const data=await response.arrayBuffer();
+   signal?.throwIfAborted();
+   tracks.set(path,await context.decodeAudioData(data));
+  }
+ }
+ await Promise.all([worker(),worker()]);
+ return tracks;
+}
+
+export async function renderFlightMix(asset,signal){
+ const rate=24000,frames=Math.ceil(rate*asset.duration);
+ const context=new OfflineAudioContext(2,frames,rate);
+ const stem=sirens.stems[asset.kind];
+ const tracks=await decodeTracks(context,[stem.path,...asset.events.map(e=>e.sourcePath)],signal);
+ signal?.throwIfAborted();
  const compressor=context.createDynamicsCompressor();
  compressor.connect(context.destination);
- const tracks=new Map();
- for(const event of asset.events){
-  if(!tracks.has(event.sourcePath))tracks.set(event.sourcePath,fetch(siteUrl(event.sourcePath)).then(response=>{
-   if(!response.ok)throw Error('Missing flight prelude recording');
-   return response.arrayBuffer();
-  }).then(data=>context.decodeAudioData(data)));
- }
- await Promise.all(tracks.values());
  for(const event of asset.events){
   const source=context.createBufferSource(),filter=context.createBiquadFilter(),gain=context.createGain();
-  source.buffer=await tracks.get(event.sourcePath);
+  source.buffer=tracks.get(event.sourcePath);
   filter.type='bandpass';filter.frequency.value=1550;filter.Q.value=.65;
   gain.gain.value=event.role==='background'?.12:.9;
   source.connect(filter).connect(gain).connect(compressor);
   source.start(event.at);
  }
- const buffer=await context.startRendering();
- const pcm=Int16Array.from(buffer.getChannelData(0),v=>32767*Math.min(1,Math.max(-1,v)));
- return new Blob([joinPhrasePCM([new Uint8Array(pcm.buffer)],0)],{type:'audio/wav'});
+ const speech=await context.startRendering();
+ signal?.throwIfAborted();
+ // Add the stereo stem outside the speech compressor so it cannot pump
+ // the voices. Leave headroom with one linked gain for both channels.
+ const bed=tracks.get(stem.path),duck=sirenEnvelope(asset.events,frames,rate);
+ const samples=new Float32Array(2*frames);
+ let peak=0;
+ for(let channel=0;channel<2;channel++){
+  const voice=speech.getChannelData(channel),vehicles=bed.getChannelData(channel);
+  for(let i=0;i<frames;i++){
+   const value=voice[i]+(i<vehicles.length?vehicles[i]*duck[i]:0);
+   samples[2*i+channel]=value;
+   peak=Math.max(peak,Math.abs(value));
+  }
+ }
+ const scale=32767*Math.min(1,.88/peak);
+ const pcm=Int16Array.from(samples,v=>Math.round(v*scale));
+ return new Blob([pcmWave([new Uint8Array(pcm.buffer)],0,rate,2)],{type:'audio/wav'});
 }

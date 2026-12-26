@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "profile": "water-rescue-v1",
+  "profile": "water-rescue-v2-5645d0ec3ddd6132",
   "speech": {
     "zh": {
       "field-controlled": {
@@ -268,10 +268,10 @@
   "mixes": {
     "zh": {
       "e.controlled": {
-        "path": "assets/radio/rescue/zh-mix-e.controlled-ef4c4e37c47feecc.mp3",
+        "path": "assets/radio/rescue/zh-mix-e.controlled-4247808a5aaa78ba.mp3",
         "duration": 18.24,
-        "bytes": 146157,
-        "sha256": "ef4c4e37c47feeccb0791ef935d99c762d0a684d01b4cc598238fb6f1cf443fc",
+        "bytes": 146156,
+        "sha256": "4247808a5aaa78ba716a9dcf46a3a417812388edfa152718e9fd80e1f8d3e7b4",
         "outcome": "controlled",
         "events": [
           {
@@ -332,10 +332,10 @@
         ]
       },
       "e.damaged": {
-        "path": "assets/radio/rescue/zh-mix-e.damaged-232e94737793ddd1.mp3",
+        "path": "assets/radio/rescue/zh-mix-e.damaged-afae6023de7281a4.mp3",
         "duration": 18.552,
-        "bytes": 148653,
-        "sha256": "232e94737793ddd1ade9b221376de9331e7b2a75f1a90cb83dd7047482976fd1",
+        "bytes": 148652,
+        "sha256": "afae6023de7281a43f1f43d52340bd70d10ba8e85358616181bcf62723e01c94",
         "outcome": "damaged",
         "events": [
           {
@@ -396,10 +396,10 @@
         ]
       },
       "j.controlled": {
-        "path": "assets/radio/rescue/zh-mix-j.controlled-171eb4cb48195aba.mp3",
+        "path": "assets/radio/rescue/zh-mix-j.controlled-2c4837340de5332a.mp3",
         "duration": 18.24,
-        "bytes": 146157,
-        "sha256": "171eb4cb48195aba2322ea0e6514c38122d421ebdfd9910c2f61ff8eb62058e8",
+        "bytes": 146156,
+        "sha256": "2c4837340de5332ac1eae889bcf77d90d03f3b55f82e886a5b8c8e9ced40bc50",
         "outcome": "controlled",
         "events": [
           {
@@ -460,10 +460,10 @@
         ]
       },
       "j.damaged": {
-        "path": "assets/radio/rescue/zh-mix-j.damaged-47a9856b60996b78.mp3",
+        "path": "assets/radio/rescue/zh-mix-j.damaged-9a1c8b97b5f10967.mp3",
         "duration": 18.552,
-        "bytes": 148653,
-        "sha256": "47a9856b60996b78b78d16a045ebf3dd0d1cb21119fc9999b2d734415bf4eb7a",
+        "bytes": 148652,
+        "sha256": "9a1c8b97b5f10967e39e4dd488dee08f511bb769084e82f84a15bd104c4e22c6",
         "outcome": "damaged",
         "events": [
           {
@@ -524,10 +524,10 @@
         ]
       },
       "xiaoxiao.controlled": {
-        "path": "assets/radio/rescue/zh-mix-xiaoxiao.controlled-a2917800f99a8abf.mp3",
+        "path": "assets/radio/rescue/zh-mix-xiaoxiao.controlled-5823532ed97d8123.mp3",
         "duration": 18.24,
-        "bytes": 146157,
-        "sha256": "a2917800f99a8abfe6791f416e9b85be24b37db09274997cd11d6d3ff1c43517",
+        "bytes": 146156,
+        "sha256": "5823532ed97d81235cbf34be0021221ba63e132b1504606e36ea6a01ac18393d",
         "outcome": "controlled",
         "events": [
           {
@@ -588,10 +588,10 @@
         ]
       },
       "xiaoxiao.damaged": {
-        "path": "assets/radio/rescue/zh-mix-xiaoxiao.damaged-6127c54714e27537.mp3",
+        "path": "assets/radio/rescue/zh-mix-xiaoxiao.damaged-6e381e82f0cabd33.mp3",
         "duration": 18.552,
-        "bytes": 148653,
-        "sha256": "6127c54714e27537673d601567ee825dedfad55d728b8b99442bc03d8170dc40",
+        "bytes": 148652,
+        "sha256": "6e381e82f0cabd337ee62f3995229d9a207b39a3d7a101df7e8c9e93f2353068",
         "outcome": "damaged",
         "events": [
           {
@@ -654,10 +654,10 @@
     },
     "en": {
       "aria.controlled": {
-        "path": "assets/radio/rescue/en-mix-aria.controlled-0b6433846789728c.mp3",
+        "path": "assets/radio/rescue/en-mix-aria.controlled-e7ae9ea07c318ee7.mp3",
         "duration": 19.272,
-        "bytes": 154413,
-        "sha256": "0b6433846789728c33270240d1e5143ad893367a6bbb445a893bcf19e11487c3",
+        "bytes": 154412,
+        "sha256": "e7ae9ea07c318ee74c882e4f7d4013c5e9486614857d35c60c5a46c10eb5a83c",
         "outcome": "controlled",
         "events": [
           {
@@ -718,10 +718,10 @@
         ]
       },
       "aria.damaged": {
-        "path": "assets/radio/rescue/en-mix-aria.damaged-0e2738868796a1fb.mp3",
+        "path": "assets/radio/rescue/en-mix-aria.damaged-b1e31f695ce360ae.mp3",
         "duration": 19.272,
-        "bytes": 154413,
-        "sha256": "0e2738868796a1fb7d9514ed3e84cf97d71b4a7a978088be3c39aa304bc320d9",
+        "bytes": 154412,
+        "sha256": "b1e31f695ce360aed3c351ea28cfaa9b851cf0cbc4047f89b8ecfb9d2bf252e5",
         "outcome": "damaged",
         "events": [
           {
@@ -783,5 +783,5 @@
       }
     }
   },
-  "version": "c4f8e08177bb8dc75ac9"
+  "version": "e69b0cf0f770b8f736b4"
 }

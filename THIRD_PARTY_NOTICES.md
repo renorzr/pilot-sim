@@ -230,6 +230,24 @@ building templates, facade estimates and rendering code remain MIT.
 [Full source/processing notes](game/src/airports/data/DAXING-CITY.md).
 
 
+## Emergency vehicle field recordings
+
+The land, runway and distant-shore stereo beds and the rescue mixes containing
+them incorporate these recordings. The following credits and licenses apply
+to the source recordings separately from the game code.
+
+| Recording and file revision | Credit | License | Source intervals used (seconds, land / runway / shore) |
+| --- | --- | --- | --- |
+| [WWS Firetruckssirenfrominside.ogg](https://commons.wikimedia.org/wiki/File:WWS_Firetruckssirenfrominside.ogg), 2015-08-14 07:54 UTC | Work With Sounds / Werstas, recorded by Teemu Ahola | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 8–18.15 / 8–17.44 / 8–18.10 |
+| [WWS Policecarsiren.ogg](https://commons.wikimedia.org/wiki/File:WWS_Policecarsiren.ogg), 2015-08-14 10:57 UTC | Work With Sounds / Konrad Gutkowski. Recordists Konrad Gutkowski, Jonathan Nicolai and Anna Pietzuch | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 1–7.30 / 1–10.30 / 1–10.90 |
+| [German Ambulance #2](https://freesound.org/people/Breviceps/sounds/541595/), 2020-10-30, [HQ preview](https://cdn.freesound.org/previews/541/541595_9159316-hq.mp3) | Breviceps | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 0.90–12.90 for all scenes |
+
+Edits include excerpting, mono downmix, resampling to 24 kHz, rumble removal,
+distance filtering, level and stereo position automation, fades, overlapping
+vehicles, compression to MP3 and mixing under fictional radio dialogue with
+speech-triggered attenuation. See [the source hashes and edit list](ops/rescue_sirens.py)
+and [asset notes](ASSETS.md#failure-scene-radio-montage).
+
 ## Chinese radio cast recordings
 
 The E/G/H/J Chinese pilot/controller packs are generated speech outputs from the

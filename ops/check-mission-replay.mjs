@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {connect} from './cdp.mjs';
 const evidence = await evidenceDirectory('check-mission-replay', 'check-mission-replay');
 const url=process.argv[2]||'http://127.0.0.1:18094/',level=process.argv[3]||'takeoff',existing=process.argv[4]&&process.argv[4]!=='-'?process.argv[4]:null,failure=process.argv[5]==='failure',started=Date.now(),b=await connect(url,1100,680,existing),report={url,level,failureScenario:failure};
+const logbook=process.argv[5]==='logbook';
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),tap=async(code,key)=>{await b.key(code,key);await b.key(code,key,'keyUp');};
 const snapshot=()=>b.evaluate('window.__flightSim.snapshot()');
 const realAirport=level.endsWith('-landing')&&level!=='short-landing';
@@ -161,6 +162,37 @@ try{
  await b.waitFor('!!window.__flightSim.snapshot().result',realAirport?600000:240000);report.result=await snapshot();assert.equal(report.result.result.success,!failure,JSON.stringify(report.result.result));
  await b.waitFor('!!document.querySelector(".result-active .level-result")&&window.__flightSim.replay()?.elapsed>.8',60000);
  report.recording=await b.evaluate('window.__flightSim.recording()');report.replay=await b.evaluate('window.__flightSim.replay()');assert(report.recording.frames>(failure?100:400));assert(report.recording.events.some(e=>e.type===(failure?'failure':'takeoff')));assert(report.recording.sealed);assert(report.replay.count>=(failure?1:2));
+ if(logbook){
+  // Use a clean QA origin. This check observes only results earned by the UI pilot.
+  const read=()=>b.evaluate('JSON.parse(localStorage.getItem("pilot-sim.completed.v1"))');
+  const rows=await read(),s=report.result;
+  assert(s.result.levelCleared&&s.airborneSeconds>0&&s.airborneMeters>0);
+  assert.equal(rows.length,1);
+  assert.equal(rows[0].id,level);assert.equal(rows[0].score,s.result.score);
+  assert.equal(rows[0].seconds,s.airborneSeconds);assert.equal(rows[0].meters,s.airborneMeters);
+  await b.screenshot(evidence+'/logbook-result.png');
+  await b.click('.close-result');await b.waitFor('!document.querySelector(".level-result")');
+  await tap('Tab','Tab');await b.waitFor('!!document.querySelector(".level-result")');
+  await b.click('.replay-next');
+  await b.waitFor('window.__flightSim.replay().index!=='+report.replay.index+'&&!window.__flightSim.replay().loading');
+  assert.deepEqual(await read(),rows);
+  await tap('KeyK','k');await b.waitFor('window.__flightSim.snapshot().mission.practice&&!window.__flightSim.replay()');
+  assert.deepEqual(await read(),rows);
+  await b.send('Page.reload');await b.waitFor('!!document.querySelector(".home-menu")',60000);
+  await click('[data-stage-id=records]');await b.waitFor('!!document.querySelector(".log-completed button")');
+  assert.deepEqual(await read(),rows);
+  assert.equal(await b.evaluate('document.querySelectorAll(".log-completed button").length'),1);
+  assert.equal(await b.evaluate('document.querySelectorAll(".log-starts button").length'),1);
+  assert.equal(await b.evaluate('document.querySelectorAll(".log-scores button").length'),1);
+  const metrics=await b.evaluate('[...document.querySelectorAll(".log-summary strong")].map(e=>e.innerText)');
+  assert.equal(metrics[0],'1');assert(!metrics.includes('—'));
+  await b.screenshot(evidence+'/logbook-reload.png');
+  await click('.log-completed button');await b.waitFor('!!document.querySelector(".level-tile.selected")');
+  assert.equal(await b.evaluate('document.querySelector(".level-tile.selected").dataset.levelId'),level);
+  assert(!b.events.some(e=>e.method==='Runtime.exceptionThrown'));
+  report.passed=true;
+  console.log('Logbook verified',JSON.stringify({metrics,frames:report.recording.frames,ms:Date.now()-started}));
+ }else{
  report.director=await b.evaluate('window.__flightSim.replayDirector()');assert(report.director.plannedClips>0);assert(report.director.reports.some(r=>r.candidates.length>1));report.initialShot=await b.evaluate('window.__flightSim.viewStats().replayShot');
  report.sound=await b.evaluate('window.__flightSim.audioStats().soundscape');assert(report.sound?.audible);
  assert(!await b.evaluate('!!document.querySelector(".cockpit-rig,.external-instruments,.cockpit-footer,.touch-controls,.view-selector")'));
@@ -208,5 +240,6 @@ try{
  if(failure){await b.click('.replay-panel-toggle');await b.click('.level-result .primary-button');await b.waitFor('!window.__flightSim.snapshot().result&&!window.__flightSim.replay()',10000);assert.equal((await b.evaluate('window.__flightSim.recording()')).attempts,2);assert((await b.evaluate('window.__flightSim.recording()')).frames>=report.recording.frames);await tap('KeyP','p');}
  await b.restartMission();await b.waitFor('!window.__flightSim.snapshot().result&&!window.__flightSim.replay()',10000);assert.equal((await b.evaluate('window.__flightSim.recording()')).attempts,1);assert((await b.evaluate('window.__flightSim.recording()')).frames<50);
  report.errors=b.events.filter(e=>(e.method==='Runtime.exceptionThrown'||e.method==='Runtime.consoleAPICalled'&&e.params.type==='error'||e.method==='Log.entryAdded'&&e.params.entry.level==='error')&&(e.params.timestamp??e.params.entry?.timestamp??started)>=started);assert.deepEqual(report.errors,[]);report.passed=true;console.log('Actual mission replay UI passed',JSON.stringify({frames:report.recording.frames,bytes:report.recording.bytes,clips:report.replay.count}));
+ }
 }catch(error){report.failure=error.stack;await b.screenshot(`${evidence}/replay-browser-failure.png`).catch(()=>{});throw error;}
 finally{report.target=b.target.id;await writeEvidence(`${evidence}/replay-`+(failure?'failure-':'')+'browser.json',JSON.stringify(report,null,2));if(report.passed)await b.close();else console.log('Retained browser target',b.target.id);}

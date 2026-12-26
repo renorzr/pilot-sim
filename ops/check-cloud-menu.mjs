@@ -244,6 +244,26 @@ try{
  else if(mode==='catalog'||mode==='history-layout'){
   if(mode==='catalog')await catalog();
   await catalogLayout();
+ }else if(mode==='empty-log'||mode==='legacy-log'){
+  const legacy=mode==='legacy-log';
+  await language(false);
+  await click(legacy?'.recent-flight':'[data-stage-id=records]');
+  await wait('.flight-log');
+  assert.equal(await b.evaluate('document.querySelectorAll(".log-completed button").length'),0);
+  assert.equal(await b.evaluate('document.querySelectorAll(".log-starts button").length'),legacy?1:0);
+  assert.deepEqual(await b.evaluate('[...document.querySelectorAll(".log-summary strong")].map(e=>e.innerText)'),['0','—','—']);
+  assert.equal(await b.evaluate('!!document.querySelector(".log-contact")'),false);
+  if(legacy){
+   assert(await b.evaluate('document.querySelector(".log-starts").innerText.includes("阶段练习")'));
+   assert(await b.evaluate('document.querySelector(".log-coverage:nth-of-type(2)").innerText.includes("PKX → HGH")'));
+   assert(await b.evaluate('document.querySelector(".flight-log").innerText.includes("旧存档")'));
+  }else assert.equal(await b.evaluate('document.querySelectorAll(".log-coverage span,.log-scores button").length'),0);
+  await capture(mode+'-zh');
+  await language(true);await size(844,390);await capture(mode+'-en');
+  if(legacy){
+   await click('.log-starts button');
+   await wait('[data-level-id=takeoff].selected');
+  }
  }
  else if(mode==='actions')await interactions();
  else if(mode==='route')await planner();
@@ -261,7 +281,16 @@ try{
   }
  }
  else throw Error('Unknown menu check: '+mode);
+ // Records-only checks never enter a failure scene. Report optional incident
+ // audio preloads separately, retaining the strict checks for other modes.
  const errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||e.method==='Log.entryAdded'&&e.params.entry.level==='error');
+ if(mode==='empty-log'||mode==='legacy-log'){
+  const preload=e=>e.method==='Log.entryAdded'&&e.params.entry.source==='network'&&
+   /\/assets\/radio\/failure\/[^/]+\.mp3\?/.test(e.params.entry.url);
+  const missing=errors.filter(preload);
+  if(missing.length)console.warn('Incident audio preloads failed',missing.length,missing[0].params.entry.text);
+  assert.equal(errors.length,missing.length,JSON.stringify(errors.filter(e=>!preload(e)).slice(0,2)).slice(0,450));
+ }else
  assert.equal(errors.length,0,JSON.stringify(errors.slice(0,2)).slice(0,450));
 } catch(error){
  await b.screenshot(out+'/failure.png');

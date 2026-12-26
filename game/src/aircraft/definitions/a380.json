@@ -9,7 +9,7 @@
     "model": "a380",
     "variant": "wingtip-fence",
     "livery": "yunji-a380",
-    "assetVersion": 1,
+    "assetVersion": 2,
     "liveryVersion": 2,
     "uvLayout": "a380-uv1",
     "definitionVersion": 1
@@ -1671,6 +1671,12 @@
     "assetVersions": {
       "1": {
         "path": "assets/aircraft/skyline-380-uv1.glb?v=1",
+        "root": "Skyline380",
+        "uvLayout": "a380-uv1",
+        "paintMaterial": "Livery paint a380-uv1"
+      },
+      "2": {
+        "path": "assets/aircraft/skyline-380-uv1-v2.glb",
         "root": "Skyline380",
         "uvLayout": "a380-uv1",
         "paintMaterial": "Livery paint a380-uv1"

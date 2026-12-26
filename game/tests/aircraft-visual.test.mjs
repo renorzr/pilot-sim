@@ -193,3 +193,42 @@ test('737-300 has mirrored forward glazing, sealed frames and unobstructed side 
   }
  }finally{v.dispose();}
 });
+
+test('A380 forward glazing spans the nose and follows the shell on both sides',async()=>{
+ const d=aircraftDefinition('a380'),asset=d.visual.assetVersions[d.defaultAppearance.assetVersion];
+ const bytes=await readFile(new URL('../../public/'+asset.path,import.meta.url));
+ const {scene}=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
+ scene.updateMatrixWorld(true);
+ const shell=scene.getObjectByName('Double_deck_pressure_shell');
+ const panes=[];
+ for(const name of ['Windshield','SlidingWindow','AftWindow']){
+  const boxes=[];
+  for(const side of [-1,1]){
+   const pane=scene.getObjectByName(name+(side<0?'_L':'_R'));
+   assert.equal(pane.material.name,'Blue black glazing');
+   panes.push(pane);
+   const box=new THREE.Box3().setFromObject(pane,true);
+   if(side<0)[box.min.x,box.max.x]=[-box.max.x,-box.min.x];
+   boxes.push(box);
+   // From just outside each pane, the front face must precede the
+   // pressure shell by only a few millimetres, including at the sides.
+   const g=pane.geometry,p=g.attributes.position;
+   const at=i=>new THREE.Vector3().fromBufferAttribute(p,g.index.getX(i)).applyMatrix4(pane.matrixWorld);
+   for(let i=0;i<g.index.count;i+=3){
+    const triangle=new THREE.Triangle(at(i),at(i+1),at(i+2));
+    const center=triangle.getMidpoint(new THREE.Vector3()),normal=triangle.getNormal(new THREE.Vector3());
+    assert(normal.dot(new THREE.Vector3(side,1,-1))>0,pane.name+' winding');
+    const hit=new THREE.Raycaster(center,normal.negate(),0,.015).intersectObject(shell)[0];
+    assert(hit&&hit.distance>.002,pane.name+' shell clearance');
+   }
+  }
+  assert(boxes[0].equals(boxes[1]),name);
+ }
+ const front=(x,y)=>new THREE.Raycaster(new THREE.Vector3(x,y,-35),new THREE.Vector3(0,0,1)).intersectObjects([shell,...panes])[0]?.object;
+ for(const y of [1.15,1.4,1.65]){
+  assert(front(0,y)===shell,'continuous centre post');
+  for(const side of [-1,1])for(const x of [.075,.5,.85,1.1]){
+   assert.equal(front(side*x,y)?.name,side<0?'Windshield_L':'Windshield_R');
+  }
+ }
+});

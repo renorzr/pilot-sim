@@ -3,6 +3,7 @@
 import {evidenceDirectory, writeEvidence} from './qa/run.mjs';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
+import {aircraftResources} from '../game/src/aircraft/catalog.js';
 import {connect} from './cdp.mjs';
 import {captureRenderedFrame} from './lib/capture-rendered-frame.mjs';
 const url=process.argv[2]||'http://127.0.0.1:18111/',out=await evidenceDirectory('check-a380-ui', 'a380/browser', {output:process.env.PILOT_QA_OUTPUT});
@@ -27,15 +28,15 @@ async function menu(){
  await b.waitFor('!!document.querySelector(".level-select")');
 }
 async function choose(id){
- await menu();await click('[data-stage-id=training]');await click('[data-level-id="'+id+'"]');await click('.enter-level');dragging=false;
+ await menu();await click('[data-level-id="'+id+'"]');await click('.enter-level');dragging=false;
 }
 async function ready(){await b.waitFor('!!document.querySelector(".briefing-card .primary-button")&&!document.querySelector(".briefing-card .primary-button").disabled&&window.__flightSim.aircraftStats()?.appearance.model==="a380"&&window.__flightSim.aircraftStats()?.engines?.length===4',120000);}
 const clamp=(v,a,c)=>Math.max(a,Math.min(c,v));
 try{
  await b.send('Emulation.setDeviceMetricsOverride',{width:1000,height:600,deviceScaleFactor:.5,mobile:false});await b.send('Page.navigate',{url});
- await b.waitFor('!!window.__flightSim&&!!document.querySelector(".level-select")&&!!window.__flightSim.aircraftStats()',120000);
+ await b.waitFor('!!window.__flightSim&&!!document.querySelector(".home-menu")&&!!window.__flightSim.aircraftStats()',120000);
  await click('[data-stage-id=training]');await capture('menu');
- await b.send('Fetch.enable',{patterns:[{urlPattern:'*skyline-380-uv1.glb*',requestStage:'Request'}]});await choose('a380-engine-out');
+ await b.send('Fetch.enable',{patterns:[{urlPattern:'*'+aircraftResources({model:'a380'}).asset.path+'*',requestStage:'Request'}]});await choose('a380-engine-out');
  let request;const deadline=Date.now()+30000;
  while(!request&&Date.now()<deadline){request=b.events.find(e=>e.method==='Fetch.requestPaused'&&e.params.request.url.includes('skyline-380'));if(!request)await sleep(100);}
  assert(request,'A380 model request intercepted');await sleep(800);
@@ -81,7 +82,7 @@ try{
  }
  await release();await b.key('Space',' ','keyUp');assert(report.landing?.result?.levelCleared,JSON.stringify(report.landing?.result));assert(report.reverse);assert(report.landing.gates.every(g=>g.passed));assert(report.landing.touchdown.descent<6.5);
  await b.waitFor('window.__flightSim.replay()?.count>0&&!window.__flightSim.replay().loading',120000);await capture('landing-result');
- await menu();if(await b.evaluate('document.documentElement.lang!=="en"'))await click('.language-switch');await b.waitFor('document.documentElement.lang==="en"');await b.send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:.5,mobile:false});await click('[data-stage-id=training]');await capture('english-landscape');
+ await menu();if(await b.evaluate('document.documentElement.lang!=="en"'))await click('.language-switch');await b.waitFor('document.documentElement.lang==="en"');await b.send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:.5,mobile:false});await capture('english-landscape');
  await choose('takeoff');await b.waitFor('!!document.querySelector(".briefing-card .primary-button")&&!document.querySelector(".briefing-card .primary-button").disabled&&window.__flightSim.aircraftStats()?.appearance.model==="a320"',120000);report.switchBack=(await snap()).aircraft;assert.equal(report.switchBack.model,'a320');
  report.passed=true;
 }catch(error){report.error=error.stack;report.state=await snap().catch(()=>null);await release().catch(()=>{});await b.key('ArrowDown','ArrowDown','keyUp').catch(()=>{});await b.key('Space',' ','keyUp').catch(()=>{});await b.send('Fetch.disable').catch(()=>{});await raster(true).catch(()=>{});await b.screenshot(out+'/failure.png').catch(()=>{});process.exitCode=1;}

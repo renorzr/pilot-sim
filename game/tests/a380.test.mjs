@@ -25,6 +25,21 @@ test('A380 has its own dimensions, mass, UV contract, engine layout and slower r
  const resources=aircraftResources({model:'a380'});assert(resources.model.includes('skyline-380'));assert(resources.paint.url.includes('yunji-a380'));assert.throws(()=>resolveAircraft({model:'a380',uvLayout:'a320-uv1'}));assert.throws(()=>createFlight(null,{levelId:'history-us1549',aircraft:{model:'a380'}}));
 });
 
+test('new A380 flights share the revised mesh while recordings keep their model and paint',()=>{
+ for(const [levelId,livery,version] of [['a380-takeoff','yunji-a380',2],['history-qf32','qantas-vh-oqa-2010',1]]){
+  const s=createFlight(null,{levelId}),current=aircraftResources(s.aircraft);
+  assert.equal(current.appearance.assetVersion,2);
+  assert.equal(current.asset.path,'assets/aircraft/skyline-380-uv1-v2.glb');
+  assert.equal(current.appearance.livery,livery);
+  assert.equal(current.appearance.liveryVersion,version);
+  const recording=new FlightRecording();
+  recording.observe({...s,aircraft:{...s.aircraft,assetVersion:1}});
+  const old=aircraftResources(recording.sample(0,0).aircraft);
+  assert.equal(old.asset.path,'assets/aircraft/skyline-380-uv1.glb?v=1');
+  assert.equal(old.paint.url,current.paint.url);
+ }
+});
+
 test('only inboard A380 engines reverse, independently of failures, fan state and audio',()=>{
  const s=createFlight(null,{levelId:'a380-landing'});s.landed=true;s.airborne=false;s.throttle=0;s.reverse=true;s.autoThrust=false;
  s.engines.forEach(e=>e.spool=.5);stepEngines(s,0,.02);assert(s.engines[0].thrustN>=0);assert(s.engines[3].thrustN>=0);assert(s.engines[1].thrustN<0);assert(s.engines[2].thrustN<0);
@@ -35,8 +50,9 @@ test('only inboard A380 engines reverse, independently of failures, fan state an
 });
 
 test('authored double-deck GLB has 22 wheels, exact overall bounds, external UV paint and all declared joints',async()=>{
- const bytes=await readFile(new URL('../../public/assets/aircraft/skyline-380-uv1.glb',import.meta.url)),data=bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),gltf=JSON.parse(bytes.toString('utf8',20,20+bytes.readUInt32LE(12)));
- assert(!gltf.images?.length);const root=gltf.nodes.find(n=>n.name==='Skyline380');assert.equal(root.extras.decks,2);assert.equal(root.extras.wheelCount,22);assert.equal(gltf.nodes.filter(n=>/^Wheel_\d+$/.test(n.name)).length,22);
+ const {asset,appearance}=aircraftResources({model:'a380'});
+ const bytes=await readFile(new URL('../../public/'+asset.path,import.meta.url)),data=bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),gltf=JSON.parse(bytes.toString('utf8',20,20+bytes.readUInt32LE(12)));
+ assert(!gltf.images?.length);const root=gltf.nodes.find(n=>n.name==='Skyline380');assert.equal(root.extras.assetRevision,appearance.assetVersion);assert.equal(root.extras.decks,2);assert.equal(root.extras.wheelCount,22);assert.equal(gltf.nodes.filter(n=>/^Wheel_\d+$/.test(n.name)).length,22);
  const names=new Set(gltf.nodes.map(n=>n.name));for(const name of rigNodeNames(definition))assert(names.has(name)||names.has(name.replaceAll(' ','_')),name);
  const scene=(await new GLTFLoader().parseAsync(data,'')).scene,bounds=new THREE.Box3().setFromObject(scene),size=bounds.getSize(new THREE.Vector3());
  assert(Math.abs(size.x-79.8)<.001);assert(Math.abs(size.z-72.7)<.001);assert(Math.abs(size.y-24.1)<.001);

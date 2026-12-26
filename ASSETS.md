@@ -621,7 +621,7 @@ terminal model was introduced.
 
 ## Original A380 exterior
 
-`public/assets/aircraft/skyline-380-uv1.glb` and the YUNJI A380 paint atlases are
+`public/assets/aircraft/skyline-380-uv1-v2.glb`, its v1 predecessor and the YUNJI A380 paint atlases are
 original code-authored game assets. The Blender template, independent UV contract,
 paint generator, references, dimensions and limitations are documented in
 [A380 notes](docs/A380.md). No external aircraft mesh or airline paint is bundled.

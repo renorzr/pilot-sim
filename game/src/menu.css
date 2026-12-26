@@ -383,12 +383,12 @@ dialog.menu-dialog.help-panel{width:min(760px,93vw);max-height:91dvh}
 .route-info{border-top:1px solid var(--rule);color:var(--muted);font-size:.76em;padding-top:.65em;flex-wrap:wrap}
 .fleet-preview{text-align:center;padding:.3em 0 .6em;border-bottom:1px solid var(--rule);user-select:none}
 .fleet-stage{display:grid;align-items:center;grid-template-columns:40px minmax(0,1fr) 40px}
-.fleet-prev,.fleet-next{color:var(--blue);background:#ffffff8a;border:1px solid var(--rule);border-radius:50%;aspect-ratio:1}
+.fleet-prev,.fleet-next{color:var(--blue);aspect-ratio:1}
 .fleet-prev::before,.fleet-next::before{content:"";border-block:7px solid transparent;border-inline-end:11px solid}
 .fleet-prev::before{margin-right:3px}
 .fleet-next::before{transform:rotate(180deg);margin-left:3px}
 .menu-button.fleet-model{position:relative;height:clamp(105px,18vh,240px);touch-action:none;cursor:grab}
-.menu-button.fleet-model:enabled:hover{background:transparent}
+.fleet-stage .menu-button:enabled:hover{background:transparent}
 .fleet-model:active{cursor:grabbing}
 .fleet-model span,.fleet-model canvas{display:block;width:100%;height:100%}
 .fleet-model canvas{filter:drop-shadow(0 7px 4px #24456733)}

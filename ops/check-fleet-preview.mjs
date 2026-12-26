@@ -1,7 +1,7 @@
 // Run against a stable build in a clean CDP profile. Optional model IDs let
 // expensive software-rendered checks resume in batches using the same tab.
 import assert from 'node:assert/strict';
-import {evidenceDirectory} from './qa/run.mjs';
+import {evidenceDirectory,writeEvidence} from './qa/run.mjs';
 import {connect} from './cdp.mjs';
 import {selectFleet} from './fleet-selection.mjs';
 import {aircraftIdentity,aircraftLiveries,aircraftResources} from '../game/src/aircraft/catalog.js';
@@ -34,22 +34,67 @@ async function check(model,livery){
  assert(await b.evaluate('performance.getEntriesByName(new URL('+JSON.stringify(paint.url)+',location).href).some(r=>r.decodedBodySize>0)'));
  return identity;
 }
+const cloudline=model=>model==='a320'?'yunji':'yunji-'+model;
+const pose=()=>b.evaluate(`[Number(${canvas}.dataset.yaw),Number(${canvas}.dataset.elevation)]`);
+// The appearance attribute is committed immediately after the first render.
+// Observe it before the next animation frame, including for cached models.
+async function observeFrames(){
+ await b.evaluate(`(()=>{
+  window.firstFleetFrame=null;
+  new MutationObserver(records=>{
+   for(const {target:c} of records){
+    const {appearance,yaw,elevation}=c.dataset;
+    if(!appearance)continue;
+    window.firstFleetFrame={appearance,yaw:+yaw,elevation:+elevation,png:c.toDataURL()};
+   }
+  }).observe(document,{subtree:true,attributes:true,attributeFilter:['data-appearance']});
+ })()`);
+}
+async function initial(model,name){
+ const identity=await check(model,cloudline(model));
+ const first=await b.evaluate('window.firstFleetFrame');
+ assert.equal(first.appearance,identity);
+ assert.equal(first.yaw,2.45);
+ assert.equal(first.elevation,.17);
+ if(name)await writeEvidence(output+'/'+name+'-first.png',Buffer.from(first.png.split(',')[1],'base64'));
+ console.log('first',identity,first.yaw,first.elevation);
+}
+async function rotation(){
+ const samples=await b.evaluate(`new Promise(resolve=>{
+  const frames=[];
+  function sample(time){
+   frames.push([time,Number(${canvas}.dataset.yaw)]);
+   if(frames.length===8)resolve(frames);
+   else requestAnimationFrame(sample);
+  }
+  requestAnimationFrame(sample);
+ })`);
+ // Same 100ms cap as the renderer for frames stalled by software WebGL.
+ let elapsed=0;
+ for(let i=1;i<samples.length;i++)elapsed+=Math.min(100,samples[i][0]-samples[i-1][0]);
+ const rate=(samples.at(-1)[1]-samples[0][1])/elapsed;
+ console.log('yaw/ms',rate,{elapsed});
+ assert(Math.abs(rate-.00006)<.0000002);
+}
 async function interaction(model){
- const start=Date.now(),livery=model==='a320'?'yunji':'yunji-'+model;
+ const start=Date.now(),livery=cloudline(model);
  await selectFleet(b,{model});
- await check(model,livery);
+ await initial(model,model);
  const loaded=Date.now()-start;
  const before=await route();
  const {x,y,width}=await b.evaluate(`(()=>{const r=${canvas}.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2,width:r.width}})()`);
  await shot(model);
- const first=await yaw();await tick();assert(await yaw()>first);
+ await rotation();
  await mouse('mousePressed',x,y);
- await mouse('mouseMoved',x+45,y);
  await tick();
- const held=await yaw();
- assert(Math.abs(held-first-90*Math.PI/width)<.35);
- await tick();assert.equal(await yaw(),held);
- await mouse('mouseReleased',x+45,y);
+ const [first,pitch]=await pose();
+ await mouse('mouseMoved',x+45,y+16);
+ await tick();
+ const [held,raised]=await pose();
+ assert(Math.abs(held-first-90*Math.PI/width)<.00002);
+ assert(Math.abs(raised-pitch-16*.009)<.00002);
+ await tick();assert.deepEqual(await pose(),[held,raised]);
+ await mouse('mouseReleased',x+45,y+16);
  await tick();
  const resumed=await yaw();assert(resumed>held&&resumed-held<.15);
  // A drag back to its origin followed by another click is not a double tap.
@@ -60,17 +105,20 @@ async function interaction(model){
  await tick();assert.equal(await b.evaluate(view+'.dataset.livery'),livery);
  await new Promise(r=>setTimeout(r,470));
  const ids=aircraftLiveries(model).map(p=>p.id),index=ids.indexOf(livery);
- for(let i=1;i<=ids.length;i++){
-  for(const n of [1,2]){
-   await mouse('mousePressed',x,y,n);await mouse('mouseReleased',x,y,n);
-  }
+ for(let i=1;i<ids.length;i++){
+  const angle=await yaw();
+  await Promise.all([1,2].flatMap(n=>[mouse('mousePressed',x,y,n),mouse('mouseReleased',x,y,n)]));
   const next=ids[(index+i)%ids.length];
-  await check(model,next);
-  if(i===1){
-   await b.click('.fleet-next');await b.click('.fleet-prev');
-   await check(model,next);
-  }
+  const identity=await check(model,next);
+  const changed=await b.evaluate('window.firstFleetFrame');
+  assert.equal(changed.appearance,identity);
+  assert.equal(changed.elevation,raised);
+  assert(Math.abs(changed.yaw-angle)<.05);
  }
+ await b.click('.fleet-next');
+ await initial(models[(models.indexOf(model)+1)%models.length]);
+ await b.click('.fleet-prev');
+ await initial(model,model+'-return');
  assert.equal(await route(),before);
  console.log(model,{loaded,total:Date.now()-start,held,resumed,ids});
 }
@@ -156,6 +204,7 @@ async function briefing(model){
 }
 try{
  console.log('target',b.target.id);
+ await observeFrames();
  if(!process.env.PILOT_QA_TARGET_ID){
   await wait('[data-stage-id=airline]');await b.click('[data-stage-id=airline]');
  }
@@ -164,7 +213,17 @@ try{
  await wait('.fleet-preview');
  assert.equal(await b.evaluate('document.querySelectorAll(".fleet-preview select,.fleet-preview img,[data-airline-aircraft],[data-airline-livery]").length'),0);
  if(!['briefing','dispatch'].includes(batch[0])){
-  for(const model of batch.length?batch:models)await interaction(model);
+  assert(await b.evaluate(view+'.querySelector(":scope>small")===null'));
+  for(const selector of ['.fleet-prev','.fleet-next']){
+   const {x,y}=await b.evaluate(`(()=>{const r=document.querySelector('${selector}').getBoundingClientRect();return{x:r.x+3,y:r.y+3}})()`);
+   await b.send('Input.dispatchMouseEvent',{type:'mouseMoved',x,y});
+   assert(await b.evaluate(`(()=>{
+    const e=document.querySelector('${selector}'),css=getComputedStyle(e),arrow=getComputedStyle(e,'::before');
+    return e.matches(':hover')&&e.getAttribute('aria-label')&&e.offsetWidth>=40&&e.offsetHeight>=40&&
+      css.backgroundColor==='rgba(0, 0, 0, 0)'&&css.borderWidth==='0px'&&arrow.borderInlineEndWidth==='11px';
+   })()`));
+  }
+  for(const model of batch.length?batch.filter(id=>id!=='dispatch'):models)await interaction(model);
  }
  if(!batch.length||batch.includes('dispatch')){
   await selectFleet(b,{model:models[0]});

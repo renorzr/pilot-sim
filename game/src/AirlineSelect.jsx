@@ -1,5 +1,5 @@
 import {DispatchWarning} from './DispatchWarning.jsx';
-import {useEffect,useMemo,useRef,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {ArrowsDownUp,ArrowRight,AirplaneTakeoff,AirplaneLanding,CaretDown,MapPin,MagnifyingGlass,X} from '@phosphor-icons/react';
 import {MenuSelect,MenuButton} from './MenuComponents.jsx';
 import {RouteMap,focusRoute} from './RouteMap.jsx';
@@ -93,10 +93,12 @@ export function AirlineSelect({progress,selectedId,restoreModel,initialAircraftM
  const saved=draft?.current;
  const [planner,setPlanner]=useState(()=>restorePlanner(airports,getLevel(selectedId),restoreModel?{}:saved?.planner??readPlanner(storage())));
  const [runways,setRunways]=useState(()=>saved?.runways??readRunwayChoices(storage()));
- const [model,setModel]=useState(()=>restoreModel??saved?.model??readAirlineAircraft(storage(),initialAircraftModel));
- const [paints,setPaints]=useState(()=>saved?.paints??{});
+ const [appearance,setAppearance]=useState(()=>{
+  const model=restoreModel??saved?.appearance.model??readAirlineAircraft(storage(),initialAircraftModel);
+  return saved?.appearance.model===model?saved.appearance:readAirlineAppearance(storage(),model);
+ });
+ const {model}=appearance;
  const [slot,setSlot]=useState('origin'),[city,setCity]=useState(null);
- const appearance=useMemo(()=>paints[model]??readAirlineAppearance(storage(),model),[model,paints]);
  const liveries=aircraftLiveries(model),paintIndex=liveries.findIndex(p=>p.id===appearance.livery);
  const find=id=>airports.find(ap=>ap.id===id);
  const a=find(planner.origin),b=find(planner.destination),airport=find(planner.focused);
@@ -106,24 +108,25 @@ export function AirlineSelect({progress,selectedId,restoreModel,initialAircraftM
  const status=availability.get(b.id);
  const cities=groupAirports(airports);
  useEffect(()=>{
-  if(draft)draft.current={planner,runways,model,paints};
+  if(draft)draft.current={planner,runways,appearance};
   savePlanner(storage(),planner);saveAirlineAircraft(storage(),model);
- },[draft,planner,model,runways,paints]);
+ },[draft,planner,model,runways,appearance]);
+ useEffect(()=>{saveAirlineAppearance(storage(),appearance);},[appearance]);
  function change(update){setPlanner(p=>({...p,...update}));}
  function selectRunway(ap,id){
   const next={...runways,[ap.id]:id};
   setRunways(next);saveRunwayChoices(storage(),next);
  }
  function stepModel(direction){
-  setModel(current=>{
-   const index=AIRLINE_AIRCRAFT.findIndex(p=>p.model===current);
-   return AIRLINE_AIRCRAFT[(index+direction+AIRLINE_AIRCRAFT.length)%AIRLINE_AIRCRAFT.length].model;
+  setAppearance(current=>{
+   const index=AIRLINE_AIRCRAFT.findIndex(p=>p.model===current.model);
+   const next=AIRLINE_AIRCRAFT[(index+direction+AIRLINE_AIRCRAFT.length)%AIRLINE_AIRCRAFT.length];
+   return readAirlineAppearance(null,next.model);
   });
  }
  function nextPaint(){
   const livery=liveries[(paintIndex+1)%liveries.length].id;
-  const spec=resolveAircraft({model,livery});
-  setPaints({...paints,[model]:spec});saveAirlineAppearance(storage(),spec);
+  setAppearance(resolveAircraft({model,livery}));
  }
  function accept({state,nextSlot}){
   const changed=state.origin!==a.id||state.destination!==b.id;

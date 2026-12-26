@@ -64,6 +64,5 @@ export function FleetPreview({appearance,paint,stepModel,nextPaint}){
    <strong>{appearance.model.toUpperCase()}</strong>
    <span>{paint.name==='云际'?'云际航空 CLOUDLINE AIR':paint.name}</span>
   </div>
-  <small>拖动旋转 · 双击换装</small>
  </div>;
 }

@@ -171,6 +171,16 @@ test('dispatch checks both selected runway frames and reports the failing end',(
  for(const failure of [bad,wide])assert(!/\p{Script=Han}/u.test(t(failure.reason,'en')));
 });
 
+test('fleet appearance uses the valid model default when there is no Cloudline paint',()=>{
+ const model='a330-203',expected=aircraftDefinition(model).defaultAppearance;
+ assert.equal(expected.livery,'air-france-fgzcp-2009');
+ for(const store of [null,{getItem:()=> 'obsolete'}]){
+  const aircraft=readAirlineAppearance(store,model);
+  assert.equal(aircraftIdentity(aircraft),aircraftIdentity(expected));
+  assert(aircraftLiveries(model).some(p=>p.id===aircraft.livery&&p.version===aircraft.liveryVersion));
+ }
+});
+
 test('each fleet entry starts in Cloudline, remembers only its own paint and dispatches the same identity',()=>{
  const values=new Map(),store={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};
  for(const {model} of AIRLINE_AIRCRAFT){

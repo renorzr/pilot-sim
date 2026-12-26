@@ -2,6 +2,9 @@ import * as THREE from 'three';
 import {aircraftIdentity} from '../aircraft/catalog.js';
 import {loadAircraftVisual} from '../aircraft/visual.js';
 
+const INITIAL_YAW=2.45,INITIAL_ELEVATION=.17;
+const AUTO_YAW_PER_MS=.00006;
+
 // Bound the whole yaw sweep, including the swept wing tips and tail. Use
 // vertices, since the corners of an airliner's bounding box are mostly air.
 export function frameAircraft(group){
@@ -33,8 +36,7 @@ export function createFleetPreview(host,report){
  light.position.set(-4,6,4);
  scene.add(pivot,light,new THREE.HemisphereLight(0xf3faff,0xa4b6cd,2.3));
  let visual,frame,requested,loading=false,closed=false,animation,last=0,held=false;
- let elevation=.32,bounds;
- pivot.rotation.y=2.05;
+ let model,elevation,bounds;
 
  function fit(){
   const w=host.clientWidth,h=host.clientHeight;
@@ -52,10 +54,11 @@ export function createFleetPreview(host,report){
  const observer=new ResizeObserver(fit);
  observer.observe(host);
  function draw(now){
-  if(!held&&last)pivot.rotation.y+=Math.max(0,Math.min(now-last,100))*.00024;
+  if(!held&&last)pivot.rotation.y+=Math.max(0,Math.min(now-last,100))*AUTO_YAW_PER_MS;
   last=now;
   renderer.render(scene,camera);
   canvas.dataset.yaw=pivot.rotation.y.toFixed(5);
+  canvas.dataset.elevation=elevation.toFixed(5);
   animation=requestAnimationFrame(draw);
  }
  function clear(){
@@ -97,6 +100,12 @@ export function createFleetPreview(host,report){
  return {
   select(appearance){
    clear();
+   // Track selections even while loading, so A → B → A resets the view.
+   if(appearance.model!==model){
+    model=appearance.model;
+    pivot.rotation.y=INITIAL_YAW;
+    elevation=INITIAL_ELEVATION;
+   }
    report('loading');
    requested=appearance;
    if(!loading)load();

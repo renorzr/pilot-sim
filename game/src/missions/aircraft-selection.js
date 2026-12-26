@@ -98,7 +98,7 @@ export function readAirlineAppearance(storage,model){
  let livery;try{livery=storage?.getItem(PAINT_KEY+model);}catch{}
  const paints=aircraftLiveries(model);
  const paint=paints.find(l=>l.id===livery)??paints.find(l=>l.id==='yunji'||l.id==='yunji-'+model);
- return resolveAircraft({model,livery:paint.id,liveryVersion:paint.version});
+ return paint?resolveAircraft({model,livery:paint.id,liveryVersion:paint.version}):resolveAircraft({model});
 }
 export function saveAirlineAppearance(storage,spec){
  const a=resolveAircraft(spec);try{storage?.setItem(PAINT_KEY+a.model,a.livery);}catch{}

@@ -39,6 +39,18 @@ async function language(en){
 async function capture(name){
  await tick();
  await b.evaluate('Promise.all([...document.querySelectorAll(".cloud-menu img")].map(i=>i.decode())).then(()=>true)');
+ const brand=await b.evaluate(`(()=>{
+  const header=document.querySelector('.menu-header');
+  if(!header)return !document.querySelector('.cloud-menu');
+  const img=header.querySelector('.cloudline-mark img');
+  const r=img.getBoundingClientRect(),mark=img.parentElement.getBoundingClientRect();
+  const nav=header.querySelector('nav');
+  return img.currentSrc===new URL('assets/brand/cloudline_air_icon.svg',document.baseURI).href&&
+   img.naturalWidth===img.naturalHeight&&r.width>0&&Math.abs(r.width-r.height)<1&&
+   getComputedStyle(img).filter==='none'&&r.left>=0&&r.top>=0&&r.bottom<=innerHeight&&
+   mark.right<=nav.getBoundingClientRect().left;
+ })()`);
+ assert(brand,'Cloudline icon source, colour or bounds in '+name);
  if(await b.evaluate('document.documentElement.lang==="en"'))await checkEnglishUI(b,name);
  const overflow=await b.evaluate(`[...document.querySelectorAll('.cloud-menu,.cloud-menu :is(button,.level-grid,.level-detail,.detail-scroll,.planner,.route-panel,.route-options,.airport-search),dialog[open],dialog button,.briefing-card')].filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+2).map(e=>[e.className,e.scrollWidth,e.clientWidth]).slice(0,4)`);
  await b.screenshot(out+'/'+name+'.png');

@@ -5,7 +5,7 @@
 游戏名为「云际」，英文界面使用 Cloudline。公司名为「云际航空 CLOUDLINE AIR」。
 品牌口号为「越过云际。BEYOND THE CLOUDS.」。
 
-首页、菜单、载入窗口与浏览器标签使用[云翼图标](public/assets/brand/cloud-wing.svg)，按用户提供的游戏首页参考图绘制。
+首页、菜单、载入窗口、飞行报告与浏览器标签使用云际原版[独立图标](public/assets/brand/cloudline_air_icon.svg)，保留正方形画布与原色。
 
 [首页机坪](public/assets/brand/home-apron.webp)为项目场景的离线 WebGL 渲染（2560 × 1440）。使用 `game/src/world.js` 的海岸训练机场、航站楼、山地与云层，以及项目 Skyline 320（`skyline-320-uv1.glb`，云际 v2 涂装、鲨鳍小翼）。取景时将模型摆在机坪，使用低机位、暖光、投影和带沥青纹理的湿地反射。游戏首页只加载导出的静态 WebP。
 

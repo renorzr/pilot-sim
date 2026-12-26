@@ -1,3 +1,4 @@
+import {flightReport} from '../src/missions/flight-report.js';
 import {join} from 'node:path';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -172,4 +173,44 @@ test('menu categories always select a visible mission and explicit logbook targe
   assert([1,2,3].includes(l.difficulty));
  }
  for(const l of HISTORICAL_MISSIONS)assert.equal(new Date(l.eventDate).toISOString().slice(0,10),l.eventDate);
+});
+
+test('flight report uses the recorded flight, landing and score after taxi, even on a runway variant',()=>{
+ const s=createFlight(null,{levelId:'ctu-sha',runways:{hongqiao:'36R'},randomEvents:false});
+ s.airline.landingEvidence={touchdown:{descent:0.6,offset:.83,speed:70}};
+ s.result={success:true,score:96,levelCleared:true};
+ const report=flightReport(s);
+ assert.equal(report.route.number,s.airline.flight.number);
+ assert.equal(report.route.origin.iata,'CTU');
+ assert.equal(report.route.destination.iata,'SHA');
+ assert.equal(report.score,96);
+ assert.equal(report.stars,3);
+ assert.deepEqual(report.metrics,[['接地下降率',118,'ft/min'],['中心线偏差','0.8','m'],['着陆速度',136,'kt']]);
+ for(const [score,stars] of [[90,3],[89,2],[75,2],[74,1]]){
+  s.result.score=score;
+  assert.equal(flightReport(s).stars,stars);
+ }
+ s.mission.practice=true;
+ assert.equal(flightReport(s).stars,0);
+ assert.equal(flightReport(s).cleared,false);
+});
+
+test('flight report omits missing evidence, preserves zero and separates emergency destinations',()=>{
+ const s=createFlight(null,{levelId:'ctu-sha',randomEvents:false});
+ s.result={success:false,score:0};
+ assert.equal(flightReport(s).score,null);
+ assert.equal(flightReport(s).metrics.length,0);
+ s.touchdown={offset:0,descent:NaN,speed:null};
+ assert.deepEqual(flightReport(s).metrics,[['中心线偏差','0.0','m']]);
+ const original=s.airline.destination;
+ for(const [kind,target,code] of [['return',s.airline.origin,'CTU'],['divert','pudong','PVG']]){
+  s.airline.diversion={kind,original,target};
+  s.airline.destination=target;
+  s.result={success:true,levelCleared:false,score:0,disposition:kind};
+  const report=flightReport(s);
+  assert.equal(report.route.destination.iata,code);
+  assert.equal(report.route.planned.iata,'SHA');
+  assert.equal(report.score,null);
+  assert.equal(report.stars,0);
+ }
 });

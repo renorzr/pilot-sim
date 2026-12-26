@@ -1,3 +1,4 @@
+import {FlightReport} from '../../FlightReport.jsx';
 import {FireStatus} from '../FireStatus.jsx';
 import {getLanguage,t} from '../../i18n/index.js';
 import {surfaceFor} from './surface.js';
@@ -39,9 +40,8 @@ export function TacaPanel({state:s,onRetry}){
 export function TacaResult({state:s,onRestart,onClose,onRetry,onMenu}){
  const r=s.result,f=s.offField,w=s.water;
  const reason={fire:tr('火势失控，撤离受阻'),stopped:tr('草堤滑停'),hard:tr('硬着陆'),obstacle:tr('撞击建筑'),structural:tr('结构损伤'),excursion:f?.hazard==='slope'?tr('触及堤坡'):tr('偏出草堤')};
- return <section className="flight-card result-card level-result history-result" role="dialog" data-outcome={r.outcome}>
-  <button className="icon-button close-result" onClick={onClose}>×</button>
-  <p className="eyebrow">TACA 110 · {s.taca110.mode.toUpperCase()} {s.mission.practice?' · PRACTICE':''}</p>
+ return <FlightReport history success={s.result.success} onClose={onClose} outcome={r.outcome}>
+  <p className="eyebrow">TACA 110 · {s.taca110.mode.toUpperCase()} {s.mission.practice&&<span>阶段练习 · 不计整关成绩</span>}</p>
   <h1>{w?tr('假设分支 · 水上迫降'):reason[r.outcome]}</h1>
   <p>{w?.firstImpact.part||f?.touchdown?.part||f?.obstacleId} · {Math.abs(w?.firstImpact.sinkMps??f?.touchdown?.normalSpeed??0).toFixed(1)} m/s · {r.safe?tr('人员安全'):tr('人员安全未获保障')}</p>
   {w&&<p>{r.outcome==='afloat'?tr('漂浮稳定'):w.fatal==='BANK'?tr('撞击河岸'):r.outcome==='unstable'?tr('未能稳定漂浮'):tr('入水损伤过重')}</p>}
@@ -49,5 +49,5 @@ export function TacaResult({state:s,onRestart,onClose,onRetry,onMenu}){
   <strong className="score">{r.score} / 100</strong>
   <p>{tr('接地 / 方向 / 滑停 / 安全')} · {r.scores.join(' / ')}</p>
   <div className="card-actions"><button className="primary-button" onClick={onRetry}>重试本阶段</button><button onClick={onRestart}>重试完整关卡</button><button onClick={onMenu}>返回关卡选择</button></div>
- </section>;
+ </FlightReport>;
 }

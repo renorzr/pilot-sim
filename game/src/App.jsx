@@ -65,7 +65,7 @@ import {advanceAtRate} from './sim/time-acceleration.js';
 import {createFrameLoop} from './sim/frame-loop.js';
 import {sampleCabinMotion} from './sim/cabin-motion.js';
 import {windReadout} from './sim/weather.js';
-import {readLogbook,logStart} from './missions/logbook.js';
+import {readLogbook,logStart,logResult} from './missions/logbook.js';
 import {HomeMenu} from './HomeMenu.jsx';
 import {MenuDialog} from './MenuComponents.jsx';
 import {LevelResult} from './Levels.jsx';
@@ -266,8 +266,11 @@ export function App(){
   // React state updaters, which may be invoked twice in StrictMode.
   const savedResult=useRef(null);
   useEffect(()=>{
-    if(!state.result?.levelCleared||savedResult.current===state.result||state.ural178&&presenting)return;
+    if(!state.result||savedResult.current===state.result||state.ural178&&presenting)return;
     savedResult.current=state.result;
+    const nextBook=logResult(localStorageSafe(),logbook,state);
+    if(nextBook!==logbook)setLogbook(nextBook);
+    if(!state.result.levelCleared)return;
     if(state.taca110||state.historical||state.qf32||state.sichuan||state.af447||state.ural178||state.cx780){
       const next=recordHistoricalResult(historyProgress,state);
       setHistoryProgress(next);saveHistoricalProgress(localStorageSafe(),next);

@@ -7,11 +7,18 @@ export function normalizeHistoricalProgress(value){
  }return{version:1,records};
 }
 export function loadHistoricalProgress(storage){try{return normalizeHistoricalProgress(JSON.parse(storage?.getItem(KEY)));}catch{return normalizeHistoricalProgress(null);}}
-export function recordHistoricalResult(progress,s){
- const h=s.taca110||s.historical||s.qf32||s.sichuan||s.af447||s.ural178||s.cx780,r=s.result;
+const scenario=s=>s.taca110||s.historical||s.qf32||s.sichuan||s.af447||s.ural178||s.cx780;
+export function historicalRecordKey(s){
+ const h=scenario(s),r=s.result;
  const river=s.ural178&&r?.outcome==='river-afloat';
- if(!h||s.ural178&&r?.alternate&&!river||!r?.levelCleared||!r.physicalSuccess||h.earlyTakeover||s.mission.practice||!['guided','challenge'].includes(h.mode)||!Number.isFinite(r.score))return progress;
- const key=h.id+(river?':river:':':')+((s.qf32||s.sichuan)?h.damageMode+':':'')+h.mode+':'+h.revision,score=Math.round(Math.max(0,Math.min(100,r.score))),old=progress.records[key];
+ if(!h||s.ural178&&r?.alternate&&!river||!r?.levelCleared||!r.physicalSuccess||h.earlyTakeover||s.mission.practice||!['guided','challenge'].includes(h.mode)||!Number.isFinite(r.score))return null;
+ return h.id+(river?':river:':':')+((s.qf32||s.sichuan)?h.damageMode+':':'')+h.mode+':'+h.revision;
+}
+export function recordHistoricalResult(progress,s){
+ const key=historicalRecordKey(s);
+ if(!key)return progress;
+ const h=scenario(s);
+ const score=Math.round(Math.max(0,Math.min(100,s.result.score))),old=progress.records[key];
  if(old&&old.bestScore>=score)return progress;return{version:1,records:{...progress.records,[key]:{bestScore:score,mode:h.mode,revision:h.revision,...((s.qf32||s.sichuan)?{damageMode:h.damageMode}:{})}}};
 }
 export function saveHistoricalProgress(storage,progress){try{storage?.setItem(KEY,JSON.stringify(progress));return!!storage;}catch{return false;}}

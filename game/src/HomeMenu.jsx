@@ -1,7 +1,8 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
-import {AirplaneTilt,ArrowRight,ChartBar,FilmStrip,GraduationCap,Star} from '@phosphor-icons/react';
+import {AirplaneLanding,Clock,Path,AirplaneTilt,ArrowRight,ChartBar,FilmStrip,GraduationCap,Star} from '@phosphor-icons/react';
 import {getLevel} from './missions/catalog.js';
-import {bestFlights} from './missions/logbook.js';
+import {KT} from './sim/constants.js';
+import {bestFlights,summarizeFlights} from './missions/logbook.js';
 import {getLanguage} from './i18n/index.js';
 import {siteUrl} from './urls.js';
 import {LevelSelect,TrainingCount} from './Levels.jsx';
@@ -15,30 +16,100 @@ const pages=[
 function FlightName({entry}){
  const level=getLevel(entry.id);
  return <>
-  {level.origin&&<b>{level.id.toUpperCase().replace('-',' → ')}</b>}
+  {level.origin&&<b>{entry.number??level.flight.number} · {level.id.toUpperCase().replace('-',' → ')}</b>}
+  {entry.destination&&entry.destination!==entry.planned&&<span>{'实际降落'} · {entry.destination}</span>}
   <span>{level.title}</span><span>{entry.model.toUpperCase()}</span>
  </>;
 }
 
+function duration(seconds){
+ if(!seconds)return '—';
+ const n=Math.max(1,Math.round(seconds));
+ return [Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(v=>String(v).padStart(2,'0')).join(':');
+}
+function distance(meters){
+ if(!meters)return '—';
+ return meters<1000?Math.max(1,Math.round(meters))+' m':(meters/1000).toFixed(1)+' km';
+}
+
+function Coverage({title,items}){
+ return <section className="log-coverage">
+  <h3>{title}<b>{items.length}</b></h3>
+  <div>{items.length?items.map(value=><span key={value}>{value==='training'?'海岸训练机场':value.toUpperCase()}</span>):'—'}</div>
+ </section>;
+}
+
 function Logbook({logbook,progress,historyProgress,open}){
  const scores=bestFlights(progress,historyProgress);
+ const {completed,entries}=logbook;
+ const stats=summarizeFlights(completed,scores),{best}=stats;
  const date=new Intl.DateTimeFormat(getLanguage()==='en'?'en':'zh-CN',{dateStyle:'medium',timeStyle:'short'});
+ const summary=[
+  [AirplaneTilt,'正式完成',completed.length],
+  [Clock,'空中时长',duration(stats.seconds),stats.timed],
+  [Path,'实飞里程',distance(stats.meters),stats.measured],
+ ];
  return <div className="flight-log">
   {!logbook.available&&<p role="status">本地存储不可用，记录仅在本次会话中保留。</p>}
-  <h2>最近航班</h2>
-  {!logbook.entries.length&&<p>暂无飞行记录</p>}
-  {logbook.entries.map((row,i)=><MenuButton key={i} onClick={()=>open(row)}>
-   <FlightName entry={row}/>{row.practice&&<small>阶段练习</small>}<time>{date.format(row.at)}</time><ArrowRight/>
-  </MenuButton>)}
-  <h2>最佳成绩</h2>
-  {!scores.length&&<p>完成后记录本机最高分与星级。</p>}
-  {scores.map((row,i)=><MenuButton key={i} onClick={()=>open(row)}>
-   <FlightName entry={row}/>
-   {row.river&&<span>莫斯科河（假设）</span>}
-   {row.damageMode&&<span>{row.damageMode==='historical'?'历史损伤':'随机挑战'}</span>}
-   {row.mode&&<span>{row.mode==='guided'?'引导':'挑战'}</span>}
-   <b>{row.bestScore} / 100 · {row.stars} <Star weight="fill"/></b><ArrowRight/>
-  </MenuButton>)}
+  <div className="log-summary">
+   {summary.map(([Icon,title,value,count])=><section key={title}>
+    <Icon/><div><span>{title}</span><strong>{value}</strong></div>
+    {count!=null&&count!==completed.length&&<small>{count} / {completed.length}</small>}
+   </section>)}
+  </div>
+  <p className="log-note">仅统计本机新完成航班的实际空中航段，不含略过的航程和阶段练习。</p>
+  {(scores.length>0||entries.length>0)&&<p className="log-note">旧成绩可补充机场、航线和机型。旧存档缺少完成时间、时长、里程和接地数据，从新航班开始记录。</p>}
+  <div className="log-columns">
+   <aside>
+    <section className="log-panel log-landing">
+     <h2><AirplaneLanding/>最佳着陆</h2>
+     {best?<><MenuButton onClick={()=>open(best)}>
+      <FlightName entry={best}/><time>{date.format(best.at)}</time><ArrowRight/>
+     </MenuButton>
+     <div className="log-contact">
+      <span>接地下沉率<b>{best.touchdown.descent.toFixed(2)} m/s</b></span>
+      <span>中线偏差<b>{best.touchdown.offset.toFixed(1)} m</b></span>
+      <span>接地空速<b>{Math.round(best.touchdown.speed*KT)} kt</b></span>
+     </div><p>按接地下沉率最低选取，同值时优先中线偏差较小的着陆。</p></>:<p>暂无接地数据。完成一次合格的跑道着陆后显示。</p>}
+    </section>
+    <section className="log-panel">
+     <h2><ChartBar/>本机进度</h2>
+     <Coverage title="已飞机场" items={stats.airports}/>
+     <Coverage title="已飞航线" items={stats.routes}/>
+     <Coverage title="已飞机型" items={stats.models}/>
+    </section>
+   </aside>
+   <div className="log-lists">
+    <section className="log-panel log-completed">
+     <h2>最近完成<small>{Math.min(completed.length,20)} / {completed.length}</small></h2>
+     {!completed.length&&<p>暂无正式完成记录。完成整关后，航班会出现在这里。</p>}
+     {completed.slice(0,20).map(row=><MenuButton key={row.session} onClick={()=>open(row)}>
+      <FlightName entry={row}/><b>{row.score} / 100</b>
+      <small>{duration(row.seconds)} · {distance(row.meters)}</small><time>{date.format(row.at)}</time><ArrowRight/>
+     </MenuButton>)}
+    </section>
+    <section className="log-panel log-starts">
+     <h2>最近启动</h2>
+     {!entries.length&&<p>暂无飞行记录</p>}
+     {entries.map((row,i)=><MenuButton key={i} onClick={()=>open(row)}>
+      <FlightName entry={row}/><small>{row.practice?'阶段练习':'已启动'}</small>
+      {row.actual&&<small>{'实际降落'} · {row.actual}</small>}
+      <time>{date.format(row.at)}</time><ArrowRight/>
+     </MenuButton>)}
+    </section>
+    <section className="log-panel log-scores">
+     <h2>最佳成绩</h2>
+     {!scores.length&&<p>完成后记录本机最高分与星级。</p>}
+     {scores.map((row,i)=><MenuButton key={i} onClick={()=>open(row)}>
+      <FlightName entry={row}/>
+      {row.river&&<span>莫斯科河（假设）</span>}
+      {row.damageMode&&<span>{row.damageMode==='historical'?'历史损伤':'随机挑战'}</span>}
+      {row.mode&&<span>{row.mode==='guided'?'引导':'挑战'}</span>}
+      <b>{row.bestScore} / 100 · {row.stars} <Star weight="fill"/></b><ArrowRight/>
+     </MenuButton>)}
+    </section>
+   </div>
+  </div>
  </div>;
 }
 

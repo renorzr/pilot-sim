@@ -70,12 +70,22 @@ export function stepDynamics(s,dt,field){
   }
  }
  if(!field&&s.offField?.heat)stepScrape(s,dt,s.time);
+ // Measure only the integrated displacement. En-route geography advances by
+ // this same horizontal step, before any airport rebase or explicit cut.
+ const startX=s.x,startZ=s.z,inFlight=s.airborne&&!s.landed;
  if(field)integrateOffField(s,force,dt,field);
  else if(geometric){
   if(!s.airborne)s.y=wheelSupportHeight(s);
   s.x+=s.velocity.x*dt;s.y+=s.velocity.y*dt;s.z+=s.velocity.z*dt;
  }else if(usesGroundAttitude(s))integrateRunwayMotion(s,force,dt,{attitude:true});
  else{for(const axis of ['x','y','z']){s.velocity[axis]+=force[axis]/m*dt;s[axis]+=s.velocity[axis]*dt;}if(s.runwayContact){s.runwayContact.supported=false;s.runwayContact.supportN=0;s.runwayContact.compression={};s.runwayContact.loads={};s.runwayContact.touchdown=null;}}
+ if(inFlight&&s.airborneSeconds!=null&&!s.presentationKind&&dt>0){
+  const meters=Math.hypot(s.x-startX,s.z-startZ);
+  if(Number.isFinite(meters)){
+   s.airborneSeconds+=dt;
+   s.airborneMeters+=meters;
+  }
+ }
  s.forces={x:force.x,y:force.y,z:force.z,liftN:lift,dragN:a.drag,thrustN:thrust,weightN:m*G};
  refreshAirData(s);
 }

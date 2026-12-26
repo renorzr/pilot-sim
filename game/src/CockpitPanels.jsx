@@ -139,28 +139,30 @@ export function ProcedurePanel({state:s,onAction,onRetry,instruction}){
   const takeoff=s.mode==='takeoff'&&!ga&&!s.airborne;
   const speedCheck=checks.find(c=>c.key==='speed');
   const phase=s.ural178?.stage==='strike'?'双发鸟击':s.ural178?.stage==='final'?'场外迫降':s.ural178&&s.airborne&&!s.water?'离地爬升':PHASES[s.phase];
-  const stage=['intercept','configure','final','flare','rollout'].indexOf(s.phase)+1;
   return <aside className="procedure-panel task-panel" tabIndex={0} key={ga?'goaround':s.mode} aria-label="飞行流程">
-    <div className="procedure-heading"><span>{s.ural178?'U6 178':level?`${String(level.order).padStart(2,'0')} · ${level.title}`:ga?'复飞程序':s.mode==='takeoff'?'起飞程序':`进近 ${Math.max(1,stage)} / 5`}</span><b>{phase}</b></div>
-    <div className="procedure-data">
+    <div className="procedure-heading">
+      <b>{phase}</b>
       <span>RWY {runwayOf(s).id}</span>
-      {takeoff&&s.ground?.takeoffCleared&&<strong>已获起飞许可</strong>}
       {takeoff?<span>抬轮参考 {aircraftDefinition(s).operations.rotationSpeedKt} kt</span>:ga?<span>SRS / GA TRK</span>:
        s.mode==='landing'&&!s.ural178&&<span>VAPP {s.vapp} kt{!special&&speedCheck?.ok?' ✓':''}</span>}
     </div>
+    {takeoff&&s.ground?.takeoffCleared&&<strong className="takeoff-cleared">已获起飞许可</strong>}
     <Clearance state={s}/>
     <RouteActions state={s} onAction={onAction} instruction={instruction}/>
     {level?.requiresLanding&&s.mission?.recovery&&<p className="recovery-note">复飞已记录 · 继续返场，着陆停稳后才能通关</p>}
     {s.mission?.alert&&!instruction?.includes(s.mission.alert)&&<p className="mission-alert" role="alert">{s.mission.alert}</p>}
     {s.ural178&&<FireStatus state={s}/>}
     {s.water&&s.ural178&&<div className="procedure-data"><span>损伤 {Math.round(s.water.damage*100)}%</span></div>}
-    <TaskGoals items={items}/>
+    <TaskGoals items={items}>
+      {s.mode==='landing'&&!ga&&<>
+        {s.apprArmed&&<p className="recovery-note">APPR · LOC {s.locCaptured?'已截获':'预位'} / G/S {s.gsCaptured?'已截获':'预位'}</p>}
+        {!special&&<div className="gate-history">{[1000,500].map(height=>{const gate=s.gates.find(g=>g.height===height);return <span key={height} className={gate?(gate.passed?'passed':'missed'):''}>{height} ft <b>{gate?(gate.preset?'预设完成':gate.passed?'稳定':'不稳定'):'待检查'}</b></span>;})}</div>}
+        {s.landed&&s.engines.some(e=>e.status==='running')&&<p className="recovery-note">需要再次起飞时点击“触地复飞”，松开刹车后加速抬轮。</p>}
+      </>}
+      <button data-menu-focus className="stage-retry" onClick={onRetry}><ArrowCounterClockwise/>重试本阶段</button>
+    </TaskGoals>
     {s.mode==='landing'&&!ga&&<>
-      {s.apprArmed&&<p className="recovery-note">APPR · LOC {s.locCaptured?'已截获':'预位'} / G/S {s.gsCaptured?'已截获':'预位'}</p>}
       {s.apprArmed&&s.ilsCapture?.reason&&instruction!==s.ilsCapture.reason&&<p className="ground-hint" role="status">{s.ilsCapture.reason}</p>}
-
-      {!special&&<div className="gate-history">{[1000,500].map(height=>{const gate=s.gates.find(g=>g.height===height);return <span key={height} className={gate?(gate.passed?'passed':'missed'):''}>{height} ft <b>{gate?(gate.preset?'预设完成':gate.passed?'稳定':'不稳定'):'待检查'}</b></span>;})}</div>}
-      {s.landed&&s.engines.some(e=>e.status==='running')&&<p className="recovery-note">需要再次起飞时点击“触地复飞”，松开刹车后加速抬轮。</p>}
       <div className="landing-actions">
       {(!special||s.mission?.fault||s.route?.inFinal||s.arrival&&level?.kind!=='dual-glide')&&<button data-menu-focus className={`checklist-button ${s.landingChecklistConfirmed?'complete':''}`} disabled={s.landingChecklistConfirmed} onClick={()=>onAction(confirmAction)}>{s.landingChecklistConfirmed?'着陆检查完成':'完成着陆检查 · C'}</button>}
       <button data-menu-focus className={`goaround-button ${s.warning.includes('不稳定')?'recommended':''}`} disabled={!!s.result||(!s.airborne&&!s.landed)||s.engines.every(e=>e.status!=='running')} onClick={()=>onAction(f=>beginGoAround(f,s.warning||'主动复飞'))}><AirplaneLanding/>{s.landed?'触地复飞':'复飞'} TOGA</button>
@@ -169,13 +171,12 @@ export function ProcedurePanel({state:s,onAction,onRetry,instruction}){
     </>}
     {(s.mission?.kind==='engine-out'||s.mission?.fault)&&s.mission.triggered&&<button data-menu-focus className="checklist-button" disabled={s.mission.acknowledged} onClick={()=>onAction(confirmAction)}>{s.mission.acknowledged?'故障已确认 · 保持操纵':'确认故障提示 · C'}</button>}
     {ga&&<button data-menu-focus className="checklist-button" disabled={holdConfiguration(s)} onClick={()=>onAction(f=>setDetent(f,'CL'))}>{holdConfiguration(s)?'保持 TOGA · 等待脱离':'推力杆 CL · L'}</button>}
-    <button data-menu-focus className="stage-retry" onClick={onRetry}><ArrowCounterClockwise/>重试本阶段</button>
   </aside>;
 }
-export function Briefing({state:s,onEditRoute,onReset,onStart,onRunway,onHelp,loaded,error,started,loadingProgress}){
+export function Briefing({state:s,onEditRoute,onReset,onStart,onRunway,onHelp,loaded,error,loadingProgress}){
   const definition=aircraftDefinition(s),FLAPS=flapLabels(s);
   const level=flightLevel(s),departure=s.airline?.navigation?.procedure?s.airline.navigation:null;
-  if(!started&&s.airline){
+  if(s.airline){
     const {flight,origin,destination,timePlan,eventPlan,distanceKm}=s.airline;
     const status=dispatchAvailability(level,definition.id,s);
     const paint=aircraftLiveries(s.aircraft).find(p=>p.id===s.aircraft.livery);
@@ -217,28 +218,28 @@ export function Briefing({state:s,onEditRoute,onReset,onStart,onRunway,onHelp,lo
       </div>
     </section>;
   }
-  return <section className="flight-card briefing-card" aria-label={error?'加载失败':started?'已暂停':'进近简报'}>
+  return <section className="flight-card briefing-card" aria-label={error?'加载失败':'进近简报'}>
     <p className="eyebrow">{s.mission?.practice&&<span>阶段练习 · 不计整关成绩</span>}{(!loaded||error)&&<GameIcon/>}{s.airline?.flight&&<strong>{s.airline.flight.number} · FPL {s.airline.flight.planId} · </strong>}{level?`关卡 ${String(level.order).padStart(2,'0')} / ${level.category}`:definition.cockpit.title}</p>
-    <h1>{error?'暂时无法起飞':!loaded?'正在准备驾驶舱':started?'飞行已暂停':level?level.title:s.mode==='landing'?'准备进近跑道 27。':'完成一次客机起飞。'}</h1>
+    <h1>{error?'暂时无法起飞':!loaded?'正在准备驾驶舱':level?level.title:s.mode==='landing'?'准备进近跑道 27。':'完成一次客机起飞。'}</h1>
     {!loaded&&!error&&<LoadingProgress progress={loadingProgress}/>}
-    {error?<p className="card-description">{error}</p>:!started&&level?<>
+    {error?<p className="card-description">{error}</p>:level?<>
       {aircraftSelectionAvailable(level)&&<p className="briefing-aircraft" data-briefing-model={definition.id}>{`机型 ${definition.id.toUpperCase()} · 任务重量 ${s.weight.toFixed(1)} t`}</p>}
       <p className="card-description level-brief-description">{aircraftSelectionAvailable(level)?aircraftMissionBriefing(s,level):level.description}</p>
       {s.taca110?<TacaBriefing state={s} onReset={onReset}/>:s.ural178?<UralBriefing state={s} onReset={onReset}/>:s.cx780?<Cx780Briefing/>:s.af447?<Af447Briefing state={s} onReset={onReset}/>:s.sichuan?<SichuanBriefing state={s} onReset={onReset}/>:s.qf32?<Qf32Briefing state={s} onReset={onReset}/>:s.historical?<div className="briefing-data"><span>起点 <b>{s.historical.finalPractice?'末进近练习 · 300 ft':'鸟击 · 双发失去推力'}</b></span><span>构型 <b>{s.historical.finalPractice?'收轮 / CONF 2':'收轮 / CONF 0'}</b></span><span>操纵 <b>{s.mission.practice?'你来操纵':'副驾驶 → 玩家'}</b></span></div>:<div className="briefing-data"><span>跑道 <b>{runwayOf(s).id} · {level.kind==='dual-glide'?'滑翔':s.mode==='landing'?'进近':'起飞'}</b></span><span>{s.mode==='landing'?'着陆目标速度':'抬轮参考'} <b>{s.mode==='landing'?s.vapp:definition.operations.rotationSpeedKt} kt</b></span><span>{departure?'许可海拔':level.targetAltitude?'目标高度':'复飞高度'} <b>{departure?`${Math.round(departure.altitude+departure.elevationFt)} ft MSL`:level.targetAltitude?`${level.targetAltitude} ft`:'3000 ft'}</b></span></div>}
       {s.airportId!=='training'&&!s.historical&&!s.qf32&&!s.sichuan&&!s.af447&&!s.taca110&&!s.ural178&&!s.cx780&&<p className="airport-scope-note">{airportOf(s).ident} / {airportOf(s).iata} · 真实地形与机场轮廓<br/>{departure?'按初始离场程序飞行，遵守海拔高度和转弯条件。':'本游戏采用真航向、海拔高度及简化飞行程序。'}</p>}
       {s.historical&&<div className="briefing-config" role="group" aria-label="历史关卡模式">{[['guided','引导'],['challenge','挑战']].map(([mode,label])=><button data-menu-focus key={mode} className={s.historical.mode===mode&&!s.mission.practice?'selected':''} onClick={()=>onReset(null,false,{historical:{mode}})}>{label}</button>)}<button data-menu-focus className={s.mission.practice?'selected':''} onClick={()=>onReset(null,false,{historical:{mode:s.historical.mode,practice:true,finalApproach:true}})}>末进近练习 · 不计成绩</button></div>}{(level.kind==='landing'||level.kind==='airline'&&definition.flaps.manualDeparture)&&<div className="briefing-config"><span>着陆构型</span>{definition.flaps.landingConfigurations.map(c=><button data-menu-focus key={c} className={s.landingConfig===c?'selected':''} onClick={()=>onReset(s.mode,false,{landingConfig:c})}>CONF {FLAPS[c]}</button>)}</div>}
-      {!started&&s.arrival?.start&&<div className="briefing-config" role="group" aria-label="ILS 进近起点">{Object.entries(ilsStarts).map(([id,start])=><button data-menu-focus key={id} aria-pressed={s.arrival.start===id} className={s.arrival.start===id?'selected':''} onClick={()=>onReset('landing',false,{arrivalStart:id})}>{start.label}</button>)}</div>}
+      {s.arrival?.start&&<div className="briefing-config" role="group" aria-label="ILS 进近起点">{Object.entries(ilsStarts).map(([id,start])=><button data-menu-focus key={id} aria-pressed={s.arrival.start===id} className={s.arrival.start===id?'selected':''} onClick={()=>onReset('landing',false,{arrivalStart:id})}>{start.label}</button>)}</div>}
       {s.arrival?.start==='high'&&<p className="arrival-start-note">提前降低 FCU 速度和高度目标，空速允许后先放轮，再逐级放襟翼。</p>}
       {s.arrival?.start==='late'&&<p className="arrival-start-note">留意航向道截获和下滑偏差。进近距离不足时点击复飞，按 ND 返场。</p>}
       {s.arrival&&<p className="arrival-start-note">起始 {s.arrival.altitude} ft · {s.arrival.speed} kt · 跑道侧方 {Math.abs(s.arrival.x)} m{s.arrival.start&&` · ${(s.arrival.z/1000).toFixed(1)} km`}<br/>{definition.flaps.manualDeparture?'GEAR UP / FLAPS UP':'起落架收起 / 襟翼 0'} · {level.kind==='dual-glide'?'应急构型待建立':'检查待完成'}<br/>{level.kind==='dual-glide'?'手飞转向跑道，按时机放轮 / 襟翼':'I 预位 · F / G 构型 · B / M 预位 · C 检查'}</p>}<ul className="level-brief-objectives">{level.objectives.map(o=><li key={o}><CheckCircle/>{o}</li>)}</ul>
       <p className="level-key-hint">{level.keys}{level.requiresLanding&&!s.cx780&&<><br/>本关需最终着陆停稳 · 复飞后按 ND 继续返场</>}</p>
-    </>:!started&&s.mode==='landing'?<>
+    </>:s.mode==='landing'?<>
       <div className="scenario-choice" role="group" aria-label="进近任务"><button data-menu-focus className={s.scenario==='full'?'selected':''} onClick={()=>onReset('landing',false,{scenario:'full'})}>完整进近 <small>4–6 分钟</small></button><button data-menu-focus className={s.scenario==='short'?'selected':''} onClick={()=>onReset('landing',false,{scenario:'short'})}>短进近 <small>约 90 秒</small></button></div>
       <div className="briefing-data"><span>跑道 <b>27 · ILS 3°</b></span><span>目标速度 <b>{s.vapp} kt</b></span><span>复飞高度 <b>3000 ft</b></span></div>
       <div className="briefing-config"><span>着陆构型</span>{definition.flaps.landingConfigurations.map(c=><button data-menu-focus key={c} className={s.landingConfig===c?'selected':''} onClick={()=>onReset(s.mode,false,{landingConfig:c})}>CONF {FLAPS[c]}</button>)}<small>任务预设 · 64 t · 顶风 5 kt</small></div>
       <p className="card-description">{s.scenario==='full'?'从机场外开始，截获 ILS、减速放襟翼、完成检查，再决定落地或复飞。':'已对准 ILS 并完成着陆构型，专注末进近、拉平和接地减速。'}</p>
-    </>:<p className="card-description">{!loaded?'正在加载机场素材…':started?'杆位已回中，飞机姿态保持。准备好后继续。':'FLX / TOGA 加速，125 节后按 ↓ 后拉至约 12° 后松键，离地后收轮。'}</p>}
-    <div className="card-actions"><button data-menu-focus className="primary-button" disabled={!loaded||!!error} onClick={onStart}><Play weight="fill"/>{error?'无法启动':!loaded?'加载中':started?'继续飞行':level?'开始关卡':s.mode==='landing'?'开始进近':'开始起飞'}</button>{!started&&s.ural178&&s.ground&&<button data-menu-focus className="text-button" data-ural="runway" disabled={!loaded||!!error} onClick={onRunway}>直接进入起飞准备</button>}<button data-menu-focus className="text-button" onClick={onHelp}>操作说明</button></div>
-    {!started&&!s.taca110&&!s.ural178&&!s.cx780&&<p className="assist-note">{s.af447?'全程手动操纵 · 人工推力 · 固定1×':s.sichuan?'恢复供氧、遵守地形 · 面罩 O · 人工推力':s.qf32?'按实际损伤评估与返场 · 等待段可快进':s.historical?'连续滑翔与水面物理 · 正式飞行固定 1×':level?.kind==='dual-glide'?'手飞 + 滑翔 FD · 无推力 / 无自动驾驶':s.route?'F 设置起飞襟翼 · U 开启 A/THR · AP1 可选辅助':s.mode==='takeoff'?'手动推力 + FD 指引 · 方向舵辅助默认开启':'手飞 + FD 指引 + A/THR 控速 · AP1 可选辅助'} · 松键回杆</p>}
+    </>:<p className="card-description">{!loaded?'正在加载机场素材…':'FLX / TOGA 加速，125 节后按 ↓ 后拉至约 12° 后松键，离地后收轮。'}</p>}
+    <div className="card-actions"><button data-menu-focus className="primary-button" disabled={!loaded||!!error} onClick={onStart}><Play weight="fill"/>{error?'无法启动':!loaded?'加载中':level?'开始关卡':s.mode==='landing'?'开始进近':'开始起飞'}</button>{s.ural178&&s.ground&&<button data-menu-focus className="text-button" data-ural="runway" disabled={!loaded||!!error} onClick={onRunway}>直接进入起飞准备</button>}<button data-menu-focus className="text-button" onClick={onHelp}>操作说明</button></div>
+    {!s.taca110&&!s.ural178&&!s.cx780&&<p className="assist-note">{s.af447?'全程手动操纵 · 人工推力 · 固定1×':s.sichuan?'恢复供氧、遵守地形 · 面罩 O · 人工推力':s.qf32?'按实际损伤评估与返场 · 等待段可快进':s.historical?'连续滑翔与水面物理 · 正式飞行固定 1×':level?.kind==='dual-glide'?'手飞 + 滑翔 FD · 无推力 / 无自动驾驶':s.route?'F 设置起飞襟翼 · U 开启 A/THR · AP1 可选辅助':s.mode==='takeoff'?'手动推力 + FD 指引 · 方向舵辅助默认开启':'手飞 + FD 指引 + A/THR 控速 · AP1 可选辅助'} · 松键回杆</p>}
   </section>;
 }

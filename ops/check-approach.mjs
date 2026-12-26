@@ -3,6 +3,7 @@ import {evidenceDirectory,writeEvidence} from './qa/run.mjs';
 import {setTimeout as delay} from 'node:timers/promises';
 
 import {chooseAirportPractice} from './airport-selection.mjs';
+import {PHASES} from '../game/src/flight.js';
 import {t} from '../game/src/i18n/index.js';
 import {connect} from './cdp.mjs';
 const evidence = await evidenceDirectory('check-approach', 'check-approach');
@@ -172,7 +173,7 @@ async function checkLax(runway){
     const text=selector=>document.querySelector(selector).innerText.trim();
     const s=__flightSim.snapshot();
     const atc=document.querySelector('.atc-clearance');
-    return {top:text('.current-level-title'),panel:text('.procedure-heading span'),rwy:text('.procedure-data span'),
+    return {top:text('.current-level-title'),panel:text('.procedure-heading b'),rwy:text('.procedure-heading span'),
      atc:atc.querySelector('strong')?.innerText.trim()??atc.getAttribute('aria-label'),values:text('.clearance-values'),
      id:s.levelId,phase:s.phase,time:s.time,practice:!!s.mission.practice,clearance:s.atc.clearance};
    })()`);
@@ -182,7 +183,7 @@ async function checkLax(runway){
    assert.equal(ui.id,'lax-landing');
    assert.equal(ui.practice,stage==='retry');
    assert.equal(ui.top,title+(ui.practice?t(' · 阶段练习',lang):''));
-   assert.equal(ui.panel,title);
+   assert.equal(ui.panel,t(PHASES[ui.phase],lang));
    assert.equal(ui.rwy,'RWY '+runway);
    assert.equal(ui.clearance.kind,kind);
    assert.equal(ui.atc,t(ui.clearance.label,lang));
@@ -225,6 +226,8 @@ async function checkLax(runway){
   await tap('KeyP','p');
   await wait('!s.playing && s.atc.clearance.leg===1',30000);
   await verify('return','route');
+  await tap('KeyP','p');
+  await wait('s.playing',15000);
   await tap('KeyK','k');
   await wait('s.mission.practice && s.playing && s.atc.clearance.leg===1',60000);
   await verify('retry','route');

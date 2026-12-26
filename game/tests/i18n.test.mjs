@@ -351,6 +351,7 @@ test('flight task labels distinguish ATC, crossing restrictions and rotation tar
   '过点高度':'Crossing altitude','管制航向':'Assigned heading','计划航迹':'Planned track',
   '按 ND 修正航迹':'Correct track using ND','尚无进入许可':'Entry NOT yet cleared',
   '转段高度':'Leg ends at','已获起飞许可':'Cleared for takeoff','抬轮参考':'Rotation speed',
+  '滑行图与操作':'Taxi map and controls','飞行已暂停':'Flight paused','继续飞行':'Resume flight',
  })){
   assert.equal(t(label,'zh'),label);
   assert.equal(t(label,'en'),english);

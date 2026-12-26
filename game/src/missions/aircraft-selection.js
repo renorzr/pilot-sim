@@ -18,22 +18,45 @@ export const AIRLINE_AIRCRAFT=Object.freeze([
 ]);
 export const aircraftSelectionAvailable=level=>level?.stage==='airline'&&['airline','takeoff','landing'].includes(level.kind);
 export const airlineAircraftPreset=source=>AIRLINE_AIRCRAFT.find(p=>p.model===aircraftDefinition(source).id);
+function wingspan(model){
+ const xs=aircraftDefinition(model).geometry.silhouette.map(p=>p[0]);
+ return Math.max(...xs)-Math.min(...xs);
+}
 export function airportSupportsAircraft(airport,model,standRef){
  if(!AIRLINE_AIRCRAFT.some(p=>p.model===model))return false;
- const a=airportOf(airport),span=Math.max(...aircraftDefinition({model}).geometry.silhouette.map(p=>p[0]))-Math.min(...aircraftDefinition({model}).geometry.silhouette.map(p=>p[0]));
- if(a.groundMaxSpanM&&span>a.groundMaxSpanM)return false;
+ const a=airportOf(airport);
+ if(a.groundMaxSpanM&&wingspan(model)>a.groundMaxSpanM)return false;
  if(standRef){
   const stand=a.data?.osm.features.find(f=>f.tags?.aeroway==='parking_position'&&f.tags.ref===standRef);
-  if(!stand||span>stand.maxSpanM)return false;
+  if(!stand||wingspan(model)>stand.maxSpanM)return false;
  }
  const limits=aircraftDefinition(model).airportCompatibility;
  return !!a.data&&(!limits||a.runway.length>=limits.minimumRunwayLengthM&&a.runway.width>=limits.minimumRunwayWidthM);
 }
 export function airportAircraftAvailability(airport,model,{takeoff=false}={}){
+ const ap=airportOf(airport);
+ if(ap.groundMaxSpanM&&AIRLINE_AIRCRAFT.some(p=>p.model===model)&&wingspan(model)>ap.groundMaxSpanM)return {available:false,reason:'翼展超过机场地面限制'};
  if(!airportSupportsAircraft(airport,model))return {available:false,reason:'跑道长度或宽度不足'};
  const limits=aircraftDefinition(model).airportCompatibility,d=departureOf(airport);
  if(limits?.requireConnectedGround&&!ARRIVAL_TAXI[airportOf(airport).id])return {available:false,reason:'缺少到港滑行路线'};
  if(takeoff&&(!d||d.lineup.remainingRunwayM<(limits?.minimumLineupRemainingM??0)))return {available:false,reason:'起飞对正后可用距离不足或缺少滑行路线'};
+ return {available:true,reason:''};
+}
+// Menu and launch checks use the actual runway frames. Mission records keep
+// the older, less restrictive definition-level contract below.
+export function dispatchAvailability(level,model,{runways={},runwayId}={}){
+ if(!level)return {available:false,reason:'该航线尚未开放'};
+ const origin=level.origin??level.airportId;
+ for(const id of [origin,level.destination].filter(Boolean)){
+  const departure=id===origin,takeoff=departure&&level.mode==='takeoff';
+  const frame=airportRunwayId(id,(departure?runwayId:undefined)??runways[id]);
+  const ap=airportOf(frame);
+  let {reason}=airportAircraftAvailability(frame,model,{takeoff});
+  if(takeoff&&!departureOf(frame))reason='缺少起飞滑行路线';
+  if(!departure&&!ARRIVAL_TAXI[frame])reason='缺少到港滑行路线';
+  if(reason)return {available:false,reason,airport:id,iata:ap.iata,runway:ap.runway.id,model,takeoff};
+ }
+ if(!missionSupportsAircraft(level,model,{runways,runwayId}))return {available:false,model,reason:'机型不适用于此任务'};
  return {available:true,reason:''};
 }
 export function missionSupportsAircraft(level,model,{runways={},runwayId}={}){

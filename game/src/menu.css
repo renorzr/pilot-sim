@@ -236,67 +236,160 @@ dialog.menu-dialog.help-panel{width:min(760px,93vw);max-height:91dvh}
 .briefing-card .card-actions{flex-wrap:wrap}
 .briefing-card .card-actions button{white-space:normal}
 @media(max-height:530px){.stage .flight-card.briefing-card{font-size:13px;width:70cqw}}
-.planner{flex:1}
-.planner .airline-map-stage{background:#eef6ff;scrollbar-width:thin}
-.planner .map-route-tray{background:white;grid-template-columns:1fr 36px 1fr .75fr minmax(420px,2.4fr)}
-.planner .route-flight-actions{grid-template-columns:repeat(3,minmax(66px,1fr)) minmax(186px,2.6fr)}
-.planner .route-flight-actions label{min-width:0}
-.planner :is(.route-events,.route-aircraft-control,.route-runway-control,.airport-runway-control){color:var(--muted);font-size:12px}
-.planner .route-events{grid-column:1/3;min-height:38px}
-.planner .route-events input{width:18px;height:18px;accent-color:var(--blue)}
-.planner .enter-flight{grid-column:3/-1;padding:.65em}
-.planner .map-airport-card{background:#ffffffec;backdrop-filter:blur(12px);box-shadow:0 6px 18px #2146751a;scrollbar-color:#56749770 transparent}
-.planner :is(.map-airport-card h2,.airport-card-title strong,.airport-card-title span,.airport-card-label,.airport-count,.airport-practice-actions p,.airport-practice-actions small,.airport-pick-hint,.city-airport-options strong,.map-attribution,.route-map-heading p,.map-source-caption,.map-source-caption small,.route-endpoint *,.route-summary *,.lighting-choice,.swap-airports){color:var(--ink)}
-.planner .map-airport-card h2,.planner .route-endpoint :is(span,em){white-space:normal;overflow:visible;overflow-wrap:anywhere}
-.planner :is(.route-endpoint,.lighting-choice button,.map-zoom,.airport-picker-trigger,.airport-practice-actions button,.city-airport-options,.city-airport-options button),
-.planner select.menu-select,.menu-dialog .menu-select{
- border:1px solid var(--rule);color:var(--ink);background:#f4f8ff;border-radius:7px;min-height:36px;
-}
-.planner .airport-practice-actions svg{color:var(--blue)}
-.planner :is(.route-endpoint.active,.lighting-choice button[aria-pressed=true],.city-airport-options button[aria-selected=true],button:not(.menu-primary):hover){
- background:#dcecff;color:#004cc4;border-color:var(--blue)
-}
-.planner .lighting-choice{background:#f5faffdd}
-.planner select.menu-select,.menu-dialog .menu-select{font:inherit;font-size:14px;padding:5px;cursor:pointer}
-.planner .route-flight-actions select.menu-select{width:100%;max-width:none}
-.planner .airline-aircraft-unavailable{background:#fff5e3;color:#873c00}
-.planner .map-airport-marker text{stroke:#e7f3ff}
-.planner .origin-dot{background:#004dc7}
-.planner .destination-dot{background:#934511}
-.planner .map-attribution{color:var(--muted);max-height:4em;overflow:auto}
-.planner .airline-map-canvas{min-height:310px}
-@media(max-width:1120px){
- .planner .map-route-tray{grid-template-columns:1fr 32px 1fr minmax(370px,2.5fr)}
- .planner .route-summary{display:none}
- .planner .route-flight-actions{grid-template-columns:repeat(3,minmax(60px,1fr)) minmax(158px,2.6fr)}
- .planner .route-flight-actions select.menu-select{font-size:12px;padding:3px}
-}
-@media(max-width:800px){
- .planner .map-route-tray{grid-template-columns:1fr 36px 1fr}
- .planner .route-flight-actions{grid-column:1/-1}
- .planner .route-map-heading p{display:none}
-}
-@media(max-width:600px){
- .planner{overflow:auto}
- .planner .airline-select,.planner .airline-map-stage{flex:none;overflow:visible}
- .planner .route-flight-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
- .planner .route-livery-control,.planner .route-events,.planner .enter-flight{grid-column:1/-1}
-}
 .menu-home svg{order:-1}
 @media(max-width:420px){.menu-home{gap:.25em}.menu-header .menu-return{width:32px}}
+.menu-dialog .menu-select{border:1px solid var(--rule);color:var(--ink);background:#f4f8ff;border-radius:7px;min-height:36px;font:inherit;font-size:14px;padding:5px;cursor:pointer}
 
-.planner .route-livery-control select.menu-select{font-size:12px}
-.planner .airport-practice-actions>button>svg{color:var(--blue)}
-.planner .swap-airports{min-height:38px}
-@media(max-height:520px) and (min-width:601px){
- .planner .airline-map-canvas{flex-basis:max(236px,calc(100dvh - 128px));min-height:236px}
- .planner .map-attribution{max-height:2.8em}
- .page-airline #levels-title{font-size:20px}
- .planner .airline-map-canvas>.lighting-choice{bottom:20px}
- .planner .airport-practice-actions strong{font-size:11px}
+/* Route geography fills the window. Only the unobstructed viewport is used
+   for the fit calculation, independently of the scrolling dispatch options. */
+.cloud-menu.page-airline{
+ --rail:clamp(335px,28vw,560px);--edge:2vw;--head:max(10.3dvh,52px);
+ --search-top:calc(var(--head) + 5vw + 1vh);--search-height:clamp(40px,3.3vw,62px);
+ overflow:hidden;background:linear-gradient(130deg,#d1eafd,#8ecdf5 60%,#aed8f6);
 }
-@media(max-width:600px){
- .planner .airline-map-canvas>.lighting-choice{top:160px;bottom:auto;left:8px}
- .planner .stacked-map .map-source-caption{top:205px}
- .planner .route-aircraft-control:not(.route-livery-control){grid-column:1/-1}
+.cloud-menu.page-airline::before{display:none}
+.page-airline .menu-header,.page-airline #levels-title{position:relative;z-index:2}
+.page-airline .menu-header{height:var(--head)}
+.page-airline #levels-title{width:fit-content;font-size:min(3.8vw,7vh);margin:1vh 0;pointer-events:none}
+.route-planner{position:absolute;inset:0;overflow:hidden}
+.route-viewport{position:absolute;inset:calc(var(--search-top) + var(--search-height) + 2vh) calc(var(--rail) + var(--edge) + 1vw) 11vh 2vw}
+.world-route-map{display:block;width:100%;height:100%;overflow:visible}
+.route-planner::after,.route-planner::before{
+ content:"";position:absolute;inset:0 0 auto;height:31vh;pointer-events:none;z-index:1;
+ background:linear-gradient(95deg,#f9fcff 3%,#f9fcff33),var(--sky) center 32%/cover;
+ mask-image:linear-gradient(black,transparent);
+}
+.route-planner::before{inset:auto 0 0;height:18vh;transform:rotate(180deg);opacity:.8}
+.route-marker{cursor:pointer;outline:none}
+.route-marker .marker-label{filter:drop-shadow(0 1px 3px #15467324)}
+.route-marker:not([data-pin]) text{paint-order:stroke;stroke:#f5fcff;stroke-width:3px;stroke-linejoin:round}
+.route-marker:is(:hover,:focus-visible) text{fill:#004bb9;text-decoration:underline}
+.route-marker[data-reachable=true] circle:last-of-type{filter:drop-shadow(0 0 4px #009773)}
+.route-marker[data-pin] path{filter:drop-shadow(0 3px 4px #0069ee55)}
+.map-tools,.airport-search,.route-panel,.page-airline .map-attribution{position:absolute;z-index:2}
+.map-tools{bottom:6vh;left:2.6vw;display:flex;gap:.7em}
+.map-tools button,.search-field,.airport-results,.page-airline .map-attribution[open]{
+ color:var(--ink);background:#f9fbfff0;box-shadow:0 3px 12px #1538581a;border:1px solid #fff;
+}
+.map-tools button{width:max(40px,3vw);aspect-ratio:1}
+.page-airline .map-attribution{left:2.6vw;bottom:1.4vh;color:var(--muted);font-size:12px;margin:0;max-width:58vw}
+.page-airline .map-attribution[open]{border-radius:12px;padding:12px;max-height:42vh;overflow:auto}
+.page-airline .map-attribution p{margin:.6em 0 0}
+.page-airline summary,.dispatch-card summary{cursor:pointer}
+.airport-search{left:3.45vw;top:var(--search-top);width:min(max(300px,23.2vw),calc(95vw - var(--rail)));z-index:3}
+.search-field{display:flex;align-items:center;height:var(--search-height);font-size:.92em;gap:.6em;padding-inline:1em;border-radius:3em;border-color:#143e752d}
+.search-field svg{width:1.3em;height:1.3em}
+.search-field input{flex:1;min-width:0;background:none;border:none;color:inherit;user-select:text}
+.search-field input::-webkit-search-cancel-button{display:none}
+.airport-results,.search-hint{margin-top:.5em;font-size:max(12px,.76em)}
+.search-hint{display:flex;align-items:center;gap:6px;margin-left:1em;color:#2b4b68;text-shadow:0 1px 2px white}
+.search-hint i,.airport-results [data-reachable=true]::before{content:"";width:9px;height:9px;flex:none;border-radius:50%;background:#007768}
+.airport-results{border-radius:15px;padding:.6em;max-height:calc(96dvh - var(--search-top) - var(--search-height));overflow:auto}
+.airport-results>b{padding:.45em;display:block}
+.airport-results button{width:100%;border-top:1px solid var(--rule);padding:.65em .45em;text-align:left;justify-content:start}
+.airport-results small{margin-left:auto}
+.airport-results button:is(:hover,:focus){background:#e0eeff}
+.route-panel{
+ top:calc(var(--head) + 1.6vh);right:var(--edge);bottom:6vh;width:var(--rail);
+ display:flex;flex-direction:column;padding:clamp(14px,1.5vw,30px);
+ background:linear-gradient(135deg,#edf7ffda,#f8fbffe8);border:1px solid white;backdrop-filter:blur(20px);
+ box-shadow:0 10px 42px #2356881c;border-radius:1.1em;font-weight:600;font-size:clamp(15px,1.25vw,24px)
+}
+.route-options{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;padding-inline:5px;margin-inline:-5px}
+.route-options h2{font-size:1.75em;margin:0 0 .35em;line-height:1.25}
+.flight-stops{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 .75em}
+.flight-stop{justify-content:start;min-height:max(39px,5.3vh);font-size:1.04em;padding:.22em .25em;text-align:left;line-height:1.25}
+.flight-stop:first-child{border-bottom:1px solid var(--rule);border-radius:0}
+.flight-stop[aria-pressed=true] svg{color:var(--blue);fill:var(--blue)}
+.flight-stop strong{letter-spacing:.045em}
+.swap-airports{grid-column:2;grid-row:1/3;align-self:center;min-width:2.3em;aspect-ratio:1;border:1px solid var(--rule);background:#ffffff7a}
+.route-info,.route-options label,.flight-light,.practice-entry summary{display:flex;align-items:center;justify-content:space-between;gap:.45em}
+.route-info{border-top:1px solid var(--rule);color:var(--muted);font-size:.76em;padding-top:.65em;flex-wrap:wrap}
+.fleet-preview{display:block;object-fit:contain;width:100%;height:clamp(74px,15vh,200px);margin:.35em auto .6em;filter:drop-shadow(0 9px 4px #24456724)}
+.route-options label,.flight-light,.practice-entry summary{min-height:max(38px,5.25vh);border-bottom:1px solid var(--rule)}
+.route-options select{font:inherit;color:inherit;min-width:0;max-width:73%;width:54%;padding:.3em 0;cursor:pointer;border:0;background:transparent;text-overflow:ellipsis}
+.route-options [data-airline-livery]{width:72%;font-size:.86em}
+.runway-pair{display:grid;gap:1em;grid-template-columns:1fr 1fr}
+.runway-pair label{font-size:.82em}
+.runway-pair select{width:4em;flex:none}
+.flight-light span,.practice-entry summary svg:last-child{margin-right:auto}
+.flight-light button{font-size:.86em;min-height:32px;padding:0 .6em}
+.flight-light button[aria-pressed=true]{background:#d8eafe;color:#004dbc}
+.route-options .route-events{cursor:pointer}
+.route-events input{appearance:none;cursor:pointer;background:#92a8ba;border-radius:2em;margin:0;width:2.75em;height:1.55em;padding:.13em}
+.route-events input::after{content:"";display:block;width:1.29em;height:1.29em;background:white;border-radius:50%}
+.route-events input:checked{background:var(--blue)}
+.route-events input:checked::after{margin-left:auto}
+.practice-entry summary{justify-content:start;color:#0055bf;font-size:.88em;border:0;list-style:none}
+.practice-entry summary svg:last-child{margin:0 0 0 auto}
+.practice-entry[open] summary svg:last-child{transform:rotate(180deg)}
+.practice-entry h3{font-size:.9em;margin:.4em 0}
+.practice-entry button[data-level-id]{width:100%;justify-content:start;font-size:.87em}
+.practice-entry small{margin-left:auto}
+.dispatch-warning{font-size:max(12px,.82em);margin:.3em 0 0;padding:.5em .6em;border-radius:7px;color:#843500;background:#fff1dc;line-height:1.4}
+.route-panel .enter-flight{flex:none;font-size:1.21em;margin-top:.65em;min-height:max(40px,6.7vh)}
+.stage .flight-card.dispatch-card{width:min(740px,79cqw);top:50%;transform:translate(-50%,-50%);max-height:84%;font-size:clamp(13px,1.18cqw,19px)}
+.dispatch-card header,.brief-route,.brief-spec{display:flex;align-items:center;justify-content:space-between;gap:.6em}
+.dispatch-card header{color:#0053c9}
+.dispatch-card h1{margin:0;color:var(--ink);font-weight:750}
+.brief-route{background:linear-gradient(110deg,#d3eaff,#eef6ff);padding:.75em 1.1em;border-radius:12px;margin:.8em 0}
+.brief-route>div{display:grid;line-height:1.5;font-weight:600}
+.brief-route strong{font-size:2em;line-height:1.2;letter-spacing:.07em}
+.brief-route>div:last-child{text-align:right}
+.brief-route>div:nth-child(2){text-align:center;color:#004dbc;font-size:.92em}
+.brief-route b{font-size:1.45em}
+.brief-route small{font-weight:500;font-size:.84em}
+.brief-spec{flex-wrap:wrap;border-bottom:1px solid var(--rule);padding:.5em 0;font-size:.92em;color:var(--muted)}
+.brief-spec b{color:var(--ink)}
+.dispatch-card summary{color:var(--blue)}
+.dispatch-card .card-actions{margin-top:1em;align-items:center;gap:.5em}
+.dispatch-card .primary-button{margin-left:auto}
+@media(max-height:760px),(max-width:1060px){
+ .cloud-menu.page-airline{--rail:clamp(275px,33vw,340px);--edge:1.4vw}
+ .route-panel{font-size:14px;bottom:2vh;top:var(--head);padding:12px 16px}
+ .route-options h2{font-size:1.45em}
+ .fleet-preview{height:12vh;margin:.25em auto}
+ .route-options label,.flight-light,.practice-entry summary,.flight-stop{min-height:36px}
+ .route-panel .enter-flight{font-size:1.1em;margin-top:6px}
+}
+@media(max-height:530px),(max-width:720px){
+ .cloud-menu.page-airline{--search-top:82px;--search-height:34px;--head:46px;--rail:min(42vw,294px)}
+ .page-airline #levels-title{font-size:21px}
+ .route-panel{padding:10px 12px;font-size:13px}
+ .airport-search{width:min(300px,calc(94vw - var(--rail)))}
+ .search-hint{font-size:11px;margin-left:0}
+ .map-tools{bottom:9vh}
+ .map-tools button{width:34px;min-height:34px}
+ .route-viewport{bottom:19vh;top:145px}
+ .route-options [data-airline-livery]{font-size:12px}
+ .runway-pair{grid-template-columns:1fr;gap:0}
+ .runway-pair label{font-size:1em}
+ .runway-pair select{width:54%}
+ .page-airline .map-attribution{font-size:10px}
+ .stage .flight-card.dispatch-card{padding:12px 16px}
+}
+@media(orientation:portrait) and (max-width:720px){
+ .cloud-menu.page-airline{--rail:94vw;--edge:3vw}
+ .airport-search{width:80vw}
+ .route-panel{top:54vh}
+ .route-viewport{right:2vw;bottom:55vh}
+ .map-tools{bottom:47vh}
+ .page-airline .map-attribution{bottom:48vh;right:4vw;left:auto}
+ .page-airline .map-attribution[open]{max-width:90vw}
+}
+
+/* Keep camera controls beside the briefing, clear of its heading and actions. */
+@container (max-width:950px){
+ .stage:has(.dispatch-card) .view-selector{
+  flex-direction:column;align-items:stretch;left:1cqw;width:9cqw;padding:2px
+ }
+ .stage:has(.dispatch-card) .view-selector button{justify-content:center;padding:6px 1px;white-space:normal;overflow-wrap:anywhere}
+}
+@container (max-width:850px){
+ .stage:has(.dispatch-card) .view-selector kbd{display:none}
+ .dispatch-card .card-actions{
+  position:sticky;bottom:-12px;background:#f4f8ff;border-top:1px solid var(--rule);
+  margin-inline:-12px;padding:5px 8px;gap:3px
+ }
+ .dispatch-card .card-actions button{padding-inline:.5em}
 }

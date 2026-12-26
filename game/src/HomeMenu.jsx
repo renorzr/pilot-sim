@@ -2,7 +2,8 @@ import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {AirplaneLanding,Clock,Path,AirplaneTilt,ArrowRight,ChartBar,FilmStrip,GraduationCap,Star} from '@phosphor-icons/react';
 import {getLevel} from './missions/catalog.js';
 import {KT} from './sim/constants.js';
-import {bestFlights,summarizeFlights} from './missions/logbook.js';
+import {bestFlights,recentFlight,summarizeFlights} from './missions/logbook.js';
+import {airportOf} from './airports/registry.js';
 import {getLanguage} from './i18n/index.js';
 import {siteUrl} from './urls.js';
 import {LevelSelect,TrainingCount} from './Levels.jsx';
@@ -19,6 +20,22 @@ function FlightName({entry}){
   {level.origin&&<b>{entry.number??level.flight.number} · {level.id.toUpperCase().replace('-',' → ')}</b>}
   {entry.destination&&entry.destination!==entry.planned&&<span>{'实际降落'} · {entry.destination}</span>}
   <span>{level.title}</span><span>{entry.model.toUpperCase()}</span>
+ </>;
+}
+
+function RecentFlight({logbook}){
+ const recent=recentFlight(logbook);
+ if(!recent)return <span>{logbook.available?'暂无飞行记录':'本地存储不可用'}</span>;
+ const level=getLevel(recent.id);
+ const airport=level.stage==='airline'&&!level.origin?airportOf(level.airportId):null;
+ return <>
+  {recent.practice&&<b>阶段练习</b>}
+  {level.origin?<><b>{recent.number} · {recent.origin} → {recent.planned}</b>
+   <span>{airportOf(level.origin).shortName} · {airportOf(level.destination).shortName}</span>
+   {recent.actual&&<span>{'实际降落'} · {recent.actual}</span>}
+  </>:airport?<span>{airport.iata} · {airport.shortName} · {level.mode==='takeoff'?'起飞':'进近着陆'}</span>:
+   <span>{level.stage==='history'?'历史重现':'飞行训练'} · {level.title}</span>}
+  <span>{recent.model.toUpperCase()}</span>
  </>;
 }
 
@@ -120,16 +137,17 @@ export function HomeMenu({catalogViews,airlineDraft,firstMenu,state,started,prog
  const [entry,setEntry]=useState(firstMenu||catalogViews.current[current.stage??'training']?null:{id:current.id});
  const [preferences,setPreferences]=useState(false),[pending,setPending]=useState(null);
  const root=useRef(null),previous=useRef(null);
- const home=page==='home',active=started&&!state.result,recent=logbook.entries[0];
+ const home=page==='home',active=started&&!state.result;
  function navigate(next,row=null){
   onNavigate();
-  if(home)previous.current=document.activeElement?.dataset.stageId||'start';
+  if(home)previous.current=document.activeElement?.matches('.recent-flight')?'.recent-flight':
+   document.activeElement?.dataset.stageId?`[data-stage-id="${next}"]`:'.home-start';
   setPage(next);setEntry(row);
  }
  const open=row=>navigate(getLevel(row.id).stage??'training',row);
  const back=()=>navigate('home');
  useLayoutEffect(()=>{
-  const target=home&&previous.current?root.current.querySelector(previous.current==='start'?'.home-start':`[data-stage-id="${previous.current}"]`):root.current.querySelector('h1');
+  const target=root.current.querySelector(home&&previous.current||'h1');
   target.focus({preventScroll:true});
  },[page]);
  function choose(id,options){
@@ -149,21 +167,22 @@ export function HomeMenu({catalogViews,airlineDraft,firstMenu,state,started,prog
   return ()=>window.removeEventListener('keydown',menuKeys);
  });
  return <section ref={root} className={'cloud-menu page-'+page}
-  style={{'--sky':`url("${siteUrl('assets/sky.jpg')}")`,'--apron':`url("${siteUrl('assets/brand/apron.webp')}")`}}>
+  style={home?undefined:{'--sky':`url("${siteUrl('assets/sky.jpg')}")`,'--apron':`url("${siteUrl('assets/brand/apron.webp')}")`}}>
   <MenuHeader onHome={home?null:back} onReturn={firstMenu?null:onClose}
    languageSwitch={languageSwitch} onSettings={()=>setPreferences(true)} {...settings}/>
   {home?<div className="home-menu">
+   <img className="home-scene" alt="" fetchPriority="high" src={siteUrl('assets/brand/home-apron.webp')}/>
    <div className="home-actions">
     <h1 tabIndex={-1}>准备起飞</h1>
-    <MenuButton primary className="home-start" onClick={active?onResume:recent?()=>open(recent):()=>navigate('training')}>
-     {active?'继续上次飞行':recent?'查看上次任务':'开始训练'}<ArrowRight/>
+    <MenuButton primary className="home-start" onClick={active?onResume:()=>navigate('training')}>
+     {active?'继续上次飞行':'开始新任务'}<ArrowRight/>
     </MenuButton>
     <nav className="stage-tabs home-links" aria-label="飞行阶段">
      {pages.map(([id,title,Icon])=><MenuButton key={id} data-stage-id={id} onClick={()=>navigate(id)}><Icon/>{title}</MenuButton>)}
     </nav>
    </div>
    <MenuButton className="recent-flight" onClick={()=>navigate('records')}>
-    <strong>最近航班</strong>{recent?<FlightName entry={recent}/>:<span>{logbook.available?'暂无飞行记录':'本地存储不可用'}</span>}
+    <strong>最近航班</strong><RecentFlight logbook={logbook}/>
    </MenuButton>
   </div>:<>
    <h1 id="levels-title" tabIndex={-1}>{pages.find(([id])=>id===page)[1]}

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {connect} from './cdp.mjs';
 import {checkEnglishUI} from './check-english-ui.mjs';
-import {TRAINING_MISSIONS,HISTORICAL_MISSIONS} from '../game/src/missions/catalog.js';
+import {TRAINING_MISSIONS,HISTORICAL_MISSIONS,getLevel} from '../game/src/missions/catalog.js';
 import {evidenceDirectory,finishEvidence} from './qa/run.mjs';
 
 const url=process.argv[2]||'http://127.0.0.1:18083/';
@@ -51,6 +51,71 @@ async function size(width,height){
 const stage=id=>click('[data-stage-id='+id+']');
 const home=()=>click('.menu-home');
 const snapshot=expr=>b.evaluate('window.__flightSim.snapshot().'+expr);
+const label=sel=>b.evaluate(query(sel)+'.innerText.trim()');
+const records=()=>b.evaluate(`['levels','recent','completed'].map(k=>localStorage.getItem('pilot-sim.'+k+'.v1'))`);
+
+async function checkScene(home,canvasCount){
+ await tick();
+ const stats=await b.evaluate(`new Promise(resolve=>{
+  const start=window.__flightSim.frameStats();
+  let frames=0;
+  requestAnimationFrame(function count(){
+   if(++frames<5)return requestAnimationFrame(count);
+   const end=window.__flightSim.frameStats(),menu=document.querySelector('.cloud-menu');
+   resolve({
+    scenes:document.querySelectorAll('.home-scene').length,
+    apron:!!menu&&getComputedStyle(menu,'::before').backgroundImage.includes('brand/apron.webp'),
+    canvases:document.querySelectorAll('canvas').length,
+    updates:end.updateCount-start.updateCount,renders:end.renderCount-start.renderCount
+   });
+  });
+ })`);
+ console.log('scene',home,stats);
+ assert.equal(stats.scenes,Number(home));
+ assert.equal(stats.apron,!home);
+ assert.equal(stats.canvases,canvasCount);
+ assert(stats.updates<=5&&stats.renders<=5,'Extra world loop');
+}
+
+async function homeSmoke(){
+ assert.match(await label('.recent-flight'),/暂无飞行记录|No flights yet/);
+ assert.match(await label('.home-start'),/开始新任务|New mission/);
+ const count=await b.evaluate('document.querySelectorAll("canvas").length');
+ await capture('first-home');
+ await click('.home-start');await wait('.catalog');
+ await checkScene(false,count);
+ await home();await focus('.home-start');await checkScene(true,count);
+ console.log('home round trip ms',Date.now()-start);
+}
+
+// Dedicated QA profile with a previous CTU–SHA start and a takeoff personal best.
+async function savedHome(){
+ const before=await records();
+ const count=await b.evaluate('document.querySelectorAll("canvas").length');
+ for(const [width,height] of [[1672,941],[844,390]]){
+  await size(width,height);
+  for(const en of [false,true]){
+   await language(en);
+   const text=await label('.recent-flight');
+   for(const value of [getLevel('ctu-sha').flight.number,'CTU → SHA','A320',en?'Chengdu Shuangliu':'成都双流',en?'Shanghai Hongqiao':'上海虹桥'])assert(text.includes(value),text);
+   assert.equal(await label('.home-start'),en?'New mission':'开始新任务');
+   await capture((en?'en':'zh')+'-'+width+'-home');
+   assert(await b.evaluate(`[...document.querySelectorAll('.page-home button')].every(e=>{
+    const r=e.getBoundingClientRect();
+    return r.top>=0&&r.bottom<=innerHeight&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+   })`),'Offscreen home control');
+  }
+ }
+ await click('.home-start');await wait('[data-level-id=short-landing].selected');
+ await home();
+ for(const [id,sel] of Object.entries({training:'.level-grid',airline:'.enter-flight',history:'[data-level-id=history-sichuan8633]',records:'.flight-log'})){
+  await stage(id);await wait(sel);await checkScene(false,count);
+  await home();await focus('[data-stage-id='+id+']');await checkScene(true,count);
+ }
+ await click('.recent-flight');await wait('.log-starts button');await home();await focus('.recent-flight');
+ await click('.recent-flight');await click('.log-starts button');await wait('[data-route-id=ctu-sha]');
+ await home();assert.deepEqual(await records(),before);
+}
 async function matrix(width,height,en){
  await size(width,height);await language(en);
  const prefix=(en?'en':'zh')+'-'+width+'-';
@@ -127,13 +192,30 @@ async function interactions(){
  assert.equal(await snapshot('mission.practice'),true);
  await capture('practice-briefing');
  await click('.briefing-card .primary-button');await b.waitFor('window.__flightSim.snapshot().playing');
+ await key('KeyF','f');
+ await b.advanceThrust();
+ await b.waitFor('window.__flightSim.snapshot().speed>2');
  await click('.level-menu-button');await wait('.catalog');
  assert.equal(await snapshot('playing'),false);
  const time=await snapshot('time');
+ const position=()=>b.evaluate('(({levelId,phase,x,y,z,time,mission})=>[levelId,phase,x,y,z,time,mission.practice])(window.__flightSim.snapshot())');
+ const paused=await position(),saved=await records();
  await click('.enter-level');await wait('.confirm-panel');await key('Escape');
  await key('KeyP','p');await key('KeyK','k');assert.equal(await snapshot('time'),time);
  await home();await capture('resume');
+ assert.equal(await label('.home-start'),'Resume flight');
+ assert.match(await label('.recent-flight'),/Phase practice/);
+ const count=await b.evaluate('document.querySelectorAll("canvas").length');
+ await stage('history');await checkScene(false,count);await home();await checkScene(true,count);
+ assert.deepEqual(await position(),paused);
  await click('.home-start');await b.waitFor('window.__flightSim.snapshot().playing');
+ await b.waitFor('window.__flightSim.snapshot().time>'+time);
+ const resumed=await position();
+ console.log('resume',paused,resumed);
+ assert.deepEqual(resumed.slice(0,2),paused.slice(0,2));
+ assert.equal(resumed[6],true);
+ assert(resumed[4]<paused[4]&&paused[4]-resumed[4]<30,'Position discontinuity');
+ assert.deepEqual(await records(),saved);
  await click('.level-menu-button');await wait('.catalog');
  await click('.enter-level');await click('.confirm-panel .menu-primary');
  await wait('.briefing-card');assert.equal(await snapshot('mission.practice'),false);
@@ -143,7 +225,10 @@ async function interactions(){
  await b.send('Page.reload');await wait('.home-menu');
  assert.equal(await b.evaluate('document.documentElement.lang'),'en');
  await focus('.home-actions h1');
- assert.equal(await b.evaluate('document.querySelector(".home-start").innerText.trim()'),'Last mission');
+ assert.equal(await label('.home-start'),'New mission');
+ assert.deepEqual(await records(),saved);
+ assert.equal(await b.evaluate('localStorage.getItem("pilot-sim.cloud-quality")'),'low');
+ assert.equal(await b.evaluate('localStorage.getItem("pilot-sim.cabin-motion")'),'0.35');
  await language(false);await size(1672,941);
  await capture('home-recent');await click('.home-start');
  assert.equal(await b.evaluate('document.querySelector(".level-tile.selected").dataset.levelId'),'takeoff');
@@ -240,7 +325,9 @@ async function smoke(){
 }
 try{
  await b.waitFor('window.__flightSim&&!!document.querySelector(".home-menu")',60000);
- if(mode==='smoke')await smoke();
+ if(mode==='home-smoke')await homeSmoke();
+ else if(mode==='home-saved')await savedHome();
+ else if(mode==='smoke')await smoke();
  else if(mode==='catalog'||mode==='history-layout'){
   if(mode==='catalog')await catalog();
   await catalogLayout();

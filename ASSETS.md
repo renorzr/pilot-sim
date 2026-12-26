@@ -6,7 +6,10 @@
 品牌口号为「越过云际。BEYOND THE CLOUDS.」。
 
 首页、菜单、载入窗口与浏览器标签使用[云翼图标](public/assets/brand/cloud-wing.svg)，按用户提供的游戏首页参考图绘制。
-`public/assets/brand/apron.webp` 由 ImageGen 以首页参考图为底图移除界面后生成。首批九张训练 WebP 插图由 ImageGen 参考飞行训练图生成，按场景复用。所有课程、航班、时间和成绩均由游戏单独绘制。
+
+[首页机坪](public/assets/brand/home-apron.webp)为项目场景的离线 WebGL 渲染（2560 × 1440）。使用 `game/src/world.js` 的海岸训练机场、航站楼、山地与云层，以及项目 Skyline 320（`skyline-320-uv1.glb`，云际 v2 涂装、鲨鳍小翼）。取景时将模型摆在机坪，使用低机位、暖光、投影和带沥青纹理的湿地反射。游戏首页只加载导出的静态 WebP。
+
+`public/assets/brand/apron.webp` 用于其他菜单顶部的淡色背景，由 ImageGen 以首页参考图为底图移除界面后生成。首批九张训练 WebP 插图由 ImageGen 参考飞行训练图生成，按场景复用。所有课程、航班、时间和成绩均由游戏单独绘制。
 
 五边飞行、雨雾决断、自动推力失效、ILS 信号丢失、襟翼卡阻、单发失效返场、进近风切变及 A380 一发失效使用游戏机外实景截图。文件以关卡 ID 命名，取景使用对应关卡的飞机、天气和物理飞行状态。封面映射见 [menu-catalog.js](game/src/missions/menu-catalog.js)。
 

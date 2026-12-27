@@ -9,9 +9,13 @@ export function failAutoThrust(s){
  s.systems.autoThrustAvailable=false;s.systems.thrustLocked=true;s.systems.heldCommands=s.engines.map(e=>e.command);s.autoThrust=false;s.autoThrustActive=false;
 }
 export function transferManualThrust(s,value,force=false){
- if(!s.systems?.thrustLocked)return;
+ const training=s.mission?.kind==='athr-failure'&&s.mission.triggered&&!s.mission.leverMatched;
+ if(!s.systems?.thrustLocked&&!training)return;
  const held=s.systems.heldCommands.reduce((a,b)=>a+b,0)/Math.max(1,s.systems.heldCommands.length);
- if(force||value>aircraftDefinition(s).thrust.takeoverThreshold||Math.abs(value-held)<aircraftDefinition(s).thrust.takeoverTolerance){s.systems.thrustLocked=false;if(s.mission)s.mission.manualTakenOver=true;}
+ // A forced disconnect (e.g. TOGA) releases THR LK but does not prove a match.
+ const matched=Math.abs(value-held)<aircraftDefinition(s).thrust.takeoverTolerance;
+ if(training&&matched)s.mission.leverMatched=true;
+ if(force||value>aircraftDefinition(s).thrust.takeoverThreshold||matched){s.systems.thrustLocked=false;if(s.mission)s.mission.manualTakenOver=true;}
 }
 export function loseILS(s){
  if(s.locCaptured)s.selectedHeading=(runwayHeading(s)+s.yaw/RAD+360)%360;

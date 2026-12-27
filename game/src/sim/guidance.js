@@ -23,10 +23,20 @@ export function computeGuidance(s,approachAltitude){
   s.guidance.roll=prior?clamp(lateral.roll,prior.roll-change,prior.roll+change):lateral.roll;
   s.lateralControl={...lateral,time:s.time,roll:s.guidance.roll};
  }else{s.guidance.roll=clamp(wrap(track-s.yaw)*2,-.25,.25);s.lateralControl=null;}
+ // Reach the circuit turn height before its first fix. On the short
+ // weather return, distribute descent across the entire base turn.
+ const circuitClimb=s.mission?.kind==='circuit'&&!s.route?.recovery&&s.route?.index===0;
+ const descentLimit=route?.enroute?-12:s.route?.compact&&s.route.index===3?-2:-5;
  let vs=go?clamp((reference+s.selectedAltitude/FT-s.y)*.15,0,8):
   s.gsCaptured||legacyVisual?-Math.max(20,a.groundSpeed*Math.cos(a.groundTrack))*glideGradient(s)+(approachAltitude(s.z)-s.y)*.16:
-  route&&!clearedFinal?clamp((reference+route.altitude/FT-s.y)*.15,route.enroute?-12:-5,7):
+  route&&!clearedFinal?clamp((reference+route.altitude/FT-s.y)*.15,descentLimit,circuitClimb?12:7):
   clamp((reference+s.selectedAltitude/FT-s.y)*.15,-6,6);
+ // In the FCU exercise the selected rate limits the descent/climb until
+ // altitude capture. The normal altitude law tapers it to zero at the target.
+ if(s.mission?.kind==='autopilot'&&s.mission.selectedVS!=null){
+  const command=s.mission.selectedVS/(60*FT);
+  if(Math.sign(command)===Math.sign(vs))vs=Math.sign(vs)*Math.min(Math.abs(vs),Math.abs(command));
+ }
  if(glide)vs=-a.drag*Math.max(a.tas,20)/(massOf(s)*G);
  if(s.mode==='takeoff'&&!go&&!route)vs=s.airborne?(s.airline?clamp((reference+s.selectedAltitude/FT-s.y)*.15,-3,7):7):0;
  if(s.mode==='landing'&&!go&&(s.y-reference)*FT<(glide?80:30))vs=s.cx780?-1.8:-.7;

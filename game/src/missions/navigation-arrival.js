@@ -1,7 +1,7 @@
 import {G,RAD,KT} from '../sim/constants.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
 const tau=2*Math.PI,positive=a=>(a%tau+tau)%tau,right=h=>({x:Math.cos(h),z:Math.sin(h)}),offset=(p,v,k)=>({x:p.x+v.x*k,z:p.z+v.z*k});
-function arc(entry,exit,center,inbound,outbound,direction,radius){
+export function arc(entry,exit,center,inbound,outbound,direction,radius){
  const angle=positive((outbound-inbound)*direction),count=Math.max(2,Math.ceil(angle/(3*RAD))),path=[];
  for(let i=0;i<=count;i++)path.push(offset(center,right(inbound+direction*angle*i/count),-direction*radius));
  return{entry,exit,center,inbound,outbound,direction,radius,angle,path,seconds:radius*angle};

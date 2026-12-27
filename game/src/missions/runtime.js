@@ -1,3 +1,4 @@
+import {initializeAutopilot,autopilotChecks,autopilotInstruction,updateAutopilot} from './autopilot.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
 import {recoveryInstruction} from './recovery.js';
 import {initializeArrival,preparedAtTouchdown} from './arrival.js';
@@ -16,6 +17,7 @@ export function initializeLevel(s,level,options={}){
   s.z=level.startZ;s.y=aircraftDefinition(s).airframe.referenceHeight+15.24+Math.tan(3*RAD)*s.z;s.previousRA=(s.y-aircraftDefinition(s).airframe.referenceHeight)*FT;
   s.checkpointLabel='关卡起点';
  }
+ if(level.kind==='autopilot')initializeAutopilot(s);
  initializeExpanded(s,level);initializeArrival(s,level,options.arrivalStart);s.weather.ambientTurbulence=options.weather?.ambientTurbulence??.2;
  if(level.kind==='windshear'){
   s.weather.disturbances=[{x:0,z:3900,radiusX:2000,radiusZ:1500,base:0,top:520,wind:{x:1,y:-5,z:-20}}];
@@ -61,6 +63,7 @@ export function beforeLevelPhysics(s,{emit,checkpoint,dt=0}){
  }
 }
 export function levelChecks(s){
+ if(s.mission?.kind==='autopilot')return autopilotChecks(s);
  const expanded=expandedChecks(s);if(expanded)return expanded;
  const m=s.mission,l=getLevel(s.levelId);if(!m||!l)return [];
  const r=ranges(s),ra=height(s),heading=Math.abs(wrap(s.yaw-m.initialHeading))/RAD;
@@ -79,7 +82,8 @@ export function levelChecks(s){
  return [];
 }
 function finish(s,title,detail,score){s.result={success:true,title,detail,score:Math.round(clamp(score,25,100)),levelCleared:!s.mission.practice};}
-export function afterLevelPhysics(s,dt){
+export function afterLevelPhysics(s,dt,checkpoint){
+ if(s.mission?.kind==='autopilot')return updateAutopilot(s,dt,checkpoint);
  if(s.mission?.kind==='airline')return;
  if(isExpanded(s)){afterExpanded(s,dt);return;}
  if(!s.mission)return;
@@ -88,7 +92,8 @@ export function afterLevelPhysics(s,dt){
  if(s.result){
   if(s.result.success){
    if(m.kind==='landing'&&s.landed){
-    const gates=(!s.arrival||preparedAtTouchdown(s))&&(l.scenario!=='full'||(s.gates.length===2&&s.gates.every(g=>g.passed&&!g.preset)&&s.landingChecklistConfirmed));
+    const ils=l.id!=='ils-approach'||(s.locCaptured&&s.gsCaptured&&s.touchdown?.manual&&s.airData.groundSpeed<.6&&[1000,500].every((height,i)=>s.gates[i]?.height===height));
+    const gates=ils&&(!s.arrival||preparedAtTouchdown(s))&&(l.scenario!=='full'||(s.gates.length===2&&s.gates.every(g=>g.passed&&!g.preset)&&s.landingChecklistConfirmed));
     s.result.levelCleared=gates&&!m.practice;
     if(!gates){s.result.title='已停稳 · 稳定进近待完善';s.result.detail=l.scenario==='full'?'接地前需完成着陆构型、检查单并通过两个稳定检查点，可重试本关。':'接地前需完成实际着陆构型和检查单，可重试本关。';}
    }else if(m.kind==='windshear'&&s.landed){s.result.levelCleared=preparedAtTouchdown(s)&&(m.clear||m.avoided)&&m.recovery?.stage==='return'&&!m.practice;if(s.result.levelCleared){s.result.title='风切变返场着陆完成';s.result.detail='已脱离切变、连续返场并完成着陆停稳。';}}else{s.result.levelCleared=false;s.result.detail=m.kind==='landing'?'复飞是有效的安全选择。本关着陆目标尚未完成，可重新练习进近。':'本关目标是识别异常并脱离，请按关卡目标重试。';}
@@ -109,6 +114,7 @@ export function afterLevelPhysics(s,dt){
 
 }
 export function levelInstruction(s){
+ if(s.mission?.kind==='autopilot')return autopilotInstruction(s);
  const recovery=recoveryInstruction(s);if(recovery)return recovery;
  const expanded=expandedInstruction(s);if(expanded)return expanded;
  const m=s.mission;if(!m)return null;const r=ranges(s);

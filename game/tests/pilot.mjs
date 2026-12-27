@@ -12,7 +12,7 @@ export function configureTakeoff(s){
  if(s.flaps===0)stepFlaps(s);
  if((s.airline||s.route)&&!s.autoThrust)toggleAutoThrust(s);
 }
-export function pilotInput(s,{skip=true}={}){
+export function pilotInput(s,{skip=true,respondToMinimum=true}={}){
  if(arrivalPreview(s))return{};if(skip&&canSkipCruise(s)){skipCruise(s);return{};}
  if(!skip&&s.airline&&s.airborne&&s.flaps>0&&s.mode!=='landing'&&radioAltitude(s)>500&&Math.abs(configurationPosition(s)-s.flaps)<.05)stepFlaps(s,-1);
  if(s.airline&&s.airborne&&s.mode==='takeoff'&&radioAltitude(s)>500&&s.throttle>.845)setDetent(s,'CL');
@@ -38,7 +38,7 @@ export function pilotInput(s,{skip=true}={}){
 
  if(kind==='flap-jam'&&s.mission.triggered&&!s.landingChecklistConfirmed)confirmChecklist(s);
  if((kind==='goaround'||kind==='windshear')&&s.mission.triggered&&!s.goAround&&s.mission.recovery?.stage!=='return')beginGoAround(s);
- if(kind==='low-visibility'&&s.mission.triggered&&!s.goAround&&s.mission.recovery?.stage!=='return')beginGoAround(s);
+ if(respondToMinimum&&kind==='low-visibility'&&s.mission.triggered&&!s.goAround&&s.mission.recovery?.stage!=='return')beginGoAround(s);
  if(s.goAround&&!holdConfiguration(s)){
   if(s.verticalSpeed>.5&&s.gear)toggleGear(s);
   if(s.flaps>1&&Math.abs(s.flapPosition-s.flaps)<.05&&s.speed*KT>150)stepFlaps(s,-1);

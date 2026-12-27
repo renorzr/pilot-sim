@@ -2,20 +2,32 @@ import {evidenceDirectory, writeEvidence} from './qa/run.mjs';
 import assert from 'node:assert/strict';
 
 import {connect} from './cdp.mjs';
-import {LEVELS} from '../game/src/missions/catalog.js';
+import {LEVELS,TRAINING_MISSIONS,getLevel} from '../game/src/missions/catalog.js';
 const evidence = await evidenceDirectory('check-expanded', 'check-expanded');
 const url=process.argv[2]||'http://127.0.0.1:18083/',mode=process.argv[3]||'smoke';
 const b=await connect(url,mode==='smoke'||mode==='radio'?1280:800,mode==='smoke'||mode==='radio'?800:500),samples={};
 const snap=()=>b.evaluate('window.__flightSim.snapshot()'),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const tap=async(code,key=code)=>{await b.key(code,key);await b.key(code,key,'keyUp');};
-const choose=async id=>{if(!await b.evaluate('!!document.querySelector(".level-select")'))await b.click('.level-menu-button');await b.evaluate(`document.querySelector('[data-level-id="${id}"]').scrollIntoView({block:'nearest'})`);await b.click(`[data-level-id="${id}"]`);await b.click('.enter-level');await b.waitFor('!document.querySelector(".flight-card .primary-button").disabled',30000);assert.equal((await snap()).levelId,id);};
+const choose=async id=>{
+ if(!await b.evaluate('!!document.querySelector(".level-select")'))await b.click('.level-menu-button');
+ const parent=getLevel(id).optionalFor,tile=`[data-level-id="${parent||id}"]`;
+ await b.evaluate(`document.querySelector('${tile}').scrollIntoView({block:'nearest',inline:'center'})`);
+ await b.click(tile);
+ const entry=parent?'.optional-challenge':'.enter-level';
+ await b.evaluate(`document.querySelector('${entry}').scrollIntoView({block:'nearest'})`);
+ await b.click(entry);
+ await b.waitFor('!document.querySelector(".flight-card .primary-button").disabled',30000);
+ assert.equal((await snap()).levelId,id);
+};
 const start=()=>b.click('.flight-card .primary-button');
 let stickBox,dragging=false;
 async function stick(pitch,roll){if(!stickBox)stickBox=await b.evaluate('(()=>{const r=document.querySelector(".stick-pad").getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height}})()');const pos={x:stickBox.x+(roll+1)*stickBox.w/2,y:stickBox.y+(pitch+1)*stickBox.h/2};await b.send('Input.dispatchMouseEvent',{type:dragging?'mouseMoved':'mousePressed',...pos,button:'left',buttons:1,clickCount:1});dragging=true;}
 async function release(){if(dragging)await b.send('Input.dispatchMouseEvent',{type:'mouseReleased',x:stickBox.x+stickBox.w/2,y:stickBox.y+stickBox.h/2,button:'left',buttons:0,clickCount:1});dragging=false;}
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 try{
- await b.waitFor('window.__flightSim && !!document.querySelector(".level-select")',60000);assert.equal(await b.evaluate('document.querySelectorAll(".level-tile").length'),13);
+ await b.waitFor('window.__flightSim && !!document.querySelector(".home-menu")',60000);
+ await b.click('[data-stage-id=training]');
+ await b.waitFor('!!document.querySelector(".level-select")');assert.equal(await b.evaluate('document.querySelectorAll(".level-tile").length'),TRAINING_MISSIONS.length);
  if(mode==='smoke'||mode==='radio'){
   await b.screenshot(`${evidence}/expanded-menu.png`);
   for(const l of LEVELS){await choose(l.id);const s=await snap();assert(!s.playing);if(l.id==='engine-out')assert(s.route&&!s.route.inFinal);if(l.id==='crosswind')assert(s.weather.runwayFriction<.5&&s.weather.rain>0);if(l.id==='low-visibility'){assert(s.weather.visibility===550);await b.screenshot(`${evidence}/expanded-fog-brief.png`);}}
@@ -25,10 +37,10 @@ try{
   await choose('flap-jam');await start();await tap('KeyF','f');await b.waitFor('window.__flightSim.snapshot().systems.flapsJammed');await tap('KeyC','c');await tap('KeyC','c');samples.jam=await snap();assert.equal(samples.jam.flapPosition,2);assert.equal(samples.jam.vapp,165);assert(samples.jam.landingChecklistConfirmed);assert(await b.evaluate(`document.querySelector('[aria-label="襟翼放一档"]').disabled`));await b.waitFor('window.__flightSim.snapshot().radio.active?.clip.startsWith("flaps-")');await b.screenshot(`${evidence}/expanded-flap-fault.png`);await tap('KeyP','p');
   await choose('crosswind');await start();await sleep(500);await b.screenshot(`${evidence}/expanded-rain.png`);await tap('KeyP','p');
   await choose('low-visibility');await start();await sleep(600);await b.screenshot(`${evidence}/expanded-fog.png`);samples.panelBounds=await b.evaluate('(()=>{const p=document.querySelector(".procedure-panel").getBoundingClientRect(),f=document.querySelector(".fcu-panel").getBoundingClientRect();return{bottom:p.bottom,fcuTop:f.top};})()');assert(samples.panelBounds.bottom<=samples.panelBounds.fcuTop);assert(!(await snap()).systems.visualReferences);await tap('KeyP','p');
-  console.log('13 briefings, capability UI, rain/fog and recorded radio playback/pause/mute passed');
+  console.log('A320 briefings, capability UI, rain/fog and recorded radio playback/pause/mute passed');
  }else if(mode==='faults'){
   for(const id of ['athr-failure','ils-loss','dual-glide']){
-   await choose(id);await start();if(id!=='dual-glide')await tap('KeyA','a');
+   await choose(id);await start();if(id!=='dual-glide'){await tap('KeyI','i');await tap('KeyA','a');}
    await b.waitFor('window.__flightSim.snapshot().mission.triggered',120000);const s=await snap();assert(s.mission.fault);
    await tap('KeyC','c');assert((await snap()).mission.acknowledged);
    if(id==='athr-failure'){

@@ -77,6 +77,7 @@ test('mission inventory covers every entry, briefing, objective and next action'
   for(const [field,value] of Object.entries(m)){
    for(const text of [value].flat())if(typeof text==='string')checkEnglish(t(text,'en'),m.id+'.'+field);
   }
+  if(m.optionalFor)continue;
   const prefix=String(m.order).padStart(2,'0')+' · ';
   assert.equal(t(prefix+m.title,'en'),prefix+t(m.title,'en'));
   assert.equal(t('下一关 · '+m.title,'en'),'Next Mission · '+t(m.title,'en'));

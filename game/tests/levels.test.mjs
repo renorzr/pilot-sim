@@ -3,7 +3,10 @@ import {join} from 'node:path';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,stat} from 'node:fs/promises';
-import {LEVELS,getLevel,nextLevel} from '../src/missions/catalog.js';
+import {t} from '../src/i18n/index.js';
+import {stepVerticalSpeed} from '../src/aircraft/airbus-fcu.js';
+import {getInstruction} from '../src/flight.js';
+import {OPTIONAL_CHALLENGES,LEVELS,getLevel,nextLevel} from '../src/missions/catalog.js';
 import {trimAlpha} from '../src/sim/aerodynamics.js';
 import {holdConfiguration,afterLevelPhysics} from '../src/missions/runtime.js';
 import {createFlight,advanceFlight,advanceSimulation,centerStick,radioAltitude,setMotion,setDetent,setLever,stepFlaps,toggleGear,toggleAP,toggleApproach,toggleAutoThrust,toggleReverse,beginGoAround,confirmAction,restoreCheckpoint,KT} from '../src/flight.js';
@@ -24,13 +27,33 @@ function trigger(id){
  if(id==='flap-jam')stepFlaps(s,1);advance(s,.02);return s;
 }
 
-test('13 ordered levels include a continuous single-engine return, weather and selected failures',()=>{
- assert.equal(LEVELS.length,13);assert.equal(new Set(LEVELS.map(l=>l.id)).size,13);
- LEVELS.forEach((l,i)=>{assert.equal(l.order,i+1);if(i)assert(l.difficulty>=LEVELS[i-1].difficulty);const s=createFlight(null,{levelId:l.id});assert.equal(s.levelId,l.id);assert.equal(s.mission.kind,l.kind);assert(!s.result);});
+test('14 ordered A320 missions include a continuous single-engine return, weather and selected failures',()=>{
+ assert.equal(LEVELS.length,14);assert.equal(new Set(LEVELS.map(l=>l.id)).size,14);
+ LEVELS.forEach((l,i)=>{assert.equal(l.order,i<2?i+1:i+4);if(i)assert(l.difficulty>=LEVELS[i-1].difficulty);const s=createFlight(null,{levelId:l.id});assert.equal(s.levelId,l.id);assert.equal(s.mission.kind,l.kind);assert(!s.result);});
  assert.equal(getLevel('engine-out').kind,'engine-return');assert.equal(nextLevel('dual-glide').id,'a380-takeoff');assert.equal(nextLevel('missing'),null);
 });
-for(const l of LEVELS)test(`whole-level flight: ${l.id}`,()=>{
- const s=flyLevel(createFlight(null,{levelId:l.id}));assert(s.result?.levelCleared,JSON.stringify({id:l.id,result:s.result,phase:s.phase,route:s.route?.index}));
+for(const l of [...LEVELS,...OPTIONAL_CHALLENGES].filter(l=>l.kind!=='autopilot'))test(`whole-level flight: ${l.id}`,()=>{
+ const s=createFlight(null,{levelId:l.id,operationsSeed:42});
+ const durations={'ils-approach':[240,360],circuit:[360,480],'night-landing':[180,240],crosswind:[180,240],'low-visibility':[240,360],'ils-loss':[150,240]};
+ if(durations[l.id]){
+  const [min,max]=durations[l.id],hints=new Set();
+  let last=s.z;
+  for(let i=0;i<max*50&&!s.result;i++){
+   if(i%10===0)hints.add(getInstruction(s));
+   advanceFlight(s,pilotInput(s),.02);
+   assert(Math.abs(s.z-last)<10);last=s.z;
+  }
+  assert(s.time>=min&&s.time<=max,l.id+' '+s.time);
+  assert(s.landed&&s.airData.groundSpeed<.6&&s.touchdown.manual);
+  const prompts={'ils-approach':[/1000 ft/,/500 ft/,/200 ft/],circuit:[/二边/,/三边/,/四边/,/五边/],'night-landing':[/进近灯/,/绿色入口/,/边灯/],crosswind:[/地面航迹/,/去蟹/,/湿跑道/],'low-visibility':[/200 ft/,/复飞/,/再次进近/],'ils-loss':[/ILS 已丢失/,/手飞/]};
+  for(const re of prompts[l.id])assert([...hints].some(h=>re.test(h)),l.id+' '+re);
+  for(const hint of hints)assert.doesNotMatch(t(hint,'en'),/\p{Script=Han}/u,hint);
+  if(l.id==='low-visibility'){assert(s.mission.triggered&&!s.mission.lateDecision&&s.route.compact);assert(s.weather.visibility>=12000);assert(s.mission.recovery.recoveredAt>s.mission.triggerTime+30);}
+  if(l.kind==='night')assert.equal(s.timeOfDay,'night');
+  if(l.kind==='crosswind')assert(s.mission.rolloutOffset>=s.touchdown.offset);
+  assert.equal(recordResult(normalizeProgress(null),s).levels[l.id]?.bestScore,s.result?.score);
+ }else flyLevel(s);
+ assert(s.result?.levelCleared,JSON.stringify({id:l.id,result:s.result,phase:s.phase,route:s.route?.index}));
  if(l.kind==='circuit'||l.kind==='engine-return'){assert.deepEqual(s.route.visited,[0,1,2,3]);assert(s.route.inFinal);assert(s.touchdown&&s.landingChecklistConfirmed);assert(s.gates.every(g=>g.passed&&!g.preset));}
  if(l.kind==='engine-return'){assert.equal(s.engines[0].status,'failed');assert.equal(s.engines[0].thrustN,0);assert.equal(s.airData.groundSpeed,0);}
  if(['takeoff','short-landing','ils-approach','goaround','circuit','crosswind','low-visibility','athr-failure','ils-loss'].includes(l.id))assert.equal(s.radio.emergency,null,`${l.id}: controllable ordinary scenario should not declare an emergency`);
@@ -152,13 +175,13 @@ test('training stages are continuous, unique and keep the mission order within e
  const {TRAINING_MISSIONS}=await import('../src/missions/catalog.js');
  const {trainingStages,trainingOrder,trainingSelection}=await import('../src/missions/menu-catalog.js');
  assert.deepEqual(trainingStages.map(([name,ids])=>[name,ids[0]]),[
-  ['基础操纵','takeoff'],['进阶操作','ils-approach'],['应急处置','athr-failure']
+  ['基础操纵','takeoff'],['进阶操作','autopilot'],['应急处置','athr-failure'],['A380 机型体验','a380-takeoff']
  ]);
- assert.deepEqual(trainingStages.map(([,ids])=>ids.length),[2,7,7]);
+ assert.deepEqual(trainingStages.map(([,ids])=>ids.length),[3,6,5,3]);
  const ids=TRAINING_MISSIONS.map(l=>l.id);
- assert.deepEqual(trainingOrder.toSorted(),ids.toSorted());
+ assert.deepEqual(trainingOrder,ids);
  for(const [,group] of trainingStages)assert.deepEqual(group,ids.filter(id=>group.includes(id)));
- assert.deepEqual(trainingStages[1][1],['ils-approach','goaround','circuit','crosswind','low-visibility','a380-takeoff','a380-landing']);
+ assert.deepEqual(trainingStages[1][1],['autopilot','ils-approach','circuit','night-landing','crosswind','low-visibility']);
  for(const l of TRAINING_MISSIONS){
   assert.equal(trainingSelection(l,{selected:'removed'}),l.id);
   assert.equal(trainingSelection(TRAINING_MISSIONS[0],{selected:l.id}),l.id);
@@ -234,4 +257,123 @@ test('flight report omits missing evidence, preserves zero and separates emergen
   assert.equal(report.score,null);
   assert.equal(report.stars,0);
  }
+});
+
+test('07 validates AP, selected speed, vertical command and a continuous manual hold',()=>{
+ const s=createFlight(null,{levelId:'autopilot',operationsSeed:42});
+ const until=step=>{
+  const start=s.time;
+  while(s.mission.step<step&&!s.result&&s.time-start<120)advanceFlight(s,{},.02);
+  assert.equal(s.mission.step,step,getInstruction(s));
+  assert.doesNotMatch(t(getInstruction(s),'en'),/\p{Script=Han}/u);
+ };
+ assert.match(getInstruction(s),/AP1/);
+ s.selectedHeading=250;advance(s,5);assert.equal(s.mission.step,0);
+ s.selectedHeading=270;toggleAP(s);until(1);assert.match(getInstruction(s),/HDG/);
+ s.selectedHeading=250;advance(s,4);assert.equal(s.mission.step,1);until(2);
+ s.selectedAltitude=4000;until(3);
+ s.selectedSpeed=210;advance(s,6);assert.equal(s.mission.step,3);
+ s.speedMode='selected';until(4);assert.match(getInstruction(s),/V\/S/);
+ for(let i=0;i<3;i++)stepVerticalSpeed(s,-1);
+ advance(s,5);assert.equal(s.mission.step,4);
+ s.selectedAltitude=3000;until(5);
+ assert(Math.abs(s.verticalSpeed*60*3.28084+600)<100);
+ until(6);advance(s,2);assert(!s.result&&s.autoPilot);
+ const unstable=restoreCheckpoint(s);toggleAP(unstable);advance(unstable,4);unstable.roll=.2;advance(unstable,.2);
+ assert(!unstable.result&&unstable.mission.stableSeconds===0);
+ toggleAP(s);until(7);assert(s.time>=180&&s.time<=240);assert(s.result.levelCleared);assert.equal(s.result.score,100);
+ assert.equal(recordResult(normalizeProgress(null),s).levels.autopilot.bestScore,100);
+ const failure=restoreCheckpoint(s);failure.roll=1;advance(failure,.1);assert.equal(failure.result.success,false);
+});
+
+test('08 challenge uses the original independent best, never a required slot or a main pass',()=>{
+ assert.equal(nextLevel('goaround').id,'autopilot');
+ assert.equal(nextLevel('ils-approach').id,'circuit');assert.equal(nextLevel('ils-loss'),null);
+ const levels=Object.fromEntries(LEVELS.filter(l=>l.order<8).map(l=>[l.id,{bestScore:80}]));
+ let p=normalizeProgress({levels:{...levels,'ils-loss':{revision:2,bestScore:89}}});
+ assert.equal(recommendedLevel(p).id,'ils-approach');
+ const s=createFlight(null,{levelId:'ils-approach'});s.result={levelCleared:true,success:true,score:94};
+ p=recordResult(p,s);assert.equal(recommendedLevel(p).id,'circuit');assert.equal(p.levels['ils-loss'].bestScore,89);
+ const challenge=createFlight(null,{levelId:'ils-loss'});challenge.result={levelCleared:true,success:true,score:98};
+ p=recordResult(p,challenge);assert.equal(p.levels['ils-loss'].bestScore,98);assert.equal(p.levels['ils-approach'].bestScore,94);
+ assert.equal(recommendedLevel(normalizeProgress({levels:{...levels,'ils-approach':{bestScore:70}}})).id,'circuit');
+});
+
+for(const l of [...LEVELS.filter(l=>l.order>=7&&l.order<=12),...OPTIONAL_CHALLENGES]){
+ test(l.id+' retries restore the preset and failed/practice scores are excluded',()=>{
+  const start=()=>createFlight(null,{levelId:l.id,operationsSeed:42});
+  const s=start(),practice=restoreCheckpoint(s),p=normalizeProgress(null);
+  assert(practice.mission.practice);assert.equal(practice.timeOfDay,s.timeOfDay);
+  practice.result={success:true,levelCleared:true,score:100};assert.equal(recordResult(p,practice),p);
+  if(l.kind==='autopilot'){s.roll=1;advance(s,.1);}
+  else{
+   s.landed=true;s.touchdown={gearPosition:1,flapPosition:s.landingConfig,checklistConfirmed:true,manual:true,visualReferences:true};
+   s.airData.groundSpeed=0;s.result={success:true,score:99};s.landingChecklistConfirmed=true;
+   if(s.route){s.route.index=4;s.route.inFinal=true;s.route.visited=[0,2,2,3];}
+   if(l.kind==='crosswind')s.yaw=.25;
+   afterLevelPhysics(s,.02);
+  }
+  assert(!s.result.levelCleared);assert.equal(recordResult(p,s),p);
+  const retry=start();assert(!retry.result&&!retry.mission.practice&&!retry.mission.triggered);assert.equal(retry.z,practice.z);
+  assert.equal(retry.timeOfDay,l.kind==='night'?'night':'day');
+ });
+}
+
+test('night and ILS loss require visual contact at decision height, even if the runway appears later',()=>{
+ for(const id of ['night-landing','ils-loss']){
+  const s=trigger(id);if(s.mission.fault){confirmAction(s);toggleAP(s);assert(!s.autoPilot);}
+  s.weather.visibility=100;s.z=850;s.y=2.8+205/3.28084;
+  advance(s,1);assert(s.mission.missedVisual);assert.match(getInstruction(s),/复飞/);
+  s.weather.visibility=12000;advance(s,.1);assert(s.systems.visualReferences);
+  assert(beginGoAround(s));assert(!s.mission.missedVisual&&!s.result);
+  if(id==='ils-loss')assert(!s.systems.ils.localizer);
+ }
+});
+
+test('wet runway heading and rollout drift affect score, leaving the pavement fails',()=>{
+ function score(yaw,x){
+  const s=createFlight(null,{levelId:'crosswind'});
+  Object.assign(s,{landed:true,airborne:false,yaw,x,touchdown:{gearPosition:1,flapPosition:3,checklistConfirmed:true,descent:1,offset:1,z:-300}});
+  s.airData.groundSpeed=4;afterLevelPhysics(s,.02);assert.equal(s.result,null);
+  s.airData.groundSpeed=0;s.result={success:true};afterLevelPhysics(s,.02);return s.result;
+ }
+ assert(score(0,1).score>score(.1,8).score);assert(!score(0,31).levelCleared);
+});
+
+test('12 freezes the decision at minimum, archives it through TOGA and deducts ten for a late response',()=>{
+ const s=createFlight(null,{levelId:'low-visibility',operationsSeed:42});
+ while(!s.mission.triggered&&s.time<28)advanceFlight(s,pilotInput(s),.02);
+ const decision=restoreCheckpoint(s);
+ assert(decision.mission.triggered&&decision.mission.missedVisual&&decision.mission.decisionHeight<=200);
+ assert.equal(decision.mission.lateDecision,false);
+ // Withhold TOGA while following the approach all the way to touchdown.
+ const blindInput=f=>pilotInput(f,{respondToMinimum:false});
+ advance(decision,70,blindInput);
+ assert(decision.landed&&!decision.result.levelCleared);assert.match(decision.result.detail,/目视/);
+ while(radioAltitude(s)>90&&!s.result&&s.time<40)advanceFlight(s,blindInput(s),.02);
+ assert(s.mission.lateDecision);assert(beginGoAround(s));
+ const retry=restoreCheckpoint(s);
+ assert(retry.goAround&&retry.mission.lateDecision&&retry.mission.practice);
+ assert(!retry.landingChecklistConfirmed);
+ flyLevel(s,450);assert(s.result?.levelCleared);assert.match(s.result.detail,/10/);
+ const late=s.result.score;
+ s.mission.lateDecision=false;afterLevelPhysics(s,.02);assert.equal(s.result.score,late+10);
+});
+
+test('09 preserves the ordered original circuit across a go-around and flies the return before scoring',()=>{
+ const s=createFlight(null,{levelId:'circuit',operationsSeed:42});
+ while(!s.result&&s.time<490&&(!s.route.inFinal||radioAltitude(s)>680))advanceFlight(s,pilotInput(s),.02);
+ assert(s.route.inFinal&&beginGoAround(s));assert(s.mission.circuitCompleted&&!s.result);
+ const retry=restoreCheckpoint(s);assert(retry.goAround&&retry.mission.circuitCompleted);
+ flyLevel(s);assert(s.route.recovery&&s.route.inFinal);assert(s.result?.levelCleared);
+ s.mission.circuitCompleted=false;afterLevelPhysics(s,.02);assert(!s.result.levelCleared);
+});
+
+test('10 loss of lights calls for a go-around and night persists through the return',()=>{
+ const s=createFlight(null,{levelId:'night-landing',operationsSeed:42,weather:{visibility:350}});
+ while(!s.result&&s.time<210&&!s.mission.missedVisual)advanceFlight(s,pilotInput(s),.02);
+ assert(s.mission.missedVisual);assert.match(getInstruction(s),/复飞/);
+ assert(beginGoAround(s));assert.equal(restoreCheckpoint(s).timeOfDay,'night');
+ s.weather.visibility=18000;flyLevel(s);
+ assert.equal(s.timeOfDay,'night');assert(s.result?.levelCleared&&s.touchdown.visualReferences);
 });

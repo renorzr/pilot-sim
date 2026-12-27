@@ -1,4 +1,4 @@
-import {curriculum} from './menu-catalog.js';
+import {trainingOrder,trainingStages} from './menu-catalog.js';
 import {flightIdentity} from './flight-identity.js';
 import {geoDistance} from './route-geography.js';
 import {AIRPORTS,airportOf,airportBaseId,runwayOf} from '../airports/registry.js';
@@ -28,7 +28,7 @@ const entries=[
   goal:'听到指令后中止着陆，重新建立稳定爬升。',focus:'TOGA、正爬升与构型清理',
   description:'从稳定进近开始。800 ft 收到指令后 10 秒内选 TOGA，跟随 FD。正爬升收轮，150 kt 后逐档收襟翼，L 选择 CL。保持爬升通过 3,000 ft。',
   objectives:['收到指令后选择 TOGA','正爬升收轮，襟翼收至 1 或以下','150–220 kt，爬升至 3,000 ft 并稳定 3 秒'],keys:'点击复飞 · G 收轮 · Shift+F 收襟翼 · L 选择 CL'},
- {id:'short-landing',title:'转入五边着陆',difficulty:1,duration:'约 2–3 分钟',goal:'从跑道侧方建立进近，自行完成着陆准备。',focus:'对正、构型、拉平与停稳',description:'从跑道侧方、1500 ft / 195 kt 开始，初始收轮、襟翼 0。I 预位后按 FD 转向截获，逐级放襟翼、放轮，B / M 预位并 C 检查。30 ft 附近拉平、Z 怠速，接地后制动。',objectives:['转向对正、减速并完成着陆构型','轻柔拉平并在跑道接地','制动至完全停稳'],keys:'I / A · F / G · B / M / C · Z / V / 空格'},
+ {id:'short-landing',title:'转入五边着陆',category:'操纵基础',difficulty:1,duration:'约 2–3 分钟',goal:'从跑道侧方建立进近，自行完成着陆准备。',focus:'对正、构型、拉平与停稳',description:'从跑道侧方、1500 ft / 195 kt 开始，初始收轮、襟翼 0。I 预位后按 FD 转向截获，逐级放襟翼、放轮，B / M 预位并 C 检查。30 ft 附近拉平、Z 怠速，接地后制动。',objectives:['转向对正、减速并完成着陆构型','轻柔拉平并在跑道接地','制动至完全停稳'],keys:'I / A · F / G · B / M / C · Z / V / 空格'},
  {id:'autopilot',title:'自动驾驶入门',kind:'autopilot',mode:'enroute',duration:'约 3–4 分钟',
   goal:'用 FCU 控制航迹与能量，平稳接回操纵。',focus:'AP1、航向、高度、速度与垂直速度',
   description:'从 3000 ft 平飞开始。接通 AP1，用面板加减键依次选择 HDG 250°、ALT 4000 ft 和 SPD 210 kt。再选 V/S −600 ft/min、ALT 3000 ft。改平后断开 AP1，保持稳定 15 秒。',
@@ -79,17 +79,18 @@ export const AIRLINE_ROUTES=orderedPairs.map(([origin,destination])=>{const a=AI
 export const HISTORICAL_MISSIONS=[{...base,eventDate:'2009-01-15',id:'history-us1549',revision:4,stage:'history',airportId:'us1549',order:1,title:'全美航空 1549 · 哈德逊河迫降',category:'历史重现',kind:'historical',mode:'historical',scenario:'historical',landingConfig:2,difficulty:3,duration:'约 5～8 分钟',goal:'在双发失去推力后完成机组决策、手动迫降与可撤离漂浮。',focus:'机组协作、无动力能量与水上迫降',description:'基于调查报告改编的简化模拟。鸟击后副驾驶操纵，你选择处置与着陆策略；确认水上迫降后接管。收轮，按能量选择 CONF 2，保持机翼平稳并轻柔入水。提前接管和末进近为练习，不计正式成绩。',objectives:['评估机场候选并明确迫降决策','手动管理空速、航迹与入水构型','完成水上减速，保持可撤离的漂浮条件'],keys:'决策按钮 · ↓ / ↑ 俯仰 · ← / → 滚转 · F 襟翼 · G 起落架',requiresLanding:false}];
 HISTORICAL_MISSIONS.push({...base,eventDate:'2010-11-04',id:'history-qf32',revision:1,aircraftModel:'a380',stage:'history',airportId:'changi',order:2,title:'澳航32 · 受损巨无霸返场',category:'历史重现',kind:'qf32',mode:'enroute',scenario:'qf32',massTonnes:450,landingConfig:3,difficulty:3,duration:'约 15–20 分钟',goal:'评估受损A380的剩余能力，返场停稳并安全组织下机。',focus:'多系统损伤、着陆性能与地面安全',description:'基于澳航32调查资料改编。离场后遭遇二号发动机严重故障，在机组协作下确认剩余能力、检查操纵、计算着陆性能，返回樟宜20C跑道。停稳后仍需检查发动机、燃油和下机路线。历史损伤与随机挑战分开记录；随机挑战为历史事件改编。',objectives:['稳定飞行，评估损伤并完成操纵检查','按实际构型返场，手动接地并在跑道内停稳','核对地面危险，组织安全受控下机'],keys:'处置按钮 · A 自动驾驶 · W / S 推力 · F 襟翼 · 备用放轮 · V 反推 · 空格制动',requiresLanding:true});
 HISTORICAL_MISSIONS.push({...base,eventDate:'2018-05-14',id:'history-sichuan8633',revision:8,aircraftModel:'a319',stage:'history',airportId:'shuangliu',order:3,title:'川航8633 · 高原失压备降',category:'历史重现',kind:'sichuan',mode:'enroute',scenario:'sichuan',massTonnes:64.5,landingConfig:3,difficulty:3,duration:'核心操作约15分钟 · 可连续飞行',goal:'权衡供氧与下降时机，脱离山区，在双流02R手动备降并组织救护。',focus:'风挡脱落、失压、地形与手动飞行',description:'基于2018年川航8633调查报告改编。风挡脱落后，选择专心操纵并寻找安全下降通道，或冒险完成面罩佩戴。缺氧通过视野变化表现，寒冷独立影响操作；失能后可能在险情中苏醒。备降成都双流02R。',objectives:['保持飞机，权衡面罩与下降并组织机组协作','沿安全航路离开高地，逐步下降','手动着陆停稳，机组自动组织地面救援'],keys:'O 面罩 · 处置按钮 · W / S 推力 · F / G 构型 · 空格制动',requiresLanding:true});
-// Model-specific presets share the training menu and progression. IDs and
-// revisions stay stable so existing A320/A380 scores remain valid.
-const aircraftLessons=[
+// Retain these presets for flight records, replay and simulation fixtures only.
+export const AIRCRAFT_MISSIONS=[
  {...base,id:'a380-takeoff',aircraftModel:'a380',stage:'training',title:'A380 · 四发起飞',category:'A380 机型体验',mode:'takeoff',kind:'takeoff',massTonnes:450,targetAltitude:500,difficulty:1,duration:'约 2 分钟',requiresLanding:false,goal:'驾驶双层四发客机完成起飞与稳定爬升。',focus:'大质量、柔和抬轮与收轮',description:'450 t 起飞练习。按住 W 或用推力杆推至 TOGA，150 kt 后柔和后拉至约 10° 并松杆。A380 的发动机和姿态响应较慢，提前规划；正爬升 G 收轮，在 500 ft 以上稳定。使用简化驾驶舱，四台发动机独立显示。',objectives:['四台发动机建立起飞推力，150 kt 后抬轮','正爬升后收起五组起落架','500 ft 以上保持空速、航向与稳定爬升'],keys:'按住 W 至 TOGA · ↓ 柔和后拉 · G 收轮'},
  {...base,id:'a380-landing',aircraftModel:'a380',stage:'training',title:'A380 · 进近着陆',category:'A380 机型体验',kind:'landing',scenario:'full',massTonnes:380,landingConfig:4,difficulty:2,duration:'约 4–6 分钟',requiresLanding:true,arrivalProfile:{x:-900,z:24000,altitude:3000,speed:220,heading:12},goal:'提前减速、配置双层客机，并手动着陆停稳。',focus:'能量管理、四发仪表与内侧反推',description:'380 t 进近练习。从跑道侧方 3000 ft / 220 kt 开始，收轮、襟翼 0。I 预位，A 可辅助截获；提前减速、逐级放襟翼和起落架，B / M 预位并 C 检查。FULL 目标 150 kt；200 ft 以下手飞，30 ft 附近轻柔拉平并 Z 怠速。接地后 V 使用 2、3 号发动机反推，配合刹车停稳。',objectives:['完成构型与检查，通过 1000 / 500 ft 稳定门','手动拉平并在跑道接地','使用内侧两台发动机反推及刹车停稳'],keys:'I / A · F / G · B / M / C · Z / V / 空格'},
  {...base,id:'a380-engine-out',aircraftModel:'a380',stage:'training',title:'A380 · 一发失效',category:'A380 机型体验',mode:'takeoff',kind:'engine-out',massTonnes:430,difficulty:3,targetAltitude:1000,duration:'约 2–3 分钟',requiresLanding:false,goal:'一台发动机失效后，使用其余三台保持稳定爬升。',focus:'外侧发动机失效、不对称推力与方向',description:'430 t 起飞练习。150 kt 后柔和抬轮，正爬升收轮。180 ft 后 1 号外侧发动机失效；C 确认，保持 TOGA，并适当减小爬升姿态以保留空速。其余三台发动机继续工作；跟随 FD，在 1000 ft 以上保持 155–250 kt、航向与稳定爬升 5 秒。',objectives:['识别并确认 1 号发动机失效','使用其余三台发动机保持空速与方向','收轮，在 1000 ft 以上稳定爬升 5 秒'],keys:'按住 W 起飞 · ↓ / ↑ 俯仰 · G 收轮 · C 确认 · Q / E 方向舵'},
 ];
-const byId=new Map([...lessons,...aircraftLessons].map(l=>[l.id,l]));
-export const TRAINING_MISSIONS=curriculum.flatMap(([,items])=>items.map(([order,id])=>({...byId.get(id),order})));
-export const LEVELS=TRAINING_MISSIONS.filter(l=>l.aircraftModel==='a320');
-export const AIRCRAFT_MISSIONS=TRAINING_MISSIONS.filter(l=>l.aircraftModel==='a380');
+const byId=new Map(lessons.map(l=>[l.id,l]));
+export const TRAINING_MISSIONS=trainingOrder.map((id,i)=>({
+ ...byId.get(id),order:i+1,category:trainingStages.find(([,ids])=>ids.includes(id))[0]
+}));
+export const LEVELS=TRAINING_MISSIONS;
+const retired=[byId.get('short-landing'),...AIRCRAFT_MISSIONS];
 HISTORICAL_MISSIONS.push({...base,eventDate:'2009-06-01',id:'history-af447',revision:2,aircraftModel:'a330-203',stage:'history',airportId:'af447',order:4,title:'法航447 · 识别失速并挽救航班',category:'历史改编',kind:'af447',mode:'enroute',scenario:'af447',massTonnes:205,difficulty:3,duration:'约 2–5 分钟',goal:'识别空速异常与失速，降低迎角并持续恢复可控飞行。',focus:'高空手飞、失速识别与能量管理',description:'基于BEA调查资料的改变结局模拟。引导从夜间高空空速异常、自动系统断开开始；挑战从已明显恶化的失速状态开始。实际航班坠海，228人遇难。两个起点为可玩性校准，不是事故精确状态。',objectives:['识别空速异常、自动驾驶断开与飞控降级','降低迎角，允许损失高度并管理推力','持续20秒保持安全空速、姿态与稳定飞行'],keys:'↑ 前推降低机头 · ↓ 后拉抬头 · ← / → 坡度 · W / S 人工推力',requiresLanding:false});
 HISTORICAL_MISSIONS.push({...base,eventDate:'2010-04-13',id:'history-cx780',revision:2,aircraftModel:'a330-342',stage:'history',airportId:'hongkong-2010-v1',recordedAirport:true,order:5,title:'国泰780 · 推力失控下的高速迫降',category:'历史改编',kind:'cx780',mode:'landing',scenario:'cx780',massTonnes:173.6,landingConfig:2,difficulty:3,duration:'约 4 分钟',goal:'手飞切入香港历史 07L，在跑道铺面内停稳。',focus:'不对称推力、侧风手飞与高速制动',description:'2010 年 4 月 13 日 · A330-342 / B-HLL。燃油污染阻碍两台发动机的燃油计量。从跑道海侧开始，在推力受限时手飞转入并管理能量。',objectives:['手飞转入 07L，接地前去蟹','在 07L 接地并在铺面内停稳','控制高速滚跑的轮刹热负荷'],keys:'Q / E 方向舵 · J / N 发动机主开关 · X 空中减速板 · Y 驻车',requiresLanding:true});
 import {layout as michoud} from '../history/taca110/layout.js';
@@ -102,8 +103,9 @@ HISTORICAL_MISSIONS.push({...base,eventDate:'1988-05-24',id:michoud.levelId,airc
  keys:'↑ ↓ PITCH · ← → ROLL · Q/E YAW · G GEAR · F FLAPS · SPACE BRAKE'});
 HISTORICAL_MISSIONS.push({...base,eventDate:'2019-08-15',id:"history-ural178",revision:1,aircraftModel:"a321-211",stage:"history",airportId:"ural178-2019-v4",recordedAirport:true,order:7,title:"乌拉尔航空 178 · 玉米田迫降",category:"历史重现",kind:"off-field",mode:"takeoff",scenario:"ural178",massTonnes:82.167,difficulty:3,duration:"约 3 分钟",goal:"从茹科夫斯基 12 跑道起飞，双发鸟击后保护机上乘员。",focus:"残余推力、机腹滑停与撤离",description:"2019-08-15 · A321-211 / VQ-BOZ。起飞后遭遇鸟击，左发接近慢车，右发推力不稳。机上共有 233 人。",objectives:["遵守塔台许可","控制接地姿态与下沉率","停稳关车，组织撤离"],keys:"W / S 推力 · 方向键操纵 · 空格刹车",requiresLanding:false});
 export const ALL_MISSIONS=[...TRAINING_MISSIONS,...OPTIONAL_CHALLENGES,...AIRPORT_MISSIONS,...AIRLINE_ROUTES,...HISTORICAL_MISSIONS];
-export const getLevel=id=>ALL_MISSIONS.find(l=>l.id===id)||null;
-export const nextLevel=(id,model,options={})=>{const list=AIRLINE_ROUTES.some(l=>l.id===id)?AIRLINE_ROUTES:AIRPORT_MISSIONS.some(l=>l.id===id)?AIRPORT_MISSIONS:TRAINING_MISSIONS,i=list.findIndex(l=>l.id===id);return i<0?null:list.slice(i+1).find(l=>!l.optional&&(!model||missionSupportsAircraft(l,model,options)))||null;};
+export const playableLevel=id=>ALL_MISSIONS.find(l=>l.id===id)??null;
+export const getLevel=id=>playableLevel(id)??retired.find(l=>l.id===id)??null;
+export const nextLevel=(id,model,options={})=>{const list=AIRLINE_ROUTES.some(l=>l.id===id)?AIRLINE_ROUTES:AIRPORT_MISSIONS.some(l=>l.id===id)?AIRPORT_MISSIONS:TRAINING_MISSIONS,i=list.findIndex(l=>l.id===id);return i<0?null:list.slice(i+1).find(l=>(!model||missionSupportsAircraft(l,model,options)))||null;};
 export const starsFor=score=>score>=90?3:score>=75?2:1;
 
 // Display the actual selected runway while retaining stable mission/progress IDs.

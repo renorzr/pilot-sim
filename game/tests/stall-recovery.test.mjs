@@ -2,7 +2,7 @@ import test from'node:test';import assert from'node:assert/strict';
 import {createFlight,advanceFlight,radioAltitude,beginGoAround,restoreCheckpoint,saveCheckpoint,KT} from'../src/flight.js';
 import {liftMaximum,liftZero,refreshAirData} from'../src/sim/aerodynamics.js';import {AIRFRAME}from'../src/sim/constants.js';
 import {createStallWarning,updateStallWarning}from'../src/sim/stall-warning.js';import{requiresLanding}from'../src/missions/recovery.js';
-import{LEVELS,OPTIONAL_CHALLENGES}from'../src/missions/catalog.js';import{flyLevel,pilotInput}from'./pilot.mjs';import{sampleCabinMotion}from'../src/sim/cabin-motion.js';
+import{LEVELS,OPTIONAL_CHALLENGES,getLevel}from'../src/missions/catalog.js';import{flyLevel,pilotInput}from'./pilot.mjs';import{sampleCabinMotion}from'../src/sim/cabin-motion.js';
 const warn=(s,ratio,dt=.02)=>{s.airData.alpha=ratio*(liftMaximum(s.flapPosition)-liftZero(s.flapPosition))/AIRFRAME.liftSlope;s.airData.stalled=ratio>1;const out=[];updateStallWarning(s,dt,(_,text,spoken)=>out.push({text,spoken}));return out;};
 test('stall warning precedes the actual lift peak and follows the actual flap-dependent AoA',()=>{
  for(const flap of[0,1,2,3,4]){const s=createFlight('landing');s.flapPosition=flap;assert.equal(warn(s,.84).length,0);assert.equal(s.stallWarning.level,0);warn(s,.88);assert.equal(s.stallWarning.level,1);assert(!s.stallWarning.active);const calls=warn(s,.96);assert(s.stallWarning.active&&!s.airData.stalled);assert.equal(calls[0].spoken,'Stall, stall');}
@@ -21,7 +21,7 @@ test('ordinary takeoff and normal landings do not raise a red stall warning',()=
  for(const id of['takeoff','short-landing']){const s=createFlight(null,{levelId:id});for(let i=0;i<15000&&!s.result;i++){advanceFlight(s,pilotInput(s),.02);assert(!s.stallWarning.active,`${id} ${s.time}`);}assert(s.result?.levelCleared);}
 });
 test('A320 landing and return tasks require a landing after a missed approach',()=>{
- for(const l of [...LEVELS,...OPTIONAL_CHALLENGES]){assert.equal(requiresLanding(createFlight(null,{levelId:l.id})),!['taxi','takeoff','handling','energy','basic-landing','goaround','autopilot','rejected-takeoff','windshear'].includes(l.id));}
+ for(const l of [...LEVELS,...OPTIONAL_CHALLENGES,getLevel('short-landing')]){assert.equal(requiresLanding(createFlight(null,{levelId:l.id})),!['taxi','takeoff','handling','energy','basic-landing','goaround','autopilot','rejected-takeoff','windshear'].includes(l.id));}
 });
 for(const id of['short-landing','ils-approach','ils-loss','athr-failure','flap-jam'])test(`a continuous missed approach in ${id} ends only after a real landing`,()=>{
  const s=createFlight(null,{levelId:id});let ga=false,seenReturn=false,maxJump=0,returnFault=null;

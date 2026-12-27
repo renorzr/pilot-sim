@@ -70,8 +70,9 @@ import {dispatchAvailability} from './missions/aircraft-selection.js';
 import {HomeMenu} from './HomeMenu.jsx';
 import {MenuButton,MenuDialog,PauseMenu} from './MenuComponents.jsx';
 import {LevelResult} from './Levels.jsx';
-import {getLevel,flightLevel,nextLevel} from './missions/catalog.js';
-import {loadProgress,saveProgress,recordResult,recommendedLevel} from './missions/progress.js';
+import {trainingSelection} from './missions/menu-catalog.js';
+import {playableLevel,flightLevel,nextLevel} from './missions/catalog.js';
+import {loadProgress,saveProgress,recordResult,recommendedLevel,loadTrainingSelection,saveTrainingSelection} from './missions/progress.js';
 import {useLanguage} from './i18n/hooks.js';
 import {radioLineText,getLanguage,setLanguage,missingTranslations} from './i18n/index.js';
 import {hasHistoricalRadio,isGatePreparation,matchesRadioPlayback,holdRadioForPlayback,setRadioLanguage} from './comms/radio.js';
@@ -114,12 +115,16 @@ export function App(){
   const viewState=useRef(null);if(!viewState.current){let mode='cockpit';try{mode=localStorageSafe()?.getItem('pilot-sim.view')||mode;}catch{}viewState.current=createViewState(mode);}
   const[viewMode,setViewModeUI]=useState(viewState.current.mode),[externalInstruments,setExternalInstruments]=useState(true),cameraPointers=useRef(new Map());
   const[historyProgress,setHistoryProgress]=useState(()=>loadHistoricalProgress(localStorageSafe()));
-  const catalogViews=useRef({});
+  const catalogViews=useRef({saveTrainingSelection:id=>saveTrainingSelection(localStorageSafe(),id)});
   const [firstMenu,setFirstMenu]=useState(true);
   const [logbook,setLogbook]=useState(()=>readLogbook(localStorageSafe()));
   const [selectionError,setSelectionError]=useState('');
   const[progress,setProgress]=useState(()=>loadProgress(localStorageSafe())),[showLevels,setShowLevels]=useState(true);
-  if(!flight.current)flight.current=createFlight(null,{levelId:recommendedLevel(progress).id});
+  if(!flight.current){
+    const selected=trainingSelection(recommendedLevel(progress),{selected:loadTrainingSelection(localStorageSafe())});
+    catalogViews.current.training={selected,detail:0};
+    flight.current=createFlight(null,{levelId:selected});
+  }
   const recording=useRef(null),replay=useRef(null),levelsVisible=useRef(showLevels);
   if(!recording.current){recording.current=new FlightRecording();if(!flight.current.historical&&!flight.current.qf32&&!flight.current.sichuan||flight.current.mission.practice)recording.current.observe(flight.current);}
   const[resultPanel,setResultPanel]=useState(true),[replayState,setReplayState]=useState(null);
@@ -240,7 +245,7 @@ export function App(){
   },[flightPaused,publish,handleAirportChange,releaseControls]);
   const start=useCallback(()=>{
     const s=flight.current;
-    if(!startedRef.current&&s.airline&&!dispatchAvailability(getLevel(s.levelId),s.aircraft.model,s).available)return;
+    if(!startedRef.current&&s.airline&&!dispatchAvailability(playableLevel(s.levelId),s.aircraft.model,s).available)return;
     if(cruise.current?.active)return;if(!loaded||error||flight.current.result||window.matchMedia('(orientation: portrait)').matches)return;if(!presentation.current?.kind?.startsWith('history-')&&presentation.current?.kind!=='qf32-intro'&&presentation.current?.kind!=='sichuan-intro')recording.current.observe(flight.current);startedRef.current=true;setStarted(true);updatePlaying(true);sound.current?.start().catch(()=>{});},[loaded,error,updatePlaying]);
   const pause=useCallback(()=>{if(cruise.current?.active)return;if(!started){start();return;}updatePlaying(!running.current);if(running.current)sound.current?.start().catch(()=>{});},[started,start,updatePlaying]);
   const skipFailure=useCallback(()=>{finishFailurePrelude(failure.current);sound.current?.stopFailure();setFailureState(failureStatus(failure.current));},[]);
@@ -249,8 +254,9 @@ export function App(){
   const reset=useCallback(async(mode,autoStart=false,options={})=>{
     if(autoStart&&flightPaused())return;
     const request=++selection.current;
-    const mission=getLevel(options.levelId||flight.current.levelId);
-    if(mission?.recordedAirport){
+    const mission=playableLevel(options.levelId||flight.current.levelId);
+    if(!mission)return;
+    if(mission.recordedAirport){
       try{
         const {prepareRecordedAirport}=await import('./replay/recorded-airports.js');
         await prepareRecordedAirport({levelId:mission.id,airportId:mission.airportId});
@@ -261,6 +267,12 @@ export function App(){
     clearCx780Stop();sound.current?.stopFailure();failure.current=null;setFailureState(null);
     const levelId=options.levelId||flight.current.levelId;
     if(levelId!==flight.current.levelId)failureCounts.current.clear();
+    // Settlement can advance directly to a briefing without mounting the strip.
+    const selected=mission.optionalFor??levelId;
+    if((mission.stage??'training')==='training'&&catalogViews.current.training.selected!==selected){
+      catalogViews.current.training={selected,detail:0};
+      catalogViews.current.saveTrainingSelection(selected);
+    }
     const previousAirport=worldManager.current?.current()?.id??flight.current.airportId;
     resetCameraTransition(viewState.current);cameraPointers.current.clear();
     const previous=flight.current,preserve=previous.levelId===levelId?{pilotVoice:previous.radio.pilotVoice,towerVoice:previous.radio.towerVoice,towerVoices:previous.radio.towerVoices,copilotVoice:previous.radio.copilotVoice}:{};
@@ -307,7 +319,7 @@ export function App(){
       setHistoryProgress(next);saveHistoricalProgress(localStorageSafe(),next);
     }
     const updated=recordResult(progress,state);
-    setProgress(updated);saveProgress(localStorageSafe(),updated);
+    if(updated!==progress){setProgress(updated);saveProgress(localStorageSafe(),updated,state.levelId);}
   },[state.result,state.levelId,presenting]);
   const toggleResult=useCallback(()=>{
     if(flight.current.taca110&&failure.current?.active)return;

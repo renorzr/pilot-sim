@@ -66,7 +66,7 @@ const stage=id=>click('[data-stage-id='+id+']');
 const home=()=>click('.menu-home');
 const snapshot=expr=>b.evaluate('window.__flightSim.snapshot().'+expr);
 const label=sel=>b.evaluate(query(sel)+'.innerText.trim()');
-const records=()=>b.evaluate(`['levels','recent','completed'].map(k=>localStorage.getItem('pilot-sim.'+k+'.v1'))`);
+const records=()=>b.evaluate(`['training','recent','completed','levels'].map(k=>localStorage.getItem('pilot-sim.'+k+'.v1'))`);
 
 async function checkScene(home,canvasCount){
  await tick();
@@ -354,9 +354,9 @@ async function trainingInput(){
  await language(false);await stage('training');
  const tab=i=>click('.category-list button:nth-child('+i+')');
  const moveToLast=async from=>{
-  const steps=trainingOrder.indexOf('a380-engine-out')-trainingOrder.indexOf(from);
+  const steps=trainingOrder.indexOf('engine-out')-trainingOrder.indexOf(from);
   for(let i=0;i<steps;i++)await key('ArrowRight');
-  await centered('a380-engine-out');await key('ArrowRight');await centered('short-landing');
+  await centered('engine-out');await key('ArrowRight');await centered('dual-glide');
  };
  await tab(1);await centered('taxi');await capture('desktop-first');
  await adjacent('takeoff');await adjacent('handling');
@@ -369,7 +369,7 @@ async function trainingInput(){
  await moveToLast('athr-failure');await capture('desktop-last');
  await checkCards();
  for(const [width,height] of [[844,390],[375,812]]){
-  await size(width,height);await centered('short-landing');await capture(width+'-last');
+  await size(width,height);await centered('dual-glide');await capture(width+'-last');
   await language(width===844);await tab(1);await centered('taxi');await capture(width+'-first');
   await tab(3);await centered('rejected-takeoff');
   if(width===844){
@@ -502,13 +502,13 @@ try{
   const [progress]=await records();
   const saved=JSON.parse(progress).levels;
   assert.equal(await label('.training-count'),'2 / '+TRAINING_MISSIONS.length);
-  for(const id of ['takeoff','short-landing']){
+  for(const id of ['takeoff','handling']){
    assert.equal(await b.evaluate(query(tile(id))+'.querySelectorAll(".tile-stars svg").length'),saved[id].stars);
   }
   await capture('training-progress');await checkCards();
   await home();await stage('records');await capture('saved-scores');
   await language(true);await size(844,390);await capture('scores-en');
-  const id=await b.evaluate('document.querySelector(".log-scores button").textContent.includes("Takeoff")?"takeoff":"short-landing"');
+  const id=await b.evaluate('document.querySelector(".log-scores button").textContent.includes("Takeoff")?"takeoff":"handling"');
   await click('.log-scores button');await centered(id);
   assert((await label('.detail-scroll')).includes(String(saved[id].bestScore)));
   assert.equal((await records())[0],progress);

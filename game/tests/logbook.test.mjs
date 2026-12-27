@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createFlight,advanceFlight,restoreCheckpoint,saveCheckpoint,skipCruise} from '../src/flight.js';
 import {getLevel} from '../src/missions/catalog.js';
-import {normalizeProgress,recordResult} from '../src/missions/progress.js';
+import {loadProgress,trainingCompleted,recommendedLevel,normalizeProgress,recordResult} from '../src/missions/progress.js';
 import {bestFlights,logResult,logStart,readLogbook,recentFlight,summarizeFlights} from '../src/missions/logbook.js';
 import {startContinuousRoute,rebaseContinuousArrival} from '../src/missions/continuous-route.js';
 import {arrivalNavigation} from '../src/missions/airline-navigation.js';
@@ -180,4 +180,18 @@ test('historical eligibility excludes early takeover and scores alone never impl
  const stats=summarizeFlights(readLogbook(storage).completed,[]);
  assert.deepEqual(stats.models,['a330-203']);
  assert.equal(stats.airports.length,0);assert.equal(stats.best,null);
+});
+
+test('dated training flights are not a fallback source for curriculum scores',()=>{
+ const storage=store();
+ for(const id of ['takeoff','ils-loss','a380-landing','short-landing']){
+  const s=flight(id,getLevel(id).aircraftModel);
+  const book=logStart(storage,readLogbook(storage),s);
+  s.result=success(98);logResult(storage,book,s);
+ }
+ assert.equal(readLogbook(storage).completed.length,4);
+ const p=loadProgress(storage);
+ assert.equal(trainingCompleted(p),0);
+ assert.equal(recommendedLevel(p).id,'taxi');
+ assert.equal(bestFlights(p,{records:{}}).length,0);
 });

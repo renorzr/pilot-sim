@@ -685,11 +685,7 @@
       "flap-jam",
       "windshear",
       "engine-out",
-      "dual-glide",
-      "a380-takeoff",
-      "a380-landing",
-      "a380-engine-out",
-      "short-landing"
+      "dual-glide"
     ],
     "practice": [
       "daxing-takeoff",

@@ -62,7 +62,7 @@ test('authored double-deck GLB has 22 wheels, exact overall bounds, external UV 
 });
 
 test('unified training preserves model-specific records and recommends A380 after the original lessons',()=>{
- assert.equal(LEVELS.length,13);assert.equal(TRAINING_MISSIONS.length,16);assert.equal(AIRCRAFT_MISSIONS.length,3);assert.equal(new Set(TRAINING_MISSIONS.map(l=>l.id)).size,16);assert(TRAINING_MISSIONS.every((l,i)=>l.order===i+1&&(l.stage??'training')==='training'));assert.equal(nextLevel('dual-glide').id,'a380-takeoff');assert.equal(nextLevel('a380-takeoff').id,'a380-landing');assert.equal(nextLevel('a380-engine-out'),null);
+ assert.equal(LEVELS.length,14);assert.equal(TRAINING_MISSIONS.length,17);assert.equal(AIRCRAFT_MISSIONS.length,3);assert.equal(new Set(TRAINING_MISSIONS.map(l=>l.id)).size,17);assert(TRAINING_MISSIONS.every((l,i)=>l.order===(i<8?i+1:i+5)&&(l.stage??'training')==='training'));assert.equal(nextLevel('dual-glide').id,'a380-takeoff');assert.equal(nextLevel('a380-takeoff').id,'a380-landing');assert.equal(nextLevel('a380-engine-out'),null);
  for(const l of AIRCRAFT_MISSIONS)for(const text of [l.title,l.category,l.duration,l.goal,l.focus,l.description,l.keys,...l.objectives])assert(!/\p{Script=Han}/u.test(t(text,'en')),text);
  const s=createFlight(null,{levelId:'a380-takeoff'});s.result={success:true,levelCleared:true,score:90};const p=recordResult(normalizeProgress(null),s);assert.equal(p.levels['a380-takeoff'].bestScore,90);assert.equal(recommendedLevel(p).id,'takeoff');const completed=normalizeProgress({levels:Object.fromEntries(LEVELS.map(l=>[l.id,{bestScore:90,revision:l.revision}]))});assert.equal(recommendedLevel(completed).id,'a380-takeoff');assert.equal(createFlight(null,{levelId:'takeoff'}).aircraft.model,'a320');
 });

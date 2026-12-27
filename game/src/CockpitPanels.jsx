@@ -23,7 +23,7 @@ import {groundActive,groundFrozen} from './missions/ground.js';
 import {cockpitLayoutFor} from './views/fcu-layout.js';
 import {flightLevel} from './missions/catalog.js';
 import {runwayOf,airportOf} from './airports/registry.js';
-import {levelChecks,holdConfiguration} from './missions/runtime.js';
+import {levelChecks,levelInstruction,holdConfiguration} from './missions/runtime.js';
 import { AirplaneLanding, ArrowCounterClockwise, CheckCircle, Play, Warning } from '@phosphor-icons/react';
 import { clamp, KT, NM, PHASES, radioAltitude, thrustDetent, targetSpeed, landingChecks, flapSelectionLocked, stepFlaps, toggleGear, toggleAP, toggleApproach, approachAvailable, setDetent, setLever, cycleAutoBrake, toggleReverse, beginGoAround, confirmChecklist,toggleAutoThrust,confirmAction } from './flight.js';
 
@@ -136,21 +136,25 @@ export function ProcedurePanel({state:s,onAction,onRetry,instruction}){
     {label:'推力 FLX / TOGA',ok:s.throttle>.87},
     {label:'离地并收起落架',ok:s.airborne&&s.gearPosition<.02},
   ]:checks.filter(c=>c.key!=='speed');
+  const rejecting=s.mission?.kind==='rejected-takeoff';
   const takeoff=s.mode==='takeoff'&&!ga&&!s.airborne;
   const speedCheck=checks.find(c=>c.key==='speed');
   const phase=s.ural178?.stage==='strike'?'双发鸟击':s.ural178?.stage==='final'?'场外迫降':s.ural178&&s.airborne&&!s.water?'离地爬升':PHASES[s.phase];
   return <aside className="procedure-panel task-panel" tabIndex={0} key={ga?'goaround':s.mode} aria-label="飞行流程">
     <div className="procedure-heading">
-      <b>{phase}</b>
+      <b>{rejecting?'中断起飞':phase}</b>
       <span>RWY {runwayOf(s).id}</span>
-      {takeoff?<span>抬轮参考 {aircraftDefinition(s).operations.rotationSpeedKt} kt</span>:ga?<span>SRS / GA TRK</span>:
+      {rejecting?<span>{Math.max(0,Math.round(runwayOf(s).length+s.z))} m</span>:takeoff?<span>抬轮参考 {aircraftDefinition(s).operations.rotationSpeedKt} kt</span>:ga?<span>SRS / GA TRK</span>:
        s.mode==='landing'&&!s.ural178&&<span>VAPP {s.vapp} kt{!special&&speedCheck?.ok?' ✓':''}</span>}
     </div>
     {takeoff&&s.ground?.takeoffCleared&&<strong className="takeoff-cleared">已获起飞许可</strong>}
-    <Clearance state={s}/>
+    {!rejecting&&<Clearance state={s}/>}
     <RouteActions state={s} onAction={onAction} instruction={instruction}/>
     {level?.requiresLanding&&s.mission?.recovery&&<p className="recovery-note">复飞已记录 · 继续返场，着陆停稳后才能通关</p>}
     {s.mission?.alert&&!instruction?.includes(s.mission.alert)&&<p className="mission-alert" role="alert">{s.mission.alert}</p>}
+    {/* The terrain alert takes priority in the top bar during the glide. */}
+    {level?.kind==='dual-glide'&&s.terrain?.level>0&&s.airborne&&s.z<=3000&&s.mission.acknowledged&&
+      <p className="ground-hint glide-hint" role="status">{levelInstruction(s)}</p>}
     {s.ural178&&<FireStatus state={s}/>}
     {s.water&&s.ural178&&<div className="procedure-data"><span>损伤 {Math.round(s.water.damage*100)}%</span></div>}
     <TaskGoals items={items}>
@@ -164,12 +168,12 @@ export function ProcedurePanel({state:s,onAction,onRetry,instruction}){
     {s.mode==='landing'&&!ga&&<>
       {s.apprArmed&&s.ilsCapture?.reason&&instruction!==s.ilsCapture.reason&&<p className="ground-hint" role="status">{s.ilsCapture.reason}</p>}
       <div className="landing-actions">
-      {(!special||s.mission?.fault||s.route?.inFinal||s.arrival&&level?.kind!=='dual-glide')&&<button data-menu-focus className={`checklist-button ${s.landingChecklistConfirmed?'complete':''}`} disabled={s.landingChecklistConfirmed} onClick={()=>onAction(confirmAction)}>{s.landingChecklistConfirmed?'着陆检查完成':'完成着陆检查 · C'}</button>}
+      {level?.kind!=='dual-glide'&&(!special||s.mission?.fault||s.route?.inFinal||s.arrival)&&<button data-menu-focus className={`checklist-button ${s.landingChecklistConfirmed?'complete':''}`} disabled={s.landingChecklistConfirmed} onClick={()=>onAction(confirmAction)}>{s.landingChecklistConfirmed?'着陆检查完成':'完成着陆检查 · C'}</button>}
       <button data-menu-focus className={`goaround-button ${s.warning.includes('不稳定')?'recommended':''}`} disabled={!!s.result||(!s.airborne&&!s.landed)||s.engines.every(e=>e.status!=='running')} onClick={()=>onAction(f=>beginGoAround(f,s.warning||'主动复飞'))}><AirplaneLanding/>{s.landed?'触地复飞':'复飞'} TOGA</button>
       </div>
       <ArrivalClearance state={s} onAction={onAction}/>
     </>}
-    {(s.mission?.kind==='engine-out'||s.mission?.fault)&&s.mission.triggered&&<button data-menu-focus className="checklist-button" disabled={s.mission.acknowledged} onClick={()=>onAction(confirmAction)}>{s.mission.acknowledged?'故障已确认 · 保持操纵':'确认故障提示 · C'}</button>}
+    {!rejecting&&(s.mission?.kind==='engine-out'||s.mission?.fault)&&s.mission.triggered&&<button data-menu-focus className="checklist-button" disabled={s.mission.acknowledged} onClick={()=>onAction(confirmAction)}>{s.mission.acknowledged?'故障已确认 · 保持操纵':'确认故障提示 · C'}</button>}
     {ga&&<button data-menu-focus className="checklist-button" disabled={holdConfiguration(s)} onClick={()=>onAction(f=>setDetent(f,'CL'))}>{holdConfiguration(s)?'保持 TOGA · 等待脱离':'推力杆 CL · L'}</button>}
   </aside>;
 }

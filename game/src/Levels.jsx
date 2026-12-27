@@ -275,7 +275,7 @@ function Catalog({catalogViews,stage,progress,historyProgress,currentId,onChoose
     {history?<div className="event-date"><time dateTime={level.eventDate}>{level.eventDate}</time>
      <span>{level.category==='历史改编'?'历史改编':'事件重现'}</span></div>:<Scene level={level}/>}
     <h2>{!history&&number(level)+'　'}{level.title}</h2>
-    <p className="mission-meta">{level.aircraftModel.toUpperCase()}<span>{`难度 ${level.difficulty} / 3`}</span><span>{level.duration}</span>
+    <p className="mission-meta">{level.aircraftModel.toUpperCase()}{level.optional&&<span>可选挑战</span>}<span>{`难度 ${level.difficulty} / 3`}</span><span>{level.duration}</span>
      {!record&&level.id===recommended.id&&<small>推荐下一关</small>}</p>
     {history&&<><p>{level.goal}</p><HistoricalRecords level={level} progress={historyProgress}/></>}
     <ul>{level.objectives.map(o=><li key={o}><CheckCircle/>{o}</li>)}</ul>
@@ -301,7 +301,12 @@ export function LevelResult({state:s,onRetry,onRestart,onNext,onMenu,onClose,onP
  const {route,score,stars,cleared,metrics,hasContact,gates}=flightReport(s);
  const next=cleared&&nextLevel(s.levelId,aircraftSelectionAvailable(level)?s.aircraft?.model:undefined,{runways:s.runways});
  const identity=[route?.number,s.aircraft?.model.toUpperCase()].filter(Boolean).join(' · ');
- if(!hasContact){
+ if(s.mission.reject){
+  const m=s.mission;
+  if(m.responseTime!==null)metrics.push(['响应时间',(m.responseTime-m.triggerTime).toFixed(1),'s']);
+  metrics.push(['最大中线偏差',m.reject.maxOffset.toFixed(1),'m']);
+  if(m.reject.stop)metrics.push(['剩余跑道',Math.round(m.reject.stop.remaining),'m']);
+ }else if(!hasContact){
   metrics.push(['当前高度',Math.round(radioAltitude(s)),'ft'],['空速',Math.round(s.speed*KT),'kt']);
  }
  return <FlightReport success={r.success} onClose={onClose} identity={identity}>

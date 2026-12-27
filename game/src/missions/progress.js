@@ -14,7 +14,7 @@ export function normalizeProgress(value){
 }
 export function loadProgress(storage){try{return normalizeProgress(JSON.parse(storage.getItem(KEY)));}catch{return normalizeProgress(null);}}
 export function saveProgress(storage,progress){try{storage.setItem(KEY,JSON.stringify(normalizeProgress(progress)));return true;}catch{return false;}}
-export const recommendedLevel=progress=>TRAINING_MISSIONS.find(l=>!progress.levels[l.id])||TRAINING_MISSIONS[0];
+export const recommendedLevel=progress=>TRAINING_MISSIONS.find(l=>!l.optional&&!progress.levels[l.id])||TRAINING_MISSIONS[0];
 export function recordResult(progress,s){
  if(s.taca110||s.historical||s.qf32||s.sichuan||s.af447)return progress;
  if(!getLevel(s.levelId)||!s.result?.success||!s.result.levelCleared||s.mission?.practice||!Number.isFinite(s.result.score))return progress;

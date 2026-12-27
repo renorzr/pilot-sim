@@ -18,6 +18,10 @@ export function pilotInput(s,{skip=true}={}){
  if(s.airline&&s.airborne&&s.mode==='takeoff'&&radioAltitude(s)>500&&s.throttle>.845)setDetent(s,'CL');
  const ground=groundPilot(s,{skip:true});if(ground)return ground;
  const kind=s.mission?.kind,ra=radioAltitude(s),route=s.route,preFinal=route?.active&&!route.inFinal;
+ if(kind==='rejected-takeoff'){
+  if(!s.mission.triggered){configureTakeoff(s);setDetent(s,'TOGA');return {};}
+  setDetent(s,'IDLE');return {brake:true};
+ }
  if(s.mission?.fault&&!s.mission.acknowledged)confirmAction(s);
  if(!s.airborne&&!s.landed){configureTakeoff(s);if(s.throttle<.9)setDetent(s,'TOGA');return {pitch:s.speed*KT>=125&&s.pitch<.16?1:0};}
  if(s.mode==='takeoff'&&!s.landed&&s.gear&&s.verticalSpeed>.5)toggleGear(s);

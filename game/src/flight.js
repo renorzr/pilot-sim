@@ -555,7 +555,7 @@ function advanceFlightStep(s,input,dt,options,dispatch){
     else if(s.gearPosition<.98)fail(s,'起落架未到位','提前放下起落架，确认三绿灯后再着陆。');
     else if(contact.descent>6.5||Math.abs(s.roll)>.23)fail(s,'接地过重','在 30 英尺附近轻按 ↓ 后拉拉平，控制下降率和坡度。');
     else if(geometric&&s.pitch>.23)fail(s,'抬头过大','拉平时使用小幅后拉，避免机尾擦地。');
-    else{s.airborne=false;s.landed=true;s.phase='rollout';if(geometric){s.verticalSpeed=0;s.velocity.y=0;}s.autoPilot=false;refreshAirData(s);queueRadio(s,'touchdown');emit(s,'主轮接地 · IDLE · 反推与刹车','Touchdown');}
+    else{s.airborne=false;s.landed=true;s.phase='rollout';if(geometric){s.verticalSpeed=0;s.velocity.y=0;}s.autoPilot=false;refreshAirData(s);queueRadio(s,'touchdown');emit(s,s.mission?.kind==='dual-glide'?'主轮接地 · 保持方向，按住空格制动':'主轮接地 · IDLE · 反推与刹车','Touchdown');}
   }
   if(!groundActive(s)&&!s.airborne&&s.airData.groundSpeed>3&&Math.abs(s.x)>RUNWAY.width/2)fail(s,'滑出跑道','小幅操纵方向保持中心线，使用刹车减速。');
   if(!groundActive(s)&&!s.airborne&&s.z< -RUNWAY.length&&s.airData.groundSpeed>8)fail(s,'冲出跑道','及时收至 IDLE，确认扰流板、自动刹车或反推工作。');
@@ -571,7 +571,7 @@ function advanceFlightStep(s,input,dt,options,dispatch){
   if(s.mode!=='landing'||s.route?.active&&!s.route.inFinal||s.landed||s.result)resetApproachMonitor(s);
   if(s.goAround&&!s.result){
     s.phase='goaround';s.warning='';
-    if(s.verticalSpeed>.5&&!s.positiveClimbCalled){s.positiveClimbCalled=true;emit(s,'正爬升 · G 收起落架','Positive climb','action');}
+    if(s.verticalSpeed>.5&&!s.positiveClimbCalled&&!holdConfiguration(s)){s.positiveClimbCalled=true;emit(s,'正爬升 · G 收起落架','Positive climb','action');}
     const targetRA=s.selectedAltitude-30;
     if(!requiresLanding(s)&&(!s.levelId||s.mission.kind==='landing')&&radioAltitude(s)>=targetRA&&s.verticalSpeed>-.5&&s.gearPosition<.02&&s.flapPosition<=departureLimit(s)+.05&&s.speed*KT>=150){
       s.result={success:true,title:'复飞成功',detail:'你选择了重新建立进近，完成爬升、收轮和构型调整。',score:s.gates.some(g=>!g.passed)?100:95};
@@ -583,7 +583,7 @@ function advanceFlightStep(s,input,dt,options,dispatch){
   }
   if(s.landed&&s.noseWheelDown&&s.cabin.noseAt===null)s.cabin.noseAt=s.time;
   updateRecovery(s,dt,{emit,checkpoint:saveCheckpoint});
-  afterLevelPhysics(s,dt);updateAirline(s,dt,{checkpoint:saveCheckpoint});
+  afterLevelPhysics(s,dt,emit,saveCheckpoint);updateAirline(s,dt,{checkpoint:saveCheckpoint});
   updateTerrainAwareness(s,dt,emit);updateATC(s,dt);updateRouteProtection(s,dt);
   updateRadio(s);
   observeEmergency(s,dt,queueRadio);

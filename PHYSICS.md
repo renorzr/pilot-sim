@@ -444,15 +444,16 @@ real hillside collision/alerts. This remains an illustrative game envelope.
 
 ## Unprepared arrival entries and cabin motion
 
-`missions/arrival.js` centralizes all ten playable airborne start profiles.
-They begin offset from the runway with an intercept heading, clean physical
+`missions/arrival.js` sets up approach entry. Basic landing and go-around start
+on the 3° path with captured beams and a checked landing configuration.
+Advanced intercepts begin offset from the runway with an intercept heading, clean physical
 actuators and no preset ILS capture, gate success or checklist confirmation.
 Full ILS starts 22 km out / 3000 ft; shorter powered entries are 10.5–12 km /
 1500 ft. Initial placement is followed by the normal air-data/trim/spool
 initialization, rather than a controller moving the aircraft onto final.
 Takeoff/circuit levels retain their continuous runway starts. Bare
 `createFlight('landing')` configured presets remain internal model fixtures;
-UI levels always supply `levelId` and pass through the clean initializer.
+UI levels supply `levelId` to select the appropriate starting profile.
 
 Touchdown records actual gear/flap positions and checklist state. Normal
 landing and fault completion validate this record, so late switch changes
@@ -622,7 +623,8 @@ Waveform QA measures the actual prefix completion time (<2.5 s).
 
 ## Real airport scene: Daxing
 
-Training retains its original fictional coastal world and 13 lesson records.
+Basic taxi uses the Daxing 17L handoff and stops before the hold. The
+remaining A320 training exercises use the fictional coastal world.
 The second-stage airport exercises carry `airportId: daxing` in live state and
 checkpoints. Runway 17L's local frame is derived from OurAirports threshold
 endpoints, preserving x right / z approach / y up. Its approximately 3.8 km

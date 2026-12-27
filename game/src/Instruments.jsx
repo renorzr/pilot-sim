@@ -106,7 +106,7 @@ function pfd(c,s,w,h) {
   if(s.terrain?.level)text(c,s.terrain.level===2?'PULL UP':'TERRAIN',cx,cy+76,21,s.terrain.level===2?'#ff7368':'#ffce85','center',700);
   if(s.flightEnvelope?.conditions.length)text(c,s.flightEnvelope.conditions[0].label.split(' · ')[0],cx,top+65,18,s.flightEnvelope.conditions[0].level==='warning'?'#ff8c80':'#ffce85','center',700);
   if(s.stallWarning?.level){const active=s.stallWarning.active;c.fillStyle=active?'#741c22':'#49331a';c.fillRect(cx-69,cy+37,138,29);text(c,active?'STALL':'HIGH AOA',cx,cy+52,22,active?'#ff9a91':'#ffce85','center',700);}
-  text(c,s.af447?'A330-203':s.mode==='takeoff'?'VR '+(s.ural178?166:aircraftDefinition(s).operations.rotationSpeedKt):'VAPP '+s.vapp,left+5,top+14,11,'#79d3f6');
+  text(c,s.af447?'A330-203':s.levelId==='taxi'?'GS 18–22':s.levelId==='handling'||s.levelId==='energy'?'IAS 200':s.mode==='takeoff'?'VR '+(s.ural178?166:aircraftDefinition(s).operations.rotationSpeedKt):'VAPP '+s.vapp,left+5,top+14,11,'#79d3f6');
 }
 export function heading(c,s,w,h) {
   if(s.af447){c.fillStyle='#080f16';c.fillRect(0,0,w,h);text(c,'AF447 / ATLANTIC',12,22,16);text(c,'MANUAL / ALTN LAW',12,50,14,yellow);text(c,Math.round(((s.yaw*DEG+270)%360+360)%360)+'°',w/2,h/2,30,green,'center');text(c,'NO ILS',12,h-24,14,muted);return;}

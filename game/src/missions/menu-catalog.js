@@ -1,7 +1,7 @@
-// Display order only. Progress, numbering and nextLevel follow the mission catalog.
+// Single display and progression order for the training catalog.
 export const trainingStages=[
- ['基础操纵',['takeoff','short-landing']],
- ['进阶操作',['ils-approach','goaround','circuit','crosswind','low-visibility','a380-takeoff','a380-landing']],
+ ['基础操纵',['taxi','takeoff','handling','energy','basic-landing','goaround']],
+ ['进阶操作',['short-landing','ils-approach','circuit','crosswind','low-visibility','a380-takeoff','a380-landing']],
  ['应急处置',['athr-failure','ils-loss','flap-jam','engine-out','windshear','dual-glide','a380-engine-out']]
 ];
 export const trainingOrder=trainingStages.flatMap(([,ids])=>ids);
@@ -15,7 +15,7 @@ export const historyCategories=[
 ];
 
 export const trainingCovers={
- takeoff:'takeoff','short-landing':'coast','ils-approach':'final',goaround:'climb',circuit:'circuit',
+ taxi:'apron',handling:'clouds',energy:'glide','basic-landing':'final',takeoff:'takeoff','short-landing':'coast','ils-approach':'final',goaround:'climb',circuit:'circuit',
  crosswind:'rain','low-visibility':'low-visibility','athr-failure':'athr-failure','ils-loss':'ils-loss','flap-jam':'flap-jam',
  'engine-out':'engine-out',windshear:'windshear','dual-glide':'glide','a380-takeoff':'heavy','a380-landing':'heavy-final','a380-engine-out':'a380-engine-out'
 };

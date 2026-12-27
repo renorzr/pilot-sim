@@ -7,7 +7,6 @@ import {aircraftSelectionAvailable} from './aircraft-selection.js';
 const profiles={
  'short-landing':{x:-650,z:10500,altitude:1500,speed:195,heading:12},
  'ils-approach':{x:-1400,z:22000,altitude:3000,speed:210,heading:12},
- 'goaround':{x:-700,z:11000,altitude:1500,speed:195,heading:12},
  'dual-glide':{x:-650,z:10500,altitude:2800,speed:185,heading:10},
 };
 export const ilsStarts={
@@ -17,6 +16,16 @@ export const ilsStarts={
 };
 export function initializeArrival(s,level,variant){
  if(level.mode!=='landing')return;
+ if(level.finalDistance){
+  // The short-final preset already has actual gear, high lift, MED, armed
+  // spoilers, a confirmed checklist and captured beams. Keep these together.
+  const z=level.finalDistance,gradient=Math.tan(3*RAD),height=15.24+z*gradient;
+  s.arrival={x:0,z,altitude:height*FT,speed:s.vapp,heading:0,requiresPreparation:false};
+  s.z=z;s.y=aircraftDefinition(s).airframe.referenceHeight+height;
+  s.verticalSpeed=-(s.speed-s.headwind/KT)*gradient;
+  s.previousRA=height*FT;s.gates=[];s.checkpointLabel='稳定末进近';
+  return;
+ }
  const start=level.id==='ils-approach'?(Object.hasOwn(ilsStarts,variant)?variant:'standard'):null;
  const base=(start&&ilsStarts[start])||level.arrivalProfile||profiles[level.id]||(level.airportId?{x:-1500,z:22000,altitude:3000,speed:210,heading:12}:{x:-900,z:12000,altitude:1500,speed:200,heading:12}),p=aircraftSelectionAvailable(level)?{...base,speed:aircraftDefinition(s).operations.arrivalSpeedKt}:base;
  s.arrival={...p,start,requiresPreparation:true};s.x=p.x;s.z=p.z;s.y=aircraftDefinition(s).airframe.referenceHeight+p.altitude/FT;s.yaw=p.heading*RAD;s.speed=p.speed/KT;s.verticalSpeed=0;

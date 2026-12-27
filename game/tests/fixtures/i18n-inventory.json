@@ -668,21 +668,25 @@
   ],
   "missions": {
     "training": [
+      "taxi",
       "takeoff",
+      "handling",
+      "energy",
+      "basic-landing",
+      "goaround",
       "short-landing",
       "ils-approach",
-      "goaround",
       "circuit",
       "crosswind",
       "low-visibility",
+      "a380-takeoff",
+      "a380-landing",
       "athr-failure",
       "ils-loss",
       "flap-jam",
       "engine-out",
       "windshear",
       "dual-glide",
-      "a380-takeoff",
-      "a380-landing",
       "a380-engine-out"
     ],
     "practice": [

@@ -16,8 +16,13 @@ export function pilotInput(s,{skip=true}={}){
  if(arrivalPreview(s))return{};if(skip&&canSkipCruise(s)){skipCruise(s);return{};}
  if(!skip&&s.airline&&s.airborne&&s.flaps>0&&s.mode!=='landing'&&radioAltitude(s)>500&&Math.abs(configurationPosition(s)-s.flaps)<.05)stepFlaps(s,-1);
  if(s.airline&&s.airborne&&s.mode==='takeoff'&&radioAltitude(s)>500&&s.throttle>.845)setDetent(s,'CL');
- const ground=groundPilot(s,{skip:true});if(ground)return ground;
+ const ground=groundPilot(s,{skip:s.levelId!=='taxi'});if(ground)return ground;
  const kind=s.mission?.kind,ra=radioAltitude(s),route=s.route,preFinal=route?.active&&!route.inFinal;
+ if(kind==='energy'){
+  const accel=clamp((200/KT-s.speed)*.2,-1,1);
+  const force=s.airData.drag+s.weight*1000*(9.80665*clamp((3000-radioAltitude(s))*.023,-4,4)/s.airData.tas+accel);
+  setLever(s,clamp(force/s.propulsion.availableThrustN,0,.65));
+ }
  if(s.mission?.fault&&!s.mission.acknowledged)confirmAction(s);
  if(!s.airborne&&!s.landed){configureTakeoff(s);if(s.throttle<.9)setDetent(s,'TOGA');return {pitch:s.speed*KT>=125&&s.pitch<.16?1:0};}
  if(s.mode==='takeoff'&&!s.landed&&s.gear&&s.verticalSpeed>.5)toggleGear(s);

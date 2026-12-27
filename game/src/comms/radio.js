@@ -126,6 +126,11 @@ export function holdRadioForPlayback(s,media,step,now){
  if(s.taca110&&matchesRadioPlayback(s.radio,media)&&!media.bypass&&!media.failed&&Number.isFinite(media.elapsed)){
   line.played=media.elapsed;
  }
+ if(line.flight&&matchesRadioPlayback(s.radio,media)&&media.failed){
+  line.audioSource.failed=true;
+  line.until=s.time;
+  return;
+ }
  if(line.flight&&matchesRadioPlayback(s.radio,media)&&media.elapsed>0&&!media.loading&&!media.failed){
   recordContact(s.radio,line);
   line.audioSource.onset??=Math.max(line.started,s.time-media.elapsed);
@@ -136,7 +141,10 @@ export function holdRadioForPlayback(s,media,step,now){
  const previous=transmissionProgress.get(line);
  if(!previous||previous.started!==line.started||media.elapsed>previous.elapsed){
   transmissionProgress.set(line,{started:line.started,elapsed:media.elapsed,at:now});
- }else if(now-previous.at>=(media.elapsed===0?8000:2000))return;
+ }else if(now-previous.at>=(media.elapsed===0?8000:2000)){
+  if(line.flight&&!media.elapsed){line.audioSource.failed=true;line.until=s.time;}
+  return;
+ }
  // Include the possible partial tick carried from the last frame.
  line.until=Math.max(line.until,s.time+step+.011);
 }

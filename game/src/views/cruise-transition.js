@@ -34,7 +34,10 @@ export function advanceCruiseTransition(p,dt,{ready=false,visible=true,media=nul
    t=Math.min(p.elapsed,t+1/60);const time=p.source.time+t,active=p.radio.active;
    // In the browser, media completion also covers buffering and decoder delay.
    // Headless callers and muted/unsupported audio retain measured clip timing.
-   if(active&&media&&!media.bypass){
+   if(active?.flight&&media?.failed&&media.clip===active.clip&&media.started===active.started){
+    active.audioSource.failed=true;
+    active.until=time;
+   }else if(active&&media&&!media.bypass){
     const ended=media.clip===active.clip&&media.started===active.started&&media.ended;
     active.until=ended?Math.min(active.until,time):Math.max(active.until,time+1/60);
    }

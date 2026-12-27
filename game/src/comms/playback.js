@@ -10,12 +10,22 @@ export class CommsPlayback {
   this.mediaEvents=['playing','pause','ended','emptied','loadeddata','canplay','waiting'];this.onRadioEvent=()=>this.updateEffects();
   for(const event of this.mediaEvents)this.radio.addEventListener?.(event,this.onRadioEvent);
  }
- connect(context){if(!this.effects){this.effects=new RadioPresets(context,this.radio);this.effects.setPreset('vhf');this.phrases=new PhraseAudioCache();}}
+ connect(context){if(!this.effects){this.effects=new RadioPresets(context,this.radio);this.effects.setPreset('vhf');this.phrases=new PhraseAudioCache();this.key=null;}}
+ skipFlight(line,message){
+  this.mediaMissing=true;
+  console.error('Skipping flight radio',line.clip,message);
+  this.onFlightError?.(message);
+ }
  sourceFor(line,actor,{replay=false}={}){
   if(line.flight){
+   this.sourceUrl=null;this.assembly='flight';this.phraseCount=0;
+   if(!this.phrases)return null;
    const plan=flightPlan(line,this.language);
-   this.sourceUrl=null;this.assembly='flight';this.phraseCount=plan.parts.length;
-   if(!this.phrases||plan.key!==line.audioSource.version)return null;
+   this.phraseCount=plan.parts.length;
+   if(plan.key!==line.audioSource?.version){
+    this.skipFlight(line,'Incompatible flight recording');
+    return null;
+   }
    const ready=this.phrases.ready(plan);
    if(!ready){
     // Never start the legacy whole take while the correct flight loads.
@@ -24,7 +34,7 @@ export class CommsPlayback {
     this.phrases.prepare(plan).then(url=>{
      if(serial!==this.loadSerial||key!==this.key)return;
      this.loading=false;
-     if(!url){this.mediaMissing=true;return;}
+     if(!url){this.skipFlight(line,this.phrases.joined.get(plan.key)?.error??'Assembly failed');return;}
      this.phrases.protect(url);
      this.radio.src=url;
      if(replay)this.radio.currentTime=Math.max(0,this.simTime-(line.audioSource.onset??line.started));
@@ -60,7 +70,7 @@ export class CommsPlayback {
  // The media clock continues during a long WebGL frame. Only trust a
  // decoded line in the active replay, never a pending seek or paused replay.
  replayTime(){
-  if(!this.running||!this.replayDomain||!this.radioLine||this.radio.readyState<2||
+  if(this.loading||this.mediaMissing||!this.running||!this.replayDomain||!this.radioLine||this.radio.readyState<2||
      this.radio.seeking||this.radio.error||this.blocked||this.radio.paused&&!this.radio.ended)return;
   return (this.radioLine.onset??this.radioLine.started)+this.radio.currentTime/this.radio.playbackRate;
  }
@@ -80,7 +90,9 @@ export class CommsPlayback {
   this.copilotVoice=s.radio?.copilotVoice??null;
   if(this.phrases&&!s.taca110&&!s.historical&&!s.qf32&&!s.sichuan&&!s.af447&&!s.ural178&&!s.cx780){
    const warmKey=[this.language,this.pilotVoice,this.towerVoice,s.airportId,!!s.airline].join(':');
-   const imminent=[s.radio?.active,...s.radio?.pending?.slice(0,4)||[]].filter(Boolean).map(l=>l.flight?flightPlan(l===s.radio.active||l.role!=='pilot'||s.radio.contacts?.[l.unit]?l:{...l,suffix:l.wake},this.language):radioPhrasePlan(l.clip,this.language,this.language==='zh'?l.speakerVoice??radioVoiceFor(s.radio,l.role):null));
+   // The active line is prepared by sourceFor after checking the recorded
+   // recipe version. Only predict the suffix for still-pending calls.
+   const imminent=[...s.radio?.pending?.slice(0,4)||[]].filter(Boolean).map(l=>l.flight?flightPlan(l.role!=='pilot'||s.radio.contacts?.[l.unit]?l:{...l,suffix:l.wake},this.language):radioPhrasePlan(l.clip,this.language,this.language==='zh'?l.speakerVoice??radioVoiceFor(s.radio,l.role):null));
    this.phrases.warm(imminent);
    if(this.warmKey!==warmKey&&!s.airline?.flight){this.warmKey=warmKey;this.phrases.warm(radioPhrasePrefetch(s));}
   }
@@ -88,7 +100,7 @@ export class CommsPlayback {
   const internal=line?.channel==='intercom'||line?.role==='copilot',pa=line?.channel==='pa';
   this.effects?.setMask?.(!!s.sichuan?.maskEffective&&line?.role!=='tower'&&line?.role!=='pa');
   this.hasRadioLine=!!line;this.cleanPilot=internal||line?.role==='pilot'&&!exterior&&!pa;
-  const preset=pa?'pa':'vhf';if(this.effects?.preset!==preset)this.effects?.setPreset?.(preset);this.effects?.setDry?.(this.cleanPilot);this.radioEmergencyPilot=!!line?.emergency&&line.role==='pilot';const key=line?`${this.language}:${actor??''}:${line.id}:${line.clip}:${line.started}`:null;
+  const preset=pa?'pa':'vhf';if(this.effects?.preset!==preset)this.effects?.setPreset?.(preset);this.effects?.setDry?.(this.cleanPilot);this.radioEmergencyPilot=!!line?.emergency&&line.role==='pilot';const key=line?`${this.language}:${actor??''}:${line.id}:${line.clip}:${line.started}:${line.flight?line.audioSource?.version:''}`:null;
   this.radioLine=line?{id:line.id,language:this.language,clip:line.clip,started:line.started,onset:line.audioSource?.onset}:null;
   // Decode the intercom take on the idle player during the two impacts.
   const preparing=!line&&!replay&&s.qf32&&s.radio.pending?.[0]?.clip==='qf32-failure';
@@ -105,7 +117,7 @@ export class CommsPlayback {
      this.radio.currentTime=replay?Math.max(0,s.time-(line.audioSource?.onset??line.started))*(s.radio?.presentationRate||1):(line?.played??0);
     }
    }else{
-    this.mediaMissing=!!line&&!this.loading;
+    this.mediaMissing=!!line&&!this.loading&&(!line.flight||!!this.phrases);
     this.radio.removeAttribute('src');
    }
    this.prepared=prepared;
@@ -120,7 +132,7 @@ export class CommsPlayback {
   // can repeatedly reset MP3 decoding after pause (notably without HTTP Range).
   // Pause/rate control keep normal playback aligned; stale lines are discarded
   // by the event queue instead of seeking inside an active transmission.
-  if(line&&!this.mediaMissing&&!this.loading)this.play(this.radio);
+  if(line&&(!line.flight||this.phrases)&&!this.mediaMissing&&!this.loading)this.play(this.radio);
   if(this.calloutPriority>=2&&this.callout.src&&!this.callout.ended&&s.time-this.calloutStarted<Math.max(this.callout.duration||5,5))this.play(this.callout);
   this.updateEffects();
  }

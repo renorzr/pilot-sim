@@ -11,10 +11,15 @@ export class FailureAudio{
   const serial=++this.serial;this.media.onerror=()=>{if(this.serial===serial)this.failed=true;};this.media.playbackRate=1;this.media.volume=this.context?1:.8;
   if(plan.asset.dynamic){
    this.render=new AbortController();
-   renderFlightMix(plan.asset,this.render.signal).then(blob=>{
+   const report=message=>{
+    if(serial!==this.serial)return;
+    console.error('Flight incident audio',message);
+    this.onFlightError?.(message);
+   };
+   renderFlightMix(plan.asset,this.render.signal,report).then(blob=>{
     if(serial!==this.serial)return;
     this.mixUrl=URL.createObjectURL(blob);this.media.src=this.mixUrl;this.media.load();
-   }).catch(()=>{if(serial===this.serial)this.failed=true;});
+   }).catch(error=>{if(serial===this.serial){this.failed=true;report(error.message);}});
   }else{this.media.src=plan.src;this.media.load();}
  }
  update(plan,{audible=true,muted=false}={}){
@@ -36,6 +41,6 @@ export class FailureAudio{
  pause(){if(this.gain)this.gain.gain.value=0;this.media?.pause();}
  stop(){if(!this.id)return;this.id=null;this.plan=null;this.pending=false;this.serial++;this.render?.abort();this.render=null;this.pause();this.media.onerror=null;this.media.removeAttribute('src');this.media.load();if(this.mixUrl){URL.revokeObjectURL(this.mixUrl);this.mixUrl=null;}}
  state(muted=false){const a=this.media;return{ready:!!a&&a.readyState>=2,playing:!!a&&!a.paused&&!a.ended,elapsed:a?.currentTime||0,ended:!!a?.ended,bypass:muted||!a||this.failed||this.blocked||!!this.context&&this.context.state!=='running'};}
- stats(){let rms=0;if(this.analyser){this.analyser.getFloatTimeDomainData(this.samples);rms=Math.sqrt(this.samples.reduce((n,v)=>n+v*v,0)/this.samples.length);}const elapsed=this.media?.currentTime||0;return{...this.state(),id:this.id,key:this.plan?.key,src:this.media?.currentSrc||'',sourceChanges:this.sourceChanges,playRequests:this.playRequests,rate:this.media?.playbackRate||1,rms,failed:this.failed,blocked:this.blocked,activeVoices:this.plan?.asset.events.filter(e=>elapsed>=e.at&&elapsed<e.at+e.duration).map(e=>({id:e.id,voice:e.voice,role:e.role,profile:e.profile}))||[]};}
+ stats(){let rms=0;if(this.analyser){this.analyser.getFloatTimeDomainData(this.samples);rms=Math.sqrt(this.samples.reduce((n,v)=>n+v*v,0)/this.samples.length);}const elapsed=this.media?.currentTime||0;return{...this.state(),id:this.id,key:this.plan?.key,src:this.media?.currentSrc||'',sourceChanges:this.sourceChanges,playRequests:this.playRequests,rate:this.media?.playbackRate||1,rms,failed:this.failed,blocked:this.blocked,activeVoices:this.plan?.asset.events.filter(e=>!e.failed&&elapsed>=e.at&&elapsed<e.at+e.duration).map(e=>({id:e.id,voice:e.voice,role:e.role,profile:e.profile}))||[]};}
  dispose(){this.stop();this.source?.disconnect();this.gain?.disconnect();this.analyser?.disconnect();}
 }

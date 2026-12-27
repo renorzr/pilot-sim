@@ -87,7 +87,7 @@ def generate(item):
   completed+=1
   if completed%20==0:print('Generated',completed,'/',len(plan['requests']),flush=True)
  return(item['id'],data)
-jobs=plan['requests']
+jobs=[job for job in plan['requests'] if not job.get('cut')]
 if flight and not repair:
  previous=ROOT/'game/src/comms/flight-voices.json'
  if previous.exists():

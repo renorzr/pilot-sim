@@ -128,6 +128,7 @@ export function App(){
   const failure=useRef(null),failureCounts=useRef(new Map()),[failureState,setFailureState]=useState(null);
   levelsVisible.current=showLevels;
   const worldManager=useRef(null),cruise=useRef(null),cutsceneOverlay=useRef(null);
+  const [radioError,setRadioError]=useState(false);
   const[cruiseFrame,setCruiseFrame]=useState(null),[prefetchProgress,setPrefetchProgress]=useState(null);
   const presentation=useRef(undefined),startedRef=useRef(false);if(presentation.current===undefined)presentation.current=createAirportPresentation(flight.current);
   const[presenting,setPresenting]=useState(()=>!!presentation.current?.active);
@@ -332,6 +333,14 @@ export function App(){
     let lastProgress=0,lastStage='',lastPrefetch=0,lastPrefetchStage='',lastPrefetchId='';
     const reportProgress=value=>{if(!alive)return;const now=performance.now();if(value.percent===100||value.stage!==lastStage||now-lastProgress>=100){lastProgress=now;lastStage=value.stage;setLoadingProgress(value);}};
     sound.current??=new EngineAudio();sound.current.muted=muted;
+    let radioNotice;
+    setRadioError(false);
+    sound.current.comms.onFlightError=sound.current.failure.onFlightError=()=>{
+      if(!alive)return;
+      setRadioError(true);
+      clearTimeout(radioNotice);
+      radioNotice=setTimeout(()=>setRadioError(false),3500);
+    };
     const worlds=createAirportWorldManager({host:scenery.current,createWorld,cloudQuality,aircraftForAirport:()=>flight.current.aircraft,onReady:()=>{if(alive){setLoaded(true);if(running.current&&!cruise.current?.active)sound.current?.start().catch(()=>{});}},onError:message=>{if(alive)setError(message);},onProgress:reportProgress,onPrefetch:value=>{const now=performance.now();if(alive&&(value.percent===100||value.error||value.stage!==lastPrefetchStage||value.airportId!==lastPrefetchId||now-lastPrefetch>=150)){lastPrefetch=now;lastPrefetchStage=value.stage;lastPrefetchId=value.airportId;setPrefetchProgress(value);}}});
     worldManager.current=worlds;worlds.useAirport(flight.current.airportId);
     // A slow exterior render must not stretch the gap between the impacts
@@ -474,7 +483,7 @@ export function App(){
     }
     const stopFrames=createFrameLoop(tick);
     window.__flightSim={frameStats:()=>({...worlds.current()?.view.frameStats?.(),previewReady:!!worlds.prepared()?.replayFrameKey}),failurePresentation:()=>failureStatus(failure.current),replayDirector:()=>replay.current?.director?.stats()??null,recording:()=>recording.current.stats(),replay:()=>replayStatus(replay.current),snapshot:()=>{const{checkpoint,...s}=flight.current;return{...s,playing:running.current,timeScale:rate.current};},airportPresentation:()=>presentation.current?{...presentation.current}:null,cruiseTransition:()=>cruise.current?{phase:cruise.current.phase,elapsed:cruise.current.elapsed,opacity:cruise.current.opacity,committed:cruise.current.committed}:null,prefetch:()=>{const p=worlds.prepared();return p?{airportId:p.id,ready:p.ready&&p.warmed,dataReady:p.ready,error:p.error,progress:p.progress,warmed:p.warmed}:null;},stats:()=>worlds.current()?.view.stats?.(),viewStats:()=>({...worlds.current()?.view.viewStats?.(true),selection:{...viewState.current},displayed:{...activeView(flight.current,viewState.current)}}),aircraftStats:()=>worlds.current()?.view.aircraftStats?.(),audioStats:()=>sound.current?.stats(),motionStats:()=>lastMotion.current,missingTranslations};
-    return()=>{alive=false;clearTimeout(introTimer);stopFrames();replay.current?.director?.dispose?.();sound.current?.stopFailure();sound.current?.stopRescue();worlds.dispose();worldManager.current=null;sound.current?.cancelSpeech();delete window.__flightSim;};
+    return()=>{alive=false;clearTimeout(radioNotice);clearTimeout(introTimer);stopFrames();replay.current?.director?.dispose?.();sound.current?.stopFailure();sound.current?.stopRescue();worlds.dispose();worldManager.current=null;sound.current?.cancelSpeech();delete window.__flightSim;};
   },[resetRate,releaseControls,handleAirportChange,beginCruise,cloudQuality]);
   useEffect(()=>()=>{sound.current?.dispose();sound.current=null;},[]);
   useEffect(()=>{
@@ -561,7 +570,7 @@ export function App(){
   const intro=started&&!showLevels&&!help&&!state.result&&(airportIntro(state)||presenting);
   const historyCover=!started&&!showLevels&&!help&&presentation.current?.active&&['history-intro','qf32-intro','sichuan-intro'].includes(presentation.current.kind);
   useEffect(()=>{const el=scenery.current?.parentElement?.querySelector('.external-camera-input');if(!el)return;const wheel=e=>{e.preventDefault();if(cruise.current?.active)return;zoomView(activeView(flight.current,viewState.current),e.deltaY);};el.addEventListener('wheel',wheel,{passive:false});return()=>el.removeEventListener('wheel',wheel);},[viewMode,showLevels,help,intro,pushing]);
-  const displayRadio=replayState?.loading?null:replayState?.radio||historicalPresentationVisual(presentation.current)?.radio||state.radio;
+  const displayRadio=cruiseFrame?cruise.current?.radio:replayState?.loading?null:replayState?.radio||historicalPresentationVisual(presentation.current)?.radio||state.radio;
   // The audio element may reach its end while a slow frame holds the
   // simulation clock. Clear only the matching caption, including on replay.
   const preparation=!replayState&&isGatePreparation(state,displayRadio?.active);
@@ -570,7 +579,9 @@ export function App(){
   const captionHidden=useSyncExternalStore(subscribeEnd,()=>{
     if(!syncCaption||!displayRadio?.active)return false;
     const media=sound.current?.radioPlaybackState();
-    if(!matchesRadioPlayback(displayRadio,media)||media.bypass)return false;
+    if(!matchesRadioPlayback(displayRadio,media))return false;
+    if(displayRadio.active.flight&&media.failed)return true;
+    if(media.bypass)return false;
     return media.ended||((preparation||state.taca110||displayRadio.active.flight)&&media.loading);
   });
   const resultActive=!!state.result&&!showLevels&&!rescuing,cutsceneActive=!!cruiseFrame,callout=state.callouts.at(-1),showCard=!cutsceneActive&&!showLevels&&!started&&!state.result,level=flightLevel(state),wind=windReadout(state.airData.wind,runwayHeading(state));
@@ -613,8 +624,9 @@ export function App(){
     if(e.detail>0&&running.current&&!e.target.closest('select'))releaseGameFocus();
   }
   return <main onClick={finishActivation} className="sim-shell" data-airport-layout={state.airportLayout?.layoutId}><div onClickCapture={blockTransitionInput} onPointerDownCapture={blockTransitionInput} data-cruise-transition={cruiseFrame?.phase} style={{'--result-opacity':tacaPrelude?1-failureState.opacity:1,'--hypoxia-blur':`${!resultActive&&state.sichuan?sichuanSymptoms(state).blur:0}px`,'--hypoxia-color':!resultActive&&state.sichuan?sichuanSymptoms(state).desaturation:1}} className={`stage ${!resultActive&&state.sichuan?'sichuan-symptoms':''} ${!resultActive&&state.sichuan?.incapacitation?'sichuan-unconscious':''} ${resultActive?'result-active':''} ${cutsceneActive?'cruise-active':''} ${intro||rescuing||historyCover?'ground-cinematic':''} ${cockpitIntro?'cockpit-intro':''} ${displayViewMode!=='cockpit'?'view-exterior':''} ${viewMode==='exterior'&&externalInstruments?'instruments-expanded':''}`} data-time-of-day={resultActive?replayState?.timeOfDay??state.timeOfDay:state.timeOfDay} data-active-view={displayViewMode} inert={portrait||showLevels}>
+    {radioError&&<div className="radio-error" role="alert" translate="no">{language==='en'?'Radio audio unavailable. Transmission skipped.':'无线电语音加载失败，已跳过该句。'}</div>}
     {cutsceneActive&&<div ref={cutsceneOverlay} className="cruise-cutscene" role="status" aria-label="爬升至巡航高度 · 航程略过" data-phase={cruiseFrame.phase} style={{backgroundColor:`rgba(0,0,0,${cruiseFrame.opacity})`}}>
-      {!cruiseFrame.committed&&cruiseFrame.radio&&<aside className="cruise-radio" style={{opacity:cruiseFrame.phase==='black'?1:1-cruiseFrame.opacity}}><small>{cruiseFrame.radio.role==='tower'?'空管':'飞行员'}</small><p>{cruiseFrame.radio.text}</p></aside>}
+      {!cruiseFrame.committed&&!captionHidden&&cruiseFrame.radio&&<aside className="cruise-radio" style={{opacity:cruiseFrame.phase==='black'?1:1-cruiseFrame.opacity}}><small>{cruiseFrame.radio.role==='tower'?'空管':'飞行员'}</small><p>{cruiseFrame.radio.text}</p></aside>}
       <DestinationProgress progress={destinationProgress}/>
     </div>}
     {!cutsceneActive&&!showLevels&&state.airline&&!state.airline.arrivalReached&&prefetchProgress?.airportId===state.airline.destination&&<DestinationProgress progress={prefetchProgress}/>}

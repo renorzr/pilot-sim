@@ -85,7 +85,7 @@ export function pauseFailurePrelude(p,media={}){if(!p?.active)return;if(Number.i
 export function switchFailureLanguage(p,language,media={}){
  if(!p?.active||p.language===language||p.family==='taca110'&&p.elapsed>=p.asset.duration)return false;
  if(Number.isFinite(media.elapsed))p.elapsed=Math.max(p.elapsed,Math.min(p.asset.duration,media.elapsed));
- const current=p.asset.events.filter(e=>p.elapsed>=e.at&&p.elapsed<e.at+e.duration&&e.role!=='background').sort((a,b)=>transmissionRank(b)-transmissionRank(a))[0];
+ const current=p.asset.events.filter(e=>!e.failed&&p.elapsed>=e.at&&p.elapsed<e.at+e.duration&&e.role!=='background').sort((a,b)=>transmissionRank(b)-transmissionRank(a))[0];
  const parts=p.key.split('.');if(!p.family&&p.kind!=='procedural')parts[2]=language==='en'?'aria':p.towerVoice;
  const key=parts.join('.'),asset=resolveMix(key,language,p.flight);if(!asset)return false;
  const next=current&&asset.events.find(e=>e.id===current.id),elapsed=next?next.at:Math.min(asset.duration,p.elapsed/p.asset.duration*asset.duration);
@@ -93,7 +93,7 @@ export function switchFailureLanguage(p,language,media={}){
 }
 export function failureStatus(p){
  if(!p)return null;
- const candidates=p.asset.events.filter(e=>p.elapsed>=e.at&&p.elapsed<e.at+e.duration&&e.role!=='background');
+ const candidates=p.asset.events.filter(e=>!e.failed&&p.elapsed>=e.at&&p.elapsed<e.at+e.duration&&e.role!=='background');
  // The short CX780 call can finish during a slow first replay frame.
  // Show it through its 550 ms carrier lead-in without moving the audio clock.
  const first=p.asset.events[0];

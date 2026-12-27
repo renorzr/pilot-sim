@@ -1,27 +1,56 @@
-import {readFileSync,writeFileSync,statSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdirSync,existsSync,statSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {phrasePCM} from '../game/src/comms/phrase-audio.js';
+import {phrasePCM,joinPhrasePCM} from '../game/src/comms/phrase-audio.js';
 
-const dir='game/qa/flight';
+const dir='game/qa/flight',folder='assets/radio/runway-phrases/flight';
 const {labels,requests}=JSON.parse(readFileSync(dir+'/plan.json'));
 const previous=JSON.parse(readFileSync('game/src/comms/flight-voices.json')).phrases;
 const phrases={},produced=[];
+const hash=data=>createHash('sha256').update(data).digest('hex');
+const seed=sha=>'authoring/cloudline/'+sha.slice(0,2)+'/'+sha+'.wav';
+function checked(path,take){
+ if(statSync(path).size!==take.bytes)throw Error(path);
+ const data=readFileSync(path);
+ if(hash(data)!==take.sha256)throw Error(path);
+ return phrasePCM(data.buffer.slice(data.byteOffset,data.byteOffset+data.length),take);
+}
+const keys=new Map(Object.entries(labels).map(([k,id])=>[id,k]));
+function slice({id,language,cut:[,source,start,end,edge]}){
+ const path=seed(source),bytes=statSync(path).size;
+ const pcm=checked(path,{sha256:source,bytes,frames:(bytes-44)/2});
+ if(!Number.isInteger(start)||!Number.isInteger(end)||start<0||end*2>pcm.length||end-start<2400)throw Error(id);
+ const kind=keys.get(id).split(':')[2],english=language==='en';
+ const samples=pcm.slice(start*2,end*2),view=new DataView(samples.buffer);
+ // Taper exposed, voiced cut edges. The callsign overlaps are faded at playback.
+ for(const side of [0,1]){
+  if(edge==='natural')continue;
+  const offset=i=>2*(side?end-start-1-i:i);
+  if(side===0&&(kind==='first'||english&&kind==='last'))continue;
+  if(side===1&&(kind==='operator'||english&&kind==='first'))continue;
+  if(!Array.from({length:48},(_,i)=>view.getInt16(offset(i),true)).some(n=>Math.abs(n)>200))continue;
+  for(let i=0;i<96;i++)view.setInt16(offset(i),view.getInt16(offset(i),true)*i/96,true);
+ }
+ const wav=Buffer.from(joinPhrasePCM([samples],0)),sha256=hash(wav);
+ const file=folder+'/'+id+'-'+sha256.slice(0,12)+'.wav';
+ writeFileSync('public/'+file,wav);
+ return {file,sha256,bytes:wav.length,frames:end-start,duration:(end-start)/24000};
+}
+mkdirSync('public/'+folder,{recursive:true});
 for(const item of requests){
  const {id,actor,language,role,text,spokenText,intonation}=item;
- if(process.argv.includes('--edge-only')&&!['guy','aria','xiaoxiao','field-zh','field-en'].includes(actor))continue;
- if(previous[id]&&!process.argv.includes('--verify-all')){
-  phrases[id]=previous[id];
-  continue;
- }
- const take=JSON.parse(readFileSync(dir+'/voice/'+id+'.json'));
+ const take=previous[id]&&(!item.cut||!process.argv.includes('--verify-all'))?previous[id]:
+  item.cut?slice(item):JSON.parse(readFileSync(dir+'/voice/'+id+'.json'));
  const {file,sha256,frames,bytes,duration}=take;
- if(statSync('public/'+file).size!==bytes||duration!==frames/24000||take.actor!==actor||take.role!==role||take.spokenText!==spokenText)throw Error(id);
- const data=readFileSync('public/'+file);
- if(createHash('sha256').update(data).digest('hex')!==sha256)throw Error(file);
- phrasePCM(data.buffer.slice(data.byteOffset,data.byteOffset+bytes),take);
- produced.push(file);
+ if(!file.endsWith('.wav')||duration!==frames/24000||!item.cut&&
+   (take.actor!==actor||take.role!==role||take.spokenText!==spokenText||take.intonation!==intonation))throw Error(id);
+ const path=existsSync('public/'+file)?'public/'+file:seed(sha256);
+ checked(path,take);
+ if(!existsSync(seed(sha256))||previous[id]?.file!==file)produced.push(file);
  phrases[id]={actor,language,role,text,spokenText,intonation,file,sha256,frames,bytes,duration};
 }
+const retained=new Set(Object.values(phrases).map(p=>p.file));
+const retired=Object.values(previous).map(p=>p.file).filter(f=>!retained.has(f));
+writeFileSync(dir+'/retired.json',JSON.stringify(retired));
 writeFileSync(dir+'/produced.json',JSON.stringify(produced));
 writeFileSync('game/src/comms/flight-voices.json',JSON.stringify({labels,phrases},null,1)+'\n');
 console.log(Object.keys(phrases).length);

@@ -3,9 +3,12 @@ import en from './script.en.json' with {type:'json'};
 import hk from './hongkong-radio.json' with {type:'json'};
 
 export const slot=/云际三二零|Cloudline three two zero/i;
-export function callsign(digits,language){
+export function digitText(digits,language){
  const cn=language==='zh',numbers=cn?'零一二三四五六七八九':'zero one two three four five six seven eight nine'.split(' ');
- return (cn?'云际':'CLOUDLINE ')+[...digits].map(n=>numbers[n]).join(cn?'':' ');
+ return [...digits].map(n=>numbers[n]).join(cn?'':' ');
+}
+export function callsign(digits,language){
+ return (language==='zh'?'云际':'CLOUDLINE ')+digitText(digits,language);
 }
 export const suffixes={heavy:{zh:'重型',en:'HEAVY'},super:{zh:'超级重型',en:'SUPER'}};
 export const wakeFor=model=>/^a380/i.test(model)?'super':/^a330/i.test(model)?'heavy':null;

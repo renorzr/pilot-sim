@@ -120,3 +120,13 @@ test('replay warms the promoted airport by identity even while another airport i
  const{manager:m,records:r}=worldFixture();m.useAirport('kansai');r[0].ready();m.prefetch('daxing');r[1].ready();m.useAirport('daxing');assert(!m.ready());m.prefetch('jfk');r[2].ready();
  await m.warmPrepared({airportId:'daxing'},{});assert(m.ready());assert.equal(r[1].updates,2);assert.equal(r[2].updates,0);assert.equal(m.prepared().id,'jfk');m.dispose();
 });
+
+test('failed flight radio during the cruise transition releases the queue without consuming a first contact',()=>{
+ const p=createCruiseTransition(flight()),line=p.radio.active;
+ assert(line.flight);
+ advanceCruiseTransition(p,.05,{media:{clip:line.clip,started:line.started,failed:true,bypass:true}});
+ assert(!p.radio.active);
+ assert.equal(line.audioSource.failed,true);
+ assert(!p.radio.contacts[line.unit]);
+ finishSpeech(p);
+});

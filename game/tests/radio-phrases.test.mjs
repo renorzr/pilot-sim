@@ -149,3 +149,34 @@ test('default and alternate end profiles queue matching bilingual approach capti
   });
  }
 });
+
+test('signed frame seams blend samples, preserve silence and reject overlapping fades',()=>{
+ const a=new Uint8Array(new Int16Array([100,200,300,400]).buffer);
+ const b=new Uint8Array(new Int16Array([500,600,700,800]).buffer);
+ const samples=new Int16Array(joinPhrasePCM([a,b,a],[-3,2]),44);
+ assert.deepEqual([...samples],[100,200,450,700,800,0,0,100,200,300,400]);
+ for(const seams of [[],[-5,2],[-3,-2],[1.5,0]])assert.throws(()=>joinPhrasePCM([a,b,a],seams));
+});
+
+test('slow flight downloads are bounded and pending requests share the one reload',async t=>{
+ const timeouts=[],options=[];
+ t.mock.method(AbortSignal,'timeout',ms=>{
+  assert(ms>0&&ms<4000);
+  const control=new AbortController();timeouts.push(control);return control.signal;
+ });
+ const f=fixture([1,2,3]);
+ const cache=new PhraseAudioCache({phrases:{a:f.record},fetcher:(_,o)=>{
+  options.push(o);
+  return new Promise((_,reject)=>o.signal.addEventListener('abort',()=>reject(o.signal.reason)));
+ }});
+ const plan={flight:true,key:'slow',parts:['a'],seams:[]};
+ const first=cache.prepare(plan),second=cache.prepare({...plan,key:'also-slow'});
+ assert.equal(options.length,1);
+ timeouts[0].abort();await tick();
+ assert.equal(options[1].cache,'reload');
+ timeouts[1].abort();
+ assert.equal(await first,null);assert.equal(await second,null);
+ assert.equal(options.length,2);
+ assert.match(cache.stats().lastError,/fixture.wav failed after 2 attempts/);
+ cache.dispose();
+});

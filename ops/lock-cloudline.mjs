@@ -33,6 +33,15 @@ const dir=join(project,'authoring/cloudline');
 await mkdir(dir,{recursive:true});
 const packs=lock.packs.filter(p=>p.prefix.startsWith('assets/radio/')).sort((a,b)=>b.prefix.length-a.prefix.length);
 const changed=new Map();
+if(process.argv.includes('--flight')){
+ const pack=packs.find(p=>p.prefix==='assets/radio/runway-phrases/');
+ const retired=new Set(await read(join(process.argv[2],'retired.json')));
+ const bank=await read('game/src/comms/flight-voices.json');
+ const current=new Set(Object.values(bank.phrases).map(p=>p.file));
+ const keep=pack.files.filter(({path})=>current.has(pack.prefix+path)||
+  (!path.startsWith('flight/')&&!retired.has(pack.prefix+path)));
+ if(keep.length!==pack.files.length)changed.set(pack,new Map(keep.map(f=>[f.path,f])));
+}
 for(const file of new Set(files)){
  const pack=packs.find(p=>file.startsWith(p.prefix));
  if(!pack)continue;

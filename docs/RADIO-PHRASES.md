@@ -2,8 +2,8 @@
 
 Routine radio uses reusable phrase recordings in both languages and all five
 approved Chinese voices. A recipe retains the exact dialogue text, speaker,
-ordered phrase IDs, measured duration and a content fingerprint. Callsigns are
-complete phrases; digits are not spliced individually. Continuing and sentence
+ordered phrase IDs, measured duration and a content fingerprint. Training callsigns are
+complete phrases. [Scheduled flights](#scheduled-flights) use pairs of digits. Continuing and sentence
 ending intonation use different entries, and recordings are not shared between
 pilot and controller roles. Emergency declarations, safety callouts and historical
 performances retain their complete recordings.
@@ -19,9 +19,8 @@ Cockpit/exterior changes adjust only the live filter.
 The player prepares active/pending transmissions and the selected airport's
 routine radio in advance. Shared PCM and assembled audio each have a 16 MiB LRU
 budget; the latter also has a 40-recording limit. The current recording is pinned.
-Both caches live for the audio session and are released on disposal. Download or
-format errors cannot produce partial speech: the player uses a complete fallback
-for that entire transmission, without switching midway. For migrated recipes,
+Both caches live for the audio session and are released on disposal. For training, a download or
+format error selects a complete fallback for the transmission. For migrated recipes,
 this fallback is encoded from the same shared phrases in advance, so cold and
 warm playback retain the same delivery. Uncertain source cuts retain the complete
 approved take. The queue reserves the longest measured performance. Late download
@@ -217,26 +216,67 @@ published bands are 11 (mainland China), 12 (mainland to Hong Kong), 21 (other
 intra-Asia), 31 (transpacific), and 41 (US domestic). The menu and the flight
 snapshot derive both YJ and YJI from this table. Keep progress keyed by mission.
 
-Flight callsigns replace whole continuing or final phrases. Emergency signals,
-the embedded Hong Kong stand request and accident confirmations need their own
-takes. The actor and role must match the rest of the transmission. To extend
-the bank from the repository root with the approved TTS dependencies available:
+A scheduled transmission uses the operator, the first two digits, the last
+two digits and the instruction. Keep the original word order for readbacks,
+distress signals and station names. An instruction can contain several
+existing phrases, including a runway. Only the last pair has separate
+continuing and ending takes. The first pilot call to each unit attaches
+HEAVY or SUPER directly to the continuing pair when applicable. Failed calls
+leave the contact available. Generic accident scenes use the selected tower
+and the original field-zh or field-en officer. The officer's lead, operator,
+two pairs and confirmation form a separate five-part recipe.
+
+`flight-recipe.js` stores signed seam lengths in 24 kHz frames. An overlap
+uses a linear crossfade. A positive length adds silence. Both reference
+performances of 1101 use a 240-frame overlap after the operator. Between
+pairs the Chinese sample adds 240 frames and the English sample overlaps
+144 frames. Chinese pairs starting with 幺 use a 360-frame overlap to
+preserve the vowel transition. Before the instruction the gaps are 2,160
+and 1,680 frames respectively. All samples retain their original rate.
+
+The joined frame count sets both the caption duration and the media clock.
+The recipe version, language, actor, role, seams and ordered WAV digests
+identify the recording. Replay respects delayed onset and skips failed
+lines. The WAV cache shares pending requests and retains the original LRU
+limits. A failed fetch or invalid WAV gets one reload, with a 3.5 second
+limit per attempt. A second failure reports the path, notifies the player
+and skips the affected transmission. Incident mixes retain the other voices
+and suppress the missing event's caption. Previously released pack URLs stay
+immutable.
+
+### Rebuilding the scheduled bank
+
+`ops/assets/flight-cuts.json` maps actor, role and label to the source
+flight digits, SHA-256 of the original take, inclusive start frame and
+exclusive end frame. The optional `natural` flag preserves the quiet boundary
+in the reference take. Source WAVs live under `authoring/cloudline`. Review
+new boundaries in context, including both intonations. The plan derives just
+the five prefixes and 48 suffix pairs currently used by the allocation table.
 
 ```sh
 mkdir -p game/qa/flight
 node ops/flight-voice-plan.mjs game/qa/flight/plan.json
-PILOT_RUNWAY_RADIO_PLAN=game/qa/flight/plan.json python3 ops/generate-runway-radio.py --flight
 node ops/compile-flight-voices.mjs
-node ops/flight-voice-backup.mjs
 node ops/lock-cloudline.mjs game/qa/flight --flight
+node ops/check-flight-voices.mjs
 ```
 
-The generator skips recorded identities. Review new takes and run the flight
-identity and playback tests before release. The optional `--edge-only` generation
-and compilation stages create a partial bank for authoring only.
+The current bank needs no synthesis. When adding a new recording without a
+donor, run `PILOT_RUNWAY_RADIO_PLAN=game/qa/flight/plan.json python3 ops/generate-runway-radio.py --flight`
+after planning. The generator ignores source cuts and existing identities.
+The compiler's `--verify-all` option recuts every donor. Run the lock step
+immediately after compiling so it can consume the produced and retired paths.
+Run the flight identity, radio phrase and incident audio tests against the
+materialized shared instructions.
 
-The backup step requires ffmpeg. It appends lossless FLAC shards for new PCM
-sources, decodes each shard and compares every frame before indexing it.
-If a primary WAV is still unavailable after retry, the player recovers the
-same frames from the shard and assembles the complete transmission before
-starting playback. Timing includes the actual frames and inter-part gaps.
+### Release size
+
+Counts include distinct scheduled WAV paths and their dedicated backup
+shards. Reused training instructions, other accident sounds, authoring
+sources and old published versions are outside both totals.
+
+| Format | Paths at `8b1fb11b` | Bytes at `8b1fb11b` | New paths | New bytes |
+| --- | ---: | ---: | ---: | ---: |
+| WAV | 2,334 | 183,271,730 | 1,182 | 45,271,938 |
+| FLAC | 236 | 164,258,194 | 0 | 0 |
+| Total | 2,570 | 347,529,924 | 1,182 | 45,271,938 |

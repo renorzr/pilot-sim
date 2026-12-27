@@ -1,3 +1,4 @@
+import {flightRecipe} from './flight-recipe.js';
 import {airportBaseId} from '../airports/registry.js';
 import {callsign,slot,slotParts,suffixes,wakeFor,flightScripts} from './flight-script.js';
 import {radioPhrasePlan,RADIO_PHRASES} from './phrases.js';
@@ -40,7 +41,7 @@ export function startFlightLine(r,line){
  localizeFlightLine(line,r.language);
 }
 export function recordContact(r,line){
- if(line.initialContact)r.contacts[line.unit]=true;
+ if(line.initialContact&&!line.audioSource?.failed)r.contacts[line.unit]=true;
 }
 export function flightPlan(line,language){
  const {clip,role,speakerVoice,flight,suffix}=line;
@@ -50,15 +51,13 @@ export function flightPlan(line,language){
  const text=special[language][clip]?.[1]??original.text;
  const [before,after]=slotParts(text);
  const tone=after||suffix?'continue':'end';
- const call=[id(flight.digits+':'+tone)];
- if(suffix)call.push(id(suffix));
- const parts=special[language][clip]?
-  [...(before?[id(clip+':0')]:[]),...call,...(after?[id(clip+':1')]:[])]:
-  original.parts.flatMap(key=>slot.test(RADIO_PHRASES[key].text)?call:[id(key)??key]);
- const gapMs=cn?90:70;
- const duration=parts.reduce((n,key)=>n+RADIO_PHRASES[key].frames,0)/24000+(parts.length-1)*gapMs/1000;
+ // The instruction can itself contain several reviewed runway phrases.
+ const keys=original?.parts.map(key=>id(key)??key);
+ const index=keys?.findIndex(key=>slot.test(RADIO_PHRASES[key].text));
+ const prefix=special[language][clip]?(before?[id(clip+':0')]:[]):keys.slice(0,index);
+ const tail=special[language][clip]?(after?[id(clip+':1')]:[]):keys.slice(index+1);
  const spoken=callsign(flight.digits,language)+(suffix?(cn?'':' ')+suffixes[suffix][language]:'');
- return {flight:true,key:parts.map(k=>RADIO_PHRASES[k].sha256.slice(0,16)).join(':'),parts,gapMs,actor,language,duration,text:text.replace(slot,spoken)};
+ return flightRecipe({actor,role,language,digits:flight.digits,tone,suffix,before:prefix,after:tail,text:text.replace(slot,spoken)});
 }
 export function localizeFlightLine(line,language){
  const {key,actor,duration,text}=flightPlan(line,language);

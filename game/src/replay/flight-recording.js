@@ -249,7 +249,17 @@ export class FlightRecording{
    metadata('approach',s.weather?.approach??null);
   if(p&&(p.approaches!==s.approachAttempts?.length||p.landings!==s.landingAttempts?.length||p.penalty!==s.taxiAssessment?.penalty))
    metadata('assessment',assessment(s));
-  if(radioIdentity(s)!==p?.radio||s.radio?.emergency?.event!==p?.emergency)metadata('radio',{emergency:s.radio?.emergency,line:s.radio?.active??null,language:s.radio?.language,pilotVoice:s.radio?.pilotVoice,towerVoice:s.radio?.towerVoice,copilotVoice:s.radio?.copilotVoice,towerVoices:s.radio?.towerVoices||{}});
+  if(radioIdentity(s)!==p?.radio||s.radio?.emergency?.event!==p?.emergency){
+   // Backfill the cold-load interval when the live clock reports its onset
+   // or when a failed download removes the line in the same simulation tick.
+   const previous=this.current.audio.radio.at(-1)?.data.line;
+   if(previous?.flight){
+    const live=[s.radio?.active,s.radio?.history?.at(-1)].find(line=>line?.id===previous.id&&
+     line.started===previous.started&&line.audioSource?.version===previous.audioSource?.version);
+    if(live)previous.audioSource={...live.audioSource};
+   }
+   metadata('radio',{emergency:s.radio?.emergency,line:s.radio?.active??null,language:s.radio?.language,pilotVoice:s.radio?.pilotVoice,towerVoice:s.radio?.towerVoice,copilotVoice:s.radio?.copilotVoice,towerVoices:s.radio?.towerVoices||{}});
+  }
   if(s.alerts?.revision!==p?.alerts)metadata('alerts',s.alerts??null);
   if(s.flightEnvelope&&s.flightEnvelope.revision!==p?.envelope)metadata('envelope',{revision:s.flightEnvelope.revision,conditions:s.flightEnvelope.conditions,damageIncreasing:!!s.flightEnvelope.damageIncreasing});
   if(!p||engineCauses(s)!==p.engineCauses)metadata('engines',(s.engines||[]).map(e=>({damageCause:e.damageCause})));
@@ -433,7 +443,11 @@ export class FlightRecording{
     else if(s.weather)delete s.weather.approach;
    }
    else if(type==='assessment')Object.assign(s,structuredClone(e.data));
-   else if(type==='radio'){const {line,...cast}=structuredClone(e.data);s.radio={...s.radio,...cast,active:line};}
+   else if(type==='radio'){
+    const {line,...cast}=structuredClone(e.data),audio=line?.audioSource;
+    const silent=line?.flight&&(audio?.failed||audio?.onset!=null&&(s.time<audio.onset||s.time>=audio.onset+line.duration));
+    s.radio={...s.radio,...cast,active:silent?null:line};
+   }
    else if(type==='alerts')s.alerts=structuredClone(e.data);
    else if(type==='envelope')Object.assign(s.flightEnvelope??={},structuredClone(e.data),{damageIncreasing:!!e.data.damageIncreasing});
    else if(type==='qf32'){if(s.qf32)Object.assign(s.qf32,{triggered:e.data.triggered,launch:e.data.launch});s.aerodynamics=structuredClone(e.data.aerodynamics);}

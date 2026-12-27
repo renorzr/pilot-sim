@@ -455,8 +455,9 @@ real hillside collision/alerts. This remains an illustrative game envelope.
 
 ## Unprepared arrival entries and cabin motion
 
-`missions/arrival.js` centralizes side-intercept profiles.
-They begin offset from the runway with an intercept heading, clean physical
+`missions/arrival.js` sets up approach entry. Basic landing and go-around start
+on the 3° path with captured beams and a checked landing configuration.
+Advanced intercepts begin offset from the runway with an intercept heading, clean physical
 actuators and no preset ILS capture, gate success or checklist confirmation.
 Full ILS starts 22 km out / 3000 ft; shorter powered intercepts are 10.5–13.5 km /
 1500–1700 ft. Initial placement is followed by the normal air-data/trim/spool
@@ -638,7 +639,8 @@ Waveform QA measures the actual prefix completion time (<2.5 s).
 
 ## Real airport scene: Daxing
 
-Training uses the fictional coastal world except for the Changi night arrival.
+Basic taxi uses the Daxing 17L handoff and stops before the hold.
+Other lessons use the fictional coastal world except for the Changi night arrival.
 The second-stage airport exercises carry `airportId: daxing` in live state and
 checkpoints. Runway 17L's local frame is derived from OurAirports threshold
 endpoints, preserving x right / z approach / y up. Its approximately 3.8 km

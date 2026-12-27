@@ -35,7 +35,7 @@
     "three": "^0.187.0",
     "vite": "6.4.2"
   },
-  "description": "A cockpit and exterior-view browser flight game with 13 training lessons, eleven real airports, bilingual radio and city-to-city flights.",
+  "description": "A cockpit and exterior-view browser flight game with 18 A320 training lessons, eleven real airports, bilingual radio and city-to-city flights.",
   "license": "MIT",
   "author": "renorzr",
   "repository": {

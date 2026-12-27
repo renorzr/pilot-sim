@@ -20,7 +20,7 @@ import {bestFlights} from './missions/logbook.js';
 import {AirlineSelect} from './AirlineSelect.jsx';
 import {useCallback,useLayoutEffect,useRef,useState} from 'react';
 import {ArrowRight,CheckCircle,Star} from '@phosphor-icons/react';
-import {TRAINING_MISSIONS,HISTORICAL_MISSIONS,flightLevel,getLevel,nextLevel} from './missions/catalog.js';
+import {OPTIONAL_CHALLENGES,TRAINING_MISSIONS,HISTORICAL_MISSIONS,flightLevel,getLevel,nextLevel} from './missions/catalog.js';
 import {recommendedLevel} from './missions/progress.js';
 import {aircraftSelectionAvailable} from './missions/aircraft-selection.js';
 import {radioAltitude,KT} from './flight.js';
@@ -279,6 +279,11 @@ function Catalog({catalogViews,stage,progress,historyProgress,currentId,onChoose
      {!record&&level.id===recommended.id&&<small>推荐下一关</small>}</p>
     {history&&<><p>{level.goal}</p><HistoricalRecords level={level} progress={historyProgress}/></>}
     <ul>{level.objectives.map(o=><li key={o}><CheckCircle/>{o}</li>)}</ul>
+    {OPTIONAL_CHALLENGES.filter(c=>c.optionalFor===level.id).map(c=><section className="challenge-entry" key={c.id}>
+     <MenuButton className="optional-challenge" onClick={()=>onChoose(c.id)}>可选挑战 · {c.title}<ArrowRight/></MenuButton>
+     <MenuButton onClick={()=>onChoose(c.id,{practice:true})}>挑战练习</MenuButton>
+     <p>挑战独立计分{bestFor(c)&&<> · {bestFor(c).bestScore} / 100 · {'★'.repeat(bestFor(c).stars)}</>}</p>
+    </section>)}
     {record&&<p>{`本机最高 ${record.bestScore} 分 · ${record.stars} 星`}</p>}
    </div>
    {!ready&&<small role="status">机组语音资源未准备完整，暂不可进入。</small>}

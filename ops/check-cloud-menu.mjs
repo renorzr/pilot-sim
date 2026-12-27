@@ -139,7 +139,7 @@ async function matrix(width,height,en){
  assert.equal(await b.evaluate('document.querySelectorAll(".level-tile").length'),TRAINING_MISSIONS.length);
  await capture(prefix+'training');await checkCards();
  await click('.level-tile:last-child');await focus('.level-tile:last-child');
- await click('.category-list button:last-child');
+ await click('.category-list button:nth-child(3)');
  await centered('athr-failure');
  await click('.practice');
  await focus('#confirm-title');
@@ -327,14 +327,14 @@ async function swipe(touch=false){
  // Release without a fling so that the expected nearest tile is deterministic.
  await new Promise(r=>setTimeout(r,180));
  await input('End',8);
- await centered('a380-landing');
+ await centered('low-visibility');
 }
 async function trainingSmoke(){
  await language(false);await stage('training');
- await click('.category-list button:last-child');await centered('athr-failure');
+ await click('.category-list button:nth-child(3)');await centered('athr-failure');
  await swipe();
  await capture('desktop-cross-stage');
- await home();await stage('training');await centered('a380-landing');
+ await home();await stage('training');await centered('low-visibility');
  console.log(Date.now()-start,'Desktop drag across stage and return');
 }
 // Hit the exposed edge directly. The generic click helper scrolls a target
@@ -354,13 +354,13 @@ async function trainingInput(){
  await language(false);await stage('training');
  const tab=i=>click('.category-list button:nth-child('+i+')');
  await tab(1);await centered('takeoff');await capture('desktop-first');
- await adjacent('short-landing');await adjacent('ils-approach');
+ await adjacent('short-landing');await adjacent('goaround');
  await key('ArrowLeft');await centered('short-landing');await focus(tile('short-landing'));
- await key('ArrowRight');await centered('ils-approach');
- await tab(3);await tab(1);await tab(2);await centered('ils-approach');
- await tab(3);await key('ArrowLeft');await centered('a380-landing');
+ await key('ArrowRight');await centered('goaround');
+ await tab(3);await tab(1);await tab(2);await centered('autopilot');
+ await tab(3);await key('ArrowLeft');await centered('low-visibility');
  await key('ArrowRight');await centered('athr-failure');
- for(let i=0;i<6;i++)await key('ArrowRight');
+ for(let i=0;i<7;i++)await key('ArrowRight');
  await centered('a380-engine-out');await capture('desktop-last');
  await checkCards();
  for(const [width,height] of [[844,390],[375,812]]){
@@ -374,8 +374,8 @@ async function trainingInput(){
   }
   await capture(width+'-middle');await checkCards();
   await b.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
-  await key('ArrowLeft');await centered(width===844?'a380-takeoff':'a380-landing');
-  for(let i=0;i<(width===844?8:7);i++)await key('ArrowRight');
+  await key('ArrowLeft');await centered(width===844?'crosswind':'low-visibility');
+  for(let i=0;i<(width===844?9:8);i++)await key('ArrowRight');
   await centered('a380-engine-out');
   await b.send('Emulation.setEmulatedMedia',{features:[]});
  }
@@ -414,7 +414,7 @@ async function returnFromBriefing(before){
 }
 async function catalog(){
  await language(false);await size(844,390);await stage('training');
- await click('.category-list button:last-child');await centered('athr-failure');
+ await click('.category-list button:nth-child(3)');await centered('athr-failure');
  const training=await remember('flap-jam');
  assert(training.grid>0&&training.detail>0);
  await home();await stage('history');
@@ -435,7 +435,7 @@ async function catalogLayout(){
    const prefix=(en?'en':'zh')+'-'+w+'-';
    if(mode==='catalog'){
     await stage('training');await click('.category-list button:first-child');
-    await centered('takeoff');await click('.category-list button:nth-child(2)');await centered('ils-approach');
+    await centered('takeoff');await click('.category-list button:nth-child(2)');await centered('autopilot');
     await capture(prefix+'training');await checkCards();
     await home();
    }
@@ -449,7 +449,7 @@ async function catalogLayout(){
 }
 async function smoke(){
  await size(844,390);await stage('training');
- await click('.category-list button:last-child');await centered('athr-failure');
+ await click('.category-list button:nth-child(3)');await centered('athr-failure');
  const before=await remember('dual-glide');
  assert(before.grid>0&&before.detail>0,JSON.stringify(before));
  await returnFromBriefing(before);
@@ -492,8 +492,8 @@ try{
   await language(false);
   await size(1672,941);await stage('training');
   assert.equal(await b.evaluate('document.querySelectorAll(".level-tile.completed").length'),2);
-  assert.equal(await b.evaluate('document.querySelector(".level-tile.selected").dataset.levelId'),'ils-approach');
-  await centered('ils-approach');
+  assert.equal(await b.evaluate('document.querySelector(".level-tile.selected").dataset.levelId'),'goaround');
+  await centered('goaround');
   const [progress]=await records();
   const saved=JSON.parse(progress).levels;
   assert.equal(await label('.training-count'),'2 / '+TRAINING_MISSIONS.length);

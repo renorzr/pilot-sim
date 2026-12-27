@@ -444,15 +444,16 @@ real hillside collision/alerts. This remains an illustrative game envelope.
 
 ## Unprepared arrival entries and cabin motion
 
-`missions/arrival.js` centralizes all ten playable airborne start profiles.
+`missions/arrival.js` centralizes side-intercept profiles.
 They begin offset from the runway with an intercept heading, clean physical
 actuators and no preset ILS capture, gate success or checklist confirmation.
-Full ILS starts 22 km out / 3000 ft; shorter powered entries are 10.5–12 km /
-1500 ft. Initial placement is followed by the normal air-data/trim/spool
+Full ILS starts 22 km out / 3000 ft; shorter powered intercepts are 10.5–13.5 km /
+1500–1700 ft. Initial placement is followed by the normal air-data/trim/spool
 initialization, rather than a controller moving the aircraft onto final.
-Takeoff/circuit levels retain their continuous runway starts. Bare
-`createFlight('landing')` configured presets remain internal model fixtures;
-UI levels always supply `levelId` and pass through the clean initializer.
+Takeoff/circuit levels retain their continuous runway starts. Rain and fog starts on the configured 2.1 km final with no credited gates.
+The FCU exercise starts trimmed at 3000 ft. Its selected V/S bounds guidance
+until altitude capture. Completion requires observed heading, altitude,
+airspeed and descent response followed by 15 seconds of stable manual flight.
 
 Touchdown records actual gear/flap positions and checklist state. Normal
 landing and fault completion validate this record, so late switch changes
@@ -549,7 +550,7 @@ clip takes priority over ordinary height cues. Recovery removes a queued or
 paused stale stall clip. Radio is ducked during safety speech.
 
 `missions/recovery.js` handles all landing-required levels after TOGA. It
-observes actual 3000 ft / 150–220 kt / gear / flap cleanup and three seconds
+normally observes actual 3000 ft / 150–220 kt / gear / flap cleanup and three seconds
 of stability (five for windshear), allowing the actual jammed setting. It then issues a coastal
 return route from the current location; it never assigns position, velocity,
 engine status or repairs system capabilities. The route uses sea-side points,
@@ -560,7 +561,10 @@ capture after a whole circuit. An ILS-loss final disconnects AP/FD and remains
 visual. New approach gates, height calls and checklist do not inherit success
 from the aborted final. Physical touchdown configuration remains required.
 
-Fog visibility/cloud base improve smoothly over 60 seconds after safe recovery;
+The rain and fog exercise uses 1200 ft and a pair of left turns for a
+short return from the runway track. A decision below 100 ft costs 10 points.
+Night, rain and fog, and ILS loss require visual reference at 200 ft and
+through touchdown. Fog visibility/cloud base improve smoothly over 60 seconds after safe recovery;
 the windshear field fades on the same schedule after escape. This deterministic
 weather progression permits a later landing without resetting the aircraft.
 The explicit go-around drill remains a climb/cleanup lesson; all other arrival,
@@ -622,7 +626,7 @@ Waveform QA measures the actual prefix completion time (<2.5 s).
 
 ## Real airport scene: Daxing
 
-Training retains its original fictional coastal world and 13 lesson records.
+Training uses the fictional coastal world except for the Changi night arrival.
 The second-stage airport exercises carry `airportId: daxing` in live state and
 checkpoints. Runway 17L's local frame is derived from OurAirports threshold
 endpoints, preserving x right / z approach / y up. Its approximately 3.8 km

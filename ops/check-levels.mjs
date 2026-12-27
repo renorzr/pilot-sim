@@ -131,11 +131,20 @@ async function catalogEntries(history){
    const center=e=>e.getBoundingClientRect().x+e.getBoundingClientRect().width/2;
    return Math.abs(center(document.querySelector('.level-grid'))-center(document.querySelector('.level-tile.selected')))<1;
   })()`);
+  if(l.id==='ils-approach'){
+   assert(await b.evaluate('!!document.querySelector(".optional-challenge")&&!document.querySelector("[data-level-id=ils-loss]")'));
+  }
   const before=await view();
   await b.click('.enter-level');
   await waitForBriefing(l.id);
   const s=await snap();
   assert.equal(s.levelId,l.id);assert(!s.playing);
+  if(l.id==='autopilot'){
+   // Switching the V/S readout to a selector must leave all four controls laid out.
+   assert.equal(await b.evaluate(`[...document.querySelectorAll('.fcu-physical .fcu-step-buttons button')]
+    .filter(button=>button.offsetWidth&&button.offsetHeight&&!button.disabled).length`),8);
+  }
+  if(l.id==='night-landing')assert.equal(s.timeOfDay,'night');
   assert.equal(await b.evaluate('document.querySelector(".briefing-card h1").textContent'),t(l.title));
   if(history){
    const groups=await b.evaluate('[...document.querySelectorAll(".briefing-config")].map(g=>g.querySelectorAll("button").length)');
@@ -179,7 +188,7 @@ try{
   await b.click('.next-level');assert.equal((await snap()).levelId,'short-landing');
   await b.send('Page.reload');await b.waitFor('window.__flightSim && !!document.querySelector(".home-menu")',60000);await b.click('[data-stage-id=training]');
   assert.equal((await snap()).levelId,'short-landing');assert(await b.evaluate('document.querySelector("[data-level-id=takeoff]").classList.contains("completed")'));
-  await b.screenshot(`${evidence}/levels-progress.png`);console.log('Thirteen tasks, normal takeoff, next-level flow and persisted recommendation passed.');
+  await b.screenshot(`${evidence}/levels-progress.png`);console.log('Training catalog, normal takeoff, next-level flow and persisted recommendation passed.');
  }else if(mode==='engine-out'){
   await choose('engine-out');await takeoff();
   await b.waitFor('window.__flightSim.snapshot().mission.triggered',60000);

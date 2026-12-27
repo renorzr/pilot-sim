@@ -26,6 +26,11 @@ export function toggleFcuPower(s){
  s.systems.fcuPowered=s.systems.fcuPowered===false;
 }
 
+export function stepVerticalSpeed(s,direction){
+ if(s.mission?.kind!=='autopilot'||s.systems.fcuPowered===false||s.result)return;
+ s.mission.selectedVS=Math.max(-1000,Math.min(1000,(s.mission.selectedVS??0)+direction*200));
+}
+
 export function airbusFcu(s){
  const powered=s.systems.fcuPowered!==false&&!s.systems.emergencyPower;
  const q=s.qf32;
@@ -41,7 +46,8 @@ export function airbusFcu(s){
  const heading=q?.headingOverride??s.selectedHeading;
  // The simulator commands m/s through FD/AP. Never substitute actual climb
  // rate. A managed profile owns the vertical axis until it releases it.
- const vs=guided&&!vertical&&!s.af447?s.guidance?.verticalSpeed:null;
+ const selected=s.mission?.selectedVS;
+ const vs=selected!=null?selected/(60*FT):guided&&!vertical&&!s.af447?s.guidance?.verticalSpeed:null;
  const window=(digits,dot=false)=>({digits:powered?digits:'',dot:powered&&!!dot});
  return {
   powered,

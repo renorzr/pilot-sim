@@ -598,3 +598,8 @@ dialog.menu-dialog.help-panel{width:min(760px,93vw);max-height:91dvh}
  .pause-menu .menu-button { min-height:34px }
  .pause-menu>div svg { display:none }
 }
+
+.challenge-entry {border-top:1px solid var(--rule);padding-top:.6em;margin-top:.7em}
+.challenge-entry .menu-button {font-size:.92em;padding:.5em .55em;color:var(--blue);font-weight:650}
+.challenge-entry .optional-challenge {background:#e4efff;border-radius:.45em}
+.challenge-entry p {font-size:.84em;margin:.4em .6em;color:var(--muted)}

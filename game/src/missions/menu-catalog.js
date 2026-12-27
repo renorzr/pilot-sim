@@ -1,12 +1,14 @@
-// Display order only. Progress, numbering and nextLevel follow the mission catalog.
-export const trainingStages=[
- ['基础操纵',['takeoff','short-landing']],
- ['进阶操作',['ils-approach','goaround','circuit','crosswind','low-visibility','a380-takeoff','a380-landing']],
- ['应急处置',['athr-failure','ils-loss','flap-jam','engine-out','windshear','dual-glide','a380-engine-out']]
+// Keep the published numbers independent of which foundation lessons are installed.
+export const curriculum=[
+ ['基础操纵',[[1,'takeoff'],[2,'short-landing'],[6,'goaround']]],
+ ['进阶操作',[[7,'autopilot'],[8,'ils-approach'],[9,'circuit'],[10,'night-landing'],[11,'crosswind'],[12,'low-visibility']]],
+ ['应急处置',[[13,'athr-failure'],[14,'flap-jam'],[15,'engine-out'],[16,'windshear'],[17,'dual-glide']]],
+ ['A380 机型体验',[[18,'a380-takeoff'],[19,'a380-landing'],[20,'a380-engine-out']]],
 ];
+export const trainingStages=curriculum.map(([title,items])=>[title,items.map(([,id])=>id)]);
 export const trainingOrder=trainingStages.flatMap(([,ids])=>ids);
 export function trainingSelection(recommended,saved,requestedId){
- return [requestedId,saved?.selected,recommended?.id].find(id=>trainingOrder.includes(id))??trainingOrder[0];
+ return [requestedId,saved?.selected,recommended?.id].map(id=>id==='ils-loss'?'ils-approach':id).find(id=>trainingOrder.includes(id))??trainingOrder[0];
 }
 
 const all=['全部',()=>true];
@@ -15,7 +17,7 @@ export const historyCategories=[
 ];
 
 export const trainingCovers={
- takeoff:'takeoff','short-landing':'coast','ils-approach':'final',goaround:'climb',circuit:'circuit',
+ autopilot:'clouds','night-landing':'final',takeoff:'takeoff','short-landing':'coast','ils-approach':'final',goaround:'climb',circuit:'circuit',
  crosswind:'rain','low-visibility':'low-visibility','athr-failure':'athr-failure','ils-loss':'ils-loss','flap-jam':'flap-jam',
  'engine-out':'engine-out',windshear:'windshear','dual-glide':'glide','a380-takeoff':'heavy','a380-landing':'heavy-final','a380-engine-out':'a380-engine-out'
 };

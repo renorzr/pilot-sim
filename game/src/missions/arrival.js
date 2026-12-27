@@ -5,6 +5,8 @@ import {resetIls} from '../sim/ils.js';
 import {aircraftSelectionAvailable} from './aircraft-selection.js';
 // Explicit side-intercept presets, not completed final-approach snapshots.
 const profiles={
+ 'night-landing':{x:-900,z:13500,altitude:1700,speed:195,heading:12},
+ 'crosswind':{x:-900,z:13500,altitude:1700,speed:195,heading:12},
  'short-landing':{x:-650,z:10500,altitude:1500,speed:195,heading:12},
  'ils-approach':{x:-1400,z:22000,altitude:3000,speed:210,heading:12},
  'goaround':{x:-700,z:11000,altitude:1500,speed:195,heading:12},
@@ -17,6 +19,13 @@ export const ilsStarts={
 };
 export function initializeArrival(s,level,variant){
  if(level.mode!=='landing')return;
+ // This exercise starts on the existing short final. No previous gate
+ // counts as flown and the return requires a fresh configuration/checklist.
+ if(level.kind==='low-visibility'){
+  s.arrival={established:true,altitude:s.previousRA,speed:s.vapp,x:s.x,z:s.z};
+  s.gates=[];s.checkpointLabel='雨雾末进近 · 准备决断';
+  return;
+ }
  const start=level.id==='ils-approach'?(Object.hasOwn(ilsStarts,variant)?variant:'standard'):null;
  const base=(start&&ilsStarts[start])||level.arrivalProfile||profiles[level.id]||(level.airportId?{x:-1500,z:22000,altitude:3000,speed:210,heading:12}:{x:-900,z:12000,altitude:1500,speed:200,heading:12}),p=aircraftSelectionAvailable(level)?{...base,speed:aircraftDefinition(s).operations.arrivalSpeedKt}:base;
  s.arrival={...p,start,requiresPreparation:true};s.x=p.x;s.z=p.z;s.y=aircraftDefinition(s).airframe.referenceHeight+p.altitude/FT;s.yaw=p.heading*RAD;s.speed=p.speed/KT;s.verticalSpeed=0;

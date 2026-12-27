@@ -2,8 +2,8 @@ import test from'node:test';import assert from'node:assert/strict';
 import{LEVELS}from'../src/missions/catalog.js';import{createFlight,advanceFlight,radioAltitude,KT,FT,stepFlaps,restoreCheckpoint,saveCheckpoint}from'../src/flight.js';
 import{afterLevelPhysics}from'../src/missions/runtime.js';
 import{pilotInput,flyLevel}from'./pilot.mjs';import{airPocket,sampleCabinMotion}from'../src/sim/cabin-motion.js';import{sampleWeather}from'../src/sim/weather.js';import{surfaceHeight}from'../src/terrain/heightfield.js';
-test('every airborne lesson starts off-axis and clean, with ILS/checklist/ground arming left to the player',()=>{
- const arrivals=LEVELS.filter(l=>l.mode==='landing');assert.equal(arrivals.length,10);
+test('every side-intercept lesson starts off-axis and clean, with ILS/checklist/ground arming left to the player',()=>{
+ const arrivals=LEVELS.filter(l=>l.mode==='landing'&&l.kind!=='low-visibility');assert.equal(arrivals.length,9);
  for(const l of arrivals){const s=createFlight(null,{levelId:l.id});assert(s.arrival);assert(Math.abs(s.x)>=500);assert(Math.abs(s.yaw-Math.atan2(-s.x,s.z))>5*Math.PI/180);assert(s.y-surfaceHeight(s.x,s.z)>300);
   assert.equal(s.gearPosition,0);assert.equal(s.flapPosition,0);assert(!s.gear&&s.flaps===0);assert(!s.spoilersArmed&&s.autoBrake==='OFF');assert(!s.apprArmed&&!s.locCaptured&&!s.gsCaptured&&!s.autoPilot);assert(!s.landingChecklistConfirmed);assert.deepEqual(s.gates,[]);
  }

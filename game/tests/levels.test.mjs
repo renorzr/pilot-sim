@@ -1,5 +1,5 @@
 import {rejectionPresets} from '../src/missions/rejected-takeoff.js';
-import {trainingOrder} from '../src/missions/menu-catalog.js';
+import {trainingOrder,trainingSelection} from '../src/missions/menu-catalog.js';
 import {flightReport} from '../src/missions/flight-report.js';
 import {join} from 'node:path';
 import test from 'node:test';
@@ -8,14 +8,14 @@ import {readFile,stat} from 'node:fs/promises';
 import {t} from '../src/i18n/index.js';
 import {stepVerticalSpeed} from '../src/aircraft/airbus-fcu.js';
 import {getInstruction} from '../src/flight.js';
-import {OPTIONAL_CHALLENGES,LEVELS,getLevel,nextLevel,starsFor} from '../src/missions/catalog.js';
+import {OPTIONAL_CHALLENGES,LEVELS,getLevel,playableLevel,nextLevel,starsFor} from '../src/missions/catalog.js';
 import {trimAlpha} from '../src/sim/aerodynamics.js';
 import {holdConfiguration,afterLevelPhysics,beforeLevelPhysics,levelInstruction,levelChecks} from '../src/missions/runtime.js';
 import {createFlight,advanceFlight,advanceSimulation,centerStick,radioAltitude,setMotion,setDetent,setLever,stepFlaps,toggleGear,toggleAP,toggleApproach,toggleAutoThrust,toggleReverse,beginGoAround,confirmAction,restoreCheckpoint,KT} from '../src/flight.js';
 import {queueRadio,updateRadio,calloutClip} from '../src/comms/radio.js';
 import script from '../src/comms/script.json' with {type:'json'};
 import durations from '../src/comms/durations.json' with {type:'json'};
-import {loadProgress,saveProgress,normalizeProgress,recordResult,recommendedLevel} from '../src/missions/progress.js';
+import {trainingCompleted,loadTrainingSelection,saveTrainingSelection,loadProgress,saveProgress,normalizeProgress,recordResult,recommendedLevel} from '../src/missions/progress.js';
 import {flyLevel,pilotInput} from './pilot.mjs';
 function advance(s,seconds,input={}){for(let i=0;i<seconds*50&&!s.result;i++)advanceFlight(s,typeof input==='function'?input(s):input,.02);return s;}
 // Prepared 900 ft unit fixture for testing a fault in isolation. Playable
@@ -178,7 +178,7 @@ test('paused simulation freezes radio and phase replay preserves already-fired e
 test('all scripted dialogue and safety cues have self-hosted, nonempty audio with duration metadata',async()=>{
  const ids=Object.keys(script).flatMap(key=>script[key].map((_,i)=>`${key}-${i}`));for(const id of [...ids,'call-h1000','call-h20','call-engine-one','call-all-engines','call-wind-shear','call-stall']){assert(durations[id]>0&&durations[id]<30,id);const file=process.env.PILOT_SIM_RADIO_ASSETS?join(process.env.PILOT_SIM_RADIO_ASSETS,`${id}.mp3`):new URL(`../../public/assets/radio/${id}.mp3`,import.meta.url);assert((await stat(file)).size>1000,id);const header=await readFile(file);assert(header.length>1000);}
 });
-test('progress retains unchanged lessons but invalidates old climb-only engine scores',()=>{
+test('current training records are validated against mission revisions',()=>{
  const p=normalizeProgress({levels:{takeoff:{bestScore:94},'engine-out':{bestScore:100},windshear:{bestScore:99}}});assert.equal(p.levels.takeoff.stars,3);assert(!p.levels['engine-out']);assert(!p.levels.windshear);assert.equal(p.version,2);
  const s=createFlight(null,{levelId:'engine-out'});s.result={success:true,levelCleared:true,score:95};const next=recordResult(p,s);assert.equal(next.levels['engine-out'].revision,2);assert.equal(next.levels['engine-out'].bestScore,95);
 });
@@ -189,7 +189,7 @@ test('corrupt or denied local storage never blocks flight or creates achievement
  const bad={getItem:()=>{throw Error();},setItem:()=>{throw Error();}};assert.deepEqual(loadProgress(bad),normalizeProgress(null));assert(!saveProgress(bad,normalizeProgress(null)));assert.deepEqual(normalizeProgress({levels:{unknown:{bestScore:100},takeoff:{bestScore:NaN}}}),normalizeProgress(null));
 });
 
-test('logbook records genuine starts, separates practice, filters obsolete entries and keeps legacy bests',async()=>{
+test('logbook records genuine starts, separates practice and filters obsolete entries',async()=>{
  const {logStart,readLogbook,bestFlights}=await import('../src/missions/logbook.js');
  const values=new Map(),storage={getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value)};
  const s=createFlight(null,{levelId:'takeoff'});
@@ -203,8 +203,7 @@ test('logbook records genuine starts, separates practice, filters obsolete entri
  assert.equal(readLogbook(storage).entries.length,1);
  storage.setItem('pilot-sim.recent.v1',JSON.stringify([{...log.entries[0],revision:0},null,{id:'missing'}]));
  assert.equal(readLogbook(storage).entries.length,0);
- const old=normalizeProgress({version:1,levels:{takeoff:{bestScore:95}}});
- const rows=bestFlights(old,{records:{}});
+ const rows=bestFlights(normalizeProgress({levels:{takeoff:{bestScore:95}}}),{records:{}});
  assert.equal(rows[0].stars,3);
  assert.equal(rows[0].model,'a320');
 });
@@ -324,10 +323,10 @@ test('07 validates AP, selected speed, vertical command and a continuous manual 
  const failure=restoreCheckpoint(s);failure.roll=1;advance(failure,.1);assert.equal(failure.result.success,false);
 });
 
-test('08 challenge uses the original independent best, never a required slot or a main pass',()=>{
+test('08 challenge has an independent best, never a required slot or a main pass',()=>{
  assert.equal(nextLevel('goaround').id,'autopilot');
  assert.equal(nextLevel('ils-approach').id,'circuit');assert.equal(nextLevel('ils-loss'),null);
- const levels=Object.fromEntries(LEVELS.filter(l=>l.order<8).map(l=>[l.id,{bestScore:80}]));
+ const levels=Object.fromEntries(LEVELS.filter(l=>l.order<8).map(l=>[l.id,{revision:l.revision,bestScore:80}]));
  let p=normalizeProgress({levels:{...levels,'ils-loss':{revision:2,bestScore:89}}});
  assert.equal(recommendedLevel(p).id,'ils-approach');
  const s=createFlight(null,{levelId:'ils-approach'});s.result={levelCleared:true,success:true,score:94};
@@ -416,7 +415,7 @@ test('10 loss of lights calls for a go-around and night persists through the ret
  assert.equal(s.timeOfDay,'night');assert(s.result?.levelCleared&&s.touchdown.visualReferences);
 });
 
-test('emergency order, optional ILS challenge and revision migration agree with next and recommendation',()=>{
+test('emergency order, optional ILS challenge and revision checks agree with next and recommendation',()=>{
  const list=LEVELS.filter(l=>l.order>=13);
  assert.deepEqual(list.map(l=>l.id),Object.keys(emergencies));
  const levels={};
@@ -426,8 +425,9 @@ test('emergency order, optional ILS challenge and revision migration agree with 
   levels[l.id]={revision:l.revision,bestScore:91};
  }
  assert.equal(nextLevel('low-visibility').id,list[0].id);
- assert.equal(nextLevel('ils-loss').id,list[0].id);
- for(const [i,l] of list.entries())assert.equal(nextLevel(l.id).id,list[i+1]?.id??'a380-takeoff');
+ assert.equal(nextLevel('ils-loss'),null);
+ assert.equal(recommendedLevel(normalizeProgress({levels})),null);
+ for(const [i,l] of list.entries())assert.equal(nextLevel(l.id),list[i+1]??null);
  const migrated=normalizeProgress({levels:{...levels,windshear:{revision:2,bestScore:100},'ils-loss':{revision:2,bestScore:79}}});
  assert(!migrated.levels.windshear);assert.equal(migrated.levels['ils-loss'].bestScore,79);
  assert.equal(recommendedLevel(migrated).id,'windshear');
@@ -479,6 +479,7 @@ test('rejection rejects premature braking, continued takeoff, slow side and end 
 
 // Isolate assessment from the physical success flights above.
 function assessStop(s){
+ s.airData.groundSpeed=0;
  s.landed=true;s.airborne=false;s.landingChecklistConfirmed=true;
  s.touchdown={gearPosition:1,flapPosition:s.landingConfig,checklistConfirmed:true,descent:1,offset:0,z:-400};
  s.result={success:true,score:95};afterLevelPhysics(s,.01);
@@ -526,7 +527,7 @@ test('engine return requires ordered legs, failed engine and actual landing chec
  const s=createFlight(null,{levelId:'engine-out'});
  for(let i=0;i<3000&&!s.mission.triggered;i++)advanceFlight(s,pilotInput(s),.02);
  assert.match(levelInstruction(s),/方向和空速/);confirmAction(s);
- assert(!assessStop(structuredClone(s)));s.route.inFinal=true;s.route.visited=[0,2,1,3];assert(!assessStop(s));
+ assert(!assessStop(structuredClone(s)));s.route.inFinal=true;s.route.index=4;s.route.visited=[0,2,1,3];assert(!assessStop(s));
  s.route.visited=[0,1,2,3];assert(assessStop(s));s.touchdown.checklistConfirmed=false;
  afterLevelPhysics(s,.01);assert(!s.result.levelCleared);
 });
@@ -569,7 +570,7 @@ test('basic curriculum follows menu, recommendation, revision and next actions',
  assert.deepEqual(trainingOrder.slice(0,6),basicIds);
  const old=normalizeProgress({levels:{goaround:{bestScore:100},'short-landing':{bestScore:92},circuit:{bestScore:81}}});
  assert(!old.levels.goaround);
- assert.equal(old.levels['short-landing'].bestScore,92);
+ assert(!old.levels['short-landing']);
  assert.equal(old.levels.circuit.bestScore,81);
  let progress=normalizeProgress(null);
  for(const [i,id] of basicIds.entries()){
@@ -597,7 +598,7 @@ test('basic curriculum follows menu, recommendation, revision and next actions',
   retry.result.score=72;
   assert.equal(recordResult(progress,retry),progress);
  }
- assert.equal(recommendedLevel(progress).id,'short-landing');
+ assert.equal(recommendedLevel(progress).id,'autopilot');
 });
 
 test('basic taxi needs the escort, position and continuous braking, never lineup or skip',()=>{
@@ -743,4 +744,49 @@ test('basic go-around requires the command and timely TOGA, actual cleanup and s
  s.verticalSpeed=0;afterLevelPhysics(s,.01);assert.equal(s.mission.stableSeconds,0);
  s.verticalSpeed=3;s.speed=221/KT;afterLevelPhysics(s,4);assert(!s.result);
  s.speed=180/KT;afterLevelPhysics(s,3);assert(s.result?.levelCleared&&s.result.score===91);
+});
+
+test('both empty and legacy profiles start at 0/18 and round-trip independent scores and selection',()=>{
+ const removed=['short-landing','a380-takeoff','a380-landing','a380-engine-out'];
+ for(const id of removed)assert.equal(playableLevel(id),null);
+ assert.deepEqual(OPTIONAL_CHALLENGES.map(l=>[l.id,l.optionalFor,l.order]),[['ils-loss','ils-approach',undefined]]);
+ assert.equal(nextLevel('goaround').id,'autopilot');
+ assert.equal(nextLevel('low-visibility').id,'rejected-takeoff');
+ assert.equal(nextLevel('dual-glide'),null);
+ for(const legacy of [false,true]){
+  const data=new Map(),storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};
+  const oldKey='pilot-sim.levels.v1';
+  if(legacy){
+   const ids=[...removed,...trainingOrder,'ils-loss','pkx-hgh','daxing-takeoff'];
+   storage.setItem(oldKey,JSON.stringify({version:2,levels:Object.fromEntries(ids.map(id=>[id,{bestScore:100,revision:getLevel(id).revision}])),
+    aircraftRecords:{'pkx-hgh:a380':{bestScore:86}}}));
+  }
+  const old=data.get(oldKey);
+  let p=loadProgress(storage);
+  assert.equal(trainingCompleted(p),0);assert(!p.levels['ils-loss']);
+  assert.equal(recommendedLevel(p).id,'taxi');
+  if(legacy){
+   assert.equal(p.levels['pkx-hgh'].stars,3);assert.equal(p.levels['daxing-takeoff'].stars,3);
+   assert.equal(p.aircraftRecords['pkx-hgh:a380'].bestScore,86);
+  }
+  const submit=(id,score)=>{
+   const updated=recordResult(p,{levelId:id,result:{levelCleared:true,success:true,score}});
+   assert(saveProgress(storage,updated,id));p=loadProgress(storage);
+   assert.equal(p.levels[id].bestScore,score);assert.equal(p.levels[id].stars,starsFor(score));
+  };
+  submit('ils-loss',83);assert.equal(trainingCompleted(p),0);
+  const selected=()=>trainingSelection(recommendedLevel(p),{selected:loadTrainingSelection(storage)});
+  for(const [i,id] of trainingOrder.entries()){
+   assert.equal(trainingCompleted(p),i);assert.equal(recommendedLevel(p).id,id);
+   assert.equal(selected(),id);
+   saveTrainingSelection(storage,'dual-glide');assert.equal(selected(),'dual-glide');
+   saveTrainingSelection(storage,'a380-landing');assert.equal(selected(),id);
+   submit(id,71+i);
+  }
+  assert.equal(trainingCompleted(p),18);assert.equal(recommendedLevel(p),null);assert.equal(selected(),'taxi');
+  assert.equal(p.levels['ils-loss'].bestScore,83);assert.equal(data.get(oldKey),old);
+  submit('xiaoshan-landing',92);
+  assert.equal(trainingCompleted(p),18);assert.equal(p.levels.takeoff.bestScore,72);
+  assert.equal(JSON.parse(data.get(oldKey)).levels.takeoff?.bestScore,legacy?100:undefined);
+ }
 });

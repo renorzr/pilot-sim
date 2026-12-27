@@ -1,4 +1,4 @@
-import {trainingOrder} from './menu-catalog.js';
+import {trainingOrder,trainingStages} from './menu-catalog.js';
 import {flightIdentity} from './flight-identity.js';
 import {geoDistance} from './route-geography.js';
 import {AIRPORTS,airportOf,airportBaseId,runwayOf} from '../airports/registry.js';
@@ -86,7 +86,9 @@ export const AIRCRAFT_MISSIONS=[
  {...base,id:'a380-engine-out',aircraftModel:'a380',stage:'training',title:'A380 · 一发失效',category:'A380 机型体验',mode:'takeoff',kind:'engine-out',massTonnes:430,difficulty:3,targetAltitude:1000,duration:'约 2–3 分钟',requiresLanding:false,goal:'一台发动机失效后，使用其余三台保持稳定爬升。',focus:'外侧发动机失效、不对称推力与方向',description:'430 t 起飞练习。150 kt 后柔和抬轮，正爬升收轮。180 ft 后 1 号外侧发动机失效；C 确认，保持 TOGA，并适当减小爬升姿态以保留空速。其余三台发动机继续工作；跟随 FD，在 1000 ft 以上保持 155–250 kt、航向与稳定爬升 5 秒。',objectives:['识别并确认 1 号发动机失效','使用其余三台发动机保持空速与方向','收轮，在 1000 ft 以上稳定爬升 5 秒'],keys:'按住 W 起飞 · ↓ / ↑ 俯仰 · G 收轮 · C 确认 · Q / E 方向舵'},
 ];
 const byId=new Map(lessons.map(l=>[l.id,l]));
-export const TRAINING_MISSIONS=trainingOrder.map((id,i)=>({...byId.get(id),order:i+1}));
+export const TRAINING_MISSIONS=trainingOrder.map((id,i)=>({
+ ...byId.get(id),order:i+1,category:trainingStages.find(([,ids])=>ids.includes(id))[0]
+}));
 export const LEVELS=TRAINING_MISSIONS;
 const retired=[byId.get('short-landing'),...AIRCRAFT_MISSIONS];
 HISTORICAL_MISSIONS.push({...base,eventDate:'2009-06-01',id:'history-af447',revision:2,aircraftModel:'a330-203',stage:'history',airportId:'af447',order:4,title:'法航447 · 识别失速并挽救航班',category:'历史改编',kind:'af447',mode:'enroute',scenario:'af447',massTonnes:205,difficulty:3,duration:'约 2–5 分钟',goal:'识别空速异常与失速，降低迎角并持续恢复可控飞行。',focus:'高空手飞、失速识别与能量管理',description:'基于BEA调查资料的改变结局模拟。引导从夜间高空空速异常、自动系统断开开始；挑战从已明显恶化的失速状态开始。实际航班坠海，228人遇难。两个起点为可玩性校准，不是事故精确状态。',objectives:['识别空速异常、自动驾驶断开与飞控降级','降低迎角，允许损失高度并管理推力','持续20秒保持安全空速、姿态与稳定飞行'],keys:'↑ 前推降低机头 · ↓ 后拉抬头 · ← / → 坡度 · W / S 人工推力',requiresLanding:false});

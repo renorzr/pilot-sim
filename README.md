@@ -142,12 +142,15 @@ when cloning or copying the project, particularly on Windows.
 | 17 | Engine-out return | Handle a takeoff engine failure and return on the remaining engine |
 | 18 | Dual-engine glide | Manage energy and configuration for an unpowered landing |
 
-All lessons are selectable. Recommendations, best scores and stars are saved in
-this browser. Landing lessons require a final runway landing and full stop;
-a go-around continues into a coastal return rather than completing the lesson.
-Phase retries are practice and do not replace whole-lesson records.
+Choose any lesson. The browser remembers your selection, best scores and stars.
+The first unfinished lesson is recommended until you finish all 18.
+The new curriculum starts at 0/18 even if you have earlier training scores.
+Airline, airport practice and historical records are preserved.
+Only whole-lesson passes count toward completion. Phase practice and the optional
+challenge are excluded. Landing lessons require a runway landing and full stop.
+After a go-around, follow the coastal return for another approach.
 
-The optional ILS loss challenge in 08 has its own score. Mission 12 starts established on final. Go around at 200 ft without visual reference, climb to 1200 ft and fly the short return. Other approaches start **off the runway centerline, gear up, flaps 0**, so you
+The optional ILS loss challenge in 08 has its own score. Mission 12 starts established on final. Go around at 200 ft without visual reference, climb to 1200 ft and fly the short return. Lessons 05 and 06 also begin on a configured final. The remaining approach presets start **off the runway centerline, gear up, flaps 0**, so you
 prepare the approach yourself. FD provides guidance; AP1 is optional. A/THR
 controls engine output separately from lever position. Failed equipment stays
 failed through a go-around and return.

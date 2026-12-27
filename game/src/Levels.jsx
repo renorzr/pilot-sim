@@ -20,8 +20,8 @@ import {bestFlights} from './missions/logbook.js';
 import {AirlineSelect} from './AirlineSelect.jsx';
 import {useCallback,useLayoutEffect,useRef,useState} from 'react';
 import {ArrowRight,CheckCircle,Star} from '@phosphor-icons/react';
-import {OPTIONAL_CHALLENGES,TRAINING_MISSIONS,HISTORICAL_MISSIONS,flightLevel,getLevel,nextLevel} from './missions/catalog.js';
-import {recommendedLevel} from './missions/progress.js';
+import {OPTIONAL_CHALLENGES,TRAINING_MISSIONS,HISTORICAL_MISSIONS,flightLevel,playableLevel,nextLevel} from './missions/catalog.js';
+import {recommendedLevel,trainingCompleted} from './missions/progress.js';
 import {aircraftSelectionAvailable} from './missions/aircraft-selection.js';
 import {radioAltitude,KT} from './flight.js';
 import {siteUrl} from './urls.js';
@@ -62,20 +62,19 @@ const readiness={
 };
 
 export function TrainingCount({progress}){
- const done=TRAINING_MISSIONS.filter(l=>progress.levels[l.id]).length;
+ const done=trainingCompleted(progress);
  return <span className="training-count" aria-label={`${done} / ${TRAINING_MISSIONS.length} 已完成`}><b>{done}</b> / {TRAINING_MISSIONS.length}</span>;
 }
 
 export function LevelSelect({catalogViews,airlineDraft,stage,progress,historyProgress,currentId,currentAircraft,initialModel,onChoose}){
  if(stage==='airline')return <div className="planner level-select">
   <AirlineSelect draft={airlineDraft} progress={progress} selectedId={currentId} restoreModel={initialModel}
-   initialAircraftModel={aircraftSelectionAvailable(getLevel(currentId))?currentAircraft?.model:undefined} onChoose={onChoose}/>
+   initialAircraftModel={aircraftSelectionAvailable(playableLevel(currentId))?currentAircraft?.model:undefined} onChoose={onChoose}/>
   <details className="map-attribution"><summary>Natural Earth · 地图来源</summary><p>© OpenStreetMap contributors / ODbL · OurAirports · Mapzen / USGS · Natural Earth · {AIRPORTS.map((ap,i)=><span key={ap.id}>{i>0?' · ':''}<a href={siteUrl(ap.data.manifestPath?ap.data.manifestPath.replace('manifest.json','airport.json'):`assets/maps/${ap.id}-source.json`)} target="_blank" rel="noreferrer">{ap.shortName}</a></span>)}</p></details>
  </div>;
  return <Catalog {...{catalogViews,stage,progress,historyProgress,currentId,onChoose}}/>;
 }
 
-const trainingLevels=trainingOrder.map(id=>getLevel(id));
 function centerX(element){
  const rect=element.getBoundingClientRect();
  return rect.left+rect.width/2;
@@ -202,7 +201,7 @@ function TrainingList({selected,onSelect,children}){
 function Catalog({catalogViews,stage,progress,historyProgress,currentId,onChoose}){
  const history=stage==='history';
  const recommended=recommendedLevel(progress);
- const levels=history?HISTORICAL_MISSIONS:trainingLevels;
+ const levels=history?HISTORICAL_MISSIONS:TRAINING_MISSIONS;
  const records=history?bestFlights({levels:{}},historyProgress):[];
  function bestFor(l){
   if(!history)return progress.levels[l.id];
@@ -241,6 +240,9 @@ function Catalog({catalogViews,stage,progress,historyProgress,currentId,onChoose
   detail.current.scrollTop=saved.detail;
  },[]);
  useLayoutEffect(savePosition,[category,selected]);
+ useLayoutEffect(()=>{
+  if(!history)catalogViews.current.saveTrainingSelection(selected);
+ },[catalogViews,history,selected]);
  function filter(category){
   setView(catalogSelection(levels,historyCategories,recommended,{category,selected}));
  }
@@ -251,7 +253,7 @@ function Catalog({catalogViews,stage,progress,historyProgress,currentId,onChoose
     className={`level-tile ${l.id===selected?'selected':''} ${best?'completed':''}`}
     aria-pressed={l.id===selected} tabIndex={history||l.id===selected?0:-1} onClick={()=>choose(l.id)}>
     {history?<time dateTime={l.eventDate}>{l.eventDate}</time>:<Scene level={l}/>}
-    {!best&&l.id===recommended.id&&<span className="tile-recommended">推荐</span>}
+    {!best&&l.id===recommended?.id&&<span className="tile-recommended">推荐</span>}
     <span className="tile-label">{!history&&<b>{number(l)}</b>}<strong>{l.title}</strong>
      {best&&<span className="tile-stars" aria-label={`${best.stars} 星`}>{Array.from({length:best.stars},(_,i)=><Star key={i} weight="fill"/>)}</span>}
     </span>
@@ -275,8 +277,8 @@ function Catalog({catalogViews,stage,progress,historyProgress,currentId,onChoose
     {history?<div className="event-date"><time dateTime={level.eventDate}>{level.eventDate}</time>
      <span>{level.category==='历史改编'?'历史改编':'事件重现'}</span></div>:<Scene level={level}/>}
     <h2>{!history&&number(level)+'　'}{level.title}</h2>
-    <p className="mission-meta">{level.aircraftModel.toUpperCase()}{level.optional&&<span>可选挑战</span>}<span>{`难度 ${level.difficulty} / 3`}</span><span>{level.duration}</span>
-     {!record&&level.id===recommended.id&&<small>推荐下一关</small>}</p>
+    <p className="mission-meta">{level.aircraftModel.toUpperCase()}<span>{`难度 ${level.difficulty} / 3`}</span><span>{level.duration}</span>
+     {!record&&level.id===recommended?.id&&<small>推荐下一关</small>}</p>
     {history&&<><p>{level.goal}</p><HistoricalRecords level={level} progress={historyProgress}/></>}
     <ul>{level.objectives.map(o=><li key={o}><CheckCircle/>{o}</li>)}</ul>
     {OPTIONAL_CHALLENGES.filter(c=>c.optionalFor===level.id).map(c=><section className="challenge-entry" key={c.id}>

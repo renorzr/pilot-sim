@@ -1,6 +1,6 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {AirplaneLanding,Clock,Path,AirplaneTilt,ArrowRight,ChartBar,FilmStrip,GraduationCap,Star} from '@phosphor-icons/react';
-import {getLevel} from './missions/catalog.js';
+import {getLevel,playableLevel} from './missions/catalog.js';
 import {KT} from './sim/constants.js';
 import {bestFlights,recentFlight,summarizeFlights} from './missions/logbook.js';
 import {airportOf} from './airports/registry.js';
@@ -80,7 +80,7 @@ function Logbook({logbook,progress,historyProgress,open}){
    <aside>
     <section className="log-panel log-landing">
      <h2><AirplaneLanding/>最佳着陆</h2>
-     {best?<><MenuButton onClick={()=>open(best)}>
+     {best?<><MenuButton disabled={!playableLevel(best.id)} onClick={()=>open(best)}>
       <FlightName entry={best}/><time>{date.format(best.at)}</time><ArrowRight/>
      </MenuButton>
      <div className="log-contact">
@@ -100,7 +100,7 @@ function Logbook({logbook,progress,historyProgress,open}){
     <section className="log-panel log-completed">
      <h2>最近完成<small>{Math.min(completed.length,20)} / {completed.length}</small></h2>
      {!completed.length&&<p>暂无正式完成记录。完成整关后，航班会出现在这里。</p>}
-     {completed.slice(0,20).map(row=><MenuButton key={row.session} onClick={()=>open(row)}>
+     {completed.slice(0,20).map(row=><MenuButton key={row.session} disabled={!playableLevel(row.id)} onClick={()=>open(row)}>
       <FlightName entry={row}/><b>{row.score} / 100</b>
       <small>{duration(row.seconds)} · {distance(row.meters)}</small><time>{date.format(row.at)}</time><ArrowRight/>
      </MenuButton>)}
@@ -108,7 +108,7 @@ function Logbook({logbook,progress,historyProgress,open}){
     <section className="log-panel log-starts">
      <h2>最近启动</h2>
      {!entries.length&&<p>暂无飞行记录</p>}
-     {entries.map((row,i)=><MenuButton key={i} onClick={()=>open(row)}>
+     {entries.map((row,i)=><MenuButton key={i} disabled={!playableLevel(row.id)} onClick={()=>open(row)}>
       <FlightName entry={row}/><small>{row.practice?'阶段练习':'已启动'}</small>
       {row.actual&&<small>{'实际降落'} · {row.actual}</small>}
       <time>{date.format(row.at)}</time><ArrowRight/>
@@ -117,7 +117,7 @@ function Logbook({logbook,progress,historyProgress,open}){
     <section className="log-panel log-scores">
      <h2>最佳成绩</h2>
      {!scores.length&&<p>完成后记录本机最高分与星级。</p>}
-     {scores.map((row,i)=><MenuButton key={i} onClick={()=>open(row)}>
+     {scores.map((row,i)=><MenuButton key={i} disabled={!playableLevel(row.id)} onClick={()=>open(row)}>
       <FlightName entry={row}/>
       {row.river&&<span>莫斯科河（假设）</span>}
       {row.damageMode&&<span>{row.damageMode==='historical'?'历史损伤':'随机挑战'}</span>}
@@ -144,7 +144,10 @@ export function HomeMenu({catalogViews,airlineDraft,firstMenu,state,started,prog
    document.activeElement?.dataset.stageId?`[data-stage-id="${next}"]`:'.home-start';
   setPage(next);setEntry(row);
  }
- const open=row=>navigate(getLevel(row.id).stage??'training',row);
+ function open(row){
+  const level=playableLevel(row.id);
+  if(level)navigate(level.stage??'training',level.optionalFor?{id:level.optionalFor}:row);
+ }
  const back=()=>navigate('home');
  useLayoutEffect(()=>{
   const target=root.current.querySelector(home&&previous.current||'h1');

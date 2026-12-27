@@ -57,7 +57,7 @@ export async function flyEmergency(b,id,folder){
  const stick=(pitch,roll)=>drag('.stick-pad',.5+clamp(roll,-.85,.85)/2,.5+clamp(pitch,-.85,.85)/2);
  const reject=id==='rejected-takeoff',engine=id==='engine-out',glide=id==='dual-glide',wind=id==='windshear';
  const latest=Math.max(...rejectionPresets.map(p=>p.triggerKt));
- const progress=()=>b.evaluate(`JSON.parse(localStorage.getItem('pilot-sim.levels.v1')||'{}').levels?.['${id}']`);
+ const progress=()=>b.evaluate(`JSON.parse(localStorage.getItem('pilot-sim.training.v1')||'{}').levels?.['${id}']`);
  try{
   const english=process.argv.includes('--en');
   if(await b.evaluate("document.documentElement.lang==='en'")!==english)await b.click('.language-switch');
@@ -175,7 +175,7 @@ export async function flyEmergency(b,id,folder){
   data.finalFrames=await b.evaluate('window.__flightSim.frameStats()');
   await shot('result');data.record=await progress();
   assert(data.record.bestScore>=s.result.score&&data.record.stars>0);
-  assert(await b.evaluate('!!document.querySelector(".next-level")'));
+  assert(await b.evaluate(glide?'!!document.querySelector(".back-to-levels")':'!!document.querySelector(".next-level")'));
   if(reject)assert(s.gs===0&&s.mission.reject.stop.remaining>0);
   else if(wind)assert(data.clear&&s.airborne&&!s.mission.recovery&&s.mission.stableSeconds>=5-1e-6);
   else assert(s.gs===0&&s.landed);

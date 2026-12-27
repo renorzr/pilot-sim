@@ -15,6 +15,7 @@ import {runwayHeading} from '../airports/registry.js';
 
 export function initializeLevel(s,level,options={}){
  s.levelId=level.id;
+ if(level.flight?.training)s.trainingFlight=level.flight;
  s.mission={kind:level.kind,triggered:false,triggerTime:null,acknowledged:false,responseTime:null,clear:false,avoided:false,stableSeconds:0,practice:false,events:[],initialHeading:0,maxHeadingError:0,minSpeed:999,alert:null};
  if(level.stage==='history'&&level.kind==='off-field'&&level.offField)s.mission.layoutId=level.offField.id;
  if(level.kind==='rejected-takeoff')initializeRejection(s);
@@ -25,6 +26,7 @@ export function initializeLevel(s,level,options={}){
  if(level.kind==='autopilot')initializeAutopilot(s);
  initializeExpanded(s,level);initializeArrival(s,level,options.arrivalStart);s.weather.ambientTurbulence=options.weather?.ambientTurbulence??.2;
  if(airExercise(s))initializeAirExercise(s);
+ if(s.trainingFlight&&(airExercise(s)||level.kind==='autopilot'))queueRadio(s,'exercise');
  if(level.kind==='windshear'){
   s.weather.disturbances=[{x:0,z:3900,radiusX:2000,radiusZ:1500,base:0,top:520,wind:{x:1,y:-5,z:-20}}];
  }

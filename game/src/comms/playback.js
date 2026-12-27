@@ -82,13 +82,13 @@ export class CommsPlayback {
    const warmKey=[this.language,this.pilotVoice,this.towerVoice,s.airportId,!!s.airline].join(':');
    const imminent=[s.radio?.active,...s.radio?.pending?.slice(0,4)||[]].filter(Boolean).map(l=>l.flight?flightPlan(l===s.radio.active||l.role!=='pilot'||s.radio.contacts?.[l.unit]?l:{...l,suffix:l.wake},this.language):radioPhrasePlan(l.clip,this.language,this.language==='zh'?l.speakerVoice??radioVoiceFor(s.radio,l.role):null));
    this.phrases.warm(imminent);
-   if(this.warmKey!==warmKey&&!s.airline?.flight){this.warmKey=warmKey;this.phrases.warm(radioPhrasePrefetch(s));}
+   if(this.warmKey!==warmKey&&!s.airline?.flight&&!s.trainingFlight){this.warmKey=warmKey;this.phrases.warm(radioPhrasePrefetch(s));}
   }
   const line=s.radio?.active,actor=this.language==='zh'?line?.speakerVoice??radioVoiceFor(s.radio,line?.role):null;
   const internal=line?.channel==='intercom'||line?.role==='copilot',pa=line?.channel==='pa';
   this.effects?.setMask?.(!!s.sichuan?.maskEffective&&line?.role!=='tower'&&line?.role!=='pa');
   this.hasRadioLine=!!line;this.cleanPilot=internal||line?.role==='pilot'&&!exterior&&!pa;
-  const preset=pa?'pa':'vhf';if(this.effects?.preset!==preset)this.effects?.setPreset?.(preset);this.effects?.setDry?.(this.cleanPilot);this.radioEmergencyPilot=!!line?.emergency&&line.role==='pilot';const key=line?`${this.language}:${actor??''}:${line.id}:${line.clip}:${line.started}`:null;
+  const preset=pa?'pa':'vhf';if(this.effects?.preset!==preset)this.effects?.setPreset?.(preset);this.effects?.setDry?.(this.cleanPilot);this.radioEmergencyPilot=!!line?.emergency&&line.role==='pilot';const key=line?`${this.language}:${actor??''}:${line.id}:${line.clip}:${line.started}:${line.flight?.number??''}`:null;
   this.radioLine=line?{id:line.id,language:this.language,clip:line.clip,started:line.started,onset:line.audioSource?.onset}:null;
   // Decode the intercom take on the idle player during the two impacts.
   const preparing=!line&&!replay&&s.qf32&&s.radio.pending?.[0]?.clip==='qf32-failure';

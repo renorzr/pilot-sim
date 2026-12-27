@@ -227,7 +227,7 @@ export function Briefing({state:s,onEditRoute,onReset,onStart,onRunway,onHelp,lo
     </section>;
   }
   return <section className="flight-card briefing-card" aria-label={error?'加载失败':'进近简报'}>
-    <p className="eyebrow">{s.mission?.practice&&<span>阶段练习 · 不计整关成绩</span>}{(!loaded||error)&&<GameIcon/>}{s.airline?.flight&&<strong>{s.airline.flight.number} · FPL {s.airline.flight.planId} · </strong>}{level?.optionalFor?'可选挑战':level?`关卡 ${String(level.order).padStart(2,'0')} / ${level.category}`:definition.cockpit.title}</p>
+    <p className="eyebrow">{s.mission?.practice&&<span>阶段练习 · 不计整关成绩</span>}{(!loaded||error)&&<GameIcon/>}{s.trainingFlight&&<strong>{s.trainingFlight.number} · </strong>}{s.airline?.flight&&<strong>{s.airline.flight.number} · FPL {s.airline.flight.planId} · </strong>}{level?.optionalFor?'可选挑战':level?`关卡 ${String(level.order).padStart(2,'0')} / ${level.category}`:definition.cockpit.title}</p>
     <h1>{error?'暂时无法起飞':!loaded?'正在准备驾驶舱':level?level.title:s.mode==='landing'?'准备进近跑道 27。':'完成一次客机起飞。'}</h1>
     {!loaded&&!error&&<LoadingProgress progress={loadingProgress}/>}
     {error?<p className="card-description">{error}</p>:level?<>

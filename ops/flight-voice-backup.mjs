@@ -8,12 +8,13 @@ import {RADIO_PHRASES} from '../game/src/comms/phrases.js';
 import {phrasePCM} from '../game/src/comms/phrase-audio.js';
 import {slot} from '../game/src/comms/flight-script.js';
 import base from '../game/src/comms/phrase-catalogue.json' with {type:'json'};
+import training from '../game/src/comms/training-voices.json' with {type:'json'};
 import flights from '../game/src/comms/flight-voices.json' with {type:'json'};
 
 const dir='game/qa/flight',folder='assets/radio/runway-phrases/flight';
 mkdirSync('public/'+folder,{recursive:true});
 const produced=JSON.parse(readFileSync(dir+'/produced.json'));
-const phrases=new Set(Object.keys(flights.phrases).filter(id=>flights.phrases[id].role!=='police'));
+const phrases=new Set([flights,training].flatMap(bank=>Object.keys(bank.phrases).filter(id=>bank.phrases[id].role!=='police')));
 for(const bank of [base,...banks])for(const clip of Object.values(bank.clips)){
  if(slot.test(clip.text))for(const id of clip.parts)if(!slot.test(RADIO_PHRASES[id].text))phrases.add(id);
 }

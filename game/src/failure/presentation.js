@@ -45,7 +45,7 @@ function resolveMix(key,language,flight){
 const FADE_TO_BLACK=.85;
 export function createFailurePrelude(s,{repeat=0,seed=0}={}){
  const key=failureMixKey(s,{repeat,seed});if(!key)return null;
- const language=s.radio?.language||'zh',flight=s.airline?.flight,asset=resolveMix(key,language,flight);
+ const language=s.radio?.language||'zh',flight=s.airline?.flight??s.trainingFlight,asset=resolveMix(key,language,flight);
  // Invalid/unavailable cast data must never substitute a different speaker.
  if(!asset)return null;
  return{id:`${seed}:${s.levelId}:${s.time}:${repeat}`,key,flight,family:s.taca110?'taca110':s.sichuan?'sichuan':null,kind:asset.kind,language,towerVoice:failureCast(s).towerVoice,asset,src:asset.dynamic?null:siteUrl(asset.path)+'?v='+asset.sha256.slice(0,16),active:true,paused:false,started:false,elapsed:0,preparing:0,revealElapsed:0,fadeIn:s.taca110?0:FADE_TO_BLACK,opacity:s.taca110?0:1,waiting:false,skipped:false,languageChanges:0};

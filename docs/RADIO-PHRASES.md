@@ -2,11 +2,12 @@
 
 Routine radio uses reusable phrase recordings in both languages and all five
 approved Chinese voices. A recipe retains the exact dialogue text, speaker,
-ordered phrase IDs, measured duration and a content fingerprint. Callsigns are
-complete phrases; digits are not spliced individually. Continuing and sentence
-ending intonation use different entries, and recordings are not shared between
-pilot and controller roles. Emergency declarations, safety callouts and historical
-performances retain their complete recordings.
+ordered phrase IDs, measured duration and a content fingerprint. Scheduled
+flights use whole callsigns. Training uses two-digit groups. Continuing and
+sentence ending intonation use different entries, and recordings are not
+shared between pilot and controller roles. Dynamic declarations keep the full
+emergency signal together. Safety callouts and historical performances retain
+their complete recordings.
 
 `game/src/comms/phrase-catalogue.json` contains recipes and asset identities.
 `phrases.js` resolves the selected language and actor without substituting voices.
@@ -208,6 +209,41 @@ the three stop mixes. Keep the stage cache inside the batch.
 4. Run `node ops/check-history-pronunciation.mjs` for queue and recording
    fixtures alongside the per-flight media checks. Review real playback for
    repeated words and clipped callsigns before release.
+
+## Training flights
+
+The lesson ID selects a fixed YJ number in `missions/flight-identity.js`.
+The three stages use 9101–9106, 9201–9206 and 9301–9306. An optional
+challenge uses its parent's number and its own score key. The actual flight
+and replay carry `trainingFlight`. They have no scheduled route or wake suffix.
+
+For a training transmission, replace the whole legacy callsign slot with the
+company name, a leading pair and a trailing pair. For example, YJ9202 uses
+云际 / 九两 / 洞两 or Cloudline / NIN-er TOO / ZE-RO TOO. The final pair uses a
+closing take only when it ends a readback. The normal gaps still separate
+the body from the callsign. Inside the callsign the gaps are 12 ms in Mandarin
+and 16 ms in English. The joined PCM frame count includes both kinds of gaps.
+The recorded version includes their order and the content hashes.
+
+Taxi starts with the Daxing taxi clearance. Handling, energy management and
+autopilot use the short exchange in `training-exercise.json`. Other lessons
+keep their existing dialogue. The accident prelude schedules the same tower
+groups and a separately cast field confirmation over the existing sound bed.
+
+To extend the training bank, use the standard cast and dependencies. Record
+continuing takes with following words so the speaker keeps the sentence open.
+The trimmer rejects uncertain pauses. Check the result before locking the delta.
+For retakes, pass a plan containing only the affected requests through
+`PILOT_RUNWAY_RADIO_PLAN` with `--repair-failed`. Keep the full plan for compilation.
+
+```sh
+mkdir -p game/qa/flight
+node ops/flight-voice-plan.mjs game/qa/flight/training.json --training
+python3 ops/generate-runway-radio.py --training
+node ops/compile-flight-voices.mjs --training
+node ops/flight-voice-backup.mjs
+node ops/lock-cloudline.mjs game/qa/flight --flight
+```
 
 ## Scheduled flights
 

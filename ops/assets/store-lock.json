@@ -59505,7 +59505,7 @@
     },
     {
       "prefix": "assets/radio/runway-phrases/",
-      "sha256": "56b59e2f04949136884d074bb51386220a2a0090207afc9f5c1ff8bfa7c57005",
+      "sha256": "d1b71436ecd907b3ff0f82f97f5d74f7c14fc7d10c065bdde723b66450b9112a",
       "files": [
         {
           "path": "fallback/001041863c0482cba3c19ad171f05fc8.mp3",
@@ -100113,6 +100113,11 @@
           "sha256": "312c2a2ffe550496897d5884e9a0ed34d23ef7d4c1c5bf5605a35202963cbc20"
         },
         {
+          "path": "flight/32af783299ddf58fd110ec63.flac",
+          "bytes": 740364,
+          "sha256": "32af783299ddf58fd110ec63a0294e1e539f7c8af9b9937ee54b75e109b3e00a"
+        },
+        {
           "path": "flight/33647283972f80e268e4161f.flac",
           "bytes": 696012,
           "sha256": "33647283972f80e268e4161fb32a2af6457503de8434ab733be7e4836761ab1e"
@@ -100693,6 +100698,16 @@
           "sha256": "bf40b32e292260a1cce9380dd42fa0f4a8766f96cb750fc264fc7450a45b0b31"
         },
         {
+          "path": "flight/c067dd6fe60bdff0e4902ffd.flac",
+          "bytes": 659499,
+          "sha256": "c067dd6fe60bdff0e4902ffdd6e6ce3dbaba0e23466f34bf72e39fc401c2d52a"
+        },
+        {
+          "path": "flight/c1efa050db21e778403e0965.flac",
+          "bytes": 746240,
+          "sha256": "c1efa050db21e778403e0965b5d8700808400791cc9133e5b1269bbefbc8675d"
+        },
+        {
           "path": "flight/c2d2c03d162d5cee64b9bbc4.flac",
           "bytes": 712893,
           "sha256": "c2d2c03d162d5cee64b9bbc46ee4f750a28733dd9e6406b94036facb37e2e3a2"
@@ -101006,6 +101021,971 @@
           "path": "flight/ff6ed10de033b500793f7e50.flac",
           "bytes": 698222,
           "sha256": "ff6ed10de033b500793f7e5015e45a1cff3ec1a8e4a2c3ccbdf5288de1fa387b"
+        },
+        {
+          "path": "flight/ffa7296fa8a3a6f5f60d6a04.flac",
+          "bytes": 666431,
+          "sha256": "ffa7296fa8a3a6f5f60d6a042e328c9f4b9d469a0b00469de5ce08e6042f0610"
+        },
+        {
+          "path": "training/02918714207def20d8acac13-30423948d078.wav",
+          "bytes": 32444,
+          "sha256": "30423948d078c37ebfb6e654aa95546be518b5062524222c2e224ec36d3e4f39"
+        },
+        {
+          "path": "training/03735f6052fd890831573a09-8e47b2006773.wav",
+          "bytes": 20684,
+          "sha256": "8e47b200677346e655e0ba99b12699d1badd2205813ea9c02f3e88a9f1224654"
+        },
+        {
+          "path": "training/058d0a9182ed6187954f3e9f-4afe94d8fdef.wav",
+          "bytes": 25004,
+          "sha256": "4afe94d8fdefcef7cc2ecef21c11138dcb117fdd74bd54434e9e29267882c71d"
+        },
+        {
+          "path": "training/074935d1e4461ef6310a805b-81b065772a5a.wav",
+          "bytes": 31964,
+          "sha256": "81b065772a5a8eedb8fdc31c75a325250f8c26ae93e46373478bf9400641af37"
+        },
+        {
+          "path": "training/09b5229d5256255958b9dafe-81dc695a157b.wav",
+          "bytes": 23324,
+          "sha256": "81dc695a157b55641774ade2114eca1b35ba97bcc5211bc195acf19176e10735"
+        },
+        {
+          "path": "training/0b0327525ea08749ee7c5082-cf8b16cf40e4.wav",
+          "bytes": 32684,
+          "sha256": "cf8b16cf40e4d9f28ea2f1380ae19cc5a7aae3019d45b7619328ffb738a97e5f"
+        },
+        {
+          "path": "training/0dc2e9c67223350e4784fe06-495aa06a636d.wav",
+          "bytes": 27644,
+          "sha256": "495aa06a636d105555aba51511ede8c68b51652124f364f1121f60e4d8b27150"
+        },
+        {
+          "path": "training/149b7ce41b3ff4ab50637ac1-3d656d0aba1f.wav",
+          "bytes": 21164,
+          "sha256": "3d656d0aba1f00d57b1bad8e612acbbee59218c44edf1411bb3d5d9300252688"
+        },
+        {
+          "path": "training/156283209c269b296029a119-2d75384a34bd.wav",
+          "bytes": 41564,
+          "sha256": "2d75384a34bd5e6f6f4f2e405c38a421184879cad638390b3eaf8781e6600166"
+        },
+        {
+          "path": "training/1678ef8fe23d7614f9cc2838-68070427ba4c.wav",
+          "bytes": 23324,
+          "sha256": "68070427ba4c1ce88f1bdaa6c91d148c5278421421d3b5df9cf2045aff477852"
+        },
+        {
+          "path": "training/17dc97d2979474f760f05725-df08549d53cc.wav",
+          "bytes": 20204,
+          "sha256": "df08549d53cc03a5014a239dab4f4960917e17944c3b08339f3a80d46b2154be"
+        },
+        {
+          "path": "training/1a6484100d07909a3d3dcf8f-65e3543cdb06.wav",
+          "bytes": 21644,
+          "sha256": "65e3543cdb06afb0c9d03795b24505c4c29f055d37f8b3fcdbca25093fe5d24b"
+        },
+        {
+          "path": "training/1aabd1a532e0b4f114067e1d-9df61367ba9f.wav",
+          "bytes": 32684,
+          "sha256": "9df61367ba9fa11589761754c61e04902ab55ae5f89685e6537b0bc09063a593"
+        },
+        {
+          "path": "training/1b1e2c6ecb6265a3882c7e1e-b08f182370aa.wav",
+          "bytes": 22604,
+          "sha256": "b08f182370aae94257924bda21e06da14df033d1e11275a84a613e91708b26cc"
+        },
+        {
+          "path": "training/1c26e584961b98e27a75853a-f7da42b4f84e.wav",
+          "bytes": 30524,
+          "sha256": "f7da42b4f84e970a283c568971d0be20e0184f68e929c58fc3c97bdcb759c253"
+        },
+        {
+          "path": "training/1f6b22a72e62b7fc22b688e5-2bdf8034bb4d.wav",
+          "bytes": 30044,
+          "sha256": "2bdf8034bb4dfefd51da2f07c5ce033f28519a1dd35332dbfd562d84b353a31f"
+        },
+        {
+          "path": "training/2014ebf95f73378d8c990d1b-80382c6645f2.wav",
+          "bytes": 24764,
+          "sha256": "80382c6645f2c10da9c0a8e4aef49d7d8f76c680e37a8163988f297e3062199a"
+        },
+        {
+          "path": "training/221423f16158b91e8378dd9c-a99899c8fa77.wav",
+          "bytes": 24764,
+          "sha256": "a99899c8fa778161447f498d5da0700262ba77ab11ba9ac03d0cf5bdc9dcb51a"
+        },
+        {
+          "path": "training/24df1fb1d33443df5f725345-9eb01a1ed8f2.wav",
+          "bytes": 19724,
+          "sha256": "9eb01a1ed8f22b39960292569463dab5907d8589305b930463e74a4a7b23be74"
+        },
+        {
+          "path": "training/2625753c34d6eea488dba1fc-96335a42cbba.wav",
+          "bytes": 28844,
+          "sha256": "96335a42cbbacb4720f791efea47945ed4ec6ec118622a78443ca1f7c8d7c7a3"
+        },
+        {
+          "path": "training/26fddf5e7d1dcc03de41ddb9-edfd679a91da.wav",
+          "bytes": 20684,
+          "sha256": "edfd679a91daf0b8a631744674e0c884775d165a957545492670efe97d172d63"
+        },
+        {
+          "path": "training/27043dd1f795d7a476f21707-6be8c37a94f9.wav",
+          "bytes": 26444,
+          "sha256": "6be8c37a94f9d9476615b6a5ffaba454cd7ff3dfb7620f6e491eb94ed7d05f80"
+        },
+        {
+          "path": "training/286db2b903d57f7946b9b129-abf8970d59b4.wav",
+          "bytes": 22604,
+          "sha256": "abf8970d59b4e3caceededfec2cddb51dc0bd0f2f0cd4ffbcacb1bb222aa95cd"
+        },
+        {
+          "path": "training/2a11798253f78e6b45cb2443-de02a8660f3a.wav",
+          "bytes": 23564,
+          "sha256": "de02a8660f3a06bf69219b1be3c824370f247c34bcd879f1ba0fd7eb1846a85e"
+        },
+        {
+          "path": "training/2a7e1714e56a51074b6e8214-757b675cad6b.wav",
+          "bytes": 24524,
+          "sha256": "757b675cad6b1e0694ca1a99d4668f6e8a1fc7f536cb20b4bda7c317eb909c47"
+        },
+        {
+          "path": "training/2a9a0c5df84d5c3e26dbc57a-8c64bb5268c2.wav",
+          "bytes": 33884,
+          "sha256": "8c64bb5268c23f1580c91edd8a28a5032163e0e4f75c85c86421f1d14e3552cd"
+        },
+        {
+          "path": "training/2b233236455bc33e1133c8b3-b1fc1a209538.wav",
+          "bytes": 30764,
+          "sha256": "b1fc1a209538ddf4fe52d7c91c416818cfd47f890ca0cb86d237cfcf889a658f"
+        },
+        {
+          "path": "training/2b28e43e2d054b950d6774b6-e8e7ee36d225.wav",
+          "bytes": 20924,
+          "sha256": "e8e7ee36d2251006e1349bcc8776ce84a8287f21a30cb1470c14ae249f2e8dca"
+        },
+        {
+          "path": "training/2bda9436e84c66409bdcd46a-c77d9bd35411.wav",
+          "bytes": 26684,
+          "sha256": "c77d9bd35411305b89d7e5edb1acfc4af9f59ba0d999556058e06601756bff76"
+        },
+        {
+          "path": "training/2fe854808c29bf074ee7cf34-5d1ad27585e7.wav",
+          "bytes": 34604,
+          "sha256": "5d1ad27585e72557fe07f0ff503d67b7d173ae62f5a08f513edfc26b4cb34f54"
+        },
+        {
+          "path": "training/30166e6e354a2b3618cb3052-535914180123.wav",
+          "bytes": 22364,
+          "sha256": "5359141801237c8b41be172dd9bc6204deeab9172a20c83a285492673fb00cdc"
+        },
+        {
+          "path": "training/307784eab04b4304bc8869b9-a010ec132f58.wav",
+          "bytes": 19724,
+          "sha256": "a010ec132f588c1b31b2695bcccde3f1b0e1535b952856705b4627fc05030d17"
+        },
+        {
+          "path": "training/317b9ab52b0b7a33343e9649-3f06720d762f.wav",
+          "bytes": 24044,
+          "sha256": "3f06720d762f14fcc5f5a9c5f9460d8866aa0c9f8006e75622a6c28d8f730fb4"
+        },
+        {
+          "path": "training/32bf748ff44fb49569c06261-08c830f60ee3.wav",
+          "bytes": 33884,
+          "sha256": "08c830f60ee36f775a8c6251816ee0052a44f9c56bc4bc241b4a8008ad00c2a4"
+        },
+        {
+          "path": "training/35371565ff9bae3077c5ec9d-7cf20f5a8672.wav",
+          "bytes": 24764,
+          "sha256": "7cf20f5a867262da96d0420a1f845f88526c1eb42ccc99c46359d20e17a60c86"
+        },
+        {
+          "path": "training/38372e76b11d22d9180c39ba-094403f3424a.wav",
+          "bytes": 25484,
+          "sha256": "094403f3424a4490cccd890ef9206bacfb4bce116a06902d1f6d04c903832a65"
+        },
+        {
+          "path": "training/38aab9173d2c2dfeb2c28baf-e2e28c8c1c5a.wav",
+          "bytes": 29564,
+          "sha256": "e2e28c8c1c5ab12fcee5172bac76da71e121b9a948deeba5a7587298c5745b64"
+        },
+        {
+          "path": "training/39cf052d4e61c4cd630a9587-48974c3e08e6.wav",
+          "bytes": 25484,
+          "sha256": "48974c3e08e67472743ee8af7a160725112f8dc9f04821baf0c26ae88b0f10d5"
+        },
+        {
+          "path": "training/3ae82c997351453b99fa9e8a-e12985808b36.wav",
+          "bytes": 22124,
+          "sha256": "e12985808b364a0aa52f332a2e10eba0cc6dec194a5da1dc969be5a41a9f5616"
+        },
+        {
+          "path": "training/3d2928c5fc786b0d7e4615f3-a2e81edf02de.wav",
+          "bytes": 21404,
+          "sha256": "a2e81edf02de8e338190774e9aa478bdbcc19338bac89a5417a7dd17a9bd9972"
+        },
+        {
+          "path": "training/449ce174ca200c53045bb5d2-674b8a686bb3.wav",
+          "bytes": 30524,
+          "sha256": "674b8a686bb35b875d0a1e92c91fcd92606ac74cf3221d9ffe7ae92f049d4641"
+        },
+        {
+          "path": "training/454e9dec3f28d0b483cd54b4-e73723253144.wav",
+          "bytes": 34124,
+          "sha256": "e7372325314498d88662c85007bba6ad29a3ef2e6d266ee042bff1b14fcd7b7e"
+        },
+        {
+          "path": "training/463ae2b8f87f3365a1fd2ee9-2dc16256edba.wav",
+          "bytes": 31964,
+          "sha256": "2dc16256edba4ae71ea77cbf365d4ffe02c6a50443ead9fe08786b627e931452"
+        },
+        {
+          "path": "training/4671df3dfb9b7361555b027f-abf6c835d219.wav",
+          "bytes": 24524,
+          "sha256": "abf6c835d2199614329b0db3a9c5a3b66b9c0de36f0943c7b0aeda09a6de600a"
+        },
+        {
+          "path": "training/49b9e5ec35048f03a14f563c-67a1730793d6.wav",
+          "bytes": 21164,
+          "sha256": "67a1730793d6cf74e4811f7b89fbf9b215454001d19a516400feaf3fb9ebb614"
+        },
+        {
+          "path": "training/4a3d18c401ad5cb19d6cbbc9-b940331d194c.wav",
+          "bytes": 25484,
+          "sha256": "b940331d194cf947fe944490bd79427980174b315f6007651368c28560791359"
+        },
+        {
+          "path": "training/4ab15ae0affd61c4dd5f058b-ca41f9c74d5a.wav",
+          "bytes": 20924,
+          "sha256": "ca41f9c74d5a1bd4f058adda001ebf7f87baf465dd2059487de6d4574bbfc5ba"
+        },
+        {
+          "path": "training/4adb278495a14af7d932aedd-a39a8bcc8973.wav",
+          "bytes": 19724,
+          "sha256": "a39a8bcc89737c83999a837d749268c89c8ae0c6330f7a12370555be609a3c95"
+        },
+        {
+          "path": "training/4b6bc0321943fb6db0affd03-bbc19d5ca371.wav",
+          "bytes": 33644,
+          "sha256": "bbc19d5ca371b592176dba45502fde7b981ce5f6bf90e8bbb34bbf2c8b9d4307"
+        },
+        {
+          "path": "training/4baf32ab4fcf20a00c33251a-80e21a4a548f.wav",
+          "bytes": 21404,
+          "sha256": "80e21a4a548f26cb7a06d5662fbdffa4cb898d95de9a59fb95318fcf27ed73a3"
+        },
+        {
+          "path": "training/535edbd606dee73a41f94b74-bac66df28687.wav",
+          "bytes": 25724,
+          "sha256": "bac66df28687b848ca963a3a87c37dd9aea2b36e10d7817641687d5467d9b75e"
+        },
+        {
+          "path": "training/55d8e25114df952a74c2e624-f7be8916e532.wav",
+          "bytes": 20444,
+          "sha256": "f7be8916e5327513ee947c7255e09e536200bc12ce1c2cba7d01cd904d218392"
+        },
+        {
+          "path": "training/564d82c9cf454168d844d009-48c108aeef87.wav",
+          "bytes": 28364,
+          "sha256": "48c108aeef8734f2cebe6e6ef985c9d74151dac3bd13d16c3b6fe6add2badd71"
+        },
+        {
+          "path": "training/5682421995f590ecc87ae586-36487204567a.wav",
+          "bytes": 32684,
+          "sha256": "36487204567a6c02f9c99f68ccc6c5d60d3845844744a292ed5fd7e98e0e0721"
+        },
+        {
+          "path": "training/57be54741c78e4f45e2e6bf1-cecd4a473312.wav",
+          "bytes": 28124,
+          "sha256": "cecd4a4733126ced4f1a319ec866ed8a2a86ca344deebb6ffd3c9ee687e67169"
+        },
+        {
+          "path": "training/57d236018c5b6f7522e524f3-f6a27381af57.wav",
+          "bytes": 23804,
+          "sha256": "f6a27381af57bd78473a140eeeedd47c990113f97f219addff596caf84741608"
+        },
+        {
+          "path": "training/594b21b1f4e68e388032ce03-24b1cc5324ce.wav",
+          "bytes": 22364,
+          "sha256": "24b1cc5324cef21b0eccbc2d7badd0b7817b68225747a8bfbc5b9ce59a9fdb87"
+        },
+        {
+          "path": "training/597f7fa67f26059aa5354605-ff86f1a6d1e5.wav",
+          "bytes": 20204,
+          "sha256": "ff86f1a6d1e55bac54ed100821badfe7ec3cfee3c961b0cf17bb3c0961ea3515"
+        },
+        {
+          "path": "training/5c3c69f771275ce55e4e9fb8-bde2f122379f.wav",
+          "bytes": 35804,
+          "sha256": "bde2f122379ff2aace57efc29bab1027eef532ddd82291ffff1c2cd365b4fc25"
+        },
+        {
+          "path": "training/5d5256eec08d920adbe81fd4-4f8f9be3dd53.wav",
+          "bytes": 38684,
+          "sha256": "4f8f9be3dd53e28b7c14c7fc56a11f783d3333e0e2d4c60facb7be3c2d6a2eef"
+        },
+        {
+          "path": "training/5f7719a112ad3392ac7d5856-4c461a962918.wav",
+          "bytes": 20684,
+          "sha256": "4c461a9629182cd01f61b7c1b8d02b5d55b759d6770d39063005c64da2a2ea2a"
+        },
+        {
+          "path": "training/640f2caa653b57ee59d0862e-0b6d556a32f3.wav",
+          "bytes": 24764,
+          "sha256": "0b6d556a32f331179d2dbc67d5ba66a6edd9c298a1707f522a3e077a0cb34fc7"
+        },
+        {
+          "path": "training/6410801643219c1c972a2cf5-927393fa4378.wav",
+          "bytes": 37244,
+          "sha256": "927393fa4378eb188194d5f77102fc13d858f0fc3c30f86aa5d3962373ed7ee2"
+        },
+        {
+          "path": "training/64354f822dacd6345ce3b3f6-1f2374ab2ac9.wav",
+          "bytes": 18524,
+          "sha256": "1f2374ab2ac9e6c05054c8e36f36ab3480a792d45031700c5534bbafbc135880"
+        },
+        {
+          "path": "training/6444b5a22eccd5f3f60b671f-cb3e84c44ee6.wav",
+          "bytes": 27164,
+          "sha256": "cb3e84c44ee6f82aeb1fb7f41744af6ea3dd9dc3657ff074fcc08ae384dc51ae"
+        },
+        {
+          "path": "training/6472226580161220c062fa73-8173e97cee24.wav",
+          "bytes": 19244,
+          "sha256": "8173e97cee24220be630f346136780dd3bb877125a51d036460581e221a33a25"
+        },
+        {
+          "path": "training/668ba0fb6105997716731fd6-a2c80c845edf.wav",
+          "bytes": 27164,
+          "sha256": "a2c80c845edf5d5707e0b0d896e27310d38665633967f0520a3fe6917c1e4abf"
+        },
+        {
+          "path": "training/66af1f937ddde800eb16936a-0526db2f250f.wav",
+          "bytes": 41324,
+          "sha256": "0526db2f250f178212259e03d26971005912f758ad654851b922e7804f67534a"
+        },
+        {
+          "path": "training/6729cec0256cade1f741bd14-b1bb34a44533.wav",
+          "bytes": 23084,
+          "sha256": "b1bb34a44533fd54034a93b24ced32582574fa64cb7275756b72fd5958a194ba"
+        },
+        {
+          "path": "training/673af204b94265b94439b241-bc9931ede042.wav",
+          "bytes": 25724,
+          "sha256": "bc9931ede042b60b14d83f97812e886f377b1c39112e87f3470078e78464079f"
+        },
+        {
+          "path": "training/675a08cec083c8af9c0a87bf-c64ead0c0d31.wav",
+          "bytes": 49964,
+          "sha256": "c64ead0c0d318d0f0e12c84340716f7248f20b2450159baf6613289c6bf955d4"
+        },
+        {
+          "path": "training/67c82eb0e769adf9561dbb6a-2c602e879d48.wav",
+          "bytes": 36764,
+          "sha256": "2c602e879d48aa5d5af0da30bfb5a87a111cf54bc7e6b5feef280f6901bca791"
+        },
+        {
+          "path": "training/6857b04e7582a5b634e27d08-1effae2590a3.wav",
+          "bytes": 21404,
+          "sha256": "1effae2590a339b3a44ba2f5045fd63df66dfc4982cbd220f87647828b367ced"
+        },
+        {
+          "path": "training/68846dab6a8b78166fd970a5-297612c6d7cd.wav",
+          "bytes": 21884,
+          "sha256": "297612c6d7cd2411036a8245df20499ee9f7b1d4c9882f6be15a0cea2c6f631e"
+        },
+        {
+          "path": "training/6907e6eedb399c87167294d0-73064b41aa17.wav",
+          "bytes": 18044,
+          "sha256": "73064b41aa1730f8046ca2c065eead8f522e07b71fd1e72a4e36daae7b3a664f"
+        },
+        {
+          "path": "training/6ad555addc22ed480f43662a-4883ba93e16b.wav",
+          "bytes": 17324,
+          "sha256": "4883ba93e16b17fc4e31c05aab9d838465190bd5c57a27108af8fec5e1e03db9"
+        },
+        {
+          "path": "training/6bce1ae656f2e8d5d28c87b7-a2503a52a359.wav",
+          "bytes": 21884,
+          "sha256": "a2503a52a359aae38c5d828a45729a8602061fdc2355d20129b831b162c914cf"
+        },
+        {
+          "path": "training/6bce3a4b5cb9f0d5e1b190cf-0af62ac1fd39.wav",
+          "bytes": 18764,
+          "sha256": "0af62ac1fd39d5a13358f04a4a5e3323ca5cfae34a0618a38abb6a562840cbaa"
+        },
+        {
+          "path": "training/6bce71e89918ed1c80f8a277-19795c2f2d75.wav",
+          "bytes": 31004,
+          "sha256": "19795c2f2d75775b3904d8b4baca5410cb32fdbdaf9ecbb4957d2d5139bde1a6"
+        },
+        {
+          "path": "training/6e34b2d5b2cb4b14e64df5b0-dbeba6ba412e.wav",
+          "bytes": 30044,
+          "sha256": "dbeba6ba412e53f183c7975d4888fe2261e6f09caf007b3b454d2356465f629e"
+        },
+        {
+          "path": "training/6ed9e22aa22c4891ebe76fd0-da0ca1835cf2.wav",
+          "bytes": 24044,
+          "sha256": "da0ca1835cf29dd32767998a93e91e27509104d3ab6e3fd52abf3c5366d001b1"
+        },
+        {
+          "path": "training/70fb04075538fbe48397ffb3-6097394f26cd.wav",
+          "bytes": 25244,
+          "sha256": "6097394f26cddb910a108341c3eb19088ba964fb73dcfb263ce9eee888abcd66"
+        },
+        {
+          "path": "training/71ad2e0eb6109f4ef16cad61-4cd048258399.wav",
+          "bytes": 31244,
+          "sha256": "4cd0482583999a7c430edec97a23439b7e9b4e229f9994ba6c524085a241182a"
+        },
+        {
+          "path": "training/73809828cf046a1d78c6b714-bb963ef7f3bd.wav",
+          "bytes": 20204,
+          "sha256": "bb963ef7f3bd4d54e5834b793cddc450f0a4bb3a9779b36cd2cd997acb79fb16"
+        },
+        {
+          "path": "training/740da68da992e6b0eb6acd18-3f6fe1a782eb.wav",
+          "bytes": 26684,
+          "sha256": "3f6fe1a782eb9c59812ca3c9fe9b66c38446619a8b299822ae0f68c5b0812a70"
+        },
+        {
+          "path": "training/742b7fc37268a9b3511218ee-681215e5dccf.wav",
+          "bytes": 21404,
+          "sha256": "681215e5dccf0cd53eac97aceccf279fb8683f2f16c7956ed948c505c938147f"
+        },
+        {
+          "path": "training/745894419506c93f467f151d-1d98009f8781.wav",
+          "bytes": 20684,
+          "sha256": "1d98009f8781c4655d1ca92ba28e10c06de704ec16b0d25a20564ebba4bf4308"
+        },
+        {
+          "path": "training/75ddfa2f37074f8b8fa4d5fd-8e86c43ad84c.wav",
+          "bytes": 19484,
+          "sha256": "8e86c43ad84cf9a34a4c737d1c56e09aa490528a5857f9a07891451afb8bb163"
+        },
+        {
+          "path": "training/78061cf3319f0f8d93b10b8e-0437e3e3dcd6.wav",
+          "bytes": 20444,
+          "sha256": "0437e3e3dcd6743458a1817bb2f4f7eb904cf80cce578d18cf60d312258559a2"
+        },
+        {
+          "path": "training/7925f888461c1649587855b3-900a429d9616.wav",
+          "bytes": 26444,
+          "sha256": "900a429d96164c36874eaa17762bdf075f8caf3dce9a0669b46541b09e12ba80"
+        },
+        {
+          "path": "training/7994b8d6c045fd5f2410f2f3-4ed43afb4b7f.wav",
+          "bytes": 27644,
+          "sha256": "4ed43afb4b7fa915f1d28f42cc3d06bd9ea22893384de1ba37f97a3d3178c9d0"
+        },
+        {
+          "path": "training/799c5ec02d5007c22d527d3b-88155242380b.wav",
+          "bytes": 27884,
+          "sha256": "88155242380bb9a280bcf18f42a75b8dd5d34b7361563f41948b29dc77af6d9e"
+        },
+        {
+          "path": "training/7a3a152f4b2228707b109bc5-0aac35f7c2bf.wav",
+          "bytes": 31484,
+          "sha256": "0aac35f7c2bf4dcf6328fdc049a1fefc94cff898e235fce2b7712c6f42b2bd0e"
+        },
+        {
+          "path": "training/7d85402335af8a2a6c6e18e5-904a0f2d6579.wav",
+          "bytes": 19484,
+          "sha256": "904a0f2d65792242f44ae3f73c9b4442efd0e80c04084e12a983729f8d07d826"
+        },
+        {
+          "path": "training/7e06c26acfc34988509280a6-440a04037c70.wav",
+          "bytes": 24284,
+          "sha256": "440a04037c700b0cc1aa1fd4513dda37540b7f02aff7dd367287a5852b97dffa"
+        },
+        {
+          "path": "training/80932173038d4520b1824f25-02e12ed3cf07.wav",
+          "bytes": 29564,
+          "sha256": "02e12ed3cf071947a1a7b6e1bbe2c7b7b4874f97a167d569b8ecd352bcaed2a5"
+        },
+        {
+          "path": "training/81af9945ba76720544f08c74-324c460e72ee.wav",
+          "bytes": 45884,
+          "sha256": "324c460e72ee638078f44cf845dad652a67e3ed43021a26db9e2f5a1162328a5"
+        },
+        {
+          "path": "training/81b02d8575d180b0d4cedbfa-d5c7f214209f.wav",
+          "bytes": 35564,
+          "sha256": "d5c7f214209f2f4c778e7b293e1020cbe217865e68d72e618e694dab8cee5451"
+        },
+        {
+          "path": "training/8306285379c497f25528fc62-d4d88d672880.wav",
+          "bytes": 25244,
+          "sha256": "d4d88d672880d2aaf121a7ab41d18aaa638401fb9c46d7fba649c87ca4e45479"
+        },
+        {
+          "path": "training/835fa7dbf6d8367c0feea664-9d25bb5f7f39.wav",
+          "bytes": 32444,
+          "sha256": "9d25bb5f7f397f0a107e40eb6e7c81c3501de75c621079b4d09632241043933f"
+        },
+        {
+          "path": "training/84e7ffd0dbdcfe155e1f0f55-06cdd140fb22.wav",
+          "bytes": 32444,
+          "sha256": "06cdd140fb22c1733f8430f47438536f0a459d9eafff6c5526ab7f55cc0dae51"
+        },
+        {
+          "path": "training/85cbd099e411ded5dcf9191d-f5974cd44a06.wav",
+          "bytes": 21644,
+          "sha256": "f5974cd44a06172929e6d649fe64ab0c13c86b27c8996bcaa62237262891d9bc"
+        },
+        {
+          "path": "training/8625c938adbce8aa741c6c98-5896630ba210.wav",
+          "bytes": 25244,
+          "sha256": "5896630ba210b5a8fe490d39540b45c0977ed7655a9518e19f14fec86974e263"
+        },
+        {
+          "path": "training/87b2a1a69ad1335f8478e221-6d296e04979f.wav",
+          "bytes": 37004,
+          "sha256": "6d296e04979f5db15d49820a88ff7982cbc96481c81613037fbbbfe28d471f7b"
+        },
+        {
+          "path": "training/8e4cf6791a4b4f56cfe73194-ae813ebb5f54.wav",
+          "bytes": 26684,
+          "sha256": "ae813ebb5f54936be0565233019639a4c41c8d8c730d034dfa745c21ef38dde4"
+        },
+        {
+          "path": "training/8f2af8de965a5986e5a364bf-496ec20d8849.wav",
+          "bytes": 24044,
+          "sha256": "496ec20d8849a448bc0fef9844e122020be2d3b46c47743ad7215eae3826ff10"
+        },
+        {
+          "path": "training/8fcda12add4408da619b2284-5dc840ddc156.wav",
+          "bytes": 29564,
+          "sha256": "5dc840ddc1563f5e09fe809ce313867b82f99a450a790f8d99f53fa1496f7fc0"
+        },
+        {
+          "path": "training/900aba7daea7094b95c9be0e-969e691024a9.wav",
+          "bytes": 19484,
+          "sha256": "969e691024a9cf655ee58d0cb465ef11e34e77d1c3eeccede7908f707762288f"
+        },
+        {
+          "path": "training/919a78659a950c8380e6df81-9035d44c75bd.wav",
+          "bytes": 23324,
+          "sha256": "9035d44c75bd378f24574d6ea47e5e2e431a4455f7e8433c3364997a3fe5f12f"
+        },
+        {
+          "path": "training/97934bdd5d5b7316433d3f1c-eca7c1714c43.wav",
+          "bytes": 32204,
+          "sha256": "eca7c1714c4388b58c54187739e4179d7a2640d072644c51d784453a4cb98c3d"
+        },
+        {
+          "path": "training/98d4b9326a1ea3d5d84b9ce4-04c5bbbd017e.wav",
+          "bytes": 19964,
+          "sha256": "04c5bbbd017ee82dd2dca42fd71b4f861624fec301993e3920656767d8cc7e4e"
+        },
+        {
+          "path": "training/99f254020c9b24796f4d8d1d-386d07e43fbc.wav",
+          "bytes": 27164,
+          "sha256": "386d07e43fbc612c3fee5ead95b3a01456acf1cc6e094d151e579eb524baf540"
+        },
+        {
+          "path": "training/9b676926e5dfa60a50fea319-ee4a9d9b0a80.wav",
+          "bytes": 25964,
+          "sha256": "ee4a9d9b0a80624d8f22382726f6665ab35f00a6a63c397ebfedbc596b297e16"
+        },
+        {
+          "path": "training/9be9ca2e4cf90e354c200a25-2fae443edfda.wav",
+          "bytes": 19004,
+          "sha256": "2fae443edfda1a7b525a701dac41483ccc2c4226732a2ff73ba1fc5759d34331"
+        },
+        {
+          "path": "training/9c61b9fb1758b38a3b6961a2-e63d94a3271f.wav",
+          "bytes": 18524,
+          "sha256": "e63d94a3271f88d7a75a0e175dfdb2e8c3e66a74d5d13f5a7301269d88d9c592"
+        },
+        {
+          "path": "training/9dcf436bf683a4e7822a1f19-0be18d611b0a.wav",
+          "bytes": 33164,
+          "sha256": "0be18d611b0ad6fcd8da2e04a0ff62fc522455d2441d9c43d4655805332ad36b"
+        },
+        {
+          "path": "training/9ed0dc6e9745f8ce3db302b8-d0e4aa26585f.wav",
+          "bytes": 36284,
+          "sha256": "d0e4aa26585ff7d3719256ba579d2b389763cba99c3a7c3f992be3e66abaa44e"
+        },
+        {
+          "path": "training/9f91f8633e4d13ec92a37e37-858aac330c52.wav",
+          "bytes": 20684,
+          "sha256": "858aac330c52326e15577168d6065a59790aa9de3cab02d888f4debd12bb60bf"
+        },
+        {
+          "path": "training/a1cebab8b620d18bd69ab039-fd9d44250d76.wav",
+          "bytes": 30524,
+          "sha256": "fd9d44250d76b24bc9ea77c7529d5e0cc1afcbd4f2a84d6d6a857d9ab94d70a4"
+        },
+        {
+          "path": "training/a477dd62828948a3d22db71b-0663b9237a3e.wav",
+          "bytes": 19964,
+          "sha256": "0663b9237a3e6432167455752c0978761eebb17ca0467d65bb107c9cac13a93f"
+        },
+        {
+          "path": "training/a8275e91d6e642fa035dc39f-fc22e107780f.wav",
+          "bytes": 34124,
+          "sha256": "fc22e107780f03475ff8494943d29a97c0bb8142226862c0be7aad41a3f66de9"
+        },
+        {
+          "path": "training/a84fa0b7c828819c9739b002-a607213778a4.wav",
+          "bytes": 24764,
+          "sha256": "a607213778a488a68f313ecb37fcfc6160ef7a66ba0ebd04c38923752a98ed35"
+        },
+        {
+          "path": "training/a96c7e85f26ad246cfbe6eae-3a38089fc156.wav",
+          "bytes": 24044,
+          "sha256": "3a38089fc156a5f1623ae1ede3846adbd1b1aabc3f5b40fdec426d8c0e733952"
+        },
+        {
+          "path": "training/ab571f1b76e8759b7d99dfc8-892bc535afdf.wav",
+          "bytes": 19484,
+          "sha256": "892bc535afdf8f1ad0a2fef968d8ff6681796fc27c6b9492085febff09c94906"
+        },
+        {
+          "path": "training/abda0e790d3c3c391674cc46-07dfe1663e5f.wav",
+          "bytes": 23804,
+          "sha256": "07dfe1663e5f6396eae574cf6cfb0fa9e65e0d47617f5cdd68411b5b37f4e129"
+        },
+        {
+          "path": "training/ac428949635a74936e08a873-4883ba93e16b.wav",
+          "bytes": 17324,
+          "sha256": "4883ba93e16b17fc4e31c05aab9d838465190bd5c57a27108af8fec5e1e03db9"
+        },
+        {
+          "path": "training/ac670ffe9b7147f91a15af88-6d9de4c15b25.wav",
+          "bytes": 20204,
+          "sha256": "6d9de4c15b258699be88debbfd9446f41dc16e90eb57fc771e5640aeca059a3c"
+        },
+        {
+          "path": "training/ac9a3db096f7f91866a54a69-95b4151a1cb0.wav",
+          "bytes": 31724,
+          "sha256": "95b4151a1cb0e0c2ec8ff2d9845513b3d8eba0eee1daf7e2fca2630bdc0e420c"
+        },
+        {
+          "path": "training/ad5728e37e179d05b9154a36-758295835a77.wav",
+          "bytes": 25964,
+          "sha256": "758295835a77a8ff06364332441b325fdbd0f990fb658b43455cbc8ba28a53ec"
+        },
+        {
+          "path": "training/ae61b03842583de33789d400-a2cd9edb7ccf.wav",
+          "bytes": 29324,
+          "sha256": "a2cd9edb7ccfe9d5a86b2ef1dfe5b9aa3ed234dc3adbc2516cbbacb94757580b"
+        },
+        {
+          "path": "training/ae6b062a5e60fafba591d5ef-eadf911f9960.wav",
+          "bytes": 28604,
+          "sha256": "eadf911f9960250316dc44ddf1a8de4b48d3df0e9b86863a9cece519024752e6"
+        },
+        {
+          "path": "training/affd4201f84b308ee31aaa48-a46fae7ef65b.wav",
+          "bytes": 20444,
+          "sha256": "a46fae7ef65b33b8ea6a9dcddd6f2cbb7620f8c480419a46d7daa719806f9e68"
+        },
+        {
+          "path": "training/b02a0ec6375e0bc1d8eeaeba-822786dbca28.wav",
+          "bytes": 22124,
+          "sha256": "822786dbca2872fe1bcc393a861bfa7f6cf382e68da2bfd9eaba46b7774735e7"
+        },
+        {
+          "path": "training/b0eda1c1f43cddc0f6d4fa77-e3fd1dfe3c97.wav",
+          "bytes": 33644,
+          "sha256": "e3fd1dfe3c9706149159b1be11e72dc97537412a7c5d1cc66547ad4f1711e748"
+        },
+        {
+          "path": "training/b1118f624a8a1d08193e9f88-28bb80fda963.wav",
+          "bytes": 40124,
+          "sha256": "28bb80fda9634250be04592e340b13dcb505edac045753f6a5c824e08e789014"
+        },
+        {
+          "path": "training/b25ac45ff3f642ef6073bfce-64e93e4cd6e8.wav",
+          "bytes": 30044,
+          "sha256": "64e93e4cd6e864ee3d19837759b09f363fef22f88d9f65cb728fb5498c0e1567"
+        },
+        {
+          "path": "training/b4390395e7015f805f289a6c-68dad2e8b634.wav",
+          "bytes": 30764,
+          "sha256": "68dad2e8b634f4943b8471c52cc945ebbaf9f0e4e90d2f00271eb9802ea664ee"
+        },
+        {
+          "path": "training/b968973703b3a2acd6e160c8-397c708e3af6.wav",
+          "bytes": 31004,
+          "sha256": "397c708e3af6b1a0ba5d55cfadce75c87334fe2d3abea78f249c3d198cc4ec00"
+        },
+        {
+          "path": "training/b9918f68d3063d3c0e2bc39b-f2c0b11d0a15.wav",
+          "bytes": 34364,
+          "sha256": "f2c0b11d0a150ae7440263490e1d233d7f5f8d8a658a145c51fb70a149969ca1"
+        },
+        {
+          "path": "training/baaaf2f98471894b8bc9c04f-4c073ac3adcd.wav",
+          "bytes": 26444,
+          "sha256": "4c073ac3adcdc97982af4cd6d2fccb8fab5d089a11b5d8eb64365667ccd0f95d"
+        },
+        {
+          "path": "training/bad1660b9bd5a95ab1782bcd-bd9d3cbd2e8d.wav",
+          "bytes": 27404,
+          "sha256": "bd9d3cbd2e8d2f06bc5b43956898ce0499f99956cdf59079f97344dce08c882a"
+        },
+        {
+          "path": "training/bae3c84e5a4f99fff518b776-82206652ff03.wav",
+          "bytes": 29324,
+          "sha256": "82206652ff03c707460d60fc24f19c20c994c0ca1928cf46c34b98affe511eff"
+        },
+        {
+          "path": "training/bb53bb8be3cf08628d7013d0-dd69a7e5045d.wav",
+          "bytes": 21164,
+          "sha256": "dd69a7e5045d0c35e3c1fc6d7a3c8a21bd703c306ab71ad71dbb717056a0be83"
+        },
+        {
+          "path": "training/bc01c047b8ce7d97540fdf04-1f29ff8fa05a.wav",
+          "bytes": 28364,
+          "sha256": "1f29ff8fa05a2844fffcfa1b960308231adf6f593c9ee914e9cfb4b9810c605b"
+        },
+        {
+          "path": "training/bd7cb075f2ef4c2cba5156c1-3599aed67f2b.wav",
+          "bytes": 20444,
+          "sha256": "3599aed67f2b4fc84c4fe2e47fc7a234b19d65e67ae7358e8517b26a7b592b47"
+        },
+        {
+          "path": "training/bda552f0d88a138116c9a8a8-88d9eef7bcad.wav",
+          "bytes": 23564,
+          "sha256": "88d9eef7bcad216b9efb719f03d26cc9c07f4d05b4c1a696f9c8cdbecb2010e3"
+        },
+        {
+          "path": "training/be1f1c0d82010ed628690747-c30f4ea631c8.wav",
+          "bytes": 27164,
+          "sha256": "c30f4ea631c82ea4cc4602da226b765dcb84ef0d61ee453c11853ca7a6695d07"
+        },
+        {
+          "path": "training/bebb3b0eefe27a5b0387bb86-3abedc437020.wav",
+          "bytes": 26444,
+          "sha256": "3abedc437020ee85f4fd18c29516a786fa91dca94e44e90093658d1cfec94778"
+        },
+        {
+          "path": "training/c1a3366822024c41d995c254-3b278767b614.wav",
+          "bytes": 45884,
+          "sha256": "3b278767b61493427cb1bcf28efd731f36c9e647ebb2cb3c6bdb0b269aa4b74d"
+        },
+        {
+          "path": "training/c2d4c98c76e2521aaa970849-e9c96f4807a5.wav",
+          "bytes": 35324,
+          "sha256": "e9c96f4807a5a115c9573c7534fdfe86abfba13908f73e5ef776e7c0bcd288a2"
+        },
+        {
+          "path": "training/c6621184fad4a535bdb60ffc-fab286f18385.wav",
+          "bytes": 36044,
+          "sha256": "fab286f18385dc399183f82304419c008e6c6cf7ab6e5c57e2fe44ae312ed47b"
+        },
+        {
+          "path": "training/c7f5895b2fe13efc340e26f9-0fbcd053904b.wav",
+          "bytes": 26924,
+          "sha256": "0fbcd053904b185961ff5e835865b2b3f872cda517d3631e8de040bf7e47e28d"
+        },
+        {
+          "path": "training/ca17d63ab11593455a69653b-621cb8f821ff.wav",
+          "bytes": 24524,
+          "sha256": "621cb8f821ffb9d728271e656bfed77264c23d235cca12cf5a1965c2af12e35f"
+        },
+        {
+          "path": "training/cb3afcb21a354374bdf9551a-59020ff8a1c1.wav",
+          "bytes": 21644,
+          "sha256": "59020ff8a1c1aa424f0057cb9cdf52d3300b23243fe59a7060ea5c07afd76e81"
+        },
+        {
+          "path": "training/cc553c6de2142957d80f8aca-05509becd527.wav",
+          "bytes": 33164,
+          "sha256": "05509becd5277ba86238cc1eff71bad8dd02e47a04ee58b33d724b0918025926"
+        },
+        {
+          "path": "training/cdba3db327db302c4f41044f-45c5fa52e3da.wav",
+          "bytes": 21404,
+          "sha256": "45c5fa52e3da186b4638b5a7ed42679d4fea7233665f1bb9127ef3a8259eae47"
+        },
+        {
+          "path": "training/cde29fc4bdb904fa1b1eb9e5-009d592c2859.wav",
+          "bytes": 32444,
+          "sha256": "009d592c2859735bb4016ced01816313030e55272228f1015f919a3c1b995174"
+        },
+        {
+          "path": "training/cdea08126ed273f4199e5be5-f7574fff05b6.wav",
+          "bytes": 29564,
+          "sha256": "f7574fff05b664f804cae899a3741e6f5cca02e872fc8cf88c6ecca3524df914"
+        },
+        {
+          "path": "training/ce2693d76292b0bc202c2751-50e5cdbf9c0e.wav",
+          "bytes": 20684,
+          "sha256": "50e5cdbf9c0e23e7174ad5a2e68c69e8384fb60129ded0cdb78e2d7dba18365c"
+        },
+        {
+          "path": "training/cefea42124a18f1855ba40ca-677ab50b37fe.wav",
+          "bytes": 27404,
+          "sha256": "677ab50b37feff9f7832bba818e89f85707a24111f40a5552762e874a7030afb"
+        },
+        {
+          "path": "training/d065dc2fdd7253941395cc44-64c896beb2d5.wav",
+          "bytes": 37724,
+          "sha256": "64c896beb2d5845e6c1b54d19054b4d1b0e193dc62cb13784a1525958733aefd"
+        },
+        {
+          "path": "training/d0c92183f0e287ed313e494f-f123e0aa24d1.wav",
+          "bytes": 24764,
+          "sha256": "f123e0aa24d1589e118937dd5bd0a8fde93aa2c609bbb1744ce6229ee61563c3"
+        },
+        {
+          "path": "training/d1a1ae555e1628bf4be21faf-7436198fb30d.wav",
+          "bytes": 36044,
+          "sha256": "7436198fb30dfdc59d8f24bfc689b4a0ff51b3a34afed9223158ca6fe85f557d"
+        },
+        {
+          "path": "training/d216cd82e3d8dd6d2839e030-d458f8c53bab.wav",
+          "bytes": 53324,
+          "sha256": "d458f8c53bab325ad2a41bf603fd23ec4a4395dfce8b12f7078b44b5f279a658"
+        },
+        {
+          "path": "training/d389c039af5a2c71f10c69ea-bb185b83407c.wav",
+          "bytes": 19244,
+          "sha256": "bb185b83407cd3909f5147e229d36d19d74e706a738231c992cbd682b1fc89b9"
+        },
+        {
+          "path": "training/d38ce92d7a59b1bf7bb549f7-301565ce7b4b.wav",
+          "bytes": 35564,
+          "sha256": "301565ce7b4b945b78ada273ca85cddb16bdf1af446503e670f60bfaa73b27b1"
+        },
+        {
+          "path": "training/d418db1b780613cafaaa6700-382e40c84fed.wav",
+          "bytes": 27164,
+          "sha256": "382e40c84fed2b371418510ceda4c6c8462bf754e43e6b2b2bd71f79f4a55c33"
+        },
+        {
+          "path": "training/d41fd9298365298d452e496a-a474e8f86c69.wav",
+          "bytes": 32444,
+          "sha256": "a474e8f86c69285b529043286da4ad0c9281ef33e01994d05d83dc31fdc5583a"
+        },
+        {
+          "path": "training/d6b12d7e999de451dd09f135-94ba090cd42a.wav",
+          "bytes": 34124,
+          "sha256": "94ba090cd42ad9e5c5c813dc30cc9ac91f877af3bbce6e0ece93ff62e4591d07"
+        },
+        {
+          "path": "training/d756698fedfe1c5ff72f029b-d07c5d15663a.wav",
+          "bytes": 25230,
+          "sha256": "d07c5d15663af6b6089fa0ef799b73a6442539d4b892162b97f6736b56041d5e"
+        },
+        {
+          "path": "training/d7dca7daf4ef220b6d04f49e-f02879080c19.wav",
+          "bytes": 23324,
+          "sha256": "f02879080c19028c763694f9eb175beea2f208fb9159a5cd19cc3b2927eb9dc9"
+        },
+        {
+          "path": "training/d923a4f582e5e5e335a44503-77bc48b5a029.wav",
+          "bytes": 20924,
+          "sha256": "77bc48b5a0293ba9a39b5d6ca0bfb02a453d04fcd917d0bde5ccd1e131ad18bf"
+        },
+        {
+          "path": "training/d9c72d4079c62dd5463eea4c-475d51cce122.wav",
+          "bytes": 35564,
+          "sha256": "475d51cce12236bf7afe7a615dbabb471fa62258c59f116dcc5d9a0c909f30e1"
+        },
+        {
+          "path": "training/da08637184c8763852ff6f46-09858916ed34.wav",
+          "bytes": 30284,
+          "sha256": "09858916ed34c02aa05979f96276beb2f22c9a60fec10dc082b8ef8060a4aafd"
+        },
+        {
+          "path": "training/da1d6ddcec7c8ab5b22dcdd1-cb538da2a563.wav",
+          "bytes": 30524,
+          "sha256": "cb538da2a5633e0f1887dd7e2d46c1cdd7408992fbfded1d3ed227109ff93981"
+        },
+        {
+          "path": "training/ddd6c04cead478ca70287423-653b0b3d73e6.wav",
+          "bytes": 24284,
+          "sha256": "653b0b3d73e696a531d64135f274f5127799297defb247d75ced507e7640eba9"
+        },
+        {
+          "path": "training/e221a22ee52ad3c82cb5a347-f344706aedfd.wav",
+          "bytes": 21404,
+          "sha256": "f344706aedfd69f3a6bde360e94fff0a1cf492268bc91b3e4e008f45cca050c0"
+        },
+        {
+          "path": "training/e706c47f81c2823f5912e1f6-0fb8d7f860b7.wav",
+          "bytes": 45404,
+          "sha256": "0fb8d7f860b701c54ef44aa6c83ae53db58850faf47c43018682e4962872724d"
+        },
+        {
+          "path": "training/e8adb683b51be38e01234d1f-654cab8b5f2a.wav",
+          "bytes": 21164,
+          "sha256": "654cab8b5f2a155e520c6273803028bf7a774abd11a1a4e343e4624599f659cb"
+        },
+        {
+          "path": "training/ea08a2d68b5891b98a799955-4b75658814ac.wav",
+          "bytes": 23084,
+          "sha256": "4b75658814ac64a66a5bc07dd0bdb36f877bbb2f32a9d1e7e86cb2d457b6260f"
+        },
+        {
+          "path": "training/ea8373a278646829b0721592-4e91cd3db0c0.wav",
+          "bytes": 23564,
+          "sha256": "4e91cd3db0c06fe8f6174d7603b2a5a3f2346bf8a67ed94de066986fd1e433b5"
+        },
+        {
+          "path": "training/ecc05efc0339dc696a89253b-91591fc1d183.wav",
+          "bytes": 20204,
+          "sha256": "91591fc1d1838c9381f0253eebcaad19123650fa68874bb6742c19d67903c7fb"
+        },
+        {
+          "path": "training/ecd7cd0826a22aab2ea5561d-4c42eb4d232c.wav",
+          "bytes": 24044,
+          "sha256": "4c42eb4d232ca4c3ce78bc7ea0a2302607fb28e7e5cd20392ace31684e53e378"
+        },
+        {
+          "path": "training/ed7ee0587b5468bb63b7bb6c-4cc068e03539.wav",
+          "bytes": 29804,
+          "sha256": "4cc068e035393a681ae7c5b0fb386c95a0357874fdf7184d0c1c323b9c87956a"
+        },
+        {
+          "path": "training/ed8e86efd0fc53f23a2c316b-7037b14fccfe.wav",
+          "bytes": 33404,
+          "sha256": "7037b14fccfec2133c5f64db2afe7b46deac824edb5ed870944bf9e0304d3dda"
+        },
+        {
+          "path": "training/eee132802b91d2e4889fe464-1222717bed86.wav",
+          "bytes": 47804,
+          "sha256": "1222717bed86a80f7a2003884b1a17f1ae1114bbb2ffda8c4078916d59947f00"
+        },
+        {
+          "path": "training/f4b0a848d476c1a2167fceb8-bb2222389f14.wav",
+          "bytes": 25724,
+          "sha256": "bb2222389f141633fd64e317d10b06374928f9705803d78f1a507097f43c3970"
+        },
+        {
+          "path": "training/f514c77fd3c875fb13aea9a5-17195e0e5d45.wav",
+          "bytes": 27644,
+          "sha256": "17195e0e5d45ea641f69c0856a08bfca0d06696ec6d4d0aea204ba68cc76d430"
+        },
+        {
+          "path": "training/f697d3d1c501a95bac9a0e57-440df4f2dbf3.wav",
+          "bytes": 27404,
+          "sha256": "440df4f2dbf315d34c6898d1d9578a91efd50de94ca4cb6d12fd90e89a380996"
+        },
+        {
+          "path": "training/fac06b25aed78b525674a392-5dcdf163ad59.wav",
+          "bytes": 21404,
+          "sha256": "5dcdf163ad59ebc1fcfe3a283370bbfc41eda7a3017a82761c4cfb9a2e64c418"
+        },
+        {
+          "path": "training/fcb8f4fcd4b84f89730bf920-9a185ed4e56f.wav",
+          "bytes": 20924,
+          "sha256": "9a185ed4e56f4d7bf727dd767d79a7cf5a2aa40e5f35e603eb76d773ba9d62de"
+        },
+        {
+          "path": "training/ffd69d6d16a4b30147ceeafc-6562b2cd4442.wav",
+          "bytes": 18284,
+          "sha256": "6562b2cd4442fa729ada6c035aa529276f0dece4545b7ce32d0f274533c0599e"
         },
         {
           "path": "v1/0004ca4fc193b543b19e776c-145d0aaaf520.wav",

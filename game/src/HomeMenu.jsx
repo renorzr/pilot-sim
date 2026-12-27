@@ -17,6 +17,7 @@ const pages=[
 function FlightName({entry}){
  const level=getLevel(entry.id);
  return <>
+  {!level.origin&&entry.number&&<b>{entry.number}</b>}
   {level.origin&&<b>{entry.number??level.flight.number} · {level.id.toUpperCase().replace('-',' → ')}</b>}
   {entry.destination&&entry.destination!==entry.planned&&<span>{'实际降落'} · {entry.destination}</span>}
   <span>{level.title}</span><span>{entry.model.toUpperCase()}</span>
@@ -29,6 +30,7 @@ function RecentFlight({logbook}){
  const level=getLevel(recent.id);
  const airport=level.stage==='airline'&&!level.origin?airportOf(level.airportId):null;
  return <>
+  {!level.origin&&recent.number&&<b>{recent.number}</b>}
   {recent.practice&&<b>阶段练习</b>}
   {level.origin?<><b>{recent.number} · {recent.origin} → {recent.planned}</b>
    <span>{airportOf(level.origin).shortName} · {airportOf(level.destination).shortName}</span>

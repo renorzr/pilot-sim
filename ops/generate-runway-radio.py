@@ -3,10 +3,15 @@ from qa_sources import batch_path
 import os,sys,asyncio,concurrent.futures,hashlib,json,pathlib,subprocess,time,urllib.request,urllib.error,wave,threading,array,math
 import edge_tts
 from fish_credentials import load_fish_credential
-ROOT=pathlib.Path(__file__).resolve().parents[1];flight='--flight' in sys.argv;WORK=ROOT/'game/qa/flight/voice' if flight else batch_path(os.environ.get('PILOT_RUNWAY_RADIO_WORK') or 'runway-radio/voice')
+ROOT=pathlib.Path(__file__).resolve().parents[1]
+training='--training' in sys.argv
+flight=training or '--flight' in sys.argv
+WORK=ROOT/'game/qa/flight/voice' if flight else batch_path(os.environ.get('PILOT_RUNWAY_RADIO_WORK') or 'runway-radio/voice')
 WORK.mkdir(parents=True,exist_ok=True)
-OUT=ROOT/'public/assets/radio/runway-phrases/v1';OUT.mkdir(parents=True,exist_ok=True)
-plan=json.loads((pathlib.Path(os.environ.get('PILOT_RUNWAY_RADIO_PLAN',str(ROOT/'ops/assets/runway-radio/requests.json')))).read_text());cast=json.loads((ROOT/'game/src/comms/pilot-voices.json').read_text())['voices'];key=load_fish_credential(required='--edge-only' not in sys.argv);MODEL='s2.1-pro-free';retry_plain='--retry-plain'in sys.argv;repair='--repair-failed'in sys.argv or retry_plain;lock=threading.Lock();completed=0
+OUT=ROOT/'public'/('assets/radio/runway-phrases/training' if training else 'assets/radio/runway-phrases/v1');OUT.mkdir(parents=True,exist_ok=True)
+default_plan=WORK.parent/'training.json' if training else ROOT/'ops/assets/runway-radio/requests.json'
+plan=json.loads(pathlib.Path(os.environ.get('PILOT_RUNWAY_RADIO_PLAN',default_plan)).read_text())
+cast=json.loads((ROOT/'game/src/comms/pilot-voices.json').read_text())['voices'];key=load_fish_credential(required='--edge-only' not in sys.argv);MODEL='s2.1-pro-free';retry_plain='--retry-plain'in sys.argv;repair='--repair-failed'in sys.argv or retry_plain;lock=threading.Lock();completed=0
 edges={'xiaoxiao':{'voice':'zh-CN-XiaoxiaoNeural','rate':'+24%','pitch':'-12Hz'},'guy':{'voice':'en-US-GuyNeural','rate':'+24%','pitch':'-10Hz'},'aria':{'voice':'en-US-AriaNeural','rate':'+22%','pitch':'-6Hz'}}
 if flight:
  for lang,roles in json.loads((ROOT/'game/src/failure/cast.json').read_text()).items():
@@ -34,13 +39,16 @@ def generate(item):
  global completed
  spoken=item['spokenText']
  request_text=item['input']
+ if training and item['intonation']=='continue':
+  if repair:request_text+='… '
+  request_text+=('继续进近。' if item['language']=='zh' else ' continue approach.')
  prefix=b''
  for label,signal in [('MAYDAY, MAYDAY, MAYDAY.','mayday'),('PAN PAN, PAN PAN, PAN PAN.','pan')]:
   if request_text.startswith(label):
    prefix=declaration(item['actor'],signal)
    request_text=request_text[len(label):].strip()
  # Voice H can read a runway direction prompt aloud. Use the audited plain format.
- plain=retry_plain or (item['actor']=='h' and item['text'].startswith('跑道'))
+ plain=training or retry_plain or (item['actor']=='h' and item['text'].startswith('跑道'))
  fingerprint=digest(json.dumps([item,request_text,digest(prefix),plain,repair,edges.get(item['actor']) or [MODEL,cast[item['actor']]['referenceId']]],sort_keys=True).encode())
  meta=WORK/(item['id']+'.json')
  if meta.exists()and not repair:
@@ -57,7 +65,7 @@ def generate(item):
      time.sleep(2**attempt)
   else:
    role='飞行员复诵'if item['role']=='pilot'else'管制员指令'
-   payload={'text':request_text if (repair or plain) else f'[严肃克制，快速清晰的航空无线电{role}，跑道号码逐位读，不要播音腔]'+request_text,'reference_id':cast[actor]['referenceId'],'format':'mp3','sample_rate':44100,'mp3_bitrate':128,'temperature':.45 if plain else .3,'top_p':.7,'prosody':{'speed':1.08 if plain else 1.16,'volume':0,'normalize_loudness':True}}
+   payload={'text':request_text if (repair or plain) else f'[严肃克制，快速清晰的航空无线电{role}，跑道号码逐位读，不要播音腔]'+request_text,'reference_id':cast[actor]['referenceId'],'format':'mp3','sample_rate':44100,'mp3_bitrate':128,'temperature':.45 if plain else .3,'top_p':.7,'prosody':{'speed':1.0 if training else 1.08 if plain else 1.16,'volume':0,'normalize_loudness':True}}
    body=json.dumps(payload,ensure_ascii=False).encode()
    for attempt in range(4):
     try:
@@ -74,12 +82,16 @@ def generate(item):
      time.sleep(min(8,2**attempt))
  pcm=subprocess.check_output(['ffmpeg','-v','error','-nostdin','-i',str(raw),'-af','loudnorm=I=-18:TP=-2:LRA=7','-ar','24000','-ac','1','-f','s16le','-'])
  samples=array.array('h',pcm);assert len(samples)>4800,'Suspiciously short whole phrase'
+ if training:
+  from training_radio import trim_take
+  samples=trim_take(samples,item)
+  pcm=samples.tobytes()
  # Preserve complete words and their decay. Only remove near-silent outer padding.
  active=[i for i in range(0,len(samples),120)if max((abs(n)for n in samples[i:i+120]),default=0)>50]
  assert active,'Silent phrase';a=max(0,active[0]-1200);b=min(len(samples),active[-1]+2520);pcm=prefix+pcm[a*2:b*2];samples=array.array('h',pcm)
  target=OUT/(item['id']+'.tmp.wav')
  with wave.open(str(target),'wb')as f:f.setnchannels(1);f.setsampwidth(2);f.setframerate(24000);f.writeframes(pcm)
- sha=digest(target.read_bytes());file=f'assets/radio/runway-phrases/v1/{item["id"]}-{sha[:12]}.wav';target.replace(ROOT/'public'/file)
+ sha=digest(target.read_bytes());file=(OUT/f'{item["id"]}-{sha[:12]}.wav').relative_to(ROOT/'public').as_posix();target.replace(ROOT/'public'/file)
  data={'file':file,'sha256':sha,'text':item['text'],'language':item['language'],'actor':actor,'role':item['role'],'intonation':item['intonation'],'requestHash':fingerprint,'spokenText':spoken,'frames':len(samples),'bytes':len(pcm)+44,'duration':len(samples)/24000,'peak':max(abs(n)for n in samples)/32768,'rms':math.sqrt(sum((n/32768)**2 for n in samples)/len(samples)),'source':{'file':file,'sha256':sha,'kind':'complete-generated-phrase','serviceModel':'edge-tts'if actor in edges else MODEL,'referenceId':edges[actor]['voice']if actor in edges else cast[actor]['referenceId'],'generationMode':'plain-text-retry2'if plain else'plain-text'if repair else'directed','rawSHA256':digest(raw.read_bytes()),'start':0,'end':len(samples)/24000}}
  if prefix:data['source']['signal']={'groups':3,'sha256':digest(prefix),'frames':len(prefix)//2}
  meta.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
@@ -89,7 +101,7 @@ def generate(item):
  return(item['id'],data)
 jobs=plan['requests']
 if flight and not repair:
- previous=ROOT/'game/src/comms/flight-voices.json'
+ previous=ROOT/('game/src/comms/training-voices.json' if training else 'game/src/comms/flight-voices.json')
  if previous.exists():
   recorded=json.loads(previous.read_text())['phrases']
   jobs=[job for job in jobs if job['id'] not in recorded]
@@ -99,7 +111,7 @@ if flight or '--cloudline' in sys.argv:
   try:generate(item)
   except Exception as e:print('Failed',item['id'],type(e).__name__,str(e) if isinstance(e,RuntimeError) else '',flush=True);return False
   return True
- with concurrent.futures.ThreadPoolExecutor(4)as fish,concurrent.futures.ThreadPoolExecutor(4)as edge:
+ with concurrent.futures.ThreadPoolExecutor(2 if training else 4)as fish,concurrent.futures.ThreadPoolExecutor(4)as edge:
   tasks=[(edge if item['actor'] in edges else fish).submit(record,item)for item in jobs]
   sys.exit(0 if all(t.result() for t in tasks)else 1)
 if repair:

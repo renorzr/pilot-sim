@@ -149,3 +149,16 @@ test('default and alternate end profiles queue matching bilingual approach capti
   });
  }
 });
+
+test('training PCM uses the group and phrase gaps in order without changing any sample',()=>{
+ const parts=[11,22,33,44].map(v=>new Uint8Array(Int16Array.of(v).buffer));
+ const samples=new Int16Array(joinPhrasePCM(parts,[12,12,90]),44);
+ assert.equal(samples.length,4+24*(12+12+90));
+ assert.equal(samples[0],11);
+ assert.equal(samples[1+24*12],22);
+ assert.equal(samples[2+24*24],33);
+ assert.equal(samples.at(-1),44);
+ assert.equal(samples.filter(v=>v!==0).length,4);
+ assert.throws(()=>joinPhrasePCM(parts,[12,12]),/Invalid phrase gaps/);
+ assert.throws(()=>joinPhrasePCM(parts,[12,-1,90]),/Invalid phrase gaps/);
+});

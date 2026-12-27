@@ -277,7 +277,7 @@ function Catalog({catalogViews,stage,progress,historyProgress,currentId,onChoose
     {history?<div className="event-date"><time dateTime={level.eventDate}>{level.eventDate}</time>
      <span>{level.category==='历史改编'?'历史改编':'事件重现'}</span></div>:<Scene level={level}/>}
     <h2>{!history&&number(level)+'　'}{level.title}</h2>
-    <p className="mission-meta">{level.aircraftModel.toUpperCase()}<span>{`难度 ${level.difficulty} / 3`}</span><span>{level.duration}</span>
+    <p className="mission-meta">{level.aircraftModel.toUpperCase()}{level.flight&&<span>{level.flight.number}</span>}<span>{`难度 ${level.difficulty} / 3`}</span><span>{level.duration}</span>
      {!record&&level.id===recommended?.id&&<small>推荐下一关</small>}</p>
     {history&&<><p>{level.goal}</p><HistoricalRecords level={level} progress={historyProgress}/></>}
     <ul>{level.objectives.map(o=><li key={o}><CheckCircle/>{o}</li>)}</ul>
@@ -305,9 +305,9 @@ export function LevelResult({state:s,onRetry,onRestart,onNext,onMenu,onClose,onP
  if(s.qf32)return <Qf32Result state={s} onRestart={onRestart} onRetry={onRetry} onMenu={onMenu} onClose={onClose}/>;
  if(s.historical)return <HistoryResult state={s} onRestart={onRestart} onPractice={onPractice} onMenu={onMenu} onClose={onClose}/>;
  const level=flightLevel(s),r=s.result;
- const {route,score,stars,cleared,metrics,hasContact,gates}=flightReport(s);
+ const {number:flightNumber,route,score,stars,cleared,metrics,hasContact,gates}=flightReport(s);
  const next=cleared&&nextLevel(s.levelId,aircraftSelectionAvailable(level)?s.aircraft?.model:undefined,{runways:s.runways});
- const identity=[route?.number,s.aircraft?.model.toUpperCase()].filter(Boolean).join(' · ');
+ const identity=[flightNumber,s.aircraft?.model.toUpperCase()].filter(Boolean).join(' · ');
  if(s.mission.reject){
   const m=s.mission;
   if(m.responseTime!==null)metrics.push(['响应时间',(m.responseTime-m.triggerTime).toFixed(1),'s']);

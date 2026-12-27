@@ -1,4 +1,7 @@
 import sirens from './sirens.json' with {type:'json'};
+import {trainingCall,trainingGaps} from '../comms/training-call.js';
+import training from '../comms/training-voices.json' with {type:'json'};
+import {callsign} from '../comms/flight-script.js';
 import bank from '../comms/flight-voices.json' with {type:'json'};
 import {pcmWave} from '../audio/pcm-wave.js';
 import {siteUrl} from '../urls.js';
@@ -9,6 +12,23 @@ export function flightMix(asset,flight,language){
  if(!flight||!asset||asset.kind==='procedural')return asset;
  const events=structuredClone(asset.events),first=events[0],last=events.at(-1);
  function replace(event,key){
+  if(flight.training){
+   const police=event.id==='land-confirm-generic';
+   const parts=trainingCall(flight,police?'field-'+language:event.voice,police?'police':'tower');
+   const gaps=trainingGaps(parts,language);
+   let frames=0;
+   event.tracks=parts.map((id,i)=>{
+    const take=training.phrases[id],offset=frames/24000;
+    frames+=take.frames+(gaps[i]??0)*24;
+    return {path:take.file,offset};
+   });
+   const name=callsign(flight.digits,language);
+   const [lead,tail]=[parts[0],parts.at(-1)].map(id=>training.phrases[id].text);
+   event.text=police?[lead,name,tail].join(language==='zh'?'':' '):name+'…';
+   event.duration=frames/24000;
+   delete event.sourcePath;
+   return;
+  }
   const take=bank.phrases[bank.labels[key]];
   Object.assign(event,{text:take.text,duration:take.duration,sourcePath:take.file});
  }
@@ -59,11 +79,14 @@ export async function renderFlightMix(asset,signal){
  const rate=24000,frames=Math.ceil(rate*asset.duration);
  const context=new OfflineAudioContext(2,frames,rate);
  const stem=sirens.stems[asset.kind];
- const tracks=await decodeTracks(context,[stem.path,...asset.events.map(e=>e.sourcePath)],signal);
+ const sources=asset.events.flatMap(e=>(e.tracks??[{path:e.sourcePath,offset:0}]).map(t=>({
+  sourcePath:t.path,at:e.at+t.offset,role:e.role
+ })));
+ const tracks=await decodeTracks(context,[stem.path,...sources.map(e=>e.sourcePath)],signal);
  signal?.throwIfAborted();
  const compressor=context.createDynamicsCompressor();
  compressor.connect(context.destination);
- for(const event of asset.events){
+ for(const event of sources){
   const source=context.createBufferSource(),filter=context.createBiquadFilter(),gain=context.createGain();
   source.buffer=tracks.get(event.sourcePath);
   filter.type='bandpass';filter.frequency.value=1550;filter.Q.value=.65;

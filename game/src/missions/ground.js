@@ -77,6 +77,7 @@ export function initializeDeparture(s){
   for(const e of s.engines)e.status='running';
   s.ground.standReleased=true;
   transition(s,'taxi');
+  queueRadio(s,'taxi');
   s.checkpointLabel='离位完成 · 手动滑行';
   Object.assign(s.mission,{following:0,fastSeconds:0,penalty:0});
   return;

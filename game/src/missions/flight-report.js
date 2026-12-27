@@ -20,5 +20,5 @@ export function flightReport(s){
  if(Number.isFinite(contact?.offset))metrics.push(['中心线偏差',contact.offset.toFixed(1),'m']);
  if(Number.isFinite(contact?.speed))metrics.push(['着陆速度',Math.round(contact.speed*KT),'kt']);
  const gates=airline?.landingEvidence?.gates??s.gates;
- return {route,cleared,hasContact:!!contact,gates,score,stars:cleared&&score!==null?starsFor(score):0,metrics};
+ return {number:route?.number??s.trainingFlight?.number,route,cleared,hasContact:!!contact,gates,score,stars:cleared&&score!==null?starsFor(score):0,metrics};
 }

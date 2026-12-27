@@ -206,6 +206,9 @@ html[lang=en] .home-links button{font-size:clamp(15px,1.34vw,30px)}
  .detail-scroll h2{font-size:19px}
  .detail-scroll{font-size:13px}
 }
+@media(width > 760px){
+ .page-training .category-list button{flex:1;min-width:min-content}
+}
 @media(max-width:760px){
  .catalog{grid-template-columns:56% 44%}
  .category-list{flex-wrap:wrap}
@@ -245,8 +248,6 @@ html[lang=en] .home-links button{font-size:clamp(15px,1.34vw,30px)}
 
 /* Training stages share one scrollport. Equal end margins let both
    terminal cards reach the same center as every interior card. */
-.page-training .category-list{flex-wrap:nowrap}
-.page-training .category-list button{flex:1;min-width:0}
 .training-strip{
  --edge:14%;
  display:flex;align-items:center;gap:clamp(12px,1.45vw,32px);

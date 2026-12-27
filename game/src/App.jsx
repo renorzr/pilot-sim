@@ -53,6 +53,7 @@ import {useCallback,useEffect,useLayoutEffect,useRef,useState,useSyncExternalSto
 import {AirplaneLanding,AirplaneTakeoff,ArrowCounterClockwise,ArrowsOut,CheckCircle,Info,Keyboard,ListChecks,SquaresFour,Pause,Play,SpeakerHigh,SpeakerSlash,Warning,X,ArrowUp,ArrowDown,ArrowLeft,ArrowRight} from '@phosphor-icons/react';
 import {skipUralDeparture,createFlight,adjustStick,centerStick,getInstruction,radioAltitude,stepFlaps,toggleGear,toggleAP,toggleApproach,setDetent,cycleAutoBrake,toggleReverse,confirmChecklist,restoreCheckpoint,acknowledgeLevel,confirmAction,toggleAutoThrust} from './flight.js';
 import {createWorld} from './world.js';
+import {boardingSource,playBoarding} from './audio/boarding-announcement.js';
 import {EngineAudio} from './audio.js';
 import {Instruments,FCU,AircraftControls} from './aircraft/cockpits.jsx';
 import {flapIndication} from './aircraft/flaps.js';
@@ -597,6 +598,11 @@ export function App(){
     return media.ended||((preparation||state.taca110||displayRadio.active.flight)&&media.loading);
   });
   const resultActive=!!state.result&&!showLevels&&!rescuing,cutsceneActive=!!cruiseFrame,callout=state.callouts.at(-1),showCard=!cutsceneActive&&!showLevels&&!started&&!state.result,level=flightLevel(state),wind=windReadout(state.airData.wind,runwayHeading(state));
+  // Start in the selection gesture, independently of scene readiness and UI language.
+  const boarding=showCard?boardingSource(state.airline):null,boardingAudio=useRef(null);
+  useLayoutEffect(()=>{
+    if(boarding)return playBoarding(boardingAudio.current,boarding);
+  },[boarding]);
   const tacaPrelude=state.taca110&&failureState?.active;
   const replayUnavailable=state.taca110&&replayState?.loading&&(failureState?.replayUnavailable||replayState.error);
   const fadeOpacity=tacaPrelude?failureState.opacity:replayUnavailable ? .35 :
@@ -699,6 +705,7 @@ export function App(){
     {started&&!showLevels&&!help&&!state.result&&state.ground?.stage==='skip'&&<div className="ground-transition"><span>{getInstruction(state)}</span></div>}
     {paused&&!portrait&&!showLevels&&!help&&!intro&&!rescuing&&!cutsceneActive&&loaded&&!error&&
       <PauseMenu onResume={pause} onHelp={openHelp} onMenu={openLevels}/>}
+    {boarding&&<audio key={boarding} ref={boardingAudio} muted={muted||portrait} hidden/>}
     {showCard&&<Briefing onEditRoute={openLevels} state={state} onReset={reset} onStart={start} onRunway={()=>{act(skipUralDeparture);start();}} onHelp={openHelp} loaded={loaded} error={error} loadingProgress={loadingProgress}/>}
     {!showLevels&&state.result&&resultPanel&&(!tacaPrelude||failureState.revealing)&&!help&&!rescuing&&<LevelResult prelude={failureState?.active} cx780Caption={cx780Caption} onPractice={()=>reset(null,false,{historical:{mode:state.historical?.mode,practice:true,finalApproach:true}})} onClose={toggleResult} state={state} onRetry={retryStage} onRestart={()=>reset(state.mode,true)} onNext={()=>reset(null,false,{levelId:nextLevel(state.levelId,aircraftSelectionAvailable(level)?state.aircraft.model:undefined,{runways:state.runways}).id,...(aircraftSelectionAvailable(level)?{aircraft:state.aircraft}:{})})} onMenu={openLevels}/>}
     {!resultActive&&!rescuing&&<footer className="cockpit-footer"><span className="flight-label"><span className="status-dot"/>{state.weight.toFixed(1)} t · 风 {Math.round(wind.directionDeg)}° / {Math.round(wind.speedKt)} kt</span><div className="keyboard-legend"><Keyboard/><span><kbd>↑↓←→</kbd>侧杆</span>{state.sichuan&&<span><kbd>O</kbd>面罩</span>}<span><kbd>F / ⇧F</kbd>襟翼</span><span><kbd>G</kbd>起落架</span><span><kbd>Z</kbd>怠速</span><span><kbd>W/S</kbd>推力杆</span><span><kbd>空格</kbd>刹车</span></div>{!state.historical&&!state.af447&&<FastForwardButton scale={timeScale} onChange={setHeldRate} cancelKey={fastForwardReset} disabled={!playing||!loaded||showLevels||help||!!error||!!state.result||!canSichuanAccelerate(state)}/>}<fieldset {...flightControls}><button className="retry-button" onClick={()=>reset(state.mode,true)} disabled={!loaded||!!error} title="从头重试"><ArrowCounterClockwise/></button></fieldset></footer>}

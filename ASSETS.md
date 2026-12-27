@@ -80,6 +80,23 @@ including +/- actions, mode indicators and the vertical stick arrangement.
 
 ## Speech
 
+### Boarding announcements
+
+The route briefing plays one self-hosted MP3 per passenger flight from
+`public/assets/boarding-announcements/`. The origin determines the languages.
+`ops/boarding-script.mjs` uses the airport registry, translations and published
+passenger numbers. It spells out letters and digits independently of ATC.
+Run `python3 ops/generate-boarding-announcements.py` with the project's
+edge-tts and FFmpeg dependencies to bake new lines. Optional positional
+flight numbers limit recording to those flights. Xiaoxiao and Jenny read the
+Chinese and English texts. The mix adds a short room reflection and targets
+−18 LUFS. The clip index records the script identity, measured part offsets
+and durations in seconds, byte length and SHA-256. After replacing a clip,
+remove its unreferenced predecessor and run
+`node --test game/tests/boarding-announcement.test.mjs`.
+
+### Flight audio
+
 Whole-line speech sources are self-hosted as mono MP3 at 24 kHz / 48 kbps:
 
 - `public/assets/radio/` and `en/` retain base/legacy dialogue and the shared

@@ -10,6 +10,7 @@ import {qf32Clip,qf32ClipUrl}from'../history/qf32/media.js';
 import {AIRPORT_RADIO,RADIO_PACKS} from './radio-packs.js';
 import voiceVersion from './voice-version.json' with {type:'json'};
 import {emergencyLevels,emergencyPriority,createEmergencyMonitor} from './emergency.js';
+import exercise from './training-exercise.json' with {type:'json'};
 import script from './script.json' with {type:'json'};
 import durations from './durations.json' with {type:'json'};
 import englishDurations from './durations.en.json' with {type:'json'};
@@ -34,6 +35,7 @@ const dialogue=(s,key)=>{
   const lines=Object.entries(uralRadio.zh).filter(([id])=>id.startsWith(prefix+key+'-')).map(([,c])=>[c.role,c.text]);
   return {prefix,lines:lines.length?lines:null};
  }
+ if(s.trainingFlight&&key==='exercise')return {lines:exercise.zh,prefix:''};
  const call=routeCalls[key];
  if(call)return {lines:[['pilot',call.signal+'. 塔台，云际三二零。'],script[call.reply][1]],clips:[key,call.reply+'-1']};
  const airport=airportOf(s),runway=selectedRunway(airport);

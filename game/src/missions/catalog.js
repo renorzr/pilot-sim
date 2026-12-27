@@ -1,5 +1,5 @@
 import {trainingOrder,trainingStages} from './menu-catalog.js';
-import {flightIdentity} from './flight-identity.js';
+import {flightIdentity,trainingIdentity} from './flight-identity.js';
 import {geoDistance} from './route-geography.js';
 import {AIRPORTS,airportOf,airportBaseId,runwayOf} from '../airports/registry.js';
 // Fictional game curriculum. Speeds, heights and minima are task presets.
@@ -50,7 +50,7 @@ const entries=[
  {id:'dual-glide',title:'双发无动力着陆',kind:'dual-glide',landingConfig:1,difficulty:3,category:'应急挑战',duration:'约 3–4 分钟',goal:'管理有限的高度与速度，滑翔至跑道。',focus:'滑翔速度、可达性、构型时机',description:'从跑道侧方、收轮和襟翼 0 开始，需手动转向对正。两台发动机失效后，C 确认、Z 收杆，按滑翔 FD 保持约 185 kt。观察 ND 预计可达距离，约 3 km 放轮、2 km 放至 CONF 1 后目标 165 kt。接近 80 ft 时提前柔和拉平。没有推力、反推或复飞机会。此关简化应急电源并保留基本操纵。',objectives:['识别双发失效并保持滑翔速度','管理可达性，按时机放轮与襟翼','无动力接地，使用制动停稳'],keys:'C 确认 · Z IDLE · 手飞跟随 FD · G / F · 空格刹车'},
 ];
 const lessons=entries.map(l=>({...base,...l,requiresLanding:l.id!=='basic-landing'&&!['takeoff','goaround','taxi','handling','energy','autopilot','rejected-takeoff','windshear'].includes(l.kind)}));
-export const OPTIONAL_CHALLENGES=lessons.filter(l=>l.optionalFor);
+export const OPTIONAL_CHALLENGES=lessons.filter(l=>l.optionalFor).map(l=>({...l,flight:trainingIdentity(l.optionalFor)}));
 export const AIRPORT_MISSIONS=[
  {...base,id:'daxing-takeoff',revision:2,airportId:'daxing',stage:'airline',order:1,title:'大兴 · 17L 起飞',category:'真实机场练习',mode:'takeoff',kind:'takeoff',difficulty:1,targetAltitude:500,duration:'约 3–6 分钟',goal:'从真实 107 机位出发，滑行、对正并起飞。',focus:'自动离位、手动滑行与跑道许可',description:'先展示始发机场，自动推出，按 F 设置起飞襟翼。沿 Y7 / G 低速滑行，也可跳至 17L 外等待点。听到进入许可后，手动进入并对正跑道停稳；再等起飞许可，按住 W 或用推力杆推至 TOGA，125 kt 后拉抬轮，正爬升后 G 收轮。',objectives:['在跑道外等待点停稳，取得进入许可','手动进入并对正 17L，等待起飞许可','正爬升收轮，500 ft 以上稳定 3 秒'],keys:'W / S 推力 · ← / → 转向 · 空格刹车 · 按住 W 起飞 · G 收轮',requiresLanding:false},
  {...base,id:'daxing-landing',airportId:'daxing',stage:'airline',order:2,title:'大兴 · 17L 进近着陆',category:'真实机场练习',kind:'landing',scenario:'full',duration:'约 4–6 分钟',goal:'从跑道侧方建立进近，在大兴 17L 着陆停稳。',focus:'离轴截获、构型、手动着陆',description:'从 17L 北侧约 22 km、左侧 1500 m，机场以上 3000 ft / 210 kt 开始。起落架收起、襟翼 0。I 预位简化 ILS，逐级完成构型与检查；AP1 可选，200 ft 以下手动接管。复飞后按 ND 左侧返场，最终仍需落地停稳。',objectives:['截获 17L 进近，完成实际着陆构型','通过 1000 / 500 ft 稳定检查','手动接管，在 17L 接地并制动停稳'],requiresLanding:true},
@@ -87,7 +87,7 @@ export const AIRCRAFT_MISSIONS=[
 ];
 const byId=new Map(lessons.map(l=>[l.id,l]));
 export const TRAINING_MISSIONS=trainingOrder.map((id,i)=>({
- ...byId.get(id),order:i+1,category:trainingStages.find(([,ids])=>ids.includes(id))[0]
+ ...byId.get(id),flight:trainingIdentity(id),order:i+1,category:trainingStages.find(([,ids])=>ids.includes(id))[0]
 }));
 export const LEVELS=TRAINING_MISSIONS;
 const retired=[byId.get('short-landing'),...AIRCRAFT_MISSIONS];

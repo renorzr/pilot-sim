@@ -31,6 +31,10 @@ function readRows(storage,key,parse){
   return {rows:data.map(parse).filter(Boolean),available:true};
  }catch{return {rows:[],available:false};}
 }
+// Legacy rows predate training numbers. Keep their original identity absent.
+function recordedTrainingNumber(row,level){
+ return level.flight?.training&&row.number===level.flight.number?{number:row.number}:{};
+}
 function readCompleted(storage){
  const seen=new Set(),models=new Set();
  return readRows(storage,completedKey,row=>{
@@ -45,7 +49,7 @@ function readCompleted(storage){
   models.add(key);seen.add(row.session);
   const {session,id,revision,model,at,score,number,destination}=row;
   const place=level.origin?{...location(level),destination,number}:location(level);
-  return {session,id,revision,model,at,score,...place,
+  return {session,id,revision,model,at,score,...place,...recordedTrainingNumber(row,level),
    seconds:positive(row.seconds)?row.seconds:null,meters:positive(row.meters)?row.meters:null,
    touchdown:level.requiresLanding?contact(row.touchdown):null};
  });
@@ -58,7 +62,7 @@ export function readLogbook(storage){
   const level=getLevel(row?.id);
   if(!level||row.revision!==level.revision||!missionOffersAircraft(level,row.model)||!validTime(row.at))return null;
   const {id,revision,model,at,practice}=row;
-  const entry={id,revision,model,at,practice:!!practice};
+  const entry={id,revision,model,at,practice:!!practice,...recordedTrainingNumber(row,level)};
   if(level.origin&&AIRPORTS.some(a=>a.iata===row.actual))entry.actual=row.actual;
   return entry;
  });
@@ -86,7 +90,7 @@ export function logStart(storage,logbook,flight){
  const level=getLevel(flight.levelId);
  const session=Array.from(crypto.getRandomValues(new Uint32Array(4)),v=>v.toString(16).padStart(8,'0')).join('');
  const entries=[{id:level.id,revision:level.revision,model:flight.aircraft.model,at:Date.now(),
-  practice:!!flight.mission.practice},...logbook.entries].slice(0,20);
+  practice:!!flight.mission.practice,...(flight.trainingFlight?{number:flight.trainingFlight.number}:{})},...logbook.entries].slice(0,20);
  return save(storage,{...logbook,entries,session},recentKey,entries);
 }
 
@@ -105,7 +109,7 @@ export function logResult(storage,book,s){
  if(!Number.isFinite(r.score)||r.physicalSuccess===false)return book;
  const evidence=s.airline?.landingEvidence;
  const row={session,id:level.id,revision:level.revision,model:s.aircraft.model,at:Date.now(),
-  score:Math.round(Math.min(100,Math.max(0,r.score))),number:s.airline?.flight.number,
+  score:Math.round(Math.min(100,Math.max(0,r.score))),number:s.airline?.flight.number??s.trainingFlight?.number,
   ...location(level,s.airportId),seconds:positive(s.airborneSeconds)?s.airborneSeconds:null,
   meters:positive(s.airborneMeters)?s.airborneMeters:null,
   touchdown:level.requiresLanding&&s.landed?contact(evidence?evidence.valid&&evidence.touchdown:s.touchdown):null};
@@ -123,7 +127,8 @@ export function logResult(storage,book,s){
 export function bestFlights(progress,history){
  const rows=[];
  for(const [id,record] of Object.entries(progress.levels)){
-  rows.push({id,model:getLevel(id).aircraftModel,...record});
+  const level=getLevel(id);
+  rows.push({id,model:level.aircraftModel,...record,...(level.flight?.training?{number:level.flight.number}:{})});
  }
  for(const [key,record] of Object.entries(progress.aircraftRecords||{})){
   const [id,model]=key.split(':');

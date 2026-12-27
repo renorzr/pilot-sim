@@ -5,7 +5,7 @@ import {flightIdentity} from '../src/missions/flight-identity.js';
 import {normalizeProgress,missionRecord} from '../src/missions/progress.js';
 import {createFlight} from '../src/flight.js';
 import {holdRadioForPlayback,queueRadio,repeatRadio,updateRadio,setRadioLanguage} from '../src/comms/radio.js';
-import {wakeFor,slot,flightScripts,callsign,digitText} from '../src/comms/flight-script.js';
+import {wakeFor,slot,flightScripts,callsign,digitText,slotParts} from '../src/comms/flight-script.js';
 import {readRadio} from '../../ops/lib/radio-pronunciation.mjs';
 import {flightPlan} from '../src/comms/flight-radio.js';
 import {RADIO_PHRASES} from '../src/comms/phrases.js';
@@ -146,7 +146,7 @@ test('accident montage uses the flight number for the tower and the police confi
 });
 
 import {readFile} from 'node:fs/promises';
-import {PhraseAudioCache} from '../src/comms/phrase-audio.js';
+import {PhraseAudioCache,phrasePCM} from '../src/comms/phrase-audio.js';
 import {CommsPlayback} from '../src/comms/playback.js';
 
 test('cold bilingual flight playback assembles measured PCM, retries a failed part and keeps replay offset',async()=>{
@@ -341,4 +341,160 @@ test('an old recording cannot download or play a different recipe on the new clo
  assert.equal(errors.length,1);assert.match(errors[0],/Incompatible/);
  assert.equal(player.replayTime(),undefined);
  player.dispose();
+});
+
+import {LEVELS,OPTIONAL_CHALLENGES,HISTORICAL_MISSIONS} from '../src/missions/catalog.js';
+import {trainingIdentity} from '../src/missions/flight-identity.js';
+import {flightReport} from '../src/missions/flight-report.js';
+import {readLogbook,logStart,logResult,recentFlight} from '../src/missions/logbook.js';
+import {advanceFlight} from '../src/flight.js';
+import {trainingCall} from '../src/comms/training-call.js';
+import trainingBank from '../src/comms/training-voices.json' with {type:'json'};
+import {createHash} from 'node:crypto';
+
+const lessons=[
+ 'taxi','takeoff','handling','energy','basic-landing','goaround',
+ 'autopilot','ils-approach','circuit','night-landing','crosswind','low-visibility',
+ 'rejected-takeoff','athr-failure','flap-jam','windshear','engine-out','dual-glide'
+];
+test('training allocations survive reordering, restart, practice, replay and separate logbook sessions',()=>{
+ assert.deepEqual(LEVELS.map(l=>l.id),lessons);
+ const numbers=new Set(AIRLINE_ROUTES.map(l=>l.flight.number));
+ const data=new Map(),storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};
+ for(const level of [...LEVELS].reverse().concat(OPTIONAL_CHALLENGES)){
+  const {id,optionalFor,flight}=level;
+  const i=lessons.indexOf(optionalFor??id);
+  const number='YJ9'+(1+Math.floor(i/6))+'0'+(1+i%6);
+  assert.equal(flight,trainingIdentity(optionalFor??id));
+  assert.equal(flight.number,number,id);
+  assert.equal(numbers.has(number),!!optionalFor);
+  numbers.add(number);
+  for(const language of ['zh','en']){
+   const s=createFlight(null,{levelId:id});
+   assert(!s.airline);
+   assert.equal(s.trainingFlight.number,number);
+   setRadioLanguage(s,language);advanceFlight(s,{},.02);
+   const line=s.radio.active;
+   assert.equal(line.flight.number,number);
+   assert(!line.initialContact&&!line.suffix&&!line.unit);
+   assert(radioLineText(line,language).includes(callsign(number.slice(2),language)),id);
+   const recording=new FlightRecording();
+   recording.observe(s);s.time+=.1;recording.observe(s);
+   const frame=recording.sample(0,.08);
+   assert.equal(frame.trainingFlight.number,number);
+   assert.equal(frame.radio.active.text,line.text);
+   assert.equal(frame.radio.active.audioSource.version,flightPlan(line,language).key);
+   assert.equal(frame.radio.active.flight.number,number);
+   saveCheckpoint(s,'radio');
+   const retry=restoreCheckpoint(s);
+   assert(retry.mission.practice);
+   assert.equal(retry.trainingFlight.number,number);
+   assert.equal(retry.radio.active.flight.number,number);
+   const attempt=language==='zh'?s:retry;
+   const book=logStart(storage,readLogbook(storage),attempt);
+   attempt.result={success:true,levelCleared:true,score:92};
+   assert.equal(flightReport(attempt).number,number);
+   logResult(storage,book,attempt);
+   const saved=readLogbook(storage);
+   assert.equal(saved.entries[0].number,number);
+   assert.equal(recentFlight(saved).number,number);
+   assert.equal(saved.completed.filter(r=>r.id===id&&r.number===number).length,1);
+  }
+ }
+ assert.equal(readLogbook(storage).completed.length,19);
+ for(const level of HISTORICAL_MISSIONS)assert(!level.flight?.training);
+});
+
+test('training calls retain exact two-digit readings, speaker, role, sentence position and PCM timing',async()=>{
+ const verified=new Set();
+ for(const [id,p] of Object.entries(trainingBank.phrases)){
+  const b=await readFile(new URL('../../public/'+p.file,import.meta.url)).catch(()=>readFile(new URL('../../authoring/cloudline/'+p.sha256.slice(0,2)+'/'+p.sha256+'.wav',import.meta.url)));
+  assert.equal(b.length,p.bytes);
+  assert.equal(createHash('sha256').update(b).digest('hex'),p.sha256);
+  const pcm=phrasePCM(b.buffer.slice(b.byteOffset,b.byteOffset+b.length),p);
+  const wave=new Int16Array(pcm.buffer,pcm.byteOffset,p.frames);
+  assert.equal(wave[0],0);assert.equal(wave.at(-1),0);
+  assert(wave.some(v=>Math.abs(v)>2000)&&wave.every(v=>Math.abs(v)<32767),id);
+ }
+ for(const {flight} of LEVELS)for(const language of ['zh','en']){
+  const cn=language==='zh';
+  function check(clip,role,speakerVoice,template){
+   const plan=flightPlan({clip,event:clip.split('-')[0],role,speakerVoice,flight},language);
+   const tone=slotParts(template)[1]?'continue':'end';
+   const call=trainingCall(flight,speakerVoice,role,tone);
+   const pos=plan.parts.indexOf(call[0]);
+   assert(pos>=0,clip);
+   assert.deepEqual(plan.parts.slice(pos,pos+3),call);
+   assert.equal(plan.text,template.replace(slot,callsign(flight.digits,language)));
+   const [name,first,last]=call.map(k=>RADIO_PHRASES[k]);
+   assert.equal(name.text,cn?'云际，':'Cloudline,');
+   for(const [part,digits] of [[first,flight.digits.slice(0,2)],[last,flight.digits.slice(2)]]){
+    assert.equal(part.spokenText.slice(0,-1),readRadio('flight',digits,language));
+   }
+   assert.equal(first.intonation,'continue');
+   assert.equal(last.intonation,tone);
+   assert.equal(pos+3===plan.parts.length,tone==='end');
+   let frames=0;
+   for(const key of plan.parts){
+    const part=RADIO_PHRASES[key];
+    assert.equal(part.actor,speakerVoice,clip);
+    assert.equal(part.role,role,clip);
+    assert.equal(part.language,language);
+    assert(!slot.test(part.text));
+    verified.add(key);frames+=part.frames;
+   }
+   const gapFrames=plan.gapMs.reduce((n,ms)=>n+ms*24,0);
+   assert.deepEqual(plan.seams,plan.gapMs.map(ms=>ms*24));
+   assert.equal(plan.duration,(frames+gapFrames)/24000);
+   assert(plan.key.endsWith('@'+plan.gapMs.join(',')));
+  }
+  for(const [key,p] of Object.entries(base.clips)){
+   if(p.language===language&&['ground','training','daxing','changi'].includes(p.group)&&slot.test(p.text))
+    check(key.split(':').at(-1),p.role,p.actor,p.text);
+  }
+  for(const [clip,[role,text]] of Object.entries(flightScripts(language))){
+   if(/^(route-|hongkong-)/.test(clip))continue;
+   for(const actor of cn?['e','g','h','j','xiaoxiao']:[role==='pilot'?'guy':'aria'])check(clip,role,actor,text);
+  }
+  const opening=(await import('../src/comms/training-exercise.json',{with:{type:'json'}})).default[language];
+  opening.forEach(([role,text],i)=>{
+   for(const actor of cn?['e','g','h','j','xiaoxiao']:[i?'guy':'aria'])check('exercise-'+i,role,actor,text);
+  });
+  const original=assets.mixes[language]['land.generic.'+(cn?'e':'aria')+'.a.long'];
+  const mix=flightMix(original,flight,language);
+  for(const event of [mix.events[0],mix.events.at(-1)]){
+   assert(event.text.includes(callsign(flight.digits,language)));
+   assert(!event.sourcePath);
+   for(const track of event.tracks){
+    const id=Object.keys(trainingBank.phrases).find(k=>trainingBank.phrases[k].file===track.path);
+    assert(id);verified.add(id);
+   }
+  }
+ }
+ for(const id of Object.keys(trainingBank.phrases))assert(verified.has(id),id);
+});
+
+test('a training emergency can switch language without changing the recorded take or a legacy replay',()=>{
+ const s=createFlight(null,{levelId:'engine-out',pilotVoice:'j',towerVoice:'e'});
+ queueRadio(s,'engine',true);
+ s.time=s.radio.readyAt;updateRadio(s);
+ const recording=new FlightRecording();
+ recording.observe(s);
+ const first=s.radio.active.audioSource.version;
+ assert.match(s.radio.active.text,/^MAYDAY, MAYDAY, MAYDAY\. 塔台，云际九三零五/);
+ s.time+=.25;setRadioLanguage(s,'en');recording.observe(s);
+ assert.match(s.radio.active.text,/^MAYDAY, MAYDAY, MAYDAY\. Tower, CLOUDLINE nine three zero five/);
+ assert.notEqual(s.radio.active.audioSource.version,first);
+ assert.equal(s.radio.active.until,s.time+flightPlan(s.radio.active,'en').duration);
+ const earlier=recording.sample(0,s.time-.1);
+ assert.equal(earlier.radio.active.audioSource.version,first);
+ assert.equal(earlier.radio.language,'zh');
+
+ const legacy=createFlight(null,{levelId:'takeoff'});
+ delete legacy.trainingFlight;
+ queueRadio(legacy,'takeoff');updateRadio(legacy);
+ const old=new FlightRecording();old.observe(legacy);
+ const frame=old.sample(0,0);
+ assert(!frame.trainingFlight&&!frame.radio.active.flight);
+ assert.match(frame.radio.active.text,/云际三二零/);
 });

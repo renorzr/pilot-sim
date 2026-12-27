@@ -1,5 +1,10 @@
+// Convert training pauses to the signed frame units used by PCM assembly.
+export function phraseGapFrames(gaps,partCount,rate=24000){
+ if(gaps.length!==partCount-1||gaps.some(ms=>!Number.isFinite(ms)||ms<0))throw Error('Invalid phrase gaps');
+ return gaps.map(ms=>Math.round(ms/1000*rate));
+}
+
 // Signed frame counts per seam. Negative counts overlap adjacent takes.
-// Legacy recipes supply one gap in milliseconds.
 export function joinedFrames(lengths,seams){
  if(!lengths.length||seams.length!==lengths.length-1||
     lengths.some((n,i)=>!Number.isSafeInteger(n)||n<=0||
@@ -7,6 +12,7 @@ export function joinedFrames(lengths,seams){
     !seams.every(Number.isSafeInteger))throw Error('Invalid phrase recipe');
  return lengths.reduce((sum,n,i)=>sum+n+(seams[i]??0),0);
 }
+// Arrays are signed frames. Legacy recipes supply a single gap in milliseconds.
 export function pcmWave(parts,gapMs,rate=24000,channels=1){
  const stride=channels*2;
  const seams=Array.isArray(gapMs)?gapMs:Array(Math.max(0,parts.length-1)).fill(Math.round(gapMs/1000*rate));

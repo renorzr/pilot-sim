@@ -2,9 +2,12 @@ import {readFileSync,writeFileSync,mkdirSync,existsSync,statSync} from 'node:fs'
 import {createHash} from 'node:crypto';
 import {phrasePCM,joinPhrasePCM} from '../game/src/comms/phrase-audio.js';
 
-const dir='game/qa/flight',folder='assets/radio/runway-phrases/flight';
-const {labels,requests}=JSON.parse(readFileSync(dir+'/plan.json'));
-const previous=JSON.parse(readFileSync('game/src/comms/flight-voices.json')).phrases;
+const dir='game/qa/flight';
+const training=process.argv.includes('--training');
+const manifest='game/src/comms/'+(training?'training':'flight')+'-voices.json';
+const {labels,requests}=JSON.parse(readFileSync(dir+(training?'/training.json':'/plan.json')));
+const previous=JSON.parse(readFileSync(manifest)).phrases;
+const folder='assets/radio/runway-phrases/'+(training?'training':'flight');
 const phrases={},produced=[];
 const hash=data=>createHash('sha256').update(data).digest('hex');
 const seed=sha=>'authoring/cloudline/'+sha.slice(0,2)+'/'+sha+'.wav';
@@ -38,13 +41,19 @@ function slice({id,language,cut:[,source,start,end,edge]}){
 mkdirSync('public/'+folder,{recursive:true});
 for(const item of requests){
  const {id,actor,language,role,text,spokenText,intonation}=item;
- const take=previous[id]&&(!item.cut||!process.argv.includes('--verify-all'))?previous[id]:
+ const verify=process.argv.includes('--verify-all')&&(training||item.cut);
+ const take=previous[id]&&!verify?previous[id]:
   item.cut?slice(item):JSON.parse(readFileSync(dir+'/voice/'+id+'.json'));
  const {file,sha256,frames,bytes,duration}=take;
  if(!file.endsWith('.wav')||duration!==frames/24000||!item.cut&&
-   (take.actor!==actor||take.role!==role||take.spokenText!==spokenText||take.intonation!==intonation))throw Error(id);
+   (take.actor!==actor||take.role!==role||take.spokenText!==spokenText||take.intonation!==intonation||
+    take.language!==language||take.text!==text))throw Error(id);
  const path=existsSync('public/'+file)?'public/'+file:seed(sha256);
- checked(path,take);
+ const pcm=checked(path,take);
+ if(training){
+  const samples=new Int16Array(pcm.buffer,pcm.byteOffset,frames);
+  if(samples[0]||samples.at(-1)||samples.some(v=>Math.abs(v)>=32767)||!samples.some(v=>Math.abs(v)>2000))throw Error('Bad seam or level '+id);
+ }
  if(!existsSync(seed(sha256))||previous[id]?.file!==file)produced.push(file);
  phrases[id]={actor,language,role,text,spokenText,intonation,file,sha256,frames,bytes,duration};
 }
@@ -52,5 +61,5 @@ const retained=new Set(Object.values(phrases).map(p=>p.file));
 const retired=Object.values(previous).map(p=>p.file).filter(f=>!retained.has(f));
 writeFileSync(dir+'/retired.json',JSON.stringify(retired));
 writeFileSync(dir+'/produced.json',JSON.stringify(produced));
-writeFileSync('game/src/comms/flight-voices.json',JSON.stringify({labels,phrases},null,1)+'\n');
+writeFileSync(manifest,JSON.stringify({labels,phrases},null,1)+'\n');
 console.log(Object.keys(phrases).length);

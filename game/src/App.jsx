@@ -1,13 +1,13 @@
 import {skipUralRescue} from './history/ural178/rescue.js';
-import {taxiRange} from './missions/taxi-speed.js';
+import {RadioCaption} from './comms/RadioCaption.jsx';
 import {GameIcon} from './BrandMark.jsx';
 import {flightInput} from './sim/input.js';
-import {preloadTacaSpeech,tacaSpeaker} from './history/taca110/media.js';
+import {preloadTacaSpeech} from './history/taca110/media.js';
 import {TacaPanel} from './history/taca110/Panel.jsx';
 import {Cx780Panel} from './history/cx780/Panel.jsx';
 import {toggleCx780Park,toggleCx780SpeedBrake} from './history/cx780/runtime.js';
 import {selectEngineMaster} from './history/cx780/propulsion.js';
-import {createCx780StopMedia,cx780Speaker} from './history/cx780/media.js';
+import {createCx780StopMedia} from './history/cx780/media.js';
 import {Af447Panel} from './history/af447/Panel.jsx';
 import {preloadAf447Speech} from './history/af447/media.js';
 import{incapacityVisual}from'./history/sichuan/incapacitation.js';
@@ -74,7 +74,7 @@ import {trainingSelection} from './missions/menu-catalog.js';
 import {playableLevel,flightLevel,nextLevel} from './missions/catalog.js';
 import {loadProgress,saveProgress,recordResult,recommendedLevel,loadTrainingSelection,saveTrainingSelection} from './missions/progress.js';
 import {useLanguage} from './i18n/hooks.js';
-import {radioLineText,getLanguage,setLanguage,missingTranslations} from './i18n/index.js';
+import {getLanguage,setLanguage,missingTranslations} from './i18n/index.js';
 import {hasHistoricalRadio,isGatePreparation,matchesRadioPlayback,holdRadioForPlayback,setRadioLanguage} from './comms/radio.js';
 import {siteUrl} from './urls.js';
 import {runwayHeading,airportOf,airportBaseId} from './airports/registry.js';
@@ -660,7 +660,7 @@ export function App(){
       {!showLevels&&!help&&!pushing&&!intro&&<ViewSelector exteriorLocked={!exteriorAllowed(state)} mode={viewMode} onSelect={selectView} expanded={externalInstruments} onToggle={()=>setExternalInstruments(v=>!v)}/>}
       <div className="level-toolbar">
         <MenuButton data-menu-focus={!playing} className="level-menu-button" onClick={openLevels} aria-label="选择关卡" title="选择关卡"><SquaresFour weight="fill"/></MenuButton>
-        <span className="current-level-title">{level.optionalFor?'可选挑战':state.airline?.flight?.number??String(level.order).padStart(2,'0')} · {level.title}{state.mission?.practice&&<small> · 阶段练习</small>}</span>
+        <span className="current-level-title">{state.trainingFlight&&<>{state.trainingFlight.number} · </>}{level.optionalFor?'可选挑战':state.airline?.flight?.number??String(level.order).padStart(2,'0')} · {level.title}{state.mission?.practice&&<small> · 阶段练习</small>}</span>
       </div>
       <div className={`instruction ${state.warning||state.flightEnvelope?.conditions.length||state.mission?.alert||state.terrain?.level||state.routeProtection?.warning||state.atc?.deviation&&(state.atc.seconds>=6||state.atc.terrainPriority)?'caution':''}`} role="status">{state.warning||state.flightEnvelope?.conditions.length?<Warning weight="fill"/>:<span className="status-dot"/>}<span>{instruction}</span></div>
       <div className="toolbar-actions">
@@ -676,8 +676,7 @@ export function App(){
     {started&&!showLevels&&!help&&!state.result&&!intro&&!rescuing&&<AlertButton state={state} act={act}/>}
     </fieldset>
     {!state.result&&!showLevels&&started&&callout&&!state.terrain?.level&&state.time-callout.time<5&&!help&&<div className={`callout-banner ${callout.kind}`} aria-live="polite">{callout.text}</div>}
-    {!cutsceneActive&&!showLevels&&started&&displayRadio?.active&&!captionHidden&&!cx780Caption&&!help&&!rescuing&&(!state.result||!failureState?.active)&&<aside className={`radio-caption ${state.taca110?'taca110 ':''}${displayRadio.active.role} ${displayRadio.active.emergency||''}`}
- aria-label="自动无线电通话"><span>{state.taca110?tacaSpeaker(displayRadio.active.role,language):state.ural178?(displayRadio.active.role==='tower'?(language==='zh'?'茹科夫斯基 · 空管':'Zhukovsky · ATC'):(language==='zh'?'乌拉尔航空 178':'Ural Airlines 178')):state.cx780?cx780Speaker(displayRadio.active.speaker,language):state.af447?(displayRadio.active.speaker==='pilot'?'操纵副驾驶 · 法航447':'监控副驾驶 · 机内协作'):state.sichuan?(displayRadio.active.speaker==='second'?'第二机长 · 机内协作':displayRadio.active.speaker==='cabin'?'乘务长':displayRadio.active.role==='tower'?'成都空管':displayRadio.active.role==='pilot'?'机长 · 四川8633':'副驾驶 · 机内协作'):state.qf32?(displayRadio.active.speaker==='checker'?'检查机长 · 机内协作':displayRadio.active.speaker==='fire'?'机场消防':displayRadio.active.role==='tower'?'新加坡空管':displayRadio.active.role==='pilot'?'机长 · 澳航32':displayRadio.active.role==='pa'?'客舱广播':'副驾驶 · 机内协作'):displayRadio.active.role==='copilot'?'副驾驶 · 机内协作':displayRadio.active.role==='pa'?'客舱广播':state.historical?(displayRadio.active.role==='tower'?'纽约空管':'机长 · Cactus 1549'):displayRadio.active.role==='tower'?(state.airportId!=='training'?'塔台 · 场景频道':'塔台 · 118.700'):displayRadio.active.flight?(language==='en'?'Pilot · ':'飞行员 · ')+displayRadio.active.flight.number:'飞行员 · 云际320'}<small>{displayRadio.active.event==='ground-speed'?taxiRange:displayRadio.active.emergency==='distress'?'遇险通话':displayRadio.active.emergency==='urgency'?'紧迫通话':'自动通话'}</small></span><p translate="no">{radioLineText(displayRadio.active,state.taca110?displayRadio.language:language)}</p></aside>}
+    {!cutsceneActive&&!showLevels&&started&&displayRadio?.active&&!captionHidden&&!cx780Caption&&!help&&!rescuing&&(!state.result||!failureState?.active)&&<RadioCaption state={state} radio={displayRadio} language={language}/>}
     {started&&!showLevels&&!help&&!state.result&&!intro&&!rescuing&&ground&&!pushing&&!showTask&&
       <div className="atc-stack"><GroundPermission state={state}/></div>}
     {started&&!showLevels&&!help&&!state.result&&!intro&&!rescuing&&!ground&&!state.sichuan&&atc?.clearance&&(!taskVisible||deviation||offRoute||atc.terrainPriority)&&<div className="atc-stack">
@@ -709,7 +708,7 @@ export function App(){
      {replayState.flap&&<span> · SEL {replayState.flap.selected} TE {replayState.flap.actual} {replayState.flap.status}</span>}
      {replayState.engines.map((e,i)=><span key={i}> · {i+1} {e.start.toUpperCase()} N1 {Math.round(e.n1)}% {Math.round(e.thrustN/1000)} kN</span>)}
     </output>}
-    {resultActive&&<ReplayControls flight={state.airline?.flight} onSeek={state.taca110?seekReplay:null} prelude={failureState} onSkipPrelude={skipFailure} onPausePrelude={pauseFailure} status={replayState} panel={resultPanel} onPanel={toggleResult} onPause={pauseReplay} onStep={stepReplay} onMenu={openLevels} onRestart={()=>reset(state.mode,true)}/>}
+    {resultActive&&<ReplayControls flight={state.airline?.flight??state.trainingFlight} onSeek={state.taca110?seekReplay:null} prelude={failureState} onSkipPrelude={skipFailure} onPausePrelude={pauseFailure} status={replayState} panel={resultPanel} onPanel={toggleResult} onPause={pauseReplay} onStep={stepReplay} onMenu={openLevels} onRestart={()=>reset(state.mode,true)}/>}
   </div>{!state.result&&<aside className="touch-controls" aria-label="触屏操纵" inert={showLevels||portrait||cutsceneActive||paused}><span>↑ 前推压头 · ↓ 后拉抬头 · 松手回中</span><div className="touch-buttons"><button {...pointer('left')} aria-label="左转"><ArrowLeft/></button><button {...pointer('up')} aria-label="前推压机头"><ArrowUp/></button><button {...pointer('down')} aria-label="后拉抬机头"><ArrowDown/></button><button {...pointer('right')} aria-label="右转"><ArrowRight/></button><button {...pointer('brake')}>刹车</button></div></aside>}{portrait&&!showLevels&&<div className="orientation-guard"><section className="orientation-dialog" role="dialog" aria-modal="true" aria-labelledby="orientation-title" aria-describedby="orientation-description" tabIndex={-1}><div className="orientation-symbol" aria-hidden="true"><ArrowCounterClockwise size={34}/></div><h1 id="orientation-title">请横屏游玩</h1><p id="orientation-description">旋转设备或加宽窗口后继续。</p>{started&&<p className="orientation-paused">飞行已暂停，转回横屏后点击继续。</p>}<button disabled={cutsceneActive} className="orientation-language" onClick={()=>setLanguage(language==='zh'?'en':'zh')}>{language==='zh'?'English':'ZH'}</button></section></div>}
     {showLevels&&<HomeMenu {...{catalogViews,airlineDraft,firstMenu,state,started,progress,historyProgress,languageSwitch,logbook,selectionError}}
       settings={{muted,toggleSound,cloudLimit,changeClouds:cycleClouds,cabinScale,changeCabin:cycleCabin}}

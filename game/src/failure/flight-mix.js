@@ -1,7 +1,10 @@
 import sirens from './sirens.json' with {type:'json'};
 import {incidentRecipe} from '../comms/flight-recipe.js';
 import {flightDownload,PhraseAudioCache} from '../comms/phrase-audio.js';
-import {pcmWave} from '../audio/pcm-wave.js';
+import {trainingCall,trainingGaps} from '../comms/training-call.js';
+import training from '../comms/training-voices.json' with {type:'json'};
+import {callsign} from '../comms/flight-script.js';
+import {pcmWave,phraseGapFrames} from '../audio/pcm-wave.js';
 import {siteUrl} from '../urls.js';
 
 // Generic accident mixes already contain two spoken identifiers and overlapping
@@ -10,6 +13,22 @@ export function flightMix(asset,flight,language){
  if(!flight||!asset||asset.kind==='procedural')return asset;
  const events=structuredClone(asset.events),first=events[0],last=events.at(-1);
  function replace(event,actor,police=false){
+  if(flight.training){
+   const parts=trainingCall(flight,actor,police?'police':'tower');
+   const seams=phraseGapFrames(trainingGaps(parts,language),parts.length);
+   let frames=0;
+   event.tracks=parts.map((id,i)=>{
+    const take=training.phrases[id],offset=frames/24000;
+    frames+=take.frames+(seams[i]??0);
+    return {path:take.file,offset};
+   });
+   const name=callsign(flight.digits,language);
+   const [lead,tail]=[parts[0],parts.at(-1)].map(id=>training.phrases[id].text);
+   event.text=police?[lead,name,tail].join(language==='zh'?'':' '):name+'…';
+   event.duration=frames/24000;
+   delete event.sourcePath;
+   return;
+  }
   const recipe=incidentRecipe(actor,language,flight.digits,police);
   delete event.sourcePath;
   Object.assign(event,{recipe,text:recipe.text,duration:recipe.duration});
@@ -45,6 +64,7 @@ async function decodeTracks(context,events,stem,signal,onError){
  const cache=new PhraseAudioCache(),tracks=new Map(),queue=new Set([stem]);
  for(const event of events){
   if(event.recipe)for(const id of event.recipe.parts)queue.add(id);
+  else if(event.tracks)for(const track of event.tracks)queue.add(track.path);
   else queue.add(event.sourcePath);
  }
  const pending=[...queue];
@@ -79,7 +99,7 @@ async function decodeTracks(context,events,stem,signal,onError){
    const parts=recipe.parts.map(id=>tracks.get(id));
    if(parts.every(Boolean))tracks.set(recipe.key,await context.decodeAudioData(pcmWave(parts,recipe.seams)));
   }
-  event.failed=!tracks.has(recipe?.key??event.sourcePath);
+  event.failed=event.tracks?event.tracks.some(t=>!tracks.has(t.path)):!tracks.has(recipe?.key??event.sourcePath);
  }
  return tracks;
 }
@@ -94,12 +114,15 @@ export async function renderFlightMix(asset,signal,onError=console.error){
  compressor.connect(context.destination);
  for(const event of asset.events){
   if(event.failed)continue;
-  const source=context.createBufferSource(),filter=context.createBiquadFilter(),gain=context.createGain();
-  source.buffer=tracks.get(event.recipe?.key??event.sourcePath);
-  filter.type='bandpass';filter.frequency.value=1550;filter.Q.value=.65;
-  gain.gain.value=event.role==='background'?.12:.9;
-  source.connect(filter).connect(gain).connect(compressor);
-  source.start(event.at);
+  const sources=event.tracks??[{path:event.recipe?.key??event.sourcePath,offset:0}];
+  for(const {path,offset} of sources){
+   const source=context.createBufferSource(),filter=context.createBiquadFilter(),gain=context.createGain();
+   source.buffer=tracks.get(path);
+   filter.type='bandpass';filter.frequency.value=1550;filter.Q.value=.65;
+   gain.gain.value=event.role==='background'?.12:.9;
+   source.connect(filter).connect(gain).connect(compressor);
+   source.start(event.at+offset);
+  }
  }
  const speech=await context.startRendering();
  signal?.throwIfAborted();

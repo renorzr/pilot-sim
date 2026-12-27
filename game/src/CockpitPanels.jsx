@@ -20,12 +20,13 @@ import {Qf32Briefing}from'./history/qf32/Panel.jsx';
 import {flapIndication,flapsJammed,departureLimit,takeoffFlapsReady} from './aircraft/flaps.js';
 import {aircraftDefinition,flapLabels} from './aircraft/registry.js';
 import {LoadingProgress}from './LoadingProgress.jsx';
-import {groundActive,groundFrozen} from './missions/ground.js';
+import {groundActive,groundFrozen,taxiAdvice} from './missions/ground.js';
 import {cockpitLayoutFor} from './views/fcu-layout.js';
 import {flightLevel} from './missions/catalog.js';
 import {runwayOf,airportOf} from './airports/registry.js';
 import {levelChecks,levelInstruction,holdConfiguration} from './missions/runtime.js';
 import { AirplaneLanding, ArrowCounterClockwise, CheckCircle, Play, Warning } from '@phosphor-icons/react';
+import {taxiRange} from './missions/taxi-speed.js';
 import { clamp, KT, NM, PHASES, radioAltitude, thrustDetent, targetSpeed, landingChecks, flapSelectionLocked, stepFlaps, toggleGear, toggleAP, toggleApproach, approachAvailable, setDetent, setLever, cycleAutoBrake, toggleReverse, beginGoAround, confirmChecklist,toggleAutoThrust,confirmAction } from './flight.js';
 
 function FCUTarget({value,onDecrease,onIncrease,decreaseLabel,increaseLabel,disabled=false}){
@@ -233,7 +234,7 @@ export function Briefing({state:s,onEditRoute,onReset,onStart,onRunway,onHelp,lo
     {error?<p className="card-description">{error}</p>:level?<>
       {aircraftSelectionAvailable(level)&&<p className="briefing-aircraft" data-briefing-model={definition.id}>{`机型 ${definition.id.toUpperCase()} · 任务重量 ${s.weight.toFixed(1)} t`}</p>}
       <p className="card-description level-brief-description">{aircraftSelectionAvailable(level)?aircraftMissionBriefing(s,level):level.description}</p>
-      {s.levelId==='taxi'?<div className="briefing-data"><span>FOLLOW ME</span><span>GS <b>18–22 kt</b></span><span>STOP <b>0–12 m</b></span></div>
+      {s.levelId==='taxi'?<div className="briefing-data"><span>FOLLOW ME</span><span>GS <b>{taxiRange}</b></span><span>STOP <b>0–12 m</b></span></div>
        :airExercise(s)?<div className="briefing-data"><span>A320 · FD</span><span>IAS <b>200 kt</b></span><span>ALT <b>3,000 ft MSL</b></span></div>
        :s.taca110?<TacaBriefing state={s} onReset={onReset}/>:s.ural178?<UralBriefing state={s} onReset={onReset}/>:s.cx780?<Cx780Briefing/>:s.af447?<Af447Briefing state={s} onReset={onReset}/>:s.sichuan?<SichuanBriefing state={s} onReset={onReset}/>:s.qf32?<Qf32Briefing state={s} onReset={onReset}/>:level.kind==='autopilot'?<div className="briefing-data"><span>HDG <b>270°</b></span><span>ALT <b>3000 ft</b></span><span>SPD <b>200 kt</b></span></div>:s.historical?<div className="briefing-data"><span>起点 <b>{s.historical.finalPractice?'末进近练习 · 300 ft':'鸟击 · 双发失去推力'}</b></span><span>构型 <b>{s.historical.finalPractice?'收轮 / CONF 2':'收轮 / CONF 0'}</b></span><span>操纵 <b>{s.mission.practice?'你来操纵':'副驾驶 → 玩家'}</b></span></div>:<div className="briefing-data"><span>跑道 <b>{runwayOf(s).id} · {level.kind==='dual-glide'?'滑翔':s.mode==='landing'?'进近':'起飞'}</b></span><span>{s.mode==='landing'?'着陆目标速度':'抬轮参考'} <b>{s.mode==='landing'?s.vapp:definition.operations.rotationSpeedKt} kt</b></span><span>{departure?'许可海拔':level.targetAltitude?'目标高度':'复飞高度'} <b>{departure?`${Math.round(departure.altitude+departure.elevationFt)} ft MSL`:level.targetAltitude?`${level.targetAltitude} ft`:'3000 ft'}</b></span></div>}
       {s.airportId!=='training'&&!s.historical&&!s.qf32&&!s.sichuan&&!s.af447&&!s.taca110&&!s.ural178&&!s.cx780&&<p className="airport-scope-note">{airportOf(s).ident} / {airportOf(s).iata} · 真实地形与机场轮廓<br/>{departure?'按初始离场程序飞行，遵守海拔高度和转弯条件。':'本游戏采用真航向、海拔高度及简化飞行程序。'}</p>}
@@ -251,6 +252,6 @@ export function Briefing({state:s,onEditRoute,onReset,onStart,onRunway,onHelp,lo
       <p className="card-description">{s.scenario==='full'?'从机场外开始，截获 ILS、减速放襟翼、完成检查，再决定落地或复飞。':'已对准 ILS 并完成着陆构型，专注末进近、拉平和接地减速。'}</p>
     </>:<p className="card-description">{!loaded?'正在加载机场素材…':'FLX / TOGA 加速，125 节后按 ↓ 后拉至约 12° 后松键，离地后收轮。'}</p>}
     <div className="card-actions"><button data-menu-focus className="primary-button" disabled={!loaded||!!error} onClick={onStart}><Play weight="fill"/>{error?'无法启动':!loaded?'加载中':level?'开始关卡':s.mode==='landing'?'开始进近':'开始起飞'}</button>{s.ural178&&s.ground&&<button data-menu-focus className="text-button" data-ural="runway" disabled={!loaded||!!error} onClick={onRunway}>直接进入起飞准备</button>}<button data-menu-focus className="text-button" onClick={onHelp}>操作说明</button></div>
-    {!s.taca110&&!s.ural178&&!s.cx780&&<p className="assist-note">{s.levelId==='taxi'?'跟车保持 18–22 kt · 转弯前减速':s.levelId==='energy'?'手飞 + FD 指引 · 手动推力':s.levelId==='handling'?'手飞 + FD 指引 · A/THR 控速':s.af447?'全程手动操纵 · 人工推力 · 固定1×':s.sichuan?'恢复供氧、遵守地形 · 面罩 O · 人工推力':s.qf32?'按实际损伤评估与返场 · 等待段可快进':s.historical?'连续滑翔与水面物理 · 正式飞行固定 1×':level?.kind==='autopilot'?'自动驾驶入门':level?.kind==='dual-glide'?'手飞 + 滑翔 FD · 无推力 / 无自动驾驶':s.route?'F 设置起飞襟翼 · U 开启 A/THR · AP1 可选辅助':s.mode==='takeoff'?'手动推力 + FD 指引 · 方向舵辅助默认开启':'手飞 + FD 指引 + A/THR 控速 · AP1 可选辅助'} · 松键回杆</p>}
+    {!s.taca110&&!s.ural178&&!s.cx780&&<p className="assist-note">{s.levelId==='taxi'?taxiAdvice:s.levelId==='energy'?'手飞 + FD 指引 · 手动推力':s.levelId==='handling'?'手飞 + FD 指引 · A/THR 控速':s.af447?'全程手动操纵 · 人工推力 · 固定1×':s.sichuan?'恢复供氧、遵守地形 · 面罩 O · 人工推力':s.qf32?'按实际损伤评估与返场 · 等待段可快进':s.historical?'连续滑翔与水面物理 · 正式飞行固定 1×':level?.kind==='autopilot'?'自动驾驶入门':level?.kind==='dual-glide'?'手飞 + 滑翔 FD · 无推力 / 无自动驾驶':s.route?'F 设置起飞襟翼 · U 开启 A/THR · AP1 可选辅助':s.mode==='takeoff'?'手动推力 + FD 指引 · 方向舵辅助默认开启':'手飞 + FD 指引 + A/THR 控速 · AP1 可选辅助'} · 松键回杆</p>}
   </section>;
 }

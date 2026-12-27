@@ -465,10 +465,13 @@ test('swept guide contact respects bumper, side, height and both motions',()=>{
  assert(guideContact(plane,{...plane,z:-40},{x:-4,z:-42,yaw:0},{x:4,z:-42,yaw:0}));
  assert(!guideContact(plane,{...plane,z:-40},{x:0,z:-25,yaw:0},{x:0,z:-65,yaw:0}));
 });
-test('slow contact with a parked guide fails once and retry clears the failed step',()=>{
- const s=createFlight('takeoff',{airportId:'daxing',operationsSeed:12});
- runUntil(s,f=>f.ground.standReleased&&!!f.traffic.guide,()=>({}));
+for(const levelId of [undefined,'taxi'])test(`${levelId??'departure'}: slow contact with a parked guide fails once and retry clears the failed step`,()=>{
+ const s=createFlight('takeoff',{airportId:'daxing',levelId,operationsSeed:12});
+ runUntil(s,f=>f.ground.standReleased&&!!f.traffic?.guide,()=>({}));
  saveCheckpoint(s,'taxi');
+ s.traffic.parkedGuides=[{...s.traffic.guide,...offset(s,0,-21.7),state:'standby',speed:0}];
+ advanceFlight(s,{brake:true},.01);
+ assert(!s.result);
  const parked={...s.traffic.guide,...offset(s,0,-21.3),state:'standby',speed:0};
  s.traffic.parkedGuides=[parked];
  advanceFlight(s,{},.01);
@@ -482,9 +485,9 @@ test('slow contact with a parked guide fails once and retry clears the failed st
  assert(!retry.result&&!retry.traffic.parkedGuides);
 });
 
-test('catching a moving guide fails on contact, not the spacing threshold',()=>{
- const s=createFlight('takeoff',{airportId:'daxing',operationsSeed:12});
- runUntil(s,f=>f.ground.standReleased&&!!f.traffic.guide,()=>({}));
+for(const levelId of [undefined,'taxi'])test(`${levelId??'departure'}: catching a moving guide fails on contact, not the spacing threshold`,()=>{
+ const s=createFlight('takeoff',{airportId:'daxing',levelId,operationsSeed:12});
+ runUntil(s,f=>f.ground.standReleased&&!!f.traffic?.guide,()=>({}));
  const car=s.traffic.guide;
  // Start a closing run on the straight first segment of Y7.
  Object.assign(s,offset(car,0,28),{velocity:{x:23,y:0,z:0}});

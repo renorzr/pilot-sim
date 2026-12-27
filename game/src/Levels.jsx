@@ -313,6 +313,8 @@ export function LevelResult({state:s,onRetry,onRestart,onNext,onMenu,onClose,onP
   if(m.responseTime!==null)metrics.push(['响应时间',(m.responseTime-m.triggerTime).toFixed(1),'s']);
   metrics.push(['最大中线偏差',m.reject.maxOffset.toFixed(1),'m']);
   if(m.reject.stop)metrics.push(['剩余跑道',Math.round(m.reject.stop.remaining),'m']);
+ }else if(s.levelId==='taxi'){
+  metrics.push(['地速',(s.airData.groundSpeed*KT).toFixed(1),'kt'],['跟车距离',Math.round(s.mission.following),'m']);
  }else if(!hasContact){
   metrics.push(['当前高度',Math.round(radioAltitude(s)),'ft'],['空速',Math.round(s.speed*KT),'kt']);
  }

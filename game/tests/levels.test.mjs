@@ -427,7 +427,7 @@ test('10 loss of lights calls for a go-around and night persists through the ret
 import {Scene} from 'three';
 import {activeGate,gateCrossing,trainingGates} from '../src/missions/basic-air.js';
 import {createTrainingGate} from '../src/training-gates.js';
-import {afterGroundPhysics,skipTaxi,departureOf,taxiPoints} from '../src/missions/ground.js';
+import {afterGroundPhysics,skipTaxi,departureOf,taxiPoints,departureTaxiDistance} from '../src/missions/ground.js';
 
 const basicFlight=levelId=>createFlight(null,{levelId,operationsSeed:134});
 const basicIds=['taxi','takeoff','handling','energy','basic-landing','goaround'];
@@ -478,20 +478,61 @@ test('basic taxi needs the escort, position and continuous braking, never lineup
   f.ground.distance=1360;
   f.airData.groundSpeed=0;
  };
- const skipped=basicFlight('taxi');stop(skipped,-5);tick(skipped,.01);
- assert.equal(skipped.result?.success,false);
- stop(s,-6);s.mission.following=1200;
+ const skipped=basicFlight('taxi');stop(skipped,-5);tick(skipped,4);
+ assert(!skipped.result);assert.equal(skipped.mission.stableSeconds,0);
+ assert.match(getInstruction(skipped),/跟车距离不足/);
+ assert.match(t(getInstruction(skipped),'en'),/Return to the start/);
+ const lost=basicFlight('taxi');lost.x-=100;tick(lost,1.6);
+ assert(!lost.result);assert.match(getInstruction(lost),/偏离路线/);
+ s.mission.following=departureTaxiDistance(s)*.6;
+ for(const [offset,yaw] of [[30,0],[1,0],[-13,0],[-6,Math.PI]]){
+  stop(s,offset);s.yaw+=yaw;tick(s,4);
+  assert(!s.result);assert.equal(s.mission.stableSeconds,0);
+  if(offset>0)assert.match(getInstruction(s),/越过等待点/);
+  assert.doesNotMatch(t(getInstruction(s),'en'),/\p{Script=Han}/u);
+ }
+ stop(s,-6);tick(s,.01);
  assert.match(getInstruction(s),/空格/);
- tick(s,2.99);assert(!s.result);
+ tick(s,2.98);assert(!s.result);
  s.airData.groundSpeed=.6/KT;tick(s,.01);
  assert.equal(s.mission.stableSeconds,0);
- s.airData.groundSpeed=0;tick(s,3);assert(s.result?.levelCleared);
+ s.airData.groundSpeed=0;tick(s,2);s.brake=false;tick(s,.01);
+ assert.equal(s.mission.stableSeconds,0);
+ s.brake=true;tick(s,3);assert(s.result?.levelCleared);
+ assert.equal(s.result.score,100);
  assert(!s.ground.entryCleared&&!s.ground.heldShort&&!s.radio.fired.lineup);
- const past=basicFlight('taxi');stop(past,1);tick(past,.01);assert.equal(past.result.title,'越过等待点');
- const fast=basicFlight('taxi');fast.airData.groundSpeed=26/KT;tick(fast,2.9);assert(!fast.result);
- fast.airData.groundSpeed=20/KT;tick(fast,.1);assert.equal(fast.mission.fastSeconds,0);
- fast.airData.groundSpeed=26/KT;tick(fast,3);assert.equal(fast.result.title,'滑行超速');
- const lost=basicFlight('taxi');lost.x-=100;tick(lost,1.6);assert.equal(lost.result.title,'偏离滑行道');
+});
+
+test('basic taxi counts forward escort travel above 25 kt, including after returning for a missed escort',()=>{
+ const s=basicFlight('taxi'),{handoff,hold}=departureOf(s);
+ const tick=()=>afterGroundPhysics(s,{x:s.x-1,z:s.z},.05,{});
+ advance(s,.5);
+ const van=s.traffic.guide;
+ Object.assign(s,hold);s.ground.routeIndex=taxiPoints(s).length-1;
+ s.traffic.parkedGuides=[{...van,...hold,state:'standby'}];
+ s.traffic.withdrawn=van.key+'/'+van.start;
+ delete s.traffic.guide;
+ s.mission.following=42;
+ s.airData.groundSpeed=35/KT;
+ afterGroundPhysics(s,s,4,{});
+ assert(!s.result);
+ Object.assign(s,handoff);advance(s,.5,{brake:true});
+ assert.equal(s.ground.routeIndex,1);assert(!s.traffic.withdrawn);
+ assert(s.traffic.guide&&!s.traffic.parkedGuides);
+ assert.equal(s.taxiAssessment.penalty,5);assert.equal(s.mission.following,42);
+ for(const kt of [26,30,34]){
+  s.airData.groundSpeed=kt/KT;s.x++;tick();
+ }
+ assert(s.mission.following>44.99);
+ const before=s.mission.following;
+ afterGroundPhysics(s,{x:s.x+1,z:s.z},.05,{});
+ s.traffic.guide.d=15;tick();
+ s.traffic.guide.d=130;tick();
+ s.traffic.guide.d=55;s.z+=16;tick();
+ assert.equal(s.mission.following,before);assert(!s.result);
+ const text=getLevel('taxi').description;
+ assert.match(text,/25–30 kt/);assert.match(t(text,'en'),/33 kt for 4 s/);
+ assert.doesNotMatch(t(text,'en'),/\p{Script=Han}/u);
 });
 
 test('basic takeoff cues early rotation, rejects excursions and times actual gear and climb',()=>{

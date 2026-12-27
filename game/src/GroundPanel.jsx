@@ -3,9 +3,9 @@ import {guiding} from './traffic/follow-me.js';
 import {taxiRange} from './missions/taxi-speed.js';
 import {playerPush} from './traffic/service.js';
 import {ArrowCounterClockwise} from '@phosphor-icons/react';
-import {PHASES,getInstruction,skipPushback} from './flight.js';
+import {KT,PHASES,getInstruction,skipPushback} from './flight.js';
 import {runwayHeading} from './airports/registry.js';
-import {departureTaxiDistance,departureOf,taxiPoints,entryPoints,groundTarget,remainingTaxiDistance,skipTaxi} from './missions/ground.js';
+import {escortComplete,departureOf,taxiPoints,entryPoints,groundTarget,remainingTaxiDistance,skipTaxi} from './missions/ground.js';
 import {canSkipTaxiIn,skipTaxiIn,canSkipTow,skipTow} from './missions/taxi-in.js';
 
 function TaxiHint({state}){
@@ -43,9 +43,10 @@ export function GroundPanel({state:s,onAction,onRetry}){
  return <aside tabIndex={0} key={g.stage} className="procedure-panel task-panel ground-panel" aria-label="地面滑行导航">
   <div className="procedure-heading"><span>{DEPARTURE.routeReferences.join(' → ')}</span><b>{PHASES[g.stage]}</b></div>
   {s.levelId==='taxi'?<div className="ground-permission">
-   {g.distance>=5?'✓ ':''}起步 · {s.mission.following>=departureTaxiDistance(s)*.6?'✓ ':''}跟车 · {Math.floor(s.mission.stableSeconds)} / 3 s
+   {g.distance>=5?'✓ ':''}起步 · {escortComplete(s)?'✓ ':''}跟车 · {Math.floor(s.mission.stableSeconds)} / 3 s
   </div>:<GroundPermission state={s}/>}
   <div className="ground-data">
+   {s.levelId==='taxi'&&<span>GS {(s.airData.groundSpeed*KT).toFixed(1)} kt</span>}
    {target.index<points.length-1&&<span>{target.name} · {Math.round(target.distance)} m</span>}
    <span>{entry?'对正目标':'等待点'} {Math.round(distance)} m</span>
   </div>

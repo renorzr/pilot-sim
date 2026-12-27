@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import {connect} from './cdp.mjs';
 import {setLanguage,t} from '../game/src/i18n/index.js';
 import {trainingOrder,trainingStages} from '../game/src/missions/menu-catalog.js';
+import {taxiRange,TAXI_SPEED_POLICY} from '../game/src/missions/taxi-speed.js';
+import {KT} from '../game/src/sim/constants.js';
 import {LEVELS,TRAINING_MISSIONS,HISTORICAL_MISSIONS} from '../game/src/missions/catalog.js';
 import {emergencyIds,flyEmergency} from './check-emergency-training.mjs';
 const evidence = await evidenceDirectory('check-levels', 'check-levels');
@@ -25,6 +27,60 @@ async function takeoff(){
  await b.key('ArrowDown','ArrowDown');await b.waitFor('window.__flightSim.snapshot().pitch>.195',20000);
  await b.key('ArrowDown','ArrowDown','keyUp');
  await b.waitFor('window.__flightSim.snapshot().airborne && window.__flightSim.snapshot().verticalSpeed>.5',30000);await tap('KeyG','g');
+}
+async function taxiSpeed(){
+ await choose('taxi');
+ const briefing=await b.evaluate('document.querySelector(".briefing-card").innerText');
+ assert(briefing.includes(taxiRange));
+ await b.screenshot(evidence+'/taxi-briefing.png');
+ await start();
+ await b.waitFor('window.__flightSim.snapshot().playing');
+ if(process.argv.includes('--swiftshader')){
+  // Use the normal overhead view to keep the ground in frame on software GL.
+  await b.click('[data-view-mode=exterior]');
+  const p=await b.evaluate(`(()=>{
+   for(let y=90;y<innerHeight-50;y+=20)for(let x=100;x<innerWidth-30;x+=20)
+    if(document.elementFromPoint(x,y)?.classList.contains('external-camera-input'))return {x,y};
+  })()`);
+  assert(p);
+  await b.send('Input.dispatchMouseEvent',{type:'mousePressed',...p,button:'left',buttons:1,clickCount:1});
+  await b.send('Input.dispatchMouseEvent',{type:'mouseMoved',x:p.x,y:p.y+230,button:'left',buttons:1});
+  await b.send('Input.dispatchMouseEvent',{type:'mouseReleased',x:p.x,y:p.y+230,button:'left',buttons:0,clickCount:1});
+ }
+ // Continue straight through the first bend to exercise recovery off route.
+ await b.key('KeyW','w');
+ await b.waitFor('window.__flightSim.snapshot().throttle>=.17');
+ await b.key('KeyW','w','keyUp');
+ const deadline=Date.now()+180000;
+ while(Date.now()<deadline){
+  const frame=await b.evaluate(`(()=>{
+   const sim=window.__flightSim,s=sim.snapshot(),a=sim.audioStats(),line=s.radio.active;
+   if(s.result)return {failure:s.result.title};
+   if(line?.event!=='ground-speed'||line.role!=='tower'||a.radioClip!==line.clip||!a.radioEffect)return null;
+   return {time:s.time,gs:s.airData.groundSpeed*${KT},clip:a.radioClip,rms:a.radioSignalRms,
+    caption:document.querySelector('.radio-caption.tower')?.innerText};
+  })()`);
+  assert(!frame?.failure,frame?.failure);
+  if(frame?.caption&&frame.rms>0){samples.warning=frame;break;}
+  await new Promise(resolve=>setTimeout(resolve,100));
+ }
+ assert(samples.warning?.gs>TAXI_SPEED_POLICY.reminderKt,'Expected audible tower warning above the GS limit');
+ assert(samples.warning.caption.includes(taxiRange));
+ assert.match(samples.warning.caption,/减速|reduce speed/i);
+ await b.screenshot(evidence+'/taxi-warning.png');
+ await b.waitFor('window.__flightSim.snapshot().taxiAssessment?.penalty>0',60000);
+ await tap('KeyZ','z');
+ await b.key('Space',' ');
+ await b.waitFor('window.__flightSim.snapshot().airData.groundSpeed<.05',30000);
+ const stopped=await snap();
+ await b.key('Space',' ','keyUp');
+ assert(stopped.brake&&!stopped.result&&!stopped.ground.speedReminderSeconds);
+ assert.equal(stopped.taxiAssessment.penalty,TAXI_SPEED_POLICY.points);
+ assert.equal(stopped.taxiAssessment.events.length,1);
+ assert(!stopped.radio.pending.some(line=>line.event==='ground-speed'));
+ samples.stopped={time:stopped.time,gs:stopped.airData.groundSpeed*KT,assessment:stopped.taxiAssessment};
+ await b.screenshot(evidence+'/taxi-stopped.png');
+ console.log('Taxi warning and braking',samples,(Date.now()-started)/1000,'s');
 }
 async function flightReturn(){
  await b.send('Emulation.setDeviceMetricsOverride',{width:740,height:370,deviceScaleFactor:1,mobile:false});
@@ -195,6 +251,7 @@ try{
  console.log('Curriculum loaded:',mode,(Date.now()-started)/1000,'s');
  assert.equal(await b.evaluate('document.querySelectorAll(".level-tile").length'),TRAINING_MISSIONS.length);
  if(emergencyIds.includes(mode))await flyEmergency(b,mode,evidence);
+ else if(mode==='taxi-speed')await taxiSpeed();
  else if(mode==='return')await flightReturn();
  else if(['training-catalog','training-starts','history-catalog'].includes(mode)){
   setLanguage(await b.evaluate('document.documentElement.lang==="en"?"en":"zh"'));

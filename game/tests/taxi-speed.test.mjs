@@ -71,3 +71,48 @@ test('strict taxi boundaries, continuous duration and bilingual calls at every a
   assert.equal(s.taxiAssessment.penalty,10);
  }
 });
+
+import {createFlight,advanceFlight,restoreCheckpoint} from '../src/flight.js';
+import {taxiPoints} from '../src/missions/ground.js';
+import {updateRadio} from '../src/comms/radio.js';
+
+test('lesson 01 uses GS, cancels unsent ATC and applies only the shared deduction on completion',()=>{
+ const s=createFlight(null,{levelId:'taxi',operationsSeed:134});
+ const sample=(kt,dt)=>{
+  s.time+=dt;s.airData.groundSpeed=kt/KT;
+  afterGroundPhysics(s,s,dt,{});
+  updateRadio(s);
+  assert(!s.result);
+ };
+ s.speed=50/KT;sample(30,5);assert(!s.radio.pending.length);
+ s.speed=0;sample(30.001,.01);
+ assert.equal(s.radio.pending[0].event,'ground-speed');
+ assert.match(groundInstruction(s),/速度偏高/);
+ sample(30,.01);sample(30,21);
+ assert(!s.radio.pending.length&&!s.radio.active&&!s.radio.history.length);
+ sample(33,1);sample(33,4);
+ assert.equal(s.radio.active.event,'ground-speed');
+ assert.match(radioLineText(s.radio.active,'zh'),/减速/);
+ assert.match(radioLineText(s.radio.active,'en'),/Reduce speed/);
+ sample(33.001,3.99);sample(33,.01);
+ sample(33.001,3.99);assert(!s.taxiAssessment);
+ sample(33.001,.01);assert.equal(s.taxiAssessment.penalty,5);
+ sample(35,19.99);assert.equal(s.taxiAssessment.penalty,5);
+ sample(35,.01);assert.equal(s.taxiAssessment.penalty,10);
+ for(let i=0;i<5;i++)sample(35,20);
+ assert.equal(s.taxiAssessment.penalty,25);assert.equal(s.taxiAssessment.events.length,5);
+ assert(s.radio.pending.length);
+ for(const fresh of [restoreCheckpoint(s),createFlight(null,{levelId:s.levelId,operationsSeed:s.operationsSeed})]){
+  assert(!fresh.taxiAssessment&&!fresh.radio.pending.length&&!fresh.radio.active);
+  assert(!fresh.ground.overspeedSeconds&&!fresh.ground.speedReminderSeconds);
+  assert.equal(fresh.ground.lastSpeedPenalty,undefined);assert.equal(fresh.ground.lastReminder,-100);
+  assert.equal(fresh.mission.following,0);assert.equal(fresh.mission.stableSeconds,0);
+ }
+ Object.assign(s,departureOf(s).hold);s.x-=5;
+ s.ground.routeIndex=taxiPoints(s).length-1;s.mission.following=1200;
+ for(let i=0;i<301;i++)advanceFlight(s,{brake:true},.01);
+ assert(s.result?.levelCleared);
+ assert.equal(s.result.score,75);assert.equal(s.result.scoreBeforePenalties,100);
+ applyTaxiScore(s);assert.equal(s.result.score,75);
+ assert.equal(s.result.penalties.taxiSpeed,25);
+});

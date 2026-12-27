@@ -1,3 +1,4 @@
+import {taxiRange,TAXI_SPEED_POLICY as taxi} from './taxi-speed.js';
 import {trainingOrder,trainingStages} from './menu-catalog.js';
 import {flightIdentity,trainingIdentity} from './flight-identity.js';
 import {geoDistance} from './route-geography.js';
@@ -9,7 +10,7 @@ const basic={category:'基础操纵',difficulty:1};
 const entries=[
  {...basic,id:'taxi',title:'地面滑行',airportId:'daxing',mode:'takeoff',kind:'taxi',duration:'约 2–3 分钟',
   goal:'跟随引导车，在跑道外等待点停稳。',focus:'跟车、转向与制动',
-  description:'从大兴机坪起步，跟随 FOLLOW ME。直线保持 18–22 kt，转弯减速。引导车驶离后沿标线滑行，距等待点 12 m 内刹停。持续超过 25 kt、偏离路线或越线会失败。',
+  description:`在大兴跟随 FOLLOW ME，直线建议地速 ${taxiRange}，转弯前减速。超过 ${taxi.reminderKt} kt 空管提醒，连续超过 ${taxi.penaltyKt} kt 满 ${taxi.duration} 秒扣 ${taxi.points} 分，冷却 ${taxi.cooldown} 秒，最多扣 ${taxi.maximum} 分。仅撞上引导车会失败。在等待点前 12 m 内按住空格停稳 3 秒。`,
   objectives:['平稳起步','跟车控速，沿标线转弯','等待点前制动停稳 3 秒'],keys:'W / S 推力 · ← / → 转向 · 空格刹车'},
  {id:'takeoff',title:'正常起飞',...basic,mode:'takeoff',kind:'takeoff',duration:'约 1–2 分钟',goal:'建立第一次稳定爬升。',focus:'推力、后拉、收轮',description:'按 F 设置起飞襟翼，按住 W 或用推力杆推至 TOGA。125 kt 后拉至约 12° 并松键，正爬升后收轮，在 500 ft 以上保持稳定。',objectives:['沿跑道加速并抬轮','正爬升后收起落架','500 ft 以上稳定 3 秒'],keys:'按住 W 至 TOGA · ↓ 后拉 · G 收轮',targetAltitude:500},
  {...basic,id:'handling',title:'空中操纵',kind:'handling',mode:'enroute',duration:'约 3–4 分钟',

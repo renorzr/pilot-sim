@@ -23,7 +23,7 @@ import {airportOf,runwayOf} from '../airports/registry.js';
 import {clamp,KT,RAD,wrap} from '../sim/constants.js';
 import {centerControls} from '../sim/controls.js';
 import {queueRadio,repeatRadio,clearRadioEvents} from '../comms/radio.js';
-import {taxiSpeedHigh,updateTaxiSpeed} from './taxi-speed.js';
+import {taxiRange,taxiSpeedHigh,updateTaxiSpeed} from './taxi-speed.js';
 
 export const DEPARTURE=departure;
 const departures={pudong,hongqiao,shuangliu:shuangliuDeparture,lga:lgaDeparture,daxing:departure,xiaoshan:xiaoshanDeparture,changi:changiDeparture,kansai:kansaiDeparture,jfk:jfkDeparture,lax:laxDeparture};
@@ -79,7 +79,7 @@ export function initializeDeparture(s){
   transition(s,'taxi');
   queueRadio(s,'taxi');
   s.checkpointLabel='离位完成 · 手动滑行';
-  Object.assign(s.mission,{following:0,fastSeconds:0,penalty:0});
+  s.mission.following=0;
   return;
  }
  s.phase='gate';s.checkpointLabel=`${departure.stand.ref} 机位 · 自动离位准备`;queueRadio(s,'preparation');
@@ -307,15 +307,18 @@ export function afterGroundPhysics(s,previous,dt,{checkpoint}){
  // Protect the finite runway strip, rather than the entire holding-point side.
  const noseZ=s.z-Math.cos(s.yaw)*nose,insideStrip=Math.abs(noseX)<protectedX&&noseZ<50&&noseZ>-runwayOf(s).length-50;
  g.incursionSeconds=!g.entryCleared&&insideStrip&&nearEntry?g.incursionSeconds+dt:0;
+ if(s.levelId==='taxi'){
+  advanceRoute(s,previous,moved,TAXI_POINTS,'routeIndex');
+  return assessTaxi(s,previous,dt,moved,speed,departure);
+ }
  if(g.incursionSeconds>.1){repeatRadio(s,'ground-stop',{priority:2});groundFail(s,'未经许可进入跑道',`在 ${rw} 外等待点停稳，听到进入跑道许可后再继续。`);return;}
  const points=groundRoute(s),entry=points===ENTRY_POINTS,indexKey=entry?'entryIndex':'routeIndex';
  if(['taxi','lineup'].includes(g.stage)){
   advanceRoute(s,previous,moved,points,indexKey);
   const nearest=Math.min(...points.slice(1).map((b,j)=>projectToSegment(s,points[j],b).distance));
   g.offRouteSeconds=!pastLineup(s)&&nearest>routeTolerance?g.offRouteSeconds+dt:0;
-  if(g.offRouteSeconds>1.5){groundFail(s,'偏离滑行道',s.levelId==='taxi'?'请手动跟随引导车。':'根据地面导航沿标示路线行驶；可重试本阶段，或跳至跑道外等待点。');return;}
+  if(g.offRouteSeconds>1.5){groundFail(s,'偏离滑行道','根据地面导航沿标示路线行驶；可重试本阶段，或跳至跑道外等待点。');return;}
  }
- if(s.levelId==='taxi')return assessTaxi(s,dt,moved,speed,departure.hold);
  if(g.stage==='taxi'&&g.routeIndex>=TAXI_POINTS.length-2&&distance(s,departure.hold)<17&&Math.abs(wrap(s.yaw-departure.hold.yaw))<25*RAD&&speed<1){
   g.heldShort=true;transition(s,'holding');queueRadio(s,'lineup');checkpoint(s,`${rw} 外等待点 · 等待进入许可`);
  }
@@ -325,34 +328,54 @@ export function afterGroundPhysics(s,previous,dt,{checkpoint}){
   if(g.alignedSeconds>=.7){g.lineupComplete=true;transition(s,'takeoff-clearance');queueRadio(s,'takeoff');checkpoint(s,`${rw} 已对正 · 等待起飞许可`);}
  }
 }
-function assessTaxi(s,dt,moved,speed,hold){
- const g=s.ground,m=s.mission,p=departureProgress(s);
- const gap=s.traffic?.guide?.d-p.d;
- m.fastSeconds=speed>25?m.fastSeconds+dt:0;
- if(speed>22)m.penalty+=dt;
- if(p.error>7)m.penalty+=dt;
- if(gap>20&&gap<95&&p.error<15&&speed<=25)m.following+=moved;
- const past=(s.x-hold.x)*Math.sin(hold.yaw)-(s.z-hold.z)*Math.cos(hold.yaw);
- if(g.skipped||g.stage!=='taxi')return groundFail(s,'滑行训练中断','请手动跟随引导车。');
- if(m.fastSeconds>=3)return groundFail(s,'滑行超速','直线保持 18–22 kt，转弯前减速。');
- if(p.remaining<30&&past>0)return groundFail(s,'越过等待点','提前减速，在等待点前 12 m 内停稳。');
- const atStop=p.remaining<=12&&distance(s,hold)<=12&&Math.abs(wrap(s.yaw-hold.yaw))<25*RAD;
- const followed=m.following>=departureTaxiDistance(s)*.6;
- if(atStop&&!followed)return groundFail(s,'跟车距离不足','请手动跟随引导车。');
+export const escortComplete=s=>s.mission.following>=departureTaxiDistance(s)*.6;
+function taxiPosition(s,hold){
+ const p=departureProgress(s),gap=s.traffic?.guide?.d-p.d;
+ const past=(s.x-hold.x)*Math.sin(hold.yaw)-(s.z-hold.z)*Math.cos(hold.yaw)>0;
+ const near=p.remaining<=12&&distance(s,hold)<=12;
+ const aligned=Math.abs(wrap(s.yaw-hold.yaw))<25*RAD;
+ return {p,gap,past,near,aligned};
+}
+function assessTaxi(s,previous,dt,moved,speed,departure){
+ const g=s.ground,m=s.mission;
+ // A missed escort can be picked up again by taxiing back to the start.
+ // Keep the aircraft, elapsed time, earned distance and speed assessment.
+ if(g.routeIndex>1&&!escortComplete(s)&&distance(s,departure.handoff)<12){
+  g.routeIndex=1;
+  delete g.rejoin;
+  if(s.traffic){
+   if(s.traffic.guide&&distance(s,s.traffic.guide)>95)delete s.traffic.guide;
+   delete s.traffic.withdrawn;
+   if(s.traffic.parkedGuides?.every(car=>distance(s,car)>95))delete s.traffic.parkedGuides;
+  }
+ }
+ const {p,gap,past,near,aligned}=taxiPosition(s,departure.hold);
+ if(gap>20&&gap<95&&p.error<15&&moved>0){
+  const a=taxiPoints(s)[p.index-1],b=taxiPoints(s)[p.index];
+  const forward=(s.x-previous.x)*(b.x-a.x)+(s.z-previous.z)*(b.z-a.z);
+  if(forward>0)m.following+=forward/p.length;
+ }
+ const atStop=!g.skipped&&g.stage==='taxi'&&!g.incursionSeconds&&!past&&near&&aligned&&escortComplete(s);
  m.stableSeconds=atStop&&speed<.5&&s.brake?m.stableSeconds+dt:0;
  if(m.stableSeconds+1e-6>=3)s.result={success:true,levelCleared:!m.practice,title:'滑行训练完成',
-  detail:'已在等待点前停稳。偏离标线和超速时间越短，得分越高。',score:Math.max(25,Math.round(100-m.penalty))};
+  detail:'已完成跟车，在等待点前停稳 3 秒。',score:100};
 }
+export const taxiAdvice=`直线建议地速 ${taxiRange} · 转弯前减速`;
 export function groundInstruction(s,taskVisible=false){
  const g=s.ground;if(!g||s.airborne||g.takeoffCleared)return null;const departure=departureOf(s),rw=runwayOf(s).id;
- if(s.levelId==='taxi'){
-  if(s.airData.groundSpeed*KT>22)return '滑行速度偏高 · S 收小推力，空格刹车';
-  if(g.distance<5)return 'W 小幅加推力 · 跟随 FOLLOW ME 起步';
-  if(remainingTaxiDistance(s)<12)return '按住空格 · 停稳 3 秒';
-  if(remainingTaxiDistance(s)<65)return s.airData.groundSpeed<1?'W 小幅加推力 · 沿标线接近等待点':'Z 收至慢车 · 等待点前 12 m 内刹停';
-  return s.traffic?.guide?'跟车保持 18–22 kt · 转弯前减速':'沿标线滑行，转弯减速';
- }
  if(taxiSpeedHigh(s)&&(!g.arrival||g.speedReminderSeconds>0))return '滑行速度偏高 · S 收小推力，空格刹车';
+ if(s.levelId==='taxi'){
+  const {p,gap,past,near,aligned}=taxiPosition(s,departure.hold);
+  if(g.incursionSeconds>0||past&&p.remaining<30)return '越过等待点 · 减速返回等待点前';
+  if(!escortComplete(s)&&p.remaining<65)return '跟车距离不足 · 返回起点继续跟车';
+  if(p.error>=15)return '偏离路线 · 减速回到滑行标线';
+  if(near)return aligned?'按住空格 · 停稳 3 秒':'沿标线对正机头 · 在等待点前刹停';
+  if(p.remaining<65)return s.airData.groundSpeed<1?'W 小幅加推力 · 沿标线接近等待点':'Z 收至慢车 · 等待点前 12 m 内刹停';
+  if(gap>=0&&gap<30)return '车距过近 · 空格刹车，拉开间距';
+  if(gap<0||gap>=95)return '沿标线回到引导车后方';
+  if(g.distance<5)return 'W 小幅加推力 · 跟随 FOLLOW ME 起步';
+  return s.traffic?.guide?taxiAdvice:'沿标线滑行，转弯减速';
+ }
  if(g.arrival){
   const hint=['parking','parked'].includes(g.stage)?null:standInstruction(s);
   if(hint)return hint;

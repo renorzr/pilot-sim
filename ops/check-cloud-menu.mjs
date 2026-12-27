@@ -245,7 +245,8 @@ async function interactions(){
  assert.equal(await b.evaluate('localStorage.getItem("pilot-sim.cabin-motion")'),'0.35');
  await language(false);await size(1672,941);
  await capture('home-recent');await click('.home-start');
- assert.equal(await b.evaluate('document.querySelector(".level-tile.selected").dataset.levelId'),'taxi');
+ await centered('takeoff');
+ assert.equal(await b.evaluate('document.querySelector(".tile-recommended").closest(".level-tile").dataset.levelId'),'taxi');
 }
 
 async function planner(){

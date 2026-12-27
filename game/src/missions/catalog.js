@@ -5,9 +5,30 @@ import {AIRPORTS,airportOf,airportBaseId,runwayOf} from '../airports/registry.js
 // Fictional game curriculum. Speeds, heights and minima are task presets.
 import {missionSupportsAircraft} from './aircraft-selection.js';
 const base={aircraftModel:'a320',revision:1,mode:'landing',scenario:'short',kind:'landing',difficulty:2,category:'程序进阶',keys:'I 进近预位 · A AP1 · F / G 构型 · B / M / C 检查'};
+const basic={category:'基础操纵',difficulty:1};
 const entries=[
- {id:'takeoff',title:'正常起飞',category:'操纵基础',difficulty:1,mode:'takeoff',kind:'takeoff',duration:'约 1 分钟',goal:'建立第一次稳定爬升。',focus:'推力、后拉、收轮',description:'按 F 设置起飞襟翼，按住 W 或用推力杆推至 TOGA。125 kt 后拉至约 12° 并松键，正爬升后收轮，在 500 ft 以上保持稳定。',objectives:['沿跑道加速并抬轮','正爬升后收起落架','500 ft 以上稳定 3 秒'],keys:'按住 W 至 TOGA · ↓ 后拉 · G 收轮',targetAltitude:500},
- {id:'short-landing',title:'转入五边着陆',category:'操纵基础',difficulty:1,duration:'约 2–3 分钟',goal:'从跑道侧方建立进近，自行完成着陆准备。',focus:'对正、构型、拉平与停稳',description:'从跑道侧方、1500 ft / 195 kt 开始，初始收轮、襟翼 0。I 预位后按 FD 转向截获，逐级放襟翼、放轮，B / M 预位并 C 检查。30 ft 附近拉平、Z 怠速，接地后制动。',objectives:['转向对正、减速并完成着陆构型','轻柔拉平并在跑道接地','制动至完全停稳'],keys:'I / A · F / G · B / M / C · Z / V / 空格'},
+ {...basic,id:'taxi',title:'地面滑行',airportId:'daxing',mode:'takeoff',kind:'taxi',duration:'约 2–3 分钟',
+  goal:'跟随引导车，在跑道外等待点停稳。',focus:'跟车、转向与制动',
+  description:'从大兴机坪起步，跟随 FOLLOW ME。直线保持 18–22 kt，转弯减速。引导车驶离后沿标线滑行，距等待点 12 m 内刹停。持续超过 25 kt、偏离路线或越线会失败。',
+  objectives:['平稳起步','跟车控速，沿标线转弯','等待点前制动停稳 3 秒'],keys:'W / S 推力 · ← / → 转向 · 空格刹车'},
+ {id:'takeoff',title:'正常起飞',...basic,mode:'takeoff',kind:'takeoff',duration:'约 1–2 分钟',goal:'建立第一次稳定爬升。',focus:'推力、后拉、收轮',description:'按 F 设置起飞襟翼，按住 W 或用推力杆推至 TOGA。125 kt 后拉至约 12° 并松键，正爬升后收轮，在 500 ft 以上保持稳定。',objectives:['沿跑道加速并抬轮','正爬升后收起落架','500 ft 以上稳定 3 秒'],keys:'按住 W 至 TOGA · ↓ 后拉 · G 收轮',targetAltitude:500},
+ {...basic,id:'handling',title:'空中操纵',kind:'handling',mode:'enroute',duration:'约 3–4 分钟',
+  goal:'手飞穿过六道蓝色引导门。',focus:'转弯、爬升与下降',
+  description:'从海面上空平飞开始，自动推力保持 200 kt。跟随 FD 小幅侧倾，提前回平机翼。依次穿过蓝门中央，漏门或反向穿越会结束训练。',
+  objectives:['左转穿过前两道门','右转并爬升至 3,600 ft','下降穿过最后两道门'],keys:'← / → 滚转 · ↓ / ↑ 俯仰'},
+ {...basic,id:'energy',title:'速度与高度管理',kind:'energy',mode:'enroute',duration:'约 3 分钟',
+  goal:'手动协调推力与俯仰，保持速度和高度。',focus:'空速、高度与配平',
+  description:'从 180 kt、海拔 2,600 ft 开始。加推力并轻拉爬升，接近目标时收小推力、改平。两项同时达标 160 秒，出窗重新计时。严重偏差持续 15 秒会失败。',
+  objectives:['空速 200 ±10 kt','海拔 3,000 ±120 ft','同时保持 160 秒'],keys:'W / S 推力 · ↓ / ↑ 俯仰'},
+ {...basic,id:'basic-landing',title:'基础着陆',finalDistance:4100,duration:'约 1–2 分钟',
+  goal:'从稳定五边手动拉平、接地并停稳。',focus:'拉平、接地与制动',
+  description:'已对正跑道，起落架、襟翼、扰流板预位和检查单就绪。跟随下滑道，30 ft 附近轻拉，Z 收至慢车。接地后沿中线制动。复飞不会完成本关。',
+  objectives:['保持稳定下滑','拉平并在跑道内接地','沿中线制动停稳'],keys:'↓ 轻拉 · Z 慢车 · V 反推 · 空格刹车'},
+ {...basic,id:'goaround',revision:2,title:'中止着陆与复飞',kind:'goaround',finalDistance:8000,targetAltitude:3000,duration:'约 2–3 分钟',
+  goal:'听到指令后中止着陆，重新建立稳定爬升。',focus:'TOGA、正爬升与构型清理',
+  description:'从稳定进近开始。800 ft 收到指令后 10 秒内选 TOGA，跟随 FD。正爬升收轮，150 kt 后逐档收襟翼，L 选择 CL。保持爬升通过 3,000 ft。',
+  objectives:['收到指令后选择 TOGA','正爬升收轮，襟翼收至 1 或以下','150–220 kt，爬升至 3,000 ft 并稳定 3 秒'],keys:'点击复飞 · G 收轮 · Shift+F 收襟翼 · L 选择 CL'},
+ {id:'short-landing',title:'转入五边着陆',difficulty:1,duration:'约 2–3 分钟',goal:'从跑道侧方建立进近，自行完成着陆准备。',focus:'对正、构型、拉平与停稳',description:'从跑道侧方、1500 ft / 195 kt 开始，初始收轮、襟翼 0。I 预位后按 FD 转向截获，逐级放襟翼、放轮，B / M 预位并 C 检查。30 ft 附近拉平、Z 怠速，接地后制动。',objectives:['转向对正、减速并完成着陆构型','轻柔拉平并在跑道接地','制动至完全停稳'],keys:'I / A · F / G · B / M / C · Z / V / 空格'},
  {id:'autopilot',title:'自动驾驶入门',kind:'autopilot',mode:'enroute',duration:'约 3–4 分钟',
   goal:'用 FCU 控制航迹与能量，平稳接回操纵。',focus:'AP1、航向、高度、速度与垂直速度',
   description:'从 3000 ft 平飞开始。接通 AP1，用面板加减键依次选择 HDG 250°、ALT 4000 ft 和 SPD 210 kt。再选 V/S −600 ft/min、ALT 3000 ft。改平后断开 AP1，保持稳定 15 秒。',
@@ -17,7 +38,6 @@ const entries=[
   description:'在夜间进近樟宜 02L。沿进近灯列找跑道，辨认绿色入口灯和两侧边灯。200 ft 未建立目视参考就复飞，保持目视时手飞拉平、制动停稳。',
   objectives:['沿进近灯对正，完成着陆检查','辨认绿色入口和两排边灯','200 ft 判断目视条件，安全着陆停稳']},
  {id:'ils-approach',title:'完整 ILS 进近',scenario:'full',duration:'约 4–6 分钟',goal:'完成仪表引导、构型和稳定检查。',focus:'ILS、构型、检查单',description:'可选标准切入、偏高偏快或较晚切入。I 预位 APPR，保持切入航向，提前减速并从下方截获下滑道。逐级完成构型、检查单和 1000 / 500 ft 稳定检查。AP1 可辅助，200 ft 以下手动着陆。',objectives:['截获 LOC / G/S 并完成构型','通过 1000 / 500 ft 稳定检查','手动接管并落地停稳']},
- {id:'goaround',title:'复飞练习',kind:'goaround',duration:'约 3–4 分钟',goal:'建立进近后中止着陆，重新建立安全爬升。',focus:'TOGA、正爬升、清理构型',description:'从侧方、收轮和襟翼 0 开始，I 建立进近并完成构型。800 ft 附近收到复飞指令后，推至 TOGA，跟随 FD；正爬升后收轮、逐级收襟翼，L 选择 CL，爬升至 3000 ft。',objectives:['执行 TOGA 并建立正爬升','收轮、襟翼收至 1 或以下','3000 ft 附近稳定 3 秒'],keys:'I / A · F / G / B / M / C · 收到指令后点击复飞 · G / Shift+F / L',targetAltitude:3000},
  {id:'circuit',title:'完整五边飞行',kind:'circuit',mode:'takeoff',landingConfig:3,duration:'约 6–8 分钟',goal:'从起飞、绕场一直飞到着陆。',focus:'五段航线、高度、构型',description:'起飞后正爬升收轮，300 ft 后 L 选择 CL。按 ND 左转至海侧五段训练航线绕场，保持 1500 ft；不要继续向陆侧山地飞行。A 可辅助。三边放襟翼，四边放轮并完成检查，五边手动落地。',objectives:['依次飞过一至五边，不跳段','管理 1500 ft 航线高度和着陆构型','返回跑道并停稳'],keys:'按住 W 起飞 · L CL · A 航线辅助 · 三边 F · 四边 G / C'},
  {id:'crosswind',title:'侧风湿跑道',kind:'crosswind',landingConfig:3,difficulty:3,category:'天气进阶',duration:'约 3–4 分钟',goal:'建立进近后保持地面航迹，修正接地方向。',focus:'侧风修正、方向舵、制动',description:'侧风和阵风伴随湿滑跑道。进近中修正风偏，拉平时用 Q / E 小幅对正机头；接地后保持中心线、及时制动。',objectives:['保持跑道延长线和目标速度','对正接地方向，保持跑道内','湿跑道制动停稳'],keys:'I / A · F / G / B / M / C · Q / E 方向舵 · Z / V / 空格'},
  {id:'low-visibility',revision:2,title:'雨雾决断',kind:'low-visibility',landingConfig:3,difficulty:3,category:'天气进阶',duration:'约 4–6 分钟',goal:'及时复飞，等待能见度改善后返场着陆。',focus:'仪表进近、最低高度、复飞',description:'从已建立的末进近开始。200 ft 未目视时立即复飞，正爬升收轮、收襟翼至 1，选 CL 爬升至 1200 ft。沿 ND 短航线返场，重新构型、检查，恢复目视后着陆停稳。',objectives:['未目视时及时复飞至 1200 ft','天气改善后按海侧航线重新进近','完成构型、目视着陆并停稳'],keys:'I / A · F / G / B / M / C · 200 ft 未目视时点击复飞 · G / Shift+F / L',targetAltitude:1200},
@@ -28,7 +48,7 @@ const entries=[
  {id:'windshear',revision:2,title:'进近风切变',kind:'windshear',landingConfig:3,difficulty:3,category:'综合异常',duration:'约 9–12 分钟',goal:'脱离切变后返场，最终安全着陆。',focus:'能量、脱离、恢复爬升',description:'出现警告后推至 TOGA、跟随 FD。脱离前保持起落架和襟翼；脱离后再清理构型，爬升至 3000 ft。随后按 ND 海侧返场，等待切变减弱后重新着陆；提前避让同样需要落地停稳。',objectives:['识别警告并选择 TOGA','保持构型直到脱离切变','脱离后返场着陆，制动至停稳'],keys:'I / A · F / G / B / M / C · 遇切变时点击复飞 · 脱离后 G / Shift+F / L',targetAltitude:3000},
  {id:'dual-glide',title:'双发无动力着陆',kind:'dual-glide',landingConfig:1,difficulty:3,category:'应急挑战',duration:'约 3–4 分钟',goal:'管理有限的高度与速度，滑翔至跑道。',focus:'滑翔速度、可达性、构型时机',description:'从跑道侧方、收轮和襟翼 0 开始，需手动转向对正。两台发动机失效后，C 确认、Z 收杆，按滑翔 FD 保持约 185 kt。观察 ND 预计可达距离，约 3 km 放轮、2 km 放至 CONF 1 后目标 165 kt。接近 80 ft 时提前柔和拉平。没有推力、反推或复飞机会。此关简化应急电源并保留基本操纵。',objectives:['识别双发失效并保持滑翔速度','管理可达性，按时机放轮与襟翼','无动力接地，使用制动停稳'],keys:'C 确认 · Z IDLE · 手飞跟随 FD · G / F · 空格刹车'},
 ];
-const lessons=entries.map(l=>({...base,...l,requiresLanding:!['takeoff','goaround','autopilot'].includes(l.kind)}));
+const lessons=entries.map(l=>({...base,...l,requiresLanding:l.id!=='basic-landing'&&!['takeoff','goaround','taxi','handling','energy','autopilot'].includes(l.kind)}));
 export const OPTIONAL_CHALLENGES=lessons.filter(l=>l.optionalFor);
 export const AIRPORT_MISSIONS=[
  {...base,id:'daxing-takeoff',revision:2,airportId:'daxing',stage:'airline',order:1,title:'大兴 · 17L 起飞',category:'真实机场练习',mode:'takeoff',kind:'takeoff',difficulty:1,targetAltitude:500,duration:'约 3–6 分钟',goal:'从真实 107 机位出发，滑行、对正并起飞。',focus:'自动离位、手动滑行与跑道许可',description:'先展示始发机场，自动推出，按 F 设置起飞襟翼。沿 Y7 / G 低速滑行，也可跳至 17L 外等待点。听到进入许可后，手动进入并对正跑道停稳；再等起飞许可，按住 W 或用推力杆推至 TOGA，125 kt 后拉抬轮，正爬升后 G 收轮。',objectives:['在跑道外等待点停稳，取得进入许可','手动进入并对正 17L，等待起飞许可','正爬升收轮，500 ft 以上稳定 3 秒'],keys:'W / S 推力 · ← / → 转向 · 空格刹车 · 按住 W 起飞 · G 收轮',requiresLanding:false},

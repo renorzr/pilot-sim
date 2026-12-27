@@ -9,7 +9,6 @@ const profiles={
  'crosswind':{x:-900,z:13500,altitude:1700,speed:195,heading:12},
  'short-landing':{x:-650,z:10500,altitude:1500,speed:195,heading:12},
  'ils-approach':{x:-1400,z:22000,altitude:3000,speed:210,heading:12},
- 'goaround':{x:-700,z:11000,altitude:1500,speed:195,heading:12},
  'dual-glide':{x:-650,z:10500,altitude:2800,speed:185,heading:10},
 };
 export const ilsStarts={
@@ -24,6 +23,16 @@ export function initializeArrival(s,level,variant){
  if(level.kind==='low-visibility'){
   s.arrival={established:true,altitude:s.previousRA,speed:s.vapp,x:s.x,z:s.z};
   s.gates=[];s.checkpointLabel='雨雾末进近 · 准备决断';
+  return;
+ }
+ if(level.finalDistance){
+  // The short-final preset already has actual gear, high lift, MED, armed
+  // spoilers, a confirmed checklist and captured beams. Keep these together.
+  const z=level.finalDistance,gradient=Math.tan(3*RAD),height=15.24+z*gradient;
+  s.arrival={x:0,z,altitude:height*FT,speed:s.vapp,heading:0,requiresPreparation:false};
+  s.z=z;s.y=aircraftDefinition(s).airframe.referenceHeight+height;
+  s.verticalSpeed=-(s.speed-s.headwind/KT)*gradient;
+  s.previousRA=height*FT;s.gates=[];s.checkpointLabel='稳定末进近';
   return;
  }
  const start=level.id==='ils-approach'?(Object.hasOwn(ilsStarts,variant)?variant:'standard'):null;

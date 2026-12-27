@@ -1,3 +1,4 @@
+import {airExercise,aimAtGate} from './missions/basic-air.js';
 import {stepRiver,evacuation,URAL,initUral,updateUralDamage,afterUral,height,settleUral,failDeparture,checkDeparturePavement} from './history/ural178/runtime.js';
 import {tractors} from './traffic/tractors.js';
 import {guideContact,tugContact} from './traffic/guide-contact.js';
@@ -143,6 +144,7 @@ function initialFlight(mode='landing',options={}){
   s.pitch=s.airborne?aoaFor(s)+s.airData.gamma:0;
   refreshAirData(s);
   const trim=s.airborne?clamp((s.airData.drag+s.weight*1000*9.80665*Math.sin(s.airData.gamma))/(nominalThrust(s)*Math.pow(s.airData.density/1.225,definition.propulsion.densityExponent)),0,1):0;
+  if(level?.kind==='energy')s.throttle=trim;
   s.engines=createEngines(trim,s);stepEngines(s,Math.max(targetSpeed(s),minimumSelectableSpeed(s))/KT,0);
   if(level?.id===URAL)initUral(s,options.ural178);
   initializeDeparture(s);if(level)initializeAirline(s,level,options);refreshAirData(s);
@@ -155,7 +157,7 @@ function initialFlight(mode='landing',options={}){
   initializeHighLift(s);
   if(!s.airborne)initializeRunwayContact(s);
   if(s.ural178&&options.ural178?.fromStand===false)skipUralDeparture(s);
-  if(s.af447||s.taca110)s.guidance={pitch:0,roll:0,limited:false};else updateNavigation(s);s.atc.clearance=isHistorical(s)||s.af447||s.ural178||s.cx780||s.taca110?null:clearanceFor(s);s.terrain.clearanceFt=isHistorical(s)?s.y*FT:terrainRadioAltitude(s)*FT;return s;
+  if(s.af447||s.taca110)s.guidance={pitch:0,roll:0,limited:false};else updateNavigation(s);s.atc.clearance=airExercise(s)||isHistorical(s)||s.af447||s.ural178||s.cx780||s.taca110?null:clearanceFor(s);s.terrain.clearanceFt=isHistorical(s)?s.y*FT:terrainRadioAltitude(s)*FT;return s;
 }
 // The explicit cruise cut changes the local airport frame and installs the
 // destination leg's published game entry preset. It is not continuous cruise
@@ -336,7 +338,8 @@ export function beginGoAround(s,reason='主动复飞'){
   s.selectedAltitude=Math.max(s.mission?.kind==='low-visibility'?1200:3000,Math.ceil((radioAltitude(s)+600)/100)*100);s.positiveClimbCalled=false;
   levelGoAround(s);startRecovery(s);
   if(s.mission?.kind!=='low-visibility'&&!(s.mission?.kind==='windshear'&&s.mission.triggered))queueRadio(s,'goaround',!s.mission?.fault);
-  emit(s,s.landed?'TOUCH AND GO · TOGA · 松开刹车，加速后抬轮':'GO AROUND · TOGA · 跟随指引爬升','Go around','action');saveCheckpoint(s,s.landed?'触地复飞 · 加速抬轮':'复飞起点');return true;
+  emit(s,s.landed?'TOUCH AND GO · TOGA · 松开刹车，加速后抬轮':'GO AROUND · TOGA · 跟随指引爬升','Go around','action');if(s.levelId!=='goaround'||s.mission.triggered)saveCheckpoint(s,s.landed?'触地复飞 · 加速抬轮':'复飞起点');
+  return true;
 }
 export function landingChecks(s){
   const {lateral,glide,speed}=approachDeviations(s);
@@ -365,6 +368,7 @@ export function confirmChecklist(s){
   s.landingChecklistConfirmed=true;emit(s,'着陆检查完成','Landing checklist complete');return true;
 }
 function updateNavigation(s){
+  if(s.mission?.kind==='handling')aimAtGate(s);
   s.locDeviation=Math.atan2(s.x,Math.max(s.z+runwayOf(s).length,200))/(2.5*RAD);
   s.glideDeviation=Math.atan2(s.y-approachAltitude(s.z,aircraftDefinition(s).airframe.referenceHeight,s),Math.max(s.z+350,350))/(.7*RAD);
   computeGuidance(s,z=>approachAltitude(z,aircraftDefinition(s).airframe.referenceHeight,s));
@@ -461,7 +465,7 @@ function advanceFlightStep(s,input,dt,options,dispatch){
    input={brake:true,stick:{pitch:0,roll:clamp(error*1.9-s.yawRate*1.2,-.85,.85)}};
   }
   if(beforeGroundPhysics(s,dt,{checkpoint:groundCheckpoint})){stepEngines(s,0,dt);refreshAirData(s);updateNavigation(s);updateRadio(s);return;}
-  if(s.mission?.kind!=='autopilot'&&!s.ural178&&!s.cx780&&!groundActive(s)&&!s.airline?.arrivalReached&&!s.airline?.cruiseSkipped&&!s.radio.fired.takeoff&&!s.radio.fired.approach&&!s.radio.fired['circuit-takeoff'])queueRadio(s,s.airborne?'approach':s.route?'circuit-takeoff':'takeoff');
+  if(s.mission?.kind!=='autopilot'&&!airExercise(s)&&!s.ural178&&!s.cx780&&!groundActive(s)&&!s.airline?.arrivalReached&&!s.airline?.cruiseSkipped&&!s.radio.fired.takeoff&&!s.radio.fired.approach&&!s.radio.fired['circuit-takeoff'])queueRadio(s,s.airborne?'approach':s.route?'circuit-takeoff':'takeoff');
   if(s.airline)advanceAirlineEvents(s,radioAltitude(s));
   if(s.ural178)updateUralDamage(s);
   else beforeLevelPhysics(s,{emit,checkpoint:saveCheckpoint,dt});
@@ -585,8 +589,8 @@ function advanceFlightStep(s,input,dt,options,dispatch){
   }
   if(s.landed&&s.noseWheelDown&&s.cabin.noseAt===null)s.cabin.noseAt=s.time;
   updateRecovery(s,dt,{emit,checkpoint:saveCheckpoint});
-  afterLevelPhysics(s,dt,saveCheckpoint);updateAirline(s,dt,{checkpoint:saveCheckpoint});
-  updateTerrainAwareness(s,dt,emit);updateATC(s,dt);updateRouteProtection(s,dt);
+  afterLevelPhysics(s,dt,previous,saveCheckpoint);updateAirline(s,dt,{checkpoint:saveCheckpoint});
+  updateTerrainAwareness(s,dt,emit);if(!airExercise(s))updateATC(s,dt);updateRouteProtection(s,dt);
   updateRadio(s);
   observeEmergency(s,dt,queueRadio);
   if(s.stallWarning.active)s.warning='STALL · 失速警告 · 前推侧杆降低迎角';else if(s.warning.startsWith('STALL'))s.warning='';

@@ -668,8 +668,11 @@
   ],
   "missions": {
     "training": [
+      "taxi",
       "takeoff",
-      "short-landing",
+      "handling",
+      "energy",
+      "basic-landing",
       "goaround",
       "autopilot",
       "ils-approach",
@@ -684,7 +687,8 @@
       "dual-glide",
       "a380-takeoff",
       "a380-landing",
-      "a380-engine-out"
+      "a380-engine-out",
+      "short-landing"
     ],
     "practice": [
       "daxing-takeoff",

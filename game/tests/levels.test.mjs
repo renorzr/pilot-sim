@@ -1,3 +1,4 @@
+import {trainingOrder} from '../src/missions/menu-catalog.js';
 import {flightReport} from '../src/missions/flight-report.js';
 import {join} from 'node:path';
 import test from 'node:test';
@@ -5,11 +6,10 @@ import assert from 'node:assert/strict';
 import {readFile,stat} from 'node:fs/promises';
 import {t} from '../src/i18n/index.js';
 import {stepVerticalSpeed} from '../src/aircraft/airbus-fcu.js';
-import {getInstruction} from '../src/flight.js';
 import {OPTIONAL_CHALLENGES,LEVELS,getLevel,nextLevel} from '../src/missions/catalog.js';
 import {trimAlpha} from '../src/sim/aerodynamics.js';
-import {holdConfiguration,afterLevelPhysics} from '../src/missions/runtime.js';
-import {createFlight,advanceFlight,advanceSimulation,centerStick,radioAltitude,setMotion,setDetent,setLever,stepFlaps,toggleGear,toggleAP,toggleApproach,toggleAutoThrust,toggleReverse,beginGoAround,confirmAction,restoreCheckpoint,KT} from '../src/flight.js';
+import {holdConfiguration,afterLevelPhysics,levelChecks,beforeLevelPhysics} from '../src/missions/runtime.js';
+import {createFlight,advanceFlight,advanceSimulation,centerStick,radioAltitude,setMotion,setDetent,setLever,stepFlaps,toggleGear,toggleAP,toggleApproach,toggleAutoThrust,toggleReverse,beginGoAround,confirmAction,restoreCheckpoint,KT,getInstruction,saveCheckpoint,FT} from '../src/flight.js';
 import {queueRadio,updateRadio,calloutClip} from '../src/comms/radio.js';
 import script from '../src/comms/script.json' with {type:'json'};
 import durations from '../src/comms/durations.json' with {type:'json'};
@@ -27,9 +27,10 @@ function trigger(id){
  if(id==='flap-jam')stepFlaps(s,1);advance(s,.02);return s;
 }
 
-test('14 ordered A320 missions include a continuous single-engine return, weather and selected failures',()=>{
- assert.equal(LEVELS.length,14);assert.equal(new Set(LEVELS.map(l=>l.id)).size,14);
- LEVELS.forEach((l,i)=>{assert.equal(l.order,i<2?i+1:i+4);if(i)assert(l.difficulty>=LEVELS[i-1].difficulty);const s=createFlight(null,{levelId:l.id});assert.equal(s.levelId,l.id);assert.equal(s.mission.kind,l.kind);assert(!s.result);});
+test('18 ordered A320 missions include a continuous single-engine return, weather and selected failures',()=>{
+ assert.equal(LEVELS.length,18);assert.equal(new Set(LEVELS.map(l=>l.id)).size,18);
+ assert.deepEqual(LEVELS.map(l=>l.difficulty),[1,1,1,1,1,1, 2,2,2,2,3,3, 3,3,3,3,3, 1]);
+ LEVELS.forEach(l=>{assert.equal(l.order,trainingOrder.indexOf(l.id)+1);const s=createFlight(null,{levelId:l.id});assert.equal(s.levelId,l.id);assert.equal(s.mission.kind,l.kind);assert(!s.result);});
  assert.equal(getLevel('engine-out').kind,'engine-return');assert.equal(nextLevel('dual-glide').id,'a380-takeoff');assert.equal(nextLevel('missing'),null);
 });
 for(const l of [...LEVELS,...OPTIONAL_CHALLENGES].filter(l=>l.kind!=='autopilot'))test(`whole-level flight: ${l.id}`,()=>{
@@ -145,7 +146,7 @@ test('progress retains unchanged lessons but invalidates old climb-only engine s
  const s=createFlight(null,{levelId:'engine-out'});s.result={success:true,levelCleared:true,score:95};const next=recordResult(p,s);assert.equal(next.levels['engine-out'].revision,2);assert.equal(next.levels['engine-out'].bestScore,95);
 });
 test('best records persist without decreasing and phase practice cannot overwrite them',()=>{
- const values=new Map(),store={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};let p=loadProgress(store);const s=createFlight(null,{levelId:'takeoff'});s.result={success:true,levelCleared:true,score:94};p=recordResult(p,s);assert(saveProgress(store,p));assert.deepEqual(loadProgress(store),p);assert.equal(p.levels.takeoff.stars,3);assert.equal(recommendedLevel(p).id,'short-landing');s.result.score=70;assert.equal(recordResult(p,s),p);s.mission.practice=true;s.result.score=100;assert.equal(recordResult(p,s),p);
+ const values=new Map(),store={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};let p=loadProgress(store);const s=createFlight(null,{levelId:'takeoff'});s.result={success:true,levelCleared:true,score:94};p=recordResult(p,s);assert(saveProgress(store,p));assert.deepEqual(loadProgress(store),p);assert.equal(p.levels.takeoff.stars,3);assert.equal(recommendedLevel(p).id,'taxi');s.result.score=70;assert.equal(recordResult(p,s),p);s.mission.practice=true;s.result.score=100;assert.equal(recordResult(p,s),p);
 });
 test('corrupt or denied local storage never blocks flight or creates achievements',()=>{
  const bad={getItem:()=>{throw Error();},setItem:()=>{throw Error();}};assert.deepEqual(loadProgress(bad),normalizeProgress(null));assert(!saveProgress(bad,normalizeProgress(null)));assert.deepEqual(normalizeProgress({levels:{unknown:{bestScore:100},takeoff:{bestScore:NaN}}}),normalizeProgress(null));
@@ -175,9 +176,9 @@ test('training stages are continuous, unique and keep the mission order within e
  const {TRAINING_MISSIONS}=await import('../src/missions/catalog.js');
  const {trainingStages,trainingOrder,trainingSelection}=await import('../src/missions/menu-catalog.js');
  assert.deepEqual(trainingStages.map(([name,ids])=>[name,ids[0]]),[
-  ['基础操纵','takeoff'],['进阶操作','autopilot'],['应急处置','athr-failure'],['A380 机型体验','a380-takeoff']
+  ['基础操纵','taxi'],['进阶操作','autopilot'],['应急处置','athr-failure'],['A380 机型体验','a380-takeoff'],['进近着陆练习','short-landing']
  ]);
- assert.deepEqual(trainingStages.map(([,ids])=>ids.length),[3,6,5,3]);
+ assert.deepEqual(trainingStages.map(([,ids])=>ids.length),[6,6,5,3,1]);
  const ids=TRAINING_MISSIONS.map(l=>l.id);
  assert.deepEqual(trainingOrder,ids);
  for(const [,group] of trainingStages)assert.deepEqual(group,ids.filter(id=>group.includes(id)));
@@ -376,4 +377,193 @@ test('10 loss of lights calls for a go-around and night persists through the ret
  assert(beginGoAround(s));assert.equal(restoreCheckpoint(s).timeOfDay,'night');
  s.weather.visibility=18000;flyLevel(s);
  assert.equal(s.timeOfDay,'night');assert(s.result?.levelCleared&&s.touchdown.visualReferences);
+});
+
+// Isolated assessment fixtures exercise exact boundaries that a flight
+// cannot reliably hit. The whole-level flights above only use pilot inputs.
+import {Scene} from 'three';
+import {activeGate,gateCrossing,trainingGates} from '../src/missions/basic-air.js';
+import {createTrainingGate} from '../src/training-gates.js';
+import {afterGroundPhysics,skipTaxi,departureOf,taxiPoints} from '../src/missions/ground.js';
+
+const basicFlight=levelId=>createFlight(null,{levelId,operationsSeed:134});
+const basicIds=['taxi','takeoff','handling','energy','basic-landing','goaround'];
+test('basic curriculum follows menu, recommendation, revision and next actions',()=>{
+ assert.deepEqual(trainingOrder.slice(0,6),basicIds);
+ const old=normalizeProgress({levels:{goaround:{bestScore:100},'short-landing':{bestScore:92},circuit:{bestScore:81}}});
+ assert(!old.levels.goaround);
+ assert.equal(old.levels['short-landing'].bestScore,92);
+ assert.equal(old.levels.circuit.bestScore,81);
+ let progress=normalizeProgress(null);
+ for(const [i,id] of basicIds.entries()){
+  assert.equal(nextLevel(id).id,trainingOrder[i+1]);
+  assert.equal(recommendedLevel(progress).id,id);
+  const s=basicFlight(id);
+  assert.equal(s.aircraft.model,'a320');
+  assert.equal(getLevel(id).order,i+1);
+  assert.equal(s.mission.stableSeconds,0);
+  const hint=getInstruction(s,true);
+  assert(hint);assert.doesNotMatch(t(hint,'en'),/\p{Script=Han}/u);
+  for(const item of levelChecks(s))assert.doesNotMatch(t(item.label,'en'),/\p{Script=Han}/u);
+  s.result={success:false,score:98};
+  assert.equal(recordResult(progress,s),progress);
+  const practice=restoreCheckpoint(s);
+  assert(practice.mission.practice&&!practice.result);
+  assert.equal(getInstruction(practice,true),hint);
+  practice.result={success:true,score:99,levelCleared:true};
+  assert.equal(recordResult(progress,practice),progress);
+  const retry=basicFlight(id);
+  assert(!retry.mission.practice&&!retry.result);
+  retry.result={success:true,score:91,levelCleared:true};
+  progress=recordResult(progress,retry);
+  assert.equal(progress.levels[id].stars,3);
+  retry.result.score=72;
+  assert.equal(recordResult(progress,retry),progress);
+ }
+ assert.equal(recommendedLevel(progress).id,'autopilot');
+});
+
+test('basic taxi needs the escort, position and continuous braking, never lineup or skip',()=>{
+ const s=basicFlight('taxi');
+ assert.equal(s.ground.stage,'taxi');assert(!skipTaxi(s));
+ const tick=(f,dt)=>afterGroundPhysics(f,{x:f.x,z:f.z},dt,{checkpoint:saveCheckpoint});
+ assert.match(getInstruction(s),/FOLLOW ME/);
+ const stop=(f,offset)=>{
+  const h=departureOf(f).hold;
+  Object.assign(f,{x:h.x+offset,z:h.z,yaw:h.yaw,brake:true});
+  f.ground.routeIndex=taxiPoints(f).length-1;
+  f.ground.distance=1360;
+  f.airData.groundSpeed=0;
+ };
+ const skipped=basicFlight('taxi');stop(skipped,-5);tick(skipped,.01);
+ assert.equal(skipped.result?.success,false);
+ stop(s,-6);s.mission.following=1200;
+ assert.match(getInstruction(s),/空格/);
+ tick(s,2.99);assert(!s.result);
+ s.airData.groundSpeed=.6/KT;tick(s,.01);
+ assert.equal(s.mission.stableSeconds,0);
+ s.airData.groundSpeed=0;tick(s,3);assert(s.result?.levelCleared);
+ assert(!s.ground.entryCleared&&!s.ground.heldShort&&!s.radio.fired.lineup);
+ const past=basicFlight('taxi');stop(past,1);tick(past,.01);assert.equal(past.result.title,'越过等待点');
+ const fast=basicFlight('taxi');fast.airData.groundSpeed=26/KT;tick(fast,2.9);assert(!fast.result);
+ fast.airData.groundSpeed=20/KT;tick(fast,.1);assert.equal(fast.mission.fastSeconds,0);
+ fast.airData.groundSpeed=26/KT;tick(fast,3);assert.equal(fast.result.title,'滑行超速');
+ const lost=basicFlight('taxi');lost.x-=100;tick(lost,1.6);assert.equal(lost.result.title,'偏离滑行道');
+});
+
+test('basic takeoff cues early rotation, rejects excursions and times actual gear and climb',()=>{
+ const s=basicFlight('takeoff');
+ assert.match(getInstruction(s),/襟翼/);
+ stepFlaps(s);advance(s,6);s.stickPitch=.5;assert.match(getInstruction(s),/125/);
+ assert.equal(s.flapPosition,1);
+ s.airborne=true;s.speed=160/KT;s.verticalSpeed=4;s.y+=550/FT;
+ afterLevelPhysics(s,3);assert(!s.result);assert.match(getInstruction(s),/收起落架/);
+ s.gear=false;s.gearPosition=.03;afterLevelPhysics(s,3);assert(!s.result);
+ s.gearPosition=0;afterLevelPhysics(s,2.99);assert(!s.result);
+ s.speed=217/KT;afterLevelPhysics(s,.1);
+ assert.equal(s.mission.stableSeconds,0);assert.match(getInstruction(s),/速度偏高/);
+ assert(levelChecks(s).some(c=>c.label.includes('215 kt')&&!c.ok));
+ s.speed=160/KT;afterLevelPhysics(s,2.99);assert(!s.result);
+ s.yaw=.3;afterLevelPhysics(s,.1);assert.equal(s.mission.stableSeconds,0);
+ s.yaw=0;afterLevelPhysics(s,3);assert(s.result?.levelCleared&&s.result.score<100);
+ const out=basicFlight('takeoff');out.x=35;setMotion(out,{speed:55/KT});advance(out,.04);
+ assert.equal(out.result?.success,false);
+});
+
+test('basic handling shares the gate plane with the scene and counts only ordered forward crossings',()=>{
+ const s=basicFlight('handling'),scene=new Scene(),draw=createTrainingGate(scene);
+ draw(s);
+ const frame=scene.getObjectByName('training-gate'),gate=activeGate(s);
+ assert(frame.visible&&frame.children.every(m=>m.material.transparent&&m.material.opacity<1&&m.material.color.b>m.material.color.r));
+ assert(frame.renderOrder>21&&frame.children.every(m=>m.renderOrder===frame.renderOrder));
+ assert.equal(frame.position.x,gate.x);assert.equal(frame.position.y,gate.y);assert.equal(frame.position.z,gate.z);
+ assert(Math.abs(Math.sin(frame.rotation.y)-gate.nx)<1e-9);
+ assert.equal(frame.children.at(-1).scale.x,2*gate.halfWidth);
+ assert.equal(frame.children.at(-1).scale.y,2*gate.halfHeight);
+ const point=(g,d,x=0,y=0)=>({x:g.x+d*g.nx+x*g.nz,y:g.y+y,z:g.z+d*g.nz-x*g.nx});
+ const cross=(f,g,x=0,y=0,dir=1)=>{
+  Object.assign(f,point(g,300*dir,x,y));
+  afterLevelPhysics(f,.01,point(g,-300*dir,x,y),saveCheckpoint);
+ };
+ assert(gateCrossing(point(gate,-100,-250),point(gate,100,250),gate)<1e-8);
+ cross(s,gate);assert.equal(s.mission.gateIndex,1);
+ const stage=restoreCheckpoint(s);draw(stage);
+ assert.equal(stage.mission.gateIndex,1);assert.equal(frame.position.z,trainingGates[1].z);
+ assert.match(getInstruction(stage),/2\/6/);
+ cross(s,gate);assert.equal(s.mission.gateIndex,1);
+ for(const g of trainingGates.slice(1))cross(s,g);
+ assert(s.result.levelCleared);assert.equal(s.result.score,100);
+ for(const f of [s,basicFlight('energy'),{levelId:'handling'},basicFlight('short-landing')]){
+  draw(f);assert(!frame.visible);
+ }
+ for(const args of [[gate,gate.halfWidth],[gate,0,gate.halfHeight],[gate,0,0,-1],[trainingGates[1]]]){
+  const miss=basicFlight('handling');cross(miss,...args);
+  assert.equal(miss.result?.success,false);assert.equal(miss.mission.gateIndex,0);
+ }
+ draw(basicFlight('handling'));assert(frame.visible&&frame.position.z===gate.z);
+});
+
+test('basic energy requires simultaneous continuous manual control and resets both timers independently',()=>{
+ const s=basicFlight('energy');
+ toggleAP(s);toggleAutoThrust(s);assert(!s.autoPilot&&!s.autoThrust);
+ const hold=(f,kt,ft,seconds)=>{
+  f.speed=kt/KT;f.y=2.8+ft/FT;
+  afterLevelPhysics(f,seconds);
+ };
+ hold(s,200,2600,10);assert.equal(s.mission.stableSeconds,0);
+ hold(s,180,3000,10);assert.equal(s.mission.stableSeconds,0);
+ hold(s,210,3120,20);assert.equal(s.mission.stableSeconds,20);
+ hold(s,211,3000,.01);assert.equal(s.mission.stableSeconds,0);
+ hold(s,190,2880,159.99);assert(!s.result);
+ hold(s,200,2879,.01);assert.equal(s.mission.stableSeconds,0);
+ hold(s,200,3000,160);assert(s.result?.levelCleared&&s.result.score===94);
+ const out=basicFlight('energy');
+ hold(out,241,3000,14);assert(!out.result);
+ hold(out,200,3000,.1);assert.equal(out.mission.excursion,0);
+ hold(out,200,3601,15);assert.equal(out.result.success,false);
+});
+
+test('basic final starts on slope with actual configuration, requires a real stop and preserves impact evidence',()=>{
+ for(const levelId of ['basic-landing','goaround']){
+  const s=basicFlight(levelId);
+  for(const f of [s,restoreCheckpoint(s)]){
+   assert.equal(f.x,0);assert.equal(f.yaw,0);assert(f.verticalSpeed<0);
+   assert(Math.abs(f.glideDeviation)<.001&&Math.abs(f.locDeviation)<.001);
+   assert(f.gsCaptured&&f.locCaptured&&f.spoilersArmed&&f.landingChecklistConfirmed);
+   assert.equal(f.gearPosition,1);assert.equal(f.flapPosition,f.landingConfig);
+   assert.equal(f.autoBrake,'MED');assert.equal(f.gates.length,0);assert(!f.touchdown);
+  }
+ }
+ const fake=basicFlight('basic-landing');
+ fake.landed=true;fake.result={success:true,score:100};afterLevelPhysics(fake,.02);
+ assert.equal(fake.result.levelCleared,false);
+ const safe=basicFlight('basic-landing');beginGoAround(safe);
+ flyLevel(safe,200);assert(safe.result?.success&&!safe.result.levelCleared);
+ for(const x of [0,50]){
+  const hard=basicFlight('basic-landing');
+  hard.y=3.1;hard.z=-200;hard.x=x;setMotion(hard,{verticalSpeed:-10});
+  assert.match(getInstruction(hard),/拉平/);advance(hard,.3);
+  assert.equal(hard.result?.success,false);
+  const original=hard.result;afterLevelPhysics(hard,.01);assert.equal(hard.result,original);
+ }
+});
+
+test('basic go-around requires the command and timely TOGA, actual cleanup and sustained positive climb',()=>{
+ const early=basicFlight('goaround');assert.match(getInstruction(early),/800/);
+ beginGoAround(early);advance(early,.02);assert.equal(early.result?.title,'复飞过早');
+ assert(!restoreCheckpoint(early).goAround);
+ const s=basicFlight('goaround');s.y=2.8+800/FT;
+ beforeLevelPhysics(s,{emit:()=>{},checkpoint:saveCheckpoint,dt:.01});
+ assert(s.mission.triggered);assert.match(getInstruction(s),/TOGA/);
+ const late=restoreCheckpoint(s);late.time+=10.01;afterLevelPhysics(late,.01);assert.equal(late.result.title,'复飞响应过迟');
+ const landed=restoreCheckpoint(s);landed.landed=true;afterLevelPhysics(landed,.01);assert.equal(landed.result.success,false);
+ const impact=restoreCheckpoint(s);impact.result={success:false,title:'接地过重'};afterLevelPhysics(impact,.01);assert.equal(impact.result.title,'接地过重');
+ s.time+=5;beginGoAround(s);s.y=2.8+3000/FT;s.speed=175/KT;s.verticalSpeed=2;
+ assert.match(getInstruction(s),/收起落架/);
+ s.gear=false;s.flaps=1;afterLevelPhysics(s,4);assert.equal(s.mission.stableSeconds,0);
+ s.gearPosition=0;afterLevelPhysics(s,4);assert.equal(s.mission.stableSeconds,0);
+ s.flapPosition=1;afterLevelPhysics(s,2.99);assert(!s.result);
+ s.verticalSpeed=0;afterLevelPhysics(s,.01);assert.equal(s.mission.stableSeconds,0);
+ s.verticalSpeed=3;s.speed=221/KT;afterLevelPhysics(s,4);assert(!s.result);
+ s.speed=180/KT;afterLevelPhysics(s,3);assert(s.result?.levelCleared&&s.result.score===91);
 });

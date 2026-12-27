@@ -14,7 +14,7 @@ const tap=async(code,key)=>{await b.key(code,key);await b.key(code,key,'keyUp');
 const choose=async id=>{
  if(!await b.evaluate('!!document.querySelector(".level-select")'))await b.click('.level-menu-button');
  await b.evaluate(`document.querySelector('[data-level-id="${id}"]').scrollIntoView({block:'nearest'})`);await b.click(`[data-level-id="${id}"]`);await b.click('.enter-level');
- await b.waitFor('!document.querySelector(".flight-card .primary-button").disabled',30000);assert.equal((await snap()).levelId,id);
+ await waitForBriefing(id);assert.equal((await snap()).levelId,id);
 };
 const start=async()=>{await b.evaluate('document.querySelector(".flight-card .primary-button").scrollIntoView({block:"nearest"})');await b.click('.flight-card .primary-button');};
 const retract=async()=>{await b.key('ShiftLeft','Shift');await tap('KeyF','f');await b.key('ShiftLeft','Shift','keyUp');};
@@ -40,7 +40,7 @@ async function flightReturn(){
  await b.evaluate('document.querySelector(".detail-scroll").scrollBy(0,48)');
  await b.evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))");
  const before=await position();
- assert(before[2]===0&&before[3]>0);
+ assert(before[2]>=0&&before[3]>0);
  await click('.practice');await click('.confirm-panel .menu-primary');
  await b.waitFor('!!document.querySelector(".briefing-card .primary-button:enabled")');
  assert.equal((await snap()).mission.practice,true);
@@ -61,7 +61,7 @@ async function flightReturn(){
  await b.waitFor('!!document.querySelector("[data-level-id=takeoff] .tile-stars")');
  await b.screenshot(evidence+'/flight-return.png');
  await click('.category-list button:first-child');
- assert(await b.evaluate('!!document.querySelector("[data-level-id=short-landing] .tile-recommended")'));
+ assert(await b.evaluate('!!document.querySelector("[data-level-id=taxi] .tile-recommended")'));
  await click('.category-list button:last-child');
  await click('.menu-home');await click('[data-stage-id=records]');await click('.log-completed button');
  assert.equal((await position())[1],'takeoff');
@@ -185,9 +185,9 @@ try{
   samples.takeoff=await snap();assert(samples.takeoff.result.levelCleared,JSON.stringify(samples.takeoff.result));
   await b.waitFor('JSON.parse(localStorage.getItem("pilot-sim.levels.v1")).levels.takeoff');
   await b.screenshot(`${evidence}/levels-normal-result.png`);
-  await b.click('.next-level');assert.equal((await snap()).levelId,'short-landing');
+  await b.click('.next-level');assert.equal((await snap()).levelId,'handling');
   await b.send('Page.reload');await b.waitFor('window.__flightSim && !!document.querySelector(".home-menu")',60000);await b.click('[data-stage-id=training]');
-  assert.equal((await snap()).levelId,'short-landing');assert(await b.evaluate('document.querySelector("[data-level-id=takeoff]").classList.contains("completed")'));
+  assert.equal((await snap()).levelId,'taxi');assert(await b.evaluate('document.querySelector("[data-level-id=takeoff]").classList.contains("completed")'));
   await b.screenshot(`${evidence}/levels-progress.png`);console.log('Training catalog, normal takeoff, next-level flow and persisted recommendation passed.');
  }else if(mode==='engine-out'){
   await choose('engine-out');await takeoff();

@@ -5,7 +5,7 @@ import {playerPush} from './traffic/service.js';
 import {ArrowCounterClockwise} from '@phosphor-icons/react';
 import {PHASES,getInstruction,skipPushback} from './flight.js';
 import {runwayHeading} from './airports/registry.js';
-import {departureOf,taxiPoints,entryPoints,groundTarget,remainingTaxiDistance,skipTaxi} from './missions/ground.js';
+import {departureTaxiDistance,departureOf,taxiPoints,entryPoints,groundTarget,remainingTaxiDistance,skipTaxi} from './missions/ground.js';
 import {canSkipTaxiIn,skipTaxiIn,canSkipTow,skipTow} from './missions/taxi-in.js';
 
 function TaxiHint({state}){
@@ -42,14 +42,16 @@ export function GroundPanel({state:s,onAction,onRetry}){
  const gate=['gate','leaving','skip'].includes(g.stage);
  return <aside tabIndex={0} key={g.stage} className="procedure-panel task-panel ground-panel" aria-label="地面滑行导航">
   <div className="procedure-heading"><span>{DEPARTURE.routeReferences.join(' → ')}</span><b>{PHASES[g.stage]}</b></div>
-  <GroundPermission state={s}/>
+  {s.levelId==='taxi'?<div className="ground-permission">
+   {g.distance>=5?'✓ ':''}起步 · {s.mission.following>=departureTaxiDistance(s)*.6?'✓ ':''}跟车 · {Math.floor(s.mission.stableSeconds)} / 3 s
+  </div>:<GroundPermission state={s}/>}
   <div className="ground-data">
    {target.index<points.length-1&&<span>{target.name} · {Math.round(target.distance)} m</span>}
    <span>{entry?'对正目标':'等待点'} {Math.round(distance)} m</span>
   </div>
-  {g.stage==='taxi'&&<p className="ground-hint"><TaxiHint state={s}/></p>}
+  {g.stage==='taxi'&&<p className="ground-hint">{s.levelId==='taxi'?getInstruction(s):<TaxiHint state={s}/>}</p>}
   {!!s.taxiAssessment?.penalty&&<p className="ground-hint" role="status">{`滑行超速累计扣 ${s.taxiAssessment.penalty} 分`}</p>}
-  {g.stage==='taxi'&&<button data-menu-focus className="checklist-button skip-taxi" onClick={()=>onAction(skipTaxi)}>跳至跑道外等待点</button>}
+  {g.stage==='taxi'&&s.levelId!=='taxi'&&<button data-menu-focus className="checklist-button skip-taxi" onClick={()=>onAction(skipTaxi)}>跳至跑道外等待点</button>}
   {!gate&&<TaxiDetails onRetry={onRetry}>
    <svg className="ground-map" viewBox="0 0 300 212" role="img" aria-label="滑行路线、等待点和飞机位置">
    <rect width="300" height="212" rx="6" fill="#10232d"/>

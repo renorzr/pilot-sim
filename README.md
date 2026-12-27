@@ -132,14 +132,15 @@ when cloning or copying the project, particularly on Windows.
 | 10 | Night landing | Identify lights at Changi 02L and assess visibility at 200 ft |
 | 11 | Crosswind & wet runway | Correct drift, align touchdown and manage braking |
 | 12 | Rain & fog decision | Go around without visual reference, return as weather improves and land |
-| 13 | Autothrust failure | Release THR LK, manage thrust manually and land |
-| 14 | Flap jam | Use actual CONF 2, revised speed and the landing checklist |
-| 15 | Engine-out return | Handle a takeoff engine failure and return on the remaining engine |
-| 16 | Approach windshear | Escape or avoid the encounter, return and land |
-| 17 | Dual-engine glide | Manage energy and configuration for an unpowered landing |
-| 18 | A380 four-engine takeoff | Manage heavy-aircraft rotation and climb |
-| 19 | A380 approach and landing | Configure early, flare and stop with inboard reverse |
-| 20 | A380 one engine inoperative | Maintain a stable climb with three engines |
+| 13 | Rejected takeoff | Respond to degraded braking, select idle and stop on the runway |
+| 14 | Autothrust failure | Release THR LK, manage thrust manually and land |
+| 15 | Flap jam | Use actual CONF 2, revised speed and the landing checklist |
+| 16 | Approach windshear | Escape or avoid the encounter, clean up and climb steadily above 2000 ft for 5 seconds |
+| 17 | Engine-out return | Handle a takeoff engine failure and return on the remaining engine |
+| 18 | Dual-engine glide | Manage energy and configuration for an unpowered landing |
+| 19 | A380 four-engine takeoff | Manage heavy-aircraft rotation and climb |
+| 20 | A380 approach and landing | Configure early, flare and stop with inboard reverse |
+| 21 | A380 one engine inoperative | Maintain a stable climb with three engines |
 
 All lessons are selectable. Recommendations, best scores and stars are saved in
 this browser. Landing lessons require a final runway landing and full stop;

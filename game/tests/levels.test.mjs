@@ -1,3 +1,4 @@
+import {rejectionPresets} from '../src/missions/rejected-takeoff.js';
 import {flightReport} from '../src/missions/flight-report.js';
 import {join} from 'node:path';
 import test from 'node:test';
@@ -6,9 +7,9 @@ import {readFile,stat} from 'node:fs/promises';
 import {t} from '../src/i18n/index.js';
 import {stepVerticalSpeed} from '../src/aircraft/airbus-fcu.js';
 import {getInstruction} from '../src/flight.js';
-import {OPTIONAL_CHALLENGES,LEVELS,getLevel,nextLevel} from '../src/missions/catalog.js';
+import {OPTIONAL_CHALLENGES,LEVELS,getLevel,nextLevel,starsFor} from '../src/missions/catalog.js';
 import {trimAlpha} from '../src/sim/aerodynamics.js';
-import {holdConfiguration,afterLevelPhysics} from '../src/missions/runtime.js';
+import {holdConfiguration,afterLevelPhysics,beforeLevelPhysics,levelInstruction,levelChecks} from '../src/missions/runtime.js';
 import {createFlight,advanceFlight,advanceSimulation,centerStick,radioAltitude,setMotion,setDetent,setLever,stepFlaps,toggleGear,toggleAP,toggleApproach,toggleAutoThrust,toggleReverse,beginGoAround,confirmAction,restoreCheckpoint,KT} from '../src/flight.js';
 import {queueRadio,updateRadio,calloutClip} from '../src/comms/radio.js';
 import script from '../src/comms/script.json' with {type:'json'};
@@ -27,13 +28,17 @@ function trigger(id){
  if(id==='flap-jam')stepFlaps(s,1);advance(s,.02);return s;
 }
 
+const emergencies={
+ 'rejected-takeoff':[60,120,'brakes'],'athr-failure':[180,240,'athr'],'flap-jam':[180,240,'flaps'],
+ windshear:[120,180,'windshear'],'engine-out':[360,540,'engine'],'dual-glide':[180,240,'dual']
+};
 test('14 ordered A320 missions include a continuous single-engine return, weather and selected failures',()=>{
  assert.equal(LEVELS.length,14);assert.equal(new Set(LEVELS.map(l=>l.id)).size,14);
  LEVELS.forEach((l,i)=>{assert.equal(l.order,i<2?i+1:i+4);if(i)assert(l.difficulty>=LEVELS[i-1].difficulty);const s=createFlight(null,{levelId:l.id});assert.equal(s.levelId,l.id);assert.equal(s.mission.kind,l.kind);assert(!s.result);});
  assert.equal(getLevel('engine-out').kind,'engine-return');assert.equal(nextLevel('dual-glide').id,'a380-takeoff');assert.equal(nextLevel('missing'),null);
 });
 for(const l of [...LEVELS,...OPTIONAL_CHALLENGES].filter(l=>l.kind!=='autopilot'))test(`whole-level flight: ${l.id}`,()=>{
- const s=createFlight(null,{levelId:l.id,operationsSeed:42});
+ const s=createFlight(null,{levelId:l.id,operationsSeed:emergencies[l.id]?0:42});
  const durations={'ils-approach':[240,360],circuit:[360,480],'night-landing':[180,240],crosswind:[180,240],'low-visibility':[240,360],'ils-loss':[150,240]};
  if(durations[l.id]){
   const [min,max]=durations[l.id],hints=new Set();
@@ -54,6 +59,38 @@ for(const l of [...LEVELS,...OPTIONAL_CHALLENGES].filter(l=>l.kind!=='autopilot'
   assert.equal(recordResult(normalizeProgress(null),s).levels[l.id]?.bestScore,s.result?.score);
  }else flyLevel(s);
  assert(s.result?.levelCleared,JSON.stringify({id:l.id,result:s.result,phase:s.phase,route:s.route?.index}));
+ if(emergencies[l.id]){
+  const [min,max,event]=emergencies[l.id];
+  console.log(l.id,Math.round(s.time),'s',s.result.score,'points');
+  assert(s.time>=min&&s.time<=max);
+  assert.equal(s.mission.events.filter(e=>e.type===event).length,1);
+  assert(s.mission.triggered);
+  if(l.requiresLanding)assert(s.landed&&s.airData.groundSpeed===0&&s.mission.acknowledged);
+  if(l.id==='windshear')assert(s.mission.clear&&!s.mission.recovery&&s.airborne&&s.verticalSpeed>.5&&!s.touchdown);
+  const empty=normalizeProgress(null),record=recordResult(empty,s).levels[l.id];
+  assert.equal(record.bestScore,s.result.score);assert.equal(record.stars,starsFor(record.bestScore));
+  const practice=restoreCheckpoint(s);
+  assert(practice.mission.practice&&!practice.result&&practice.mission.triggered);
+  assert.equal(practice.mission.triggerTime,s.mission.triggerTime);
+  assert.equal(practice.mission.fault?.type,s.mission.fault?.type);
+  assert.equal(practice.systems.flapsJammed,s.systems.flapsJammed);
+  assert.equal(practice.systems.autoThrustAvailable,s.systems.autoThrustAvailable);
+  assert.deepEqual(practice.engines.map(e=>e.status),s.engines.map(e=>e.status));
+  advance(practice,.1,pilotInput);
+  assert.equal(practice.mission.events.filter(e=>e.type===event).length,1);
+  practice.result=s.result;assert.equal(recordResult(empty,practice),empty);
+  const fresh=createFlight(null,{levelId:l.id,operationsSeed:s.operationsSeed});
+  assert(!fresh.mission.triggered&&!fresh.mission.practice&&!fresh.result);
+  assert.equal(fresh.mission.events.length,0);
+  if(l.id==='flap-jam')assert.equal(fresh.landingConfig,4);
+  if(l.id==='athr-failure')assert(fresh.systems.autoThrustAvailable&&!fresh.systems.thrustLocked);
+  if(l.id==='rejected-takeoff')assert.equal(fresh.mission.reject.triggerKt,s.mission.reject.triggerKt);
+  if(l.requiresLanding){
+   s.mission.acknowledged=false;afterLevelPhysics(s,.01);
+   assert(!s.result.levelCleared);assert.equal(recordResult(empty,s),empty);
+   s.mission.acknowledged=true;afterLevelPhysics(s,.01);
+  }
+ }
  if(l.kind==='circuit'||l.kind==='engine-return'){assert.deepEqual(s.route.visited,[0,1,2,3]);assert(s.route.inFinal);assert(s.touchdown&&s.landingChecklistConfirmed);assert(s.gates.every(g=>g.passed&&!g.preset));}
  if(l.kind==='engine-return'){assert.equal(s.engines[0].status,'failed');assert.equal(s.engines[0].thrustN,0);assert.equal(s.airData.groundSpeed,0);}
  if(['takeoff','short-landing','ils-approach','goaround','circuit','crosswind','low-visibility','athr-failure','ils-loss'].includes(l.id))assert.equal(s.radio.emergency,null,`${l.id}: controllable ordinary scenario should not declare an emergency`);
@@ -376,4 +413,143 @@ test('10 loss of lights calls for a go-around and night persists through the ret
  assert(beginGoAround(s));assert.equal(restoreCheckpoint(s).timeOfDay,'night');
  s.weather.visibility=18000;flyLevel(s);
  assert.equal(s.timeOfDay,'night');assert(s.result?.levelCleared&&s.touchdown.visualReferences);
+});
+
+test('emergency order, optional ILS challenge and revision migration agree with next and recommendation',()=>{
+ const list=LEVELS.filter(l=>l.order>=13);
+ assert.deepEqual(list.map(l=>l.id),Object.keys(emergencies));
+ const levels={};
+ for(const l of LEVELS){
+  if(l.optional)continue;
+  assert.equal(recommendedLevel(normalizeProgress({levels})).id,l.id);
+  levels[l.id]={revision:l.revision,bestScore:91};
+ }
+ assert.equal(nextLevel('low-visibility').id,list[0].id);
+ assert.equal(nextLevel('ils-loss').id,list[0].id);
+ for(const [i,l] of list.entries())assert.equal(nextLevel(l.id).id,list[i+1]?.id??'a380-takeoff');
+ const migrated=normalizeProgress({levels:{...levels,windshear:{revision:2,bestScore:100},'ils-loss':{revision:2,bestScore:79}}});
+ assert(!migrated.levels.windshear);assert.equal(migrated.levels['ils-loss'].bestScore,79);
+ assert.equal(recommendedLevel(migrated).id,'windshear');
+});
+
+function startRoll(seed){
+ const s=createFlight(null,{levelId:'rejected-takeoff',operationsSeed:seed});
+ assert.match(levelInstruction(s),/起飞襟翼/);
+ stepFlaps(s);setDetent(s,'TOGA');assert.match(levelInstruction(s),/等待/);
+ return s;
+}
+for(const [seed,preset] of rejectionPresets.entries())test('rejection margin at '+preset.triggerKt+' kt after two seconds of continued thrust',()=>{
+ const s=startRoll(seed);
+ for(let i=0;i<3000&&!s.mission.triggered;i++)advanceFlight(s,{},.01);
+ const m=s.mission;
+ assert(m.triggered&&s.speed*KT>=preset.triggerKt&&s.speed*KT<preset.triggerKt+.1);
+ assert.equal(m.reject.triggerKt,preset.triggerKt);assert.equal(s.systems.brakeEffectiveness,preset.brakeEffectiveness);
+ assert.match(levelInstruction(s),/怠速/);
+ const retry=restoreCheckpoint(s);
+ assert.equal(retry.mission.triggerTime,m.triggerTime);assert.equal(retry.mission.reject.triggerKt,preset.triggerKt);
+ assert.equal(retry.mission.responseTime,null);
+ for(let i=0;i<200;i++)advanceFlight(s,{},.01);
+ setDetent(s,'IDLE');advanceFlight(s,{},.01);assert.match(levelInstruction(s),/制动/);
+ assert(Math.abs(m.responseTime-m.triggerTime-2)<.02);
+ for(let i=0;i<8500&&!s.result;i++)advanceFlight(s,{brake:true},.01);
+ console.log('rejection',preset.triggerKt,m.triggerTime,s.time,m.reject.stop?.remaining);
+ assert(s.result?.levelCleared&&s.time>=60&&s.time<=120);
+ assert.equal(s.airData.groundSpeed,0);assert(m.reject.stop.remaining>150);
+ assert.equal(m.events.filter(e=>e.type==='brakes').length,1);
+ assert(levelChecks(s).every(c=>c.ok));
+ if(seed===0){
+  advance(retry,90,pilotInput);assert(retry.result?.success&&!retry.result.levelCleared);
+  assert(retry.result.score>s.result.score);
+ }
+});
+test('rejection rejects premature braking, continued takeoff, slow side and end excursions',()=>{
+ const early=startRoll(0);advance(early,5);advance(early,.1,{brake:true});assert.equal(early.result?.title,'提前中断');
+ const s=startRoll(2);advance(s,30);
+ assert.equal(s.result?.title,'响应超时');
+ const airborne=restoreCheckpoint(s);airborne.airborne=true;afterLevelPhysics(airborne,.01);
+ assert.equal(airborne.result?.title,'中断起飞失败');
+ for(const [x,z] of [[29,-1000],[0,-2599],[0,-2601]]){
+  const r=restoreCheckpoint(s);
+  r.x=x;r.z=z;r.velocity.z=-.4;setDetent(r,'IDLE');advanceFlight(r,{brake:true},.01);
+  assert(r.airData.groundSpeed<1);assert.equal(r.result?.title,'中断起飞越界');
+ }
+ const empty=normalizeProgress(null);assert.equal(recordResult(empty,s),empty);
+});
+
+// Isolate assessment from the physical success flights above.
+function assessStop(s){
+ s.landed=true;s.airborne=false;s.landingChecklistConfirmed=true;
+ s.touchdown={gearPosition:1,flapPosition:s.landingConfig,checklistConfirmed:true,descent:1,offset:0,z:-400};
+ s.result={success:true,score:95};afterLevelPhysics(s,.01);
+ return !!s.result.levelCleared;
+}
+test('A/THR matching, confirmation and ten uninterrupted seconds are separate checks',()=>{
+ const s=trigger('athr-failure'),held=s.systems.heldCommands[0];
+ assert.match(levelInstruction(s),/C 确认/);
+ const ack=structuredClone(s);confirmAction(ack);assert.match(levelInstruction(ack),/THR LK/);
+ assert(!assessStop(ack));
+ const forced=structuredClone(s);confirmAction(forced);setDetent(forced,'CL');
+ assert(!forced.systems.thrustLocked&&!forced.mission.leverMatched);assert(!assessStop(forced));
+ setLever(s,held);assert(s.mission.leverMatched);assert(!assessStop(structuredClone(s)));
+ const tick=dt=>beforeLevelPhysics(s,{dt});
+ tick(12);assert.equal(s.mission.manualSeconds,0);
+ confirmAction(s);tick(6);assert.match(levelInstruction(s),/6\/10/);
+ s.speed+=15;tick(.01);assert.equal(s.mission.manualSeconds,0);
+ s.speed-=15;tick(5);assert(!assessStop(structuredClone(s)));tick(5);assert(assessStop(s));
+ const r=restoreCheckpoint(s);assert(r.systems.thrustLocked&&!r.mission.manualTakenOver&&!r.mission.acknowledged);
+});
+test('flap jam requires actual CONF 2, revised speed and pre-touchdown checks',()=>{
+ const s=trigger('flap-jam');assert.match(levelInstruction(s),/C 确认/);confirmAction(s);
+ assert.match(levelInstruction(s),/165 kt/);assert(!stepFlaps(s,1));
+ const wrong=structuredClone(s);wrong.landingConfig=3;assert(!assessStop(wrong));
+ assert(assessStop(s));s.touchdown.checklistConfirmed=false;afterLevelPhysics(s,.01);assert(!s.result.levelCleared);
+ const r=restoreCheckpoint(s);assert(r.systems.flapsJammed&&!r.landingChecklistConfirmed);assert.equal(r.flapPosition,2);
+});
+test('windshear warning, escape configuration and five continuous seconds gate one airborne result',()=>{
+ const s=createFlight(null,{levelId:'windshear'});
+ for(let i=0;i<6500&&!s.mission.triggered;i++)advanceFlight(s,pilotInput(s),.02);
+ assert.match(levelInstruction(s),/WINDSHEAR/);assert(!s.mission.clear);
+ assert(!assessStop(structuredClone(s)));beginGoAround(s);assert.match(levelInstruction(s),/保持构型/);
+ assert(!toggleGear(s)&&!stepFlaps(s,-1));
+ for(let i=0;i<4000&&!s.result&&s.mission.stableSeconds<2;i++)advanceFlight(s,pilotInput(s),.02);
+ assert(s.mission.clear&&!s.result);assert.match(levelInstruction(s),/稳定爬升/);
+ for(const [key,value] of [['verticalSpeed',0],['pitch',-.1],['roll',.4],['speed',60],['gearPosition',1],['flapPosition',2]]){
+  const old=s[key];s[key]=value;afterLevelPhysics(s,.01);assert.equal(s.mission.stableSeconds,0,key);
+  s[key]=old;afterLevelPhysics(s,2);assert.equal(s.mission.stableSeconds,2);
+ }
+ afterLevelPhysics(s,2.99);assert(!s.result);afterLevelPhysics(s,.01);
+ const result=s.result;assert(result.levelCleared);afterLevelPhysics(s,.01);assert.equal(s.result,result);
+ assert(!levelChecks(s).some(c=>/着陆|返场/.test(c.label)));
+});
+test('engine return requires ordered legs, failed engine and actual landing checklist',()=>{
+ const s=createFlight(null,{levelId:'engine-out'});
+ for(let i=0;i<3000&&!s.mission.triggered;i++)advanceFlight(s,pilotInput(s),.02);
+ assert.match(levelInstruction(s),/方向和空速/);confirmAction(s);
+ assert(!assessStop(structuredClone(s)));s.route.inFinal=true;s.route.visited=[0,2,1,3];assert(!assessStop(s));
+ s.route.visited=[0,1,2,3];assert(assessStop(s));s.touchdown.checklistConfirmed=false;
+ afterLevelPhysics(s,.01);assert(!s.result.levelCleared);
+});
+test('engine return keeps the gear down on base and leads into the manual final',()=>{
+ const s=createFlight(null,{levelId:'engine-out'});
+ s.airborne=true;s.y=350;s.route.index=3;s.flaps=s.flapPosition=2;s.gear=false;
+ assert.match(levelInstruction(s),/四边准备着陆/);
+ s.gear=true;s.flaps=s.flapPosition=s.landingConfig;
+ assert.match(levelInstruction(s),/着陆检查/);
+ s.landingChecklistConfirmed=true;
+ assert.doesNotMatch(levelInstruction(s),/收轮/);
+ s.route.inFinal=true;s.route.index=4;
+ assert.match(levelInstruction(s),/单发进近/);
+});
+test('dual glide gives energy and configuration cues and cannot clear short or off the runway',()=>{
+ const s=trigger('dual-glide');assert.match(levelInstruction(s),/C 确认/);confirmAction(s);
+ assert.match(levelInstruction(s),/怠速/);setDetent(s,'IDLE');assert.match(levelInstruction(s),/预计可达/);s.y=300;
+ assert.match(levelInstruction(s),/能量不足/);
+ s.z=2950;assert.match(levelInstruction(s),/放轮/);s.gearPosition=1;s.z=1900;assert.match(levelInstruction(s),/CONF 1/);
+ const final=structuredClone(s);final.flaps=final.flapPosition=1;final.slatAngle=18;
+ assert.match(levelInstruction(final),/165 kt/);
+ for(const [x,z] of [[0,1800],[80,-200]]){
+  const miss=structuredClone(s);miss.x=x;miss.z=z;miss.y=5;miss.gear=true;miss.pitch=0;
+  setMotion(miss,{speed:160/KT,verticalSpeed:-3,yaw:0});advance(miss,3);
+  assert(miss.result&&!miss.result.levelCleared,miss.result?.title);
+ }
 });

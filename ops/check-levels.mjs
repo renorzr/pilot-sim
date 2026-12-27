@@ -1,14 +1,16 @@
-import {evidenceDirectory, finishEvidence, writeEvidence} from './qa/run.mjs';
+import {evidenceDirectory, writeEvidence} from './qa/run.mjs';
 import assert from 'node:assert/strict';
 
 import {connect} from './cdp.mjs';
 import {setLanguage,t} from '../game/src/i18n/index.js';
 import {trainingOrder} from '../game/src/missions/menu-catalog.js';
 import {LEVELS,TRAINING_MISSIONS,HISTORICAL_MISSIONS} from '../game/src/missions/catalog.js';
+import {emergencyIds,flyEmergency} from './check-emergency-training.mjs';
 const evidence = await evidenceDirectory('check-levels', 'check-levels');
-if(process.argv[3]==='engine-out'){await import('./check-expanded.mjs');await finishEvidence();process.exit(process.exitCode || 0);}
 const url=process.argv[2]||'http://127.0.0.1:18083/',mode=process.argv[3]||'menu';
-const b=await connect(url,1024,640),samples={};
+const started=Date.now(),compact=process.argv.includes('--compact');
+const viewport={width:compact?800:1024,height:compact?500:640,deviceScaleFactor:process.argv.includes('--swiftshader')?.5:1};
+const b=await connect(url,viewport.width,viewport.height,null,viewport.deviceScaleFactor),samples={};
 const snap=()=>b.evaluate('window.__flightSim.snapshot()');
 const tap=async(code,key)=>{await b.key(code,key);await b.key(code,key,'keyUp');};
 const choose=async id=>{
@@ -17,7 +19,6 @@ const choose=async id=>{
  await b.waitFor('!document.querySelector(".flight-card .primary-button").disabled',30000);assert.equal((await snap()).levelId,id);
 };
 const start=async()=>{await b.evaluate('document.querySelector(".flight-card .primary-button").scrollIntoView({block:"nearest"})');await b.click('.flight-card .primary-button');};
-const retract=async()=>{await b.key('ShiftLeft','Shift');await tap('KeyF','f');await b.key('ShiftLeft','Shift','keyUp');};
 async function takeoff(){
  await start();await tap('KeyF','f');await b.advanceThrust();assert.equal((await snap()).throttle,1);
  await b.waitFor('window.__flightSim.snapshot().speed*1.94384>=125',120000);
@@ -172,9 +173,10 @@ async function catalogEntries(history){
 }
 try{
  await b.waitFor('window.__flightSim && !!document.querySelector(".home-menu")',60000);await b.click('[data-stage-id=training]');
- console.log('Curriculum loaded:',mode);
+ console.log('Curriculum loaded:',mode,(Date.now()-started)/1000,'s');
  assert.equal(await b.evaluate('document.querySelectorAll(".level-tile").length'),TRAINING_MISSIONS.length);
- if(mode==='return')await flightReturn();
+ if(emergencyIds.includes(mode))await flyEmergency(b,mode,evidence);
+ else if(mode==='return')await flightReturn();
  else if(mode==='training-catalog'||mode==='history-catalog'){
   setLanguage(await b.evaluate('document.documentElement.lang==="en"?"en":"zh"'));
   await catalogEntries(mode==='history-catalog');
@@ -189,42 +191,12 @@ try{
   await b.send('Page.reload');await b.waitFor('window.__flightSim && !!document.querySelector(".home-menu")',60000);await b.click('[data-stage-id=training]');
   assert.equal((await snap()).levelId,'short-landing');assert(await b.evaluate('document.querySelector("[data-level-id=takeoff]").classList.contains("completed")'));
   await b.screenshot(`${evidence}/levels-progress.png`);console.log('Training catalog, normal takeoff, next-level flow and persisted recommendation passed.');
- }else if(mode==='engine-out'){
-  await choose('engine-out');await takeoff();
-  await b.waitFor('window.__flightSim.snapshot().mission.triggered',60000);
-  samples.failure=await snap();assert.equal(samples.failure.engines[0].status,'failed');assert.equal(samples.failure.engines[0].thrustN,0);assert.equal(samples.failure.engines[1].status,'running');assert.equal(samples.failure.result,null);
-  await b.screenshot(`${evidence}/levels-engine-failure.png`);await tap('KeyC','c');assert((await snap()).mission.acknowledged);
-  await b.waitFor('(window.__flightSim.snapshot().y-2.8)*3.28084>220',30000);await tap('KeyA','a');assert((await snap()).autoPilot);
-  await b.waitFor('window.__flightSim.snapshot().result',180000);samples.finished=await snap();assert(samples.finished.result.levelCleared,JSON.stringify(samples.finished.result));assert.equal(samples.finished.engines[0].status,'failed');
-  await b.screenshot(`${evidence}/levels-engine-result.png`);console.log('Actual engine failure, C acknowledgement and single-engine climb passed:',samples.finished.result);
- }else if(mode==='windshear'){
-  await choose('windshear');await start();await tap('KeyA','a');
-  await b.waitFor('window.__flightSim.snapshot().mission.triggered',120000);samples.encounter=await snap();assert(samples.encounter.airData.disturbanceStrength>.045);assert(samples.encounter.autoPilot);
-  await b.screenshot(`${evidence}/levels-windshear-alert.png`);
-  const gear=samples.encounter.gear,flaps=samples.encounter.flaps;await tap('KeyG','g');await retract();assert.equal((await snap()).gear,gear);assert.equal((await snap()).flaps,flaps);
-  await b.click('.goaround-button');assert((await snap()).goAround);
-  await b.waitFor('window.__flightSim.snapshot().mission.clear',150000);samples.clear=await snap();assert.equal(samples.clear.gear,gear);assert.equal(samples.clear.flaps,flaps);
-  await tap('KeyG','g');
-  let stage=-1;const deadline=Date.now()+210000;
-  while(Date.now()<deadline){
-   const s=await snap();if(s.result)break;
-   const band=Math.floor((s.y-2.8)*3.28084/500);if(band!==stage){stage=band;console.log('Wind recovery:',Math.round((s.y-2.8)*3.28084),'ft');}
-   if(s.flaps>1&&Math.abs(s.flapPosition-s.flaps)<.05&&s.speed*1.94384>=150)await retract();
-   if(s.throttle>.8)await tap('KeyL','l');
-   await new Promise(r=>setTimeout(r,250));
-  }
-  samples.finished=await snap();assert(samples.finished.result?.levelCleared,JSON.stringify(samples.finished.result));assert(samples.finished.mission.clear);
-  await b.screenshot(`${evidence}/levels-windshear-result.png`);
-  const before=await b.evaluate('localStorage.getItem("pilot-sim.levels.v1")');
-  await tap('KeyK','k');samples.practice=await snap();assert(samples.practice.mission.practice);assert(samples.practice.mission.clear);assert.equal(samples.practice.result,null);
-  assert.equal(await b.evaluate('localStorage.getItem("pilot-sim.levels.v1")'),before);
-  console.log('Physical windshear, config hold, escape, cleanup and phase practice passed:',samples.finished.result);
  }else if(mode==='smoke'){
   await b.screenshot(`${evidence}/levels-production-menu.png`);
   for(const id of LEVELS.map(l=>l.id))await choose(id);
   await b.screenshot(`${evidence}/levels-production.png`);await start();await tap('KeyA','a');assert((await snap()).autoPilot);await tap('KeyP','p');assert.equal((await snap()).playing,false);
   console.log('Published curriculum, all level briefings, physical presets and controls loaded.');
  }
- const errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||(e.method==='Log.entryAdded'&&e.params.entry.level==='error'));assert.deepEqual(errors,[]);
- await writeEvidence(`${evidence}/levels-${mode}-check.json`,JSON.stringify({url,viewport:{width:1024,height:640},samples,errors},null,2));
+ const errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||(e.method==='Log.entryAdded'&&e.params.entry.level==='error'));assert.equal(errors.length,0,JSON.stringify(errors.slice(0,2)).slice(0,650));
+ await writeEvidence(`${evidence}/levels-${mode}-check.json`,JSON.stringify({url,viewport,samples,errors},null,2));
 }catch(error){samples.failure={message:error.message,state:await snap().catch(()=>null),body:await b.evaluate('document.body.innerText.slice(0,2000)').catch(()=>null),events:b.events.filter(e=>e.method==='Runtime.exceptionThrown')};await b.screenshot(`${evidence}/levels-${mode}-failure.png`).catch(()=>{});throw error;}finally{await writeEvidence(`${evidence}/levels-${mode}-progress.json`,JSON.stringify({url,samples},null,2));await b.close();}

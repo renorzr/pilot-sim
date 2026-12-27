@@ -323,9 +323,19 @@ Equation references (these support the model form, not its synthetic coefficient
 
 ## Expanded missions, system capabilities and circuit
 
+The rejected takeoff presets apply only to the fictional training strip and
+default A320 load, wind and friction. The operations seed picks a paired
+warning speed and brake effectiveness. The ground solver still integrates
+engine spool, rolling resistance and wheel braking. Each tyre must stay on
+the pavement. Within five seconds of the warning the player must brake or
+reduce thrust by at least eight percentage points. Completion requires actual
+braking and one second stopped at idle with brakes held. Delay, peak lateral
+offset and remaining runway determine the score.
+
 `sim/systems.js` separates availability from the crew-selected modes. A/THR
 failure holds the last engine commands until a lever match or deliberate
-detent override. Failed availability survives normal ON selections. ILS loss
+detent override. The exercise requires a lever match, acknowledgement and ten
+continuous seconds within 10 kt of VAPP. Failed availability survives normal ON selections. ILS loss
 invalidates LOC/G/S and disconnects approach guidance; surviving HDG/ALT never
 uses hidden runway geometry. Flap jam freezes actual actuator position.
 The game CONF 2 task resets VAPP to 165 kt; no performance calculator exists.
@@ -335,10 +345,11 @@ legs and uses a lookahead point. Leg completion requires proximity/progress;
 the initial turn also requires 1100 ft. Guidance commands attitude via the
 existing servos. No waypoint transition assigns position or velocity. The
 route ends by following the runway extension rather than chasing the threshold
-after crossing it. Single-engine return uses the same route without clearing
-its failed engine. Real approach gates begin only on the final leg.
+after crossing it. Single-engine return keeps the failed engine and the same five-leg
+sequencing, with the first turn at station 6000 m, a 5700 m downwind offset and
+a 1100 ft base leg 7900 m from the threshold. Real approach gates begin only on the final leg.
 
-Dual-engine glide starts clean at 2800 ft / 10.5 km, 650 m left of the
+Dual-engine glide starts clean at 3870 ft / 15.7 km, 650 m left of the
 runway and 10 degrees off runway heading. Both engines fail
 after two seconds; automatic speed control, AP, reverse and powered go-around
 remain unavailable. Simplified battery/control authority and a game glide FD
@@ -550,8 +561,8 @@ clip takes priority over ordinary height cues. Recovery removes a queued or
 paused stale stall clip. Radio is ducked during safety speech.
 
 `missions/recovery.js` handles all landing-required levels after TOGA. It
-normally observes actual 3000 ft / 150–220 kt / gear / flap cleanup and three seconds
-of stability (five for windshear), allowing the actual jammed setting. It then issues a coastal
+observes actual 3000 ft / 150–220 kt / gear / flap cleanup and three seconds
+of stability, allowing the actual jammed setting. It then issues a coastal
 return route from the current location; it never assigns position, velocity,
 engine status or repairs system capabilities. The route uses sea-side points,
 3000/2500/2200 ft descent stages and a base/final intercept. Full ILS uses a
@@ -564,12 +575,13 @@ from the aborted final. Physical touchdown configuration remains required.
 The rain and fog exercise uses 1200 ft and a pair of left turns for a
 short return from the runway track. A decision below 100 ft costs 10 points.
 Night, rain and fog, and ILS loss require visual reference at 200 ft and
-through touchdown. Fog visibility/cloud base improve smoothly over 60 seconds after safe recovery;
-the windshear field fades on the same schedule after escape. This deterministic
-weather progression permits a later landing without resetting the aircraft.
-The explicit go-around drill remains a climb/cleanup lesson; all other arrival,
-circuit and fault missions continue until real landing and stopping. Only the
-three prior go-around-clearing lesson revisions invalidate their old records.
+through touchdown. Fog visibility/cloud base improve smoothly over 60 seconds after safe recovery.
+The windshear exercise ends in flight. After TOGA and escape or early avoidance,
+the aircraft must climb above 2000 ft at 150–220 kt with gear up and flaps at
+1 or less. Five continuous seconds with vertical speed above 0.5 m/s, pitch
+between 0 and 20 degrees, bank below 12 degrees and no stall or terrain alert
+complete the exercise. The FD continues to guide toward 3000 ft. Revision 3
+separates this score from previous return-to-land attempts.
 
 Recovery legs keep their own live ATC altitudes; they do not reuse the original
 1500/1250 ft circuit voice clearances. The initial return instruction and final

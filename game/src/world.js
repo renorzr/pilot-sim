@@ -1,3 +1,4 @@
+import {createTrainingGate} from './training-gates.js';
 import {cockpitLighting} from './views/cockpit-lighting.js';
 import {createScrapeEffects} from './history/scrape-effects.js';
 import {GLOBAL_RADIUS} from './terrain/global-terrain.js';
@@ -357,6 +358,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
   }
   const resizeObserver=new ResizeObserver(resize);resizeObserver.observe(host);resize();
   scene.add(camera);
+  const updateGate=airportId==='training'?createTrainingGate(scene):null;
   const cityCamera=new THREE.PerspectiveCamera();
   const regionWorld=realAirport?createRegionWorld(scene,airport,regionalWater,surfaceColor,cityTerrain):null;
   const enrouteGround=hasGlobal?createEnrouteGround(scene,airport,regionalWater,()=>{dirty=true;},undefined,surfaceColor):null;
@@ -370,6 +372,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
     update(s,motion=sampleCabinMotion(s),{cinematic=false,cinematicTime=null,cruise=null,replay=null,history=null,view=defaultView,dt=.016,render=true,frameTime=null}={}) {
       if(disposed)return;
       updateCount++;
+      if(updateGate)updateGate(replay?{}:s);
       requestAircraft(s.aircraft??airport.aircraft);
       if(replay&&!aircraftReady)return;
       oceanWorld?.update(s,replay?.sampleState);

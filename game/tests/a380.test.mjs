@@ -61,10 +61,18 @@ test('authored double-deck GLB has 22 wheels, exact overall bounds, external UV 
  s.gear=false;s.gearPosition=0;s.time=.1;visual.update(s,.1);for(const name of ['MainGear_L','MainGear_R','BodyGear_L','BodyGear_R','NoseGear'])assert.equal(scene.getObjectByName(name).visible,false);visual.dispose();
 });
 
-test('unified training preserves model-specific records and recommends A380 after the original lessons',()=>{
- assert.equal(LEVELS.length,14);assert.equal(TRAINING_MISSIONS.length,17);assert.equal(AIRCRAFT_MISSIONS.length,3);assert.equal(new Set(TRAINING_MISSIONS.map(l=>l.id)).size,17);assert(TRAINING_MISSIONS.every((l,i)=>l.order===(i<2?i+1:i+4)&&(l.stage??'training')==='training'));assert.equal(nextLevel('dual-glide').id,'a380-takeoff');assert.equal(nextLevel('a380-takeoff').id,'a380-landing');assert.equal(nextLevel('a380-engine-out'),null);
- for(const l of AIRCRAFT_MISSIONS)for(const text of [l.title,l.category,l.duration,l.goal,l.focus,l.description,l.keys,...l.objectives])assert(!/\p{Script=Han}/u.test(t(text,'en')),text);
- const s=createFlight(null,{levelId:'a380-takeoff'});s.result={success:true,levelCleared:true,score:90};const p=recordResult(normalizeProgress(null),s);assert.equal(p.levels['a380-takeoff'].bestScore,90);assert.equal(recommendedLevel(p).id,'takeoff');const completed=normalizeProgress({levels:Object.fromEntries(LEVELS.map(l=>[l.id,{bestScore:90,revision:l.revision}]))});assert.equal(recommendedLevel(completed).id,'a380-takeoff');assert.equal(createFlight(null,{levelId:'takeoff'}).aircraft.model,'a320');
+test('retired A380 presets do not affect training records or navigation',()=>{
+ assert.equal(TRAINING_MISSIONS.length,18);
+ assert(LEVELS.every(l=>l.aircraftModel==='a320'));
+ assert.equal(nextLevel('dual-glide'),null);
+ const p=normalizeProgress(null);
+ for(const l of AIRCRAFT_MISSIONS){
+  assert.equal(nextLevel(l.id),null);
+  const s=createFlight(null,{levelId:l.id});
+  s.result={success:true,levelCleared:true,score:90};
+  assert.equal(recordResult(p,s),p);
+ }
+ assert.equal(recommendedLevel(p).id,'taxi');
 });
 
 for(const level of AIRCRAFT_MISSIONS)test('control-path whole A380 exercise: '+level.id,()=>{

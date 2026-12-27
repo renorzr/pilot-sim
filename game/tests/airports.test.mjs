@@ -19,7 +19,7 @@ test('Daxing mission menu and briefings are fully translated',()=>{
 });
 
 test('Daxing pack retains real source geometry and an independent runway coordinate frame',()=>{
- assert.equal(LEVELS.length,14);assert.equal(AIRPORT_MISSIONS.length,22);assert.equal(DAXING.data.runways.length,4);
+ assert.equal(LEVELS.length,18);assert.equal(AIRPORT_MISSIONS.length,22);assert.equal(DAXING.data.runways.length,4);
  assert(DAXING.data.osm.features.some(f=>f.id==='relation/12731810'&&f.geometry.length>100));
  assert.equal(DAXING.data.dem.heights.length,DAXING.data.dem.columns*DAXING.data.dem.rows);
  const r=DAXING.data.runways.find(r=>r.ends.some(e=>e.id==='17L')),a=r.ends.find(e=>e.id==='17L'),b=r.ends.find(e=>e.id==='35R');
@@ -73,6 +73,6 @@ test('Daxing bilingual recordings match runway and language duration while gener
 });
 
 test('airport records do not change training recommendations, counts or next-stage navigation',()=>{
- const p=normalizeProgress({levels:{takeoff:{bestScore:90},'daxing-takeoff':{bestScore:95,revision:2}}});assert.equal(recommendedLevel(p).id,'short-landing');assert.equal(p.levels.takeoff.bestScore,90);assert.equal(p.levels['daxing-takeoff'].bestScore,95);
- assert.equal(nextLevel('daxing-takeoff').id,'daxing-landing');assert.equal(nextLevel('daxing-landing').id,'xiaoshan-takeoff');assert.equal(nextLevel('dual-glide').id,'a380-takeoff');
+ const p=normalizeProgress({levels:{takeoff:{bestScore:90},'daxing-takeoff':{bestScore:95,revision:2}}});assert.equal(recommendedLevel(p).id,'taxi');assert.equal(p.levels.takeoff.bestScore,90);assert.equal(p.levels['daxing-takeoff'].bestScore,95);
+ assert.equal(nextLevel('daxing-takeoff').id,'daxing-landing');assert.equal(nextLevel('daxing-landing').id,'xiaoshan-takeoff');assert.equal(nextLevel('dual-glide'),null);
 });

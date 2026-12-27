@@ -20,8 +20,8 @@ test('warning state is checkpointed and visual sampling never alters the stall p
 test('ordinary takeoff and normal landings do not raise a red stall warning',()=>{
  for(const id of['takeoff','short-landing']){const s=createFlight(null,{levelId:id});for(let i=0;i<15000&&!s.result;i++){advanceFlight(s,pilotInput(s),.02);assert(!s.stallWarning.active,`${id} ${s.time}`);}assert(s.result?.levelCleared);}
 });
-test('only landing missions enter recovery routes',()=>{
- for(const l of LEVELS){assert.equal(requiresLanding(createFlight(null,{levelId:l.id})),!['takeoff','goaround','autopilot','windshear','rejected-takeoff'].includes(l.kind));}
+test('advanced A320 tasks require a landing after a missed approach',()=>{
+ for(const l of LEVELS){assert.equal(requiresLanding(createFlight(null,{levelId:l.id})),!['taxi','takeoff','handling','energy','basic-landing','goaround','autopilot','rejected-takeoff','windshear'].includes(l.id));}
 });
 for(const id of['short-landing','ils-approach','ils-loss','athr-failure','flap-jam'])test(`a continuous missed approach in ${id} ends only after a real landing`,()=>{
  const s=createFlight(null,{levelId:id});let ga=false,seenReturn=false,maxJump=0,returnFault=null;

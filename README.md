@@ -3,7 +3,7 @@
 **[Play online](https://renorzr.github.io/pilot-sim/) · [简体中文](README.zh-CN.md) · [MIT License](LICENSE)**
 
 An A320-inspired airliner game for the browser: cockpit and exterior views, live instruments,
-real-time 3D scenery, simplified flight physics, 21 training exercises and an optional challenge across A320 and A380.
+real-time 3D scenery, simplified flight physics, 22 training exercises and an optional challenge across A320 and A380.
 Switch the entire interface **and pilot/tower recordings** between Chinese and English. Chinese voices are selected from E, G, H, J and Xiaoxiao. One pilot stays with the flight; departure and destination controllers are selected independently and may match each other, while remaining different from the pilot. Pilots sound dry inside the cockpit and use live VHF outside; controllers always use VHF. English retains its existing voice profiles.
 
 ![Cockpit, instruments and English radio captions](docs/images/cockpit.png)
@@ -14,7 +14,7 @@ buildings/procedures. It is not a certified simulator or an aircraft operating g
 
 ## Three stages
 
-- **Flight Training**: 18 A320 lessons and 3 A380 exercises, with aircraft labels and saved scores.
+- **Flight Training**: 19 A320 lessons and 3 A380 exercises, with aircraft labels and saved scores.
 - **Airline Operations**: Eleven airports — Beijing Daxing, Hangzhou Xiaoshan, Singapore Changi, Osaka Kansai, New York Kennedy, Los Angeles, New York LaGuardia Chengdu Shuangliu, Shanghai Hongqiao, Shanghai Pudong and Hong Kong Chek Lap Kok — connected by 110 directional flights on an offline world map, plus 22 standalone airport practices. Use the arrows to cycle through the A319, A320, A321-211, A330-342, A380 and 737-300. Drag the aircraft to rotate it. Double-click it or focus it and press Enter to change livery. Each model starts in Cloudline Air colours and keeps its own livery preference and best scores. A380 is currently unavailable at LaGuardia and Hong Kong’s Code E N24 stand; training and historical missions retain their authored aircraft.
 - **Historical Scenarios**: US Airways 1549 — manage a bird strike, fly a continuous Hudson River ditching and organize evacuation. Qantas 32 — assess engine and system damage, return to Changi 20C, stop on the runway and coordinate safe disembarkation. QF32 offers fixed historical damage and seeded random challenges with separate records; stage retries preserve damage. Both scenarios include guided/challenge modes, unscored final-approach practice and original bilingual crew recordings. Sichuan 8633 adds an A319 windshield-loss scenario with immediate buffeting, a retrieve/drag/hold oxygen-mask task, separate hypoxia and cold exposure, snow-covered terrain and a manual diversion to Shuangliu; see [scope and sources](docs/HISTORICAL-SICHUAN8633.md). See [QF32 scope and sources](docs/HISTORICAL-QF32.md).
 
@@ -135,15 +135,16 @@ when cloning or copying the project, particularly on Windows.
 | 10 | Night landing | Identify lights at Changi 02L and assess visibility at 200 ft |
 | 11 | Crosswind & wet runway | Correct drift, align touchdown and manage braking |
 | 12 | Rain & fog decision | Go around without visual reference, return as weather improves and land |
-| 13 | Autothrust failure | Release THR LK, manage thrust manually and land |
-| 14 | Flap jam | Use actual CONF 2, revised speed and the landing checklist |
-| 15 | Engine-out return | Handle a takeoff engine failure and return on the remaining engine |
-| 16 | Approach windshear | Escape or avoid the encounter, return and land |
-| 17 | Dual-engine glide | Manage energy and configuration for an unpowered landing |
-| 18 | A380 four-engine takeoff | Manage heavy-aircraft rotation and climb |
-| 19 | A380 approach and landing | Configure early, flare and stop with inboard reverse |
-| 20 | A380 one engine inoperative | Maintain a stable climb with three engines |
-| 21 | Turn onto final | Intercept from the side, configure, flare and stop |
+| 13 | Rejected takeoff | Respond to degraded braking, select idle and stop on the runway |
+| 14 | Autothrust failure | Release THR LK, manage thrust manually and land |
+| 15 | Flap jam | Use actual CONF 2, revised speed and the landing checklist |
+| 16 | Approach windshear | Escape or avoid the encounter, clean up and climb steadily above 2000 ft for 5 seconds |
+| 17 | Engine-out return | Handle a takeoff engine failure and return on the remaining engine |
+| 18 | Dual-engine glide | Manage energy and configuration for an unpowered landing |
+| 19 | A380 four-engine takeoff | Manage heavy-aircraft rotation and climb |
+| 20 | A380 approach and landing | Configure early, flare and stop with inboard reverse |
+| 21 | A380 one engine inoperative | Maintain a stable climb with three engines |
+| 22 | Turn onto final | Intercept from the side, configure, flare and stop |
 
 All lessons are selectable. Recommendations, best scores and stars are saved in
 this browser. A go-around in 05 leaves the landing objective incomplete.
@@ -159,7 +160,7 @@ prepare the approach yourself. FD provides guidance. AP1 is optional for Turn on
 controls engine output separately from lever position. Failed equipment stays
 failed through a go-around and return.
 
-![Training selection](docs/images/lessons.png)
+![Training selection screen](docs/images/lessons.png)
 
 ## Controls
 

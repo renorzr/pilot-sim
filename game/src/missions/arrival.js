@@ -9,7 +9,9 @@ const profiles={
  'crosswind':{x:-900,z:13500,altitude:1700,speed:195,heading:12},
  'short-landing':{x:-650,z:10500,altitude:1500,speed:195,heading:12},
  'ils-approach':{x:-1400,z:22000,altitude:3000,speed:210,heading:12},
- 'dual-glide':{x:-650,z:10500,altitude:2800,speed:185,heading:10},
+ 'athr-failure':{x:-900,z:14500,altitude:1500,speed:200,heading:12},
+ 'flap-jam':{x:-900,z:15000,altitude:1500,speed:200,heading:12},
+ 'dual-glide':{x:-650,z:15700,altitude:3870,speed:185,heading:10},
 };
 export const ilsStarts={
  standard:{label:'标准切入',...profiles['ils-approach']},

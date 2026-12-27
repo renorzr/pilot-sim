@@ -2,6 +2,7 @@ import {initializeAutopilot,autopilotChecks,autopilotInstruction,updateAutopilot
 import {airExercise,initializeAirExercise,assessAirExercise,airChecks,airInstruction} from './basic-air.js';
 import {takeoffFlapsReady} from '../aircraft/flaps.js';
 import {flightLimits} from '../sim/flight-envelope.js';
+import {initializeRejection,rejectionInstruction,rejectionChecks,assessRejection} from './rejected-takeoff.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
 import {recoveryInstruction} from './recovery.js';
 import {initializeArrival,preparedAtTouchdown} from './arrival.js';
@@ -16,6 +17,7 @@ export function initializeLevel(s,level,options={}){
  s.levelId=level.id;
  s.mission={kind:level.kind,triggered:false,triggerTime:null,acknowledged:false,responseTime:null,clear:false,avoided:false,stableSeconds:0,practice:false,events:[],initialHeading:0,maxHeadingError:0,minSpeed:999,alert:null};
  if(level.stage==='history'&&level.kind==='off-field'&&level.offField)s.mission.layoutId=level.offField.id;
+ if(level.kind==='rejected-takeoff')initializeRejection(s);
  if(level.startZ){
   s.z=level.startZ;s.y=aircraftDefinition(s).airframe.referenceHeight+15.24+Math.tan(3*RAD)*s.z;s.previousRA=(s.y-aircraftDefinition(s).airframe.referenceHeight)*FT;
   s.checkpointLabel='关卡起点';
@@ -49,7 +51,7 @@ export function levelGoAround(s){
  if(!s.mission)return;
  const m=s.mission;
  onExpandedGoAround(s);
- if(m.responseTime===null)m.responseTime=s.time;
+ if(m.kind!=='rejected-takeoff'&&m.responseTime===null)m.responseTime=s.time;
  if(m.kind==='goaround')m.alert=null;
  if(m.kind==='windshear'&&!m.triggered){m.avoided=true;m.clear=true;m.events.push({type:'early-avoidance',time:s.time});}
 }
@@ -74,6 +76,14 @@ export function beforeLevelPhysics(s,{emit,checkpoint,dt=0}){
   m.clear=true;m.alert=null;event(s,'clear','已脱离风切变 · 加速后再收轮、收襟翼','Clear of wind shear',emit);checkpoint(s,'脱离后 · 恢复爬升');
  }
 }
+function stableEscape(s,r,ra){
+ const m=s.mission;
+ return s.goAround&&m.responseTime!==null&&(m.triggered||m.avoided)&&m.clear&&windStrength(s)<.025&&
+  s.airborne&&!s.landed&&s.verticalSpeed>.5&&!s.airData.stalled&&!s.terrain.level&&
+  Math.abs(s.roll)<12*RAD&&s.pitch>0&&s.pitch<20*RAD&&
+  s.gearPosition<.02&&s.flapPosition<=1.05&&s.speed*KT>=r.go[0]&&s.speed*KT<=r.go[1]&&
+  ra>=getLevel(s.levelId).targetAltitude;
+}
 export function levelChecks(s){
  if(s.mission?.kind==='autopilot')return autopilotChecks(s);
  const expanded=expandedChecks(s);if(expanded)return expanded;
@@ -87,26 +97,39 @@ export function levelChecks(s){
  ];
  if(m.kind==='takeoff')return[...(s.levelId==='takeoff'?[{label:'襟翼起飞档',ok:m.takeoffConfigured??takeoffFlapsReady(s)}]:[]),{label:`空速保持 ${r.takeoff[0]}–${r.takeoff[1]} kt`,ok:s.speed*KT>=r.takeoff[0]&&s.speed*KT<=r.takeoff[1]},{label:'离地并保持正爬升',ok:s.airborne&&s.verticalSpeed>.5},{label:'起落架收起到位',ok:s.gearPosition<.02},{label:'高度达到 500 ft',ok:ra>=500},{label:`航向保持 ${Math.round(runwayHeading(s))}° ±15°`,ok:Math.abs(wrap(s.yaw))<15*RAD},{label:'保持稳定 3 秒',ok:m.stableSeconds>=3}];
  if(m.kind==='engine-out')return[{label:'识别 ENG 1 失效',ok:m.triggered},{label:'C 确认故障提示',ok:m.acknowledged},{label:'剩余发动机提供推力',ok:remainingThrust(s)},{label:'正爬升、起落架收起',ok:s.gearPosition<.02&&s.verticalSpeed>.5},{label:`1000 ft / ${r.engine[0]}–${r.engine[1]} kt / 航向 ±15°`,ok:ra>=1000&&s.speed*KT>=r.engine[0]&&s.speed*KT<=r.engine[1]&&heading<15},{label:'保持稳定 5 秒',ok:m.stableSeconds>=5}];
- if(m.kind==='windshear'&&s.mission.recovery?.stage==='return'&&s.route?.inFinal)return[{label:'已脱离 / 避让风切变',ok:m.clear||m.avoided},{label:'实际着陆构型与检查',ok:s.gearPosition>.98&&Math.abs(s.flapPosition-s.landingConfig)<.05&&s.landingChecklistConfirmed},{label:'着陆并制动至停稳',ok:s.landed&&s.airData.groundSpeed<.6}];
- if(m.kind==='windshear'&&s.mission.recovery?.stage==='return')return[{label:'已脱离 / 避让风切变',ok:m.clear||m.avoided},{label:'按 ND 海侧返场',ok:true},{label:'最终落地停稳',ok:false}];
+ if(m.kind==='rejected-takeoff')return rejectionChecks(s);
  if(m.kind==='goaround'||m.kind==='windshear')return[
   {label:m.kind==='windshear'?'识别警告 / 提前避让':'接收复飞指令',ok:m.triggered||m.avoided},
   {label:'TOGA · 建立复飞',ok:s.goAround&&s.verticalSpeed>.5},
   ...(m.kind==='windshear'?[{label:'脱离切变后再清理构型',ok:m.clear}]:[]),
   {label:'起落架收起 / 襟翼 ≤1',ok:s.gearPosition<.02&&s.flapPosition<=1.05},
-  {label:`${l.targetAltitude} ft 附近 / ${r.go[0]}–${r.go[1]} kt`,ok:ra>=l.targetAltitude-30&&s.speed*KT>=r.go[0]&&s.speed*KT<=r.go[1]},
+  ...(m.kind==='windshear'?[{label:'2000 ft 以上 · 150–220 kt · 稳定正爬升',ok:stableEscape(s,r,ra)}]:[
+  {label:`${l.targetAltitude} ft 附近 / ${r.go[0]}–${r.go[1]} kt`,ok:ra>=l.targetAltitude-30&&s.speed*KT>=r.go[0]&&s.speed*KT<=r.go[1]}]),
   {label:`保持稳定 ${m.kind==='windshear'?5:3} 秒`,ok:m.stableSeconds>=(m.kind==='windshear'?5:3)},
  ];
  return [];
 }
 function finish(s,title,detail,score){s.result={success:true,title,detail,score:Math.round(clamp(score,25,100)),levelCleared:!s.mission.practice};}
-export function afterLevelPhysics(s,dt,previous,checkpoint){
+export function afterLevelPhysics(s,dt,previous,checkpoint,emit){
+ if(s.mission?.kind==='rejected-takeoff')return assessRejection(s,dt,emit,checkpoint);
  if(s.mission?.kind==='autopilot')return updateAutopilot(s,dt,checkpoint);
  if(s.mission?.kind==='airline'||s.mission?.kind==='taxi')return;
  if(isExpanded(s)){afterExpanded(s,dt);return;}
  if(!s.mission)return;
  const r=ranges(s),m=s.mission,l=getLevel(s.levelId),ra=height(s),heading=Math.abs(wrap(s.yaw-m.initialHeading))/RAD;
  if(m.kind==='engine-out'&&m.triggered){m.maxHeadingError=Math.max(m.maxHeadingError,heading);m.minSpeed=Math.min(m.minSpeed,s.speed*KT);}
+ if(m.kind==='windshear'){
+  if(s.result){
+   if(s.landed&&s.result.success){s.result.levelCleared=false;s.result.detail='需要脱离切变并恢复稳定爬升。';}
+   return;
+  }
+  m.stableSeconds=stableEscape(s,r,ra)?m.stableSeconds+dt:0;
+  if(m.stableSeconds+1e-6>=5){
+   const delay=m.avoided?0:Math.max(0,m.responseTime-m.triggerTime-2);
+   finish(s,'风切变处置完成','已避开或脱离切变，并连续稳定爬升 5 秒。',100-delay*4);
+  }
+  return;
+ }
  if(s.result){
   if(s.result.success){
    if(m.kind==='landing'&&s.landed){
@@ -115,7 +138,7 @@ export function afterLevelPhysics(s,dt,previous,checkpoint){
     const gates=ils&&basic&&(!s.arrival||preparedAtTouchdown(s))&&(l.scenario!=='full'||(s.gates.length===2&&s.gates.every(g=>g.passed&&!g.preset)&&s.landingChecklistConfirmed));
     s.result.levelCleared=gates&&!m.practice;
     if(!gates){s.result.title='已停稳 · 稳定进近待完善';s.result.detail=l.scenario==='full'?'接地前需完成着陆构型、检查单并通过两个稳定检查点，可重试本关。':'接地前需完成实际着陆构型和检查单，可重试本关。';}
-   }else if(m.kind==='windshear'&&s.landed){s.result.levelCleared=preparedAtTouchdown(s)&&(m.clear||m.avoided)&&m.recovery?.stage==='return'&&!m.practice;if(s.result.levelCleared){s.result.title='风切变返场着陆完成';s.result.detail='已脱离切变、连续返场并完成着陆停稳。';}}else{s.result.levelCleared=false;s.result.detail=m.kind==='landing'?'复飞是有效的安全选择。本关着陆目标尚未完成，可重新练习进近。':'本关目标是识别异常并脱离，请按关卡目标重试。';}
+   }else{s.result.levelCleared=false;s.result.detail=m.kind==='landing'?'复飞是有效的安全选择。本关着陆目标尚未完成，可重新练习进近。':'本关目标是识别异常并脱离，请按关卡目标重试。';}
   }
   return;
  }
@@ -167,7 +190,11 @@ export function levelInstruction(s){
   if(s.engines.length>2)return s.speed*KT<r.engine[0]?'空速偏低 · 减小爬升姿态，保持能量':'一发失效 · 使用其余三台发动机，跟随 FD 保持爬升';
   return s.speed*KT<r.engine[0]?'空速偏低 · 减小爬升姿态，保持能量':`单发爬升 · 保持航向，爬升至 1000 ft · 稳定 ${Math.min(5,m.stableSeconds).toFixed(0)}/5 s`;
  }
- if(m.kind==='windshear'&&!m.avoided){
+ if(m.kind==='rejected-takeoff')return rejectionInstruction(s);
+ if(m.kind==='windshear'){
+  if(s.goAround&&m.clear&&s.gearPosition<.02&&s.flapPosition<=1.05&&s.throttle<.9){
+   return `保持 150–220 kt · 2000 ft 以上稳定爬升 ${Math.floor(m.stableSeconds)}/5 s`;
+  }
   if(m.triggered&&!m.clear)return s.goAround?'TOGA · 跟随 FD，机翼平稳 · 脱离前保持构型':'WINDSHEAR · 推至 TOGA，中止进近';
  }
  if(s.goAround&&s.speed*KT>r.go[1])return '速度偏高 · L 选择 CL，让 A/THR 减速';

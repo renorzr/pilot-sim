@@ -50,7 +50,7 @@ import {FlightJourneyPanel} from './FlightJourneyPanel.jsx';
 import {GroundPanel,GroundPermission,PushbackPanel} from './GroundPanel.jsx';
 import {groundActive,groundFrozen,airportIntro,skipAirportIntro} from './missions/ground.js';
 import {useCallback,useEffect,useLayoutEffect,useRef,useState,useSyncExternalStore} from 'react';
-import {AirplaneLanding,AirplaneTakeoff,ArrowCounterClockwise,ArrowsOut,CheckCircle,Info,Keyboard,ListChecks,SquaresFour,Pause,Play,SpeakerHigh,SpeakerSlash,Warning,X,ArrowUp,ArrowDown,ArrowLeft,ArrowRight} from '@phosphor-icons/react';
+import {AirplaneLanding,AirplaneTakeoff,ArrowCounterClockwise,ArrowsOut,CheckCircle,Info,Keyboard,ListChecks,SquaresFour,Pause,Play,SpeakerHigh,SpeakerSlash,Warning,X} from '@phosphor-icons/react';
 import {skipUralDeparture,createFlight,adjustStick,centerStick,getInstruction,radioAltitude,stepFlaps,toggleGear,toggleAP,toggleApproach,setDetent,cycleAutoBrake,toggleReverse,confirmChecklist,restoreCheckpoint,acknowledgeLevel,confirmAction,toggleAutoThrust} from './flight.js';
 import {createWorld} from './world.js';
 import {boardingSource,playBoarding} from './audio/boarding-announcement.js';
@@ -112,7 +112,7 @@ export function App(){
   const airlineDraft=useRef(null);
   const language=useLanguage();
   const[portrait,setPortrait]=useState(()=>window.matchMedia('(orientation: portrait)').matches);
-  const scenery=useRef(null),flight=useRef(null),keys=useRef(new Set()),touch=useRef({}),running=useRef(false),sound=useRef(null),pointerStick=useRef(null),rate=useRef(1),rateOrigin=useRef(null),lastSpoken=useRef(0);
+  const scenery=useRef(null),flight=useRef(null),keys=useRef(new Set()),brakePointerId=useRef(null),running=useRef(false),sound=useRef(null),pointerStick=useRef(null),rate=useRef(1),rateOrigin=useRef(null),lastSpoken=useRef(0);
   const [views]=useState(()=>new FlightViews());
   const viewMode=views.selected.mode,temporary=!!views.temporary;
   const displayedView=useCallback(()=>activeView(flight.current,views.current),[views]);
@@ -154,7 +154,7 @@ export function App(){
   const [inputReset,setInputReset]=useState(0);
   const releaseInputs=useCallback(()=>{
     keys.current.clear();
-    touch.current={};
+    brakePointerId.current=null;
     pointerStick.current=null;
     cameraPointers.current.clear();
     if(!flight.current.result)centerStick(flight.current);
@@ -235,6 +235,18 @@ export function App(){
     if(playing&&!showLevels&&!help&&!portrait)releaseGameFocus();
   },[playing,showLevels,help,portrait,inputReset]);
   useEffect(()=>{const media=window.matchMedia('(orientation: portrait)'),sync=()=>{setPortrait(media.matches);if(media.matches)updatePlaying(false);};media.addEventListener('change',sync);sync();return()=>media.removeEventListener('change',sync);},[updatePlaying]);
+  useEffect(()=>{
+    // A landscape-to-landscape flip need not change the portrait media query.
+    const orientation=window.screen.orientation;
+    const target=orientation??window,event=orientation?'change':'orientationchange';
+    const coarse=window.matchMedia('(pointer: coarse)');
+    target.addEventListener(event,releaseControls);
+    coarse.addEventListener('change',releaseControls);
+    return()=>{
+      target.removeEventListener(event,releaseControls);
+      coarse.removeEventListener('change',releaseControls);
+    };
+  },[releaseControls]);
   useEffect(()=>{if(portrait&&!showLevels)document.querySelector('.orientation-dialog')?.focus();},[portrait,showLevels]);
   const selectView=useCallback(mode=>{if(views.temporary||cruise.current?.active||flight.current.sichuan?.skipAt!=null||!!flight.current.sichuan?.incapacitation||flight.current.result||mode==='exterior'&&!exteriorAllowed(flight.current))return;if(!setViewMode(views.selected,mode))return;
     if(running.current)releaseControls();else cameraPointers.current.clear();
@@ -404,7 +416,7 @@ export function App(){
       }else if(running.current&&worlds.ready()){
         if(rate.current!==1&&!canSichuanAccelerate(flight.current))resetRate();
         if(rateOrigin.current==='keyboard'&&flight.current.ground?.stage!=='leaving'&&(radioAltitude(flight.current)<1000||flight.current.goAround))resetRate();
-        const input=flightInput(keys.current,touch.current,pointerStick.current);
+        const input=flightInput(keys.current,{brake:brakePointerId.current!==null},pointerStick.current);
         const wasIncapacitated=!!flight.current.sichuan?.incapacitation;
         const wasPushing=flight.current.ground?.stage==='leaving';
         const wasGroundFrozen=!!(groundFrozen(flight.current)||arrivalPreview(flight.current)),previousAirport=flight.current.airportId;
@@ -586,11 +598,43 @@ export function App(){
   },[pause,retryStage,openHelp,help,showLevels,resetRate,releaseControls,act,publish,toggleRate,selectView,toggleResult,pauseReplay,stepReplay,openLevels,skipIntro,skipFailure,pauseFailure,views,releaseInputs]);
   function fullscreen(){if(cruise.current?.active)return;if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});else document.documentElement.requestFullscreen?.().catch(()=>{});}
   function toggleSound(){if(cruise.current?.active)return;setMuted(v=>{sound.current.muted=!v;if(!v)sound.current.cancelSpeech();return!v;});sound.current?.start().catch(()=>{});}
-  const pointer=key=>({disabled:paused,onPointerDown:e=>{if(!running.current||presentation.current?.active||cruise.current?.active)return;e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);const nudge={up:[-.08,0],down:[.08,0],right:[0,.08],left:[0,-.08]}[key];if(nudge){adjustStick(flight.current,...nudge);publish();}touch.current[key]=true;},onPointerUp:()=>{touch.current[key]=false;},onPointerCancel:()=>{touch.current[key]=false;},onLostPointerCapture:()=>{touch.current[key]=false;}});
-  function dragStick(e){const r=e.currentTarget.getBoundingClientRect();pointerStick.current={pointerId:e.pointerId,pitch:Math.max(-1,Math.min(1,(e.clientY-r.top)/r.height*2-1)),roll:Math.max(-1,Math.min(1,(e.clientX-r.left)/r.width*2-1))};}
-  const stickPointer={'aria-disabled':paused,onPointerDown:e=>{if(!running.current||cruise.current?.active)return;e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);dragStick(e);},onPointerMove:e=>{if(running.current&&pointerStick.current?.pointerId===e.pointerId)dragStick(e);},onPointerUp:e=>{if(pointerStick.current?.pointerId===e.pointerId)pointerStick.current=null;},onPointerCancel:()=>{pointerStick.current=null;},onLostPointerCapture:()=>{pointerStick.current=null;}};
+  function releaseBrake(e){
+    if(brakePointerId.current===e.pointerId)brakePointerId.current=null;
+  }
+  const brakePointer={
+    disabled:paused,
+    onPointerDown(e){
+      if(!running.current||presentation.current?.active||cruise.current?.active||brakePointerId.current!==null)return;
+      e.preventDefault();
+      e.currentTarget.setPointerCapture(e.pointerId);
+      brakePointerId.current=e.pointerId;
+    },
+    onPointerUp:releaseBrake,onPointerCancel:releaseBrake,onLostPointerCapture:releaseBrake,
+  };
+  function dragStick(e){
+    const r=e.currentTarget.getBoundingClientRect();
+    if(!r.width||!r.height){releaseStick(e);return;}
+    const axis=fraction=>Math.max(-1,Math.min(1,fraction*2-1));
+    pointerStick.current={pointerId:e.pointerId,pitch:axis((e.clientY-r.top)/r.height),roll:axis((e.clientX-r.left)/r.width)};
+  }
+  function releaseStick(e){
+    if(pointerStick.current?.pointerId===e.pointerId)pointerStick.current=null;
+  }
+  const stickPointer={
+    'aria-disabled':paused,
+    onPointerDown(e){
+      if(!running.current||presentation.current?.active||cruise.current?.active||pointerStick.current)return;
+      e.preventDefault();
+      e.currentTarget.setPointerCapture(e.pointerId);
+      dragStick(e);
+    },
+    onPointerMove(e){
+      if(running.current&&pointerStick.current?.pointerId===e.pointerId)dragStick(e);
+    },
+    onPointerUp:releaseStick,onPointerCancel:releaseStick,onLostPointerCapture:releaseStick,
+  };
   const orbitPointers={
-    onPointerDown:e=>{if(cruise.current?.active||displayedView().mode!=='exterior'||e.button!==0)return;e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);cameraPointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});},
+    onPointerDown:e=>{if(pointerStick.current?.pointerId===e.pointerId||brakePointerId.current===e.pointerId||cruise.current?.active||displayedView().mode!=='exterior'||e.button!==0)return;e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);cameraPointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});},
     onPointerMove:e=>{if(cruise.current?.active)return;const previous=cameraPointers.current.get(e.pointerId);if(!previous)return;const others=[...cameraPointers.current.entries()].filter(([id])=>id!==e.pointerId);if(others.length){const other=others[0][1],before=Math.hypot(previous.x-other.x,previous.y-other.y),after=Math.hypot(e.clientX-other.x,e.clientY-other.y);if(before>2&&after>2)zoomView(displayedView(),Math.log(before/after)/.0025);}else orbitView(displayedView(),e.clientX-previous.x,e.clientY-previous.y);cameraPointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});},
     onPointerUp:e=>{cameraPointers.current.delete(e.pointerId);},onPointerCancel:e=>{cameraPointers.current.delete(e.pointerId);},onLostPointerCapture:e=>{cameraPointers.current.delete(e.pointerId);},
     onDoubleClick:()=>{if(!cruise.current?.active)resetView(displayedView());},onContextMenu:e=>e.preventDefault(),
@@ -686,9 +730,9 @@ export function App(){
     {!temporary&&<>
     <fieldset {...flightControls}>
     {!resultActive&&displayViewMode==='cockpit'&&<div className="cockpit-rig" ref={cockpitRig}><CockpitFrame state={state} frameRef={cockpitTrim}/><SichuanWindshield state={state}/><Instruments state={state} onAction={playing&&!showLevels&&!help&&!cutsceneActive&&!intro?act:null}/>    <FCU state={state} onAction={act} physical/>
-    <AircraftControls key={inputReset} state={state} onAction={act} brakePointer={pointer('brake')}/>
+    <AircraftControls key={inputReset} state={state} onAction={act} brakePointer={brakePointer}/>
 </div>}
-    {!resultActive&&viewMode!=='cockpit'&&!pushing&&!showLevels&&!help&&!intro&&!rescuing&&<ExternalView inputReset={inputReset} state={state} onAction={act} instrumentActive={playing&&!cutsceneActive} brakePointer={pointer('brake')} expanded={externalInstruments} stick={<StickReadout yoke={!!state.systems.power} ground={ground} pitch={state.stickPitch} roll={state.stickRoll} pointer={stickPointer}/>}/>}
+    {!resultActive&&viewMode!=='cockpit'&&!pushing&&!showLevels&&!help&&!intro&&!rescuing&&<ExternalView inputReset={inputReset} state={state} onAction={act} instrumentActive={playing&&!cutsceneActive} brakePointer={brakePointer} expanded={externalInstruments} stick={<StickReadout yoke={!!state.systems.power} ground={ground} pitch={state.stickPitch} roll={state.stickRoll} pointer={stickPointer}/>}/>}
     {!resultActive&&viewMode==='cockpit'&&!showLevels&&!help&&!pushing&&!intro&&!rescuing&&<div className="cockpit-stick-panel"><StickReadout yoke={!!state.systems.power} ground={ground} pitch={state.stickPitch} roll={state.stickRoll} pointer={stickPointer}/></div>}
     </fieldset>
     {!resultActive&&!rescuing&&<header className="toolbar">
@@ -745,7 +789,10 @@ export function App(){
      {replayState.engines.map((e,i)=><span key={i}> · {i+1} {e.start.toUpperCase()} N1 {Math.round(e.n1)}% {Math.round(e.thrustN/1000)} kN</span>)}
     </output>}
     {resultActive&&<ReplayControls flight={state.airline?.flight??state.trainingFlight} onSeek={state.taca110?seekReplay:null} prelude={failureState} onSkipPrelude={skipFailure} onPausePrelude={pauseFailure} status={replayState} panel={resultPanel} onPanel={toggleResult} onPause={pauseReplay} onStep={stepReplay} onMenu={openLevels} onRestart={()=>reset(state.mode,true)}/>}
-  </div>{!temporary&&!state.result&&<aside className="touch-controls" aria-label="触屏操纵" inert={showLevels||portrait||cutsceneActive||paused}><span>↑ 前推压头 · ↓ 后拉抬头 · 松手回中</span><div className="touch-buttons"><button {...pointer('left')} aria-label="左转"><ArrowLeft/></button><button {...pointer('up')} aria-label="前推压机头"><ArrowUp/></button><button {...pointer('down')} aria-label="后拉抬机头"><ArrowDown/></button><button {...pointer('right')} aria-label="右转"><ArrowRight/></button><button {...pointer('brake')}>刹车</button></div></aside>}{portrait&&!showLevels&&<div className="orientation-guard"><section className="orientation-dialog" role="dialog" aria-modal="true" aria-labelledby="orientation-title" aria-describedby="orientation-description" tabIndex={-1}><div className="orientation-symbol" aria-hidden="true"><ArrowCounterClockwise size={34}/></div><h1 id="orientation-title">请横屏游玩</h1><p id="orientation-description">旋转设备或加宽窗口后继续。</p>{started&&<p className="orientation-paused">飞行已暂停，转回横屏后点击继续。</p>}<button disabled={cutsceneActive} className="orientation-language" onClick={()=>setLanguage(language==='zh'?'en':'zh')}>{language==='zh'?'English':'ZH'}</button></section></div>}
+  </div>{!temporary&&!state.result&&<aside className="touch-controls" aria-label="触屏操纵" inert={showLevels||portrait||cutsceneActive||paused}>
+    <StickReadout ground={ground} pitch={state.stickPitch} roll={state.stickRoll} pointer={stickPointer}/>
+    <button {...brakePointer} aria-pressed={state.brake}>刹车</button>
+  </aside>}{portrait&&!showLevels&&<div className="orientation-guard"><section className="orientation-dialog" role="dialog" aria-modal="true" aria-labelledby="orientation-title" aria-describedby="orientation-description" tabIndex={-1}><div className="orientation-symbol" aria-hidden="true"><ArrowCounterClockwise size={34}/></div><h1 id="orientation-title">请横屏游玩</h1><p id="orientation-description">旋转设备或加宽窗口后继续。</p>{started&&<p className="orientation-paused">飞行已暂停，转回横屏后点击继续。</p>}<button disabled={cutsceneActive} className="orientation-language" onClick={()=>setLanguage(language==='zh'?'en':'zh')}>{language==='zh'?'English':'ZH'}</button></section></div>}
     {showLevels&&<HomeMenu {...{catalogViews,airlineDraft,firstMenu,state,started,progress,historyProgress,languageSwitch,logbook,selectionError}}
       settings={{muted,toggleSound,cloudLimit,changeClouds:cycleClouds,cabinScale,changeCabin:cycleCabin}}
       onHelp={()=>setHelp(true)}

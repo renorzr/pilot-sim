@@ -1,3 +1,4 @@
+import {triggerEntry} from './check-entry-transition.mjs';
 // Run against a local static build with Chromium CDP, one case at a time.
 import assert from 'node:assert/strict';
 import {setTimeout as sleep} from 'node:timers/promises';
@@ -11,9 +12,9 @@ import {boardingSource} from '../game/src/audio/boarding-announcement.js';
 const [url,scenario]=process.argv.slice(2);
 assert(['loop','change','failure'].includes(scenario));
 const dir=await evidenceDirectory('boarding',scenario);
-const b=await connect(url,...(scenario==='loop'?[960,600]:[900,540]),process.argv[4]),log=[],start=Date.now();
+const b=await connect(url,...(scenario==='loop'?[960,600]:[900,540]),process.argv[4]?.startsWith('--')?null:process.argv[4],process.argv.includes('--swiftshader')?.5:1),log=[],start=Date.now();
 const card='.dispatch-card',primary=card+' .primary-button';
-const ready='document.querySelector(".dispatch-card .primary-button")?.disabled===false';
+const ready='!document.querySelector(".entry-transition")&&document.querySelector(".dispatch-card .primary-button")?.disabled===false';
 const settle=()=>b.evaluate('new Promise(r=>requestAnimationFrame(r))');
 async function click(selector){
  await b.evaluate(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({block:'nearest'})`);
@@ -63,6 +64,8 @@ async function monitor(nodes){
  const output=gains.find(g=>gains.filter(n=>n.context===g.context).length===1);
  if(!output)return null;
  const c=output.context,rate=c.sampleRate;
+ let clickClock;
+ document.querySelector('.enter-flight').addEventListener('click',()=>{clickClock=c.currentTime;},{capture:true,once:true});
  const module=new Blob([`
  registerProcessor('capture',class extends AudioWorkletProcessor{
   data=new Float32Array(4096);
@@ -99,7 +102,7 @@ async function monitor(nodes){
  };
  output.connect(tap);
  return async (action,urls)=>{
-  const info={state:c.state,clock:c.currentTime,gain:output.gain.value,rate,peak,frame,zero,
+  const info={state:c.state,clickClock,clock:c.currentTime,gain:output.gain.value,rate,peak,frame,zero,
    elapsed:zero==null?0:(count-zero)/rate};
   if(action!=='measure')return info;
   // Decode references *after* recording. Enumerating live source nodes
@@ -187,17 +190,21 @@ async function until(condition,seconds){
 async function open(route,slow=false){
  const src=boardingSource(route);
  urls=[...['terminal','chime'].map(kind=>src.slice(0,src.lastIndexOf('/')+1)+sounds[kind].sha256.slice(0,20)+'.flac'),src];
- networkStart=b.events.length;
- await throttle(true);
- // Hold media requests until the observer is connected even with a warm
- // HTTP cache. The browser still fetches and decodes the real responses.
- await b.send('Fetch.enable',{patterns:[{urlPattern:'*boarding-announcements/*'}]});
- await b.click('.enter-flight');
+ // Observe the prepared output before the real click, including the
+ // first samples of the random loop. Throttle the subsequent scene load.
+ await b.waitFor(`performance.getEntriesByType('resource').some(r=>r.name.endsWith('${src}'))`);
  await attach();
- assert(probe,'No briefing audio output');
- await b.send('Fetch.disable');
+ assert(probe,'No prepared audio output');
+ const before=await audio();
+ assert.equal(before.peak,0);
+ await throttle(true);
+ const verify=await triggerEntry(b,'.enter-flight',slow?'mouse':'keyboard',true);
  const media=await until(a=>a.elapsed>0,30);
- log.push(media);console.log(media);
+ const onset=(media.frame+media.zero)/media.rate-media.clickClock;
+ log.push({media,onset});console.log({media,onset});
+ assert(onset>=0&&onset<.5);
+ const transition=await verify();
+ log.push(transition);
  await throttle(false);
  const first=await observe('playing');
  assert(first.flight.startsWith(route.flight.number));
@@ -247,12 +254,15 @@ try{
  await b.send('Network.enable');
  const loop=scenario==='loop';
  await language(loop?'en':'zh-CN');
+ networkStart=b.events.length;
+ if(scenario==='failure'){
+  await b.send('Network.setCacheDisabled',{cacheDisabled:true});
+  await b.send('Network.setBlockedURLs',{urls:['*boarding-announcements*']});
+ }
  if(!await b.evaluate('!!document.querySelector(".world-route-map")'))await click('[data-stage-id=airline]');
  await b.waitFor('!!document.querySelector(".world-route-map")');
  if(scenario==='failure'){
   await route('sin-pvg');
-  await b.send('Network.setCacheDisabled',{cacheDisabled:true});
-  await b.send('Network.setBlockedURLs',{urls:['*boarding-announcements*']});
   await click('.enter-flight');
   await checkReady();
   assert(b.events.filter(e=>e.method==='Network.loadingFailed'&&e.params.blockedReason==='inspector').length>=3);

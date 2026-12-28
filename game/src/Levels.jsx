@@ -1,3 +1,4 @@
+import {entryOrigin} from './EntryTransition.jsx';
 import {UralResult} from './history/ural178/Panel.jsx';
 import {crossingRestrictionDetail} from './missions/airline-navigation.js';
 import {t} from './i18n/index.js';
@@ -290,7 +291,7 @@ function Catalog({catalogViews,stage,progress,historyProgress,currentId,onChoose
    </div>
    {!ready&&<small role="status">机组语音资源未准备完整，暂不可进入。</small>}
    <footer>
-    <MenuButton primary className="enter-level" disabled={!ready} onClick={()=>onChoose(level.id)}>{history?'进入简报':'开始训练'}<ArrowRight/></MenuButton>
+    <MenuButton primary className="enter-level" disabled={!ready} onClick={event=>onChoose(level.id,{},{origin:entryOrigin(event)})}>{history?'进入简报':'开始训练'}<ArrowRight/></MenuButton>
     {!history&&<MenuButton className="practice" onClick={()=>onChoose(level.id,{practice:true})}>阶段练习</MenuButton>}
    </footer>
   </aside>

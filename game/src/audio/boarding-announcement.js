@@ -12,20 +12,42 @@ export function boardingSource(airline){
 
 const shared=name=>siteUrl('assets/boarding-announcements/'+sounds[name].sha256.slice(0,20)+'.flac');
 
-// Each briefing owns its audio clock. Scheduled sources stay in sync through
-// scene-loading stalls, a suspended context and explicit mute/unmute.
-export function playBoarding(src,host=window){
+// Keep only the selected flight. On activation the briefing takes ownership
+// of the decoder and pending downloads, so closing the planner cannot cut it off.
+export function createBoardingPlayer(host=window){
+ let prepared;
+ function dispose(){
+  prepared?.stop();
+  prepared=null;
+ }
+ function select(src){
+  if(!src){dispose();return;}
+  prepared??=prepare(host);
+  prepared?.select(src);
+ }
+ function play(src,muted=false){
+  select(src);
+  const session=prepared;
+  prepared=null;
+  return session?.start(muted)??null;
+ }
+ return {select,play,dispose};
+}
+
+function prepare(host){
  const Context=host.AudioContext||host.webkitAudioContext;
  if(!Context)return null;
  let context;
  try{context=new Context();}catch{return null;}
  const output=context.createGain(),pending=new AbortController(),sources=new Set();
  output.connect(context.destination);
+ let selected,voice,voiceRequest;
  const closed=()=>pending.signal.aborted;
  function setMuted(muted){output.gain.value=muted?0:1;}
  function stop(){
   if(closed())return;
   pending.abort();
+  voiceRequest?.abort();
   detachRetry();
   host.removeEventListener('pagehide',stop);
   context.removeEventListener('statechange',stateChanged);
@@ -55,12 +77,12 @@ export function playBoarding(src,host=window){
  function resume(){
   if(context.state==='suspended')context.resume().catch(stateChanged);
  }
- async function load(url){
+ async function load(url,signal=pending.signal){
   try{
-   const response=await host.fetch(url,{signal:pending.signal});
-   if(!response.ok||closed())return null;
+   const response=await host.fetch(url,{signal});
+   if(!response.ok||signal.aborted)return null;
    const data=await response.arrayBuffer();
-   if(!closed())return await context.decodeAudioData(data);
+   if(!signal.aborted)return await context.decodeAudioData(data);
   }catch{/* A missing track must not interrupt the rest of the briefing. */}
   return null;
  }
@@ -78,11 +100,14 @@ export function playBoarding(src,host=window){
   node.start(when,loop?Math.random()*buffer.duration:0);
  }
 
- host.addEventListener('pagehide',stop);
- context.addEventListener('statechange',stateChanged);
- stateChanged();
- resume();
- const terminal=load(shared('terminal')),chime=load(shared('chime')),voice=load(src);
+ const terminal=load(shared('terminal')),chime=load(shared('chime'));
+ function select(src){
+  if(selected===src)return;
+  voiceRequest?.abort();
+  selected=src;
+  voiceRequest=new AbortController();
+  voice=load(src,voiceRequest.signal);
+ }
  async function round(due){
   const tone=await chime;
   if(closed())return;
@@ -95,11 +120,19 @@ export function playBoarding(src,host=window){
   // audio clock even if the main thread delivers the ended event late.
   schedule(speech,when,false,()=>round(when+speech.duration+30));
  }
- terminal.then(buffer=>{
-  if(closed())return;
-  const zero=context.currentTime+.025;
-  if(buffer)schedule(buffer,zero,true);
-  return round(zero+5);
- }).catch(stop);
- return {stop,setMuted};
+ function start(muted){
+  setMuted(muted);
+  host.addEventListener('pagehide',stop);
+  context.addEventListener('statechange',stateChanged);
+  stateChanged();
+  resume();
+  terminal.then(buffer=>{
+   if(closed())return;
+   const zero=context.currentTime+.025;
+   if(buffer)schedule(buffer,zero,true);
+   return round(zero+5);
+  }).catch(stop);
+  return {stop,setMuted};
+ }
+ return {select,start,stop};
 }

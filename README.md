@@ -181,6 +181,7 @@ Play in portrait or landscape. Rotating releases held controls and preserves thr
 | C | Acknowledge a fault, then confirm the landing checklist |
 | V / Space | Reverse after touchdown / hold wheel brakes |
 | 1 / 2 | Cockpit / exterior view |
+| Hold Tab in the cockpit | Look outside without flight controls or instruments. Drag to orbit and release Tab to return. |
 | Drag empty scenery / wheel or pinch | Orbit camera / exterior camera distance |
 | P / H | Pause / help |
 | K | Retry this phase. Use the restart button to restart the whole lesson. |
@@ -199,7 +200,7 @@ control displays the 2x/4x/8x drag stops and highlights the selected rate.
 
 ## Aircraft views, weather and sound
 
-- **Exterior aircraft:** original animated airliner with actual gear, flaps, spoilers, steering, control surfaces and independent engines. Exterior view follows from behind with a level horizon by default; drag to orbit and double-click to return behind the tail, including while paused. View choice is saved.
+- **Exterior aircraft:** original animated airliner with actual gear, flaps, spoilers, steering, control surfaces and independent engines. Exterior view follows from behind with a level horizon by default; drag to orbit and double-click to return behind the tail, including while paused. New flights and retries start in the cockpit. Pushback uses an exterior camera until taxi begins.
 - **External instruments:** compact flight/engine/configuration data, the same physical controls, and optional live PFD/ND/FCU. Camera changes preserve the aircraft and mission.
 - **PFD / ND / ECAM / FCU:** live flight data, vertical speed, ILS deviations,
   engine N1, actual gear/flap positions, targets and autoflight controls.

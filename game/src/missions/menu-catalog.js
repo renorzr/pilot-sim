@@ -1,18 +1,11 @@
 // Single display and progression order for the training catalog.
-const curriculum=[
- ['基础操纵',[
-  ['taxi','apron'],['takeoff','takeoff'],['handling','clouds'],['energy','glide'],['basic-landing','final'],['goaround','climb']
- ]],
- ['进阶操作',[
-  ['autopilot','clouds'],['ils-approach','final'],['circuit','circuit'],['night-landing','final'],['crosswind','rain'],['low-visibility','low-visibility']
- ]],
- ['应急处置',[
-  ['rejected-takeoff','takeoff'],['athr-failure','athr-failure'],['flap-jam','flap-jam'],['windshear','windshear'],['engine-out','engine-out'],['dual-glide','glide']
- ]]
+export const trainingStages=[
+ ['基础操纵',['taxi','takeoff','handling','energy','basic-landing','goaround']],
+ ['进阶操作',['autopilot','ils-approach','circuit','night-landing','crosswind','low-visibility']],
+ ['应急处置',['rejected-takeoff','athr-failure','flap-jam','windshear','engine-out','dual-glide']]
 ];
-export const trainingCovers=Object.fromEntries(curriculum.flatMap(([,items])=>items));
-export const trainingStages=curriculum.map(([name,items])=>[name,items.map(([id])=>id)]);
 export const trainingOrder=trainingStages.flatMap(([,ids])=>ids);
+export const trainingCovers=Object.fromEntries(trainingOrder.map(id=>[id,'training/'+id]));
 export function trainingSelection(recommended,saved,requestedId){
  return [requestedId,saved?.selected,recommended?.id].map(id=>id==='ils-loss'?'ils-approach':id).find(id=>trainingOrder.includes(id))??trainingOrder[0];
 }

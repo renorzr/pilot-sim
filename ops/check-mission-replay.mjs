@@ -176,11 +176,10 @@ try{
  if(await b.evaluate('document.documentElement.lang!=="zh-CN"'))await b.click('.language-switch');
  if(realAirport)await chooseAirportPractice(b,level);else{await click('[data-stage-id="training"]');await click('[data-level-id="'+level+'"]');await click('.enter-level');}
  await b.waitFor('!!document.querySelector(".flight-card .primary-button")&&!document.querySelector(".flight-card .primary-button").disabled',300000);
- if(realAirport)await click('[data-view-mode="exterior"]');
  await click('.flight-card .primary-button');
  if(level==='takeoff'&&!failure)await tap('KeyF','f');
  if(realAirport){
-  await b.waitFor('!!document.querySelector(".skip-intro")',10000);await click('.skip-intro');
+  await b.waitFor('!!document.querySelector(".skip-intro")',10000);await click('.skip-intro');await tap('Digit2','2');
   // A real overhead orbit limits the visible city footprint on software GPUs.
   const p=await b.evaluate('(()=>{for(let y=90;y<350;y+=20)for(let x=260;x<730;x+=20)if(document.elementFromPoint(x,y)?.classList.contains("external-camera-input"))return{x,y};})()');
   if(p){await b.send('Input.dispatchMouseEvent',{type:'mousePressed',...p,button:'left',buttons:1,clickCount:1});await b.send('Input.dispatchMouseEvent',{type:'mouseMoved',x:p.x,y:p.y+230,button:'left',buttons:1});await b.send('Input.dispatchMouseEvent',{type:'mouseReleased',x:p.x,y:p.y+230,button:'left',buttons:0,clickCount:1});}

@@ -9,7 +9,57 @@ export function greatCircle(a,b,steps=72){
 function unwrap(points,center){let previous=center;return points.map(([lon,lat])=>{const x=longitudeNear(lon,previous);previous=x;return[x,lat];});}
 function clipEdge(points,boundary,lower){const out=[];for(let i=0;i<points.length;i++){const a=points[i],b=points[(i+1)%points.length],ia=lower?a[0]>=boundary:a[0]<=boundary,ib=lower?b[0]>=boundary:b[0]<=boundary;if(ia)out.push(a);if(ia!==ib){const t=(boundary-a[0])/(b[0]-a[0]);out.push([boundary,a[1]+(b[1]-a[1])*t]);}}return out;}
 export function mapLandRings(rings,west,east){const center=(west+east)/2,out=[];for(const ring of rings){const p=unwrap(ring,center);for(const shift of[-360,0,360]){const moved=p.map(([lon,lat])=>[lon+shift,lat]);if(Math.max(...moved.map(p=>p[0]))<west||Math.min(...moved.map(p=>p[0]))>east)continue;const clipped=clipEdge(clipEdge(moved,west,true),east,false);if(clipped.length>=3)out.push(clipped);}}return out;}
-export function mapRouteSegments(points,center){const west=center-180,east=center+180,p=unwrap(points,center),out=[];for(const shift of[-360,0,360]){let line=[];for(let i=1;i<p.length;i++){const a=[p[i-1][0]+shift,p[i-1][1]],b=[p[i][0]+shift,p[i][1]],lo=Math.min(a[0],b[0]),hi=Math.max(a[0],b[0]);if(hi<west||lo>east){if(line.length>1)out.push(line);line=[];continue;}const at=x=>[x,a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])],start=a[0]<west?at(west):a[0]>east?at(east):a,end=b[0]<west?at(west):b[0]>east?at(east):b;if(!line.length)line.push(start);line.push(end);}if(line.length>1)out.push(line);}return out;}
+// Split in travel order. A seam has two screen positions at the same distance.
+export function mapRouteSegments(points,center){
+ if(!points.length)return [];
+ const wrap=([lon,lat])=>[longitudeNear(lon,center),lat];
+ let line=[wrap(points[0])];
+ const parts=[];
+ for(let i=1;i<points.length;i++){
+  const [x,y]=line.at(-1),[nx,ny]=wrap(points[i]);
+  if(Math.abs(nx-x)>180){
+   const shift=nx<x?360:-360,edge=center+shift/2;
+   const lat=y+(ny-y)*(edge-x)/(nx+shift-x);
+   if(x!==edge)line.push([edge,lat]);
+   if(line.length>1)parts.push(line);
+   line=[[edge-shift,lat]];
+  }
+  line.push([nx,ny]);
+ }
+ if(line.length>1)parts.push(line);
+ return parts;
+}
+
+// Distances are in projected SVG units, excluding moves between subpaths.
+export function measureMapRoute(segments,project){
+ let length=0;
+ const parts=[];
+ for(const segment of segments){
+  const start=length,edges=[];
+  let a=project(...segment[0]),d=`M${a.x},${a.y}`;
+  for(const point of segment.slice(1)){
+   const b=project(...point),dx=b.x-a.x,dy=b.y-a.y,size=Math.hypot(dx,dy);
+   if(!size)continue;
+   edges.push({x:a.x,y:a.y,dx,dy,start:length,size,heading:Math.atan2(dy,dx)*deg});
+   length+=size;
+   d+=`L${b.x},${b.y}`;
+   a=b;
+  }
+  if(!edges.length)continue;
+  // Extend the end tangents so a gradient can enter and leave the part.
+  function sample(distance){
+   const edge=edges.find(e=>distance<e.start+e.size)??edges.at(-1);
+   const t=(distance-edge.start)/edge.size;
+   return {x:edge.x+edge.dx*t,y:edge.y+edge.dy*t,heading:edge.heading};
+  }
+  parts.push({d,start,end:length,sample});
+ }
+ function sample(distance){
+  const part=parts.find(p=>distance<p.end)??parts.at(-1);
+  return part?.sample(Math.max(0,Math.min(length,distance)));
+ }
+ return {parts,length,sample};
+}
 export function routeMapBounds(points,focus){
  if(!focus)return{west:0,east:360,south:-60,north:90};
  const unwrapped=unwrap(points,points[0][0]),xs=unwrapped.map(p=>p[0]),ys=unwrapped.map(p=>p[1]),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys),padX=Math.max(.06,(maxX-minX)*.16),padY=Math.max(.06,(maxY-minY)*.18);

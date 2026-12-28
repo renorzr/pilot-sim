@@ -302,7 +302,7 @@ async function centered(id){
    single:cards.every(el=>Math.abs(el.getBoundingClientRect().y-r.y)<1),
    neighbors:[partial(tile.previousElementSibling),partial(tile.nextElementSibling)],
    title:document.querySelector('.level-detail h2').textContent.endsWith(tile.querySelector('strong').textContent),
-   scene:document.querySelector('.level-detail img').src===tile.querySelector('img').src};
+   scene:!document.querySelector('.level-detail img')&&!!tile.querySelector('img.mission-scene')};
  })()`);
  assert.deepEqual(info.ids,trainingOrder);
  assert.deepEqual(info.pressed,trainingStages.map(([,ids])=>ids.includes(id)));
@@ -405,10 +405,15 @@ async function trainingEntry(){
 async function remember(id){
  await click(tile(id));await tick();
  if(!id.startsWith('history-'))await centered(id);
- await b.evaluate('document.querySelector(".detail-scroll").scrollBy(0,85)');
+ const maxScroll=await b.evaluate(`(()=>{
+  const detail=document.querySelector('.detail-scroll');
+  detail.scrollBy(0,85);
+  return detail.scrollHeight-detail.clientHeight;
+ })()`);
  await tick();
  const before=await position();
  assert.equal(before.selected,id);
+ assert.equal(before.detail,Math.min(85,maxScroll));
  return before;
 }
 async function returnFromBriefing(before){
@@ -422,7 +427,7 @@ async function catalog(){
  await language(false);await size(844,390);await stage('training');
  await click('.category-list button:nth-child(3)');await centered('rejected-takeoff');
  const training=await remember('flap-jam');
- assert(training.grid>0&&training.detail>0);
+ assert(training.grid>0);
  await home();await stage('history');
  await click('.category-list button:nth-child(2)');
  const history=await remember('history-ural178');
@@ -457,7 +462,7 @@ async function smoke(){
  await size(844,390);await stage('training');
  await click('.category-list button:nth-child(3)');await centered('rejected-takeoff');
  const before=await remember('dual-glide');
- assert(before.grid>0&&before.detail>0,JSON.stringify(before));
+ assert(before.grid>0,JSON.stringify(before));
  await returnFromBriefing(before);
 }
 try{

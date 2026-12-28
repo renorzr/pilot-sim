@@ -9,9 +9,9 @@
 
 [首页机坪](public/assets/brand/home-apron.webp)为项目场景的离线 WebGL 渲染（2560 × 1440）。使用 `game/src/world.js` 的海岸训练机场、航站楼、山地与云层，以及项目 Skyline 320（`skyline-320-uv1.glb`，云际 v2 涂装、鲨鳍小翼）。取景时将模型摆在机坪，使用低机位、暖光、投影和带沥青纹理的湿地反射。游戏首页只加载导出的静态 WebP。
 
-`public/assets/brand/apron.webp` 用于其他菜单顶部的淡色背景，由 ImageGen 以首页参考图为底图移除界面后生成。首批九张训练 WebP 插图由 ImageGen 参考飞行训练图生成，按场景复用。所有课程、航班、时间和成绩均由游戏单独绘制。
+`public/assets/brand/apron.webp` 用于其他菜单顶部的淡色背景，由 ImageGen 以首页参考图为底图移除界面后生成。原有品牌目录下的插图和机外截图仍保留原路径。
 
-五边飞行、雨雾决断、自动推力失效、ILS 信号丢失、襟翼卡阻、单发失效返场、进近风切变及 A380 一发失效使用游戏机外实景截图。文件以关卡 ID 命名，取景使用对应关卡的飞机、天气和物理飞行状态。封面映射见 [menu-catalog.js](game/src/missions/menu-catalog.js)。
+飞行训练的 18 张[封面](public/assets/brand/training/)按[关卡 ID](game/src/missions/menu-catalog.js)命名，卡片与详情共用同一张 1600 × 900 WebP。飞机使用项目 `skyline-320-uv1-v2.glb`、鲨鳍小翼、`yunji/v2/paint-4096.png` 原始 UV 和游戏的舵面、起落架动画绑定离线渲染。左右侧由机位决定，机身字样及尾徽均来自原涂装。ImageGen 仅制作不含飞机的环境底图。机场和气象为场景示意，无法从外观直接辨认的故障通过飞行阶段、姿态和构型表现。所有课程、航班、时间和成绩均由游戏单独绘制。
 
 航空公司涂装沿用[独立标识](public/assets/brand/cloudline_air_icon.svg)。
 [标准横版](public/assets/brand/cloudline_air_horizontal.svg)用于浅底，

@@ -10,6 +10,8 @@ import assert from 'node:assert/strict';
 import {runwayFootprints} from '../src/airports/ground-footprints.js';
 import {AIRPORTS,airportOf,airportRunwayId,runwayOptions} from '../src/airports/registry.js';
 import {createFlight,advanceFlight,restoreCheckpoint,skipPushback} from '../src/flight.js';
+import {activeView} from '../src/views/airport-presentation.js';
+import {createViewState} from '../src/views/view-state.js';
 import {departureOf,skipTaxi} from '../src/missions/ground.js';
 import {aircraftContacts} from '../src/aircraft/contact-anchors.js';
 import {AIRLINE_AIRCRAFT,airportSupportsAircraft} from '../src/missions/aircraft-selection.js';
@@ -273,7 +275,10 @@ for(const model of [...AIRLINE_AIRCRAFT.map(a=>a.model),'a330-203'])test('push c
  }
  assert(skipPushback(r));
  for(const copy of [s,r]){
+  const view=createViewState();
+  assert.equal(activeView(copy,view).mode,'exterior');
   advanceUntil(copy,()=>copy.ground.stage==='taxi');
+  assert.equal(activeView(copy,view).mode,'cockpit');
   assert(!copy.ground.coupling&&copy.ground.standReleased);
   assert.equal(playerTug(copy,false).lift,0);
  }

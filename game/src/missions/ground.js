@@ -85,14 +85,24 @@ export function initializeDeparture(s){
  s.phase='gate';s.checkpointLabel=`${departure.stand.ref} 机位 · 自动离位准备`;queueRadio(s,'preparation');
 }
 export function skipAirportIntro(s){if(s.airline?.phase==='arrival-preview'){s.airline.introSkipped=true;centerControls(s);return true;}if(s.ground?.stage!=='gate')return false;s.ground.introSkipped=true;centerControls(s);return true;}
+const taxiCutDelay=.9,cutSpeed=12/KT;
+function skipDistance(s){
+ const points=taxiPoints(s),stations=routeStations(points),i=s.ground.routeIndex;
+ return distance(s,points[i])+stations.at(-1)-stations[i];
+}
+// The presentation and the charged travel both advance simulation time.
+export function taxiCutSeconds(s){
+ const g=s.ground;
+ if(g.stage==='skip')return Math.max(0,taxiCutDelay-(s.time-g.since))+g.remainingAtSkip/cutSpeed;
+ return taxiCutDelay+skipDistance(s)/cutSpeed;
+}
 export function skipTaxi(s){
  const g=s.ground;if(s.levelId==='taxi'||!g||g.stage!=='taxi'||s.airborne||s.result)return false;
  delete s.traffic?.guide;
  delete s.traffic?.withdrawn;
  delete s.traffic?.parkedGuides;
  // Charge the direct leg to the next waypoint plus the taxi legs to HOLD.
- const points=taxiPoints(s),stations=routeStations(points);
- g.remainingAtSkip=distance(s,points[g.routeIndex])+stations.at(-1)-stations[g.routeIndex];
+ g.remainingAtSkip=skipDistance(s);
  g.skipped=true;transition(s,'skip');stop(s);clearRadioEvents(s,'taxi');return true;
 }
 function positionAt(s,p){
@@ -166,9 +176,9 @@ export function beforeGroundPhysics(s,dt,{checkpoint}){
  }
  if(g.stage==='skip'){
   stop(s);
-  if(elapsed>=.9){
+  if(elapsed>=taxiCutDelay){
    positionAt(s,departure.hold);
-   const seconds=g.remainingAtSkip/(12/KT);
+   const seconds=g.remainingAtSkip/cutSpeed;
    g.skippedSeconds+=seconds;s.time+=seconds;
    g.routeIndex=TAXI_POINTS.length-1;g.heldShort=true;
    transition(s,'holding');queueRadio(s,'lineup');

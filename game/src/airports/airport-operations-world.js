@@ -1,3 +1,4 @@
+import {runwayPose} from '../traffic/runway-movements.js';
 import {tractors,TMX,apronGear} from '../traffic/tractors.js';
 import * as THREE from 'three';
 import {terrainHeight} from '../terrain/heightfield.js';
@@ -178,6 +179,47 @@ export function createAirportOperations(root,airport){
   }
   if(v.work&&night&&far<1)light(-.08,1.34,0,0xffcf68,1,1-far);
  }
+ let runway=null;
+ function drawRunway(state,camera,m){
+  if(!m||m.kind==='arrival'&&m.start==null)return;
+  const p=runwayPose(m,state.time);
+  const y=terrainHeight(p.x,p.z,airport.id)+.07;
+  sphere.center.set(p.x,y+p.height+5,p.z);
+  sphere.radius=23;
+  const d=camera.position.distanceTo(sphere.center);
+  // Approach starts outside the camera range. Ramp from the horizon as
+  // separation closes. A departing aircraft keeps climbing out of view.
+  const range=m.horizon?m.horizon+Math.min(700,(state.time-m.start)*120):16000;
+  const mask=Math.min(1,(range-d)/(m.horizon?180:1800),
+   m.horizon?(state.time-m.start)/2:1);
+  runway={...p,d,visible:false};
+  if(mask<=0||!frustum.intersectsSphere(sphere))return;
+  runway.visible=true;
+  // Rotate about the main tyres, including the nose gear and paint.
+  base.makeRotationY(-p.yaw).setPosition(p.x,y+p.height,p.z)
+   .multiply(spin.makeTranslation(0,0,2.3))
+   .multiply(spin.makeRotationX(p.pitch))
+   .multiply(spin.makeTranslation(0,0,-2.3));
+  const near=d<1800;
+  put(batch('runway-body-'+near,()=>airliner(near,false,false),fleetMaterial),base,undefined,mask);
+  put(batch('runway-paint-'+near,()=>airliner(near,true),fleetMaterial),base,liveries[plan.stands[0]?.carrier]??liveries.CA,mask);
+  if(near){
+   const gear=apronGear.a320;
+   put(batch('runway-nose',()=>apronNose(gear,false),fleetMaterial),place({base},0,0,gear.z),undefined,mask);
+  }
+  // Keep the tail strobe and navigation lights legible at approach ranges.
+  const lights=batch('runway-lamps',()=>new THREE.BoxGeometry(),lamp);
+  const size=Math.min(5,Math.max(.24,d*.00048));
+  for(const x of [-18,18]){
+   const flash=state.time%1.3<.12;
+   put(lights,place({base},x,4.4,7,0,size,size,size),flash?0xffffff:x<0?0xff2712:0x20ff91,mask);
+  }
+  put(lights,place({base},0,6,18,0,size,size,size),0xfff5e2,mask);
+  if(p.height<15&&d<3000){
+   local.makeRotationY(-p.yaw).setPosition(p.x,y,p.z);
+   put(batch('runway-shadow',footprint,shadow),local);
+  }
+ }
  function update(state,camera,night){
   const seed=state.operationsSeed??0,next=seed+'/'+night;
   if(next!==key){prepare(seed,night);key=next;}
@@ -191,6 +233,8 @@ export function createAirportOperations(root,airport){
   if(tow)drawVehicle(camera,tow,night,true);
   for(const job of playerService(state,night))drawVehicle(camera,job,night,true);
   const traffic=state.traffic;
+  runway=null;
+  if(state.airportId===airport.id)drawRunway(state,camera,state.recordedRunway??traffic?.runway);
   if(traffic?.guide&&traffic.airport===state.airportId&&guideOnDuty(state))
    drawVehicle(camera,traffic.guide,night,true);
   if(traffic?.parkedGuides&&traffic.airport===state.airportId&&guideEligible(state))
@@ -245,7 +289,7 @@ export function createAirportOperations(root,airport){
  return {update,stats(){
   if(!plan)return null;
   const {stands,response,...counts}=plan;
-  return {...counts,roads:roads?.stats(),vehicles,playerVehicles,playerTow,calls:group.children.filter(m=>m.visible).length};
+  return {...counts,runway,roads:roads?.stats(),vehicles,playerVehicles,playerTow,calls:group.children.filter(m=>m.visible).length};
  },dispose(){
   roads?.dispose();
   group.removeFromParent();

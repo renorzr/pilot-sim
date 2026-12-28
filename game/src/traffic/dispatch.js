@@ -1,3 +1,4 @@
+import {stepRunway} from './runway-movements.js';
 import {apronGear,tractors,chooseTractor} from './tractors.js';
 import networks from '../airports/data/operations-network.json' with {type:'json'};
 import {airportOf,airportBaseId} from '../airports/registry.js';
@@ -374,6 +375,7 @@ export function advanceTraffic(s,dt){
  const active=!eventPlan&&guideOnDuty(s);
  if(!active){delete t.guide;delete t.withdrawn;delete t.guideWaiting;}
  if(t.parkedGuides)clearIneligibleGuides(s);
+ stepRunway(s,context,playerRoutes,dt);
  t.last=s.time;
  t.elapsed+=dt;
  while(t.elapsed+1e-9>=tick){

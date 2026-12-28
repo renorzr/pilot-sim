@@ -306,3 +306,44 @@ test('one FOLLOW ME board and pulsing amber bar persist across vehicle LOD and c
   assert.equal(scene.getObjectByName(name).count,0);
  layer.dispose();
 });
+
+test('airline lead uses its main gear pivot, a level ground shadow and the recorded frame after seeking',()=>{
+ const airport=airportOf('daxing'),scene=new THREE.Scene(),ops=createAirportOperations(scene,airport);
+ const camera=new THREE.PerspectiveCamera(55,1.6,.1,30000);
+ const s=createFlight(null,{levelId:'pkx-pvg',operationsSeed:11});
+ const m=s.traffic.runway;
+ m.start=0;
+ const matrix=name=>{
+  const mesh=scene.getObjectByName(name);
+  assert.equal(mesh.count,1,name);
+  const transform=new THREE.Matrix4();
+  mesh.getMatrixAt(0,transform);
+  return transform;
+ };
+ const draw=(state,x,z)=>{
+  camera.position.set(x,12,z);
+  camera.lookAt(0,5,-820);
+  camera.updateMatrixWorld();
+  ops.update(state,camera,false);
+  return ops.stats().runway;
+ };
+ s.time=20;
+ const p=draw(s,-480,-1020);
+ assert(p.visible&&p.phase==='rotate');
+ const body=matrix('runway-body-true'),shadow=matrix('runway-shadow');
+ const main=new THREE.Vector3(0,0,2.3).applyMatrix4(body);
+ assert(Math.abs(main.y-.07)<.001);
+ assert(matrix('runway-nose').elements[13]>1);
+ assert.equal(shadow.elements[6],0);
+ assert.equal(shadow.elements[9],0);
+ const recording=new FlightRecording();
+ recording.observe(s);
+ s.time=22;
+ assert(draw(s,-480,-1020).height>0);
+ const replay=recording.sample(0,20);
+ assert.equal(draw(replay,-480,-1020).z,p.z);
+ assert(!draw(s,0,19000).visible);
+ assert(!scene.getObjectByName('runway-body-true').visible);
+ assert.equal(draw({...s,traffic:undefined},-480,-1020),null);
+ ops.dispose();
+});

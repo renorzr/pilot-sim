@@ -189,3 +189,49 @@ test('departure progression with faults does not qualify a manual skip until thr
   tick(.01);assert.equal(a.stableSeconds,3);assert(canSkipCruise(s));
  }
 });
+
+import {isDeepStrictEqual} from 'node:util';
+import {runwayPose,runwayWindow,hasRunwayWindow} from '../src/traffic/runway-movements.js';
+
+test('airline runway traffic clears before final, survives a missed approach and leaves the score unchanged',()=>{
+ const s=createFlight(null,{randomEvents:false,levelId:'hgh-pkx',operationsSeed:11,pilotVoice:'e',towerVoice:'g',destinationTowerVoice:'g'});
+ const pilot=q=>{
+  if(q.airline.phase==='approach'&&!q.landed&&!q.flaps&&q.z<19500&&q.speed*KT<228)stepFlaps(q);
+  return pilotInput(q);
+ };
+ until(s,q=>q.traffic?.runway?.kind==='arrival'&&q.traffic.runway.start!=null,pilot);
+ const m=s.traffic.runway;
+ assert(hasRunwayWindow(runwayWindow(s),m.clear));
+ const baseline=structuredClone(s);
+ delete baseline.traffic.runway;
+ const missed=structuredClone(s);
+ assert(beginGoAround(missed));
+ const retry=restoreCheckpoint(missed);
+ assert(retry.goAround&&retry.traffic.runway.start===m.start);
+ until(retry,q=>q.traffic.runway.cleared,pilot,100);
+ assert(!retry.result&&retry.z>150);
+ const r=new FlightRecording(),phases=new Set();
+ let threshold;
+ for(let i=0;i<60000&&!s.result;i++){
+  if(!m.cleared){
+   phases.add(runwayPose(m,s.time).phase);
+   r.observe(s);
+  }
+  if(s.z<=0&&!threshold)threshold=s.time;
+  for(const q of [s,baseline])advanceFlight(q,pilot(q),.02);
+  if(i%50===0){
+   assert.equal(s.time,baseline.time);
+   assert.equal(s.ground?.stage,baseline.ground?.stage);
+   assert.equal(s.goAround,baseline.goAround);
+   assert.equal(s.traffic.guide?.state,baseline.traffic.guide?.state);
+  }
+ }
+ assert(s.result?.levelCleared&&threshold>m.cleared+6);
+ assert.equal([...phases].join(','),'final,rollout,exit');
+ for(const t of [m.clear-2,3,10]){
+  const sample=r.sample(0,m.start+t);
+  assert.equal(runwayPose(sample.recordedRunway,sample.time).phase,runwayPose(m,m.start+t).phase);
+ }
+ for(const key of ['atc','mission','ground','airline','radio','gates','result','impact','taxiAssessment','time','touchdown'])
+  assert(isDeepStrictEqual(s[key],baseline[key]),key);
+});

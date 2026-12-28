@@ -100,6 +100,7 @@ export function createFlight(mode,options){
  const s=initialFlight(mode,options);
  s.airborneSeconds=0;
  s.airborneMeters=0;
+ if(s.airline)advanceTraffic(s,0);
  saveCheckpoint(s,s.checkpointLabel);
  return s;
 }

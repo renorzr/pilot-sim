@@ -16,7 +16,7 @@ Flight, airport, light setting and layout version determine the inventory sample
 
 ## Ground dispatch
 
-The inventory compiler also writes `operations-network.json`. Each airport uses its own default runway frame. Each link identifies the stand, the joining OSM taxilane and one exclusive crossing. In version 1 the aircraft path consists of a straight push, a quarter turn (radius and side), and a final straight on the lane. After service the selected aircraft waits for the tug to dock, backs out, stops for disconnect and taxis forward to the join. The separate inbound aircraft uses the join to enter the vacated stand. The transverse service road runs in both directions between road ends at ±half, with a 10 m parking extension at each end, at distance cross behind the stand. All distances are metres. The taxi field contains one active stand and two paths sampled in the airport frame. The first runs from the join to the inbound exit and is traversed in reverse. The second leads to a protected holding position. The compiler searches connected at-grade pavement, avoiding occupied stands, service roads, buildings and runway strips. Each path is rounded and measured before dispatch. The active stand uses the narrow-body fleet for which these routes were checked. The runway queue has capacity one. The departure remains there, the inbound job owns the free stand through parking, and road traffic can then resume. No new flight is dispatched into a full queue. No background movement has runway authority.
+The inventory compiler also writes `operations-network.json`. Each airport uses its own default runway frame. Each link identifies the stand, the joining OSM taxilane and one exclusive crossing. In version 1 the aircraft path consists of a straight push, a quarter turn (radius and side), and a final straight on the lane. After service the selected aircraft waits for the tug to dock, backs out, stops for disconnect and taxis forward to the join. The separate inbound aircraft uses the join to enter the vacated stand. The transverse service road runs in both directions between road ends at ±half, with a 10 m parking extension at each end, at distance cross behind the stand. All distances are metres. The taxi field contains one active stand and two paths sampled in the airport frame. The first runs from the join to the inbound exit and is traversed in reverse. The second leads to a protected holding position. The compiler searches connected at-grade pavement, avoiding occupied stands, service roads, buildings and runway strips. Each path is rounded and measured before dispatch. The active stand uses the narrow-body fleet for which these routes were checked. The runway queue has capacity one. The departure remains there, the inbound job owns the free stand through parking, and road traffic can then resume. No new flight is dispatched into a full queue. These stand jobs have no runway authority.
 
 Roads are estimated connectors across the airport pack's apron polygons. Projected highway crossings, elevated ways and tunnels do not create joins. Hong Kong's modern midfield strips are estimates from the G201/G205 and G206/G218 pier posts and lanes 422945739 and 393008562. The compiler samples the full swept envelope, scaled wheel tracks, road edges, trailer extensions and neighbouring stands. It prints rejection counts for gaps, pavement, obstacles, runway and player buffers and overlapping blocks. Rejected stands keep local jobs only. The ordinary draw keeps at least one mobile stand in each sample.
 
@@ -25,6 +25,40 @@ The flight owns the 100 ms dispatcher clock and checkpointable block state. A bl
 The player always has priority. Permanent buffers protect the local blocks and runway waiting positions. On shared taxiways the moving aircraft checks the next 50 m against the player sweep. The dispatcher also checks the selected aircraft's adjusted route, all arrival options until turn commitment, and a four-second velocity sweep for deviations. A reservation stops new grants. A vehicle already on a certified crossing can clear its tail, while a projected off-route incursion can still stop the block. A stand that is closing finishes the current wave and holds its next release at the depot. A time cut or changed airport resets the block state. Camera culling and destination warm-up only sample state. Recordings without dispatch state display the seeded local service cycle.
 
 Run `NODE_ENV=test node --test --test-concurrency=1 game/tests/ground-dispatch.test.mjs game/tests/airport-operations.test.mjs` for projection, physical bounds, deterministic contention, checkpoint and drawing checks.
+
+### Same-runway traffic in airline operations
+
+The flight can carry one independent runway movement per airport visit.
+It uses the selected threshold frame and the simulation clock. The player
+keeps the same clearances, guide, reservations and scoring. Airport practice,
+training, historical flights and old recordings have no such movement.
+
+A departure is staged at lineup when the gate scene is created. The release
+uses the earlier of a direct accelerating taxi to the hold or threshold and
+the explicit cut to the hold. The cut includes the 0.9 s transition and
+charges the remaining taxi distance at 12 kt. An arrival uses the direct
+distance to the threshold, even when the current clearance has extra legs.
+The estimates allow 1.3 m/s² on taxi and 8 m/s² up to 250 m/s on approach,
+or a higher observed speed. These are conservative game planning estimates.
+Release requires more than six seconds in reserve after climb clearance
+or a complete stop beyond the exit. The dispatcher rechecks the window
+each physics step. A committed movement finishes through a missed approach.
+
+The lead follows an analytic centreline, flare or rotation and climb, or
+brakes to a tangent turn onto a mapped taxiway. The turn and stopping
+position must keep all three gear tracks on pavement and clear of the
+other strips, buildings and ground traffic. The stopped aircraft stays
+outside every possible player exit route. Some runway directions lack a
+suitable spur or enough time and receive no movement. The replay records
+the movement parameters and simulation clock separately from stand jobs.
+
+For browser checks run `NODE_ENV=test node ops/check-runway-movements.mjs prepare`
+and `node ops/check-runway-movements.mjs bundle`. Serve the generated
+`qa/runway/` on loopback with the prepared `public/assets/` at `/assets/`.
+Run `node ops/check-runway-movements.mjs departure <url>/` and repeat with
+`arrival` using a CDP browser. These reviews start at integrated PKX taxi
+and HGH–PKX approach checkpoints. They drive the real flight controls,
+clock and airport renderer, saving frames without the application menus.
 
 ### Service routes and response vehicles
 

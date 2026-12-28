@@ -55,7 +55,8 @@ import {useCallback,useEffect,useLayoutEffect,useRef,useState,useSyncExternalSto
 import {AirplaneLanding,AirplaneTakeoff,ArrowCounterClockwise,ArrowsOut,CheckCircle,Info,Keyboard,ListChecks,SquaresFour,Pause,Play,SpeakerHigh,SpeakerSlash,Warning,X} from '@phosphor-icons/react';
 import {skipUralDeparture,createFlight,adjustStick,centerStick,getInstruction,radioAltitude,stepFlaps,toggleGear,toggleAP,toggleApproach,setDetent,cycleAutoBrake,toggleReverse,confirmChecklist,restoreCheckpoint,acknowledgeLevel,confirmAction,toggleAutoThrust} from './flight.js';
 import {createWorld} from './world.js';
-import {boardingSource,playBoarding} from './audio/boarding-announcement.js';
+import {EntryTransition} from './EntryTransition.jsx';
+import {boardingSource} from './audio/boarding-announcement.js';
 import {EngineAudio} from './audio.js';
 import {Instruments,FCU,AircraftControls} from './aircraft/cockpits.jsx';
 import {flapIndication} from './aircraft/flaps.js';
@@ -282,26 +283,49 @@ export function App(){
     else if(frozen!==groundFrozen(s)||source!==s.historical?.controlSource||s.sichuan?.skipAt!=null)releaseControls();
     publish();
   },[flightPaused,publish,handleAirportChange,releaseControls]);
+  const boardingAudio=useRef(null);
+  const stopBoarding=useCallback(()=>{
+    boardingAudio.current?.stop();
+    boardingAudio.current=null;
+  },[]);
+  useEffect(()=>stopBoarding,[stopBoarding]);
+  useLayoutEffect(()=>{
+    boardingAudio.current?.setMuted(muted);
+  },[muted]);
   const start=useCallback(()=>{
     const s=flight.current;
     if(!startedRef.current&&s.airline&&!dispatchAvailability(playableLevel(s.levelId),s.aircraft.model,s).available)return;
     if(cruise.current?.active)return;if(!loaded||error||flight.current.result)return;
+    stopBoarding();
     if(!startedRef.current)views.reset();
-    if(!presentation.current?.kind?.startsWith('history-')&&presentation.current?.kind!=='qf32-intro'&&presentation.current?.kind!=='sichuan-intro')recording.current.observe(flight.current);startedRef.current=true;setStarted(true);updatePlaying(true);sound.current?.start().catch(()=>{});},[loaded,error,updatePlaying,views]);
+    if(!presentation.current?.kind?.startsWith('history-')&&presentation.current?.kind!=='qf32-intro'&&presentation.current?.kind!=='sichuan-intro')recording.current.observe(flight.current);startedRef.current=true;setStarted(true);updatePlaying(true);sound.current?.start().catch(()=>{});},[loaded,error,updatePlaying,views,stopBoarding]);
   const pause=useCallback(()=>{if(cruise.current?.active)return;if(!started){start();return;}updatePlaying(!running.current);if(running.current)sound.current?.start().catch(()=>{});},[started,start,updatePlaying]);
   const skipFailure=useCallback(()=>{finishFailurePrelude(failure.current);sound.current?.stopFailure();setFailureState(failureStatus(failure.current));},[]);
   const pauseFailure=useCallback(()=>{const f=failure.current;if(!f?.active)return;if(f.paused){f.paused=false;sound.current?.start().catch(()=>{});}else{pauseFailurePrelude(f,sound.current?.failurePlaybackState());sound.current?.cancelSpeech();}setFailureState(failureStatus(f));},[]);
   const selection=useRef(0);
-  const reset=useCallback(async(mode,autoStart=false,options={})=>{
+  const [entry,setEntry]=useState(null);
+  const entering=useRef(false);
+  const finishEntry=useCallback(()=>{
+    entering.current=false;
+    setEntry(null);
+  },[]);
+  const reset=useCallback(async(mode,autoStart=false,options={},entryRequest)=>{
     if(autoStart&&flightPaused())return;
-    const request=++selection.current;
+    const request=entryRequest??++selection.current;
     const mission=playableLevel(options.levelId||flight.current.levelId);
     if(!mission)return;
     if(mission.recordedAirport){
       try{
         const {prepareRecordedAirport}=await import('./replay/recorded-airports.js');
         await prepareRecordedAirport({levelId:mission.id,airportId:mission.airportId});
-      }catch(error){if(request===selection.current){diagnostics.issue('resource','airport');if(levelsVisible.current)setSelectionError(error.message);else setError(error.message);}return;}
+      }catch(error){
+        if(request!==selection.current)return;
+        diagnostics.issue('resource','airport');
+        if(entryRequest)throw error;
+        if(levelsVisible.current)setSelectionError(error.message);
+        else setError(error.message);
+        return;
+      }
       if(request!==selection.current||autoStart&&flightPaused())return;
     }
     if(cruise.current?.active)return;
@@ -328,6 +352,9 @@ export function App(){
     recording.current=new FlightRecording();if(!flight.current.historical&&!flight.current.qf32&&!flight.current.sichuan||flight.current.mission.practice)recording.current.observe(flight.current);replay.current?.director?.dispose?.();replay.current=null;setReplayState(null);setResultPanel(true);
     worldManager.current?.retainDestination(arrivalTimeOfDay(previous)===arrivalTimeOfDay(flight.current)?flight.current.airline?.destination:null);setPrefetchProgress(null);
     if(previousAirport!==flight.current.airportId){handleAirportChange();autoStart=false;}
+    else if(entryRequest&&worldManager.current?.current()?.error){
+      setLoaded(false);setError('');worldManager.current.retry();
+    }
     setRadioLanguage(flight.current,getLanguage());
     presentation.current=createAirportPresentation(flight.current);setPresenting(!!presentation.current?.active);startedRef.current=autoStart;
     setSelectionError('');setShowLevels(false);
@@ -345,7 +372,7 @@ export function App(){
       publish();return;
     }
     if(finishAirportPresentation(presentation.current)){const kind=presentation.current.kind;setPresenting(false);releaseControls();if(kind==='history-rescue'){running.current=false;setPlaying(false);sound.current?.resetSpeech();}publish();}else act(skipAirportIntro);},[act,publish,updatePlaying,flightPaused,releaseControls]);
-  const openLevels=useCallback(()=>{if(cruise.current?.active)return;clearCx780Stop();skipFailure();updatePlaying(false);setHelp(false);setFirstMenu(false);setShowLevels(true);},[updatePlaying,skipFailure,clearCx780Stop]);
+  const openLevels=useCallback(()=>{if(cruise.current?.active)return;stopBoarding();clearCx780Stop();skipFailure();updatePlaying(false);setHelp(false);setFirstMenu(false);setShowLevels(true);},[updatePlaying,skipFailure,clearCx780Stop,stopBoarding]);
   // The result object belongs to one attempt. Keep storage writes outside
   // React state updaters, which may be invoked twice in StrictMode.
   const savedResult=useRef(null);
@@ -422,6 +449,10 @@ export function App(){
       // Playback clocks keep running in a background tab, alongside physics.
       // A hidden canvas may stop rendering; it does not imply paused media.
       if(!running.current||!worlds.ready()||cruise.current?.active||presentation.current?.active)pendingFlightTime=0;
+      // While the menu is switching between stopped missions, let the
+      // compositor finish the reveal before the first costly world frame
+      // and destination prefetch. Resource downloads continue independently.
+      if(entering.current&&!running.current&&!replay.current)return;
       let p=cruise.current;
       if(p?.active){
         const event=advanceCruiseTransition(p,dt,{ready:worlds.ready(),media:sound.current?.radioPlaybackState()});
@@ -683,17 +714,42 @@ export function App(){
     return media.ended||((preparation||state.taca110||displayRadio.active.flight)&&media.loading);
   });
   const resultActive=!!state.result&&!showLevels&&!rescuing,cutsceneActive=!!cruiseFrame,callout=state.callouts.at(-1),showCard=!cutsceneActive&&!showLevels&&!started&&!state.result,level=flightLevel(state),wind=windReadout(state.airData.wind,runwayHeading(state));
-  // Start in the selection gesture, independently of scene readiness and UI language.
-  const boarding=showCard?boardingSource(state.airline):null,boardingAudio=useRef(null);
   useLayoutEffect(()=>{
-    if(!boarding)return;
-    const session=playBoarding(boarding);
-    boardingAudio.current=session;
-    return ()=>{session?.stop();boardingAudio.current=null;};
-  },[boarding]);
-  useLayoutEffect(()=>{
-    boardingAudio.current?.setMuted(muted);
-  },[boarding,muted]);
+    if(showCard&&error)stopBoarding();
+  },[showCard,error,stopBoarding]);
+  function chooseMission(id,options,transition){
+    if(entering.current||cruise.current?.active)return;
+    const mission=playableLevel(id);
+    if(!mission)return;
+    const config={...options,levelId:id};
+    if(!transition)return reset(null,false,config);
+    const request=++selection.current;
+    entering.current=true;
+    setSelectionError('');
+    setEntry({...transition,request,config});
+    // Unlock on the actual gesture. The card, language and loading updates
+    // never own or restart this session.
+    if(transition.boarding){
+      boardingAudio.current=transition.boarding.play(boardingSource(mission),muted);
+    }
+  }
+  function cancelEntry(){
+    selection.current++;
+    stopBoarding();
+    finishEntry();
+    if(!showLevels)openLevels();
+    else entry.boarding?.select(boardingSource(playableLevel(entry.config.levelId)));
+  }
+  async function initializeEntry(){
+    if(selection.current!==entry.request||!entering.current)return;
+    try{
+      await reset(null,false,entry.config,entry.request);
+    }catch(reason){
+      if(selection.current!==entry.request)return;
+      setSelectionError(reason.message||String(reason));
+      cancelEntry();
+    }
+  }
   const tacaPrelude=state.taca110&&failureState?.active;
   const replayUnavailable=state.taca110&&replayState?.loading&&(failureState?.replayUnavailable||replayState.error);
   const fadeOpacity=tacaPrelude?failureState.opacity:replayUnavailable ? .35 :
@@ -839,9 +895,11 @@ export function App(){
       settings={{onExport:exportDiagnostics,muted,toggleSound,cloudLimit,changeClouds:cycleClouds,cabinScale,changeCabin:cycleCabin}}
       onHelp={()=>setHelp(true)}
       onNavigate={()=>{selection.current++;setSelectionError('');}}
-      onChoose={(id,options={})=>reset(null,false,{...options,levelId:id})}
+      onChoose={chooseMission}
       onResume={()=>{setShowLevels(false);updatePlaying(true);sound.current?.start().catch(()=>{});}}
       onClose={()=>{selection.current++;setSelectionError('');setShowLevels(false);}}/>}
+    {entry&&<EntryTransition origin={entry.origin} ready={showCard} onCovered={initializeEntry}
+      onCancel={cancelEntry} onFinish={finishEntry}/>}
     {help&&<MenuDialog name="help" title="操作说明" onClose={()=>setHelp(false)}><p className="help-level-note">当前：{level.title} · {level.keys}</p><div className="help-grid">{[['1 / 2','驾驶舱 / 机外'],['↑ / ↓','前推压头 / 后拉抬头'],['← / →','滚入 / 反向改平'],['Shift','按住精细操纵'],['W / S','增减推力杆'],['F / ⇧F','襟翼放 / 收一档'],['G','起落架'],['Q / E','方向舵左 / 右（默认辅助）'],['I / A','APPR 预位 / AP1'],['D / U','FD / 自动推力'],['B / M','扰流板预位 / 自动刹车'],['Z / L','IDLE / CL 档'],['V','反推'],['空格','手动刹车'],...(state.sichuan?[['O','佩戴氧气面罩']]:[])].filter(([key])=>!state.historical&&!state.sichuan&&!state.af447||!['I / A','D / U','B / M','Z / L','V'].includes(key)).map(([key,label])=><div key={key}><kbd>{key}</kbd><span>{label}</span></div>)}</div>{state.af447?null:state.sichuan?<p className="help-tip"><strong>保持飞机，权衡供氧与下降时机。</strong><br/>按O打开或放下面罩。按住操纵区稳住飞机，再松手完成释放、拉近、贴合固定与供氧检查。失误需要重来；按住操纵区不能同时操作面罩。暂停会松开操作，飞机不会自动代飞。有效供氧前不能切机外视角；低温影响独立累积，沿安全航路下降后逐步缓解。副驾驶始终无法协助操纵；第二机长只协助导航、通信和检查，全程由你手飞。手动推力W / S，接地Z收怠速并按空格人工制动，自动刹车和反推不可用。</p>:state.qf32?<p className="help-tip"><strong>先稳定，再评估剩余能力。</strong><br/>处置阶段可使用AP并由机组管理推力。按实际重量与受损构型准备返场，备用放轮需要时间。手动接管后用W / S控速，接地后收推力、反推和人工制动。T或流程面板可中止进近并重新安排，损伤与燃油状态继续保留。停稳后核对消防报告与安全出口。</p>:state.historical?<p className="help-tip"><strong>决策阶段由副驾驶操纵，确认水上迫降后由你手飞。</strong><br/>保持收轮，按能量逐级选择 CONF 2。用姿态管理空速，顺河对正，保持机翼平稳并轻柔拉平。入水后由水阻减速，等待漂浮稳定与撤离。提前接管和末进近均为练习，不计正式成绩。<br/>手动阶段可选择自由操纵、河面或具体跑道导航。空速稳定仍在消耗高度；为放轮、襟翼和制动保留余量。</p>:<p className="help-tip"><strong>松键回杆，飞机保留已有姿态；反向操纵逐步改平。</strong><br/>完整进近：I 预位，按指引减速放襟翼、放轮并完成着陆检查。AP1 可辅助截获与跟踪，200 英尺以下手动接管。30 英尺附近拉平，Z 收到 IDLE，接地后反推与制动。不稳定时点击复飞或将推力杆推至 TOGA；着陆关卡随后按 ND 继续返场，最终落地停稳才通关。</p>}{!showLevels&&<button data-menu-focus className="text-button rudder-assist-toggle" disabled={paused} aria-pressed={state.controls.rudderAssist} onClick={()=>act(f=>{f.controls.rudderAssist=!f.controls.rudderAssist;})}>方向舵辅助：{state.controls.rudderAssist?'开启':'关闭'} · Q / E 手动修正</button>}<button data-menu-focus className="text-button cloud-quality-toggle" onClick={()=>cycleClouds()}>{cloudLimit==='low'?'云层画质上限 · 低':'云层画质上限 · 中'}</button><button data-menu-focus className="text-button cabin-motion-toggle" onClick={()=>cycleCabin()}>驾驶舱颠簸：{cabinScale===1?'标准':cabinScale===.35?'减弱':'关闭'}</button>{!showLevels&&<button data-menu-focus className="primary-button" onClick={()=>{setHelp(false);if(!state.result)pause();}} disabled={!loaded||!!error}><Play weight="fill"/>{started?'继续飞行':'明白，开始飞行'}</button>}<p className="help-tip">机外方向键始终按飞机自身方向操纵。机外视角默认从机尾跟随；拖动画面空白处环绕，滚轮或双指缩放，双击回到机尾。暂停时仍可观察。</p>{!state.historical&&!state.af447&&<p className="help-tip">底部快进：按住 2×，上拖 4×，长距离上拖 8×，松开恢复正常速度。</p>}<p className="help-shortcuts">{state.historical||state.af447?'P 暂停 · 杆位框可拖动':'P 暂停 · K 重试阶段 · X 高空 2× · 杆位框可拖动'}</p></MenuDialog>}
   </main>;
 }

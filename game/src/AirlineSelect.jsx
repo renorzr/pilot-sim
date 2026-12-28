@@ -1,3 +1,5 @@
+import {entryOrigin} from './EntryTransition.jsx';
+import {boardingSource,createBoardingPlayer} from './audio/boarding-announcement.js';
 import {DispatchWarning} from './DispatchWarning.jsx';
 import {useEffect,useRef,useState} from 'react';
 import {ArrowsDownUp,ArrowRight,AirplaneTakeoff,AirplaneLanding,CaretDown,MapPin,MagnifyingGlass,X} from '@phosphor-icons/react';
@@ -107,6 +109,10 @@ export function AirlineSelect({progress,selectedId,restoreModel,initialAircraftM
  const availability=new Map(airports.map(ap=>[ap.id,dispatchAvailability(routeFor(a.id,ap.id),model,{runways})]));
  const status=availability.get(b.id);
  const cities=groupAirports(airports);
+ const [boarding]=useState(()=>createBoardingPlayer());
+ const source=status.available?boardingSource(route):null;
+ useEffect(()=>{boarding.select(source);},[boarding,source]);
+ useEffect(()=>()=>boarding.dispose(),[boarding]);
  useEffect(()=>{
   if(draft)draft.current={planner,runways,appearance};
   savePlanner(storage(),planner);saveAirlineAircraft(storage(),model);
@@ -139,12 +145,12 @@ export function AirlineSelect({progress,selectedId,restoreModel,initialAircraftM
   if(choice.pickerOpen)setCity(c);
   else accept(choice);
  }
- function choose(mission,night){
+ function choose(mission,night,event){
   const flight=mission?.kind==='airline';
   const options={aircraft:appearance,runways,runwayId:selectedRunway(flight?a:airport),timeOfDay:night?'night':'day'};
   if(!dispatchAvailability(mission,model,options).available)return;
   if(flight)options.randomEvents=planner.randomEvents;
-  onChoose(mission.id,options);
+  onChoose(mission.id,options,flight?{origin:entryOrigin(event),boarding}:null);
  }
  function endpoint(ap,target){
   const label=target==='origin'?'始发机场':'目的机场';
@@ -176,7 +182,7 @@ export function AirlineSelect({progress,selectedId,restoreModel,initialAircraftM
     <Practice key={airport.id} airport={airport} runway={selectedRunway(airport)} {...{selectRunway,model,runways,choose,progress}}/>
    </div>
    <DispatchWarning status={status}/>
-   <MenuButton primary className="enter-flight" data-route-id={route?.id} data-selected-model={model} disabled={!status.available||!!city} onClick={()=>choose(route,planner.night)}>航班简报<ArrowRight/></MenuButton>
+   <MenuButton primary className="enter-flight" data-route-id={route?.id} data-selected-model={model} disabled={!status.available||!!city} onClick={event=>choose(route,planner.night,event)}>航班简报<ArrowRight/></MenuButton>
   </aside>
  </div>;
 }

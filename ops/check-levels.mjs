@@ -106,7 +106,7 @@ async function flightReturn(){
  const maxScroll=await b.evaluate('document.querySelector(".detail-scroll").scrollHeight-document.querySelector(".detail-scroll").clientHeight');
  assert.equal(before[3],Math.min(48,maxScroll));
  await click('.practice');await click('.confirm-panel .menu-primary');
- await b.waitFor('!!document.querySelector(".briefing-card .primary-button:enabled")');
+ await b.waitFor('!document.querySelector(".entry-transition")&&!!document.querySelector(".briefing-card .primary-button:enabled")');
  assert.equal((await snap()).mission.practice,true);
  await start();await b.waitFor('window.__flightSim.snapshot().playing');
  await click('.level-menu-button');await b.waitFor('!!document.querySelector(".catalog")');
@@ -114,7 +114,7 @@ async function flightReturn(){
  await click('.enter-level');await click('.confirm-panel footer button:first-child');
  assert.deepEqual(await position(),before);
  await click('.enter-level');await click('.confirm-panel .menu-primary');
- await b.waitFor('!!document.querySelector(".briefing-card .primary-button:enabled")');
+ await b.waitFor('!document.querySelector(".entry-transition")&&!!document.querySelector(".briefing-card .primary-button:enabled")');
  assert.equal((await snap()).mission.practice,false);
  console.log('Practice, flight return and switch confirmation OK',before);
  await takeoff();
@@ -139,7 +139,7 @@ async function waitForBriefing(id){
  while(Date.now()-start<300000){
   const {ready,progress,error}=await b.evaluate(`(()=>{
    const card=document.querySelector('.briefing-card');
-   return {ready:!!card?.querySelector('.primary-button:enabled'),
+   return {ready:!document.querySelector('.entry-transition')&&!!card?.querySelector('.primary-button:enabled'),
     progress:card?.querySelector('.airport-loading')?.innerText,
     error:document.querySelector('.cloud-menu [role=alert]')?.textContent||
      card?.querySelector('.primary-button:disabled')&&!card.querySelector('.airport-loading')&&card.querySelector('.card-description')?.textContent};

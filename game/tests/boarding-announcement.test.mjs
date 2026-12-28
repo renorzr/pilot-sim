@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {stat,readFile,readdir} from 'node:fs/promises';
 import {AIRPORTS,runwayOptions} from '../src/airports/registry.js';
 import {AIRLINE_ROUTES} from '../src/missions/catalog.js';
-import {boardingSource,playBoarding} from '../src/audio/boarding-announcement.js';
+import {boardingSource,createBoardingPlayer} from '../src/audio/boarding-announcement.js';
 import clips from '../src/audio/boarding-clips.json' with {type:'json'};
 import sounds from '../src/audio/boarding-sounds.json' with {type:'json'};
 import {boardingPlan,languages,passengerNumber} from '../../ops/boarding-script.mjs';
@@ -108,8 +108,9 @@ function fixture({delay,fail,blocked=false,src='current.mp3'}={}){
    return {ok:fail!=='http-'+kind,arrayBuffer:async()=>kind};
   }
  };
- const session=playBoarding(src,host);
- return {clock,inputs,nodes,output,requests,release:gate.resolve,...session};
+ const player=createBoardingPlayer(host);
+ const session=src&&player.play(src);
+ return {clock,inputs,nodes,output,requests,player,release:gate.resolve,...session};
 }
 
 test('timing uses decoded loop start and actual PA end on the audio clock',async t=>{
@@ -182,7 +183,7 @@ test('route changes and reopen discard late loads and draw fresh loop positions'
 });
 
 test('missing tracks degrade independently and delayed voice cannot overlap the tone',async()=>{
- assert.equal(playBoarding('x',{}),null);
+ assert.equal(createBoardingPlayer({}).play('x'),null);
  for(const [fail,expected] of [['http-terminal',['chime','voice']],['chime',['terminal','voice']],['voice',['terminal','chime']]]){
   const f=fixture({fail});await settle();
   assert.deepEqual(f.nodes.map(n=>n.buffer.kind),expected);
@@ -202,5 +203,44 @@ test('training, airport practice and historical briefings have no boarding sourc
   const state=createFlight(null,{levelId});
   assert.equal(state.levelId,levelId);
   assert.equal(boardingSource(state.airline),null);
+ }
+});
+
+test('selection warms shared tracks once, transfers only the latest flight and starts muted',async()=>{
+ const f=fixture({src:null});
+ const {player,requests,nodes}=f;
+ player.select('old.mp3');
+ player.select('old.mp3');
+ player.select('next.mp3');
+ await settle();
+ assert.equal(requests.length,4);
+ assert.equal(requests[2].signal.aborted,true);
+ assert.equal(nodes.length,0);
+ const session=player.play('next.mp3',true);
+ player.dispose();
+ await settle();
+ assert.equal(requests.length,4);
+ assert.equal(requests[3].url,'next.mp3');
+ assert.equal(f.output.gain.value,0);
+ assert.equal(nodes.length,3);
+ assert.equal(nodes[0].loop,true);
+ session.stop();
+ assert.ok(requests.every(r=>r.signal.aborted));
+});
+
+test('a new click rechecks the flight and cancelling preparation never plays',async()=>{
+ for(const cancel of [true,false]){
+  const f=fixture({src:null,delay:'terminal'});
+  f.player.select('old.mp3');
+  const session=cancel?null:f.player.play('actual.mp3');
+  f.player.dispose();
+  assert.ok(f.requests[2].signal.aborted);
+  if(session){
+   assert.equal(f.requests[3].url,'actual.mp3');
+   session.stop();
+  }
+  f.release();await settle();
+  assert.equal(f.nodes.length,0);
+  assert.equal(f.clock.state,'closed');
  }
 });

@@ -155,9 +155,9 @@ export function HomeMenu({catalogViews,airlineDraft,firstMenu,state,started,prog
   const target=root.current.querySelector(home&&previous.current||'h1');
   target.focus({preventScroll:true});
  },[page]);
- function choose(id,options){
-  if(active||options?.practice)setPending({id,options});
-  else onChoose(id,options);
+ function choose(id,options,entry){
+  if(active||options?.practice)setPending({id,options,entry});
+  else onChoose(id,options,entry);
  }
  useEffect(()=>{
   function menuKeys(e){
@@ -204,7 +204,7 @@ export function HomeMenu({catalogViews,airlineDraft,firstMenu,state,started,prog
    {pending.options?.practice&&<p>{pending.id===state.levelId&&state.checkpoint?'从当前检查点开始练习，不计整关成绩。':'从关卡起点开始练习，不计整关成绩。'}</p>}
    {active&&<p>当前飞行将结束，未完成的进度不会保存。</p>}
    <footer><MenuButton onClick={()=>setPending(null)}>取消</MenuButton>
-    <MenuButton primary onClick={()=>{setPending(null);onChoose(pending.id,pending.options);}}>确认</MenuButton></footer>
+    <MenuButton primary onClick={()=>{setPending(null);onChoose(pending.id,pending.options,pending.entry);}}>确认</MenuButton></footer>
   </MenuDialog>}
  </section>;
 }

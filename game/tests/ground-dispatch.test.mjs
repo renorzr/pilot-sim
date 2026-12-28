@@ -23,7 +23,7 @@ function separation(p,a,b){
  return Math.hypot(p.x-a.x-x*u,p.z-a.z-z*u);
 }
 const step=(s,n=1)=>{for(let i=0;i<n;i++){s.time+=.1;advanceTraffic(s,.1);}};
-const start=id=>createFlight('takeoff',{airportId:id,operationsSeed:11});
+const start=id=>createFlight('takeoff',{airportId:id,operationsSeed:11,pilotVoice:'e',towerVoice:'g'});
 
 for(const a of AIRPORTS){
  const network=networks[a.id];
@@ -228,14 +228,16 @@ test('JFK 31R protects every candidate until committed and then follows the new 
  assert.equal(playerRoutes(s)[0][0],g.points[0]);
 });
 
-import {pushTractor,playerTug,playerPush,playerService,responseFleet,serviceFleet} from '../src/traffic/service.js';
+import {crewClear,pushTractor,playerTug,playerPush,playerService,responseFleet,serviceFleet} from '../src/traffic/service.js';
 import {vehicleLengths} from '../src/airports/airport-operations.js';
+import {serviceTrack,servicePose} from '../src/traffic/service-tracks.js';
 import {skipAirportIntro,skipTaxi} from '../src/missions/ground.js';
 
 for(const a of AIRPORTS){
  test(a.id+' complete bay envelopes, staged round trips and independent response crews',()=>{
   const network=networks[a.id],kinds=new Set(),sizes=new Set();
   const paths=[];
+  let turns=0;
   for(const s of plans[a.id].stands){
    const bays=network.bays[s.id];
    const lanes=[];
@@ -263,8 +265,19 @@ for(const a of AIRPORTS){
      const at=t=>fleet(t).find(w=>w.id===v.id);
      const enter=at(5),reverse=at(37.5);
      assert(enter.state==='enter'&&reverse.state==='reverse');
-     assert(Math.hypot(enter.x-v.x,enter.z-v.z)>.5);
-     assert(Math.hypot(enter.x-reverse.x,enter.z-reverse.z)<1e-6);
+     assert(Math.hypot(enter.x-v.x,enter.z-v.z)>.2);
+     const lane=bays.find(l=>v.id===s.id+'/'+v.kind+'/'+l.z);
+     const next=at(55);
+     assert.equal(next.kind,v.kind);
+     if(lane.route){
+      const bend=t=>Math.abs(Math.sin(at(t).yaw-v.yaw));
+      assert([2,3,4,5,6,7,8,9,10,11].some(t=>Math.abs(bend(t)-bend(t+50))>.05),v.id);
+      turns++;
+     }
+     for(const t of [0,21,42.5]){
+      const p=at(t),q=at(t+50);
+      assert(Math.hypot(p.x-q.x,p.z-q.z,p.yaw-q.yaw)<1e-6);
+     }
     }
     for(const t of [42.51,44,49.99,50]){
      const parked=fleet(t);
@@ -275,6 +288,7 @@ for(const a of AIRPORTS){
   }
   for(const kind of ['bus','baggage','fuel','catering','tug','van','belt','stairs'])assert(kinds.has(kind),kind);
   assert(sizes.size>=2);
+  if(a.id!=='hongkong')assert(turns>0,a.id);
   const plan=operationsPlan(a,11);
   for(const night of [true,false]){
    const remote=operationsPlan(a,11,night).stands[0];
@@ -303,26 +317,48 @@ for(const a of AIRPORTS){
   }
  });
  test(a.id+' departure crew clears before either normal or skipped handoff',()=>{
+  let reference;
   for(const skip of [false,true]){
    const s=start(a.id);
    if(skip)skipAirportIntro(s);
    const first=playerService(s,true);
    assert(first.length>=2&&first.length<=5&&first.every(v=>v.work));
    let cleared=false;
+   const starts=[],stops=[],holds=new Set();
+   assert(!crewClear(s));
    while(s.ground.stage==='gate'&&s.time<60){
     const jobs=playerService(s,true);
+    for(const [i,v] of jobs.entries()){
+     if(v.state==='hold')holds.add(v.kind);
+     if(!v.work)starts[i]??=s.time;
+     if(v.state==='standby')stops[i]??=s.time;
+    }
+    assert.equal(crewClear(s),jobs.every(v=>v.state==='standby'));
     if(s.time>=7.5){
      assert(jobs.every((v,i)=>{
       const lane=networks[a.id].players[s.ground.stand][i];
       const margin=tractors[s.ground.tractor].width/2+.18;
       const travel=Math.hypot(v.x-first[i].x,v.z-first[i].z);
-      return v.state==='standby'&&travel>0&&travel>=lane.home-Math.max(margin,lane.dock)-1e-6;
+      return v.state==='standby'&&travel>0&&
+       (lane.route==='exit'||travel>=lane.home-Math.max(margin,lane.dock)-1e-6);
      }));
      cleared=true;
     }
     advanceFlight(s,{},.02);
    }
    assert(cleared&&s.ground.stage==='leaving');
+   const lanes=networks[a.id].players[s.ground.stand];
+   if(lanes.some(l=>l.kind==='tug'&&l.home>=14))assert(holds.has('tug'));
+   if(lanes.some(l=>l.route==='exit'))assert(holds.has('van'));
+   assert.equal(stops.length,first.length);
+   for(let i=1;i<first.length;i++){
+    assert(starts[i]-starts[i-1]>1);
+    for(let j=0;j<i;j++)assert(Math.abs(stops[i]-stops[j])>.35);
+   }
+   assert(Math.max(...stops)<7.5);
+   const timing=[...starts,...stops,s.ground.since];
+   if(skip)assert.deepEqual(timing,reference);
+   else reference=timing;
    const parked=playerService(s,true);
    assert.equal(parked.length,first.length);
    const base=departureOf(s.airportId).stand;
@@ -330,6 +366,11 @@ for(const a of AIRPORTS){
     assert.equal(v.id,first[i].id);
     assert.equal(v.state,'standby');
     const l=networks[a.id].players[s.ground.stand][i];
+    if(l.route==='exit'){
+     const expected=offset(base,l.side*6.05,l.z-11.05);
+     assert(Math.hypot(v.x-expected.x,v.z-expected.z,v.yaw-expected.yaw)<1e-5);
+     continue;
+    }
     for(const d of [0,v.length]){
      const tail=offset(v,0,d),bay=offset(base,l.side*(l.home+d),l.z);
      assert(Math.hypot(tail.x-bay.x,tail.z-bay.z)<1e-6);
@@ -350,6 +391,47 @@ for(const a of AIRPORTS){
  });
 }
 
+test('service roads have tangent joins, bounded axle curvature and a continuous gear change',()=>{
+ let exits=0;
+ for(const {players,bays} of Object.values(networks)){
+  for(const l of [...Object.values(players),...Object.values(bays)].flat()){
+   if(!l.route)continue;
+   const track=serviceTrack(l,l.route);
+   assert(track);
+   const {line,shift,length}=track;
+   for(let i=1;i<line.length;i++){
+    const p=line[i-1],q=line[i],mid=(p.yaw+q.yaw)/2;
+    const dx=q.x-p.x,dz=q.z-p.z;
+    assert(Math.abs(dx*Math.cos(mid)+dz*Math.sin(mid))<1e-6);
+    assert(Math.abs(p.yaw-q.yaw)<=(q.d-p.d)/5.5+1e-6);
+    assert.equal(dz*Math.cos(mid)-dx*Math.sin(mid)>0,!(shift&&p.d>=shift));
+   }
+   const start=servicePose(track,0),stop=servicePose(track,length);
+   assert(Math.hypot(start.x-l.side*l.dock,start.z-l.z,start.yaw+l.side*Math.PI/2)<1e-6);
+   if(shift){
+    exits++;
+    assert.equal(l.kind,'van');
+    assert(stop.z<l.z-10);
+   }else assert(Math.hypot(stop.x-l.side*l.home,stop.z-l.z,stop.yaw-start.yaw)<1e-6);
+  }
+ }
+ assert(exits>0);
+});
+
+test('pausing, skipping and restoring the gate keep the crew and tractor on the same clock',()=>{
+ const s=start('jfk');
+ for(const t of [1,2.8,4,6,7.3]){
+  while(s.time<t)advanceFlight(s,{},.02);
+  const vehicles=()=>[...playerService(s,true),playerTug(s,true)];
+  const before=vehicles();
+  saveCheckpoint(s,'gate');
+  skipAirportIntro(s);
+  assert(isDeepStrictEqual(vehicles(),before));
+  const copy=restoreCheckpoint(s);
+  assert(isDeepStrictEqual([...playerService(copy,true),playerTug(copy,true)],before));
+ }
+});
+
 test('working vans leave the tractor approach open across the fleet',()=>{
  for(const a of AIRPORTS)for(const {model} of AIRLINE_AIRCRAFT){
   if(!airportSupportsAircraft(a.id,model))continue;
@@ -358,17 +440,31 @@ test('working vans leave the tractor approach open across the fleet',()=>{
   Object.assign(s,d.stand,{time:0,ground:{stage:'gate',stand:d.stand.ref,since:0}});
   const spec=pushTractor(s);
   s.ground.tractor=spec.id;
-  for(let i=0;i<=80;i++){
-   s.time=i/10;
-   const tug=playerTug(s,false);
-   for(const job of playerService(s,false)){
-    const dx=job.x-tug.x,dz=job.z-tug.z;
-    const across=Math.abs(dx*Math.cos(tug.yaw)+dz*Math.sin(tug.yaw));
-    const along=dz*Math.cos(tug.yaw)-dx*Math.sin(tug.yaw);
-    assert(across>spec.width/2+.05||along< -spec.bar-1.3||along>spec.length+1.3,
-     [a.id,model,s.time,job.id,across,along].join(' '));
+  let previous;
+  for(let i=0;i<=400;i++){
+   s.time=i/50;
+   const tug=playerTug(s,false),jobs=playerService(s,false);
+   for(const [index,job] of jobs.entries()){
+    const corners=[];
+    for(const x of [-1.18,1.18])for(const z of [-.04,job.length+.04]){
+     const p=offset(job,x,z);
+     const dx=p.x-tug.x,dz=p.z-tug.z;
+     corners.push({x:dx*Math.cos(tug.yaw)+dz*Math.sin(tug.yaw),
+      z:dz*Math.cos(tug.yaw)-dx*Math.sin(tug.yaw)});
+    }
+    const margin=spec.width/2+.05;
+    assert(corners.every(p=>p.x>margin)||corners.every(p=>p.x< -margin)||
+     corners.every(p=>p.z< -spec.bar-.05)||corners.every(p=>p.z>spec.length+.05),
+     [a.id,model,s.time,job.id].join(' '));
+    if(previous){
+     const p=previous[index];
+     assert.equal(job.id,p.id);
+     assert(Math.hypot(job.x-p.x,job.z-p.z)<.13&&Math.abs(p.yaw-job.yaw)<.02);
+    }
    }
+   previous=jobs;
   }
+  assert(crewClear(s));
  }
 });
 
@@ -423,7 +519,7 @@ test('departure keeps the old reservation until rejoin confirmation and protects
 import {runwayPose,runwayWindow,hasRunwayWindow} from '../src/traffic/runway-movements.js';
 import {runwayStrips} from '../src/terrain/runway-surface.js';
 import {pavement as activePavement} from '../src/airports/pavement.js';
-import {skipTaxi,taxiCutSeconds} from '../src/missions/ground.js';
+import {taxiCutSeconds} from '../src/missions/ground.js';
 import {advanceAtRate} from '../src/sim/time-acceleration.js';
 import {groundPilot} from './ground-pilot.mjs';
 

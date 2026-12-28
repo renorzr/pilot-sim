@@ -1,3 +1,4 @@
+import {addServiceRoads} from './service-roads.mjs';
 import {TMX,apronGear} from '../../game/src/traffic/tractors.js';
 import {taxiNetwork} from './taxi-network.mjs';
 import {pavement} from './arrival-clearance.mjs';
@@ -235,6 +236,7 @@ export function buildNetwork(a,{taxiOut,departures,stands,features,obstacles,gen
  const toGate=s=>Math.min(...gates.map(p=>distance(p,s)));
  const close=stands.slice().sort((a,b)=>toGate(a)-toGate(b));
  const taxi=taxiNetwork({lanes,links,stands,runways,structures,routes,used,nearest,distance,paved:p=>surface(p.x,p.z)||midfield(p.x,p.z)});
+ addServiceRoads({stands,bays,departures,players,response,links,taxi,nearby,runways,structures,routes,nearest,distance,apron,surface,midfield});
  const preferred=[priority.find(s=>bays[s.id].some(l=>l.kind==='bus')),
   stands.find(s=>s.id===taxi.stand),...close.slice(0,2),...priority];
  console.log('bays',a.id,Object.values(bays).flat().length,'response',response.map(r=>r.home));

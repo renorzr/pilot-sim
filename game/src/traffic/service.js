@@ -1,3 +1,4 @@
+import {serviceTrack,servicePose} from './service-tracks.js';
 import {bodyPoint} from '../sim/body-transform.js';
 import {chooseTractor,tractors,noseRadius} from './tractors.js';
 import {towClearance} from './tow-clearance.js';
@@ -9,24 +10,30 @@ import networks from '../airports/data/operations-network.json' with {type:'json
 import {airportBaseId} from '../airports/registry.js';
 import {departureOf} from '../missions/ground.js';
 
-function vehicle(s,lane,kind,state,u,clock,night){
- const {side,dock,home,z}=lane;
- const x=side*(home+(dock-home)*u*u*(3-2*u));
+const tracks=new WeakMap();
+function routeOf(lane){
+ if(!lane.route)return null;
+ if(!tracks.has(lane))tracks.set(lane,serviceTrack(lane,lane.route));
+ return tracks.get(lane);
+}
+function vehicle(s,lane,kind,state,d,clock,night,track){
+ const {side,dock,z}=lane;
+ const p=track?servicePose(track,d):{x:side*(dock+d),z,yaw:-side*Math.PI/2};
  const id=s.id+'/'+kind+'/'+z;
- return {...offset(s,x,z,-side*Math.PI/2),id,kind,length:vehicleLengths[kind],
+ return {...offset(s,p.x,p.z,p.yaw),id,kind,length:vehicleLengths[kind],
   state,work:state==='work',lights:night,beacon:(clock+Math.abs(z)*.13)%1.1<.48};
 }
 
-// One complete resource per bay, including its outbound path and depot.
-// No train turns or shares a berth. Adjacent waves meet only at the depot.
+// The aircraft lock and renderer share this quiet window.
+export const serviceEnd=.85;
 export function servicePhase(s,clock){
  const cycles=(clock+s.phase)/s.period;
  return cycles-Math.floor(cycles);
 }
 export function serviceFleet(s,clock,night){
- const t=servicePhase(s,clock);
- // Assign equipment once per seeded stand. Changing the payload every
- // cycle would replace a visible vehicle in an open parking bay.
+ const t=servicePhase(s,clock),wave=Math.floor((clock+s.phase)/s.period);
+ // The seeded phase already incorporates airport, stand and flight seed.
+ // Only change roads at rest. Keep a vehicle and its payload across waves.
  const team=s.primaryRemote?0:Math.floor(s.phase)%3;
  const jobs=[];
  for(const lane of s.bays){
@@ -36,12 +43,16 @@ export function serviceFleet(s,clock,night){
   if(kind==='fuel'&&team===2&&s.bays.some(l=>l.kind==='tug'))continue;
   if(kind==='catering'&&team===2)kind='van';
   if(kind==='catering'&&team===1)kind='belt';
-  // Stagger arrival, complete every reverse before the push window.
-  const start=Math.max(0,jobs.length-1)*.018,end=.85-start;
-  const travel=.26;
-  const u=Math.max(0,Math.min(1,(t-start)/travel,(end-t)/travel));
-  const state=u===0?'standby':u===1?'work':t<.425?'enter':'reverse';
-  jobs.push(vehicle(s,lane,kind,state,u,clock,night));
+  const index=jobs.length;
+  const start=index*.014,end=serviceEnd-index*.017;
+  const entering=t<.425;
+  const alternate=(wave+index+Math.floor(s.phase))%2===0;
+  const track=entering===alternate?routeOf(lane):null;
+  const distance=track?.length??lane.home-lane.dock;
+  const travel=Math.min(.28,.15+distance/360+(entering?0:.025));
+  const u=(entering?t-start:end-t)/travel;
+  const state=u<=0?'standby':u>=1?'work':entering?'enter':'reverse';
+  jobs.push(vehicle(s,lane,kind,state,distance*ease(1-u),clock,night,track));
  }
  return jobs;
 }
@@ -51,12 +62,52 @@ export function responseFleet(plan,time,night){
   const cycle=lane.kind==='fire'?176:52;
   const t=(time+i*13)%cycle;
   const u=Math.min(1,t/16,Math.max(0,(38-t)/16));
-  return vehicle(base,lane,lane.kind,u===0||u===1?'standby':t<16?'enter':'reverse',u,time,night);
+  return vehicle(base,lane,lane.kind,u===0||u===1?'standby':t<16?'enter':'reverse',(lane.home-lane.dock)*ease(1-u),time,night);
  });
 }
 
-// Before-ground physics can start push at eight seconds even with the intro
-// skipped. Dispatch against that lower bound, never against radio duration.
+// The nose team goes first. The loader and last equipment leave room
+// for coupling. Short strips need less time but still start independently.
+const releases=[
+ {start:.45,stop:6.1,speed:4.7},
+ {start:1.85,stop:6.85,speed:4.2},
+ {start:3.25,stop:7.45,speed:3.5},
+];
+function withdrawal(lane,dock,index,elapsed){
+ const {start,stop,speed}=releases[index];
+ let track=routeOf(lane);
+ // Trim only the initial straight when a wider tractor is waiting.
+ const trim=dock-lane.dock;
+ const duration=stop-start;
+ // After backing clear of the nose, the equipment tug checks for the
+ // approaching push tractor. A van changing gear stops for a little longer.
+ const check=lane.kind==='tug'&&lane.home-dock>=10;
+ const rampTime=check?.6:.7;
+ const pause=check?.32:.42;
+ const moving=duration-(track?.shift||check?2*rampTime+pause:rampTime);
+ // Budget both ramps before committing to the longer road.
+ if(track&&track.length-trim>speed*moving)track=null;
+ const distance=(track?.length??lane.home-lane.dock)-trim;
+ const t=elapsed-start,total=Math.min(duration,1.2+distance*.65);
+ function leg(t,seconds,length){
+  const ramp=Math.min(rampTime,seconds/2);
+  if(t<=0)return 0;
+  if(t>=seconds)return length;
+  const travel=t<ramp?t*t/(2*ramp):t>seconds-ramp?
+   seconds-ramp-(seconds-t)**2/(2*ramp):t-ramp/2;
+  return length*travel/(seconds-ramp);
+ }
+ let d,state=t<=0?'work':t>=total?'standby':'reverse';
+ if(track?.shift||check){
+  const shift=check?3:track.shift-trim;
+  const change=rampTime+(total-pause-2*rampTime)*shift/distance;
+  const resume=change+pause;
+  d=leg(t,change,shift)+leg(t-resume,total-resume,distance-shift);
+  if(t>=change&&t<total)state=t<resume?'hold':check?'reverse':'exit';
+ }else d=leg(t,total,distance);
+ return {track,state,d:d+trim};
+}
+
 export function playerService(s,night){
  const g=s.ground;
  if(!g||g.arrival||s.historical)return [];
@@ -71,13 +122,12 @@ export function playerService(s,night){
  const nose=setback+aircraftContacts(s).nose[0].z;
  const reach=nose-9-spec.pin-spec.length;
  return lanes.map((lane,i)=>{
-  const start=1.6+i*.55;
-  const u=Math.max(0,Math.min(1,(7.5-elapsed)/(7.5-start)));
   // Protect the waiting tractor before the first van starts reversing.
   // Only trim the working end, keeping the surveyed parking end fixed.
   const shared=lane.z>=reach-1.4&&lane.z<=nose+1.4;
   const dock=shared?Math.max(lane.dock,spec.width/2+.18):lane.dock;
-  return vehicle(base,{...lane,dock},lane.kind,u===1?'work':u?'reverse':'standby',u,s.time,night);
+  const {track,state,d}=withdrawal(lane,dock,i,elapsed);
+  return vehicle(base,lane,lane.kind,state,d,s.time,night,track);
  });
 }
 

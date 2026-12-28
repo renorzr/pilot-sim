@@ -8,7 +8,7 @@ import {towTrack,approachTrack,TOW_APPROACH,TOW_EXIT} from './arrival-tow.js';
 import {guideContact} from './guide-contact.js';
 import {apronChecks} from './tow-apron.js';
 import {clearIneligibleGuides,guideOnDuty,stepGuide} from './follow-me.js';
-import {servicePhase,serviceFleet,playerTug,playerService,responseFleet} from './service.js';
+import {serviceEnd,servicePhase,serviceFleet,playerTug,playerService,responseFleet} from './service.js';
 import {coupledBody,aircraftPose,roadPose,offset,taxiPose,towVehicle,ease} from './routes.js';
 import {departureOf} from '../missions/ground.js';
 import {ARRIVAL_TAXI} from '../missions/taxi-in.js';
@@ -111,7 +111,7 @@ function stepBlock(block,b,blocked,clock,serviceClock){
  const {stand,link}=block;
  const due=stand.outbound&&!block.taxiReserved&&!b.queued&&clock>=b.nextPlane;
  b.taxiHeld=!!(block.taxiReserved&&!b.queued&&b.owner!=='aircraft'&&clock>=b.nextPlane);
- const idle=due&&servicePhase(stand,serviceClock)>=.85;
+ const idle=due&&servicePhase(stand,serviceClock)>=serviceEnd;
  // A due plane may close the next outbound trip, never the return.
  const side=b.trip%2; // One physical shuttle, reverse on the return leg.
  const queued=clock>=b.requests[b.owner==='vehicle'?1-side:side];
@@ -407,7 +407,7 @@ export function advanceTraffic(s,dt){
    const b=t.blocks[stand.id];
    const closing=stand.outbound&&!b?.taxiHeld&&!b?.queued&&time>=b?.nextPlane||b?.wait==='player'||(!s.airborne&&touches(stand,s,target,65+context.radius));
    const clock=time-(t.delays[stand.id]??0);
-   if(b?.owner==='aircraft'||(closing&&servicePhase(stand,clock-tick)>=.85))
+   if(b?.owner==='aircraft'||(closing&&servicePhase(stand,clock-tick)>=serviceEnd))
     t.delays[stand.id]=(t.delays[stand.id]??0)+tick;
   }
  }

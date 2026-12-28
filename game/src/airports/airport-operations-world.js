@@ -98,7 +98,7 @@ export function createAirportOperations(root,airport){
   }
  }
  const base=new THREE.Matrix4(),spin=new THREE.Matrix4();
- let vehicles=0,playerVehicles=0,playerTow=null;
+ let vehicles=0,playerVehicles=0,playerTow=null,playerCrew=[];
  const heights={bus:3.3,baggage:1.72,tug:1.72,patrol:1.85,belt:3.6,stairs:3.6,fire:3.15};
  function drawVehicle(camera,v,night,player=false){
   sphere.center.set(v.x,v.deck??(terrainHeight(v.x,v.z,airport.id)+(v.kind==='tug'?0:.07)),v.z);
@@ -231,7 +231,8 @@ export function createAirportOperations(root,airport){
   const tow=playerTug(state,night);
   playerTow=tow;
   if(tow)drawVehicle(camera,tow,night,true);
-  for(const job of playerService(state,night))drawVehicle(camera,job,night,true);
+  playerCrew=playerService(state,night);
+  for(const job of playerCrew)drawVehicle(camera,job,night,true);
   const traffic=state.traffic;
   runway=null;
   if(state.airportId===airport.id)drawRunway(state,camera,state.recordedRunway??traffic?.runway);
@@ -289,7 +290,7 @@ export function createAirportOperations(root,airport){
  return {update,stats(){
   if(!plan)return null;
   const {stands,response,...counts}=plan;
-  return {...counts,runway,roads:roads?.stats(),vehicles,playerVehicles,playerTow,calls:group.children.filter(m=>m.visible).length};
+  return {...counts,runway,roads:roads?.stats(),vehicles,playerVehicles,playerTow,playerCrew,calls:group.children.filter(m=>m.visible).length};
  },dispose(){
   roads?.dispose();
   group.removeFromParent();

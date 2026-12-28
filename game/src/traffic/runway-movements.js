@@ -86,7 +86,9 @@ function trafficFree(context){
  const lanes=[],routes=[],discs=[];
  function lane(base,l){
   const a=offset(base,l.side*l.dock,l.z),b=offset(base,l.side*(l.home+vehicleLengths[l.kind]),l.z);
-  if(Math.min(a.x,b.x)<200&&Math.max(a.x,b.x)>-200)lanes.push([a,b]);
+  // Include the parallel service road and cab swing between the two.
+  const bend=Math.abs(l.route??0);
+  if(Math.min(a.x,b.x)<200+bend&&Math.max(a.x,b.x)>-200-bend)lanes.push([a,b,bend]);
  }
  for(const s of context.stands){
   if(Math.abs(s.x)<250)discs.push({p:s,r:Math.max(s.radius,40)});
@@ -102,7 +104,7 @@ function trafficFree(context){
  for(const {base,lane:l} of context.plan.response)lane(base,l);
  for(const block of context.blocks)for(const q of block.samples)if(Math.abs(q.x)<250)discs.push({p:q,r:q.r+10});
  return (p,r)=>!discs.some(q=>near(p,q.p,q.p,q.r+r))&&
-  !lanes.some(([a,b])=>near(p,a,b,r+4))&&!routes.some(([a,b])=>near(p,a,b,r+27));
+  !lanes.some(([a,b,bend])=>near(p,a,b,r+4+bend))&&!routes.some(([a,b])=>near(p,a,b,r+27));
 }
 
 function departurePlan(s,context){

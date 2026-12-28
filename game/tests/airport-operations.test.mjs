@@ -150,19 +150,27 @@ import {readFile} from 'node:fs/promises';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import networks from '../src/airports/data/operations-network.json' with {type:'json'};
 import {aircraftDefinition} from '../src/aircraft/registry.js';
+import {serviceBounds} from '../../ops/lib/service-roads.mjs';
+import {serviceTrack} from '../src/traffic/service-tracks.js';
 import {serviceVehicle,airliner} from '../src/airports/operations-models.js';
 
-// Check the whole reverse interval at once. A straight train's swept
-// volume is contained in the extrusion of its mesh bounds along local X.
+// Check both the straight fallback and the enclosing box of each curved sweep.
 function checkSweeps(scene,lanes,label,push=false){
- const boxes=lanes.map(({side,z,dock,home,kind})=>{
+ const boxes=lanes.map(l=>{
+  const {side,z,dock,home,kind}=l;
   const geometry=serviceVehicle(kind,vehicleLengths[kind]);
   geometry.computeBoundingBox();
   const bounds=geometry.boundingBox;
   const a=side*(dock+bounds.min.z),b=side*(home+bounds.max.z);
   geometry.dispose();
-  return new THREE.Box3(new THREE.Vector3(Math.min(a,b),0,z+bounds.min.x-(push?100:0)),
+  const box=new THREE.Box3(new THREE.Vector3(Math.min(a,b),0,z+bounds.min.x-(push?100:0)),
    new THREE.Vector3(Math.max(a,b),bounds.max.y+.1,z+bounds.max.x)).expandByScalar(.05);
+  if(l.route){
+   const {left,right,top,bottom}=serviceBounds(l,serviceTrack(l,l.route));
+   box.expandByPoint(new THREE.Vector3(left,0,top-(push?100:0)));
+   box.expandByPoint(new THREE.Vector3(right,0,bottom));
+  }
+  return box;
  });
  scene.updateMatrixWorld(true);
  scene.traverseVisible(mesh=>{
@@ -185,23 +193,23 @@ function checkSweeps(scene,lanes,label,push=false){
 function uniqueLanes(lanes){
  const byLane=new Map();
  for(const l of lanes){
-  const key=[l.kind,l.side,l.z,l.dock].join('/');
+  const key=[l.kind,l.side,l.z,l.dock,l.route,l.route?l.home:null].join('/');
   if(!(byLane.get(key)?.home>=l.home))byLane.set(key,l);
  }
  return [...byLane.values()];
 }
-test('vehicle sweeps clear all four departure meshes and all parked fleet templates',async()=>{
+test('vehicle sweeps clear departure meshes and all parked fleet templates',async()=>{
  const players=uniqueLanes(Object.values(networks).flatMap(n=>Object.values(n.players).flat()));
- for(const model of ['a319','a320','a330-342','a380']){
+ for(const model of ['a319','a320','a321-211','737-300','a330-342','a380']){
   const d=aircraftDefinition(model),asset=d.visual.assetVersions[d.defaultAppearance.assetVersion];
   const bytes=await readFile(new URL('../../public/'+asset.path,import.meta.url));
   const {scene}=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
   scene.position.y=d.airframe.referenceHeight;
-  scene.position.z=Math.max(0,Math.max(...d.geometry.cityEnvelope.longitudinalStations)-15);
+  scene.position.z=d.airportCompatibility?.standSetbackM??Math.max(0,Math.max(...d.geometry.cityEnvelope.longitudinalStations)-15);
   checkSweeps(scene,players,model);
   // In aircraft coordinates every parked train sweeps forward while the
   // aircraft backs away. Extrude past the nose, including the last trailer.
-  checkSweeps(scene,players.map(l=>({...l,dock:l.home})),model+' push',true);
+  checkSweeps(scene,players.map(l=>l.route==='exit'?l:{...l,dock:l.home,route:null}),model+' push',true);
  }
  const lanes=uniqueLanes(Object.values(networks).flatMap(n=>Object.values(n.bays).flat()));
  for(const [model,[span,length]] of Object.entries(dimensions)){

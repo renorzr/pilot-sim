@@ -134,13 +134,16 @@ export class FlightRecording{
   // Optional apron channel. Keep job endpoints and clocks, never the
   // sampled track or the full checkpoint. AI grants change at 10 Hz.
   const ground=s.ground,t=s.traffic;
-  // A runway slot also spans airborne samples. Store its analytic clock
-  // separately, without copying all stand jobs throughout the approach.
-  if(t?.runway&&t.airport===s.airportId){
-   chunk.runway??=[];
-   const last=chunk.runway[row-1],m=t.runway;
-   chunk.runway[row]=last&&last.start===m.start&&last.advance===m.advance&&last.cleared===m.cleared?last:{...m};
-  }else if(chunk.runway)delete chunk.runway[row];
+  // The analytic trajectories are immutable between grants and vacation.
+  // Share rows until membership or clocks change, including airborne samples.
+  const movements=t?.airport===s.airportId&&t.runways;
+  if(movements?.length){
+   chunk.runways??=[];
+   const last=chunk.runways[row-1];
+   const same=(m,i)=>last?.[i]?.id===m.id&&last[i].start===m.start&&last[i].cleared===m.cleared;
+   chunk.runways[row]=last?.length===movements.length&&movements.every(same)?last:
+    movements.map((m,i)=>same(m,i)?last[i]:{...m});
+  }else if(chunk.runways)delete chunk.runways[row];
   const recordGround=ground&&!s.airborne&&(ground.tractor||ground.tow||ground.arrival);
   // UUBW keeps dispatching the through aircraft and road fleet beyond
   // takeoff clearance and liftoff, independently of the player's tug.
@@ -354,13 +357,8 @@ export class FlightRecording{
      s.ground.coupling[key]=mix(ground.coupling[key],next.coupling[key],u);
    }
   }
-  const movement=i=>seg.chunks[Math.floor(i/CHUNK)].runway?.[i%CHUNK];
-  const m=movement(a);
-  if(m){
-   const next=movement(b);
-   s.recordedRunway={...m};
-   if(next&&m.start!=null)s.recordedRunway.advance=mix(m.advance,next.advance,u);
-  }
+  const movements=seg.chunks[Math.floor(a/CHUNK)].runways?.[a%CHUNK];
+  if(movements)s.recordedRunways=structuredClone(movements);
   if(seg.base.historical||seg.base.qf32||seg.base.sichuan){for(let i=0;i<historyPaths.length;i++){const channel=index=>seg.chunks[Math.floor(index/CHUNK)].history?.[index%CHUNK*historyPaths.length+i];let v=channel(a);v=i>=historyNumeric.length?this.dictionary[v]??null:mix(v,channel(b),u,false);if(v!==null&&historyBooleans.has(historyPaths[i]))v=v==='true';if(v!==null&&v!==undefined&&(typeof v!=='number'||Number.isFinite(v)))put(s,historyParts[i],v);}}
   if(seg.cx780ChannelVersion===1&&seg.chunks[Math.floor(a/CHUNK)].cx780){
    const stride=cx780Parts.length;

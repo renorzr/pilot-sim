@@ -3,7 +3,7 @@ import {connect} from './cdp.mjs';
 import {evidenceDirectory,writeEvidence} from './qa/run.mjs';
 
 const url=process.argv[2]||'http://127.0.0.1:18083/';
-const checks={portrait,phoneViews,landscape,rails,axes,brake,throttle,interruptions,exterior,ownership,device,background,english,desktop,replay};
+const checks={portrait,temporary,phoneViews,landscape,rails,axes,brake,throttle,interruptions,exterior,ownership,device,background,english,desktop,replay};
 const selected=process.argv.slice(3);
 // The failure/replay scenario consumes the flight and needs its opening radio.
 if(selected.includes('replay'))assert.equal(selected.length,1,'Run replay separately');
@@ -102,6 +102,40 @@ async function portrait(){
  await click('.pause-menu .menu-primary');
  await check('resumed','s.playing&&s.time>'+paused.time);
 }
+async function temporary(){
+ await size(390,844);
+ const cockpit='document.querySelector(".stage.touch-flight[data-active-view=cockpit] .touch-controls")';
+ await b.waitFor('!!'+cockpit);
+ await touch('Start',await point(pad,.56,.5));
+ const before=await check('before-tab','s.stickRoll>.1');
+ await b.key('Tab','Tab');
+ await b.waitFor(`window.__flightSim.viewStats().mode==='exterior'&&
+  !!document.querySelector('.external-camera-input')&&!document.querySelector('.touch-controls,.cockpit-footer,.toolbar')`);
+ await center('tab','s.playing');
+ await touch('End');
+ await size(844,390);
+ await b.waitFor('!!'+cockpit);
+ await b.key('Tab','Tab','keyUp');
+ const restored=await center('tab-rotated','s.playing&&s.time>'+before.time);
+ assert.equal(restored.view,before.view);
+ assert.equal(restored.throttle,before.throttle);
+ await layout('#throttle');
+ await click('[data-view-mode=exterior]');
+ await b.waitFor('!!document.querySelector(".external-camera-input")');
+ const outside=await read();
+ await click('.pause-button');
+ const paused=await center('outside-paused','!s.playing');
+ await size(390,844);
+ await b.waitFor('!!document.querySelector(".pause-menu")');
+ const rotated=await read();
+ assert.equal(rotated.time,paused.time);
+ assert.equal(rotated.playing,false);
+ await click('.pause-menu .menu-primary');
+ const resumed=await center('outside-resumed','s.playing&&s.time>'+paused.time);
+ assert.equal(resumed.view,outside.view);
+ await hit('.external-camera-input');
+ await layout('#throttle');
+}
 async function phoneViews(){
  await size(390,844);
  await click('[data-view-mode=exterior]');
@@ -116,6 +150,13 @@ async function phoneViews(){
  await click('.external-instruments-toggle');
  await click('[data-view-mode=cockpit]');
 }
+// Stage retry resets the selected camera to the cockpit.
+async function retryExterior(){
+ await key('KeyK','k');
+ await b.waitFor('!!document.querySelector(".cockpit-rig")');
+ await key('Digit2','2');
+ await b.waitFor('!!document.querySelector(".external-camera-input")');
+}
 async function expandedLayout(sizes){
  for(const [w,h] of sizes){
   if(w===932)await b.send('Emulation.setSafeAreaInsetsOverride',{insets:{left:44,right:34,bottom:20}});
@@ -126,7 +167,7 @@ async function expandedLayout(sizes){
   await hit('.external-instruments .fcu-step-buttons button');
   console.log(Date.now()-start,'expanded',w,h);
   if(w!==390||h===844)await b.screenshot(evidence+'/expanded-'+w+'-'+h+'.png');
-  await key('KeyK','k');
+  await retryExterior();
  }
 }
 async function hit(selector){
@@ -165,7 +206,7 @@ async function rails(){
    await click('.stage .language-switch');
    await b.waitFor('document.documentElement.lang==="en"');
   }
-  await key('KeyK','k');
+  await retryExterior();
   const bounds=await b.evaluate(`new Promise(resolve=>{
    const until=performance.now()+15000;
    function measure(){

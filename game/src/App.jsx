@@ -714,7 +714,7 @@ export function App(){
       }
     }
   };
-  const touchFlight=touch&&started&&!showLevels&&!help&&!state.result&&!intro&&!rescuing&&!cutsceneActive;
+  const touchFlight=touch&&started&&!temporary&&!showLevels&&!help&&!state.result&&!intro&&!rescuing&&!cutsceneActive;
   const instrumentsOpen=touch?touchInstruments:externalInstruments;
   const languageSwitch=<button data-menu-focus={showLevels||resultActive} className="language-switch" onClick={()=>setLanguage(language==='zh'?'en':'zh')} aria-label={language==='zh'?'切换至英语':'Switch to Chinese'} title={language==='zh'?'切换至英文界面和英语通话':'Chinese interface and radio'}>{language==='zh'?'EN':'ZH'}</button>;
   const statusLine=<div className={`instruction ${state.warning||state.flightEnvelope?.conditions.length||state.mission?.alert||state.terrain?.level||state.routeProtection?.warning||state.atc?.deviation&&(state.atc.seconds>=6||state.atc.terrainPriority)?'caution':''}`} role="status">{state.warning||state.flightEnvelope?.conditions.length?<Warning weight="fill"/>:<span className="status-dot"/>}<span>{instruction}</span></div>;

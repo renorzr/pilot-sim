@@ -1,3 +1,7 @@
+import {clearanceFor,updateATC} from '../src/comms/atc.js';
+import {airportOf,runwayOf} from '../src/airports/registry.js';
+import {FT,NM,RAD} from '../src/sim/constants.js';
+import {altitudeMSLFt,selectedAltitudeMSLFt} from '../src/sim/altitude.js';
 import {canSkipCruise,updateAirline} from '../src/missions/airline.js';
 import {geoBearing,geoDistance} from '../src/missions/route-geography.js';
 import {createCruiseTransition,advanceCruiseTransition,commitCruiseTransition} from '../src/views/cruise-transition.js';
@@ -15,9 +19,9 @@ import {eventCatalog,eventHint} from '../src/missions/event-catalog.js';
 import {emergencyOptions,redirectFlight,emergencyLanding} from '../src/missions/airline-emergency.js';
 import {indicatedAirspeed} from '../src/sim/air-data-sensors.js';
 import {stepConfiguration} from '../src/sim/configuration.js';
-import {engineCapacity} from '../src/sim/engines.js';
+import {engineCapacity,setEngineStatus} from '../src/sim/engines.js';
 import {observeEmergency} from '../src/comms/emergency.js';
-import {queueRadio,clipUrl} from '../src/comms/radio.js';
+import {queueRadio,clipUrl,updateRadio,setRadioLanguage} from '../src/comms/radio.js';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import signals from '../src/comms/route-signals.json' with {type:'json'};
@@ -116,6 +120,9 @@ for(const [seed,phase] of [[24,'climb'],[31,'approach']])test('continuous LGA–
  assert.equal(planned.type,'gust');
  let observed=false;
  flySelectedAircraft(s,{skip:false,taxiSkip:false,onStep(f){
+  // Allow the continuous A319 arrival to slow from 215 kt before the
+  // 1,000 ft gate. Keep both the gust and the real stability checks.
+  if(f.mode==='landing'&&f.airborne&&!f.gear&&f.z<14500)toggleGear(f);
   const e=events(f)[0];
   if(observed||e.firedAt==null||f.time<e.firedAt+1)return;
   assert.equal(f.airline.phase,phase);
@@ -508,3 +515,130 @@ for(const [levelId,target] of [['jfk-pkx','lga'],['hgh-pkx','hongqiao']]){
   }
  });
 }
+
+// Isolated ATC samples in the destination frame. Use the real seeded fault
+// and radio queue, independently of the full flight / landing assessments.
+function finalSample(destination='xiaoshan@24'){
+ const s=route(6,{levelId:'pvg-hgh',runways:{xiaoshan:'24'},timePlan:{departure:'night',arrival:'night'}});
+ const airport=airportOf(destination);
+ Object.assign(s,{airportId:destination,runwayId:airport.runway.id,mode:'landing',ground:null,airborne:true,
+  selectedAltitude:3000,x:4,z:3.7*NM,time:100,verticalSpeed:-2,speed:75});
+ Object.assign(s.airline,{phase:'approach',destination,arrivalReached:true,navigation:{kind:'arrival',complete:true,points:[{alt:3000}]}});
+ s.engines.forEach((_,i)=>setEngineStatus(s,i,'running'));
+ s.y=runwayOf(s).ground+1767/FT-airport.elevationM;
+ Object.assign(s.airData,{groundSpeed:77,groundTrack:3*RAD});
+ s.radio.pending=[];
+ return s;
+}
+function tickATC(s,seconds){
+ for(let i=0;i<seconds*10;i++){s.time+=.1;updateATC(s,.1);updateRadio(s);}
+}
+function failILS(s){
+ advanceAirlineEvents(s,(s.y-runwayOf(s).ground)*FT);
+ assert.equal(s.systems.ils.glideSlope,false);
+ assert.equal(s.gsCaptured,false);
+}
+for(const captured of [false,true])test('YJ1115 RWY 24: ILS fails '+(captured?'after':'before')+' G/S capture on visual final',()=>{
+ const s=finalSample();
+ assert.equal(s.airline.flight.number,'YJ1115');
+ assert.equal(s.timeOfDay,'night');
+ assert.equal(Math.round(altitudeMSLFt(s)),1767);
+ assert.equal(Math.round(selectedAltitudeMSLFt(s)),3022);
+ s.apprArmed=s.locCaptured=true;s.gsCaptured=captured;
+ tickATC(s,7);
+ assert.equal(s.atc.clearance.verticalMode,captured?'ils':'fixed');
+ failILS(s);
+ for(let i=0;i<35;i++){
+  tickATC(s,1);
+  assert.equal(s.atc.clearance.verticalMode,'visual');
+  assert.equal(s.atc.clearance.altitude,null);
+  s.z-=75;s.y-=4;
+ }
+ assert.equal(s.selectedAltitude,3000);
+ assert.equal(s.atc.violations.length,0);
+ assert(!s.atc.deviation&&!s.radio.active&&!s.radio.pending.length);
+ assert(beginGoAround(s));
+ tickATC(s,1);
+ assert.equal(s.atc.clearance.key,'goaround');
+ assert(s.atc.clearance.climb);
+ assert.equal(s.atc.clearance.altitude,s.selectedAltitude);
+});
+
+test('visual final requires a current runway, visual contact and inbound geometry, even with a prior capture',()=>{
+ const s=finalSample();s.gsCaptured=true;s.approachMonitor={issues:[]};failILS(s);
+ for(const patch of [{z:0},{z:-30},{z:19000},{x:405},{runwayId:'07'},{airborne:false},
+  {airData:{groundTrack:18*RAD,groundSpeed:75}},{airData:{groundTrack:Math.PI,groundSpeed:75}},
+  {airline:{...s.airline,phase:'arrival'}},{airline:{...s.airline,destination:'xiaoshan'}}]){
+  assert.equal(clearanceFor({...s,...patch}).altitude,3000);
+ }
+ tickATC(s,8);assert.equal(s.atc.clearance.verticalMode,'visual');
+ s.systems.visualReferences=false;tickATC(s,7);
+ assert.equal(s.atc.clearance.altitude,3000);
+ assert.match(s.atc.deviation.text,/3022/);
+ assert.equal(s.radio.active.event,'atc-low');
+ assert(s.radio.pending.some(l=>l.event==='atc-low'));
+ s.radio.pending.push({event:'atc-terrain',priority:1},{event:'engine',priority:2});
+ s.systems.visualReferences=true;tickATC(s,.1);
+ assert.equal(s.atc.clearance.verticalMode,'visual');
+ assert(!s.radio.active&&!s.atc.deviation&&!s.atc.notified);
+ assert.equal(s.atc.seconds,0);
+ assert.deepEqual(s.radio.pending.map(l=>l.event),['atc-terrain','engine']);
+ assert.deepEqual(s.atc.violations.map(v=>v.type),['low']);
+ s.airData.groundTrack=22*RAD;tickATC(s,.1);
+ assert.equal(s.atc.clearance.altitude,3000);
+});
+
+test('visual path uses the threshold datum and audible approach correction, not a fixed altitude readback',()=>{
+ for(const destination of ['xiaoshan@24','shuangliu']){
+  const s=finalSample(destination),r=runwayOf(s);
+  const msl=(r.thresholdElevationM??airportOf(s).elevationM)+15.24+s.z*Math.tan(3*RAD);
+  s.y=r.ground+msl-airportOf(s).elevationM;
+  failILS(s);tickATC(s,15);
+  assert(!s.atc.deviation);assert.equal(s.atc.violations.length,0);
+  s.y-=80;tickATC(s,7);
+  assert.equal(s.atc.deviation.type,'glide');
+  assert.match(t(s.atc.deviation.text,'en'),/Below glide path/);
+  assert.equal(s.radio.active.event,'atc-approach');
+  assert.match(s.radio.active.text,/进近航迹.*复飞/);
+  setRadioLanguage(s,'en');
+  assert.match(s.radio.active.text,/correct approach track.*Go around/i);
+  assert.deepEqual(s.atc.violations.map(v=>v.type),['glide']);
+  s.terrain.level=2;s.terrain.escapeAltitudeFt=4100;tickATC(s,.1);
+  assert.equal(s.atc.clearance.altitude,4100);assert.equal(s.atc.deviation.type,'terrain');
+  assert.equal(s.selectedAltitude,3000);
+ }
+});
+
+test('visual final retains speed, lateral and terrain protection through clearance changes',()=>{
+ const s=finalSample();
+ s.airline.approachClearance={revision:1,speedLimit:125};
+ tickATC(s,10);
+ assert.equal(s.atc.deviation.type,'speed');
+ const seconds=s.atc.seconds;
+ failILS(s);tickATC(s,3);
+ assert(s.atc.seconds>seconds);
+ assert.equal(s.atc.violations.at(-1).type,'speed');
+ s.x=800;tickATC(s,7);
+ assert.equal(s.atc.deviation.type,'approach');
+ s.x=0;s.speed=60;s.terrain.level=2;s.terrain.escapeAltitudeFt=4100;
+ tickATC(s,1);
+ assert.equal(s.atc.clearance.verticalMode,'terrain');
+ s.terrain.level=0;tickATC(s,2);
+ assert.equal(s.atc.clearance.altitude,4100);
+ tickATC(s,2);
+ assert.equal(s.atc.clearance.verticalMode,'visual');
+ assert.equal(s.atc.clearance.altitude,null);
+});
+
+test('crossing the threshold may continue an established flare, never initiate one',()=>{
+ const s=finalSample();failILS(s);
+ s.z=15;s.y=runwayOf(s).ground+16;
+ tickATC(s,7);
+ s.z=-200;s.y=runwayOf(s).ground+6;
+ tickATC(s,7);
+ assert.equal(s.atc.clearance.verticalMode,'visual');
+ assert(!s.atc.deviation&&!s.atc.violations.length);
+ s.systems.visualReferences=false;tickATC(s,.1);
+ s.systems.visualReferences=true;tickATC(s,.1);
+ assert.equal(s.atc.clearance.verticalMode,'fixed');
+});

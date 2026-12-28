@@ -50,7 +50,7 @@ import {createEngines,stepEngines} from './sim/engines.js';
 import {createControls,centerControls,updateStick,stepAttitude} from './sim/controls.js';
 import {activeOffField} from './history/off-field-surface.js';
 import {stepDynamics} from './sim/dynamics.js';
-import {observeIls,resetIls} from './sim/ils.js';
+import {approachAltitude,observeIls,resetIls} from './sim/ils.js';
 import {archiveApproach} from './missions/arrival.js';
 import {computeGuidance} from './sim/guidance.js';
 import {createSystems,transferManualThrust,toggleAutoThrust,updateVisualReferences} from './sim/systems.js';
@@ -71,7 +71,6 @@ export {setEngineStatus} from './sim/engines.js';
 export const FLAPS=DEFAULT_DEFINITION.flaps.labels;
 export const FLAP_LIMITS=DEFAULT_DEFINITION.flaps.limitsKt;
 export const PHASES={'crew-decision':'副驾驶决策','manual-glide':'手动滑翔','water-contact':'首次水面接触','water-run':'水面减速',afloat:'稳定漂浮',evacuation:'撤离准备',complete:'历史任务完成','runway-exit':'脱离跑道','taxi-in':'到港滑行','tow-stop':'自动减速','tow-dock':'牵引车对接','tow-in':'牵引入位','tow-release':'牵引车驶离',parking:'机位关车',parked:'机位停稳',gate:'停机位准备',leaving:'自动离位',taxi:'手动滑行',skip:'略过长滑行',holding:'跑道外等待',lineup:'进入与对正','takeoff-clearance':'等待起飞许可',intercept:'截获进近',configure:'减速与构型',final:'稳定末进近',flare:'拉平与接地',rollout:'着陆滑跑',goaround:'复飞爬升',ready:'起飞准备',enroute:'航路飞行',descent:'到港下降',climb:'离地爬升',departure:'一边 · 离场',crosswind:'二边 · 侧风边',downwind:'三边 · 下风边',base:'四边 · 基地边'};
-const approachAltitude=(z,reference=RUNWAY.ground,airport)=>{const nav=runwayOf(airport).navigation;return reference+(nav?.thresholdCrossingM??15.24)+Math.tan((nav?.glideSlopeDeg??3)*RAD)*z;};
 export const radioAltitude=s=>s.taca110?terrainRadioAltitude(s)*FT:s.ural178?Math.max(0,height(s)*FT):Math.max(0,(s.y-(s.historical?0:aircraftDefinition(s).airframe.referenceHeight))*FT);
 export const minimumSelectableSpeed=s=>{const o=aircraftDefinition(s).operations;return (s.vapp-o.minimumSpeedMarginKt+remainingFlapStroke(s,aerodynamicPosition(s))*o.minimumSpeedPerFlapKt)/Math.sqrt(liftIntegrity(s));};
 export function targetSpeed(s){

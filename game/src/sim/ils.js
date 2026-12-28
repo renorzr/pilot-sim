@@ -1,10 +1,13 @@
-import {FT,G,KT,RAD,clamp,wrap} from './constants.js';
+import {FT,G,KT,RAD,RUNWAY,clamp,wrap} from './constants.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
 import {runwayOf} from '../airports/registry.js';
 import {lateralPerformance} from './lateral-guidance.js';
 import {speedLimitedDescent} from './flight-envelope.js';
 
 export const glideGradient=s=>Math.tan((runwayOf(s).navigation?.glideSlopeDeg??3)*RAD);
+// z is distance along the runway centreline to the threshold, in metres.
+export const approachAltitude=(z,reference=RUNWAY.ground,airport)=>
+ reference+(runwayOf(airport).navigation?.thresholdCrossingM??15.24)+glideGradient(airport)*z;
 export const finalTrack=s=>clamp(-Math.atan2(s.x,Math.max(s.z*.35,600)),-25*RAD,25*RAD);
 
 export function resetIls(s){

@@ -30,7 +30,7 @@ export function Clearance({state:s,standalone=false,target=airlineTarget(s)}){
   <div className="clearance-row clearance-values">
    <b>ATC</b>
    {showLabel&&(target?<strong>{target.mode}{n.transition?' · 转弯过渡':''}</strong>:<strong>{c.label}</strong>)}
-   {c.altitude!=null?<span>许可高度 {Math.round(c.altitude+(c.elevationFt??0))} ft MSL</span>:<span>按进近 / 滑翔路径飞行</span>}
+   {c.altitude!=null?<span>许可高度 {Math.round(c.altitude+(c.elevationFt??0))} ft MSL</span>:c.verticalMode==='visual'?<span>目视进近 · 按下滑路径飞行</span>:<span>按进近 / 滑翔路径飞行</span>}
    {speed!=null&&speed!==crossingSpeed&&<span>许可限速 {speed} kt</span>}
    {c.heading!=null&&<span>管制航向 {Math.round(magnetic?leg.headingMag:c.heading)}{magnetic?'°M':'°T'}</span>}
   </div>

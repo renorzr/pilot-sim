@@ -550,6 +550,8 @@
   "按实际构型重新建立进近。": "Reestablish an approach using the actual configuration.",
   "按推荐顺序练习，也可以直接挑战任意一关。": "Follow the recommended order or choose any mission.",
   "按航向道修正方向，在跑道范围内接地；无法稳定时选择复飞。": "Follow the localizer and touch down within the runway; go around if unable to stabilize.",
+  "目视进近 · 按下滑路径飞行": "Visual approach · Follow glide path",
+  "低于下滑路径 · 修正进近，无法稳定时复飞": "Below glide path · Correct approach, go around if unstable",
   "按进近 / 滑翔路径飞行": "Follow approach / glide path",
   "接地 · 推力杆收到 IDLE": "TOUCHDOWN · Thrust lever to IDLE",
   "接地下降率": "Touchdown sink rate",

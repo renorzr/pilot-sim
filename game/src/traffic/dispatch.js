@@ -5,6 +5,7 @@ import {airportOf,airportBaseId} from '../airports/registry.js';
 import {operationsPlan,serviceAt,vehicleLengths} from '../airports/airport-operations.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
 import {towTrack,approachTrack,TOW_APPROACH,TOW_EXIT} from './arrival-tow.js';
+import {guideSUV} from './guide-suv.js';
 import {guideContact} from './guide-contact.js';
 import {apronChecks} from './tow-apron.js';
 import {clearIneligibleGuides,guideOnDuty,stepGuide} from './follow-me.js';
@@ -275,6 +276,7 @@ function conflicts(s,job,vehicles,planes=[]){
  return false;
 }
 
+// Preserve the reserved manoeuvring space independently of physical contact.
 function guideClearance(s,car){
  return apronChecks(s,{length:car.length,width:2.6,track:2.6,front:0,rear:car.length,height:3.6,bar:0}).tug;
 }
@@ -336,7 +338,7 @@ function moveYieldingGuides(s,context,night,dt){
 // With no guide yet, the owner can finish crossing the reserved route.
 function stagingClear(s,context,p){
  if(!s.ground.arrival){
-  const front=offset(p,0,-2.5),ahead=offset(front,0,-12);
+  const front=offset(p,0,-guideSUV.length/2),ahead=offset(front,0,-12);
   const near=q=>touches(q,front,ahead,q.r+7);
   for(const block of context.blocks){
    const b=s.traffic.blocks[block.stand.id];

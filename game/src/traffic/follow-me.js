@@ -1,3 +1,4 @@
+import {guideSUV} from './guide-suv.js';
 import {pushTractor} from './service.js';
 import {aircraftContacts} from '../aircraft/contact-anchors.js';
 import inventory from '../airports/data/airport-operations.json' with {type:'json'};
@@ -14,7 +15,7 @@ const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
 const plans=new WeakMap();
 const surfaces=new WeakMap();
-const length=5;
+const {length}=guideSUV;
 export const GUIDE_MAX_SPEED=50/3.6;
 
 // A withdrawn van still occupies its bay after active guidance ends.
@@ -93,14 +94,14 @@ function parkingArea(airport){
 
 function withdrawal(track,start,end,{surface,stands,buildings},strips,clearance){
  for(let turn=end-12;turn>start+65;turn-=4){
-  const origin=centre(track,turn);
+  const origin=centre(track,turn),probe=length/2+.4;
   for(const angle of [90,-90,65,-65,115,-115,45,-45]){
    const leg={start,turn,origin,angle:angle*Math.PI/180,end:turn+clearance+14};
    let safe=true;
    for(let i=.5;i<=leg.end-turn&&safe;i+=.5){
     const p=guidePose(track,leg,turn+i);
     if(protectedArea(strips,p)){safe=false;break;}
-    for(const x of [-1.6,1.6])for(const z of [-2.9,0,2.9]){
+    for(const x of [-1.6,1.6])for(const z of [-probe,0,probe]){
      const q=offset(p,x,z);
      if(!surface(q.x,q.z))safe=false;
     }
@@ -264,7 +265,9 @@ function arrivalPickup(s,track,occupied,stagingClear){
 }
 
 function vanClear(p,surface,strips){
- for(const x of [-1.5,0,1.5])for(const z of [-2.8,0,2.8]){
+ // Retain the clearance margins used to select safe pickup slots.
+ const probe=length/2+.3;
+ for(const x of [-1.5,0,1.5])for(const z of [-probe,0,probe]){
   const q=offset(p,x,z);
   if(protectedArea(strips,q)||!surface(q.x,q.z))return false;
  }

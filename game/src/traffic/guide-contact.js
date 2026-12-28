@@ -3,16 +3,23 @@ import {aircraftDefinition} from '../aircraft/registry.js';
 import {terrainHeight} from '../terrain/heightfield.js';
 import {bodyTransform,interpolatePose} from '../sim/body-transform.js';
 import {offset} from './routes.js';
+import {guideGround,guideSUV} from './guide-suv.js';
 import hulls from './guide-hulls.json' with {type:'json'};
 
-// Local bounds from serviceVehicle('follow',5), measured from the front.
-// Keep the raised sign and beacon separate from the lower cab roof.
+// Half width, bottom, top, front and back. The upper corners of the
+// greenhouse follow the raked glass rather than filling the air over the hood.
+const {halfWidth,sill,belt,hatch,windshield,roof,roofHalf,roofStart,roofEnd,
+ front,rear,track,radius,tireWidth,panel,bar,tailLamp}=guideSUV;
 const boxes=[
- [1.1,.32,2.53,-.02,5.02],
- [1.29,1.625,3.215,4.7,5.02],
- [.74,3.2,3.32,4.67,5.05],
- [.65,3.31,3.51,4.705,5.015],
+ [halfWidth,sill,belt,0,hatch],
+ [halfWidth,belt,roof,windshield,hatch,0,[roofHalf,roofStart,roofEnd]],
+ ...[panel,bar].map(p=>[p.width/2,p.bottom,p.top,p.front,p.rear]),
 ];
+for(const side of [-1,1]){
+ for(const axle of [front,rear])boxes.push([tireWidth/2,0,sill,axle-radius,axle+radius,side*track/2]);
+ const {x,y,z,w,h,d}=tailLamp;
+ boxes.push([w/2,y-h/2,y+h/2,z,z+d/2,side*x]);
+}
 const parts=new WeakMap();
 function airframe(d,variant=d.visual.defaultVariant){
  if(!parts.has(d))parts.set(d,new Map());
@@ -30,13 +37,17 @@ function airframe(d,variant=d.visual.defaultVariant){
 
 // Work in aircraft coordinates so the convex sweep contains both motions.
 function vehicle(plane,car,airport,bounds){
- const t=bodyTransform(plane),base=terrainHeight(car.x,car.z,airport)+.07;
- return bounds.map(([w,bottom,top,front,rear])=>{
+ const t=bodyTransform(plane);
+ const ground=bounds===boxes?guideGround(car,airport):{y:terrainHeight(car.x,car.z,airport)+.07,dx:0,dz:0};
+ return bounds.map(([w,bottom,top,front,rear,center=0,cap])=>{
   const corners=[];
-  for(const side of [-w,w])for(const end of [front,rear]){
-   const p=offset(car,side,end),x=p.x-t.x,z=p.z-t.z;
-   for(const y of [base+bottom-t.y,base+top-t.y])
+  for(const height of [bottom,top]){
+   const [half,start,end]=height===top&&cap?cap:[w,front,rear];
+   for(const side of [center-half,center+half])for(const along of [start,end]){
+    const p=offset(car,side,along),x=p.x-t.x,z=p.z-t.z;
+    const y=ground.y+ground.dx*side+ground.dz*along+height-t.y;
     corners.push(new Vector3(x*t.xx+y*t.yx+z*t.zx,x*t.xy+y*t.yy+z*t.zy,x*t.xz+y*t.yz+z*t.zz));
+   }
   }
   return corners;
  });

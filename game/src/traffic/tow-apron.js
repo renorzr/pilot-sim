@@ -59,7 +59,11 @@ export function apronChecks(s,spec){
   }
   return true;
  }
- return {tug,aircraft,approach};
+ function backing(bay,d){
+  const p=offset(bay,0,d),prev=offset(bay,0,d-.5);
+  return tug(p)&&!tugContact(stopped,stopped,prev,p,spec);
+ }
+ return {tug,aircraft,approach,backing};
 }
 
 // Construct the approach outwards from the exact coupling pose. Keep the

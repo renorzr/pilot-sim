@@ -84,7 +84,7 @@ function ArrivalGroundPanel({state:s,onAction,onRetry}){
    <GroundPermission state={s}/>
    <div className="ground-data">
     {!towing&&next.index<ps.length-1&&<span>{next.name} · {Math.round(next.distance)} m</span>}
-    <span>{progress.passed?'已滑过':'剩余'} {Math.round(progress.distance)} m</span>
+    <span>{g.stage==='tow-in'?<>牵引剩余 {Math.ceil(g.tow.left)} m</>:<>{progress.passed?'已滑过':'剩余'} {Math.round(progress.distance)} m</>}</span>
    </div>
    {hint&&(!onAction||hint!==getInstruction(s,true))&&<p className="ground-hint">{hint}</p>}
    {!hint&&g.runwayVacated&&<p className="ground-hint"><TaxiHint state={s}/></p>}
@@ -105,7 +105,7 @@ function ArrivalGroundPanel({state:s,onAction,onRetry}){
   {!parking&&!towing&&<>
    <button data-menu-focus className="checklist-button skip-arrival-taxi" disabled={!canSkipTaxiIn(s)} onClick={()=>onAction(skipTaxiIn)}>跳过剩余滑行 · 停靠机位</button>
   </>}
-  {!parking&&towing&&g.towIssue&&<button data-menu-focus className="stage-retry" onClick={onRetry}><ArrowCounterClockwise/>重试本阶段</button>}
+  {!parking&&towing&&g.towFailed&&<button data-menu-focus className="stage-retry" onClick={onRetry}><ArrowCounterClockwise/>重试本阶段</button>}
  </aside>;
 }
 

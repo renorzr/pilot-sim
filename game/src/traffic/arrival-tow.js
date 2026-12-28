@@ -1,64 +1,76 @@
 import {chooseTractor,tractors,noseRadius,coupling} from './tractors.js';
 import {apronChecks,approachLine} from './tow-apron.js';
 import {standProgress} from '../missions/stand-guidance.js';
+export {atTowEntry} from '../missions/stand-guidance.js';
 import {aircraftContacts} from '../aircraft/contact-anchors.js';
-import {clamp,KT,massOf,RAD,wrap} from '../sim/constants.js';
+import {clamp,massOf,wrap} from '../sim/constants.js';
 import {ease,offset,rollingCoupler,coupledBody,taxiPose,trackSegment} from './routes.js';
 
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const tracks=new WeakMap();
 export const TOW_APPROACH=9,TOW_EXIT=8.5;
 
-// The assigned final leg can include a bend, or be hundreds of metres
-// long. Check the current chord and remaining route, not just stand range.
-export function atTowEntry(s){
- const g=s.ground,v=s.airData.groundSpeed;
- if(!g.runwayVacated||g.stage!=='taxi-in'||v*KT>12||s.airborne||s.result)return false;
- const {depth,side,heading,route,final}=standProgress(s);
- if(final&&v<=.001&&depth>=-16&&depth<12&&Math.abs(side)<4&&Math.abs(heading)<20*RAD)return true;
- const d=distance(s,g.stop);
- if(d>46||d<12+v*v/2.4)return false;
- const ps=g.points,i=g.routeIndex,a=ps[i-1],b=ps[i];
-
- const x=b.x-a.x,z=b.z-a.z,u=clamp(((s.x-a.x)*x+(s.z-a.z)*z)/(x*x+z*z||1),0,1);
- // A long nose at LAX 86B must begin the turn before crossing the
- // narrow transfer. Follow the turn under braking on this lead-in.
- const transfer=g.stand==='86B'&&aircraftContacts(s).nose[0].z< -18;
- const bearing=Math.atan2(g.stop.x-s.x,s.z-g.stop.z);
- return route<=50&&Math.hypot(s.x-a.x-u*x,s.z-a.z-u*z)<4&&
-  Math.abs(wrap(Math.atan2(x,-z)-s.yaw))<28*RAD&&
-  Math.abs(wrap(bearing-s.yaw))<(transfer?48:20)*RAD&&Math.abs(wrap(bearing-g.stop.yaw))<14*RAD;
-}
-
-// Cubic lateral correction in the stand frame with the actual stopped
-// tangent at pickup and zero offset and slope at the parking mark.
-// Solve the tug axle constraint outward from the mark, then traverse in
-// reverse. Only the two endpoints need to survive checkpoint cloning.
-export function towTrack(job){
- if(tracks.has(job))return tracks.get(job);
+// Parameterize both legs in the stand frame, with the real heading at
+// pickup. The optional bow changes curvature without moving either end.
+function correction(job,end,bow=0,skew=0){
  const {start,stop,nose}=job,c=Math.cos(stop.yaw),t=Math.sin(stop.yaw);
  const x=start.x-stop.x,z=start.z-stop.z,depth=z*c-x*t,side=x*c+z*t;
- const slope=-Math.tan(wrap(start.yaw-stop.yaw))*depth;
- const line=[],count=Math.max(1,Math.ceil(Math.abs(depth)/.08));
+ const span=depth-end,slope=-Math.tan(wrap(start.yaw-stop.yaw))*span;
+ const line=[],count=Math.max(1,Math.ceil(Math.abs(span)/.08));
  const roll=rollingCoupler(tractors[job.tractor]);
  let length=0;
  for(let i=0;i<=count;i++){
-  const u=i/count;
-  const lateral=u*u*((3-2*u)*side+(u-1)*slope);
-  const derivative=u*(6*(1-u)*side+(3*u-2)*slope);
-  const p=offset(stop,lateral,depth*u,depth?-Math.atan(derivative/depth):0);
-
+  const u=i/count,v=1-u,bend=bow+skew*u;
+  const lateral=u*u*((3-2*u)*side-v*slope+bend*v*v);
+  const derivative=u*(6*v*side+(3*u-2)*slope+2*bend*v*(1-2*u)+skew*u*v*v);
+  const p=offset(stop,lateral,end+span*u,span?-Math.atan(derivative/span):0);
   if(i)length+=distance(p,line[i-1]);
   line.push({...p,d:length});
  }
- // Integrate in the stable rolling direction for either sign of travel.
- for(const p of depth<0?[...line].reverse():line){
-  const wheel=roll(offset(p,0,nose));
+ // The free axle solution is stable in the push direction.
+ for(let i=0;i<=count;i++){
+  const p=line[span<0?count-i:i],wheel=roll(offset(p,0,nose));
   Object.assign(p,{tugYaw:wheel.yaw,barYaw:wheel.barYaw,steer:wheel.steer});
  }
- const track={line,length,reverse:depth<0};
- tracks.set(job,track);
- return track;
+ return {line,length,reverse:span<0};
+}
+
+// With insufficient room for a direct pull, push back onto the lead,
+// stop, then pull straight in. Solve for a parallel tractor at reversal
+// so neither the aircraft nor the coupling pivots in place.
+function pushOntoLead(job,end){
+ let bow=0,skew=0;
+ for(let i=0;i<8;i++){
+  const track=correction(job,end,bow,skew),p=track.line[0];
+  const delta=wrap(p.tugYaw-p.yaw-Math.PI);
+  if(Math.abs(delta)<1e-6&&Math.abs(wrap(p.barYaw-p.tugYaw))<.001){
+   const straight=[],count=Math.ceil(end/.08);
+   for(let j=0;j<count;j++){
+    const d=j*end/count,yaw=job.stop.yaw+Math.PI;
+    straight.push({...offset(job.stop,0,d),d,tugYaw:yaw,barYaw:yaw,steer:0});
+   }
+   for(const q of track.line)q.d+=end;
+   return {line:straight.concat(track.line),length:track.length+end,reverse:true,turn:end};
+  }
+  // Estimate how each free coefficient turns the two axles. A rigid
+  // coupler only needs one angle; the hinged drawbar must line up too.
+  const q=correction(job,end,bow+1,skew).line[0];
+  const a=wrap(q.tugYaw-p.tugYaw);
+  if(tractors[job.tractor].bar){
+   const r=correction(job,end,bow,skew+1).line[0];
+   const b=wrap(r.tugYaw-p.tugYaw),c=wrap(q.barYaw-p.barYaw),d=wrap(r.barYaw-p.barYaw);
+   const det=a*d-b*c,bar=wrap(p.barYaw-p.yaw-Math.PI);
+   bow+=(b*bar-d*delta)/det;
+   skew+=(c*delta-a*bar)/det;
+  }else bow-=delta/a;
+  if(!(Math.abs(bow)<200&&Math.abs(skew)<400))break;
+ }
+ return null;
+}
+
+export function towTrack(job){
+ if(!tracks.has(job))tracks.set(job,job.turn?pushOntoLead(job,job.turn):correction(job,0));
+ return tracks.get(job);
 }
 
 const approaches=new WeakMap();
@@ -94,34 +106,57 @@ export function approachTrack(job){
  return approaches.get(job);
 }
 
-export function beginDock(s){
- const g=s.ground,waiting=stageTug(s);
- if(!waiting)return false;
- const {depth,side,heading}=standProgress(s);
- if(depth< -16||Math.abs(depth)<.01&&(Math.abs(side)>.001||Math.abs(heading)>.001))return false;
- const job={...waiting,start:offset(s,0,0),speed:0,elapsed:0};
- const spec=tractors[job.tractor],clear=apronChecks(s,spec);
- const {line,length,reverse}=towTrack(job);
- if(length>51||Math.abs(heading)>Math.PI/3)return false;
+function clearTrack(job,clear){
+ const track=towTrack(job),spec=tractors[job.tractor];
+ if(!track||!job.turn&&track.length>51)return false;
+ const {line}=track;
+ let ratio=1;
  for(let i=0;i<line.length;i++){
   const p=line[i];
   if(Math.abs(p.steer)>spec.limit||Math.abs(wrap(p.tugYaw-p.yaw-Math.PI))>1.3)return false;
-  if(i%5&&i!==line.length-1)continue;
-  if(!clear.aircraft(p)||!clear.tug(bodyAt(p,job)))return false;
+  if(i){
+   const prev=line[i-1],d=p.d-prev.d;
+   // Bound yaw rate and joint speed even on short, offset pickups.
+   if(d>0)ratio=Math.max(ratio,Math.abs(job.nose*wrap(p.yaw-prev.yaw))/d);
+  }
+ }
+ if(ratio>2.5)return false;
+ job.maxSpeed=4.5/ratio;
+ for(let i=0;i<line.length;i++){
+  if(i%4&&i!==line.length-1)continue;
+  if(!clear.aircraft(line[i])||!clear.tug(bodyAt(line[i],job)))return false;
  }
  const exit=bodyAt(line[0],job);
  for(let gap=.25;gap<=TOW_EXIT;gap+=.25)if(!clear.tug(offset(exit,0,gap)))return false;
- const dock=bodyAt(line.at(-1),job);
- for(let backup=0;backup<=26;backup+=2){
-  if(backup&&[.5,1,1.5,2].some(d=>!clear.tug(offset(job.bay,0,backup-2+d))))break;
-  const path=approachLine(dock,job.bay,backup,spec);
-  if(!path||!clear.approach(path))continue;
-  Object.assign(job,{backup,reverse,left:length,startDistance:length,
-   approachDistance:path.length-backup,dockTime:duration(backup)+duration(path.length)+1});
-  approaches.set(job,path);
-  g.tow=job;
-  g.steering=s.yawRate=0;
-  return true;
+ return true;
+}
+
+export function beginDock(s,available=()=>true,vehicle){
+ const g=s.ground,waiting=stageTug(s);
+ if(!waiting||s.result||s.airData.groundSpeed>.001)return false;
+ const {depth,side,heading}=standProgress(s);
+ if(depth< -16||Math.abs(heading)>Math.PI/3)return false;
+ const {nose,tractor,stop}=waiting,spec=tractors[tractor];
+ const bay=vehicle?offset(vehicle,0,0):waiting.bay;
+ const turns=[0,18,26,34,42,50];
+ for(const turn of turns){
+  if(turn?turn<depth+6:Math.abs(depth)<.01&&(Math.abs(side)>.001||Math.abs(heading)>.001))continue;
+  const job={bay,nose,tractor,stop,turn,initialTravel:vehicle?.travel??0,start:offset(s,0,0),speed:0,elapsed:0};
+  const clear=apronChecks(s,spec);
+  if(!clearTrack(job,clear))continue;
+  const {line,length,reverse}=towTrack(job),dock=bodyAt(line.at(-1),job);
+  for(let backup=0;backup<=26;backup+=2){
+   if(backup&&[.5,1,1.5,2].some(d=>!clear.backing(bay,backup-2+d)))break;
+   const path=approachLine(dock,bay,backup,spec);
+   if(!path||!clear.approach(path))continue;
+   Object.assign(job,{backup,reverse,left:length,startDistance:length,
+    approachDistance:path.length-backup,dockTime:duration(backup)+duration(path.length)+1});
+   approaches.set(job,path);
+   if(!available(job))continue;
+   g.tow=job;
+   g.steering=s.yawRate=0;
+   return true;
+  }
  }
  return false;
 }
@@ -139,7 +174,8 @@ export function arrivalTug(s,night){
  const engagement=docking?ease(elapsed-dockTime+1):leaving?ease(1-elapsed):1;
  const body=bodyAt({...s,tugYaw:mix('tugYaw'),barYaw:mix('barYaw')},job);
  const gap=leaving?TOW_EXIT*ease((elapsed-1)/(releaseTime-1)):0;
- const travel=(job.startDistance-job.left)*(job.reverse?-1:1);
+ const travel=job.turn&&!job.reverse?2*job.turn-job.startDistance-job.left:
+  (job.startDistance-job.left)*(job.reverse?-1:1);
  let pose=offset(body,0,gap),steer=gap?0:mix('steer'),approach=0,hinge=body.hinge,state=gap?'reverse':'work';
  if(docking&&job.bay&&elapsed<dockTime-1){
   const path=approachTrack(job),wait=duration(job.backup);
@@ -161,7 +197,7 @@ export function arrivalTug(s,night){
   approach=TOW_APPROACH*(1-ease(elapsed/2.35));
   pose=offset(body,0,approach);
  }
- return {...vehicle,...pose,steer,hinge,travel:approach+gap+travel-(job.approachDistance??0),noseTravel:travel,
+ return {...vehicle,...pose,steer,hinge,travel:(job.initialTravel??0)+approach+gap+travel-(job.approachDistance??0),noseTravel:travel,
   noseAngle:(g.steering??0)*.56*engagement,...coupling(spec,r,engagement),state:g.stage.startsWith('park')?'standby':state};
 }
 
@@ -176,11 +212,12 @@ export function stepTow(s,dt){
  // Constrained longitudinal motion. Limit drawbar force and brake for
  // the remaining arc length, integrating displacement at midpoint speed.
  const mass=massOf(s),a=Math.min(1.15,360000/mass);
- const target=Math.min(4.5,Math.sqrt(2*a*job.left+(a*dt/2)**2)-a*dt/2);
+ const end=job.reverse&&job.turn||0,remaining=job.left-end;
+ const target=Math.min(job.maxSpeed??4.5,Math.sqrt(2*a*remaining+(a*dt/2)**2)-a*dt/2);
  const force=mass*clamp((target-job.speed)/dt,-a,a);
  const speed=Math.abs(target-job.speed)<=a*dt?target:job.speed+force/mass*dt;
- const travel=Math.min(job.left,(job.speed+speed)*dt/2);
- job.left-=travel;job.speed=speed;
+ const travel=Math.min(remaining,(job.speed+speed)*dt/2);
+ job.left=Math.max(end,job.left-travel);job.speed=speed;
  const pose=taxiPose(towTrack(job),job.left);
  s.yawRate=wrap(pose.yaw-s.yaw)/dt;
  g.steering=clamp(Math.atan2(-job.nose*s.yawRate,speed)/.65,-1,1);
@@ -188,7 +225,8 @@ export function stepTow(s,dt){
  const signed=job.reverse?-speed:speed;
  s.velocity.x=signed*Math.sin(s.yaw);s.velocity.z=-signed*Math.cos(s.yaw);
  g.distance+=travel;
- if(job.left===0&&speed===0){
+ if(job.left===end&&speed===0){
+  if(end){job.reverse=false;return false;}
   g.steering=s.yawRate=0;
   s.phase=g.stage='tow-release';g.since=s.time;job.elapsed=0;
  }

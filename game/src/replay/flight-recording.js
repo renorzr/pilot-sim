@@ -158,7 +158,7 @@ export class FlightRecording{
     frame.traffic=s.ural178?{...traffic,elapsed:t.elapsed}:traffic;
     if(ground?.arrival&&(t.guide||t.parkedGuides)){
      const {points,reservation,...guide}=t.guide??{};
-     frame.traffic={...frame.traffic,guide:t.guide&&guide,parkedGuides:t.parkedGuides?.slice()};
+     frame.traffic={...frame.traffic,guide:t.guide&&guide,parkedGuides:t.parkedGuides?.map(car=>({...car}))};
     }
    }
   }

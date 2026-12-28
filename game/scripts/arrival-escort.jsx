@@ -3,6 +3,10 @@
 // no API for assigning flight, traffic, clearance or assessment state.
 import {GroundPanel} from '../src/GroundPanel.jsx';
 import {standProgress,standInstruction} from '../src/missions/stand-guidance.js';
+import {tractors} from '../src/traffic/tractors.js';
+import {offset} from '../src/traffic/routes.js';
+import {bodyPoint} from '../src/sim/body-transform.js';
+import {aircraftContacts} from '../src/aircraft/contact-anchors.js';
 import {playerTug} from '../src/traffic/service.js';
 import {setLanguage} from '../src/i18n/index.js';
 import {createRoot} from 'react-dom/client';
@@ -58,6 +62,12 @@ function checkStep(){
   if(!v||v.coverage!==1||v.id!==tug.id||v.tractor!==tug.tractor)throw Error('Lost tug');
   const step=Math.hypot(v.x-tug.x,v.z-tug.z);
   if(!(step<.18)||Math.cos(tug.yaw-v.yaw)<.99)throw Error('Tug jump '+step);
+  if(s.ground.stage==='tow-in'){
+   const anchor=aircraftContacts(s).nose[0];
+   const nose=bodyPoint(s,{x:0,y:anchor.y+v.r+v.lift+(s.runwayContact?.compression?.NoseGear??0),z:anchor.z});
+   const pin=offset({...v,yaw:v.yaw+v.hinge},0,-tractors[v.tractor].pin);
+   if(v.clamp!==1||Math.hypot(pin.x-nose.x,pin.z-nose.z)>.001)throw Error('Lost nose gear');
+  }
   if(s.traffic?.guide&&v.state!=='standby')throw Error('Early approach');
   maxStep=Math.max(maxStep,step);
   tug=v;steps++;
@@ -78,7 +88,10 @@ function snapshot(){
  const copy={...s,systems:{...s.systems}},input=groundPilot(copy)??{brake:true};
  return {time:s.time,elapsed:s.time-seed.time,x:s.x,z:s.z,yaw:s.yaw,speed:s.airData.groundSpeed,
   stage:g?.stage??s.phase,exit:g?.exit,exitAhead:g&&s.z-g.points[1].z,vacated:g?.runwayVacated,
-  ...(review&&{...standProgress(s),hint:standInstruction(s),mode:view.mode,tug,steps,maxStep,failed:g.towFailed,success:s.result?.success}),
+  ...(review&&{...standProgress(s),hint:standInstruction(s),mode:view.mode,tug,steps,maxStep,failed:g.towFailed,success:s.result?.success,
+   practice:s.mission.practice,cleared:s.result?.levelCleared,routeIndex:g.routeIndex,reverse:g.tow?.reverse,
+   blocked:g.towIssue,skipped:!!(g.skipped||g.towSkipped),braking:s.brake,throttle:s.throttle,
+   parkedCalls:s.radio.history.filter(l=>l.event==='parked'&&l.role==='pilot').length}),
   stand:g?.stand,remaining:g&&Math.hypot(s.x-g.stop.x,s.z-g.stop.z),
   guide:v&&{id:v.id,x:v.x,z:v.z,yaw:v.yaw,speed:v.speed,state:v.state,coverage:v.coverage,
    active:guideOnDuty(s),guiding:guiding(s),reserved:!!v.reservation},

@@ -1,6 +1,5 @@
 import {gearMotion} from '../traffic/tractors.js';
-import {towOccupied} from '../traffic/dispatch.js';
-import {standProgress} from './stand-guidance.js';
+import {towOccupied,yieldForTow,holdBlockedGuide} from '../traffic/dispatch.js';
 import {stageTug,atTowEntry,beginDock,stepTow,arrivalTug} from '../traffic/arrival-tow.js';
 import {refreshAirData} from '../sim/aerodynamics.js';
 import {arrivalGeometry} from './arrival-geometry.js';
@@ -116,36 +115,58 @@ export function skipTaxiIn(s){
  // Explicit labelled user-requested cut; normal surface motion stays physical.
  return cutToStand(s);
 }
+// Dispatch runs at 10 Hz. Reserve and check the remaining sweep at the
+// same rate, including after the first grant. Stop the motion clock on a
+// conflict; a cleared lane resumes from exactly the held coupling pose.
+function towClear(s){
+ const g=s.ground;
+ if(g.checkAfter>s.time)return !g.towIssue;
+ g.checkAfter=s.time+.1;
+ if(s.traffic?.guide&&s.time-g.blockedSince>=3)holdBlockedGuide(s);
+ const guide=s.traffic?.guide;
+ if(!guide&&!g.tow?.start&&!beginDock(s)){
+  g.towIssue='机位空间不足 · 无安全对接路径，已刹停';
+  g.towFailed=true;
+  return false;
+ }
+ if(guide||towOccupied(s)){
+  g.blockedSince??=s.time;
+  const wait=s.time-g.blockedSince;
+  if(!guide)yieldForTow(s);
+  if(wait>=3&&!g.replanned&&!guide){
+   g.replanned=true;
+   // Only an uncoupled tug can change its approach. Never move a
+   // coupled aircraft to a new start or bypass an occupied exit.
+   const v=arrivalTug(s,false);
+   if((g.stage==='tow-stop'||g.stage==='tow-dock'&&!v.clamp)&&
+      beginDock(s,job=>!towOccupied(s,job),v))return true;
+  }
+  if(wait>=20){
+   g.towIssue=guide?'引导车通道受阻 · 已安全刹停':'牵引通道持续被占用 · 无安全绕行路径，已刹停';
+   g.checkAfter=s.time+1;
+  }else g.towIssue=guide?'已停稳 · 等待引导车让行':'牵引通道被占用 · 已刹停，正在协调让行';
+  return false;
+ }
+ return true;
+}
+
 export function beforeTaxiInPhysics(s,dt){
  if(!taxiInActive(s)||s.result)return false;
  const g=s.ground;
  if(canSkipTow(s)){
   s.throttle=0;s.reverse=false;s.brake=g.stage!=='tow-in';
+  if(g.stage==='tow-stop'&&s.airData.groundSpeed>.001)return false;
+  if(g.towFailed||!towClear(s)){
+   s.brake=true;
+   if(g.stage==='tow-in'){
+    g.tow.speed=s.velocity.x=s.velocity.z=s.yawRate=0;
+   }
+   return true;
+  }
+  delete g.towIssue;
+  delete g.blockedSince;
+  delete g.replanned;
   if(g.stage==='tow-stop'){
-   if(s.airData.groundSpeed>.001)return false;
-   if(g.towFailed)return true;
-   g.blockedSince??=s.time;
-   if(s.time-g.blockedSince>20){
-    g.towIssue='通道持续受阻 · 已刹停，请重试本阶段';
-    g.towFailed=true;
-    return true;
-   }
-   if(s.traffic?.guide)return true;
-   if(g.checkAfter>s.time)return true;
-   g.checkAfter=s.time+.25;
-   const p=standProgress(s);
-   if(p.depth< -16||!g.tow?.start&&!beginDock(s)){
-    g.towIssue=p.depth<0?'推回路径不安全 · 已刹停，请重试本阶段':'对接路径不安全 · 已刹停，请重试本阶段';
-    g.towFailed=true;
-    return true;
-   }
-   if(towOccupied(s)){
-    g.towIssue='牵引通道被占用 · 已刹停，等待让行';
-    return true;
-   }
-   delete g.towIssue;
-   delete g.blockedSince;
-   delete g.checkAfter;
    centerControls(s);
    s.phase=g.stage='tow-dock';g.since=s.time;
   }else if(stepTow(s,dt))park(s);

@@ -52,13 +52,20 @@ the arrival route. At Hongqiao stand 410 the pavement and Shanghai scene
 also include an estimated 26 m wide service strip beyond the lead. It
 provides space to manoeuvre in front of a nose that has passed the mark.
 
-The last 100 m use the stop heading to distinguish distance to the line
-from distance past it on final. The normal handoff requires alignment,
-braking room and at most 12 kt. Once stationary, a plane up to 16 m past
-the line may be pushed back if the approach, coupling, return and exit
-all fit. A blocked grant holds the brake and offers a retry after 20 s.
-The parked escort remains an obstacle. The tractor stays in view after
-release until the flight ends.
+The last 100 m distinguish distance to the line from distance past it.
+Handoff requires runway vacation, progress into the assigned lead, at most
+12 kt and room to brake. On the final chord the capture area extends
+12 m either side of the lead, up to 46 m from the stand. A stopped
+aircraft up to 16 m past the mark can also be pushed back. The tug waits
+for a complete stop and a clear approach. If a direct pull is too tight,
+it can push the aircraft onto the lead, stop and reverse direction.
+The same tractor remains visible after release.
+
+Dispatch reserves the manoeuvre and rechecks remaining traffic at 10 Hz.
+A conflicting escort may move to a clear paved position. After three
+seconds of blockage an uncoupled tug tries other checked approaches.
+If none fit, the aircraft stays braked. Persistent occupancy is rechecked
+once per second after 20 seconds and the job resumes when clear.
 
 Use `game/tests/arrival-tow.test.mjs` for the geometry matrix. For the
 browser check, run `node ops/check-stand-arrival.mjs prepare sha` or
@@ -69,6 +76,12 @@ With the project's CDP browser, run
 `node ops/check-stand-arrival.mjs normal lax`. The optional last argument
 overrides the local scene URL. The driver saves screenshots and simulation
 samples in `qa/escort`.
+
+For YJ1115 use `prepare hgh` and `normal,deviation,heading,traffic hgh`.
+The traffic case approaches the parked escort through steering inputs.
+To replay an earlier stopped practice checkpoint, place the recorded state
+in `qa/escort/site/stopped.json` and run `capture stopped`. The driver
+checks actual nose-gear coupling, release, the parking call and settlement.
 
 ## Initial inventory verification
 

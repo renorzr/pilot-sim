@@ -4,6 +4,8 @@ import {airportOf,airportBaseId} from '../airports/registry.js';
 import {operationsPlan,serviceAt,vehicleLengths} from '../airports/airport-operations.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
 import {towTrack,approachTrack,TOW_APPROACH,TOW_EXIT} from './arrival-tow.js';
+import {guideContact} from './guide-contact.js';
+import {apronChecks} from './tow-apron.js';
 import {clearIneligibleGuides,guideOnDuty,stepGuide} from './follow-me.js';
 import {servicePhase,serviceFleet,playerTug,playerService,responseFleet} from './service.js';
 import {coupledBody,aircraftPose,roadPose,offset,taxiPose,towVehicle,ease} from './routes.js';
@@ -55,7 +57,8 @@ export function playerRoutes(s){
 function reservation(s,context){
  const g=s.ground;
  const key=[g?.stage,g?.exit,g?.turnStarted,g?.routeIndex,g?.entryIndex,!!g?.tow?.start,g?.takeoffCleared,g?.stand].join('/');
- if(context.key!==key||context.points!==g?.points){
+ if(context.key!==key||context.points!==g?.points||context.tow!==g?.tow){
+  context.tow=g?.tow;
   context.key=key;
   context.points=g?.points;
   const routes=playerRoutes(s);
@@ -157,6 +160,16 @@ function stepBlock(block,b,blocked,clock,serviceClock){
   }
  }
 }
+function crossingBlocked({stand,link},b,near){
+ const direction=b.trip%2?-1:1;
+ const extent=2*(link.half+inset)+vehicleLengths.van;
+ const d=(direction<0?extent-b.distance:b.distance)-inset;
+ // The bumper always faces the same way, including the return trip.
+ for(let i=-vehicleLengths.van-1;i<=1;i++){
+  if(near({...roadPose(stand,link,d+i,link.side),r:2}))return true;
+ }
+ return false;
+}
 function taxiSpeed(track,d){
  const turn=taxiPose(track,d+8).yaw-taxiPose(track,d-8).yaw;
  return Math.min(8,3+Math.min(d,track.length-d)*.15,8/(1+Math.abs(Math.sin(turn/2))*3));
@@ -201,10 +214,10 @@ function occupied(s,context,p,night){
 
 // Grant the entire manoeuvre before moving the tug out of its bay. Include
 // the escort after withdrawal and vehicles already inside a reserved block.
-export function towOccupied(s){
- const job=s.ground.tow,spec=tractors[job.tractor],night=s.timeOfDay==='night';
+export function towOccupied(s,job=s.ground.tow){
+ if(s.traffic?.guide||s.traffic?.parkedGuides?.some(car=>car.yieldDistance))return true;
+ const night=s.timeOfDay==='night';
  const vehicles=[...(s.traffic?.parkedGuides??[])],planes=[];
- if(s.traffic?.guide)return true;
  if(s.traffic?.blocks){
   const context=contextFor(s,airportBaseId(s),night);
   vehicles.push(...responseFleet(context.plan,s.traffic.ticks*tick,night));
@@ -216,22 +229,93 @@ export function towOccupied(s){
    if(queued)planes.push(queued);
   }
  }
+ return conflicts(s,job,vehicles,planes.filter(p=>touches(job.stop,p,p,160)));
+}
+
+function conflicts(s,job,vehicles,planes=[]){
+ const spec=tractors[job.tractor];
  const near=vehicles.filter(v=>v&&touches(job.stop,v,v,120+v.length));
+ if(!near.length&&!planes.length)return false;
  const blocked=(p,r)=>near.some(v=>vehicleHits(p,v,r))||planes.some(q=>touches(p,q,q,r+25));
  const tug=p=>{
   for(let d=-spec.bar;d<=spec.length+1;d++)if(blocked(offset(p,0,d),spec.width/2+.8))return true;
   return false;
  };
- for(let d=0;d<=job.backup;d++)if(tug(offset(job.bay,0,d)))return true;
- if(approachTrack(job).line.some(tug))return true;
+ if(['tow-stop','tow-dock'].includes(s.ground.stage)){
+  const path=approachTrack(job);
+  // Do not hold an aircraft for traffic crossing behind the tractor.
+  const v=job===s.ground.tow&&s.ground.stage==='tow-dock'?playerTug(s,false):null;
+  if(!v||v.state==='reverse'){
+   for(let d=v?v.travel-(job.initialTravel??0):0;d<=job.backup;d++)if(tug(offset(job.bay,0,d)))return true;
+  }
+  const left=v&&v.state!=='reverse'?v.travel-(job.initialTravel??0)+job.approachDistance:path.length;
+  if(path.line.some(p=>p.d<=left&&tug(p)))return true;
+ }
  const hull=aircraftDefinition(s).geometry.silhouette;
  const {line}=towTrack(job);
- for(let i=0;i<line.length;i+=8){
+ for(let i=0;i<line.length&&line[i].d<=job.left+.65;i+=8){
   const p=line[i],body=coupledBody(offset(p,0,job.nose),p.tugYaw,p.barYaw,spec);
   if(tug(body)||hull.some(([x,,z])=>blocked(offset(p,x,z),3)))return true;
   if(!i)for(let d=1;d<=TOW_EXIT+1;d++)if(tug(offset(body,0,d)))return true;
  }
  return false;
+}
+
+function guideClearance(s,car){
+ return apronChecks(s,{length:car.length,width:2.6,track:2.6,front:0,rear:car.length,height:3.6,bar:0}).tug;
+}
+
+// A van stopped on a blocked withdrawal can give up its active route
+// on safe apron pavement. Its body stays in the sweep checks and can
+// still be directed to move by the dispatcher.
+export function holdBlockedGuide(s){
+ const t=s.traffic,car=t?.guide;
+ if(car?.state!=='hold'||car.speed||car.reservation||!guideClearance(s,car)(car))return;
+ delete car.points;
+ car.state='standby';
+ car.lights=car.beacon=false;
+ (t.parkedGuides??=[]).push(car);
+ delete t.guide;
+}
+
+// Find a straight, paved escape for a conflicting van. Check every
+// half metre before granting it and recheck moving traffic live.
+export function yieldForTow(s){
+ const t=s.traffic,job=s.ground.tow;
+ for(const car of t?.parkedGuides??[]){
+  if(car.id!=='player/follow'||car.yieldDistance||!conflicts(s,job,[car]))continue;
+  const clear=guideClearance(s,car);
+  const night=s.timeOfDay==='night',context=contextFor(s,airportBaseId(s),night);
+  let best=Infinity;
+  for(const sign of [-1,1]){
+   let previous=car;
+   for(let d=.5;d<=30&&d<best;d+=.5){
+    const q={...car,...offset(car,0,d*sign)};
+    if(!clear(q)||guideContact(s,s,previous,q)||occupied(s,context,offset(q,0,car.length/2),night))break;
+    if(!conflicts(s,job,[q])){
+     best=d;car.yieldDistance=sign*d;break;
+    }
+    previous=q;
+   }
+  }
+ }
+}
+
+function moveYieldingGuides(s,context,night,dt){
+ for(const car of s.traffic.parkedGuides??[]){
+  if(!car.yieldDistance)continue;
+  const step=Math.sign(car.yieldDistance)*Math.min(Math.abs(car.yieldDistance),dt*3);
+  const next=offset(car,0,step);
+  if(occupied(s,context,offset(next,0,car.length/2),night)||guideContact(s,s,car,next)){
+   delete car.yieldDistance;
+  }else{
+   Object.assign(car,next);
+   car.yieldDistance-=step;
+  }
+  car.state=car.yieldDistance?'withdraw':'standby';
+  car.speed=car.yieldDistance?3:0;
+  car.lights=!!car.yieldDistance;
+ }
 }
 
 // A parked escort must not hold an AI taxi route indefinitely while
@@ -284,7 +368,10 @@ export function advanceTraffic(s,dt){
    // Deny new grants on reservation. A vehicle already on a validated
    // crossing clears its tail unless a real deviation threatens the block.
    const travelling=['outbound','inbound','exit'].includes(b.action);
-   const blocked=travelling?taxiBlocked(block.stand,b,near):(block.reserved&&b.owner!=='vehicle')||
+   // A van already inside a reserved block needs only its remaining
+   // crossing clear, not every sample of the adjacent aircraft route.
+   const clearing=b.owner==='vehicle'&&block.reserved&&s.ground?.towIssue;
+   const blocked=clearing?crossingBlocked(block,b,near):travelling?taxiBlocked(block.stand,b,near):(block.reserved&&b.owner!=='vehicle')||
     ((!s.airborne&&touches(block.stand,s,target,300)||
      t.guide&&touches(block.stand,t.guide,t.guide,300)||
      tug&&touches(block.stand,tug,tug,300))&&block.samples.some(near));
@@ -300,6 +387,7 @@ export function advanceTraffic(s,dt){
  }
  // Unlike the fixed-rate background jobs, the escort shares the aircraft
  // physics clock so a 100 ms dispatch tick cannot jump through the player.
+ if(t.parkedGuides&&s.ground?.towIssue)moveYieldingGuides(s,context,night,dt);
  if(active&&(t.guide||s.ground.arrival||t.ticks>0))stepGuide(s,dt,p=>occupied(s,context,p,night),p=>stagingClear(context,p));
 }
 

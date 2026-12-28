@@ -41,7 +41,7 @@ test('tow capture requires low speed, route progress, heading and room to stop',
  const s=pickup(exits[0].points,stand);
  assert(s);
  for(const patch of [{airborne:true},{airData:{groundSpeed:7}},{yaw:s.yaw+Math.PI},
-  {...offset(s,9,0)},{...offset(stand,0,12)},{ground:{...s.ground,routeIndex:1}},
+  {...offset(s,15,0)},{...offset(stand,0,3)},{ground:{...s.ground,routeIndex:1}},
   {ground:{...s.ground,runwayVacated:false}}])assert(!atTowEntry({...s,...patch}));
 });
 
@@ -78,7 +78,7 @@ for(const base of AIRPORTS)test('tow clearance '+base.id,()=>{
     }
     if(checked.has(key))continue;
     checked.add(key);
-    const state={...sample,...start};
+    const state={...sample,...start,airData:{groundSpeed:0}};
     const staged=playerTug(state,false);
     let previous;
     for(let d=Math.max(0,track.length-130);d<=track.length;d++){
@@ -201,7 +201,7 @@ function hongqiao(depth,side=0,yaw=0){
 
 test('410 stand line, 100 m instruction, 50 m staging and bilingual remedies',()=>{
  const s=hongqiao(100);
- assert.match(standInstruction(s),/减速对正/);
+ assert.match(standInstruction(s),/减速/);
  assert(!standProgress(hongqiao(100.1)).near);
  const tug=playerTug(s,false);
  for(const d of [50.1,50,49.9,0,-14]){
@@ -212,10 +212,12 @@ test('410 stand line, 100 m instruction, 50 m staging and bilingual remedies',()
   assert(Math.abs(p.route-Math.max(d,0))<.001);
   assert.equal(playerTug(s,true).x,tug.x);
  }
- for(const [f,re] of [[hongqiao(28,6),/横向偏离/],[hongqiao(28,0,.6),/航向偏差/],[hongqiao(-18),/滑过过远/]]){
-  assert(!atTowEntry(f));assert.match(standInstruction(f),re);
-  assert.match(t(standInstruction(f),'en'),/retry/);
+ for(const f of [hongqiao(28,6),hongqiao(28,0,.6)]){
+  assert(atTowEntry(f));assert.match(standInstruction(f),/自动接管/);
+  assert.match(t(standInstruction(f),'en'),/takeover/);
  }
+ const far=hongqiao(-18);
+ assert(!atTowEntry(far));assert.match(standInstruction(far),/滑过过远/);
 });
 
 for(const depth of [-14,0,.03])test('410 physical tow from '+depth+' m, no jumps through shutdown',()=>{
@@ -244,9 +246,9 @@ test('stopped posture is rechecked and a parked escort can block or release the 
  const unsafe=hongqiao(30);
  assert(atTowEntry(unsafe));
  unsafe.ground.stage='tow-stop';
- Object.assign(unsafe,offset(unsafe.ground.stop,3,-1));
+ Object.assign(unsafe,offset(unsafe.ground.stop,3,-18));
  beforeTaxiInPhysics(unsafe,.02);
- assert.match(unsafe.ground.towIssue,/不安全/);
+ assert.match(unsafe.ground.towIssue,/无安全/);
  for(const temporary of [false,true]){
   const s=hongqiao(-14),g=s.ground;
   g.stage='tow-stop';
@@ -259,9 +261,10 @@ test('stopped posture is rechecked and a parked escort can block or release the 
   beforeTaxiInPhysics(s,.02);
   if(temporary)assert.equal(g.stage,'tow-dock');
   else{
-   assert(g.towFailed&&s.brake);
-   assert.match(t(standInstruction(s),'en'),/retry/);
-   assert(skipTow(s)&&!g.tow);
+   assert(!g.towFailed&&s.brake);
+   assert.match(t(standInstruction(s),'en'),/no safe detour/);
+   s.traffic.parkedGuides=[];s.time+=1.1;beforeTaxiInPhysics(s,.02);
+   assert.equal(g.stage,'tow-dock');
   }
  }
 });
@@ -284,4 +287,143 @@ test('standby survives replay, retry and view sampling; an explicit cut clears t
  assert.equal(stageTug(retry),retry.ground.tow);
  retry.ground.stage='tow-stop';
  assert(skipTow(retry)&&!playerTug(retry,true)&&!retry.traffic.parkedGuides);
+});
+
+import {afterTaxiInPhysics} from '../src/missions/taxi-in.js';
+import {advanceTraffic,towOccupied} from '../src/traffic/dispatch.js';
+import {updateRadio} from '../src/comms/radio.js';
+import {wrap,RAD} from '../src/sim/constants.js';
+
+function xiaoshan(side,angle,depth=10){
+ const s=createFlight('landing',{airportId:'xiaoshan',runwayId:'24',operationsSeed:12});
+ const {stand:stop,exits:[{points,ref:exit}]}=ARRIVAL_TAXI[s.airportId];
+ assert.equal(exit,'C4');assert.equal(stop.ref,'251');
+ Object.assign(s,offset(stop,side,depth,angle*RAD),{airborne:false,landed:true,pitch:0,roll:0,y:runwayOf(s).ground,
+  velocity:{x:0,y:0,z:0},ground:{arrival:true,stage:'taxi-in',stand:stop.ref,points,stop,exit,routeIndex:points.length-1,
+   since:s.time,distance:0,runwayVacated:true},airline:{landingEvidence:{score:90}}});
+ s.airData.groundSpeed=0;
+ stageTug(s);
+ return s;
+}
+
+test('251 handoff excludes failed missions, early progress, adjacent lanes and unsafe speeds',()=>{
+ for(const change of [
+  s=>s.result={success:false},s=>s.ground.stand='other',s=>s.ground.routeIndex=4,
+  s=>{s.ground.runwayVacated=false;s.x=0;s.z=-800;s.yaw=0;},
+  s=>Object.assign(s,offset(s.ground.stop,16,10)),s=>Object.assign(s,offset(s.ground.stop,0,55)),
+  s=>s.airData.groundSpeed=5.9,s=>s.airborne=true,
+ ]){
+  const s=xiaoshan(4,20);
+  change(s);
+  assert(!atTowEntry(s));
+  afterTaxiInPhysics(s,s,.02,{});
+  assert.equal(s.ground.stage,'taxi-in');
+ }
+});
+
+function settle(s){
+ const g=s.ground,phases=new Set();
+ let previous=playerTug(s,false);
+ for(let i=0;i<4500&&!s.result;i++){
+  s.time+=.02;
+  beforeTaxiInPhysics(s,.02);
+  updateRadio(s);
+  assert(!g.towFailed,g.towIssue);
+  const v=playerTug(s,false);
+  assert.equal(previous.tractor,v.tractor);
+  assert(Math.hypot(v.x-previous.x,v.z-previous.z)<.32,'continuous tug');
+  if(g.stage==='tow-in'){
+   const pin=offset({...v,yaw:v.yaw+v.hinge},0,-tractors[v.tractor].pin);
+   const nose=offset(s,0,g.tow.nose);
+   assert(v.clamp===1&&Math.hypot(pin.x-nose.x,pin.z-nose.z)<.001);
+  }
+  if(!phases.has(g.stage))assert.doesNotMatch(t(standInstruction(s)??'','en'),/\p{Script=Han}/u);
+  phases.add(g.stage);
+  previous=v;
+ }
+ assert.deepEqual([...phases],['tow-dock','tow-in','tow-release','parking','parked']);
+ assert(!g.skipped&&!g.towSkipped&&s.result?.success&&s.brake);
+ assert(Math.hypot(s.x-g.stop.x,s.z-g.stop.z)<.001&&Math.abs(wrap(s.yaw-g.stop.yaw))<.001);
+ const result=s.result;
+ beforeTaxiInPhysics(s,.02);
+ assert(result===s.result&&s.radio.history.filter(l=>l.event==='parked'&&l.role==='pilot').length===1);
+}
+
+for(const [side,angle] of [[0,0],[4,0],[-6,0],[0,20],[0,-25],[4,20],[6,25],[-10.02,-22.02]]){
+ test('251 stopped 10 m short, side '+side+' m, heading '+angle+' deg',()=>{
+  const s=xiaoshan(side,angle);
+  s.throttle=.1;s.reverse=true;
+  afterTaxiInPhysics(s,s,.02,{});
+  assert.equal(s.ground.stage,'tow-stop');
+  assert(s.brake&&!s.reverse&&!s.throttle&&!atTowEntry(s));
+  settle(s);
+  if(side< -10)assert(s.ground.tow.turn>10);
+ });
+}
+
+test('251 checks new occupancy during approach and tow, then resumes at the held pose',()=>{
+ const s=xiaoshan(4,20),g=s.ground;
+ g.stage='tow-stop';
+ for(const stage of ['tow-dock','tow-in']){
+  for(let i=0;i<1800&&(g.stage!==stage||g.tow.elapsed<.5);i++){
+   s.time+=.02;beforeTaxiInPhysics(s,.02);
+  }
+  assert.equal(g.stage,stage);
+  const v=playerTug(s,false);
+  s.traffic={parkedGuides:[{...offset(g.stop,0,-19),length:5}]};
+  s.time+=.11;beforeTaxiInPhysics(s,.02);
+  assert(g.towIssue&&s.brake);
+  assert.equal(playerTug(s,false).x,v.x);
+  s.traffic.parkedGuides=[];
+  s.time+=.11;beforeTaxiInPhysics(s,.02);
+  assert(!g.towIssue);
+ }
+});
+
+test('251 dispatcher clears a withdrawn guide from the reserved exit without teleporting',()=>{
+ const s=xiaoshan(0,0),g=s.ground;
+ g.stage='tow-stop';
+ advanceTraffic(s,.02);
+ const car={...offset(g.stop,0,-19,Math.PI/2),length:5,id:'player/follow',kind:'follow',state:'standby'};
+ s.traffic.parkedGuides=[car];
+ beforeTaxiInPhysics(s,.02);
+ assert(g.towIssue&&car.yieldDistance);
+ const rec=new FlightRecording(),start=s.time,x=car.x;
+ rec.observe(s);
+ for(let i=0;i<300&&g.stage==='tow-stop';i++){
+  const {x,z}=car;
+  s.time+=.02;advanceTraffic(s,.02);beforeTaxiInPhysics(s,.02);
+  assert(Math.hypot(x-car.x,z-car.z)<=.061);
+ }
+ assert.equal(g.stage,'tow-dock');
+ assert(!towOccupied(s));
+ assert.notEqual(car.x,x);
+ assert.equal(rec.sample(0,start).traffic.parkedGuides[0].x,x);
+});
+
+test('251 replans around persistent traffic from the same bay, protecting the alternate sweep',()=>{
+ const s=xiaoshan(0,0,30),g=s.ground;
+ g.stage='tow-stop';
+ s.traffic={parkedGuides:[{...offset(g.stop,11,-10),length:5}]};
+ beforeTaxiInPhysics(s,.02);
+ const first=g.tow;
+ assert(g.towIssue&&towOccupied(s));
+ s.time+=3.1;
+ beforeTaxiInPhysics(s,.02);
+ assert.equal(g.stage,'tow-dock');
+ assert.equal(g.tow.tractor,first.tractor);
+ assert(g.tow.backup!==first.backup&&!towOccupied(s));
+ settle(s);
+});
+
+test('251 stopped escort can release its blocked withdrawal on safe pavement',()=>{
+ const s=xiaoshan(0,0),g=s.ground;
+ g.stage='tow-stop';
+ const car={...offset(g.stop,30,25),speed:0,id:'player/follow',kind:'follow',length:5,state:'hold'};
+ s.traffic={guide:car};
+ beforeTaxiInPhysics(s,.02);
+ assert(g.towIssue&&!g.tow.start);
+ s.time+=3.1;beforeTaxiInPhysics(s,.02);
+ assert.equal(s.traffic.parkedGuides?.[0],car);
+ assert.equal(g.stage,'tow-dock');
 });

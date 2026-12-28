@@ -2,6 +2,7 @@ import {trainingOrder,trainingSelection} from '../src/missions/menu-catalog.js';
 import {rejectionPresets} from '../src/missions/rejected-takeoff.js';
 import {flightReport} from '../src/missions/flight-report.js';
 import {join} from 'node:path';
+import {createHash} from 'node:crypto';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,stat} from 'node:fs/promises';
@@ -255,9 +256,15 @@ test('history filters keep the selection visible and explicit logbook targets ta
 test('training covers and historical dates are available for the menu',async()=>{
  const {TRAINING_MISSIONS,HISTORICAL_MISSIONS}=await import('../src/missions/catalog.js');
  const {trainingCovers}=await import('../src/missions/menu-catalog.js');
+ assert.deepEqual(Object.keys(trainingCovers),trainingOrder);
+ const hashes=new Set();
  for(const l of TRAINING_MISSIONS){
-  assert(trainingCovers[l.id],l.id);
-  assert((await stat(new URL('../../public/assets/brand/'+trainingCovers[l.id]+'.webp',import.meta.url))).size>0);
+  assert.equal(trainingCovers[l.id],'training/'+l.id);
+  const image=await readFile(new URL('../../public/assets/brand/'+trainingCovers[l.id]+'.webp',import.meta.url));
+  assert.equal(image.toString('ascii',8,12),'WEBP',l.id);
+  const hash=createHash('sha256').update(image).digest('hex');
+  assert(!hashes.has(hash),'Duplicate training cover for '+l.id);
+  hashes.add(hash);
   assert([1,2,3].includes(l.difficulty));
  }
  for(const l of HISTORICAL_MISSIONS)assert.equal(new Date(l.eventDate).toISOString().slice(0,10),l.eventDate);

@@ -3,7 +3,7 @@
   "provider": "Fish Audio / Microsoft Edge",
   "language": "zh",
   "model": "s2.1-pro-free",
-  "sourceHash": "6e075d797aa1f57636dc3ece280af8a05a1d53f4235c492b969c2711d7cc2e0f",
+  "sourceHash": "b2ef6d915acd45474c76700fd92980c84ee487e4c6cb8b4c4444c5f515d81446",
   "voices": {
     "e": {
       "label": "E",
@@ -877,10 +877,10 @@
         "airline-departure-climb-0": {
           "role": "tower",
           "text": "云际三二零，保持跑道方向，爬升至许可高度。",
-          "file": "airline-departure-climb-0-cc6a4d925423a5ab.mp3",
-          "duration": 3.36,
-          "bytes": 20397,
-          "sha256": "cc6a4d925423a5ab001bcdd9a0a7b972ad007ba1526ff10be32fd2679a23da8f",
+          "file": "airline-departure-climb-0-9c713628634f5b72.mp3",
+          "duration": 3.552,
+          "bytes": 21548,
+          "sha256": "9c713628634f5b72c524b74f246ec1a318751fdb61917292c73da649d2439119",
           "signal": null,
           "serviceModel": "assembled",
           "spokenText": "云际三两洞，保持跑道方向，爬升至许可高度。"
@@ -7133,10 +7133,10 @@
         "airline-departure-climb-0": {
           "role": "tower",
           "text": "云际三二零，保持跑道方向，爬升至许可高度。",
-          "file": "airline-departure-climb-0-f884c6ba4e5b28aa.mp3",
-          "duration": 3.144,
-          "bytes": 19101,
-          "sha256": "f884c6ba4e5b28aa7dbf55aa859ba5cf9c21da4765f9ca9320c224b3d0f49e74",
+          "file": "airline-departure-climb-0-4db477e5d1ad1a94.mp3",
+          "duration": 3.312,
+          "bytes": 20108,
+          "sha256": "4db477e5d1ad1a9450b12d5ccc7ccbceccc782db9f2ec589249b1b1cf7f139e1",
           "signal": null,
           "serviceModel": "assembled",
           "spokenText": "云际三两洞，保持跑道方向，爬升至许可高度。"
@@ -10261,10 +10261,10 @@
         "airline-departure-climb-0": {
           "role": "tower",
           "text": "云际三二零，保持跑道方向，爬升至许可高度。",
-          "file": "airline-departure-climb-0-260c1dbb56e3fc06.mp3",
-          "duration": 3.864,
-          "bytes": 23421,
-          "sha256": "260c1dbb56e3fc06068549a852e018cd118e76f566ce3ba54ad8656b00fc4722",
+          "file": "airline-departure-climb-0-43ca9de01b65ef95.mp3",
+          "duration": 4.056,
+          "bytes": 24572,
+          "sha256": "43ca9de01b65ef95ecfad09a39d2e0efdfc2b3085eff2b2f2a9fc51eeb53b886",
           "signal": null,
           "serviceModel": "assembled",
           "spokenText": "云际三两洞，保持跑道方向，爬升至许可高度。"
@@ -15646,5 +15646,5 @@
       }
     }
   },
-  "version": "4fc838cd0645f75b4323"
+  "version": "e978623534b893bda24b"
 }

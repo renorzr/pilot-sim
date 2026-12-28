@@ -44,7 +44,7 @@ export default {
     },
     {
       "prefix": "assets/radio/phrases/",
-      "path": "packs/radio/phrases/7da1a1c12130628251a7ab47ff1e1ede198ce519662611383fb2ff051d804f7e/"
+      "path": "packs/radio/phrases/aed7b624b679f2e068e0fc40dce2218278f9533d931118de901c76944089f379/"
     },
     {
       "prefix": "assets/radio/sichuan/",
@@ -52,7 +52,7 @@ export default {
     },
     {
       "prefix": "assets/radio/pilots/",
-      "path": "packs/radio/pilots/1abd55930e03e06c6a3683eeae57af2ba5a15f642128dce01068c8819cb4bcff/"
+      "path": "packs/radio/pilots/443011f69f058534cdba78298245c66e4778e40de25a6ac69ea7eed64d4ecbe6/"
     },
     {
       "prefix": "assets/radio/rescue/",

@@ -1,4 +1,4 @@
-// Apply pinned Chinese pilot cuts without rebuilding unrelated Cloudline takes.
+// Apply pinned Chinese cuts without rebuilding unrelated Cloudline takes.
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
@@ -20,7 +20,9 @@ for(const [id,cut] of Object.entries(cuts)){
 }
 for(const [key,plan] of Object.entries(bank.clips)){
  if(!plan.parts.some(id=>cuts[id]))continue;
- assert(plan.language==='zh'&&plan.role==='pilot'&&plan.spokenText&&!plan.reviewedRetake,key);
+ const departure=plan.role==='tower'&&['e','h','j'].includes(plan.actor)&&
+  key==='zh:'+plan.actor+':airline-departure-climb-0';
+ assert(plan.language==='zh'&&(plan.role==='pilot'||departure)&&plan.spokenText&&!plan.reviewedRetake,key);
  plan.duration=plan.parts.reduce((sum,id)=>sum+bank.phrases[id].frames,0)/bank.sampleRate+
   (plan.parts.length-1)*plan.gapMs/1000;
  plan.budget=plan.duration;
@@ -46,7 +48,8 @@ for(const key of keys){
  if(old){
   const record={sha256,bytes,duration,file:clip+'-'+sha256.slice(0,16)+'.mp3'};
   alias(file,'assets/radio/pilots/'+actor+'/'+record.file);
-  Object.assign(old,record,{clean:record});
+  Object.assign(old,record);
+  if(old.clean)old.clean=record;
  }
  if(actor==='xiaoxiao'){
   assert(Object.hasOwn(durations,clip));

@@ -15998,42 +15998,42 @@
       }
     },
     "e951fe7a8f03a147e08545dc": {
-      "file": "assets/radio/phrases/v1/e951fe7a8f03a147e08545dc-7a580ddf99fb.wav",
-      "sha256": "7a580ddf99fb205f6c10e90d721b95555998f6e4a506aee8435b1b6e66608b3f",
+      "file": "assets/radio/phrases/v1/e951fe7a8f03a147e08545dc-ed214c617020.wav",
+      "sha256": "ed214c6170202043699422644c14cbee4ed9d56ee1ac7ff494e4d533aa9f4e8e",
       "text": "保持跑道方向，",
       "language": "zh",
       "actor": "e",
       "role": "tower",
-      "duration": 0.8244583333333333,
-      "frames": 19787,
-      "bytes": 39618,
-      "peak": 0.7515869140625,
-      "rms": 0.11904352533779113,
+      "duration": 0.985,
+      "frames": 23640,
+      "bytes": 47324,
+      "peak": 0.75579833984375,
+      "rms": 0.1201713160705694,
       "source": {
         "file": "assets/radio/pilots/e/airline-departure-climb-0-c4f3ff4784104db6.mp3",
         "sha256": "c4f3ff4784104db61938487f87174c26b01ff08c5e51e361f24ece44c5d2545c",
         "clip": "airline-departure-climb-0",
-        "start": 1.1215,
-        "end": 1.9459583333333332
+        "start": 0.91,
+        "end": 1.915
       }
     },
     "c2d58d3d99890b7cca35fcfe": {
-      "file": "assets/radio/phrases/v1/c2d58d3d99890b7cca35fcfe-af846779c94a.wav",
-      "sha256": "af846779c94a4cf8224b87f8839910c50aed8ca90d6579baf9e145d9913f3576",
+      "file": "assets/radio/phrases/v1/c2d58d3d99890b7cca35fcfe-b4fd592ce491.wav",
+      "sha256": "b4fd592ce4913b5c44d4275c50b712578ef0005b4468656d4f7b8c0c715a6112",
       "text": "爬升至许可高度。",
       "language": "zh",
       "actor": "e",
       "role": "tower",
-      "duration": 1.2885,
-      "frames": 30924,
-      "bytes": 61892,
+      "duration": 1.3194583333333334,
+      "frames": 31667,
+      "bytes": 63378,
       "peak": 0.762908935546875,
-      "rms": 0.09635408503450477,
+      "rms": 0.09521842252603262,
       "source": {
         "file": "assets/radio/pilots/e/airline-departure-climb-0-c4f3ff4784104db6.mp3",
         "sha256": "c4f3ff4784104db61938487f87174c26b01ff08c5e51e361f24ece44c5d2545c",
         "clip": "airline-departure-climb-0",
-        "start": 1.9459583333333332,
+        "start": 1.915,
         "end": 3.2344583333333334
       }
     },
@@ -16078,62 +16078,62 @@
       }
     },
     "13acdee1e4b2ad7d3d53c762": {
-      "file": "assets/radio/phrases/v1/13acdee1e4b2ad7d3d53c762-6588036cdf9a.wav",
-      "sha256": "6588036cdf9a33b4313a1c03e55981fb96d90cdd706186b745ac563b9cecf7fa",
+      "file": "assets/radio/phrases/v1/13acdee1e4b2ad7d3d53c762-1b89ba9262de.wav",
+      "sha256": "1b89ba9262def602368652b27e01358457e19c27b7a66c9914b6fe5c0f671d89",
       "text": "保持跑道方向，",
       "language": "zh",
       "actor": "h",
       "role": "tower",
-      "duration": 0.8560416666666667,
-      "frames": 20545,
-      "bytes": 41134,
+      "duration": 0.99,
+      "frames": 23760,
+      "bytes": 47564,
       "peak": 0.673248291015625,
-      "rms": 0.13198936617358645,
+      "rms": 0.13762286001138532,
       "source": {
         "file": "assets/radio/pilots/h/airline-departure-climb-0-0ea76621e44f12d3.mp3",
         "sha256": "0ea76621e44f12d36aa049585a28cf1e8773d5b7363b07ad45b70a0728ea7a3e",
         "clip": "airline-departure-climb-0",
-        "start": 1.0834166666666667,
-        "end": 1.9394583333333333
+        "start": 0.91,
+        "end": 1.9
       }
     },
     "4586d9b3066050e040022a89": {
-      "file": "assets/radio/phrases/v1/4586d9b3066050e040022a89-00bc92de5ef5.wav",
-      "sha256": "00bc92de5ef544924dd8dad4d29c0715ead61e651411dc4b842a3052adb1bcc8",
+      "file": "assets/radio/phrases/v1/4586d9b3066050e040022a89-27422171af9d.wav",
+      "sha256": "27422171af9d1e32f59fc8279605f6cd84e6919279a2c83dd033ada5f9f2cf3f",
       "text": "爬升至许可高度。",
       "language": "zh",
       "actor": "h",
       "role": "tower",
-      "duration": 0.9872083333333334,
-      "frames": 23693,
-      "bytes": 47430,
+      "duration": 1.0266666666666666,
+      "frames": 24640,
+      "bytes": 49324,
       "peak": 0.73944091796875,
-      "rms": 0.12177899755024373,
+      "rms": 0.11958472530994005,
       "source": {
         "file": "assets/radio/pilots/h/airline-departure-climb-0-0ea76621e44f12d3.mp3",
         "sha256": "0ea76621e44f12d36aa049585a28cf1e8773d5b7363b07ad45b70a0728ea7a3e",
         "clip": "airline-departure-climb-0",
-        "start": 1.9394583333333333,
+        "start": 1.9,
         "end": 2.9266666666666667
       }
     },
     "f79c5dc486d1643900ad9025": {
-      "file": "assets/radio/phrases/v1/f79c5dc486d1643900ad9025-36b051bda3e9.wav",
-      "sha256": "36b051bda3e9bc61afa3752dbd7f6b309c8f6c9c47c5ae6e9301202fc12611ce",
+      "file": "assets/radio/phrases/v1/f79c5dc486d1643900ad9025-ca1fe48c9a03.wav",
+      "sha256": "ca1fe48c9a038038b8263d91ca0be0d6e58081d24b7c4755fe9795d1d511d6d4",
       "text": "保持跑道方向，",
       "language": "zh",
       "actor": "j",
       "role": "tower",
-      "duration": 0.965,
-      "frames": 23160,
-      "bytes": 46364,
-      "peak": 0.52349853515625,
-      "rms": 0.10417173552100432,
+      "duration": 1.16,
+      "frames": 27840,
+      "bytes": 55724,
+      "peak": 0.7408447265625,
+      "rms": 0.11792157919758954,
       "source": {
         "file": "assets/radio/pilots/j/airline-departure-climb-0-eb47931c3825621c.mp3",
         "sha256": "eb47931c3825621c48a4e52300aa807e0236689f2232c9427db4d6700e3e1723",
         "clip": "airline-departure-climb-0",
-        "start": 1.4025,
+        "start": 1.2,
         "end": 2.4377916666666666
       }
     },
@@ -69773,9 +69773,9 @@
       "language": "zh",
       "actor": "e",
       "source": {
-        "file": "assets/radio/phrases/fallback/cc6a4d925423a5ab001bcdd9a0a7b972.mp3",
-        "sha256": "cc6a4d925423a5ab001bcdd9a0a7b972ad007ba1526ff10be32fd2679a23da8f",
-        "duration": 3.36
+        "file": "assets/radio/phrases/fallback/9c713628634f5b72c524b74f246ec1a3.mp3",
+        "sha256": "9c713628634f5b72c524b74f246ec1a318751fdb61917292c73da649d2439119",
+        "duration": 3.552
       },
       "parts": [
         "438816cade29ee9ac9415924",
@@ -69783,15 +69783,15 @@
         "c2d58d3d99890b7cca35fcfe"
       ],
       "gapMs": 90,
-      "duration": 3.290125,
-      "budget": 3.36,
+      "duration": 3.481625,
+      "budget": 3.552,
       "fallback": {
         "kind": "assembled",
-        "recipe": "c3fd158bf56587766a767b362b0190eb8cb152960ccaf7026d8a8de9cb74d5fd",
-        "file": "assets/radio/phrases/fallback/cc6a4d925423a5ab001bcdd9a0a7b972.mp3",
-        "sha256": "cc6a4d925423a5ab001bcdd9a0a7b972ad007ba1526ff10be32fd2679a23da8f",
-        "bytes": 20397,
-        "duration": 3.36
+        "recipe": "979a82cf726e40a72b1917515fc8f0b9e081ed48bef8e66052d4ac15f4ba12eb",
+        "file": "assets/radio/phrases/fallback/9c713628634f5b72c524b74f246ec1a3.mp3",
+        "sha256": "9c713628634f5b72c524b74f246ec1a318751fdb61917292c73da649d2439119",
+        "bytes": 21548,
+        "duration": 3.552
       },
       "spokenText": "云际三两洞，保持跑道方向，爬升至许可高度。"
     },
@@ -69831,9 +69831,9 @@
       "language": "zh",
       "actor": "h",
       "source": {
-        "file": "assets/radio/phrases/fallback/f884c6ba4e5b28aa7dbf55aa859ba5cf.mp3",
-        "sha256": "f884c6ba4e5b28aa7dbf55aa859ba5cf9c21da4765f9ca9320c224b3d0f49e74",
-        "duration": 3.144
+        "file": "assets/radio/phrases/fallback/4db477e5d1ad1a9450b12d5ccc7ccbce.mp3",
+        "sha256": "4db477e5d1ad1a9450b12d5ccc7ccbceccc782db9f2ec589249b1b1cf7f139e1",
+        "duration": 3.312
       },
       "parts": [
         "b9229b15a671287d79a33581",
@@ -69841,15 +69841,15 @@
         "4586d9b3066050e040022a89"
       ],
       "gapMs": 90,
-      "duration": 3.088791666666667,
-      "budget": 3.144,
+      "duration": 3.2622083333333336,
+      "budget": 3.312,
       "fallback": {
         "kind": "assembled",
-        "recipe": "52b7fb4ff176acc6c51026bd87a77bcfeff8958055398189e9b802fea5c25fa0",
-        "file": "assets/radio/phrases/fallback/f884c6ba4e5b28aa7dbf55aa859ba5cf.mp3",
-        "sha256": "f884c6ba4e5b28aa7dbf55aa859ba5cf9c21da4765f9ca9320c224b3d0f49e74",
-        "bytes": 19101,
-        "duration": 3.144
+        "recipe": "c6d66f4507e32fde5cf0a9f7277828dad02cdc92931cbe79a0ca380c34a49cb6",
+        "file": "assets/radio/phrases/fallback/4db477e5d1ad1a9450b12d5ccc7ccbce.mp3",
+        "sha256": "4db477e5d1ad1a9450b12d5ccc7ccbceccc782db9f2ec589249b1b1cf7f139e1",
+        "bytes": 20108,
+        "duration": 3.312
       },
       "spokenText": "云际三两洞，保持跑道方向，爬升至许可高度。"
     },
@@ -69860,9 +69860,9 @@
       "language": "zh",
       "actor": "j",
       "source": {
-        "file": "assets/radio/phrases/fallback/260c1dbb56e3fc06068549a852e018cd.mp3",
-        "sha256": "260c1dbb56e3fc06068549a852e018cd118e76f566ce3ba54ad8656b00fc4722",
-        "duration": 3.864
+        "file": "assets/radio/phrases/fallback/43ca9de01b65ef95ecfad09a39d2e0ef.mp3",
+        "sha256": "43ca9de01b65ef95ecfad09a39d2e0efdfc2b3085eff2b2f2a9fc51eeb53b886",
+        "duration": 4.056
       },
       "parts": [
         "6776d2fb479a820f837b4d2d",
@@ -69870,15 +69870,15 @@
         "8d02bc2c38196b003d4e572f"
       ],
       "gapMs": 90,
-      "duration": 3.8110833333333334,
-      "budget": 3.864,
+      "duration": 4.006083333333334,
+      "budget": 4.056,
       "fallback": {
         "kind": "assembled",
-        "recipe": "767ba7a48f294e2ee0c474b730cf8081eb1058c0e4990c28e006f7ed4fad8a4d",
-        "file": "assets/radio/phrases/fallback/260c1dbb56e3fc06068549a852e018cd.mp3",
-        "sha256": "260c1dbb56e3fc06068549a852e018cd118e76f566ce3ba54ad8656b00fc4722",
-        "bytes": 23421,
-        "duration": 3.864
+        "recipe": "e08e3529318c2c5930134e1b8121e87bfe3aa996c427129d0b94394261df3465",
+        "file": "assets/radio/phrases/fallback/43ca9de01b65ef95ecfad09a39d2e0ef.mp3",
+        "sha256": "43ca9de01b65ef95ecfad09a39d2e0efdfc2b3085eff2b2f2a9fc51eeb53b886",
+        "bytes": 24572,
+        "duration": 4.056
       },
       "spokenText": "云际三两洞，保持跑道方向，爬升至许可高度。"
     },
@@ -90037,5 +90037,5 @@
       }
     }
   },
-  "fingerprint": "71d0952dfb43b7904b882c9180a1470501db0364f8bfa128fe69c7865992678e"
+  "fingerprint": "052244c03e1db73a3c3ed5b7eedc7ab81843c5f688679b5c091459c16b28b09a"
 }

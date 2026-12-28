@@ -88,6 +88,24 @@ def pinned_phrases(author):
  start,end=23520,37941
  author.save(item,'接地，',start/RATE,end/RATE,trim(pcm(item)[start:end]))
 
+ # Automatic alignment started at 持 in these tower takes. Pin the pause
+ # after the original callsign, before 保. Keep the attack of 爬 with the
+ # second phrase in E and H. J's existing second phrase is already intact.
+ clip='airline-departure-climb-0'
+ for actor,digest,start,split,end in [
+  ('e','c4f3ff4784104db61938487f87174c26b01ff08c5e51e361f24ece44c5d2545c',21840,45960,77627),
+  ('h','0ea76621e44f12d36aa049585a28cf1e8773d5b7363b07ad45b70a0728ea7a3e',21840,45600,70240),
+  ('j','eb47931c3825621c48a4e52300aa807e0236689f2232c9427db4d6700e3e1723',28800,58507,None),
+ ]:
+  file=f'assets/radio/pilots/{actor}/{clip}-{digest[:16]}.mp3'
+  if hashlib.sha256((ROOT/'public'/file).read_bytes()).hexdigest()!=digest:
+   raise ValueError('Pinned departure donor changed: '+actor)
+  item=dict(language='zh',actor=actor,role='tower',clip=clip,file=file,sha256=digest)
+  x=pcm(item)
+  author.save(item,'保持跑道方向，',start/RATE,split/RATE,trim(x[start:split]))
+  if end is not None:
+   author.save(item,'爬升至许可高度。',split/RATE,end/RATE,trim(x[split:end]))
+
 def recut():
  author=Author()
  pinned_phrases(author)

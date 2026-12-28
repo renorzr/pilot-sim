@@ -21382,7 +21382,7 @@
     },
     {
       "prefix": "assets/radio/phrases/",
-      "sha256": "7da1a1c12130628251a7ab47ff1e1ede198ce519662611383fb2ff051d804f7e",
+      "sha256": "aed7b624b679f2e068e0fc40dce2218278f9533d931118de901c76944089f379",
       "files": [
         {
           "path": "donors/007e5476cd092d3ab68d59b0.mp3",
@@ -26080,6 +26080,11 @@
           "sha256": "437a9b9cbe8e43d5a2c209d2ddc675de34dc8e6922266d1a6a448329b1fe9c3f"
         },
         {
+          "path": "fallback/43ca9de01b65ef95ecfad09a39d2e0ef.mp3",
+          "bytes": 24572,
+          "sha256": "43ca9de01b65ef95ecfad09a39d2e0efdfc2b3085eff2b2f2a9fc51eeb53b886"
+        },
+        {
           "path": "fallback/43dedf986ed1b348548678418731c8a1.mp3",
           "bytes": 16077,
           "sha256": "43dedf986ed1b348548678418731c8a1fc9277f7a8921551b753e34cc6e973bf"
@@ -26498,6 +26503,11 @@
           "path": "fallback/4daba3cdf7dd04bb9e4742a1d81cea8e.mp3",
           "bytes": 21981,
           "sha256": "4daba3cdf7dd04bb9e4742a1d81cea8ea38b271b776a0d533152d46921c7bb1e"
+        },
+        {
+          "path": "fallback/4db477e5d1ad1a9450b12d5ccc7ccbce.mp3",
+          "bytes": 20108,
+          "sha256": "4db477e5d1ad1a9450b12d5ccc7ccbceccc782db9f2ec589249b1b1cf7f139e1"
         },
         {
           "path": "fallback/4dd70dfd802193d9a975ff1ed70cbd1f.mp3",
@@ -29923,6 +29933,11 @@
           "path": "fallback/9c53f0dcddb637bd486cf37de1f3a776.mp3",
           "bytes": 24141,
           "sha256": "9c53f0dcddb637bd486cf37de1f3a776f5d8a66b62d17bf8613d44d2d756522b"
+        },
+        {
+          "path": "fallback/9c713628634f5b72c524b74f246ec1a3.mp3",
+          "bytes": 21548,
+          "sha256": "9c713628634f5b72c524b74f246ec1a318751fdb61917292c73da649d2439119"
         },
         {
           "path": "fallback/9c871a6d9f56f9a9fcfaa6b963a8c97c.mp3",
@@ -37280,6 +37295,11 @@
           "sha256": "65792bfede6b37d9211a842c54e6e1f0a4cefd824ff4ca052ff169f2b37c1e8c"
         },
         {
+          "path": "v1/13acdee1e4b2ad7d3d53c762-1b89ba9262de.wav",
+          "bytes": 47564,
+          "sha256": "1b89ba9262def602368652b27e01358457e19c27b7a66c9914b6fe5c0f671d89"
+        },
+        {
           "path": "v1/13acdee1e4b2ad7d3d53c762-6588036cdf9a.wav",
           "bytes": 41134,
           "sha256": "6588036cdf9a33b4313a1c03e55981fb96d90cdd706186b745ac563b9cecf7fa"
@@ -38963,6 +38983,11 @@
           "path": "v1/4586d9b3066050e040022a89-00bc92de5ef5.wav",
           "bytes": 47430,
           "sha256": "00bc92de5ef544924dd8dad4d29c0715ead61e651411dc4b842a3052adb1bcc8"
+        },
+        {
+          "path": "v1/4586d9b3066050e040022a89-27422171af9d.wav",
+          "bytes": 49324,
+          "sha256": "27422171af9d1e32f59fc8279605f6cd84e6919279a2c83dd033ada5f9f2cf3f"
         },
         {
           "path": "v1/45a50dc9747279591e7358a0-fe3aaafc1231.wav",
@@ -43125,6 +43150,11 @@
           "sha256": "af846779c94a4cf8224b87f8839910c50aed8ca90d6579baf9e145d9913f3576"
         },
         {
+          "path": "v1/c2d58d3d99890b7cca35fcfe-b4fd592ce491.wav",
+          "bytes": 63378,
+          "sha256": "b4fd592ce4913b5c44d4275c50b712578ef0005b4468656d4f7b8c0c715a6112"
+        },
+        {
           "path": "v1/c2d714212d565c7c176c649d-56b1a39504dc.wav",
           "bytes": 44152,
           "sha256": "56b1a39504dc47b4de4dd9ebdb2cb1e386149713922220aba03bcc3f91248ae6"
@@ -44460,6 +44490,11 @@
           "sha256": "7a580ddf99fb205f6c10e90d721b95555998f6e4a506aee8435b1b6e66608b3f"
         },
         {
+          "path": "v1/e951fe7a8f03a147e08545dc-ed214c617020.wav",
+          "bytes": 47324,
+          "sha256": "ed214c6170202043699422644c14cbee4ed9d56ee1ac7ff494e4d533aa9f4e8e"
+        },
+        {
           "path": "v1/e95c2ab7f65bf4ac0ab0deaa-ff58d63da705.wav",
           "bytes": 20444,
           "sha256": "ff58d63da705d150f999313027b36370fac934321f639047506a8a2f4e6256c1"
@@ -45000,6 +45035,11 @@
           "sha256": "36b051bda3e9bc61afa3752dbd7f6b309c8f6c9c47c5ae6e9301202fc12611ce"
         },
         {
+          "path": "v1/f79c5dc486d1643900ad9025-ca1fe48c9a03.wav",
+          "bytes": 55724,
+          "sha256": "ca1fe48c9a038038b8263d91ca0be0d6e58081d24b7c4755fe9795d1d511d6d4"
+        },
+        {
           "path": "v1/f7cd9928b551949a3eaec0ce-64827f3948e2.wav",
           "bytes": 28622,
           "sha256": "64827f3948e212d9346302f515f1975de53033fe7b21d37180eebdd94eb80d53"
@@ -45359,7 +45399,7 @@
     },
     {
       "prefix": "assets/radio/pilots/",
-      "sha256": "1abd55930e03e06c6a3683eeae57af2ba5a15f642128dce01068c8819cb4bcff",
+      "sha256": "443011f69f058534cdba78298245c66e4778e40de25a6ac69ea7eed64d4ecbe6",
       "files": [
         {
           "path": "e/airline-arrival-brief-0-2985a5286cb00966.mp3",
@@ -45510,6 +45550,11 @@
           "path": "e/airline-cruise-ready-1-clean-ce2a22ec26d05aaa.mp3",
           "bytes": 10461,
           "sha256": "ce2a22ec26d05aaaa967d49b2da3714dbf1ccd9ecefa69bf955590685fe4a0cd"
+        },
+        {
+          "path": "e/airline-departure-climb-0-9c713628634f5b72.mp3",
+          "bytes": 21548,
+          "sha256": "9c713628634f5b72c524b74f246ec1a318751fdb61917292c73da649d2439119"
         },
         {
           "path": "e/airline-departure-climb-0-c4f3ff4784104db6.mp3",
@@ -50947,6 +50992,11 @@
           "sha256": "0ea76621e44f12d36aa049585a28cf1e8773d5b7363b07ad45b70a0728ea7a3e"
         },
         {
+          "path": "h/airline-departure-climb-0-4db477e5d1ad1a94.mp3",
+          "bytes": 20108,
+          "sha256": "4db477e5d1ad1a9450b12d5ccc7ccbceccc782db9f2ec589249b1b1cf7f139e1"
+        },
+        {
           "path": "h/airline-departure-climb-0-f884c6ba4e5b28aa.mp3",
           "bytes": 19101,
           "sha256": "f884c6ba4e5b28aa7dbf55aa859ba5cf9c21da4765f9ca9320c224b3d0f49e74"
@@ -53660,6 +53710,11 @@
           "path": "j/airline-departure-climb-0-260c1dbb56e3fc06.mp3",
           "bytes": 23421,
           "sha256": "260c1dbb56e3fc06068549a852e018cd118e76f566ce3ba54ad8656b00fc4722"
+        },
+        {
+          "path": "j/airline-departure-climb-0-43ca9de01b65ef95.mp3",
+          "bytes": 24572,
+          "sha256": "43ca9de01b65ef95ecfad09a39d2e0efdfc2b3085eff2b2f2a9fc51eeb53b886"
         },
         {
           "path": "j/airline-departure-climb-0-eb47931c3825621c.mp3",

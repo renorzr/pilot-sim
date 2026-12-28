@@ -91,6 +91,43 @@ test('YJ1115 Mandarin touchdown keeps the complete 接地 take between the calls
  }
 });
 
+test('YJ1106 tower keeps 保持 and the complete climb clearance after the callsign',async()=>{
+ const {flightPlan}=await import('../src/comms/flight-radio.js');
+ const {flightIdentity}=await import('../src/missions/flight-identity.js');
+ const flight=flightIdentity('xiaoshan','daxing'),clip='airline-departure-climb-0';
+ assert.equal(flight.number,'YJ1106');
+ // Pin the auditioned samples, including the onset of 爬 after the second pause.
+ const recordings={
+  e:'d4b3d1447f39a5ef1897c4cce1ebd308a198f5fdd7906cba2f2d028d0c807ef1',
+  g:'24eac700bd18f15b6a9251d97e0bc1428119617043d4de36ed57c8b4e688a38d',
+  h:'739a9dba69b089591c0e170b36aaf0a968fd75906bb5d4a8066b1eb79d50b85c',
+  j:'2088387a01cfd6d9b70845a961bfec01f25d3de6e2db48c84cc2897c329cf391',
+  xiaoxiao:'88b63bcce3e712edbf18c4713b8acd61bd93f01b156af6ccfeecfe1391e6c514',
+ };
+ for(const [actor,expected] of Object.entries(recordings)){
+  const plan=flightPlan({flight,clip,role:'tower',speakerVoice:actor},'zh');
+  const parts=plan.parts.map(id=>RADIO_PHRASES[id]);
+  assert.equal(plan.text,'云际一一零六，保持跑道方向，爬升至许可高度。');
+  assert.deepEqual(parts.map(p=>p.text),['云际','一一','零六','保持跑道方向，','爬升至许可高度。']);
+  assert.deepEqual(plan.seams,[-240,240,2160,2160]);
+  const [heading,climb]=parts.slice(-2);
+  assert.equal(heading.source.sha256,climb.source.sha256);
+  assert.equal(heading.source.end,climb.source.start);
+  const pcm=parts.map(p=>{
+   assert.equal(p.actor,actor);
+   assert.equal(p.role,'tower');
+   assert(plan.key.includes(p.sha256));
+   const data=readFileSync(new URL('../../public/'+p.file,import.meta.url));
+   assert.equal(createHash('sha256').update(data).digest('hex'),p.sha256);
+   return phrasePCM(data.buffer.slice(data.byteOffset,data.byteOffset+data.length),p);
+  });
+  const wav=joinPhrasePCM(pcm,plan.seams);
+  assert.equal(wav.byteLength,44+2*plan.frames);
+  assert.equal(plan.duration,plan.frames/24000);
+  assert.equal(createHash('sha256').update(Buffer.from(wav)).digest('hex'),expected,actor);
+ }
+});
+
 test('Cloudline radio uses context-specific readings without respelling captions',()=>{
  for(const [kind,input,zh,en] of [
   ['flight','320','三两洞','TREE TOO ZE-RO'],

@@ -423,7 +423,7 @@ test('departure keeps the old reservation until rejoin confirmation and protects
 import {runwayPose,runwayWindow,hasRunwayWindow} from '../src/traffic/runway-movements.js';
 import {runwayStrips} from '../src/terrain/runway-surface.js';
 import {pavement as activePavement} from '../src/airports/pavement.js';
-import {skipTaxi,taxiCutSeconds} from '../src/missions/ground.js';
+import {taxiCutSeconds} from '../src/missions/ground.js';
 import {advanceAtRate} from '../src/sim/time-acceleration.js';
 import {groundPilot} from './ground-pilot.mjs';
 

@@ -18,6 +18,8 @@ import {offset} from '../src/traffic/routes.js';
 import {pavement} from '../src/airports/pavement.js';
 import {writeFileSync} from 'node:fs';
 import {buildings} from './ground-buildings.mjs';
+import {aircraftContacts} from '../src/aircraft/contact-anchors.js';
+import {guideSUV} from '../src/traffic/guide-suv.js';
 import {guideContact} from '../src/traffic/guide-contact.js';
 
 function runUntil(s,done,pilot=groundPilot){
@@ -536,11 +538,17 @@ test('swept guide contact respects bumper, side, height and both motions',()=>{
  const plane={airportId:'daxing',x:0,y:2.8,z:0,yaw:0,roll:0,pitch:0,aircraft:{model:'a320'}};
  const hit=(x,z)=>guideContact(plane,plane,{x,z,yaw:0},{x,z,yaw:0});
  assert(!hit(0,-21.7));
- assert(hit(0,-21.3));
+ // The former high board hit the nose here. Only the nose tyre can
+ // reach the new hatch panel, 12 cm behind the painted body.
+ assert(!hit(0,-21.3));
+ const tyre=-12.7;
+ assert(!hit(0,tyre-guideSUV.length-.05));
+ assert(hit(0,tyre-guideSUV.length+.08));
+ assert(hit(0,tyre-guideSUV.hatch+.1));
  assert(!hit(0,-50));
  assert(hit(5.35,-7));
  assert(!hit(10,-7));
- assert(hit(8,-1));
+ assert(!hit(8,-1)); // Clear under the wing.
  assert(!hit(15,-4));
  assert(guideContact(plane,{...plane,z:-40},{x:-4,z:-42,yaw:0},{x:4,z:-42,yaw:0}));
  assert(!guideContact(plane,{...plane,z:-40},{x:0,z:-25,yaw:0},{x:0,z:-65,yaw:0}));
@@ -549,10 +557,10 @@ for(const levelId of [undefined,'taxi'])test(`${levelId??'departure'}: slow cont
  const s=createFlight('takeoff',{airportId:'daxing',levelId,operationsSeed:12});
  runUntil(s,f=>f.ground.standReleased&&!!f.traffic?.guide,()=>({}));
  saveCheckpoint(s,'taxi');
- s.traffic.parkedGuides=[{...s.traffic.guide,...offset(s,0,-21.7),state:'standby',speed:0}];
+ s.traffic.parkedGuides=[{...s.traffic.guide,...offset(s,0,-17.8),state:'standby',speed:0}];
  advanceFlight(s,{brake:true},.01);
  assert(!s.result);
- const parked={...s.traffic.guide,...offset(s,0,-21.3),state:'standby',speed:0};
+ const parked={...s.traffic.guide,...offset(s,0,-17.61),state:'standby',speed:0};
  s.traffic.parkedGuides=[parked];
  advanceFlight(s,{},.01);
  assert.equal(s.result?.success,false);
@@ -590,7 +598,7 @@ test('all airframes have a contact envelope, with clear space ahead and under hi
  for(const [model,y] of [['a319',2.8],['a320',2.8],['a330-203',5.2],['a330-342',4.6],['a380',6]]){
   const s={airportId:'daxing',x:0,y,z:0,yaw:1.2,roll:0,pitch:0,aircraft:{model}};
   const touch=(x,z)=>{const v=offset(s,x,z);return guideContact(s,s,v,v);};
-  assert(touch(0,-5),model);
+  assert(touch(0,aircraftContacts(s).nose[0].z-guideSUV.length/2),model);
   assert(!touch(0,-50),model);
   if(model==='a380')assert(!touch(36,13));
  }
@@ -628,7 +636,7 @@ test('arrival contact on a waiting guide and wingtip clearance use the visible v
  runUntil(s,f=>!!f.traffic?.guide);
  const guide=s.traffic.guide;
  const taxi=structuredClone(s);
- Object.assign(s,offset(guide,0,21.2),{velocity:{x:0,y:0,z:0}});
+ Object.assign(s,offset(guide,0,17.6),{velocity:{x:0,y:0,z:0}});
  guide.speed=0;
  refreshAirData(s);
  advanceFlight(s,{brake:true},.01);
@@ -640,7 +648,10 @@ test('arrival contact on a waiting guide and wingtip clearance use the visible v
  advanceFlight(taxi,{},.01);
  assert(!taxi.result&&!taxi.traffic?.guide);
  const plane={airportId:'daxing',x:0,y:2.8,z:0,yaw:0,roll:0,pitch:0,aircraft:{model:'a320',variant:'wingtip-fence'}};
- const v=offset(plane,18,1.4);
+ const v=offset(plane,17.1,3.2);
+ assert(!guideContact(plane,plane,v,v));
+ // Lower the fence tip into the amber bar but keep it above the roof.
+ plane.roll=.045;
  assert(guideContact(plane,plane,v,v));
  plane.aircraft.variant='sharklet';
  assert(!guideContact(plane,plane,v,v));

@@ -1,3 +1,4 @@
+import {guideSUV} from '../traffic/guide-suv.js';
 import {HEAVY,TMX} from '../traffic/tractors.js';
 import * as THREE from 'three';
 
@@ -166,14 +167,109 @@ export function apronNose(gear,wide){
  for(const side of [-1,1])tire(side*gear.r*.56,0,gear.r,gear.r*.56);
  return finish();
 }
+// Keep the silhouette, cut-out wheel wells and glazing at every distance.
+function guideBody(detail,far){
+ const {face,box,tire,finish}=model();
+ const {halfWidth:w,hatch,belt,sill,front,rear,track,radius,tireWidth,
+  windshield,roofStart,roofEnd,roof,roofHalf,panel,bar,headlamp,tailLamp}=guideSUV;
+ const paint=0xffdc00,black=0x101318,trim=0x252932,shoulder=1.01,archTop=.89;
+ const arch=radius+.09,inner=track/2-tireWidth/2-.02;
+ box(trim,0,(sill+shoulder)/2,hatch/2,inner*2,shoulder-sill,hatch-.1);
+ // Between the arches, leave a dark rocker strip below the doors.
+ for(const [a,b] of [[.035,front-arch],[front+arch,rear-arch],[rear+arch,hatch]]){
+  box(trim,0,sill+.075,(a+b)/2,w*2,.15,b-a);
+  box(paint,0,(archTop+sill+.15)/2,(a+b)/2,w*2,archTop-sill-.15,b-a);
+ }
+ for(const side of [-1,1]){
+  const x=side*w;
+  for(const axle of [front,rear]){
+   tire(side*track/2,axle,radius,tireWidth,detail?24:far?8:12);
+   if(detail){
+    const hub=side*(track+tireWidth)/2;
+    box(trim,hub,radius,axle,.018,.105,.105);
+    for(let i=0;i<6;i++){
+     const a=i*Math.PI/3;
+     box(dark,hub,radius+.13*Math.sin(a),axle+.13*Math.cos(a),.012,.05,.05);
+    }
+   }
+   const count=detail?12:6;
+   function rim(i,r,cross=x){
+    const a=i*Math.PI/count;
+    return [cross,radius+r*Math.sin(a),axle+r*Math.cos(a)];
+   }
+   for(let i=0;i<count;i++){
+    const a=rim(i,arch),b=rim(i+1,arch),r=radius+.035;
+    face(paint,a,b,[x,archTop,b[2]],[x,archTop,a[2]]);
+    face(black,a,b,rim(i+1,r),rim(i,r));
+    face(trim,rim(i,r),rim(i+1,r),rim(i+1,r,inner*side),rim(i,r,inner*side));
+   }
+  }
+ }
+ // Rake the pillars on the same planes as the glass.
+ box(paint,0,(shoulder+archTop)/2,(hatch+.035)/2,2*w,shoulder-archTop,hatch-.035);
+ box(paint,0,(shoulder+belt)/2,(windshield+hatch)/2,2*w,belt-shoulder,hatch-windshield);
+ face(paint,[-w,shoulder,.035],[w,shoulder,.035],[w,belt,windshield],[-w,belt,windshield]);
+ const top=roof-.075;
+ box(paint,0,(top+roof)/2,(roofStart+roofEnd)/2,roofHalf*2,roof-top,roofEnd-roofStart);
+ const low=[windshield,windshield+.13,2.63,2.75,3.73,3.82,4.51,hatch];
+ const high=[roofStart,roofStart+.1,2.65,2.77,3.66,3.75,4.14,roofEnd];
+ for(const side of [-1,1]){
+  const x=side*w;
+  face(paint,[x,shoulder,.035],[x,belt,windshield],[x,shoulder,windshield]);
+  for(const [i,color] of [paint,0x31516a,black,glass,black,glass,paint].entries()){
+   face(color,[x,belt,low[i]],[side*roofHalf,top,high[i]],
+    [side*roofHalf,top,high[i+1]],[x,belt,low[i+1]]);
+  }
+  if(detail){
+   for(const z of [2.43,3.53])box(trim,x,1.166,z,.04,.04,.19);
+   box(trim,x,1.28,1.69,.23,.115,.15);
+   box(paint,x,1.336,1.69,.23,.05,.15);
+  }
+  const step=.165;
+  for(let i=0;i<21;i++){
+   const z=windshield+i*step,y=belt-step*(i%2),edge=x+side*.004;
+   face(black,[edge,y-step,z],[edge,y,z],[edge,y,z+step],[edge,y-step,z+step]);
+  }
+ }
+ // Painted pillars frame both panes, with the rear pane clear of the sign.
+ for(const [a,b,color] of [[windshield,roofStart,0x38586f],[hatch,roofEnd,glass]]){
+  const pane=a===hatch?.81:.92;
+  for(const [left,right,tint] of [[-1,-pane,paint],[-pane,pane,color],[pane,1,paint]])
+   face(tint,[w*left,belt,a],[w*right,belt,a],[roofHalf*right,top,b],[roofHalf*left,top,b]);
+ }
+ box(paint,0,(sill+panel.bottom)/2,hatch,1.92,panel.bottom-sill,.15);
+ for(let i=0;i<12;i+=2){
+  const x=(i-6)*.16,z=hatch+.078;
+  face(black,[x,sill,z],[x,panel.bottom,z],[x+.16,panel.bottom,z],[x+.16,sill,z]);
+ }
+ box(black,0,.715,.065,1,.4,.11);
+ box(trim,0,.4,.07,1.93,.19,.14);
+ if(detail){
+  for(const y of [.62,.71,.8])box(metal,0,y,.008,.96,.018,.012);
+  box(metal,0,.74,.006,.15,.12,.012);
+ }
+ // The unlit housings remain visible when the guide is off duty.
+ for(const side of [-1,1])for(const lamp of [headlamp,tailLamp]){
+  const {x,y,z,w,h,d}=lamp;
+  box(lamp===headlamp?metal:0x92151b,side*x,y,z,w-.012,h-.012,d-.016);
+ }
+ box(0x07090b,0,(panel.top+panel.bottom)/2,(panel.front+panel.rear)/2,
+  panel.width,panel.top-panel.bottom,panel.rear-panel.front);
+ box(black,0,bar.bottom+bar.base/2,(bar.front+bar.rear)/2,bar.width,bar.base,bar.rear-bar.front);
+ const lens=bar.top-bar.bottom-bar.base-.006;
+ box(0xcb6700,0,bar.bottom+bar.base+lens/2,(bar.front+bar.rear)/2,
+  bar.width-.012,lens,bar.rear-bar.front-.012);
+ return finish();
+}
+
 export function serviceVehicle(kind,length,detail=true,far=false,steerable=false){
+ if(kind==='follow')return guideBody(detail,far);
  if(kind==='tug')return tractorBody(TMX,detail);
  const {box,loft,tire,finish}=model(),train=kind==='baggage',bus=kind==='bus';
- const guide=kind==='follow';
- const color=({follow:0xffdc00,fire:0xe43129,baggage:yellow,patrol:0x1855ac,bus:0x16888c})[kind]??white;
+ const color=({fire:0xe43129,baggage:yellow,patrol:0x1855ac,bus:0x16888c})[kind]??white;
  const body=train?2.6:length,low=train||kind==='belt'||kind==='stairs';
  const h=low?1.5:bus?3.1:kind==='patrol'?1.65:2.46;
- const cab=guide||bus||kind==='van'||kind==='patrol'?body:2;
+ const cab=bus||kind==='van'||kind==='patrol'?body:2;
  function chassis(z,l,w){
   box(dark,0,.55,z,w,.38,l);
   if(far)return;
@@ -187,17 +283,6 @@ export function serviceVehicle(kind,length,detail=true,far=false,steerable=false
  box(color,0,h/2+.32,cab/2,2.15,h-.64,cab);
  box(glass,0,h*.76,cab/2,2.18,h*.31,cab+.04);
  box(white,0,h,cab/2,2.2,.12,cab);
- if(guide){
-  const black=0x101116;
-  box(black,0,2.42,length-.14,2.58,1.59,.32);
-  box(color,0,2.46,2.1,2.23,.14,4.2);
-  box(black,0,3.26,length-.14,1.48,.12,.38);
-  box(yellow,0,3.41,length-.14,1.3,.2,.31);
-  for(const side of [-1,1]){
-   for(let j=0;j<12;j++)box(black,side*1.08,1.01+.38*(j%2),(j+.5)*length/12,.05,.38,length/12);
-   for(let j=0;j<3;j++)box(black,side*(.18+.36*j),1.08+.33*(j%2),length,.36,.33,.06);
-  }
- }
  if(train)for(const z of [4.55,8.25]){
   chassis(z,3.4,1.85);
   box(metal,0,.42,z-1.92,.15,.12,.55);
@@ -266,16 +351,18 @@ export function equipmentBay(){
 // two extra columns to keep the diagonals distinct at taxi distance.
 export function followPanel(){
  const {face,finish}=model();
+ const {width,top,bottom,rear}=guideSUV.panel;
+ const step=(top-bottom)/12,z=rear+.005;
  const wide={W:[17,17,21,21,10],M:[17,27,21,17,17]};
  for(const [row,word] of ['FOLLOW','ME'].entries()){
-  const pitch=row?.13:.096;
+  const pitch=width/(row?19:27);
   let left=-(word.length*4+1)*pitch/2;
   for(const ch of word){
    const pixels=wide[ch]??glyphs[ch],width=wide[ch]?5:3;
    for(let j=0;j<5;j++)for(let k=0;k<width;k++){
     if(!(Number(pixels[j])&(1<<(width-1-k))))continue;
-    const x=left+k*pitch,y=3.11-row*.72-j*.127;
-    face(white,[x,y,5.04],[x,y-.128,5.04],[x+pitch,y-.128,5.04],[x+pitch,y,5.04]);
+    const x=left+k*pitch,y=top-(.5+row*6+j)*step;
+    face(white,[x,y,z],[x,y-step,z],[x+pitch,y-step,z],[x+pitch,y,z]);
    }
    left+=(width+1)*pitch;
   }

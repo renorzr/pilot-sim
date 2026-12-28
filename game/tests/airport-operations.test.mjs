@@ -150,7 +150,8 @@ import {readFile} from 'node:fs/promises';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import networks from '../src/airports/data/operations-network.json' with {type:'json'};
 import {aircraftDefinition} from '../src/aircraft/registry.js';
-import {serviceVehicle,airliner} from '../src/airports/operations-models.js';
+import {guideSUV} from '../src/traffic/guide-suv.js';
+import {serviceVehicle,airliner,followPanel} from '../src/airports/operations-models.js';
 
 // Check the whole reverse interval at once. A straight train's swept
 // volume is contained in the extrusion of its mesh bounds along local X.
@@ -279,6 +280,35 @@ test('vehicle detail levels share anchors, transitions have a dead band and fade
  }
 });
 
+test('FOLLOW ME SUV keeps the hatch, low roof and all four tyre contacts across LOD',()=>{
+ const {length,roof,bar,panel,track,tireWidth,front,rear}=guideSUV;
+ const near=(value,expected)=>Math.abs(value-expected)<1e-5;
+ assert(roof<1.9&&bar.top<2&&panel.top<roof&&panel.width<2*guideSUV.halfWidth);
+ for(const [detail,far] of [[true,false],[false,false],[false,true]]){
+  const geometry=serviceVehicle('follow',length,detail,far);
+  geometry.computeBoundingBox();
+  const {min,max}=geometry.boundingBox,points=geometry.attributes.position;
+  assert(near(min.y,0)&&near(min.z,0)&&near(max.z,length)&&Math.abs(max.y-bar.top)<.011);
+  const tyres=new Set();
+  for(let i=0;i<points.count;i++){
+   const x=points.getX(i),y=points.getY(i),z=points.getZ(i);
+   if(y>roof+.001)assert(Math.abs(x)<=bar.width/2+.001&&z>=bar.front-.001&&z<=bar.rear+.001);
+   if(!near(y,0))continue;
+   assert(near(Math.abs(Math.abs(x)-track/2),tireWidth/2));
+   assert(near(z,front)||near(z,rear));
+   tyres.add(Math.sign(x)+'/'+z);
+  }
+  assert.equal(tyres.size,4);
+  geometry.dispose();
+ }
+ const text=followPanel();
+ text.computeBoundingBox();
+ const {min,max}=text.boundingBox;
+ assert(min.x>-panel.width/2&&max.x<panel.width/2&&min.y>panel.bottom&&max.y<panel.top);
+ assert(min.z>panel.rear&&max.z<panel.rear+.01);
+ text.dispose();
+});
+
 test('one FOLLOW ME board and pulsing amber bar persist across vehicle LOD and clear on skip',()=>{
  const a=airportOf('daxing'),s=createFlight('takeoff',{airportId:a.id,operationsSeed:9,timeOfDay:'night'});
  const scene=new THREE.Scene(),layer=createAirportOperations(scene,a);
@@ -300,9 +330,15 @@ test('one FOLLOW ME board and pulsing amber bar persist across vehicle LOD and c
   for(let i=0;i<10;i++)advanceFlight(s,{brake:true},.04);
  }
  assert(colors.has(0xffb800)&&colors.has(0xa55100));
+ const parked={...v,state:'standby',lights:false,beacon:false};
+ layer.update({...s,traffic:{...s.traffic,guide:null,parkedGuides:[parked]}},camera,true);
+ assert.equal(scene.getObjectByName('follow').count,1);
+ assert.equal(scene.getObjectByName('follow-stencil').count,1);
+ assert.equal(scene.getObjectByName('follow-panel').count,0);
+ assert.equal(scene.getObjectByName('follow-bar').count,0);
  assert(skipTaxi(s));
  layer.update(s,camera,true);
- for(const name of ['follow-panel','follow-bar','follow','follow-mid','follow-far'])
+ for(const name of ['follow-panel','follow-stencil','follow-bar','follow','follow-mid','follow-far'])
   assert.equal(scene.getObjectByName(name).count,0);
  layer.dispose();
 });

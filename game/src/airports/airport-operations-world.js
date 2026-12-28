@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import {terrainHeight} from '../terrain/heightfield.js';
 import {operationsPlan,liveries,vehicleLengths} from './airport-operations.js';
 import {playerService,playerTug,responseFleet} from '../traffic/service.js';
+import {guideGround,guideSUV} from '../traffic/guide-suv.js';
 import {guideEligible,guideOnDuty} from '../traffic/follow-me.js';
 import {standTraffic} from '../traffic/dispatch.js';
 import {airliner,airbridge,apronNose,tractorBody,tugWheel,serviceVehicle,followPanel,registration,footprint,cabinWindows,equipmentBay} from './operations-models.js';
@@ -111,11 +112,20 @@ export function createAirportOperations(root,airport){
   vehicles++;
   if(player)playerVehicles++;
   base.makeRotationY(-v.yaw).setPosition(sphere.center);
+  const guide=v.kind==='follow';
+  if(guide){
+   const {y,dx,dz}=guideGround(v,airport.id);
+   base.elements[13]=y;
+   base.elements[1]=dx;
+   base.elements[9]=dz;
+  }
   const s={base};
   const spec=v.kind==='tug'?(tractors[v.tractor]??TMX):null;
   function body(suffix,mask){
    const name=spec&&spec!==TMX?spec.id:v.kind;
    const mesh=batch(name+suffix,()=>spec?tractorBody(spec,!suffix):serviceVehicle(v.kind,v.length,!suffix,suffix==='-far'),fleetMaterial);
+   // Reflective fleet paint keeps the outline readable under apron lights.
+   if(guide)mesh.setColorAt(mesh.count,color.setScalar(night?4:1));
    put(mesh,base,undefined,mask*(v.coverage??1));
   }
   if(spec){
@@ -157,10 +167,26 @@ export function createAirportOperations(root,airport){
   if(mid<1)body('',1-mid);
   if(mid>0&&far<1)body('-mid',mid<1?-mid:1-far);
   if(far>0)body('-far',far<1?-far:visible);
-  if(v.kind==='follow'&&v.state!=='standby'){
-   put(batch('follow-panel',followPanel,lamp),base,0xffed59,visible*v.coverage);
-   put(batch('follow-bar',()=>new THREE.BoxGeometry(1.36,.25,.39),lamp),
-    place(s,0,3.41,v.length-.14),v.beacon?0xffb800:0xa55100,visible*v.coverage);
+  if(guide){
+   const {bar,headlamp,tailLamp,halfWidth,length}=guideSUV;
+   const mask=visible*(v.coverage??1),active=v.state!=='standby';
+   if(!mid&&mask===1)put(batch('follow-shadow',()=>new THREE.PlaneGeometry(halfWidth*2,length-.18).rotateX(-Math.PI/2),shadow),
+    place(s,0,.032,length/2));
+   if(!active){
+    put(batch('follow-stencil',followPanel,fleetMaterial),base,0xa59b67,mask);
+    return;
+   }
+   put(batch('follow-panel',followPanel,lamp),base,0xffed59,mask);
+   const bottom=bar.bottom+bar.base;
+   put(batch('follow-bar',()=>new THREE.BoxGeometry(),lamp),
+    place(s,0,(bottom+bar.top)/2,(bar.front+bar.rear)/2,0,bar.width,bar.top-bottom,bar.rear-bar.front),
+    v.beacon?0xffb800:0xa55100,mask);
+   if(v.lights&&far<1)for(const side of [-1,1])for(const light of [headlamp,tailLamp]){
+    const {x,y,z,w,h,d}=light;
+    put(batch('lights',()=>new THREE.BoxGeometry(),lamp),place(s,side*x,y,z,0,w,h,d),
+     light===headlamp?0xfff9d0:0xff2412,mask*(1-far));
+   }
+   return;
   }
   if(!v.lights&&!v.beacon)return;
   const bulbs=batch('lights',()=>new THREE.BoxGeometry(1,1,1),lamp);
@@ -173,7 +199,7 @@ export function createAirportOperations(root,airport){
    light(-.06,.83,side*(spec?spec.width/2-.27:.81),0xfff9d0,1,1-far);
    light(v.length,.73,side*(spec?spec.width/2-.27:.81),v.state==='reverse'?0xffffff:0xff2412,1,1-far);
   }
-  if(v.kind!=='follow'&&(v.beacon||night)){
+  if(v.beacon||night){
    const rgb=v.kind==='fire'?0xff2812:v.kind==='patrol'?0x249cff:0xffa000;
    light(spec?(spec.bar?1.45:spec.lift>.2?4.5:3.87):.86,spec?spec.height+.12:heights[v.kind]??2.68,0,v.beacon?rgb:0x89430b,v.beacon&&night?1.65:1);
   }

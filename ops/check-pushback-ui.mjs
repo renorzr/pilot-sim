@@ -9,7 +9,11 @@ import {AIRPORTS} from '../game/src/airports/registry.js';
 // Serial, real-input practice sessions. Restart retains the player's runway,
 // aircraft and lighting while restarting the normal radio sequence.
 const viewsOnly=process.argv.includes('--views-only');
-const airports=process.argv.slice(3).filter(arg=>arg!=='--views-only');
+// With the QA batch runner, pass one airport and --escort=normal or
+// --escort=skip to record a handoff and a short keyboard-driven taxi.
+const escort=process.argv.find(arg=>arg.startsWith('--escort='))?.slice('--escort='.length);
+const airports=process.argv.slice(3).filter(arg=>arg!=='--views-only'&&!arg.startsWith('--escort='));
+if(escort!==undefined)assert(!viewsOnly&&['normal','skip'].includes(escort)&&airports.length===1&&AIRPORTS.some(a=>a.id===airports[0]));
 if(viewsOnly)assert(airports.length&&airports.every(id=>AIRPORTS.some(a=>a.id===id)),'Specify the airport for the view check');
 for(const {id} of AIRPORTS){
  if(airports.length&&!airports.includes(id))continue;
@@ -37,7 +41,7 @@ for(const {id} of AIRPORTS){
  }
  try{
   await b.waitFor('!!window.__flightSim&&!!document.querySelector(".stage-tabs")',60000);
-  await chooseAirportPractice(b,id+'-takeoff',{keyboard:true,night:true,...(id==='lax'?{runway:'6R',model:'a380'}:{model:'a320'})});
+  await chooseAirportPractice(b,id+'-takeoff',{keyboard:true,night:true,...(escort&&id==='kansai'?{runway:'24R',model:'737-300'}:id==='lax'?{runway:'6R',model:'a380'}:{model:'a320'})});
   let progress,changed=Date.now();
   for(;;){
    const status=await b.evaluate(`document.querySelector(".flight-card .primary-button:enabled")?"ready":
@@ -70,6 +74,67 @@ for(const {id} of AIRPORTS){
   if(id==='lax')assert(initial.airportId==='lax@6R'&&initial.aircraft.model==='a380');
   const {stop,detach,end}=playerPush(initial);
   log('loaded',initial.airportId,initial.aircraft.model,{stop,end});
+  if(escort){
+   assert.equal(initial.timeOfDay,'night');
+   if(id==='kansai'){
+    assert.equal(initial.airportId,'kansai@24R');
+    assert.equal(initial.aircraft.model,'737-300');
+    assert.equal(initial.ground.stand,'33');
+   }
+   const skip=escort==='skip',prefix=id+'-'+escort;
+   const recording=b.evaluate(`new Promise(resolve=>{
+    const frames=[];
+    function sample(){
+     const sim=window.__flightSim,s=sim.snapshot(),g=s.ground,v=s.traffic?.guide;
+     if(s.playing&&g){
+      frames.push({time:s.time,stage:g.stage,mode:sim.viewStats().mode,skip:g.pushSkipped,
+       distance:g.distance,id:v?.id,d:v?.d,x:v?.x,z:v?.z,state:v?.state,coverage:v?.coverage});
+      if(g.distance>8||s.result)return resolve(frames);
+     }
+     requestAnimationFrame(sample);
+    }
+    requestAnimationFrame(sample);
+   })`);
+   await b.click('.flight-card .primary-button');
+   await waitStage('leaving','.skip-pushback',90);
+   if(skip)await b.click('.skip-pushback');
+   else await tap('KeyX','x');
+   await waitStage('taxi','.skip-taxi',end+3);
+   const handoff=await snap(),van=handoff.traffic.guide;
+   log('handoff',handoff.operationsSeed,handoff.ground.stand,van?.d,handoff.ground.distance);
+   assert(van&&van.state==='hold'&&van.d>=40&&van.d<=(id==='jfk'?67.01:60.01));
+   assert(handoff.ground.distance<.1&&handoff.ground.standReleased&&handoff.radio.fired.taxi);
+   assert.equal(await b.evaluate('window.__flightSim.viewStats().mode'),'cockpit');
+   await b.screenshot(prefix+'-hold.png');
+   await b.key('KeyW','w');
+   try{
+    await b.waitFor('window.__flightSim.snapshot().throttle>=.17',30000);
+   }finally{await b.key('KeyW','w','keyUp');}
+   // Readback may lag by many seconds under software rendering. Keep
+   // observing the live aircraft and brake as soon as we have the lead.
+   const starting=b.screenshot(prefix+'-start.png');
+   await b.waitFor('window.__flightSim.snapshot().ground.distance>8||!!window.__flightSim.snapshot().result',60000);
+   const frames=await recording,s=await snap(),first=frames.findIndex(f=>f.id);
+   const last=frames.at(-1);
+   log('escort frames',frames.length,frames[first],last);
+   const leading=b.screenshot(prefix+'-lead.png');
+   await tap('KeyZ','z');
+   await b.key('Space',' ');
+   try{await Promise.all([starting,leading]);}
+   finally{await b.key('Space',' ','keyUp');}
+   assert(first>=0&&frames[first].stage!=='taxi');
+   assert.equal(frames.some(f=>f.skip),skip);
+   for(const [i,f] of frames.entries()){
+    if(i<first)continue;
+    const prev=frames[i-1];
+    assert.equal(f.id,van.id);
+    if(i>first)assert(Math.hypot(f.x-prev.x,f.z-prev.z)<=(f.time-prev.time)*50/3.6+1e-5);
+    if(f.stage==='taxi')assert(f.mode==='cockpit'&&f.coverage===1&&f.d-f.distance>25);
+   }
+   assert(!s.result&&last.state==='lead'&&last.d>van.d);
+   assert(!b.events.some(e=>e.method==='Runtime.exceptionThrown'));
+   continue;
+  }
   if(viewsOnly){
    await tap('Digit2','2');
    await b.waitFor('window.__flightSim.viewStats().selection.mode==="exterior"');

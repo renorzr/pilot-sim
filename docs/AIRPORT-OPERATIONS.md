@@ -142,8 +142,18 @@ hongkong/new/night/24 cockpit 1071 1094 1113 1146 1093 1111 1130 1076 1109 1338 
 The ordinary dispatcher offers one escort during manual taxi. Departures of
 200 m or less skip the escort, including staging. Measure the full taxi path
 from pushback handoff to the external hold for the chosen runway and aircraft.
-Longer departures can stage a van before stand release and retain their
-normal withdrawal points.
+Longer departures stage a van on the taxi line before stand release. The
+dispatcher measures from the projected handoff, looking around 50 m within
+40–60 m and preferring the forward view. If the early push sweeps across
+the lane, staging can wait until the aircraft and tractor clear the site.
+Only geometry can extend the search to the nearest safe metre up to 80 m.
+The guide waits for movement and retains its normal withdrawal points.
+An early bend outside the forward view gets a left or right cockpit cue.
+
+The departure reservation holds new conflicting aircraft at their stand.
+Already moving traffic keeps its clearance probe. Occupancy is checked
+again before assigning the van and a blocked handoff waits for traffic.
+Normal and skipped pushback use the same assignment and taxi checkpoint.
 
 On arrival the first rollout dispatch stages one van on the aircraft-adjusted
 exit route. The waiting position must be paved, outside protected strips,

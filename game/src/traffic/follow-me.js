@@ -200,22 +200,40 @@ function arrivalProgress(s,{line}){
 
 // Stage on the outbound centreline beyond the entire push envelope.
 // Charge for the wing tips and intermediate rotation as well as the tug.
-function pickup(s,track,leg,gap,stagingClear){
- if(track.pickup!==undefined)return track.pickup;
+function pickupSlots(s,track,leg){
+ if(track.slots)return track.slots;
  const route=departureOf(s),nose=aircraftContacts(s).nose[0].z,wide=nose< -18;
  const profile=pushProfile(route,wide),sweep=[],spec=pushTractor(s);
  const envelope=Math.max(...aircraftDefinition(s).geometry.silhouette.map(([x,,z])=>Math.hypot(x,z)))+5;
  for(let time=0;time<profile.end+.25;time+=.25){
   const plane=pushPose(route,time,wide);
   const tug=towVehicle(plane,nose,profile.gap(time),time,false,'',route,time,spec);
-  sweep.push({plane,tug:offset(tug,0,(spec.length-spec.bar)/2)});
+  sweep.push({time,plane,tug:offset(tug,0,(spec.length-spec.bar)/2)});
  }
- for(let d=gap;d<leg.turn;d+=4){
-  const p=centre(track,d);
-  if(sweep.every(q=>distance(q.plane,p)>envelope&&distance(q.tug,p)>5+Math.hypot(spec.length+spec.bar,spec.width)/2)&&stagingClear(p))
-   return track.pickup=d;
+ const airport=airportOf(s),strips=runwayStrips(airport),{surface}=surfaces.get(airport);
+ const eye=aircraftDefinition(s).geometry.cockpitEye;
+ const origin=offset(route.handoff,eye.x,eye.z);
+ const start=project(route.handoff,track.line[0],track.line[1]).d;
+ const stop=Math.min(leg.turn,(track.crossings[0]?.from??Infinity)-5);
+ const slots=[];
+ // Only extend beyond 60 m for a geometric obstruction (e.g. a widebody
+ // wing sweep). Traffic must clear locally, never advance the search.
+ const tugMargin=5+Math.hypot(spec.length+spec.bar,spec.width)/2;
+ for(let gap=40;gap<=80&&start+gap<stop;gap++){
+  if(gap>60&&slots.length)break;
+  const d=start+gap,p=centre(track,d);
+  // Some widebody push paths sweep across the taxi line early. Dispatch
+  // only after the last conflicting sample, with time to appear before release.
+  const last=sweep.findLast(q=>distance(q.plane,p)<=envelope||distance(q.tug,p)<=tugMargin);
+  const ready=last?last.time+.25:0;
+  if(ready>profile.end-2)continue;
+  if(!vanClear(p,surface,strips))continue;
+  const bearing=Math.atan2(p.x-origin.x,origin.z-p.z)-origin.yaw;
+  // Leave room for the windscreen edges on an early bend.
+  const forward=Math.cos(bearing)>Math.cos(24*Math.PI/180);
+  slots.push({d,p,forward,gap,ready});
  }
- return track.pickup=null;
+ return track.slots=slots.sort((a,b)=>b.forward-a.forward||Number(!!a.ready)-Number(!!b.ready)||Math.abs(a.gap-50)-Math.abs(b.gap-50));
 }
 
 // Reserve room for the whole turning airframe up to the vacation line,
@@ -290,14 +308,26 @@ export function stepGuide(s,dt,occupied,stagingClear=()=>true){
  if(!car){
   if(error>24)return;
   const first=track.crossings.find(c=>c.to>d);
-  let at=staging?pickup(s,track,leg,gap,stagingClear):d+gap;
+  let at=d+gap;
+  if(staging){
+   const slots=pickupSlots(s,track,leg);
+   const elapsed=g.stage==='leaving'?s.time-g.since:0;
+   const slot=slots.find(({p,ready})=>elapsed>=ready&&stagingClear(p)&&!occupied(p));
+   if(!slot){
+    t.guideWaiting=slots.length>0&&slots.every(q=>q.ready<=elapsed);
+    return;
+   }
+   delete t.guideWaiting;
+   at=slot.d;
+  }
   if(first&&at>first.from-5){
    if(staging)return;
    at=first.from-5;
   }
-  if(at==null||at>=leg.turn||at<d+eye+12||occupied(centre(track,at)))return;
+  if(at>=leg.turn||at<d+eye+12||!staging&&occupied(centre(track,at)))return;
   const id=leg.start?'player/follow/'+leg.start:'player/follow';
   car=t.guide={key,start:leg.start,d:at,speed:0,id,kind:'follow',length};
+  if(staging&&g.stage==='leaving')car.coverage=0;
  }
  if(g.arrival&&car.points&&car.key!==key){
   car.join=rendezvous(track,route,leg);
@@ -312,7 +342,7 @@ export function stepGuide(s,dt,occupied,stagingClear=()=>true){
  if(g.stage==='tow-stop')target=Math.min(8,limit);
  if(waiting)target=0;
  if(joining)target=Math.min(limit,Math.sqrt(7*(car.join-car.d)));
- if(staging||error>24)target=0;
+ if(staging||error>24||!g.arrival&&g.distance===0&&speed<.1)target=0;
  if(leaving)target=Math.min(8,Math.sqrt(7*(leg.end-car.d)));
 
  // Acquire the crossing and a clear downstream berth together, before

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createFlight,advanceFlight,restoreCheckpoint,saveCheckpoint,skipPushback,setLever} from '../src/flight.js';
 import {groundPilot} from './ground-pilot.mjs';
-import {afterGroundPhysics,groundTarget,skipTaxi,departureOf,recordedDepartures,departureTaxiDistance,taxiPoints,remainingTaxiDistance} from '../src/missions/ground.js';
+import {afterGroundPhysics,groundInstruction,groundTarget,skipTaxi,departureOf,recordedDepartures,departureTaxiDistance,taxiPoints,remainingTaxiDistance} from '../src/missions/ground.js';
 import {beforeTaxiInPhysics,skipTaxiIn,initializeTaxiIn,ARRIVAL_TAXI} from '../src/missions/taxi-in.js';
 import {initializeRunwayContact} from '../src/sim/runway-contact.js';
 import {refreshAirData} from '../src/sim/aerodynamics.js';
@@ -111,6 +111,86 @@ test('short taxi keeps the tractor and tower, ignores stale contact and cleans r
  runUntil(s,f=>f.ground.entryCleared);
  clear(s);
  assert(!s.ground.takeoffCleared);
+});
+
+test('Kansai 33 to 24R stages the same van before either pushback handoff, then leads',()=>{
+ const f=createFlight(null,{levelId:'kansai-takeoff',runwayId:'24R',aircraft:{model:'737-300'},operationsSeed:12,timeOfDay:'night'});
+ assert.equal(f.ground.stand,'33');
+ assert.equal(f.airportId,'kansai@24R');
+ runUntil(f,s=>s.ground.stage==='leaving');
+ for(const skip of [false,true]){
+  const s=structuredClone(f),car=s.traffic.guide;
+  assert.equal(car.d,50);
+  if(skip)assert(skipPushback(s));
+  runUntil(s,a=>a.ground.standReleased,()=>({}));
+  assert.equal(s.traffic.guide,car);
+  assert.equal(car.d,50);
+  assert.equal(car.state,'hold');
+  assert.equal(car.coverage,1);
+  const p=offset(car,0,car.length/2);
+  assert(Math.abs(Math.hypot(s.x-p.x,s.z-p.z)-50)<.01);
+  runUntil(s,a=>a.ground.distance>12);
+  assert(s.traffic.guide===car&&car.state==='lead'&&car.d>55);
+  assert(Math.abs(car.d-s.ground.distance-50)<5);
+ }
+});
+
+test('committed Kansai traffic clears before dispatch, then the same slot is available on retry',()=>{
+ const s=createFlight('takeoff',{airportId:'kansai',runwayId:'24R',operationsSeed:12,timeOfDay:'night'});
+ const stand=operationsPlan(airportOf(s),12,true).stands.find(v=>v.outbound);
+ const tick=()=>{s.time+=.1;advanceTraffic(s,.1);};
+ tick();
+ const t=s.traffic,car=t.guide,b=t.blocks[stand.id];
+ const p=offset(car,0,car.length/2);
+ const closest=stand.outbound.line.reduce((best,q)=>Math.hypot(q.x-p.x,q.z-p.z)<Math.hypot(best.x-p.x,best.z-p.z)?q:best);
+ assert(Math.hypot(closest.x-p.x,closest.z-p.z)<5);
+ // A previous clearance has put an aircraft inside the requested area.
+ delete t.guide;
+ Object.assign(b,{owner:'aircraft',action:'outbound',route:closest.d});
+ tick();
+ assert(!t.guide&&t.guideWaiting);
+ assert.match(groundInstruction(s),/等待地面交通/);
+ for(let i=0;!t.guide&&i<250;i++){
+  const before=b.route;
+  tick();
+  assert(b.route>before&&b.route-before<=.81);
+ }
+ assert(t.guide&&!t.guideWaiting);
+ assert(t.guide.d>=40&&t.guide.d<=60);
+ const plane=standTraffic(stand,s,true).plane;
+ assert(Math.hypot(plane.x-t.guide.x,plane.z-t.guide.z)>27);
+ const retry=createFlight('takeoff',{airportId:s.airportId,operationsSeed:12,timeOfDay:'night'});
+ retry.time+=.1;
+ advanceTraffic(retry,.1);
+ assert.equal(retry.traffic.guide.d,50);
+});
+
+test('late widebody pickup clears the sweep on normal and skipped pushback',()=>{
+ const f=createFlight('takeoff',{airportId:'daxing@01L',aircraft:{model:'a380'},operationsSeed:12});
+ runUntil(f,s=>s.ground.stage==='leaving');
+ assert(!f.traffic.guide&&!f.traffic.guideWaiting);
+ for(const skip of [false,true]){
+  const s=structuredClone(f);
+  if(skip)assert(skipPushback(s));
+  runUntil(s,a=>!!a.traffic.guide,()=>({}));
+  const car=s.traffic.guide;
+  assert(s.ground.stage==='leaving'&&car.d>=40&&car.d<=60);
+  runUntil(s,a=>a.ground.standReleased,()=>({}));
+  assert(s.traffic.guide===car&&car.coverage===1&&car.speed===0);
+  runUntil(s,a=>a.ground.distance>8);
+  assert(s.traffic.guide===car&&car.speed>0);
+ }
+});
+
+test('sharp first turns tell the pilot which side to look toward',()=>{
+ for(const [airportId,side] of [['lax@6R','右'],['lax','左']]){
+  const s=createFlight('takeoff',{airportId,aircraft:{model:'a380'},operationsSeed:12});
+  runUntil(s,f=>f.ground.stage==='leaving');
+  assert(skipPushback(s));
+  runUntil(s,f=>f.ground.standReleased,()=>({}));
+  assert(s.traffic.guide.d>=40&&s.traffic.guide.d<=60.01);
+  assert(groundInstruction(s).includes(side+'前方'),airportId);
+ }
 });
 
 test('Changi A16 detour keeps its escort across 200 m remaining and parks at the normal bay',()=>{

@@ -12,14 +12,16 @@ import {AIRPORTS,airportOf,airportRunwayId,runwayOptions} from '../src/airports/
 import {createFlight,advanceFlight,restoreCheckpoint,skipPushback} from '../src/flight.js';
 import {activeView} from '../src/views/airport-presentation.js';
 import {createViewState} from '../src/views/view-state.js';
-import {departureOf,skipTaxi} from '../src/missions/ground.js';
+import {departureOf,departureProgress,skipTaxi} from '../src/missions/ground.js';
 import {aircraftContacts} from '../src/aircraft/contact-anchors.js';
 import {AIRLINE_AIRCRAFT,airportSupportsAircraft} from '../src/missions/aircraft-selection.js';
 import {operationsPlan} from '../src/airports/airport-operations.js';
-import {playerRoutes} from '../src/traffic/dispatch.js';
+import {guideEligible,guidePose,guideTrack,protectedArea} from '../src/traffic/follow-me.js';
+import {runwayStrips} from '../src/terrain/runway-surface.js';
+import {advanceTraffic,playerRoutes} from '../src/traffic/dispatch.js';
 import {advanceAtRate} from '../src/sim/time-acceleration.js';
 import {playerPush,playerService,playerTug} from '../src/traffic/service.js';
-import {pushProfile,pushPose,taxiPose,offset} from '../src/traffic/routes.js';
+import {pushProfile,pushPose,taxiPose,towVehicle,offset} from '../src/traffic/routes.js';
 import {pavement} from '../../ops/lib/arrival-clearance.mjs';
 
 function advanceUntil(s,condition){
@@ -86,6 +88,64 @@ function checkHandoff(s){
    assert.equal(c.x,d.hold.x);assert.equal(c.z,d.hold.z);
   }
 }
+
+// Isolate the common release tick. The full and skipped trajectories are
+// exercised below, including the intermediate tug poses and checkpoints.
+for(const base of AIRPORTS)test(base.id+' escort pickup across runway and airframe combinations',t=>{
+ const beyond=[];
+ let count=0;
+ for(const {id} of runwayOptions(base)){
+  const airportId=airportRunwayId(base,id);
+  if(!departureOf(airportId))continue;
+  for(const {model} of AIRLINE_AIRCRAFT){
+   if(!airportSupportsAircraft(airportId,model))continue;
+   const s=createFlight('takeoff',{airportId,aircraft:{model},operationsSeed:12,timeOfDay:'night'});
+   if(!guideEligible(s))continue;
+   const label=airportId+' '+model;
+   s.time=.1;
+   advanceTraffic(s,.1);
+   const profile=playerPush(s);
+   Object.assign(s.ground,{stage:'leaving',since:s.time});
+   while(!s.traffic.guide&&s.time-s.ground.since<profile.stop)advanceFlight(s,{},.05);
+   const car=s.traffic.guide,assigned=s.time-s.ground.since;
+   assert(car&&car.state==='hold',label);
+   const track=guideTrack(s),leg=track.legs[0],p=guidePose(track,leg,car.d);
+   const d=departureOf(s),strips=runwayStrips(airportOf(s));
+   const surface=pavement(airportOf(s),d.handoff,d.stand);
+   const start=departureProgress({...s,...d.handoff}).d,gap=Math.round(car.d-start);
+   assert(gap>=40&&gap<=80&&car.d<leg.turn,label);
+   for(const x of [-1.5,0,1.5])for(const z of [-2.8,0,2.8]){
+    const q=offset(p,x,z);
+    assert(!protectedArea(strips,q)&&surface(q.x,q.z),label);
+   }
+   const nose=aircraftContacts(s).nose[0].z,spec=tractors[s.ground.tractor];
+   const envelope=Math.max(...aircraftDefinition(s).geometry.silhouette.map(([x,,z])=>Math.hypot(x,z)))+5;
+   const blocked=new Set();
+   for(let time=Math.floor(assigned*4)/4;time<profile.end+.25;time+=.25){
+    const plane=pushPose(d,time,nose< -18);
+    const tug=towVehicle(plane,nose,profile.gap(time),time,false,'',d,time,spec);
+    const q=offset(tug,0,(spec.length-spec.bar)/2);
+    assert(Math.hypot(p.x-plane.x,p.z-plane.z)>envelope,label+' airframe');
+    assert(Math.hypot(p.x-q.x,p.z-q.z)>5+Math.hypot(spec.length+spec.bar,spec.width)/2,label+' tractor');
+    if(gap>60)for(let u=40;u<gap;u++){
+     const slot=guidePose(track,leg,start+u);
+     if(Math.hypot(slot.x-plane.x,slot.z-plane.z)<=envelope)blocked.add(u);
+    }
+   }
+   if(gap>60){
+    assert.equal(blocked.size,gap-40,label+' must use the nearest safe metre');
+    beyond.push(label+' '+gap+' m');
+   }
+   Object.assign(s.ground,{stage:'leaving',since:s.time-profile.end});
+   advanceFlight(s,{},.02);
+   assert(s.ground.standReleased&&s.traffic.guide===car&&car.speed===0,label);
+   assert(Math.abs(car.d-departureProgress(s).d-gap)<1e-6,label);
+   assert.equal(s.checkpoint.traffic.guide.d,car.d,label);
+   count++;
+  }
+ }
+ t.diagnostic(count+' pickups. Airframe sweep beyond 60 m: '+(beyond.join(', ')||'none'));
+});
 
 // The tight turn at 86B brings the A380 wing closest to the next stand.
 test('lax 6R A380 handoff at the tight turn',()=>{

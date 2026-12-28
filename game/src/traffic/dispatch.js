@@ -62,7 +62,19 @@ function reservation(s,context){
   context.key=key;
   context.points=g?.points;
   const routes=playerRoutes(s);
+  const handoff=g&&!g.arrival&&guideOnDuty(s)&&departureOf(s).handoff;
   for(const block of context.blocks){
+   // Reserve the departure corridor before granting a new AI push. The
+   // associated shuttle has its own crossing and can still run independently.
+   const {stand}=block;
+   if(stand.inbound){
+    // Limit the additional reservation to jobs crossing the pickup area.
+    // Drop it as the player releases those segments of the taxi route.
+    if(handoff)block.approach??=[stand.outbound,stand.inbound].flatMap(track=>
+     track.line.filter(p=>touches(p,handoff,handoff,80+context.radius+24)));
+    block.taxiReserved=handoff&&block.approach.some(p=>routes.some(path=>
+     path.some((b,i)=>touches(p,path[i-1]??b,b,context.radius+24))));
+   }
    block.reserved=routes.some(path=>path.some((b,i)=>
     touches(block.stand,path[i-1]??b,b,300)&&block.samples.some(p=>
     touches(p,path[i-1]??b,b,p.r+context.radius))));
@@ -96,7 +108,8 @@ function contextFor(s,id,night){
 // in their depot, with alternating dispatch at the two ends of the road.
 function stepBlock(block,b,blocked,clock,serviceClock){
  const {stand,link}=block;
- const due=stand.outbound&&!b.queued&&clock>=b.nextPlane;
+ const due=stand.outbound&&!block.taxiReserved&&!b.queued&&clock>=b.nextPlane;
+ b.taxiHeld=!!(block.taxiReserved&&!b.queued&&b.owner!=='aircraft'&&clock>=b.nextPlane);
  const idle=due&&servicePhase(stand,serviceClock)>=.85;
  // A due plane may close the next outbound trip, never the return.
  const side=b.trip%2; // One physical shuttle, reverse on the return leg.
@@ -318,9 +331,20 @@ function moveYieldingGuides(s,context,night,dt){
  }
 }
 
-// A parked escort must not hold an AI taxi route indefinitely while
-// the player is still at the gate. Include the forward dispatch probe.
-function stagingClear(context,p){
+// Do not place a guide inside a committed vehicle's clearance probe.
+// With no guide yet, the owner can finish crossing the reserved route.
+function stagingClear(s,context,p){
+ if(!s.ground.arrival){
+  const front=offset(p,0,-2.5),ahead=offset(front,0,-12);
+  const near=q=>touches(q,front,ahead,q.r+7);
+  for(const block of context.blocks){
+   const b=s.traffic.blocks[block.stand.id];
+   if(b.owner==='vehicle'&&crossingBlocked(block,b,near))return false;
+   if((b.action==='outbound'||b.action==='inbound')&&taxiBlocked(block.stand,b,near))return false;
+  }
+  return true;
+ }
+ // Arrivals only have one staging attempt during rollout.
  for(const stand of context.stands){
   if(!stand.inbound)continue;
   for(const track of [stand.outbound,stand.inbound]){
@@ -348,7 +372,7 @@ export function advanceTraffic(s,dt){
   };
  }
  const active=!eventPlan&&guideOnDuty(s);
- if(!active){delete t.guide;delete t.withdrawn;}
+ if(!active){delete t.guide;delete t.withdrawn;delete t.guideWaiting;}
  if(t.parkedGuides)clearIneligibleGuides(s);
  t.last=s.time;
  t.elapsed+=dt;
@@ -370,7 +394,7 @@ export function advanceTraffic(s,dt){
    const travelling=['outbound','inbound','exit'].includes(b.action);
    // A van already inside a reserved block needs only its remaining
    // crossing clear, not every sample of the adjacent aircraft route.
-   const clearing=b.owner==='vehicle'&&block.reserved&&s.ground?.towIssue;
+   const clearing=b.owner==='vehicle'&&block.reserved&&(s.ground?.towIssue||t.guideWaiting);
    const blocked=clearing?crossingBlocked(block,b,near):travelling?taxiBlocked(block.stand,b,near):(block.reserved&&b.owner!=='vehicle')||
     ((!s.airborne&&touches(block.stand,s,target,300)||
      t.guide&&touches(block.stand,t.guide,t.guide,300)||
@@ -379,7 +403,7 @@ export function advanceTraffic(s,dt){
   }
   for(const stand of context.stands){
    const b=t.blocks[stand.id];
-   const closing=stand.outbound&&!b?.queued&&time>=b?.nextPlane||b?.wait==='player'||(!s.airborne&&touches(stand,s,target,65+context.radius));
+   const closing=stand.outbound&&!b?.taxiHeld&&!b?.queued&&time>=b?.nextPlane||b?.wait==='player'||(!s.airborne&&touches(stand,s,target,65+context.radius));
    const clock=time-(t.delays[stand.id]??0);
    if(b?.owner==='aircraft'||(closing&&servicePhase(stand,clock-tick)>=.85))
     t.delays[stand.id]=(t.delays[stand.id]??0)+tick;
@@ -388,7 +412,7 @@ export function advanceTraffic(s,dt){
  // Unlike the fixed-rate background jobs, the escort shares the aircraft
  // physics clock so a 100 ms dispatch tick cannot jump through the player.
  if(t.parkedGuides&&s.ground?.towIssue)moveYieldingGuides(s,context,night,dt);
- if(active&&(t.guide||s.ground.arrival||t.ticks>0))stepGuide(s,dt,p=>occupied(s,context,p,night),p=>stagingClear(context,p));
+ if(active&&(t.guide||s.ground.arrival||t.ticks>0))stepGuide(s,dt,p=>occupied(s,context,p,night),p=>stagingClear(s,context,p));
 }
 
 // The compiler reserves the full stand disc at every sample of the link.

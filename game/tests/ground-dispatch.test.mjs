@@ -115,6 +115,21 @@ for(const a of AIRPORTS){
   const id=network.taxi.stand,b=s.traffic.blocks[id];
   const stand=plan.stands.find(st=>st.id===id);
   const link=network.links.find(l=>l.stand===id);
+  // On shared lanes a stationary player retains the pickup corridor.
+  // Verify that the aircraft waits, then release the corridor for the
+  // normal round-trip, opposing traffic and deviation checks below.
+  if(['kansai','changi'].includes(a.id)){
+   const guide=s.traffic.guide;
+   for(let i=0;i<600;i++){
+    step(s);
+    assert(b.owner!=='aircraft'&&s.traffic.guide===guide);
+   }
+   assert(b.taxiHeld&&b.trip>0&&guide.state==='hold');
+   Object.assign(s.ground,{stage:'taxi',standReleased:true});
+   assert(skipTaxi(s));
+   step(s);
+   assert(!s.traffic.guide&&!b.taxiHeld);
+  }
   const home={x:s.x,z:s.z};
   const seen=new Set();
   let interrupted=false,returned=false,previousTow,previous;
@@ -215,7 +230,7 @@ test('JFK 31R protects every candidate until committed and then follows the new 
 
 import {pushTractor,playerTug,playerPush,playerService,responseFleet,serviceFleet} from '../src/traffic/service.js';
 import {vehicleLengths} from '../src/airports/airport-operations.js';
-import {skipAirportIntro} from '../src/missions/ground.js';
+import {skipAirportIntro,skipTaxi} from '../src/missions/ground.js';
 
 for(const a of AIRPORTS){
  test(a.id+' complete bay envelopes, staged round trips and independent response crews',()=>{

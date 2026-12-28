@@ -155,12 +155,12 @@ export function beforeGroundPhysics(s,dt,{checkpoint}){
   stop(s);
   if(lineDone(s,'preparation','tower'))s.engines.forEach(e=>{if(e.status==='off'){e.status='running';if(s.systems.power)e.start='running';}});
   g.coupling=gearMotion(playerTug(s,false));
-  if(eventDone(s,'preparation')&&elapsed>=8&&crewClear(s))transition(s,'leaving');
+  if(eventDone(s,'preparation')&&elapsed>=8&&crewClear(s)&&!s.traffic?.guideWaiting)transition(s,'leaving');
   return true;
  }
  if(g.stage==='leaving'){
   stop(s);
-  if(elapsed>=playerPush(s).end)finishPushback(s,checkpoint);
+  if(elapsed>=playerPush(s).end&&!s.traffic?.guideWaiting)finishPushback(s,checkpoint);
   else placePush(s,elapsed);
   return true;
  }
@@ -386,6 +386,14 @@ export function groundInstruction(s,taskVisible=false){
  if(taskVisible){
   if(g.stage==='holding'||g.stage==='takeoff-clearance')return '保持刹车，等待塔台指令';
   if(g.stage==='lineup'&&!pastLineup(s)&&distance(s,departure.lineup)>=30)return '低速转弯，手动对正跑道';
+ }
+ if(s.traffic?.guideWaiting)return '等待地面交通让行 · 引导车就位后继续';
+ if(g.stage==='taxi'&&s.traffic?.guide&&g.distance<60){
+  const car=s.traffic.guide,eye=aircraftDefinition(s).geometry.cockpitEye;
+  const dx=car.x-s.x,dz=car.z-s.z,c=Math.cos(s.yaw),t=Math.sin(s.yaw);
+  const bearing=Math.atan2(dx*c+dz*t-eye.x,dx*t-dz*c+eye.z);
+  if(Math.abs(bearing)>24*RAD&&Math.abs(bearing)<90*RAD)
+   return bearing<0?'引导车在左前方 · 沿标线慢速跟车':'引导车在右前方 · 沿标线慢速跟车';
  }
  if(g.stage==='gate')return `${departure.stand.ref} 机位 · 自动离位准备，收听地面通话`;
  if(g.stage==='leaving')return '自动推出 · 牵引车脱离后接管滑行';

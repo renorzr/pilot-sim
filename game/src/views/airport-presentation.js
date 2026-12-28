@@ -1,7 +1,7 @@
 import {holdRadioForPlayback} from '../comms/radio.js';
 import {advanceFlight}from'../flight.js';
 import {isRealAirport}from '../airports/registry.js';
-import {createViewState} from './view-state.js';
+import {createViewState,setViewMode} from './view-state.js';
 import {airportIntro}from '../missions/ground.js';
 import {createHistoricalIntro,advanceHistoricalPresentation} from '../history/presentation.js';
 
@@ -31,7 +31,7 @@ export function advanceAirportPresentation(presentation,dt,playing=true,options=
 export function finishAirportPresentation(presentation){if(!presentation?.active)return false;presentation.active=false;return true;}
 export const airportPresentationActive=(flight,presentation)=>!!(airportIntro(flight)||presentation?.active);
 
-// Transfer the live orbit once. Subsequent view changes belong to the pilot.
+// Discard the apron orbit at handoff. Later taxi view changes belong to the pilot.
 const apronViews=new WeakMap();
 export function onApron(s){
  return s.ground?.stage==='leaving'||s.ground?.stage==='gate'&&!airportIntro(s);
@@ -40,7 +40,7 @@ export function activeView(s,selected){
  if(!onApron(s)){
   const orbit=apronViews.get(s);
   if(orbit&&s.ground?.stage==='taxi'){
-   Object.assign(selected,orbit);
+   setViewMode(selected,'cockpit');
    apronViews.delete(s);
   }
   return selected;

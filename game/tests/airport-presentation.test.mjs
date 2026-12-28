@@ -25,7 +25,8 @@ test('both view modes use the same airport camera while flight time is held, the
 test('gate, airline arrival and standalone landing use the clear overview only during the airport shot',()=>{
  const airport=AIRPORTS.find(a=>a.id==='daxing');
  for(const kind of ['gate','arrival','practice']){
-  const s=createFlight(null,{levelId:kind==='gate'?'pkx-pvg':'daxing-landing',operationsSeed:170,randomEvents:false});
+  // The overview eye sits in a dense cloud for all three clocks at this seed.
+  const s=createFlight(null,{levelId:kind==='gate'?'pkx-pvg':'daxing-landing',operationsSeed:2,randomEvents:false});
   if(kind==='arrival'){
    s.time=200;
    s.airline={phase:'arrival-preview',introSkipped:false,previewStarted:s.time};
@@ -83,12 +84,16 @@ test('departure opens overhead and keeps a free apron orbit through pushback',()
   camera.updateMatrixWorld();
   const nose=new THREE.Vector3(s.x+22*Math.sin(s.yaw),s.y,s.z-22*Math.cos(s.yaw)).project(camera);
   assert(Math.abs(nose.x)<1&&Math.abs(nose.y)<1&&nose.z<1,airport.id);
-  const last=camera.position.clone();
+  setViewMode(view,'exterior');
   s.ground.stage='taxi';
   render();
+  assert.equal(rig.stats().mode,'cockpit');
+  assert.equal(view.mode,'cockpit');
+  assert.equal(view.azimuth,0);
+  assert.equal(view.distance,85);
+  assert(setViewMode(view,'exterior'));
+  render();
   assert.equal(rig.stats().mode,'exterior');
-  assert.deepEqual(view,orbit);
-  assert(camera.position.distanceTo(last)<5);
   assert(orbitView(activeView(s,view),20,5));
   assert.notEqual(view.azimuth,orbit.azimuth);
   assert(setViewMode(view,'cockpit'));

@@ -99,8 +99,8 @@ async function startFlight(language){
  await b.click(lesson);
  await b.click('.enter-level');
  await b.waitFor('!!document.querySelector(".flight-card .primary-button:enabled")',60000);
- await b.click('[data-view-mode="exterior"]');
  await b.click('.flight-card .primary-button');
+ await tap('Digit2','2');
  await b.waitFor('window.__flightSim.snapshot().time>1',60000);
  await tap('KeyP','p');
  await b.waitFor('!!document.querySelector(".pause-menu")&&!document.querySelector(".flight-card")');

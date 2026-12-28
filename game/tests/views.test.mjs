@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {createFlight}from '../src/flight.js';
-import {createViewState,setViewMode,orbitView,zoomView,resetView,resetCameraTransition}from '../src/views/view-state.js';
+import {FlightViews,createViewState,setViewMode,orbitView,zoomView,resetView,resetCameraTransition}from '../src/views/view-state.js';
 import {FlightCameraRig}from '../src/views/camera-rig.js';
 import {cameraObstacles}from '../src/views/camera-obstacles.js';
 import {placeAircraft,COCKPIT_EYE}from '../src/views/aircraft-pose.js';
@@ -23,4 +23,50 @@ test('cockpit follows the model eye through floating, banked and grounded poses 
  }
  // The observer remains inside the actual cockpit if the whole hull sinks.
  Object.assign(s,{y:-5,pitch:0,roll:0});rig.update(s,view,.016);assert(cam.position.y<0);
+});
+
+test('a fresh flight and retries start in the cockpit with no inherited orbit',()=>{
+ const views=new FlightViews();
+ assert.equal(views.current.mode,'cockpit');
+ setViewMode(views.selected,'exterior');
+ orbitView(views.selected,100,80);
+ zoomView(views.selected,60);
+ assert(!views.holdExterior(false));
+ const serial=views.current.resetSerial;
+ views.reset();
+ assert.equal(views.current.mode,'cockpit');
+ assert.equal(views.current.azimuth,0);
+ assert.equal(views.current.distance,85);
+ assert(views.current.resetSerial>serial);
+ assert(views.holdExterior(false));
+ views.reset();
+ assert(!views.releaseExterior());
+ assert.equal(views.current.mode,'cockpit');
+});
+
+test('holding Tab orbits only the temporary camera and release restores the same cockpit eye',()=>{
+ const views=new FlightViews(),s=create(),cam=camera(),rig=new FlightCameraRig(cam,{heightAt:()=>0});
+ setViewMode(views.selected,'exterior');
+ orbitView(views.selected,30,10);
+ setViewMode(views.selected,'cockpit');
+ const selection={...views.selected};
+ rig.update(s,views.current,.016);
+ const eye=cam.position.clone(),orientation=cam.quaternion.clone();
+ assert(views.holdExterior(false));
+ const orbit=views.current;
+ assert(orbitView(orbit,100,-10)&&zoomView(orbit,20));
+ assert(!views.holdExterior(true)&&!views.holdExterior(false));
+ assert.equal(views.current,orbit);
+ rig.update(s,views.current,.016);
+ assert.equal(rig.mode,'exterior');
+ assert(views.releaseExterior());
+ rig.update(s,views.current,.016);
+ assert(cam.position.distanceTo(eye)<1e-8&&cam.quaternion.angleTo(orientation)<1e-6);
+ assert.deepEqual(views.selected,selection);
+ assert.equal(views.current,views.selected);
+ // Focus loss and pause share the release path. Repeats and late keyups are inert.
+ assert(!views.holdExterior(true));
+ setViewMode(views.selected,'exterior');
+ assert(!views.releaseExterior());
+ assert.equal(views.current.mode,'exterior');
 });

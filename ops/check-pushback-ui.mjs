@@ -8,10 +8,13 @@ import {AIRPORTS} from '../game/src/airports/registry.js';
 
 // Serial, real-input practice sessions. Restart retains the player's runway,
 // aircraft and lighting while restarting the normal radio sequence.
+const viewsOnly=process.argv.includes('--views-only');
+const airports=process.argv.slice(3).filter(arg=>arg!=='--views-only');
+if(viewsOnly)assert(airports.length&&airports.every(id=>AIRPORTS.some(a=>a.id===id)),'Specify the airport for the view check');
 for(const {id} of AIRPORTS){
- if(process.argv.length>3&&!process.argv.slice(3).includes(id))continue;
+ if(airports.length&&!airports.includes(id))continue;
  const start=Date.now(),log=(...args)=>console.log(id,Math.round((Date.now()-start)/1000),...args);
- const b=await connect(process.argv[2],768,432,null,.75);
+ const b=await connect(process.argv[2],768,432,null,viewsOnly?.4:.75);
  const snap=()=>b.evaluate('window.__flightSim.snapshot()');
  const stage='window.__flightSim.snapshot().ground?.stage';
  // Slow software frames can take seconds. Bound each phase in simulation
@@ -67,6 +70,10 @@ for(const {id} of AIRPORTS){
   if(id==='lax')assert(initial.airportId==='lax@6R'&&initial.aircraft.model==='a380');
   const {stop,detach,end}=playerPush(initial);
   log('loaded',initial.airportId,initial.aircraft.model,{stop,end});
+  if(viewsOnly){
+   await tap('Digit2','2');
+   await b.waitFor('window.__flightSim.viewStats().selection.mode==="exterior"');
+  }
   let reference;
   for(const skip of [false,true]){
    if(skip){
@@ -79,9 +86,9 @@ for(const {id} of AIRPORTS){
     function sample(){
      const sim=window.__flightSim,s=sim.snapshot(),stage=s.ground?.stage;
      if(s.playing&&s.ground){
-      const {mode,fov,position,displayed}=sim.viewStats();
+      const {mode,fov,position,displayed,selection}=sim.viewStats();
       const {playerTow,playerVehicles}=sim.stats().operations;
-      frames.push({stage,t:s.time-s.ground.since,mode,fov,position,displayed,playerTow,playerVehicles,
+      frames.push({stage,t:s.time-s.ground.since,mode,selected:selection.mode,fov,position,displayed,playerTow,playerVehicles,
        x:s.x,z:s.z,yaw:s.yaw,rate:s.timeScale,skip:s.ground.pushSkipped});
       if(stage==='taxi'||s.result)return resolve(frames);
      }
@@ -104,6 +111,10 @@ for(const {id} of AIRPORTS){
     },{once:true}))`);
     await b.click('.skip-pushback');
     assert(Math.abs(await seek-(stop-1))<.001);
+   }else if(viewsOnly){
+    // Pilot selection during pushback must not override the automatic handoff.
+    await tap('Digit2','2');
+    await b.waitFor('window.__flightSim.viewStats().selection.mode==="exterior"');
    }else{
     await rotate();
     await tap('KeyX','x');
@@ -114,11 +125,25 @@ for(const {id} of AIRPORTS){
    const s=await snap(),frames=await recording;
    const leaving=frames.filter(f=>f.stage==='leaving'),taxi=frames.at(-1);
    await finishDrag();
-   const orbit=await b.evaluate('window.__flightSim.viewStats().displayed');
-   assert(Math.abs(orbit.azimuth-taxi.displayed.azimuth+.14)<1e-5);
+   assert(await b.evaluate(`document.querySelector('.stage').dataset.activeView==='cockpit'&&
+    !!document.querySelector('.cockpit-rig')&&!document.querySelector('.external-camera-input')`));
+   assert.equal(await b.evaluate('window.__flightSim.snapshot().stickRoll'),0);
    const apron=frames.find(f=>f.stage==='gate'&&f.mode==='exterior');
    const moving=leaving.filter(f=>f.t>detach);
    log('frames',frames.length,JSON.stringify([frames[0],apron,leaving[0],leaving.find(f=>f.t>stop*.8),moving[0],moving.at(-1),taxi]));
+   if(viewsOnly){
+    assert.equal(frames[0].selected,'cockpit');
+    assert(apron&&leaving.length>0&&leaving.every(f=>f.mode==='exterior'));
+    assert(leaving.some(f=>f.selected==='exterior'));
+    assert.equal(taxi.stage,'taxi');
+    assert.equal(taxi.mode,'cockpit');
+    assert.equal(taxi.displayed.mode,'cockpit');
+    assert.equal(await b.evaluate('window.__flightSim.viewStats().selection.mode'),'cockpit');
+    assert(!s.result);
+    log('Gate, pushback and taxi cameras passed',leaving.length,'pushback frames');
+    assert(!b.events.some(e=>e.method==='Runtime.exceptionThrown'));
+    break;
+   }
    if(!skip){
     assert(frames[0].mode==='intro'&&frames[0].position[1]>=900);
     assert(leaving.some(f=>f.rate===1)&&leaving.some(f=>f.rate===2&&f.t>stop*.75));
@@ -135,9 +160,9 @@ for(const {id} of AIRPORTS){
    assert(new Set(leaving.map(f=>f.playerTow.beacon)).size===2);
    assert(leaving.every(f=>f.playerTow.lights===(s.timeOfDay==='night')));
    assert(frames.some(f=>f.stage==='gate'&&f.playerTow.state==='enter'));
-   assert.equal(taxi.displayed.azimuth,leaving.at(-1).displayed.azimuth);
-   assert.equal(taxi.displayed.distance,leaving.at(-1).displayed.distance);
-   assert(taxi.playerTow.state==='standby'&&taxi.mode==='exterior'&&s.timeScale===1);
+   assert.equal(taxi.displayed.mode,'cockpit');
+   assert.equal(taxi.displayed.azimuth,0);
+   assert(taxi.playerTow.state==='standby'&&taxi.mode==='cockpit'&&s.timeScale===1);
    const duration=s.ground.since-since;
    log('push duration',duration);
    if(skip)assert(duration<end&&duration>=end-stop+1);
@@ -152,6 +177,7 @@ for(const {id} of AIRPORTS){
    }else reference={fields,x:s.x,z:s.z,yaw:s.yaw};
    log('handoff',s.timeOfDay,fields,s.x,s.z,s.yaw);
   }
+  if(viewsOnly)continue;
   await b.click('.skip-taxi');
   await b.waitFor('window.__flightSim.snapshot().ground.heldShort');
   assert.equal(b.events.filter(e=>e.method==='Runtime.exceptionThrown').length,0);

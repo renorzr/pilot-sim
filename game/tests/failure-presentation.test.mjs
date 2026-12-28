@@ -34,7 +34,7 @@ test('incident dialogue gives field, dispatch and responding units full distinct
   if(key.endsWith('.long')){assert(mix.duration>=15);assert(mix.events.some(e=>e.profile==='field'));}
  }
 });
-test('black presentation freezes physics/results and its own clock on pause, blur and portrait',()=>{
+test('black presentation freezes physics/results and its own clock on pause and explicit visibility hold',()=>{
  const s=failed(),before=structuredClone(s),p=createFailurePrelude(s);advance(p,2);assert(p.elapsed>1);assert.equal(p.opacity,1);const elapsed=p.elapsed;pauseFailurePrelude(p);advance(p,4);assert.equal(p.elapsed,elapsed);p.paused=false;advance(p,4,{visible:false});assert.equal(p.elapsed,elapsed);advance(p,1);assert(p.elapsed>elapsed);assert.deepEqual(s,before);
 });
 test('media clock keeps spoken cadence and caption alignment through a slow rendering frame',()=>{

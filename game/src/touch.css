@@ -1,0 +1,241 @@
+/* The safe content box is the coordinate system for the camera and its rails.
+   Container units track toolbar resizes without a JS resize/render cycle. */
+@media (pointer:coarse) {
+ body { min-width:0 }
+ .sim-shell {
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --safe-left:env(safe-area-inset-left,0px);
+  --safe-right:env(safe-area-inset-right,0px);
+  height:100dvh;min-height:0;
+  padding:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+ }
+ .sim-shell .cloud-menu {
+  inset:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  height:auto;
+ }
+ .sim-shell .stage { width:100%;height:100%;container-type:size;--tool-size:34px }
+ .stage:not(.result-active)>.language-switch {
+  position:absolute;top:3px;right:4px;min-width:0;padding:0;z-index:9;
+ }
+ .stage .toolbar {
+  inset:3px 44px auto 4px;display:flex;align-items:center;justify-content:space-between;gap:3px;
+ }
+ .stage .toolbar-actions { margin:0 }
+ .stage .level-toolbar { order:-1;padding:0;overflow:hidden }
+ .stage .current-level-title { padding-right:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis }
+ .stage .view-selector { flex:none;gap:0;padding:1px }
+ .stage .view-selector button { min-height:32px;padding:0 7px;font-size:12px }
+ .stage .view-selector kbd,.stage .toolbar .instruction { display:none }
+ .stage .flight-card.briefing-card {
+  top:46px;width:min(94%,620px);max-height:calc(100% - 52px);z-index:10;
+ }
+ .stage:has(.briefing-card) :is(.cockpit-footer,.view-selector,.current-level-title) { display:none }
+ .stage .briefing-card .level-brief-objectives { font-size:14px }
+ .stage .briefing-card .level-brief-objectives svg { width:15px;height:15px }
+ .stage .briefing-card .level-key-hint { display:none }
+ .stage:has(.briefing-card) .cockpit-rig {
+  top:auto;height:auto;aspect-ratio:1585/992;bottom:0
+ }
+ .stage:has(.briefing-card):not(.view-exterior) .scenery { inset:0 0 24cqw }
+ .stage:has(.briefing-card) .external-instruments,.stage:has(.briefing-card) .external-flight-data { display:none }
+ .stage .pause-menu { width:min(94%,330px);max-height:calc(100% - 90px);overflow:auto }
+ .stage .airport-intro button { font-size:13px;min-height:36px }
+ .stage .replay-utilities { top:5px;right:6px }
+ .stage.result-active .level-result {
+  top:82px;transform:translateX(-50%);max-height:calc(100% - 180px);width:min(94%,760px);
+ }
+ .stage.result-active:has(.level-result) :is(.radio-caption,.failure-caption:not(.taca-emergency)) {
+  max-height:68px;overflow:auto;pointer-events:auto
+ }
+}
+@container (max-width:560px) {
+ .stage.touch-flight .current-level-title { display:none }
+ .stage.touch-flight .view-selector button { padding-inline:4px;font-size:11px }
+}
+@container (max-width:360px) {
+ .stage.touch-flight .view-selector button { padding-inline:2px;font-size:10px }
+}
+@media (pointer:coarse) and (max-width:500px) {
+ .sim-shell .stage.result-active .replay-footer { grid-template-columns:1fr;gap:4px }
+ .stage.result-active .replay-actions { justify-content:space-between }
+ .stage.result-active .replay-actions button { min-width:44px;height:38px }
+ .stage.result-active .level-result { max-height:calc(100% - 199px) }
+}
+
+/* Maintain the photographic cockpit aspect, including its moving instruments.
+   Excess width on a short screen belongs equally to both side panels. */
+.touch-flight {
+ --bar:42px;
+ --deck:clamp(144px,49cqh,212px);
+ --frame-width:min(calc(100cqw - 292px),calc((100cqh - var(--bar) - 36px) * 1585 / 992));
+ --frame-height:calc(var(--frame-width) * 992 / 1585);
+ --rail:calc((100cqw - var(--frame-width)) / 2);
+ --frame-top:calc((100cqh + var(--bar) - 36px - var(--frame-height)) / 2);
+ --info-top:var(--bar);
+ --info-width:calc(var(--rail) - 8px);
+ --info-bottom:calc(var(--deck) + 8px);
+ --data-bottom:39px;
+ --data-height:min(46cqh,calc(var(--frame-height) - 84px));
+ --pad:min(112px,calc(var(--deck) - 48px));
+ --gap:5px;
+}
+.touch-flight :is(.scenery,.cockpit-rig,.external-camera-input,.sichuan-mask-task,.sichuan-vision) {
+ inset:var(--frame-top) auto auto var(--rail);
+ width:var(--frame-width);height:var(--frame-height);
+}
+.touch-flight .cockpit-rig { overflow:hidden }
+.touch-flight:not(.view-exterior) .scenery { height:calc(var(--frame-height) * .61) }
+.touch-flight .flight-task,.touch-flight .flight-comms {
+ position:absolute;z-index:5;top:var(--info-top);bottom:var(--info-bottom);width:var(--info-width);
+ display:flex;flex-direction:column;gap:4px;overflow:auto;overscroll-behavior:contain;
+ scrollbar-width:thin;overflow-wrap:anywhere;font-size:12px;
+}
+.touch-flight .flight-task { left:4px }
+.touch-flight .flight-comms { right:4px }
+.touch-flight .flight-comms:empty { display:none }
+
+/* The scroll limit belongs to the rail. Override the exterior panel's
+   percentage cap as well so its text cannot overflow into the next row. */
+.stage.touch-flight .flight-task>aside:is(.procedure-panel,.history-panel),
+.stage.touch-flight .flight-comms :is(.radio-caption,.atc-stack) {
+ position:static;flex:none;width:100%;max-width:100%;max-height:none;margin:0;
+ padding:7px;overflow:visible;pointer-events:auto;display:block;font-size:12px;line-height:1.35;
+}
+.touch-flight .instruction {
+ padding:7px;background:var(--flight-surface);border-radius:6px;line-height:1.45;color:#c1e4ff
+}
+.touch-flight .instruction.caution { color:#ffda94;background:#392819 }
+.touch-flight .instruction :is(svg,.status-dot) { width:8px;height:8px;margin-right:5px }
+.touch-flight .flight-task button,.touch-flight .task-details summary { min-height:32px;font-size:12px }
+.touch-flight .flight-task .ground-map { max-height:135px }
+.touch-flight .flight-task li svg { width:11px;height:11px }
+.stage.touch-flight .flight-comms .radio-caption { border-radius:6px }
+.stage.touch-flight .flight-comms .radio-caption p { margin:4px 0 0;font-size:13px;line-height:1.4 }
+.stage.touch-flight .flight-comms .radio-caption>span { font-size:11px;display:block }
+.touch-flight .radio-caption small { display:none }
+.touch-flight .flight-alerts {
+ position:absolute;z-index:22;left:var(--rail);top:var(--bar);width:var(--frame-width);
+ display:flex;flex-flow:row wrap;justify-content:center;gap:2px;pointer-events:none;
+}
+.stage.touch-flight .flight-alerts :is(.aural-ack,.callout-banner,.terrain-alert,.stall-alert) {
+ position:static;transform:none;width:auto;max-width:100%;padding:4px 7px;
+ font-size:12px;line-height:1.3;white-space:normal;border-radius:6px
+}
+.touch-flight .flight-alerts .aural-ack { pointer-events:auto;min-height:32px;order:1 }
+.touch-flight .flight-alerts :is(strong,span) { font-size:12px }
+.touch-flight .flight-alerts:has([role=alert]) .callout-banner { display:none }
+.stage.touch-flight .airport-attribution {
+ top:auto;bottom:var(--data-bottom);right:var(--rail);font-size:9px;
+ max-width:var(--frame-width);white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+.touch-flight .cockpit-footer {
+ inset:auto auto 2px 50%;transform:translateX(-50%);height:35px;gap:6px;z-index:7;
+}
+.touch-flight .cockpit-footer :is(.keyboard-legend,.flight-label) { display:none }
+.touch-flight .cockpit-footer button {
+ width:36px;height:34px;min-height:0;padding:0;justify-content:center;
+ color:#def;background:#102538eb;border:1px solid var(--flight-line);border-radius:7px;
+}
+.touch-flight .cockpit-footer button svg { width:16px;height:16px }
+.touch-flight :is(.external-flight-data,.external-instruments) {
+ left:var(--rail);bottom:var(--data-bottom);width:var(--frame-width);max-width:none;
+ padding:5px;max-height:var(--data-height);overflow:auto;overscroll-behavior:contain;pointer-events:auto
+}
+.touch-flight .external-instruments { display:flex;flex-direction:column;gap:6px }
+.touch-flight .external-instruments .fcu-panel { flex:none;justify-content:center;padding:0 }
+.touch-flight .external-instruments .fcu-step-buttons button { height:29px;min-width:34px;font-size:15px }
+.touch-flight .external-canvases { flex:none;margin:0 }
+.touch-flight .external-metrics { grid-template-columns:repeat(4,minmax(0,1fr));gap:4px }
+.touch-flight .external-metrics>div { display:flex;flex-direction:row;align-items:baseline;justify-content:center }
+.touch-flight .external-metrics output { font-size:13px }
+.touch-flight .external-metrics small { font-size:10px }
+.touch-flight .external-camera-hint { display:none }
+.touch-flight .external-metrics span { font-size:9px }
+.touch-flight .external-status { justify-content:center;gap:6px;font-size:10px;margin-top:4px }
+
+/* One independent pointer each for the stick and brake. The lever stays a
+   native range input in both views and uses the aircraft's own limits. */
+.touch-flight .touch-controls { display:contents;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none }
+.touch-controls :is(.stick-readout,.controls),.touch-controls>button {
+ position:absolute;inset:auto auto 4px 4px;z-index:6;width:var(--info-width);touch-action:none;
+}
+.touch-controls .stick-readout {
+ bottom:48px;height:calc(var(--deck) - 44px);display:flex;align-items:center;justify-content:center;
+ padding:0;background:none;border:0
+}
+.touch-controls :is(.stick-axis,.stick-title,.control-key,.lever-mark,kbd,.flap-buttons span) { display:none }
+.touch-controls .stick-pad {
+ flex:none;width:var(--pad);height:var(--pad);touch-action:none;border-radius:20%;
+ background:radial-gradient(circle,#244454 0 20%,#142733 21% 59%,#101e28 60%)
+}
+.touch-controls .stick-pad-position {
+ width:20px;height:20px;border:2px solid #daefff;background:#529abf;box-shadow:0 1px 4px #0009
+}
+.touch-controls>button {
+ height:40px;background:#22313f;border:1px solid #5c7185;border-radius:9px;font-size:14px;
+}
+.touch-controls>button[aria-pressed=true] { background:#90452f;border-color:#ffa883 }
+.touch-controls .controls {
+ left:auto;right:4px;height:var(--deck);padding:0;
+ grid-template-columns:42px minmax(0,1fr);gap:var(--gap);
+}
+.touch-controls .throttle-control { padding:0;gap:2px }
+.touch-controls .throttle-control label { font-size:10px }
+.touch-controls .throttle-control output { font-size:12px;line-height:16px }
+.touch-controls .throttle-track { padding:0;touch-action:none }
+.touch-controls .throttle-track input {
+ width:40px;touch-action:none;border:0;background:linear-gradient(90deg,transparent 42%,#5a7386 42% 58%,transparent 58%)
+}
+.touch-controls .throttle-track input::-webkit-slider-thumb { width:38px;height:19px;border-radius:5px }
+.touch-controls .throttle-track input::-moz-range-thumb { width:36px;height:18px;border-radius:5px }
+.touch-controls .detent-buttons { width:100%;gap:3px }
+.touch-controls .detent-buttons button { height:28px;font-size:12px;padding:0 }
+.touch-controls .switches {
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1fr 1.5fr 1fr;
+ gap:3px;padding:0
+}
+.touch-controls .systems-pair { display:contents }
+.touch-controls .cockpit-switch { min-width:0;gap:1px;padding:1px;line-height:1.1;border-radius:6px;border-bottom-width:2px }
+.touch-controls .cockpit-switch>span:first-child { font-size:11px;white-space:normal;overflow-wrap:anywhere }
+.touch-controls .cockpit-switch small { font-size:10px }
+.touch-controls .gear-lights { display:none }
+.touch-controls .systems-pair:last-child button { grid-area:1/2 }
+.touch-controls .flaps-switch { grid-column:span 2;display:grid;grid-template-columns:auto auto;justify-content:stretch;text-align:center }
+.touch-controls .flaps-switch .flap-status { font-size:12px }
+.touch-controls .flaps-switch .classic-flaps { font-size:9px }
+.touch-controls .flap-buttons { grid-column:1/-1;width:100%;gap:4px }
+.touch-controls .flap-buttons button { flex:1;height:32px;font-size:18px;border-radius:5px }
+
+@media (min-aspect-ratio:4/3) and (min-width:510px) {
+ .touch-flight .external-metrics span,.touch-flight .external-metrics>div:nth-child(n+5),.touch-flight .external-status { display:none }
+ .touch-flight .external-flight-data { padding:4px }
+ .touch-flight .external-instruments { max-height:min(41cqh,calc(100cqh - 140px)) }
+ .touch-flight .flight-task .instruction { font-size:11px }
+ .touch-flight .touch-controls .throttle-control label { display:none }
+ html[lang=en] .touch-controls .systems-pair .cockpit-switch>span:first-child { font-size:10px }
+ .touch-flight .flight-task:has(.task-panel) .instruction:not(.caution) { order:1 }
+}
+@media (aspect-ratio < 4/3), (max-width:509px) {
+ .touch-flight {
+  --deck:clamp(158px,25cqh,230px);
+  --frame-width:min(100cqw,max(120px,calc((100cqh - var(--deck) - 184px) * 1585 / 992)));
+  --frame-top:var(--bar);
+  --info-top:calc(var(--bar) + var(--frame-height) + 40px);
+  --info-width:calc(50cqw - 6px);
+  --data-bottom:calc(var(--deck) + 10px);
+  --data-height:clamp(58px,calc((100cqh - var(--info-top) - var(--deck)) * .47),230px);
+  --info-bottom:calc(var(--data-bottom) + var(--data-height) + 4px);
+  --pad:min(34cqw,calc(var(--deck) - 48px));
+ }
+ .touch-flight:not(.instruments-expanded) { --data-height:min(94px,calc((100cqh - var(--info-top) - var(--deck)) * .43)) }
+ .touch-flight .cockpit-footer { top:calc(var(--bar) + var(--frame-height) + 2px);bottom:auto }
+ .touch-flight :is(.external-instruments,.external-flight-data) { left:4px;width:calc(100% - 8px) }
+ .touch-flight .touch-controls .stick-readout,.touch-flight .touch-controls>button { width:38cqw }
+ .touch-controls .controls { width:calc(62cqw - 14px);grid-template-columns:52px minmax(0,1fr) }
+ .stage.touch-flight .airport-attribution { top:calc(var(--bar) + var(--frame-height) - 16px);bottom:auto }
+ .touch-flight .external-metrics>div { flex-wrap:wrap }
+ .touch-flight .apron-controls { top:auto;bottom:4px;right:4px;width:55%;max-height:var(--deck);overflow:auto }
+ .touch-flight .pushback-panel { left:4px;transform:none;width:40%;white-space:normal;flex-direction:column }
+ .touch-flight .pushback-panel span { min-width:0 }
+}

@@ -124,8 +124,8 @@ async function flight(){
  await checkEnglishUI(b,'help');
  await click('.close-help');
  await size(390,844);
- await wait('.orientation-guard');
- assert(await b.evaluate('document.querySelector(".stage").inert'));
+ await wait('.briefing-card .primary-button:enabled');
+ assert(!await b.evaluate('document.querySelector(".stage").inert'));
  await size(844,390);
  await click('.briefing-card .primary-button');
  await b.waitFor('window.__flightSim.snapshot().playing');

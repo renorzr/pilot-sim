@@ -161,7 +161,7 @@ failed through a go-around and return.
 
 ## Controls
 
-Play in landscape. Portrait orientation pauses flight and shows a rotation prompt; return to landscape, then resume.
+Play in portrait or landscape. Rotating releases held controls and preserves thrust, flight or replay progress, and pause state. Tap **Instruments** to expand or collapse the panel.
 
 | Input | Action |
 | --- | --- |
@@ -186,7 +186,7 @@ Play in landscape. Portrait orientation pauses flight and shows a rotation promp
 | K | Retry this phase. Use the restart button to restart the whole lesson. |
 | X | 2× simulation above 1000 ft, outside a go-around |
 
-On a phone in landscape, drag the bottom stick up to lower the nose, down to
+On a phone, drag the stick up to lower the nose, down to
 raise it, or sideways to roll. Drag farther for more input or diagonally to
 control both axes. A second finger can move the thrust lever or hold the brakes.
 Releasing the stick leaves the thrust lever in place.

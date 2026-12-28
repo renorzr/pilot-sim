@@ -123,7 +123,7 @@ export function AircraftControls({state:s,onAction,brakePointer}){
     <div className="switches">
       <button onClick={()=>onAction(toggleGear)} className={`cockpit-switch ${movingGear?'moving':''}`} disabled={!!s.result||gearLocked} aria-pressed={s.gear} aria-label="起落架 G"><span>起落架 <kbd>G</kbd></span><span className="gear-lights" aria-hidden="true">{Array.from({length:definition.gear.lights},(_,i)=>i).map(i=><i key={i} className={movingGear?'transit':s.gearPosition>.98?'on':''}/>)}</span><small>{movingGear?'移动中':s.gearPosition>.98?'已放下':'已收起'}</small></button>
       <ConfigurationControls state={s} onAction={onAction}/>
-      <div className="systems-pair"><button className={`cockpit-switch ${s.reverse?'engaged':''}`} onClick={()=>onAction(toggleReverse)} aria-pressed={s.reverse} aria-label="反推 V"><span>反推</span><small>{s.cx780?(s.engines.some(e=>e.reversePosition>.95)?'REV':s.reverse?'SEL':'V'):s.reverse?'REV':'V'}</small></button><button {...brakePointer} className={`cockpit-switch brake-switch ${s.brake?'engaged':''}`} aria-label="按住刹车" aria-pressed={s.brake}><span>刹车</span><small>空格</small></button></div>
+      <div className="systems-pair"><button className={`cockpit-switch ${s.reverse?'engaged':''}`} onClick={()=>onAction(toggleReverse)} aria-pressed={s.reverse} aria-label="反推 V"><span>反推</span><small>{s.cx780?(s.engines.some(e=>e.reversePosition>.95)?'REV':s.reverse?'SEL':'V'):s.reverse?'REV':'V'}</small></button>{brakePointer&&<button {...brakePointer} className={`cockpit-switch brake-switch ${s.brake?'engaged':''}`} aria-label="按住刹车" aria-pressed={s.brake}><span>刹车</span><small>空格</small></button>}</div>
     </div>
   </section>;
 }

@@ -923,11 +923,19 @@ roof/contact geometry in Pudong and two Hongqiao runway frames.
 
 ## Background audio and playback
 
-`App.jsx` keeps simulation and media/presentation clocks active when a landscape
-page becomes hidden. Visibility controls canvas rendering, rather than muting
-engine/radio sound or freezing only the subtitle timeline. Manual pause, mute,
-loading gates and the portrait interlock continue to govern playback. Blur still
-releases held controls and temporary acceleration.
+`App.jsx` keeps simulation and media clocks active in both orientations and
+when the page becomes hidden. Visibility controls canvas rendering. Manual
+pause, mute and loading gates still govern playback. Blur releases held
+controls and temporary acceleration. Rotation releases held inputs while
+preserving the camera, throttle, progress and pause state.
+
+Touch flight uses the safe viewport in `game/src/touch.css`. The cockpit keeps
+its authored aspect ratio. Both views share one set of touch controls and a
+folding instrument panel. With a local static build and a CDP browser, run
+`node ops/check-pitch.mjs <url> portrait phoneViews landscape english desktop`
+for the layout and control checks. Run `rails` separately for live captions
+and `replay` separately for the opening transmission, failure audio and replay
+transport.
 
 `ops/check-background-audio.mjs` starts Hongqiao arrival practice through real
 menus and input, disables the QA helper's focus emulation, and opens another

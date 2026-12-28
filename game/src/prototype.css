@@ -151,21 +151,6 @@ button svg { flex-shrink: 0; }
 .help-shortcuts { font-size: .73cqw; color: #8ea5b8; margin: 1cqw 0 0; }
 .help-shortcuts span { margin: 0 .6cqw; }
 .touch-controls { display: none; }
-@media (pointer: coarse) and (orientation: landscape) {
- .stage { width: min(100vw, calc((100dvh - 80px) * 1.59778)); }
- .touch-controls { display: flex; align-items: center; justify-content: space-between; width: min(82vw, 680px); height: 80px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
- .touch-controls .stick-readout { position: static; display: grid; grid-template-columns: 76px 104px; grid-template-rows: 1fr 1fr; gap: 0 16px; width: auto; height: 76px; padding: 0; border: 0; background: none; }
- .touch-controls .stick-title { display: none; }
- .touch-controls .stick-pad { grid-row: 1 / 3; width: 76px; height: 76px; touch-action: none; border-radius: 15px; background: radial-gradient(circle, #244454 0 20%, #142733 21% 59%, #101e28 60%); }
- .touch-controls .stick-pad-position { width: 20px; height: 20px; border: 2px solid #daefff; background: #529abf; box-shadow: 0 1px 4px #0009; }
- .touch-controls .stick-axis-label { font-size: 12px; justify-content: space-between; }
- .touch-controls .stick-axis-label small { display: none; }
- .touch-controls .stick-axis-label output { font-size: 14px; }
- .touch-controls button { min-width: 72px; height: 52px; background: #22313fa3; border: 1px solid #5c7185; border-radius: 10px; touch-action: none; font-size: 14px; }
- .touch-controls button[aria-pressed=true] { background: #90452f; border-color: #ffa883; }
- .touch-controls[inert] .stick-readout { opacity: .55; }
- .throttle-track, .brake-switch { touch-action: none; }
-}
 @media (max-width: 600px) and (orientation: portrait) {
  .flight-card { width: 64cqw; padding: 2.5cqw; top: 12%; }
  .flight-card h1 { font-size: 3.6cqw; }
@@ -399,7 +384,7 @@ html[lang=en] .help-panel{max-height:86%;overflow-y:auto}
 .external-control-deck .controls{height:144px}.external-control-deck .throttle-control{display:grid;grid-template-rows:12px 18px minmax(36px,1fr) 34px;gap:2px;justify-items:center}.external-control-deck .throttle-control label{white-space:nowrap;font-size:8px;line-height:12px}.external-control-deck .throttle-control output{line-height:18px}.external-control-deck .throttle-track{height:100%;min-height:36px;padding:3px 0}.external-control-deck .throttle-track input{height:100%;min-height:30px}.external-control-deck .detent-buttons{height:34px}.external-control-deck .detent-buttons button{height:16px;line-height:14px;padding:0}
 @media(max-width:850px){.external-control-deck .controls{height:124px}}
 
-.orientation-guard{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:24px;background:#080f16;color:#deebf2}.orientation-dialog{width:min(420px,100%);text-align:center;outline:none}.orientation-symbol{display:grid;place-items:center;width:88px;height:52px;margin:0 auto 28px;border:2px solid #87a7bb;border-radius:9px;color:#b6d4e5;transform:rotate(-8deg)}.orientation-dialog h1{font-size:24px;font-weight:500;margin:0 0 14px}.orientation-dialog p{font-size:15px;line-height:1.7;color:#a4bac9;margin:0}.orientation-dialog .orientation-paused{margin-top:12px;font-size:13px;color:#d3bd93}.orientation-language{margin-top:28px;padding:9px 16px;border:1px solid #516d80;border-radius:5px;background:#142533;color:#d4e5f0;font-size:13px}
+
 
 /* Expanded instruments and task cards occupy separate vertical regions. */
 .stage.view-exterior.instruments-expanded .procedure-panel{max-height:34%}
@@ -751,18 +736,4 @@ html[lang=en] .help-panel{max-height:86%;overflow-y:auto}
  }
  .ground-panel :is(.procedure-heading,.ground-permission,.ground-data,.ground-hint) { grid-column:1/-1 }
  .task-panel button,.task-details summary { min-height:25px }
-}
-
-/* Keep the centre of the exterior view clear between the two instrument panels. */
-@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
- .stage.view-exterior:has(.external-control-deck) {
-  width: min(100vw, calc((100dvh - 80px) * 2.6));
-  height: min(62.58vw, calc(100dvh - 80px));
- }
- .view-exterior .external-instruments, .view-exterior .external-flight-data { width: 31%; }
- .stage.view-exterior .procedure-panel.task-panel { width: 31%; }
- .stage.view-exterior:not(.result-active,.ground-cinematic) .radio-caption:not(.taca110) { right: 34%; width: 32%; bottom: 7%; }
-}
-@media (pointer: coarse) and (orientation: landscape) and (max-height: 360px) {
- .external-control-deck .stick-readout { display: none; }
 }

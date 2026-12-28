@@ -88,5 +88,5 @@
 
 .flight-controls { display: contents; }
 .flight-controls:disabled :is(button, input, select, .stick-pad),
-.touch-controls[inert] button { cursor: not-allowed; opacity: .55; }
+.touch-controls button:disabled { cursor: not-allowed; opacity: .55; }
 .radio-error{position:absolute;z-index:300;top:12%;left:50%;transform:translateX(-50%);padding:.55em 1em;border-radius:.45em;background:#161b22ed;color:#ffd382;font-size:clamp(12px,1.3vw,18px);pointer-events:none}

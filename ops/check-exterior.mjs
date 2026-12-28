@@ -206,7 +206,16 @@ async function checkResume(){
  assert(Math.abs(samples.actuators.slatAngle-actual.slatAngle*Math.PI/180)<.01);
  await clean();
  await b.screenshot(`${evidence}/exterior-configuration.png`);
- await b.send('Emulation.setDeviceMetricsOverride',{width:640,height:400,deviceScaleFactor:1,mobile:false});await clean();await b.screenshot(`${evidence}/exterior-compact.png`);const r=await b.evaluate('document.querySelector(".external-control-deck").getBoundingClientRect().toJSON()');assert(r.left>=0&&r.bottom<=400);assert(await b.evaluate('(()=>{const deck=document.querySelector(".external-control-deck").getBoundingClientRect();return [...document.querySelectorAll(".external-control-deck button")].every(el=>{const r=el.getBoundingClientRect();return r.left>=deck.left-1&&r.right<=deck.right+1})})()'));assert(await b.evaluate('document.querySelector("#throttle").getBoundingClientRect().height>30'));await tap('KeyP','p');await b.waitFor('window.__flightSim.snapshot().playing');await b.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});await b.waitFor('!!document.querySelector(".orientation-dialog")&&!window.__flightSim.snapshot().playing');const portrait=await snap();assert(await b.evaluate('document.querySelector(".stage").inert'));assert.equal(portrait.stickPitch,0);assert.equal(portrait.stickRoll,0);await sleep(400);await frozen(portrait,'portrait');for(const[code,key]of[['KeyP','p'],['KeyG','g'],['KeyT','t'],['ArrowDown','ArrowDown']])await tap(code,key);await frozen(portrait,'portrait');await clean();await b.screenshot(`${evidence}/exterior-portrait.png`);await b.click('.orientation-language');assert(await b.evaluate('document.querySelector("#orientation-title").textContent.includes("横屏")'));await b.click('.orientation-language');await clean();await b.send('Emulation.setDeviceMetricsOverride',{width:640,height:400,deviceScaleFactor:1,mobile:false});await b.waitFor('!document.querySelector(".orientation-dialog")');assert(!(await snap()).playing);await frozen(portrait,'landscape');await tap('KeyP','p');await b.waitFor('window.__flightSim.snapshot().time>'+JSON.stringify(portrait.time+.1));await tap('KeyP','p');samples.stats=await b.evaluate('window.__flightSim.stats()');assert(samples.stats.calls<130);await tap('Digit1','1');
+ await b.send('Emulation.setDeviceMetricsOverride',{width:640,height:400,deviceScaleFactor:1,mobile:false});await clean();await b.screenshot(`${evidence}/exterior-compact.png`);const r=await b.evaluate('document.querySelector(".external-control-deck").getBoundingClientRect().toJSON()');assert(r.left>=0&&r.bottom<=400);assert(await b.evaluate('(()=>{const deck=document.querySelector(".external-control-deck").getBoundingClientRect();return [...document.querySelectorAll(".external-control-deck button")].every(el=>{const r=el.getBoundingClientRect();return r.left>=deck.left-1&&r.right<=deck.right+1})})()'));assert(await b.evaluate('document.querySelector("#throttle").getBoundingClientRect().height>30'));await tap('KeyP','p');await b.waitFor('window.__flightSim.snapshot().playing');await b.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});
+ await b.waitFor('window.__flightSim.snapshot().playing&&!document.querySelector(".stage").inert');
+ const portrait=await snap();
+ assert.equal(portrait.stickPitch,0);assert.equal(portrait.stickRoll,0);
+ await b.waitFor('window.__flightSim.snapshot().time>'+(portrait.time+.1));
+ await clean();await b.screenshot(`${evidence}/exterior-portrait.png`);
+ const paused=await pauseFlight();
+ await b.send('Emulation.setDeviceMetricsOverride',{width:640,height:400,deviceScaleFactor:1,mobile:false});
+ await frozen(paused,'landscape');
+ samples.stats=await b.evaluate('window.__flightSim.stats()');assert(samples.stats.calls<130);await tap('Digit1','1');
 }
 
 const mouse=(type,point)=>b.send('Input.dispatchMouseEvent',{
@@ -284,15 +293,17 @@ async function checkControls(){
  for(let i=0;i<3;i++)await b.click(heading);
  await frozen(before,'mouse clicks');
  await b.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});
- // The touch control strip changes the stage bounds and moves the FCU.
- await b.waitFor('document.querySelector(".touch-controls").offsetHeight>0');
+ // Touch flight shares a folding FCU across both views.
+ await b.waitFor('!!document.querySelector(".touch-controls .stick-pad")');
+ await b.click('.external-instruments-toggle');
+ await b.waitFor('!!document.querySelector(".external-instruments")');
  const target=await point(heading);
  for(let i=0;i<3;i++){
   await touch('touchStart',target);
   await touch('touchEnd');
  }
- await touch('touchStart',await point(stick));
- await touch('touchMove',await point(stick,.85,.85));
+ await touch('touchStart',await point('.touch-controls .stick-pad'));
+ await touch('touchMove',await point('.touch-controls .stick-pad',.85,.85));
  await touch('touchCancel');
  await frozen(before,'touch taps and drag');
  await b.key('KeyW','w');
@@ -309,7 +320,7 @@ async function checkControls(){
  await touch('touchEnd');
  await b.waitFor(`window.__flightSim.snapshot().selectedHeading===${(before.selectedHeading+5)%360}`);
  await b.send('Emulation.setTouchEmulationEnabled',{enabled:false});
- await b.waitFor('document.querySelector(".touch-controls").offsetHeight===0');
+ await b.waitFor('!document.querySelector(".touch-controls")');
  console.log('Paused controls and touch passed');
 
  // A click is generated on release. Hold it through the same pause as the keys.

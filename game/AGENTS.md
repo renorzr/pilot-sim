@@ -49,14 +49,16 @@ All paths below are relative to this file.
 
 ## Lasting user preferences
 
-- Play is landscape-only. Keep the selected photographic cockpit, original
-  animated aircraft and established engine-sound character during unrelated work.
+- Keep touch flight and replay usable in both orientations. Rotation releases held
+  controls and preserves progress, camera, thrust and pause state. Keep the
+  selected photographic cockpit, original animated aircraft and established
+  engine-sound character during unrelated work.
 - Keep controls consistent across keyboard, pointer and touch. Spring-centred
   controls release input; they must not automatically level the physical aircraft.
 - Switching windows/tabs must not automatically pause flight or active audio.
   Release held controls and acceleration on focus loss; keep background physics,
-  recorded-media clocks and engine sound running. Explicit pause/mute and the
-  portrait interlock still apply; hidden canvases may skip rendering.
+  recorded-media clocks and engine sound running. Explicit pause/mute still apply.
+  Hidden canvases may skip rendering.
 - Maintain the established cockpit style: readable labels, translucent floating
   controls and functional instruments. Use shared layout geometry rather than
   independently adjusting artwork and live controls. Selected visual references
@@ -137,7 +139,7 @@ All paths below are relative to this file.
 - Flight browser checks must use real keyboard/pointer controls, not debug setters
   that manufacture aircraft poses or completed results. Keep deterministic unit
   fixtures separate from end-to-end flight evidence.
-- Check relevant languages and landscape sizes for UI work; audio changes also
+- Check relevant languages and both orientations for UI work. Audio changes also
   need actual playback checks, and scenery work needs contact/cache checks.
 - After publishing, verify the public HTML and referenced resources, not just a
   development URL. Record the checks actually run; do not pin test counts here.

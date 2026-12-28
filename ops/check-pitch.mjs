@@ -3,11 +3,13 @@ import {connect} from './cdp.mjs';
 import {evidenceDirectory,writeEvidence} from './qa/run.mjs';
 
 const url=process.argv[2]||'http://127.0.0.1:18083/';
-const checks={axes,brake,throttle,interruptions,exterior,ownership,device,background,english,desktop};
+const checks={portrait,phoneViews,landscape,rails,axes,brake,throttle,interruptions,exterior,ownership,device,background,english,desktop,replay};
 const selected=process.argv.slice(3);
+// The failure/replay scenario consumes the flight and needs its opening radio.
+if(selected.includes('replay'))assert.equal(selected.length,1,'Run replay separately');
 for(const name of selected)assert(Object.hasOwn(checks,name),name);
 const evidence=await evidenceDirectory('check-pitch','check-pitch');
-const start=Date.now(),b=await connect(url,844,390),samples={};
+const start=Date.now(),b=await connect(url,390,844),samples={};
 const pad='.touch-controls .stick-pad';
 const query=selector=>'document.querySelector('+JSON.stringify(selector)+')';
 const touch=(type,...touchPoints)=>b.send('Input.dispatchTouchEvent',{type:'touch'+type,touchPoints});
@@ -16,7 +18,7 @@ const point=(selector,x=.5,y=.5,id=1)=>b.evaluate(`(()=>{
  return {x:r.left+r.width*${x},y:r.top+r.height*${y},id:${id}};
 })()`);
 const key=async(code,value)=>{await b.key(code,value);await b.key(code,value,'keyUp');};
-const size=(width,height)=>b.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true,
+const size=(width,height)=>b.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:Number(process.env.PILOT_TOUCH_DPR||1),mobile:true,
  screenOrientation:width>height?{type:'landscapePrimary',angle:90}:{type:'portraitPrimary',angle:0}});
 const read=()=>b.evaluate(`(({time,stickPitch,stickRoll,pitchRate,rollRate,pitch,roll,throttle,brake,playing,result})=>
  ({time,stickPitch,stickRoll,pitchRate,rollRate,pitch,roll,throttle,brake,playing,result:result?.title,
@@ -33,17 +35,163 @@ const center=(name,extra='true')=>check(name,'s.stickPitch===0&&s.stickRoll===0&
 async function click(selector){
  await b.waitFor('!!'+query(selector),60000);
  await b.evaluate(query(selector)+'.scrollIntoView({block:"nearest",inline:"center",behavior:"instant"})');
- await b.click(selector);
+ console.log(Date.now()-start,selector);
+ if(await b.evaluate("matchMedia('(pointer: coarse)').matches")){
+  await touch('Start',await point(selector));
+  await touch('End');
+ }else await b.click(selector);
 }
 async function layout(selector){
- for(const target of [pad,'.touch-controls button',selector]){
-  assert(await b.evaluate(`(()=>{
-   const el=${query(target)},r=el.getBoundingClientRect();
-   return r.width>0&&r.height>0&&r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth
-    &&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
-  })()`),'Unreachable '+target);
+ const targets=[pad,'.touch-controls>button',selector,'.pause-button','.external-instruments-toggle',
+  '.flap-buttons button:last-child','.switches>button','.systems-pair button','.detent-buttons button',
+  '.view-selector button','.language-switch','.toolbar-actions button','.cockpit-footer button'];
+ const misses=await b.evaluate(`(()=>{
+  const stage=document.querySelector('.stage').getBoundingClientRect();
+  return ${JSON.stringify(targets)}.filter(selector=>{
+   const elements=[...document.querySelectorAll(selector)];
+   return !elements.length||elements.some(el=>{
+    const r=el.getBoundingClientRect();
+    return r.width<20||r.height<20||r.top<stage.top||r.bottom>stage.bottom+.5||r.left<stage.left||r.right>stage.right+.5
+     ||!el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+   });
+  });
+ })()`);
+ assert.deepEqual(misses,[],'Unreachable controls: '+misses);
+ const overlaps=await b.evaluate(`(()=>{
+  const rect=e=>e.getBoundingClientRect();
+  const controls=[...document.querySelectorAll('.touch-controls .stick-pad,.touch-controls>button,.touch-controls .controls')];
+  return [...document.querySelectorAll('.flight-task,.flight-comms,.external-instruments,.external-flight-data,.scenery')].filter(el=>{
+   const a=rect(el);
+   return controls.some(control=>{
+    const c=rect(control);
+    return Math.min(c.right,a.right)-Math.max(c.left,a.left)>1&&Math.min(c.bottom,a.bottom)-Math.max(c.top,a.top)>1;
+   });
+  }).map(el=>el.className);
+ })()`);
+ assert.deepEqual(overlaps,[]);
+}
+async function portrait(){
+ await layout('#throttle');
+ await b.screenshot(evidence+'/portrait.png');
+ assert(await b.evaluate('document.querySelector(".cockpit-rig .pfd").getBoundingClientRect().height>40'),'Missing cockpit instruments');
+ console.log(Date.now()-start,'portrait captured');
+ await throttle();
+ await key('KeyK','k');
+ const stick=await point(pad,.56,.5),brakes=await point('.touch-controls>button',.5,.5,2);
+ await touch('Start',stick);
+ await touch('Start',stick,brakes);
+ const before=await check('rotating','s.stickRoll>.1&&s.brake');
+ await size(844,390);
+ const after=await center('rotated','s.playing&&!s.brake&&s.time>'+before.time);
+ assert.equal(after.throttle,before.throttle);
+ assert.equal(after.view,before.view);
+ await touch('End');
+ await layout('#throttle');
+ await b.screenshot(evidence+'/rotated.png');
+ await size(390,844);
+ await center('returned','s.playing&&s.time>'+after.time);
+ await click('.pause-button');
+ const paused=await center('paused','!s.playing');
+ for(const [w,h] of [[844,390],[390,844]]){
+  await size(w,h);
+  await b.waitFor('!!document.querySelector(".pause-menu")');
+  const s=await read();
+  assert.equal(s.time,paused.time);
+  assert.equal(s.playing,false);
  }
- assert(await b.evaluate(`${query('.stage')}.getBoundingClientRect().bottom<=${query(pad)}.getBoundingClientRect().top`));
+ await click('.pause-menu .menu-primary');
+ await check('resumed','s.playing&&s.time>'+paused.time);
+}
+async function phoneViews(){
+ await size(390,844);
+ await click('[data-view-mode=exterior]');
+ await b.waitFor('!!document.querySelector(".external-camera-input")');
+ await touch('Start',await point(pad,.55,.46));
+ await check('exterior-stick','s.stickRoll>.08&&s.stickPitch<-.06');
+ await touch('End');
+ await center('exterior-return');
+ await click('.external-instruments-toggle');
+ await b.waitFor('!!document.querySelector(".external-instruments")');
+ await expandedLayout([[390,844],[390,660]]);
+ await click('.external-instruments-toggle');
+ await click('[data-view-mode=cockpit]');
+}
+async function expandedLayout(sizes){
+ for(const [w,h] of sizes){
+  if(w===932)await b.send('Emulation.setSafeAreaInsetsOverride',{insets:{left:44,right:34,bottom:20}});
+  if(w===568)await b.send('Emulation.setSafeAreaInsetsOverride',{insets:{}});
+  await size(w,h);
+  await layout('#throttle');
+  if(w===932)assert(await b.evaluate('document.querySelector(".stage").getBoundingClientRect().left===44'));
+  await hit('.external-instruments .fcu-step-buttons button');
+  console.log(Date.now()-start,'expanded',w,h);
+  if(w!==390||h===844)await b.screenshot(evidence+'/expanded-'+w+'-'+h+'.png');
+  await key('KeyK','k');
+ }
+}
+async function hit(selector){
+ const p=await point(selector);
+ assert(await b.evaluate(query(selector)+'.contains(document.elementFromPoint('+p.x+','+p.y+'))'),selector);
+}
+async function landscape(){
+ await click('[data-view-mode=exterior]');
+ await b.waitFor('!!document.querySelector(".external-camera-input")');
+ await click('.external-instruments-toggle');
+ await b.waitFor('!!document.querySelector(".external-instruments")');
+ await expandedLayout([[932,390],[568,320]]);
+ await click('.external-instruments-toggle');
+ await b.waitFor('!!document.querySelector(".external-flight-data")');
+ await layout('#throttle');
+ await hit('.external-camera-input');
+ await click('[data-view-mode=cockpit]');
+ await b.waitFor('!!document.querySelector(".cockpit-rig")');
+ await layout('#throttle');
+ await click('.external-instruments-toggle');
+ await b.waitFor('!!document.querySelector(".external-instruments")');
+ await layout('#throttle');
+ await hit('.external-instruments .fcu-step-buttons button');
+ await click('.external-instruments-toggle');
+}
+// An exterior percentage height on the inner panel used to let the
+// checklist paint through the next row, despite a correctly sized rail.
+async function rails(){
+ await click('[data-view-mode=exterior]');
+ await b.waitFor('!!document.querySelector(".external-camera-input")');
+ await click('.external-instruments-toggle');
+ await b.waitFor('!!document.querySelector(".external-instruments")');
+ for(const [w,h] of [[390,844],[932,390],[568,320]]){
+  await size(w,h);
+  if(w===568){
+   await click('.stage .language-switch');
+   await b.waitFor('document.documentElement.lang==="en"');
+  }
+  await key('KeyK','k');
+  const bounds=await b.evaluate(`new Promise(resolve=>{
+   const until=performance.now()+15000;
+   function measure(){
+    if(!document.querySelector('.flight-comms .radio-caption')){
+     if(performance.now()>until)return resolve(null);
+     requestAnimationFrame(measure);
+     return;
+    }
+    const rect=s=>document.querySelector(s)?.getBoundingClientRect();
+    const panel=rect('.task-panel'),line=rect('.instruction'),rail=rect('.flight-task');
+    const caption=rect('.radio-caption'),controls=rect('.touch-controls .controls');
+    resolve({height:panel.height,gap:Math.max(line.top-panel.bottom,panel.top-line.bottom),
+     width:rail.width,panelWidth:panel.width,captionBottom:caption.bottom,controlTop:controls.top});
+   }
+   measure();
+  })`);
+  assert(bounds,'No live caption');
+  console.log(Date.now()-start,w,bounds);
+  assert(bounds.height>35&&bounds.gap>=0&&bounds.panelWidth<=bounds.width+.5);
+  assert(bounds.captionBottom<=bounds.controlTop);
+  await layout('#throttle');
+  if(w===568)await b.screenshot(evidence+'/rails.png');
+ }
+ await click('.stage .language-switch');
+ await click('.external-instruments-toggle');
+ await click('[data-view-mode=cockpit]');
 }
 async function axes(){
  await layout('.throttle-track input');
@@ -110,10 +258,9 @@ async function interruptions(){
  await key('KeyP','p');
  await hold('rotate');
  await size(390,844);
- await center('portrait','!s.playing&&'+stable);
+ await center('portrait','s.playing&&'+stable);
  await touch('End');
  await size(844,390);
- await key('KeyP','p');
  await center('landscape','s.playing&&'+stable);
 }
 async function exterior(){
@@ -125,7 +272,7 @@ async function exterior(){
  await touch('End');
  await size(568,320);
  await b.waitFor('!!document.querySelector(".external-camera-input")');
- await layout('.external-control-deck .throttle-track input');
+ await layout('.throttle-track input');
  const camera=await point('.external-camera-input');
  assert(await b.evaluate(`document.elementFromPoint(${camera.x},${camera.y}).matches('.external-camera-input')`));
  await b.screenshot(evidence+'/exterior.png');
@@ -156,13 +303,7 @@ async function ownership(){
  await touch('Move',await point(pad,.2,.3));
  await center('lost-capture',stable);
  await touch('End');
- const panel='.cockpit-stick-panel .stick-pad';
- await touch('Start',await point(panel,.5,.2));
- await check('panel-touch-forward','s.stickPitch<-.3&&s.pitchRate<0');
- await touch('Move',await point(panel,.5,.8));
- await check('panel-touch-back','s.stickPitch>.3&&s.pitchRate>0');
- await touch('End');
- await center('panel-released',stable);
+ assert.equal(await b.evaluate('document.querySelectorAll(".stick-pad").length'),1);
 }
 async function device(){
  const stick=await point(pad,.55,.45);
@@ -209,10 +350,87 @@ async function english(){
  await size(844,390);
  await click('.stage .language-switch');
 }
+async function replay(){
+ const audio=()=>b.evaluate(`(({played,radioTime,radioDuration,radioPaused,radioClip,radioReadyState,contextState,soundscape})=>
+  ({played,radioTime,radioDuration,radioPaused,radioClip,radioReadyState,contextState,audible:soundscape?.audible}))(window.__flightSim.audioStats())`);
+ const first=await b.evaluate(`new Promise(resolve=>{
+  const until=performance.now()+20000;
+  function sample(){
+   const {radioTime,played,radioClip,radioPaused,soundscape}=window.__flightSim.audioStats();
+   if(radioTime>0&&!radioPaused&&played>0)return resolve({radioTime,played,radioClip,audible:soundscape.audible});
+   if(performance.now()>until)return resolve(null);
+   requestAnimationFrame(sample);
+  }
+  sample();
+ })`);
+ assert(first?.audible,'Opening transmission was not audible');
+ console.log('voice',first);
+ await size(844,390);
+ await size(390,844);
+ const second=await audio();
+ console.log('returned',second);
+ assert(second.audible);
+ if(second.radioClip===first.radioClip){
+  assert.equal(first.played,second.played);
+  assert(second.radioTime>=first.radioTime);
+ }else assert(!second.radioClip||second.played>first.played);
+ samples.voice={first,second};
+ await b.key('ArrowUp','ArrowUp');
+ try{
+  await b.waitFor('window.__flightSim.snapshot().stickPitch<-.1');
+  await b.waitFor('!!window.__flightSim.snapshot().result',90000);
+ }finally{await b.key('ArrowUp','ArrowUp','keyUp');}
+ console.log(Date.now()-start,'result');
+ await b.waitFor('window.__flightSim.audioStats().failure.playing',30000);
+ const voice=()=>b.evaluate(`(({elapsed,sourceChanges,playRequests,playing,failed})=>({elapsed,sourceChanges,playRequests,playing,failed}))(window.__flightSim.audioStats().failure)`);
+ const f=await voice();
+ await size(844,390);
+ await size(390,844);
+ const next=await voice();
+ console.log('failure',f,next);
+ samples.failureAudio={f,next};
+ assert(!next.failed&&next.elapsed>=f.elapsed);
+ assert.equal(f.sourceChanges,next.sourceChanges);
+ assert.equal(f.playRequests,next.playRequests);
+ await b.waitFor('!!document.querySelector(".replay-pause:enabled")&&!window.__flightSim.replay().loading',60000);
+ const cursor=()=>b.evaluate('window.__flightSim.replay()');
+ await b.waitFor('window.__flightSim.replay().elapsed>0');
+ await b.screenshot(evidence+'/report.png');
+ await click('.replay-panel-toggle');
+ await b.waitFor('!document.querySelector(".level-result")');
+ await b.screenshot(evidence+'/replay.png');
+ for(const paused of [false,true]){
+  if(paused)await click('.replay-pause');
+  await b.waitFor('window.__flightSim.replay().paused==='+paused);
+  let prior=await cursor();
+  for(const [w,h] of [[844,390],[390,844]]){
+   await size(w,h);
+   if(!paused)await b.waitFor('window.__flightSim.replay().elapsed>'+prior.elapsed+'||window.__flightSim.replay().cycles>'+prior.cycles);
+   const current=await cursor();
+   console.log(Date.now()-start,'replay',w,paused,prior.elapsed,current.elapsed,current.cycles);
+   samples['replay-'+w+'-'+paused]=current;
+   assert.equal(current.paused,paused);
+   assert.equal(current.duration,prior.duration);
+   if(paused)assert.equal(current.elapsed,prior.elapsed);
+   else assert(current.elapsed>=prior.elapsed||current.cycles>prior.cycles);
+   prior=current;
+  }
+ }
+ await click('.replay-panel-toggle');
+ await b.waitFor('!!document.querySelector(".level-result")');
+ await click('.replay-pause');
+ await b.waitFor('!window.__flightSim.replay().paused&&window.__flightSim.audioStats().soundscape.audible');
+}
 async function desktop(){
  await b.send('Emulation.setTouchEmulationEnabled',{enabled:false});
- await b.send('Emulation.setDeviceMetricsOverride',{width:1280,height:800,mobile:false,deviceScaleFactor:1});
- assert(await b.evaluate(query('.touch-controls')+'.offsetHeight===0'));
+ await b.send('Emulation.setDeviceMetricsOverride',{width:1280,height:800,mobile:false,deviceScaleFactor:Number(process.env.PILOT_TOUCH_DPR||1)});
+ await b.waitFor('!'+query('.touch-controls'));
+ assert(await b.evaluate(`(()=>{
+  const r=document.querySelector('.stage').getBoundingClientRect();
+  return Math.abs(r.width/r.height-1585/992)<.001&&r.height>799&&!!document.querySelector('.cockpit-rig .controls');
+ })()`));
+ await b.screenshot(evidence+'/desktop.png');
+ await key('KeyK','k');
  const panel='.cockpit-stick-panel .stick-pad';
  for(const [code,sign] of [['ArrowUp',-1],['ArrowDown',1]]){
   await b.key(code,code);
@@ -233,20 +451,25 @@ async function desktop(){
 }
 try{
  await b.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
- await size(844,390);
+ await size(390,844);
  await click('[data-stage-id=training]');
  await click('[data-level-id=handling]');
  await click('.practice');
  await click('.confirm-panel .menu-primary');
+ assert(await b.evaluate("matchMedia('(pointer: coarse)').matches"));
+ await b.waitFor('!!document.querySelector(".briefing-card .primary-button:enabled")',60000);
+ if(!selected.length||selected.includes('portrait'))await b.screenshot(evidence+'/briefing.png');
  await click('.briefing-card .primary-button:enabled');
  await check('ready','s.playing&&s.time>0');
- for(const name of selected.length?selected:Object.keys(checks)){
-  await key('KeyK','k');
+ if(!selected.includes('replay'))await key('Digit1','1');
+ for(const name of selected.length?selected:Object.keys(checks).filter(name=>!['replay','rails'].includes(name))){
+  if(name!=='portrait'&&name!=='replay'){await size(844,390);await key('KeyK','k');}
   await checks[name]();
  }
  const errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||(e.method==='Log.entryAdded'&&e.params.entry.level==='error'));
  assert.equal(errors.length,0,'Unexpected browser errors');
 }catch(error){
+ console.error(b.events.filter(e=>e.method==='Runtime.exceptionThrown'||e.params?.entry?.level==='error').slice(-3).map(e=>e.params.entry?.text||e.params.exceptionDetails?.text));
  console.error(await read(),await b.evaluate('[innerWidth,innerHeight,matchMedia("(pointer: coarse)").matches]'));
  await b.screenshot(evidence+'/failure.png');
  throw error;

@@ -184,8 +184,11 @@ Play in landscape. Portrait orientation pauses flight and shows a rotation promp
 | Hold Tab in the cockpit | Look outside without flight controls or instruments. Drag to orbit and release Tab to return. |
 | Drag empty scenery / wheel or pinch | Orbit camera / exterior camera distance |
 | P / H | Pause / help |
+| 7 7 0 0 | Export diagnostics within three seconds |
 | K | Retry this phase. Use the restart button to restart the whole lesson. |
 | X | 2× simulation above 1000 ft, outside a go-around |
+
+In a menu, during flight, while paused or during replay, press **7 7 0 0** within three seconds outside text fields. On touchscreens, choose **Export diagnostics** in Settings or Pause, or tap the download icon in the flight or replay toolbar. The browser saves up to 60 seconds of local samples and events as a ZIP containing `summary.json` and `timeline.json`, with compact JSON as a fallback. The file stays under 1 MiB. Nothing is uploaded and playback continues according to its current pause state.
 
 On a phone in landscape, drag the bottom stick up to lower the nose, down to
 raise it, or sideways to roll. Drag farther for more input or diagonally to

@@ -29,7 +29,7 @@ export function MenuHeader({onHome,onReturn,onSettings,languageSwitch,...sound})
 }
 
 // Keep the view selector and exterior camera live while flight controls are disabled.
-export function PauseMenu({onResume,onHelp,onMenu}){
+export function PauseMenu({onExport,onResume,onHelp,onMenu}){
  const title=useRef(null);
  useLayoutEffect(()=>{title.current.focus({preventScroll:true});},[]);
  return <section className="menu-dialog pause-menu" role="dialog" aria-labelledby="pause-title">
@@ -39,6 +39,7 @@ export function PauseMenu({onResume,onHelp,onMenu}){
    <MenuButton onClick={onHelp}><Info/>操作说明 <kbd>H</kbd></MenuButton>
    <MenuButton onClick={onMenu}><SquaresFour/>选择关卡</MenuButton>
   </div>
+  <MenuButton className="diagnostics-export" onClick={onExport}>导出诊断包</MenuButton>
  </section>;
 }
 
@@ -74,7 +75,7 @@ export function MenuDialog({name,title,onClose,children}){
  </dialog>;
 }
 
-export function Settings({onClose,onHelp,cloudLimit,changeClouds,cabinScale,changeCabin,...sound}){
+export function Settings({onExport,onClose,onHelp,cloudLimit,changeClouds,cabinScale,changeCabin,...sound}){
  return <MenuDialog name="settings" title="设置" onClose={onClose}>
   <div className="preference"><span>声音</span><SoundButton {...sound}/></div>
   <label className="preference">云层画质上限<MenuSelect value={cloudLimit} onChange={e=>changeClouds(e.target.value)}>
@@ -83,6 +84,7 @@ export function Settings({onClose,onHelp,cloudLimit,changeClouds,cabinScale,chan
   <label className="preference">驾驶舱颠簸<MenuSelect value={cabinScale} onChange={e=>changeCabin(Number(e.target.value))}>
    <option value="1">标准</option><option value="0.35">减弱</option><option value="0">关闭</option>
   </MenuSelect></label>
+  <MenuButton className="diagnostics-export" onClick={onExport}>导出诊断包</MenuButton>
   <MenuButton className="open-help" primary onClick={onHelp}>操作说明</MenuButton>
  </MenuDialog>;
 }

@@ -282,6 +282,7 @@ dialog.menu-dialog::backdrop{background:#17345442;backdrop-filter:blur(5px)}
 .preference{min-height:54px;font-weight:600}
 .preference .menu-select{width:45%}
 .preference .sound-button{background:#e4effe;color:var(--blue);width:45%}
+.settings-panel .diagnostics-export{width:100%;margin-top:8px}
 .open-help{width:100%;margin-top:16px}
 dialog.menu-dialog.help-panel{width:min(760px,93vw);max-height:91dvh}
 .menu-dialog .help-grid{gap:.5em 1em}

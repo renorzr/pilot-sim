@@ -1,3 +1,4 @@
+import {execFileSync} from 'node:child_process';
 import { defineConfig, loadEnv } from "vite";
 import {writeFileSync} from 'node:fs';
 import {relative,resolve} from 'node:path';
@@ -28,6 +29,11 @@ function recordDependencies(){
  };
 }
 
+function buildId(){
+ try{return execFileSync('git',['rev-parse','--short=12','HEAD'],{encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();}
+ catch{return 'build-'+Date.now();}
+}
+
 export default defineConfig(async ({command,mode})=>{
  const env=loadEnv(mode,new URL('.',import.meta.url).pathname,'VITE_');
  const staged=process.env.PILOT_PUBLIC_PREPARED==='1'&&env.VITE_ASSET_ORIGIN==='/_flight-assets';
@@ -39,6 +45,7 @@ export default defineConfig(async ({command,mode})=>{
  });
  return {
   publicDir,
+  define:{__YUNJI_BUILD__:JSON.stringify(buildId())},
   base:process.env.VITE_BASE_PATH||'/',
   build: {
     copyPublicDir:!split,

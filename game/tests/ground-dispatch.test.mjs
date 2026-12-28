@@ -516,13 +516,18 @@ test('departure keeps the old reservation until rejoin confirmation and protects
  assert.equal(playerRoutes(s)[0][0],d.taxiPoints[3]);
 });
 
-import {runwayPose,runwayWindow,hasRunwayWindow} from '../src/traffic/runway-movements.js';
+import {runwayPose,runwayWindow,hasRunwayWindow,runwayConflict,runwayView} from '../src/traffic/runway-movements.js';
 import {runwayStrips} from '../src/terrain/runway-surface.js';
 import {pavement as activePavement} from '../src/airports/pavement.js';
 import {taxiCutSeconds} from '../src/missions/ground.js';
 import {advanceAtRate} from '../src/sim/time-acceleration.js';
 import {groundPilot} from './ground-pilot.mjs';
 
+const primary=s=>s.traffic.runways?.find(m=>m.primary);
+function approachLead(s){
+ while(!primary(s)&&s.z>6400){s.z-=8;step(s);}
+ return primary(s);
+}
 function runwayFixture(airportId,arrival){
  const s={airportId,aircraft:{model:'a320'},time:1,operationsSeed:11,
   airline:{origin:airportId,destination:airportId,phase:arrival?'approach':'departure'},
@@ -535,22 +540,24 @@ test('runway slots: strict margin, direct shortcut, faster arrival and go-around
  assert(!hasRunwayWindow(32.99,27));
  assert(!hasRunwayWindow(33,27));
  assert(hasRunwayWindow(33.01,27));
- const s=runwayFixture('daxing',true),m=s.traffic.runway;
- assert(m&&m.start==null);
+ const s=runwayFixture('daxing',true);
+ assert(!s.traffic.runways.length);
  const initial=runwayWindow(s);
  s.velocity.z=-160;
  assert(runwayWindow(s)<initial);
- s.z=8500;
+ s.z=5000;
  step(s);
- assert(!s.traffic.runway);
+ assert(!s.traffic.runways.length);
  const missed=runwayFixture('daxing',true);
  missed.goAround=true;
  step(missed);
- assert(!missed.traffic.runway);
+ assert(!missed.traffic.runways.length);
+ missed.goAround=false;
+ assert.equal(approachLead(missed).kind,'arrival');
  const practice=start('daxing');
  step(practice);
- assert(!practice.traffic.runway);
- assert(!runwayFixture('changi',false).traffic.runway);
+ assert(!practice.traffic.runways);
+ assert(!runwayFixture('changi',false).traffic.runways.length);
 });
 
 test('runway slots: all runway frames, swept tyres, protected strips and every possible player exit',()=>{
@@ -559,7 +566,7 @@ test('runway slots: all runway frames, swept tyres, protected strips and every p
   const id=airportRunwayId(airport,option.id),a=airportOf(id);
   total++;
   if(departureOf(id)){
-   const s=runwayFixture(id,false),m=s.traffic.runway;
+   const s=runwayFixture(id,false),m=primary(s);
    if(m){
     departures++;
     assert(hasRunwayWindow(runwayWindow(s),m.clear),id);
@@ -571,8 +578,8 @@ test('runway slots: all runway frames, swept tyres, protected strips and every p
     assert(-rotate.z<a.runway.length&&climb.height>50&&climb.speed>rotate.speed,id);
    }
   }
-  const s=runwayFixture(id,true),m=s.traffic.runway;
-  if(!m)continue;
+  const s=runwayFixture(id,true),m=approachLead(s);
+  if(m?.kind!=='arrival')continue;
   arrivals++;
   assert(hasRunwayWindow(runwayWindow(s),m.clear),id);
   const surface=activePavement(a),paths=playerRoutes(s);
@@ -601,34 +608,38 @@ test('runway slots: all runway frames, swept tyres, protected strips and every p
 
 test('runway slots: real taxi, 8x, mid-roll cut, checkpoint, seeking and unchanged grants',()=>{
  const s=createFlight(null,{levelId:'pkx-pvg',randomEvents:false,operationsSeed:11});
- assert.equal(s.traffic.runway.kind,'departure');
+ assert.equal(primary(s).kind,'departure');
  while(s.ground.stage!=='taxi'&&s.time<160)advanceFlight(s,{},.02);
  assert.equal(s.ground.stage,'taxi');
  const baseline=structuredClone(s);
- delete baseline.traffic.runway;
+ baseline.traffic.runways=[];
+ baseline.traffic.nextEvaluation=Infinity;
  const recording=new FlightRecording();
- for(let i=0;i<600;i++){
+ let cutTested=false;
+ for(let i=0;i<1300;i++){
   for(const flight of [s,baseline])advanceAtRate(flight,groundPilot(flight),.01,8);
   recording.observe(s);
-  if(i===115){
+  if(!cutTested&&primary(s).start&&s.time-primary(s).start>4){
+   cutTested=true;
    const copy=structuredClone(s),before=copy.time,cut=taxiCutSeconds(copy);
-   assert(hasRunwayWindow(cut,copy.traffic.runway.clear));
+   assert(hasRunwayWindow(cut,primary(copy).clear));
    assert(skipTaxi(copy));
    while(copy.ground.stage==='skip')advanceFlight(copy,{},.02);
    assert(Math.abs(copy.time-before-cut)<.021);
    assert(copy.ground.heldShort&&!copy.ground.entryCleared);
-   assert(!copy.traffic.runway);
+   assert(!primary(copy)||primary(copy).cleared<copy.time-6);
    const retry=restoreCheckpoint(s);
    assert.equal(retry.ground.stage,'taxi');
-   assert.equal(retry.traffic.runway.start,null);
+   assert.equal(primary(retry).start,null);
   }
  }
- const m=s.traffic.runway;
+ assert(cutTested);
+ const m=primary(s);
  assert(m.cleared&&s.ground.stage==='taxi'&&!s.result);
  assert(m.cleared-m.start<=m.clear+.02);
  for(const t of [27,20,7,22]){
   const q=recording.sample(0,m.start+t);
-  assert.equal(runwayPose(q.recordedRunway,q.time).phase,runwayPose(m,m.start+t).phase);
+  assert.equal(runwayPose(q.recordedRunways.find(p=>p.id===m.id),q.time).phase,runwayPose(m,m.start+t).phase);
  }
  for(const key of ['ground','airline','atc','mission','radio','result','taxiAssessment','x','z','time'])
   assert(isDeepStrictEqual(s[key],baseline[key]),key);
@@ -636,23 +647,114 @@ test('runway slots: real taxi, 8x, mid-roll cut, checkpoint, seeking and unchang
 });
 
 test('runway slots: an accelerating direct approach consumes reserve without moving or dropping the lead',()=>{
- const s=runwayFixture('daxing',true),m=s.traffic.runway;
- // End the standby interval with just over the required margin.
- while(m.start==null&&s.z>9500){
-  s.z+=s.velocity.z*.1;
-  step(s);
- }
+ const s=runwayFixture('daxing',true),m=approachLead(s);
  assert(m.start>0);
  let previous=runwayPose(m,s.time);
  for(let i=0;i<540&&s.z>150;i++){
   s.velocity.z=Math.max(-250,s.velocity.z-.8);
   s.z+=s.velocity.z*.1;
   step(s);
-  assert.equal(s.traffic.runway,m);
+  assert.equal(primary(s),m);
   const next=runwayPose(m,s.time);
   assert(Math.hypot(next.x-previous.x,next.z-previous.z)<7);
   previous=next;
  }
  assert(s.z<=150&&s.time-m.cleared>6);
  assert.equal(previous.phase,'clear');
+});
+
+test('runway slots: reciprocal ownership, parallel overlap, timed crossing and persistent exit',()=>{
+ const [left,right]=runwayFixture('kansai',false).traffic.runways;
+ assert(left.primary&&!right.primary);
+ const a={...left,start:0},b={...right,start:0};
+ assert(!runwayConflict(a,b));
+ const opposite=primary(runwayFixture('kansai@24L',false));
+ assert.equal(a.strip,opposite.strip);
+ assert(runwayConflict(a,{...opposite,start:26}));
+ assert(!runwayConflict(a,{...opposite,start:34}));
+ // Both centres reach the crossing at the same roll time. Moving the
+ // crossing slot later allows overlapping rolls with clear intersections.
+ const cross={...b,station:a.station,frame:{x:-600,z:-600,yaw:Math.PI/2}};
+ assert(runwayConflict(a,cross));
+ assert(!runwayConflict(a,{...cross,start:16}));
+ const landing=approachLead(runwayFixture('lga',true));
+ assert.equal(landing.kind,'arrival');
+ assert(runwayConflict(landing,{...landing,strip:'other',start:landing.start+100}));
+});
+
+test('runway slots: repeated releases wait for an unseen origin, remain bounded and never reuse IDs',()=>{
+ const s=runwayFixture('kansai',false),d=departureOf(s);
+ Object.assign(s,d.handoff,{yaw:0});
+ Object.assign(s.ground,{stage:'taxi',routeIndex:1});
+ const first=primary(s);
+ first.start=s.time;
+ runwayView(s,()=>true);
+ step(s,350);
+ assert(first.cleared&&s.traffic.runways.filter(m=>m.primary).length===1);
+ runwayView(s,()=>false);
+ step(s,4);
+ const pair=s.traffic.runways.filter(m=>m.primary);
+ assert.equal(pair.length,2);
+ assert(pair[1].start>=first.cleared+6&&pair[1].id!==first.id);
+ const ids=new Set();
+ for(let i=0;i<400;i++){
+  step(s,10);
+  const list=s.traffic.runways;
+  assert(list.length<=12);
+  for(const m of list)ids.add(m.id);
+  assert.equal(new Set(list.map(m=>m.id)).size,list.length);
+ }
+ assert(ids.size>12);
+ assert(!s.traffic.runways.includes(first));
+});
+
+test('runway slots: actual crossing traffic clears LaGuardia and independent departures overlap at both parallel airports',()=>{
+ for(const id of ['lga','kansai','xiaoshan']){
+  const s=runwayFixture(id,true);
+  while(s.z>6200){s.z-=8;step(s);}
+  const list=s.traffic.runways;
+  const lead=primary(s),other=list.find(m=>!m.primary);
+  assert(lead&&other,id);
+  assert(!runwayConflict(lead,other),id);
+  if(id==='lga'){
+   assert.equal(other.strip,'13/31');
+   const before=runwayPose(other,other.start),after=runwayPose(other,other.start+21);
+   assert(before.x<0&&after.x>0);
+   assert(lead.start<other.start);
+  }else assert(Math.abs(lead.start-other.start)<lead.clear);
+ }
+});
+
+test('runway slots: JFK rotated approach, exit and following departure keep the crossing and parking stand clear',()=>{
+ const s=runwayFixture('jfk',true),seen=new Set();
+ const surface=activePavement(airportOf(s));
+ let previous=[];
+ while(s.z>150){
+  s.z-=8;
+  step(s);
+  const list=s.traffic.runways;
+  for(const m of list){
+   const p=runwayPose(m,s.time);
+   if(!seen.has(m.id)){
+    assert(Math.hypot(p.x-s.x,p.z-s.z)>m.horizon+90);
+    assert(hasRunwayWindow(runwayWindow(s),m.clear));
+    for(const other of previous)assert(!runwayConflict(m,other),m.id+' / '+other.id);
+    seen.add(m.id);
+   }
+   if(!p.height)for(const [x,z] of [[-3,2.3],[3,2.3],[0,-12.3]]){
+    const q=offset(p,x,z);
+    assert(surface(q.x,q.z),m.id+' gear at '+s.time);
+   }
+   for(const q of list){
+    if(q.id>=m.id)continue;
+    const other=runwayPose(q,s.time);
+    assert(Math.hypot(p.x-other.x,p.z-other.z,p.height-other.height)>52);
+   }
+  }
+  previous=list.slice();
+ }
+ const list=s.traffic.runways,arrival=list.find(m=>!m.primary&&m.kind==='arrival');
+ assert(arrival&&arrival.cleared);
+ assert(list.some(m=>m.strip===arrival.strip&&m.kind==='departure'&&m.start>=arrival.cleared+6));
+ assert(list.every(m=>s.time-m.cleared>6));
 });

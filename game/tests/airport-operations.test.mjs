@@ -319,11 +319,11 @@ test('airline lead uses its main gear pivot, a level ground shadow and the recor
  const airport=airportOf('daxing'),scene=new THREE.Scene(),ops=createAirportOperations(scene,airport);
  const camera=new THREE.PerspectiveCamera(55,1.6,.1,30000);
  const s=createFlight(null,{levelId:'pkx-pvg',operationsSeed:11});
- const m=s.traffic.runway;
+ const m=s.traffic.runways.find(m=>m.primary);
  m.start=0;
  const matrix=name=>{
   const mesh=scene.getObjectByName(name);
-  assert.equal(mesh.count,1,name);
+  assert.ok(mesh.count>=1,name);
   const transform=new THREE.Matrix4();
   mesh.getMatrixAt(0,transform);
   return transform;
@@ -333,7 +333,7 @@ test('airline lead uses its main gear pivot, a level ground shadow and the recor
   camera.lookAt(0,5,-820);
   camera.updateMatrixWorld();
   ops.update(state,camera,false);
-  return ops.stats().runway;
+  return ops.stats().runways.find(p=>p.id===m.id)??null;
  };
  s.time=20;
  const p=draw(s,-480,-1020);
@@ -353,5 +353,45 @@ test('airline lead uses its main gear pivot, a level ground shadow and the recor
  assert(!draw(s,0,19000).visible);
  assert(!scene.getObjectByName('runway-body-true').visible);
  assert.equal(draw({...s,traffic:undefined},-480,-1020),null);
+ ops.dispose();
+});
+
+test('parallel runway instances and recorded membership follow IDs across backward seeks and airport changes',()=>{
+ const s=createFlight(null,{levelId:'kix-hgh',randomEvents:false,operationsSeed:11});
+ const scene=new THREE.Scene(),ops=createAirportOperations(scene,airportOf(s));
+ const camera=new THREE.PerspectiveCamera(55,1.6,.1,30000);
+ camera.position.set(-1100,1700,3000);
+ camera.lookAt(-1100,0,-500);
+ camera.updateMatrixWorld();
+ const [lead,parallel]=s.traffic.runways;
+ assert(lead.primary&&!parallel.primary);
+ const r=new FlightRecording();
+ r.observe(s);
+ s.time=1;
+ lead.start=s.time;
+ r.observe(s);
+ s.time=2;
+ parallel.start=s.time;
+ r.observe(s);
+ for(s.time=3;s.time<=22;s.time++)r.observe(s);
+ const draw=time=>{
+  const frame=r.sample(0,time);
+  ops.update(frame,camera,false);
+  const poses=ops.stats().runways;
+  assert.equal(poses.filter(p=>p.visible).length,2);
+  assert.equal(scene.getObjectByName('runway-body-false').count,2);
+  assert.equal(scene.getObjectByName('runway-lamps').count,6);
+  assert.equal(poses[0].id,lead.id);
+  assert.equal(poses[1].id,parallel.id);
+  return poses.map(p=>p.phase).join('/');
+ };
+ assert.equal(draw(22),'rotate/rotate');
+ assert.equal(draw(0),'staged/staged');
+ assert.equal(draw(1),'roll/staged');
+ assert.equal(draw(22),'rotate/rotate');
+ const other=createFlight(null,{levelId:'hgh-kix',operationsSeed:11,randomEvents:false});
+ ops.update(other,camera,false);
+ assert.equal(ops.stats().runways.length,0);
+ assert.equal(scene.getObjectByName('runway-lamps').count,0);
  ops.dispose();
 });

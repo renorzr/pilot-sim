@@ -366,7 +366,11 @@ export function advanceTraffic(s,dt){
  if(!context){delete s.traffic;return;}
  let t=s.traffic;
  if(t?.identity!==context.identity||(!eventPlan&&Math.abs(s.time-t.last-dt)>.1)){
-  t=s.traffic={identity:context.identity,airport:s.airportId,last:s.time,elapsed:0,ticks:0,delays:{},blocks:{}};
+  // A taxi skip advances the same airport's simulation clock. Preserve
+  // committed runway flights across the cut while rebuilding apron jobs.
+  const carry=t?.identity===context.identity&&s.time>t.last&&s.ground?.skipped?
+   {runways:t.runways,runwaySerial:t.runwaySerial}:{};
+  t=s.traffic={...carry,identity:context.identity,airport:s.airportId,last:s.time,elapsed:0,ticks:0,delays:{},blocks:{}};
   for(const {stand,link} of context.blocks)t.blocks[stand.id]={
    owner:null,action:'parked',requests:[0,0],nextPlane:stand.phase%12,trip:0,distance:0,
    ...(link.through?{owner:'aircraft',action:'outbound',route:0}:{}),
@@ -375,7 +379,7 @@ export function advanceTraffic(s,dt){
  const active=!eventPlan&&guideOnDuty(s);
  if(!active){delete t.guide;delete t.withdrawn;delete t.guideWaiting;}
  if(t.parkedGuides)clearIneligibleGuides(s);
- stepRunway(s,context,playerRoutes,dt);
+ stepRunway(s,context,playerRoutes);
  t.last=s.time;
  t.elapsed+=dt;
  while(t.elapsed+1e-9>=tick){

@@ -26,39 +26,55 @@ The player always has priority. Permanent buffers protect the local blocks and r
 
 Run `NODE_ENV=test node --test --test-concurrency=1 game/tests/ground-dispatch.test.mjs game/tests/airport-operations.test.mjs` for projection, physical bounds, deterministic contention, checkpoint and drawing checks.
 
-### Same-runway traffic in airline operations
+### Runway traffic in airline operations
 
-The flight can carry one independent runway movement per airport visit.
-It uses the selected threshold frame and the simulation clock. The player
-keeps the same clearances, guide, reservations and scoring. Airport practice,
-training, historical flights and old recordings have no such movement.
+The dispatcher tracks up to twelve aircraft per airport visit, including
+departures climbing away and arrivals stopped outside the strip. Both ends
+of a strip use its surveyed ID. Different strips may operate simultaneously
+when their swept paths allow it. Half-second samples include the speed
+allowance for travel between samples. Intersecting paths require six seconds
+of separation, including exit turns and the final parking position.
 
-A departure is staged at lineup when the gate scene is created. The release
-uses the earlier of a direct accelerating taxi to the hold or threshold and
-the explicit cut to the hold. The cut includes the 0.9 s transition and
-charges the remaining taxi distance at 12 kt. An arrival uses the direct
-distance to the threshold, even when the current clearance has extra legs.
-The estimates allow 1.3 m/s² on taxi and 8 m/s² up to 250 m/s on approach,
-or a higher observed speed. These are conservative game planning estimates.
-Release requires more than six seconds in reserve after climb clearance
-or a complete stop beyond the exit. The dispatcher rechecks the window
-each physics step. A committed movement finishes through a missed approach.
+The first departures can be staged before the gate scene opens. The dispatcher
+checks the direct accelerating taxi to the hold or threshold and the explicit
+cut to the hold. The cut includes the 0.9 s transition and charges the
+remaining taxi distance at 12 kt. An approach uses direct distance to the
+threshold. The estimates allow 1.3 m/s² on taxi and 8 m/s² up to 250 m/s
+on approach, or a higher observed speed. Release requires more than six
+seconds in reserve after climb clearance or a full stop beyond the exit.
+The dispatcher checks this deadline on every physics step. It ranks taxi
+opportunities by projecting the cockpit direction at rotation along the
+remaining taxi bends. Additional departures near the player require an
+unseen origin behind the player. Approach traffic begins beyond its draw
+horizon. A missed approach leaves committed aircraft moving. The player
+keeps the same clearances, guide, reservations and scoring.
 
-The lead follows an analytic centreline, flare or rotation and climb, or
-brakes to a tangent turn onto a mapped taxiway. The turn and stopping
-position must keep all three gear tracks on pavement and clear of the
-other strips, buildings and ground traffic. The stopped aircraft stays
-outside every possible player exit route. Some runway directions lack a
-suitable spur or enough time and receive no movement. The replay records
-the movement parameters and simulation clock separately from stand jobs.
+Tyre tracks follow surveyed pavement on the tangent turn. The exit must
+avoid all possible player routes at the stopping point, other strips, stands,
+service jobs and buildings. When no suitable exit fits the window a departure
+may still fit. Replay stores the analytic parameters and clocks by activity
+ID and shares unchanged samples independently from apron jobs.
 
-For browser checks run `NODE_ENV=test node ops/check-runway-movements.mjs prepare`
-and `node ops/check-runway-movements.mjs bundle`. Serve the generated
-`qa/runway/` on loopback with the prepared `public/assets/` at `/assets/`.
-Run `node ops/check-runway-movements.mjs departure <url>/` and repeat with
-`arrival` using a CDP browser. These reviews start at integrated PKX taxi
-and HGH–PKX approach checkpoints. They drive the real flight controls,
-clock and airport renderer, saving frames without the application menus.
+For a rendered comparison prepare the local city packs, then run
+`NODE_ENV=test node ops/check-runway-movements.mjs prepare kix-out,kix-in after`
+and `node ops/check-runway-movements.mjs bundle _ after`. The other cases are
+`hgh-out`, `hgh-in` and `lga-in`. Repeat with `RUNWAY_GAME` pointing to the
+baseline game tree and the final argument `before`. Serve `qa/runway/` on
+loopback port 18084 with prepared `public/assets/` at `/assets/` and CDP on
+19333. For example run
+`RUNWAY_TIMES=89,90,91,92,93,94 node ops/check-runway-movements.mjs capture kix-out before`
+and repeat for `after`. Use a fresh output folder per capture. Times are
+simulation seconds from the integrated checkpoint. The driver uses pointer
+steering and thrust on taxi, and keyboard controls with 2× time on approach.
+Frames include the default camera, cockpit trim and instruments. The log
+distinguishes scheduled activities, frustum candidates and pixel differences.
+With `RUNWAY_PAIRED=1` the second capture compares matching baseline frames
+and uses a separate masked pass when both versions show the same activity.
+Use `node ops/check-runway-movements.mjs compare kix-out,kix-in` to verify
+matching trajectories and list the candidate patches by ID. A live target
+can resume with `RUNWAY_TARGET` and the remaining frame times.
+Check the aircraft patches visually too, since async terrain updates can
+contribute residual pixels. Count each visible activity ID once per clip.
 
 ### Service routes and response vehicles
 

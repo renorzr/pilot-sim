@@ -1,4 +1,4 @@
-import {runwayPose} from '../traffic/runway-movements.js';
+import {runwayPose,runwayView} from '../traffic/runway-movements.js';
 import {tractors,TMX,apronGear} from '../traffic/tractors.js';
 import * as THREE from 'three';
 import {terrainHeight} from '../terrain/heightfield.js';
@@ -47,7 +47,7 @@ export function createAirportOperations(root,airport){
   if(!batches.has(name)){
    // Five berths plus a crossing, two response units and a player crew.
    const fleet=plan.eligible*6+6;
-   const capacity=name==='lights'?fleet*6:name.startsWith('tug-wheel')?fleet*4:name.startsWith('tow-')?fleet*3:name==='equipment'?fleet:plan.eligible*2+5;
+   const capacity=name.startsWith('runway-')?36:name==='lights'?fleet*6:name.startsWith('tug-wheel')?fleet*4:name.startsWith('tow-')?fleet*3:name==='equipment'?fleet:plan.eligible*2+5;
    const mesh=new THREE.InstancedMesh(geometry(),material,capacity);
    if(material===lamp||material===fleetMaterial){
     const attr=new THREE.InstancedBufferAttribute(new Float32Array(capacity),1);
@@ -179,7 +179,12 @@ export function createAirportOperations(root,airport){
   }
   if(v.work&&night&&far<1)light(-.08,1.34,0,0xffcf68,1,1-far);
  }
- let runway=null;
+ let runways=[];
+ const inView=p=>{
+  sphere.center.set(p.x,terrainHeight(p.x,p.z,airport.id)+5,p.z);
+  sphere.radius=45;
+  return frustum.intersectsSphere(sphere);
+ };
  function drawRunway(state,camera,m){
   if(!m||m.kind==='arrival'&&m.start==null)return;
   const p=runwayPose(m,state.time);
@@ -189,10 +194,10 @@ export function createAirportOperations(root,airport){
   const d=camera.position.distanceTo(sphere.center);
   // Approach starts outside the camera range. Ramp from the horizon as
   // separation closes. A departing aircraft keeps climbing out of view.
-  const range=m.horizon?m.horizon+Math.min(700,(state.time-m.start)*120):16000;
-  const mask=Math.min(1,(range-d)/(m.horizon?180:1800),
-   m.horizon?(state.time-m.start)/2:1);
-  runway={...p,d,visible:false};
+  const range=m.horizon?Math.min(16000,m.horizon+(state.time-m.start)*110):16000;
+  const mask=Math.min(1,(range-d)/(m.horizon?450:1800));
+  const runway={...p,id:m.id,strip:m.strip,kind:m.kind,primary:m.primary,d,visible:false};
+  runways.push(runway);
   if(mask<=0||!frustum.intersectsSphere(sphere))return;
   runway.visible=true;
   // Rotate about the main tyres, including the nose gear and paint.
@@ -234,8 +239,12 @@ export function createAirportOperations(root,airport){
   playerCrew=playerService(state,night);
   for(const job of playerCrew)drawVehicle(camera,job,night,true);
   const traffic=state.traffic;
-  runway=null;
-  if(state.airportId===airport.id)drawRunway(state,camera,state.recordedRunway??traffic?.runway);
+  runways=[];
+  if(state.airportId===airport.id){
+   runwayView(state,inView);
+   const movements=state.recordedRunways??traffic?.runways??[];
+   for(const m of movements)drawRunway(state,camera,m);
+  }
   if(traffic?.guide&&traffic.airport===state.airportId&&guideOnDuty(state))
    drawVehicle(camera,traffic.guide,night,true);
   if(traffic?.parkedGuides&&traffic.airport===state.airportId&&guideEligible(state))
@@ -290,7 +299,7 @@ export function createAirportOperations(root,airport){
  return {update,stats(){
   if(!plan)return null;
   const {stands,response,...counts}=plan;
-  return {...counts,runway,roads:roads?.stats(),vehicles,playerVehicles,playerTow,playerCrew,calls:group.children.filter(m=>m.visible).length};
+  return {...counts,runways,roads:roads?.stats(),vehicles,playerVehicles,playerTow,playerCrew,calls:group.children.filter(m=>m.visible).length};
  },dispose(){
   roads?.dispose();
   group.removeFromParent();

@@ -199,16 +199,17 @@ test('airline runway traffic clears before final, survives a missed approach and
   if(q.airline.phase==='approach'&&!q.landed&&!q.flaps&&q.z<19500&&q.speed*KT<228)stepFlaps(q);
   return pilotInput(q);
  };
- until(s,q=>q.traffic?.runway?.kind==='arrival'&&q.traffic.runway.start!=null,pilot);
- const m=s.traffic.runway;
+ until(s,q=>q.traffic?.runways?.some(m=>m.kind==='arrival'),pilot);
+ const m=s.traffic.runways.find(m=>m.kind==='arrival');
  assert(hasRunwayWindow(runwayWindow(s),m.clear));
  const baseline=structuredClone(s);
- delete baseline.traffic.runway;
+ baseline.traffic.runways=[];
+ baseline.traffic.nextEvaluation=Infinity;
  const missed=structuredClone(s);
  assert(beginGoAround(missed));
  const retry=restoreCheckpoint(missed);
- assert(retry.goAround&&retry.traffic.runway.start===m.start);
- until(retry,q=>q.traffic.runway.cleared,pilot,100);
+ assert(retry.goAround&&retry.traffic.runways.find(q=>q.id===m.id).start===m.start);
+ until(retry,q=>q.traffic.runways.find(p=>p.id===m.id).cleared,pilot,100);
  assert(!retry.result&&retry.z>150);
  const r=new FlightRecording(),phases=new Set();
  let threshold;
@@ -230,7 +231,7 @@ test('airline runway traffic clears before final, survives a missed approach and
  assert.equal([...phases].join(','),'final,rollout,exit');
  for(const t of [m.clear-2,3,10]){
   const sample=r.sample(0,m.start+t);
-  assert.equal(runwayPose(sample.recordedRunway,sample.time).phase,runwayPose(m,m.start+t).phase);
+  assert.equal(runwayPose(sample.recordedRunways.find(p=>p.id===m.id),sample.time).phase,runwayPose(m,m.start+t).phase);
  }
  for(const key of ['atc','mission','ground','airline','radio','gates','result','impact','taxiAssessment','time','touchdown'])
   assert(isDeepStrictEqual(s[key],baseline[key]),key);

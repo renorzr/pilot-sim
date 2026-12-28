@@ -6,6 +6,7 @@ import {AIRPORTS,runwayOptions} from '../src/airports/registry.js';
 import {AIRLINE_ROUTES} from '../src/missions/catalog.js';
 import {boardingSource,playBoarding} from '../src/audio/boarding-announcement.js';
 import clips from '../src/audio/boarding-clips.json' with {type:'json'};
+import sounds from '../src/audio/boarding-sounds.json' with {type:'json'};
 import {boardingPlan,languages,passengerNumber} from '../../ops/boarding-script.mjs';
 
 const sha=data=>createHash('sha256').update(data).digest('hex');
@@ -26,16 +27,16 @@ test('every route has one complete, content-addressed PA in departure language o
   const {origin,destination,flight}=route,key=[origin,destination,flight.number].join('/');
   const {lines}=plan.find(item=>item.key===key);
   const clip=clips[key],name=clip.sha256.slice(0,20)+'.mp3';
-  assert.equal(clip.script,sha(JSON.stringify(['terminal-v1',lines])),key);
+  assert.equal(clip.script,sha(JSON.stringify(['terminal-v2',lines])),key);
   assert.deepEqual(clip.parts.map(([lang])=>lang),languages[origin],key);
   let end=0;
   for(const [index,[lang,start,duration]] of clip.parts.entries()){
    assert.equal(lines[index].lang,lang);
    assert.ok(lines[index].text.includes(passengerNumber(flight.number,lang)),key);
-   assert.ok(Math.abs(start-end-(index ? .25 : 0))<.001&&duration>9&&duration<21,key);
+   assert.ok(Math.abs(start-end-(index ? .25/.81 : 0))<.002&&duration>14&&duration<21,key);
    end=start+duration;
   }
-  assert.ok(clip.seconds>=end&&clip.seconds-end<.2,key);
+  assert.ok(Math.abs(clip.seconds-end-1)<.026,key);
   const src=boardingSource(route);
   assert.equal(src,'/assets/boarding-announcements/'+name);
   assert.equal(boardingSource({...route,flight:{number:flight.planId}}),null);
@@ -52,73 +53,147 @@ test('every route has one complete, content-addressed PA in departure language o
   files.add(name);
  }
  assert.equal(files.size,AIRLINE_ROUTES.length);
+ for(const [kind,seconds] of [['terminal',16.7],['chime',2.75]]){
+  const clip=sounds[kind],name=clip.sha256.slice(0,20)+'.flac',file=new URL(name,folder);
+  assert.equal((await stat(file)).size,clip.bytes);
+  const data=await readFile(file);
+  assert.equal(sha(data),clip.sha256);
+  assert.equal(data.toString('ascii',0,4),'fLaC');
+  // STREAMINFO: 20-bit rate, 3-bit channel count minus one, 36-bit sample count.
+  const info=data.readBigUInt64BE(18);
+  assert.equal(info>>44n,24000n);
+  assert.equal((info>>41n)&7n,1n);
+  assert.equal(Number(info&0xfffffffffn)/24000,seconds);
+  assert.equal(clip.seconds,seconds);
+  files.add(name);
+ }
  assert.equal((await readdir(folder)).length,files.size);
  assert.equal(boardingSource(null),null);
 });
 
-function fixture(play=()=>Promise.resolve()){
- const inputs=new Map(),timers=new Map(),starts=[];
- let now=0;
+const settle=()=>new Promise(resolve=>setImmediate(resolve));
+function fixture({delay,fail,blocked=false,src='current.mp3'}={}){
+ const inputs=new Map(),nodes=[],requests=[],gate=Promise.withResolvers();
+ const output={gain:{value:1},connect(){},disconnect(){this.disconnected=true;}};
+ const clock=Object.assign(new EventTarget(),{
+  currentTime:0,state:blocked?'suspended':'running',attempts:0,
+  async resume(){
+   if(++this.attempts===1)throw new DOMException('denied','NotAllowedError');
+   this.state='running';
+   this.dispatchEvent(new Event('statechange'));
+  },
+  async close(){this.state='closed';},
+  createGain:()=>output,
+  createBufferSource(){
+   return {
+    connect(target){assert.equal(target,output);},
+    disconnect(){this.disconnected=true;},
+    start(when,offset){Object.assign(this,{when,offset});nodes.push(this);},
+    stop(){this.stopped=true;}
+   };
+  },
+  async decodeAudioData(kind){
+   if(delay===kind)await gate.promise;
+   if(fail===kind)throw Error('decode');
+   return {kind,duration:sounds[kind]?.seconds??36.623};
+  }
+ });
  const host={
+  AudioContext:class{constructor(){return clock;}},
   addEventListener:(name,fn)=>inputs.set(name,fn),
   removeEventListener:name=>inputs.delete(name),
-  setTimeout(fn,ms){timers.set(fn,now+ms);return fn;},
-  clearTimeout:fn=>timers.delete(fn)
+  async fetch(url,{signal}){
+   const kind=Object.keys(sounds).find(k=>url.endsWith(sounds[k].sha256.slice(0,20)+'.flac'))??'voice';
+   requests.push({url,signal});
+   return {ok:fail!=='http-'+kind,arrayBuffer:async()=>kind};
+  }
  };
- const audio=Object.assign(new EventTarget(),{
-  play(){starts.push(now);return play();},
-  pause(){this.paused=true;},
-  removeAttribute(name){delete this[name];},
-  load(){this.aborted=true;}
- });
- const stop=playBoarding(audio,'current.mp3',host);
- function advance(ms){
-  now+=ms;
-  for(const [fn,due] of timers)if(now>=due){timers.delete(fn);fn();}
- }
- return {audio,starts,inputs,timers,advance,stop,emit:type=>audio.dispatchEvent(new Event(type))};
+ const session=playBoarding(src,host);
+ return {clock,inputs,nodes,output,requests,release:gate.resolve,...session};
 }
 
-test('no duration guess, only one timer per ended event, including slow or stalled playback',()=>{
- const f=fixture();
- f.advance(90000);
- assert.deepEqual(f.starts,[0]);
- for(let round=1;round<=2;round++){
-  f.emit('ended');f.emit('ended');
-  f.advance(29999);assert.equal(f.starts.length,round);
-  f.advance(1);assert.equal(f.starts.length,round+1);
-  f.advance(15000);
- }
- f.emit('ended');
- const [queued]=f.timers.keys();
- f.stop();queued();f.emit('ended');
- assert.equal(f.timers.size,0);
- assert.deepEqual(f.starts,[0,120000,165000]);
- assert.ok(f.audio.paused&&f.audio.aborted&&!f.audio.src);
+test('timing uses decoded loop start and actual PA end on the audio clock',async t=>{
+ const random=t.mock.method(Math,'random',()=>.75);
+ const f=fixture({delay:'terminal'});
+ await settle();
+ assert.equal(f.nodes.length,0);
+ f.clock.currentTime=12;
+ f.release();await settle();
+ const [bed,tone,pa]=f.nodes;
+ assert.deepEqual(f.nodes.map(n=>n.buffer.kind),['terminal','chime','voice']);
+ assert.ok(bed.when>=12&&bed.loop);
+ assert.equal(bed.offset,.75*sounds.terminal.seconds);
+ assert.equal(tone.when,bed.when+5);
+ assert.equal(pa.when,tone.when+tone.buffer.duration);
+ assert.equal(random.mock.callCount(),1);
+ f.setMuted(true);assert.equal(f.output.gain.value,0);
+ f.setMuted(false);assert.equal(f.output.gain.value,1);
+ assert.equal(f.nodes.length,3);
+ const end=pa.when+pa.buffer.duration;
+ f.clock.currentTime=end+.4; // Delayed event delivery on a busy UI thread.
+ tone.onended();pa.onended();await settle();
+ assert.equal(f.nodes[3].when,end+30);
+ assert.equal(f.nodes[4].when,end+30+tone.buffer.duration);
+ assert.equal(random.mock.callCount(),1);
+ assert.equal(f.requests.length,3);
+ assert.equal(f.output.gain.value,1);
+ const late=f.nodes[4].onended;
+ f.stop();f.stop();late();await settle();
+ assert.equal(f.nodes.length,5);
+ assert.ok(f.nodes.every(n=>n.disconnected)&&bed.stopped&&f.nodes[3].stopped&&f.nodes[4].stopped);
+ assert.equal(f.clock.state,'closed');
 });
 
-test('autoplay rejection waits for a trusted gesture and never follows a departed flight',async()=>{
- const denied={name:'NotAllowedError'};
- const f=fixture(()=>Promise.reject(denied));
- await Promise.resolve();
+test('autoplay retry resumes the same suspended clock only on a trusted gesture',async()=>{
+ const f=fixture({blocked:true});await settle();
  const click=f.inputs.get('click');
- click({isTrusted:false});assert.equal(f.starts.length,1);
- click({isTrusted:true});assert.equal(f.starts.length,2);
- assert.equal(f.inputs.size,0);
- f.stop();await Promise.resolve();
- assert.equal(f.inputs.size,0);
- click({isTrusted:true});assert.equal(f.starts.length,2);
- const waiting=fixture(()=>Promise.reject(denied));
- await Promise.resolve();waiting.stop();assert.equal(waiting.inputs.size,0);
+ click({isTrusted:false});click({isTrusted:true,key:'Escape'});click({isTrusted:true,repeat:true});
+ assert.equal(f.clock.attempts,1);
+ click({isTrusted:true});await settle();
+ assert.equal(f.clock.state,'running');
+ assert.equal(f.inputs.has('click'),false);
+ assert.equal(f.nodes.length,3);
+ f.stop();click({isTrusted:true});
+ assert.equal(f.clock.attempts,2);
+ const waiting=fixture({blocked:true});
+ waiting.inputs.get('pagehide')();await settle();
+ assert.equal(waiting.inputs.size,0);
+ assert.equal(waiting.nodes.length,0);
 });
 
-test('media failure and playback rejection stop only the PA, including pending play',async()=>{
- for(const f of [fixture(()=>Promise.reject(new Error('decode'))),fixture(()=>new Promise(()=>{}))]){
-  await Promise.resolve();f.emit('error');f.emit('ended');f.advance(31000);
-  assert.ok(f.audio.paused&&f.audio.aborted&&!f.audio.src);
-  assert.equal(f.inputs.size,0);
-  assert.equal(f.starts.length,1);
+test('route changes and reopen discard late loads and draw fresh loop positions',async t=>{
+ let position=.1;
+ t.mock.method(Math,'random',()=>position);
+ for(const delay of ['terminal','chime','voice']){
+  const f=fixture({delay});await settle();
+  const count=f.nodes.length;
+  f.stop();f.release();await settle();
+  assert.equal(f.nodes.length,count);
+  assert.ok(f.requests.every(r=>r.signal.aborted)&&f.nodes.every(n=>n.stopped));
  }
+ for(const src of ['current.mp3','current.mp3','next.mp3']){
+  position+=.2;
+  const f=fixture({src});await settle();
+  assert.equal(f.nodes[0].offset,position*sounds.terminal.seconds);
+  assert.equal(f.requests[2].url,src);
+  f.stop();
+  assert.ok(f.output.disconnected&&f.nodes.every(n=>n.stopped));
+ }
+});
+
+test('missing tracks degrade independently and delayed voice cannot overlap the tone',async()=>{
+ assert.equal(playBoarding('x',{}),null);
+ for(const [fail,expected] of [['http-terminal',['chime','voice']],['chime',['terminal','voice']],['voice',['terminal','chime']]]){
+  const f=fixture({fail});await settle();
+  assert.deepEqual(f.nodes.map(n=>n.buffer.kind),expected);
+  f.stop();
+ }
+ const f=fixture({delay:'voice'});await settle();
+ const tone=f.nodes[1];
+ f.clock.currentTime=tone.when+tone.buffer.duration+10;
+ f.release();await settle();
+ assert.equal(f.nodes[2].when,f.clock.currentTime);
+ f.stop();
 });
 
 test('training, airport practice and historical briefings have no boarding source',async()=>{

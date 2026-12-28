@@ -1,6 +1,7 @@
 import {airportBaseId} from '../airports/registry.js';
 import {siteUrl} from '../urls.js';
 import clips from './boarding-clips.json' with {type:'json'};
+import sounds from './boarding-sounds.json' with {type:'json'};
 
 export function boardingSource(airline){
  if(!airline)return null;
@@ -9,48 +10,96 @@ export function boardingSource(airline){
  return clip?siteUrl('assets/boarding-announcements/'+clip.sha256.slice(0,20)+'.mp3'):null;
 }
 
-// One element per briefing. The file contains the entire language sequence,
-// so even a stalled download cannot start the inter-announcement clock early.
-export function playBoarding(audio,src,host=window){
- let closed=false,timer=null;
+const shared=name=>siteUrl('assets/boarding-announcements/'+sounds[name].sha256.slice(0,20)+'.flac');
+
+// Each briefing owns its audio clock. Scheduled sources stay in sync through
+// scene-loading stalls, a suspended context and explicit mute/unmute.
+export function playBoarding(src,host=window){
+ const Context=host.AudioContext||host.webkitAudioContext;
+ if(!Context)return null;
+ let context;
+ try{context=new Context();}catch{return null;}
+ const output=context.createGain(),pending=new AbortController(),sources=new Set();
+ output.connect(context.destination);
+ const closed=()=>pending.signal.aborted;
+ function setMuted(muted){output.gain.value=muted?0:1;}
+ function stop(){
+  if(closed())return;
+  pending.abort();
+  detachRetry();
+  host.removeEventListener('pagehide',stop);
+  context.removeEventListener('statechange',stateChanged);
+  output.disconnect();
+  for(const source of sources){
+   source.onended=null;
+   source.stop();
+   source.disconnect();
+  }
+  sources.clear();
+  context.close().catch(()=>{});
+ }
  function detachRetry(){
   host.removeEventListener('click',retry);
   host.removeEventListener('keydown',retry);
  }
- function stop(){
-  if(closed)return;
-  closed=true;
-  detachRetry();
-  host.clearTimeout(timer);
-  audio.removeEventListener('ended',ended);
-  audio.removeEventListener('error',stop);
-  audio.pause();
-  audio.removeAttribute('src');
-  audio.load(); // Abort a pending fetch/play as well as audible playback.
- }
  function retry(event){
-  if(!event.isTrusted||event.repeat||event.key==='Escape')return;
-  detachRetry();
-  play();
+  if(!closed()&&event.isTrusted&&!event.repeat&&event.key!=='Escape')resume();
  }
- async function play(){
-  if(closed)return;
-  timer=null;
-  try{
-   await audio.play();
-  }catch(error){
-   if(closed)return;
-   if(error.name!=='NotAllowedError')return stop();
+ function stateChanged(){
+  if(context.state==='suspended'&&!closed()){
+   // Browsers may leave resume() pending instead of rejecting it.
    host.addEventListener('click',retry);
    host.addEventListener('keydown',retry);
-  }
+  }else detachRetry();
  }
- function ended(){
-  if(!closed&&timer===null)timer=host.setTimeout(play,30000);
+ function resume(){
+  if(context.state==='suspended')context.resume().catch(stateChanged);
  }
- audio.addEventListener('ended',ended);
- audio.addEventListener('error',stop);
- audio.src=src;
- play();
- return stop;
+ async function load(url){
+  try{
+   const response=await host.fetch(url,{signal:pending.signal});
+   if(!response.ok||closed())return null;
+   const data=await response.arrayBuffer();
+   if(!closed())return await context.decodeAudioData(data);
+  }catch{/* A missing track must not interrupt the rest of the briefing. */}
+  return null;
+ }
+ function schedule(buffer,when,loop=false,onended){
+  const node=context.createBufferSource();
+  node.buffer=buffer;
+  node.loop=loop;
+  node.connect(output);
+  sources.add(node);
+  node.onended=()=>{
+   sources.delete(node);
+   node.disconnect();
+   if(!closed())onended?.();
+  };
+  node.start(when,loop?Math.random()*buffer.duration:0);
+ }
+
+ host.addEventListener('pagehide',stop);
+ context.addEventListener('statechange',stateChanged);
+ stateChanged();
+ resume();
+ const terminal=load(shared('terminal')),chime=load(shared('chime')),voice=load(src);
+ async function round(due){
+  const tone=await chime;
+  if(closed())return;
+  const start=Math.max(due,context.currentTime);
+  if(tone)schedule(tone,start);
+  const speech=await voice;
+  if(closed()||!speech)return;
+  const when=Math.max(start+(tone?.duration??0),context.currentTime);
+  // Full decoded buffers play at unity rate. Use their precise end on the
+  // audio clock even if the main thread delivers the ended event late.
+  schedule(speech,when,false,()=>round(when+speech.duration+30));
+ }
+ terminal.then(buffer=>{
+  if(closed())return;
+  const zero=context.currentTime+.025;
+  if(buffer)schedule(buffer,zero,true);
+  return round(zero+5);
+ }).catch(stop);
+ return {stop,setMuted};
 }

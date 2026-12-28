@@ -1,0 +1,12 @@
+{
+  "terminal": {
+    "sha256": "2a3fdb69d8de6004f868c29a2d8540d2da8ed5257f6d73a3b4ae5993aea12e96",
+    "bytes": 1044443,
+    "seconds": 16.7
+  },
+  "chime": {
+    "sha256": "e2c8cca44521878f4ca1abe22cfdeaebe26b24ffc8c6a4f72118b93ad156e264",
+    "bytes": 117676,
+    "seconds": 2.75
+  }
+}

@@ -1,1731 +1,1731 @@
 {
   "changi/daxing/YJ2102": {
-    "script": "cdcadb55f7a1f6bf8ee2e26e7ed28c3980b123a28527bb7d2dba73b241e8f66b",
-    "sha256": "28778ea1a27cf28dd960f2b7b86e5918f594d7bdb6e5cc44fe6591c9990f332c",
-    "bytes": 98012,
-    "seconds": 16.241,
+    "script": "3fb5f98fb306b0bd25bd295c902c3571d415a2de067d59700983f17483b59f5f",
+    "sha256": "3636c6db56336cf2b47098aacc5fef238885d784cc601da1787b6649a3c8806b",
+    "bytes": 167276,
+    "seconds": 20.818,
     "parts": [
       [
         "en",
         0.0,
-        16.128
+        19.818
       ]
     ]
   },
   "changi/hongkong/YJ2122": {
-    "script": "5ad5ea9baeb90257d1b420f5a60835b7703442d768ef6e81c5074af60fcb4899",
-    "sha256": "a5dd9595802dcfb19bbcfa7f505e0bdbee423a2296f1e48dc36cd13bcc8bd9fc",
-    "bytes": 94700,
-    "seconds": 15.689,
+    "script": "8856f5811d24adbee98adfe5142983d44a1bc0feffdf7e9059806bce7bd291d5",
+    "sha256": "a098af3b95ff29811ccc05db462e0d8bf521ff7130b545029a0dd9ef61cd0c2e",
+    "bytes": 162476,
+    "seconds": 20.23,
     "parts": [
       [
         "en",
         0.0,
-        15.576
+        19.23
       ]
     ]
   },
   "changi/hongqiao/YJ2106": {
-    "script": "4dd9d8e117bc5f16a5894a56792ce8c0b97fd1249035f8c55d93fbf9d3711d81",
-    "sha256": "269044841f2066ab43a1d2003c97bfe89d6a1650a5bf686818393e4d71905451",
-    "bytes": 98300,
-    "seconds": 16.289,
+    "script": "e4b11e7be39f76c05b39c408f91e5c13cd0a70d2aa22d5fd78270f12c7bee355",
+    "sha256": "14b053c4fd82966b294256f126fb4ac847020ead2a6d1f0f0dda301efe9e55bb",
+    "bytes": 168428,
+    "seconds": 20.97,
     "parts": [
       [
         "en",
         0.0,
-        16.176
+        19.97
       ]
     ]
   },
   "changi/jfk/YJ3137": {
-    "script": "6d2412bc7607d18a17aedfabc22f57c8e2b34509cfd051c7790ebfa0714c3f2f",
-    "sha256": "27ad0a6b3d155c7c1a91f3990202c045a76b889c8f61c44e28d0858998607a5b",
-    "bytes": 98156,
-    "seconds": 16.265,
+    "script": "d03d85e8176e1268ea805b4779db2f4c8ef301991fed7160fb534ed31c48848a",
+    "sha256": "527303a257bd067b9b8de0ed9c7c68fa8271b084c7ff90a966679ff6690b2383",
+    "bytes": 168236,
+    "seconds": 20.941,
     "parts": [
       [
         "en",
         0.0,
-        16.152
+        19.941
       ]
     ]
   },
   "changi/kansai/YJ2125": {
-    "script": "7bdde0184705d6d981160fd3b6ec56e55d8c5a5749eec7da31ac35ac9b102e07",
-    "sha256": "f9bce3585ca1bf01fdca1346b390b1289fcbc7b6fa60cdc6b03058807036a378",
-    "bytes": 94844,
-    "seconds": 15.713,
+    "script": "a19df58925ed9021419fce0d1536b8ec2ad71a948bc53a6a74f4a4fdb048048d",
+    "sha256": "0d81249d9b93fa98a9654c0372ee0a843d5d0559323f558f0a7a2794ef08c167",
+    "bytes": 162860,
+    "seconds": 20.259,
     "parts": [
       [
         "en",
         0.0,
-        15.6
+        19.259
       ]
     ]
   },
   "changi/lax/YJ3141": {
-    "script": "ab67908328058136901e68e7f66e185b199020a451e62791ddcb8dee07e0e5a2",
-    "sha256": "d6bdfea20556f2dcfe7d73ee4ac37fe07ac54994016316569d27a0d4db844d3e",
-    "bytes": 96572,
-    "seconds": 16.001,
+    "script": "cb9ccbea5082cf4793153865f9574852898b0318858c056e44ab931cb264fccc",
+    "sha256": "47607d1f912b82e15f887798f8c09d1204c54146a743939ed0dd4180b373e7f2",
+    "bytes": 165548,
+    "seconds": 20.615,
     "parts": [
       [
         "en",
         0.0,
-        15.888
+        19.615
       ]
     ]
   },
   "changi/lga/YJ3139": {
-    "script": "67e1ad1ae67a847a4f74df5025d9ced53501eccd81d6dfa4d2414550efd5822a",
-    "sha256": "3005631006b1dc556053670a8d455db2bd0a3fd5a756723fd87217c56eb6eeb3",
-    "bytes": 90956,
-    "seconds": 15.065,
+    "script": "15f9d2d1e6fd3dbfcf8f7b8effdd63f441cc2920e3a8f12568f3eea666f094ee",
+    "sha256": "4ef2b7849de74be04965a112c96913b28070cbfe28378df6b45aecd9a28f39ef",
+    "bytes": 156332,
+    "seconds": 19.459,
     "parts": [
       [
         "en",
         0.0,
-        14.952
+        18.459
       ]
     ]
   },
   "changi/pudong/YJ2110": {
-    "script": "01aa69d940ddf1eb2c75c9e68190659e7b90f89bb4526734dc5701ad86cb8089",
-    "sha256": "be3013e4c4a04355968f88c04eab3f57a756e49d37c5630e3e2ad01678eeb678",
-    "bytes": 97724,
-    "seconds": 16.193,
+    "script": "f9f6d642ce123b8a6c8c637b1c5c4e5f32b81e366051440fb6fcd147a75cbe4a",
+    "sha256": "abbbc8769540c0ef4a154cfdd160fda585a40dad6d99e9a6e71c5b93cb203dc5",
+    "bytes": 167468,
+    "seconds": 20.852,
     "parts": [
       [
         "en",
         0.0,
-        16.08
+        19.852
       ]
     ]
   },
   "changi/shuangliu/YJ2118": {
-    "script": "67982a37b46b12212f7799830e061c65518661d3204e1230cc5bb89ab18f7fa8",
-    "sha256": "561b168c07d0e8e900e2ef063bd6fe1046a37827d04d215c3c95fe8e4adb0730",
-    "bytes": 96572,
-    "seconds": 16.001,
+    "script": "c6c54788994581bcac215ce8425211eeefecdb2d833e0a276733bd74cb1e827f",
+    "sha256": "766650e4fffb8710d2ec74b9576dd3bc6c0ee9c86fd083476b930fdf6c34271f",
+    "bytes": 165548,
+    "seconds": 20.615,
     "parts": [
       [
         "en",
         0.0,
-        15.888
+        19.615
       ]
     ]
   },
   "changi/xiaoshan/YJ2114": {
-    "script": "b709926fb24d84d022cb0642cd13cd9fd1ab0089d861e399b96889595e464664",
-    "sha256": "94a540c3f84bdab7c422203549458791859eff9077e0b317a7be29ce32279dbb",
-    "bytes": 97004,
-    "seconds": 16.073,
+    "script": "9775a48a4001592f9e0fa32198d8ea90c52eba8d934d4ec6734eeb8f6e249661",
+    "sha256": "b9e5cfd30041b729f949a7919caa08db2d07e5c332238b171c3520d0d179139d",
+    "bytes": 166316,
+    "seconds": 20.704,
     "parts": [
       [
         "en",
         0.0,
-        15.96
+        19.704
       ]
     ]
   },
   "daxing/changi/YJ2101": {
-    "script": "52784c469b917a23704f81f80cfa664f7e96aad8b4dfd0a247b37ec1e7beed96",
-    "sha256": "291fa19fc8507affeb167dcae24e4aead953bf875790a6656cc23b4a900840e0",
-    "bytes": 168140,
-    "seconds": 27.915,
+    "script": "12ed53e8aae636ee5d8bfd10fd2515dc5a0df0c593600eefc7817fe698555091",
+    "sha256": "f1d6edfcb8c8d9656894a787498131614895ebafa46be74de8ce6e3cf964a4c4",
+    "bytes": 283244,
+    "seconds": 35.323,
     "parts": [
       [
         "zh",
         0.0,
-        12.216
+        15.082
       ],
       [
         "en",
-        12.466,
-        15.336
+        15.39,
+        18.933
       ]
     ]
   },
   "daxing/hongkong/YJ1201": {
-    "script": "1d89f760264574dfcde4c9cea741016010729586dad70ae5749d3eed829c6c2f",
-    "sha256": "dfa455e7b679229125dbcd81081a78842bcf5214edc0b00d0ef0aba1451c1b74",
-    "bytes": 173612,
-    "seconds": 28.827,
+    "script": "2e52815b3629612f60a82a88bb18143ce84c0693bc21a15b07189ce9fb429437",
+    "sha256": "8c91247f6889ba35cef38528334ac3acb74d36ec45f9de4e9a3d81f56fc4dda1",
+    "bytes": 292268,
+    "seconds": 36.449,
     "parts": [
       [
         "zh",
         0.0,
-        12.696
+        15.674
       ],
       [
         "en",
-        12.946,
-        15.768
+        15.983,
+        19.467
       ]
     ]
   },
   "daxing/hongqiao/YJ1101": {
-    "script": "fc06acf1a2aa22a3c8941e3a086f3c4b6327559125d9f883ad38a041f403ae25",
-    "sha256": "b319f4a3d3d8e950f3fd95d4ceafcca42aecedf8186622edbd91544cd1d5eeb6",
-    "bytes": 174908,
-    "seconds": 29.043,
+    "script": "32b0981cf383801784ad2bdb4c0762d7ea83216c675980ad185e9a26e478db52",
+    "sha256": "9783c8cfd4de90d14c1b9af4e0c1c5a2782ebc07047ac48e93b4f5424132d317",
+    "bytes": 293612,
+    "seconds": 36.623,
     "parts": [
       [
         "zh",
         0.0,
-        12.552
+        15.496
       ],
       [
         "en",
-        12.802,
-        16.128
+        15.805,
+        19.818
       ]
     ]
   },
   "daxing/jfk/YJ3101": {
-    "script": "4933d53f6db294c0ae39ba4384b8a2223e9bbdf8a79b02c23caf7ed22b1b7d2a",
-    "sha256": "49e70e67234341678e5aa474c633023b53ab789ae540d43828fc6bddcfa8fbd8",
-    "bytes": 175772,
-    "seconds": 29.187,
+    "script": "a362e56ffa528c7f27ff021ec5c57dce05c30ec7461508e1d1973f6892a821ae",
+    "sha256": "c2d574d5e0fe999413633f5283ce0f1e02ec524ea520e6fbfed12bdcc18c559c",
+    "bytes": 295916,
+    "seconds": 36.894,
     "parts": [
       [
         "zh",
         0.0,
-        12.624
+        15.585
       ],
       [
         "en",
-        12.874,
-        16.2
+        15.894,
+        20.0
       ]
     ]
   },
   "daxing/kansai/YJ2103": {
-    "script": "eecbb7d6dea063d9420ac39bcf36b7be90c72e5b5d2a6d610b2cbf012ff47011",
-    "sha256": "c8331f1ea9cb80ac22479ccd6db4b6d8bcb7d82ca919a3011e5adc255e62da14",
-    "bytes": 171740,
-    "seconds": 28.515,
+    "script": "9ddae6246a87ba11041fb648309598d1168e4fe26f9819dd3720f0afbae91404",
+    "sha256": "ad7a2a5367f1cd6ae22d30eb40e4c850c0b4a5617b6934f7d000086a548b511c",
+    "bytes": 289196,
+    "seconds": 36.064,
     "parts": [
       [
         "zh",
         0.0,
-        12.504
+        15.437
       ],
       [
         "en",
-        12.754,
-        15.648
+        15.746,
+        19.319
       ]
     ]
   },
   "daxing/lax/YJ3105": {
-    "script": "90a197dbbc5dfe0ca8c2f93c4708622af61b031189c97ab9c84dfd1b206afeb2",
-    "sha256": "fbc2c68ee4da52ffbbeeaed8f9f040a222e829bc0319fffac6ece5d15e9fe15c",
-    "bytes": 173756,
-    "seconds": 28.851,
+    "script": "7920c3d2c96fa05c0575fefbbf691c4aea31a08d14946e5fa61c5e0345c2746f",
+    "sha256": "6ac7dd14659d8fbea201b59953ab90f14a4f46decb50d9089f4df26af7533676",
+    "bytes": 292460,
+    "seconds": 36.479,
     "parts": [
       [
         "zh",
         0.0,
-        12.408
+        15.319
       ],
       [
         "en",
-        12.658,
-        16.08
+        15.627,
+        19.852
       ]
     ]
   },
   "daxing/lga/YJ3103": {
-    "script": "106509ccc8946239b635571c566993f6cf155dd844482825c290c2e910b26451",
-    "sha256": "f38d3def29900716cdd40bc5dc68f5456f911aef488b62bf439227e3c7d17c76",
-    "bytes": 168284,
-    "seconds": 27.939,
+    "script": "09370148f3d099e52dbc24c014d9e17bced85c56a1f87967a8c1acb31bce8cdb",
+    "sha256": "5694eda486f46d0044d163cc4d8757a6b821220db8e3882565183030f7904c94",
+    "bytes": 283628,
+    "seconds": 35.354,
     "parts": [
       [
         "zh",
         0.0,
-        12.48
+        15.407
       ],
       [
         "en",
-        12.73,
-        15.096
+        15.716,
+        18.637
       ]
     ]
   },
   "daxing/pudong/YJ1103": {
-    "script": "8e2b113e45b6bbb50c7ced89600b1622484d4532e970d4d6f946e0450f1615fe",
-    "sha256": "45ca5a2b841bbf48987f5b35002da9a03b73edff05ca02489a2be4697252dea7",
-    "bytes": 175052,
-    "seconds": 29.067,
+    "script": "0680d4b3f35063f4d91675db5468e30180be858017dbd95336a9bf4e5ceecda1",
+    "sha256": "b46d061409d02e7f9cb1a0b44320166cce3a19b597d58b6db3483c94b8e3ff89",
+    "bytes": 294764,
+    "seconds": 36.746,
     "parts": [
       [
         "zh",
         0.0,
-        12.552
+        15.496
       ],
       [
         "en",
-        12.802,
-        16.152
+        15.805,
+        19.941
       ]
     ]
   },
   "daxing/shuangliu/YJ1107": {
-    "script": "d03d2b870e6328c17604749d2fc749d58d564e0f5daae9f502f74cdec66598f3",
-    "sha256": "5d617071b436d5ddb8cf3150d1c2029309809411473c8bc8e328fb8c9cf59da3",
-    "bytes": 175484,
-    "seconds": 29.139,
+    "script": "e2d1d300b531249d159c31088dd2beabbcb6bbad9b65a4d80de708e5ddf0df93",
+    "sha256": "7eab81e88256a7e51b0aee178036664f8d201ecb968c2b1538c71a191568af68",
+    "bytes": 295340,
+    "seconds": 36.834,
     "parts": [
       [
         "zh",
         0.0,
-        12.552
+        15.496
       ],
       [
         "en",
-        12.802,
-        16.224
+        15.805,
+        20.03
       ]
     ]
   },
   "daxing/xiaoshan/YJ1105": {
-    "script": "cc414602fcaff81bfc933a905a4a7385e729eb002e3eda795ea8162c50a2574f",
-    "sha256": "b12be638c9dcd0598b5ea5d84ed030f9171fb4165a4562d5d1306e90d6ebba32",
-    "bytes": 175340,
-    "seconds": 29.115,
+    "script": "1647018b8beaa9e56051cdce3f18b00dd6d43ef4f5ede5c426eba41a8c7caabe",
+    "sha256": "1a25fa38265d451e59ecc4f0b129d411299163b9b5afc0c5adf4134056bf1e68",
+    "bytes": 295148,
+    "seconds": 36.805,
     "parts": [
       [
         "zh",
         0.0,
-        12.528
+        15.467
       ],
       [
         "en",
-        12.778,
-        16.224
+        15.775,
+        20.03
       ]
     ]
   },
   "hongkong/changi/YJ2121": {
-    "script": "465c95e11bffa61d150a66cdbf8fe998f24ba76af4b4c1938160d7934308f04c",
-    "sha256": "7e3214e9d5742693244b16c23ae3ba78a0f20180996c7b5803c47184dd85aa99",
-    "bytes": 167276,
-    "seconds": 27.771,
+    "script": "556e5fa092a927bd717c82a01019bafe21aea17bdaa6264cbbed9597eb5d1806",
+    "sha256": "f001739b5d1e4eb6379346212bdd59451899880834b9ddf25eca962dd87b5597",
+    "bytes": 281900,
+    "seconds": 35.146,
     "parts": [
       [
         "zh",
         0.0,
-        12.24
+        15.111
       ],
       [
         "en",
-        12.49,
-        15.168
+        15.42,
+        18.726
       ]
     ]
   },
   "hongkong/daxing/YJ1202": {
-    "script": "7c0b0df93447fb072258a19858ee3e0157bcc4c34b8888a1ac412d884d21bede",
-    "sha256": "ad226d00023ce39a060b2a8649aea9a8e736879fa157fa36c5cf320755f18126",
-    "bytes": 174764,
-    "seconds": 29.019,
+    "script": "d4fea9616b7a6d706f7996ad29d7a092fc784678c1094c3f2eb323b39a3ba1c1",
+    "sha256": "c542cc6896ada897795f3ad20385fd367794ab6fddad4d5569c885e149a29af8",
+    "bytes": 294188,
+    "seconds": 36.686,
     "parts": [
       [
         "zh",
         0.0,
-        12.504
+        15.437
       ],
       [
         "en",
-        12.754,
-        16.152
+        15.746,
+        19.941
       ]
     ]
   },
   "hongkong/hongqiao/YJ1204": {
-    "script": "ecc575295254a3d476fa28358bb7e3192031f82e8ab549ce2fe17f52ce25dc46",
-    "sha256": "bc6d138580cee650f3565f977a939a5af8f9b137242fa3c2ed187d7c3442bfb7",
-    "bytes": 175340,
-    "seconds": 29.115,
+    "script": "1ba56ec87344121442271b5a0242e1935e4744cd11a0e9855b513a30a02b27ac",
+    "sha256": "74c8952103606139826a0859dec99f9294005b00786b5081aaca4e06844e2b8f",
+    "bytes": 295148,
+    "seconds": 36.805,
     "parts": [
       [
         "zh",
         0.0,
-        12.6
+        15.556
       ],
       [
         "en",
-        12.85,
-        16.152
+        15.864,
+        19.941
       ]
     ]
   },
   "hongkong/jfk/YJ3131": {
-    "script": "030de0c6cba0daaa265a631bcdcad2cf684be2bf3e99dcb1154427260e313f7f",
-    "sha256": "7a8a04293c34230d6d210ef1bcd9ba1505a123d94a9bd51c01818eece5aa52f4",
-    "bytes": 175628,
-    "seconds": 29.163,
+    "script": "bc42e23d74657648f0d4ed4da0706554262d7419d1fb4ff3ea0419b2840ee6a0",
+    "sha256": "4df1847936fcc3c5d086401becf53c753a8b95b0b60e1799e78c93c6fcdfa13a",
+    "bytes": 295724,
+    "seconds": 36.866,
     "parts": [
       [
         "zh",
         0.0,
-        12.72
+        15.704
       ],
       [
         "en",
-        12.97,
-        16.08
+        16.012,
+        19.852
       ]
     ]
   },
   "hongkong/kansai/YJ2123": {
-    "script": "9f5d4b9e6bf2ee8d341066289c4d2545bbba2fc534708ee07daa37783e5fa089",
-    "sha256": "e3243f85130dad063cd222e3e289049980a945b727000b16607a32402d909213",
-    "bytes": 170876,
-    "seconds": 28.371,
+    "script": "ebfa24a6fb0f5dac94ee566357a8096c3753d8d745c8104f402005e7b7eb91ba",
+    "sha256": "1d4766073267f48d8940418b5b4a52344d47537eae8809bba710fecc70b8ed37",
+    "bytes": 287852,
+    "seconds": 35.886,
     "parts": [
       [
         "zh",
         0.0,
-        12.504
+        15.437
       ],
       [
         "en",
-        12.754,
-        15.504
+        15.746,
+        19.141
       ]
     ]
   },
   "hongkong/lax/YJ3135": {
-    "script": "65b9713eaa59bbcb61d0f1c54cc82a66449f0fc25281466b68f63d9a5ba94ca5",
-    "sha256": "9500f080a589f1113f1ef63321a4357396aec9a5e98597c8c2b75e0ea41c3c82",
-    "bytes": 172604,
-    "seconds": 28.659,
+    "script": "69f61964e2725138050b32f4627c7859691ef10b1e0ce8fccf78d62f2f25a174",
+    "sha256": "787251fa87ca48464322fe69b79f3f5651494cefa40f75c167f3e48a3b122f16",
+    "bytes": 290732,
+    "seconds": 36.242,
     "parts": [
       [
         "zh",
         0.0,
-        12.408
+        15.319
       ],
       [
         "en",
-        12.658,
-        15.888
+        15.627,
+        19.615
       ]
     ]
   },
   "hongkong/lga/YJ3133": {
-    "script": "8501c65c5330b8fdb643c72c03cf62c25fc414fecca59ad753525428399e8e76",
-    "sha256": "d94ca1f87aaa0e6f9e7359ee23cd8cca3514835cdb6189786f700dbaea305bb9",
-    "bytes": 167996,
-    "seconds": 27.891,
+    "script": "358da7c9f9dcb2a941aeb3c7cd0fcd174f53403d15d6b3dac40c88199f3cfbe6",
+    "sha256": "3f71f7b93c2ef37a5afccfcdd9c4c9c3650da1638fc29eca92fc50bbe301200b",
+    "bytes": 283052,
+    "seconds": 35.294,
     "parts": [
       [
         "zh",
         0.0,
-        12.528
+        15.467
       ],
       [
         "en",
-        12.778,
-        15.0
+        15.775,
+        18.518
       ]
     ]
   },
   "hongkong/pudong/YJ1206": {
-    "script": "98a8e7292a18cc27feb06734518c12add175209dbf9a29abc2dc4c36b7f61ada",
-    "sha256": "6ca88ac56073b43998bda52ed11152fe6e67ebbd0e67f044afaadcb7a4ce9948",
-    "bytes": 174908,
-    "seconds": 29.043,
+    "script": "706b41644963c211d9419b1ec12b58637fc2187418e80d6f03cd9f07c1b537d9",
+    "sha256": "47152073cba78362c009714abf06a7ebd991366267453838ecd81c3b4caf30dc",
+    "bytes": 294380,
+    "seconds": 36.716,
     "parts": [
       [
         "zh",
         0.0,
-        12.48
+        15.407
       ],
       [
         "en",
-        12.73,
-        16.2
+        15.716,
+        20.0
       ]
     ]
   },
   "hongkong/shuangliu/YJ1210": {
-    "script": "bf4d99b01cb7baf03117a204ed8b268f65fc6d295aaa47227270ff93b59043f5",
-    "sha256": "eef1151685c4b8ee2358d7c6dbb3e12ef7530b7553bcee048885ef40bb934fa7",
-    "bytes": 174620,
-    "seconds": 28.995,
+    "script": "8c99cd78881c823133fdc715e26f4b8a92f1cb9a7995710c01136162d3a25729",
+    "sha256": "0c7c8c0bd82f5d07293e9e494583dbea9332940a2bb45501a9a657889568008f",
+    "bytes": 293996,
+    "seconds": 36.657,
     "parts": [
       [
         "zh",
         0.0,
-        12.552
+        15.496
       ],
       [
         "en",
-        12.802,
-        16.08
+        15.805,
+        19.852
       ]
     ]
   },
   "hongkong/xiaoshan/YJ1208": {
-    "script": "c220ca6ecbacc247adbf2ae0584cdbdc841da05c79f7db32f597fd901478587d",
-    "sha256": "5c33a23f458b7dee373e61517385175415a56934b207e87e18381be42b248142",
-    "bytes": 174476,
-    "seconds": 28.971,
+    "script": "478b3524e2b43bf127c1c22ba40667ee00f3af8bb82159464c4866df1fd987b9",
+    "sha256": "17b405fd7b81183c7440367a1a86e239c2f1be192c5deba324cb75c0caec6773",
+    "bytes": 293804,
+    "seconds": 36.627,
     "parts": [
       [
         "zh",
         0.0,
-        12.528
+        15.467
       ],
       [
         "en",
-        12.778,
-        16.08
+        15.775,
+        19.852
       ]
     ]
   },
   "hongqiao/changi/YJ2105": {
-    "script": "d5025e74e680bad96fc77a3405c083b0fbca0fe79b04d3b74ca653a30b028252",
-    "sha256": "431fcc84510099da2f66adad70af93dfee79ceffad064091142d8470133c4d7b",
-    "bytes": 169148,
-    "seconds": 28.083,
+    "script": "2d5c1aedfae3b162c30f9c93390359ab3594fcc3f51160874ab75653ed99f02a",
+    "sha256": "d7b9210dcb268952d8058b2b8cdaa3d5ff9902386fef7b1aff5a513b711a161d",
+    "bytes": 284972,
+    "seconds": 35.531,
     "parts": [
       [
         "zh",
         0.0,
-        12.24
+        15.111
       ],
       [
         "en",
-        12.49,
-        15.48
+        15.42,
+        19.111
       ]
     ]
   },
   "hongqiao/daxing/YJ1102": {
-    "script": "b5d9aca863a2cdfd6319190619e7f166eea1cd39a2e5636b9007116906befc63",
-    "sha256": "944562bc73f1a8c52bf0baec58cf25c64cf59f859a032ce03be770b42684f7db",
-    "bytes": 174908,
-    "seconds": 29.043,
+    "script": "88a3e20c451df8c486783ae20cfd608233008a8782aaabda977f206b33df5a6e",
+    "sha256": "3e35a365916887cd8b74309f7b7dc6d92530cca124c2f4d1162d405e4d0e65af",
+    "bytes": 294380,
+    "seconds": 36.716,
     "parts": [
       [
         "zh",
         0.0,
-        12.48
+        15.407
       ],
       [
         "en",
-        12.73,
-        16.2
+        15.716,
+        20.0
       ]
     ]
   },
   "hongqiao/hongkong/YJ1203": {
-    "script": "4d08cb8080b40c5c61070a537d574f7a00c13da9329010aaaa940243e7818850",
-    "sha256": "25205b55f96c95d41c6f9294f650f53be67a08c49269d5c6bd74b17f17c7b23a",
-    "bytes": 174044,
-    "seconds": 28.899,
+    "script": "f2b7e49f4c917c1e88fe966ffb2941bd22fa39c3c3d09902d0445dc77d42765b",
+    "sha256": "5e3eb5ac7cd9ed55e4697f374ee0c169d27313f61fa0007234893f48998f981d",
+    "bytes": 293036,
+    "seconds": 36.538,
     "parts": [
       [
         "zh",
         0.0,
-        12.744
+        15.733
       ],
       [
         "en",
-        12.994,
-        15.792
+        16.042,
+        19.496
       ]
     ]
   },
   "hongqiao/jfk/YJ3107": {
-    "script": "742a707efd1190e0535038bd62a9493c046b2952b641bbd3cf804cd3a6f092ba",
-    "sha256": "fd3880fb0861caa4828f1dc1d76881527961b169a08f63e75bbcd8218aea3c1c",
-    "bytes": 176780,
-    "seconds": 29.355,
+    "script": "3c3abbc9bad1d9a5fd66901772d1b02f073458c171cd0dea613ff57551fe1753",
+    "sha256": "b8a07fa41da6d3cbd22cc0b9a64a82502a3b8660d4e27d0950d478b20b602bde",
+    "bytes": 297452,
+    "seconds": 37.101,
     "parts": [
       [
         "zh",
         0.0,
-        12.696
+        15.674
       ],
       [
         "en",
-        12.946,
-        16.296
+        15.983,
+        20.119
       ]
     ]
   },
   "hongqiao/kansai/YJ2107": {
-    "script": "50a124640b4ebfc4ef98f53e4039c658b0a00a0648f33f7f46ed513764b7c6df",
-    "sha256": "d9624f09a3715c7db156917d35a9942babeaea764c76154809f53b90a6cad53c",
-    "bytes": 172028,
-    "seconds": 28.563,
+    "script": "fdf669356cd21767fbf4319a0727436b8620eb3dae54770d8880e04ada5b1acd",
+    "sha256": "2ff9fcedc5f7a7b126af4ae07710a29efba6de195236d6f0e989d88eb2df9c40",
+    "bytes": 289772,
+    "seconds": 36.123,
     "parts": [
       [
         "zh",
         0.0,
-        12.48
+        15.407
       ],
       [
         "en",
-        12.73,
-        15.72
+        15.716,
+        19.407
       ]
     ]
   },
   "hongqiao/lax/YJ3111": {
-    "script": "a56c2a0916a95bfece785e8132603ce0230748a9e231e7a22b836991d9e4fa60",
-    "sha256": "a7301477f33ffdd1875bf50f349742ba73b404f69593e328dde32cbce58191d0",
-    "bytes": 172316,
-    "seconds": 28.611,
+    "script": "33e59a8a2fb9a81a4a30045f418735870ff8895a66ea9ff9d94c089720457182",
+    "sha256": "0941767f380223ff3744332f17c2c65098ece01b45dfa7f30eddeb0babe99226",
+    "bytes": 290156,
+    "seconds": 36.183,
     "parts": [
       [
         "zh",
         0.0,
-        12.408
+        15.319
       ],
       [
         "en",
-        12.658,
-        15.84
+        15.627,
+        19.556
       ]
     ]
   },
   "hongqiao/lga/YJ3109": {
-    "script": "93bc91395b8eb0f80322d4ff3489a884d7a72173f5848db03af36067e7d8736f",
-    "sha256": "d4e905cf92b788635be87ac9c326d2f5e7c11e026e263d2be23de2e07e52d37c",
-    "bytes": 167708,
-    "seconds": 27.843,
+    "script": "c4520cabcbffe61de229b0ec0173c2ebcbbca65bcba2f5e90fdc2e0f06a284e7",
+    "sha256": "29185c5958a2d193873d290dc3bda54e7274b3fb9ac903b182aa5830bbe6fe68",
+    "bytes": 282668,
+    "seconds": 35.235,
     "parts": [
       [
         "zh",
         0.0,
-        12.432
+        15.348
       ],
       [
         "en",
-        12.682,
-        15.048
+        15.657,
+        18.578
       ]
     ]
   },
   "hongqiao/pudong/YJ1109": {
-    "script": "5851f492e232c9dc6e4d7659bfbfab38e5e9d59e8737eb26c76e238e090b54ee",
-    "sha256": "62a8526499542b69560f08c3b77c13c81895704bc8d6a3177f507db120c71a28",
-    "bytes": 174908,
-    "seconds": 29.043,
+    "script": "eb925543c9e895d952cc16e48bc875d2d04bd3a9ac7fdadfc8f3439154f33a9a",
+    "sha256": "d137d822448961b00d33c9e4db01d3b85c2eff1f209d885214dc7617039a58e6",
+    "bytes": 294380,
+    "seconds": 36.716,
     "parts": [
       [
         "zh",
         0.0,
-        12.528
+        15.467
       ],
       [
         "en",
-        12.778,
-        16.152
+        15.775,
+        19.941
       ]
     ]
   },
   "hongqiao/shuangliu/YJ1113": {
-    "script": "69568c70e2bb4bd66f0123b408e808b0e54908ab9c8796cb7199aeba09bd6b18",
-    "sha256": "9874487a43ecd91afcf609ef2adb654d2345c35f4ffc6278ae3465afa149df7c",
-    "bytes": 174332,
-    "seconds": 28.947,
+    "script": "9d62322e28b7bffefde9b0f798402d2439a39ae357a06003a7fb6a3e6edf2477",
+    "sha256": "ef6524a5fe9513a084aca52a6f804c2a8d32ab10ca2e18749ced59a488d10d34",
+    "bytes": 293420,
+    "seconds": 36.597,
     "parts": [
       [
         "zh",
         0.0,
-        12.528
+        15.467
       ],
       [
         "en",
-        12.778,
-        16.056
+        15.775,
+        19.822
       ]
     ]
   },
   "hongqiao/xiaoshan/YJ1111": {
-    "script": "cd8cea2f5013547c4fefb88681b478158c3ff9367cc1d7bcc47e8d3de047ca2e",
-    "sha256": "4a7f3215f07720a8820df2d12a8956ecf470fc21982365daa7c19afa20ab3c4c",
-    "bytes": 173900,
-    "seconds": 28.875,
+    "script": "f191d2f49a344e9f96c12e47bb29dd8d9cf933b27efc83f9c876a0d3d6793ee7",
+    "sha256": "a0673020289466bab32098bb8328911d41ffbe450dbe61cc448b399fcc0dd0e3",
+    "bytes": 292844,
+    "seconds": 36.509,
     "parts": [
       [
         "zh",
         0.0,
-        12.576
+        15.526
       ],
       [
         "en",
-        12.826,
-        15.936
+        15.835,
+        19.674
       ]
     ]
   },
   "jfk/changi/YJ3138": {
-    "script": "93b9795b3a5dfa9cd4437ea2ac2771441f7a831a15d07bd8c482e6f6285b3b67",
-    "sha256": "cb498bb1411be07fd59cc0b166eb49f603f517c1de8b5174e3ce374566fcdc2f",
-    "bytes": 92828,
-    "seconds": 15.377,
+    "script": "c7eadbf30e840905eb4e8c446d34f0be05b6e30e8ab6df8d52eed6be23742c5c",
+    "sha256": "533ebd8d132ecea5d18dc3f9cf12e303406c49150577461a6ebcaf7c5836e08e",
+    "bytes": 159404,
+    "seconds": 19.844,
     "parts": [
       [
         "en",
         0.0,
-        15.264
+        18.844
       ]
     ]
   },
   "jfk/daxing/YJ3102": {
-    "script": "5bc924709a8221cd795a4cdb036f6426de2eb53c47ea91cc14260d45b71a715a",
-    "sha256": "52d5cc90d7e3bc6501c8a2df70b0283bdd55833c05ba7a59acd3e800e6cc6819",
-    "bytes": 98300,
-    "seconds": 16.289,
+    "script": "1a9b20916de6f0888573285b2ed6e576a299e60e5bde9471aa559c1698e33b46",
+    "sha256": "be198e77f507f328b393dfc0cb49657e8ec0a47b8307c4c24c31d05921469f57",
+    "bytes": 168428,
+    "seconds": 20.97,
     "parts": [
       [
         "en",
         0.0,
-        16.176
+        19.97
       ]
     ]
   },
   "jfk/hongkong/YJ3132": {
-    "script": "4f55a342a1b10246cf91d7fe4d7f77f536c3f53e6d36649c619afb6c9a7caa10",
-    "sha256": "62037fbcc0c65afb0eaa1c7ba6c3fc0a5248b00d8424a82f2f3686c62d03f58a",
-    "bytes": 95132,
-    "seconds": 15.761,
+    "script": "5f85c2c51f0ee20ab8e267319b997c28fa61f1ed63182f4228b1592fe49a52fc",
+    "sha256": "8ebb0564f6981e3790468b324414c453e0072b4424420b6b29101345d766cac5",
+    "bytes": 163244,
+    "seconds": 20.318,
     "parts": [
       [
         "en",
         0.0,
-        15.648
+        19.319
       ]
     ]
   },
   "jfk/hongqiao/YJ3108": {
-    "script": "78c5f3af705cc61c381288ee480ee2177550fe5d67cab00a218f293f62505b2e",
-    "sha256": "dcd4703cd1376e625320f7ef085fecf012af0d3baec3cfa7e310f21706b63569",
-    "bytes": 97868,
-    "seconds": 16.217,
+    "script": "e0a487e89e55ab0854e7ddf9cc53b53c916df7959a864576bbd4a116ffdcfb87",
+    "sha256": "466370e6c7f50016142896c1528338a009cfaea7d303f1fdf2594b55c3f7ff94",
+    "bytes": 167852,
+    "seconds": 20.882,
     "parts": [
       [
         "en",
         0.0,
-        16.104
+        19.881
       ]
     ]
   },
   "jfk/kansai/YJ3144": {
-    "script": "bb29dd57b2e3dac7b10d20740d46a36a4177cbaf56b18997c127bb148ddfc029",
-    "sha256": "25d345a1f64efca6de1b73e9a175fe14a4b47bfbd10d6f93130f20421d14c45b",
-    "bytes": 95276,
-    "seconds": 15.785,
+    "script": "d50f63d7fbb8b4f73f41db3661e139042719b2763de9a78e1800a8cb4eaa53ef",
+    "sha256": "32a22bac5377e98f616a89926800c26efc757754b983670b265d4f2e877f6b43",
+    "bytes": 163436,
+    "seconds": 20.348,
     "parts": [
       [
         "en",
         0.0,
-        15.672
+        19.348
       ]
     ]
   },
   "jfk/lax/YJ4103": {
-    "script": "f0b4324a3c45318fa502ece64aec5b74bc4c9e408b1bdc0be38f4c4727c4462a",
-    "sha256": "91e1158246e958bfb59f01b851d16194320c61aaf1615ca35b67e4f693d939df",
-    "bytes": 97724,
-    "seconds": 16.193,
+    "script": "c4fb83c2e6cf6a8bff75c46cade69aca2551ca72c97ab963c3820fb934af4fab",
+    "sha256": "431d8f79d2a2dac54c7cfc8be3a9ba801bf30d47727ca829da54176474336716",
+    "bytes": 167468,
+    "seconds": 20.852,
     "parts": [
       [
         "en",
         0.0,
-        16.08
+        19.852
       ]
     ]
   },
   "jfk/lga/YJ4101": {
-    "script": "bf42925a829cdc2775b19c45bb51aad0d5ecfe2d3d15ad6844944c38580e4a00",
-    "sha256": "c419dcbd257ae8c18c5f861c3df725eac9403443d29bc695a383140b581b31f4",
-    "bytes": 91532,
-    "seconds": 15.161,
+    "script": "533d68a8287ba95b264026f9111392c6212dffa9b684ae29a5d5d06b94aed4ef",
+    "sha256": "3d8cdc98bc6ef329cc6289174d14d3d474a4ca422958bfdc4f64ab864616da9e",
+    "bytes": 157292,
+    "seconds": 19.578,
     "parts": [
       [
         "en",
         0.0,
-        15.048
+        18.578
       ]
     ]
   },
   "jfk/pudong/YJ3114": {
-    "script": "5e74ae29e3e54fd2f4c8878266764be10f1e4b03e738b4ac5a73b09fbf6febeb",
-    "sha256": "678b41dbef2715a8185f86490e6516fc5d39ca20da305043447882779d07ed0c",
-    "bytes": 97580,
-    "seconds": 16.169,
+    "script": "1b8d40a26f3d55c6d23fabb44949a9e54c9bc1dc1a7ebe21355036e2f745e8f4",
+    "sha256": "324f549757238a403cae8c71e9679d51e7a17572f91476711c920396b517a4bf",
+    "bytes": 167276,
+    "seconds": 20.822,
     "parts": [
       [
         "en",
         0.0,
-        16.056
+        19.822
       ]
     ]
   },
   "jfk/shuangliu/YJ3126": {
-    "script": "decf283618c468f38f2660f5190ea93a8137a6ed0ad05afd4f12f4f4a988793a",
-    "sha256": "2f6ad9da527b0e6c91346ef18c885c0bc20ad9ddb5c45c2aa9448bb04c3cd4d7",
-    "bytes": 97724,
-    "seconds": 16.193,
+    "script": "c2d0b32b2cb23237337b1ce1e7411e26a4629b414d0e61d8514050759dbf24b9",
+    "sha256": "473508f4f8f62b79d41e1da71cbe082c3683a6953ca309311ce0e2dd6734601a",
+    "bytes": 167468,
+    "seconds": 20.852,
     "parts": [
       [
         "en",
         0.0,
-        16.08
+        19.852
       ]
     ]
   },
   "jfk/xiaoshan/YJ3120": {
-    "script": "d2a7e96fe0a9aa1986249ac08df519aa048b0799bae41c64e70b3d13985b9585",
-    "sha256": "6f1ea593bc17e2c28947037287c252bd822a16d6a49f11207fd62356ae8b9d33",
-    "bytes": 97868,
-    "seconds": 16.217,
+    "script": "33f5f657fa93d8c29b382c473e717cbbabda08006e7b856221731222b0365a58",
+    "sha256": "f1293ce22fb4112e01b2b86e7456777ead94cc54979ba833f7026b30c4313ebc",
+    "bytes": 167852,
+    "seconds": 20.882,
     "parts": [
       [
         "en",
         0.0,
-        16.104
+        19.881
       ]
     ]
   },
   "kansai/changi/YJ2126": {
-    "script": "af48662ce97eabc2793b37449a202dc6fea2c8ab8a04be2cccc786dbdb6ca845",
-    "sha256": "cb2cada52215a9581509d249b05dca214d99a1998ed9139de63b937ce286955d",
-    "bytes": 92828,
-    "seconds": 15.377,
+    "script": "a952691bc56cd97924254f7b33fcb008ef421a11d31391f6606b06459aaf83f4",
+    "sha256": "44e1f09d7d464cd577fc54396d1d158c0a92f2787023e56df2e5fc25a37aef60",
+    "bytes": 159404,
+    "seconds": 19.844,
     "parts": [
       [
         "en",
         0.0,
-        15.264
+        18.844
       ]
     ]
   },
   "kansai/daxing/YJ2104": {
-    "script": "54860d6945244defe2c549ab21dc0ee0e5cea29b5ca8f630cd595bf4b78e0da0",
-    "sha256": "bd6502c574535582549cd8d418d180b8240c82be3464be22e795f7fd15a89047",
-    "bytes": 98012,
-    "seconds": 16.241,
+    "script": "03faf22bb790b0deb6ab9fb249c55032673f5a689d9823c262a82941c38b4f79",
+    "sha256": "ffb061bd3ce4a6e1ee9e8a886f74c3c0f6781e3979cbfb23ea6fc6f830fa8c42",
+    "bytes": 167276,
+    "seconds": 20.818,
     "parts": [
       [
         "en",
         0.0,
-        16.128
+        19.818
       ]
     ]
   },
   "kansai/hongkong/YJ2124": {
-    "script": "8f378de1d37df29799df1129ed66d16a4b86881b92152f954e8a3d85d411cf6b",
-    "sha256": "ab902ac47092f37fa40a2be95e2bae6c4070bb69c865d8e6d026e3c10008d241",
-    "bytes": 94988,
-    "seconds": 15.737,
+    "script": "a9c853b031756e9146ce07146f14f85c6940a7e136c1797836048d1b7c70f397",
+    "sha256": "69c39e0716d24847f6d612df0602d6ce4efbb91783a449644f79d42ec590bfa8",
+    "bytes": 163052,
+    "seconds": 20.289,
     "parts": [
       [
         "en",
         0.0,
-        15.624
+        19.289
       ]
     ]
   },
   "kansai/hongqiao/YJ2108": {
-    "script": "82973eb6d0d6bf71a0df5f056ed09a7cc97c2ede322139a37e50dfb39f9d8a71",
-    "sha256": "9273fb1b3534c819b377e1adcdc1309ff8a4cdc3825a50719974fe868c26aff4",
-    "bytes": 97580,
-    "seconds": 16.169,
+    "script": "5ef06a2148cb1447f417ba93c34846e9c788ad66c64204b7e470683ffac72af8",
+    "sha256": "0ce28e5105b90a36aa408b7e02a4d5c43da4d6bd90105e1beba590be15f7b7f1",
+    "bytes": 167276,
+    "seconds": 20.822,
     "parts": [
       [
         "en",
         0.0,
-        16.056
+        19.822
       ]
     ]
   },
   "kansai/jfk/YJ3143": {
-    "script": "090f8afc3a5050d4be756561d4d5447f397ceb8cb408a8a8fcda29eb4da4d28c",
-    "sha256": "ba2416d6c93d51eac1699da431a3d6e0525deef93a34019054497976ab4dced5",
-    "bytes": 98156,
-    "seconds": 16.265,
+    "script": "d8117a5a6d29d1874f75c062dcb03295c8d36a9fabc30b182589f197276071e2",
+    "sha256": "3cfb8de049546a9404784cdfa7ec6a48127f8a64c719d7f1f1e9316e943c8603",
+    "bytes": 168236,
+    "seconds": 20.941,
     "parts": [
       [
         "en",
         0.0,
-        16.152
+        19.941
       ]
     ]
   },
   "kansai/lax/YJ3147": {
-    "script": "48d3fb1b354da6a5c3c7190a08ba90c9a2b394f209db3006367493581b0dfdb1",
-    "sha256": "a4afa5087bf7abd4fe8e29f0a703a44f5afd698ee9a1d2eb7d524c9d1eef6c5e",
-    "bytes": 97148,
-    "seconds": 16.097,
+    "script": "8406ddab1157b8dc105159ec481da4655e5fb2e92ba1c1562310eb31cfa985e1",
+    "sha256": "ccbe9ed7de88aea1493f4d02599b4f5bbc688e8ddd88f3618ce594a925276a40",
+    "bytes": 166508,
+    "seconds": 20.733,
     "parts": [
       [
         "en",
         0.0,
-        15.984
+        19.733
       ]
     ]
   },
   "kansai/lga/YJ3145": {
-    "script": "b5391f7fdc62953778e777d6de0c610f78867cdbd4089ef205dbb29131a12a26",
-    "sha256": "01583771005a2b473bf4a0aef8184edd38b67b3d040659c420f966a75be7ec05",
-    "bytes": 91388,
-    "seconds": 15.137,
+    "script": "e7960c4393239e23ba35c6352f2c6b9ae5aeca3caf6cd30ce7570ca5b8016373",
+    "sha256": "f5cf1c54b6c357ebb394e52e5cf10dc3000beafbdeaf8f886fd6f26dc5c0b860",
+    "bytes": 157100,
+    "seconds": 19.548,
     "parts": [
       [
         "en",
         0.0,
-        15.024
+        18.548
       ]
     ]
   },
   "kansai/pudong/YJ2112": {
-    "script": "6feb7a56a415e3a573b7f0408d1f533c04aef6fc3fdb5597320849d3477633f1",
-    "sha256": "f2c1fe98dc79b561de8686dba19d8222b43f6b623aafe17eaf6e6f3838be60d5",
-    "bytes": 97148,
-    "seconds": 16.097,
+    "script": "eb9eb025d26f9ab9515a3d139671865d0a3c8081bb813b6683822946c574e7b2",
+    "sha256": "014d5d82993ab2ff7c467d12539ff7e4e3cf9ddf221e2c395e2134d3c07c2d99",
+    "bytes": 166508,
+    "seconds": 20.733,
     "parts": [
       [
         "en",
         0.0,
-        15.984
+        19.733
       ]
     ]
   },
   "kansai/shuangliu/YJ2120": {
-    "script": "0755c67fa68c5f4ee923058905cdc1d1a1afd00ea9151d699e9dd7106a6c4c1d",
-    "sha256": "191e1659c18eba58899430b5daa8046f38f3739c40efb6672966ac9f4b671377",
-    "bytes": 97580,
-    "seconds": 16.169,
+    "script": "1fe34d00562ef5f7d0695c6ba960944b0c40216978abafb79ad3068c8e79c2fd",
+    "sha256": "f994b4a6c651a1ff416b50e9960902de808d3d4834acb3ffe364e3dc3054e9e1",
+    "bytes": 167276,
+    "seconds": 20.822,
     "parts": [
       [
         "en",
         0.0,
-        16.056
+        19.822
       ]
     ]
   },
   "kansai/xiaoshan/YJ2116": {
-    "script": "7253e87261d75575fa02c8505e93f3f3bddd31c11293deb77cc393e0302ca106",
-    "sha256": "d8c249947e4f5a734b6bfc2445776e77f8f189d55371bd33995181a7ec72f7dc",
-    "bytes": 97436,
-    "seconds": 16.145,
+    "script": "c9620939dbdea9acc8502d9e73867c2da3f513e75b2d2eb49c01103b5be90ff6",
+    "sha256": "8e1252790b5e9b40658c4d39c7df0fec20d9aefb77add14f123d80d1f469ffa2",
+    "bytes": 167084,
+    "seconds": 20.793,
     "parts": [
       [
         "en",
         0.0,
-        16.032
+        19.793
       ]
     ]
   },
   "lax/changi/YJ3142": {
-    "script": "65d99ecae1e7e3d71834dcc34f266d846f7ee1c3fa98d22a43a3bcf2dd3fd98f",
-    "sha256": "3181680c74dc88187f965e39ffee380afa427dcd0ea8d39c5da734119ab43214",
-    "bytes": 93692,
-    "seconds": 15.521,
+    "script": "2ceb9446b5d3ed544703ab49290d63ae96a464a1105874b3c8236c63baf337d3",
+    "sha256": "a4a3807bb2ded095eb0623f92f9c8b20a138f38a7b01f2379a8390566713f725",
+    "bytes": 160940,
+    "seconds": 20.022,
     "parts": [
       [
         "en",
         0.0,
-        15.408
+        19.022
       ]
     ]
   },
   "lax/daxing/YJ3106": {
-    "script": "89ed01318657f83c952adc1d825f6405d2ed8767c921a0417e788cd2dcd5cc2e",
-    "sha256": "94d93ed44e1eea6cb3ee5c1fcec7579af4cf6ce790a665f5a7ecaec9914d9f49",
-    "bytes": 98588,
-    "seconds": 16.337,
+    "script": "e334b0f2ee531f0e3e8616c149ee5f567aa6afb99fef03762fe09ff2a6a1b7d8",
+    "sha256": "91353e0d7e9f43689d59d5d004cff5840df0fd380885b53550c2a60a0be46dad",
+    "bytes": 169004,
+    "seconds": 21.03,
     "parts": [
       [
         "en",
         0.0,
-        16.224
+        20.03
       ]
     ]
   },
   "lax/hongkong/YJ3136": {
-    "script": "f0d31dfb2dbe9900acf6d1a1da0b69f5a68aa88c6d7bbf98d59e2cd1b00ee458",
-    "sha256": "c5e63d6d746be38fc7bffbf91d5beb3b7bcccbeadfdce62ab3fa5bf024775c3f",
-    "bytes": 95564,
-    "seconds": 15.833,
+    "script": "dca5431ed30da83dfa13659cd782e690e42f6a6f6dc4c0d0622985a9cfef8192",
+    "sha256": "a57c5f5b1e9c375d0474533991b7143e6a300f8fe55e4f6295ff6f146735393e",
+    "bytes": 164012,
+    "seconds": 20.407,
     "parts": [
       [
         "en",
         0.0,
-        15.72
+        19.407
       ]
     ]
   },
   "lax/hongqiao/YJ3112": {
-    "script": "2ee3be23ee20d25e662e4988c64200343843bf70ad9e4d17b08ba65e9481ca9a",
-    "sha256": "e88cb55dcfdcd40b7961ec1608dc569f1d930c36845dafca9bad70ae90c0d77a",
-    "bytes": 97724,
-    "seconds": 16.193,
+    "script": "bde4e513db5974ae5f14421905ccef155cecbea581c6033e975716f145b96ec6",
+    "sha256": "dd6a2ad9c8b2b1658b9aafd15c5adea53a2d59ad986c762e3629e82192859371",
+    "bytes": 167468,
+    "seconds": 20.852,
     "parts": [
       [
         "en",
         0.0,
-        16.08
+        19.852
       ]
     ]
   },
   "lax/jfk/YJ4104": {
-    "script": "32ae30b34b7f0855f5a6935eb58e5bc738326f29b0fd64499dd305c569f1256b",
-    "sha256": "85cc6b48d81a9ce5431c490f142f6abf75f7ffd685d653ccbf70e87c600d4e3e",
-    "bytes": 99020,
-    "seconds": 16.409,
+    "script": "785bbf269e467072ec3670065bdcd95c52aab29e484c4766363cf8ed47db2946",
+    "sha256": "cf454e2b0955329ac236cbc4bf324384b1b1da2ddd32fcd3e1e1863f35be39db",
+    "bytes": 169580,
+    "seconds": 21.118,
     "parts": [
       [
         "en",
         0.0,
-        16.296
+        20.119
       ]
     ]
   },
   "lax/kansai/YJ3148": {
-    "script": "5ddd23d2138e456860baf229ab4294171dd9b25f40822358b10e9899c6cffafa",
-    "sha256": "3bf1111bc4f5e1a15e9e7cfd195d72d09002d0a979e80353355e1a688d087a58",
-    "bytes": 94844,
-    "seconds": 15.713,
+    "script": "56cd45d310a13d722042f4088fc1c5e8cc2c77951c900fe94ede178bcbb1ebef",
+    "sha256": "51a12000f20619f7db7a66219dfd99e60ef35f1f4351166643324f5c87ef667d",
+    "bytes": 162860,
+    "seconds": 20.259,
     "parts": [
       [
         "en",
         0.0,
-        15.6
+        19.259
       ]
     ]
   },
   "lax/lga/YJ4106": {
-    "script": "326c865945444271c991f732b2956b758a4658eec61ef0d1ae36ec355fc6a79a",
-    "sha256": "905213bb0065db0adcc3d189f624117a7ea592608785a342e43b92a1f20c72d2",
-    "bytes": 92252,
-    "seconds": 15.281,
+    "script": "28530fb65eceb4f2c4235f2066848168c4bb2705ba69a46c256d301510874e13",
+    "sha256": "c345196966a295831bf412ca950bcc1142747fca3c2d3b884f181eb6f626adc5",
+    "bytes": 158444,
+    "seconds": 19.726,
     "parts": [
       [
         "en",
         0.0,
-        15.168
+        18.726
       ]
     ]
   },
   "lax/pudong/YJ3118": {
-    "script": "d3c5a936ca4055e2488ab96c0daec1c06a80dc8145856ce48fb81314f3dc98f9",
-    "sha256": "c2c2b832917c5fde51eff138446e6473003ae54826f2dc52b90605604316fa26",
-    "bytes": 96428,
-    "seconds": 15.977,
+    "script": "6b277a8ef5bff2c473e699ba7430f782e3de556d479cce4aba2c218cce24f577",
+    "sha256": "abcad7b81693455f331b083bb8cc10bd6f985b3a65ea3b29d93205d0bafeee8e",
+    "bytes": 165356,
+    "seconds": 20.585,
     "parts": [
       [
         "en",
         0.0,
-        15.864
+        19.585
       ]
     ]
   },
   "lax/shuangliu/YJ3130": {
-    "script": "388cd9fae1af1a9b1f03a5cafcaef50c7343d9142a9aeb4a489954eab4e16424",
-    "sha256": "9ea7186fc7fbfa2058229c2a1819303c53213d71223ea4b9eff5cb9afe0e02b3",
-    "bytes": 98156,
-    "seconds": 16.265,
+    "script": "9dc33c63df8d94adc3a55a880c041f8b30089d268f2071004bd483535bfe14da",
+    "sha256": "ac276ae1e38d33a49f6d2abc22f3c41f4df24da92939b0c5416388731c528cc7",
+    "bytes": 168236,
+    "seconds": 20.941,
     "parts": [
       [
         "en",
         0.0,
-        16.152
+        19.941
       ]
     ]
   },
   "lax/xiaoshan/YJ3124": {
-    "script": "fb2243346fe2c9f76239d08add7a440b4ec6621e240f31afcfe020664e264fab",
-    "sha256": "cc5506e0cabdbe690ad24bd2885f5041272e5ee8a768e7ae793ef9ead0f2e4aa",
-    "bytes": 97148,
-    "seconds": 16.097,
+    "script": "0a906af0aa3532b03f0ed0ba5c6c6d72981f83ab6319966485883b9911863569",
+    "sha256": "b7b3148fb6b63dd383ba71a41c64e02e879e49060ae81dd6e525c525f3d5d1bc",
+    "bytes": 166508,
+    "seconds": 20.733,
     "parts": [
       [
         "en",
         0.0,
-        15.984
+        19.733
       ]
     ]
   },
   "lga/changi/YJ3140": {
-    "script": "6f5415a46b92223676dfd6d59a6fba903d2030266d5d69c7a90b52647b7d805a",
-    "sha256": "171139203aeb995292ae48f4f815182b81f2ab5a48615943ba3a6c57ca36f9be",
-    "bytes": 94268,
-    "seconds": 15.617,
+    "script": "694ee671b2fb6bdd662fcc4876b53c74b86e213411d5fa4d330290006f461dd8",
+    "sha256": "9510a378c882807f02bc15325feeaa5b03b0c617f0b7a9abb3785dba641c5413",
+    "bytes": 161900,
+    "seconds": 20.141,
     "parts": [
       [
         "en",
         0.0,
-        15.504
+        19.141
       ]
     ]
   },
   "lga/daxing/YJ3104": {
-    "script": "34d3ee457310dc6ea8eb8e5d74317ffd248b45dc7110b543a01baa008b670f22",
-    "sha256": "44e6266f6e895deb439d9449acd5351babd7231ed333bf6d7ec90fbaf5b78937",
-    "bytes": 98444,
-    "seconds": 16.313,
+    "script": "9aaffb7bb9db9f8db7c4633b36acd3531646ca582316632ccfd1b20a86d1db3a",
+    "sha256": "f1422af447f83d05e57019001b6f71e8084ad8b23bd32ba35b920b5dc477ca65",
+    "bytes": 168620,
+    "seconds": 21.0,
     "parts": [
       [
         "en",
         0.0,
-        16.2
+        20.0
       ]
     ]
   },
   "lga/hongkong/YJ3134": {
-    "script": "61b2babdf363e110f6b3b11206b6bdd123ffb1df58004b63a3a4bc6c61635011",
-    "sha256": "4d5255a71296a189cf0011db654e9186bf72246659e030a4deb67399effe50a0",
-    "bytes": 95420,
-    "seconds": 15.809,
+    "script": "4d47c5d6bdd50ed6f915bdf87ac0171d95fc4c9729d2398966b09e72c7a8bdc5",
+    "sha256": "af68768f1bf8d86c5df4c17f48a66cbc3b69fc65ac0b3e60b930e38135299bb7",
+    "bytes": 163820,
+    "seconds": 20.378,
     "parts": [
       [
         "en",
         0.0,
-        15.696
+        19.378
       ]
     ]
   },
   "lga/hongqiao/YJ3110": {
-    "script": "0a46240c02aa4113df89c019660d6421b0b9ef261222aea4ba95587fa1199dd4",
-    "sha256": "3ab7c966d78e801b0dd6314b9bdfd53d7ef3a04d887601e15e1ccbceb1cc314c",
-    "bytes": 98300,
-    "seconds": 16.289,
+    "script": "daf44c2584787e985e8114d1826076aaf8f448e5252c06f144e05d736e5b9fb2",
+    "sha256": "3ad177af5c9a20568f15ebc618a18b6cd40d501bfcbc4067ec7099767335bb16",
+    "bytes": 168428,
+    "seconds": 20.97,
     "parts": [
       [
         "en",
         0.0,
-        16.176
+        19.97
       ]
     ]
   },
   "lga/jfk/YJ4102": {
-    "script": "47fe71566799341c0fa5b09477603353dff4db2080cc83704a0f79c958826001",
-    "sha256": "2e27a3c35b01752b4bef35d6a4804de7173b019e5dd515f9ce2b96b6c140c177",
-    "bytes": 98588,
-    "seconds": 16.337,
+    "script": "8ab495bd2b7d132fd1c27059eefa8464f3d0962cbd750fadf1543faa07f120e3",
+    "sha256": "f959c158d9a43334db690c11373663cae069f9a877f53081c0adf6761cb163af",
+    "bytes": 169004,
+    "seconds": 21.03,
     "parts": [
       [
         "en",
         0.0,
-        16.224
+        20.03
       ]
     ]
   },
   "lga/kansai/YJ3146": {
-    "script": "92110b5f0cd35603d7eb75b7bd51130541d04039ca3fce3738b55f0a00c18b45",
-    "sha256": "79623724beca362910cffdec204852a11636592fd1179600cd03f634bfa020b4",
-    "bytes": 95708,
-    "seconds": 15.857,
+    "script": "302eba73471f7b433a097cd629886f0bd4af8f3809b584287054c004801ea9f0",
+    "sha256": "ee34229a45bfbee66c7392f00a12cf48a5b568f6b0826ff59651a5ff80095aa9",
+    "bytes": 163436,
+    "seconds": 20.341,
     "parts": [
       [
         "en",
         0.0,
-        15.744
+        19.341
       ]
     ]
   },
   "lga/lax/YJ4105": {
-    "script": "ae138f566314c2b7218b9fa3ae548ee3b2ad34d9a673085ed4f72d2deddae9e2",
-    "sha256": "816942881467c78d338b4dedf2f851c8aa33a36dc04b924f4dd2b366cf5a4da3",
-    "bytes": 97724,
-    "seconds": 16.193,
+    "script": "2ddedd6aef6ca85151c072f916a3c426952723233e4d87fc63ef341aa2464e43",
+    "sha256": "d9d1c7a37e33fc015fc7238444260473fd44aecf9e0227155fa1312d169703f6",
+    "bytes": 167468,
+    "seconds": 20.852,
     "parts": [
       [
         "en",
         0.0,
-        16.08
+        19.852
       ]
     ]
   },
   "lga/pudong/YJ3116": {
-    "script": "222e810acea6916627ba2acb2e0ef0f25642c749dcb2ae1737ef6127dd802892",
-    "sha256": "a72e022aeaa82276e86d4fae25b55eae2e39d38aee09ad92fa2600a212750c01",
-    "bytes": 97868,
-    "seconds": 16.217,
+    "script": "73028c651553f291bf1b28089f25b92fa839744829a95cca20257c3e14a2ec1c",
+    "sha256": "05c44eba125396824571ddbd3df727870e42b94ddcd8e2473ea95ba9a1a756da",
+    "bytes": 167852,
+    "seconds": 20.882,
     "parts": [
       [
         "en",
         0.0,
-        16.104
+        19.881
       ]
     ]
   },
   "lga/shuangliu/YJ3128": {
-    "script": "834ddd6e83381ca0ec4dd72d649661827eaa6e9daae4f4867dddff8f3aa6a3e6",
-    "sha256": "f617984c620a8d3ae5c0d8b0ac7846d303d3c1962298b29b27a78d47e0e1d36a",
-    "bytes": 97292,
-    "seconds": 16.121,
+    "script": "2c9929b6b5416700eb72efee4cf7bc049d139ae8125544862f70e10e84a2b7ae",
+    "sha256": "eb61cc6c36de7bcbf20b3f225b3399d09e01faf222f0a3b8308bcda0322b1aeb",
+    "bytes": 166892,
+    "seconds": 20.763,
     "parts": [
       [
         "en",
         0.0,
-        16.008
+        19.763
       ]
     ]
   },
   "lga/xiaoshan/YJ3122": {
-    "script": "9661c8931793f9fee4c080d51de16bcb5499f76f8ee3efb16ba8bd07416f47da",
-    "sha256": "0a610a8b936e0cd0c4eafe57c6047844feba96b0f91d77fc3de1e67a1878ee52",
-    "bytes": 97148,
-    "seconds": 16.097,
+    "script": "bcc027f9f4f74b0611248517a53236c2fb4286217526485bf0efa8cb6f528e25",
+    "sha256": "ee3207d4ba7e4057d3903600739cea31cf76ffa22abe8ed42778b90c53b26c01",
+    "bytes": 166508,
+    "seconds": 20.733,
     "parts": [
       [
         "en",
         0.0,
-        15.984
+        19.733
       ]
     ]
   },
   "pudong/changi/YJ2109": {
-    "script": "c661b8e8a3a1e7013ab5f6bee116e4060d5dd6fedf7552cf682854221a03d42b",
-    "sha256": "8cd8ebbb4a474dd9bc73bcf66c4ae6058160459345707cb049d013afdace871b",
-    "bytes": 168860,
-    "seconds": 28.035,
+    "script": "3e90dcd08bd033e00ce964b9449a9658a49c29fa8d3b871d594246f8a505471b",
+    "sha256": "031b42f1f54681d6c3c279878153988a745755039f60fa13ff50957a2ae916d7",
+    "bytes": 284396,
+    "seconds": 35.472,
     "parts": [
       [
         "zh",
         0.0,
-        12.264
+        15.141
       ],
       [
         "en",
-        12.514,
-        15.408
+        15.449,
+        19.022
       ]
     ]
   },
   "pudong/daxing/YJ1104": {
-    "script": "b8f028006e0ce0d235829d661ffc9a75b470d1136745058aedc1fa86801ee663",
-    "sha256": "d63898bed1ded55add8f6524d32ae9b8925195004abe16e5b677a7bf27aa94b7",
-    "bytes": 175196,
-    "seconds": 29.091,
+    "script": "7e84016938f57f5a779bcf44782cc9d0c738b3e1e3db86723c510ff942625eed",
+    "sha256": "3a5ab8bc4d7b83c0e3aa2090110dc0083beefab75b0bbd191e8a21a5c9e9f92a",
+    "bytes": 294956,
+    "seconds": 36.775,
     "parts": [
       [
         "zh",
         0.0,
-        12.576
+        15.526
       ],
       [
         "en",
-        12.826,
-        16.152
+        15.835,
+        19.941
       ]
     ]
   },
   "pudong/hongkong/YJ1205": {
-    "script": "ea720a4b75ed60ca0853806ab8b1390e7e75089e1a09a697916e5cfaf794eee2",
-    "sha256": "ab3987b42259c818b735851883402f743588f4229063fd33163d531b653b4417",
-    "bytes": 174332,
-    "seconds": 28.947,
+    "script": "171521ce94fc737d51097aad28b9fc58ddffc6e3cf5d6ef617186de658d21013",
+    "sha256": "7da53aa00f069ea5a4b265e5be293002ed45cdbd8cd863078cebbfbff9003e5c",
+    "bytes": 293420,
+    "seconds": 36.597,
     "parts": [
       [
         "zh",
         0.0,
-        12.72
+        15.704
       ],
       [
         "en",
-        12.97,
-        15.864
+        16.012,
+        19.585
       ]
     ]
   },
   "pudong/hongqiao/YJ1110": {
-    "script": "b025a9f9b2d77d784867c3bff66a098c1defd3414a2903cbe5ee01c03fb1da44",
-    "sha256": "7f15c0970bd579278c16929cf5c5ef9e5b8ef96b3eb9adb1ccdec1a562d7f795",
-    "bytes": 175196,
-    "seconds": 29.091,
+    "script": "43810712be2629e4b4adde58a2f500c81e6b3285c84179a36c026322f0ff071a",
+    "sha256": "900afcdd6a6dbe0209322716336952e68cd9eceba60be5d3add5c7f2a3a12078",
+    "bytes": 294188,
+    "seconds": 36.682,
     "parts": [
       [
         "zh",
         0.0,
-        12.6
+        15.556
       ],
       [
         "en",
-        12.85,
-        16.128
+        15.864,
+        19.818
       ]
     ]
   },
   "pudong/jfk/YJ3113": {
-    "script": "4c7fb167832adb4eca472d99c51c8465fe2be684a20927af12eb1b07a84655d5",
-    "sha256": "2243a519987bbf4d7ac298b42195e3c5239a4f438607e393b5d97fcd3472194e",
-    "bytes": 175628,
-    "seconds": 29.163,
+    "script": "4013b6bbb6c1e05957a0946a83dab35b3c1072918cf99c86bd4f830cd83d3712",
+    "sha256": "05b919c0bbfdc2fae85fcf27086f211fc4521fecfb4cc30a220a03998b654e4f",
+    "bytes": 295724,
+    "seconds": 36.866,
     "parts": [
       [
         "zh",
         0.0,
-        12.696
+        15.674
       ],
       [
         "en",
-        12.946,
-        16.104
+        15.983,
+        19.881
       ]
     ]
   },
   "pudong/kansai/YJ2111": {
-    "script": "b41f078961002f5d37618a39e73f3ecabe7f5739b4c874431674f4076570a25b",
-    "sha256": "d37a90597cf852558ca6ffc1acbc80d86d1ecfd74d141fd096f3572bfb6e29ce",
-    "bytes": 170588,
-    "seconds": 28.323,
+    "script": "c194f9fed1fd5519cbdcbf14b555cce504aa711e3661af1224ab9f032cdec829",
+    "sha256": "b46c4da738522d07f4ee067b2b14f22fd87d0f9e8a2484ab05c6e4adea1d1df8",
+    "bytes": 287276,
+    "seconds": 35.827,
     "parts": [
       [
         "zh",
         0.0,
-        12.504
+        15.437
       ],
       [
         "en",
-        12.754,
-        15.456
+        15.746,
+        19.081
       ]
     ]
   },
   "pudong/lax/YJ3117": {
-    "script": "ee4c05e92307807825c9c913c4ffe74b7e58114c7802b4527e802c976dcc37c1",
-    "sha256": "99bbed11c4a7f2e89fac02914d498881090958b39cb89b18699c5ce88ae4a4db",
-    "bytes": 173036,
-    "seconds": 28.731,
+    "script": "172c76e95636dc69d89b30329d6057ae8c577d63b315c171a30b5a61199a6f67",
+    "sha256": "322b744b868ad5e525afb24f6098b35fd56c930ee98637122ed0290d60d55480",
+    "bytes": 291308,
+    "seconds": 36.331,
     "parts": [
       [
         "zh",
         0.0,
-        12.408
+        15.319
       ],
       [
         "en",
-        12.658,
-        15.96
+        15.627,
+        19.704
       ]
     ]
   },
   "pudong/lga/YJ3115": {
-    "script": "f9237f0ebfba73903f659833203427937454da4add67b43d7f9f225d6b8fc54c",
-    "sha256": "70f103f05e1a2006814f728da3e5a8e1d7ec91b9b59621071240810a7bbd44cf",
-    "bytes": 167276,
-    "seconds": 27.771,
+    "script": "1ac5b16b9529cc5e3fc9740cdbb31d3b1effb49c14c5fc48167a41b60fa036ac",
+    "sha256": "9a36d628d4ef8fdb0c3615b745c22ce688abe51b606bdf08a5ace33061a2ab7b",
+    "bytes": 281900,
+    "seconds": 35.146,
     "parts": [
       [
         "zh",
         0.0,
-        12.456
+        15.378
       ],
       [
         "en",
-        12.706,
-        14.952
+        15.686,
+        18.459
       ]
     ]
   },
   "pudong/shuangliu/YJ1117": {
-    "script": "ed70630063f8fb82e313d3db9f658de27e84a4d9c237444d893f18cae608620f",
-    "sha256": "7e3abb3a37499eccbded086615e0704ca8b09f6b14cc8f9de79d8d349e382689",
-    "bytes": 174620,
-    "seconds": 28.995,
+    "script": "7d93bec52d93db3c148c41f6e80df94c1a0ec6adb63fa47889f84707f3e43548",
+    "sha256": "132123d2349db501e7161c683e872ce4800a63d2251ebb6cb88e5ee8da8ab0c4",
+    "bytes": 293996,
+    "seconds": 36.657,
     "parts": [
       [
         "zh",
         0.0,
-        12.528
+        15.467
       ],
       [
         "en",
-        12.778,
-        16.104
+        15.775,
+        19.881
       ]
     ]
   },
   "pudong/xiaoshan/YJ1115": {
-    "script": "a6dd90725eb324bb532d8f1c6aec9b820c838790300a64917f102e7331dd0fce",
-    "sha256": "5078f10422260baf3a672075d3c853dd67893fb7f3b26701ea8a5f077fcfc7c4",
-    "bytes": 175052,
-    "seconds": 29.067,
+    "script": "1a6ec5b8624bbbe0000431ca00c963c2efe0179802d17f1e278b8991ce80fc1b",
+    "sha256": "790795c45fffb1a9c4124f23aecc7aed84486949e4311b2797a2bb69f2731990",
+    "bytes": 294764,
+    "seconds": 36.746,
     "parts": [
       [
         "zh",
         0.0,
-        12.624
+        15.585
       ],
       [
         "en",
-        12.874,
-        16.08
+        15.894,
+        19.852
       ]
     ]
   },
   "shuangliu/changi/YJ2117": {
-    "script": "8f362e370cfad7fba2163e910169be42e7425ce156f7d30073672fd2e3c1fdc1",
-    "sha256": "338a9262a4718a042cf1e5b6d290a572584980b955593fccf68fcbbce416e326",
-    "bytes": 168572,
-    "seconds": 27.987,
+    "script": "f54c501459f467f1adea23fff081a3e6908dbf3c4cd47c2d158475331d7fced4",
+    "sha256": "c191935787b1386e5790915cba84e10d49e905c648a44d305a935be791b6058e",
+    "bytes": 283244,
+    "seconds": 35.318,
     "parts": [
       [
         "zh",
         0.0,
-        12.288
+        15.076
       ],
       [
         "en",
-        12.538,
-        15.336
+        15.385,
+        18.933
       ]
     ]
   },
   "shuangliu/daxing/YJ1108": {
-    "script": "cd9465de146b7fdedbc6001538199ceb0d4229a201172bc6b1fd3820283342f2",
-    "sha256": "68adce082473b2f2bb749fb645f1f675a489a75422c874022ed700c7c9b968c0",
-    "bytes": 174332,
-    "seconds": 28.947,
+    "script": "4a9e1de21869f20b6deea48efd70da3439b227d14c38598315febe0f4d9a05ef",
+    "sha256": "473918322e1c827f0b3e9624b9aa477ab1e794c1a316439ccf07b7aded705b26",
+    "bytes": 293420,
+    "seconds": 36.597,
     "parts": [
       [
         "zh",
         0.0,
-        12.504
+        15.437
       ],
       [
         "en",
-        12.754,
-        16.08
+        15.746,
+        19.852
       ]
     ]
   },
   "shuangliu/hongkong/YJ1209": {
-    "script": "0694bd5ac98fb1aa0ee0f5ca2a50aa027e9b1903cad97a067ca47ff5838ee0b7",
-    "sha256": "53eafaa5620303211b8e8576d95a1cc772f4b0527a4b02e6bd8d21a25fdcb460",
-    "bytes": 174044,
-    "seconds": 28.899,
+    "script": "c653f2a3d98666cd97de6ab0b5a2aca772cf8d9dc1d32a6e4ef105d031e3578b",
+    "sha256": "05e7255a17b897ce49b65e9968c0c56d0960a1fcfd45adc36b10ee4264b44cb9",
+    "bytes": 293036,
+    "seconds": 36.538,
     "parts": [
       [
         "zh",
         0.0,
-        12.72
+        15.704
       ],
       [
         "en",
-        12.97,
-        15.816
+        16.012,
+        19.526
       ]
     ]
   },
   "shuangliu/hongqiao/YJ1114": {
-    "script": "e85bba512059fe3a98c4f13295ab721297d508394dab2f5872f3d062aa99671f",
-    "sha256": "05a80acd786add6ee6bdb47fdfdbdd67f70f47f12d5b7d31ac1f109015630684",
-    "bytes": 174764,
-    "seconds": 29.019,
+    "script": "d8d7d992b39395445d8753ba024b6a9679e507956b9aca9cf51f88c40d2d46ae",
+    "sha256": "ba82e358a8e7e6ba40031e3874e4a983d307001d5a3662dba221415a9af9433f",
+    "bytes": 294188,
+    "seconds": 36.686,
     "parts": [
       [
         "zh",
         0.0,
-        12.6
+        15.556
       ],
       [
         "en",
-        12.85,
-        16.056
+        15.864,
+        19.822
       ]
     ]
   },
   "shuangliu/jfk/YJ3125": {
-    "script": "a2671fc47697a6ae2d734e26e2eb813fd866ccc684885973861fc4f9291b5d97",
-    "sha256": "c5976cb7126956463d4d278aa2b22979ec9a385f32c4c8c99dfafa7f5d3dabad",
-    "bytes": 175628,
-    "seconds": 29.163,
+    "script": "15466c5aa1df2b47b838305f863a91d96ae3de66ab540c5b0b88f750e928a2f7",
+    "sha256": "2cf7bcf3dbc8b8d85fd6ef623e9a0523694fb9d926079ba0aa676c0a74c3e669",
+    "bytes": 295724,
+    "seconds": 36.866,
     "parts": [
       [
         "zh",
         0.0,
-        12.648
+        15.615
       ],
       [
         "en",
-        12.898,
-        16.152
+        15.923,
+        19.941
       ]
     ]
   },
   "shuangliu/kansai/YJ2119": {
-    "script": "ebd378231f4cd66f015e1dc1d596f511332c68acf4c1228a44af5c46bf084141",
-    "sha256": "9230887074004f16218a1d8e1b52e7d7735f41afad220abe50898f1ae01dc142",
-    "bytes": 171020,
-    "seconds": 28.395,
+    "script": "9e70b8305c2f5cbfe3075a361dfa056799c6859346222382a908b4aa301057c9",
+    "sha256": "712a9f35573872b7cf4a668d7002d361058431b0c5aeb9c3fdbd4a0ce9edb161",
+    "bytes": 288044,
+    "seconds": 35.916,
     "parts": [
       [
         "zh",
         0.0,
-        12.456
+        15.378
       ],
       [
         "en",
-        12.706,
-        15.576
+        15.686,
+        19.23
       ]
     ]
   },
   "shuangliu/lax/YJ3129": {
-    "script": "66fa830031786c7503d52f09251b9d2651289a476d64acc87fa9a7ad40089a16",
-    "sha256": "b78afd50857e2a3c70e4053de73f7f50974b2610da7b9d274eddbe544bf6545c",
-    "bytes": 172460,
-    "seconds": 28.635,
+    "script": "c1a7851e38e3e624a8f7551cd409b5c935b9f38578eb914f9801a5847908e609",
+    "sha256": "c2ee71ebddea15b07cea09fd5e633f8131513c34364aecfb3fd109a6d88fdee4",
+    "bytes": 290348,
+    "seconds": 36.212,
     "parts": [
       [
         "zh",
         0.0,
-        12.408
+        15.319
       ],
       [
         "en",
-        12.658,
-        15.864
+        15.627,
+        19.585
       ]
     ]
   },
   "shuangliu/lga/YJ3127": {
-    "script": "c6036b031d5bd832b90b92d3b2f37389f5f8d5c46f9f887b454d2a636ef33e97",
-    "sha256": "7207f21ed516f3a41825c6181436a0b5217c1a95727c2b54f2daaddb24be098f",
-    "bytes": 167564,
-    "seconds": 27.819,
+    "script": "c1938a6c6e5d6c5a616ea2a56a1b2eb8f7c1e280ab52cb87301124e146322aa6",
+    "sha256": "929a143b6f1a8653962eef765044359a06b2e507feccaee64df09da166b952c9",
+    "bytes": 281516,
+    "seconds": 35.109,
     "parts": [
       [
         "zh",
         0.0,
-        12.48
+        15.407
       ],
       [
         "en",
-        12.73,
-        14.976
+        15.716,
+        18.393
       ]
     ]
   },
   "shuangliu/pudong/YJ1118": {
-    "script": "4f439f972d034226499e583f945b175104e04145efa1a5a12171c2ac4db9d207",
-    "sha256": "6ba1e7a3af1b90461216095c909d684a214f73a3dfbe35ed1bf1de3f7021ab07",
-    "bytes": 172748,
-    "seconds": 28.683,
+    "script": "3475ce30c5c0a58358245ee0a80537511c8381b6b510bff3700b554518fa8fd2",
+    "sha256": "7a0c740362f5a04db21e6558862f7ea8972933a16e720372347719d213f95ea7",
+    "bytes": 290924,
+    "seconds": 36.272,
     "parts": [
       [
         "zh",
         0.0,
-        12.48
+        15.407
       ],
       [
         "en",
-        12.73,
-        15.84
+        15.716,
+        19.556
       ]
     ]
   },
   "shuangliu/xiaoshan/YJ1120": {
-    "script": "f0bc61db75f9e07623dc2edd4a71caf157872c39b59989cb04e95b4d57001fdd",
-    "sha256": "466f4c58ab27772f45ad0fd7d236632a63dfee5b191e4a3eb8bf84d169a1c2f4",
-    "bytes": 174764,
-    "seconds": 29.019,
+    "script": "7976589cd8e805a2851a5f9d5418ff593a7e439bf56ea395ad29ecd30572c06b",
+    "sha256": "9e142e68b023b0c5e6186713c6f86e28f4a228010e828abaee2b9b04be7b2510",
+    "bytes": 294188,
+    "seconds": 36.686,
     "parts": [
       [
         "zh",
         0.0,
-        12.552
+        15.496
       ],
       [
         "en",
-        12.802,
-        16.104
+        15.805,
+        19.881
       ]
     ]
   },
   "xiaoshan/changi/YJ2113": {
-    "script": "82bd8746a7ffd875f8d862d98854436de7825a98b452c1e54836178ab1899b5b",
-    "sha256": "60b59341a1fc01474837af38350b7dfb15194dc9138c20b5df435c0d778eab07",
-    "bytes": 167996,
-    "seconds": 27.891,
+    "script": "a9ff01dfe356cdc9a6f9e8412983cc78d84c5272241015f320ccab75d396b15a",
+    "sha256": "9fc4781a181b469e56b892005fd9f7ab6569fea99cf00276bd8185607424b284",
+    "bytes": 282284,
+    "seconds": 35.2,
     "parts": [
       [
         "zh",
         0.0,
-        12.288
+        15.076
       ],
       [
         "en",
-        12.538,
-        15.24
+        15.385,
+        18.815
       ]
     ]
   },
   "xiaoshan/daxing/YJ1106": {
-    "script": "6784409bc1347bb1728181bd0d14dadacaf678879fa062b4bbdb49dc719095f7",
-    "sha256": "46355be0d8efbaf3d2d1b47ee750c85fcb61148a99ecf6e871edfcf83655b74e",
-    "bytes": 175484,
-    "seconds": 29.139,
+    "script": "7a12b8c4e4428a436b57bf544fb046f5d9bb9de263ac794b3997d9e503cf841f",
+    "sha256": "b01843f23e938c0e72c0ffbc25b2e4e53e85f1882d8f91fe9695d2020b83e0e8",
+    "bytes": 295340,
+    "seconds": 36.834,
     "parts": [
       [
         "zh",
         0.0,
-        12.552
+        15.496
       ],
       [
         "en",
-        12.802,
-        16.224
+        15.805,
+        20.03
       ]
     ]
   },
   "xiaoshan/hongkong/YJ1207": {
-    "script": "87fa1fedbd3aea8c2e9b9b0eebe4e3532f858caa76db75864dc8e49d792d65a3",
-    "sha256": "1ceb614deed6517d8c14a4f61fc7e261d34f45088c2fdfe2c4f56c736a57bbc5",
-    "bytes": 174044,
-    "seconds": 28.899,
+    "script": "e29425df6738f7d4122f58f7370a4fd767bd5ef0a0bf91b74ac94982d62eae53",
+    "sha256": "1da288f9bdf65d9fde0125b17aa87ee1e2300e512d46e566a739d3714950f3c6",
+    "bytes": 293036,
+    "seconds": 36.538,
     "parts": [
       [
         "zh",
         0.0,
-        12.72
+        15.704
       ],
       [
         "en",
-        12.97,
-        15.816
+        16.012,
+        19.526
       ]
     ]
   },
   "xiaoshan/hongqiao/YJ1112": {
-    "script": "816684f131ad30b3a3bdb816d0ae9dd5e1030e9ff928582766cb41b031310b4a",
-    "sha256": "1be2b4b7738cc196e20c264c113125513a480d84e116d022f5555d36559f7e4c",
-    "bytes": 174188,
-    "seconds": 28.923,
+    "script": "b97b77d31fc741629ef5e361b7c4aa824c9b22fe7a6fa2f8aa0a530cb7d8b8b2",
+    "sha256": "467efc013d7312ab7d642ca71161d9982820284506e594b6d4ae8b152bcac921",
+    "bytes": 293228,
+    "seconds": 36.568,
     "parts": [
       [
         "zh",
         0.0,
-        12.504
+        15.437
       ],
       [
         "en",
-        12.754,
-        16.056
+        15.746,
+        19.822
       ]
     ]
   },
   "xiaoshan/jfk/YJ3119": {
-    "script": "a241d62e69570e8b90fc22fd879cc28ab94b09a762701f8ca9887202b97cb213",
-    "sha256": "a7c845675ed173388441c646495265049a65ef1631b18e8266bee5c7945301c0",
-    "bytes": 175484,
-    "seconds": 29.139,
+    "script": "030521a301de5884d377eec79dc9228f49646683ff743f98b99147d8c164e56b",
+    "sha256": "51e14a0996e14f590e68e56ee62d909540650ab9039b68ff801c7f935ea7ebf2",
+    "bytes": 294572,
+    "seconds": 36.738,
     "parts": [
       [
         "zh",
         0.0,
-        12.672
+        15.548
       ],
       [
         "en",
-        12.922,
-        16.104
+        15.856,
+        19.881
       ]
     ]
   },
   "xiaoshan/kansai/YJ2115": {
-    "script": "f0329824db00c09e59df76d7b28a1c5b41046e870d7f03e9a70a9368bb4e3e50",
-    "sha256": "131801ca0e33413092f8312214b651112db178315d6d588d47de7db8d86bdfdf",
-    "bytes": 171596,
-    "seconds": 28.491,
+    "script": "911cea7a58c63f1a4945f4d9560ab59ace22fff798db7ee63519ead5d3e0167d",
+    "sha256": "f893613088aee24f3b92d2f812663201aa9f4b6cc2c088a78a4751d449569acd",
+    "bytes": 289004,
+    "seconds": 36.035,
     "parts": [
       [
         "zh",
         0.0,
-        12.504
+        15.437
       ],
       [
         "en",
-        12.754,
-        15.624
+        15.746,
+        19.289
       ]
     ]
   },
   "xiaoshan/lax/YJ3123": {
-    "script": "61c0d18c3f6931774da1b122cb05c710a3b6c8d7286e06341c7a2591237a458e",
-    "sha256": "0f4d782b5e1f17a40f0a725676d64b9c7e6c70ad86bcf09dffb4d2840eb7319b",
-    "bytes": 172748,
-    "seconds": 28.683,
+    "script": "f64916d2fa8bb07201fd55714d5815e1d116841b486bd78154a939a4967190a5",
+    "sha256": "63ea0800df1013fd19c6394a3769a69d910267c285e61d3a57dce1b4727da746",
+    "bytes": 290924,
+    "seconds": 36.272,
     "parts": [
       [
         "zh",
         0.0,
-        12.456
+        15.378
       ],
       [
         "en",
-        12.706,
-        15.864
+        15.686,
+        19.585
       ]
     ]
   },
   "xiaoshan/lga/YJ3121": {
-    "script": "1364c9bd0879db7c30657b6e350c4bd681d818814cb52c896fcf4d2d71728e40",
-    "sha256": "45532ef061286169bb98825fa6928c98a5cb93b3d2d64a9d7985408147cd914d",
-    "bytes": 166556,
-    "seconds": 27.651,
+    "script": "7169ce74fd42a57d7e5435c0b5b93b20ff3009ca1a7336178b5ebb260cc557c5",
+    "sha256": "559adb13c63e3f803484af9c7959c1281550de5e27bc30253526024b95297bde",
+    "bytes": 280748,
+    "seconds": 34.998,
     "parts": [
       [
         "zh",
         0.0,
-        12.432
+        15.348
       ],
       [
         "en",
-        12.682,
-        14.856
+        15.657,
+        18.341
       ]
     ]
   },
   "xiaoshan/pudong/YJ1116": {
-    "script": "ed8a4bcf695fa0960bf4768309260de8f74bf7979040ab9f52944a9430369357",
-    "sha256": "f9262f55d70d979a970089f733df9f4f37f1b3bf3edfd9bd17c99fa889f0e81c",
-    "bytes": 174188,
-    "seconds": 28.923,
+    "script": "5031f2ace7b9dd1cb5f4f5570cbd4f7fe52b1cc1bd1cfdddf81e97d6084acec3",
+    "sha256": "a895d63be5ef631e4b9a9436801bcd6d33003d821cbe1c98389e9de7f6ae3820",
+    "bytes": 293228,
+    "seconds": 36.568,
     "parts": [
       [
         "zh",
         0.0,
-        12.504
+        15.437
       ],
       [
         "en",
-        12.754,
-        16.056
+        15.746,
+        19.822
       ]
     ]
   },
   "xiaoshan/shuangliu/YJ1119": {
-    "script": "43321e47f5087398cecc8329c46e0b026e97040e8cc0d26e7159fb10583f2beb",
-    "sha256": "7204c7795fb284ba93c1ea6e8edbee9c4f592e9c34bf93fbe85cf2b4df4ff9ef",
-    "bytes": 174332,
-    "seconds": 28.947,
+    "script": "3a8baaf364ca374333bb790ffd6e22f9e566b214e50bcf76a61c60a582e23730",
+    "sha256": "7821d0656e429fe7721b0f1d4c291ca6d7a65ee4c1c803bbc7b7cdc86fbd9ba9",
+    "bytes": 293420,
+    "seconds": 36.597,
     "parts": [
       [
         "zh",
         0.0,
-        12.528
+        15.467
       ],
       [
         "en",
-        12.778,
-        16.056
+        15.775,
+        19.822
       ]
     ]
   }

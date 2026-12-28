@@ -5,14 +5,14 @@ import {connect} from './cdp.mjs';
 import {chooseMapAirport} from './airport-selection.mjs';
 import {evidenceDirectory,writeEvidence} from './qa/run.mjs';
 import {AIRLINE_ROUTES} from '../game/src/missions/catalog.js';
+import sounds from '../game/src/audio/boarding-sounds.json' with {type:'json'};
 import {boardingSource} from '../game/src/audio/boarding-announcement.js';
 
 const [url,scenario]=process.argv.slice(2);
 assert(['loop','change','failure'].includes(scenario));
 const dir=await evidenceDirectory('boarding',scenario);
-const b=await connect(url,...(scenario==='loop'?[1280,800]:[1024,640]),process.argv[4]),log=[],start=Date.now();
+const b=await connect(url,...(scenario==='loop'?[960,600]:[900,540]),process.argv[4]),log=[],start=Date.now();
 const card='.dispatch-card',primary=card+' .primary-button';
-const playing='document.querySelector("audio")?.paused===false';
 const ready='document.querySelector(".dispatch-card .primary-button")?.disabled===false';
 const settle=()=>b.evaluate('new Promise(r=>requestAnimationFrame(r))');
 async function click(selector){
@@ -21,11 +21,10 @@ async function click(selector){
 }
 async function observe(label){
  const info=await b.evaluate(`(()=>{
-  const a=document.querySelector('audio'),c=document.querySelector('.dispatch-card');
+  const c=document.querySelector('.dispatch-card');
   return {lang:document.documentElement.lang,flight:c?.querySelector('header b')?.innerText,
    button:c?.querySelector('.primary-button')?.innerText,stage:c?.querySelector('.airport-loading')?.innerText,
-   error:c?.querySelector('[role=alert]')?.innerText,src:a?.getAttribute('src'),paused:a?.paused,
-   time:a?.currentTime,duration:a?.duration,muted:a?.muted};
+   error:c?.querySelector('[role=alert]')?.innerText};
  })()`);
  log.push({label,ms:Date.now()-start,...info});console.log(log.at(-1));
  return info;
@@ -36,6 +35,7 @@ async function language(lang){
 }
 async function route(id){
  const route=AIRLINE_ROUTES.find(r=>r.id===id);
+ if(await b.evaluate('document.querySelector(".enter-flight").dataset.routeId')===id)return route;
  if(scenario==='loop'){
   await click('[data-route-slot=origin]');
   await chooseMapAirport(b,route.origin);await chooseMapAirport(b,route.destination);
@@ -56,23 +56,153 @@ async function route(id){
 function throttle(on){
  return b.send('Network.emulateNetworkConditions',{offline:false,latency:on?600:0,downloadThroughput:on?1400000:-1,uploadThroughput:-1});
 }
-// Retain references only in the observer, including detached players. Record
-// actual DOM events without replacing play(), timers, loading or simulation.
-let probe;
-async function events(){
- const {result}=await b.send('Runtime.callFunctionOn',{objectId:probe,functionDeclaration:'function(){return this()}',returnByValue:true});
+// Observe the briefing's output with a silent side branch. Do not replace
+// start(), fetch(), timers or any game state. Keep samples in the page.
+async function monitor(nodes){
+ const gains=nodes.filter(n=>n instanceof GainNode&&n.context.state==='running');
+ const output=gains.find(g=>gains.filter(n=>n.context===g.context).length===1);
+ if(!output)return null;
+ const c=output.context,rate=c.sampleRate;
+ const module=new Blob([`
+ registerProcessor('capture',class extends AudioWorkletProcessor{
+  data=new Float32Array(4096);
+  i=0;
+  process(inputs){
+   const samples=inputs[0][0];
+   if(samples){
+    this.data.set(samples,this.i);
+    this.i+=samples.length;
+    if(this.i===this.data.length){
+     this.port.postMessage({frame:currentFrame+samples.length-this.i,data:this.data});
+     this.i=0;
+    }
+   }
+   return true;
+  }
+ });`],{type:'text/javascript'});
+ const url=URL.createObjectURL(module);
+ try{await c.audioWorklet.addModule(url);}finally{URL.revokeObjectURL(url);}
+ const tap=new AudioWorkletNode(c,'capture',{numberOfOutputs:0});
+ let frame,zero,count=0,peak=0;
+ const data=new Float32Array(95*rate);
+ tap.port.onmessage=({data:chunk})=>{
+  frame??=chunk.frame;
+  const start=chunk.frame-frame;
+  if(start+chunk.data.length>data.length)return;
+  data.set(chunk.data,start);
+  count=start+chunk.data.length;
+  for(let i=0;i<chunk.data.length;i++){
+   const value=Math.abs(chunk.data[i]);
+   if(value>.0001)zero??=start+i;
+   peak=Math.max(peak,value);
+  }
+ };
+ output.connect(tap);
+ return async (action,urls)=>{
+  const info={state:c.state,clock:c.currentTime,gain:output.gain.value,rate,peak,frame,zero,
+   elapsed:zero==null?0:(count-zero)/rate};
+  if(action!=='measure')return info;
+  // Decode references *after* recording. Enumerating live source nodes
+  // while the scene loads can stall decoding or miss an already ended tone.
+  const buffers=[];
+  for(const url of urls){
+   const response=await fetch(url,{cache:'force-cache'});
+   buffers.push(await c.decodeAudioData(await response.arrayBuffer()));
+  }
+  const [terminal,tone,voice]=buffers;
+  const bed=terminal.getChannelData(0);
+  // Locate the actual random start in the decoded stereo loop. Match using
+  // one channel, then measure the residual after subtracting the known bed.
+  // Web Audio interpolates a sub-frame start (25 ms is 1102.5 frames
+  // at 44.1 kHz). Check both phases against the recorded samples.
+  let offset,phase,best=Infinity;
+  for(const f of [0,.5])for(let i=0;i<bed.length;i++){
+   let error=0;
+   for(let k=0;k<1600&&error<best;k+=31){
+    const j=(i+k)%bed.length;
+    error+=(data[zero+k]-bed[j]*(1-f)-bed[(j+1)%bed.length]*f)**2;
+   }
+   if(error<best){best=error;offset=i;phase=f;}
+  }
+  const residual=data.slice(zero,zero+Math.round(info.elapsed*rate));
+  for(let i=0;i<residual.length;i++){
+   const j=(i+offset)%bed.length;
+   residual[i]-=bed[j]*(1-phase)+bed[(j+1)%bed.length]*phase;
+  }
+  // Find each onset in the rendered samples, including leading quiet frames.
+  function locate(node,expected){
+   const signal=node.getChannelData(0);
+   const at=i=>signal[i]*(1-phase)+signal[i+1]*phase;
+   let sample,score=Infinity;
+   for(let i=Math.round((expected-.25)*rate);i<(expected+.25)*rate;i++){
+    let error=0;
+    for(let k=0;k<rate*.72&&error<score;k+=83)error+=(residual[i+k]-at(k))**2;
+    if(error<score){score=error;sample=i;}
+   }
+   let maxError=0;
+   for(let i=1;i<signal.length-1&&sample+i<residual.length;i++){
+    maxError=Math.max(maxError,Math.abs(residual[sample+i]-at(i)));
+   }
+   return {seconds:sample/rate,maxError};
+  }
+  const first=locate(tone,5),speech=locate(voice,first.seconds+tone.duration);
+  const end=speech.seconds+voice.duration;
+  const next=info.elapsed>end+31?locate(tone,end+30):null;
+  let gapPeak=0;
+  for(let i=Math.ceil(end*rate)+1;i<Math.floor((next?.seconds??end)*rate)-1;i++)gapPeak=Math.max(gapPeak,Math.abs(residual[i]));
+  return {...info,offset:offset/rate,wraps:Math.floor((offset+residual.length)/bed.length),
+   first,speech,end,next,gapPeak};
+ };
+}
+
+let probe,urls,networkStart;
+async function audioNodes(type){
+ const {result}=await b.send('Runtime.evaluate',{expression:type+'.prototype'});
+ return (await b.send('Runtime.queryObjects',{prototypeObjectId:result.objectId})).objects.objectId;
+}
+async function attach(){
+ const nodes=await audioNodes('GainNode');
+ const {result,exceptionDetails}=await b.send('Runtime.callFunctionOn',{objectId:nodes,
+  functionDeclaration:'function(){return ('+monitor.toString()+')(this)}',awaitPromise:true});
+ if(exceptionDetails)throw Error(exceptionDetails.exception.description);
+ probe=result.objectId;
+}
+async function audio(action='read'){
+ const args=[{value:action}];
+ if(action==='measure')args.push({value:urls});
+ const {result,exceptionDetails}=await b.send('Runtime.callFunctionOn',{objectId:probe,
+  functionDeclaration:'function(...args){return this(...args)}',arguments:args,returnByValue:true,awaitPromise:true});
+ if(exceptionDetails)throw Error(exceptionDetails.exception.description);
  return result.value;
 }
+async function until(condition,seconds){
+ const start=Date.now();
+ while(Date.now()-start<seconds*1000){
+  const info=await audio();
+  if(condition(info))return info;
+  await sleep(200);
+ }
+ throw Error('Audio stalled: '+JSON.stringify(await audio()));
+}
 async function open(route,slow=false){
- if(slow)await throttle(true);
- await click('.enter-flight');
- await b.waitFor(playing+' && document.querySelector("audio").currentTime>0',30000);
+ const src=boardingSource(route);
+ urls=[...['terminal','chime'].map(kind=>src.slice(0,src.lastIndexOf('/')+1)+sounds[kind].sha256.slice(0,20)+'.flac'),src];
+ networkStart=b.events.length;
+ await throttle(true);
+ // Hold media requests until the observer is connected even with a warm
+ // HTTP cache. The browser still fetches and decodes the real responses.
+ await b.send('Fetch.enable',{patterns:[{urlPattern:'*boarding-announcements/*'}]});
+ await b.click('.enter-flight');
+ await attach();
+ assert(probe,'No briefing audio output');
+ await b.send('Fetch.disable');
+ const media=await until(a=>a.elapsed>0,30);
+ log.push(media);console.log(media);
+ await throttle(false);
  const first=await observe('playing');
- assert.equal(first.src,boardingSource(route));
  assert(first.flight.startsWith(route.flight.number));
  if(slow){
   assert(first.stage&&await b.evaluate('document.querySelector(".dispatch-card .primary-button").disabled'));
-  await throttle(false);
   await b.screenshot(dir+'/loading.png');
  }
  return first;
@@ -82,7 +212,7 @@ async function checkReady(name='ready'){
   if(await b.evaluate(ready)){
    await observe(name);await b.screenshot(dir+'/'+name+'.png');return;
   }
-  if(i%5===0)assert(!(await observe('loading')).error);
+  if(i%3===0)assert(!(await observe('loading')).error);
   await sleep(2000);
  }
  assert.fail('Scene did not become ready');
@@ -90,28 +220,33 @@ async function checkReady(name='ready'){
 async function exit(action){
  await click(action);
  await b.waitFor('!document.querySelector(".dispatch-card")');
- const {players}=await events();
- assert(players.length&&players.every(p=>p.paused&&!p.src));
- assert.equal(await b.evaluate('document.querySelectorAll("audio").length'),0);
+ if(probe)assert.equal((await audio()).state,'closed');
  if(action===primary)await b.waitFor('window.__flightSim.snapshot().playing');
  else await b.waitFor('!!document.querySelector(".world-route-map")');
  await observe(action);
 }
+async function measure(loop){
+ const requests=b.events.slice(networkStart).filter(e=>e.method==='Network.responseReceived').map(e=>e.params.response);
+ for(const url of urls)assert(requests.some(r=>r.url.endsWith(url)&&r.status===200),url);
+ const info=await audio('measure');
+ log.push(info);console.log(info);
+ assert.equal(info.gain,1);
+ assert(info.peak>.1&&info.peak<1);
+ assert(Math.abs(info.first.seconds-5)<.002);
+ assert(Math.abs(info.speech.seconds-info.first.seconds-2.75)<.002);
+ for(const track of [info.first,info.speech])assert(track.maxError<.001,'Unexpected change to background or PA');
+ if(loop){
+  assert(info.wraps>=2&&info.next);
+  assert(Math.abs(info.next.seconds-info.end-30)<.002);
+  assert(info.next.maxError<.001&&info.gapPeak<.001);
+ }
+ return info;
+}
 try{
  await b.waitFor('!!window.__flightSim&&!!document.querySelector(".stage-tabs,.world-route-map")',90000);
  await b.send('Network.enable');
- probe=(await b.send('Runtime.evaluate',{expression:`(()=>{
-  const players=[],history=[];
-  for(const type of ['play','playing','ended','error','volumechange'])document.addEventListener(type,e=>{
-   const a=e.target;
-   if(!(a instanceof HTMLAudioElement))return;
-   if(!players.includes(a))players.push(a);
-   history.push({type,at:performance.now(),player:players.indexOf(a),src:a.getAttribute('src'),time:a.currentTime,
-    muted:a.muted,active:players.filter(p=>!p.paused).length});
-  },true);
-  return ()=>({history,players:players.map(a=>({paused:a.paused,src:a.getAttribute('src')}))});
- })()`})).result.objectId;
- await language(scenario==='loop'?'en':'zh-CN');
+ const loop=scenario==='loop';
+ await language(loop?'en':'zh-CN');
  if(!await b.evaluate('!!document.querySelector(".world-route-map")'))await click('[data-stage-id=airline]');
  await b.waitFor('!!document.querySelector(".world-route-map")');
  if(scenario==='failure'){
@@ -119,51 +254,39 @@ try{
   await b.send('Network.setCacheDisabled',{cacheDisabled:true});
   await b.send('Network.setBlockedURLs',{urls:['*boarding-announcements*']});
   await click('.enter-flight');
-  await b.waitFor('document.querySelector("audio")?.hasAttribute("src")===false');
-  assert((await events()).history.some(e=>e.type==='error'));
-  await observe('audio-error');
-  await checkReady();await exit(primary);
- }else{
-  const loop=scenario==='loop';
-  const first=await open(await route(loop?'sha-pvg':'sin-sha'),true);
-  assert.equal(first.lang,loop?'en':'zh-CN');
-  await language(loop?'zh-CN':'en');
-  assert.equal((await observe('language')).src,first.src);
-  await click('.sound-button');assert.equal((await observe('mute')).muted,true);
-  await click('.sound-button');assert.equal((await observe('unmute')).muted,false);
   await checkReady();
+  assert(b.events.filter(e=>e.method==='Network.loadingFailed'&&e.params.blockedReason==='inspector').length>=3);
+  await exit(primary);
+ }else{
+  const selected=await route(loop?'pkx-sha':'sin-sha');
+  await open(selected,loop);
+  await language(loop?'zh-CN':'en');
+  await checkReady();
+  assert.equal((await audio()).state,'running');
   if(loop){
-   const waitingSince=Date.now();
-   for(let i=1;i<=3;i++){
-    while((await events()).history.filter(e=>e.type==='ended').length<i){
-     assert(Date.now()-waitingSince<180000,'Announcement stalled');
-     await sleep(500);
-    }
-    await observe('ended '+i);
-   }
-   const {history}=await events(),plays=history.filter(e=>e.type==='play'),ends=history.filter(e=>e.type==='ended');
-   assert.equal(plays.length,3);
-   for(let i=1;i<=2;i++){
-    const gap=plays[i].at-ends[i-1].at;
-    console.log('gap ms',gap);
-    assert(gap>=29950&&gap<32000);
-   }
-  }
-  if(!loop)await b.waitFor(playing+' && document.querySelector("audio").currentTime<8',50000);
-  await exit('.edit-route');
-  const next=await open(await route(loop?'pvg-sha':'sin-pvg'));
-  assert.notEqual(next.src,first.src);
-  if(loop)await exit('.edit-route');
-  else{
-   await checkReady('changed-ready');
-   await b.waitFor(playing+' && document.querySelector("audio").currentTime<8',50000);
+   await until(a=>a.elapsed>78,90);
+   await measure(true);
+   await until(a=>a.elapsed>82,12);
    await exit(primary);
+  }else{
+   await until(a=>a.elapsed>29,40);
+   const first=await measure(false);
+   await click('.sound-button');assert.equal((await audio()).gain,0);
+   await click('.sound-button');assert.equal((await audio()).gain,1);
+   await exit('.edit-route');
+   const old=probe;
+   await open(selected);
+   await until(a=>a.elapsed>9,15);
+   assert.notEqual((await measure(false)).offset,first.offset);
+   await exit('.edit-route');
+   const reopened=probe;
+   await open(await route('sin-pvg'));
+   await checkReady('changed-ready');
+   await until(a=>a.elapsed>10,20);
+   await measure(false);
+   await exit(primary);
+   for(probe of [old,reopened])assert.equal((await audio()).state,'closed');
   }
-  const {history,players}=await events();
-  assert.equal(players.length,2);
-  assert(history.every(e=>e.active<=1&&e.src===(e.player?next.src:first.src)));
-  const changed=history.findIndex(e=>e.player===1);
-  assert(changed>0&&history.slice(changed).every(e=>e.player===1));
  }
  assert(!b.events.some(e=>e.method==='Runtime.exceptionThrown'));
  console.log(scenario,'passed',Date.now()-start);
@@ -172,7 +295,7 @@ try{
  await b.screenshot(dir+'/failed.png').catch(()=>{});
  throw error;
 }finally{
- const media=await events().catch(()=>null);
+ const media=probe?await audio().catch(()=>null):null;
  const network=b.events.filter(e=>e.method==='Network.responseReceived').map(({params:{response:r}})=>[r.url,r.status,r.fromDiskCache]);
  await b.close();
  await writeEvidence(dir+'/result.json',JSON.stringify({log,media,network},null,2));

@@ -82,18 +82,30 @@ including +/- actions, mode indicators and the vertical stick arrangement.
 
 ### Boarding announcements
 
-The route briefing plays one self-hosted MP3 per passenger flight from
-`public/assets/boarding-announcements/`. The origin determines the languages.
-`ops/boarding-script.mjs` uses the airport registry, translations and published
-passenger numbers. It spells out letters and digits independently of ATC.
-Run `python3 ops/generate-boarding-announcements.py` with the project's
-edge-tts and FFmpeg dependencies to bake new lines. Optional positional
-flight numbers limit recording to those flights. Xiaoxiao and Jenny read the
-Chinese and English texts. The mix adds a short room reflection and targets
-−18 LUFS. The clip index records the script identity, measured part offsets
-and durations in seconds, byte length and SHA-256. After replacing a clip,
-remove its unreferenced predecessor and run
-`node --test game/tests/boarding-announcement.test.mjs`.
+Each airline briefing plays a random offset of the stereo terminal loop.
+The first chime starts five seconds into that loop. Each route's single MP3
+follows the chime, with another chime 30 seconds after the announcement ends.
+The two shared FLACs and route MP3s live in `public/assets/boarding-announcements/`.
+The origin determines the languages. `ops/boarding-script.mjs` uses the airport
+registry, translations and published passenger numbers. It spells out letters
+and digits independently of ATC. Xiaoxiao and Jenny read Chinese and English.
+
+Run `python3 ops/generate-boarding-announcements.py [flight numbers...]` with
+NumPy, SciPy and FFmpeg with Rubber Band. Unchanged v2 clips are reused.
+The initial migration takes the verified v1 language segments. New lines use
+edge-tts. Each take is stretched once at 0.81 tempo with unchanged pitch,
+then processed with a light PA filter and a diffuse hall response matched to
+the supplied YJ1101 approval mix. Pass `--sounds TERMINAL_MP3 CHIME_MP3`
+to rebuild the shared tracks from the supplied Dec 28 09:20 and Dec 27 20:40
+recordings respectively. The generator crossfades the terminal recording
+over one second and removes the chime's leading and trailing silence.
+
+`boarding-clips.json` records the script identity and measured language
+offsets. It and `boarding-sounds.json` include decoded durations in seconds,
+byte lengths and SHA-256. Remove unreferenced predecessors after replacing
+assets. Run `node --test game/tests/boarding-announcement.test.mjs`. For
+real playback checks use `node ops/check-boarding-announcement.mjs URL loop`,
+then `change` and `failure` on a local static build with Chromium CDP.
 
 ### Flight audio
 

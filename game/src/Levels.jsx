@@ -274,8 +274,8 @@ function Catalog({catalogViews,stage,progress,historyProgress,currentId,onChoose
   </div>
   <aside className="level-detail">
    <div className="detail-scroll" ref={detail} onScroll={savePosition} tabIndex={0}>
-    {history?<div className="event-date"><time dateTime={level.eventDate}>{level.eventDate}</time>
-     <span>{level.category==='历史改编'?'历史改编':'事件重现'}</span></div>:<Scene level={level}/>}
+    {history&&<div className="event-date"><time dateTime={level.eventDate}>{level.eventDate}</time>
+     <span>{level.category==='历史改编'?'历史改编':'事件重现'}</span></div>}
     <h2>{!history&&number(level)+'　'}{level.title}</h2>
     <p className="mission-meta">{level.aircraftModel.toUpperCase()}{level.flight&&<span>{level.flight.number}</span>}<span>{`难度 ${level.difficulty} / 3`}</span><span>{level.duration}</span>
      {!record&&level.id===recommended?.id&&<small>推荐下一关</small>}</p>

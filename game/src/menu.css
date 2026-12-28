@@ -87,7 +87,6 @@ html[lang=en] .home-links button{font-size:clamp(15px,1.34vw,30px)}
 .tile-stars svg{height:1em;width:1em}
 .level-detail{border-left:1px solid var(--rule);padding-left:1.5vw}
 .detail-scroll{overflow:auto;flex:1;min-height:0;line-height:1.5;overflow-wrap:anywhere;border-radius:.6em}
-.level-detail .mission-scene{aspect-ratio:16/9;max-height:33.8dvh;border-radius:.6em}
 .detail-scroll h2{font-size:clamp(22px,2.42vw,48px);line-height:1.22;margin:.44em .3em .25em;font-weight:800}
 .detail-scroll p{margin:.5em .65em;color:var(--muted)}
 .mission-meta small{display:inline-block;font-size:.8em;font-weight:600;color:#0050cc;margin-left:.85em}
@@ -207,6 +206,7 @@ html[lang=en] .home-links button{font-size:clamp(15px,1.34vw,30px)}
  .detail-scroll{font-size:13px}
 }
 @media(width > 760px){
+ .page-training .catalog{grid-template-columns:68% 32%}
  .page-training .category-list button{flex:1;min-width:min-content}
 }
 @media(max-width:760px){
@@ -242,7 +242,6 @@ html[lang=en] .home-links button{font-size:clamp(15px,1.34vw,30px)}
  .category-list{margin-bottom:6px}
  .category-list button{min-height:36px;padding:.3em}
  .level-detail{border-left:0;border-top:1px solid var(--rule);padding:10px 0 0}
- .level-detail .mission-scene{max-height:18dvh}
  .level-detail footer{padding-bottom:0}
 }
 

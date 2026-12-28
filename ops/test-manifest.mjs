@@ -426,6 +426,10 @@ export const testFiles = [
     "domain": "scenery"
   },
   {
+    "file": "game/tests/diagnostics.test.mjs",
+    "domain": "presentation"
+  },
+  {
     "file": "game/tests/replay.test.mjs",
     "domain": "presentation"
   },

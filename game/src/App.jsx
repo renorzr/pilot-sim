@@ -1,3 +1,5 @@
+import {createRecorder} from './diagnostics/recorder.js';
+import {DownloadSimple} from '@phosphor-icons/react';
 import {skipUralRescue} from './history/ural178/rescue.js';
 import {RadioCaption} from './comms/RadioCaption.jsx';
 import {GameIcon} from './BrandMark.jsx';
@@ -147,6 +149,12 @@ export function App(){
   const presentation=useRef(undefined),startedRef=useRef(false);if(presentation.current===undefined)presentation.current=createAirportPresentation(flight.current);
   const[presenting,setPresenting]=useState(()=>!!presentation.current?.active);
   const[state,setState]=useState(()=>({...flight.current})),[playing,setPlaying]=useState(false),[started,setStarted]=useState(false),[loaded,setLoaded]=useState(false),[error,setError]=useState(''),[muted,setMuted]=useState(false),[help,setHelp]=useState(false),[showProcedure,setShowProcedure]=useState(true),[timeScale,setTimeScale]=useState(1);
+  const [diagnostics]=useState(()=>createRecorder(()=>({
+    s:flight.current,rate:rate.current,seed:recording.current.seed,replay:replay.current,
+    screen:levelsVisible.current?'menu':replay.current?'replay':running.current?'flight':startedRef.current?'pause':'briefing',
+  })));
+  useLayoutEffect(()=>diagnostics.listen(window),[diagnostics]);
+  const exportDiagnostics=diagnostics.exportNow;
   const lastStart=useRef(null);
   useEffect(()=>{
     if(!started||lastStart.current===recording.current)return;
@@ -293,7 +301,7 @@ export function App(){
       try{
         const {prepareRecordedAirport}=await import('./replay/recorded-airports.js');
         await prepareRecordedAirport({levelId:mission.id,airportId:mission.airportId});
-      }catch(error){if(request===selection.current){if(levelsVisible.current)setSelectionError(error.message);else setError(error.message);}return;}
+      }catch(error){if(request===selection.current){diagnostics.issue('resource','airport');if(levelsVisible.current)setSelectionError(error.message);else setError(error.message);}return;}
       if(request!==selection.current||autoStart&&flightPaused())return;
     }
     if(cruise.current?.active)return;
@@ -382,11 +390,12 @@ export function App(){
     setRadioError(false);
     sound.current.comms.onFlightError=sound.current.failure.onFlightError=()=>{
       if(!alive)return;
+      diagnostics.issue('resource','radio');
       setRadioError(true);
       clearTimeout(radioNotice);
       radioNotice=setTimeout(()=>setRadioError(false),3500);
     };
-    const worlds=createAirportWorldManager({host:scenery.current,createWorld,cloudQuality,aircraftForAirport:()=>flight.current.aircraft,onReady:()=>{if(alive){setLoaded(true);if(running.current&&!cruise.current?.active)sound.current?.start().catch(()=>{});}},onError:message=>{if(alive)setError(message);},onProgress:reportProgress,onPrefetch:value=>{const now=performance.now();if(alive&&(value.percent===100||value.error||value.stage!==lastPrefetchStage||value.airportId!==lastPrefetchId||now-lastPrefetch>=150)){lastPrefetch=now;lastPrefetchStage=value.stage;lastPrefetchId=value.airportId;setPrefetchProgress(value);}}});
+    const worlds=createAirportWorldManager({host:scenery.current,createWorld,cloudQuality,aircraftForAirport:()=>flight.current.aircraft,onReady:()=>{if(alive){setLoaded(true);if(running.current&&!cruise.current?.active)sound.current?.start().catch(()=>{});}},onError:message=>{if(alive){diagnostics.issue('resource','world');setError(message);}},onProgress:reportProgress,onPrefetch:value=>{const now=performance.now();if(alive&&(value.percent===100||value.error||value.stage!==lastPrefetchStage||value.airportId!==lastPrefetchId||now-lastPrefetch>=150)){lastPrefetch=now;lastPrefetchStage=value.stage;lastPrefetchId=value.airportId;setPrefetchProgress(value);}}});
     worldManager.current=worlds;worlds.useAirport(flight.current.airportId);
     // A slow exterior render must not stretch the gap between the impacts
     // and the report. Supplement rAF with simulation/audio ticks, sharing
@@ -508,6 +517,8 @@ export function App(){
         !visual&&!cinematic&&!opaqueFailure&&(r?replaying&&!r.paused&&!r.planning&&!r.loading&&!replayVisual?.committed:running.current);
       if(!measure&&!betweenFrames)cloudQuality.interrupt();
       if(!betweenFrames&&!r?.planning&&!r?.loading&&!replayVisual?.committed&&(!r||replaying&&worlds.current()?.id===renderState.airportId)&&!opaqueFailure)worlds.update(renderState,replayVisual?{}:motion,{cinematic,cinematicTime,history:historyFrame,cruise:visual&&!historyVisual?p:null,replay:replayVisual?{...replayVisual.shot,sampleState:time=>r.recording.sample(replayVisual.clip.segment,time)}:null,view:renderView,dt,render:!document.hidden,frameTime:measure?now:null});
+      if(!betweenFrames)diagnostics.tick(replayVisual&&!r.loading&&!document.hidden&&!opaqueFailure
+        ?worlds.current()?.view.displayedReplay?.():null);
       if(cockpitTrim.current)applyCockpitLighting(cockpitTrim.current,worlds.current()?.view.cockpitLight?.());
       const insidePresentation=historyFrame?.view==='cockpit',cameraStats=worlds.current()?.view.viewStats?.(),audible=(replayVisual?!r.paused&&!r.loading:historyVisual?running.current&&worlds.ready():visual?true:!p?.active&&running.current&&worlds.ready());
       const failureAudible=!waitingForPrelude;
@@ -599,12 +610,15 @@ export function App(){
       }
     }
     function blur(){
+      diagnostics.reset();
       releaseControls();
       if(running.current){pauseMask(flight.current);resetRate();}
     }
     const visibility=()=>{if(document.hidden)blur();};
+    // Native menu dialogs stop bubbling. Observe without consuming any game key.
+    window.addEventListener('keydown',diagnostics.key,true);
     window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',blur);document.addEventListener('visibilitychange',visibility);
-    return()=>{window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',visibility);};
+    return()=>{window.removeEventListener('keydown',diagnostics.key,true);window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',visibility);};
   },[pause,retryStage,openHelp,help,showLevels,resetRate,releaseControls,act,publish,toggleRate,selectView,toggleResult,pauseReplay,stepReplay,openLevels,skipIntro,skipFailure,pauseFailure,views,releaseInputs]);
   function fullscreen(){if(cruise.current?.active)return;if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});else document.documentElement.requestFullscreen?.().catch(()=>{});}
   function toggleSound(){if(cruise.current?.active)return;setMuted(v=>{sound.current.muted=!v;if(!v)sound.current.cancelSpeech();return!v;});sound.current?.start().catch(()=>{});}
@@ -720,6 +734,7 @@ export function App(){
   const statusLine=<div className={`instruction ${state.warning||state.flightEnvelope?.conditions.length||state.mission?.alert||state.terrain?.level||state.routeProtection?.warning||state.atc?.deviation&&(state.atc.seconds>=6||state.atc.terrainPriority)?'caution':''}`} role="status">{state.warning||state.flightEnvelope?.conditions.length?<Warning weight="fill"/>:<span className="status-dot"/>}<span>{instruction}</span></div>;
   const utilities=<>
     <MenuButton data-menu-focus={!playing} onClick={openHelp} aria-label="操作说明" title="操作说明 · H"><Info/></MenuButton>
+    {playing&&<MenuButton data-menu-focus={false} className="diagnostics-export" onClick={exportDiagnostics} title="导出诊断包" aria-label="导出诊断包"><DownloadSimple/></MenuButton>}
     <MenuButton data-menu-focus={!playing} className="sound-button" onClick={toggleSound} aria-label={muted?'开启声音':'静音'}>{muted?<SpeakerSlash/>:<SpeakerHigh/>}</MenuButton>
     <MenuButton data-menu-focus={!playing} className="fullscreen-button" onClick={fullscreen} aria-label="全屏"><ArrowsOut/></MenuButton>
   </>;
@@ -742,6 +757,7 @@ export function App(){
     {resultActive&&<div className="replay-utilities">
       {languageSwitch}
       <button data-menu-focus className="icon-button" onClick={toggleSound} aria-label={muted?'开启声音':'静音'}>{muted?<SpeakerSlash/>:<SpeakerHigh/>}</button>
+      <button data-menu-focus className="icon-button diagnostics-export" onClick={exportDiagnostics} title="导出诊断包" aria-label="导出诊断包"><DownloadSimple/></button>
       <button data-menu-focus className="icon-button" onClick={fullscreen} aria-label="全屏"><ArrowsOut/></button>
     </div>}
     {!resultActive&&displayViewMode==='exterior'&&!showLevels&&!help&&!intro&&!rescuing&&<div className="external-camera-input" {...orbitPointers} aria-label="机外镜头操作区"/>}
@@ -807,7 +823,7 @@ export function App(){
     {!resultActive&&started&&!loaded&&!showLevels&&!showCard&&<div className="ground-transition"><div className="airport-loading-card"><GameIcon/>{error?<p role="alert">{error}</p>:<><h2>正在准备目标机场…</h2><LoadingProgress progress={loadingProgress}/></>}</div></div>}
     {started&&!showLevels&&!help&&!state.result&&state.ground?.stage==='skip'&&<div className="ground-transition"><span>{getInstruction(state)}</span></div>}
     {paused&&!showLevels&&!help&&!intro&&!rescuing&&!cutsceneActive&&loaded&&!error&&
-      <PauseMenu onResume={pause} onHelp={openHelp} onMenu={openLevels}/>}
+      <PauseMenu onExport={exportDiagnostics} onResume={pause} onHelp={openHelp} onMenu={openLevels}/>}
     {showCard&&<Briefing onEditRoute={openLevels} state={state} onReset={reset} onStart={start} onRunway={()=>{act(skipUralDeparture);start();}} onHelp={openHelp} loaded={loaded} error={error} loadingProgress={loadingProgress}/>}
     {!showLevels&&state.result&&resultPanel&&(!tacaPrelude||failureState.revealing)&&!help&&!rescuing&&<LevelResult prelude={failureState?.active} cx780Caption={cx780Caption} onPractice={()=>reset(null,false,{historical:{mode:state.historical?.mode,practice:true,finalApproach:true}})} onClose={toggleResult} state={state} onRetry={retryStage} onRestart={()=>reset(state.mode,true)} onNext={()=>reset(null,false,{levelId:nextLevel(state.levelId,aircraftSelectionAvailable(level)?state.aircraft.model:undefined,{runways:state.runways}).id,...(aircraftSelectionAvailable(level)?{aircraft:state.aircraft}:{})})} onMenu={openLevels}/>}
     {!temporary&&!resultActive&&!rescuing&&<footer className="cockpit-footer">{touchFlight&&utilities}<span className="flight-label"><span className="status-dot"/>{state.weight.toFixed(1)} t · 风 {Math.round(wind.directionDeg)}° / {Math.round(wind.speedKt)} kt</span><div className="keyboard-legend"><Keyboard/><span><kbd>↑↓←→</kbd>侧杆</span>{state.sichuan&&<span><kbd>O</kbd>面罩</span>}<span><kbd>F / ⇧F</kbd>襟翼</span><span><kbd>G</kbd>起落架</span><span><kbd>Z</kbd>怠速</span><span><kbd>W/S</kbd>推力杆</span><span><kbd>空格</kbd>刹车</span></div>{!state.historical&&!state.af447&&<FastForwardButton scale={timeScale} onChange={setHeldRate} cancelKey={fastForwardReset} disabled={!playing||!loaded||showLevels||help||!!error||!!state.result||!canSichuanAccelerate(state)}/>}<fieldset {...flightControls}><button className="retry-button" onClick={()=>reset(state.mode,true)} disabled={!loaded||!!error} title="从头重试"><ArrowCounterClockwise/></button></fieldset></footer>}
@@ -820,7 +836,7 @@ export function App(){
     {resultActive&&<ReplayControls flight={state.airline?.flight??state.trainingFlight} onSeek={state.taca110?seekReplay:null} prelude={failureState} onSkipPrelude={skipFailure} onPausePrelude={pauseFailure} status={replayState} panel={resultPanel} onPanel={toggleResult} onPause={pauseReplay} onStep={stepReplay} onMenu={openLevels} onRestart={()=>reset(state.mode,true)}/>}
   </div>
     {showLevels&&<HomeMenu {...{catalogViews,airlineDraft,firstMenu,state,started,progress,historyProgress,languageSwitch,logbook,selectionError}}
-      settings={{muted,toggleSound,cloudLimit,changeClouds:cycleClouds,cabinScale,changeCabin:cycleCabin}}
+      settings={{onExport:exportDiagnostics,muted,toggleSound,cloudLimit,changeClouds:cycleClouds,cabinScale,changeCabin:cycleCabin}}
       onHelp={()=>setHelp(true)}
       onNavigate={()=>{selection.current++;setSelectionError('');}}
       onChoose={(id,options={})=>reset(null,false,{...options,levelId:id})}

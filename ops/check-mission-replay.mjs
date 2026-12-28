@@ -34,7 +34,7 @@ async function checkUtilities(viewports){
   }))`);
   report.layouts.push(layout);
   assert.deepEqual([layout.width,layout.height,layout.panel,layout.english,layout.fullscreen,layout.languages],[width,height,panel,english,fullscreen,1]);
-  assert.deepEqual(layout.buttons.map(r=>r.label),english?['Switch to Chinese','Mute','Fullscreen']:['切换至英语','静音','全屏']);
+  assert.deepEqual(layout.buttons.map(r=>r.label),english?['Switch to Chinese','Mute','Export diagnostics','Fullscreen']:['切换至英语','静音','导出诊断包','全屏']);
   for(const [i,r] of layout.buttons.entries()){
    assert(r.hits&&r.position==='static'&&r.width>0&&r.height>0&&r.x>=0&&r.y>=0&&r.right<=width&&r.bottom<=height,JSON.stringify(r));
    for(const other of [...layout.buttons.slice(i+1),...layout.obstacles]){

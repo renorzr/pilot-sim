@@ -402,3 +402,17 @@ export function stepGuide(s,dt,occupied,stagingClear=()=>true){
   delete t.guide;
  }
 }
+
+// Read only an existing driver's plan. Diagnostics must never plan a new
+// withdrawal path or project onto a different taxiway after an exit change.
+export function guideStations(s){
+ const g=s.ground,car=s.traffic?.guide;
+ if(!g||!car||!g.routeIndex||(!g.arrival&&!g.standReleased))return null;
+ const points=groundRoute(s);
+ if(car.points&&car.points!==points)return null;
+ const track=plans.get(points)?.get(aircraftDefinition(s).id);
+ const leg=track?.legs.find(l=>l.start===car.start);
+ if(!leg||car.d>=leg.turn||car.key!==[s.airportId,g.stand,g.exit,track.length].join('/'))return null;
+ const {d}=g.arrival?arrivalProgress(s,track):departureProgress(s,points);
+ return {aircraft:d,guide:car.d,length:track.length};
+}

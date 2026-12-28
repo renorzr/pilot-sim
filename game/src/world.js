@@ -1,3 +1,4 @@
+import {displayedFrame} from './diagnostics/frame.js';
 import {createTrainingGate} from './training-gates.js';
 import {cockpitLighting} from './views/cockpit-lighting.js';
 import {createScrapeEffects} from './history/scrape-effects.js';
@@ -65,7 +66,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
   const hasMappedCity=!!scenery.cityLoader;
   let cityActive=activate;
   let cloudField=null,cockpitLight=null;
-  let updateCount=0,renderCount=0;
+  let updateCount=0,renderCount=0,lastReplay=null;
   let dirty = true, lastView = '',disposed=false,aircraft=null,aircraftReady=false,texturesReady=false,readyReported=false,lastAnimationTime=null,visualOffset=0,replayDetails=null,city=null,cityReady=!hasMappedCity,cityTerrain=null,regionalWater=null,exitSigns=[];
   const progress=createLoadingProgress(value=>{if(!disposed)onProgress(value);},{hasCity:hasMappedCity});progress.update('assets',0);
   const defaultView=createViewState();
@@ -445,7 +446,10 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
       }
       renderer.render(scene,camera);
       renderCount++;
+      // Prepared worlds keep this private until the manager promotes their canvas.
+      lastReplay=replay?displayedFrame(camera,aircraft.group,cameraRig,renderer.domElement,s,replay):null;
     },
+    displayedReplay:()=>lastReplay,
     viewStats(includeProjection=false) {const stats=cameraRig.stats();return{...stats,...(includeProjection?{orientation:camera.quaternion.toArray(),projection:camera.projectionMatrix.toArray()}:{}),distance:stats.mode.startsWith('cruise-')?stats.aircraftDistance:camera.position.distanceTo(new THREE.Vector3(...stats.target)),visualOffset};},
     aircraftStats() {return aircraft?{...aircraft.stats(),position:aircraft.group.position.toArray(),rotation:[aircraft.group.rotation.x,aircraft.group.rotation.y,aircraft.group.rotation.z],visible:aircraft.group.visible}:null;},
     cockpitLight:()=>cockpitLight,

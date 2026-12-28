@@ -12770,22 +12770,22 @@
       }
     },
     "eae5d27791657623f9d50c56": {
-      "file": "assets/radio/phrases/v1/eae5d27791657623f9d50c56-c22183b0bc26.wav",
-      "sha256": "c22183b0bc266304178c818ed714ba85e7d329cbd7cf7df7dcc782277b7338af",
+      "file": "assets/radio/phrases/v1/eae5d27791657623f9d50c56-79f18ee80b70.wav",
+      "sha256": "79f18ee80b7070fff6915453607bae9ca14e8f62ee44b69e93736a2f27050795",
       "text": "接地，",
       "language": "zh",
       "actor": "xiaoxiao",
       "role": "pilot",
-      "duration": 0.18,
-      "frames": 4320,
-      "bytes": 8684,
-      "peak": 0.3199462890625,
-      "rms": 0.1233077341856663,
+      "duration": 0.38,
+      "frames": 9120,
+      "bytes": 18284,
+      "peak": 0.357421875,
+      "rms": 0.12670943949655566,
       "source": {
         "file": "assets/radio/pilots/xiaoxiao/touchdown-0-clean-0295cef126c9c5f1.mp3",
         "sha256": "0295cef126c9c5f184dbc0acfee055ba79c78f6880a21255d6a1dd032a897948",
         "clip": "touchdown-0",
-        "start": 1.2246666666666666,
+        "start": 0.98,
         "end": 1.580875
       }
     },
@@ -46243,9 +46243,9 @@
       "language": "zh",
       "actor": "xiaoxiao",
       "source": {
-        "file": "assets/radio/phrases/fallback/589b9fce2e0e63297cdc5b8bdcf41d5e.mp3",
-        "sha256": "589b9fce2e0e63297cdc5b8bdcf41d5ee055cb6d8c3d95a630a77bb9dcc83c8e",
-        "duration": 2.04
+        "file": "assets/radio/phrases/fallback/9f20316671d528e184413c0ffa411994.mp3",
+        "sha256": "9f20316671d528e184413c0ffa4119944fd321800e081eef7226b78dd66c61b8",
+        "duration": 2.256
       },
       "parts": [
         "821118dc33c9193e76ece8be",
@@ -46253,15 +46253,15 @@
         "7b1f59889645643f8323556d"
       ],
       "gapMs": 90,
-      "duration": 1.9866666666666666,
-      "budget": 2.04,
+      "duration": 2.186666666666667,
+      "budget": 2.256,
       "fallback": {
         "kind": "assembled",
-        "recipe": "b6a527577f88c2facb0c027601e8b484a420b13534eff9cfb82b04397c34222a",
-        "file": "assets/radio/phrases/fallback/589b9fce2e0e63297cdc5b8bdcf41d5e.mp3",
-        "sha256": "589b9fce2e0e63297cdc5b8bdcf41d5ee055cb6d8c3d95a630a77bb9dcc83c8e",
-        "bytes": 12477,
-        "duration": 2.04
+        "recipe": "cc77c7398ba8733bf571e9a12a45ebdc412be92d5fb0d3318499709bd6cc0697",
+        "file": "assets/radio/phrases/fallback/9f20316671d528e184413c0ffa411994.mp3",
+        "sha256": "9f20316671d528e184413c0ffa4119944fd321800e081eef7226b78dd66c61b8",
+        "bytes": 13772,
+        "duration": 2.256
       },
       "spokenText": "云际三两洞，接地，减速中。"
     },
@@ -90037,5 +90037,5 @@
       }
     }
   },
-  "fingerprint": "29c77b7c12f7f868614b1ca00cfb0bfcdcbfd64cb9acdd9ecc0e480b4d0cabcd"
+  "fingerprint": "71d0952dfb43b7904b882c9180a1470501db0364f8bfa128fe69c7865992678e"
 }

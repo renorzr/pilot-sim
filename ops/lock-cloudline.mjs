@@ -21,7 +21,7 @@ if(process.argv[2]==='--sirens'){
   collect(await read('game/src/history/'+name+'.json'));
  }
 }else files.push(...await read(join(process.argv[2],'produced.json')));
-if(!process.argv.includes('--flight')){
+if(!process.argv.includes('--flight')&&!process.argv.includes('--phrases')){
 const failure=await read('game/src/failure/voice-assets.json');
 for(const lang of ['zh','en']){
  for(const table of [failure.mixes[lang],failure.speech[lang],...Object.values(failure.excerpts[lang])]){

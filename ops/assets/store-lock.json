@@ -12656,7 +12656,7 @@
     },
     {
       "prefix": "assets/radio/",
-      "sha256": "c368cfc32b6b31b5302cb384e7280cf1597eca9c24bbf362eb125bd2c5fe5328",
+      "sha256": "13e21b13e7c5010617f1dd3f609fd332615c81ec6c01306b10ad93115bd9b38f",
       "files": [
         {
           "path": "airline-arrival-brief-0.mp3",
@@ -13780,8 +13780,8 @@
         },
         {
           "path": "touchdown-0.mp3",
-          "bytes": 12477,
-          "sha256": "589b9fce2e0e63297cdc5b8bdcf41d5ee055cb6d8c3d95a630a77bb9dcc83c8e"
+          "bytes": 13772,
+          "sha256": "9f20316671d528e184413c0ffa4119944fd321800e081eef7226b78dd66c61b8"
         },
         {
           "path": "touchdown-1.mp3",
@@ -21382,7 +21382,7 @@
     },
     {
       "prefix": "assets/radio/phrases/",
-      "sha256": "ee3a8d6ebd4b00092823e09be93ff5a143a4a64ad5e95ae911bd760408e25c9f",
+      "sha256": "7da1a1c12130628251a7ab47ff1e1ede198ce519662611383fb2ff051d804f7e",
       "files": [
         {
           "path": "donors/007e5476cd092d3ab68d59b0.mp3",
@@ -30033,6 +30033,11 @@
           "path": "fallback/9f0fbafefcd4e11fd1b12630478b1066.mp3",
           "bytes": 24861,
           "sha256": "9f0fbafefcd4e11fd1b12630478b10664aea7c9e391ca595b51750ae76b8eb80"
+        },
+        {
+          "path": "fallback/9f20316671d528e184413c0ffa411994.mp3",
+          "bytes": 13772,
+          "sha256": "9f20316671d528e184413c0ffa4119944fd321800e081eef7226b78dd66c61b8"
         },
         {
           "path": "fallback/9f2907a6ae218928e433ee647c9026c0.mp3",
@@ -44505,6 +44510,11 @@
           "sha256": "2deaeceb067c0b9ba4b17bdff301aac578b9f30463a5b2f32c4863a0394bbae2"
         },
         {
+          "path": "v1/eae5d27791657623f9d50c56-79f18ee80b70.wav",
+          "bytes": 18284,
+          "sha256": "79f18ee80b7070fff6915453607bae9ca14e8f62ee44b69e93736a2f27050795"
+        },
+        {
           "path": "v1/eae5d27791657623f9d50c56-c22183b0bc26.wav",
           "bytes": 8684,
           "sha256": "c22183b0bc266304178c818ed714ba85e7d329cbd7cf7df7dcc782277b7338af"
@@ -45349,7 +45359,7 @@
     },
     {
       "prefix": "assets/radio/pilots/",
-      "sha256": "47a6ee001aafa815de6af5f04f29e4a0eb2967dabee3f90a4cc56c4041a9af00",
+      "sha256": "1abd55930e03e06c6a3683eeae57af2ba5a15f642128dce01068c8819cb4bcff",
       "files": [
         {
           "path": "e/airline-arrival-brief-0-2985a5286cb00966.mp3",
@@ -58640,6 +58650,11 @@
           "path": "xiaoxiao/touchdown-0-589b9fce2e0e6329.mp3",
           "bytes": 12477,
           "sha256": "589b9fce2e0e63297cdc5b8bdcf41d5ee055cb6d8c3d95a630a77bb9dcc83c8e"
+        },
+        {
+          "path": "xiaoxiao/touchdown-0-9f20316671d528e1.mp3",
+          "bytes": 13772,
+          "sha256": "9f20316671d528e184413c0ffa4119944fd321800e081eef7226b78dd66c61b8"
         },
         {
           "path": "xiaoxiao/touchdown-0-c4e9462331fab642.mp3",

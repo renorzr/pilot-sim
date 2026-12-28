@@ -59,6 +59,38 @@ import hk from '../src/comms/hongkong-radio.json' with {type:'json'};
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 
+test('YJ1115 Mandarin touchdown keeps the complete 接地 take between the callsign and 减速中',async()=>{
+ const {flightPlan}=await import('../src/comms/flight-radio.js');
+ const {flightIdentity}=await import('../src/missions/flight-identity.js');
+ const flight=flightIdentity('pudong','xiaoshan');
+ assert.equal(flight.number,'YJ1115');
+ for(const actor of ['xiaoxiao','e','g','h','j']){
+  const plan=flightPlan({flight,clip:'touchdown-0',role:'pilot',speakerVoice:actor},'zh');
+  const parts=plan.parts.map(id=>RADIO_PHRASES[id]);
+  assert.equal(plan.text,'云际一一一五，接地，减速中。');
+  assert.deepEqual(parts.map(p=>p.text),['云际','一一','一五','接地，','减速中。']);
+  assert.deepEqual(plan.seams,[-240,-360,2160,2160]);
+  const pcm=parts.map(p=>{
+   assert.equal(p.actor,actor);
+   assert(plan.key.includes(p.sha256));
+   const bytes=readFileSync(new URL('../../public/'+p.file,import.meta.url));
+   assert.equal(createHash('sha256').update(bytes).digest('hex'),p.sha256);
+   return phrasePCM(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length),p);
+  });
+  const wav=joinPhrasePCM(pcm,plan.seams);
+  assert.equal(wav.byteLength,44+2*plan.frames);
+  assert.equal(plan.duration,plan.frames/24000);
+  if(actor==='xiaoxiao'){
+   const cut=parts.at(-2);
+   assert.equal(cut.source.clip,'touchdown-0');
+   assert.equal(cut.source.start*24000,23520);
+   assert.equal(cut.frames,9120);
+   // Pin the auditioned join, including both syllables, pauses and the flight number.
+   assert.equal(createHash('sha256').update(Buffer.from(wav)).digest('hex'),'0bcf1d2f5b626107b0fd83f96ca3b6464e1e9ce37d0c0cd0db979ffaf303589c');
+  }
+ }
+});
+
 test('Cloudline radio uses context-specific readings without respelling captions',()=>{
  for(const [kind,input,zh,en] of [
   ['flight','320','三两洞','TREE TOO ZE-RO'],

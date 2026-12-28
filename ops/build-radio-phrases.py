@@ -2,9 +2,8 @@
 No synthesis, credentials or runtime ASR. Source hashes guard alignment caches.
 Uncertain boundaries retain the same complete performance, never another actor.
 """
-import difflib,hashlib,json,pathlib,re,subprocess,wave
+import difflib,hashlib,json,pathlib,re,subprocess,sys,wave
 import numpy as np
-from faster_whisper import WhisperModel
 from qa_sources import batch_path, read_review_input
 ROOT=pathlib.Path(__file__).resolve().parents[1];WORK=batch_path('radio-production');OUT=ROOT/'public/assets/radio/phrases/v1';OUT.mkdir(parents=True,exist_ok=True);RATE=24000
 def identity(value):return hashlib.sha256(json.dumps(value,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()).hexdigest()
@@ -29,6 +28,7 @@ class Author:
   if cache.exists():return json.loads(cache.read_text())
   pinned=read_review_input(cache.name)
   if pinned is not None:return pinned
+  from faster_whisper import WhisperModel
   if model not in self.models:self.models[model]=WhisperModel(model,device='cpu',compute_type='int8',cpu_threads=2)
   # Decode through FFmpeg above; the model receives 16 kHz PCM directly.
   data=subprocess.check_output(['ffmpeg','-v','error','-threads','1','-i',str(ROOT/'public'/item['file']),'-ar','16000','-ac','1','-f','f32le','-'])
@@ -67,25 +67,49 @@ class Author:
    key=phrase_key(item,text)
    if key in self.library:continue
    a,b=cuts[n:n+2];data=trim(x[round(a*RATE):round(b*RATE)])
-   if len(data)<RATE*.07:continue
+   self.save(item,text,a,b,data)
+  print('CUT',self.count,item['language'],item['actor'],item['clip'],'phrases',len(self.library),flush=True)
+ def save(self,item,text,a,b,data):
+   key=phrase_key(item,text)
+   if len(data)<RATE*.07:return
    raw=np.round(np.clip(data,-.98,.98)*32767).astype('<i2').tobytes();temporary=OUT/(key+'.tmp.wav')
    with wave.open(str(temporary),'wb')as f:f.setnchannels(1);f.setsampwidth(2);f.setframerate(RATE);f.writeframes(raw)
    digest=hashlib.sha256(temporary.read_bytes()).hexdigest();name=key+'-'+digest[:12]+'.wav';temporary.rename(OUT/name)
    self.library[key]={'file':'assets/radio/phrases/v1/'+name,'sha256':digest,'text':text,'language':item['language'],'actor':item['actor'],'role':item['role'],'duration':len(data)/RATE,'frames':len(data),'bytes':44+len(raw),'peak':float(np.max(np.abs(data))),'rms':float(np.sqrt(np.mean(data**2))),'source':{'file':item['file'],'sha256':item['sha256'],'clip':item['clip'],'start':a,'end':b}}
-  print('CUT',self.count,item['language'],item['actor'],item['clip'],'phrases',len(self.library),flush=True)
+
+# The alignment put the first cut between 接 and 地. Use the pause after
+# the original callsign, even when the exported source is now a fallback.
+def pinned_phrases(author):
+ item=dict(language='zh',actor='xiaoxiao',role='pilot',clip='touchdown-0',
+           file='assets/radio/pilots/xiaoxiao/touchdown-0-clean-0295cef126c9c5f1.mp3',
+           sha256='0295cef126c9c5f184dbc0acfee055ba79c78f6880a21255d6a1dd032a897948')
+ if hashlib.sha256((ROOT/'public'/item['file']).read_bytes()).hexdigest()!=item['sha256']:
+  raise ValueError('Pinned touchdown donor changed')
+ start,end=23520,37941
+ author.save(item,'接地，',start/RATE,end/RATE,trim(pcm(item)[start:end]))
+
+def recut():
+ author=Author()
+ pinned_phrases(author)
+ (WORK/'cuts.json').write_text(json.dumps(author.library,ensure_ascii=False))
+ subprocess.run(['node','ops/recut-radio-phrases.mjs',str(WORK)],cwd=ROOT,check=True)
+
 def main():
  source=json.loads((WORK/'sources.json').read_text());retained=json.loads((WORK/'retained-clips.json').read_text());author=Author();canonical={};records=[]
  for item in source:
   item['parts']=parts(item['text']);item['keys']=[phrase_key(item,p)for p in item['parts']];key=(item['language'],item['actor'],item['role'],normalized(item['text']));canonical.setdefault(key,item);records.append(item)
+ pinned_phrases(author)
  existing=ROOT/'game/src/comms/phrase-catalogue.json'
  if existing.exists():
   prior=json.loads(existing.read_text());expectedKeys={k for i in records for k in i['keys']};sourceHashes={i['sha256']for i in records}
   for key,entry in prior['phrases'].items():
+   if key in author.library:continue
    path=ROOT/'public'/entry['file']
    if key in expectedKeys and(entry['source']['sha256']in sourceHashes or entry['source'].get('approval'))and path.exists()and hashlib.sha256(path.read_bytes()).hexdigest()==entry['sha256']:author.library[key]=entry
   for key,clip in retained.items():
    if prior['clips'].get(key)!=clip:raise ValueError('Retained recipe changed: '+key)
    for part in clip['parts']:
+    if part in author.library:continue
     phrase=prior['phrases'][part];path=ROOT/'public'/phrase['file']
     if hashlib.sha256(path.read_bytes()).hexdigest()!=phrase['sha256']:raise ValueError('Retained phrase changed: '+part)
     author.library[part]=phrase
@@ -115,4 +139,7 @@ def main():
   plan['budget']=max(plan['duration'],item['duration'],canonicalItem['duration']);clips[key]=plan
  used={p for c in clips.values()for p in c['parts']};library={k:v for k,v in author.library.items()if k in used};pack={'schema':1,'sampleRate':RATE,'phrases':library,'clips':clips};pack['fingerprint']=identity(pack)
  (ROOT/'game/src/comms/phrase-catalogue.json').write_text(json.dumps(pack,ensure_ascii=False,indent=2)+'\n');(WORK/'review.json').write_text(json.dumps(author.review,ensure_ascii=False,indent=2)+'\n');print('PACK',assembled,'/',len(clips),'assembled;',len(library),'unique phrases;',len(author.review),'uncertain sources retained',flush=True)
-if __name__=='__main__':main()
+if __name__=='__main__':
+ if sys.argv[1:]==['--recut']:recut()
+ elif len(sys.argv)==1:main()
+ else:raise SystemExit('Usage: build-radio-phrases.py [--recut]')

@@ -103,6 +103,15 @@ approval records and exact cuts are preserved in the round snapshots.
 Neither generation nor saving a draft automatically approves a take. `ops/compile-radio-phrase-fallbacks.mjs --only '<JSON clip-key array>'`
 limits fallback regeneration to the changed recipes.
 
+For the pinned Xiaoxiao Mandarin touchdown cut, materialize `radio/pilots`,
+`radio/phrases` and `radio/runway-phrases` first. From the repository root run
+`node ops/qa/run.mjs run -- python3 ops/build-radio-phrases.py --recut`.
+This reads the original clean MP3 by hash, even though the current pilot
+manifest points to an assembled MP3. It updates the affected recipe, fallback,
+legacy aliases and locked Cloudline delta. The regular extraction pass gives
+the same pinned cut precedence over cached phrases and automatic alignment.
+The auditioned WAV was generated with FFmpeg 7.0.2 and NumPy 1.26.4.
+
 ## Cloudline radio readings
 
 The fictional operator is 云际 / Cloudline. Keep the script and `text` as

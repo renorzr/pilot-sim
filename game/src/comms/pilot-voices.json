@@ -3,7 +3,7 @@
   "provider": "Fish Audio / Microsoft Edge",
   "language": "zh",
   "model": "s2.1-pro-free",
-  "sourceHash": "03bda73cf9341934d5ce59122ea23a9a7274d77f6d8ad082b5a3b251282d9161",
+  "sourceHash": "6e075d797aa1f57636dc3ece280af8a05a1d53f4235c492b969c2711d7cc2e0f",
   "voices": {
     "e": {
       "label": "E",
@@ -12942,17 +12942,17 @@
         "touchdown-0": {
           "role": "pilot",
           "text": "云际三二零，接地，减速中。",
-          "file": "touchdown-0-589b9fce2e0e6329.mp3",
-          "duration": 2.04,
-          "bytes": 12477,
-          "sha256": "589b9fce2e0e63297cdc5b8bdcf41d5ee055cb6d8c3d95a630a77bb9dcc83c8e",
+          "file": "touchdown-0-9f20316671d528e1.mp3",
+          "duration": 2.256,
+          "bytes": 13772,
+          "sha256": "9f20316671d528e184413c0ffa4119944fd321800e081eef7226b78dd66c61b8",
           "signal": null,
           "serviceModel": "assembled",
           "clean": {
-            "sha256": "589b9fce2e0e63297cdc5b8bdcf41d5ee055cb6d8c3d95a630a77bb9dcc83c8e",
-            "bytes": 12477,
-            "duration": 2.04,
-            "file": "touchdown-0-589b9fce2e0e6329.mp3"
+            "sha256": "9f20316671d528e184413c0ffa4119944fd321800e081eef7226b78dd66c61b8",
+            "bytes": 13772,
+            "duration": 2.256,
+            "file": "touchdown-0-9f20316671d528e1.mp3"
           },
           "spokenText": "云际三两洞，接地，减速中。"
         },
@@ -15646,5 +15646,5 @@
       }
     }
   },
-  "version": "0a9e63016a3c69dbd1f8"
+  "version": "4fc838cd0645f75b4323"
 }

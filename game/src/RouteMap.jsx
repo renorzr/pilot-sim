@@ -1,18 +1,75 @@
-import {useLayoutEffect,useMemo,useRef,useState} from 'react';
+import {useCallback,useId,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {Airplane,GlobeHemisphereEast,Minus,Plus,Crosshair} from '@phosphor-icons/react';
 import {MenuButton} from './MenuComponents.jsx';
 import {t} from './i18n/index.js';
-import {longitudeNear,greatCircle,mapLandRings,mapRouteSegments,routeMapBounds,placeMapLabels,mapMarkerRadii} from './airports/map-projection.js';
+import {longitudeNear,greatCircle,mapLandRings,mapRouteSegments,measureMapRoute,routeMapBounds,placeMapLabels,mapMarkerRadii} from './airports/map-projection.js';
 import land from './airports/data/world-land.json' with {type:'json'};
 
 export const focusRoute=(a,b)=>routeMapBounds(greatCircle(a.data.airport,b.data.airport),true);
 // Put the world seam in the Atlantic, away from the selectable cities.
 const world={...routeMapBounds([],false),west:-30,east:330};
 const coordinates=ap=>ap.data.airport;
-const path=(points,project)=>points.map(([lon,lat],i)=>{
- const {x,y}=project(lon,lat);
- return (i?'L':'M')+x.toFixed(2)+','+y.toFixed(2);
-}).join(' ');
+
+function AnimatedRoute({route,compact,focused}){
+ const id=useId(),plane=useRef(null),layer=useRef(null),start=useRef(null);
+ const band=route.length*.23,strokeWidth=compact?2.5:4;
+ useLayoutEffect(()=>{
+  if(!route.length)return;
+  start.current??=performance.now();
+  const gradients=layer.current.querySelectorAll('linearGradient');
+  const flashes=layer.current.querySelectorAll('.route-flash');
+  let frame,wake;
+  function draw(){
+   const elapsed=performance.now()-start.current;
+   if(plane.current){
+    const {x,y,heading}=route.sample(route.length*(1+(elapsed%20000)/20000)/3);
+    plane.current.setAttribute('transform',`translate(${x} ${y}) rotate(${heading+90}) scale(${compact?.72:1})`);
+   }
+   const phase=elapsed%3000;
+   const front=phase/1000*(route.length+band),back=front-band;
+   route.parts.forEach((part,i)=>{
+    const flash=flashes[i];
+    if(phase>=1000||front<=part.start||back>=part.end){
+     if(!flash.style.display)flash.style.display='none';
+     return;
+    }
+    flash.style.display='';
+    // Bound the gradient by arc length even where the route bends back.
+    flash.setAttribute('stroke-dashoffset',part.start-back);
+    const a=part.sample(back),b=part.sample(front),gradient=gradients[i];
+    gradient.setAttribute('x1',a.x);
+    gradient.setAttribute('y1',a.y);
+    gradient.setAttribute('x2',b.x);
+    gradient.setAttribute('y2',b.y);
+   });
+   if(!focused&&phase>=1000)wake=setTimeout(draw,3000-phase);
+   else frame=requestAnimationFrame(draw);
+  }
+  draw();
+  return ()=>{cancelAnimationFrame(frame);clearTimeout(wake);};
+ },[route,compact,focused,band]);
+ // Keep moving strokes on a separate layer so repaints skip the detailed coastline.
+ return <g ref={layer} pointerEvents="none" fill="none" style={{willChange:'transform'}}>
+  {route.parts.map(({d},i)=><g key={i}>
+   <defs>
+    <linearGradient id={`${id}-flash-${i}`} gradientUnits="userSpaceOnUse">
+     <stop stopColor="#0063fa" stopOpacity="0"/>
+     <stop offset=".34" stopColor="#72d7ff" stopOpacity=".8"/>
+     <stop offset=".575" stopColor="white"/>
+     <stop offset=".75" stopColor="white"/>
+     <stop offset=".87" stopColor="#95e5ff"/>
+     <stop offset="1" stopColor="#0063fa" stopOpacity="0"/>
+    </linearGradient>
+   </defs>
+   <path d={d} stroke="white" strokeWidth={compact?5:8}/>
+   <path className="route-line" d={d} stroke="#0063fa" strokeWidth={strokeWidth}/>
+   <path className="route-flash" d={d} stroke={`url(#${id}-flash-${i})`} strokeWidth={strokeWidth} strokeDasharray={`${band} ${route.length*2}`}/>
+  </g>)}
+  {focused&&<g className="route-plane" ref={plane}>
+   <Airplane x="-20" y="-20" size={40} weight="fill" color="#0063fa" stroke="white" strokeWidth="12"/>
+  </g>}
+ </g>;
+}
 
 export function RouteMap({cities,origin,destination,slot,bounds,changeBounds,availability,chooseCity}){
  const frame=useRef(null);
@@ -26,16 +83,15 @@ export function RouteMap({cities,origin,destination,slot,bounds,changeBounds,ava
  const view=bounds||world,cx=(view.west+view.east)/2,cy=(view.north+view.south)/2;
  const margin=compact?20:44,w=Math.max(60,width-margin*2),h=Math.max(45,height-margin*2);
  const scale=Math.min(w/(view.east-view.west),h/(view.north-view.south));
- const point=(lon,lat)=>({x:width/2+(lon-cx)*scale,y:height/2-(lat-cy)*scale});
+ const point=useCallback((lon,lat)=>({x:width/2+(lon-cx)*scale,y:height/2-(lat-cy)*scale}),[width,height,cx,cy,scale]);
  const project=({longitude,latitude})=>point(longitudeNear(longitude,cx),latitude);
  // Keep land in geographic units. Resizing and zooming need only change
  // the transform, and the cut stays opposite the current meridian.
  const coast=useMemo(()=>mapLandRings(land.rings,cx-180,cx+180).map(r=>'M'+r.join('L')+'Z').join(''),[cx]);
- const arc=greatCircle(coordinates(origin),coordinates(destination));
- const routePath=mapRouteSegments(arc,cx).map(segment=>path(segment,point)).join(' ');
- const leg=i=>point(longitudeNear(arc[i][0],cx),arc[i][1]);
- const middle=Math.floor(arc.length/2),plane=leg(middle),next=leg(middle+1);
- const heading=Math.atan2(next.y-plane.y,next.x-plane.x)*180/Math.PI;
+ const route=useMemo(()=>{
+  const arc=greatCircle(coordinates(origin),coordinates(destination));
+  return measureMapRoute(mapRouteSegments(arc,cx),point);
+ },[origin,destination,cx,point]);
  const selecting=slot==='destination';
  const markers=cities.flatMap(city=>{
   const endpoints=[origin,destination].filter(ap=>city.airports.includes(ap));
@@ -71,13 +127,7 @@ export function RouteMap({cities,origin,destination,slot,bounds,changeBounds,ava
     </defs>
     <path d={coast} transform={`translate(${width/2-cx*scale} ${height/2+cy*scale}) scale(${scale} ${-scale})`} fill="url(#map-land)" stroke="#f3fcff" vectorEffect="non-scaling-stroke" strokeWidth="2"/>
     <rect x={-width} y={-height} width={width*3} height={height*3} fill="url(#map-grid)"/>
-    {!selecting&&<g pointerEvents="none">
-     <path d={routePath} fill="none" stroke="white" strokeWidth={compact?5:8}/>
-     <path d={routePath} fill="none" stroke="#0063fa" strokeWidth={compact?2.5:4}/>
-     {bounds&&<g transform={`translate(${plane.x} ${plane.y}) rotate(${heading+90}) scale(${compact?.72:1})`}>
-      <Airplane x="-20" y="-20" size={40} weight="fill" color="#0063fa" stroke="white" strokeWidth="12"/>
-     </g>}
-    </g>}
+    {!selecting&&<AnimatedRoute key={origin.id+'-'+destination.id} route={route} compact={compact} focused={!!bounds}/>}
     {markers.map(m=>{
      const label=labels[m.id],r=radii[m.id],color=m.pin?'#005efa':m.reachable?'#007768':'#49617c';
      const pinSize=compact?10:15;

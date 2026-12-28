@@ -643,7 +643,7 @@ export function App(){
       }
     }
   };
-  const languageSwitch=<button data-menu-focus={showLevels} className="language-switch" onClick={()=>setLanguage(language==='zh'?'en':'zh')} aria-label={language==='zh'?'切换至英语':'Switch to Chinese'} title={language==='zh'?'切换至英文界面和英语通话':'Chinese interface and radio'}>{language==='zh'?'EN':'ZH'}</button>;
+  const languageSwitch=<button data-menu-focus={showLevels||resultActive} className="language-switch" onClick={()=>setLanguage(language==='zh'?'en':'zh')} aria-label={language==='zh'?'切换至英语':'Switch to Chinese'} title={language==='zh'?'切换至英文界面和英语通话':'Chinese interface and radio'}>{language==='zh'?'EN':'ZH'}</button>;
   function finishActivation(e){
     if(e.detail>0&&running.current&&!e.target.closest('select'))releaseGameFocus();
   }
@@ -655,12 +655,17 @@ export function App(){
     </div>}
     {!cutsceneActive&&!showLevels&&state.airline&&!state.airline.arrivalReached&&prefetchProgress?.airportId===state.airline.destination&&<DestinationProgress progress={prefetchProgress}/>}
     {!state.taca110&&!state.ural178&&attributionAirport!=='training'&&attributionAirport!=='af447'&&!showLevels&&<a className="airport-attribution" href={siteUrl(attributionLayout?airportOf(attributionAirport).data.manifestPath.replace('manifest.json','airport.json'):['xiaoshan','changi','jfk','kansai','daxing','shuangliu'].includes(attributionSource)?`assets/cities/${attributionSource}/sources-v${attributionSource==='xiaoshan'?2:1}.json`:`assets/maps/${attributionSource==='lax'?'lax-city':attributionSource}-source.json`)} target="_blank" rel="noreferrer">{attributionLayout?<>{airportOf(attributionAirport).ident} · {airportOf(attributionAirport).historicalLayout?'2010 双跑道':'现代 三跑道'} · CAD Hong Kong · USGS Landsat · SRTM{attributionData.sources.some(source=>source.id==='osm-modern')?' · © OpenStreetMap / ODbL':''}</>:<>{airportOf(attributionAirport).ident} · © OpenStreetMap contributors / ODbL · OurAirports · Mapzen / USGS{attributionSource==='lax'?' · USDA NAIP 2022':attributionSource==='xiaoshan'?' · Sentinel-2 · EAB':attributionSource==='changi'?' · Sentinel-2':['jfk','us1549'].includes(attributionSource)?' · USDA NAIP 2022':attributionSource==='kansai'?' · GSI · Microsoft':['daxing','shuangliu'].includes(attributionSource)?' · S2 · EAB':''}</>}</a>}
-    {!showLevels&&languageSwitch}
+    {!showLevels&&!resultActive&&languageSwitch}
     <div className="scenery" ref={scenery}/>{resultActive&&replayState?.incapacitation&&<div className="sichuan-incapacitation" style={{background:`rgba(0,0,0,${incapacityVisual({sichuan:{incapacitation:replayState.incapacitation}}).opacity})`,pointerEvents:"none"}} aria-hidden="true"/>}<SichuanVision state={state} active={started&&!resultActive&&!showLevels&&!help&&!intro}/><SichuanMaskTask state={state} onAction={act} motionScale={cabinScale} active={started&&playing&&!resultActive&&!showLevels&&!help&&!intro&&viewMode==='cockpit'}/>
     {resultActive&&<div key={replayState?.revealId} className="replay-fade" aria-hidden="true"
       ref={replayState?.revealing&&!failureState?.active?revealReplayFrame:null}
       style={{opacity:fadeOpacity}}/>}
-    {resultActive&&<div className="replay-utilities"><button className="icon-button" onClick={toggleSound} aria-label={muted?'开启声音':'静音'}>{muted?<SpeakerSlash/>:<SpeakerHigh/>}</button><button className="icon-button" onClick={fullscreen} aria-label="全屏"><ArrowsOut/></button></div>}{!resultActive&&displayViewMode==='exterior'&&!showLevels&&!help&&!intro&&!rescuing&&<div className="external-camera-input" {...orbitPointers} aria-label="机外镜头操作区"/>}
+    {resultActive&&<div className="replay-utilities">
+      {languageSwitch}
+      <button data-menu-focus className="icon-button" onClick={toggleSound} aria-label={muted?'开启声音':'静音'}>{muted?<SpeakerSlash/>:<SpeakerHigh/>}</button>
+      <button data-menu-focus className="icon-button" onClick={fullscreen} aria-label="全屏"><ArrowsOut/></button>
+    </div>}
+    {!resultActive&&displayViewMode==='exterior'&&!showLevels&&!help&&!intro&&!rescuing&&<div className="external-camera-input" {...orbitPointers} aria-label="机外镜头操作区"/>}
     <fieldset {...flightControls}>
     {!resultActive&&displayViewMode==='cockpit'&&<div className="cockpit-rig" ref={cockpitRig}><CockpitFrame state={state} frameRef={cockpitTrim}/><SichuanWindshield state={state}/><Instruments state={state} onAction={playing&&!showLevels&&!help&&!cutsceneActive&&!intro?act:null}/>    <FCU state={state} onAction={act} physical/>
     <AircraftControls key={inputReset} state={state} onAction={act} brakePointer={pointer('brake')}/>

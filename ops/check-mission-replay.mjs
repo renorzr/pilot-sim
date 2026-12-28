@@ -11,6 +11,78 @@ const snapshot=()=>b.evaluate('window.__flightSim.snapshot()');
 const realAirport=level.endsWith('-landing')&&level!=='short-landing';
 async function click(selector){await b.evaluate('document.querySelector('+JSON.stringify(selector)+').scrollIntoView({block:"nearest"})');await b.click(selector);}
 async function attribution(){return b.evaluate('(()=>{const e=document.querySelector(".airport-attribution");if(!e)return null;const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {height:r.height,width:r.width,top:r.top,bottom:r.bottom,cssTop:s.top,text:e.textContent};})()');}
+async function checkUtilities(viewports){
+ const language='.replay-utilities .language-switch',sound='.replay-utilities button:nth-child(2)',screen='.replay-utilities button:last-child';
+ const lang=code=>b.waitFor('document.documentElement.lang==='+JSON.stringify(code));
+ async function enter(selector){
+  assert(await b.evaluate('document.activeElement===document.querySelector('+JSON.stringify(selector)+')'),'Clicked button lost focus: '+selector);
+  await tap('Enter','Enter');
+ }
+ async function bounds(width,height,panel,english,fullscreen){
+  const layout=await b.evaluate(`new Promise(resolve=>requestAnimationFrame(()=>{
+   const buttons=[...document.querySelectorAll('.replay-utilities button')];
+   const rect=e=>e.getBoundingClientRect().toJSON();
+   resolve({width:innerWidth,height:innerHeight,panel:!!document.querySelector('.level-result'),
+    english:document.documentElement.lang==='en',fullscreen:!!document.fullscreenElement,
+    languages:document.querySelectorAll('.language-switch').length,
+    obstacles:[...document.querySelectorAll('.level-result,.close-result,.radio-caption,.failure-caption')].map(rect),
+    buttons:buttons.map(e=>{
+     const r=rect(e);
+     const hits=[.15,.5,.85].every(x=>[.15,.5,.85].every(y=>e.contains(document.elementFromPoint(r.x+x*r.width,r.y+y*r.height))));
+     return {...r,hits,label:e.getAttribute('aria-label'),position:getComputedStyle(e).position};
+    })});
+  }))`);
+  report.layouts.push(layout);
+  assert.deepEqual([layout.width,layout.height,layout.panel,layout.english,layout.fullscreen,layout.languages],[width,height,panel,english,fullscreen,1]);
+  assert.deepEqual(layout.buttons.map(r=>r.label),english?['Switch to Chinese','Mute','Fullscreen']:['切换至英语','静音','全屏']);
+  for(const [i,r] of layout.buttons.entries()){
+   assert(r.hits&&r.position==='static'&&r.width>0&&r.height>0&&r.x>=0&&r.y>=0&&r.right<=width&&r.bottom<=height,JSON.stringify(r));
+   for(const other of [...layout.buttons.slice(i+1),...layout.obstacles]){
+    assert(Math.max(other.left-r.right,r.left-other.right,other.top-r.bottom,r.top-other.bottom)>=4,'Insufficient clearance for '+r.label);
+   }
+  }
+ }
+ report.layouts=[];
+ for(const [width,height] of viewports){
+  await b.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:width>1000 ? .45 : 1,mobile:false});
+  for(const panel of [true,false]){
+   if(!panel)await b.click('.close-result');
+   for(const english of [false,true]){
+    const start=Date.now(),check=full=>bounds(width,height,panel,english,full);
+    await check(false);
+    const capture=Date.now();
+    await b.screenshot(evidence+'/utilities-'+width+'-'+(panel?'report':'replay')+'-'+(english?'en':'zh')+'.png');
+    const captureMs=Date.now()-capture;
+    await b.click(sound);
+    await b.waitFor('window.__flightSim.audioStats().soundscape.audible===false');
+    await enter(sound);
+    await b.waitFor('window.__flightSim.audioStats().soundscape.audible===true');
+    await b.click(screen);
+    await b.waitFor('!!document.fullscreenElement');
+    await check(true);
+    await enter(screen);
+    await b.waitFor('!document.fullscreenElement');
+    await check(false);
+    await b.click(language);
+    await lang(english?'zh-CN':'en');
+    if(english){
+     await enter(language);await lang('en');
+     await enter(language);await lang('zh-CN');
+    }
+    await writeEvidence(evidence+'/utilities-layouts.json',JSON.stringify(report.layouts,null,2));
+    console.log('Utilities',width,{panel,english,captureMs,ms:Date.now()-start});
+   }
+  }
+  await b.click('.replay-panel-toggle');
+  await bounds(width,height,true,false,false);
+ }
+ await b.restartMission();
+ await b.waitFor('window.__flightSim.snapshot().playing&&!!document.querySelector(".toolbar .pause-button:enabled")');
+ assert(await b.evaluate('!document.querySelector(".replay-utilities")&&!!document.querySelector(".toolbar .sound-button")&&!!document.querySelector(".toolbar .fullscreen-button")'));
+ await b.click('.stage > .language-switch');await lang('en');
+ await b.click('.stage > .language-switch');await lang('zh-CN');
+ assert(!b.events.some(e=>e.method==='Runtime.exceptionThrown'));
+}
 async function checkPanel(paused){
  const sample=()=>b.evaluate(`new Promise(resolve=>requestAnimationFrame(()=>{
   const sim=window.__flightSim,r=sim.replay(),v=sim.viewStats(),canvas=document.querySelector('.airport-world canvas');
@@ -162,7 +234,12 @@ try{
  await b.waitFor('!!window.__flightSim.snapshot().result',realAirport?600000:240000);report.result=await snapshot();assert.equal(report.result.result.success,!failure,JSON.stringify(report.result.result));
  await b.waitFor('!!document.querySelector(".result-active .level-result")&&window.__flightSim.replay()?.elapsed>.8',60000);
  report.recording=await b.evaluate('window.__flightSim.recording()');report.replay=await b.evaluate('window.__flightSim.replay()');assert(report.recording.frames>(failure?100:400));assert(report.recording.events.some(e=>e.type===(failure?'failure':'takeoff')));assert(report.recording.sealed);assert(report.replay.count>=(failure?1:2));
- if(logbook){
+ if(['toolbar','toolbar-narrow'].includes(process.argv[5])){
+  console.log('Replay ready',Date.now()-started);
+  await checkUtilities(process.argv[5]==='toolbar-narrow'?[[740,390]]:[[2067,1123],[740,390]]);
+  report.passed=true;
+  console.log('Replay utilities passed',Date.now()-started);
+ }else if(logbook){
   // Use a clean QA origin. This check observes only results earned by the UI pilot.
   const read=()=>b.evaluate('JSON.parse(localStorage.getItem("pilot-sim.completed.v1"))');
   const rows=await read(),s=report.result;

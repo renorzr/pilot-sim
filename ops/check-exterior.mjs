@@ -98,7 +98,7 @@ async function startFlight(language){
  await b.evaluate('document.querySelector('+JSON.stringify(lesson)+').scrollIntoView({block:"nearest"})');
  await b.click(lesson);
  await b.click('.enter-level');
- await b.waitFor('!!document.querySelector(".flight-card .primary-button:enabled")',60000);
+ await b.waitFor('!document.querySelector(".entry-transition")&&!!document.querySelector(".flight-card .primary-button:enabled")',60000);
  await b.click('.flight-card .primary-button');
  await tap('Digit2','2');
  await b.waitFor('window.__flightSim.snapshot().time>1',60000);

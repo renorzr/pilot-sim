@@ -175,7 +175,7 @@ try{
  await b.waitFor('!!window.__flightSim&&!!document.querySelector(".stage-tabs")',60000);
  if(await b.evaluate('document.documentElement.lang!=="zh-CN"'))await b.click('.language-switch');
  if(realAirport)await chooseAirportPractice(b,level);else{await click('[data-stage-id="training"]');await click('[data-level-id="'+level+'"]');await click('.enter-level');}
- await b.waitFor('!!document.querySelector(".flight-card .primary-button")&&!document.querySelector(".flight-card .primary-button").disabled',300000);
+ await b.waitFor('!document.querySelector(".entry-transition")&&!!document.querySelector(".flight-card .primary-button:enabled")',300000);
  await click('.flight-card .primary-button');
  if(level==='takeoff'&&!failure)await tap('KeyF','f');
  if(realAirport){

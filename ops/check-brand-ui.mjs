@@ -14,6 +14,7 @@ const start=Date.now();
 const log=(...args)=>console.log(Date.now()-start,'ms',...args);
 const read=selector=>'document.querySelector('+JSON.stringify(selector)+')';
 const wait=sel=>b.waitFor('!!'+read(sel),60000);
+const waitForBriefing=sel=>b.waitFor('!document.querySelector(".entry-transition")&&!!'+read(sel),60000);
 const size=async(width,height)=>{
  await b.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
  await b.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))');
@@ -85,7 +86,7 @@ async function menu(){
  }
  await click('.swap-airports');
  await click('.enter-flight');
- await wait('.briefing-card');
+ await waitForBriefing('.briefing-card');
  await checkEnglishUI(b,'route briefing');
  log('flight briefing opened');
 }
@@ -115,7 +116,7 @@ async function flight(){
  observer.observe(document.body,{subtree:true,childList:true,attributes:true});resolve(true);
  })`);
  await click('.enter-level');
- await wait('.briefing-card .primary-button:enabled');
+ await waitForBriefing('.briefing-card .primary-button:enabled');
  assert(b.events.some(e=>e.method==='Runtime.consoleAPICalled'&&e.params.args.map(a=>a.value).join(' ')==='brand-loading true true'));
  log('A380 ready, loading interlock observed');
  await checkEnglishUI(b,'A380 briefing');
@@ -171,7 +172,7 @@ async function touch(){
  await b.waitFor(read('.enter-flight')+'.dataset.routeId!=='+JSON.stringify(before));
  await size(568,320);
  await tap('.enter-flight');
- await wait('.briefing-card');
+ await waitForBriefing('.briefing-card');
  log('touch route swap and briefing');
 }
 

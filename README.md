@@ -186,8 +186,13 @@ Play in landscape. Portrait orientation pauses flight and shows a rotation promp
 | K | Retry this phase. Use the restart button to restart the whole lesson. |
 | X | 2× simulation above 1000 ft, outside a go-around |
 
-Releasing the arrows centers the **stick**, not the aircraft attitude. Use
-opposite input to reduce bank. Pause, help and loss of focus clear held controls.
+On a phone in landscape, drag the bottom stick up to lower the nose, down to
+raise it, or sideways to roll. Drag farther for more input or diagonally to
+control both axes. A second finger can move the thrust lever or hold the brakes.
+Releasing the stick leaves the thrust lever in place.
+
+Releasing the stick or arrow keys centers the **stick**. Use opposite input to
+reduce bank. Pause, help and loss of focus clear held controls.
 Switching windows or tabs keeps normal flight running while releasing controls
 and restoring 1x. Manual pause still stops flight. Holding the acceleration
 control displays the 2x/4x/8x drag stops and highlights the selected rate.

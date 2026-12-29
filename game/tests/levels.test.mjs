@@ -243,7 +243,7 @@ test('history filters keep the selection visible and explicit logbook targets ta
   for(const selected of ['removed',...list.map(l=>l.id)]){
    const view=catalogSelection(list,categories,TRAINING_MISSIONS[0],{category,selected});
    assert(list.some(l=>matches(l)&&l.id===view.selected));
-   if(list.some(l=>matches(l)&&l.id===selected))assert.equal(view.selected,selected);
+   assert.equal(view.selected,list.find(l=>matches(l)&&l.id===selected)?.id??list.find(matches).id);
   }
   for(const target of list){
    const view=catalogSelection(list,categories,null,{category,selected:'removed'},target.id);
@@ -253,17 +253,19 @@ test('history filters keep the selection visible and explicit logbook targets ta
  }
 });
 
-test('training covers and historical dates are available for the menu',async()=>{
+test('training and historical covers and event dates are available for the menu',async()=>{
  const {TRAINING_MISSIONS,HISTORICAL_MISSIONS}=await import('../src/missions/catalog.js');
- const {trainingCovers}=await import('../src/missions/menu-catalog.js');
+ const {trainingCovers,historyCovers}=await import('../src/missions/menu-catalog.js');
  assert.deepEqual(Object.keys(trainingCovers),trainingOrder);
+ assert.deepEqual(Object.keys(historyCovers).sort(),HISTORICAL_MISSIONS.map(l=>l.id).sort());
  const hashes=new Set();
- for(const l of TRAINING_MISSIONS){
-  assert.equal(trainingCovers[l.id],'training/'+l.id);
-  const image=await readFile(new URL('../../public/assets/brand/'+trainingCovers[l.id]+'.webp',import.meta.url));
+ for(const l of [...TRAINING_MISSIONS,...HISTORICAL_MISSIONS]){
+  const cover=l.stage==='history'?historyCovers[l.id]:trainingCovers[l.id];
+  assert.equal(cover,l.stage==='history'?l.id.replace('history-','history/'):'training/'+l.id);
+  const image=await readFile(new URL('../../public/assets/brand/'+cover+'.webp',import.meta.url));
   assert.equal(image.toString('ascii',8,12),'WEBP',l.id);
   const hash=createHash('sha256').update(image).digest('hex');
-  assert(!hashes.has(hash),'Duplicate training cover for '+l.id);
+  assert(!hashes.has(hash),'Duplicate cover for '+l.id);
   hashes.add(hash);
   assert([1,2,3].includes(l.difficulty));
  }

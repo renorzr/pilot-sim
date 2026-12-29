@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 import {connect} from './cdp.mjs';
 import {setLanguage,t} from '../game/src/i18n/index.js';
-import {trainingCovers,trainingOrder,trainingStages} from '../game/src/missions/menu-catalog.js';
+import {historyCovers,trainingCovers,trainingOrder,trainingStages} from '../game/src/missions/menu-catalog.js';
 import {taxiRange,TAXI_SPEED_POLICY} from '../game/src/missions/taxi-speed.js';
 import {KT} from '../game/src/sim/constants.js';
 import {LEVELS,TRAINING_MISSIONS,HISTORICAL_MISSIONS} from '../game/src/missions/catalog.js';
@@ -11,7 +11,9 @@ import {emergencyIds,flyEmergency} from './check-emergency-training.mjs';
 const evidence = await evidenceDirectory('check-levels', 'check-levels');
 const url=process.argv[2]||'http://127.0.0.1:18083/',mode=process.argv[3]||'menu';
 const started=Date.now(),compact=process.argv.includes('--compact');
-const viewport={width:compact?800:1024,height:compact?500:640,deviceScaleFactor:process.argv.includes('--swiftshader')?.5:1};
+const portrait={width:390,height:844,deviceScaleFactor:2};
+const viewport=process.argv.includes('--portrait')?portrait:
+ {width:compact?800:1024,height:compact?500:640,deviceScaleFactor:process.argv.includes('--swiftshader')?.5:1};
 const b=await connect(url,viewport.width,viewport.height,null,viewport.deviceScaleFactor),samples={};
 const snap=()=>b.evaluate('window.__flightSim.snapshot()');
 const tap=async(code,key)=>{await b.key(code,key);await b.key(code,key,'keyUp');};
@@ -158,6 +160,28 @@ async function waitForBriefing(id){
  }
  throw Error(id+' briefing not ready: '+previous);
 }
+async function historyLogbookReturn(level){
+ // Record a genuine start, then make the event invisible in the saved category.
+ await b.click('.enter-level');
+ await waitForBriefing(level.id);
+ await start();
+ await b.waitFor('window.__flightSim.snapshot().playing');
+ await b.click('.level-menu-button');
+ await b.waitFor('!!document.querySelector(".page-history")');
+ const other=level.category==='历史改编'?2:3;
+ await b.click('.category-list button:nth-child('+other+')');
+ await b.waitFor(`!document.querySelector('[data-level-id="${level.id}"]')`);
+ await b.click('.menu-home');
+ await b.click('[data-stage-id=records]');
+ await b.waitFor(`document.querySelector('.log-starts button')?.textContent.includes(${JSON.stringify(t(level.title))})`);
+ await b.evaluate('document.querySelector(".log-starts button").scrollIntoView({block:"center"})');
+ await b.click('.log-starts button');
+ await b.waitFor(`document.querySelector('.level-tile.selected')?.dataset.levelId==='${level.id}'`);
+ await waitForCenteredTile();
+ assert(await b.evaluate('document.querySelector(".category-list button").ariaPressed==="true"'));
+ assert.equal(await b.evaluate('document.querySelector(".detail-scroll h2").textContent'),t(level.title));
+ console.log(level.id,'logbook target overrides saved filter OK');
+}
 async function catalogEntries(history){
  const began=Date.now(),list=history?HISTORICAL_MISSIONS:TRAINING_MISSIONS;
  if(history){
@@ -171,7 +195,14 @@ async function catalogEntries(history){
  samples.entries=[];
  const end=to?list.findIndex(l=>l.id===to)+1:list.length;
  assert(end>first);
- for(const l of list.slice(first,end)){
+ // Check both layouts while the same airport is resident, before loading the next one.
+ const sizes=mode==='history-covers'&&viewport!==portrait?[viewport,portrait]:[viewport];
+ for(const l of list.slice(first,end))for(const size of sizes){
+  if(mode==='history-covers'){
+   await b.send('Emulation.setDeviceMetricsOverride',{...size,mobile:size===portrait});
+   await b.send('Emulation.setTouchEmulationEnabled',{enabled:size===portrait});
+   await waitForCenteredTile();
+  }
   const selector='[data-level-id="'+l.id+'"]';
   await b.evaluate(`document.querySelector('${selector}').scrollIntoView({block:"nearest"})`);
   await b.click(selector);
@@ -187,22 +218,38 @@ async function catalogEntries(history){
   assert(detail.ready&&detail.title.endsWith(t(l.title)));
   assert(detail.meta.includes(l.aircraftModel.toUpperCase())&&detail.meta.includes(t(l.duration))&&detail.meta.includes(t('难度 '+l.difficulty+' / 3')));
   assert.equal(detail.objectives,l.objectives.length);
-  if(history)assert.equal(detail.date,l.eventDate);
-  else{
+  if(history){
+   assert.equal(detail.date,l.eventDate);
+   assert(await b.evaluate(`document.querySelector('.detail-scroll').textContent.includes(${JSON.stringify(t(l.goal))})&&
+    document.querySelectorAll('.historical-records b').length>0`));
+  }else{
    assert(!detail.art&&detail.titleFirst&&detail.titleOffset<24);
    assert(detail.title.startsWith(String(l.order).padStart(2,'0')));
    const stage=trainingStages.findIndex(([,ids])=>ids.includes(l.id));
    assert.equal(await b.evaluate('[...document.querySelectorAll(".category-list button")].findIndex(el=>el.ariaPressed==="true")'),stage);
-   await b.waitFor(`document.querySelector('${selector}.selected img.mission-scene')?.naturalWidth>0`);
-   assert((await b.evaluate(`document.querySelector('${selector} img').src`)).endsWith('/assets/brand/'+trainingCovers[l.id]+'.webp'));
   }
+  await b.waitFor(`document.querySelector('${selector}.selected img.mission-scene')?.naturalWidth>0`);
+  const covers=history?historyCovers:trainingCovers;
+  assert((await b.evaluate(`document.querySelector('${selector} img').src`)).endsWith('/assets/brand/'+covers[l.id]+'.webp'));
   const view=()=>b.evaluate(`[document.querySelector('.category-list [aria-pressed=true]').textContent,
-   document.querySelector('.level-grid').${history?'scrollTop':'scrollLeft'},document.querySelector('.detail-scroll').scrollTop]`);
+   document.querySelector('.level-grid').scrollLeft,document.querySelector('.detail-scroll').scrollTop]`);
   if(history&&l===list.at(-1)){
    await b.click('.category-list button:nth-child(2)');
    await b.evaluate('document.querySelector(".detail-scroll").scrollBy(0,72)');
   }
-  if(!history)await waitForCenteredTile();
+  await waitForCenteredTile();
+  if(history){
+   const cover=await b.evaluate(`(async()=>{
+    const tile=document.querySelector('.level-tile.selected'),img=tile.querySelector('img');
+    await img.decode();
+    const box=img.getBoundingClientRect(),label=tile.querySelector('.tile-label').getBoundingClientRect();
+    return {date:tile.querySelector('time').dateTime,fit:getComputedStyle(img).objectFit,
+     clear:img.naturalWidth>=box.width&&img.naturalHeight>=box.height,
+     visible:box.height>0&&box.bottom<=label.top+1&&tile.scrollHeight<=tile.clientHeight+1};
+   })()`);
+   assert.deepEqual(cover,{date:l.eventDate,fit:'contain',clear:true,visible:true});
+   await b.screenshot(evidence+'/'+l.id+'-'+size.width+'.png');
+  }
   if(l.id==='ils-approach'){
    assert(await b.evaluate('!!document.querySelector(".optional-challenge")&&!document.querySelector("[data-level-id=ils-loss]")'));
   }
@@ -224,7 +271,7 @@ async function catalogEntries(history){
    const expected={historical:[3],qf32:[2,3],sichuan:[2,3],af447:[2],cx780:[],taca110:[2,4],ural178:[2]};
    assert.deepEqual(groups,expected[l.scenario]);
    if(l.kind==='cx780')assert(await b.evaluate('!!document.querySelector(".cx780-briefing")'));
-   for(const [index,count] of groups.entries()){
+   if(mode==='history-catalog')for(const [index,count] of groups.entries()){
     const buttons='.briefing-config:nth-child('+ (index+1)+' of .briefing-config) button';
     for(let i=count;i>=1;i--){
      const option=buttons+':nth-child('+i+')';
@@ -249,10 +296,12 @@ async function catalogEntries(history){
   }
   await b.click('.level-menu-button');
   await b.waitFor(`document.querySelector('${selector}').ariaPressed==='true'`);
+  await waitForCenteredTile();
   assert.deepEqual(await view(),before);
-  samples.entries.push(l.id);
-  console.log(Date.now()-began,l.id,'ready, briefing and return OK');
+  samples.entries.push(mode==='history-covers'?{id:l.id,width:size.width}:l.id);
+  console.log(Date.now()-began,l.id,size.width,'ready, briefing and return OK');
  }
+ if(history&&process.argv.includes('--logbook'))await historyLogbookReturn(list[end-1]);
 }
 try{
  await b.waitFor('window.__flightSim && !!document.querySelector(".home-menu")',60000);await b.click('[data-stage-id=training]');
@@ -260,10 +309,10 @@ try{
  assert.equal(await b.evaluate('document.querySelectorAll(".level-tile").length'),TRAINING_MISSIONS.length);
  if(emergencyIds.includes(mode))await flyEmergency(b,mode,evidence);
  else if(mode==='taxi-speed')await taxiSpeed();
- else if(['return','training-catalog','training-starts','history-catalog'].includes(mode)){
+ else if(['return','training-catalog','training-starts','history-catalog','history-covers'].includes(mode)){
   setLanguage(await b.evaluate('document.documentElement.lang==="en"?"en":"zh"'));
   if(mode==='return')await flightReturn();
-  else await catalogEntries(mode==='history-catalog');
+  else await catalogEntries(mode.startsWith('history-'));
  }else if(mode==='menu'){
   await b.screenshot(`${evidence}/levels-browser-menu.png`);
   for(const id of LEVELS.map(l=>l.id)){await choose(id);assert.equal((await snap()).playing,false);}

@@ -147,7 +147,7 @@ async function matrix(width,height,en){
  await click('.confirm-panel footer button:first-child');await focus('.practice');
  await home();await stage('history');
  assert.equal(await b.evaluate('document.querySelectorAll(".level-tile").length'),HISTORICAL_MISSIONS.length);
- await click('[data-level-id=history-sichuan8633]');
+ await click('[data-level-id=history-sichuan8633]');await waitCentered('history-sichuan8633');
  await capture(prefix+'history');await checkCards();
  if(mode==='matrix'||width===375&&en){await home();await stage('records');await capture(prefix+'records');}
  await home();await stage('airline');await capture(prefix+'airline');
@@ -279,15 +279,18 @@ const tile=id=>'[data-level-id="'+id+'"]';
 const position=()=>b.evaluate(`(()=>{
  const grid=document.querySelector('.level-grid'),detail=document.querySelector('.detail-scroll');
  return {category:document.querySelector('.category-list [aria-pressed=true]').textContent,
-  selected:document.querySelector('.level-tile.selected').dataset.levelId,grid:grid.classList.contains('training-strip')?grid.scrollLeft:grid.scrollTop,detail:detail.scrollTop};
+  selected:document.querySelector('.level-tile.selected').dataset.levelId,grid:grid.scrollLeft,detail:detail.scrollTop};
 })()`);
-async function centered(id){
+async function waitCentered(id){
  await b.waitFor(`(()=>{
   const list=document.querySelector('.training-strip');
   const tile=list.querySelector('.selected[aria-pressed=true]');
   const center=e=>{const r=e.getBoundingClientRect();return r.left+r.width/2};
   return tile.dataset.levelId===${JSON.stringify(id)}&&Math.abs(center(tile)-center(list))<=1;
  })()`,5000);
+}
+async function centered(id){
+ await waitCentered(id);
  const info=await b.evaluate(`(()=>{
   const grid=document.querySelector('.training-strip'),cards=[...grid.children],tile=grid.querySelector('.selected');
   const bounds=grid.getBoundingClientRect(),r=tile.getBoundingClientRect();
@@ -309,7 +312,7 @@ async function centered(id){
  assert.deepEqual(info.neighbors,[id!==trainingOrder[0],id!==trainingOrder.at(-1)]);
  assert(info.single&&info.full&&info.title&&info.scene,JSON.stringify(info));
 }
-async function swipe(touch=false){
+async function swipe(touch=false,expected='low-visibility'){
  const {x,y,width}=await b.evaluate(`(()=>{
   const r=document.querySelector('.training-strip').getBoundingClientRect();
   return {x:r.left+r.width*.2,y:r.y+r.height/2,width:r.width};
@@ -328,7 +331,45 @@ async function swipe(touch=false){
  // Release without a fling so that the expected nearest tile is deterministic.
  await new Promise(r=>setTimeout(r,180));
  await input('End',8);
- await centered('low-visibility');
+ if(expected.startsWith('history-'))await waitCentered(expected);
+ else await centered(expected);
+}
+async function historyInput(){
+ const check=async id=>{
+  await waitCentered(id);
+  const level=getLevel(id);
+  const detail=await b.evaluate(`[document.querySelector('.detail-scroll h2').textContent,
+   document.querySelector('.event-date time').dateTime,document.querySelector('.level-tile.selected strong').textContent]`);
+  assert.deepEqual(detail,[level.title,level.eventDate,level.title]);
+ };
+ const category=i=>click('.category-list button:nth-child('+i+')');
+ await language(false);await stage('training');
+ await click('.category-list button:first-child');await centered('taxi');
+ await key('ArrowRight');await centered('takeoff');
+ const dimensions=()=>b.evaluate(`['.catalog-left','.level-tile.selected'].map(sel=>{
+  const el=document.querySelector(sel);return [el.offsetWidth,el.offsetHeight];
+ })`);
+ const training=await dimensions();
+ await home();await stage('history');await check('history-us1549');
+ assert.deepEqual(await dimensions(),training);
+ await key('ArrowLeft');await check('history-us1549');
+ await key('ArrowRight');await check('history-qf32');
+ await swipe(false,'history-us1549');await check('history-us1549');
+ await key('ArrowRight');await category(3);await check('history-af447');
+ await key('ArrowRight');await check('history-cx780');
+ await key('ArrowRight');await check('history-cx780');
+ await category(1);await check('history-cx780');
+ await size(390,844);
+ await b.send('Emulation.setTouchEmulationEnabled',{enabled:true});
+ await swipe(true,'history-af447');await check('history-af447');
+ await category(2);await check('history-us1549');
+ await key('ArrowRight');await check('history-qf32');
+ await key('ArrowRight');await key('ArrowRight');await check('history-taca110');
+ await key('ArrowRight');await check('history-ural178');
+ await size(844,390);await check('history-ural178');
+ await home();await stage('history');await check('history-ural178');
+ assert.equal(await b.evaluate('document.querySelectorAll(".level-tile").length'),5);
+ console.log('Training and history dimensions, keyboard, mouse drag, touch swipe, filters and return OK');
 }
 async function trainingSmoke(){
  await language(false);await stage('training');
@@ -404,7 +445,8 @@ async function trainingEntry(){
 }
 async function remember(id){
  await click(tile(id));await tick();
- if(!id.startsWith('history-'))await centered(id);
+ if(id.startsWith('history-'))await waitCentered(id);
+ else await centered(id);
  const maxScroll=await b.evaluate(`(()=>{
   const detail=document.querySelector('.detail-scroll');
   detail.scrollBy(0,85);
@@ -451,7 +493,8 @@ async function catalogLayout(){
     await home();
    }
    await stage('history');
-   await click(tile('history-us1549'));await click(tile('history-sichuan8633'));
+   await click(tile('history-us1549'));await waitCentered('history-us1549');
+   await click(tile('history-sichuan8633'));await waitCentered('history-sichuan8633');
    await capture(prefix+'history');await checkCards();
    assert(await b.evaluate('getComputedStyle(document.querySelector(".historical-records")).fontSize===getComputedStyle(document.querySelector(".detail-scroll")).fontSize'));
    await home();
@@ -467,7 +510,8 @@ async function smoke(){
 }
 try{
  await b.waitFor('window.__flightSim&&!!document.querySelector(".home-menu")',60000);
- if(mode==='training-smoke')await trainingSmoke();
+ if(mode==='history-input')await historyInput();
+ else if(mode==='training-smoke')await trainingSmoke();
  else if(mode==='training-input')await trainingInput();
  else if(mode==='training-entry')await trainingEntry();
  else if(mode==='home-smoke')await homeSmoke();

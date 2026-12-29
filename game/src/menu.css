@@ -69,7 +69,7 @@ html[lang=en] .home-links button{font-size:clamp(15px,1.34vw,30px)}
 #levels-title{font-size:clamp(26px,3.1vw,70px);font-weight:800;line-height:1.24;margin:1.1dvh 0 2.3dvh;display:flex;align-items:center;gap:.62em}
 .training-count{font-size:.55em;font-weight:600;padding-left:1em;border-left:1px solid var(--rule)}
 .training-count b{color:var(--blue)}
-.catalog{display:grid;grid-template-columns:62% 38%;flex:1;min-height:0;margin-inline:-.8vw -1.65vw}
+.catalog{display:grid;grid-template-columns:68% 32%;flex:1;min-height:0;margin-inline:-.8vw -1.65vw}
 .catalog-left,.level-detail,.planner{display:flex;flex-direction:column;min-width:0;min-height:0}
 .catalog-left{padding-right:1.4vw}
 .category-list{display:flex;align-items:stretch;justify-content:space-between;gap:.2em;flex:none;border-bottom:1px solid var(--rule);margin:0 .55vw 3.1dvh}
@@ -109,17 +109,12 @@ html[lang=en] .home-links button{font-size:clamp(15px,1.34vw,30px)}
 .page-history *{scrollbar-color:#8194a466 transparent}
 .page-history .menu-header nav button+button::before{border-color:var(--rule)}
 .page-history .menu-button:enabled:hover,.page-history .language-switch:hover{background:#ffffff12}
-.page-history .category-list{justify-content:start;gap:2vw;margin-bottom:1.6dvh}
-.page-history .level-grid{grid-auto-rows:max-content;grid-template-columns:1fr;gap:0}
-.page-history .level-tile{
- display:grid;grid-template-columns:auto minmax(0,1fr);gap:.36em 1.5vw;align-items:center;
- background:transparent;box-shadow:none;border-radius:0;border-bottom:1px solid var(--rule);padding:1em;
-}
-.page-history .level-tile.selected{background:#b5cde618;outline:none;border-left:3px solid var(--blue);padding-left:calc(1em - 3px)}
+.page-history .level-tile{background:#1b2b3d}
+.page-history .level-tile.selected{background:#223449}
+.page-history .level-tile .mission-scene{object-fit:contain;background:#0b131d}
 .page-history time{font-variant-numeric:tabular-nums;letter-spacing:.065em}
-.page-history .level-tile time{grid-row:1/3;font-size:.86em;color:var(--muted)}
-.page-history .tile-label{padding:0;font-size:1.04em}
-.page-history .event-focus{color:var(--muted);font-size:.84em;overflow-wrap:anywhere}
+.event-title{display:grid;gap:.25em}
+.event-title time{font-size:.78em;color:var(--muted)}
 .page-history .selected time,.event-date,.page-history .tile-stars{color:var(--blue)}
 .event-date{display:flex;gap:1em;align-items:center;font-size:.86em;margin:.5em .8em 1.3em}
 .event-date span{border-left:1px solid var(--rule);padding-left:1em}
@@ -134,13 +129,6 @@ html[lang=en] .home-links button{font-size:clamp(15px,1.34vw,30px)}
 .page-history .menu-primary:enabled:hover{background:#f7dcae;color:#091522}
 .page-history .menu-button:focus-visible{outline:3px solid white;box-shadow:0 0 0 2px #142231}
 .page-history .menu-primary:disabled{opacity:.45}
-@media(max-width:960px){
- .page-history .level-tile{display:flex;align-items:stretch;gap:.35em;padding:.75em}
- .page-history .level-tile.selected{padding-left:calc(.75em - 3px)}
- .page-history .category-list button{flex:auto}
- .page-history .category-list{flex-wrap:nowrap}
-}
-
 .flight-log{overflow:auto;padding:5px;min-height:0;font-variant-numeric:tabular-nums}
 .log-summary,.log-columns,.log-contact{display:grid;gap:1em;grid-template-columns:repeat(3,minmax(0,1fr))}
 .log-summary section,.log-panel{background:#fff;border:1px solid #dce7f6;border-radius:.85em;box-shadow:0 4px 16px #123b7507}
@@ -206,8 +194,7 @@ html[lang=en] .home-links button{font-size:clamp(15px,1.34vw,30px)}
  .detail-scroll{font-size:13px}
 }
 @media(width > 760px){
- .page-training .catalog{grid-template-columns:68% 32%}
- .page-training .category-list button{flex:1;min-width:min-content}
+ .category-list button{flex:1;min-width:min-content}
 }
 @media(max-width:760px){
  .catalog{grid-template-columns:56% 44%}
@@ -245,7 +232,7 @@ html[lang=en] .home-links button{font-size:clamp(15px,1.34vw,30px)}
  .level-detail footer{padding-bottom:0}
 }
 
-/* Training stages share one scrollport. Equal end margins let both
+/* Training and history share one scrollport. Equal end margins let both
    terminal cards reach the same center as every interior card. */
 .training-strip{
  --edge:14%;

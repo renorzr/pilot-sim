@@ -19,7 +19,7 @@ import {eventNames} from './missions/airline-events.js';
 import {MenuButton} from './MenuComponents.jsx';
 import {bestFlights} from './missions/logbook.js';
 import {AirlineSelect} from './AirlineSelect.jsx';
-import {useCallback,useLayoutEffect,useRef,useState} from 'react';
+import {useCallback,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {ArrowRight,CheckCircle,Star} from '@phosphor-icons/react';
 import {OPTIONAL_CHALLENGES,TRAINING_MISSIONS,HISTORICAL_MISSIONS,flightLevel,playableLevel,nextLevel} from './missions/catalog.js';
 import {recommendedLevel,trainingCompleted} from './missions/progress.js';
@@ -28,7 +28,7 @@ import {radioAltitude,KT} from './flight.js';
 import {siteUrl} from './urls.js';
 import {HistoryResult} from './history/HistoryResult.jsx';
 import {historicalMediaReady} from './history/media.js';
-import {catalogSelection,trainingStages,trainingOrder,trainingSelection,historyCategories,trainingCovers} from './missions/menu-catalog.js';
+import {catalogSelection,trainingStages,trainingOrder,trainingSelection,historyCategories,historyCovers,trainingCovers} from './missions/menu-catalog.js';
 
 function HistoricalRecords({level,progress}){
  const modes=[];
@@ -54,7 +54,8 @@ function HistoricalRecords({level,progress}){
  </section>;
 }
 function Scene({level}){
- return <img className="mission-scene" alt="" src={siteUrl('assets/brand/'+trainingCovers[level.id]+'.webp')}/>;
+ const covers=level.stage==='history'?historyCovers:trainingCovers;
+ return <img className="mission-scene" alt="" src={siteUrl('assets/brand/'+covers[level.id]+'.webp')}/>;
 }
 const number=l=>String(l.order).padStart(2,'0');
 const readiness={
@@ -86,11 +87,11 @@ function centerTile(list,tile,smooth=true){
  list.scrollTo({left,behavior:animate?'smooth':'instant'});
 }
 
-function TrainingList({selected,onSelect,children}){
+function LevelStrip({ids,stages,selected,onSelect,children}){
  const grid=useRef(null),target=useRef(null);
  const drag=useRef(null),timer=useRef(null),touching=useRef(false);
  function choose(id,focus=false){
-  const list=grid.current,tile=list.children[trainingOrder.indexOf(id)];
+  const list=grid.current,tile=list.children[ids.indexOf(id)];
   clearTimeout(timer.current);
   target.current=tile;
   onSelect(id);
@@ -123,7 +124,7 @@ function TrainingList({selected,onSelect,children}){
    resize.disconnect();
    window.removeEventListener('keydown',move);
   };
- },[onSelect]);
+ },[ids,onSelect]);
 
  // Let native scrolling (including touch momentum) finish before changing
  // the details. A new smooth jump can cancel a previous one mid-strip.
@@ -186,10 +187,10 @@ function TrainingList({selected,onSelect,children}){
   if(moved)settle();
  }
  return <>
-  <nav className="category-list" aria-label="训练阶段">
-   {trainingStages.map(([name,ids])=><MenuButton key={name} aria-pressed={ids.includes(selected)}
+  {stages&&<nav className="category-list" aria-label="训练阶段">
+   {stages.map(([name,ids])=><MenuButton key={name} aria-pressed={ids.includes(selected)}
     onClick={()=>choose(ids[0])}>{name}</MenuButton>)}
-  </nav>
+  </nav>}
   <div className="level-grid training-strip" ref={grid} onScroll={afterScroll} onWheel={interrupt}
    onTouchStart={()=>{touching.current=true;}} onTouchEnd={endTouch} onTouchCancel={endTouch}
    onPointerDown={startDrag} onPointerMove={dragMove} onPointerUp={endDrag}
@@ -212,32 +213,19 @@ function Catalog({catalogViews,stage,progress,historyProgress,currentId,onChoose
  const [{category,selected},setView]=useState(()=>history?
   catalogSelection(levels,historyCategories,recommended,saved,currentId):
   {selected:trainingSelection(recommended,saved,currentId)});
- const selectTraining=useCallback(selected=>setView({selected}),[]);
- const filtered=history?levels.filter(historyCategories[category][1]):levels;
+ const select=useCallback(selected=>setView(view=>({...view,selected})),[]);
+ const filtered=useMemo(()=>history?levels.filter(historyCategories[category][1]):levels,[history,levels,category]);
+ const ids=useMemo(()=>history?filtered.map(l=>l.id):trainingOrder,[history,filtered]);
  const level=filtered.find(l=>l.id===selected),record=bestFor(level),ready=readiness[level.kind]?.()??true;
- const grid=useRef(null),detail=useRef(null);
+ const detail=useRef(null);
  // Save while the full menu is laid out. Removing the page title during
  // navigation can expand both panes and clamp scrollTop before unmount.
  function savePosition(){
-  if(!history){
-   catalogViews.current.training={selected,detail:detail.current.scrollTop};
-   return;
-  }
-  const list=grid.current,top=list.getBoundingClientRect().top;
-  const anchor=Array.from(list.children).find(tile=>tile.getBoundingClientRect().bottom>top);
-  catalogViews.current[stage]={category,selected,anchor:anchor?.dataset.levelId,
-   offset:anchor?anchor.getBoundingClientRect().top-top:0,detail:detail.current.scrollTop};
+  catalogViews.current[stage]={category,selected,detail:detail.current.scrollTop};
  }
- useLayoutEffect(()=>{
-  grid.current?.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
- },[category]);
  useLayoutEffect(()=>{detail.current.scrollTop=0;},[selected]);
  useLayoutEffect(()=>{
   if(currentId||!saved||selected!==saved.selected||category!==saved.category)return;
-  if(history){
-   const list=grid.current,anchor=Array.from(list.children).find(tile=>tile.dataset.levelId===saved.anchor);
-   if(anchor)list.scrollTop+=anchor.getBoundingClientRect().top-list.getBoundingClientRect().top-saved.offset;
-  }
   detail.current.scrollTop=saved.detail;
  },[]);
  useLayoutEffect(savePosition,[category,selected]);
@@ -252,26 +240,23 @@ function Catalog({catalogViews,stage,progress,historyProgress,currentId,onChoose
    const best=bestFor(l);
    return <MenuButton key={l.id} data-level-id={l.id} data-aircraft-model={l.aircraftModel}
     className={`level-tile ${l.id===selected?'selected':''} ${best?'completed':''}`}
-    aria-pressed={l.id===selected} tabIndex={history||l.id===selected?0:-1} onClick={()=>choose(l.id)}>
-    {history?<time dateTime={l.eventDate}>{l.eventDate}</time>:<Scene level={l}/>}
+    aria-pressed={l.id===selected} tabIndex={l.id===selected?0:-1} onClick={()=>choose(l.id)}>
+    <Scene level={l}/>
     {!best&&l.id===recommended?.id&&<span className="tile-recommended">推荐</span>}
-    <span className="tile-label">{!history&&<b>{number(l)}</b>}<strong>{l.title}</strong>
+    <span className="tile-label">
+     {history?<span className="event-title"><time dateTime={l.eventDate}>{l.eventDate}</time><strong>{l.title}</strong></span>:
+      <><b>{number(l)}</b><strong>{l.title}</strong></>}
      {best&&<span className="tile-stars" aria-label={`${best.stars} 星`}>{Array.from({length:best.stars},(_,i)=><Star key={i} weight="fill"/>)}</span>}
     </span>
-    {history&&<span className="event-focus">{l.focus}</span>}
    </MenuButton>;
   });
  }
  return <div className="level-select catalog">
   <div className="catalog-left">
-   {history?<>
-    <nav className="category-list" aria-label="事件分类">
-     {historyCategories.map(([name],i)=><MenuButton key={name} aria-pressed={category===i} onClick={()=>filter(i)}>{name}</MenuButton>)}
-    </nav>
-    <div className="level-grid" ref={grid} onScroll={savePosition}>
-     {tiles(id=>setView({category,selected:id}))}
-    </div>
-   </>:<TrainingList selected={selected} onSelect={selectTraining}>{tiles}</TrainingList>}
+   {history&&<nav className="category-list" aria-label="事件分类">
+    {historyCategories.map(([name],i)=><MenuButton key={name} aria-pressed={category===i} onClick={()=>filter(i)}>{name}</MenuButton>)}
+   </nav>}
+   <LevelStrip key={category} ids={ids} stages={history?null:trainingStages} selected={selected} onSelect={select}>{tiles}</LevelStrip>
   </div>
   <aside className="level-detail">
    <div className="detail-scroll" ref={detail} onScroll={savePosition} tabIndex={0}>
@@ -280,7 +265,7 @@ function Catalog({catalogViews,stage,progress,historyProgress,currentId,onChoose
     <h2>{!history&&number(level)+'　'}{level.title}</h2>
     <p className="mission-meta">{level.aircraftModel.toUpperCase()}{level.flight&&<span>{level.flight.number}</span>}<span>{`难度 ${level.difficulty} / 3`}</span><span>{level.duration}</span>
      {!record&&level.id===recommended?.id&&<small>推荐下一关</small>}</p>
-    {history&&<><p>{level.goal}</p><HistoricalRecords level={level} progress={historyProgress}/></>}
+    {history&&<><p>{level.focus}</p><p>{level.goal}</p><HistoricalRecords level={level} progress={historyProgress}/></>}
     <ul>{level.objectives.map(o=><li key={o}><CheckCircle/>{o}</li>)}</ul>
     {OPTIONAL_CHALLENGES.filter(c=>c.optionalFor===level.id).map(c=><section className="challenge-entry" key={c.id}>
      <MenuButton className="optional-challenge" onClick={()=>onChoose(c.id)}>可选挑战 · {c.title}<ArrowRight/></MenuButton>

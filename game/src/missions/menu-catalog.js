@@ -10,6 +10,16 @@ export function trainingSelection(recommended,saved,requestedId){
  return [requestedId,saved?.selected,recommended?.id].map(id=>id==='ils-loss'?'ils-approach':id).find(id=>trainingOrder.includes(id))??trainingOrder[0];
 }
 
+export const historyCovers={
+ 'history-us1549':'history/us1549',
+ 'history-qf32':'history/qf32',
+ 'history-sichuan8633':'history/sichuan8633',
+ 'history-af447':'history/af447',
+ 'history-cx780':'history/cx780',
+ 'history-taca110':'history/taca110',
+ 'history-ural178':'history/ural178'
+};
+
 const all=['全部',()=>true];
 export const historyCategories=[
  all,['事件重现',l=>l.category==='历史重现'],['历史改编',l=>l.category==='历史改编']

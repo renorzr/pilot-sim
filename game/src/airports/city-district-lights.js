@@ -75,15 +75,13 @@ export function buildingLights(root,data,water,exclude,profile=cityLights){
   const step=w.perimeter?tileStride(tile.count):Math.max(1,Math.ceil(tile.count/(w.candidates||tile.count)));
   let index=trafficHash(tile.id)%(w.perimeter?tile.count:step),count=0;
   const candidates=w.perimeter?Math.min(tile.count,w.candidates):Math.ceil((tile.count-index)/step);
-  for(let c=0;c<candidates&&count<w.limit;c++,index=(index+step)%tile.count){
-   const i=tile.start+index,b=data.building(i,false),seed=trafficHash(b.id);
-   if(b.height<w.minHeight||seed%100>=w.probability(b))continue;
+  function emit(i,b,seed,towerBands){
    const ring=data.building(i).rings[0];
    let length=ring.length;
    if(w.perimeter&&ring[0]===ring[length-2]&&ring[1]===ring[length-1])length-=2;
    const first=2*((seed>>>8)%(length/2)),next=(first+2)%length;
    const spread=w.spread?.(b,ring[first],ring[first+1],ring[next],ring[next+1]);
-   const suites=spread?.suites??1;
+   const suites=Math.min(spread?.suites??1,towerBands??Infinity);
    for(let n=0;n<suites&&count<w.limit;n++){
     let x,z;
     if(w.perimeter){
@@ -103,11 +101,32 @@ export function buildingLights(root,data,water,exclude,profile=cityLights){
     if(!batches.has(key))batches.set(key,{positions:[],colors:[]});
     const batch=batches.get(key);
     batch.positions.push(x,w.elevation(b,seed,n,suites),z);
-    batch.colors.push(...w.color(b,seed));
+    batch.colors.push(...w.color(b,towerBands?trafficHash(b.id+':'+n):seed));
     // Several floors can fall on one pixel. Grow total energy sublinearly.
-    if(w.perimeter)batch.colors.push(Math.min(1,1.35/Math.sqrt(suites)));
+    if(w.perimeter)batch.colors.push(Math.min(1,(towerBands?2.1:1.35)/Math.sqrt(suites)));
     count++;
    }
+  }
+  // Only scan height records in tiles that can contain towers. Share the
+  // reservation across the full outline heights before sampling lower roofs.
+  const priority=w.towers&&(tile.topY??Infinity)>=w.towers.minHeight;
+  const isTower=b=>priority&&b.height>=w.towers.minHeight&&b.kind!=='industrial';
+  if(priority){
+   const towers=[];
+   for(let c=0,j=index;c<tile.count;c++,j=(j+step)%tile.count){
+    const i=tile.start+j,b=data.building(i,false);
+    if(isTower(b))towers.push([i,b]);
+   }
+   const bands=Math.max(1,Math.floor(w.towers.reserve/Math.max(1,towers.length)));
+   for(const [i,b] of towers){
+    if(count>=w.towers.reserve)break;
+    emit(i,b,trafficHash(b.id),bands);
+   }
+  }
+  for(let c=0;c<candidates&&count<w.limit;c++,index=(index+step)%tile.count){
+   const i=tile.start+index,b=data.building(i,false),seed=trafficHash(b.id);
+   if(isTower(b)||b.height<w.minHeight||seed%100>=w.probability(b))continue;
+   emit(i,b,seed);
   }
  }
  for(const {positions,colors} of batches.values())districtPoints(root,positions,colors,profile,w.perimeter?4:3);

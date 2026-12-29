@@ -144,19 +144,43 @@ export function createDenseCityRenderer({root,data,material,instanceMaterials={}
  };
 }
 
+// Keep bands fixed in world metres across mesh changes. Taper to black at
+// cell boundaries, then to the mean wall light as even a group is unresolved.
+const floorBandsGLSL=`
+    vec3 floorLights(vec2 cell,float density,float warmth){
+     cell+=vec2(7.,13.)*wallSeed;
+     vec2 id=floor(cell);
+     float occupied=smoothstep(.65-density,1.,windowHash(id));
+     vec3 tint=mix(vec3(1.,.64,.34),vec3(.46,.72,1.),step(warmth,windowHash(id+31.)));
+     vec2 edge=.5-abs(fract(cell)-.5);
+     vec2 mask=smoothstep(vec2(0.),vec2(.29,.38),edge);
+     return tint*occupied*mask.x*mask.y;
+    }`;
+
 export function configureDenseCityMaterial(material,{airport,bounds,uniforms,sampleFunction,instanced=false,detail=true}){
  const lights=airport.scenery?.nightLights;
  material.userData.earthDistrict='buildings';
  const handover=lights?.fadeFacade?lights.handover:null;
  const density=glslRange(lights?.facade??cityLights.facade);
- // Above the low roofs, integrate unresolved suites on the wall itself.
- // A stable wall tint avoids sparkling as individual panes become subpixel.
+ const bands=lights?.windows?.towers;
+ // Blend two scales of suites before they become subpixel. The footprint
+ // also accounts for walls seen at grazing angles and varying resolutions.
+ const towerLight=bands?`
+     if(upper>0. && remote>0.){
+      float warmth=(${lights.windows.warm}.-(home?0.:28.))*.01;
+      float span=max(metres.x*.8,metres.y);
+      vec3 floors=floorLights(nightWall/vec2(8.,6.4),density,warmth);
+      vec3 groups=floorLights(nightWall/vec2(20.,16.),density,warmth);
+      vec3 floorColor=mix(floors,groups,smoothstep(1.6,5.1,span));
+      vec3 filtered=mix(.39*floorColor,.10*density*wallTint,smoothstep(5.,14.,span));
+      totalEmissiveRadiance+=upper*remote*mix(.052*density*wallTint,filtered,smoothstep(20.,50.,cityFacade.y));
+     }`:'totalEmissiveRadiance+=.052*upper*remote*density*wallTint;';
  const upperFloors=handover&&lights.windows?.perimeter?`
      float rangeM=length(vViewPosition);
      float upper=smoothstep(15.,34.,cityFacade.y);
      float remote=smoothstep(${glslRange(handover)},rangeM)*(1.-smoothstep(${glslRange(lights.district)},rangeM));
      vec3 wallTint=mix(vec3(1.,.69,.39),vec3(.58,.78,1.),step((${lights.windows.warm}.-(home?0.:28.))*.01,wallSeed));
-     totalEmissiveRadiance+=.052*upper*remote*density*wallTint;` : '';
+     ${towerLight}` : '';
  const[s,w,n,e]=bounds,a=airport.unproject(0,0),x=airport.unproject(1,0),z=airport.unproject(0,1),geoU=new THREE.Vector3((x.longitude-a.longitude)/(e-w),(z.longitude-a.longitude)/(e-w),(a.longitude-w)/(e-w)),geoV=new THREE.Vector3((x.latitude-a.latitude)/(n-s),(z.latitude-a.latitude)/(n-s),(a.latitude-s)/(n-s));
  material.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,uniforms,{cityGeoU:{value:geoU},cityGeoV:{value:geoV}});
@@ -180,7 +204,10 @@ diffuseColor.rgb=mix(diffuseColor.rgb*(.73/.88),glazed,resolved);
    // axis. Tile origins and rounded daytime bay counts change across LODs.
    shader.vertexShader='varying vec2 nightWall; flat varying float wallSeed;\n'+shader.vertexShader.replace(
     '#include <project_vertex>',`
-     nightWall=vec2(abs(objectNormal.x)>abs(objectNormal.z)?cityWorld.z:cityWorld.x,cityWorld.y);
+     // Shared runway frames can rotate the mesh by almost 90 degrees.
+     // Pick the wall axis in the same frame as its metre coordinates.
+     vec3 wallNormal=${bands?'mat3(modelMatrix)*':''}objectNormal;
+     nightWall=vec2(abs(wallNormal.x)>abs(wallNormal.z)?cityWorld.z:cityWorld.x,cityWorld.y);
      wallSeed=fract(dot(vColor.rgb,vec3(37.,73.,19.)));
      #include <project_vertex>`);
    shader.fragmentShader=`uniform bool cityNight;
@@ -191,6 +218,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb*(.73/.88),glazed,resolved);
      p+=dot(p,p.yzx+33.33);
      return fract((p.x+p.y)*p.z);
     }
+    ${bands?floorBandsGLSL:''}
     float windowLight(vec2 grid,vec2 footprint,float density){
      vec2 edge=.5-abs(fract(grid)-.5);
      vec2 aa=clamp(.5*footprint,.035,.24);
@@ -205,6 +233,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb*(.73/.88),glazed,resolved);
      float density=(home?rates.x:cityFacade.z<1.5?rates.y:rates.z)*mix(.55,1.25,wallSeed);
      vec2 bay=nightWall/vec2(home?3.8:cityFacade.z<1.5?12.:2.4,3.2);
      vec2 footprint=fwidth(bay);
+     ${bands?'vec2 metres=fwidth(nightWall);':''}
      float light=windowLight(bay,footprint,density);
      // Sparse suites remain legible a little longer than individual panes.
      float suites=windowLight(bay/3.,footprint/3.,density*.36);

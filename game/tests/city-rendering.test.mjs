@@ -258,3 +258,74 @@ test('upper floors and static points share both distance ramps on compact and de
   assert(shader.fragmentShader.includes('upper*remote*density'));
  }
 });
+
+test('New York reserves floor bands for late towers without exceeding the district budget',()=>{
+ const profile=airportOf('jfk').scenery.nightLights;
+ const tile={id:'14:1',start:0,count:1600,topY:250};
+ const data={manifest:{tiles:[tile]},building(i){
+  const x=4*i,height=i>=1560?180:35;
+  return {id:'way/'+i,kind:'commercial',height,topY:height,rings:[[x,0,x+3,0,x+3,3,x,3]]};
+ }};
+ function collect(){
+  const root=new THREE.Group();
+  buildingLights(root,data,x=>x>=6396,x=>x>=6392&&x<6396,profile);
+  const floors=new Map(),tints=new Set(),samples=[];
+  for(const points of root.children){
+   const {position:p,color:c}=points.geometry.attributes;
+   for(let i=0;i<p.count;i++){
+    const x=p.getX(i),y=p.getY(i),id=Math.floor(x/4);
+    assert(x<6392);
+    samples.push(x,y,p.getZ(i),c.getX(i),c.getY(i),c.getZ(i),c.getW(i));
+    if(id<1560)continue;
+    if(!floors.has(id))floors.set(id,new Set());
+    floors.get(id).add(y);
+    tints.add(c.getX(i)>c.getZ(i));
+   }
+   points.geometry.dispose();points.material.dispose();
+  }
+  assert.equal(samples.length/7,profile.windows.limit);
+  assert.equal(floors.size,38);
+  assert([...floors.values()].every(rows=>rows.size>=3));
+  assert.equal(tints.size,2);
+  return samples;
+ }
+ const a=collect(),b=collect();
+ assert(a.every((v,i)=>v===b[i]));
+});
+
+test('New York crossfades panes, floor groups and district points on the same ramps',()=>{
+ const airport=airportOf('jfk'),profile=airport.scenery.nightLights;
+ assert.equal(airportOf('lga').scenery.nightLights,profile);
+ assert.equal(profile.fieldRange,24000);
+ assert.deepEqual(profile.district,[18500,28500]);
+ const points=districtPoints(new THREE.Group(),[],[],profile);
+ const bulb={...THREE.ShaderLib.points,uniforms:{}};
+ points.material.onBeforeCompile(bulb);
+ const ramp=([a,b])=>'smoothstep('+a+'.,'+b+'.,';
+ for(const instanced of [true,false]){
+  const wall=new THREE.MeshStandardMaterial();
+  configureDenseCityMaterial(wall,{airport,bounds:[40,-75,41,-73],uniforms:{cityNight:{value:true}},sampleFunction:'',instanced});
+  const shader={...THREE.ShaderLib.standard,uniforms:{}};
+  wall.onBeforeCompile(shader);
+  const fragment=shader.fragmentShader;
+  assert(shader.vertexShader.includes('wallNormal=mat3(modelMatrix)*objectNormal'));
+  assert(fragment.includes('if(cityNight && cityFacade.z<2.5)'));
+  assert(fragment.includes('light*=1.-'+ramp(profile.handover)));
+  assert(fragment.includes('remote='+ramp(profile.handover)));
+  assert(fragment.includes('1.-'+ramp(profile.district)));
+  assert(fragment.includes('floorLights(nightWall/'));
+  wall.dispose();
+ }
+ for(const range of [profile.handover,profile.district]){
+  assert(bulb.fragmentShader.includes(ramp(range)));
+  const [start,end]=range;
+  let last=0;
+  for(let d=start-1;d<=end+1;d++){
+   const next=THREE.MathUtils.smoothstep(d,start,end);
+   assert(next>=last&&next-last<.002);
+   last=next;
+  }
+  assert.equal(last,1);
+ }
+ points.geometry.dispose();points.material.dispose();
+});

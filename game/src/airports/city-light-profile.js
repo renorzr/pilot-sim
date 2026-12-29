@@ -32,17 +32,17 @@ function floorBands(b){
 
 // Use actual footprint density, height and use rather than a radial glow
 // around an airport. Industrial estates and low village roofs stay sparse.
-function mappedLights({facade,lowRise,arterial,local,district,water,glass,warm,limit,street,fieldRange}){
+function mappedLights({facade,lowRise,arterial,local,district,water,glass,warm,limit,street,fieldRange,towers,handover=cityLights.handover}){
  const mounts=Object.fromEntries(Object.entries(cityLights.roads.mounts).map(([kind,[spacing,height]])=>
   [kind,[Math.round(spacing*(height>=7?arterial:local)),height]]));
  return {
-  ...cityLights,facade,district,glass,water:{scale:water},fieldRange,
+  ...cityLights,facade,district,handover,glass,water:{scale:water},fieldRange,
   maxRange:Math.max(district[1],vehicleRange.arterial[1]),
   transmission:true,fadeFacade:true,
   vehicles:{...vehicleRange,excludeWater:true},
   roads:{...cityLights.roads,mounts,strides:[2,3,6],distantWeight:street},
   windows:{
-   ...cityLights.windows,candidates:1200,limit,perimeter:true,warm,
+   ...cityLights.windows,candidates:1200,limit,perimeter:true,warm,towers,
    color(b,seed){
     const office=b.kind==='commercial'||b.style==='office';
     return (seed>>>16)%100<warm-(office?28:0)?[1,.69,.39]:[.58,.78,1];
@@ -81,7 +81,8 @@ export const nightProfiles={
  kansai:mappedLights({facade:[.29,.05,.44],lowRise:16,arterial:.96,local:1.12,water:.16,glass:0x5f7791,
   district:[17500,28000],warm:65,limit:320,street:.52,fieldRange:21000}),
  newYork:mappedLights({facade:[.33,.06,.58],lowRise:18,arterial:.9,local:1.08,water:.14,glass:0x987852,
-  district:[18500,28500],warm:74,limit:400,street:.54,fieldRange:24000}),
+  district:[18500,28500],warm:74,limit:400,street:.54,fieldRange:24000,
+  handover:[450,1850],towers:{minHeight:100,reserve:240}}),
  shanghai:mappedLights({facade:[.35,.06,.54],lowRise:24,arterial:.92,local:1.12,water:.09,
   district:[18000,28500],warm:61,limit:440,street:.56,fieldRange:16500}),
  hongkong:mappedLights({facade:[.4,.05,.57],lowRise:18,arterial:.93,local:1.05,water:.14,

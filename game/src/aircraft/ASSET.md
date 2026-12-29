@@ -231,10 +231,10 @@ The geometry checker recognizes its root. [Source, calibration and contact
 contract](../../../docs/A330-342.md) documents which details are estimates.
 The separate A330-203 and Air France paths/bytes remain unchanged.
 
-### A330 cockpit v2
+### A330 cockpit v3
 
-The -203 and -342 register independent `*-uv1-v2.glb` resources with unchanged
-UV/livery contracts and preserved v1 paths. Shared explicit 3D glazing and stitched
+The -203 and -342 register independent `*-uv1-v3.glb` resources with unchanged
+UV/livery contracts and preserved v1 and v2 paths. Shared explicit 3D glazing and stitched
 nose-crown authoring lives in `ops/a330_cockpit_geometry.py`; reference attribution,
 version rules, measured reports and real-loader comparison instructions are in
 [docs/A330-COCKPIT.md](../../../docs/A330-COCKPIT.md).

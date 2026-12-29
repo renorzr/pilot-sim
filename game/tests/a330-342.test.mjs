@@ -23,7 +23,7 @@ const spec={model:'a330-342'},d=aircraftDefinition(spec),read=p=>readFile(new UR
 const close=(a,b,t=1e-4)=>assert(Math.abs(a-b)<t,`${a} != ${b}`);
 test('independent A330-342 definition, Trent rating, load, UV and immutable old identity',async()=>{
  assert.equal(d.visual.assetVersions[1].root,'SkylineA330342');assert.equal(d.defaultAppearance.uvLayout,'a330-342-uv1');assert.equal(d.operations.defaultMassTonnes,173);assert.equal(d.engines[0].maxThrustN,316300);assert.equal(d.authoring.engines.type,'Rolls-Royce Trent 772-60');
- const modelBytes=await read('public/'+d.visual.assetVersions[d.defaultAppearance.assetVersion].path),metadata=JSON.parse(await read('public/assets/aircraft/skyline-a330-342-uv1-v2-metadata.json'));assert.equal(metadata.sha256,createHash('sha256').update(modelBytes).digest('hex'));
+ const modelBytes=await read('public/'+d.visual.assetVersions[d.defaultAppearance.assetVersion].path),metadata=JSON.parse(await read('public/'+d.visual.assetVersions[d.defaultAppearance.assetVersion].path.replace('.glb','-metadata.json')));assert.equal(metadata.sha256,createHash('sha256').update(modelBytes).digest('hex'));
  assert.equal(d.authoring.dimensionsM.length,63.66);assert.equal(d.authoring.dimensionsM.span,60.3);assert.notDeepEqual(d.geometry.contacts,aircraftDefinition('a330-203').geometry.contacts);
  assert.equal(createFlight(null,{levelId:'history-af447'}).aircraft.model,'a330-203');
  const hashes=JSON.parse(await read('ops/assets/aircraft/af447-preserved.json'));
@@ -98,7 +98,7 @@ test('geometry-v1 retains nose lowering after landing without affecting suspensi
  close(s.pitch,0);assert.equal(s.noseWheelDown,true);assert.equal(s.pitchRate,0);
 });
 
-for(const model of ['a330-342','a330-203'])for(const assetVersion of [1,2]){
+for(const model of ['a330-342','a330-203'])for(const assetVersion of [1,2,3]){
  test(`${model} GLB v${assetVersion} rolls each main axle around its fixed centre`, async()=>{
   const definition=aircraftDefinition(model), appearance={model,assetVersion};
   const b=await read('public/'+definition.visual.assetVersions[assetVersion].path);

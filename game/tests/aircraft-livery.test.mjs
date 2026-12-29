@@ -204,7 +204,7 @@ for(const [model,levelId,historical] of [
 });
 
 test('Trent underside samples continuous bands only on Cloudline v2',async()=>{
- for(const assetVersion of [1,2]){
+ for(const assetVersion of [1,2,3]){
   const model='a330-342',livery='yunji-a330-342';
   const b=await readFile(new URL('../../public'+aircraftResources({model,assetVersion}).model,import.meta.url));
   for(const paint of [{livery,liveryVersion:2},{livery,liveryVersion:1},{livery:'cathay-bhll-2010',liveryVersion:1}]){

@@ -9,7 +9,7 @@
     "model": "a330-203",
     "variant": "winglet",
     "livery": "air-france-fgzcp-2009",
-    "assetVersion": 2,
+    "assetVersion": 3,
     "liveryVersion": 1,
     "uvLayout": "a330-uv1",
     "definitionVersion": 1
@@ -1494,6 +1494,12 @@
       },
       "2": {
         "path": "assets/aircraft/skyline-a330-uv1-v2.glb",
+        "root": "SkylineA330",
+        "uvLayout": "a330-uv1",
+        "paintMaterial": "Livery paint a330-uv1"
+      },
+      "3": {
+        "path": "assets/aircraft/skyline-a330-uv1-v3.glb",
         "root": "SkylineA330",
         "uvLayout": "a330-uv1",
         "paintMaterial": "Livery paint a330-uv1"

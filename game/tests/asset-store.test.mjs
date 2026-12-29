@@ -83,7 +83,7 @@ test('local pack staging matches runtime versioned URLs and rejects corrupt data
 test('frozen deployment collection requires exact versioned pack bytes and forbids legacy aliases',()=>fixture(async dir=>{
  const {spawnSync}=await import('node:child_process');const lock=makeLock([record('data.json','current city')]);await writeLock(dir,lock);
  const source=join(dir,'build'),asset='assets/cities/test/data.json',versioned='_flight-assets/packs/cities/test/'+lock.packs[0].sha256+'/data.json';
- for(const path of ['index.html','aircraft-review.html','assets/aircraft/skyline-a330-uv1.glb','assets/aircraft/skyline-a330-uv1-v2.glb','assets/aircraft/skyline-a330-342-uv1.glb','assets/aircraft/skyline-a330-342-uv1-v2.glb']){await mkdir(join(source,path,'..'),{recursive:true});await writeFile(join(source,path),'fixture');}
+ for(const path of ['index.html','aircraft-review.html','assets/aircraft/skyline-a330-uv1.glb','assets/aircraft/skyline-a330-uv1-v2.glb','assets/aircraft/skyline-a330-uv1-v3.glb','assets/aircraft/skyline-a330-342-uv1.glb','assets/aircraft/skyline-a330-342-uv1-v2.glb','assets/aircraft/skyline-a330-342-uv1-v3.glb']){await mkdir(join(source,path,'..'),{recursive:true});await writeFile(join(source,path),'fixture');}
  const collect=name=>spawnSync(process.execPath,[new URL('../../.workbench/local-static-deploy.mjs',import.meta.url).pathname,'collect','build'],{cwd:dir,encoding:'utf8',env:{...process.env,WORKBENCH_SOURCE_DIR:dir,WORKBENCH_ARTIFACT_DIR:join(dir,name),WORKBENCH_DEPLOYMENT_MANIFEST:join(dir,'deployment.json'),VITE_ASSET_ORIGIN:'/_flight-assets'}});
  await mkdir(join(source,asset,'..'),{recursive:true});await writeFile(join(source,asset),'old city');let result=collect('missing');assert.equal(result.status,1);assert.match(result.stderr,/Missing versioned local asset/);
  await mkdir(join(source,versioned,'..'),{recursive:true});await rename(join(source,asset),join(source,versioned));await writeFile(join(source,versioned),'current city');result=collect('valid');assert.equal(result.status,0,result.stderr);const inventory=JSON.parse(await readFile(join(dir,'valid/files.json'),'utf8'));assert.equal(inventory.find(x=>x.path===versioned).sha256,lock.packs[0].files[0].sha256);
@@ -320,7 +320,7 @@ test('failed collection and publish cannot mark a partial release ready; frozen 
  await mkdir(join(src,'game/src'),{recursive:true});await writeLock(src,lock);
  const pack='_flight-assets/packs/cities/test/'+lock.packs[0].sha256+'/data.bin';
  const entries=[record(pack,'pack'),record('index.html','entry'),record('aircraft-review.html','review'),
-  ...['uv1','uv1-v2','342-uv1','342-uv1-v2'].map(id=>record('assets/aircraft/skyline-a330-'+id+'.glb','model'))];
+  ...['uv1','uv1-v2','uv1-v3','342-uv1','342-uv1-v2','342-uv1-v3'].map(id=>record('assets/aircraft/skyline-a330-'+id+'.glb','model'))];
  for(const file of entries){
   const path=join(build,file.path);await mkdir(join(path,'..'),{recursive:true});
   if(file.path===pack){await writeFile(join(src,'pack'),'pack');await symlink(join(src,'pack'),path);}

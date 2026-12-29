@@ -7,7 +7,7 @@ import bpy,math,json,pathlib,argparse,sys,hashlib
 ROOT=pathlib.Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT/'ops'))
 from aircraft_geometry import AircraftGeometry,V,material
 from a330_cockpit_geometry import build_cockpit
-p=argparse.ArgumentParser();p.add_argument('--output-dir',type=pathlib.Path,default=ROOT/'public/assets/aircraft');p.add_argument('--skip-preview',action='store_true');p.add_argument('--asset-version',default='2',choices=['2']);a=p.parse_args(sys.argv[sys.argv.index('--')+1:]);a.output_dir.mkdir(parents=True,exist_ok=True)
+p=argparse.ArgumentParser();p.add_argument('--output-dir',type=pathlib.Path,default=ROOT/'public/assets/aircraft');p.add_argument('--skip-preview',action='store_true');p.add_argument('--asset-version',default='3',choices=['3']);a=p.parse_args(sys.argv[sys.argv.index('--')+1:]);a.output_dir.mkdir(parents=True,exist_ok=True)
 D=globals().get('AIRCRAFT_DEFINITION')or json.loads((ROOT/'game/src/aircraft/definitions/a330-342.json').read_text());UV=json.loads((ROOT/D['authoring']['uvContract']).read_text())
 bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
 M={k:material(n,c,m,r)for k,n,c,m,r in [('paint','Livery paint a330-342-uv1',(1,1,1),.15,.3),('wing','A330 alloy',(.6,.65,.68),.4,.35),('glass','A330 glazing',(.012,.04,.06),.6,.15),('rubber','Tyre',(.01,.015,.02),.01,.85),('metal','Fan alloy',(.45,.5,.52),.75,.25),('dark','Engine core',(.025,.03,.035),.35,.5)]}

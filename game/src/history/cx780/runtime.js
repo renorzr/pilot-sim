@@ -18,7 +18,7 @@ import {initializeMetering} from './propulsion.js';
 export const CX780_ID='history-cx780';
 export const CX780_REVISION=2;
 export const CX780_APPEARANCE=Object.freeze({
- model:'a330-342',definitionVersion:1,assetVersion:2,uvLayout:'a330-342-uv1',
+ model:'a330-342',definitionVersion:1,assetVersion:3,uvLayout:'a330-342-uv1',
  variant:'winglet',livery:'cathay-bhll-2010',liveryVersion:1,
 });
 

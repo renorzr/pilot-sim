@@ -51,11 +51,11 @@ function paintCamera(model,name){
  }
 }
 const state={time:0,gearPosition:1,flapPosition:0,stickPitch:0,stickRoll:0,spoilersDeployed:false,controls:{rudderApplied:0},engines:[],throttle:0,airborne:false};
-for(const version of [1,2]){
- const host=document.getElementById('version-'+version),renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setClearColor('#263e50');renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
+for(const slot of [1,2]){
+ const host=document.getElementById('version-'+slot),renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setClearColor('#263e50');renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(38,1,.05,500),ortho=new THREE.OrthographicCamera(-5,5,4,-4,.05,500),controls=new OrbitControls(camera,renderer.domElement);
  scene.add(new THREE.HemisphereLight(0xe6f6ff,0x485065,3));const light=new THREE.DirectionalLight(0xffffff,3);light.position.set(-40,60,-40);scene.add(light);
- const v={host,renderer,scene,camera,ortho,controls,light,version,visual:null,resources:null};views.push(v);
+ const v={host,renderer,scene,camera,ortho,controls,light,slot,visual:null,resources:null};views.push(v);
  controls.addEventListener('change',()=>{if(syncing)return;syncing=true;for(const other of views){if(other===v)continue;other.camera.position.copy(camera.position);other.controls.target.copy(controls.target);other.camera.quaternion.copy(camera.quaternion);other.ortho.zoom=v.ortho.zoom;other.controls.update();draw(other);}draw(v);syncing=false;});
  new ResizeObserver(()=>{const r=host.getBoundingClientRect();renderer.setSize(r.width,r.height);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();draw(v);}).observe(host);
 }
@@ -78,6 +78,7 @@ async function load(){
  const id=++generation,started=performance.now();status.textContent='下载、解码并合批模型和纹理…';document.body.dataset.ready='false';delete document.body.dataset.error;
  const [model,livery]=combinations[document.querySelector('#combination').value],size=+document.querySelector('#size').value;
  const cloud=!!paintModels[selector.value],quad=model==='a380';
+ const revisions=cloud?[1,2]:[2,3];
  state.engines=aircraftDefinition(model).engines.map(()=>({status:'running',n1:24,spool:0}));
  document.querySelectorAll('[data-quad]').forEach(el=>el.hidden=!quad);
  document.querySelector('[data-angle=engine]').textContent=quad?'左内发动机':'左发动机';
@@ -87,7 +88,8 @@ async function load(){
  heading.textContent=cloud?model.toUpperCase()+' · 云际航空涂装对照':cockpitTitle;
  document.title=heading.textContent;
  for(const v of views){
-  const label=cloud?(v.version===1?'原涂装':'新版涂装'):(v.version===1?'旧版模型':'修正版模型');
+  const label=cloud?(v.slot===1?'原涂装':'新版涂装'):(v.slot===1?'旧版模型':'修正版模型');
+  v.version=revisions[v.slot-1];
   v.host.previousElementSibling.textContent=label+' · v'+v.version;
   v.host.setAttribute('aria-label',label);
  }
@@ -101,7 +103,7 @@ async function load(){
  if(id!==generation)return;
  const failed=results.find(r=>r.status==='rejected');if(failed){status.textContent=failed.reason.message;document.body.dataset.error=failed.reason.message;return;}
  angle(document.body.dataset.angle||(cloud?'left':'frontLeft'));
- status.textContent=`${model.toUpperCase()} · ${size} px · ${cloud?'涂装':'模型'} v1 / v2 已解码并显示 · ${((performance.now()-started)/1000).toFixed(1)} 秒`;document.body.dataset.ready='true';
+ status.textContent=`${model.toUpperCase()} · ${size} px · ${cloud?'涂装':'模型'} v${revisions.join(' / v')} 已解码并显示 · ${((performance.now()-started)/1000).toFixed(1)} 秒`;document.body.dataset.ready='true';
 }
 document.querySelector('#combination').addEventListener('change',()=>{
  const paint=paintModels[selector.value],angleName=document.body.dataset.angle;

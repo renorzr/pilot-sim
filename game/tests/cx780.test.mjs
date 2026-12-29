@@ -26,7 +26,7 @@ test('scenario pins historical runway, geometry and livery, and the master separ
  assert.equal(s.airportLayout.layoutId,'vhhh/2010-v2');
  assert.equal(s.runwayId,'07L');
  assert.equal(s.aircraft.livery,'cathay-bhll-2010');
- assert.equal(s.aircraft.assetVersion,2);
+ assert.equal(s.aircraft.assetVersion,3);
  assert.equal(s.weight,173.6);
 
  assert.equal(toggleReverse(s),undefined);

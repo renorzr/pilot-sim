@@ -1,6 +1,6 @@
 # A330 cockpit glazing
 
-A330-203 and A330-342 now default to geometry asset version 2. The two forward
+A330-203 and A330-342 now default to geometry asset version 3. The two forward
 windshields meet at a narrow central post; each side has a sliding pane and a
 five-corner fixed rear pane with the cut upper aft corner characteristic of this
 Airbus nose. The six panes are planar, share their edges with 45 mm painted
@@ -30,36 +30,39 @@ width planar insets, outward glazing normals and mirror winding. The station
 datum is each definition's existing cockpit-eye Z. No physical coordinate,
 cockpit eye, contact point, engine, door, gear or animation binding changes.
 
-The original upper shell faces in a bounded cockpit region are removed. A
-constrained triangulation in longitudinal/circumferential coordinates joins the
-original shell boundary to window-frame boundaries, excluding all six openings.
-The crown and shell are welded before UV projection, preserving the original
-shell's face order and winding outside the cut and sharing seam normals. The
-established double-sided shell rendering remains compatible. The glass is not
-an offset quad pasted over an intact ellipsoid. Frames, seals, glazing and skin
-form a closed edge manifold without coplanar overlapping surfaces. The crown
-uses finer UV sampling with a shared coarse normal field, keeping historical
-nose colour bands smooth without specular ripples from skinny triangles.
+The local cut extends from the first ring behind the nose tip to the round
+roof aft of the last cockpit pane. A symmetric cubic radial basis spline
+fits the surface between the original shell, radome and roof guides and
+the six frame contours. Surface points and tangent normals use the same
+guides, with more smoothing for the tangent fit. Normals follow the vertex
+indices through welding to avoid coordinate rounding errors.
+Frame outer edges are split along their original straight
+lines and shared with the constrained triangulation. The pressure shell keeps
+its inward winding and double-sided material. The seam is welded before UV
+projection, including the centreline split between the two atlas islands.
 
-The original UV projection and all three livery texture versions are retained.
-`--asset-version 2` selects the registered export path, root revision and
-metadata name. Version 1 resources are archival and are never overwritten.
+The original UV projection and all existing livery textures are retained.
+The exporter uses Blender 4.0.2 with its bundled NumPy.
+`--asset-version 3` selects the registered export path, root revision and
+metadata name. Version 1 and 2 resources are archival and are never overwritten.
 
 ```sh
-blender -b -t 2 --python ops/build-aircraft.py -- --model a330-203 --asset-version 2 --skip-preview
-blender -b -t 2 --python ops/build-aircraft.py -- --model a330-342 --asset-version 2 --skip-preview
+blender -b -t 2 --python ops/build-aircraft.py -- --model a330-203 --asset-version 3 --skip-preview
+blender -b -t 2 --python ops/build-aircraft.py -- --model a330-342 --asset-version 3 --skip-preview
 A330_WRITE_REPORT=1 npm --prefix game run test:a330-cockpit
-node ops/build-aircraft-check.mjs public/assets/aircraft/skyline-a330-uv1-v2.glb
-node ops/build-aircraft-check.mjs public/assets/aircraft/skyline-a330-342-uv1-v2.glb
+node ops/build-aircraft-check.mjs public/assets/aircraft/skyline-a330-uv1-v3.glb
+node ops/build-aircraft-check.mjs public/assets/aircraft/skyline-a330-342-uv1-v3.glb
 ```
 
-New flights use v2; an explicit v1 appearance in checkpoints and recordings still
+New flights use v3. An explicit v1 or v2 appearance in checkpoints and recordings still
 resolves to its old GLB. AF447 uses the -203 and Air France paint in both modes,
 including retry and replay. `af447-definition-v1.json` preserves the original
 -203 definition byte for byte. `af447-preserved.json` retains its original hash
-and every old model/texture hash; the semantic allowlist test admits only the
-new visual asset registration and default asset selection. It compares all
-remaining definition values, including physics, controls, contacts and systems.
+and every old model/texture hash. The visual allowlist test checks the
+definition against the pre-v3 digest at `390e42b1` after undoing just the new
+registration and default selection. This includes the intervening CONF 1+F
+and warning profile changes. New CX780 flights pin the -342 v3 with the
+original Cathay livery.
 
 ## Verification and review
 
@@ -68,12 +71,14 @@ finite nonzero triangles, planar outward normals, mirrored vertices, five-corner
 rear panes, plane rakes, areas, post spacing, closed edge incidence, dense glass
 interior/edge ray samples and occlusion after the actual runtime material merge.
 It also compares unrelated mesh positions, UVs and normals byte for byte and
-checks pressure-shell triangle/UV projections outside the local cut. The
-`*-v2-validation.json` reports beside the GLBs contain measured results; export
+checks pressure-shell triangle/UV projections outside the local cut. Inside
+the cut it checks the centreline profile, adjacent normals, UV seam normals
+and the cylindrical projection onto both fuselage islands. The
+`*-v3-validation.json` reports beside the GLBs contain measured results. Export
 metadata contains the actual outline coordinates. These are generated checks,
 not claims of exact aircraft engineering dimensions.
 
-`aircraft-review.html` loads old and new assets with `loadAircraftVisual`, using
+`aircraft-review.html` compares v2 and v3 geometry with `loadAircraftVisual`, using
 actual compressed 2K/4K textures. It supports the -203 Air France and -342 Yunji
 and Cathay combinations, synced orbit/zoom, front, both sides, both front obliques,
 close-up and whole-aircraft views, perspective/orthographic cameras, light
@@ -96,12 +101,12 @@ retry. Airline checks start an ordinary Cathay route and takeoff practice, then
 a Yunji landing practice with a real failed-flight replay and retry. Deliberate
 failure is for display validation, not successful-flight evidence; successful
 force-integrated flight regression is covered by `test:a330-342`. No flight pose,
-result or clock is assigned in browser checks. There is no Cathay 780 level.
+result or clock is assigned in browser checks.
 
 The existing `.workbench/deploy.json` publishes this review with the game at
 `https://flight.awsdev.renorzr.top/aircraft-review.html`. Backend owns deployment;
 the developer does not overwrite the hosted site or create a second public
 service. Backend verification checks the actual HTTPS HTML and all built asset
-hashes, including both GLB versions and all texture resolutions. Local QA servers
+hashes, including all three GLB versions and all texture resolutions. Local QA servers
 are internal, temporary and stopped after checks; the hosted page remains part
 of the game for acceptance.

@@ -6,6 +6,7 @@ are visual estimates from the cited multi-view evidence, not Airbus CAD.
 Only this module needs Blender; the reference record is also consumed by QA.
 """
 import math
+import numpy as np
 from mathutils import Vector
 from mathutils.geometry import delaunay_2d_cdt
 from aircraft_geometry import V
@@ -57,8 +58,8 @@ def build_cockpit(g, rings, profile, datum):
     no coplanar overlay relying on an arbitrary lateral offset.
     """
     panels=contours(datum);dz=datum+23.8
-    lo=max(i for i,r in enumerate(rings) if r[0] <= -26.35+dz)
-    hi=min(i for i,r in enumerate(rings) if r[0] >= -21.65+dz)
+    lo=1  # Start at the first full ring, before the radome shoulder.
+    hi=min(i for i,r in enumerate(rings) if r[0] >= -21.35+dz)
     shell=g.loft('A330 single deck pressure shell',rings,'paint',segments=64)
     # Same vertices, faces, UV inputs and smooth flags away from this local cut.
     old=shell.data;faces=[]
@@ -74,83 +75,131 @@ def build_cockpit(g, rings, profile, datum):
     for f in new.polygons:f.use_smooth=True
     bpy.data.meshes.remove(old)
 
+    # Fit a single radial surface in station / meridian coordinates. The
+    # angular scale is a typical cockpit radius, so distances in the chart
+    # are comparable in both directions. Mirror the interpolation constraints
+    # as well as the mesh: the centre meridian then has zero transverse slope.
+    nose=rings[0][0]
+    start,end=rings[lo][0],rings[hi][0]
+    scale=2.
+    def axis(z):
+        # Average over a short interval to round off changes of slope at
+        # the pressure-shell stations without changing the original loft.
+        return sum(profile(z+k*.035)[2] for k in range(-5,6))/11
     def param(p):
-        rx,ry,cy=profile(p[2]);return Vector((p[2],math.atan2(p[0]/rx,(p[1]-cy)/ry)))
+        x,y,z=p
+        return Vector((z-nose,scale*math.atan2(x,y-axis(z))))
     def original(z,q):
-        rx,ry,cy=profile(z);return (rx*math.sin(q),cy+ry*math.cos(q),z)
-    def centre(z):
-        # The central post follows the windshield plane, with smooth ramps to
-        # the existing nose ahead of it and original roof behind it.
-        bottom=-25.65+dz;top=-25.65+.9*(2.02-.95)+dz
-        yl=original(rings[lo][0],0)[1];end=-23.65+dz;yr=original(end,0)[1]
-        if z<bottom:t=(z-rings[lo][0])/(bottom-rings[lo][0]);y=yl+(.95-yl)*t
-        elif z<=top:y=.95+(z-bottom)/.9
-        elif z<end:t=(z-top)/(end-top);t=t*t*(3-2*t);y=2.02+(yr-2.02)*t
-        else:y=original(z,0)[1]
-        return (0,y,z)
+        rx,ry,cy=profile(z)
+        return (rx*math.sin(q),cy+ry*math.cos(q),z)
     coords=[];space=[];edges=[]
     def add(p):
         coords.append(param(p));space.append(p);return len(coords)-1
-    # Clockwise perimeter in (z,q). Include original vertices on all three
-    # interfaces with the unmodified shell; centreline is mirrored exactly.
-    perimeter=[]
-    for k in range(17):perimeter.append(add(original(rings[lo][0],k*math.tau/64)))
-    for i in range(lo+1,hi+1):perimeter.append(add(original(rings[i][0],math.pi/2)))
-    for k in range(15,-1,-1):perimeter.append(add(original(rings[hi][0],k*math.tau/64)))
-    zs=sorted(set([r[0] for r in rings[lo+1:hi]]+[-25.65+dz,-25.65+.9*(2.02-.95)+dz,-23.65+dz]),reverse=True)
-    for z in zs:perimeter.append(add(centre(z)))
+    perimeter=[add(original(start,k*math.tau/64)) for k in range(17)]
+    perimeter.extend(add(original(r[0],math.pi/2)) for r in rings[lo+1:hi+1])
+    perimeter.extend(add(original(end,k*math.tau/64)) for k in range(15,-1,-1))
+
+    boundary=len(coords)
+
+    # Sample the *straight* outer frame edges. Share each new vertex with
+    # the paint strip so there are no T-junctions or chordal shortcuts across
+    # the curved shell. The inset, gasket and glass stay in their v2 planes.
+    holes=[];strips={}
+    for name,poly in panels.items():
+        ids=[];strips[name]=[]
+        for a,b in zip(poly,poly[1:]+poly[:1]):
+            count=math.ceil(math.dist(a,b)/.14)
+            strips[name].append(len(ids))
+            for k in range(count):
+                ids.append(add(tuple(x+(y-x)*k/count for x,y in zip(a,b))))
+        edges.extend(zip(ids,ids[1:]+ids[:1]))
+        holes.append([coords[i] for i in ids])
+        strips[name]=(strips[name],[space[i] for i in ids])
+
+    # Fit a smooth cubic radial basis spline between frame samples.
+    # Separate guide heights keep the sill rising from the nose and round
+    # the brow into each model's own roof instead of lofting through the
+    # original (higher than the sill) upper radome station.
+    guides=list(space)
+    # The -203 starts lower and reaches the level cabin roof earlier.
+    tip=rings[0][3]
+    level=profile(end)[1]==profile(end-.3)[1]
+    for t,h in [(.5,.48+.65*tip),(.95,.67+.20*tip),(1.45,.81),(1.72,.89)]:
+        z=nose+t
+        rx,_,cy=profile(z)
+        for k in range(8):
+            q=k*math.pi/16
+            guides.append((rx*math.sin(q),cy+(h-cy)*math.cos(q),z))
+    for t,h in [(3.25,2.35),(3.85,2.63)]:
+        guides.append((0,h,nose+t))
+    # Carry the roof's round section forward over the flat panes. Let
+    # the shoulder ease back to the existing elliptical section aft.
+    roof=[(4.15,2.73),(4.75,2.86),(5.45,2.94)] if level else [(4.15,2.73),(4.75,2.82),(5.45,2.87)]
+    for t,height in roof:
+        z=nose+t
+        for q in (0.,.2,.4,.6):
+            r=height-axis(z)
+            guides.append((r*math.sin(q),axis(z)+r*math.cos(q),z))
+    for z in (end-.32,end+.25):
+        guides.extend(original(z,k*math.tau/64) for k in range(17))
+    guides.extend((-x,y,z) for x,y,z in list(guides) if x>1e-6)
+    knots=np.array([tuple(param(p)) for p in guides])
+    radii=np.array([math.hypot(x,y-axis(z)) for x,y,z in guides])
+    def basis(uv):
+        return np.linalg.norm(knots-uv,axis=1)**3
+    affine=np.column_stack((np.ones(len(knots)),knots))
+    kernel=np.array([basis(p) for p in knots])
+    # Regularise the fit near the narrow posts. Actual boundary vertices
+    # remain exact, only the tangent field and free samples use the fit.
+    kernel+=np.eye(len(knots))*.012
+    system=np.block([[kernel,affine],[affine.T,np.zeros((3,3))]])
+    weights=np.linalg.solve(system,np.r_[radii,0.,0.,0.])
+    # Filter the lighting field over a wider footprint than the position
+    # fit to avoid printing individual frame samples in specular highlights.
+    system[:len(knots),:len(knots)]+=np.eye(len(knots))*.45
+    smooth=np.linalg.solve(system,np.r_[radii,0.,0.,0.])
+    def surface(t,u,coeff=weights):
+        z=nose+t
+        r=basis((t,u))@coeff[:-3]+coeff[-3:]@(1,t,u)
+        return (r*math.sin(u/scale),axis(z)+r*math.cos(u/scale),z)
+    def tangent_normal(t,u):
+        dt=Vector(surface(t+.1,u,smooth))-Vector(surface(t-.1,u,smooth))
+        du=Vector(surface(t,u+.15,smooth))-Vector(surface(t,u-.15,smooth))
+        return dt.cross(du).normalized()
+
+    # Even spacing on the centreline and a setback from every constraint
+    # prevent near-zero slivers in the final, UV-split triangle mesh.
+    rows=math.ceil((end-start)/.105)
+    for i in range(rows-1,0,-1):
+        t=start-nose+(end-start)*i/rows
+        perimeter.append(add(surface(t,0)))
     edges.extend(zip(perimeter,perimeter[1:]+perimeter[:1]))
-    holes=[]
-    for poly in panels.values():
-        ids=[add(p) for p in poly];edges.extend(zip(ids,ids[1:]+ids[:1]));holes.append([coords[i] for i in ids])
-    # Interior roof support keeps the crown rounded behind the planar panes.
-    for z in [-23.5+dz,-22.5+dz]:
-        for q in [.2,.4]:add(original(z,q))
-    points,_,triangles,origins,_,_=delaunay_2d_cdt(coords,list(edges),[],0,1e-7,True)
-    # Refine the skin's UV sampling without subdividing the constrained pane
-    # edges. Long sparse triangles otherwise bend the historical nose cheatline
-    # because its cylindrical atlas is nonlinear on this faceted crown.
-    initial_positions=[space[o[0]] for o in origins]
-    initial_triangles=[f for f in triangles if not any(inside(sum((points[i] for i in f),Vector((0,0)))/len(f),poly) for poly in holes)]
-    # Preserve a smooth normal field from the coarse structural crown. UV-only
-    # refinement must not introduce specular ripples from skinny new triangles.
-    coarse_normals=[Vector((0,0,0)) for _ in points]
-    for f in initial_triangles:
-        a,b,c=[Vector(initial_positions[i]) for i in f]
-        n=(b-a).cross(c-a)
-        if n.dot(Vector((1,1,-.5)))<0:n=-n
-        for i in f:coarse_normals[i]+=n
-    for i,n in enumerate(coarse_normals):
-        if abs(points[i].y)<1e-6:n.x=0
-        n.normalize()
-    input_normals=[None]*len(coords)
-    for i,orig in enumerate(origins):input_normals[orig[0]]=coarse_normals[i]
-    def cross(a,b):return a.x*b.y-a.y*b.x
-    z=rings[lo][0]+.14
-    while z<rings[hi][0]-.01:
-        q=.055
-        while q<math.pi/2-.01:
-            p=Vector((z,q))
-            if not any(inside(p,poly) for poly in holes):
-                for f in initial_triangles:
-                    a,b,c=[points[i] for i in f];den=cross(b-a,c-a)
-                    u=cross(p-a,c-a)/den;v=cross(b-a,p-a)/den
-                    if min(u,v,1-u-v)>1e-5:
-                        value=Vector(initial_positions[f[0]])*(1-u-v)+Vector(initial_positions[f[1]])*u+Vector(initial_positions[f[2]])*v
-                        coords.append(p);space.append(tuple(value))
-                        n=coarse_normals[f[0]]*(1-u-v)+coarse_normals[f[1]]*u+coarse_normals[f[2]]*v
-                        input_normals.append(n.normalized());break
-            q+=.055
-        z+=.14
-    points,_,triangles,origins,_,_=delaunay_2d_cdt(coords,list(edges),[],0,1e-7,True)
+    constraints=np.array([tuple(p) for p in coords])
+    a,b=constraints[np.array(edges).T]
+    delta=b-a
+    length2=np.sum(delta**2,axis=1)
+    def near_edge(p):
+        distance=p-a
+        fraction=np.clip(np.sum(distance*delta,axis=1)/length2,0,1)
+        return np.min(np.sum((distance-fraction[:,None]*delta)**2,axis=1))<.065**2
+    for i in range(1,rows):
+        t=start-nose+(end-start)*i/rows
+        for j in range(1,32):
+            u=scale*math.pi*j/64
+            if near_edge((t,u)):continue
+            if not any(inside(Vector((t,u)),poly) for poly in holes):
+                add(surface(t,u))
+    points,_,triangles,origins,_,_=delaunay_2d_cdt(coords,edges,[],0,1e-7,True)
     positions=[];patch_normals=[]
     for i,p in enumerate(points):
         if not origins[i]:raise ValueError('Unexpected intersecting cockpit contours')
-        positions.append(space[origins[i][0]]);patch_normals.append(input_normals[origins[i][0]])
+        positions.append(space[origins[i][0]])
+        patch_normals.append(None if origins[i][0]<boundary else tangent_normal(*p))
+    outline=[coords[i] for i in perimeter]
     visible=[]
     for f in triangles:
         centroid=sum((points[i] for i in f),Vector((0,0)))/len(f)
-        if not any(inside(centroid,poly) for poly in holes):visible.append(tuple(f))
+        if inside(centroid,outline) and not any(inside(centroid,poly) for poly in holes):visible.append(tuple(f))
     def oriented(vs,fs,side):
         out=[]
         for f in fs:
@@ -158,32 +207,28 @@ def build_cockpit(g, rings, profile, datum):
             if n.dot(Vector((side,1,-.5)))<0:f=tuple(reversed(f))
             out.append(f)
         return out
-    crown_parts=[];custom_normals={}
+    crown_parts=[]
     report={'datumZ':datum,'source':'ops/assets/aircraft/a330-cockpit-reference.json','frameWidthM':FRAME,'sealWidthM':SEAL,'shellCutZ':[rings[lo][0],rings[hi][0]],'panes':{}}
     for side,label in [(1,'R'),(-1,'L')]:
         mirror=lambda ps:[(side*p[0],p[1],p[2]) for p in ps]
         vs=mirror(positions)
-        for p,n,q in zip(vs,patch_normals,points):
-            if abs(q.x-rings[lo][0])<1e-5 or abs(q.x-rings[hi][0])<1e-5 or abs(q.y-math.pi/2)<1e-5:continue
-            # Below the glazing, retain the original rounded pressure-shell
-            # normal field. Sparse structural facets should not print vertical
-            # specular streaks through a historical nose colour band.
-            z,angle=q.x,q.y;rx,ry,cy=profile(z)
-            before=profile(z-.015);after=profile(z+.015)
-            dx,dy,dc=[(after[i]-before[i])/.03 for i in range(3)]
-            original_n=Vector((math.sin(angle)/rx,math.cos(angle)/ry,-dx/rx*math.sin(angle)**2-dy/ry*math.cos(angle)**2-dc/ry*math.cos(angle))).normalized()
-            w=max(0,min(1,(1.30-angle)/.35));w=w*w*(3-2*w)
-            fade=max(0,min(1,min(z-rings[lo][0],rings[hi][0]-z)/.4));w*=fade*fade*(3-2*fade)
-            n=(n*w+original_n*(1-w)).normalized()
-            custom_normals[tuple(round(c,6) for c in V(p))]=V((-side*n.x,-n.y,-n.z))
-        crown_parts.append(g.mesh('Cockpit crown '+label,vs,oriented(vs,visible,side),'paint',smooth=True))
+        part=g.mesh('Cockpit crown '+label,vs,oriented(vs,visible,side),'paint',smooth=True)
+        crown_parts.append((part,side))
         for name,outer in panels.items():
             inner=inset(outer,FRAME);glass=inset(outer,FRAME+SEAL);count=len(outer)
-            for kind,a,b,mat in [('frame',outer,inner,'paint'),('seal',inner,glass,'dark')]:
-                vs=mirror(a+b);fs=[(i,(i+1)%count,(i+1)%count+count,i+count) for i in range(count)]
-                g.mesh('Cockpit '+kind+' '+label+' '+name,vs,oriented(vs,fs,side),mat)
+            corners,rim=strips[name]
+            fs=[]
+            for i,(first,last) in enumerate(zip(corners,corners[1:]+[len(rim)])):
+                for j in range(first,last):
+                    fs.append((i,count+j,count+(j+1)%len(rim)))
+                fs.append((i,count+last%len(rim),(i+1)%count))
+            vs=mirror(inner+rim)
+            g.mesh('Cockpit frame '+label+' '+name,vs,oriented(vs,fs,side),'paint')
+            vs=mirror(inner+glass)
+            fs=[(i,(i+1)%count,(i+1)%count+count,i+count) for i in range(count)]
+            g.mesh('Cockpit seal '+label+' '+name,vs,oriented(vs,fs,side),'dark')
             vs=mirror(glass);fs=[(0,i,i+1) for i in range(1,count-1)]
-            o=g.mesh('Cockpit glass '+label+' '+name,vs,oriented(vs,fs,side),'glass');o['cockpitPane']=name;o['geometryVersion']=2
+            o=g.mesh('Cockpit glass '+label+' '+name,vs,oriented(vs,fs,side),'glass');o['cockpitPane']=name;o['geometryVersion']=3
             if side==1:
                 n=normal(glass);area=sum((Vector(glass[i])-Vector(glass[0])).cross(Vector(glass[i+1])-Vector(glass[0])).length/2 for i in range(1,count-1))
                 report['panes'][name]={'outer':outer,'glass':glass,'normal':list(n),'areaM2':area,'rakeFromVerticalDeg':math.degrees(math.asin(abs(n.y)))}
@@ -194,12 +239,18 @@ def build_cockpit(g, rings, profile, datum):
     coords3=[tuple(v.co) for v in shell.data.vertices]
     faces3=[tuple(f.vertices) for f in shell.data.polygons]
     index={tuple(round(c,6) for c in p):i for i,p in enumerate(coords3)}
-    for part in crown_parts:
+    # Carry normals through the actual weld map. Looking them up by rounded
+    # position loses individual samples when Blender casts to float32.
+    custom_normals={}
+    for part,side in crown_parts:
         mapping=[]
         for v in part.data.vertices:
             p=tuple(v.co);k=tuple(round(c,6) for c in p)
             if k not in index:index[k]=len(coords3);coords3.append(p)
             mapping.append(index[k])
+        for i,n in zip(mapping,patch_normals):
+            if n is not None:
+                custom_normals[i]=V((-side*n.x,-n.y,-n.z))
         for f in part.data.polygons:
             ids=[mapping[i] for i in f.vertices]
             faces3.append(tuple([ids[0]]+list(reversed(ids[1:]))))
@@ -208,5 +259,5 @@ def build_cockpit(g, rings, profile, datum):
     joined.from_pydata(coords3,[],faces3);joined.materials.append(g.materials['paint']);joined.update();shell.data=joined;bpy.data.meshes.remove(old)
     for f in joined.polygons:f.use_smooth=True
     joined.use_auto_smooth=True;joined.auto_smooth_angle=math.pi
-    joined.normals_split_custom_set_from_vertices([custom_normals.get(tuple(round(c,6) for c in v.co),tuple(v.normal)) for v in joined.vertices])
+    joined.normals_split_custom_set_from_vertices([custom_normals.get(v.index,tuple(v.normal)) for v in joined.vertices])
     return report

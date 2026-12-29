@@ -21,8 +21,10 @@ const requiredFiles = [
   'aircraft-review.html',
   'assets/aircraft/skyline-a330-uv1.glb',
   'assets/aircraft/skyline-a330-uv1-v2.glb',
+  'assets/aircraft/skyline-a330-uv1-v3.glb',
   'assets/aircraft/skyline-a330-342-uv1.glb',
   'assets/aircraft/skyline-a330-342-uv1-v2.glb',
+  'assets/aircraft/skyline-a330-342-uv1-v3.glb',
 ];
 
 async function listFiles(root, links = false) {

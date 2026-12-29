@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="430" height="100" viewBox="0 0 430 100" fill="white">
+  <title>TACA</title>
+  <path fill="#f1b32a" d="M5 53L17 37H44L29 23H128L115 38L131 50L115 62L129 77H30L43 62L25 48H15Z"/>
+  <path fill="#c82135" d="M43 27H111L94 40L104 50L94 60L111 73H43L56 60L74 58L63 50L73 42L55 40ZM19 40H28L23 44Z"/>
+  <path fill="#5081cb" d="M101 40L117 27H187L145 34L113 40L143 46H202V54H143L113 60L145 66L187 73H117L101 60L111 50Z"/>
+  <g transform="translate(224 22) scale(1.0363 1.1200) matrix(1 0 0 1 0 0)" fill-rule="evenodd">
+    <path transform="translate(0)" d="M0 0H48V14H32V50H16V14H0Z"/>
+    <path transform="translate(53)" d="M0 50V0H44V50H29V36H15V50ZM15 12V24H29V12Z"/>
+    <path transform="translate(102)" d="M0 0H42V13H16V37H42V50H0Z"/>
+    <path transform="translate(149)" d="M0 50V0H44V50H29V36H15V50ZM15 12V24H29V12Z"/>
+  </g>
+</svg>

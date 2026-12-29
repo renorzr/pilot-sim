@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="152" viewBox="0 0 512 152" fill="white">
+  <title>四川航空 SICHUAN AIRLINES</title>
+  <circle cx="76" cy="76" r="71" fill="#e52032"/>
+  <circle cx="76" cy="76" r="61" fill="white" stroke="#144480" stroke-width="5"/>
+  <g fill="#144480">
+    <path d="M28 52Q46 50 73 69Q81 62 88 63Q103 59 117 41Q113 62 88 71L78 78L67 76L72 73Q47 57 28 52Z"/>
+    <path d="M16 72C44 77 44 103 74 87C44 111 42 84 16 82ZM17 85C39 84 47 112 74 91C49 117 41 93 20 95ZM22 100C41 94 51 118 75 96C56 124 40 101 28 110ZM32 115C47 107 56 124 76 101C61 128 47 115 40 122Z"/>
+    <path d="M76 81Q104 100 136 67L136 78Q107 104 76 81ZM77 86Q103 105 135 84L133 94Q105 108 77 86ZM77 91Q106 111 130 100L125 109Q99 110 77 91ZM78 97Q101 115 121 114L113 122Q91 114 78 97Z"/>
+  </g>
+  <g transform="translate(188 17) skewX(-6)" fill="none" stroke="white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M1 9L2 64M3 10L62 6L60 64M4 59L58 57M22 11Q24 33 10 45M39 10V38Q40 44 52 39"/>
+    <path d="M92 8Q95 50 81 65M112 12L113 55M135 3L136 64"/>
+    <path d="M166 14L167 47L160 65M167 16L190 12V59L184 64L179 60M174 13L177 4M176 23L180 30M159 39L195 33M177 45L181 51M207 3L213 12M196 22L225 17M194 65Q204 59 203 34L217 32V58Q218 65 228 60L230 52"/>
+    <path d="M274 2L280 9M247 24L251 14L307 11L303 21M267 24L251 35M287 22L303 32M258 41L298 37M277 41V60M247 62L308 58"/>
+  </g>
+  <g transform="translate(176 105) scale(0.4711 0.5200) matrix(1 0 -0.18 1 9.0 0)" fill-rule="evenodd">
+    <path transform="translate(0)" d="M38 12C30 7 12 6 12 14C12 21 41 18 41 35C41 50 22 54 1 48V38C12 43 30 45 30 36C30 28 1 31 1 15C1 0 20 -4 38 2Z"/>
+    <path transform="translate(48)" d="M0 0H10V50H0Z"/>
+    <path transform="translate(65)" d="M42 3V12C0 -7 0 57 42 38V47C-14 67 -14 -17 42 3Z"/>
+    <path transform="translate(114)" d="M0 0H10V20H34V0H44V50H34V29H10V50H0Z"/>
+    <path transform="translate(165)" d="M0 0H10V29C10 47 37 47 37 29V0H47V29C47 58 0 58 0 29Z"/>
+    <path transform="translate(219)" d="M0 50L20 0H30L50 50H39L35 39H14L10 50ZM17 31H32L25 11Z"/>
+    <path transform="translate(276)" d="M0 50V0H10L35 33V0H45V50H35L10 17V50Z"/>
+    <path transform="translate(360)" d="M0 50L20 0H30L50 50H39L35 39H14L10 50ZM17 31H32L25 11Z"/>
+    <path transform="translate(417)" d="M0 0H10V50H0Z"/>
+    <path transform="translate(434)" d="M0 0H26C48 0 48 27 33 31L44 50H32L22 32H10V50H0ZM10 8V24H23C36 24 36 8 23 8Z"/>
+    <path transform="translate(485)" d="M0 0H10V41H36V50H0Z"/>
+    <path transform="translate(528)" d="M0 0H10V50H0Z"/>
+    <path transform="translate(545)" d="M0 50V0H10L35 33V0H45V50H35L10 17V50Z"/>
+    <path transform="translate(597)" d="M0 0H38V8H10V20H36V28H10V42H38V50H0Z"/>
+    <path transform="translate(642)" d="M38 12C30 7 12 6 12 14C12 21 41 18 41 35C41 50 22 54 1 48V38C12 43 30 45 30 36C30 28 1 31 1 15C1 0 20 -4 38 2Z"/>
+  </g>
+</svg>

@@ -40,6 +40,24 @@
 python authoring/brand/outline.py /path/to/NotoSansCJK-Bold.ttc /path/to/inter-latin-600-normal.woff2
 ```
 
+## 历史重现简报转场
+
+[七套转场图文](public/assets/brand/history-transition/)只用于历史菜单进入简报时的黑色遮罩。
+按[事件 ID](game/src/missions/menu-catalog.js)选择，包含「历史改编」。表中名称也是对话框的无障碍名称和图像加载中的文字。
+照片仅用于核对，未嵌入游戏。图形和字标根据项目历史涂装与照片重新绘制为路径，属于时期风格近似，商标归各自权利人。
+机身上的分散元素按屏幕空间组合，不含注册号、口号或小字。白色字标用于黑底，深色尾徽以原色底或提亮的色带保留轮廓。
+最后一列是本项目画布尺寸与徽标占总宽的近似比例，并非官方尺寸规范。
+
+| 事件 · 机号与参考照片 | 固定名称与排布 | 时期标识与项目来源 | 画布 · 徽宽 |
+| --- | --- | --- | --- |
+| 2009 全美 1549 · [N106US](https://commons.wikimedia.org/wiki/File:2008_Las_Vegas_N106US_US_Airways.jpg) | US AIRWAYS，英文衬线大写单行 | [合并后涂装](public/assets/aircraft/liveries/us-airways-n106us-2009/v1/paint.svg)，按照片取左侧五道横纹旗，反白 | 600×92 · 22% |
+| 2010 澳航 32 · [VH-OQA](https://www.faa.gov/lessons_learned/transport_airplane/accidents/VH-OQA) | QANTAS，英文粗斜体大写单行 | [当时的红尾白袋鼠](public/assets/aircraft/liveries/qantas-vh-oqa-2010/v1/paint.svg)在左，平面红色 | 540×140 · 32% |
+| 2018 川航 8633 · [B-6419](https://commons.wikimedia.org/wiki/File:B-6419_-_Sichuan_Airlines_-_Airbus_A319-133_-_CAN_%2814907017282%29.jpg) | 四川航空 SICHUAN AIRLINES，保留两种机身标题，中文在上、英文斜体大写在下，便于竖屏阅读 | [红尾蓝白鸟与水纹](public/assets/aircraft/liveries/sichuan-b6419-2018/v1/paint.svg)在左 | 512×152 · 28% |
+| 2009 法航 447 · [F-GZCP](https://commons.wikimedia.org/wiki/File:2008-02-21_14-49-16_F-GZCP.jpg) | AIR FRANCE，法文品牌分词大写单行 | [旧款蓝白红斜条](public/assets/aircraft/liveries/air-france-fgzcp-2009/v1/paint.svg)在右，按实机保留宽窄变化 | 640×98 · 18% |
+| 2010 国泰 780 · [B-HLL](https://www.flickr.com/photos/darylchapman/4517878108/) | CATHAY PACIFIC，英文单行，C 和 P 较大的小型大写 | [旧款翡翠绿底白笔刷翼](public/assets/aircraft/liveries/cathay-bhll-2010/v1/paint.svg)在左，保留白顶红边 | 640×118 · 23% |
+| 1988 TACA 110 · [N75356，1989 年同机照片](https://commons.wikimedia.org/wiki/File:N75356_Boeing_737-300_TACA_International_Airlines,_Miami,_FL,_June_1989.jpg) | TACA，西语简称方形大写，尾翼字样水平排一行 | [机头红金蓝飞鸟](ops/aircraft/737-paint.cjs)在左，提亮深蓝羽纹 | 430×100 · 46% |
+| 2019 乌拉尔 178 · [VQ-BOZ](https://commons.wikimedia.org/wiki/File:Ural_Airlines_Airbus_A321-211_VQ-BOZ.jpg) | URAL AIRLINES，取机身主标题英文斜体大写单行 | [蓝、浅蓝、红三道缎带](public/assets/aircraft/liveries/ural-vq-boz-2019/v1/paint.svg)在左，提亮深蓝 | 650×148 · 26% |
+
 ## Visuals
 
 The following raster assets were generated for this project with ImageGen.

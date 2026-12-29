@@ -253,6 +253,21 @@ test('history filters keep the selection visible and explicit logbook targets ta
  }
 });
 
+test('history entry artwork and accessible titles match the selected incident only',async()=>{
+ const {HISTORICAL_MISSIONS,AIRLINE_ROUTES}=await import('../src/missions/catalog.js');
+ const {entryBrand}=await import('../src/missions/menu-catalog.js');
+ const titles={us1549:'US AIRWAYS',qf32:'QANTAS',sichuan8633:'四川航空 SICHUAN AIRLINES',
+  af447:'AIR FRANCE',cx780:'CATHAY PACIFIC',taca110:'TACA',ural178:'URAL AIRLINES'};
+ for(const level of HISTORICAL_MISSIONS){
+  const {name,src}=entryBrand(level);
+  assert.equal(name,titles[level.id.slice('history-'.length)]);
+  const svg=await readFile(new URL('../../public'+src,import.meta.url),'utf8');
+  assert(svg.includes('<title>'+name+'</title>'));
+  assert.equal(entryBrand({...level,stage:'training'}),undefined);
+ }
+ for(const level of [...TRAINING_MISSIONS,...AIRLINE_ROUTES])assert.equal(entryBrand(level),undefined);
+});
+
 test('training covers and historical dates are available for the menu',async()=>{
  const {TRAINING_MISSIONS,HISTORICAL_MISSIONS}=await import('../src/missions/catalog.js');
  const {trainingCovers}=await import('../src/missions/menu-catalog.js');

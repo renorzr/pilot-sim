@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="650" height="148" viewBox="0 0 650 148" fill="white">
+  <title>URAL AIRLINES</title>
+  <g transform="translate(6 5) scale(.97 .81)">
+    <path fill="#3768eb" d="M47 22C-55 110 12 153 173 101C32 119 4 98 47 22Z"/>
+    <path fill="#58c3f6" d="M9 133C90 -25 173 -39 144 84C138 11 82 42 9 133Z"/>
+    <path fill="#ef153e" d="M32 4C190 73 239 172 94 169C183 152 104 62 32 4Z"/>
+  </g>
+  <g transform="translate(195 54) scale(0.8561 0.8000) matrix(1 0 -0.25 1 12.5 0)" fill-rule="evenodd">
+    <path transform="translate(0)" d="M0 0H10V29C10 47 37 47 37 29V0H47V29C47 58 0 58 0 29Z"/>
+    <path transform="translate(50)" d="M0 0H26C48 0 48 27 33 31L44 50H32L22 32H10V50H0ZM10 8V24H23C36 24 36 8 23 8Z"/>
+    <path transform="translate(97)" d="M0 50L20 0H30L50 50H39L35 39H14L10 50ZM17 31H32L25 11Z"/>
+    <path transform="translate(150)" d="M0 0H10V41H36V50H0Z"/>
+    <path transform="translate(217)" d="M0 50L20 0H30L50 50H39L35 39H14L10 50ZM17 31H32L25 11Z"/>
+    <path transform="translate(270)" d="M0 0H10V50H0Z"/>
+    <path transform="translate(283)" d="M0 0H26C48 0 48 27 33 31L44 50H32L22 32H10V50H0ZM10 8V24H23C36 24 36 8 23 8Z"/>
+    <path transform="translate(330)" d="M0 0H10V41H36V50H0Z"/>
+    <path transform="translate(369)" d="M0 0H10V50H0Z"/>
+    <path transform="translate(382)" d="M0 50V0H10L35 33V0H45V50H35L10 17V50Z"/>
+    <path transform="translate(430)" d="M0 0H38V8H10V20H36V28H10V42H38V50H0Z"/>
+    <path transform="translate(471)" d="M38 12C30 7 12 6 12 14C12 21 41 18 41 35C41 50 22 54 1 48V38C12 43 30 45 30 36C30 28 1 31 1 15C1 0 20 -4 38 2Z"/>
+  </g>
+</svg>

@@ -753,6 +753,11 @@ html[lang=en] .help-panel{max-height:86%;overflow-y:auto}
  font-weight:700;letter-spacing:.1em;animation:entry-brand 140ms 160ms backwards;
 }
 .entry-brand .game-icon{width:1.65em;padding:0;border-radius:0;background:none}
+.entry-carrier{
+ width:min(82vw,120vh,var(--brand-width));justify-content:center;text-align:center;
+ font-size:min(4.5vw,6vh,30px);line-height:1.35;letter-spacing:.04em;
+}
+.entry-carrier img{width:100%;height:auto;flex:none}
 .entry-cover .menu-button{position:absolute;bottom:8%;padding:0 1.25em;color:white}
 @keyframes entry-cover{
  from{clip-path:circle(0 at var(--x) var(--y))}

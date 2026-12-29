@@ -10,8 +10,9 @@ export function entryOrigin(event){
 
 // The native modal keeps the menu and the incoming cockpit inert, including
 // the area outside the expanding circle. Only the inner layer is clipped.
-export function EntryTransition({origin:{x,y},ready,onCovered,onCancel,onFinish}){
+export function EntryTransition({origin:{x,y},brand,ready,onCovered,onCancel,onFinish}){
  const ref=useRef(null);
+ const [loaded,setLoaded]=useState(false);
  const [canCancel,setCanCancel]=useState(false);
  useLayoutEffect(()=>{
   const dialog=ref.current;
@@ -45,7 +46,7 @@ export function EntryTransition({origin:{x,y},ready,onCovered,onCancel,onFinish}
   return ()=>cancelAnimationFrame(frame);
  },[ready,onFinish]);
  return <dialog ref={ref} className="entry-transition" data-ready={ready}
-  style={{'--x':x+'px','--y':y+'px'}} aria-label="云际航空" translate="no"
+  style={{'--x':x+'px','--y':y+'px'}} aria-label={brand?.name??'云际航空'} translate="no"
   onKeyDown={event=>event.stopPropagation()}
   onCancel={event=>{event.preventDefault();onCancel();}}
   onAnimationEnd={event=>{
@@ -53,7 +54,10 @@ export function EntryTransition({origin:{x,y},ready,onCovered,onCancel,onFinish}
    if(event.animationName==='entry-cover')requestAnimationFrame(()=>requestAnimationFrame(onCovered));
   }}>
   <div className="entry-cover">
-   <div className="entry-brand" translate="no"><GameIcon/>云际航空</div>
+   {brand?<div className="entry-brand entry-carrier" style={{'--brand-width':brand.width+'px'}} aria-hidden="true" translate="no">
+    <img src={brand.src} alt="" onLoad={()=>setLoaded(true)} hidden={!loaded}/>
+    {!loaded&&brand.name}
+   </div>:<div className="entry-brand" translate="no"><GameIcon/>云际航空</div>}
    {canCancel&&!ready&&<MenuButton onClick={onCancel}>取消</MenuButton>}
   </div>
  </dialog>;

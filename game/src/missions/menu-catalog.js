@@ -1,3 +1,5 @@
+import {siteUrl} from '../urls.js';
+
 // Single display and progression order for the training catalog.
 export const trainingStages=[
  ['基础操纵',['taxi','takeoff','handling','energy','basic-landing','goaround']],
@@ -24,6 +26,23 @@ const all=['全部',()=>true];
 export const historyCategories=[
  all,['事件重现',l=>l.category==='历史重现'],['历史改编',l=>l.category==='历史改编']
 ];
+
+// Period titles, independent of UI language and the player's livery selection.
+function carrier(file,name,width){
+ return {src:siteUrl('assets/brand/history-transition/'+file+'.svg'),name,width};
+}
+const historyBrands={
+ 'history-us1549':carrier('us-airways','US AIRWAYS',460),
+ 'history-qf32':carrier('qantas','QANTAS',390),
+ 'history-sichuan8633':carrier('sichuan','四川航空 SICHUAN AIRLINES',374),
+ 'history-af447':carrier('air-france','AIR FRANCE',470),
+ 'history-cx780':carrier('cathay-pacific','CATHAY PACIFIC',480),
+ 'history-taca110':carrier('taca','TACA',328),
+ 'history-ural178':carrier('ural-airlines','URAL AIRLINES',476)
+};
+export function entryBrand(level){
+ return level.stage==='history'?historyBrands[level.id]:undefined;
+}
 
 export function catalogSelection(levels,categories,recommended,saved,requestedId){
  const requested=levels.find(l=>l.id===requestedId);

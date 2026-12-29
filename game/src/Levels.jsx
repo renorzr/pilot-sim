@@ -1,4 +1,5 @@
 import {entryOrigin} from './EntryTransition.jsx';
+import {preload} from 'react-dom';
 import {UralResult} from './history/ural178/Panel.jsx';
 import {crossingRestrictionDetail} from './missions/airline-navigation.js';
 import {t} from './i18n/index.js';
@@ -28,7 +29,7 @@ import {radioAltitude,KT} from './flight.js';
 import {siteUrl} from './urls.js';
 import {HistoryResult} from './history/HistoryResult.jsx';
 import {historicalMediaReady} from './history/media.js';
-import {catalogSelection,trainingStages,trainingOrder,trainingSelection,historyCategories,historyCovers,trainingCovers} from './missions/menu-catalog.js';
+import {catalogSelection,trainingStages,trainingOrder,trainingSelection,historyCategories,historyCovers,trainingCovers,entryBrand} from './missions/menu-catalog.js';
 
 function HistoricalRecords({level,progress}){
  const modes=[];
@@ -217,6 +218,8 @@ function Catalog({catalogViews,stage,progress,historyProgress,currentId,onChoose
  const filtered=useMemo(()=>history?levels.filter(historyCategories[category][1]):levels,[history,levels,category]);
  const ids=useMemo(()=>history?filtered.map(l=>l.id):trainingOrder,[history,filtered]);
  const level=filtered.find(l=>l.id===selected),record=bestFor(level),ready=readiness[level.kind]?.()??true;
+ const brand=entryBrand(level);
+ if(brand)preload(brand.src,{as:'image'});
  const detail=useRef(null);
  // Save while the full menu is laid out. Removing the page title during
  // navigation can expand both panes and clamp scrollTop before unmount.

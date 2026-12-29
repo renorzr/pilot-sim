@@ -1,3 +1,4 @@
+import {towerLighting} from './tower-lighting.js';
 import {GROUND_LAYERS as G,surfaceDepth,groundPaint,orderGroundPaint} from './ground-layers.js';
 
 // Original lightweight exterior asset. OSM supplies plans and locations; roof
@@ -5,6 +6,7 @@ import {GROUND_LAYERS as G,surfaceDepth,groundPaint,orderGroundPaint} from './gr
 // White undulating roofs and dark diamond rooflights follow CSCEC's T4 aerial
 // photograph, not a copied architectural model or a distributed photo texture.
 export function buildXiaoshanScenery({THREE,group,project,terrainHeight=()=>0,features=[],materials={}}){
+ const lighting=towerLighting(THREE);
  const root=new THREE.Group();root.name='ZSHC-Xiaoshan-terminal-complex';group.add(root);
  const material=(key,color,extra={})=>materials[key]||new THREE.MeshStandardMaterial({color,roughness:.72,...extra});
  const roof=materials.xiaoshanRoof||new THREE.MeshPhysicalMaterial({color:'#dce0e2',metalness:.38,roughness:.42,clearcoat:.12,side:THREE.DoubleSide});
@@ -109,7 +111,9 @@ export function buildXiaoshanScenery({THREE,group,project,terrainHeight=()=>0,fe
  for(const f of features.filter(f=>tag(f).aeroway==='control_tower'||/塔台|control tower|ATC tower/i.test(tag(f).name||''))){
   const p=ringOf(f);if(!p.length)continue;const q=p.length>2?centroid(p):p[0],base=terrainHeight(q.x,q.z),height=Math.min(90,Math.max(40,parseFloat(tag(f).height)||56));
   const tower=new THREE.Group();tower.position.set(q.x,base,q.z);root.add(tower);const stem=new THREE.Mesh(new THREE.CylinderGeometry(4.8,6.5,height,12),frame);stem.position.y=height/2;tower.add(stem);
-  const collar=new THREE.Mesh(new THREE.CylinderGeometry(12,5.2,6,12),roof);collar.position.y=height-1;tower.add(collar);const cab=new THREE.Mesh(new THREE.CylinderGeometry(12.5,12,5.7,12),glass);cab.position.y=height+4;tower.add(cab);const cap=new THREE.Mesh(new THREE.CylinderGeometry(14,14,1.2,12),roof);cap.position.y=height+7.3;tower.add(cap);box(.4,6,.4,dark,0,height+8,0,tower);towerCount++;
+  const collar=new THREE.Mesh(new THREE.CylinderGeometry(12,5.2,6,12),roof);collar.position.y=height-1;tower.add(collar);const cab=new THREE.Mesh(new THREE.CylinderGeometry(12.5,12,5.7,12),glass);cab.position.y=height+4;tower.add(cab);const cap=new THREE.Mesh(new THREE.CylinderGeometry(14,14,1.2,12),roof);cap.position.y=height+7.3;tower.add(cap);box(.4,6,.4,dark,0,height+8,0,tower);
+  lighting.add('xiaoshan',f.id,stem,[cab],height+14);
+  towerCount++;
  }
  if(seams.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(seams,3));root.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:'#8b969d',transparent:true,opacity:.35})));}
  // Buildings and raised bridges cast real local sun shadows; apron/paint
@@ -119,5 +123,5 @@ export function buildXiaoshanScenery({THREE,group,project,terrainHeight=()=>0,fe
  const normalized=new Set();root.traverse(mesh=>{if(!mesh.isMesh||normalized.has(mesh.geometry))return;const g=mesh.geometry,n=g.attributes.position.count;if(!g.index)g.setIndex(Array.from({length:n},(_,i)=>i));if(!g.attributes.uv)g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(n*2),2));normalized.add(g);});
  orderGroundPaint(root);
  const center=unique[0]?.center||{x:0,z:0};
- return{glass,group:root,terminalCenter:{...center,y:terrainHeight(center.x,center.z)},footprintBased:unique.length>0,terminalCount:unique.length,roofTriangles,rooflights,gates,towerCount,staticAircraft:0,terminalSourceIds:unique.map(t=>t.f.id)};
+ return{setNight:lighting.setNight,glass,group:root,terminalCenter:{...center,y:terrainHeight(center.x,center.z)},footprintBased:unique.length>0,terminalCount:unique.length,roofTriangles,rooflights,gates,towerCount,staticAircraft:0,terminalSourceIds:unique.map(t=>t.f.id)};
 }

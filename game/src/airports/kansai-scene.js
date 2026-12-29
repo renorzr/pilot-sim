@@ -1,3 +1,4 @@
+import {towerLighting} from './tower-lighting.js';
 import {GROUND_LAYERS as G,surfaceDepth,groundPaint,orderGroundPaint} from './ground-layers.js';
 
 // Original lightweight exterior asset. OSM supplies plans and locations; roof
@@ -5,6 +6,7 @@ import {GROUND_LAYERS as G,surfaceDepth,groundPaint,orderGroundPaint} from './gr
 // Silver airfoil roof sections follow the KIX T1 exterior references; source plans
 // determine footprint placement. No photograph or third-party model is bundled.
 export function buildKansaiScenery({THREE,group,project,terrainHeight=()=>0,features=[],materials={},roadsManagedExternally=false,onBridge}){
+ const lighting=towerLighting(THREE);
  const root=new THREE.Group();root.name='RJBB-Kansai-terminal-complex';group.add(root);
  const material=(key,color,extra={})=>materials[key]||new THREE.MeshStandardMaterial({color,roughness:.72,...extra});
  const roof=materials.kansaiRoof||new THREE.MeshPhysicalMaterial({color:'#c0cbd0',metalness:.38,roughness:.42,clearcoat:.12,side:THREE.DoubleSide});
@@ -120,7 +122,9 @@ export function buildKansaiScenery({THREE,group,project,terrainHeight=()=>0,feat
   const p=ringOf(f);if(!p.length)continue;const q=p.length>2?centroid(p):p[0],base=terrainHeight(q.x,q.z),height=Math.min(90,Math.max(40,parseFloat(tag(f).height)||78));
   if(f.id==='way/405047733'){polygon(p,[],frame,()=>base+15);for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];beam(a,b,.7,15,frame,base);}}
   const tower=new THREE.Group();tower.position.set(q.x,base,q.z);root.add(tower);const stem=new THREE.Mesh(new THREE.BoxGeometry(6.5,height,6.5),frame);stem.position.y=height/2;tower.add(stem);
-  const collar=new THREE.Mesh(new THREE.BoxGeometry(13,3,12),roof);collar.position.y=height-1;tower.add(collar);const cab=new THREE.Mesh(new THREE.CylinderGeometry(10,9.5,5.7,8),glass);cab.position.y=height+4;tower.add(cab);const cap=new THREE.Mesh(new THREE.CylinderGeometry(11,11,1.2,8),roof);cap.position.y=height+7.3;tower.add(cap);box(.4,6,.4,dark,0,height+8,0,tower);towerCount++;
+  const collar=new THREE.Mesh(new THREE.BoxGeometry(13,3,12),roof);collar.position.y=height-1;tower.add(collar);const cab=new THREE.Mesh(new THREE.CylinderGeometry(10,9.5,5.7,8),glass);cab.position.y=height+4;tower.add(cab);const cap=new THREE.Mesh(new THREE.CylinderGeometry(11,11,1.2,8),roof);cap.position.y=height+7.3;tower.add(cap);box(.4,6,.4,dark,0,height+8,0,tower);
+  lighting.add('kansai',f.id,stem,[cab],height+14);
+  towerCount++;
  }
  if(seams.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(seams,3));root.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:'#8b969d',transparent:true,opacity:.35})));}
  // Elevated Kansai Sky Gate Bridge follows actual bridge road segments.
@@ -137,5 +141,5 @@ export function buildKansaiScenery({THREE,group,project,terrainHeight=()=>0,feat
  const normalized=new Set();root.traverse(mesh=>{if(!mesh.isMesh)return;mesh.castShadow=mesh.material!==apron&&mesh.material!==paint;mesh.receiveShadow=mesh.material!==paint;if(normalized.has(mesh.geometry))return;const g=mesh.geometry,n=g.attributes.position.count;if(!g.index)g.setIndex(Array.from({length:n},(_,i)=>i));if(!g.attributes.uv)g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(n*2),2));normalized.add(g);});
  orderGroundPaint(root);
  const center=unique[0]?.center||{x:0,z:0};
- return{glass,group:root,terminalCenter:{...center,y:terrainHeight(center.x,center.z)},footprintBased:unique.length>0,terminalCount:unique.length,roofTriangles,rooflights,gates,towerCount,connectorSegments,staticAircraft:0,terminalSourceIds:unique.map(t=>t.f.id),excludeFeatureIds:features.filter(f=>f.id==='way/405047733'||tag(f).aeroway==='control_tower'||/塔台|control tower|ATC tower/i.test(tag(f).name||'')).map(f=>f.id)};
+ return{setNight:lighting.setNight,glass,group:root,terminalCenter:{...center,y:terrainHeight(center.x,center.z)},footprintBased:unique.length>0,terminalCount:unique.length,roofTriangles,rooflights,gates,towerCount,connectorSegments,staticAircraft:0,terminalSourceIds:unique.map(t=>t.f.id),excludeFeatureIds:features.filter(f=>f.id==='way/405047733'||tag(f).aeroway==='control_tower'||/塔台|control tower|ATC tower/i.test(tag(f).name||'')).map(f=>f.id)};
 }

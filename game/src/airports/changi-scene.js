@@ -1,9 +1,11 @@
+import {towerLighting} from './tower-lighting.js';
 import {GROUND_LAYERS as G,surfaceDepth,orderGroundPaint} from './ground-layers.js';
 
 // Original native game geometry. OSM anchors outlines and positions; facade
 // divisions, heights, roof construction and Jewel's roof section are estimates.
 // Reference photographs inform the palette only, and are never shipped as assets.
 export function buildChangiScenery({THREE,group,project,terrainHeight=()=>0,features=[],materials={}}){
+ const lighting=towerLighting(THREE);
  const root=new THREE.Group();root.name='WSSS-Changi-terminal-complex';group.add(root);
  const material=(key,color,extra={})=>materials[key]||new THREE.MeshStandardMaterial({color,roughness:.68,...extra});
  const roof=material('changiRoof','#bfc7c7',{metalness:.38,roughness:.43,side:THREE.DoubleSide});
@@ -162,7 +164,11 @@ export function buildChangiScenery({THREE,group,project,terrainHeight=()=>0,feat
   // approximately 81 m AMSL description uses a different vertical datum.
   const sourceHeight=parseFloat(tags(f).height),height=Number.isFinite(sourceHeight)?Math.max(30,Math.min(95,sourceHeight)):80,scale=height/85.8;
   function cylinder(rt,rb,h,y,mat){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt*scale,rb*scale,h*scale,20),mat);m.position.y=(y+h/2)*scale;tower.add(m);return m;}
-  cylinder(4.3,5,60,0,stone);cylinder(12,6,4.5,60,stone);cylinder(13.5,12,4.5,64.5,glass);cylinder(14,14,1,68.6,frame);cylinder(11.7,13.5,3.1,69.5,glass);cylinder(13,13,1.1,72.6,stone);cylinder(6.6,6,3.6,74,glass);cylinder(7.2,7.2,.8,77.6,frame);
+  const stem=cylinder(4.3,5,60,0,stone);cylinder(12,6,4.5,60,stone);
+  const lower=cylinder(13.5,12,4.5,64.5,glass);cylinder(14,14,1,68.6,frame);
+  const upper=cylinder(11.7,13.5,3.1,69.5,glass);cylinder(13,13,1.1,72.6,stone);
+  const deck=cylinder(6.6,6,3.6,74,glass);cylinder(7.2,7.2,.8,77.6,frame);
+  lighting.add('changi',f.id,stem,[lower,upper,deck],height);
   const dome=new THREE.Mesh(new THREE.IcosahedronGeometry(3.8*scale,1),stone);dome.position.y=82*scale;tower.add(dome);
   for(let i=0;i<16;i++){const a=i/16*Math.PI*2;box(.55*scale,9*scale,.55*scale,stone,Math.cos(a)*12.4*scale,64*scale,Math.sin(a)*12.4*scale,tower);}
   box(.6*scale,59*scale,.28*scale,dark,0,.5*scale,4.55*scale,tower);towerCount++;
@@ -174,5 +180,5 @@ export function buildChangiScenery({THREE,group,project,terrainHeight=()=>0,feat
  const normalized=new Set();root.traverse(m=>{if(!m.isMesh||normalized.has(m.geometry))return;const g=m.geometry,n=g.attributes.position.count;if(!g.index)g.setIndex(Array.from({length:n},(_,i)=>i));if(!g.attributes.uv)g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(n*2),2));normalized.add(g);});
  orderGroundPaint(root);
  const center=terminals[0]?.center||jewel?.center||{x:0,z:0};
- return{glass,group:root,terminalCenter:{...center,y:terrainHeight(center.x,center.z)},footprintBased:terminals.length>0,terminalCount:terminals.length,terminalSourceIds:terminals.map(t=>t.f.id),roofTriangles,rooflights,gates,towerCount,jewelCount,jewelTriangles,jewelSourceId:jewel?.f.id||null,staticAircraft:0};
+ return{setNight:lighting.setNight,glass,group:root,terminalCenter:{...center,y:terrainHeight(center.x,center.z)},footprintBased:terminals.length>0,terminalCount:terminals.length,terminalSourceIds:terminals.map(t=>t.f.id),roofTriangles,rooflights,gates,towerCount,jewelCount,jewelTriangles,jewelSourceId:jewel?.f.id||null,staticAircraft:0};
 }

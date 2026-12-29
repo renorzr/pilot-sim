@@ -8,7 +8,7 @@ export function shuangliuBuildings(A=SHUANGLIU){
  const boundary=createPolygonMask(A.data.osm.features.filter(f=>f.tags.aeroway==='aerodrome').map(f=>({outer:f.geometry.map(p=>A.project(...p))})));
  const cached=[];
  for(const f of A.data.osm.features){
-  const tags=f.tags,terminal=tags.aeroway==='terminal',tower=tags.aeroway==='tower',hangar=tags.aeroway==='hangar';
+  const tags=f.tags,terminal=tags.aeroway==='terminal',tower=tags.aeroway==='tower'||tags['tower:type']==='aircraft_control',hangar=tags.aeroway==='hangar';
   if(!(terminal||tower||hangar||tags.building)||['roof','pavilion'].includes(tags.building)||f.geometry.length<4)continue;
   const points=f.geometry.map(p=>A.project(...p));if(Math.hypot(points[0].x-points.at(-1).x,points[0].z-points.at(-1).z)>1)continue;
   const minX=Math.min(...points.map(p=>p.x)),maxX=Math.max(...points.map(p=>p.x)),minZ=Math.min(...points.map(p=>p.z)),maxZ=Math.max(...points.map(p=>p.z)),cx=(minX+maxX)/2,cz=(minZ+maxZ)/2;

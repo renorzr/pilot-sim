@@ -174,7 +174,7 @@ test('JFK apron lights are masked and jet bridge bearings meet the ground',async
   setNight(night);
   assert.equal(group.getObjectByName('JFK-T8-apron-flood').visible,night);
   for(const m of all){
-   const lit=m.material===lounge||m.name.startsWith('JFK-gate-');
+   const lit=m.material===lounge||m.name.startsWith('JFK-gate-')||['ATC-glazing','ATC-uplight'].includes(m.material.name);
    assert.equal(m.material.emissive.getHex()!==0,night&&lit,m.name);
   }
  }

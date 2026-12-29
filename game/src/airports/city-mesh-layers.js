@@ -85,11 +85,14 @@ export async function loadMeshLayers({scene,terrain,airport,canonical,camera,loa
   }
   if(windows)windows.visible=night;
  }
- const tiles=new Map();for(const object of buildings.filter(o=>!streamed(o)))for(const detail of object.parts?.some(p=>p.detail)?[false,true]:[false]){const span=detail?2000:'resident',key=detail?Math.floor(object.cx/span)+':'+Math.floor(object.cz/span)+'/detail':'resident-core';if(!tiles.has(key))tiles.set(key,{key,detail,span,objects:[],cx:detail?Math.floor(object.cx/span)*span+span/2:0,cz:detail?Math.floor(object.cz/span)*span+span/2:0,mesh:null});tiles.get(key).objects.push(object);}
+ // Independently shaded towers live with the runway models. Old resident
+ // tiles still contain their solid shells, so keep those cache entries apart.
+ const coreVersion=buildings.some(o=>o.litTower)?'separate-towers/':'';
+ const tiles=new Map();for(const object of buildings.filter(o=>!o.litTower&&!streamed(o)))for(const detail of object.parts?.some(p=>p.detail)?[false,true]:[false]){const span=detail?2000:'resident',key=detail?Math.floor(object.cx/span)+':'+Math.floor(object.cz/span)+'/detail':'resident-core';if(!tiles.has(key))tiles.set(key,{key,detail,span,objects:[],cx:detail?Math.floor(object.cx/span)*span+span/2:0,cz:detail?Math.floor(object.cz/span)*span+span/2:0,mesh:null});tiles.get(key).objects.push(object);}
  let active=false,pending=Promise.resolve(),built=0,restored=0,modelBytes=0;
  own({dispose(){for(const tile of tiles.values())tile.mesh?.geometry.dispose();}});
  async function build(tile){
-  const key='building-tile/v4/'+version+'/'+ARCHITECTURE_VERSION+'/'+tile.span+'/'+tile.key,identity=namespace.models+'/'+key,record=await cache.get(namespace.models,key);let arrays=record?.arrays;
+  const key='building-tile/v4/'+(tile.detail?'':coreVersion)+version+'/'+ARCHITECTURE_VERSION+'/'+tile.span+'/'+tile.key,identity=namespace.models+'/'+key,record=await cache.get(namespace.models,key);let arrays=record?.arrays;
   const valid=a=>a?.position instanceof Float32Array&&a?.normal instanceof Float32Array&&a?.color instanceof Float32Array&&a.position.length===a.normal.length&&a.position.length===a.color.length&&a.position.length>0&&a.position.length%9===0&&a.position.every(Number.isFinite)&&a.normal.every(Number.isFinite)&&a.color.every(Number.isFinite);
   // Check a separate digest before accepting restored derived geometry.
   if(valid(arrays)){if(record.identity!==identity||record.format!==4||record.generator!==ARCHITECTURE_VERSION||record.sha256!==await modelHash(arrays))arrays=null;}else arrays=null;

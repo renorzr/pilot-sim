@@ -44,6 +44,7 @@ export const generators = [
 ];
 export const testFiles = [
   {"file":"game/tests/boarding-announcement.test.mjs","domain":"presentation"},
+  {"file":"game/tests/tower-lighting.test.mjs","domain":"scenery"},
   {"file":"game/tests/taxi-surface-geometry.test.mjs","domain":"scenery"},
   {"file":"game/tests/hongkong-scenery.test.mjs","domain":"scenery"},
   {"file":"game/tests/region-terrain.test.mjs","domain":"scenery"},

@@ -1,5 +1,6 @@
 // Bind synchronous model implementations here, outside the registry (some
 // providers sample the heightfield, which itself depends on the registry).
+import {towerObstacles} from './tower-sites.js';
 import {cityLayout} from './city-layout.js';
 import {shuangliuBuildings} from './shuangliu-buildings.js';
 import {shanghaiObstacleCandidates} from './shanghai-buildings.js';
@@ -13,6 +14,7 @@ export const staticProviders={
  aerodromeBuildings:shuangliuBuildings,
 };
 export const obstacleProviders={
+ controlTowers:towerObstacles,
  terminalLandmarks:shanghaiObstacleCandidates,
  bridgeMembers:newYorkBridgeMembers,
  eventObjects:(_, ...query)=>historicalObstacleCandidates(...query),

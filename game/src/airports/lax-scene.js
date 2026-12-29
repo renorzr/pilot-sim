@@ -1,3 +1,4 @@
+import {towerLighting} from './tower-lighting.js';
 import {shapeEmission} from './lax-landmark-lighting.js';
 import {GROUND_LAYERS as G,surfaceDepth,orderGroundPaint} from './ground-layers.js';
 import {createLaxTerminalDetails}from './lax-terminal-details.js';
@@ -5,6 +6,7 @@ import {createLaxTerminalDetails}from './lax-terminal-details.js';
 // Original game meshes. OSM supplies plans and landmark anchors; the curved
 // roofs, facade divisions and structural sections are documented estimates.
 export function buildLaxScenery({THREE,group,project,terrainHeight=()=>0,features=[],materials={}}){
+ const lighting=towerLighting(THREE);
  const root=new THREE.Group();root.name='KLAX-Los-Angeles-terminal-complex';group.add(root);
  const details=createLaxTerminalDetails({THREE,root});
  const mat=(name,color,extra={})=>materials[name]||new THREE.MeshStandardMaterial({color,roughness:.63,...extra});
@@ -67,12 +69,15 @@ export function buildLaxScenery({THREE,group,project,terrainHeight=()=>0,feature
  const towerCandidates=features.filter(f=>(['control_tower','tower'].includes(tags(f).aeroway)||tags(f).man_made==='tower'&&tags(f)['tower:type']==='observation')&&f.geometry?.length).map(f=>({f,p:centroid(ring(f))}));
  const main=towerCandidates.filter(t=>Math.hypot(t.p.x-themeP.x,t.p.z-themeP.z)<650).sort((a,b)=>Math.hypot(a.p.x-themeP.x,a.p.z-themeP.z)-Math.hypot(b.p.x-themeP.x,b.p.z-themeP.z))[0];
  const towerP=main?.p||project(-118.4087,33.9431),towerY=terrainHeight(towerP.x,towerP.z),towerH=parseFloat(main?.f.tags?.height)||85.8;
- cylinderAt(5,8,towerH-14,white,towerP.x,towerY,towerP.z);cylinderAt(12,9,5,steel,towerP.x,towerY+towerH-14,towerP.z);cylinderAt(13,12,7,glass,towerP.x,towerY+towerH-9,towerP.z);cylinderAt(14,13,2,white,towerP.x,towerY+towerH-2,towerP.z);
+ const stem=cylinderAt(5,8,towerH-14,white,towerP.x,towerY,towerP.z);cylinderAt(12,9,5,steel,towerP.x,towerY+towerH-14,towerP.z);
+ const cab=cylinderAt(13,12,7,glass,towerP.x,towerY+towerH-9,towerP.z);cylinderAt(14,13,2,white,towerP.x,towerY+towerH-2,towerP.z);
  const antenna=new THREE.Mesh(new THREE.CylinderGeometry(.25,.35,10,6),steel);antenna.position.set(towerP.x,towerY+towerH+5,towerP.z);root.add(antenna);stats.landmarks++;
+ lighting.add('lax',main?.f.id,stem,[cab],towerY+towerH+10);
  // Keep ground contact shadows; thin roof sheets and recessed facade layers
  // do not self-shadow through a kilometre-scale shadow map.
  root.traverse(o=>{if(o.isMesh){o.castShadow=o.name!=='source-apron';o.receiveShadow=o.name==='source-apron';}});
  root.setNight=enabled=>{
+  lighting.setNight(enabled);
   details.palette.glass.emissive.setHex(enabled?0xfff5eb:0);
   details.palette.skylight.emissive.setHex(enabled?0x486474:0);
   arch.emissive.setHex(enabled?0x82afff:0);

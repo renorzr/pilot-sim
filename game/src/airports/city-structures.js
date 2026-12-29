@@ -67,6 +67,7 @@ export function cityStructures(value){
    Object.assign(object,{district:f.district,style:f.style,levels:f.levels,baseY,topY,height:topY-baseY,
     relief:ground.high-ground.low,heightSource:f.estimate?(f.levels?'estimated-storeys':'visual-estimate'):'tagged'});
   }
+  if(f.architecture?.profile==='tiered-tower'&&airport.scenery.fixedNight)object.litTower=true;
   object.parts=buildingParts(object,f,airport,revision,ground);
   if(object.parts){object.obstacles=object.parts.map(p=>architectureObstacle(p,object));object.baseY=Math.min(...object.obstacles.map(o=>o.baseY));object.topY=Math.max(...object.obstacles.map(o=>o.topY));object.height=object.topY-object.baseY;object.minX=Math.min(...object.obstacles.map(o=>o.minX));object.maxX=Math.max(...object.obstacles.map(o=>o.maxX));object.minZ=Math.min(...object.obstacles.map(o=>o.minZ));object.maxZ=Math.max(...object.obstacles.map(o=>o.maxZ));}
   result.push(object);

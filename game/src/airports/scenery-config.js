@@ -34,7 +34,7 @@ export const kansai=mapped(()=>import('./kansai-city-world.js').then(m=>m.loadKa
 });
 export const newYork=mapped(()=>import('./jfk-city-world.js').then(m=>m.loadJfkCity),'jfk',{
   nightLights:nightProfiles.newYork,logarithmicDepthBuffer:true,
-  obstacleProviders:['bridgeMembers'],newYorkBridge:true,
+  obstacleProviders:['bridgeMembers','controlTowers'],newYorkBridge:true,
 });
 export const hudson=mapped(()=>import('../history/nyc-city.js').then(m=>m.loadHistoricalCity),null,{
   obstacleProviders:['eventObjects'],eventContacts:true,runwayElevationMSL:true,historicalEffects:true,
@@ -55,7 +55,9 @@ export const shuangliu=mapped(()=>import('./shuangliu-city-world.js').then(m=>m.
   buildings:'none',water:'all',terrainRevision:'ctu-terrarium-250m-v1',staticObstacles:'aerodromeBuildings',mountainPatch:detail,mountainImagery:imagery,sunOffset:[-5000,3500,5000],
 });
 export const shanghai=mapped(()=>import('../regions/shanghai-city.js').then(m=>m.loadShanghaiCity),'shanghai',{
-  obstacleProviders:['terminalLandmarks'],citySource:SHANGHAI_REGION,nightLights:nightProfiles.shanghai,runwaySegmentLength:60,water:'all',logarithmicDepthBuffer:true,
+  // Estimated service hardstand beyond the 410 lead, in both airport frames.
+  tugApron:{width:26,geometry:[[121.32727091,31.20723361],[121.32682015,31.20720934]]},
+  obstacleProviders:['terminalLandmarks','controlTowers'],citySource:SHANGHAI_REGION,nightLights:nightProfiles.shanghai,runwaySegmentLength:60,water:'all',logarithmicDepthBuffer:true,
 });
 export const pudong={...shanghai,diagonalHold:true};
 // The packed terrain has one source frame per edition. Its buildings and

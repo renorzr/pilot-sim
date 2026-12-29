@@ -1,9 +1,11 @@
+import {towerLighting} from './tower-lighting.js';
 import {GROUND_LAYERS as G,surfaceDepth,groundPaint} from './ground-layers.js';
 // Geometry-native, deliberately simplified exterior model of Daxing's terminal.
 // This is an original game mesh; no architectural photographs or commercial
 // airport models are bundled. When supplied, OSM footprints anchor its plan.
 // Roof height, glazing and gate equipment are visual estimates.
 export function buildDaxingScenery({THREE, group, project, terrainHeight=()=>0, features=[], terminal=null, materials={}, onBridge}) {
+  const lighting=towerLighting(THREE);
   const root=new THREE.Group();root.name='daxing-terminal-and-aprons';group.add(root);
   const material=(key,color,extra={})=>materials[key]||new THREE.MeshStandardMaterial({color,roughness:.78,...extra});
   // User-selected CCTV / China Daily aerial references: orange-copper roof,
@@ -143,24 +145,26 @@ export function buildDaxingScenery({THREE, group, project, terrainHeight=()=>0, 
       gates++;
     }
   }
-  function tower(x,z,height){
+  function tower(x,z,height,id){
     const t=new THREE.Group();t.position.set(x,terrainHeight(x,z),z);root.add(t);
     const stem=new THREE.Mesh(new THREE.CylinderGeometry(5,8,height,8),pale);stem.position.y=height/2;t.add(stem);
     const shoulder=new THREE.Mesh(new THREE.CylinderGeometry(16,5,8,8),white);shoulder.position.y=height-1;t.add(shoulder);
     const cab=new THREE.Mesh(new THREE.CylinderGeometry(17,14,7,8),glass);cab.position.y=height+5;t.add(cab);
     const cap=new THREE.Mesh(new THREE.CylinderGeometry(19,19,1.5,8),pale);cap.position.y=height+9;t.add(cap);
     box(.4,12,.4,dark,0,height+9,0,t);box(25,.5,.8,dark,0,height+10,0,t);
+    lighting.add('daxing',id,stem,[cab],height+21);
   }
-  const towerFeatures=features.filter(f=>tags(f).aeroway==='control_tower'||tags(f)['tower:type']==='observation'&&/塔台|control/i.test(tags(f).name||''));
-  if(towerFeatures.length){
-    for(const f of towerFeatures.slice(0,2)){
-      let p=f.center||f.coordinates||f.geometry?.coordinates||f.geometry||[f.lon,f.lat];
-      if(Array.isArray(p?.[0])){while(Array.isArray(p[0]?.[0]))p=p[0];p=[p.reduce((a,v)=>a+v[0],0)/p.length,p.reduce((a,v)=>a+v[1],0)/p.length];}
-      const q=Array.isArray(p)&&Number.isFinite(p[0])?project(p[0],p[1]):null;if(q)tower(q.x,q.z,60);
-    }
-  }else{
-    // Approximate supporting objects, not surveyed obstacle coordinates.
-    for(const sign of[-1,1])tower(center.x+east.x*sign*850+north.x*130,center.z+east.y*sign*850+north.y*130,60);
+  // The east complex is mapped as a site, not a separate shaft outline.
+  const towerIds=['way/729423812','way/814584229'];
+  for(const id of towerIds){
+    const outline=outlineOf(features.find(f=>f.id===id));
+    if(!outline)continue;
+    const midpoint=axis=>{
+      const values=outline.map(p=>p[axis]);
+      return (Math.min(...values)+Math.max(...values))/2;
+    };
+    const q=project(midpoint(0),midpoint(1));
+    tower(q.x,q.z,60,id);
   }
   // All meshes use compatible attributes/indexing for the world's per-material
   // batching. Plain generated surfaces have no texture, but still need UVs to
@@ -175,5 +179,5 @@ export function buildDaxingScenery({THREE, group, project, terrainHeight=()=>0, 
     if(!g.attributes.uv)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(n*2),2));
     normalized.add(g);
   });
-  return {glass,group:root,terminalCenter:{...center,y:base},footprintBased:!!sourceOutline,gates,staticAircraft:0};
+  return {setNight:lighting.setNight,excludeFeatureIds:towerIds,glass,group:root,terminalCenter:{...center,y:base},footprintBased:!!sourceOutline,gates,staticAircraft:0};
 }

@@ -1,3 +1,5 @@
+import {buildSiteTowers} from './tower-sites.js';
+import {towerLighting} from './tower-lighting.js';
 // Original geometry follows OSM terminal footprints. Roof profiles, facade
 // divisions and small rooftop equipment are visual estimates, not survey data.
 import {isTerminal} from './shanghai-landmarks.js';
@@ -45,6 +47,7 @@ function lightFacade(glass){
 }
 
 export function buildShanghaiScenery({THREE,group,project,terrainHeight,features=[],airport}){
+ const lighting=towerLighting(THREE);
  const root=new THREE.Group();root.name='Shanghai-terminal-complex';group.add(root);
  const roof=new THREE.MeshStandardMaterial({color:'#c4c9cb',metalness:.32,roughness:.5}),glass=new THREE.MeshStandardMaterial({color:'#395762',metalness:.4,roughness:.32}),trim=new THREE.MeshStandardMaterial({color:'#d2d4cd',roughness:.65});
  const skylight=glass.clone(),bridgeWindows=glass.clone();
@@ -79,11 +82,13 @@ export function buildShanghaiScenery({THREE,group,project,terrainHeight,features
   }
   ids.push(f.id);
  }
+ ids.push(...buildSiteTowers(THREE,root,airport,lighting,trim.clone(),glass,roof));
  const first=terminals[0]?.geometry[0],center=first?project(...first):{x:0,z:0};return{group:root,setNight(enabled){
+  lighting.setNight(enabled);
   glass.emissive.set(enabled?'#283340':0);
   windows.set(enabled?'#ba9d79':0);
   bridgeWindows.emissive.set(enabled?'#b29973':0);
   skylight.emissive.set(enabled?'#344456':0);
   trim.emissive.set(enabled?'#637d99':0);
- },terminalCenter:{...center,y:terrainHeight(center.x,center.z)},terminalCount:terminals.length,terminalSourceIds:ids,excludeFeatureIds:ids,rooflights,ribs,footprintBased:true,staticAircraft:0};
+ },terminalCenter:{...center,y:terrainHeight(center.x,center.z)},terminalCount:terminals.length,terminalSourceIds:terminals.map(f=>f.id),excludeFeatureIds:ids,rooflights,ribs,footprintBased:true,staticAircraft:0};
 }

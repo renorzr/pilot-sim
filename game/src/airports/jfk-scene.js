@@ -1,10 +1,13 @@
+import {buildSiteTowers} from './tower-sites.js';
+import {towerLighting} from './tower-lighting.js';
 import {concoursePanels} from './jfk-panels.js';
 import {buildJfkBridges} from './jfk-bridges.js';
 import {GROUND_LAYERS as G,surfaceDepth,orderGroundPaint} from './ground-layers.js';
 
 // Original exterior geometry anchored to the bundled OSM source plans. Heights,
 // facade divisions, shell sections and roof bays are game visual estimates.
-export function buildJfkScenery({THREE,group,project,terrainHeight=()=>0,features=[],materials={}}){
+export function buildJfkScenery({THREE,group,project,terrainHeight=()=>0,features=[],materials={},airport}){
+ const lighting=towerLighting(THREE);
  const root=new THREE.Group();root.name='KJFK-terminal-complex';group.add(root);
  const material=(name,color,extra={})=>materials[name]||new THREE.MeshStandardMaterial({color,roughness:.7,...extra});
  const silver=material('jfkSilver','#d0d3cf',{metalness:.28,roughness:.48,side:THREE.DoubleSide}),white=material('jfkWhite','#eee9da',{side:THREE.DoubleSide}),glass=material('jfkGlass','#36555c',{metalness:.42,roughness:.28,side:THREE.DoubleSide}),concrete=material('jfkConcrete','#aaa79c'),dark=material('jfkDark','#3b4a4e'),red=material('jfkRed','#a32b2c'),apron=material('jfkApron','#aeb0a8',surfaceDepth(1));
@@ -39,7 +42,7 @@ export function buildJfkScenery({THREE,group,project,terrainHeight=()=>0,feature
   }
   for(const t of triangles)triangle(...t.map(i=>all[i]));return mesh(upward(positions),mat,name);
  }
- const terminals=features.filter(f=>f.tags?.aeroway==='terminal'&&f.geometry.length>=4&&!f.tags.construction&&!f.tags.proposed&&!/new terminal/i.test(f.tags.name||''));let terminalCount=0,towerCount=0,twaCount=0;
+ const terminals=features.filter(f=>f.tags?.aeroway==='terminal'&&f.geometry.length>=4&&!f.tags.construction&&!f.tags.proposed&&!/new terminal/i.test(f.tags.name||''));let terminalCount=0,twaCount=0;
  for(const f of features.filter(f=>f.tags?.aeroway==='apron'&&f.geometry.length>=4)){const{p,holes}=shape(f);polygon(p,holes,apron,v=>terrainHeight(v.x,v.z)+G.apron,'source-JFK-apron');}
  for(const f of terminals){
   const {p,holes}=shape(f),c=centroid(p),isT4=/Terminal 4/.test(f.tags.name||''),h=Math.min(32,parseFloat(f.tags.height)||15),base=terrainHeight(c.x,c.z);excluded.push(f.id);
@@ -121,16 +124,32 @@ export function buildJfkScenery({THREE,group,project,terrainHeight=()=>0,feature
   root.add(flood);
  }
  function setNight(night){
+  lighting.setNight(night);
   if(flood)flood.visible=night;
   lounge.emissive.setHex(night?0xffffff:0);
   bridges.signs.emissive.setHex(night?0xbac7d0:0);
  }
  // JFK's tall concrete shaft supports two offset rectangular glazed cabins.
- const towers=features.filter(f=>(f.tags?.aeroway==='control_tower'||f.tags?.man_made==='tower'&&/control|air traffic/i.test(f.tags.name||''))&&f.geometry.length);
- for(const f of towers.slice(0,1)){const p=ring(f.geometry),c=centroid(p),base=terrainHeight(c.x,c.z),h=Math.max(80,Math.min(110,parseFloat(f.tags.height)||98));excluded.push(f.id);const t=new THREE.Group();t.position.set(c.x,base,c.z);root.add(t);box(11,h-20,11,concrete,0,0,0,t);box(20,9,19,concrete,0,h-20,0,t);box(22,6,21,glass,0,h-11,0,t);box(24,1.5,23,silver,0,h-5,0,t);box(15,10,15,glass,10,h-25,-6,t);box(17,1.2,17,silver,10,h-15,-6,t);box(5,4,5,concrete,0,h-3,0,t);box(.7,7,.7,dark,0,h+1,0,t);towerCount++;}
- // The source tower node sits inside a separately tagged building way.
- // The generic airport box would otherwise cover the shaft up to 60 m.
- if(towers[0]?.id==='node/5561856349')excluded.push('way/284907735');
+ const source=features.find(f=>f.id==='node/5561856349');
+ if(source){
+  const c=project(...source.geometry[0]),base=terrainHeight(c.x,c.z);
+  const h=Math.max(80,Math.min(110,parseFloat(source.tags.height)||98));
+  // The node sits inside a separate building way. Suppress its generic box.
+  excluded.push(source.id,'way/284907735');
+  const t=new THREE.Group();t.position.set(c.x,base,c.z);root.add(t);
+  const stem=box(11,h-20,11,concrete,0,0,0,t);
+  box(20,9,19,concrete,0,h-20,0,t);
+  const main=box(22,6,21,glass,0,h-11,0,t);
+  box(24,1.5,23,silver,0,h-5,0,t);
+  const lower=box(15,10,15,glass,10,h-25,-6,t);
+  box(17,1.2,17,silver,10,h-15,-6,t);
+  box(5,4,5,concrete,0,h-3.5,0,t);
+  box(.7,7.5,.7,dark,0,h+.5,0,t);
+  lighting.add('jfk',source.id,stem,[main,lower],h+8);
+ }
+ const regional=buildSiteTowers(THREE,root,airport,lighting,concrete,glass,silver);
+ excluded.push(...regional);
+
  // Saarinen's TWA Flight Center: four upturned white shell lobes and dark
  // glazing. Native geometry follows the actual footprint and never ships photos.
  const twa=features.find(f=>/TWA Flight Center|Trans World Flight Center|TWA Terminal Building/i.test(f.tags?.name||'')&&f.geometry.length>=4);
@@ -143,5 +162,5 @@ export function buildJfkScenery({THREE,group,project,terrainHeight=()=>0,feature
  // its material batches. No animation hooks or extra aircraft are introduced.
  root.traverse(m=>{if(m.isMesh){m.castShadow=m.material!==apron;m.receiveShadow=true;}});
  const normalized=new Set();root.traverse(m=>{if(!m.isMesh||normalized.has(m.geometry))return;const g=m.geometry,n=g.attributes.position.count;if(!g.index)g.setIndex(Array.from({length:n},(_,i)=>i));if(!g.attributes.uv)g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(n*2),2));normalized.add(g);});orderGroundPaint(root);
- return{setNight,group:root,terminalCount,terminalSourceIds:terminals.map(f=>f.id),bridgeCount:bridges.count,towerCount,twaCount,excludeFeatureIds:excluded,staticAircraft:0};
+ return{setNight,group:root,terminalCount,terminalSourceIds:terminals.map(f=>f.id),bridgeCount:bridges.count,towerCount:lighting.count,twaCount,excludeFeatureIds:excluded,staticAircraft:0};
 }

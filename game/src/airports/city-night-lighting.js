@@ -5,7 +5,7 @@ import * as THREE from 'three';
 
 // Soft luminous cores stay visible on final even when the physical bulbs
 // project to a fraction of a pixel. Fog and logarithmic depth remain active.
-function lamps(parent,positions,colours,size,minPixels,opacity=1,channels=3){
+export function lamps(parent,positions,colours,size,minPixels,opacity=1,channels=3){
  const geometry=new THREE.BufferGeometry();
  geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
  geometry.setAttribute('color',new THREE.Float32BufferAttribute(colours,channels));

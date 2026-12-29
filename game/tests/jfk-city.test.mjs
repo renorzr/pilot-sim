@@ -58,22 +58,128 @@ test('JFK terminal glazing meets the curved roof trim without duplicate dense bu
  assert(terminalSourceIds.length>=5);
  for(const id of ids)assert(excludeFeatureIds.includes(id));
  for(let i=0;i<data.count;i++)assert(!ids.has(data.building(i,false).id));
- const roofs=new Set(),glass=[],trim=[],materials=new Set(),geometries=new Set();
+ const roofs=new Set(),walls=new Map(),materials=new Set(),geometries=new Set();
  const point=(p,i)=>[p.getX(i),p.getY(i),p.getZ(i)].join(',');
  group.traverse(m=>{
   if(!m.isMesh)return;
   materials.add(m.material);geometries.add(m.geometry);
   const p=m.geometry.attributes.position;
   if(m.name==='source-JFK-terminal-roof')for(let i=0;i<p.count;i++)roofs.add(point(p,i));
-  if(m.name==='JFK-terminal-glass')glass.push(p);
-  if(m.name==='JFK-terminal-fascia')trim.push(p);
+  if(m.name.startsWith('JFK-terminal-')){
+   const id=m.userData.sourceId;
+   if(!walls.has(id))walls.set(id,{});
+   walls.get(id)[m.name.slice('JFK-terminal-'.length)]=m;
+  }
  });
  try{
-  assert(glass.length>100);assert.equal(glass.length,trim.length);
-  for(const [i,p] of trim.entries()){
-   assert.equal(point(glass[i],2),point(p,0));
-   assert.equal(point(glass[i],4),point(p,1));
-   for(const j of [2,4])assert(roofs.has(point(p,j)),point(p,j));
+  assert.equal(walls.size,terminalSourceIds.length);
+  for(const [id,wall] of walls){
+   const f=features.find(f=>f.id===id);
+   const footprint=new Set([f.geometry,...(f.holes||[])].flat().map(v=>{
+    const {x,z}=JFK.project(...v);return Math.fround(x)+','+Math.fround(z);
+   }));
+   const pos=name=>wall[name].geometry.attributes.position;
+   const levels=wall.glass?3:1;
+   for(let i=0;i<pos('fascia').count;i+=6){
+    footprint.delete(pos('plinth').getX(i)+','+pos('plinth').getZ(i));
+    const strips=[['plinth',i],['sill',i]];
+    for(let j=0;j<levels;j++){
+     const band=i*levels+j*6;
+     strips.push(j<2?['lounge',i*Math.min(levels,2)+j*6]:['glass',i],['reveal',band],['beam',band]);
+    }
+    strips.push(['crown',i],['soffit',i],['fascia',i]);
+    for(const [side,top] of [[0,2],[1,4]]){
+     let corner=point(pos('plinth'),i+side);
+     for(const [name,index] of strips){
+      assert.equal(point(pos(name),index+side),corner,id+' '+name);
+      corner=point(pos(name),index+top);
+     }
+     assert(roofs.has(corner),id+' '+corner);
+    }
+   }
+   assert.equal(footprint.size,0,id);
   }
- }finally{for(const g of geometries)g.dispose();for(const m of materials)m.dispose();}
+ }finally{
+  for(const g of geometries)g.dispose();
+  for(const m of materials){m.map?.dispose();m.emissiveMap?.dispose();m.dispose();}
+ }
+});
+
+test('JFK apron lights are masked and jet bridge bearings meet the ground',async()=>{
+ const {buildJfkScenery}=await import('../src/airports/jfk-scene.js');
+ const {terrainHeight}=await import('../src/terrain/heightfield.js');
+ const {default:operations}=await import('../src/airports/data/airport-operations.json',{with:{type:'json'}});
+ const height=(x,z)=>terrainHeight(x,z,'jfk');
+ const features=JFK.data.osm.features;
+ const {group,setNight}=buildJfkScenery({THREE,group:new THREE.Group(),project:JFK.project,features,terrainHeight:height});
+ const all=[];
+ group.traverse(m=>{if(m.isMesh)all.push(m);});
+ const feet=all.filter(m=>m.name==='JFK-bridge-foot');
+ const boots=all.filter(m=>m.name==='JFK-bridge-boot');
+ const signs=all.filter(m=>m.name.startsWith('JFK-gate-'));
+ const wheels=all.filter(m=>m.name==='JFK-bridge-wheel');
+ assert(feet.length>50&&wheels.length>250);
+ assert.equal(wheels.length,2*boots.length);
+ const endpoints=new Set();
+ for(const boot of boots){
+  const f=features.find(f=>f.id===boot.userData.sourceId);
+  const tip=boot.localToWorld(new THREE.Vector3(0,0,.5));
+  const matches=[f.geometry[0],f.geometry.at(-1)].map(v=>JFK.project(...v))
+   .filter(q=>Math.hypot(q.x-tip.x,q.z-tip.z)<.001);
+  assert.equal(matches.length,1,f.id);
+  const key=matches[0].x+','+matches[0].z;
+  assert(!endpoints.has(key),f.id);endpoints.add(key);
+ }
+ // The connected departure and pushback handoff remain clear of the
+ // largest half-diagonal of an A320 plus the width of a bridge end.
+ const {departureOf}=await import('../src/missions/ground.js');
+ const {stand,handoff}=departureOf('jfk');
+ for(const m of [...feet,...boots,...wheels]){
+  for(const p of [stand,handoff])assert(Math.hypot(p.x-m.position.x,p.z-m.position.z)>29,m.name);
+ }
+ for(const wheel of wheels){
+  const {x,y,z}=wheel.position;
+  assert(Math.abs(y-wheel.geometry.parameters.radiusTop-height(x,z))<.1);
+ }
+ const occupied=new Set();
+ for(const foot of feet){
+  const {x,y,z}=foot.position;
+  assert(y-foot.scale.y/2<=height(x,z)&&height(x,z)<y+foot.scale.y/2);
+  const key=x+','+z;
+  assert(!occupied.has(key),foot.userData.sourceId);
+  occupied.add(key);
+ }
+ assert(!operations.jfk.stands.some(s=>s.bridge));
+ for(const sign of signs){
+  for(const id of [sign.userData.stand,sign.userData.gate]){
+   const source=features.find(f=>f.id===id);
+   assert.equal(sign.name,'JFK-gate-'+source.tags.ref);
+  }
+ }
+ for(const [gate,stand] of [['4622802223','1011515852'],['4622802222','1011515853'],['4622802224','1011515851'],['3666169494','1011515861']]){
+  const matches=signs.filter(m=>m.userData.gate==='node/'+gate);
+  assert.equal(matches.length,1);
+  assert.equal(matches[0].userData.stand,'way/'+stand);
+ }
+ const lounge=group.getObjectByName('JFK-terminal-lounge').material;
+ const pixels=lounge.emissiveMap.image.data;
+ let dark=0,bright=0;
+ for(let i=0;i<pixels.length;i+=4){
+  if(pixels[i]===0)dark++;
+  if(pixels[i]>170)bright++;
+ }
+ assert(dark>pixels.length/12&&bright>100);
+ assert(lounge.emissiveMap.generateMipmaps);
+ for(const night of [true,false,true]){
+  setNight(night);
+  assert.equal(group.getObjectByName('JFK-T8-apron-flood').visible,night);
+  for(const m of all){
+   const lit=m.material===lounge||m.name.startsWith('JFK-gate-');
+   assert.equal(m.material.emissive.getHex()!==0,night&&lit,m.name);
+  }
+ }
+ for(const g of new Set(all.map(m=>m.geometry)))g.dispose();
+ for(const m of new Set(all.map(m=>m.material))){
+  m.map?.dispose();m.emissiveMap?.dispose();m.dispose();
+ }
 });

@@ -1,3 +1,5 @@
+import {concoursePanels} from './jfk-panels.js';
+import {buildJfkBridges} from './jfk-bridges.js';
 import {GROUND_LAYERS as G,surfaceDepth,orderGroundPaint} from './ground-layers.js';
 
 // Original exterior geometry anchored to the bundled OSM source plans. Heights,
@@ -7,7 +9,9 @@ export function buildJfkScenery({THREE,group,project,terrainHeight=()=>0,feature
  const material=(name,color,extra={})=>materials[name]||new THREE.MeshStandardMaterial({color,roughness:.7,...extra});
  const silver=material('jfkSilver','#d0d3cf',{metalness:.28,roughness:.48,side:THREE.DoubleSide}),white=material('jfkWhite','#eee9da',{side:THREE.DoubleSide}),glass=material('jfkGlass','#36555c',{metalness:.42,roughness:.28,side:THREE.DoubleSide}),concrete=material('jfkConcrete','#aaa79c'),dark=material('jfkDark','#3b4a4e'),red=material('jfkRed','#a32b2c'),apron=material('jfkApron','#aeb0a8',surfaceDepth(1));
  const rooflight=material('jfkRooflight','#6f8d94',{metalness:.35,roughness:.38}),equipment=material('jfkEquipment','#9aa5a5');
- const unit=new THREE.BoxGeometry(1,1,1),excluded=[],up=[];
+ const {windows,lounge,cladding}=concoursePanels(THREE);
+ const shadow=material('jfkReveal','#354350',{side:THREE.DoubleSide});
+ const unit=new THREE.BoxGeometry(1,1,1),excluded=[];
  function box(w,h,d,mat,x,y,z,parent=root){const m=new THREE.Mesh(unit,mat);m.scale.set(w,h,d);m.position.set(x,y+h/2,z);parent.add(m);return m;}
  function beam(a,b,w,h,mat,y,parent=root){const m=box(w,h,Math.hypot(b.x-a.x,b.z-a.z),mat,(a.x+b.x)/2,y,(a.z+b.z)/2,parent);m.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);return m;}
  function ring(coords){const p=coords.map(v=>project(v[0],v[1]));if(p.length>1&&Math.hypot(p[0].x-p.at(-1).x,p[0].z-p.at(-1).z)<.01)p.pop();return p;}
@@ -35,7 +39,7 @@ export function buildJfkScenery({THREE,group,project,terrainHeight=()=>0,feature
   }
   for(const t of triangles)triangle(...t.map(i=>all[i]));return mesh(upward(positions),mat,name);
  }
- const terminals=features.filter(f=>f.tags?.aeroway==='terminal'&&f.geometry.length>=4&&!f.tags.construction&&!f.tags.proposed&&!/new terminal/i.test(f.tags.name||''));let terminalCount=0,bridgeCount=0,towerCount=0,twaCount=0;
+ const terminals=features.filter(f=>f.tags?.aeroway==='terminal'&&f.geometry.length>=4&&!f.tags.construction&&!f.tags.proposed&&!/new terminal/i.test(f.tags.name||''));let terminalCount=0,towerCount=0,twaCount=0;
  for(const f of features.filter(f=>f.tags?.aeroway==='apron'&&f.geometry.length>=4)){const{p,holes}=shape(f);polygon(p,holes,apron,v=>terrainHeight(v.x,v.z)+G.apron,'source-JFK-apron');}
  for(const f of terminals){
   const {p,holes}=shape(f),c=centroid(p),isT4=/Terminal 4/.test(f.tags.name||''),h=Math.min(32,parseFloat(f.tags.height)||15),base=terrainHeight(c.x,c.z);excluded.push(f.id);
@@ -43,22 +47,53 @@ export function buildJfkScenery({THREE,group,project,terrainHeight=()=>0,feature
   // remain within their source plans; no simplified bounding-box roof crosses aprons.
   const roofAt=v=>base+h+(isT4?Math.sin((v.x-c.x)*.027)**2*2.7:1.1*Math.sin((v.z-c.z)*.025)**2);
   polygon(p,holes,silver,roofAt,'source-JFK-terminal-roof',isT4);
-  function facade(a,b){
-   if(isT4&&span(a,b)>roofStep){
-    const m=mid(a,b);facade(a,m);facade(m,b);return;
+  // All bands share the source perimeter. Split the roof edge exactly as
+  // polygon() does, then interpolate within each straight piece.
+  const bands=new Map();
+  function facade(a,b,offset){
+   const length=span(a,b);
+   if(isT4&&length>roofStep){
+    const m=mid(a,b);
+    facade(a,m,offset);facade(m,b,offset+length/2);return;
    }
    const yA=roofAt(a),yB=roofAt(b);
-   const strip=(loA,loB,hiA,hiB)=>[a.x,loA,a.z,b.x,loB,b.z,a.x,hiA,a.z,b.x,loB,b.z,b.x,hiB,b.z,a.x,hiA,a.z];
-   mesh(strip(base,base,yA-.55,yB-.55),glass,'JFK-terminal-glass');
-   mesh(strip(yA-.55,yB-.55,yA,yB),silver,'JFK-terminal-fascia');
+   function strip(name,mat,loA,hiA,loB=loA,hiB=hiA,u=offset/8,v=length/8){
+    if(!bands.has(name))bands.set(name,{mat,positions:[],uv:[]});
+    const band=bands.get(name);
+    band.positions.push(a.x,loA,a.z,b.x,loB,b.z,a.x,hiA,a.z,b.x,loB,b.z,b.x,hiB,b.z,a.x,hiA,a.z);
+    band.uv.push(u,0,u+v,0,u,1,u+v,0,u+v,1,u,1);
+   }
+   const foot=base+Math.min(4.3,h*.38),top=base+h-2;
+   strip('plinth',cladding,terrainHeight(a.x,a.z)-.2,foot,terrainHeight(b.x,b.z)-.2,foot);
+   strip('sill',shadow,foot,foot+.32);
+   const floors=h>=20?3:1;
+   for(let level=0;level<floors;level++){
+    const step=(top-foot-.32)/floors;
+    const bottom=foot+.32+step*level,head=bottom+step-.94;
+    // A darker upper gallery and offset tenant runs keep consecutive levels
+    // distinct. Use a continuous station across the roof subdivisions.
+    const lit=level<2;
+    strip(lit?'lounge':'glass',lit?lounge:windows,bottom,head,bottom,head,offset/64+level*.5,length/64);
+    strip('reveal',shadow,head,head+.32);
+    strip('beam',white,head+.32,head+.94);
+   }
+   strip('crown',cladding,top,yA-1,top,yB-1);
+   strip('soffit',shadow,yA-1,yA-.68,yB-1,yB-.68);
+   strip('fascia',silver,yA-.68,yA,yB-.68,yB);
   }
-  for(const boundary of[p,...holes])for(let i=0;i<boundary.length;i++){
-   const a=boundary[i],b=boundary[(i+1)%boundary.length],len=span(a,b);
-   if(len<.01)continue;
-   facade(a,b);
-   if(len<.3)continue;
-   beam(a,b,.65,.65,white,base+2);
-   const n=Math.floor(len/16);for(let j=1;j<=n;j++){const t=j/(n+1);box(.5,h-.5,.5,white,a.x+(b.x-a.x)*t,base+.2,a.z+(b.z-a.z)*t);}
+  for(const boundary of[p,...holes]){
+   let station=0;
+   for(let i=0;i<boundary.length;i++){
+    const a=boundary[i],b=boundary[(i+1)%boundary.length],len=span(a,b);
+    if(len<.01)continue;
+    facade(a,b,station);
+    station+=len;
+   }
+  }
+  for(const [name,{positions,uv,mat}] of bands){
+   const wall=mesh(positions,mat,'JFK-terminal-'+name);
+   wall.geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+   wall.userData.sourceId=f.id;
   }
   // Source-clipped roof services and rooflights are estimated construction
   // detail, with no extra terminal footprint or ground surface.
@@ -70,8 +105,25 @@ export function buildJfkScenery({THREE,group,project,terrainHeight=()=>0,feature
   }
   terminalCount++;
  }
- for(const f of features.filter(f=>f.tags?.aeroway==='jet_bridge'&&f.geometry.length>=2)){
-  const p=ring(f.geometry);for(let i=1;i<p.length;i++)if(Math.hypot(p[i].x-p[i-1].x,p[i].z-p[i-1].z)>2){const c=centroid([p[i],p[i-1]]),base=terrainHeight(c.x,c.z);beam(p[i-1],p[i],3.1,2.5,glass,base+3.9);beam(p[i-1],p[i],3.4,.25,concrete,base+3.65);beam(p[i-1],p[i],3.4,.2,silver,base+6.4);const length=Math.hypot(p[i].x-p[i-1].x,p[i].z-p[i-1].z),nx=(p[i].z-p[i-1].z)/length*1.56,nz=-(p[i].x-p[i-1].x)/length*1.56;for(let j=0;j<=Math.ceil(length/4);j++){const t=j/Math.ceil(length/4),x=p[i-1].x+(p[i].x-p[i-1].x)*t,z=p[i-1].z+(p[i].z-p[i-1].z)*t;for(const sign of[-1,1])box(.16,2.5,.16,silver,x+nx*sign,base+3.9,z+nz*sign);}box(2.5,3.7,2.5,dark,p[i].x,base,p[i].z);bridgeCount++;}
+ const bridges=buildJfkBridges({THREE,root,features,terminals,ring,terrainHeight,box,beam,silver,dark,white,equipment});
+ // One local apron flood reveals the dark bridge bearings at the T8 tip.
+ // Anchor the light to the stand axis so it rotates with the runway frame.
+ const lead=features.find(f=>f.id==='way/1011515852');
+ let flood;
+ if(lead?.geometry.length>=2){
+  const p=ring(lead.geometry),nose=p.at(-1),toward=p.at(-2);
+  const k=24/span(nose,toward);
+  const x=nose.x+(toward.x-nose.x)*k,z=nose.z+(toward.z-nose.z)*k;
+  flood=new THREE.PointLight('#e2eeff',1850,125,2);
+  flood.name='JFK-T8-apron-flood';
+  flood.position.set(x,terrainHeight(x,z)+22,z);
+  flood.visible=false;
+  root.add(flood);
+ }
+ function setNight(night){
+  if(flood)flood.visible=night;
+  lounge.emissive.setHex(night?0xffffff:0);
+  bridges.signs.emissive.setHex(night?0xbac7d0:0);
  }
  // JFK's tall concrete shaft supports two offset rectangular glazed cabins.
  const towers=features.filter(f=>(f.tags?.aeroway==='control_tower'||f.tags?.man_made==='tower'&&/control|air traffic/i.test(f.tags.name||''))&&f.geometry.length);
@@ -91,5 +143,5 @@ export function buildJfkScenery({THREE,group,project,terrainHeight=()=>0,feature
  // its material batches. No animation hooks or extra aircraft are introduced.
  root.traverse(m=>{if(m.isMesh){m.castShadow=m.material!==apron;m.receiveShadow=true;}});
  const normalized=new Set();root.traverse(m=>{if(!m.isMesh||normalized.has(m.geometry))return;const g=m.geometry,n=g.attributes.position.count;if(!g.index)g.setIndex(Array.from({length:n},(_,i)=>i));if(!g.attributes.uv)g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(n*2),2));normalized.add(g);});orderGroundPaint(root);
- return{glass,group:root,terminalCount,terminalSourceIds:terminals.map(f=>f.id),bridgeCount,towerCount,twaCount,excludeFeatureIds:excluded,staticAircraft:0};
+ return{setNight,group:root,terminalCount,terminalSourceIds:terminals.map(f=>f.id),bridgeCount:bridges.count,towerCount,twaCount,excludeFeatureIds:excluded,staticAircraft:0};
 }

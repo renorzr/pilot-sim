@@ -320,7 +320,7 @@ for(const model of [...AIRLINE_AIRCRAFT.map(a=>a.model),'a330-203'])test('push c
  const {stop}=playerPush(s);
  advanceUntil(s,()=>s.time-s.ground.since>=stop-3);
  const v=playerTug(s,true),spec=tractors[v.tractor];
- assert.equal(v.tractor,model==='a380'?'tpx500-v1':model.startsWith('a330')?'tpx200-v1':'tmx150-v1');
+ assert.equal(v.tractor,['a380','b747-400'].includes(model)?'tpx500-v1':model.startsWith('a330')?'tpx200-v1':'tmx150-v1');
  assert.equal(v.lift,spec.lift);
  assert.equal(s.ground.coupling.lift,v.lift);
  saveCheckpoint(s,'push');

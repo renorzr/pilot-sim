@@ -21,7 +21,7 @@ export function preserveDeparture(s,a=s.airline){
 
 // Game estimates at 830 km/h, in kg/hour for the whole aircraft. This
 // ledger is independent of the calibrated landing mass and flight controls.
-const cruiseKgPerHour={a319:2300,a320:2500,'a321-211':2800,'737-300':2400,'a330-342':5800,a380:12000};
+const cruiseKgPerHour={a319:2300,a320:2500,'a321-211':2800,'737-300':2400,'a330-342':5800,a380:12000,'b747-400':10500};
 export function prepareCruiseCut(s,preset,remainingM,transitionRadio){
  // The transition camera retains a shallow source frame through black.
  // Detach flight records before changing navigation or rotating weather.

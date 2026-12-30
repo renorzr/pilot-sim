@@ -11,7 +11,7 @@ export function callsign(digits,language){
  return (language==='zh'?'云际':'CLOUDLINE ')+digitText(digits,language);
 }
 export const suffixes={heavy:{zh:'重型',en:'HEAVY'},super:{zh:'超级重型',en:'SUPER'}};
-export const wakeFor=model=>/^a380/i.test(model)?'super':/^a330/i.test(model)?'heavy':null;
+export const wakeFor=model=>/^a380/i.test(model)?'super':/^(a330|b747)/i.test(model)?'heavy':null;
 export const signals={'route-mayday':'MAYDAY, MAYDAY, MAYDAY','route-pan':'PAN PAN, PAN PAN, PAN PAN'};
 
 // Complete recordings with an embedded callsign need separate lead and tail

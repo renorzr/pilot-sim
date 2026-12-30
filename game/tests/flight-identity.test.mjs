@@ -218,16 +218,16 @@ test('descent before the airport switch and arrival after it share one approach 
  assert(!r.active.suffix);
 });
 
-import {aircraftLiveries} from '../src/aircraft/catalog.js';
-import {AIRLINE_AIRCRAFT} from '../src/missions/aircraft-selection.js';
+import {airlineLiveries,AIRLINE_AIRCRAFT} from '../src/missions/aircraft-selection.js';
 import {runwayOptions} from '../src/airports/registry.js';
 import {radioLineText} from '../src/i18n/index.js';
 
 test('paint, aircraft and selected runway do not own the published flight identity',()=>{
  const runways={daxing:runwayOptions('daxing').at(-1).id,hongqiao:runwayOptions('hongqiao').at(-1).id};
- for(const {model} of AIRLINE_AIRCRAFT)for(const {id:livery} of aircraftLiveries({model})){
+ for(const {model} of AIRLINE_AIRCRAFT)for(const {id:livery} of airlineLiveries(model)){
   const s=createFlight(null,{levelId:'pkx-sha',aircraft:{model,livery},runways,randomEvents:false});
   assert.equal(s.aircraft.livery,livery);
+  if(model==='b747-400')assert.equal(wakeFor(model),'heavy');
   assert.equal(s.airline.flight.number,'YJ1101');
   assert.equal(s.airline.flight.planId,'YJI1101');
   updateRadio(s);

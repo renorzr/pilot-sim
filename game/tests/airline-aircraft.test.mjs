@@ -151,7 +151,7 @@ test('airborne and historical landing presets remain independent of clean runway
  check(createFlight(null,{levelId:'history-sichuan8633',sichuan:{finalApproach:true}}),3);
 });
 
-import {dispatchAvailability} from '../src/missions/aircraft-selection.js';
+import {dispatchAvailability,airlineLiveries,airportSupportsAircraft} from '../src/missions/aircraft-selection.js';
 test('dispatch checks both selected runway frames and reports the failing end',()=>{
  const route=getLevel('ctu-sha'),runways={shuangliu:'02L',hongqiao:'36L'};
  for(const id of ['ctu-sha','sha-ctu']){
@@ -190,8 +190,9 @@ test('each fleet entry starts in Cloudline, remembers only its own paint and dis
   assert.equal(initial.livery,model==='a320'?'yunji':'yunji-'+model);
   assert.deepEqual(readAirlineAppearance({getItem:()=> 'obsolete'},model),initial);
   assert.deepEqual(readAirlineAppearance({getItem(){throw Error('denied');}},model),initial);
-  const paints=aircraftLiveries(model);
-  assert(paints.length>=2);
+  const paints=airlineLiveries(model);
+  if(model==='b747-400')assert.deepEqual(paints.map(p=>p.id),['yunji-b747-400']);
+  else assert(paints.length>=2);
   for(const paint of paints){
    saveAirlineAppearance(store,{model,livery:paint.id});
    const aircraft=readAirlineAppearance(store,model);
@@ -205,4 +206,137 @@ test('each fleet entry starts in Cloudline, remembers only its own paint and dis
  const legacy={model:'737-300',assetVersion:1};
  assert.deepEqual(aircraftLiveries(legacy).map(p=>[p.id,p.version]),[['taca-n75356',1]]);
  assert.throws(()=>aircraftResources({...legacy,livery:'yunji-737-300'}));
+});
+
+import {runwayOptions,airportRunwayId} from '../src/airports/registry.js';
+import {canSkipCruise} from '../src/missions/airline.js';
+import {skipCruise,targetSpeed} from '../src/flight.js';
+import {cockpitFrameAsset} from '../src/views/fcu-layout.js';
+import {groundRestriction,exitClear} from '../src/missions/dispatch-clearance.js';
+import {eventCatalog} from '../src/missions/event-catalog.js';
+const jumbo='b747-400',cloudline='b747-400:1:1:winglets:yunji-b747-400:1:b747-400-uv1';
+const jumboStart=(levelId,options={})=>createFlight(null,{levelId,randomEvents:false,operationsSeed:42,aircraft:{model:jumbo},...options});
+function checkJumbo(s){
+ assert.equal(aircraftIdentity(s.aircraft),cloudline);
+ assert.equal(s.weight,265);
+ assert.equal(s.engines.length,4);
+ assert.equal(s.ci605,undefined);
+ assert.notEqual(s.weather.runwayFriction,.29);
+ assert.match(cockpitFrameAsset(s),/#yunji$/);
+}
+
+test('747 dispatch matrix covers every directional practice and both ends of every flight',()=>{
+ const totals={},reasons=new Set();
+ for(const level of [...AIRPORT_MISSIONS,...AIRLINE_ROUTES]){
+  const origin=level.origin??level.airportId;
+  for(const r of runwayOptions(origin))for(const dst of level.destination?runwayOptions(level.destination):[null]){
+   const options={runwayId:r.id,runways:dst?{[level.destination]:dst.id}:{}};
+   const status=dispatchAvailability(level,jumbo,options);
+   const count=totals[level.kind]??={accepted:0,rejected:0};
+   count[status.available?'accepted':'rejected']++;
+   assert.equal(status.available,missionSupportsAircraft(level,jumbo,options));
+   if(!status.available){
+    assert(status.reason&&status.iata&&status.runway);
+    assert(!/\p{Script=Han}/u.test(t(status.reason,'en')));
+    reasons.add(status.reason);
+    continue;
+   }
+   for(const id of [airportRunwayId(origin,r.id),dst&&airportRunwayId(level.destination,dst.id)].filter(Boolean)){
+    const ap=airportOf(id);
+    assert(ap.runway.length>=3000&&ap.runway.width>=45);
+    if(id===airportRunwayId(origin,r.id)&&level.mode==='takeoff'){
+     assert(departureOf(id).lineup.remainingRunwayM>=2800);
+    }else{
+     const pack=aircraftArrival(ARRIVAL_TAXI[id],jumbo);
+     assert(pack.exits.some(e=>exitClear(ap,pack,jumbo,e)));
+    }
+   }
+  }
+ }
+ for(const key of ['airline','takeoff','landing'])assert(totals[key].accepted&&totals[key].rejected);
+ for(const message of ['跑道长度或宽度不足','起飞对正后可用距离不足','缺少起飞滑行路线','滑行净空或转弯空间不足'])assert(reasons.has(message),message);
+ console.log('747 dispatch',totals,[...reasons]);
+});
+
+test('747 stand, departure and arrival restrictions are directional and keep historical paint out of dispatch',()=>{
+ const ap=airportOf('hongkong'),pack=aircraftArrival(ARRIVAL_TAXI.hongkong,jumbo);
+ assert(!airportSupportsAircraft(ap.id,jumbo,'N26'));
+ assert(airportSupportsAircraft(ap.id,jumbo,'N24'));
+ assert.match(groundRestriction(ap,{...pack,stand:{...pack.stand,ref:'N26',sourceId:'stand/N26'}},jumbo,false),/翼展/);
+ assert.match(groundRestriction(ap,{...pack,exits:[]},jumbo,false),/出口/);
+ assert.throws(()=>jumboStart('ctu-sha',{runwayId:'20L'}),/CTU 20L.*滑行/);
+ assert.throws(()=>jumboStart('sha-jfk',{runways:{jfk:'04R'}}),/JFK 04R.*跑道/);
+ assert.throws(()=>jumboStart('pvg-sha'),/PVG 17R.*对正/);
+ assert.throws(()=>jumboStart('sha-pvg',{runwayId:'36L'}),/转弯/);
+ const history=jumboStart('history-ci605',{aircraft:readAirlineAppearance(null,jumbo)});
+ assert(history.ci605&&history.aircraft.livery==='china-airlines-b165-1993');
+ assert(!cockpitFrameAsset(history).includes('#yunji'));
+ assert.equal(history.weather.runwayFriction,.29);
+ assert.equal(aircraftIdentity(readAirlineAppearance({getItem:()=>history.aircraft.livery},jumbo)),cloudline);
+ const s=jumboStart('pvg-sha',{runwayId:'35R',aircraft:history.aircraft});
+ checkJumbo(s);
+ assert.deepEqual(airlineSpeedRange(s,true),[185,300]);
+ assert.equal(s.vapp,152);
+ assert.equal(targetSpeed(s),205);
+});
+
+test('747 random airline events and radio voices stay separate from CI605',()=>{
+ const options={randomEvents:true,eventSeed:42,pilotVoice:'j',towerVoice:'xiaoxiao'};
+ const history=jumboStart('history-ci605',options);
+ assert.equal(history.ci605.mode,'challenge');
+ assert.deepEqual([history.radio.pilotVoice,history.radio.copilotVoice,history.radio.towerVoice],['h','g','e']);
+ assert.equal(history.weather.runwayFriction,.29);
+ const s=jumboStart('pkx-hgh',options);
+ checkJumbo(s);
+ assert.deepEqual([s.radio.pilotVoice,s.radio.towerVoice],['j','xiaoxiao']);
+ assert(s.airline.eventPlan.enabled&&s.airline.eventPlan.events.length>0);
+ for(const event of s.airline.eventPlan.events)assert(Object.hasOwn(eventCatalog,event.type));
+});
+
+for(const kind of ['takeoff','landing'])test('747 independent '+kind+' completes on a non-default runway and retains the score',()=>{
+ const s=jumboStart('pudong-'+kind,{runwayId:'35R'});
+ checkJumbo(s);
+ if(kind==='landing'){
+  close(s.speed*KT,220);
+  assert.equal(targetSpeed(s),220);
+ }else assert.equal(aircraftDefinition(s).operations.rotationSpeedKt,154);
+ flySelectedAircraft(s,{max:620});
+ assert(s.result?.levelCleared,s.result?.title??s.phase);
+ checkJumbo(s);
+ assert.equal(missionRecord(normalizeProgress(recordResult(normalizeProgress(),s)),s.levelId,jumbo).bestScore,s.result.score);
+});
+
+test('747 continuous SHA–PVG from pushback to stand, with a separate cruise cut and replay',()=>{
+ const s=jumboStart('sha-pvg',{runways:{hongqiao:'18R',pudong:'35R'}}),rec=new FlightRecording();
+ const stages=new Set();
+ let cut=false,last=-1;
+ rec.observe(s);
+ flySelectedAircraft(s,{max:2100,skip:false,taxiSkip:false,onStep(f){
+  if(f.ground)stages.add(f.ground.stage);
+  if(f.time-last>.5){
+   last=f.time;checkJumbo(f);rec.observe(f);
+  }
+  if(!cut&&canSkipCruise(f)){
+   const arrival=structuredClone(f);
+   assert(skipCruise(arrival));
+   checkJumbo(arrival);
+   assert.equal(arrival.airline.arrivalMode,'skipped');
+   assert(arrival.airline.skippedCruiseFuelKg>0);
+   close(arrival.airline.skippedCruiseFuelKg,arrival.airline.skippedCruiseDistanceM/830000*10500);
+   for(const [i,e] of arrival.engines.entries())for(const key of ['spool','status','health'])assert.equal(e[key],f.engines[i][key]);
+   cut=true;
+  }
+ }});
+ assert(cut);
+ assert(s.result?.levelCleared,s.result?.title??s.phase);
+ assert.equal(s.airline.arrivalMode,'continuous');
+ assert(s.airline.landingEvidence.valid&&s.gates.length===2&&s.gates.every(g=>g.passed&&!g.preset));
+ assert(!s.airline.cruiseSkipped&&!s.airline.departureEvidence.skipped&&!s.ground.skipped&&!s.ground.towSkipped);
+ for(const stage of ['leaving','taxi','holding','lineup','departure','runway-exit','taxi-in','tow-in','parking'])assert(stages.has(stage),stage);
+ assert.equal(s.ground.stage,'parked');
+ assert.equal(s.airportId,'pudong@35R');
+ assert.equal(missionRecord(normalizeProgress(recordResult(normalizeProgress(),s)),s.levelId,jumbo).bestScore,s.result.score);
+ assert.equal(rec.segments.length,2);
+ for(const seg of rec.segments)for(const time of [seg.start,(seg.start+seg.end)/2,seg.end])checkJumbo(rec.sample(seg.id,time));
+ console.log('747',s.airline.arrivalMode,s.ground.exit,s.ground.stand,s.ground.stage,s.result.score,Math.round(s.time),rec.stats().frames);
 });

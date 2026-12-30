@@ -32,9 +32,9 @@ const bends={
  lga:[[24,0,4]],shuangliu:[[12,3],[12,18,-4]],
  pudong:[[12],[12,6,-16,1,5]],
 };
-function curve({stand,handoff,airportId,noseReach=0},parameter,wide){
+function curve({stand,handoff,airportId,noseReach=0,pushBend},parameter,wide){
  const id=airportId.split("@")[0],profile=bends[id];
- const [length,aft=0,side=0,duration=1,lead=0]=profile?.[+wide]??profile?.[0]??[24];
+ const [length,aft=0,side=0,duration=1,lead=0]=pushBend??profile?.[+wide]??profile?.[0]??[24];
  const dx=handoff.x-stand.x,dz=handoff.z-stand.z;
  const c=Math.cos(stand.yaw),t=Math.sin(stand.yaw);
  const delta=handoff.yaw-stand.yaw;

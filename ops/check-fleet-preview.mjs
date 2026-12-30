@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import {evidenceDirectory,writeEvidence} from './qa/run.mjs';
 import {connect} from './cdp.mjs';
 import {selectFleet} from './fleet-selection.mjs';
-import {aircraftIdentity,aircraftLiveries,aircraftResources} from '../game/src/aircraft/catalog.js';
-import {AIRLINE_AIRCRAFT} from '../game/src/missions/aircraft-selection.js';
+import {aircraftIdentity,aircraftResources} from '../game/src/aircraft/catalog.js';
+import {AIRLINE_AIRCRAFT,airlineLiveries} from '../game/src/missions/aircraft-selection.js';
 
 const [url,...batch]=process.argv.slice(2);
 const output=await evidenceDirectory('fleet-preview','fleet');
@@ -104,7 +104,7 @@ async function interaction(model){
  await b.send('Input.dispatchMouseEvent',{type:'mouseWheel',x,y,deltaX:0,deltaY:1});
  await tick();assert.equal(await b.evaluate(view+'.dataset.livery'),livery);
  await new Promise(r=>setTimeout(r,470));
- const ids=aircraftLiveries(model).map(p=>p.id),index=ids.indexOf(livery);
+ const ids=airlineLiveries(model).map(p=>p.id),index=ids.indexOf(livery);
  for(let i=1;i<ids.length;i++){
   const angle=await yaw();
   await Promise.all([1,2].flatMap(n=>[mouse('mousePressed',x,y,n),mouse('mouseReleased',x,y,n)]));
@@ -164,26 +164,28 @@ async function dispatch(){
 // Check the state consumed by App.start without starting the flight.
 async function briefing(model){
  const start=Date.now(),base=model==='a320'?'yunji':'yunji-'+model;
- const paints=aircraftLiveries(model),next=paints[(paints.findIndex(p=>p.id===base)+1)%paints.length];
+ const paints=airlineLiveries(model),next=paints[(paints.findIndex(p=>p.id===base)+1)%paints.length];
  const saved=await route();
  const current=await b.evaluate(canvas+'.dataset.appearance');
  if(current!==aircraftIdentity({model,livery:next.id})){
   await selectFleet(b,{model,livery:base});
-  const {x,y}=await b.evaluate(`(()=>{const r=${canvas}.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}})()`);
-  // Queue input in order without waiting for rendering between taps.
-  await Promise.all([1,2].flatMap(n=>[mouse('mousePressed',x,y,n),mouse('mouseReleased',x,y,n)]));
+  if(paints.length>1){
+   const {x,y}=await b.evaluate(`(()=>{const r=${canvas}.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}})()`);
+   // Queue input in order without waiting for rendering between taps.
+   await Promise.all([1,2].flatMap(n=>[mouse('mousePressed',x,y,n),mouse('mouseReleased',x,y,n)]));
+  }
  }
  const expected=await check(model,next.id);
  assert.equal(await route(),saved);
  const caption=await b.evaluate(view+'.querySelector(".fleet-caption span").textContent');
- assert.equal(caption,next.name);
+ assert.equal(caption,next.name==='云际'?'云际航空 CLOUDLINE AIR':next.name);
  console.log('preview',expected,caption,Date.now()-start);
  await b.click('.enter-flight');
  if(await b.evaluate('!!document.querySelector(".confirm-panel")'))await b.click('.confirm-panel .menu-primary');
  await wait('.dispatch-card');
  assert.equal(await b.evaluate('document.querySelectorAll(".fleet-model canvas").length'),0);
  assert.equal(await b.evaluate('document.querySelector("[data-briefing-model]").dataset.briefingModel'),model);
- assert.equal(await b.evaluate('document.querySelector("[data-briefing-model] span:nth-child(2) b").textContent'),caption);
+ assert.equal(await b.evaluate('document.querySelector("[data-briefing-model] span:nth-child(2) b").textContent'),next.name);
  await b.waitFor('!!document.querySelector(".briefing-card .primary-button:enabled,.briefing-card [role=alert]")',150000);
  assert.equal(await b.evaluate('document.querySelector(".briefing-card [role=alert]")?.innerText'),undefined);
  const [id,flight,visual,size,playing]=await b.evaluate(`(()=>{
@@ -246,8 +248,8 @@ try{
  if(!batch.length||batch[0]==='briefing'){
   if(await b.evaluate('document.documentElement.lang==="en"'))await b.click('.language-switch');
   const selected=batch.length>1?batch.slice(1):models;
-  // HKG excludes the A380. Use PKX for the full fleet.
-  const [from,to]=selected.includes('a380')?['PKX','HGH']:['HKG','PKX'];
+  // HKG departures exclude the A380 and 747. Use PKX for the full fleet.
+  const [from,to]=selected.some(id=>id==='a380'||id==='b747-400')?['PKX','HGH']:['HKG','PKX'];
   const routeId=(from+'-'+to).toLowerCase();
   if(await b.evaluate('document.querySelector(".enter-flight").dataset.routeId')!==routeId){
    await b.click('[data-route-slot=origin]');await airport(from);await airport(to);

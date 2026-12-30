@@ -37,10 +37,12 @@ export function stepDynamics(s,dt,field){
   let desired=taxi?clamp(ground/12*Math.tan(steer*.65),-.35,.35):steer*.13*clamp(ground/35,0,1);
   if(d.operations.steeringWheelbaseM){
    const nose=d.geometry.runwayContact.groups.find(g=>g.kind==='nose');
-   // Reduce nose authority at speed. The rig and contact probes read
-   // this same fraction of full steering travel.
-   s.controls.noseSteering=s.noseWheelDown?steer*clamp(10/Math.max(ground,1),.08,1):0;
-   desired=clamp(ground*Math.tan(-nose.steeringAngle*s.controls.noseSteering)/d.operations.steeringWheelbaseM,-.18,.18);
+   // Tiller authority only on a taxi clearance. Keep the recording in
+   // units of the original pedal travel for runway and historical frames.
+   const travel=taxi&&d.operations.taxiSteeringRad?d.operations.taxiSteeringRad/Math.abs(nose.steeringAngle):1;
+   const limit=taxi?.35:.18;
+   s.controls.noseSteering=s.noseWheelDown?steer*travel*clamp(10/Math.max(ground,1),.08,1):0;
+   desired=clamp(ground*Math.tan(-nose.steeringAngle*s.controls.noseSteering)/d.operations.steeringWheelbaseM,-limit,limit);
   }
   if(taxi&&s.ground)s.ground.steering=steer;
   s.yawRate+=(desired-s.yawRate)*smooth(dt,.15)+(s.cx780?yawAccel*clamp(ground/30,0,1)*.34:yawAccel)*dt;

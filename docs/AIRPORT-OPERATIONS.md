@@ -113,6 +113,16 @@ for a complete stop and a clear approach. If a direct pull is too tight,
 it can push the aircraft onto the lead, stop and reverse direction.
 The same tractor remains visible after release.
 
+For a long nose gear offset on the curved 86B transfer, the moving
+handoff checks a predicted stop against the docking planner. This forecast
+never grants a tow. Dispatch plans again at the actual stop. When no path
+fits, the brakes stay on and the pilot can request a fresh plan. If a
+checked straight taxi of 1–4 m can reach a viable pickup, the panel offers
+**Move forward slowly and retry**. The tug waits in its bay. Aircraft thrust
+and wheel brakes move the aircraft only after traffic clears. A main tyre
+already outside the pavement must return, and no tyre on pavement may
+leave it. The new pickup and the entire tow must pass the normal checks.
+
 Dispatch reserves the manoeuvre and rechecks remaining traffic at 10 Hz.
 A conflicting escort may move to a clear paved position. After three
 seconds of blockage an uncoupled tug tries other checked approaches.

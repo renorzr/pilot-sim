@@ -1,6 +1,6 @@
 import {gearMotion} from '../traffic/tractors.js';
 import {towOccupied,yieldForTow,holdBlockedGuide} from '../traffic/dispatch.js';
-import {stageTug,atTowEntry,beginDock,stepTow,arrivalTug} from '../traffic/arrival-tow.js';
+import {stageTug,atTowEntry,beginDock,stepTow,arrivalTug,canBrakeForDock,adjustmentPlan,adjustmentClear} from '../traffic/arrival-tow.js';
 import {refreshAirData} from '../sim/aerodynamics.js';
 import {exitClear} from './dispatch-clearance.js';
 import {arrivalGeometry} from './arrival-geometry.js';
@@ -82,6 +82,9 @@ function park(s){
     Math.abs(wrap(s.yaw-g.stop.yaw))>.001||Math.hypot(s.velocity.x,s.velocity.z)>.001)return false;
  if(g.skipped||g.towSkipped)delete g.tow;
  delete g.towFailed;
+ delete g.towRetry;
+ delete g.adjustSince;
+ delete g.adjustBraking;
  delete g.checkAfter;
  delete g.towIssue;
  delete g.blockedSince;
@@ -126,21 +129,23 @@ function towClear(s){
  if(s.traffic?.guide&&s.time-g.blockedSince>=3)holdBlockedGuide(s);
  const guide=s.traffic?.guide;
  if(!guide&&!g.tow?.start&&!beginDock(s)){
-  g.towIssue='机位空间不足 · 无安全对接路径，已刹停';
-  g.towFailed=true;
+  delete g.towFailed;
+  g.towRetry=adjustmentPlan(s)?'adjust':'retry';
+  g.towIssue=g.towRetry==='adjust'?'轮位不适合对接 · 可低速前移后重试':'无安全对接路径 · 已刹停，可重新规划或重试本阶段';
+  g.checkAfter=s.time+3;
   return false;
  }
+ delete g.towRetry;
  if(guide||towOccupied(s)){
   g.blockedSince??=s.time;
   const wait=s.time-g.blockedSince;
   if(!guide)yieldForTow(s);
-  if(wait>=3&&!g.replanned&&!guide){
+  if(wait>=3&&!g.replanned&&!guide&&(g.stage==='tow-stop'||g.stage==='tow-dock')){
    g.replanned=true;
    // Only an uncoupled tug can change its approach. Never move a
    // coupled aircraft to a new start or bypass an occupied exit.
    const v=arrivalTug(s,false);
-   if((g.stage==='tow-stop'||g.stage==='tow-dock'&&!v.clamp)&&
-      beginDock(s,job=>!towOccupied(s,job),v))return true;
+   if(!v.clamp&&beginDock(s,job=>!towOccupied(s,job),v))return true;
   }
   if(wait>=20){
    g.towIssue=guide?'引导车通道受阻 · 已安全刹停':'牵引通道持续被占用 · 无安全绕行路径，已刹停';
@@ -151,13 +156,66 @@ function towClear(s){
  return true;
 }
 
+// Only a stationary, uncoupled aircraft can request a short forward
+// adjustment. Recheck the proposed path on click, never trust a UI sample.
+export function retryTow(s){
+ const g=s.ground;
+ if(!canSkipTow(s)||g.stage!=='tow-stop'||!g.towRetry||g.tow?.start||s.airData.groundSpeed>.001)return false;
+ const job=g.towRetry==='adjust'&&adjustmentPlan(s);
+ delete g.checkAfter;
+ delete g.towRetry;
+ delete g.towIssue;
+ if(job){
+  g.tow=job;
+  g.stage=s.phase='tow-adjust';
+  g.since=s.time;
+  centerControls(s);
+ }
+ return true;
+}
+
+// Drive straight under engine thrust and ordinary wheel brakes. A new
+// conflict cuts thrust immediately. Once stopped, discard the forecast.
+function adjustPickup(s){
+ const g=s.ground,v=s.airData.groundSpeed;
+ const target=g.tow.start;
+ const left=(target.x-s.x)*Math.sin(s.yaw)-(target.z-s.z)*Math.cos(s.yaw);
+ const recheck=!(g.checkAfter>s.time);
+ const clear=towClear(s);
+ if(clear){
+  delete g.towIssue;
+  delete g.blockedSince;
+  g.adjustSince??=s.time;
+  if(left<=.05+v*v/6||s.time-g.adjustSince>=15||recheck&&!adjustmentClear(s,left))g.adjustBraking=true;
+  if(!g.adjustBraking){
+   s.brake=false;
+   s.throttle=Math.min(.12,Math.max(0,(.7-v)*.25));
+   return false;
+  }
+ }
+ if(v>.001)return false;
+ if(!clear){
+  delete g.adjustSince;
+  return true;
+ }
+ const {bay,nose,tractor,stop}=g.tow;
+ g.tow={bay,nose,tractor,stop};
+ delete g.adjustSince;
+ delete g.adjustBraking;
+ delete g.checkAfter;
+ g.stage=s.phase='tow-stop';
+ g.since=s.time;
+ return true;
+}
+
 export function beforeTaxiInPhysics(s,dt){
  if(!taxiInActive(s)||s.result)return false;
  const g=s.ground;
  if(canSkipTow(s)){
   s.throttle=0;s.reverse=false;s.brake=g.stage!=='tow-in';
+  if(g.stage==='tow-adjust')return adjustPickup(s);
   if(g.stage==='tow-stop'&&s.airData.groundSpeed>.001)return false;
-  if(g.towFailed||!towClear(s)){
+  if(!towClear(s)){
    s.brake=true;
    if(g.stage==='tow-in'){
     g.tow.speed=s.velocity.x=s.velocity.z=s.yawRate=0;
@@ -165,6 +223,7 @@ export function beforeTaxiInPhysics(s,dt){
    return true;
   }
   delete g.towIssue;
+  delete g.towFailed;
   delete g.blockedSince;
   delete g.replanned;
   if(g.stage==='tow-stop'){
@@ -209,7 +268,9 @@ export function afterTaxiInPhysics(s,previous,dt,{checkpoint}){
  const nearest=Math.min(...ps.slice(1).map((b,i)=>{const a=ps[i],dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((s.x-a.x)*dx+(s.z-a.z)*dz)/(dx*dx+dz*dz||1)));return Math.hypot(s.x-a.x-dx*t,s.z-a.z-dz*t);}));
  g.offRouteSeconds=nearest>42?g.offRouteSeconds+dt:0;
  if(g.offRouteSeconds>2){s.result={success:false,title:'偏离滑行道',detail:'沿地面导航低速滑行；脱离跑道后可选择跳过剩余滑行。'};return;}
- if(atTowEntry(s)){
+ if(!atTowEntry(s)){delete g.towLead;return;}
+ if(canBrakeForDock(s)){
+  delete g.towLead;
   g.stage=s.phase='tow-stop';g.since=s.time;
   s.throttle=0;s.reverse=false;s.brake=true;centerControls(s);
  }

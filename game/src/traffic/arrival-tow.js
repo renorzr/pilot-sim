@@ -1,7 +1,8 @@
 import {chooseTractor,tractors,noseRadius,coupling} from './tractors.js';
 import {apronChecks,approachLine} from './tow-apron.js';
-import {standProgress} from '../missions/stand-guidance.js';
+import {standProgress,widebodyTransfer,towBrakeMargin} from '../missions/stand-guidance.js';
 export {atTowEntry} from '../missions/stand-guidance.js';
+import {aircraftDefinition} from '../aircraft/registry.js';
 import {aircraftContacts} from '../aircraft/contact-anchors.js';
 import {clamp,massOf,wrap} from '../sim/constants.js';
 import {ease,offset,rollingCoupler,coupledBody,taxiPose,trackSegment} from './routes.js';
@@ -131,9 +132,7 @@ function clearTrack(job,clear){
  return true;
 }
 
-export function beginDock(s,available=()=>true,vehicle){
- const g=s.ground,waiting=stageTug(s);
- if(!waiting||s.result||s.airData.groundSpeed>.001)return false;
+function planDock(s,waiting,available=()=>true,vehicle){
  const {depth,side,heading}=standProgress(s);
  if(depth< -16||Math.abs(heading)>Math.PI/3)return false;
  const {nose,tractor,stop}=waiting,spec=tractors[tractor];
@@ -145,20 +144,82 @@ export function beginDock(s,available=()=>true,vehicle){
   const clear=apronChecks(s,spec);
   if(!clearTrack(job,clear))continue;
   const {line,length,reverse}=towTrack(job),dock=bodyAt(line.at(-1),job);
-  for(let backup=0;backup<=26;backup+=2){
-   if(backup&&[.5,1,1.5,2].some(d=>!clear.backing(bay,backup-2+d)))break;
+  // Near the 86B line the shortest steerable approach and the apron
+  // edge can be less than two metres apart. Keep the half-metre sweep.
+  const step=widebodyTransfer(s)?1:2;
+  for(let backup=0;backup<=26;backup+=.5){
+   if(backup&&!clear.backing(bay,backup))break;
+   if(backup%step)continue;
    const path=approachLine(dock,bay,backup,spec);
    if(!path||!clear.approach(path))continue;
    Object.assign(job,{backup,reverse,left:length,startDistance:length,
     approachDistance:path.length-backup,dockTime:duration(backup)+duration(path.length)+1});
    approaches.set(job,path);
    if(!available(job))continue;
-   g.tow=job;
-   g.steering=s.yawRate=0;
-   return true;
+   return job;
   }
  }
  return false;
+}
+
+export function beginDock(s,available,vehicle){
+ if(s.result||s.airData.groundSpeed>.001)return false;
+ const waiting=stageTug(s),job=waiting&&planDock(s,waiting,available,vehicle);
+ if(!job)return false;
+ s.ground.tow=job;
+ s.ground.steering=s.yawRate=0;
+ return true;
+}
+
+// Forecast only. Use the same tiller command as tow-stop and the selected
+// wheelbase. The stopped aircraft must still pass a fresh plan and dispatch.
+export function towSteering(s){
+ const stop=s.ground.stop,error=wrap(Math.atan2(stop.x-s.x,s.z-stop.z)-s.yaw);
+ return clamp(error*1.9-(s.yawRate??0)*1.2,-.85,.85);
+}
+export function canBrakeForDock(s){
+ const g=s.ground,v=s.airData.groundSpeed;
+ if(v<=.001||!widebodyTransfer(s))return true;
+ // Never defer braking past the last safe stopping margin while
+ // following the lead. An unsuitable stop must wait for a checked retry.
+ const {depth,side}=standProgress(s);
+ if(depth<=towBrakeMargin(v)+v*.25)return true;
+ if(g.towLead?.nextProbe>s.time)return false;
+ const {taxiSteeringRad=.65,steeringWheelbaseM=12}=aircraftDefinition(s).operations;
+ const pose={...s};
+ // Approximate 1.6 m/s² braking plus rolling resistance in short chords.
+ for(let left=v*v/3.4;left>0;left-=.5){
+  const d=Math.min(.5,left);
+  const turn=d*Math.tan(towSteering(pose)*taxiSteeringRad)/steeringWheelbaseM;
+  Object.assign(pose,offset(pose,0,-d,turn));
+  pose.yawRate=turn/d*Math.sqrt(3.4*left);
+ }
+ const waiting=stageTug(s);
+ if(waiting&&apronChecks(s,tractors[waiting.tractor]).aircraft(pose)&&planDock(pose,waiting))return true;
+ g.towLead={depth,offset:Math.abs(side),nextProbe:s.time+.2};
+ return false;
+}
+
+function canAdjust(s){
+ return !s.splitThrust&&!s.systems?.thrustLocked&&(s.systems?.brakeEffectiveness??1)>=1&&
+  s.engines?.every(e=>e.status==='running'&&e.lever==null);
+}
+export function adjustmentPlan(s){
+ const g=s.ground,waiting=g.tow;
+ if(!waiting||waiting.start||standProgress(s).depth<5||!canAdjust(s))return;
+ const spec=tractors[waiting.tractor];
+ // Leave braking margin on both sides of the target. Only the taxi
+ // segment is driven here. Never reuse this forecast as a coupled track.
+ for(const d of [1,2,3,4]){
+  if(!apronChecks(s,spec).adjustment(waiting.bay,d-.2))continue;
+  const job=planDock({...s,...offset(s,0,-d)},waiting);
+  if(job&&apronChecks(s,spec).adjustment(waiting.bay,d+.2))return job;
+ }
+}
+
+export function adjustmentClear(s,left){
+ const {bay,tractor}=s.ground.tow;
+ return canAdjust(s)&&apronChecks(s,tractors[tractor]).adjustment(bay,left+.2);
 }
 
 export function arrivalTug(s,night){
@@ -166,7 +227,7 @@ export function arrivalTug(s,night){
  if(!job)return null;
  const spec=tractors[job.tractor],r=noseRadius(s.aircraft?.model);
  const vehicle={id:'player/tow',kind:'tug',lights:night,beacon:s.time%1.1<.48,coverage:1};
- if(!job.start||g.stage==='tow-stop')return {...vehicle,...job.bay,...coupling(spec,r,0),steer:0,travel:0,state:'standby'};
+ if(!job.start||g.stage==='tow-stop'||g.stage==='tow-adjust')return {...vehicle,...job.bay,...coupling(spec,r,0),steer:0,travel:0,state:'standby'};
  const {a,b,t}=trackSegment(towTrack(job),job.left);
  const mix=k=>a[k]+(b[k]-a[k])*t;
  const docking=g.stage==='tow-dock',leaving=g.stage==='tow-release'||g.stage==='parking'||g.stage==='parked';

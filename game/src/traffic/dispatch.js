@@ -46,6 +46,7 @@ export function playerRoutes(s){
   sweep.push(line.at(-1));
   const hitches=sweep.map(p=>coupledBody(offset(p,0,g.tow.nose),p.tugYaw,p.barYaw,spec));
   const approach=g.tow.bay?[g.tow.bay,...approachTrack(g.tow).line.slice().reverse()]:[];
+  if(g.stage==='tow-adjust')sweep.push(s);
   return [sweep,approach,[offset(hitches[0],0,reach+TOW_EXIT),...hitches.map(h=>offset(h,0,reach)),
    offset(hitches.at(-1),0,reach+TOW_APPROACH)]];
  }
@@ -256,7 +257,17 @@ function conflicts(s,job,vehicles,planes=[]){
   for(let d=-spec.bar;d<=spec.length+1;d++)if(blocked(offset(p,0,d),spec.width/2+.8))return true;
   return false;
  };
- if(['tow-stop','tow-dock'].includes(s.ground.stage)){
+ const hull=aircraftDefinition(s).geometry.silhouette;
+ if(s.ground.stage==='tow-adjust'){
+  // The tug stays in the bay until the aircraft has taxied to the
+  // proposed pickup and stopped. Reserve both motions before taxiing.
+  const d=Math.hypot(job.start.x-s.x,job.start.z-s.z);
+  for(let i=0;i<=Math.ceil(d/.25);i++){
+   const p=offset(s,0,-Math.min(d,i*.25));
+   if(hull.some(([x,,z])=>blocked(offset(p,x,z),3)))return true;
+  }
+ }
+ if(['tow-stop','tow-adjust','tow-dock'].includes(s.ground.stage)){
   const path=approachTrack(job);
   // Do not hold an aircraft for traffic crossing behind the tractor.
   const v=job===s.ground.tow&&s.ground.stage==='tow-dock'?playerTug(s,false):null;
@@ -266,7 +277,6 @@ function conflicts(s,job,vehicles,planes=[]){
   const left=v&&v.state!=='reverse'?v.travel-(job.initialTravel??0)+job.approachDistance:path.length;
   if(path.line.some(p=>p.d<=left&&tug(p)))return true;
  }
- const hull=aircraftDefinition(s).geometry.silhouette;
  const {line}=towTrack(job);
  for(let i=0;i<line.length&&line[i].d<=job.left+.65;i+=8){
   const p=line[i],body=coupledBody(offset(p,0,job.nose),p.tugYaw,p.barYaw,spec);

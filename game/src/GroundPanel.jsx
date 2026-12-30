@@ -6,7 +6,7 @@ import {ArrowCounterClockwise} from '@phosphor-icons/react';
 import {KT,PHASES,getInstruction,skipPushback} from './flight.js';
 import {runwayHeading} from './airports/registry.js';
 import {escortComplete,departureOf,taxiPoints,entryPoints,groundTarget,remainingTaxiDistance,skipTaxi} from './missions/ground.js';
-import {canSkipTaxiIn,skipTaxiIn,canSkipTow,skipTow} from './missions/taxi-in.js';
+import {canSkipTaxiIn,skipTaxiIn,canSkipTow,skipTow,retryTow} from './missions/taxi-in.js';
 
 function TaxiHint({state}){
  return <>{'建议滑行'} {taxiRange} · {guiding(state)?'保持车距，转弯减速':'沿标线滑行，转弯减速'}</>;
@@ -101,11 +101,12 @@ function ArrivalGroundPanel({state:s,onAction,onRetry}){
    <g transform={`translate(${plane.x} ${plane.y}) rotate(${s.yaw*180/Math.PI})`}><path d="M 0 -9 L 6 7 L 0 4 L -6 7 Z" fill="#b7eeff"/></g>
    </svg>
   </TaxiDetails>}
+  {towing&&g.towRetry&&<button data-menu-focus className="checklist-button retry-tow" onClick={()=>onAction(retryTow)}>{g.towRetry==='adjust'?'低速前移并重试':'重新规划对接'}</button>}
   {towing&&<button data-menu-focus className="checklist-button skip-tow" onClick={()=>onAction(skipTow)}>跳过牵引入位</button>}
   {!parking&&!towing&&<>
    <button data-menu-focus className="checklist-button skip-arrival-taxi" disabled={!canSkipTaxiIn(s)} onClick={()=>onAction(skipTaxiIn)}>跳过剩余滑行 · 停靠机位</button>
   </>}
-  {!parking&&towing&&g.towFailed&&<button data-menu-focus className="stage-retry" onClick={onRetry}><ArrowCounterClockwise/>重试本阶段</button>}
+  {!parking&&towing&&g.towRetry&&<button data-menu-focus className="stage-retry" onClick={onRetry}><ArrowCounterClockwise/>重试本阶段</button>}
  </aside>;
 }
 

@@ -1,6 +1,7 @@
 // Standalone browser review, like runway-contact-scene. Start only from
 // a recorded touchdown. The driver has keyboard/pointer inputs and a clock,
 // no API for assigning flight, traffic, clearance or assessment state.
+import {retryTow} from '../src/missions/taxi-in.js';
 import {GroundPanel} from '../src/GroundPanel.jsx';
 import {standProgress,standInstruction} from '../src/missions/stand-guidance.js';
 import {tractors} from '../src/traffic/tractors.js';
@@ -43,7 +44,7 @@ addEventListener('keyup',e=>keys.delete(e.code));
 const review=new URLSearchParams(location.search).get('stand');
 const seed=await (await fetch('./'+(review||'touchdown')+'.json')).json();
 const panel=review&&createRoot(stage.appendChild(document.createElement('div')));
-if(review)setLanguage(review==='lax'?'en':'zh');
+if(review)setLanguage(new URLSearchParams(location.search).get('lang')??(review==='lax'?'en':'zh'));
 if(!seed.landed||(review?!seed.ground?.tow:seed.ground)||seed.result||!seed.touchdown?.checklistConfirmed)throw Error('Expected prepared landing');
 let s,world,view,previous,seen,frames;
 addEventListener('pointermove',e=>{
@@ -88,8 +89,8 @@ function snapshot(){
  const copy={...s,systems:{...s.systems}},input=groundPilot(copy)??{brake:true};
  return {time:s.time,elapsed:s.time-seed.time,x:s.x,z:s.z,yaw:s.yaw,speed:s.airData.groundSpeed,
   stage:g?.stage??s.phase,exit:g?.exit,exitAhead:g&&s.z-g.points[1].z,vacated:g?.runwayVacated,
-  ...(review&&{...standProgress(s),hint:standInstruction(s),mode:view.mode,tug,steps,maxStep,failed:g.towFailed,success:s.result?.success,
-   practice:s.mission.practice,cleared:s.result?.levelCleared,routeIndex:g.routeIndex,reverse:g.tow?.reverse,
+  ...(review&&{...standProgress(s),hint:standInstruction(s),mode:view.mode,tug,steps,maxStep,retry:g.towRetry,turn:g.tow?.turn,backup:g.tow?.backup,failed:g.towFailed,success:s.result?.success,
+   flight:s.airline.flight.number,practice:s.mission.practice,cleared:s.result?.levelCleared,routeIndex:g.routeIndex,reverse:g.tow?.reverse,
    blocked:g.towIssue,skipped:!!(g.skipped||g.towSkipped),braking:s.brake,throttle:s.throttle,
    parkedCalls:s.radio.history.filter(l=>l.event==='parked'&&l.role==='pilot').length}),
   stand:g?.stand,remaining:g&&Math.hypot(s.x-g.stop.x,s.z-g.stop.z),
@@ -97,8 +98,12 @@ function snapshot(){
    active:guideOnDuty(s),guiding:guiding(s),reserved:!!v.reservation},
   control:{brake:!!input.brake,lever:copy.throttle,roll:input.stick?.roll??0}};
 }
+// The review allows only the normal retry button. Skips stay disabled.
+function gatedAction(action){
+ if(action===retryTow)action(s);
+}
 function draw(){
- if(review)flushSync(()=>panel.render(<GroundPanel state={{...s}}/>));
+ if(review)flushSync(()=>panel.render(<GroundPanel state={{...s}} onAction={s.ground.towRetry?gatedAction:undefined}/>));
  if(view.mode==='cockpit')flushSync(()=>instruments.render(<>
   <img className="cockpit-frame" src={cockpitFrameAsset(s)}/><Instruments state={{...s}}/>
  </>));

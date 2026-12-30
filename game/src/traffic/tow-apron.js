@@ -37,11 +37,7 @@ export function apronChecks(s,spec){
   return !cityRay({...bar,y},{...offset(p,0,spec.length),y},s.airportId,{horizontal:spec.width/2,vertical:spec.height/2});
  }
  let last;
- function aircraft(p){
-  for(const {x,z} of wheels){
-   const q=offset(p,x,z);
-   if(!surface(q.x,q.z)||protectedArea(strips,q))return false;
-  }
+ function airframe(p){
   for(const [x,,z] of silhouette)if(!clear.point(offset(p,x,z),1))return false;
   for(const z of envelope.longitudinalStations)if(!clear.point(offset(p,0,-z),envelope.longitudinalMargin))return false;
   const pose={...p,airportId:s.airportId,aircraft:s.aircraft,y:s.y??runwayOf(s).ground,pitch:s.pitch??0,roll:s.roll??0};
@@ -50,6 +46,34 @@ export function apronChecks(s,spec){
   return true;
  }
  const stopped={...s,y:s.y??runwayOf(s).ground,pitch:s.pitch??0,roll:s.roll??0};
+ function aircraft(p){
+  for(const w of wheels){
+   const q=offset(p,w.x,w.z);
+   if(!surface(q.x,q.z)||protectedArea(strips,q))return false;
+  }
+  return airframe(p);
+ }
+ // An uncoupled aircraft can already straddle the pavement edge. During
+ // straight taxi back onto it, no additional tyre may leave, and each
+ // returning tyre must stay on. Towing always requires every tyre paved.
+ function adjustment(bay,distance){
+  const paved=new Set();
+  let previous=stopped;
+  if(!tug(bay))return false;
+  const count=Math.ceil(distance/.1);
+  for(let i=0;i<=count;i++){
+   const p=offset(s,0,-distance*i/count);
+   for(const w of wheels){
+    const q=offset(p,w.x,w.z);
+    if(protectedArea(strips,q))return false;
+    if(surface(q.x,q.z))paved.add(w);
+    else if(paved.has(w)||gear.nose.includes(w))return false;
+   }
+   if(!airframe(p)||tugContact(previous,last,bay,bay,spec))return false;
+   previous=last;
+  }
+  return paved.size===wheels.length;
+ }
  function approach(path){
   for(let i=path.line.length-1;i>0;i--){
    const p=path.line[i],q=path.line[i-1];
@@ -63,7 +87,7 @@ export function apronChecks(s,spec){
   const p=offset(bay,0,d),prev=offset(bay,0,d-.5);
   return tug(p)&&!tugContact(stopped,stopped,prev,p,spec);
  }
- return {tug,aircraft,approach,backing};
+ return {tug,aircraft,approach,backing,adjustment};
 }
 
 // Construct the approach outwards from the exact coupling pose. Keep the

@@ -334,7 +334,8 @@ function settle(s){
   assert(Math.hypot(v.x-previous.x,v.z-previous.z)<.32,'continuous tug');
   if(g.stage==='tow-in'){
    const pin=offset({...v,yaw:v.yaw+v.hinge},0,-tractors[v.tractor].pin);
-   const nose=offset(s,0,g.tow.nose);
+   const anchor=aircraftContacts(s).nose[0];
+   const nose=bodyPoint(s,{x:0,y:anchor.y+v.r+v.lift+(s.runwayContact?.compression?.NoseGear??0),z:anchor.z});
    assert(v.clamp===1&&Math.hypot(pin.x-nose.x,pin.z-nose.z)<.001);
   }
   if(!phases.has(g.stage))assert.doesNotMatch(t(standInstruction(s)??'','en'),/\p{Script=Han}/u);
@@ -426,4 +427,198 @@ test('251 stopped escort can release its blocked withdrawal on safe pavement',()
  s.time+=3.1;beforeTaxiInPhysics(s,.02);
  assert.equal(s.traffic.parkedGuides?.[0],car);
  assert.equal(g.stage,'tow-dock');
+});
+
+import {advanceFlight,setLever} from '../src/flight.js';
+import {createEngines} from '../src/sim/engines.js';
+import {initializeRunwayContact} from '../src/sim/runway-contact.js';
+import {retryTow} from '../src/missions/taxi-in.js';
+import {airportAircraftAvailability} from '../src/missions/aircraft-selection.js';
+import {exitClear} from '../src/missions/dispatch-clearance.js';
+
+// Isolated pickup fixture. Use the adjusted CG stop and runway-relative
+// yaw, not route length, the unadjusted stand or a 57° local heading.
+function laxPickup(side){
+ const s=createFlight('takeoff',{airportId:'lax',runwayId:'25R',aircraft:{model:'b747-400'},operationsSeed:12});
+ const {stand:stop,exits}=aircraftArrival(ARRIVAL_TAXI[s.airportId],s);
+ const {points,ref:exit}=exits.find(e=>e.ref==='B4');
+ assert.equal(stop.ref,'86B');
+ Object.assign(s,offset(stop,side,17),{yaw:wrap((57-runwayOf(s).heading)*RAD),landed:true,engines:createEngines(0,s),
+  ground:{arrival:true,stage:'taxi-in',stand:stop.ref,points,stop,exit,routeIndex:points.length-3,
+   since:s.time,distance:0,runwayVacated:true,turnStarted:true}});
+ initializeRunwayContact(s);
+ stageTug(s);
+ return s;
+}
+
+test('86B 747 at 17 m and +4 m cannot tow from the pavement edge',()=>{
+ const s=laxPickup(4),g=s.ground;
+ const p=standProgress(s);
+ assert(Math.abs(p.depth-17)<1e-6&&Math.abs(p.side-4)<1e-6&&atTowEntry(s));
+ const waiting=stageTug(s),spec=tractors[waiting.tractor];
+ assert.equal(waiting.nose,-22.85);
+ const d=departureOf(s),surface=pavement(airportOf(s),d.handoff,d.stand);
+ const track=turn=>towTrack({...waiting,start:offset(s,0,0),turn});
+ for(const turn of [0,50]){
+  const start=track(turn).line.at(-1);
+  const off=aircraftContacts(s).main.filter(w=>{
+   const q=offset(start,w.x,w.z);
+   return !surface(q.x,q.z);
+  });
+  assert.equal(off.length,2);
+ }
+ assert(18<p.depth+6);
+ assert.equal(track(26),null);
+ assert(track(34).line.some(q=>Math.abs(q.steer)>spec.limit));
+ const {line}=track(42);
+ const ratio=Math.max(...line.slice(1).map((q,i)=>Math.abs(waiting.nose*wrap(q.yaw-line[i].yaw))/(q.d-line[i].d)));
+ assert(ratio>3.22&&ratio<3.25);
+ assert(!beginDock(s)&&g.tow===waiting);
+ s.airData.groundSpeed=.8;
+ afterTaxiInPhysics(s,s,.02,{});
+ assert.equal(g.stage,'taxi-in','delay capture when predicted stop is still off pavement');
+ const closer={...s,...offset(g.stop,3.95,15,p.heading)};
+ assert(atTowEntry(closer));
+ assert(!atTowEntry({...closer,ground:{...g,towLead:null}}));
+ assert(!atTowEntry({...s,...offset(g.stop,4.1,15,p.heading)}));
+});
+
+test('86B rolling 747 delays braking until the wheels can stop on pavement',()=>{
+ const s=laxPickup(4),g=s.ground;
+ s.velocity.x=.8*Math.sin(s.yaw);
+ s.velocity.z=-.8*Math.cos(s.yaw);
+ setLever(s,.065);
+ for(let i=0;i<400&&g.stage==='taxi-in';i++)advanceFlight(s,{},.02);
+ assert.equal(g.stage,'tow-stop');
+ assert(standProgress(s).depth<16&&s.airData.groundSpeed>0);
+ for(let i=0;i<200&&g.stage==='tow-stop'&&!g.towIssue;i++)advanceFlight(s,{},.02);
+ assert.equal(g.stage,'tow-dock',g.towIssue);
+ assert.equal(s.airData.groundSpeed,0);
+ assert.equal(g.tow.start.x,s.x);
+ assert.equal(g.tow.start.z,s.z);
+});
+
+test('86B retries from a held pose without moving an unsafe or unpowered aircraft',()=>{
+ const s=laxPickup(4),g=s.ground;
+ g.stage='tow-stop';
+ g.towFailed=true; // previously saved failed pickup
+ s.engines[0].status='off';
+ const {x,z}=s;
+ beforeTaxiInPhysics(s,.02);
+ assert.equal(g.towRetry,'retry');
+ assert(retryTow(s));
+ beforeTaxiInPhysics(s,.02);
+ assert(s.brake&&s.x===x&&s.z===z&&!g.tow.start&&!g.towFailed);
+ s.engines[0].status='running';
+ s.time+=3.1;
+ beforeTaxiInPhysics(s,.02);
+ assert.equal(g.towRetry,'adjust');
+});
+
+for(const side of [0,4])test('86B 747 B4 057° stationary, side '+side+' m through release and settlement',()=>{
+ const s=laxPickup(side),g=s.ground,bay=playerTug(s,false);
+ afterTaxiInPhysics(s,s,.02,{});
+ assert.equal(g.stage,'tow-stop');
+ if(side){
+  beforeTaxiInPhysics(s,.02);
+  assert.equal(g.towRetry,'adjust');
+  assert(s.brake&&!g.tow.start);
+  assert.match(t(standInstruction(s),'en'),/forward/);
+  assert(retryTow(s)&&!retryTow(s));
+  const forecast=g.tow;
+  let moved=false;
+  for(let i=0;i<900&&g.stage==='tow-adjust';i++){
+   const {x,z}=s;
+   advanceFlight(s,{},.02);
+   const step=Math.hypot(s.x-x,s.z-z);
+   assert(step<.025);
+   moved||=step>0;
+   assert.equal(playerTug(s,false).x,bay.x);
+  }
+  assert(moved&&g.stage==='tow-stop'&&!g.tow.start,g.towIssue??s.result?.title);
+  assert(s.airData.groundSpeed<=.001&&Math.abs(standProgress(s).depth-15)<.15);
+  assert.notEqual(g.tow,forecast);
+ }
+ const {x,z}=s;
+ s.airline={landingEvidence:{score:90}};
+ settle(s);
+ assert.equal(g.tow.start.x,x);assert.equal(g.tow.start.z,z);
+ assert.equal(g.tow.turn,0);
+ assert.equal(s.result.score,90);
+});
+
+test('86B blocks adjustment and coupled travel until the remaining sweep clears',()=>{
+ const s=laxPickup(4),g=s.ground;
+ g.stage='tow-stop';
+ beforeTaxiInPhysics(s,.02);
+ assert(retryTow(s));
+ for(const stage of ['tow-adjust','tow-in']){
+  if(stage==='tow-in'){
+   for(let i=0;i<2000&&!s.result&&(g.stage!==stage||g.tow.elapsed<.5);i++)advanceFlight(s,{},.02);
+  }
+  assert.equal(g.stage,stage);
+  const car={...offset(g.stop,0,-25),length:5};
+  const {x,z,yaw}=s,v=playerTug(s,false),job=g.tow,left=job.left;
+  s.traffic??={};
+  s.traffic.parkedGuides=[car];
+  for(const dt of [.11,3.1,18,1.1]){
+   s.time+=dt;beforeTaxiInPhysics(s,.02);
+   assert(s.brake&&g.towIssue&&!retryTow(s));
+   assert(g.tow===job&&job.left===left&&s.x===x&&s.z===z&&s.yaw===yaw);
+   const held=playerTug(s,false);
+   assert(held.x===v.x&&held.z===v.z&&held.clamp===v.clamp);
+  }
+  assert.match(g.towIssue,/持续/);
+  s.traffic.parkedGuides=[];
+  s.time+=1.1;beforeTaxiInPhysics(s,.02);
+  assert(!g.towIssue&&g.tow===job);
+  if(stage==='tow-in')assert(job.left<left&&playerTug(s,false).clamp===1);
+ }
+});
+
+test('86B A380 rolls through the B4 transfer and stops for a fresh dock',()=>{
+ const s=createFlight('takeoff',{airportId:'lax',runwayId:'25R',aircraft:{model:'a380'},operationsSeed:12});
+ const {stand,exits}=aircraftArrival(ARRIVAL_TAXI[s.airportId],s);
+ const entry=pickup(exits.find(e=>e.ref==='B4').points,stand,s.aircraft);
+ Object.assign(s,offset(entry,0,0),{landed:true,engines:createEngines(0,s),
+  ground:{...entry.ground,since:0,distance:0,turnStarted:true,exit:'B4'},
+  velocity:{x:3*Math.sin(entry.yaw),y:0,z:-3*Math.cos(entry.yaw)}});
+ initializeRunwayContact(s);
+ stageTug(s);
+ for(let i=0;i<600&&s.ground.stage!=='tow-dock'&&!s.result;i++)advanceFlight(s,{},.02);
+ assert.equal(s.ground.stage,'tow-dock',s.ground.towIssue??s.result?.title);
+ assert.equal(s.airData.groundSpeed,0);
+ assert.equal(s.ground.tow.start.x,s.x);
+ s.airline={landingEvidence:{score:90}};
+ settle(s);
+});
+
+for(const base of AIRPORTS)test('747 admitted arrival leads and physical tow '+base.id,()=>{
+  let routes=0;
+  for(const option of runwayOptions(base.id)){
+   const airportId=airportRunwayId(base.id,option.id),airport=airportOf(airportId);
+   for(const model of base.id==='lax'?['b747-400','a380']:['b747-400']){
+    if(!airportAircraftAvailability(airportId,model).available)continue;
+    const aircraft={model},pack=aircraftArrival(ARRIVAL_TAXI[airportId],aircraft);
+    const checked=new Set();
+    for(const exit of pack.exits){
+     if(!exitClear(airport,pack,aircraft,exit))continue;
+     const label=[airportId,model,exit.ref].join(' ');
+     const entry=pickup(exit.points,pack.stand,aircraft);
+     assert(entry,label);
+     const pose=offset(entry,0,-2.5),key=[pose.x,pose.z,pose.yaw].join('/');
+     if(model==='b747-400')routes++;
+     if(checked.has(key))continue;
+     checked.add(key);
+     const s=createFlight('landing',{airportId,aircraft,operationsSeed:12});
+     Object.assign(s,pose,{airborne:false,landed:true,pitch:0,roll:0,y:runwayOf(s).ground,
+      velocity:{x:0,y:0,z:0},airData:{groundSpeed:0},ground:{...entry.ground,stage:'tow-stop',exit:exit.ref,since:0,distance:0},
+      airline:{landingEvidence:{score:90}}});
+     assert(beginDock(s),label);
+     settle(s);
+    }
+    assert(checked.size>0,airportId+' '+model);
+   }
+  }
+  console.log(base.id,routes,'admitted 747 arrival routes');
 });

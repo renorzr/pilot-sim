@@ -7,9 +7,14 @@ const cache=new WeakMap();
 export function runwayStrips(source){
  const a=airportOf(source);if(a.offField||a.oceanic)return[];if(cache.has(a))return cache.get(a);
  const strips=a.data?(a.data.sceneRunways||a.data.runways).map(r=>{
-  const [p,q]=r.ends.map(e=>a.project(e.longitude,e.latitude)),length=Math.hypot(q.x-p.x,q.z-p.z);
+  const [p,q]=r.ends.map(e=>a.project(e.longitude,e.latitude));
+  let length=Math.hypot(q.x-p.x,q.z-p.z);
   // A calibrated strip lies exactly on -Z. Remove trig residuals at station zero.
-  if(a.scenery.runwaySlope!=null){q.x=0;q.z=-r.lengthM;}
+  if(a.scenery.runwaySlope!=null){
+   // Physical pavement may begin before the displaced landing threshold.
+   length=r.lengthM;
+   p.x=q.x=0;p.z=r.ends[0].displacedThresholdM??0;q.z=p.z-length;
+  }
   return{id:r.ends.map(e=>e.id).join('/'),a:p,b:q,length,width:r.widthM,height:a.scenery?.runwayElevationMSL?(r.ends[0].elevationM??0):GROUND_LAYERS.runway};
  }):[{id:a.runway.id,a:{x:0,z:0},b:{x:0,z:-a.runway.length},length:a.runway.length,width:a.runway.width,height:TRAINING_RUNWAY_HEIGHT}];
  for(const r of strips){r.dx=(r.b.x-r.a.x)/r.length;r.dz=(r.b.z-r.a.z)/r.length;r.normal=Object.freeze({x:0,y:1,z:0});r.type='runway';

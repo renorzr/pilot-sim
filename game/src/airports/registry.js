@@ -29,9 +29,9 @@ function makeAirport(data,id,activeRunway,name,english,view,calibration){
  const source=data.runways.find(r=>r.ends.some(e=>e.id===activeRunway));if(!source)throw new Error(`${id}: missing runway ${activeRunway}`);
  const selectedEnd=source.ends.find(e=>e.id===activeRunway),otherEnd=source.ends.find(e=>e.id!==activeRunway),threshold={...selectedEnd,...selectedEnd.threshold},opposite={...otherEnd,...otherEnd.threshold};
  // Event charts can pin both thresholds as well as the surveyed azimuth.
- const angle=calibration?.trueHeading*rad;
- const longitudeScale=calibration?calibration.lengthM*Math.sin(angle)/(opposite.longitude-threshold.longitude):earth*rad*Math.cos(threshold.latitude*rad);
- const latitudeScale=calibration?calibration.lengthM*Math.cos(angle)/(opposite.latitude-threshold.latitude):earth*rad;
+ const angle=calibration?.trueHeading*rad,distance=calibration?.thresholdDistanceM??calibration?.lengthM;
+ const longitudeScale=calibration?distance*Math.sin(angle)/(opposite.longitude-threshold.longitude):earth*rad*Math.cos(threshold.latitude*rad);
+ const latitudeScale=calibration?distance*Math.cos(angle)/(opposite.latitude-threshold.latitude):earth*rad;
  const east=(opposite.longitude-threshold.longitude)*longitudeScale,north=(opposite.latitude-threshold.latitude)*latitudeScale;
  const bearing=(Math.atan2(east,north)/rad+360)%360,c=Math.cos(bearing*rad),s=Math.sin(bearing*rad);
  const project=(longitude,latitude)=>{const e=(longitude-threshold.longitude)*longitudeScale,n=(latitude-threshold.latitude)*latitudeScale;return{x:e*c-n*s,z:-(e*s+n*c)};};
@@ -181,6 +181,7 @@ const seaCache=new WeakMap();
 export function seaAt(value,x,z){
  const airport=airportOf(value);
  if(airport.oceanic)return true;
+ if(airport.scenery.seaAt)return airport.scenery.seaAt(x,z);
  const source=terrainSource(airport);
  if(!source.coastal)return false;
  let mask=seaCache.get(source);

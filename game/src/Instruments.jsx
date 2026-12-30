@@ -18,7 +18,7 @@ import {glideInfo} from './missions/expanded.js';
 import {windReadout} from './sim/weather.js';
 import { useLayoutEffect, useRef } from 'react';
 import {t} from './i18n/index.js';
-import {runwayOf,runwayHeading} from './airports/registry.js';
+import {airportOf,runwayOf,runwayHeading} from './airports/registry.js';
 import {useLanguage} from './i18n/hooks.js';
 import {selectedHistoricalRunway} from './history/navigation.js';
 import {eventProject,eventRunwayStrips} from './history/event-world.js';
@@ -101,7 +101,7 @@ function pfd(c,s,w,h) {
   c.fillStyle='#0c1721';
   c.beginPath();c.moveTo(w-12,cy-18);c.lineTo(w-63,cy-18);c.lineTo(w-76,cy);c.lineTo(w-63,cy+18);c.lineTo(w-12,cy+18);c.closePath();c.fill();c.stroke();
   text(c,alt,w-40,cy,23,white,'center',600);
-  if(s.mode==='landing'&&!s.goAround&&s.systems.ils.localizer&&s.systems.ils.glideSlope&&s.mission?.kind!=='dual-glide'){for(const dx of[-60,-30,0,30,60]){c.beginPath();c.strokeStyle=muted;c.arc(cx+dx,h-24,2,0,Math.PI*2);c.stroke();}const lx=cx-clamp(s.locDeviation,-1.2,1.2)*60;polygon(c,[[lx,h-30],[lx+5,h-24],[lx,h-18],[lx-5,h-24]],'#ef91ed');for(const dy of[-60,-30,0,30,60]){c.beginPath();c.strokeStyle=muted;c.arc(right-10,cy+dy,2,0,Math.PI*2);c.stroke();}const gy=cy+clamp(s.glideDeviation,-1.2,1.2)*60;polygon(c,[[right-15,gy],[right-10,gy-5],[right-5,gy],[right-10,gy+5]],'#ef91ed');}
+  if(s.mode==='landing'&&!s.goAround&&runwayOf(s).navigation?.igsMagneticDeg==null&&s.systems.ils.localizer&&s.systems.ils.glideSlope&&s.mission?.kind!=='dual-glide'){for(const dx of[-60,-30,0,30,60]){c.beginPath();c.strokeStyle=muted;c.arc(cx+dx,h-24,2,0,Math.PI*2);c.stroke();}const lx=cx-clamp(s.locDeviation,-1.2,1.2)*60;polygon(c,[[lx,h-30],[lx+5,h-24],[lx,h-18],[lx-5,h-24]],'#ef91ed');for(const dy of[-60,-30,0,30,60]){c.beginPath();c.strokeStyle=muted;c.arc(right-10,cy+dy,2,0,Math.PI*2);c.stroke();}const gy=cy+clamp(s.glideDeviation,-1.2,1.2)*60;polygon(c,[[right-15,gy],[right-10,gy-5],[right-5,gy],[right-10,gy+5]],'#ef91ed');}
   text(c,'RUD '+Math.round(s.controls.rudderApplied*100)+'%',12,h-6,10,muted);
   text(c,'β '+(s.airData.beta*DEG).toFixed(1)+'°',w-12,h-6,10,Math.abs(s.airData.beta)>.08?'#ffbf78':muted,'right');
   text(c,'RA '+Math.round(terrainRadioAltitude(s)*FT)+' FT',cx,h-6,11,terrainRadioAltitude(s)*FT<100?'#f6d64a':white,'center');
@@ -122,15 +122,28 @@ export function heading(c,s,w,h) {
   if(groundActive(s)){groundNavigation(c,s,w,h);return;}
   c.fillStyle='#080f16';c.fillRect(0,0,w,h);
   const runway=runwayOf(s),airlineNav=airlineNavigationActive(s)?s.airline.navigation:null;
-  text(c,airlineNav?'导航 · 航班航路':s.route?.active?'导航 · 训练航线':s.mission?.kind==='dual-glide'?'导航 · 滑翔':`导航 · ILS ${runway.id}`,12,22,15);text(c,String(Math.round((runwayHeading(s)+s.yaw*DEG+360)%360)).padStart(3,'0')+'°',w-12,22,17,green,'right');
+  const igs=runway.navigation?.igsMagneticDeg;
+  text(c,igs!=null?'IGS '+runway.id:airlineNav?'导航 · 航班航路':s.route?.active?'导航 · 训练航线':s.mission?.kind==='dual-glide'?'导航 · 滑翔':`导航 · ILS ${runway.id}`,12,22,15);text(c,String(Math.round((runwayHeading(s)+s.yaw*DEG+360)%360)).padStart(3,'0')+'°',w-12,22,17,green,'right');
   const cx=w/2,py=243,range=airlineNav?20:s.route?.active?12:s.z/NM>5?12:5,scale=190/range;
   function map(x,z){const dx=x-s.x,dz=s.z-z;return[cx+(dx*Math.cos(s.yaw)-dz*Math.sin(s.yaw))/NM*scale,py-(dx*Math.sin(s.yaw)+dz*Math.cos(s.yaw))/NM*scale];}
   c.save();c.beginPath();c.rect(8,45,w-16,218);c.clip();
   for(const r of [95,190]){c.beginPath();c.strokeStyle='#30414d';c.lineWidth=1;c.arc(cx,py,r,Math.PI,Math.PI*2);c.stroke();}
   for(const x of [cx-70,cx,cx+70])line(c,x,48,x,258,'#172b37');
-  c.setLineDash([5,4]);const from=map(0,24000),to=map(0,0);line(c,...from,...to,s.locCaptured?'#84d993':'#d785de',1.5);c.setLineDash([]);
+  // The historical offset approach turns onto final by visual reference.
+  // Plot the lead-in arc and omit the straight-in ILS deviations.
+  if(igs!=null){
+    const lights=airportOf(s).scenery.lights;
+    let previous=map(0,0);
+    for(const p of lights){
+      const next=map(p.x,p.z);
+      line(c,...previous,...next,'#d785de',2);
+      previous=next;
+    }
+  }else{
+    c.setLineDash([5,4]);const from=map(0,24000),to=map(0,0);line(c,...from,...to,s.locCaptured?'#84d993':'#d785de',1.5);c.setLineDash([]);
+  }
   const rw0=map(0,0),rw1=map(0,-runway.length);line(c,...rw0,...rw1,white,5);text(c,'RW'+runway.id,rw0[0]+10,rw0[1],12,white);
-  for(const[z,label]of [[s.airline?.navigation.joinDistance??18500,'IF'],[10000,'FAP'],[3700,'2 NM']]){const p=map(0,z);polygon(c,[[p[0],p[1]-4],[p[0]+4,p[1]],[p[0],p[1]+4],[p[0]-4,p[1]]],'#cf8bdb');text(c,label,p[0]+9,p[1],10,muted);}
+  if(igs==null)for(const[z,label]of [[s.airline?.navigation.joinDistance??18500,'IF'],[10000,'FAP'],[3700,'2 NM']]){const p=map(0,z);polygon(c,[[p[0],p[1]-4],[p[0]+4,p[1]],[p[0],p[1]+4],[p[0]-4,p[1]]],'#cf8bdb');text(c,label,p[0]+9,p[1],10,muted);}
   if(s.route?.active){const points=[s.route.origin,...s.route.points];for(let i=0;i<points.length-1;i++){const path=points[i+1].arc?.path??[points[i],points[i+1]];
     for(let j=1;j<path.length;j++)line(c,...map(path[j-1].x,path[j-1].z),...map(path[j].x,path[j].z),'#687d91',2);
     const p=map(points[i+1].x,points[i+1].z);text(c,String(i+1),p[0]+6,p[1],11,s.route.visited?.includes(i)?'#7de862':'#79d3f6');}}
@@ -150,6 +163,7 @@ export function heading(c,s,w,h) {
   else if(s.mission?.kind==='dual-glide'){const reach=glideInfo(s);text(c,'估算可达 '+(reach.range/1000).toFixed(1)+' km',14,309,11,reach.margin>=0?green:'#ffbf78');}
   else if(airlineNav){const t=airlineTarget(s);text(c,`${t.name} / ${Math.round(t.altitude+(airlineNav.elevationFt||0))} FT${airlineNav.procedure?' MSL':''}`,14,309,10,'#79d3f6');}
   else if(s.route?.active)text(c,`${s.route.points[s.route.index].name} / ${Math.round(s.route.targetAltitude)} FT`,14,309,10,'#79d3f6');
+  else if(igs!=null)text(c,'IGS '+String(igs).padStart(3,'0')+'°  /  VISUAL',14,309,11,muted);
   else{ text(c,s.systems.ils.localizer?'LOC '+s.locDeviation.toFixed(2):'LOC --',14,309,10,Math.abs(s.locDeviation)<.4?green:'#ffbf78');text(c,s.systems.ils.glideSlope?'G/S '+s.glideDeviation.toFixed(2):'G/S --',w-14,309,10,Math.abs(s.glideDeviation)<.6?green:'#ffbf78','right');}
 }
 const sichuanTerrainMap=new Map();

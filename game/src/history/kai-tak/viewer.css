@@ -1,0 +1,21 @@
+.kai-tak { position:fixed; inset:0; background:#0a1e2a; color:#f3f5ef }
+.kai-tak .kt-view,.kai-tak .kt-trim { position:absolute; inset:0; width:100%; height:100% }
+.kai-tak .kt-window { height:61% }
+.kai-tak canvas { display:block }
+.kai-tak .kt-title,.kai-tak nav { z-index:4; position:absolute; background:#0a1827df; box-shadow:0 3px 18px #09162130; border:1px solid #ffffff29; border-radius:10px; font-size:14px }
+.kai-tak .kt-title { top:14px; left:14px; padding:10px 15px; letter-spacing:.08em }
+.kai-tak small { color:#96dbea; padding-left:8px }
+.kai-tak nav:not([hidden]) { display:flex; align-items:center; gap:12px; left:50%; bottom:max(14px,env(safe-area-inset-bottom)); transform:translateX(-50%); padding:8px; width:min(670px,97vw); white-space:nowrap }
+.kai-tak button,.kai-tak select,.kai-tak a { border:0; padding:9px 12px; border-radius:6px; font:inherit; color:inherit; background:#2e465a; text-decoration:none }
+.kai-tak button { color:#071d26; background:#97e1dc; min-width:62px }
+.kai-tak input { flex:1; min-width:30px; accent-color:#97e1dc }
+.kai-tak output { font-variant-numeric:tabular-nums; width:50px }
+@media(min-width:700px) and (min-height:540px) {
+ .kai-tak .kt-window ~ nav:not([hidden]) { bottom:3px; padding:4px }
+ .kai-tak .kt-window ~ nav :is(button,select,a) { padding-block:6px }
+}
+@media(max-width:540px){
+ .kai-tak nav:not([hidden]) { gap:5px; font-size:12px; flex-wrap:wrap; justify-content:space-between }
+ .kai-tak input { flex-basis:100%; order:-1 }
+ .kai-tak select { max-width:38vw }
+}

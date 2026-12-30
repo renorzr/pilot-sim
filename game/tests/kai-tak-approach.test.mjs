@@ -7,7 +7,7 @@ import {toggleWiper,kaiTakInstruction} from '../src/history/kai-tak/approach.js'
 import {echo,localRain,rainCell,stormFor} from '../src/history/kai-tak/weather.js';
 import {radarReturns} from '../src/history/kai-tak/radar.js';
 import {airportOf} from '../src/airports/registry.js';
-import {createFlight,advanceFlight,setDetent,toggleAP,toggleAutoThrust,toggleApproach,radioAltitude,beginGoAround} from '../src/flight.js';
+import {createFlight,advanceFlight,setDetent,toggleAP,toggleAutoThrust,toggleApproach,radioAltitude,beginGoAround,restoreCheckpoint} from '../src/flight.js';
 import {trimAlpha} from '../src/sim/aerodynamics.js';
 import {KT,RAD,wrap,clamp,NM} from '../src/sim/constants.js';
 import {sampleWeather} from '../src/sim/weather.js';
@@ -155,7 +155,24 @@ test('continuous three-pass IGS, two flown circuits, visual flare and wet stop',
     }
    }
   }
-  if(s.landed&&!r.touch){r.touch=s.time;trace(s,'touchdown');}
+  if(s.landed&&!r.touch){
+   r.touch=s.time;trace(s,'touchdown');
+   // Branch from the same landing without interrupting the wet stop below.
+   for(const delay of [0,.01]){
+    const branch=structuredClone(s);
+    if(delay)advanceFlight(branch,{},delay);
+    setDetent(branch,'TOGA');
+    const retry=restoreCheckpoint(branch);
+    assert.ok(retry.goAround&&retry.touchAndGo.active);
+    assert.equal(retry.kaiTak.leg,'climb');
+    assert.equal(retry.ci605.roll.ended,'go-around');
+    if(!delay){
+     const {position,surface}=retry.runwayContact.touchdown;
+     close(surface.height,airportOf(retry).scenery.heightAt(position.x,position.z));
+     close(surface.normal.y,s.touchdown.normal.y);
+    }
+   }
+  }
   if(previous&&!shear){assert.ok(!cue||cue.item.sound!=='windshear');trace(s,'clear');}
   previous=shear?.level;
   advanceFlight(s,controls(s),.01);

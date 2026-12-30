@@ -182,7 +182,19 @@ export function integrateRunwayMotion(s,force,dt,{attitude=false,initializing=fa
   const horizontal=Math.hypot(s.velocity.x,s.velocity.z),bodyDragImpulse=Math.min(horizontal*m,.25*c.bodySupportN*h);c.bodyFrictionN=bodyDragImpulse/h;
   if(horizontal>0){s.velocity.x-=bodyDragImpulse/m*s.velocity.x/horizontal;s.velocity.z-=bodyDragImpulse/m*s.velocity.z/horizontal;}
   support=0;c.loads={};
-  for(const r of rows){c.loads[r.id]=r.impulse/h;support+=r.impulse/h;if(r.surface.type==='runway'&&r.impulse>m*G*h*.001){wheelTouch=true;}if(wasAirborne&&!firstTouch&&r.surface.type==='runway'&&r.impulse>m*G*h*.001){firstTouch={time:s.time-dt+(step+1)*h,part:(r.g.kind==='main'?'main-':'nose-')+r.id,descent:Math.max(0,-r.velocity),verticalSpeed:Math.min(0,r.velocity),pitch:s.pitch,roll:s.roll,speed:s.speed,position:{x:r.q.x,y:r.surface.height,z:r.q.z},surface:r.surface,impulse:r.impulse};}}
+  for(const r of rows){
+   c.loads[r.id]=r.impulse/h;support+=r.impulse/h;
+   if(r.surface.type==='runway'&&r.impulse>m*G*h*.001){
+    wheelTouch=true;
+    if(wasAirborne&&!firstTouch){
+     // Checkpoints retain the sampled contact, not the live runway's height function.
+     const {heightAt,...surface}=r.surface;
+     firstTouch={time:s.time-dt+(step+1)*h,part:(r.g.kind==='main'?'main-':'nose-')+r.id,
+      descent:Math.max(0,-r.velocity),verticalSpeed:Math.min(0,r.velocity),pitch:s.pitch,roll:s.roll,speed:s.speed,
+      position:{x:r.q.x,y:surface.height,z:r.q.z},surface,impulse:r.impulse};
+    }
+   }
+  }
   for(const [id,g] of groups)c.compression[id]=strutCompression(g,h);
   for(const axis of ['x','y','z'])s[axis]+=s.velocity[axis]*h;
   if(attitude){s.pitch+=s.pitchRate*h;s.roll+=s.rollRate*h;}

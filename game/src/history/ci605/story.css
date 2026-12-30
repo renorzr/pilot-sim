@@ -1,0 +1,27 @@
+.ci-opening,.ci-hold {
+ position:absolute;inset:auto 0 0;z-index:12;color:#f8fbfd;padding:4% 5%;
+ display:flex;align-items:end;justify-content:space-between;flex-wrap:wrap;
+ background:linear-gradient(transparent,#041728ec);font-size:clamp(13px,1.4cqw,21px)
+}
+.ci-opening h2,.ci-hold h2 {font-weight:600;margin:.25em 0;font-size:1.8em}
+.ci-opening small,.ci-hold small,.ci-hold b {color:#a5e7ed;font:600 .85em monospace;letter-spacing:.08em}
+.ci-opening button,.ci-hold button {
+ color:white;border:1px solid #abc7d691;background:#102c41d6;
+ font:inherit;border-radius:.5em;padding:.6em 1em;margin:1em .6em 0 0;cursor:pointer
+}
+.ci-hold {inset:0;z-index:38;display:grid;place-items:center;text-align:center;background-size:cover;background-position:center;overflow:auto}
+.ci-hold svg {width:min(80%,60vh);max-height:25vh;stroke-width:2;fill:none}
+.ci-hold text {fill:#aad5de;font:12px monospace}
+.ci-debrief {font-size:.9em;line-height:1.45;text-align:left}
+.ci-debrief p {margin:.5em 0}
+.ci-cover {display:block;position:relative;overflow:hidden}
+.ci-cover img {width:100%;height:100%;object-fit:cover}
+.ci-cover img+img {position:absolute;inset:0;mask-image:linear-gradient(169deg,black 52%,transparent 77%)}
+.ci-cover::after {content:'';position:absolute;inset:0;background:repeating-linear-gradient(108deg,#fff2,transparent 1px,transparent 9px),linear-gradient(155deg,#112b4070,transparent 55%,#1125398c)}
+[data-airport-layout="kai-tak/1993-v1"] .stage:has(.ci-opening,.briefing-card) .toolbar .instruction { visibility:hidden }
+[data-airport-layout="kai-tak/1993-v1"] .stage .briefing-card .level-brief-objectives li { font-size:1em }
+@media (orientation:portrait) {
+ [data-airport-layout="kai-tak/1993-v1"] .stage:has(.briefing-card) { width:100%;height:100dvh }
+ [data-airport-layout="kai-tak/1993-v1"] .stage .flight-card.briefing-card { width:90%;top:13%;max-height:80% }
+ [data-airport-layout="kai-tak/1993-v1"] .stage:has(.briefing-card) .toolbar { visibility:hidden }
+}

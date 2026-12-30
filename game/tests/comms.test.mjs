@@ -203,3 +203,19 @@ test('CI605 primes the idle player silently and drops a prepared clip on early b
   assert(p.radio.paused&&!p.radio.src);
  }finally{p.dispose();}
 });
+
+test('CI605 story ignores cold loads after round, phase, language and retry changes',()=>{
+ const p=new CommsPlayback();
+ try{
+  for(const change of [s=>s.kaiTak.round++,s=>s.ci605.story.stage='escape',
+   s=>s.radio.language='en',s=>s.radio.active=null,()=>p.reset()]){
+   const line={clip:'ci605-tower',role:'tower',id:1,started:1,storyRound:1,storyStage:'approach'};
+   const s={time:1.1,radio:{active:line,language:'zh'},ci605:{story:{stage:'approach'}},kaiTak:{round:1}};
+   p.radio.readyState=0;p.update(s,true,false);
+   change(s);
+   p.radio.readyState=4;p.onRadioEvent({type:'loadeddata'});p.onRadioEvent({type:'playing'});
+   assert.ok(p.radio.paused&&!line.audioSource);
+   p.reset();
+  }
+ }finally{p.dispose();}
+});

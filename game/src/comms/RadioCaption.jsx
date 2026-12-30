@@ -9,6 +9,7 @@ export function RadioCaption({state,radio,language}){
   aria-label="自动无线电通话">
   <span>{state.taca110?tacaSpeaker(line.role,language):
    state.ural178?(line.role==='tower'?(language==='zh'?'茹科夫斯基 · 空管':'Zhukovsky · ATC'):(language==='zh'?'乌拉尔航空 178':'Ural Airlines 178')):
+   state.kaiTak?(line.role==='tower'?'香港塔台':line.role==='pilot'?'机长 · 华航605':'副驾驶 · 机内协作'):
    state.cx780?cx780Speaker(line.speaker,language):
    state.af447?(line.speaker==='pilot'?'操纵副驾驶 · 法航447':'监控副驾驶 · 机内协作'):
    state.sichuan?(line.speaker==='second'?'第二机长 · 机内协作':line.speaker==='cabin'?'乘务长':line.role==='tower'?'成都空管':line.role==='pilot'?'机长 · 四川8633':'副驾驶 · 机内协作'):

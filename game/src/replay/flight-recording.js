@@ -507,7 +507,7 @@ export class FlightRecording{
    else if(type==='assessment')Object.assign(s,structuredClone(e.data));
    else if(type==='radio'){
     const {line,...cast}=structuredClone(e.data),audio=line?.audioSource;
-    const silent=line?.ci605Roll?!audio||s.time<audio.onset:line?.flight&&(audio?.failed||audio?.onset!=null&&(s.time<audio.onset||s.time>=audio.onset+line.duration));
+    const silent=line?.ci605Roll||line?.storyRound?!audio||s.time<audio.onset:line?.flight&&(audio?.failed||audio?.onset!=null&&(s.time<audio.onset||s.time>=audio.onset+line.duration));
     s.radio={...s.radio,...cast,active:silent?null:line};
    }
    else if(type==='alerts')s.alerts=structuredClone(e.data);

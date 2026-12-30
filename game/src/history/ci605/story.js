@@ -6,7 +6,7 @@ import {ci605Clip} from './media.js';
 export const fuelPlan={initial:5350,returnKg:600*2.5,approachKg:820,priorityKg:2200};
 export const returnDuration=12;
 export function createStory(){
- return {fuel:fuelPlan.initial,stage:'approach',since:0,returns:[],said:{},priority:false};
+ return {fuel:fuelPlan.initial,stage:'approach',passes:[],since:0,returns:[],said:{},priority:false};
 }
 
 function stage(s,name){
@@ -47,7 +47,7 @@ export function updateStory(s,dt){
  if(s.result)return;
  const elapsed=s.time-h.since;
  if(h.stage==='approach'){
-  if(s.kaiTak.round===1&&elapsed>=1){say(s,'tower');say(s,'readback');}
+  if(s.kaiTak.round===1&&!s.ci605.shortStart&&elapsed>=1){say(s,'tower');say(s,'readback');}
   if(elapsed>=20&&s.gearPosition>.98&&s.flapPosition===s.landingConfig&&s.spoilersArmed&&s.landingChecklistConfirmed)say(s,'ready');
   if(elapsed>=36)say(s,'speed');
   if(s.kaiTak.round>1&&s.kaiTak.nav.distance<5600)say(s,'rain');

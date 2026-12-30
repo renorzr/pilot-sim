@@ -1,0 +1,62 @@
+{
+  "zh": {
+    "path": "assets/history/ci605/rescue-zh-bda1cf8a95b9b25e.mp3",
+    "sha256": "bda1cf8a95b9b25e8e74ecd62b16576f7ab8f9c50b0a3efb5620a7ddba73ac03",
+    "bytes": 216525,
+    "duration": 36,
+    "events": [
+      {
+        "id": "evacuate",
+        "role": "pa",
+        "profile": "intercom",
+        "voice": "h",
+        "at": 4.5,
+        "text": "撤离！使用可用出口离开飞机，穿好救生衣。",
+        "duration": 3.984,
+        "sourcePath": "assets/radio/us1549/zh/h/us1549-evacuate-0-81bbad2e7070369c.mp3",
+        "sourceSha256": "81bbad2e7070369c12126c89da0ff52f6eef9792256b2d37b876d8efe137d2d1"
+      },
+      {
+        "id": "response",
+        "at": 20.2,
+        "voice": "yunjian",
+        "role": "marine",
+        "text": "水警三号收到，正在接近，准备接应。",
+        "duration": 3.864,
+        "profile": "responder",
+        "sourcePath": "assets/radio/rescue/zh-response-8223f12da418f109.mp3",
+        "sourceSha256": "8223f12da418f109c91851a9b10b0f058952afa92709924f0dabbf02e58b7b41"
+      }
+    ]
+  },
+  "en": {
+    "path": "assets/history/ci605/rescue-en-b01c74ec13e9663d.mp3",
+    "sha256": "b01c74ec13e9663debff95c7e464469a7264ec1edf3add93eb8ec0b09bcc041a",
+    "bytes": 216525,
+    "duration": 36,
+    "events": [
+      {
+        "id": "evacuate",
+        "role": "pa",
+        "profile": "intercom",
+        "voice": "guy",
+        "at": 4.5,
+        "text": "Evacuate! Use the available exits. Put on your life vests.",
+        "duration": 5.4,
+        "sourcePath": "assets/radio/us1549/en/guy/us1549-evacuate-0-bf3454f4c24f229b.mp3",
+        "sourceSha256": "bf3454f4c24f229b2440cee6d3126639ab4c7a3a015f66effaaab08762f7b6a6"
+      },
+      {
+        "id": "response",
+        "at": 20.2,
+        "voice": "aria",
+        "role": "marine",
+        "text": "Marine three copies. Approaching to assist.",
+        "duration": 4.224,
+        "profile": "responder",
+        "sourcePath": "assets/radio/rescue/en-response-4b59c1a87cd6ee31.mp3",
+        "sourceSha256": "4b59c1a87cd6ee312fdcec1f2d6a6d8feaf78f5868354f02707e6f8cce11e323"
+      }
+    ]
+  }
+}

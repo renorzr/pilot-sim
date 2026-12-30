@@ -16,6 +16,8 @@ export function bearingSurface(x,z,s){
  if(a.scenery.apronAt?.(x,z)||s.ural178&&s.ground&&!s.ground.takeoffCleared&&a.scenery.departurePavement?.(x,z)){
   return {type:'ground',id:'apron',height:a.scenery.heightAt(x,z),normal:runwayStrips(s)[0].normal};
  }
+ if(s.ci605?.story&&s.landed&&!a.scenery.waterAt(x,z))
+  return {type:'ground',id:'shoulder',height:a.scenery.heightAt(x,z),normal:runwayStrips(s)[0].normal};
  if(a.event||a.oceanic)return null;
  const height=surfaceHeight(x,z,s);if(waterAt(x,z,s,height))return null;
  return{type:'ground',id:'ground',height,normal:{x:0,y:1,z:0}};
@@ -59,6 +61,7 @@ export function usesGroundAttitude(s){
  const floor=surfaceHeight(s.x,s.z,s);if(s.airborne&&s.y-floor>radius)return false;
  const transform=bodyTransform(s);
  if(a.event){
+  if(s.ci605?.story&&s.landed)return true;
   if(a.scenery.apronAt?.(s.x,s.z)||s.ural178&&s.ground&&!s.ground.takeoffCleared)return true;
   if(!runwayMayIntersect(s,s,s,radius))return false;
   for(const p of bodyProbes(s)){const q=bodyPoint(s,p,transform),r=runwaySurfaceAt(q.x,q.z,s,true);if(r&&q.y-r.height<2)return true;}

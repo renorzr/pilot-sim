@@ -1,3 +1,6 @@
+import {observeBoundary,settleCi605} from '../src/history/ci605/assessment.js';
+import {rescueMix} from '../src/history/ci605/rescue.js';
+import {rescueLine,switchRescueLanguage} from '../src/history/rescue-media.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -123,4 +126,54 @@ test('21 stand taxi retains pilot braking and withholds the history score until 
   assessTaxi(s);
  }
  assert.equal(historicalRecordKey(s),'history-kai-tak-1993:challenge:2');
+});
+
+test('CI605 rescue mixes, captain voices, evacuation and responder cues survive language changes',async()=>{
+ const p={active:true,kind:'history-rescue',visual:flight(),id:'test',elapsed:6};
+ for(const lang of ['zh','en']){
+  const {asset}=rescueMix(lang);
+  const bytes=await read(asset.path);
+  assert.equal(bytes.length,asset.bytes);
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),asset.sha256);
+  assert.equal(asset.duration,36);
+  assert.equal(switchRescueLanguage(p,lang),true);
+  assert.equal(p.elapsed,6);
+  assert.equal(rescueLine(p).role,'pa');
+  assert.equal(rescueLine(p).voice,ci605Clip('ci605-readback',lang).actor);
+  p.elapsed=21;
+  assert.equal(rescueLine(p).role,'marine');
+  p.elapsed=6;
+ }
+});
+
+test('CI605 dry lip, missed exit and same-step airframe strike stay distinct from entry',()=>{
+ const stopped=z=>{
+  const s=flight();
+  Object.assign(s,{x:0,z,y:5,velocity:{x:0,y:0,z:0},pitch:0,roll:0,yaw:0,landed:true,airborne:false});
+  s.airData.groundSpeed=0;
+  initializeRunwayContact(s);
+  s.ci605.story.stage='rollout';
+  return s;
+ };
+ const late=stopped(-2780);
+ observeBoundary(late,late);
+ beginStandTaxi(late,{});
+ settleCi605(late);
+ assert.equal(late.result.title,'错过最后出口');
+ assert.equal(late.result.outcome,'ci605-incomplete');
+ assert.ok(!late.ci605.excursion);
+ const lip=stopped(-2788);
+ observeBoundary(lip,lip);
+ settleCi605(lip);
+ assert.equal(lip.result.outcome,'ci605-land');
+ assert.equal(lip.ci605.excursion.remaining,0);
+ for(const strike of [false,true]){
+  const s=stopped(-2900);
+  s.y=-5;
+  if(strike)s.impact={type:'runway',time:s.time};
+  observeBoundary(s,{...s,y:5});
+  settleCi605(s);
+  assert.equal(s.result.outcome,strike?'ci605-collision':'ci605-sea');
+  assert.equal(!!s.ci605.entry,!strike);
+ }
 });

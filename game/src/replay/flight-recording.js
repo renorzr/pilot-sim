@@ -137,8 +137,22 @@ export class FlightRecording{
    const {path,nav,bands,...controls}=s.kaiTak;
    seg.igs??={path,storms:{}};
    if(seg.igs.storms[controls.round]?.escape!==s.weather.storm.escape||!seg.igs.storms[controls.round])seg.igs.storms[controls.round]={...s.weather.storm};
+   if(s.ci605?.story){
+    const marks=seg.igs.marks??={};
+    const distance=nav?.distance;
+    if(!s.goAround&&s.airborne){
+     if(distance<=3200&&distance>2600)marks.roof??=s.time;
+     if(distance<=2170&&distance>1350)marks.hill??=s.time;
+     if(distance<=250&&distance>=0)marks.threshold??=s.time;
+    }
+    if(s.landed)marks.touchdown??=s.touchdown?.time;
+    if(s.goAround)marks.toga??=s.time;
+    seg.igs.practice??=structuredClone(s.ci605.practice??false);
+    if(s.ci605.excursion)seg.igs.excursion??={...s.ci605.excursion};
+    if(s.result)seg.igs.end={time:s.time,result:structuredClone(s.result)};
+   }
    chunk.igs??=[];
-   chunk.igs[row]={...controls,nav:{...nav},bands:Uint8Array.from(bands,v=>Math.round(255*v)),
+   chunk.igs[row]={fuel:s.ci605?.story?.fuel,stage:s.ci605?.story?.stage,...controls,nav:{...nav},bands:Uint8Array.from(bands,v=>Math.round(255*v)),
     apprArmed:s.apprArmed,locCaptured:s.locCaptured,gsCaptured:s.gsCaptured,goAroundHeading:s.goAroundHeading};
   }
   if(seg.rolloutParts){
@@ -519,10 +533,21 @@ export class FlightRecording{
   if(s.sichuan){const crackAt=seg.chunks[Math.floor(a/CHUNK)].sichuanCrackAt?.[a%CHUNK];if(Number.isFinite(crackAt))s.sichuan.crackAt=crackAt;}
   if(s.sichuan){const phaseIndex=historyPaths.indexOf('sichuan.incapacitation.phase'),phaseWord=seg.chunks[Math.floor(a/CHUNK)].history?.[a%CHUNK*historyPaths.length+phaseIndex];if(!this.dictionary[phaseWord])s.sichuan.incapacitation=null;}
   if(seg.igs){
-   const {apprArmed,locCaptured,gsCaptured,goAroundHeading,bands,...controls}=seg.chunks[Math.floor(a/CHUNK)].igs[a%CHUNK];
+   const {fuel,stage,apprArmed,locCaptured,gsCaptured,goAroundHeading,bands,...controls}=seg.chunks[Math.floor(a/CHUNK)].igs[a%CHUNK];
    Object.assign(s,{apprArmed,locCaptured,gsCaptured,goAroundHeading});
    s.kaiTak={...structuredClone(controls),path:{...seg.igs.path},bands:Array.from(bands,v=>v/255)};
-   s.weather.storm={...seg.igs.storms[controls.round]};
+   const igs=seg.igs;
+   if(igs.marks){
+    s.mission={practice:!!igs.practice};
+    s.ci605={timeline:[],...s.ci605,practice:structuredClone(igs.practice),story:{fuel,stage}};
+    if(igs.excursion?.time<=s.time)s.ci605.excursion={...igs.excursion};
+    if(igs.end?.time<=s.time){
+     s.result=structuredClone(igs.end.result);
+     s.impact=s.result.report?.impact;
+     s.ci605.entry=s.result.report?.entry;
+    }
+   }
+   s.weather.storm={...igs.storms[controls.round]};
    Object.assign(s.airData,sampleWeather(s.weather,s,s.time));
    updateVisualReferences(s);
   }

@@ -19,6 +19,70 @@ import {audibleAlert} from '../src/audio/alerts.js';
 import {afterLevelPhysics} from '../src/missions/runtime.js';
 import {FlightRecording} from '../src/replay/flight-recording.js';
 
+import {loadHistoricalProgress,recordHistoricalResult,saveHistoricalProgress} from '../src/history/progress.js';
+import {createReplay,replayFrame,changeReplayClip} from '../src/replay/highlights.js';
+import {FlightCameraRig} from '../src/views/camera-rig.js';
+import {PerspectiveCamera} from 'three';
+import {createHistoricalRescue,advanceHistoricalPresentation} from '../src/history/presentation.js';
+import {finishAirportPresentation} from '../src/views/airport-presentation.js';
+import {grade} from '../src/history/ci605/assessment.js';
+
+function verifyEnd(s,rec,outcome){
+ const r=s.result;
+ assert.equal(r?.outcome,outcome,r?.title);
+ const success=outcome==='ci605-stand';
+ assert.equal(r.physicalSuccess,success);
+ assert.equal(r.levelCleared,success&&!s.mission.practice);
+ assert.equal(r.score,r.report.technique+r.report.captain);
+ const storage=new Map();
+ const disk={setItem:(key,data)=>storage.set(key,data),getItem:key=>storage.get(key)};
+ const progress=recordHistoricalResult(loadHistoricalProgress(disk),s);
+ saveHistoricalProgress(disk,progress);
+ const best=loadHistoricalProgress(disk).records['history-kai-tak-1993:challenge:2'];
+ assert.equal(best?.bestScore,r.levelCleared?r.score:undefined);
+ if(r.levelCleared){
+  const practice={...s,mission:{...s.mission,practice:true},result:{...r,score:100}};
+  assert.equal(recordHistoricalResult(progress,practice)===progress,true);
+ }
+ rec.observe(s);
+ const replay=createReplay(rec);
+ assert.ok(!replay.planning&&replay.clips.length);
+ const camera=new PerspectiveCamera(42,1.6,.7,40000),rig=new FlightCameraRig(camera);
+ const shots=new Set();
+ for(const clip of replay.clips){
+  for(const offset of [0,.5,1,.25]){
+   replay.elapsed=offset*clip.recordedDuration;
+   const {state,shot}=replayFrame(replay);
+   assert.equal(state.mission.practice,s.mission.practice);
+   assert.ok(Number.isFinite(state.ci605.story.fuel));
+   for(camera.aspect of [1.6,.6]){
+    rig.update(state,{mode:'exterior'},.05,{replay:shot});
+    assert.ok(camera.position.toArray().every(Number.isFinite));
+    assert.ok(rig.stats().aircraftDistance>40);
+    assert.ok(camera.fov>0&&camera.fov<155);
+   }
+   shots.add(rig.stats().replayShot.template);
+  }
+  changeReplayClip(replay,1);
+ }
+ const end=rec.sample(rec.current.id,s.time);
+ assert.equal(end.result?.outcome,outcome);
+ assert.equal(end.ci605.story.fuel,s.ci605.story.fuel);
+ assert.equal(!!end.ci605.entry,outcome==='ci605-sea');
+ assert.equal(rec.sample(rec.current.id,s.time-1).result,null);
+ assert.equal(s.result===r,true);
+ assert.equal(!!createHistoricalRescue(s),outcome==='ci605-sea');
+ const retry=flight();
+ assert.ok(createAirportPresentation(retry)?.active);
+ assert.equal(retry.time,0);
+ assert.equal(retry.kaiTak.round,1);
+ assert.equal(retry.ci605.story.fuel,5350);
+ assert.ok(!retry.result&&!retry.ci605.roll&&!retry.ci605.excursion&&!retry.ci605.taxi&&!retry.mission.practice);
+ console.log('CI605-END',JSON.stringify({outcome,time:s.time,score:r.score,parts:r.report.scores,shots:[...shots],rolls:r.report.rolls,
+  entry:s.ci605.entry?.point,impact:s.impact?.type,warning:r.report.warnings,pass:r.report.passes.length,best:best?.bestScore}));
+ return shots;
+}
+
 const frame=await prepareKaiTakScene(null,p=>readFile(new URL('../../public/'+p,import.meta.url)));
 const flight=()=>createFlight(null,{...frame,operationsSeed:1993});
 const close=(a,b,eps=.001)=>assert.ok(Math.abs(a-b)<eps,Math.round(a*1000)/1000+' vs '+b);
@@ -245,7 +309,8 @@ test('continuous three-pass IGS, two actual escapes, visual flare and parking',(
 
 
 test('first approach at 1x, delayed correction, no success before parking',()=>{
- const s=flight(),p=createAirportPresentation(s);
+ const s=flight(),p=createAirportPresentation(s),rec=new FlightRecording();
+ rec.observe(s);
  let elapsed=0;
  while(p.active){advanceAirportPresentation(p,.1,true);elapsed+=.1;}
  assert.equal(s.time,0);
@@ -256,7 +321,7 @@ test('first approach at 1x, delayed correction, no success before parking',()=>{
    assert.equal(s.ci605.roll.ended,'stopped');
    assert.ok(!s.result);
   }
-  advanceAtRate(s,controls(s,0,9),.01,1);
+  advanceAtRate(s,controls(s,0,9),.01,1);rec.observe(s);
   elapsed+=.01;
  }
  assert.ok(s.result?.levelCleared&&taxi,s.result?.title);
@@ -267,21 +332,27 @@ test('first approach at 1x, delayed correction, no success before parking',()=>{
  close(point('call-start').seconds,7,.02);
  assert.ok(point('idle').seconds>=9&&point('pedals').seconds>=9);
  assert.ok(elapsed>=420&&elapsed<=900);
+ verifyEnd(s,rec,'ci605-stand');
+ const td=s.result.report.rolls[0];
+ close(td.secondsToAction,point('corrected').time-point('lever-advance').time);
+ close(td.abnormalDistance,point('corrected').pathM-point('lever-advance').pathM);
  console.log('CI605 1x seconds',elapsed.toFixed(2),'stand',s.ci605.taxi.stand,'error m',s.ci605.taxi.distance.toFixed(2));
 });
 
 test('low fuel still accepts TOGA, debrief after escape, whole flight retry resets the cast queue and budget',()=>{
  const s=flight(),h=s.ci605.story;
+ const rec=new FlightRecording();rec.observe(s);
  let minimum=false;
  for(let i=0;!s.result&&i<70000;i++){
   if(s.radio.active?.clip==='ci605-minimum')minimum=true;
-  advanceFlight(s,controls(s,3),.01);
+  advanceFlight(s,controls(s,3),.01);rec.observe(s);
  }
  assert.equal(s.result?.reason,'ci605-fuel',s.result?.title);
  assert.ok(minimum&&s.goAround&&s.positiveClimbCalled&&h.stable>=4);
  assert.equal(h.returns.length,2);assert.equal(s.kaiTak.round,3);
  assert.ok(!h.cut&&h.fuel>0&&h.fuel<fuelPlan.approachKg+fuelPlan.returnKg);
  assert.equal(s.radio.active,null);assert.equal(s.radio.pending.length,0);
+ verifyEnd(s,rec,'ci605-fuel');
  console.log('CI605 fuel end',s.time.toFixed(2),h.fuel.toFixed(1));
  const retry=flight();
  assert.equal(retry.ci605.story.fuel,fuelPlan.initial);
@@ -296,3 +367,80 @@ test('low fuel still accepts TOGA, debrief after escape, whole flight retry rese
  assert.ok(!checkpoint.result&&!checkpoint.ci605.story.cut);
  assert.equal(checkpoint.kaiTak.round,3);
 });
+
+test('CI605 practice uses three fresh approaches, selectable weather and cues without a recorded win',()=>{
+ for(const start of ['igs','turn','final']){
+  for(const shear of [0,.5,1]){
+   const cfg={start,shear,guide:shear!==0};
+   const s=createFlight(null,{...frame,operationsSeed:1993,ci605Practice:cfg});
+   assert.ok(s.mission.practice&&!createAirportPresentation(s));
+   assert.equal(s.ci605.practice.guide,cfg.guide);
+   assert.equal(s.weather.storm.factor,shear);
+   assert.equal(s.kaiTak.visual,start!=='igs');
+   assert.equal(s.autoPilot,start==='igs');
+   assert.equal(s.flapPosition,s.landingConfig);
+   assert.equal(s.gearPosition,1);
+   assert.ok(!s.ci605.timeline.length&&!s.radio.pending.length);
+   close(s.kaiTak.nav.distance,start==='igs'?11500:start==='turn'?s.kaiTak.path.turn+370:260,.001);
+   const rec=new FlightRecording();rec.observe(s);
+   assert.equal(rec.sample(0,0).mission.practice,true);
+   assert.equal(rec.sample(0,0).ci605.practice.shear,shear);
+   assert.equal(recordHistoricalResult(loadHistoricalProgress(null),s).version,1);
+  }
+ }
+});
+
+test('CI605 equal evidence earns identical scores regardless of go-around count',()=>{
+ const pass={round:3,prepared:true,samples:100,aligned:100,speed:100};
+ const roll={round:3,descent:2,offset:5,visual:true,manual:true,anomaly:'corrected',secondsToAction:3,braked:true,stopped:true};
+ const ctx={outcome:'ci605-stand',passes:[pass],rolls:[roll]};
+ const a=grade(ctx),b=grade({...ctx,passes:[{toga:7},{toga:12},pass]});
+ assert.equal(a.total,100);assert.equal(a.captain,45);assert.equal(a.technique,55);
+ assert.equal(a.total,b.total);
+ assert.equal(grade({...ctx,passes:[{warning:1,toga:8},pass]}).scores.weather,0);
+ assert.equal(grade({...ctx,passes:[{warning:1,toga:3},pass]}).scores.weather,25);
+});
+
+for(const outcome of ['ci605-sea','ci605-land','ci605-collision']){
+ test('CI605 end to end '+outcome,()=>{
+  const s=flight(),rec=new FlightRecording();
+  rec.observe(s);
+  for(let i=0;!s.result&&i<30000;i++){
+   const input=outcome==='ci605-collision'?{}:controls(s,0,Infinity);
+   if(outcome==='ci605-land'&&s.landed&&s.time>s.touchdown.time+4)input.stick.roll=1;
+   advanceFlight(s,input,.01);rec.observe(s,input);
+  }
+  const shots=verifyEnd(s,rec,outcome);
+  if(outcome==='ci605-collision'){
+   assert.ok(s.impact);assert.equal(s.result.report.rolls.length,0);
+   return;
+  }
+  const report=s.result.report,td=report.rolls[0];
+  close(td.remaining,2786+s.touchdown.position.z);
+  assert.ok(report.excursion.speedKt>0);
+  assert.equal(td.anomaly,'unresolved');
+  assert.ok(td.abnormalDistance>0&&td.secondsToAction==null);
+  if(outcome==='ci605-land'){
+   assert.ok(report.excursion.remaining>0&&!s.ci605.entry);
+   return;
+  }
+  for(const id of ['roof','hill','threshold','tower','sea'])assert.ok(shots.has('kai-'+id),id);
+  assert.ok(s.ci605.entry.time>report.excursion.time);
+  assert.equal(s.impact.type,'water');
+  assert.ok(airportOf(s).scenery.waterAt(s.impact.point.x,s.impact.point.z));
+  for(const skip of [false,true]){
+   const plan=createHistoricalRescue(s);
+   assert.equal(plan.duration,36);assert.equal(plan.visual.x,s.ci605.entry.x);
+   advanceHistoricalPresentation(plan,.5,false);
+   assert.equal(plan.elapsed,0);
+   for(let i=0;plan.active&&i<80;i++){
+    advanceHistoricalPresentation(plan,.5,true);
+    if(skip&&plan.elapsed===12)assert.ok(finishAirportPresentation(plan));
+   }
+   assert.ok(!plan.active);
+   assert.equal(plan.elapsed,skip?12:36);
+   assert.equal(s.result.report===report,true);
+   assert.equal(s.rescueTime,undefined);
+  }
+ });
+}

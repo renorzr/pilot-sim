@@ -1,3 +1,4 @@
+import {rescueMix} from './ci605/rescue.js';
 import {uralCall,preloadUralRescue} from './ural178/rescue.js';
 import assets from './rescue-assets.json' with {type:'json'};
 import {cx780StopAsset} from './cx780/media.js';
@@ -21,6 +22,11 @@ export function advanceRescueMedia(p,step,media){
 }
 export function switchRescueLanguage(p,language,media={}){
  if(!p?.active||!['history-rescue','cx780-stop'].includes(p.kind)||p.language===language)return false;
+ if(p.visual?.ci605){
+  Object.assign(p,rescueMix(language),{started:false,preparing:0,mediaBypass:false,mediaStall:0,lastMediaElapsed:null});
+  p.id+=':'+language;
+  return true;
+ }
  if(p.visual?.ural178){
   if(p.finishing)return false;
   Object.assign(p,uralCall(language,p.index,p.river));return true;

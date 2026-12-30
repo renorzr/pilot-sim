@@ -14,7 +14,7 @@ function failureCast(s){
 }
 export function failureKind(s){
  // A safe climb with too little fuel for another circuit ends in debrief.
- if(!s.result||s.result.success||s.result.reason==='ci605-fuel')return null;
+ if(!s.result||s.result.success||s.ci605?.story||s.result.reason==='ci605-fuel')return null;
  if(s.taca110){
   const {physicalSuccess,outcome}=s.result;
   // An alternate ditching can save everyone without clearing the mission.

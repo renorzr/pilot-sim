@@ -61,7 +61,9 @@ import {computeGuidance} from './sim/guidance.js';
 import {createSystems,transferManualThrust,toggleAutoThrust,updateVisualReferences} from './sim/systems.js';
 import {updateExpandedRoute,glideInfo} from './missions/expanded.js';
 import {routeSpeed} from './missions/route.js';
-import {startCi605Roll,tryCi605Advance,updateCi605Roll,finishCi605Roll} from './history/ci605/rollout.js';
+import {setupPractice} from './history/ci605/practice.js';
+import {observeApproach,observeBoundary,settleCi605} from './history/ci605/assessment.js';
+import {measureRoll,startCi605Roll,tryCi605Advance,updateCi605Roll,finishCi605Roll} from './history/ci605/rollout.js';
 import {createRadio,queueRadio,updateRadio,clearRadioEvents} from './comms/radio.js';
 import {getLevel} from './missions/catalog.js';
 import {sweptContact,terrainRadioAltitude} from './terrain/heightfield.js';
@@ -149,6 +151,7 @@ function initialFlight(mode='landing',options={}){
   if(level?.scenario==='kai-tak'){
     s.time=options.inbound?.time??0;
     initializeKaiTak(s,options.inbound?.round);
+    setupPractice(s,options.ci605Practice,options.inbound);
     if(options.inbound){
       setMotion(s);
       const p=s.kaiTak.path;
@@ -483,9 +486,10 @@ export {skipPushback};
 // evidence, the recording clock and the crew, never an outgoing control input.
 export function finishCi605Return(s,cut){
  if(!consumeReturn(s,cut))return false;
+ delete s.ci605.excursion;
  const round=s.kaiTak.round+1;
  const entry=initialFlight(null,{levelId:s.levelId,operationsSeed:s.operationsSeed,
-  landingConfig:s.landingConfig,inbound:{round,time:s.time}});
+  ci605Practice:s.ci605.practice,landingConfig:s.landingConfig,inbound:{round,time:s.time}});
  entry.kaiTak.wiper=s.kaiTak.wiper;
  Object.assign(s.kaiTak,entry.kaiTak);
  entry.mission.goAroundCount=round-1;
@@ -520,7 +524,10 @@ export function advanceFlight(s,input,dt,options){
  if(s.airline)assessAirlineEvents(s);
  if(s.taca110&&s.result?.reason==='structural')scoreTaca(s,'structural');
  if(s.ci605&&s.result)finishCi605Roll(s,clearRadioEvents);
- if(s.ci605?.story&&s.result)endStory(s);
+ if(s.ci605?.story){
+  observeApproach(s);
+  if(s.result){endStory(s);settleCi605(s);}
+ }
  updateFlightAlerts(s,{suspended:arrivalPreview(s)});applyTaxiScore(s);return result;
 }
 function advanceFlightStep(s,input,dt,options,dispatch){
@@ -570,6 +577,11 @@ function advanceFlightStep(s,input,dt,options,dispatch){
   const layout=s.ural178?airportOf(s).scenery.landing:s.mission?.kind==='off-field'?getLevel(s.levelId)?.offField:null;
   const field=(!s.ural178||s.ural178.strikeAt!=null)&&activeOffField(s,layout,dt);
   stepAttitude(s,dt,undefined,field);stepDynamics(s,dt,field?layout:null);observeContinuousMotion(s,previous);
+  if(s.ci605?.story){
+    measureRoll(s);
+    observeBoundary(s,previous);
+    if(s.result){updateCi605Roll(s,clearRadioEvents);return;}
+  }
   if(s.ural178){
     if(s.ground&&!s.ground.takeoffCleared){
      checkDeparturePavement(s,dt);
@@ -614,7 +626,7 @@ function advanceFlightStep(s,input,dt,options,dispatch){
   }
   if(s.runwayContact?.lastBodyContact?.time>=s.time-dt){const tail=s.runwayContact.lastBodyContact.part.startsWith('tail');emit(s,tail?'机尾擦地 · 减小后拉':'机体触地','','warning');}
 
-  const terrainImpact=s.airborne?sweptContact(previous,s):null,buildingImpact=s.airborne?sweptCityContact(previous,s):null;
+  const terrainImpact=s.airborne&&(!s.ci605?.excursion||s.goAround)?sweptContact(previous,s):null,buildingImpact=s.airborne?sweptCityContact(previous,s):null;
   const impact=buildingImpact&&(!terrainImpact||Math.hypot(buildingImpact.x-previous.x,buildingImpact.y-previous.y,buildingImpact.z-previous.z)<=Math.hypot(terrainImpact.x-previous.x,terrainImpact.y-previous.y,terrainImpact.z-previous.z))?buildingImpact:terrainImpact;
   if(impact){
     if(s.cx780)s.cx780.failure=impact.type;
@@ -651,10 +663,12 @@ function advanceFlightStep(s,input,dt,options,dispatch){
       if(s.ci605)startCi605Roll(s);
       if(!s.kaiTak)queueRadio(s,'touchdown');
       emit(s,s.mission?.kind==='dual-glide'?'主轮接地 · 保持方向，按住空格制动':'主轮接地 · IDLE · 反推与刹车','Touchdown');}
+    // A rejected wheel contact still has measured touchdown evidence.
+    if(s.ci605?.story&&s.result)startCi605Roll(s);
   }
-  if(!groundActive(s)&&!s.airborne&&s.airData.groundSpeed>3&&Math.abs(s.x)>RUNWAY.width/2)fail(s,'滑出跑道','小幅操纵方向保持中心线，使用刹车减速。');
-  if(!groundActive(s)&&!s.airborne&&s.z< -RUNWAY.length&&s.airData.groundSpeed>8)fail(s,'冲出跑道','及时收至 IDLE，确认扰流板、自动刹车或反推工作。');
-  if(s.landed&&!s.goAround&&!s.result&&!taxiInActive(s)&&!emergencyLanding(s)){
+  if(!s.ci605?.story&&!groundActive(s)&&!s.airborne&&s.airData.groundSpeed>3&&Math.abs(s.x)>RUNWAY.width/2)fail(s,'滑出跑道','小幅操纵方向保持中心线，使用刹车减速。');
+  if(!s.ci605?.story&&!groundActive(s)&&!s.airborne&&s.z< -RUNWAY.length&&s.airData.groundSpeed>8)fail(s,'冲出跑道','及时收至 IDLE，确认扰流板、自动刹车或反推工作。');
+  if(s.landed&&!s.ci605?.excursion&&!s.goAround&&!s.result&&!taxiInActive(s)&&!emergencyLanding(s)){
     if(s.airline?.arrivalReached||s.airline?.cruiseSkipped){
       if(initializeTaxiIn(s,scoreLanding(s))){
         dispatch();

@@ -1,3 +1,4 @@
+import {rescueWorld} from '../ci605/rescue-world.js';
 import {createPreceding} from '../ci605/preceding.js';
 import * as T from 'three';
 import {createCurtain} from './curtain.js';
@@ -199,8 +200,8 @@ function lights(scene,{scenery,data,runway}){
 export function buildWorld({scene,airport,asphalt}){
  const ground=airfield(scene,airport,asphalt);
  buildings(scene,airport);
- const lamps=lights(scene,airport),curtain=createCurtain(scene),traffic=createPreceding(scene);
+ const lamps=lights(scene,airport),curtain=createCurtain(scene),traffic=createPreceding(scene),rescue=rescueWorld(scene,airport);
  return {...ground,...lamps,updateEvent(s,camera,renderer,visible,sample,time){
-  traffic(time);curtain(s);lamps.updateEvent(s,camera,renderer,visible);
+  traffic(time);rescue(s);curtain(s);lamps.updateEvent(s,camera,renderer,visible);
  }};
 }

@@ -1,4 +1,4 @@
-import {Opening,Holding} from './history/ci605/Story.jsx';
+import {Opening,Holding,PracticeGuide} from './history/ci605/Story.jsx';
 import {finishCi605Return} from './flight.js';
 import {createRecorder} from './diagnostics/recorder.js';
 import {DownloadSimple} from '@phosphor-icons/react';
@@ -334,7 +334,7 @@ export function App(){
       if(request!==selection.current||autoStart&&flightPaused())return;
     }
     if(cruise.current?.active)return;
-    clearCx780Stop();sound.current?.stopFailure();failure.current=null;setFailureState(null);
+    clearCx780Stop();sound.current?.stopRescue();sound.current?.stopFailure();failure.current=null;setFailureState(null);
     const levelId=options.levelId||flight.current.levelId;
     if(levelId!==flight.current.levelId)failureCounts.current.clear();
     // Settlement can advance directly to a briefing without mounting the strip.
@@ -348,7 +348,9 @@ export function App(){
     const previous=flight.current,preserve=previous.levelId===levelId?{pilotVoice:previous.radio.pilotVoice,towerVoice:previous.radio.towerVoice,towerVoices:previous.radio.towerVoices,copilotVoice:previous.radio.copilotVoice}:{};
     const airlineOptions=previous.levelId===levelId&&options.randomEvents===undefined
       ?airlineRetryOptions(previous.airline):{randomEvents:options.randomEvents};
-    flight.current=createFlight(mode,{levelId,operationsSeed:options.levelId?undefined:previous.operationsSeed,...preserve,...airlineOptions,timeOfDay:options.timeOfDay??(levelId===previous.levelId?previous.timeOfDay:undefined),arrivalStart:options.arrivalStart??(levelId===previous.levelId?previous.arrival?.start:undefined),runways:options.runways??previous.runways,runwayId:options.runwayId,aircraft:options.aircraft??(previous.levelId===levelId?previous.aircraft:undefined),taca110:options.taca110??(previous.taca110?{mode:previous.taca110.mode,practice:previous.taca110.practice}:undefined),ural178:options.ural178??previous.ural178,af447:options.af447??(previous.af447?{mode:previous.af447.mode}:undefined),sichuan:options.sichuan??(previous.sichuan?{mode:previous.sichuan.mode,damageMode:previous.sichuan.damageMode}:undefined),qf32:options.qf32??(previous.qf32?{mode:previous.qf32.mode,damageMode:previous.qf32.damageMode}:undefined),historical:options.historical?{...preserve,...options.historical}:previous.historical?{mode:previous.historical.mode,...preserve}:undefined,landingConfig:options.landingConfig??(mission.kind!=='flap-jam'&&levelId===previous.levelId&&(!options.aircraft||aircraftIdentity(options.aircraft)===aircraftIdentity(previous.aircraft))?previous.landingConfig:undefined)});
+    flight.current=createFlight(mode,{levelId,
+      ci605Practice:options.levelId||'ci605Practice' in options?options.ci605Practice:previous.ci605?.practice,
+      operationsSeed:options.levelId?undefined:previous.operationsSeed,...preserve,...airlineOptions,timeOfDay:options.timeOfDay??(levelId===previous.levelId?previous.timeOfDay:undefined),arrivalStart:options.arrivalStart??(levelId===previous.levelId?previous.arrival?.start:undefined),runways:options.runways??previous.runways,runwayId:options.runwayId,aircraft:options.aircraft??(previous.levelId===levelId?previous.aircraft:undefined),taca110:options.taca110??(previous.taca110?{mode:previous.taca110.mode,practice:previous.taca110.practice}:undefined),ural178:options.ural178??previous.ural178,af447:options.af447??(previous.af447?{mode:previous.af447.mode}:undefined),sichuan:options.sichuan??(previous.sichuan?{mode:previous.sichuan.mode,damageMode:previous.sichuan.damageMode}:undefined),qf32:options.qf32??(previous.qf32?{mode:previous.qf32.mode,damageMode:previous.qf32.damageMode}:undefined),historical:options.historical?{...preserve,...options.historical}:previous.historical?{mode:previous.historical.mode,...preserve}:undefined,landingConfig:options.landingConfig??(mission.kind!=='flap-jam'&&levelId===previous.levelId&&(!options.aircraft||aircraftIdentity(options.aircraft)===aircraftIdentity(previous.aircraft))?previous.landingConfig:undefined)});
     if((mission.stage??'training')==='training'&&(options.practice||(!options.levelId&&!autoStart&&previous.mission.practice))){
       const source=options.practice&&previous.levelId===levelId?previous:flight.current;
       flight.current=restoreCheckpoint(source);
@@ -366,17 +368,18 @@ export function App(){
     lastSpoken.current=0;sound.current?.resetSpeech();resetRate();setState({...flight.current});setStarted(autoStart);setHelp(false);updatePlaying(autoStart);if(autoStart)sound.current?.start().catch(()=>{});
   },[updatePlaying,resetRate,handleAirportChange,clearCx780Stop,flightPaused,views]);
   const retryStage=useCallback(()=>{
+    if(flight.current.ci605?.story)return reset(null,true);
     if(flightPaused()||cruise.current?.active)return;
     clearCx780Stop();sound.current?.stopFailure();failure.current=null;setFailureState(null);
     views.reset();
     presentation.current=null;setPresenting(false);startedRef.current=true;
     flight.current=restoreCheckpoint(flight.current);setRadioLanguage(flight.current,getLanguage());pauseMask(flight.current);recording.current.retry(flight.current);replay.current?.director?.dispose?.();replay.current=null;setReplayState(null);setResultPanel(true);if(worldManager.current?.current()?.id!==flight.current.airportId)handleAirportChange();setRadioLanguage(flight.current,getLanguage());lastSpoken.current=flight.current.calloutSequence;sound.current?.resetSpeech();resetRate();setState({...flight.current});setStarted(true);setHelp(false);updatePlaying(true);sound.current?.start().catch(()=>{});
-  },[updatePlaying,resetRate,handleAirportChange,clearCx780Stop,flightPaused,views]);
+  },[reset,updatePlaying,resetRate,handleAirportChange,clearCx780Stop,flightPaused,views]);
   const skipIntro=useCallback(()=>{if(flightPaused()||cruise.current?.active)return;if(['history-intro','qf32-intro','sichuan-intro'].includes(presentation.current?.kind)){skipHistoricalPrelude(presentation.current);publish();return;}if(skipUralRescue(presentation.current,sound.current?.rescuePlaybackState())){
       if(!running.current)updatePlaying(true);
       publish();return;
     }
-    if(finishAirportPresentation(presentation.current)){const kind=presentation.current.kind;setPresenting(false);releaseControls();if(kind==='history-rescue'){running.current=false;setPlaying(false);sound.current?.resetSpeech();}publish();}else act(skipAirportIntro);},[act,publish,updatePlaying,flightPaused,releaseControls]);
+    if(finishAirportPresentation(presentation.current)){const kind=presentation.current.kind;setPresenting(false);releaseControls();if(kind==='history-rescue'){sound.current?.stopRescue();running.current=false;setPlaying(false);sound.current?.resetSpeech();}publish();}else act(skipAirportIntro);},[act,publish,updatePlaying,flightPaused,releaseControls]);
   const openLevels=useCallback(()=>{if(cruise.current?.active)return;stopBoarding();clearCx780Stop();skipFailure();updatePlaying(false);setHelp(false);setFirstMenu(false);setShowLevels(true);},[updatePlaying,skipFailure,clearCx780Stop,stopBoarding]);
   // The result object belongs to one attempt. Keep storage writes outside
   // React state updaters, which may be invoked twice in StrictMode.
@@ -895,6 +898,7 @@ export function App(){
     {(state.ground?.stage==='leaving'||state.ural178&&state.ground?.stage==='gate'&&!intro)&&started&&!showLevels&&!help&&!state.result&&<PushbackPanel onRetry={retryStage} onAction={act} state={state}/>}
     </fieldset>
     </>}
+    {started&&!resultActive&&!rescuing&&!showLevels&&!help&&!returnCut&&state.ci605?.practice?.guide&&<PracticeGuide state={state}/>}
     {intro&&state.kaiTak&&<Opening time={presentation.current.elapsed} paused={paused} onPause={pause} onSkip={skipIntro}/>}
     {returnCut&&started&&!showLevels&&!help&&!resultActive&&<Holding cut={returnCut} paused={paused} onPause={pause} onSkip={()=>{
       const s=flight.current;
@@ -916,7 +920,7 @@ export function App(){
      {replayState.flap&&<span> · SEL {replayState.flap.selected} TE {replayState.flap.actual} {replayState.flap.status}</span>}
      {replayState.engines.map((e,i)=><span key={i}> · {i+1} {e.start.toUpperCase()} N1 {Math.round(e.n1)}% {Math.round(e.thrustN/1000)} kN</span>)}
     </output>}
-    {resultActive&&<ReplayControls flight={state.airline?.flight??state.trainingFlight} onSeek={state.taca110?seekReplay:null} prelude={failureState} onSkipPrelude={skipFailure} onPausePrelude={pauseFailure} status={replayState} panel={resultPanel} onPanel={toggleResult} onPause={pauseReplay} onStep={stepReplay} onMenu={openLevels} onRestart={()=>reset(state.mode,true)}/>}
+    {resultActive&&<ReplayControls flight={state.airline?.flight??state.trainingFlight} kaiTak={!!state.ci605?.story} practice={state.ci605?.practice} onSeek={state.taca110||state.ci605?.story?seekReplay:null} prelude={failureState} onSkipPrelude={skipFailure} onPausePrelude={pauseFailure} status={replayState} panel={resultPanel} onPanel={toggleResult} onPause={pauseReplay} onStep={stepReplay} onMenu={openLevels} onRestart={()=>reset(state.mode,true)}/>}
   </div>
     {showLevels&&<HomeMenu {...{catalogViews,airlineDraft,firstMenu,state,started,progress,historyProgress,languageSwitch,logbook,selectionError}}
       settings={{onExport:exportDiagnostics,muted,toggleSound,cloudLimit,changeClouds:cycleClouds,cabinScale,changeCabin:cycleCabin}}

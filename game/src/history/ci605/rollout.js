@@ -1,6 +1,7 @@
 import {aircraftDefinition} from '../../aircraft/registry.js';
 import {leverPosition} from '../../aircraft/b747-controls.js';
 import {mainWheelsLoaded,disarmAutoBrake} from '../../sim/ground-brakes.js';
+import {runwayOf} from '../../airports/registry.js';
 import {KT} from '../../sim/constants.js';
 import {ci605Clip} from './media.js';
 
@@ -11,7 +12,7 @@ const calls=['disarm','reverse','decel'];
 
 function record(s,action,details={},time=s.time){
  const {roll,timeline}=s.ci605;
- timeline.push({roll:roll.number,action,time,seconds:time-roll.time,distanceM:roll.z-s.z,
+ timeline.push({roll:roll.number,round:s.kaiTak?.round??1,pathM:roll.pathM,action,time,seconds:time-roll.time,distanceM:roll.z-s.z,
   speedKt:s.airData.groundSpeed*KT,...details});
 }
 
@@ -20,8 +21,10 @@ export function startCi605Roll(s){
  const h=s.ci605;
  if(s.goAround||h.roll&&!h.roll.ended)return;
  const {time,z}=s.touchdown;
- h.roll={number:(h.roll?.number??0)+1,time,z,nextCall:0,sampleAt:time,speed:s.airData.groundSpeed};
- record(s,'touchdown',{},time);
+ h.roll={number:(h.roll?.number??0)+1,time,z,pathM:0,x:s.x,lastZ:z,nextCall:0,sampleAt:time,speed:s.airData.groundSpeed};
+ const td=s.touchdown;
+ record(s,'touchdown',{remaining:Math.max(0,runwayOf(s).length+(td.position?.z??z)),
+  manual:td.manual,visual:td.visualReferences,descent:td.descent,offset:td.offset},time);
 }
 
 function skipReason(s){
@@ -88,6 +91,13 @@ function cancelCalls(s,clear){
  }
 }
 
+export function measureRoll(s){
+ const r=s.ci605.roll;
+ if(!r||r.ended)return;
+ r.pathM+=Math.hypot(s.x-r.x,s.z-r.lastZ);
+ r.x=s.x;r.lastZ=s.z;
+}
+
 export function finishCi605Roll(s,clear){
  const r=s.ci605.roll;
  if(!r||r.ended)return;
@@ -117,6 +127,9 @@ export function updateCi605Roll(s,clear){
   if(!!r[key]===value)continue;
   r[key]=value;
   record(s,key,{active:value});
+ }
+ if(r.injectedAt&&!r.corrected&&idle(s)&&(braking(s)||reverseEffective(s))){
+  r.corrected=true;record(s,'corrected');
  }
  if(s.result||s.goAround||speed<.6){finishCi605Roll(s,clear);return;}
  if(!r.injectedAt)return;

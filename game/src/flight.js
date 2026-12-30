@@ -58,7 +58,8 @@ import {computeGuidance} from './sim/guidance.js';
 import {createSystems,transferManualThrust,toggleAutoThrust,updateVisualReferences} from './sim/systems.js';
 import {updateExpandedRoute,glideInfo} from './missions/expanded.js';
 import {routeSpeed} from './missions/route.js';
-import {createRadio,queueRadio,updateRadio} from './comms/radio.js';
+import {startCi605Roll,tryCi605Advance,updateCi605Roll,finishCi605Roll} from './history/ci605/rollout.js';
+import {createRadio,queueRadio,updateRadio,clearRadioEvents} from './comms/radio.js';
 import {getLevel} from './missions/catalog.js';
 import {sweptContact,terrainRadioAltitude} from './terrain/heightfield.js';
 import {sweptCityContact}from './terrain/city-obstacles.js';
@@ -317,6 +318,7 @@ export function setEngineLever(s,index,value){
   if(!is747(s)||!s.engines[index]||!Number.isFinite(value)||s.result||groundFrozen(s)||arrivalPreview(s))return;
   if(!s.splitThrust)return setLever(s,value);
   const max=groundActive(s)?aircraftDefinition(s).thrust.taxiLeverMax:1;
+  if(index===0&&s.ci605?.roll)s.ci605.roll.fromLink=false;
   s.engines[index].lever=clamp(value,0,max);
   s.reverse=false;
   // Once the last running engine has been taken out of the common group,
@@ -370,6 +372,7 @@ export function beginGoAround(s,reason='主动复飞'){
   if(is747(s)){takeManualThrust(s);s.autoBrakeDisarmed=false;}
   s.throttle=1;transferManualThrust(s,s.throttle,true);s.reverse=false;archiveApproach(s);s.flightDirector=true;
   s.selectedAltitude=Math.max(s.mission?.kind==='low-visibility'?1200:3000,Math.ceil((radioAltitude(s)+600)/100)*100);s.positiveClimbCalled=false;
+  if(s.ci605)finishCi605Roll(s,clearRadioEvents);
   levelGoAround(s);if(s.kaiTak)startKaiTakReturn(s);else startRecovery(s);
   if(!s.kaiTak&&s.mission?.kind!=='low-visibility'&&!(s.mission?.kind==='windshear'&&s.mission.triggered))queueRadio(s,'goaround',!s.mission?.fault);
   emit(s,s.landed?'TOUCH AND GO · TOGA · 松开刹车，加速后抬轮':'GO AROUND · TOGA · 跟随指引爬升','Go around','action');if(s.levelId!=='goaround'||s.mission.triggered)saveCheckpoint(s,s.landed?'触地复飞 · 加速抬轮':'复飞起点');
@@ -479,6 +482,7 @@ export function advanceFlight(s,input,dt,options){
  }
  if(s.airline)assessAirlineEvents(s);
  if(s.taca110&&s.result?.reason==='structural')scoreTaca(s,'structural');
+ if(s.ci605&&s.result)finishCi605Roll(s,clearRadioEvents);
  updateFlightAlerts(s,{suspended:arrivalPreview(s)});applyTaxiScore(s);return result;
 }
 function advanceFlightStep(s,input,dt,options,dispatch){
@@ -515,6 +519,7 @@ function advanceFlightStep(s,input,dt,options,dispatch){
   if(s.autoPilot&&(Math.abs(s.stickPitch)>.16||Math.abs(s.stickRoll)>.16||Math.abs(s.controls.rudder)>.16)){
     s.autoPilot=false;emit(s,is747(s)?'手动输入 · CMD 已断开':'手动输入 · AP1 已断开','Autopilot off','action');
   }
+  if(s.ci605)tryCi605Advance(s);
   stepEngines(s,Math.max(targetSpeed(s),minimumSelectableSpeed(s))/KT,dt);
   const detent=thrustDetent(s);
   s.thrustMode=s.systems.thrustLocked?'THR LK':s.autoThrustActive?(s.throttle<.71?'SPEED LMT':'SPEED'):detent==='TOGA'?'MAN TOGA':detent==='FLX'?'MAN FLX':detent==='IDLE'?'IDLE':'MAN THR';
@@ -599,7 +604,9 @@ function advanceFlightStep(s,input,dt,options,dispatch){
     else if(s.gearPosition<.98)fail(s,'起落架未到位',is747(s)?'提前放下起落架，确认五绿灯后再着陆。':'提前放下起落架，确认三绿灯后再着陆。');
     else if(contact.descent>6.5||Math.abs(s.roll)>.23)fail(s,'接地过重','在 30 英尺附近轻按 ↓ 后拉拉平，控制下降率和坡度。');
     else if(geometric&&s.pitch>.23)fail(s,'抬头过大','拉平时使用小幅后拉，避免机尾擦地。');
-    else{s.airborne=false;s.landed=true;s.phase='rollout';if(geometric){s.verticalSpeed=0;s.velocity.y=0;}s.autoPilot=false;refreshAirData(s);if(!s.kaiTak)queueRadio(s,'touchdown');emit(s,s.mission?.kind==='dual-glide'?'主轮接地 · 保持方向，按住空格制动':'主轮接地 · IDLE · 反推与刹车','Touchdown');}
+    else{s.airborne=false;s.landed=true;s.phase='rollout';if(geometric){s.verticalSpeed=0;s.velocity.y=0;}s.autoPilot=false;refreshAirData(s);
+      if(s.ci605)startCi605Roll(s);
+      if(!s.kaiTak)queueRadio(s,'touchdown');emit(s,s.mission?.kind==='dual-glide'?'主轮接地 · 保持方向，按住空格制动':'主轮接地 · IDLE · 反推与刹车','Touchdown');}
   }
   if(!groundActive(s)&&!s.airborne&&s.airData.groundSpeed>3&&Math.abs(s.x)>RUNWAY.width/2)fail(s,'滑出跑道','小幅操纵方向保持中心线，使用刹车减速。');
   if(!groundActive(s)&&!s.airborne&&s.z< -RUNWAY.length&&s.airData.groundSpeed>8)fail(s,'冲出跑道','及时收至 IDLE，确认扰流板、自动刹车或反推工作。');
@@ -630,6 +637,7 @@ function advanceFlightStep(s,input,dt,options,dispatch){
   updateRecovery(s,dt,{emit,checkpoint:saveCheckpoint});
   afterLevelPhysics(s,dt,previous,saveCheckpoint,emit);updateAirline(s,dt,{checkpoint:saveCheckpoint});
   updateTerrainAwareness(s,dt,emit);if(!s.kaiTak&&!airExercise(s))updateATC(s,dt);updateRouteProtection(s,dt);
+  if(s.ci605)updateCi605Roll(s,clearRadioEvents);
   updateRadio(s);
   observeEmergency(s,dt,queueRadio);
   if(s.stallWarning.active)s.warning='STALL · 失速警告 · 前推侧杆降低迎角';else if(s.warning.startsWith('STALL'))s.warning='';
@@ -668,6 +676,7 @@ export function getInstruction(s,taskVisible=false){
     if(s.touchAndGo?.active&&s.touchAndGo.coastalTurn)return s.airportId!=='training'?`触地复飞 · 按 FD 左转，继续爬升至 ${s.selectedAltitude} ft`:`触地复飞 · 按 FD 左转海侧，继续爬升至 ${s.selectedAltitude} ft`;
     return `保持复飞航向，继续爬升至 ${s.selectedAltitude} ft`;
   }
+  if(s.ci605&&s.landed)return '保持中线，刹车至完全停稳';
   if(s.landed){if(s.throttle>aircraftDefinition(s).thrust.idleThreshold)return '接地 · 推力杆收到 IDLE';if(!s.spoilersDeployed)return 'B 预位扰流板 · 空格刹车';if(!s.reverse&&s.speed*KT>70&&s.engines.some(e=>e.status==='running'))return 'V 开启反推，保持跑道中心';return s.speed*KT<70&&s.reverse?'低于 70 kt · V 收反推，继续制动':'保持中线，刹车至完全停稳';}
   if(taskVisible&&s.mode==='takeoff'&&!s.airborne&&!s.flaps&&s.throttle<.87&&!flapsJammed(s))return '按 F 设置起飞襟翼，再加推力';
   if(s.mode==='takeoff'){if(s.airborne)return s.gear?'正爬升 · G 收起落架':'松键回杆，保持爬升';return s.speed*KT<aircraftDefinition(s).operations.rotationSpeedKt?'推力杆 FLX / TOGA · 保持跑道中心':s.pitch>(aircraftDefinition(s).operations.rotationPitchRad??.19)?(aircraftDefinition(s).operations.rotationPitchRad?'松键保持当前姿态 · 等待离地':'松键保持约 12° 姿态 · 等待离地'):`达到起飞速度 · 按 ↓ 后拉至约 ${Math.round((aircraftDefinition(s).operations.rotationPitchRad??(12*RAD))/RAD)}°`;}

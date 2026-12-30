@@ -110,7 +110,7 @@ HISTORICAL_MISSIONS.push({
   variant:'winglets',uvLayout:'b747-400-uv1',livery:'china-airlines-b165-1993',liveryVersion:1},
  title:'华航 605 · B-165 湿跑道着陆',focus:'四发推力响应、接地与减速',
  goal:'驾驶 B-165 稳定进近，在湿跑道上着陆并停稳。',
- description:'1993 年涂装与机型体验。使用沿海训练跑道和简化仪表，不重演启德事故。襟翼 30，目标 152 kt，扰流板与 MED 已预位。约 30 ft 拉平收油，主轮接地后反推，70 kt 收反推。可用脚刹接管，低速滑行后停稳。',
+ description:'根据华航 605 着陆滑跑改编，使用沿海训练跑道和简化仪表。襟翼 30，目标 152 kt，扰流板与 MED 已预位。约 30 ft 拉平收油，主轮接地后反推，70 kt 收反推。可用脚刹接管，低速滑行后停稳。',
  objectives:['保持下滑道与 152 kt','收至慢车并手动拉平','反推和刹车减速，沿中线滑行停稳'],
  keys:'↓ 拉平 · Z 慢车 · V 反推 · 空格 刹车 · W / S 推力 · ← / → 转向',
  finalDistance:3350,massTonnes:265,landingConfig:4,duration:'约 1–2 分钟',

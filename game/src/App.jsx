@@ -478,7 +478,7 @@ export function App(){
         // throttled. Bound each callback's work; retain the rest for later
         // callbacks instead of dropping ticks or assigning a catch-up pose.
         pendingFlightTime+=elapsed;const flightDt=Math.min(pendingFlightTime,2);pendingFlightTime-=flightDt;
-        if(flight.current.radio?.active){
+        if(flight.current.radio?.active||flight.current.ci605?.roll){
           holdRadioForPlayback(flight.current,sound.current?.radioPlaybackState(),flightDt*rate.current,now);
         }
         advanceAtRate(flight.current,input,flightDt,rate.current,{canEnterArrival:id=>worlds.prepared()?.id===id&&worlds.prepared()?.ready&&worlds.prepared()?.warmed,onStep:(s,input)=>recording.current.observe(s,input)});
@@ -711,7 +711,7 @@ export function App(){
   // The audio element may reach its end while a slow frame holds the
   // simulation clock. Clear only the matching caption, including on replay.
   const preparation=!replayState&&isGatePreparation(state,displayRadio?.active);
-  const syncCaption=!!displayRadio?.active?.flight||preparation||hasHistoricalRadio(state);
+  const syncCaption=!!displayRadio?.active?.ci605Roll||!!displayRadio?.active?.flight||preparation||hasHistoricalRadio(state);
   const subscribeEnd=useCallback(listener=>syncCaption?sound.current?.subscribeRadioEnd(listener):undefined,[syncCaption]);
   const captionHidden=useSyncExternalStore(subscribeEnd,()=>{
     if(!syncCaption||!displayRadio?.active)return false;
@@ -719,7 +719,7 @@ export function App(){
     if(!matchesRadioPlayback(displayRadio,media))return false;
     if(displayRadio.active.flight&&media.failed)return true;
     if(media.bypass)return false;
-    return media.ended||((preparation||state.taca110||displayRadio.active.flight)&&media.loading);
+    return media.ended||((preparation||state.taca110||displayRadio.active.ci605Roll||displayRadio.active.flight)&&media.loading);
   });
   const resultActive=!!state.result&&!showLevels&&!rescuing,cutsceneActive=!!cruiseFrame,callout=state.callouts.at(-1),showCard=!cutsceneActive&&!showLevels&&!started&&!state.result,level=flightLevel(state),wind=windReadout(state.airData.wind,runwayHeading(state));
   useLayoutEffect(()=>{

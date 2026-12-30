@@ -1,3 +1,4 @@
+import {ci605CallValid,ci605AudioStarted} from '../history/ci605/rollout.js';
 import {flightPlan} from './flight-radio.js';
 import {clipUrl,calloutClip} from './radio.js';
 import {RadioPresets} from './radio-presets.js';
@@ -7,7 +8,16 @@ import {PhraseAudioCache} from './phrase-audio.js';
 import {siteUrl} from '../urls.js';
 export class CommsPlayback {
  constructor(){this.radio=new Audio();this.callout=new Audio();this.radio.crossOrigin=this.callout.crossOrigin='anonymous';this.radio.preload=this.callout.preload='auto';this.key=null;this.prepared=null;this.blocked=false;this.played=0;this.running=false;this.requests=new WeakSet();
-  this.mediaEvents=['playing','pause','ended','emptied','loadeddata','canplay','waiting'];this.onRadioEvent=()=>this.updateEffects();
+  this.mediaEvents=['playing','pause','ended','emptied','loadeddata','canplay','waiting'];this.onRadioEvent=event=>{
+   if(this.intercom&&(event.type==='loadeddata'||event.type==='playing')){
+    const {state,line}=this.intercom;
+    if(state.radio.active===line&&state.radio.language===this.language&&ci605CallValid(state,line)){
+     if(event.type==='loadeddata')this.play(this.radio);
+     else if(!this.radio.paused)ci605AudioStarted(state,line);
+    }
+   }
+   this.updateEffects();
+  };
   for(const event of this.mediaEvents)this.radio.addEventListener?.(event,this.onRadioEvent);
  }
  connect(context){if(!this.effects){this.effects=new RadioPresets(context,this.radio);this.effects.setPreset('vhf');this.phrases=new PhraseAudioCache();this.key=null;}}
@@ -97,6 +107,7 @@ export class CommsPlayback {
    if(this.warmKey!==warmKey&&!s.airline?.flight&&!s.trainingFlight){this.warmKey=warmKey;this.phrases.warm(radioPhrasePrefetch(s));}
   }
   const line=s.radio?.active,actor=this.language==='zh'?line?.speakerVoice??radioVoiceFor(s.radio,line?.role):null;
+  this.intercom=line?.ci605Roll&&!replay&&this.running?{state:s,line}:null;
   const internal=line?.channel==='intercom'||line?.role==='copilot',pa=line?.channel==='pa';
   this.effects?.setMask?.(!!s.sichuan?.maskEffective&&line?.role!=='tower'&&line?.role!=='pa');
   this.hasRadioLine=!!line;this.cleanPilot=internal||line?.role==='pilot'&&!exterior&&!pa;
@@ -104,7 +115,9 @@ export class CommsPlayback {
   this.radioLine=line?{id:line.id,language:this.language,clip:line.clip,started:line.started,onset:line.audioSource?.onset}:null;
   // Decode the intercom take on the idle player during the two impacts.
   const preparing=!line&&!replay&&s.qf32&&s.radio.pending?.[0]?.clip==='qf32-failure';
-  const prepared=preparing?clipUrl('qf32-failure',this.language):null;
+  const roll=s.ci605?.roll;
+  const prepareDisarm=!line&&!replay&&roll?.injectedAt&&!roll.ended&&!roll.nextCall&&s.autoBrakeDisarmed;
+  const prepared=preparing?clipUrl('qf32-failure',this.language):prepareDisarm?clipUrl('ci605-disarm',this.language):null;
   if(key!==this.key||seek||prepared!==this.prepared){
    this.radio.pause();
    this.key=key;this.loadSerial=(this.loadSerial||0)+1;this.loading=false;
@@ -132,14 +145,17 @@ export class CommsPlayback {
   // can repeatedly reset MP3 decoding after pause (notably without HTTP Range).
   // Pause/rate control keep normal playback aligned; stale lines are discarded
   // by the event queue instead of seeking inside an active transmission.
-  if(line&&(!line.flight||this.phrases)&&!this.mediaMissing&&!this.loading)this.play(this.radio);
+  // Don't leave a pending play() on a cold intercom clip. Check the live
+  // rollout at loadeddata, or here if already decoded on resume.
+  const ready=!line?.ci605Roll||replay||this.radio.readyState>=2&&ci605CallValid(s,line);
+  if(ready&&line&&(!line.flight||this.phrases)&&!this.mediaMissing&&!this.loading)this.play(this.radio);
   if(this.calloutPriority>=2&&this.callout.src&&!this.callout.ended&&s.time-this.calloutStarted<Math.max(this.callout.duration||5,5))this.play(this.callout);
   this.updateEffects();
  }
  say(text){const clip=calloutClip(text);if(!clip||!this.running)return false;const priority=/call-stall/.test(clip)?4:/pull-up|wind-shear|all-engines/.test(clip)?3:/terrain|engine-one/.test(clip)?2:1;if(this.radioEmergencyPilot&&/^(call-h[0-9]|call-ap-on|call-checklist)/.test(clip))return true;if(!this.callout.paused&&!this.callout.ended&&priority<(this.calloutPriority||0))return true;this.calloutPriority=priority;this.calloutStarted=this.simTime||0;this.callout.pause();this.callout.src=clipUrl(clip);this.callout.currentTime=0;this.play(this.callout);return true;}
  resume(){this.blocked=false;}
  radioPlaybackState(){return{...this.radioLine,elapsed:this.loading?0:this.radio.currentTime,loading:this.loading||this.radio.readyState<2&&this.radio.currentTime===0,ended:!this.loading&&this.radio.ended,failed:this.mediaMissing||!this.loading&&!!this.radio.error,rate:this.radio.playbackRate};}
- pause(){this.radio.pause();this.callout.pause();this.effects?.silence();}
+ pause(){this.intercom=null;this.radio.pause();this.callout.pause();this.effects?.silence();}
  reset(){this.loadSerial++;this.loading=false;this.pause();this.prepared=null;this.key=null;this.replayDomain=null;this.simTime=undefined;this.hasRadioLine=false;this.radioLine=null;this.calloutPriority=0;this.assembly=null;this.sourceUrl=null;this.phraseCount=0;this.warmKey=null;this.phrases?.protect(null);this.radio.removeAttribute('src');this.callout.removeAttribute('src');this.radio.load?.();this.callout.load?.();}
  stats(){return{language:this.language,pilotVoice:this.pilotVoice,towerVoice:this.towerVoice,copilotVoice:this.copilotVoice,mediaMissing:!!this.mediaMissing,radioClip:this.radioLine?.clip??null,radioAssembly:this.assembly??null,radioPhraseCount:this.phraseCount||0,radioSourceUrl:this.sourceUrl??null,radioPhraseCache:this.phrases?.stats()??null,radioEffect:!!this.effects&&!this.cleanPilot,radioPreset:this.cleanPilot?'dry':this.effects?.preset??null,radioSignalRms:this.effects?.level()||0,radioVolume:this.radio.volume,calloutPriority:this.calloutPriority||0,calloutTime:this.callout.currentTime,calloutDuration:Number.isFinite(this.callout.duration)?this.callout.duration:0,calloutPaused:this.callout.paused,carrierGain:this.effects?.carrierGain.gain.value||0,crackleGain:this.effects?.crackleGain.gain.value||0,pttClicks:this.effects?.clicks||0,radioSrc:this.radio.currentSrc,radioTime:this.radio.currentTime,radioPlaybackRate:this.radio.playbackRate,radioDuration:Number.isFinite(this.radio.duration)?this.radio.duration:0,radioPaused:this.radio.paused,radioReadyState:this.radio.readyState,radioEnded:this.radio.ended,contextState:this.effects?.context.state,calloutSrc:this.callout.currentSrc,played:this.played,blocked:this.blocked};}
  dispose(){this.reset();for(const event of this.mediaEvents)this.radio.removeEventListener?.(event,this.onRadioEvent);this.effects?.dispose();this.phrases?.dispose();}

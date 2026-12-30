@@ -142,3 +142,64 @@ test('only current gate preparation can extend the queue while media loads or pr
  holdRadioForPlayback(s,media,2,10200);
  assert.equal(active.until,stalled);
 });
+
+test('CI605 checks a cold intercom take again before play and seeks only the recorded performance',()=>{
+ const p=new CommsPlayback();
+ const active={id:7,clip:'ci605-disarm',ci605Roll:1,role:'copilot',channel:'intercom',started:7};
+ const s={time:7,radio:{active,language:'zh'},ci605:{roll:{number:1}},landed:true,autoBrakeDisarmed:true,
+  engines:[],airData:{groundSpeed:60},runwayContact:{supported:true,wheels:[{kind:'main',normalN:1200000}]}};
+ try{
+  p.radio.readyState=0;
+  p.update(s,true,false);
+  assert(p.radio.paused&&p.radio.src.includes('/ci605/speech/zh/'));
+  // The decoder completes after takeover, before the queue is next drained.
+  s.brake=true;s.wheelBrakeN=220000;p.radio.readyState=4;
+  p.onRadioEvent({type:'loadeddata'});
+  assert(p.radio.paused);
+  p.update(s,true,false);
+  assert(p.radio.paused);
+  s.radio.active=null;p.update(s,true,false);
+  assert(p.radio.paused&&!p.radio.src);
+  s.radio.active={...active,audioSource:{onset:7.2,language:'zh'}};
+  s.time=7.7;
+  p.update(s,true,false,1,{replay:true});
+  assert(!p.radio.paused&&Math.abs(p.radio.currentTime-.5)<1e-6);
+  s.radio.active=null;p.update(s,true,false,1,{replay:true});
+  assert(p.radio.paused);
+ }finally{p.dispose();}
+});
+
+test('CI605 decoded audio starts between long frames, records once and never restarts on pause',()=>{
+ const p=new CommsPlayback();
+ const active={id:1,clip:'ci605-disarm',ci605Roll:1,role:'copilot',channel:'intercom',started:7};
+ const s={time:7.1,z:-500,radio:{active,language:'zh'},ci605:{roll:{time:0,z:-20,number:1},timeline:[]},
+  landed:true,autoBrakeDisarmed:true,engines:[],airData:{groundSpeed:60},
+  runwayContact:{supported:true,wheels:[{kind:'main',normalN:1200000}]}};
+ try{
+  p.radio.readyState=0;p.update(s,true,false);
+  assert(p.radio.paused);
+  p.radio.readyState=4;p.onRadioEvent({type:'loadeddata'});
+  assert(!p.radio.paused);
+  p.onRadioEvent({type:'playing'});
+  p.onRadioEvent({type:'playing'});
+  assert.equal(s.ci605.timeline.length,1);
+  assert.equal(active.audioSource.onset,7.1);
+  p.pause();p.onRadioEvent({type:'loadeddata'});
+  assert(p.radio.paused);
+ }finally{p.dispose();}
+});
+
+test('CI605 primes the idle player silently and drops a prepared clip on early braking',()=>{
+ const p=new CommsPlayback();
+ const roll={number:1,injectedAt:3,nextCall:0};
+ const s={time:6,ci605:{roll},radio:{language:'zh'},autoBrakeDisarmed:true};
+ try{
+  p.update(s,true,false);
+  assert(p.radio.src.includes('/ci605/speech/zh/disarm-'));
+  p.onRadioEvent({type:'loadeddata'});
+  assert(p.radio.paused);
+  roll.nextCall=3;
+  p.update(s,true,false);
+  assert(p.radio.paused&&!p.radio.src);
+ }finally{p.dispose();}
+});

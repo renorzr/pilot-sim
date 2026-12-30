@@ -103,6 +103,18 @@ HISTORICAL_MISSIONS.push({...base,eventDate:'1988-05-24',id:michoud.levelId,airc
  objectives:['暴雨冰雹中保持控制','双发重启未果，出云选场','在草堤顶面接地并滑停'],
  keys:'↑ ↓ PITCH · ← → ROLL · Q/E YAW · G GEAR · F FLAPS · SPACE BRAKE'});
 HISTORICAL_MISSIONS.push({...base,eventDate:'2019-08-15',id:"history-ural178",revision:1,aircraftModel:"a321-211",stage:"history",airportId:"ural178-2019-v4",recordedAirport:true,order:7,title:"乌拉尔航空 178 · 玉米田迫降",category:"历史重现",kind:"off-field",mode:"takeoff",scenario:"ural178",massTonnes:82.167,difficulty:3,duration:"约 3 分钟",goal:"从茹科夫斯基 12 跑道起飞，双发鸟击后保护机上乘员。",focus:"残余推力、机腹滑停与撤离",description:"2019-08-15 · A321-211 / VQ-BOZ。起飞后遭遇鸟击，左发接近慢车，右发推力不稳。机上共有 233 人。",objectives:["遵守塔台许可","控制接地姿态与下沉率","停稳关车，组织撤离"],keys:"W / S 推力 · 方向键操纵 · 空格刹车",requiresLanding:false});
+HISTORICAL_MISSIONS.push({
+ ...base,id:'history-ci605',eventDate:'1993-11-04',stage:'history',airportId:'training',order:8,category:'历史改编',
+ aircraftModel:'b747-400',fixedAppearance:{model:'b747-400',definitionVersion:1,assetVersion:1,
+  variant:'winglets',uvLayout:'b747-400-uv1',livery:'china-airlines-b165-1993',liveryVersion:1},
+ title:'华航 605 · B-165 湿跑道着陆',focus:'四发推力响应、接地与减速',
+ goal:'驾驶 B-165 稳定进近，在湿跑道上着陆并停稳。',
+ description:'1993 年涂装与机型体验。使用沿海训练跑道和简化仪表，不重演启德事故。襟翼 30，目标 152 kt，扰流板与 MED 已预位。约 30 ft 拉平收油，主轮接地后反推，70 kt 收反推。可用脚刹接管，低速滑行后停稳。',
+ objectives:['保持下滑道与 152 kt','收至慢车并手动拉平','反推和刹车减速，沿中线滑行停稳'],
+ keys:'↓ 拉平 · Z 慢车 · V 反推 · 空格 刹车 · W / S 推力 · ← / → 转向',
+ finalDistance:3350,massTonnes:265,landingConfig:4,duration:'约 1–2 分钟',
+ requiresLanding:true,weather:{runwayFriction:.29,rain:.58,overcast:.72,visibility:9500},
+});
 export const ALL_MISSIONS=[...TRAINING_MISSIONS,...OPTIONAL_CHALLENGES,...AIRPORT_MISSIONS,...AIRLINE_ROUTES,...HISTORICAL_MISSIONS];
 export const playableLevel=id=>ALL_MISSIONS.find(l=>l.id===id)??null;
 export const getLevel=id=>playableLevel(id)??retired.find(l=>l.id===id)??null;

@@ -43,15 +43,15 @@ export function Canvas({className,label,width,height,state,draw,minDpr=1}) {
   },[state,width,height,draw,language,minDpr]);
   return <canvas ref={ref} className={className} role="img" aria-label={label}/>;
 }
-function pfd(c,s,w,h) {
+export function pfd(c,s,w,h,boeing=false) {
   c.fillStyle='#080f16';c.fillRect(0,0,w,h);
   const publishedDeparture=s.airline?.navigation?.kind==='departure'&&s.airline.navigation.procedure;
   const taxi=s.levelId==='taxi',valid=taxi||indicatedSpeedValid(s);
   const speed=Math.round(taxi?s.airData.groundSpeed*KT:indicatedAirspeed(s)*1.94384),alt=Math.round(altitudeMSLFt(s));
   const route=s.route?.active,glide=s.mission?.kind==='dual-glide'&&s.mission.triggered;
   const vs=Math.round(s.verticalSpeed*196.85/10)*10;
-  text(c,s.thrustMode,10,13,12,green);text(c,s.af447?'ALTN LAW':glide?'GLIDE':s.goAround?'SRS':s.gsCaptured?'G/S':(route&&!s.route.inFinal||airlineNavigationActive(s))?'PATH':'ALT',145,13,13,green);text(c,s.af447?'MANUAL':s.lateralControl?.windFeasible===false?'UNABLE':s.goAround?'GA TRK':s.locCaptured?'LOC':route?(s.route.inFinal?'NAV':routeTarget(s).mode):airlineNavigationActive(s)?airlineTarget(s).mode:s.airline?.phase==='approach'?'NAV':'HDG',218,13,13,green);text(c,s.autoPilot?'AP1':'AP OFF',w-12,13,12,s.autoPilot?green:muted,'right');
-  text(c,s.af447?'SPD UNRELIABLE':'SPD '+Math.round(targetSpeed(s)),10,33,12,'#79d3f6');text(c,'V/S '+(vs>0?'+':'')+vs,166,33,12,white);text(c,(s.af447?'PROT LOST':s.flightDirector?'FD ':'')+(s.autoThrustActive?'A/THR':'')+(s.guidance.limited?' LIM':''),w-12,33,12,muted,'right');
+  text(c,s.thrustMode,10,13,12,green);text(c,s.af447?'ALTN LAW':glide?'GLIDE':s.goAround?'SRS':s.gsCaptured?'G/S':(route&&!s.route.inFinal||airlineNavigationActive(s))?'PATH':'ALT',145,13,13,green);text(c,s.af447?'MANUAL':s.lateralControl?.windFeasible===false?'UNABLE':s.goAround?'GA TRK':s.locCaptured?'LOC':route?(s.route.inFinal?'NAV':routeTarget(s).mode):airlineNavigationActive(s)?airlineTarget(s).mode:s.airline?.phase==='approach'?'NAV':'HDG',218,13,13,green);text(c,s.autoPilot?(boeing?'CMD':'AP1'):'AP OFF',w-12,13,12,s.autoPilot?green:muted,'right');
+  text(c,s.af447?'SPD UNRELIABLE':'SPD '+Math.round(targetSpeed(s)),10,33,12,'#79d3f6');text(c,'V/S '+(vs>0?'+':'')+vs,166,33,12,white);text(c,(s.af447?'PROT LOST':s.flightDirector?'FD ':'')+(s.autoThrustActive?(boeing?'A/T':'A/THR'):'')+(s.guidance.limited?' LIM':''),w-12,33,12,muted,'right');
   if(s.apprArmed&&(!s.locCaptured||!s.gsCaptured))text(c,[!s.locCaptured?'LOC':null,!s.gsCaptured?'G/S':null].filter(Boolean).join(' / ')+' ARM',148,33,10,'#79d3f6','right');
   const left=81,right=w-81,top=49,bottom=h-43,cx=w/2,cy=(top+bottom)/2;
   c.save();c.beginPath();c.rect(left,top,right-left,bottom-top);c.clip();
@@ -105,13 +105,17 @@ function pfd(c,s,w,h) {
   text(c,'RUD '+Math.round(s.controls.rudderApplied*100)+'%',12,h-6,10,muted);
   text(c,'β '+(s.airData.beta*DEG).toFixed(1)+'°',w-12,h-6,10,Math.abs(s.airData.beta)>.08?'#ffbf78':muted,'right');
   text(c,'RA '+Math.round(terrainRadioAltitude(s)*FT)+' FT',cx,h-6,11,terrainRadioAltitude(s)*FT<100?'#f6d64a':white,'center');
-  if(s.mission?.kind==='windshear'&&s.mission.triggered&&!s.mission.clear)text(c,'WINDSHEAR',cx,top+40,18,'#ff6b67','center',700);
+  if(!boeing&&s.mission?.kind==='windshear'&&s.mission.triggered&&!s.mission.clear)text(c,'WINDSHEAR',cx,top+40,18,'#ff6b67','center',700);
   if(s.historical)text(c,'RIVER VISUAL',cx,top+39,16,'#79d3f6','center',700);
   else if(!s.af447&&!s.systems.ils.localizer)text(c,'ILS LOST',cx,top+39,16,'#ffbf78','center',700);
   if(s.systems.thrustLocked)text(c,'THR LK',cx,top+39,16,'#ffbf78','center',700);
   if(s.terrain?.level)text(c,s.terrain.level===2?'PULL UP':'TERRAIN',cx,cy+76,21,s.terrain.level===2?'#ff7368':'#ffce85','center',700);
   if(s.flightEnvelope?.conditions.length)text(c,s.flightEnvelope.conditions[0].label.split(' · ')[0],cx,top+65,18,s.flightEnvelope.conditions[0].level==='warning'?'#ff8c80':'#ffce85','center',700);
   if(s.stallWarning?.level){const active=s.stallWarning.active;c.fillStyle=active?'#741c22':'#49331a';c.fillRect(cx-69,cy+37,138,29);text(c,active?'STALL':'HIGH AOA',cx,cy+52,22,active?'#ff9a91':'#ffce85','center',700);}
+  if(boeing&&s.alerts?.items.some(v=>v.label==='WINDSHEAR')){
+    c.fillStyle='#500910';c.fillRect(cx-80,top+23,160,30);
+    text(c,'WINDSHEAR',cx,top+38,23,'#ff6960','center',700);
+  }
   text(c,s.af447?'A330-203':s.levelId==='taxi'?'GS '+taxiRange:s.levelId==='handling'||s.levelId==='energy'?'IAS 200':s.mode==='takeoff'?'VR '+(s.ural178?166:aircraftDefinition(s).operations.rotationSpeedKt):'VAPP '+s.vapp,left+5,top+14,11,'#79d3f6');
 }
 export function heading(c,s,w,h) {
@@ -207,12 +211,14 @@ function groundNavigation(c,s,w,h){
   text(c,g.arrival?g.runwayVacated?'RUNWAY VACATED':'VACATE VIA '+g.exit:g.entryCleared?'ENTRY CLEARED':'HOLD SHORT OF '+rw,12,309,10,g.arrival||g.entryCleared?green:'#ffbf78');
 }
 function engine(c,s,w,h) {
-  const cockpit=aircraftDefinition(s).cockpit,radius=cockpit.engineGaugeRadius??43,numberSize=cockpit.engineGaugeNumberSize??24,positions=cockpit.configurationLayout??{};
+  const {cockpit,propulsion}=aircraftDefinition(s),radius=cockpit.engineGaugeRadius??43,numberSize=cockpit.engineGaugeNumberSize??24,positions=cockpit.configurationLayout??{};
   c.fillStyle='#080f16';c.fillRect(0,0,w,h);text(c,'发动机 / 构型',w/2,20,16,white,'center');
   for(const [index,engine]of s.engines.entries()){
     const cx=cockpit.engineGaugeCenters?.[index]??w*(index+.5)/s.engines.length,cy=cockpit.engineGaugeRows?.[index]??110,labelY=cockpit.engineGaugeLabels?.[index]??47,name='ENG '+(index+1);
     const n1=engine.n1,engineColor=engine.status==='running'?green:'#ffbf78';
-    text(c,name+(engine.status==='running'?'':engine.status==='failed'?' FAIL':' OFF'),cx,labelY,11,engine.status==='running'?muted:engineColor,'center');c.lineWidth=s.engines.length>2?5:7;c.strokeStyle='#34414e';c.beginPath();c.arc(cx,cy,radius,Math.PI,2*Math.PI);c.stroke();c.strokeStyle=engineColor;c.beginPath();c.arc(cx,cy,radius,Math.PI,Math.PI+Math.PI*n1/100);c.stroke();
+    const sleeve=propulsion.reverseTravelSeconds&&engine.reversePosition>0;
+    const suffix=engine.status!=='running'?(engine.status==='failed'?' FAIL':' OFF'):sleeve?(engine.thrustN<0?' REV':' TRANS'):'';
+    text(c,name+suffix,cx,labelY,11,engine.status==='running'?muted:engineColor,'center');c.lineWidth=s.engines.length>2?5:7;c.strokeStyle='#34414e';c.beginPath();c.arc(cx,cy,radius,Math.PI,2*Math.PI);c.stroke();c.strokeStyle=engineColor;c.beginPath();c.arc(cx,cy,radius,Math.PI,Math.PI+Math.PI*n1/100);c.stroke();
     text(c,n1.toFixed(1),cx,cy-9,numberSize,white,'center',600);text(c,'N1 %',cx,cy+17,10,muted,'center');
   }
   line(c,12,positions.line??145,w-12,positions.line??145,'#2c3b47');
@@ -224,8 +230,9 @@ function engine(c,s,w,h) {
   text(c,'CONF '+lift.conf+status,w-14,positions.flaps??214,13,lift.jam||lift.limited?'#ffbf78':green,'right');
   text(c,'SPLRS',14,positions.spoilers??245,13);text(c,s.spoilersDeployed?'DEPLOY':s.spoilersArmed?'ARM':'OFF',w-14,positions.spoilers??245,13,s.spoilersArmed?green:muted,'right');
   text(c,'A/BRK',14,positions.autobrake??274,13);text(c,s.autoBrake+(s.autoBrakeActive?' ON':''),w-14,positions.autobrake??274,13,s.autoBrake!=='OFF'?green:muted,'right');
-  const reverseActive=s.cx780?s.engines.some(e=>e.reversePosition>.95):s.reverse;
-  const reverseTransit=s.cx780&&s.reverse&&!reverseActive;
+  const reverseActive=propulsion.reverseTravelSeconds?s.engines.some(e=>e.reversePosition>.95&&e.thrustN<0):
+    s.cx780?s.engines.some(e=>e.reversePosition>.95):s.reverse;
+  const reverseTransit=(propulsion.reverseTravelSeconds||s.cx780)&&s.reverse&&!reverseActive;
   text(c,s.systems.emergencyPower?'EMER ELEC':reverseActive?'REV ACTIVE':reverseTransit?'REV SELECTED':s.thrustMode,
     w/2,positions.footer??302,11,reverseActive?green:reverseTransit?'#ffbf78':muted,'center');
 }

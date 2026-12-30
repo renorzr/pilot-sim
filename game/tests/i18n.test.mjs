@@ -56,7 +56,8 @@ test('game, cockpit and airline names are independent of saved paint identities'
  for(const d of aircraftRegistry.list()){
   const heading=t(d.cockpit.title,'en');
   checkEnglish(heading,d.id);
-  if(d.id==='737-300')assert.equal(heading,'737-300 / N75356');
+  if(d.id==='b747-400')assert.equal(heading,'B-165 / BOEING 747-400');
+  else if(d.id==='737-300')assert.equal(heading,'737-300 / N75356');
   else assert.ok(heading.startsWith(d.id==='a330-203'?'AIR FRANCE':'Cloudline'),d.id);
   for(const paint of aircraftLiveries(d.defaultAppearance)){
    checkEnglish(t(paint.name,'en'),paint.id);

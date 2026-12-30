@@ -68,3 +68,46 @@ export function integrateWheelBrakes(s,dt,{force,lift,heading,right,mu}){
  if(speed>0){force.x-=predicted.x/speed*prevent;force.z-=predicted.z/speed*prevent;}
  stepBrakeHeat(wheels,dt,ground,{water:s.cx780.cooling});
 }
+
+// Main-gear braking profile for aircraft with individual tyre reactions.
+// Do not transfer weight carried by the nose or the belly to braked axles.
+export function mainWheelResistance(s,brake,mu,mass,speed,dt){
+ const wheels=s.runwayContact?.wheels??[];
+ const mainLoad=wheels.reduce((sum,w)=>sum+(w.kind==='main'?w.normalN:0),0);
+ const rolling=Math.min(mass*(.16+speed*.004),mu*(s.runwayContact?.supportN??0));
+ const available=Math.min(brake*mass,.62*mu*mainLoad);
+ const applied=Math.min(available,Math.max(0,speed*mass/dt-rolling));
+ s.wheelBrakeForces={};
+ for(const w of wheels)s.wheelBrakeForces[w.id]=w.kind==='main'&&mainLoad>0?applied*w.normalN/mainLoad:0;
+ s.wheelBrakeN=applied;
+ return Math.min(rolling+applied,speed*mass/dt);
+}
+
+export function updateLandingDevices(s,d){
+ const contact=s.landed&&!s.airborne&&!s.goAround&&s.runwayContact?.supported&&
+  s.runwayContact.wheels.some(w=>w.kind==='main'&&w.normalN>0);
+ const idle=s.throttle<d.thrust.idleThreshold&&s.engines.every(e=>
+  (e.lever??s.throttle)<d.thrust.idleThreshold&&e.thrustN<=e.maxThrustN*d.propulsion.reverseIdleSpool);
+ s.spoilersDeployed=!!(contact&&idle&&s.spoilersArmed);
+ if(contact&&s.brake&&s.autoBrake!=='OFF'){
+  s.autoBrake='OFF';
+  s.autoBrakeDisarmed=true;
+ }
+ s.autoBrakeActive=s.spoilersDeployed&&!s.systems.autoBrakeUnavailable&&s.autoBrake!=='OFF';
+ if(!contact){s.wheelBrakeForces={};s.wheelBrakeN=0;s.controls.noseSteering=0;}
+}
+
+// Keep unwrapped phases for interpolation and reverse seeks. A wheel
+// begins rolling only when its own contact carries a load.
+export function updateWheelRotation(s,d,dt){
+ const angles=s.wheelRotation??={};
+ if(!s.runwayContact?.supported)return;
+ const forward=s.velocity.x*Math.sin(s.yaw)-s.velocity.z*Math.cos(s.yaw);
+ for(const group of d.geometry.runwayContact.groups){
+  group.axles.forEach((axle,i)=>{
+   const key=group.id+'-'+i;
+   if(s.runwayContact.loads[key]>0)
+    angles[key]=(angles[key]??0)+(forward-s.yawRate*axle.x)*dt/group.radius;
+  });
+ }
+}

@@ -82,6 +82,7 @@ export function initializeRunwayContact(s){
  // Settle the static, asymmetric nose/main load with the same constraints.
  const saved={...s.velocity};for(let i=0;i<400;i++)integrateRunwayMotion(s,{x:0,y:-massOf(s)*G,z:0},1/240,{attitude:true,initializing:true});
  s.velocity=saved;s.pitchRate=s.rollRate=0;s.runwayContact.touchdown=null;Object.assign(s.runwayContact,contactTelemetry(s));
+ if(spec.tyreFlexM)distributeTyreLoads(s.runwayContact,spec);
 }
 
 export function sweptRunwayBody(previous,current){
@@ -116,6 +117,21 @@ function bodyFeedback(s,hit,dt,spec,incoming){
  if(normalSpeed< -3||c.damage>=1||!tail&&normalSpeed< -1){s.impact={type:'runway',part:hit.part,...hit.point,time:s.time,normalSpeed,impulse};s.result={success:false,physicalSuccess:false,levelCleared:false,title:s.gearPosition<.98?'起落架未到位':tail?'机尾撞击跑道 / Tail strike':'机体撞击跑道 / Airframe impact',detail:s.gearPosition<.98?'提前放下起落架，确认三绿灯后再着陆。':'实际机体接触及冲击超过承受范围。',score:0};}
  const contactSpeed=s.velocity.y+j.pitch*s.pitchRate+j.roll*s.rollRate;
  return{j,impulse:Math.max(0,-contactSpeed/effective),normalSpeed};
+}
+
+// The rigid contact solve returns one resultant per strut. A very small
+// pitch can leave only the aft pair carrying that entire load. For rolling
+// and braking, spread the reaction across tyres within the tread compliance
+// band on that same bogie. Preserve total reaction and the solved attitude.
+function distributeTyreLoads(c,spec){
+ for(const group of spec.groups){
+  const wheels=c.wheels.filter(w=>w.group===group.id);
+  const load=wheels.reduce((total,w)=>total+w.normalN,0);
+  if(!load)continue;
+  const weight=w=>w.gap===null?0:clamp(1-w.gap/spec.tyreFlexM,0,1);
+  const sum=wheels.reduce((total,w)=>total+weight(w),0);
+  if(sum>0)for(const w of wheels)c.loads[w.id]=w.normalN=load*weight(w)/sum;
+ }
 }
 
 // Implicit spring/damper suspension with unilateral sequential impulses. The
@@ -191,6 +207,7 @@ export function integrateRunwayMotion(s,force,dt,{attitude=false,initializing=fa
  if(initializing){c.supportN=support;c.supported=true;return c;}
  c.supportN=support;c.supported=support>m*G*.005;c.recontact=firstTouch&&!c.flightEstablished?firstTouch:null;c.touchdown=c.flightEstablished?firstTouch:null;if(c.touchdown)c.flightEstablished=false;
  const telemetry=contactTelemetry(s);c.wheels=telemetry.wheels;c.body=telemetry.body;c.minWheelGap=Math.min(...c.wheels.filter(w=>w.gap!==null).map(w=>w.gap));
+ if(spec.tyreFlexM)distributeTyreLoads(c,spec);
  // Millimetre strut unloads during rotation can close again a few ticks later.
  // Confirm a clear tyre envelope before publishing departure; forces and pose
  // continue unchanged while this contact-phase hysteresis is pending.

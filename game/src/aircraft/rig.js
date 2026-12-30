@@ -51,7 +51,10 @@ export function createAircraftRig(get,d){
   const fanAngles={};
   for(const f of fans){const e=s.engines?.[f.engine],spool=clamp(e?.spool??0),n1=clamp(e?.n1??(e?.status==='running'?d.propulsion.idleN1+spool*d.propulsion.n1Range:0),0,100),rate=n1/100*settings.fanRate;f.angle=(f.angle+elapsed*rate)%(Math.PI*2);if(f.object)f.object.rotation[f.axis]=f.angle;fanAngles[f.key]=f.angle;}
   const gs=s.airData?.groundSpeed??Math.hypot(s.velocity?.x??0,s.velocity?.z??0);wheelPhase=(wheelPhase+elapsed*Math.max(0,gs)/settings.wheelRadius)%(Math.PI*2);
-  for(const w of wheels)if(w.object)w.object.rotation.x=motion&&noseWheels.has(w)?motion.spin:wheelPhase*w.scale;
+  for(const w of wheels)if(w.object){
+   const phase=w.contact?(s.wheelRotation?.[w.contact]??0):wheelPhase;
+   w.object.rotation.x=motion&&noseWheels.has(w)?motion.spin:phase*w.scale;
+  }
   for(const l of lamps){if(!l.object)continue;if(l.kind==='beacon')l.object.visible=time%1.1<.13;else if(l.kind==='strobe'){const p=time%1.25;l.object.visible=p<.045||p>.11&&p<.155;}else l.object.visible=gear>.1||(!s.airborne&&(s.throttle??0)>.15);}
   return{gearPosition:gear,flapPosition:flaps,slatFraction:surfaces.slatFraction,slatAngle,flapAngle:signals.flapAngle,spoilersDeployed:spoiler,noseSteering:steer,engines:(s.engines||[]).map(e=>({status:e.status,spool:e.spool,n1:e.n1})),fanAngles,time,surfaces:{pitch,roll,rudder,...surfaces}};
  }};

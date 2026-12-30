@@ -79,3 +79,6 @@
  position:absolute;left:0;width:100%;height:14%;border-radius:.5cqw;
  background:linear-gradient(#fff5db,#957c61 43%,#3c3127 54%,#c8b297);
 }
+.kt-glass {position:absolute;inset:0;width:100%;height:46.37%;pointer-events:none}
+.toolbar-actions .kt-wiper {font:700 11px monospace;padding:0 6px;height:var(--tool-size);color:#ebeff2;background:transparent;border:1px solid transparent;border-radius:6px}
+.toolbar-actions .kt-wiper[aria-pressed=true] {color:#8bf6bf;border-color:#67b594;background:#18372e}

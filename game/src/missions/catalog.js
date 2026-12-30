@@ -1,3 +1,4 @@
+import kaiTak from '../history/kai-tak/manifest.json' with {type:'json'};
 import {taxiRange,TAXI_SPEED_POLICY as taxi} from './taxi-speed.js';
 import {trainingOrder,trainingStages} from './menu-catalog.js';
 import {flightIdentity,trainingIdentity} from './flight-identity.js';
@@ -114,6 +115,18 @@ HISTORICAL_MISSIONS.push({
  keys:'↓ 拉平 · Z 慢车 · V 反推 · 空格 刹车 · W / S 推力 · ← / → 转向',
  finalDistance:3350,massTonnes:265,landingConfig:4,duration:'约 1–2 分钟',
  requiresLanding:true,weather:{runwayFriction:.29,rain:.58,overcast:.72,visibility:9500},
+});
+HISTORICAL_MISSIONS.push({
+ ...base,id:kaiTak.levelId,eventDate:'1993-11-04',stage:'history',airportId:kaiTak.id,
+ recordedAirport:true,order:9,category:'历史改编',scenario:'kai-tak',difficulty:3,
+ aircraftModel:'b747-400',fixedAppearance:HISTORICAL_MISSIONS.find(l=>l.id==='history-ci605').fixedAppearance,
+ title:'启德 13 · 华航 605',focus:'偏置 IGS、目视右转与风切变',
+ goal:'从香港西部海域进近，判断风雨变化，在湿跑道上安全停稳。',
+ description:'CMD 和 A/T 已接通。棋盘山前接管，沿灯光右转。无目视参考或遇严重切变时复飞，正爬升后用 CMD 和 A/T 返场。',
+ objectives:['截获 088° IGS 和 3.1° 下滑道','观察维港雨幕和雷达，准备复飞','沿弧形灯手飞右转约 47°，对正 13'],
+ keys:'方向键 手飞 · R 雨刷 · W 加推力至 TOGA · A / U 自动驾驶与自动油门 · Z 慢车 · 空格 刹车',
+ massTonnes:265,landingConfig:4,duration:'约 3–5 分钟',requiresLanding:true,
+ weather:{runwayFriction:.29,cloudBase:650}
 });
 export const ALL_MISSIONS=[...TRAINING_MISSIONS,...OPTIONAL_CHALLENGES,...AIRPORT_MISSIONS,...AIRLINE_ROUTES,...HISTORICAL_MISSIONS];
 export const playableLevel=id=>ALL_MISSIONS.find(l=>l.id===id)??null;

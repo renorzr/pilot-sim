@@ -11,11 +11,11 @@ import {initializeExpanded,beforeExpanded,afterExpanded,expandedChecks,expandedI
 import {getLevel} from './catalog.js';
 import {FT,KT,RAD,RUNWAY,clamp,wrap} from '../sim/constants.js';
 import {setEngineStatus} from '../sim/engines.js';
-import {runwayHeading} from '../airports/registry.js';
+import {runwayHeading,runwayOf} from '../airports/registry.js';
 
 export function initializeLevel(s,level,options={}){
  s.levelId=level.id;
- if(level.id==='history-ci605'){
+ if(level.id==='history-ci605'||level.scenario==='kai-tak'){
   s.ci605={id:level.id,revision:level.revision,mode:'challenge'};
   Object.assign(s.radio,{pilotVoice:'h',copilotVoice:'g',towerVoice:'e'});
   s.radio.towerVoices[s.airportId]='e';
@@ -29,7 +29,7 @@ export function initializeLevel(s,level,options={}){
   s.checkpointLabel='关卡起点';
  }
  if(level.kind==='autopilot')initializeAutopilot(s);
- initializeExpanded(s,level);initializeArrival(s,level,options.arrivalStart);s.weather.ambientTurbulence=options.weather?.ambientTurbulence??.2;
+ initializeExpanded(s,level);if(level.scenario!=='kai-tak')initializeArrival(s,level,options.arrivalStart);s.weather.ambientTurbulence=options.weather?.ambientTurbulence??.2;
  if(airExercise(s))initializeAirExercise(s);
  if(s.trainingFlight&&(airExercise(s)||level.kind==='autopilot'))queueRadio(s,'exercise');
  if(level.kind==='windshear'){
@@ -143,7 +143,12 @@ export function afterLevelPhysics(s,dt,previous,checkpoint,emit){
     const ils=l.id!=='ils-approach'||(s.locCaptured&&s.gsCaptured&&s.touchdown?.manual&&s.airData.groundSpeed<.6&&[1000,500].every((height,i)=>s.gates[i]?.height===height));
     const basic=(s.levelId!=='basic-landing'||(s.airData.groundSpeed<.6&&Math.abs(s.x)<RUNWAY.width/2&&s.z>=-RUNWAY.length&&s.z<=5&&!s.goAround));
     const gates=ils&&basic&&(!s.arrival||preparedAtTouchdown(s))&&(l.scenario!=='full'||(s.gates.length===2&&s.gates.every(g=>g.passed&&!g.preset)&&s.landingChecklistConfirmed));
-    if(s.ci605)s.result.physicalSuccess=!!(s.touchdown?.manual&&s.airData.groundSpeed<.6&&s.z>=-RUNWAY.length&&Math.abs(s.x)<RUNWAY.width/2);
+    if(s.ci605){
+     const runway=s.kaiTak?runwayOf(s):RUNWAY;
+     const visual=!s.kaiTak||s.kaiTak.visual&&s.touchdown?.visualReferences&&s.z<=5;
+     s.result.physicalSuccess=!!(visual&&s.touchdown?.manual&&s.airData.groundSpeed<.6&&
+      s.z>=-runway.length&&Math.abs(s.x)<runway.width/2);
+    }
     s.result.levelCleared=gates&&!m.practice&&(!s.ci605||s.result.physicalSuccess);
     if(!gates){s.result.title='已停稳 · 稳定进近待完善';s.result.detail=l.scenario==='full'?'接地前需完成着陆构型、检查单并通过两个稳定检查点，可重试本关。':'接地前需完成实际着陆构型和检查单，可重试本关。';}
    }else{s.result.levelCleared=false;s.result.detail=m.kind==='landing'?'复飞是有效的安全选择。本关着陆目标尚未完成，可重新练习进近。':'本关目标是识别异常并脱离，请按关卡目标重试。';}

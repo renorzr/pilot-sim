@@ -1,3 +1,5 @@
+import {beamPoint} from './history/kai-tak/path.js';
+import {radarReturns} from './history/kai-tak/radar.js';
 import {taxiRange} from './missions/taxi-speed.js';
 import {highLiftStatus} from './sim/configuration.js';
 import {routeTarget} from './missions/route.js';
@@ -50,7 +52,7 @@ export function pfd(c,s,w,h,boeing=false) {
   const speed=Math.round(taxi?s.airData.groundSpeed*KT:indicatedAirspeed(s)*1.94384),alt=Math.round(altitudeMSLFt(s));
   const route=s.route?.active,glide=s.mission?.kind==='dual-glide'&&s.mission.triggered;
   const vs=Math.round(s.verticalSpeed*196.85/10)*10;
-  text(c,s.thrustMode,10,13,12,green);text(c,s.af447?'ALTN LAW':glide?'GLIDE':s.goAround?'SRS':s.gsCaptured?'G/S':(route&&!s.route.inFinal||airlineNavigationActive(s))?'PATH':'ALT',145,13,13,green);text(c,s.af447?'MANUAL':s.lateralControl?.windFeasible===false?'UNABLE':s.goAround?'GA TRK':s.locCaptured?'LOC':route?(s.route.inFinal?'NAV':routeTarget(s).mode):airlineNavigationActive(s)?airlineTarget(s).mode:s.airline?.phase==='approach'?'NAV':'HDG',218,13,13,green);text(c,s.autoPilot?(boeing?'CMD':'AP1'):'AP OFF',w-12,13,12,s.autoPilot?green:muted,'right');
+  text(c,s.thrustMode,10,13,12,green);text(c,s.kaiTak?.visual?'VIS':s.af447?'ALTN LAW':glide?'GLIDE':s.goAround?'SRS':s.gsCaptured?'G/S':(route&&!s.route.inFinal||airlineNavigationActive(s))?'PATH':'ALT',145,13,13,green);text(c,s.kaiTak?.visual?'MANUAL':s.af447?'MANUAL':s.lateralControl?.windFeasible===false?'UNABLE':s.goAround?'GA TRK':s.locCaptured?'LOC':route?(s.route.inFinal?'NAV':routeTarget(s).mode):airlineNavigationActive(s)?airlineTarget(s).mode:s.airline?.phase==='approach'?'NAV':'HDG',218,13,13,green);text(c,s.autoPilot?(boeing?'CMD':'AP1'):'AP OFF',w-12,13,12,s.autoPilot?green:muted,'right');
   text(c,s.af447?'SPD UNRELIABLE':'SPD '+Math.round(targetSpeed(s)),10,33,12,'#79d3f6');text(c,'V/S '+(vs>0?'+':'')+vs,166,33,12,white);text(c,(s.af447?'PROT LOST':s.flightDirector?'FD ':'')+(s.autoThrustActive?(boeing?'A/T':'A/THR'):'')+(s.guidance.limited?' LIM':''),w-12,33,12,muted,'right');
   if(s.apprArmed&&(!s.locCaptured||!s.gsCaptured))text(c,[!s.locCaptured?'LOC':null,!s.gsCaptured?'G/S':null].filter(Boolean).join(' / ')+' ARM',148,33,10,'#79d3f6','right');
   const left=81,right=w-81,top=49,bottom=h-43,cx=w/2,cy=(top+bottom)/2;
@@ -71,7 +73,7 @@ export function pfd(c,s,w,h,boeing=false) {
     const rad=a/DEG;const r=100;
     line(c,cx+Math.sin(rad)*r,top+110-Math.cos(rad)*r,cx+Math.sin(rad)*(r+7),top+110-Math.cos(rad)*(r+7),white,1.5);
   }
-  if(s.flightDirector&&s.airborne){const dx=clamp((s.guidance.roll-s.roll)/.25,-1,1)*65,dy=clamp((s.guidance.pitch-s.pitch)/.10,-1,1)*65;line(c,cx+dx,cy-54,cx+dx,cy+54,'#68ef79',2);line(c,cx-65,cy-dy,cx+65,cy-dy,'#68ef79',2);}
+  if(s.flightDirector&&!s.kaiTak?.visual&&s.airborne){const dx=clamp((s.guidance.roll-s.roll)/.25,-1,1)*65,dy=clamp((s.guidance.pitch-s.pitch)/.10,-1,1)*65;line(c,cx+dx,cy-54,cx+dx,cy+54,'#68ef79',2);line(c,cx-65,cy-dy,cx+65,cy-dy,'#68ef79',2);}
   polygon(c,[[cx,cy-9],[cx-11,cy+9],[cx+11,cy+9]],yellow);
   line(c,cx-69,cy,cx-20,cy,yellow,4);line(c,cx+20,cy,cx+69,cy,yellow,4);
   line(c,cx-20,cy,cx-20,cy+8,yellow,4);line(c,cx+20,cy,cx+20,cy+8,yellow,4);
@@ -101,7 +103,7 @@ export function pfd(c,s,w,h,boeing=false) {
   c.fillStyle='#0c1721';
   c.beginPath();c.moveTo(w-12,cy-18);c.lineTo(w-63,cy-18);c.lineTo(w-76,cy);c.lineTo(w-63,cy+18);c.lineTo(w-12,cy+18);c.closePath();c.fill();c.stroke();
   text(c,alt,w-40,cy,23,white,'center',600);
-  if(s.mode==='landing'&&!s.goAround&&runwayOf(s).navigation?.igsMagneticDeg==null&&s.systems.ils.localizer&&s.systems.ils.glideSlope&&s.mission?.kind!=='dual-glide'){for(const dx of[-60,-30,0,30,60]){c.beginPath();c.strokeStyle=muted;c.arc(cx+dx,h-24,2,0,Math.PI*2);c.stroke();}const lx=cx-clamp(s.locDeviation,-1.2,1.2)*60;polygon(c,[[lx,h-30],[lx+5,h-24],[lx,h-18],[lx-5,h-24]],'#ef91ed');for(const dy of[-60,-30,0,30,60]){c.beginPath();c.strokeStyle=muted;c.arc(right-10,cy+dy,2,0,Math.PI*2);c.stroke();}const gy=cy+clamp(s.glideDeviation,-1.2,1.2)*60;polygon(c,[[right-15,gy],[right-10,gy-5],[right-5,gy],[right-10,gy+5]],'#ef91ed');}
+  if(s.mode==='landing'&&!s.goAround&&(s.kaiTak?!s.kaiTak.visual:runwayOf(s).navigation?.igsMagneticDeg==null)&&s.systems.ils.localizer&&s.systems.ils.glideSlope&&s.mission?.kind!=='dual-glide'){for(const dx of[-60,-30,0,30,60]){c.beginPath();c.strokeStyle=muted;c.arc(cx+dx,h-24,2,0,Math.PI*2);c.stroke();}const lx=cx-clamp(s.locDeviation,-1.2,1.2)*60;polygon(c,[[lx,h-30],[lx+5,h-24],[lx,h-18],[lx-5,h-24]],'#ef91ed');for(const dy of[-60,-30,0,30,60]){c.beginPath();c.strokeStyle=muted;c.arc(right-10,cy+dy,2,0,Math.PI*2);c.stroke();}const gy=cy+clamp(s.glideDeviation,-1.2,1.2)*60;polygon(c,[[right-15,gy],[right-10,gy-5],[right-5,gy],[right-10,gy+5]],'#ef91ed');}
   text(c,'RUD '+Math.round(s.controls.rudderApplied*100)+'%',12,h-6,10,muted);
   text(c,'β '+(s.airData.beta*DEG).toFixed(1)+'°',w-12,h-6,10,Math.abs(s.airData.beta)>.08?'#ffbf78':muted,'right');
   text(c,'RA '+Math.round(terrainRadioAltitude(s)*FT)+' FT',cx,h-6,11,terrainRadioAltitude(s)*FT<100?'#f6d64a':white,'center');
@@ -112,9 +114,10 @@ export function pfd(c,s,w,h,boeing=false) {
   if(s.terrain?.level)text(c,s.terrain.level===2?'PULL UP':'TERRAIN',cx,cy+76,21,s.terrain.level===2?'#ff7368':'#ffce85','center',700);
   if(s.flightEnvelope?.conditions.length)text(c,s.flightEnvelope.conditions[0].label.split(' · ')[0],cx,top+65,18,s.flightEnvelope.conditions[0].level==='warning'?'#ff8c80':'#ffce85','center',700);
   if(s.stallWarning?.level){const active=s.stallWarning.active;c.fillStyle=active?'#741c22':'#49331a';c.fillRect(cx-69,cy+37,138,29);text(c,active?'STALL':'HIGH AOA',cx,cy+52,22,active?'#ff9a91':'#ffce85','center',700);}
-  if(boeing&&s.alerts?.items.some(v=>v.label==='WINDSHEAR')){
-    c.fillStyle='#500910';c.fillRect(cx-80,top+23,160,30);
-    text(c,'WINDSHEAR',cx,top+38,23,'#ff6960','center',700);
+  const shear=boeing&&s.alerts?.items.find(v=>v.label==='WINDSHEAR');
+  if(shear){
+    c.fillStyle=shear.level==='warning'?'#500910':'#432d09';c.fillRect(cx-80,top+23,160,30);
+    text(c,'WINDSHEAR',cx,top+38,23,shear.level==='warning'?'#ff6960':'#ffbd40','center',700);
   }
   text(c,s.af447?'A330-203':s.levelId==='taxi'?'GS '+taxiRange:s.levelId==='handling'||s.levelId==='energy'?'IAS 200':s.mode==='takeoff'?'VR '+(s.ural178?166:aircraftDefinition(s).operations.rotationSpeedKt):'VAPP '+s.vapp,left+5,top+14,11,'#79d3f6');
 }
@@ -126,16 +129,30 @@ export function heading(c,s,w,h) {
   if(groundActive(s)){groundNavigation(c,s,w,h);return;}
   c.fillStyle='#080f16';c.fillRect(0,0,w,h);
   const runway=runwayOf(s),airlineNav=airlineNavigationActive(s)?s.airline.navigation:null;
-  const igs=runway.navigation?.igsMagneticDeg;
-  text(c,igs!=null?'IGS '+runway.id:airlineNav?'导航 · 航班航路':s.route?.active?'导航 · 训练航线':s.mission?.kind==='dual-glide'?'导航 · 滑翔':`导航 · ILS ${runway.id}`,12,22,15);text(c,String(Math.round((runwayHeading(s)+s.yaw*DEG+360)%360)).padStart(3,'0')+'°',w-12,22,17,green,'right');
-  const cx=w/2,py=243,range=airlineNav?20:s.route?.active?12:s.z/NM>5?12:5,scale=190/range;
+  const igs=runway.navigation?.igsMagneticDeg,k=s.kaiTak;
+  const magnetic=runwayHeading(s)-(k?.path.variation??0),distance=k?.nav.distance??s.z;
+  text(c,igs!=null?'IGS '+runway.id:airlineNav?'导航 · 航班航路':s.route?.active?'导航 · 训练航线':s.mission?.kind==='dual-glide'?'导航 · 滑翔':`导航 · ILS ${runway.id}`,12,22,15);text(c,String(Math.round((magnetic+s.yaw*DEG+360)%360)).padStart(3,'0')+'°',w-12,22,17,green,'right');
+  const cx=w/2,py=243,range=airlineNav?20:s.route?.active?12:distance/NM>5?12:5,scale=190/range;
   function map(x,z){const dx=x-s.x,dz=s.z-z;return[cx+(dx*Math.cos(s.yaw)-dz*Math.sin(s.yaw))/NM*scale,py-(dx*Math.sin(s.yaw)+dz*Math.cos(s.yaw))/NM*scale];}
   c.save();c.beginPath();c.rect(8,45,w-16,218);c.clip();
+  if(k){
+    radarReturns(s,range*NM,(x,z,v)=>{
+      const [u,b]=map(x,z);
+      c.fillStyle=v>.76?'#ed3a36':v>.47?'#ebbc22':'#12994d';
+      c.fillRect(u-2,b-2,5,5);
+    });
+  }
   for(const r of [95,190]){c.beginPath();c.strokeStyle='#30414d';c.lineWidth=1;c.arc(cx,py,r,Math.PI,Math.PI*2);c.stroke();}
   for(const x of [cx-70,cx,cx+70])line(c,x,48,x,258,'#172b37');
   // The historical offset approach turns onto final by visual reference.
   // Plot the lead-in arc and omit the straight-in ILS deviations.
   if(igs!=null){
+    if(k){
+      const far=beamPoint(k.path,22000);
+      c.setLineDash([5,4]);
+      line(c,...map(far.x,far.z),...map(k.path.x,k.path.z),s.locCaptured?green:'#d785de',1.5);
+      c.setLineDash([]);
+    }
     const lights=airportOf(s).scenery.lights;
     let previous=map(0,0);
     for(const p of lights){
@@ -157,13 +174,15 @@ export function heading(c,s,w,h) {
   polygon(c,[[cx,py-13],[cx-9,py+8],[cx,py+3],[cx+9,py+8]],yellow);
   c.restore();text(c,range+' NM',14,60,11,muted);
   text(c,'GS '+Math.round(s.airData.groundSpeed*KT)+' / TAS '+Math.round(s.airData.tas*KT),w-12,60,10,white,'right');
-  const localWind=windReadout(s.airData.wind,runwayHeading(s));
+  if(k)text(c,'WXR · '+k.round,14,77,11,green);
+  const localWind=windReadout(s.airData.wind,magnetic);
   text(c,'WIND '+Math.round(localWind.directionDeg)+'° / '+Math.round(localWind.speedKt)+' KT',w-12,77,10,s.airData.disturbanceStrength>.045?'#ffbf78':muted,'right');
   if(Math.abs(localWind.verticalFpm)>30)text(c,'W/V '+Math.round(localWind.verticalFpm)+' FT/MIN',w-12,93,10,'#ffbf78','right');
   const drift=s.airData.groundTrack-s.yaw;line(c,cx,py,cx+Math.sin(drift)*35,py-Math.cos(drift)*35,'#79d3f6',1);
   line(c,12,271,w-12,271,'#2c3b47');
-  text(c,'DIST',14,289,10,muted);text(c,s.z>0?(s.z/NM).toFixed(1)+' NM':s.landed?'滑跑':'跑道上空',w-14,289,16,green,'right');
-  if(s.terrain?.level)text(c,'TERR '+Math.round(s.terrain.clearanceFt)+' FT / '+(s.terrain.timeToImpact?`${s.terrain.timeToImpact} S`:'AHEAD'),14,309,12,s.terrain.level===2?'#ff7368':'#ffce85');
+  text(c,'DIST',14,289,10,muted);text(c,distance>0?(distance/NM).toFixed(1)+' NM':s.landed?'滑跑':'跑道上空',w-14,289,16,green,'right');
+  if(k&&!k.visual&&!s.goAround)text(c,'IGS 088°   LOC '+s.locDeviation.toFixed(2)+'  G/S '+s.glideDeviation.toFixed(2),14,309,11,green);
+  else if(s.terrain?.level)text(c,'TERR '+Math.round(s.terrain.clearanceFt)+' FT / '+(s.terrain.timeToImpact?`${s.terrain.timeToImpact} S`:'AHEAD'),14,309,12,s.terrain.level===2?'#ff7368':'#ffce85');
   else if(s.mission?.kind==='dual-glide'){const reach=glideInfo(s);text(c,'估算可达 '+(reach.range/1000).toFixed(1)+' km',14,309,11,reach.margin>=0?green:'#ffbf78');}
   else if(airlineNav){const t=airlineTarget(s);text(c,`${t.name} / ${Math.round(t.altitude+(airlineNav.elevationFt||0))} FT${airlineNav.procedure?' MSL':''}`,14,309,10,'#79d3f6');}
   else if(s.route?.active)text(c,`${s.route.points[s.route.index].name} / ${Math.round(s.route.targetAltitude)} FT`,14,309,10,'#79d3f6');

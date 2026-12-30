@@ -235,12 +235,29 @@ checkpoint. Skipping taxi releases the guide immediately.
 
 The driver measures progress near the active mission segment. The normal
 spacing from the cockpit increases from 34 to 48 metres with ground speed.
+For the 747 upper deck the same van starts pulling ahead as manual taxi
+becomes available after pushback or runway vacation. Its straight-line
+target is 76–86 metres ahead of the cockpit along the route. As the van
+moves off the nose in a bend, the target returns toward normal spacing.
+The cockpit view stays fixed relative to the pilot. The glare shield can
+hide the van at pickup and a sharp turn can take it outside the windshield.
 The guide slows for bends, waits for the aircraft and yields to existing jobs.
 Speed and front bumper displacement are capped at 50 km/h (about 27 kt)
 on each physics step, including permitted crossings and withdrawal. Slow down
 to maintain separation even within the recommended 25–30 kt taxi range.
 A full side-to-side crossing requires a reservation through the far side.
 At the end of a leg the van pulls off the route and remains in its bay.
+
+The [747 escort traces](qa/b747-escort.csv) cover YJ2101 from pushback
+release at Daxing 107 through the Y7/G bend at night and YJ3129 from LAX
+25R vacation via B4 to tug entry for 86B. Each flight and viewport pair
+is one cockpit run sampled every 0.2 s. Vehicle X/Z are front bumper
+coordinates. The eye-relative columns use the roof beacon. Route gap
+uses centreline stations and is blank before the route is cached or
+once withdrawal begins. The rendered flag identifies captured frames.
+On YJ2101 the beacon moves beyond the right edge at 64.8–79.4 s in the
+wide view and 63.8–80.2 s in 4:3. The turn and slowdown are visible
+before this interval and the same vehicle returns as the nose aligns.
 
 Physical contact with a moving, waiting or parked guide ends the attempt.
 Each ground step sweeps the vehicle body, sign and lights in the aircraft

@@ -1,3 +1,4 @@
+import {is747} from '../aircraft/b747-controls.js';
 import {guideSUV} from './guide-suv.js';
 import {pushTractor} from './service.js';
 import {aircraftContacts} from '../aircraft/contact-anchors.js';
@@ -292,6 +293,18 @@ function rendezvous(track,route,leg){
  return join+20<leg.turn?join+5:leg.end;
 }
 
+// From the 747 upper deck the rear sign clears the wipers at about 70 m
+// forward of the eye. Ease off as the route turns across the nose, then
+// open the gap again as the aircraft aligns with the outbound taxiway.
+function upperDeckGap(s,car,eye,speed,gap){
+ const dx=car.x-s.x,dz=car.z-s.z,c=Math.cos(s.yaw),t=Math.sin(s.yaw);
+ const bearing=Math.atan2(Math.abs(dx*c+dz*t),dx*t-dz*c-eye);
+ // Stay inside the taxi lesson's 95 m scoring window.
+ const straight=s.levelId==='taxi'?92:eye+76+Math.min(10,speed*1.5);
+ const turn=clamp((bearing-.12)/.9,0,1);
+ return straight+(gap-straight)*turn;
+}
+
 export function stepGuide(s,dt,occupied,stagingClear=()=>true){
  const t=s.traffic,g=s.ground;
  let car=t.guide;
@@ -347,11 +360,14 @@ export function stepGuide(s,dt,occupied,stagingClear=()=>true){
  const bend=guidePose(track,leg,car.d+12).yaw-guidePose(track,leg,car.d-4).yaw;
  const limit=GUIDE_MAX_SPEED/(1+2*Math.abs(Math.sin(bend/2)));
  const leaving=car.d>=leg.turn;
- let target=clamp(speed+(gap-delta)*.45,0,limit);
+ const upperDeck=is747(s)&&!joining&&!waiting&&!leaving&&Number.isFinite(car.x)&&
+  (g.arrival?g.stage==='taxi-in':g.stage==='taxi'&&g.standReleased);
+ const spacing=upperDeck?upperDeckGap(s,car,eye,speed,gap):gap;
+ let target=clamp(speed+(spacing-delta)*.45,0,limit);
  if(g.stage==='tow-stop')target=Math.min(8,limit);
  if(waiting)target=0;
  if(joining)target=Math.min(limit,Math.sqrt(7*(car.join-car.d)));
- if(staging||error>24||!g.arrival&&g.distance===0&&speed<.1)target=0;
+ if(staging||error>24||!upperDeck&&!g.arrival&&g.distance===0&&speed<.1)target=0;
  if(leaving)target=Math.min(8,Math.sqrt(7*(leg.end-car.d)));
 
  // Acquire the crossing and a clear downstream berth together, before

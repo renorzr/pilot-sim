@@ -249,9 +249,9 @@ test('handoff, waiting, priority, resume, restore and skip',()=>{
 
 // Start from isolated rollout inputs as in arrival-taxi.test.mjs. Only
 // controls drive the aircraft after initialisation. No landing is scored.
-function rollout(options){
+function rollout(options,z=-940){
  const s=createFlight('landing',options);
- Object.assign(s,{x:0,z:-940,yaw:0,roll:0,pitch:0,gear:true,gearPosition:1,airborne:false,landed:true,
+ Object.assign(s,{x:0,z,yaw:0,roll:0,pitch:0,gear:true,gearPosition:1,airborne:false,landed:true,
   velocity:{x:0,y:0,z:0},speed:7,verticalSpeed:0,throttle:0,
   airline:{arrivalReached:true,destination:s.airportId,navigation:{kind:'arrival',inFinal:true}}});
  initializeRunwayContact(s);
@@ -438,10 +438,10 @@ test('diversion keeps the same guide and airport change releases it',()=>{
 // Synthetic route probes exercise traffic only. They never advance flight
 // physics, award a clearance or report a mission result.
 for(const base of AIRPORTS)test('continuous escort and vacated bay '+base.id,()=>{
- for(const {id} of runwayOptions(base)){
+ for(const {id} of runwayOptions(base))for(const model of ['a320','b747-400']){
   const airportId=airportRunwayId(base,id);
-  if(!departureOf(airportId))continue;
-  const s={airportId,aircraft:{model:'a320'},time:0,velocity:{x:6,z:0},
+  if(!departureOf(airportId)||model==='b747-400'&&!airportSupportsAircraft(airportId,model))continue;
+  const s={airportId,aircraft:{model},time:0,velocity:{x:6,z:0},
    ground:{stage:'taxi',standReleased:true,routeIndex:1},traffic:{}};
   const track=guideTrack(s);
   for(const leg of track.legs){
@@ -719,4 +719,67 @@ test('missed bend stops the guide, then the same van waits for clearance and acc
   assert(Math.hypot(car.x-x,car.z-z)<=car.speed*.1+1e-6);
  }
  assert(car.d>at&&!s.ground.heldShort&&!s.ground.entryCleared);
+});
+
+test('747 staged guide opens the gap after release, yields and resumes without replacing the vehicle',()=>{
+ for(const {model} of AIRLINE_AIRCRAFT){
+  const s={airportId:'daxing',aircraft:{model},time:0,velocity:{x:0,z:0},traffic:{},
+   ground:{stage:'gate',distance:0,routeIndex:1}};
+  const tick=(blocked=false)=>{
+   stepGuide(s,.05,()=>blocked);
+   s.time+=.05;
+  };
+  tick();
+  const car=s.traffic.guide,start=car.d;
+  s.ground.stage='leaving';
+  tick();
+  assert.equal(car.speed,0);
+  Object.assign(s,departureOf(s).handoff);
+  Object.assign(s.ground,{standReleased:true,stage:'taxi'});
+  for(let i=0;i<20;i++)tick(true);
+  assert.equal(car.d,start);
+  assert.equal(car.speed,0);
+  let peak=0;
+  for(let i=0;i<300;i++){
+   const {speed,x,z}=car;
+   tick();
+   assert.equal(car,s.traffic.guide);
+   assert(car.speed<=speed+2.8*.05+1e-8&&car.speed>=speed-3.5*.05-1e-8);
+   assert(Math.hypot(car.x-x,car.z-z)<=50/3.6*.05+1e-8);
+   peak=Math.max(peak,car.speed);
+  }
+  if(model==='b747-400'){
+   assert(peak>8&&car.speed<.2);
+   assert(car.d>95&&car.d<110);
+  }else assert.equal(car.d,start);
+ }
+});
+
+test('747 arrival waits for runway vacation and slows as the guide turns across the nose',()=>{
+ // Start beyond the earlier TAXI exit so the B4 turn is next.
+ const s=rollout({airportId:'lax',aircraft:{model:'b747-400'},operationsSeed:12,randomEvents:false},-1270);
+ const g=s.ground;
+ s.traffic={};
+ stepGuide(s,.1,()=>false);
+ const car=s.traffic.guide,start=car.d;
+ assert.equal(g.exit,'B4');
+ const track=guideTrack(s),leg=track.legs.find(l=>l.start===car.start);
+ const d=start-73;
+ Object.assign(s,guidePose(track,leg,d));
+ g.routeIndex=track.line.findIndex(p=>p.d>d);
+ s.velocity={x:0,z:0};
+ stepGuide(s,.1,()=>false);
+ assert.equal(car.d,start);
+ Object.assign(g,{stage:'taxi-in',runwayVacated:true});
+ stepGuide(s,.1,()=>true);
+ assert.equal(car.d,start);
+ for(let i=0;i<100;i++)stepGuide(s,.1,()=>false);
+ assert.equal(s.traffic.guide,car);
+ assert(car.d-d>93);
+ s.velocity.z=-4;
+ stepGuide(s,.1,()=>false);
+ assert.equal(car.state,'lead');
+ s.yaw-=.7;
+ for(let i=0;i<5;i++)stepGuide(s,.1,()=>false);
+ assert.equal(car.state,'hold');
 });

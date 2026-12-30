@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {createCurtain} from './curtain.js';
 import {airfield} from './airfield.js';
 
 const shades=[0xd9c7ae,0xb3ada1,0xe8dfcf,0xd9bda9,0xcaba9e,0xc1cbbb,0xbebbb7,0xbfcfd1,0xd8d3bc];
@@ -197,5 +198,8 @@ function lights(scene,{scenery,data,runway}){
 export function buildWorld({scene,airport,asphalt}){
  const ground=airfield(scene,airport,asphalt);
  buildings(scene,airport);
- return {...ground,...lights(scene,airport)};
+ const lamps=lights(scene,airport),curtain=createCurtain(scene);
+ return {...ground,...lamps,updateEvent(s,...args){
+  curtain(s);lamps.updateEvent(s,...args);
+ }};
 }

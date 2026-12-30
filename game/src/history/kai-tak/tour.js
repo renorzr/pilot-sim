@@ -8,7 +8,7 @@ import {approachPoint} from './scene.js';
 // scrub the same recording. No assessment, records or player controls here.
 export async function approachTour(frame,onProgress){
  const a=airportOf(frame),path=a.data.approach,glide=Math.tan(a.runway.navigation.glideSlopeDeg*Math.PI/180);
- const s=createFlight('landing',{...frame,operationsSeed:1993,weather:{wind:{speedKt:0},visibility:17500}});
+ const s=createFlight('landing',{airportId:frame.airportId,operationsSeed:1993,weather:{wind:{speedKt:0},visibility:17500}});
  const start=4180,p=approachPoint(path,start),altitude=d=>15.8+glide*d;
  Object.assign(s,p,{levelId:frame.levelId,y:altitude(start),apprArmed:false,locCaptured:false,gsCaptured:false});
  setMotion(s,{yaw:p.yaw,verticalSpeed:-glide*s.speed});

@@ -62,6 +62,8 @@ import {EngineAudio} from './audio.js';
 import {Instruments,FCU,AircraftControls} from './aircraft/cockpits.jsx';
 import {flapIndication} from './aircraft/flaps.js';
 import {ProcedurePanel,Briefing,ConfigurationControls} from './CockpitPanels.jsx';
+import kaiTakManifest from './history/kai-tak/manifest.json';
+import {toggleWiper} from './history/kai-tak/approach.js';
 import {CockpitFrame} from './views/CockpitFrame.jsx';
 import {applyCockpitLighting} from './views/cockpit-lighting.js';
 import {StickReadout} from './StickReadout.jsx';
@@ -578,7 +580,7 @@ export function App(){
   },[state.calloutSequence,playing]);
   const openHelp=useCallback(()=>{updatePlaying(false);setHelp(true);},[updatePlaying]);
   useLayoutEffect(()=>{
-    const controlled=new Set(['Digit1','Digit2','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyS','KeyG','KeyF','Space','KeyP','Escape','KeyH','ShiftLeft','ShiftRight','KeyA','KeyD','KeyU','KeyI','KeyB','KeyM','KeyV','KeyC','KeyZ','KeyL','KeyJ','KeyN','KeyY','KeyK','KeyX','KeyQ','KeyE','KeyO']);
+    const controlled=new Set(['Digit1','Digit2','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyS','KeyG','KeyF','Space','KeyP','Escape','KeyH','ShiftLeft','ShiftRight','KeyA','KeyD','KeyU','KeyI','KeyB','KeyM','KeyV','KeyC','KeyZ','KeyL','KeyJ','KeyN','KeyY','KeyK','KeyX','KeyQ','KeyE','KeyO','KeyR']);
     function down(e){
       if(e.code==='Space'){
         if(e.repeat&&spaceHandled.current){e.preventDefault();return;}
@@ -605,7 +607,7 @@ export function App(){
         if(views.holdExterior(e.repeat))releaseInputs();
         return;
       }
-      if(!controlled.has(e.code)||(['KeyJ','KeyN','KeyY'].includes(e.code)&&!flight.current.cx780))return;
+      if(!controlled.has(e.code)||e.code==='KeyR'&&!flight.current.kaiTak||(['KeyJ','KeyN','KeyY'].includes(e.code)&&!flight.current.cx780))return;
       e.preventDefault();
       // Continuous commands are sampled from keys each tick. Only a fresh
       // press can add one back after pause, view changes or focus loss.
@@ -631,7 +633,7 @@ export function App(){
       if((e.code==='KeyW'||e.code==='KeyS')&&is747(flight.current)){
         act(s=>setLever(s,linkedLever(s)));
       }
-      const actions={KeyG:toggleGear,KeyF:s=>stepFlaps(s,shifted?-1:1),KeyA:toggleAP,KeyI:toggleApproach,KeyD:s=>{if(s.systems.fdAvailable)s.flightDirector=!s.flightDirector;},KeyU:toggleAutoThrust,KeyB:s=>{s.spoilersArmed=!s.spoilersArmed;},KeyM:cycleAutoBrake,KeyV:toggleReverse,KeyC:confirmAction,KeyZ:s=>setDetent(s,'IDLE'),KeyL:s=>setDetent(s,'CL')};
+      const actions={KeyR:toggleWiper,KeyG:toggleGear,KeyF:s=>stepFlaps(s,shifted?-1:1),KeyA:toggleAP,KeyI:toggleApproach,KeyD:s=>{if(!s.kaiTak?.visual&&s.systems.fdAvailable)s.flightDirector=!s.flightDirector;},KeyU:toggleAutoThrust,KeyB:s=>{s.spoilersArmed=!s.spoilersArmed;},KeyM:cycleAutoBrake,KeyV:toggleReverse,KeyC:confirmAction,KeyZ:s=>setDetent(s,'IDLE'),KeyL:s=>setDetent(s,'CL')};
       if(actions[e.code]){act(actions[e.code]);return;}if(e.code==='KeyX'){toggleRate();return;}
       const nudge={ArrowUp:[-.08,0],ArrowDown:[.08,0],ArrowRight:[0,.08],ArrowLeft:[0,-.08]}[e.code];if(nudge){adjustStick(flight.current,...nudge.map(v=>v*(shifted?.5:1)));publish();}
       keys.current.add(e.code);
@@ -811,7 +813,9 @@ export function App(){
       <DestinationProgress progress={destinationProgress}/>
     </div>}
     {!cutsceneActive&&!temporary&&!showLevels&&state.airline&&!state.airline.arrivalReached&&prefetchProgress?.airportId===state.airline.destination&&<DestinationProgress progress={prefetchProgress}/>}
-    {!state.taca110&&!state.ural178&&attributionAirport!=='training'&&attributionAirport!=='af447'&&!showLevels&&<a className="airport-attribution" href={siteUrl(attributionLayout?airportOf(attributionAirport).data.manifestPath.replace('manifest.json','airport.json'):['xiaoshan','changi','jfk','kansai','daxing','shuangliu'].includes(attributionSource)?`assets/cities/${attributionSource}/sources-v${attributionSource==='xiaoshan'?2:1}.json`:`assets/maps/${attributionSource==='lax'?'lax-city':attributionSource}-source.json`)} target="_blank" rel="noreferrer">{attributionLayout?<>{airportOf(attributionAirport).ident} · {airportOf(attributionAirport).historicalLayout?'2010 双跑道':'现代 三跑道'} · CAD Hong Kong · USGS Landsat · SRTM{attributionData.sources.some(source=>source.id==='osm-modern')?' · © OpenStreetMap / ODbL':''}</>:<>{airportOf(attributionAirport).ident} · © OpenStreetMap contributors / ODbL · OurAirports · Mapzen / USGS{attributionSource==='lax'?' · USDA NAIP 2022':attributionSource==='xiaoshan'?' · Sentinel-2 · EAB':attributionSource==='changi'?' · Sentinel-2':['jfk','us1549'].includes(attributionSource)?' · USDA NAIP 2022':attributionSource==='kansai'?' · GSI · Microsoft':['daxing','shuangliu'].includes(attributionSource)?' · S2 · EAB':''}</>}</a>}
+    {attributionLayout===kaiTakManifest.layoutId?!showLevels&&
+      <a className="airport-attribution" href={siteUrl(kaiTakManifest.path)} target="_blank" rel="noreferrer">VHHH · Kai Tak 1993 · IGS 13</a>
+      :!state.taca110&&!state.ural178&&attributionAirport!=='training'&&attributionAirport!=='af447'&&!showLevels&&<a className="airport-attribution" href={siteUrl(attributionLayout?airportOf(attributionAirport).data.manifestPath.replace('manifest.json','airport.json'):['xiaoshan','changi','jfk','kansai','daxing','shuangliu'].includes(attributionSource)?`assets/cities/${attributionSource}/sources-v${attributionSource==='xiaoshan'?2:1}.json`:`assets/maps/${attributionSource==='lax'?'lax-city':attributionSource}-source.json`)} target="_blank" rel="noreferrer">{attributionLayout?<>{airportOf(attributionAirport).ident} · {airportOf(attributionAirport).historicalLayout?'2010 双跑道':'现代 三跑道'} · CAD Hong Kong · USGS Landsat · SRTM{attributionData.sources.some(source=>source.id==='osm-modern')?' · © OpenStreetMap / ODbL':''}</>:<>{airportOf(attributionAirport).ident} · © OpenStreetMap contributors / ODbL · OurAirports · Mapzen / USGS{attributionSource==='lax'?' · USDA NAIP 2022':attributionSource==='xiaoshan'?' · Sentinel-2 · EAB':attributionSource==='changi'?' · Sentinel-2':['jfk','us1549'].includes(attributionSource)?' · USDA NAIP 2022':attributionSource==='kansai'?' · GSI · Microsoft':['daxing','shuangliu'].includes(attributionSource)?' · S2 · EAB':''}</>}</a>}
     {!temporary&&!showLevels&&!resultActive&&languageSwitch}
     <div className="scenery" ref={scenery}/>{resultActive&&replayState?.incapacitation&&<div className="sichuan-incapacitation" style={{background:`rgba(0,0,0,${incapacityVisual({sichuan:{incapacitation:replayState.incapacitation}}).opacity})`,pointerEvents:"none"}} aria-hidden="true"/>}<SichuanVision state={state} active={started&&!resultActive&&!showLevels&&!help&&!intro}/><SichuanMaskTask state={state} onAction={act} motionScale={cabinScale} active={started&&playing&&!resultActive&&!showLevels&&!help&&!intro&&displayViewMode==='cockpit'}/>
     {resultActive&&<div key={replayState?.revealId} className="replay-fade" aria-hidden="true"
@@ -846,6 +850,7 @@ export function App(){
       </div>
       {!touchFlight&&statusLine}
       <div className="toolbar-actions">
+        {state.kaiTak&&<button className="kt-wiper" aria-label="雨刷 R" aria-pressed={state.kaiTak.wiper} onClick={()=>act(toggleWiper)}>WIPER</button>}
         <MenuButton data-menu-focus={!playing} aria-pressed={!!(showProcedure||state.cx780)} disabled={!!state.cx780} onClick={()=>setShowProcedure(v=>!v)} aria-label="显示或隐藏飞行流程" title="飞行流程"><ListChecks/></MenuButton>
         {!touchFlight&&utilities}
         <MenuButton data-menu-focus={!playing} primary className="pause-button" onClick={pause} disabled={!loaded||!!error||!!state.result} aria-label={playing?'暂停':'继续飞行'}>{playing?<Pause weight="fill"/>:<Play weight="fill"/>}</MenuButton>

@@ -1,8 +1,9 @@
+import {stormWind} from '../history/kai-tak/weather.js';
 import {airPocket} from './cabin-motion.js';
 import {KT,RAD,SEA_LEVEL_DENSITY,clamp} from './constants.js';
 
 export function createWeather(options={}){
- return {...(options.routeCells?{routeCells:structuredClone(options.routeCells),routeBase:structuredClone(options.routeBase)}:{}),...(options.routeGust?{routeGust:{...options.routeGust}}:{}),referenceHeading:options.referenceHeading??270,ambientTurbulence:options.ambientTurbulence??0,visibility:options.visibility??42000,cloudBase:options.cloudBase??10000,rain:options.rain??0,overcast:options.overcast??0,disturbances:structuredClone(options.disturbances||[]),wind:{speedKt:5,directionDeg:270,vertical:0,...options.wind},gust:{amplitude:0,period:8,seed:27,...options.gust},...(options.approach?{approach:structuredClone(options.approach)}:{}),...(options.timeOffset?{timeOffset:options.timeOffset}:{}),...(options.densityOffset?{densityOffset:options.densityOffset}:{}),...(options.noiseRotation?{noiseRotation:options.noiseRotation}:{}),shear:options.shear?structuredClone(options.shear):null,runwayFriction:clamp(options.runwayFriction??1,.1,1)};
+ return {...(options.storm?{storm:{...options.storm},wetness:options.wetness}:{}),...(options.routeCells?{routeCells:structuredClone(options.routeCells),routeBase:structuredClone(options.routeBase)}:{}),...(options.routeGust?{routeGust:{...options.routeGust}}:{}),referenceHeading:options.referenceHeading??270,ambientTurbulence:options.ambientTurbulence??0,visibility:options.visibility??42000,cloudBase:options.cloudBase??10000,rain:options.rain??0,overcast:options.overcast??0,disturbances:structuredClone(options.disturbances||[]),wind:{speedKt:5,directionDeg:270,vertical:0,...options.wind},gust:{amplitude:0,period:8,seed:27,...options.gust},...(options.approach?{approach:structuredClone(options.approach)}:{}),...(options.timeOffset?{timeOffset:options.timeOffset}:{}),...(options.densityOffset?{densityOffset:options.densityOffset}:{}),...(options.noiseRotation?{noiseRotation:options.noiseRotation}:{}),shear:options.shear?structuredClone(options.shear):null,runwayFriction:clamp(options.runwayFriction??1,.1,1)};
 }
 const smooth=value=>{const t=clamp(value,0,1);return t*t*(3-2*t);};
 export function windVector(speedKt,relativeBearing,vertical=0){
@@ -70,6 +71,7 @@ export function sampleWeather(weather,position,time){
  }
  const density=SEA_LEVEL_DENSITY*Math.exp(-Math.max(0,position.y+(weather.densityOffset||0))/10000);
  const approachWindStrength=sampleApproachWind(weather.approach,position,simulationTime,wind);
+ if(weather.storm)disturbanceStrength=stormWind(weather.storm,position,simulationTime,wind);
  if(weather.routeCells)addRouteWind(weather,simulationTime,wind);
  return {wind,density,disturbanceStrength,approachWindStrength};
 }

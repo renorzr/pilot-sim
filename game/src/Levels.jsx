@@ -37,7 +37,7 @@ function HistoricalRecords({level,progress}){
  function add(key,label){
   modes.push({key:`${level.id}:${key}:${level.revision}`,label});
  }
- if(level.kind==='cx780'||level.id==='history-ci605')add('challenge','历史关卡');
+ if(level.kind==='cx780'||level.id==='history-ci605'||level.scenario==='kai-tak')add('challenge','历史关卡');
  else for(const [mode,label] of [['guided','引导'],['challenge','挑战']]){
   if(['qf32','sichuan'].includes(level.kind)){
    add('historical:'+mode,[t('历史损伤'),' · ',t(label)]);

@@ -51,7 +51,8 @@ import {createEngines,stepEngines} from './sim/engines.js';
 import {createControls,centerControls,updateStick,stepAttitude} from './sim/controls.js';
 import {activeOffField} from './history/off-field-surface.js';
 import {stepDynamics} from './sim/dynamics.js';
-import {approachAltitude,observeIls,resetIls} from './sim/ils.js';
+import {initializeKaiTak,updateKaiTakWeather,updateKaiTakPath,kaiTakInstruction,startKaiTakReturn,updateKaiTakReturn} from './history/kai-tak/approach.js';
+import {approachFrame,approachAltitude,observeIls,resetIls} from './sim/ils.js';
 import {archiveApproach} from './missions/arrival.js';
 import {computeGuidance} from './sim/guidance.js';
 import {createSystems,transferManualThrust,toggleAutoThrust,updateVisualReferences} from './sim/systems.js';
@@ -142,6 +143,7 @@ function initialFlight(mode='landing',options={}){
   if(level)initializeLevel(s,level,options);
   initializeApproachWeather(s,level);
   setWeather(s,{});
+  if(level?.scenario==='kai-tak')initializeKaiTak(s);
   setMotion(s);
   if(!s.airborne){s.velocity={x:0,y:0,z:0};refreshAirData(s);}
   s.pitch=s.airborne?aoaFor(s)+s.airData.gamma:0;
@@ -160,7 +162,7 @@ function initialFlight(mode='landing',options={}){
   initializeHighLift(s);
   if(!s.airborne)initializeRunwayContact(s);
   if(s.ural178&&options.ural178?.fromStand===false)skipUralDeparture(s);
-  if(s.af447||s.taca110)s.guidance={pitch:0,roll:0,limited:false};else updateNavigation(s);s.atc.clearance=airExercise(s)||isHistorical(s)||s.af447||s.ural178||s.cx780||s.taca110?null:clearanceFor(s);s.terrain.clearanceFt=isHistorical(s)?s.y*FT:terrainRadioAltitude(s)*FT;return s;
+  if(s.af447||s.taca110)s.guidance={pitch:0,roll:0,limited:false};else updateNavigation(s);s.atc.clearance=s.kaiTak||airExercise(s)||isHistorical(s)||s.af447||s.ural178||s.cx780||s.taca110?null:clearanceFor(s);s.terrain.clearanceFt=isHistorical(s)?s.y*FT:terrainRadioAltitude(s)*FT;return s;
 }
 // The explicit cruise cut changes the local airport frame and installs the
 // destination leg's published game entry preset. It is not continuous cruise
@@ -267,6 +269,7 @@ export function selectArrivalClearance(s,type){
 }
 export const approachAvailable=s=>s.mode==='landing'||s.airline?.phase==='arrival';
 export function toggleApproach(s){
+ if(s.kaiTak?.visual)return false;
  if(s.taca110)return false;
  if(s.af447)return false;
  if(s.sichuan){message(s,'按双流02R航迹参考手动进近');return false;}
@@ -280,6 +283,7 @@ export function toggleApproach(s){
   message(s,s.apprArmed?'APPR 已预位 · 等待 LOC / G/S 截获':'进近引导已取消 · 恢复许可引导');
 }
 export function toggleAP(s){
+ if(s.kaiTak?.visual)return false;
  if(s.ural178)return false;
   if(isHistorical(s)){message(s,'本关由副驾驶或玩家操纵 · 玩家接管后需手飞');return false;}
   if(s.result||arrivalPreview(s))return;
@@ -369,8 +373,8 @@ export function beginGoAround(s,reason='主动复飞'){
   s.throttle=1;transferManualThrust(s,s.throttle,true);s.reverse=false;archiveApproach(s);s.flightDirector=true;
   s.selectedAltitude=Math.max(s.mission?.kind==='low-visibility'?1200:3000,Math.ceil((radioAltitude(s)+600)/100)*100);s.positiveClimbCalled=false;
   if(s.ci605)finishCi605Roll(s,clearRadioEvents);
-  levelGoAround(s);startRecovery(s);
-  if(s.mission?.kind!=='low-visibility'&&!(s.mission?.kind==='windshear'&&s.mission.triggered))queueRadio(s,'goaround',!s.mission?.fault);
+  levelGoAround(s);if(s.kaiTak)startKaiTakReturn(s);else startRecovery(s);
+  if(!s.kaiTak&&s.mission?.kind!=='low-visibility'&&!(s.mission?.kind==='windshear'&&s.mission.triggered))queueRadio(s,'goaround',!s.mission?.fault);
   emit(s,s.landed?'TOUCH AND GO · TOGA · 松开刹车，加速后抬轮':'GO AROUND · TOGA · 跟随指引爬升','Go around','action');if(s.levelId!=='goaround'||s.mission.triggered)saveCheckpoint(s,s.landed?'触地复飞 · 加速抬轮':'复飞起点');
   return true;
 }
@@ -378,10 +382,10 @@ export function landingChecks(s){
   const {lateral,glide,speed}=approachDeviations(s);
   return[
     {key:'speed',label:`速度 ${s.vapp} kt`,ok:!speed},
-    {key:'path',label:s.route?.inFinal?'航线 / 下滑路径':!s.systems.ils.localizer?'目视航迹 / 下滑路径':'航向道 / 下滑道',ok:(s.route?.inFinal&&s.scenario!=='full'||!s.systems.ils.localizer||s.apprArmed&&s.locCaptured&&s.gsCaptured)&&!lateral&&!glide},
+    {key:'path',label:s.kaiTak?.visual?'目视航迹 / 下滑路径':s.route?.inFinal?'航线 / 下滑路径':!s.systems.ils.localizer?'目视航迹 / 下滑路径':'航向道 / 下滑道',ok:(s.kaiTak?.visual||s.route?.inFinal&&s.scenario!=='full'||!s.systems.ils.localizer||s.apprArmed&&s.locCaptured&&s.gsCaptured)&&!lateral&&!glide},
     {key:'gear',label:aircraftDefinition(s).gear.lights===5?'起落架五绿灯':'起落架三绿灯',ok:s.gearPosition>.98},
     {key:'flaps',label:`襟翼 CONF ${flapLabels(s)[s.landingConfig]}`,ok:Math.abs(configurationPosition(s)-s.landingConfig)<.05},
-    {key:'descent',label:'下降率 / 坡度',ok:s.verticalSpeed<-.2&&s.verticalSpeed>-5.1&&Math.abs(s.roll)<10*RAD},
+    {key:'descent',label:'下降率 / 坡度',ok:s.verticalSpeed<-.2&&s.verticalSpeed>-5.1&&Math.abs(s.roll)<(s.kaiTak?.visual?25:10)*RAD},
   ];
 }
 export function confirmAction(s){
@@ -402,8 +406,11 @@ export function confirmChecklist(s){
 }
 function updateNavigation(s){
   if(s.mission?.kind==='handling')aimAtGate(s);
-  s.locDeviation=Math.atan2(s.x,Math.max(s.z+runwayOf(s).length,200))/(2.5*RAD);
-  s.glideDeviation=Math.atan2(s.y-approachAltitude(s.z,aircraftDefinition(s).airframe.referenceHeight,s),Math.max(s.z+350,350))/(.7*RAD);
+  if(s.kaiTak)updateKaiTakPath(s,emit);
+  const {cross,distance}=approachFrame(s);
+  s.locDeviation=Math.atan2(cross,Math.max(distance+runwayOf(s).length,200))/(2.5*RAD);
+  s.glideDeviation=Math.atan2(s.y-approachAltitude(distance,aircraftDefinition(s).airframe.referenceHeight,s),Math.max(distance+350,350))/(.7*RAD);
+  if(s.kaiTak?.visual){s.guidance={pitch:0,roll:0,limited:false};s.lateralControl=null;return;}
   computeGuidance(s,z=>approachAltitude(z,aircraftDefinition(s).airframe.referenceHeight,s));
 }
 function fail(s,title,detail){s.result={success:false,title,detail};}
@@ -490,6 +497,7 @@ function advanceFlightStep(s,input,dt,options,dispatch){
   if(s.sichuan){advanceSichuan(s,input,dt,{emit,checkpoint:saveCheckpoint});updateTerrainAwareness(s,dt,emit);return;}
   if(s.qf32){advanceQf32(s,input,dt,{emit,checkpoint:saveCheckpoint});updateTerrainAwareness(s,dt,emit);return;}
   if(isHistorical(s))return advanceHistorical(s,input,dt,{emit});
+  if(s.kaiTak)updateKaiTakWeather(s,dt);
   refreshAirData(s);
   if(beforeAirlinePhysics(s,{checkpoint:groundCheckpoint,dt,canEnterArrival:options?.canEnterArrival})){updateRadio(s);return;}
   RUNWAY=runwayOf(s);startApproachWeather(s);refreshAirData(s);
@@ -499,7 +507,7 @@ function advanceFlightStep(s,input,dt,options,dispatch){
    input={brake:true,stick:{pitch:0,roll:clamp(error*1.9-s.yawRate*1.2,-.85,.85)}};
   }
   if(beforeGroundPhysics(s,dt,{checkpoint:groundCheckpoint})){stepEngines(s,0,dt);refreshAirData(s);updateNavigation(s);updateRadio(s);return;}
-  if(s.mission?.kind!=='autopilot'&&!airExercise(s)&&!s.ural178&&!s.cx780&&!groundActive(s)&&!s.airline?.arrivalReached&&!s.airline?.cruiseSkipped&&!s.radio.fired.takeoff&&!s.radio.fired.approach&&!s.radio.fired['circuit-takeoff'])queueRadio(s,s.airborne?'approach':s.route?'circuit-takeoff':'takeoff');
+  if(!s.kaiTak&&s.mission?.kind!=='autopilot'&&!airExercise(s)&&!s.ural178&&!s.cx780&&!groundActive(s)&&!s.airline?.arrivalReached&&!s.airline?.cruiseSkipped&&!s.radio.fired.takeoff&&!s.radio.fired.approach&&!s.radio.fired['circuit-takeoff'])queueRadio(s,s.airborne?'approach':s.route?'circuit-takeoff':'takeoff');
   if(s.airline)advanceAirlineEvents(s,radioAltitude(s));
   if(s.ural178)updateUralDamage(s);
   else beforeLevelPhysics(s,{emit,checkpoint:saveCheckpoint,dt});
@@ -598,7 +606,8 @@ function advanceFlightStep(s,input,dt,options,dispatch){
     else if(geometric&&s.pitch>.23)fail(s,'抬头过大','拉平时使用小幅后拉，避免机尾擦地。');
     else{s.airborne=false;s.landed=true;s.phase='rollout';if(geometric){s.verticalSpeed=0;s.velocity.y=0;}s.autoPilot=false;refreshAirData(s);
       if(s.ci605)startCi605Roll(s);
-      queueRadio(s,'touchdown');emit(s,s.mission?.kind==='dual-glide'?'主轮接地 · 保持方向，按住空格制动':'主轮接地 · IDLE · 反推与刹车','Touchdown');}
+      if(!s.kaiTak)queueRadio(s,'touchdown');
+      emit(s,s.mission?.kind==='dual-glide'?'主轮接地 · 保持方向，按住空格制动':'主轮接地 · IDLE · 反推与刹车','Touchdown');}
   }
   if(!groundActive(s)&&!s.airborne&&s.airData.groundSpeed>3&&Math.abs(s.x)>RUNWAY.width/2)fail(s,'滑出跑道','小幅操纵方向保持中心线，使用刹车减速。');
   if(!groundActive(s)&&!s.airborne&&s.z< -RUNWAY.length&&s.airData.groundSpeed>8)fail(s,'冲出跑道','及时收至 IDLE，确认扰流板、自动刹车或反推工作。');
@@ -614,7 +623,7 @@ function advanceFlightStep(s,input,dt,options,dispatch){
   if(s.mode!=='landing'||s.route?.active&&!s.route.inFinal||s.landed||s.result)resetApproachMonitor(s);
   if(s.goAround&&!s.result){
     s.phase='goaround';s.warning='';
-    if(s.verticalSpeed>.5&&!s.positiveClimbCalled&&!holdConfiguration(s)){s.positiveClimbCalled=true;emit(s,'正爬升 · G 收起落架','Positive climb','action');}
+    if(s.verticalSpeed>.5&&!s.positiveClimbCalled&&!holdConfiguration(s)){s.positiveClimbCalled=true;emit(s,s.kaiTak?'正爬升 · A 接通 CMD，U 接通自动油门':'正爬升 · G 收起落架','Positive climb','action');}
     const targetRA=s.selectedAltitude-30;
     if(!requiresLanding(s)&&(!s.levelId||s.mission.kind==='landing')&&radioAltitude(s)>=targetRA&&s.verticalSpeed>-.5&&s.gearPosition<.02&&s.flapPosition<=departureLimit(s)+.05&&s.speed*KT>=150){
       s.result={success:true,title:'复飞成功',detail:'你选择了重新建立进近，完成爬升、收轮和构型调整。',score:s.gates.some(g=>!g.passed)?100:95};
@@ -625,9 +634,10 @@ function advanceFlightStep(s,input,dt,options,dispatch){
     if(!s.levelId&&radioAltitude(s)>500)s.result={success:true,title:'起飞成功',detail:s.gearPosition>.02?'已稳定爬升。下次离地后收起起落架。':'客机已建立爬升，起落架已收起。',score:s.gearPosition>.02?85:100};
   }
   if(s.landed&&s.noseWheelDown&&s.cabin.noseAt===null)s.cabin.noseAt=s.time;
+  if(s.kaiTak&&s.goAround&&!s.result)updateKaiTakReturn(s,saveCheckpoint);
   updateRecovery(s,dt,{emit,checkpoint:saveCheckpoint});
   afterLevelPhysics(s,dt,previous,saveCheckpoint,emit);updateAirline(s,dt,{checkpoint:saveCheckpoint});
-  updateTerrainAwareness(s,dt,emit);if(!airExercise(s))updateATC(s,dt);updateRouteProtection(s,dt);
+  updateTerrainAwareness(s,dt,emit);if(!s.kaiTak&&!airExercise(s))updateATC(s,dt);updateRouteProtection(s,dt);
   if(s.ci605)updateCi605Roll(s,clearRadioEvents);
   updateRadio(s);
   observeEmergency(s,dt,queueRadio);
@@ -644,6 +654,7 @@ export function getInstruction(s,taskVisible=false){
   if(isHistorical(s))return historicalInstruction(s);
   const groundHint=groundInstruction(s,taskVisible);if(groundHint)return groundHint;
   if(s.stallWarning?.active)return 'STALL · 失速警告 · 前推侧杆降低迎角';
+  if(s.kaiTak&&!s.goAround&&s.airborne&&(s.terrain?.level!==2||s.alerts?.items.some(a=>a.sound==='windshear')))return kaiTakInstruction(s);
   if(s.terrain?.level===2)return s.engines.every(e=>e.status!=='running')?'PULL UP · 前方地形，无动力转向可达低地':'PULL UP · 地形危险，推至 TOGA、↓ 后拉爬升并避开山体';
   if(s.terrain?.level===1)return 'TERRAIN AHEAD · 前方地形升高，检查航线与净空';
   if(s.stallWarning?.level===1)return '迎角接近上限 · 减小后拉，注意速度';
@@ -651,6 +662,7 @@ export function getInstruction(s,taskVisible=false){
   if(s.ural178)return s.warning||(s.messageUntil>s.time?s.message:'U6 178 · '+s.ural178.stage.toUpperCase());
   const eventHint=eventInstruction(s);if(eventHint)return eventHint;
   if(s.routeProtection?.warning&&!s.routeProtection.suspended)return taskVisible?'按 ND 修正航迹':`航路偏离 ${(s.routeProtection.distance/1000).toFixed(1)} km · 按 ND 修正航迹`;
+  if(s.kaiTak&&s.goAround)return kaiTakInstruction(s);
   if(s.atc?.deviation&&s.atc.seconds>=6)return '空管提醒 · '+s.atc.deviation.text;
   const airlineHint=airlineInstruction(s,taskVisible);if(airlineHint)return airlineHint;
   const missionHint=levelInstruction(s);if(missionHint)return missionHint;

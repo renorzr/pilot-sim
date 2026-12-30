@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createFlight,advanceFlight,restoreCheckpoint,saveCheckpoint,skipCruise} from '../src/flight.js';
-import {getLevel} from '../src/missions/catalog.js';
-import {loadProgress,trainingCompleted,recommendedLevel,normalizeProgress,recordResult} from '../src/missions/progress.js';
+import {getLevel,playableLevel,HISTORICAL_MISSIONS} from '../src/missions/catalog.js';
+import {catalogSelection,historyCategories,trainingSelection,entryBrand} from '../src/missions/menu-catalog.js';
+import {loadHistoricalProgress} from '../src/history/progress.js';
+import {loadTrainingSelection,loadProgress,trainingCompleted,recommendedLevel,normalizeProgress,recordResult} from '../src/missions/progress.js';
 import {bestFlights,logResult,logStart,readLogbook,recentFlight,summarizeFlights} from '../src/missions/logbook.js';
 import {startContinuousRoute,rebaseContinuousArrival} from '../src/missions/continuous-route.js';
 import {arrivalNavigation} from '../src/missions/airline-navigation.js';
@@ -17,6 +19,43 @@ const success=score=>({success:true,levelCleared:true,score});
 function flight(levelId='takeoff',model='a320'){
  return createFlight(null,{levelId,aircraft:{model},randomEvents:false});
 }
+
+test('removed coastal landing cannot start and mixed saves retain Kai Tak, other history, training and airline progress',()=>{
+ const old='history-ci605',kai='history-kai-tak-1993',storage=store();
+ assert.equal(playableLevel(old),null);
+ assert.equal(getLevel(old),null);
+ assert.equal(entryBrand({id:old,stage:'history'}),undefined);
+ assert.throws(()=>createFlight(null,{levelId:old}),/Unknown mission/);
+ const view=catalogSelection(HISTORICAL_MISSIONS,historyCategories,null,{category:2,selected:old},old);
+ assert.ok(historyCategories[2][1](playableLevel(view.selected)));
+ storage.setItem('pilot-sim.training.selected.v1',old);
+ const put=(key,value)=>storage.setItem('pilot-sim.'+key+'.v1',JSON.stringify(value));
+ const scores={
+  [kai+':challenge:2']:{revision:2,mode:'challenge',bestScore:83},
+  'history-af447:guided:2':{revision:2,mode:'guided',bestScore:77}
+ };
+ put('history.us1549',{version:1,records:{[old+':challenge:1']:{revision:1,mode:'challenge',bestScore:100},...scores}});
+ put('training',{version:2,levels:{takeoff:{revision:1,bestScore:81}}});
+ put('levels',{version:2,levels:{'pkx-hgh':{revision:1,bestScore:84}},aircraftRecords:{'pkx-hgh:b747-400':{revision:1,bestScore:92}}});
+ const rows=[{id:old,revision:1,model:'b747-400',at:3000},{id:kai,revision:2,model:'b747-400',at:2000}];
+ put('recent',rows);
+ put('completed',rows.map((row,i)=>({...row,session:String(i).repeat(32),score:i?83:100,seconds:i?120:500})));
+ const history=loadHistoricalProgress(storage),progress=loadProgress(storage),book=readLogbook(storage);
+ assert.deepEqual(history,{version:1,records:scores});
+ assert.equal(progress.levels.takeoff.bestScore,81);
+ assert.equal(progress.levels['pkx-hgh'].bestScore,84);
+ assert.equal(progress.aircraftRecords['pkx-hgh:b747-400'].bestScore,92);
+ const recommended=recommendedLevel(progress);
+ assert.equal(trainingSelection(recommended,{selected:loadTrainingSelection(storage)}),recommended.id);
+ assert.equal(book.available,true);
+ assert.deepEqual(book.entries.map(r=>r.id),[kai]);
+ assert.deepEqual(book.completed.map(r=>[r.id,r.score]),[[kai,83]]);
+ assert.equal(recentFlight(book).id,kai);
+ const best=bestFlights(progress,history);
+ assert.equal(best.length,5);
+ assert.ok(!best.some(r=>r.id===old));
+ assert.equal(summarizeFlights(book.completed,best).seconds,120);
+});
 
 test('empty, legacy best scores and v1 starts never imply flight quantities or a landing',()=>{
  const storage=store(),empty=readLogbook(storage);

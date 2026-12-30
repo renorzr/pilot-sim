@@ -115,6 +115,7 @@ export function createFlight(mode,options){
 }
 function initialFlight(mode='landing',options={}){
   const level=getLevel(options.levelId);
+  if(options.levelId!=null&&!level)throw new Error('Unknown mission: '+options.levelId);
   const appearance=aircraftSelectionAvailable(level)&&options.aircraft?airlineAppearance(options.aircraft):resolveAircraft(level?.fixedAppearance??(level?.scenario==='taca110'?{model:'737-300',livery:'taca-n75356'}:level?.id===URAL?{model:level.aircraftModel}:level?.id===CX780_ID?CX780_APPEARANCE:options.aircraft??(level?{model:level.aircraftModel??'a320'}:undefined))),definition=aircraftDefinition(appearance);
   if(aircraftSelectionAvailable(level)&&definition.airportCompatibility?.requireGroundClearance){
     const status=dispatchAvailability(level,definition.id,options);

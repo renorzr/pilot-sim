@@ -237,7 +237,9 @@ test('training stages are continuous, unique and keep the mission order within e
 test('history filters keep the selection visible and explicit logbook targets take priority',async()=>{
  const {HISTORICAL_MISSIONS:list,TRAINING_MISSIONS}=await import('../src/missions/catalog.js');
  const {historyCategories:categories,catalogSelection}=await import('../src/missions/menu-catalog.js');
- assert.equal(list.filter(categories[0][1]).length,list.length);
+ assert.deepEqual(categories.map(([,matches])=>list.filter(matches).length),[8,5,3]);
+ assert.deepEqual(list.map(l=>l.order),[1,2,3,4,5,6,7,8]);
+ assert.equal(list.at(-1).id,'history-kai-tak-1993');
  for(const [category,[,matches]] of categories.entries()){
   assert(list.some(matches));
   for(const selected of ['removed',...list.map(l=>l.id)]){
@@ -256,7 +258,7 @@ test('history filters keep the selection visible and explicit logbook targets ta
 test('history entry artwork and accessible titles match the selected incident only',async()=>{
  const {HISTORICAL_MISSIONS,AIRLINE_ROUTES}=await import('../src/missions/catalog.js');
  const {entryBrand}=await import('../src/missions/menu-catalog.js');
- const titles={'kai-tak-1993':'CHINA AIRLINES',ci605:'CHINA AIRLINES',us1549:'US AIRWAYS',qf32:'QANTAS',sichuan8633:'四川航空 SICHUAN AIRLINES',
+ const titles={'kai-tak-1993':'CHINA AIRLINES',us1549:'US AIRWAYS',qf32:'QANTAS',sichuan8633:'四川航空 SICHUAN AIRLINES',
   af447:'AIR FRANCE',cx780:'CATHAY PACIFIC',taca110:'TACA',ural178:'URAL AIRLINES'};
  for(const level of HISTORICAL_MISSIONS){
   const {name,src}=entryBrand(level);

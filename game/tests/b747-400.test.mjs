@@ -20,18 +20,31 @@ import {setWeather} from '../src/sim/weather.js';
 import {setEngineLever,setLever,toggleAutoThrust,toggleAP,beginGoAround} from '../src/flight.js';
 import {gearAxle} from '../src/sim/runway-contact.js';
 import {FlightRecording} from '../src/replay/flight-recording.js';
-import {historicalRecordKey,normalizeHistoricalProgress,recordHistoricalResult} from '../src/history/progress.js';
+import {prepareKaiTakScene} from '../src/history/kai-tak/index.js';
+import {initializeArrival} from '../src/missions/arrival.js';
+import {setMotion} from '../src/sim/aerodynamics.js';
 import {getInstruction,advanceFlight,createFlight,radioAltitude,restoreCheckpoint,saveCheckpoint,setDetent,
  setEngineStatus,stepFlaps,toggleGear,toggleReverse,cycleAutoBrake,KT} from '../src/flight.js';
 
 const model='b747-400',d=aircraftDefinition(model);
-const flight=()=>createFlight(null,{levelId:'history-ci605',aircraft:{model:'a320'},operationsSeed:5});
+// Test the rollout on a straight final, without a selectable mission or story.
+function flight(){
+ const s=createFlight('landing',{aircraft:{model},operationsSeed:5,weight:265,landingConfig:4,
+  weather:{runwayFriction:.29,rain:.58,overcast:.72,visibility:9500}});
+ initializeArrival(s,{mode:'landing',finalDistance:3350});
+ setMotion(s);
+ s.ci605={timeline:[]};
+ return s;
+}
 const close=(a,b,e=1e-5)=>assert(Math.abs(a-b)<e,a+' != '+b);
 
-test('B-165 pins the 1993 paint, model and independent four-engine panel on restart, seek and retry',()=>{
- const s=flight(),rec=new FlightRecording();
+test('B-165 pins the 1993 paint, model and independent four-engine panel on restart, seek and retry',async()=>{
+ const frame=await prepareKaiTakScene(null,path=>readFile(new URL('../../public/'+path,import.meta.url)));
+ const start=()=>createFlight(null,{...frame,aircraft:{model:'a320'},operationsSeed:5});
+ const s=start(),rec=new FlightRecording();
+ assert.ok(s.ci605.story&&s.kaiTak);
  rec.observe(s);
- for(const f of [s,flight(),restoreCheckpoint(s),rec.sample(0,0)]){
+ for(const f of [s,start(),restoreCheckpoint(s),rec.sample(0,0)]){
   assert.equal(aircraftIdentity(f.aircraft),'b747-400:1:1:winglets:china-airlines-b165-1993:1:b747-400-uv1');
   assert.equal(f.weight,265);
   assert.equal(f.engines.length,4);
@@ -184,11 +197,8 @@ test('matched touchdown: wet vs dry grip, main loads, manual takeover, reverse s
     }
    }
   }
-  assert(s.result?.levelCleared&&s.airData.groundSpeed<.6&&s.z>=-2600);
+  assert(s.result?.success&&s.airData.groundSpeed<.6&&s.z>=-2600);
   if(taxi)assert(turned);
-  const key=historicalRecordKey(s);
-  assert.equal(key,'history-ci605:challenge:1');
-  assert(normalizeHistoricalProgress(recordHistoricalResult({records:{}},s)).records[key]);
   const distance=entry.z-s.z;
   console.log({mu,manual,reverse,taxi,...sample,distance,seconds:s.time-entry.time});
   return distance;
@@ -349,7 +359,7 @@ test('CI605 matched rolls: early, late, unattended and established reverse, incl
    assert.equal(points(s,'lever-advance').length,0);
    const f=rec.sample(0,start+3.2);
    assert(f.engines.every(e=>e.reversePosition===1&&e.thrustN<0&&e.lever===null));
-   assert(f.autoBrakeActive&&f.spoilersDeployed&&s.result.levelCleared);
+   assert(f.autoBrakeActive&&f.spoilersDeployed&&s.result.success);
    continue;
   }
   assert.equal(points(s,'lever-advance').length,1);
@@ -371,7 +381,7 @@ test('CI605 matched rolls: early, late, unattended and established reverse, incl
    assert.equal(rec.sample(0,played[i].time+.1).radio.active?.clip,c.clip);
   }
   if(manual){
-   assert(s.result.levelCleared&&force>0);
+   assert(s.result.success&&force>0);
    const handled=rec.sample(0,start+takeover+.3);
    assert(handled.engines[0].lever===null&&handled.wheelBrakeN>0&&!handled.radio.active?.ci605Roll);
    assert.equal(autoBrakeIndication(handled),'DISARM');

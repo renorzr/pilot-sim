@@ -9,7 +9,7 @@ import {Scene} from 'three';
 import {initializeRunwayContact} from '../src/sim/runway-contact.js';
 import {createFailurePrelude} from '../src/failure/presentation.js';
 import {beginStandTaxi,taxiCommands,assessTaxi} from '../src/history/ci605/taxi.js';
-import {historicalRecordKey} from '../src/history/progress.js';
+import {historicalRecordKey,normalizeHistoricalProgress,recordHistoricalResult} from '../src/history/progress.js';
 import {createPreceding,precedingPose} from '../src/history/ci605/preceding.js';
 import {clipUrl,radioClipDuration} from '../src/comms/radio.js';
 import {radioLineText} from '../src/i18n/index.js';
@@ -125,7 +125,10 @@ test('21 stand taxi retains pilot braking and withholds the history score until 
   s.yaw=yaw;s.airData.groundSpeed=v;
   assessTaxi(s);
  }
- assert.equal(historicalRecordKey(s),'history-kai-tak-1993:challenge:2');
+ const key=historicalRecordKey(s);
+ assert.equal(key,'history-kai-tak-1993:challenge:2');
+ const saved=normalizeHistoricalProgress(recordHistoricalResult({records:{}},s));
+ assert.equal(saved.records[key].bestScore,s.result.score);
 });
 
 test('CI605 rescue mixes, captain voices, evacuation and responder cues survive language changes',async()=>{

@@ -27,7 +27,7 @@ test('all airport practices and flights select only a supported registered aircr
    if(model===level.aircraftModel)continue;
    const create=()=>createFlight(null,{randomEvents:false,levelId:level.id,aircraft:{model}});
    // These missions pin the historical aircraft even with a saved preference.
-   if(level.id==='history-ci605'||level.scenario==='kai-tak'){
+   if(level.scenario==='kai-tak'){
     assert.equal(aircraftIdentity(create().aircraft),'b747-400:1:1:winglets:china-airlines-b165-1993:1:b747-400-uv1');
    }else if(level.id==='history-cx780'){
     const {aircraft}=create();
@@ -143,7 +143,7 @@ test('airborne and historical landing presets remain independent of clean runway
   assert.equal(s.flaps,0);assert.equal(s.flapPosition,0);assert.equal(s.autoThrust,false);
  }
  for(const level of HISTORICAL_MISSIONS.filter(l=>l.id!=='history-ural178')){
-  check(createFlight(null,{levelId:level.id}),level.id==='history-ci605'||level.scenario==='kai-tak'?4:level.id==='history-cx780'?1:0);
+  check(createFlight(null,{levelId:level.id}),level.scenario==='kai-tak'?4:level.id==='history-cx780'?1:0);
  }
  check(createFlight(null,{levelId:'history-us1549',historical:{finalApproach:true}}),2);
  check(createFlight(null,{levelId:'history-taca110',taca110:{practice:'slope'}}),7);
@@ -268,7 +268,7 @@ test('747 stand, departure and arrival restrictions are directional and keep his
  assert.throws(()=>jumboStart('sha-jfk',{runways:{jfk:'04R'}}),/JFK 04R.*跑道/);
  assert.throws(()=>jumboStart('pvg-sha'),/PVG 17R.*对正/);
  assert.throws(()=>jumboStart('sha-pvg',{runwayId:'36L'}),/转弯/);
- const history=jumboStart('history-ci605',{aircraft:readAirlineAppearance(null,jumbo)});
+ const history=jumboStart('history-kai-tak-1993',{aircraft:readAirlineAppearance(null,jumbo)});
  assert(history.ci605&&history.aircraft.livery==='china-airlines-b165-1993');
  assert(!cockpitFrameAsset(history).includes('#yunji'));
  assert.equal(history.weather.runwayFriction,.29);
@@ -282,7 +282,7 @@ test('747 stand, departure and arrival restrictions are directional and keep his
 
 test('747 random airline events and radio voices stay separate from CI605',()=>{
  const options={randomEvents:true,eventSeed:42,pilotVoice:'j',towerVoice:'xiaoxiao'};
- const history=jumboStart('history-ci605',options);
+ const history=jumboStart('history-kai-tak-1993',options);
  assert.equal(history.ci605.mode,'challenge');
  assert.deepEqual([history.radio.pilotVoice,history.radio.copilotVoice,history.radio.towerVoice],['h','g','e']);
  assert.equal(history.weather.runwayFriction,.29);

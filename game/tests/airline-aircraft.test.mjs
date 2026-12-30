@@ -27,7 +27,9 @@ test('all airport practices and flights select only a supported registered aircr
    if(model===level.aircraftModel)continue;
    const create=()=>createFlight(null,{randomEvents:false,levelId:level.id,aircraft:{model}});
    // These missions pin the historical aircraft even with a saved preference.
-   if(level.id==='history-cx780'){
+   if(level.id==='history-ci605'){
+    assert.equal(aircraftIdentity(create().aircraft),'b747-400:1:1:winglets:china-airlines-b165-1993:1:b747-400-uv1');
+   }else if(level.id==='history-cx780'){
     const {aircraft}=create();
     assert.equal(aircraftIdentity(aircraft),aircraftIdentity(CX780_APPEARANCE));
     assert.equal(aircraft.model,'a330-342');
@@ -141,7 +143,7 @@ test('airborne and historical landing presets remain independent of clean runway
   assert.equal(s.flaps,0);assert.equal(s.flapPosition,0);assert.equal(s.autoThrust,false);
  }
  for(const level of HISTORICAL_MISSIONS.filter(l=>l.id!=='history-ural178')){
-  check(createFlight(null,{levelId:level.id}),level.id==='history-cx780'?1:0);
+  check(createFlight(null,{levelId:level.id}),level.id==='history-ci605'?4:level.id==='history-cx780'?1:0);
  }
  check(createFlight(null,{levelId:'history-us1549',historical:{finalApproach:true}}),2);
  check(createFlight(null,{levelId:'history-taca110',taca110:{practice:'slope'}}),7);

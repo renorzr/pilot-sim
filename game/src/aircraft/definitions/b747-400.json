@@ -196,7 +196,7 @@
       152
     ],
     "managedSpeedKt": [
-      235,
+      220,
       212,
       186,
       165,
@@ -261,6 +261,7 @@
       "manual": 5.25
     },
     "mainWheelBraking": true,
+    "taxiSteeringRad": 1.12,
     "steeringWheelbaseM": 25.6
   },
   "capabilities": {
@@ -3007,10 +3008,14 @@
     "fanGainScale": 0.55
   },
   "airportCompatibility": {
+    "requireConnectedGround": true,
+    "requireGroundClearance": true,
     "minimumRunwayLengthM": 3000,
     "minimumRunwayWidthM": 45,
     "minimumLineupRemainingM": 2800,
     "arrivalArcDirectThresholdDeg": 15,
-    "groundClearanceOffsets": {}
+    "groundClearanceOffsets": {
+      "jfk": {"pushBend": [8, 7.5, -4]}
+    }
   }
 }

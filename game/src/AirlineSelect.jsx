@@ -10,8 +10,8 @@ import {AIRPORTS,runwayOptions} from './airports/registry.js';
 import {AIRLINE_ROUTES,AIRPORT_MISSIONS,getLevel} from './missions/catalog.js';
 import {routeDistance} from './missions/airline.js';
 import {groupAirports,restorePlanner,pickPlannerAirport,pickCityAirport,readPlanner,savePlanner,searchAirports} from './airports/airline-planner.js';
-import {aircraftLiveries,resolveAircraft} from './aircraft/catalog.js';
-import {AIRLINE_AIRCRAFT,readAirlineAppearance,saveAirlineAppearance,dispatchAvailability,readAirlineAircraft,saveAirlineAircraft} from './missions/aircraft-selection.js';
+import {resolveAircraft} from './aircraft/catalog.js';
+import {AIRLINE_AIRCRAFT,airlineLiveries,airlineAppearance,readAirlineAppearance,saveAirlineAppearance,dispatchAvailability,readAirlineAircraft,saveAirlineAircraft} from './missions/aircraft-selection.js';
 import {missionRecord} from './missions/progress.js';
 import {FleetPreview} from './views/FleetPreview.jsx';
 import {t} from './i18n/index.js';
@@ -97,11 +97,11 @@ export function AirlineSelect({progress,selectedId,restoreModel,initialAircraftM
  const [runways,setRunways]=useState(()=>saved?.runways??readRunwayChoices(storage()));
  const [appearance,setAppearance]=useState(()=>{
   const model=restoreModel??saved?.appearance.model??readAirlineAircraft(storage(),initialAircraftModel);
-  return saved?.appearance.model===model?saved.appearance:readAirlineAppearance(storage(),model);
+  return saved?.appearance.model===model?airlineAppearance(saved.appearance):readAirlineAppearance(storage(),model);
  });
  const {model}=appearance;
  const [slot,setSlot]=useState('origin'),[city,setCity]=useState(null);
- const liveries=aircraftLiveries(model),paintIndex=liveries.findIndex(p=>p.id===appearance.livery);
+ const liveries=airlineLiveries(model),paintIndex=liveries.findIndex(p=>p.id===appearance.livery);
  const find=id=>airports.find(ap=>ap.id===id);
  const a=find(planner.origin),b=find(planner.destination),airport=find(planner.focused);
  const route=routeFor(a.id,b.id),record=route&&missionRecord(progress,route,model);
@@ -131,6 +131,7 @@ export function AirlineSelect({progress,selectedId,restoreModel,initialAircraftM
   });
  }
  function nextPaint(){
+  if(liveries.length<2)return;
   const livery=liveries[(paintIndex+1)%liveries.length].id;
   setAppearance(resolveAircraft({model,livery}));
  }

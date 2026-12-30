@@ -1,3 +1,4 @@
+import {readAirlineAppearance} from '../game/src/missions/aircraft-selection.js';
 import {selectFleet} from './fleet-selection.mjs';
 // Real menus, controls and an actual failed flight produce the replay. No pose,
 // engine, clock or result setters are used. Run against a completed static build
@@ -39,7 +40,7 @@ async function ordinaryCover(model='a320'){
  await click('[data-view-mode=exterior]');
  await b.waitFor('!!document.querySelector(".external-camera-input")');
  const flight=(await snapshot()).aircraft,visual=await b.evaluate('window.__flightSim.aircraftStats()');
- assert.equal(flight.model,model);assert.equal(flight.livery,model==='a320'?'yunji':'yunji-'+model);assert.equal(flight.liveryVersion,model==='a321-211'?1:2);
+ assert.equal(flight.model,model);assert.equal(flight.livery,model==='a320'?'yunji':'yunji-'+model);assert.equal(flight.liveryVersion,readAirlineAppearance(null,model).liveryVersion);
  assert.deepEqual(visual.appearance,flight);if(model==='a320')assert.equal(flight.variant,'sharklet');assert(visual.texture.compressed);
  report.ordinary={flight,visual,readyMs:Date.now()-started};
  console.log(model,report.route,report.ordinary.readyMs,'ms to briefing');

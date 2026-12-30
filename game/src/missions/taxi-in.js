@@ -2,6 +2,7 @@ import {gearMotion} from '../traffic/tractors.js';
 import {towOccupied,yieldForTow,holdBlockedGuide} from '../traffic/dispatch.js';
 import {stageTug,atTowEntry,beginDock,stepTow,arrivalTug} from '../traffic/arrival-tow.js';
 import {refreshAirData} from '../sim/aerodynamics.js';
+import {exitClear} from './dispatch-clearance.js';
 import {arrivalGeometry} from './arrival-geometry.js';
 import {aircraftContacts} from '../aircraft/contact-anchors.js';
 
@@ -17,7 +18,7 @@ import changi from '../airports/data/changi-arrival.json' with {type:'json'};
 import kansai from '../airports/data/kansai-arrival.json' with {type:'json'};
 import jfk from '../airports/data/jfk-arrival.json' with {type:'json'};
 import lax from '../airports/data/lax-arrival.json' with {type:'json'};
-import {runwayOf} from '../airports/registry.js';
+import {airportOf,runwayOf} from '../airports/registry.js';
 import {aircraftArrival} from './aircraft-ground.js';
 import {KT,RAD,wrap} from '../sim/constants.js';
 import {centerControls} from '../sim/controls.js';
@@ -50,7 +51,7 @@ export function selectArrivalExit(s,pack=aircraftArrival(ARRIVAL_TAXI[s.airportI
   const intercept=Math.atan2(-s.x,ahead);
   if(ahead<radius+speed*2+Math.max(0,speed**2-25)/2+radius*Math.abs(heading-intercept)+2*Math.abs(s.x))continue;
   const geometry=arrivalGeometry(ps,runway,pack.stand);
-  if(!geometry)continue;
+  if(!geometry||!exitClear(airportOf(s),pack,s,e))continue;
   const {distance,turns,exitAngle}=geometry;
   const score=ahead+exitAngle**2*radius*3+turns*8+distance*.08;
   if(score<cost){best=e;cost=score;}

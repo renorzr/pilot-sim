@@ -11,4 +11,13 @@ export function aircraftContacts(source){
 }
 
 // Shared actual nose-steering signal for animation and physical axle geometry.
-export function gearSteering(s){const value=s.controls?.noseSteering??s.ground?.steering??s.controls?.rudderApplied??s.controls?.rudder??0;return Number.isFinite(value)?Math.max(-1,Math.min(1,value)):0;}
+export function gearSteering(s){
+ const value=s.controls?.noseSteering??s.ground?.steering??s.controls?.rudderApplied??s.controls?.rudder??0;
+ if(!Number.isFinite(value))return 0;
+ if(s.controls?.noseSteering!=null&&Math.abs(value)>1){
+  const d=aircraftDefinition(s);
+  const travel=d.operations.taxiSteeringRad/Math.abs(d.geometry.focusRig?.steeringAngle);
+  if(travel>1)return Math.max(-travel,Math.min(travel,value));
+ }
+ return Math.max(-1,Math.min(1,value));
+}

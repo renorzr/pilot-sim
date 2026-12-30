@@ -151,7 +151,7 @@ for(const model of [...AIRLINE_AIRCRAFT.map(a=>a.model),'a330-203'])test('arriva
  Object.assign(s,offset(entry,0,-2.5),{ground:{...entry.ground,stage:'tow-stop',since:0}});
  beforeTaxiInPhysics(s,.02);
  const spec=tractors[s.ground.tow.tractor];
- assert.equal(spec.id,model==='a380'?'tpx500-v1':model==='737-300'?'tmx150-v1':'tpx200-v1');
+ assert.equal(spec.id,['a380','b747-400'].includes(model)?'tpx500-v1':model==='737-300'?'tmx150-v1':'tpx200-v1');
  const stages=new Set();
  for(let i=0;i<3000&&s.ground.stage!=='parking';i++){
   s.time+=.02;

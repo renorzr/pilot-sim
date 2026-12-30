@@ -50,6 +50,8 @@
   <rect x="105" y="490" width="168" height="47" rx="5" fill="#201e1d" stroke="#675d52" stroke-width="2"/>
   <text x="189" y="522" font-size="25" font-style="italic">747-400</text>
   <text x="796" y="482" font-size="12">MODE CONTROL PANEL</text>
+  <style>#yunji {display:none} #yunji:target {display:inline} #yunji:target + text {display:none}</style>
+  <text id="yunji" x="1389" y="519" font-family="monospace" font-size="28">YJ-744</text>
   <text x="1389" y="519" font-family="monospace" font-size="28">B-165</text>
   <text x="91" y="599" font-size="14">CAPT</text>
  </g>

@@ -39,10 +39,21 @@ export function aircraftDeparture(base,source){return cached(departures,base,sou
  const stand=back(base.stand,extra),hold=back(base.hold,extra);
  const taxiPoints=clearancePath(replace(replace(base.taxiPoints,base.stand,stand),base.hold,hold),base.airportId,source),entryPoints=replace(base.entryPoints,base.hold,hold);
  taxiPoints[taxiPoints.length-1]={...taxiPoints.at(-1),...hold};entryPoints[0]={...entryPoints[0],...hold};
+ // A widebody setback may move the hold behind several surveyed
+ // vertices. Keep the inbound route monotone up to the new stop.
+ if(aircraftDefinition(source).airportCompatibility?.requireGroundClearance){
+  while(taxiPoints.length>2){
+   const p=taxiPoints.at(-2);
+   if((p.x-hold.x)*Math.sin(hold.yaw)-(p.z-hold.z)*Math.cos(hold.yaw)<-2)break;
+   taxiPoints.splice(-2,1);
+  }
+ }
  // Remove a near-duplicate surveyed vertex before the final stop so the
  // shared route cleaner retains the actual widebody holding anchor.
  if(taxiPoints.length>2&&Math.hypot(taxiPoints.at(-2).x-hold.x,taxiPoints.at(-2).z-hold.z)<=2)taxiPoints.splice(-2,1);
- return{...base,stand,hold,taxiPoints,entryPoints,noseReach:-aircraftDefinition(source).geometry.contacts.nose[0].z};
+ // Gate 9 needs a shallower reverse arc to keep the right wing gear paved.
+ const profile=aircraftDefinition(source).airportCompatibility?.groundClearanceOffsets?.[base.airportId.split('@')[0]];
+ return{...base,...profile,stand,hold,taxiPoints,entryPoints,noseReach:-aircraftDefinition(source).geometry.contacts.nose[0].z};
 });}
 export function aircraftArrival(base,source){return cached(arrivals,base,source,extra=>{
  // On the 2010 N24 lead the Code E right wing overlaps the east hall.

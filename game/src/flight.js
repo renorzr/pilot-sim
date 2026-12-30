@@ -25,7 +25,7 @@ import {initializeQf32,advanceQf32,qf32Instruction,qf32GoAround} from './history
 import {qf32Performance} from './history/qf32/performance.js';
 import {updateFlightAlerts,acknowledgeAlerts,silenceConfiguration} from './sim/alerts.js';
 import {resolveAircraft} from './aircraft/catalog.js';
-import {aircraftSelectionAvailable,missionSupportsAircraft,airlineAircraftPreset} from './missions/aircraft-selection.js';
+import {aircraftSelectionAvailable,missionSupportsAircraft,airlineAircraftPreset,airlineAppearance,dispatchAvailability} from './missions/aircraft-selection.js';
 import {aircraftDefinition,DEFAULT_DEFINITION,flapLabels,flapLimits,nominalThrust} from './aircraft/registry.js';
 import {aircraftThrustDetent,detentLever,landingSpeed,managedApproachSpeed} from './aircraft/systems.js';
 import {advanceAirlineEvents,assessAirlineEvents,eventInstruction} from './missions/airline-events.js';
@@ -106,8 +106,12 @@ export function createFlight(mode,options){
  return s;
 }
 function initialFlight(mode='landing',options={}){
-  const level=getLevel(options.levelId),appearance=resolveAircraft(level?.fixedAppearance??(level?.scenario==='taca110'?{model:'737-300',livery:'taca-n75356'}:level?.id===URAL?{model:level.aircraftModel}:level?.id===CX780_ID?CX780_APPEARANCE:options.aircraft??(level?{model:level.aircraftModel??'a320'}:undefined))),definition=aircraftDefinition(appearance);
-  if(level&&!missionSupportsAircraft(level,definition.id,definition.airportCompatibility?.requireConnectedGround?options:{}))throw new Error('Mission is not calibrated for aircraft '+definition.id);
+  const level=getLevel(options.levelId);
+  const appearance=aircraftSelectionAvailable(level)&&options.aircraft?airlineAppearance(options.aircraft):resolveAircraft(level?.fixedAppearance??(level?.scenario==='taca110'?{model:'737-300',livery:'taca-n75356'}:level?.id===URAL?{model:level.aircraftModel}:level?.id===CX780_ID?CX780_APPEARANCE:options.aircraft??(level?{model:level.aircraftModel??'a320'}:undefined))),definition=aircraftDefinition(appearance);
+  if(aircraftSelectionAvailable(level)&&definition.airportCompatibility?.requireGroundClearance){
+    const status=dispatchAvailability(level,definition.id,options);
+    if(!status.available)throw new Error([status.iata,status.runway,status.reason].join(' '));
+  }else if(level&&!missionSupportsAircraft(level,definition.id,definition.airportCompatibility?.requireConnectedGround?options:{}))throw new Error('Mission is not calibrated for aircraft '+definition.id);
   const baseAirportId=level?.airportId??options.airportId??'training',selectableRunway=level?level.stage==='airline':!!options.airportId,runways=selectableRunway?{...options.runways}:{},airportId=airportRunwayId(baseAirportId,selectableRunway?(options.runwayId??runways[baseAirportId]):undefined),runway=runwayOf(airportId);if(baseAirportId!=='training')runways[baseAirportId]=runway.id;const destinationId=level?.destination?airportRunwayId(level.destination,runways[level.destination]):undefined;
   if(level){mode=level.mode;options={...options,scenario:level.scenario,landingConfig:options.landingConfig??presetFlapPosition(definition.flaps,level.landingConfig)};}
   if(selectableRunway&&airportOf(airportId).scenery.departurePavement)throw new Error('Historical airport requires its mission');
@@ -116,7 +120,7 @@ function initialFlight(mode='landing',options={}){
   const landingConfig=definition.flaps.allowedLandingConfigurations.includes(options.landingConfig)?options.landingConfig:definition.flaps.defaultLandingConfiguration,vapp=landingSpeed(appearance,landingConfig);
   const initialFlaps=full?presetFlapPosition(definition.flaps,1):landing?landingConfig:0;
   const night=(level?.timeOfDay==='night'||selectableRunway&&options.timeOfDay==='night')&&airportOf(airportId).scenery.fixedNight&&(!destinationId||airportOf(destinationId).scenery.fixedNight);
-  const s={mode,scenario,operationsSeed:options.operationsSeed??crypto.getRandomValues(new Uint32Array(1))[0],timeOfDay:night?'night':'day',airportId,...(layoutIdentity(airportOf(airportId))?{airportLayout:layoutIdentity(airportOf(airportId))}:{}),runwayId:runway.id,runways,aircraft:{...appearance},landingConfig,vapp,weight:options.weight??level?.massTonnes??(aircraftSelectionAvailable(level)?airlineAircraftPreset(appearance)?.massTonnes:undefined)??definition.operations.defaultMassTonnes,headwind:5,windDirection:runway.heading,
+  const s={mode,scenario,operationsSeed:options.operationsSeed??crypto.getRandomValues(new Uint32Array(1))[0],timeOfDay:night?'night':'day',airportId,...(layoutIdentity(airportOf(airportId))?{airportLayout:layoutIdentity(airportOf(airportId))}:{}),runwayId:runway.id,runways,aircraft:{...appearance},landingConfig,vapp,weight:options.weight??(aircraftSelectionAvailable(level)?airlineAircraftPreset(appearance)?.massTonnes:undefined)??level?.massTonnes??definition.operations.defaultMassTonnes,headwind:5,windDirection:runway.heading,
     flightEnvelope:createFlightEnvelope(),systems:createSystems(appearance),radio:createRadio({pilotVoice:options.pilotVoice,towerVoice:options.towerVoice,towerVoices:options.towerVoices,destinationTowerVoice:options.destinationTowerVoice,airportId,destinationId}),atc:createATC(),terrain:createTerrainAwareness(),impact:null,stallWarning:createStallWarning(),cabin:{noseAt:null},weather:createWeather({...options.weather,...level?.weather,referenceHeading:runway.heading,wind:{directionDeg:runway.heading,...options.weather?.wind}}),engines:createEngines(0,appearance),controls:createControls(),velocity:{x:0,y:0,z:0},yawRate:0,clock:{accumulator:0},
     x:full?180:0,y:full?definition.airframe.referenceHeight+3000/FT:landing?approachAltitude(2100,definition.airframe.referenceHeight,airportId):definition.airframe.referenceHeight,z:full?18000:landing?2100:-130,
     speed:landing?(full?190:vapp)/KT:0,verticalSpeed:landing&&!full?-3.8:0,

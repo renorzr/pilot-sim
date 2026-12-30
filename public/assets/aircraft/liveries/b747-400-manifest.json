@@ -1,6 +1,6 @@
 {
   "uvLayout": "b747-400-uv1",
-  "revision": 1,
+  "revision": 2,
   "liveries": {
     "china-airlines-b165-1993": {
       "name": "China Airlines B-165 · 1993",
@@ -17,6 +17,26 @@
           "path": "assets/aircraft/liveries/china-airlines-b165-1993/v1/paint-4096.ktx2",
           "sha256": "545538ed67dc23a044361357748f79b58cfd9560439e3ab10c01a9796b8edb00",
           "bytes": 306481,
+          "width": 4096,
+          "height": 4096
+        }
+      }
+    },
+    "yunji-b747-400": {
+      "name": "云际",
+      "revision": 1,
+      "textures": {
+        "2048": {
+          "path": "assets/aircraft/liveries/yunji-b747-400/v1/paint-2048.ktx2",
+          "sha256": "bd55744e1881a74ced0aa278be4b04f4a51da3a25d03ccb096d56e3061f04f7f",
+          "bytes": 236308,
+          "width": 2048,
+          "height": 2048
+        },
+        "4096": {
+          "path": "assets/aircraft/liveries/yunji-b747-400/v1/paint-4096.ktx2",
+          "sha256": "6f1843ec5b20d9acde9554e081a580d6bd0f94d9bf4e6af684a3a94a3fe80600",
+          "bytes": 338442,
           "width": 4096,
           "height": 4096
         }

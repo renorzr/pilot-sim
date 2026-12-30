@@ -130,6 +130,7 @@ export function airlineInstruction(s,taskVisible=false){
  if(['climb','cruise-ready'].includes(a.phase)){
   if(a.navigation.endPassed)return '离场段已完成 · 保持稳定后继续飞往目的机场';
   if(s.gear)return '航班离场 · 正爬升后 G 收轮';
+  if(s.aircraft.model==='b747-400'&&!s.autoThrust&&s.systems.autoThrustAvailable)return '航班离场 · 按 U 接通 A/T，监控爬升速度';
   if((s.y-runwayOf(s).ground)*FT>500&&s.throttle>.845)return '航班离场 · L 选择 CL，继续爬升至许可高度';
   if(a.phase==='cruise-ready'&&canSkipCruise(s))return a.profile.short?'离场已稳定 · 继续同城转场，也可跳过剩余航程':'离场已稳定 · 继续飞行，也可跳过剩余航程';
   if(taskVisible){

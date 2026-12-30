@@ -1,6 +1,7 @@
 // Use the same arrows and keyboard activation as a player. Wait for the
 // rendered identity, so a late result from an earlier click cannot pass.
-import {aircraftIdentity,aircraftLiveries} from '../game/src/aircraft/catalog.js';
+import {aircraftIdentity} from '../game/src/aircraft/catalog.js';
+import {airlineLiveries} from '../game/src/missions/aircraft-selection.js';
 
 export async function selectFleet(browser,{model,livery}){
  const current=()=>browser.evaluate('({...document.querySelector(".fleet-preview").dataset})');
@@ -17,7 +18,7 @@ export async function selectFleet(browser,{model,livery}){
   }
  }
  if(livery){
-  const paints=aircraftLiveries(state.model);
+  const paints=airlineLiveries(state.model);
   if(!paints.some(p=>p.id===livery))throw Error('Unknown livery '+livery);
   while(state.livery!==livery){
    await browser.evaluate('document.querySelector(".fleet-model").focus()');

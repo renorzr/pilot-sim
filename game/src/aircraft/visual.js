@@ -28,6 +28,25 @@ function foldTrentBands(mesh){
  mesh.geometry.setAttribute('uv',uv);
 }
 
+// The PW4056 GLB stores only axial U (constant V for B-165). Split
+// triangles at the crown/keel so the two upright cloud marks never
+// interpolate into one another. Both cowls use the same local fan axis.
+function mapCloudlineNacelle(mesh){
+ if(!/^(Nacelle_outer_|Reverser_cowl_)/.test(mesh.name))return;
+ const original=mesh.geometry;
+ const geometry=original.index?original.toNonIndexed():original.clone();
+ const {position:p,uv}=geometry.attributes;
+ for(let i=0;i<p.count;i+=3){
+  const row=p.getX(i)+p.getX(i+1)+p.getX(i+2)>0?1:0;
+  for(let j=i;j<i+3;j++){
+   const angle=Math.atan2(Math.abs(p.getX(j)),p.getY(j));
+   uv.setY(j,(2700+650*(row+angle/Math.PI))/4096);
+  }
+ }
+ mesh.geometry=geometry;
+ original.dispose();
+}
+
 // Each high-lift mesh is authored in chord sections at constant local X.
 // Its single X pivot would swing the swept tip away from the wing. Move
 // each section's pivot to its own hinge (aft edge for slats, forward for
@@ -68,6 +87,7 @@ function sweptHinges(THREE,definition,get){
 // flight state and changes only the authored visual joints inside the model.
 export function createAircraftVisual({THREE,scene,appearance,paint=null}){
  const identity=resolveAircraft(appearance),definition=aircraftDefinition(identity),asset=definition.visual.assetVersions[String(identity.assetVersion)];
+ if(identity.livery==='yunji-b747-400')scene.traverse(o=>{if(o.isMesh)mapCloudlineNacelle(o);});
  if(identity.livery==='yunji-a330-342'&&identity.liveryVersion===2)scene.traverse(o=>{if(o.isMesh)foldTrentBands(o);});
  const group=new THREE.Group();group.name='Player-aircraft';group.add(scene);
  const named=new Map(),sourceGeometries=new Set(),materials=new Set();scene.updateMatrixWorld(true);

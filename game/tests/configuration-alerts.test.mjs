@@ -31,7 +31,7 @@ function approach(d,ft=200){
 
 for(const d of aircraftRegistry.list()){
  const classic=d.id==='737-300',name=d.id+' v'+d.version,f=d.flaps;
- const approved=classic?d.version===1?['5','15']:['1','5','15']:['1','2','3'];
+ const approved=d.family==='b747'?['5','10','20']:classic?d.version===1?['5','15']:['1','5','15']:['1','2','3'];
  test(name+' ground power, every handle position, actual travel, jam, rollback and no thrust intervention',()=>{
   const s=createFlight('takeoff',{aircraft:d.defaultAppearance});
   s.flightDirector=false;s.spoilersArmed=true;s.controls.rudderTrim=1;
@@ -48,12 +48,12 @@ for(const d of aircraftRegistry.list()){
    assert.equal(keys(s).length===0,approved.includes(label),label);
   }
   surfaces(s,0);
-  const index=f.labels.indexOf(classic?'5':'1');
+  const index=f.labels.indexOf(classic||d.family==='b747'?'5':'1');
   for(let i=0;i<index;i++)assert(stepFlaps(s));
   stepConfiguration(s,.02);assert.deepEqual(keys(s),['leading','position']);
   s.flightEnvelope.flapJam=s.flapPosition;stepConfiguration(s,20);assert(keys(s).includes('jam'));
   s.flightEnvelope.flapJam=null;stepConfiguration(s,20);assert.deepEqual(keys(s),[]);
-  if(!classic){s.slatAngle-=1;assert.deepEqual(keys(s),['leading']);stepConfiguration(s,1);}
+  if(f.confOne){s.slatAngle-=1;assert.deepEqual(keys(s),['leading']);stepConfiguration(s,1);}
   s.spoilersDeployed=true;assert.deepEqual(keys(s),['speedbrake']);
   setDetent(s,'IDLE');assert.deepEqual(keys(s),[]);
   s.engines[0].lever=.9;assert.deepEqual(keys(s),['speedbrake']);
@@ -107,7 +107,7 @@ for(const d of aircraftRegistry.list()){
   const s=approach(d,700);s.gear=false;s.gearPosition=0;s.airData.ias=195/KT;s.throttle=.78;
   surfaces(s,1);assert.deepEqual(keys(s),[]);
   s.engines[0].lever=.1;assert.deepEqual(keys(s),classic?['gear-up']:[]);
-  s.throttle=.1;assert.deepEqual(keys(s),d.family==='a380'?[]:['gear-up']);
+  s.throttle=.1;assert.deepEqual(keys(s),d.engines.length===4?[]:['gear-up']);
   if(classic){
    surfaces(s,f.labels.indexOf('15'));s.engines[0].lever=null;s.throttle=.36;assert.deepEqual(keys(s),['gear-up']);
    s.throttle=.5;assert.deepEqual(keys(s),[]);surfaces(s,f.labels.indexOf('25'));assert.deepEqual(keys(s),['gear-up']);
@@ -117,8 +117,8 @@ for(const d of aircraftRegistry.list()){
    assert.deepEqual(keys(s),d.family==='a330'?['gear-up']:[]);
    s.flaps=3;assert.deepEqual(keys(s),['gear-up']);
    s.engines[1].lever=1;assert.deepEqual(keys(s),d.family==='a330'?[]:['gear-up']);
-   if(d.family==='a380'){s.engines[2].lever=1;assert.deepEqual(keys(s),[]);}
-   s.flaps=4;assert.deepEqual(keys(s),d.family==='a380'?[]:['gear-up']);
+   if(d.engines.length===4){s.engines[2].lever=1;assert.deepEqual(keys(s),[]);}
+   s.flaps=4;assert.deepEqual(keys(s),d.engines.length===4?[]:['gear-up']);
   }
   beginGoAround(s);assert.deepEqual(keys(s),[]);
  });
@@ -171,7 +171,7 @@ for(const d of aircraftRegistry.list()){
   assert(audio.stats().sounds.includes(d.id==='737-300'?'takeoffHorn':'master'));
   confirmAction(departure);setDetent(departure,'IDLE');advanceFlight(departure,{brake:true},.01);
   assert(!departure.alerts.items.some(v=>v.configuration));
-  const index=d.flaps.labels.indexOf(d.id==='737-300'?'5':'1');
+  const index=d.flaps.labels.indexOf(d.id==='737-300'||d.family==='b747'?'5':'1');
   for(let i=0;i<index;i++)stepFlaps(departure);
   for(let i=0;i<200&&!takeoffFlapsReady(departure);i++)advanceFlight(departure,{brake:true},.05);
   assert(takeoffFlapsReady(departure));

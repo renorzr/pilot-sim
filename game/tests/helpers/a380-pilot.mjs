@@ -1,8 +1,14 @@
-import {setDetent,toggleGear,toggleReverse,confirmAction,clamp,KT} from '../../src/flight.js';
+import {stepFlaps,setDetent,toggleGear,toggleReverse,confirmAction,clamp,KT} from '../../src/flight.js';
 import {pilotInput,configureTakeoff} from '../pilot.mjs';
 // Deterministic control-path fixture. It never assigns aircraft motion/results.
 export function a380PilotInput(s){
  if(s.mission.kind==='landing'){
+  // Allow the heavy preset to decelerate before CONF 3 and the 1000 ft
+  // gate. Keep using normal lever limits and the common landing pilot.
+  if(s.levelId==='a380-landing'&&s.airborne&&!s.goAround&&s.z<16500){
+   if(!s.gear)toggleGear(s);
+   if(s.flaps<2&&s.speed*KT<222)stepFlaps(s);
+  }
   const input=pilotInput(s);
   if(s.landed&&!s.reverse&&s.throttle<.025)toggleReverse(s);
   return input;

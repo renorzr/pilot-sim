@@ -9,11 +9,11 @@ export const TPX=tractor('tpx200-v1',7.15,3.15,1.78,2.96,5.88,2.66,1.21,-1.15,1.
 export const HEAVY=tractor('tpx500-v1',8.55,4.1,1.96,3.36,7,3.42,1.24,-1.4,2.04,.24,.58);
 export const tractors=Object.freeze(Object.fromEntries([TMX,TPX,HEAVY].map(v=>[v.id,v])));
 // Tyre radii measured at the authored nose wheel carriers (not main gear).
-const radii={a319:.4,a320:.4,'a321-211':.4,'737-300':.36,'a330-203':.55,'a330-342':.55,a380:.52};
+const radii={a319:.4,a320:.4,'a321-211':.4,'737-300':.36,'a330-203':.55,'a330-342':.55,a380:.52,'b747-400':.622};
 export const noseRadius=model=>radii[model??'a320'];
 export function chooseTractor(model='a320',operation,clear=()=>true,where=''){
  // The classic 737 GLB has insufficient belly clearance over the TPX cab.
- const choices=model==='737-300'?[TMX]:model==='a380'?[HEAVY]:['a330','b787','a330-203','a330-342'].includes(model)?[TPX,HEAVY]:
+ const choices=model==='737-300'?[TMX]:['a380','b747-400'].includes(model)?[HEAVY]:['a330','b787','a330-203','a330-342'].includes(model)?[TPX,HEAVY]:
   ['a319','a320','a321-211','b738'].includes(model)?operation==='push'?[TMX,TPX]:[TPX,TMX]:[];
  const chosen=choices.find(clear);
  if(!chosen)throw Error(`No compatible tractor: ${where} ${operation} ${model}`);

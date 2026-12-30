@@ -221,12 +221,14 @@ function groundNavigation(c,s,w,h){
   text(c,g.arrival?g.runwayVacated?'RUNWAY VACATED':'VACATE VIA '+g.exit:g.entryCleared?'ENTRY CLEARED':'HOLD SHORT OF '+rw,12,309,10,g.arrival||g.entryCleared?green:'#ffbf78');
 }
 function engine(c,s,w,h) {
-  const cockpit=aircraftDefinition(s).cockpit,radius=cockpit.engineGaugeRadius??43,numberSize=cockpit.engineGaugeNumberSize??24,positions=cockpit.configurationLayout??{};
+  const {cockpit,propulsion}=aircraftDefinition(s),radius=cockpit.engineGaugeRadius??43,numberSize=cockpit.engineGaugeNumberSize??24,positions=cockpit.configurationLayout??{};
   c.fillStyle='#080f16';c.fillRect(0,0,w,h);text(c,'发动机 / 构型',w/2,20,16,white,'center');
   for(const [index,engine]of s.engines.entries()){
     const cx=cockpit.engineGaugeCenters?.[index]??w*(index+.5)/s.engines.length,cy=cockpit.engineGaugeRows?.[index]??110,labelY=cockpit.engineGaugeLabels?.[index]??47,name='ENG '+(index+1);
     const n1=engine.n1,engineColor=engine.status==='running'?green:'#ffbf78';
-    text(c,name+(engine.status==='running'?'':engine.status==='failed'?' FAIL':' OFF'),cx,labelY,11,engine.status==='running'?muted:engineColor,'center');c.lineWidth=s.engines.length>2?5:7;c.strokeStyle='#34414e';c.beginPath();c.arc(cx,cy,radius,Math.PI,2*Math.PI);c.stroke();c.strokeStyle=engineColor;c.beginPath();c.arc(cx,cy,radius,Math.PI,Math.PI+Math.PI*n1/100);c.stroke();
+    const sleeve=propulsion.reverseTravelSeconds&&engine.reversePosition>0;
+    const suffix=engine.status!=='running'?(engine.status==='failed'?' FAIL':' OFF'):sleeve?(engine.thrustN<0?' REV':' TRANS'):'';
+    text(c,name+suffix,cx,labelY,11,engine.status==='running'?muted:engineColor,'center');c.lineWidth=s.engines.length>2?5:7;c.strokeStyle='#34414e';c.beginPath();c.arc(cx,cy,radius,Math.PI,2*Math.PI);c.stroke();c.strokeStyle=engineColor;c.beginPath();c.arc(cx,cy,radius,Math.PI,Math.PI+Math.PI*n1/100);c.stroke();
     text(c,n1.toFixed(1),cx,cy-9,numberSize,white,'center',600);text(c,'N1 %',cx,cy+17,10,muted,'center');
   }
   line(c,12,positions.line??145,w-12,positions.line??145,'#2c3b47');
@@ -238,8 +240,9 @@ function engine(c,s,w,h) {
   text(c,'CONF '+lift.conf+status,w-14,positions.flaps??214,13,lift.jam||lift.limited?'#ffbf78':green,'right');
   text(c,'SPLRS',14,positions.spoilers??245,13);text(c,s.spoilersDeployed?'DEPLOY':s.spoilersArmed?'ARM':'OFF',w-14,positions.spoilers??245,13,s.spoilersArmed?green:muted,'right');
   text(c,'A/BRK',14,positions.autobrake??274,13);text(c,s.autoBrake+(s.autoBrakeActive?' ON':''),w-14,positions.autobrake??274,13,s.autoBrake!=='OFF'?green:muted,'right');
-  const reverseActive=s.cx780?s.engines.some(e=>e.reversePosition>.95):s.reverse;
-  const reverseTransit=s.cx780&&s.reverse&&!reverseActive;
+  const reverseActive=propulsion.reverseTravelSeconds?s.engines.some(e=>e.reversePosition>.95&&e.thrustN<0):
+    s.cx780?s.engines.some(e=>e.reversePosition>.95):s.reverse;
+  const reverseTransit=(propulsion.reverseTravelSeconds||s.cx780)&&s.reverse&&!reverseActive;
   text(c,s.systems.emergencyPower?'EMER ELEC':reverseActive?'REV ACTIVE':reverseTransit?'REV SELECTED':s.thrustMode,
     w/2,positions.footer??302,11,reverseActive?green:reverseTransit?'#ffbf78':muted,'center');
 }

@@ -6,7 +6,7 @@ import {FT} from '../sim/constants.js';
 // and power switch fixed in size while distributing the four window widths.
 export const fcuFamily={
  a319:'a320',a320:'a320','a321-211':'a320',
- 'a330-203':'a330','a330-342':'a330',a380:'a380',
+ 'a330-203':'a330','a330-342':'a330',a380:'a380','b747-400':'a380',
 };
 
 function unsigned(value,width){

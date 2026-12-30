@@ -16,7 +16,7 @@ import {placeAircraft} from '../src/views/aircraft-pose.js';
 import {FlightRecording} from '../src/replay/flight-recording.js';
 import {pilotInput} from './pilot.mjs';
 import {eventRunwayStrips} from '../src/history/event-world.js';
-const models=['a319','a320','a321-211','a330-203','a380'],evidence=[];
+const models=['a319','a320','a321-211','a330-203','a380','b747-400'],evidence=[];
 const finite=s=>[s.y,s.velocity.y,s.pitch,s.pitchRate,s.roll,s.rollRate].every(Number.isFinite);
 for(const model of models)test(model+' supports, rotates, unloads and leaves continuously at actual tyre clearance',()=>{
  const s=runwayFixture({model,airportId:model==='a330-203'?'lax@6L':'changi'});assert(stepFlaps(s));setDetent(s,'TOGA');let nose=false,liftoff=null,minGap=0,maxCorrection=0,previous=s.airborne;const samples=[];

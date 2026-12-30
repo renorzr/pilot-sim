@@ -15,6 +15,11 @@ import {runwayHeading} from '../airports/registry.js';
 
 export function initializeLevel(s,level,options={}){
  s.levelId=level.id;
+ if(level.id==='history-ci605'){
+  s.ci605={id:level.id,revision:level.revision,mode:'challenge'};
+  Object.assign(s.radio,{pilotVoice:'h',copilotVoice:'g',towerVoice:'e'});
+  s.radio.towerVoices[s.airportId]='e';
+ }
  if(level.flight?.training)s.trainingFlight=level.flight;
  s.mission={kind:level.kind,triggered:false,triggerTime:null,acknowledged:false,responseTime:null,clear:false,avoided:false,stableSeconds:0,practice:false,events:[],initialHeading:0,maxHeadingError:0,minSpeed:999,alert:null};
  if(level.stage==='history'&&level.kind==='off-field'&&level.offField)s.mission.layoutId=level.offField.id;
@@ -138,7 +143,8 @@ export function afterLevelPhysics(s,dt,previous,checkpoint,emit){
     const ils=l.id!=='ils-approach'||(s.locCaptured&&s.gsCaptured&&s.touchdown?.manual&&s.airData.groundSpeed<.6&&[1000,500].every((height,i)=>s.gates[i]?.height===height));
     const basic=(s.levelId!=='basic-landing'||(s.airData.groundSpeed<.6&&Math.abs(s.x)<RUNWAY.width/2&&s.z>=-RUNWAY.length&&s.z<=5&&!s.goAround));
     const gates=ils&&basic&&(!s.arrival||preparedAtTouchdown(s))&&(l.scenario!=='full'||(s.gates.length===2&&s.gates.every(g=>g.passed&&!g.preset)&&s.landingChecklistConfirmed));
-    s.result.levelCleared=gates&&!m.practice;
+    if(s.ci605)s.result.physicalSuccess=!!(s.touchdown?.manual&&s.airData.groundSpeed<.6&&s.z>=-RUNWAY.length&&Math.abs(s.x)<RUNWAY.width/2);
+    s.result.levelCleared=gates&&!m.practice&&(!s.ci605||s.result.physicalSuccess);
     if(!gates){s.result.title='已停稳 · 稳定进近待完善';s.result.detail=l.scenario==='full'?'接地前需完成着陆构型、检查单并通过两个稳定检查点，可重试本关。':'接地前需完成实际着陆构型和检查单，可重试本关。';}
    }else{s.result.levelCleared=false;s.result.detail=m.kind==='landing'?'复飞是有效的安全选择。本关着陆目标尚未完成，可重新练习进近。':'本关目标是识别异常并脱离，请按关卡目标重试。';}
   }

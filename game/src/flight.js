@@ -105,7 +105,7 @@ export function createFlight(mode,options){
  return s;
 }
 function initialFlight(mode='landing',options={}){
-  const level=getLevel(options.levelId),appearance=resolveAircraft(level?.scenario==='taca110'?{model:'737-300',livery:'taca-n75356'}:level?.id===URAL?{model:level.aircraftModel}:level?.id===CX780_ID?CX780_APPEARANCE:options.aircraft??(level?{model:level.aircraftModel??'a320'}:undefined)),definition=aircraftDefinition(appearance);
+  const level=getLevel(options.levelId),appearance=resolveAircraft(level?.fixedAppearance??(level?.scenario==='taca110'?{model:'737-300',livery:'taca-n75356'}:level?.id===URAL?{model:level.aircraftModel}:level?.id===CX780_ID?CX780_APPEARANCE:options.aircraft??(level?{model:level.aircraftModel??'a320'}:undefined))),definition=aircraftDefinition(appearance);
   if(level&&!missionSupportsAircraft(level,definition.id,definition.airportCompatibility?.requireConnectedGround?options:{}))throw new Error('Mission is not calibrated for aircraft '+definition.id);
   const baseAirportId=level?.airportId??options.airportId??'training',selectableRunway=level?level.stage==='airline':!!options.airportId,runways=selectableRunway?{...options.runways}:{},airportId=airportRunwayId(baseAirportId,selectableRunway?(options.runwayId??runways[baseAirportId]):undefined),runway=runwayOf(airportId);if(baseAirportId!=='training')runways[baseAirportId]=runway.id;const destinationId=level?.destination?airportRunwayId(level.destination,runways[level.destination]):undefined;
   if(level){mode=level.mode;options={...options,scenario:level.scenario,landingConfig:options.landingConfig??presetFlapPosition(definition.flaps,level.landingConfig)};}
@@ -116,7 +116,7 @@ function initialFlight(mode='landing',options={}){
   const initialFlaps=full?presetFlapPosition(definition.flaps,1):landing?landingConfig:0;
   const night=(level?.timeOfDay==='night'||selectableRunway&&options.timeOfDay==='night')&&airportOf(airportId).scenery.fixedNight&&(!destinationId||airportOf(destinationId).scenery.fixedNight);
   const s={mode,scenario,operationsSeed:options.operationsSeed??crypto.getRandomValues(new Uint32Array(1))[0],timeOfDay:night?'night':'day',airportId,...(layoutIdentity(airportOf(airportId))?{airportLayout:layoutIdentity(airportOf(airportId))}:{}),runwayId:runway.id,runways,aircraft:{...appearance},landingConfig,vapp,weight:options.weight??level?.massTonnes??(aircraftSelectionAvailable(level)?airlineAircraftPreset(appearance)?.massTonnes:undefined)??definition.operations.defaultMassTonnes,headwind:5,windDirection:runway.heading,
-    flightEnvelope:createFlightEnvelope(),systems:createSystems(appearance),radio:createRadio({pilotVoice:options.pilotVoice,towerVoice:options.towerVoice,towerVoices:options.towerVoices,destinationTowerVoice:options.destinationTowerVoice,airportId,destinationId}),atc:createATC(),terrain:createTerrainAwareness(),impact:null,stallWarning:createStallWarning(),cabin:{noseAt:null},weather:createWeather({...options.weather,referenceHeading:runway.heading,wind:{directionDeg:runway.heading,...options.weather?.wind}}),engines:createEngines(0,appearance),controls:createControls(),velocity:{x:0,y:0,z:0},yawRate:0,clock:{accumulator:0},
+    flightEnvelope:createFlightEnvelope(),systems:createSystems(appearance),radio:createRadio({pilotVoice:options.pilotVoice,towerVoice:options.towerVoice,towerVoices:options.towerVoices,destinationTowerVoice:options.destinationTowerVoice,airportId,destinationId}),atc:createATC(),terrain:createTerrainAwareness(),impact:null,stallWarning:createStallWarning(),cabin:{noseAt:null},weather:createWeather({...options.weather,...level?.weather,referenceHeading:runway.heading,wind:{directionDeg:runway.heading,...options.weather?.wind}}),engines:createEngines(0,appearance),controls:createControls(),velocity:{x:0,y:0,z:0},yawRate:0,clock:{accumulator:0},
     x:full?180:0,y:full?definition.airframe.referenceHeight+3000/FT:landing?approachAltitude(2100,definition.airframe.referenceHeight,airportId):definition.airframe.referenceHeight,z:full?18000:landing?2100:-130,
     speed:landing?(full?190:vapp)/KT:0,verticalSpeed:landing&&!full?-3.8:0,
     pitch:0,roll:0,yaw:full?-.012:0,pitchRate:0,rollRate:0,stickPitch:0,stickRoll:0,
@@ -346,7 +346,7 @@ export function landingChecks(s){
   return[
     {key:'speed',label:`速度 ${s.vapp} kt`,ok:!speed},
     {key:'path',label:s.route?.inFinal?'航线 / 下滑路径':!s.systems.ils.localizer?'目视航迹 / 下滑路径':'航向道 / 下滑道',ok:(s.route?.inFinal&&s.scenario!=='full'||!s.systems.ils.localizer||s.apprArmed&&s.locCaptured&&s.gsCaptured)&&!lateral&&!glide},
-    {key:'gear',label:'起落架三绿灯',ok:s.gearPosition>.98},
+    {key:'gear',label:aircraftDefinition(s).gear.lights===5?'起落架五绿灯':'起落架三绿灯',ok:s.gearPosition>.98},
     {key:'flaps',label:`襟翼 CONF ${flapLabels(s)[s.landingConfig]}`,ok:Math.abs(configurationPosition(s)-s.landingConfig)<.05},
     {key:'descent',label:'下降率 / 坡度',ok:s.verticalSpeed<-.2&&s.verticalSpeed>-5.1&&Math.abs(s.roll)<10*RAD},
   ];

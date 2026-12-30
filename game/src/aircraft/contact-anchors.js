@@ -11,4 +11,4 @@ export function aircraftContacts(source){
 }
 
 // Shared actual nose-steering signal for animation and physical axle geometry.
-export function gearSteering(s){const value=s.ground?.steering??s.controls?.rudderApplied??s.controls?.rudder??0;return Number.isFinite(value)?Math.max(-1,Math.min(1,value)):0;}
+export function gearSteering(s){const value=s.controls?.noseSteering??s.ground?.steering??s.controls?.rudderApplied??s.controls?.rudder??0;return Number.isFinite(value)?Math.max(-1,Math.min(1,value)):0;}

@@ -1,0 +1,26 @@
+{
+  "uvLayout": "b747-400-uv1",
+  "revision": 1,
+  "liveries": {
+    "china-airlines-b165-1993": {
+      "name": "China Airlines B-165 · 1993",
+      "revision": 1,
+      "textures": {
+        "2048": {
+          "path": "assets/aircraft/liveries/china-airlines-b165-1993/v1/paint-2048.ktx2",
+          "sha256": "81ad1998b8833b47bea714662424f916f5c6b799afd6aeabab0a79e9e7e696b1",
+          "bytes": 215051,
+          "width": 2048,
+          "height": 2048
+        },
+        "4096": {
+          "path": "assets/aircraft/liveries/china-airlines-b165-1993/v1/paint-4096.ktx2",
+          "sha256": "545538ed67dc23a044361357748f79b58cfd9560439e3ab10c01a9796b8edb00",
+          "bytes": 306481,
+          "width": 4096,
+          "height": 4096
+        }
+      }
+    }
+  }
+}

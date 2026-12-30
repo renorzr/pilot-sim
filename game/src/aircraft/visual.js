@@ -35,9 +35,9 @@ function foldTrentBands(mesh){
 // This preserves the authored UVs, draw batches and the recorded joint angle.
 function sweptHinges(THREE,definition,get){
  const bindings=[];
- if(!definition.flaps.confOne)return bindings;
+ if(!definition.flaps.confOne&&!definition.visual.rig.sweptHinges)return bindings;
  for(const {node,signal} of definition.visual.rig.transforms){
-  if(signal!=='slatAngle'&&signal!=='flapAngle')continue;
+  if(signal!=='slatAngle'&&signal!=='flapAngle'&&!(definition.visual.rig.sweptHinges&&['roll','spoiler','pitch'].includes(signal)))continue;
   const joint=get(node),slat=signal==='slatAngle';
   for(const mesh of joint?.children??[]){
    if(!mesh.isMesh)continue;
@@ -110,7 +110,7 @@ export function createAircraftVisual({THREE,scene,appearance,paint=null}){
  }
  function update(s,dt=0){damage?.show(!!s.qf32?.triggered);currentSummary=rig.update(s,dt);
   for(const {joint,weights} of hinges){
-   const angle=s.slatAngle==null?0:joint.rotation.x;
+   const angle=s.slatAngle==null&&!definition.visual.rig.sweptHinges?0:joint.rotation.x;
    weights[0]=Math.sin(angle);weights[1]=Math.cos(angle)-1;
   }
   const damagedGlass=get('Sichuan_right_windshield');if(damagedGlass)damagedGlass.visible=!s.sichuan?.broken;group.updateMatrixWorld(true);}

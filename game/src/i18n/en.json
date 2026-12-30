@@ -1,4 +1,12 @@
 {
+  "起落架放下中 · 等待五绿灯": "Gear extending · Wait for five green",
+  "CMD 断开 · 接管驾驶盘完成着陆": "CMD OFF · Take the yoke and land manually",
+  "CMD 接通 · 跟随引导": "CMD engaged · Following guidance",
+  "CMD 断开 · 手动操纵": "CMD OFF · Manual flight",
+  "手动输入 · CMD 已断开": "Manual input · CMD disconnected",
+  "30 英尺 · 后拉驾驶盘开始拉平": "30 ft · Ease back on the yoke to flare",
+  "提前放下起落架，确认五绿灯后再着陆。": "Lower gear early and confirm five green before landing.",
+  "G 放下起落架 · 等待五绿灯": "G Lower gear · Wait for five green",
   "华航 605 · B-165 湿跑道着陆": "China Airlines 605 · B-165 Wet Runway Landing",
   "四发推力响应、接地与减速": "Four-engine response, touchdown and deceleration",
   "驾驶 B-165 稳定进近，在湿跑道上着陆并停稳。": "Fly a stable approach in B-165 and stop on a wet runway.",

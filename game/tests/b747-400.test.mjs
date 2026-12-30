@@ -6,6 +6,12 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {aircraftDefinition} from '../src/aircraft/registry.js';
 import {aircraftResources,aircraftIdentity} from '../src/aircraft/catalog.js';
 import {createAircraftVisual} from '../src/aircraft/visual.js';
+import {autoBrakeIndication,leverPosition,linkLevers} from '../src/aircraft/b747-controls.js';
+import {placeCockpitCamera} from '../src/views/aircraft-pose.js';
+import {cockpitLayoutFor} from '../src/views/fcu-layout.js';
+import {audibleAlert} from '../src/audio/alerts.js';
+import {setWeather} from '../src/sim/weather.js';
+import {setEngineLever,setLever,toggleAutoThrust,toggleAP,beginGoAround} from '../src/flight.js';
 import {gearAxle} from '../src/sim/runway-contact.js';
 import {FlightRecording} from '../src/replay/flight-recording.js';
 import {historicalRecordKey,normalizeHistoricalProgress,recordHistoricalResult} from '../src/history/progress.js';
@@ -25,7 +31,11 @@ test('B-165 pins the 1993 paint, model and independent four-engine panel on rest
   assert.equal(f.engines.length,4);
   assert.equal(f.weather.runwayFriction,.29);
  }
- assert.equal(d.cockpit.engineGaugeRows.length,4);
+ assert.match(cockpitLayoutFor(s).frameAsset,/b747-400-frame[.]svg/);
+ for(let i=1;i<4;i++){
+  assert(d.cockpit.engineGaugeCenters[i]>d.cockpit.engineGaugeCenters[i-1]);
+  assert(d.engines[i].yawArmM<d.engines[i-1].yawArmM);
+ }
  assert(d.engines.every(e=>e.reverseAvailable&&e.type==='PW4056'));
  assert(d.airframe.yawInertia>aircraftDefinition('a320').airframe.yawInertia);
  assert(d.controls.rollCommandRate<aircraftDefinition('a320').controls.rollCommandRate);
@@ -41,6 +51,11 @@ test('747 actual GLB: 18 axle centres agree through steering, compression and re
  const node=n=>scene.getObjectByName(n);
  const bounds=new THREE.Box3().setFromObject(scene,true).getSize(new THREE.Vector3());
  close(bounds.x,64.44);close(bounds.z,70.67);close(bounds.y,19.41);
+ const eye=d.geometry.cockpitEye,pane=new THREE.Box3().setFromObject(node('Windshield_L'),true);
+ assert(eye.z>pane.max.z&&eye.x>pane.min.x&&eye.x<pane.max.x&&eye.y>pane.min.y&&eye.y<pane.max.y);
+ const camera=new THREE.PerspectiveCamera();
+ placeCockpitCamera(camera,{aircraft:{model},x:0,y:5.65,z:0,pitch:0,roll:0,yaw:0});
+ close(camera.position.y,8.74);close(camera.position.z,eye.z);close(camera.position.x,eye.x);
  const s=flight(),v=createAircraftVisual({THREE,scene,appearance:s.aircraft});
  try{
   assert.equal(d.visual.rig.wheels.length,18);
@@ -190,4 +205,75 @@ test('B-165 touch and go unloads the reversers before forward spool, cancels dra
  assert(s.airborne&&!s.result&&s.verticalSpeed>0);
  assert(s.engines.every(e=>e.reversePosition===0&&e.thrustN>0));
  assert.equal(s.runwayContact.events.length,0);
+});
+
+test('747 MCP, yoke and linked lever handover preserve live A/T demand and independent engine lag',()=>{
+ const s=flight(),handles=()=>s.engines.map(e=>leverPosition(s,e));
+ toggleAP(s);assert(s.autoPilot);
+ advanceFlight(s,{stick:{pitch:0,roll:.6}},.04);
+ assert(!s.autoPilot&&s.autoThrustActive);
+ assert(handles().every(v=>v===s.engines[0].command&&v!==s.throttle));
+ const before=handles()[0];
+ toggleAutoThrust(s);close(s.throttle,before);
+ setEngineLever(s,1,.35);
+ assert(handles().every(v=>v===.35));
+ toggleAutoThrust(s);advanceFlight(s,{},.02);
+ assert(s.autoThrustActive);
+ s.splitThrust=true;
+ setEngineLever(s,2,.64);
+ const n=s.engines[2].n1;
+ advanceFlight(s,{},.05);
+ assert(s.engines[2].n1>n&&s.engines[2].spool<.64);
+ assert.equal(s.engines[2].command,.64);
+ assert(handles().every((v,i)=>v===(i===2?.64:s.engines[0].command)));
+ const rec=new FlightRecording();rec.observe(s);
+ const demand=handles()[0];
+ advanceFlight(s,{throttle:1},.02);
+ close(s.throttle,demand+.0044);
+ assert(!s.autoThrust&&!s.splitThrust&&s.engines.every(e=>e.lever===null));
+ advanceFlight(s,{},.05);rec.observe(s);
+ close(rec.sample(0,0).engines[2].lever,.64);
+ assert.equal(rec.sample(0,s.time).engines[2].lever,null);
+ for(const takeover of [toggleAutoThrust,linkLevers,f=>setLever(f,.4),f=>setDetent(f,'IDLE'),beginGoAround]){
+  s.splitThrust=true;setEngineLever(s,0,.15);takeover(s);
+  assert(!s.splitThrust&&s.engines.every(e=>e.lever===null));
+ }
+ assert(s.goAround&&handles().every(v=>v===1));
+});
+
+test('747 physical windshear enters once, repeats while active and clears the aural source and display together',()=>{
+ const s=flight(),field={x:0,z:s.z,radiusX:2000,radiusZ:1500,base:0,top:520,wind:{x:1,y:-5,z:-20}};
+ assert.equal(audibleAlert(s),null);
+ setWeather(s,{disturbances:[field]});advanceFlight(s,{},.02);
+ const cue=audibleAlert(s);
+ assert.equal(cue.item.label,'WINDSHEAR');assert.equal(cue.item.sound,'master');
+ advanceFlight(s,{},.04);
+ assert.equal(audibleAlert(s).key,cue.key);
+ assert.equal(audibleAlert({...s,time:cue.item.started+cue.item.repeat+.01}).key,cue.item.id+':1');
+ setWeather(s,{disturbances:[]});advanceFlight(s,{},.02);
+ assert(!s.alerts.items.some(v=>v.label==='WINDSHEAR'));assert.equal(audibleAlert(s),null);
+ setWeather(s,{shear:{base:s.y-.5,depth:40,delta:{x:0,y:-5,z:-20}}});
+ advanceFlight(s,{},.02);assert.equal(audibleAlert(s).item.key,'windshear');
+ for(let i=0;i<5;i++)advanceFlight(s,{},.04);
+ assert.equal(audibleAlert(s),null);
+});
+
+test('747 braking distinguishes deliberate OFF, arm, active and latched manual release, including replay',()=>{
+ const s=flight();
+ assert.equal(autoBrakeIndication(s),'ARM');
+ cycleAutoBrake(s);assert.equal(autoBrakeIndication(s),'OFF');
+ const r=approach();
+ r.splitThrust=true;setEngineLever(r,1,.2);toggleReverse(r);
+ assert(!r.reverse);
+ setDetent(r,'IDLE');toggleReverse(r);
+ for(let i=0;i<120;i++)advanceFlight(r,{},.02);
+ assert.equal(autoBrakeIndication(r),'ACTIVE');
+ const speed=r.airData.groundSpeed,rec=new FlightRecording();rec.observe(r);
+ advanceFlight(r,{brake:true},.05);advanceFlight(r,{brake:true},.05);
+ assert(r.wheelBrakeN>0&&r.airData.groundSpeed<speed);
+ assert(!r.autoBrakeActive&&r.autoBrake==='OFF');
+ advanceFlight(r,{},.05);rec.observe(r);
+ assert.equal(autoBrakeIndication(r),'DISARM');
+ assert.equal(autoBrakeIndication(rec.sample(0,r.time)),'DISARM');
+ cycleAutoBrake(r);assert.equal(autoBrakeIndication(r),'ARM');
 });

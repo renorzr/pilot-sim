@@ -94,7 +94,7 @@ export class FlightRecording{
   const d=aircraftDefinition(s);
   // Optional ground channel. Keep legacy twin and quad strides unchanged.
   if(d.operations.mainWheelBraking)segment.rolloutParts=[
-   ['autoBrakeActive'],['wheelBrakeN'],['controls','noseSteering'],
+   ['autoBrakeActive'],['autoBrakeDisarmed'],['splitThrust'],['wheelBrakeN'],['controls','noseSteering'],
    ...d.engines.map(e=>['engines',String(e.id),'reversePosition']),
    ...d.visual.rig.wheels.map(w=>['wheelRotation',w.contact]),
   ];
@@ -331,6 +331,9 @@ export class FlightRecording{
   let lo=0,hi=seg.count-1;while(lo<hi){const mid=Math.ceil((lo+hi)/2);if(at(mid,0)<=time)lo=mid;else hi=mid-1;}
   const a=lo,b=Math.min(a+1,seg.count-1),u=Math.max(0,Math.min(1,(time-at(a,0))/(at(b,0)-at(a,0)||1))),s=structuredClone(seg.base);
   s.timeOfDay??='day';
+  // A segment can start with an override. Missing numeric samples mean
+  // 'linked' after takeover, not the initial lever stored in the base state.
+  if(seg.rolloutParts)for(const e of s.engines)e.lever=null;
   precise.forEach((k,i)=>{s[k]=mix(at(a,i),at(b,i),u,false);});
   // Do not blend a step loss of thrust into the preceding healthy samples.
   const change=seg.base.airline&&preceding(seg.audio?.routeEvents||[],at(b,0));
@@ -397,7 +400,7 @@ export class FlightRecording{
    const stride=seg.rolloutParts.length;
    seg.rolloutParts.forEach((path,i)=>{
     const read=k=>seg.chunks[Math.floor(k/CHUNK)].rollout[k%CHUNK*stride+i];
-    put(s,path,path[0]==='autoBrakeActive'?!!read(a):mix(read(a),read(b),u,false));
+    put(s,path,['autoBrakeActive','autoBrakeDisarmed','splitThrust'].includes(path[0])?!!read(a):mix(read(a),read(b),u,false));
    });
    s.totalThrustN=s.engines.reduce((sum,e)=>sum+e.thrustN,0);
   }

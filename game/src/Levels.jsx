@@ -1,3 +1,4 @@
+import {RolloutReport} from './history/ci605/RolloutReport.jsx';
 import {entryOrigin} from './EntryTransition.jsx';
 import {preload} from 'react-dom';
 import {UralResult} from './history/ural178/Panel.jsx';
@@ -319,6 +320,7 @@ export function LevelResult({state:s,onRetry,onRestart,onNext,onMenu,onClose,onP
     {e.level&&<span>L{e.level} · </span>}<span>{e.phase==='takeoff'?'起飞':'进近'}</span> · <span>{eventNames[e.type]}</span> · <span>{e.acknowledgedAt!=null?'已确认':'未确认'}</span> · <span>{e.status==='passed'?'影响已结束':e.status==='manual'?'已接管推力':e.status==='restored'?'已恢复':'持续生效'}</span>
    </p>)}
   {!!s.result.penalties?.taxiSpeed&&<p className="card-description">{`滑行超速扣 ${s.result.penalties.taxiSpeed} 分 · 已计入总分`}</p>}
+  {s.ci605&&<RolloutReport timeline={s.ci605.timeline}/>}
   <div className="report-stub">
    {metrics.length>0&&<dl className="report-metrics">
     {metrics.map(([label,value,unit])=><div key={label}><dt>{label}</dt><dd>{value} <small>{unit}</small></dd></div>)}

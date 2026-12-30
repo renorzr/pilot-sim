@@ -79,3 +79,10 @@
  position:absolute;left:0;width:100%;height:14%;border-radius:.5cqw;
  background:linear-gradient(#fff5db,#957c61 43%,#3c3127 54%,#c8b297);
 }
+
+.ci605-report {margin-top:.6em;text-align:left}
+.ci605-report summary {cursor:pointer;font-weight:700}
+.ci605-report table {width:100%;font-size:.9em;text-align:right;font-variant-numeric:tabular-nums;border-collapse:collapse}
+.ci605-report :is(td,th) {padding:.35em .22em;border-bottom:1px solid #21487530}
+.ci605-report :is(td,th):nth-child(2) {text-align:left}
+.ci605-report small {display:block}

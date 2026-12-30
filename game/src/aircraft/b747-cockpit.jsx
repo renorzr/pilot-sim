@@ -78,7 +78,7 @@ function Quadrant({state:s,onAction}){
   <div className="b744-levers">
    {s.engines.map(e=>{
     const percent=Math.round(leverPosition(s,e)*100);
-    return <label key={e.id} data-override={e.lever!=null}>
+    return <label key={e.id} data-override={e.lever!=null&&!(e.id===0&&s.ci605?.roll?.fromLink)}>
      {e.id+1}
      <input type="range" min="0" max={max} value={percent} disabled={disabled}
       aria-label={'THR '+(e.id+1)} aria-valuetext={percent+'%'}

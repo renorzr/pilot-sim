@@ -851,3 +851,17 @@ to verify data, frame changes, contact, coverage and seams.
 历史专用布局 `uubw/2019-v1` 采用随 Git 保存的小型 JSON 和程序化网格，
 由独立清单校验，不依赖在线地图或城市资源包。运行
 `node --test game/tests/ural178-scenery.test.mjs` 核对布局、回放及普通目录隔离。
+
+## 香港启德 · 1993
+
+历史地景入口为游戏根地址加 `?history=kai-tak-1993`。点击播放、切换机内外或拖动时间轴，可从九龙西观察至接地。固定视角包含格仔山、楼顶、机场及维港。使用项目现有客机、驾驶舱、沥青和天空素材。浏览器通过真实操纵输入在本地计算一次晴天示范进近并回放，未复刻某架飞机或事故经过。历史任务可调用 `prepareKaiTakScene`。独立清单 `game/src/history/kai-tak/manifest.json` 校验 Git 内的小型布局文件，无 OSS 包或现代香港地形依赖。修改已发布布局时应新增版本并保留旧版。
+
+| 依据 | 取用与估算 |
+| --- | --- |
+| [香港民航处 1/95 调查报告](https://www.baaa-acro.com/sites/default/files/2020-10/B-165.pdf#page=33) §1.8、1.10 及附录 1、9、12、14、15，针对 1993-11-04 | 水平跑道标高 15 ft、长 3331.5 m、宽 61 m、13 端 LDA 2786 m。平行滑行道中心相距 111 m，标准堤段宽 242.3 m。末端照片可见黄黑方格和石砌护岸。按图估算铺面末端距岸约 12 m，误差约 5 m。跑道头尾混凝土约 150、91 m，其余为沥青。 |
+| [香港环保署历史航拍，Sheet 4 左下 1993 年图](https://www.epd.gov.hk/eia/files/applications/en/pp_191/eia_1790/progress/action_2328/EIA/pdf/Appendices/Section%2011/Appendix%2011.3%20-%20Sediment%20Sampling%20and%20Testing%20Plan.pdf#page=58)及上表附录 9 | 以跑道宽长为尺绘制陆桥、南坪、内港、两侧海岸和旧客运大楼。航拍未涵盖的堤端采用报告。站坪、塔台、机库、消防站的平面位置约有 20–100 m 误差。按 1993 年图保留当时的维修区和货运区。 |
+| [2013 年模拟航图](https://vathk.com/pdf/VHHX_ALL.pdf#page=1)辅助配准 | 经纬度按 WGS84 近似。13 内移入口取 114°11′47.21″ E、22°19′18.35″ N，31 内移入口取 114°12′53.51″ E、22°18′18.93″ N，估计约 10–50 m 误差。按 1993 年报告长度及图示 31 端内移约 152 m 校准入口间距 2634 m，真航向约 134.1°。局部米制 [x,z] 以 13 入口为原点，右为 +x，沿 13 前进为 −z，站距 s = −z。机位编号、引入线及出口取示意子集，非完整运行图。 |
+| [民航处回顾第 2 页](https://www.cad.gov.hk/reports/CADLink/Issue75.pdf#page=2)、[香港工程师学会历史进近图第 77 页](https://hkie.org.hk/wp-content/uploads/hkie/file1/316a816/Talk%20on%20Back%20to%20Kai%20Tak%20by%20Ir%20James%20NG.pdf?x85968=#page=77)及 1/95 报告 | 088° 磁航向转 135°、下滑角 3.1°。白色顺序闪光、五道横排与最外横排橙色端灯，距入口 315 m 双侧 PAPI。灯位按附录 9 曲线近似，估算切点 1150 m、半径 1630 m，弯段误差量级 100–250 m。灯高、间距、闪动周期为演示值。 |
+| [山顶资料](https://en.wikipedia.org/wiki/Checkerboard_Hill)、[格仔山标志位置及近年照片](https://commons.wikimedia.org/wiki/Category:Checkerboard_at_Checkerboard_Hill)、[格数参考](https://www.checkerboardhill.com/what-the-hill/) | 山顶约 98 m，标志锚点取 114.184419° E、22.335016° N，位置误差估计几十米。按西、南两面各 11 × 6 格近似，格宽约 3 m。后期参考仅辅助定位和辨形。 |
+
+机场以外的山脊、其余港岸和九龙街区按区域轮廓估算，平面误差可达数百米。住宅楼层、窗户、水箱、天线、商号、港船均为程序化创作，港岛高楼以当时已有的中环广场、中银大厦和合和中心为轮廓参考。近景建筑、塔台和屋顶构件用同源定向包围盒检测，圆罐按外接盒处理，装饰线条不单独参与碰撞。海面固定在平均海平面。未使用航拍、地图或照片贴图，不可用于导航。

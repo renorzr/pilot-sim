@@ -5,7 +5,11 @@ import "./styles.css";
 import "./menu.css";
 import "./touch.css";
 
-createRoot(document.getElementById("root")).render(
+const root = document.getElementById("root");
+if (new URLSearchParams(location.search).get("history") === "kai-tak-1993") {
+  import("./history/kai-tak/viewer.js").then(({ showKaiTak }) => showKaiTak(root))
+    .catch(error => { root.textContent = error.message; });
+} else createRoot(root).render(
   <React.StrictMode>
     <App />
   </React.StrictMode>,

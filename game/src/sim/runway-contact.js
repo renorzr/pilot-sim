@@ -13,7 +13,7 @@ export function bodyProbes(s){const d=aircraftDefinition(s),variant=s.aircraft?.
 export function bearingSurface(x,z,s){
  const runway=runwaySurfaceAt(x,z,s,true);if(runway)return runway;
  const a=airportOf(s);
- if(s.ural178&&s.ground&&!s.ground.takeoffCleared&&a.scenery.departurePavement?.(x,z)){
+ if(a.scenery.apronAt?.(x,z)||s.ural178&&s.ground&&!s.ground.takeoffCleared&&a.scenery.departurePavement?.(x,z)){
   return {type:'ground',id:'apron',height:a.scenery.heightAt(x,z),normal:runwayStrips(s)[0].normal};
  }
  if(a.event||a.oceanic)return null;
@@ -59,7 +59,7 @@ export function usesGroundAttitude(s){
  const floor=surfaceHeight(s.x,s.z,s);if(s.airborne&&s.y-floor>radius)return false;
  const transform=bodyTransform(s);
  if(a.event){
-  if(s.ural178&&s.ground&&!s.ground.takeoffCleared)return true;
+  if(a.scenery.apronAt?.(s.x,s.z)||s.ural178&&s.ground&&!s.ground.takeoffCleared)return true;
   if(!runwayMayIntersect(s,s,s,radius))return false;
   for(const p of bodyProbes(s)){const q=bodyPoint(s,p,transform),r=runwaySurfaceAt(q.x,q.z,s,true);if(r&&q.y-r.height<2)return true;}
   for(const g of spec.groups)for(const p of g.axles){const q=wheelGeometry(s,g,p),r=runwaySurfaceAt(q.x,q.z,s,true);if(r&&q.y-r.height<2)return true;}

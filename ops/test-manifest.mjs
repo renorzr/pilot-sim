@@ -43,6 +43,7 @@ export const generators = [
   "game/scripts/prepare-map-sources.mjs"
 ];
 export const testFiles = [
+  {"file":"game/tests/kai-tak-layout.test.mjs","domain":"history"},
   {"file":"game/tests/boarding-announcement.test.mjs","domain":"presentation"},
   {"file":"game/tests/tower-lighting.test.mjs","domain":"scenery"},
   {"file":"game/tests/taxi-surface-geometry.test.mjs","domain":"scenery"},

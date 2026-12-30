@@ -39,7 +39,10 @@ export function updateFlightAlerts(s,{suspended=false}={}){
    shear={key:'windshear',label:'WINDSHEAR',level:'warning'};
    wanted.push(shear);
   }
-  if(shear)Object.assign(shear,{sound:'master',priority:100,repeat:ALERT_REPEAT_SECONDS});
+  if(shear&&s.kaiTak){
+   const strong=s.airData.disturbanceStrength>(a.items.some(v=>v.key===shear.key&&v.level==='warning') ? .22 : .64);
+   Object.assign(shear,{level:strong?'warning':'caution',sound:strong?'windshear':'silent',priority:100,repeat:0});
+  }else if(shear)Object.assign(shear,{sound:'master',priority:100,repeat:ALERT_REPEAT_SECONDS});
  }
  if(s.cx780){
   const caution=(key,label)=>wanted.push({key,label,level:'caution',repeat:0});

@@ -2,16 +2,8 @@ import {recordedEventAirport} from '../../airports/registry.js';
 import {createPolygonMask} from '../../airports/polygon-mask.js';
 import {buildWorld} from './world.js';
 import {populate} from './structures.js';
-
-// Chart metres, +x to the pilot's right and +z back towards Kowloon.
-// d is distance along the inbound path, measured backwards from THR 13.
-export function approachPoint({radius,tangent,turnDeg},d){
- const turn=turnDeg*Math.PI/180;
- const a=Math.min(turn,Math.max(0,d-tangent)/radius);
- const straight=Math.max(0,d-tangent-radius*turn);
- return {x:radius*(1-Math.cos(a))+straight*Math.sin(a),
-  z:Math.min(d,tangent)+radius*Math.sin(a)+straight*Math.cos(a),yaw:-a};
-}
+import {approachPoint} from './path.js';
+export {approachPoint};
 
 function field(data){
  const stands=[];

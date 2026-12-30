@@ -16,7 +16,7 @@ import {runwayHeading,runwayOf} from '../airports/registry.js';
 export function initializeLevel(s,level,options={}){
  s.levelId=level.id;
  if(level.id==='history-ci605'||level.scenario==='kai-tak'){
-  s.ci605={id:level.id,revision:level.revision,mode:'challenge'};
+  s.ci605={id:level.id,revision:level.revision,mode:'challenge',timeline:[]};
   Object.assign(s.radio,{pilotVoice:'h',copilotVoice:'g',towerVoice:'e'});
   s.radio.towerVoices[s.airportId]='e';
  }

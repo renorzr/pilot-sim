@@ -82,3 +82,10 @@
 .kt-glass {position:absolute;inset:0;width:100%;height:46.37%;pointer-events:none}
 .toolbar-actions .kt-wiper {font:700 11px monospace;padding:0 6px;height:var(--tool-size);color:#ebeff2;background:transparent;border:1px solid transparent;border-radius:6px}
 .toolbar-actions .kt-wiper[aria-pressed=true] {color:#8bf6bf;border-color:#67b594;background:#18372e}
+
+.ci605-report {margin-top:.6em;text-align:left}
+.ci605-report summary {cursor:pointer;font-weight:700}
+.ci605-report table {width:100%;font-size:.9em;text-align:right;font-variant-numeric:tabular-nums;border-collapse:collapse}
+.ci605-report :is(td,th) {padding:.35em .22em;border-bottom:1px solid #21487530}
+.ci605-report :is(td,th):nth-child(2) {text-align:left}
+.ci605-report small {display:block}

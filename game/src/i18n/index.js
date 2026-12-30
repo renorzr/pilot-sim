@@ -1,3 +1,4 @@
+import {ci605Clip} from '../history/ci605/media.js';
 import {returnLegs,stopInstruction} from '../missions/return-legs.js';
 import {tacaClip} from '../history/taca110/media.js';
 import tacaText from '../history/taca110/text.json' with {type:'json'};
@@ -72,6 +73,7 @@ export function radioLineText(line,locale=language){
  if(line?.clip?.startsWith('ural178-'))return uralRadio[locale][line.clip].text;
  if(line?.flight)return line.text;
  if(line?.clip?.startsWith('us1549-'))return historicalClip(line.clip,locale)?.text??t(line.text,locale);
+ if(line?.clip?.startsWith('ci605-'))return ci605Clip(line.clip,locale).text;
  if(line?.clip?.startsWith('cx780-'))return cx780Clip(line.clip,locale)?.text??line.text;
  const match=line?.clip?.match(/^rwy-(\d+[lrc]?)-(.+)-(\d+)$/i);
  if(match){const text=scripts[match[1].toUpperCase()]?.[locale]?.[match[2]]?.[Number(match[3])]?.[1];if(text)return text;}

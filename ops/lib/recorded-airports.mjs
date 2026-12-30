@@ -2,6 +2,8 @@ import {readFile} from 'node:fs/promises';
 import {prepareRecordedAirport} from '../../game/src/replay/recorded-airports.js';
 import {ural178Scene} from '../../game/src/history/ural178/index.js';
 const load=id=>prepareRecordedAirport(id,path=>readFile(new URL('../../public/'+path,import.meta.url)));
+import {kaiTakScene} from '../../game/src/history/kai-tak/index.js';
+export const KAI_TAK_1993=await load({levelId:kaiTakScene.id,airportId:kaiTakScene.airportId});
 export const URAL_2019=await load({levelId:ural178Scene.id,airportId:ural178Scene.airportId});
 export const HONGKONG_2010=await load('hongkong-2010-v1');
 export const HONGKONG_LEGACY=await load('hongkong-legacy-v1');

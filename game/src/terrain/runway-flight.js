@@ -8,6 +8,12 @@ export function runwayArrival(s,lookahead=Infinity){
  const runway=runwayOf(s);
  if(!(s.mode==='landing'||s.sichuan?.stage==='approach')||s.goAround||s.route?.active&&!s.route.inFinal||s.gearPosition<=.95)return false;
  const v=s.velocity,z=s.z,h=Math.max(0,s.y-runway.ground),track=s.airData.groundTrack;
+ // A configured B-165 may be descending over Kowloon on the offset beam
+ // or turning over the lead-in lights. Retain closure checks below path.
+ const nav=s.kaiTak?.nav;
+ if(nav&&nav.distance>0&&nav.distance<8000&&Math.abs(nav.cross)<95&&
+    Math.abs(wrap(track-nav.yaw))<.15&&Math.abs(s.roll)<.46&&
+    h>=.049*nav.distance+5&&v.y>=-6.5&&s.airData.groundSpeed>40)return true;
  if(z<=-runway.length||z>=11000||v.z>=-20||Math.abs(wrap(track))>25*Math.PI/180)return false;
  if(Math.abs(s.x)>clamp(120+Math.max(z,0)*.12,120,800))return false;
  if(v.y< -(s.mission?.kind==='dual-glide'?10:6.5)||Math.abs(s.roll)>.28)return false;

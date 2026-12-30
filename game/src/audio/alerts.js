@@ -1,7 +1,8 @@
 import {siteUrl} from '../urls.js';
 
-const speech={gear:'a762d9c22ccaf10d',flaps:'c7ff379753fdfdf7'};
-const lengths={gear:1.2,flaps:1.35,gearHorn:1,takeoffHorn:1.5,master:.94};
+import durations from '../comms/durations.json' with {type:'json'};
+const speech={windshear:'a7b5b4313649277a',gear:'a762d9c22ccaf10d',flaps:'c7ff379753fdfdf7'};
+const lengths={windshear:durations['call-wind-shear'],gear:1.2,flaps:1.35,gearHorn:1,takeoffHorn:1.5,master:.94};
 export function alertWave(rate=24000,kind='normal'){
  const data=new Float32Array(Math.ceil(rate*(lengths[kind]??.7)));
  const horn=kind==='gearHorn'||kind==='takeoffHorn',fast=kind==='overspeed';
@@ -21,7 +22,7 @@ export function alertWave(rate=24000,kind='normal'){
 }
 
 function due(s,item){
- if(item.acknowledged||item.silenced||s.time<item.started)return null;
+ if(item.sound==='silent'||item.acknowledged||item.silenced||s.time<item.started)return null;
  const pending=item.configuration&&item.soundedAt==null;
  if(pending&&s.replayAudio)return null;
  const age=pending?0:s.time-(item.soundedAt??item.started);
@@ -46,7 +47,8 @@ export class AlertAudio{
  }
  async loadVoice(kind){
   try{
-   const response=await fetch(siteUrl('assets/gpws/too-low-'+kind+'.mp3?v='+speech[kind]));
+   const path=kind==='windshear'?'assets/radio/call-wind-shear':'assets/gpws/too-low-'+kind;
+   const response=await fetch(siteUrl(path+'.mp3?v='+speech[kind]));
    if(!response.ok)throw Error('GPWS audio HTTP '+response.status);
    const buffer=await this.context.decodeAudioData(await response.arrayBuffer());
    if(!this.buffers)return;
@@ -107,7 +109,7 @@ export class AlertAudio{
   // sources. Acknowledging a tone cannot interrupt speech or an unrelated cue.
   const channels=new Map();
   for(const cue of ready){
-   const v=cue.item,channel=!v.configuration?'alert':speech[v.sound]?'voice':'tone';
+   const v=cue.item,channel=speech[v.sound]?'voice':!v.configuration?'alert':'tone';
    if(!channels.has(channel))channels.set(channel,cue);
   }
   for(const [channel,current] of this.sources){

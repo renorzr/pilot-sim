@@ -39,10 +39,10 @@ function horizonHaze(camera,color){
 }
 
 // Copy only presentation values. Grip stays in dynamics, independently of wetness.
-export function environmentInputs({visibility,overcast,rain},time,night=false){
+export function environmentInputs({visibility,overcast,rain,wetness},time,night=false){
   return {
     atmosphere:{night,visibility:visibility||42000,overcast:overcast||0,rain:rain||0,time},
-    surface:{wetness:rain||0},
+    surface:{wetness:wetness??rain??0},
   };
 }
 

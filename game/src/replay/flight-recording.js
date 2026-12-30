@@ -130,6 +130,16 @@ export class FlightRecording{
   // Forced event samples replace an identical timestamp instead of duplicating it.
   if(!same&&!row)seg.chunks.push({precise:new Float64Array(CHUNK*precise.length),values:new Float32Array(CHUNK*paths.length)});
   const chunk=seg.chunks.at(-1),source={...s,recordedInput:s.historical?s.recordedInput:input||s.recordedInput};
+  if(s.kaiTak){
+   // Optional per-frame channel. Keep the seed profile once per pass,
+   // and the swept water film for exact seeks with a parked wiper.
+   const {path,nav,bands,...controls}=s.kaiTak;
+   seg.igs??={path,storms:{}};
+   if(seg.igs.storms[controls.round]?.escape!==s.weather.storm.escape||!seg.igs.storms[controls.round])seg.igs.storms[controls.round]={...s.weather.storm};
+   chunk.igs??=[];
+   chunk.igs[row]={...controls,nav:{...nav},bands:Uint8Array.from(bands,v=>Math.round(255*v)),
+    apprArmed:s.apprArmed,locCaptured:s.locCaptured,gsCaptured:s.gsCaptured,goAroundHeading:s.goAroundHeading};
+  }
   if(seg.rolloutParts){
    const stride=seg.rolloutParts.length;
    chunk.rollout??=new Float32Array(CHUNK*stride);
@@ -491,6 +501,14 @@ export class FlightRecording{
   if(s.flightEnvelope&&seg.chunks[Math.floor(a/CHUNK)].safety){safetyParts.forEach((path,i)=>{const read=index=>seg.chunks[Math.floor(index/CHUNK)].safety?.[index%CHUNK*safetyPaths.length+i],v=i<3?mix(read(a),read(b),u,false):read(a);put(s.flightEnvelope,path,Number.isFinite(v)?v:i<3?0:null);});}
   if(s.sichuan){const crackAt=seg.chunks[Math.floor(a/CHUNK)].sichuanCrackAt?.[a%CHUNK];if(Number.isFinite(crackAt))s.sichuan.crackAt=crackAt;}
   if(s.sichuan){const phaseIndex=historyPaths.indexOf('sichuan.incapacitation.phase'),phaseWord=seg.chunks[Math.floor(a/CHUNK)].history?.[a%CHUNK*historyPaths.length+phaseIndex];if(!this.dictionary[phaseWord])s.sichuan.incapacitation=null;}
+  if(seg.igs){
+   const {apprArmed,locCaptured,gsCaptured,goAroundHeading,bands,...controls}=seg.chunks[Math.floor(a/CHUNK)].igs[a%CHUNK];
+   Object.assign(s,{apprArmed,locCaptured,gsCaptured,goAroundHeading});
+   s.kaiTak={...structuredClone(controls),path:{...seg.igs.path},bands:Array.from(bands,v=>v/255)};
+   s.weather.storm={...seg.igs.storms[controls.round]};
+   Object.assign(s.airData,sampleWeather(s.weather,s,s.time));
+   updateVisualReferences(s);
+  }
   if(s.airline?.eventPlan?.version===2){
    s.airData.wind=sampleWeather(s.weather,s,s.time).wind;
    updateVisualReferences(s);

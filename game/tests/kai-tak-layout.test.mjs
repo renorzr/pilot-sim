@@ -5,6 +5,7 @@ import {readFile} from 'node:fs/promises';
 import * as T from 'three';
 import {prepareKaiTakScene,kaiTakScene} from '../src/history/kai-tak/index.js';
 import {approachTour} from '../src/history/kai-tak/tour.js';
+import {rainCell,stormFor} from '../src/history/kai-tak/weather.js';
 import {prepareRecordedAirport,prepareRecording} from '../src/replay/recorded-airports.js';
 import {AIRPORTS,HONGKONG,airportOf,runwayOptions,seaAt} from '../src/airports/registry.js';
 import {AIRLINE_ROUTES,AIRPORT_MISSIONS} from '../src/missions/catalog.js';
@@ -128,6 +129,17 @@ test('mesh, obstacle index, checkerboard, sequenced arc and double PAPI',async()
  }
  world.updateEvent({time:0});assert.equal(seq.drawRange.start,24);
  world.updateEvent({time:.1});assert.equal(seq.drawRange.start,21);
+ const curtain=scene.getObjectByName('Victoria Harbour showers');
+ assert.equal(curtain.visible,false);
+ const storm=stormFor(1993,2,500);
+ for(const time of [500,600,650]){
+  world.updateEvent({time,weather:{storm}});
+  const cell=rainCell(storm,time);
+  assert.ok(curtain.visible);
+  close(curtain.position.x,cell.x);close(curtain.position.z,cell.z);
+  close(curtain.scale.x,cell.rx);close(curtain.scale.z,cell.rz);
+  for(const sheet of curtain.children)close(sheet.material.opacity,cell.peak);
+ }
  const papi=scene.children.filter(m=>m.name==='PAPI');
  assert.equal(papi.length,8);
  for(const p of papi)close(p.position.z,-315);

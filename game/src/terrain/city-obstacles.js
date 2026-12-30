@@ -7,6 +7,7 @@ import {aircraftDefinition} from '../aircraft/registry.js';
 import {footprintEntry}from '../airports/dense-city-data.js';
 import {convexEntry} from '../airports/convex-obstacle.js';
 import {probePosition} from '../sim/water-contact.js';
+import {approachPoint,beamPoint} from '../history/kai-tak/path.js';
 import {runwayArrival} from './runway-flight.js';
 const staticFrames=new WeakMap(),size=400;
 const denseCities=new Map();
@@ -96,7 +97,29 @@ export function predictCityObstacles(s){
  // On a validated final, project the measured track with the aircraft's full
  // clearance envelope. Hypothetical +/-3 degree tracks can hit a house 100 m
  // beside an otherwise clear approach and must not command an escape climb.
- for(const angle of runwayArrival(s)?[0]:[-.05,0,.05]){const h=heading+angle,end={x:s.x+Math.sin(h)*speed*30,y:s.y+s.velocity.y*30,z:s.z-Math.cos(h)*speed*30},hit=cityRay(s,end,s,{horizontal:aircraftDefinition(s).geometry.cityEnvelope.predictionHorizontal,vertical:aircraftDefinition(s).geometry.cityEnvelope.predictionVertical});
-  if(hit&&hit.t*30<earliest){earliest=hit.t*30;peak=hit.top;obstacleId=hit.obstacle.id;}}
+ // Keep a straight ahead check for immediate danger. Beyond that,
+ // a 30 second straight ray points into Kowloon during the turn. Sweep
+ // the remaining light arc from the measured position, including drift.
+ const arrival=runwayArrival(s),curved=arrival&&s.kaiTak?.nav.distance>900;
+ if(curved){
+  const {nav,path}=s.kaiTak,arc=airportOf(s).data.approach;
+  const point=d=>d>path.turn?beamPoint(path,d):approachPoint(arc,d);
+  const start=point(nav.distance),g=aircraftDefinition(s).geometry.cityEnvelope;
+  let prev=s;
+  for(let t=2;t<=30;t+=2){
+   const p=point(nav.distance-speed*t);
+   // Beyond the immediate ray, project a stable descent along the
+   // published slope. Keep excess sink in the short-term forecast.
+   const gradient=Math.tan(airportOf(s).runway.navigation.glideSlopeDeg*Math.PI/180);
+   const descent=s.velocity.y*Math.min(t,6)-gradient*speed*Math.max(0,t-6);
+   const end={x:s.x+p.x-start.x,y:s.y+descent,z:s.z+p.z-start.z};
+   const hit=cityRay(prev,end,s,{horizontal:g.predictionHorizontal,vertical:g.predictionVertical});
+   if(hit){earliest=t-2+hit.t*2;peak=hit.top;obstacleId=hit.obstacle.id;break;}
+   prev=end;
+  }
+ }
+ const horizon=curved?10:30;
+ for(const angle of arrival?[0]:[-.05,0,.05]){const h=heading+angle,end={x:s.x+Math.sin(h)*speed*horizon,y:s.y+s.velocity.y*horizon,z:s.z-Math.cos(h)*speed*horizon},hit=cityRay(s,end,s,{horizontal:aircraftDefinition(s).geometry.cityEnvelope.predictionHorizontal,vertical:aircraftDefinition(s).geometry.cityEnvelope.predictionVertical});
+  if(hit&&hit.t*horizon<earliest){earliest=hit.t*horizon;peak=hit.top;obstacleId=hit.obstacle.id;}}
  return Number.isFinite(earliest)?{level:earliest<=15?2:1,timeToImpact:earliest,peakHeight:peak,obstacleId}:null;
 }

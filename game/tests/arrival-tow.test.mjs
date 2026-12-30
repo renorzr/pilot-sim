@@ -369,14 +369,24 @@ test('251 checks new occupancy during approach and tow, then resumes at the held
    s.time+=.02;beforeTaxiInPhysics(s,.02);
   }
   assert.equal(g.stage,stage);
-  const v=playerTug(s,false);
+  const v=playerTug(s,false),recording=new FlightRecording();
+  recording.observe(s);
   s.traffic={parkedGuides:[{...offset(g.stop,0,-19),length:5}]};
   s.time+=.11;beforeTaxiInPhysics(s,.02);
   assert(g.towIssue&&s.brake);
   assert.equal(playerTug(s,false).x,v.x);
+  const held=s.time;
+  recording.observe(s);
+  s.time+=.04;beforeTaxiInPhysics(s,.02);
+  recording.observe(s);
   s.traffic.parkedGuides=[];
   s.time+=.11;beforeTaxiInPhysics(s,.02);
   assert(!g.towIssue);
+  recording.observe(s);
+  const resumed=recording.sample(0,s.time),waiting=recording.sample(0,held+.02);
+  assert(waiting.ground.towIssue&&!resumed.ground.towIssue);
+  assert(Math.abs(waiting.ground.tow.elapsed-resumed.ground.tow.elapsed+.02)<1e-8);
+  assert(Math.abs(waiting.recordedTraffic.tow.x-v.x)<1e-5);
  }
 });
 
@@ -388,16 +398,27 @@ test('251 dispatcher clears a withdrawn guide from the reserved exit without tel
  s.traffic.parkedGuides=[car];
  beforeTaxiInPhysics(s,.02);
  assert(g.towIssue&&car.yieldDistance);
- const rec=new FlightRecording(),start=s.time,x=car.x;
+ const rec=new FlightRecording(),start=s.time,x=car.x,positions=[];
  rec.observe(s);
  for(let i=0;i<300&&g.stage==='tow-stop';i++){
   const {x,z}=car;
   s.time+=.02;advanceTraffic(s,.02);beforeTaxiInPhysics(s,.02);
   assert(Math.hypot(x-car.x,z-car.z)<=.061);
+  rec.observe(s);
+  positions.push({time:s.time,x:car.x,z:car.z,state:car.state,lights:car.lights});
  }
  assert.equal(g.stage,'tow-dock');
  assert(!towOccupied(s));
  assert.notEqual(car.x,x);
+ rec.write(s);
+ for(const p of positions.reverse()){
+  const t=rec.sample(0,p.time).traffic;
+  assert(!t.guide&&t.parkedGuides.length===1);
+  const v=t.parkedGuides[0];
+  assert.equal(v.state,p.state);
+  assert.equal(v.lights,p.lights);
+  assert(Math.hypot(v.x-p.x,v.z-p.z)<1e-6);
+ }
  assert.equal(rec.sample(0,start).traffic.parkedGuides[0].x,x);
 });
 

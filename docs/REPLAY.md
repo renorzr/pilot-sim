@@ -72,6 +72,41 @@ Regression coverage: `game/tests/replay.test.mjs`. Browser review:
 the normal takeoff lesson through the visible controls to a real result; it does
 not assign aircraft poses or successful results. Screenshots/reports go in `qa/`.
 
+## Airport traffic
+
+Each new segment has a version 1 `trafficChannel`. Its airport layout, lighting,
+seed and attempt are fixed by the segment. The recorder observes traffic on
+physics ticks independently of the player's 20 Hz packed rows. A dispatcher
+replacement starts a new interval. Empty intervals explicitly draw no default
+apron or runway fleet. Older segments without the channel still decode
+`apron` and `runways` rows.
+
+The channel owns the selected stands, service lanes, response units, push
+and towing geometry, guide legs and runway movement grants. Blocks change
+on the dispatch clock. Their service delays, vehicle travel, holds and route
+stations are piecewise linear, as are the guide and tow motion clocks. Each
+fit keeps its original endpoints and limits intermediate errors in route
+distance to 2 mm for taxiing traffic and 0.5 mm for the guide and arrival tow.
+These bounds refer to distance along a route, not transformed body positions.
+Departure and arrival guides use the same ID-based lifetime rules. A parked
+guide remains in the scene until the dispatcher removes it.
+
+Seeking binary-searches the interval, events and distance points. The shared
+pose functions use recorded grants and clocks, including pauses during a tow,
+and evaluate lamps at the same simulation or service time as live rendering.
+A camera change cannot grant or cancel a runway slot. The original player
+samples are retained, with the push curve between samples and the held
+hitch station during a blocked tow.
+
+Run `NODE_ENV=test node game/scripts/traffic-benchmark.mjs` from the repository
+root in a fresh process for each version. The same driver can run against a
+pre-channel checkout. It flies YJ2101 from stand 107 through five seconds
+airborne with a fixed traffic seed, then warms up and seeks 1,024 times.
+Traffic bytes use V8 binary encoding with object sharing preserved inside
+each old chunk or the new segment channel. Player bytes use the original
+`stats().bytes` accounting. Peak RSS includes simulation and loaded airport
+data, measured before encoding. Timings cover `FlightRecording.sample` alone.
+
 ## Scored camera library
 
 `shot-library.js` registers baseline observers, animated wheel and bank-attached

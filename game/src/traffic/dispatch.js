@@ -105,6 +105,26 @@ function contextFor(s,id,night){
  return context;
 }
 
+// Snapshot the selected fleet and geometry once. A restored checkpoint may
+// precede the first dispatch tick in this process, so recover its seeded plan.
+export function dispatchedPlan(s){
+ const context=cache.get(s);
+ const plan=context&&context.identity===s.traffic?.identity?context.plan:
+  operationsPlan(airportOf(s),s.operationsSeed,s.timeOfDay==='night');
+ if(!plan)return null;
+ const network=links.get(airportBaseId(s));
+ return {...plan,stands:plan.stands.map(stand=>{
+  const copy={...stand,crossing:stand.crossing??network?.get(stand.id)};
+  // The UUBW through route starts at the stand itself. Keep only the
+  // waypoint here, otherwise the stored route points back to its owner.
+  if(stand.outbound?.line[0]===stand){
+   const {x,z,yaw,d}=stand;
+   copy.outbound={...stand.outbound,line:[{x,z,yaw,d},...stand.outbound.line.slice(1)]};
+  }
+  return copy;
+ })};
+}
+
 // Acquire the approach, intersection AND downstream berth atomically.
 // No job holds one edge while waiting for another. Queued vehicles remain
 // in their depot, with alternating dispatch at the two ends of the road.

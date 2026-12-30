@@ -43,7 +43,7 @@ export function createAirportOperations(root,airport){
  const batches=new Map(),frustum=new THREE.Frustum(),sphere=new THREE.Sphere();
  const local=new THREE.Matrix4(),world=new THREE.Matrix4(),color=new THREE.Color();
  const roads=airport.scenery?.roadFleet?.(group,airport);
- let plan,key;
+ let plan,key,replaying;
  function batch(name,geometry,material=solid){
   if(!batches.has(name)){
    // Five berths plus a crossing, two response units and a player crew.
@@ -74,9 +74,11 @@ export function createAirportOperations(root,airport){
   return world.multiplyMatrices(s.base,local);
  }
  const scale=new THREE.Vector3();
- function prepare(seed,night){
+ function prepare(seed,night,recorded){
   distances.clear();
-  plan=operationsPlan(airport,seed,night)??(airport.event?{eligible:0,stands:[],response:[]}:null);
+  // Only the rendering copy owns matrices and mutable LOD state. The
+  // recorded roster already includes the chosen stands, routes and teams.
+  plan=recorded?{...recorded,stands:recorded.stands.map(stand=>({...stand}))}:operationsPlan(airport,seed,night)??(airport.event?{eligible:0,stands:[],response:[]}:null);
   for(const s of plan?.stands??[]){
    s.y=terrainHeight(s.x,s.z,airport.id)+.07;
    s.base=new THREE.Matrix4().makeRotationY(-s.yaw).setPosition(s.x,s.y,s.z);
@@ -106,7 +108,7 @@ export function createAirportOperations(root,airport){
   sphere.radius=v.length+(v.bar||2);
   const distance=camera.position.distanceTo(sphere.center);
   if(distance>2650||!frustum.intersectsSphere(sphere))return;
-  const {d,mid,far,visible}=vehicleLod(distance,distances.get(v.id));
+  const {d,mid,far,visible}=vehicleLod(distance,replaying?distance:distances.get(v.id));
   distances.set(v.id,d);
   if(!visible)return;
   vehicles++;
@@ -252,30 +254,42 @@ export function createAirportOperations(root,airport){
   }
  }
  function update(state,camera,night){
-  const seed=state.operationsSeed??0,next=seed+'/'+night;
-  if(next!==key){prepare(seed,night);key=next;}
+  const replay=state.recordedTraffic;
+  if(replay&&state.airportId!==airport.id){
+   for(const mesh of batches.values()){mesh.count=0;mesh.visible=false;}
+   runways=[];vehicles=playerVehicles=0;playerCrew=[];playerTow=null;
+   return;
+  }
+  replaying=!!replay;
+  if(replay)night=replay.night;
+  const seed=state.operationsSeed??0,next=replay?(replay.plan??null):seed+'/'+night;
+  if(next!==key){
+   if(replay&&!replay.plan)plan={eligible:replay.eligible??0,stands:[],response:[]};
+   else prepare(seed,night,replay?.plan);
+   key=next;
+  }
   if(!plan)return;
   roads?.update(state,camera,night);
   for(const mesh of batches.values())mesh.count=0;
   frustum.setFromProjectionMatrix(local.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
   vehicles=playerVehicles=0;
-  const tow=playerTug(state,night);
+  const tow=replay?replay.tow:playerTug(state,night);
   playerTow=tow;
   if(tow)drawVehicle(camera,tow,night,true);
-  playerCrew=playerService(state,night);
+  playerCrew=replay?replay.crew??[]:playerService(state,night);
   for(const job of playerCrew)drawVehicle(camera,job,night,true);
   const traffic=state.traffic;
   runways=[];
   if(state.airportId===airport.id){
-   runwayView(state,inView);
+   if(!replay)runwayView(state,inView);
    const movements=state.recordedRunways??traffic?.runways??[];
    for(const m of movements)drawRunway(state,camera,m);
   }
-  if(traffic?.guide&&traffic.airport===state.airportId&&guideOnDuty(state))
+  if(traffic?.guide&&traffic.airport===state.airportId&&(replay||guideOnDuty(state)))
    drawVehicle(camera,traffic.guide,night,true);
-  if(traffic?.parkedGuides&&traffic.airport===state.airportId&&guideEligible(state))
+  if(traffic?.parkedGuides&&traffic.airport===state.airportId&&(replay||guideEligible(state)))
    for(const parked of traffic.parkedGuides)drawVehicle(camera,parked,night);
-  if(traffic?.airport===state.airportId&&traffic||!traffic&&state.ground&&!state.historical){
+  if(traffic?.airport===state.airportId&&traffic||!replay&&!traffic&&state.ground&&!state.historical){
    for(const crew of responseFleet(plan,(traffic?.ticks??0)*.1,night))drawVehicle(camera,crew,night);
   }
   for(const s of plan.stands){

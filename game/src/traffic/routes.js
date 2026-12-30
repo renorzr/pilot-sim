@@ -154,7 +154,7 @@ function towTrack(route,nose,stand,spec){
   steering[i]=wheel.steer;
   previous=hitch;
  }
- return {headings,steering,travel,angles,barYaw,step,count,exit:ai?null:exitTurn(route,nose,headings[count],spec,barYaw[count])};
+ return {headings,steering,travel,angles,barYaw,step,count,exit:ai?null:route.tugExit??exitTurn(route,nose,headings[count],spec,barYaw[count])};
 }
 // Test the whole parked bumper segment against every taxi leg. The
 // nearest turn can double back towards the natural side of the tug.
@@ -197,13 +197,20 @@ function reverseArc(body,turn,gap,{rear,wheelbase,pin,limit},ai=false){
  const end=offset(bend,0,gap-arc);
  return {body:offset(end,0,-rear),steer:!gap||gap>arc?0:-Math.atan(k*wheelbase)};
 }
-export function towVehicle(p,nose,gap,time,night,id,route,progress,spec,r,engaged=1,stand){
+function towGeometry(route,nose,spec,stand){
  const key=stand??route;
  let tracks=towTracks.get(key);
  if(!tracks)towTracks.set(key,tracks=new Map());
  const index=spec.id+'/'+nose;
  if(!tracks.has(index))tracks.set(index,towTrack(route,nose,stand,spec));
- const {headings,steering,travel,angles,barYaw,step,count,exit}=tracks.get(index);
+ return tracks.get(index);
+}
+export function recordedPush(route,nose,spec){
+ const {stand,handoff,airportId,noseReach,pushBend}=route;
+ return {stand,handoff,airportId,noseReach,pushBend,wide:nose< -18,tugExit:towGeometry(route,nose,spec).exit};
+}
+export function towVehicle(p,nose,gap,time,night,id,route,progress,spec,r,engaged=1,stand){
+ const {headings,steering,travel,angles,barYaw,step,count,exit}=towGeometry(route,nose,spec,stand);
  const u=Math.min(count,Math.max(0,(stand?progress:pushProfile(route,nose< -18).parameter(progress))/step)),i=Math.min(count-1,Math.floor(u));
  const yaw=headings[i]+(headings[i+1]-headings[i])*(u-i);
  const hitch=offset(p,0,nose);

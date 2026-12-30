@@ -318,3 +318,108 @@ test('cloud core, edge and gap reproduce at the recorded eye after out-of-order 
   assert(Math.abs(sampleClouds(frame,frame).inside-live[i])<1e-6);
  }
 });
+
+import {skipTaxi} from '../src/missions/ground.js';
+import {playerTug} from '../src/traffic/service.js';
+import {createAirportOperations} from '../src/airports/airport-operations-world.js';
+
+test('YJ2101 night 107 to 17L records the departing guide before release and clears it on skip, retry and rewind',()=>{
+ const s=createFlight(null,{levelId:'pkx-sin',aircraft:{model:'b747-400'},timeOfDay:'night',
+  operationsSeed:11,randomEvents:false,pilotVoice:'e',towerVoice:'g'});
+ const r=new FlightRecording();
+ assert.equal(s.airline.flight.number,'YJ2101');
+ assert.equal(s.ground.stand,'107');
+ assert.equal(s.runwayId,'17L');
+ assert.equal(s.timeOfDay,'night');
+ r.observe(s);
+ let bend;
+ const advance=()=>advanceSimulation(s,groundPilot(s)??{},.05,{onStep:(state,input)=>{
+  r.observe(state,input);
+  if(!bend&&state.time>=37.61)bend={time:state.time,tug:playerTug(state,true)};
+ }});
+ while(s.time<100&&!s.result&&s.traffic.guide?.state!=='lead')advance();
+ assert.equal(s.traffic.guide?.id,'player/follow');
+ assert.equal(s.traffic.guide.state,'lead');
+ const tow=r.sample(0,bend.time).recordedTraffic.tow;
+ assert(Math.hypot(tow.x-bend.tug.x,tow.z-bend.tug.z)<.001);
+ const taxi=s.time,car={...s.traffic.guide};
+ for(let i=0;i<60;i++)advance();
+ // Play a fixed two-second window with quarter-speed time steps. Restart
+ // without consulting the live dispatcher or advancing through a seek.
+ const clip={segment:0,start:taxi,end:taxi+2,time:taxi,duration:2,recordedDuration:2};
+ const replay={recording:r,clips:[clip],index:0,startIndex:0,elapsed:0,cycles:0,fade:0};
+ for(let i=0;i<120;i++){
+  advanceReplay(replay,.025/4);
+  const v=replayFrame(replay).state.traffic.guide;
+  const exact=r.sample(0,taxi+replay.elapsed).traffic.guide;
+  assert.equal(v.x,exact.x);
+  assert.equal(v.beacon,exact.beacon);
+ }
+ replay.paused=true;
+ const held=replayFrame(replay).state.traffic.guide;
+ advanceReplay(replay,.5);
+ assert.equal(replayFrame(replay).state.traffic.guide.x,held.x);
+ replay.paused=false;
+ for(let i=0;i<3;i++)advanceReplay(replay,.5);
+ assert.equal(replay.cycles,1);
+ assert.equal(replayFrame(replay).state.traffic.guide.x,r.sample(0,taxi).traffic.guide.x);
+ assert(!s.ground.takeoffCleared);
+ advance();
+ assert(skipTaxi(s));
+ r.observe(s);
+ assert(!r.sample(0,s.time).traffic.guide);
+ while(s.ground.stage==='skip'&&!s.result)advance();
+ assert(s.ground.heldShort);
+ assert(!r.sample(r.current.id,s.time).traffic?.guide);
+ assert.equal(r.segments[0].trafficChannel.version,1);
+ assert(!r.segments[0].chunks.some(c=>c.apron||c.runways));
+ const retry=restoreCheckpoint(s);
+ r.retry(retry);
+ assert(!r.sample(r.current.id,retry.time).traffic?.guide);
+ const q=r.sample(0,taxi);
+ assert.equal(q.traffic.guide.state,'lead');
+ assert.equal(q.traffic.guide.beacon,car.beacon);
+ assert(Math.hypot(q.traffic.guide.x-car.x,q.traffic.guide.z-car.z)<.005);
+ assert.equal(r.sample(0,1).traffic.guide.state,'hold');
+ assert(!r.sample(0,0).traffic.guide);
+ q.traffic.guide.x=0;
+ assert.notEqual(r.sample(0,taxi).traffic.guide.x,0);
+});
+
+test('traffic grants between player rows, same-airport empty segments and pre-channel recordings',()=>{
+ const s=createFlight(null,{levelId:'pkx-sin',operationsSeed:11,randomEvents:false});
+ const r=new FlightRecording();
+ r.observe(s);
+ const m=s.traffic.runways[0];
+ assert(m&&m.start===null);
+ s.time=.01;m.start=s.time;r.observe(s);
+ s.time=.03;s.ground.takeoffCleared=true;r.observe(s);
+ s.time=.05;r.observe(s);
+ assert.equal(r.sample(0,.009).recordedRunways[0].start,null);
+ assert.equal(r.sample(0,.01).recordedRunways[0].start,.01);
+ assert(r.sample(0,.03).ground.takeoffCleared);
+ assert(r.sample(0,.04).traffic.blocks);
+ const root=new THREE.Group(),ops=createAirportOperations(root,airportOf(s));
+ const camera=new THREE.PerspectiveCamera(60,1,.1,20000);
+ camera.position.set(s.x,1000,s.z);camera.lookAt(s.x,0,s.z);camera.updateMatrixWorld();
+ const paint=frame=>{ops.update(frame,camera,false);return ops.stats();};
+ const full=paint(r.sample(0,.05));
+ assert(full.vehicles>0&&full.runways.length);
+ delete s.traffic;delete s.ground;
+ r.startSegment(s);
+ const empty=r.sample(1,s.time);
+ assert.equal(empty.recordedRunways.length,0);
+ assert.equal(paint(empty).vehicles,0);
+ assert.equal(ops.stats().calls,0);
+ assert.equal(paint(r.sample(0,.05)).vehicles,full.vehicles);
+ ops.dispose();
+ const old=r.segments[0];
+ delete old.trafficChannel;
+ old.chunks[0].apron=[{since:0,stand:'107',traffic:{airport:'daxing',ticks:4,blocks:{},delays:{},
+  guide:{id:'legacy',x:3,z:5,yaw:.7}}}];
+ old.chunks[0].runways=[[{...m}]];
+ const legacy=r.sample(0,0);
+ assert(!legacy.recordedTraffic);
+ assert.equal(legacy.traffic.guide.id,'legacy');
+ assert.equal(legacy.recordedRunways[0].id,m.id);
+});

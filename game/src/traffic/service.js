@@ -5,7 +5,7 @@ import {towClearance} from './tow-clearance.js';
 import {arrivalTug} from './arrival-tow.js';
 import {vehicleLengths} from '../airports/airport-operations.js';
 import {aircraftContacts} from '../aircraft/contact-anchors.js';
-import {ease,offset,pushPose,pushProfile,towVehicle} from './routes.js';
+import {ease,offset,pushPose,pushProfile,recordedPush,towVehicle} from './routes.js';
 import networks from '../airports/data/operations-network.json' with {type:'json'};
 import {airportBaseId} from '../airports/registry.js';
 import {departureOf} from '../missions/ground.js';
@@ -108,16 +108,24 @@ function withdrawal(lane,dock,index,elapsed){
  return {track,state,d:d+trim};
 }
 
-export function playerService(s,night){
+// Freeze the surveyed lane references and the exit chosen for this hitch.
+// A cold replay must not test clearance or select another tractor.
+export function departureTeam(s){
+ const route=departureOf(s),g=s.ground;
+ if(!route||!g.tractor||s.historical)return null;
+ return structuredClone({route:recordedPush(route,aircraftContacts(s).nose[0].z,tractors[g.tractor]),
+  base:departureOf(s.airportId)?.stand,lanes:networks[airportBaseId(s)]?.players[g.stand]});
+}
+export function playerService(s,night,team){
  const g=s.ground;
  if(!g||g.arrival||s.historical)return [];
- const lanes=networks[airportBaseId(s)]?.players[g.stand];
+ const lanes=team?team.lanes:networks[airportBaseId(s)]?.players[g.stand];
  if(!lanes)return [];
- const stand=departureOf(s.airportId).stand;
+ const stand=team?team.base:departureOf(s.airportId).stand;
  const base={...stand,id:'player/'+g.stand};
  const elapsed=g.stage==='gate'?s.time-g.since:7.5;
  const spec=pushTractor(s);
- const actual=departureOf(s).stand;
+ const actual=(team?.route??departureOf(s)).stand;
  const setback=(actual.z-stand.z)*Math.cos(stand.yaw)-(actual.x-stand.x)*Math.sin(stand.yaw);
  const nose=setback+aircraftContacts(s).nose[0].z;
  const reach=nose-9-spec.pin-spec.length;
@@ -156,13 +164,13 @@ export function pushTractor(s){
  byModel.set(model,spec);
  return spec;
 }
-function schedule(s,night){
+function schedule(s,night,recorded){
  const g=s.ground;
  if(!g||s.historical||!Number.isFinite(g.since)&&!g.standReleased)return null;
- if(g.arrival)return arrivalTug(s,night);
+ if(g.arrival)return arrivalTug(s,night,recorded?.job);
  const parked=g.standReleased;
  if(!parked&&!['gate','leaving'].includes(g.stage))return null;
- const route=departureOf(s),profile=playerPush(s);
+ const route=recorded?.team?.route??departureOf(s),profile=pushProfile(route,aircraftContacts(s).nose[0].z< -18);
  const elapsed=parked?profile.end:g.stage==='gate'?0:s.time-g.since;
  const gate=g.stage==='gate',clock=s.time-g.since;
  const engagement=gate?ease((clock-7)/1):ease((profile.detach-elapsed)/.9);
@@ -182,8 +190,8 @@ function schedule(s,night){
 
 // Match the loaded tyre in the player's attitude frame, including strut
 // compression and ground slope. Once clear, follow the apron independently.
-export function playerTug(s,night){
- const v=schedule(s,night);
+export function playerTug(s,night,recorded){
+ const v=schedule(s,night,recorded);
  if(!v||s.ground.standReleased||!Number.isFinite(s.pitch))return v;
  const {y,z}=aircraftContacts(s).nose[0];
  const centre=bodyPoint(s,{x:0,y:y+v.r+(s.runwayContact?.compression?.NoseGear??0)+v.lift,z});

@@ -161,13 +161,13 @@ export function beginDock(s,available=()=>true,vehicle){
  return false;
 }
 
-export function arrivalTug(s,night){
+export function arrivalTug(s,night,route=s.ground?.tow){
  const g=s.ground,job=g?.tow;
  if(!job)return null;
  const spec=tractors[job.tractor],r=noseRadius(s.aircraft?.model);
  const vehicle={id:'player/tow',kind:'tug',lights:night,beacon:s.time%1.1<.48,coverage:1};
  if(!job.start||g.stage==='tow-stop')return {...vehicle,...job.bay,...coupling(spec,r,0),steer:0,travel:0,state:'standby'};
- const {a,b,t}=trackSegment(towTrack(job),job.left);
+ const {a,b,t}=trackSegment(towTrack(route),job.left);
  const mix=k=>a[k]+(b[k]-a[k])*t;
  const docking=g.stage==='tow-dock',leaving=g.stage==='tow-release'||g.stage==='parking'||g.stage==='parked';
  const elapsed=job.elapsed??s.time-g.since,dockTime=job.dockTime??3;
@@ -178,7 +178,7 @@ export function arrivalTug(s,night){
   (job.startDistance-job.left)*(job.reverse?-1:1);
  let pose=offset(body,0,gap),steer=gap?0:mix('steer'),approach=0,hinge=body.hinge,state=gap?'reverse':'work';
  if(docking&&job.bay&&elapsed<dockTime-1){
-  const path=approachTrack(job),wait=duration(job.backup);
+  const path=approachTrack(route),wait=duration(job.backup);
   if(elapsed<wait){
    const back=job.backup*ease(elapsed/wait);
    pose=offset(job.bay,0,back);

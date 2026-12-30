@@ -109,15 +109,73 @@ test('747 taxi-in keeps the follow-me car above the wipers and inside the centre
  }
 });
 
-test('leaving 747 taxi-in restores normal cockpit framing without affecting other aircraft',()=>{
+test('747 departure frames the waiting guide and follows it through the Y7 turn',()=>{
+ const view=createViewState();
+ for(const aspect of [1360/832,4/3])for(const side of [-1,1]){
+  const cam=camera(),rig=new FlightCameraRig(cam);
+  cam.aspect=aspect/.61;
+  const s={aircraft:{model:'b747-400'},ground:{stage:'taxi',standReleased:true},
+   x:0,y:5.65,z:0,yaw:0,pitch:0,roll:0,airborne:false,time:0,traffic:{}};
+  // Distance from the eye to the front bumper at release, at the
+  // second stop on Y7, and through a 66° bend at about 9°/s.
+  function check(state,range,degrees){
+   const angle=side*THREE.MathUtils.degToRad(degrees);
+   const car=s.traffic.guide={state,x:range*Math.sin(angle),z:-24.73-range*Math.cos(angle)};
+   rig.update(s,view,.2);
+   cam.updateMatrixWorld();
+   assert(cam.position.distanceTo(new THREE.Vector3(-.68,8.74,-24.73))<1e-8);
+   for(const [height,aft] of [[1.96,2.6],[0,5]]){
+    const p=new THREE.Vector3(car.x-aft*Math.sin(angle),height,car.z+aft*Math.cos(angle)).project(cam);
+    const x=(1+p.x)/2,y=(1-p.y)*.61/2;
+    assert(x>.30&&x<.70&&y>.10&&y<.39,`${state} at ${range} m, ${degrees}°, projected ${x},${y}`);
+   }
+   s.time+=.2;
+  }
+  check('hold',27.77,0);
+  for(let range=28;range<49;range++)check('lead',range,0);
+  check('hold',48.66,0);
+  for(let i=0;i<=74;i++)check('lead',47,66-Math.abs(i-37)*66/37);
+ }
+});
+
+test('747 departure framing ends when guidance stops or the view changes',()=>{
+ const cam=camera(),rig=new FlightCameraRig(cam,{heightAt:()=>0}),view=createViewState();
+ const guide={state:'lead',x:40,z:-50};
+ const s={aircraft:{model:'b747-400'},ground:{stage:'taxi',standReleased:true},traffic:{guide},
+  x:0,y:5.65,z:0,yaw:0,pitch:0,roll:0,airborne:false,time:0};
+ for(const state of ['withdraw','standby','join',null]){
+  s.traffic.guide=guide;
+  rig.update(s,view,.016);
+  assert(cam.fov>36&&cam.rotation.y<-.5);
+  s.traffic.guide=state?{...guide,state}:null;
+  rig.update(s,view,.016);
+  assert.equal(cam.fov,36);
+  assert.equal(cam.rotation.x,-.021);
+  assert.equal(cam.rotation.y,-s.yaw);
+ }
+ s.traffic.guide=guide;
+ rig.update(s,view,.016);
+ setViewMode(view,'exterior');
+ rig.update(s,view,.016);
+ assert.equal(cam.fov,43);
+ setViewMode(view,'cockpit');
+ s.traffic.guide={...guide,x:0};
+ rig.update(s,view,.016);
+ assert.equal(cam.rotation.y,-s.yaw);
+});
+
+test('747 ground framing stays out of pushback, towing, flight and other aircraft',()=>{
  const cam=camera(),rig=new FlightCameraRig(cam),view=createViewState();
  const s={aircraft:{model:'b747-400'},ground:{arrival:true,stage:'taxi-in'},airborne:false,
   x:10,y:5.65,z:40,pitch:.01,roll:0,yaw:.2,time:4,traffic:{guide:{state:'lead',x:50,z:-12}}};
  rig.update(s,view,.016);
  assert(cam.fov>36&&cam.rotation.x<-.15&&cam.rotation.y<-s.yaw);
- for(const [model,stage,airborne] of [['b747-400','tow-stop',false],['b747-400','tow-in',false],
-  ['b747-400','taxi',false],['b747-400',null,true],['a380','taxi-in',false]]){
-  const state={...s,aircraft:{model},ground:stage?{stage,arrival:stage!=='taxi'}:null,airborne};
+ for(const [model,stage,airborne,released=true] of [['b747-400','tow-stop',false],['b747-400','tow-in',false],
+  ['b747-400','gate',false],['b747-400','leaving',false],['b747-400','taxi',false,false],
+  ['b747-400','holding',false],['b747-400','lineup',false],['b747-400','taxi',true],
+  ['b747-400',null,true],['a380','taxi-in',false],['a380','taxi',false]]){
+  const ground=stage?{stage,arrival:stage==='taxi-in'||stage.startsWith('tow-'),standReleased:released}:null;
+  const state={...s,aircraft:{model},ground,airborne};
   rig.update(state,view,.016);
   assert.equal(cam.fov,36);
   assert.equal(cam.rotation.x,s.pitch-.021);

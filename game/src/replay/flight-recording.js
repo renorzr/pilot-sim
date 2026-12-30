@@ -10,7 +10,7 @@ import {airportOf} from '../airports/registry.js';
 // Session-only flight data. Never serialise this recorder into browser storage.
 // 20 Hz samples are taken inside the physics loop, including accelerated flight.
 export const RECORDING_HZ=20;
-const sparseChannels=['routeEvents','radio','alerts','engines','qf32','envelope','approach','assessment'];
+const sparseChannels=['ci605','routeEvents','radio','alerts','engines','qf32','envelope','approach','assessment'];
 // Optional channel keeps the legacy packed stride. A camera change or
 // paused seek needs the same surfaces, forces and instrument inputs.
 const liftContinuous=['slatAngle','airData.cl','airData.cd','airData.lift','airData.drag',
@@ -73,6 +73,7 @@ function assessment(s){
 }
 function baseState(s){return{landingConfig:s.landingConfig,vapp:s.vapp,operationsSeed:s.operationsSeed??0,timeOfDay:s.timeOfDay??'day',...structuredClone(assessment(s)),...(s.flightEnvelope?{flightEnvelope:structuredClone(s.flightEnvelope)}:{}),airportId:s.airportId||'training',...(s.airportLayout?{airportLayout:structuredClone(s.airportLayout)}:{}),levelId:s.levelId,...(s.trainingFlight?{trainingFlight:structuredClone(s.trainingFlight)}:{}),...(s.aircraft?{aircraft:resolveAircraft(s.aircraft)}:{}),...(s.airline?{airline:{timePlan:structuredClone(s.airline.timePlan),flight:structuredClone(s.airline.flight),eventPlan:structuredClone(s.airline.eventPlan),origin:s.airline.origin,destination:s.airline.destination,profile:structuredClone(s.airline.profile),navigation:{}}}:{}),...(s.cx780?{cx780:structuredClone(s.cx780)}:{}),...(s.af447?{af447:structuredClone(s.af447),airDataSensors:structuredClone(s.airDataSensors)}:{}),...(s.sichuan?{sichuan:structuredClone(s.sichuan)}:{}),...(s.qf32?{qf32:structuredClone(s.qf32),aerodynamics:structuredClone(s.aerodynamics)}:{}),...(s.historical?{historical:structuredClone(s.historical),aerodynamics:structuredClone(s.aerodynamics)}:{}),weather:structuredClone(s.weather),engines:structuredClone(s.engines||[{},{}]),controls:{},airData:{},velocity:{},systems:structuredClone(s.systems),radio:{language:s.radio?.language,pilotVoice:s.radio?.pilotVoice,towerVoice:s.radio?.towerVoice,copilotVoice:s.radio?.copilotVoice,towerVoices:structuredClone(s.radio?.towerVoices||{}),active:null,pending:[],history:[],fired:{}},callouts:[],calloutSequence:0,result:null};}
 function signals(s){return{
+ ci605Events:s.ci605?.timeline.length,
  flaps:s.flaps,plusF:s.plusF,flapJam:s.flightEnvelope?.flapJam,flapsJammed:s.systems?.flapsJammed,
  bus:s.systems?.power?.source,power:powerSignal(s),alternateGear:s.systems?.alternateGear,eventRevision:s.airline?.eventPlan?.revision,approach:s.weather?.approach,startedAt:s.weather?.approach?.startedAt,
  approaches:s.approachAttempts?.length,landings:s.landingAttempts?.length,penalty:s.taxiAssessment?.penalty,
@@ -258,6 +259,19 @@ export class FlightRecording{
   // Sparse context accompanies the numeric trajectory for a future full player.
   // Clip planning deliberately ignores radio/callout metadata.
   const metadata=(type,data)=>{const e={type,segment:this.current.id,attempt:this.attempt,time:s.time,data:structuredClone(data)};this.timeline.push(e);this.current.audio?.[type]?.push(e);};
+  const rolloutChanged=s.ci605&&s.ci605.timeline.length!==(p?.ci605Events??0);
+  if(rolloutChanged){
+   for(const point of s.ci605.timeline.slice(p?.ci605Events??0)){
+    metadata('ci605',point);
+    // A pilot can cancel the line on the first tick after the media event.
+    // Preserve the actual onset even if the next snapshot is already silent.
+    if(point.action==='audio-start'){
+     const line=this.current.audio.radio.at(-1)?.data.line;
+     if(line?.ci605Roll===point.roll&&line.clip===point.clip&&point.time>=line.started)
+      line.audioSource??={onset:point.time,language:point.language};
+    }
+   }
+  }
   const plan=s.airline?.eventPlan;
   const routeChanged=plan&&(p?.eventRevision??this.current.base.airline?.eventPlan?.revision)!==plan.revision;
   if(plan&&(routeChanged||!p||s.result||p.alternateGear!==s.systems.alternateGear)){
@@ -319,7 +333,7 @@ export class FlightRecording{
    if(s.ground?.stage==='parked'&&p.ground!=='parked')events.push('parked');
   }
   if(s.result)events.push(s.result.success?'complete':'failure');
-  if(p?.flaps!==s.flaps||p?.plusF!==s.plusF||p?.flapJam!==s.flightEnvelope?.flapJam||p?.flapsJammed!==s.systems?.flapsJammed||p?.power!==powerSignal(s)||routeChanged||events.length||s.time-this.current.end>=1/RECORDING_HZ-1e-8)this.write(s,input);
+  if(p?.flaps!==s.flaps||p?.plusF!==s.plusF||p?.flapJam!==s.flightEnvelope?.flapJam||p?.flapsJammed!==s.systems?.flapsJammed||p?.power!==powerSignal(s)||routeChanged||rolloutChanged||events.length||s.time-this.current.end>=1/RECORDING_HZ-1e-8)this.write(s,input);
   for(const type of events)this.event(type,s);
   this.previous=signals(s);
   if(s.result)this.sealed=true;
@@ -457,7 +471,10 @@ export class FlightRecording{
    // Older exported sessions have only the sparse timeline. Cache its index once.
    seg.audio??=Object.fromEntries(sparseChannels.map(k=>[k,this.timeline.filter(e=>e.segment===seg.id&&e.type===k)]));
    const e=preceding(seg.audio[type]||[],s.time);if(!e)continue;
-   if(type==='routeEvents'){
+   if(type==='ci605'){
+    s.ci605={timeline:seg.audio.ci605.filter(point=>point.time<=s.time).map(point=>({...point.data}))};
+   }
+   else if(type==='routeEvents'){
     s.airline.eventPlan=structuredClone(e.data.plan);
     if(e.data.systems){
      Object.assign(s.systems,structuredClone(e.data.systems));
@@ -480,7 +497,7 @@ export class FlightRecording{
    else if(type==='assessment')Object.assign(s,structuredClone(e.data));
    else if(type==='radio'){
     const {line,...cast}=structuredClone(e.data),audio=line?.audioSource;
-    const silent=line?.flight&&(audio?.failed||audio?.onset!=null&&(s.time<audio.onset||s.time>=audio.onset+line.duration));
+    const silent=line?.ci605Roll?!audio||s.time<audio.onset:line?.flight&&(audio?.failed||audio?.onset!=null&&(s.time<audio.onset||s.time>=audio.onset+line.duration));
     s.radio={...s.radio,...cast,active:silent?null:line};
    }
    else if(type==='alerts')s.alerts=structuredClone(e.data);

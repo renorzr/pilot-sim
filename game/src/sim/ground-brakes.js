@@ -83,16 +83,21 @@ export function mainWheelResistance(s,brake,mu,mass,speed,dt){
  return Math.min(rolling+applied,speed*mass/dt);
 }
 
-export function updateLandingDevices(s,d){
- const contact=s.landed&&!s.airborne&&!s.goAround&&s.runwayContact?.supported&&
+export function disarmAutoBrake(s){
+ s.autoBrake='OFF';
+ s.autoBrakeDisarmed=true;
+ s.autoBrakeActive=false;
+}
+
+export const mainWheelsLoaded=s=>s.landed&&!s.airborne&&!s.goAround&&s.runwayContact?.supported&&
   s.runwayContact.wheels.some(w=>w.kind==='main'&&w.normalN>0);
+
+export function updateLandingDevices(s,d){
+ const contact=mainWheelsLoaded(s);
  const idle=s.throttle<d.thrust.idleThreshold&&s.engines.every(e=>
   (e.lever??s.throttle)<d.thrust.idleThreshold&&e.thrustN<=e.maxThrustN*d.propulsion.reverseIdleSpool);
  s.spoilersDeployed=!!(contact&&idle&&s.spoilersArmed);
- if(contact&&s.brake&&s.autoBrake!=='OFF'){
-  s.autoBrake='OFF';
-  s.autoBrakeDisarmed=true;
- }
+ if(contact&&s.brake&&s.autoBrake!=='OFF')disarmAutoBrake(s);
  s.autoBrakeActive=s.spoilersDeployed&&!s.systems.autoBrakeUnavailable&&s.autoBrake!=='OFF';
  if(!contact){s.wheelBrakeForces={};s.wheelBrakeN=0;s.controls.noseSteering=0;}
 }

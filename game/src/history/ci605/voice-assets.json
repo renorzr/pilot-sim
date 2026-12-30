@@ -1,0 +1,99 @@
+{
+  "clips": {
+    "zh": {
+      "disarm": {
+        "path": "assets/history/ci605/speech/zh/disarm-db0c3777fe5cdd8e.mp3",
+        "sha256": "db0c3777fe5cdd8eedabf7315a8618b312bdb4addee2d28d84a9387d572ec6d3",
+        "bytes": 10875,
+        "duration": 1.752,
+        "text": "自动刹车解除了。",
+        "spokenText": "自动刹车解除了。",
+        "synthesisText": "自动刹车解除了。",
+        "fingerprint": "4c2bc144e90d2c04ac38b68847b98f2e29b9fc4769985161eb6d0358e3eb4039",
+        "actor": "g",
+        "role": "copilot",
+        "channel": "intercom",
+        "provider": "s2.1-pro-free",
+        "referenceId": "0a86f2f473514783a93b37dad673613e"
+      },
+      "reverse": {
+        "path": "assets/history/ci605/speech/zh/reverse-17201c2dbaddcd1f.mp3",
+        "sha256": "17201c2dbaddcd1f2542327067f14b4ea7329a65de801867223059ac1cd7f7f3",
+        "bytes": 6987,
+        "duration": 1.104,
+        "text": "没有反推。",
+        "spokenText": "没有反推。",
+        "synthesisText": "没有反推。",
+        "fingerprint": "f261f965ac36bada96622f0b6aa0fd003ac30969b329c12a0d1dc181b53e803b",
+        "actor": "g",
+        "role": "copilot",
+        "channel": "intercom",
+        "provider": "s2.1-pro-free",
+        "referenceId": "0a86f2f473514783a93b37dad673613e"
+      },
+      "decel": {
+        "path": "assets/history/ci605/speech/zh/decel-f41aea9f840308fb.mp3",
+        "sha256": "f41aea9f840308fbeff66edccf8d91c9f49150950040647b5526936948e3a9cd",
+        "bytes": 12747,
+        "duration": 2.064,
+        "text": "减速不够，踩刹车！",
+        "spokenText": "减速不够，踩刹车！",
+        "synthesisText": "减速不够，踩刹车！",
+        "fingerprint": "1c9d16ce500f5a5cfae8d8719e6cd07065f41f925ed2b847fba2564c87eaf47f",
+        "actor": "g",
+        "role": "copilot",
+        "channel": "intercom",
+        "provider": "s2.1-pro-free",
+        "referenceId": "0a86f2f473514783a93b37dad673613e"
+      }
+    },
+    "en": {
+      "disarm": {
+        "path": "assets/history/ci605/speech/en/disarm-278b7b5b5dcf752c.mp3",
+        "sha256": "278b7b5b5dcf752c916e307d73f8708413700678efe2a985b4849eb7a286d90d",
+        "bytes": 11757,
+        "duration": 1.92,
+        "text": "Autobrakes disarmed.",
+        "spokenText": "Autobrakes disarmed.",
+        "synthesisText": "Autobrakes disarmed.",
+        "fingerprint": "1d9110c1f86faff425c5ef308193f8990878b7e9062d57c334ff05bac4e43450",
+        "actor": "andrew",
+        "role": "copilot",
+        "channel": "intercom",
+        "provider": "edge-tts",
+        "referenceId": "en-US-AndrewNeural"
+      },
+      "reverse": {
+        "path": "assets/history/ci605/speech/en/reverse-925e8cf414ffe73a.mp3",
+        "sha256": "925e8cf414ffe73a17df32ef89887a3811bc67e8cbf49c319872f5d0e700224e",
+        "bytes": 11757,
+        "duration": 1.92,
+        "text": "No reverse thrust.",
+        "spokenText": "No reverse thrust.",
+        "synthesisText": "No reverse thrust.",
+        "fingerprint": "02b97fa8b5b3f1fb3cd5ba848e5466d9dc72d5dcd38b8991913569c0bf8f1f08",
+        "actor": "andrew",
+        "role": "copilot",
+        "channel": "intercom",
+        "provider": "edge-tts",
+        "referenceId": "en-US-AndrewNeural"
+      },
+      "decel": {
+        "path": "assets/history/ci605/speech/en/decel-067bc04b9e3cdb38.mp3",
+        "sha256": "067bc04b9e3cdb38825ba7e287784b943955591f28f3ac34f5498f0c1ae3a27e",
+        "bytes": 14061,
+        "duration": 2.304,
+        "text": "Not slowing down. Apply brakes!",
+        "spokenText": "Not slowing down. Apply brakes!",
+        "synthesisText": "Not slowing down. Apply brakes!",
+        "fingerprint": "3de5742de8ef513d9469a901ab36f5287e278ed07c2925dabb2a6270a457d716",
+        "actor": "andrew",
+        "role": "copilot",
+        "channel": "intercom",
+        "provider": "edge-tts",
+        "referenceId": "en-US-AndrewNeural"
+      }
+    }
+  },
+  "version": "af7516694ef6e14308a9"
+}

@@ -1,3 +1,5 @@
+import {ci605Clip} from '../history/ci605/media.js';
+import {recordCi605Call,ci605AudioStarted} from '../history/ci605/rollout.js';
 import uralRadio from '../history/ural178/departure-radio.json' with {type:'json'};
 import {bindFlightLine,startFlightLine,recordContact,localizeFlightLine} from './flight-radio.js';
 import {selectedRunway,localScripts,scripts} from './runway-radio.js';
@@ -56,6 +58,7 @@ export function createRadio({airportId,destinationId,towerVoices={},destinationT
  return{language:'zh',...pair,towerVoices:controllers,fired:{},pending:[],active:null,readyAt:0,sequence:0,history:[],emergency:null,monitor:createEmergencyMonitor()};
 }
 export const radioClipDuration=(id,language,voice=null)=>{
+ if(id.startsWith('ci605-'))return ci605Clip(id,language).duration+.2;
  const signal=signalClip(id,language,voice);if(signal)return signal.duration+.2;
  if(id.startsWith('taca110-'))return tacaClip(id,language).duration+.2;
  if(id.startsWith('ural178-'))return uralRadio[language][id].duration+.2;
@@ -72,7 +75,9 @@ const clipDuration=radioClipDuration;
 export function setRadioLanguage(s,language){
  const r=s.radio;if(!r||!['en','zh'].includes(language)||r.language===language)return;
  r.language=language;
- if(r.active){delete r.active.played;r.active.started=s.time;if(r.active.flight)return localizeFlightLine(r.active,language);r.active.until=s.time+clipDuration(r.active.clip,language,r.active.speakerVoice??radioVoiceFor(r,r.active.role));}
+ if(r.active){
+  if(r.active.ci605Roll)delete r.active.audioSource;
+  delete r.active.played;r.active.started=s.time;if(r.active.flight)return localizeFlightLine(r.active,language);r.active.until=s.time+clipDuration(r.active.clip,language,r.active.speakerVoice??radioVoiceFor(r,r.active.role));}
 }
 function enqueue(s,key,priority=0,ttl=60){
  const r=s.radio;if(!r||!dialogue(s,key).lines)return false;
@@ -108,6 +113,9 @@ export function clearRadioEvents(s,prefix){
 // Let each media-timed take finish before releasing its caption and queue slot.
 // This state belongs to the live media element, never a checkpoint or replay.
 const transmissionProgress=new WeakMap();
+// A short call may both start and expire inside one catch-up frame. Give
+// the player at least one opportunity to bind it, without delaying takeover.
+const ci605FrameEnd=new WeakMap();
 export const hasHistoricalRadio=s=>!!(s.taca110||s.historical||s.qf32||s.sichuan||s.ural178||s.cx780);
 export const isGatePreparation=(s,line)=>s.ground?.stage==='gate'&&line?.event==='preparation';
 export function matchesRadioPlayback(radio,media){
@@ -116,8 +124,13 @@ export function matchesRadioPlayback(radio,media){
   (!line.flight&&line.event!=='preparation'||(media.id===line.id&&media.language===radio.language));
 }
 export function holdRadioForPlayback(s,media,step,now){
+ if(s.ci605)ci605FrameEnd.set(s.radio,s.time+step+.011);
  const line=s.radio?.active;
- if(!line||(!line.flight&&!isGatePreparation(s,line)&&!hasHistoricalRadio(s)))return;
+ if(!line||(!line.flight&&!line.ci605Roll&&!isGatePreparation(s,line)&&!hasHistoricalRadio(s)))return;
+ if(line.ci605Roll&&matchesRadioPlayback(s.radio,media)&&!line.audioSource&&
+    !media.bypass&&!media.loading&&!media.failed&&media.elapsed>0){
+  ci605AudioStarted(s,line);
+ }
  // The APU checkpoint can fall inside the reply or the following intercom
  // line. Save a media offset, independent of stalls in the simulation clock.
  if(s.taca110&&line.played!=null&&s.time===s.checkpoint?.time&&!media?.clip&&!media?.bypass){
@@ -159,6 +172,10 @@ export function updateRadio(s){
   r.active={...line,id:++r.sequence,started:s.time};
   if(line.flight)startFlightLine(r,r.active);
   else r.active.until=s.time+clipDuration(line.clip,r.language,line.speakerVoice??radioVoiceFor(r,line.role));
+  if(line.ci605Roll){
+   r.active.until=Math.max(r.active.until,ci605FrameEnd.get(r)??0);
+   recordCi605Call(s,line,'call-start');
+  }
  }
 }
 export function calloutClip(text=''){
@@ -171,6 +188,7 @@ export function calloutClip(text=''){
 let speechVersion=0;for(const char of JSON.stringify(script)+JSON.stringify(durations))speechVersion=(Math.imul(speechVersion,31)+char.charCodeAt(0))>>>0;
 let englishSpeechVersion=0;for(const char of JSON.stringify(englishScript)+JSON.stringify(englishDurations))englishSpeechVersion=(Math.imul(englishSpeechVersion,31)+char.charCodeAt(0))>>>0;
 export const clipUrl=(id,language='zh',voice=null,variant='radio')=>{
+ if(id.startsWith('ci605-'))return siteUrl(ci605Clip(id,language).path);
  if(id.startsWith('taca110-'))return tacaClipUrl(id,language);
  if(id.startsWith('ural178-')){const c=uralRadio[language][id];return siteUrl(c.path)+'?v='+c.sha256.slice(0,16);}
  const signal=signalClip(id,language,voice);if(signal)return siteUrl('assets/route-alerts/'+signal.file+'?v='+signal.sha256.slice(0,16));

@@ -14,6 +14,11 @@ import {offset,pushPose,pushProfile,taxiPose,towVehicle} from './routes.js';
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
 const plans=new WeakMap();
+// The recorder needs the actual lane, including an old lane retained after
+// an exit change. Do not run pickup/withdrawal planning during a seek.
+const drivers=new WeakMap();
+export function guideRoute(car){return drivers.get(car);}
+export function guideBeacon(time){return time%.84<.45;}
 const surfaces=new WeakMap();
 const {length}=guideSUV;
 export const GUIDE_MAX_SPEED=50/3.6;
@@ -336,6 +341,7 @@ export function stepGuide(s,dt,occupied,stagingClear=()=>true){
   car.join=rendezvous(track,route,leg);
   car.key=key;
  }
+ if(drivers.get(car)?.leg!==leg)drivers.set(car,{track,leg});
  const joining=car.d<car.join;
  const delta=car.d-d;
  const bend=guidePose(track,leg,car.d+12).yaw-guidePose(track,leg,car.d-4).yaw;
@@ -393,7 +399,7 @@ export function stepGuide(s,dt,occupied,stagingClear=()=>true){
  Object.assign(car,pose(next),{
   d:next,speed:nextSpeed,state:nextSpeed<.1?'hold':leaving?'withdraw':joining||waiting?'join':'lead',
   // Ease into the distant scene during rollout, before the turn.
-  lights:true,beacon:s.time%.84<.45,coverage:Math.min(1,(car.coverage??1)+dt/2),
+  lights:true,beacon:guideBeacon(s.time),coverage:Math.min(1,(car.coverage??1)+dt/2),
  });
  if(car.d>=leg.end){
   delete car.reservation;

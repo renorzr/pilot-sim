@@ -1,3 +1,4 @@
+import {recordTraffic,readTraffic} from './traffic-channel.js';
 import {storm as michoudStorm} from '../history/taca110/storm.js';
 import {powerSignal,writePower,readPower} from './power-channel.js';
 import {sampleWeather,updateRouteWeather} from '../sim/weather.js';
@@ -73,7 +74,7 @@ function assessment(s){
 }
 function baseState(s){return{landingConfig:s.landingConfig,vapp:s.vapp,operationsSeed:s.operationsSeed??0,timeOfDay:s.timeOfDay??'day',...structuredClone(assessment(s)),...(s.flightEnvelope?{flightEnvelope:structuredClone(s.flightEnvelope)}:{}),airportId:s.airportId||'training',...(s.airportLayout?{airportLayout:structuredClone(s.airportLayout)}:{}),levelId:s.levelId,...(s.trainingFlight?{trainingFlight:structuredClone(s.trainingFlight)}:{}),...(s.aircraft?{aircraft:resolveAircraft(s.aircraft)}:{}),...(s.airline?{airline:{timePlan:structuredClone(s.airline.timePlan),flight:structuredClone(s.airline.flight),eventPlan:structuredClone(s.airline.eventPlan),origin:s.airline.origin,destination:s.airline.destination,profile:structuredClone(s.airline.profile),navigation:{}}}:{}),...(s.cx780?{cx780:structuredClone(s.cx780)}:{}),...(s.af447?{af447:structuredClone(s.af447),airDataSensors:structuredClone(s.airDataSensors)}:{}),...(s.sichuan?{sichuan:structuredClone(s.sichuan)}:{}),...(s.qf32?{qf32:structuredClone(s.qf32),aerodynamics:structuredClone(s.aerodynamics)}:{}),...(s.historical?{historical:structuredClone(s.historical),aerodynamics:structuredClone(s.aerodynamics)}:{}),weather:structuredClone(s.weather),engines:structuredClone(s.engines||[{},{}]),controls:{},airData:{},velocity:{},systems:structuredClone(s.systems),radio:{language:s.radio?.language,pilotVoice:s.radio?.pilotVoice,towerVoice:s.radio?.towerVoice,copilotVoice:s.radio?.copilotVoice,towerVoices:structuredClone(s.radio?.towerVoices||{}),active:null,pending:[],history:[],fired:{}},callouts:[],calloutSequence:0,result:null};}
 function signals(s){return{
- ci605Events:s.ci605?.timeline.length,
+ ci605Events:s.ci605?.timeline.length,operationsSeed:s.operationsSeed,timeOfDay:s.timeOfDay,
  flaps:s.flaps,plusF:s.plusF,flapJam:s.flightEnvelope?.flapJam,flapsJammed:s.systems?.flapsJammed,
  bus:s.systems?.power?.source,power:powerSignal(s),alternateGear:s.systems?.alternateGear,eventRevision:s.airline?.eventPlan?.revision,approach:s.weather?.approach,startedAt:s.weather?.approach?.startedAt,
  approaches:s.approachAttempts?.length,landings:s.landingAttempts?.length,penalty:s.taxiAssessment?.penalty,
@@ -125,7 +126,7 @@ export class FlightRecording{
  replaySegments(){return this.spans.map(span=>{const seg=this.segments[span.segment];return{...seg,airportId:airportOf(seg.base).id,end:Math.min(seg.end,span.until)};}).filter(seg=>seg.end>seg.start);}
 
  word(value){if(value===undefined||value===null)return 0;const key=String(value);if(!this.words.has(key)){this.words.set(key,this.dictionary.length);this.dictionary.push(key);}return this.words.get(key);}
- write(s,input){
+ write(s,input,trafficObserved=false){
   const seg=this.current;if(!seg)return;
   const same=seg.count&&Math.abs(seg.end-s.time)<1e-8,row=(same?seg.count-1:seg.count)%CHUNK;
   // Forced event samples replace an identical timestamp instead of duplicating it.
@@ -168,47 +169,7 @@ export class FlightRecording{
     chunk.highLift[row*stride+i]=liftFields[i]==='thrustMode'?this.word(value):value??NaN;
    });
   }
-  // Optional apron channel. Keep job endpoints and clocks, never the
-  // sampled track or the full checkpoint. AI grants change at 10 Hz.
-  const ground=s.ground,t=s.traffic;
-  // The analytic trajectories are immutable between grants and vacation.
-  // Share rows until membership or clocks change, including airborne samples.
-  const movements=t?.airport===s.airportId&&t.runways;
-  if(movements?.length){
-   chunk.runways??=[];
-   const last=chunk.runways[row-1];
-   const same=(m,i)=>last?.[i]?.id===m.id&&last[i].start===m.start&&last[i].cleared===m.cleared;
-   chunk.runways[row]=last?.length===movements.length&&movements.every(same)?last:
-    movements.map((m,i)=>same(m,i)?last[i]:{...m});
-  }else if(chunk.runways)delete chunk.runways[row];
-  const recordGround=ground&&!s.airborne&&(ground.tractor||ground.tow||ground.arrival);
-  // UUBW keeps dispatching the through aircraft and road fleet beyond
-  // takeoff clearance and liftoff, independently of the player's tug.
-  const recordTraffic=t&&(s.ural178||(recordGround&&!ground.takeoffCleared));
-  if(recordGround||recordTraffic){
-   chunk.apron??=[];
-   const frame=chunk.apron[row]={};
-   if(recordGround){
-    const {since,stand,standReleased,arrival,tractor,tow,coupling,skipped}=ground;
-    Object.assign(frame,{since,stand,standReleased,arrival,tractor,skipped,
-     tow:tow&&{...tow},coupling:coupling&&{...coupling}});
-   }
-   if(recordTraffic){
-    const last=chunk.apron[row-1]?.traffic;
-    const traffic=last?.ticks===t.ticks?last:{airport:t.airport,ticks:t.ticks,delays:{...t.delays},blocks:{}};
-    if(traffic!==last)for(const [id,b] of Object.entries(t.blocks)){
-     if(!b.owner&&!b.queued)continue;
-     const {owner,action,distance,route,trip,hold,queued,tractor,wait}=b;
-     traffic.blocks[id]={owner,action,distance,route,trip,hold,queued,tractor,wait};
-    }
-    // Road interpolation advances between grants. Share only the tick data.
-    frame.traffic=s.ural178?{...traffic,elapsed:t.elapsed}:traffic;
-    if(ground?.arrival&&(t.guide||t.parkedGuides)){
-     const {points,reservation,...guide}=t.guide??{};
-     frame.traffic={...frame.traffic,guide:t.guide&&guide,parkedGuides:t.parkedGuides?.map(car=>({...car}))};
-    }
-   }
-  }
+  if(!trafficObserved)recordTraffic(seg,s);
   // Keep this channel optional so older recordings retain their exact stride.
   if(s.taca110){
    seg.tacaVersion=1;
@@ -228,12 +189,8 @@ export class FlightRecording{
    seg.trail??=[];
    while(seg.trail.length<track.length)seg.trail.push({...track[seg.trail.length]});
    chunk.ural??=[];
-   // The packed ground stage alone cannot recover the tug clock after a
-   // push skip, or the runway clearance after a gate-start recording.
-   const g=s.ground;
-   const departure=g&&{since:g.since,standReleased:g.standReleased,entryCleared:g.entryCleared,
-    lineupComplete:g.lineupComplete,takeoffCleared:g.takeoffCleared,skipped:g.skipped};
-   chunk.ural[row]={...state,count:track.length,departure,river:s.water&&structuredClone(s.water)};
+   // The traffic channel owns the departure clocks and clearances.
+   chunk.ural[row]={...state,count:track.length,river:s.water&&structuredClone(s.water)};
    if(s.result)seg.offFieldResult={time:s.time,result:structuredClone(s.result)};
   }
   if(s.offField){
@@ -278,8 +235,10 @@ export class FlightRecording{
  observe(s,input){
   if(this.sealed)return;
   let p=this.previous;
-  const jumped=p&&((s.sichuan?.discontinuity||0)!==p.discontinuity||aircraftIdentity(s.aircraft)!==p.aircraftKey||(s.engines?.length??0)!==p.engineCount||s.airportId!==p.airportId||s.time<p.time-1e-6||s.time-p.time>1||Math.hypot(s.x-p.x,s.y-p.y,s.z-p.z)>Math.max(200,(s.time-p.time)*500));
+  const jumped=p&&((s.sichuan?.discontinuity||0)!==p.discontinuity||aircraftIdentity(s.aircraft)!==p.aircraftKey||(s.engines?.length??0)!==p.engineCount||s.airportId!==p.airportId||s.airportLayout?.layoutId!==this.current.base.airportLayout?.layoutId||s.operationsSeed!==p.operationsSeed||s.timeOfDay!==p.timeOfDay||s.time<p.time-1e-6||s.time-p.time>1||Math.hypot(s.x-p.x,s.y-p.y,s.z-p.z)>Math.max(200,(s.time-p.time)*500));
   if(!this.current||jumped){this.startSegment(s,jumped?'skip':'start');p=null;}
+  // Traffic grants and removals can land between player samples.
+  recordTraffic(this.current,s);
   // Sparse context accompanies the numeric trajectory for a future full player.
   // Clip planning deliberately ignores radio/callout metadata.
   const metadata=(type,data)=>{const e={type,segment:this.current.id,attempt:this.attempt,time:s.time,data:structuredClone(data)};this.timeline.push(e);this.current.audio?.[type]?.push(e);};
@@ -357,7 +316,7 @@ export class FlightRecording{
    if(s.ground?.stage==='parked'&&p.ground!=='parked')events.push('parked');
   }
   if(s.result)events.push(s.result.success?'complete':'failure');
-  if(p?.flaps!==s.flaps||p?.plusF!==s.plusF||p?.flapJam!==s.flightEnvelope?.flapJam||p?.flapsJammed!==s.systems?.flapsJammed||p?.power!==powerSignal(s)||routeChanged||rolloutChanged||events.length||s.time-this.current.end>=1/RECORDING_HZ-1e-8)this.write(s,input);
+  if(p?.flaps!==s.flaps||p?.plusF!==s.plusF||p?.flapJam!==s.flightEnvelope?.flapJam||p?.flapsJammed!==s.systems?.flapsJammed||p?.power!==powerSignal(s)||routeChanged||rolloutChanged||events.length||s.time-this.current.end>=1/RECORDING_HZ-1e-8)this.write(s,input,true);
   for(const type of events)this.event(type,s);
   this.previous=signals(s);
   if(s.result)this.sealed=true;
@@ -397,21 +356,23 @@ export class FlightRecording{
   }else{
    delete s.slatAngle;delete s.plusF;delete s.highLiftLever;
   }
-  const apron=i=>seg.chunks[Math.floor(i/CHUNK)].apron?.[i%CHUNK];
-  if(apron(a)){
-   const {traffic,...ground}=apron(a),next=apron(b);
-   if(s.ground)Object.assign(s.ground,structuredClone(ground));
-   if(traffic)s.traffic=structuredClone(traffic);
-   if(next&&next.since===ground.since){
-    if(ground.tow?.start&&next.tow?.start)for(const k of ['left','elapsed']){
-     if(ground.tow[k]!=null)s.ground.tow[k]=mix(ground.tow[k],next.tow[k],u);
+  if(!seg.trafficChannel){
+   const apron=i=>seg.chunks[Math.floor(i/CHUNK)].apron?.[i%CHUNK];
+   if(apron(a)){
+    const {traffic,...ground}=apron(a),next=apron(b);
+    if(s.ground)Object.assign(s.ground,structuredClone(ground));
+    if(traffic)s.traffic=structuredClone(traffic);
+    if(next&&next.since===ground.since){
+     if(ground.tow?.start&&next.tow?.start)for(const k of ['left','elapsed']){
+      if(ground.tow[k]!=null)s.ground.tow[k]=mix(ground.tow[k],next.tow[k],u);
+     }
+     if(ground.coupling&&next.coupling)for(const key of ['lift','angle','spin'])
+      s.ground.coupling[key]=mix(ground.coupling[key],next.coupling[key],u);
     }
-    if(ground.coupling&&next.coupling)for(const key of ['lift','angle','spin'])
-     s.ground.coupling[key]=mix(ground.coupling[key],next.coupling[key],u);
    }
+   const movements=seg.chunks[Math.floor(a/CHUNK)].runways?.[a%CHUNK];
+   if(movements)s.recordedRunways=structuredClone(movements);
   }
-  const movements=seg.chunks[Math.floor(a/CHUNK)].runways?.[a%CHUNK];
-  if(movements)s.recordedRunways=structuredClone(movements);
   if(seg.base.historical||seg.base.qf32||seg.base.sichuan){for(let i=0;i<historyPaths.length;i++){const channel=index=>seg.chunks[Math.floor(index/CHUNK)].history?.[index%CHUNK*historyPaths.length+i];let v=channel(a);v=i>=historyNumeric.length?this.dictionary[v]??null:mix(v,channel(b),u,false);if(v!==null&&historyBooleans.has(historyPaths[i]))v=v==='true';if(v!==null&&v!==undefined&&(typeof v!=='number'||Number.isFinite(v)))put(s,historyParts[i],v);}}
   if(seg.cx780ChannelVersion===1&&seg.chunks[Math.floor(a/CHUNK)].cx780){
    const stride=cx780Parts.length;
@@ -560,7 +521,9 @@ export class FlightRecording{
    s.airData.groundTrack=Math.atan2(s.velocity.x,-s.velocity.z);
   }
   s.replayAudio={segment:seg.id,attempt:seg.attempt};
-  return readRecordedFrame(s);
+  readRecordedFrame(s);
+  if(seg.trafficChannel?.version===1)readTraffic(seg.trafficChannel,s,u>0&&u<1);
+  return s;
  }
  // Low-cost trajectory traversal for whole-flight discovery. It never clones
  // full visual/control state and never joins separate skip/retry domains.

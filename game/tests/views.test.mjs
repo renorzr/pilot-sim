@@ -70,3 +70,57 @@ test('holding Tab orbits only the temporary camera and release restores the same
  assert(!views.releaseExterior());
  assert.equal(views.current.mode,'exterior');
 });
+
+test('747 taxi-in keeps the follow-me car above the wipers and inside the centre pane',()=>{
+ // At LAX B4 the driver is nearly straight ahead, then about 44° off
+ // the captain's nose on the C6 bend. Reflect the bend for a left turn.
+ const view=createViewState();
+ for(const aspect of [16/9,4/3])for(const side of [-1,1]){
+  const cam=camera(),rig=new FlightCameraRig(cam);
+  cam.aspect=aspect/.61;
+  const s={aircraft:{model:'b747-400'},ground:{arrival:true,stage:'taxi-in'},
+   x:0,y:5.65,z:0,yaw:0,pitch:0,roll:0,airborne:false,time:0,traffic:{}};
+  for(let i=0;i<=45;i++){
+   const angle=side*THREE.MathUtils.degToRad(i),range=i===0?34:44;
+   const car=s.traffic.guide={state:i?'lead':'hold',x:range*Math.sin(angle),z:-24.73-range*Math.cos(angle)};
+   rig.update(s,view,.2);
+   cam.updateMatrixWorld();
+   assert(cam.position.distanceTo(new THREE.Vector3(-.68,8.74,-24.73))<1e-8);
+   // Cover the light bar and rear bumper, allowing for the five-metre
+   // body and the 61% scenery viewport behind the overscanned SVG.
+   for(const [height,aft] of [[1.96,2.6],[0,5]]){
+    const p=new THREE.Vector3(car.x-aft*Math.sin(angle),height,car.z+aft*Math.cos(angle)).project(cam);
+    const x=(1+p.x)/2,y=(1-p.y)*.61/2;
+    assert(x>.30&&x<.70&&y>.10&&y<.39,`aspect ${aspect}, angle ${angle}, projected ${x},${y}`);
+   }
+   s.time+=.2;
+  }
+  const turn=Math.abs(cam.rotation.y);
+  s.traffic.guide.state='withdraw';
+  rig.update(s,view,.2);
+  assert(Math.abs(cam.rotation.y)>0&&Math.abs(cam.rotation.y)<turn);
+  const paused=cam.rotation.y;
+  rig.update(s,view,.2);
+  assert.equal(cam.rotation.y,paused);
+  delete s.traffic.guide;
+  s.time+=6;
+  rig.update(s,view,.2);
+  assert(Math.abs(cam.rotation.y)<.002);
+ }
+});
+
+test('leaving 747 taxi-in restores normal cockpit framing without affecting other aircraft',()=>{
+ const cam=camera(),rig=new FlightCameraRig(cam),view=createViewState();
+ const s={aircraft:{model:'b747-400'},ground:{arrival:true,stage:'taxi-in'},airborne:false,
+  x:10,y:5.65,z:40,pitch:.01,roll:0,yaw:.2,time:4,traffic:{guide:{state:'lead',x:50,z:-12}}};
+ rig.update(s,view,.016);
+ assert(cam.fov>36&&cam.rotation.x<-.15&&cam.rotation.y<-s.yaw);
+ for(const [model,stage,airborne] of [['b747-400','tow-stop',false],['b747-400','tow-in',false],
+  ['b747-400','taxi',false],['b747-400',null,true],['a380','taxi-in',false]]){
+  const state={...s,aircraft:{model},ground:stage?{stage,arrival:stage!=='taxi'}:null,airborne};
+  rig.update(state,view,.016);
+  assert.equal(cam.fov,36);
+  assert.equal(cam.rotation.x,s.pitch-.021);
+  assert.equal(cam.rotation.y,-s.yaw);
+ }
+});

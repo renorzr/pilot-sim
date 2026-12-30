@@ -1,6 +1,7 @@
 import {precedingPose} from '../history/ci605/preceding.js';
 import * as THREE from 'three';
 import {aircraftDefinition} from '../aircraft/registry.js';
+import {is747} from '../aircraft/b747-controls.js';
 import {surfaceHeight}from '../terrain/heightfield.js';
 import {aircraftSelfBlocked} from '../replay/shot-geometry.js';
 import {settingVisible} from '../replay/setting-shots.js';
@@ -10,6 +11,35 @@ import {historicalCamera} from '../history/presentation.js';
 import {placeCockpitCamera} from './aircraft-pose.js';
 import {rotateFlightVector} from '../missions/route-geography.js';
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+
+// The 747 glare shield starts about two thirds down the scenery canvas.
+// Look down from the actual eye and keep enough horizontal field on narrow screens.
+function frameTaxiGuide(camera,s,lastPose){
+ const {degToRad,radToDeg,damp}=THREE.MathUtils;
+ const minHalfWidth=Math.tan(degToRad(40));
+ camera.fov=clamp(2*radToDeg(Math.atan(minHalfWidth/camera.aspect)),36,54);
+ camera.rotation.x-=.20;
+
+ // Leave the nose straight ahead until the guide approaches a windshield post.
+ // Ease back to the centreline when the driver turns off towards the parking bay.
+ const car=s.traffic?.guide;
+ let target=0;
+ if(car&&(car.state==='lead'||car.state==='hold')){
+  const dx=car.x-camera.position.x,dz=car.z-camera.position.z;
+  const right=dx*Math.cos(s.yaw)+dz*Math.sin(s.yaw);
+  const ahead=dx*Math.sin(s.yaw)-dz*Math.cos(s.yaw);
+  const angle=Math.atan2(right,ahead);
+  // Centre pane, with room for the width of the turning car and head motion.
+  const margin=Math.atan(.28*camera.aspect*Math.tan(degToRad(camera.fov/2)));
+  if(ahead>0)target=clamp(angle-clamp(angle,-margin,margin),-.56,.56);
+ }
+ const elapsed=s.time-lastPose?.time;
+ const continuous=lastPose?.taxiYaw!=null&&lastPose.airportId===s.airportId&&elapsed>=0;
+ const look=continuous?damp(lastPose.taxiYaw,target,target?5:1,elapsed):target;
+ camera.rotation.y-=look;
+ return look;
+}
+
 export class FlightCameraRig{
  constructor(camera,{heightAt=surfaceHeight,obstruction=()=>null}={}){this.camera=camera;this.heightAt=heightAt;this.obstruction=obstruction;this.position=new THREE.Vector3();this.target=new THREE.Vector3();this.initialized=false;this.failedReplayShots=new Set();this.replaySession=null;this.lastReset=-1;this.lastPose=null;this.adjusted=false;this.mode='cockpit';this.look=new THREE.Vector3();this.lastOrigin=new THREE.Vector3();}
  relativePose(){if(this.mode!=='exterior'||!this.lastPose)return null;const p=new THREE.Vector3(this.lastPose.x,this.lastPose.y,this.lastPose.z),vector=v=>({x:v.x,y:v.y,z:v.z});return{offset:vector(this.camera.position.clone().sub(p)),target:vector(this.target.clone().sub(p)),fov:this.camera.fov};}
@@ -30,6 +60,7 @@ export class FlightCameraRig{
  update(s,view,dt,{motion={},cinematic=false,cinematicTime=null,cruise=null,replay=null,history=null,airport,visualOffset=0}={}){
   this.adjusted=false;this.replayShot=null;const camera=this.camera,previous=camera.position.clone(),oldQuaternion=camera.quaternion.clone();this.mode=replay?'replay-'+replay.kind:cruise?'cruise-'+cruise.phase:cinematic?'intro':view.mode;
   camera.near=.7;if(!replay){camera.up.set(0,1,0);this.failedReplayShots.clear();}else if(this.replaySession!==replay.session){this.failedReplayShots.clear();this.replaySession=replay.session;}
+  let taxiYaw;
   if(replay){
    const shot={...replay,visualOffset},key=[replay.selectionKey,replay.index,replay.template,replay.side,replay.terminal?.id,replay.landmark?.id,replay.anchor?.time].join(':');
    let pose=replayCameraPose(s,shot,{heightAt:this.heightAt,aspect:camera.aspect}),desired=new THREE.Vector3(...pose.position),subject=new THREE.Vector3(...pose.subject),close=['wheel','tail','airframe'].includes(pose.part);
@@ -68,7 +99,11 @@ export class FlightCameraRig{
   }
   else if(cinematic&&airport?.data){camera.clearViewOffset();const center=airport.viewCenter,u=clamp((cinematicTime??(s.time-(s.airline?.previewStarted??0)))/10,0,1),angle=.55+u*.45;camera.fov=36;camera.position.set(center.x+Math.sin(angle)*2100,1250-u*350,center.z+Math.cos(angle)*2100);this.target.set(center.x,25,center.z);camera.lookAt(this.target);this.initialized=false;}
   else if(view.mode==='cockpit'){
-   camera.clearViewOffset();camera.fov=36;placeCockpitCamera(camera,s,{motion,visualOffset});this.initialized=false;
+   camera.clearViewOffset();camera.fov=36;placeCockpitCamera(camera,s,{motion,visualOffset});
+   if(s.ground?.arrival&&s.ground.stage==='taxi-in'&&!s.airborne&&is747(s)){
+    taxiYaw=frameTaxiGuide(camera,s,this.lastPose);
+   }
+   this.initialized=false;
   }else{
    camera.fov=43;camera.setViewOffset(camera.aspect*1000,1000,camera.aspect*40,70,camera.aspect*1000,1000);const origin=new THREE.Vector3(s.x,s.y+visualOffset+1.1,s.z),angle=-s.yaw+view.azimuth,elevation=view.elevation,radius=view.distance*(aircraftDefinition(s).visual.cameraScale??1);
    const desired=new THREE.Vector3(origin.x+Math.sin(angle)*Math.cos(elevation)*radius,origin.y+Math.sin(elevation)*radius,origin.z+Math.cos(angle)*Math.cos(elevation)*radius),safe=this.constrain(origin,desired,s);
@@ -80,7 +115,7 @@ export class FlightCameraRig{
    const separation=this.position.clone().sub(origin);if(separation.length()<42){if(separation.lengthSq()<.001)separation.copy(safe).sub(origin);this.position.copy(origin).add(separation.setLength(42));}this.lastOrigin.copy(origin);
    this.position.copy(this.constrain(this.target,this.position,s));camera.position.copy(this.position);camera.up.set(0,1,0);camera.lookAt(this.target);this.lastReset=view.resetSerial;
   }
-  camera.updateProjectionMatrix();this.lastPose={x:s.x,y:s.y,z:s.z,time:s.time,airportId:s.airportId};
+  camera.updateProjectionMatrix();this.lastPose={x:s.x,y:s.y,z:s.z,time:s.time,airportId:s.airportId,taxiYaw};
   return previous.distanceToSquared(camera.position)>1e-8||1-Math.abs(oldQuaternion.dot(camera.quaternion))>1e-10;
  }
  stats(){return{replayShot:this.replayShot,mode:this.mode,position:this.camera.position.toArray(),target:this.target.toArray(),aircraftDistance:this.mode.startsWith('cruise-')?this.camera.position.distanceTo(this.target):this.lastPose?this.camera.position.distanceTo(new THREE.Vector3(this.lastPose.x,this.lastPose.y+1.1,this.lastPose.z)):0,obstacleAdjusted:this.adjusted,fov:this.camera.fov};}

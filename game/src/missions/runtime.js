@@ -1,3 +1,4 @@
+import {createStory} from '../history/ci605/story.js';
 import {initializeAutopilot,autopilotChecks,autopilotInstruction,updateAutopilot} from './autopilot.js';
 import {airExercise,initializeAirExercise,assessAirExercise,airChecks,airInstruction} from './basic-air.js';
 import {takeoffFlapsReady} from '../aircraft/flaps.js';
@@ -15,8 +16,9 @@ import {runwayHeading,runwayOf} from '../airports/registry.js';
 
 export function initializeLevel(s,level,options={}){
  s.levelId=level.id;
- if(level.id==='history-ci605'||level.scenario==='kai-tak'){
+ if(level.id==='history-ci605'||level.scenario==='kai-tak'||level.ci605Story){
   s.ci605={id:level.id,revision:level.revision,mode:'challenge',timeline:[]};
+  if(level.ci605Story)s.ci605.story=createStory();
   Object.assign(s.radio,{pilotVoice:'h',copilotVoice:'g',towerVoice:'e'});
   s.radio.towerVoices[s.airportId]='e';
  }
@@ -150,6 +152,9 @@ export function afterLevelPhysics(s,dt,previous,checkpoint,emit){
       s.z>=-runway.length&&Math.abs(s.x)<runway.width/2);
     }
     s.result.levelCleared=gates&&!m.practice&&(!s.ci605||s.result.physicalSuccess);
+    if(s.ci605?.story&&!s.result.physicalSuccess){
+     Object.assign(s.result,{success:false,title:'未完成目视着陆',detail:'沿灯弧手飞对正 13 号跑道，在跑道内停稳后脱离。'});
+    }
     if(!gates){s.result.title='已停稳 · 稳定进近待完善';s.result.detail=l.scenario==='full'?'接地前需完成着陆构型、检查单并通过两个稳定检查点，可重试本关。':'接地前需完成实际着陆构型和检查单，可重试本关。';}
    }else{s.result.levelCleared=false;s.result.detail=m.kind==='landing'?'复飞是有效的安全选择。本关着陆目标尚未完成，可重新练习进近。':'本关目标是识别异常并脱离，请按关卡目标重试。';}
   }

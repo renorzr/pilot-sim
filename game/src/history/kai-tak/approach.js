@@ -7,17 +7,17 @@ import {makeGlass,updateGlass} from './glass.js';
 import {stormFor,localRain} from './weather.js';
 
 const interceptAltitude=1650;
-export function initializeKaiTak(s){
+export function initializeKaiTak(s,round=1){
  const path=procedure(airportOf(s));
- s.kaiTak={path,round:1,visual:false,leg:null,...makeGlass()};
+ s.kaiTak={path,round,visual:false,handoff:null,leg:null,...makeGlass()};
  Object.assign(s,beamPoint(path,11500,-180),{
   y:aircraftDefinition(s).airframe.referenceHeight+interceptAltitude/FT,
   yaw:path.yaw+5*RAD,speed:153/KT,verticalSpeed:0,previousRA:interceptAltitude,
-  phase:'intercept',selectedAltitude:interceptAltitude,selectedHeading:path.course+5,
+  phase:'intercept',gates:[],selectedAltitude:interceptAltitude,selectedHeading:path.course+5,
   selectedSpeed:153,speedMode:'selected',autoPilot:true,checkpointLabel:'IGS 13 · 088°'
  });
  resetIls(s);s.apprArmed=true;
- s.weather.storm=stormFor(s.operationsSeed,1,0);
+ s.weather.storm=stormFor(s.operationsSeed,round,s.time);
  s.weather.wetness=1;
  updateKaiTakWeather(s,0);
 }
@@ -53,7 +53,7 @@ export function startKaiTakReturn(s){
  k.leg='climb';k.visual=false;
  s.weather.storm.escape=s.time;
  s.goAroundHeading=k.path.yaw+90*RAD;
- s.selectedAltitude=interceptAltitude;
+ s.selectedAltitude=Math.max(interceptAltitude,Math.ceil((s.goAroundStartAltitude+650)/100)*100);
  s.selectedSpeed=165;s.speedMode='selected';
 }
 

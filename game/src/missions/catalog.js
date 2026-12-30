@@ -118,14 +118,14 @@ HISTORICAL_MISSIONS.push({
 });
 HISTORICAL_MISSIONS.push({
  ...base,id:kaiTak.levelId,eventDate:'1993-11-04',stage:'history',airportId:kaiTak.id,
- recordedAirport:true,order:9,category:'历史改编',scenario:'kai-tak',difficulty:3,
+ recordedAirport:true,ci605Story:true,revision:2,order:9,category:'历史改编',scenario:'kai-tak',difficulty:3,
  aircraftModel:'b747-400',fixedAppearance:HISTORICAL_MISSIONS.find(l=>l.id==='history-ci605').fixedAppearance,
- title:'启德 13 · 华航 605',focus:'偏置 IGS、目视右转与风切变',
- goal:'从香港西部海域进近，判断风雨变化，在湿跑道上安全停稳。',
- description:'CMD 和 A/T 已接通。棋盘山前接管，沿灯光右转。无目视参考或遇严重切变时复飞，正爬升后用 CMD 和 A/T 返场。',
- objectives:['截获 088° IGS 和 3.1° 下滑道','观察维港雨幕和雷达，准备复飞','沿弧形灯手飞右转约 47°，对正 13'],
+ title:'风雨启德 · 华航605',focus:'偏置 IGS、目视右转与风切变',
+ goal:'飞越维港，手飞落地或复飞。控制湿跑道滑跑，随副驾驶滑入 21 号机位。',
+ description:'1993 年 11 月 4 日，华航 605 在启德 13 跑道着陆后冲入海中，296 人全部获救。复飞、备降受限、燃油调度和安全入位均为虚构。棋盘山前接管，必要时推至 TOGA，正爬升后接通 CMD 和 A/T。接地后检查四杆、反推与刹车。',
+ objectives:['截获 088° IGS 和 3.1° 下滑道','观察维港雨幕和雷达，准备复飞','沿弧形灯手飞右转约 47°，对正 13，制动停稳后滑入机位'],
  keys:'方向键 手飞 · R 雨刷 · W 加推力至 TOGA · A / U 自动驾驶与自动油门 · Z 慢车 · 空格 刹车',
- massTonnes:265,landingConfig:4,duration:'约 3–5 分钟',requiresLanding:true,
+ massTonnes:265,landingConfig:4,duration:'约 7–15 分钟',requiresLanding:true,
  weather:{runwayFriction:.29,cloudBase:650}
 });
 export const ALL_MISSIONS=[...TRAINING_MISSIONS,...OPTIONAL_CHALLENGES,...AIRPORT_MISSIONS,...AIRLINE_ROUTES,...HISTORICAL_MISSIONS];

@@ -1,3 +1,4 @@
+import {precedingPose} from '../history/ci605/preceding.js';
 import * as THREE from 'three';
 import {aircraftDefinition} from '../aircraft/registry.js';
 import {surfaceHeight}from '../terrain/heightfield.js';
@@ -57,6 +58,13 @@ export class FlightCameraRig{
    // The opening intentionally cuts overhead; never inherit a stale orbit or
    // smooth from its old world pose. Saved player view settings stay untouched.
    this.initialized=false;
+  }
+  else if(cinematic&&s.kaiTak&&cinematicTime!=null){
+   const p=precedingPose(cinematicTime),exit=cinematicTime>=10;
+   camera.clearViewOffset();camera.fov=36;
+   const zoom=Math.max(1,1.24/camera.aspect);
+   camera.position.set(p.x+(exit?57:80)*zoom,p.y+(exit?48:11)*zoom,p.z+(exit?60:39-cinematicTime*6)*zoom);
+   this.target.set(p.x,p.y,p.z);camera.lookAt(this.target);this.initialized=false;
   }
   else if(cinematic&&airport?.data){camera.clearViewOffset();const center=airport.viewCenter,u=clamp((cinematicTime??(s.time-(s.airline?.previewStarted??0)))/10,0,1),angle=.55+u*.45;camera.fov=36;camera.position.set(center.x+Math.sin(angle)*2100,1250-u*350,center.z+Math.cos(angle)*2100);this.target.set(center.x,25,center.z);camera.lookAt(this.target);this.initialized=false;}
   else if(view.mode==='cockpit'){

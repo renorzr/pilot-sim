@@ -131,6 +131,15 @@ export function AircraftControls({state:s,onAction,brakePointer}){
 export function ProcedurePanel({state:s,onAction,onRetry,instruction}){
   const checks=landingChecks(s),ra=radioAltitude(s),ga=s.goAround,level=flightLevel(s),special=level&&(level.kind!=='landing'||level.id==='basic-landing'&&!ga)&&!s.airline;
   const returning=s.mission?.recovery?.stage==='return'&&!s.route?.inFinal;
+  if(s.ci605?.taxi){
+    const taxi=s.ci605.taxi;
+    return <aside className="procedure-panel task-panel">
+      <div className="procedure-heading"><b>{PHASES[s.phase]}</b><span>STAND {taxi.stand}</span></div>
+      <p>{instruction}</p>
+      <p>GS {(s.airData.groundSpeed*KT).toFixed(1)} kt　/　{Math.round(taxi.distance??0)} m</p>
+      <button data-menu-focus className="stage-retry" onClick={onRetry}><ArrowCounterClockwise/>重试本阶段</button>
+    </aside>;
+  }
   const items=ga&&s.kaiTak?[
     {label:'TOGA / 爬升',ok:s.positiveClimbCalled},
     {label:'CMD / A/T',ok:s.autoPilot&&s.autoThrustActive},
@@ -153,7 +162,7 @@ export function ProcedurePanel({state:s,onAction,onRetry,instruction}){
   return <aside className="procedure-panel task-panel" tabIndex={0} key={ga?'goaround':s.mode} aria-label="飞行流程">
     <div className="procedure-heading">
       <b>{rejecting?'中断起飞':phase}</b>
-      {airExercise(s)?<span>IAS 200 kt</span>:<span>RWY {runwayOf(s).id}</span>}
+      {s.ci605?.story?<span>FUEL {Math.round(s.ci605.story.fuel)} kg</span>:airExercise(s)?<span>IAS 200 kt</span>:<span>RWY {runwayOf(s).id}</span>}
       {rejecting?<span>{Math.max(0,Math.round(runwayOf(s).length+s.z))} m</span>:takeoff?<span>抬轮参考 {aircraftDefinition(s).operations.rotationSpeedKt} kt</span>:ga?<span>SRS / GA TRK</span>:
        s.mode==='landing'&&!s.ural178&&<span>VAPP {s.vapp} kt{!special&&speedCheck?.ok?' ✓':''}</span>}
     </div>
@@ -244,13 +253,13 @@ export function Briefing({state:s,onEditRoute,onReset,onStart,onRunway,onHelp,lo
        :s.kaiTak?<div className="briefing-data"><span>IGS 13 · 088° / 3.1°</span><span>153 kt · FLAPS 30</span><span>WET · MED</span></div>
        :s.taca110?<TacaBriefing state={s} onReset={onReset}/>:s.ural178?<UralBriefing state={s} onReset={onReset}/>:s.cx780?<Cx780Briefing/>:s.af447?<Af447Briefing state={s} onReset={onReset}/>:s.sichuan?<SichuanBriefing state={s} onReset={onReset}/>:s.qf32?<Qf32Briefing state={s} onReset={onReset}/>:level.kind==='autopilot'?<div className="briefing-data"><span>HDG <b>270°</b></span><span>ALT <b>3000 ft</b></span><span>SPD <b>200 kt</b></span></div>:s.historical?<div className="briefing-data"><span>起点 <b>{s.historical.finalPractice?'末进近练习 · 300 ft':'鸟击 · 双发失去推力'}</b></span><span>构型 <b>{s.historical.finalPractice?'收轮 / CONF 2':'收轮 / CONF 0'}</b></span><span>操纵 <b>{s.mission.practice?'你来操纵':'副驾驶 → 玩家'}</b></span></div>:<div className="briefing-data"><span>跑道 <b>{runwayOf(s).id} · {level.kind==='dual-glide'?'滑翔':s.mode==='landing'?'进近':'起飞'}</b></span><span>{s.mode==='landing'?'着陆目标速度':'抬轮参考'} <b>{s.mode==='landing'?s.vapp:definition.operations.rotationSpeedKt} kt</b></span><span>{departure?'许可海拔':level.targetAltitude?'目标高度':'复飞高度'} <b>{departure?`${Math.round(departure.altitude+departure.elevationFt)} ft MSL`:level.targetAltitude?`${level.targetAltitude} ft`:'3000 ft'}</b></span></div>}
       {s.airportId!=='training'&&!s.kaiTak&&!s.historical&&!s.qf32&&!s.sichuan&&!s.af447&&!s.taca110&&!s.ural178&&!s.cx780&&<p className="airport-scope-note">{airportOf(s).ident} / {airportOf(s).iata} · 真实地形与机场轮廓<br/>{departure?'按初始离场程序飞行，遵守海拔高度和转弯条件。':'本游戏采用真航向、海拔高度及简化飞行程序。'}</p>}
-      {s.historical&&<div className="briefing-config" role="group" aria-label="历史关卡模式">{[['guided','引导'],['challenge','挑战']].map(([mode,label])=><button data-menu-focus key={mode} className={s.historical.mode===mode&&!s.mission.practice?'selected':''} onClick={()=>onReset(null,false,{historical:{mode}})}>{label}</button>)}<button data-menu-focus className={s.mission.practice?'selected':''} onClick={()=>onReset(null,false,{historical:{mode:s.historical.mode,practice:true,finalApproach:true}})}>末进近练习 · 不计成绩</button></div>}{(level.kind==='landing'||level.kind==='airline'&&definition.flaps.manualDeparture)&&<div className="briefing-config"><span>着陆构型</span>{definition.flaps.landingConfigurations.map(c=><button data-menu-focus key={c} className={s.landingConfig===c?'selected':''} onClick={()=>onReset(s.mode,false,{landingConfig:c})}>CONF {FLAPS[c]}</button>)}</div>}
+      {s.historical&&<div className="briefing-config" role="group" aria-label="历史关卡模式">{[['guided','引导'],['challenge','挑战']].map(([mode,label])=><button data-menu-focus key={mode} className={s.historical.mode===mode&&!s.mission.practice?'selected':''} onClick={()=>onReset(null,false,{historical:{mode}})}>{label}</button>)}<button data-menu-focus className={s.mission.practice?'selected':''} onClick={()=>onReset(null,false,{historical:{mode:s.historical.mode,practice:true,finalApproach:true}})}>末进近练习 · 不计成绩</button></div>}{!s.kaiTak&&(level.kind==='landing'||level.kind==='airline'&&definition.flaps.manualDeparture)&&<div className="briefing-config"><span>着陆构型</span>{definition.flaps.landingConfigurations.map(c=><button data-menu-focus key={c} className={s.landingConfig===c?'selected':''} onClick={()=>onReset(s.mode,false,{landingConfig:c})}>CONF {FLAPS[c]}</button>)}</div>}
       {s.arrival?.start&&<div className="briefing-config" role="group" aria-label="ILS 进近起点">{Object.entries(ilsStarts).map(([id,start])=><button data-menu-focus key={id} aria-pressed={s.arrival.start===id} className={s.arrival.start===id?'selected':''} onClick={()=>onReset('landing',false,{arrivalStart:id})}>{start.label}</button>)}</div>}
       {s.arrival?.start==='high'&&<p className="arrival-start-note">提前降低 FCU 速度和高度目标，空速允许后先放轮，再逐级放襟翼。</p>}
       {s.arrival?.start==='late'&&<p className="arrival-start-note">留意航向道截获和下滑偏差。进近距离不足时点击复飞，按 ND 返场。</p>}
       {level.finalDistance&&<p className="arrival-start-note">ILS · {Math.round(s.arrival.altitude)} ft · {s.vapp} kt · GEAR DOWN · CONF {FLAPS[s.landingConfig]} · MED</p>}
       {s.arrival?.requiresPreparation&&!s.arrival.established&&<p className="arrival-start-note">起始 {s.arrival.altitude} ft · {s.arrival.speed} kt · 跑道侧方 {Math.abs(s.arrival.x)} m{s.arrival.start&&` · ${(s.arrival.z/1000).toFixed(1)} km`}<br/>{definition.flaps.manualDeparture?'GEAR UP / FLAPS UP':'起落架收起 / 襟翼 0'} · {level.kind==='dual-glide'?'应急构型待建立':'检查待完成'}<br/>{level.kind==='dual-glide'?'手飞转向跑道，按时机放轮 / 襟翼':'I 预位 · F / G 构型 · B / M 预位 · C 检查'}</p>}<ul className="level-brief-objectives">{level.objectives.map(o=><li key={o}><CheckCircle/>{o}</li>)}</ul>
-      <p className="level-key-hint">{level.keys}{level.requiresLanding&&!s.cx780&&<><br/>本关需最终着陆停稳 · 复飞后按 ND 继续返场</>}</p>
+      <p className="level-key-hint">{level.keys}{level.requiresLanding&&!s.cx780&&!s.kaiTak&&<><br/>本关需最终着陆停稳 · 复飞后按 ND 继续返场</>}</p>
     </>:s.mode==='landing'?<>
       <div className="scenario-choice" role="group" aria-label="进近任务"><button data-menu-focus className={s.scenario==='full'?'selected':''} onClick={()=>onReset('landing',false,{scenario:'full'})}>完整进近 <small>4–6 分钟</small></button><button data-menu-focus className={s.scenario==='short'?'selected':''} onClick={()=>onReset('landing',false,{scenario:'short'})}>短进近 <small>约 90 秒</small></button></div>
       <div className="briefing-data"><span>跑道 <b>27 · ILS 3°</b></span><span>目标速度 <b>{s.vapp} kt</b></span><span>复飞高度 <b>3000 ft</b></span></div>
@@ -260,6 +269,7 @@ export function Briefing({state:s,onEditRoute,onReset,onStart,onRunway,onHelp,lo
     <div className="card-actions">
       {error&&<button data-menu-focus className="text-button" onClick={onEditRoute}>选择关卡</button>}
       <button data-menu-focus className="primary-button" disabled={!loaded||!!error} onClick={onStart}><Play weight="fill"/>{error?'无法启动':!loaded?'加载中':level?'开始关卡':s.mode==='landing'?'开始进近':'开始起飞'}</button>{s.ural178&&s.ground&&<button data-menu-focus className="text-button" data-ural="runway" disabled={!loaded||!!error} onClick={onRunway}>直接进入起飞准备</button>}<button data-menu-focus className="text-button" onClick={onHelp}>操作说明</button></div>
-    {!s.taca110&&!s.ural178&&!s.cx780&&<p className="assist-note">{s.levelId==='taxi'?taxiAdvice:s.levelId==='energy'?'手飞 + FD 指引 · 手动推力':s.levelId==='handling'?'手飞 + FD 指引 · A/THR 控速':s.af447?'全程手动操纵 · 人工推力 · 固定1×':s.sichuan?'恢复供氧、遵守地形 · 面罩 O · 人工推力':s.qf32?'按实际损伤评估与返场 · 等待段可快进':s.historical?'连续滑翔与水面物理 · 正式飞行固定 1×':level?.kind==='autopilot'?'自动驾驶入门':level?.kind==='dual-glide'?'手飞 + 滑翔 FD · 无推力 / 无自动驾驶':s.route?'F 设置起飞襟翼 · U 开启 A/THR · AP1 可选辅助':s.mode==='takeoff'?'手动推力 + FD 指引 · 方向舵辅助默认开启':'手飞 + FD 指引 + A/THR 控速 · AP1 可选辅助'} · 松键回杆</p>}
+    {s.kaiTak&&<p className="assist-note">复飞后稳定爬升，等待返场会消耗燃油。停稳后由副驾驶滑入 21 号机位。</p>}
+    {!s.kaiTak&&!s.taca110&&!s.ural178&&!s.cx780&&<p className="assist-note">{s.levelId==='taxi'?taxiAdvice:s.levelId==='energy'?'手飞 + FD 指引 · 手动推力':s.levelId==='handling'?'手飞 + FD 指引 · A/THR 控速':s.af447?'全程手动操纵 · 人工推力 · 固定1×':s.sichuan?'恢复供氧、遵守地形 · 面罩 O · 人工推力':s.qf32?'按实际损伤评估与返场 · 等待段可快进':s.historical?'连续滑翔与水面物理 · 正式飞行固定 1×':level?.kind==='autopilot'?'自动驾驶入门':level?.kind==='dual-glide'?'手飞 + 滑翔 FD · 无推力 / 无自动驾驶':s.route?'F 设置起飞襟翼 · U 开启 A/THR · AP1 可选辅助':s.mode==='takeoff'?'手动推力 + FD 指引 · 方向舵辅助默认开启':'手飞 + FD 指引 + A/THR 控速 · AP1 可选辅助'} · 松键回杆</p>}
   </section>;
 }

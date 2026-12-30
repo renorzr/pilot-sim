@@ -1,3 +1,4 @@
+import {Debrief} from './history/ci605/Story.jsx';
 import {RolloutReport} from './history/ci605/RolloutReport.jsx';
 import {entryOrigin} from './EntryTransition.jsx';
 import {preload} from 'react-dom';
@@ -57,6 +58,10 @@ function HistoricalRecords({level,progress}){
 }
 function Scene({level}){
  const covers=level.stage==='history'?historyCovers:trainingCovers;
+ if(level.ci605Story)return <span className="mission-scene ci-cover">
+  <img alt="" src={siteUrl('assets/brand/'+covers[level.id]+'.webp')}/>
+  <img alt="" src={siteUrl('assets/brand/'+covers['history-ci605']+'.webp')}/>
+ </span>;
  return <img className="mission-scene" alt="" src={siteUrl('assets/brand/'+covers[level.id]+'.webp')}/>;
 }
 const number=l=>String(l.order).padStart(2,'0');
@@ -320,6 +325,7 @@ export function LevelResult({state:s,onRetry,onRestart,onNext,onMenu,onClose,onP
     {e.level&&<span>L{e.level} · </span>}<span>{e.phase==='takeoff'?'起飞':'进近'}</span> · <span>{eventNames[e.type]}</span> · <span>{e.acknowledgedAt!=null?'已确认':'未确认'}</span> · <span>{e.status==='passed'?'影响已结束':e.status==='manual'?'已接管推力':e.status==='restored'?'已恢复':'持续生效'}</span>
    </p>)}
   {!!s.result.penalties?.taxiSpeed&&<p className="card-description">{`滑行超速扣 ${s.result.penalties.taxiSpeed} 分 · 已计入总分`}</p>}
+  {s.ci605?.story&&<Debrief state={s}/>}
   {s.ci605&&<RolloutReport timeline={s.ci605.timeline}/>}
   <div className="report-stub">
    {metrics.length>0&&<dl className="report-metrics">

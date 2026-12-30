@@ -10,6 +10,7 @@ export const AIRPORT_PRESENTATION_SECONDS=10;
 // UI-only presentation clock leaves the entire physical flight untouched.
 export function createAirportPresentation(flight){
  if(flight.cx780)return null;
+ if(flight.ci605?.story)return {kind:'ci605-intro',active:true,elapsed:0,duration:22};
  if(flight.sichuan&&!flight.mission.practice)return{kind:'sichuan-intro',active:true,elapsed:0,duration:8,cockpitAt:4,strikeAt:flight.sichuan.crackAt,struck:false,visual:flight,accumulator:0};
  if(flight.qf32&&!flight.mission.practice)return{kind:'qf32-intro',active:true,elapsed:0,duration:17,strikeAt:15,struck:false,visual:flight,accumulator:0};
  if(flight.historical)return createHistoricalIntro(flight);
@@ -24,7 +25,7 @@ export function advanceAirportPresentation(presentation,dt,playing=true,options=
  if(presentation?.kind?.startsWith('history-'))return advanceHistoricalPresentation(presentation,dt,playing,options);
  if(!presentation?.active)return false;
  if(!playing)return true;
- presentation.elapsed=Math.min(presentation.duration,presentation.elapsed+Math.max(0,Math.min(.5,Number.isFinite(dt)?dt:0)));
+ presentation.elapsed=Math.min(presentation.duration,presentation.elapsed+Math.max(0,Math.min(presentation.kind==='ci605-intro'?2:.5,Number.isFinite(dt)?dt:0)));
  if(presentation.elapsed>=presentation.duration-1e-9)presentation.active=false;
  return true;
 }

@@ -6,14 +6,21 @@ import {radioVoiceFor} from './pilot-voices.js';
 import {radioPhrasePlan,radioPhrasePrefetch,phraseSourceUrl,RADIO_PHRASE_VERSION} from './phrases.js';
 import {PhraseAudioCache} from './phrase-audio.js';
 import {siteUrl} from '../urls.js';
+function validCi605Line(s,line){
+ return line.storyRound?!s.result&&line.storyRound===s.kaiTak?.round&&line.storyStage===s.ci605?.story?.stage:
+  ci605CallValid(s,line);
+}
 export class CommsPlayback {
  constructor(){this.radio=new Audio();this.callout=new Audio();this.radio.crossOrigin=this.callout.crossOrigin='anonymous';this.radio.preload=this.callout.preload='auto';this.key=null;this.prepared=null;this.blocked=false;this.played=0;this.running=false;this.requests=new WeakSet();
   this.mediaEvents=['playing','pause','ended','emptied','loadeddata','canplay','waiting'];this.onRadioEvent=event=>{
    if(this.intercom&&(event.type==='loadeddata'||event.type==='playing')){
     const {state,line}=this.intercom;
-    if(state.radio.active===line&&state.radio.language===this.language&&ci605CallValid(state,line)){
+    if(state.radio.active===line&&state.radio.language===this.language&&validCi605Line(state,line)){
      if(event.type==='loadeddata')this.play(this.radio);
-     else if(!this.radio.paused)ci605AudioStarted(state,line);
+     else if(!this.radio.paused){
+      if(line.storyRound)line.audioSource??={onset:state.time,language:this.language};
+      else ci605AudioStarted(state,line);
+     }
     }
    }
    this.updateEffects();
@@ -98,7 +105,7 @@ export class CommsPlayback {
   this.pilotVoice=s.radio?.pilotVoice??null;
   this.towerVoice=s.radio?.towerVoice??null;
   this.copilotVoice=s.radio?.copilotVoice??null;
-  if(this.phrases&&!s.taca110&&!s.historical&&!s.qf32&&!s.sichuan&&!s.af447&&!s.ural178&&!s.cx780){
+  if(this.phrases&&!s.ci605?.story&&!s.taca110&&!s.historical&&!s.qf32&&!s.sichuan&&!s.af447&&!s.ural178&&!s.cx780){
    const warmKey=[this.language,this.pilotVoice,this.towerVoice,s.airportId,!!s.airline].join(':');
    // The active line is prepared by sourceFor after checking the recorded
    // recipe version. Only predict the suffix for still-pending calls.
@@ -107,7 +114,7 @@ export class CommsPlayback {
    if(this.warmKey!==warmKey&&!s.airline?.flight&&!s.trainingFlight){this.warmKey=warmKey;this.phrases.warm(radioPhrasePrefetch(s));}
   }
   const line=s.radio?.active,actor=this.language==='zh'?line?.speakerVoice??radioVoiceFor(s.radio,line?.role):null;
-  this.intercom=line?.ci605Roll&&!replay&&this.running?{state:s,line}:null;
+  this.intercom=(line?.ci605Roll||line?.storyRound)&&!replay&&this.running?{state:s,line}:null;
   const internal=line?.channel==='intercom'||line?.role==='copilot',pa=line?.channel==='pa';
   this.effects?.setMask?.(!!s.sichuan?.maskEffective&&line?.role!=='tower'&&line?.role!=='pa');
   this.hasRadioLine=!!line;this.cleanPilot=internal||line?.role==='pilot'&&!exterior&&!pa;
@@ -147,7 +154,7 @@ export class CommsPlayback {
   // by the event queue instead of seeking inside an active transmission.
   // Don't leave a pending play() on a cold intercom clip. Check the live
   // rollout at loadeddata, or here if already decoded on resume.
-  const ready=!line?.ci605Roll||replay||this.radio.readyState>=2&&ci605CallValid(s,line);
+  const ready=!(line?.ci605Roll||line?.storyRound)||replay||this.radio.readyState>=2&&validCi605Line(s,line);
   if(ready&&line&&(!line.flight||this.phrases)&&!this.mediaMissing&&!this.loading)this.play(this.radio);
   if(this.calloutPriority>=2&&this.callout.src&&!this.callout.ended&&s.time-this.calloutStarted<Math.max(this.callout.duration||5,5))this.play(this.callout);
   this.updateEffects();

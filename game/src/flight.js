@@ -51,6 +51,9 @@ import {createEngines,stepEngines} from './sim/engines.js';
 import {createControls,centerControls,updateStick,stepAttitude} from './sim/controls.js';
 import {activeOffField} from './history/off-field-surface.js';
 import {stepDynamics} from './sim/dynamics.js';
+import {beginStandTaxi,taxiCommands,assessTaxi} from './history/ci605/taxi.js';
+import {startEscape,startInbound,startRollout,updateStory,endStory,consumeReturn,returnDuration} from './history/ci605/story.js';
+import {beamPoint} from './history/kai-tak/path.js';
 import {initializeKaiTak,updateKaiTakWeather,updateKaiTakPath,kaiTakInstruction,startKaiTakReturn,updateKaiTakReturn} from './history/kai-tak/approach.js';
 import {approachFrame,approachAltitude,observeIls,resetIls} from './sim/ils.js';
 import {archiveApproach} from './missions/arrival.js';
@@ -143,7 +146,16 @@ function initialFlight(mode='landing',options={}){
   if(level)initializeLevel(s,level,options);
   initializeApproachWeather(s,level);
   setWeather(s,{});
-  if(level?.scenario==='kai-tak')initializeKaiTak(s);
+  if(level?.scenario==='kai-tak'){
+    s.time=options.inbound?.time??0;
+    initializeKaiTak(s,options.inbound?.round);
+    if(options.inbound){
+      setMotion(s);
+      const p=s.kaiTak.path;
+      Object.assign(s,beamPoint(p,p.turn+120*s.airData.groundSpeed,-180));
+      updateKaiTakWeather(s,0);
+    }
+  }
   setMotion(s);
   if(!s.airborne){s.velocity={x:0,y:0,z:0};refreshAirData(s);}
   s.pitch=s.airborne?aoaFor(s)+s.airData.gamma:0;
@@ -358,7 +370,7 @@ export function beginGoAround(s,reason='主动复飞'){
     s.apprArmed=s.locCaptured=s.gsCaptured=false;
     s.selectedAltitude=3000;s.phase='goaround';return true;
   }
-  if(taxiInActive(s))return false;
+  if(taxiInActive(s)||s.ci605?.taxi)return false;
   if(s.result||arrivalPreview(s)||s.goAround)return false;
   if(!s.airborne&&!s.landed){message(s,'尚未开始着陆，起飞时选择 TOGA 推力');return false;}
   if(s.engines.every(e=>e.status!=='running')){message(s,s.landed?'无可用推力，使用轮刹车停稳':'无可用推力，保持滑翔并管理落点');return false;}
@@ -373,7 +385,7 @@ export function beginGoAround(s,reason='主动复飞'){
   s.throttle=1;transferManualThrust(s,s.throttle,true);s.reverse=false;archiveApproach(s);s.flightDirector=true;
   s.selectedAltitude=Math.max(s.mission?.kind==='low-visibility'?1200:3000,Math.ceil((radioAltitude(s)+600)/100)*100);s.positiveClimbCalled=false;
   if(s.ci605)finishCi605Roll(s,clearRadioEvents);
-  levelGoAround(s);if(s.kaiTak)startKaiTakReturn(s);else startRecovery(s);
+  levelGoAround(s);if(s.kaiTak){startKaiTakReturn(s);if(s.ci605?.story)startEscape(s);}else startRecovery(s);
   if(!s.kaiTak&&s.mission?.kind!=='low-visibility'&&!(s.mission?.kind==='windshear'&&s.mission.triggered))queueRadio(s,'goaround',!s.mission?.fault);
   emit(s,s.landed?'TOUCH AND GO · TOGA · 松开刹车，加速后抬轮':'GO AROUND · TOGA · 跟随指引爬升','Go around','action');if(s.levelId!=='goaround'||s.mission.triggered)saveCheckpoint(s,s.landed?'触地复飞 · 加速抬轮':'复飞起点');
   return true;
@@ -467,8 +479,33 @@ export function skipUralDeparture(s){
 }
 export {skipPushback};
 
+// A labelled time cut installs a trimmed entry preset. Preserve flight-wide
+// evidence, the recording clock and the crew, never an outgoing control input.
+export function finishCi605Return(s,cut){
+ if(!consumeReturn(s,cut))return false;
+ const round=s.kaiTak.round+1;
+ const entry=initialFlight(null,{levelId:s.levelId,operationsSeed:s.operationsSeed,
+  landingConfig:s.landingConfig,inbound:{round,time:s.time}});
+ entry.kaiTak.wiper=s.kaiTak.wiper;
+ Object.assign(s.kaiTak,entry.kaiTak);
+ entry.mission.goAroundCount=round-1;
+ Object.assign(entry.radio,{language:s.radio.language,sequence:s.radio.sequence});
+ for(const key of ['kaiTak','ci605','approachAttempts','landingAttempts','calloutSequence',
+    'airborneSeconds','airborneMeters','flightEnvelope','maxAltitude'])entry[key]=s[key];
+ for(const key of Object.keys(s))if(!(key in entry))delete s[key];
+ Object.assign(s,entry);
+ startInbound(s);
+ saveCheckpoint(s,'IGS 13 · 088°');
+ return true;
+}
 export function advanceFlight(s,input,dt,options){
  if(s.result||dt<=0)return;
+ const cut=s.ci605?.story?.cut;
+ if(cut){
+  cut.elapsed=Math.min(returnDuration,cut.elapsed+dt);
+  if(cut.elapsed>=returnDuration-1e-8)finishCi605Return(s,cut);
+  return;
+ }
  let dispatched=false;
  const dispatch=()=>{advanceTraffic(s,Math.min(dt,.05));dispatched=true;};
  const result=advanceFlightStep(s,input,dt,options,dispatch);
@@ -483,6 +520,7 @@ export function advanceFlight(s,input,dt,options){
  if(s.airline)assessAirlineEvents(s);
  if(s.taca110&&s.result?.reason==='structural')scoreTaca(s,'structural');
  if(s.ci605&&s.result)finishCi605Roll(s,clearRadioEvents);
+ if(s.ci605?.story&&s.result)endStory(s);
  updateFlightAlerts(s,{suspended:arrivalPreview(s)});applyTaxiScore(s);return result;
 }
 function advanceFlightStep(s,input,dt,options,dispatch){
@@ -511,6 +549,7 @@ function advanceFlightStep(s,input,dt,options,dispatch){
   if(s.airline)advanceAirlineEvents(s,radioAltitude(s));
   if(s.ural178)updateUralDamage(s);
   else beforeLevelPhysics(s,{emit,checkpoint:saveCheckpoint,dt});
+  if(s.ci605?.taxi)input=taxiCommands(s,input.brake);
   if(input.throttle)setLever(s,(is747(s)?linkedLever(s):s.throttle)+input.throttle*dt*.22);
   s.brake=Boolean(input.brake);updateStick(s,input,dt);
   if(s.cx780)updateCx780Relief(s);
@@ -570,6 +609,9 @@ function advanceFlightStep(s,input,dt,options,dispatch){
   afterGroundPhysics(s,previous,dt,{checkpoint:groundCheckpoint});
   afterTaxiInPhysics(s,previous,dt,{checkpoint:groundCheckpoint});
   if(s.result||arrivalPreview(s))return;
+  if(s.ci605?.taxi){
+    assessTaxi(s);updateStory(s,dt);updateRadio(s);return;
+  }
   if(s.runwayContact?.lastBodyContact?.time>=s.time-dt){const tail=s.runwayContact.lastBodyContact.part.startsWith('tail');emit(s,tail?'机尾擦地 · 减小后拉':'机体触地','','warning');}
 
   const terrainImpact=s.airborne?sweptContact(previous,s):null,buildingImpact=s.airborne?sweptCityContact(previous,s):null;
@@ -605,6 +647,7 @@ function advanceFlightStep(s,input,dt,options,dispatch){
     else if(contact.descent>6.5||Math.abs(s.roll)>.23)fail(s,'接地过重','在 30 英尺附近轻按 ↓ 后拉拉平，控制下降率和坡度。');
     else if(geometric&&s.pitch>.23)fail(s,'抬头过大','拉平时使用小幅后拉，避免机尾擦地。');
     else{s.airborne=false;s.landed=true;s.phase='rollout';if(geometric){s.verticalSpeed=0;s.velocity.y=0;}s.autoPilot=false;refreshAirData(s);
+      if(s.ci605?.story)startRollout(s);
       if(s.ci605)startCi605Roll(s);
       if(!s.kaiTak)queueRadio(s,'touchdown');emit(s,s.mission?.kind==='dual-glide'?'主轮接地 · 保持方向，按住空格制动':'主轮接地 · IDLE · 反推与刹车','Touchdown');}
   }
@@ -633,16 +676,25 @@ function advanceFlightStep(s,input,dt,options,dispatch){
     if(!s.levelId&&radioAltitude(s)>500)s.result={success:true,title:'起飞成功',detail:s.gearPosition>.02?'已稳定爬升。下次离地后收起起落架。':'客机已建立爬升，起落架已收起。',score:s.gearPosition>.02?85:100};
   }
   if(s.landed&&s.noseWheelDown&&s.cabin.noseAt===null)s.cabin.noseAt=s.time;
-  if(s.kaiTak&&s.goAround&&!s.result)updateKaiTakReturn(s,saveCheckpoint);
+  if(s.kaiTak&&!s.ci605?.story&&s.goAround&&!s.result)updateKaiTakReturn(s,saveCheckpoint);
   updateRecovery(s,dt,{emit,checkpoint:saveCheckpoint});
   afterLevelPhysics(s,dt,previous,saveCheckpoint,emit);updateAirline(s,dt,{checkpoint:saveCheckpoint});
   updateTerrainAwareness(s,dt,emit);if(!s.kaiTak&&!airExercise(s))updateATC(s,dt);updateRouteProtection(s,dt);
   if(s.ci605)updateCi605Roll(s,clearRadioEvents);
+  if(s.ci605?.story){
+    if(s.result?.physicalSuccess){
+      const score=s.result;s.result=null;
+      beginStandTaxi(s,score);
+      if(s.ci605.taxi)saveCheckpoint(s,'脱离跑道');
+    }
+    updateStory(s,dt);
+  }
   updateRadio(s);
-  observeEmergency(s,dt,queueRadio);
+  if(!s.kaiTak)observeEmergency(s,dt,queueRadio);
   if(s.stallWarning.active)s.warning='STALL · 失速警告 · 前推侧杆降低迎角';else if(s.warning.startsWith('STALL'))s.warning='';
 }
 export function getInstruction(s,taskVisible=false){
+ if(s.ci605?.taxi&&!s.result)return '副驾驶滑行至 21 号机位 · 空格制动，松开继续';
  if(s.taca110)return s.stallWarning?.active?'STALL':s.warning||'TACA 110 · MANUAL';
  if(s.cx780)return s.result?.title||s.warning||'VHHH · RWY 07L';
  if(!s.result&&s.flightEnvelope?.conditions.length&&!s.stallWarning?.active&&!s.terrain?.level)return s.flightEnvelope.conditions[0].label;
@@ -713,6 +765,17 @@ export function advanceSimulation(s,input,elapsed,options){
   if(s.result||!Number.isFinite(elapsed)||elapsed<=0)return;
   s.clock.accumulator+=Math.min(elapsed,.5);
   const airport=s.airportId;
-  while(s.clock.accumulator>=.01-1e-10&&!s.result){s.clock.accumulator-=.01;const event=advanceFlight(s,input,.01,options);options?.onStep?.(s,input);if(event==='cruise-transition'){s.clock.accumulator=0;return 'cruise-transition';}if(s.airportId!==airport)return 'airport-handoff';}
+  const cut=s.ci605?.story?.cut;
+  while(s.clock.accumulator>=.01-1e-10&&!s.result){
+    s.clock.accumulator-=.01;
+    const event=advanceFlight(s,input,.01,options);
+    options?.onStep?.(s,input);
+    // Don't carry an accelerated frame or its controls across a cut.
+    if(event==='cruise-transition'||cut!==s.ci605?.story?.cut){
+      s.clock.accumulator=0;
+      return event==='cruise-transition'?event:'ci605-transition';
+    }
+    if(s.airportId!==airport)return 'airport-handoff';
+  }
   if(s.result)s.clock.accumulator=0;
 }

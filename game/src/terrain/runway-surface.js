@@ -31,7 +31,12 @@ export function runwaySurfaceAt(x,z,source,compact=false){
  for(const r of runwayStrips(source)){
   const dx=r.dx,dz=r.dz,along=(x-r.a.x)*dx+(z-r.a.z)*dz,cross=-(x-r.a.x)*dz+(z-r.a.z)*dx;
   if(along>=0&&along<=r.length&&Math.abs(cross)<=r.width/2){
-   if(r.heightAt)return {...r,along,cross,height:r.heightAt(x,z)};
+   if(r.heightAt){
+    const height=r.heightAt(x,z);
+    // Compact wheel/body probes only need the sampled height and normal.
+    if(compact&&height===r.height)return r;
+    return {...r,along,cross,height};
+   }
    return compact?r:{...r,along,cross};
   }
  }return null;

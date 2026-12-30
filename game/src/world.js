@@ -378,7 +378,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
       if(replay&&!aircraftReady)return;
       oceanWorld?.update(s,replay?.sampleState);
       const animationDt=lastAnimationTime===null?0:Math.max(0,Math.min(.1,s.time-lastAnimationTime));
-      if(aircraft&&aircraftReady){lastAnimationTime=s.time;replayDetails?.beforeBase();aircraft.update(s,animationDt);visualOffset=placeAircraft(aircraft.group,s,aircraft.anchors,surfaceHeight);aircraft.group.visible=cinematic||view.mode!=='cockpit';
+      if(aircraft&&aircraftReady){lastAnimationTime=s.time;replayDetails?.beforeBase();aircraft.update(s,animationDt);visualOffset=placeAircraft(aircraft.group,s,aircraft.anchors,surfaceHeight);aircraft.group.visible=cinematic?!s.kaiTak:view.mode!=='cockpit';
        if(aircraft.updateBrakes(s,dt,replay)&&aircraft.group.visible)dirty=true;
       }
       const wasOverview=realAirport&&cameraRig.mode==='intro';
@@ -424,7 +424,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
       updateAirportLights?.(atmosphere);
       if(s.offField?.heat)scrapeEffects??=createScrapeEffects(scene);
       scrapeEffects?.(s);
-      updateEvent?.(s,camera,renderer,aircraft?.group.visible,replay?.sampleState);
+      updateEvent?.(s,camera,renderer,aircraft?.group.visible,replay?.sampleState,cinematic&&s.kaiTak?cinematicTime:null);
       const offset=enrouteGround?.update(s,camera,translation);
       if(offset){
         enrouteGround.occlude(hiddenTerrainBelow(cloudField,s.velocity?.y));

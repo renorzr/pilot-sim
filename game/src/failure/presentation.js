@@ -13,7 +13,8 @@ function failureCast(s){
  return {context,towerVoice,lang,tower:lang==='en'?'aria':towerVoice};
 }
 export function failureKind(s){
- if(!s.result||s.result.success)return null;
+ // A safe climb with too little fuel for another circuit ends in debrief.
+ if(!s.result||s.result.success||s.result.reason==='ci605-fuel')return null;
  if(s.taca110){
   const {physicalSuccess,outcome}=s.result;
   // An alternate ditching can save everyone without clearing the mission.

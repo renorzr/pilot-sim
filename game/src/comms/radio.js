@@ -76,7 +76,7 @@ export function setRadioLanguage(s,language){
  const r=s.radio;if(!r||!['en','zh'].includes(language)||r.language===language)return;
  r.language=language;
  if(r.active){
-  if(r.active.ci605Roll)delete r.active.audioSource;
+  if(r.active.ci605Roll||r.active.storyRound)delete r.active.audioSource;
   delete r.active.played;r.active.started=s.time;if(r.active.flight)return localizeFlightLine(r.active,language);r.active.until=s.time+clipDuration(r.active.clip,language,r.active.speakerVoice??radioVoiceFor(r,r.active.role));}
 }
 function enqueue(s,key,priority=0,ttl=60){
@@ -116,17 +116,20 @@ const transmissionProgress=new WeakMap();
 // A short call may both start and expire inside one catch-up frame. Give
 // the player at least one opportunity to bind it, without delaying takeover.
 const ci605FrameEnd=new WeakMap();
-export const hasHistoricalRadio=s=>!!(s.taca110||s.historical||s.qf32||s.sichuan||s.ural178||s.cx780);
+export const hasHistoricalRadio=s=>!!(s.ci605?.story||s.taca110||s.historical||s.qf32||s.sichuan||s.ural178||s.cx780);
 export const isGatePreparation=(s,line)=>s.ground?.stage==='gate'&&line?.event==='preparation';
 export function matchesRadioPlayback(radio,media){
  const line=radio?.active;
  return !!line&&!!media&&media.clip===line.clip&&media.started===line.started&&
-  (!line.flight&&line.event!=='preparation'||(media.id===line.id&&media.language===radio.language));
+  (!line.storyRound&&!line.flight&&line.event!=='preparation'||(media.id===line.id&&media.language===radio.language));
 }
 export function holdRadioForPlayback(s,media,step,now){
  if(s.ci605)ci605FrameEnd.set(s.radio,s.time+step+.011);
  const line=s.radio?.active;
  if(!line||(!line.flight&&!line.ci605Roll&&!isGatePreparation(s,line)&&!hasHistoricalRadio(s)))return;
+ if(line.storyRound&&matchesRadioPlayback(s.radio,media)&&!media.bypass&&!media.loading&&!media.failed&&media.elapsed>0){
+  line.audioSource??={onset:Math.max(line.started,s.time-media.elapsed),language:s.radio.language};
+ }
  if(line.ci605Roll&&matchesRadioPlayback(s.radio,media)&&!line.audioSource&&
     !media.bypass&&!media.loading&&!media.failed&&media.elapsed>0){
   ci605AudioStarted(s,line);
@@ -172,6 +175,7 @@ export function updateRadio(s){
   r.active={...line,id:++r.sequence,started:s.time};
   if(line.flight)startFlightLine(r,r.active);
   else r.active.until=s.time+clipDuration(line.clip,r.language,line.speakerVoice??radioVoiceFor(r,line.role));
+  if(line.storyRound)r.active.until=Math.max(r.active.until,ci605FrameEnd.get(r)??0);
   if(line.ci605Roll){
    r.active.until=Math.max(r.active.until,ci605FrameEnd.get(r)??0);
    recordCi605Call(s,line,'call-start');

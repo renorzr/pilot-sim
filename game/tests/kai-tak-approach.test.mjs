@@ -7,7 +7,10 @@ import {toggleWiper,kaiTakInstruction} from '../src/history/kai-tak/approach.js'
 import {echo,localRain,rainCell,stormFor} from '../src/history/kai-tak/weather.js';
 import {radarReturns} from '../src/history/kai-tak/radar.js';
 import {airportOf} from '../src/airports/registry.js';
-import {createFlight,advanceFlight,setDetent,toggleAP,toggleAutoThrust,toggleApproach,radioAltitude,beginGoAround} from '../src/flight.js';
+import {returnDuration,fuelPlan} from '../src/history/ci605/story.js';
+import {advanceAtRate} from '../src/sim/time-acceleration.js';
+import {createAirportPresentation,advanceAirportPresentation} from '../src/views/airport-presentation.js';
+import {createFlight,finishCi605Return,restoreCheckpoint,advanceFlight,setDetent,toggleAP,toggleAutoThrust,toggleApproach,radioAltitude,beginGoAround} from '../src/flight.js';
 import {trimAlpha} from '../src/sim/aerodynamics.js';
 import {KT,RAD,wrap,clamp,NM} from '../src/sim/constants.js';
 import {sampleWeather} from '../src/sim/weather.js';
@@ -68,12 +71,17 @@ test('wet stop assessment uses the displaced 13 threshold and the full 2786 m',(
 
 // Fixture pilot only. No assignments of motion or capture state. Use the
 // same yoke, brakes, TOGA, CMD and A/T commands as the live flight.
-function controls(s){
+function controls(s,misses=2,delay=0){
+ if(s.ci605.taxi||s.ci605.story.cut)return {};
  const {path,nav,visual,round}=s.kaiTak;
  const gs=s.airData.groundSpeed;
- if(s.landed)return {brake:true,stick:{pitch:0,roll:clamp(-s.x*.014-wrap(s.yaw)*3.8-s.velocity.x*.032,-.65,.65)}};
+ if(s.landed){
+  const brake=s.time-s.touchdown.time>=delay;
+  if(brake&&delay)setDetent(s,'IDLE');
+  return {brake,stick:{pitch:0,roll:clamp(-s.x*.014-wrap(s.yaw)*3.8-s.velocity.x*.032,-.65,.65)}};
+ }
  if(visual){
-  if(round<3&&nav.distance<650){
+  if(round<=misses&&nav.distance<650){
    trace(s,'TOGA');
    setDetent(s,'TOGA');
    assert.equal(beginGoAround(s),false);
@@ -103,11 +111,34 @@ function trace(s,stage,radar){
   wet:environmentInputs(w,s.time).surface.wetness};
  console.log(JSON.stringify(row,(_,v)=>typeof v==='number'?Math.round(v*100)/100:v));
 }
-test('continuous three-pass IGS, two flown circuits, visual flare and wet stop',()=>{
+test('continuous three-pass IGS, two actual escapes, visual flare and parking',()=>{
  const s=flight(),k=s.kaiTak,passes=[],rec=new FlightRecording();
- let previous='',peak=0;
+ let previous='',peak=0,skipped=false,stopped=false;
+ const calls=new Set();
+ const h=s.ci605.story;
  for(let i=0;!s.result&&i<135000;i++){
   const w=s.weather,d=k.nav.distance;
+  const line=s.radio.active;
+  if(line?.storyRound){
+   assert.equal(line.storyRound,k.round);
+   assert.equal(line.storyStage,h.stage);
+   calls.add(line.storyRound+line.clip);
+  }
+  if(h.cut){
+   const token=h.cut;
+   assert.equal(s.radio.active,null);assert.equal(s.radio.pending.length,0);
+   assert.equal(h.fuel,token.before);
+   if(k.round===2&&token.elapsed>1){
+    assert.ok(finishCi605Return(s,token));assert.ok(!finishCi605Return(s,token));
+    skipped=true;
+   }else advanceFlight(s,{},.01);
+   continue;
+  }
+  if(s.ci605.taxi&&!stopped){
+   assert.equal(s.ci605.roll.ended,'stopped');
+   assert.ok(s.z>-airportOf(s).runway.length&&s.airData.groundSpeed<.6);
+   stopped=true;trace(s,'stop');
+  }
   if(i%10===0)rec.observe(s);
   const r=passes[k.round-1]??={minIAS:999,maxIAS:0,minVS:0,peakRain:0,voices:new Set(),storm:w.storm};
   assert.equal(w.runwayFriction,.29);assert.equal(w.wetness,1);
@@ -117,7 +148,15 @@ test('continuous three-pass IGS, two flown circuits, visual flare and wet stop',
    assert.equal(shear.level,'warning');r.voices.add(cue.item.id);
   }
   if(!s.goAround&&s.airborne){
-   if(!r.start){r.start=s.time+.001;r.vis=w.visibility;r.rain=w.rain;trace(s,'inbound');}
+   if(!r.start){
+    if(k.round>1){
+     close((d-k.path.turn)/s.airData.groundSpeed,120,.1);
+     close(s.weather.storm.start,s.time);
+     assert.equal(h.returns.length,k.round-1);
+     assert.equal(h.returns.at(-1).after,h.fuel);
+     assert.equal(s.gates.length,0);assert.ok(s.autoThrust&&s.apprArmed&&!s.goAround);
+    }
+    r.start=s.time+.001;r.vis=w.visibility;r.rain=w.rain;trace(s,'inbound');}
    if(s.locCaptured&&!r.loc){r.loc=s.time;trace(s,'LOC');}
    if(s.gsCaptured&&!r.gs){r.gs=s.time;trace(s,'G/S');}
    if(shear&&!r.caution){r.caution=s.time;assert.equal(shear.level,'caution');assert.ok(!cue);trace(s,'amber');}
@@ -149,7 +188,7 @@ test('continuous three-pass IGS, two flown circuits, visual flare and wet stop',
     close(w.rain,sample.rain,.003);close(w.visibility,sample.visibility,20);
     for(const axis of ['x','y','z'])close(s.airData.wind[axis],sampleWeather(w,s,s.time).wind[axis]);
     if(k.visual){
-     const played=rec.sample(0,s.time);
+     const played=rec.sample(rec.current.id,s.time);
      assert.equal(played.kaiTak.round,k.round);close(played.weather.rain,w.rain);
      close(played.kaiTak.sweep,k.sweep);close(played.airData.wind.y,s.airData.wind.y);
     }
@@ -164,8 +203,12 @@ test('continuous three-pass IGS, two flown circuits, visual flare and wet stop',
  assert.ok(s.result?.levelCleared,s.result?.title);
  assert.ok(!s.radio.fired.touchdown);
  assert.ok(s.touchdown.manual&&s.touchdown.descent<3&&s.touchdown.offset<10);
- assert.ok(s.z>-airportOf(s).runway.length&&s.airData.groundSpeed<.6);
- trace(s,'stop');
+ assert.ok(stopped&&skipped);assert.equal(s.phase,'parked');assert.ok(s.ci605.taxi.distance<5);
+ assert.equal(rec.segments.length,3);
+ close(h.returns[0].elapsed,returnDuration);
+ for(const c of h.returns)close(c.before-c.after,fuelPlan.returnKg);
+ for(const id of ['1ci605-alternate','2ci605-return','2ci605-short','3ci605-priority','3ci605-last','3ci605-rain','3ci605-taxi'])assert.ok(calls.has(id),id);
+ trace(s,'parked');
  for(const r of passes){
   assert.ok(r.loc<r.gs&&r.gs<r.handoff&&r.handoff<r.aligned);
   assert.ok(r.preview<r.shower-15&&r.swept&&r.peakRain>.6);
@@ -181,4 +224,58 @@ test('continuous three-pass IGS, two flown circuits, visual flare and wet stop',
  assert.notEqual(second.storm.z,third.storm.z);
  assert.notEqual(second.storm.cross,third.storm.cross);
  assert.equal(flight().kaiTak.round,1);
+});
+
+
+test('first approach at 1x, delayed correction, no success before parking',()=>{
+ const s=flight(),p=createAirportPresentation(s);
+ let elapsed=0;
+ while(p.active){advanceAirportPresentation(p,.1,true);elapsed+=.1;}
+ assert.equal(s.time,0);
+ let taxi=false;
+ for(let i=0;i<90000&&!s.result;i++){
+  if(s.ci605.taxi&&!taxi){
+   taxi=true;
+   assert.equal(s.ci605.roll.ended,'stopped');
+   assert.ok(!s.result);
+  }
+  advanceAtRate(s,controls(s,0,9),.01,1);
+  elapsed+=.01;
+ }
+ assert.ok(s.result?.levelCleared&&taxi,s.result?.title);
+ assert.equal(s.phase,'parked');assert.ok(s.ci605.taxi.distance<5);
+ assert.equal(s.kaiTak.round,1);
+ const point=id=>s.ci605.timeline.find(e=>e.action===id);
+ close(point('lever-advance').seconds,3,.02);
+ close(point('call-start').seconds,7,.02);
+ assert.ok(point('idle').seconds>=9&&point('pedals').seconds>=9);
+ assert.ok(elapsed>=420&&elapsed<=900);
+ console.log('CI605 1x seconds',elapsed.toFixed(2),'stand',s.ci605.taxi.stand,'error m',s.ci605.taxi.distance.toFixed(2));
+});
+
+test('low fuel still accepts TOGA, debrief after escape, whole flight retry resets the cast queue and budget',()=>{
+ const s=flight(),h=s.ci605.story;
+ let minimum=false;
+ for(let i=0;!s.result&&i<70000;i++){
+  if(s.radio.active?.clip==='ci605-minimum')minimum=true;
+  advanceFlight(s,controls(s,3),.01);
+ }
+ assert.equal(s.result?.reason,'ci605-fuel',s.result?.title);
+ assert.ok(minimum&&s.goAround&&s.positiveClimbCalled&&h.stable>=4);
+ assert.equal(h.returns.length,2);assert.equal(s.kaiTak.round,3);
+ assert.ok(!h.cut&&h.fuel>0&&h.fuel<fuelPlan.approachKg+fuelPlan.returnKg);
+ assert.equal(s.radio.active,null);assert.equal(s.radio.pending.length,0);
+ console.log('CI605 fuel end',s.time.toFixed(2),h.fuel.toFixed(1));
+ const retry=flight();
+ assert.equal(retry.ci605.story.fuel,fuelPlan.initial);
+ assert.equal(retry.kaiTak.round,1);assert.equal(retry.weather.storm.round,1);
+ assert.ok(!retry.result&&!retry.goAround&&!retry.ci605.roll&&!retry.ci605.taxi);
+ assert.equal(retry.ci605.timeline.length,0);assert.equal(retry.ci605.story.returns.length,0);
+ assert.equal(retry.radio.active,null);assert.equal(retry.radio.pending.length,0);
+ for(let i=0;i<150;i++)advanceFlight(retry,{},.01);
+ assert.equal(retry.radio.active.clip,'ci605-tower');
+ assert.equal(retry.radio.active.storyRound,1);
+ const checkpoint=restoreCheckpoint(s);
+ assert.ok(!checkpoint.result&&!checkpoint.ci605.story.cut);
+ assert.equal(checkpoint.kaiTak.round,3);
 });

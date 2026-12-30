@@ -1,3 +1,4 @@
+import {is747} from '../aircraft/b747-controls.js';
 import {configurationAlerts} from './configuration-alerts.js';
 import {eventCatalog} from '../missions/event-catalog.js';
 // Aural acknowledgement never changes engine status or system capability.
@@ -24,6 +25,21 @@ export function updateFlightAlerts(s,{suspended=false}={}){
   const existing=wanted.find(v=>v.key===key);
   if(existing)Object.assign(existing,{eventId:e.id,eventLevel:def.level,level});
   else wanted.push({key,eventId:e.id,eventLevel:def.level,label:def.label,level,repeat:0});
+ }
+ if(is747(s)&&!suspended){
+  // A route event already owns its alert and acknowledgement. Local cells
+  // use the same entry and exit thresholds as the windshear lesson.
+  let shear=wanted.find(v=>v.label==='WINDSHEAR');
+  const previous=a.items.some(v=>v.key==='windshear');
+  const layer=s.weather?.shear;
+  const insideLayer=layer&&s.y>layer.base&&s.y<layer.base+layer.depth&&
+   ['x','y','z'].some(axis=>Math.abs(layer.delta[axis]??0)>0);
+  const cell=s.airData?.disturbanceStrength>(previous ? .025 : .045);
+  if(!shear&&s.airborne&&(insideLayer||cell)){
+   shear={key:'windshear',label:'WINDSHEAR',level:'warning'};
+   wanted.push(shear);
+  }
+  if(shear)Object.assign(shear,{sound:'master',priority:100,repeat:ALERT_REPEAT_SECONDS});
  }
  if(s.cx780){
   const caution=(key,label)=>wanted.push({key,label,level:'caution',repeat:0});

@@ -1,3 +1,4 @@
+import {is747,linkedLever,takeManualThrust} from './aircraft/b747-controls.js';
 import {airExercise,aimAtGate} from './missions/basic-air.js';
 import {stepRiver,evacuation,URAL,initUral,updateUralDamage,afterUral,height,settleUral,failDeparture,checkDeparturePavement} from './history/ural178/runtime.js';
 import {tractors} from './traffic/tractors.js';
@@ -136,6 +137,7 @@ function initialFlight(mode='landing',options={}){
     goAround:false,goAroundHeading:0,goAroundStartAltitude:0,goAroundReason:'',positiveClimbCalled:false,
     checkpoint:null,checkpointLabel:full?'进近起点':landing?'短进近起点':'跑道起点',
   };
+  if(is747(s)){s.autoBrakeDisarmed=false;s.splitThrust=false;}
   if(level)initializeLevel(s,level,options);
   initializeApproachWeather(s,level);
   setWeather(s,{});
@@ -248,7 +250,9 @@ export function toggleGear(s){
   if(s.gear&&!s.airborne){message(s,'地面保持起落架放下');return false;}
   if(!s.gear&&s.speed*KT>aircraftDefinition(s).gear.extensionLimitKt){message(s,'先减速至 250 kt 以下再放起落架');return false;}
   if(s.systems.gearFailure&&!s.gear&&s.mission?.goAroundCount>s.systems.gearFailedAttempt)s.systems.alternateGear=true;
-  s.gear=!s.gear;message(s,s.gear?'起落架放下中 · 等待三绿灯':'起落架收起中');return true;
+  s.gear=!s.gear;
+  const extending=is747(s)?'起落架放下中 · 等待五绿灯':'起落架放下中 · 等待三绿灯';
+  message(s,s.gear?extending:'起落架收起中');return true;
 }
 export function selectArrivalClearance(s,type){
  const wasOnFinal=s.airline?.phase==='approach';
@@ -284,13 +288,15 @@ export function toggleAP(s){
   if(!s.autoPilot&&holdConfiguration(s)){message(s,'切变中保持手飞并跟随 FD，脱离后可接通 AP1');return;}
   if(!s.autoPilot&&radioAltitude(s)<aircraftDefinition(s).operations.apMinimumHeightFt&&!s.goAround){message(s,'200 英尺以下由你手动完成着陆');return;}
   s.autoPilot=!s.autoPilot;if(s.autoPilot)s.flightDirector=true;
-  emit(s,s.autoPilot?'AP1 接通 · 跟随引导':'AP1 断开 · 手动操纵',s.autoPilot?'Autopilot on':'Autopilot off');
+  const mode=is747(s)?(s.autoPilot?'CMD 接通 · 跟随引导':'CMD 断开 · 手动操纵'):(s.autoPilot?'AP1 接通 · 跟随引导':'AP1 断开 · 手动操纵');
+  emit(s,mode,s.autoPilot?'Autopilot on':'Autopilot off');
 }
 export function setDetent(s,detent){
  if(s.sichuan)s.sichuan.crewThrust=false;
   if(isHistorical(s)&&s.historical.controlSource==='copilot')return false;
   if(s.result||arrivalPreview(s))return;
   if(groundActive(s)&&detent!=='IDLE'){message(s,'等待起飞许可');return;}
+  if(is747(s))takeManualThrust(s);
   s.throttle=detentLever(s,detent)??s.throttle;s.reverse=false;if(s.cx780)s.engines.forEach(e=>{e.lever=null;});transferManualThrust(s,s.throttle,true);
   if(detent==='TOGA'&&s.mode==='landing'&&(s.airborne||s.landed))beginGoAround(s);
 }
@@ -298,16 +304,39 @@ export function setLever(s,value){
  if(s.sichuan)s.sichuan.crewThrust=false;
  if(s.qf32)s.qf32.crewThrust=false;
   if(isHistorical(s)&&s.historical.controlSource==='copilot')return false;
-  if(s.result||groundFrozen(s)||arrivalPreview(s))return;const moved=Math.abs(value-s.throttle)>.0001;s.throttle=clamp(value,0,groundActive(s)?aircraftDefinition(s).thrust.taxiLeverMax:1);s.reverse=false;if(s.cx780)s.engines.forEach(e=>{e.lever=null;});transferManualThrust(s,s.throttle,!!s.af447&&moved);
+  if(s.result||groundFrozen(s)||arrivalPreview(s))return;
+  if(is747(s))takeManualThrust(s);
+  const moved=Math.abs(value-s.throttle)>.0001;s.throttle=clamp(value,0,groundActive(s)?aircraftDefinition(s).thrust.taxiLeverMax:1);s.reverse=false;if(s.cx780)s.engines.forEach(e=>{e.lever=null;});transferManualThrust(s,s.throttle,!!s.af447&&moved);
   if(!s.cx780&&s.throttle>aircraftDefinition(s).thrust.takeoverThreshold&&s.mode==='landing'&&(s.airborne||s.landed)&&!s.goAround)beginGoAround(s);
 }
-export function cycleAutoBrake(s){if(s.systems.autoBrakeUnavailable){message(s,'自动刹车不可用，请使用人工制动');return false;}if(s.result)return;const modes=aircraftDefinition(s).operations.autoBrakeModes;s.autoBrake=modes[(modes.indexOf(s.autoBrake)+1)%modes.length];}
+export function setEngineLever(s,index,value){
+  if(!is747(s)||!s.engines[index]||!Number.isFinite(value)||s.result||groundFrozen(s)||arrivalPreview(s))return;
+  if(!s.splitThrust)return setLever(s,value);
+  const max=groundActive(s)?aircraftDefinition(s).thrust.taxiLeverMax:1;
+  s.engines[index].lever=clamp(value,0,max);
+  s.reverse=false;
+  // Once the last running engine has been taken out of the common group,
+  // retain the last manual setting as the starting point for W/S.
+  if(s.engines.every(e=>e.lever!=null||e.status!=='running')){
+    s.throttle=s.engines[index].lever;
+    s.autoThrust=s.autoThrustActive=false;
+  }
+}
+export function cycleAutoBrake(s){if(s.systems.autoBrakeUnavailable){message(s,'自动刹车不可用，请使用人工制动');return false;}if(s.result)return;
+  const modes=aircraftDefinition(s).operations.autoBrakeModes;
+  s.autoBrake=modes[(modes.indexOf(s.autoBrake)+1)%modes.length];
+  if(is747(s)){
+    s.autoBrakeDisarmed=false;
+    if(s.autoBrake==='OFF')s.autoBrakeActive=false;
+  }
+}
 export function toggleReverse(s){
  if(s.systems.reverseUnavailable){message(s,'反推不可用，请使用人工制动');return false;}
   if(s.result||arrivalPreview(s))return;
   if(!s.landed){message(s,'反推仅可接地后使用');return;}
   if(s.engines.every(e=>e.status!=='running')){message(s,'没有可用反推，使用轮刹车减速');return;}
-  if(s.cx780?!cx780Idle(s):s.throttle>aircraftDefinition(s).thrust.idleThreshold){message(s,'先将推力杆收到 IDLE，再选择反推');return;}
+  const idle=aircraftDefinition(s).thrust.idleThreshold;
+  if(s.cx780?!cx780Idle(s):is747(s)?s.engines.some(e=>(e.lever??s.throttle)>=idle):s.throttle>idle){message(s,'先将推力杆收到 IDLE，再选择反推');return;}
   s.reverse=!s.reverse;
 }
 export function beginGoAround(s,reason='主动复飞'){
@@ -334,6 +363,7 @@ export function beginGoAround(s,reason='主动复飞'){
   }
   resetApproachMonitor(s);s.warning='';
   s.goAround=true;s.phase='goaround';s.goAroundHeading=s.airData.groundTrack;s.goAroundStartAltitude=radioAltitude(s);s.goAroundReason=reason;
+  if(is747(s)){takeManualThrust(s);s.autoBrakeDisarmed=false;}
   s.throttle=1;transferManualThrust(s,s.throttle,true);s.reverse=false;archiveApproach(s);s.flightDirector=true;
   s.selectedAltitude=Math.max(s.mission?.kind==='low-visibility'?1200:3000,Math.ceil((radioAltitude(s)+600)/100)*100);s.positiveClimbCalled=false;
   levelGoAround(s);startRecovery(s);
@@ -402,10 +432,10 @@ function updateApproach(s,dt){
     if(s.previousRA>height&&ra<=height&&!s.spokenHeights.includes(height)){
       s.spokenHeights.push(height);
       const words={200:'Two hundred',100:'One hundred',50:'Fifty',40:'Forty',30:'Thirty',20:'Twenty, retard',10:'Ten'};
-      emit(s,height===20?'20 英尺 · RETARD · 收到 IDLE':height===30?'30 英尺 · 后拉侧杆开始拉平':`${height} 英尺`,words[height],height<=30?'action':'info');
+      emit(s,height===20?'20 英尺 · RETARD · 收到 IDLE':height===30?(is747(s)?'30 英尺 · 后拉驾驶盘开始拉平':'30 英尺 · 后拉侧杆开始拉平'):`${height} 英尺`,words[height],height<=30?'action':'info');
     }
   }
-  if(s.autoPilot&&ra<aircraftDefinition(s).operations.apMinimumHeightFt){s.autoPilot=false;emit(s,'AP1 断开 · 接管侧杆完成着陆','Autopilot off','action');}
+  if(s.autoPilot&&ra<aircraftDefinition(s).operations.apMinimumHeightFt){s.autoPilot=false;emit(s,is747(s)?'CMD 断开 · 接管驾驶盘完成着陆':'AP1 断开 · 接管侧杆完成着陆','Autopilot off','action');}
   s.previousRA=ra;
   if(s.landed){s.warning='';return;}
   const configurationIssue=!s.landingChecklistConfirmed||checks.some(c=>!['speed','path'].includes(c.key)&&!c.ok);
@@ -469,13 +499,13 @@ function advanceFlightStep(s,input,dt,options,dispatch){
   if(s.airline)advanceAirlineEvents(s,radioAltitude(s));
   if(s.ural178)updateUralDamage(s);
   else beforeLevelPhysics(s,{emit,checkpoint:saveCheckpoint,dt});
-  if(input.throttle)setLever(s,s.throttle+input.throttle*dt*.22);
+  if(input.throttle)setLever(s,(is747(s)?linkedLever(s):s.throttle)+input.throttle*dt*.22);
   s.brake=Boolean(input.brake);updateStick(s,input,dt);
   if(s.cx780)updateCx780Relief(s);
   stepConfiguration(s,dt);
   updateNavigation(s);
   if(s.autoPilot&&(Math.abs(s.stickPitch)>.16||Math.abs(s.stickRoll)>.16||Math.abs(s.controls.rudder)>.16)){
-    s.autoPilot=false;emit(s,'手动输入 · AP1 已断开','Autopilot off','action');
+    s.autoPilot=false;emit(s,is747(s)?'手动输入 · CMD 已断开':'手动输入 · AP1 已断开','Autopilot off','action');
   }
   stepEngines(s,Math.max(targetSpeed(s),minimumSelectableSpeed(s))/KT,dt);
   const detent=thrustDetent(s);
@@ -558,7 +588,7 @@ function advanceFlightStep(s,input,dt,options,dispatch){
     s.touchdown={manual:!s.autoPilot,time:contact.time,descent:contact.descent,part:contact.part,position:contact.position,normal:contact.surface.normal,impulse:contact.impulse,offset:Math.abs(s.x),z:s.z,speed:s.speed,pitch:s.pitch,gearPosition:s.gearPosition,flapPosition:s.flapPosition,configurationPosition:configurationPosition(s),checklistConfirmed:s.landingChecklistConfirmed,visualReferences:s.systems.visualReferences};
     if(!onRunway)fail(s,'偏离跑道','按航向道修正方向，在跑道范围内接地；无法稳定时选择复飞。');
     else if((s.levelId&&Math.abs(Math.atan2(Math.sin(s.yaw),Math.cos(s.yaw)))>20*RAD)||(s.levelId&&Math.abs(s.airData.beta)>15*RAD))fail(s,'接地方向偏差过大','拉平时小幅修正机头方向和侧滑，在跑道方向接地。');
-    else if(s.gearPosition<.98)fail(s,'起落架未到位','提前放下起落架，确认三绿灯后再着陆。');
+    else if(s.gearPosition<.98)fail(s,'起落架未到位',is747(s)?'提前放下起落架，确认五绿灯后再着陆。':'提前放下起落架，确认三绿灯后再着陆。');
     else if(contact.descent>6.5||Math.abs(s.roll)>.23)fail(s,'接地过重','在 30 英尺附近轻按 ↓ 后拉拉平，控制下降率和坡度。');
     else if(geometric&&s.pitch>.23)fail(s,'抬头过大','拉平时使用小幅后拉，避免机尾擦地。');
     else{s.airborne=false;s.landed=true;s.phase='rollout';if(geometric){s.verticalSpeed=0;s.velocity.y=0;}s.autoPilot=false;refreshAirData(s);queueRadio(s,'touchdown');emit(s,s.mission?.kind==='dual-glide'?'主轮接地 · 保持方向，按住空格制动':'主轮接地 · IDLE · 反推与刹车','Touchdown');}
@@ -648,7 +678,7 @@ export function getInstruction(s,taskVisible=false){
     if(s.flaps<target)return `F 放襟翼 CONF ${flapLabels(s)[target]}`;
   }
   if(!steps&&nm<8&&!s.systems.flapsJammed&&s.flaps<2)return 'F 放襟翼 CONF 2 · 自动推力按构型减速';
-  if(nm<6&&!s.gear)return 'G 放下起落架 · 等待三绿灯';
+  if(nm<6&&!s.gear)return is747(s)?'G 放下起落架 · 等待五绿灯':'G 放下起落架 · 等待三绿灯';
   if(!steps&&nm<5&&!s.systems.flapsJammed&&s.flaps<3)return 'F 放襟翼 CONF 3';
   if(!steps&&nm<4&&!s.systems.flapsJammed&&s.flaps<s.landingConfig)return `F 放襟翼 CONF ${flapLabels(s)[s.landingConfig]}`;
   if(nm<4&&!s.spoilersArmed)return 'B 预位地面扰流板';

@@ -38,6 +38,7 @@ export function updateKaiTakPath(s,emit){
  k.nav=nav;
  if(!s.goAround&&!k.visual&&s.airborne&&nav.distance<=p.turn+390){
   k.visual=true;k.handoff=s.time;
+  k.nav=relativePath(p,s,true);
   const cmd=s.autoPilot;
   s.autoPilot=s.flightDirector=false;
   resetIls(s);

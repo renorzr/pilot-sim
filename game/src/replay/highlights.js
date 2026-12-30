@@ -1,3 +1,4 @@
+import {kaiTakClips} from '../history/ci605/replay.js';
 import {maizeShot,pullbackSeconds} from './maize-shot.js';
 import {scanLandmarkWindows} from './landmark-discovery.js';
 import {createShotDirector,shotStyle} from './shot-director.js';
@@ -137,6 +138,11 @@ function outsideTacaExchange(path,clips){
 }
 export function createReplay(recording,{airportId=null,directorOptions={},background=false,preferFailure=false}={}){
  const replay={recording,clips:[],index:0,startIndex:0,elapsed:0,paused:false,planning:true,backgroundPlanning:background,loading:true,fade:0,cycles:0,audioEpoch:0};
+ if(recording.segments[0]?.igs?.marks){
+  replay.clips=kaiTakClips(recording);
+  replay.planning=false;
+  return replay;
+ }
  if(recording.segments[0]?.trail){
   replay.clips=uralHighlights(recording);
   replay.planning=false;
@@ -238,6 +244,7 @@ export function replayOpacity(replay){
  // A stalled destination must not extend the fully black part of a fade.
  if(!replayClip(replay))return 1;
  if(replay.loading)return replay.presented ? .35 : 1;
+ if(replay.paused&&replay.recording.segments[0]?.igs?.marks)return 0;
  const fade=REPLAY_FADE_SECONDS;
  return Math.max(0,1-replay.fade/fade,1-(replayClip(replay).duration-replay.elapsed)/fade);
 }

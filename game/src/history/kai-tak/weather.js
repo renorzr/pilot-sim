@@ -42,7 +42,7 @@ export function stormWind(storm,{x,y,z},time,wind){
  const heavy=background(storm,time),t=time-storm.start+storm.phase;
  const gust=Math.sin(t*.68)+.5*Math.sin(t*1.6);
  const air=smooth((y-5)/35),low=smooth((350-y)/140);
- const local=wet*low;
+ const local=wet*low*(storm.factor??1);
  // Outflow initially strengthens the easterly, then removes the
  // headwind and adds a descending core. Never edit aircraft velocity.
  const ahead=smooth((z-cell.z+300)/850);

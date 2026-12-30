@@ -1,3 +1,4 @@
+import {kaiTakPose} from '../history/ci605/replay.js';
 import {maizePose} from './maize-shot.js';
 import {settingCandidates,settingSidePose,settingGroundPose,settingPairPose,zenithCandidates,settingZenithPose} from './setting-shots.js';
 import {aircraftFocus,aircraftPoint,aircraftVector,clamp,smooth} from './shot-geometry.js';
@@ -14,6 +15,9 @@ function basic(s,shot,env){
  else if(shot.kind==='tower'){const x=a.x+right[0]*245*side+back[0]*110,z=a.z+right[1]*245*side+back[1]*110;position=[x,Math.max(env.heightAt(x,z,s)+35,a.y-30),z];}
  else{const angle=(.85+u*.35)*side,radius=(105+u*35)*scale,heading=-s.yaw+angle;position=[s.x+Math.sin(heading)*radius,s.y+(32+u*12)*scale,s.z+Math.cos(heading)*radius];}
  return{position,target,subject:target,subjectRadius:19*scale,part:'aircraft',phase:shot.kind,fov:lens(19*scale,distance(position,target),.36,5,43),near:.7};
+}
+for(const station of ['roof','hill','threshold','tower','sea']){
+ registerShotTemplate({id:'kai-'+station,family:'ground',interest:1,cost:.1,candidates:()=>[],pose:kaiTakPose});
 }
 registerShotTemplate({id:'maize-slide',family:'detail',interest:1,cost:.1,candidates:()=>[],pose:maizePose});
 export function legacyShotPose(s,shot,env){return basic(s,shot,env);}

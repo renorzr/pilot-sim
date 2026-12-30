@@ -25,3 +25,20 @@
  [data-airport-layout="kai-tak/1993-v1"] .stage .flight-card.briefing-card { width:90%;top:13%;max-height:80% }
  [data-airport-layout="kai-tak/1993-v1"] .stage:has(.briefing-card) .toolbar { visibility:hidden }
 }
+.ci-grades {display:grid;grid-template-columns:1fr 1fr;gap:.6em;margin:.75em 0}
+.ci-grades section,.ci-roll {padding:.65em .8em;background:#ffffff8f;border-radius:.55em}
+.ci-grades strong {display:block;color:#124b84;border-bottom:1px solid #28517c40;margin-bottom:.35em;padding-bottom:.35em}
+.ci-grades section div {display:flex;justify-content:space-between;gap:.35em;flex-wrap:wrap}
+.ci-debrief summary {cursor:pointer;font-weight:650;padding:.2em 0}
+.ci-roll {margin:.5em 0}
+.ci-guide {position:absolute;top:17%;left:50%;transform:translateX(-50%);z-index:7;
+ pointer-events:none;color:#f1faff;background:#081b30df;border:1px solid #b9d9e559;
+ border-radius:6px;font:600 clamp(11px,1.1cqw,17px)/1.5 system-ui;padding:.35em .85em;white-space:nowrap}
+.ci-guide b {color:#83ebd1;margin-right:.85em}
+.briefing-card .ci-options {font-size:clamp(12px,1.2cqw,16px)}
+.briefing-card .ci-options button {cursor:pointer;font:inherit}
+@media (orientation:portrait) and (pointer:fine) {
+ [data-airport-layout="kai-tak/1993-v1"] .stage:is(.result-active,.ground-cinematic) {
+  width:100%;height:100dvh;
+ }
+}

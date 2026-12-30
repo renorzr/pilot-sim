@@ -300,6 +300,20 @@ export function LevelResult({state:s,onRetry,onRestart,onNext,onMenu,onClose,onP
  if(s.qf32)return <Qf32Result state={s} onRestart={onRestart} onRetry={onRetry} onMenu={onMenu} onClose={onClose}/>;
  if(s.historical)return <HistoryResult state={s} onRestart={onRestart} onPractice={onPractice} onMenu={onMenu} onClose={onClose}/>;
  const level=flightLevel(s),r=s.result;
+ if(s.ci605?.story&&r.report)return <FlightReport success={r.success} outcome={r.outcome} onClose={onClose} identity="CAL 605 · B-165">
+  {s.mission.practice&&<p className="report-practice">阶段练习 · 不计整关成绩</p>}
+  <h1 id="result-title">{r.title}　{r.score} / 100</h1>
+  <p className="card-description">{r.detail}</p>
+  <Debrief state={s}/>
+  <RolloutReport timeline={s.ci605.timeline}/>
+  <div className="report-stub">
+   <div className="report-actions">
+    <MenuButton className="view-replay" onClick={onClose}>查看回放</MenuButton>
+    <MenuButton className="back-to-levels" onClick={onMenu}>返回关卡选择</MenuButton>
+    <MenuButton primary className="primary-button restart-level" onClick={onRestart}>{s.mission.practice?'重新练习':'重试整关'}</MenuButton>
+   </div>
+  </div>
+ </FlightReport>;
  const {number:flightNumber,route,score,stars,cleared,metrics,hasContact,gates}=flightReport(s);
  const next=cleared&&nextLevel(s.levelId,aircraftSelectionAvailable(level)?s.aircraft?.model:undefined,{runways:s.runways});
  const identity=[flightNumber,s.aircraft?.model.toUpperCase()].filter(Boolean).join(' · ');
@@ -325,7 +339,7 @@ export function LevelResult({state:s,onRetry,onRestart,onNext,onMenu,onClose,onP
     {e.level&&<span>L{e.level} · </span>}<span>{e.phase==='takeoff'?'起飞':'进近'}</span> · <span>{eventNames[e.type]}</span> · <span>{e.acknowledgedAt!=null?'已确认':'未确认'}</span> · <span>{e.status==='passed'?'影响已结束':e.status==='manual'?'已接管推力':e.status==='restored'?'已恢复':'持续生效'}</span>
    </p>)}
   {!!s.result.penalties?.taxiSpeed&&<p className="card-description">{`滑行超速扣 ${s.result.penalties.taxiSpeed} 分 · 已计入总分`}</p>}
-  {s.ci605?.story&&<Debrief state={s}/>}
+
   {s.ci605&&<RolloutReport timeline={s.ci605.timeline}/>}
   <div className="report-stub">
    {metrics.length>0&&<dl className="report-metrics">

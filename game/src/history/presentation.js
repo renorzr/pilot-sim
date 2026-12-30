@@ -1,3 +1,4 @@
+import {floatAircraft,rescueMix,rescueCamera} from './ci605/rescue.js';
 import {advanceUralRescue} from './ural178/rescue.js';
 import {clamp,FT,KT,RAD} from '../sim/constants.js';
 import {refreshAirData,setMotion,trimAlpha} from '../sim/aerodynamics.js';
@@ -33,6 +34,15 @@ export function createHistoricalIntro(s){
 }
 export function skipHistoricalPrelude(p){if(p?.active&&p.kind==='sichuan-intro'){p.visual.sichuan.crackAt=p.visual.time;p.cockpitAt=p.elapsed;p.duration=p.elapsed+.05;return true;}if(p?.active&&p.kind==='qf32-intro'&&!p.struck){p.visual.qf32.triggerAt=p.visual.time;p.strikeAt=p.elapsed;p.duration=p.elapsed+2;return true;}if(p?.active&&p.kind==='history-intro'&&!p.struck){p.elapsed=p.strikeAt;p.skipNormal=true;return true;}return false;}
 export function createHistoricalRescue(s){
+ if(s.result?.outcome==='ci605-sea'&&s.ci605?.entry){
+  const visual=visualCopy(s);
+  visual.presentationKind='rescue';
+  visual.airborne=true;
+  visual.radio.active=null;visual.radio.pending=[];
+  floatAircraft(visual,0);
+  return {...rescueMix(s.radio.language||'zh'),kind:'history-rescue',id:'ci605:'+s.time,
+   active:true,elapsed:0,started:false,preparing:0,visual};
+ }
  if(!s.result?.physicalSuccess)return null;
  if(s.ural178?s.ural178.stage!=='complete':!s.historical||!s.water||s.water.fatal)return null;
  const v=visualCopy(s);v.presentationKind='rescue';
@@ -55,7 +65,8 @@ export function advanceHistoricalPresentation(p,dt,playing=true,{media,flight,on
    p.strikeAccumulator+=Math.max(0,p.elapsed-Math.max(previous,p.strikeAt));
    while(p.strikeAccumulator>=.01-1e-9){p.strikeAccumulator-=.01;advanceFlight(p.visual,{},.01);onStep?.(p.visual);}
   }
- }else p.visual.time=p.baseTime+p.elapsed;
+ }else if(p.visual.ci605)floatAircraft(p.visual,p.elapsed);
+ else p.visual.time=p.baseTime+p.elapsed;
  if(p.elapsed>=p.duration-1e-9)p.active=false;return true;
 }
 export const historicalPresentationVisual=p=>p?.active&&(p.kind?.startsWith('history-')||p.kind==='qf32-intro'||p.kind==='sichuan-intro')?p.visual:null;
@@ -63,6 +74,7 @@ export function historicalCamera(s,{kind,elapsed,duration,index}){
  const qf32=kind==='qf32-intro',intro=qf32||kind==='history-intro'||kind==='sichuan-intro';
  // Skipping shortens the presentation, but the port-side orbit stays on its original clock.
  const u=clamp(elapsed/(qf32?17:duration),0,1),ease=u*u*(3-2*u);
+ if(kind==='history-rescue'&&s.ci605)return rescueCamera(s,elapsed);
  if(kind==='history-rescue'&&s.ural178){
   // Follow the furrows in from behind, cut to the cabin, then pull up.
   const [bearing,radius,height,behind]=(s.water?[

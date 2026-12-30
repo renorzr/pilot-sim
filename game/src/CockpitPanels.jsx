@@ -196,6 +196,28 @@ export function ProcedurePanel({state:s,onAction,onRetry,instruction}){
     {ga&&<button data-menu-focus className="checklist-button" disabled={holdConfiguration(s)} onClick={()=>onAction(f=>setDetent(f,'CL'))}>{holdConfiguration(s)?'保持 TOGA · 等待脱离':'推力杆 CL · L'}</button>}
   </aside>;
 }
+function KaiTakOptions({state:s,onReset}){
+ const config=s.ci605.practice;
+ const select=ci605Practice=>onReset(null,false,{ci605Practice});
+ return <>
+  <div className="briefing-config ci-options" role="group" aria-label="挑战与练习">
+   <button data-menu-focus aria-pressed={!config} onClick={()=>select(null)}>正式挑战</button>
+   {[['igs','IGS 练习'],['turn','转弯前'],['final','接地前']].map(([start,label])=>
+    <button key={start} data-menu-focus data-start={start} aria-pressed={config?.start===start}
+     onClick={()=>select({shear:1,guide:true,...config,start})}>{label}</button>)}
+  </div>
+  {config&&<div className="briefing-config ci-options">
+   <span>风切变</span>
+   {[[0,'关闭'],[.5,'减弱'],[1,'原强度']].map(([shear,label])=>
+    <button key={shear} data-menu-focus data-shear={shear} aria-pressed={config.shear===shear}
+     onClick={()=>select({...config,shear})}>{label}</button>)}
+   <button data-menu-focus aria-pressed={config.guide} onClick={()=>select({...config,guide:!config.guide})}>
+    {config.guide?'辅助引导开':'辅助引导关'}
+   </button>
+  </div>}
+ </>;
+}
+
 export function Briefing({state:s,onEditRoute,onReset,onStart,onRunway,onHelp,loaded,error,loadingProgress}){
   const definition=aircraftDefinition(s),FLAPS=flapLabels(s);
   const level=flightLevel(s),departure=s.airline?.navigation?.procedure?s.airline.navigation:null;
@@ -253,6 +275,7 @@ export function Briefing({state:s,onEditRoute,onReset,onStart,onRunway,onHelp,lo
        :s.kaiTak?<div className="briefing-data"><span>IGS 13 · 088° / 3.1°</span><span>153 kt · FLAPS 30</span><span>WET · MED</span></div>
        :s.taca110?<TacaBriefing state={s} onReset={onReset}/>:s.ural178?<UralBriefing state={s} onReset={onReset}/>:s.cx780?<Cx780Briefing/>:s.af447?<Af447Briefing state={s} onReset={onReset}/>:s.sichuan?<SichuanBriefing state={s} onReset={onReset}/>:s.qf32?<Qf32Briefing state={s} onReset={onReset}/>:level.kind==='autopilot'?<div className="briefing-data"><span>HDG <b>270°</b></span><span>ALT <b>3000 ft</b></span><span>SPD <b>200 kt</b></span></div>:s.historical?<div className="briefing-data"><span>起点 <b>{s.historical.finalPractice?'末进近练习 · 300 ft':'鸟击 · 双发失去推力'}</b></span><span>构型 <b>{s.historical.finalPractice?'收轮 / CONF 2':'收轮 / CONF 0'}</b></span><span>操纵 <b>{s.mission.practice?'你来操纵':'副驾驶 → 玩家'}</b></span></div>:<div className="briefing-data"><span>跑道 <b>{runwayOf(s).id} · {level.kind==='dual-glide'?'滑翔':s.mode==='landing'?'进近':'起飞'}</b></span><span>{s.mode==='landing'?'着陆目标速度':'抬轮参考'} <b>{s.mode==='landing'?s.vapp:definition.operations.rotationSpeedKt} kt</b></span><span>{departure?'许可海拔':level.targetAltitude?'目标高度':'复飞高度'} <b>{departure?`${Math.round(departure.altitude+departure.elevationFt)} ft MSL`:level.targetAltitude?`${level.targetAltitude} ft`:'3000 ft'}</b></span></div>}
       {s.airportId!=='training'&&!s.kaiTak&&!s.historical&&!s.qf32&&!s.sichuan&&!s.af447&&!s.taca110&&!s.ural178&&!s.cx780&&<p className="airport-scope-note">{airportOf(s).ident} / {airportOf(s).iata} · 真实地形与机场轮廓<br/>{departure?'按初始离场程序飞行，遵守海拔高度和转弯条件。':'本游戏采用真航向、海拔高度及简化飞行程序。'}</p>}
+      {s.ci605?.story&&<KaiTakOptions state={s} onReset={onReset}/>}
       {s.historical&&<div className="briefing-config" role="group" aria-label="历史关卡模式">{[['guided','引导'],['challenge','挑战']].map(([mode,label])=><button data-menu-focus key={mode} className={s.historical.mode===mode&&!s.mission.practice?'selected':''} onClick={()=>onReset(null,false,{historical:{mode}})}>{label}</button>)}<button data-menu-focus className={s.mission.practice?'selected':''} onClick={()=>onReset(null,false,{historical:{mode:s.historical.mode,practice:true,finalApproach:true}})}>末进近练习 · 不计成绩</button></div>}{!s.kaiTak&&(level.kind==='landing'||level.kind==='airline'&&definition.flaps.manualDeparture)&&<div className="briefing-config"><span>着陆构型</span>{definition.flaps.landingConfigurations.map(c=><button data-menu-focus key={c} className={s.landingConfig===c?'selected':''} onClick={()=>onReset(s.mode,false,{landingConfig:c})}>CONF {FLAPS[c]}</button>)}</div>}
       {s.arrival?.start&&<div className="briefing-config" role="group" aria-label="ILS 进近起点">{Object.entries(ilsStarts).map(([id,start])=><button data-menu-focus key={id} aria-pressed={s.arrival.start===id} className={s.arrival.start===id?'selected':''} onClick={()=>onReset('landing',false,{arrivalStart:id})}>{start.label}</button>)}</div>}
       {s.arrival?.start==='high'&&<p className="arrival-start-note">提前降低 FCU 速度和高度目标，空速允许后先放轮，再逐级放襟翼。</p>}

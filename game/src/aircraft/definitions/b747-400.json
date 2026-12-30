@@ -274,39 +274,24 @@
   },
   "cockpit": {
     "adapter": "b747-400-v1",
-    "fcuLayout": "a320-fcu-v1",
-    "framePath": "assets/cockpit-frame-fcu.svg",
+    "fcuLayout": "b747-mcp-v1",
+    "framePath": "assets/b747-400-frame.svg",
     "title": "B-165 / BOEING 747-400",
     "engineGaugeCenters": [
-      65,
-      194,
-      65,
-      194
+      48,
+      136,
+      224,
+      312
     ],
-    "controlsClass": "a320-controls",
-    "engineGaugeRadius": 29,
+    "controlsClass": "b744-controls",
+    "engineGaugeRadius": 34,
     "engineGaugeNumberSize": 22,
     "engineGaugeRows": [
-      77,
-      77,
-      143,
-      143
-    ],
-    "engineGaugeLabels": [
-      38,
-      38,
-      105,
-      105
-    ],
-    "configurationLayout": {
-      "line": 174,
-      "gear": 194,
-      "gearLights": 211,
-      "flaps": 237,
-      "spoilers": 262,
-      "autobrake": 286,
-      "footer": 308
-    }
+      85,
+      85,
+      85,
+      85
+    ]
   },
   "geometry": {
     "contacts": {

@@ -5,9 +5,9 @@ export function StickReadout({pitch,roll,pointer,ground,yoke}) {
   ];
   return <section className="stick-readout" aria-label="操纵杆开度">
     <span className="stick-title">{ground?'前轮转向':yoke?'YOKE':'操纵杆'}<br/><small>开度</small></span>
-    <div className="stick-pad" {...pointer} tabIndex={0} role="group" aria-label={yoke?"737 YOKE":"二维侧杆，前推压机头，后拉抬机头，松手自动回中"} title="向前拖动压机头 · 向后拖动抬机头 · 松手回中">
+    <div className="stick-pad" {...pointer} tabIndex={0} role="group" aria-label={yoke?yoke+" YOKE":"二维侧杆，前推压机头，后拉抬机头，松手自动回中"} title="向前拖动压机头 · 向后拖动抬机头 · 松手回中">
       <span className="stick-pad-horizontal"/><span className="stick-pad-vertical"/>
-       {yoke?<svg className="classic-yoke" viewBox="0 0 100 100">
+       {yoke?<svg className="classic-yoke" data-yoke={yoke} viewBox="0 0 100 100">
        <g transform={`translate(50 ${50+pitch*16}) rotate(${roll*78})`}>
         <path stroke="#a5a8a6" strokeWidth="16" d="M0 5V105"/>
         <path fill="none" stroke="#0d1013" strokeWidth="13" strokeLinecap="round" d="M-32 -25L-31 2Q-30 13 0 13T31 2L32 -25"/>

@@ -382,7 +382,7 @@ export function App(){
     const nextBook=logResult(localStorageSafe(),logbook,state);
     if(nextBook!==logbook)setLogbook(nextBook);
     if(!state.result.levelCleared)return;
-    if(state.taca110||state.historical||state.qf32||state.sichuan||state.af447||state.ural178||state.cx780){
+    if(state.ci605||state.taca110||state.historical||state.qf32||state.sichuan||state.af447||state.ural178||state.cx780){
       const next=recordHistoricalResult(historyProgress,state);
       setHistoryProgress(next);saveHistoricalProgress(localStorageSafe(),next);
     }

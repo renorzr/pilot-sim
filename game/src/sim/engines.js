@@ -1,11 +1,11 @@
 import {stepRestart,updateBus} from './restart.js';
 import {meteredAuthority,stepMeteredEngine} from '../history/cx780/propulsion.js';
-import {G,SEA_LEVEL_DENSITY,clamp,smooth,massOf} from './constants.js';
+import {G,SEA_LEVEL_DENSITY,clamp,moveToward,smooth,massOf} from './constants.js';
 import {aircraftDefinition} from '../aircraft/registry.js';
 
 export const createEngines=(initial=0,source)=>{
  const d=aircraftDefinition(source),p=d.propulsion;
- return d.engines.map(({id,side,maxThrustN})=>({...(p.restart?{restartable:false,start:'running',startProgress:0}:{}),id,side,status:'running',health:1,lever:null,command:initial,spool:initial,n1:p.idleN1+initial*p.n1Range,thrustN:0,maxThrustN}));
+ return d.engines.map(({id,side,maxThrustN})=>({...(p.restart?{restartable:false,start:'running',startProgress:0}:{}),id,side,...(p.reverseTravelSeconds?{reversePosition:0}:{}),status:'running',health:1,lever:null,command:initial,spool:initial,n1:p.idleN1+initial*p.n1Range,thrustN:0,maxThrustN}));
 };
 export const engineCapacity=(s,e,d=aircraftDefinition(s))=>e.status==='running'&&!e.irrecoverable?d.engines[e.id??0].maxThrustN*clamp(e.health,0,1)*(s.systems?.thrustLimit??1)*Math.pow(s.airData.density/SEA_LEVEL_DENSITY,d.propulsion.densityExponent):0;
 export const availableThrust=(s,d=aircraftDefinition(s))=>s.engines.reduce((sum,e)=>sum+engineCapacity(s,e,d),0);
@@ -52,7 +52,9 @@ export function stepEngines(s,targetSpeed,dt,d=aircraftDefinition(s)){
  const pathForce=massOf(s,d)*G*Math.sin(a.gamma);
  const acceleration=clamp((targetSpeed-a.ias)*.24,-1.5,1.5);
  const demand=s.autoThrustActive?clamp((a.drag+pathForce+massOf(s,d)*acceleration)/Math.max(capacity,1),0,ceiling):s.throttle;
- const reverse=s.reverse&&s.landed&&(s.cx780?s.engines.every(e=>(e.lever??s.throttle)<t.idleThreshold):s.throttle<t.idleThreshold);
+ const weightOnMain=!p.reverseTravelSeconds||(!s.airborne&&!s.goAround&&s.runwayContact?.supported&&
+  s.runwayContact.wheels?.some(w=>w.kind==='main'&&w.normalN>0));
+ const reverse=weightOnMain&&s.reverse&&s.landed&&(s.cx780?s.engines.every(e=>(e.lever??s.throttle)<t.idleThreshold):s.throttle<t.idleThreshold);
  for(const e of s.engines){
   if(s.cx780){
    const engineCapacityN=d.engines[e.id].maxThrustN*Math.pow(a.density/SEA_LEVEL_DENSITY,p.densityExponent);
@@ -60,10 +62,26 @@ export function stepEngines(s,targetSpeed,dt,d=aircraftDefinition(s)){
    continue;
   }
   const running=e.status==='running',lever=e.lever??(s.systems.thrustLocked?s.systems.heldCommands[e.id]:demand),reversing=reverse&&!s.systems.reverseUnavailable&&d.engines[e.id].reverseAvailable!==false;
-  e.command=running?clamp(reverse?(reversing?p.reverseCommand:0):lever,0,s.ground&&!s.ground.takeoffCleared?t.taxiLeverMax:1):0;
-  e.spool+=(e.command-e.spool)*smooth(dt,running?p.runningTimeConstant:p.failedTimeConstant);
+  let command=reverse?(reversing?p.reverseCommand:0):lever;
+  let factor=reversing?p.reverseFactor:1;
+  let spoolTime=running?p.runningTimeConstant:p.failedTimeConstant;
+  if(p.reverseTravelSeconds){
+   // Hold idle while the sleeve travels. Residual reverse spool cannot
+   // immediately become forward thrust when a pilot cancels reverse.
+   const position=e.reversePosition??0;
+   const deploy=running&&reversing&&lever<t.idleThreshold&&(position>0||e.spool<=p.reverseIdleSpool);
+   if(position>0&&!deploy&&running)spoolTime=p.reverseRunDownSeconds;
+   e.reversePosition=moveToward(position,deploy?1:0,dt/p.reverseTravelSeconds);
+   if(e.reversePosition>0||reverse){
+    const active=deploy&&e.reversePosition===1;
+    command=active?p.reverseCommand:0;
+    factor=active?p.reverseFactor:e.reversePosition>0?0:1;
+   }
+  }
+  e.command=running?clamp(command,0,s.ground&&!s.ground.takeoffCleared?t.taxiLeverMax:1):0;
+  e.spool+=(e.command-e.spool)*smooth(dt,spoolTime);
   e.maxThrustN=engineCapacity(s,e,d);
-  e.thrustN=running?e.spool*e.maxThrustN*(reversing?p.reverseFactor:1):0;
+  e.thrustN=running?e.spool*e.maxThrustN*factor:0;
   e.n1=running?p.idleN1+e.spool*p.n1Range:Math.max(e.start==='hung'?p.idleN1*.9:e.start==='cranking'?e.startProgress*p.idleN1*(s.taca110?.9:1):0,e.spool*p.n1Range,Math.min(a.tas*p.windmillGain,p.windmillMaxN1));
   if(s.ural178&&running&&e.damageCause==='bird-strike')e.n1=p.idleN1+e.spool*p.n1Range*Math.sqrt(e.health);
  }

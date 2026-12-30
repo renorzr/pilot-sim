@@ -13,6 +13,7 @@ export function trainingSelection(recommended,saved,requestedId){
 }
 
 export const historyCovers={
+ 'history-ci605':'history/ci605',
  'history-us1549':'history/us1549',
  'history-qf32':'history/qf32',
  'history-sichuan8633':'history/sichuan8633',
@@ -32,6 +33,7 @@ function carrier(file,name,width){
  return {src:siteUrl('assets/brand/history-transition/'+file+'.svg'),name,width};
 }
 const historyBrands={
+ 'history-ci605':carrier('china-airlines-1993','CHINA AIRLINES',440),
  'history-us1549':carrier('us-airways','US AIRWAYS',460),
  'history-qf32':carrier('qantas','QANTAS',390),
  'history-sichuan8633':carrier('sichuan','四川航空 SICHUAN AIRLINES',374),

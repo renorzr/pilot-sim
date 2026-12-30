@@ -13,7 +13,9 @@
 
 飞行训练的 18 张[封面](public/assets/brand/training/)按[关卡 ID](game/src/missions/menu-catalog.js)命名，卡片与详情共用同一张 1600 × 900 WebP。飞机使用项目 `skyline-320-uv1-v2.glb`、鲨鳍小翼、`yunji/v2/paint-4096.png` 原始 UV 和游戏的舵面、起落架动画绑定离线渲染。左右侧由机位决定，机身字样及尾徽均来自原涂装。ImageGen 仅制作不含飞机的环境底图。机场和气象为场景示意，无法从外观直接辨认的故障通过飞行阶段、姿态和构型表现。所有课程、航班、时间和成绩均由游戏单独绘制。
 
-历史重现的 7 张[封面](public/assets/brand/history/)由 ImageGen 参照各关的机型、年代涂装与场景创作，统一导出为 1440 × 810 WebP。[事件 ID 映射](game/src/missions/menu-catalog.js)独立于分类和展示顺序。画面是情景示意，航空公司标识归各自权利人所有。日期、标题和成绩由界面单独绘制。
+历史重现的前 7 张[封面](public/assets/brand/history/)由 ImageGen 参照各关的机型、年代涂装与场景创作，统一导出为 1440 × 810 WebP。[事件 ID 映射](game/src/missions/menu-catalog.js)独立于分类和展示顺序。画面是情景示意，航空公司标识归各自权利人所有。日期、标题和成绩由界面单独绘制。
+
+[华航 605 封面](public/assets/brand/history/ci605.webp)由本项目 B747-400 v1 模型和华航 B-165 涂装在 WebGL 中渲染。机体、UV、1993 年色带、尾标和过渡页标识均以程序绘制，照片仅供目视比对。机型资料、参考影像、字体和重建步骤见 [B747-400](docs/B747-400.md)。
 
 航空公司涂装沿用[独立标识](public/assets/brand/cloudline_air_icon.svg)。
 [标准横版](public/assets/brand/cloudline_air_horizontal.svg)用于浅底，

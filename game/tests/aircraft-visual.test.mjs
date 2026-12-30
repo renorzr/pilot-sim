@@ -115,7 +115,7 @@ test('visual animation follows actual actuator positions and cannot repair or ch
 
 import {aircraftDefinition} from '../src/aircraft/registry.js';
 import {chooseTractor,noseRadius} from '../src/traffic/tractors.js';
-for(const id of ['a319','a320','a321-211','737-300','a330-203','a330-342','a380']){
+for(const id of ['a319','a320','a321-211','737-300','a330-203','a330-342','a380','b747-400']){
  test('authored nose tyres stay centred during coupling '+id,async()=>{
   const d=aircraftDefinition(id),appearance=d.defaultAppearance;
   const asset=d.visual.assetVersions[appearance.assetVersion];

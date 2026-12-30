@@ -1,3 +1,4 @@
+import {is747,switch747AutoThrust} from '../aircraft/b747-controls.js';
 import {runwayHeading} from '../airports/registry.js';
 import {RAD} from './constants.js';
 import {resetIls} from './ils.js';
@@ -23,7 +24,11 @@ export function loseILS(s){
  s.autoPilot=false;s.flightDirector=false;
 }
 export function jamFlaps(s){s.systems.flapsJammed=true;s.systems.jammedPosition=s.flapPosition;}
-export function toggleAutoThrust(s){if(s.result||!s.systems.autoThrustAvailable||s.systems.power&&s.systems.power.source!=='GEN')return false;s.autoThrust=!s.autoThrust;return true;}
+export function toggleAutoThrust(s){if(s.result||!s.systems.autoThrustAvailable||s.systems.power&&s.systems.power.source!=='GEN')return false;
+ if(is747(s))switch747AutoThrust(s);
+ else s.autoThrust=!s.autoThrust;
+ return true;
+}
 export function updateVisualReferences(s){
  const d=Math.hypot(s.x,Math.max(s.z,0));
  s.systems.visualReferences=s.y-aircraftDefinition(s).airframe.referenceHeight<=(s.weather.cloudBase??10000)&&d<=(s.weather.visibility??42000);

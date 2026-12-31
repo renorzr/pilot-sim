@@ -21,11 +21,25 @@ const routeFor=(a,b)=>AIRLINE_ROUTES.find(r=>r.origin===a&&r.destination===b);
 
 function AirportSearch({airports,slot,city,closeCity,select,availability}){
  const [query,setQuery]=useState(''),[open,setOpen]=useState(false);
- const field=useRef(null),list=useRef(null);
+ const root=useRef(null),field=useRef(null),list=useRef(null);
  const results=city?city.airports:searchAirports(airports,query);
  const expanded=!!city||open;
  function close(){setOpen(false);closeCity();setQuery('');}
  function choose(id){close();select(id);}
+ // Safari may blur the field with no next focus target before an option's
+ // click. Only a known outside interaction should dismiss the picker.
+ useEffect(()=>{
+  if(!expanded)return;
+  function outside(e){
+   if(!root.current?.contains(e.target))close();
+  }
+  document.addEventListener('pointerdown',outside,true);
+  document.addEventListener('focusin',outside,true);
+  return ()=>{
+   document.removeEventListener('pointerdown',outside,true);
+   document.removeEventListener('focusin',outside,true);
+  };
+ },[expanded,closeCity]);
  useEffect(()=>{
   if(city)list.current?.querySelector('button')?.focus({preventScroll:true});
  },[city?.id]);
@@ -39,14 +53,14 @@ function AirportSearch({airports,slot,city,closeCity,select,availability}){
   const buttons=[...list.current.querySelectorAll('button')],i=buttons.indexOf(e.target);
   buttons[i===-1?0:(i+(e.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length].focus();
  }
- return <div className="airport-search" onKeyDown={keys} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))close();}}>
+ return <div className="airport-search" ref={root} onKeyDown={keys}>
   <div className="search-field"><MagnifyingGlass/>
    <input type="search" ref={field} data-menu-focus placeholder="搜索城市或机场" aria-label="搜索城市或机场" aria-expanded={expanded}
     role="combobox" aria-controls="airport-results" autoComplete="off" value={query}
     onClick={()=>{closeCity();setOpen(true);}} onChange={e=>{closeCity();setOpen(true);setQuery(e.target.value);}}/>
    {expanded&&<MenuButton aria-label="关闭窗口" onClick={close}><X/></MenuButton>}
   </div>
-  {expanded?<div className="airport-results">
+  {expanded&&<div className="airport-results">
    <b>{city&&<>{city.name} · </>}{slot==='origin'?'始发机场':'目的机场'}</b>
    <div role="listbox" id="airport-results" aria-label="城市机场列表" ref={list}>
     {results.map(ap=><MenuButton role="option" aria-selected={false} key={ap.id} data-airport-option={ap.id}
@@ -55,7 +69,8 @@ function AirportSearch({airports,slot,city,closeCity,select,availability}){
     </MenuButton>)}
    </div>
    {!results.length&&<p role="status">未找到匹配的机场</p>}
-  </div>:<div className="search-hint">{slot==='origin'?'选择始发机场 · 点击地图上的城市':<><i/>选择目的机场 · 绿色为可飞目的地</>}</div>}
+  </div>}
+  <div className="search-hint" aria-hidden={expanded}>{slot==='origin'?'选择始发机场 · 点击地图上的城市':<><i/>选择目的机场 · 绿色为可飞目的地</>}</div>
  </div>;
 }
 

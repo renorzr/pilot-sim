@@ -61,22 +61,45 @@ export function measureMapRoute(segments,project){
  return {parts,length,sample};
 }
 export function routeMapBounds(points,focus){
- if(!focus)return{west:0,east:360,south:-60,north:90};
+ if(!focus)return{west:0,east:360,south:-90,north:90};
  const unwrapped=unwrap(points,points[0][0]),xs=unwrapped.map(p=>p[0]),ys=unwrapped.map(p=>p[1]),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys),padX=Math.max(.06,(maxX-minX)*.16),padY=Math.max(.06,(maxY-minY)*.18);
  return{west:minX-padX,east:maxX+padX,south:Math.max(-90,minY-padY),north:Math.min(90,maxY+padY)};
 }
-export function placeMapLabels(markers,width,height,{widthFor=()=>35,heightFor=()=>15}={}){
- const occupied=markers.map(p=>({left:p.x-8,right:p.x+8,top:p.y-8,bottom:p.y+8})),labels={};
- for(const m of markers){const w=widthFor(m),h=heightFor(m),candidates=[[12,-9],[12,h+4],[-w-12,-9],[-w-12,h+4],[-w/2,-h-4],[-w/2,h+14],[20,5],[-w-20,5],[12,-h-22],[-w-12,h+24]];
-  if(m.pin)candidates.unshift([-w/2,h+8]);
-  // Closely spaced airport centres can occupy all adjacent positions at
-  // world scale. Search further rows before accepting an overlap.
-  for(let i=2;i<=6;i++)for(const dx of [-w/2,12,-w-12]){
-   candidates.push([dx,i*(h+6)],[dx,h-i*(h+6)]);
-  }
+// The whole globe and a focused route share a single scale in CSS pixels.
+// Only a focused view needs room for pins above the route.
+export function mapViewport(view,width,height,focused){
+ const compact=height<360||width<600;
+ const margin=focused?(compact?28:44):Math.min(width,height)*.018;
+ const scale=Math.min(Math.max(1,width-2*margin)/(view.east-view.west),
+                      Math.max(1,height-2*margin)/(view.north-view.south));
+ return {compact,scale,cx:(view.west+view.east)/2,cy:(view.north+view.south)/2};
+}
+export function placeMapLabels(markers,width,height,{widthFor=()=>35,heightFor=()=>15,pinHeight=0}={}){
+ const occupied=markers.map(p=>({left:p.x-13,right:p.x+13,top:p.y-(p.pin&&pinHeight||13),bottom:p.y+13}));
+ const labels={};
+ for(const m of markers){
+  const w=widthFor(m),h=heightFor(m);
+  // Search outwards in rows, keeping the entire touch rectangle clear of
+  // other labels and markers. Clamp the candidates at the viewport edges.
   let best;
-  for(const[dx,dy]of candidates){const x=Math.max(2,Math.min(width-w-2,m.x+dx)),y=Math.max(h,Math.min(height-2,m.y+dy)),box={left:x-2,right:x+w+2,top:y-h,bottom:y+3},overlaps=occupied.filter(o=>box.left<o.right&&box.right>o.left&&box.top<o.bottom&&box.bottom>o.top).length;if(!best||overlaps<best.overlaps)best={x,y,box,overlaps};if(!overlaps)break;}
-  labels[m.id]={x:best.x,y:best.y};occupied.push(best.box);
+  for(let ring=0;ring<=6;ring++){
+   for(let row=-ring;row<=ring;row++){
+    for(let col=-ring;col<=ring;col++){
+     if(Math.max(Math.abs(row),Math.abs(col))!==ring)continue;
+     const x=Math.max(2,Math.min(width-w-2,m.x-w/2+col*(w/2+8)));
+     const y=Math.max(h+2,Math.min(height-2,m.y+h/2+row*(h/2+8)));
+     const box={left:x-2,right:x+w+2,top:y-h-2,bottom:y+2};
+     const overlaps=occupied.filter(o=>box.left<o.right&&box.right>o.left&&box.top<o.bottom&&box.bottom>o.top).length;
+     const distance=Math.hypot(x+w/2-m.x,y-h/2-m.y);
+     if(!best||overlaps<best.overlaps||(overlaps===best.overlaps&&distance<best.distance)){
+      best={x,y,box,overlaps,distance};
+     }
+    }
+   }
+   if(!best.overlaps)break;
+  }
+  labels[m.id]={x:best.x,y:best.y};
+  occupied.push(best.box);
  }
  return labels;
 }

@@ -347,10 +347,12 @@ dialog.menu-dialog.help-panel{width:min(760px,93vw);max-height:91dvh}
 .search-field input::-webkit-search-cancel-button{display:none}
 .airport-results,.search-hint{margin-top:.5em;font-size:max(12px,.76em)}
 .search-hint{display:flex;align-items:center;gap:6px;margin-left:1em;color:#2b4b68;text-shadow:0 1px 2px white}
+.search-hint[aria-hidden=true]{visibility:hidden}
 .search-hint i,.airport-results [data-reachable=true]::before{content:"";width:9px;height:9px;flex:none;border-radius:50%;background:#007768}
-.airport-results{border-radius:15px;padding:.6em;max-height:calc(96dvh - var(--search-top) - var(--search-height));overflow:auto}
+.airport-results{border-radius:15px;padding:.6em;max-height:calc(96dvh - var(--search-top) - var(--search-height));overflow:auto;overscroll-behavior:contain}
 .airport-results>b{padding:.45em;display:block}
 .airport-results button{width:100%;border-top:1px solid var(--rule);padding:.65em .45em;text-align:left;justify-content:start}
+.airport-results button span,.fleet-caption span,.flight-stop span{min-width:0;overflow-wrap:anywhere}
 .airport-results small{margin-left:auto}
 .airport-results button:is(:hover,:focus){background:#e0eeff}
 .route-panel{
@@ -433,28 +435,56 @@ dialog.menu-dialog.help-panel{width:min(760px,93vw);max-height:91dvh}
  .route-panel .enter-flight{font-size:1.1em;margin-top:6px}
 }
 @media(max-height:530px),(max-width:720px){
- .cloud-menu.page-airline{--search-top:82px;--search-height:34px;--head:46px;--rail:min(42vw,294px)}
- .page-airline #levels-title{font-size:21px}
- .route-panel{padding:10px 12px;font-size:13px}
- .airport-search{width:min(300px,calc(94vw - var(--rail)))}
- .search-hint{font-size:11px;margin-left:0}
- .map-tools{bottom:9vh}
- .map-tools button{width:34px;min-height:34px}
- .route-viewport{bottom:19vh;top:145px}
+ /* The menu already sits inside the safe-area insets. Size every track
+    from that box, including the space left after the panel and toolbar. */
+ .cloud-menu.page-airline{
+  --search-height:40px;
+  display:grid;grid-template-columns:minmax(0,1fr) clamp(235px,34%,310px);
+  grid-template-rows:auto auto minmax(168px,1fr) auto;
+  grid-template-areas:"header header" "search panel" "map panel" "tools panel";
+  gap:4px 12px;padding:0 10px 8px;overflow:auto;isolation:isolate;
+  -webkit-text-size-adjust:100%;
+ }
+ .page-airline .planner,.page-airline .route-planner{display:contents}
+ .route-planner::before,.route-planner::after{z-index:-1}
+ .page-airline .menu-header{grid-area:header;min-height:44px;height:auto;padding:2px 0}
+ .page-airline .menu-header .language-switch{margin-right:0}
+ .page-airline #levels-title{grid-area:header;place-self:center;margin:0;font-size:20px}
+ .page-airline .cloudline-mark{font-size:12px;letter-spacing:.04em;gap:.3em}
+ .airport-search,.route-panel,.map-tools,.route-viewport,.page-airline .map-attribution{
+  position:relative;inset:auto;min-width:0;width:auto;
+ }
+ .airport-search{grid-area:search}
+ .search-field{font-size:16px;padding-inline:12px}
+ .search-field input{width:0;font-size:16px}
+ .search-field button{min-width:36px}
+ .search-hint{font-size:12px;line-height:16px;margin:4px 0 0 8px}
+ .airport-results{position:absolute;inset:var(--search-height) 0 auto;max-height:min(46dvh,340px)}
+ .route-viewport{grid-area:map;min-height:0;overflow:hidden}
+ .map-tools{grid-area:tools;justify-self:start;gap:6px}
+ .map-tools button{width:40px;min-height:40px}
+ .page-airline .map-attribution{
+  grid-area:tools;place-self:center end;font-size:11px;text-align:right;
+  max-width:calc(100% - 186px);overflow-wrap:anywhere;
+ }
+ .page-airline .map-attribution[open]{
+  position:absolute;inset:auto 0 100% auto;max-width:100%;width:360px;z-index:3;text-align:left;
+ }
+ .route-panel{grid-area:panel;min-height:0;padding:10px 12px;font-size:14px}
  .runway-pair{grid-template-columns:1fr;gap:0}
  .runway-pair label{font-size:1em}
  .runway-pair select{width:54%}
- .page-airline .map-attribution{font-size:10px}
  .stage .flight-card.dispatch-card{padding:12px 16px}
 }
-@media(orientation:portrait) and (max-width:720px){
- .cloud-menu.page-airline{--rail:94vw;--edge:3vw}
- .airport-search{width:80vw}
- .route-panel{top:54vh}
- .route-viewport{right:2vw;bottom:55vh}
- .map-tools{bottom:47vh}
- .page-airline .map-attribution{bottom:48vh;right:4vw;left:auto}
- .page-airline .map-attribution[open]{max-width:90vw}
+@media(orientation:portrait) and (max-width:720px),(max-width:550px){
+ .cloud-menu.page-airline{
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto auto auto minmax(50vw,1fr) auto minmax(230px,1.25fr);
+  grid-template-areas:"header" "title" "search" "map" "tools" "panel";
+  row-gap:6px;
+ }
+ .page-airline #levels-title{grid-area:title;justify-self:start;margin-left:4px;font-size:23px}
+ .route-panel{margin-top:2px}
 }
 
 /* Keep camera controls beside the briefing, clear of its heading and actions. */

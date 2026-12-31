@@ -43,3 +43,34 @@ test('valid route preferences and viewport survive a briefing round trip',()=>{
  assert.equal(stale.origin,saved.origin);assert.equal(stale.bounds,null);assert(!stale.night);assert(!stale.randomEvents);
  assert(restorePlanner(AIRPORTS,null,null).randomEvents);
 });
+
+test('Beijing and Chengdu resolve directly in either order and Shanghai waits for a concrete airport at either end',()=>{
+ const cities=groupAirports(AIRPORTS);
+ for(const [from,to] of [['北京','成都'],['成都','北京']]){
+  let state=initialPlanner(AIRPORTS,null);
+  for(const [slot,name] of [['origin',from],['destination',to]]){
+   const [airport]=searchAirports(AIRPORTS,name);
+   const choice=pickCityAirport(cities.find(c=>c.name===name),slot,state);
+   assert.equal(choice.pickerOpen,false);
+   assert.equal(choice.state[slot],airport.id);
+   assert.equal(choice.state.focused,airport.id);
+   state=choice.state;
+  }
+  for(const slot of ['origin','destination']){
+   const other=slot==='origin'?'destination':'origin';
+   let current=state;
+   for(const airport of searchAirports(AIRPORTS,'上海')){
+    const pending=pickCityAirport(cities.find(c=>c.id==='shanghai'),slot,current);
+    assert(pending.pickerOpen);
+    assert.equal(pending.state,current);
+    const picked=pickPlannerAirport(current,pending.nextSlot,airport.id);
+    current=picked.state;
+    assert.equal(current.focused,airport.id);
+    assert.equal(current[slot],airport.id);
+    assert.equal(current[other],state[other]);
+    assert.equal(picked.nextSlot,other);
+    assert(AIRLINE_ROUTES.some(r=>r.origin===current.origin&&r.destination===current.destination));
+   }
+  }
+ }
+});

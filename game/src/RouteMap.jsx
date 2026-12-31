@@ -2,7 +2,7 @@ import {useCallback,useId,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {Airplane,GlobeHemisphereEast,Minus,Plus,Crosshair} from '@phosphor-icons/react';
 import {MenuButton} from './MenuComponents.jsx';
 import {t} from './i18n/index.js';
-import {longitudeNear,greatCircle,mapLandRings,mapRouteSegments,measureMapRoute,routeMapBounds,placeMapLabels,mapMarkerRadii} from './airports/map-projection.js';
+import {longitudeNear,greatCircle,mapLandRings,mapRouteSegments,measureMapRoute,routeMapBounds,mapViewport,placeMapLabels,mapMarkerRadii} from './airports/map-projection.js';
 import land from './airports/data/world-land.json' with {type:'json'};
 
 export const focusRoute=(a,b)=>routeMapBounds(greatCircle(a.data.airport,b.data.airport),true);
@@ -79,10 +79,8 @@ export function RouteMap({cities,origin,destination,slot,bounds,changeBounds,ava
   observer.observe(frame.current);
   return ()=>observer.disconnect();
  },[]);
- const compact=height<360||width<600;
- const view=bounds||world,cx=(view.west+view.east)/2,cy=(view.north+view.south)/2;
- const margin=compact?20:44,w=Math.max(60,width-margin*2),h=Math.max(45,height-margin*2);
- const scale=Math.min(w/(view.east-view.west),h/(view.north-view.south));
+ const view=bounds||world;
+ const {compact,cx,cy,scale}=mapViewport(view,width,height,!!bounds);
  const point=useCallback((lon,lat)=>({x:width/2+(lon-cx)*scale,y:height/2-(lat-cy)*scale}),[width,height,cx,cy,scale]);
  const project=({longitude,latitude})=>point(longitudeNear(longitude,cx),latitude);
  // Keep land in geographic units. Resizing and zooming need only change
@@ -107,9 +105,10 @@ export function RouteMap({cities,origin,destination,slot,bounds,changeBounds,ava
   });
  }).filter(m=>m.x>=6&&m.x<=width-6&&m.y>=6&&m.y<=height-6)
   .sort((a,b)=>Number(Boolean(b.pin))-Number(Boolean(a.pin)));
- const font=compact?11:Math.min(18,Math.max(13,width/64));
- const textWidth=m=>Array.from(m.label).reduce((n,c)=>n+(/\p{Script=Han}/u.test(c)?1:.61)*font,0)+(m.pin?18:2);
- const labels=placeMapLabels(markers,width,height,{widthFor:textWidth,heightFor:m=>font+(m.pin?10:3)});
+ const font=compact?13:Math.min(18,Math.max(13,width/64));
+ const pinSize=compact?10:15,labelHeight=compact?32:font+13;
+ const textWidth=m=>Math.max(44,Array.from(m.label).reduce((n,c)=>n+(/\p{Script=Han}/u.test(c)?1:.64)*font,0)+(m.pin?18:8));
+ const labels=placeMapLabels(markers,width,height,{widthFor:textWidth,heightFor:()=>labelHeight,pinHeight:bounds?pinSize*2.6:0});
  const radii=mapMarkerRadii(markers);
  function zoom(factor){
   const dx=(view.east-view.west)*factor/2,dy=(view.north-view.south)*factor/2;
@@ -130,19 +129,18 @@ export function RouteMap({cities,origin,destination,slot,bounds,changeBounds,ava
     {!selecting&&<AnimatedRoute key={origin.id+'-'+destination.id} route={route} compact={compact} focused={!!bounds}/>}
     {markers.map(m=>{
      const label=labels[m.id],r=radii[m.id],color=m.pin?'#005efa':m.reachable?'#007768':'#49617c';
-     const pinSize=compact?10:15;
-     const labelWidth=textWidth(m),labelHeight=font+10;
+     const labelWidth=textWidth(m),midY=label.y-labelHeight/2;
      return <g key={m.id} data-menu-focus data-city-id={m.city.id} data-airport-id={m.city.airports.length===1?m.city.airports[0].id:undefined}
       data-pin={m.pin?m.ap.id:undefined} data-reachable={m.reachable} role="button" tabIndex="0"
       aria-label={m.label} className="route-marker" onClick={()=>chooseCity(m.city)}
       onKeyDown={e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();chooseCity(m.city);}}}>
-      {!bounds&&<line x1={m.x} y1={m.y} x2={label.x+labelWidth/2} y2={label.y-font/2} stroke={color} strokeOpacity=".5" pointerEvents="none"/>}
+      {!bounds&&<line x1={m.x} y1={m.y} x2={label.x+labelWidth/2} y2={midY} stroke={color} strokeOpacity=".5" pointerEvents="none"/>}
       {m.pin&&bounds&&<path transform={`translate(${m.x} ${m.y}) scale(${pinSize/15})`} d="M0 0Q-15 -13 -15 -23A15 15 0 1 1 15 -23Q15 -13 0 0Z" fill={color} stroke="white" strokeWidth="2"/>}
       <circle cx={m.x} cy={m.y} r={r.hit} fill="transparent"/>
       <circle cx={m.x} cy={m.y-(m.pin&&bounds?pinSize*1.52:0)} r={m.pin&&bounds?pinSize*.4:r.dot} fill={m.pin&&bounds?'white':color} stroke="white" strokeWidth="1.6"/>
       <g className="marker-label">
-       {m.pin&&<rect x={label.x} y={label.y-labelHeight+3} width={labelWidth} height={labelHeight} rx={labelHeight/2} fill="white"/>}
-       <text x={label.x+labelWidth/2} y={label.y-(m.pin?3:0)} textAnchor="middle" fill={m.pin?'#072448':color} fontSize={font} fontWeight="700">{m.label}</text>
+       <rect x={label.x} y={label.y-labelHeight} width={labelWidth} height={labelHeight} rx={labelHeight/2} fill={m.pin?'white':'transparent'}/>
+       <text x={label.x+labelWidth/2} y={midY+font*.35} textAnchor="middle" fill={m.pin?'#072448':color} fontSize={font} fontWeight="700">{m.label}</text>
       </g>
      </g>;
     })}

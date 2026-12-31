@@ -1,3 +1,4 @@
+import {ThrustLever} from '../ThrustLever.jsx';
 import {FCU,FlapControl} from '../CockpitPanels.jsx';
 import {Canvas,heading,pfd} from '../Instruments.jsx';
 import {cycleAutoBrake,KT,setDetent,setEngineLever,toggleGear,toggleReverse} from '../flight.js';
@@ -67,7 +68,7 @@ function Instruments({state:s}){
  </>;
 }
 
-function Quadrant({state:s,onAction}){
+function Quadrant({state:s,onAction,touch}){
  const max=groundActive(s)?aircraftDefinition(s).thrust.taxiLeverMax*100:100;
  const disabled=!!s.result||groundFrozen(s);
  return <div className="b744-quadrant">
@@ -80,9 +81,9 @@ function Quadrant({state:s,onAction}){
     const percent=Math.round(leverPosition(s,e)*100);
     return <label key={e.id} data-override={e.lever!=null&&!(e.id===0&&s.ci605?.roll?.fromLink)}>
      {e.id+1}
-     <input type="range" min="0" max={max} value={percent} disabled={disabled}
+     <ThrustLever touch={touch} min="0" max={max} value={percent} disabled={disabled}
       aria-label={'THR '+(e.id+1)} aria-valuetext={percent+'%'}
-      onChange={event=>{const v=Number(event.target.value)/100;onAction(f=>setEngineLever(f,e.id,v));}}/>
+      onSet={v=>onAction(f=>setEngineLever(f,e.id,v))}/>
      <output>{percent}</output>
     </label>;
    })}
@@ -93,12 +94,12 @@ function Quadrant({state:s,onAction}){
  </div>;
 }
 
-function Controls({state:s,onAction,brakePointer}){
+function Controls({state:s,onAction,brakePointer,touch}){
  const d=aircraftDefinition(s),moving=Math.abs(s.gearPosition-Number(s.gear))>.02;
  const brake=autoBrakeIndication(s),reversing=s.engines.filter(e=>engineMode(e)==='REV').length;
  const reverse=s.engines.some(e=>e.reversePosition>0)?(reversing?'REV '+reversing:'TRANS'):s.reverse?'SEL':'OFF';
  return <section className={'controls '+d.cockpit.controlsClass} aria-label="飞机构型与推力">
-  <Quadrant state={s} onAction={onAction}/>
+  <Quadrant touch={touch} state={s} onAction={onAction}/>
   <div className="switches">
    <button className="cockpit-switch" aria-label="起落架 G" aria-pressed={s.gear} disabled={groundActive(s)||holdConfiguration(s)} onClick={()=>onAction(toggleGear)}>
     <span>GEAR <kbd>G</kbd> {s.gear?'DN':'UP'}</span>

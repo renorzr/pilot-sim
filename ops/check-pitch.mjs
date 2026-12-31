@@ -157,6 +157,29 @@ async function retryExterior(){
  await key('Digit2','2');
  await b.waitFor('!!document.querySelector(".external-camera-input")');
 }
+async function independentPanels(){
+ await hit('.external-instruments .pfd');
+ assert(await b.evaluate(`(()=>{
+  const panel=document.querySelector('.external-instruments');
+  return panel.scrollWidth<=panel.clientWidth+1&&panel.scrollHeight<=panel.clientHeight+1;
+ })()`),'Instrument labels clipped');
+ assert.equal(await b.evaluate('document.querySelectorAll(".fcu-panel").length'),0);
+ const mode=await b.evaluate('window.__flightSim.snapshot().autoPilot');
+ await click('.autopilot-toggle');
+ await b.waitFor('!!document.querySelector(".touch-autopilot")');
+ assert.equal(await b.evaluate('document.querySelectorAll(".fcu-panel").length'),1);
+ assert(await b.evaluate(`(()=>{
+  const metrics=[...document.querySelectorAll('.external-metrics output')];
+  return metrics.length===4&&metrics.every(el=>el.clientWidth&&el.clientHeight&&el.innerText);
+ })()`),'Missing flight data alongside autopilot');
+ await hit('.touch-autopilot .fcu-step-buttons button');
+ await layout('#throttle');
+ await click('.autopilot-toggle');
+ await b.waitFor('!document.querySelector(".touch-autopilot")');
+ assert.equal(await b.evaluate('window.__flightSim.snapshot().autoPilot'),mode);
+ await click('.external-instruments-toggle');
+ await b.waitFor('!!document.querySelector(".external-instruments")');
+}
 async function expandedLayout(sizes){
  for(const [w,h] of sizes){
   if(w===932)await b.send('Emulation.setSafeAreaInsetsOverride',{insets:{left:44,right:34,bottom:20}});
@@ -164,10 +187,11 @@ async function expandedLayout(sizes){
   await size(w,h);
   await layout('#throttle');
   if(w===932)assert(await b.evaluate('document.querySelector(".stage").getBoundingClientRect().left===44'));
-  await hit('.external-instruments .fcu-step-buttons button');
+  await independentPanels();
   console.log(Date.now()-start,'expanded',w,h);
   if(w!==390||h===844)await b.screenshot(evidence+'/expanded-'+w+'-'+h+'.png');
   await retryExterior();
+  if(!await b.evaluate('!!document.querySelector(".external-instruments")'))await click('.external-instruments-toggle');
  }
 }
 async function hit(selector){
@@ -190,7 +214,7 @@ async function landscape(){
  await click('.external-instruments-toggle');
  await b.waitFor('!!document.querySelector(".external-instruments")');
  await layout('#throttle');
- await hit('.external-instruments .fcu-step-buttons button');
+ await independentPanels();
  await click('.external-instruments-toggle');
 }
 // An exterior percentage height on the inner panel used to let the

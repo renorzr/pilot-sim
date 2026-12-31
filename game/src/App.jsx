@@ -46,7 +46,7 @@ import {arrivalTimeOfDay} from './missions/arrival-state.js';
 import {createDestinationPreview,canPrepareDestination}from './views/destination-preparation.js';
 import {createCruiseTransition,advanceCruiseTransition,commitCruiseTransition,cruiseVisualFlight}from './views/cruise-transition.js';
 import {LoadingProgress}from './LoadingProgress.jsx';
-import {ViewSelector,ExternalView} from './ExternalView.jsx';
+import {AutopilotButton,ViewSelector,ExternalView} from './ExternalView.jsx';
 import {FlightViews,setViewMode,orbitView,zoomView,resetView,resetCameraTransition} from './views/view-state.js';
 import {activeView,onApron,createAirportPresentation,advanceAirportPresentation,finishAirportPresentation,airportPresentationActive}from './views/airport-presentation.js';
 import {airlineRetryOptions,arrivalPreview,canSkipCruise} from './missions/airline.js';
@@ -101,9 +101,9 @@ function AlertButton({state,act}){
   tone?.sound==='takeoffHorn'?'TAKEOFF CONFIG · 间歇喇叭':tone?'LANDING GEAR · 持续喇叭':'GPWS';
  const ack=()=>act(s=>{
   // A click on a disappearing configuration warning cannot acknowledge the next fault.
-  if(s.alerts?.items.some(v=>!v.acknowledged&&(!config.length||config.some(c=>c.id===v.id))))confirmAction(s);
+  if(s.alerts?.items.some(v=>!v.acknowledged&&(config.length?config:visible).some(c=>c.id===v.id)))confirmAction(s);
  });
- return <button className={`aural-ack ${config.length?'configuration-warning ':''}${config.length||state.flightEnvelope?.conditions.some(v=>v.level==='warning')?'envelope-warning':''}`}
+ return <button key={visible.map(v=>v.id).join(',')} className={`aural-ack ${config.length?'configuration-warning ':''}${config.length||state.flightEnvelope?.conditions.some(v=>v.level==='warning')?'envelope-warning':''}`}
   onClick={ack} aria-label={config.length?'仅抑制当前构型告警重复声音':'确认并消除告警声音'}>
   {config.length>0&&<strong>{title} · {config.map(v=>v.label).join(' · ')}</strong>}
   {other.length>0&&<span>{other.map(v=>v.label).join(' · ')} · </span>}
@@ -127,7 +127,8 @@ export function App(){
   const airlineDraft=useRef(null);
   const language=useLanguage();
   const[touch,setTouch]=useState(()=>window.matchMedia('(pointer: coarse)').matches);
-  const[touchInstruments,setTouchInstruments]=useState(false);
+  const [touchPanel,setTouchPanel]=useState(null);
+  const togglePanel=name=>setTouchPanel(current=>current===name?null:name);
   const scenery=useRef(null),flight=useRef(null),keys=useRef(new Set()),brakePointerId=useRef(null),running=useRef(false),sound=useRef(null),pointerStick=useRef(null),rate=useRef(1),rateOrigin=useRef(null),lastSpoken=useRef(0);
   const [clock]=useState(()=>createFlightClock());
   const [views]=useState(()=>new FlightViews());
@@ -395,7 +396,7 @@ export function App(){
     }
     setRadioLanguage(flight.current,getLanguage());
     presentation.current=createAirportPresentation(flight.current);setPresenting(!!presentation.current?.active);startedRef.current=autoStart;
-    setSelectionError('');setShowLevels(false);
+    setTouchPanel(null);setSelectionError('');setShowLevels(false);
     lastSpoken.current=0;sound.current?.resetSpeech();resetRate();setState({...flight.current});setStarted(autoStart);setHelp(false);updatePlaying(autoStart);if(autoStart)sound.current?.start().catch(()=>{});
   },[updatePlaying,resetRate,handleAirportChange,clearCx780Stop,flightPaused,views]);
   function retryAirport(){
@@ -880,7 +881,7 @@ export function App(){
   };
   const touchFlight=touch&&started&&!temporary&&!showLevels&&!help&&!state.result&&!intro&&!rescuing&&!cutsceneActive;
   const yoke=is747(state)?'747':state.systems.power?'737':null;
-  const instrumentsOpen=touch?touchInstruments:externalInstruments;
+  const instrumentsOpen=touch?touchPanel==='instruments':externalInstruments;
   const languageSwitch=<button data-menu-focus={showLevels||resultActive} className="language-switch" onClick={()=>setLanguage(language==='zh'?'en':'zh')} aria-label={language==='zh'?'切换至英语':'Switch to Chinese'} title={language==='zh'?'切换至英文界面和英语通话':'Chinese interface and radio'}>{language==='zh'?'EN':'ZH'}</button>;
   const statusLine=<div className={`instruction ${state.warning||state.flightEnvelope?.conditions.length||state.mission?.alert||state.terrain?.level||state.routeProtection?.warning||state.atc?.deviation&&(state.atc.seconds>=6||state.atc.terrainPriority)?'caution':''}`} role="status">{state.warning||state.flightEnvelope?.conditions.length?<Warning weight="fill"/>:<span className="status-dot"/>}<span>{instruction}</span></div>;
   const utilities=<>
@@ -917,23 +918,27 @@ export function App(){
     {!temporary&&<>
     <fieldset {...flightControls}>
     {!resultActive&&displayViewMode==='cockpit'&&<div className="cockpit-rig" ref={cockpitRig}><CockpitFrame state={state} frameRef={cockpitTrim}/><SichuanWindshield state={state}/><Instruments state={state} onAction={playing&&!touch&&!showLevels&&!help&&!cutsceneActive&&!intro?act:null}/>
-    {(!touch||is747(state))&&<FCU state={state} onAction={act} physical/>}
+    {!touch&&<FCU state={state} onAction={act} physical/>}
     {!touch&&<AircraftControls key={inputReset} state={state} onAction={act} brakePointer={brakePointer}/>}
     </div>}
-    {!resultActive&&(touchFlight||viewMode!=='cockpit')&&!pushing&&!showLevels&&!help&&!intro&&!rescuing&&<ExternalView inputReset={inputReset} state={state} onAction={act} instrumentActive={playing&&!cutsceneActive} brakePointer={brakePointer} expanded={instrumentsOpen} stick={!touch&&<StickReadout yoke={yoke} ground={ground} pitch={state.stickPitch} roll={state.stickRoll} pointer={stickPointer}/>}/>}
+    {!resultActive&&(touchFlight||!touch&&viewMode!=='cockpit'&&!pushing)&&!showLevels&&!help&&!intro&&!rescuing&&<ExternalView touch={touch} inputReset={inputReset} state={state} onAction={act} instrumentActive={playing&&!cutsceneActive} brakePointer={brakePointer} expanded={instrumentsOpen} stick={!touch&&<StickReadout yoke={yoke} ground={ground} pitch={state.stickPitch} roll={state.stickRoll} pointer={stickPointer}/>}/>}
     {!touch&&!resultActive&&viewMode==='cockpit'&&!showLevels&&!help&&!pushing&&!intro&&!rescuing&&<div className="cockpit-stick-panel"><StickReadout yoke={yoke} ground={ground} pitch={state.stickPitch} roll={state.stickRoll} pointer={stickPointer}/></div>}
+    {touchFlight&&touchPanel==='ap'&&<section className="touch-autopilot" aria-label="自动驾驶面板">
+      <FCU touch state={state} onAction={act}/>
+    </section>}
     {touchFlight&&!pushing&&<aside className="touch-controls" aria-label="触屏操纵">
       <StickReadout yoke={yoke} ground={ground} pitch={state.stickPitch} roll={state.stickRoll} pointer={stickPointer}/>
       <button {...brakePointer} aria-pressed={state.brake}>刹车</button>
-      <AircraftControls key={inputReset} state={state} onAction={act}/>
+      <AircraftControls touch key={inputReset} state={state} onAction={act}/>
     </aside>}
     </fieldset>
     {!resultActive&&!rescuing&&<header className="toolbar">
-      {!showLevels&&!help&&!pushing&&!intro&&<ViewSelector exteriorLocked={!exteriorAllowed(state)} mode={viewMode} onSelect={selectView} touch={touch} expanded={instrumentsOpen} onToggle={()=>touch?setTouchInstruments(v=>!v):setExternalInstruments(v=>!v)}/>}
-      <div className="level-toolbar">
+      {!showLevels&&!help&&!pushing&&!intro&&<ViewSelector exteriorLocked={!exteriorAllowed(state)} mode={viewMode} onSelect={selectView} touch={touch} expanded={instrumentsOpen} onToggle={()=>touch?togglePanel('instruments'):setExternalInstruments(v=>!v)}/>}
+      {touchFlight&&pushing&&<button className="external-instruments-toggle" aria-pressed={instrumentsOpen} onClick={()=>togglePanel('instruments')}>仪表</button>}
+      {touchFlight?<AutopilotButton state={state} open={touchPanel==='ap'} onToggle={()=>togglePanel('ap')}/>:<div className="level-toolbar">
         <MenuButton data-menu-focus={!playing} className="level-menu-button" onClick={openLevels} aria-label="选择关卡" title="选择关卡"><SquaresFour weight="fill"/></MenuButton>
         <span className="current-level-title">{state.trainingFlight&&<>{state.trainingFlight.number} · </>}{level.optionalFor?'可选挑战':state.airline?.flight?.number??String(level.order).padStart(2,'0')} · {level.title}{state.mission?.practice&&<small> · 阶段练习</small>}</span>
-      </div>
+      </div>}
       {!touchFlight&&statusLine}
       <div className="toolbar-actions">
         {state.kaiTak&&<button className="kt-wiper" aria-label="雨刷 R" aria-pressed={state.kaiTak.wiper} onClick={()=>act(toggleWiper)}>WIPER</button>}
@@ -987,7 +992,14 @@ export function App(){
       <PauseMenu onExport={exportDiagnostics} onResume={pause} onHelp={openHelp} onMenu={openLevels}/>}
     {showCard&&<Briefing onRetry={retryAirport} onEditRoute={openLevels} state={state} onReset={reset} onStart={start} onRunway={()=>{act(skipUralDeparture);start();}} onHelp={openHelp} loaded={loaded} error={error} loadingProgress={loadingProgress}/>}
     {!showLevels&&state.result&&resultPanel&&(!tacaPrelude||failureState.revealing)&&!help&&!rescuing&&<LevelResult prelude={failureState?.active} cx780Caption={cx780Caption} onPractice={()=>reset(null,false,{historical:{mode:state.historical?.mode,practice:true,finalApproach:true}})} onClose={toggleResult} state={state} onRetry={retryStage} onRestart={()=>reset(state.mode,true)} onNext={()=>reset(null,false,{levelId:nextLevel(state.levelId,aircraftSelectionAvailable(level)?state.aircraft.model:undefined,{runways:state.runways}).id,...(aircraftSelectionAvailable(level)?{aircraft:state.aircraft}:{})})} onMenu={openLevels}/>}
-    {!temporary&&!resultActive&&!rescuing&&<footer className="cockpit-footer">{touchFlight&&utilities}<span className="flight-label"><span className="status-dot"/>{state.ci605?.story?<b>CAL 605 · {state.kaiTak.round} / FUEL {Math.round(state.ci605.story.fuel)} kg</b>:<>{state.weight.toFixed(1)} t · 风 {Math.round(wind.directionDeg)}° / {Math.round(wind.speedKt)} kt</>}</span><div className="keyboard-legend"><Keyboard/><span><kbd>↑↓←→</kbd>{yoke?'YOKE':'侧杆'}</span>{state.sichuan&&<span><kbd>O</kbd>面罩</span>}<span><kbd>F / ⇧F</kbd>襟翼</span><span><kbd>G</kbd>起落架</span><span><kbd>Z</kbd>怠速</span><span><kbd>W/S</kbd>推力杆</span><span><kbd>空格</kbd>刹车</span></div>{!state.historical&&!state.af447&&<FastForwardButton scale={timeScale} onChange={setHeldRate} cancelKey={fastForwardReset} disabled={!playing||!loaded||showLevels||help||!!error||!!state.result||!canSichuanAccelerate(state)}/>}<fieldset {...flightControls}><button className="retry-button" onClick={()=>reset(state.mode,true)} disabled={!loaded||!!error} title="从头重试"><ArrowCounterClockwise/></button></fieldset></footer>}
+    {!temporary&&!resultActive&&!rescuing&&<footer className="cockpit-footer">{touchFlight&&<>
+      <button className="more-toggle" aria-label="更多操作" aria-expanded={touchPanel==='more'} onClick={()=>togglePanel('more')}>•••</button>
+      {touchPanel==='more'&&<div className="touch-utilities" onClick={()=>setTouchPanel(null)}>
+        <MenuButton data-menu-focus={!playing} onClick={openLevels} aria-label="选择关卡"><SquaresFour weight="fill"/></MenuButton>
+        {utilities}
+        <fieldset {...flightControls}><button className="retry-button" onClick={()=>reset(state.mode,true)} disabled={!loaded||!!error} title="从头重试"><ArrowCounterClockwise/></button></fieldset>
+      </div>}
+    </>}<span className="flight-label"><span className="status-dot"/>{state.ci605?.story?<b>CAL 605 · {state.kaiTak.round} / FUEL {Math.round(state.ci605.story.fuel)} kg</b>:<>{state.weight.toFixed(1)} t · 风 {Math.round(wind.directionDeg)}° / {Math.round(wind.speedKt)} kt</>}</span><div className="keyboard-legend"><Keyboard/><span><kbd>↑↓←→</kbd>{yoke?'YOKE':'侧杆'}</span>{state.sichuan&&<span><kbd>O</kbd>面罩</span>}<span><kbd>F / ⇧F</kbd>襟翼</span><span><kbd>G</kbd>起落架</span><span><kbd>Z</kbd>怠速</span><span><kbd>W/S</kbd>推力杆</span><span><kbd>空格</kbd>刹车</span></div>{!state.historical&&!state.af447&&<FastForwardButton scale={timeScale} onChange={setHeldRate} cancelKey={fastForwardReset} disabled={!playing||!loaded||showLevels||help||!!error||!!state.result||!canSichuanAccelerate(state)}/>}{!touchFlight&&<fieldset {...flightControls}><button className="retry-button" onClick={()=>reset(state.mode,true)} disabled={!loaded||!!error} title="从头重试"><ArrowCounterClockwise/></button></fieldset>}</footer>}
     {resultActive&&<FailureOverlay status={failureState}/>}
     {resultActive&&replayState?.power&&!resultPanel&&<output className="classic-replay">
      {replayState.stage?.toUpperCase()} BUS {replayState.power.source} · APU {replayState.power.apu.toUpperCase()}
@@ -1005,7 +1017,7 @@ export function App(){
       onNavigate={()=>{selection.current++;setSelectionError('');}}
       onChoose={chooseMission}
       onResume={()=>{diagnostics.mark('resume',flight.current.airportId);setShowLevels(false);updatePlaying(true);sound.current?.start().catch(()=>{});}}
-      onClose={()=>{selection.current++;setSelectionError('');setShowLevels(false);}}/>}
+      onClose={()=>{selection.current++;setTouchPanel(null);setSelectionError('');setShowLevels(false);}}/>}
     {entry&&<EntryTransition key={entry.request} origin={entry.origin} brand={entry.brand} ready={showCard} onCovered={initializeEntry}
       onCancel={cancelEntry} onFinish={finishEntry}/>}
     {help&&<MenuDialog name="help" title="操作说明" onClose={()=>setHelp(false)}><p className="help-level-note">当前：{level.title} · {level.keys}</p><div className="help-grid">{[['1 / 2','驾驶舱 / 机外'],['↑ / ↓','前推压头 / 后拉抬头'],['← / →','滚入 / 反向改平'],['Shift','按住精细操纵'],['W / S','增减推力杆'],['F / ⇧F','襟翼放 / 收一档'],['G','起落架'],['Q / E','方向舵左 / 右（默认辅助）'],['I / A','APPR 预位 / AP1'],['D / U','FD / 自动推力'],['B / M','扰流板预位 / 自动刹车'],['Z / L','IDLE / CL 档'],['V','反推'],['空格','手动刹车'],...(state.sichuan?[['O','佩戴氧气面罩']]:[])].filter(([key])=>!state.historical&&!state.sichuan&&!state.af447||!['I / A','D / U','B / M','Z / L','V'].includes(key)).map(([key,label])=><div key={key}><kbd>{key}</kbd><span>{label}</span></div>)}</div>{state.af447?null:state.sichuan?<p className="help-tip"><strong>保持飞机，权衡供氧与下降时机。</strong><br/>按O打开或放下面罩。按住操纵区稳住飞机，再松手完成释放、拉近、贴合固定与供氧检查。失误需要重来；按住操纵区不能同时操作面罩。暂停会松开操作，飞机不会自动代飞。有效供氧前不能切机外视角；低温影响独立累积，沿安全航路下降后逐步缓解。副驾驶始终无法协助操纵；第二机长只协助导航、通信和检查，全程由你手飞。手动推力W / S，接地Z收怠速并按空格人工制动，自动刹车和反推不可用。</p>:state.qf32?<p className="help-tip"><strong>先稳定，再评估剩余能力。</strong><br/>处置阶段可使用AP并由机组管理推力。按实际重量与受损构型准备返场，备用放轮需要时间。手动接管后用W / S控速，接地后收推力、反推和人工制动。T或流程面板可中止进近并重新安排，损伤与燃油状态继续保留。停稳后核对消防报告与安全出口。</p>:state.historical?<p className="help-tip"><strong>决策阶段由副驾驶操纵，确认水上迫降后由你手飞。</strong><br/>保持收轮，按能量逐级选择 CONF 2。用姿态管理空速，顺河对正，保持机翼平稳并轻柔拉平。入水后由水阻减速，等待漂浮稳定与撤离。提前接管和末进近均为练习，不计正式成绩。<br/>手动阶段可选择自由操纵、河面或具体跑道导航。空速稳定仍在消耗高度；为放轮、襟翼和制动保留余量。</p>:<p className="help-tip"><strong>松键回杆，飞机保留已有姿态；反向操纵逐步改平。</strong><br/>完整进近：I 预位，按指引减速放襟翼、放轮并完成着陆检查。AP1 可辅助截获与跟踪，200 英尺以下手动接管。30 英尺附近拉平，Z 收到 IDLE，接地后反推与制动。不稳定时点击复飞或将推力杆推至 TOGA；着陆关卡随后按 ND 继续返场，最终落地停稳才通关。</p>}{!showLevels&&<button data-menu-focus className="text-button rudder-assist-toggle" disabled={paused} aria-pressed={state.controls.rudderAssist} onClick={()=>act(f=>{f.controls.rudderAssist=!f.controls.rudderAssist;})}>方向舵辅助：{state.controls.rudderAssist?'开启':'关闭'} · Q / E 手动修正</button>}<button data-menu-focus className="text-button cloud-quality-toggle" onClick={()=>cycleClouds()}>{cloudLimit==='low'?'云层画质上限 · 低':'云层画质上限 · 中'}</button><button data-menu-focus className="text-button cabin-motion-toggle" onClick={()=>cycleCabin()}>驾驶舱颠簸：{cabinScale===1?'标准':cabinScale===.35?'减弱':'关闭'}</button>{!showLevels&&<button data-menu-focus className="primary-button" onClick={()=>{setHelp(false);if(!state.result)pause();}} disabled={!loaded||!!error}><Play weight="fill"/>{started?'继续飞行':'明白，开始飞行'}</button>}<p className="help-tip">机外方向键始终按飞机自身方向操纵。机外视角默认从机尾跟随；拖动画面空白处环绕，滚轮或双指缩放，双击回到机尾。暂停时仍可观察。</p>{!state.historical&&!state.af447&&<p className="help-tip">底部快进：按住 2×，上拖 4×，长距离上拖 8×，松开恢复正常速度。</p>}<p className="help-shortcuts">{state.historical||state.af447?'P 暂停 · 杆位框可拖动':'P 暂停 · K 重试阶段 · X 高空 2× · 杆位框可拖动'}</p></MenuDialog>}

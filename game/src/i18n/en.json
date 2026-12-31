@@ -1,4 +1,7 @@
 {
+  "自动驾驶面板": "Autopilot panel",
+  "更多操作": "More controls",
+  "飞行数据": "Flight data",
   "重新加载": "Retry loading",
   "页面在载入期间重新打开，请重试此航班。": "The page reopened during loading. Retry loading this flight.",
   "机场场景初始化失败，请重试。": "Airport initialization failed. Please retry.",

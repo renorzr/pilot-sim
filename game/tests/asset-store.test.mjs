@@ -673,6 +673,13 @@ test('split client synchronizes untracked media while compiler inputs and missin
  await put('game/aircraft-review.html','changed');await build();
  await rm(join(root,'game/dist/client/assets/main.js'));await build();
  assert.equal(builds,7);
+ // Once the offline inventory participates in the graph, even dynamically
+ // requested media must invalidate the compiled manifest.
+ const {viteFingerprint}=await import('../../ops/lib/vite-inputs.mjs');
+ const plugin='game/scripts/offline-build.mjs';
+ await put(plugin,'offline');
+ const key=sha256=>viteFingerprint(new CheckContext(root),{base:'/'},[{path:'assets/extra.svg',sha256}],[dep,plugin]);
+ assert.notEqual(await key('before'),await key('after'));
 }));
 
 test('previous frozen packs seed independent objects, reject bad digests and ignore links',()=>fixture(async dir=>{

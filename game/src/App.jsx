@@ -229,7 +229,7 @@ export function App(){
   },[language,publish]);
   useEffect(()=>{preloadTacaSpeech(flight.current);preloadAf447Speech(flight.current);preloadHistoricalSpeech(flight.current);preloadQf32Speech(flight.current);preloadSichuanSpeech(flight.current);},[state.levelId,language]);
   useEffect(()=>{preloadRescueAudio(flight.current);},[state.levelId,language]);
-  useEffect(()=>{preloadFailureAudio(flight.current);},[state.levelId,language]);
+  useEffect(()=>{if(!showLevels)preloadFailureAudio(flight.current);},[showLevels,state.levelId,language]);
   const resetRate=useCallback(()=>{rate.current=1;rateOrigin.current=null;setTimeScale(1);setFastForwardReset(n=>n+1);},[]);
   const handleAirportChange=useCallback(({continuous=false}={})=>{
     if(continuous){
@@ -917,7 +917,7 @@ export function App(){
     {!resultActive&&displayViewMode==='exterior'&&!showLevels&&!help&&!intro&&!rescuing&&<div className="external-camera-input" {...orbitPointers} aria-label="机外镜头操作区"/>}
     {!temporary&&<>
     <fieldset {...flightControls}>
-    {!resultActive&&displayViewMode==='cockpit'&&<div className="cockpit-rig" ref={cockpitRig}><CockpitFrame state={state} frameRef={cockpitTrim}/><SichuanWindshield state={state}/><Instruments state={state} onAction={playing&&!touch&&!showLevels&&!help&&!cutsceneActive&&!intro?act:null}/>
+    {!resultActive&&displayViewMode==='cockpit'&&<div className="cockpit-rig" ref={cockpitRig}>{!showLevels&&<CockpitFrame state={state} frameRef={cockpitTrim}/>}<SichuanWindshield state={state}/><Instruments state={state} onAction={playing&&!touch&&!showLevels&&!help&&!cutsceneActive&&!intro?act:null}/>
     {!touch&&<FCU state={state} onAction={act} physical/>}
     {!touch&&<AircraftControls key={inputReset} state={state} onAction={act} brakePointer={brakePointer}/>}
     </div>}

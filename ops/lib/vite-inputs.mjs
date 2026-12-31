@@ -58,5 +58,7 @@ export async function viteFingerprint(context,task,media,paths){
   const pkg=file.match(/^game\/node_modules\/(?:@[^/]+\/)?[^/]+\//);
   if(pkg)inputs.push(pkg[0]+'package.json');
  }
- return context.fingerprint(inputs,{task,vite,media:referenced(root,media,vite),environment:opts.map(k=>process.env[k])},stable);
+ // The offline plugin hashes all staged media, including dynamic URLs.
+ const used=paths.includes('game/scripts/offline-build.mjs')?media:referenced(root,media,vite);
+ return context.fingerprint(inputs,{task,vite,media:used,environment:opts.map(k=>process.env[k])},stable);
 }

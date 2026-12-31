@@ -1,0 +1,15 @@
+.home-actions .offline-home,.route-panel .route-offline{
+ display:flex;align-items:center;justify-content:center;gap:.55em;min-height:36px;font-size:14px;
+ color:var(--blue);font-weight:650;background:#f5faffd9;border:1px solid var(--rule);border-radius:10px
+}
+.home-actions .offline-home{padding:0 1em;margin-top:.65em}
+.route-panel .route-offline{flex:none;margin-top:5px}
+.route-panel .route-offline[data-ready=true]{background:#e0f7ef;color:#08644c}
+.offline-row,.offline-route{display:flex;align-items:center;justify-content:space-between;gap:.5em}
+.offline-row{border-top:1px solid var(--rule);min-height:44px;font-size:14px}
+.offline-row strong{width:3em}
+.offline-row .menu-button{color:var(--blue)}
+.offline-panel small{overflow-wrap:anywhere;font-size:13px}
+.offline-panel summary{cursor:pointer}
+.offline-panel .offline-download{margin:12px 0 0;width:100%}
+.offline-panel [role=alert],.offline-home-panel [role=alert]{color:#9b431b}

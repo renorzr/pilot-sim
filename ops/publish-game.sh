@@ -14,6 +14,8 @@ node ../ops/asset-store.mjs check-published
 cd "$project_dir"
 # Keep old local bundles and the Caddy OSS archive fallback. Assets precede HTML.
 cp -a game/dist/client/assets/. public/assets/
+install -m 644 game/dist/client/sw.js public/sw.js.next
+mv public/sw.js.next public/sw.js
 # Exercise the public reverse-proxy path before switching HTML.
 node ops/verify-game-assets.mjs
 install -m 644 game/dist/client/index.html public/index.html.next

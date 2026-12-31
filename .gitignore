@@ -68,3 +68,7 @@ credentials.json
 /game/.asset-public/
 ossutil_output/
 /.cache/local-deploy/
+
+/public/sw.js
+/public/sw.js.next
+/public/assets/offline-*.json

@@ -149,3 +149,42 @@ test('standalone launch stays within the hosting prefix and PNG sizes match',asy
   assert.equal(png.readUInt32BE(16)+'x'+png.readUInt32BE(20),sizes);
  }
 });
+
+test('route lists resolve selected airframes, airports, runway calls and both languages',async()=>{
+ const {routeResources,airportGroup}=await import('../src/offline/route.js');
+ const {AIRPORTS,runwayOptions}=await import('../src/airports/registry.js');
+ const {AIRLINE_ROUTES}=await import('../src/missions/catalog.js');
+ const {AIRLINE_AIRCRAFT,airlineAppearance,airlineLiveries}=await import('../src/missions/aircraft-selection.js');
+ const {aircraftResources}=await import('../src/aircraft/catalog.js');
+ const {existsSync}=await import('node:fs');
+ const lock=JSON.parse(await readFile(new URL('../../ops/assets/store-lock.json',import.meta.url)));
+ const paths=new Set(lock.packs.flatMap(p=>p.files.map(f=>'/'+p.prefix+f.path)));
+ const local=path=>existsSync(new URL('../../public'+path,import.meta.url));
+ const hongkong=JSON.parse(await readFile(new URL('../../ops/assets/hongkong/radio-assets.json',import.meta.url)));
+ for(const row of hongkong.assets)paths.add('/'+row.path);
+ const route=AIRLINE_ROUTES.find(a=>a.id==='sha-pvg');
+ const plane=airlineAppearance({model:'a320'});
+ const plans=['zh','en'].map(lang=>routeResources(route,{},plane,lang));
+ assert(plans[0].urls.length>plans[1].urls.length);
+ assert.equal(plans[0].boarding,plans[1].boarding);
+ assert.equal(airportGroup(AIRPORTS.find(a=>a.id==='hongqiao')).region,'shanghai');
+ assert.deepEqual(airportGroup(AIRPORTS.find(a=>a.id==='lga')).folders,['jfk','new-york']);
+ const requested=new Set();
+ for(const {model} of AIRLINE_AIRCRAFT)for(const {id:livery} of airlineLiveries(model)){
+  const appearance=airlineAppearance({model,livery}),plan=routeResources(route,{},appearance,'en');
+  assert(plan.urls.includes(aircraftResources(appearance).paint.url));
+  for(const url of plan.urls)requested.add(url);
+ }
+ for(const a of AIRPORTS){
+  const mission=AIRLINE_ROUTES.find(r=>r.origin===a.id);
+  for(const {id} of runwayOptions(a.id))for(const lang of ['en','zh']){
+   const plan=routeResources(mission,{[a.id]:id},plane,lang);
+   assert(plan.boarding);
+   for(const url of plan.urls)requested.add(url);
+  }
+ }
+ for(const url of requested){
+  const path=url.split(/[?#]/)[0];
+  assert(paths.has(path)||local(path),path);
+ }
+});

@@ -42,7 +42,7 @@ async function click(selector){
  }else await b.click(selector);
 }
 async function layout(selector){
- const targets=[pad,'.touch-controls>button',selector,'.pause-button','.external-instruments-toggle',
+ const targets=[pad,'.touch-controls>button',selector,'.pause-button',await b.evaluate('!!document.querySelector(".cockpit-rig")')?'.autopilot-status':'.external-instruments-toggle',
   '.flap-buttons button:last-child','.switches>button','.systems-pair button','.detent-buttons button',
   '.view-selector button','.language-switch','.toolbar-actions button','.cockpit-footer button'];
  const misses=await b.evaluate(`(()=>{
@@ -211,11 +211,11 @@ async function landscape(){
  await click('[data-view-mode=cockpit]');
  await b.waitFor('!!document.querySelector(".cockpit-rig")');
  await layout('#throttle');
- await click('.external-instruments-toggle');
- await b.waitFor('!!document.querySelector(".external-instruments")');
+ assert(!await b.evaluate('!!document.querySelector(".external-instruments-toggle,.autopilot-toggle")'));
+ await click('[data-open-panel=fcu]');
+ await b.waitFor('!!document.querySelector(".instrument-zoom .fcu-step-buttons")');
  await layout('#throttle');
- await independentPanels();
- await click('.external-instruments-toggle');
+ await click('.zoom-close');
 }
 // An exterior percentage height on the inner panel used to let the
 // checklist paint through the next row, despite a correctly sized rail.

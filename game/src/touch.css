@@ -143,16 +143,16 @@
  top:auto;bottom:calc(var(--panel-bottom) + 1px);right:var(--rail);font-size:9px;
  max-width:var(--frame-width);white-space:nowrap;overflow:hidden;text-overflow:ellipsis
 }
-/* The aircraft mode annunciator opens the panel without sending a command. */
-.touch-flight .toolbar .autopilot-toggle {
+/* Only the exterior annunciator is also a panel toggle. */
+.touch-flight .toolbar .autopilot-status {
  display:grid;place-content:center;gap:2px;min-width:76px;height:36px;padding:0 6px;
  font:600 12px/1 monospace;white-space:nowrap;touch-action:manipulation
 }
-.touch-flight .autopilot-toggle small { color:#b8d5eb;font:10px/1 monospace }
-.touch-flight .autopilot-toggle [data-mode="ON"] { color:#89f3b9 }
-.touch-flight .autopilot-toggle [data-mode="ARM"] { color:#7bd9ff }
-.touch-flight .autopilot-toggle [data-mode="INOP"] { color:#ffce90 }
-.touch-flight .autopilot-toggle[aria-expanded=true],.touch-flight .more-toggle[aria-expanded=true] {
+.touch-flight .autopilot-status small { color:#b8d5eb;font:10px/1 monospace }
+.touch-flight .autopilot-status [data-mode="ON"] { color:#89f3b9 }
+.touch-flight .autopilot-status [data-mode="ARM"] { color:#7bd9ff }
+.touch-flight .autopilot-status [data-mode="INOP"] { color:#ffce90 }
+.touch-flight .autopilot-status[aria-expanded=true],.touch-flight .more-toggle[aria-expanded=true] {
  background:#164775;border-color:#80caff
 }
 .touch-flight .toolbar>.external-instruments-toggle { height:36px;padding:0 12px;font-size:12px }
@@ -184,7 +184,7 @@
 .touch-flight .external-metrics small { font-size:10px }
 .touch-flight .external-metrics span { display:none }
 .touch-flight .external-metrics [data-external-metric="IAS"] { overflow-wrap:anywhere;text-align:center }
-.touch-flight :is(.external-instruments,.touch-autopilot) {
+.touch-flight :is(.external-instruments,.flight-controls>.touch-autopilot) {
  position:absolute;z-index:8;left:var(--strip-left);bottom:var(--panel-bottom);width:var(--strip-width);
  max-width:none;max-height:var(--panel-height);overflow:auto;overscroll-behavior:contain;
  background:#0c2037fa;border:1px solid var(--flight-line);border-radius:9px;padding:4px
@@ -313,10 +313,10 @@
 .touch-flight .destination-prefetch {
  bottom:calc(var(--panel-bottom) + 18px);right:var(--rail);max-width:var(--frame-width)
 }
-.touch-flight:has(.touch-autopilot,.external-instruments) .destination-prefetch { display:none }
+.touch-flight:has(.touch-autopilot,.instrument-zoom,.external-instruments) .destination-prefetch { display:none }
 @container (max-width:355px) {
- .touch-flight .toolbar .autopilot-toggle { min-width:64px;padding:0 2px;font-size:11px }
- .touch-flight .toolbar .autopilot-toggle small { font-size:9px }
+ .touch-flight .toolbar .autopilot-status { min-width:64px;padding:0 2px;font-size:11px }
+ .touch-flight .toolbar .autopilot-status small { font-size:9px }
  .touch-flight .toolbar .kt-wiper { padding:1px;font-size:9px }
 }
 @media (min-aspect-ratio:4/3) and (min-width:510px) {
@@ -351,12 +351,12 @@
   --pad:min(34cqw,calc(var(--deck) - 48px));
  }
  .touch-flight:has(.flight-comms:empty) .flight-task { width:var(--strip-width) }
- .touch-flight:has(.external-instruments,.touch-autopilot) :is(.flight-task,.flight-comms) { visibility:hidden }
+ .touch-flight:has(.external-instruments,.flight-controls>.touch-autopilot) :is(.flight-task,.flight-comms) { visibility:hidden }
  @container (min-height:765px) {
-  .touch-flight:has(.touch-autopilot) :is(.flight-task,.flight-comms) {
+  .touch-flight:has(.flight-controls>.touch-autopilot) :is(.flight-task,.flight-comms) {
    bottom:calc(var(--info-bottom) + 146px);visibility:visible
   }
-  .touch-flight .touch-autopilot { max-height:142px }
+  .touch-flight .flight-controls>.touch-autopilot { max-height:142px }
  }
  .touch-flight .touch-utilities { top:40px;bottom:auto }
  .touch-flight .touch-controls .stick-readout,.touch-flight .touch-controls>button { width:36cqw }
@@ -377,4 +377,81 @@
   max-width:calc(100vw - var(--safe-left) - var(--safe-right) - 24px);
   max-height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 24px);
  }
+}
+
+.cockpit-faces { display:contents }
+.touch-flight .cockpit-rig .panel-hit {
+ position:absolute;z-index:4;pointer-events:auto;touch-action:manipulation;
+ padding:0;background:transparent;border:none;box-shadow:none;user-select:none
+}
+.touch-flight .panel-hit:active { outline:1px solid #8bddff;outline-offset:1px }
+/* Extend the narrow aperture upwards, including the Classic APU/engine row.
+   Its lower edge stays above the primary instruments. */
+.touch-flight .fcu-hit::before { content:"";position:absolute;inset:-90% 0 -20% }
+.touch-flight .cockpit-rig:has(.classic-mcp) .fcu-hit::before { top:-135% }
+.touch-flight .cockpit-rig:has(.b744-mcp) .fcu-hit::before { top:-45% }
+.touch-flight .cockpit-rig .fcu-physical .classic-power button { min-width:0;padding:0;font-size:1.1cqw }
+
+.instrument-zoom {
+ --face-height:min(calc(var(--frame-height) * .53),calc(100cqh - 166px));
+ --ratio:calc(514 / 316);
+ position:absolute;z-index:10;bottom:44px;left:50%;transform:translateX(-50%);
+ width:min(var(--strip-width),max(218px,calc(var(--face-height) * var(--ratio) + 10px)));
+ max-height:calc(100cqh - 126px);overflow:auto;overscroll-behavior:contain;
+ padding:4px;border:1px solid #618297;border-radius:10px;background:#0c1925;
+ box-shadow:0 4px 16px #0009;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none
+}
+.instrument-zoom[data-panel=fcu] { width:min(var(--strip-width),570px) }
+.instrument-zoom[data-panel=nd] { --ratio:calc(256 / 316) }
+.instrument-zoom[data-panel=engine] { --ratio:calc(259 / 316) }
+.instrument-zoom:has(.b744-pfd) { --ratio:calc(410 / 316) }
+.instrument-zoom:has(.b744-eicas) { --ratio:calc(360 / 316) }
+.instrument-zoom>header {
+ position:sticky;top:-4px;display:grid;grid-template-columns:repeat(4,1fr) 34px;
+ z-index:3;background:#0c1925;gap:2px;padding-bottom:4px
+}
+.instrument-zoom>header button {
+ font:600 12px/1 monospace;color:#aec8db;background:transparent;min-width:0;
+ padding:0;border:0;height:32px;border-radius:5px
+}
+.instrument-zoom>header [aria-pressed=true] { background:#214766;color:#bdedff;box-shadow:inset 0 -2px #7dcffd }
+.instrument-zoom>header .zoom-close { font:20px/1 system-ui;color:#fff;background:#213245 }
+.instrument-zoom>header button:active { background:#36618b }
+.instrument-zoom>.instrument {
+ position:relative;inset:auto;width:min(100%,calc(var(--face-height) * var(--ratio)));
+ height:auto;aspect-ratio:var(--ratio);margin:auto;border-radius:5px
+}
+.instrument-zoom .classic-ra-controls button { min-height:30px;width:33.33% }
+.instrument-zoom .classic-ra-controls button span { min-width:18px;min-height:18px }
+.instrument-zoom .classic-ra-controls button[aria-pressed] { font-size:max(8px,5.6cqw) }
+.instrument-zoom .classic-ra-controls button[aria-pressed] span { min-width:24px }
+.instrument-zoom .classic-power button { min-width:0;font-size:clamp(9px,2.6cqw,13px);padding:0 }
+
+/* Tall screens have free space below the gauge row. Reserve the control deck
+   and move the data strip immediately below the window. */
+@media (aspect-ratio < 4/3), (max-width:509px) {
+ .touch-flight:has(.instrument-zoom) {
+  --zoom-top:calc(var(--frame-top) + var(--frame-height) * .58);
+  --zoom-height:min(380px,var(--zoom-limit,380px),calc(100cqh - var(--info-bottom) - var(--zoom-top) - 42px));
+  --strip-bottom:calc(100cqh - var(--zoom-top) - var(--zoom-height) - 40px)
+ }
+ .touch-flight:has(.instrument-zoom[data-panel=fcu]) { --zoom-limit:210px }
+ .touch-flight:has(.instrument-zoom .vs-selection,.instrument-zoom .b744-mcp) { --zoom-limit:172px }
+ .touch-flight:has(.instrument-zoom .pfd) { --zoom-limit:calc((100cqw - 18px) * 316 / 514 + 46px) }
+ .touch-flight:has(.instrument-zoom .b744-pfd) { --zoom-limit:calc((100cqw - 18px) * 316 / 410 + 46px) }
+ .instrument-zoom {
+  --face-height:calc(var(--zoom-height) - 46px);
+  top:var(--zoom-top);bottom:auto;max-height:var(--zoom-height)
+ }
+ .touch-flight:has(.instrument-zoom) .touch-utilities { top:auto;bottom:40px;z-index:11 }
+ .touch-flight:has(.instrument-zoom) .cockpit-footer { z-index:11 }
+}
+
+/* Give digits their own row when the centre column is narrow. */
+@media (min-aspect-ratio:4/3) and (min-width:510px) and (max-width:690px) {
+ .instrument-zoom .touch-autopilot .fcu-panel .fcu-selection { display:block }
+ .instrument-zoom .touch-autopilot .fcu-panel .fcu-label { height:18px;flex-direction:row }
+ .instrument-zoom .touch-autopilot .fcu-panel button.fcu-label small { display:none }
+ .instrument-zoom .touch-autopilot .fcu-selection .fcu-step-buttons { height:32px }
+ .instrument-zoom .touch-autopilot .fcu-step-buttons button { height:32px }
 }

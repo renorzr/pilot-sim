@@ -46,7 +46,7 @@ import {arrivalTimeOfDay} from './missions/arrival-state.js';
 import {createDestinationPreview,canPrepareDestination}from './views/destination-preparation.js';
 import {createCruiseTransition,advanceCruiseTransition,commitCruiseTransition,cruiseVisualFlight}from './views/cruise-transition.js';
 import {LoadingProgress}from './LoadingProgress.jsx';
-import {AutopilotButton,ViewSelector,ExternalView} from './ExternalView.jsx';
+import {AutopilotStatus,ViewSelector,ExternalView} from './ExternalView.jsx';
 import {FlightViews,setViewMode,orbitView,zoomView,resetView,resetCameraTransition} from './views/view-state.js';
 import {activeView,onApron,createAirportPresentation,advanceAirportPresentation,finishAirportPresentation,airportPresentationActive}from './views/airport-presentation.js';
 import {airlineRetryOptions,arrivalPreview,canSkipCruise} from './missions/airline.js';
@@ -62,7 +62,8 @@ import {createWorld} from './world.js';
 import {EntryTransition} from './EntryTransition.jsx';
 import {boardingSource} from './audio/boarding-announcement.js';
 import {EngineAudio} from './audio.js';
-import {Instruments,FCU,AircraftControls} from './aircraft/cockpits.jsx';
+import {CockpitInstruments} from './CockpitInstruments.jsx';
+import {FCU,AircraftControls} from './aircraft/cockpits.jsx';
 import {flapIndication} from './aircraft/flaps.js';
 import {ProcedurePanel,Briefing,ConfigurationControls} from './CockpitPanels.jsx';
 import kaiTakManifest from './history/kai-tak/manifest.json';
@@ -881,7 +882,9 @@ export function App(){
   };
   const touchFlight=touch&&started&&!temporary&&!showLevels&&!help&&!state.result&&!intro&&!rescuing&&!cutsceneActive;
   const yoke=is747(state)?'747':state.systems.power?'737':null;
-  const instrumentsOpen=touch?touchPanel==='instruments':externalInstruments;
+  const exterior=displayViewMode==='exterior';
+  const instrumentsOpen=touch?exterior&&touchPanel==='instruments':externalInstruments;
+  useLayoutEffect(()=>setTouchPanel(null),[displayViewMode,touch]);
   const languageSwitch=<button data-menu-focus={showLevels||resultActive} className="language-switch" onClick={()=>setLanguage(language==='zh'?'en':'zh')} aria-label={language==='zh'?'切换至英语':'Switch to Chinese'} title={language==='zh'?'切换至英文界面和英语通话':'Chinese interface and radio'}>{language==='zh'?'EN':'ZH'}</button>;
   const statusLine=<div className={`instruction ${state.warning||state.flightEnvelope?.conditions.length||state.mission?.alert||state.terrain?.level||state.routeProtection?.warning||state.atc?.deviation&&(state.atc.seconds>=6||state.atc.terrainPriority)?'caution':''}`} role="status">{state.warning||state.flightEnvelope?.conditions.length?<Warning weight="fill"/>:<span className="status-dot"/>}<span>{instruction}</span></div>;
   const utilities=<>
@@ -917,13 +920,16 @@ export function App(){
     {!resultActive&&displayViewMode==='exterior'&&!showLevels&&!help&&!intro&&!rescuing&&<div className="external-camera-input" {...orbitPointers} aria-label="机外镜头操作区"/>}
     {!temporary&&<>
     <fieldset {...flightControls}>
-    {!resultActive&&displayViewMode==='cockpit'&&<div className="cockpit-rig" ref={cockpitRig}><CockpitFrame state={state} frameRef={cockpitTrim}/><SichuanWindshield state={state}/><Instruments state={state} onAction={playing&&!touch&&!showLevels&&!help&&!cutsceneActive&&!intro?act:null}/>
-    {!touch&&<FCU state={state} onAction={act} physical/>}
-    {!touch&&<AircraftControls key={inputReset} state={state} onAction={act} brakePointer={brakePointer}/>}
-    </div>}
+    {!resultActive&&displayViewMode==='cockpit'&&<CockpitInstruments
+      key={touchFlight?'mobile':'standard'} state={state} yoke={yoke} rig={cockpitRig} touch={touch}
+      interactive={playing&&!showLevels&&!help&&!cutsceneActive&&!intro&&(!touch||touchFlight)}
+      onAction={act} inputReset={inputReset}>
+      <CockpitFrame state={state} frameRef={cockpitTrim}/><SichuanWindshield state={state}/>
+      {!touch&&<AircraftControls key={inputReset} state={state} onAction={act} brakePointer={brakePointer}/>}
+    </CockpitInstruments>}
     {!resultActive&&(touchFlight||!touch&&viewMode!=='cockpit'&&!pushing)&&!showLevels&&!help&&!intro&&!rescuing&&<ExternalView touch={touch} inputReset={inputReset} state={state} onAction={act} instrumentActive={playing&&!cutsceneActive} brakePointer={brakePointer} expanded={instrumentsOpen} stick={!touch&&<StickReadout yoke={yoke} ground={ground} pitch={state.stickPitch} roll={state.stickRoll} pointer={stickPointer}/>}/>}
     {!touch&&!resultActive&&viewMode==='cockpit'&&!showLevels&&!help&&!pushing&&!intro&&!rescuing&&<div className="cockpit-stick-panel"><StickReadout yoke={yoke} ground={ground} pitch={state.stickPitch} roll={state.stickRoll} pointer={stickPointer}/></div>}
-    {touchFlight&&touchPanel==='ap'&&<section className="touch-autopilot" aria-label="自动驾驶面板">
+    {touchFlight&&exterior&&touchPanel==='ap'&&<section className="touch-autopilot" aria-label="自动驾驶面板">
       <FCU touch state={state} onAction={act}/>
     </section>}
     {touchFlight&&!pushing&&<aside className="touch-controls" aria-label="触屏操纵">
@@ -933,9 +939,9 @@ export function App(){
     </aside>}
     </fieldset>
     {!resultActive&&!rescuing&&<header className="toolbar">
-      {!showLevels&&!help&&!pushing&&!intro&&<ViewSelector exteriorLocked={!exteriorAllowed(state)} mode={viewMode} onSelect={selectView} touch={touch} expanded={instrumentsOpen} onToggle={()=>touch?togglePanel('instruments'):setExternalInstruments(v=>!v)}/>}
+      {!showLevels&&!help&&!pushing&&!intro&&<ViewSelector exteriorLocked={!exteriorAllowed(state)} mode={viewMode} onSelect={selectView} expanded={instrumentsOpen} onToggle={()=>touch?togglePanel('instruments'):setExternalInstruments(v=>!v)}/>}
       {touchFlight&&pushing&&<button className="external-instruments-toggle" aria-pressed={instrumentsOpen} onClick={()=>togglePanel('instruments')}>仪表</button>}
-      {touchFlight?<AutopilotButton state={state} open={touchPanel==='ap'} onToggle={()=>togglePanel('ap')}/>:<div className="level-toolbar">
+      {touchFlight?<AutopilotStatus state={state} open={touchPanel==='ap'} onToggle={exterior?()=>togglePanel('ap'):null}/>:<div className="level-toolbar">
         <MenuButton data-menu-focus={!playing} className="level-menu-button" onClick={openLevels} aria-label="选择关卡" title="选择关卡"><SquaresFour weight="fill"/></MenuButton>
         <span className="current-level-title">{state.trainingFlight&&<>{state.trainingFlight.number} · </>}{level.optionalFor?'可选挑战':state.airline?.flight?.number??String(level.order).padStart(2,'0')} · {level.title}{state.mission?.practice&&<small> · 阶段练习</small>}</span>
       </div>}

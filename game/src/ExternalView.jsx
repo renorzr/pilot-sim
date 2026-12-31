@@ -7,20 +7,22 @@ import {FCU,AircraftControls,Instruments}from './aircraft/cockpits.jsx';
 import {apInhibit,KT,FT}from './flight.js';
 import {runwayHeading}from './airports/registry.js';
 import {terrainRadioAltitude}from './terrain/heightfield.js';
-export function ViewSelector({mode,onSelect,touch,expanded,onToggle,exteriorLocked=false}){
- return <nav className="view-selector" aria-label="观察视角">{[['cockpit','1','驾驶舱'],['exterior','2','机外']].map(([id,key,label])=><button key={id} data-view-mode={id} disabled={id==='exterior'&&exteriorLocked} aria-pressed={mode===id} onClick={()=>onSelect(id)}><kbd>{key}</kbd>{label}</button>)}{(touch||mode!=='cockpit')&&<button className="external-instruments-toggle" aria-pressed={expanded} onClick={onToggle}>仪表</button>}</nav>;
+export function ViewSelector({mode,onSelect,expanded,onToggle,exteriorLocked=false}){
+ return <nav className="view-selector" aria-label="观察视角">{[['cockpit','1','驾驶舱'],['exterior','2','机外']].map(([id,key,label])=><button key={id} data-view-mode={id} disabled={id==='exterior'&&exteriorLocked} aria-pressed={mode===id} onClick={()=>onSelect(id)}><kbd>{key}</kbd>{label}</button>)}{mode!=='cockpit'&&<button className="external-instruments-toggle" aria-pressed={expanded} onClick={onToggle}>仪表</button>}</nav>;
 }
-export function AutopilotButton({state:s,open,onToggle}){
+export function AutopilotStatus({state:s,open,onToggle}){
  const unavailable=apInhibit(s);
  const boeing=s.aircraft.model==='b747-400'||!!s.systems.power;
  const mode=s.autoPilot?'ON':unavailable?'INOP':'OFF';
  const thrust=!s.systems.autoThrustAvailable||s.systems.power&&s.systems.power.source!=='GEN'?'INOP':
   s.autoThrustActive?'ON':s.autoThrust?'ARM':'OFF';
- return <button className="autopilot-toggle" aria-expanded={open} onClick={onToggle}
-  title={unavailable?.message||'自动驾驶面板'} aria-label="自动驾驶面板">
+ const Tag=onToggle?'button':'div';
+ return <Tag className={onToggle?'autopilot-status autopilot-toggle':'autopilot-status'}
+  aria-expanded={onToggle?open:undefined} onClick={onToggle}
+  title={unavailable?.message} aria-label={onToggle?'自动驾驶面板':'自动驾驶状态'}>
   <b data-mode={mode}>{boeing?'CMD':'AP1'} {mode}</b>
   <small data-mode={thrust}>{boeing?'A/T':'A/THR'} {thrust}</small>
- </button>;
+ </Tag>;
 }
 
 export function ExternalView({touch,inputReset,state:s,onAction,brakePointer,stick,expanded,instrumentActive}){

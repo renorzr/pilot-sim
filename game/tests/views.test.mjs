@@ -96,3 +96,29 @@ test('747 taxi uses the normal cockpit eye, attitude and field of view throughou
   }
  }
 });
+
+test('reading touch AP availability never engages, disconnects or bypasses a lock',async()=>{
+ const {apInhibit,toggleAP}=await import('../src/flight.js');
+ for(const model of ['a319','a320','a321-211','a330-203','a330-342','a380','737-300','b747-400']){
+  const s=createFlight('landing',{aircraft:{model},operationsSeed:32});
+  assert.equal(s.aircraft.model,model);
+  assert.equal(apInhibit(s),null,model);
+  assert.equal(s.autoPilot,false);
+  toggleAP(s);
+  assert.equal(apInhibit(s),null);
+  assert.equal(s.autoPilot,true);
+  toggleAP(s);
+  assert.equal(s.autoPilot,false);
+  for(const change of [
+   {airborne:false},{systems:{...s.systems,apAvailable:false}},
+   {airline:{phase:'arrival-preview'}},{kaiTak:{visual:true}},
+   {mission:{kind:'ils-loss',triggered:true},mode:'landing',goAround:false},
+   {systems:{...s.systems,power:{source:'BAT'}}}
+  ]){
+   const locked={...s,...change};
+   assert.ok(apInhibit(locked));
+   toggleAP(locked);
+   assert.equal(locked.autoPilot,false);
+  }
+ }
+});

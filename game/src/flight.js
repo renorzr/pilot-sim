@@ -303,16 +303,25 @@ export function toggleApproach(s){
   resetIls(s);s.apprArmed=arm;
   message(s,s.apprArmed?'APPR 已预位 · 等待 LOC / G/S 截获':'进近引导已取消 · 恢复许可引导');
 }
+// Read-only eligibility for the touch annunciator and the command itself.
+// Preserve silent rejections and the return value expected by each scenario.
+export function apInhibit(s){
+ if(s.kaiTak?.visual||s.ural178)return {result:false};
+ if(isHistorical(s))return {result:false,message:'本关由副驾驶或玩家操纵 · 玩家接管后需手飞'};
+ if(s.result||arrivalPreview(s))return {};
+ if(s.mission?.kind==='ils-loss'&&s.mission.triggered&&!s.goAround&&s.mode==='landing')return {result:false};
+ if(!s.systems.apAvailable||s.systems.power?.source==='BAT')return {message:'自动驾驶不可用，保持手飞'};
+ if(!s.airborne)return {message:'离地后可接通自动驾驶'};
+ if(!s.autoPilot&&holdConfiguration(s))return {message:'切变中保持手飞并跟随 FD，脱离后可接通 AP1'};
+ if(!s.autoPilot&&radioAltitude(s)<aircraftDefinition(s).operations.apMinimumHeightFt&&!s.goAround)return {message:'200 英尺以下由你手动完成着陆'};
+ return null;
+}
 export function toggleAP(s){
- if(s.kaiTak?.visual)return false;
- if(s.ural178)return false;
-  if(isHistorical(s)){message(s,'本关由副驾驶或玩家操纵 · 玩家接管后需手飞');return false;}
-  if(s.result||arrivalPreview(s))return;
-  if(s.mission?.kind==='ils-loss'&&s.mission.triggered&&!s.goAround&&s.mode==='landing')return false;
-  if(!s.systems.apAvailable||s.systems.power?.source==='BAT'){message(s,'自动驾驶不可用，保持手飞');return;}
-  if(!s.airborne){message(s,'离地后可接通自动驾驶');return;}
-  if(!s.autoPilot&&holdConfiguration(s)){message(s,'切变中保持手飞并跟随 FD，脱离后可接通 AP1');return;}
-  if(!s.autoPilot&&radioAltitude(s)<aircraftDefinition(s).operations.apMinimumHeightFt&&!s.goAround){message(s,'200 英尺以下由你手动完成着陆');return;}
+  const inhibit=apInhibit(s);
+  if(inhibit){
+    if(inhibit.message)message(s,inhibit.message);
+    return inhibit.result;
+  }
   s.autoPilot=!s.autoPilot;if(s.autoPilot)s.flightDirector=true;
   const mode=is747(s)?(s.autoPilot?'CMD 接通 · 跟随引导':'CMD 断开 · 手动操纵'):(s.autoPilot?'AP1 接通 · 跟随引导':'AP1 断开 · 手动操纵');
   emit(s,mode,s.autoPilot?'Autopilot on':'Autopilot off');

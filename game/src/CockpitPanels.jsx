@@ -1,3 +1,4 @@
+import {ThrustLever} from './ThrustLever.jsx';
 import {airExercise} from './missions/basic-air.js';
 import {highLiftStatus} from './sim/configuration.js';
 import {FireStatus} from './history/FireStatus.jsx';
@@ -27,13 +28,13 @@ import {runwayOf,airportOf} from './airports/registry.js';
 import {levelChecks,levelInstruction,holdConfiguration} from './missions/runtime.js';
 import { AirplaneLanding, ArrowCounterClockwise, CheckCircle, Play, Warning } from '@phosphor-icons/react';
 import {taxiRange} from './missions/taxi-speed.js';
-import { clamp, KT, NM, PHASES, radioAltitude, thrustDetent, targetSpeed, landingChecks, flapSelectionLocked, stepFlaps, toggleGear, toggleAP, toggleApproach, approachAvailable, setDetent, setLever, cycleAutoBrake, toggleReverse, beginGoAround, confirmChecklist,toggleAutoThrust,confirmAction } from './flight.js';
+import { clamp, KT, NM, PHASES, radioAltitude, thrustDetent, targetSpeed, landingChecks, flapSelectionLocked, stepFlaps, toggleGear, apInhibit, toggleAP, toggleApproach, approachAvailable, setDetent, setLever, cycleAutoBrake, toggleReverse, beginGoAround, confirmChecklist,toggleAutoThrust,confirmAction } from './flight.js';
 
 function FCUTarget({value,onDecrease,onIncrease,decreaseLabel,increaseLabel,disabled=false}){
  return <div className="fcu-value-control"><output>{value}</output><div className="fcu-step-buttons"><button aria-label={increaseLabel} disabled={disabled} onClick={onIncrease}>+</button><button aria-label={decreaseLabel} disabled={disabled} onClick={onDecrease}>−</button></div></div>;
 }
 
-export function FCU({state:s,onAction,children,physical=false,classic=false,jumbo=false,readout}){
+export function FCU({state:s,onAction,children,physical=false,touch=false,classic=false,jumbo=false,readout}){
   const FCU_STYLES=cockpitLayoutFor(s).styles,speedRange=aircraftDefinition(s).operations.selectedSpeedRangeKt;
   const boeing=classic||jumbo;
   const display=boeing?null:airbusFcu(s);
@@ -74,7 +75,7 @@ export function FCU({state:s,onAction,children,physical=false,classic=false,jumb
       </button>
     </>}
     </div><div className="fcu-mode-bank" style={physical?FCU_STYLES.modes:undefined}>
-    <button className={`fcu-mode ${s.autoPilot?'on':''}`} disabled={s.kaiTak?.visual||!!s.ural178||s.mission?.kind==='ils-loss'&&s.mission.triggered&&!s.goAround&&s.mode==='landing'||!s.systems.apAvailable||s.systems.power?.source==='BAT'} onClick={()=>onAction(toggleAP)} aria-pressed={s.autoPilot} aria-label={jumbo?'A/P CMD':'自动驾驶 AP1'}>{jumbo?'CMD':classic?'CMD A':'AP1'}<small>A</small></button>
+    <button className={`fcu-mode ${s.autoPilot?'on':''}`} disabled={touch?apInhibit(s)!==null:s.kaiTak?.visual||!!s.ural178||s.mission?.kind==='ils-loss'&&s.mission.triggered&&!s.goAround&&s.mode==='landing'||!s.systems.apAvailable||s.systems.power?.source==='BAT'} onClick={()=>onAction(toggleAP)} aria-pressed={s.autoPilot} aria-label={jumbo?'A/P CMD':'自动驾驶 AP1'}>{jumbo?'CMD':classic?'CMD A':'AP1'}<small>A</small></button>
     <button className={`fcu-mode ${s.flightDirector?'on':''}`} disabled={s.kaiTak?.visual||!s.systems.fdAvailable} onClick={()=>onAction(f=>{if(f.systems.fdAvailable)f.flightDirector=!f.flightDirector;})} aria-pressed={s.flightDirector} aria-label="飞行指引 FD">FD<small>D</small></button>
     <AutoThrustSwitch state={s} onAction={onAction} classic={classic} jumbo={jumbo}/>
     <button className={`fcu-mode ${s.apprArmed?'on':''}`} disabled={s.kaiTak?.visual||s.goAround||!approachAvailable(s)||!s.systems.ils.localizer||!s.systems.ils.glideSlope} onClick={()=>onAction(toggleApproach)} aria-pressed={s.apprArmed} aria-label="进近预位 APPR">{boeing?'APP':'APPR'}<small>I</small></button>
@@ -113,12 +114,12 @@ export function ConfigurationControls({state:s,onAction,apron=false}){
       {apron&&<AutoThrustSwitch state={s} onAction={onAction} classic={!!s.systems.power}/>}
   </>;
 }
-export function AircraftControls({state:s,onAction,brakePointer}){
+export function AircraftControls({state:s,onAction,brakePointer,touch}){
   const definition=aircraftDefinition(s),gearLocked=holdConfiguration(s)||groundActive(s);
   const movingGear=Math.abs(s.gearPosition-(s.gear?1:0))>.02;
   return <section className={`controls ${definition.cockpit.controlsClass}`} aria-label="飞机构型与推力">
     <div className="throttle-control"><label htmlFor="throttle">推力杆</label><output>{groundActive(s)?`${Math.round(s.throttle*100)}%`:thrustDetent(s)}</output>
-      <div className="throttle-track"><input id="throttle" type="range" min="0" max={groundActive(s)?definition.thrust.taxiLeverMax*100:100} value={Math.round(s.throttle*100)} disabled={!!s.result||groundFrozen(s)} aria-label="推力杆位置" onChange={e=>onAction(f=>setLever(f,Number(e.target.value)/100))}/><span className="lever-mark cl-mark">{groundActive(s)?'TAXI':'CL'}</span></div>
+      <div className="throttle-track"><ThrustLever id="throttle" touch={touch} min="0" max={groundActive(s)?definition.thrust.taxiLeverMax*100:100} value={Math.round(s.throttle*100)} disabled={!!s.result||groundFrozen(s)} aria-label="推力杆位置" onSet={value=>onAction(f=>setLever(f,value))}/><span className="lever-mark cl-mark">{groundActive(s)?'TAXI':'CL'}</span></div>
       <div className="detent-buttons"><button disabled={groundActive(s)} onClick={()=>onAction(f=>setDetent(f,'CL'))} title="CL 档 · L" aria-label="推力杆 CL">CL</button><button onClick={()=>onAction(f=>setDetent(f,'IDLE'))} title="IDLE · Z" aria-label="推力杆 IDLE">IDLE</button></div>
     </div>
     <div className="switches">

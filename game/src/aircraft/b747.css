@@ -66,7 +66,7 @@
 /* Touch operates the quadrant on the side rail. Mirror travel in the panel
    recess without introducing a second set of focusable sliders. */
 .b744-touch-thrust {display:none}
-.touch-flight .cockpit-rig:has(.b744-mcp) {container-type:inline-size}
+.touch-flight .cockpit-rig:has(.b744-pfd) {container-type:inline-size}
 .touch-flight .cockpit-rig .b744-touch-thrust {
  position:absolute;z-index:2;left:80%;width:17.5%;top:59%;height:31%;display:flex;
  gap:1cqw;padding:1cqw;background:#2e241e;border-radius:.6cqw

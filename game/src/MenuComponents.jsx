@@ -16,9 +16,10 @@ export function SoundButton({muted,toggleSound}){
  </MenuButton>;
 }
 
-export function MenuHeader({onHome,onReturn,onSettings,languageSwitch,...sound}){
+export function MenuHeader({install,onHome,onReturn,onSettings,languageSwitch,...sound}){
  return <header className="menu-header">
   {onHome?<MenuButton className="menu-home" aria-label="返回首页" onClick={onHome}><CloudlineMark/><ArrowLeft/></MenuButton>:<CloudlineMark/>}
+  {install}
   <nav aria-label="快捷操作">
    <SoundButton {...sound}/>
    <MenuButton className="menu-settings" aria-label="设置" onClick={onSettings}><Gear/></MenuButton>
@@ -56,7 +57,7 @@ export function MenuDialog({name,title,onClose,children}){
   e.stopPropagation();
   if(e.key==='Escape'||(name==='help'&&e.code==='KeyH')){
    e.preventDefault();
-   if(!e.repeat)onClose();
+   if(!e.repeat)onClose?.();
   }
   if(e.key!=='Tab')return;
   const buttons=ref.current.querySelectorAll('button:enabled,select:enabled,input:enabled,a[href]');
@@ -67,9 +68,9 @@ export function MenuDialog({name,title,onClose,children}){
   }
  }
  return <dialog ref={ref} className={`menu-dialog ${name}-panel`} aria-labelledby={name+'-title'}
-  onCancel={e=>{e.preventDefault();onClose();}} onKeyDown={keys}>
+  onCancel={e=>{e.preventDefault();onClose?.();}} onKeyDown={keys}>
   <header><h2 id={name+'-title'} tabIndex={-1}>{title}</h2>
-   <MenuButton className={'close-'+name} aria-label="关闭窗口" onClick={onClose}><X/></MenuButton>
+   {onClose&&<MenuButton className={'close-'+name} aria-label="关闭窗口" onClick={onClose}><X/></MenuButton>}
   </header>
   {children}
  </dialog>;

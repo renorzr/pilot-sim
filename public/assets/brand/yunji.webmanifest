@@ -1,0 +1,17 @@
+{
+  "id": "/yunji",
+  "name": "云际 · 飞行体验",
+  "short_name": "云际",
+  "lang": "zh-CN",
+  "start_url": "../../",
+  "scope": "../../",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#10151a",
+  "background_color": "#f6f9ff",
+  "icons": [
+    { "src": "yunji-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "yunji-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "yunji-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

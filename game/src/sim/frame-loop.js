@@ -1,5 +1,5 @@
-// Rendering follows rAF in the foreground. A small local worker keeps normal
-// simulation ticks flowing when a browser stops delivering hidden-tab rAFs.
+// The worker supplies hidden ticks for replay. Live flight suspends its own
+// clock on visibility loss, including when this worker cannot run.
 export function createFrameLoop(onFrame,{document:doc=document,requestFrame=requestAnimationFrame,cancelFrame=cancelAnimationFrame,setTimer=setTimeout,clearTimer=clearTimeout,now=()=>performance.now(),createWorker=()=>new Worker(new URL('./background-clock.js',import.meta.url),{type:'module'})}={}){
  let active=true,frame=null,timer=null,worker=null,failed=false,generation=0;
  const run=()=>onFrame(now());

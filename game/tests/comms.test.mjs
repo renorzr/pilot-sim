@@ -219,3 +219,21 @@ test('CI605 story ignores cold loads after round, phase, language and retry chan
   }
  }finally{p.dispose();}
 });
+
+test('a transmission assembled in the background waits for confirmed resume',async()=>{
+ const {createFlight}=await import('../src/flight.js');
+ const s=createFlight(null,{levelId:'pkx-sha',randomEvents:false,pilotVoice:'xiaoxiao',towerVoice:'g'});
+ updateRadio(s);
+ const p=new CommsPlayback(),pending=Promise.withResolvers();
+ p.phrases={warm(){},ready:()=>null,prepare:()=>pending.promise,protect(){},dispose(){}};
+ p.update(s,true,false);
+ assert(p.loading);
+ p.pause();
+ pending.resolve('blob:assembled');
+ await pending.promise;
+ assert.equal(p.radio.src,'blob:assembled');
+ assert(p.radio.paused);
+ p.update(s,true,false);
+ assert(!p.radio.paused);
+ p.dispose();
+});

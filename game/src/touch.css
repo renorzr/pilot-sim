@@ -250,3 +250,11 @@
  .touch-flight .pushback-panel { left:4px;transform:none;width:40%;white-space:normal;flex-direction:column }
  .touch-flight .pushback-panel span { min-width:0 }
 }
+
+@media (pointer:coarse) {
+ .sim-shell dialog:is(.install-panel,.resume-panel) {
+  inset:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  max-width:calc(100vw - var(--safe-left) - var(--safe-right) - 24px);
+  max-height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 24px);
+ }
+}

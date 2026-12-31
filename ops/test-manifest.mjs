@@ -338,6 +338,10 @@ export const testFiles = [
     "domain": "flight"
   },
   {
+    "file": "game/tests/pwa.test.mjs",
+    "domain": "presentation"
+  },
+  {
     "file": "game/tests/frame-loop.test.mjs",
     "domain": "presentation"
   },

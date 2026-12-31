@@ -370,13 +370,15 @@ async function background(){
  await b.send('Page.setWebLifecycleState',{state:'frozen'});
  try{
   assert(await b.evaluate('document.hidden'));
-  await center('hidden',stable);
+  await center('hidden','!s.playing&&s.throttle==='+throttle);
  }finally{
   await b.send('Page.setWebLifecycleState',{state:'active'});
   await b.send('Emulation.setFocusEmulationEnabled',{enabled:true});
  }
  await touch('End');
- await center('visible',stable);
+ await center('visible','!s.playing&&s.time==='+samples.hidden.time);
+ await click('.resume-panel .menu-primary');
+ await center('confirmed',stable+'&&s.time>'+samples.hidden.time);
 }
 async function english(){
  await click('.stage .language-switch');

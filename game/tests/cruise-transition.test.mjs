@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {createFlightClock,watchFlightActivity} from '../src/flight-activity.js';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {createFlight,advanceFlight,toggleAP} from '../src/flight.js';
@@ -129,4 +130,35 @@ test('failed flight radio during the cruise transition releases the queue withou
  assert.equal(line.audioSource.failed,true);
  assert(!p.radio.contacts[line.unit]);
  finishSpeech(p);
+});
+
+test('background pauses cruise camera, black handoff and destination fade until confirmation',()=>{
+ const s=flight(),p=createCruiseTransition(s);
+ let now=0;
+ const clock=createFlightClock(()=>now);
+ const win=Object.assign(new EventTarget(),{navigator:{},document:new EventTarget()});
+ function tick(){
+  const dt=clock.elapsed(now);
+  if(dt===null)return;
+  advanceCruiseTransition(p,dt,{ready:true});
+  if(p.phase==='black')commitCruiseTransition(p,s);
+ }
+ function interrupt(){
+  watchFlightActivity(win,()=>clock.reset(true));
+  const snapshot=()=>[p.phase,p.elapsed,p.opacity,p.committed,s.airportId,s.time,p.radio.active?.clip];
+  const before=snapshot();
+  for(const hidden of [true,false]){
+   win.document.hidden=hidden;
+   win.document.dispatchEvent(new Event('visibilitychange'));
+   now+=60000;tick();
+   assert.deepEqual(snapshot(),before);
+  }
+  clock.reset();now+=50;tick();
+  assert(Math.abs(p.elapsed-before[1]-.05)<1e-6);
+ }
+ interrupt();
+ toBlack(p);finishSpeech(p);
+ interrupt();assert(p.committed);
+ interrupt();assert.equal(p.phase,'fadein');
+ interrupt();assert(p.opacity<1);
 });

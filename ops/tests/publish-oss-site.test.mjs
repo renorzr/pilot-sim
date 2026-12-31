@@ -20,6 +20,7 @@ async function fixture(run){
   const cert=await readFile(join(dir,'cert.pem'),'utf8');setDefaultCACertificates([...originalCA,cert]);
   const html='<script type="module" src="/assets/index-AbCd1234.js"></script>';
   await Promise.all([writeFile(join(client,'index.html'),html),writeFile(join(client,'assets/index-AbCd1234.js'),'window.loaded=true;'),writeFile(join(client,'assets/sky.jpg'),'new image'),writeFile(join(store,'index.html'),'previous entry'),writeFile(join(store,'assets/sky.jpg'),'previous image')]);
+  await writeFile(join(client,'sw.js'),'self.release=1;');
   await writeFile(join(client,'vite-manifest.json'),JSON.stringify({'index.html':{file:'assets/index-AbCd1234.js',isEntry:true}}));
   // Model ossutil's default confirmation: with ignored stdin an existing object
   // is skipped successfully unless --force is explicitly supplied.
@@ -164,6 +165,8 @@ test('unattended publishing replaces an existing entry/image and verifies commit
  assert.equal(asset[asset.indexOf('--part-size')+1],'512K');
  assert(asset.includes('--ignore-existing'));
  const entry=operations.findIndex(a=>a[2]==='oss://test-assets/index.html');
+ const worker=operations.findIndex(a=>a[2]==='oss://test-assets/sw.js');
+ assert(worker>=0&&worker<entry);assert(operations[worker].includes('no-cache'));
  assert(entry>operations.findIndex(a=>a[2].includes('/site-releases/')));
  assert(operations[entry].includes('--force'));
 }));
@@ -191,6 +194,7 @@ test('only Vite outputs get immutable caching, even when public names resemble h
   await writeFile(remote,'old bytes');
  }
  // Root-level files can match Vite's naming pattern too.
+ await writeFile(join(root,'public/sw.js'),'self.release=1;');
  await writeFile(join(root,'public/assets/helper-AbCd1234.js'),'new helper');
  await writeFile(join(store,'assets/helper-AbCd1234.js'),'old helper');
  fixed.push(image,'helper-AbCd1234.js');

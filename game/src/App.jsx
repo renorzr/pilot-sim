@@ -230,7 +230,7 @@ export function App(){
   },[language,publish]);
   useEffect(()=>{preloadTacaSpeech(flight.current);preloadAf447Speech(flight.current);preloadHistoricalSpeech(flight.current);preloadQf32Speech(flight.current);preloadSichuanSpeech(flight.current);},[state.levelId,language]);
   useEffect(()=>{preloadRescueAudio(flight.current);},[state.levelId,language]);
-  useEffect(()=>{preloadFailureAudio(flight.current);},[state.levelId,language]);
+  useEffect(()=>{if(!showLevels)preloadFailureAudio(flight.current);},[showLevels,state.levelId,language]);
   const resetRate=useCallback(()=>{rate.current=1;rateOrigin.current=null;setTimeScale(1);setFastForwardReset(n=>n+1);},[]);
   const handleAirportChange=useCallback(({continuous=false}={})=>{
     if(continuous){
@@ -924,7 +924,7 @@ export function App(){
       key={touchFlight?'mobile':'standard'} state={state} yoke={yoke} rig={cockpitRig} touch={touch}
       interactive={playing&&!showLevels&&!help&&!cutsceneActive&&!intro&&(!touch||touchFlight)}
       onAction={act} inputReset={inputReset}>
-      <CockpitFrame state={state} frameRef={cockpitTrim}/><SichuanWindshield state={state}/>
+      {!showLevels&&<CockpitFrame state={state} frameRef={cockpitTrim}/>}<SichuanWindshield state={state}/>
       {!touch&&<AircraftControls key={inputReset} state={state} onAction={act} brakePointer={brakePointer}/>}
     </CockpitInstruments>}
     {!resultActive&&(touchFlight||!touch&&viewMode!=='cockpit'&&!pushing)&&!showLevels&&!help&&!intro&&!rescuing&&<ExternalView touch={touch} inputReset={inputReset} state={state} onAction={act} instrumentActive={playing&&!cutsceneActive} brakePointer={brakePointer} expanded={instrumentsOpen} stick={!touch&&<StickReadout yoke={yoke} ground={ground} pitch={state.stickPitch} roll={state.stickRoll} pointer={stickPointer}/>}/>}

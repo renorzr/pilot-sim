@@ -1,3 +1,4 @@
+import {RouteOffline} from './offline/Offline.jsx';
 import {entryOrigin} from './EntryTransition.jsx';
 import {boardingSource,createBoardingPlayer} from './audio/boarding-announcement.js';
 import {DispatchWarning} from './DispatchWarning.jsx';
@@ -161,12 +162,13 @@ export function AirlineSelect({progress,selectedId,restoreModel,initialAircraftM
   if(choice.pickerOpen)setCity(c);
   else accept(choice);
  }
- function choose(mission,night,event){
+ function choose(mission,night,event,guard=launch=>launch()){
   const flight=mission?.kind==='airline';
   const options={aircraft:appearance,runways,runwayId:selectedRunway(flight?a:airport),timeOfDay:night?'night':'day'};
   if(!dispatchAvailability(mission,model,options).available)return;
   if(flight)options.randomEvents=planner.randomEvents;
-  onChoose(mission.id,options,flight?{origin:entryOrigin(event),boarding}:null);
+  const entry=flight?{origin:entryOrigin(event),boarding}:null;
+  guard(()=>onChoose(mission.id,options,entry));
  }
  function endpoint(ap,target){
   const label=target==='origin'?'始发机场':'目的机场';
@@ -175,6 +177,7 @@ export function AirlineSelect({progress,selectedId,restoreModel,initialAircraftM
    <MapPin/><span>{ap.shortName}</span><strong>{ap.iata}</strong>
   </MenuButton>;
  }
+ const briefing=guard=><MenuButton primary className="enter-flight" data-route-id={route?.id} data-selected-model={model} disabled={!status.available||!!city} onClick={event=>choose(route,planner.night,event,guard)}>航班简报<ArrowRight/></MenuButton>;
  return <div className="route-planner airline-select">
   <RouteMap cities={cities} origin={a} destination={b} slot={slot} bounds={planner.bounds} availability={availability}
    chooseCity={chooseCity} changeBounds={bounds=>change({bounds})}/>
@@ -198,7 +201,9 @@ export function AirlineSelect({progress,selectedId,restoreModel,initialAircraftM
     <Practice key={airport.id} airport={airport} runway={selectedRunway(airport)} {...{selectRunway,model,runways,choose,progress}}/>
    </div>
    <DispatchWarning status={status}/>
-   <MenuButton primary className="enter-flight" data-route-id={route?.id} data-selected-model={model} disabled={!status.available||!!city} onClick={event=>choose(route,planner.night,event)}>航班简报<ArrowRight/></MenuButton>
+   {import.meta.env.PROD&&route?<RouteOffline {...{route,runways,appearance}}>
+    {briefing}
+   </RouteOffline>:briefing()}
   </aside>
  </div>;
 }

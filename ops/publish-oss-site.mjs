@@ -52,6 +52,7 @@ export async function publishOSS({directory=resolve(project,'game/dist/client'),
  console.log('[OSS] Saving entry snapshot',sha);
  // Keep an immutable entry snapshot for rollback. Never delete earlier assets.
  await upload(['cp',resolve(directory,'index.html'),bucket+'/flight/site-releases/'+sha+'/index.html','--acl','public-read','--cache-control','public,max-age=31536000,immutable','--content-type',mime['.html'],'--ignore-existing','--no-progress']);
+ await upload(['cp',resolve(directory,'sw.js'),bucket+'/sw.js','--acl','public-read','--cache-control','no-cache','--content-type',mime['.js'],'--no-progress','--force']);
  console.log('[OSS] Publishing index.html',sourceCommit);
  await upload(['cp',resolve(directory,'index.html'),bucket+'/index.html','--acl','public-read','--cache-control','no-cache','--content-type',mime['.html'],'--no-progress','--force',...(sourceCommit?['--metadata','source-commit='+sourceCommit]:[])]);
  const published=await verifyPublishedAssets({directory,origin,entry:true,paths:[]});

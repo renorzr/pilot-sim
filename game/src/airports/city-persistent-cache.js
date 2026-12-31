@@ -108,3 +108,24 @@ export function createCityPersistentCache(airport,{open=database,storage=globalT
   stats:()=>({...info})
  };
 }
+
+// Delete only derived rows. Keys include runway frames and shared region
+// namespaces, and some older rows were written under the canonical airport.
+export async function clearCityResources({id,region},keepRegion){
+ const db=await database();
+ if(!db)return;
+ await new Promise((resolve,reject)=>{
+  const tx=db.transaction('entries','readwrite'),store=tx.objectStore('entries');
+  const cursor=store.openKeyCursor();
+  cursor.onsuccess=()=>{
+   const row=cursor.result;
+   if(!row)return;
+   const namespace=row.primaryKey.split('\0')[0];
+   const shared=region&&region!==id&&namespace.startsWith(region+':');
+   if(shared?!keepRegion:namespace.startsWith(id+':')||namespace.startsWith(id+'@')||namespace.startsWith(id+'-source:'))
+    store.delete(row.primaryKey);
+   row.continue();
+  };
+  tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);
+ });
+}

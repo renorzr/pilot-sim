@@ -1,3 +1,4 @@
+import {offlineBuild} from './scripts/offline-build.mjs';
 import {execFileSync} from 'node:child_process';
 import { defineConfig, loadEnv } from "vite";
 import {writeFileSync} from 'node:fs';
@@ -62,6 +63,6 @@ export default defineConfig(async ({command,mode})=>{
       clientFiles: ["./src/main.jsx"],
     },
   },
-  plugins: [split&&recordDependencies(),react({jsxImportSource:'/src/i18n'})],
+  plugins: [offlineBuild(env.VITE_ASSET_ORIGIN),split&&recordDependencies(),react({jsxImportSource:'/src/i18n'})],
 };
 });

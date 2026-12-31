@@ -1,3 +1,4 @@
+import {HomeOffline} from './offline/Offline.jsx';
 import {useEffect,useLayoutEffect,useRef,useState,useSyncExternalStore} from 'react';
 import {installation} from './install.js';
 import {DownloadSimple,AirplaneLanding,Clock,Path,AirplaneTilt,ArrowRight,ChartBar,FilmStrip,GraduationCap,Star} from '@phosphor-icons/react';
@@ -205,6 +206,7 @@ export function HomeMenu({catalogViews,airlineDraft,firstMenu,state,started,prog
     <nav className="stage-tabs home-links" aria-label="飞行阶段">
      {pages.map(([id,title,Icon])=><MenuButton key={id} data-stage-id={id} onClick={()=>navigate(id)}><Icon/>{title}</MenuButton>)}
     </nav>
+    <HomeOffline active={active}/>
    </div>
    <MenuButton className="recent-flight" onClick={()=>navigate('records')}>
     <strong>最近航班</strong><RecentFlight logbook={logbook}/>

@@ -148,11 +148,28 @@ for(const name of selected.flatMap(id=>id==='classic'?['classic-flight','classic
   const stick=await point('.touch-controls .stick-pad',.6,.48);
   const lever=await point('#throttle',.5,.35,2);
   await touch('Start',stick);
-  await touch('Start',stick,lever);
-  await waitFor(`(s=>s.stickRoll>.1&&s.throttle>.6&&s.throttle<.75&&s.playing)(${sim})`,5000);
-  log('dual',await evaluate(`[${sim}.stickRoll,${sim}.throttle,${sim}.time]`));
-  await touch('End');
+  let held;
+  try{
+   await touch('Start',stick,lever);
+   await waitFor(`(s=>s.stickRoll>.1&&s.throttle>.6&&s.throttle<.75&&s.playing)(${sim})`,5000);
+   // Sample the warning and both inputs together. The earlier check of the
+   // open panel alone cannot detect another layer appearing during a drag.
+   held=await evaluate(`(()=>{
+    const {stickRoll,throttle,time,playing}=${sim};
+    const ack=document.querySelector('.flight-alerts .aural-ack');
+    const r=ack?.getBoundingClientRect();
+    const alertReachable=!!r&&ack.textContent.includes('ALL ENG FAIL')&&!ack.matches(':disabled')
+     &&ack.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    return {stickRoll,throttle,time,playing,alertReachable,panel:${get(zoom)}?.dataset.panel};
+   })()`);
+   log('dual',held);
+   assert(held.playing&&held.panel==='pfd'&&held.stickRoll>.1&&held.throttle>.6&&held.throttle<.75);
+   if(model==='classic')assert(held.alertReachable,'ALL ENG FAIL must be reachable during dual input');
+  }finally{
+   await touch('End');
+  }
   await waitFor(sim+'.stickRoll===0&&'+sim+'.stickPitch===0',5000);
+  if(model==='classic')assert.equal(await evaluate(sim+'.throttle'),held.throttle);
  }
  async function classicHolds(){
   const height=async()=>(await settings()).at(-1);

@@ -55,10 +55,10 @@ All paths below are relative to this file.
   engine-sound character during unrelated work.
 - Keep controls consistent across keyboard, pointer and touch. Spring-centred
   controls release input; they must not automatically level the physical aircraft.
-- Switching windows/tabs must not automatically pause flight or active audio.
-  Release held controls and acceleration on focus loss; keep background physics,
-  recorded-media clocks and engine sound running. Explicit pause/mute still apply.
-  Hidden canvases may skip rendering.
+- Focus loss releases held controls and acceleration. When the page becomes
+  hidden, pause live flight and its presentations, silence flight audio and
+  release the screen wake lock. Require confirmation before resuming. Preserve
+  standalone replay controls and the existing manual pause/mute behavior.
 - Maintain the established cockpit style: readable labels, translucent floating
   controls and functional instruments. Use shared layout geometry rather than
   independently adjusting artwork and live controls. Selected visual references

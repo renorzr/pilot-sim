@@ -72,6 +72,7 @@ import {applyCockpitLighting} from './views/cockpit-lighting.js';
 import {StickReadout} from './StickReadout.jsx';
 import {FastForwardButton} from './FastForwardButton.jsx';
 import {advanceAtRate} from './sim/time-acceleration.js';
+import {createFlightClock,watchFlightActivity} from './flight-activity.js';
 import {createFrameLoop} from './sim/frame-loop.js';
 import {sampleCabinMotion} from './sim/cabin-motion.js';
 import {windReadout} from './sim/weather.js';
@@ -129,6 +130,7 @@ export function App(){
   const [touchPanel,setTouchPanel]=useState(null);
   const togglePanel=name=>setTouchPanel(current=>current===name?null:name);
   const scenery=useRef(null),flight=useRef(null),keys=useRef(new Set()),brakePointerId=useRef(null),running=useRef(false),sound=useRef(null),pointerStick=useRef(null),rate=useRef(1),rateOrigin=useRef(null),lastSpoken=useRef(0);
+  const [clock]=useState(()=>createFlightClock());
   const [views]=useState(()=>new FlightViews());
   const viewMode=views.selected.mode,temporary=!!views.temporary;
   const displayedView=useCallback(()=>activeView(flight.current,views.current),[views]);
@@ -253,11 +255,23 @@ export function App(){
     if(value!==1&&(!running.current||flight.current.historical||flight.current.af447||!canSichuanAccelerate(flight.current)))return;
     rate.current=[1,2,4,8].includes(value)?value:1;rateOrigin.current=rate.current>1?'hold':null;setTimeScale(rate.current);
   },[]);
-  const updatePlaying=useCallback(next=>{
-    if(cruise.current?.active)return;
+  const updatePlaying=useCallback((next,background=false)=>{
+    clock.reset(background);
+    if(background)flight.current.clock.accumulator=0;
     running.current=next;setPlaying(next);releaseControls();
     if(!next){pauseMask(flight.current);if(failure.current?.active){pauseFailurePrelude(failure.current,sound.current?.failurePlaybackState());setFailureState(failureStatus(failure.current));}resetRate();setState({...flight.current});sound.current?.cancelSpeech();}
-  },[resetRate,releaseControls]);
+  },[clock,resetRate,releaseControls]);
+  useLayoutEffect(()=>{
+    if(!playing||state.result)return;
+    return watchFlightActivity(window,()=>{
+      if(running.current)updatePlaying(false,true);
+    });
+  },[playing,state.result,updatePlaying]);
+  function resumeFlight(){
+    if(document.hidden||!clock.suspended)return;
+    updatePlaying(true);
+    sound.current?.start().catch(()=>{});
+  }
   // Closing a native dialog can restore its trigger during React cleanup.
   // Include retries that resume at a checkpoint without changing playing.
   useLayoutEffect(()=>{
@@ -453,7 +467,7 @@ export function App(){
   },[loaded,error]);
   useEffect(()=>{
     const coarse=window.matchMedia('(pointer: coarse)');
-    let alive=true,last=performance.now(),pendingFlightTime=0,lastUi=0,lastPublished=-1,retryAt=0;
+    let alive=true,lastUi=0,lastPublished=-1,retryAt=0;
     setLoaded(false);setLoadingProgress({stage:'assets',percent:0});
     let lastProgress=0,lastStage='',lastPrefetch=0,lastPrefetchStage='',lastPrefetchId='';
     const reportProgress=value=>{if(!alive)return;const now=performance.now();if(value.percent===100||value.stage!==lastStage||now-lastProgress>=100){lastProgress=now;lastStage=value.stage;setLoadingProgress(value);}};
@@ -504,23 +518,21 @@ export function App(){
       const intro=presentation.current;
       if(!alive||intro?.kind!=='qf32-intro'||!intro.active||!running.current)return;
       const now=performance.now();
-      if(intro.struck||intro.elapsed+(now-last)/1000<intro.strikeAt)tick(now,true);
+      if(intro.struck||intro.elapsed+(now-clock.last)/1000<intro.strikeAt)tick(now,true);
     }
     function tick(now,betweenFrames=false){
       clearTimeout(introTimer);
+      const elapsed=clock.elapsed(now);
+      if(!alive||elapsed===null)return;
       const intro=presentation.current;
       if(intro?.kind==='qf32-intro'&&intro.active&&running.current){
         introTimer=setTimeout(bridgeIntroFrames,80);
       }
       if(!flight.current.result&&!exteriorAllowed(flight.current)&&views.current.mode!=='cockpit'){setViewMode(views.selected,'cockpit');releaseControls();}
       if(running.current&&flight.current.sichuan?.skipAt!=null&&document.querySelector('[data-sichuan-skip="black"]')){commitSichuanSkip(flight.current);releaseControls();recording.current.observe(flight.current);publish();}
-      if(!alive)return;const elapsed=Math.max(0,(now-last)/1000);
       const untilStrike=intro?.kind==='qf32-intro'&&!intro.struck?intro.strikeAt-intro.elapsed:Infinity;
       const dt=Math.min(elapsed,.5,Math.max(.01,untilStrike+.01));
-      last=now;
-      // Playback clocks keep running in a background tab, alongside physics.
-      // A hidden canvas may stop rendering; it does not imply paused media.
-      if(!running.current||!worlds.ready()||cruise.current?.active||presentation.current?.active)pendingFlightTime=0;
+      if(!running.current||!worlds.ready()||cruise.current?.active||presentation.current?.active)clock.pending=0;
       // While the menu is switching between stopped missions, let the
       // compositor finish the reveal before the first costly world frame
       // and destination prefetch. Resource downloads continue independently.
@@ -543,17 +555,14 @@ export function App(){
         const wasIncapacitated=!!flight.current.sichuan?.incapacitation;
         const wasPushing=flight.current.ground?.stage==='leaving';
         const wasGroundFrozen=!!(groundFrozen(flight.current)||arrivalPreview(flight.current)),previousAirport=flight.current.airportId;
-        // Preserve elapsed background time even if a fallback timer is
-        // throttled. Bound each callback's work; retain the rest for later
-        // callbacks instead of dropping ticks or assigning a catch-up pose.
-        pendingFlightTime+=elapsed;const flightDt=Math.min(pendingFlightTime,2);pendingFlightTime-=flightDt;
+        const flightDt=clock.flightStep(elapsed);
         if(flight.current.radio?.active||flight.current.ci605?.roll){
           holdRadioForPlayback(flight.current,sound.current?.radioPlaybackState(),flightDt*rate.current,now);
         }
         const beforeCut=flight.current.ci605?.story?.cut;
         advanceAtRate(flight.current,input,flightDt,rate.current,{canEnterArrival:id=>worlds.prepared()?.id===id&&worlds.prepared()?.ready&&worlds.prepared()?.warmed,onStep:(s,input)=>recording.current.observe(s,input)});
         if(beforeCut!==flight.current.ci605?.story?.cut){
-          pendingFlightTime=0;releaseControls();resetRate();sound.current?.resetSpeech();
+          clock.pending=0;releaseControls();resetRate();sound.current?.resetSpeech();
           setState({...flight.current});
         }
         if(wasIncapacitated!==!!flight.current.sichuan?.incapacitation)releaseControls();
@@ -640,14 +649,14 @@ export function App(){
       const stopActive=!!stop?.active;
       sound.current?.update(renderState,audible&&failureAudible,r||p?.active?1:rate.current,{...(rescueActive||stopActive?{rescue:true,duck:.3}:{}),...(failure.current?.active?{duck:.25}:{}),replay:!!r,exterior:!insidePresentation&&(!!r||!!visual||!cinematic&&renderView.mode!=='cockpit'),radioExterior:!insidePresentation&&(!!visual||cinematic||renderView.mode!=='cockpit'),distance:cameraStats?.distance??renderView.distance,pan:Math.cos(renderView.azimuth)});
       // Time spent compiling the rupture frame preceded the actual audio onset.
-      if(Number.isFinite(untilStrike)&&intro.struck)last=performance.now();
+      if(Number.isFinite(untilStrike)&&intro.struck)clock.last=performance.now();
       sound.current?.updateRescue(stopActive?stop:rescueActive?presentation.current:null,stopActive||audible&&rescueActive);
       if((replayVisual?.committed||now-lastUi>33)&&(r||running.current||p?.active||flight.current.time!==lastPublished)){lastUi=now;lastPublished=flight.current.time;if(!r)setState({...flight.current});else{setReplayState({...replayStatus(r),error:replayVisual?.error||worlds.current()?.error||'',opacity:replayVisual?.opacity??1,timeOfDay:replayVisual?.state.timeOfDay,stage:replayVisual?.state.taca110?.stage,flap:replayVisual?.state.systems?.power?flapIndication(replayVisual.state):null,power:r.loading?null:replayVisual?.state.systems?.power,engines:r.loading?null:replayVisual?.state.engines,radio:r.loading?null:replayVisual?.state.radio,incapacitation:r.loading?null:replayVisual?.state.sichuan?.incapacitation});setFailureState(failureStatus(failure.current));}if(p?.active)setCruiseFrame({phase:p.phase,elapsed:p.elapsed,opacity:p.opacity,committed:p.committed,radio:p.radio.active});}
     }
     const stopFrames=createFrameLoop(tick);
     window.__flightSim={frameStats:()=>({...worlds.current()?.view.frameStats?.(),previewReady:!!worlds.prepared()?.replayFrameKey}),failurePresentation:()=>failureStatus(failure.current),replayDirector:()=>replay.current?.director?.stats()??null,recording:()=>recording.current.stats(),replay:()=>replayStatus(replay.current),snapshot:()=>{const{checkpoint,...s}=flight.current;return{...s,playing:running.current,timeScale:rate.current};},airportPresentation:()=>presentation.current?{...presentation.current}:null,cruiseTransition:()=>cruise.current?{phase:cruise.current.phase,elapsed:cruise.current.elapsed,opacity:cruise.current.opacity,committed:cruise.current.committed}:null,prefetch:()=>{const p=worlds.prepared();return p?{airportId:p.id,ready:p.ready&&p.warmed,dataReady:p.ready,error:p.error,progress:p.progress,warmed:p.warmed}:null;},stats:()=>worlds.current()?.view.stats?.(),viewStats:()=>({...worlds.current()?.view.viewStats?.(true),selection:{...views.selected},displayed:{...displayedView()}}),aircraftStats:()=>worlds.current()?.view.aircraftStats?.(),audioStats:()=>sound.current?.stats(),motionStats:()=>lastMotion.current,missingTranslations};
     return()=>{alive=false;clearTimeout(radioNotice);clearTimeout(introTimer);stopFrames();replay.current?.director?.dispose?.();sound.current?.stopFailure();sound.current?.stopRescue();worlds.dispose();worldManager.current=null;sound.current?.cancelSpeech();delete window.__flightSim;};
-  },[resetRate,releaseControls,handleAirportChange,beginCruise,cloudQuality,displayedView,views,diagnostics,recovered]);
+  },[clock,resetRate,releaseControls,handleAirportChange,beginCruise,cloudQuality,displayedView,views,diagnostics,recovered]);
   useEffect(()=>()=>{sound.current?.dispose();sound.current=null;},[]);
   useEffect(()=>{
     const last=state.callouts.at(-1);if(last&&last.id>lastSpoken.current){lastSpoken.current=last.id;if(playing)sound.current?.say(last.spoken);}
@@ -660,7 +669,7 @@ export function App(){
         if(e.repeat&&spaceHandled.current){e.preventDefault();return;}
         spaceHandled.current=false;
       }
-      if(e.defaultPrevented||e.isComposing||help||showLevels)return;
+      if(e.defaultPrevented||e.isComposing||help||showLevels||clock.suspended)return;
       // Briefings and pause retain native keyboard navigation. In flight and
       // replay, mode takes precedence over the focused control's default action.
       if(!running.current&&!flight.current.result&&!['Digit1','Digit2','KeyP','Escape','KeyH'].includes(e.code))return;
@@ -733,7 +742,7 @@ export function App(){
     window.addEventListener('keydown',diagnostics.key,true);
     window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',blur);document.addEventListener('visibilitychange',visibility);
     return()=>{window.removeEventListener('keydown',diagnostics.key,true);window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',visibility);};
-  },[pause,retryStage,openHelp,help,showLevels,resetRate,releaseControls,act,publish,toggleRate,selectView,toggleResult,pauseReplay,stepReplay,openLevels,skipIntro,skipFailure,pauseFailure,views,releaseInputs]);
+  },[clock,pause,retryStage,openHelp,help,showLevels,resetRate,releaseControls,act,publish,toggleRate,selectView,toggleResult,pauseReplay,stepReplay,openLevels,skipIntro,skipFailure,pauseFailure,views,releaseInputs]);
   function fullscreen(){if(cruise.current?.active)return;if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});else document.documentElement.requestFullscreen?.().catch(()=>{});}
   function toggleSound(){if(cruise.current?.active)return;setMuted(v=>{sound.current.muted=!v;if(!v)sound.current.cancelSpeech();return!v;});sound.current?.start().catch(()=>{});}
   function releaseBrake(e){
@@ -979,7 +988,7 @@ export function App(){
     {(intro&&(state.historical||state.qf32||state.sichuan||state.af447)||rescuing)&&<HistoricalPresentationOverlay presentation={presentation.current} playing={playing} onSkip={skipIntro} onPause={pause}/>}
     {!resultActive&&started&&!loaded&&!showLevels&&!showCard&&<div className="ground-transition"><div className="airport-loading-card"><GameIcon/>{error?<><p role="alert">{error}</p><button className="primary-button" onClick={retryAirport}>重新加载</button></>:<><h2>正在准备目标机场…</h2><LoadingProgress progress={loadingProgress}/></>}</div></div>}
     {started&&!showLevels&&!help&&!state.result&&state.ground?.stage==='skip'&&<div className="ground-transition"><span>{getInstruction(state)}</span></div>}
-    {paused&&!showLevels&&!help&&!intro&&!returnCut&&!rescuing&&!cutsceneActive&&loaded&&!error&&
+    {paused&&!clock.suspended&&!showLevels&&!help&&!intro&&!returnCut&&!rescuing&&!cutsceneActive&&loaded&&!error&&
       <PauseMenu onExport={exportDiagnostics} onResume={pause} onHelp={openHelp} onMenu={openLevels}/>}
     {showCard&&<Briefing onRetry={retryAirport} onEditRoute={openLevels} state={state} onReset={reset} onStart={start} onRunway={()=>{act(skipUralDeparture);start();}} onHelp={openHelp} loaded={loaded} error={error} loadingProgress={loadingProgress}/>}
     {!showLevels&&state.result&&resultPanel&&(!tacaPrelude||failureState.revealing)&&!help&&!rescuing&&<LevelResult prelude={failureState?.active} cx780Caption={cx780Caption} onPractice={()=>reset(null,false,{historical:{mode:state.historical?.mode,practice:true,finalApproach:true}})} onClose={toggleResult} state={state} onRetry={retryStage} onRestart={()=>reset(state.mode,true)} onNext={()=>reset(null,false,{levelId:nextLevel(state.levelId,aircraftSelectionAvailable(level)?state.aircraft.model:undefined,{runways:state.runways}).id,...(aircraftSelectionAvailable(level)?{aircraft:state.aircraft}:{})})} onMenu={openLevels}/>}
@@ -999,6 +1008,9 @@ export function App(){
     </output>}
     {resultActive&&<ReplayControls flight={state.airline?.flight??state.trainingFlight} kaiTak={!!state.ci605?.story} practice={state.ci605?.practice} onSeek={state.taca110||state.ci605?.story?seekReplay:null} prelude={failureState} onSkipPrelude={skipFailure} onPausePrelude={pauseFailure} status={replayState} panel={resultPanel} onPanel={toggleResult} onPause={pauseReplay} onStep={stepReplay} onMenu={openLevels} onRestart={()=>reset(state.mode,true)}/>}
   </div>
+    {clock.suspended&&<MenuDialog name="resume" title="飞行已暂停">
+      <MenuButton primary onClick={resumeFlight}><Play weight="fill"/>继续飞行</MenuButton>
+    </MenuDialog>}
     {showLevels&&<HomeMenu {...{catalogViews,airlineDraft,firstMenu,state,started,progress,historyProgress,languageSwitch,logbook,selectionError}}
       settings={{onExport:exportDiagnostics,muted,toggleSound,cloudLimit,changeClouds:cycleClouds,cabinScale,changeCabin:cycleCabin}}
       onHelp={()=>setHelp(true)}

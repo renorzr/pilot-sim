@@ -1,5 +1,6 @@
-import {useEffect,useLayoutEffect,useRef,useState} from 'react';
-import {AirplaneLanding,Clock,Path,AirplaneTilt,ArrowRight,ChartBar,FilmStrip,GraduationCap,Star} from '@phosphor-icons/react';
+import {useEffect,useLayoutEffect,useRef,useState,useSyncExternalStore} from 'react';
+import {installation} from './install.js';
+import {DownloadSimple,AirplaneLanding,Clock,Path,AirplaneTilt,ArrowRight,ChartBar,FilmStrip,GraduationCap,Star} from '@phosphor-icons/react';
 import {getLevel,playableLevel} from './missions/catalog.js';
 import {KT} from './sim/constants.js';
 import {bestFlights,recentFlight,summarizeFlights} from './missions/logbook.js';
@@ -13,6 +14,25 @@ const pages=[
  ['training','飞行训练',GraduationCap],['airline','航线执飞',AirplaneTilt],
  ['history','历史重现',FilmStrip],['records','飞行记录',ChartBar]
 ];
+
+function InstallAction(){
+ const mode=useSyncExternalStore(installation.subscribe,installation.snapshot);
+ const [guide,setGuide]=useState(false);
+ if(!mode)return null;
+ return <>
+  <MenuButton className="install-app" onClick={mode==='iphone'?()=>setGuide(true):installation.prompt}
+   aria-haspopup={mode==='iphone'?'dialog':undefined}>
+   <DownloadSimple/>安装
+  </MenuButton>
+  {guide&&mode==='iphone'&&<MenuDialog name="install" title="添加到主屏幕" onClose={()=>setGuide(false)}>
+   <ol>
+    <li>在 Safari 中打开云际，轻点「分享」。</li>
+    <li>选择「添加到主屏幕」。</li>
+    <li>如果看到「作为网页 App 打开」，请将它打开，再轻点「添加」。</li>
+   </ol>
+  </MenuDialog>}
+ </>;
+}
 
 function FlightName({entry}){
  const level=getLevel(entry.id);
@@ -173,7 +193,7 @@ export function HomeMenu({catalogViews,airlineDraft,firstMenu,state,started,prog
  });
  return <section ref={root} className={'cloud-menu page-'+page}
   style={home?undefined:{'--sky':`url("${siteUrl('assets/sky.jpg')}")`,'--apron':`url("${siteUrl('assets/brand/apron.webp')}")`}}>
-  <MenuHeader onHome={home?null:back} onReturn={firstMenu?null:onClose}
+  <MenuHeader install={home&&<InstallAction/>} onHome={home?null:back} onReturn={firstMenu?null:onClose}
    languageSwitch={languageSwitch} onSettings={()=>setPreferences(true)} {...settings}/>
   {home?<div className="home-menu">
    <img className="home-scene" alt="" fetchPriority="high" src={siteUrl('assets/brand/home-apron.webp')}/>

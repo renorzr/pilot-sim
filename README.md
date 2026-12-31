@@ -197,8 +197,10 @@ Releasing the stick leaves the thrust lever in place.
 
 Releasing the stick or arrow keys centers the **stick**. Use opposite input to
 reduce bank. Pause, help and loss of focus clear held controls.
-Switching windows or tabs keeps normal flight running while releasing controls
-and restoring 1x. Manual pause still stops flight. Holding the acceleration
+When the page is hidden, flight pauses and speed returns to 1x. Choose
+**Resume flight** on return. Cloudline requests a screen wake lock during
+flight if supported. See the [phone installation and acceptance steps](docs/PWA.md).
+Holding the acceleration
 control displays the 2x/4x/8x drag stops and highlights the selected rate.
 
 ## Aircraft views, weather and sound

@@ -950,8 +950,9 @@ transport.
 
 `ops/check-background-audio.mjs` starts Hongqiao arrival practice through real
 menus and input, disables the QA helper's focus emulation, and opens another
-actual browser tab. It checks native hidden-tab engine signal, uninterrupted
-radio media time, continuing intro/flight clocks and retained manual pause/mute.
+actual browser tab. It checks that hiding the page pauses the flight and
+intro clocks, silences the engine and holds the radio cursor until the player
+confirms resume. It also checks manual pause and mute across tab changes.
 It never assigns an aircraft pose or fabricates visibility. Run it against a
 production build with a dedicated CDP browser:
 

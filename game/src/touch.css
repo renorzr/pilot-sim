@@ -370,3 +370,11 @@
 @media (pointer:coarse) and (orientation:landscape) and (min-width:551px) and (max-height:360px) {
  .sim-shell .cloud-menu.page-airline { grid-template-rows:auto auto minmax(100px,1fr) auto }
 }
+
+@media (pointer:coarse) {
+ .sim-shell dialog:is(.install-panel,.resume-panel) {
+  inset:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  max-width:calc(100vw - var(--safe-left) - var(--safe-right) - 24px);
+  max-height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 24px);
+ }
+}

@@ -625,3 +625,18 @@ dialog.menu-dialog.help-panel{width:min(760px,93vw);max-height:91dvh}
 .challenge-entry p {font-size:.84em;margin:.4em .6em;color:var(--muted)}
 
 .airport-loading-card .primary-button{pointer-events:auto}
+
+.menu-header .install-app {
+ margin-left:auto;margin-right:.35em;gap:.35em;padding-inline:.7em;color:var(--blue);
+ background:#ffffffbf;border:1px solid #005ff52b;font-weight:700;
+}
+.menu-header .install-app svg { width:1.2em;height:1.2em }
+.install-panel ol { margin:0;padding-left:1.5em;line-height:1.6 }
+.install-panel li+li { margin-top:.65em }
+@media(max-width:420px){
+ .menu-header:has(.install-app) .cloudline-mark { font-size:0 }
+ .menu-header:has(.install-app) .cloudline-mark img { width:32px }
+ .menu-header:has(.install-app) .cloudline-mark span { font-size:14px;margin-left:4px }
+}
+.resume-panel .menu-primary { width:100% }
+.resume-panel header { justify-content:center }

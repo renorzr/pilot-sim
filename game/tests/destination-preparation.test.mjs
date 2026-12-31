@@ -7,7 +7,7 @@ import {createViewState} from '../src/views/view-state.js';
 import {sampleClouds} from '../src/views/dynamic-clouds.js';
 import {AIRLINE_ROUTES} from '../src/missions/catalog.js';
 import {createFlight} from '../src/flight.js';
-import {createDestinationPreview} from '../src/views/destination-preparation.js';
+import {canPrepareDestination,createDestinationPreview} from '../src/views/destination-preparation.js';
 import {createAirportWorldManager} from '../src/views/airport-world-manager.js';
 
 const route=AIRLINE_ROUTES.find(r=>r.origin==='shuangliu'&&r.destination==='jfk');
@@ -129,4 +129,54 @@ test('retry after prepared airport takeover ignores stale callbacks and waits fo
   assert.equal(manager.ready(),true);
   assert.deepEqual(ready,[state.airportId]);
  }finally{tiles.resolve();manager.dispose();}
+});
+
+test('touch defers the second scene to stable departure, including direct enroute transfers',()=>{
+ for(const phase of ['departure','climb','cruise-ready','enroute','enroute-descent']){
+  assert.equal(canPrepareDestination({phase},true),!['departure','climb'].includes(phase));
+  assert(canPrepareDestination({phase},false));
+  for(const terminal of [{arrivalMode:'return'},{arrivalReached:true},{cruiseSkipped:true}])
+   assert(!canPrepareDestination({phase,...terminal},false));
+ }
+});
+
+test('a failed warm-up cannot unlock arrival and a foreground render error is retryable',async()=>{
+ const views=[],errors=[],prefetch=[];
+ const document={createElement(){return{ownerDocument:document,style:{},setAttribute(){},appendChild(){},remove(){}};}};
+ const manager=createAirportWorldManager({host:document.createElement(),onError:e=>errors.push(e),onPrefetch:e=>prefetch.push(e),
+  createWorld(host,ready,error){
+   const view={ready,error,dispose(){},update(){throw Error('lost');}};
+   views.push(view);return view;
+  }});
+ manager.useAirport('lax');views[0].ready();
+ manager.prefetch('shuangliu');views[1].ready();
+ await manager.warmPrepared({airportId:'shuangliu'},{});
+ assert(!manager.prepared().warmed);assert(prefetch.at(-1).error);assert(manager.ready());assert.equal(errors.length,0);
+ manager.update();assert(!manager.ready());assert.equal(errors.length,1);
+ views[0].ready();assert(!manager.ready());
+ manager.retry();views[0].error('late');views[2].ready();
+ assert(manager.ready());assert.equal(errors.length,1);
+ manager.dispose();
+});
+
+test('an interrupted A321 dispatch recovers only the selected flight and valid runway choices',async()=>{
+ const {rememberDispatch,recoverDispatch}=await import('../src/missions/dispatch-recovery.js');
+ const rows=new Map();
+ const storage={getItem:key=>rows.get(key),setItem:(key,value)=>rows.set(key,value),removeItem:key=>rows.delete(key)};
+ const original=Object.getOwnPropertyDescriptor(globalThis,'sessionStorage');
+ try{
+  Object.defineProperty(globalThis,'sessionStorage',{value:storage,configurable:true});
+  const s=createFlight(null,{levelId:'lax-ctu',aircraft:{model:'a321-211'},runways:{lax:'25R',shuangliu:'02R'},randomEvents:true});
+  rememberDispatch(s);
+  const recovered=recoverDispatch(createFlight);
+  assert.equal(recovered.aircraft.model,'a321-211');assert.equal(recovered.runwayId,'25R');
+  assert.equal(recovered.airline.destination,s.airline.destination);
+  assert.equal(recovered.operationsSeed,s.operationsSeed);assert.equal(recovered.airline.eventPlan.seed,s.airline.eventPlan.seed);
+  assert.deepEqual(recovered.airline.timePlan,s.airline.timePlan);
+  const [key]=rows.keys();
+  rows.set(key,rows.get(key).replace('25R','99Z'));assert.equal(recoverDispatch(createFlight),null);
+  rememberDispatch(null);assert.equal(rows.size,0);
+  storage.setItem=storage.getItem=()=>{throw Error('denied');};
+  rememberDispatch(s);assert.equal(recoverDispatch(createFlight),null);
+ }finally{if(original)Object.defineProperty(globalThis,'sessionStorage',original);else delete globalThis.sessionStorage;}
 });

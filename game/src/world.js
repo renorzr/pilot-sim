@@ -43,7 +43,7 @@ import {createHistoricalEffects} from './history/effects.js';
 
 const rand = (seed) => { let n = seed; return () => { n = (n * 1664525 + 1013904223) >>> 0; return n / 4294967296; }; };
 
-export function createWorld(host, onReady, onError, airportId='training',onProgress=()=>{},{activate=true,cloudQuality=createCloudQuality(),shadowResolution=2048,aircraft:initialAircraft,CameraRig=FlightCameraRig}={}) {
+export function createWorld(host, onReady, onError, airportId='training',onProgress=()=>{},{activate=true,mark=()=>{},cloudQuality=createCloudQuality(),shadowResolution=2048,aircraft:initialAircraft,CameraRig=FlightCameraRig}={}) {
   const airport=airportOf(airportId),{scenery}=airport,realAirport=!!airport.data;
   let renderer;
   try {
@@ -78,10 +78,20 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
   camera.rotation.order = 'YXZ';
   if(airport.event)camera.position.set(airport.viewCenter.x,1400,airport.viewCenter.z);
   const loading = new THREE.LoadingManager();
-  let loadError = false;
+  let loadError = false,uploaded=false;
+  function contextLost(event){
+    event.preventDefault();
+    mark('lost',airportId);
+    loadError=true;
+    cityController.abort();
+    onError('3D 画面已中断，请重试。');
+  }
+  const contextRestored=()=>mark('restored',airportId);
+  renderer.domElement.addEventListener('webglcontextlost',contextLost);
+  renderer.domElement.addEventListener('webglcontextrestored',contextRestored);
   loading.onProgress=(_url,completed,total)=>progress.update('assets',completed/total);
   loading.onLoad = () => { if(disposed)return; dirty = true;texturesReady=true;progress.update('assets',1);reportReady(); };
-  loading.onError = (url) => { if(disposed)return; loadError = true; onError('场景素材加载失败，请刷新页面重试。'); console.error('Asset load failed:', url); };
+  loading.onError = (url) => { if(disposed)return; loadError = true; onError('场景素材加载失败，请重试。'); console.error('Asset load failed:', url); };
   let aircraftKey='',aircraftSerial=0,aircraftLoad;
   function requestAircraft(appearance=airport.aircraft){
     const key=aircraftIdentity(appearance);if(key===aircraftKey)return;
@@ -90,7 +100,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
       if(disposed||serial!==aircraftSerial){visual.dispose();return;}
       replayDetails?.dispose();aircraft?.dispose();aircraft=visual;lastAnimationTime=null;
       replayDetails=createReplayDetailLayer(aircraft,{onChange:()=>{dirty=true;}});scene.add(aircraft.group);aircraftReady=true;progress.update('aircraft',1);dirty=true;reportReady();
-    }).catch(error=>{if(!disposed&&serial===aircraftSerial){loadError=true;onError('飞机模型加载失败，请刷新页面重试。');console.error('Aircraft asset load failed:',error);}});
+    }).catch(error=>{if(!disposed&&serial===aircraftSerial){loadError=true;onError('飞机模型加载失败，请重试。');console.error('Aircraft asset load failed:',error);}});
   }
   requestAircraft(initialAircraft);
   const loader = new THREE.TextureLoader(loading);
@@ -337,7 +347,7 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
     }catch(error){
       if(disposed)return;
       loadError=true;
-      onError('城市场景加载失败，请刷新页面重试。');
+      onError('城市场景加载失败，请重试。');
       console.error('City scene load failed:',error);
     }
   }
@@ -444,7 +454,13 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
         renderer.setSize(width,height,false);
         bufferRevision=frameRevision;
       }
+      const uploading=readyReported&&!uploaded;
+      if(uploading)mark('upload',airportId,renderer.info.memory);
       renderer.render(scene,camera);
+      if(uploading){
+        uploaded=true;
+        mark('rendered',airportId,renderer.info.memory);
+      }
       renderCount++;
       // Prepared worlds keep this private until the manager promotes their canvas.
       lastReplay=replay?displayedFrame(camera,aircraft.group,cameraRig,renderer.domElement,s,replay):null;
@@ -463,7 +479,11 @@ export function createWorld(host, onReady, onError, airportId='training',onProgr
       scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material){for(const m of Array.isArray(o.material)?o.material:[o.material])materials.add(m);}});
       materials.forEach(m=>{for(const value of Object.values(m))if(value?.isTexture)textures.add(value);m.dispose();});
       geometries.forEach(g=>g.dispose());textures.forEach(t=>t.dispose());
-      renderer.dispose();renderer.domElement.remove();
+      renderer.domElement.removeEventListener('webglcontextlost',contextLost);
+      renderer.domElement.removeEventListener('webglcontextrestored',contextRestored);
+      renderer.dispose();
+      renderer.forceContextLoss();
+      renderer.domElement.remove();
     },
   };
 }

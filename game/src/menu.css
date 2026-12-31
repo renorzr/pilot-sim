@@ -420,6 +420,8 @@ dialog.menu-dialog.help-panel{width:min(760px,93vw);max-height:91dvh}
 .brief-spec{flex-wrap:wrap;border-bottom:1px solid var(--rule);padding:.5em 0;font-size:.92em;color:var(--muted)}
 .brief-spec b{color:var(--ink)}
 .dispatch-card summary{color:var(--blue)}
+.dispatch-card .airport-loading-heading b{color:#004bb9}
+.dispatch-card [role=alert]{color:#8b3000}
 .dispatch-card .card-actions{margin-top:1em;align-items:center;gap:.5em}
 .dispatch-card .primary-button{margin-left:auto}
 @media(max-height:760px),(max-width:1060px){
@@ -591,3 +593,5 @@ dialog.menu-dialog.help-panel{width:min(760px,93vw);max-height:91dvh}
 .challenge-entry .menu-button {font-size:.92em;padding:.5em .55em;color:var(--blue);font-weight:650}
 .challenge-entry .optional-challenge {background:#e4efff;border-radius:.45em}
 .challenge-entry p {font-size:.84em;margin:.4em .6em;color:var(--muted)}
+
+.airport-loading-card .primary-button{pointer-events:auto}

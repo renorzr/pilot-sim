@@ -89,7 +89,7 @@ export async function loadMappedCity(options){
 // Decoded footprints live in the source frame. Prepared meshes also depend
 // on the airport datum and region revision, so they stay in the airport cache.
 async function loadCityBuildings({airport,regionId,buildingManifestPath,sourceAirportId,
- sourceCache,persistentCache,imageNamespace,isCurrent,onProgress}){
+ sourceCache,persistentCache,imageNamespace,isCurrent,onProgress,signal}){
  const expected=sourceAirportId?{
   airportId:sourceAirportId,
   validate({frame}){
@@ -98,7 +98,7 @@ async function loadCityBuildings({airport,regionId,buildingManifestPath,sourceAi
    return true;
   },
  }:null;
- const buildingManifest=await loadCityManifest(buildingManifestPath,sourceCache,imageNamespace,expected);
+ const buildingManifest=await loadCityManifest(buildingManifestPath,sourceCache,imageNamespace,expected,signal);
  const {namespaces,sourceNamespace}=mappedCacheNamespaces(airport,buildingManifest,regionId);
  let denseData=null,sourceCacheHit=false;
  onProgress({stage:'cache',fraction:.12});
@@ -107,7 +107,7 @@ async function loadCityBuildings({airport,regionId,buildingManifestPath,sourceAi
  if(!isCurrent())throw new DOMException('City load cancelled','AbortError');
  if(arrays)try{denseData=restoreDenseCity(arrays,buildingManifest);sourceCacheHit=true;}catch{await sourceCache.remove(sourceNamespace,'decoded');}
  if(!denseData){
-  const buildingResponse=await fetch(siteUrl(buildingManifest.path)+'?v='+buildingManifest.sha256.slice(0,12));if(!buildingResponse.ok)throw Error('City footprints unavailable');
+  const buildingResponse=await fetch(siteUrl(buildingManifest.path)+'?v='+buildingManifest.sha256.slice(0,12),{signal});if(!buildingResponse.ok)throw Error('City footprints unavailable');
   denseData=await readDenseResponse(buildingResponse,buildingManifest,{isCurrent,onProgress:detail=>{const ranges={download:[.12,.4],decompress:[.52,.06],decode:[.58,.14]},[start,size]=ranges[detail.stage];onProgress({...detail,fraction:start+size*detail.fraction});}});
   onProgress({stage:'save',fraction:.72});await sourceCache.putArrays(sourceNamespace,'decoded',denseData.snapshot(),{isCurrent});
  }
@@ -142,7 +142,7 @@ async function prepareMappedCity(options,{own,resources}){
  const persistentCache=createCityPersistentCache(airport.id),sourceCache=regionId?createCityPersistentCache(regionId):persistentCache,imageNamespace=(regionId||airport.id)+':images:1';
  const loadTexture=(record,loader)=>loadCachedCityTexture(record,loader,sourceCache,imageNamespace);
  onProgress({stage:'imagery',fraction:0});let imageryDone=0;const imageryStep=()=>onProgress({stage:'imagery',fraction:.12*(++imageryDone/4)});
- const catalog=await loadCityManifest(imageryManifestPath,sourceCache,imageNamespace);
+ const catalog=await loadCityManifest(imageryManifestPath,sourceCache,imageNamespace,null,options.signal);
  const imagery=options.extraDetailTiles?{...catalog,tiles:[...catalog.tiles,...options.extraDetailTiles]}:catalog;
  const loader=new THREE.TextureLoader(loadingManager),records=[imagery.overview,imagery.regional];
  const textures=await Promise.all(records.map(async item=>{const t=own(await loadTexture(item,loader));t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;t.anisotropy=8;imageryStep();return t;}));
@@ -159,7 +159,7 @@ async function prepareMappedCity(options,{own,resources}){
  const root=new THREE.Group();root.name=airport.id+'-city-region';const sourceGeometries=new Set();
  const {buildingManifest,namespaces,sourceNamespace,denseData:decoded,sourceCacheHit}=await loadCityBuildings({
   airport,regionId,buildingManifestPath,sourceAirportId:options.sourceAirportId,
-  sourceCache,persistentCache,imageNamespace,isCurrent,onProgress,
+  sourceCache,persistentCache,imageNamespace,isCurrent,onProgress,signal:options.signal,
  });
  const denseData=adaptData?adaptData(decoded,airport):decoded;
  onProgress({stage:'models',fraction:.72,completed:0,total:buildingManifest.tiles.length});

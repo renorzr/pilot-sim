@@ -8,17 +8,61 @@ export async function readDenseResponse(response,manifest,{onProgress=()=>{},isC
  // denominator for the plain gzip file, not a browser-inflated response body.
  const encoded=response.headers?.get('Content-Encoding'),length=Number(response.headers?.get('Content-Length'));
  const totalBytes=encoded?null:length>0?length:manifest.bytes||null;
+ // Sniff the actual body (including split gzip magic) because intermediaries
+ // can inflate it. Keep backpressure from the decoder to the network reader.
+ const reader=(response.body??new Blob([await response.arrayBuffer()]).stream()).getReader();
+ let loadedBytes=0,last=0;
+ async function read(){
+  check();
+  const chunk=await reader.read();
+  check();
+  const now=performance.now();
+  if(!chunk.done)loadedBytes+=chunk.value.byteLength;
+  if(chunk.done||now-last>100){
+   last=now;
+   onProgress({stage:'download',fraction:chunk.done?1:totalBytes?Math.min(.99,loadedBytes/totalBytes):0,loadedBytes,totalBytes});
+   if(chunk.done)onProgress({stage:'decompress',fraction:0});
+  }
+  return chunk;
+ }
  let buffer;
- if(response.body?.getReader){
-  const reader=response.body.getReader(),chunks=[];let loadedBytes=0,last=0;
-  try{while(true){check();const{done,value}=await reader.read();if(done)break;chunks.push(value);loadedBytes+=value.byteLength;const now=performance.now();if(now-last>100){last=now;onProgress({stage:'download',fraction:totalBytes?Math.min(.99,loadedBytes/totalBytes):0,loadedBytes,totalBytes});}}
-   check();onProgress({stage:'download',fraction:1,loadedBytes,totalBytes});
-   const joined=new Uint8Array(loadedBytes);let offset=0;for(const chunk of chunks){joined.set(chunk,offset);offset+=chunk.byteLength;}buffer=joined.buffer;
-  }finally{await reader.cancel().catch(()=>{});reader.releaseLock();}
- }else{buffer=await response.arrayBuffer();check();onProgress({stage:'download',fraction:1,loadedBytes:buffer.byteLength,totalBytes});}
- const bytes=new Uint8Array(buffer);
- onProgress({stage:'decompress',fraction:0});await new Promise(resolve=>setTimeout(resolve,0));check();
- if(bytes[0]===0x1f&&bytes[1]===0x8b)buffer=await new Response(new Blob([buffer]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+ try{
+  const first=[],magic=[];
+  while(magic.length<2){
+   const {done,value}=await read();
+   if(done)throw Error('Invalid city geometry');
+   if(value.length){first.push(value);magic.push(...value.subarray(0,2-magic.length));}
+  }
+  const size=manifest.uncompressedBytes;
+  if(size!=null&&(!Number.isSafeInteger(size)||size<32||size>512*1024*1024))throw Error('Invalid city size');
+  const source=new ReadableStream({
+   start(controller){for(const chunk of first)controller.enqueue(chunk);first.length=0;},
+   async pull(controller){
+    const {done,value}=await read();
+    if(done)controller.close();else controller.enqueue(value);
+   },
+   cancel:()=>reader.cancel()
+  });
+  const output=magic[0]===31&&magic[1]===139?source.pipeThrough(new DecompressionStream('gzip')):source;
+  // Large packs publish the exact decoded length. Fill one allocation rather
+  // than joining wire chunks, copying a Blob and joining decoded chunks again.
+  if(size==null)buffer=await new Response(output).arrayBuffer();
+  else{
+   const dest=new Uint8Array(size),decoded=output.getReader();
+   let offset=0;
+   try{
+    while(true){
+     const {done,value}=await decoded.read();
+     check();
+     if(done)break;
+     if(offset+value.length>size)throw Error('Invalid city size');
+     dest.set(value,offset);offset+=value.length;
+    }
+    if(offset!==size)throw Error('Truncated city geometry');
+    buffer=dest.buffer;
+   }finally{await decoded.cancel().catch(()=>{});decoded.releaseLock();}
+  }
+ }finally{await reader.cancel().catch(()=>{});reader.releaseLock();}
  check();onProgress({stage:'decompress',fraction:1});
  const steps=decodeDenseCitySteps(buffer,manifest);let lastYield=performance.now();
  while(true){check();const step=steps.next();if(step.done)return step.value;onProgress({stage:'decode',fraction:step.value});if(performance.now()-lastYield>16){await new Promise(resolve=>setTimeout(resolve,0));lastYield=performance.now();}}

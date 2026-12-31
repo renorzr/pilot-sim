@@ -218,7 +218,7 @@ function KaiTakOptions({state:s,onReset}){
  </>;
 }
 
-export function Briefing({state:s,onEditRoute,onReset,onStart,onRunway,onHelp,loaded,error,loadingProgress}){
+export function Briefing({state:s,onRetry,onEditRoute,onReset,onStart,onRunway,onHelp,loaded,error,loadingProgress}){
   const definition=aircraftDefinition(s),FLAPS=flapLabels(s);
   const level=flightLevel(s),departure=s.airline?.navigation?.procedure?s.airline.navigation:null;
   if(s.airline){
@@ -259,7 +259,8 @@ export function Briefing({state:s,onEditRoute,onReset,onStart,onRunway,onHelp,lo
       <div className="card-actions">
         <button data-menu-focus className="text-button edit-route" onClick={onEditRoute}>返回修改</button>
         <button data-menu-focus className="text-button" onClick={onHelp}>操作说明</button>
-        <button data-menu-focus className="primary-button" disabled={!loaded||!!error||!status.available} onClick={onStart}><Play weight="fill"/>{error?'无法启动':!loaded?'加载中':'开始飞行'}</button>
+        {error?<button data-menu-focus className="primary-button retry-airport" onClick={onRetry}>重新加载</button>:
+          <button data-menu-focus className="primary-button" disabled={!loaded||!status.available} onClick={onStart}><Play weight="fill"/>{!loaded?'加载中':'开始飞行'}</button>}
       </div>
     </section>;
   }
@@ -267,7 +268,7 @@ export function Briefing({state:s,onEditRoute,onReset,onStart,onRunway,onHelp,lo
     <p className="eyebrow">{s.mission?.practice&&<span>阶段练习 · 不计整关成绩</span>}{(!loaded||error)&&<GameIcon/>}{s.trainingFlight&&<strong>{s.trainingFlight.number} · </strong>}{s.airline?.flight&&<strong>{s.airline.flight.number} · FPL {s.airline.flight.planId} · </strong>}{level?.optionalFor?'可选挑战':level?`关卡 ${String(level.order).padStart(2,'0')} / ${level.category}`:definition.cockpit.title}</p>
     <h1>{error?'暂时无法起飞':!loaded?'正在准备驾驶舱':level?level.title:s.mode==='landing'?'准备进近跑道 27。':'完成一次客机起飞。'}</h1>
     {!loaded&&!error&&<LoadingProgress progress={loadingProgress}/>}
-    {error?<p className="card-description">{error}</p>:level?<>
+    {error?<><p role="alert" className="card-description">{error}</p><button data-menu-focus className="primary-button" onClick={onRetry}>重新加载</button></>:level?<>
       {aircraftSelectionAvailable(level)&&<p className="briefing-aircraft" data-briefing-model={definition.id}>{`机型 ${definition.id.toUpperCase()} · 任务重量 ${s.weight.toFixed(1)} t`}</p>}
       <p className="card-description level-brief-description">{aircraftSelectionAvailable(level)?aircraftMissionBriefing(s,level):level.description}</p>
       {s.levelId==='taxi'?<div className="briefing-data"><span>FOLLOW ME</span><span>GS <b>{taxiRange}</b></span><span>STOP <b>0–12 m</b></span></div>

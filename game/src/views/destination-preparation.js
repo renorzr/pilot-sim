@@ -14,3 +14,11 @@ export function createDestinationPreview(airportId,flight){
   ...(flight?.airline?{aircraft:flight.aircraft,weight:flight.weight,landingConfig:flight.landingConfig}:{}),
  });
 }
+
+// Touch browsers keep just the departure during taxi and initial climb.
+// Once stable, both continuous flight and the optional cut use the same
+// preparation path. Retain short transfers that enter enroute directly.
+export function canPrepareDestination(airline,touch){
+ if(!airline||airline.arrivalReached||airline.cruiseSkipped||airline.arrivalMode==='return')return false;
+ return !touch||!['departure','climb'].includes(airline.phase);
+}

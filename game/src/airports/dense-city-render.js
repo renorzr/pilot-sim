@@ -50,7 +50,7 @@ export function createDenseCityRenderer({root,data,material,instanceMaterials={}
  const tiles=data.manifest.tiles,models=new Map(),frustum=new THREE.Frustum(),matrix=new THREE.Matrix4(),box=new THREE.Box3(),lastPosition=new THREE.Vector3(Infinity,Infinity,Infinity),lastRotation=new THREE.Quaternion(),waiters=[];
  const districts=new Map(),districtOf=new Map();
  for(const tile of tiles){const coords=tile.id.split(':').map(Number),x=coords.length===2?coords[0]:Math.floor((tile.minX+tile.maxX)/3000),z=coords.length===2?coords[1]:Math.floor((tile.minZ+tile.maxZ)/3000),id='district/'+Math.floor(x/2)+':'+Math.floor(z/2);let group=districts.get(id);if(!group){group={id,count:0,minX:Infinity,minZ:Infinity,maxX:-Infinity,maxZ:-Infinity,topY:-Infinity,members:[]};districts.set(id,group);}group.members.push(tile);group.count+=tile.count;group.minX=Math.min(group.minX,tile.minX);group.minZ=Math.min(group.minZ,tile.minZ);group.maxX=Math.max(group.maxX,tile.maxX);group.maxZ=Math.max(group.maxZ,tile.maxZ);group.topY=Math.max(group.topY,tile.topY);districtOf.set(tile.id,group);}
- let queue=[],running=false,disposed=false,serial=0,totalBuilt=0,gpuReleases=0,restoredTiles=0,builtTiles=0;
+ let failure=null,queue=[],running=false,disposed=false,serial=0,totalBuilt=0,gpuReleases=0,restoredTiles=0,builtTiles=0;
  const key=(tile,lod)=>tile.id+'/'+lod+(data.modelVariant?.(tile)||''),distance=(t,p)=>Math.hypot(Math.max(t.minX-p.x,0,p.x-t.maxX),Math.max(t.minZ-p.z,0,p.z-t.maxZ));
  const bounds=t=>{box.min.set(t.minX-150,-500,t.minZ-150);box.max.set(t.maxX+150,t.topY+100,t.maxZ+150);return box;};
  function show(entry,active,d){
@@ -78,7 +78,14 @@ export function createDenseCityRenderer({root,data,material,instanceMaterials={}
   if(bytes<=gpuCacheBytes)return;cold.sort((a,b)=>a.lastDraw-b.lastDraw);
   for(const r of cold){if(bytes<=gpuCacheBytes)break;bytes-=r.bytes;for(const m of r.mesh.children)m.geometry.dispose();r.gpu=false;gpuReleases++;}
  }
- function finish(){running=false;waiters.splice(0).forEach(r=>r());}
+ function finish(){running=false;waiters.splice(0).forEach(w=>failure?w.reject(failure):w.resolve());}
+ function nextTile(){
+  setTimeout(()=>pump().catch(error=>{
+   // A rejected tile must not leave city creation waiting indefinitely.
+   failure=error;
+   dispose();
+  }),0);
+ }
  async function pump(){
   if(disposed||!isCurrent()){dispose();return;}let task;
   while(queue.length){const next=queue.shift();if(!models.has(key(next.tile,next.lod))){task=next;break;}}
@@ -107,9 +114,9 @@ export function createDenseCityRenderer({root,data,material,instanceMaterials={}
   mesh.visible=false;
   models.set(cacheKey,entry);root.add(mesh);
   selectDistrict(lod===2?tile:districtOf.get(tile.id));
-  totalBuilt++;onProgress({completed:totalBuilt,total:totalBuilt+queue.length});if(entry.inView)onChange();setTimeout(pump,0);
+  totalBuilt++;onProgress({completed:totalBuilt,total:totalBuilt+queue.length});if(entry.inView)onChange();nextTile();
  }
- function schedule(){if(!running&&queue.length){running=true;setTimeout(pump,0);}}
+ function schedule(){if(!running&&queue.length){running=true;nextTile();}}
  function dispose(){disposed=true;queue=[];for(const r of models.values()){for(const m of r.mesh.children)m.geometry.dispose();r.mesh.removeFromParent();}models.clear();finish();}
  return{
   update(camera){
@@ -131,7 +138,10 @@ export function createDenseCityRenderer({root,data,material,instanceMaterials={}
     const d=distance(tile,lastPosition),inView=frustum.intersectsBox(bounds(tile));tasks.push({tile,lod:2,priority:inView&&d>13000?0:4,distance:d});}
    queue=tasks.sort((a,b)=>a.priority-b.priority||a.distance-b.distance);onProgress({completed:totalBuilt,total:totalBuilt+queue.length});schedule();trimGpu();onChange();
   },
-  settled(){return running||queue.length?new Promise(resolve=>waiters.push(resolve)):Promise.resolve();},
+  settled(){
+   if(failure)return Promise.reject(failure);
+   return running||queue.length?new Promise((resolve,reject)=>waiters.push({resolve,reject})):Promise.resolve();
+  },
   stats(){
    let visibleTiles=0,visibleBuildings=0,geometryBytes=0,visibleGeometryBytes=0,gpuGeometryBytes=0,triangles=0,farTiles=0,detailTiles=0,districtTiles=0,preloadedBuildings=0,instances=0,visibleInstances=0;
    for(const r of models.values()){

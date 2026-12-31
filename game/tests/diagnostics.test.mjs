@@ -161,3 +161,22 @@ test('rapid cuts bound replay storage and leave the newest trigger intact',()=>{
  assert(summary.droppedSamples>0&&summary.droppedEvents>0);
  assert(JSON.stringify(timeline.events).length<=32768);
 });
+
+test('dispatch phases survive reload with a bounded, allowlisted history',()=>{
+ const original=Object.getOwnPropertyDescriptor(globalThis,'sessionStorage');
+ let text;
+ try{
+  Object.defineProperty(globalThis,'sessionStorage',{configurable:true,value:{
+   getItem:()=>text,setItem:(_,value)=>{text=value;}
+  }});
+  const first=createRecorder(()=>context);
+  for(let i=0;i<100;i++)first.mark('models','lax',{percent:i,url:'SECRET'});
+  first.mark('lost','lax');first.mark('SECRET','lax');
+  const second=createRecorder(()=>context);
+  second.mark('reload');second.mark('interrupted','lax');
+  const rows=second.snapshot().summary.dispatch;
+  assert.equal(rows.length,40);assert.equal(rows.at(-4).percent,99);
+  assert.deepEqual(rows.slice(-3).map(e=>e.phase),['lost','reload','interrupted']);
+  assert(!text.includes('SECRET'));
+ }finally{if(original)Object.defineProperty(globalThis,'sessionStorage',original);else delete globalThis.sessionStorage;}
+});

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {gzipSync}from 'node:zlib';
 import * as THREE from 'three';
 import {createLoadingProgress,LOADING_STAGES}from '../src/loading-progress.js';
@@ -56,21 +57,21 @@ test('all loading phases, byte/count feedback and accessible progress names have
 
 test('a failed city load releases both decoded and late imagery without mounting a layer',async t=>{
  const {loadMappedCity}=await import('../src/airports/mapped-city-world.js');
- const image={path:'test-image',bytes:1,sha256:'image'};
+ const image={path:'test-image',bytes:1,sha256:createHash('sha256').update('x').digest('hex')};
  t.mock.method(globalThis,'fetch',async path=>path.endsWith('imagery.json')
   ?Response.json({overview:image,regional:image,tiles:[]})
   :new Response('x'));
  const scene=new THREE.Scene();
- const requests=[],started=Promise.withResolvers();
+ const requests=[],started=[Promise.withResolvers(),Promise.withResolvers()];
  t.mock.method(THREE.TextureLoader.prototype,'loadAsync',()=>{
   const pending=Promise.withResolvers();
   requests.push(pending);
-  if(requests.length%2===0)started.resolve();
+  if(requests.length%2===0)started[requests.length/2-1].resolve();
   return pending.promise;
  });
  const load=()=>loadMappedCity({scene,airport:{id:'test'},imageryManifestPath:'imagery.json'});
  const first=load();
- await started.promise;
+ await started[0].promise;
  const texture=new THREE.Texture(),late=new THREE.Texture();
  let disposed=0;
  for(const item of [texture,late])item.addEventListener('dispose',()=>disposed++);
@@ -79,7 +80,7 @@ test('a failed city load releases both decoded and late imagery without mounting
  await assert.rejects(first,/image unavailable/);
  assert.equal(disposed,1);
  const second=load();
- await new Promise(resolve=>setImmediate(resolve));
+ await started[1].promise;
  assert.equal(requests.length,4);
  requests[2].reject(Error('cancelled'));
  await assert.rejects(second,/cancelled/);
@@ -87,4 +88,28 @@ test('a failed city load releases both decoded and late imagery without mounting
  await new Promise(resolve=>setImmediate(resolve));
  assert.equal(disposed,2);
  assert.equal(scene.children.length,0);
+});
+
+test('streamed city allocation accepts split gzip magic and checks decoded lengths',async()=>{
+ const {buffer,manifest}=fixture();
+ const bytes=gzipSync(new Uint8Array(buffer));
+ const stream=new ReadableStream({start(c){
+  c.enqueue(bytes.subarray(0,1));c.enqueue(bytes.subarray(1));c.close();
+ }});
+ const sized={...manifest,uncompressedBytes:buffer.byteLength};
+ const result=await readDenseResponse(new Response(stream),sized);
+ assert.deepEqual(result.building(1),decodeDenseCity(buffer,manifest).building(1));
+ for(const delta of [-1,1]){
+  await assert.rejects(readDenseResponse(new Response(bytes),{...sized,uncompressedBytes:buffer.byteLength+delta}),/city (geometry|size)/);
+ }
+ await assert.rejects(readDenseResponse(new Response(bytes.subarray(0,-6)),sized));
+});
+
+test('a failed model tile rejects settlement rather than hanging the briefing',async()=>{
+ const {buffer,manifest}=fixture(),data=decodeDenseCity(buffer,manifest);
+ const renderer=createDenseCityRenderer({root:new THREE.Group(),data,material:new THREE.MeshBasicMaterial(),
+  persistentCache:{stats:()=>({available:true}),get:async()=>{throw Error('unavailable');}}});
+ renderer.update(new THREE.PerspectiveCamera());
+ await assert.rejects(renderer.settled(),/unavailable/);
+ renderer.dispose();
 });

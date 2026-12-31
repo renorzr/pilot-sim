@@ -1,4 +1,13 @@
 {
+  "重新加载": "Retry loading",
+  "页面在载入期间重新打开，请重试此航班。": "The page reopened during loading. Retry loading this flight.",
+  "机场场景初始化失败，请重试。": "Airport initialization failed. Please retry.",
+  "机场画面渲染失败，请重试。": "Airport rendering failed. Please retry.",
+  "机场预热失败，请重试。": "Airport preparation failed. Please retry.",
+  "3D 画面已中断，请重试。": "3D graphics interrupted. Please retry.",
+  "场景素材加载失败，请重试。": "Scenery assets failed to load. Please retry.",
+  "飞机模型加载失败，请重试。": "Aircraft model failed to load. Please retry.",
+  "城市场景加载失败，请重试。": "City scenery failed to load. Please retry.",
   "启德": "Kai Tak",
   "香港启德": "Hong Kong Kai Tak",
   "视角": "Camera",

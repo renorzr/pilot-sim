@@ -1,6 +1,7 @@
 import {guideStations} from '../traffic/follow-me.js';
 import {id,number,metres} from './fields.js';
 import {createTrigger} from './trigger.js';
+import {createDispatchTrace} from './dispatch.js';
 import {download} from './download.js';
 
 const WINDOW=60000;
@@ -53,6 +54,7 @@ const units={
 };
 
 export function createRecorder(read,clock=()=>performance.now(),save=download){
+ const trace=createDispatchTrace();
  const trigger=createTrigger(),samples=[],events=[],sizes=new WeakMap();
  let eventBytes=0;
  let lastSample=-Infinity,lastFrame=-Infinity,lastTick=null,peak=0,total=0,frames=0,stats=null;
@@ -88,6 +90,7 @@ export function createRecorder(read,clock=()=>performance.now(),save=download){
   // Short buckets keep a continuous storm from pinning the first error forever.
   const same=events.findLast(e=>e.type===kind&&e.reason===category&&e.code===status&&t-e.t<1000);
   if(same){same.last=t;same.count++;return;}
+  if(read().screen==='briefing')trace.mark(kind,read().s.airportId,{code:status});
   expire(t);event({t,last:t,count:1,type:kind,reason:category,code:status});
  }
  function tick(frame){
@@ -123,6 +126,8 @@ export function createRecorder(read,clock=()=>performance.now(),save=download){
   const summary={version:1,build,windowMs:WINDOW,environment:environment(),flight:flight(context.s,context.seed),
    trigger:sample(t,context,stats),displayed:context.screen==='replay'?displayed:null,
    droppedEvents,droppedSamples,units};
+  const dispatch=trace.snapshot();
+  if(dispatch.length)summary.dispatch=dispatch;
   // Samples are immutable. Only the small error buckets can still change.
   return {summary,timeline:{version:1,samples:samples.slice(),events:events.map(e=>({...e}))}};
  }
@@ -141,12 +146,21 @@ export function createRecorder(read,clock=()=>performance.now(),save=download){
    else issue('exception',reason(e.error));
   };
   const rejection=e=>issue('rejection',reason(e.reason));
+  const page=e=>trace.mark(e.type==='visibilitychange'?target.document.visibilityState:e.type);
+  trace.mark('boot');
+  trace.mark(target.document?.wasDiscarded?'discarded':target.performance?.getEntriesByType?.('navigation')[0]?.type);
+  target.document?.addEventListener('visibilitychange',page);
+  target.addEventListener('pagehide',page);
+  target.addEventListener('pageshow',page);
   target.addEventListener('error',error,true);
   target.addEventListener('unhandledrejection',rejection);
   return ()=>{
+   target.document?.removeEventListener('visibilitychange',page);
+   target.removeEventListener('pagehide',page);
+   target.removeEventListener('pageshow',page);
    target.removeEventListener('error',error,true);
    target.removeEventListener('unhandledrejection',rejection);
   };
  }
- return {tick,snapshot,issue,listen,exportNow,reset:trigger.reset,key:e=>{if(trigger.press(e,clock()))exportNow();}};
+ return {mark:trace.mark,tick,snapshot,issue,listen,exportNow,reset:trigger.reset,key:e=>{if(trigger.press(e,clock()))exportNow();}};
 }

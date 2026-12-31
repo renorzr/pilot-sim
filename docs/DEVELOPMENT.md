@@ -680,9 +680,10 @@ App intercepts the same qualified automatic event and drops the remaining 4x
 batch. Manual early skips enter the same state machine.
 
 `views/airport-world-manager.js` retains one foreground world and at most one
-prepared destination. Preparation starts when an airline flight is selected,
-uses the existing processed IndexedDB caches and keeps destination contact data
-inactive. `views/destination-preparation.js` creates the landing preview from the
+prepared destination. Desktop preparation waits for the departure to be ready.
+Touch devices also wait until the aircraft has left the departure and initial
+climb phases. Preparation uses the existing processed IndexedDB caches and
+keeps destination contact data inactive. `views/destination-preparation.js` creates the landing preview from the
 base airport mission and a separate selected runway, preserving the airline's
 aircraft, mass and landing configuration. The preview's airport frame must match
 the prepared world, including runway variants such as `jfk@04L`.
@@ -928,6 +929,16 @@ when the page becomes hidden. Visibility controls canvas rendering. Manual
 pause, mute and loading gates still govern playback. Blur releases held
 controls and temporary acceleration. Rotation releases held inputs while
 preserving the camera, throttle, progress and pause state.
+
+While an airline briefing is open, session storage keeps the pending selection.
+After a page restart, the pilot can retry that flight or edit it. Starting the
+flight or returning to the menu clears the pending selection. Storage denial
+disables restart recovery. The diagnostics export includes up to 40 milestones
+in `summary.dispatch`, retained in the same tab across reloads when possible.
+Times are Unix milliseconds. Look for a new boot and navigation type, an
+explicit menu action, a resource failure or a lost WebGL context. A boot alone
+cannot identify why the browser restarted. Optional heap readings are in MiB
+and exclude GPU usage. Geometry and texture counts are renderer counters.
 
 Touch flight uses the safe viewport in `game/src/touch.css`. The cockpit keeps
 its authored aspect ratio. Both views share one set of touch controls and a

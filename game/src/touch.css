@@ -30,6 +30,17 @@
  .stage .flight-card.briefing-card {
   top:46px;width:min(94%,620px);max-height:calc(100% - 52px);z-index:10;
  }
+ /* The stage already excludes the safe area. Keep the dispatch heading
+    below the toolbar even when the browser resizes the visual viewport. */
+ .stage .flight-card.dispatch-card {
+  transform:translateX(-50%);overscroll-behavior:contain;overflow-wrap:anywhere;
+  padding:12px 16px;scroll-padding-bottom:60px;
+ }
+ .dispatch-card .card-actions {
+  position:sticky;bottom:-12px;background:#f4f8ff;border-top:1px solid var(--rule);
+  margin-inline:-12px;padding:5px 8px;gap:3px;
+ }
+ .dispatch-card .card-actions button { padding-inline:.5em }
  .stage:has(.briefing-card) :is(.cockpit-footer,.view-selector,.current-level-title) { display:none }
  .stage .briefing-card .level-brief-objectives { font-size:14px }
  .stage .briefing-card .level-brief-objectives svg { width:15px;height:15px }

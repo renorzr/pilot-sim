@@ -1,4 +1,4 @@
-import {useEffect,useState} from 'react';
+import {useLayoutEffect,useState} from 'react';
 import {useLanguage} from '../i18n/hooks.js';
 import {stepDecisionHeight,decisionHeight} from './classic-radio-altimeter.js';
 import {FCU,AircraftControls} from '../CockpitPanels.jsx';
@@ -49,15 +49,22 @@ function leveeHeading(c,s,w,h){
  label(c,128,274,s.taca110.hail?'WX · HAIL':s.taca110.stage.toUpperCase(),16,'#ffc374');
  label(c,128,300,'GS '+Math.round(s.airData.groundSpeed*KT)+' KT',15);
 }
-function ClassicPrimary({state,onAction}){
+function ClassicPrimary({state,onAction,zoom,radioTest,onRadioTest}){
  const zh=useLanguage()==='zh';
  const {systems}=state,powered=hasMainPower(systems.power.source);
  // A hold belongs to this mounted view and this flight only. A checkpoint
  // restores a new systems object, including the selected DH but no held input.
  const [hold,setHold]=useState(null);
  const active=onAction&&hold?.systems===systems?hold:null;
- const testing=powered&&active?.control==='test';
- useEffect(()=>{
+ const testing=powered&&(radioTest||active?.control==='test');
+ // The test signal is local to this cockpit. Mirror it to the inert gauge
+ // without registering a second keyboard listener or modifying flight data.
+ useLayoutEffect(()=>{
+  if(!onRadioTest||!testing)return;
+  onRadioTest(true);
+  return ()=>onRadioTest(false);
+ },[onRadioTest,testing]);
+ useLayoutEffect(()=>{
   setHold(null);
   if(!onAction)return;
   const heldKeys=new Set();
@@ -86,7 +93,7 @@ function ClassicPrimary({state,onAction}){
    document.removeEventListener('visibilitychange',cancel);
   };
  },[onAction,systems,powered]);
- useEffect(()=>{
+ useLayoutEffect(()=>{
   if(!active||active.control==='test')return;
   let timer;
   const repeat=()=>{
@@ -114,7 +121,7 @@ function ClassicPrimary({state,onAction}){
  }
  const dh='DH '+decisionHeight(state)+' ft';
  return <div className="instrument pfd classic-primary">
-  <Canvas className="classic-face" minDpr={2} label="737 ADI / IAS / ALT / RA / V/S" width={514} height={316} state={state} draw={(c,s)=>primary(c,s,testing)}/>
+  <Canvas zoom={zoom} className="classic-face" minDpr={2} label="737 ADI / IAS / ALT / RA / V/S" width={514} height={316} state={state} draw={(c,s)=>primary(c,s,testing)}/>
   <div className="classic-ra-controls" role="group" aria-label={dh}>
    {button(-1,'−',(zh?'降低决断高':'Decrease DH')+' [ · '+dh)}
    {button('test','TEST',zh?'按住自检 (T)':'Hold to test (T)')}
@@ -122,11 +129,11 @@ function ClassicPrimary({state,onAction}){
   </div>
  </div>;
 }
-function Instruments({state,onAction}){
+function Instruments({state,onAction,only,radioTest,onRadioTest}){
  return <>
-  <ClassicPrimary state={state} onAction={onAction}/>
-  <Canvas className="instrument heading-display" label="HSI" width={256} height={316} state={state} draw={state.taca110?leveeHeading:heading}/>
-  <Canvas className="instrument engine-display classic-face" minDpr={2} label="CFM56 N1 / kN / APU" width={259} height={316} state={state} draw={engines}/>
+  {(!only||only==='pfd')&&<ClassicPrimary radioTest={radioTest} onRadioTest={onRadioTest} zoom={!!only} state={state} onAction={onAction}/>}
+  {(!only||only==='nd')&&<Canvas className="instrument heading-display" label="HSI" width={256} height={316} zoom={!!only} state={state} draw={state.taca110?leveeHeading:heading}/>}
+  {(!only||only==='engine')&&<Canvas className="instrument engine-display classic-face" minDpr={2} label="CFM56 N1 / kN / APU" width={259} height={316} zoom={!!only} state={state} draw={engines}/>}
  </>;
 }
 export const classicPanel={FCU:MCP,Controls:AircraftControls,Instruments};

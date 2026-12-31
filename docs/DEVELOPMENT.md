@@ -941,8 +941,12 @@ cannot identify why the browser restarted. Optional heap readings are in MiB
 and exclude GPU usage. Geometry and texture counts are renderer counters.
 
 Touch flight uses the safe viewport in `game/src/touch.css`. The cockpit keeps
-its authored aspect ratio. Both views share one set of touch controls and a
-folding instrument panel. With a local static build and a CDP browser, run
+its authored aspect ratio. Tap an instrument to inspect it and use its controls
+in a single live window. Exterior view retains its instrument and autopilot
+toggles. Both views share the stick and throttle. With a local static build and
+a CDP browser, run
+`node ops/check-cockpit-zoom.mjs <url> smoke a320 b747 classic` for the
+[panel acceptance checks](qa/cockpit-zoom.md) and
 `node ops/check-pitch.mjs <url> portrait phoneViews landscape english desktop`
 for the layout and control checks. Run `rails` separately for live captions
 and `replay` separately for the opening transmission, failure audio and replay

@@ -168,6 +168,7 @@ Play in portrait or landscape. Rotating releases held controls and preserves thr
 | ↑ / ↓ | Push nose down / pull nose up |
 | ← / → | Roll left / right; use opposite input to level |
 | Shift + arrows | Fine control |
+| Tap a cockpit instrument on mobile | Open its live view. Use the controls inside, tap another panel or its tab to switch, and tap × to close. |
 | Drag the sidestick pad | Mouse/touch pitch and roll |
 | Q / E | Rudder left / right; assistance is on by default |
 | W / S | Increase / decrease thrust lever |

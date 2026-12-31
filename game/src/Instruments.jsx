@@ -34,15 +34,31 @@ function text(c,value,x,y,size=17,color=white,align='left',weight=500) {
 }
 function line(c,x1,y1,x2,y2,color=white,width=1) {c.beginPath();c.strokeStyle=color;c.lineWidth=width;c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();}
 function polygon(c,points,color) {c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=color;c.fill();}
-export function Canvas({className,label,width,height,state,draw,minDpr=1}) {
+export function Canvas({className,label,width,height,state,draw,minDpr=1,zoom=false}) {
   const language=useLanguage();
   const ref=useRef();
-  // Keep needles and drums in the same paint as the MCP and numeric HUD.
+  const paint=useRef();
+  // Use the original coordinate system even when a large display exceeds
+  // the authored resolution. Observe only the one enlarged canvas.
   useLayoutEffect(()=>{
-    const el=ref.current;const dpr=Math.min(Math.max(window.devicePixelRatio||1,minDpr),2);
-    el.width=width*dpr;el.height=height*dpr;
-    const c=el.getContext('2d');c.scale(dpr,dpr);draw(c,state,width,height);
-  },[state,width,height,draw,language,minDpr]);
+    const el=ref.current;
+    paint.current=()=>{
+      const dpr=Math.min(Math.max(window.devicePixelRatio||1,minDpr),2);
+      const scale=zoom?Math.max(1,el.clientWidth/width,el.clientHeight/height):1;
+      el.width=Math.ceil(width*scale*dpr);
+      el.height=Math.ceil(height*scale*dpr);
+      const c=el.getContext('2d');
+      c.scale(el.width/width,el.height/height);
+      draw(c,state,width,height);
+    };
+    paint.current();
+  },[state,width,height,draw,language,minDpr,zoom]);
+  useLayoutEffect(()=>{
+    if(!zoom)return;
+    const observer=new ResizeObserver(()=>paint.current());
+    observer.observe(ref.current);
+    return ()=>observer.disconnect();
+  },[zoom]);
   return <canvas ref={ref} className={className} role="img" aria-label={label}/>;
 }
 export function pfd(c,s,w,h,boeing=false) {
@@ -269,10 +285,10 @@ function engine(c,s,w,h) {
   text(c,s.systems.emergencyPower?'EMER ELEC':reverseActive?'REV ACTIVE':reverseTransit?'REV SELECTED':s.thrustMode,
     w/2,positions.footer??302,11,reverseActive?green:reverseTransit?'#ffbf78':muted,'center');
 }
-export function Instruments({state}) {
+export function Instruments({state,only}) {
   return <>
-    <Canvas className="instrument pfd" label={state.levelId==='taxi'?`GS ${Math.round(state.airData.groundSpeed*KT)} kt`:`主飞行仪表：空速 ${indicatedSpeedValid(state)?Math.round(indicatedAirspeed(state)*1.94384):'SPD INVALID'} 节，海拔 ${Math.round(altitudeMSLFt(state))} 英尺`} width={514} height={316} state={state} draw={pfd}/>
-    <Canvas className="instrument heading-display" label={`航向 ${Math.round((runwayHeading(state)+state.yaw*DEG+360)%360)} 度`} width={256} height={316} state={state} draw={heading}/>
-    <Canvas className="instrument engine-display" label={`发动机推力 ${Math.round(state.thrust*100)}%，起落架${state.gear?'放下':'收起'}`} width={259} height={316} state={state} draw={engine}/>
+    {(!only||only==='pfd')&&<Canvas className="instrument pfd" label={state.levelId==='taxi'?`GS ${Math.round(state.airData.groundSpeed*KT)} kt`:`主飞行仪表：空速 ${indicatedSpeedValid(state)?Math.round(indicatedAirspeed(state)*1.94384):'SPD INVALID'} 节，海拔 ${Math.round(altitudeMSLFt(state))} 英尺`} width={514} height={316} zoom={!!only} state={state} draw={pfd}/>}
+    {(!only||only==='nd')&&<Canvas className="instrument heading-display" label={`航向 ${Math.round((runwayHeading(state)+state.yaw*DEG+360)%360)} 度`} width={256} height={316} zoom={!!only} state={state} draw={heading}/>}
+    {(!only||only==='engine')&&<Canvas className="instrument engine-display" label={`发动机推力 ${Math.round(state.thrust*100)}%，起落架${state.gear?'放下':'收起'}`} width={259} height={316} zoom={!!only} state={state} draw={engine}/>}
   </>;
 }

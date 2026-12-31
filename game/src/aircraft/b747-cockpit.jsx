@@ -56,15 +56,15 @@ function eicas(c,s,w,h){
  row('GS  '+Math.round(s.airData.groundSpeed*KT)+' KT',(s.brake?'PEDAL':'BRAKE')+'  '+Math.round((s.wheelBrakeN??0)/1000)+' kN',297,cyan);
 }
 const primary=(c,s,w,h)=>pfd(c,s,w,h,true);
-function Instruments({state:s}){
+function Instruments({state:s,only}){
  const engines=s.engines.map(e=>[e.id+1,e.n1.toFixed(1),engineMode(e)].join(' '));
  return <>
-  <div className="b744-touch-thrust" aria-hidden="true">
+  {!only&&<div className="b744-touch-thrust" aria-hidden="true">
    {s.engines.map(e=><span key={e.id}>{e.id+1}<i style={{bottom:leverPosition(s,e)*80+'%'}}/></span>)}
-  </div>
-  <Canvas className="instrument pfd b744-pfd" label="747 PFD" width={410} height={316} state={s} draw={primary}/>
-  <Canvas className="instrument heading-display b744-nd" label="747 ND" width={256} height={316} state={s} draw={heading}/>
-  <Canvas className="instrument engine-display b744-eicas" label={'EICAS N1 % · '+engines.join(' · ')+' · AUTOBRAKE '+autoBrakeIndication(s)} width={360} height={316} state={s} draw={eicas}/>
+  </div>}
+  {(!only||only==='pfd')&&<Canvas className="instrument pfd b744-pfd" label="747 PFD" width={410} height={316} zoom={!!only} state={s} draw={primary}/>}
+  {(!only||only==='nd')&&<Canvas className="instrument heading-display b744-nd" label="747 ND" width={256} height={316} zoom={!!only} state={s} draw={heading}/>}
+  {(!only||only==='engine')&&<Canvas className="instrument engine-display b744-eicas" label={'EICAS N1 % · '+engines.join(' · ')+' · AUTOBRAKE '+autoBrakeIndication(s)} width={360} height={316} zoom={!!only} state={s} draw={eicas}/>}
  </>;
 }
 

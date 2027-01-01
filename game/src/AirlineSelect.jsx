@@ -2,7 +2,7 @@ import {RouteOffline} from './offline/Offline.jsx';
 import {entryOrigin} from './EntryTransition.jsx';
 import {boardingSource,createBoardingPlayer} from './audio/boarding-announcement.js';
 import {DispatchWarning} from './DispatchWarning.jsx';
-import {useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
+import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {ArrowsDownUp,ArrowRight,AirplaneTakeoff,AirplaneLanding,CaretDown,MagnifyingGlass,X} from '@phosphor-icons/react';
 import {MenuSelect,MenuButton} from './MenuComponents.jsx';
 import {RouteMap,focusRoute} from './RouteMap.jsx';
@@ -22,13 +22,12 @@ import {t} from './i18n/index.js';
 const storage=()=>{try{return globalThis.localStorage;}catch{return null;}};
 const routeFor=(a,b)=>AIRLINE_ROUTES.find(r=>r.origin===a&&r.destination===b);
 
-function AirportSearch({airports,slot,city,closeCity,select,availability,open,show}){
- const [query,setQuery]=useState('');
- const root=useRef(null),field=useRef(null),list=useRef(null);
+function AirportSearch({airports,picker,close,search,select,availability}){
+ const {slot,list}=picker;
+ const {city,query}=list??{};
+ const root=useRef(null),field=useRef(null),options=useRef(null);
+ const expanded=!!list;
  const results=city?city.airports:searchAirports(airports,query);
- const expanded=!!city||open;
- function close(){show(false);closeCity();setQuery('');}
- function choose(id){close();select(id);}
  // Safari may blur the field with no next focus target before an option's
  // click. Only a known outside interaction should dismiss the picker.
  useEffect(()=>{
@@ -42,32 +41,35 @@ function AirportSearch({airports,slot,city,closeCity,select,availability,open,sh
    document.removeEventListener('pointerdown',outside,true);
    document.removeEventListener('focusin',outside,true);
   };
- },[expanded,closeCity]);
- useEffect(()=>{
-  if(city)list.current?.querySelector('button')?.focus({preventScroll:true});
- },[city?.id]);
+ },[expanded,close]);
+ useLayoutEffect(()=>{
+  // Map and endpoint buttons open the list directly. Typing keeps the field focused.
+  if(list&&query===undefined)options.current?.querySelector('button')?.focus({preventScroll:true});
+ },[list,query]);
  function keys(e){
   if(e.nativeEvent.isComposing)return;
   if(e.key==='Escape'&&expanded){e.preventDefault();e.stopPropagation();close();field.current.focus();return;}
   if(!expanded)return;
-  if(e.key==='Enter'&&e.target===field.current&&results.length===1){e.preventDefault();choose(results[0].id);}
+  if(e.key==='Enter'&&e.target===field.current&&results.length===1){e.preventDefault();select(results[0].id);}
   if(!['ArrowDown','ArrowUp'].includes(e.key)||!results.length)return;
   e.preventDefault();
-  const buttons=[...list.current.querySelectorAll('button')],i=buttons.indexOf(e.target);
+  const buttons=[...options.current.querySelectorAll('button')],i=buttons.indexOf(e.target);
   buttons[i===-1?0:(i+(e.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length].focus();
  }
  return <div className="airport-search" ref={root} onKeyDown={keys}>
   <div className="search-field"><MagnifyingGlass/>
    <input type="search" ref={field} data-menu-focus placeholder="搜索城市或机场" aria-label="搜索城市或机场" aria-expanded={expanded}
-    role="combobox" aria-controls="airport-results" autoComplete="off" value={query}
-    onClick={()=>{closeCity();show(true);}} onChange={e=>{closeCity();show(true);setQuery(e.target.value);}}/>
+    role="combobox" aria-controls="airport-results" autoComplete="off" value={query??''}
+    onClick={()=>search(query??'')} onChange={e=>search(e.target.value)}/>
    {expanded&&<MenuButton aria-label="关闭窗口" onClick={close}><X/></MenuButton>}
   </div>
-  {expanded&&<div className="airport-results">
+  {/* Keep focus on the popup, not the scrollable wizard, when a tap lands
+      on its padding or the browser doesn't focus the pressed button. */}
+  {expanded&&<div className="airport-results" tabIndex={-1} key={city?.id??slot}>
    <b>{city&&<>{city.name} · </>}{slot==='origin'?'始发机场':'目的机场'}</b>
-   <div role="listbox" id="airport-results" aria-label="城市机场列表" ref={list}>
+   <div role="listbox" id="airport-results" aria-label="城市机场列表" ref={options}>
     {results.map(ap=><MenuButton role="option" aria-selected={false} key={ap.id} data-airport-option={ap.id}
-     data-reachable={slot==='destination'&&availability.get(ap.id)?.available} onClick={()=>choose(ap.id)}>
+     data-reachable={slot==='destination'&&availability.get(ap.id)?.available} onClick={()=>select(ap.id)}>
      <strong>{ap.iata}</strong><span>{ap.name}</span><small>{ap.ident}</small>
     </MenuButton>)}
    </div>
@@ -152,7 +154,9 @@ export function AirlineSelect({progress,selectedId,restoreModel,initialAircraftM
  const [runways,setRunways]=useState(()=>saved?.runways??readRunwayChoices(storage()));
  const [appearance,setAppearance]=useState(()=>saved?.appearance??readAirlineAppearance(null,restoreModel??readAirlineAircraft(storage(),initialAircraftModel)));
  const [step,setStep]=useState(saved?.step??1),[dispatch,setDispatch]=useState(saved?.dispatch);
- const [slot,setSlot]=useState('origin'),[city,setCity]=useState(null),[open,show]=useState(false);
+ const [picker,setPicker]=useState({slot:'origin'});
+ const {slot,list}=picker;
+ const closePicker=useCallback(()=>setPicker(({slot})=>({slot})),[]);
  const body=useRef(null);
  const {model}=appearance;
  const find=id=>airports.find(ap=>ap.id===id);
@@ -192,19 +196,22 @@ export function AirlineSelect({progress,selectedId,restoreModel,initialAircraftM
  function accept({state,nextSlot}){
   const bounds=nextSlot==='origin'?focusRoute(find(state.origin),find(state.destination)):null;
   setPlanner({...state,bounds});
-  setSlot(nextSlot);setCity(null);show(false);
+  setPicker({slot:nextSlot});
+ }
+ function openPicker(target,choices={}){
+  body.current.scrollTop=0;
+  setPicker({slot:target,list:choices});
  }
  function chooseCity(c){
   const choice=pickCityAirport(c,slot,planner);
-  if(choice.pickerOpen){setCity(c);body.current.scrollTop=0;}
+  if(choice.pickerOpen)openPicker(slot,{city:c});
   else accept(choice);
  }
  function endpoint(ap,target){
   const label=target==='origin'?'始发机场':'目的机场';
   return <MenuButton className="flight-stop route-endpoint" data-route-slot={target} aria-pressed={slot===target}
-   aria-label={t(label)+' · '+t(ap.name)} onClick={()=>{
-    setSlot(target);setPlanner({...planner,focused:ap.id});body.current.scrollTop=0;show(true);
-   }}>
+   aria-label={t(label)+' · '+t(ap.name)} aria-expanded={slot===target&&!!list}
+   aria-controls="airport-results" onClick={()=>openPicker(target)}>
    <span>{target==='origin'?'始发':'到达'}</span><strong>{ap.iata}</strong><span>{ap.shortName}</span><CaretDown/>
   </MenuButton>;
  }
@@ -212,7 +219,7 @@ export function AirlineSelect({progress,selectedId,restoreModel,initialAircraftM
   if(next===0)return onBack();
   if(next===2)setAppearance(selectModel(appearance,fleet));
   if(next===3)setDispatch(prepareDispatch(route,aircraft,dispatch));
-  setCity(null);show(false);setSlot('origin');setStep(next);
+  setPicker({slot:'origin'});setStep(next);
  }
  function launch(event,guard){
   const origin=entryOrigin(event);
@@ -229,7 +236,7 @@ export function AirlineSelect({progress,selectedId,restoreModel,initialAircraftM
   return <>
    <div ref={body} tabIndex={-1} className="wizard-body" key={step}>
     {step===1?<div className="route-page">
-     <AirportSearch {...{airports,slot,city,open,show,availability}} closeCity={()=>setCity(null)}
+     <AirportSearch {...{airports,picker,availability}} close={closePicker} search={query=>openPicker(slot,{query})}
       select={id=>accept(pickPlannerAirport(planner,slot,id))}/>
      <div className="route-chart">
       <RouteMap cities={cities} origin={a} destination={b} slot={slot} bounds={planner.bounds} availability={availability}
@@ -264,7 +271,7 @@ export function AirlineSelect({progress,selectedId,restoreModel,initialAircraftM
    <footer className="wizard-footer">
     <MenuButton className="wizard-back" onClick={()=>navigate(step-1)}>{step===1?'返回菜单':'上一步'}</MenuButton>
     <MenuButton primary className={step===3?'enter-flight':'wizard-next'} data-route-id={route?.id} data-selected-model={model}
-     disabled={!!city||!fleet.some(p=>p.available)} onClick={event=>step===3?launch(event,guard):navigate(step+1)}>
+     disabled={!!list?.city||!fleet.some(p=>p.available)} onClick={event=>step===3?launch(event,guard):navigate(step+1)}>
      {['选择机型','飞行设置','航班简报'][step-1]}<ArrowRight/>
     </MenuButton>
    </footer>

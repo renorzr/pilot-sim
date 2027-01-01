@@ -149,7 +149,7 @@ and MSAA. Use the same browser settings for both versions in a comparison.
 ```bash
 node ops/check-bilingual.mjs http://127.0.0.1:5173/
 node ops/check-airline-map.mjs http://127.0.0.1:5173/
-node ops/check-airline-city-picker.mjs
+node ops/check-airline-city-picker.mjs http://127.0.0.1:5173/
 node ops/check-original-engine.mjs http://127.0.0.1:5173/
 node ops/check-aircraft-sounds.mjs http://127.0.0.1:5173/
 node ops/check-arrival-motion.mjs http://127.0.0.1:5173/ menu
@@ -164,6 +164,23 @@ its louder-than-original assertions do not apply to the current sound.
 Historical audio references live in `ops/fixtures/`, and required test data in
 `game/tests/fixtures/`. No local backup archive or previous QA output is needed
 for the default tests or original-engine comparison.
+
+### 航线向导选机场验收
+
+用独立浏览器配置从首页进入「航线执飞」。上面的城市选择脚本默认串行检查三种画幅，网址后可加
+`portrait`、`landscape` 或 `desktop` 单独复测。手工检查时用浏览器模拟 390×844 和 568×300
+触控，再用桌面鼠标操作。
+
+1. 点地图上的洛杉矶，应直接选中 LAX。点纽约，展开后航线应保持不变。点第二项 LGA，确认
+   LAX → LGA、两个地图标记和航班号。列表应收起，下一次选择应指向始发端。
+2. 点「查看世界」后点上海。点列表标题，列表应保持展开。点第二项 PVG，应只修改始发。
+   在搜索框输入「上海」，选 SHA。确认 PVG → SHA 和两个独立标记。
+3. 打开始发下拉，向上滑或滚轮滚动。滚动不应改选。点 SHA，确认两端交换为 SHA → PVG。
+   再打开到达下拉，滚动后点 SHA，应交换回 PVG → SHA。每次点选只收起一次，底栏不遮挡可选行。
+4. 用到达下拉搜索纽约，选 JFK。选 A320，指定两端跑道。退回航线再前进，核对代码和跑道。
+   进入简报，确认 PVG / ZSPD 与 JFK / KJFK 及指定跑道。点「返回修改」，回到第一步将到达
+   改为 LGA。浦东跑道应保留，着陆跑道应重置为随机，可选项属于 LGA。新简报应显示 LGA / KLGA。
+5. 桌面再用方向键和 Enter 选第二项。Escape 应收起列表并回到搜索框，点击列表外也应收起且不改选。
 
 ## Localization and recorded radio
 

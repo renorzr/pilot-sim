@@ -369,6 +369,7 @@ dialog.menu-dialog.help-panel{width:min(760px,93vw);max-height:91dvh}
 .wizard-steps::after{order:4}
 .wizard-steps button:last-child{order:5}
 .wizard-body{overflow:auto;overscroll-behavior:contain;outline:none;padding:4px var(--gutter) 16px}
+.route-planner[data-step="1"] .wizard-body{container-type:size;padding-bottom:4px}
 .wizard-footer{padding:clamp(10px,2dvh,22px) max(var(--gutter), (100% - 1120px)/2);background:#ffffffed;border-top:1px solid #d6e5f5}
 .wizard-footer .menu-primary{min-width:10em;min-height:clamp(44px,6.6dvh,60px);border-radius:15px}
 .wizard-back,.settings-tools button,.swap-airports{color:var(--blue)}
@@ -378,7 +379,13 @@ dialog.menu-dialog.help-panel{width:min(760px,93vw);max-height:91dvh}
  grid-template-areas:"map search" "map options";gap:1em 2vw;max-width:1480px;margin:auto;min-height:100%}
 .airport-search{grid-area:search;position:relative;min-width:0;z-index:3}
 .search-field input{font:inherit;width:0;font-size:max(16px,1em)}
-.airport-results{position:absolute;inset:var(--search-height) 0 auto;background:white}
+/* The popup scrolls inside the space left between the search field and footer. */
+.airport-results{position:absolute;inset:var(--search-height) 0 auto;background:white;
+ max-height:min(38dvh,330px,100cqh - var(--search-height) - .5em)}
+@container (max-height:190px){
+ .airport-results{padding-block:2px}
+ .airport-results>b{padding-block:1px}
+}
 .route-chart{grid-area:map;position:relative;display:grid;grid-template-columns:1fr auto;grid-template-rows:minmax(225px,1fr) auto;align-items:center;background:#b8e1fc;border-radius:22px;overflow:hidden}
 .route-viewport{height:100%;grid-column:1/-1;min-width:0}
 .world-route-map{display:block;width:100%;height:100%;overflow:visible}
@@ -447,7 +454,7 @@ dialog.menu-dialog.help-panel{width:min(760px,93vw);max-height:91dvh}
  .flight-stop,.flight-settings label{font-size:clamp(14px,4vw,16px)}
  .swap-airports,.practice-entry summary{font-size:clamp(12px,3.5vw,14px)}
 }
-@media(max-height:555px) and (min-width:601px){
+@media(max-height:555px) and (orientation:landscape){
  .cloud-menu.page-airline{--gutter:2.3vw;--search-height:40px;font-size:14px}
  .page-airline .menu-header{min-height:44px}
  .page-airline #levels-title{top:22px}
@@ -455,6 +462,8 @@ dialog.menu-dialog.help-panel{width:min(760px,93vw);max-height:91dvh}
  .wizard-steps button{min-height:32px}
  .wizard-footer{padding-block:6px}
  .wizard-footer .menu-primary{min-height:40px}
+}
+@media(max-height:555px) and (min-width:601px){
  .route-page{grid-template-columns:minmax(0,1fr) minmax(255px,39%);row-gap:6px}
  .route-chart{grid-template-rows:minmax(145px,1fr) auto;max-height:max(202px,100dvh - 161px)}
  .search-hint{margin-top:2px}

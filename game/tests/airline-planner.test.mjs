@@ -74,3 +74,24 @@ test('Beijing and Chengdu resolve directly in either order and Shanghai waits fo
   }
  }
 });
+
+test('reselecting the other airport of a real city swaps the pair once and survives reopening',()=>{
+ for(const city of groupAirports(AIRPORTS).filter(c=>c.airports.length===2)){
+  const [a,b]=city.airports.map(ap=>ap.id);
+  let state=initialPlanner(AIRPORTS,{origin:a,destination:b});
+  for(const slot of ['origin','destination']){
+   const pending=pickCityAirport(city,slot,state);
+   assert.equal(pending.state,state);
+   assert.equal(pending.nextSlot,slot);
+   const picked=pickPlannerAirport(state,pending.nextSlot,b);
+   const pair=slot==='origin'?[b,a]:[a,b];
+   assert.deepEqual([picked.state.origin,picked.state.destination],pair);
+   assert.equal(picked.state.focused,b);
+   assert.equal(picked.nextSlot,slot==='origin'?'destination':'origin');
+   const route=AIRLINE_ROUTES.find(r=>r.origin===pair[0]&&r.destination===pair[1]);
+   assert.ok(route);
+   state=restorePlanner(AIRPORTS,route,picked.state);
+   assert.deepEqual([state.origin,state.destination,state.focused],[...pair,b]);
+  }
+ }
+});

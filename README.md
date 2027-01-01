@@ -191,9 +191,11 @@ Play in portrait or landscape. Rotating releases held controls and preserves thr
 
 In a menu, during flight, while paused or during replay, press **7 7 0 0** within three seconds outside text fields. On touchscreens, choose **Export diagnostics** in Settings or Pause, or tap the download icon in the flight or replay toolbar. The browser saves up to 60 seconds of local samples and events as a ZIP containing `summary.json` and `timeline.json`, with compact JSON as a fallback. The file stays under 1 MiB. Nothing is uploaded and playback continues according to its current pause state.
 
-On a phone, drag the stick up to lower the nose, down to
-raise it, or sideways to roll. Drag farther for more input or diagonally to
-control both axes. A second finger can move the thrust lever or hold the brakes.
+On a phone, touch anywhere in the translucent pad to set the center for that drag.
+Push up to lower the nose, pull down to raise it, or move sideways to roll or steer
+on the ground. Diagonal drags control both axes, even beyond the pad. The line
+tracks finger travel. The crosshair and percentages above show actual stick
+deflection after smoothing. A second finger can move the thrust lever or hold the brakes.
 Releasing the stick leaves the thrust lever in place.
 
 Releasing the stick or arrow keys centers the **stick**. Use opposite input to

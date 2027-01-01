@@ -70,7 +70,7 @@ import kaiTakManifest from './history/kai-tak/manifest.json';
 import {toggleWiper} from './history/kai-tak/approach.js';
 import {CockpitFrame} from './views/CockpitFrame.jsx';
 import {applyCockpitLighting} from './views/cockpit-lighting.js';
-import {StickReadout} from './StickReadout.jsx';
+import {StickReadout,TouchStickReadout} from './StickReadout.jsx';
 import {FastForwardButton} from './FastForwardButton.jsx';
 import {advanceAtRate} from './sim/time-acceleration.js';
 import {createFlightClock,watchFlightActivity} from './flight-activity.js';
@@ -768,10 +768,11 @@ export function App(){
   function releaseStick(e){
     if(pointerStick.current?.pointerId===e.pointerId)pointerStick.current=null;
   }
+  const canStartStick=()=>running.current&&!presentation.current?.active&&!cruise.current?.active&&!pointerStick.current;
   const stickPointer={
     'aria-disabled':paused,
     onPointerDown(e){
-      if(!running.current||presentation.current?.active||cruise.current?.active||pointerStick.current)return;
+      if(!canStartStick())return;
       e.preventDefault();
       e.currentTarget.setPointerCapture(e.pointerId);
       dragStick(e);
@@ -933,7 +934,8 @@ export function App(){
       <FCU touch state={state} onAction={act}/>
     </section>}
     {touchFlight&&!pushing&&<aside className="touch-controls" aria-label="触屏操纵">
-      <StickReadout yoke={yoke} ground={ground} pitch={state.stickPitch} roll={state.stickRoll} pointer={stickPointer}/>
+      <TouchStickReadout key={`stick-${inputReset}`} pitch={state.stickPitch} roll={state.stickRoll} ground={ground}
+        stick={pointerStick} canStart={canStartStick} paused={paused}/>
       <button {...brakePointer} aria-pressed={state.brake}>刹车</button>
       <AircraftControls touch key={inputReset} state={state} onAction={act}/>
     </aside>}

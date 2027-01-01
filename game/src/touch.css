@@ -91,7 +91,6 @@
  --strip-width:var(--frame-width);
  --panel-bottom:46px;
  --panel-height:min(max(118px,calc(var(--frame-height) * .48)),calc(100cqh - 146px));
- --pad:min(112px,calc(var(--deck) - 48px));
  --gap:5px;
 }
 .touch-flight :is(.scenery,.cockpit-rig,.external-camera-input,.sichuan-mask-task,.sichuan-vision) {
@@ -239,16 +238,45 @@
  position:absolute;inset:auto auto 4px 4px;z-index:6;width:var(--info-width);touch-action:none;
 }
 .touch-controls .stick-readout {
- bottom:48px;height:calc(var(--deck) - 44px);display:flex;align-items:center;justify-content:center;
- padding:0;background:none;border:0
+ bottom:48px;height:calc(var(--deck) - 44px);padding:0;background:none;border:0;
+ display:grid;grid-template-columns:100%;grid-template-rows:46px 1fr;align-items:stretch;gap:4px;
+ container-type:inline-size
 }
-.touch-controls :is(.stick-axis,.stick-title,.control-key,.lever-mark,kbd,.flap-buttons span) { display:none }
+.touch-controls :is(.control-key,.lever-mark,kbd,.flap-buttons span) { display:none }
+.stick-meter {
+ display:grid;grid-template-columns:38px 1fr;grid-template-rows:1fr 1fr;align-items:center;
+ column-gap:6px;padding:3px 6px 3px 3px;border:1px solid var(--flight-line);
+ border-radius:9px;background:#0e2132e6;pointer-events:none
+}
+.stick-plot {
+ position:relative;grid-row:span 2;width:38px;height:38px;background:#07141f;
+ border-radius:6px;box-shadow:inset 0 0 0 1px #7da2bc59
+}
+.stick-plot :is(.stick-pad-horizontal,.stick-pad-vertical) { background:#8cb0c6aa }
+.stick-plot .stick-pad-position {
+ width:8px;height:8px;background:#63e8ff;border:1px solid white;box-shadow:0 0 5px #24deff88
+}
+.stick-meter .stick-axis-label { justify-content:space-between;color:#8fd4e9;font-size:14px;gap:2px;line-height:1 }
+.stick-meter .stick-axis-label small { font-size:12px;color:#e2eef8;margin-left:4px }
+.stick-meter .stick-axis-label output { font-size:13px;line-height:1;color:#88ecff }
 .touch-controls .stick-pad {
- flex:none;width:var(--pad);height:var(--pad);touch-action:none;border-radius:20%;
- background:radial-gradient(circle,#244454 0 20%,#142733 21% 59%,#101e28 60%)
+ display:grid;place-items:center;width:100%;height:100%;border:0;border-radius:12px;
+ background:#0c25376e;box-shadow:inset 0 0 0 1px #a4d0eb8c;color:#cce2ef;font-size:13px
 }
-.touch-controls .stick-pad-position {
- width:20px;height:20px;border:2px solid #daefff;background:#529abf;box-shadow:0 1px 4px #0009
+.touch-controls .stick-pad:active { background:#143c527a;box-shadow:inset 0 0 0 1px #80dcf7 }
+.touch-controls .stick-pad>* { pointer-events:none }
+.touch-controls .stick-pad svg {
+ position:absolute;inset:0;width:100%;height:100%;overflow:visible;
+ stroke:#81eaff;stroke-width:2;fill:#173448;filter:drop-shadow(0 1px 2px #0009)
+}
+@container (max-width:159px) {
+ html[lang=en] .stick-meter .stick-axis-label span { font-size:0 }
+ html[lang=en] .stick-meter .stick-axis-label small { font-size:10px;margin:0 }
+}
+@container (max-width:133px) {
+ .stick-meter { grid-template-columns:30px 1fr;column-gap:3px;padding-right:3px }
+ .stick-plot { width:30px;height:30px }
+ .stick-meter .stick-axis-label output { font-size:11px }
 }
 .touch-controls>button {
  height:40px;background:#22313f;border:1px solid #5c7185;border-radius:9px;font-size:14px;
@@ -348,7 +376,6 @@
   --info-width:calc(50cqw - 6px);
   --panel-bottom:var(--info-bottom);
   --panel-height:calc(100cqh - var(--info-top) - var(--info-bottom));
-  --pad:min(34cqw,calc(var(--deck) - 48px));
  }
  .touch-flight:has(.flight-comms:empty) .flight-task { width:var(--strip-width) }
  .touch-flight:has(.external-instruments,.flight-controls>.touch-autopilot) :is(.flight-task,.flight-comms) { visibility:hidden }

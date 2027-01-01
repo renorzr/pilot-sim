@@ -3,20 +3,30 @@ import {connect} from './cdp.mjs';
 import {evidenceDirectory,writeEvidence} from './qa/run.mjs';
 
 const url=process.argv[2]||'http://127.0.0.1:18083/';
-const checks={portrait,temporary,phoneViews,landscape,rails,axes,brake,throttle,interruptions,exterior,ownership,device,background,english,desktop,replay};
+const checks={relative,relativePortrait,dual,ground,portrait,temporary,phoneViews,landscape,rails,axes,brake,throttle,interruptions,exterior,ownership,device,background,english,desktop,replay};
 const selected=process.argv.slice(3);
+const model=process.env.PILOT_STICK_MODEL||'a320';
+assert(['a320','737-300'].includes(model));
+if(model==='737-300')assert(selected.length&&selected.every(name=>['relative','relativePortrait','dual'].includes(name)));
+if(selected.includes('ground'))assert.equal(selected.length,1);
 // The failure/replay scenario consumes the flight and needs its opening radio.
 if(selected.includes('replay'))assert.equal(selected.length,1,'Run replay separately');
 for(const name of selected)assert(Object.hasOwn(checks,name),name);
 const evidence=await evidenceDirectory('check-pitch','check-pitch');
 const start=Date.now(),b=await connect(url,390,844),samples={};
 const pad='.touch-controls .stick-pad';
+const leverSelector='.touch-controls #throttle';
 const query=selector=>'document.querySelector('+JSON.stringify(selector)+')';
 const touch=(type,...touchPoints)=>b.send('Input.dispatchTouchEvent',{type:'touch'+type,touchPoints});
 const point=(selector,x=.5,y=.5,id=1)=>b.evaluate(`(()=>{
  const r=${query(selector)}.getBoundingClientRect();
  return {x:r.left+r.width*${x},y:r.top+r.height*${y},id:${id}};
 })()`);
+const offset=(origin,dx,dy)=>({...origin,x:origin.x+dx,y:origin.y+dy});
+async function deflect(target,dx=20,dy=-15){
+ await touch('Start',offset(target,-dx,-dy));
+ await touch('Move',target);
+}
 const key=async(code,value)=>{await b.key(code,value);await b.key(code,value,'keyUp');};
 const size=(width,height)=>b.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:Number(process.env.PILOT_TOUCH_DPR||1),mobile:true,
  screenOrientation:width>height?{type:'landscapePrimary',angle:90}:{type:'portraitPrimary',angle:0}});
@@ -78,7 +88,7 @@ async function portrait(){
  await throttle();
  await key('KeyK','k');
  const stick=await point(pad,.56,.5),brakes=await point('.touch-controls>button',.5,.5,2);
- await touch('Start',stick);
+ await deflect(stick);
  await touch('Start',stick,brakes);
  const before=await check('rotating','s.stickRoll>.1&&s.brake');
  await size(844,390);
@@ -106,7 +116,7 @@ async function temporary(){
  await size(390,844);
  const cockpit='document.querySelector(".stage.touch-flight[data-active-view=cockpit] .touch-controls")';
  await b.waitFor('!!'+cockpit);
- await touch('Start',await point(pad,.56,.5));
+ await deflect(await point(pad,.56,.5));
  const before=await check('before-tab','s.stickRoll>.1');
  await b.key('Tab','Tab');
  await b.waitFor(`window.__flightSim.viewStats().mode==='exterior'&&
@@ -140,7 +150,7 @@ async function phoneViews(){
  await size(390,844);
  await click('[data-view-mode=exterior]');
  await b.waitFor('!!document.querySelector(".external-camera-input")');
- await touch('Start',await point(pad,.55,.46));
+ await deflect(await point(pad,.55,.46));
  await check('exterior-stick','s.stickRoll>.08&&s.stickPitch<-.06');
  await touch('End');
  await center('exterior-return');
@@ -258,16 +268,160 @@ async function rails(){
  await click('.external-instruments-toggle');
  await click('[data-view-mode=cockpit]');
 }
+// Match the physical stick from the simulator, including eased intermediate frames.
+// Read all UI fields together so a mixed pitch/roll frame cannot pass.
+async function meter(pitch,roll,dragging){
+ const target=JSON.stringify({pitch,roll,dragging});
+ await b.waitFor(`(({pitch,roll,dragging})=>{
+  const s=window.__flightSim.snapshot(),meter=document.querySelector('.stick-meter');
+  const pad=document.querySelector('.touch-controls .stick-pad'),dot=meter?.querySelector('.stick-pad-position');
+  if(!dot||!!pad.querySelector('circle')!==dragging||!!pad.querySelector('line')!==dragging)return false;
+  if(meter.getBoundingClientRect().bottom>pad.getBoundingClientRect().top)return false;
+  const en=document.documentElement.lang==='en';
+  function matches(axis,actual,target,position,negative,positive){
+   const output=meter.querySelector('[data-stick-axis="'+axis+'"]'),label=output.parentElement;
+   const percent=Math.round(actual*100),direction=percent===0?(en?'Neutral':'中立'):percent>0?positive:negative;
+   return Math.abs(actual-target)<.002&&Math.abs(parseFloat(dot.style[position])-(50+42*actual))<.1
+    &&output.textContent===Math.abs(percent)+'%'&&label.querySelector('small').textContent===direction
+    &&label.scrollWidth<=label.clientWidth+1&&output.getBoundingClientRect().width>0;
+  }
+  return matches('pitch',s.stickPitch,pitch,'top',en?'Nose down':'低头',en?'Nose up':'抬头')
+   &&matches('roll',s.stickRoll,roll,'left',en?'Left':'左',en?'Right':'右');
+ })(${target})`,6000);
+}
+async function relativePortrait(){await relative(true);}
+async function relative(portrait=false){
+ if((await read()).time>3)await restartControls();
+ const name=model+(portrait?'-portrait':'-landscape');
+ const [w,h]=portrait?[390,844]:[844,390];
+ await size(w,h);
+ await b.waitFor(`innerWidth===${w}&&innerHeight===${h}&&!!${query(pad)}`);
+ await meter(0,0,false);
+ const origins=[await point(pad,.23,.75),await point(pad,.94,.15)];
+ for(const [i,origin] of origins.entries()){
+  await touch('Start',origin);
+  await meter(0,0,true);
+  // Sample the committed readout together with its source, before it settles.
+  const transition=b.evaluate(`new Promise(resolve=>{
+   const dot=document.querySelector('.stick-plot .stick-pad-position');
+   // Physics can advance again between App's setState and React's DOM commit.
+   const recent=[];
+   function sample(){
+    const {stickPitch,stickRoll,time}=window.__flightSim.snapshot();
+    recent.push({pitch:stickPitch,roll:stickRoll,time});
+    if(recent.length>4)recent.shift();
+   }
+   let id;
+   function tick(){sample();id=requestAnimationFrame(tick);}
+   tick();
+   const observe=new MutationObserver(()=>{
+    observe.disconnect();
+    cancelAnimationFrame(id);
+    sample();
+    resolve({recent,x:parseFloat(dot.style.left),y:parseFloat(dot.style.top),
+     labels:[...document.querySelectorAll('[data-stick-axis]')].map(o=>o.textContent)});
+   });
+   observe.observe(dot,{attributes:true,attributeFilter:['style']});
+  })`);
+  await touch('Move',offset(origin,30,-20));
+  await meter(-.16,.32,true);
+  const line=await b.evaluate(`(()=>{
+   const l=document.querySelector('.stick-pad line'),r=l.getBoundingClientRect();
+   const p=l.closest('.stick-pad').getBoundingClientRect();
+   return {x:r.left,y:r.bottom,width:r.width,height:r.height,outside:r.right>p.right||r.top<p.top};
+  })()`);
+  assert(Math.abs(line.x-origin.x)<1&&Math.abs(line.y-origin.y)<1);
+  assert(Math.abs(line.width-30)<1&&Math.abs(line.height-20)<1);
+  assert.equal(line.outside,i===1);
+  const frame=await transition;
+  const match=frame.recent.find(s=>Math.abs(frame.x-50-s.roll*42)<.01&&Math.abs(frame.y-50-s.pitch*42)<.01);
+  assert(match,JSON.stringify(frame));
+  assert.deepEqual(frame.labels,[match.pitch,match.roll].map(v=>Math.abs(Math.round(v*100))+'%'));
+  samples[name+i]={origin,line,frame,...await read()};
+  console.log(Date.now()-start,name,i,line);
+  if(i===1){
+   if(model==='a320')await b.screenshot(evidence+'/'+name+'.png');
+   await touch('Move',offset(origin,90,-70));
+   await meter(-1,1,true);
+   await touch('Move',offset(origin,-40,30));
+   await meter(.32,-.52,true);
+   await touch('Cancel');
+  }else{
+   await touch('End');
+  }
+
+  await meter(0,0,false);
+ }
+ await writeEvidence(evidence+'/pitch-direction.json',JSON.stringify({url,model,samples},null,2));
+ await restartControls();
+ await dual(portrait);
+}
+// Historical checkpoints can retain a previous test's bank and descent.
+async function restartControls(){
+ if(model==='a320')return key('KeyK','k');
+ await b.click('.more-toggle');
+ await b.waitFor('!!document.querySelector(".touch-utilities .retry-button")');
+ await b.click('.touch-utilities .retry-button');
+ await b.waitFor('window.__flightSim.snapshot().playing&&window.__flightSim.snapshot().time<5');
+}
+async function dual(portrait=false){
+ const name=model+(portrait?'-portrait':'-landscape');
+ const [w,h]=portrait?[390,844]:[844,390];
+ await throttle();
+ await meter(0,0,false);
+ await restartControls();
+ const origin=await point(pad),finger=offset(origin,20,0);
+ const lever=await point(leverSelector,.5,.38,2);
+ await touch('Start',origin);
+ await touch('Move',finger);
+ await touch('Start',finger,lever);
+ await meter(0,.16,true);
+ const before=await read();
+ await size(h,w);
+ await meter(0,0,false);
+ await touch('Move',offset(finger,30,30),offset(lever,0,30));
+ await touch('End');
+ await meter(0,0,false);
+ await center(name+'-rotate','s.playing&&s.time>'+before.time+'&&s.throttle==='+before.throttle);
+ const fresh=await point(pad,.35,.35);
+ await touch('Start',fresh);
+ await meter(0,0,true);
+ await touch('Move',offset(fresh,-20,20));
+ await meter(.16,-.16,true);
+ await touch('End');
+ await meter(0,0,false);
+ if(model==='737-300')await b.screenshot(evidence+'/'+name+'-rotated.png');
+}
+async function ground(){
+ await size(844,390);
+ await b.waitFor('!!document.querySelector(".touch-controls #throttle")');
+ const lever=await point('#throttle',.5,.05,2);
+ await touch('Start',lever);
+ await touch('End');
+ await check('rolling','s.noseWheelDown&&s.airData.groundSpeed>1');
+ const origin=await point(pad);
+ await touch('Start',origin);
+ for(const sign of [1,-1]){
+  await touch('Move',offset(origin,sign*40,0));
+  await meter(0,sign*.52,true);
+  await check('steer'+sign,'s.noseWheelDown&&s.yawRate*'+sign+'>.001');
+ }
+ await touch('End');
+ await meter(0,0,false);
+}
 async function axes(){
  await layout('.throttle-track input');
  const neutral=await point(pad);
  await touch('Start',neutral);
- for(const [name,p,r] of [['fine',-.08,.1],['right',0,1],['left',0,-1],['pull',1,0],['push',-1,0],['diagonal',.35,-.45]]){
-  await touch('Move',await point(pad,.5+r*(Math.abs(r)===1?.75:.5),.5+p*.5));
+ for(const [name,dx,dy,p,r] of [
+  ['fine',14,-12,-.08,.1],['right',70,0,0,1],['left',-70,0,0,-1],
+  ['pull',0,65,1,0],['push',0,-65,-1,0],['diagonal',-36.5,31.5,.35,-.45]
+ ]){
+  await touch('Move',offset(neutral,dx,dy));
   const response=(p?'&&s.pitchRate*'+p+'>0':'')+(r?'&&s.rollRate*'+r+'>0':'');
   await check(name,`Math.abs(s.stickPitch-(${p}))<.012&&Math.abs(s.stickRoll-(${r}))<.012`+response);
   await b.waitFor(`(()=>{
-   const marker=${query(pad+' .stick-pad-position')};
+   const marker=${query('.stick-meter .stick-pad-position')};
    return Math.abs(parseFloat(marker.style.top)-(50+42*${p}))<1&&Math.abs(parseFloat(marker.style.left)-(50+42*${r}))<1;
   })()`);
  }
@@ -277,7 +431,7 @@ async function axes(){
 async function brake(){
  const stick=await point(pad,.55,.46),button=await point('.touch-controls button',.5,.5,2);
  for(const first of [button,stick]){
-  await touch('Start',stick);
+  await deflect(stick);
   await touch('Start',stick,button);
   await check('brake-both-'+first.id,'s.brake&&s.stickRoll>.09&&s.stickPitch<-.07');
   await touch('End',first);
@@ -288,10 +442,10 @@ async function brake(){
  }
 }
 async function throttle(){
- const stick=await point(pad,.45,.54),track='.throttle-track input';
+ const stick=await point(pad,.45,.54),track=leverSelector;
  const low=await point(track,.5,.7,2),high=await point(track,.5,.3,2);
  for(const first of [high,stick]){
-  await touch('Start',stick);
+  await deflect(stick,-20,0);
   await touch('Start',stick,low);
   await touch('Move',stick,high);
   const held=await check('lever-both-'+first.id,'s.stickRoll<-.09&&s.throttle>.6');
@@ -309,7 +463,7 @@ async function throttle(){
 async function interruptions(){
  const stick=await point(pad,.55,.48);
  async function hold(name){
-  await touch('Start',stick);
+  await deflect(stick);
   const {throttle}=await check('hold-'+name,'s.stickRoll>.09');
   return 's.throttle==='+throttle;
  }
@@ -329,7 +483,7 @@ async function interruptions(){
  await center('landscape','s.playing&&'+stable);
 }
 async function exterior(){
- await touch('Start',await point(pad,.55,.5));
+ await deflect(await point(pad,.55,.5));
  const {throttle}=await check('before-switch','s.stickRoll>.09');
  await key('Digit2','2');
  const stable='s.throttle==='+throttle;
@@ -355,25 +509,26 @@ async function exterior(){
 }
 async function ownership(){
  const stick=await point(pad,.56,.45),other=await point(pad,.2,.8,2);
- await touch('Start',stick);
+ await deflect(stick);
  const {throttle}=await check('owner','s.stickRoll>.1');
  const stable='s.throttle==='+throttle;
  await touch('Start',stick,other);
  await touch('End',other);
- await touch('Move',await point(pad,.41,.56));
+ await touch('Move',offset(stick,-45,35));
  await check('owner-moved','s.stickRoll<-.16&&s.stickPitch>.1');
  // Ask the browser to revoke native capture on the next movement.
  await b.evaluate(`${query(pad)}.addEventListener('pointermove',e=>e.currentTarget.releasePointerCapture(e.pointerId),{once:true})`);
  await touch('Move',stick);
  await touch('Move',await point(pad,.2,.3));
  await center('lost-capture',stable);
+ await meter(0,0,false);
  await touch('End');
  assert.equal(await b.evaluate('document.querySelectorAll(".stick-pad").length'),1);
 }
 async function device(){
  const stick=await point(pad,.55,.45);
  const stable='s.throttle==='+(await read()).throttle;
- await touch('Start',stick);
+ await deflect(stick);
  await check('before-input-change','s.stickRoll>.09');
  await b.send('Emulation.setTouchEmulationEnabled',{enabled:false});
  await center('touch-disabled',stable);
@@ -382,14 +537,14 @@ async function device(){
 }
 async function background(){
  const stick=await point(pad,.55,.45);
- await touch('Start',stick);
+ await deflect(stick);
  const {throttle}=await check('before-blur','s.stickRoll>.09');
  const stable='s.playing&&s.throttle==='+throttle;
  await b.evaluate("window.dispatchEvent(new Event('blur'))");
  await center('blur',stable);
  await touch('End');
  await b.send('Emulation.setFocusEmulationEnabled',{enabled:false});
- await touch('Start',stick);
+ await deflect(stick);
  await check('before-hide','s.stickRoll>.09');
  await b.send('Page.setWebLifecycleState',{state:'frozen'});
  try{
@@ -409,8 +564,9 @@ async function english(){
  await b.waitFor('document.querySelector(".touch-controls button").textContent==="Brakes"');
  await size(568,320);
  await layout('.throttle-track input');
- await touch('Start',await point(pad,.58,.48));
+ await deflect(await point(pad,.58,.48));
  await check('english','s.stickRoll>.14&&s.stickPitch<-.03');
+ await meter(-.11,.16,true);
  await b.screenshot(evidence+'/english.png');
  await touch('End');
  await center('english-released');
@@ -519,19 +675,44 @@ async function desktop(){
 try{
  await b.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
  await size(390,844);
- await click('[data-stage-id=training]');
- await click('[data-level-id=handling]');
- await click('.practice');
- await click('.confirm-panel .menu-primary');
+ const classic=model==='737-300';
+ const levelId=classic?'history-taca110':selected.includes('ground')?'takeoff':'handling';
+ await click(classic?'[data-stage-id=history]':'[data-stage-id=training]');
+ await b.waitFor(`!!document.querySelector('[data-level-id="${levelId}"]')`);
+ const steps=await b.evaluate(`(()=>{
+  const tiles=[...document.querySelectorAll('.level-tile')];
+  return tiles.findIndex(t=>t.dataset.levelId==='${levelId}')-tiles.findIndex(t=>t.matches('[aria-pressed=true]'));
+ })()`);
+ const arrow=steps>0?'ArrowRight':'ArrowLeft';
+ for(let i=0;i<Math.abs(steps);i++)await key(arrow,arrow);
+ await b.waitFor(`!!document.querySelector('[data-level-id="${levelId}"][aria-pressed=true]')`);
+ await click(classic?'.enter-level':'.practice');
+ await b.waitFor('!!document.querySelector(".confirm-panel,.briefing-card")');
+ if(await b.evaluate('!!document.querySelector(".confirm-panel")'))await click('.confirm-panel .menu-primary');
  assert(await b.evaluate("matchMedia('(pointer: coarse)').matches"));
- await b.waitFor('!!document.querySelector(".briefing-card .primary-button:enabled")',60000);
+ await b.waitFor(`window.__flightSim.snapshot().levelId==='${levelId}'`);
+ const briefing=Date.now();
+ let stage;
+ while(!await b.evaluate('!!document.querySelector(".briefing-card .primary-button:enabled")&&!document.querySelector(".entry-cover")')){
+  const info=await b.evaluate('document.querySelector(".airport-loading")?.innerText');
+  if(info&&info!==stage)console.log(Date.now()-start,stage=info);
+  if(Date.now()-briefing>120000)throw Error('Briefing did not finish: '+info);
+  await new Promise(resolve=>setTimeout(resolve,500));
+ }
+
  if(!selected.length||selected.includes('portrait'))await b.screenshot(evidence+'/briefing.png');
- await click('.briefing-card .primary-button:enabled');
+ await b.evaluate('document.querySelector(".briefing-card .primary-button:enabled").focus()');
+ await key('Enter','Enter');
+ await b.waitFor('window.__flightSim.snapshot().playing');
+ if(await b.evaluate('!!document.querySelector(".skip-intro")'))await click('.skip-intro');
  await check('ready','s.playing&&s.time>0');
+ assert.equal(await b.evaluate('window.__flightSim.snapshot().aircraft.model'),model);
  if(!selected.includes('replay'))await key('Digit1','1');
- for(const name of selected.length?selected:Object.keys(checks).filter(name=>!['replay','rails'].includes(name))){
-  if(name!=='portrait'&&name!=='replay'){await size(844,390);await key('KeyK','k');}
+ for(const name of selected.length?selected:Object.keys(checks).filter(name=>!['replay','rails','ground','dual','relative','relativePortrait'].includes(name))){
+  if(!['portrait','replay','ground','relative','relativePortrait'].includes(name)){await size(844,390);await key('KeyK','k');}
   await checks[name]();
+  console.log(Date.now()-start,'passed',name);
+  await writeEvidence(evidence+'/pitch-direction.json',JSON.stringify({url,model,samples},null,2));
  }
  const errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||(e.method==='Log.entryAdded'&&e.params.entry.level==='error'));
  assert.equal(errors.length,0,'Unexpected browser errors');
@@ -541,6 +722,6 @@ try{
  await b.screenshot(evidence+'/failure.png');
  throw error;
 }finally{
- await writeEvidence(evidence+'/pitch-direction.json',JSON.stringify({url,samples},null,2));
+ await writeEvidence(evidence+'/pitch-direction.json',JSON.stringify({url,model,samples},null,2));
  await b.close();
 }

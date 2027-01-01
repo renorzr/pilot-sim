@@ -89,6 +89,8 @@ try {
   await b.waitFor('getComputedStyle(document.querySelector(".touch-controls")).display!=="none"');
   const point=await padPoint(.7,.7);
   await b.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...point,id:11}]});
+  await b.waitFor('document.querySelector(".stick-pad circle")&&window.__flightSim.snapshot().stickPitch===0&&window.__flightSim.snapshot().stickRoll===0');
+  await b.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:point.x+30,y:point.y+30,id:11}]});
   await b.waitFor('window.__flightSim.snapshot().stickPitch>.2 && window.__flightSim.snapshot().stickRoll>.2');
   samples.touchDrag=await snap();
   await b.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});

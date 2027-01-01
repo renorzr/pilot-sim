@@ -764,6 +764,8 @@
   "操作说明": "Help",
   "操作说明 · H": "Help · H",
   "操纵基础": "Basic Handling",
+  "拖动操纵": "Drag to steer",
+  "落指处为中心，前推低头，后拉抬头，松手回中": "Start anywhere. Push for nose down, pull for nose up, release to center.",
   "操纵杆": "Sidestick",
   "操纵杆开度": "Sidestick deflection",
   "收起": "Up",

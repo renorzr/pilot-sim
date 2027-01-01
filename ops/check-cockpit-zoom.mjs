@@ -147,7 +147,8 @@ for(const name of selected.flatMap(id=>id==='classic'?['classic-flight','classic
  async function dual(){
   const stick=await point('.touch-controls .stick-pad',.6,.48);
   const lever=await point('#throttle',.5,.35,2);
-  await touch('Start',stick);
+  await touch('Start',{...stick,x:stick.x-20});
+  await touch('Move',stick);
   let held;
   try{
    await touch('Start',stick,lever);

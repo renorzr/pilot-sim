@@ -32,7 +32,7 @@ export function initializeAirline(s,level,options){
  s.airline={flight:{...level.flight},eventPlan:planAirlineEvents(s,options),origin,destination,phase:'departure',distanceKm:routeDistance(origin,destination),stableSeconds:0,departureStableSeconds:0,departureEvidence:null,cruiseSkipped:false,previewStarted:null,introSkipped:false};
  // Departure setup has already queued the initial gate request.
  s.radio.pending=s.radio.pending.map(line=>bindFlightLine(s,line));
- if(s.airline.eventPlan.enabled){
+ if(options.timePlan||(!options.timeOfDay&&s.airline.eventPlan.enabled)){
   s.airline.timePlan=options.timePlan??drawTimePlan(level.estimatedMinutes,options.lightingRandom);
   s.timeOfDay=s.airline.timePlan.departure;
  }

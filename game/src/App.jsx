@@ -138,7 +138,7 @@ export function App(){
   const [externalInstruments,setExternalInstruments]=useState(true),cameraPointers=useRef(new Map());
   const[historyProgress,setHistoryProgress]=useState(()=>loadHistoricalProgress(localStorageSafe()));
   const catalogViews=useRef({saveTrainingSelection:id=>saveTrainingSelection(localStorageSafe(),id)});
-  const [recovered]=useState(()=>recoverDispatch(createFlight));
+  const [recovered]=useState(()=>recoverDispatch(createFlight,airlineDraft));
   const [firstMenu,setFirstMenu]=useState(!recovered);
   const [logbook,setLogbook]=useState(()=>readLogbook(localStorageSafe()));
   const [selectionError,setSelectionError]=useState('');
@@ -171,7 +171,7 @@ export function App(){
     if(recovered)diagnostics.mark('interrupted',recovered.airportId);
   },[diagnostics,recovered]);
   useLayoutEffect(()=>{
-    rememberDispatch(!showLevels&&!started?flight.current:null);
+    rememberDispatch(!showLevels&&!started?flight.current:null,airlineDraft.current?.dispatch?.settings);
     diagnostics.mark(showLevels?'menu':started?'start':'briefing',flight.current.airportId);
   },[diagnostics,showLevels,started,state.levelId,state.landingConfig]);
   const lastStart=useRef(null);
@@ -330,6 +330,7 @@ export function App(){
     if(!startedRef.current){
       if(!worldManager.current?.ready())return;
       rememberDispatch(null);
+      if(s.airline)airlineDraft.current=null;
       views.reset();
     }
     if(!presentation.current?.kind?.startsWith('history-')&&presentation.current?.kind!=='qf32-intro'&&presentation.current?.kind!=='sichuan-intro')recording.current.observe(flight.current);startedRef.current=true;setStarted(true);updatePlaying(true);sound.current?.start().catch(()=>{});},[loaded,error,updatePlaying,views,stopBoarding]);
@@ -376,7 +377,7 @@ export function App(){
     views.reset();
     const previous=flight.current,preserve=previous.levelId===levelId?{pilotVoice:previous.radio.pilotVoice,towerVoice:previous.radio.towerVoice,towerVoices:previous.radio.towerVoices,copilotVoice:previous.radio.copilotVoice}:{};
     const airlineOptions=previous.levelId===levelId&&options.randomEvents===undefined
-      ?airlineRetryOptions(previous.airline):{randomEvents:options.randomEvents};
+      ?airlineRetryOptions(previous.airline):{randomEvents:options.randomEvents,timePlan:options.timePlan,eventSeed:options.eventSeed};
     flight.current=createFlight(mode,{levelId,
       ci605Practice:options.levelId||'ci605Practice' in options?options.ci605Practice:previous.ci605?.practice,
       operationsSeed:options.levelId?undefined:previous.operationsSeed,...preserve,...airlineOptions,timeOfDay:options.timeOfDay??(levelId===previous.levelId?previous.timeOfDay:undefined),arrivalStart:options.arrivalStart??(levelId===previous.levelId?previous.arrival?.start:undefined),runways:options.runways??previous.runways,runwayId:options.runwayId,aircraft:options.aircraft??(previous.levelId===levelId?previous.aircraft:undefined),taca110:options.taca110??(previous.taca110?{mode:previous.taca110.mode,practice:previous.taca110.practice}:undefined),ural178:options.ural178??previous.ural178,af447:options.af447??(previous.af447?{mode:previous.af447.mode}:undefined),sichuan:options.sichuan??(previous.sichuan?{mode:previous.sichuan.mode,damageMode:previous.sichuan.damageMode}:undefined),qf32:options.qf32??(previous.qf32?{mode:previous.qf32.mode,damageMode:previous.qf32.damageMode}:undefined),historical:options.historical?{...preserve,...options.historical}:previous.historical?{mode:previous.historical.mode,...preserve}:undefined,landingConfig:options.landingConfig??(mission.kind!=='flap-jam'&&levelId===previous.levelId&&(!options.aircraft||aircraftIdentity(options.aircraft)===aircraftIdentity(previous.aircraft))?previous.landingConfig:undefined)});
@@ -387,7 +388,7 @@ export function App(){
     if(aircraftIdentity(previous.aircraft)!==aircraftIdentity(flight.current.aircraft)){setLoaded(false);setLoadingProgress({stage:'aircraft',percent:0});setError('');autoStart=false;}
     recording.current=new FlightRecording();if(!flight.current.historical&&!flight.current.qf32&&!flight.current.sichuan||flight.current.mission.practice)recording.current.observe(flight.current);replay.current?.director?.dispose?.();replay.current=null;setReplayState(null);setResultPanel(true);
     // Commit the selection before synchronous scene setup can interrupt this tab.
-    if(!autoStart&&flight.current.airline)rememberDispatch(flight.current);
+    if(!autoStart&&flight.current.airline)rememberDispatch(flight.current,airlineDraft.current?.dispatch?.settings);
     const sameDeparture=previousAirport===flight.current.airportId&&aircraftIdentity(previous.aircraft)===aircraftIdentity(flight.current.aircraft);
     worldManager.current?.retainDestination(sameDeparture&&arrivalTimeOfDay(previous)===arrivalTimeOfDay(flight.current)?flight.current.airline?.destination:null);
     setPrefetchProgress(null);

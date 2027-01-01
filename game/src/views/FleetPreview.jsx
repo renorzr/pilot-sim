@@ -1,10 +1,11 @@
 import {useLayoutEffect,useRef,useState} from 'react';
+import {CaretLeft,CaretRight} from '@phosphor-icons/react';
 import {MenuButton} from '../MenuComponents.jsx';
 import {createFleetPreview} from './fleet-preview.js';
 
 const stop=e=>e.stopPropagation();
 
-export function FleetPreview({appearance,paint,stepModel,nextPaint}){
+export function FleetPreview({appearance,stepModel,nextPaint}){
  const host=useRef(null),view=useRef(null),pointer=useRef(null),tap=useRef(null);
  const [status,setStatus]=useState('loading');
  useLayoutEffect(()=>{
@@ -18,10 +19,14 @@ export function FleetPreview({appearance,paint,stepModel,nextPaint}){
  },[appearance]);
 
  function down(e){
-  if(status!=='ready'||e.button!==0||!e.isPrimary||pointer.current)return;
+  if(status!=='ready'||e.button!==0||!e.isPrimary||pointer.current){
+   tap.current=null;
+   if(pointer.current)pointer.current.moved=true;
+   return;
+  }
   e.currentTarget.setPointerCapture(e.pointerId);
   view.current.hold(true);
-  pointer.current={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
+  pointer.current={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,time:e.timeStamp,hit:view.current.hit(e.clientX,e.clientY)};
  }
  function move(e){
   const p=pointer.current;
@@ -43,26 +48,22 @@ export function FleetPreview({appearance,paint,stepModel,nextPaint}){
   view.current.hold(false);
   const previous=tap.current;
   tap.current=null;
-  if(!up||p.moved||!view.current.hit(e.clientX,e.clientY))return;
+  if(!up||p.moved||!p.hit||e.timeStamp-p.time>450||!view.current.hit(e.clientX,e.clientY))return;
   if(previous&&e.timeStamp-previous.time<450&&previous.type===e.pointerType&&
      Math.hypot(e.clientX-previous.x,e.clientY-previous.y)<12)nextPaint();
   else tap.current={x:e.clientX,y:e.clientY,time:e.timeStamp,type:e.pointerType};
  }
  return <div className="fleet-preview" data-model={appearance.model} data-livery={appearance.livery} data-status={status}
   onPointerDown={stop} onPointerMove={stop} onPointerUp={stop} onPointerCancel={stop} onClick={stop} onDoubleClick={stop} onWheel={stop}>
-  <div className="fleet-stage">
-   <MenuButton className="fleet-prev" aria-label="上一款机型" onClick={()=>stepModel(-1)}/>
-   <MenuButton className="fleet-model" aria-label="切换涂装" aria-busy={status==='loading'}
-    onPointerDown={down} onPointerMove={move} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}
-    onClick={e=>{if(!e.detail)nextPaint();}}>
-    <span ref={host}/>
-    {status!=='ready'&&<small role="status">{status==='loading'?'正在加载飞机…':'飞机预览加载失败'}</small>}
-   </MenuButton>
-   <MenuButton className="fleet-next" aria-label="下一款机型" onClick={()=>stepModel(1)}/>
+  <div className="fleet-model" role="img" aria-label={appearance.model.toUpperCase()} aria-busy={status==='loading'}
+   onPointerDown={down} onPointerMove={move} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}>
+   <span ref={host}/>
+   {status!=='ready'&&<small role="status">{status==='loading'?'正在加载飞机…':'飞机预览加载失败'}</small>}
   </div>
-  <div className="fleet-caption" aria-live="polite" aria-atomic="true">
-   <strong>{appearance.model.toUpperCase()}</strong>
-   <span>{paint.name==='云际'?'云际航空 CLOUDLINE AIR':paint.name}</span>
+  <div className="fleet-caption">
+   <MenuButton className="fleet-prev" aria-label="上一款机型" onClick={()=>stepModel(-1)}><CaretLeft/></MenuButton>
+   <strong aria-live="polite">{appearance.model.toUpperCase()}</strong>
+   <MenuButton className="fleet-next" aria-label="下一款机型" onClick={()=>stepModel(1)}><CaretRight/></MenuButton>
   </div>
  </div>;
 }

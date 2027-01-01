@@ -1,8 +1,9 @@
 import * as THREE from 'three';
+import {aircraftDefinition} from '../aircraft/registry.js';
 import {aircraftIdentity} from '../aircraft/catalog.js';
 import {loadAircraftVisual} from '../aircraft/visual.js';
 
-const INITIAL_YAW=2.45,INITIAL_ELEVATION=.17;
+const INITIAL_YAW=Math.PI/2,INITIAL_ELEVATION=.08;
 const AUTO_YAW_PER_MS=.00006;
 
 // Bound the whole yaw sweep, including the swept wing tips and tail. Use
@@ -28,7 +29,7 @@ export function frameAircraft(group){
 
 export function createFleetPreview(host,report){
  const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
- const canvas=renderer.domElement;
+ const canvas=renderer.domElement,loadingManager=new THREE.LoadingManager();
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
  host.appendChild(canvas);
  const scene=new THREE.Scene(),pivot=new THREE.Group(),camera=new THREE.OrthographicCamera();
@@ -77,7 +78,7 @@ export function createFleetPreview(host,report){
    const appearance=requested;
    requested=null;
    try{
-    const next=await loadAircraftVisual({THREE,renderer,appearance,textureSize:2048});
+    const next=await loadAircraftVisual({THREE,loadingManager,renderer,appearance,textureSize:2048});
     if(closed||requested){next.dispose();continue;}
     visual=next;
     visual.update({time:.5,gearPosition:0,airborne:true});
@@ -116,7 +117,13 @@ export function createFleetPreview(host,report){
    ray.setFromCamera({x:2*(x-rect.left)/rect.width-1,y:1-2*(y-rect.top)/rect.height},camera);
    const meshes=[];
    pivot.traverseVisible(node=>{if(node.isMesh)meshes.push(node);});
-   return ray.intersectObjects(meshes,false).length>0;
+   const [hit]=ray.intersectObjects(meshes,false);
+   if(!hit)return false;
+   // The interior occlusion box follows each model's fuselage. Allow for
+   // the skin outside it, excluding hits on the outboard wing and engines.
+   const p=visual.group.worldToLocal(hit.point);
+   const {min,max}=aircraftDefinition(model).geometry.selfOccluders.shell;
+   return Math.abs(p.x)<=max[0]+.6&&p.y>=min[1]-1&&p.y<=max[1]+1;
   },
   hold(value){held=value;last=0;},
   rotate(dx,dy){
@@ -128,6 +135,7 @@ export function createFleetPreview(host,report){
    closed=true;
    requested=null;
    observer.disconnect();
+   loadingManager.abort();
    clear();
    renderer.dispose();
    renderer.forceContextLoss();

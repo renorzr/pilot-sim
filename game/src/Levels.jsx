@@ -17,7 +17,6 @@ import {SichuanResult}from'./history/sichuan/Panel.jsx';
 import {sichuanMediaReady}from'./history/sichuan/media.js';
 import {Qf32Result}from'./history/qf32/Panel.jsx';
 import {qf32MediaReady}from'./history/qf32/media.js';
-import {AIRPORTS} from './airports/registry.js';
 import {eventNames} from './missions/airline-events.js';
 import {MenuButton} from './MenuComponents.jsx';
 import {bestFlights} from './missions/logbook.js';
@@ -75,11 +74,10 @@ export function TrainingCount({progress}){
  return <span className="training-count" aria-label={`${done} / ${TRAINING_MISSIONS.length} 已完成`}><b>{done}</b> / {TRAINING_MISSIONS.length}</span>;
 }
 
-export function LevelSelect({catalogViews,airlineDraft,stage,progress,historyProgress,currentId,currentAircraft,initialModel,onChoose}){
+export function LevelSelect({onBack,catalogViews,airlineDraft,stage,progress,historyProgress,currentId,currentAircraft,initialModel,onChoose}){
  if(stage==='airline')return <div className="planner level-select">
-  <AirlineSelect draft={airlineDraft} progress={progress} selectedId={currentId} restoreModel={initialModel}
+  <AirlineSelect onBack={onBack} draft={airlineDraft} progress={progress} selectedId={currentId} restoreModel={initialModel}
    initialAircraftModel={aircraftSelectionAvailable(playableLevel(currentId))?currentAircraft?.model:undefined} onChoose={onChoose}/>
-  <details className="map-attribution"><summary>Natural Earth · 地图来源</summary><p>© OpenStreetMap contributors / ODbL · OurAirports · Mapzen / USGS · Natural Earth · {AIRPORTS.map((ap,i)=><span key={ap.id}>{i>0?' · ':''}<a href={siteUrl(ap.data.manifestPath?ap.data.manifestPath.replace('manifest.json','airport.json'):`assets/maps/${ap.id}-source.json`)} target="_blank" rel="noreferrer">{ap.shortName}</a></span>)}</p></details>
  </div>;
  return <Catalog {...{catalogViews,stage,progress,historyProgress,currentId,onChoose}}/>;
 }

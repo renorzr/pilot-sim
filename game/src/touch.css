@@ -392,12 +392,6 @@
  .touch-flight .destination-prefetch { top:calc(var(--bar) + var(--frame-height) - 33px);bottom:auto }
 }
 
-/* In short landscape viewports the browser bars and home indicator can
-   leave less than the map's normal 168px after both tool rows. */
-@media (pointer:coarse) and (orientation:landscape) and (min-width:551px) and (max-height:360px) {
- .sim-shell .cloud-menu.page-airline { grid-template-rows:auto auto minmax(100px,1fr) auto }
-}
-
 @media (pointer:coarse) {
  .sim-shell dialog:is(.install-panel,.resume-panel) {
   inset:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);

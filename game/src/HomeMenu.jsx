@@ -171,7 +171,10 @@ export function HomeMenu({catalogViews,airlineDraft,firstMenu,state,started,prog
   const level=playableLevel(row.id);
   if(level)navigate(level.stage??'training',level.optionalFor?{id:level.optionalFor}:row);
  }
- const back=()=>navigate('home');
+ function back(){
+  if(page==='airline'&&airlineDraft.current)airlineDraft.current.step=1;
+  navigate('home');
+ }
  useLayoutEffect(()=>{
   const target=root.current.querySelector(home&&previous.current||'h1');
   target.focus({preventScroll:true});
@@ -217,7 +220,7 @@ export function HomeMenu({catalogViews,airlineDraft,firstMenu,state,started,prog
    </h1>
    {selectionError&&<p role="alert">{selectionError}</p>}
    {page==='records'?<Logbook {...{logbook,progress,historyProgress,open}}/>:
-    <LevelSelect airlineDraft={airlineDraft} key={page} stage={page} progress={progress} historyProgress={historyProgress}
+    <LevelSelect onBack={back} airlineDraft={airlineDraft} key={page} stage={page} progress={progress} historyProgress={historyProgress}
      catalogViews={catalogViews} currentId={entry?.id} initialModel={entry?.model} currentAircraft={state.aircraft} onChoose={choose}/>}
   </>}
   {preferences&&<Settings {...settings} onClose={()=>setPreferences(false)} onHelp={onHelp}/>}

@@ -87,11 +87,11 @@ export function RouteOffline({route,runways,appearance,children}){
   return ()=>{sequence.current++;window.removeEventListener('focus',refresh);};
  },[plan,ready,online]);
  const label=complete?(en?'Ready offline':'离线可飞'):busy?(en?'Checking…':'正在核对…'):(en?'Prepare offline':'准备离线航线');
- return <>
-  <MenuButton className="route-offline" data-ready={complete} onClick={()=>{setOpen(true);if(!busy)inspect();}}>
+ const offline=<MenuButton className="route-offline" data-ready={complete} onClick={()=>{setOpen(true);if(!busy)inspect();}}>
    <CloudArrowDown/>{label}
-  </MenuButton>
-  {children(launch=>{if(online)launch();else if(!busy)inspect({launch});})}
+  </MenuButton>;
+ return <>
+  {children(launch=>{if(online)launch();else if(!busy)inspect({launch});},offline)}
   {open&&<MenuDialog name="offline" title={en?'Offline storage':'离线资源'} onClose={()=>setOpen(false)}>
    <div className="offline-route"><strong>{route.flight.number} · {route.id.toUpperCase()}</strong>
     <span>{appearance.model.toUpperCase()} · {language.toUpperCase()}</span></div>

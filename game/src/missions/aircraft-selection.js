@@ -55,17 +55,22 @@ export function airportAircraftAvailability(airport,model,{takeoff=false}={}){
 }
 // Menu and launch checks use the actual runway frames. Mission records keep
 // the older, less restrictive definition-level contract below.
+export function runwayAvailability(id,model,runway,departure,takeoff){
+ const frame=airportRunwayId(id,runway);
+ const ap=airportOf(frame);
+ let {reason}=airportAircraftAvailability(frame,model,{takeoff});
+ if(takeoff&&!departureOf(frame))reason='缺少起飞滑行路线';
+ if(!departure&&!ARRIVAL_TAXI[frame])reason='缺少到港滑行路线';
+ if(reason)return {available:false,reason,airport:id,iata:ap.iata,runway:ap.runway.id,model,takeoff};
+ return {available:true,reason:''};
+}
 export function dispatchAvailability(level,model,{runways={},runwayId}={}){
  if(!level)return {available:false,reason:'该航线尚未开放'};
  const origin=level.origin??level.airportId;
  for(const id of [origin,level.destination].filter(Boolean)){
   const departure=id===origin,takeoff=departure&&level.mode==='takeoff';
-  const frame=airportRunwayId(id,(departure?runwayId:undefined)??runways[id]);
-  const ap=airportOf(frame);
-  let {reason}=airportAircraftAvailability(frame,model,{takeoff});
-  if(takeoff&&!departureOf(frame))reason='缺少起飞滑行路线';
-  if(!departure&&!ARRIVAL_TAXI[frame])reason='缺少到港滑行路线';
-  if(reason)return {available:false,reason,airport:id,iata:ap.iata,runway:ap.runway.id,model,takeoff};
+  const status=runwayAvailability(id,model,(departure?runwayId:undefined)??runways[id],departure,takeoff);
+  if(!status.available)return status;
  }
  if(!aircraftSelectionAvailable(level)&&!missionSupportsAircraft(level,model,{runways,runwayId}))return {available:false,model,reason:'机型不适用于此任务'};
  return {available:true,reason:''};

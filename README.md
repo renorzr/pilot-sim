@@ -15,14 +15,14 @@ buildings/procedures. It is not a certified simulator or an aircraft operating g
 ## Three stages
 
 - **Flight Training**: 18 A320 missions in three stages. Training starts at 0/18. Airline and historical records are preserved.
-- **Airline Operations**: Eleven airports — Beijing Daxing, Hangzhou Xiaoshan, Singapore Changi, Osaka Kansai, New York Kennedy, Los Angeles, New York LaGuardia Chengdu Shuangliu, Shanghai Hongqiao, Shanghai Pudong and Hong Kong Chek Lap Kok — connected by 110 directional flights on an offline world map, plus 22 standalone airport practices. Use the arrows to cycle through the A319, A320, A321-211, A330-342, A380 and 737-300. Drag the aircraft to rotate it. Double-click it or focus it and press Enter to change livery. Each model starts in Cloudline Air colours and keeps its own livery preference and best scores. A380 is currently unavailable at LaGuardia and Hong Kong’s Code E N24 stand; training and historical missions retain their authored aircraft.
+- **Airline Operations**: Eleven airports — Beijing Daxing, Hangzhou Xiaoshan, Singapore Changi, Osaka Kansai, New York Kennedy, Los Angeles, New York LaGuardia Chengdu Shuangliu, Shanghai Hongqiao, Shanghai Pudong and Hong Kong Chek Lap Kok — connected by 110 directional flights on an offline world map, plus 22 standalone airport practices. Select a route, choose an available aircraft with the arrows or list, then set flight conditions. Drag to rotate the preview. Switching models restores Cloudline Air colours. Going back keeps the current appearance. Best scores are recorded per model. A380 is currently unavailable at LaGuardia and Hong Kong’s Code E N24 stand; training and historical missions retain their authored aircraft.
 - **Historical Scenarios**: US Airways 1549 — manage a bird strike, fly a continuous Hudson River ditching and organize evacuation. Qantas 32 — assess engine and system damage, return to Changi 20C, stop on the runway and coordinate safe disembarkation. QF32 offers fixed historical damage and seeded random challenges with separate records; stage retries preserve damage. Both scenarios include guided/challenge modes, unscored final-approach practice and original bilingual crew recordings. Sichuan 8633 adds an A319 windshield-loss scenario with immediate buffeting, a retrieve/drag/hold oxygen-mask task, separate hypoxia and cold exposure, snow-covered terrain and a manual diversion to Shuangliu; see [scope and sources](docs/HISTORICAL-SICHUAN8633.md). See [QF32 scope and sources](docs/HISTORICAL-QF32.md).
 
 Flights and airport practices share one Pacific-centred world map. Select a
 city, then choose an airport from a dropdown if several are available; a city
 with one airport selects it directly. Pick two airports in sequence to set departure and destination; the next
 pair starts a new route. The airport card opens takeoff/approach practice.
-Selection keeps the map view fixed. Great-circle
+Confirming or swapping both endpoints fits the route to the map. Great-circle
 routes cross the date line correctly; route focus includes polar arcs. Flights
 start with an aerial view of the airport and automatic pushback from the stand.
 For all ground starts, including U6 178, flaps start retracted. Use F / Shift+F
@@ -61,10 +61,10 @@ clearing the runway. The crew handles shutdown; the flight ends on stand. AP1 is
 optional. Routes are simplified game procedures rather than operational charts.
 [Continuous flight and current scenery limitations](docs/CONTINUOUS-FLIGHT.md).
 
-Random events are on by default. With this option on, day and night are equally
+Both runways, lighting and events default to random independently. With random lighting, day and night are equally
 likely. Flights with a displayed duration of up to 180 minutes use the same
 time of day at both airports. Longer flights draw independently for each airport.
-Turn off random events before the briefing to choose day or night manually.
+You can specify day or night with events on or off. Editing a briefing retains unchanged, valid results.
 Lighting draws do not count toward the event limits or change event probabilities.
 
 With random events enabled, each flight draws one level 1 event (100%) and independently draws up to one event each at levels 2 (40%) and 3 (20%).

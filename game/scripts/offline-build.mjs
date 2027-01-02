@@ -49,7 +49,16 @@ export function offlineBuild(origin,remote){
    await media('assets/');
    for(const path of ['yunji-192.png','yunji-512.png','yunji-maskable.png'])shell.add('assets/brand/'+path);
    for(const path of shell)if(!files[path])throw Error('Missing startup asset '+path);
-   const manifest=JSON.stringify({origin:origin??routes.origin,packs:routes.packs,media:remote?.media,files,shell:[...shell]});
+   // Stamp the HTML before sealing its offline checksum. The input includes
+   // the original HTML, so the stamp never depends on its own value.
+   const inventory={origin:origin??routes.origin,packs:routes.packs,media:remote?.media,
+    files:Object.fromEntries(Object.keys(files).sort().map(path=>[path,files[path]])),shell:[...shell]};
+   const build=digest(worker+config.base+JSON.stringify(inventory)).slice(0,12);
+   const stamped=entry.replace(/<html\b/,'<html data-build="'+build+'"');
+   if(stamped===entry)throw Error('Missing HTML root for diagnostic build ID');
+   await writeFile(join(dir,'index.html'),stamped);
+   inventory.files['index.html']=[Buffer.byteLength(stamped),digest(stamped)];
+   const manifest=JSON.stringify(inventory);
    const hash=digest(manifest),index='assets/offline-'+hash+'.json';
    await writeFile(join(dir,index),manifest);
    const release={id:digest(worker+hash+config.base),hash,index};

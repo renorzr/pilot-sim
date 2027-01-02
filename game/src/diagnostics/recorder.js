@@ -7,7 +7,7 @@ import {download} from './download.js';
 const WINDOW=60000;
 const resources=new Set(['IMG','VIDEO','AUDIO','LINK','SCRIPT','SOURCE','world','radio','airport']);
 const errors=new Set(['TypeError','ReferenceError','RangeError','SyntaxError','NetworkError','AbortError','SecurityError']);
-const build=typeof __YUNJI_BUILD__==='undefined'?'dev':__YUNJI_BUILD__;
+const build=globalThis.document?.documentElement?.dataset?.build??'dev';
 
 function environment(){
  const {userAgent='',maxTouchPoints=0}=globalThis.navigator??{};

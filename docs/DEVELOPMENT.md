@@ -242,12 +242,16 @@ The verifier also requires NumPy (`ops/requirements-tts.txt`).
 
 The production game is https://yunji.renorzr.top/ on OSS; the Pages address
 https://renorzr.github.io/pilot-sim/ is also retained. The workflow in
-`.github/workflows/pages.yml` deploys on pushes to `main` or manual dispatch.
+`.github/workflows/pages.yml` skips pushes to `main` that change only Markdown files
+or paths under `docs/`. Manual dispatch remains available.
 It checks the pre-push receipt, runs smoke tests, checks both hosting bases,
 then uploads the tested static output for an independent OSS publishing job.
 That job uses encrypted secrets from the `oss-production` environment and
 `ops/publish-oss-site.mjs`, verifying public asset hashes before replacing HTML.
-It retains a release report and source commit metadata for verification.
+The diagnostic build ID in the entry HTML is a content hash of the original
+entry, bundled files, asset inventory, service worker and hosting base. Use
+the release report or the OSS `x-oss-meta-source-commit` header to identify
+the exact Git commit.
 See [asset storage](ASSET-STORAGE.md#github-actions-自动更新) for credential rotation
 and deployment details.
 

@@ -95,7 +95,7 @@ DNS 与 HTTPS 使用 `root@47.96.182.121` 已有 Aliyun CLI 身份管理，不�
 
 ## GitHub Actions 自动更新
 
-`.github/workflows/pages.yml` 在推送 main 或手动运行时检查整版回执。缺少或无效的回执会拦住两种托管的部署。构建任务只运行快速测试和双路径构建验证，不恢复素材缓存、不执行素材制作、不下载或上传游戏素材。独立的 deploy-oss 任务下载已测的 `game/dist/oss/client/` 程序产物并发布。Pages 使用 `game/dist/pages/client/`。
+`.github/workflows/pages.yml` 跳过仅修改 Markdown 或 docs/ 目录的 main 推送。其他 main 推送和手动运行会检查整版回执。缺少或无效的回执会拦住两种托管的部署。构建任务只运行快速测试和双路径构建验证，不恢复素材缓存、不执行素材制作、不下载或上传游戏素材。独立的 deploy-oss 任务下载已测的 `game/dist/oss/client/` 程序产物并发布。Pages 使用 `game/dist/pages/client/`。
 
 OSS 上传凭证存放在 GitHub 的 `oss-production` 环境中：`OSS_ACCESS_KEY_ID` 和
 `OSS_ACCESS_KEY_SECRET`。该环境只允许 `main` 分支发布；测试/构建任务不读取凭证。

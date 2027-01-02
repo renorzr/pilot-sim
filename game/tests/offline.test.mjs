@@ -127,3 +127,38 @@ test('failed or naturally activated updates cannot replace the selected release 
  await b.message({type:'version'});
  assert(!a.store());
 });
+
+test('diagnostic build ID follows content and offline checksums cover the stamped entry',async t=>{
+ const {offlineBuild}=await import('../scripts/offline-build.mjs');
+ const {mkdtemp,mkdir,writeFile,rm}=await import('node:fs/promises');
+ const {tmpdir}=await import('node:os');
+ const {join}=await import('node:path');
+ const {fileURLToPath}=await import('node:url');
+ const dir=await mkdtemp(join(tmpdir(),'yunji-build-'));
+ t.after(()=>rm(dir,{recursive:true,force:true}));
+ await mkdir(join(dir,'assets'));
+ const artwork=['brand/home-apron.webp','brand/apron.webp','sky.jpg','brand/yunji-192.png','brand/yunji-512.png','brand/yunji-maskable.png'];
+ const files=artwork.map(name=>({path:'assets/'+name,bytes:1,sha256:hash('x')}));
+ const plugin=offlineBuild(undefined,{files});
+ plugin.configResolved({root:fileURLToPath(new URL('../',import.meta.url)),base:'/',publicDir:join(dir,'public')});
+ await mkdir(join(dir,'public/assets'),{recursive:true});
+ async function build(code){
+  const entry=join(dir,'index.html');
+  await writeFile(entry,'<html lang="zh-CN"><script src="/assets/main.js"></script></html>');
+  await writeFile(join(dir,'assets/main.js'),code);
+  await plugin.writeBundle({dir},{html:{fileName:'index.html'},main:{fileName:'assets/main.js'}});
+  const html=await readFile(entry,'utf8');
+  const id=html.match(/data-build="([0-9a-f]{12})"/)?.[1];
+  assert.ok(id);
+  const sw=await readFile(join(dir,'sw.js'),'utf8');
+  const release=JSON.parse(sw.slice('const release='.length,sw.indexOf(';')));
+  const manifest=await readFile(join(dir,release.index),'utf8');
+  assert.equal(hash(manifest),release.hash);
+  assert.deepEqual(JSON.parse(manifest).files['index.html'],[Buffer.byteLength(html),hash(html)]);
+  return id;
+ }
+ const initial=await build('start()');
+ await writeFile(join(dir,'AGENTS.md'),'Documentation only');
+ assert.equal(await build('start()'),initial);
+ assert.notEqual(await build('changed()'),initial);
+});

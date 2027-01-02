@@ -87,9 +87,37 @@ async function api(operation,key,args=[]){
 function etag(result){
  return (result.Header?.Etag?.[0]??result.ETag??'').replaceAll('"','').toLowerCase();
 }
+// OSS exposes the CRC-64 of the assembled object. Multipart ETags are opaque.
+export function crc64(bytes){
+ const hi=new Uint32Array(256),lo=new Uint32Array(256);
+ for(let i=0;i<256;i++){
+  let value=BigInt(i);
+  for(let j=0;j<8;j++)value=(value>>1n)^((value&1n)?0xc96c5795d7870f42n:0n);
+  hi[i]=Number(value>>32n);lo[i]=Number(value&0xffffffffn);
+ }
+ let high=-1,low=-1;
+ for(let i=0;i<bytes.length;i++){
+  const index=(low^bytes[i])&255;
+  low=(low>>>8)^(high<<24)^lo[index];
+  high=(high>>>8)^hi[index];
+ }
+ return ((BigInt(~high>>>0)<<32n)|BigInt(~low>>>0)).toString();
+}
 async function put(key,file,f,acl='public-read'){
  const bytes=await readFile(file);
  if(bytes.length!==f.bytes||sha(bytes)!==f.sha256)throw Error('Bad staged bytes '+key);
+ if(bytes.length>=32*1024*1024){
+  await exec('ossutil',['cp',file,'oss://'+bucket+'/flight/'+key,'--ignore-existing',
+   '--bigfile-threshold','32M','--part-size','1M','--parallel','12','--retry-times','3',
+   '--acl',acl,'--content-type',types[extname(key)]||'application/octet-stream',
+   '--cache-control',acl==='private'?'private,no-store':'public,max-age=31536000,immutable','--no-progress'],
+   {timeout:1200000});
+  const remote=await api('head-object',key);
+  if(Number(remote.Header['Content-Length']?.[0])!==bytes.length||
+     remote.Header['X-Oss-Hash-Crc64ecma']?.[0]!==crc64(bytes)||!etag(remote))
+   throw Error('OSS multipart checksum mismatch '+key);
+  return etag(remote);
+ }
  const md5=createHash('md5').update(bytes).digest('hex');
  let result;
  try{

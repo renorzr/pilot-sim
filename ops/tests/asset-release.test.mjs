@@ -5,7 +5,12 @@ import {spawnSync,execFileSync} from 'node:child_process';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {digest,writeLock,packDigest} from '../asset-store.mjs';
-import {target,delta} from '../asset-release.mjs';
+import {target,delta,crc64} from '../asset-release.mjs';
+
+test('multipart verification uses the OSS CRC-64 variant',()=>{
+ assert.equal(crc64(Buffer.from('123456789')),0x995dc9bbdf1939fan.toString());
+ assert.equal(crc64(Buffer.alloc(0)),'0');
+});
 
 const zero='0'.repeat(40);
 test('only the exact main destination triggers release, including detached SHA pushes',()=>{

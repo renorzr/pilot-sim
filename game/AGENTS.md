@@ -13,7 +13,8 @@ linked below, rather than a chronological list of requests.
   Caddy route uses the dedicated static service on port 18082. Workbench maps
   the recipe's publication path into its own versioned release directory and
   atomically switches the hosted entry; do not manually publish into the primary
-  checkout's `public/`. Keep authored models, textures and manifests versioned.
+  checkout's `public/`. Follow the [repository asset rules](../AGENTS.md)
+  when creating, updating or releasing media.
   This local site is the project preview: update it for requested fixes and do not
   create additional preview domains unless explicitly requested. Loopback URLs
   are for internal checks. Preserve services already running for the user.
@@ -105,9 +106,9 @@ All paths below are relative to this file.
 - Preserve authored aircraft UVs, animation joints and contact anchors when
   changing batching or geometry. Keep camera/aircraft presentation independent
   of simulation and assessment clocks.
-- Route runtime assets through `src/urls.js`. Large city, map and radio payloads
-  use pinned versions in the game's OSS bucket; small media retain root/Pages
-  support. Use `ops/asset-store.mjs` for local preparation and publishing.
+- Route runtime assets through `src/urls.js`. Both production hosting bases
+  use pinned OSS packs and content-addressed media. Workbench serves local
+  copies. Stage new assets and update their locks before handing off a Ticket.
   Preserve the hosting adapter's build outputs and tests when changing packaging.
 - Never ship missing speech lines or silently substitute speakers. Publish audio,
   measured durations and content/version identities together. Fish credentials
@@ -115,13 +116,16 @@ All paths below are relative to this file.
   600); generation scripts read it through `../ops/fish_credentials.py`. Keep
   credentials outside tracked source, public assets, browser code, arguments,
   logs and media.
-- A fresh checkout prepares pinned runtime data with `npm --prefix game run
-  assets:pull`; this anonymous download needs no credentials or historical QA.
+- From the repository root, run `npm --prefix game run assets:pull` to prepare
+  a fresh checkout. Public runtime downloads allow anonymous access. Uncached
+  private build inputs require ossutil read access. See the
+  [asset storage guide](../docs/ASSET-STORAGE.md) for authoring and recovery.
   In linked Ticket and batch worktrees use the default checkout cache
   `.cache/local-deploy/` for both checks and deployment. Do not redirect
   `PILOT_ASSET_CACHE` into disposable QA runs or clean it between stages.
-  Tests/build then run offline against the verified cache. Keep the asset lock,
-  source/license notices and generation tools in Git; keep large payloads in OSS.
+  Tests and builds can then run offline against the verified cache. Keep
+  manifests, provenance, licenses and generation tools in Git. The installed
+  pre-push hook publishes locked assets on authorized pushes to main.
   Never silently overwrite edited source data or rewrite existing asset versions.
 
 ## Verification

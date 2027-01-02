@@ -10,16 +10,13 @@ npm --prefix game run assets:pull
 npm --prefix game run dev -- --host 127.0.0.1 --port 5173
 ```
 
-Large city, map and radio payloads are pinned in `ops/assets/store-lock.json`
-and stored in the dedicated `pilot-sim-assets` OSS bucket. `assets:pull` downloads
-anonymous HTTPS objects, verifies every SHA-256 and materializes local asset paths
-from `~/.cache/pilot-sim/assets` in the main checkout or `.cache/local-deploy/`
-in a linked worktree (override with `PILOT_ASSET_CACHE` for isolated tests). Later tests
-and builds work offline. The local `public/` directory retains versioned source
-assets and materialized caches; the Workbench-managed preview serves an independent
-publication directory, not this primary checkout. `game/public/assets` supports local
-Vite development; a production build stages only small source media into
-`game/.asset-public/`, excluding all historical bundles and cloud payloads.
+Install the reviewed Git hook using `npm --prefix game run assets:install` on each
+publishing clone. Runtime media, versioned packs and private inputs are indexed
+by the media, store and source locks in `ops/assets/`. Local builds need ossutil
+read access to private generator inputs on a cold machine. Use
+`npm --prefix game run assets:pull-sources` for all authoring sources.
+Native worktrees share the user's persistent `~/.local/share/pilot-sim` library.
+Local deployments use same-origin media. Production builds use immutable OSS URLs.
 See [OSS resources](ASSET-STORAGE.md) for selected-city downloads, authoring,
 version upload, rollback and archive retention.
 ```bash
@@ -246,7 +243,7 @@ The verifier also requires NumPy (`ops/requirements-tts.txt`).
 The production game is https://yunji.renorzr.top/ on OSS; the Pages address
 https://renorzr.github.io/pilot-sim/ is also retained. The workflow in
 `.github/workflows/pages.yml` deploys on pushes to `main` or manual dispatch.
-It installs dependencies, runs flight tests, builds and checks the root site,
+It checks the pre-push receipt, runs smoke tests, checks both hosting bases,
 then uploads the tested static output for an independent OSS publishing job.
 That job uses encrypted secrets from the `oss-production` environment and
 `ops/publish-oss-site.mjs`, verifying public asset hashes before replacing HTML.

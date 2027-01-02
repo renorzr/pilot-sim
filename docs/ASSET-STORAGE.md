@@ -1,102 +1,48 @@
-# OSS 资源与本地开发
+# OSS 素材管理与发布
 
-代码保持单仓库。城市建筑、影像、道路、地图副本和录音放在独立杭州桶
-`oss://pilot-sim-assets/flight`。机场几何、物理、配置、生成工具、许可与来源说明
-仍在 Git；小型界面和飞机素材仍随程序发布。
+生产素材存放在 `oss://pilot-sim-assets/flight`。Git 保存程序、配置、生成器、许可和版本清单。模型、涂装、地景、录音、制作源文件通过清单恢复。历史 Git 提交和线上旧版本保留，方便回滚。
 
-## 日常开发
+| Git 清单 | OSS 相对目录 | 内容 |
+| --- | --- | --- |
+| `ops/assets/store-lock.json` | `packs/` | 按包版本锁定的城市、地图和无线电 |
+| `ops/assets/media-lock.json` | `media/` | 按文件 SHA-256 和扩展名寻址的运行素材，包括香港派生数据 |
+| `ops/assets/source-lock.json` | `sources/v1/` | 私有制作源文件，分组归档，记录每个文件的大小和 SHA-256 |
+| 三份清单共同确定的版本 | `verified/releases/v1/` | 发布完成回执，不含源文件 |
+
+## 初次设置
+
+主机需要 Node.js 24、Git、flock 和已配置的 ossutil 2。新克隆或更新发布脚本后，在可信检出中运行以下命令。
 
 ```bash
 npm --prefix game ci
+npm --prefix game run assets:install
 npm --prefix game run assets:pull
-npm --prefix game run dev
-npm --prefix game run test:flight
-npm --prefix game run build
-npm --prefix game run test:sites
 ```
 
-首次拉取使用匿名 HTTPS，无需 OSS 密钥。主检出默认使用 `~/.cache/pilot-sim/assets`。
-工作台的 Ticket 和集成工作区使用各自的 `.cache/local-deploy/`。同一工作区中的
-`assets:pull`、测试和部署共用对象，容器退出后缓存仍在。工作区可读取用户缓存时，
-按锁定的大小和 SHA-256 校验副本后再写入工作区，不向其他工作区共享可写文件。
-自定义 `PILOT_ASSET_CACHE` 适用于隔离测试。工作台部署固定使用工作区缓存，
-请勿为日常集成临时指定其他路径。
+安装命令把当前审阅过的发布器复制到 Git 公共目录的 hooks 下，保留已有的其他钩子。主仓库与原生 Git Worktree 共用此安装。发布器只读取待推送提交里的数据。第三方自定义 hooksPath 或已有其他 pre-push 时安装会停止，请合并现有钩子。凭证留在运行工作台的系统用户下。
 
-完整拉取和测试的资源校验阶段会原子保存 `assets.json`。后续拉取和本机部署先核对
-资源锁、准备脚本和文件身份，再复用已校验的摘要。损坏或失效的记录触发重新校验，
-损坏对象只能用校验通过的内容修复。离线且没有可用副本时会报错。手工编辑前仍须
-执行 `assets:edit` 分离资源。单包拉取不覆盖完整验证记录。
+运行时素材通过公开 HTTPS 获取。完整本地构建还要恢复部分私有生成输入，首次恢复需要 ossutil 的私有读取权限。用 `npm --prefix game run assets:pull-sources` 可恢复全部制作源文件，包括录音、地图原始数据和审听文件。缓存已齐备时可追加 `-- --offline`。恢复遇到被编辑的副本会停止，先保存修改或移走冲突副本。
 
-可只准备一个包：
+## 在工作台开发
 
-```bash
-node ops/asset-store.mjs pull --group cities/kansai
-node ops/asset-store.mjs pull --group maps
-node ops/asset-store.mjs pull --group radio
-```
+日常开发和集成部署只读取本机副本，缺失时拉取。工作台预览在同域提供全部运行时文件，可离线构建。每个 Ticket 和集成工作区的 `.cache/local-deploy/` 独立，主检出使用 `~/.cache/pilot-sim/assets`。新素材按哈希保存在 `~/.local/share/pilot-sim/objects/` 和 `private/`，独立于 Ticket 和构建产物的回收。制作、集成和推送应使用能访问同一持久库的用户。容器独立的 HOME 不会自动同步这些文件，未共享持久库时请在宿主机完成素材入库。发布前不要清空持久库。
 
-`radio` 仅指根目录通话包；英语、拼接语块、角色音频等是独立的子包。
-完整测试需要全部资源，缺失时会明确失败。普通 `test:flight` / `build` 不下载网络
-数据，不替换已修改资源。它们检查并使用已准备的缓存，CI 在前一阶段下载缺失数据。
+- 改城市、地图或无线电时，先执行 `node ops/asset-store.mjs edit --group cities/kansai` 等命令解除缓存链接。制作完成后运行 `npm --prefix game run assets:snapshot`，提交资源锁和 `game/src/asset-packs.js`。专用录音流程也可用 `ops/lock-cloudline.mjs`，请先恢复制作源文件。
+- 改普通运行素材时，在 `public/assets/` 制作或更新文件。香港等派生数据先执行对应生成器，随后运行 `npm --prefix game run assets:media`。提交新版媒体清单。运行素材会公开，勿放入私有原件。
+- 改制作输入时，先拉取完整源文件，修改后运行 `npm --prefix game run assets:sources`，提交新的源文件清单。若需删除文件，先在对应清单明确移除记录，再重新快照。
+- 验收前运行 `npm --prefix game run test:sites`。只改程序时无需重新生成清单。验收、返修、本地部署都不会自动上传 OSS。
 
-修改 UI、飞行逻辑或程序生成的机场灯架，不需要重新上传城市和语音。
-开发服务器使用本地 `/assets/`；生产构建由 `src/urls.js` 解析为锁定的 OSS 包地址。
-小素材与程序入口仍支持 `/` 和 GitHub Pages 项目前缀。
-`VITE_ASSET_ORIGIN` 可替换公共镜像根地址；显式设为空字符串会生成含大资源的本地包：
+## 推送与失败重试
 
-```bash
-VITE_ASSET_ORIGIN='' npm --prefix game run build
-```
+工作台「代码」页和命令行向本项目 GitHub 的 main 分支推送时都会触发 pre-push。钩子读取 Git 传入的固定提交，校验路由索引和清单。发布回执已存在时直接放行。没有回执时，将新增媒体和私有归档上传 OSS，未变化的资源包按凭证跳过。变更包中已发布的相同内容通过 OSS 服务端复制。上传前验证 SHA-256，上传后核对单次 PUT 的 ETag。所有上传都成功后才写整版回执。
 
-Workbench 同域预览使用 `VITE_ASSET_ORIGIN='/_flight-assets'`：构建将锁定资源
-复制到 `/_flight-assets/packs/<类别>/<包哈希>/…`，浏览器使用相同的版本地址。
-这保留了自托管，同时避开为旧页面冻结的 `/assets/cities/*`、`/assets/radio/*`
-兼容回源。小型媒体和程序入口仍使用原有站点路径。
-部署收集阶段逐项核对包内文件的字节、哈希和版本目录，并拒绝旧路径别名；
-公开 HTTPS 验证仍检查整个发布清单，不跳过资源。普通 OSS、Pages 及显式空字符串
-离线构建的默认行为保持不变。
+工作台 Git 命令有 30 秒限制。钩子最多等待后台任务 10 秒，超时会阻止本次推送，后台继续运行。待日志显示 `Asset release ready` 后重新推送。相同版本的并发发布由 flock 互斥。日志和断点保存在 `~/.local/share/pilot-sim/releases/`。首次迁移需上传所有新媒体和源归档，建议预留时间。失败时按日志补齐权限或缺失对象，重新推送即可。需要手动发布已提交的 HEAD 时运行 `npm --prefix game run assets:push`。
 
-## 修改大资源
+如需独立审计旧资源包，可运行 `node ops/asset-store.mjs verify-remote --group maps`。该审计会下载指定包核对哈希和 CORS，不在普通发布链路内。
 
-本地资源通过符号链接引用校验后的缓存；此机器的三个资源目录也链接到工程外的
-工作视图，所以 Git 看到的是资源移除，不会提交机器路径。开始重做某个包前，先将该包复制成独立的
-可编辑文件，避免生成器写入共享缓存：
+## 构建与历史版本
 
-```bash
-node ops/asset-store.mjs edit --group cities/kansai
-# 运行对应城市生成器；先检查内容与原有来源/许可约束
-node ops/asset-store.mjs snapshot
-node ops/asset-store.mjs push --group cities/kansai
-node ops/asset-store.mjs verify-remote --seal --group cities/kansai
-node ops/asset-store.mjs pull --offline
-```
-
-`snapshot` 生成 `ops/assets/store-lock.json` 和精简的 `game/src/asset-packs.js`。
-每个城市/录音类别分别计算包版本。只上传有意修改的包；不变的包继续使用原版本。
-新增包可省略 `push` 的 `--group`。上传使用本机 ossutil 的配置，绝不把认证写入代码。
-所有源文件在上传前按锁校验。对象只追加，已存在版本不覆盖。完成后提交新锁、运行时
-包索引及对应代码和来源说明；发布前必须验证远端数据已完整存在。`verify-remote --seal` 在完整下载校验通过后，
-记录对应包的公开验证凭证；普通程序发布仅检查这些小凭证，不重新下载整套资源。
-
-文件上传先于锁对象和游戏入口。每个包 URL 含内容摘要，设置一年 immutable 缓存；
-旧包保留供已打开的页面和回滚使用。回滚代码时同时回滚锁和运行时包索引。`assets:pull` 会切换已校验缓存链接；
-手工修改后的独立文件会被保留并提示冲突，不会静默覆盖。
-不要原地覆盖旧版本，也不要独立更新某一个城市 JSON 而保留旧建筑数据。
-
-城市二进制 `.gz` 保留原始压缩字节，不设置额外 HTTP Content-Encoding，现有解码器
-识别 gzip。JSON、影像和音频沿用正确 MIME。公开对象允许匿名 GET/HEAD，CORS 配置见
-`ops/assets/oss-cors.xml`。桶本身为 private，只有显式上传的公开游戏资源可读；
-没有公开写权限。缓存键、字节和摘要均与版本绑定，下载失败/损坏不发布半成品。
-
-## 构建、发布和历史版本
-
-`public/` 是这台机器正在服务的目录；`game/.asset-public/` 是可重建的小素材暂存区；
-`game/dist/` 只放这一次构建。Vite 不再复制线上历史 JS，也不再复制 OSS 大资源。
-GitHub Actions 先恢复内容缓存、补齐锁定资源，再离线测试/构建，Pages 只上传程序包。
-
-自托管发布仍通过 `ops/publish-game.sh`：全量检查、构建、验证公开资源后，先复制新
-JS/CSS，逐个通过实际 HTTPS 地址验证资源摘要，最后原子切换 HTML。不要把语音暂存目录直接覆盖到正式站点；先走资源版本
-流程。此迁移不自动提交、推送代码或替换正在运行的游戏入口。
+生产构建用清单生成媒体 URL 和离线索引，站点产物只包含程序、解码器、网页及索引。设置 `VITE_ASSET_ORIGIN=''` 可显式构建包含本地资源的离线包。工作台使用 `VITE_ASSET_ORIGIN='/_flight-assets'` 做同域预览。
 
 旧版本散列文件的清单在 `ops/assets/legacy-bundles.json`。`ops/archive-bundles.mjs`
 负责上传历史 JS/CSS/wasm；必须先完整匿名下载并核对 SHA-256，且安装、验证
@@ -127,12 +73,9 @@ npm --prefix game run test:sites
 node ops/publish-oss-site.mjs
 ```
 
-工作流在站点发布前运行 `node ops/publish-radio-packs.mjs`。它只处理清单中带有
-`baseSha256` 且缺少校验凭证的无线电音频包。从 Git 中的录音和原始版本重建新包后，
-脚本核对待上传文件，只补传新版本目录下缺失的对象。所有文件通过远端 SHA-256、大小
-及跨域访问检查后才写入凭证。凭证内容错误或远端校验失败会中止部署。
+工作流的 build 任务先检查整版回执。独立发布站点前也可用 `node ops/asset-release.mjs check` 核对 HEAD。
 
-站点发布脚本检查大资源凭证，按文件增量发布 `assets/`。首次发布会读取现有对象并核对
+站点发布脚本只增量发布程序目录 `assets/`。首次发布会读取现有对象并核对
 SHA-256。后续发布使用 `flight/site-releases/assets-v1.json` 中的 SHA-256 和强 ETag。
 本地内容未变且线上条件请求返回 304 时，跳过文件传输。其余文件通过 HTTPS 比对内容，
 只上传缺失或不同的文件。带散列的对象保留原有的防覆盖保护，校验失败时停止切换入口。
@@ -152,11 +95,7 @@ DNS 与 HTTPS 使用 `root@47.96.182.121` 已有 Aliyun CLI 身份管理，不�
 
 ## GitHub Actions 自动更新
 
-`.github/workflows/pages.yml` 在推送 `main` 或手动运行时自动发布：下载版本资源、
-执行楼高导入与完整飞行测试、构建根路径站点并检查托管适配器，再将已测试的
-`game/dist/client/` 保存为 `oss-site` 产物。随后由独立的 `deploy-oss` 任务下载该
-产物、安装固定版本且校验 SHA-256 的 ossutil，执行同一个发布脚本。
-GitHub Pages 使用相同的已测试源码另打一个带项目路径的包，保留原来的访问地址。
+`.github/workflows/pages.yml` 在推送 main 或手动运行时检查整版回执。缺少或无效的回执会拦住两种托管的部署。构建任务只运行快速测试和双路径构建验证，不恢复素材缓存、不执行素材制作、不下载或上传游戏素材。独立的 deploy-oss 任务下载已测的 `game/dist/oss/client/` 程序产物并发布。Pages 使用 `game/dist/pages/client/`。
 
 OSS 上传凭证存放在 GitHub 的 `oss-production` 环境中：`OSS_ACCESS_KEY_ID` 和
 `OSS_ACCESS_KEY_SECRET`。该环境只允许 `main` 分支发布；测试/构建任务不读取凭证。

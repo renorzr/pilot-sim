@@ -426,4 +426,6 @@ then choose JFK or LGA from its airport dropdown. [LGA sources and operations](g
 
 Fly the A380-800 in Airline Operations and the Qantas 32 historical scenario. Its original double-deck exterior has four engines and 22 wheels, with reverse on the inboard engines only. It uses its own handling preset and the shared simplified cockpit. See [A380 notes](docs/A380.md).
 
+Cold local builds require ossutil read access to private generator inputs. Run `npm --prefix game run assets:install` on publishing clones to install the main-branch pre-push hook.
+
 Large scenery and radio payloads use pinned OSS versions. Run `npm run assets:pull` once to prepare the external local cache; tests/builds then run offline. See [asset storage and authoring](docs/ASSET-STORAGE.md).

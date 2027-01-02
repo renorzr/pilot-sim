@@ -32,12 +32,8 @@ jobs:
       - name: Install
         working-directory: game
         run: npm ci
-      - name: Restore versioned public asset cache
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: ~/.cache/pilot-sim/assets
-          key: pilot-assets-${{ runner.os }}-${{ hashFiles('ops/assets/store-lock.json') }}
-          restore-keys: pilot-assets-${{ runner.os }}-
+      - name: Check pre-push asset release receipt
+        run: node ops/asset-release.mjs check
       - name: Smoke test, build and verify both hosting bases
         working-directory: game
         env:
@@ -118,7 +114,6 @@ jobs:
               config.write(file)
           PY
           trap 'rm -f "$HOME/.ossutilconfig"' EXIT
-          node ops/publish-radio-packs.mjs
           node ops/qa/run.mjs run -- sh -ec 'node ops/publish-oss-site.mjs --report "$PILOT_QA_RUN_DIR/release.json"'
           python3 - <<'PY'
           import json, os, pathlib

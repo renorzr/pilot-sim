@@ -17,13 +17,13 @@ const root=fileURLToPath(new URL('../../',import.meta.url));
 async function fixture(fn){const dir=await mkdtemp(join(tmpdir(),'pilot-checks-'));try{await mkdir(join(dir,'ops'),{recursive:true});await fn(dir);}finally{await rm(dir,{recursive:true,force:true});}}
 const task=(id,deps=[],extra={})=>({id,kind:'script',deps,inputs:['ops/input'],outputs:[],assertions:[id],...extra});
 
-test('deployment runs only quick tests, prepares assets and verifies both fresh builds',()=>{
+test('deployment runs only quick tests, skips asset preparation and verifies both fresh builds',()=>{
  const options={mode:'deploy',selection:{files:quickFiles,full:false},pagesBase:'/project/'};
  const {tasks,targets}=planSelection(options);
  const plan=topologicalTasks(tasks,targets);
  assert.deepEqual(plan.filter(t=>t.kind==='tests').map(t=>t.files),[quickFiles]);
- assert.deepEqual(plan.filter(t=>t.kind==='script').map(t=>t.script).sort(),[...generators].sort());
- assert.deepEqual(plan.filter(t=>t.kind!=='script').map(t=>t.id),['tests','assets','assets-final','build-oss','sites-oss','build-pages','sites-pages']);
+ assert.deepEqual(plan.filter(t=>t.kind==='script'),[]);
+ assert.deepEqual(plan.filter(t=>t.kind!=='script').map(t=>t.id),['tests','build-oss','sites-oss','build-pages','sites-pages']);
  for(const [suffix,base] of [['oss','/'],['pages','/project/']]){
   for(const kind of ['build','sites']){
    const task=plan.find(t=>t.id===kind+'-'+suffix);

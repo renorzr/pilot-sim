@@ -63,7 +63,9 @@ export function planSelection({mode,selection,domain,inventoryMismatch=false,bas
  if(mode==='deploy'){
   if(inventoryMismatch||selection.full)throw Error('Deployment requires a complete inventory and a bounded selection');
   const tasks=tasksFor({files:quickFiles,build:true,release:true,smoke:true,base:'/',pagesBase});
-  return {tasks,targets:['tests','sites-oss','sites-pages'],wantsAssets:true,complete:false};
+  // Generated data is committed. Production reads locked metadata only.
+  for(const task of tasks)if(task.kind==='build')task.deps=[];
+  return {tasks,targets:['tests','sites-oss','sites-pages'],wantsAssets:false,complete:false};
  }
  const complete=mode==='release'||mode==='full'||mode==='changed'&&selection.full||Boolean(inventoryMismatch);
  const hosting=selection.files.includes(siteFile);
@@ -101,7 +103,7 @@ export async function runChecks({mode='full',base,domain,pagesBase=process.env.P
  concurrency=workerCount(concurrency);
  if(requestedConcurrency!==concurrency)console.log('Worker limit:',concurrency,'(requested',requestedConcurrency+')');
  const local=mode==='sites'&&process.env.PILOT_LOCAL_BUILD==='1'&&process.env.VITE_ASSET_ORIGIN==='/_flight-assets';
- const allowDownload=local||mode==='release'||mode==='deploy';
+ const allowDownload=local||mode==='release';
  let selection={files:testFiles.map(t=>t.file),full:true,reason:'full regression'};
  if(mode==='full')selection.files=allSuiteFiles;
  if(mode==='quick'||mode==='deploy')selection={files:quickFiles,full:false,reason:'quick contract and state checks'};
@@ -125,6 +127,12 @@ export async function runChecks({mode='full',base,domain,pagesBase=process.env.P
  const context=new CheckContext(project),stages=[];const started=performance.now();
  const {tasks,targets,wantsAssets}=planSelection({mode,selection,domain,inventoryMismatch,base:process.env.VITE_BASE_PATH||'/',pagesBase});
  if(list){const plan=topologicalTasks(tasks,targets);console.log(JSON.stringify({selection,tasks:plan},null,2));return {selection,tasks:plan};}
+ if(wantsAssets){
+  const {pullMedia,pullSources}=await import('./media-store.mjs');
+  const options={offline:!allowDownload||offline};
+  await pullMedia(options);
+  await pullSources({...options,buildOnly:true});
+ }
  const run=await startRun({root:project,output:reportDir,kind:'checks:'+mode,inputs:resumeFrom?[{type:'checkpoint',path:resolve(resumeFrom)}]:[]});
  const site=local?new LocalSite(context):null;
  // The local builder inventories every non-pack output and checks the exact

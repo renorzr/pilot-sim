@@ -4,7 +4,7 @@ import {digest,hashFile,readLock,routesFor} from '../../ops/asset-store.mjs';
 
 // Only the entry graph and home artwork are installed. Data packs are indexed
 // from the lock even when Vite never sees their bytes (split/OSS builds).
-export function offlineBuild(origin){
+export function offlineBuild(origin,remote){
  let config;
  return {
   name:'yunji-offline',apply:'build',enforce:'post',
@@ -45,10 +45,11 @@ export function offlineBuild(origin){
      files[path]=[(await stat(local)).size,await hashFile(local)];
     }
    }
+   for(const file of remote?.files??[])files[file.path]=[file.bytes,file.sha256];
    await media('assets/');
    for(const path of ['yunji-192.png','yunji-512.png','yunji-maskable.png'])shell.add('assets/brand/'+path);
    for(const path of shell)if(!files[path])throw Error('Missing startup asset '+path);
-   const manifest=JSON.stringify({origin:origin??routes.origin,packs:routes.packs,files,shell:[...shell]});
+   const manifest=JSON.stringify({origin:origin??routes.origin,packs:routes.packs,media:remote?.media,files,shell:[...shell]});
    const hash=digest(manifest),index='assets/offline-'+hash+'.json';
    await writeFile(join(dir,index),manifest);
    const release={id:digest(worker+hash+config.base),hash,index};

@@ -1,3 +1,4 @@
+import {siteUrl} from '../urls.js';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {loadAircraftVisual} from './visual.js';
@@ -94,7 +95,7 @@ async function load(){
   v.host.setAttribute('aria-label',label);
  }
  intro.textContent=cloud?'拖动旋转，滚轮缩放。两侧同步显示同一机位，可切换纹理分辨率查看细节。':cockpitIntro;
- if(cloud)document.querySelector('#original').href=aircraftResources({model,livery},size).paint.url.split('?')[0].replace('.ktx2','.png');
+ if(cloud)document.querySelector('#original').href=siteUrl(aircraftResources({model,livery},size).paint.path.replace('.ktx2','.png'));
  const results=await Promise.allSettled(views.map(async v=>{
   const appearance=cloud?{model,livery,liveryVersion:v.version}:{model,livery,assetVersion:v.version},resources=aircraftResources(appearance,size);
   const visual=await loadAircraftVisual({THREE,renderer:v.renderer,appearance,textureSize:size});

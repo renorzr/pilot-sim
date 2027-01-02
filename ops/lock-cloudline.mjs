@@ -1,5 +1,4 @@
-// Offline delivery of a radio delta. Old sessions retain their immutable pack
-// URLs, and a clean ticket checkout can seed new objects without an OSS push.
+// Freeze radio takes into the shared library before Workbench recycles this checkout.
 import {readLock,writeLock,packDigest,hashFile,project} from './asset-store.mjs';
 import {readFile,mkdir,copyFile,stat} from 'node:fs/promises';
 import {join,extname} from 'node:path';
@@ -60,4 +59,7 @@ for(const [pack,items] of changed){
  pack.sha256=packDigest(pack.files);
  console.log(pack.prefix,pack.files.length);
 }
+const {stagePack,snapshotSources}=await import('./media-store.mjs');
+await stagePack({packs:[...changed.keys()]});
+await snapshotSources();
 await writeLock(project,lock);

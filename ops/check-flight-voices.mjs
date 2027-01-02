@@ -1,4 +1,4 @@
-// Validate the release paths and offline seeds without materializing the OSS pack.
+// Validate the runtime copy from the locked pack, independent of private source takes.
 import {stat,readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {hashFile,readLock,project} from './asset-store.mjs';
@@ -14,7 +14,7 @@ for(const [id,p] of Object.entries(bank.phrases)){
  const item=paths.get(p.file);
  if(!used.delete(id)||files.has(p.file)||!p.file.endsWith('.wav')||item?.bytes!==p.bytes||
     item.sha256!==p.sha256||p.duration!==p.frames/24000)throw Error('Invalid flight manifest '+id);
- const path=join(project,'authoring/cloudline',p.sha256.slice(0,2),p.sha256+'.wav');
+ const path=join(project,'public',p.file);
  if((await stat(path)).size!==p.bytes||await hashFile(path)!==p.sha256)throw Error('Invalid flight seed '+p.file);
  const wav=await readFile(path);
  phrasePCM(wav.buffer.slice(wav.byteOffset,wav.byteOffset+wav.byteLength),p);

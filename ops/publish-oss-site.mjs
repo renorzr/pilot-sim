@@ -35,9 +35,9 @@ export async function publishOSS({directory=resolve(project,'game/dist/client'),
  if(!html.includes(Buffer.from('src="/assets/')))throw Error('Build with VITE_BASE_PATH=/ for the OSS root site');
  const immutable=await immutableAssets(directory);
  const upload=args=>runOss(args,{timeout:180000});
- console.log('[OSS] Checking asset pack receipts');
- const {verifiedPacks}=await checkPublished({lock:assetLock});
- console.log('[OSS] Verified packs',verifiedPacks);
+
+ // Standalone legacy callers may supply their own scoped pack lock.
+ if(assetLock)await checkPublished({lock:assetLock});
  const plan=await planUploads(directory,origin);
  await deployBatch('upload',plan.changed,async path=>{
   const local=resolve(directory,'assets',path),hashed=immutable.has(path);

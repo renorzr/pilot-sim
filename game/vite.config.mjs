@@ -1,3 +1,5 @@
+import {prepareRemoteMedia} from './scripts/remote-media.mjs';
+import release from './src/asset-packs.js';
 import {offlineBuild} from './scripts/offline-build.mjs';
 import {execFileSync} from 'node:child_process';
 import { defineConfig, loadEnv } from "vite";
@@ -39,14 +41,16 @@ export default defineConfig(async ({command,mode})=>{
  const env=loadEnv(mode,new URL('.',import.meta.url).pathname,'VITE_');
  const staged=process.env.PILOT_PUBLIC_PREPARED==='1'&&env.VITE_ASSET_ORIGIN==='/_flight-assets';
  const split=command==='build'&&staged&&process.env.PILOT_SPLIT_PUBLIC==='1';
+ const origin=env.VITE_ASSET_ORIGIN??release.origin;
+ const remote=command==='build'&&/^https:\/\//.test(origin)?await prepareRemoteMedia(origin):null;
  let publicDir='public';
- if(command==='build')publicDir=staged?'.asset-public':await preparePublic({
+ if(command==='build')publicDir=staged||remote?'.asset-public':await preparePublic({
   includePacks:env.VITE_ASSET_ORIGIN==='',
   localPackBase:env.VITE_ASSET_ORIGIN?.startsWith('/')?env.VITE_ASSET_ORIGIN:undefined
  });
  return {
   publicDir,
-  define:{__YUNJI_BUILD__:JSON.stringify(buildId())},
+  define:{__YUNJI_MEDIA__:JSON.stringify(remote?.media??{}),__YUNJI_BUILD__:JSON.stringify(buildId())},
   base:process.env.VITE_BASE_PATH||'/',
   build: {
     copyPublicDir:!split,
@@ -63,6 +67,6 @@ export default defineConfig(async ({command,mode})=>{
       clientFiles: ["./src/main.jsx"],
     },
   },
-  plugins: [offlineBuild(env.VITE_ASSET_ORIGIN),split&&recordDependencies(),react({jsxImportSource:'/src/i18n'})],
+  plugins: [remote?.plugin,offlineBuild(env.VITE_ASSET_ORIGIN,remote),split&&recordDependencies(),react({jsxImportSource:'/src/i18n'})],
 };
 });

@@ -1,4 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
+import {existsSync} from 'node:fs';
+const hasArtwork=existsSync(new URL('../../authoring/brand/cloudline_air_icon.svg',import.meta.url));
 import {siteUrl} from '../src/urls.js';
 test('runtime images, textures, radio resolve under a project-site prefix',()=>{
  for(const path of ['assets/cockpit-frame.png','assets/aircraft/skyline-320.glb','assets/cities/lax/overview.webp','assets/cities/lax/imagery.json','assets/maps/lax-city-source.json','assets/asphalt.jpg','assets/radio/dual-0.mp3?v=123','assets/radio/en/dual-0.mp3?v=456','assets/cockpit-frame-fcu.svg?v=inset-fit-4']){
@@ -33,7 +35,7 @@ test('same-origin versioned packs bypass frozen legacy paths without moving smal
  }
 });
 
-test('brand SVGs are self-contained and keep the site prefix',async()=>{
+test('brand SVGs are self-contained and keep the site prefix',{skip:!hasArtwork},async()=>{
  const {readFile}=await import('node:fs/promises');
  const load=name=>readFile(new URL('../../public/assets/brand/cloudline_air_'+name+'.svg',import.meta.url),'utf8');
  // Compare geometry in source order, ignoring XML indentation only.
@@ -58,7 +60,7 @@ test('brand SVGs are self-contained and keep the site prefix',async()=>{
  }
 });
 
-test('brand entry points link to the published SVG files',async()=>{
+test('brand entry points link to the published SVG files',{skip:!hasArtwork},async()=>{
  const {readFile}=await import('node:fs/promises');
  const entry=await readFile(new URL('../index.html',import.meta.url),'utf8');
  const brand=new URL('../public/assets/brand/',import.meta.url);
@@ -86,7 +88,7 @@ test('brand SVGs stay on the game site when deployment redirects data packs',asy
  }
 });
 
-test('Vite emits the favicon under both hosting bases',async()=>{
+test('Vite emits the favicon under both hosting bases',{skip:!hasArtwork},async()=>{
  const {build}=await import('vite');
  for(const base of ['/','/pilot-sim/']){
   // Only process the real entry HTML, leaving the game bundle to site checks.

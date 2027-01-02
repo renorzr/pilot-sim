@@ -30,13 +30,14 @@ function inventory(version){
    response=await verified(index,version.hash);
    await cache.put(index,response.clone());
   }
-  const {files,packs,origin,shell}=await response.json(),byUrl=new Map();
+  const {files,packs,origin,shell,media={}}=await response.json(),byUrl=new Map(),byPath=new Map();
   for(const [path,[bytes,sha]] of Object.entries(files)){
    const pack=origin&&packs.find(p=>path.startsWith(p.prefix));
-   const url=absolute(pack?origin.replace(/\/+$/,'')+'/'+pack.path+path.slice(pack.prefix.length):path);
-   byUrl.set(url,{url,path,bytes,sha});
+   const key=media[path]??(pack?pack.path+path.slice(pack.prefix.length):null);
+   const url=absolute(key?origin.replace(/\/+$/,'')+'/'+key:path);
+   byUrl.set(url,{url,path,bytes,sha});byPath.set(path,byUrl.get(url));
   }
-  return {cache,byUrl,shell:shell.map(path=>byUrl.get(absolute(path))),index};
+  return {cache,byUrl,shell:shell.map(path=>byPath.get(path)),index};
  })().catch(error=>{manifests.delete(version.id);throw error;}));
  return manifests.get(version.id);
 }

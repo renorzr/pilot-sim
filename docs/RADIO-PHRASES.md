@@ -181,10 +181,10 @@ Mutagen. No live credentials or generation are required for playback.
    Check the radio, runway, pilot voice and failure manifests with their
    corresponding `ops/check-*` tools.
 
-For the workbench release, `authoring/cloudline/` contains new audio objects
-by SHA-256. The asset store checks these objects locally and fetches unchanged
-files from the immutable `baseSha256` pack. The new pack hash controls published
-URLs. Uploading or sealing public OSS packs is a separate publication step.
+Restore private sources with `npm --prefix game run assets:pull-sources` before
+authoring. The lock step stages new audio in the shared library. Commit the
+updated locks and generated routes. Pushing main publishes the referenced objects
+before code deployment. See [asset storage](ASSET-STORAGE.md).
 
 ### Historical radio
 

@@ -24,7 +24,7 @@ export async function publishRadioPacks({root=project,cache}={}){
  try{
   // Materialize into an isolated tree, including unchanged takes from the base pack.
   await symlink(join(root,'authoring'),join(directory,'authoring'),'dir');
-  await materialize({directory,lock,cache});
+  await materialize({directory,lock,cache,legacyBase:true});
   const stage=join(directory,'stage'),context=new AssetValidationContext();
   await concurrent(items,async({pack,file})=>{
    const target=safePath(stage,objectKey(pack,file));

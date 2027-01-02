@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,writeFile,readFile,rm,symlink,utimes,stat,rename} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
-import {join,resolve} from 'node:path';
+import {dirname,join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {execFileSync,spawnSync} from 'node:child_process';
 import {CheckContext,topologicalTasks} from '../lib/check-context.mjs';
@@ -237,26 +237,40 @@ test('local generator hits require stable transitive inputs, complete output and
  const {writeGenerated}=await import('../lib/generated-file.mjs');
  const script='ops/build-cockpit-fcu-frame.mjs';
  const task=tasksFor({build:true}).find(t=>t.id===script);
- const output=join(dir,task.outputs[0]),input=join(dir,task.inputs[0]),helper=join(dir,'ops/transitive.mjs');
- await mkdir(join(dir,'public/assets'),{recursive:true});
+ const outputs=task.outputs.map(path=>join(dir,path));
+ assert(outputs.length>=2,'cockpit cache test requires multiple outputs');
+ const [output]=outputs,input=join(dir,task.inputs[0]),helper=join(dir,'ops/transitive.mjs');
+ for(const path of outputs)await mkdir(dirname(path),{recursive:true});
  await writeFile(join(dir,script),"import './transitive.mjs'");
  await writeFile(helper,'export default 1');
  await writeFile(input,'base');
  let calls=0;
  const run=action=>new GeneratorCache(new CheckContext(dir)).execute(task,async()=>{
   calls++;
-  await writeGenerated(output,'original');
+  for(const path of outputs)await writeGenerated(path,'original');
   await action?.();
  });
  await run();const first=await stat(output,{bigint:true});
  assert((await run()).reused);
+ assert.equal(calls,1);
  await writeFile(helper,'export default 2');await run();
  assert.equal((await stat(output,{bigint:true})).ctimeNs,first.ctimeNs);
  assert.equal(calls,2);
- await writeFile(output,'tampered');await utimes(output,new Date(),Number(first.mtimeNs)/1e9);
- await run();assert.equal(await readFile(output,'utf8'),'original');
- await rm(output);await run();
- assert.equal(calls,4);
+ for(const path of outputs){
+  const before=calls;
+  await rm(path);await run();
+  assert.equal(calls,before+1,`missing output: ${path}`);
+  assert.equal(await readFile(path,'utf8'),'original');
+  // Use a whole second so utimes can restore the exact mtime after an equal-size edit.
+  const stamp=1700000000;
+  await utimes(path,stamp,stamp);
+  assert((await run()).reused);
+  await writeFile(path,'tampered');await utimes(path,stamp,stamp);
+  await run();
+  assert.equal(calls,before+2,`tampered output: ${path}`);
+  assert.equal(await readFile(path,'utf8'),'original');
+ }
+ const afterOutputChecks=calls;
  const receipt=join(dir,'.cache/local-deploy/generator-build-cockpit-fcu-frame.mjs.json');
  await writeFile(receipt,'{');await run();
  await writeFile(input,'new');
@@ -267,7 +281,7 @@ test('local generator hits require stable transitive inputs, complete output and
  await run();assert((await run()).reused);
  await writeFile(join(dir,script),'await import(variable)');
  await run();await run();
- assert.equal(calls,10);
+ assert.equal(calls,afterOutputChecks+6);
  await assert.rejects(stat(receipt),/ENOENT/);
 }));
 
